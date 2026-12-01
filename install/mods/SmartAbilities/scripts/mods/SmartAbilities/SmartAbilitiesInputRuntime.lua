@@ -202,6 +202,9 @@ function M.bind(d)
             if staged[activation24]==true and bridge_detail24 then
                 bridge_emit146("G_EQUIP_ACCEPTED",tx,now)
             end
+            if grenade_phase25=="wield" and grenade_input25 and finite(ws.action_context_id146) then
+                tx._sa_grenade_aim18={fixed=commit_fixed24,context=ws.action_context_id146}
+            end
             if grenade_release25 then
                 tx.throw_release_fixed25=commit_fixed24
                 if bridge_detail24 then bridge_emit146("G_THROW_INPUT_ACCEPTED",tx,now) end

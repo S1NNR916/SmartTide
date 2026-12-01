@@ -13,3 +13,11 @@
   - SmartPetThreatTracking.lua: `_skull_native_target_visible`. Verify skull target visibility and retention after eventual removal.
 - Next: use the existing SmartAbilities coordinator and pinned ActionHandler fixtures to establish actual Zealot throwing-knife admission, preparation and release evidence. Retain the user’s designated valid aim through release, measure the handoff, and checkpoint each verified route.
 - Deferred pending authorization: new full direct-parent validation on the final harness, complete dynamic 19-position release evaluation, delivery ZIPs and release tagging.
+
+## Committed F/G development checkpoint
+
+- Added bounded Zealot knife tracking through the existing camera lease. A local native projectile timestamp and shot counter on the matching action replace elapsed animation time as release evidence.
+- An admitted ordinary area grenade can continue toward its original location through the existing native trajectory and safety checks. The fallback requires the exact new native aim context and excludes target-specific routes.
+- Focused F/G cases exercise the pinned projectile fixed update and the grenade continuation boundary. Engine projectile effects, full native admission, and complete F/G route coverage remain open. The original cancellation contracts remain in the focused set.
+- [Current pending ledger](CURRENT_SCOPE_143.json) reconciles recovered direct, Staff override, ranged and camera evidence. [F/G results](evidence_b18/development_fg/TEST_SUMMARY_143.csv).
+- Next action: fix ordinary ranged fixture stamina context and verify the three affected native special cases.

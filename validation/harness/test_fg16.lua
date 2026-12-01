@@ -13,6 +13,94 @@ end
 local tpl={name='frag_grenade',actions={action_aim={stop_input=assert(assert(spec:match('action_aim = (%b{})')):match('stop_input = "([^"]+)"'))}},action_inputs={block_cancel=balanced('block_cancel')}}
 local Input=assert(loadfile(base..'SmartAbilitiesInputCommit.lua'))()
 local function finite(x)return type(x)=='number' and x==x and x~=math.huge and x~=-math.huge end
+if scenario=='fg18_grenade_admitted_location' then
+ local start=assert(code:find('    local function grenade_continuation_anchor18(',1,true))
+ local stop=assert(code:find('    local function projectile(',start,true))
+ local aoe=assert(loadfile(base..'SmartAbilitiesAoE.lua'))()
+ local anchor=assert(load(code:sub(start,stop-1)..'\nreturn grenade_continuation_anchor18',
+  '@production-committed-location','t',setmetatable({AoE116=aoe,finite=finite},{__index=_G})))()
+ local tx={phase='aim',anchor={x=1,y=4,z=0},throw_mode='overhand',def={kind='frag',weapon='frag_grenade'}}
+ local ws={slot='slot_grenade_ability',template={name='frag_grenade'},action_name='action_aim',action_start_t=10,action_context_id146=7}
+ local preflight=not anchor(tx,ws,10)
+ tx._sa_grenade_aim18={fixed=9.9,context=6}
+ local valid=anchor(tx,ws,10)==tx.anchor
+ ws.action_context_id146=6
+ local rejected_context=not anchor(tx,ws,10)
+ ws.action_context_id146=7
+ tx.penance_id='different-objective'
+ local rejected_target_only=not anchor(tx,ws,10)
+ print(scenario..'|'..(preflight and valid and rejected_context and rejected_target_only and 'PASS' or 'FAIL')
+  ..'|scope=COORDINATOR_CONTINUATION_LOCATION_BOUNDARY; native_dispatch=NOT_EXECUTED')
+ return
+end
+if scenario=='fg18_knife_native_release_tracking' then
+ local now=10
+ local player,target={},{}
+ local tx={unit=player,target=target,input_epoch24=3,_sa_native_stamp24={shots=4,shot_t=9.9}}
+ local action={current_action_name='grenade_ability_zealot_throwing_knives',start_t=10,action_context_id=7}
+ local status={num_shots=4,shooting_end_time=9.9}
+ local orientation={yaw=0,pitch=0}
+ local mod={_sa_tx=tx,_sa_look_seq=1,_intent_epoch=3}
+ local coords={x=0,y=10,z=0}
+ local mt={__add=function(a,b)return {x=a.x+b.x,y=a.y+b.y,z=a.z+b.z}end}
+ local pv=assert(loadfile(base..'SmartAbilitiesPenanceView.lua'))()
+ local clear=true
+ local own=setmetatable({mod=mod,finite=finite,native_component_field=function(obj,k)return obj[k]end,
+  comp=function(unit,k)assert(unit==player);return k=='weapon_action' and action or status end,
+  native_now_next21=function()return now end,PV=pv,GrenadeTurn14621={pitch_reachable=function()return true end},
+  Vector3=function(x,y,z)return {x=x,y=y,z=z} end,xyz=function(v)return v end,
+  smartpet_camera_busy=function()return false end,busy=function()return false end,option=function(_,v)return v end,
+  h={camera=function()return {x=0,y=0,z=.9} end},pos=function(unit)assert(unit==target);return setmetatable(coords,mt)end,
+  world=function()return {}end,los=function()return clear end},{__index=_G})
+ local a=assert(code:find('    local function knife_release18(',1,true))
+ local b=assert(code:find('    mod:hook_safe("DefaultPlayerOrientation", "pre_update"',a,true))
+ local release,track=assert(load(code:sub(a,b-1)..'\nreturn knife_release18,track_knife18','@production-knife-receipt','t',own))()
+ local v={tx=tx,request_seq=1,start_t=10,context=7,yaw=0,pitch=0,ctx={}}
+ local initial=track(v,orientation,{})
+ coords.x=.5
+ local followed=track(v,orientation,{}) and math.abs(orientation.yaw)>.01
+ clear=false
+ local occluded=not track(v,orientation,{})
+ clear=true
+ mod._sa_look_seq=2
+ local manual_yield=not track(v,orientation,{})
+ mod._sa_look_seq=1
+ action.action_context_id=8
+ local generation_yield=not track(v,orientation,{})
+ action.action_context_id=7
+ local native_code=read(native..'/scripts/extension_systems/weapon/actions/action_spawn_projectile.lua')
+ local native_settings=read(native..'/scripts/settings/equipment/weapon_templates/base_template_settings.lua')
+ local knife=assert(native_settings:match('grenade_ability_zealot_throwing_knives = (%b{})'))
+ local fire_time=assert(tonumber(knife:match('fire_time = ([%d.]+)')))
+ local start=assert(native_code:find('ActionSpawnProjectile.fixed_update = function',1,true))
+ local stop=assert(native_code:find('\nend',start,true))
+ local utility=read(native..'/scripts/extension_systems/weapon/actions/utilities/action_utility.lua')
+ local us=assert(utility:find('ActionUtility.is_within_trigger_time = function',1,true))
+ local ue=assert(utility:find('\nend',us,true))
+ local ctx=setmetatable({ActionSpawnProjectile={},ActionUtility={},EPSILON=1e-5,
+  FixedFrame={clamp_to_fixed_time=function(t)return math.floor(t*60+.5)/60 end}},{__index=_G})
+ assert(load(utility:sub(us,ue+3),'@native-action-utility','t',ctx))()
+ assert(load(native_code:sub(start,stop+3),'@native-projectile-fixed-update','t',ctx))()
+ local fired,paid=0,0
+ local running={_action_settings={fire_time=fire_time},_weapon_action_component={time_scale=1},
+  _is_server=true,_player={remote=false},_projectiles_fired={false},_projectiles_fire_offsets={0},
+  _projectile_units={{}},_projectile_locomotion_extensions={{}},_shooting_status_component=status,
+  _fire_projectile=function()fired=fired+1 end,_pay_for_projectile=function()paid=paid+1 end}
+ now=10+fire_time-.03
+ ctx.ActionSpawnProjectile.fixed_update(running,1/60,now,fire_time-.03)
+ local no_early=fired==0 and not release(tx._sa_native_stamp24,status,10,now)
+ now=10+fire_time
+ ctx.ActionSpawnProjectile.fixed_update(running,1/60,now,fire_time)
+ local observed=release(tx._sa_native_stamp24,status,10,now) and fired==1 and paid==1
+ local relinquished=not track(v,orientation,{})
+ local ok=initial and followed and occluded and manual_yield and generation_yield and no_early and observed and relinquished
+ print(scenario..'|'..(ok and 'PASS' or 'FAIL')..'|scope=NATIVE_PROJECTILE_FIXED_UPDATE_CONTROLLED_BOUNDARIES'
+  ..'; following='..tostring(followed)..'; invalidation='..tostring(occluded)
+  ..'; manual_yield='..tostring(manual_yield)..'; generation_yield='..tostring(generation_yield)
+  ..'; no_early_release='..tostring(no_early)..'; native_dispatches='..fired..'; native_payment_calls='..paid
+  ..'; camera_yield_on_observation='..tostring(relinquished)..'; native_fire_time_s='..fire_time)
+ return
+end
 local keys={'action_one_hold','action_two_pressed','wield_1','wield_2','wield_previous','quick_wield'}
 local cache,lookup={},{}
 for i,key in ipairs(keys)do lookup[key]=i;cache[i]={false}end

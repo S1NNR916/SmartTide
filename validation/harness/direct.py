@@ -51,6 +51,8 @@ def inventory(history):
             suite = STAFF_OVERRIDE
         cases.append(Case(suite, scenario, item["group"]))
     cases.append(Case(CAMERA_GENERATION, "ranged_full_native_camera_native_generation"))
+    cases.append(Case("test_fg16.lua", "fg18_knife_native_release_tracking"))
+    cases.append(Case("test_fg16.lua", "fg18_grenade_admitted_location"))
     if len(cases) != len({case.key for case in cases}):
         raise ValueError("Duplicate case in direct inventory")
     return cases

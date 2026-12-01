@@ -1,0 +1,1 @@
+fg18_grenade_admitted_location|PASS|scope=COORDINATOR_CONTINUATION_LOCATION_BOUNDARY; native_dispatch=NOT_EXECUTED

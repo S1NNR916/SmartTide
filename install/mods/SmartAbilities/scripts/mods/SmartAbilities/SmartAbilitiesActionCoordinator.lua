@@ -1136,8 +1136,25 @@ function M.install(mod, h)
             return dx*dx+dy*dy+dz*dz<=rr
         end)
     end
+    local function grenade_continuation_anchor18(tx, ws, fixed)
+        local before=tx._sa_grenade_aim18
+        local anchor=tx.anchor
+        if not before or not anchor or not finite(anchor.x) or not finite(anchor.y) or not finite(anchor.z)
+            or tx.phase~="aim" or tx.manual_wielded or tx.penance_id or tx.beast_rescue
+            or tx.emergency58 or tx.strategy=="airburst" or tx.strategy=="sniper_40m"
+            or not AoE116.eligible(tx.def.kind) then return nil end
+        local expected=tx.throw_mode=="overhand" and "action_aim" or "action_aim_underhand"
+        if ws.slot=="slot_grenade_ability" and ws.template and ws.template.name==tx.def.weapon
+            and ws.action_name==expected and finite(ws.action_start_t) and finite(fixed)
+            and finite(ws.action_context_id146) and ws.action_start_t>=before.fixed
+            and ws.action_start_t<=fixed and ws.action_context_id146~=before.context then return anchor end
+    end
+
     local function projectile(ctx, s, tx, ws, pw, current, virtual_rotation)
-        if not AP or not WT or not target_present(s, tx.target) then return false end
+        if not AP or not WT then return false end
+        local target=target_present(s,tx.target)
+        local anchor=target or current and grenade_continuation_anchor18(tx,ws,native_now_next21())
+        if not anchor then return false end
         local loco, aim_action, hold = throw_template(tx.def, current and ws or nil, tx.throw_mode)
         local params = loco and loco.integrator_parameters
         if not params or not aim_action.throw_type then return false end
@@ -1249,12 +1266,11 @@ function M.install(mod, h)
                 local impact = xyz(hit.position)
                 local group = grenade_cluster25(s, impact, 3, segment25*dt)
                 if forbidden_near(s, impact, 15) then return false end
-                -- Require the original useful group to remain close to the CURRENT ray's impact.
-                local target = target_present(s, tx.target)
-                if not target then return false end
+                -- An admitted ordinary area throw can retain its original
+                -- location if the live first contact still has a safe group.
                 local emergency_close=tx.emergency58 and E.worthy_impact(tx.def.kind,s.emergency58,
                     group, s.self_pos and math.sqrt(P.distance_squared(s.self_pos,impact)) or math.huge)
-                if P.distance_squared(target, impact)>
+                if P.distance_squared(anchor, impact)>
                     (tx.throw_mode=="overhand" and 4.00 or 12.25)
                     and not emergency_close then return false end
                 if tx.beast_rescue then
@@ -2268,6 +2284,44 @@ function M.install(mod, h)
     end
     -- Uses the same DefaultPlayerOrientation orientation fields and saved-view
     -- semantics as SmartPet Purgator. Penance remains one snap / mouse-cancellable.
+    local function knife_release18(stamp, shooting, start_t, fixed_t)
+        local at=native_component_field(shooting,"shooting_end_time")
+        local count=native_component_field(shooting,"num_shots")
+        return finite(at) and finite(count) and finite(stamp.shot_t) and finite(stamp.shots)
+            and finite(start_t) and finite(fixed_t) and at>stamp.shot_t and count~=stamp.shots
+            and at>=start_t and at<=fixed_t
+    end
+
+    local function track_knife18(v, orientation, self)
+        local tx=v.tx
+        local clock=mod.smart_time
+        if mod._sa_tx~=tx or mod._sa_look_seq~=v.request_seq
+            or mod._sg_ui_guard_blocked==true or smartpet_camera_busy() or busy()
+            or option("smart_grenade_smart_aim",true)==false
+            or tx.input_epoch24~=(mod._intent_epoch or 0)
+            or clock and (tx.clock_generation24~=clock:generation()
+                or tx.simulation_generation24~=clock:simulation_generation()) then return false end
+        local action=comp(tx.unit,"weapon_action")
+        if native_component_field(action,"current_action_name")~="grenade_ability_zealot_throwing_knives"
+            or native_component_field(action,"start_t")~=v.start_t
+            or native_component_field(action,"action_context_id")~=v.context
+            or knife_release18(tx._sa_native_stamp24,comp(tx.unit,"shooting_status"),v.start_t,native_now_next21()) then
+            return false
+        end
+        local eye=select(1,h.camera(v.ctx))
+        local target=pos(tx.target)
+        if not eye or not target or not los(world(),eye,target+Vector3(0,0,.9)) then return false end
+        local yaw,pitch,distance=PV.bearing(xyz(eye),xyz(target),.9)
+        -- Keep the admitted target in the original narrow quick-blitz envelope.
+        local limit=math.acos(.987)
+        if not yaw or distance<3 or distance>22
+            or not PV.within(v.yaw,v.pitch,yaw,pitch,limit)
+            or not PV.within(orientation.yaw,orientation.pitch,yaw,pitch,limit)
+            or not GrenadeTurn14621.pitch_reachable(pitch,self._min_pitch,self._max_pitch) then return false end
+        orientation.yaw,orientation.pitch=yaw,pitch
+        return true
+    end
+
     mod:hook_safe("DefaultPlayerOrientation", "pre_update", function(self)
         if mod._sa_assail_focus then
             local ok,err=pcall(assail_focus_update,self and self._orientation,h.now())
@@ -2308,6 +2362,13 @@ function M.install(mod, h)
                 bump("penance_view_restored")
             end
             mod._sa_view=nil
+            return
+        end
+        if v.stage == "committed_knife" then
+            if not track_knife18(v,o,self) then
+                v.tx._knife_view_finished18=true
+                mod._sa_view=nil
+            end
             return
         end
         if v.stage == "snapped" and (mod._sa_tx ~= v.tx or not mod._active) then
@@ -2444,10 +2505,14 @@ function M.install(mod, h)
         local ordinary = not tx.def.weapon and tx.def.kind ~= "item_quick"
             and tx.def.kind ~= "quick_flash"
         local component = comp(ctx.unit, ordinary and tx.def.slot .. "_action" or "weapon_action")
+        local shooting=tx.def.kind=="item_quick" and comp(ctx.unit,"shooting_status") or nil
         return {fixed_t=fixed_t, ordinary=ordinary,
             start_t=native_component_field(component,"start_t"),
             context=native_component_field(component,"action_context_id"),
-            template=ordinary and a and a.native_template24 or nil}
+            template=ordinary and a and a.native_template24 or nil,
+            shots=native_component_field(shooting,"num_shots"),
+            shot_t=native_component_field(shooting,"shooting_end_time"),
+            knife_slot=shooting and ws.slot or nil,knife_weapon=shooting and ws.template or nil}
     end
     local function ordinary_native_started24(tx,a,fixed_t)
         local before=tx._sa_native_stamp24
@@ -3772,6 +3837,27 @@ function M.install(mod, h)
         if tx.def.throwable and resource_spent and bridge_detail24 then
             bridge_emit146("G_RESOURCE_SPENT",tx,now)
         end
+        local knife_started=tx.def.kind=="item_quick"
+            and ws.action_name=="grenade_ability_zealot_throwing_knives"
+            and quick_native_started24(tx,ws,fixed_now)
+            and ws.slot==tx._sa_native_stamp24.knife_slot and ws.template==tx._sa_native_stamp24.knife_weapon
+        local knife_released=knife_started
+            and knife_release18(tx._sa_native_stamp24,comp(ctx.unit,"shooting_status"),ws.action_start_t,fixed_now)
+        if knife_released then
+            if mod._sa_view and mod._sa_view.tx==tx then mod._sa_view=nil end
+            tx._knife_view_finished18=true
+        elseif knife_started and not tx._knife_view_finished18
+            and (not mod._sa_view or mod._sa_view.tx==tx and mod._sa_view.stage=="snapped")
+            and not s.manual and not s.ui and not s.defense and not s.busy and s.valid and tx.target
+            and not mod._sa_claw_focus and not mod._sa_assail_focus and not smartpet_camera_busy()
+            and option("smart_grenade_smart_aim",true)~=false then
+            local _,_,rotation=h.camera(ctx)
+            if rotation then
+                mod._sa_view={tx=tx,ctx=ctx,stage="committed_knife",
+                    yaw=Quaternion.yaw(rotation),pitch=Quaternion.pitch(rotation),
+                    request_seq=mod._sa_look_seq,context=ws.action_context_id146,start_t=ws.action_start_t}
+            end
+        end
         local ordinary_observed24=ordinary_native_started24(tx,a,fixed_now)
         local action_observed = tx.def.kind == "claw" and Claw142.activation_observed27(tx,ctx,ws,fixed_now,s)
             or ordinary_observed24
@@ -3789,7 +3875,7 @@ function M.install(mod, h)
             -- invented grenade item). Observe the actual native action, then
             -- wait for ACK/resource consumption as usual.
             or tx.def.kind == "quick_flash" and ws.action_name == "grenade_ability_quick_flash_grenade" and fire_ready and quick_native_started24(tx,ws,fixed_now)
-            or tx.def.kind == "item_quick" and ws.action_name == "grenade_ability_zealot_throwing_knives" and fire_ready and quick_native_started24(tx,ws,fixed_now)
+            or knife_released
         -- An adopted channel is identified by its native action generation,
         -- never by comparing the native start with the main transaction time.
         local continued_channel=tx.adopted_native_action and tx.def.kind=='item_chain'
@@ -3868,7 +3954,8 @@ function M.install(mod, h)
             if tx.emergency58 and option("smart_emergency_defense",true) and s.valid then
                 s.emergency58,mod._sa_emergency_history58=E.evaluate(s,mod._sa_emergency_history58)
             end
-            o.opportunity = s.valid and (not tx.target or target_present(s, tx.target) ~= nil)
+            o.opportunity = s.valid and (not tx.target or target_present(s, tx.target) ~= nil
+                or tx.def.throwable and grenade_continuation_anchor18(tx,ws,fixed_now)~=nil)
             if tx.def.kind=="item_brain" then
                 local e=tx.target and target_present(s,tx.target,true)
                 if (tx.phase=="press" or tx.phase=="item-wield")

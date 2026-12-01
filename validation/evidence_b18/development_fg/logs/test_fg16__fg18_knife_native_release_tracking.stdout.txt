@@ -1,0 +1,1 @@
+fg18_knife_native_release_tracking|PASS|scope=NATIVE_PROJECTILE_FIXED_UPDATE_CONTROLLED_BOUNDARIES; following=true; invalidation=true; manual_yield=true; generation_yield=true; no_early_release=true; native_dispatches=1; native_payment_calls=1; camera_yield_on_observation=true; native_fire_time_s=0.25
