@@ -924,6 +924,72 @@ local function run_specialized_case(tpl,name,scenario)
  end
  local ctrl=find(f.shared._inject_fire,mode=='staff' and 'staff69' or 'plasma114',{})
  assert(ctrl,"missing actual controller")
+ if mode=='plasma' and (scenario=='active_ray_lost' or scenario=='active_trigger_disable' or scenario=='hard_override') then
+  f.priority_target=true
+  f.mod._target.breakpoint_shots=3
+  local brace
+  for _=1,90 do
+   local _,final=f:full_tick({})
+   local event=f.started[#f.started]
+   if ctrl.owns_brace and final.action_two_hold and event and event.action=='action_charge'
+     and event.context==f.wa.action_context_id and event.t==f.wa.start_t then brace=event end
+   if brace and f.charge.charge_level>.12 then break end
+  end
+  if not brace or not ctrl.owns_brace or f.charge.charge_level<=.12 or f.shots()~=0 then
+   return nil,'exact automatic native brace not observed before boundary'
+  end
+  local fraction=f.charge.charge_level
+  local ammo=f.Ammo.current_ammo_in_clips(f.slot)
+  if scenario=='hard_override' then
+   local reload=assert(tpl.actions.action_reload)
+   local raw=assert(tpl.action_inputs[reload.start_input].input_sequence[1].input)
+   local legal=f.ext:action_input_is_currently_valid('weapon_action',reload.start_input,raw,f.now())
+   local _,final=f:full_tick({[raw]=true,action_two_hold=true})
+   local override=f.started[#f.started]
+   if not legal or final[raw]~=true or final.action_one_pressed or final.action_two_hold~=true
+      or not override or override.action~='action_reload' or override.raw~=raw or override.context==brace.context then
+    return nil,'physical reload did not replace the exact native brace; legal='..tostring(legal)
+     ..'; native='..tostring(override and override.action)..'; physical_preserved='..tostring(final[raw])
+   end
+   f:set_ray(false)
+   local ended,settled
+   local quiet=true
+   for _=1,720 do
+    local _,keys=f:full_tick({})
+    quiet=quiet and not keys.action_one_pressed and not keys.action_one_hold
+      and not keys.action_one_release and not keys.action_two_hold
+    for _,event in ipairs(f.finished)do
+     if event.context==brace.context and event.start==brace.t and event.action==brace.action then ended=event end
+     if event.context==override.context and event.start==override.t and event.action==override.action then settled=event end
+    end
+    if ended and settled and f.wa.current_action_name=='none' then break end
+   end
+   return quiet and ended~=nil and ended.reason=='new_interrupting_action'
+    and settled~=nil and settled.reason=='action_complete'
+    and f.wa.current_action_name=='none' and not ctrl.owns_brace and not ctrl.secondary_pending
+    and (ctrl.charged_ack or 0)==0 and f.shots()==0 and f.Ammo.current_ammo_in_clips(f.slot)>ammo,
+    'route_controller=SmartPlasmaController; action='..override.action..'; physical='..raw..'; old_context='..brace.context
+    ..'; new_context='..override.context..'; old_terminal='..tostring(ended and ended.reason)
+    ..'; new_terminal='..tostring(settled and settled.reason)..'; no_stale_edges='..tostring(quiet)..'; emissions='..f.shots()
+    ..'; ammo='..ammo..'->'..f.Ammo.current_ammo_in_clips(f.slot)
+  end
+  if scenario=='active_ray_lost' then f:set_ray(false) else f:set_disabled(true) end
+  local quiet,terminal=true,nil
+  for _=1,90 do
+   local _,final=f:full_tick({})
+   quiet=quiet and not final.action_one_pressed and not final.action_one_hold
+    and not final.action_one_release and not final.action_two_hold
+   for _,event in ipairs(f.finished)do
+    if event.context==brace.context and event.start==brace.t and event.action==brace.action then terminal=event end
+   end
+  end
+  return quiet and terminal~=nil and terminal.reason=='hold_input_released' and f.wa.current_action_name=='none'
+   and not ctrl.owns_brace and not ctrl.secondary_pending and (ctrl.charged_ack or 0)==0
+   and f.shots()==0 and f.Ammo.current_ammo_in_clips(f.slot)==ammo and #f.started==1,
+   'route_controller=SmartPlasmaController; boundary='..scenario..'; active_native_brace=true; context='..brace.context
+   ..'; fraction='..fraction..'; terminal='..tostring(terminal and terminal.reason)..'; no_stale_edges='..tostring(quiet)
+   ..'; final_owner='..tostring(ctrl.owns_brace)..'; charged_ack='..tostring(ctrl.charged_ack)..'; emissions='..f.shots()
+ end
  if (scenario=='empty_ammo' or scenario=='resource_depletion') and mode=='plasma' then
   local initial=scenario=='resource_depletion' and assert(tpl.actions.action_shoot.ammunition_usage_min) or 0
   local function ammo()return f.Ammo.current_ammo_in_clips(f.slot)end
@@ -1273,7 +1339,7 @@ local function run(name,entry)
   local merge=omitted:match('table%.add_missing%(weapon_template%.actions, BaseTemplateSettings%.actions%)')
   if merge then suffix='\n'..merge end;stop=stats
  end
- if arg[5]=='specialized_reload_lifecycle' and name:match('^plasmagun') then
+ if (arg[5]=='specialized_reload_lifecycle' or arg[5]=='specialized_hard_override') and name:match('^plasmagun') then
   suffix=suffix..'\n'..assert(full:match('(weapon_template%.reload_template = [^\r\n]+)'))
  end
  local template=assert(load(full:sub(1,stop-1)..suffix..'\nreturn weapon_template','@'..entry.source,'t',setmetatable({require=nreq},{__index=_G})))()

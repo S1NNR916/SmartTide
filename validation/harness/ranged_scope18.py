@@ -25,12 +25,16 @@ def execution_case(template, field):
         return SPECIALIZED, f"{template}__specialized_active_trigger_disable17"
     if template.startswith("plasmagun_"):
         plasma_routes = {"reload": "reload_lifecycle", "special": "vent_lifecycle",
-                         "empty_ammo": "empty_ammo", "resource_depletion": "resource_depletion"}
+                         "empty_ammo": "empty_ammo", "resource_depletion": "resource_depletion",
+                         "native_ray_lost": "active_ray_lost", "trigger_disable": "active_trigger_disable",
+                         "hard_override": "hard_override", "native_single": "root"}
         if field in plasma_routes:
             return SPECIALIZED, f"{template}__specialized_{plasma_routes[field]}"
     if template.startswith("lasgun_p2_"):
         if field == "reload":
             return RESPONSIVE, f"{template}__responsive_reload_lifecycle"
+        if field == "native_single":
+            return RESPONSIVE, f"{template}__charge_root"
         charge_routes = {"empty_ammo": "empty_ammo", "resource_depletion": "resource_depletion",
                          "trigger_disable": "active_trigger_disable", "native_ray_lost": "active_ray_lost"}
         if field in charge_routes:

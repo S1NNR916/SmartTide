@@ -102,3 +102,8 @@
 
 - Eight ranged fields resolve through source-only verification for the dual pistols and the two Needlepistol marks with pinned secondary-slot identities. Alternating hand and applied chem configuration do not change the pinned hitscan scheduler's handling rate. The available automatic, single or burst mode remains mechanically distinct.
 - Reverified the 254 historical certificates against the changed verifier, preserving their identities. The Needlepistol Mk3 cadence rows remain open because its existing graph lacks a pinned equipment slot identity. Two controlled attempts observe single cadence only. [Scoped certificates, attempts and proof regression](evidence_b18/development_hitscan_proofs/).
+
+## Plasma active handoff and single-shot mapping checkpoint
+
+- Both Plasma marks first establish an owned native brace at 0.125 charge. Loss of ray and trigger disable settle that exact context with zero ACKs, shots or stale offensive input. A native physical reload replaces the active brace, fills 30 to 40 rounds, and records the old and new terminals without replay. [Focused handoff results](evidence_b18/development_plasma_handoff/RANGED_SCOPE_143.csv).
+- The matrix now maps each Helbore and Plasma `native_single` field to the existing native release case. The recovered B18 raw markers and hashes show one native emission for each exact specialized action. Those scoped historical rows were reused without running their completed cases again. [Recovered results](evidence_b18/direct_b18/TEST_SUMMARY_143.csv).
