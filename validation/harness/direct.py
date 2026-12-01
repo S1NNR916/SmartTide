@@ -53,6 +53,9 @@ def inventory(history):
     cases.append(Case(CAMERA_GENERATION, "ranged_full_native_camera_native_generation"))
     cases.append(Case("test_fg16.lua", "fg18_knife_native_release_tracking"))
     cases.append(Case("test_fg16.lua", "fg18_grenade_admitted_location"))
+    pending = json.loads((history / "evidence_b18/PENDING_SCOPE_143.json").read_text())
+    cases.extend(Case(SPECIALIZED, item["scenario_id"], "controllers")
+                 for item in pending["staff"] if item["scenario"] == "native_rejection")
     if len(cases) != len({case.key for case in cases}):
         raise ValueError("Duplicate case in direct inventory")
     return cases

@@ -1071,12 +1071,6 @@
       "controlled_override": "PASS; equipment not observed"
     },
     {
-      "template": "forcestaff_p1_m1",
-      "scenario": "native_rejection",
-      "scenario_id": "forcestaff_p1_m1__specialized_adaptive_native_rejection",
-      "status": "NOT_ATTEMPTED"
-    },
-    {
       "template": "forcestaff_p2_m1",
       "scenario": "manual_override",
       "scenario_id": "forcestaff_p2_m1__specialized_adaptive_manual_override",
@@ -1084,41 +1078,11 @@
       "controlled_override": "PASS; equipment not observed"
     },
     {
-      "template": "forcestaff_p2_m1",
-      "scenario": "native_rejection",
-      "scenario_id": "forcestaff_p2_m1__specialized_adaptive_native_rejection",
-      "status": "NOT_ATTEMPTED"
-    },
-    {
       "template": "forcestaff_p3_m1",
       "scenario": "manual_override",
       "scenario_id": "forcestaff_p3_m1__specialized_adaptive_manual_override",
       "status": "FAIL",
       "controlled_override": "PASS; equipment not observed"
-    },
-    {
-      "template": "forcestaff_p3_m1",
-      "scenario": "native_rejection",
-      "scenario_id": "forcestaff_p3_m1__specialized_adaptive_native_rejection",
-      "status": "NOT_ATTEMPTED"
-    },
-    {
-      "template": "forcestaff_p3_m1",
-      "scenario": "repeated_cycles",
-      "scenario_id": "forcestaff_p3_m1__specialized_adaptive_repeated_cycles",
-      "status": "NOT_VERIFIED"
-    },
-    {
-      "template": "forcestaff_p4_m1",
-      "scenario": "target_value_increase",
-      "scenario_id": "forcestaff_p4_m1__specialized_adaptive_target_value_increase",
-      "status": "FAIL"
-    },
-    {
-      "template": "forcestaff_p4_m1",
-      "scenario": "target_value_decrease",
-      "scenario_id": "forcestaff_p4_m1__specialized_adaptive_target_value_decrease",
-      "status": "FAIL"
     },
     {
       "template": "forcestaff_p4_m1",
@@ -1131,7 +1095,7 @@
       "template": "forcestaff_p4_m1",
       "scenario": "native_rejection",
       "scenario_id": "forcestaff_p4_m1__specialized_adaptive_native_rejection",
-      "status": "NOT_ATTEMPTED"
+      "status": "FAIL"
     }
   ],
   "camera": [
@@ -1187,5 +1151,5 @@
     "paired_existing_benchmarks",
     "all_requested_benchmarks"
   ],
-  "evidence_basis": "Recovered B18 direct, ranged, Staff override and camera runs. Scoped evidence from their original snapshots. Ordinary special push in development_special resolves Flamer and partially addresses both laspistols. Helbore acknowledged charge interruption and ammunition lifecycle in development_helbore."
+  "evidence_basis": "Recovered B18 direct, ranged, Staff override and camera runs. Scoped evidence from their original snapshots. Ordinary special push in development_special resolves Flamer and partially addresses both laspistols. Helbore acknowledged charge interruption and ammunition lifecycle in development_helbore. Staff recovery and native release gate probes in development_staff."
 }

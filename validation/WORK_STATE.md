@@ -32,3 +32,10 @@
 - The three Helbore marks pass four newly mapped fields each using NativeLifecycle146. Ray loss and trigger disable settle an acknowledged charge via the native non-firing reload chain. Resource depletion consumes the last round, transfers the final reserve and settles. Empty ammo admits no input.
 - Existing Helbore initial competing primary and active physical release cases were exercised through their established charge routes. Coverage is scoped to these marks and scenarios.
 - [Field results and input regression](evidence_b18/development_helbore/). The [current ledger](CURRENT_SCOPE_143.json) excludes the twelve completed fields.
+
+## Staff adaptation checkpoint
+
+- Electrokinetic completes two separate owned charge contexts with an actual native Quell between them. The fixture retains both independent admissions, ACKs and terminals.
+- Voidstrike increases and decreases its goal when native forecast evidence crosses the .35 damage breakpoint. The targets use different current health states in the same pinned breed and armor context.
+- Voidblast, Inferno and Electrokinetic reject the premature native release and later complete the legally admitted action. Voidstrike did not reject at the tested early boundary, so its rejection case remains open.
+- Six additional cases pass, taking scoped adaptive Staff coverage to 38/44. Actual equipment changes for four override cases and the Voidblast decrease are still unresolved. [Raw targeted evidence](evidence_b18/development_staff/).
