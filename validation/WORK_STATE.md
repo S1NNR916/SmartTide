@@ -61,3 +61,8 @@
 
 - Capture the physical look sequence, camera orientation and configured cone at the authorized input edge. The native start cannot reclaim the view after subsequent physical look movement. A defense request, occlusion, invalid native context or release ends tracking.
 - Seven focused F/G cases pass. The knife case exercises the production input stamp and tracking together with the pinned projectile tick. The game-side dispatch and resource interfaces in that case use controlled boundaries. Lua compiles 942 files and the four offline smoke cases pass. [Focused evidence](evidence_b18/development_knife_admission/).
+
+## Laspistol archetype special checkpoint
+
+- Both marks pass the physical ordinary and Psyker push routes in independent archetype contexts. The actual `ActionPush` scheduler dispatches the Psyker push once at its pinned 0.4-second damage time. Native `ActionWeaponBase` and `WarpCharge` apply the 0.1 peril cost on that tick. Each route settles its own context and records stamina. Engine hit and damage were unobserved.
+- The ranged ledger resolves both `special` and timed weapon-special `charge_release` fields for those marks. The pinned special uses a single press with timed dispatch and charge payment. [Raw scope evidence](evidence_b18/development_laspistol/RANGED_SCOPE_143.csv).

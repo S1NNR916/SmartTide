@@ -107,7 +107,7 @@ end
 -- action conditions, charge module and ActionShoot scheduling/ammo operations
 -- run from the exact supplied source. Rendering/animation, physical geometry,
 -- hit/damage, network, and equipment C++ are excluded, not observed as success.
-local function controller_fixture(template,name,scope)
+local function controller_fixture(template,name,scope,archetype_name)
  local NativeInput=modfile('SmartAimingNativeInput')
  local function noop()end
  local function extract(path,klass,methods,env)
@@ -266,9 +266,9 @@ local function controller_fixture(template,name,scope)
  local has_ammo_special=false;for _,a in pairs(template.actions)do if a.activate_special_on_required_ammo then has_ammo_special=true end end
  local native_objects={}
  local native_special_scope=scope=='special_lifecycle'
- local push_dispatches=0
+ local push_dispatches,push_dispatch_t=0,nil
  local push_scope=native_special_scope and (name=='flamer_p1_m1' or name:match('^laspistol_p1_m[13]$'))
- local Push
+ local Push,PushBase
  local push_vector
  if push_scope then
   local vector_mt={}
@@ -277,8 +277,9 @@ local function controller_fixture(template,name,scope)
   vector_mt.__mul=function(a,b)return vector(a.x*b,a.y*b,a.z*b)end
   push_vector=vector
   local st=nreq('scripts/settings/stamina/weapon_stamina_templates').default
-  local archetype=nreq('scripts/settings/stamina/archetype_stamina_templates').default
-  ude.archetype=function()return {name='veteran',stamina=archetype}end
+  archetype_name=archetype_name or 'veteran'
+  local archetype=assert(nreq('scripts/settings/stamina/archetype_stamina_templates')[archetype_name])
+  ude.archetype=function()return {name=archetype_name,stamina=archetype}end
   ext.stamina_template=function()return {stamina_modifier=st.stamina_modifier,push_cost=st.push_cost.lerp_basic}end
   local stamina_api={}
   extract('scripts/utilities/attack/stamina.lua','Stamina',{'drain','current_and_max_value'},
@@ -291,9 +292,15 @@ local function controller_fixture(template,name,scope)
     Vector3={down=function()return vector(0,0,-1)end,cross=function(a,b)
      return vector(a.y*b.z-a.z*b.y,a.z*b.x-a.x*b.z,a.x*b.y-a.y*b.x)
     end},
-    PushAttack={push=function()push_dispatches=push_dispatches+1;return 0 end},
+    PushAttack={push=function()push_dispatches=push_dispatches+1;push_dispatch_t=t;return 0 end},
    },{__index=_G}))
   native_objects.push=Push
+  if template.actions.action_psyker_push then
+   PushBase={}
+   local WarpCharge=nreq('scripts/utilities/warp_charge')
+   extract('scripts/extension_systems/weapon/actions/action_weapon_base.lua','ActionWeaponBase',
+    {'_pay_warp_charge_cost_immediate'},setmetatable({ActionWeaponBase=PushBase,WarpCharge=WarpCharge},{__index=_G}))
+  end
  end
  local special_pellets=false
  if native_special_scope then for _,a in pairs(template.actions)do if a.kind=='shoot_pellets' and (a.fire_special_configuration or a.fire_special_configurations or a.fire_configuration and a.fire_configuration.shotshell_special) then special_pellets=true end end end
@@ -417,6 +424,10 @@ local function controller_fixture(template,name,scope)
     o._weapon={}
     o._play_push_particles=noop
     o._play_push_rumble=noop
+    if PushBase then
+     o._warp_charge_component=components.warp_charge
+     o._pay_warp_charge_cost_immediate=PushBase._pay_warp_charge_cost_immediate
+    end
    end
    o._movement_state_component=components.movement_state
    o._dodge_character_state_component=components.dodge_character_state
@@ -516,7 +527,14 @@ local function controller_fixture(template,name,scope)
  function f:observed_identities()return observed_identities()end
  function f:sweep_observations()return sweep_windows end
  function f:special_observations()return special_activations,special_deactivations,pellet_frames end
- function f:push_observations()return push_dispatches,stamina.current_fraction end
+ function f:push_observations()
+  return push_dispatches,stamina.current_fraction,components.warp_charge.current_percentage,
+   components.warp_charge.last_charge_at_t,push_dispatch_t
+ end
+ function f:push_charge_cost(action)
+  local definition=charge_templates[action.charge_template]
+  return definition and definition.warp_charge_percent or 0
+ end
  function f:charge_tick(phys)return tick(phys,function(c)return lifecycle:tick(handler,c,service,1)end)end
  function f:external_native_stop(reason)
   h._alternate_fire_component=alt
@@ -677,7 +695,7 @@ local function run_charge_case(tpl,name,scenario)
  return released and shots==1 and ammo<ammo_before and terminal and owned>0 and (rt.stats.starts or 0)==0,'route_controller=NativeLifecycle146; route_owned='..owned..'; responsive_starts='..tostring(rt.stats.starts or 0)..'; slot=slot_secondary; charge_start='..start..'; charge_context='..ctx..'; hold_frames='..held..'; shots='..shots..'; ammo='..ammo..'; terminal='..tostring(terminal)..'; raw_release_protocol='..route.release_raw..'=false; native_shot_identities='..f:observed_identities()
 end
 
-local function source_ranged_lifecycle(f,tpl,trigger,scenario)
+local function source_ranged_lifecycle(f,tpl,trigger,scenario,push_action)
  local function wait_for(predicate,frames,physical)
   for _=1,frames do
    if predicate() then return true end
@@ -733,12 +751,12 @@ local function source_ranged_lifecycle(f,tpl,trigger,scenario)
    'special_kind=sweep; initial_action='..first.action..'; initial_context='..first.context..'; actual_sweep='..shot.action..'; native_context='..shot.context..'; native_start='..shot.t..'; native_window_completed='..tostring(window~=nil)..'; terminal='..tostring(term and term.reason)..'; no_hit_or_damage=UNOBSERVED; scope=CONTROLLED_NATIVE_LUA_WINDOW'
  elseif scenario=='special_lifecycle' then
   f:set_ray(false)
-  local special=tpl.special_action_name
+  local special=push_action or tpl.special_action_name
   local push=special and tpl.actions[special]
   if push and push.kind=='push' then
    local input=tpl.action_inputs[push.start_input].input_sequence[1].input
    local legal=f.ext:action_input_is_currently_valid('weapon_action',push.start_input,input,f.now())
-   local prior,stamina_before=f:push_observations()
+   local prior,stamina_before,warp_before=f:push_observations()
    local _,raw=f:full_tick({[input]=true})
    local start=f.started[#f.started]
    if not legal or not start or start.action~=special or start.raw~=input or raw[input]~=true then
@@ -746,11 +764,18 @@ local function source_ranged_lifecycle(f,tpl,trigger,scenario)
    end
    local done=wait_for(function()return finished(special)~=nil and f.wa.current_action_name=='none' end,180)
    local terminal=finished(special)
-   local dispatches,stamina_after=f:push_observations()
+   local dispatches,stamina_after,warp_after,warp_t,dispatch_t=f:push_observations()
+   local expected_warp=f:push_charge_cost(push)
+   local warp_settled=warp_after==warp_before+expected_warp
+   local dispatch_time=dispatch_t and dispatch_t-start.t
+   local on_time=dispatch_time and dispatch_time>=push.damage_time-1e-6 and dispatch_time<=push.damage_time+1/60+1e-6
+   if expected_warp>0 then warp_settled=warp_settled and warp_t==dispatch_t end
    return done and terminal.context==start.context and terminal.start==start.t and terminal.reason=='action_complete'
-     and dispatches==prior+1 and stamina_after<stamina_before and f.shots()==0,
-    'scope=ORDINARY_NATIVE_SPECIAL_PUSH; action='..special..'; native_context='..start.context
+     and dispatches==prior+1 and stamina_after<stamina_before and f.shots()==0 and on_time and warp_settled,
+    'scope=NATIVE_SPECIAL_PUSH; action='..special..'; native_context='..start.context
      ..'; native_dispatches='..(dispatches-prior)..'; stamina='..stamina_before..'->'..stamina_after
+     ..'; warp='..warp_before..'->'..warp_after..'; warp_settled='..tostring(warp_settled)
+     ..'; dispatch_time='..tostring(dispatch_time)..'; native_damage_time='..push.damage_time
      ..'; terminal='..tostring(terminal and terminal.reason)..'; hit_or_damage=UNOBSERVED'
   end
   local selected,key,raw
@@ -960,6 +985,15 @@ end
 
 local function run_responsive_case(tpl,name,scenario)
  local f=controller_fixture(tpl,name,scenario);local trigger=f:ledger()
+ if scenario=='special_lifecycle' and tpl.actions.action_psyker_push then
+  local ordinary,ordinary_detail=source_ranged_lifecycle(f,tpl,trigger,scenario)
+  local psyker=controller_fixture(tpl,name,scenario,'psyker')
+  local powered,powered_detail=source_ranged_lifecycle(psyker,tpl,psyker:ledger(),scenario,'action_psyker_push')
+  local detail=ordinary_detail..'; '..powered_detail
+  if ordinary==false or powered==false then return false,detail end
+  if ordinary==nil or powered==nil then return nil,detail end
+  return true,detail
+ end
  if scenario=='mode_transition' then
   if not tpl.alternate_fire_settings then return nil,'no native ADS mode; inspect other mode mechanisms separately' end
   local normal=f.shared._weapon_aim_profile(f.player)

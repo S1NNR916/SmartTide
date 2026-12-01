@@ -33,7 +33,7 @@ def execution_case(template, field):
     if template.startswith(("forcestaff_", "plasmagun_", "lasgun_p2_")):
         return None  # The responsive fixture cannot establish these controller branches.
     if template.startswith("laspistol_") and field == "charge_release":
-        return None  # An ActionShoot experiment cannot exercise the weapon special charge.
+        return RESPONSIVE, f"{template}__responsive_special_lifecycle"
     if field in ROUTES:
         return RESPONSIVE, f"{template}__responsive_{ROUTES[field]}"
     return None
@@ -96,7 +96,7 @@ def run(required, root, native, out, jobs, *, repo, native_ref, prior_proofs=Non
             # A missing ADS graph is not established by a fallback root.
             if status == "PASS" and field == "ads" and "ads_observed=true" not in detail:
                 status = "NOT_VERIFIED"
-            if field == "special" and template.startswith("laspistol_") and status == "PASS" and "ORDINARY_NATIVE_SPECIAL_PUSH" in detail:
+            if field in {"special", "charge_release"} and template.startswith("laspistol_") and status == "PASS" and "action=action_psyker_push" not in detail:
                 status = "PARTIAL"
                 detail += "; Psyker push and warp-charge settlement pending"
         else:
