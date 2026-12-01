@@ -1,0 +1,5 @@
+native_matrix_melee_thunderhammer_2h_p1_m1_trigger_disable|PASS|owner=false; epoch=1; before_epoch=1; raw_held=true; final=false/true/false; native=action_melee_start_left; reason=disabled; disabled owned transaction
+NATIVE_AUDIT|native_matrix_melee_thunderhammer_2h_p1_m1_trigger_disable|Action.damage_template|23|0|
+NATIVE_AUDIT|native_matrix_melee_thunderhammer_2h_p1_m1_trigger_disable|Action.num_damage_templates|23|0|
+NATIVE_AUDIT|native_matrix_melee_thunderhammer_2h_p1_m1_trigger_disable|Action.power_level|23|0|
+NATIVE_AUDIT|native_matrix_melee_thunderhammer_2h_p1_m1_trigger_disable|SmartMelee._damage_type_for|6|0|

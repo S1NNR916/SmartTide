@@ -1,0 +1,1 @@
+manual_conflict_arbitration|PASS|iterations=400; verified=400; cpu_s=0.016519000; max_call_ms=0.709000; warmup=40; rays=0; scope=controlled_production_function

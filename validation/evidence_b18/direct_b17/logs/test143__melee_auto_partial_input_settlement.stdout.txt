@@ -1,0 +1,5 @@
+melee_auto_partial_input_settlement|PASS|owner=false; epoch=2; before_epoch=1; raw_held=true; final=true/false/false; native=none; reason=eligible; actual partial cache write fault; writes=2; first_changed=true
+NATIVE_AUDIT|melee_auto_partial_input_settlement|Action.damage_template|14|0|
+NATIVE_AUDIT|melee_auto_partial_input_settlement|Action.num_damage_templates|14|0|
+NATIVE_AUDIT|melee_auto_partial_input_settlement|Action.power_level|14|0|
+NATIVE_AUDIT|melee_auto_partial_input_settlement|SmartMelee._damage_type_for|7|0|

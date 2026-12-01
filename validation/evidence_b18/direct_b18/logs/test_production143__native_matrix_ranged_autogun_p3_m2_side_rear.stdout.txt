@@ -1,0 +1,1 @@
+native_matrix_ranged_autogun_p3_m2_side_rear|PASS|angle=90; action=action_shoot_hip; context=1; shots=1; terminal=action_complete; rays=90; angle=180; action=action_shoot_hip; context=1; shots=1; terminal=action_complete; rays=100; exact_front_and_ack_both=true; template=autogun_p3_m2

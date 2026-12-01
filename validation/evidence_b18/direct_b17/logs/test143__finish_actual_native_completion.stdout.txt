@@ -1,0 +1,5 @@
+finish_actual_native_completion|PASS|calls=1; accepted=1; rejected_hard=0; native_window_completed=true; native_action_completed=true
+NATIVE_AUDIT|finish_actual_native_completion|Action.damage_template|40|0|
+NATIVE_AUDIT|finish_actual_native_completion|Action.num_damage_templates|40|0|
+NATIVE_AUDIT|finish_actual_native_completion|Action.power_level|40|0|
+NATIVE_AUDIT|finish_actual_native_completion|SmartMelee._damage_type_for|30|0|

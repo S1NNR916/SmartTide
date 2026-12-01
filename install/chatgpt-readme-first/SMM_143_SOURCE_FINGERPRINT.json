@@ -1,9 +1,9 @@
 {
-  "build": "R9_SMM_143_FIX_B17",
-  "source_sha256": "8a013dd81c97e1242b9990436fc251076641a55968c91c08dff700e6cc495bd0",
+  "build": "R9_SMM_143_FIX_B18",
+  "source_sha256": "9d79dcf5ddeeaa9d9ad10bc9eb0f2ad1dd36d074395d14d2075a21a46711a601",
   "files": 1019,
   "scope": "all mods files; BetterInventory.lua line 2 release marker excluded",
-  "parent_sha256": "c608e4ab491d732b00314c4a010f839f92ad6b99c1f1a78bc654dfc6b8fc7f01",
-  "parent_source_sha256": "e41206b487a7fe083f008d0530a4477b3eb8e011695f7e30541a3acf7c633dfc",
+  "parent_commit": "59ef25b6c27cf2a7cad1c232b21328eb749165e7",
+  "parent_source_sha256": "8a013dd81c97e1242b9990436fc251076641a55968c91c08dff700e6cc495bd0",
   "algorithm": "SHA-256 of sorted UTF-8 lines, lowercase SHA-256, two spaces, path, LF."
 }

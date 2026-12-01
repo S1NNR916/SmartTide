@@ -1,0 +1,2 @@
+bench_existing_commitment|PASS|iterations=100; cpu_s=0.288045; max_call_ms=11.624; over3_ms=16; verified=100
+PROFILE_TOTAL|bench_existing_commitment|0.397202000

@@ -1,0 +1,5 @@
+special_native_existing_commitment|PASS|commitment=RQ21-00000001; native_sweep=action_left_light; activation_while_committed=false
+NATIVE_AUDIT|special_native_existing_commitment|Action.damage_template|12|0|
+NATIVE_AUDIT|special_native_existing_commitment|Action.num_damage_templates|12|0|
+NATIVE_AUDIT|special_native_existing_commitment|Action.power_level|12|0|
+NATIVE_AUDIT|special_native_existing_commitment|SmartMelee._damage_type_for|2|0|

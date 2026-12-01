@@ -1,0 +1,5 @@
+native_matrix_melee_combatknife_p1_m2_manual_rmb|PASS|owner=false; epoch=2; before_epoch=1; raw_held=true; final=true/false/false; native=action_left_light; reason=manual-guard-or-special; manual RMB
+NATIVE_AUDIT|native_matrix_melee_combatknife_p1_m2_manual_rmb|Action.damage_template|14|0|
+NATIVE_AUDIT|native_matrix_melee_combatknife_p1_m2_manual_rmb|Action.num_damage_templates|14|0|
+NATIVE_AUDIT|native_matrix_melee_combatknife_p1_m2_manual_rmb|Action.power_level|14|0|
+NATIVE_AUDIT|native_matrix_melee_combatknife_p1_m2_manual_rmb|SmartMelee._damage_type_for|7|0|

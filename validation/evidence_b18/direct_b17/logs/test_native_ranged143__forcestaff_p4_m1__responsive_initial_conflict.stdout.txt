@@ -1,0 +1,1 @@
+CONTROLLER|forcestaff_p4_m1|responsive_initial_conflict|NOT_VERIFIED|native root not resolved to supported responsive mode; reason=native-base; mode=single

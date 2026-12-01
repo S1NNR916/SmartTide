@@ -2914,6 +2914,7 @@ function M.install(mod, h)
                 physical_cancel16=s.physical_weapon_cancel16==true,
                 native_start16=ws.action_start_t,native_context16=ws.action_context_id146}
             tx._sa_cancel25=pending;tx.phase="cancel-grenade25"
+            view_release(tx,now,"native-grenade-cancel-pending")
         end
         if s.physical_weapon_cancel16 then
             pending.physical_cancel16=true
@@ -3659,15 +3660,18 @@ function M.install(mod, h)
                 tx._aim_stage="ready"
             end
         end
-        if tx._aim_stage == "ready" and mod._sa_view
-            and mod._sa_view.tx==tx and mod._sa_view.stage=="snapped"
-            and mod._sa_look_seq ~= mod._sa_view.snap_seq then
-            finish(tx,{why="physical-look-takeover",restore=false},now)
-            return false
-        end
-        if tx._aim_stage == "ready" and not view_allowed66(tx) then
-            finish(tx,{why="penance-completed-or-deactivated",restore=false},now)
-            return false
+        if tx._aim_stage == "ready" then
+            local view=mod._sa_view
+            local look_takeover=view and view.tx==tx and view.stage=="snapped"
+                and mod._sa_look_seq~=view.snap_seq
+            if look_takeover or not view_allowed66(tx) then
+                local out={why=look_takeover and "physical-look-takeover"
+                    or "penance-completed-or-deactivated",restore=false,completed=false}
+                local retained=grenade_cancel25(tx,out,s,ctx,ws,cache,lookup,index,now,attack,block)
+                if retained~=nil then return retained end
+                finish(tx,out,now)
+                return false
+            end
         end
         local a = s.abilities[tx.id]
         local own = tx.def.weapon and own_weapon(ws, tx.def) or false
@@ -4007,7 +4011,10 @@ function M.install(mod, h)
         if s.manual or s.ui or not s.valid then mod._sa_restore = nil end
         if mod._sa_view and mod._sa_view.tx==tx and mod._sa_view.stage=="snapped"
             and mod._sa_look_seq ~= mod._sa_view.snap_seq then
-            finish(tx,{why="physical-look-takeover",restore=false},now)
+            local out={why="physical-look-takeover",restore=false,completed=false}
+            local retained=grenade_cancel25(tx,out,s,ctx,ws,cache,lookup,index,now,attack,block)
+            if retained~=nil then return retained end
+            finish(tx,out,now)
             return false
         end
         local focus=mod._sa_assail_focus

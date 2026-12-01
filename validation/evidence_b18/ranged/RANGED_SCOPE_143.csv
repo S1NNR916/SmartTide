@@ -1,0 +1,143 @@
+template,field,suite,scenario_id,status,detail,evidence
+autogun_p3_m2,special,test_native_ranged143.lua,autogun_p3_m2__responsive_special_lifecycle,NOT_VERIFIED,native toggle/load route unavailable; other special class not yet bound,logs/test_native_ranged143.lua__autogun_p3_m2__responsive_special_lifecycle.stdout.txt
+dual_autopistols_p1_m1,native_single,test_native_ranged143.lua,dual_autopistols_p1_m1__responsive_matrix_native_single,NOT_VERIFIED,current admitted root cadence=auto; requested cadence=single,logs/test_native_ranged143.lua__dual_autopistols_p1_m1__responsive_matrix_native_single.stdout.txt
+dual_autopistols_p1_m1,native_burst,test_native_ranged143.lua,dual_autopistols_p1_m1__responsive_matrix_native_burst,NOT_VERIFIED,current admitted root cadence=auto; requested cadence=burst,logs/test_native_ranged143.lua__dual_autopistols_p1_m1__responsive_matrix_native_burst.stdout.txt
+dual_autopistols_p1_m1,mode_transition,test_native_ranged143.lua,dual_autopistols_p1_m1__responsive_mode_transition,NOT_VERIFIED,native alternate mode not available after source terminal,logs/test_native_ranged143.lua__dual_autopistols_p1_m1__responsive_mode_transition.stdout.txt
+dual_stubpistols_p1_m1,native_auto,test_native_ranged143.lua,dual_stubpistols_p1_m1__responsive_matrix_native_auto,NOT_VERIFIED,current admitted root cadence=single; requested cadence=auto,logs/test_native_ranged143.lua__dual_stubpistols_p1_m1__responsive_matrix_native_auto.stdout.txt
+dual_stubpistols_p1_m1,native_burst,test_native_ranged143.lua,dual_stubpistols_p1_m1__responsive_matrix_native_burst,NOT_VERIFIED,current admitted root cadence=single; requested cadence=burst,logs/test_native_ranged143.lua__dual_stubpistols_p1_m1__responsive_matrix_native_burst.stdout.txt
+flamer_p1_m1,native_burst,test_native_ranged143.lua,flamer_p1_m1__responsive_matrix_native_burst,NOT_VERIFIED,current admitted root cadence=single; requested cadence=burst,logs/test_native_ranged143.lua__flamer_p1_m1__responsive_matrix_native_burst.stdout.txt
+flamer_p1_m1,special,test_native_ranged143.lua,flamer_p1_m1__responsive_special_lifecycle,ERROR,native-kind-conditions:192: attempt to index a nil value (local 'stamina_read_component') stack traceback: 	native-kind-conditions:192: in local 'action_kind_condition_func' 	scripts/utilities/action/action_handler:701: in method '_validate_action' 	scripts/utilities/action/action_handler:919: in method '_valid_action_from_action_input' 	scripts/utilities/action/action_handler:1131: in function <scripts/utilities/action/action_handler:1105> 	(...tail calls...) 	...tTide/.local/b18/final-harness/test_native_ranged143.lua:647: in local 'choose' 	...tTide/.local/b18/final-harness/test_native_ranged143.lua:656: in function <...tTide/.local/b18/final-harness/test_native_ranged143.lua:586> 	(...tail calls...) 	[C]: in function 'xpcall' 	...tTide/.local/b18/final-harness/test_native_ranged143.lua:1306: in function <...tTide/.local/b18/final-harness/test_native_ranged143.lua:1290> 	[C]: in function 'pcall' 	...tTide/.local/b18/final-harness/test_native_ranged143.lua:1349: in main chunk,logs/test_native_ranged143.lua__flamer_p1_m1__responsive_special_lifecycle.stdout.txt
+forcestaff_p1_m1,native_auto,,,NOT_ATTEMPTED,Matching controller/route fixture pending,
+forcestaff_p1_m1,native_burst,,,NOT_ATTEMPTED,Matching controller/route fixture pending,
+forcestaff_p1_m1,mode_transition,,,NOT_ATTEMPTED,Matching controller/route fixture pending,
+forcestaff_p1_m1,special,,,NOT_ATTEMPTED,Matching controller/route fixture pending,
+forcestaff_p1_m1,resource_depletion,,,NOT_ATTEMPTED,Matching controller/route fixture pending,
+forcestaff_p1_m1,hard_override,,,NOT_ATTEMPTED,Matching controller/route fixture pending,
+forcestaff_p1_m1,target_switch,test_production143.lua,native_matrix_ranged_forcestaff_p1_m1_target_switch,NOT_VERIFIED,native action before validated camera front,logs/test_production143.lua__native_matrix_ranged_forcestaff_p1_m1_target_switch.stdout.txt
+forcestaff_p1_m1,side_rear,test_production143.lua,native_matrix_ranged_forcestaff_p1_m1_side_rear,NOT_VERIFIED,angle=90; native action before validated camera front,logs/test_production143.lua__native_matrix_ranged_forcestaff_p1_m1_side_rear.stdout.txt
+forcestaff_p1_m1,native_generation,,,NOT_ATTEMPTED,Matching controller/route fixture pending,
+forcestaff_p2_m1,native_single,,,NOT_ATTEMPTED,Matching controller/route fixture pending,
+forcestaff_p2_m1,native_burst,,,NOT_ATTEMPTED,Matching controller/route fixture pending,
+forcestaff_p2_m1,mode_transition,,,NOT_ATTEMPTED,Matching controller/route fixture pending,
+forcestaff_p2_m1,special,,,NOT_ATTEMPTED,Matching controller/route fixture pending,
+forcestaff_p2_m1,resource_depletion,,,NOT_ATTEMPTED,Matching controller/route fixture pending,
+forcestaff_p2_m1,hard_override,,,NOT_ATTEMPTED,Matching controller/route fixture pending,
+forcestaff_p2_m1,target_switch,test_production143.lua,native_matrix_ranged_forcestaff_p2_m1_target_switch,NOT_VERIFIED,native profile requires a different controller/ADS setup,logs/test_production143.lua__native_matrix_ranged_forcestaff_p2_m1_target_switch.stdout.txt
+forcestaff_p2_m1,side_rear,test_production143.lua,native_matrix_ranged_forcestaff_p2_m1_side_rear,NOT_VERIFIED,native profile requires a different controller/ADS setup,logs/test_production143.lua__native_matrix_ranged_forcestaff_p2_m1_side_rear.stdout.txt
+forcestaff_p2_m1,native_generation,,,NOT_ATTEMPTED,Matching controller/route fixture pending,
+forcestaff_p3_m1,native_auto,,,NOT_ATTEMPTED,Matching controller/route fixture pending,
+forcestaff_p3_m1,native_burst,,,NOT_ATTEMPTED,Matching controller/route fixture pending,
+forcestaff_p3_m1,mode_transition,,,NOT_ATTEMPTED,Matching controller/route fixture pending,
+forcestaff_p3_m1,special,,,NOT_ATTEMPTED,Matching controller/route fixture pending,
+forcestaff_p3_m1,resource_depletion,,,NOT_ATTEMPTED,Matching controller/route fixture pending,
+forcestaff_p3_m1,hard_override,,,NOT_ATTEMPTED,Matching controller/route fixture pending,
+forcestaff_p3_m1,target_switch,test_production143.lua,native_matrix_ranged_forcestaff_p3_m1_target_switch,NOT_VERIFIED,native action before validated camera front,logs/test_production143.lua__native_matrix_ranged_forcestaff_p3_m1_target_switch.stdout.txt
+forcestaff_p3_m1,side_rear,test_production143.lua,native_matrix_ranged_forcestaff_p3_m1_side_rear,NOT_VERIFIED,angle=90; native action before validated camera front,logs/test_production143.lua__native_matrix_ranged_forcestaff_p3_m1_side_rear.stdout.txt
+forcestaff_p3_m1,native_generation,,,NOT_ATTEMPTED,Matching controller/route fixture pending,
+forcestaff_p4_m1,native_auto,,,NOT_ATTEMPTED,Matching controller/route fixture pending,
+forcestaff_p4_m1,native_burst,,,NOT_ATTEMPTED,Matching controller/route fixture pending,
+forcestaff_p4_m1,mode_transition,,,NOT_ATTEMPTED,Matching controller/route fixture pending,
+forcestaff_p4_m1,special,,,NOT_ATTEMPTED,Matching controller/route fixture pending,
+forcestaff_p4_m1,resource_depletion,,,NOT_ATTEMPTED,Matching controller/route fixture pending,
+forcestaff_p4_m1,hard_override,,,NOT_ATTEMPTED,Matching controller/route fixture pending,
+forcestaff_p4_m1,target_switch,test_production143.lua,native_matrix_ranged_forcestaff_p4_m1_target_switch,NOT_VERIFIED,native action before validated camera front,logs/test_production143.lua__native_matrix_ranged_forcestaff_p4_m1_target_switch.stdout.txt
+forcestaff_p4_m1,side_rear,test_production143.lua,native_matrix_ranged_forcestaff_p4_m1_side_rear,NOT_VERIFIED,angle=90; native action before validated camera front,logs/test_production143.lua__native_matrix_ranged_forcestaff_p4_m1_side_rear.stdout.txt
+forcestaff_p4_m1,native_generation,,,NOT_ATTEMPTED,Matching controller/route fixture pending,
+galvanic_rifle_p1_m1,special,test_native_ranged143.lua,galvanic_rifle_p1_m1__responsive_special_lifecycle,NOT_VERIFIED,native toggle/load route unavailable; other special class not yet bound,logs/test_native_ranged143.lua__galvanic_rifle_p1_m1__responsive_special_lifecycle.stdout.txt
+ogryn_gauntlet_p1_m1,native_auto,test_native_ranged143.lua,ogryn_gauntlet_p1_m1__responsive_matrix_native_auto,NOT_VERIFIED,current admitted root cadence=single; requested cadence=auto,logs/test_native_ranged143.lua__ogryn_gauntlet_p1_m1__responsive_matrix_native_auto.stdout.txt
+ogryn_gauntlet_p1_m1,native_burst,test_native_ranged143.lua,ogryn_gauntlet_p1_m1__responsive_matrix_native_burst,NOT_VERIFIED,current admitted root cadence=single; requested cadence=burst,logs/test_native_ranged143.lua__ogryn_gauntlet_p1_m1__responsive_matrix_native_burst.stdout.txt
+ogryn_gauntlet_p1_m1,mode_transition,test_native_ranged143.lua,ogryn_gauntlet_p1_m1__responsive_mode_transition,NOT_VERIFIED,HIP controller not applicable to native profile,logs/test_native_ranged143.lua__ogryn_gauntlet_p1_m1__responsive_mode_transition.stdout.txt
+ogryn_gauntlet_p1_m1,special,test_native_ranged143.lua,ogryn_gauntlet_p1_m1__responsive_special_lifecycle,NOT_VERIFIED,native toggle/load route unavailable; other special class not yet bound,logs/test_native_ranged143.lua__ogryn_gauntlet_p1_m1__responsive_special_lifecycle.stdout.txt
+ogryn_gauntlet_p1_m1,resource_depletion,test_native_ranged143.lua,ogryn_gauntlet_p1_m1__responsive_resource_depletion,NOT_VERIFIED,no native single-round firing plan,logs/test_native_ranged143.lua__ogryn_gauntlet_p1_m1__responsive_resource_depletion.stdout.txt
+ogryn_gauntlet_p1_m1,reload,test_native_ranged143.lua,ogryn_gauntlet_p1_m1__responsive_reload_lifecycle,PASS,action=action_reload; native_context=1; ammo=0->2; reserve=2->0; terminal=true,logs/test_native_ranged143.lua__ogryn_gauntlet_p1_m1__responsive_reload_lifecycle.stdout.txt
+ogryn_gauntlet_p1_m1,hard_override,test_native_ranged143.lua,ogryn_gauntlet_p1_m1__responsive_hard_override,PASS,"branch=hard_override; active_ack=false; actual_native_start=true; pending_at_event=true; native_context=2; native_start=10.333333333333; native_starts=1; terminal=true; no_new_primary=true; release_edges=0; hard_input_preserved=true; action=action_shoot_zoomed; mode=single; native_shot_identities=action_shoot_zoomed,1,1,projectile,single,false,10.333333333333,2,true",logs/test_native_ranged143.lua__ogryn_gauntlet_p1_m1__responsive_hard_override.stdout.txt
+ogryn_gauntlet_p1_m1,target_switch,test_production143.lua,native_matrix_ranged_ogryn_gauntlet_p1_m1_target_switch,NOT_VERIFIED,native profile requires a different controller/ADS setup,logs/test_production143.lua__native_matrix_ranged_ogryn_gauntlet_p1_m1_target_switch.stdout.txt
+ogryn_gauntlet_p1_m1,side_rear,test_production143.lua,native_matrix_ranged_ogryn_gauntlet_p1_m1_side_rear,NOT_VERIFIED,native profile requires a different controller/ADS setup,logs/test_production143.lua__native_matrix_ranged_ogryn_gauntlet_p1_m1_side_rear.stdout.txt
+ogryn_gauntlet_p1_m1,empty_ammo,test_native_ranged143.lua,ogryn_gauntlet_p1_m1__responsive_empty_ammo,PASS,empty_ammo=0; reserve=0; final_primary_denied=true; shots=0; native_starts=0; terminal=true,logs/test_native_ranged143.lua__ogryn_gauntlet_p1_m1__responsive_empty_ammo.stdout.txt
+lasgun_p2_m1,native_single,,,NOT_ATTEMPTED,Matching controller/route fixture pending,
+lasgun_p2_m1,mode_transition,,,NOT_ATTEMPTED,Matching controller/route fixture pending,
+lasgun_p2_m1,special,,,NOT_ATTEMPTED,Matching controller/route fixture pending,
+lasgun_p2_m1,resource_depletion,,,NOT_ATTEMPTED,Matching controller/route fixture pending,
+lasgun_p2_m1,reload,,,NOT_ATTEMPTED,Matching controller/route fixture pending,
+lasgun_p2_m1,hard_override,,,NOT_ATTEMPTED,Matching controller/route fixture pending,
+lasgun_p2_m1,target_switch,test_production143.lua,native_matrix_ranged_lasgun_p2_m1_target_switch,NOT_VERIFIED,native profile requires a different controller/ADS setup,logs/test_production143.lua__native_matrix_ranged_lasgun_p2_m1_target_switch.stdout.txt
+lasgun_p2_m1,side_rear,test_production143.lua,native_matrix_ranged_lasgun_p2_m1_side_rear,NOT_VERIFIED,native profile requires a different controller/ADS setup,logs/test_production143.lua__native_matrix_ranged_lasgun_p2_m1_side_rear.stdout.txt
+lasgun_p2_m1,native_ray_lost,,,NOT_ATTEMPTED,Matching controller/route fixture pending,
+lasgun_p2_m1,empty_ammo,,,NOT_ATTEMPTED,Matching controller/route fixture pending,
+lasgun_p2_m1,trigger_disable,,,NOT_ATTEMPTED,Matching controller/route fixture pending,
+lasgun_p2_m2,native_single,,,NOT_ATTEMPTED,Matching controller/route fixture pending,
+lasgun_p2_m2,mode_transition,,,NOT_ATTEMPTED,Matching controller/route fixture pending,
+lasgun_p2_m2,special,,,NOT_ATTEMPTED,Matching controller/route fixture pending,
+lasgun_p2_m2,resource_depletion,,,NOT_ATTEMPTED,Matching controller/route fixture pending,
+lasgun_p2_m2,reload,,,NOT_ATTEMPTED,Matching controller/route fixture pending,
+lasgun_p2_m2,hard_override,,,NOT_ATTEMPTED,Matching controller/route fixture pending,
+lasgun_p2_m2,target_switch,test_production143.lua,native_matrix_ranged_lasgun_p2_m2_target_switch,NOT_VERIFIED,native profile requires a different controller/ADS setup,logs/test_production143.lua__native_matrix_ranged_lasgun_p2_m2_target_switch.stdout.txt
+lasgun_p2_m2,side_rear,test_production143.lua,native_matrix_ranged_lasgun_p2_m2_side_rear,NOT_VERIFIED,native profile requires a different controller/ADS setup,logs/test_production143.lua__native_matrix_ranged_lasgun_p2_m2_side_rear.stdout.txt
+lasgun_p2_m2,native_ray_lost,,,NOT_ATTEMPTED,Matching controller/route fixture pending,
+lasgun_p2_m2,empty_ammo,,,NOT_ATTEMPTED,Matching controller/route fixture pending,
+lasgun_p2_m2,trigger_disable,,,NOT_ATTEMPTED,Matching controller/route fixture pending,
+lasgun_p2_m3,native_single,,,NOT_ATTEMPTED,Matching controller/route fixture pending,
+lasgun_p2_m3,mode_transition,,,NOT_ATTEMPTED,Matching controller/route fixture pending,
+lasgun_p2_m3,special,,,NOT_ATTEMPTED,Matching controller/route fixture pending,
+lasgun_p2_m3,resource_depletion,,,NOT_ATTEMPTED,Matching controller/route fixture pending,
+lasgun_p2_m3,reload,,,NOT_ATTEMPTED,Matching controller/route fixture pending,
+lasgun_p2_m3,hard_override,,,NOT_ATTEMPTED,Matching controller/route fixture pending,
+lasgun_p2_m3,target_switch,test_production143.lua,native_matrix_ranged_lasgun_p2_m3_target_switch,NOT_VERIFIED,native profile requires a different controller/ADS setup,logs/test_production143.lua__native_matrix_ranged_lasgun_p2_m3_target_switch.stdout.txt
+lasgun_p2_m3,side_rear,test_production143.lua,native_matrix_ranged_lasgun_p2_m3_side_rear,NOT_VERIFIED,native profile requires a different controller/ADS setup,logs/test_production143.lua__native_matrix_ranged_lasgun_p2_m3_side_rear.stdout.txt
+lasgun_p2_m3,native_ray_lost,,,NOT_ATTEMPTED,Matching controller/route fixture pending,
+lasgun_p2_m3,empty_ammo,,,NOT_ATTEMPTED,Matching controller/route fixture pending,
+lasgun_p2_m3,trigger_disable,,,NOT_ATTEMPTED,Matching controller/route fixture pending,
+laspistol_p1_m1,charge_release,,,NOT_ATTEMPTED,Matching controller/route fixture pending,
+laspistol_p1_m1,special,test_native_ranged143.lua,laspistol_p1_m1__responsive_special_lifecycle,ERROR,native-kind-conditions:192: attempt to index a nil value (local 'stamina_read_component') stack traceback: 	native-kind-conditions:192: in local 'action_kind_condition_func' 	scripts/utilities/action/action_handler:701: in method '_validate_action' 	scripts/utilities/action/action_handler:919: in method '_valid_action_from_action_input' 	scripts/utilities/action/action_handler:1131: in function <scripts/utilities/action/action_handler:1105> 	(...tail calls...) 	...tTide/.local/b18/final-harness/test_native_ranged143.lua:647: in local 'choose' 	...tTide/.local/b18/final-harness/test_native_ranged143.lua:656: in function <...tTide/.local/b18/final-harness/test_native_ranged143.lua:586> 	(...tail calls...) 	[C]: in function 'xpcall' 	...tTide/.local/b18/final-harness/test_native_ranged143.lua:1306: in function <...tTide/.local/b18/final-harness/test_native_ranged143.lua:1290> 	[C]: in function 'pcall' 	...tTide/.local/b18/final-harness/test_native_ranged143.lua:1349: in main chunk,logs/test_native_ranged143.lua__laspistol_p1_m1__responsive_special_lifecycle.stdout.txt
+laspistol_p1_m3,charge_release,,,NOT_ATTEMPTED,Matching controller/route fixture pending,
+laspistol_p1_m3,special,test_native_ranged143.lua,laspistol_p1_m3__responsive_special_lifecycle,ERROR,native-kind-conditions:192: attempt to index a nil value (local 'stamina_read_component') stack traceback: 	native-kind-conditions:192: in local 'action_kind_condition_func' 	scripts/utilities/action/action_handler:701: in method '_validate_action' 	scripts/utilities/action/action_handler:919: in method '_valid_action_from_action_input' 	scripts/utilities/action/action_handler:1131: in function <scripts/utilities/action/action_handler:1105> 	(...tail calls...) 	...tTide/.local/b18/final-harness/test_native_ranged143.lua:647: in local 'choose' 	...tTide/.local/b18/final-harness/test_native_ranged143.lua:656: in function <...tTide/.local/b18/final-harness/test_native_ranged143.lua:586> 	(...tail calls...) 	[C]: in function 'xpcall' 	...tTide/.local/b18/final-harness/test_native_ranged143.lua:1306: in function <...tTide/.local/b18/final-harness/test_native_ranged143.lua:1290> 	[C]: in function 'pcall' 	...tTide/.local/b18/final-harness/test_native_ranged143.lua:1349: in main chunk,logs/test_native_ranged143.lua__laspistol_p1_m3__responsive_special_lifecycle.stdout.txt
+ogryn_heavystubber_p1_m1,target_switch,test_production143.lua,native_matrix_ranged_ogryn_heavystubber_p1_m1_target_switch,PASS,old_context=1; owner_at_change=PENDING; old_terminal=hold_input_released; legal_continuous_transfer=true; new_context=2; new_terminal=hold_input_released; actual_new_target=true; previous_target_alive=true; exact_native_ack_both=true; rays=996,logs/test_production143.lua__native_matrix_ranged_ogryn_heavystubber_p1_m1_target_switch.stdout.txt
+ogryn_heavystubber_p1_m2,target_switch,test_production143.lua,native_matrix_ranged_ogryn_heavystubber_p1_m2_target_switch,PASS,old_context=1; owner_at_change=PENDING; old_terminal=hold_input_released; legal_continuous_transfer=true; new_context=2; new_terminal=hold_input_released; actual_new_target=true; previous_target_alive=true; exact_native_ack_both=true; rays=996,logs/test_production143.lua__native_matrix_ranged_ogryn_heavystubber_p1_m2_target_switch.stdout.txt
+ogryn_heavystubber_p2_m1,target_switch,test_production143.lua,native_matrix_ranged_ogryn_heavystubber_p2_m1_target_switch,PASS,old_context=1; owner_at_change=PENDING; old_terminal=hold_input_released; legal_continuous_transfer=true; new_context=2; new_terminal=hold_input_released; actual_new_target=true; previous_target_alive=true; exact_native_ack_both=true; rays=415,logs/test_production143.lua__native_matrix_ranged_ogryn_heavystubber_p2_m1_target_switch.stdout.txt
+ogryn_heavystubber_p2_m2,target_switch,test_production143.lua,native_matrix_ranged_ogryn_heavystubber_p2_m2_target_switch,PASS,old_context=1; owner_at_change=PENDING; old_terminal=hold_input_released; legal_continuous_transfer=true; new_context=2; new_terminal=hold_input_released; actual_new_target=true; previous_target_alive=true; exact_native_ack_both=true; rays=415,logs/test_production143.lua__native_matrix_ranged_ogryn_heavystubber_p2_m2_target_switch.stdout.txt
+ogryn_heavystubber_p2_m3,target_switch,test_production143.lua,native_matrix_ranged_ogryn_heavystubber_p2_m3_target_switch,PASS,old_context=1; owner_at_change=PENDING; old_terminal=hold_input_released; legal_continuous_transfer=true; new_context=2; new_terminal=hold_input_released; actual_new_target=true; previous_target_alive=true; exact_native_ack_both=true; rays=355,logs/test_production143.lua__native_matrix_ranged_ogryn_heavystubber_p2_m3_target_switch.stdout.txt
+plasmagun_p1_m1,native_auto,,,NOT_ATTEMPTED,Matching controller/route fixture pending,
+plasmagun_p1_m1,native_single,,,NOT_ATTEMPTED,Matching controller/route fixture pending,
+plasmagun_p1_m1,native_burst,,,NOT_ATTEMPTED,Matching controller/route fixture pending,
+plasmagun_p1_m1,mode_transition,,,NOT_ATTEMPTED,Matching controller/route fixture pending,
+plasmagun_p1_m1,special,,,NOT_ATTEMPTED,Matching controller/route fixture pending,
+plasmagun_p1_m1,resource_depletion,,,NOT_ATTEMPTED,Matching controller/route fixture pending,
+plasmagun_p1_m1,reload,,,NOT_ATTEMPTED,Matching controller/route fixture pending,
+plasmagun_p1_m1,hard_override,,,NOT_ATTEMPTED,Matching controller/route fixture pending,
+plasmagun_p1_m1,target_switch,test_production143.lua,native_matrix_ranged_plasmagun_p1_m1_target_switch,NOT_VERIFIED,native profile requires a different controller/ADS setup,logs/test_production143.lua__native_matrix_ranged_plasmagun_p1_m1_target_switch.stdout.txt
+plasmagun_p1_m1,side_rear,test_production143.lua,native_matrix_ranged_plasmagun_p1_m1_side_rear,NOT_VERIFIED,native profile requires a different controller/ADS setup,logs/test_production143.lua__native_matrix_ranged_plasmagun_p1_m1_side_rear.stdout.txt
+plasmagun_p1_m1,native_ray_lost,,,NOT_ATTEMPTED,Matching controller/route fixture pending,
+plasmagun_p1_m1,empty_ammo,,,NOT_ATTEMPTED,Matching controller/route fixture pending,
+plasmagun_p1_m1,trigger_disable,,,NOT_ATTEMPTED,Matching controller/route fixture pending,
+plasmagun_p1_m2,native_auto,,,NOT_ATTEMPTED,Matching controller/route fixture pending,
+plasmagun_p1_m2,native_single,,,NOT_ATTEMPTED,Matching controller/route fixture pending,
+plasmagun_p1_m2,native_burst,,,NOT_ATTEMPTED,Matching controller/route fixture pending,
+plasmagun_p1_m2,mode_transition,,,NOT_ATTEMPTED,Matching controller/route fixture pending,
+plasmagun_p1_m2,special,,,NOT_ATTEMPTED,Matching controller/route fixture pending,
+plasmagun_p1_m2,resource_depletion,,,NOT_ATTEMPTED,Matching controller/route fixture pending,
+plasmagun_p1_m2,reload,,,NOT_ATTEMPTED,Matching controller/route fixture pending,
+plasmagun_p1_m2,hard_override,,,NOT_ATTEMPTED,Matching controller/route fixture pending,
+plasmagun_p1_m2,target_switch,test_production143.lua,native_matrix_ranged_plasmagun_p1_m2_target_switch,NOT_VERIFIED,native profile requires a different controller/ADS setup,logs/test_production143.lua__native_matrix_ranged_plasmagun_p1_m2_target_switch.stdout.txt
+plasmagun_p1_m2,side_rear,test_production143.lua,native_matrix_ranged_plasmagun_p1_m2_side_rear,NOT_VERIFIED,native profile requires a different controller/ADS setup,logs/test_production143.lua__native_matrix_ranged_plasmagun_p1_m2_side_rear.stdout.txt
+plasmagun_p1_m2,native_ray_lost,,,NOT_ATTEMPTED,Matching controller/route fixture pending,
+plasmagun_p1_m2,empty_ammo,,,NOT_ATTEMPTED,Matching controller/route fixture pending,
+plasmagun_p1_m2,trigger_disable,,,NOT_ATTEMPTED,Matching controller/route fixture pending,
+shotgun_p2_m1,native_auto,test_native_ranged143.lua,shotgun_p2_m1__responsive_matrix_native_auto,NOT_VERIFIED,current admitted root cadence=single; requested cadence=auto,logs/test_native_ranged143.lua__shotgun_p2_m1__responsive_matrix_native_auto.stdout.txt
+shotgun_p2_m1,native_burst,test_native_ranged143.lua,shotgun_p2_m1__responsive_matrix_native_burst,NOT_VERIFIED,current admitted root cadence=single; requested cadence=burst,logs/test_native_ranged143.lua__shotgun_p2_m1__responsive_matrix_native_burst.stdout.txt
+shotgun_p2_m3,native_auto,test_native_ranged143.lua,shotgun_p2_m3__responsive_matrix_native_auto,NOT_VERIFIED,current admitted root cadence=single; requested cadence=auto,logs/test_native_ranged143.lua__shotgun_p2_m3__responsive_matrix_native_auto.stdout.txt
+shotgun_p2_m3,native_burst,test_native_ranged143.lua,shotgun_p2_m3__responsive_matrix_native_burst,NOT_VERIFIED,current admitted root cadence=single; requested cadence=burst,logs/test_native_ranged143.lua__shotgun_p2_m3__responsive_matrix_native_burst.stdout.txt
+shotgun_p2_m3,target_switch,test_production143.lua,native_matrix_ranged_shotgun_p2_m3_target_switch,NOT_VERIFIED,Native reload continuation outside camera fixture: ...tTide/.local/b18/final-harness/test_native_ranged143.lua:403: native reload execution outside fixture,logs/test_production143.lua__native_matrix_ranged_shotgun_p2_m3_target_switch.stdout.txt
+shotgun_p4_m1,mode_transition,test_native_ranged143.lua,shotgun_p4_m1__responsive_mode_transition,NOT_VERIFIED,native alternate mode not available after source terminal,logs/test_native_ranged143.lua__shotgun_p4_m1__responsive_mode_transition.stdout.txt
+shotpistol_shield_p1_m1,ads,test_native_ranged143.lua,shotpistol_shield_p1_m1__responsive_ads_root,NOT_VERIFIED,native manual ADS not resolved; action=action_block,logs/test_native_ranged143.lua__shotpistol_shield_p1_m1__responsive_ads_root.stdout.txt
+shotpistol_shield_p1_m1,mode_transition,test_native_ranged143.lua,shotpistol_shield_p1_m1__responsive_mode_transition,NOT_VERIFIED,native alternate mode not available after source terminal,logs/test_native_ranged143.lua__shotpistol_shield_p1_m1__responsive_mode_transition.stdout.txt
+shotpistol_shield_p1_m1,special,test_native_ranged143.lua,shotpistol_shield_p1_m1__responsive_special_lifecycle,NOT_VERIFIED,native toggle/load route unavailable; other special class not yet bound,logs/test_native_ranged143.lua__shotpistol_shield_p1_m1__responsive_special_lifecycle.stdout.txt
+needlepistol_p1_m1,native_auto,test_native_ranged143.lua,needlepistol_p1_m1__responsive_matrix_native_auto,NOT_VERIFIED,current admitted root cadence=single; requested cadence=auto,logs/test_native_ranged143.lua__needlepistol_p1_m1__responsive_matrix_native_auto.stdout.txt
+needlepistol_p1_m1,native_burst,test_native_ranged143.lua,needlepistol_p1_m1__responsive_matrix_native_burst,NOT_VERIFIED,current admitted root cadence=single; requested cadence=burst,logs/test_native_ranged143.lua__needlepistol_p1_m1__responsive_matrix_native_burst.stdout.txt
+needlepistol_p1_m2,native_auto,test_native_ranged143.lua,needlepistol_p1_m2__responsive_matrix_native_auto,NOT_VERIFIED,current admitted root cadence=single; requested cadence=auto,logs/test_native_ranged143.lua__needlepistol_p1_m2__responsive_matrix_native_auto.stdout.txt
+needlepistol_p1_m2,native_burst,test_native_ranged143.lua,needlepistol_p1_m2__responsive_matrix_native_burst,NOT_VERIFIED,current admitted root cadence=single; requested cadence=burst,logs/test_native_ranged143.lua__needlepistol_p1_m2__responsive_matrix_native_burst.stdout.txt
+needlepistol_p1_m3,native_auto,test_native_ranged143.lua,needlepistol_p1_m3__responsive_matrix_native_auto,NOT_VERIFIED,current admitted root cadence=single; requested cadence=auto,logs/test_native_ranged143.lua__needlepistol_p1_m3__responsive_matrix_native_auto.stdout.txt
+needlepistol_p1_m3,native_burst,test_native_ranged143.lua,needlepistol_p1_m3__responsive_matrix_native_burst,NOT_VERIFIED,current admitted root cadence=single; requested cadence=burst,logs/test_native_ranged143.lua__needlepistol_p1_m3__responsive_matrix_native_burst.stdout.txt
+needlepistol_p1_m3,resource_depletion,test_native_ranged143.lua,needlepistol_p1_m3__responsive_resource_depletion,PASS,"action=action_shoot_hip; native_context=1; native_start=10.0; ammo=1->0; shots=1; terminal=true; no_new_primary=true; native_shot_identities=action_shoot_hip,1,1,hitscan,single,false,10.0,1,true",logs/test_native_ranged143.lua__needlepistol_p1_m3__responsive_resource_depletion.stdout.txt
+needlepistol_p1_m3,reload,test_native_ranged143.lua,needlepistol_p1_m3__responsive_reload_lifecycle,PASS,action=action_reload; native_context=1; ammo=0->2; reserve=2->0; terminal=true,logs/test_native_ranged143.lua__needlepistol_p1_m3__responsive_reload_lifecycle.stdout.txt
+needlepistol_p1_m3,hard_override,test_native_ranged143.lua,needlepistol_p1_m3__responsive_hard_override,PASS,"branch=hard_override; active_ack=false; actual_native_start=true; pending_at_event=true; native_context=1; native_start=10.0; native_starts=1; terminal=true; no_new_primary=true; release_edges=0; hard_input_preserved=true; action=action_shoot_hip; mode=single; native_shot_identities=action_shoot_hip,1,1,hitscan,single,false,10.0,1,true",logs/test_native_ranged143.lua__needlepistol_p1_m3__responsive_hard_override.stdout.txt
+needlepistol_p1_m3,empty_ammo,test_native_ranged143.lua,needlepistol_p1_m3__responsive_empty_ammo,PASS,empty_ammo=0; reserve=0; final_primary_denied=true; shots=0; native_starts=0; terminal=true,logs/test_native_ranged143.lua__needlepistol_p1_m3__responsive_empty_ammo.stdout.txt

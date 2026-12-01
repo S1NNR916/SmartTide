@@ -1,0 +1,1 @@
+native_matrix_melee_ogryn_powermaul_slabshield_p1_m1_offensive_wait16|PASS|owner=false; epoch=1; before_epoch=1; raw_held=false; final=false/false/false; native=none; reason=off-fov-reacquisition-owner-Aiming; updated authorized offensive wait; neutral_frames=6/6; native_starts=0

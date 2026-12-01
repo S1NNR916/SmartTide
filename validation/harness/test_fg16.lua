@@ -17,7 +17,7 @@ local keys={'action_one_hold','action_two_pressed','wield_1','wield_2','wield_pr
 local cache,lookup={},{}
 for i,key in ipairs(keys)do lookup[key]=i;cache[i]={false}end
 local h={cache_get=function(c,l,k,i)return c[l[k]][i]end,cache_set=function(c,l,k,i,v)c[l[k]][i]=v;return true end}
-local mod={_intent_epoch=3};local finished,requested={},{};local valid=true;local clock=10
+local mod={_intent_epoch=3};local finished,requested,released={},{},{};local valid=true;local clock=10
 local env=setmetatable({mod=mod,finite=finite,h=h,Input144=Input,
  own_weapon=function(ws,d)return ws.template.name==d.weapon end,
  native_now_next21=function()return clock end,ext=function()return {}end,
@@ -25,6 +25,7 @@ local env=setmetatable({mod=mod,finite=finite,h=h,Input144=Input,
   assert(method=='action_input_is_currently_valid' and domain=='weapon_action' and t==clock)
   requested[#requested+1]={input,raw};return valid
  end,
+ view_release=function(tx,t,why)released[#released+1]={tx=tx,t=t,why=why} end,
  finish=function(tx,out,t)finished[#finished+1]={why=out.why,restore=out.restore,t=t} end},{__index=_G})
 local a=assert(code:find('    local function grenade_cancel25(',1,true))
 local b=assert(code:find('    -- Keep the final commit',a,true))
@@ -38,6 +39,59 @@ cache[lookup[key]][1]=true
 local function val(k)return cache[lookup[k]][1]end
 local function tick(now)
  clock=now;return cancel(tx,out,s,ctx,ws,cache,lookup,1,now,false,false)
+end
+if scenario=='fg18_native_overhand_camera_cancel' then
+ -- Route the real coordinator cache through the pinned native stop handler.
+ -- The input queue and effects are controlled boundaries, the native timing
+ -- test, stop consumption and action-component settlement execute in Lua.
+ local handler=read(native..'/scripts/utilities/action/action_handler.lua')
+ local function bind(name)
+  local start=assert(handler:find('ActionHandler.'..name..' = function',1,true))
+  local body=assert(handler:find('function',start,true))
+  local last=assert(handler:find('\nend',body,true))
+  return assert(load('return '..handler:sub(body,last+3),'@native-action_handler','t',setmetatable({EMPTY_TABLE={}},{__index=_G})))()
+ end
+ local stop,valid_input=bind('_update_stop_input'),bind('action_input_is_currently_valid')
+ local aim=assert(spec:match('action_aim = (%b{})'))
+ tpl.actions.action_aim.minimum_hold_time=assert(tonumber(aim:match('minimum_hold_time = ([%d.]+)')))
+ local component={start_t=ws.action_start_t,current_action_name='action_aim',action_context_id=ws.action_context_id146}
+ local data={id='weapon_action',component=component,running_action={
+  action_settings=function()return tpl.actions.action_aim end,
+  running_action_state=function()end,
+  finish=function(_,reason)assert(reason=='hold_input_released')end,
+ }}
+ local consumed,unexpected=0,0
+ local native_handler={_registered_components={weapon_action=data},_finish_action=bind('_finish_action'),
+  _anim_end_event=function()end,_buff_extension={request_proc_event_param_table=function()end},
+  _action_input_extension={
+   peek_next_input=function()
+    if not val('action_one_hold') then unexpected=unexpected+1;return 'aim_released' end
+    return val('action_two_pressed') and 'block_cancel' or nil
+   end,
+   consume_next_input=function()consumed=consumed+1 end,
+  },
+ }
+ env.call=function(_,method,domain,input,raw,t)
+  assert(method=='action_input_is_currently_valid' and raw=='action_two_pressed')
+  return valid_input(native_handler,domain,tpl.actions,{},t,input,raw)
+ end
+ cache[lookup[key]][1]=false
+ s.manual=false;s.physical_weapon_cancel16=false
+ out.why='physical-look-takeover'
+ local started=tick(10)
+ local camera=#released==1 and released[1].tx==tx and released[1].t==10
+ stop(native_handler,'weapon_action',data,10,{}, {})
+ ws.action_name=component.current_action_name
+ tick(10.02)
+ local settled=consumed==1 and unexpected==0 and not data.running_action and not tx._sa_cancel25
+  and #finished==1 and finished[1].restore==false and not val('action_one_hold')
+ local ok=started==true and camera and settled
+ print(scenario..'|'..(ok and 'PASS' or 'FAIL')
+  ..'|scope=NATIVE_LUA_STOP_HANDLER_CONTROLLED_QUEUE; native_cancel_consumed='..consumed
+  ..'; native_terminal='..component.current_action_name..'; context='..component.action_context_id
+  ..'; unintended_throw_edges='..unexpected..'; camera_release_on_cancel='..tostring(camera)
+  ..'; coordinator_settlement='..tostring(settled)..'; cancellation_settlement_s=0.02')
+ return
 end
 local first=tick(10)
 local initial=first==true and tx._sa_cancel25~=nil and val('action_one_hold') and val(key) and not val('action_two_pressed') and #requested==0

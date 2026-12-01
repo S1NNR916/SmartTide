@@ -1,0 +1,1 @@
+CONTROLLER|forcestaff_p4_m1|specialized_root|PASS|route_controller=SmartStaffController; route_owned=1; responsive_starts=0; slot=slot_secondary; mode=staff; shots=1; heat=0.1; peril=0.175; ammo=30; terminal=none; inputs=1; ack=1; trace=1:rapid_left; native_shot_identities=rapid_left,1,1,projectile,single,false,10.0,1,true

@@ -1,0 +1,1 @@
+CONTROLLER|shotpistol_shield_p1_m1|responsive_ads_root|NOT_VERIFIED|native manual ADS not resolved; action=action_block

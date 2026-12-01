@@ -1,0 +1,2 @@
+NATIVE_FORECAST_SETUP16	chaos_ogryn_executor	1350	super_armor	health_fraction	0.05	native damage/effect functions; no engine damage
+CONTROLLER|forcestaff_p2_m1|specialized_adaptive_manual_override|PASS|physical_quick_wield_preserved=true; equipment_switch=NOT_OBSERVED; native_charge_context=1; native_settlement=hold_input_released; synthetic_frames_after_override=0; ack=0; emissions=0

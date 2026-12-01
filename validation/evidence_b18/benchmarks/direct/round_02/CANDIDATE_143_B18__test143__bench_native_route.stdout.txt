@@ -1,0 +1,1 @@
+bench_native_route|PASS|iterations=140; cpu_s=0.015136; max_call_ms=0.786; over3_ms=0; verified=140

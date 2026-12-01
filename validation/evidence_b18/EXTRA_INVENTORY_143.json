@@ -1,0 +1,87 @@
+[
+  {
+    "group": "new",
+    "suite": "native_projection/specialized/test_native_ranged143.lua",
+    "scenario_id": "forcestaff_p1_m1__specialized_adaptive_target_value_increase"
+  },
+  {
+    "group": "new",
+    "suite": "native_projection/specialized/test_native_ranged143.lua",
+    "scenario_id": "forcestaff_p1_m1__specialized_adaptive_target_value_decrease"
+  },
+  {
+    "group": "new",
+    "suite": "native_projection/specialized/test_native_ranged143.lua",
+    "scenario_id": "forcestaff_p1_m1__specialized_adaptive_manual_override"
+  },
+  {
+    "group": "new",
+    "suite": "native_projection/specialized/test_native_ranged143.lua",
+    "scenario_id": "forcestaff_p1_m1__specialized_adaptive_repeated_cycles"
+  },
+  {
+    "group": "new",
+    "suite": "native_projection/specialized/test_native_ranged143.lua",
+    "scenario_id": "forcestaff_p2_m1__specialized_adaptive_target_value_increase"
+  },
+  {
+    "group": "new",
+    "suite": "native_projection/specialized/test_native_ranged143.lua",
+    "scenario_id": "forcestaff_p2_m1__specialized_adaptive_target_value_decrease"
+  },
+  {
+    "group": "new",
+    "suite": "native_projection/specialized/test_native_ranged143.lua",
+    "scenario_id": "forcestaff_p2_m1__specialized_adaptive_manual_override"
+  },
+  {
+    "group": "new",
+    "suite": "native_projection/specialized/test_native_ranged143.lua",
+    "scenario_id": "forcestaff_p2_m1__specialized_adaptive_repeated_cycles"
+  },
+  {
+    "group": "new",
+    "suite": "native_projection/specialized/test_native_ranged143.lua",
+    "scenario_id": "forcestaff_p3_m1__specialized_adaptive_target_value_increase"
+  },
+  {
+    "group": "new",
+    "suite": "native_projection/specialized/test_native_ranged143.lua",
+    "scenario_id": "forcestaff_p3_m1__specialized_adaptive_target_value_decrease"
+  },
+  {
+    "group": "new",
+    "suite": "native_projection/specialized/test_native_ranged143.lua",
+    "scenario_id": "forcestaff_p3_m1__specialized_adaptive_manual_override"
+  },
+  {
+    "group": "new",
+    "suite": "native_projection/specialized/test_native_ranged143.lua",
+    "scenario_id": "forcestaff_p3_m1__specialized_adaptive_repeated_cycles"
+  },
+  {
+    "group": "new",
+    "suite": "native_projection/specialized/test_native_ranged143.lua",
+    "scenario_id": "forcestaff_p4_m1__specialized_adaptive_target_value_increase"
+  },
+  {
+    "group": "new",
+    "suite": "native_projection/specialized/test_native_ranged143.lua",
+    "scenario_id": "forcestaff_p4_m1__specialized_adaptive_target_value_decrease"
+  },
+  {
+    "group": "new",
+    "suite": "native_projection/specialized/test_native_ranged143.lua",
+    "scenario_id": "forcestaff_p4_m1__specialized_adaptive_manual_override"
+  },
+  {
+    "group": "new",
+    "suite": "native_projection/specialized/test_native_ranged143.lua",
+    "scenario_id": "forcestaff_p4_m1__specialized_adaptive_repeated_cycles"
+  },
+  {
+    "group": "core",
+    "suite": "test_fg16.lua",
+    "scenario_id": "fg18_native_overhand_camera_cancel"
+  }
+]

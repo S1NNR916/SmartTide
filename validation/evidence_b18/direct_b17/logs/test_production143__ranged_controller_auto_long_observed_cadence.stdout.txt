@@ -1,0 +1,1 @@
+ranged_controller_auto_long_observed_cadence|PASS|frames=40; native counter delta=20; starts=1

@@ -911,6 +911,10 @@ local function run_responsive_case(tpl,name,scenario)
  local profile=f.shared._weapon_aim_profile(f.player)
  if not profile or not responsive.supports(profile) or not profile.resources then return nil,'native root not resolved to supported responsive mode; reason='..tostring(profile and profile.mode_reason)..'; mode='..tostring(profile and profile.mode and profile.mode.cadence) end
  local mode=profile.mode.cadence;local expected=profile.damage_action_name
+ local required_cadence=scenario:match('^matrix_native_(%a+)$')
+ if required_cadence and mode~=required_cadence then
+  return nil,'current admitted root cadence='..tostring(mode)..'; requested cadence='..required_cadence
+ end
  local raw=modfile('SmartAimingNativeInput').fire_route(tpl,f.wa.current_action_name,expected,modfile('SmartAimingNativeInput').live_validator(tpl,f.wa,f.ext,f.player,f.now()))
  if not raw then return nil,'native root not admitted' end
  if scenario=='ray_lost' or scenario=='trigger_disable' then

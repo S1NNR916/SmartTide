@@ -1,0 +1,1 @@
+ranged_auto_initial_ray_lost_passthrough|PASS|ray veto retains physical input

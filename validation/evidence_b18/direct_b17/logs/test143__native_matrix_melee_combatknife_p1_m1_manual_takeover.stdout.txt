@@ -1,0 +1,5 @@
+native_matrix_melee_combatknife_p1_m1_manual_takeover|PASS|owner=false; epoch=2; before_epoch=1; raw_held=true; final=false/false/true; native=action_left_light; reason=manual-native-action143; manual native windup
+NATIVE_AUDIT|native_matrix_melee_combatknife_p1_m1_manual_takeover|Action.damage_template|12|0|
+NATIVE_AUDIT|native_matrix_melee_combatknife_p1_m1_manual_takeover|Action.num_damage_templates|12|0|
+NATIVE_AUDIT|native_matrix_melee_combatknife_p1_m1_manual_takeover|Action.power_level|12|0|
+NATIVE_AUDIT|native_matrix_melee_combatknife_p1_m1_manual_takeover|SmartMelee._damage_type_for|6|0|

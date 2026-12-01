@@ -1,0 +1,5 @@
+melee_manual_existing_native_commitment|PASS|owner=false; epoch=2; before_epoch=1; raw_held=true; final=false/false/true; native=action_left_down_light; reason=manual-native-action143; manual native windup
+NATIVE_AUDIT|melee_manual_existing_native_commitment|Action.damage_template|14|0|
+NATIVE_AUDIT|melee_manual_existing_native_commitment|Action.num_damage_templates|14|0|
+NATIVE_AUDIT|melee_manual_existing_native_commitment|Action.power_level|14|0|
+NATIVE_AUDIT|melee_manual_existing_native_commitment|SmartMelee._damage_type_for|7|0|

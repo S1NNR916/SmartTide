@@ -1,0 +1,1 @@
+melee_azimuth_30|PASS|azimuth=30 frames=1 moved=1 error=15.00000 rays=2 reason=cooperative_legal_target_turn

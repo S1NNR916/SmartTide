@@ -1,0 +1,5 @@
+native_matrix_melee_powermaul_2h_p1_m1_equipment|PASS|old_template=powermaul_2h_p1_m1; old_slot=slot_primary; old_action=action_left_down_light; old_context=2; old_receipt=RQ21-00000001; used_input=wield_2; unwield_terminal=unwield; new_context=4; new_template=autogun_p1_m1; new_slot=slot_secondary; wield_terminal=action_complete; visual=unwield:slot_primary,wield:slot_secondary; no_replay=true
+NATIVE_AUDIT|native_matrix_melee_powermaul_2h_p1_m1_equipment|Action.damage_template|18|0|
+NATIVE_AUDIT|native_matrix_melee_powermaul_2h_p1_m1_equipment|Action.num_damage_templates|18|0|
+NATIVE_AUDIT|native_matrix_melee_powermaul_2h_p1_m1_equipment|Action.power_level|18|0|
+NATIVE_AUDIT|native_matrix_melee_powermaul_2h_p1_m1_equipment|SmartMelee._damage_type_for|6|0|

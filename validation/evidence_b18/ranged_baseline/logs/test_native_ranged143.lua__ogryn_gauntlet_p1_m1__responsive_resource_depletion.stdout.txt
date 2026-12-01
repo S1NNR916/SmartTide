@@ -1,0 +1,1 @@
+CONTROLLER|ogryn_gauntlet_p1_m1|responsive_resource_depletion|NOT_VERIFIED|no native single-round firing plan

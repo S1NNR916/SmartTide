@@ -1,0 +1,1 @@
+heavy_final_cache_hold_confirmed|PASS|valid batch and final cache, same producer

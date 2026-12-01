@@ -1,0 +1,1 @@
+melee_bounded_candidate_pool_keeps_exact_owner|PASS|verified owner retained in admitted pool; count=6; found=true

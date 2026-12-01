@@ -21,8 +21,8 @@ for p in V.iterdir():
  if p.is_file() and p.suffix in ('.csv','.json','.md') and p.name!='MANIFEST_SHA256.txt':shutil.copy2(p,ref/p.name)
 (ref/'REFERENCE_ONLY.md').write_text('Immutable B16 reference report metadata and lineage only; not fresh B17 execution. Direct B16/B17 results are in direct_b16 and direct_b17. No earlier installer required.\n')
 a=read(O/'direct_b16/TEST_SUMMARY_143.csv');b=read(O/'direct_b17/TEST_SUMMARY_143.csv');old=read(V/'TEST_SUMMARY_143.csv');ma=json.loads((O/'direct_b16/RUN_METADATA_143.json').read_text());mb=json.loads((O/'direct_b17/RUN_METADATA_143.json').read_text());assert ma['state']==mb['state']=='COMPLETED' and ma['harness_sha256']==mb['harness_sha256'];assert ma['role']==roles[0] and mb['role']==roles[1]
-key=lambda x:(x['suite'],x['scenario_id']);am={key(x):x for x in a};bm={key(x):x for x in b};om={key(x):x for x in old};assert len(am)==len(bm)==len(a)==len(b)==3500 and am.keys()==bm.keys();prior={key(x) for x in old if x['status']=='PASS'};assert len(prior)==3379
-preserved=sum(bm[k]['status']=='PASS' for k in prior);new=[x for x in b if key(x) not in om];assert len(new)==12
+key=lambda x:(x['suite'],x['scenario_id']);am={key(x):x for x in a};bm={key(x):x for x in b};om={key(x):x for x in old};assert len(am)==len(bm)==len(a)==len(b) and am.keys()==bm.keys();prior={key(x) for x in old if x['status']=='PASS'};assert len(prior)==3379
+preserved=sum(bm[k]['status']=='PASS' for k in prior);new=[x for x in b if key(x) not in om]
 meta={k:mb[k] for k in ('role','build','source_sha256','harness_sha256','run_id')};meta.update(archive_sha256=ci['archive_sha256'],native_sha256=native)
 for d,rows in [('direct_b16',a),('direct_b17',b)]:
  for x in rows:

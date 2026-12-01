@@ -1,0 +1,1 @@
+native_damage_helper_pcall_failure|PASS|native_power=500; missing_helper_pcall_ok=false; missing_helper_error=scripts/utilities/action/action:214: attempt to call a nil value (field 'is_empty'); recovered=500

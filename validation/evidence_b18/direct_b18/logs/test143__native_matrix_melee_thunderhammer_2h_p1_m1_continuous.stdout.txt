@@ -1,0 +1,5 @@
+native_matrix_melee_thunderhammer_2h_p1_m1_continuous|PASS|thunderhammer_2h_p1_m1; frames=126; starts=6; completed_windows=3; full_native_completions=0; linked_starts=2; early_sweeps=0; unneeded_guard_starts=0; plans=20; cache_hits=87; guard_ack=0; guard_terminal=0; native_guard_exits=0; finish_calls=0; finish=0; stale_guard_frames=0; resume_frames=-1; errors=0; error=nil; action=action_left_light; denials=; negative_hits=0; preferred_matches=106; manual_frames=0; matrix_level=PLANNER_AND_EXECUTOR_CONTROLLED
+NATIVE_AUDIT|native_matrix_melee_thunderhammer_2h_p1_m1_continuous|Action.damage_template|120|0|
+NATIVE_AUDIT|native_matrix_melee_thunderhammer_2h_p1_m1_continuous|Action.num_damage_templates|120|0|
+NATIVE_AUDIT|native_matrix_melee_thunderhammer_2h_p1_m1_continuous|Action.power_level|120|0|
+NATIVE_AUDIT|native_matrix_melee_thunderhammer_2h_p1_m1_continuous|SmartMelee._damage_type_for|101|0|

@@ -1,0 +1,1 @@
+CONTROLLER|forcestaff_p3_m1|specialized_charged_manual_owner|PASS|physical_charge_preserved=true; charge_root=action_charge; native_context=1; charge_level=1; terminal=hold_input_released; requests=0; ack=0; manual_policy_use=false; manual_policy_reason=lightning_no_cc_value; manual_policy_goal=nil; manual_peril=0.505

@@ -1,0 +1,1 @@
+ranged_controller_ray_lost_manual_passthrough|PASS|no valid ray; physical input remains

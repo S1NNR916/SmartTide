@@ -1,0 +1,5 @@
+actual_no_plan_reason_propagation|PASS|plan=nil; final_reason=no-verified-first-hit; trigger=no-plan; trigger_detail=no-verified-first-hit
+NATIVE_AUDIT|actual_no_plan_reason_propagation|Action.damage_template|11|0|
+NATIVE_AUDIT|actual_no_plan_reason_propagation|Action.num_damage_templates|11|0|
+NATIVE_AUDIT|actual_no_plan_reason_propagation|Action.power_level|11|0|
+NATIVE_AUDIT|actual_no_plan_reason_propagation|SmartMelee._damage_type_for|2|0|

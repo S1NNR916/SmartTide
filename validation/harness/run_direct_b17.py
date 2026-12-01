@@ -1,14 +1,21 @@
 import argparse,csv,concurrent.futures,hashlib,json,os,subprocess,time,uuid
 from pathlib import Path
 H=Path(__file__).resolve().parent
-P=argparse.ArgumentParser();P.add_argument('--root',required=True,type=Path);P.add_argument('--native',required=True,type=Path);P.add_argument('--launcher',required=True,type=Path);P.add_argument('--role',required=True);P.add_argument('--out',required=True,type=Path);P.add_argument('--jobs',type=int,default=3);P.add_argument('--only',choices=['core','controllers','new','all'],default='all');a=P.parse_args();a.out.mkdir(parents=True,exist_ok=False)
+P=argparse.ArgumentParser();P.add_argument('--root',required=True,type=Path);P.add_argument('--native',required=True,type=Path);P.add_argument('--launcher',required=True,type=Path);P.add_argument('--role',required=True);P.add_argument('--out',required=True,type=Path);P.add_argument('--jobs',type=int,default=3);P.add_argument('--extra-inventory',type=Path);P.add_argument('--only',choices=['core','controllers','new','all'],default='all');a=P.parse_args();a.out.mkdir(parents=True,exist_ok=False)
 RID=uuid.uuid4().hex;version=json.loads((a.root/'MODPACK_VERSION.json').read_text());inv=json.loads((H/'B16_EXPECTED_CASES_143.json').read_text());cases=[]
 for group in ['core','controllers']:
  if a.only in (group,'all'):cases+= [(group,i['suite'],i['scenario_id']) for i in inv[group]]
 if a.only in ('new','all'):
  cases += [(i['group'],i['suite'],i['scenario_id']) for i in inv['added']]
+if a.extra_inventory:
+ cases.extend((i['group'],i['suite'],i['scenario_id']) for i in json.loads(a.extra_inventory.read_text()))
+if not cases or len({(suite,case) for _,suite,case in cases})!=len(cases):
+ P.error('Empty or duplicate suite/case identity')
 files=sorted({p for p in H.rglob('*.lua')}|{H/'lua_runner.c',H/'B16_EXPECTED_CASES_143.json',Path(__file__)})
-fp=hashlib.sha256(''.join(f'{hashlib.sha256(p.read_bytes()).hexdigest()}  {p.relative_to(H)}\n' for p in files).encode()).hexdigest()
+identities={p.relative_to(H).as_posix():hashlib.sha256(p.read_bytes()).hexdigest() for p in files}
+if a.extra_inventory:
+ identities['extra_inventory.json']=hashlib.sha256(a.extra_inventory.read_bytes()).hexdigest()
+fp=hashlib.sha256(''.join(f'{digest}  {path}\n' for path,digest in sorted(identities.items())).encode()).hexdigest()
 meta=dict(role=a.role,build=version['build'],source_sha256=version['source_sha256'],harness_sha256=fp,run_id=RID)
 (a.out/'RUN_METADATA_143.json').write_text(json.dumps({**meta,'scope':a.only,'expected_executions':len(cases),'state':'RUNNING'},indent=2))
 logs=a.out/'logs';logs.mkdir()

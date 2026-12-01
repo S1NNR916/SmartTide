@@ -1,0 +1,1 @@
+ranged_full_native_camera_native_generation|PASS|native_stop=stunned; old_context=1; old_start=10.166666666667; next_context=2; next_start=10.533333333333; next_terminal=hold_input_released; exact_receipts=true; no_stale_primary=true; old_target_alive=true

@@ -740,8 +740,11 @@ end
 local function ranged_camera_target_switch(name,retain_only)
  local w,why=prepare_ranged_camera(135,name);if not w then return nil,why end
  local old=w.camera_target;local new,was_pending,original_context,owner_state
+ local old_target_at_ack,prior_transfers
  local first,reason=ranged_camera_transaction(w,old,{},function(p,e)
   original_context=e.context;was_pending=w.trigger.pending==p
+  old_target_at_ack=p.target==old or p.target_unit==old
+  prior_transfers=w.trigger.stats.continuous_target_switch or 0
   if w.native.wa.action_context_id~=e.context or w.native.wa.start_t~=e.t or w.native.wa.current_action_name~=e.action then return end
   owner_state=was_pending and 'PENDING' or w.trigger.pending==nil and 'SETTLED' or 'CHANGED'
   local origin,forward=w.s._hook_camera()
@@ -751,13 +754,22 @@ local function ranged_camera_target_switch(name,retain_only)
  end)
  if not first then return nil,reason end
  if not new or not owner_state or owner_state=='CHANGED' or retain_only and not was_pending then return nil,'no active exact camera transaction at candidate change' end
- if first.receipt.target~=old and first.receipt.target_unit~=old then return nil,'original owner identity lost' end
+ if not old_target_at_ack then return nil,'original owner was not acknowledged' end
+ local transferred=first.receipt.target==new or first.receipt.target_unit==new
+ if transferred then
+  local legal=not retain_only and first.receipt.mode=='auto' and first.receipt.native_seen
+   and (w.trigger.stats.continuous_target_switch or 0)>prior_transfers
+   and first.event.context==original_context and first.terminal.context==original_context
+  if not legal then return nil,'unverified transfer of the original receipt' end
+ elseif first.receipt.target~=old and first.receipt.target_unit~=old then
+  return nil,'original receipt has an unexpected target'
+ end
  if retain_only then return true,'original_context='..original_context..'; original_receipt_retained=true; competitor_observed=true; terminal='..first.terminal.reason..'; exact_native_ack=true; rays='..w.rays end
  w.native:set_disabled(false)
  local second,why2=ranged_camera_transaction(w,new,{},nil,original_context)
  if not second then return nil,why2 end
  return first.receipt~=second.receipt and first.event.context~=second.event.context and w.alive[old] and w.blocked[old] and w.rays>0,
-  'old_context='..first.event.context..'; owner_at_change='..owner_state..'; old_terminal='..first.terminal.reason..'; new_context='..second.event.context..'; new_terminal='..second.terminal.reason..'; actual_new_target=true; previous_target_alive=true; exact_native_ack_both=true; rays='..w.rays
+  'old_context='..first.event.context..'; owner_at_change='..owner_state..'; old_terminal='..first.terminal.reason..'; legal_continuous_transfer='..tostring(transferred)..'; new_context='..second.event.context..'; new_terminal='..second.terminal.reason..'; actual_new_target=true; previous_target_alive=true; exact_native_ack_both=true; rays='..w.rays
 end
 local function camera_adverse(kind,scenario,name)
  local melee=kind=='melee'

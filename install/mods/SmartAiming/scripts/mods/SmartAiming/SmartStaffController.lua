@@ -137,6 +137,7 @@ function M.new(shared, cache_value)
         self.owner=false;self.manual=false;self.fired=false
         self.last_native_plan28=nil
         self.charge_forecast_receipt14=nil
+        self.charge_forecast_health18=nil
         self.secondary_receipt15=nil
         self.charge_start=nil;self.began_at=nil;self.burst_at=nil;self.channel_started=nil
         self.goal=nil;self.stream_seconds=nil;self.scan_target=nil
@@ -1300,7 +1301,7 @@ function M.new(shared, cache_value)
         self.native_forecasts28=(self.native_forecasts28 or 0)+1
         local plan=Policy.plan_native28(wt,d,e)
         self.last_native_plan28=plan
-        return plan
+        return plan,hp
     end
     -- Physical LMB finishing a synthetic RMB charge is a native action, not a
     -- blanket takeover. Revalidate *now*, after the player's press, against
@@ -1753,9 +1754,10 @@ function M.new(shared, cache_value)
             end
         end
         if auto_enabled and not manual_rmb then
-            local plan28=native_plan28(unit,s,d,ext,wt,wa,peril)
+            local plan28,hp=native_plan28(unit,s,d,ext,wt,wa,peril)
             if plan28 then
                 d.native_plan28=plan28
+                d.native_plan_health18=hp
                 if plan28.mode=='secondary' and secondary_enabled then
                     d.use=true;d.fraction=plan28.fraction;d.stream_seconds=plan28.stream_seconds or 0
                     d.reason='native_ttk_forecast'
@@ -1958,7 +1960,8 @@ function M.new(shared, cache_value)
                 local first=self.charge_start==nil and self.owner and not manual_rmb
                 local context=NativeFields146.read_field146(wa,'action_context_id')
                 self.charge_forecast_receipt14=first and clock146(context) and clock146(wa.start_t)
-                    and {component=wa,context=context,start=wa.start_t,handler=native_handler25,weapon=wt,checked=false} or nil
+                    and {component=wa,context=context,start=wa.start_t,handler=native_handler25,weapon=wt,
+                        target=self.charge_target,health=self.charge_forecast_health18,checked=false} or nil
                 self.charge_start=wa.start_t;self.fired=false;self.began_at=t;self.confirmed=false
                 if not manual_rmb and not self.owner then
                     -- User may have started a charge from a different mod or input.
@@ -2066,27 +2069,37 @@ function M.new(shared, cache_value)
                     or tonumber(x) or native_duration
             end
             local fraction,measured=Policy.charge_fraction(level,elapsed,native_duration)
-            -- Preserve the useful charge strength selected at start. Never
-            -- ratchet a 75% blast down to a weak 46% on target/peril changes.
+            -- Preserve the admitted goal until a fresh, same-target native
+            -- forecast demonstrates a different useful and affordable charge.
             local goal=self.owner and (self.goal or d.fraction)
                 or math.min(self.goal or d.fraction,d.fraction)
             local receipt14=self.charge_forecast_receipt14
             if secondary_enabled and self.owner and not manual_rmb and not self.fired
-                and measured and fraction>=goal and goal<1 and receipt14 and not receipt14.checked
+                and measured and receipt14 and not receipt14.checked
                 and receipt14.component==wa and receipt14.context==NativeFields146.read_field146(wa,'action_context_id')
                 and receipt14.start==wa.start_t and receipt14.handler==native_handler25 and receipt14.weapon==wt then
-                -- Exactly one bounded fresh native forecast per owned charge.
-                -- A stronger goal requires actual conditional effect evidence
-                -- and fresh remaining Peril admission. Never lower or restart.
-                receipt14.checked=true
-                local plan14=native_plan28(unit,s,d,ext,wt,wa,peril,{goal=goal,fraction=fraction})
-                if plan14 and plan14.mode=='secondary' and plan14.fraction>math.max(goal,fraction)+0.01 then
-                    local stream=math.max(self.stream_seconds or 0,plan14.stream_seconds or 0)
-                    local safe=permit(unit,s,plan14.fraction,fraction,stream,ext,wt,peril,false,wa)
-                    if safe then
-                        goal=plan14.fraction;self.stream_seconds=stream
-                        self.native_goal_upgrades14=(self.native_goal_upgrades14 or 0)+1
-                        log('CHARGE','native_remaining_effect_forecast',s,peril,tostring(goal))
+                local healthy_target=receipt14.target==d.target_unit and receipt14.health
+                    and (d.cluster or 1)==1 and fraction>=.35 and fraction+.01<goal
+                local hp=healthy_target and shared._current_health and shared._current_health(d.target_unit)
+                local lower=type(hp)=='number' and hp>0 and hp<receipt14.health
+                if lower or fraction>=goal and goal<1 then
+                    -- One native forecast per generation. A lower goal can
+                    -- only follow a real health drop on the same lone target.
+                    receipt14.checked=true
+                    local plan14=native_plan28(unit,s,d,ext,wt,wa,peril,
+                        {goal=lower and fraction or goal,fraction=fraction})
+                    if plan14 and plan14.mode=='secondary'
+                        and (lower and plan14.fraction+.01<goal
+                            or plan14.fraction>math.max(goal,fraction)+.01) then
+                        local stream=lower and plan14.stream_seconds
+                            or math.max(self.stream_seconds or 0,plan14.stream_seconds or 0)
+                        local safe=permit(unit,s,plan14.fraction,fraction,stream,ext,wt,peril,false,wa)
+                        if safe then
+                            local reason=lower and 'native_health_drop_forecast' or 'native_remaining_effect_forecast'
+                            if not lower then self.native_goal_upgrades14=(self.native_goal_upgrades14 or 0)+1 end
+                            goal=plan14.fraction;self.stream_seconds=stream
+                            log('CHARGE',reason,s,peril,tostring(goal))
+                        end
                     end
                 end
             end
@@ -2300,6 +2313,7 @@ function M.new(shared, cache_value)
                 self.secondary_receipt15=receipt15
                 rmb_cache[index]=true
                 self.owner=true;self.goal=d.fraction;self.stream_seconds=d.stream_seconds
+                self.charge_forecast_health18=d.native_plan_health18
                 self.charge_native_pending_t=t
                 self.began_at=t;self.charge_start=nil;self.fired=false;self.confirmed=false
                 self.charge_target=d.target_unit;self.charge_lost_since=nil

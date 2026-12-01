@@ -1,0 +1,1 @@
+native_matrix_ranged_needlepistol_p1_m3_target_switch|PASS|old_context=1; owner_at_change=SETTLED; old_terminal=action_complete; legal_continuous_transfer=false; new_context=2; new_terminal=action_complete; actual_new_target=true; previous_target_alive=true; exact_native_ack_both=true; rays=250

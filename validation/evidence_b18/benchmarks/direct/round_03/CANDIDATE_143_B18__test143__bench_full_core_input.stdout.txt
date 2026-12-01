@@ -1,0 +1,1 @@
+bench_full_core_input|PASS|iterations=700; cpu_s=0.479858; max_call_ms=9.760; over3_ms=60; verified=19

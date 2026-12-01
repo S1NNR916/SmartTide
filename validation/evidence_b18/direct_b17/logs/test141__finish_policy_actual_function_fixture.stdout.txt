@@ -1,0 +1,1 @@
+finish_policy_actual_function_fixture|PASS|actual finish policy and ownership mode, not Core arbiter; accepted

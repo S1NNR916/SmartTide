@@ -1,0 +1,5 @@
+native_matrix_melee_ogryn_pickaxe_2h_p1_m2_guard|PASS|ogryn_pickaxe_2h_p1_m2; frames=259; starts=13; completed_windows=6; full_native_completions=0; linked_starts=4; early_sweeps=0; unneeded_guard_starts=0; plans=43; cache_hits=192; guard_ack=1; guard_terminal=1; native_guard_exits=1; finish_calls=1; finish=0; stale_guard_frames=0; resume_frames=1; errors=0; error=nil; action=action_light_1; denials=defense:17,native-guard-release:1; negative_hits=0; preferred_matches=201; manual_frames=0; initial_guard_action=action_light_2; initial_guard_legal=true; initial_guard_ack=1; retry_guard_action=nil; retry_guard_context=nil; retry_guard_legal=nil
+NATIVE_AUDIT|native_matrix_melee_ogryn_pickaxe_2h_p1_m2_guard|Action.damage_template|266|0|
+NATIVE_AUDIT|native_matrix_melee_ogryn_pickaxe_2h_p1_m2_guard|Action.num_damage_templates|266|0|
+NATIVE_AUDIT|native_matrix_melee_ogryn_pickaxe_2h_p1_m2_guard|Action.power_level|266|0|
+NATIVE_AUDIT|native_matrix_melee_ogryn_pickaxe_2h_p1_m2_guard|SmartMelee._damage_type_for|258|0|

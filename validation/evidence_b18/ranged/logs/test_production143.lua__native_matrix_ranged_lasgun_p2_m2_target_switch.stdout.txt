@@ -1,0 +1,1 @@
+native_matrix_ranged_lasgun_p2_m2_target_switch|NOT_VERIFIED|native profile requires a different controller/ADS setup

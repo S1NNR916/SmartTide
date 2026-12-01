@@ -1,0 +1,1 @@
+CONTROLLER|shotgun_p4_m1|responsive_special_lifecycle|PASS|special_kind=ranged_load_special; special_action=action_weapon_special; native_context=1; native_start=10.0; native_resource=2->3->2; reserve=8->8; native_special_emission=true; shot_context=2; terminal=true; deactivated=true; native_shot_identities=action_shoot_hip,1,1,pellets,single,true,11.533333333333,2,true

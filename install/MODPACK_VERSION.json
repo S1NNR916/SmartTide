@@ -1,14 +1,14 @@
 {
   "release_id": "SMARTFAMILY_NEXT68.1",
-  "release": "Smart Family NEXT68.1 R9 SMM 1.4.3 B17 OFFLINE CANDIDATE (PARTIAL)",
-  "build": "R9_SMM_143_FIX_B17",
+  "release": "Smart Family NEXT68.1 R9 SMM 1.4.3 B18 OFFLINE CANDIDATE (PARTIAL)",
+  "build": "R9_SMM_143_FIX_B18",
   "release_date": "2026-12-01",
   "parent_release_id": "SMARTFAMILY_NEXT68.1",
   "hotfix": 146,
   "hotfix_package": 27,
-  "this_installer_name": "MODPACK_HOTFIX146_27_SMARTFAMILY_NEXT68.1_R9_SMM_143_FIX_B17_FULL_INSTALL.zip",
-  "this_validation_name": "SmartFamily_NEXT68.1_R9_SMM_143_FIX_B17_VALIDATION.zip",
-  "install_root_preserved": "MODPACK_HOTFIX146_27_SMARTFAMILY_NEXT68.1_R9_SMM_143_FIX_B17_FULL_INSTALL",
+  "this_installer_name": "MODPACK_HOTFIX146_27_SMARTFAMILY_NEXT68.1_R9_SMM_143_FIX_B18_FULL_INSTALL.zip",
+  "this_validation_name": "SmartFamily_NEXT68.1_R9_SMM_143_FIX_B18_VALIDATION.zip",
+  "install_root_preserved": "MODPACK_HOTFIX146_27_SMARTFAMILY_NEXT68.1_R9_SMM_143_FIX_B18_FULL_INSTALL",
   "component_versions": {
     "SmartCombatCore": "4.7.10.53-next39-next57-next61-next62-next63-next64-next65.2-r3-r4-next67.2-next68.1-r7-next68.1-r8-next68.1-r9-133-fix-134-fix-135-fix-136-fix-137-fix-138-fix-139-fix-140-fix-141-fix-143-b2-143-b4-143-b8-143-b10-143-b16",
     "SmartMelee": "4.7.10.91-next38-next38-next38-next40-next64-next65-next65.2-r2-r3-r4-r3-r5-combo-r6-runtime-next68.1-r7-next68.1-r8-next68.1-r9-135-fix-136-fix-137-fix-138-fix-139-fix-140-fix-141-fix-142-fix-143-fix-143-b2-143-b3-143-b4-143-b7-143-b8-143-b9-143-b16",
@@ -33,28 +33,29 @@
     "SmartMatchmaking": "1.3.6"
   },
   "modified_modules": [
+    "SmartAbilities",
     "SmartAiming"
   ],
   "active_mods": 52,
   "mod_entries": 54,
   "lua_source_files": 942,
   "live_verified": false,
-  "verification_scope": "Partial candidate: native Voidblast marker evidence and bounded full charge; controlled Staff and melee special executions. Full F/G and matrices not certified.",
+  "verification_scope": "Partial offline B18 candidate; see the paired validation evidence.",
   "release_gate": "PARTIAL_NOT_RELEASE_APPROVED",
   "release_pass": false,
-  "source_sha256": "8a013dd81c97e1242b9990436fc251076641a55968c91c08dff700e6cc495bd0",
+  "source_sha256": "9d79dcf5ddeeaa9d9ad10bc9eb0f2ad1dd36d074395d14d2075a21a46711a601",
   "source_identity_scope": "all mods files; BetterInventory.lua line 2 release marker excluded; exact full hash in manifest",
   "metadata_only_modules": [
     "BetterInventory"
   ],
   "component_version_scope": "Historical lineage retained; modified components tagged NEXT68.1.",
-  "revision": 17,
-  "previous_candidate_sha256": "c608e4ab491d732b00314c4a010f839f92ad6b99c1f1a78bc654dfc6b8fc7f01",
-  "parent_revision": 16,
-  "parent_build": "R9_SMM_143_FIX_B16",
-  "functional_lua_files_changed": 3,
-  "functional_lines_added": 58,
-  "functional_lines_removed": 4,
-  "parent_source_sha256": "e41206b487a7fe083f008d0530a4477b3eb8e011695f7e30541a3acf7c633dfc",
-  "comparison_scope": "DIRECT_B16_B17_ONLY_USER_AUTHORIZED"
+  "revision": 18,
+  "parent_revision": 17,
+  "parent_build": "R9_SMM_143_FIX_B17",
+  "functional_lua_files_changed": 2,
+  "functional_lines_added": 49,
+  "functional_lines_removed": 28,
+  "parent_source_sha256": "8a013dd81c97e1242b9990436fc251076641a55968c91c08dff700e6cc495bd0",
+  "comparison_scope": "DIRECT_B17_B18",
+  "parent_commit": "59ef25b6c27cf2a7cad1c232b21328eb749165e7"
 }

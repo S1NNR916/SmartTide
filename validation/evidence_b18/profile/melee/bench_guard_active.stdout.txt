@@ -1,0 +1,2 @@
+bench_guard_active|PASS|iterations=100; cpu_s=0.089605; max_call_ms=5.888; over3_ms=2; verified=100
+PROFILE_TOTAL|bench_guard_active|0.211033000

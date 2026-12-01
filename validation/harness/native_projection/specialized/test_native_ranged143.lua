@@ -60,7 +60,8 @@ local function nreq(path)
 end
 -- Only the previously incomplete full-charge cases opt into this native
 -- effect projection. Existing successful stress cases keep their original inputs.
-local forecast16=(arg[5]=='specialized_active_trigger_disable17' or arg[5]=='specialized_adaptive_primary_sufficient' or arg[5]=='specialized_adaptive_stronger_partial_charge' or arg[5]=='specialized_adaptive_full_charge_high_value' or (arg[4]=='forcestaff_p1_m1' and ((arg[5] or ''):match('^specialized_charged_') or arg[5]=='specialized_adaptive_partial_low' or arg[5]=='specialized_adaptive_target_loss')))
+local adaptive_boundary=(arg[5] or ''):match('^specialized_adaptive_(target_value_%a+)$')
+local forecast16=(adaptive_boundary or ((arg[4]=='forcestaff_p3_m1' and arg[5]=='specialized_adaptive_partial_low') or arg[5]=='specialized_adaptive_repeated_cycles' or arg[5]=='specialized_adaptive_manual_override' or arg[5]=='specialized_active_trigger_disable17' or arg[5]=='specialized_adaptive_primary_sufficient' or arg[5]=='specialized_adaptive_stronger_partial_charge' or arg[5]=='specialized_adaptive_full_charge_high_value' or (arg[4]=='forcestaff_p1_m1' and ((arg[5] or ''):match('^specialized_charged_') or arg[5]=='specialized_adaptive_partial_low' or arg[5]=='specialized_adaptive_target_loss'))))
 local function forecast_templates16()
  for _,path in ipairs({'scripts/settings/damage/armor_settings','scripts/settings/damage/damage_settings',
   'scripts/settings/equipment/weapon_templates/weapon_tweak_template_settings','scripts/settings/wounds/wounds_settings'})do deps[path]=nil;cache[path]=nil end
@@ -490,7 +491,7 @@ local function controller_fixture(template,name)
    elseif shoot_kinds[a.kind] then return Shoot.fixed_update(self,dt0,tt,elapsed,fr) end
   end
   o.finish=function(self,reason,d,tt,elapsed)
-   finished[#finished+1]={action=an,reason=reason,t=tt,context=wa.action_context_id}
+   finished[#finished+1]={action=an,reason=reason,t=tt,context=wa.action_context_id,start=wa.start_t}
    if blast_scope and a.kind=='overload_charge_position_finder' then BlastCharge.finish(self,reason,d,tt,elapsed)
    elseif blast_scope and a.kind=='trigger_explosion' then ExplosionAction.finish(self,reason,d,tt,elapsed)
    elseif lightning_scope and a.kind=='chain_lightning' then Lightning.finish(self,reason,d,tt,elapsed,a)
@@ -682,12 +683,26 @@ local function controller_fixture(template,name)
    -- conditional effect range for this armor is 103.425 at .65 and 138.425 at 1.
    -- Keep the original .25 probe available through the explicit argument.
    local default_fraction16=.25
-   if arg[5]=='specialized_adaptive_primary_sufficient' then default_fraction16=.005
+   if arg[5]=='specialized_adaptive_partial_low' and name=='forcestaff_p3_m1' then default_fraction16=.12
+   elseif arg[5]=='specialized_adaptive_primary_sufficient' then default_fraction16=.005
    elseif arg[5]=='specialized_adaptive_stronger_partial_charge' then default_fraction16=({forcestaff_p1_m1=.19,forcestaff_p2_m1=.05,forcestaff_p3_m1=.18,forcestaff_p4_m1=.15})[name] or .25
    elseif name=='forcestaff_p2_m1' and arg[5]=='specialized_adaptive_full_charge_high_value' then default_fraction16=.10 end
    local health_fraction16=tonumber(arg[6]) or default_fraction16
+   if arg[5]=='specialized_adaptive_repeated_cycles' or arg[5]=='specialized_adaptive_manual_override' then
+    health_fraction16=({forcestaff_p1_m1=.09,forcestaff_p2_m1=.05,forcestaff_p3_m1=.12,forcestaff_p4_m1=.15})[name]
+   end
+   if adaptive_boundary then
+    local low=({forcestaff_p1_m1=.09,forcestaff_p2_m1=.05,forcestaff_p3_m1=.12,forcestaff_p4_m1=.15})[name]
+    local high=({forcestaff_p1_m1=.30,forcestaff_p2_m1=.10,forcestaff_p3_m1=.18,forcestaff_p4_m1=.20})[name]
+    health_fraction16=adaptive_boundary=='target_value_increase' and low or high
+    f.apply_health_boundary=function()
+     health_fraction16=adaptive_boundary=='target_value_increase' and high or low
+     return hp*health_fraction16
+    end
+   end
    assert(health_fraction16>0 and health_fraction16<=1)
    local target_health={current_health=function()return hp*health_fraction16 end,current_health_percent=function()return health_fraction16 end}
+   if adaptive_boundary then shared._current_health=target_health.current_health end
    local prev_has=ScriptUnit.has_extension
    ScriptUnit.has_extension=function(u,k)
     if u==target then if k=='health_system' then return target_health end;return nil end
@@ -864,7 +879,8 @@ local function run_specialized_case(tpl,name,scenario)
    'initial_peril=.88; actual_peril='..f.warp.current_percentage..'; native_secondary_starts='..unsafe_requests..'; charge_admitted='..tostring(charged)..'; owner='..tostring(ctrl.owner)..'; emissions='..f.shots()..'; native_action='..f.wa.current_action_name
  end
  local conflict15=scenario:match('^charged_physical_')
- if scenario=='charged_lifecycle' or scenario=='charged_manual_owner' or scenario=='adaptive_partial_low' or scenario=='adaptive_target_loss' or conflict15 or scenario=='adaptive_full_charge_high_value' or scenario=='adaptive_stronger_partial_charge' or scenario=='active_trigger_disable17' then
+ if adaptive_boundary or scenario=='adaptive_manual_override' or scenario=='adaptive_repeated_cycles'
+   or scenario=='charged_lifecycle' or scenario=='charged_manual_owner' or scenario=='adaptive_partial_low' or scenario=='adaptive_target_loss' or conflict15 or scenario=='adaptive_full_charge_high_value' or scenario=='adaptive_stronger_partial_charge' or scenario=='active_trigger_disable17' then
   local automatic=scenario~='charged_manual_owner' and mode=='staff'
   if automatic then
    -- Controlled high-priority enemy facts; production policy and all native
@@ -872,7 +888,7 @@ local function run_specialized_case(tpl,name,scenario)
    f.priority_target=true
    f.mod._target.breakpoint_shots=3
    if not forecast16 then f.shared._current_health=function()return 1500 end end
-   if scenario=='adaptive_partial_low' then f.priority_tags={elite=true};f.shared._current_health=function()return 350 end end
+   if scenario=='adaptive_partial_low' and not forecast16 then f.priority_tags={elite=true};f.shared._current_health=function()return 350 end end
   end
   local model=mode=='staff' and assert(modfile('SmartStaffPolicy').model(name)) or nil
   local attack=model and model.fire_action or 'action_shoot_charged'
@@ -893,6 +909,9 @@ local function run_specialized_case(tpl,name,scenario)
   local initial_heat=f.slot.overheat_current_percentage
   local initial_peril=f.warp.current_percentage
   local conflict_frames,masked_frames,release_frames=0,0,0
+  local hp_after,goal_at_change
+  local cycles={}
+  local charge_direction=adaptive_boundary=='target_value_increase' and 1 or -1
   for frame=1,330 do
    local physical=automatic and {} or {action_two_hold=true}
    if conflict15 then
@@ -914,6 +933,27 @@ local function run_specialized_case(tpl,name,scenario)
     charge_start,charge_context=f.wa.start_t,f.wa.action_context_id
    end
    if charge_start then max_level=math.max(max_level,f.charge.charge_level or 0) end
+   if adaptive_boundary and not hp_after and owner and charge_start and max_level>.10 then
+    goal_at_change=ctrl.goal
+    hp_after=f.apply_health_boundary()
+   end
+   if scenario=='adaptive_manual_override' and owner and charge_start and max_level>.10 then
+    local _,physical=f:full_tick({quick_wield=true})
+    f:set_ray(false)
+    local ended,stale=nil,0
+    for _=1,180 do
+     local _,final=f:full_tick({})
+     if final.action_two_hold or final.action_one_pressed or final.action_one_hold then stale=stale+1 end
+     for _,ev in ipairs(f.finished)do if ev.action==charge_root and ev.context==charge_context then ended=ev end end
+     if ended and f.wa.current_action_name=='none' and not ctrl.owner then break end
+    end
+    return ended~=nil and physical.quick_wield==true and not physical.action_one_pressed
+     and not physical.action_two_hold and not ctrl.owner and f.wa.current_action_name=='none'
+     and f.shots()==0 and #staff_acks==0 and stale==0 and #f.started==1,
+     'physical_quick_wield_preserved='..tostring(physical.quick_wield)..'; equipment_switch=NOT_OBSERVED'
+      ..'; native_charge_context='..charge_context..'; native_settlement='..tostring(ended and ended.reason)
+      ..'; synthetic_frames_after_override='..stale..'; ack='..#staff_acks..'; emissions='..f.shots()
+   end
    if (scenario=='adaptive_target_loss' or scenario=='active_trigger_disable17') and owner and charge_start and max_level>.10 then
     if scenario=='active_trigger_disable17' then f:set_disabled(true) else f:set_ray(false);f.mod._target=nil end
     local finish_attack,followup,settled,stale=nil,nil,false,0
@@ -937,7 +977,28 @@ local function run_specialized_case(tpl,name,scenario)
    if raw.action_one_pressed or raw.action_one_release then requested=requested+1 end
    if f.wa.current_action_name==attack then
     executed=f.started[#f.started]
-    break
+    if scenario~='adaptive_repeated_cycles' or #cycles>0 then break end
+    local first_start=executed
+    local first_terminal,first_ack
+    local shots_before=0
+    for _=1,420 do
+     f:full_tick({})
+     for _,ack in ipairs(staff_acks)do
+      if ack.context==first_start.context and ack.start==first_start.t then first_ack=ack end
+     end
+     if first_ack and f.shots()>shots_before then f:set_ray(false) end
+     for _,ev in ipairs(f.finished)do
+      if ev.action==attack and ev.context==first_start.context and ev.start==first_start.t then first_terminal=ev end
+     end
+     if first_terminal and not ctrl.owner and f.wa.current_action_name=='none' then break end
+    end
+    if not first_terminal or not first_ack or f.shots()<=shots_before or ctrl.owner then
+     return nil,'first cycle incomplete; terminal='..tostring(first_terminal and first_terminal.reason)..'; ack='..tostring(first_ack~=nil)..'; shots='..f.shots()..'; owner='..tostring(ctrl.owner)
+    end
+    cycles[1]={start=first_start,terminal=first_terminal,charge_context=charge_context,
+      peril=f.warp.current_percentage,shots=f.shots()}
+    f:set_ray(true)
+    charge_start,charge_context,executed,max_level=nil,nil,nil,0
    end
   end
   if forecast16 then print('NATIVE_FORECAST_CALLS16',f.forecast_hp16,table.concat(f.forecast16 or {},','),'selected',tostring(selected_goal)) end
@@ -990,7 +1051,15 @@ local function run_specialized_case(tpl,name,scenario)
   local inputs=mode=='plasma' and ctrl.charged_in or requested
   local heat=f.slot.overheat_current_percentage
   local peril=f.warp.current_percentage
-  return terminal and chain_ok and owned>0 and max_level>0 and requested>0 and physical_preserved and (not automatic or owner and exact_emission)
+  local boundary_ok=not adaptive_boundary or hp_after and goal_at_change and selected_goal
+   and (selected_goal-goal_at_change)*charge_direction>.01 and (ctrl.native_damage_calls28 or 0)>0
+  local first_cycle=cycles[1]
+  local cycle_ok=scenario~='adaptive_repeated_cycles' or first_cycle and first_cycle.charge_context~=charge_context
+   and first_cycle.start.context~=executed.context and first_cycle.start.t<executed.t and f.shots()>first_cycle.shots
+  local partial_ok=not (scenario=='adaptive_partial_low' and name=='forcestaff_p3_m1')
+   or selected_goal and selected_goal>0 and selected_goal<.65
+    and type(consumed16)=='number' and consumed16>0 and consumed16<.65 and (ctrl.native_damage_calls28 or 0)>0
+  return terminal and boundary_ok and cycle_ok and partial_ok and chain_ok and owned>0 and max_level>0 and requested>0 and physical_preserved and (not automatic or owner and exact_emission)
    and executed.context~=charge_context and f.shots()>0 and (acks or 0)>0
    and (not conflict15 or conflict_frames>0 and masked_frames>=conflict_frames-1 and inputs==1)
    and (scenario~='adaptive_full_charge_high_value' or selected_goal==1 and full_native17 and ctrl.native_forecasts28 and ctrl.native_forecasts28>0)
@@ -1001,6 +1070,10 @@ local function run_specialized_case(tpl,name,scenario)
     ..(mode=='staff' and '; handled_frames=' or '; route_owned=')..owned..'; responsive_starts='..tostring(rt and rt.stats.starts or 0)
     ..'; conflict_frames='..conflict_frames..'; masked_frames='..masked_frames..'; physical_release_frames='..release_frames
     ..'; charge_at_legal_fire_request17='..tostring(executed.charge_at_legal_fire_request17)..'; stream_start17='..tostring(executed.stream_start17)..'; stream_residual17='..tostring(executed.stream_residual17)..'; stream_consumed17='..tostring(executed.stream_consumed17)..'; first_stream_charge17='..tostring(executed.first_stream_charge17)..'; stream_charge_final17='..tostring(f.charge.charge_level)..'; blast_updates17='..f:blast_observations().updates..'; blast_emissions17='..f:blast_observations().emissions
+    ..'; health_before='..tostring(f.forecast_hp16)..'; health_after='..tostring(hp_after)
+    ..'; goal_at_health_change='..tostring(goal_at_change)..'; first_cycle_context='..tostring(first_cycle and first_cycle.start.context)
+    ..'; first_cycle_terminal='..tostring(first_cycle and first_cycle.terminal.reason)
+    ..'; first_cycle_peril='..tostring(first_cycle and first_cycle.peril)
     ..'; initial_goal16='..tostring(initial_goal16)..'; selected_goal='..tostring(selected_goal)..'; maximum_observed_charge16='..tostring(max_level)..'; native_transition_charge16='..tostring(executed.charge_at_transition16)..'; native_consumed_charge16='..tostring(consumed16)..'; forecast_calls16='..tostring(ctrl.native_damage_calls28)..'; initial_peril='..initial_peril..'; slot=slot_secondary; action='..attack..'; charge_start='..charge_start..'; charge_level='..max_level
     ..'; native_start='..executed.t..'; native_context='..executed.context..'; shots='..f.shots()
     ..'; heat='..heat..'; peril='..peril..'; ammo='..f.Ammo.current_ammo_in_clips(f.slot)

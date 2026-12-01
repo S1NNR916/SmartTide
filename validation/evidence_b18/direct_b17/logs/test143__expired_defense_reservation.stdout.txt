@@ -1,0 +1,1 @@
+expired_defense_reservation|PASS|expired reservation; unrelated veto survives

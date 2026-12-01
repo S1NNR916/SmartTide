@@ -1,0 +1,5 @@
+special_powered_lane_lifecycle|PASS|selected=action_left_down_light; actual=action_left_down_light; powered=true; windup=action_melee_start_left_special; lane=false; existing_plan_reused=true
+NATIVE_AUDIT|special_powered_lane_lifecycle|Action.damage_template|20|0|
+NATIVE_AUDIT|special_powered_lane_lifecycle|Action.num_damage_templates|20|0|
+NATIVE_AUDIT|special_powered_lane_lifecycle|Action.power_level|20|0|
+NATIVE_AUDIT|special_powered_lane_lifecycle|SmartMelee._damage_type_for|10|0|

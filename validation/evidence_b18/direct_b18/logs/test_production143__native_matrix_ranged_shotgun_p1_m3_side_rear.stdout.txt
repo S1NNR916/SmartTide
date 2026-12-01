@@ -1,0 +1,1 @@
+native_matrix_ranged_shotgun_p1_m3_side_rear|PASS|angle=90; action=action_shoot_hip; context=1; shots=1; terminal=action_complete; rays=240; angle=180; action=action_shoot_hip; context=1; shots=1; terminal=action_complete; rays=250; exact_front_and_ack_both=true; template=shotgun_p1_m3

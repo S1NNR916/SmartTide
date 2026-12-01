@@ -1,0 +1,5 @@
+melee_auto_existing_commitment_continuation|PASS|owner=false; epoch=1; before_epoch=1; raw_held=false; final=false/false/true; native=action_left_heavy; reason=eligible; owned consecutive frames=3; native sweep=true
+NATIVE_AUDIT|melee_auto_existing_commitment_continuation|Action.damage_template|14|0|
+NATIVE_AUDIT|melee_auto_existing_commitment_continuation|Action.num_damage_templates|14|0|
+NATIVE_AUDIT|melee_auto_existing_commitment_continuation|Action.power_level|14|0|
+NATIVE_AUDIT|melee_auto_existing_commitment_continuation|SmartMelee._damage_type_for|7|0|

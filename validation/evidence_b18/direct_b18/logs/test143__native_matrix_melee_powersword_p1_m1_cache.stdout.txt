@@ -1,0 +1,5 @@
+native_matrix_melee_powersword_p1_m1_cache|PASS|same_input_hit=true; epoch_invalidation=true
+NATIVE_AUDIT|native_matrix_melee_powersword_p1_m1_cache|Action.damage_template|24|0|
+NATIVE_AUDIT|native_matrix_melee_powersword_p1_m1_cache|Action.num_damage_templates|24|0|
+NATIVE_AUDIT|native_matrix_melee_powersword_p1_m1_cache|Action.power_level|24|0|
+NATIVE_AUDIT|native_matrix_melee_powersword_p1_m1_cache|SmartMelee._damage_type_for|10|0|

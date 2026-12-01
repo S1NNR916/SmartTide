@@ -1,0 +1,5 @@
+real_terminal_native_rejection|PASS|native_action=action_left_down_light; same_context_after_denied_input=true; stale_owner_absent=true; natural_terminal=true
+NATIVE_AUDIT|real_terminal_native_rejection|Action.damage_template|14|0|
+NATIVE_AUDIT|real_terminal_native_rejection|Action.num_damage_templates|14|0|
+NATIVE_AUDIT|real_terminal_native_rejection|Action.power_level|14|0|
+NATIVE_AUDIT|real_terminal_native_rejection|SmartMelee._damage_type_for|7|0|

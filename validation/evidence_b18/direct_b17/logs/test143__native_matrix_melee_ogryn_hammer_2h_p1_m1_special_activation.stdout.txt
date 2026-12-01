@@ -1,0 +1,1 @@
+native_matrix_melee_ogryn_hammer_2h_p1_m1_special_activation|PASS|native ActionSweep.start/finish; action=action_heavy_1_special; context=2; active=true; activated_at=11.083333333333; terminal=action_complete; active_after_terminal=false; windows=1; transient_powered_sweep=true; hit_mass_and_geometry=CONTROLLED_NO_HIT; no_persistent_lane_claim=true

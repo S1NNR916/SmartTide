@@ -1,0 +1,5 @@
+real_planner_powersword_p1_m1|PASS|powersword_p1_m1; frames=215; starts=13; completed_windows=6; full_native_completions=0; linked_starts=4; early_sweeps=0; unneeded_guard_starts=0; plans=30; cache_hits=134; guard_ack=1; guard_terminal=1; native_guard_exits=1; finish_calls=2; finish=0; stale_guard_frames=5; resume_frames=1; errors=0; error=nil; action=action_right_light; denials=defense:17,existing-input-not-admitted:27,native-guard-release:1,no-plan:1; negative_hits=0; preferred_matches=159; manual_frames=0; initial_guard_action=action_right_light; initial_guard_legal=false; initial_guard_ack=1; retry_guard_action=nil; retry_guard_context=nil; retry_guard_legal=nil
+NATIVE_AUDIT|real_planner_powersword_p1_m1|Action.damage_template|167|0|
+NATIVE_AUDIT|real_planner_powersword_p1_m1|Action.num_damage_templates|167|0|
+NATIVE_AUDIT|real_planner_powersword_p1_m1|Action.power_level|167|0|
+NATIVE_AUDIT|real_planner_powersword_p1_m1|SmartMelee._damage_type_for|152|0|

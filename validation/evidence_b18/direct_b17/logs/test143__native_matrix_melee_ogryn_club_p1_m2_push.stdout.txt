@@ -1,0 +1,5 @@
+native_matrix_melee_ogryn_club_p1_m2_push|PASS|block=action_block; push=action_push; used_input=action_one_pressed; context=2; stamina=1->0.71875; push_cost=2.25; finish=action_complete; follow_up=nil; follow_input=nil; follow_terminal=nil; planner_resumed=true; targeting_boundary=NONE; planner_reason=eligible; planner_error=nil; collision=CONTROLLED_NO_CONTACT
+NATIVE_AUDIT|native_matrix_melee_ogryn_club_p1_m2_push|Action.damage_template|22|0|
+NATIVE_AUDIT|native_matrix_melee_ogryn_club_p1_m2_push|Action.num_damage_templates|22|0|
+NATIVE_AUDIT|native_matrix_melee_ogryn_club_p1_m2_push|Action.power_level|22|0|
+NATIVE_AUDIT|native_matrix_melee_ogryn_club_p1_m2_push|SmartMelee._damage_type_for|6|0|

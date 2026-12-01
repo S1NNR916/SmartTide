@@ -1,0 +1,5 @@
+special_native_powered_windup|PASS|planned=action_activate_special_left; gain_policy=nil; used_input=weapon_extra_pressed; context=1; native_active=true; charges=0->0; ack=nil; terminal=new_interrupting_action; powered_windup=action_melee_start_left; powered_sweep=action_left_light; powered_terminal=true; normal_return=false; native_slot_proof=true; input_provenance=PHYSICAL_SPECIAL; contextual_source=nil; contextual_context=nil; contextual_route=nil; heat=nil->nil
+NATIVE_AUDIT|special_native_powered_windup|Action.damage_template|40|0|
+NATIVE_AUDIT|special_native_powered_windup|Action.num_damage_templates|40|0|
+NATIVE_AUDIT|special_native_powered_windup|Action.power_level|40|0|
+NATIVE_AUDIT|special_native_powered_windup|SmartMelee._damage_type_for|26|0|

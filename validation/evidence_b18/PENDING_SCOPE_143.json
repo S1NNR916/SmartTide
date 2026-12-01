@@ -1,0 +1,1233 @@
+{
+  "canonical": [
+    {
+      "suite": "test143.lua",
+      "scenario_id": "special_native_high_value",
+      "b17_status": "NOT_VERIFIED"
+    },
+    {
+      "suite": "test_production143.lua",
+      "scenario_id": "native_matrix_ranged_forcestaff_p1_m1_side_rear",
+      "b17_status": "NOT_VERIFIED"
+    },
+    {
+      "suite": "test_production143.lua",
+      "scenario_id": "native_matrix_ranged_forcestaff_p1_m1_target_switch",
+      "b17_status": "NOT_VERIFIED"
+    },
+    {
+      "suite": "test_production143.lua",
+      "scenario_id": "native_matrix_ranged_forcestaff_p2_m1_side_rear",
+      "b17_status": "NOT_VERIFIED"
+    },
+    {
+      "suite": "test_production143.lua",
+      "scenario_id": "native_matrix_ranged_forcestaff_p2_m1_target_switch",
+      "b17_status": "NOT_VERIFIED"
+    },
+    {
+      "suite": "test_production143.lua",
+      "scenario_id": "native_matrix_ranged_forcestaff_p3_m1_side_rear",
+      "b17_status": "NOT_VERIFIED"
+    },
+    {
+      "suite": "test_production143.lua",
+      "scenario_id": "native_matrix_ranged_forcestaff_p3_m1_target_switch",
+      "b17_status": "NOT_VERIFIED"
+    },
+    {
+      "suite": "test_production143.lua",
+      "scenario_id": "native_matrix_ranged_forcestaff_p4_m1_side_rear",
+      "b17_status": "NOT_VERIFIED"
+    },
+    {
+      "suite": "test_production143.lua",
+      "scenario_id": "native_matrix_ranged_forcestaff_p4_m1_target_switch",
+      "b17_status": "NOT_VERIFIED"
+    },
+    {
+      "suite": "test_production143.lua",
+      "scenario_id": "native_matrix_ranged_lasgun_p2_m1_side_rear",
+      "b17_status": "NOT_VERIFIED"
+    },
+    {
+      "suite": "test_production143.lua",
+      "scenario_id": "native_matrix_ranged_lasgun_p2_m1_target_switch",
+      "b17_status": "NOT_VERIFIED"
+    },
+    {
+      "suite": "test_production143.lua",
+      "scenario_id": "native_matrix_ranged_lasgun_p2_m2_side_rear",
+      "b17_status": "NOT_VERIFIED"
+    },
+    {
+      "suite": "test_production143.lua",
+      "scenario_id": "native_matrix_ranged_lasgun_p2_m2_target_switch",
+      "b17_status": "NOT_VERIFIED"
+    },
+    {
+      "suite": "test_production143.lua",
+      "scenario_id": "native_matrix_ranged_lasgun_p2_m3_side_rear",
+      "b17_status": "NOT_VERIFIED"
+    },
+    {
+      "suite": "test_production143.lua",
+      "scenario_id": "native_matrix_ranged_lasgun_p2_m3_target_switch",
+      "b17_status": "NOT_VERIFIED"
+    },
+    {
+      "suite": "test_production143.lua",
+      "scenario_id": "native_matrix_ranged_ogryn_gauntlet_p1_m1_side_rear",
+      "b17_status": "NOT_VERIFIED"
+    },
+    {
+      "suite": "test_production143.lua",
+      "scenario_id": "native_matrix_ranged_ogryn_gauntlet_p1_m1_target_switch",
+      "b17_status": "NOT_VERIFIED"
+    },
+    {
+      "suite": "test_production143.lua",
+      "scenario_id": "native_matrix_ranged_ogryn_heavystubber_p1_m1_target_switch",
+      "b17_status": "NOT_VERIFIED"
+    },
+    {
+      "suite": "test_production143.lua",
+      "scenario_id": "native_matrix_ranged_ogryn_heavystubber_p1_m2_target_switch",
+      "b17_status": "NOT_VERIFIED"
+    },
+    {
+      "suite": "test_production143.lua",
+      "scenario_id": "native_matrix_ranged_ogryn_heavystubber_p2_m1_target_switch",
+      "b17_status": "NOT_VERIFIED"
+    },
+    {
+      "suite": "test_production143.lua",
+      "scenario_id": "native_matrix_ranged_ogryn_heavystubber_p2_m2_target_switch",
+      "b17_status": "NOT_VERIFIED"
+    },
+    {
+      "suite": "test_production143.lua",
+      "scenario_id": "native_matrix_ranged_ogryn_heavystubber_p2_m3_target_switch",
+      "b17_status": "NOT_VERIFIED"
+    },
+    {
+      "suite": "test_production143.lua",
+      "scenario_id": "native_matrix_ranged_plasmagun_p1_m1_side_rear",
+      "b17_status": "NOT_VERIFIED"
+    },
+    {
+      "suite": "test_production143.lua",
+      "scenario_id": "native_matrix_ranged_plasmagun_p1_m1_target_switch",
+      "b17_status": "NOT_VERIFIED"
+    },
+    {
+      "suite": "test_production143.lua",
+      "scenario_id": "native_matrix_ranged_plasmagun_p1_m2_side_rear",
+      "b17_status": "NOT_VERIFIED"
+    },
+    {
+      "suite": "test_production143.lua",
+      "scenario_id": "native_matrix_ranged_plasmagun_p1_m2_target_switch",
+      "b17_status": "NOT_VERIFIED"
+    },
+    {
+      "suite": "test_production143.lua",
+      "scenario_id": "native_matrix_ranged_shotgun_p2_m3_target_switch",
+      "b17_status": "NOT_VERIFIED"
+    },
+    {
+      "suite": "test_native_ranged143.lua",
+      "scenario_id": "dual_autopistols_p1_m1__responsive_mode_transition",
+      "b17_status": "NOT_VERIFIED"
+    },
+    {
+      "suite": "test_native_ranged143.lua",
+      "scenario_id": "ogryn_gauntlet_p1_m1__responsive_mode_transition",
+      "b17_status": "NOT_VERIFIED"
+    },
+    {
+      "suite": "test_native_ranged143.lua",
+      "scenario_id": "shotgun_p4_m1__responsive_mode_transition",
+      "b17_status": "NOT_VERIFIED"
+    },
+    {
+      "suite": "test_native_ranged143.lua",
+      "scenario_id": "shotpistol_shield_p1_m1__responsive_mode_transition",
+      "b17_status": "NOT_VERIFIED"
+    },
+    {
+      "suite": "native_projection/specialized/test_native_ranged143.lua",
+      "scenario_id": "forcestaff_p3_m1__specialized_adaptive_partial_low",
+      "b17_status": "NOT_VERIFIED"
+    }
+  ],
+  "ranged": [
+    {
+      "template": "autogun_p3_m2",
+      "field": "special"
+    },
+    {
+      "template": "dual_autopistols_p1_m1",
+      "field": "native_single"
+    },
+    {
+      "template": "dual_autopistols_p1_m1",
+      "field": "native_burst"
+    },
+    {
+      "template": "dual_autopistols_p1_m1",
+      "field": "mode_transition"
+    },
+    {
+      "template": "dual_stubpistols_p1_m1",
+      "field": "native_auto"
+    },
+    {
+      "template": "dual_stubpistols_p1_m1",
+      "field": "native_burst"
+    },
+    {
+      "template": "flamer_p1_m1",
+      "field": "native_burst"
+    },
+    {
+      "template": "flamer_p1_m1",
+      "field": "special"
+    },
+    {
+      "template": "forcestaff_p1_m1",
+      "field": "native_auto"
+    },
+    {
+      "template": "forcestaff_p1_m1",
+      "field": "native_burst"
+    },
+    {
+      "template": "forcestaff_p1_m1",
+      "field": "mode_transition"
+    },
+    {
+      "template": "forcestaff_p1_m1",
+      "field": "special"
+    },
+    {
+      "template": "forcestaff_p1_m1",
+      "field": "resource_depletion"
+    },
+    {
+      "template": "forcestaff_p1_m1",
+      "field": "hard_override"
+    },
+    {
+      "template": "forcestaff_p1_m1",
+      "field": "target_switch"
+    },
+    {
+      "template": "forcestaff_p1_m1",
+      "field": "side_rear"
+    },
+    {
+      "template": "forcestaff_p1_m1",
+      "field": "native_generation"
+    },
+    {
+      "template": "forcestaff_p2_m1",
+      "field": "native_single"
+    },
+    {
+      "template": "forcestaff_p2_m1",
+      "field": "native_burst"
+    },
+    {
+      "template": "forcestaff_p2_m1",
+      "field": "mode_transition"
+    },
+    {
+      "template": "forcestaff_p2_m1",
+      "field": "special"
+    },
+    {
+      "template": "forcestaff_p2_m1",
+      "field": "resource_depletion"
+    },
+    {
+      "template": "forcestaff_p2_m1",
+      "field": "hard_override"
+    },
+    {
+      "template": "forcestaff_p2_m1",
+      "field": "target_switch"
+    },
+    {
+      "template": "forcestaff_p2_m1",
+      "field": "side_rear"
+    },
+    {
+      "template": "forcestaff_p2_m1",
+      "field": "native_generation"
+    },
+    {
+      "template": "forcestaff_p3_m1",
+      "field": "native_auto"
+    },
+    {
+      "template": "forcestaff_p3_m1",
+      "field": "native_burst"
+    },
+    {
+      "template": "forcestaff_p3_m1",
+      "field": "mode_transition"
+    },
+    {
+      "template": "forcestaff_p3_m1",
+      "field": "special"
+    },
+    {
+      "template": "forcestaff_p3_m1",
+      "field": "resource_depletion"
+    },
+    {
+      "template": "forcestaff_p3_m1",
+      "field": "hard_override"
+    },
+    {
+      "template": "forcestaff_p3_m1",
+      "field": "target_switch"
+    },
+    {
+      "template": "forcestaff_p3_m1",
+      "field": "side_rear"
+    },
+    {
+      "template": "forcestaff_p3_m1",
+      "field": "native_generation"
+    },
+    {
+      "template": "forcestaff_p4_m1",
+      "field": "native_auto"
+    },
+    {
+      "template": "forcestaff_p4_m1",
+      "field": "native_burst"
+    },
+    {
+      "template": "forcestaff_p4_m1",
+      "field": "mode_transition"
+    },
+    {
+      "template": "forcestaff_p4_m1",
+      "field": "special"
+    },
+    {
+      "template": "forcestaff_p4_m1",
+      "field": "resource_depletion"
+    },
+    {
+      "template": "forcestaff_p4_m1",
+      "field": "hard_override"
+    },
+    {
+      "template": "forcestaff_p4_m1",
+      "field": "target_switch"
+    },
+    {
+      "template": "forcestaff_p4_m1",
+      "field": "side_rear"
+    },
+    {
+      "template": "forcestaff_p4_m1",
+      "field": "native_generation"
+    },
+    {
+      "template": "galvanic_rifle_p1_m1",
+      "field": "special"
+    },
+    {
+      "template": "ogryn_gauntlet_p1_m1",
+      "field": "native_auto"
+    },
+    {
+      "template": "ogryn_gauntlet_p1_m1",
+      "field": "native_burst"
+    },
+    {
+      "template": "ogryn_gauntlet_p1_m1",
+      "field": "mode_transition"
+    },
+    {
+      "template": "ogryn_gauntlet_p1_m1",
+      "field": "special"
+    },
+    {
+      "template": "ogryn_gauntlet_p1_m1",
+      "field": "resource_depletion"
+    },
+    {
+      "template": "ogryn_gauntlet_p1_m1",
+      "field": "reload"
+    },
+    {
+      "template": "ogryn_gauntlet_p1_m1",
+      "field": "hard_override"
+    },
+    {
+      "template": "ogryn_gauntlet_p1_m1",
+      "field": "target_switch"
+    },
+    {
+      "template": "ogryn_gauntlet_p1_m1",
+      "field": "side_rear"
+    },
+    {
+      "template": "ogryn_gauntlet_p1_m1",
+      "field": "empty_ammo"
+    },
+    {
+      "template": "lasgun_p2_m1",
+      "field": "native_single"
+    },
+    {
+      "template": "lasgun_p2_m1",
+      "field": "mode_transition"
+    },
+    {
+      "template": "lasgun_p2_m1",
+      "field": "special"
+    },
+    {
+      "template": "lasgun_p2_m1",
+      "field": "resource_depletion"
+    },
+    {
+      "template": "lasgun_p2_m1",
+      "field": "reload"
+    },
+    {
+      "template": "lasgun_p2_m1",
+      "field": "hard_override"
+    },
+    {
+      "template": "lasgun_p2_m1",
+      "field": "target_switch"
+    },
+    {
+      "template": "lasgun_p2_m1",
+      "field": "side_rear"
+    },
+    {
+      "template": "lasgun_p2_m1",
+      "field": "native_ray_lost"
+    },
+    {
+      "template": "lasgun_p2_m1",
+      "field": "empty_ammo"
+    },
+    {
+      "template": "lasgun_p2_m1",
+      "field": "trigger_disable"
+    },
+    {
+      "template": "lasgun_p2_m2",
+      "field": "native_single"
+    },
+    {
+      "template": "lasgun_p2_m2",
+      "field": "mode_transition"
+    },
+    {
+      "template": "lasgun_p2_m2",
+      "field": "special"
+    },
+    {
+      "template": "lasgun_p2_m2",
+      "field": "resource_depletion"
+    },
+    {
+      "template": "lasgun_p2_m2",
+      "field": "reload"
+    },
+    {
+      "template": "lasgun_p2_m2",
+      "field": "hard_override"
+    },
+    {
+      "template": "lasgun_p2_m2",
+      "field": "target_switch"
+    },
+    {
+      "template": "lasgun_p2_m2",
+      "field": "side_rear"
+    },
+    {
+      "template": "lasgun_p2_m2",
+      "field": "native_ray_lost"
+    },
+    {
+      "template": "lasgun_p2_m2",
+      "field": "empty_ammo"
+    },
+    {
+      "template": "lasgun_p2_m2",
+      "field": "trigger_disable"
+    },
+    {
+      "template": "lasgun_p2_m3",
+      "field": "native_single"
+    },
+    {
+      "template": "lasgun_p2_m3",
+      "field": "mode_transition"
+    },
+    {
+      "template": "lasgun_p2_m3",
+      "field": "special"
+    },
+    {
+      "template": "lasgun_p2_m3",
+      "field": "resource_depletion"
+    },
+    {
+      "template": "lasgun_p2_m3",
+      "field": "reload"
+    },
+    {
+      "template": "lasgun_p2_m3",
+      "field": "hard_override"
+    },
+    {
+      "template": "lasgun_p2_m3",
+      "field": "target_switch"
+    },
+    {
+      "template": "lasgun_p2_m3",
+      "field": "side_rear"
+    },
+    {
+      "template": "lasgun_p2_m3",
+      "field": "native_ray_lost"
+    },
+    {
+      "template": "lasgun_p2_m3",
+      "field": "empty_ammo"
+    },
+    {
+      "template": "lasgun_p2_m3",
+      "field": "trigger_disable"
+    },
+    {
+      "template": "laspistol_p1_m1",
+      "field": "charge_release"
+    },
+    {
+      "template": "laspistol_p1_m1",
+      "field": "special"
+    },
+    {
+      "template": "laspistol_p1_m3",
+      "field": "charge_release"
+    },
+    {
+      "template": "laspistol_p1_m3",
+      "field": "special"
+    },
+    {
+      "template": "ogryn_heavystubber_p1_m1",
+      "field": "target_switch"
+    },
+    {
+      "template": "ogryn_heavystubber_p1_m2",
+      "field": "target_switch"
+    },
+    {
+      "template": "ogryn_heavystubber_p2_m1",
+      "field": "target_switch"
+    },
+    {
+      "template": "ogryn_heavystubber_p2_m2",
+      "field": "target_switch"
+    },
+    {
+      "template": "ogryn_heavystubber_p2_m3",
+      "field": "target_switch"
+    },
+    {
+      "template": "plasmagun_p1_m1",
+      "field": "native_auto"
+    },
+    {
+      "template": "plasmagun_p1_m1",
+      "field": "native_single"
+    },
+    {
+      "template": "plasmagun_p1_m1",
+      "field": "native_burst"
+    },
+    {
+      "template": "plasmagun_p1_m1",
+      "field": "mode_transition"
+    },
+    {
+      "template": "plasmagun_p1_m1",
+      "field": "special"
+    },
+    {
+      "template": "plasmagun_p1_m1",
+      "field": "resource_depletion"
+    },
+    {
+      "template": "plasmagun_p1_m1",
+      "field": "reload"
+    },
+    {
+      "template": "plasmagun_p1_m1",
+      "field": "hard_override"
+    },
+    {
+      "template": "plasmagun_p1_m1",
+      "field": "target_switch"
+    },
+    {
+      "template": "plasmagun_p1_m1",
+      "field": "side_rear"
+    },
+    {
+      "template": "plasmagun_p1_m1",
+      "field": "native_ray_lost"
+    },
+    {
+      "template": "plasmagun_p1_m1",
+      "field": "empty_ammo"
+    },
+    {
+      "template": "plasmagun_p1_m1",
+      "field": "trigger_disable"
+    },
+    {
+      "template": "plasmagun_p1_m2",
+      "field": "native_auto"
+    },
+    {
+      "template": "plasmagun_p1_m2",
+      "field": "native_single"
+    },
+    {
+      "template": "plasmagun_p1_m2",
+      "field": "native_burst"
+    },
+    {
+      "template": "plasmagun_p1_m2",
+      "field": "mode_transition"
+    },
+    {
+      "template": "plasmagun_p1_m2",
+      "field": "special"
+    },
+    {
+      "template": "plasmagun_p1_m2",
+      "field": "resource_depletion"
+    },
+    {
+      "template": "plasmagun_p1_m2",
+      "field": "reload"
+    },
+    {
+      "template": "plasmagun_p1_m2",
+      "field": "hard_override"
+    },
+    {
+      "template": "plasmagun_p1_m2",
+      "field": "target_switch"
+    },
+    {
+      "template": "plasmagun_p1_m2",
+      "field": "side_rear"
+    },
+    {
+      "template": "plasmagun_p1_m2",
+      "field": "native_ray_lost"
+    },
+    {
+      "template": "plasmagun_p1_m2",
+      "field": "empty_ammo"
+    },
+    {
+      "template": "plasmagun_p1_m2",
+      "field": "trigger_disable"
+    },
+    {
+      "template": "shotgun_p2_m1",
+      "field": "native_auto"
+    },
+    {
+      "template": "shotgun_p2_m1",
+      "field": "native_burst"
+    },
+    {
+      "template": "shotgun_p2_m3",
+      "field": "native_auto"
+    },
+    {
+      "template": "shotgun_p2_m3",
+      "field": "native_burst"
+    },
+    {
+      "template": "shotgun_p2_m3",
+      "field": "target_switch"
+    },
+    {
+      "template": "shotgun_p4_m1",
+      "field": "mode_transition"
+    },
+    {
+      "template": "shotpistol_shield_p1_m1",
+      "field": "ads"
+    },
+    {
+      "template": "shotpistol_shield_p1_m1",
+      "field": "mode_transition"
+    },
+    {
+      "template": "shotpistol_shield_p1_m1",
+      "field": "special"
+    },
+    {
+      "template": "needlepistol_p1_m1",
+      "field": "native_auto"
+    },
+    {
+      "template": "needlepistol_p1_m1",
+      "field": "native_burst"
+    },
+    {
+      "template": "needlepistol_p1_m2",
+      "field": "native_auto"
+    },
+    {
+      "template": "needlepistol_p1_m2",
+      "field": "native_burst"
+    },
+    {
+      "template": "needlepistol_p1_m3",
+      "field": "native_auto"
+    },
+    {
+      "template": "needlepistol_p1_m3",
+      "field": "native_burst"
+    },
+    {
+      "template": "needlepistol_p1_m3",
+      "field": "resource_depletion"
+    },
+    {
+      "template": "needlepistol_p1_m3",
+      "field": "reload"
+    },
+    {
+      "template": "needlepistol_p1_m3",
+      "field": "hard_override"
+    },
+    {
+      "template": "needlepistol_p1_m3",
+      "field": "empty_ammo"
+    }
+  ],
+  "fg": [
+    {
+      "ability": "cryptic_chordclaw",
+      "class": "cryptic",
+      "slot": "combat_ability",
+      "mechanism": "claw"
+    },
+    {
+      "ability": "cryptic_force_field",
+      "class": "cryptic",
+      "slot": "grenade_ability",
+      "mechanism": "field"
+    },
+    {
+      "ability": "arc_grenade",
+      "class": "cryptic",
+      "slot": "grenade_ability",
+      "mechanism": "arc"
+    },
+    {
+      "ability": "adamant_shout",
+      "class": "adamant",
+      "slot": "combat_ability",
+      "mechanism": "shout"
+    },
+    {
+      "ability": "adamant_shout_improved",
+      "class": "adamant",
+      "slot": "combat_ability",
+      "mechanism": "shout"
+    },
+    {
+      "ability": "adamant_charge",
+      "class": "adamant",
+      "slot": "combat_ability",
+      "mechanism": "charge"
+    },
+    {
+      "ability": "adamant_stance",
+      "class": "adamant",
+      "slot": "combat_ability",
+      "mechanism": "stance"
+    },
+    {
+      "ability": "adamant_area_buff_drone",
+      "class": "adamant",
+      "slot": "combat_ability",
+      "mechanism": "drone"
+    },
+    {
+      "ability": "adamant_grenade",
+      "class": "adamant",
+      "slot": "grenade_ability",
+      "mechanism": "frag"
+    },
+    {
+      "ability": "adamant_grenade_improved",
+      "class": "adamant",
+      "slot": "grenade_ability",
+      "mechanism": "frag"
+    },
+    {
+      "ability": "adamant_shock_mine",
+      "class": "adamant",
+      "slot": "grenade_ability",
+      "mechanism": "mine"
+    },
+    {
+      "ability": "veteran_combat_ability_stance",
+      "class": "veteran",
+      "slot": "combat_ability",
+      "mechanism": "ranged_stance"
+    },
+    {
+      "ability": "veteran_combat_ability_stance_improved",
+      "class": "veteran",
+      "slot": "combat_ability",
+      "mechanism": "ranged_stance"
+    },
+    {
+      "ability": "veteran_combat_ability_shout",
+      "class": "veteran",
+      "slot": "combat_ability",
+      "mechanism": "team_shout"
+    },
+    {
+      "ability": "veteran_combat_ability_stealth",
+      "class": "veteran",
+      "slot": "combat_ability",
+      "mechanism": "stealth"
+    },
+    {
+      "ability": "zealot_targeted_dash",
+      "class": "zealot",
+      "slot": "combat_ability",
+      "mechanism": "target_dash"
+    },
+    {
+      "ability": "zealot_targeted_dash_improved",
+      "class": "zealot",
+      "slot": "combat_ability",
+      "mechanism": "target_dash"
+    },
+    {
+      "ability": "zealot_targeted_dash_improved_double",
+      "class": "zealot",
+      "slot": "combat_ability",
+      "mechanism": "target_dash"
+    },
+    {
+      "ability": "zealot_invisibility",
+      "class": "zealot",
+      "slot": "combat_ability",
+      "mechanism": "stealth"
+    },
+    {
+      "ability": "zealot_invisibility_improved",
+      "class": "zealot",
+      "slot": "combat_ability",
+      "mechanism": "stealth"
+    },
+    {
+      "ability": "zealot_relic",
+      "class": "zealot",
+      "slot": "combat_ability",
+      "mechanism": "item_relic"
+    },
+    {
+      "ability": "psyker_discharge_shout",
+      "class": "psyker",
+      "slot": "combat_ability",
+      "mechanism": "peril_shout"
+    },
+    {
+      "ability": "psyker_discharge_shout_improved",
+      "class": "psyker",
+      "slot": "combat_ability",
+      "mechanism": "peril_shout"
+    },
+    {
+      "ability": "psyker_overcharge_stance",
+      "class": "psyker",
+      "slot": "combat_ability",
+      "mechanism": "peril_stance"
+    },
+    {
+      "ability": "psyker_force_field",
+      "class": "psyker",
+      "slot": "combat_ability",
+      "mechanism": "item_shield"
+    },
+    {
+      "ability": "psyker_force_field_improved",
+      "class": "psyker",
+      "slot": "combat_ability",
+      "mechanism": "item_shield"
+    },
+    {
+      "ability": "psyker_force_field_dome",
+      "class": "psyker",
+      "slot": "combat_ability",
+      "mechanism": "item_shield"
+    },
+    {
+      "ability": "ogryn_charge",
+      "class": "ogryn",
+      "slot": "combat_ability",
+      "mechanism": "ogryn_charge"
+    },
+    {
+      "ability": "ogryn_charge_increased_distance",
+      "class": "ogryn",
+      "slot": "combat_ability",
+      "mechanism": "ogryn_charge"
+    },
+    {
+      "ability": "ogryn_charge_cooldown_reduction",
+      "class": "ogryn",
+      "slot": "combat_ability",
+      "mechanism": "ogryn_charge"
+    },
+    {
+      "ability": "ogryn_charge_damage",
+      "class": "ogryn",
+      "slot": "combat_ability",
+      "mechanism": "ogryn_charge"
+    },
+    {
+      "ability": "ogryn_charge_bleed",
+      "class": "ogryn",
+      "slot": "combat_ability",
+      "mechanism": "ogryn_charge"
+    },
+    {
+      "ability": "ogryn_taunt_shout",
+      "class": "ogryn",
+      "slot": "combat_ability",
+      "mechanism": "taunt"
+    },
+    {
+      "ability": "ogryn_ranged_stance",
+      "class": "ogryn",
+      "slot": "combat_ability",
+      "mechanism": "ranged_stance"
+    },
+    {
+      "ability": "broker_ability_focus",
+      "class": "broker",
+      "slot": "combat_ability",
+      "mechanism": "ranged_stance"
+    },
+    {
+      "ability": "broker_ability_focus_improved",
+      "class": "broker",
+      "slot": "combat_ability",
+      "mechanism": "ranged_stance"
+    },
+    {
+      "ability": "broker_ability_punk_rage",
+      "class": "broker",
+      "slot": "combat_ability",
+      "mechanism": "rage"
+    },
+    {
+      "ability": "broker_ability_syringe",
+      "class": "broker",
+      "slot": "pocketable_ability",
+      "mechanism": "item_inject"
+    },
+    {
+      "ability": "broker_ability_stimm_field",
+      "class": "broker",
+      "slot": "combat_ability",
+      "mechanism": "item_stimm"
+    },
+    {
+      "ability": "veteran_frag_grenade",
+      "class": "veteran",
+      "slot": "grenade_ability",
+      "mechanism": "frag"
+    },
+    {
+      "ability": "veteran_smoke_grenade",
+      "class": "veteran",
+      "slot": "grenade_ability",
+      "mechanism": "smoke"
+    },
+    {
+      "ability": "veteran_krak_grenade",
+      "class": "veteran",
+      "slot": "grenade_ability",
+      "mechanism": "krak"
+    },
+    {
+      "ability": "zealot_shock_grenade",
+      "class": "zealot",
+      "slot": "grenade_ability",
+      "mechanism": "stun"
+    },
+    {
+      "ability": "zealot_fire_grenade",
+      "class": "zealot",
+      "slot": "grenade_ability",
+      "mechanism": "fire"
+    },
+    {
+      "ability": "zealot_throwing_knives",
+      "class": "zealot",
+      "slot": "grenade_ability",
+      "mechanism": "item_quick"
+    },
+    {
+      "ability": "psyker_smite",
+      "class": "psyker",
+      "slot": "grenade_ability",
+      "mechanism": "item_brain"
+    },
+    {
+      "ability": "psyker_throwing_knives",
+      "class": "psyker",
+      "slot": "grenade_ability",
+      "mechanism": "item_assail"
+    },
+    {
+      "ability": "psyker_chain_lightning",
+      "class": "psyker",
+      "slot": "grenade_ability",
+      "mechanism": "item_chain"
+    },
+    {
+      "ability": "ogryn_grenade_box",
+      "class": "ogryn",
+      "slot": "grenade_ability",
+      "mechanism": "rock"
+    },
+    {
+      "ability": "ogryn_grenade_box_cluster",
+      "class": "ogryn",
+      "slot": "grenade_ability",
+      "mechanism": "rock"
+    },
+    {
+      "ability": "ogryn_grenade_frag",
+      "class": "ogryn",
+      "slot": "grenade_ability",
+      "mechanism": "big_frag"
+    },
+    {
+      "ability": "ogryn_grenade_friend_rock",
+      "class": "ogryn",
+      "slot": "grenade_ability",
+      "mechanism": "rock"
+    },
+    {
+      "ability": "broker_flash_grenade",
+      "class": "broker",
+      "slot": "grenade_ability",
+      "mechanism": "quick_flash"
+    },
+    {
+      "ability": "broker_flash_grenade_improved",
+      "class": "broker",
+      "slot": "grenade_ability",
+      "mechanism": "quick_flash"
+    },
+    {
+      "ability": "broker_tox_grenade",
+      "class": "broker",
+      "slot": "grenade_ability",
+      "mechanism": "tox"
+    },
+    {
+      "ability": "broker_missile_launcher",
+      "class": "broker",
+      "slot": "grenade_ability",
+      "mechanism": "item_missile"
+    }
+  ],
+  "staff": [
+    {
+      "template": "forcestaff_p1_m1",
+      "scenario": "target_value_increase",
+      "scenario_id": "forcestaff_p1_m1__specialized_adaptive_target_value_increase"
+    },
+    {
+      "template": "forcestaff_p1_m1",
+      "scenario": "target_value_decrease",
+      "scenario_id": "forcestaff_p1_m1__specialized_adaptive_target_value_decrease"
+    },
+    {
+      "template": "forcestaff_p1_m1",
+      "scenario": "manual_override",
+      "scenario_id": "forcestaff_p1_m1__specialized_adaptive_manual_override"
+    },
+    {
+      "template": "forcestaff_p1_m1",
+      "scenario": "native_rejection",
+      "scenario_id": "forcestaff_p1_m1__specialized_adaptive_native_rejection"
+    },
+    {
+      "template": "forcestaff_p1_m1",
+      "scenario": "repeated_cycles",
+      "scenario_id": "forcestaff_p1_m1__specialized_adaptive_repeated_cycles"
+    },
+    {
+      "template": "forcestaff_p2_m1",
+      "scenario": "target_value_increase",
+      "scenario_id": "forcestaff_p2_m1__specialized_adaptive_target_value_increase"
+    },
+    {
+      "template": "forcestaff_p2_m1",
+      "scenario": "target_value_decrease",
+      "scenario_id": "forcestaff_p2_m1__specialized_adaptive_target_value_decrease"
+    },
+    {
+      "template": "forcestaff_p2_m1",
+      "scenario": "manual_override",
+      "scenario_id": "forcestaff_p2_m1__specialized_adaptive_manual_override"
+    },
+    {
+      "template": "forcestaff_p2_m1",
+      "scenario": "native_rejection",
+      "scenario_id": "forcestaff_p2_m1__specialized_adaptive_native_rejection"
+    },
+    {
+      "template": "forcestaff_p2_m1",
+      "scenario": "repeated_cycles",
+      "scenario_id": "forcestaff_p2_m1__specialized_adaptive_repeated_cycles"
+    },
+    {
+      "template": "forcestaff_p3_m1",
+      "scenario": "partial_low",
+      "scenario_id": "forcestaff_p3_m1__specialized_adaptive_partial_low"
+    },
+    {
+      "template": "forcestaff_p3_m1",
+      "scenario": "target_value_increase",
+      "scenario_id": "forcestaff_p3_m1__specialized_adaptive_target_value_increase"
+    },
+    {
+      "template": "forcestaff_p3_m1",
+      "scenario": "target_value_decrease",
+      "scenario_id": "forcestaff_p3_m1__specialized_adaptive_target_value_decrease"
+    },
+    {
+      "template": "forcestaff_p3_m1",
+      "scenario": "manual_override",
+      "scenario_id": "forcestaff_p3_m1__specialized_adaptive_manual_override"
+    },
+    {
+      "template": "forcestaff_p3_m1",
+      "scenario": "native_rejection",
+      "scenario_id": "forcestaff_p3_m1__specialized_adaptive_native_rejection"
+    },
+    {
+      "template": "forcestaff_p3_m1",
+      "scenario": "repeated_cycles",
+      "scenario_id": "forcestaff_p3_m1__specialized_adaptive_repeated_cycles"
+    },
+    {
+      "template": "forcestaff_p4_m1",
+      "scenario": "target_value_increase",
+      "scenario_id": "forcestaff_p4_m1__specialized_adaptive_target_value_increase"
+    },
+    {
+      "template": "forcestaff_p4_m1",
+      "scenario": "target_value_decrease",
+      "scenario_id": "forcestaff_p4_m1__specialized_adaptive_target_value_decrease"
+    },
+    {
+      "template": "forcestaff_p4_m1",
+      "scenario": "manual_override",
+      "scenario_id": "forcestaff_p4_m1__specialized_adaptive_manual_override"
+    },
+    {
+      "template": "forcestaff_p4_m1",
+      "scenario": "native_rejection",
+      "scenario_id": "forcestaff_p4_m1__specialized_adaptive_native_rejection"
+    },
+    {
+      "template": "forcestaff_p4_m1",
+      "scenario": "repeated_cycles",
+      "scenario_id": "forcestaff_p4_m1__specialized_adaptive_repeated_cycles"
+    }
+  ],
+  "camera": [
+    "melee_full_native_camera_defense_owner",
+    "melee_full_native_camera_native_generation",
+    "melee_full_native_camera_weapon_switch",
+    "ranged_full_native_camera_defense_owner",
+    "ranged_full_native_camera_native_generation",
+    "ranged_full_native_camera_weapon_switch"
+  ],
+  "finish": [
+    "UNEXECUTED_SCOPE_different_top_threat_identity",
+    "UNEXECUTED_SCOPE_counter_ownership",
+    "UNEXECUTED_SCOPE_burster_priority_boundary",
+    "UNEXECUTED_SCOPE_manual_takeover",
+    "UNEXECUTED_SCOPE_protected_state",
+    "UNEXECUTED_SCOPE_active_native_guard",
+    "UNEXECUTED_SCOPE_target_switch",
+    "UNEXECUTED_SCOPE_camera_ownership_change",
+    "UNEXECUTED_SCOPE_actual_terminal_after_owner_change"
+  ],
+  "dodge": [
+    "UNEXECUTED_SCOPE_different_top_threat_identity",
+    "UNEXECUTED_SCOPE_counter_ownership",
+    "UNEXECUTED_SCOPE_burster_priority_boundary",
+    "UNEXECUTED_SCOPE_manual_takeover",
+    "UNEXECUTED_SCOPE_protected_state",
+    "UNEXECUTED_SCOPE_active_native_guard",
+    "UNEXECUTED_SCOPE_target_switch",
+    "UNEXECUTED_SCOPE_camera_ownership_change",
+    "UNEXECUTED_SCOPE_actual_terminal_after_owner_change"
+  ],
+  "profiling": [
+    "defense_key",
+    "state_key",
+    "geometry_rebind",
+    "positive_cache",
+    "negative_cache",
+    "existing_commitment",
+    "guard_active",
+    "reservation",
+    "optional_special_comparison",
+    "full_update_plan",
+    "full_build_plan",
+    "fg_input_callback"
+  ],
+  "gate": [
+    "all_executed_candidate_cases",
+    "complete_360_camera_native_handoff",
+    "melee_competing_primary_admission",
+    "ranged_initial_primary_and_all_other_modes",
+    "native_ranged_matrix",
+    "guard_and_special_full_lifecycle",
+    "paired_existing_benchmarks",
+    "all_requested_benchmarks"
+  ]
+}

@@ -1,0 +1,5 @@
+melee_auto_manual_rmb_preemption|PASS|owner=false; epoch=2; before_epoch=1; raw_held=true; final=true/false/false; native=action_left_down_light; reason=manual-guard-or-special; manual RMB
+NATIVE_AUDIT|melee_auto_manual_rmb_preemption|Action.damage_template|14|0|
+NATIVE_AUDIT|melee_auto_manual_rmb_preemption|Action.num_damage_templates|14|0|
+NATIVE_AUDIT|melee_auto_manual_rmb_preemption|Action.power_level|14|0|
+NATIVE_AUDIT|melee_auto_manual_rmb_preemption|SmartMelee._damage_type_for|7|0|

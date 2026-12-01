@@ -1,0 +1,17 @@
+{
+  "role": "CURRENT_143_B17",
+  "build": "R9_SMM_143_FIX_B17",
+  "source_sha256": "8a013dd81c97e1242b9990436fc251076641a55968c91c08dff700e6cc495bd0",
+  "harness_sha256": "fe14b7414497b91248ea0c32e9838b967931ccac30cdd460b17d95cee0581a26",
+  "run_id": "c6c7a4c8960e4c6f9854bd4541f63239",
+  "scope": "all",
+  "expected_executions": 3517,
+  "actual_executions": 3517,
+  "counts": {
+    "PASS": 3418,
+    "NOT_VERIFIED": 83,
+    "NOT_APPLICABLE": 6,
+    "FAIL": 10
+  },
+  "state": "COMPLETED"
+}

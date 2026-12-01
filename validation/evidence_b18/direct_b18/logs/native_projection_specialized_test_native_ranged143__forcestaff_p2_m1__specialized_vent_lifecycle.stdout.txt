@@ -1,0 +1,1 @@
+CONTROLLER|forcestaff_p2_m1|specialized_vent_lifecycle|PASS|native_vent_kind=vent_warp_charge; legal_input=true; raw=weapon_reload_hold; context=1; native_resource=0.25->0; decreasing=true; terminal=hold_input_released; ready=true; primary_legal=true; physical_preserved=true; emissions=0

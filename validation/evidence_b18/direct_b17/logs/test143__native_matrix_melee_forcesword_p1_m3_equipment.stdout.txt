@@ -1,0 +1,5 @@
+native_matrix_melee_forcesword_p1_m3_equipment|PASS|old_template=forcesword_p1_m3; old_slot=slot_primary; old_action=action_left_diagonal_light; old_context=2; old_receipt=RQ21-00000001; used_input=wield_2; unwield_terminal=unwield; new_context=4; new_template=autogun_p1_m1; new_slot=slot_secondary; wield_terminal=action_complete; visual=unwield:slot_primary,wield:slot_secondary; no_replay=true
+NATIVE_AUDIT|native_matrix_melee_forcesword_p1_m3_equipment|Action.damage_template|20|0|
+NATIVE_AUDIT|native_matrix_melee_forcesword_p1_m3_equipment|Action.num_damage_templates|20|0|
+NATIVE_AUDIT|native_matrix_melee_forcesword_p1_m3_equipment|Action.power_level|20|0|
+NATIVE_AUDIT|native_matrix_melee_forcesword_p1_m3_equipment|SmartMelee._damage_type_for|6|0|

@@ -1,0 +1,1 @@
+finish_real_core_input_pipeline|PASS|actual Core parse callback and actual arbiter through scanner fixture; counter=1; engine state simulated

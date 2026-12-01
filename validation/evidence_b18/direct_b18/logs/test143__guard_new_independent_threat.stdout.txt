@@ -1,0 +1,1 @@
+guard_new_independent_threat|PASS|first_request=1; second_request=2; first_guard_context=1; next_guard_context=2; first_terminal=hold_input_released; independent=true

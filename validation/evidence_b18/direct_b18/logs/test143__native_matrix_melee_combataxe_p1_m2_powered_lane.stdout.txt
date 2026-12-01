@@ -1,0 +1,5 @@
+native_matrix_melee_combataxe_p1_m2_powered_lane|NOT_VERIFIED|native special requires further contextual, state, or class execution
+NATIVE_AUDIT|native_matrix_melee_combataxe_p1_m2_powered_lane|Action.damage_template|10|0|
+NATIVE_AUDIT|native_matrix_melee_combataxe_p1_m2_powered_lane|Action.num_damage_templates|10|0|
+NATIVE_AUDIT|native_matrix_melee_combataxe_p1_m2_powered_lane|Action.power_level|10|0|
+NATIVE_AUDIT|native_matrix_melee_combataxe_p1_m2_powered_lane|SmartMelee._damage_type_for|5|0|
