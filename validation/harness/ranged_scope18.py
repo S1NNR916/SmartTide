@@ -23,6 +23,11 @@ def execution_case(template, field):
         return INTEGRATED, f"native_matrix_ranged_{template}_{field}"
     if template.startswith("forcestaff_") and field == "trigger_disable":
         return SPECIALIZED, f"{template}__specialized_active_trigger_disable17"
+    if template.startswith("lasgun_p2_"):
+        charge_routes = {"empty_ammo": "empty_ammo", "resource_depletion": "resource_depletion",
+                         "trigger_disable": "active_trigger_disable", "native_ray_lost": "active_ray_lost"}
+        if field in charge_routes:
+            return RESPONSIVE, f"{template}__charge_{charge_routes[field]}"
     if template.startswith(("forcestaff_", "plasmagun_", "lasgun_p2_")):
         return None  # The responsive fixture cannot establish these controller branches.
     if template.startswith("laspistol_") and field == "charge_release":

@@ -1,0 +1,1 @@
+CONTROLLER|lasgun_p2_m3|charge_empty_ammo|PASS|route_controller=NativeLifecycle146; clip=0; reserve=0; final_primary_denied=true; starts=0

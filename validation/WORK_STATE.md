@@ -26,3 +26,9 @@
 
 - Added the native stamina context and bound the pinned ActionPush and Stamina methods. The Flamer and both ordinary Laspistol routes dispatch one push, debit stamina and complete the same native context. Engine hit delivery is outside this fixture.
 - Flamer special is resolved. Laspistol special remains partial for both marks because the Psyker branch and its warp charge still need evidence. The three original fixture errors are cleared. [Targeted results](evidence_b18/development_special/RANGED_SCOPE_143.csv).
+
+## Helbore charge lifecycle checkpoint
+
+- The three Helbore marks pass four newly mapped fields each using NativeLifecycle146. Ray loss and trigger disable settle an acknowledged charge via the native non-firing reload chain. Resource depletion consumes the last round, transfers the final reserve and settles. Empty ammo admits no input.
+- Existing Helbore initial competing primary and active physical release cases were exercised through their established charge routes. Coverage is scoped to these marks and scenarios.
+- [Field results and input regression](evidence_b18/development_helbore/). The [current ledger](CURRENT_SCOPE_143.json) excludes the twelve completed fields.

@@ -404,11 +404,6 @@
     },
     {
       "template": "lasgun_p2_m1",
-      "field": "resource_depletion",
-      "status": "NOT_ATTEMPTED"
-    },
-    {
-      "template": "lasgun_p2_m1",
       "field": "reload",
       "status": "NOT_ATTEMPTED"
     },
@@ -426,21 +421,6 @@
       "template": "lasgun_p2_m1",
       "field": "side_rear",
       "status": "NOT_VERIFIED"
-    },
-    {
-      "template": "lasgun_p2_m1",
-      "field": "native_ray_lost",
-      "status": "NOT_ATTEMPTED"
-    },
-    {
-      "template": "lasgun_p2_m1",
-      "field": "empty_ammo",
-      "status": "NOT_ATTEMPTED"
-    },
-    {
-      "template": "lasgun_p2_m1",
-      "field": "trigger_disable",
-      "status": "NOT_ATTEMPTED"
     },
     {
       "template": "lasgun_p2_m2",
@@ -459,11 +439,6 @@
     },
     {
       "template": "lasgun_p2_m2",
-      "field": "resource_depletion",
-      "status": "NOT_ATTEMPTED"
-    },
-    {
-      "template": "lasgun_p2_m2",
       "field": "reload",
       "status": "NOT_ATTEMPTED"
     },
@@ -481,21 +456,6 @@
       "template": "lasgun_p2_m2",
       "field": "side_rear",
       "status": "NOT_VERIFIED"
-    },
-    {
-      "template": "lasgun_p2_m2",
-      "field": "native_ray_lost",
-      "status": "NOT_ATTEMPTED"
-    },
-    {
-      "template": "lasgun_p2_m2",
-      "field": "empty_ammo",
-      "status": "NOT_ATTEMPTED"
-    },
-    {
-      "template": "lasgun_p2_m2",
-      "field": "trigger_disable",
-      "status": "NOT_ATTEMPTED"
     },
     {
       "template": "lasgun_p2_m3",
@@ -514,11 +474,6 @@
     },
     {
       "template": "lasgun_p2_m3",
-      "field": "resource_depletion",
-      "status": "NOT_ATTEMPTED"
-    },
-    {
-      "template": "lasgun_p2_m3",
       "field": "reload",
       "status": "NOT_ATTEMPTED"
     },
@@ -536,21 +491,6 @@
       "template": "lasgun_p2_m3",
       "field": "side_rear",
       "status": "NOT_VERIFIED"
-    },
-    {
-      "template": "lasgun_p2_m3",
-      "field": "native_ray_lost",
-      "status": "NOT_ATTEMPTED"
-    },
-    {
-      "template": "lasgun_p2_m3",
-      "field": "empty_ammo",
-      "status": "NOT_ATTEMPTED"
-    },
-    {
-      "template": "lasgun_p2_m3",
-      "field": "trigger_disable",
-      "status": "NOT_ATTEMPTED"
     },
     {
       "template": "laspistol_p1_m1",
@@ -1247,5 +1187,5 @@
     "paired_existing_benchmarks",
     "all_requested_benchmarks"
   ],
-  "evidence_basis": "Recovered B18 direct, ranged, Staff override and camera runs. Scoped evidence from their original snapshots. Ordinary special push in development_special resolves Flamer and partially addresses both laspistols."
+  "evidence_basis": "Recovered B18 direct, ranged, Staff override and camera runs. Scoped evidence from their original snapshots. Ordinary special push in development_special resolves Flamer and partially addresses both laspistols. Helbore acknowledged charge interruption and ammunition lifecycle in development_helbore."
 }

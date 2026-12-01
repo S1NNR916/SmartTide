@@ -1,0 +1,1 @@
+CONTROLLER|lasgun_p2_m2|charge_resource_depletion|PASS|route_controller=NativeLifecycle146; charge_context=1; shot_context=2; exhausted_clip=true; native_reload_from_last_reserve=true; native_emissions=1; ack=true; terminal=new_interrupting_action; no_retry=true

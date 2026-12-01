@@ -1,0 +1,1 @@
+CONTROLLER|lasgun_p2_m1|charge_active_trigger_disable|PASS|route_controller=NativeLifecycle146; boundary=active_trigger_disable; active_ack=true; charge_context=1; terminal=new_interrupting_action; next_native_kind=reload_state; quiet=true; settled=true; emissions=0
