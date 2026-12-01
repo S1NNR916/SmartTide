@@ -1069,7 +1069,6 @@
     "ranged_full_native_camera_weapon_switch"
   ],
   "finish": [
-    "UNEXECUTED_SCOPE_different_top_threat_identity",
     "UNEXECUTED_SCOPE_counter_ownership",
     "UNEXECUTED_SCOPE_burster_priority_boundary",
     "UNEXECUTED_SCOPE_manual_takeover",
@@ -1114,5 +1113,5 @@
     "paired_existing_benchmarks",
     "all_requested_benchmarks"
   ],
-  "evidence_basis": "Recovered B18 direct, ranged, Staff override and camera runs. Scoped evidence from their original snapshots. Ordinary special push in development_special resolves Flamer and partially addresses both laspistols. Helbore acknowledged charge interruption and ammunition lifecycle in development_helbore. Staff recovery and native release gate probes in development_staff. Melee camera generation was verified by native stop and readmission. Physical reload with pinned ActionReloadState for all three Helbore marks in development_helbore_reload. Ordinary and Psyker Laspistol routes dispatch and settle through ActionPush, with timed warp payment for the Psyker branch in development_laspistol. Native melee-to-ranged equipment handoff and camera identity release in development_melee_camera_equipment."
+  "evidence_basis": "Recovered B18 direct, ranged, Staff override and camera runs. Scoped evidence from their original snapshots. Ordinary special push in development_special resolves Flamer and partially addresses both laspistols. Helbore acknowledged charge interruption and ammunition lifecycle in development_helbore. Staff recovery and native release gate probes in development_staff. Melee camera generation was verified by native stop and readmission. Physical reload with pinned ActionReloadState for all three Helbore marks in development_helbore_reload. Ordinary and Psyker Laspistol routes dispatch and settle through ActionPush, with timed warp payment for the Psyker branch in development_laspistol. Native melee-to-ranged equipment handoff and camera identity release in development_melee_camera_equipment. Recovered finish_secondary_melee_record observes one accepted finish and its native terminal with a different top-threat identity."
 }

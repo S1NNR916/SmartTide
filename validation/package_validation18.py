@@ -370,9 +370,11 @@ def main():
     gate["ranged_initial_primary_and_all_other_modes"] = observed_scope(
         input_scope, b, "ranged input and adaptive Staff cases", complete_input)
     special = [key for key, row in historical.items() if row["scenario_id"].startswith(("guard_native_", "special_native_"))]
+    cross_owner_cases = {("finish", "different_top_threat_identity"): "finish_secondary_melee_record"}
     for owner in ("finish", "dodge"):
-        special.extend(("test143.lua", f"{owner}_cross_owner_{case.removeprefix('UNEXECUTED_SCOPE_')}")
-                       for case in pending[owner])
+        for case in pending[owner]:
+            boundary = case.removeprefix("UNEXECUTED_SCOPE_")
+            special.append(("test143.lua", cross_owner_cases.get((owner, boundary), f"{owner}_cross_owner_{boundary}")))
     gate["guard_and_special_full_lifecycle"] = observed_scope(special, b, "guard, special and cross-owner cases")
     prof_status, prof_detail = profiling_coverage(pending["profiling"], evidence / "profile")
     bench_status, bench_detail = gate["paired_existing_benchmarks"]

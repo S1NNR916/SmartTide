@@ -76,3 +76,8 @@
 
 - The existing native equipment fixture exercises camera-guided melee admission, the legal physical `wield_2`, native unwield and secondary wield, and a distinct action context. The old melee camera selection survived the switch in the initial attempt. SmartAiming now clears that selection when its native inventory read enters the ranged lane.
 - The focused switch and five related equipment and camera regressions pass. The switch records the exact native terminal with no replayed LMB and the controlled visual loadout boundary. [Before and after evidence](evidence_b18/development_melee_camera_equipment/).
+
+## Finish evidence mapping checkpoint
+
+- Mapped the different-top-threat requirement to its existing `finish_secondary_melee_record` identity. The recovered raw result has one accepted finish and a completed native sweep with a distinct top-threat sensor record. The original source and harness hashes match the raw evidence. The finish execution remains scoped to the controlled threat fixture. [Recovered raw result](evidence_b18/direct_b18/logs/test143__finish_secondary_melee_record.stdout.txt).
+- After the melee camera handoff change, 942 Lua files compile and the four offline smoke cases pass. [Smoke results](evidence_b18/development_camera_smoke/).
