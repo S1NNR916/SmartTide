@@ -1,0 +1,1325 @@
+-- v4.7.10.47 - physically extracted in original source order.
+-- Owner: SmartAiming; original lines 3188-3816
+return function(shared)
+    local _ENV = shared
+    if setfenv then setfenv(1, shared) end
+    local _activation_ok = shared._activation_ok
+    local _apply_aim = shared._apply_aim
+    local _breed = shared._breed
+    local _capture_smart_targeting = shared._capture_smart_targeting
+    local _choose_candidate = shared._choose_candidate
+    local _companion_owns_view = shared._companion_owns_view
+    local _current_center_first_hits = shared._current_center_first_hits
+    local _debug = shared._debug
+    local _enemy_fov_deg_for_profile = shared._enemy_fov_deg_for_profile
+    local _enemy_fov_deg_for_target = shared._enemy_fov_deg_for_target
+    local _enemy_settings = shared._enemy_settings
+    local _evaluate_enemy = shared._evaluate_enemy
+    local _fire_note = shared._fire_note
+    local _fire_ready = shared._fire_ready
+    local _gameplay_not_hub = shared._gameplay_not_hub
+    local _health_alive = shared._health_alive
+    local _hook_camera = shared._hook_camera
+    local _hook_context = shared._hook_context
+    local _inject_fire = shared._inject_fire
+    local _input_service = shared._input_service
+    local _is_blocking_shield_zone = shared._is_blocking_shield_zone
+    local _is_training_mode = shared._is_training_mode
+    local _maybe_auto_fire = shared._maybe_auto_fire
+    local _melee_counter_hint = shared._melee_counter_hint
+    local _now = shared._now
+    local _objective_note = shared._objective_note
+    local _observe_shot = shared._observe_shot
+    local _refresh_locked_candidate = shared._refresh_locked_candidate
+    local _safe_setting = shared._safe_setting
+    local _smartdefense_busy = shared._smartdefense_busy
+    local _stop_fire_simulation = shared._stop_fire_simulation
+    local _team_dead_profile_fov_cap = shared._team_dead_profile_fov_cap
+    local _weapon_action_aim_profile = shared._weapon_action_aim_profile
+    local _weapon_is_ranged = shared._weapon_is_ranged
+    local mod = shared.mod
+    function _reset_stats()
+        mod._stats = {
+            guidance_starts = 0,
+            guidance_frames = 0,
+            guidance_arrivals = 0,
+            manual_head_frames = 0,
+            manual_head_input_frames = 0,
+            armor_choices = 0,
+            damage_choices = 0,
+            damage_evals = 0,
+            damage_eval_ok = 0,
+            damage_eval_fail = 0,
+            point_changes = 0,
+            point_upgrades = 0,
+            sticky_frames = 0,
+            steady_region_frames = 0,
+            fire = {},
+            fire_gate = {},
+            scans = 0,
+            rays = 0,
+            acquired = 0,
+            switches = 0,
+            assist_frames = 0,
+            weakspot = 0,
+            occluded = 0,
+            user_release = 0,
+            snaps = 0,
+            max_correction = 0,
+            objective_frames = 0,
+            objective_scans = 0,
+            objective_visible_candidates = 0,
+            objective_validated_rays = 0,
+            objective_selected = 0,
+            objective_registered = 0,
+            objective_occluded = 0,
+            objective_fire_veto = 0,
+            objective_fires = 0,
+            enemy_fires = 0,
+            sd_pauses = 0,
+            training_scans = 0,
+            relation_candidates = 0,
+            broadphase_candidates = 0,
+            hook_calls = 0,
+            ranged_frames = 0,
+            melee_counter_frames = 0,
+            melee_counter_assist_frames = 0,
+            reject_no_orientation = 0,
+            reject_no_unit = 0,
+            reject_not_ranged = 0,
+            reject_camera = 0,
+            activation_checks = 0,
+            activation_pass = 0,
+            activation_ads = 0,
+            activation_firing = 0,
+            context_sources = {},
+            camera_sources = {},
+            stock_target_candidates = 0,
+            stock_context_frames = 0,
+            cached_context_frames = 0,
+            manager_context_frames = 0,
+            capture_seen = 0,
+            capture_local_flag = 0,
+            capture_nonremote = 0,
+            capture_reject_remote = 0,
+            capture_reject_dead = 0,
+            capture_reject_no_unit = 0,
+            capture_accept = 0,
+            shield_reject = 0,
+            weapon_no_finesse_frames = 0,
+            weapon_pellet_frames = 0,
+            companion_pauses = 0,
+            input_pauses = 0,
+            cooldown_frames = 0,
+            scan_throttled = 0,
+            nonstandard_hostile_candidates = 0,
+            reticle_hits = 0,
+            reticle_admitted = 0,
+            reticle_nonhostile = 0,
+            ray_reasons = {},
+        }
+    end
+
+    function _reset_runtime()
+        if mod._recoil73 then mod._recoil73:reset() end
+        if mod._projectile_intercept then mod._projectile_intercept:reset() end
+        mod._ranged_point_memory25=nil;mod._ranged_point_signature25=nil
+        if mod._growth15 then mod._growth15:reset("runtime-reset") end
+        mod._aim_observation13=nil
+        mod._shot_auto_authorization13=nil
+        if mod._tracking_runtime_services then mod._tracking_runtime_services:reset() end
+        if mod._spread57 then mod._spread57:reset() end
+        if mod._aim_economy74 then mod._aim_economy74:reset() end
+        if mod._shotgun61 then mod._shotgun61:reset() end
+        if mod._weaponprofiles62 then mod._weaponprofiles62:reset() end
+        if mod._weaponprofiles63 then mod._weaponprofiles63:reset() end
+        mod._admission63_spread_cache=nil
+        mod._spread61_legacy_error=nil
+        if mod._headshots then mod._headshots:reset();mod._headshots.stats={} end
+        mod._fire_ledger = mod._fire_cycle.new()
+        if mod._dot_guard146 then mod._dot_guard146:reset() end
+        mod._melee_cached_target, mod._melee_cached_key = nil, nil
+        mod._melee_next_scan_t = 0
+        mod._melee_cached_at14615=nil
+        mod._melee_aim_point19=nil;mod._melee_aim_next19=nil
+        mod._melee_aim_action19=nil;mod._melee_aim_hp_next11=nil
+        mod._melee_close360_identity14624=nil
+        mod._melee_motion_next21=nil
+        mod._aim_clock_last_t_next21=nil
+        _stop_fire_simulation()
+        mod._fire_observation, mod._fire_release_pending = nil, nil
+        mod._sticky_unit, mod._sticky_age = nil, 0
+        mod._rear360_occlusion_hold146=nil
+        mod._target = nil
+        mod._target_sticky_until = 0
+        mod._melee_target_status = nil
+        mod._melee_candidates_next22 = nil
+        mod._melee_cached_context_next22 = nil
+        mod._release_until = 0
+        mod._manual_fire_release_lane146=nil
+        mod._manual_fire_trace_count146=0
+        mod._manual_fire_trace_next146=0
+        mod._next_scan_t = 0
+        mod._next_fire_t = 0
+        mod._last_fire_t = -100
+        mod._last_final_yaw = nil
+        mod._last_final_pitch = nil
+        mod._frame_input = nil
+        mod._frame_enemy_active = nil
+        mod._frame_objective_active = nil
+        mod._config_logged = false
+        mod._objective_reasons = {}
+        mod._ray_error_logged = false
+        mod._damage_debug_signature = nil
+        mod._next_diag_t = 0
+        _reset_stats()
+    end
+
+    mod._objectives = {}
+    mod._objective_destroyed = setmetatable({}, { __mode="k" })
+    mod._objective_reasons = {}
+    mod._objective_scratch = {}
+    mod._root_scratch = {}
+    mod._point_scratch = {}
+    mod._enemy_point_scratch = {}
+    mod._enemy_scratch = {}
+    mod._enemy_seen_scratch = setmetatable({}, { __mode = "k" })
+    mod._enemy_hostile_scratch = setmetatable({}, { __mode = "k" })
+    mod._broadphase_scratch = {}
+    _reset_stats()
+
+    -- Capture Darktide's authoritative local smart-targeting extension.  It already owns
+    -- the exact local player unit, first-person component, recoil/sway ray and stock target.
+    mod:hook_safe(CLASS.PlayerUnitSmartTargetingExtension, "init", function(self, extension_init_context, unit, extension_init_data)
+        _capture_smart_targeting(self, unit)
+    end)
+    mod:hook_safe(CLASS.PlayerUnitSmartTargetingExtension, "fixed_update", function(self, unit, dt, t, fixed_frame)
+        _capture_smart_targeting(self, unit)
+    end)
+    mod:hook_safe(CLASS.PlayerUnitSmartTargetingExtension, "targeting_data", function(self)
+        _capture_smart_targeting(self, self and self._unit)
+    end)
+
+    -- Register the same collectible destructibles used by markers_aio's Heretical Idol/x/4
+    -- tracking. Hook-safe is post-call and does not alter game state.
+    mod:hook_safe(CLASS.DestructibleExtension, "set_collectible_data", function(self, data)
+        local unit = data and data.unit or (self and self._unit)
+        if unit then
+            mod._objectives[unit] = self or true
+            mod._objective_destroyed[unit] = nil
+            mod._stats.objective_registered = (mod._stats.objective_registered or 0) + 1
+            _debug("registered collectible destructible unit=%s section=%s", tostring(unit), tostring(data and data.section_id or "-"))
+        end
+    end)
+
+    -- Destruction callbacks are authoritative. A stale x/4 marker must not
+    -- resurrect an already-broken idol and waste shots after completion.
+    function _forget_destroyed_objective(self)
+        local data=self and self._collectible_data
+        local unit=data and data.unit or self and self._unit
+        if not unit then return end
+        mod._objective_destroyed[unit]=true
+        mod._objectives[unit]=nil
+        _objective_note("native-destroyed")
+    end
+    mod:hook_safe(CLASS.DestructibleExtension, "_add_damage", function(self)
+        local info=self and self._destruction_info
+        -- A unit can have multiple collectible stages. Only its final stage may
+        -- retire the entire parent unit; transient zero HP at a stage boundary
+        -- must not suppress remaining collectibles on the same unit.
+        if info and type(info.health)=="number" and info.health<=0 and
+            (type(info.current_stage_index)~="number" or info.current_stage_index<=0) then
+            _forget_destroyed_objective(self)
+        end
+    end)
+    mod:hook_safe(CLASS.DestructibleExtension, "rpc_destructible_last_destruction", function(self)
+        _forget_destroyed_objective(self)
+    end)
+
+    function _log_runtime_diagnostics(label)
+        local stats, reasons = mod._stats, mod._stats.ray_reasons
+        local cs, cams = stats.context_sources, stats.camera_sources
+        mod:info("SMARTAIM PIPELINE [%s] version=0.1.31 hook_calls=%d ranged_frames=%d melee_counter_frames=%d melee_counter_assist=%d reject_orientation=%d reject_unit=%d reject_ranged=%d reject_camera=%d activation=%d/%d ads=%d firing=%d stock_context=%d stock_camera=%d relation_candidates=%d broadphase_candidates=%d stock_targets=%d point_rays=%d sd_pauses=%d",
+            label, stats.hook_calls, stats.ranged_frames, stats.melee_counter_frames or 0, stats.melee_counter_assist_frames or 0,
+            stats.reject_no_orientation, stats.reject_no_unit, stats.reject_not_ranged, stats.reject_camera,
+            stats.activation_pass, stats.activation_checks, stats.activation_ads, stats.activation_firing,
+            cs["stock-smart-targeting"] or 0, cams["stock-targeting"] or 0, stats.relation_candidates,
+            stats.broadphase_candidates, stats.stock_target_candidates, stats.rays, stats.sd_pauses)
+        -- The melee target sensor has a separate pipeline from ranged aim assist.
+        -- HOTFIX105: a 60s summary retains actionable aggregate evidence,
+        -- while reducing cost of formatting dozens of INFO lines every 10s.
+        local md = mod._melee_profile_diagnostics or {}
+        mod:info("SMARTMELEE SENSOR [%s] requests=%d live=%d static=%d live_hint=%d missing_action=%d no_unit_data=%d no_weapon_action=%d not_melee=%d missing_live_action=%d sensor_target_frames=%d sensor_empty_frames=%d point_rays=%d requests_scope=PROFILE_COUNTER_LIFETIME point_rays_scope=SHARED_AIM_SESSION_COUNTER melee_scan_point_rays=%d melee_lane_point_rays=%d melee_scans=%d melee_cache_reused=%d",
+            label, md.requested or 0, md.live or 0, md.static or 0, md.live_hint or 0,
+            md.missing_action or 0, md.missing_unit_data or 0, md.missing_weapon_action or 0,
+            md.not_melee_wielded or 0, md.missing_live_action or 0,
+            stats.melee_target_sensor_frames or 0, stats.melee_empty_sensor_frames or 0,
+            stats.rays or 0, stats.melee_scan_rays_r3 or 0, stats.melee_lane_rays_r3 or 0, stats.melee_scans_r3 or 0, stats.melee_cache_reused_r3 or 0)
+        mod:info("SMARTAIM RAY [%s] version=0.1.31 scans=%d acquired=%d assist_frames=%d target=%d miss=%d other_unit=%d shield=%d api_error=%d bad_result=%d actor_error=%d zone_error=%d collision_error=%d no_world=%d invalid_ray=%d skip_self=%d skip_afro=%d skip_noncolliding=%d companion_pauses=%d input_pauses=%d cooldown_frames=%d scan_throttled=%d nonstandard_hostiles=%d",
+            label, stats.scans, stats.acquired, stats.assist_frames,
+            reasons.target or 0, reasons.miss or 0, reasons.other_unit or 0, reasons.shield or 0,
+            reasons.api_error or 0, reasons.bad_result or 0, reasons.actor_error or 0,
+            reasons.zone_error or 0, reasons.collision_error or 0, reasons.no_world or 0,
+            reasons.invalid_ray or 0, reasons.skip_self or 0, reasons.skip_afro or 0,
+            reasons.skip_noncolliding or 0, stats.companion_pauses, stats.input_pauses,
+            stats.cooldown_frames, stats.scan_throttled, stats.nonstandard_hostile_candidates or 0)
+        local gate=stats.fire_gate or {}
+        mod:info("SMARTAIM FIREGATE14 [%s] empty_mag=%d reload=%d shotgun_wait=%d shotgun_ready=%d ammo_unknown=%d other_not_ready=%d last=%s native=shotgun-chain-only bypass=no settings=unchanged",
+            label,gate.no_ammo or 0,gate.reloading or 0,gate.reload_wait or 0,
+            gate.shotgun_interrupt_ready or 0,gate.ammo_unknown or 0,
+            gate.not_ready or 0,tostring(mod._fire_gate_last_reason or '-'))
+        mod:info("SMARTAIM RETICLE [%s] direct_hits=%d priority_admitted=%d nonhostile_rejected=%d cap=%d final_los=mandatory melee_unchanged=true",
+            label, stats.reticle_hits or 0, stats.reticle_admitted or 0,
+            stats.reticle_nonhostile or 0, CFG.MAX_ROOT_CANDIDATES)
+        local f = stats.fire
+        mod:info("SMARTFIRE49 LEGACY [%s] auto_fire=%s objective_auto_fire=%s disabled_by_setting_frames=%d zone_wait=%d lethal_wait_frames=%d lethal_predictions=%d enemy_interval=native semi_auto_release=required full_auto=continuous max_hp_wait_ms=0 confirmed_death_cutoff=on",
+            label, tostring(_safe_setting("auto_fire",false)), tostring(_safe_setting("objective_auto_fire",true)),
+            f.disabled_by_setting or 0, f.zone_wait or 0, f.predicted_lethal_wait or 0, f.predicted_lethal_shots or 0)
+        mod:info("SMARTAIM FIRE LEGACY [%s] requested=%d injected=%d hold_frames=%d shot_observed=%d enemy_observed=%d objective_observed=%d unconfirmed=%d manual=%d observation_manual=%d input_blocked=%d defense=%d activation=%d disabled=%d no_target=%d not_ready=%d no_ammo=%d weapon_changed=%d los=%d alignment=%d camera=%d cache_missing=%d expired=%d hold_timeout=%d released=%d release_queued=%d weapon=%s action=%s",
+            label, f.requested or 0, f.injected or 0, f.hold_frames or 0, f.shot_observed or 0,
+            f.enemy_observed or 0, f.objective_observed or 0, f.unconfirmed or 0, f.manual or 0,
+            f.observation_manual or 0, f.input_blocked or 0, f.defense or 0, f.activation or 0,
+            f.disabled or 0, f.no_target or 0, f.not_ready or 0, f.no_ammo or 0, f.weapon_changed or 0,
+            f.los or 0, f.alignment or 0, f.camera or 0, f.cache_missing or 0, f.expired or 0,
+            f.hold_timeout or 0, f.released or 0, f.release_queued or 0, mod._fire_weapon or "-", mod._fire_action or "-")
+        if mod._spread57 then
+            local sp=mod._spread57.stats or {}
+            mod:info("SMARTSPREAD57 [%s] checks=%d pass=%d wait=%d near=%d collateral=%d head=%d narrow=%d first=%d repeat=%d unknown=%d rays=%d reason=%s threshold_pct=%s",
+                label,sp.checks or 0,sp.passed or 0,sp.waits or 0,
+                sp.near or 0,sp.crowd or 0,sp.head or 0,sp.no_spread or 0,
+                sp.first_shot or 0,sp.repeat_shot or 0,sp.unknown or 0,
+                sp.sampled_rays or 0,tostring(sp.last_reason or '-'),
+                tostring(_safe_setting('smart_spread_min_coverage56',75)))
+            local fs=sp.families or {}
+            local fallbacks=sp.fallbacks or {}
+            mod:info("SMARTSPREAD57 FAMILIES [%s] hitscan=%d chain=%d pellets=%d single_shell=%d projectile=%d stream=%d fallbacks_hitscan=%d fallbacks_chain=%d fallbacks_pellets=%d fallbacks_single_shell=%d fallbacks_projectile=%d fallbacks_stream=%d",
+                label,fs.hitscan or 0,fs.chain or 0,fs.pellets or 0,fs['single-shell'] or 0,
+                fs.projectile or 0,fs.stream or 0,
+                fallbacks.hitscan or 0,fallbacks.chain or 0,fallbacks.pellets or 0,
+                fallbacks['single-shell'] or 0,fallbacks.projectile or 0,fallbacks.stream or 0)
+        end
+        if mod._weaponprofiles62 then
+            local s=mod._weaponprofiles62.stats or {}
+            mod:info("SMARTWEAPON62 [%s] checks=%d admitted=%d rejected=%d pellets=%d singles=%d hitscan=%d chain=%d projectile=%d stream=%d hip=%d ads=%d outside_native_range=%d unknown=%d last=%s native_modes=true manual_LMB=unchanged",
+                label,s.checks or 0,s.allowed or 0,s.rejected or 0,s.pellet or 0,
+                s.single_shell or 0,s.hitscan or 0,s.chain or 0,s.projectile or 0,
+                s.stream or 0,s.hip or 0,s.ads or 0,s.range_rejected or 0,
+                s.unknown or 0,tostring(s.reason or '-'))
+            if label=='exit' then
+                local items={}
+                for weapon,stat in pairs(s.by_weapon or {}) do
+                    items[#items+1]={name=weapon,checks=stat.checks or 0,rejected=stat.rejected or 0}
+                end
+                table.sort(items,function(a,b) return a.name<b.name end)
+                for i=1,#items do
+                    local item=items[i]
+                    mod:info('SMARTWEAPON62 PROFILE [exit] weapon=%s checks=%d rejected=%d',
+                        item.name,item.checks,item.rejected)
+                end
+            end
+        end
+        if mod._weaponprofiles63 then
+            local s=mod._weaponprofiles63.stats or {}
+            mod:info('SMARTWEAPON63 [%s] checks=%d allowed=%d rejected=%d native_range=%d damage_zero=%d footprint=%d forced_head=%d sticky=%d direct=%d legacy=%d responsive=%d last=%s manual_LMB=unchanged',
+                label,s.checks or 0,s.admitted or 0,s.rejected or 0,s.range or 0,
+                s.damage_zero or 0,s.low_footprint or 0,s.head or 0,s.sticky or 0,
+                s.direct or 0,s.legacy or 0,s.responsive or 0,tostring(s.last or '-'))
+            if label=='exit' then
+                local names={}
+                for name in pairs(s.by_weapon or {}) do names[#names+1]=name end
+                table.sort(names)
+                for _,name in ipairs(names) do
+                    local entry=s.by_weapon[name]
+                    mod:info('SMARTWEAPON63 PROFILE [exit] weapon=%s checks=%d rejected=%d forced_head=%d',
+                        name,entry.checked or 0,entry.rejected or 0,entry.head or 0)
+                end
+            end
+        end
+        if mod._shotgun61 then
+            local ss=mod._shotgun61.stats or {}
+            mod:info("SMARTSHOTGUN61 [%s] aim_checks=%d admitted=%d rejected=%d near=%d lethal=%d special=%d unknown=%d last=%s model=pellets+native-falloff manual_LMB=unchanged",
+                label,ss.checks or 0,ss.accepted or 0,ss.rejected or 0,
+                ss.near or 0,ss.lethal or 0,ss.special or 0,ss.uninspectable or 0,
+                tostring(ss.last_reason or '-'))
+        end
+        mod:info("SMARTAIM POINT [%s] changes=%d limb_upgrades=%d steady_region_frames=%d sticky_frames=%d node=%s group=%s snap=removed",
+            label, stats.point_changes, stats.point_upgrades, stats.steady_region_frames, stats.sticky_frames,
+            mod._target and mod._target.node_name or "-", mod._target and mod._target.point_group or "-")
+        mod:info("SMARTAIM GUIDE [%s] starts=%d frames=%d arrivals=%d manual_head_frames=%d manual_head_input_frames=%d armor_choices=%d damage_choices=%d damage_evals=%d damage_ok=%d damage_fail=%d reason=%s guiding=%s acquisition_fov=%s scope=same-unit destination_cap_deg=8 center=region snap=removed",
+            label, stats.guidance_starts, stats.guidance_frames, stats.guidance_arrivals,
+            stats.manual_head_frames, stats.manual_head_input_frames, stats.armor_choices,
+            stats.damage_choices or 0, stats.damage_evals or 0, stats.damage_eval_ok or 0, stats.damage_eval_fail or 0,
+            mod._target and mod._target.choice_reason or "-",
+            tostring(mod._target and mod._target.guiding == true),
+            tostring(mod._target and not mod._target.objective and _enemy_fov_deg_for_target(mod._target) or _enemy_fov_deg_for_profile(nil)))
+
+    end
+
+    function _log_config()
+        if not _safe_setting("auto_fire", false) then
+            mod:info("SMARTFIRE 4.5.47 DISABLED_BY_SETTING auto_fire=false; aim assistance remains independent; enemy trigger/anti-overkill automation is inactive; saved preference preserved")
+        end
+        local trigger_on=_safe_setting("auto_fire",false)==true
+        local chosen_fov,effective_strength,effective_speed = _enemy_settings()
+        mod:info("SMARTTRIGGER80 enabled=%s selected_profile=%s temporary_legit=%s reason=%s effective_fov=%.3f strength=%.3f speed=%.3f shared_siders=true native-cadence=unchanged",
+            tostring(trigger_on), tostring(mod._profiles80 and mod._profiles80:choice() or '-'),
+            tostring(mod._spectator80_effective==true),
+            tostring(mod._spectators80 and mod._spectators80.reason or '-'),
+            _enemy_fov_deg_for_profile(nil), effective_strength, effective_speed)
+        mod:info("SMARTAIM STICKY bonus_relative_pct=%s scope=physical-LMB+locked-disabler ramp_ms=80 snap=removed", tostring(_safe_setting("disabler_sticky_bonus", 5)))
+        mod:info("SMARTAIM DAMAGE policy=noncrit-breakpoint center-default multi_save_ratio=%.2f one_save_ratio=%.2f pellet_one_save_ratio=%.2f crit_assumed=false scope=final-enemy-only",
+            CFG.DAMAGE_MULTI_SAVE_MIN_RATIO, CFG.DAMAGE_ONE_SAVE_MIN_RATIO, CFG.DAMAGE_PELLET_ONE_SAVE_MIN_RATIO)
+        local gm = Managers.state and Managers.state.game_mode
+        local ok, mode = pcall(function() return gm and gm:game_mode_name() end)
+        local base_fov = math.max(0.1, tonumber(_safe_setting("enemy_fov", 1.3)) or 1.3)
+        mod:info("SMARTAIM CONFIG HOTFIX80 mode=%s enemy=%s activation=%s selected_profile=%s saved_fov=%s saved_strength=%s saved_speed=%s effective_fov=%.3f effective_strength=%.3f effective_speed=%.3f spectator_legit=%s los=mandatory snap=removed autofire=%s objective=%s",
+            tostring(ok and mode or "unknown"), tostring(_safe_setting("enemy_assist", true)),
+            tostring(_safe_setting("activation_mode", 3)),
+            tostring(mod._profiles80 and mod._profiles80:choice() or '-'),
+            tostring(base_fov), tostring(_safe_setting("enemy_strength", 30)),
+            tostring(_safe_setting("enemy_max_speed", 720)),
+            chosen_fov, effective_strength, effective_speed,
+            tostring(mod._spectator80_effective == true),
+            tostring(_safe_setting("auto_fire", false)),
+            tostring(_safe_setting("objective_assist", true)))
+    end
+
+    function _suspend_aim(o)
+        if mod._recoil73 then mod._recoil73:reset() end
+        mod._ranged_point_memory25=nil;mod._ranged_point_signature25=nil
+        mod._aim_observation13=nil
+        if mod._tracking_runtime_services then mod._tracking_runtime_services:reset() end
+        if mod._spread57 then mod._spread57.cache=nil end
+        if mod._aim_economy74 then mod._aim_economy74.cache=nil end
+        mod._melee_cached_target, mod._melee_cached_key = nil, nil
+        mod._melee_next_scan_t = 0
+        mod._sticky_unit, mod._sticky_age = nil, 0
+        mod._rear360_occlusion_hold146=nil
+        mod._target = nil
+        mod._target_sticky_until = 0
+        mod._melee_target_status = nil
+        _stop_fire_simulation()
+        mod._last_final_yaw = o and o.yaw or nil
+        mod._last_final_pitch = o and o.pitch or nil
+    end
+
+    local function _pause_aim_for_defense146(o,t)
+        local began=mod._defense_pause_started146
+        if not began or t<began then
+            -- First preempting frame owns FIRE, but does not invalidate the
+            -- camera tracking observation just because defense considered a dodge.
+            mod._defense_pause_started146=t
+            if mod._recoil73 then mod._recoil73:reset() end
+            began=t
+        end
+        -- Defense always owns fire while preempting. Keep the last target and
+        -- controller identity during a short verified block/dodge; the next
+        -- correction still has to pass fresh native LOS and fire-readiness.
+        -- A sustained preemption releases stale state ONCE, not every frame.
+        if t-began>0.48 then
+            if not mod._defense_pause_reset146 then
+                _suspend_aim(o)
+                mod._defense_pause_reset146=true
+            else
+                _stop_fire_simulation()
+            end
+            return
+        end
+        _stop_fire_simulation()
+        mod._last_final_yaw=o and o.yaw or nil
+        mod._last_final_pitch=o and o.pitch or nil
+    end
+
+    -- NEXT21: a control-clock reset invalidates targets, deadlines and owned
+    -- synthetic requests together. Reuse existing lifecycle cleanup; no hook
+    -- or orientation owner is added for the time service.
+    function shared._aim_clock_sync_next21(t)
+        local core=type(get_mod)=='function' and get_mod('SmartCombatCore') or nil
+        local clock=core and core.smart_time
+        local main_now=clock and clock:now('main')
+        local available=type(t)=='number' and t==t and t>=0 and t<math.huge
+            and (not clock or (type(main_now)=='number' and main_now==main_now
+                and main_now>=0 and main_now<math.huge))
+        local generation=clock and clock:generation() or 0
+        local previous=mod._aim_clock_last_t_next21
+        local changed=(mod._aim_clock_generation_next21~=nil
+            and mod._aim_clock_generation_next21~=generation)
+            or (type(previous)=='number' and type(t)=='number' and t<previous)
+            or (not available and mod._aim_clock_main_available_next21~=false)
+        if changed then _reset_runtime() end
+        mod._aim_clock_generation_next21=generation
+        mod._aim_clock_last_t_next21=available and t or nil
+        mod._aim_clock_main_available_next21=available
+        -- _now's legacy numeric fallback is not proof of a working main clock.
+        -- Keep yielding every unavailable tick, not only the first epoch reset.
+        return changed or not available
+    end
+
+    -- Aim correction runs after vanilla orientation has already consumed real mouse input.
+    -- That gives manual input first ownership; our tiny correction is then applied on top.
+    mod:hook_safe("DefaultPlayerOrientation", "pre_update", function(self, main_t, main_dt, input, _, rotation_constraints)
+        if not mod:is_enabled() then return end
+        local t = main_t or _now()
+        if shared._aim_clock_sync_next21(t) then return end
+        local stats = mod._stats
+        stats.hook_calls = stats.hook_calls + 1
+        local o = self and self._orientation
+        if not mod._next_diag_t or mod._next_diag_t <= 0 then mod._next_diag_t = t + 60 end
+        if t >= mod._next_diag_t then
+            _log_runtime_diagnostics("session-total; cadence=60s")
+            mod._next_diag_t = t + 60
+        end
+        mod._frame_input = input
+        mod._frame_enemy_active, mod._frame_objective_active = nil, nil
+        if not o then
+            stats.reject_no_orientation = stats.reject_no_orientation + 1
+            _suspend_aim(nil); return
+        end
+        -- Respect the exact input service passed by HumanGameplay, including its null
+        -- service during menus/cinematics. Physical button polling must not bypass it.
+        local null_ok, is_null = pcall(function() return input and input:is_null_service() end)
+        local ui = Managers.ui
+        local ui_ok, using_ui = pcall(function() return ui and ui:using_input() end)
+        if (null_ok and is_null) or (ui_ok and using_ui) then
+            stats.input_pauses = stats.input_pauses + 1
+            _suspend_aim(o); return
+        end
+        local player, unit, context_source, targeting_ext = _hook_context(self)
+        if context_source then
+            stats.context_sources[context_source] = (stats.context_sources[context_source] or 0) + 1
+        end
+        if unit == nil then
+            stats.reject_no_unit = stats.reject_no_unit + 1
+            _suspend_aim(o); return
+        end
+        if not mod._config_logged then
+            _log_config()
+            mod._config_logged = true
+        end
+
+        -- HOTFIX142: the same Core-owned Chordclaw target lease also owns
+        -- orientation during native multi-stab actions. Ranged/melee aiming
+        -- must not overwrite it, whatever the hook registration order.
+        local claw_core142=get_mod("SmartCombatCore")
+        if claw_core142 and claw_core142._sa_claw_focus then
+            _suspend_aim(o)
+            return
+        end
+        -- HOTFIX24 melee lane. Core exposes the selected/committed damaging action for LMB and trigger.
+        -- SmartAiming re-evaluates a target every frame inside native action reach +2m; after a push
+        -- it may switch away from the knocked-back unit instead of stabbing empty space. This lane
+        -- never synthesizes LMB/RMB and physical mouse movement keeps precedence.
+        local rear_hint,turning
+        if shared._melee_rear_counter14616 then
+            rear_hint,turning=shared._melee_rear_counter14616(self,player,unit,targeting_ext,input,t,main_dt,rotation_constraints)
+        end
+        if turning then
+            _suspend_aim(o)
+            return
+        end
+        local counter_hint = rear_hint or _melee_counter_hint(t)
+        -- A selection-only hint is not an attack commitment. The existing
+        -- 360 callback checks native phase and owner before moving the camera.
+        local close360_attempted143=false
+        local selection_only143=counter_hint and counter_hint.stage=='smart-solver'
+            and counter_hint.allow_select==true and not counter_hint.unit
+        if not rear_hint and (not counter_hint or selection_only143)
+            and shared._melee_close360_turn14624 then
+            close360_attempted143=true
+            if shared._melee_close360_turn14624(self,player,unit,targeting_ext,input,
+                t,main_dt,rotation_constraints,counter_hint) then
+            -- The subsequent native target scan occurs only AFTER the rotation.
+            -- This turn cannot itself synthesize LMB or make a rear sweep legal.
+                _suspend_aim(o)
+                return
+            end
+        end
+        if counter_hint then
+            local melee_lane_ray_start_r3=stats.rays or 0
+            stats.melee_counter_frames = (stats.melee_counter_frames or 0) + 1
+            if _companion_owns_view() then
+                _suspend_aim(o); return
+            end
+            local cam_pos, cam_fwd, camera_source = _hook_camera(self, player, unit, targeting_ext)
+            if camera_source then stats.camera_sources[camera_source] = (stats.camera_sources[camera_source] or 0) + 1 end
+            if not cam_pos or not cam_fwd then
+                stats.reject_camera = stats.reject_camera + 1
+                _suspend_aim(o); return
+            end
+            local wp = _weapon_action_aim_profile(unit, counter_hint.follow_action, "melee",
+                counter_hint.action_settings, counter_hint.weapon_template_name)
+            local melee_max_distance = math.max(0.5, tonumber(counter_hint.max_distance) or 3.7)
+            local engage_distance = math.min(melee_max_distance,
+                math.max(0.5, tonumber(counter_hint.engage_distance) or melee_max_distance))
+            mod._ranged_point_memory25=nil;mod._ranged_point_signature25=nil
+            local forced_unit
+            if counter_hint.allow_select~=true then forced_unit=counter_hint.unit end
+            local core24=get_mod("SmartCombatCore")
+            local sensor_ws22=counter_hint.weapon_state_next22
+            local reach24=core24 and core24._sms and core24._sms.reach20
+            local acquire24=reach24 and reach24.acquisition_angle24 and
+                reach24:acquisition_angle24(counter_hint.action_settings,counter_hint.weapon_template)
+                or CFG.SMART_MELEE_ACQUIRE_DEG
+            -- Acquisition covers the current source-legal frontier. A narrow
+            -- Light hint must not hide a point covered by the legal Heavy.
+            if reach24 and reach24.acquisition_angle24 then
+                for _,edge22 in ipairs(counter_hint.legal_root_actions22 or {}) do
+                    acquire24=math.max(acquire24,
+                        reach24:acquisition_angle24(edge22.action,counter_hint.weapon_template))
+                end
+            end
+            local function contact24(point)
+                return shared._melee_contact24 and shared._melee_contact24(unit,point,
+                    counter_hint.action_settings,counter_hint.weapon_template,cam_pos,cam_fwd)
+            end
+            -- v4.5.26: target selection/raycast is the expensive part. Reuse a validated melee
+            -- target for ~85 ms and rescan immediately when the action/stage/forced target changes.
+            -- Camera correction still runs every frame, so aim remains smooth without allocating
+            -- tens of thousands of ray records per second in Meat Grinder.
+            local melee_scan_key = table.concat({
+                tostring(counter_hint.follow_action or "-"), tostring(counter_hint.stage or "-"),
+                tostring(counter_hint.weapon_template_name or "-"), tostring(unit),
+                tostring(forced_unit or "-"), tostring(math.floor(engage_distance * 10 + 0.5)),
+                tostring(sensor_ws22 and sensor_ws22.template or counter_hint.weapon_template),
+                tostring(sensor_ws22 and sensor_ws22.action_name),
+                tostring(sensor_ws22 and sensor_ws22.action_start_t),
+                tostring(sensor_ws22 and sensor_ws22.action_context_id146),
+                tostring(core24 and core24._intent_epoch or 0),
+                tostring(core24 and core24.smart_time and core24.smart_time:generation()),
+            }, "|")
+            local target = mod._melee_cached_target
+            local cached_ok = mod._melee_cached_key == melee_scan_key
+                and t >= (mod._melee_cached_at14615 or math.huge)
+                and t < (tonumber(mod._melee_next_scan_t) or 0)
+                and (target == nil or _health_alive(target.unit))
+            if cached_ok and target and target.point_box and shared._melee_point_next22 then
+                local current_point22=shared._melee_point_next22(target)
+                if current_point22 and Vector3.length(current_point22-target.point_box:unbox())>.10 then cached_ok=false end
+            end
+            if not cached_ok then
+                local melee_scan_ray_start_r3=stats.rays or 0
+                stats.melee_scans_r3=(stats.melee_scans_r3 or 0)+1
+                local candidates22={}
+                local committed_unit143
+                local lock=core24 and core24._smart_melee_charge_lock
+                local sms=core24 and core24._sms
+                if lock and sensor_ws22 and sms and sms.same_owned_windup138
+                    and sms.same_owned_windup138(lock,{unit=unit},sensor_ws22)==true then
+                    committed_unit143=lock.target19
+                end
+                local options22={
+                    bypass_activation = true, forced_unit = forced_unit, weapon_profile = wp, fast_melee = true, melee_contact24=contact24,
+                    candidates_next22=candidates22,committed_unit143=committed_unit143,
+                }
+                target = wp and _evaluate_enemy(cam_pos, cam_fwd, acquire24 * RAD, engage_distance, unit, options22) or nil
+                if not target and wp and engage_distance + 0.05 < melee_max_distance then
+                    target = _evaluate_enemy(cam_pos, cam_fwd, acquire24 * RAD, melee_max_distance, unit, options22)
+                end
+                if shared._publish_melee_candidates_next22 then
+                    shared._publish_melee_candidates_next22(candidates22,sensor_ws22,unit,t,
+                        options22.reticle_distance_next22,options22.reticle_unit_next22)
+                end
+                -- Once per melee acquisition scan, sample the REAL camera ray. The
+                -- selected aim candidate may be a head even when the fixed reticle points
+                -- at armored torso. This measurement does not change orientation.
+                local reticle_zone, reticle_checked = nil, false
+                if target and target.unit then
+                    local ok_ray, ray_hit, ray_unit, ray_pos, ray_zone = pcall(
+                        _current_center_first_hits, cam_pos, cam_fwd, target.unit, melee_max_distance)
+                    if ok_ray then
+                        reticle_checked = true
+                        if ray_hit or _is_blocking_shield_zone(ray_zone, target.unit) then reticle_zone = ray_zone end
+                    end
+                end
+                mod._melee_reticle_target = target and target.unit or nil
+                mod._melee_reticle_zone = reticle_zone
+                mod._melee_reticle_checked = reticle_checked
+                mod._melee_cached_target = target
+                mod._melee_cached_key = melee_scan_key
+                mod._melee_cached_at14615=t
+                mod._melee_next_scan_t = t + CFG.SMART_MELEE_SCAN_INTERVAL
+                stats.melee_scan_rays_r3=(stats.melee_scan_rays_r3 or 0)+(stats.rays or 0)-melee_scan_ray_start_r3
+            else
+                stats.melee_cache_reused_r3=(stats.melee_cache_reused_r3 or 0)+1
+            end
+            -- SmartMelee owns the offensive primary. Reuse the already
+            -- admitted points; never let the camera keep a different winner.
+            local primary22
+            if sensor_ws22 and core24 and core24._sms and core24._sms.primary_target_next22 then
+                primary22=core24._sms.status(t,sensor_ws22)
+                target=nil
+                if primary22 then
+                    local snapshot22=mod._melee_candidates_next22
+                    for _,candidate22 in ipairs(snapshot22 and snapshot22.items or {}) do
+                        if candidate22.unit==primary22.unit then
+                            target={}
+                            for key,value in pairs(candidate22) do target[key]=value end
+                            for key,value in pairs(primary22) do target[key]=value end
+                            break
+                        end
+                    end
+                end
+            end
+            if target then
+                mod._target = target
+                mod._target_sticky_until = t + 0.08
+                mod._melee_target_status = { unit = target.unit, distance = target.distance,
+                    t = mod._melee_cached_at14615,
+                    action = counter_hint.follow_action, stage = counter_hint.stage, name = target.name,
+                    engage_distance = engage_distance, reachable = target.distance <= engage_distance + 0.05,
+                    disabler = target.disabler == true, elite = target.elite == true, special = target.special == true,
+                    monster = target.monster == true, captain = target.captain == true,
+                    armor_type = target.armor_type, hit_zone = target.hit_zone,
+                    reticle_checked = mod._melee_reticle_checked == true and mod._melee_reticle_target == target.unit,
+                    reticle_hit_zone = mod._melee_reticle_target == target.unit and mod._melee_reticle_zone or nil }
+                if primary22 then mod._melee_target_status=primary22 end
+                if rear_hint and core24 and core24._sms_rear_counter14616==rear_hint.rear_counter_ticket14616 then
+                    core24._sms_rear_counter14616=nil
+                    if mod._live_event146 then mod._live_event146('MELEE_REAR_HANDOFF14616','native_sweep_geometry',t,target.distance) end
+                end
+                -- Broad read-only sensor still serves the legal attack planner. Optional
+                -- camera assistance keeps the independent configured cone/speed cap.
+                if shared._melee_aim19 then
+                    local applied=shared._melee_aim19(self,target,wp,unit,cam_pos,cam_fwd,main_dt or .016,t,counter_hint,rotation_constraints)
+                    -- This counter was logged but never incremented in HOTFIX32.
+                    if applied then stats.melee_counter_assist_frames=(stats.melee_counter_assist_frames or 0)+1 end
+                end
+                stats.melee_target_sensor_frames = (stats.melee_target_sensor_frames or 0) + 1
+            else
+                stats.melee_empty_sensor_frames = (stats.melee_empty_sensor_frames or 0) + 1
+                mod._target = nil
+                mod._target_sticky_until = 0
+                mod._melee_target_status = nil
+                if not close360_attempted143 and not rear_hint and shared._melee_close360_turn14624 then
+                    shared._melee_close360_turn14624(self,player,unit,targeting_ext,input,
+                        t,main_dt,rotation_constraints)
+                end
+                -- Keep the nil result cached until SMART_MELEE_SCAN_INTERVAL expires; otherwise
+                -- an empty cone would trigger the expensive relation/raycast scan every hook call.
+            end
+            stats.melee_lane_rays_r3=(stats.melee_lane_rays_r3 or 0)+(stats.rays or 0)-melee_lane_ray_start_r3
+            _stop_fire_simulation()
+            mod._last_final_yaw = o.yaw
+            mod._last_final_pitch = o.pitch
+            return
+        end
+
+        mod._melee_target_status = nil
+        mod._melee_candidates_next22 = nil
+        mod._melee_cached_target = nil
+        mod._melee_cached_key = nil
+        mod._melee_next_scan_t = 0
+        if not _weapon_is_ranged(unit) then
+            stats.reject_not_ranged = stats.reject_not_ranged + 1
+            _suspend_aim(o); return
+        end
+        stats.ranged_frames = stats.ranged_frames + 1
+        -- Use the single Core-owned ActionSweep lifecycle to avoid a transient
+        -- camera tug-of-war on the melee-to-ranged handoff. Unknown state => legacy.
+        local core = get_mod("SmartCombatCore")
+        local lifecycle = core and (core.smart_api and core.smart_api:lifecycle())
+        if lifecycle and lifecycle:defer_optional(t, unit, "SmartAiming", false) then
+            stats.action_handoff_waits = (stats.action_handoff_waits or 0) + 1
+            _suspend_aim(o); return
+        end
+        if _smartdefense_busy(t) then
+            stats.sd_pauses = stats.sd_pauses + 1
+            if mod._live_event146 then mod._live_event146('DEFENSE_PREEMPT','native_owner',t) end
+            _pause_aim_for_defense146(o,t); return
+        end
+        mod._defense_pause_started146=nil
+        mod._defense_pause_reset146=nil
+        if _companion_owns_view() then
+            stats.companion_pauses = stats.companion_pauses + 1
+            _suspend_aim(o); return
+        end
+        -- 146_10: physical LMB/RMB immediately revokes an existing rear
+        -- steering lease even if the normal aim scanner does not run in this
+        -- frame. Do not alter the physical action or the ordinary front aim.
+        if mod._target and mod._target.rear360==true
+            and shared._input_service and shared._input_bool then
+            local service=shared._input_service()
+            if service and (shared._input_bool(service,'action_one_hold')
+                or shared._input_bool(service,'action_one_pressed')
+                or shared._input_bool(service,'action_two_hold')
+                or shared._input_bool(service,'action_two_pressed')) then
+                mod._target=nil
+                mod._rear360_resume_identity146=nil
+                mod._rear360_occlusion_hold146=nil
+                mod._target_sticky_until=0
+                mod._next_scan_t=0
+                if mod._live_event146 then
+                    mod._live_event146('REAR360_ABORTED','physical_input',t)
+                end
+            end
+        end
+        -- HOTFIX146 MANUAL AIM: release is a CAMERA steering lease only.
+        -- A physical mouse movement is not a physical LMB/shot request.
+        -- The trigger is evaluated against a fresh native center ray below.
+        local manual_camera_release146=t < (mod._release_until or 0)
+        if manual_camera_release146 then
+            stats.cooldown_frames = stats.cooldown_frames + 1
+        elseif mod._manual_fire_release_lane146 then
+            mod._manual_fire_release_lane146=nil
+            mod._next_scan_t=0
+        end
+        -- HOTFIX14: do not acquire, scan or pull toward a target during a
+        -- standard reload or with an empty clip. Shotgun shell reload is the
+        -- ONLY reload exception: native shoot_pressed must be legal *now*.
+        local ready,gate_reason=_fire_ready(unit)
+        local gate_stats=stats.fire_gate
+        if gate_reason and gate_reason~='shotgun_interrupt_ready' then
+            gate_stats[gate_reason]=(gate_stats[gate_reason] or 0)+1
+        end
+        if not ready then
+            _suspend_aim(o)
+            mod._next_scan_t=0 -- rescan immediately on the first legal frame
+            return
+        end
+        if gate_reason=='shotgun_interrupt_ready' then
+            gate_stats.shotgun_interrupt_ready=(gate_stats.shotgun_interrupt_ready or 0)+1
+        end
+        local trigger_active19=shared._trigger_activation_ok19()
+        local enemy_active = _safe_setting("enemy_assist", true) and _activation_ok(false)
+        -- Separate consent for close-range rear rescue. ADS/LMB activation is
+        -- not required for this explicitly enabled Rage/Semi Rage option, but
+        -- the exact roster/focus/manual/Legit gate is mandatory each frame.
+        -- Do not use this permission to assist NORMAL front targets.
+        local rear_active146, rear_denial146 = false, nil
+        if _safe_setting('enemy_assist',true) and mod._rear360_permission146 then
+            rear_active146,rear_denial146=mod._rear360_permission146(t)
+            rear_active146=rear_active146==true
+        end
+        if rear_active146 and mod._rear_allowed_previous14609==false then
+            mod._rear360_next_scan146=0
+            mod._next_scan_t=0
+        end
+        mod._rear_allowed_previous14609=rear_active146
+        if not rear_active146 then
+            if rear_denial146=='not-rage' and mod._target and mod._target.rear360
+                and mod._target.unit and mod._target.template_name then
+                mod._rear360_resume_identity146={unit=mod._target.unit,
+                    target=mod._target,weapon=mod._target.template_name,
+                    since=t,expires=t+0.14,reason='profile_restore'}
+            elseif rear_denial146~='not-rage' then
+                -- Focus/manual/trust/spectator refusal revokes even inert leases.
+                mod._rear360_resume_identity146=nil
+            end
+        end
+        local objective_active = (_safe_setting('objective_assist',true)
+            or _safe_setting('dt88_enabled',true)) and _activation_ok(true)
+        local growth_active = mod._growth15 and mod._growth15:enabled() and (_activation_ok(false) or trigger_active19)
+            and (_safe_setting("enemy_assist",true) or _safe_setting("auto_fire",false))
+        if not enemy_active and not trigger_active19 and not objective_active and not growth_active
+            and not rear_active146 then
+            _suspend_aim(o)
+            mod._next_scan_t = 0
+            return
+        end
+        local cam_pos, cam_fwd, camera_source = _hook_camera(self, player, unit, targeting_ext)
+        if camera_source then
+            stats.camera_sources[camera_source] = (stats.camera_sources[camera_source] or 0) + 1
+        end
+        if not cam_pos or not cam_fwd then
+            stats.reject_camera = stats.reject_camera + 1
+            _suspend_aim(o); return
+        end
+        if manual_camera_release146 then
+            -- Never move the camera, reacquire a rear lock or reuse an old aim
+            -- candidate during a manual takeover.  ResponsiveTrigger owns
+            -- its own fresh fixed-step center ray and must not be duplicated.
+            -- Legacy needs a verified target for its existing fire ticket.
+            if not mod._manual_fire_release_lane146 then
+                mod._manual_fire_release_lane146=true
+                if mod._recoil73 then mod._recoil73:reset() end
+                mod._target=nil
+                mod._next_scan_t=0
+                _stop_fire_simulation()
+            end
+            local direct,reason
+            local controller=mod._trigger64_mode and mod._trigger64_mode(unit,false) or 'off'
+            if trigger_active19 and controller=='legacy' then
+                if t >= (mod._next_scan_t or 0) then
+                    direct,reason=shared._direct_trigger_candidate19(unit,cam_pos,cam_fwd,'manual_release')
+                    mod._target=direct
+                    mod._next_scan_t=t+0.025
+                else
+                    direct=mod._target
+                    reason=direct and 'cached_until_fresh_fire_alignment' or 'no_current_center_ray'
+                end
+                if direct then
+                    -- _maybe_auto_fire/_inject_fire still verify current LOS,
+                    -- admission, cooldown, ammo, physical input and defense.
+                    _maybe_auto_fire(direct,cam_pos,cam_fwd,t,unit)
+                else
+                    _stop_fire_simulation()
+                end
+            else
+                mod._target=nil
+                _stop_fire_simulation()
+                reason=not trigger_active19 and 'trigger_activation_inactive'
+                    or controller=='responsive' and 'fixed_step_responsive_owner'
+                    or 'no_verified_router'
+            end
+            if mod._manual_fire_trace146 then
+                mod._manual_fire_trace146('MANUAL_CENTER_RAY',reason,unit,direct,t)
+            end
+            mod._last_final_yaw=o.yaw
+            mod._last_final_pitch=o.pitch
+            return
+        end
+        local target
+        if t >= (mod._next_scan_t or 0) then
+            local owner=get_mod('SmartCombatCore')
+            local shared_api=owner and owner.smart_api
+            -- Base scan cost unchanged. A modest 25ms cadence is requested only
+            -- when automatic enemy fire is active; Core still owns FPS throttling.
+            local requested_interval=trigger_active19 and 0.025 or CFG.SCAN_INTERVAL
+            local scan_interval=shared_api and shared_api:aim_scan_interval(
+                requested_interval,mod._target and mod._target.disabler==true)
+                or requested_interval
+            mod._next_scan_t = t + scan_interval
+            stats.scans = stats.scans + 1
+            if _is_training_mode() then stats.training_scans = stats.training_scans + 1 end
+            -- A stale lock must pass fresh LOS/activation before stickiness can retain it.
+            -- HOTFIX25 keeps a bounded choice-only record separately. A failed
+            -- refresh still clears the live lock; it never authorizes a shot.
+            target = _choose_candidate(cam_pos, cam_fwd, t, unit)
+            local c=get_mod('SmartCombatCore')
+            if c and c.smart_api and target and not target.objective then
+                c.smart_api:publish('SmartAiming','target',{
+                    source='ranged',zone=tostring(target.hit_zone or 'unknown'),
+                    distance=tonumber(target.distance),
+                    armor=tostring(target.armor_type or 'unknown'),
+                    reason=tostring(target.choice_reason or 'native_candidate'),
+                    visible=not target.tracking_only146 or nil},.35,t)
+            end
+        else
+            stats.scan_throttled = stats.scan_throttled + 1
+            target = _refresh_locked_candidate(cam_pos, cam_fwd, mod._target)
+            mod._target = target
+            if shared._remember_ranged_point25 then shared._remember_ranged_point25(target,t) end
+            if not target then mod._next_scan_t=0 end
+        end
+        -- No-target frames are throttled too; the old 'or not target' rescanned the
+        -- complete enemy list every render frame during a LOS failure.
+        if trigger_active19 and not enemy_active and not (target and (target.objective or target.rear360))
+            and not (mod._growth15 and mod._growth15.state.group) then
+            target=shared._direct_trigger_candidate19(unit,cam_pos,cam_fwd)
+            mod._target=target
+        end
+        -- HOTFIX62: a second gate protects cached/direct candidates and any
+        -- previously acquired target. Main candidate ranking uses the same
+        -- native economics BEFORE choosing a final target.
+        if target and not target.objective and not target.corruptor
+            and _safe_setting('smart_native_weapon_profiles62',true)
+            and mod._weaponprofiles62 then
+            local wp=shared._weapon_aim_profile(unit)
+            if wp and wp.mode then
+                local hp=shared._current_health and shared._current_health(target.unit)
+                local ok,admit,reason
+                if shared._weapon_admission63 then
+                    ok=true
+                    admit,reason=shared._weapon_admission63(unit,wp,target,'sticky')
+                else
+                    ok,admit,reason=pcall(mod._weaponprofiles62.aim,mod._weaponprofiles62,{
+                        weapon=wp,target=target,health=hp,now=t,armor=target.armor_type,
+                        shotgun_enabled=_safe_setting('smart_shotgun_value61',true)})
+                end
+                if ok and admit==false then
+                    mod._target=nil;mod._target_sticky_until=0
+                    target=nil
+                    mod._next_scan_t=math.min(mod._next_scan_t or t+.04,t+.075)
+                elseif not ok and not mod._weaponprofiles62_error then
+                    mod._weaponprofiles62_error=true
+                    mod:warning('SMARTWEAPON62 safe fallback on aim: %s',tostring(admit))
+                end
+            end
+        end
+        -- Legacy HOTFIX61 policy remains available if the new native adapter
+        -- is manually disabled. Do not apply two independent shotgun vetoes.
+        if target and not target.objective and not target.corruptor
+            and not _safe_setting('smart_native_weapon_profiles62',true)
+            and _safe_setting('smart_shotgun_value61',true) and mod._shotgun61 then
+            -- A technically reachable enemy may still be a terrible shotgun
+            -- target. Never steer the user's camera toward such a target while
+            -- current HIP/ADS pellet density and falloff predict low value.
+            local wp=shared._weapon_aim_profile(unit)
+            if wp and wp.mode and wp.mode.family=='pellets' then
+                local hp=shared._current_health and shared._current_health(target.unit)
+                local ok,good,why=pcall(mod._shotgun61.aim,mod._shotgun61,{
+                    weapon=wp,target=target,health=hp,now=t,
+                    armor=target.armor_type,
+                })
+                if ok and good==false then
+                    mod._target=nil
+                    mod._target_sticky_until=0
+                    target=nil
+                    mod._next_scan_t=math.min(mod._next_scan_t or t+.04,t+.075)
+                elseif not ok and not mod._shotgun61_error then
+                    mod._shotgun61_error=true
+                    mod:warning('SMARTSHOTGUN61 aim policy fallback: %s',tostring(good))
+                end
+            end
+        end
+        if target then
+            -- The orientation object is not a PlayerUnit: pass the native unit
+            -- already validated by this action hook to recoil read-only sensors.
+            mod._recoil73_unit=unit
+            if (target.objective and not target.corruptor and objective_active)
+                or ((not target.objective or target.corruptor) and
+                    (enemy_active or (rear_active146 and target.rear360 == true))) then
+                -- Selection or refresh verified this close point above, with
+                -- this callback's camera pose. The trigger still tests its own
+                -- current center ray and legal native action.
+                _apply_aim(self,target,main_dt or .016,t,cam_pos,cam_fwd,target.rear360==true)
+            end
+            -- A rear-only permission is NOT a general trigger activation.
+            -- On the rear lane no shot may be requested until the current
+            -- center-ray / native hit zone has actually been verified.
+            local shooting_allowed146 = enemy_active or trigger_active19
+                or (target.objective and objective_active)
+                or (rear_active146 and target.rear360 == true)
+            if shooting_allowed146 and (not target.rear360 or target.aim_satisfied == true) then
+                _maybe_auto_fire(target, cam_pos, cam_fwd, t, unit)
+            else
+                _stop_fire_simulation()
+            end
+        else
+            _stop_fire_simulation()
+        end
+        mod._last_final_yaw = o.yaw
+        mod._last_final_pitch = o.pitch
+    end)
+
+    mod:hook_safe("HumanInputHandler", "_parse_input", _inject_fire)
+    mod._fire_cycle.install(mod,{now=_now,note=_fire_note})
+
+    -- Read-only cooperation surface for SmartDefense shotgun-special policy.
+    -- It exposes only the already selected live enemy; SmartDefense cannot make SmartAiming
+    -- acquire/snap/fire through this API.
+    local function positive137(n)
+        return type(n)=='number' and n==n and n>0 and n<math.huge
+    end
+    local function special_value137(target,breed,ctx,ws,loader,now)
+        if not ctx or not ws or not loader or ws.slot~='slot_secondary'
+            or ws.template_name~='shotgun_p1_m2' or target.normal_template_ref137~=ws.template
+            or target.normal_unit135~=ctx.unit or target.normal_context137~=ws.action_context_id146
+            or target.normal_start137~=ws.action_start_t or not ws.slot_component
+            or ws.slot_component.special_active~=false or not positive137(target.native_damage22)
+            or not positive137(target.target_health) or not positive137(target.normal_shot_interval137)
+            or not positive137(target.distance) or type(target.hit_zone)~='string' then return nil end
+        local age=type(target.normal_at135)=='number' and now-target.normal_at135
+        if not age or age<0 or age>.12 then return nil end
+        local action=target.normal_fire_action137
+        local cfg=action and action.fire_configuration
+        local shell=cfg and cfg.shotshell_special
+        local impact=shell and shell.damage and shell.damage.impact
+        if not action or ws.template.actions[target.normal_fire_name137]~=action
+            or not cfg or not cfg.shotshell or not shell or shell.num_pellets~=1 or shell.bullseye~=true
+            or not impact or type(impact.damage_profile)~='table' or type(impact.damage_type)~='string'
+            or #impact~=0 or loader.kind~='ranged_load_special' or not positive137(loader.total_time) then return nil end
+        local normal=math.max(target.native_damage22,positive137(target.damage_estimate) and target.damage_estimate or 0)
+        local hp=_current_health(target.unit)
+        if not positive137(hp) or hp~=target.target_health or normal>=hp then return nil end
+        local weapon=ScriptUnit.has_extension(ctx.unit,'weapon_system')
+        local handler=weapon and rawget(weapon,'_action_handler')
+        if not handler or type(handler._calculate_time_scale)~='function'
+            or type(handler._action_kind_total_time_funcs)~='table'
+            or handler._action_kind_total_time_funcs[loader.kind] then return nil end
+        local scale=handler:_calculate_time_scale(loader)
+        local fire_scale=handler:_calculate_time_scale(action)
+        local cached=target.special_value137
+        if cached and cached.source_at==target.normal_at135 and cached.loader==loader
+            and cached.hp==hp and cached.normal==normal and cached.at137==now
+            and cached.scale137==scale and cached.fire_scale137==fire_scale then return cached end
+        local chain=mod._fire_cycle.self_chain_time146(action,target.normal_fire_name137,true)
+        if not positive137(scale) or not positive137(fire_scale) or not positive137(chain) then return nil end
+        -- Keep the actual native shot power source. ActionShootPellets uses
+        -- impact.damage_type before the outer configuration damage_type.
+        local effective=mod._fire_cycle.effective_action(action,true)
+        if not effective or not effective.fire_configuration
+            or effective.fire_configuration.shotshell~=shell then return nil end
+        -- Only detach the two records we will modify. Never write into a
+        -- shared native action or fire_special_configuration.
+        if effective==action then
+            local copy={};for k,v in pairs(effective) do copy[k]=v end;effective=copy
+        end
+        if effective.fire_configuration==cfg or effective.fire_configuration==action.fire_special_configuration then
+            local copy={};for k,v in pairs(effective.fire_configuration) do copy[k]=v end
+            effective.fire_configuration=copy
+        end
+        effective.fire_configuration.damage_type=impact.damage_type
+        effective.power_level=Action.power_level(action,1)
+        local special=_estimate_noncrit_damage(ctx.unit,target.unit,breed,
+            {hit_zone=target.hit_zone,armor_type=target.armor_type,distance=target.distance,
+                power_scale=1,damage_profile=impact.damage_profile},
+            {damage_action=effective,template_name=ws.template_name,attack_type='ranged'})
+        if not positive137(special) then return nil end
+        local value={source_at=target.normal_at135,loader=loader,hp=hp,normal=normal,special=special,
+            interval=math.min(target.normal_shot_interval137,chain/fire_scale),load_time=loader.total_time/scale,
+            at137=now,scale137=scale,fire_scale137=fire_scale}
+        target.special_value137=value
+        return value
+    end
+    function mod.smartdefense_enemy_hint(ctx,ws,loader,now)
+        local target = mod._target
+        if not target or target.objective or not target.unit or not _health_alive(target.unit) then return nil end
+        local breed, name, tags = _breed(target.unit)
+        if not Breed.is_minion(breed) then return nil end
+        return {
+            unit = target.unit,
+            name = name,
+            tags = tags,
+            distance = target.distance,
+            disabler = target.disabler == true or (tags and tags.disabler == true),
+            -- These values describe the currently selected NORMAL shot destination. They are
+            -- estimates only; SmartDefense treats missing data fail-closed for special-shell use.
+            normal_template135=target.normal_template135,normal_unit135=target.normal_unit135,
+            normal_at135=target.normal_at135,
+            special_value137=special_value137(target,breed,ctx,ws,loader,now),
+            target_health = tonumber(target.target_health),
+            damage_estimate = tonumber(target.damage_estimate),
+            breakpoint_shots = tonumber(target.breakpoint_shots),
+            armor_type = target.armor_type,
+            hit_zone = target.hit_zone,
+        }
+    end
+
+    function mod.update(dt)
+        local t = _now()
+        mod._sync_dot_reports(t)
+        if shared._aim_clock_sync_next21(t) then return end
+        -- Sample teammate health even when no enemy is targeted or no shot is
+        -- fired. Otherwise a teammate could die before ever being observed alive.
+        -- The detector internally throttles the roster scan to 0.20 seconds.
+        if _gameplay_not_hub() and shared._spectator_legit_active80 then
+            shared._spectator_legit_active80()
+        end
+        if t >= (mod._trigger49_next_log or 0) then
+            mod._trigger49_next_log=t+60
+            mod._trigger49_log("60s") -- HOTFIX105: aggregate telemetry, native trigger unchanged.
+            if _safe_setting("force_headshots",false) then
+                local active=mod._headshots_active();local h=mod._headshots
+                mod:info("SMARTHEAD50 effective=%s reason=%s consecutive20=%s rapid15=%s body_veto=%d head_validated=%d unsupported=%d source=native-achievements-read-only manual=untouched",
+                    tostring(active),tostring(h.reason),tostring(h.consecutive),tostring(h.rapid),
+                    h.stats.body_veto or 0,h.stats.head_validated or 0,h.stats.unsupported or 0)
+                local wp=mod._cached_player and mod._cached_player.player_unit
+                    and shared._weapon_aim_profile(mod._cached_player.player_unit)
+                local strategy=mod._headshot_policy.strategy(wp)
+                mod:info("SMARTHEAD64 [%s] configured=%s active_for_weapon=%s strategy=%s mode=%s no_forced_pellets_or_slug=true",
+                    "60s",tostring(active),tostring(mod._headshots_for_weapon(wp)),
+                    tostring(strategy),tostring(wp and wp.mode_key or "-"))
+            end
+        end
+        if mod._fire_observation then _observe_shot(t, _input_service()) end
+        local ticket = mod._fire_ticket
+        if ticket and t >= ticket.deadline then
+            _fire_note(ticket.committed and "hold_timeout" or "expired")
+            _stop_fire_simulation()
+        end
+    end
+
+    -- Observe native HUD death state; no dependency on Player State Indicators.
+    -- The HUD's _dead / _show_as_dead flags are read only, never changed here.
+    mod:hook_safe("HudElementPlayerPanelBase", "_set_dead", function(self, is_dead, show_as_dead)
+        if not self then return end
+        local panel_player = self._player
+        local data_player = self._data and self._data.player
+        -- During panel reassignment these two can temporarily differ. Ignore
+        -- ambiguous ownership to avoid assigning a dead flag to another human.
+        if panel_player and data_player and panel_player ~= data_player then return end
+        local player = panel_player or data_player
+        mod._team_death_fov:note_panel(player, is_dead, show_as_dead)
+    end)
+
+    mod:hook_safe(CLASS.StateGameplay, "on_enter", function()
+        if mod._ranged_lifecycle146 then mod._ranged_lifecycle146:cancel() end
+        if mod._semi55 then mod._semi55:reset() end
+        if mod._wield_guard85 then mod._wield_guard85:reset() end
+        mod._trigger49_stop()
+        mod._trigger49:reset()
+        mod._team_death_fov:reset()
+        if mod._spectators80 then mod._spectators80:reset() end
+        mod._penance_spread:reset()
+        _reset_runtime()
+    end)
+
+    mod:hook_safe(CLASS.StateGameplay, "on_exit", function()
+        if mod._ranged_lifecycle146 then mod._ranged_lifecycle146:cancel() end
+        if mod._wield_guard85 then mod._wield_guard85:reset() end
+        if mod._semi55 then mod._semi55:reset() end
+        -- Clear HUD evidence at mission exit, preventing a stale dead-state cap.
+        mod._team_death_fov:reset()
+        if mod._spectators80 then mod._spectators80:reset() end
+        mod._trigger49_log("exit")
+        mod._trigger49_stop()
+        _stop_fire_simulation()
+        if _safe_setting("mission_summary", true) then
+            _log_runtime_diagnostics("exit")
+            local s = mod._stats
+            mod:info(string.format(
+                "SMARTAIM SUMMARY scans=%d training_scans=%d rays=%d acquired=%d switches=%d assist_frames=%d weakspot=%d occluded=%d user_release=%d snaps=%d max_correction_deg=%.3f objective_frames=%d objective_occluded=%d objective_fire_veto=%d objective_fires=%d enemy_fires=%d sd_pauses=%d relation_candidates=%d broadphase_candidates=%d hook_calls=%d ranged_frames=%d reject[orientation=%d unit=%d ranged=%d camera=%d] activation=%d/%d ads=%d firing=%d stock_targets=%d shield_reject=%d no_finesse=%d pellet=%d",
+                s.scans, s.training_scans, s.rays, s.acquired, s.switches, s.assist_frames, s.weakspot, s.occluded,
+                s.user_release, s.snaps, s.max_correction, s.objective_frames, s.objective_occluded,
+                s.objective_fire_veto, s.objective_fires, s.enemy_fires, s.sd_pauses, s.relation_candidates, s.broadphase_candidates,
+                s.hook_calls or 0, s.ranged_frames or 0, s.reject_no_orientation or 0, s.reject_no_unit or 0,
+                s.reject_not_ranged or 0, s.reject_camera or 0, s.activation_pass or 0, s.activation_checks or 0,
+                s.activation_ads or 0, s.activation_firing or 0, s.stock_target_candidates or 0, s.shield_reject or 0,
+                s.weapon_no_finesse_frames or 0, s.weapon_pellet_frames or 0
+            ))
+            -- HOTFIX104: one bounded end-of-session sniper audit. These are
+            -- candidate-scan counts, not unique enemies or verified hits.
+            mod:info("SMARTAIM SNIPER104 seen=%d over_normal_range=%d root_cap_reject=%d los_reject=%d admitted=%d selected_frames=%d normal_limit=setting extended_max=85m FOV=unchanged",
+                s.sniper104_seen or 0, s.sniper104_far or 0,
+                s.sniper104_rootcap or 0, s.sniper104_los or 0,
+                s.sniper104_admitted or 0, s.sniper104_selected or 0)
+            local objreasons={}
+            for why,amount in pairs(mod._objective_reasons or {}) do
+                objreasons[#objreasons+1]={reason=why,count=amount}
+            end
+            table.sort(objreasons,function(a,b) return a.count==b.count and a.reason<b.reason or a.count>b.count end)
+            local objlines={}
+            for i=1,math.min(6,#objreasons) do
+                local r=objreasons[i]
+                objlines[#objlines+1]=r.reason..":"..tostring(r.count)
+            end
+            mod:info("SMARTAIM OBJECTIVES 4.7.10.11 registered=%d scans=%d visible_candidates=%d rays_valid=%d selected=%d assisted_frames=%d fired=%d occluded=%d top_reject=%s",
+                s.objective_registered or 0,s.objective_scans or 0,s.objective_visible_candidates or 0,
+                s.objective_validated_rays or 0,s.objective_selected or 0,s.objective_frames or 0,
+                s.objective_fires or 0,s.objective_occluded or 0,table.concat(objlines,","))
+            local cs = s.context_sources or {}
+            mod:info(string.format(
+                "SMARTAIM CONTEXT manager=%d stock=%d cached=%d orientation_player=%d none=%d capture[seen=%d accept=%d local_flag=%d nonremote=%d reject_remote=%d reject_no_unit=%d reject_dead=%d]",
+                cs["manager-safe-direct"] or 0, cs["stock-smart-targeting"] or 0, cs["cached-smart-targeting"] or 0,
+                cs["orientation-player"] or 0, cs["none"] or 0,
+                s.capture_seen or 0, s.capture_accept or 0, s.capture_local_flag or 0, s.capture_nonremote or 0,
+                s.capture_reject_remote or 0, s.capture_reject_no_unit or 0, s.capture_reject_dead or 0
+            ))
+            local cams = s.camera_sources or {}
+            mod:info(string.format(
+                "SMARTAIM CAMERA stock=%d manager=%d orientation_fp=%d none=%d",
+                cams["stock-targeting"] or 0, cams["camera-manager"] or 0, cams["orientation-fp"] or 0, cams["none"] or 0
+            ))
+        end
+        mod._target = nil
+        mod._ranged_point_memory25=nil;mod._ranged_point_signature25=nil
+        mod._smart_targeting_ext = nil
+        mod._cached_player_unit = nil
+        mod._cached_player = nil
+        mod._frame_input = nil
+        mod._frame_enemy_active, mod._frame_objective_active = nil, nil
+    end)
+
+    function mod.on_enabled()
+        mod._sync_dot_reports(_now(),true)
+        mod._team_death_fov:reset()
+        if mod._spectators80 then mod._spectators80:reset() end
+        mod._penance_spread:reset()
+        _reset_runtime()
+    end
+
+    function mod.on_setting_changed(id)
+        if mod._profiles80 then mod._profiles80:changed(id) end
+        -- Keep the confirmed observer sensor alive across UI edits. Otherwise
+        -- choosing Rage while someone watches could temporarily lift Legit.
+        if id == 'smartaim_spectator_legit80' then
+            mod._team_death_fov:reset()
+        end
+        mod._penance_spread:reset()
+        if mod._headshots then mod._headshots:reset() end
+        mod._trigger49_stop()
+        mod._fire_observation=nil
+        mod._config_logged = false
+        mod._frame_enemy_active, mod._frame_objective_active = nil, nil
+        mod._next_scan_t = 0
+        _suspend_aim(nil)
+    end
+
+    function mod.on_disabled()
+        mod._disconnect_dot_reports()
+        if mod._ranged_lifecycle146 then mod._ranged_lifecycle146:shutdown(false) end
+        if mod._spectators80 then mod._spectators80:reset() end
+        mod._zone_shot19=nil;mod._melee_aim_point19=nil;mod._melee_aim_next19=nil
+        mod._zone_handoff81=nil;mod._aim_transition81=nil;mod._aim_last_zone81=nil
+        mod._aim_intra_capped81=false
+        mod._trigger49_stop()
+        _reset_runtime()
+    end
+
+    function mod.on_unload(exit_game)
+        if mod._recoil73 then mod._recoil73:reset() end
+        mod._disconnect_dot_reports()
+        if mod._ranged_lifecycle146 then mod._ranged_lifecycle146:shutdown(exit_game==true) end
+        mod._ranged_point_memory25=nil;mod._ranged_point_signature25=nil
+        mod._zone_handoff81=nil;mod._aim_transition81=nil;mod._aim_last_zone81=nil
+        mod._aim_intra_capped81=false
+        mod._trigger49_stop()
+        _stop_fire_simulation()
+    end
+
+    mod:command('smartaim_profile80_status',
+        'Read-only shared aim preset, custom memory and spectator Legit overlay', function()
+        local saved=mod._profiles80 and mod._profiles80:values() or {0,0,0}
+        local custom=mod._profiles80 and mod._profiles80:custom_values() or {0,0,0}
+        local fov,strength,speed=_enemy_settings()
+        local spectator=mod._spectators80
+        local msg=string.format(
+            'SMARTAIM80 selected=%s saved=%.1f/%d/%d custom=%.1f/%d/%d effective=%.1f/%d/%d spectator=%s reason=%s remote_observers=%d SmartMelee=independent',
+            tostring(mod._profiles80 and mod._profiles80:choice() or '-'),
+            saved[1],saved[2],saved[3],custom[1],custom[2],custom[3],
+            fov,strength,speed,tostring(mod._spectator80_effective==true),
+            tostring(spectator and spectator.reason or '-'),
+            tonumber(spectator and spectator.count or 0) or 0)
+        mod:info('%s',msg)
+        return msg
+    end)
+
+    mod:command('smartaim_zone81_status',
+        'Read-only HOTFIX81 head/body spray handoff and intra-enemy correction cap',function()
+        local h=mod._zone_handoff81
+        local z=mod._aim_transition81
+        local a=mod._rate_status18 or {}
+        local s=mod._spread57 and mod._spread57.stats or {}
+        local msg=string.format(
+            'SMARTAIM81 handoff=%s last_event=%s current_reason=%s zone=%s intra_cap=%s configured_rate=%s effective_rate=%s strength=%s fire_gate=%s primary_DPS_guard=ON',
+            tostring(h and h.unit and 'active' or 'none'),
+            tostring(mod._zone81_last_reason or '-'),
+            tostring(mod._zone81_check_reason or '-'),
+            tostring(mod._zone81_last_zone or '-'),
+            tostring(z and z.to_zone or 'none'),
+            tostring(a.configured or '-'),tostring(a.effective or '-'),
+            tostring(a.strength or '-'),tostring(s.last_reason or '-'))
+        mod:info('%s',msg)
+        mod:echo('%s',msg)
+        return msg
+    end)
+
+    mod:command('smartaim_firegate_status','Read-only ranged-shot readiness and aim suspension',function()
+        local p=mod._cached_player
+        local u=p and p.player_unit
+        local ready,reason=false,'no_local_player'
+        if u then ready,reason=_fire_ready(u) end
+        local g=mod._stats and mod._stats.fire_gate or {}
+        local msg=string.format('SmartAim FIREGATE14 ready=%s reason=%s weapon=%s action=%s empty=%d reload=%d shotgun_wait=%d shotgun_ready=%d',
+            tostring(ready),tostring(reason or 'ready'),tostring(mod._fire_weapon or '-'),
+            tostring(mod._fire_action or '-'),g.no_ammo or 0,g.reloading or 0,
+            g.reload_wait or 0,g.shotgun_interrupt_ready or 0)
+        mod:info('%s',msg)
+        mod:echo('%s',msg)
+    end)
+    mod:info("SMARTAIM BUILD modpack=4.7.10.65 HOTFIX25 ranged-point-lock=validated-node strict-speed-cap=ON corruptor=native-shot-commit beast-rescue=verified reload-gate=native-shotgun-chains empty-clip-suspend=ON native-hit-calibration=ON target-motion-feedforward=ON")
+    -- The old RAGE1080_REAR6_MULTITARGET_NEXT message was a legacy label,
+    -- not evidence that an old code package loaded. Name the actual release.
+    -- Log saved/effective controls, not whitelist members or account IDs.
+    mod:info("HOTFIX146_RELEASE id=HOTFIX146_27_VALUE_BASED_MELEE_COOPERATIVE_TURN_IO_PL build=VALUE_BASED_MELEE_COOPERATIVE_TURN_IO_PL_146_27 config_schema=146 configured_profile=%s normal_speed=%s rear_speed=%s rear_urgent_speed=%s rear360_semi=%s rear360_rage=%s rear360_max=%s live_diag=%s speed_slider_range=120-3000 native_event=grandfathers_gifts_2026",
+        tostring(_safe_setting('aim_profile80','semi_rage')),
+        tostring(_safe_setting('enemy_max_speed',1080)),
+        tostring(_safe_setting('rear360_turn_speed146',1440)),
+        tostring(_safe_setting('rear360_urgent_speed146',1800)),
+        tostring(_safe_setting('rear360_semi_rage146',true)),
+        tostring(_safe_setting('rear360_rage146',true)),
+        tostring(_safe_setting('rear360_max_distance146',5)),
+        tostring(_safe_setting('live_diagnostics146',false)))
+
+end

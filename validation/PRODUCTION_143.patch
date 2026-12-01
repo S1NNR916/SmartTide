@@ -1,0 +1,96 @@
+--- B16/mods/SmartAiming/scripts/mods/SmartAiming/SmartAimingDamageAndWeakspots.lua
++++ B17/mods/SmartAiming/scripts/mods/SmartAiming/SmartAimingDamageAndWeakspots.lua
+@@ -439,6 +439,9 @@
+             -- near the victim. The release path still repeats its native gate.
+             local ude=ScriptUnit.has_extension(player_unit,'unit_data_system')
+             local ok,position=pcall(function()
++                if name=='forcestaff_p1_m1' and type(shared._staff_blast_marker17)=='function' then
++                    return shared._staff_blast_marker17(player_unit)
++                end
+                 local marker=ude:read_component('action_module_position_finder')
+                 return marker.position_valid==true and marker.position or nil
+             end)
+--- B16/mods/SmartAiming/scripts/mods/SmartAiming/SmartStaffController.lua
++++ B17/mods/SmartAiming/scripts/mods/SmartAiming/SmartStaffController.lua
+@@ -1019,6 +1019,56 @@
+         local warp=read(unit,'warp_charge')
+         return primary_permit(unit,s,ext,wt,warp and warp.current_percentage,wa)
+     end
++    -- The ballistic module writes position, not position_valid. Only consume
++    -- a fresh observation from that exact native charge generation. A miss can
++    -- still produce a native endpoint; the existing target-distance gate and
++    -- visibility checks remain authoritative. Never use a reset vector.
++    local marker17
++    local function marker_identity17(unit,wa)
++        if not wa or wa.template_name~='forcestaff_p1_m1' or wa.current_action_name~='action_charge' then return nil end
++        local context=NativeFields146.read_field146(wa,'action_context_id')
++        local start=NativeFields146.read_field146(wa,'start_t')
++        if not clock146(context) or not clock146(start) then return nil end
++        return context,start
++    end
++    local function observe_marker17(action,dt,t)
++        local unit=action and action._player_unit
++        local settings=action and action._action_settings
++        local player=mod._cached_player
++        if not unit or not player or player.player_unit~=unit
++            or not settings or settings.position_finder_module_class_name~='ballistic_raycast_position_finder' then return end
++        marker17=nil
++        local wa=read(unit,'weapon_action')
++        local context,start=marker_identity17(unit,wa)
++        if not context or not clock146(t) or t<start then return end
++        local component=read(unit,'action_module_position_finder')
++        local module=action._position_finder_module
++        if not module or module._position_finder_component~=component then return end
++        local position=NativeFields146.read_field146(component,'position')
++        local ok,box=pcall(function()
++            local n=Vector3.length(position)
++            if not clock146(n) or n<=0.000001 then return nil end
++            return Vector3Box(position)
++        end)
++        if ok and box then marker17={unit=unit,context=context,start=start,t=t,box=box} end
++    end
++    if type(mod.hook_safe)=='function' then
++        mod:hook_safe('ActionOverloadChargePositionFinder','fixed_update',observe_marker17)
++    end
++    function shared._staff_blast_marker17(unit)
++        local wa=read(unit,'weapon_action')
++        local context,start=marker_identity17(unit,wa)
++        local component=read(unit,'action_module_position_finder')
++        if not context or not component then return nil end
++        local position=NativeFields146.read_field146(component,'position')
++        local t=native_time146()
++        local r=marker17
++        if not r or r.unit~=unit or r.context~=context or r.start~=start
++            or not clock146(t) or t<r.t or t-r.t>0.05 then return nil end
++        local ok,gap=pcall(function()return Vector3.length(position-r.box:unbox())end)
++        if ok and clock146(gap) and gap<0.00001 then return position end
++        return nil
++    end
+     local function native_blast_marker_ok(unit,s,fraction,d)
+         if s.name~='voidblast' then return true,nil,nil,'not_applicable' end
+         -- Never substitute a stale mod._target when fallback targeting selected
+@@ -1027,9 +1077,7 @@
+         if not victim or not alive(victim,false) then
+             return false,nil,0,'target_unavailable'
+         end
+-        local component=read(unit,'action_module_position_finder')
+-        local blast=component and NativeFields146.read_field146(component,'position_valid')==true
+-            and NativeFields146.read_field146(component,'position') or nil
++        local blast=shared._staff_blast_marker17(unit)
+         local aim=d.target_point or unit_pos(victim)
+         local body=unit_pos(victim)
+         -- The native marker lies on the ground, while target aim can be a
+--- B16/mods/SmartAiming/scripts/mods/SmartAiming/SmartStaffPolicy.lua
++++ B17/mods/SmartAiming/scripts/mods/SmartAiming/SmartStaffPolicy.lua
+@@ -122,7 +122,10 @@
+             fallback=math.max(fallback,eta)
+         end
+     end
+-    return clamp(fallback,1.35,2.65)
++    -- A measured full-charge forecast can require more than the historical
++    -- partial-charge ceiling. Keep the existing overall owned-charge timeout.
++    local ceiling=(g==1 and finite(measured_fraction) and measured_fraction>0.07) and 3.8 or 2.65
++    return clamp(fallback,1.35,ceiling)
+ end
+ local function upper_number(n,fallback)
+     if finite(n) then return n end

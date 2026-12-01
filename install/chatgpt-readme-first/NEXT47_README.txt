@@ -1,0 +1,1 @@
+NEXT47 PARTIAL / LIVE_UNVERIFIED. Exact material target context independent of H40; below-quota Curio migration; bounded scanner zone snapshot; planner forecast optimization. Do not treat automatic mutation as fully accepted. Evidence45 preserved. See separate validation.

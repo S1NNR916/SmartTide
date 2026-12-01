@@ -1,0 +1,1 @@
+NEXT50 PARTIAL / LIVE_UNVERIFIED. Base NEXT49. Read-only forecast geometry, native witness reuse, listener slices, priority frontier, Mk cost ranking, puzzle routes, penance alternative routes, Mortis context and descriptions, graphics histogram, pet feedback and resource decisions. Evidence45 retained. See separate validation for exact scope.

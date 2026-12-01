@@ -1,0 +1,1 @@
+native_matrix_melee_powermaul_shield_p1_m2_special_activation|PASS|actual resource-backed native special; action=action_special_activation; class=WeaponSpecialBlockCharges; initial_charges=0; block_events=24; cost=25.0; used=25.0; emission=native_shout; context=3; terminal=action_complete; final_charges=1.0; active_after_terminal=false; engine_hit=UNOBSERVED

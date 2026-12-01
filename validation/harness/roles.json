@@ -1,0 +1,12 @@
+{
+  "CURRENT_143_B16": {
+    "archive_sha256": "c608e4ab491d732b00314c4a010f839f92ad6b99c1f1a78bc654dfc6b8fc7f01",
+    "build": "R9_SMM_143_FIX_B16",
+    "source_sha256": "e41206b487a7fe083f008d0530a4477b3eb8e011695f7e30541a3acf7c633dfc"
+  },
+  "CANDIDATE_143_B17": {
+    "archive_sha256": "61e7b391dff972f6aec025efa3874cfbd64d73d4bcf90d224ee132ad112cac7e",
+    "build": "R9_SMM_143_FIX_B17",
+    "source_sha256": "8a013dd81c97e1242b9990436fc251076641a55968c91c08dff700e6cc495bd0"
+  }
+}

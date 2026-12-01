@@ -1,0 +1,1 @@
+melee_bounded_candidate_pool_nearest_seventh|PASS|pool=6; nearest_retained=true; extra_rays=0

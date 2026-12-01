@@ -1,0 +1,299 @@
+local PL = get_mod("information_overload").io_locale_pl
+-- Information Overload: Settings, bound to the mod's own saved options.
+local mod=get_mod("information_overload")
+local base="InformationOverload/scripts/mods/InformationOverload/"
+local D=mod:io_dofile(base.."io_view_definitions")
+local P=mod:io_dofile(base.."io_data_people")
+local Overview=mod:io_dofile(base.."io_overview")
+local Nav=mod:io_dofile(base.."dashboard_navigation")
+local I=mod:io_dofile(base.."player_identity")
+local FriendStats=mod:io_dofile(base.."friend_stats")
+local S=mod:io_dofile(base.."scoreboard")
+local Screens=mod:io_dofile(base.."io_page_screens")
+local Backup=mod:io_dofile(base.."statistics_backup")
+local Icons=mod:io_dofile(base.."io_icons")
+local C,F=D.c,D.font
+local X,W=D.left,D.width
+local RX=X+W-27
+local function opts()return mod.io_display_options and mod.io_display_options()or {}end
+local function set_opt(k,v)if mod.io_set_display_option then mod.io_set_display_option(k,v)end end
+local function popup(title,body,label,fn)
+ if not (Managers.event and Managers.event.trigger)then return fn()end
+ Managers.event:trigger("event_show_ui_popup",{title_text_unlocalized=title,description_text_unlocalized=body,
+  options={{text=label,no_localization=true,close_on_pressed=true,callback=function()if mod.io_current()then fn()end end},{text=PL["Cancel"],no_localization=true,close_on_pressed=true,hotkey="back"}}})
+end
+local function row(view,cv,y,title,desc,msg,ctl,indent,dim)
+ local x=X+(indent or 0);cv:rect(X+1,y,W-14,1,C.line,true)
+ local lines=type(desc)=="table"and desc or desc and P.wrap(view,desc,14,1000,F.medium)or {}
+ local sub=#lines>0 or msg~=nil
+ cv:text(title,x+36,y+(sub and 8 or 0),700,sub and 24 or 55,indent and 14 or 16,dim and C.muted or indent and C.label or C.value)
+ local ty=y+30
+ for i,l in ipairs(lines)do cv:text(l,x+36,ty,1000,22,14,i==lines.hi and C.value or C.muted,"left",F.medium);ty=ty+22 end
+ if msg then cv:text("“"..msg.."”",x+36,ty,900,22,14,C.label,"left",F.medium);ty=ty+22 end
+ local h=sub and ty-y+10 or 55
+ if ctl then ctl(y,h)end
+ return h
+end
+-- a shut switch wears the lock a shut tab does
+local function toggle(view,cv,on,fn,shut)return function(y,h)local ty=y+math.floor((h-24)/2);P.toggle(view,cv,RX-46,ty,on,fn,shut)
+ if shut then cv:icon(Icons.lock,RX-68,ty+5,C.muted,nil,14)end end end
+local function button(view,cv,w,label,fn,o)return function(y,h)P.button(view,cv,RX-w,y+math.floor((h-34)/2),w,34,label,fn,o)end end
+local function note(cv,y,text)cv:text(text,X+36,y,1100,22,14,C.muted,"left",F.medium)end
+local function display(view,cv,popup_cv,y)
+ local o=opts()
+ local h=45
+ local fmt={{value="compact",label=PL["Compact K/M"]},{value="separators",label=PL["Full Numbers"]}}
+ local cur=o.numbers=="separators"and "separators"or "compact";for _,v in ipairs(fmt)do v.current=cur end
+ h=h+row(view,cv,y+h,PL["Number Format"],PL["Compact shows 12.3K and 1.2M, Full Numbers shows every digit."],nil,function(ry,rh)
+  P.select(view,cv,popup_cv,"set_numbers",RX-280,ry+14,280,cur=="separators"and PL["Full Numbers"] or PL["Compact K/M"],fmt,function(v)set_opt("numbers",v)end)end)
+ local fav=o.favorite_class;local classes={{value="none",label=PL["None"],current=fav or "none"}}
+ for _,c in ipairs(Nav.classes)do classes[#classes+1]={value=c,label=Overview.class_names[c]or c,current=fav or "none"}end
+ h=h+row(view,cv,y+h,PL["Favourite Class"],PL["Marked in the Overview classes table."],nil,function(ry)
+  P.select(view,cv,popup_cv,"set_favourite",RX-280,ry+14,280,fav and Overview.class_names[fav]or PL["None"],classes,function(v)set_opt("favorite_class",v~="none"and v or nil)end)end)
+ local leave=Nav.show_leave_abuse()
+ h=h+row(view,cv,y+h,PL["Name Leave Abusers"],PL["Lists who left and rejoined in Havoc to escape a Trapper net, a knock-off or a death, under Team › Fun. Off shows counts only."],nil,
+  toggle(view,cv,leave,function()mod:set("show_leave_abuse",not leave,true)end))
+ local pm=mod:get("preferred_mode");pm=(pm=="non-havoc"or pm=="last")and pm or "havoc"
+ local modes={{value="havoc",label="Havoc",current=pm},{value="non-havoc",label=PL["Non-Havoc"],current=pm},{value="last",label=PL["Last Game"],current=pm}}
+ h=h+row(view,cv,y+h,PL["Preferred Mode"],PL["The mode every page starts on. Last Game starts on the mode of your last mission."],nil,function(ry)
+  P.select(view,cv,popup_cv,"set_mode",RX-280,ry+14,280, pm=="non-havoc"and PL["Non-Havoc"] or pm=="last"and PL["Last Game"] or "Havoc",modes,function(v)mod:set("preferred_mode",v,true)end)end)
+ local keep=mod:get("keep_page_place")==true
+ h=h+row(view,cv,y+h,PL["Pages Keep Your Place"],PL["Moving to another page and back keeps where you were inside it. Off, a page always opens at its start. Clicking the page you are on takes you to its start either way."],nil,
+  toggle(view,cv,keep,function()mod:set("keep_page_place",not keep,true)end))
+ h=h+row(view,cv,y+h,PL["Mission Timer"],PL["The mission clock in the top left while you play."],nil,toggle(view,cv,o.mission_timer==true,function()set_opt("mission_timer",not o.mission_timer)end))
+ return h+10,PL["Display"]
+end
+-- a screen's own rows, drawn from what its module lists; a row's default stands until it is changed
+-- Minute By Minute's picture, 232 by 74 left of its switch: on, a bar a minute of damage over kills with a death marked at its time; off, the two lanes
+local CLK={gold={204,221,183,99},kills={115,169,191,153},rust={255,196,96,64},line={255,60,78,57},value={255,216,229,207},label={255,169,191,153},back={230,4,7,5},hole={255,4,7,5}}
+local CDMG,CKIL={4,7,9,6,8,10,7,9,11,8,6,9,12,10,8,9},{3,4,5,3,4,6,4,5,6,4,3,5,6,5,4,5}
+local function clock_picture(cv,x,y,on)
+ cv.z=4;cv:rect(x,y,232,74,CLK.back);cv:rect(x,y,232,1,CLK.line);cv:rect(x,y+73,232,1,CLK.line);cv:rect(x,y,1,74,CLK.line);cv:rect(x+231,y,1,74,CLK.line)
+ cv.z=5
+ if on then local x0,bw,base=x+10,13,y+50
+  cv:rect(x0,base,bw*16,1,CLK.line)
+  for i,v in ipairs(CDMG)do cv:rect(x0+(i-1)*bw+1,base-v*3.2,bw-2,v*3.2,CLK.gold)end
+  for i,v in ipairs(CKIL)do cv:rect(x0+(i-1)*bw+1,base+1,bw-2,v*1.6,CLK.kills)end
+  local dx=x0+11*bw+bw/2;cv:rect(dx-.6,y+8,1.2,base+10-(y+8),CLK.rust);cv:circle(dx,y+8,3.4,CLK.rust)
+  cv:text(PL["11:40 · Crusher"],dx-130,y+2,124,14,10,CLK.value,"right",F.body)
+  cv:text("0:00",x0,y+61,60,12,10,CLK.label,"left",F.body);cv:text("15:00",x0+bw*16-60,y+61,60,12,10,CLK.label,"right",F.body)
+ else
+  for _,l in ipairs({{26,PL["You"]},{52,PL["Teammates"]}})do cv:text(l[2],x+10,y+l[1]-7,60,14,10,CLK.label,"left",F.body);cv:rect(x+70,y+l[1],150,1,CLK.line)end
+  local function ring(px,py)cv:circle(x+px,y+py,3.6,CLK.gold);cv.z=6;cv:circle(x+px,y+py,2.2,CLK.hole);cv.z=5 end
+  ring(118,26);cv:circle(x+196,y+26,3.6,CLK.rust);ring(92,52);ring(150,52);cv:circle(x+171,y+52,3.6,CLK.rust)
+  cv:text("0:00",x+70,y+61,60,12,10,CLK.label,"left",F.body);cv:text("15:00",x+160,y+61,60,12,10,CLK.label,"right",F.body)
+ end
+end
+local PICTURES={clock=clock_picture}
+local function screen_rows(view,cv,popup_cv,y,h,id,skip)
+ local m=mod.io_screens and mod.io_screens[id]
+ if not m then if not skip then note(cv,y+h+8,PL["Nothing to set here yet."]);h=h+38 end;return h end
+ for _,r in ipairs(m.rows or {})do if not (skip and skip[r.key])then local v=mod:get(r.key);if v==nil then v=r.default end
+  if r.kind=="select"then local list,shown={},tostring(v)
+   for _,c in ipairs(r.choices or {})do list[#list+1]={value=c.value,label=c.label,current=v};if c.value==v then shown=c.label end end
+   h=h+row(view,cv,y+h,r.label,r.help,nil,function(ry)P.select(view,cv,popup_cv,"set_"..r.key,RX-280,ry+14,280,shown,list,function(x)mod:set(r.key,x,true)end)end)
+  elseif r.picture and PICTURES[r.picture]then local sw=toggle(view,cv,v==true,function()mod:set(r.key,v~=true,true)end)
+   -- the help wraps short of the picture, which stands left of the switch
+   h=h+row(view,cv,y+h,r.label,P.wrap(view,r.help,14,620,F.medium),nil,function(ry,rh)PICTURES[r.picture](cv,RX-46-20-232,ry+math.floor((rh-74)/2),v==true);sw(ry,rh)end)
+  else h=h+row(view,cv,y+h,r.label,r.help,nil,toggle(view,cv,v==true,function()mod:set(r.key,v~=true,true)end))end
+ end end
+ return h
+end
+local NAME={};for _,s in ipairs(Screens.list)do NAME[s.id]=s.name end
+local function screen_tab(id)return function(view,cv,popup_cv,y)return screen_rows(view,cv,popup_cv,y,45,id)+10,NAME[id]end end
+local function endscreen(view,cv,popup_cv,y)
+ local rating=mod:get("hide_mission_rating")~=false;local h=screen_rows(view,cv,popup_cv,y,45,"endscreen",{})
+ h=h+row(view,cv,y+h,PL["Hide Mission Rating"],PL["Hides the thumbs up and down on the end screen that ask you to rate the mission."],nil,
+  toggle(view,cv,rating,function()mod:set("hide_mission_rating",not rating,true)end))
+ local E=mod.io_screens and mod.io_screens.endscreen
+ if E and E.KEEP then local m,K=E.keep_minutes(),E.KEEP
+  -- wrapped short of the slider and the minutes named left of it
+  local help=P.wrap(view,PL["Keeps the end of mission 'Debrief' screen from automatically ending after 1 minute. 0 keeps it up indefinitely. If kept open beyond approx 2 minutes, the server will give up from trying to add you back into your strike team."],14,700,F.medium)
+  h=h+row(view,cv,y+h,PL["Prolong End Screen"],help,nil,function(ry,rh)
+   P.slider(view,cv,"endscreen_keep_up_minutes",RX-220,ry+math.floor((rh-24)/2),220,m,K.min,K.max,m==0 and PL["Indefinite"] or P.plural(m,PL["Minute"]),function(v)mod:set("endscreen_keep_up_minutes",v,true)end)end)
+ end
+ return h+10,NAME.endscreen
+end
+local function buttons(view,cv,list)return function(y,h)local x=RX;for i=#list,1,-1 do local b=list[i];x=x-b[2];P.button(view,cv,x,y+math.floor((h-34)/2),b[2],34,b[1],b[3]);x=x-10 end end end
+local function pct(n)return string.format("%.0f%%",100*n)end
+-- the outline of a scoreboard layout, drawn on a 200 by 110 grid and fitted to the right of the box given; gold is your own row
+local INK,INK2={255,91,106,82},{255,63,76,57}
+local FIRST={30,22,16,12}
+local function outline(cv,layout,x,y,w,h)
+ local k=math.min(w/200,h/110);local ox,oy=x+w-200*k,y+(h-110*k)/2
+ local function r(a,b,c,d,col)cv:rect(ox+a*k,oy+b*k,c*k,d*k,col)end
+ local function box(a,b,c,d,col)cv:edges(ox+a*k,oy+b*k,c*k,d*k,math.max(1,1.5*k),col)end
+ if layout=="table"then
+  for i=0,3 do local ry,you=16+i*22,i==0
+   if you then r(0,ry,3,16,C.gold)end;r(8,ry+3,you and 52 or 46,5,you and C.gold or INK);r(8,ry+11,30,3,INK2)
+   for j=0,4 do r(78+j*24,ry+4,16,7,j==0 and you and C.gold or INK)end
+   if i<3 then r(8,ry+19,192,1/k,INK2)end
+  end
+ elseif layout=="cards"then
+  for i=0,3 do local cx,you=i*50,i==0;local c=you and C.gold or INK
+   box(cx+1,1,44,106,c);r(cx+6,8,26,5,c);r(cx+6,24,30,11,c);r(cx+6,42,FIRST[i+1],3,you and C.gold or INK2)
+   for j=0,3 do r(cx+6,56+j*11,16,3,INK2);r(cx+28,55+j*11,10,5,INK)end
+  end
+ elseif layout=="strip"then
+  local x0=118;box(x0,1,80,108,INK);r(x0+6,7,36,6,INK)
+  for i=0,3 do local ry,you=22+i*21,i==0;local c=you and C.gold or INK
+   if you then r(x0+2,ry,2,17,C.gold)end;r(x0+6,ry+2,28,4,c);r(x0+54,ry+1,20,6,c);r(x0+6,ry+10,FIRST[i+1]*2,2.5,you and C.gold or INK2);r(x0+6,ry+15,54,2,INK2)
+  end
+ end
+end
+-- the chosen layout is outlined in the row's empty middle, and while its picker is open the one under the pointer; Off shows nothing
+local function peek(view,cv,id,current,y,h)
+ local hv=view.dd==id and type(view.io_hkey)=="string"and view.io_hkey:match("^"..id.."|(%a+)$")
+ outline(cv,hv or current,RX-280-40-170,y+10,170,h-20)
+end
+-- where each sits, as the share of the screen to its left and above it; Move shows its scene, the key held or the Esc menu
+local function places(view,cv,y,h,o,list)
+ local sw,sh=view:_screen();local layout=o.layout=="off"and "cards"or o.layout
+ local get=function(key)return mod:get(key)end;local key=get("dashboard_key");local tab_key=key==nil or type(key)=="table"and key[1]=="tab"and key[2]==nil
+ local sb=mod.io_scoreboard;local live=sb and sb.live and sb.live();local n=live and #live.squad>0 and #live.squad or 4
+ for _,e in ipairs(list)do local k=S.KEYS[e[1]]
+  -- the box Move shows for it
+  local below=e[1]=="squad"and sb and sb.tab_below and sb.tab_below(sw,sh,function(_,s,size,font)return view:_w(s,size,font)end)
+  local b=S.move_boxes(e[1],o,tab_key,layout,n,sw,sh,get,below)[1];local x,yy=b.x,b.y
+  local desc=(mod:get(k[1])==nil and PL["Starts "] or PL["Moved to "])..pct(x/sw)..PL[" from the left and "]..pct(yy/sh)..PL[" from the top."]
+  h=h+row(view,cv,y+h,e[2],desc,nil,buttons(view,cv,{{PL["Move"],110,function()view.io_move=e[1];view.dd=nil end},{PL["Reset"],110,function()mod:set(k[1],nil);mod:set(k[2],nil,true)end}}))
+ end
+ return h
+end
+-- what a tap and a hold of I/O's key do, on the Scoreboard tab, or on the Tracker tab while the Scoreboard screen is off
+local function key_row(view,cv,popup_cv,y,o)
+ local list,shown={},S.KEY_MODES[1][2];for _,l in ipairs(S.KEY_MODES)do list[#list+1]={value=l[1],label=l[2],current=o.key};if l[1]==o.key then shown=l[2]end end
+ return row(view,cv,y,PL["I/O's Key In Missions"],{PL["What a tap and a hold of I/O's key do in a mission."],o.own_key and PL["A Scoreboard Key is bound in Mod Options, so it shows the scoreboard and I/O's key only opens the panel."] or PL["Uses I/O's key unless a Scoreboard Key is bound in Mod Options."]},nil,function(ry)
+  P.select(view,cv,popup_cv,"set_scoreboard_key",RX-360,ry+14,360,shown,list,function(v)mod:set("scoreboard_key_mode",v,true)end)end)
+end
+local function scoreboard(view,cv,popup_cv,y)
+ local o=S.options(function(k)return mod:get(k)end);local h=45
+ local list,shown={},PL["Squad Cards"];for _,l in ipairs(S.LAYOUTS)do list[#list+1]={value=l[1],label=l[2],current=o.layout};if l[1]==o.layout then shown=l[2]end end
+ local elist,eshown={},PL["Squad Cards"];for _,l in ipairs(S.LAYOUTS)do elist[#elist+1]={value=l[1],label=l[2],current=o.end_layout};if l[1]==o.end_layout then eshown=l[2]end end
+ h=h+key_row(view,cv,popup_cv,y+h,o)
+ local rh=row(view,cv,y+h,PL["Scoreboard In Missions"],PL["Shown in a mission by the key, as set above."],nil,function(ry)
+  P.select(view,cv,popup_cv,"set_scoreboard",RX-280,ry+14,280,shown,list,function(v)mod:set("scoreboard_layout",v,true)end)end)
+ peek(view,cv,"set_scoreboard",o.layout,y+h,rh);h=h+rh
+ rh=row(view,cv,y+h,PL["Scoreboard On The End Screen"],PL["Shown on the end screen by the key, as set above."],nil,function(ry)
+  P.select(view,cv,popup_cv,"set_scoreboard_end",RX-280,ry+14,280,eshown,elist,function(v)mod:set("scoreboard_end_layout",v,true)end)end)
+ peek(view,cv,"set_scoreboard_end",o.end_layout,y+h,rh);h=h+rh
+ h=h+row(view,cv,y+h,PL["Extra Stats"],PL["Adds boss damage, weakspots hit, critical hits and kills by kind to the Squad Table and Squad Cards."],nil,toggle(view,cv,o.extra,function()mod:set("scoreboard_extra",not o.extra,true)end))
+ h=places(view,cv,y,h,o,{{"squad",PL["Scoreboard Position"],"held"}})
+ h=screen_rows(view,cv,popup_cv,y,h,"scoreboard",{scoreboard_layout=true,scoreboard_end_layout=true})
+ return h+10,NAME.scoreboard
+end
+local function tracker_tab(view,cv,popup_cv,y)
+ local o=S.options(function(k)return mod:get(k)end);local h=45
+ if not Screens.on("scoreboard")then h=h+key_row(view,cv,popup_cv,y+h,o)end
+ h=h+row(view,cv,y+h,PL["Tracker Panel"],PL["Your mission time, kill streak, downs and kills beside the Esc menu."],nil,toggle(view,cv,o.esc,function()mod:set("scoreboard_esc",not o.esc,true)end))
+ h=h+row(view,cv,y+h,PL["Tracker Panel On Held"],PL["Adds the Esc menu's Tracker Panel to the scoreboard's keybind."],nil,toggle(view,cv,o.this_mission,function()mod:set("scoreboard_this_mission",not o.this_mission,true)end))
+ h=h+row(view,cv,y+h,PL["While Dead"],PL["'Tracker Panel' while you wait to be rescued."],nil,toggle(view,cv,o.dead,function()mod:set("scoreboard_dead",not o.dead,true)end))
+ h=h+row(view,cv,y+h,PL["On The End Screen"],PL["The Tracker Panel above the squad when the key is held on the End Screen."],nil,toggle(view,cv,o.end_tm,function()mod:set("scoreboard_end_tm",not o.end_tm,true)end))
+ h=places(view,cv,y,h,o,{{"tm",PL["Tracker Panel Position"],"held"},{"tm_esc",PL["Tracker Panel Position In The Esc Menu"],"esc"}})
+ do local sw,sh=view:_screen();local get=function(k)return mod:get(k)end;local _,_,f=S.tab_slot(sw,sh,get);local v=math.floor(100*f+.5);local K=S.TAB_SIZE
+  h=h+row(view,cv,y+h,PL["Tracker Panel Size On Overlay"],P.wrap(view,PL["How big the Tracker Panel shows with the held overlay open."],14,620,F.medium),nil,function(ry,rh)
+   P.slider(view,cv,"scoreboard_tab_size",RX-220,ry+math.floor((rh-24)/2),220,math.max(K.min,math.min(K.max,v)),K.min,K.max,(S.tab_size(get)and "" or PL["Fits, "])..v.."%",function(n)mod:set("scoreboard_tab_size",n,true)end)
+   P.button(view,cv,RX-480,ry+math.floor((rh-34)/2),90,34,PL["Reset"],function()mod:set("scoreboard_tab_size",nil,true)end,{dis=not S.tab_size(get)})end)
+ end
+ h=screen_rows(view,cv,popup_cv,y,h,"tracker",{scoreboard_this_mission=true,scoreboard_esc=true,scoreboard_dead=true,scoreboard_end_tm=true})
+ return h+10,NAME.tracker
+end
+local function counting(view,cv,popup_cv,y)
+ local o=opts();local policy=mod.io_history_policy and mod.io_history_policy()or {}
+ note(cv,y+45,PL["These change what counts toward records and streaks. Statistics are rebuilt once you are back in the Mourningstar."]);local h=72
+ for _,e in ipairs({{"late_join",PL["Late-Join Partial Missions"],PL["Missions you joined after they started."]},{"rejoined",PL["Rejoined Partial Missions"],PL["Missions you left and came back to."]},{"early_leave",PL["Early-Leave Missions"],PL["Missions you left before the end."]}})do
+  h=h+row(view,cv,y+h,e[2],e[3],nil,toggle(view,cv,policy[e[1]]~=false,function()if mod.io_toggle_history_policy then mod.io_toggle_history_policy(e[1])end end))
+ end
+ h=h+row(view,cv,y+h,PL["Boss Maps: Time To The Boss Death"],PL["On boss maps, the clear time stops when the final boss dies."],nil,toggle(view,cv,o.boss_map_timing==true,function()set_opt("boss_map_timing",not o.boss_map_timing)end))
+ local tracked=mod:get("friend_stats_scope")~="off"
+ h=h+row(view,cv,y+h,PL["Stats For Tracked Players"],PL["Keep stats for the players you track, as well as for your Steam friends."],nil,toggle(view,cv,tracked,function()mod:set("friend_stats_scope",tracked and "off"or "friends",true)end))
+ return h+10,PL["Counting"]
+end
+local function tracked_players(view,cv,popup_cv,y,tracker)
+ local h=45;local ft=tracker and tracker.data.friend_tracking or {};local tracked=ft.tracked or {};local aliases=ft.aliases or {}
+ local any=false
+ local people=tracker and FriendStats.people(tracker.data)or {}
+ local list={};for id,name in pairs(tracked)do local p=people[id];list[#list+1]={id=id,name=aliases[id]or p and p.name or type(name)=="string"and name or PL["Steam Name Unavailable"]}end
+ table.sort(list,function(a,b)return a.name<b.name end)
+ if #list==0 then note(cv,y+45,PL["No tracked players yet."]);h=72 end
+ for _,p in ipairs(list)do any=true;h=h+row(view,cv,y+h,p.name,PL["Tracked Player"],nil,button(view,cv,110,PL["Tracked"],function()mod.io_friend_action(p.id,"untrack")end,{sel=true}))end
+ cv:text(PL["Teammates From Your Last Missions"],X+36,y+h+4,600,26,16,C.gold);h=h+32
+ local seen,recent={},{}
+ for _,run in ipairs(tracker and Overview.runs(tracker)or {})do if #recent>=8 then break end
+  local team={}
+  for _,p in pairs(run.context.operative_roster or {})do local id=I.key(p)
+   if id and not p.personal and not seen[id]and I.lookup(tracked,id)==nil then local name=I.lookup(aliases,id)or p.steam_name or p.friend_name or p.name
+    if type(name)=="string"and name~=""then seen[id]=true;team[#team+1]={id=id,name=name,cls=p.class,run=run}end end
+  end
+  table.sort(team,function(a,b)if a.name~=b.name then return a.name<b.name end;return a.id<b.id end)
+  for _,r in ipairs(team)do if #recent<8 then recent[#recent+1]=r end end
+ end
+ if #recent==0 then cv:rect(X+1,y+h,W-14,1,C.line,true);note(cv,y+h+8,PL["Unnamed teammates are left out."]);h=h+40 end
+ -- Steam friends are always kept, so they show as Friend rather than offering Track
+ for _,r in ipairs(recent)do local on=I.lookup(tracked,r.id)~=nil;local friend=people[r.id]and people[r.id].friend
+  h=h+row(view,cv,y+h,r.name..(r.cls and " ("..(P.class_names[r.cls]or r.cls)..")"or ""),PL["Last Seen On "]..tracker:run_mission_name(r.run.context)..", "..P.day(r.run.started_at),nil,
+   friend and button(view,cv,110,PL["Friend"],nil,{sel=true})or button(view,cv,110,on and PL["Tracked"] or PL["Track"],function()mod.io_friend_action(r.id,on and "untrack"or "track",r.name)end,{sel=on}))
+ end
+ return h+10,PL["Tracked Players"]
+end
+-- the board and Let Teammates Start Your Assignment on until turned off, Auto-Claim Weekly Rewards off until turned on; the two under the board
+-- act only while it runs, so they are dimmed and shut while it is off
+local UNDER_BOARD={{"havoc_allow_remote_start",PL["Let Teammates Start Your Assignment"],PL["Teammates on the Havoc Board can start the mission vote on your Assignment once you have voted for it yourself."],true},
+ {"havoc_auto_claim",PL["Auto-Claim Weekly Rewards"],PL["Claims your Havoc weekly reward cache for you when you reach the Mourningstar."],true}}
+local function havoc_board(view,cv,popup_cv,y)
+ -- with the Havoc screen off on the Screens tab the board and the two under it are shut too
+ local screen=Screens.on("havoc");local board=mod:get("havoc_board")~=false;local live=board and screen
+ local h=45+row(view,cv,y+45,PL["Havoc Board"],PL["Shares your Havoc Assignment and votes with Strike Team members running I/O, and shows you theirs."],nil,
+  toggle(view,cv,board,function()mod:set("havoc_board",not board,true)end,not screen),nil,not screen)
+ for _,r in ipairs(UNDER_BOARD)do local v=mod:get(r[1]);local on=v==true or v==nil and r[4]
+  h=h+row(view,cv,y+h,r[2],r[3],nil,toggle(view,cv,on,function()mod:set(r[1],not on,true)end,not live),nil,not live)
+ end
+ return h+10,NAME.havoc
+end
+local function recording(view,cv,y)
+ local blo=mod:get("capture_blo")~=false
+ local h=45+row(view,cv,y+45,PL["Burst Limiter Override"],PL["Counts the Ogryn's Burst Limiter Override procs for its records."],nil,toggle(view,cv,blo,function()mod:set("capture_blo",not blo,true)end))
+ return h+10
+end
+local function your_data(view,cv,y)
+ local h=45;local echo=function(ok,reason)if ok then mod:echo("%s",reason or PL["Statistics rebuilt."])else mod:echo("%s",tostring(reason))end end
+ local st=mod.io_storage
+ if st and st.unavailable then h=h+row(view,cv,y+h,PL["Saving Is Off"],{PL["Saved data could not be opened, so nothing will be saved until this is fixed."],PL["Your files were left as they are."],tostring(st.error or ""):sub(1,120),hi=1})end
+ if mod.io_request_reset then
+  h=h+row(view,cv,y+h,PL["Reset Statistics"],PL["Moves all saved statistics into a backup, after a confirmation. Settings are kept."],nil,button(view,cv,160,PL["Reset…"],mod.io_request_reset))
+ end
+ local backups=mod.io_backups and mod.io_backups()or {}
+ if backups[1]and mod.io_request_restore then
+  h=h+row(view,cv,y+h,PL["Restore Latest Backup"],PL["Brings back "]..Backup.describe(backups,false)..PL[", after a confirmation. Matches played since are kept."],nil,button(view,cv,160,PL["Restore…"],function()mod.io_request_restore(false)end))
+  if backups[2]then h=h+row(view,cv,y+h,PL["Restore All Backups"],PL["Brings back "]..Backup.describe(backups,true)..PL[", after a confirmation. Matches played since are kept."],nil,button(view,cv,160,PL["Restore All…"],function()mod.io_request_restore(true)end))end
+  h=h+row(view,cv,y+h,PL["Delete Backups"],PL["Deletes "]..(backups[2]and ("kopie zapasowe (liczba: "..#backups..")") or PL["the backup"])..PL[" for good, after a confirmation. Your current statistics are kept."],nil,button(view,cv,160,PL["Delete…"],mod.io_request_delete_backups,{danger=true}))
+ end
+ local reconstruct=function(import)return function()
+  if import and mod.io_start_history_import then
+   local ok,reason=mod.io_start_history_import()
+   if ok then mod:echo(PL["Importing match history…"])else echo(ok,reason)end
+  elseif mod.io_reconstruct_history then echo(mod.io_reconstruct_history(import))end
+ end end
+ h=h+row(view,cv,y+h,PL["Rebuild Statistics"],PL["Recount every record and streak from your saved Match History."],nil,button(view,cv,160,PL["Rebuild"],function()
+  popup(PL["Rebuild Statistics"],PL["Rebuild statistics from your saved Match History?\nYour matches are not changed."],PL["Rebuild"],reconstruct(false))end))
+ h=h+row(view,cv,y+h,PL["Import Match History"],{PL["Copy match files into"],"InformationOverload\\reconstruction_import",PL["Import replaces the matches on this PC."],hi=2},nil,button(view,cv,160,PL["Import…"],function()
+  popup(PL["Import Match History"],PL["Replace the active history with the files from reconstruction_import and rebuild statistics?\nThe matches it replaces go into a backup, which Restore Latest Backup brings back."],PL["Import"],reconstruct(true))end))
+ return h+10
+end
+return function(view,cv,popup_cv)
+ local tracker=view:_tracker();local part=view.part or "screens"
+ if view.io_set_part~=part then view.io_set_part=part;view.scroll=view.scroll or {};view.scroll.settings=0 end
+ if part=="screens"then return Screens.draw(view,cv)end
+ view:_sheet(cv,D.top);if cv.sc then cv.sc.y1=D.bottom-34 end
+ local noop=function()end;local ghost=setmetatable({_jump=noop,_hit=noop,_ctl=noop},{__index=view})
+ local function card(fn,y,...)local h,title=fn(ghost,D.canvas(),D.canvas(),y,...);view:_card(cv,X,y,W,h,title);cv.z=5;fn(view,cv,popup_cv,y,...);return h end
+ local y=D.top
+ local tab=part=="display"and display or part=="counting"and counting or part=="scoreboard"and scoreboard or part=="tracker"and tracker_tab or part=="endscreen"and endscreen or part=="havoc"and havoc_board or NAME[part]and screen_tab(part)
+ if tab then card(tab,y)
+ elseif part=="tracked"then card(tracked_players,y,tracker)
+ else
+  local rh=recording(ghost,D.canvas(),y);view:_card(cv,X,y,W,rh,PL["Recording"]);cv.z=5;recording(view,cv,y);y=y+rh+10
+  local h=your_data(ghost,D.canvas(),y);view:_card(cv,X,y,W,h,PL["Your Data"]);cv.z=5;your_data(view,cv,y)
+ end
+ view:_sheet_end(cv)
+end

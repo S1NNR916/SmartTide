@@ -1,0 +1,1 @@
+melee_frontier_nearest_not_stale_value|PASS|geometry=A; nearest=true; reason=best-legal-contact-opportunity

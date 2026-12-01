@@ -1,0 +1,2699 @@
+{
+  "parent_archive_sha256": "ed6783ea1fc22e470c936bac09f38cbc375c3eeac65140f54e9975f9609abbe5",
+  "fields": [
+    {
+      "template": "ogryn_combatblade_p1_m1",
+      "field": "powered_lane",
+      "scope": "MELEE",
+      "previous_status": "NOT_VERIFIED"
+    },
+    {
+      "template": "ogryn_combatblade_p1_m2",
+      "field": "powered_lane",
+      "scope": "MELEE",
+      "previous_status": "NOT_VERIFIED"
+    },
+    {
+      "template": "ogryn_combatblade_p1_m3",
+      "field": "powered_lane",
+      "scope": "MELEE",
+      "previous_status": "NOT_VERIFIED"
+    },
+    {
+      "template": "combatsword_p1_m1",
+      "field": "special_activation",
+      "scope": "MELEE",
+      "previous_status": "NOT_VERIFIED"
+    },
+    {
+      "template": "combatsword_p1_m2",
+      "field": "special_activation",
+      "scope": "MELEE",
+      "previous_status": "NOT_VERIFIED"
+    },
+    {
+      "template": "combatsword_p1_m3",
+      "field": "special_activation",
+      "scope": "MELEE",
+      "previous_status": "NOT_VERIFIED"
+    },
+    {
+      "template": "combatsword_p3_m1",
+      "field": "special_activation",
+      "scope": "MELEE",
+      "previous_status": "NOT_VERIFIED"
+    },
+    {
+      "template": "combatsword_p3_m2",
+      "field": "special_activation",
+      "scope": "MELEE",
+      "previous_status": "NOT_VERIFIED"
+    },
+    {
+      "template": "combatsword_p3_m3",
+      "field": "special_activation",
+      "scope": "MELEE",
+      "previous_status": "NOT_VERIFIED"
+    },
+    {
+      "template": "ogryn_club_p2_m1",
+      "field": "powered_lane",
+      "scope": "MELEE",
+      "previous_status": "NOT_VERIFIED"
+    },
+    {
+      "template": "ogryn_club_p2_m2",
+      "field": "powered_lane",
+      "scope": "MELEE",
+      "previous_status": "NOT_VERIFIED"
+    },
+    {
+      "template": "ogryn_club_p2_m3",
+      "field": "powered_lane",
+      "scope": "MELEE",
+      "previous_status": "NOT_VERIFIED"
+    },
+    {
+      "template": "ogryn_powermaul_slabshield_p1_m1",
+      "field": "special_activation",
+      "scope": "MELEE",
+      "previous_status": "NOT_VERIFIED"
+    },
+    {
+      "template": "ogryn_powermaul_slabshield_p1_m1",
+      "field": "powered_lane",
+      "scope": "MELEE",
+      "previous_status": "NOT_VERIFIED"
+    },
+    {
+      "template": "ogryn_powermaul_slabshield_p1_m2",
+      "field": "special_activation",
+      "scope": "MELEE",
+      "previous_status": "NOT_VERIFIED"
+    },
+    {
+      "template": "ogryn_powermaul_slabshield_p1_m2",
+      "field": "powered_lane",
+      "scope": "MELEE",
+      "previous_status": "NOT_VERIFIED"
+    },
+    {
+      "template": "ogryn_hammer_2h_p1_m1",
+      "field": "special_activation",
+      "scope": "MELEE",
+      "previous_status": "NOT_VERIFIED"
+    },
+    {
+      "template": "ogryn_hammer_2h_p1_m1",
+      "field": "powered_lane",
+      "scope": "MELEE",
+      "previous_status": "NOT_VERIFIED"
+    },
+    {
+      "template": "ogryn_pickaxe_2h_p1_m1",
+      "field": "powered_lane",
+      "scope": "MELEE",
+      "previous_status": "NOT_VERIFIED"
+    },
+    {
+      "template": "ogryn_pickaxe_2h_p1_m2",
+      "field": "powered_lane",
+      "scope": "MELEE",
+      "previous_status": "NOT_VERIFIED"
+    },
+    {
+      "template": "ogryn_pickaxe_2h_p1_m3",
+      "field": "powered_lane",
+      "scope": "MELEE",
+      "previous_status": "NOT_VERIFIED"
+    },
+    {
+      "template": "powermaul_p1_m1",
+      "field": "powered_lane",
+      "scope": "MELEE",
+      "previous_status": "NOT_VERIFIED"
+    },
+    {
+      "template": "powermaul_p1_m2",
+      "field": "powered_lane",
+      "scope": "MELEE",
+      "previous_status": "NOT_VERIFIED"
+    },
+    {
+      "template": "powermaul_p2_m1",
+      "field": "special_activation",
+      "scope": "MELEE",
+      "previous_status": "NOT_VERIFIED"
+    },
+    {
+      "template": "powermaul_p2_m1",
+      "field": "powered_lane",
+      "scope": "MELEE",
+      "previous_status": "NOT_VERIFIED"
+    },
+    {
+      "template": "powermaul_shield_p1_m1",
+      "field": "special_activation",
+      "scope": "MELEE",
+      "previous_status": "NOT_VERIFIED"
+    },
+    {
+      "template": "powermaul_shield_p1_m1",
+      "field": "powered_lane",
+      "scope": "MELEE",
+      "previous_status": "NOT_VERIFIED"
+    },
+    {
+      "template": "powermaul_shield_p1_m2",
+      "field": "special_activation",
+      "scope": "MELEE",
+      "previous_status": "NOT_VERIFIED"
+    },
+    {
+      "template": "powermaul_shield_p1_m2",
+      "field": "powered_lane",
+      "scope": "MELEE",
+      "previous_status": "NOT_VERIFIED"
+    },
+    {
+      "template": "transonic_sword_p1_m1",
+      "field": "special_activation",
+      "scope": "MELEE",
+      "previous_status": "NOT_VERIFIED"
+    },
+    {
+      "template": "transonic_sword_p1_m1",
+      "field": "powered_lane",
+      "scope": "MELEE",
+      "previous_status": "NOT_VERIFIED"
+    },
+    {
+      "template": "dual_shivs_p1_m1",
+      "field": "special_activation",
+      "scope": "MELEE",
+      "previous_status": "NOT_VERIFIED"
+    },
+    {
+      "template": "dual_shivs_p1_m1",
+      "field": "powered_lane",
+      "scope": "MELEE",
+      "previous_status": "NOT_VERIFIED"
+    },
+    {
+      "template": "dual_shivs_p1_m2",
+      "field": "special_activation",
+      "scope": "MELEE",
+      "previous_status": "NOT_VERIFIED"
+    },
+    {
+      "template": "dual_shivs_p1_m2",
+      "field": "powered_lane",
+      "scope": "MELEE",
+      "previous_status": "NOT_VERIFIED"
+    },
+    {
+      "template": "arc_rifle_p1_m1",
+      "field": "mode_transition",
+      "scope": "RANGED",
+      "previous_status": "NOT_VERIFIED"
+    },
+    {
+      "template": "arc_rifle_p1_m1",
+      "field": "special",
+      "scope": "RANGED",
+      "previous_status": "NOT_VERIFIED"
+    },
+    {
+      "template": "arc_rifle_p1_m1",
+      "field": "target_switch",
+      "scope": "RANGED",
+      "previous_status": "NOT_VERIFIED"
+    },
+    {
+      "template": "arc_rifle_p1_m1",
+      "field": "side_rear",
+      "scope": "RANGED",
+      "previous_status": "NOT_VERIFIED"
+    },
+    {
+      "template": "arc_rifle_p1_m1",
+      "field": "native_generation",
+      "scope": "RANGED",
+      "previous_status": "NOT_VERIFIED"
+    },
+    {
+      "template": "autogun_p1_m1",
+      "field": "mode_transition",
+      "scope": "RANGED",
+      "previous_status": "NOT_VERIFIED"
+    },
+    {
+      "template": "autogun_p1_m1",
+      "field": "special",
+      "scope": "RANGED",
+      "previous_status": "NOT_VERIFIED"
+    },
+    {
+      "template": "autogun_p1_m1",
+      "field": "target_switch",
+      "scope": "RANGED",
+      "previous_status": "NOT_VERIFIED"
+    },
+    {
+      "template": "autogun_p1_m1",
+      "field": "side_rear",
+      "scope": "RANGED",
+      "previous_status": "NOT_VERIFIED"
+    },
+    {
+      "template": "autogun_p1_m1",
+      "field": "native_generation",
+      "scope": "RANGED",
+      "previous_status": "NOT_VERIFIED"
+    },
+    {
+      "template": "autogun_p1_m2",
+      "field": "mode_transition",
+      "scope": "RANGED",
+      "previous_status": "NOT_VERIFIED"
+    },
+    {
+      "template": "autogun_p1_m2",
+      "field": "special",
+      "scope": "RANGED",
+      "previous_status": "NOT_VERIFIED"
+    },
+    {
+      "template": "autogun_p1_m2",
+      "field": "target_switch",
+      "scope": "RANGED",
+      "previous_status": "NOT_VERIFIED"
+    },
+    {
+      "template": "autogun_p1_m2",
+      "field": "side_rear",
+      "scope": "RANGED",
+      "previous_status": "NOT_VERIFIED"
+    },
+    {
+      "template": "autogun_p1_m2",
+      "field": "native_generation",
+      "scope": "RANGED",
+      "previous_status": "NOT_VERIFIED"
+    },
+    {
+      "template": "autogun_p1_m3",
+      "field": "mode_transition",
+      "scope": "RANGED",
+      "previous_status": "NOT_VERIFIED"
+    },
+    {
+      "template": "autogun_p1_m3",
+      "field": "special",
+      "scope": "RANGED",
+      "previous_status": "NOT_VERIFIED"
+    },
+    {
+      "template": "autogun_p1_m3",
+      "field": "target_switch",
+      "scope": "RANGED",
+      "previous_status": "NOT_VERIFIED"
+    },
+    {
+      "template": "autogun_p1_m3",
+      "field": "side_rear",
+      "scope": "RANGED",
+      "previous_status": "NOT_VERIFIED"
+    },
+    {
+      "template": "autogun_p1_m3",
+      "field": "native_generation",
+      "scope": "RANGED",
+      "previous_status": "NOT_VERIFIED"
+    },
+    {
+      "template": "autogun_p2_m1",
+      "field": "mode_transition",
+      "scope": "RANGED",
+      "previous_status": "NOT_VERIFIED"
+    },
+    {
+      "template": "autogun_p2_m1",
+      "field": "special",
+      "scope": "RANGED",
+      "previous_status": "NOT_VERIFIED"
+    },
+    {
+      "template": "autogun_p2_m1",
+      "field": "target_switch",
+      "scope": "RANGED",
+      "previous_status": "NOT_VERIFIED"
+    },
+    {
+      "template": "autogun_p2_m1",
+      "field": "side_rear",
+      "scope": "RANGED",
+      "previous_status": "NOT_VERIFIED"
+    },
+    {
+      "template": "autogun_p2_m1",
+      "field": "native_generation",
+      "scope": "RANGED",
+      "previous_status": "NOT_VERIFIED"
+    },
+    {
+      "template": "autogun_p2_m2",
+      "field": "mode_transition",
+      "scope": "RANGED",
+      "previous_status": "NOT_VERIFIED"
+    },
+    {
+      "template": "autogun_p2_m2",
+      "field": "special",
+      "scope": "RANGED",
+      "previous_status": "NOT_VERIFIED"
+    },
+    {
+      "template": "autogun_p2_m2",
+      "field": "target_switch",
+      "scope": "RANGED",
+      "previous_status": "NOT_VERIFIED"
+    },
+    {
+      "template": "autogun_p2_m2",
+      "field": "side_rear",
+      "scope": "RANGED",
+      "previous_status": "NOT_VERIFIED"
+    },
+    {
+      "template": "autogun_p2_m2",
+      "field": "native_generation",
+      "scope": "RANGED",
+      "previous_status": "NOT_VERIFIED"
+    },
+    {
+      "template": "autogun_p2_m3",
+      "field": "mode_transition",
+      "scope": "RANGED",
+      "previous_status": "NOT_VERIFIED"
+    },
+    {
+      "template": "autogun_p2_m3",
+      "field": "special",
+      "scope": "RANGED",
+      "previous_status": "NOT_VERIFIED"
+    },
+    {
+      "template": "autogun_p2_m3",
+      "field": "target_switch",
+      "scope": "RANGED",
+      "previous_status": "NOT_VERIFIED"
+    },
+    {
+      "template": "autogun_p2_m3",
+      "field": "side_rear",
+      "scope": "RANGED",
+      "previous_status": "NOT_VERIFIED"
+    },
+    {
+      "template": "autogun_p2_m3",
+      "field": "native_generation",
+      "scope": "RANGED",
+      "previous_status": "NOT_VERIFIED"
+    },
+    {
+      "template": "autogun_p3_m1",
+      "field": "mode_transition",
+      "scope": "RANGED",
+      "previous_status": "NOT_VERIFIED"
+    },
+    {
+      "template": "autogun_p3_m1",
+      "field": "special",
+      "scope": "RANGED",
+      "previous_status": "NOT_VERIFIED"
+    },
+    {
+      "template": "autogun_p3_m1",
+      "field": "target_switch",
+      "scope": "RANGED",
+      "previous_status": "NOT_VERIFIED"
+    },
+    {
+      "template": "autogun_p3_m1",
+      "field": "side_rear",
+      "scope": "RANGED",
+      "previous_status": "NOT_VERIFIED"
+    },
+    {
+      "template": "autogun_p3_m1",
+      "field": "native_generation",
+      "scope": "RANGED",
+      "previous_status": "NOT_VERIFIED"
+    },
+    {
+      "template": "autogun_p3_m2",
+      "field": "mode_transition",
+      "scope": "RANGED",
+      "previous_status": "NOT_VERIFIED"
+    },
+    {
+      "template": "autogun_p3_m2",
+      "field": "special",
+      "scope": "RANGED",
+      "previous_status": "NOT_VERIFIED"
+    },
+    {
+      "template": "autogun_p3_m2",
+      "field": "target_switch",
+      "scope": "RANGED",
+      "previous_status": "NOT_VERIFIED"
+    },
+    {
+      "template": "autogun_p3_m2",
+      "field": "side_rear",
+      "scope": "RANGED",
+      "previous_status": "NOT_VERIFIED"
+    },
+    {
+      "template": "autogun_p3_m2",
+      "field": "native_generation",
+      "scope": "RANGED",
+      "previous_status": "NOT_VERIFIED"
+    },
+    {
+      "template": "autogun_p3_m3",
+      "field": "mode_transition",
+      "scope": "RANGED",
+      "previous_status": "NOT_VERIFIED"
+    },
+    {
+      "template": "autogun_p3_m3",
+      "field": "special",
+      "scope": "RANGED",
+      "previous_status": "NOT_VERIFIED"
+    },
+    {
+      "template": "autogun_p3_m3",
+      "field": "target_switch",
+      "scope": "RANGED",
+      "previous_status": "NOT_VERIFIED"
+    },
+    {
+      "template": "autogun_p3_m3",
+      "field": "side_rear",
+      "scope": "RANGED",
+      "previous_status": "NOT_VERIFIED"
+    },
+    {
+      "template": "autogun_p3_m3",
+      "field": "native_generation",
+      "scope": "RANGED",
+      "previous_status": "NOT_VERIFIED"
+    },
+    {
+      "template": "autopistol_p1_m1",
+      "field": "mode_transition",
+      "scope": "RANGED",
+      "previous_status": "NOT_VERIFIED"
+    },
+    {
+      "template": "autopistol_p1_m1",
+      "field": "special",
+      "scope": "RANGED",
+      "previous_status": "NOT_VERIFIED"
+    },
+    {
+      "template": "autopistol_p1_m1",
+      "field": "target_switch",
+      "scope": "RANGED",
+      "previous_status": "NOT_VERIFIED"
+    },
+    {
+      "template": "autopistol_p1_m1",
+      "field": "side_rear",
+      "scope": "RANGED",
+      "previous_status": "NOT_VERIFIED"
+    },
+    {
+      "template": "autopistol_p1_m1",
+      "field": "native_generation",
+      "scope": "RANGED",
+      "previous_status": "NOT_VERIFIED"
+    },
+    {
+      "template": "bolter_p1_m1",
+      "field": "mode_transition",
+      "scope": "RANGED",
+      "previous_status": "NOT_VERIFIED"
+    },
+    {
+      "template": "bolter_p1_m1",
+      "field": "special",
+      "scope": "RANGED",
+      "previous_status": "NOT_VERIFIED"
+    },
+    {
+      "template": "bolter_p1_m1",
+      "field": "target_switch",
+      "scope": "RANGED",
+      "previous_status": "NOT_VERIFIED"
+    },
+    {
+      "template": "bolter_p1_m1",
+      "field": "side_rear",
+      "scope": "RANGED",
+      "previous_status": "NOT_VERIFIED"
+    },
+    {
+      "template": "bolter_p1_m1",
+      "field": "native_generation",
+      "scope": "RANGED",
+      "previous_status": "NOT_VERIFIED"
+    },
+    {
+      "template": "bolter_p1_m2",
+      "field": "mode_transition",
+      "scope": "RANGED",
+      "previous_status": "NOT_VERIFIED"
+    },
+    {
+      "template": "bolter_p1_m2",
+      "field": "special",
+      "scope": "RANGED",
+      "previous_status": "NOT_VERIFIED"
+    },
+    {
+      "template": "bolter_p1_m2",
+      "field": "target_switch",
+      "scope": "RANGED",
+      "previous_status": "NOT_VERIFIED"
+    },
+    {
+      "template": "bolter_p1_m2",
+      "field": "side_rear",
+      "scope": "RANGED",
+      "previous_status": "NOT_VERIFIED"
+    },
+    {
+      "template": "bolter_p1_m2",
+      "field": "native_generation",
+      "scope": "RANGED",
+      "previous_status": "NOT_VERIFIED"
+    },
+    {
+      "template": "boltpistol_p1_m1",
+      "field": "mode_transition",
+      "scope": "RANGED",
+      "previous_status": "NOT_VERIFIED"
+    },
+    {
+      "template": "boltpistol_p1_m1",
+      "field": "special",
+      "scope": "RANGED",
+      "previous_status": "NOT_VERIFIED"
+    },
+    {
+      "template": "boltpistol_p1_m1",
+      "field": "target_switch",
+      "scope": "RANGED",
+      "previous_status": "NOT_VERIFIED"
+    },
+    {
+      "template": "boltpistol_p1_m1",
+      "field": "side_rear",
+      "scope": "RANGED",
+      "previous_status": "NOT_VERIFIED"
+    },
+    {
+      "template": "boltpistol_p1_m1",
+      "field": "native_generation",
+      "scope": "RANGED",
+      "previous_status": "NOT_VERIFIED"
+    },
+    {
+      "template": "boltpistol_p1_m2",
+      "field": "mode_transition",
+      "scope": "RANGED",
+      "previous_status": "NOT_VERIFIED"
+    },
+    {
+      "template": "boltpistol_p1_m2",
+      "field": "special",
+      "scope": "RANGED",
+      "previous_status": "NOT_VERIFIED"
+    },
+    {
+      "template": "boltpistol_p1_m2",
+      "field": "target_switch",
+      "scope": "RANGED",
+      "previous_status": "NOT_VERIFIED"
+    },
+    {
+      "template": "boltpistol_p1_m2",
+      "field": "side_rear",
+      "scope": "RANGED",
+      "previous_status": "NOT_VERIFIED"
+    },
+    {
+      "template": "boltpistol_p1_m2",
+      "field": "native_generation",
+      "scope": "RANGED",
+      "previous_status": "NOT_VERIFIED"
+    },
+    {
+      "template": "dual_autopistols_p1_m1",
+      "field": "native_single",
+      "scope": "RANGED",
+      "previous_status": "NOT_VERIFIED"
+    },
+    {
+      "template": "dual_autopistols_p1_m1",
+      "field": "native_burst",
+      "scope": "RANGED",
+      "previous_status": "NOT_VERIFIED"
+    },
+    {
+      "template": "dual_autopistols_p1_m1",
+      "field": "mode_transition",
+      "scope": "RANGED",
+      "previous_status": "NOT_VERIFIED"
+    },
+    {
+      "template": "dual_autopistols_p1_m1",
+      "field": "special",
+      "scope": "RANGED",
+      "previous_status": "NOT_VERIFIED"
+    },
+    {
+      "template": "dual_autopistols_p1_m1",
+      "field": "target_switch",
+      "scope": "RANGED",
+      "previous_status": "NOT_VERIFIED"
+    },
+    {
+      "template": "dual_autopistols_p1_m1",
+      "field": "side_rear",
+      "scope": "RANGED",
+      "previous_status": "NOT_VERIFIED"
+    },
+    {
+      "template": "dual_autopistols_p1_m1",
+      "field": "native_generation",
+      "scope": "RANGED",
+      "previous_status": "NOT_VERIFIED"
+    },
+    {
+      "template": "dual_stubpistols_p1_m1",
+      "field": "native_auto",
+      "scope": "RANGED",
+      "previous_status": "NOT_VERIFIED"
+    },
+    {
+      "template": "dual_stubpistols_p1_m1",
+      "field": "native_burst",
+      "scope": "RANGED",
+      "previous_status": "NOT_VERIFIED"
+    },
+    {
+      "template": "dual_stubpistols_p1_m1",
+      "field": "mode_transition",
+      "scope": "RANGED",
+      "previous_status": "NOT_VERIFIED"
+    },
+    {
+      "template": "dual_stubpistols_p1_m1",
+      "field": "target_switch",
+      "scope": "RANGED",
+      "previous_status": "NOT_VERIFIED"
+    },
+    {
+      "template": "dual_stubpistols_p1_m1",
+      "field": "side_rear",
+      "scope": "RANGED",
+      "previous_status": "NOT_VERIFIED"
+    },
+    {
+      "template": "dual_stubpistols_p1_m1",
+      "field": "native_generation",
+      "scope": "RANGED",
+      "previous_status": "NOT_VERIFIED"
+    },
+    {
+      "template": "flamer_p1_m1",
+      "field": "native_burst",
+      "scope": "RANGED",
+      "previous_status": "NOT_VERIFIED"
+    },
+    {
+      "template": "flamer_p1_m1",
+      "field": "mode_transition",
+      "scope": "RANGED",
+      "previous_status": "NOT_VERIFIED"
+    },
+    {
+      "template": "flamer_p1_m1",
+      "field": "special",
+      "scope": "RANGED",
+      "previous_status": "NOT_VERIFIED"
+    },
+    {
+      "template": "flamer_p1_m1",
+      "field": "target_switch",
+      "scope": "RANGED",
+      "previous_status": "NOT_VERIFIED"
+    },
+    {
+      "template": "flamer_p1_m1",
+      "field": "side_rear",
+      "scope": "RANGED",
+      "previous_status": "NOT_VERIFIED"
+    },
+    {
+      "template": "flamer_p1_m1",
+      "field": "native_generation",
+      "scope": "RANGED",
+      "previous_status": "NOT_VERIFIED"
+    },
+    {
+      "template": "forcestaff_p1_m1",
+      "field": "native_auto",
+      "scope": "RANGED",
+      "previous_status": "NOT_VERIFIED"
+    },
+    {
+      "template": "forcestaff_p1_m1",
+      "field": "native_single",
+      "scope": "RANGED",
+      "previous_status": "NOT_VERIFIED"
+    },
+    {
+      "template": "forcestaff_p1_m1",
+      "field": "native_burst",
+      "scope": "RANGED",
+      "previous_status": "NOT_VERIFIED"
+    },
+    {
+      "template": "forcestaff_p1_m1",
+      "field": "charge_release",
+      "scope": "RANGED",
+      "previous_status": "NOT_VERIFIED"
+    },
+    {
+      "template": "forcestaff_p1_m1",
+      "field": "mode_transition",
+      "scope": "RANGED",
+      "previous_status": "NOT_VERIFIED"
+    },
+    {
+      "template": "forcestaff_p1_m1",
+      "field": "special",
+      "scope": "RANGED",
+      "previous_status": "NOT_VERIFIED"
+    },
+    {
+      "template": "forcestaff_p1_m1",
+      "field": "resource_depletion",
+      "scope": "RANGED",
+      "previous_status": "NOT_VERIFIED"
+    },
+    {
+      "template": "forcestaff_p1_m1",
+      "field": "hard_override",
+      "scope": "RANGED",
+      "previous_status": "NOT_VERIFIED"
+    },
+    {
+      "template": "forcestaff_p1_m1",
+      "field": "target_switch",
+      "scope": "RANGED",
+      "previous_status": "NOT_VERIFIED"
+    },
+    {
+      "template": "forcestaff_p1_m1",
+      "field": "side_rear",
+      "scope": "RANGED",
+      "previous_status": "NOT_VERIFIED"
+    },
+    {
+      "template": "forcestaff_p1_m1",
+      "field": "native_ray_lost",
+      "scope": "RANGED",
+      "previous_status": "NOT_VERIFIED"
+    },
+    {
+      "template": "forcestaff_p1_m1",
+      "field": "native_generation",
+      "scope": "RANGED",
+      "previous_status": "NOT_VERIFIED"
+    },
+    {
+      "template": "forcestaff_p1_m1",
+      "field": "trigger_disable",
+      "scope": "RANGED",
+      "previous_status": "NOT_VERIFIED"
+    },
+    {
+      "template": "forcestaff_p2_m1",
+      "field": "native_auto",
+      "scope": "RANGED",
+      "previous_status": "NOT_VERIFIED"
+    },
+    {
+      "template": "forcestaff_p2_m1",
+      "field": "native_single",
+      "scope": "RANGED",
+      "previous_status": "NOT_VERIFIED"
+    },
+    {
+      "template": "forcestaff_p2_m1",
+      "field": "native_burst",
+      "scope": "RANGED",
+      "previous_status": "NOT_VERIFIED"
+    },
+    {
+      "template": "forcestaff_p2_m1",
+      "field": "charge_release",
+      "scope": "RANGED",
+      "previous_status": "NOT_VERIFIED"
+    },
+    {
+      "template": "forcestaff_p2_m1",
+      "field": "mode_transition",
+      "scope": "RANGED",
+      "previous_status": "NOT_VERIFIED"
+    },
+    {
+      "template": "forcestaff_p2_m1",
+      "field": "special",
+      "scope": "RANGED",
+      "previous_status": "NOT_VERIFIED"
+    },
+    {
+      "template": "forcestaff_p2_m1",
+      "field": "resource_depletion",
+      "scope": "RANGED",
+      "previous_status": "NOT_VERIFIED"
+    },
+    {
+      "template": "forcestaff_p2_m1",
+      "field": "hard_override",
+      "scope": "RANGED",
+      "previous_status": "NOT_VERIFIED"
+    },
+    {
+      "template": "forcestaff_p2_m1",
+      "field": "target_switch",
+      "scope": "RANGED",
+      "previous_status": "NOT_VERIFIED"
+    },
+    {
+      "template": "forcestaff_p2_m1",
+      "field": "side_rear",
+      "scope": "RANGED",
+      "previous_status": "NOT_VERIFIED"
+    },
+    {
+      "template": "forcestaff_p2_m1",
+      "field": "native_ray_lost",
+      "scope": "RANGED",
+      "previous_status": "NOT_VERIFIED"
+    },
+    {
+      "template": "forcestaff_p2_m1",
+      "field": "native_generation",
+      "scope": "RANGED",
+      "previous_status": "NOT_VERIFIED"
+    },
+    {
+      "template": "forcestaff_p2_m1",
+      "field": "trigger_disable",
+      "scope": "RANGED",
+      "previous_status": "NOT_VERIFIED"
+    },
+    {
+      "template": "forcestaff_p3_m1",
+      "field": "native_auto",
+      "scope": "RANGED",
+      "previous_status": "NOT_VERIFIED"
+    },
+    {
+      "template": "forcestaff_p3_m1",
+      "field": "native_single",
+      "scope": "RANGED",
+      "previous_status": "NOT_VERIFIED"
+    },
+    {
+      "template": "forcestaff_p3_m1",
+      "field": "native_burst",
+      "scope": "RANGED",
+      "previous_status": "NOT_VERIFIED"
+    },
+    {
+      "template": "forcestaff_p3_m1",
+      "field": "charge_release",
+      "scope": "RANGED",
+      "previous_status": "NOT_VERIFIED"
+    },
+    {
+      "template": "forcestaff_p3_m1",
+      "field": "mode_transition",
+      "scope": "RANGED",
+      "previous_status": "NOT_VERIFIED"
+    },
+    {
+      "template": "forcestaff_p3_m1",
+      "field": "special",
+      "scope": "RANGED",
+      "previous_status": "NOT_VERIFIED"
+    },
+    {
+      "template": "forcestaff_p3_m1",
+      "field": "resource_depletion",
+      "scope": "RANGED",
+      "previous_status": "NOT_VERIFIED"
+    },
+    {
+      "template": "forcestaff_p3_m1",
+      "field": "hard_override",
+      "scope": "RANGED",
+      "previous_status": "NOT_VERIFIED"
+    },
+    {
+      "template": "forcestaff_p3_m1",
+      "field": "target_switch",
+      "scope": "RANGED",
+      "previous_status": "NOT_VERIFIED"
+    },
+    {
+      "template": "forcestaff_p3_m1",
+      "field": "side_rear",
+      "scope": "RANGED",
+      "previous_status": "NOT_VERIFIED"
+    },
+    {
+      "template": "forcestaff_p3_m1",
+      "field": "native_ray_lost",
+      "scope": "RANGED",
+      "previous_status": "NOT_VERIFIED"
+    },
+    {
+      "template": "forcestaff_p3_m1",
+      "field": "native_generation",
+      "scope": "RANGED",
+      "previous_status": "NOT_VERIFIED"
+    },
+    {
+      "template": "forcestaff_p3_m1",
+      "field": "trigger_disable",
+      "scope": "RANGED",
+      "previous_status": "NOT_VERIFIED"
+    },
+    {
+      "template": "forcestaff_p4_m1",
+      "field": "native_auto",
+      "scope": "RANGED",
+      "previous_status": "NOT_VERIFIED"
+    },
+    {
+      "template": "forcestaff_p4_m1",
+      "field": "native_single",
+      "scope": "RANGED",
+      "previous_status": "NOT_VERIFIED"
+    },
+    {
+      "template": "forcestaff_p4_m1",
+      "field": "native_burst",
+      "scope": "RANGED",
+      "previous_status": "NOT_VERIFIED"
+    },
+    {
+      "template": "forcestaff_p4_m1",
+      "field": "mode_transition",
+      "scope": "RANGED",
+      "previous_status": "NOT_VERIFIED"
+    },
+    {
+      "template": "forcestaff_p4_m1",
+      "field": "special",
+      "scope": "RANGED",
+      "previous_status": "NOT_VERIFIED"
+    },
+    {
+      "template": "forcestaff_p4_m1",
+      "field": "resource_depletion",
+      "scope": "RANGED",
+      "previous_status": "NOT_VERIFIED"
+    },
+    {
+      "template": "forcestaff_p4_m1",
+      "field": "hard_override",
+      "scope": "RANGED",
+      "previous_status": "NOT_VERIFIED"
+    },
+    {
+      "template": "forcestaff_p4_m1",
+      "field": "target_switch",
+      "scope": "RANGED",
+      "previous_status": "NOT_VERIFIED"
+    },
+    {
+      "template": "forcestaff_p4_m1",
+      "field": "side_rear",
+      "scope": "RANGED",
+      "previous_status": "NOT_VERIFIED"
+    },
+    {
+      "template": "forcestaff_p4_m1",
+      "field": "native_ray_lost",
+      "scope": "RANGED",
+      "previous_status": "NOT_VERIFIED"
+    },
+    {
+      "template": "forcestaff_p4_m1",
+      "field": "native_generation",
+      "scope": "RANGED",
+      "previous_status": "NOT_VERIFIED"
+    },
+    {
+      "template": "forcestaff_p4_m1",
+      "field": "trigger_disable",
+      "scope": "RANGED",
+      "previous_status": "NOT_VERIFIED"
+    },
+    {
+      "template": "galvanic_rifle_p1_m1",
+      "field": "mode_transition",
+      "scope": "RANGED",
+      "previous_status": "NOT_VERIFIED"
+    },
+    {
+      "template": "galvanic_rifle_p1_m1",
+      "field": "special",
+      "scope": "RANGED",
+      "previous_status": "NOT_VERIFIED"
+    },
+    {
+      "template": "galvanic_rifle_p1_m1",
+      "field": "target_switch",
+      "scope": "RANGED",
+      "previous_status": "NOT_VERIFIED"
+    },
+    {
+      "template": "galvanic_rifle_p1_m1",
+      "field": "side_rear",
+      "scope": "RANGED",
+      "previous_status": "NOT_VERIFIED"
+    },
+    {
+      "template": "galvanic_rifle_p1_m1",
+      "field": "native_generation",
+      "scope": "RANGED",
+      "previous_status": "NOT_VERIFIED"
+    },
+    {
+      "template": "ogryn_gauntlet_p1_m1",
+      "field": "native_auto",
+      "scope": "RANGED",
+      "previous_status": "NOT_VERIFIED"
+    },
+    {
+      "template": "ogryn_gauntlet_p1_m1",
+      "field": "native_burst",
+      "scope": "RANGED",
+      "previous_status": "NOT_VERIFIED"
+    },
+    {
+      "template": "ogryn_gauntlet_p1_m1",
+      "field": "mode_transition",
+      "scope": "RANGED",
+      "previous_status": "NOT_VERIFIED"
+    },
+    {
+      "template": "ogryn_gauntlet_p1_m1",
+      "field": "special",
+      "scope": "RANGED",
+      "previous_status": "NOT_VERIFIED"
+    },
+    {
+      "template": "ogryn_gauntlet_p1_m1",
+      "field": "resource_depletion",
+      "scope": "RANGED",
+      "previous_status": "NOT_VERIFIED"
+    },
+    {
+      "template": "ogryn_gauntlet_p1_m1",
+      "field": "reload",
+      "scope": "RANGED",
+      "previous_status": "NOT_VERIFIED"
+    },
+    {
+      "template": "ogryn_gauntlet_p1_m1",
+      "field": "hard_override",
+      "scope": "RANGED",
+      "previous_status": "NOT_VERIFIED"
+    },
+    {
+      "template": "ogryn_gauntlet_p1_m1",
+      "field": "target_switch",
+      "scope": "RANGED",
+      "previous_status": "NOT_VERIFIED"
+    },
+    {
+      "template": "ogryn_gauntlet_p1_m1",
+      "field": "side_rear",
+      "scope": "RANGED",
+      "previous_status": "NOT_VERIFIED"
+    },
+    {
+      "template": "ogryn_gauntlet_p1_m1",
+      "field": "native_ray_lost",
+      "scope": "RANGED",
+      "previous_status": "PARTIAL_CONTROLLED_NATIVE_ACTION_ALREADY_SETTLED"
+    },
+    {
+      "template": "ogryn_gauntlet_p1_m1",
+      "field": "empty_ammo",
+      "scope": "RANGED",
+      "previous_status": "NOT_VERIFIED"
+    },
+    {
+      "template": "ogryn_gauntlet_p1_m1",
+      "field": "native_generation",
+      "scope": "RANGED",
+      "previous_status": "NOT_VERIFIED"
+    },
+    {
+      "template": "ogryn_gauntlet_p1_m1",
+      "field": "trigger_disable",
+      "scope": "RANGED",
+      "previous_status": "PARTIAL_CONTROLLED_NATIVE_ACTION_ALREADY_SETTLED"
+    },
+    {
+      "template": "lasgun_p1_m1",
+      "field": "mode_transition",
+      "scope": "RANGED",
+      "previous_status": "NOT_VERIFIED"
+    },
+    {
+      "template": "lasgun_p1_m1",
+      "field": "special",
+      "scope": "RANGED",
+      "previous_status": "NOT_VERIFIED"
+    },
+    {
+      "template": "lasgun_p1_m1",
+      "field": "target_switch",
+      "scope": "RANGED",
+      "previous_status": "NOT_VERIFIED"
+    },
+    {
+      "template": "lasgun_p1_m1",
+      "field": "side_rear",
+      "scope": "RANGED",
+      "previous_status": "NOT_VERIFIED"
+    },
+    {
+      "template": "lasgun_p1_m1",
+      "field": "native_generation",
+      "scope": "RANGED",
+      "previous_status": "NOT_VERIFIED"
+    },
+    {
+      "template": "lasgun_p1_m2",
+      "field": "mode_transition",
+      "scope": "RANGED",
+      "previous_status": "NOT_VERIFIED"
+    },
+    {
+      "template": "lasgun_p1_m2",
+      "field": "special",
+      "scope": "RANGED",
+      "previous_status": "NOT_VERIFIED"
+    },
+    {
+      "template": "lasgun_p1_m2",
+      "field": "target_switch",
+      "scope": "RANGED",
+      "previous_status": "NOT_VERIFIED"
+    },
+    {
+      "template": "lasgun_p1_m2",
+      "field": "side_rear",
+      "scope": "RANGED",
+      "previous_status": "NOT_VERIFIED"
+    },
+    {
+      "template": "lasgun_p1_m2",
+      "field": "native_generation",
+      "scope": "RANGED",
+      "previous_status": "NOT_VERIFIED"
+    },
+    {
+      "template": "lasgun_p1_m3",
+      "field": "mode_transition",
+      "scope": "RANGED",
+      "previous_status": "NOT_VERIFIED"
+    },
+    {
+      "template": "lasgun_p1_m3",
+      "field": "special",
+      "scope": "RANGED",
+      "previous_status": "NOT_VERIFIED"
+    },
+    {
+      "template": "lasgun_p1_m3",
+      "field": "target_switch",
+      "scope": "RANGED",
+      "previous_status": "NOT_VERIFIED"
+    },
+    {
+      "template": "lasgun_p1_m3",
+      "field": "side_rear",
+      "scope": "RANGED",
+      "previous_status": "NOT_VERIFIED"
+    },
+    {
+      "template": "lasgun_p1_m3",
+      "field": "native_generation",
+      "scope": "RANGED",
+      "previous_status": "NOT_VERIFIED"
+    },
+    {
+      "template": "lasgun_p2_m1",
+      "field": "native_single",
+      "scope": "RANGED",
+      "previous_status": "NOT_VERIFIED"
+    },
+    {
+      "template": "lasgun_p2_m1",
+      "field": "mode_transition",
+      "scope": "RANGED",
+      "previous_status": "NOT_VERIFIED"
+    },
+    {
+      "template": "lasgun_p2_m1",
+      "field": "special",
+      "scope": "RANGED",
+      "previous_status": "NOT_VERIFIED"
+    },
+    {
+      "template": "lasgun_p2_m1",
+      "field": "resource_depletion",
+      "scope": "RANGED",
+      "previous_status": "NOT_VERIFIED"
+    },
+    {
+      "template": "lasgun_p2_m1",
+      "field": "reload",
+      "scope": "RANGED",
+      "previous_status": "NOT_VERIFIED"
+    },
+    {
+      "template": "lasgun_p2_m1",
+      "field": "hard_override",
+      "scope": "RANGED",
+      "previous_status": "NOT_VERIFIED"
+    },
+    {
+      "template": "lasgun_p2_m1",
+      "field": "target_switch",
+      "scope": "RANGED",
+      "previous_status": "NOT_VERIFIED"
+    },
+    {
+      "template": "lasgun_p2_m1",
+      "field": "side_rear",
+      "scope": "RANGED",
+      "previous_status": "NOT_VERIFIED"
+    },
+    {
+      "template": "lasgun_p2_m1",
+      "field": "native_ray_lost",
+      "scope": "RANGED",
+      "previous_status": "NOT_VERIFIED"
+    },
+    {
+      "template": "lasgun_p2_m1",
+      "field": "empty_ammo",
+      "scope": "RANGED",
+      "previous_status": "NOT_VERIFIED"
+    },
+    {
+      "template": "lasgun_p2_m1",
+      "field": "trigger_disable",
+      "scope": "RANGED",
+      "previous_status": "NOT_VERIFIED"
+    },
+    {
+      "template": "lasgun_p2_m2",
+      "field": "native_single",
+      "scope": "RANGED",
+      "previous_status": "NOT_VERIFIED"
+    },
+    {
+      "template": "lasgun_p2_m2",
+      "field": "mode_transition",
+      "scope": "RANGED",
+      "previous_status": "NOT_VERIFIED"
+    },
+    {
+      "template": "lasgun_p2_m2",
+      "field": "special",
+      "scope": "RANGED",
+      "previous_status": "NOT_VERIFIED"
+    },
+    {
+      "template": "lasgun_p2_m2",
+      "field": "resource_depletion",
+      "scope": "RANGED",
+      "previous_status": "NOT_VERIFIED"
+    },
+    {
+      "template": "lasgun_p2_m2",
+      "field": "reload",
+      "scope": "RANGED",
+      "previous_status": "NOT_VERIFIED"
+    },
+    {
+      "template": "lasgun_p2_m2",
+      "field": "hard_override",
+      "scope": "RANGED",
+      "previous_status": "NOT_VERIFIED"
+    },
+    {
+      "template": "lasgun_p2_m2",
+      "field": "target_switch",
+      "scope": "RANGED",
+      "previous_status": "NOT_VERIFIED"
+    },
+    {
+      "template": "lasgun_p2_m2",
+      "field": "side_rear",
+      "scope": "RANGED",
+      "previous_status": "NOT_VERIFIED"
+    },
+    {
+      "template": "lasgun_p2_m2",
+      "field": "native_ray_lost",
+      "scope": "RANGED",
+      "previous_status": "NOT_VERIFIED"
+    },
+    {
+      "template": "lasgun_p2_m2",
+      "field": "empty_ammo",
+      "scope": "RANGED",
+      "previous_status": "NOT_VERIFIED"
+    },
+    {
+      "template": "lasgun_p2_m2",
+      "field": "trigger_disable",
+      "scope": "RANGED",
+      "previous_status": "NOT_VERIFIED"
+    },
+    {
+      "template": "lasgun_p2_m3",
+      "field": "native_single",
+      "scope": "RANGED",
+      "previous_status": "NOT_VERIFIED"
+    },
+    {
+      "template": "lasgun_p2_m3",
+      "field": "mode_transition",
+      "scope": "RANGED",
+      "previous_status": "NOT_VERIFIED"
+    },
+    {
+      "template": "lasgun_p2_m3",
+      "field": "special",
+      "scope": "RANGED",
+      "previous_status": "NOT_VERIFIED"
+    },
+    {
+      "template": "lasgun_p2_m3",
+      "field": "resource_depletion",
+      "scope": "RANGED",
+      "previous_status": "NOT_VERIFIED"
+    },
+    {
+      "template": "lasgun_p2_m3",
+      "field": "reload",
+      "scope": "RANGED",
+      "previous_status": "NOT_VERIFIED"
+    },
+    {
+      "template": "lasgun_p2_m3",
+      "field": "hard_override",
+      "scope": "RANGED",
+      "previous_status": "NOT_VERIFIED"
+    },
+    {
+      "template": "lasgun_p2_m3",
+      "field": "target_switch",
+      "scope": "RANGED",
+      "previous_status": "NOT_VERIFIED"
+    },
+    {
+      "template": "lasgun_p2_m3",
+      "field": "side_rear",
+      "scope": "RANGED",
+      "previous_status": "NOT_VERIFIED"
+    },
+    {
+      "template": "lasgun_p2_m3",
+      "field": "native_ray_lost",
+      "scope": "RANGED",
+      "previous_status": "NOT_VERIFIED"
+    },
+    {
+      "template": "lasgun_p2_m3",
+      "field": "empty_ammo",
+      "scope": "RANGED",
+      "previous_status": "NOT_VERIFIED"
+    },
+    {
+      "template": "lasgun_p2_m3",
+      "field": "trigger_disable",
+      "scope": "RANGED",
+      "previous_status": "NOT_VERIFIED"
+    },
+    {
+      "template": "lasgun_p3_m1",
+      "field": "mode_transition",
+      "scope": "RANGED",
+      "previous_status": "NOT_VERIFIED"
+    },
+    {
+      "template": "lasgun_p3_m1",
+      "field": "special",
+      "scope": "RANGED",
+      "previous_status": "NOT_VERIFIED"
+    },
+    {
+      "template": "lasgun_p3_m1",
+      "field": "target_switch",
+      "scope": "RANGED",
+      "previous_status": "NOT_VERIFIED"
+    },
+    {
+      "template": "lasgun_p3_m1",
+      "field": "side_rear",
+      "scope": "RANGED",
+      "previous_status": "NOT_VERIFIED"
+    },
+    {
+      "template": "lasgun_p3_m1",
+      "field": "native_generation",
+      "scope": "RANGED",
+      "previous_status": "NOT_VERIFIED"
+    },
+    {
+      "template": "lasgun_p3_m2",
+      "field": "mode_transition",
+      "scope": "RANGED",
+      "previous_status": "NOT_VERIFIED"
+    },
+    {
+      "template": "lasgun_p3_m2",
+      "field": "special",
+      "scope": "RANGED",
+      "previous_status": "NOT_VERIFIED"
+    },
+    {
+      "template": "lasgun_p3_m2",
+      "field": "target_switch",
+      "scope": "RANGED",
+      "previous_status": "NOT_VERIFIED"
+    },
+    {
+      "template": "lasgun_p3_m2",
+      "field": "side_rear",
+      "scope": "RANGED",
+      "previous_status": "NOT_VERIFIED"
+    },
+    {
+      "template": "lasgun_p3_m2",
+      "field": "native_generation",
+      "scope": "RANGED",
+      "previous_status": "NOT_VERIFIED"
+    },
+    {
+      "template": "lasgun_p3_m3",
+      "field": "mode_transition",
+      "scope": "RANGED",
+      "previous_status": "NOT_VERIFIED"
+    },
+    {
+      "template": "lasgun_p3_m3",
+      "field": "special",
+      "scope": "RANGED",
+      "previous_status": "NOT_VERIFIED"
+    },
+    {
+      "template": "lasgun_p3_m3",
+      "field": "target_switch",
+      "scope": "RANGED",
+      "previous_status": "NOT_VERIFIED"
+    },
+    {
+      "template": "lasgun_p3_m3",
+      "field": "side_rear",
+      "scope": "RANGED",
+      "previous_status": "NOT_VERIFIED"
+    },
+    {
+      "template": "lasgun_p3_m3",
+      "field": "native_generation",
+      "scope": "RANGED",
+      "previous_status": "NOT_VERIFIED"
+    },
+    {
+      "template": "laspistol_p1_m1",
+      "field": "charge_release",
+      "scope": "RANGED",
+      "previous_status": "NOT_VERIFIED"
+    },
+    {
+      "template": "laspistol_p1_m1",
+      "field": "mode_transition",
+      "scope": "RANGED",
+      "previous_status": "NOT_VERIFIED"
+    },
+    {
+      "template": "laspistol_p1_m1",
+      "field": "special",
+      "scope": "RANGED",
+      "previous_status": "NOT_VERIFIED"
+    },
+    {
+      "template": "laspistol_p1_m1",
+      "field": "target_switch",
+      "scope": "RANGED",
+      "previous_status": "NOT_VERIFIED"
+    },
+    {
+      "template": "laspistol_p1_m1",
+      "field": "side_rear",
+      "scope": "RANGED",
+      "previous_status": "NOT_VERIFIED"
+    },
+    {
+      "template": "laspistol_p1_m1",
+      "field": "native_generation",
+      "scope": "RANGED",
+      "previous_status": "NOT_VERIFIED"
+    },
+    {
+      "template": "laspistol_p1_m3",
+      "field": "charge_release",
+      "scope": "RANGED",
+      "previous_status": "NOT_VERIFIED"
+    },
+    {
+      "template": "laspistol_p1_m3",
+      "field": "mode_transition",
+      "scope": "RANGED",
+      "previous_status": "NOT_VERIFIED"
+    },
+    {
+      "template": "laspistol_p1_m3",
+      "field": "special",
+      "scope": "RANGED",
+      "previous_status": "NOT_VERIFIED"
+    },
+    {
+      "template": "laspistol_p1_m3",
+      "field": "target_switch",
+      "scope": "RANGED",
+      "previous_status": "NOT_VERIFIED"
+    },
+    {
+      "template": "laspistol_p1_m3",
+      "field": "side_rear",
+      "scope": "RANGED",
+      "previous_status": "NOT_VERIFIED"
+    },
+    {
+      "template": "laspistol_p1_m3",
+      "field": "native_generation",
+      "scope": "RANGED",
+      "previous_status": "NOT_VERIFIED"
+    },
+    {
+      "template": "ogryn_heavystubber_p1_m1",
+      "field": "mode_transition",
+      "scope": "RANGED",
+      "previous_status": "NOT_VERIFIED"
+    },
+    {
+      "template": "ogryn_heavystubber_p1_m1",
+      "field": "special",
+      "scope": "RANGED",
+      "previous_status": "NOT_VERIFIED"
+    },
+    {
+      "template": "ogryn_heavystubber_p1_m1",
+      "field": "target_switch",
+      "scope": "RANGED",
+      "previous_status": "NOT_VERIFIED"
+    },
+    {
+      "template": "ogryn_heavystubber_p1_m1",
+      "field": "side_rear",
+      "scope": "RANGED",
+      "previous_status": "NOT_VERIFIED"
+    },
+    {
+      "template": "ogryn_heavystubber_p1_m1",
+      "field": "native_generation",
+      "scope": "RANGED",
+      "previous_status": "NOT_VERIFIED"
+    },
+    {
+      "template": "ogryn_heavystubber_p1_m2",
+      "field": "mode_transition",
+      "scope": "RANGED",
+      "previous_status": "NOT_VERIFIED"
+    },
+    {
+      "template": "ogryn_heavystubber_p1_m2",
+      "field": "special",
+      "scope": "RANGED",
+      "previous_status": "NOT_VERIFIED"
+    },
+    {
+      "template": "ogryn_heavystubber_p1_m2",
+      "field": "target_switch",
+      "scope": "RANGED",
+      "previous_status": "NOT_VERIFIED"
+    },
+    {
+      "template": "ogryn_heavystubber_p1_m2",
+      "field": "side_rear",
+      "scope": "RANGED",
+      "previous_status": "NOT_VERIFIED"
+    },
+    {
+      "template": "ogryn_heavystubber_p1_m2",
+      "field": "native_generation",
+      "scope": "RANGED",
+      "previous_status": "NOT_VERIFIED"
+    },
+    {
+      "template": "ogryn_heavystubber_p1_m3",
+      "field": "mode_transition",
+      "scope": "RANGED",
+      "previous_status": "NOT_VERIFIED"
+    },
+    {
+      "template": "ogryn_heavystubber_p1_m3",
+      "field": "special",
+      "scope": "RANGED",
+      "previous_status": "NOT_VERIFIED"
+    },
+    {
+      "template": "ogryn_heavystubber_p1_m3",
+      "field": "target_switch",
+      "scope": "RANGED",
+      "previous_status": "NOT_VERIFIED"
+    },
+    {
+      "template": "ogryn_heavystubber_p1_m3",
+      "field": "side_rear",
+      "scope": "RANGED",
+      "previous_status": "NOT_VERIFIED"
+    },
+    {
+      "template": "ogryn_heavystubber_p1_m3",
+      "field": "native_generation",
+      "scope": "RANGED",
+      "previous_status": "NOT_VERIFIED"
+    },
+    {
+      "template": "ogryn_heavystubber_p2_m1",
+      "field": "mode_transition",
+      "scope": "RANGED",
+      "previous_status": "NOT_VERIFIED"
+    },
+    {
+      "template": "ogryn_heavystubber_p2_m1",
+      "field": "special",
+      "scope": "RANGED",
+      "previous_status": "NOT_VERIFIED"
+    },
+    {
+      "template": "ogryn_heavystubber_p2_m1",
+      "field": "target_switch",
+      "scope": "RANGED",
+      "previous_status": "NOT_VERIFIED"
+    },
+    {
+      "template": "ogryn_heavystubber_p2_m1",
+      "field": "side_rear",
+      "scope": "RANGED",
+      "previous_status": "NOT_VERIFIED"
+    },
+    {
+      "template": "ogryn_heavystubber_p2_m1",
+      "field": "native_generation",
+      "scope": "RANGED",
+      "previous_status": "NOT_VERIFIED"
+    },
+    {
+      "template": "ogryn_heavystubber_p2_m2",
+      "field": "mode_transition",
+      "scope": "RANGED",
+      "previous_status": "NOT_VERIFIED"
+    },
+    {
+      "template": "ogryn_heavystubber_p2_m2",
+      "field": "special",
+      "scope": "RANGED",
+      "previous_status": "NOT_VERIFIED"
+    },
+    {
+      "template": "ogryn_heavystubber_p2_m2",
+      "field": "target_switch",
+      "scope": "RANGED",
+      "previous_status": "NOT_VERIFIED"
+    },
+    {
+      "template": "ogryn_heavystubber_p2_m2",
+      "field": "side_rear",
+      "scope": "RANGED",
+      "previous_status": "NOT_VERIFIED"
+    },
+    {
+      "template": "ogryn_heavystubber_p2_m2",
+      "field": "native_generation",
+      "scope": "RANGED",
+      "previous_status": "NOT_VERIFIED"
+    },
+    {
+      "template": "ogryn_heavystubber_p2_m3",
+      "field": "mode_transition",
+      "scope": "RANGED",
+      "previous_status": "NOT_VERIFIED"
+    },
+    {
+      "template": "ogryn_heavystubber_p2_m3",
+      "field": "special",
+      "scope": "RANGED",
+      "previous_status": "NOT_VERIFIED"
+    },
+    {
+      "template": "ogryn_heavystubber_p2_m3",
+      "field": "target_switch",
+      "scope": "RANGED",
+      "previous_status": "NOT_VERIFIED"
+    },
+    {
+      "template": "ogryn_heavystubber_p2_m3",
+      "field": "side_rear",
+      "scope": "RANGED",
+      "previous_status": "NOT_VERIFIED"
+    },
+    {
+      "template": "ogryn_heavystubber_p2_m3",
+      "field": "native_generation",
+      "scope": "RANGED",
+      "previous_status": "NOT_VERIFIED"
+    },
+    {
+      "template": "phosphor_pistol_p1_m1",
+      "field": "mode_transition",
+      "scope": "RANGED",
+      "previous_status": "NOT_VERIFIED"
+    },
+    {
+      "template": "phosphor_pistol_p1_m1",
+      "field": "special",
+      "scope": "RANGED",
+      "previous_status": "NOT_VERIFIED"
+    },
+    {
+      "template": "phosphor_pistol_p1_m1",
+      "field": "target_switch",
+      "scope": "RANGED",
+      "previous_status": "NOT_VERIFIED"
+    },
+    {
+      "template": "phosphor_pistol_p1_m1",
+      "field": "side_rear",
+      "scope": "RANGED",
+      "previous_status": "NOT_VERIFIED"
+    },
+    {
+      "template": "phosphor_pistol_p1_m1",
+      "field": "native_generation",
+      "scope": "RANGED",
+      "previous_status": "NOT_VERIFIED"
+    },
+    {
+      "template": "plasmagun_p1_m1",
+      "field": "native_auto",
+      "scope": "RANGED",
+      "previous_status": "NOT_VERIFIED"
+    },
+    {
+      "template": "plasmagun_p1_m1",
+      "field": "native_single",
+      "scope": "RANGED",
+      "previous_status": "NOT_VERIFIED"
+    },
+    {
+      "template": "plasmagun_p1_m1",
+      "field": "native_burst",
+      "scope": "RANGED",
+      "previous_status": "NOT_VERIFIED"
+    },
+    {
+      "template": "plasmagun_p1_m1",
+      "field": "mode_transition",
+      "scope": "RANGED",
+      "previous_status": "NOT_VERIFIED"
+    },
+    {
+      "template": "plasmagun_p1_m1",
+      "field": "special",
+      "scope": "RANGED",
+      "previous_status": "NOT_VERIFIED"
+    },
+    {
+      "template": "plasmagun_p1_m1",
+      "field": "resource_depletion",
+      "scope": "RANGED",
+      "previous_status": "NOT_VERIFIED"
+    },
+    {
+      "template": "plasmagun_p1_m1",
+      "field": "reload",
+      "scope": "RANGED",
+      "previous_status": "NOT_VERIFIED"
+    },
+    {
+      "template": "plasmagun_p1_m1",
+      "field": "hard_override",
+      "scope": "RANGED",
+      "previous_status": "NOT_VERIFIED"
+    },
+    {
+      "template": "plasmagun_p1_m1",
+      "field": "target_switch",
+      "scope": "RANGED",
+      "previous_status": "NOT_VERIFIED"
+    },
+    {
+      "template": "plasmagun_p1_m1",
+      "field": "side_rear",
+      "scope": "RANGED",
+      "previous_status": "NOT_VERIFIED"
+    },
+    {
+      "template": "plasmagun_p1_m1",
+      "field": "native_ray_lost",
+      "scope": "RANGED",
+      "previous_status": "NOT_VERIFIED"
+    },
+    {
+      "template": "plasmagun_p1_m1",
+      "field": "empty_ammo",
+      "scope": "RANGED",
+      "previous_status": "NOT_VERIFIED"
+    },
+    {
+      "template": "plasmagun_p1_m1",
+      "field": "trigger_disable",
+      "scope": "RANGED",
+      "previous_status": "NOT_VERIFIED"
+    },
+    {
+      "template": "plasmagun_p1_m2",
+      "field": "native_auto",
+      "scope": "RANGED",
+      "previous_status": "NOT_VERIFIED"
+    },
+    {
+      "template": "plasmagun_p1_m2",
+      "field": "native_single",
+      "scope": "RANGED",
+      "previous_status": "NOT_VERIFIED"
+    },
+    {
+      "template": "plasmagun_p1_m2",
+      "field": "native_burst",
+      "scope": "RANGED",
+      "previous_status": "NOT_VERIFIED"
+    },
+    {
+      "template": "plasmagun_p1_m2",
+      "field": "mode_transition",
+      "scope": "RANGED",
+      "previous_status": "NOT_VERIFIED"
+    },
+    {
+      "template": "plasmagun_p1_m2",
+      "field": "special",
+      "scope": "RANGED",
+      "previous_status": "NOT_VERIFIED"
+    },
+    {
+      "template": "plasmagun_p1_m2",
+      "field": "resource_depletion",
+      "scope": "RANGED",
+      "previous_status": "NOT_VERIFIED"
+    },
+    {
+      "template": "plasmagun_p1_m2",
+      "field": "reload",
+      "scope": "RANGED",
+      "previous_status": "NOT_VERIFIED"
+    },
+    {
+      "template": "plasmagun_p1_m2",
+      "field": "hard_override",
+      "scope": "RANGED",
+      "previous_status": "NOT_VERIFIED"
+    },
+    {
+      "template": "plasmagun_p1_m2",
+      "field": "target_switch",
+      "scope": "RANGED",
+      "previous_status": "NOT_VERIFIED"
+    },
+    {
+      "template": "plasmagun_p1_m2",
+      "field": "side_rear",
+      "scope": "RANGED",
+      "previous_status": "NOT_VERIFIED"
+    },
+    {
+      "template": "plasmagun_p1_m2",
+      "field": "native_ray_lost",
+      "scope": "RANGED",
+      "previous_status": "NOT_VERIFIED"
+    },
+    {
+      "template": "plasmagun_p1_m2",
+      "field": "empty_ammo",
+      "scope": "RANGED",
+      "previous_status": "NOT_VERIFIED"
+    },
+    {
+      "template": "plasmagun_p1_m2",
+      "field": "trigger_disable",
+      "scope": "RANGED",
+      "previous_status": "NOT_VERIFIED"
+    },
+    {
+      "template": "ogryn_rippergun_p1_m1",
+      "field": "mode_transition",
+      "scope": "RANGED",
+      "previous_status": "NOT_VERIFIED"
+    },
+    {
+      "template": "ogryn_rippergun_p1_m1",
+      "field": "special",
+      "scope": "RANGED",
+      "previous_status": "NOT_VERIFIED"
+    },
+    {
+      "template": "ogryn_rippergun_p1_m1",
+      "field": "target_switch",
+      "scope": "RANGED",
+      "previous_status": "NOT_VERIFIED"
+    },
+    {
+      "template": "ogryn_rippergun_p1_m1",
+      "field": "side_rear",
+      "scope": "RANGED",
+      "previous_status": "NOT_VERIFIED"
+    },
+    {
+      "template": "ogryn_rippergun_p1_m1",
+      "field": "native_generation",
+      "scope": "RANGED",
+      "previous_status": "NOT_VERIFIED"
+    },
+    {
+      "template": "ogryn_rippergun_p1_m2",
+      "field": "mode_transition",
+      "scope": "RANGED",
+      "previous_status": "NOT_VERIFIED"
+    },
+    {
+      "template": "ogryn_rippergun_p1_m2",
+      "field": "special",
+      "scope": "RANGED",
+      "previous_status": "NOT_VERIFIED"
+    },
+    {
+      "template": "ogryn_rippergun_p1_m2",
+      "field": "target_switch",
+      "scope": "RANGED",
+      "previous_status": "NOT_VERIFIED"
+    },
+    {
+      "template": "ogryn_rippergun_p1_m2",
+      "field": "side_rear",
+      "scope": "RANGED",
+      "previous_status": "NOT_VERIFIED"
+    },
+    {
+      "template": "ogryn_rippergun_p1_m2",
+      "field": "native_generation",
+      "scope": "RANGED",
+      "previous_status": "NOT_VERIFIED"
+    },
+    {
+      "template": "ogryn_rippergun_p1_m3",
+      "field": "mode_transition",
+      "scope": "RANGED",
+      "previous_status": "NOT_VERIFIED"
+    },
+    {
+      "template": "ogryn_rippergun_p1_m3",
+      "field": "special",
+      "scope": "RANGED",
+      "previous_status": "NOT_VERIFIED"
+    },
+    {
+      "template": "ogryn_rippergun_p1_m3",
+      "field": "target_switch",
+      "scope": "RANGED",
+      "previous_status": "NOT_VERIFIED"
+    },
+    {
+      "template": "ogryn_rippergun_p1_m3",
+      "field": "side_rear",
+      "scope": "RANGED",
+      "previous_status": "NOT_VERIFIED"
+    },
+    {
+      "template": "ogryn_rippergun_p1_m3",
+      "field": "native_generation",
+      "scope": "RANGED",
+      "previous_status": "NOT_VERIFIED"
+    },
+    {
+      "template": "ogryn_thumper_p1_m1",
+      "field": "mode_transition",
+      "scope": "RANGED",
+      "previous_status": "NOT_VERIFIED"
+    },
+    {
+      "template": "ogryn_thumper_p1_m1",
+      "field": "special",
+      "scope": "RANGED",
+      "previous_status": "NOT_VERIFIED"
+    },
+    {
+      "template": "ogryn_thumper_p1_m1",
+      "field": "target_switch",
+      "scope": "RANGED",
+      "previous_status": "NOT_VERIFIED"
+    },
+    {
+      "template": "ogryn_thumper_p1_m1",
+      "field": "side_rear",
+      "scope": "RANGED",
+      "previous_status": "NOT_VERIFIED"
+    },
+    {
+      "template": "ogryn_thumper_p1_m1",
+      "field": "native_generation",
+      "scope": "RANGED",
+      "previous_status": "NOT_VERIFIED"
+    },
+    {
+      "template": "ogryn_thumper_p1_m2",
+      "field": "mode_transition",
+      "scope": "RANGED",
+      "previous_status": "NOT_VERIFIED"
+    },
+    {
+      "template": "ogryn_thumper_p1_m2",
+      "field": "special",
+      "scope": "RANGED",
+      "previous_status": "NOT_VERIFIED"
+    },
+    {
+      "template": "ogryn_thumper_p1_m2",
+      "field": "target_switch",
+      "scope": "RANGED",
+      "previous_status": "NOT_VERIFIED"
+    },
+    {
+      "template": "ogryn_thumper_p1_m2",
+      "field": "side_rear",
+      "scope": "RANGED",
+      "previous_status": "NOT_VERIFIED"
+    },
+    {
+      "template": "ogryn_thumper_p1_m2",
+      "field": "native_generation",
+      "scope": "RANGED",
+      "previous_status": "NOT_VERIFIED"
+    },
+    {
+      "template": "ogryn_thumper_p1_m3",
+      "field": "mode_transition",
+      "scope": "RANGED",
+      "previous_status": "NOT_VERIFIED"
+    },
+    {
+      "template": "ogryn_thumper_p1_m3",
+      "field": "special",
+      "scope": "RANGED",
+      "previous_status": "NOT_VERIFIED"
+    },
+    {
+      "template": "ogryn_thumper_p1_m3",
+      "field": "target_switch",
+      "scope": "RANGED",
+      "previous_status": "NOT_VERIFIED"
+    },
+    {
+      "template": "ogryn_thumper_p1_m3",
+      "field": "side_rear",
+      "scope": "RANGED",
+      "previous_status": "NOT_VERIFIED"
+    },
+    {
+      "template": "ogryn_thumper_p1_m3",
+      "field": "native_generation",
+      "scope": "RANGED",
+      "previous_status": "NOT_VERIFIED"
+    },
+    {
+      "template": "shotgun_p1_m1",
+      "field": "mode_transition",
+      "scope": "RANGED",
+      "previous_status": "NOT_VERIFIED"
+    },
+    {
+      "template": "shotgun_p1_m1",
+      "field": "special",
+      "scope": "RANGED",
+      "previous_status": "NOT_VERIFIED"
+    },
+    {
+      "template": "shotgun_p1_m1",
+      "field": "target_switch",
+      "scope": "RANGED",
+      "previous_status": "NOT_VERIFIED"
+    },
+    {
+      "template": "shotgun_p1_m1",
+      "field": "side_rear",
+      "scope": "RANGED",
+      "previous_status": "NOT_VERIFIED"
+    },
+    {
+      "template": "shotgun_p1_m1",
+      "field": "native_generation",
+      "scope": "RANGED",
+      "previous_status": "NOT_VERIFIED"
+    },
+    {
+      "template": "shotgun_p1_m2",
+      "field": "mode_transition",
+      "scope": "RANGED",
+      "previous_status": "NOT_VERIFIED"
+    },
+    {
+      "template": "shotgun_p1_m2",
+      "field": "special",
+      "scope": "RANGED",
+      "previous_status": "PASS_CONTROLLED_VALUE_ONLY"
+    },
+    {
+      "template": "shotgun_p1_m2",
+      "field": "target_switch",
+      "scope": "RANGED",
+      "previous_status": "NOT_VERIFIED"
+    },
+    {
+      "template": "shotgun_p1_m2",
+      "field": "side_rear",
+      "scope": "RANGED",
+      "previous_status": "NOT_VERIFIED"
+    },
+    {
+      "template": "shotgun_p1_m2",
+      "field": "native_generation",
+      "scope": "RANGED",
+      "previous_status": "NOT_VERIFIED"
+    },
+    {
+      "template": "shotgun_p1_m3",
+      "field": "mode_transition",
+      "scope": "RANGED",
+      "previous_status": "NOT_VERIFIED"
+    },
+    {
+      "template": "shotgun_p1_m3",
+      "field": "special",
+      "scope": "RANGED",
+      "previous_status": "NOT_VERIFIED"
+    },
+    {
+      "template": "shotgun_p1_m3",
+      "field": "target_switch",
+      "scope": "RANGED",
+      "previous_status": "NOT_VERIFIED"
+    },
+    {
+      "template": "shotgun_p1_m3",
+      "field": "side_rear",
+      "scope": "RANGED",
+      "previous_status": "NOT_VERIFIED"
+    },
+    {
+      "template": "shotgun_p1_m3",
+      "field": "native_generation",
+      "scope": "RANGED",
+      "previous_status": "NOT_VERIFIED"
+    },
+    {
+      "template": "shotgun_p2_m1",
+      "field": "native_auto",
+      "scope": "RANGED",
+      "previous_status": "NOT_VERIFIED"
+    },
+    {
+      "template": "shotgun_p2_m1",
+      "field": "native_burst",
+      "scope": "RANGED",
+      "previous_status": "NOT_VERIFIED"
+    },
+    {
+      "template": "shotgun_p2_m1",
+      "field": "mode_transition",
+      "scope": "RANGED",
+      "previous_status": "NOT_VERIFIED"
+    },
+    {
+      "template": "shotgun_p2_m1",
+      "field": "target_switch",
+      "scope": "RANGED",
+      "previous_status": "NOT_VERIFIED"
+    },
+    {
+      "template": "shotgun_p2_m1",
+      "field": "side_rear",
+      "scope": "RANGED",
+      "previous_status": "NOT_VERIFIED"
+    },
+    {
+      "template": "shotgun_p2_m1",
+      "field": "native_generation",
+      "scope": "RANGED",
+      "previous_status": "NOT_VERIFIED"
+    },
+    {
+      "template": "shotgun_p2_m3",
+      "field": "native_auto",
+      "scope": "RANGED",
+      "previous_status": "NOT_VERIFIED"
+    },
+    {
+      "template": "shotgun_p2_m3",
+      "field": "native_burst",
+      "scope": "RANGED",
+      "previous_status": "NOT_VERIFIED"
+    },
+    {
+      "template": "shotgun_p2_m3",
+      "field": "mode_transition",
+      "scope": "RANGED",
+      "previous_status": "NOT_VERIFIED"
+    },
+    {
+      "template": "shotgun_p2_m3",
+      "field": "target_switch",
+      "scope": "RANGED",
+      "previous_status": "NOT_VERIFIED"
+    },
+    {
+      "template": "shotgun_p2_m3",
+      "field": "side_rear",
+      "scope": "RANGED",
+      "previous_status": "NOT_VERIFIED"
+    },
+    {
+      "template": "shotgun_p2_m3",
+      "field": "native_generation",
+      "scope": "RANGED",
+      "previous_status": "NOT_VERIFIED"
+    },
+    {
+      "template": "shotgun_p3_m1",
+      "field": "mode_transition",
+      "scope": "RANGED",
+      "previous_status": "NOT_VERIFIED"
+    },
+    {
+      "template": "shotgun_p3_m1",
+      "field": "special",
+      "scope": "RANGED",
+      "previous_status": "NOT_VERIFIED"
+    },
+    {
+      "template": "shotgun_p3_m1",
+      "field": "target_switch",
+      "scope": "RANGED",
+      "previous_status": "NOT_VERIFIED"
+    },
+    {
+      "template": "shotgun_p3_m1",
+      "field": "side_rear",
+      "scope": "RANGED",
+      "previous_status": "NOT_VERIFIED"
+    },
+    {
+      "template": "shotgun_p3_m1",
+      "field": "native_generation",
+      "scope": "RANGED",
+      "previous_status": "NOT_VERIFIED"
+    },
+    {
+      "template": "shotgun_p4_m1",
+      "field": "mode_transition",
+      "scope": "RANGED",
+      "previous_status": "NOT_VERIFIED"
+    },
+    {
+      "template": "shotgun_p4_m1",
+      "field": "special",
+      "scope": "RANGED",
+      "previous_status": "NOT_VERIFIED"
+    },
+    {
+      "template": "shotgun_p4_m1",
+      "field": "target_switch",
+      "scope": "RANGED",
+      "previous_status": "NOT_VERIFIED"
+    },
+    {
+      "template": "shotgun_p4_m1",
+      "field": "side_rear",
+      "scope": "RANGED",
+      "previous_status": "NOT_VERIFIED"
+    },
+    {
+      "template": "shotgun_p4_m1",
+      "field": "native_generation",
+      "scope": "RANGED",
+      "previous_status": "NOT_VERIFIED"
+    },
+    {
+      "template": "shotgun_p4_m2",
+      "field": "mode_transition",
+      "scope": "RANGED",
+      "previous_status": "NOT_VERIFIED"
+    },
+    {
+      "template": "shotgun_p4_m2",
+      "field": "special",
+      "scope": "RANGED",
+      "previous_status": "NOT_VERIFIED"
+    },
+    {
+      "template": "shotgun_p4_m2",
+      "field": "target_switch",
+      "scope": "RANGED",
+      "previous_status": "NOT_VERIFIED"
+    },
+    {
+      "template": "shotgun_p4_m2",
+      "field": "side_rear",
+      "scope": "RANGED",
+      "previous_status": "NOT_VERIFIED"
+    },
+    {
+      "template": "shotgun_p4_m2",
+      "field": "native_generation",
+      "scope": "RANGED",
+      "previous_status": "NOT_VERIFIED"
+    },
+    {
+      "template": "shotpistol_shield_p1_m1",
+      "field": "ads",
+      "scope": "RANGED",
+      "previous_status": "NOT_VERIFIED"
+    },
+    {
+      "template": "shotpistol_shield_p1_m1",
+      "field": "mode_transition",
+      "scope": "RANGED",
+      "previous_status": "NOT_VERIFIED"
+    },
+    {
+      "template": "shotpistol_shield_p1_m1",
+      "field": "special",
+      "scope": "RANGED",
+      "previous_status": "NOT_VERIFIED"
+    },
+    {
+      "template": "shotpistol_shield_p1_m1",
+      "field": "target_switch",
+      "scope": "RANGED",
+      "previous_status": "NOT_VERIFIED"
+    },
+    {
+      "template": "shotpistol_shield_p1_m1",
+      "field": "side_rear",
+      "scope": "RANGED",
+      "previous_status": "NOT_VERIFIED"
+    },
+    {
+      "template": "shotpistol_shield_p1_m1",
+      "field": "native_generation",
+      "scope": "RANGED",
+      "previous_status": "NOT_VERIFIED"
+    },
+    {
+      "template": "stubrevolver_p1_m1",
+      "field": "mode_transition",
+      "scope": "RANGED",
+      "previous_status": "NOT_VERIFIED"
+    },
+    {
+      "template": "stubrevolver_p1_m1",
+      "field": "special",
+      "scope": "RANGED",
+      "previous_status": "NOT_VERIFIED"
+    },
+    {
+      "template": "stubrevolver_p1_m1",
+      "field": "target_switch",
+      "scope": "RANGED",
+      "previous_status": "NOT_VERIFIED"
+    },
+    {
+      "template": "stubrevolver_p1_m1",
+      "field": "side_rear",
+      "scope": "RANGED",
+      "previous_status": "NOT_VERIFIED"
+    },
+    {
+      "template": "stubrevolver_p1_m1",
+      "field": "native_generation",
+      "scope": "RANGED",
+      "previous_status": "NOT_VERIFIED"
+    },
+    {
+      "template": "stubrevolver_p1_m2",
+      "field": "mode_transition",
+      "scope": "RANGED",
+      "previous_status": "NOT_VERIFIED"
+    },
+    {
+      "template": "stubrevolver_p1_m2",
+      "field": "special",
+      "scope": "RANGED",
+      "previous_status": "NOT_VERIFIED"
+    },
+    {
+      "template": "stubrevolver_p1_m2",
+      "field": "target_switch",
+      "scope": "RANGED",
+      "previous_status": "NOT_VERIFIED"
+    },
+    {
+      "template": "stubrevolver_p1_m2",
+      "field": "side_rear",
+      "scope": "RANGED",
+      "previous_status": "NOT_VERIFIED"
+    },
+    {
+      "template": "stubrevolver_p1_m2",
+      "field": "native_generation",
+      "scope": "RANGED",
+      "previous_status": "NOT_VERIFIED"
+    },
+    {
+      "template": "needlepistol_p1_m1",
+      "field": "native_auto",
+      "scope": "RANGED",
+      "previous_status": "NOT_VERIFIED"
+    },
+    {
+      "template": "needlepistol_p1_m1",
+      "field": "native_burst",
+      "scope": "RANGED",
+      "previous_status": "NOT_VERIFIED"
+    },
+    {
+      "template": "needlepistol_p1_m1",
+      "field": "mode_transition",
+      "scope": "RANGED",
+      "previous_status": "NOT_VERIFIED"
+    },
+    {
+      "template": "needlepistol_p1_m1",
+      "field": "special",
+      "scope": "RANGED",
+      "previous_status": "NOT_VERIFIED"
+    },
+    {
+      "template": "needlepistol_p1_m1",
+      "field": "target_switch",
+      "scope": "RANGED",
+      "previous_status": "NOT_VERIFIED"
+    },
+    {
+      "template": "needlepistol_p1_m1",
+      "field": "side_rear",
+      "scope": "RANGED",
+      "previous_status": "NOT_VERIFIED"
+    },
+    {
+      "template": "needlepistol_p1_m1",
+      "field": "native_generation",
+      "scope": "RANGED",
+      "previous_status": "NOT_VERIFIED"
+    },
+    {
+      "template": "needlepistol_p1_m2",
+      "field": "native_auto",
+      "scope": "RANGED",
+      "previous_status": "NOT_VERIFIED"
+    },
+    {
+      "template": "needlepistol_p1_m2",
+      "field": "native_burst",
+      "scope": "RANGED",
+      "previous_status": "NOT_VERIFIED"
+    },
+    {
+      "template": "needlepistol_p1_m2",
+      "field": "mode_transition",
+      "scope": "RANGED",
+      "previous_status": "NOT_VERIFIED"
+    },
+    {
+      "template": "needlepistol_p1_m2",
+      "field": "special",
+      "scope": "RANGED",
+      "previous_status": "NOT_VERIFIED"
+    },
+    {
+      "template": "needlepistol_p1_m2",
+      "field": "target_switch",
+      "scope": "RANGED",
+      "previous_status": "NOT_VERIFIED"
+    },
+    {
+      "template": "needlepistol_p1_m2",
+      "field": "side_rear",
+      "scope": "RANGED",
+      "previous_status": "NOT_VERIFIED"
+    },
+    {
+      "template": "needlepistol_p1_m2",
+      "field": "native_generation",
+      "scope": "RANGED",
+      "previous_status": "NOT_VERIFIED"
+    },
+    {
+      "template": "needlepistol_p1_m3",
+      "field": "native_auto",
+      "scope": "RANGED",
+      "previous_status": "NOT_VERIFIED"
+    },
+    {
+      "template": "needlepistol_p1_m3",
+      "field": "native_burst",
+      "scope": "RANGED",
+      "previous_status": "NOT_VERIFIED"
+    },
+    {
+      "template": "needlepistol_p1_m3",
+      "field": "mode_transition",
+      "scope": "RANGED",
+      "previous_status": "NOT_VERIFIED"
+    },
+    {
+      "template": "needlepistol_p1_m3",
+      "field": "special",
+      "scope": "RANGED",
+      "previous_status": "NOT_VERIFIED"
+    },
+    {
+      "template": "needlepistol_p1_m3",
+      "field": "resource_depletion",
+      "scope": "RANGED",
+      "previous_status": "NOT_VERIFIED"
+    },
+    {
+      "template": "needlepistol_p1_m3",
+      "field": "reload",
+      "scope": "RANGED",
+      "previous_status": "NOT_VERIFIED"
+    },
+    {
+      "template": "needlepistol_p1_m3",
+      "field": "hard_override",
+      "scope": "RANGED",
+      "previous_status": "NOT_VERIFIED"
+    },
+    {
+      "template": "needlepistol_p1_m3",
+      "field": "target_switch",
+      "scope": "RANGED",
+      "previous_status": "NOT_VERIFIED"
+    },
+    {
+      "template": "needlepistol_p1_m3",
+      "field": "side_rear",
+      "scope": "RANGED",
+      "previous_status": "NOT_VERIFIED"
+    },
+    {
+      "template": "needlepistol_p1_m3",
+      "field": "native_ray_lost",
+      "scope": "RANGED",
+      "previous_status": "PARTIAL_CONTROLLED_NATIVE_ACTION_ALREADY_SETTLED"
+    },
+    {
+      "template": "needlepistol_p1_m3",
+      "field": "empty_ammo",
+      "scope": "RANGED",
+      "previous_status": "NOT_VERIFIED"
+    },
+    {
+      "template": "needlepistol_p1_m3",
+      "field": "native_generation",
+      "scope": "RANGED",
+      "previous_status": "NOT_VERIFIED"
+    },
+    {
+      "template": "needlepistol_p1_m3",
+      "field": "trigger_disable",
+      "scope": "RANGED",
+      "previous_status": "PARTIAL_CONTROLLED_NATIVE_ACTION_ALREADY_SETTLED"
+    }
+  ]
+}

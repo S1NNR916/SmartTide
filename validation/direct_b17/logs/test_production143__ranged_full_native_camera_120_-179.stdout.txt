@@ -1,0 +1,1 @@
+ranged_full_native_camera_120_-179|PASS|angle=-179; fps=120; native_frames=30; front=true; shots=3; native_actions=1; terminal=true; owner=true; native_seen=true; error=0.0; rays=456; ammo=27; pending_target=true; exact_receipt=true; context=1; actual_action=action_shoot_hip; template=autogun_p1_m1

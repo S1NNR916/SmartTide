@@ -1,0 +1,5 @@
+native_matrix_melee_ogryn_powermaul_p1_m1_weapon_switch|PASS|owner=false; epoch=2; before_epoch=1; raw_held=false; final=false/false/false; native=action_left_light; reason=eligible; manual wield input passes; prior automatic windup cleared by intent epoch; equipment extension boundary
+NATIVE_AUDIT|native_matrix_melee_ogryn_powermaul_p1_m1_weapon_switch|Action.damage_template|28|0|
+NATIVE_AUDIT|native_matrix_melee_ogryn_powermaul_p1_m1_weapon_switch|Action.num_damage_templates|28|0|
+NATIVE_AUDIT|native_matrix_melee_ogryn_powermaul_p1_m1_weapon_switch|Action.power_level|28|0|
+NATIVE_AUDIT|native_matrix_melee_ogryn_powermaul_p1_m1_weapon_switch|SmartMelee._damage_type_for|8|0|

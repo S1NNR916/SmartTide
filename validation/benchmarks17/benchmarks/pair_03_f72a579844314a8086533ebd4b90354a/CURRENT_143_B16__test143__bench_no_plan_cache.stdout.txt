@@ -1,0 +1,1 @@
+bench_no_plan_cache|PASS|iterations=700; cpu_s=0.017613; max_call_ms=0.723; over3_ms=0; verified=700

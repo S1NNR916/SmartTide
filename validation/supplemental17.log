@@ -1,0 +1,16 @@
+CURRENT_143_B16 SMM 81
+CURRENT_143_B16 isolated_1 PASS
+CURRENT_143_B16 isolated_2 PASS
+CURRENT_143_B16 isolated_trace PASS
+CURRENT_143_B16 long_first PASS
+CURRENT_143_B16 after_ranged PASS
+CURRENT_143_B16 after_all PASS
+CURRENT_143_B16 reversed PASS
+CANDIDATE_143_B17 SMM 81
+CANDIDATE_143_B17 isolated_1 PASS
+CANDIDATE_143_B17 isolated_2 PASS
+CANDIDATE_143_B17 isolated_trace PASS
+CANDIDATE_143_B17 long_first PASS
+CANDIDATE_143_B17 after_ranged PASS
+
+B16 complete; redundant sequential candidate run stopped in favor of complete independent candidate execution (see supplemental_candidate17.log).

@@ -1,0 +1,1 @@
+melee_frontier_invalid_nearer_rejected|PASS|invalid nearer rejected by actual geometry; selected_legal=true

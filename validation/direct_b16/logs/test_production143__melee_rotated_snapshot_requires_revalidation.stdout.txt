@@ -1,0 +1,1 @@
+melee_rotated_snapshot_requires_revalidation|PASS|old native contact snapshot invalidated after actual movement

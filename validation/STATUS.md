@@ -1,0 +1,119 @@
+# B17 - PARTIAL / NOT RELEASE APPROVED
+
+Actual final-byte B16/B17 direct comparison. Full release not achieved.
+
+```json
+{
+  "build": "R9_SMM_143_FIX_B17",
+  "B16_archive_sha256": "c608e4ab491d732b00314c4a010f839f92ad6b99c1f1a78bc654dfc6b8fc7f01",
+  "B16_validation_sha256": "fc54bc0ae304dea3f3273c8563f2d6c2addeeceeccf01e5d990a9c89404d2aa7",
+  "B17_archive_sha256": "61e7b391dff972f6aec025efa3874cfbd64d73d4bcf90d224ee132ad112cac7e",
+  "source_sha256": "8a013dd81c97e1242b9990436fc251076641a55968c91c08dff700e6cc495bd0",
+  "common_harness_sha256": "ed980d22315afcb0986693299b97d259c20a1f42cce02eea3de47fc659197a24",
+  "B16_run_id": "3e2b50b1e19a432e89d2372de4ccae20",
+  "B17_run_id": "df10c5d5fa364e4ab8c841c1a19fbee4",
+  "raw_executions_per_role": 3500,
+  "B16_raw_counts": {
+    "PASS": 3400,
+    "NOT_VERIFIED": 94,
+    "NOT_APPLICABLE": 6
+  },
+  "B17_raw_counts": {
+    "PASS": 3406,
+    "NOT_VERIFIED": 88,
+    "NOT_APPLICABLE": 6
+  },
+  "canonical_counts": {
+    "PASS": 3406,
+    "NOT_APPLICABLE": 278,
+    "NOT_VERIFIED": 32
+  },
+  "source_only_rows": 216,
+  "previous_PASS_preserved": 3379,
+  "previous_PASS_required": 3379,
+  "previous_49_resolved": 10,
+  "B16_1_FAIL_resolved": 1,
+  "B16_other_NV_PASS_resolved": 4,
+  "new_cases": {
+    "PASS": 12
+  },
+  "previous_canonical_execution_PASS_resolved": 15,
+  "previous_canonical_source_absence_resolved": 7,
+  "production_files_changed": 3,
+  "production_lines_added": 58,
+  "production_lines_removed": 4,
+  "staff_adaptive": {
+    "PASS": 23,
+    "NOT_ATTEMPTED": 20,
+    "NOT_VERIFIED": 1
+  },
+  "staff_full_charge_pass": 4,
+  "staff_lmb_conflict": {
+    "PASS": 12
+  },
+  "fg_inventory_rows": 56,
+  "fg_full_route_executions": 0,
+  "fg_contract_pass": 4,
+  "melee_offensive_wait_pass": 71,
+  "matrix_counts": {
+    "MELEE": {
+      "PASS_CONTROLLED_FIXTURE": 1800,
+      "NOT_APPLICABLE": 38,
+      "PASS_CONTROLLED_NATIVE_LUA": 8
+    },
+    "RANGED": {
+      "PASS_CONTROLLED_NATIVE_LUA": 1076,
+      "NOT_APPLICABLE": 240,
+      "PASS_FULL_CORE_INTEGRATION": 102,
+      "NOT_VERIFIED": 142
+    }
+  },
+  "previous_170_fields_resolved": 28,
+  "previous_15_melee_fields_resolved": 15,
+  "previous_155_ranged_fields_resolved": 13,
+  "previous_54_canonical_resolved": 22,
+  "native_mode_identities": 137,
+  "previous_native_mode_identities_preserved": 136,
+  "source_absence_proofs": 254,
+  "direct_benchmarks": 340,
+  "direct_comparable": 31,
+  "direct_mismatches": [
+    "bench_full_build_plan",
+    "bench_full_update_plan",
+    "bench_native_decision_plan"
+  ],
+  "controlled_equal_work": 40,
+  "profile_runs_pass": 10,
+  "profile_runs_total": 10,
+  "full_hot_path_profiling": "INCOMPLETE",
+  "smartmatchmaking_pass": 81,
+  "historical_replay_pass": 40,
+  "determinism_pass": 7,
+  "native_helper_calls": 193697,
+  "native_helper_exceptions": 0,
+  "required_gate": "11/19",
+  "release_gate": "NOT APPROVED",
+  "release_gate_exit": 1,
+  "camera_gate": "236/242",
+  "guard_special_gate": "86/87 (prior scope re-executed; special_native_high_value NOT_VERIFIED)",
+  "full_melee_lifecycle_mk": "71/71",
+  "full_ordinary_ranged_lifecycle_mk": "NOT_VERIFIED_COMPLETE",
+  "common_target_owner": "9/9 exact required native cases freshly executed",
+  "continuous_terminal": "147/147 exact required native cases freshly executed",
+  "cache_budget": "22/22 exact required native cases freshly executed",
+  "melee_primary_updated_contract": "PARTIAL: 71/71 offensive wait, remaining per-template input matrix incomplete",
+  "finish_lifecycle": "PARTIAL",
+  "dodge_lifecycle": "PARTIAL",
+  "melee_trigger_priority": "PARTIAL",
+  "ranged_trigger_priority": "PARTIAL: Staff conflict cases executed; generic arbitration not implemented",
+  "ranged_manual_fallback": "NOT_VERIFIED_UPDATED_CONTRACT",
+  "previous_9_open_gate_items_completed": 1,
+  "previous_9_open_gate_items_partial": 8,
+  "previous_9_open_gate_items_not_attempted": 0,
+  "previous_adaptive_cases_resolved": 12,
+  "new_regressions": 0,
+  "measurement_note": "Benchmarks executed after direct regression and before supplemental determinism/profiling. Equal-work clock is not production deadline behavior."
+}
+```
+
+No actual engine damage/hit is asserted. F/G controlled contract cases do not establish native release. Voidblast native marker/timeout corrected. Inferno conditional full-charge forecast and stream accounting tested. No B17 F/G or generic ranged arbitration change. All unresolved offline scopes remain explicitly open.

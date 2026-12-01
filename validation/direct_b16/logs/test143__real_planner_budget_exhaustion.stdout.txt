@@ -1,0 +1,1 @@
+real_planner_budget_exhaustion|PASS|clock_injected_at_os_boundary=true; plan=nil; reason=planner-budget-cooperative-stop; clock_calls=7

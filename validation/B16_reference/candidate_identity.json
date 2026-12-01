@@ -1,0 +1,33 @@
+{
+  "archive_sha256": "c608e4ab491d732b00314c4a010f839f92ad6b99c1f1a78bc654dfc6b8fc7f01",
+  "source_sha256": "e41206b487a7fe083f008d0530a4477b3eb8e011695f7e30541a3acf7c633dfc",
+  "build": "R9_SMM_143_FIX_B16",
+  "path": "/mnt/data/MODPACK_HOTFIX146_27_SMARTFAMILY_NEXT68.1_R9_SMM_143_FIX_B16_FULL_INSTALL.zip",
+  "files": 1150,
+  "production": [
+    {
+      "path": "mods/SmartAbilities/scripts/mods/SmartAbilities/SmartAbilitiesActionCoordinator.lua",
+      "added": 49,
+      "removed": 8,
+      "net": 41
+    },
+    {
+      "path": "mods/SmartCombatCore/scripts/mods/SmartCombatCore/SmartCombatInputAndLifecycle_02.lua",
+      "added": 28,
+      "removed": 8,
+      "net": 20
+    },
+    {
+      "path": "mods/SmartCombatCore/scripts/mods/SmartCombatCore/SmartCombatMeleeContractsNext6.lua",
+      "added": 20,
+      "removed": 5,
+      "net": 15
+    },
+    {
+      "path": "mods/SmartMelee/scripts/mods/SmartMelee/SmartMeleeTrigger.lua",
+      "added": 11,
+      "removed": 1,
+      "net": 10
+    }
+  ]
+}

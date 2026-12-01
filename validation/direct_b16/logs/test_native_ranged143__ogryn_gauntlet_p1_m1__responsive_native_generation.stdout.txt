@@ -1,0 +1,1 @@
+CONTROLLER|ogryn_gauntlet_p1_m1|responsive_native_generation|PASS|old_context=2; old_start=10.333333333333; owner_at_change=SETTLED; native_cancel=stunned; old_settled=true; new_context=3; new_start=10.383333333333; fresh_ack=true; terminal=new_interrupting_action; stale_primary=false

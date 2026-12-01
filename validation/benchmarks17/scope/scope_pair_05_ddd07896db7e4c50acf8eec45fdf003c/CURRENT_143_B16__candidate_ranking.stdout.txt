@@ -1,0 +1,1 @@
+candidate_ranking|PASS|iterations=20000; verified=20000; cpu_s=0.019175000; max_call_ms=0.403000; warmup=1000; rays=0; scope=controlled_production_function

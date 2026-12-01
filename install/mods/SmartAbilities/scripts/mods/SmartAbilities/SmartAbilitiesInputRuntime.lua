@@ -1,0 +1,297 @@
+-- NEXT26: final native admission, input commit and post-commit observation.
+-- Extracted without changing the NEXT25 body: LuaJIT/Lua 5.1 allow at most
+-- 60 upvalues per closure. This module has no hook, clock or input owner.
+local M = {}
+function M.bind(d)
+    local bridge_observe146=d.bridge_observe146
+    local effect73_open=d.effect73_open
+    local grenade_cancel25=d.grenade_cancel25
+    local h=d.h
+    local Input144=d.Input144
+    local finish=d.finish
+    local P=d.P
+    local native_now_next21=d.native_now_next21
+    local bridge_emit146=d.bridge_emit146
+    local native_admission24=d.native_admission24
+    local ext=d.ext
+    local comp=d.comp
+    local native_component_field=d.native_component_field
+    local finite=d.finite
+    local call=d.call
+    local capture_native24=d.capture_native24
+    local mod=d.mod
+    local ability_reach143=d.ability_reach143
+    local bump=d.bump
+    local ability_61=d.ability_61
+    local option=d.option
+    local claw_trace=d.claw_trace
+    return function(tx,out,s,ctx,ws,cache,lookup,index,now,attack,block,a,input_phase25,grenade_phase25,own,next_name,bridge_detail24)
+        -- This is the observation frame. Do not defer these timestamps to
+        -- finish() where a later cancel/recovery would misdate the evidence.
+        bridge_observe146(tx,now)
+        -- Open the evidence window as soon as the native action is seen;
+        -- a quick projectile hit may precede transaction finalization.
+        effect73_open(tx,now)
+        if out.done then
+            local cancelled25=grenade_cancel25(tx,out,s,ctx,ws,cache,lookup,index,now,attack,block)
+            if cancelled25~=nil then return cancelled25 end
+            local released={}
+            for key,value in pairs(out.inputs or {}) do
+                if value==false and h.cache_get(cache,lookup,key,index)~=true then released[key]=false end
+            end
+            Input144.commit(released,cache,lookup,index,h.cache_get,h.cache_set)
+            finish(tx, out, now); return false
+        end
+        -- HOTFIX144: first stage the complete native input pulse. Never send
+        -- G equip if its required next LMB/RMB cannot be represented in the
+        -- same fixed-frame schema; never strand one half of a multi-key pulse.
+        local staged={}
+        for key,value in pairs(out.inputs or {}) do
+            local real_held = (key == "action_one_hold" and attack)
+                or (key == "action_two_hold" and block)
+            local real_edge = (key == "action_one_pressed" or key == "action_two_pressed")
+                and h.cache_get(cache,lookup,key,index)==true
+            local preserve = (value==false and real_held) or
+                (value==true and real_edge)
+            if not preserve then staged[key]=value end
+        end
+        -- Geometry and policy can take time while the native handler changes.
+        -- Only a fresh positive native result at this commit may issue F/G or
+        -- the verified pocketable wield. Advisory parallel compatibility is
+        -- not permission to turn UNKNOWN into an accepted activation.
+        local activation24=P.activation_input24(tx.def,a)
+        local commit_fixed24=native_now_next21()
+        if activation24 and staged[activation24]==true then
+            if tx.def.throwable and bridge_detail24 then bridge_emit146("G_REQUESTED",tx,now) end
+            if bridge_detail24 then bridge_emit146("INPUT_REQUESTED",tx,now) end
+            local ae46=ext(ctx.unit,"ability_system")
+            local admitted24,why24=native_admission24(ctx,tx.def,a,
+                ae46,ext(ctx.unit,"weapon_system"),commit_fixed24)
+            if admitted24==true then
+                local slot48=tx.def.slot
+                local id48=call(ae46,"ability_name",slot48)
+                local pool48=call(ae46,"get_target_ability_resource_pool",slot48)
+                if id48~=tx.id or type(pool48)~="string" or not a or a.pool~=pool48 then
+                    admitted24=false;why24="native-ability-context-changed48"
+                elseif slot48~="pocketable_ability" and call(ae46,"can_use_ability",slot48)~=true then
+                    admitted24=false;why24="native-ability-not-ready48"
+                elseif tx.def.throwable or tx.def.kind=='item_assail'
+                    or finite(a.max_charges) and a.max_charges>0 then
+                    local remaining=call(ae46,"remaining_ability_charges",pool48)
+                    if not finite(remaining) or remaining<1 then
+                        admitted24=false;why24="native-charge-readback46"
+                    end
+                end
+            end
+            tx._sa_admission24=admitted24==true and "ACCEPTED" or admitted24==false and "DENIED" or "UNKNOWN"
+            tx._sa_admission_reason24=why24
+            if admitted24~=true then
+                if bridge_detail24 then bridge_emit146("INPUT_REJECTED",tx,now) end
+                finish(tx,{why="native-commit-not-admitted24",restore=false},now)
+                return false
+            end
+        end
+        -- NEXT25: equipping G and issuing its weapon input are separate
+        -- admissions. Recheck the exact native aim/release at the last write,
+        -- after geometry, rather than relying on an earlier positive result.
+        local grenade_input25,grenade_raw25,grenade_release25
+        if grenade_phase25=="wield" then
+            local overhand25=tx.throw_mode=="overhand"
+            grenade_raw25=overhand25 and "action_one_pressed" or "action_two_hold"
+            if staged[grenade_raw25]==true then
+                grenade_input25=overhand25 and "aim_hold" or "short_hand_aim_hold"
+            end
+        elseif grenade_phase25=="aim" then
+            local overhand25=tx.throw_mode=="overhand"
+            grenade_raw25=overhand25 and "action_one_hold" or "action_one_pressed"
+            if (overhand25 and staged[grenade_raw25]==false)
+                or (not overhand25 and staged[grenade_raw25]==true) then
+                grenade_input25=overhand25 and "aim_released" or "short_hand_throw"
+                grenade_release25=true
+            end
+        end
+        if grenade_input25 then
+            local component25=comp(ctx.unit,"weapon_action")
+            local current_template25=native_component_field(component25,"template_name")
+            local weapon25=ext(ctx.unit,"weapon_system")
+            local admitted25=finite(commit_fixed24) and current_template25==tx.def.weapon
+                and call(weapon25,"action_input_is_currently_valid","weapon_action",
+                    grenade_input25,grenade_raw25,commit_fixed24)
+            if admitted25~=true then
+                tx._sa_admission24=admitted25==false and "DENIED" or "UNKNOWN"
+                tx._sa_admission_reason24="native-grenade-stage-not-admitted25"
+                if bridge_detail24 then bridge_emit146("INPUT_REJECTED",tx,now) end
+                local rejected25={why="native-grenade-stage-not-admitted25",restore=own,completed=false}
+                local cancelled25=grenade_cancel25(tx,rejected25,s,ctx,ws,cache,lookup,index,now,attack,block)
+                if cancelled25~=nil then return cancelled25 end
+                finish(tx,rejected25,now)
+                return false
+            end
+        end
+        -- Item G starts/releases are weapon actions, not another G equip.
+        -- The early observation may have become stale during geometry. Check
+        -- only a new native edge here; an ongoing channel HOLD is not a new
+        -- root action and must retain its existing continuation contract.
+        local item_input25,item_raw25
+        if input_phase25=="item-wield" then
+            if tx.def.kind=="item_missile" and staged.action_one_pressed==true then
+                item_input25,item_raw25="shoot_charge","action_one_pressed"
+            elseif tx.def.kind=="item_brain" and staged.action_one_hold==true then
+                item_input25,item_raw25=next_name,"action_one_hold"
+            elseif tx.def.kind=="item_chain" then
+                if tx.strategy=="smite_light" and staged.action_one_pressed==true then
+                    item_input25,item_raw25="shoot_light_pressed","action_one_pressed"
+                elseif tx.strategy~="smite_light" and staged.action_two_hold==true then
+                    item_input25,item_raw25="charge_heavy","action_two_hold"
+                end
+            end
+        elseif input_phase25=="item-charge" then
+            if tx.def.kind=="item_missile" and staged.action_one_hold==false then
+                item_input25,item_raw25="shoot_charge_released","action_one_hold"
+            elseif tx.def.kind=="item_chain" and staged.action_one_pressed==true then
+                item_input25,item_raw25="shoot_heavy_hold","action_one_pressed"
+            end
+        end
+        if item_input25 then
+            local component25=comp(ctx.unit,"weapon_action")
+            local current_template25=native_component_field(component25,"template_name")
+            local weapon25=ext(ctx.unit,"weapon_system")
+            local admitted25=finite(commit_fixed24) and current_template25==tx.def.weapon
+                and call(weapon25,"action_input_is_currently_valid","weapon_action",
+                    item_input25,item_raw25,commit_fixed24)
+            if admitted25~=true then
+                tx._sa_admission24=admitted25==false and "DENIED" or "UNKNOWN"
+                tx._sa_admission_reason24="native-item-stage-not-admitted25"
+                if bridge_detail24 then bridge_emit146("INPUT_REJECTED",tx,now) end
+                finish(tx,{why="native-item-stage-not-admitted25",restore=false,completed=false},now)
+                return false
+            end
+        end
+        local native_stamp24
+        if not tx._sa_native_stamp24 then
+            for key,value in pairs(staged) do
+                if value==true and (key==activation24 or key=="action_one_pressed" or key=="action_two_pressed") then
+                    native_stamp24=capture_native24(tx,ctx,a,ws,commit_fixed24)
+                    break
+                end
+            end
+        end
+        local commit_clock24=mod.smart_time
+        if (tx.input_epoch24~=nil and tx.input_epoch24~=(mod._intent_epoch or 0))
+            or (tx.clock_generation24~=nil and commit_clock24
+                and tx.clock_generation24~=commit_clock24:generation())
+            or (tx.simulation_generation24~=nil and commit_clock24
+                and tx.simulation_generation24~=commit_clock24:simulation_generation()) then
+            finish(tx,{why="commit-context-changed24",restore=false},now)
+            return false
+        end
+        local committed,commit_reason=Input144.commit(staged,cache,lookup,index,
+            h.cache_get,h.cache_set)
+        if not committed then
+            tx._sa_admission24="DENIED";tx._sa_admission_reason24=commit_reason
+            if bridge_detail24 then bridge_emit146("INPUT_REJECTED",tx,now) end
+            local refused25={why="input-transaction-"..tostring(commit_reason),
+                restore=false,completed=false}
+            local cancelled25=grenade_cancel25(tx,refused25,s,ctx,ws,cache,lookup,index,now,attack,block)
+            if cancelled25~=nil then return cancelled25 end
+            finish(tx,refused25,now)
+            return false
+        end
+        if native_stamp24 then tx._sa_native_stamp24=native_stamp24 end
+        if tx.def.throwable then
+            if staged[activation24]==true and bridge_detail24 then
+                bridge_emit146("G_EQUIP_ACCEPTED",tx,now)
+            end
+            if grenade_release25 then
+                tx.throw_release_fixed25=commit_fixed24
+                if bridge_detail24 then bridge_emit146("G_THROW_INPUT_ACCEPTED",tx,now) end
+            end
+        end
+        for key, value in pairs(out.inputs or {}) do
+            local preserve_physical = staged[key]==nil
+            if not preserve_physical and
+                (key=="action_one_pressed" or key=="action_two_pressed"
+                or key=="action_one_hold" or key=="action_two_hold"
+                or key=="combat_ability_pressed" or key=="combat_ability_hold"
+                or key=="grenade_ability_pressed" or key=="grenade_ability_hold") then
+                -- Key/value changes are logged once per native transaction,
+                -- not on every hold frame. Distinguishes equip-only G from
+                -- the required follow-up LMB/PPM/hold/release sequence.
+                tx._sa144_logged_keys=tx._sa144_logged_keys or {}
+                tx._sa144_logged_count=tx._sa144_logged_count or 0
+                local label=key..":"..tostring(value)
+                if not tx._sa144_logged_keys[label] and tx._sa144_logged_count<16 then
+                    tx._sa144_logged_keys[label]=true
+                    tx._sa144_logged_count=tx._sa144_logged_count+1
+                    if tx._sa144_txid then
+                        mod:info("SMARTTX144 tx=%d event=key id=%s key=%s value=%s phase=%s t=%.3f",
+                            tx._sa144_txid,tostring(tx.id),key,tostring(value),
+                            tostring(tx.phase),now)
+                    end
+                end
+            end
+            if not preserve_physical and value == true
+                and (key == "combat_ability_pressed" or key == "grenade_ability_pressed"
+                    or key == "action_one_pressed" or key == "action_two_pressed" or key == activation24) then
+                tx._sa_input_issued = true
+                if not tx._sa143_input_recorded then
+                    bridge_emit146('NATIVE_INPUT_COMMITTED',tx,now)
+                    tx._sa143_input_recorded=true
+                    local r=ability_reach143(tx.id)
+                    if r then r.input_committed=r.input_committed+1 end
+                    if tx._sa144_txid then
+                        mod:info("SMARTTX144 tx=%d event=input id=%s key=%s t=%.3f",
+                            tx._sa144_txid,tostring(tx.id),tostring(key),now)
+                    end
+                end
+            end
+            if key == "action_one_pressed" then bump("throw_edges") end
+            if key == "grenade_ability_pressed" and tx.def.slot == "grenade_ability"
+                and tx.def.class == "psyker" and tx.manual_wielded ~= true then
+                tx.equip_requested = true
+                bump("psyker_auto_g_equip25")
+            end
+            if key == "combat_ability_pressed" or key == "grenade_ability_pressed" then
+                bump("ability_edges")
+                if value == true then
+                    ability_61(tx.id, key == "combat_ability_pressed" and "f_input_edge" or "g_input_edge")
+                end
+            end
+            if key=="combat_ability_pressed" and tx.id=="cryptic_chordclaw" then
+                tx._claw_edge_issued=true
+                mod._sa_claw_auto_issued_t=now
+                if mod._sa_claw_focus and mod._sa_claw_focus.tx==tx then
+                    local v=mod._sa_claw_focus
+                    v.stage="strike"
+                    v.issued_at=now
+                    v.source="auto"
+                    v.last_out_yaw,v.last_out_pitch=v.yaw,v.pitch
+                    -- No timer-based success or lease completion: Claw142.observe
+                    -- follows the real weapon action until native unwield/abort.
+                end
+                if option("smart_claw_telemetry",true) then
+                    local rec=mod._threat_cache and mod._threat_cache[tx.target]
+                    claw_trace:start(now,"auto",tx.target,
+                        mod._sa_claw_focus and mod._sa_claw_focus.boss or false,
+                        tx._claw_zone)
+                    claw_trace:describe(rec and rec.name or "native-target-unconfirmed")
+                end
+            end
+        end
+        -- ONE frame only: let the native Chordclaw F edge take priority over
+        -- delegated SmartMelee LMB. Never release manual RMB, disable melee,
+        -- or keep LMB suppressed throughout the heavy-attack animation.
+        if tx.id == "cryptic_chordclaw" and s.smart_melee_lmb
+            and out.inputs.combat_ability_pressed == true then
+            local yielded = false
+            for _, key in ipairs({ "action_one_pressed", "action_one_hold" }) do
+                if lookup[key] then
+                    yielded = h.cache_set(cache, lookup, key, index, false) or yielded
+                end
+            end
+            if yielded then bump("claw_lmb_yield") end
+        end
+        return out.owns == true
+    end
+end
+return M

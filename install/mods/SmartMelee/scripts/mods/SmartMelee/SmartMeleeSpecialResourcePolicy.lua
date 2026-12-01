@@ -1,0 +1,313 @@
+-- Responsibility: Finite charges, primer value, prefer special under explicit resource constraints
+-- Smart Family v4.7.10.47; refactored from original solver part 10, subpart 6 (order preserved).
+return function(shared)
+    local _ENV = shared
+    if setfenv then setfenv(1, shared) end
+    function mod._sms.arc_activation_charge_policy(ctx, marginal)
+        if not mod._sms.is_arc_maul_template(ctx) then return true, 0, 0, false end
+        -- Refuse unknown/nonfinite charges, disabled special slots and an
+        -- unreachable primary. Nearby 360-degree scene members are NOT proof
+        -- that the equipped weapon can reach the selected target.
+        local raw_required=tonumber(ctx and ctx.special_charge_required)
+        local raw_charges=tonumber(ctx and ctx.special_charges)
+        if not ctx or not ctx.status or ctx.status.reachable~=true
+            or ctx.special_ready==false
+            or not raw_charges or raw_charges~=raw_charges
+            or raw_charges==math.huge or raw_charges==-math.huge
+            or raw_charges<0
+            or (raw_required and (raw_required~=raw_required
+                or raw_required==math.huge or raw_required==-math.huge
+                or raw_required<=0)) then
+            return false,0,0,false
+        end
+        local required=math.max(1,raw_required or 5)
+        local charges=raw_charges
+        local units=math.floor(charges / required + 1e-9)
+        local scene = ctx and ctx.scene or {}
+        local groups = tonumber(scene.tight_count) or tonumber(ctx and ctx.cluster) or 0
+        local electro = tonumber(scene.electrocuted) or 0
+        local critical = ctx and (ctx.monster or ctx.captain_like or ctx.hard_armor or ctx.disabler)
+            or (tonumber(scene.boss) or 0) > 0 or (tonumber(scene.shield) or 0) > 0
+        local prime_chain = electro >= 2 and groups >= 2
+        local target_units = (critical or prime_chain) and 1 or (groups >= 3 and 2 or 3)
+        local probe = marginal and marginal.probe or nil
+        local normal_hits = probe and tonumber(probe.normal_hits) or nil
+        local powered_hits = probe and tonumber(probe.powered_hits) or nil
+        local decisive = (tonumber(marginal and marginal.safety_gain) or 0) > 0
+            or (ctx and ctx.disabler and (tonumber(marginal and marginal.breakpoint_gain) or 0) > 0)
+            or (normal_hits and powered_hits and powered_hits < normal_hits
+                and (powered_hits == 1 and normal_hits <= 4 or normal_hits <= 3))
+        if decisive then target_units = 1 end
+        local cooldown = tonumber(mod._smart_melee_arc_cooldown_t) or 0
+        local now = tonumber(ctx and ctx.now) or _now()
+        -- Never block real attacks to energise without a fresh, aimable target.
+        -- The scene counter covers the 360-degree combat bubble; a missing target
+        -- makes the preparation transaction inapplicable, not an LMB replacement.
+        local has_target = ctx.status.unit ~= nil and ctx.status.reachable==true
+        local in_combat = (tonumber(scene.count) or 0) > 0
+        local ready = now >= cooldown and has_target and in_combat
+        return units >= target_units and ready, units, target_units, decisive
+    end
+
+    function mod._sms.direct_primer_special_marginal(actions, current_action, edge, ctx)
+        local target = edge and actions and actions[edge.action_name] or nil
+        if type(target) ~= "table" or not mod._sms.is_shock_maul_direct_special(target, edge, ctx) then
+            return { useful = false, score = 0 }
+        end
+        local special_value, sf = mod._sms.attack_utility(target, true, ctx)
+        local normal_value, normal_attack = mod._sms.frontier_value(actions, current_action, false, ctx)
+        special_value = tonumber(special_value) or -math.huge
+        normal_value = tonumber(normal_value) or -math.huge
+        local utility_gain = (special_value > -math.huge and normal_value > -math.huge) and (special_value - normal_value) or 0
+        local control = (tonumber(sf and sf.impact) or 0) + (tonumber(sf and sf.stagger) or 0) * 2
+        local attack = tonumber(sf and sf.attack) or 0
+        local attack_ratio = normal_attack and normal_attack > 0 and attack / normal_attack or 1
+        local pressure = ctx and (ctx.incoming_horde or (tonumber(ctx.melee_pressure) or 0) >= 2)
+        local hard = ctx and (ctx.high or ctx.monster or ctx.hard_armor)
+        local captain = ctx and ctx.captain_like == true
+        local monster = ctx and ctx.monster == true
+        local electrocuted = ctx and ctx.target_electrocuted == true
+        local armor = string.lower(tostring(ctx and ctx.armor_type or ""))
+        local shield = string.find(armor, "void_shield", 1, true) ~= nil
+        local crowd = math.max(0, (tonumber(ctx and ctx.cluster) or 0) - 1)
+        local p1 = mod._sms.is_shock_maul_p1_template(ctx)
+        local rager_prime137, rager_why137 = false, 'not-rager'
+        if p1 and mod._sms.contact_threat137 then
+            rager_prime137, rager_why137 = mod._sms.contact_threat137.maul_prime(ctx)
+        end
+        local p2 = mod._sms.is_shock_maul_p2_template(ctx)
+
+        local score = math.max(0, utility_gain)
+        local useful = false
+        local policy = p1 and "p1-sticky" or (p2 and "p2-primer" or "shock")
+
+        if p1 then
+            -- Agni p1 is itself a sticky multi-tick special (five weapon-special damage instances in
+            -- the live template). It is expensive in animation time, so reserve it for durable bodies.
+            if captain or monster or shield then score = score + 4.5 end
+            if hard then score = score + math.max(0, attack_ratio - 0.80) * 1.0 + math.min(1.5, control * 0.06) end
+            if rager_prime137 then score = score + 2.10 end
+            useful = captain or monster or shield
+                or (hard and (utility_gain >= 0.10 or attack_ratio >= 0.92 or control >= 3.0))
+                or (ctx and ctx.high and control >= 3.2 and attack_ratio >= 0.95)
+                or (electrocuted and (hard or (ctx and ctx.high)))
+                or rager_prime137
+        else
+            -- Arbites p2 lowers ordinary hit Damage/Cleave but its primer applies a much stronger
+            -- stun/DoT when the target is already Electrocuted. Use the basic primer on bosses as
+            -- well, but do not spam it into unprimed trash.
+            if captain or monster or shield then score = score + 4.0 end
+            if electrocuted then score = score + (hard and 3.0 or 1.25) end
+            if hard then score = score + math.max(0, attack_ratio - 0.85) * 0.7 + math.min(1.5, control * 0.07) end
+            if pressure then score = score + math.min(1.8, control * 0.09) end
+            if crowd > 0 then score = score + math.min(1.2, crowd * 0.30) end
+            useful = captain or monster or shield
+                or (electrocuted and (hard or pressure or crowd >= 1))
+                or (hard and control >= 3.0)
+                or (ctx and ctx.high and control >= 3.2)
+                or (pressure and control >= 4.0 and crowd >= 1)
+                or (crowd >= 2 and control >= 3.0)
+        end
+
+        return { useful = useful, score = math.min(6.5, score), utility_gain = utility_gain,
+            control = control, attack_ratio = attack_ratio, electrocuted = electrocuted,
+            captain = captain, monster = monster, shield = shield, policy = policy,
+            rager_prime137 = rager_prime137, rager_reason137 = rager_why137 }
+    end
+
+    -- Native powered attack lane (Power Sword p3). Exact damage is sampled only here at the root,
+    -- at the same 0.5s throttle as breakpoint probing; recursive search remains allocation-light.
+    function mod._sms.preferred_special_attack_edge(actions, action_name, ctx)
+        if not ctx or ctx.suppress_special or ctx.force_normal_attack then return nil end
+        if ctx.special_ready == false and ctx.special_lane_committed ~= true then return nil end
+        local edges = mod._sms.decision_edges(actions, action_name)
+        local best_edge, best_value, best_features = nil, -math.huge, nil
+        local p3 = mod._sms.is_mechanicus_power_sword_template(ctx)
+        local scene = ctx.scene or {}
+        local durable = ctx.monster or ctx.captain_like or ctx.hard_armor
+            or (tonumber(scene.boss) or 0) > 0 or (tonumber(scene.hard) or 0) > 0
+        local elite = ctx.high or (tonumber(scene.elite) or 0) > 0
+        for i = 1, #edges do
+            local edge = edges[i]
+            if edge._sms_special_lane and (edge.kind == "light" or edge.kind == "heavy") then
+                local value, features = mod._sms.attack_utility(actions[edge.action_name], true, ctx)
+                value = tonumber(value) or -math.huge
+                if p3 and edge.kind == "heavy" then
+                    -- Buff windup is not reflected in static sweep damage templates.
+                    -- The native downward Strikedown finisher is action_heavy_3_special.
+                    value = value + (durable and 1.55 or (elite and 0.75 or 0.15))
+                    if durable and edge.action_name == "action_heavy_3_special" then
+                        value = value + 1.20
+                    end
+                end
+                if features and features.direct and value > best_value then
+                    best_edge, best_value, best_features = edge, value, features
+                end
+            end
+        end
+        if not best_edge then return nil end
+        -- Once start_attack_special has entered its windup, finish the native transaction even if
+        -- the charge was already consumed on activation. This does NOT authorize a new charge spend.
+        if ctx.special_lane_committed then
+            best_edge._sms_special_lane_diag = { useful = true, score = 0, breakpoint_gain = 0,
+                utility_gain = 0, attack_ratio = 1, committed = true, reserve = -1, post_charges = -1 }
+            return best_edge, 0, best_edge.action_name, best_edge._sms_special_lane_diag
+        end
+
+        local normal_value, normal_attack = mod._sms.frontier_value(actions, action_name, false, ctx)
+        normal_value = tonumber(normal_value) or -math.huge
+        local utility_gain = (normal_value > -math.huge and best_value > -math.huge) and (best_value - normal_value) or 0
+        local hard = ctx.high or ctx.monster or ctx.hard_armor or ctx.captain_like
+        local crowd = math.max(0, (tonumber(ctx.cluster) or 0) - 1)
+        local pressure = ctx.incoming_horde or (tonumber(ctx.melee_pressure) or 0) >= 2
+        local attack = tonumber(best_features and best_features.attack) or 0
+        local attack_ratio = normal_attack and normal_attack > 0 and attack / normal_attack or 1
+        local breakpoint_gain = 0
+        local probe = nil
+
+        if tonumber(ctx.target_health) and ctx.status and ctx.status.unit then
+            local now = tonumber(ctx.now) or _now()
+            local cached = mod._smart_melee_special_lane_probe
+            local same = cached and cached.target == ctx.status.unit
+                and cached.template_name == tostring(ctx.template_name or "")
+                and cached.special_name == best_edge.action_name
+                and cached.armor_type == ctx.armor_type and cached.hit_zone == ctx.hit_zone
+                and math.abs((cached.hp or -1)-(tonumber(ctx.target_health) or 0))<0.5
+                and now < (tonumber(cached.expires_t) or 0)
+            probe = cached
+            if not same then
+                local entries = mod._sms.normal_moveset_entries(actions, action_name)
+                local normal_action, normal_name = mod._sms.best_breakpoint_action(actions, entries, false, ctx)
+                local special_action = actions[best_edge.action_name]
+                local nd = normal_action and mod._sms.estimate_action_damage(normal_action, false, ctx) or nil
+                local sd = special_action and mod._sms.estimate_action_damage(special_action, true, ctx) or nil
+                local hp = tonumber(ctx.target_health) or 0
+                probe = {
+                    target = ctx.status.unit, template_name = tostring(ctx.template_name or ""),
+                    normal_name = normal_name, special_name = best_edge.action_name,
+                    normal_damage = nd, special_damage = sd, hp=hp, armor_type = ctx.armor_type, hit_zone = ctx.hit_zone,
+                    expires_t = now + CFG.SMART_MELEE_BREAKPOINT_PROBE_INTERVAL,
+                }
+                if nd and nd > 0 and hp > 0 then probe.normal_hits = math.max(1, math.ceil(hp / nd - 1e-9)) end
+                if sd and sd > 0 and hp > 0 then probe.special_hits = math.max(1, math.ceil(hp / sd - 1e-9)) end
+                mod._smart_melee_special_lane_probe = probe
+            end
+            if probe and probe.normal_hits and probe.special_hits then
+                breakpoint_gain = math.max(0, probe.normal_hits - probe.special_hits)
+            end
+        end
+
+        local charges = math.max(0, tonumber(ctx.special_charges) or 0)
+        local required = math.max(1, tonumber(ctx.special_charge_required) or 1)
+        local max_charges = math.max(charges, tonumber(ctx.special_max_charges) or 0)
+        local post_charges = math.max(0, charges - required)
+        local boss_or_hard = ctx.monster or ctx.captain_like or ctx.hard_armor
+        local p3_resource = mod._sms.is_mechanicus_power_sword_template(ctx)
+        local reserve = 0
+        if p3_resource then
+            -- Every stored p3 charge also supports the weapon's passive melee-power economy.
+            -- Spending is therefore an opportunity cost, not a free powered hit: ordinary targets
+            -- HOTFIX18 keeps 5/6 for ordinary/crowd, 4 for elite/special, 3 for boss/hard armor.
+            reserve=(mod._sms.economy19 or mod._sms.policy18).reserve(ctx)
+        end
+
+        local normal_hits = probe and tonumber(probe.normal_hits) or nil
+        local special_hits = probe and tonumber(probe.special_hits) or nil
+        local decisive = ctx.disabler and breakpoint_gain > 0
+            or (normal_hits and special_hits and special_hits < normal_hits
+                and ctx.high and (special_hits == 1 or normal_hits <= 3))
+        local reserve_ok = post_charges >= reserve
+        -- No fallback may override the reserve rejected by the exact planner.
+        -- Critical defense owns its own native actions; this is offensive L/H.
+
+        local meaningful
+        if not p3_resource then
+            meaningful = breakpoint_gain > 0 or utility_gain >= 0.35 or attack_ratio >= 1.18
+        elseif boss_or_hard then
+            meaningful = breakpoint_gain >= 2
+                or (breakpoint_gain >= 1 and normal_hits and normal_hits <= 4)
+                or utility_gain >= 0.75 or attack_ratio >= 1.30
+        elseif ctx.high or ctx.disabler then
+            meaningful = (breakpoint_gain >= 1 and normal_hits and normal_hits <= 4)
+                or utility_gain >= 0.65 or attack_ratio >= 1.28
+        elseif crowd > 0 or pressure then
+            meaningful = utility_gain >= 0.75
+                or (breakpoint_gain > 0 and normal_hits and normal_hits <= 3)
+        else
+            meaningful = utility_gain >= 0.90
+                or (breakpoint_gain > 0 and normal_hits and normal_hits <= 3 and special_hits and special_hits <= 2)
+        end
+        local useful = reserve_ok and meaningful
+        if p3_resource and mod._sms.economy19 then
+            local allowed,reason=mod._sms.economy19.fallback(ctx,normal_hits,special_hits,attack_ratio)
+            useful=allowed==true
+            if useful then best_edge._sms_economy19={reason=reason,charges=ctx.special_charges,
+                target=ctx.status and ctx.status.unit,hp=ctx.target_health,at=ctx.now} end
+        end
+        local score = math.min(6.0, breakpoint_gain * 1.6 + math.max(0, utility_gain)
+            + (boss_or_hard and math.max(0, attack_ratio - 1) * 1.5 or 0))
+        local diag = { useful = useful, score = score, breakpoint_gain = breakpoint_gain,
+            utility_gain = utility_gain, attack_ratio = attack_ratio, reserve = reserve,
+            post_charges = post_charges, decisive = decisive, meaningful = meaningful, p3_resource = p3_resource,
+            normal_hits = normal_hits, special_hits = special_hits }
+        best_edge._sms_special_lane_diag = diag
+
+        local diag_key = table.concat({ tostring(ctx.template_name), tostring(best_edge.action_name), tostring(charges),
+            tostring(reserve), tostring(post_charges), tostring(breakpoint_gain), string.format("%.2f", utility_gain),
+            tostring(useful), tostring(normal_hits or "-"), tostring(special_hits or "-") }, "|")
+        if not useful and diag_key ~= mod._smart_melee_special_lane_gate_diag then
+            mod._smart_melee_special_lane_gate_diag = diag_key
+            mod:info("SMARTMELEE SPECIAL-LANE gate template=%s action=%s charges=%s post=%s reserve=%s bp=%s hits=%s->%s gain=%.2f meaningful=%s spend=%s",
+                tostring(ctx.template_name or ""), tostring(best_edge.action_name or "-"), tostring(charges),
+                tostring(post_charges), tostring(reserve), tostring(breakpoint_gain), tostring(normal_hits or "-"),
+                tostring(special_hits or "-"), tonumber(utility_gain) or 0, tostring(meaningful), tostring(useful))
+        end
+        return useful and best_edge or nil, score, best_edge.action_name, diag
+    end
+
+    -- NEXT19: the Arc Maul is a persistent, multi-target combat mode.
+    -- Its native source consumes one batch per POWERED SWEEP and regenerates only
+    -- while inactive. An isolated target dropping out of reach is never enough
+    -- reason to toggle off and then spend another 1.3s activating it again.
+    local ArcModeNext19=mod:io_dofile("SmartMelee/scripts/mods/SmartMelee/SmartMeleeArcModeEconomyNext19")
+    mod._sms.arc_mode_next19=ArcModeNext19
+    function mod._sms.arc_should_deactivate(ctx)
+        if not mod._sms.is_arc_maul_template(ctx) or ctx.runtime_special_active ~= true then
+            mod._smart_melee_arc_clear_since_t = nil
+            return false, "inactive"
+        end
+        local now = tonumber(ctx.now) or _now()
+        local core = get_mod and get_mod("SmartCombatCore") or nil
+        local cache = core and core._threat_cache or nil
+        local pctx = _local_player_ctx_raw and _local_player_ctx_raw() or nil
+        local player = pctx and pctx.unit or nil
+        -- Core._scan writes last_seen_t and _last_scan_t in MAIN time.
+        -- NEXT19's gameplay read silently discarded fresh records after an
+        -- epoch offset. Keep sensor freshness in the producer's actual domain.
+        local sensor_now = now
+        if core and core.smart_time then sensor_now=core.smart_time:now('main') end
+        -- A suspended Core scan cannot certify an empty engagement corridor.
+        local last_scan = core and tonumber(core._last_scan_t) or nil
+        if not last_scan or last_scan ~= last_scan or now < last_scan
+            or now - last_scan > 1.0 then
+            sensor_now = nil
+        end
+        local should, reason, quiet_since, detail = ArcModeNext19.should_deactivate(
+            ctx, now, cache, player, mod._smart_melee_arc_clear_since_t,
+            mod._smart_melee_arc_activated_t, sensor_now)
+        mod._smart_melee_arc_clear_since_t=quiet_since
+        if should then
+            local key=tostring(ctx.template_name).."|"..tostring(ctx.special_charges)
+            if mod._smart_melee_arc_off_next19_log ~= key then
+                mod._smart_melee_arc_off_next19_log=key
+                mod:info("SMARTMELEE ARC_NEXT19 OFF_ALLOWED template=%s charge=%s quiet=%.2f threshold=%.2f powered_swings=%s source=NATIVE_1.13.4_LIVE_UNVERIFIED",
+                    tostring(ctx.template_name),tostring(ctx.special_charges),
+                    tonumber(detail and detail.quiet_for) or 0,
+                    tonumber(detail and detail.needed) or 0,
+                    tostring(detail and detail.swings))
+            end
+        end
+        return should, reason
+    end
+
+end

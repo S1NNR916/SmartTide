@@ -1,0 +1,5 @@
+native_matrix_melee_transonic_sword_transonic_knife_p1_m1_powered_lane|PASS|planned=action_special_activate_default_start; gain_policy=nil; used_input=weapon_extra_pressed; context=1; native_active=true; charges=nil->nil; ack=nil; terminal=new_interrupting_action; powered_windup=action_start_1_special; powered_sweep=action_light_1_special; powered_terminal=true; normal_return=false; native_slot_proof=true; input_provenance=PHYSICAL_SPECIAL; contextual_source=nil; contextual_context=nil; contextual_route=nil; heat=nil->nil
+NATIVE_AUDIT|native_matrix_melee_transonic_sword_transonic_knife_p1_m1_powered_lane|Action.damage_template|29|0|
+NATIVE_AUDIT|native_matrix_melee_transonic_sword_transonic_knife_p1_m1_powered_lane|Action.num_damage_templates|29|0|
+NATIVE_AUDIT|native_matrix_melee_transonic_sword_transonic_knife_p1_m1_powered_lane|Action.power_level|29|0|
+NATIVE_AUDIT|native_matrix_melee_transonic_sword_transonic_knife_p1_m1_powered_lane|SmartMelee._damage_type_for|10|0|

@@ -1,0 +1,1 @@
+bench_guard_arbiter|PASS|iterations=20000;cpu_s=0.18237900;allocated_kib_proxy=0.125

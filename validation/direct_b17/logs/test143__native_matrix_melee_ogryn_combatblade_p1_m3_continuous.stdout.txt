@@ -1,0 +1,5 @@
+native_matrix_melee_ogryn_combatblade_p1_m3_continuous|PASS|ogryn_combatblade_p1_m3; frames=90; starts=6; completed_windows=3; full_native_completions=0; linked_starts=2; early_sweeps=0; unneeded_guard_starts=0; plans=12; cache_hits=49; guard_ack=0; guard_terminal=0; native_guard_exits=0; finish_calls=0; finish=0; stale_guard_frames=0; resume_frames=-1; errors=0; error=nil; action=action_light_3; denials=existing-input-not-admitted:27; negative_hits=0; preferred_matches=55; manual_frames=0; matrix_level=PLANNER_AND_EXECUTOR_CONTROLLED
+NATIVE_AUDIT|native_matrix_melee_ogryn_combatblade_p1_m3_continuous|Action.damage_template|67|0|
+NATIVE_AUDIT|native_matrix_melee_ogryn_combatblade_p1_m3_continuous|Action.num_damage_templates|67|0|
+NATIVE_AUDIT|native_matrix_melee_ogryn_combatblade_p1_m3_continuous|Action.power_level|67|0|
+NATIVE_AUDIT|native_matrix_melee_ogryn_combatblade_p1_m3_continuous|SmartMelee._damage_type_for|60|0|

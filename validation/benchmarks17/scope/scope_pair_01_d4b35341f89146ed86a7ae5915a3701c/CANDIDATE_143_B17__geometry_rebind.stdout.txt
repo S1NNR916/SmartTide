@@ -1,0 +1,1 @@
+geometry_rebind|PASS|iterations=2000; verified=2000; cpu_s=0.031496000; max_call_ms=0.479000; warmup=100; rays=0; scope=controlled_production_function

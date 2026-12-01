@@ -1,0 +1,1 @@
+NEXT48 PARTIAL / LIVE_UNVERIFIED. Base NEXT47. Exact economic quote fences, bounded freshness, scanner identity, P3 release, Plasma/staff action fences, F/G native commit, Pet acknowledgement, Mortis finite timer, Pokuty legality, Defense episode reset, Graphics wall interval. No full-cycle proof or real-account operations. Evidence45 retained. See separate validation.

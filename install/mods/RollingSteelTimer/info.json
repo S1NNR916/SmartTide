@@ -1,0 +1,5 @@
+{
+  "name": "Licznik Rolling Steel",
+  "description": "Ukryty helper modpacka: pokazuje dokładny czas pozostały w czasowej części misji Rolling Steel obok natywnego paska celu, bez zastępowania logiki HUD-u gry.",
+  "version": "1.0.1"
+}

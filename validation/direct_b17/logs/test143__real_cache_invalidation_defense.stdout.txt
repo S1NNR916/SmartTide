@@ -1,0 +1,5 @@
+real_cache_invalidation_defense|PASS|changed_native_field=defense; key_changed=true; old_plan_reused=false; old_generation=1; new_generation=nil; old_action=none; current_action=none; reason=no-verified-first-hit; boundary=CONTROLLED_OBSERVED_STATE
+NATIVE_AUDIT|real_cache_invalidation_defense|Action.damage_template|18|0|
+NATIVE_AUDIT|real_cache_invalidation_defense|Action.num_damage_templates|18|0|
+NATIVE_AUDIT|real_cache_invalidation_defense|Action.power_level|18|0|
+NATIVE_AUDIT|real_cache_invalidation_defense|SmartMelee._damage_type_for|9|0|

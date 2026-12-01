@@ -1,0 +1,1 @@
+ranged_sensor_azimuth_180|PASS|angle=180 rays=1 native_zone=torso reason=native-ray

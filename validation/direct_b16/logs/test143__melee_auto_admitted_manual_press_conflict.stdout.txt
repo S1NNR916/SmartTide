@@ -1,0 +1,5 @@
+melee_auto_admitted_manual_press_conflict|PASS|owner=true; epoch=1; before_epoch=1; raw_held=true; final=true/true/false; native=action_melee_start_left; reason=eligible; initial_receipt=true; start_native=true
+NATIVE_AUDIT|melee_auto_admitted_manual_press_conflict|Action.damage_template|14|0|
+NATIVE_AUDIT|melee_auto_admitted_manual_press_conflict|Action.num_damage_templates|14|0|
+NATIVE_AUDIT|melee_auto_admitted_manual_press_conflict|Action.power_level|14|0|
+NATIVE_AUDIT|melee_auto_admitted_manual_press_conflict|SmartMelee._damage_type_for|7|0|

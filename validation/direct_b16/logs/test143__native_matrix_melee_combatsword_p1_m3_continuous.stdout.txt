@@ -1,0 +1,5 @@
+native_matrix_melee_combatsword_p1_m3_continuous|PASS|combatsword_p1_m3; frames=90; starts=6; completed_windows=3; full_native_completions=0; linked_starts=2; early_sweeps=0; unneeded_guard_starts=0; plans=17; cache_hits=70; guard_ack=0; guard_terminal=0; native_guard_exits=0; finish_calls=0; finish=0; stale_guard_frames=0; resume_frames=-1; errors=0; error=nil; action=action_left_light_2; denials=; negative_hits=0; preferred_matches=70; manual_frames=0; matrix_level=PLANNER_AND_EXECUTOR_CONTROLLED
+NATIVE_AUDIT|native_matrix_melee_combatsword_p1_m3_continuous|Action.damage_template|91|0|
+NATIVE_AUDIT|native_matrix_melee_combatsword_p1_m3_continuous|Action.num_damage_templates|91|0|
+NATIVE_AUDIT|native_matrix_melee_combatsword_p1_m3_continuous|Action.power_level|91|0|
+NATIVE_AUDIT|native_matrix_melee_combatsword_p1_m3_continuous|SmartMelee._damage_type_for|85|0|

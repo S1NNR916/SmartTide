@@ -1,0 +1,1 @@
+neutral_native_component_initial_state|PASS|actual native ActionHandler.add_component/set_active_template; native unset; request and pending; engine limits bounded

@@ -1,0 +1,1 @@
+ranged_trust_rejection|PASS|native permission denied by controlled trust boundary

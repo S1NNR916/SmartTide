@@ -1,0 +1,5 @@
+special_existing_commitment_preserved|PASS|selected=action_left_down_light; actual=action_left_down_light; powered=false; windup=action_melee_start_left; lane=false; existing_plan_reused=true
+NATIVE_AUDIT|special_existing_commitment_preserved|Action.damage_template|14|0|
+NATIVE_AUDIT|special_existing_commitment_preserved|Action.num_damage_templates|14|0|
+NATIVE_AUDIT|special_existing_commitment_preserved|Action.power_level|14|0|
+NATIVE_AUDIT|special_existing_commitment_preserved|SmartMelee._damage_type_for|7|0|

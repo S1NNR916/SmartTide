@@ -1,0 +1,5 @@
+special_native_resource_transition|PASS|planned=action_melee_start_left_special; gain_policy=nil; used_input=weapon_extra_hold; context=1; native_active=true; charges=6->5; ack=nil; terminal=new_interrupting_action; powered_windup=action_melee_start_left_special; powered_sweep=action_light_1_special; powered_terminal=true; normal_return=false; native_slot_proof=true; input_provenance=PHYSICAL_SPECIAL; contextual_source=nil; contextual_context=nil; contextual_route=nil; heat=nil->nil
+NATIVE_AUDIT|special_native_resource_transition|Action.damage_template|16|0|
+NATIVE_AUDIT|special_native_resource_transition|Action.num_damage_templates|16|0|
+NATIVE_AUDIT|special_native_resource_transition|Action.power_level|16|0|
+NATIVE_AUDIT|special_native_resource_transition|SmartMelee._damage_type_for|8|0|

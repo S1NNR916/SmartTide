@@ -1,0 +1,10 @@
+bench_full_update_plan 0 6
+bench_full_build_plan 0 11
+bench_full_special_build_plan 0 16
+bench_native_decision_plan 0 17
+bench_positive_plan_cache 0 21
+bench_no_plan_cache 0 25
+bench_optional_special_comparison 0 26
+bench_existing_commitment 0 26
+bench_guard_active 0 26
+bench_guard_terminal 0 26

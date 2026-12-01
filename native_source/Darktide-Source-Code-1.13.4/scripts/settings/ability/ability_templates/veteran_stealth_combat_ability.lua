@@ -1,0 +1,128 @@
+﻿-- chunkname: @scripts/settings/ability/ability_templates/veteran_stealth_combat_ability.lua
+
+local TalentSettings = require("scripts/settings/talent/talent_settings")
+local talent_settings = TalentSettings.veteran_3
+local RADIUS = talent_settings.combat_ability.radius
+local ability_template = {}
+
+ability_template.action_inputs = {
+	combat_ability_pressed = {
+		buffer_time = 0.2,
+		input_sequence = {
+			{
+				input_alias = "wielded_input_pressed",
+				value = true,
+			},
+		},
+	},
+	combat_ability_released = {
+		buffer_time = 0.1,
+		input_sequence = {
+			{
+				input_alias = "wielded_input_hold",
+				value = false,
+				time_window = math.huge,
+			},
+		},
+	},
+	block_cancel = {
+		buffer_time = 0,
+		input_sequence = {
+			{
+				hold_input_alias = "wielded_input_hold",
+				input = "action_two_pressed",
+				value = true,
+			},
+		},
+	},
+}
+ability_template.action_input_hierarchy = {
+	{
+		input = "combat_ability_pressed",
+		transition = {
+			{
+				input = "combat_ability_released",
+				transition = "base",
+			},
+			{
+				input = "block_cancel",
+				transition = "base",
+			},
+		},
+	},
+}
+ability_template.actions = {
+	action_aim = {
+		allowed_during_lunge = true,
+		allowed_during_sprint = true,
+		kind = "veteran_shout_aim",
+		minimum_hold_time = 0.075,
+		shout_ready_up_time = 0,
+		sprint_ready_up_time = 0,
+		start_input = "combat_ability_pressed",
+		stop_input = "block_cancel",
+		total_time = math.huge,
+		radius = RADIUS,
+		allowed_chain_actions = {
+			combat_ability_released = {
+				action_name = "action_veteran_combat_ability",
+			},
+		},
+	},
+	action_immediate_use = {
+		allowed_during_lunge = true,
+		allowed_during_sprint = true,
+		kind = "veteran_immediate_use",
+		minimum_hold_time = 0,
+		start_input = "combat_ability_pressed",
+		total_time = 0,
+		conditional_state_to_action_input = {
+			action_end = {
+				input_name = "combat_ability_released",
+			},
+		},
+		allowed_chain_actions = {
+			combat_ability_released = {
+				action_name = "action_veteran_combat_ability",
+			},
+		},
+	},
+	action_veteran_combat_ability = {
+		abort_sprint = false,
+		allowed_during_sprint = true,
+		consume_ability_usage_cost = true,
+		consume_usage_cost_at_start = true,
+		has_husk_sound = true,
+		kind = "veteran_combat_ability",
+		prevent_sprint = false,
+		shout_target_template = "veteran_shout",
+		sprint_ready_up_time = nil,
+		total_time = 1,
+		uninterruptible = true,
+		radius = RADIUS,
+		vo_tags = {
+			base = "ability_ranger",
+			ranger = "ability_ranger",
+			shock_trooper = "ability_shock_trooper",
+			squad_leader = "ability_squad_leader",
+		},
+	},
+}
+ability_template.fx_sources = {}
+ability_template.equipped_ability_effect_scripts = {
+	"ShoutEffects",
+	"StealthEffects",
+}
+ability_template.equipped_ability_effect_scripts_tweak_data = {
+	vfx = {
+		delay = 0.2,
+		name = "content/fx/particles/abilities/squad_leader_ability_shout_activate",
+	},
+}
+ability_template.ability_meta_data = {
+	activation = {
+		action_input = "stance_pressed",
+	},
+}
+
+return ability_template

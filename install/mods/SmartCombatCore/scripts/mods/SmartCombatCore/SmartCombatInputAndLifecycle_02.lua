@@ -1,0 +1,1544 @@
+-- Smart Family v4.7.10.47; original part 21, subpart 2 (order preserved).
+return function(shared)
+    local _ENV = shared
+    if setfenv then setfenv(1, shared) end
+    -- HOTFIX138: same native 4-axis adapter used by the Pet fallback.
+    mod._sd_dodge_axes138 = mod:io_dofile("SmartCombatCore/scripts/mods/SmartCombatCore/SmartCombatDodgeAxes")
+    assert(type(mod._sd_dodge_axes138) == "table" and
+        type(mod._sd_dodge_axes138.apply_if_neutral) == "function", "HOTFIX138 dodge axis adapter")
+    local function manual_trigger_override23(cache,lookup,index)
+        if _is_hard_user_override(cache,lookup,index) then return true end
+        -- Native input_handler_settings.lua lists these actual cache channels.
+        -- Old aliases are positive evidence only, never required channels.
+        local unknown=false
+        local required={'dodge','sprint','sprinting','jump','jump_held','interact_pressed',
+            'interact_hold','grenade_ability_pressed','grenade_ability_hold',
+            'combat_ability_pressed','combat_ability_hold','weapon_reload_pressed','weapon_reload_hold'}
+        for _,key in ipairs(required) do
+            local value=_cache_get(cache,lookup,key,index)
+            if value==true then return true end
+            if value~=false then unknown=true end
+        end
+        for _,entry in ipairs(PlayerCharacterConstants.wield_inputs or {}) do
+            local value=_cache_get(cache,lookup,entry.input,index)
+            if value==true then return true end
+            if value~=false then unknown=true end
+        end
+        for _,key in ipairs({'sprint_pressed','jump_pressed','interact','pocketable_ability_pressed'}) do
+            if _cache_get(cache,lookup,key,index)==true then return true end
+        end
+        if unknown then return nil end
+        return false
+    end
+    -- NEXT25 CORE-B: this is the existing ranged-special owner's read-only
+    -- lease, including a native cancel. A phase label is not ownership: the
+    -- writer must have committed HOLD and the same handler must still run the
+    -- exact native windup that started after that input in the same fixed epoch.
+    local function finite_ranged_time25(value)
+        return type(value) == "number" and value == value and value > -math.huge and value < math.huge
+    end
+    local function ranged_push_owned25(now, ctx, ws)
+        local request = mod._ranged_push_context25
+        if not mod._ranged_push_request or not request or request.hold_written25 ~= true
+            or (request.stage ~= "hold" and request.stage ~= "cancel")
+            or not finite_ranged_time25(now)
+            or not finite_ranged_time25(request.hold_main_t) or now < request.hold_main_t
+            or not finite_ranged_time25(request.hold_fixed_t)
+            or not request.route or request.route.kind ~= "windup" then return nil end
+        ctx = ctx or _local_player_ctx()
+        ws = ws or (ctx and _weapon_state(ctx))
+        local ext = ctx and ScriptUnit.has_extension(ctx.unit, "weapon_system")
+        local clock = mod.smart_time
+        if not ctx or not ws or not ws.ranged or request.player ~= ctx.unit or request.template ~= ws.template
+            or request.slot ~= ws.slot or request.epoch ~= (mod._intent_epoch or 0)
+            or not ext or request.handler ~= ext._action_handler
+            or (clock and (request.generation ~= clock:generation()
+                or request.simulation ~= clock:simulation_generation()))
+            or ws.action_name ~= request.route.start_action
+            or not finite_ranged_time25(ws.action_start_t) or ws.action_start_t < request.hold_fixed_t
+            or (request.native_start_t25 and request.native_start_t25 ~= ws.action_start_t) then return nil end
+        local lane = ext._action_handler._registered_components
+        lane = lane and lane.weapon_action
+        local running = lane and lane.running_action
+        local ok, settings
+        if running then ok, settings = pcall(running.action_settings, running) end
+        if not ok or settings ~= request.route.start_settings or not lane.component
+            or lane.component.start_t ~= ws.action_start_t then return nil end
+        return request, ext
+    end
+    function mod._ranged_push_owned25(now)
+        return ranged_push_owned25(now) ~= nil
+    end
+    local function physical_edge138(cache,lookup,index,a,b)
+        local av=lookup[a] and _cache_get(cache,lookup,a,index)
+        local bv=b and lookup[b] and _cache_get(cache,lookup,b,index)
+        if av==true or bv==true then return true end
+        if av==false then return false end
+        return nil -- optional alias cannot replace an unavailable native channel
+    end
+    local function clear_physical133()
+        mod._physical_rmb_held=nil; mod._physical_rmb_t=-100
+        mod._physical_lmb_held=nil; mod._smart_melee_aim_source33=nil
+        mod._smart_melee_rmb_mode=false; mod._smart_melee_manual_guard_latch=false
+    end
+    local function parse_input140(self, input_cache, input_service, index, settlement)
+        if not mod._active then return end
+        local trigger23=mod._melee_trigger23
+        -- Ignore remote handlers before clearing local permission.
+        local trigger_local23=_local_player_ctx_raw()
+        if not trigger_local23 then clear_physical133(); return end
+        if self._player and self._player.player_unit~=trigger_local23.unit then return end
+        if trigger23 then
+            trigger23:begin_frame(self,input_cache,index)
+            settlement.frame=trigger23.frame139
+        end
+        local puzzle39=type(get_mod)=="function" and get_mod("SmartPuzzleSolver")
+        if puzzle39 and puzzle39.owns_input39 and puzzle39.owns_input39(self,input_service) then clear_physical133(); return end
+
+        if mod.smart_time then mod.smart_time:poll() end
+        local now = _now()
+        settlement.now=now
+        if mod._smart_time_main_available_next21==false then clear_physical133(); return end
+        if not mod._smart_feature_enabled("SmartDefense") then mod._smart_feature_disabled("SmartDefense") end
+        if not mod._smart_feature_enabled("SmartMelee") then mod._smart_feature_disabled("SmartMelee") end
+        mod._v47_release_stale_ownership(now)
+        local lookup = self._action_lookup
+        settlement.lookup=lookup
+        if not lookup then clear_physical133(); return end
+        local raw_rmb135=_cache_get(input_cache,lookup,'action_two_hold',index)
+        local raw_lmb135=_cache_get(input_cache,lookup,'action_one_pressed',index)
+        local raw_lmb_hold135=_cache_get(input_cache,lookup,'action_one_hold',index)
+        local physical_rmb = raw_rmb135==true
+        local physical_rmb_pressed = _cache_get(input_cache, lookup, "action_two_pressed", index) == true
+        local physical_lmb = raw_lmb135==true
+        local physical_lmb_hold = raw_lmb_hold135==true
+        local physical_special = _cache_get(input_cache, lookup, "weapon_extra_pressed", index) == true
+        local physical_special_hold = _cache_get(input_cache, lookup, "weapon_extra_hold", index) == true
+        local raw_lmb_release138=physical_edge138(input_cache,lookup,index,'action_one_release','action_one_released')
+        local primary_release143=_cache_get(input_cache,lookup,'action_one_release',index)
+        local primary_alias143=_cache_get(input_cache,lookup,'action_one_released',index)
+        local raw_special_release138=physical_edge138(input_cache,lookup,index,'weapon_extra_release','weapon_extra_released')
+        local raw_rmb_pressed138=physical_edge138(input_cache,lookup,index,'action_two_pressed')
+        local raw_special138=physical_edge138(input_cache,lookup,index,'weapon_extra_pressed')
+        local raw_special_hold138=physical_edge138(input_cache,lookup,index,'weapon_extra_hold')
+        local raw_hard138=manual_trigger_override23(input_cache,lookup,index)
+        -- Native _parse_input refreshes the cache before this hook. The Core
+        -- UI guard may have synthesized RMB upstream in InputService._get.
+        -- UI-owned input is not a physical sample and cannot relax defense.
+        local physical_known133=not (mod._sg_ui_guard_active and mod._sg_ui_guard_active())
+        if physical_known133 then
+            mod._physical_rmb_held=raw_rmb135;mod._physical_rmb_t=now
+            if physical_lmb or physical_lmb_hold then mod._physical_lmb_held=true
+            elseif raw_lmb135==false and raw_lmb_hold135==false then mod._physical_lmb_held=false
+            else mod._physical_lmb_held=nil end
+            if raw_rmb135==false then mod._smart_melee_manual_guard_latch=false end
+        else
+            clear_physical133()
+        end
+        -- Physical look is sampled only for the actual local player below. Remote
+        -- orientation/input handlers must never cancel or commit our camera owner.
+
+        -- Training exception is deliberately isolated before the combat context gate. Meat Grinder
+        -- remains outside mission-report/online-outcome training. Manual combat tests and
+        -- the explicitly enabled melee trigger use this same isolated input lane.
+        if _training_counter_mode() then
+            local training_ctx = _local_player_ctx_raw()
+            local training_ws = training_ctx and _weapon_state(training_ctx) or nil
+            if training_ctx and training_ws then
+                settlement.ctx,settlement.ws=training_ctx,training_ws
+                mod._smart_melee_sprint_ctx_next6={unit=training_ctx.unit,
+                    template=training_ws.template,slot=training_ws.slot,
+                    epoch=mod._intent_epoch or 0,at=now}
+                local prmb = _cache_get(input_cache, lookup, "action_two_hold", index) == true
+                local plmb = _cache_get(input_cache, lookup, "action_one_pressed", index) == true
+                local plmbh = _cache_get(input_cache, lookup, "action_one_hold", index) == true
+                local pspec = _cache_get(input_cache, lookup, "weapon_extra_pressed", index) == true
+                local pspech = _cache_get(input_cache, lookup, "weapon_extra_hold", index) == true
+                local was_smart = mod._smart_melee_rmb_mode == true
+                if not prmb then mod._smart_melee_manual_guard_latch = false end
+                if training_ws.melee and prmb and was_smart and plmbh then
+                    mod._smart_melee_manual_guard_latch = true
+                end
+                if mod._smart_melee_manual_guard_latch then
+                    if not plmb and not plmbh then
+                        mod._smart_melee_manual_guard_latch = false
+                    else
+                        for _,key in ipairs({"action_one_pressed","action_one_hold"}) do
+                            if lookup[key] then _cache_set(input_cache,lookup,key,index,false) end
+                        end
+                        plmb,plmbh=false,false
+                    end
+                end
+                local hard23=raw_hard138
+                local phys23={known137=physical_known133 and type(raw_rmb135)=='boolean'
+                        and type(raw_lmb135)=='boolean' and type(raw_lmb_hold135)=='boolean'
+                        and type(raw_lmb_release138)=='boolean' and type(raw_special_release138)=='boolean'
+                        and type(raw_rmb_pressed138)=='boolean' and type(raw_special138)=='boolean'
+                        and type(raw_special_hold138)=='boolean' and type(raw_hard138)=='boolean',
+                    lmb=raw_lmb135,lmb_hold=raw_lmb_hold135,rmb=raw_rmb135,
+                    lmb_release=raw_lmb_release138,primary_release143=primary_release143,primary_alias143=primary_alias143,
+                    special_release=raw_special_release138,
+                    rmb_pressed=raw_rmb_pressed138,
+                    special=raw_special138,special_hold=raw_special_hold138,hard=hard23}
+                if mod._sd_expire_reservation_r7 then mod._sd_expire_reservation_r7(now,training_ctx,training_ws) end
+                local auto23=trigger23 and trigger23:request(training_ctx,training_ws,now,phys23,input_service,true)
+                if trigger23 and not auto23 then trigger23:cancel_if_owned(training_ctx,training_ws,now,phys23,input_cache,lookup,index) end
+                local smart = training_ws.melee and _opt("smart_melee_lmb_combo", true)
+                    and (plmb or plmbh or auto23) and not prmb and not pspec and not pspech
+                if was_smart and not smart then
+                    local keep=mod._sms.cancel_special_post135 and mod._sms.cancel_special_post135('training-mode-ended',not prmb and not pspec and not pspech and not hard23)
+                    if not keep then mod._smart_melee_special_post=nil;mod._smart_melee_direct_pending146=nil end
+                    mod._smart_melee_force_normal_attack = false
+                    mod._smart_melee_force_normal_template = nil
+                    if not (mod._sms.relinquish_charge138 and mod._sms.relinquish_charge138(training_ctx,training_ws,now,'training-mode-ended')) then
+                        mod._smart_melee_charge_lock=nil
+                    end
+                end
+                mod._smart_melee_rmb_mode = smart
+                -- HOTFIX33: read-only handoff of native LMB AFTER the physical RMB guard.
+                -- SmartAiming must not re-evaluate potentially synthesized InputService:get().
+                mod._smart_melee_aim_source33 = {
+                    unit = training_ctx.unit, t = now, allowed = smart == true,
+                    physical = (plmb or plmbh) and not prmb and not pspec and not pspech,
+                    auto = auto23 == true,
+                }
+                if physical_known133 then mod._physical_rmb_held=raw_rmb135;mod._physical_rmb_t=now end
+                if smart then
+                    local used23=_smart_melee_apply_input(input_cache, lookup, index, now, training_ctx, training_ws, true, phys23)
+                    if auto23 and trigger23 then trigger23:executed(used23) end
+                else
+                    _training_counter_parse(input_cache, lookup, index, now, training_ctx, training_ws)
+                end
+            end
+            return
+        end
+
+        local ctx = _local_player_ctx()
+        if not ctx then clear_physical133(); return end
+        if self._player and self._player.player_unit ~= ctx.unit then return end
+        if mod._shivs_note_physical_look then
+            mod._shivs_note_physical_look(input_cache, lookup, index, now)
+        end
+        _check_input_schema(lookup)
+        -- HOTFIX140: read this fixed-frame's physical WASD BEFORE threat scan.
+        -- Previously the scan could plan a lateral dodge using last frame's
+        -- movement while the current frame had W held (a native forward veto).
+        local raw_axes138 = mod._sd_dodge_axes138.read(input_cache, lookup, index)
+        if raw_axes138 then
+            mod._move_input, mod._move_input_t = raw_axes138, now
+        else
+            mod._move_input, mod._move_input_t = nil, -100
+        end
+        _scan(now, false)
+        local ws = _weapon_state(ctx)
+        if not ws or ws.slot==nil or ws.slot=='none' then
+            if mod._smart_melee_charge_lock or mod._smart_melee_request21
+                or mod._smart_melee_chain_tx146 or mod._smart_melee_special_post
+                or mod._sms_input_claim_next6 then
+                _advance_intent_epoch('melee-equipment-slot-lost')
+                mod._smart_melee_request21=nil
+                if trigger23 then trigger23:reset('equipment-slot-lost') end
+            end
+            clear_physical133()
+            return
+        end
+        settlement.ctx,settlement.ws=ctx,ws
+        if mod._sd_shotgun_observe135 then mod._sd_shotgun_observe135(ctx,ws,now,physical_special or physical_special_hold) end
+        if mod._sms.special_pending136 and mod._sms.special_pending136() then
+            if raw_rmb135~=false or physical_special or physical_special_hold or not physical_known133
+                or _is_hard_user_override(input_cache,lookup,index) then
+                mod._sms.cancel_special_post135('physical-or-ui-owner',false)
+            else
+                if mod._smart_melee_special_post then mod._sms.special_post_policy(ws,now) end
+                if mod._smart_melee_direct_pending146 then mod._sms.direct_post146(ws,now) end
+                if mod._smart_melee_shock_pending137 then mod._sms.shock_direct_post137(ws,now) end
+            end
+        end
+        if not ws.melee then mod._smart_melee_rmb_mode=false;mod._smart_melee_aim_source33=nil end
+        mod._smart_melee_sprint_ctx_next6={unit=ctx.unit,
+            template=ws.template,slot=ws.slot,epoch=mod._intent_epoch or 0,at=now}
+        mod._sg_prepare_block_profile(ctx, ws, now)
+        -- Retire a proven obsolete normal guard before abilities and melee admission.
+        if mod._sd_expire_reservation_r7 then mod._sd_expire_reservation_r7(now,ctx,ws) end
+        if mod._sd_block_watch then
+            _sd_block_runtime_tick(now,ctx,ws,true)
+            _sd_guard_release_tick(now,ctx,ws)
+        end
+        -- V4.3.44 fixed-frame block reservation. If a rapid LMB chain temporarily prevents block
+        -- but the live chain says block will become legal before a proven impact, the arbiter
+        -- reserves that one hit. The parser then arms RMB on the FIRST legal fixed frame instead of
+        -- waiting up to another scan interval. No attack is queued/replayed and the reservation is
+        -- discarded as soon as the threat disappears or the timing becomes unsafe.
+        if ws.melee and mod._pending_block_unit and not physical_rmb
+            and not mod._auto_block_required then
+            local pending = mod._threat_cache and mod._threat_cache[mod._pending_block_unit] or nil
+            if now >= (mod._pending_block_until or 0) or not pending or not pending.committed or not pending.intersects
+                or not pending.tti or pending.tti <= 0 then
+                _clear_block_reservation()
+            else
+                local tti_now = _remaining_defense_tti14617(pending,now)
+                local pending_plan = mod._sd_high_confidence_auto_block(ctx, ws, pending)
+                    and _block_plan(ctx, ws, pending, now) or nil
+                if not tti_now or tti_now<=0 or not pending_plan or (pending_plan.wait or 0) + (pending_plan.lead or 0) >= tti_now then
+                    _clear_block_reservation()
+                else
+                    local engage = _melee_engage_window(pending, pending_plan, false)
+                    if pending_plan.ready and tti_now <= engage and now >= (mod._block_rearm_after or 0) then
+                        if mod._sd_heuristic_block_gate_open(pending, now) then
+                            mod._auto_block_required = true
+                            mod._block_reason = pending
+                            _arm_block_hold(now, pending, false, tti_now)
+                        end
+                        _clear_block_reservation()
+                    elseif (pending_plan.wait or 0) > 0 then
+                        _arm_input_veto(now, math.min(0.10, pending_plan.wait + 0.025),nil,"pending_block")
+                    end
+                end
+            end
+        end
+
+        local defensive_input=mod._survival_input_due14617 and mod._survival_input_due14617(now)
+
+        -- SmartAbilities runs before the older input owners, but only claims an actual
+        -- synthetic edge/underhand hold. Manual input, UI, defense and existing owners win.
+        if mod._sa_parse_input then
+            local ok_sa, owned_sa = pcall(mod._sa_parse_input, input_cache, lookup, index, now, ctx, ws)
+            if not ok_sa then
+                if now - (mod._sa_error_t or -100) >= 5 then
+                    mod:error("SmartAbilities 4.4.44 input error (ability canceled; native component compatibility): %s", tostring(owned_sa))
+                    mod._sa_error_t = now
+                end
+                -- Fail closed: best-effort camera release, never mask the original
+                -- exception with a second error from the recovery path.
+                if mod._sa_release_view then pcall(mod._sa_release_view, nil, now) end
+                mod._sa_tx, mod._sa_restore = nil, nil
+                -- Avoid throwing the same exception every 0.22s during combat.
+                mod._sa_next_scan = now + 3
+                mod._sa_stats = mod._sa_stats or {}
+                mod._sa_stats.errors = (mod._sa_stats.errors or 0) + 1
+            elseif owned_sa then
+                if mod.smart_learning then mod.smart_learning.core_owner_claim('SmartAbilities') end
+                return
+            end
+        end
+
+        -- AutoUseHPStimm protects the syringe weapon action, not locomotion. RMB/abilities/
+        -- interact/non-weapon slots are suppressed, while dodge/jump/crouch/sprint remain native.
+        -- Only a deliberate manual WEAPON selection (1/2, quick-wield or wheel) is a player cancel.
+        -- Any cancellation caused by Darktide's own state machine is classified as forced/native
+        -- and is retried only after a fresh safe window.
+        if mod._med_tx then
+            local manual_wield, manual_name = _auto_med_manual_weapon_override(input_cache, lookup, index)
+            if manual_wield then
+                mod._auto_med_user_cancel(now, manual_name)
+                -- Fall through: the existing hard-override path below will preserve the player's
+                -- real wield selection and clear stale SmartDefense ownership.
+            elseif defensive_input or (mod._med_tx and mod._med_tx.return_paused) then
+                -- Defense owns this frame. The normal observer can still
+                -- confirm a dose, and restoration resumes when inputs are safe.
+                _auto_med_note_player_activity(input_cache, lookup, index, now)
+            else
+                _auto_med_suppress_competing_inputs(input_cache, lookup, index)
+                mod._auto_med_apply_input(input_cache, lookup, index, now, ctx)
+                if mod.smart_learning then mod.smart_learning.core_owner_claim('SmartSupportMed') end
+                return
+            end
+        else
+            -- Require a short quiet period before a NEW transaction. Holding LMB/RMB/ADS, reload,
+            -- abilities, interact or dodge therefore postpones auto-heal instead of being forcibly
+            -- released/overwritten.
+            _auto_med_note_player_activity(input_cache, lookup, index, now)
+        end
+
+        -- V4.4 Smart Consumables / Reload Guard share the same fixed-frame parser. An active
+        -- crate/stimm transaction may own this frame; otherwise this call is observation-only.
+        if mod._v44_parse_input and not defensive_input then
+            local ok_v, owned = pcall(mod._v44_parse_input, input_cache, lookup, index, now)
+            if not ok_v then
+                mod:error("SmartCombatCore input arbitration error: %s", tostring(owned))
+            elseif owned then
+                if mod.smart_learning then mod.smart_learning.core_owner_claim('SmartSupportTransaction') end
+                return
+            end
+        end
+
+        -- During Chat/UI Guard, ordinary input has already been neutralized in InputService._get.
+        -- A transaction that had already committed to AutoUseHPStimm above is allowed to finish;
+        -- otherwise exactly one SmartGuard behaviour remains legal here: proven melee BLOCK.
+        if mod._sg_ui_guard_active() then
+            mod._ranged_push_request, mod._ranged_push_unit, mod._ranged_push_context25 = false, nil, nil
+            if ws.melee and mod._auto_block_required then
+                if _cache_set(input_cache, lookup, "action_two_hold", index, true) then
+                    _mark_injection("chat-block")
+                    local watch=mod._sd_block_watch
+                    if watch and not watch.sent_t then
+                        watch.sent_t=now
+                        mod._sms_defense_input_requested146(now,ws)
+                    end
+                end
+                if not mod._auto_block_active and lookup.action_two_pressed then
+                    _cache_set(input_cache, lookup, "action_two_pressed", index, true)
+                    mod._sg_arm_block_sample(now, ctx, ws, mod._block_reason)
+                end
+                if lookup.action_two_release then _cache_set(input_cache, lookup, "action_two_release", index, false) end
+                if lookup.action_two_released then _cache_set(input_cache, lookup, "action_two_released", index, false) end
+                if not mod._auto_block_active then mod._auto_block_started_t = now end
+                mod._auto_block_active = true
+            else
+                mod._auto_block_active = false
+                mod._auto_block_started_t = 0
+            end
+            return
+        end
+
+        local hard_override, hard_name = _is_hard_user_override(input_cache, lookup, index)
+        local cached_dodge = _cache_get(input_cache, lookup, "dodge", index) == true
+        local own_get_dodge = cached_dodge and mod._dodge_request
+            and now <= (mod._dodge_get_injected_until or -100)
+        local physical_dodge = cached_dodge and not own_get_dodge
+        if physical_dodge then mod._sd_bump("manual_dodge_seen") end
+        if hard_override or physical_dodge then
+            if mod._shivs_cancel then mod._shivs_cancel("manual-override", true, now) end
+            _advance_intent_epoch(hard_name or "manual-dodge")
+            mod._hard_override_until = now + 0.12
+            _sd_cancel_watch146(now,'hard-manual-takeover')
+            _clear_block_reservation()
+            if physical_dodge and mod._dodge_request then
+                mod._sd_settle_dodge_cooldown141(now,false)
+                mod._dodge_request,mod._dodge_request_hard=false,false
+                mod._dodge_move_override,mod._dodge_force_move=nil,false
+                mod._dodge_move_until,mod._dodge_get_injected_until=0,-100
+            end
+            mod._parry_request = false
+            _clear_auto_push()
+            mod._ranged_push_request = false
+            mod._ranged_push_unit = nil
+            mod._ranged_push_context25 = nil
+            mod._shotgun_special_request = false
+            mod._shotgun_special_unit = nil
+            mod._shotgun_special_action = nil
+            mod._shotgun_special_template = nil
+            mod._shotgun_special_reason = nil
+            mod._shotgun_special_normal_hits = nil
+            mod._dodge_move_override = nil
+            mod._dodge_force_move = false
+            mod._smart_melee_rmb_mode = false
+            mod._smart_melee_target_unit = nil
+            mod._smart_melee_aim_action = nil
+            mod._smart_melee_aim_max_distance = nil
+            mod._smart_melee_plan = nil
+            mod._smart_melee_plan_signature = nil
+            mod._smart_melee_special_hold_until = 0
+            mod._smart_melee_special_hold_action = nil
+            if mod._sms.cancel_special_post135 then mod._sms.cancel_special_post135('hard-manual-override',false)
+            else mod._smart_melee_special_post=nil end
+            mod._smart_melee_direct_pending146=nil
+            mod._smart_melee_force_normal_attack = false
+            mod._smart_melee_force_normal_template = nil
+            _cancel_pending(hard_name or "manual-dodge")
+            return
+        end
+        if now < (mod._hard_override_until or 0) then return end
+
+        if physical_special then
+            local tn=tostring(ws and (ws.template_name or (ws.template and ws.template.name)) or '')
+            if ws and ws.ranged and tn:find('shotgun',1,true) then
+                mod._sd_bump('special61_shotgun_pre_core_edge')
+            elseif ws and ws.melee and tn:find('powermaul',1,true) then
+                mod._sd_bump('special61_maul_pre_core_edge')
+            end
+        end
+        -- v4.5.36: on ANY melee weapon physical RMB is a native, continuous manual BLOCK.
+        -- Hold LMB without RMB to engage the Smart Melee offense planner. Persistent old
+        -- smart_melee_rmb_combo=true settings are ignored, so migration needs no user action.
+        local was_smart_rmb_mode = mod._smart_melee_rmb_mode == true
+        if not physical_rmb then mod._smart_melee_manual_guard_latch = false end
+        if ws.melee and physical_rmb and was_smart_rmb_mode and physical_lmb_hold then
+            -- A player holding Smart LMB who presses RMB is REQUESTING DEFENSE, not push.
+            -- Suppress the old held LMB until it is physically released. An intentional
+            -- subsequent RMB+fresh-LMB press still produces a normal native push.
+            mod._smart_melee_manual_guard_latch = true
+        end
+        if mod._smart_melee_manual_guard_latch then
+            if not physical_lmb and not physical_lmb_hold then
+                mod._smart_melee_manual_guard_latch = false
+            else
+                for _,key in ipairs({"action_one_pressed", "action_one_hold"}) do
+                    if lookup[key] then _cache_set(input_cache, lookup, key, index, false) end
+                end
+                physical_lmb,physical_lmb_hold=false,false
+            end
+        end
+        -- Keep the raw physical sample published before guard-latch arbitration.
+        local phys23={known137=physical_known133 and type(raw_rmb135)=='boolean'
+                and type(raw_lmb135)=='boolean' and type(raw_lmb_hold135)=='boolean'
+                        and type(raw_lmb_release138)=='boolean' and type(raw_special_release138)=='boolean'
+                        and type(raw_rmb_pressed138)=='boolean' and type(raw_special138)=='boolean'
+                        and type(raw_special_hold138)=='boolean' and type(raw_hard138)=='boolean',
+            lmb=raw_lmb135,lmb_hold=raw_lmb_hold135,rmb=raw_rmb135,
+            hard=raw_hard138,
+            lmb_release=raw_lmb_release138,primary_release143=primary_release143,primary_alias143=primary_alias143,
+            special_release=raw_special_release138,
+            rmb_pressed=raw_rmb_pressed138,special=raw_special138,special_hold=raw_special_hold138}
+        -- Publish THIS callback's physical guard before the shared protection
+        -- and reservation policies read it, not after trigger admission.
+        -- Same observation already published before scan and owner arbitration.
+        local auto23=trigger23 and trigger23:request(ctx,ws,now,phys23,input_service,false)
+        local wait_scope16=trigger23 and trigger23.offensive_scope16
+        if trigger23 and not auto23 then trigger23:cancel_if_owned(ctx,ws,now,phys23,input_cache,lookup,index) end
+        local smart_rmb_mode = ws.melee and _opt("smart_melee_lmb_combo", true)
+            and (auto23 or not wait_scope16 and (physical_lmb or physical_lmb_hold)) and not physical_rmb
+            and not physical_special and not physical_special_hold
+        mod._smart_melee_rmb_mode = smart_rmb_mode  -- legacy field read by SmartAiming
+        -- HOTFIX33: same authenticated local player's raw mouse sample as Core's
+        -- attack planner; this metadata never injects, changes or replays an input.
+        mod._smart_melee_aim_source33 = {
+            unit = ctx.unit, t = now, allowed = smart_rmb_mode == true,
+            physical = (physical_lmb or physical_lmb_hold) and not physical_rmb
+                and not physical_special and not physical_special_hold,
+            auto = auto23 == true,
+        }
+        if was_smart_rmb_mode and not smart_rmb_mode then
+            local transient=not physical_rmb and not physical_special and not physical_special_hold and not phys23.hard
+            local keep=mod._sms.cancel_special_post135 and mod._sms.cancel_special_post135('mode-ended',transient)
+            if not keep then
+                mod._smart_melee_special_post=nil
+                mod._smart_melee_direct_pending146=nil
+            end
+            if not (transient and mod._physical_rmb_held==false and mod._smart_melee_force_normal_template) then
+                mod._smart_melee_force_normal_attack = false
+                mod._smart_melee_force_normal_template = nil
+            end
+            if not (mod._sms.relinquish_charge138 and mod._sms.relinquish_charge138(ctx,ws,now,'mode-ended')) then
+                mod._smart_melee_charge_lock=nil
+            end
+        end
+        if smart_rmb_mode and not mod._auto_block_required
+            and now >= (mod._block_hold_until or 0) then
+            _smart_melee_release_block(input_cache, lookup, index, ws, now)
+        end
+
+        if physical_rmb_pressed and ws.melee then
+            mod._sg_manual_rmb_seen_count = (tonumber(mod._sg_manual_rmb_seen_count) or 0) + 1
+            if mod._sg_manual_rmb_seen_count == 1 then
+                mod:info("SMARTGUARD MANUAL-RMB native-block-priority=ON smart-melee-trigger=LMB")
+            end
+        end
+
+        -- V4.3.24 passive manual BLOCK learning. A real RMB press is observed only; SmartGuard
+        -- does not alter it. One continuous hold yields exactly one sample at the press edge.
+        -- Push/heavy/special/UI/Med-Stimm situations are excluded so only clean block transitions
+        -- can teach the persistent weapon/build profile.
+        local manual_block_wait = nil
+        if ws.melee and ws.action_name ~= "action_block" then
+            manual_block_wait = _chain_wait(ws, "block", now, "action_block")
+            if manual_block_wait == nil then
+                local actions = ws.template and ws.template.actions
+                local current = ws.action_name and actions and actions[ws.action_name] or nil
+                if current == nil and actions and actions.action_block then manual_block_wait = 0 end
+            end
+        end
+        local manual_block_chain_ready = manual_block_wait ~= nil
+            and manual_block_wait <= _fixed_step() * 0.75 + 0.005
+        if physical_rmb_pressed and ws.melee and not smart_rmb_mode and ws.action_name ~= "action_block" and manual_block_chain_ready
+            and not physical_lmb and not physical_lmb_hold and not physical_special and not physical_special_hold
+            and not mod._auto_push_request and not mod._parry_request and not mod._med_tx then
+            mod._sg_arm_block_sample(now, ctx, ws, nil, "manual")
+        end
+
+        -- Panic ownership is intentionally tiny and threat-driven. While active, stop a normal
+        -- attack/heavy-hold from winning the parser race against block/parry/dodge/F. A real
+        -- physical RMB+LMB push is left alone and goes through the push-safety policy below.
+        if ws.melee and _opt("protect_manual_attack", true) and now < (mod._input_veto_until or 0) and not physical_rmb then
+            if lookup.action_one_pressed then _cache_set(input_cache, lookup, "action_one_pressed", index, false) end
+            if lookup.action_one_hold then _cache_set(input_cache, lookup, "action_one_hold", index, false) end
+            physical_lmb = false
+            physical_lmb_hold = false
+        end
+
+        -- A new conscious combat decision invalidates an older deferred push. RMB+LMB is
+        -- handled separately below because it is itself a new push intent and may replace the
+        -- single pending slot. A normal LMB or manual weapon special must never allow an old
+        -- push to reappear one frame later.
+        local defer_manual143=physical_lmb and not physical_rmb and (auto23==true or wait_scope16~=nil)
+        if physical_lmb and not physical_rmb and not defer_manual143 then
+            _advance_intent_epoch("manual-attack")
+            _cancel_pending("manual-attack")
+        elseif physical_special or physical_special_hold then
+            _advance_intent_epoch("manual-weapon-special")
+            _cancel_pending("manual-weapon-special")
+        end
+
+        if physical_lmb and not physical_rmb and ws.melee then
+            local rec = mod._summary and mod._summary.melee
+            if _manual_attack_would_break_defense(ctx, ws, rec, now) then
+                _cache_set(input_cache, lookup, "action_one_pressed", index, false)
+                local bp = _block_plan(ctx, ws, rec, now)
+                if bp and bp.ready and not bp.too_late then
+                    mod._auto_block_required = true
+                    mod._block_reason = rec
+                    if not mod._sd_block_watch and now >= (mod._block_rearm_after or 0) then
+                        _arm_block_hold(now,rec,false,_remaining_defense_tti14617(rec,now))
+                    end
+                end
+                _dbg("manual attack veto: proven impact would beat next block window")
+                physical_lmb = false
+            end
+        end
+
+        -- V4.5.36 LMB Smart Melee. Explicit RMB always wins; automatic defense
+        -- preempts speculative attacks and the planner fills only safe offensive gaps.
+        -- SmartMelee Dual Shivs special throw: the single Core input owner.
+        -- Invoke only after user overrides and safety vetoes, before the normal combo planner.
+        if mod._shivs_parse_input then
+            local ok_shivs, owned = pcall(mod._shivs_parse_input, input_cache, lookup, index,
+                now, ctx, ws, physical_rmb, physical_lmb, physical_lmb_hold,
+                physical_special, physical_special_hold)
+            if not ok_shivs then
+                if now - (mod._shivs_input_error_t or -100) >= 5 then
+                    mod:error("SMARTMELEE SHIVS input error: %s", tostring(owned))
+                    mod._shivs_input_error_t = now
+                end
+                if mod._shivs_cancel then mod._shivs_cancel("input-error", false, now) end
+            elseif owned then
+                if defer_manual143 and physical_lmb and not wait_scope16 then
+                    _advance_intent_epoch("manual-attack")
+                    _cancel_pending("manual-attack")
+                end
+                return
+            end
+        end
+        if smart_rmb_mode then
+            local used23=_smart_melee_apply_input(input_cache, lookup, index, now, ctx, ws, false, phys23)
+            if auto23 and trigger23 then trigger23:executed(used23) end
+        end
+        local input_scope143=trigger23 and trigger23.frame_scope140
+        if input_scope143 and input_scope143.cache==input_cache and input_scope143.index==index
+            and input_scope143.rollback_unconfirmed143==trigger23.frame139 then
+            _advance_intent_epoch('melee-input-rollback-unconfirmed')
+            _cancel_pending('melee-input-rollback-unconfirmed')
+        elseif input_scope143 and input_scope143.write_rolled_back16==trigger23.frame139 then
+            -- Do not attempt a second offensive batch after an actual write
+            -- failure, even when the original physical cache was restored.
+            if defer_manual143 and physical_lmb then
+                _advance_intent_epoch('manual-attack')
+                _cancel_pending('manual-attack')
+            end
+        elseif wait_scope16 then
+            local claim=mod._sms_input_claim_next6
+            local admitted=claim and claim.cache==input_cache and claim.index==index
+                and trigger23 and claim.frame139==trigger23.frame139
+                and claim.primary_admission143~=nil
+            if not admitted then
+                -- An authorized automatic WAIT has no native admission receipt.
+                -- Neutralize only this frame's authenticated offensive sample,
+                -- through the existing atomic batch and exact generation guard.
+                local settled=mod.smartmelee_input_batch_next6(input_cache,lookup,index,ws,
+                    {{key='action_one_pressed',value=false}},now,
+                    {ctx=ctx,epoch=wait_scope16.epoch143,template=ws.template,
+                        slot=ws.slot,offensive_wait16=true})
+                if not settled and physical_lmb and _cache_get(input_cache,lookup,'action_one_pressed',index)==true then
+                    _advance_intent_epoch("manual-attack")
+                    _cancel_pending("manual-attack")
+                end
+            end
+        elseif defer_manual143 and physical_lmb and _cache_get(input_cache,lookup,'action_one_pressed',index)==true then
+            _advance_intent_epoch("manual-attack")
+            _cancel_pending("manual-attack")
+        end
+
+        -- Automatic melee push never switches weapons. Hound remains PUSH-first; V4.4.21 also
+        -- allows an ordinary-horde push when the arbiter proved at least two bodies are currently
+        -- neutralizable in the real push cone. V4.5.21 adds a generic runtime block-counter lane:
+        -- manual RMB may repeat push/push-attack; a SmartDefense block pulse gets at most one
+        -- proven direct damaging counter. This lane never starts RMB for offense.
+        if mod._auto_push_request and ws.melee then
+            local age = now - (mod._auto_push_request_t or 0)
+            local rec = mod._auto_push_rec or (mod._auto_push_unit and mod._threat_cache[mod._auto_push_unit] or nil)
+            local kind = mod._auto_push_kind or "hound"
+
+            if kind == "counter" then
+                local source = mod._auto_push_source
+                local stage = mod._auto_push_stage or "push"
+                local mode = mod._auto_push_mode or "push_only"
+                local follow_action = mod._auto_push_follow_action
+                local current = _current_action_settings(ws)
+                local current_is_push = current and current.kind == "push"
+                local target_alive = rec and rec.unit and HEALTH_ALIVE[rec.unit]
+
+                -- Any higher-priority defensive transaction wins. Countering is opportunistic;
+                -- it may never mask dodge/parry/Voltaic in this callback.
+                if mod._dodge_request or mod._parry_request or mod._voltaic_request then
+                    _clear_auto_push()
+                elseif stage == "push" then
+                    -- Absolute invariant: offense starts only from an already-active block.
+                    -- Manual source requires physical RMB right now. SMART source requires the
+                    -- already-existing defensive pulse; this code never emits action_two_pressed.
+                    local block_source_valid = _is_block_action_name(ws.action_name)
+                        and ((source == "manual" and physical_rmb)
+                            or (source == "smart" and mod._auto_block_required == true
+                                and now < (mod._block_hold_until or 0)))
+                    local profile = block_source_valid and _melee_counter_profile(ws, now) or nil
+                    local profile_matches = profile and profile.mode == mode
+                        and (mode ~= "push_attack" or follow_action == profile.action_name)
+                    local valid = age <= 0.32 and target_alive and profile_matches
+                        and _melee_counter_target_visible(ctx, profile.timing, rec, now)
+                        and _melee_counter_safe(ctx, ws, rec, profile, now, false)
+                    if source == "smart" and tonumber(mod._melee_counter_smart_pulse_id) == tonumber(mod._block_pulse_id) then
+                        valid = false
+                    end
+                    if not valid then
+                        _clear_auto_push()
+                    else
+                        if source == "smart" and lookup.action_two_hold then
+                            _cache_set(input_cache, lookup, "action_two_hold", index, true)
+                        end
+                        local pressed = lookup.action_one_pressed
+                            and _cache_set(input_cache, lookup, "action_one_pressed", index, true)
+                        -- Only a PROVEN direct damaging follow-up receives held LMB. Push-only
+                        -- weapons get one press edge, so we cannot accidentally invent an unknown
+                        -- multi-step combo.
+                        if mode == "push_attack" and source == "manual" and lookup.action_one_hold then
+                            _cache_set(input_cache, lookup, "action_one_hold", index, true)
+                        elseif mode == "push_attack" and source == "smart" and lookup.action_one_hold then
+                            _cache_set(input_cache, lookup, "action_one_hold", index, false)
+                        end
+                        if pressed then
+                            _mark_injection("melee-counter-push")
+                            if source == "smart" then
+                                mod._melee_counter_smart_pulse_id = tonumber(mod._block_pulse_id) or -1
+                                local hold = (profile.follow_wait or 0) + (profile.reblock_wait or 0)
+                                    + CFG.MELEE_COUNTER_REBLOCK_MARGIN + CFG.MELEE_COUNTER_SMART_POST_HOLD
+                                mod._block_hold_until = math.max(mod._block_hold_until or 0, now + hold)
+                                mod._block_rearm_after = math.max(mod._block_rearm_after or 0,
+                                    (mod._block_hold_until or now) + math.max(CFG.BLOCK_REARM_GAP, _fixed_step() * 0.75))
+                            end
+                            if mode == "push_attack" then
+                                _set_melee_counter_aim_hint(rec.unit, follow_action,
+                                    now + CFG.MELEE_COUNTER_FOLLOW_TTL + 0.45, profile.aim_max_distance)
+                            end
+                        end
+                        mod._auto_push_stage = mode == "push_attack" and "await-push" or "await-push-only"
+                        mod._auto_push_stage_t = now
+                        mod._auto_push_armed_t = now
+                        mod._pending_push = nil
+                        return
+                    end
+                elseif stage == "await-push-only" then
+                    if current_is_push then
+                        mod._auto_push_done_unit = rec and rec.unit or nil
+                        mod._auto_push_done_until = now + CFG.MELEE_COUNTER_POST_LOCK
+                        mod._auto_push_next_t = now + CFG.MELEE_COUNTER_POST_LOCK
+                        _clear_auto_push()
+                        return
+                    elseif now - (mod._auto_push_stage_t or now) <= mod._sd_melee_counter_await_ttl(source) then
+                        if source == "manual" and not physical_rmb then
+                            _clear_auto_push()
+                        elseif source == "smart" and (not mod._auto_block_required
+                            or now >= (mod._block_hold_until or 0)) then
+                            _clear_auto_push()
+                        else
+                            if source == "smart" and _is_block_action_name(ws.action_name)
+                                and lookup.action_two_hold then
+                                _cache_set(input_cache, lookup, "action_two_hold", index, true)
+                            end
+                            return
+                        end
+                    else
+                        _clear_auto_push()
+                    end
+                elseif stage == "await-push" then
+                    if follow_action and ws.action_name == follow_action then
+                        _mark_injection("melee-counter-attack")
+                        mod._auto_push_done_unit = rec and rec.unit or nil
+                        mod._auto_push_done_until = now + CFG.MELEE_COUNTER_POST_LOCK
+                        mod._auto_push_next_t = now + CFG.MELEE_COUNTER_POST_LOCK
+                        _set_melee_counter_aim_hint(rec and rec.unit or nil, follow_action, now + 0.45)
+                        _clear_auto_push(true)
+                        return
+                    elseif current_is_push then
+                        mod._auto_push_stage = "follow"
+                        mod._auto_push_stage_t = now
+                        if source == "smart" and lookup.action_two_hold then
+                            _cache_set(input_cache, lookup, "action_two_hold", index, true)
+                        end
+                        local reachable = mod._sms.follow_reachable(ws, follow_action, now)
+                        if lookup.action_one_hold then
+                            _cache_set(input_cache, lookup, "action_one_hold", index, reachable == true)
+                        end
+                        if not reachable then mod._sd_bump("melee_counter_follow_wait_retarget") end
+                        return
+                    elseif now - (mod._auto_push_stage_t or now) <= mod._sd_melee_counter_await_ttl(source) then
+                        if source == "manual" and not physical_rmb then
+                            _clear_auto_push()
+                        elseif source == "smart" and (not mod._auto_block_required
+                            or now >= (mod._block_hold_until or 0)) then
+                            _clear_auto_push()
+                        else
+                            if source == "smart" and _is_block_action_name(ws.action_name)
+                                and lookup.action_two_hold then
+                                _cache_set(input_cache, lookup, "action_two_hold", index, true)
+                            end
+                            if lookup.action_one_hold then
+                                _cache_set(input_cache, lookup, "action_one_hold", index, source == "manual")
+                            end
+                            return
+                        end
+                    else
+                        _clear_auto_push()
+                    end
+                elseif stage == "follow" then
+                    if follow_action and ws.action_name == follow_action then
+                        _mark_injection("melee-counter-attack")
+                        mod._auto_push_done_unit = rec and rec.unit or nil
+                        mod._auto_push_done_until = now + CFG.MELEE_COUNTER_POST_LOCK
+                        mod._auto_push_next_t = now + CFG.MELEE_COUNTER_POST_LOCK
+                        _set_melee_counter_aim_hint(rec and rec.unit or nil, follow_action, now + 0.45)
+                        _clear_auto_push(true)
+                        return
+                    elseif current_is_push and now - (mod._auto_push_stage_t or now) <= CFG.MELEE_COUNTER_FOLLOW_TTL then
+                        if source == "smart" and lookup.action_two_hold then
+                            _cache_set(input_cache, lookup, "action_two_hold", index, true)
+                        end
+                        local reachable = mod._sms.follow_reachable(ws, follow_action, now)
+                        if lookup.action_one_hold then
+                            _cache_set(input_cache, lookup, "action_one_hold", index, reachable == true)
+                        end
+                        if not reachable then mod._sd_bump("melee_counter_follow_wait_retarget") end
+                        return
+                    else
+                        _clear_auto_push()
+                    end
+                else
+                    _clear_auto_push()
+                end
+            else
+                local timing = _push_timing(ws)
+                local burster_current27=true
+                if kind=="burster" then
+                    local bb27=rec and BLACKBOARDS and BLACKBOARDS[rec.unit]
+                    local stagger27=bb27 and bb27.stagger
+                    burster_current27=mod._burster_push_context_current27
+                        and mod._burster_push_context_current27(ctx,ws,now)==true
+                        and not physical_rmb and not physical_rmb_pressed
+                        and not physical_special and not physical_special_hold
+                        and lookup.action_two_hold~=nil and lookup.action_one_pressed~=nil
+                        and not (stagger27 and (tonumber(stagger27.num_triggered_staggers) or 0)>0)
+                    if burster_current27 and mod._sd_burster_commit27 then
+                        burster_current27=mod._sd_burster_commit27(ctx,ws,rec,now,timing)==true
+                    end
+                end
+                local family_valid = rec and rec.committed and (
+                    (kind == "hound" and rec.family == "hound" and rec.target_me)
+                    or (kind == "melee" and rec.family == "melee" and rec.is_horde == true)
+                    or (kind == "burster" and rec.family == "burster" and rec.intersects
+                        and rec.breed and rec.breed.always_stagger_on_melee_push == true
+                        and not (mod._burster_push_attempted98 and mod._burster_push_attempted98[rec.unit])
+                        and _burster_push_profile_proven97(timing))
+                )
+                local left=family_valid and _remaining_defense_tti14617(rec,now)
+                local still_valid = burster_current27 and age>=0 and age<=0.24 and left and timing
+                    and _target_in_push_cone(ctx, timing, rec.unit,
+                        kind == "hound" and 1.2 or CFG.PUSH_MAX_TARGET_DISTANCE_EXTRA)
+                    and (timing.start_wait or 0)+timing.damage_time+CFG.PUSH_SAFETY_MARGIN<left
+                if not still_valid then
+                    _clear_auto_push()
+                    if kind=="burster" then mod._burster_push_context27=nil end
+                else
+                    -- NEXT27: exact native guard admission before the first
+                    -- synthetic guard write. Existing active block needs only
+                    -- its hold; the later push has its own independent check.
+                    if kind=="burster" and ws.action_name~="action_block" then
+                        local native27=mod._sms and mod._sms.action_timing
+                        local fixed27=native27 and native27.fixed_time and native27.fixed_time(ws)
+                        local ok27,allowed27=false,false
+                        if fixed27 and native27.native_admission146 then
+                            ok27,allowed27=pcall(native27.native_admission146,ws,ctx,
+                                "block","action_block",fixed27,"action_two_hold")
+                        end
+                        if not ok27 or allowed27~=true then
+                            _clear_auto_push();mod._burster_push_context27=nil
+                            return
+                        end
+                    end
+                    local guard_written27=_cache_set(input_cache, lookup, "action_two_hold", index, true)
+                    if kind=="burster" and guard_written27~=true then
+                        _clear_auto_push();mod._burster_push_context27=nil
+                        return
+                    end
+                    if lookup.action_two_pressed and not physical_rmb and (mod._auto_push_armed_t or 0) <= 0 then
+                        _cache_set(input_cache, lookup, "action_two_pressed", index, true)
+                    end
+                    if (mod._auto_push_armed_t or 0) <= 0 then
+                        mod._auto_push_armed_t = now
+                        return
+                    end
+                    local safety, _, _, benefits = _push_safety(ctx, ws, now)
+                    timing = _push_timing(ws)
+                    local chain_ready = timing and (timing.start_wait or 0) <= _fixed_step() * 0.85 + 0.006
+                    local safety_valid = kind == "hound" and safety ~= "unsafe"
+                        or kind == "melee" and safety == "beneficial"
+                            and _push_benefit_count(benefits, "melee") >= CFG.MELEE_AUTO_PUSH_MIN_TARGETS
+                        or kind == "burster" and safety ~= "unsafe"
+                            and rec.intersects and _push_would_neutralize(ctx,timing,rec)
+                    if now - mod._auto_push_armed_t >= 0.012 and chain_ready and safety_valid then
+                        -- Structural chain timing is not ActionHandler admission:
+                        -- native stamina/conditions may have changed this frame.
+                        if kind=="burster" then
+                            local native27=mod._sms and mod._sms.action_timing
+                            local fixed27=native27 and native27.fixed_time and native27.fixed_time(ws)
+                            local ok27,allowed27=false,false
+                            if fixed27 and native27.native_admission146 then
+                                ok27,allowed27=pcall(native27.native_admission146,ws,ctx,
+                                    "push",timing.action_name,fixed27,"action_one_pressed")
+                            end
+                            if not ok27 or allowed27~=true then
+                                _cache_set(input_cache,lookup,"action_two_hold",index,false)
+                                _clear_auto_push();mod._burster_push_context27=nil
+                                return
+                            end
+                        end
+                        local injected=lookup.action_one_pressed
+                            and _cache_set(input_cache, lookup, "action_one_pressed", index, true)
+                        if injected then
+                            _mark_injection(kind == "melee" and "melee-push"
+                                or kind == "burster" and "burster-melee-push98" or "hound-push")
+                            if kind == "burster" then
+                                mod._burster_push_attempted98=mod._burster_push_attempted98
+                                    or setmetatable({},{__mode="k"})
+                                mod._burster_push_attempted98[rec.unit]=true
+                                mod._sd_bump("burster_native_push_input98")
+                                mod:info("SMARTDEFENSE BURSTER98 input-pulse-sent; native-stagger-not-yet-verified")
+                                if mod._sd_burster_push_input27 then
+                                    mod._sd_burster_push_input27(ctx,ws,rec,now,timing)
+                                end
+                            end
+                        end
+                        if kind=="burster" and not injected then
+                            _cache_set(input_cache,lookup,"action_two_hold",index,false)
+                        end
+                        -- Do not record a burster push as sent when the fixed-frame input
+                        -- was not actually modified. The parser may be missing this key.
+                        if kind ~= "burster" or injected then
+                            mod._auto_push_done_unit = rec.unit
+                            mod._auto_push_done_until = now + 0.35
+                        end
+                        if kind == "melee" or kind == "burster" then
+                            mod._auto_push_next_t = now + CFG.MELEE_AUTO_PUSH_POST_LOCK
+                        end
+                        _clear_auto_push()
+                        if kind=="burster" then mod._burster_push_context27=nil end
+                        mod._pending_push = nil
+                        return
+                    end
+                    -- Keep only the protective block while another proven earlier melee hit owns
+                    -- this tiny window; the arbiter may still abandon to F/dodge on the next scan.
+                    return
+                end
+            end
+        end
+
+        -- V4.5.19 Smart Shotgun Special: one weapon-extra edge only when the live chain was
+        -- proven to be `ranged_load_special` with a real shotshell_special. This cannot toggle
+        -- flashlights/bashes because those action kinds fail the loader probe. The user still fires.
+        if mod._shotgun_special_request and ws.ranged then
+            local age = now - (mod._shotgun_special_request_t or 0)
+            local settings, action_name = mod._sd_shotgun_special_loader(ws)
+            local same_weapon = tostring(ws.template and ws.template.name or "") == tostring(mod._shotgun_special_template or "")
+            local target_alive = mod._shotgun_special_unit and HEALTH_ALIVE[mod._shotgun_special_unit]
+            local valid = age>=0 and age <= CFG.SHOTGUN_SPECIAL_REQUEST_TTL and settings and action_name == mod._shotgun_special_action
+                and same_weapon and target_alive and mod._sd_ranged_reload_mode(ws) == "none"
+                and mod._sd_shotgun_enabled135() and not mod._shotgun_special_tx135
+                and mod._sd_shotgun_scope135(ctx,ws) and physical_known133 and raw_rmb135==false
+                and raw_lmb135==false and raw_lmb_hold135==false
+                and not (physical_rmb or physical_lmb or physical_lmb_hold or physical_special or physical_special_hold)
+                and _cache_get(input_cache,lookup,'weapon_reload_pressed',index)==false
+                and _cache_get(input_cache,lookup,'sprint',index)==false
+                and _cache_get(input_cache,lookup,'sprinting',index)==false
+            if valid then
+                local value=mod._sd_shotgun_special_candidate(ctx,ws,now,true)
+                valid=value and value.unit==mod._shotgun_special_unit and value.action_name==action_name
+            end
+            if valid then
+                local ude=_unit_data(ctx.unit)
+                local sprint=ude and ude:read_component('sprint_character_state')
+                valid=sprint and sprint.is_sprinting==false and sprint.is_sprint_jumping==false and not ws.reloading
+                    and not mod._auto_block_required and not mod._dodge_request
+                    and not mod._parry_request and not mod._med_tx
+                local timing=mod._sms and mod._sms.action_timing
+                if valid then
+                    local legal=timing and timing.native_admission146(ws,ctx,'special_action',action_name,
+                        timing.fixed_time(ws,now),'weapon_extra_pressed')
+                    valid=legal==true
+                end
+            end
+            if valid and lookup.weapon_extra_pressed then
+                local physical_special = _cache_get(input_cache, lookup, "weapon_extra_pressed", index)
+                if physical_special==false and _cache_set(input_cache, lookup, "weapon_extra_pressed", index, true) then
+                    mod._sd_shotgun_injected135(ctx,ws,now,settings,action_name)
+                    _mark_injection("shotgun-special")
+                    mod._sd_bump("shotgun_special_injected")
+                end
+                mod._shotgun_special_request = false
+                mod._shotgun_special_unit = nil
+                mod._shotgun_special_action = nil
+                mod._shotgun_special_template = nil
+                mod._shotgun_special_reason = nil
+                mod._shotgun_special_normal_hits = nil
+                return
+            elseif not valid then
+                mod._shotgun_special_request = false
+                mod._shotgun_special_unit = nil
+                mod._shotgun_special_action = nil
+                mod._shotgun_special_template = nil
+                mod._shotgun_special_reason = nil
+                mod._shotgun_special_normal_hits = nil
+            end
+        end
+
+        -- NEXT25: one observation slot, through the existing optional Defense
+        -- recorder. Input acceptance is never a native action/contact result.
+        local observed25 = mod._ranged_push_observation25
+        if observed25 then
+            local clock25 = mod.smart_time
+            local age25 = now - observed25.at
+            local ext25 = ScriptUnit.has_extension(ctx.unit, "weapon_system")
+            local same25 = age25 >= 0 and age25 <= CFG.RANGED_PUSH_REQUEST_TTL
+                and observed25.player == ctx.unit and observed25.template == ws.template
+                and observed25.slot == ws.slot and observed25.epoch == (mod._intent_epoch or 0)
+                and ext25 and observed25.handler == ext25._action_handler
+                and not physical_lmb and not physical_lmb_hold and not physical_rmb
+                and not physical_rmb_pressed and not physical_special and not physical_special_hold
+                and (not clock25 or (observed25.generation == clock25:generation()
+                    and observed25.simulation == clock25:simulation_generation()))
+            if same25 and ws.action_name == observed25.action and type(ws.action_start_t) == "number"
+                and ws.action_start_t >= observed25.input_fixed_t then
+                local threat25 = mod._threat_cache[observed25.unit]
+                mod._sd_trace23("NATIVE_DEFENSE_STARTED", threat25, "PUSH", "native-ranged-special-action-observed",
+                    { core_input = "ACCEPTED" })
+                mod._ranged_push_observation25 = nil
+            elseif not same25 then
+                mod._sd_trace23("UNKNOWN", mod._threat_cache[observed25.unit], "PUSH", "ranged-special-native-start-unobserved")
+                mod._ranged_push_observation25 = nil
+            end
+        end
+
+        -- One existing Core owner executes an immediate native extra or its
+        -- exact HOLD -> observed windup -> legal light-release sequence.
+        if mod._ranged_push_request and ws.ranged then
+            local age = now - (mod._ranged_push_request_t or 0)
+            local rec = mod._ranged_push_unit and mod._threat_cache[mod._ranged_push_unit] or nil
+            local request = mod._ranged_push_context25
+            local left = rec and _remaining_defense_tti14617(rec, now)
+            local clock = mod.smart_time
+            local weapon_ext = ScriptUnit.has_extension(ctx.unit, "weapon_system")
+            local hold_age = request and request.hold_main_t and now - request.hold_main_t
+            local within_ttl = age >= 0 and age <= CFG.RANGED_PUSH_REQUEST_TTL
+            if request and request.stage == "hold" then
+                within_ttl = hold_age and hold_age >= 0 and type(request.hold_budget) == "number"
+                    and hold_age <= request.hold_budget
+            end
+            local manual_handoff25 = physical_lmb or physical_lmb_hold or physical_rmb
+                or physical_rmb_pressed or physical_special or physical_special_hold
+                or _cache_get(input_cache, lookup, "grenade_ability_hold", index) == true
+                or _cache_get(input_cache, lookup, "combat_ability_hold", index) == true
+                or (mod._dodge_request and _dodge_request_window14615(now))
+            -- NEXT25 CORE-B: the existing writer revalidates the exact request,
+            -- current native branch and remaining threat clock. A new physical
+            -- intent, weapon change, recovery or resimulation cannot replay it.
+            local valid = within_ttl
+                and request and request.player == ctx.unit and request.template == ws.template
+                and request.slot == ws.slot and request.epoch == (mod._intent_epoch or 0)
+                and weapon_ext and request.handler == weapon_ext._action_handler
+                and (not clock or (request.generation == clock:generation()
+                    and request.simulation == clock:simulation_generation()))
+                and request.stage ~= "cancel"
+                and rec and HEALTH_ALIVE[rec.unit] and rec.committed and left
+                and not manual_handoff25
+            -- Cheap ownership/freshness vetoes precede native calls and rays.
+            local timing = valid and _ranged_push_timing(ctx, ws, request)
+            valid = valid and timing and request.action == timing.action_name
+                -- Reading fixed time can discover resimulation during preflight.
+                and (not clock or (request.generation == clock:generation()
+                    and request.simulation == clock:simulation_generation()))
+                and _ranged_push_geometry25(ctx, timing, rec.unit)
+                and (timing.start_wait or 0) + timing.damage_time + CFG.PUSH_SAFETY_MARGIN < left
+                and (rec.family~="burster" or not mod._sd_burster_commit27
+                    or mod._sd_burster_commit27(ctx,ws,rec,now,timing)==true)
+            if valid and timing.native_started and not request.native_started then
+                request.native_started = true
+                request.native_start_t25 = ws.action_start_t
+                mod._sd_trace23("NATIVE_DEFENSE_STARTED", rec, "PUSH", "native-special-windup-observed",
+                    { core_input = "ACCEPTED" })
+            end
+            if valid and timing.completed then
+                mod._ranged_push_request, mod._ranged_push_unit, mod._ranged_push_context25 = false, nil, nil
+            elseif valid and lookup[timing.raw_input] then
+                local written = _cache_set(input_cache, lookup, timing.raw_input, index, timing.raw_value)
+                if written then
+                    _mark_injection(timing.release and "ranged-special-release" or
+                        (timing.route and timing.route.kind == "windup" and "ranged-special-hold") or "ranged-push")
+                    if timing.route and timing.route.kind == "windup" and not timing.release then
+                        if request.stage ~= "hold" then
+                            request.stage, request.hold_fixed_t = "hold", timing.fixed_t
+                            request.hold_main_t, request.hold_budget = now, timing.hold_budget
+                            request.hold_written25 = true
+                            mod._sd_trace23("INPUT_ACCEPTED", rec, "PUSH", "native-special-hold-input-accepted")
+                        end
+                        return
+                    end
+                    local decision25 = mod._sd_trace23("INPUT_ACCEPTED", rec, "PUSH", timing.release and
+                        "native-special-light-release-accepted" or "native-ranged-push-input-accepted")
+                    if rec.family=="burster" and mod._sd_burster_push_input27 then
+                        mod._sd_burster_push_input27(ctx,ws,rec,now,timing)
+                    end
+                    -- The recorder is opt-in; no extra native polling when disabled.
+                    if decision25 then
+                        request.at, request.input_fixed_t, request.unit = now, timing.fixed_t or
+                            (mod._sms.action_timing and mod._sms.action_timing.fixed_time(ws)), rec.unit
+                        if type(request.input_fixed_t) == "number" then mod._ranged_push_observation25 = request end
+                    end
+                end
+                mod._ranged_push_request = false
+                mod._ranged_push_unit = nil
+                mod._ranged_push_context25 = nil
+                return
+            elseif not valid then
+                local owned, owned_ext = ranged_push_owned25(now, ctx, ws)
+                local native = owned and mod._sms and mod._sms.action_timing
+                local fixed = native and native.fixed_time(ws)
+                if owned and not manual_handoff25 and lookup.weapon_extra_hold
+                    and finite_ranged_time25(fixed) and fixed >= ws.action_start_t
+                    and (not clock or (request.generation == clock:generation()
+                        and request.simulation == clock:simulation_generation())) then
+                    -- Native Extra release after the light window can be a heavy
+                    -- attack. Cancel this observed OWN windup through native wield;
+                    -- do not call a dropped HOLD a neutral cancel. This may leave
+                    -- the actually equipped melee weapon wielded, with no auto-return.
+                    if request.stage ~= "cancel" then
+                        request.stage = "cancel"
+                        request.native_start_t25 = ws.action_start_t
+                        mod._sd_trace23("UNKNOWN", rec, "PUSH", "own-windup-needs-native-cancel")
+                    end
+                    local held = _cache_set(input_cache, lookup, "weapon_extra_hold", index, true)
+                    local melee = owned_ext._weapons and owned_ext._weapons.slot_primary
+                    local template = melee and melee.weapon_template
+                    local has_melee = false
+                    for _, keyword in ipairs(template and template.keywords or {}) do
+                        if keyword == "melee" then has_melee = true; break end
+                    end
+                    local cancel = ws.template.actions and ws.template.actions.action_unwield
+                    if held and has_melee and cancel and cancel.kind == "unwield" and lookup.wield_1
+                        and (not request.cancel_input_t25 or now - request.cancel_input_t25 >= CFG.RANGED_PUSH_REQUEST_TTL)
+                        and native.native_admission146(ws, ctx, "wield", "action_unwield", fixed, "wield_1") == true
+                        and _cache_set(input_cache, lookup, "wield_1", index, true) then
+                        request.cancel_input_t25 = now
+                        _mark_injection("ranged-special-native-cancel")
+                        mod._sd_trace23("INPUT_ACCEPTED", rec, "PUSH", "native-wield-cancel-requested")
+                    end
+                    return
+                elseif request and (request.stage == "hold" or request.stage == "cancel") then
+                    -- Manual/Defense/context handoff is not a native cancel ACK.
+                    local observed_cancel = request.stage == "cancel" and request.cancel_input_t25
+                        and ws.action_name == "action_unwield" and ws.template == request.template
+                        and weapon_ext and weapon_ext._action_handler == request.handler
+                    mod._sd_trace23("UNKNOWN", rec, "PUSH", observed_cancel and
+                        "native-unwield-cancel-observed" or "owned-special-handoff-without-cancel-proof")
+                end
+                mod._ranged_push_request = false
+                mod._ranged_push_unit = nil
+                mod._ranged_push_context25 = nil
+            end
+        elseif mod._ranged_push_request then
+            mod._ranged_push_request, mod._ranged_push_unit, mod._ranged_push_context25 = false, nil, nil
+        end
+
+        -- Real user push intent is defined narrowly: the user themselves physically holds RMB
+        -- and physically presses LMB. An LMB pressed while only AUTO_BLOCK holds RMB is an attack
+        -- intent, never a deferred push intent.
+        if physical_rmb and physical_lmb and ws.melee then
+            _advance_intent_epoch("manual-push")
+            _cancel_pending("replaced-by-new-manual-push")
+        end
+        if physical_rmb and physical_lmb and ws.melee and _opt("push_safety_veto", true) then
+            local safety, timing, cause, benefits = _push_safety(ctx, ws, now)
+            if safety == "unsafe" then
+                _cache_set(input_cache, lookup, "action_one_pressed", index, false)
+                local has_benefit = benefits and next(benefits) ~= nil
+                if _opt("deferred_push", true) and has_benefit then
+                    _capture_push_intent(ctx, ws, now, benefits)
+                    mod._auto_block_required = true
+                    mod._block_reason = cause
+                    _dbg("manual push deferred: unsafe now, proven benefit remains")
+                else
+                    -- Bad now + no proven short-lived benefit = cancel, not an endless defer.
+                    _cancel_pending("unsafe-push-no-benefit")
+                    if cause then
+                        mod._auto_block_required = true
+                        mod._block_reason = cause
+                    end
+                end
+            else
+                -- BENEFICIAL or NEUTRAL: physical user input passes untouched. SmartDefense is
+                -- a safety veto, not a coach that rejects merely non-optimal actions.
+                _cancel_pending("manual-push-passed")
+            end
+        end
+
+        -- Revalidate one and only one deferred user push. It is never queued indefinitely and
+        -- replays only if still beneficial; neutral-after-delay is cancelled.
+        if mod._pending_push and not physical_lmb then
+            local ok, why = _pending_push_valid(ctx, ws, now)
+            if ok == true then
+                mod._pending_push.consumed = true
+                _cache_set(input_cache, lookup, "action_two_hold", index, true)
+                if lookup.action_one_pressed then _cache_set(input_cache, lookup, "action_one_pressed", index, true) end
+                _dbg("deferred push executed")
+                mod._pending_push = nil
+                return
+            elseif ok == false then
+                _cancel_pending(why)
+            else
+                -- nil = still unsafe: keep exactly one pending intent until TTL.
+                mod._auto_block_required = true
+            end
+        end
+
+        -- Auto-parry is a one-frame weapon-special edge only for templates that actually expose
+        -- action_parry_special and only when the current action can chain special_action.
+        if mod._parry_request then
+            local threat=mod._summary and mod._summary.melee
+            local fresh=threat and threat.unit==mod._parry_target146 and threat.alive~=false
+                and threat.committed==true and threat.intersects==true and threat.target_me==true
+                and type(threat.tti)=='number' and threat.tti>0
+                and (threat.last_seen_t==nil or (now>=threat.last_seen_t and now-threat.last_seen_t<=0.20))
+            local same_weapon=ws and ws.melee and ws.template==mod._parry_template146
+            local ready=false
+            if fresh and same_weapon and type(_parry_chain_plan)=='function' then
+                local ok,plan=pcall(_parry_chain_plan,ws,now)
+                ready=ok and plan~=nil and type(plan.wait)=='number'
+                    and plan.wait<=_fixed_step()*0.75+0.005
+            end
+            -- Re-check live threat AND current native parry route at the input
+            -- boundary. A stale scan, weapon change or manual epoch cannot emit
+            -- a special merely because an earlier arbitration requested it.
+            if ready and now>=(mod._parry_request_t or 0)
+                and now-(mod._parry_request_t or 0)<=0.16 and lookup.weapon_extra_pressed then
+                local physical_special=_cache_get(input_cache,lookup,'weapon_extra_pressed',index)
+                if not physical_special and _cache_set(input_cache,lookup,'weapon_extra_pressed',index,true) then
+                    _mark_injection('parry')
+                end
+                mod._auto_block_required=false
+                mod._parry_request=false
+                mod._parry_target146=nil
+                mod._parry_template146=nil
+                return
+            end
+            mod._parry_request=false
+            mod._parry_target146=nil
+            mod._parry_template146=nil
+        end
+
+        -- AUTO_BLOCK ownership: never stack onto the user's manual RMB and never release their
+        -- block. If they release at the worst instant, effective action_two_hold remains true with
+        -- no one-frame release/re-block gap. Explicit swaps/gadgets already returned above.
+        if ws.melee and mod._auto_block_required then
+            -- Verified swing telemetry is a coordination hint, NOT a block prerequisite.
+            -- Existing last-moment block and native chain safety remain authoritative.
+            if mod._smart_action_lifecycle and ctx and ctx.unit then
+                mod._smart_action_lifecycle:note_defense(now, ctx.unit)
+            end
+            if not physical_rmb or smart_rmb_mode then
+                if _cache_set(input_cache, lookup, "action_two_hold", index, true) then
+                    _mark_injection("block")
+                    -- Only a committed synthetic input write advances the
+                    -- selected witness; a plan or hold flag never does.
+                    local watch=mod._sd_block_watch
+                    if watch and not watch.sent_t then
+                        watch.sent_t=now
+                        mod._sms_defense_input_requested146(now,ws)
+                    end
+                end
+                if not mod._auto_block_active and lookup.action_two_pressed then
+                    _cache_set(input_cache, lookup, "action_two_pressed", index, true)
+                    mod._sg_arm_block_sample(now, ctx, ws, mod._block_reason)
+                end
+                if lookup.action_two_release then _cache_set(input_cache, lookup, "action_two_release", index, false) end
+                if lookup.action_two_released then _cache_set(input_cache, lookup, "action_two_released", index, false) end
+                -- AUTO_BLOCK owns this tiny defensive window. Suppress both a new LMB edge and
+                -- an already-held heavy/chain input so the parser cannot immediately leave block
+                -- for another attack while the second/third horde hit is still arriving.
+                if _opt("protect_manual_attack", true) then
+                    if lookup.action_one_pressed then _cache_set(input_cache, lookup, "action_one_pressed", index, false) end
+                    if lookup.action_one_hold then _cache_set(input_cache, lookup, "action_one_hold", index, false) end
+                end
+                if not mod._auto_block_active then mod._auto_block_started_t = now end
+                mod._auto_block_active = true
+            else
+                -- User already owns a REAL vanilla block; Smart Melee RMB was consumed above and
+                -- therefore enters the synthetic pulse branch instead.
+                -- User already owns the block; do not synthesize another one and never release it.
+                -- An unrequested synthetic block cannot be credited to the
+                -- human's RMB press. Physical input owns its own lifecycle.
+                mod._sms_native_block_witness146=nil
+                mod._sms_native_block_plan146=nil
+                mod._auto_block_active = false
+                mod._auto_block_started_t = 0
+            end
+        else
+            -- The 2026-09-29 preview announces a slightly longer minimum Block action on some
+            -- weapons. We intentionally stop requesting block immediately when danger clears;
+            -- the runtime action_block.minimum_hold_time (read via _block_minimum_hold) remains
+            -- authoritative if the game itself must finish a minimum animation.
+            mod._auto_block_active = false
+            mod._auto_block_started_t = 0
+        end
+
+        -- HOTFIX138: commit actual fixed-frame movement axes, instead of
+        -- silently testing missing lookup.move. Never replace physical WASD.
+        if mod._dodge_request and _dodge_request_window14615(now)
+            and mod._dodge_move_override and now <= (mod._dodge_move_until or 0) then
+            local committed138, reason138 = mod._sd_dodge_axes138.apply_if_neutral(
+                input_cache, lookup, index, mod._dodge_move_override,
+                self._pack_unpack_action_to_network_type_index)
+            if committed138 then
+                mod._sd_bump("dodge_axes_committed138")
+            else
+                -- The native cache is authoritative. Once axes fail, never
+                -- deliver a fresh synthetic dodge edge with a wrong direction.
+                -- Leave an existing manual dodge untouched. No fake post-lock.
+                mod._dodge_move_override = nil
+                mod._dodge_move_until = 0
+                if mod._dodge_force_move and mod._dodge_request then
+                    mod._dodge_request = false
+                    mod._dodge_request_hard = false
+                    mod._dodge_get_injected_until = -100
+                    mod._sd_settle_dodge_cooldown141(now,false)
+                    mod._sd_bump("elite140_dodge_commit_veto")
+                end
+                mod._dodge_force_move = false
+                if reason138 == "manual-direction" then
+                    mod._sd_bump("dodge_axes_manual_priority138")
+                else
+                    mod._sd_bump("dodge_axes_rejected138")
+                end
+            end
+        elseif now > (mod._dodge_move_until or 0) then
+            mod._dodge_move_override = nil
+            mod._dodge_force_move = false
+        end
+
+        if mod._slide_request then
+            local slide_age = now - (mod._slide_request_t or 0)
+            local ds = _dodge_state(ctx)
+            local raw_move = mod._move_input
+            local raw_forward = raw_move and (raw_move.y or 0) or 0
+            if ds.sliding then
+                mod._slide_request = false
+                mod._slide_requires_forward_min = 0.15
+                mod._slide_injection_logged = false
+            elseif raw_forward < (mod._slide_requires_forward_min or 0.15) then
+                -- Rear-W escape is opt-in through the player's continuing physical forward input.
+                -- If W is released after the request was created, never manufacture a stationary
+                -- sprint+crouch sequence on a decision the player has already changed.
+                mod._slide_request = false
+                mod._slide_requires_forward_min = 0.15
+                mod._slide_injection_logged = false
+            elseif slide_age>=0 and slide_age<=CFG.DODGE_REQUEST_TTL and now<(mod._slide_hold_until or 0) then
+                -- A slide can be missed if sprint+crouch exists for only one fixed frame while the
+                -- movement state is still entering sprint. Keep the same native inputs asserted for
+                -- the short SLIDE_HOLD window; W itself remains the player's physical movement.
+                if lookup.sprinting then _cache_set(input_cache, lookup, "sprinting", index, true) end
+                if lookup.sprint then _cache_set(input_cache, lookup, "sprint", index, true) end
+                local injected = lookup.crouch and _cache_set(input_cache, lookup, "crouch", index, true)
+                if injected and not mod._slide_injection_logged then
+                    _mark_injection("slide")
+                    mod._slide_injection_logged = true
+                end
+            else
+                mod._slide_request = false
+                mod._slide_requires_forward_min = 0.15
+                mod._slide_injection_logged = false
+            end
+        end
+
+        if mod._dodge_request then
+            local ds = _dodge_state(ctx)
+            if ds.dodging or ds.sliding then
+                mod._sd_settle_dodge_cooldown141(now,true)
+                if mod._sd_ragers[mod._dodge_request_name] and mod._dodge_request_unit then
+                    mod._rager_last_dodge_unit = mod._dodge_request_unit
+                    mod._rager_last_dodge_action = mod._dodge_request_action
+                    mod._rager_last_dodge_t = now
+                end
+                mod._dodge_request = false
+                mod._dodge_request_hard = false
+                mod._dodge_move_override = nil
+                mod._dodge_move_until = 0
+                mod._dodge_force_move = false
+                mod._sd_bump("dodge_confirmed")
+                if not mod._dodge_confirm_logged then
+                    mod._dodge_confirm_logged = true
+                    mod:info("dodge state confirmed by movement_state")
+                end
+            elseif _dodge_request_window14615(now) and lookup.dodge
+                and (not mod._dodge_manual_axes14615
+                    or mod._sd_dodge_axes138.same_manual_direction14615(mod._dodge_manual_axes14615,raw_axes138)) then
+                -- Native Sprint.check must exit first; no dodge edge while sprinting.
+                local sprint_ude=_unit_data(ctx.unit)
+                local sprint=sprint_ude and sprint_ude:read_component('sprint_character_state')
+                local waiting135=sprint and (sprint.is_sprinting==true or sprint.is_sprint_jumping==true)
+                if waiting135 then
+                    local hold=_cache_get(input_cache,lookup,'hold_to_sprint',index)
+                    if sprint.is_sprint_jumping~=true and not mod._slide_request then
+                        if hold==true then
+                            if lookup.sprinting then _cache_set(input_cache,lookup,'sprinting',index,false) end
+                        elseif hold==false and mod._dodge_sprint_toggle135~=mod._dodge_request_t then
+                            if lookup.sprint and _cache_set(input_cache,lookup,'sprint',index,true) then
+                                mod._dodge_sprint_toggle135=mod._dodge_request_t
+                            end
+                        end
+                    end
+                    return -- wait for native walking within the existing request window
+                end
+                if not mod._slide_request then
+                    for _,key in ipairs({"sprint","sprinting","sprint_pressed"}) do
+                        if lookup[key] then _cache_set(input_cache,lookup,key,index,false) end
+                    end
+                end
+                -- Hard-disabler requests use short release gaps to recreate rising edges if the
+                -- first press arrived during an action-recovery frame. The game still receives
+                -- only normal dodge/move inputs and remains authoritative about accepting them.
+                if now < (mod._dodge_emergency_release_until96 or -100) then
+                    _cache_set(input_cache,lookup,"dodge",index,false)
+                elseif _dodge_edge_active(now) then
+                    if _cache_set(input_cache, lookup, "dodge", index, true) then
+                        mod._dodge_pulses = (mod._dodge_pulses or 0) + 1
+                        mod._dodge_cache_pulses_request = (mod._dodge_cache_pulses_request or 0) + 1
+                        mod._sd_bump("dodge_cache_pulses")
+                        _mark_injection("dodge")
+                    end
+                else
+                    _cache_set(input_cache,lookup,"dodge",index,false)
+                end
+            else
+                local expired_hard = mod._dodge_request_hard == true
+                -- A cancelled, never-confirmed dodge must not hold off a
+                -- subsequent legal native reaction to another attack.
+                mod._sd_settle_dodge_cooldown141(now,false)
+                if lookup.dodge and own_get_dodge then
+                    _cache_set(input_cache,lookup,'dodge',index,false)
+                end
+                mod._dodge_get_injected_until=-100
+                mod._dodge_request = false
+                mod._dodge_request_hard = false
+                mod._dodge_move_override = nil
+                mod._dodge_move_until = 0
+                mod._dodge_force_move = false
+                mod._sd_bump("dodge_expired")
+                if now - (mod._last_dodge_expire_warn_t or -100) >= 1.5 then
+                    mod:info("dodge request expired without movement_state confirmation (target=%s hard=%s action=%s cache_pulses=%d get_pulses=%d lookup_dodge=%s cache_slot=%s consecutive=%s cooldown_eta=%.3f reset_eta=%.3f native_clock=%s native_t=%.3f next_factor=%.3f)",
+                        tostring(mod._dodge_request_name), tostring(expired_hard), tostring(ws and ws.action_name or "none"),
+                        mod._dodge_cache_pulses_request or 0, mod._dodge_get_pulses_request or 0, tostring(lookup.dodge),
+                        tostring(lookup.dodge and input_cache and input_cache[lookup.dodge] ~= nil),
+                        tostring(ds and ds.consecutive or "-"),
+                        tonumber(ds and ds.cooldown_eta) or -1,
+                        tonumber(ds and ds.reset_eta) or -1,
+                        tostring(ds and ds.clock or "unavailable"),
+                        tonumber(ds and ds.native_now) or -1,
+                        tonumber(ds and ds.next_factor) or -1)
+                    mod._last_dodge_expire_warn_t = now
+                end
+            end
+        end
+
+        if mod._voltaic_request and lookup.combat_ability_pressed then
+            local physical_f=_cache_get(input_cache,lookup,"combat_ability_pressed",index)==true
+            local external_reason=mod._v45_external_f_reason
+            local allowed=not physical_f and now-(mod._voltaic_request_t or 0)<=CFG.VOLTAIC_REQUEST_TTL
+            local fresh_ctx=allowed and _scan(now,true) or nil
+            local vs=fresh_ctx and _voltaic_state(fresh_ctx) or nil
+            local rec=mod._v47_f_request_unit and mod._threat_cache[mod._v47_f_request_unit]
+            local reason=external_reason or ("defense-"..tostring(rec and rec.family))
+            if not vs or not vs.ready then allowed=false end
+            if allowed and external_reason then
+                local ss=get_mod("SmartPetCommander")
+                local ok,result=pcall(function()
+                    return ss and ss._v45_f_final_allowed and ss._v45_f_final_allowed(external_reason,self._player.player_unit)
+                end)
+                allowed=ok and result==true
+            elseif allowed then
+                -- Last-resort rescue must STILL be an imminent Hound/Trapper attack.
+                allowed=rec and HEALTH_ALIVE[rec.unit] and rec.committed and rec.intersects
+                    and (rec.family=="hound" or rec.family=="trapper") and rec.distance<=vs.radius
+                    and not mod._v47_window.deps.stunned(rec.unit)
+                    and rec.tti and rec.tti<=CFG.DISABLER_DODGE_TTI
+                    and now-(rec.last_seen_t or -100)<=0.10 or false
+            end
+            local token=mod._v47_f_token(reason,not external_reason and rec or nil)
+            if allowed and external_reason then
+                local ss=get_mod("SmartPetCommander")
+                token.units={}
+                for unit,r in pairs(ss and ss._threat_cache or {}) do
+                    if HEALTH_ALIVE[unit] and r.aoe_engaged and not r.aoe_excluded and (r.distance or math.huge)<=vs.radius then
+                        token.units[unit]=true
+                    end
+                end
+                if next(token.units)==nil then allowed=false end
+            end
+            if allowed then allowed=mod._v47_f_gate:allow(now,vs.charges,token) end
+            if allowed and _cache_set(input_cache,lookup,"combat_ability_pressed",index,true) then
+                mod._v47_f_gate:emitted(now,vs.charges,token)
+                if external_reason then
+                    local ss=get_mod("SmartPetCommander")
+                    if ss and ss._v47_f_note_emitted then ss._v47_f_note_emitted(self._player.player_unit) end
+                end
+                _mark_injection("Voltaic-F")
+                mod._v44_last_ability_request_source="SmartDefense-Voltaic"
+            end
+            -- Never clear or change an already physical F edge.
+            mod._voltaic_request=false
+            mod._v45_external_f_reason=nil
+            mod._v47_f_request_unit=nil
+        end
+
+        if mod._doctrine_stop_request and lookup.combat_ability_pressed then
+            if now - (mod._doctrine_stop_request_t or 0) <= CFG.DOCTRINE_REQUEST_TTL then
+                if _cache_set(input_cache, lookup, "combat_ability_pressed", index, true) then
+                    _mark_injection("Doctrine-F-off")
+                    mod._v44_last_ability_request_source = "SmartDefense-Doctrine-Stop"
+                end
+            end
+            mod._doctrine_stop_request = false
+        end
+
+        if mod._doctrine_request and lookup.combat_ability_pressed then
+            if now - (mod._doctrine_request_t or 0) <= CFG.DOCTRINE_REQUEST_TTL then
+                -- Physical F already present in the cache wins naturally; setting true again
+                -- is idempotent and never creates a second edge.
+                if _cache_set(input_cache, lookup, "combat_ability_pressed", index, true) then
+                    _mark_injection("Doctrine-F")
+                    mod._v44_last_ability_request_source = "SmartDefense-Doctrine"
+                end
+            end
+            mod._doctrine_request = false
+        end
+    end
+    -- Single hook, single final settlement on every normal return. A remote
+    -- handler never opens this local frame. Scope is the same snapshot used
+    -- by Core, not a fresh read of a possibly different native action.
+    mod:hook_safe("HumanInputHandler", "_parse_input", function(self,input_cache,input_service,index)
+        local settlement={}
+        parse_input140(self,input_cache,input_service,index,settlement)
+        local trigger=mod._melee_trigger23
+        if settlement.frame and trigger and trigger.frame139==settlement.frame
+            and mod._sms and mod._sms.settle_charge_frame139 then
+            mod._sms.settle_charge_frame139(settlement.ctx,settlement.ws,settlement.now,
+                input_cache,index,settlement.lookup)
+        end
+    end)
+
+    -- -------------------------------------------------------------------------
+    -- Update / lifecycle
+    -- -------------------------------------------------------------------------
+end

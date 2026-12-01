@@ -1,0 +1,5 @@
+native_matrix_melee_powermaul_p2_m1_manual_rmb|PASS|owner=false; epoch=2; before_epoch=1; raw_held=true; final=true/false/false; native=action_light_1; reason=manual-guard-or-special; manual RMB
+NATIVE_AUDIT|native_matrix_melee_powermaul_p2_m1_manual_rmb|Action.damage_template|13|0|
+NATIVE_AUDIT|native_matrix_melee_powermaul_p2_m1_manual_rmb|Action.num_damage_templates|13|0|
+NATIVE_AUDIT|native_matrix_melee_powermaul_p2_m1_manual_rmb|Action.power_level|13|0|
+NATIVE_AUDIT|native_matrix_melee_powermaul_p2_m1_manual_rmb|SmartMelee._damage_type_for|6|0|

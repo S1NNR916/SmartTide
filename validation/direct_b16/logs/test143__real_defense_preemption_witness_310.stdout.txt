@@ -1,0 +1,5 @@
+real_defense_preemption_witness_310|PASS|timeline_step=310; prior=action_right_diagonal_light; prior_context=19; native_guard_context=20; native_used_input=action_two_hold; request=2; defense_ack=true; tti_at_source=0.26; fixed_threat_time=15.15; prior_elapsed=0.1; prior_damage_window_end=0.48333333333333; guard_exit=true; planner_resumed=true; threat_boundary=CONTROLLED_OBSERVATION
+NATIVE_AUDIT|real_defense_preemption_witness_310|Action.damage_template|723|0|
+NATIVE_AUDIT|real_defense_preemption_witness_310|Action.num_damage_templates|723|0|
+NATIVE_AUDIT|real_defense_preemption_witness_310|Action.power_level|723|0|
+NATIVE_AUDIT|real_defense_preemption_witness_310|SmartMelee._damage_type_for|714|0|

@@ -1,0 +1,5 @@
+native_matrix_melee_ogryn_combatblade_p1_m1_push_followup|PASS|block=action_block; push=action_push; used_input=action_one_pressed; context=2; stamina=1->0.5; push_cost=3; finish=new_interrupting_action; follow_up=action_right_light_pushfollow; follow_input=action_one_hold; follow_terminal=true; planner_resumed=true; targeting_boundary=NONE; planner_reason=eligible; planner_error=nil; collision=CONTROLLED_NO_CONTACT
+NATIVE_AUDIT|native_matrix_melee_ogryn_combatblade_p1_m1_push_followup|Action.damage_template|10|0|
+NATIVE_AUDIT|native_matrix_melee_ogryn_combatblade_p1_m1_push_followup|Action.num_damage_templates|10|0|
+NATIVE_AUDIT|native_matrix_melee_ogryn_combatblade_p1_m1_push_followup|Action.power_level|10|0|
+NATIVE_AUDIT|native_matrix_melee_ogryn_combatblade_p1_m1_push_followup|SmartMelee._damage_type_for|5|0|

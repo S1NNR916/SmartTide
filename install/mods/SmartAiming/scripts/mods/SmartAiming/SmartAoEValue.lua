@@ -1,0 +1,582 @@
+-- HOTFIX146 RAGE1080 MULTITARGET: bounded source-backed shot value selector.
+-- Pure selection among CURRENT first-hit-validated hostile surfaces only.
+-- Never supplies rays, attack permission, penetration success, server damage or kills.
+local M = {}
+local sqrt, abs, min, max = math.sqrt, math.abs, math.min, math.max
+local function finite(x) return type(x)=='number' and x==x and x>-math.huge and x<math.huge end
+local function bounded(x,lo,hi) return max(lo,min(hi,x)) end
+local PROFILE={
+    voidblast={kind='circle',radius=3.3,minimum=2,limit=12,evidence='legacy-conservative-proxy'},
+    inferno={kind='cone',reach=10.5,angle=.26,minimum=2,limit=12,evidence='native-staff-cone-proxy'},
+    electro={kind='chain',radius=4.1,minimum=2,limit=10,evidence='chain-proximity-not-confirmed-jump'},
+    voidstrike={kind='line',reach=32,width=.25,minimum=2,limit=12,evidence='legacy-conservative-line'},
+    thumper={kind='circle',radius=3.0,minimum=2,limit=10,evidence='legacy-conservative-proxy'},
+    gauntlet={kind='circle',radius=2.6,minimum=2,limit=10,evidence='legacy-conservative-proxy'},
+}
+local function impact_of(mode)
+    local c=type(mode.configuration)=='table' and mode.configuration or {}
+    local scan=c.hit_scan_template
+    local projectile=c.projectile
+    return (type(scan)=='table' and scan) or (type(projectile)=='table' and projectile) or nil
+end
+local function native_profile(wp)
+    local mode=wp.mode
+    if type(mode)~='table' then return nil end
+    if mode.family=='pellets' then
+        local s=mode.shotshell
+        local n=s and tonumber(s.num_pellets)
+        local yaw=s and tonumber(s.spread_yaw)
+        local pitch=s and tonumber(s.spread_pitch)
+        -- Slug and single-shell modes remain precision shots; unknown spread
+        -- never becomes an invented multi-target cone.
+        if not finite(n) or n<=1 or n>128 or not finite(yaw) or not finite(pitch)
+           or yaw<=0 or pitch<=0 or yaw>35 or pitch>35 then return nil end
+        return {kind='pellets',shell=s,angle_yaw=yaw*math.pi/180,
+            angle_pitch=pitch*math.pi/180,reach=finite(s.range) and s.range or nil,
+            minimum=2,limit=12,evidence='native-current-shotshell-footprint'}
+    end
+    local name=tostring(wp.template_name or '')
+    if name:find('^plasmagun_') then
+        if mode.family~='hitscan' then return nil end
+        local scan=impact_of(mode)
+        local damage=scan and scan.damage
+        local penetration=damage and damage.penetration
+        local impact=damage and damage.impact
+        local explosion=impact and impact.explosion_template
+        -- An armor-specific explosion does NOT prove an unconditional splash.
+        -- Use source-declared minimum radius only when the impact really
+        -- exposes an explosion for this exact active action and mode.
+        if type(explosion)=='table' then
+            local radius=tonumber(explosion.min_radius) or tonumber(explosion.radius)
+            if finite(radius) and radius>0 and radius<=12 then
+                return {kind='circle',radius=radius,minimum=2,limit=12,
+                    evidence='native-hitscan-impact-explosion-min-radius'}
+            end
+        end
+        local depth=penetration and tonumber(penetration.depth)
+        local width=0
+        for _,test in ipairs(scan and scan.collision_tests or {}) do
+            local rad=tonumber(test.radius)
+            if test.against=='dynamics' and finite(rad) then width=max(width,rad) end
+        end
+        if finite(depth) and depth>0 and width>0 then
+            if type(impact)=='table' and type(impact.armor_explosion)=='table' then
+                return {kind='plasma-conditional',reach=finite(scan.range) and scan.range or 100,
+                    width=width,depth=depth,armor_explosions=impact.armor_explosion,
+                    arming_distance=tonumber(damage.explosion_arming_distance),
+                    native_target_index_step=tonumber(penetration.target_index_increase),
+                    minimum=2,limit=12,
+                    evidence='native-armor-conditional-explosion-and-penetration'}
+            end
+            return {kind='line',reach=finite(scan.range) and scan.range or 100,
+                width=width,depth=depth,
+                native_target_index_step=tonumber(penetration.target_index_increase),
+                minimum=2,limit=12,
+                evidence='native-hitscan-penetration-and-dynamic-sphere-collision'}
+        end
+        return nil
+    end
+    return nil
+end
+-- Native staff footprint is an opportunity bound, not a hit count or damage.
+-- Only the exact static one-root/one-jump graph is resolved here; unknown
+-- dynamic graphs retain UNKNOWN. The staff path in ChainLightning ignores
+-- its extra-jump stat, so equipped traits alone do not extend this bound.
+function M.staff_secondary_geometry(action)
+    if type(action)~='table' then return nil end
+    if action.kind=='chain_lightning' then
+        local c=action.chain_settings
+        local depth=type(c)=='table' and c.max_targets_at_depth
+        local root=type(depth)=='table' and depth[1]
+        if type(c)=='table' and c.staff==true and c.max_jumps==1 and c.max_jumps_at_time==nil
+            and c.max_targets_at_time==nil and type(depth)=='table' and #depth==1 and type(root)=='table'
+            and root.num_targets==1 and root.num_targets_min==nil and root.num_targets_max==nil
+            and finite(c.radius) and c.radius>0 then
+            return 'chain',c.radius,2
+        end
+    elseif action.kind=='spawn_projectile' then
+        local p=action.projectile_template
+        local l=type(p)=='table' and p.locomotion_template
+        local i=type(l)=='table' and l.integrator_parameters
+        local v=type(l)=='table' and l.spawn_projectile_parameters
+        local fuse=type(p)=='table' and type(p.damage)=='table' and p.damage.fuse
+        if type(i)=='table' and type(v)=='table' and type(fuse)=='table'
+            and i.gravity==0 and i.drag_coefficient==0 and i.use_actor_mass_radius==false
+            and finite(i.radius) and i.radius>0 and finite(i.max_hit_count) and i.max_hit_count>=1
+            and finite(v.initial_speed) and v.initial_speed>0
+            and finite(fuse.fuse_time) and fuse.fuse_time>0 then
+            local reach=v.initial_speed*fuse.fuse_time
+            if finite(reach) then return 'line',i.radius,math.min(12,math.floor(i.max_hit_count)),reach end
+        end
+    end
+    return nil
+end
+function M.profile(wp)
+    if type(wp)~='table' or wp.attack_type=='melee' then return nil end
+    local mode=type(wp.mode)=='table' and wp.mode or {}
+    local dynamic=native_profile(wp)
+    if dynamic then return dynamic end
+    -- No fabricated plasma splash or shotgun spread when the runtime mode
+    -- is unknown or contradicts the assumed weapon geometry.
+    local name=tostring(wp.template_name or '')
+    if name:find('^plasmagun_') or mode.family=='pellets' or mode.family=='single-shell' then return nil end
+    local action=tostring(wp.damage_action_name or '')
+    local charged=mode.charged==true or action:find('charged',1,true)~=nil
+        or action=='action_trigger_explosion' or action=='action_charge'
+    if name=='forcestaff_p1_m1' and (mode.family=='area-explosion' or charged) then
+        return PROFILE.voidblast
+    elseif name=='forcestaff_p2_m1' and (mode.family=='stream' or charged) then
+        return PROFILE.inferno
+    elseif name=='forcestaff_p3_m1' and charged then return PROFILE.electro
+    elseif name=='forcestaff_p4_m1' and charged then return PROFILE.voidstrike
+    elseif name:match('^ogryn_thumper_p1_m%d$') and mode.family=='projectile' then
+        return PROFILE.thumper
+    elseif name=='ogryn_gauntlet_p1_m1' and mode.family=='projectile' then
+        return PROFILE.gauntlet
+    end
+    return nil
+end
+function M.xyz(point,out)
+    if not point then return nil end
+    local x,y,z
+    if type(point)=='table' then x,y,z=point.x,point.y,point.z end
+    if (not finite(x) or not finite(y) or not finite(z)) and Vector3 and type(Vector3.x)=='function' then
+        local ok,a,b,c=pcall(function() return Vector3.x(point),Vector3.y(point),Vector3.z(point) end)
+        if ok then x,y,z=a,b,c end
+    end
+    if finite(x) and finite(y) and finite(z) then
+        out=out or {};out.x=x;out.y=y;out.z=z;return out
+    end
+    return nil
+end
+local function length(x,y,z) return sqrt(x*x+y*y+z*z) end
+local function weight(item)
+    local base=1
+    if item.elite then base=base+2 end
+    if item.special then base=base+2.2 end
+    if item.disabler then base=base+3.5 end
+    if item.crusher then base=base+3 end
+    if item.monster then base=base+3.5 end
+    return base
+end
+-- HOTFIX146 NEXT: per-call snapshot/scratch. No cross-frame coordinates or enemy state
+-- are cached. This avoids the former O(K^2) vector normalization/3D sqrt path.
+-- Lua executes this synchronously; a reentrant call gets a private scratch arena.
+local SIN_SCRATCH={busy=false, origin={}, slots={}}
+for i=1,16 do SIN_SCRATCH.slots[i]={} end
+local function acquire_scratch()
+    if not SIN_SCRATCH.busy then SIN_SCRATCH.busy=true;return SIN_SCRATCH end
+    local fallback={busy=true,origin={},slots={}}
+    for i=1,16 do fallback.slots[i]={} end
+    return fallback
+end
+local function release_scratch(scratch)
+    if scratch==SIN_SCRATCH then SIN_SCRATCH.busy=false end
+end
+local function fill_snapshots(items,limit,scratch)
+    for i=1,limit do
+        local dst=scratch.slots[i]
+        local item=items[i]
+        local p=item and item.position
+        local vec=p and M.xyz(p,dst)
+        dst.valid=vec~=nil and not item.forbidden
+        dst.item=item
+        if dst.valid then
+            dst.weight=weight(item)
+            local hp=tonumber(item.health)
+            local damage=tonumber(item.damage_estimate)
+            dst.known=finite(hp) and hp>0 and finite(damage) and damage>0
+            dst.hp=dst.known and hp or 0
+            dst.dmg=dst.known and damage or 0
+            dst.armor_type=item.armor_type
+            dst.native_armor_stop146=item.native_armor_stop146==true
+        else
+            dst.known=false
+        end
+    end
+end
+local function factor_for(profile,origin,anchor,target,primary,anchor_dist,ux,uy,uz,reach,tan_angle)
+    local dx,dy,dz=target.x-anchor.x,target.y-anchor.y,target.z-anchor.z
+    local kind=profile.kind
+    if kind=='plasma-conditional' then
+        local exp=profile.armor_explosions and profile.armor_explosions[anchor.armor_type]
+        local radius=exp and (tonumber(exp.min_radius) or tonumber(exp.radius))
+        local arming=profile.arming_distance
+        -- The originating shot distance is constant for every collateral target
+        -- of a given anchor. Compute it ONCE per anchor in the outer K loop.
+        if finite(radius) and radius>0 and radius<=12
+            and (not finite(arming) or (anchor_dist and anchor_dist>=arming)) then
+            local d2=dx*dx+dy*dy+dz*dz
+            if d2<=radius*radius then return 1-.4*d2/(radius*radius) end
+        end
+    end
+    if kind=='circle' or kind=='chain' then
+        local radius=profile.radius
+        if not finite(radius) or radius<=0 then return 0 end
+        local d2=dx*dx+dy*dy+dz*dz
+        if d2>radius*radius then return 0 end
+        return 1-.35*d2/(radius*radius)
+    end
+    if not origin or not ux then return 0 end
+    local vx,vy,vz=target.x-origin.x,target.y-origin.y,target.z-origin.z
+    local along=vx*ux+vy*uy+vz*uz
+    if along<.3 or (finite(reach) and along>reach) then return 0 end
+    local perp2=max(0,vx*vx+vy*vy+vz*vz-along*along)
+    if kind=='line' or kind=='plasma-conditional' then
+        local w=profile.width or .1
+        if perp2>w*w then return 0 end
+        if primary then return 1 end
+        local factor=.70*(1-.30*perp2/(w*w))
+        if kind=='plasma-conditional' then
+            local anchor_along=(anchor.x-origin.x)*ux+(anchor.y-origin.y)*uy+(anchor.z-origin.z)*uz
+            if along>anchor_along+.05 then factor=factor*.70 end
+        end
+        return factor
+    end
+    if kind=='pellets' then
+        local ya,pa=profile.angle_yaw,profile.angle_pitch
+        local yaw_cross=abs(vx*uy-vy*ux)
+        local pitch_delta=abs(vz-along*uz)
+        -- Early reject using tan monotonicity; reserve atan for candidates
+        -- inside the actual native yaw/pitch spread rectangle.
+        local ty=profile._tan_yaw or math.tan(ya)
+        local tp=profile._tan_pitch or math.tan(pa)
+        if yaw_cross>along*ty or pitch_delta>along*tp then return 0 end
+        if primary then return 1 end
+        local yaw=math.atan(yaw_cross,max(.001,along))
+        local pitch=math.atan(pitch_delta,max(.001,along))
+        local edge=max(yaw/ya,pitch/pa)
+        local frac=bounded(1-edge*edge,0,1)
+        local shell=profile.shell
+        local n=tonumber(shell and shell.num_pellets)
+        local thresholds=shell and shell.min_num_hits
+        local required=type(thresholds)=='table' and tonumber(thresholds[target.armor_type]) or nil
+        if not finite(n) or not finite(required) or required<1 or n*frac<required then return 0 end
+        return frac
+    end
+    local width=tan_angle*along+.25
+    if perp2>width*width then return 0 end
+    return 1-.30*perp2/(width*width)
+end
+function M.choose(items,original,origin,profile)
+    if not profile or type(items)~='table' or #items<2 then return nil end
+    local limit=min(#items,profile.limit or 12)
+    local original_idx
+    for i=1,limit do if items[i].unit==original then original_idx=i;break end end
+    if not original_idx then return nil end
+    local original_item=items[original_idx]
+    -- Never redirect from an urgent first-hit-verified disabler or rescue.
+    if original_item.urgent or original_item.forbidden then return nil end
+    local scratch=acquire_scratch()
+    -- Never leave the one reusable arena marked busy when a malformed native
+    -- snapshot, metamethod or vector conversion raises during selection.
+    local ok146,choice146,score146,covered146,evidence146=pcall(function()
+    local pos=M.xyz(origin,scratch.origin)
+    fill_snapshots(items,limit,scratch)
+    local slots=scratch.slots
+    local best,best_key,best_count=nil,nil,0
+    local best_known,best_kills,best_damage=0,0,0
+    local baseline=nil
+    local tan_angle=math.tan(profile.angle or .2)
+    for i=1,limit do
+        local anchor=slots[i]
+        if anchor.valid then
+            local ux,uy,uz,anchor_dist=nil,nil,nil,nil
+            if pos then
+                local ax,ay,az=anchor.x-pos.x,anchor.y-pos.y,anchor.z-pos.z
+                local al2=ax*ax+ay*ay+az*az
+                if al2>=.0625 then
+                    anchor_dist=sqrt(al2)
+                    local il=1/anchor_dist
+                    ux,uy,uz=ax*il,ay*il,az*il
+                end
+            end
+            local kills,damage,threat,count,known=0,0,0,0,0
+            local factors=scratch.factors or {}
+            scratch.factors=factors
+            local pellet_sum=0
+            local nearest_armor_stop=nil
+            if profile.kind=='line' or profile.kind=='plasma-conditional' then
+                -- Native Armor.aborts_attack can terminate a line before a
+                -- downstream enemy. The runtime capture is an exact armor
+                -- override at THIS validated hit zone; unknown != clear.
+                for j=1,limit do
+                    local other=slots[j]
+                    if other.valid and other.native_armor_stop146 and pos and ux then
+                        local vx,vy,vz=other.x-pos.x,other.y-pos.y,other.z-pos.z
+                        local t=vx*ux+vy*uy+vz*uz
+                        local p2=math.max(0,vx*vx+vy*vy+vz*vz-t*t)
+                        if t>0 and p2<=((profile.width or .1)^2) and
+                            (not nearest_armor_stop or t<nearest_armor_stop) then
+                            nearest_armor_stop=t
+                        end
+                    end
+                end
+            end
+            if profile.kind=='pellets' then
+                for j=1,limit do
+                    local other=slots[j]
+                    local f=other.valid and factor_for(profile,pos,anchor,other,j==i,
+                        anchor_dist,ux,uy,uz,profile.reach,tan_angle) or 0
+                    factors[j]=f
+                    pellet_sum=pellet_sum+f
+                end
+            end
+            for j=1,limit do
+                local other=slots[j]
+                if other.valid then
+                    local factor
+                    if profile.kind=='pellets' then
+                        -- One shell has exactly one native pellet budget: an
+                        -- edge target may receive fewer pellets when bodies
+                        -- compete. Retest min_num_hits AFTER the split.
+                        factor=factors[j]/math.max(1,pellet_sum)
+                        local shell=profile.shell or {}
+                        local need=type(shell.min_num_hits)=='table'
+                            and tonumber(shell.min_num_hits[other.armor_type]) or nil
+                        local n=tonumber(shell.num_pellets)
+                        if not finite(n) or not finite(need) or need<1
+                            or n*factor<need then factor=0 end
+                    else
+                        factor=factor_for(profile,pos,anchor,other,j==i,
+                            anchor_dist,ux,uy,uz,profile.reach,tan_angle)
+                        if factor>0 and nearest_armor_stop and pos and ux then
+                            local tx,ty,tz=other.x-pos.x,other.y-pos.y,other.z-pos.z
+                            local t=tx*ux+ty*uy+tz*uz
+                            if t>nearest_armor_stop+.05 then factor=0 end
+                        end
+                    end
+                    if factor>0 then
+                        count=count+1
+                        local w=other.weight
+                        local k=0
+                        if other.known then
+                            local dealt=other.dmg*factor
+                            if dealt>=other.hp*1.05 then
+                                k=j==i and .92 or factor*.72
+                            end
+                            damage=damage+min(other.hp,dealt)/max(1,other.hp)*w
+                            known=known+1
+                        end
+                        kills=kills+k
+                        threat=threat+w*factor
+                    end
+                end
+            end
+            local key=kills*100+damage*9+threat
+            if i==original_idx then baseline=key end
+            if count>=(profile.minimum or 2) and
+                (not best_key or key>best_key or (key==best_key and i==original_idx)) then
+                best,best_key,best_count=anchor.item,key,count
+                best_known,best_kills,best_damage=known,kills,damage
+            end
+        end
+    end
+    if not best or not baseline or best.unit==original then return nil end
+    if best_key-baseline<max(2.3,abs(baseline)*.20) or best_count<2 then return nil end
+    return best,best_key,best_count,{
+        predicted_kills_proxy=best_known>0 and best_kills or nil,
+        expected_damage_proxy=best_known>0 and best_damage or nil,
+        known_damage_targets=best_known,coverage=best_count,
+        confidence='HEURISTIC_OFFLINE_NOT_NATIVE_HIT',
+        geometry_source=profile.evidence or 'unverified-legacy-model',
+        native_collision='NOT_REPLAYED_BY_LOCAL_SCORER',
+        server_damage='NOT_OBSERVED',confirmed_kills='NOT_OBSERVED',
+        penetration_confidence=(profile.kind=='line' or profile.kind=='plasma-conditional')
+            and 'UNCONFIRMED_HIT_MASS_STOP_CONSERVATIVE' or 'NOT_APPLICABLE',
+        pellet_allocation=profile.kind=='pellets' and 'SHARED_SHELL_POOL_ESTIMATE' or 'NOT_APPLICABLE',
+        armor_abort=(profile.kind=='line' or profile.kind=='plasma-conditional')
+            and 'SOURCE_KNOWN_STOP_CHECK_ONLY' or 'NOT_APPLICABLE'}
+    end)
+    release_scratch(scratch)
+    if not ok146 then return nil end
+    return choice146,score146,covered146,evidence146
+end
+-- HOTFIX146: native head-triggered explosion sensor for the 2026 event.
+-- Co-located with the bounded multi-target planner to preserve the original
+-- 760 production Lua files, single module loader and historical runner layout.
+do
+    -- HOTFIX146: The Grandfather's Gifts / Mutated Horrors, native 2026 condition.
+    -- This is a READ-ONLY sensor and scorer, NOT a projectile or hit producer.
+    -- Sources: mutator_live_event_nurgle_explosion_2026_templates,
+    -- mutator_buff_templates, minion_explosion_templates, mutator_manager.
+    -- A ranged HEAD damage proc explodes only once current HP <= 30%.
+    -- The explosion has radius 4.5m and override_friendly_fire=true.
+    -- Explosion damage does NOT establish chained ranged head procs.
+    local N={}
+    N.mutator='mutator_nurgle_explosion_2026_headshot_parasite_enemies'
+    N.keyword='has_nurgle_parasite'
+    -- Exact 2026 explosion template (not the older 6m head_parasite):
+    -- nurgle_head_parasite_nurgle_explosion_2026 {min_radius=1,radius=4.5,
+    -- scalable_radius=true}. Source buff_stop invokes Explosion.create_explosion
+    -- with charge_level=1, so Explosion.radii returns 4.5 for this event.
+    N.radius=4.5
+    N.native_charge_level=1
+    N.friend_clearance=5.0
+    local sqrt=math.sqrt
+    local function finite(n) return type(n)=='number' and n==n and n>-math.huge and n<math.huge end
+    local function xyz(p)
+        if type(p)=='table' and finite(p.x) and finite(p.y) and finite(p.z) then
+            return p.x,p.y,p.z
+        end
+        if p and Vector3 and type(Vector3.x)=='function' then
+            local ok,x,y,z=pcall(function() return Vector3.x(p),Vector3.y(p),Vector3.z(p) end)
+            if ok and finite(x) and finite(y) and finite(z) then return x,y,z end
+        end
+    end
+    local function dist(a,b)
+        local x,y,z=xyz(a)
+        local xx,yy,zz=xyz(b)
+        if not x or not xx then return nil end
+        return sqrt((x-xx)^2+(y-yy)^2+(z-zz)^2)
+    end
+    N.distance=dist
+    function N.event_active()
+        local managers=rawget(_G,'Managers')
+        local manager=managers and managers.state and managers.state.mutator
+        if not manager or type(manager.mutator)~='function' then return false,'mutator_unavailable' end
+        local ok,entry=pcall(manager.mutator,manager,N.mutator)
+        if not ok or not entry or type(entry.is_active)~='function' then return false,'mutator_not_active' end
+        local valid,active=pcall(entry.is_active,entry)
+        return valid and active==true,valid and 'native_mutator' or 'mutator_unknown'
+    end
+    function N.unit_mutated(unit)
+        local script=rawget(_G,'ScriptUnit')
+        if not unit or not script or type(script.has_extension)~='function' then
+            return false,'buff_unavailable'
+        end
+        local ok,buff=pcall(script.has_extension,unit,'buff_system')
+        if not ok or not buff or type(buff.has_keyword)~='function' then
+            return false,'buff_unavailable'
+        end
+        local good,flag=pcall(buff.has_keyword,buff,N.keyword)
+        return good and flag==true,good and 'native_buff' or 'buff_unknown'
+    end
+    function N.current_health_ratio(unit)
+        local script=rawget(_G,'ScriptUnit')
+        if not unit or not script or type(script.has_extension)~='function' then return nil end
+        local ok,ext=pcall(script.has_extension,unit,'health_system')
+        if not ok or not ext or type(ext.current_health_percent)~='function' then return nil end
+        local yes,fraction=pcall(ext.current_health_percent,ext)
+        return yes and finite(fraction) and fraction>=0 and fraction<=1 and fraction or nil
+    end
+    function N.supported_mode(wp)
+        if type(wp)~='table' or wp.attack_type=='melee' then return false end
+        local mode=wp.mode
+        local family=type(mode)=='table' and mode.family
+        -- Native spray, pellets and AoE are not proven HEAD hit-zone delivery.
+        -- Single bullet, direct hitscan and a separately validated slug can qualify.
+        return wp.pellet~=true and (family=='hitscan' or family=='single-shell')
+    end
+    function N.unit_position(unit)
+        local lookup=rawget(_G,'POSITION_LOOKUP')
+        local point=lookup and lookup[unit]
+        if xyz(point) then return point end
+        local U=rawget(_G,'Unit')
+        if U and type(U.world_position)=='function' then
+            local ok,p=pcall(U.world_position,unit,1)
+            if ok and xyz(p) then return p end
+        end
+        return nil
+    end
+    function N.friend_safe(unit,player_unit)
+        local managers=rawget(_G,'Managers')
+        local player_manager=managers and managers.player
+        if not player_manager or type(player_manager.players)~='function' then
+            return false,'roster_unavailable'
+        end
+        local origin=N.unit_position(unit)
+        if not origin then return false,'explosion_origin_unknown' end
+        local ok,players=pcall(player_manager.players,player_manager)
+        if not ok or type(players)~='table' then return false,'roster_unavailable' end
+        if not player_unit then return false,'player_unknown' end
+        local witnessed=false
+        for _,player in pairs(players) do
+            if type(player)=='table' then
+                local friend=player.player_unit
+                if friend then
+                    if friend==player_unit then witnessed=true end
+                    local p=N.unit_position(friend)
+                    local d=p and dist(origin,p)
+                    if not d then return false,'ally_position_unknown' end
+                    if d<N.friend_clearance then return false,'friend_in_blast' end
+                end
+            end
+        end
+        if not witnessed then
+            local p=N.unit_position(player_unit)
+            local d=p and dist(origin,p)
+            if not d then return false,'player_position_unknown' end
+            if d<N.friend_clearance then return false,'player_in_blast' end
+        end
+        return true,'friend_clearance_native_radius'
+    end
+    -- Strictly confirms the source HEAD proc's post-damage 30%-HP condition.
+    -- A native estimate is a hypothesis, never reported server damage.
+    function N.trigger_possible(unit,damage,hp)
+        local fraction=N.current_health_ratio(unit)
+        if fraction==nil then return false,'health_fraction_unknown' end
+        if fraction<=.30 then return true,'below_30pct_pre_hit' end
+        if not finite(damage) or damage<=0 or not finite(hp) or hp<=0 then
+            return false,'damage_unavailable'
+        end
+        if fraction*math.max(0,1-damage/hp)<=.30 then
+            return true,'predicted_after_hit_below_30pct'
+        end
+        return false,'not_below_native_trigger_threshold'
+    end
+    function N.probe(unit,player_unit,wp,head,damage,hp)
+        if not head or head.hit_zone~='head' or not head.point_box then return nil,'head_not_ray_admitted' end
+        if not N.supported_mode(wp) then return nil,'native_headshot_mode_unverified' end
+        local alive=rawget(_G,'HEALTH_ALIVE')
+        if type(alive)=='table' and alive[unit]==false then return nil,'target_dead' end
+        if not N.event_active() then return nil,'event_inactive' end
+        if not N.unit_mutated(unit) then return nil,'unit_not_mutated' end
+        local may,why=N.trigger_possible(unit,damage,hp)
+        if not may then return nil,why end
+        local safe,reason=N.friend_safe(unit,player_unit)
+        if not safe then return nil,reason end
+        return {trigger='PREDICTED_NOT_CONFIRMED',trigger_reason=why,
+            explosion_radius=N.radius,explosion_charge_level=N.native_charge_level,
+            friendly_fire_override=true,chain_reaction='NOT_SOURCE_CONFIRMED',
+            head_hit='REQUEST_ONLY',explosion_start='UNKNOWN_SERVER',
+            damage='UNKNOWN_SERVER',kills='UNKNOWN_SERVER',source='2026-native-head-ranged-30pct'}
+    end
+    function N.choose(items,incumbent,player_unit,wp)
+        if type(items)~='table' or #items<2 or not incumbent
+            or not N.supported_mode(wp) or not N.event_active() then return nil end
+        if incumbent.rescue_focus or incumbent.safe_burster97 or incumbent.daemon_focus then return nil end
+        local best,report,score=nil,nil,0
+        for i=1,math.min(#items,12) do
+            local entry=items[i]
+            if entry and not entry.forbidden and entry.head and entry.seed then
+                local event=N.probe(entry.unit,player_unit,wp,entry.head,entry.head_damage,entry.health)
+                if event then
+                    local center=N.unit_position(entry.unit)
+                    local nearby=0
+                    for j=1,math.min(#items,12) do
+                        if j~=i and items[j] and not items[j].forbidden then
+                            local other=N.unit_position(items[j].unit)
+                            local d=center and other and dist(center,other)
+                            if d and d<=N.radius then nearby=nearby+1 end
+                        end
+                    end
+                    -- Geometric group control only; no invented damage or kill chance.
+                    local close=tonumber(entry.seed.threat_tier146) or 0
+                    local candidate_score=nearby*3+math.min(2,close)
+                    if nearby>=1 and candidate_score>score and
+                        (entry.unit==incumbent.unit or close>=(tonumber(incumbent.threat_tier146) or 0)) then
+                        best,score=entry.head,candidate_score
+                        report={coverage_geometric=nearby+1,expected_kills=nil,
+                            expected_damage=nil,confidence='NATIVE_PROC_CONDITION_PREDICTED_ONLY',
+                            event=event,chain='NO_UNVERIFIED_CHAIN'}
+                    end
+                end
+            end
+        end
+        if not best or (best.unit==incumbent.unit and incumbent.hit_zone=='head') then return nil end
+        return best,report
+    end
+    M.nurgle2026=N
+end
+return M

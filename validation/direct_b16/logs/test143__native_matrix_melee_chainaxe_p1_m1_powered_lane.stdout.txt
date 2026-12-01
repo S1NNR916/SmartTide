@@ -1,0 +1,5 @@
+native_matrix_melee_chainaxe_p1_m1_powered_lane|PASS|planned=action_toggle_special; gain_policy=nil; used_input=weapon_extra_pressed; context=1; native_active=true; charges=0->0; ack=nil; terminal=action_complete; powered_windup=action_melee_start_left_special; powered_sweep=action_left_down_light; powered_terminal=true; normal_return=false; native_slot_proof=true; input_provenance=PHYSICAL_SPECIAL; contextual_source=nil; contextual_context=nil; contextual_route=nil; heat=nil->nil
+NATIVE_AUDIT|native_matrix_melee_chainaxe_p1_m1_powered_lane|Action.damage_template|36|0|
+NATIVE_AUDIT|native_matrix_melee_chainaxe_p1_m1_powered_lane|Action.num_damage_templates|36|0|
+NATIVE_AUDIT|native_matrix_melee_chainaxe_p1_m1_powered_lane|Action.power_level|36|0|
+NATIVE_AUDIT|native_matrix_melee_chainaxe_p1_m1_powered_lane|SmartMelee._damage_type_for|18|0|

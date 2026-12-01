@@ -1,0 +1,1 @@
+NEXT52 PARTIAL / LIVE_UNVERIFIED. Complete installer on final NEXT51. Evidence45 preserved. See separate CLEAN_VALIDATION for controlled tests, unchanged historical failures and benchmark limitations.

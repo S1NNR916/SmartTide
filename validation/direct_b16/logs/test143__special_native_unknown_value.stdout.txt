@@ -1,0 +1,5 @@
+special_native_unknown_value|PASS|normal=true; plan=action_left_light; reason=nil; special_requested=false; special_active=false; native_starts=2
+NATIVE_AUDIT|special_native_unknown_value|Action.damage_template|21|0|
+NATIVE_AUDIT|special_native_unknown_value|Action.num_damage_templates|21|0|
+NATIVE_AUDIT|special_native_unknown_value|Action.power_level|21|0|
+NATIVE_AUDIT|special_native_unknown_value|SmartMelee._damage_type_for|8|0|

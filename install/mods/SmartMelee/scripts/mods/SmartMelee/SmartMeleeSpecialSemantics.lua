@@ -1,0 +1,451 @@
+-- Responsibility: Special behavior and damage/profile estimator, charge and slot semantics
+-- Smart Family v4.7.10.47; refactored from original solver part 10, subpart 2 (order preserved).
+return function(shared)
+    local _ENV = shared
+    if setfenv then setfenv(1, shared) end
+    function mod._sms.special_behavior(edge, action, actions, ctx)
+        if not edge or (edge.kind ~= "special" and edge.kind ~= "special_hold") then return nil end
+        if type(action) ~= "table" then return "unknown" end
+        local rules=mod._sms.weapon_exceptions
+        local native_class=rules and rules.native_special_class146 and rules.native_special_class146(action)
+        if native_class=='projectile' then
+            -- The existing DualShivsThrow owner performs native charge,
+            -- target/LOS, input, fire-time and manual-override checks. A
+            -- generic melee activation must not compete for that special.
+            return 'utility'
+        end
+        if native_class=='utility' or native_class=='attack_windup' or native_class=='guard' then
+            -- No unpaired special key: this is an intermediate attack-start
+            -- node. The complete powered L/H lane is owned by decision_edges.
+            return 'utility'
+        end
+        local desc = mod._sms.action_descriptor(action, edge.action_name)
+        local kind = string.lower(tostring(action.kind or ""))
+
+        -- Transonic's stance toggle animation is named `attack_special_parry`/`parry_finished`.
+        -- Weapon semantics must win over animation vocabulary or the actual stance edge is discarded.
+        if mod._sms.is_transonic_mode_template(ctx)
+            and (string.find(tostring(edge.action_name or ""), "action_special_activate", 1, true)
+                or string.find(tostring(edge.action_name or ""), "action_special_deactivate", 1, true)
+                or string.find(kind, "toggle_special", 1, true)) then
+            return "mode_toggle"
+        end
+
+        if string.find(desc, "parry", 1, true) then return "parry" end
+        -- A defensive special hold/block is not a power-up. Ogryn Slab Shields
+        -- and shield-mauls must not repeatedly press the hold as an offensive setup.
+        -- Their parry path is already owned by SmartDefense.
+        if kind == "block" or kind == "block_windup" then return "utility" end
+        if _melee_action_direct_damage(action) then return "direct" end
+
+        -- Paired Transonic Blades use Special as a persistent mode selector, not a one-shot
+        -- energise/rev transaction. The exact L/H path still comes from the live action graph.
+        if mod._sms.is_transonic_mode_template(ctx) then return "mode_toggle" end
+
+        -- Explicit stance/attunement actions are persistent mode changes.
+        if mod._sms._contains_any(desc, { "switch", "attun", "stance", "mode" })
+            or (action.kind == "block" and mod._sms.has_attack_continuation(action)) then
+            return "mode_toggle"
+        end
+
+        -- Fatshark calls many real power activations `toggle_special`. Power Maul is a concrete
+        -- example: activation_time + charge gate, while powered attacks change damage type and
+        -- enable chain lightning. Treat these as one-way activation/setup, never as "toggle off".
+        local powered_effect = mod._sms.weapon_special_effect_score(actions) > 0
+        local charge_gated = ctx and (tonumber(ctx.special_charge_required) or 0) > 0 or false
+        if kind == "toggle_special" or kind == "toggle_special_with_block" then
+            -- Arc Maul's native special_active is persistent. A second special press deactivates it.
+            if ctx and ctx.runtime_special_active == true then
+                if mod._sms.is_arc_maul_template(ctx) then return "deactivation" end
+                -- A powered Power Sword/Force Sword can be switched OFF by the
+                -- same native action. It is not another offensive activation.
+                -- Without an explicit deactivation policy, fail closed.
+                if powered_effect or charge_gated then return "utility" end
+            end
+            if powered_effect or charge_gated then return "activation" end
+            return "mode_toggle"
+        end
+
+        if string.find(kind, "activate_special", 1, true)
+            or string.find(kind, "rev", 1, true)
+            or string.find(kind, "charge", 1, true)
+            or action.activation_time ~= nil
+            or powered_effect then
+            return "activation"
+        end
+
+        return "unknown" -- alpha: unknown utility must not become an activation
+    end
+
+    function mod._sms.action_features(action, special_active, armor_type)
+        local cache = mod._sms.feature_cache[action]
+        if not cache then cache = {}; mod._sms.feature_cache[action] = cache end
+        local lane=special_active==true and 'special50' or 'normal50'
+        local by_armor=cache[lane]
+        if not by_armor then by_armor={};cache[lane]=by_armor end
+        local cache_key=armor_type or false
+        if by_armor[cache_key] then return by_armor[cache_key] end
+        local f = {
+            direct = _melee_action_direct_damage(action), attack = 0, impact = 0, cleave_attack = 0,
+            cleave_impact = 0, armor = 0, stagger = 0, profile_count = 0, special_variant = false, special_effect = 0, chain_attack = 0, chain_impact = 0,
+            aoe = 0, reach = mod._sms.action_reach(action), hit_delay = 0.22,
+            damage_type = action and action.damage_type or nil,
+        }
+        if type(action) ~= "table" then return f end
+        local named_special = mod._sms.named_special_profile(action)
+        local ok_n, n = pcall(mod._sms_Action.num_damage_templates, action)
+        n = ok_n and math.max(1, tonumber(n) or 1) or 1
+        for i = 1, n do
+            local ok_p, normal, special = pcall(mod._sms_Action.damage_template, action, i)
+            if ok_p then
+                if special ~= nil and normal ~= nil and special ~= normal then f.special_variant = true end
+                if named_special ~= nil and named_special ~= normal then f.special_variant = true end
+                local profile
+                if special_active then
+                    profile = special or ((i == 1) and named_special or nil) or normal
+                else
+                    profile = normal or special
+                end
+                if profile then
+                    local pf = mod._sms.profile_features(profile, armor_type)
+                    f.attack = f.attack + pf.attack
+                    f.impact = f.impact + pf.impact
+                    f.cleave_attack = f.cleave_attack + pf.cleave_attack
+                    f.cleave_impact = f.cleave_impact + pf.cleave_impact
+                    f.armor = f.armor + pf.armor
+                    f.stagger = f.stagger + pf.stagger
+                    f.profile_count = f.profile_count + 1
+                end
+            end
+            local ok_e, explosion = pcall(mod._sms_Action.explosion_template, action, i)
+            if ok_e and explosion ~= nil then f.aoe = f.aoe + 1 end
+        end
+        if f.profile_count > 1 then
+            local d = f.profile_count
+            f.attack, f.impact = f.attack / d, f.impact / d
+            f.cleave_attack, f.cleave_impact = f.cleave_attack / d, f.cleave_impact / d
+            f.armor, f.stagger = f.armor / d, f.stagger / d
+        end
+        local semantic_special = mod._sms.action_special_effect_score(action)
+        if semantic_special > 0 then f.special_variant = true end
+        if special_active and semantic_special > 0 then
+            f.special_effect = semantic_special
+            if action.damage_type_special_active ~= nil and action.damage_type_special_active ~= action.damage_type then
+                f.damage_type = action.damage_type_special_active
+            end
+            if action.trigger_chain_while_special_active_only == true then f.aoe = f.aoe + 0.75 end
+            if action.weapon_chain_lightning_template ~= nil then f.aoe = f.aoe + 1.25 end
+            local chain = action.chain_damage_settings
+            local chain_profile = type(chain) == "table" and chain.damage_profile or nil
+            if type(chain_profile) == "table" then
+                local cpf = mod._sms.profile_features(chain_profile, armor_type)
+                f.chain_attack = cpf.attack
+                f.chain_impact = cpf.impact + cpf.stagger * 2
+                f.aoe = f.aoe + 1.0
+            end
+        end
+
+        local ok_power, power = pcall(mod._sms_Action.power_level, action, 1)
+        if ok_power and tonumber(power) then f.attack = f.attack + tonumber(power) * 0.04 end
+        f.aoe = f.aoe + math.max(0, (type(action.sweeps) == "table" and #action.sweeps or 0) - 1) * 0.25
+        if tonumber(action.push_radius) and tonumber(action.push_radius) > 0 then f.aoe = f.aoe + 0.75 end
+        if action.kind == "push" then f.stagger, f.aoe = f.stagger + 2.5, f.aoe + 1.0 end
+        local hit = tonumber(action.damage_window_start)
+        if hit then f.hit_delay = math.max(0.04, hit) else
+            local total = tonumber(action.total_time)
+            if total and total < math.huge then f.hit_delay = math.min(0.55, math.max(0.10, total * 0.30)) end
+        end
+        by_armor[cache_key] = f
+        return f
+    end
+
+    function mod._sms.weapon_has_special_damage(actions)
+        if mod._sms.special_cap_cache[actions] ~= nil then return mod._sms.special_cap_cache[actions] == true end
+        if mod._sms.weapon_special_effect_score(actions) > 0 then
+            mod._sms.special_cap_cache[actions] = true
+            return true
+        end
+        for _, action in pairs(actions or {}) do
+            if type(action) == "table" then
+                local ok_n, n = pcall(mod._sms_Action.num_damage_templates, action)
+                n = ok_n and math.max(1, tonumber(n) or 1) or 1
+                for i = 1, n do
+                    local ok_p, normal, special = pcall(mod._sms_Action.damage_template, action, i)
+                    if ok_p and special ~= nil and normal ~= nil and special ~= normal then
+                        mod._sms.special_cap_cache[actions] = true
+                        return true
+                    end
+                end
+            end
+        end
+        mod._sms.special_cap_cache[actions] = false
+        return false
+    end
+
+    function mod._sms.special_setup(action, actions, edge)
+        if type(action) ~= "table" then return false end
+        if edge then return mod._sms.special_behavior(edge, action, actions, nil) == "activation" end
+        if _melee_action_direct_damage(action) then return false end
+        local desc = mod._sms.action_descriptor(action, nil)
+        if string.find(desc, "parry", 1, true) then return false end
+        if mod._sms._contains_any(desc, { "switch", "attun", "stance", "mode" }) then return false end
+        local kind = string.lower(tostring(action.kind or ""))
+        return string.find(kind, "activate_special", 1, true) ~= nil
+            or string.find(kind, "rev", 1, true) ~= nil
+            or string.find(kind, "charge", 1, true) ~= nil
+            or action.activation_time ~= nil
+            or mod._sms.weapon_has_special_damage(actions)
+            or (action.kind ~= "block" and action.kind ~= "push")
+    end
+
+    function mod._sms.runtime_special_state(ws)
+        local slot = ws and ws.slot_component or nil
+        local template = ws and ws.template or nil
+        local tweak = template and template.weapon_special_tweak_data or nil
+        -- Cooldown-charge weapons such as powersword_p3_m1 consume charges directly on the
+        -- alternate attack lane and do not expose num_charges_to_activate.
+        local required = type(tweak) == "table" and (tonumber(tweak.num_charges_to_activate)
+            or tonumber(tweak.num_charges_to_consume_on_activation)) or nil
+        local charges = slot and tonumber(slot.num_special_charges) or nil
+        local max_charges = slot and tonumber(slot.max_num_special_charges) or nil
+        -- Live slot.max_num_special_charges is zero on Arc Maul p3 in DT 1.13.3,
+        -- while its template explicitly defines max_charges=40. Zero is not a capacity.
+        if (max_charges == nil or max_charges <= 0) and type(tweak) == "table" then
+            max_charges = tonumber(tweak.max_num_charges) or tonumber(tweak.max_charges)
+        end
+        local charge_gated = required ~= nil and required > 0
+        local ready = true
+        if charge_gated then ready = charges ~= nil and charges >= required end
+        return {
+            charges = charges,
+            max_charges = max_charges,
+            required = required,
+            charge_gated = charge_gated,
+            ready = ready,
+        }
+    end
+
+    function mod._sms.forecast_health49(unit)
+        if not unit or not HEALTH_ALIVE[unit] then return nil end
+        if mod.smart_api and mod.smart_api.forecast_native then
+            local hp=mod.smart_api:forecast_native(unit,'health_system','current_health')
+            return type(hp)=='number' and hp>0 and hp or nil
+        end
+        return mod._sms.target_health(unit)
+    end
+    function mod._sms.target_health(unit)
+        if not unit or not HEALTH_ALIVE[unit] then return nil end
+        local ok_e, he = pcall(ScriptUnit.has_extension, unit, "health_system")
+        if not ok_e or not he or type(he.current_health) ~= "function" then return nil end
+        local ok_h, hp = pcall(he.current_health, he)
+        hp = ok_h and tonumber(hp) or nil
+        if hp and hp > 0 then return hp end
+        return nil
+    end
+
+    function mod._sms._damage_type_for(action, profile, special_active, sweep_index)
+        -- PushAttack selects the type from the same inner/outer branch as
+        -- its profile; neither action.damage_type nor profile.damage_type
+        -- represents that native association. Shared ambiguous profiles
+        -- need a branch witness and must remain unclassified.
+        if action and action.kind=='push' then
+            local inner=profile~=nil and profile==action.inner_damage_profile
+            local outer=profile~=nil and profile==action.outer_damage_profile
+            if inner and outer and action.inner_damage_type~=action.outer_damage_type then return nil end
+            local push_type=inner and action.inner_damage_type or outer and action.outer_damage_type
+            if inner or outer then return type(push_type)=='string' and push_type or nil end
+        end
+        local sweep=action and action.sweeps and action.sweeps[sweep_index or 1]
+        local raw=special_active and ((sweep and sweep.damage_type_special_active)
+            or (action and action.damage_type_special_active)) or nil
+        raw=raw or (sweep and sweep.damage_type) or (action and action.damage_type)
+            or (profile and profile.damage_type)
+        if type(raw) == "string" then return raw end
+        if type(raw) ~= "table" then return nil end
+        local only_name = nil
+        for i = 1, #raw do
+            local entry = raw[i]
+            local name = type(entry) == "table" and entry.damage_type or entry
+            if type(name) == "string" then
+                if only_name and name ~= only_name then return nil end
+                only_name = name
+            end
+        end
+        return only_name
+    end
+
+    function mod._sms._extension_stats(unit, system)
+        local ext = unit and ScriptUnit.has_extension(unit, system)
+        if not ext then return {}, nil end
+        if type(ext.stat_buffs) ~= "function" then return {}, ext end
+        local ok, stats = pcall(ext.stat_buffs, ext)
+        return ok and type(stats) == "table" and stats or {}, ext
+    end
+
+    function mod._sms._target_stagger_count(unit)
+        local blackboards = rawget(_G, "BLACKBOARDS")
+        local bb = blackboards and blackboards[unit]
+        local direct = bb and tonumber(bb.stagger_count)
+        if direct then return math.max(0, direct) end
+        local stagger = bb and bb.stagger
+        local nested = stagger and tonumber(stagger.stagger_count)
+        if nested then return math.max(0, nested) end
+        return 0
+    end
+
+    -- Runtime non-crit estimate in the same units as target health. This deliberately uses the
+    -- engine's DamageCalculation rather than treating power_distribution as HP damage. If any
+    -- target/action datum is missing, return nil and let the scorer fall back conservatively.
+    -- Damage adapter v4.5.35. Every requested profile/target index comes from the
+    -- runtime action and target. This is NOT an authoritative hit prediction: it
+    -- evaluates HP damage if a hypothetical hit with those parameters occurred.
+    -- Separate sweeps are sampled individually; subsequent hits on the SAME body
+    -- are probabilistic because the binary swept collision matrices are unavailable.
+    function mod._sms.estimate_action_damage(action, special_active, ctx, opts)
+        opts = opts or {}
+        local status = ctx and ctx.status or nil
+        local target_unit = status and status.unit or nil
+        local zone = ctx and ctx.hit_zone or nil
+        local armor_type = ctx and ctx.armor_type or nil
+        if type(action) ~= "table" or not target_unit or not HEALTH_ALIVE[target_unit]
+            or type(zone) ~= "string" or armor_type == nil then return nil end
+        -- A shield indicator alone cannot certify that HP rather than a shield was damaged.
+        if opts.hit_shield == true or string.find(zone, "shield", 1, true) then return nil end
+        local witness=ctx and ctx.native_inputs50
+        local player_unit=witness and witness.player_unit
+        if not player_unit then
+            local player_ctx=_local_player_ctx_raw();player_unit=player_ctx and player_ctx.unit
+            if witness then witness.player_unit=player_unit end
+        end
+        if not player_unit then return nil end
+        local row=witness and witness.targets[target_unit]
+        local target_breed=row and row.breed or _breed(target_unit)
+        local attacker_breed=witness and witness.breed or _breed(player_unit)
+        if not target_breed or not attacker_breed then return nil end
+        if witness then witness.breed=attacker_breed end
+        local native_target31=action.kind=="damage_target"
+        local native_shout31=action.kind=="weapon_shout"
+        local native_push31=action.kind=="push"
+        local native_non_sweep31=native_target31 or native_shout31 or native_push31
+        local attack_type=AttackSettings.attack_types.melee
+        if native_target31 then attack_type=AttackSettings.attack_types.ranged
+        elseif native_push31 then attack_type=AttackSettings.attack_types.push
+        elseif native_shout31 then
+            attack_type=action.attack_type
+            -- Shield-Maul native shouts intentionally omit attack_type;
+            -- Attack.execute preserves nil. Do not invent a melee default.
+            if attack_type~=nil and (type(attack_type)~='string'
+                or AttackSettings.attack_types[attack_type]~=attack_type) then return nil end
+        end
+        if not attack_type and not native_shout31 then return nil end
+        -- These native owners choose the hit zone themselves. WeaponShout
+        -- always reports torso; DamageTarget prefers the native weakspot.
+        -- They also omit target_index in Attack.execute, whose default is 0.
+        if native_target31 then
+            local weak=target_breed.hit_zone_weakspot_types
+            if weak then zone=weak.head and 'head' or next(weak)
+            else zone='center_mass' end
+        elseif native_shout31 or native_push31 then zone='torso' end
+        if type(zone)~='string' or string.find(zone,'shield',1,true) then return nil end
+        if native_non_sweep31 then
+            local ok,value=pcall(Armor.armor_type,target_unit,target_breed,zone,attack_type)
+            if not ok or value==nil then return nil end
+            armor_type=value
+        end
+        local attacker_stats,attacker_buffs
+        if witness and witness.attacker_stats then
+            attacker_stats,attacker_buffs=witness.attacker_stats,witness.attacker_buffs
+        else
+            attacker_stats,attacker_buffs=mod._sms._extension_stats(player_unit,"buff_system")
+            if witness then witness.attacker_stats,witness.attacker_buffs=attacker_stats,attacker_buffs end
+        end
+        local target_stats,target_buffs,health_ext,toughness_ext
+        if row then
+            target_stats,target_buffs,health_ext,toughness_ext=row.stats,row.buffs,row.health,row.toughness
+        else
+            target_stats,target_buffs=mod._sms._extension_stats(target_unit,"buff_system")
+            health_ext=ScriptUnit.has_extension(target_unit,"health_system")
+            toughness_ext=ScriptUnit.has_extension(target_unit,"toughness_system")
+            if witness then witness.targets[target_unit]={breed=target_breed,stats=target_stats,buffs=target_buffs,health=health_ext,toughness=toughness_ext} end
+        end
+        -- Project resource-dependent buffs AFTER the native baseline read.
+        if mod._sms.economy19 then attacker_stats=mod._sms.economy19.project_stats(attacker_stats,ctx,opts) end
+        local ordered_index31=math.max(1, math.min(5, math.floor(tonumber(opts.target_index) or 1)))
+        local target_index=native_non_sweep31 and 0 or ordered_index31
+        local distance = tonumber(status.distance) or tonumber(ctx.rec and ctx.rec.distance) or 0
+        -- Reuse only the native witness sampled for this immutable decision
+        -- and unit. Direct callers without a witness still read current state.
+        local stagger = ctx and ctx.native_stagger_count30
+        if type(stagger)~='number' or stagger~=stagger or stagger<0 or stagger==math.huge then
+            stagger = mod._sms._target_stagger_count(target_unit)
+        end
+        local weak_types = target_breed.hit_zone_weakspot_types
+        local hit_weakspot = weak_types and weak_types[zone] ~= nil and weak_types[zone] ~= "shield" or false
+        local named_special = special_active and mod._sms.named_special_profile(action) or nil
+        local charge_level = tonumber(opts.charge_level)
+        -- Source authority: ActionSweep.start and server_correction_occurred
+        -- initialize charge_level=1 and only read the component for use_charge.
+        -- This is a native constant for both Light and Heavy, not a claim that
+        -- the hold is complete. Timing and auto_completed stay independent.
+        if (action.kind=="sweep" and not action.use_charge)
+            or (native_target31 and not action.use_charge_level) then
+            charge_level=1
+        elseif native_shout31 or native_push31 then
+            charge_level=nil
+        elseif native_target31 or (action.kind=="sweep" and action.use_charge) then
+            -- An absent component/projection is not a fully charged action.
+            if not charge_level or charge_level~=charge_level or charge_level<0 or charge_level>1 then return nil end
+        elseif charge_level ~= nil then
+            charge_level = math.max(0.05, math.min(1, charge_level))
+        end
+        local auto_completed = opts.auto_completed_action == true
+        if native_non_sweep31 then auto_completed=nil end
+        local ok_count, count = pcall(mod._sms_Action.num_damage_templates, action)
+        count = ok_count and math.max(1, math.min(6, tonumber(count) or 1)) or 1
+        local total, accounted = 0, 0
+        for i=1,count do
+            local ok_p, normal, special = pcall(mod._sms_Action.damage_template, action, i)
+            if ok_p then
+                local profile = special_active and (special or (i==1 and named_special) or normal) or (normal or special)
+                local dtype = mod._sms._damage_type_for(action, profile, special_active == true,i)
+                if type(profile) == "table" and dtype then
+                    local ok_target, target_settings = pcall(DamageProfile.target_settings, profile, target_index)
+                    local ok_lerp, lerps = pcall(DamageProfile.lerp_values, profile, player_unit, target_index)
+                    local ok_power, power_level = pcall(mod._sms_Action.power_level, action, i)
+                    if ok_target and target_settings and ok_lerp and type(lerps)=="table"
+                        and ok_power and tonumber(power_level) then
+                        local drop_lerps31=lerps
+                        if native_shout31 and ordered_index31~=target_index then
+                            local ok,value=pcall(DamageProfile.lerp_values,profile,player_unit,ordered_index31)
+                            if not ok or type(value)~='table' then return nil end
+                            drop_lerps31=value
+                        end
+                        local ok_drop, dropoff = pcall(DamageProfile.dropoff_scalar, distance, profile, drop_lerps31)
+                        if native_target31 or native_push31 then ok_drop,dropoff=true,nil end
+                        if not ok_drop then dropoff = false end
+                        local ok_damage, dmg = pcall(DamageCalculation.calculate,
+                            profile, dtype, target_settings, lerps, zone,
+                            power_level, charge_level, target_breed, nil, attacker_breed,
+                            false, hit_weakspot, false, false, false, dropoff,
+                            attack_type, attacker_stats, target_stats,
+                            attacker_buffs, target_buffs, false,
+                            health_ext, toughness_ext, armor_type,
+                            stagger, 0, false, distance, target_unit,
+                            auto_completed, 0, 0, player_unit, nil, nil, target_index)
+                        dmg = ok_damage and tonumber(dmg) or nil
+                        if dmg and dmg>=0 then
+                            -- 'separate' sweep process mode can produce multiple impacts.
+                            -- A secondary sweep hitting the same actor is NOT guaranteed.
+                            local weight = i==1 and 1 or 0.55
+                            total = total + dmg * weight
+                            accounted = accounted + 1
+                        end
+                    end
+                end
+            end
+        end
+        if accounted~=count then return nil end
+        return total
+    end
+
+end

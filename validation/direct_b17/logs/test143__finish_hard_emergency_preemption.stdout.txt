@@ -1,0 +1,5 @@
+finish_hard_emergency_preemption|PASS|calls=1; accepted=0; rejected_hard=1; native_window_completed=true; native_action_completed=true
+NATIVE_AUDIT|finish_hard_emergency_preemption|Action.damage_template|40|0|
+NATIVE_AUDIT|finish_hard_emergency_preemption|Action.num_damage_templates|40|0|
+NATIVE_AUDIT|finish_hard_emergency_preemption|Action.power_level|40|0|
+NATIVE_AUDIT|finish_hard_emergency_preemption|SmartMelee._damage_type_for|30|0|

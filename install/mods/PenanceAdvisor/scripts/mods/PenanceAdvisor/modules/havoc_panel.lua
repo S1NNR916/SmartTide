@@ -1,0 +1,145 @@
+local mod = get_mod("PenanceAdvisor")
+
+mod.havoc_panel = mod.havoc_panel or {}
+
+mod:hook_safe(CLASS.HavocPlayView, "init", function (self)
+	self._penance_advisor = self._penance_advisor or {
+		runtime = nil,
+
+mode = "havoc",
+		last_mission_id = nil,
+		last_difficulty_name = nil,
+		match_count = 0,
+	}
+
+mod.mission_overlay_panel.install(self)
+end)
+
+mod:hook_safe(CLASS.HavocPlayView, "on_enter", function (self)
+	local penance_advisor = self._penance_advisor
+
+	if not penance_advisor then
+		return
+	end
+
+	penance_advisor.runtime = mod.cache_builder.rebuild(self:_player())
+	penance_advisor.match_count = 0
+
+penance_advisor.archetype_name = nil
+	penance_advisor.equipped_weapon_patterns = nil
+
+	mod.player_context.resolve(self, penance_advisor)
+
+	mod.mission_overlay_panel.setup(self, "havoc_panel_height_percent")
+
+penance_advisor.last_mission_id = nil
+	penance_advisor.last_difficulty_name = nil
+end)
+
+mod:hook_safe(CLASS.HavocPlayView, "update", function (self)
+	mod.mission_context.refresh_havoc(self)
+
+	local penance_advisor = self._penance_advisor
+
+	if not penance_advisor or not penance_advisor.runtime then
+		return
+	end
+
+local tutorial_overlay = self._tutorial_overlay
+
+	if self._mission_board_options ~= nil or self._revoke_popup_id ~= nil or (tutorial_overlay ~= nil and tutorial_overlay:is_active()) then
+		mod.mission_overlay_panel.close(self)
+	end
+
+	local was_context_resolved = penance_advisor.archetype_name ~= nil and penance_advisor.equipped_weapon_patterns ~= nil
+
+	mod.player_context.resolve(self, penance_advisor)
+
+local context_just_resolved = not was_context_resolved and penance_advisor.archetype_name ~= nil and penance_advisor.equipped_weapon_patterns ~= nil
+
+	local selection = mod.mission_context.get_selected()
+	local selection_unchanged = selection.mission_id == penance_advisor.last_mission_id and selection.difficulty_name == penance_advisor.last_difficulty_name
+
+	if selection_unchanged and not context_just_resolved then
+		return
+	end
+
+	penance_advisor.last_mission_id = selection.mission_id
+	penance_advisor.last_difficulty_name = selection.difficulty_name
+
+	local candidates, _, group_by_id = mod.mission_overlay_panel.compute_candidates(self)
+
+	penance_advisor.match_count = #candidates
+
+mod.mission_count_widget.refresh_count_text(self._widgets_by_name and self._widgets_by_name[mod.mission_count_widget.HAVOC_WIDGET_NAME], candidates, group_by_id, mod:get("havoc_show_count_panel"))
+
+	mod.mission_overlay_panel.refresh_if_visible(self, penance_advisor.runtime, candidates)
+end)
+
+mod:hook_safe(CLASS.HavocPlayView, "on_exit", function (self)
+	mod.mission_context.clear()
+	mod.mission_overlay_panel.teardown(self)
+
+	self._penance_advisor = nil
+end)
+
+mod:hook_safe(CLASS.HavocBackgroundView, "_setup_input_legend", function (self)
+	local input_legend_element = self:_element("input_legend")
+
+	if not input_legend_element then
+		return
+	end
+
+local on_pressed_callback = "_penance_advisor_toggle_overlay"
+	local callback_parent = self[on_pressed_callback] and self or nil
+
+	if not callback_parent and self._active_view then
+		callback_parent = Managers.ui:view_instance(self._active_view)
+	end
+
+	if not callback_parent then
+		return
+	end
+
+local visibility_function = function (parent, id)
+		local havoc_view = Managers.ui:view_instance("havoc_play_view")
+		local penance_advisor = havoc_view and havoc_view._penance_advisor
+		local has_matches = penance_advisor ~= nil and (penance_advisor.match_count or 0) > 0
+
+		return has_matches or (havoc_view ~= nil and mod.mission_overlay_panel.is_open(havoc_view))
+	end
+
+	self._penance_advisor_havoc_legend_id = input_legend_element:add_entry("penance_advisor_mission_hotkey_label_show", mod.mission_overlay_legend.current_input_action(), visibility_function, callback(callback_parent, on_pressed_callback), "right_alignment")
+end)
+
+mod:hook_safe(CLASS.HavocBackgroundView, "update", function (self)
+	local legend_id = self._penance_advisor_havoc_legend_id
+
+	if legend_id then
+		mod.mission_overlay_legend.sync_hotkey_input_action(self:_element("input_legend"), legend_id)
+	end
+end)
+
+mod:hook_safe(CLASS.HavocBackgroundView, "on_exit", function (self)
+
+self._penance_advisor_havoc_legend_id = nil
+end)
+
+mod.havoc_panel.set_hotkey_label = function (is_open)
+	local background_view = Managers.ui:view_instance("havoc_background_view")
+	local legend_entry_id = background_view and background_view._penance_advisor_havoc_legend_id
+
+	if not background_view or not legend_entry_id then
+		return
+	end
+
+	local input_legend_element = background_view:_element("input_legend")
+
+	if not input_legend_element then
+		return
+	end
+
+	local display_name = is_open and "penance_advisor_mission_hotkey_label_hide" or "penance_advisor_mission_hotkey_label_show"
+
+	input_legend_element:set_display_name(legend_entry_id, display_name)
+end

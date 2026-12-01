@@ -1,0 +1,1 @@
+planning_defense_breakdown|PASS|iterations=10000; verified=10000; cpu_s=0.016513000; max_call_ms=0.172000; warmup=500; rays=0; scope=controlled_production_function

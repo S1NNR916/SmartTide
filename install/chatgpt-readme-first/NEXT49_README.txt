@@ -1,0 +1,1 @@
+NEXT49 PARTIAL / LIVE_UNVERIFIED. Base NEXT48. Shared per-frame native forecasts, bounded event queue, crowd beam allocation, target utility, exact HP cache, economy discovery, IO breed, team awareness, resource checks, recoil identity, loot receipt, reporting. Evidence45 retained. Full requirements remain open. See separate validation.

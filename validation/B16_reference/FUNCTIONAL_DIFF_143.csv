@@ -1,0 +1,5 @@
+path,added,removed,net
+mods/SmartAbilities/scripts/mods/SmartAbilities/SmartAbilitiesActionCoordinator.lua,49,8,41
+mods/SmartCombatCore/scripts/mods/SmartCombatCore/SmartCombatInputAndLifecycle_02.lua,28,8,20
+mods/SmartCombatCore/scripts/mods/SmartCombatCore/SmartCombatMeleeContractsNext6.lua,20,5,15
+mods/SmartMelee/scripts/mods/SmartMelee/SmartMeleeTrigger.lua,11,1,10

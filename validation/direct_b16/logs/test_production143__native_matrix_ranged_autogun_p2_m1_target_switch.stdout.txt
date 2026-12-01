@@ -1,0 +1,1 @@
+native_matrix_ranged_autogun_p2_m1_target_switch|PASS|old_context=1; owner_at_change=PENDING; old_terminal=hold_input_released; new_context=2; new_terminal=hold_input_released; actual_new_target=true; previous_target_alive=true; exact_native_ack_both=true; rays=200

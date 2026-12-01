@@ -1,0 +1,3 @@
+bench_native_decision_plan|PASS|iterations=20; cpu_s=0.084988; max_call_ms=6.060; over3_ms=20; verified=7
+PROFILE|bench_native_decision_plan|SmartMeleeThreatContext.planning_defense142:344|20|20|0.000101000
+PROFILE_TOTAL|bench_native_decision_plan|0.166748000

@@ -1,0 +1,1 @@
+native_core_heavy_powermaul_p1_m2|PASS|powermaul_p1_m2; sweep=action_left_heavy; completed_native_heavy=1; core=all_input_frames

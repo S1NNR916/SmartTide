@@ -1,0 +1,1 @@
+CONTROLLER|forcestaff_p1_m1|specialized_adaptive_high_peril|PASS|initial_peril=.88; actual_peril=0.88; native_secondary_starts=0; charge_admitted=false; owner=false; emissions=0; native_action=none
