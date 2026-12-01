@@ -1,0 +1,13 @@
+{
+  "role": "CANDIDATE_143_B18",
+  "build": "R9_SMM_143_FIX_B18",
+  "source_sha256": "25e7751787d04fbe49eaffb2f4a4c412369d099f4694f015b7bf5dc7762ac331",
+  "harness_sha256": "86580462d93dbfe0e41524059b0ceed2a2d2fccdb14d81d211e6395d8dee2623",
+  "run_id": "7488853e40d14909b67606321d74777a",
+  "expected_executions": 1,
+  "state": "COMPLETED",
+  "actual_executions": 1,
+  "counts": {
+    "FAIL": 1
+  }
+}

@@ -919,7 +919,8 @@ local function bind_melee_native_actions(e,h,comp,tpl,cond,objects,nreq,reg,sour
   local unwield=assert(native_visual:match('(function _unwield_slot%(.-\nend)'))
   assert(load(unwield,'@'..ui_path..':_unwield_slot','t',visual_env))()
   named_methods(ui_path,'PlayerUnitVisualLoadout',{'wield_slot','slot_name_from_wield_input'},visual_env)
-  local ability={can_wield=function(_,slot_name)return ext._weapons[slot_name]~=nil end}
+  local ability={can_wield=function(_,slot_name)return ext._weapons[slot_name]~=nil end,
+   ability_slot_by_ability_name=noop,ability_type_by_ability_name=noop}
   for _,c in ipairs({cond,equipment.condition})do
    c.inventory_read_component=components.inventory;c.weapon_extension=ext
    c.visual_loadout_extension=visual;c.ability_extension=ability
@@ -969,7 +970,8 @@ end
 
 local function native_axe_pipeline(use_executor,weapon,mode)
  local real=mode and mode:match('^real_')~=nil
- local switching=mode=='real_matrix_equipment' or mode=='real_primary_equipment'
+ local camera_fixture=mode=='real_camera_adapter' or mode=='real_camera_equipment'
+ local switching=mode=='real_matrix_equipment' or mode=='real_primary_equipment' or mode=='real_camera_equipment'
  local full_action=switching or mode=='real_matrix_push' or mode=='real_matrix_push_followup'
   or mode=='real_matrix_special_activation' or mode=='real_matrix_powered_lane'
   or mode and (mode:match('^real_special_native_')~=nil or mode:match('^real_named_guard_')~=nil)
@@ -1392,7 +1394,7 @@ local function native_axe_pipeline(use_executor,weapon,mode)
     assert(wait_for(function()return completed_sweeps>count and comp.current_action_name=='none' end,130),
      weapon..' native sweep did not complete')
    end
-   if mode=='real_camera_adapter' then
+   if camera_fixture then
     e.s.os=setmetatable({clock=function()return 0 end},{__index=os})
     e.sms.status=fixture.production_status
     loadmod('SmartMelee','SmartMeleeCounterTiming')(e.s)
@@ -1421,6 +1423,7 @@ local function native_axe_pipeline(use_executor,weapon,mode)
     ScriptUnit.has_extension=function(u,k)
      if u==e.unit and k=='unit_data_system' then return {is_resimulating=false,read_component=function(_,n)
       if n=='weapon_action' then return comp elseif n=='inventory' then return inventory elseif n=='slot_primary' then return cond.inventory_slot_component
+      elseif n=='slot_secondary' and equipment then return equipment.condition.inventory_slot_component
       else return ude:read_component(n)end
      end}end
      if u==e.unit and k=='weapon_system' then return ext end
@@ -1429,7 +1432,7 @@ local function native_axe_pipeline(use_executor,weapon,mode)
     end
     e.ctx.player=input_handler._player
     rec.tti=nil;rec.committed=false;rec.runtime_committed=false;rec.intersects=false
-    local a={e=e,core=e.mod,shared=e.s,player=e.unit,target=e.target,template=tpl,wa=comp,ext=ext,service=e.service,ws=e.ws,handler=h,started=started,transitions=native_transitions,fixture=fixture}
+    local a={e=e,core=e.mod,shared=e.s,player=e.unit,target=e.target,template=tpl,wa=comp,ext=ext,service=e.service,ws=e.ws,handler=h,started=started,transitions=native_transitions,fixture=fixture,equipment=equipment,native_actions=native_actions}
     a.now=function()return e.now end
     a.step=function(physical)step(nil,false,physical)end
     a.observed=function()return window_completions,completed_sweeps,early_sweeps,errors end
@@ -3557,7 +3560,9 @@ run('harness_native_multi_sweep_enum_present',function()
   'native_count='..tostring(count)..'; missing_enum_pcall_ok='..tostring(bad)..'; missing_enum_error='..tostring(reason)..'; recovered='..tostring(result)
 end)
 
-if library then return {fixture=function(name)return native_axe_pipeline(true,name or 'combataxe_p1_m3','real_camera_adapter')end} end
+if library then return {fixture=function(name,equipment)
+ return native_axe_pipeline(true,name or 'combataxe_p1_m3',equipment and 'real_camera_equipment' or 'real_camera_adapter')
+end} end
 if arg[4]=='__order__' then
  for i=5,#arg do
   local name=arg[i]

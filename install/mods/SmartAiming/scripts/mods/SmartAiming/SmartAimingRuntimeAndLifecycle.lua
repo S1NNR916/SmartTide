@@ -713,6 +713,7 @@ return function(shared)
             stats.reject_not_ranged = stats.reject_not_ranged + 1
             _suspend_aim(o); return
         end
+        mod._melee_close360_identity14624 = nil
         stats.ranged_frames = stats.ranged_frames + 1
         -- Use the single Core-owned ActionSweep lifecycle to avoid a transient
         -- camera tug-of-war on the melee-to-ranged handoff. Unknown state => legacy.

@@ -544,7 +544,7 @@ local function camera_world(melee,f,degree,m)
    local first=assert(config_source:find('    function _action_damage_profiles(action)',1,true))
    local last=assert(config_source:find('    -- V4.5.21: a narrow profile',first,true))
    s.Action=m.shared.require('scripts/utilities/action/action')
-   s.WeaponTemplate={current_weapon_template=function()return m.template end}
+   s.WeaponTemplate={current_weapon_template=function()return m.ws.template end}
    assert(load(config_source:sub(first,last-1),'@production-melee-profile','t',s))()
    s._safe_extension_component=function(ext,k)return ext:read_component(k)end
    loadmod('SmartAiming','SmartAimingWeaponAndVisibility')(s)
@@ -558,6 +558,17 @@ local function camera_world(melee,f,degree,m)
    mod._zone_policy19=loadmod('SmartAiming','SmartAimingZonePolicy')
    loadmod('SmartAiming','SmartAimingTrackingAndFire')(s)
    loadmod('SmartAiming','SmartAimingMeleeTrigger')(s)
+   if m.equipment then
+    s.require=m.shared.require
+    s.Ammo=s.require('scripts/utilities/ammo')
+    package.loaded['scripts/utilities/ammo']=s.Ammo
+    package.loaded['scripts/utilities/fixed_frame']=s.require('scripts/utilities/fixed_frame')
+    s._read_component=function(unit,key)
+     local data=ScriptUnit.has_extension(unit,'unit_data_system')
+     return data and data:read_component(key)
+    end
+    loadmod('SmartAiming','SmartAimingTriggerAndLedger')(s)
+   end
   else
    loadmod('SmartAiming','SmartAimingTrackingAndFire')(s)
    loadmod('SmartAiming','SmartAimingTriggerAndLedger')(s)
@@ -574,10 +585,10 @@ local function camera_world(melee,f,degree,m)
  return w
 end
 
-local function real_native_melee_camera_world(deg,name)
+local function real_native_melee_camera_world(deg,name,equipment)
  local v,b=Vector3,Vector3Box
  local lib=assert(loadfile(hroot..'/test143.lua'))('library')
- local m=lib.fixture(name or 'combataxe_p1_m3')
+ local m=lib.fixture(name or 'combataxe_p1_m3',equipment)
  Vector3=v;Vector3Box=b;Vector3.zero=function()return vec(0,0,0)end
  local w=camera_world(true,nil,deg,m)
  m.shared._camera=function()return w.s._hook_camera()end
@@ -902,6 +913,58 @@ for _,name in ipairs(ranged_names)do
 end
 run('ranged_full_native_camera_existing_commitment',function()return ranged_camera_target_switch('autogun_p1_m1',true)end,true)
 run('melee_full_native_camera_existing_commitment',function()return camera_adverse('melee','existing_commitment')end)
+run('melee_full_native_camera_weapon_switch',function()
+ local w=real_native_melee_camera_world(135,'combataxe_p1_m3',true)
+ local m=w.melee_native
+ local function tick(phys)
+  w.time=m.now()
+  w.camera_callback(w.orientation,w.time,1/60,w.service,nil,nil)
+  m.step(phys)
+ end
+ local owner
+ for _=1,360 do
+  tick()
+  local lock=m.core._smart_melee_charge_lock
+  local witness=lock and lock.native_witness138
+  if witness and witness.context==m.wa.action_context_id and witness.start==m.wa.start_t
+     and lock.target19==w.camera_target and w.mod._melee_close360_identity14624
+     and w.mod._melee_close360_identity14624.unit==w.camera_target then owner=lock.request21;break end
+ end
+ if not owner then return nil,'exact camera-owned native windup was unavailable' end
+ local admitted,context
+ for _=1,160 do
+  local action=m.template.actions[m.wa.current_action_name]
+  if action and action.kind=='sweep' and m.ext:action_input_is_currently_valid('weapon_action','wield','wield_2',m.now()+1/60) then
+   admitted=true;context=m.wa.action_context_id;break
+  end
+  tick()
+ end
+ if not admitted then return nil,'native sweep wield window unavailable' end
+ tick({wield_2=true})
+ local physical=m.final_input('wield_2')==true
+ local quiet=true
+ local equip=m.equipment
+ for _=1,240 do
+  tick()
+  quiet=quiet and not m.final_input('action_one_pressed') and not m.final_input('action_one_hold')
+   and not m.final_input('action_one_release')
+  if equip.finished and m.wa.current_action_name=='none' then break end
+ end
+ local unwield=m.native_actions.starts.action_unwield
+ local settled=m.native_actions.finishes.action_unwield
+ local wield=equip.started
+ local camera_released=w.mod._melee_close360_identity14624==nil and m.core._smart_melee_charge_lock==nil
+ return physical and quiet and camera_released and unwield and unwield.input=='wield_2'
+  and settled and settled.reason=='unwield' and wield and wield.context~=context and wield.context~=unwield.context
+  and equip.finished and equip.finished.reason=='action_complete' and m.wa.current_action_name=='none'
+  and m.wa.slot_name=='slot_secondary' and m.wa.template_name==equip.template.name,
+  'old_receipt='..owner.request_id21..'; old_context='..context..'; physical_wield='..tostring(physical)
+  ..'; unwield_terminal='..tostring(settled and settled.reason)..'; new_context='..tostring(wield and wield.context)
+  ..'; new_slot='..tostring(m.wa.slot_name)..'; new_template='..tostring(m.wa.template_name)
+  ..'; wield_terminal='..tostring(equip.finished and equip.finished.reason)
+  ..'; camera_released='..tostring(camera_released)..'; no_stale_primary='..tostring(quiet)
+  ..'; visual='..table.concat(equip.transitions,',')
+end,true)
 run('common_target_owner_committed_retention',function()return camera_adverse('melee','existing_commitment')end)
 run('common_target_owner_exact_generation',function()return native_camera_melee(135,60)end)
 run('common_target_owner_precommit_retarget',function()return camera_adverse('melee','precommit_retarget')end)

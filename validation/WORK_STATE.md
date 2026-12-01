@@ -71,3 +71,8 @@
 
 - Three native cadence cases verify physical click, hold and release after an acknowledged automatic action settles at ray loss. Auto, burst and single each admit the physical input in a new action context, emit and reach their own terminal. Empty physical frames stay quiet with no reopened automatic receipt.
 - The gate recognizes these three template-specific fallback cases. Other ranged arbitration boundaries and templates remain open. The two affected existing input regressions also pass. [Focused input results](evidence_b18/development_input_fallback/TEST_SUMMARY_143.csv).
+
+## Melee camera equipment handoff checkpoint
+
+- The existing native equipment fixture exercises camera-guided melee admission, the legal physical `wield_2`, native unwield and secondary wield, and a distinct action context. The old melee camera selection survived the switch in the initial attempt. SmartAiming now clears that selection when its native inventory read enters the ranged lane.
+- The focused switch and five related equipment and camera regressions pass. The switch records the exact native terminal with no replayed LMB and the controlled visual loadout boundary. [Before and after evidence](evidence_b18/development_melee_camera_equipment/).

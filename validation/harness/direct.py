@@ -53,6 +53,7 @@ def inventory(history):
         cases.append(Case(suite, scenario, item["group"]))
     cases.append(Case(CAMERA_GENERATION, "ranged_full_native_camera_native_generation"))
     cases.append(Case(CAMERA_GENERATION, "melee_full_native_camera_native_generation"))
+    cases.append(Case(INTEGRATED, "melee_full_native_camera_weapon_switch"))
     cases.append(Case("test_fg16.lua", "fg18_knife_native_release_tracking"))
     cases.append(Case("test_fg16.lua", "fg18_grenade_admitted_location"))
     cases.extend(Case(RESPONSIVE, f"{template}__responsive_physical_fallback_after_settle", "controllers")

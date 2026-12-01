@@ -1,0 +1,1 @@
+ranged_full_native_camera_existing_commitment|PASS|original_context=1; original_receipt_retained=true; competitor_observed=true; terminal=hold_input_released; exact_native_ack=true; rays=68
