@@ -123,7 +123,8 @@ local function controller_fixture(template,name,scope)
  local charge={charge_level=0,charge_start_time=0,max_charge=1}
  local shot={num_shots_fired=0,current_fire_config=1,fire_state='shot',fire_at_time=0,fire_last_t=0}
  local inv={wielded_slot='slot_secondary'};local alt={is_active=false};local sprint={is_sprinting=false,is_sprint_jumping=false,last_sprint_time=-100,cooldown=-100}
- local components={weapon_action=wa,slot_secondary=slot,inventory=inv,alternate_fire=alt,sprint_character_state=sprint,character_state={state_name='walking'},action_module_charge=charge,action_shoot=shot,action_reload={},block={},dodge_character_state={},warp_charge={current_percentage=0,state='idle'},movement_state={method='walking'}}
+ local stamina={current_fraction=1}
+ local components={stamina=stamina,weapon_action=wa,slot_secondary=slot,inventory=inv,alternate_fire=alt,sprint_character_state=sprint,character_state={state_name='walking'},action_module_charge=charge,action_shoot=shot,action_reload={},block={},dodge_character_state={},warp_charge={current_percentage=0,state='idle'},movement_state={method='walking'}}
  local ude={is_resimulating=false,read_component=function(_,k)return components[k] end,write_component=function(_,k)return components[k] end}
  local raw={};local input={get=function(_,k)return raw[k]==true end}
  local visual={slot_configuration_by_type=function()return {slot_secondary={}} end}
@@ -195,7 +196,7 @@ local function controller_fixture(template,name,scope)
  h:add_component('weapon_action');h:set_active_template('weapon_action',name,'slot_secondary')
  parser=setmetatable({},{__index=parser_class});parser:init(player,'weapon_action',wa,{action_input_type='weapon',templates={[name]=template}},1);parser:set_active_slot('slot_secondary')
  h._action_input_extension={set_active_slot=function(_,id,s)parser:set_active_slot(s)end,last_action_auto_completed=function()return parser:last_action_auto_completed()end,peek_next_input=function()return parser:peek_next_input()end,consume_next_input=function(_,id,tt)parser:consume_next_input(tt)end,action_transitioned_with_automatic_input=function(_,id,k,tt)parser:action_transitioned_with_automatic_input(k,tt)end}
- local cond={unit=player,weapon_action_component=wa,inventory_slot_component=slot,inventory_read_component=inv,sprint_character_state_component=sprint,alternate_fire_component=alt,visual_loadout_extension=visual,action_shoot_component=shot,action_module_charge_component=charge,movement_state_component=components.movement_state,character_state_component=components.character_state,warp_charge_component=components.warp_charge,slot_name='slot_secondary'}
+ local cond={unit=player,unit_data_extension=ude,stamina_read_component=stamina,weapon_action_component=wa,inventory_slot_component=slot,inventory_read_component=inv,sprint_character_state_component=sprint,alternate_fire_component=alt,visual_loadout_extension=visual,action_shoot_component=shot,action_module_charge_component=charge,movement_state_component=components.movement_state,character_state_component=components.character_state,warp_charge_component=components.warp_charge,slot_name='slot_secondary'}
  local charge_templates=nreq('scripts/settings/equipment/weapon_handling_templates/weapon_charge_templates')
  local function resolve(tpl)if type(tpl)~='table' then return tpl end;if tpl.lerp_basic~=nil then return tpl.lerp_basic end;local out={};for k,v in pairs(tpl)do out[k]=resolve(v)end;return out end
  -- Native PlayerUnitWeaponExtension:init sets last_shoot_action_t=0.
@@ -263,7 +264,37 @@ local function controller_fixture(template,name,scope)
  local Pellet={super=Shoot};setmetatable(Pellet,{__index=Shoot})
  local special_activations,special_deactivations,pellet_frames=0,0,0
  local has_ammo_special=false;for _,a in pairs(template.actions)do if a.activate_special_on_required_ammo then has_ammo_special=true end end
+ local native_objects={}
  local native_special_scope=scope=='special_lifecycle'
+ local push_dispatches=0
+ local push_scope=native_special_scope and (name=='flamer_p1_m1' or name:match('^laspistol_p1_m[13]$'))
+ local Push
+ local push_vector
+ if push_scope then
+  local vector_mt={}
+  local function vector(x,y,z)return setmetatable({x=x,y=y,z=z},vector_mt)end
+  vector_mt.__add=function(a,b)return vector(a.x+b.x,a.y+b.y,a.z+b.z)end
+  vector_mt.__mul=function(a,b)return vector(a.x*b,a.y*b,a.z*b)end
+  push_vector=vector
+  local st=nreq('scripts/settings/stamina/weapon_stamina_templates').default
+  local archetype=nreq('scripts/settings/stamina/archetype_stamina_templates').default
+  ude.archetype=function()return {name='veteran',stamina=archetype}end
+  ext.stamina_template=function()return {stamina_modifier=st.stamina_modifier,push_cost=st.push_cost.lerp_basic}end
+  local stamina_api={}
+  extract('scripts/utilities/attack/stamina.lua','Stamina',{'drain','current_and_max_value'},
+   setmetatable({Stamina=stamina_api,proc_events={}},{__index=_G}))
+  Push={super={start=noop,finish=noop}}
+  extract('scripts/extension_systems/weapon/actions/action_push.lua','ActionPush',{'start','fixed_update','finish','_push'},
+   setmetatable({ActionPush=Push,Stamina=stamina_api,DEFAULT_POWER_LEVEL=500,proc_events={},
+    LagCompensation={rewind_miliseconds=function()return 0 end},
+    Quaternion={right=function()return vector(1,0,0)end},
+    Vector3={down=function()return vector(0,0,-1)end,cross=function(a,b)
+     return vector(a.y*b.z-a.z*b.y,a.z*b.x-a.x*b.z,a.x*b.y-a.y*b.x)
+    end},
+    PushAttack={push=function()push_dispatches=push_dispatches+1;return 0 end},
+   },{__index=_G}))
+  native_objects.push=Push
+ end
  local special_pellets=false
  if native_special_scope then for _,a in pairs(template.actions)do if a.kind=='shoot_pellets' and (a.fire_special_configuration or a.fire_special_configurations or a.fire_configuration and a.fire_configuration.shotshell_special) then special_pellets=true end end end
  if has_ammo_special or native_special_scope then
@@ -300,7 +331,6 @@ local function controller_fixture(template,name,scope)
  local Aim={super={start=noop}};local Unaim={super={start=noop}}
  extract('scripts/extension_systems/weapon/actions/action_aim.lua','ActionAim',{'start','running_action_state'},setmetatable({ActionAim=Aim,AlternateFire=AlternateFire},{__index=_G}))
  extract('scripts/extension_systems/weapon/actions/action_unaim.lua','ActionUnaim',{'start'},setmetatable({ActionUnaim=Unaim,AlternateFire=AlternateFire},{__index=_G}))
- local native_objects={}
  local special_sweep_scope=scope=='special_sweep'
  local sweep_windows={}
  if special_sweep_scope then
@@ -381,6 +411,13 @@ local function controller_fixture(template,name,scope)
    o._action_reload_component=components.action_reload
    if special_sweep_scope then o._action_sweep_component={};o._weapon={};o._first_person_component={position={},rotation={}} end
    o._block_component=components.block
+   if push_scope and a.kind=='push' then
+    o._action_push_component={}
+    o._locomotion_component={position=push_vector(0,0,0)}
+    o._weapon={}
+    o._play_push_particles=noop
+    o._play_push_rumble=noop
+   end
    o._movement_state_component=components.movement_state
    o._dodge_character_state_component=components.dodge_character_state
    o._dialogue_input={get_event_data_payload=noop,trigger_dialogue_event=noop}
@@ -479,6 +516,7 @@ local function controller_fixture(template,name,scope)
  function f:observed_identities()return observed_identities()end
  function f:sweep_observations()return sweep_windows end
  function f:special_observations()return special_activations,special_deactivations,pellet_frames end
+ function f:push_observations()return push_dispatches,stamina.current_fraction end
  function f:charge_tick(phys)return tick(phys,function(c)return lifecycle:tick(handler,c,service,1)end)end
  function f:external_native_stop(reason)
   h._alternate_fire_component=alt
@@ -639,6 +677,26 @@ local function source_ranged_lifecycle(f,tpl,trigger,scenario)
    'special_kind=sweep; initial_action='..first.action..'; initial_context='..first.context..'; actual_sweep='..shot.action..'; native_context='..shot.context..'; native_start='..shot.t..'; native_window_completed='..tostring(window~=nil)..'; terminal='..tostring(term and term.reason)..'; no_hit_or_damage=UNOBSERVED; scope=CONTROLLED_NATIVE_LUA_WINDOW'
  elseif scenario=='special_lifecycle' then
   f:set_ray(false)
+  local special=tpl.special_action_name
+  local push=special and tpl.actions[special]
+  if push and push.kind=='push' then
+   local input=tpl.action_inputs[push.start_input].input_sequence[1].input
+   local legal=f.ext:action_input_is_currently_valid('weapon_action',push.start_input,input,f.now())
+   local prior,stamina_before=f:push_observations()
+   local _,raw=f:full_tick({[input]=true})
+   local start=f.started[#f.started]
+   if not legal or not start or start.action~=special or start.raw~=input or raw[input]~=true then
+    return nil,'native weapon push was not admitted'
+   end
+   local done=wait_for(function()return finished(special)~=nil and f.wa.current_action_name=='none' end,180)
+   local terminal=finished(special)
+   local dispatches,stamina_after=f:push_observations()
+   return done and terminal.context==start.context and terminal.start==start.t and terminal.reason=='action_complete'
+     and dispatches==prior+1 and stamina_after<stamina_before and f.shots()==0,
+    'scope=ORDINARY_NATIVE_SPECIAL_PUSH; action='..special..'; native_context='..start.context
+     ..'; native_dispatches='..(dispatches-prior)..'; stamina='..stamina_before..'->'..stamina_after
+     ..'; terminal='..tostring(terminal and terminal.reason)..'; hit_or_damage=UNOBSERVED'
+  end
   local selected,key,raw
   local function choose(entries)
    for _,entry in ipairs(entries or {})do

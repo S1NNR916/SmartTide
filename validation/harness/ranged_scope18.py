@@ -6,6 +6,7 @@ import csv
 import run_offline as runner
 from release_gate143 import NativeBranchProofVerifier
 from direct import Case, INTEGRATED, RESPONSIVE, SPECIALIZED, execute
+from paired_b18 import identity, metadata
 ROUTES = {
     "native_auto": "matrix_native_auto", "native_single": "matrix_native_single",
     "native_burst": "matrix_native_burst", "ads": "ads_root",
@@ -42,6 +43,7 @@ def run(required, root, native, out, jobs, *, repo, native_ref, prior_proofs=Non
         raise ValueError("Empty or duplicate required ranged field")
     (out / "logs").mkdir(parents=True, exist_ok=False)
     cases = {key: execution_case(*key) for key in required}
+    run_meta = metadata(root, identity(), strict=False)
     proofs = {}
     proof_rows = []
     if verify_proofs:
@@ -68,7 +70,7 @@ def run(required, root, native, out, jobs, *, repo, native_ref, prior_proofs=Non
         runner.csv_write(out / "NATIVE_BRANCH_SCOPE_143.csv", proof_rows, list(proof_rows[0]))
 
     def run_case(case):
-        return execute(root, native, Case(*case), out, {})
+        return execute(root, native, Case(*case), out, run_meta)
 
     selected = sorted({case for key, case in cases.items() if case and key not in proofs})
     with concurrent.futures.ThreadPoolExecutor(max_workers=jobs) as executor:
@@ -87,10 +89,16 @@ def run(required, root, native, out, jobs, *, repo, native_ref, prior_proofs=Non
             # A missing ADS graph is not established by a fallback root.
             if status == "PASS" and field == "ads" and "ads_observed=true" not in detail:
                 status = "NOT_VERIFIED"
+            if field == "special" and template.startswith("laspistol_") and status == "PASS" and "ORDINARY_NATIVE_SPECIAL_PUSH" in detail:
+                status = "PARTIAL"
+                detail += "; Psyker push and warp-charge settlement pending"
         else:
             status, detail, evidence = "NOT_ATTEMPTED", "Matching controller/route fixture pending", ""
-        rows.append(dict(template=template, field=field, suite=case[0] if case else "",
-                         scenario_id=case[1] if case else "", status=status, detail=detail, evidence=evidence))
+        raw = results.get(case, {}) if key not in proofs else {}
+        rows.append(dict(**run_meta, template=template, field=field, suite=case[0] if case else "",
+                         scenario_id=case[1] if case else "", status=status, detail=detail, evidence=evidence,
+                         raw_status=raw.get("status", ""), stdout_sha256=raw.get("stdout_sha256", ""),
+                         stderr=raw.get("stderr", ""), stderr_sha256=raw.get("stderr_sha256", "")))
     runner.csv_write(out / "RANGED_SCOPE_143.csv", rows, list(rows[0]))
     counts = collections.Counter(row["status"] for row in rows)
     print(dict(counts), flush=True)

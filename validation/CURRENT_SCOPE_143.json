@@ -168,11 +168,6 @@
       "status": "NOT_VERIFIED"
     },
     {
-      "template": "flamer_p1_m1",
-      "field": "special",
-      "status": "ERROR"
-    },
-    {
       "template": "forcestaff_p1_m1",
       "field": "native_auto",
       "status": "NOT_ATTEMPTED"
@@ -565,7 +560,7 @@
     {
       "template": "laspistol_p1_m1",
       "field": "special",
-      "status": "ERROR"
+      "status": "PARTIAL"
     },
     {
       "template": "laspistol_p1_m3",
@@ -575,7 +570,7 @@
     {
       "template": "laspistol_p1_m3",
       "field": "special",
-      "status": "ERROR"
+      "status": "PARTIAL"
     },
     {
       "template": "plasmagun_p1_m1",
@@ -1252,5 +1247,5 @@
     "paired_existing_benchmarks",
     "all_requested_benchmarks"
   ],
-  "evidence_basis": "Recovered B18 direct, ranged, Staff override and camera runs. Scoped evidence from their original snapshots."
+  "evidence_basis": "Recovered B18 direct, ranged, Staff override and camera runs. Scoped evidence from their original snapshots. Ordinary special push in development_special resolves Flamer and partially addresses both laspistols."
 }

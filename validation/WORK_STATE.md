@@ -21,3 +21,8 @@
 - Focused F/G cases exercise the pinned projectile fixed update and the grenade continuation boundary. Engine projectile effects, full native admission, and complete F/G route coverage remain open. The original cancellation contracts remain in the focused set.
 - [Current pending ledger](CURRENT_SCOPE_143.json) reconciles recovered direct, Staff override, ranged and camera evidence. [F/G results](evidence_b18/development_fg/TEST_SUMMARY_143.csv).
 - Next action: fix ordinary ranged fixture stamina context and verify the three affected native special cases.
+
+## Ranged special fixture checkpoint
+
+- Added the native stamina context and bound the pinned ActionPush and Stamina methods. The Flamer and both ordinary Laspistol routes dispatch one push, debit stamina and complete the same native context. Engine hit delivery is outside this fixture.
+- Flamer special is resolved. Laspistol special remains partial for both marks because the Psyker branch and its warp charge still need evidence. The three original fixture errors are cleared. [Targeted results](evidence_b18/development_special/RANGED_SCOPE_143.csv).
