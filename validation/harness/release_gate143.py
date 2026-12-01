@@ -127,6 +127,26 @@ def recursive_inputs(value):
         for v in value:yield from recursive_inputs(v)
 
 
+def actionshoot_cadence(action):
+    if not action.get('handling_resolved'):
+        return None
+    rate = action.get('fire_rate')
+    if not isinstance(rate, dict):
+        return None
+    count, interval = rate.get('max_shots'), rate.get('auto_fire_time')
+    if count not in (None, 'INF') and (not isinstance(count, (int, float)) or count < 1 or int(count) != count):
+        return None
+    if interval is not None and not isinstance(interval, (int, float, dict)):
+        return None
+    if interval is None and (count == 'INF' or isinstance(count, (int, float)) and count > 1):
+        return None
+    if interval is not None and count in (None, 'INF'):
+        return 'native_auto'
+    if interval is not None and isinstance(count, (int, float)) and count > 1:
+        return 'native_burst'
+    return 'native_single'
+
+
 def source_branch_fact(graph,field,source_text):
     """Return absence only for a complete graph and a narrowly defined field.
 
@@ -176,19 +196,9 @@ def source_branch_fact(graph,field,source_text):
         if not emissions:return None
         possible=set()
         for a in emissions:
-            if a['kind'] not in SHOOT_KINDS or not a.get('handling_resolved'):return None
-            rate=a.get('fire_rate')
-            if not isinstance(rate,dict):return None
-            count=rate.get('max_shots');interval=rate.get('auto_fire_time')
-            # Native stat lerps may affect timing, never a proven missing
-            # max-shots mode. Treat unknown shot-count shape as unresolved.
-            if isinstance(count,dict):return None
-            if count not in (None,'INF') and (not isinstance(count,(int,float)) or count<1 or int(count)!=count):return None
-            if interval is not None and not isinstance(interval,(int,float,dict)):return None
-            if interval is None and (count=='INF' or isinstance(count,(int,float)) and count>1):return None
-            if interval is not None and count in (None,'INF'):possible.add('native_auto')
-            elif interval is not None and isinstance(count,(int,float)) and count>1:possible.add('native_burst')
-            else:possible.add('native_single')
+            cadence=actionshoot_cadence(a) if a['kind'] in SHOOT_KINDS else None
+            if not cadence:return None
+            possible.add(cadence)
             # Simultaneous/alternating and special config may have independent
             # emission semantics; do not certify a missing cadence there.
             if a.get('multi_fire_mode') not in (None,'single') or a.get('fire_special_configuration') or a.get('fire_special_configurations'):return None
@@ -362,10 +372,53 @@ class NativeBranchProofVerifier:
             return 'Ordinary transonic direct parry/special sweep graph has no applicable special activation writer or persistent special class; damage_type_special_active is a read-only conditional damage-type field, not a state activation route.',extra
         return None,{}
 
+    def hitscan_cadence_absence18(self, graph, field):
+        if field not in {'native_auto', 'native_single', 'native_burst'} or graph['classification'] != 'PLAYER_RANGED':
+            return None, {}
+        ordinary = [action for action in graph['actions'].values() if not action['base_ability_or_wield']]
+        allowed = {'shoot_hit_scan', 'ranged_wield', 'wield', 'unwield', 'inspect', 'inspect_3p',
+                   'aim', 'unaim', 'reload_state', 'sweep', 'windup', 'toggle_special'}
+        if not {action['kind'] for action in ordinary} <= allowed:
+            return None, {}
+        emissions = [action for action in ordinary if action['kind'] == 'shoot_hit_scan']
+        possible = {actionshoot_cadence(action) for action in emissions}
+        if not possible or None in possible or field in possible:
+            return None, {}
+        if any(action.get('multi_fire_mode') not in (None, 'single', 'alternating') for action in emissions):
+            return None, {}
+
+        base = 'scripts/extension_systems/weapon/'
+        shoot = self.native_bytes(base + 'actions/action_shoot.lua').decode('utf-8-sig')
+        hitscan = self.native_bytes(base + 'actions/action_shoot_hit_scan.lua').decode('utf-8-sig')
+        if re.search(r'ActionShootHitScan\.(?:fixed_update|_next_fire_state|_fire_rate_settings)\s*=', hitscan):
+            return None, {}
+        if any(line not in shoot for line in (
+            'local max_num_shots = fire_rate_settings.max_shots or math.huge',
+            'elseif self._multi_fire_mode == MultiFireModes.simultaneous',
+            'local fire_rate = weapon_handling_template.fire_rate or EMPTY_TABLE',
+            'return self._inventory_slot_component.special_active and self._fire_special_configurations or self._base_fire_configurations',
+        )):
+            return None, {}
+
+        special = graph.get('special_class')
+        additional = {}
+        if special == 'WeaponSpecialActivateToggle':
+            path = base + 'special_classes/weapon_special_activate_toggle.lua'
+            body = self.native_bytes(path).decode('utf-8-sig')
+            if re.search(r'fire_rate|weapon_handling|multi_fire_mode', body):
+                return None, {}
+            additional[path] = self.native_sha(path)
+        elif special or graph.get('special_tweak_data'):
+            return None, {}
+        return ('All ordinary hitscan actions use the pinned ActionShoot scheduler. '
+                'Alternating and selected special shot configurations preserve the native handling rate. '
+                'Declared cadence is ' + ', '.join(sorted(possible)) + '; requested cadence is absent.', additional)
+
     def proof(self,template,field):
         g=self.graph(template);reason=source_branch_fact(g,field,self.native_bytes(g['source']).decode('utf-8-sig'))
         additional={}
         if not reason:reason,additional=self.direct_special_lane_absence17(g,template,field)
+        if not reason:reason,additional=self.hitscan_cadence_absence18(g,field)
         if not reason:return None
         if reason.startswith('Native graph has no persistent special class or state-writing action;') and re.search(r'\bactivate_special\b',self.native_bytes('scripts/extension_systems/weapon/actions/action_sweep.lua').decode('utf-8-sig')):return None
         scope='ordinary_native_melee' if g['slot']=='slot_primary' else 'ordinary_native_secondary'
@@ -395,6 +448,17 @@ def branch_selftest(verifier):
         bad=deepcopy(p);bad[key]=value;reject(bad,p['template'],p['matrix_field'])
     reject(p,'forcestaff_p2_m1','vent');reject(p,p['template'],'reload')
     false=deepcopy(p);false['template']='forcestaff_p2_m1';reject(false,'forcestaff_p2_m1','vent')
+    for template, absent, present in (
+        ('dual_autopistols_p1_m1', 'native_single', 'native_auto'),
+        ('dual_stubpistols_p1_m1', 'native_burst', 'native_single'),
+        ('needlepistol_p1_m1', 'native_auto', 'native_single'),
+    ):
+        certificate = verifier.proof(template, absent)
+        assert certificate and verifier.verify(certificate, template, absent) == certificate
+        assert verifier.proof(template, present) is None
+        checks += 2
+    assert verifier.proof('needlepistol_p1_m3', 'native_auto') is None  # No native equipment slot identity.
+    checks += 1
     print('BRANCH_PROOF_SELFTEST PASS; checks='+str(checks))
     return checks
 

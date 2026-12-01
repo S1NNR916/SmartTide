@@ -97,3 +97,8 @@
 
 - Voidblast cannot forecast its explosion at idle because the pinned position finder has yet to produce a marker. Its admitted charge now records the current same-target health when an initial native plan provides no health snapshot. The existing bounded refinement uses the live marker and native forecast after the real health drop.
 - The 540-to-162 HP case reduces the goal from 0.70 to 0.35 and the native explosion consumes 0.35 with an exact ACK and terminal. Stable 162 and 342 HP cases consume about 0.7056, which covers both native forecasts. The 450 HP case needs full charge. Six focused cases and four smoke cases pass. Adaptive Staff coverage is 40/44. Actual equipment switches and subsequent independent actions in the four override cases remain open. [Results and forecast traces](evidence_b18/development_voidblast/).
+
+## Hitscan native cadence proof checkpoint
+
+- Eight ranged fields resolve through source-only verification for the dual pistols and the two Needlepistol marks with pinned secondary-slot identities. Alternating hand and applied chem configuration do not change the pinned hitscan scheduler's handling rate. The available automatic, single or burst mode remains mechanically distinct.
+- Reverified the 254 historical certificates against the changed verifier, preserving their identities. The Needlepistol Mk3 cadence rows remain open because its existing graph lacks a pinned equipment slot identity. Two controlled attempts observe single cadence only. [Scoped certificates, attempts and proof regression](evidence_b18/development_hitscan_proofs/).
