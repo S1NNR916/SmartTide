@@ -36,7 +36,7 @@ end
 if scenario=='fg18_knife_native_release_tracking' then
  local now=10
  local player,target={},{}
- local tx={unit=player,target=target,input_epoch24=3,_sa_native_stamp24={shots=4,shot_t=9.9}}
+ local tx={unit=player,target=target,input_epoch24=3,def={kind='item_quick'}}
  local action={current_action_name='grenade_ability_zealot_throwing_knives',start_t=10,action_context_id=7}
  local status={num_shots=4,shooting_end_time=9.9}
  local orientation={yaw=0,pitch=0}
@@ -44,21 +44,39 @@ if scenario=='fg18_knife_native_release_tracking' then
  local coords={x=0,y=10,z=0}
  local mt={__add=function(a,b)return {x=a.x+b.x,y=a.y+b.y,z=a.z+b.z}end}
  local pv=assert(loadfile(base..'SmartAbilitiesPenanceView.lua'))()
- local clear=true
+ local clear,defending=true,false
  local own=setmetatable({mod=mod,finite=finite,native_component_field=function(obj,k)return obj[k]end,
   comp=function(unit,k)assert(unit==player);return k=='weapon_action' and action or status end,
   native_now_next21=function()return now end,PV=pv,GrenadeTurn14621={pitch_reachable=function()return true end},
   Vector3=function(x,y,z)return {x=x,y=y,z=z} end,xyz=function(v)return v end,
   smartpet_camera_busy=function()return false end,busy=function()return false end,option=function(_,v)return v end,
-  h={camera=function()return {x=0,y=0,z=.9} end},pos=function(unit)assert(unit==target);return setmetatable(coords,mt)end,
+  defense=function()return defending end,
+  h={camera=function()return {x=0,y=0,z=.9},nil,{yaw=0,pitch=0} end},
+  Quaternion={yaw=function(r)return r.yaw end,pitch=function(r)return r.pitch end},
+  n=function(v,fallback)return finite(v) and v or fallback end,
+  pos=function(unit)assert(unit==target);return setmetatable(coords,mt)end,
   world=function()return {}end,los=function()return clear end},{__index=_G})
  local a=assert(code:find('    local function knife_release18(',1,true))
  local b=assert(code:find('    mod:hook_safe("DefaultPlayerOrientation", "pre_update"',a,true))
- local release,track=assert(load(code:sub(a,b-1)..'\nreturn knife_release18,track_knife18','@production-knife-receipt','t',own))()
- local v={tx=tx,request_seq=1,start_t=10,context=7,yaw=0,pitch=0,ctx={}}
+ local release,track,view=assert(load(code:sub(a,b-1)..'\nreturn knife_release18,track_knife18,knife_view18','@production-knife-receipt','t',own))()
+ local ws={action_start_t=10,action_context_id146=7,slot='slot_secondary',template={}}
+ local cs=assert(code:find('    local function capture_native24(',1,true))
+ local ce=assert(code:find('    local function ordinary_native_started24(',cs,true))
+ local capture=assert(load(code:sub(cs,ce-1)..'\nreturn capture_native24','@production-knife-input-stamp','t',own))()
+ tx._sa_native_stamp24=capture(tx,{unit=player},nil,ws,9.98,{smart_g_fov_dot=.996})
+ mod._sa_look_seq=2
+ local no_reclaim=not view(tx,{},ws)
+ mod._sa_look_seq=1
+ local v=assert(view(tx,{},ws))
  local initial=track(v,orientation,{})
  coords.x=.5
  local followed=track(v,orientation,{}) and math.abs(orientation.yaw)>.01
+ coords.x=1.2
+ local original_cone=not track(v,orientation,{})
+ coords.x=.5
+ defending=true
+ local defense_yield=not track(v,orientation,{})
+ defending=false
  clear=false
  local occluded=not track(v,orientation,{})
  clear=true
@@ -93,10 +111,13 @@ if scenario=='fg18_knife_native_release_tracking' then
  ctx.ActionSpawnProjectile.fixed_update(running,1/60,now,fire_time)
  local observed=release(tx._sa_native_stamp24,status,10,now) and fired==1 and paid==1
  local relinquished=not track(v,orientation,{})
- local ok=initial and followed and occluded and manual_yield and generation_yield and no_early and observed and relinquished
+ local ok=initial and followed and original_cone and no_reclaim and defense_yield
+  and occluded and manual_yield and generation_yield and no_early and observed and relinquished
  print(scenario..'|'..(ok and 'PASS' or 'FAIL')..'|scope=NATIVE_PROJECTILE_FIXED_UPDATE_CONTROLLED_BOUNDARIES'
   ..'; following='..tostring(followed)..'; invalidation='..tostring(occluded)
   ..'; manual_yield='..tostring(manual_yield)..'; generation_yield='..tostring(generation_yield)
+  ..'; committed_look_not_reclaimed='..tostring(no_reclaim)..'; original_cone='..tostring(original_cone)
+  ..'; defense_yield='..tostring(defense_yield)
   ..'; no_early_release='..tostring(no_early)..'; native_dispatches='..fired..'; native_payment_calls='..paid
   ..'; camera_yield_on_observation='..tostring(relinquished)..'; native_fire_time_s='..fire_time)
  return

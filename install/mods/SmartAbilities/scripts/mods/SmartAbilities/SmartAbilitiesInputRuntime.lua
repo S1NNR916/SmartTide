@@ -171,7 +171,7 @@ function M.bind(d)
         if not tx._sa_native_stamp24 then
             for key,value in pairs(staged) do
                 if value==true and (key==activation24 or key=="action_one_pressed" or key=="action_two_pressed") then
-                    native_stamp24=capture_native24(tx,ctx,a,ws,commit_fixed24)
+                    native_stamp24=capture_native24(tx,ctx,a,ws,commit_fixed24,s)
                     break
                 end
             end

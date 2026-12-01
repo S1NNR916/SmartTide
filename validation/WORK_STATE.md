@@ -56,3 +56,8 @@
 
 - All three marks accept the physical reload, transfer two reserve rounds into the empty clip and settle the native `action_reload` context without a shot. The common reload fixture uses the pinned `ActionReloadState` through the native ActionHandler.
 - Three more ranged fields are resolved. [Focused reload results](evidence_b18/development_helbore_reload/RANGED_SCOPE_143.csv).
+
+## Committed knife camera admission checkpoint
+
+- Capture the physical look sequence, camera orientation and configured cone at the authorized input edge. The native start cannot reclaim the view after subsequent physical look movement. A defense request, occlusion, invalid native context or release ends tracking.
+- Seven focused F/G cases pass. The knife case exercises the production input stamp and tracking together with the pinned projectile tick. The game-side dispatch and resource interfaces in that case use controlled boundaries. Lua compiles 942 files and the four offline smoke cases pass. [Focused evidence](evidence_b18/development_knife_admission/).

@@ -2292,11 +2292,18 @@ function M.install(mod, h)
             and at>=start_t and at<=fixed_t
     end
 
+    local function knife_view18(tx, ctx, ws)
+        local aim=tx._sa_native_stamp24.knife_aim
+        if not aim or aim.look_seq~=mod._sa_look_seq then return nil end
+        return {tx=tx,ctx=ctx,stage="committed_knife",yaw=aim.yaw,pitch=aim.pitch,
+            limit=aim.limit,request_seq=aim.look_seq,context=ws.action_context_id146,start_t=ws.action_start_t}
+    end
+
     local function track_knife18(v, orientation, self)
         local tx=v.tx
         local clock=mod.smart_time
         if mod._sa_tx~=tx or mod._sa_look_seq~=v.request_seq
-            or mod._sg_ui_guard_blocked==true or smartpet_camera_busy() or busy()
+            or mod._sg_ui_guard_blocked==true or smartpet_camera_busy() or busy() or defense()
             or option("smart_grenade_smart_aim",true)==false
             or tx.input_epoch24~=(mod._intent_epoch or 0)
             or clock and (tx.clock_generation24~=clock:generation()
@@ -2312,11 +2319,9 @@ function M.install(mod, h)
         local target=pos(tx.target)
         if not eye or not target or not los(world(),eye,target+Vector3(0,0,.9)) then return false end
         local yaw,pitch,distance=PV.bearing(xyz(eye),xyz(target),.9)
-        -- Keep the admitted target in the original narrow quick-blitz envelope.
-        local limit=math.acos(.987)
         if not yaw or distance<3 or distance>22
-            or not PV.within(v.yaw,v.pitch,yaw,pitch,limit)
-            or not PV.within(orientation.yaw,orientation.pitch,yaw,pitch,limit)
+            or not PV.within(v.yaw,v.pitch,yaw,pitch,v.limit)
+            or not PV.within(orientation.yaw,orientation.pitch,yaw,pitch,v.limit)
             or not GrenadeTurn14621.pitch_reachable(pitch,self._min_pitch,self._max_pitch) then return false end
         orientation.yaw,orientation.pitch=yaw,pitch
         return true
@@ -2494,7 +2499,7 @@ function M.install(mod, h)
         tx._aim_yaw,tx._aim_pitch=yaw,pitch
         return nil
     end
-    local function capture_native24(tx,ctx,a,ws,fixed_t)
+    local function capture_native24(tx,ctx,a,ws,fixed_t,s)
         if tx.id == "cryptic_chordclaw" and tx.def.kind == "claw" then
             -- Capture the weapon identity before the owned F edge. The native
             -- Chordclaw activation (and cost) lives in this component.
@@ -2506,13 +2511,21 @@ function M.install(mod, h)
             and tx.def.kind ~= "quick_flash"
         local component = comp(ctx.unit, ordinary and tx.def.slot .. "_action" or "weapon_action")
         local shooting=tx.def.kind=="item_quick" and comp(ctx.unit,"shooting_status") or nil
+        local knife_aim
+        if shooting then
+            local _,_,rotation=h.camera(ctx)
+            if rotation then
+                knife_aim={yaw=Quaternion.yaw(rotation),pitch=Quaternion.pitch(rotation),
+                    look_seq=mod._sa_look_seq,limit=math.acos(math.min(1,math.max(.987,n(s.smart_g_fov_dot,.987))))}
+            end
+        end
         return {fixed_t=fixed_t, ordinary=ordinary,
             start_t=native_component_field(component,"start_t"),
             context=native_component_field(component,"action_context_id"),
             template=ordinary and a and a.native_template24 or nil,
             shots=native_component_field(shooting,"num_shots"),
             shot_t=native_component_field(shooting,"shooting_end_time"),
-            knife_slot=shooting and ws.slot or nil,knife_weapon=shooting and ws.template or nil}
+            knife_slot=shooting and ws.slot or nil,knife_weapon=shooting and ws.template or nil,knife_aim=knife_aim}
     end
     local function ordinary_native_started24(tx,a,fixed_t)
         local before=tx._sa_native_stamp24
@@ -3847,16 +3860,12 @@ function M.install(mod, h)
             if mod._sa_view and mod._sa_view.tx==tx then mod._sa_view=nil end
             tx._knife_view_finished18=true
         elseif knife_started and not tx._knife_view_finished18
-            and (not mod._sa_view or mod._sa_view.tx==tx and mod._sa_view.stage=="snapped")
+            and (not mod._sa_view or mod._sa_view.tx==tx and mod._sa_view.stage=="snapped" and not mod._sa_view.restore)
             and not s.manual and not s.ui and not s.defense and not s.busy and s.valid and tx.target
             and not mod._sa_claw_focus and not mod._sa_assail_focus and not smartpet_camera_busy()
             and option("smart_grenade_smart_aim",true)~=false then
-            local _,_,rotation=h.camera(ctx)
-            if rotation then
-                mod._sa_view={tx=tx,ctx=ctx,stage="committed_knife",
-                    yaw=Quaternion.yaw(rotation),pitch=Quaternion.pitch(rotation),
-                    request_seq=mod._sa_look_seq,context=ws.action_context_id146,start_t=ws.action_start_t}
-            end
+            local view=knife_view18(tx,ctx,ws)
+            if view then mod._sa_view=view else tx._knife_view_finished18=true end
         end
         local ordinary_observed24=ordinary_native_started24(tx,a,fixed_now)
         local action_observed = tx.def.kind == "claw" and Claw142.activation_observed27(tx,ctx,ws,fixed_now,s)
