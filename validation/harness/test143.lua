@@ -1434,6 +1434,14 @@ local function native_axe_pipeline(use_executor,weapon,mode)
     a.step=function(physical)step(nil,false,physical)end
     a.observed=function()return window_completions,completed_sweeps,early_sweeps,errors end
     a.final_input=function(key)return c and l[key] and c[l[key]][1] end
+    a.external_native_stop=function(reason)
+     h._alternate_fire_component=cond.alternate_fire_component or {is_active=false}
+     h._action_input_extension.clear_input_queue_and_sequences=function(_,id)
+      assert(id=='weapon_action');parser:clear_input_queue_and_sequences()
+     end
+     h:stop_action('weapon_action',reason,nil,e.now,tpl.actions,objects,params,cond)
+     readback()
+    end
     a.stop=function()e.status_available=false end
     return a
    end
