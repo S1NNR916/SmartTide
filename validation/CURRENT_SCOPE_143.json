@@ -984,12 +984,6 @@
   "staff": [
     {
       "template": "forcestaff_p1_m1",
-      "scenario": "target_value_decrease",
-      "scenario_id": "forcestaff_p1_m1__specialized_adaptive_target_value_decrease",
-      "status": "FAIL"
-    },
-    {
-      "template": "forcestaff_p1_m1",
       "scenario": "manual_override",
       "scenario_id": "forcestaff_p1_m1__specialized_adaptive_manual_override",
       "status": "FAIL",
@@ -1067,5 +1061,5 @@
     "paired_existing_benchmarks",
     "all_requested_benchmarks"
   ],
-  "evidence_basis": "Recovered B18 direct, ranged, Staff override and camera runs. Scoped evidence from their original snapshots. Ordinary special push in development_special resolves Flamer and partially addresses both laspistols. Helbore acknowledged charge interruption and ammunition lifecycle in development_helbore. Staff recovery and native release gate probes in development_staff. Melee camera generation was verified by native stop and readmission. Physical reload with pinned ActionReloadState for all three Helbore marks in development_helbore_reload. Ordinary and Psyker Laspistol routes dispatch and settle through ActionPush, with timed warp payment for the Psyker branch in development_laspistol. Native melee-to-ranged equipment handoff and camera identity release in development_melee_camera_equipment. Recovered finish_secondary_melee_record observes one accepted finish and its native terminal with a different top-threat identity. Native Plasma reload, vent special, last clip expenditure, and empty clip rejection for both marks in development_plasma. Voidstrike native Quell rejects the stale charge release and allows a separate acknowledged charge in development_voidstrike_rejection."
+  "evidence_basis": "Recovered B18 direct, ranged, Staff override and camera runs. Scoped evidence from their original snapshots. Ordinary special push in development_special resolves Flamer and partially addresses both laspistols. Helbore acknowledged charge interruption and ammunition lifecycle in development_helbore. Staff recovery and native release gate probes in development_staff. Melee camera generation was verified by native stop and readmission. Physical reload with pinned ActionReloadState for all three Helbore marks in development_helbore_reload. Ordinary and Psyker Laspistol routes dispatch and settle through ActionPush, with timed warp payment for the Psyker branch in development_laspistol. Native melee-to-ranged equipment handoff and camera identity release in development_melee_camera_equipment. Recovered finish_secondary_melee_record observes one accepted finish and its native terminal with a different top-threat identity. Native Plasma reload, vent special, last clip expenditure, and empty clip rejection for both marks in development_plasma. Voidstrike native Quell rejects the stale charge release and allows a separate acknowledged charge in development_voidstrike_rejection. Voidblast health-drop transition uses native marker and damage projection with a .35 charged release in development_voidblast."
 }

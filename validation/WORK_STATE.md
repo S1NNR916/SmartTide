@@ -92,3 +92,8 @@
 
 - The earliest Voidstrike windup permits its release under the pinned native graph. The fixture therefore uses an applicable denial: a legal physical Quell replaces the observed charge, and the pinned ActionHandler rejects that charge release during Quell.
 - Both original contexts settle with zero fire ACKs or emissions. A separate charge and projectile then enter a new context, record one ACK and one emission, and finish. All four native Staff rejection cases pass. Adaptive Staff coverage is 39/44. [Raw targeted results](evidence_b18/development_voidstrike_rejection/).
+
+## Voidblast health-drop adaptation checkpoint
+
+- Voidblast cannot forecast its explosion at idle because the pinned position finder has yet to produce a marker. Its admitted charge now records the current same-target health when an initial native plan provides no health snapshot. The existing bounded refinement uses the live marker and native forecast after the real health drop.
+- The 540-to-162 HP case reduces the goal from 0.70 to 0.35 and the native explosion consumes 0.35 with an exact ACK and terminal. Stable 162 and 342 HP cases consume about 0.7056, which covers both native forecasts. The 450 HP case needs full charge. Six focused cases and four smoke cases pass. Adaptive Staff coverage is 40/44. Actual equipment switches and subsequent independent actions in the four override cases remain open. [Results and forecast traces](evidence_b18/development_voidblast/).

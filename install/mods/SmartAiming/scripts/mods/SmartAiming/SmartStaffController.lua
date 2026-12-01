@@ -2314,6 +2314,13 @@ function M.new(shared, cache_value)
                 rmb_cache[index]=true
                 self.owner=true;self.goal=d.fraction;self.stream_seconds=d.stream_seconds
                 self.charge_forecast_health18=d.native_plan_health18
+                -- Voidblast has no current marker before native preparation.
+                -- Keep the admitted target's health for the existing one-shot
+                -- forecast refinement once the live marker is available.
+                if s.name=='voidblast' and not self.charge_forecast_health18 and shared._current_health then
+                    local hp=shared._current_health(d.target_unit)
+                    if clock146(hp) and hp>0 then self.charge_forecast_health18=hp end
+                end
                 self.charge_native_pending_t=t
                 self.began_at=t;self.charge_start=nil;self.fired=false;self.confirmed=false
                 self.charge_target=d.target_unit;self.charge_lost_since=nil
