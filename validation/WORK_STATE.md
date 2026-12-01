@@ -8,3 +8,7 @@
 - Evidence: [exact direct ledgers](evidence_b18/direct_b18/TEST_SUMMARY_143.csv), [pending inventory](evidence_b18/PENDING_SCOPE_143.json), [ranged attempts](evidence_b18/ranged/RANGED_SCOPE_143.csv), [native source proofs](evidence_b18/ranged/NATIVE_BRANCH_SCOPE_143.csv).
 - Pending functional scope: complete F/G routes, remaining ranged fields, full melee and ranged input arbitration, outstanding Staff variants, automatic special, camera, finish/dodge and profiling scopes. See the pending inventory for case identities. Final paired acceptance, remaining determinism verification, dynamic release evaluation and delivery are deferred pending explicit authorization.
 - Next: install the supplied development policy and audit obsolete validation paths and duplicate files before removing them. Production cleanup is deferred until functional implementation is complete.
+
+## Recovery checkpoints
+
+The recovered branch was published at `d73283e813687c16b0aa954589127632c3cd426c`. The workspace installer matched the reported SHA-256 and the current installed files matched the saved tested snapshot byte for byte. All direct raw log hashes and paired run identities were verified. The development policy now requires explicit authorization for FINAL_VALIDATION and RELEASE. Next action is validation-only cleanup with focused tooling checks.
