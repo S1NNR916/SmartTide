@@ -1065,6 +1065,66 @@ local function run_responsive_case(tpl,name,scenario)
  end
  local raw=modfile('SmartAimingNativeInput').fire_route(tpl,f.wa.current_action_name,expected,modfile('SmartAimingNativeInput').live_validator(tpl,f.wa,f.ext,f.player,f.now()))
  if not raw then return nil,'native root not admitted' end
+ if scenario=='physical_fallback_after_settle' then
+  f:full_tick({})
+  local receipt=trigger.pending
+  local automatic=f.started[#f.started]
+  if not receipt or not automatic or automatic.action~=expected then
+   return nil,'automatic native start missing before handoff'
+  end
+  local acknowledged=false
+  for _=1,240 do
+   f:full_tick({})
+   acknowledged=receipt.native_seen==true and receipt.native_start_t==automatic.t
+    and receipt.before_action_component146==f.wa
+   if acknowledged and f.shots()>0 then break end
+  end
+  if not acknowledged or f.shots()==0 then return nil,'automatic native ACK or emission missing' end
+  f:set_ray(false)
+  local function terminal(event)
+   for _,finish in ipairs(f.finished)do
+    if finish.action==event.action and finish.start==event.t and finish.context==event.context then return finish end
+   end
+  end
+  local automatic_terminal
+  for _=1,240 do
+   f:full_tick({})
+   automatic_terminal=terminal(automatic)
+   if automatic_terminal and not trigger.pending and f.wa.current_action_name=='none' then break end
+  end
+  if not automatic_terminal or trigger.pending or f.wa.current_action_name~='none' then
+   return false,'automatic native owner did not settle on a lost ray; mode='..mode
+  end
+  local prior_starts,prior_shots=#f.started,f.shots()
+  local function unchanged(physical)
+   local _,final=f:full_tick(physical)
+   return not trigger.pending and (final.action_one_pressed==true)==(physical.action_one_pressed==true)
+    and (final.action_one_hold==true)==(physical.action_one_hold==true)
+    and (final.action_one_release==true)==(physical.action_one_release==true)
+  end
+  local quiet=unchanged({}) and #f.started==prior_starts
+  local preserved=unchanged({action_one_pressed=true,action_one_hold=true})
+  local manual=f.started[#f.started]
+  if #f.started~=prior_starts+1 or manual.action~=expected or manual.context==automatic.context then
+   return false,'physical LMB did not enter a new native context; mode='..mode
+  end
+  for _=1,4 do preserved=unchanged({action_one_hold=true}) and preserved end
+  preserved=unchanged({action_one_release=true}) and preserved
+  local manual_terminal
+  for _=1,240 do
+   quiet=unchanged({}) and quiet
+   manual_terminal=terminal(manual)
+   if manual_terminal and f.wa.current_action_name=='none' then break end
+  end
+  return preserved and quiet and manual_terminal~=nil and f.wa.current_action_name=='none'
+   and f.shots()>prior_shots and #f.started==prior_starts+1,
+   'mode='..mode..'; automatic_context='..automatic.context..'; automatic_ack='..tostring(acknowledged)
+   ..'; automatic_terminal='..automatic_terminal.reason..'; physical_context='..manual.context
+   ..'; physical_action='..manual.action..'; physical_raw='..tostring(manual.raw)
+   ..'; physical_terminal='..tostring(manual_terminal and manual_terminal.reason)
+   ..'; physical_edges_preserved='..tostring(preserved)..'; quiet_without_physical='..tostring(quiet)
+   ..'; physical_emissions='..(f.shots()-prior_shots)..'; native_shot_identities='..f:observed_identities()
+ end
  if scenario=='ray_lost' or scenario=='trigger_disable' then
   if scenario=='ray_lost' then f:set_ray(false) else f:set_disabled(true) end
   local denied=true;local count=#f.started

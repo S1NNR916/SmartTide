@@ -14,7 +14,7 @@ from finalize_installer18 import PIN, VALIDATION, archive_tree, files, sha, veri
 import sys
 sys.path.insert(0, str(Path(__file__).resolve().parent / "harness"))
 from release_gate143 import matrix_field_scope, required_scope_complete, scope_status
-from direct import Case
+from direct import Case, RANGED_FALLBACK, RESPONSIVE
 
 B17 = "CURRENT_143_B17"
 B18 = "CANDIDATE_143_B18"
@@ -349,8 +349,12 @@ def main():
 
     ranged_templates = sorted({key[0] for key in required_matrices["RANGED"]
                                if key[0] != "missile_launcher" or not proven_slot})
+    fallback = {template: (RESPONSIVE, f"{template}__responsive_physical_fallback_after_settle")
+                for template in RANGED_FALLBACK}
     ranged_input = [("test_production143.lua", f"native_matrix_ranged_{template}_input_{boundary}")
-                    for template in ranged_templates for boundary in ("competing_primary", "manual_fallback", "generation", "equipment")]
+                    for template in ranged_templates for boundary in ("competing_primary", "generation", "equipment")]
+    ranged_input.extend(fallback.get(template, ("test_production143.lua", f"native_matrix_ranged_{template}_input_manual_fallback"))
+                        for template in ranged_templates)
     staff_by_key = {(row["suite"], row["scenario_id"]): row for row in staff}
     input_scope = ranged_input + list(staff_by_key)
 
@@ -358,6 +362,9 @@ def main():
         item = staff_by_key.get(key)
         if item and item["scenario"] == "manual_override":
             return "equipment_switch=OBSERVED" in row["detail"] and "independent_native_ack=true" in row["detail"]
+        if key in fallback.values():
+            return all(token in row["detail"] for token in (
+                "automatic_ack=true", "physical_edges_preserved=true", "quiet_without_physical=true"))
         return True
 
     gate["ranged_initial_primary_and_all_other_modes"] = observed_scope(

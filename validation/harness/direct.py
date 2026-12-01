@@ -15,6 +15,7 @@ INTEGRATED = "test_production143.lua"
 STAFF_OVERRIDE = "staff_override18.lua"
 CAMERA_GENERATION = "camera_generation18.lua"
 CONTROLLERS = {SPECIALIZED, RESPONSIVE, STAFF_OVERRIDE}
+RANGED_FALLBACK = ("autogun_p1_m1", "autogun_p3_m1", "lasgun_p1_m1")
 
 
 @dataclass(frozen=True)
@@ -54,6 +55,8 @@ def inventory(history):
     cases.append(Case(CAMERA_GENERATION, "melee_full_native_camera_native_generation"))
     cases.append(Case("test_fg16.lua", "fg18_knife_native_release_tracking"))
     cases.append(Case("test_fg16.lua", "fg18_grenade_admitted_location"))
+    cases.extend(Case(RESPONSIVE, f"{template}__responsive_physical_fallback_after_settle", "controllers")
+                 for template in RANGED_FALLBACK)
     pending = json.loads((history / "evidence_b18/PENDING_SCOPE_143.json").read_text())
     cases.extend(Case(SPECIALIZED, item["scenario_id"], "controllers")
                  for item in pending["staff"] if item["scenario"] == "native_rejection")

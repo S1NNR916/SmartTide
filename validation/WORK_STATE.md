@@ -66,3 +66,8 @@
 
 - Both marks pass the physical ordinary and Psyker push routes in independent archetype contexts. The actual `ActionPush` scheduler dispatches the Psyker push once at its pinned 0.4-second damage time. Native `ActionWeaponBase` and `WarpCharge` apply the 0.1 peril cost on that tick. Each route settles its own context and records stamina. Engine hit and damage were unobserved.
 - The ranged ledger resolves both `special` and timed weapon-special `charge_release` fields for those marks. The pinned special uses a single press with timed dispatch and charge payment. [Raw scope evidence](evidence_b18/development_laspistol/RANGED_SCOPE_143.csv).
+
+## Ranged physical fallback checkpoint
+
+- Three native cadence cases verify physical click, hold and release after an acknowledged automatic action settles at ray loss. Auto, burst and single each admit the physical input in a new action context, emit and reach their own terminal. Empty physical frames stay quiet with no reopened automatic receipt.
+- The gate recognizes these three template-specific fallback cases. Other ranged arbitration boundaries and templates remain open. The two affected existing input regressions also pass. [Focused input results](evidence_b18/development_input_fallback/TEST_SUMMARY_143.csv).

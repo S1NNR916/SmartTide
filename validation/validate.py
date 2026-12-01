@@ -25,7 +25,7 @@ from finalize_installer18 import INSTALLER, PIN, sha, source_inventory
 # Include the actual feature boundary when selecting focused dependency regression.
 CHANGED_SCOPES = (
     ("SmartAbilities", ("fg", "ability", "guard_native")),
-    ("SmartAiming", ("responsive_initial_conflict", "specialized_adaptive", "full_native_camera_native_generation")),
+    ("SmartAiming", ("responsive_initial_conflict", "responsive_physical_fallback_after_settle", "specialized_adaptive", "full_native_camera_native_generation")),
     ("SmartMelee", ("offensive_wait", "common_target_owner", "melee_full_native_camera_native_generation")),
     ("SmartCombatCore", ("offensive_wait", "primary_conflict", "native_generation", "guard_native")),
     ("SmartDefense", ("guard_native", "defense_owner", "dodge_owner")),
@@ -36,6 +36,7 @@ HARNESS_SCOPES = (
     ("test_fg16.lua", "fg18_*"),
     ("test_native_ranged143.lua", "autogun_p1_m1__responsive_initial_conflict"),
     ("test_native_ranged143.lua", "lasgun_p2_m1__charge_release_conflict"),
+    ("test_native_ranged143.lua", "*__responsive_physical_fallback_after_settle"),
     ("native_projection/specialized/test_native_ranged143.lua", "forcestaff_p3_m1__specialized_adaptive_repeated_cycles"),
     ("native_projection/specialized/test_native_ranged143.lua", "forcestaff_p2_m1__specialized_adaptive_native_rejection"),
     ("camera_generation18.lua", "*_full_native_camera_native_generation"),
