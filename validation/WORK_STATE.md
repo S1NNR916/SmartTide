@@ -107,3 +107,8 @@
 
 - Both Plasma marks first establish an owned native brace at 0.125 charge. Loss of ray and trigger disable settle that exact context with zero ACKs, shots or stale offensive input. A native physical reload replaces the active brace, fills 30 to 40 rounds, and records the old and new terminals without replay. [Focused handoff results](evidence_b18/development_plasma_handoff/RANGED_SCOPE_143.csv).
 - The matrix now maps each Helbore and Plasma `native_single` field to the existing native release case. The recovered B18 raw markers and hashes show one native emission for each exact specialized action. Those scoped historical rows were reused without running their completed cases again. [Recovered results](evidence_b18/direct_b18/TEST_SUMMARY_143.csv).
+
+## Focused camera timing checkpoint
+
+- One paired offline round ran the full melee and ranged camera callbacks on isolated B17 and B18 snapshots. Each of the four measurements verified all five attempted operations. Melee CPU time was 0.562230 s on B17 and 0.570626 s on B18. Ranged CPU time was 0.115040 s and 0.105365 s. These are direct-deadline fixture timings. Budget-stop counts were unobserved, and LIVE FPS is outside this evidence. [Raw measurements](evidence_b18/development_camera_performance/).
+- The current ranged ledger includes the six new Plasma interruptions and the five mapped historical single-shot fields. It has 83 remaining positions. [Current pending ledger](CURRENT_SCOPE_143.json).
