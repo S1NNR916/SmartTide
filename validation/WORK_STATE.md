@@ -51,3 +51,8 @@
 - The package evaluates F/G, input, guard/special, cross-owner, camera and available instrumented profiling evidence against explicit required identities. Empty scopes stay open. The controlled Staff override rows cannot certify equipment handoff.
 - Shared fixture or runner changes now select representative dependent scenarios in focused regression. The selection includes related camera and Staff adapters and requires explicit filters for unclassified fixture changes.
 - [Gate self-tests and selected dependencies](evidence_b18/development_gate/). The full package path remains deferred.
+
+## Helbore physical reload checkpoint
+
+- All three marks accept the physical reload, transfer two reserve rounds into the empty clip and settle the native `action_reload` context without a shot. The common reload fixture uses the pinned `ActionReloadState` through the native ActionHandler.
+- Three more ranged fields are resolved. [Focused reload results](evidence_b18/development_helbore_reload/RANGED_SCOPE_143.csv).

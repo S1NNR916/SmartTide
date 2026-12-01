@@ -24,6 +24,8 @@ def execution_case(template, field):
     if template.startswith("forcestaff_") and field == "trigger_disable":
         return SPECIALIZED, f"{template}__specialized_active_trigger_disable17"
     if template.startswith("lasgun_p2_"):
+        if field == "reload":
+            return RESPONSIVE, f"{template}__responsive_reload_lifecycle"
         charge_routes = {"empty_ammo": "empty_ammo", "resource_depletion": "resource_depletion",
                          "trigger_disable": "active_trigger_disable", "native_ray_lost": "active_ray_lost"}
         if field in charge_routes:

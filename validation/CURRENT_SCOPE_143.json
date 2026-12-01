@@ -404,11 +404,6 @@
     },
     {
       "template": "lasgun_p2_m1",
-      "field": "reload",
-      "status": "NOT_ATTEMPTED"
-    },
-    {
-      "template": "lasgun_p2_m1",
       "field": "hard_override",
       "status": "NOT_ATTEMPTED"
     },
@@ -439,11 +434,6 @@
     },
     {
       "template": "lasgun_p2_m2",
-      "field": "reload",
-      "status": "NOT_ATTEMPTED"
-    },
-    {
-      "template": "lasgun_p2_m2",
       "field": "hard_override",
       "status": "NOT_ATTEMPTED"
     },
@@ -470,11 +460,6 @@
     {
       "template": "lasgun_p2_m3",
       "field": "special",
-      "status": "NOT_ATTEMPTED"
-    },
-    {
-      "template": "lasgun_p2_m3",
-      "field": "reload",
       "status": "NOT_ATTEMPTED"
     },
     {
@@ -1150,5 +1135,5 @@
     "paired_existing_benchmarks",
     "all_requested_benchmarks"
   ],
-  "evidence_basis": "Recovered B18 direct, ranged, Staff override and camera runs. Scoped evidence from their original snapshots. Ordinary special push in development_special resolves Flamer and partially addresses both laspistols. Helbore acknowledged charge interruption and ammunition lifecycle in development_helbore. Staff recovery and native release gate probes in development_staff. Melee camera generation was verified by native stop and readmission."
+  "evidence_basis": "Recovered B18 direct, ranged, Staff override and camera runs. Scoped evidence from their original snapshots. Ordinary special push in development_special resolves Flamer and partially addresses both laspistols. Helbore acknowledged charge interruption and ammunition lifecycle in development_helbore. Staff recovery and native release gate probes in development_staff. Melee camera generation was verified by native stop and readmission. Physical reload with pinned ActionReloadState for all three Helbore marks in development_helbore_reload."
 }
