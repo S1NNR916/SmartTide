@@ -970,9 +970,9 @@ end
 
 local function native_axe_pipeline(use_executor,weapon,mode)
  local real=mode and mode:match('^real_')~=nil
- local camera_fixture=mode=='real_camera_adapter' or mode=='real_camera_equipment'
+ local camera_fixture=mode=='real_camera_adapter' or mode=='real_camera_equipment' or mode=='real_camera_guard'
  local switching=mode=='real_matrix_equipment' or mode=='real_primary_equipment' or mode=='real_camera_equipment'
- local full_action=switching or mode=='real_matrix_push' or mode=='real_matrix_push_followup'
+ local full_action=switching or mode=='real_camera_guard' or mode=='real_matrix_push' or mode=='real_matrix_push_followup'
   or mode=='real_matrix_special_activation' or mode=='real_matrix_powered_lane'
   or mode and (mode:match('^real_special_native_')~=nil or mode:match('^real_named_guard_')~=nil)
  local e=env();local h,comp,readback,nreq,reg,source=native_handler_fixture(e)
@@ -1434,7 +1434,7 @@ local function native_axe_pipeline(use_executor,weapon,mode)
     rec.tti=nil;rec.committed=false;rec.runtime_committed=false;rec.intersects=false
     local a={e=e,core=e.mod,shared=e.s,player=e.unit,target=e.target,template=tpl,wa=comp,ext=ext,service=e.service,ws=e.ws,handler=h,started=started,transitions=native_transitions,fixture=fixture,equipment=equipment,native_actions=native_actions}
     a.now=function()return e.now end
-    a.step=function(physical)step(nil,false,physical)end
+    a.step=function(physical,tti,new_attack)step(tti,new_attack,physical)end
     a.observed=function()return window_completions,completed_sweeps,early_sweeps,errors end
     a.final_input=function(key)return c and l[key] and c[l[key]][1] end
     a.external_native_stop=function(reason)
@@ -3560,8 +3560,8 @@ run('harness_native_multi_sweep_enum_present',function()
   'native_count='..tostring(count)..'; missing_enum_pcall_ok='..tostring(bad)..'; missing_enum_error='..tostring(reason)..'; recovered='..tostring(result)
 end)
 
-if library then return {fixture=function(name,equipment)
- return native_axe_pipeline(true,name or 'combataxe_p1_m3',equipment and 'real_camera_equipment' or 'real_camera_adapter')
+if library then return {fixture=function(name,mode)
+ return native_axe_pipeline(true,name or 'combataxe_p1_m3',mode or 'real_camera_adapter')
 end} end
 if arg[4]=='__order__' then
  for i=5,#arg do

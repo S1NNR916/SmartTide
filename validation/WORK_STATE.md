@@ -123,3 +123,8 @@
 
 - The existing camera route now observes the actual `NativeLifecycle146` charge receipt, matching native release and separate shot context for all three Helbore marks. Each side and rear approach reaches the verified front lane before charge admission, spends ammunition and settles the native action.
 - The first target stays alive during the change. Its acknowledged release and terminal settle before a separate receipt acts on the newly selected target. Six ranged fields and six canonical cases resolve. All five affected camera regressions pass. [Focused matrix and camera results](evidence_b18/development_helbore_camera/).
+
+## Melee camera defense handoff checkpoint
+
+- A fresh threat record enters the existing Core arbiter and admits a native guard with verified request provenance. The camera stops its offensive turn for 21 native guard frames with no stale primary edges. The guard settles by native hold release and an independent camera-guided attack completes in a different context.
+- Five selected guard and camera tests pass. Ranged defense-owner and weapon-switch camera handoffs remain open. [Focused native results](evidence_b18/development_melee_camera_guard/TEST_SUMMARY_143.csv).

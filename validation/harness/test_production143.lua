@@ -591,10 +591,10 @@ local function camera_world(melee,f,degree,m)
  return w
 end
 
-local function real_native_melee_camera_world(deg,name,equipment)
+local function real_native_melee_camera_world(deg,name,mode)
  local v,b=Vector3,Vector3Box
  local lib=assert(loadfile(hroot..'/test143.lua'))('library')
- local m=lib.fixture(name or 'combataxe_p1_m3',equipment)
+ local m=lib.fixture(name or 'combataxe_p1_m3',mode)
  Vector3=v;Vector3Box=b;Vector3.zero=function()return vec(0,0,0)end
  local w=camera_world(true,nil,deg,m)
  m.shared._camera=function()return w.s._hook_camera()end
@@ -961,7 +961,7 @@ end
 run('ranged_full_native_camera_existing_commitment',function()return ranged_camera_target_switch('autogun_p1_m1',true)end,true)
 run('melee_full_native_camera_existing_commitment',function()return camera_adverse('melee','existing_commitment')end)
 run('melee_full_native_camera_weapon_switch',function()
- local w=real_native_melee_camera_world(135,'combataxe_p1_m3',true)
+ local w=real_native_melee_camera_world(135,'combataxe_p1_m3','real_camera_equipment')
  local m=w.melee_native
  local function tick(phys)
   w.time=m.now()
@@ -1011,6 +1011,64 @@ run('melee_full_native_camera_weapon_switch',function()
   ..'; wield_terminal='..tostring(equip.finished and equip.finished.reason)
   ..'; camera_released='..tostring(camera_released)..'; no_stale_primary='..tostring(quiet)
   ..'; visual='..table.concat(equip.transitions,',')
+end,true)
+run('melee_full_native_camera_defense_owner',function()
+ local w=real_native_melee_camera_world(135,'combataxe_p1_m3','real_camera_guard')
+ local m=w.melee_native
+ local function finish_frame(tti,new_attack)
+  w.time=m.now()
+  w.camera_callback(w.orientation,w.time,1/60,w.service,nil,nil)
+  m.step(nil,tti,new_attack)
+ end
+ local initial_yaw=w.orientation._orientation.yaw
+ finish_frame()
+ if initial_yaw==w.orientation._orientation.yaw or not w.mod._melee_close360_identity14624 or #m.started~=0 then
+  return nil,'prior camera rotation before native admission unavailable'
+ end
+ finish_frame(.15,true)
+ local guard
+ for frame=1,10 do
+  finish_frame(math.max(.01,.15-frame/60))
+  local witness=m.core._sms_native_block_witness146
+  local current=m.template.actions[m.wa.current_action_name]
+  if witness and witness.native_started and witness.provenance_verified146 and current and current.kind=='block' then
+   guard={action=m.wa.current_action_name,id=m.wa.action_context_id,start=m.wa.start_t,request=witness.request_id146}
+   break
+  end
+ end
+ if not guard then
+  return nil,'native defense did not acquire the action; active='..m.wa.current_action_name
+ end
+ local yaw=w.orientation._orientation.yaw
+ local quiet,terminal,frames=true,nil,0
+ for _=1,180 do
+  local owned=m.native_actions.block.is_blocking==true and m.wa.action_context_id==guard.id
+  finish_frame()
+  if owned then
+   frames=frames+1
+   quiet=quiet and w.orientation._orientation.yaw==yaw and not m.final_input('action_one_pressed')
+    and not m.final_input('action_one_hold')
+  end
+  terminal=m.native_actions.finishes[guard.action]
+  if terminal and m.wa.current_action_name=='none' and not m.core._sd_block_watch then break end
+ end
+ if not terminal or terminal.context~=guard.id or terminal.start~=guard.start
+    or m.core._sd_block_watch or not quiet or frames==0 then
+  return false,'native guard settlement or camera yield not verified; guard_frames='..frames..'; quiet='..tostring(quiet)
+ end
+ local old=w.camera_target
+ w.blocked[old]=true
+ local origin,forward=w.s._hook_camera()
+ local next_target=w:add('after_guard_target',0,1.05)
+ w.positions[next_target]=origin+forward*1.05
+ w.camera_target=next_target
+ local offensive_context
+ w.on_melee_commit=function()offensive_context=m.wa.action_context_id end
+ local control,detail=native_camera_melee(0,60,w)
+ return control and offensive_context~=nil and offensive_context~=guard.id,
+  'defense_request='..guard.request..'; guard_context='..guard.id..'; guard_frames='..frames
+  ..'; native_guard_terminal='..terminal.reason..'; camera_yield=true; no_stale_primary=true'
+  ..'; subsequent_offensive_context='..tostring(offensive_context)..'; '..detail
 end,true)
 run('common_target_owner_committed_retention',function()return camera_adverse('melee','existing_commitment')end)
 run('common_target_owner_exact_generation',function()return native_camera_melee(135,60)end)

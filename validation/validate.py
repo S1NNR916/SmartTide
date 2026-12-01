@@ -42,6 +42,8 @@ HARNESS_SCOPES = (
     ("camera_generation18.lua", "*_full_native_camera_native_generation"),
     ("staff_override18.lua", "*__specialized_adaptive_manual_override"),
     ("test_production143.lua", "ranged_controller_confirmed_auto_primary_conflict"),
+    ("test_production143.lua", "melee_full_native_camera_defense_owner"),
+    ("test_production143.lua", "melee_full_native_camera_weapon_switch"),
     ("test143.lua", "native_matrix_melee_combataxe_p1_m3_offensive_wait16"),
     ("test141.lua", "same_unit_new_attack_reservation"),
 )
@@ -125,6 +127,7 @@ def changed_scopes(baseline_ref):
     dependent = {(suite, case) for suite, case in HARNESS_SCOPES if suite in harness}
     if "real_planner_fixture.lua" in harness or "test143.lua" in harness:
         dependent.update((suite, case) for suite, case in HARNESS_SCOPES if suite == "camera_generation18.lua")
+        dependent.update((suite, case) for suite, case in HARNESS_SCOPES if case.startswith("melee_full_native_camera_"))
     if "test_native_ranged143.lua" in harness or "test_production143.lua" in harness:
         dependent.add(("camera_generation18.lua", "ranged_full_native_camera_native_generation"))
     if "test_native_ranged143.lua" in harness:
