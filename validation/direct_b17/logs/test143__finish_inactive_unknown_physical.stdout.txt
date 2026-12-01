@@ -1,1 +1,0 @@
-finish_inactive_unknown_physical|PASS|actual finish policy reason=inactive_mode; detail=physical-unknown

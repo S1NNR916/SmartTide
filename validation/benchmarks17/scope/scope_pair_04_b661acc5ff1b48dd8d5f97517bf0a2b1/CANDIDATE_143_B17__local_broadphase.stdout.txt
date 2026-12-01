@@ -1,1 +1,0 @@
-local_broadphase|PASS|iterations=1000; verified=1000; cpu_s=0.162819000; max_call_ms=5.780000; warmup=100; rays=0; scope=controlled_production_function

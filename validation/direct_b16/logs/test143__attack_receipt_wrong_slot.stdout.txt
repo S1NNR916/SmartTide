@@ -1,1 +1,0 @@
-attack_receipt_wrong_slot|PASS|stale receipt must not attach to different slot

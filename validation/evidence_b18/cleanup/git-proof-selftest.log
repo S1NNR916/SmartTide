@@ -1,0 +1,3 @@
+BRANCH_PROOF_SELFTEST PASS; checks=11
+One original B17 proof reproduced with the same evidence ID from pinned Git blobs.
+Case inventory, SmartMatchmaking replay fixture, proof catalog and matrix inventory match the pinned B17 bytes.

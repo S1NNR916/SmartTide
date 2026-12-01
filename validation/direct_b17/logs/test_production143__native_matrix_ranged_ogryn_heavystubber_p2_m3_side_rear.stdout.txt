@@ -1,1 +1,0 @@
-native_matrix_ranged_ogryn_heavystubber_p2_m3_side_rear|PASS|angle=90; action=action_shoot_hip; context=1; shots=1; terminal=hold_input_released; rays=132; angle=180; action=action_shoot_hip; context=1; shots=1; terminal=hold_input_released; rays=142; exact_front_and_ack_both=true; template=ogryn_heavystubber_p2_m3

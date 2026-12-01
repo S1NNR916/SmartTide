@@ -1,1 +1,0 @@
-melee_bounded_candidate_pool_preserves_safety|PASS|pool=6; rescue_retained=true

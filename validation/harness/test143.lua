@@ -57,7 +57,6 @@ local function env()
  local edge={kind='heavy',action_name='sweep',start_action='windup',chain_key='heavy_attack',start_chain_key='start_attack'}
  local function status()return {unit=target,t=e.now,distance=1,reachable=true} end
  local plan={first=edge,aim_action=template.actions.sweep,aim_action_name='sweep',context={status=status()}}
- local function cache_get(c,l,k,i)return l[k] and c[l[k]] and c[l[k]][i] end
  -- Preserve false: native cache reader returns the exact boolean.
  local function get(c,l,k,i)local a=l[k];if a and c[a] then return c[a][i] end end
  local function put(c,l,k,i,v)if not l[k] then return false end;c[l[k]][i]=v;return true end

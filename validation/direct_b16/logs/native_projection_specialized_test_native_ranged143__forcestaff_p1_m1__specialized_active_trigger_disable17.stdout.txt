@@ -1,2 +1,0 @@
-NATIVE_FORECAST_SETUP16	chaos_ogryn_bulwark	1800.0	resistant	health_fraction	0.25	native damage/effect functions; no engine damage
-CONTROLLER|forcestaff_p1_m1|specialized_active_trigger_disable17|PASS|selected_goal=0.7; actual_charge=0.1; charge_context=1; boundary=active_trigger_disable17; native_terminal=hold_input_released; followup_context=nil; followup_terminal=nil; owner_settled=true; ack=0; emissions=0; native_starts=1; stale_inputs=0

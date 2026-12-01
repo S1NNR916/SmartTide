@@ -1,8 +1,0 @@
-bench_full_update_plan|PASS|iterations=20; cpu_s=0.077732; max_call_ms=5.712; over3_ms=20; verified=9; budget_stops=11; no_plan_reasons=planner-budget-cooperative-stop:11
-PROFILE|bench_full_update_plan|SmartMeleeCombatPlanner.build_plan:508|20|9|0.031870000
-PROFILE|bench_full_update_plan|SmartMeleeCombatPlanner.build_plan:718|20|20|0.072029000
-PROFILE|bench_full_update_plan|SmartMeleeNativeActionGraph.runtime_moveset_signature:476|40|40|0.001135000
-PROFILE|bench_full_update_plan|SmartMeleePlanLifecycle.update_plan:30|20|20|0.077225000
-PROFILE|bench_full_update_plan|SmartMeleeSpecialSemantics.runtime_special_state:201|40|40|0.000502000
-PROFILE|bench_full_update_plan|SmartMeleeThreatContext.planning_defense142:344|20|20|0.000061000
-PROFILE_TOTAL|bench_full_update_plan|0.143631000

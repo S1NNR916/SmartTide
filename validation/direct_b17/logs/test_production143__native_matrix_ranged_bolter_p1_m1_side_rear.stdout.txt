@@ -1,1 +1,0 @@
-native_matrix_ranged_bolter_p1_m1_side_rear|PASS|angle=90; action=action_shoot_hip; context=1; shots=2; terminal=hold_input_released; rays=83; angle=180; action=action_shoot_hip; context=1; shots=2; terminal=hold_input_released; rays=93; exact_front_and_ack_both=true; template=bolter_p1_m1

@@ -1,5 +1,0 @@
-real_terminal_manual_interruption|PASS|timeline_step=650; prior=action_right_down_light; prior_context=41; native_guard_context=42; native_used_input=action_two_hold; request=nil; defense_ack=nil; tti_at_source=NO_THREAT; fixed_threat_time=NO_THREAT; prior_elapsed=0.033333333333335; prior_damage_window_end=0.48; guard_exit=true; planner_resumed=true; threat_boundary=CONTROLLED_OBSERVATION
-NATIVE_AUDIT|real_terminal_manual_interruption|Action.damage_template|723|0|
-NATIVE_AUDIT|real_terminal_manual_interruption|Action.num_damage_templates|723|0|
-NATIVE_AUDIT|real_terminal_manual_interruption|Action.power_level|723|0|
-NATIVE_AUDIT|real_terminal_manual_interruption|SmartMelee._damage_type_for|714|0|

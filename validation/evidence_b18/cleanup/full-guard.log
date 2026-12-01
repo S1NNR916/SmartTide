@@ -1,0 +1,10 @@
+usage: validate.py [-h]
+                   [--mode {smoke,targeted,regression,matrix,benchmark,full}]
+                   [--scenario SCENARIO] [--suite SUITE] [--template TEMPLATE]
+                   [--mechanism MECHANISM] [--matrix {ranged,melee}]
+                   [--candidate CANDIDATE] [--baseline BASELINE]
+                   [--baseline-ref BASELINE_REF] [--native NATIVE]
+                   [--launcher LAUNCHER] [--out OUT] [--jobs JOBS]
+                   [--iterations ITERATIONS] [--rounds ROUNDS] [--list]
+                   [--authorize-final-validation]
+validate.py: error: Full validation requires explicit --authorize-final-validation

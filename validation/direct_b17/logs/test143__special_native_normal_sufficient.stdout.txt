@@ -1,5 +1,0 @@
-special_native_normal_sufficient|PASS|normal=true; plan=action_left_light; reason=nil; special_requested=false; special_active=false; native_starts=2
-NATIVE_AUDIT|special_native_normal_sufficient|Action.damage_template|18|0|
-NATIVE_AUDIT|special_native_normal_sufficient|Action.num_damage_templates|18|0|
-NATIVE_AUDIT|special_native_normal_sufficient|Action.power_level|18|0|
-NATIVE_AUDIT|special_native_normal_sufficient|SmartMelee._damage_type_for|8|0|

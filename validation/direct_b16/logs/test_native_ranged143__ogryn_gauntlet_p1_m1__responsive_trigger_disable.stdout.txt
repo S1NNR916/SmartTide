@@ -1,1 +1,0 @@
-CONTROLLER|ogryn_gauntlet_p1_m1|responsive_trigger_disable|PASS|branch=trigger_disable; final_primary_denied=true; no_native_start=true; mode=single; config=action_shoot_zoomed:false:projectile:single:ads:1; actual_profile=true

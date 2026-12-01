@@ -2,14 +2,14 @@
 
 ```text
 VERSION = 1.4.3
-BUILD   = R9_SMM_143_FIX_B17
+BUILD   = R9_SMM_143_FIX_B18
 ```
 
-- `install/` contains the complete B17 production installation, including bundled mods and their installation files.
+- `install/` contains the B18 development candidate, including bundled mods and their installation files.
 - `validation/` contains the existing harnesses, benchmarks, raw execution logs, and reports.
 - `native_source/Darktide-Source-Code-1.13.4/` contains the pinned Darktide 1.13.4 reference. Treat this tree as read-only during development.
 
-## Source archive integrity
+## B17 baseline archive integrity
 
 | Original archive | SHA-256 | Files | Extracted bytes |
 | --- | --- | ---: | ---: |
@@ -34,4 +34,6 @@ The SMM 143 mismatch is `mods/BetterInventory/scripts/mods/BetterInventory/Bette
 
 ## Development status
 
-B17 was imported without functional production changes. The preserved validation reports record earlier executions and do not constitute a new test run or a release approval. Future builds must compare against their direct production parent using the same final harness for both builds. Historical baseline 142 is optional.
+B18 is a development candidate. The original B17 import and its validation evidence remain in commit `59ef25b6c27cf2a7cad1c232b21328eb749165e7`. B18 evidence retains the production and harness identities of the recovered runs.
+
+See the [work state](validation/WORK_STATE.md) for the current checkpoint and [offline validation](validation/RUN_OFFLINE.md) for focused development commands.

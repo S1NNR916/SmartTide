@@ -1,5 +1,0 @@
-real_planner_negative_cache_invalidation|PASS|first=nil; first_reason=no-verified-first-hit; same_input_cache_hit=true; second=light; second_reason=nil; native_context=0; delta_s=0.00833
-NATIVE_AUDIT|real_planner_negative_cache_invalidation|Action.damage_template|18|0|
-NATIVE_AUDIT|real_planner_negative_cache_invalidation|Action.num_damage_templates|18|0|
-NATIVE_AUDIT|real_planner_negative_cache_invalidation|Action.power_level|18|0|
-NATIVE_AUDIT|real_planner_negative_cache_invalidation|SmartMelee._damage_type_for|9|0|

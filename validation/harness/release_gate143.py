@@ -1,7 +1,7 @@
 """Fail-closed evidence checks for the existing 143 gate. No production code."""
 from collections import Counter
 from pathlib import Path
-import hashlib,json,re,zipfile
+import hashlib,json,re,subprocess,zipfile
 
 
 def identity(row):
@@ -63,79 +63,6 @@ def matrix_scope(rows,fields,expected_templates=None,case_evidence=None,verified
             'required':len(expected)*len(fields),'observed':sum(n for s,n in counts.items() if s!='NOT_VERIFIED'),
             'resolved':max(0,len(expected)*len(fields)-len(missing)),'complete_rows':complete_rows,
             'counts':dict(counts),'missing':missing,'duplicates':duplicates,'evidence_errors':bad_evidence}
-
-
-def verify_case_rows(root,rows,meta,inventory,native_path,expected_supplementary=None):
-    root=Path(root).resolve();valid=[];proven=set();problems=[];raw={}
-    all_cases=[x for x in rows if x['kind'] in ('TEST','NATIVE_CONTROLLER','NATIVE_CONTROLLER_SUPPLEMENTARY','NATIVE_BRANCH_SCOPE')]
-    ids=Counter(identity(x) for x in all_cases)
-    bykey={identity(x):x for x in all_cases if ids[identity(x)]==1}
-    native_catalog={x['template']:x for x in inventory}
-    def logfile(x):
-        path=(root/x['stdout']).resolve()
-        if not path.is_relative_to(root):raise ValueError('stdout outside run directory')
-        return path.read_text(encoding='utf-8')
-    for x in all_cases:
-        k=identity(x);r=dict(x)
-        try:
-            for field in ('role','archive_sha256','build','source_sha256','native_sha256','run_id'):
-                if x[field]!=meta[field]:raise ValueError('mismatched '+field)
-            if x['kind']!='NATIVE_CONTROLLER_SUPPLEMENTARY' and x['harness_sha256']!=meta['harness_sha256']:raise ValueError('harness identity mismatch')
-            if x['kind']=='NATIVE_CONTROLLER_SUPPLEMENTARY' and (not re.fullmatch('[0-9a-f]{64}',x['harness_sha256']) or expected_supplementary is not None and x['harness_sha256']!=expected_supplementary):raise ValueError('supplementary fingerprint mismatch')
-            if x['status'] in ('PASS','NOT_APPLICABLE'):
-                if str(x['returncode'])!='0':raise ValueError('nonzero subprocess return')
-                out=logfile(x)
-                marker=x['scenario_id']+'|' if x['kind']=='TEST' else 'BRANCH_SCOPE|'+x['template']+'|'+x['matrix_field']+'|' if x['kind']=='NATIVE_BRANCH_SCOPE' else 'CONTROLLER|'+x['template']+'|'+x['native_scenario']+'|'
-                raw_status=x.get('raw_status') or x['status']
-                lines=[line for line in out.splitlines() if line.startswith(marker)]
-                if len(lines)!=1 or not lines[0].startswith(marker+raw_status+'|'):raise ValueError('missing/duplicate/mismatched stdout result')
-                raw[k]=lines[0]
-        except (OSError,ValueError,KeyError) as err:
-            problems.append({'case':k,'reason':str(err)});r['status']='ERROR'
-        valid.append(r)
-    checked={identity(x):x for x in valid if ids[identity(x)]==1}
-    with zipfile.ZipFile(native_path) as z, NativeBranchProofVerifier(native_path,Path(__file__).resolve().parent) as branch_verifier:
-        names=z.namelist()
-        def native(source):
-            hits=[n for n in names if n==source or n.endswith('/'+source)]
-            if len(hits)!=1:raise ValueError('missing/ambiguous native source '+source)
-            return z.read(hits[0]).decode('utf-8-sig')
-        for r in valid:
-            if r['kind']=='NATIVE_BRANCH_SCOPE' and r['status']!='NOT_APPLICABLE':
-                problems.append({'case':identity(r),'reason':'source graph is not execution evidence'});r['status']='ERROR'
-            if r['status']!='NOT_APPLICABLE':continue
-            k=identity(r)
-            try:
-                catalog=native_catalog[r['template']];template_source=native(catalog['source'])
-                evidence=json.loads(r.get('scope_evidence') or '{}')
-                if evidence.get('type')==BRANCH_TYPE:
-                    field=r['matrix_field'];template=r['template']
-                    if (template,field) not in remaining_fields(Path(__file__).resolve().parent):raise ValueError('not an independently required unresolved field')
-                    if r['kind']=='TEST':
-                        if r['scenario_id']!=f'native_matrix_melee_{template}_{field}' or r['suite']!='test143.lua' or r.get('raw_status')!='NOT_VERIFIED':raise ValueError('melee proof scenario mismatch')
-                    elif r['kind']=='NATIVE_BRANCH_SCOPE':
-                        if r['scenario_id']!=f'{template}__matrix_{field}' or r['suite']!=BRANCH_SUITE or r.get('raw_status')!='NOT_APPLICABLE':raise ValueError('branch scope identity mismatch')
-                        if not raw[k].endswith('evidence_id='+evidence['evidence_id']):raise ValueError('source proof log mismatch')
-                    else:raise ValueError('invalid native branch proof row type')
-                    branch_verifier.verify(evidence,template,field)
-                elif r['template']=='missile_launcher':
-                    if not (catalog.get('expected_slot')=='slot_grenade_ability' and 'is_grenade_ability_weapon = true' in template_source and 'slot_grenade_ability' in raw.get(k,'') and 'broker_blitz_missile_launcher' in raw.get(k,'')):raise ValueError('wrong-slot source proof absent')
-                    ability=native('scripts/settings/ability/player_abilities/abilities/broker_abilities.lua')
-                    talent=native('scripts/settings/ability/archetype_talents/talents/broker_talents.lua')
-                    if 'content/items/weapons/player/ranged/missile_launcher' not in ability or 'ability = PlayerAbilities.broker_missile_launcher' not in talent:raise ValueError('ability/talent link missing')
-                else:
-                    e=json.loads(r.get('scope_evidence',''))
-                    actual_key=e['actual_suite'],e['actual_scenario'];actual=checked.get(actual_key)
-                    if not actual or actual['status']!='PASS' or actual['template']!=r['template'] or actual['run_id']!=e['actual_run_id'] or actual['harness_sha256']!=e['actual_harness_sha256'] or actual['stdout']!=e['actual_log']:raise ValueError('unproven actual route execution')
-                    if e['source']!=catalog['source'] or e['slot']!='slot_secondary' or r.get('raw_status')!='NOT_VERIFIED' or r['native_scenario'] not in ('responsive_root','responsive_initial_conflict'):raise ValueError('scope mismatch')
-                    match=re.search(r'route_controller=(SmartStaffController|SmartPlasmaController|NativeLifecycle146); route_owned=(\d+); responsive_starts=0; slot=slot_secondary;',actual['detail'])
-                    if not match or match[1]!=e['controller'] or int(match[2])<1:raise ValueError('actual route did not own input')
-                    if match[1]=='NativeLifecycle146' and 'kind = "charge_ammo"' not in template_source:raise ValueError('missing native charge hierarchy')
-                    if 'weapon_template.actions' not in template_source or 'weapon_template.action_input_hierarchy' not in template_source:raise ValueError('missing native action/input hierarchy')
-                proven.add(k)
-            except (OSError,ValueError,KeyError,TypeError) as err:
-                problems.append({'case':k,'reason':str(err)});r['status']='ERROR'
-    return valid,proven,problems
 
 
 # The branch-absence path is intentionally independent of successful fixture
@@ -240,20 +167,39 @@ def source_branch_fact(graph,field,source_text):
 
 
 class NativeBranchProofVerifier:
-    def __init__(self,native_archive,harness,native_root=None,launcher=None):
-        import tempfile,subprocess,sys
-        self.archive=Path(native_archive);self.harness=Path(harness);self.tmp=None
-        if hashlib.sha256(self.archive.read_bytes()).hexdigest()!=NATIVE_PIN:raise ValueError('native branch proof archive SHA-256 mismatch')
-        self.zip=zipfile.ZipFile(self.archive);self.names={}
-        for entry in self.zip.namelist():
-            if entry.endswith('/'):continue
-            parts=entry.split('/',1);rel=parts[1] if len(parts)==2 else parts[0]
-            if rel in self.names:raise ValueError('duplicate native source path')
-            self.names[rel]=entry
-        if native_root is None:
-            self.tmp=tempfile.TemporaryDirectory(prefix='sf143-proof-')
-            from run_offline import unpack
-            native_root=unpack(self.archive,Path(self.tmp.name),NATIVE_PIN)
+    def __init__(self,native_archive,harness,native_root=None,launcher=None,*,repo=None,native_ref=None):
+        if native_archive is None and (repo is None or native_ref is None or native_root is None):
+            raise ValueError('Provide the pinned Git reference and native source root')
+        self.git_objects = {}
+        self.zip = None
+        import tempfile
+        self.harness=Path(harness);self.tmp=None;self.names={}
+        if native_archive is not None:
+            self.archive=Path(native_archive)
+            if hashlib.sha256(self.archive.read_bytes()).hexdigest()!=NATIVE_PIN:
+                raise ValueError('native branch proof archive SHA-256 mismatch')
+            self.zip=zipfile.ZipFile(self.archive)
+            for entry in self.zip.namelist():
+                if entry.endswith('/'):continue
+                parts=entry.split('/',1);rel=parts[1] if len(parts)==2 else parts[0]
+                if rel in self.names:raise ValueError('duplicate native source path')
+                self.names[rel]=entry
+            if native_root is None:
+                self.tmp=tempfile.TemporaryDirectory(prefix='sf143-proof-')
+                from run_offline import unpack
+                native_root=unpack(self.archive,Path(self.tmp.name),NATIVE_PIN)
+        else:
+            native_subtree='native_source/Darktide-Source-Code-1.13.4'
+            tree=subprocess.check_output(['git','-C',str(repo),'rev-parse',f'{native_ref}:native_source'],text=True).strip()
+            if tree!='da59411f11d65e5758911fdf3c628eb417c69eaf':
+                raise ValueError('Native Git tree differs from the verified B17 import')
+            entries=subprocess.check_output(['git','-C',str(repo),'ls-tree','-rz',f'{native_ref}:{native_subtree}'])
+            for entry in entries.split(b'\0')[:-1]:
+                metadata,path=entry.split(b'\t',1)
+                mode,kind,oid=metadata.decode().split()
+                if kind!='blob' or mode not in ('100644','100755'):
+                    raise ValueError('Unexpected native object mode')
+                self.git_objects[path.decode()]=oid
         self.native_root=Path(native_root);self.launcher=Path(launcher) if launcher else None
         self.graphs={};self.errors={};self.proofs={};self.source_hashes={}
         self.catalog={}
@@ -263,20 +209,25 @@ class NativeBranchProofVerifier:
         with tempfile.TemporaryDirectory(prefix='sf143-inventory-') as td:
             for row in inventory(self.native_root,Path(td))[0]:self.catalog[row['template']]=row
     def close(self):
-        self.zip.close()
+        if self.zip:self.zip.close()
         if self.tmp:self.tmp.cleanup()
     def __enter__(self):return self
     def __exit__(self,*args):self.close()
     def native_bytes(self,path):
-        if path not in self.names:raise ValueError('missing native source '+path)
-        b=self.zip.read(self.names[path])
-        if not (self.native_root/path).is_file() or (self.native_root/path).read_bytes()!=b:raise ValueError('extracted native source mismatch '+path)
-        return b
+        local=(self.native_root/path).read_bytes()
+        if self.zip:
+            expected=self.zip.read(self.names[path])
+            valid=expected==local
+        else:
+            blob_header=f'blob {len(local)}\0'.encode()
+            valid=hashlib.sha1(blob_header+local).hexdigest()==self.git_objects.get(path)
+        if not valid:raise ValueError('extracted native source mismatch '+path)
+        return local
     def native_sha(self,path):
         if path not in self.source_hashes:self.source_hashes[path]=hashlib.sha256(self.native_bytes(path)).hexdigest()
         return self.source_hashes[path]
     def graph(self,template):
-        import subprocess,sys
+        import sys
         if template in self.graphs:return self.graphs[template]
         if template in self.errors:raise ValueError(self.errors[template])
         try:
@@ -399,32 +350,6 @@ class NativeBranchProofVerifier:
     def export(self,path):
         path=Path(path);(path/'NATIVE_BRANCH_GRAPH_143.json').write_text(json.dumps({'native_archive_sha256':NATIVE_PIN,'graphs':self.graphs,'unresolved_graphs':self.errors},sort_keys=True,indent=2)+'\n')
         (path/'NATIVE_BRANCH_ABSENCE_143.json').write_text(json.dumps(self.proofs,sort_keys=True,indent=2)+'\n')
-
-def remaining_fields(harness):
-    p=Path(harness)/'remaining_scope143.json'
-    data=json.loads(p.read_text())
-    if data['parent_archive_sha256']!='2558b403068e634c3167ab457e6740ade3fc19270e548d1ed685511d6ffe01d8':raise ValueError('wrong parent scope pin')
-    fields={(x['template'],x['field']) for x in data['fields']}
-    if len(fields)!=len(data['fields']) or len(fields)!=723:raise ValueError('remaining matrix scope identity mismatch')
-    return fields
-
-
-def pending_fields(harness):
-    p=Path(harness)/'pending_scope143.json'
-    data=json.loads(p.read_text())
-    if data['parent_archive_sha256']!='ed6783ea1fc22e470c936bac09f38cbc375c3eeac65140f54e9975f9609abbe5':raise ValueError('wrong B12 scope pin')
-    fields={(x['template'],x['field']) for x in data['fields']}
-    if len(fields)!=449 or len(data['fields'])!=449 or not fields<=remaining_fields(harness):raise ValueError('B12 pending identity mismatch')
-    return fields
-
-def pending_b14_fields(harness):
-    p=Path(harness)/'pending_scope_b14_143.json'
-    data=json.loads(p.read_text())
-    if data['parent_archive_sha256']!='a8d7b0574e851fbc55e841ae93f7c2d1b46f774d793d5d5a3f0e64ad25328f8b':raise ValueError('wrong B13 scope pin')
-    fields={(x['template'],x['field']) for x in data['fields']}
-    if len(fields)!=216 or len(data['fields'])!=216 or not fields<=pending_fields(harness):raise ValueError('B13 pending identity mismatch')
-    return fields
-
 
 def branch_selftest(verifier):
     from copy import deepcopy

@@ -1,1 +1,0 @@
-native_hard_neutral|PASS|real native channel list, neutral

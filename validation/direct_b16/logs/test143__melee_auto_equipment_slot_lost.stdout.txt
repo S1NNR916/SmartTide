@@ -1,5 +1,0 @@
-melee_auto_equipment_slot_lost|PASS|owner=false; epoch=2; before_epoch=1; raw_held=false; final=false/false/false; native=action_left_down_light; reason=off-fov-reacquisition-owner-Aiming; prior_context=1; old_request=RQ21-00000001; lost_slot_cleared=true; current_context=2; equipment_boundary=INVENTORY_READBACK
-NATIVE_AUDIT|melee_auto_equipment_slot_lost|Action.damage_template|14|0|
-NATIVE_AUDIT|melee_auto_equipment_slot_lost|Action.num_damage_templates|14|0|
-NATIVE_AUDIT|melee_auto_equipment_slot_lost|Action.power_level|14|0|
-NATIVE_AUDIT|melee_auto_equipment_slot_lost|SmartMelee._damage_type_for|7|0|

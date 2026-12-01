@@ -1,1 +1,0 @@
-ranged_primary_receipt_exact_provenance|PASS|exact=auto_trigger; stale=manual_unassisted; other_generation=manual_unassisted

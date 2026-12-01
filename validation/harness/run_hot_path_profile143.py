@@ -1,4 +1,4 @@
-import subprocess,csv,os,sys,hashlib,pathlib,re
+import subprocess,csv,os,hashlib,pathlib,re
 import argparse
 a=argparse.ArgumentParser();a.add_argument('--install-root',required=True,type=pathlib.Path);a.add_argument('--native-root',required=True,type=pathlib.Path);a.add_argument('--launcher',required=True,type=pathlib.Path);a.add_argument('--out',required=True,type=pathlib.Path);args=a.parse_args();h=pathlib.Path(__file__).resolve().parent;install=args.install_root;native=args.native_root;out=args.out.resolve();out.mkdir(parents=True,exist_ok=True)
 # Use a fresh output directory to avoid overwriting the packaged evidence.

@@ -1,5 +1,0 @@
-native_matrix_melee_combataxe_p1_m2_guard|PASS|combataxe_p1_m2; frames=244; starts=13; completed_windows=6; full_native_completions=0; linked_starts=4; early_sweeps=0; unneeded_guard_starts=0; plans=39; cache_hits=176; guard_ack=1; guard_terminal=1; native_guard_exits=1; finish_calls=1; finish=0; stale_guard_frames=0; resume_frames=1; errors=0; error=nil; action=action_left_down_light; denials=defense:22,native-guard-release:1; negative_hits=0; preferred_matches=187; manual_frames=0; initial_guard_action=action_right_diagonal_light; initial_guard_legal=true; initial_guard_ack=1; retry_guard_action=nil; retry_guard_context=nil; retry_guard_legal=nil
-NATIVE_AUDIT|native_matrix_melee_combataxe_p1_m2_guard|Action.damage_template|200|0|
-NATIVE_AUDIT|native_matrix_melee_combataxe_p1_m2_guard|Action.num_damage_templates|200|0|
-NATIVE_AUDIT|native_matrix_melee_combataxe_p1_m2_guard|Action.power_level|200|0|
-NATIVE_AUDIT|native_matrix_melee_combataxe_p1_m2_guard|SmartMelee._damage_type_for|195|0|

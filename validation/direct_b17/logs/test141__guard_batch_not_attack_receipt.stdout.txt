@@ -1,1 +1,0 @@
-guard_batch_not_attack_receipt|PASS|guard batch is not an attack release receipt

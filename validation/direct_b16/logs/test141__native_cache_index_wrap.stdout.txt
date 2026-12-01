@@ -1,1 +1,0 @@
-native_cache_index_wrap|PASS|same handler/cache, adjacent fixed frame, ring index wraps

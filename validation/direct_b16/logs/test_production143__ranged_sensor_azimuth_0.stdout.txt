@@ -1,1 +1,0 @@
-ranged_sensor_azimuth_0|PASS|angle=0 rays=1 native_zone=torso reason=native-ray

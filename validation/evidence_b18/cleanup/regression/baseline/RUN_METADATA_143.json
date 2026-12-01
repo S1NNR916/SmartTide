@@ -1,0 +1,13 @@
+{
+  "role": "CURRENT_143_B17",
+  "build": "R9_SMM_143_FIX_B17",
+  "source_sha256": "8a013dd81c97e1242b9990436fc251076641a55968c91c08dff700e6cc495bd0",
+  "harness_sha256": "c0872fc31cb68d940a9152f6439a9d74f6f2c97c632b4d7bbd6bd6accbd59980",
+  "run_id": "57756948c632498e858049f661e0f3ad",
+  "expected_executions": 1,
+  "state": "COMPLETED",
+  "actual_executions": 1,
+  "counts": {
+    "PASS": 1
+  }
+}

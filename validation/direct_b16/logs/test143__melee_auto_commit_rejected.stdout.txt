@@ -1,4 +1,0 @@
-melee_auto_commit_rejected|PASS|owner=false; epoch=1; before_epoch=1; raw_held=true; final=false/false/false; native=none; reason=eligible; updated authorized wait after native rejection; native starts=0
-NATIVE_AUDIT|melee_auto_commit_rejected|Action.damage_template|11|0|
-NATIVE_AUDIT|melee_auto_commit_rejected|Action.num_damage_templates|11|0|
-NATIVE_AUDIT|melee_auto_commit_rejected|Action.power_level|11|0|

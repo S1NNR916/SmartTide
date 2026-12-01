@@ -120,6 +120,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     for name in ("history", "candidate", "native", "evidence", "artifact", "out"):
         parser.add_argument("--" + name, required=True, type=Path)
+    parser.add_argument("--deliveries", type=Path, help="Directory for final ZIP files")
     args = parser.parse_args()
     evidence, history, out = args.evidence.resolve(), args.history.resolve(), args.out.resolve()
     out.mkdir(parents=True, exist_ok=True)
@@ -129,7 +130,8 @@ def main():
     syntax = (evidence / "syntax.log").read_text().strip()
     if not re.fullmatch(r"COMPILE [1-9]\d* ERRORS 0", syntax):
         raise ValueError("Lua 5.4 syntax evidence failed")
-    repo = history.parent
+    suite_root = Path(__file__).resolve().parent
+    repo = suite_root.parent
     if subprocess.check_output(["git", "-C", str(repo), "diff", "--name-only", PIN, "--", "native_source"]).strip():
         raise ValueError("Pinned native source tree changed")
     native_tree = subprocess.check_output(["git", "-C", str(repo), "rev-parse", PIN + ":native_source"], text=True).strip()
@@ -187,7 +189,7 @@ def main():
         matrices[scope_name] = updated
 
     pending = json.loads((evidence / "PENDING_SCOPE_143.json").read_text())
-    benchmarks, measurements, equal = benchmark_scores(evidence, history)
+    benchmarks, measurements, equal = benchmark_scores(evidence, suite_root)
     write_rows(evidence / "PERFORMANCE_143.csv", benchmarks)
     smm = rows(evidence / "supplemental", "SMM_STAGE_TEST_SUMMARY_143.csv")
     det = rows(evidence / "supplemental", "DETERMINISTIC_HARNESS_143.csv")
@@ -202,7 +204,9 @@ def main():
                   if row["status"] == "NOT_VERIFIED" and current(key) != "PASS"]
     staff = []
     for row in rows(history, "STAFF_ADAPTIVE_CHARGE_143.csv"):
-        key = "native_projection/specialized/test_native_ranged143.lua", row["scenario_id"]
+        suite = ("staff_override18.lua" if row["scenario"] == "manual_override"
+                 else "native_projection/specialized/test_native_ranged143.lua")
+        key = suite, row["scenario_id"]
         result = b.get(key, {})
         staff.append(dict(template=row["template"], scenario=row["scenario"], scenario_id=key[1], B17_status=row["status"],
                           status=current(key), detail=result.get("detail", "Matching native fixture pending"),
@@ -217,9 +221,9 @@ def main():
         observed = matrices[name]
         return scope(len(observed), sum(row["status"] != "NOT_VERIFIED" for row in observed), "resolved fields")
 
-    camera = [key for key in b if "full_native_camera_" in key[1]]
-    missing_camera = [("test_production143.lua", name) for name in pending["camera"]]
-    all_camera = set(camera) | set(missing_camera)
+    camera = {key[1] for key in b if "full_native_camera_" in key[1]}
+    all_camera = camera | set(pending["camera"])
+    accepted_camera = {key[1] for key in b if "full_native_camera_" in key[1] and current(key) == "PASS"}
     comparable = sum(row["status"] == "PASS" for row in benchmarks)
     owner_names = {"melee_nearer_target_during_commitment", "melee_bounded_candidate_pool_keeps_exact_owner",
                    "ranged_full_native_camera_60_135"}
@@ -230,7 +234,7 @@ def main():
         "determinism": scope(len(d18), sum(row["status"] == "PASS" for row in d18), "determinism variants", any(row["status"] == "FAIL" for row in d18)),
         "melee_local_360": prior_cases(lambda row: row["scenario_id"].startswith("melee_azimuth_")),
         "ranged_local_360": prior_cases(lambda row: row["scenario_id"].startswith("ranged_sensor_azimuth_")),
-        "complete_360_camera_native_handoff": scope(len(all_camera), sum(current(key) == "PASS" for key in all_camera), "camera cases"),
+        "complete_360_camera_native_handoff": scope(len(all_camera), len(accepted_camera), "camera cases"),
         "common_target_owner": prior_cases(lambda row: row["scenario_id"].startswith("common_target_owner_") or row["scenario_id"] in owner_names),
         "ranged_confirmed_auto_primary_conflict": prior_cases(lambda row: row["scenario_id"] == "ranged_controller_confirmed_auto_primary_conflict"),
         "native_melee_matrix": matrix("MELEE"),
@@ -298,15 +302,15 @@ def main():
         (evidence / name).write_bytes(patch)
 
     packaging = out / "validation-b18"
-    shutil.copytree(evidence, packaging, ignore=shutil.ignore_patterns("*.zip"))
-    shutil.copytree(history / "harness", packaging / "harness", ignore=shutil.ignore_patterns("__pycache__"))
-    for name in ("finalize_installer18.py", "package_validation18.py", "RUN_OFFLINE_B18.md", "NON_SECONDARY_SLOT_PROOF_143.json"):
-        shutil.copy2(history / name, packaging)
+    shutil.copytree(evidence, packaging, ignore=shutil.ignore_patterns("*.zip", "artifacts"))
+    shutil.copytree(suite_root / "harness", packaging / "harness", ignore=shutil.ignore_patterns("__pycache__"))
+    for name in ("validate.py", "finalize_installer18.py", "package_validation18.py", "RUN_OFFLINE.md", "NON_SECONDARY_SLOT_PROOF_143.json"):
+        shutil.copy2(suite_root / name, packaging)
     (packaging / "MANIFEST_SHA256.txt").write_text("".join(
         f"{sha(path.read_bytes())}  {name}\n" for name, path in sorted(files(packaging).items())
     ), encoding="utf-8")
     verify_manifest(packaging, "MANIFEST_SHA256.txt")
-    archive = out / (VALIDATION + ".zip")
+    archive = (args.deliveries or out) / (VALIDATION + ".zip")
     print(f"{archive} {archive_tree(packaging, archive)}")
     print(json.dumps({key: value for key, value in summary.items() if key not in {"unpreserved", "canonical_unresolved"}}, indent=2))
 

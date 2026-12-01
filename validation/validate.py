@@ -1,0 +1,268 @@
+"""Canonical offline validation entry point for Smart Family."""
+import argparse
+from contextlib import ExitStack
+from fnmatch import fnmatchcase
+import io
+import json
+from pathlib import Path
+import subprocess
+import shutil
+import sys
+import tarfile
+import tempfile
+
+sys.dont_write_bytecode = True
+HERE = Path(__file__).resolve().parent
+REPO = HERE.parent
+sys.path.insert(0, str(HERE / "harness"))
+
+import direct
+import paired_b18 as paired
+import ranged_scope18 as ranged
+import run_offline as runner
+from finalize_installer18 import INSTALLER, PIN, sha, source_inventory
+
+# Include the actual feature boundary when selecting focused dependency regression.
+CHANGED_SCOPES = (
+    ("SmartAbilities", ("fg", "ability", "guard_native")),
+    ("SmartAiming", ("responsive_initial_conflict", "specialized_adaptive", "full_native_camera_native_generation")),
+    ("SmartMelee", ("offensive_wait", "common_target_owner", "melee_full_native_camera_native_generation")),
+    ("SmartCombatCore", ("offensive_wait", "primary_conflict", "native_generation", "guard_native")),
+    ("SmartDefense", ("guard_native", "defense_owner", "dodge_owner")),
+)
+SMOKE = (
+    ("test_fg16.lua", "fg16_previous_weapon_cancel"),
+    ("test_fg16.lua", "fg18_native_overhand_camera_cancel"),
+    ("test_production143.lua", "ranged_controller_confirmed_auto_primary_conflict"),
+    ("test143.lua", "native_handler_reinitialization"),
+)
+
+
+def arguments(argv=None):
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--mode", choices=("smoke", "targeted", "regression", "matrix", "benchmark", "full"),
+                        default="smoke")
+    parser.add_argument("--scenario", action="append", default=[], help="Scenario identifier or glob. Repeat for alternatives.")
+    parser.add_argument("--suite", action="append", default=[], help="Fixture path relative to the canonical harness.")
+    parser.add_argument("--template", action="append", default=[], help="Exact native template identifier.")
+    parser.add_argument("--mechanism", action="append", default=[], help="Mechanism in a case identity or exact ranged matrix field.")
+    parser.add_argument("--matrix", choices=("ranged", "melee"), default="ranged")
+    parser.add_argument("--candidate", type=Path, default=REPO / "install")
+    parser.add_argument("--baseline", type=Path, help="Pre-extracted direct-parent production root.")
+    parser.add_argument("--baseline-ref", default=PIN, help="Git ref for the direct parent.")
+    parser.add_argument("--native", type=Path, default=REPO / "native_source/Darktide-Source-Code-1.13.4")
+    parser.add_argument("--launcher", type=Path, help="Existing Lua 5.4 harness launcher.")
+    parser.add_argument("--out", type=Path)
+    parser.add_argument("--jobs", type=int, default=2)
+    parser.add_argument("--iterations", type=int, help="Iterations per eligible benchmark.")
+    parser.add_argument("--rounds", type=int, default=1, help="Paired rounds for focused benchmarks.")
+    parser.add_argument("--list", action="store_true", help="Show selected registered cases without executing.")
+    parser.add_argument("--authorize-final-validation", action="store_true")
+    args = parser.parse_args(argv)
+    if args.jobs < 1 or args.rounds < 1 or (args.iterations is not None and args.iterations < 1):
+        parser.error("Use positive jobs, iterations and rounds")
+    if args.mode == "full" and not args.authorize_final_validation:
+        parser.error("Full validation requires explicit --authorize-final-validation")
+    if args.mode == "full" and (has_filters(args) or args.iterations is not None or args.rounds != 1):
+        parser.error("Full validation uses the required inventory and fixed benchmark protocol")
+    if args.mode in {"targeted", "matrix", "benchmark"} and not has_filters(args):
+        parser.error(f"{args.mode} requires a scenario, suite, template or mechanism filter")
+    return args
+
+
+def has_filters(args):
+    return args.scenario or args.suite or args.template or args.mechanism
+
+
+def matching(args, suite, scenario, *, field=None, template=None):
+    if args.suite and not any(fnmatchcase(suite, value) for value in args.suite):
+        return False
+    if args.scenario and not any(fnmatchcase(scenario, value) for value in args.scenario):
+        return False
+    if args.template and not any(
+        name == template if template is not None else
+        scenario == name or scenario.startswith(name + "__") or f"_{name}_" in scenario
+        for name in args.template
+    ):
+        return False
+    return not args.mechanism or any(value == field or value in scenario for value in args.mechanism)
+
+
+def changed_scopes(baseline_ref):
+    changed = subprocess.check_output(
+        ["git", "-C", str(REPO), "diff", "--name-only", baseline_ref, "--", "install", "validation/harness"],
+        text=True,
+    ).splitlines()
+    untracked = subprocess.check_output(
+        ["git", "-C", str(REPO), "ls-files", "--others", "--exclude-standard", "--",
+         "install", "validation/harness"], text=True,
+    ).splitlines()
+    return {pattern for path in changed + untracked for name, patterns in CHANGED_SCOPES
+            if f"/{name}/" in path for pattern in patterns}
+
+
+def select(args, cases):
+    if args.mode == "smoke":
+        by_key = {case.key: case for case in cases}
+        cases = [by_key[key] for key in SMOKE]
+    if args.mode == "regression" and not has_filters(args):
+        patterns = changed_scopes(args.baseline_ref)
+        if not patterns:
+            raise ValueError("No matching production diff. Select dependent cases explicitly.")
+        return [case for case in cases if any(p in case.scenario for p in patterns)]
+    if args.mode == "matrix" and args.matrix == "melee":
+        cases = [case for case in cases if case.scenario.startswith("native_matrix_melee_")]
+    selection = [case for case in cases if matching(args, case.suite, case.scenario)]
+    if args.mode != "smoke" and selection and len(selection) == len(cases):
+        raise ValueError("Select a focused subset. Complete execution requires authorized full mode.")
+    return selection
+
+
+def archived(ref, paths, destination):
+    destination.mkdir(parents=True, exist_ok=True)
+    data = subprocess.check_output(["git", "-C", str(REPO), "archive", ref, "--", *paths])
+    with tarfile.open(fileobj=io.BytesIO(data), mode="r:") as archive:
+        archive.extractall(destination, filter="data")
+
+
+def launcher(temp, supplied):
+    if supplied:
+        return supplied.resolve(strict=True)
+    binary = temp / "lua_runner"
+    subprocess.run(["cc", "-O2", str(runner.HERE / "lua_runner.c"),
+                    "-Wl,-l:liblua5.4.so.0", "-o", str(binary)], check=True)
+    return binary
+
+
+def syntax(root, output):
+    result = subprocess.run([sys.executable, str(runner.HERE / "lua54.py"), "compile", str(root)],
+                            capture_output=True, text=True)
+    output.write_text(result.stdout + result.stderr, encoding="utf-8")
+    print(result.stdout.strip())
+    if result.returncode:
+        raise RuntimeError(f"Lua syntax check failed. See {output}")
+
+
+def run_full(args, baseline, candidate, native, temp, out):
+    if args.baseline_ref != PIN:
+        raise ValueError("The B18 acceptance reports require the pinned B17 direct parent")
+    isolated = temp / "candidate"
+    shutil.copytree(candidate, isolated)
+    artifacts = out / "artifacts"
+    subprocess.run([sys.executable, str(HERE / "finalize_installer18.py"), "--baseline", str(baseline),
+                    "--candidate", str(isolated), "--out", str(artifacts)], check=True)
+    syntax(isolated, out / "syntax.log")
+    for name in ("EXTRA_INVENTORY_143.json", "PENDING_SCOPE_143.json"):
+        shutil.copy2(HERE / "evidence_b18" / name, out / name)
+    install = dict(zip(paired.ROLES, (baseline, isolated), strict=True))
+    fingerprint = paired.identity()
+    meta = {role: paired.metadata(root, fingerprint) for role, root in install.items()}
+    for dirname, (role, root) in zip(("direct_b17", "direct_b18"), install.items(), strict=True):
+        direct.run(root, native, out / dirname, role, direct.inventory(HERE), fingerprint, args.jobs)
+    required = ranged.inventory(HERE / "REMAINING_MATRIX_SCOPE_143.csv")
+    proofs = json.loads((HERE / "proof17/NATIVE_BRANCH_ABSENCE_143.json").read_text())
+    ranged.run(required, isolated, native, out / "ranged", args.jobs, repo=REPO, native_ref=PIN, prior_proofs=proofs)
+    paired.benchmark(install, native, meta, out / "benchmarks", 140)
+    (out / "supplemental").mkdir()
+    paired.supplemental(install, native, meta, out / "supplemental", args.jobs)
+    subprocess.run([sys.executable, str(runner.HERE / "run_hot_path_profile143.py"),
+                    "--install-root", str(isolated), "--native-root", str(native),
+                    "--launcher", str(runner.LAUNCHER), "--out", str(out / "profile")], check=True)
+
+    # Read the historical report index directly from the pinned commit.
+    history = temp / "historical"
+    archived(PIN, ["validation/direct_b17/TEST_SUMMARY_143.csv"], history)
+    archived(PIN, [f"validation/{name}" for name in (
+        "TEST_SUMMARY_143.csv", "MELEE_ALL_WEAPON_MATRIX_143.csv", "RANGED_ALL_WEAPON_MATRIX_143.csv",
+        "STAFF_ADAPTIVE_CHARGE_143.csv", "NON_SECONDARY_SLOT_PROOF_143.json", "RELEASE_GATE_143.csv",
+    )], history)
+    subprocess.run([sys.executable, str(HERE / "package_validation18.py"),
+                    "--history", str(history / "validation"), "--candidate", str(isolated),
+                    "--native", str(native), "--evidence", str(out), "--artifact", str(artifacts / (INSTALLER + ".zip")),
+                    "--out", str(temp / "packaging"), "--deliveries", str(artifacts)], check=True)
+
+
+def main(argv=None):
+    args = arguments(argv)
+    cases = fields = bench = None
+    if args.mode == "benchmark":
+        catalog = json.loads((runner.HERE / "benchmark_inventory143.json").read_text())["categories"]
+        bench = [(r["suite"], r["scenario_id"]) for r in catalog if matching(args, r["suite"], r["scenario_id"])]
+        if not bench:
+            raise ValueError("No matching benchmark categories")
+        if len(bench) == len(catalog):
+            raise ValueError("Select a focused benchmark subset")
+    elif args.mode == "matrix" and args.matrix == "ranged":
+        fields = []
+        required = ranged.inventory(HERE / "REMAINING_MATRIX_SCOPE_143.csv")
+        for template, field in required:
+            case = ranged.execution_case(template, field)
+            suite, scenario = case or ("", f"{template}__{field}")
+            if matching(args, suite, scenario, field=field, template=template):
+                fields.append((template, field))
+        if not fields:
+            raise ValueError("No matching ranged matrix fields")
+        if len(fields) == len(required):
+            raise ValueError("Select a focused ranged matrix subset")
+    else:
+        cases = direct.inventory(HERE)
+        if args.mode != "full":
+            cases = select(args, cases)
+        if not cases:
+            raise ValueError("No matching registered cases")
+    if args.list:
+        for suite, scenario in fields or bench or [case.key for case in cases]:
+            print(f"{suite}\t{scenario}")
+        return 0
+
+    candidate, native = args.candidate.resolve(strict=True), args.native.resolve(strict=True)
+    with ExitStack() as stack:
+        temp = Path(stack.enter_context(tempfile.TemporaryDirectory(prefix="smartfamily-validation-")))
+        default_out = REPO / ".local/validation"
+        if args.out:
+            out = args.out.resolve()
+            out.mkdir(parents=True, exist_ok=False)
+        else:
+            default_out.mkdir(parents=True, exist_ok=True)
+            out = Path(tempfile.mkdtemp(prefix=args.mode + "-", dir=default_out))
+        print(f"Evidence directory: {out}", flush=True)
+        runner.LAUNCHER = launcher(temp, args.launcher)
+        baseline = None
+        if args.mode in {"full", "regression", "benchmark"} or args.baseline:
+            if args.baseline:
+                baseline = args.baseline.resolve(strict=True)
+            else:
+                archived(args.baseline_ref, ["install"], temp / "baseline")
+                baseline = temp / "baseline/install"
+            if baseline == candidate:
+                raise ValueError("Baseline and candidate must use separate production roots")
+        if args.mode == "full":
+            run_full(args, baseline, candidate, native, temp, out)
+            return 0
+        if args.mode == "smoke":
+            syntax(candidate, out / "syntax.log")
+        if fields:
+            counts = ranged.run(fields, candidate, native, out, args.jobs, repo=REPO, native_ref=PIN)
+            return int(any(status not in {"PASS", "NOT_APPLICABLE"} for status in counts))
+        fingerprint = paired.identity()
+        if bench:
+            install = dict(zip(paired.ROLES, (baseline, candidate), strict=True))
+            meta = {role: paired.metadata(root, fingerprint, strict=(role == paired.ROLES[0]))
+                    for role, root in install.items()}
+            statuses = paired.benchmark(install, native, meta, out, args.iterations or 20,
+                                        selected=bench, rounds=args.rounds, equal_work=False)
+            return int(any(status != "PASS" for status in statuses))
+        if baseline:
+            direct.run(baseline, native, out / "baseline", paired.ROLES[0], cases, fingerprint, args.jobs,
+                       source_sha256=sha(source_inventory(baseline).encode()))
+        location = out / "candidate" if baseline else out
+        counts = direct.run(candidate, native, location, paired.ROLES[1], cases, fingerprint, args.jobs,
+                            source_sha256=sha(source_inventory(candidate).encode()))
+        return int(any(status not in {"PASS", "NOT_APPLICABLE"} for status in counts))
+
+
+if __name__ == "__main__":
+    try:
+        raise SystemExit(main())
+    except (ValueError, RuntimeError) as error:
+        raise SystemExit(str(error))

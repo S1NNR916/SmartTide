@@ -1,5 +1,0 @@
-native_matrix_melee_powermaul_p3_m1_powered_lane|PASS|planned=action_activate_special_1; gain_policy=nil; used_input=weapon_extra_pressed; context=1; native_active=true; charges=5.0->5.0; ack=nil; terminal=new_interrupting_action; powered_windup=action_melee_start_left; powered_sweep=action_light_1; powered_terminal=true; normal_return=false; native_slot_proof=true; input_provenance=PHYSICAL_SPECIAL; contextual_source=nil; contextual_context=nil; contextual_route=nil; heat=nil->nil
-NATIVE_AUDIT|native_matrix_melee_powermaul_p3_m1_powered_lane|Action.damage_template|34|0|
-NATIVE_AUDIT|native_matrix_melee_powermaul_p3_m1_powered_lane|Action.num_damage_templates|34|0|
-NATIVE_AUDIT|native_matrix_melee_powermaul_p3_m1_powered_lane|Action.power_level|34|0|
-NATIVE_AUDIT|native_matrix_melee_powermaul_p3_m1_powered_lane|SmartMelee._damage_type_for|18|0|

@@ -1,1 +1,0 @@
-native_matrix_ranged_ogryn_rippergun_p1_m1_side_rear|PASS|angle=90; action=action_shoot_hip; context=1; shots=3; terminal=action_complete; rays=291; angle=180; action=action_shoot_hip; context=1; shots=3; terminal=action_complete; rays=301; exact_front_and_ack_both=true; template=ogryn_rippergun_p1_m1

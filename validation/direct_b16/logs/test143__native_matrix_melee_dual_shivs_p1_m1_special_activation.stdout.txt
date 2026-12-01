@@ -1,1 +1,0 @@
-native_matrix_melee_dual_shivs_p1_m1_special_activation|PASS|actual resource-backed native special; action=action_special_throw; class=WeaponSpecialKillCountCharges; initial_charges=3; block_events=0; cost=1; used=1; emission=native_projectile_scheduler; context=1; terminal=action_complete; final_charges=2; active_after_terminal=false; engine_hit=UNOBSERVED

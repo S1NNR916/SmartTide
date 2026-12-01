@@ -1,1 +1,0 @@
-CONTROLLER|shotpistol_shield_p1_m1|responsive_reload_lifecycle|PASS|action=action_reload; native_context=2; ammo=0->2; reserve=2->0; terminal=true

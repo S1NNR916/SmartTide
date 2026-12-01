@@ -1,1 +1,0 @@
-CONTROLLER|lasgun_p2_m2|charge_initial_conflict|PASS|route_controller=NativeLifecycle146; route_owned=81; responsive_starts=0; slot=slot_secondary; charge_start=10.0; charge_context=1; hold_frames=38; shots=1; ammo=26; terminal=true; raw_release_protocol=action_one_hold=false; native_shot_identities=action_shoot_hip_charged,1,1,hitscan,charged,false,10.666666666667,2,true

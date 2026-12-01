@@ -1,5 +1,0 @@
-native_matrix_melee_transonic_sword_transonic_knife_p1_m1_trigger_disable|PASS|owner=false; epoch=1; before_epoch=1; raw_held=true; final=false/true/false; native=action_start_1; reason=disabled; disabled owned transaction
-NATIVE_AUDIT|native_matrix_melee_transonic_sword_transonic_knife_p1_m1_trigger_disable|Action.damage_template|17|0|
-NATIVE_AUDIT|native_matrix_melee_transonic_sword_transonic_knife_p1_m1_trigger_disable|Action.num_damage_templates|17|0|
-NATIVE_AUDIT|native_matrix_melee_transonic_sword_transonic_knife_p1_m1_trigger_disable|Action.power_level|17|0|
-NATIVE_AUDIT|native_matrix_melee_transonic_sword_transonic_knife_p1_m1_trigger_disable|SmartMelee._damage_type_for|5|0|

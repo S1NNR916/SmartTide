@@ -1,1 +1,0 @@
-CONTROLLER|ogryn_heavystubber_p2_m3|responsive_active_ray_lost|PASS|branch=active_ray_lost; active_ack=true; pending_at_event=true; native_context=1; native_start=10.0; native_starts=1; shots_before=0; shots=1; ammo=29; terminal=true; no_new_primary=true; action=action_shoot_hip; mode=auto; native_shot_identities=action_shoot_hip,1,1,hitscan,auto,false,10.0,1,true

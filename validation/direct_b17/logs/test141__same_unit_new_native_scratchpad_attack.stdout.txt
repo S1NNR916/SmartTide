@@ -1,1 +1,0 @@
-same_unit_new_native_scratchpad_attack|PASS|same cached record mutated; native scratchpad fields from BtMeleeAttackAction

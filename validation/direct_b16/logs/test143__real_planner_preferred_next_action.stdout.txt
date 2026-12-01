@@ -1,5 +1,0 @@
-real_planner_preferred_next_action|PASS|combataxe_p1_m3; frames=209; starts=12; completed_windows=6; full_native_completions=0; linked_starts=5; early_sweeps=0; unneeded_guard_starts=0; plans=31; cache_hits=146; guard_ack=0; guard_terminal=0; native_guard_exits=0; finish_calls=0; finish=0; stale_guard_frames=0; resume_frames=-1; errors=0; error=nil; action=action_right_diagonal_light; denials=existing-input-not-admitted:27; negative_hits=0; preferred_matches=174; manual_frames=0
-NATIVE_AUDIT|real_planner_preferred_next_action|Action.damage_template|224|0|
-NATIVE_AUDIT|real_planner_preferred_next_action|Action.num_damage_templates|224|0|
-NATIVE_AUDIT|real_planner_preferred_next_action|Action.power_level|224|0|
-NATIVE_AUDIT|real_planner_preferred_next_action|SmartMelee._damage_type_for|217|0|

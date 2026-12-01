@@ -1,1 +1,0 @@
-ranged_auto_manual_mode_change|PASS|mode identity changed; physical input preserved

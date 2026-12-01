@@ -1,1 +1,0 @@
-existing_native_auto_hold|PASS|iterations=400; verified=400; cpu_s=0.011360000; max_call_ms=0.316000; warmup=40; rays=0; scope=controlled_production_function

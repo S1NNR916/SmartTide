@@ -1,4 +1,0 @@
-melee_auto_off_manual_passthrough|PASS|owner=false; epoch=2; before_epoch=1; raw_held=true; final=true/true/false; native=action_melee_start_left; reason=disabled; trigger off
-NATIVE_AUDIT|melee_auto_off_manual_passthrough|Action.damage_template|11|0|
-NATIVE_AUDIT|melee_auto_off_manual_passthrough|Action.num_damage_templates|11|0|
-NATIVE_AUDIT|melee_auto_off_manual_passthrough|Action.power_level|11|0|

@@ -1,1 +1,0 @@
-melee_azimuth_179|PASS|azimuth=179 frames=7 moved=7 error=11.59585 rays=14 reason=cooperative_legal_target_turn

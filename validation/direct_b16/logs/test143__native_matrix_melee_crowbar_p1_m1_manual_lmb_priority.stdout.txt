@@ -1,5 +1,0 @@
-native_matrix_melee_crowbar_p1_m1_manual_lmb_priority|PASS|owner=true; epoch=1; before_epoch=1; raw_held=true; final=true/true/false; native=action_melee_start_left; reason=eligible; initial_receipt=true; start_native=true
-NATIVE_AUDIT|native_matrix_melee_crowbar_p1_m1_manual_lmb_priority|Action.damage_template|26|0|
-NATIVE_AUDIT|native_matrix_melee_crowbar_p1_m1_manual_lmb_priority|Action.num_damage_templates|26|0|
-NATIVE_AUDIT|native_matrix_melee_crowbar_p1_m1_manual_lmb_priority|Action.power_level|26|0|
-NATIVE_AUDIT|native_matrix_melee_crowbar_p1_m1_manual_lmb_priority|SmartMelee._damage_type_for|6|0|

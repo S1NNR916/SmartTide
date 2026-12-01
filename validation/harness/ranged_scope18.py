@@ -1,16 +1,11 @@
 """Re-run the unresolved B17 ranges and keep execution and source proof distinct."""
-import argparse
 import collections
 import concurrent.futures
 import csv
-from pathlib import Path
 
 import run_offline as runner
 from release_gate143 import NativeBranchProofVerifier
-
-SPECIALIZED = "native_projection/specialized/test_native_ranged143.lua"
-RESPONSIVE = "test_native_ranged143.lua"
-INTEGRATED = "test_production143.lua"
+from direct import Case, INTEGRATED, RESPONSIVE, SPECIALIZED, execute
 ROUTES = {
     "native_auto": "matrix_native_auto", "native_single": "matrix_native_single",
     "native_burst": "matrix_native_burst", "ads": "ads_root",
@@ -36,29 +31,28 @@ def execution_case(template, field):
     return None
 
 
-def main():
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--inventory", required=True, type=Path)
-    parser.add_argument("--root", required=True, type=Path)
-    parser.add_argument("--native", required=True, type=Path)
-    parser.add_argument("--native-archive", type=Path,
-                        help="Optional original pinned archive for independent source-absence verification.")
-    parser.add_argument("--launcher", required=True, type=Path)
-    parser.add_argument("--out", required=True, type=Path)
-    parser.add_argument("--jobs", default=3, type=int)
-    args = parser.parse_args()
-    args.out.mkdir(parents=True, exist_ok=False)
-    runner.LAUNCHER = args.launcher.resolve()
-    with args.inventory.open(newline="") as stream:
-        pending = [row for row in csv.DictReader(stream)
-                   if row["scope"] == "RANGED" and row["resolved"] == "False"]
-    required = [(row["template"], row["matrix_field"]) for row in pending]
+def inventory(path):
+    with path.open(newline="") as stream:
+        return [(row["template"], row["matrix_field"]) for row in csv.DictReader(stream)
+                if row["scope"] == "RANGED" and row["resolved"] == "False"]
+
+
+def run(required, root, native, out, jobs, *, repo, native_ref, prior_proofs=None, verify_proofs=True):
     if not required or len(set(required)) != len(required):
         raise ValueError("Empty or duplicate required ranged field")
+    (out / "logs").mkdir(parents=True, exist_ok=False)
     cases = {key: execution_case(*key) for key in required}
     proofs = {}
-    if args.native_archive:
-        with NativeBranchProofVerifier(args.native_archive, runner.HERE, args.native, runner.LAUNCHER) as verifier:
+    proof_rows = []
+    if verify_proofs:
+        with NativeBranchProofVerifier(None, runner.HERE, native, runner.LAUNCHER,
+                                       repo=repo, native_ref=native_ref) as verifier:
+            prior = (prior_proofs or {}).values()
+            for item in prior:
+                verifier.verify(item, item["template"], item["matrix_field"])
+                proof_rows.append(dict(template=item["template"], field=item["matrix_field"],
+                                       evidence_id=item["evidence_id"], status="PROVEN_ABSENT",
+                                       detail=item["proof_reason"]))
             for template, field in required:
                 try:
                     proof = verifier.proof(template, field)
@@ -67,32 +61,18 @@ def main():
                     continue
                 if proof:
                     proofs[template, field] = proof["evidence_id"]
-            verifier.export(args.out)
-    logs = args.out / "logs"
-    logs.mkdir()
+                    proof_rows.append(dict(template=template, field=field, evidence_id=proof["evidence_id"],
+                                           status="PROVEN_ABSENT", detail=proof["proof_reason"]))
+            verifier.export(out)
+    if proof_rows:
+        runner.csv_write(out / "NATIVE_BRANCH_SCOPE_143.csv", proof_rows, list(proof_rows[0]))
 
-    def execute(case):
-        suite, scenario = case
-        if suite == INTEGRATED:
-            lua_args = [scenario]
-            prefix = scenario + "|"
-        else:
-            lua_args = scenario.split("__", 1)
-            prefix = "CONTROLLER|" + "|".join(lua_args) + "|"
-        rc, stdout, stderr = runner.invoke(args.root.resolve(), args.native.resolve(),
-                                           suite, *lua_args, extra={"SF_NATIVE_AUDIT": "1"})
-        log = logs / (suite.replace("/", "_") + "__" + scenario + ".stdout.txt")
-        log.write_text(stdout, encoding="utf-8")
-        log.with_name(log.name.replace(".stdout.txt", ".stderr.txt")).write_text(stderr, encoding="utf-8")
-        result = [line[len(prefix):].split("|", 1) for line in stdout.splitlines() if line.startswith(prefix)]
-        if rc or len(result) != 1 or len(result[0]) != 2:
-            return ("ERROR", f"returncode={rc}; markers={len(result)}", log.relative_to(args.out))
-        status, detail = result[0]
-        return status, detail, log.relative_to(args.out)
+    def run_case(case):
+        return execute(root, native, Case(*case), out, {})
 
     selected = sorted({case for key, case in cases.items() if case and key not in proofs})
-    with concurrent.futures.ThreadPoolExecutor(max_workers=args.jobs) as executor:
-        results = dict(zip(selected, executor.map(execute, selected), strict=True))
+    with concurrent.futures.ThreadPoolExecutor(max_workers=jobs) as executor:
+        results = dict(zip(selected, executor.map(run_case, selected), strict=True))
     rows = []
     for template, field in required:
         key = template, field
@@ -100,7 +80,8 @@ def main():
         if key in proofs:
             status, detail, evidence = "NOT_APPLICABLE", "Verified pinned native graph", proofs[key]
         elif case:
-            status, detail, evidence = results[case]
+            result = results[case]
+            status, detail, evidence = result["status"], result["detail"], result["stdout"]
             if status == "NOT_APPLICABLE":
                 status = "NOT_VERIFIED"
             # A missing ADS graph is not established by a fallback root.
@@ -110,9 +91,7 @@ def main():
             status, detail, evidence = "NOT_ATTEMPTED", "Matching controller/route fixture pending", ""
         rows.append(dict(template=template, field=field, suite=case[0] if case else "",
                          scenario_id=case[1] if case else "", status=status, detail=detail, evidence=evidence))
-    runner.csv_write(args.out / "RANGED_SCOPE_143.csv", rows, list(rows[0]))
-    print(dict(collections.Counter(row["status"] for row in rows)), flush=True)
-
-
-if __name__ == "__main__":
-    main()
+    runner.csv_write(out / "RANGED_SCOPE_143.csv", rows, list(rows[0]))
+    counts = collections.Counter(row["status"] for row in rows)
+    print(dict(counts), flush=True)
+    return counts

@@ -1,1 +1,0 @@
-pending_executor_hold_refresh|PASS|actual executor refresh; no repeated pressed; simulated admission

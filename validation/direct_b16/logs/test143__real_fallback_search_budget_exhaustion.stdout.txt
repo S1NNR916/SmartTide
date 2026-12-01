@@ -1,5 +1,0 @@
-real_fallback_search_budget_exhaustion|PASS|fallback_entries=1; plan=nil; reason=planner-budget-cooperative-stop
-NATIVE_AUDIT|real_fallback_search_budget_exhaustion|Action.damage_template|4|0|
-NATIVE_AUDIT|real_fallback_search_budget_exhaustion|Action.num_damage_templates|4|0|
-NATIVE_AUDIT|real_fallback_search_budget_exhaustion|Action.power_level|4|0|
-NATIVE_AUDIT|real_fallback_search_budget_exhaustion|SmartMelee._damage_type_for|2|0|

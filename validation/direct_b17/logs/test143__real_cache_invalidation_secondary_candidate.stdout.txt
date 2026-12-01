@@ -1,5 +1,0 @@
-real_cache_invalidation_secondary_candidate|PASS|secondary_hp=180->0; previously_visible=true; native_plan_generation=1->2; stable_cache_reused=true; recomputed_targets=1; physics=CONTROLLED_CLEAR_STATICS
-NATIVE_AUDIT|real_cache_invalidation_secondary_candidate|Action.damage_template|21|0|
-NATIVE_AUDIT|real_cache_invalidation_secondary_candidate|Action.num_damage_templates|21|0|
-NATIVE_AUDIT|real_cache_invalidation_secondary_candidate|Action.power_level|21|0|
-NATIVE_AUDIT|real_cache_invalidation_secondary_candidate|SmartMelee._damage_type_for|14|0|

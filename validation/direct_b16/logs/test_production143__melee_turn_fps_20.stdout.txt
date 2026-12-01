@@ -1,1 +1,0 @@
-melee_turn_fps_20|PASS|fps=20 frames=4 time=0.20000 error=5.92787 max_yaw_step=53.29160

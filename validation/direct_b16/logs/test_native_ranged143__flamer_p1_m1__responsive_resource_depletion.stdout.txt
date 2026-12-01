@@ -1,1 +1,0 @@
-CONTROLLER|flamer_p1_m1|responsive_resource_depletion|PASS|action=action_shoot; native_context=1; native_start=10.0; ammo=1->0; shots=1; terminal=true; no_new_primary=true; native_shot_identities=action_shoot,1,1,stream,single,false,10.0,1,true

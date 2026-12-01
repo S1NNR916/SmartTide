@@ -1,13 +1,12 @@
 """Measure or reproduce B17/B18 from explicit, isolated repository trees."""
-import argparse
 import collections
 import concurrent.futures
 import json
-from pathlib import Path
 import re
 import uuid
 
 import run_offline as runner
+from finalize_installer18 import source_inventory
 
 ROLES = ("CURRENT_143_B17", "CANDIDATE_143_B18")
 
@@ -19,16 +18,21 @@ def save_logs(output, stem, stdout, stderr):
     return log
 
 
-def metadata(root, fingerprint):
+def metadata(root, fingerprint, *, strict=True):
     version = json.loads((root / "MODPACK_VERSION.json").read_text())
-    runner.verify_install(root, version["build"], version["source_sha256"])
-    return dict(build=version["build"], source_sha256=version["source_sha256"], harness_sha256=fingerprint)
+    source_sha256 = runner.sha(source_inventory(root).encode())
+    if strict:
+        runner.verify_install(root, version["build"], source_sha256)
+    return dict(build=version["build"], source_sha256=source_sha256, harness_sha256=fingerprint)
 
 
 def identity():
-    files = sorted(path.relative_to(runner.HERE).as_posix()
-                   for path in runner.HERE.rglob("*") if path.suffix in {".lua", ".py", ".json", ".c"})
-    return runner.sha(runner.manifest(runner.HERE, files).encode())
+    root = runner.HERE.parent
+    files = [path.relative_to(root).as_posix()
+             for path in runner.HERE.rglob("*") if path.suffix in {".lua", ".py", ".json", ".c"}]
+    files.extend(("validate.py", "finalize_installer18.py", "REMAINING_MATRIX_SCOPE_143.csv",
+                  "evidence_b18/EXTRA_INVENTORY_143.json"))
+    return runner.sha(runner.manifest(root, files).encode())
 
 
 def supplemental(install, native, meta, output, jobs):
@@ -94,11 +98,15 @@ def supplemental(install, native, meta, output, jobs):
     runner.csv_write(output / "DETERMINISTIC_HARNESS_143.csv", rows, list(rows[0]))
 
 
-def benchmark(install, native, meta, output, iterations):
+def benchmark(install, native, meta, output, iterations, *, selected=None, rounds=5, equal_work=True):
     inventory = json.loads((runner.HERE / "benchmark_inventory143.json").read_text())["categories"]
     keys = [(row["suite"], row["scenario_id"]) for row in inventory]
     if len(set(keys)) != len(keys) or not keys:
         raise ValueError("Empty or duplicate benchmark category")
+    if selected is not None:
+        keys = [key for key in keys if key in selected]
+    if not keys:
+        raise ValueError("No matching benchmark categories")
     declared = set(keys)
     listed = {(suite, case) for suite in runner.SUITES
               for case, kind in runner.list_cases(install[ROLES[0]], native, suite, 60) if kind == "BENCH"}
@@ -107,9 +115,13 @@ def benchmark(install, native, meta, output, iterations):
         raise ValueError(f"Unregistered direct categories: {direct - listed}")
     equal_cases = ("bench_full_build_plan", "bench_full_special_build_plan",
                    "bench_full_update_plan", "bench_native_decision_plan")
-    for mode, categories in (("direct", keys), ("equal_work", [("benchmark_scopes143.lua", x) for x in equal_cases])):
+    modes = [("direct", keys)]
+    if equal_work:
+        modes.append(("equal_work", [("benchmark_scopes143.lua", case) for case in equal_cases]))
+    statuses = collections.Counter()
+    for mode, categories in modes:
         rows = []
-        for pair in range(1, 6):
+        for pair in range(1, rounds + 1):
             rid = uuid.uuid4().hex
             logdir = output / mode / f"round_{pair:02d}"
             logdir.mkdir(parents=True)
@@ -124,6 +136,7 @@ def benchmark(install, native, meta, output, iterations):
                     marker = [line for line in stdout.splitlines() if line.startswith(f"CONTROLLED_EQUAL_WORK|{case}|")]
                     if rc or (mode == "equal_work" and len(marker) != 1):
                         status = "ERROR"
+                    statuses[status] += 1
                     metrics = dict(re.findall(r"(\w+)=([\d.]+)", detail))
                     rows.append(dict(role=role, **meta[role], pair=pair, run_id=rid, suite=suite,
                                      scenario_id=case, status=status, returncode=rc,
@@ -135,26 +148,4 @@ def benchmark(install, native, meta, output, iterations):
             print(mode, pair, len(rows), flush=True)
         runner.csv_write(output / ("DIRECT_BENCHMARK_MEASUREMENTS_143.csv" if mode == "direct" else "CONTROLLED_EQUAL_WORK_143.csv"),
                          rows, list(rows[0]))
-
-
-def main():
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("mode", choices=("supplemental", "benchmark"))
-    for name in ("baseline", "candidate", "native", "launcher", "out"):
-        parser.add_argument("--" + name, required=True, type=Path)
-    parser.add_argument("--iterations", default=140, type=int)
-    parser.add_argument("--jobs", default=2, type=int)
-    args = parser.parse_args()
-    args.out.mkdir(parents=True, exist_ok=False)
-    runner.LAUNCHER = args.launcher.resolve()
-    install = dict(zip(ROLES, (args.baseline.resolve(), args.candidate.resolve()), strict=True))
-    fingerprint = identity()
-    meta = {role: metadata(root, fingerprint) for role, root in install.items()}
-    if args.mode == "supplemental":
-        supplemental(install, args.native.resolve(), meta, args.out, args.jobs)
-    else:
-        benchmark(install, args.native.resolve(), meta, args.out, args.iterations)
-
-
-if __name__ == "__main__":
-    main()
+    return statuses
