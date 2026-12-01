@@ -118,3 +118,8 @@
 - The production G commit feeds the pinned input parser, ActionHandler and `ActionSpawnProjectile`. The case holds the original target through its controlled movement, dispatches once in the admitted context, spends the last charge through native ability resource methods, and reaches the matching terminal. A second admission with no charges is denied. Current equipment remains in its originating secondary slot.
 - The registered production orientation callback drops the camera lease on the next tested frame, 0.0167 s after dispatch. Target geometry, rendering, projectile engine effects and hit/damage use controlled or unobserved boundaries as recorded in the raw result. The remaining F/G routes and aliases stay open.
 - All ten selected F/G and shared ranged regressions pass. [Route and regression results](evidence_b18/development_knife_full/TEST_SUMMARY_143.csv).
+
+## Helbore camera targeting checkpoint
+
+- The existing camera route now observes the actual `NativeLifecycle146` charge receipt, matching native release and separate shot context for all three Helbore marks. Each side and rear approach reaches the verified front lane before charge admission, spends ammunition and settles the native action.
+- The first target stays alive during the change. Its acknowledged release and terminal settle before a separate receipt acts on the newly selected target. Six ranged fields and six canonical cases resolve. All five affected camera regressions pass. [Focused matrix and camera results](evidence_b18/development_helbore_camera/).

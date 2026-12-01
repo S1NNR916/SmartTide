@@ -519,7 +519,8 @@ local function camera_world(melee,f,degree,m)
   s._manual_head_limit=function()return .01 end
   s._armor_type=function()return 'unarmored' end
   s.Breed={is_minion=function(b)return b and b.name=='fixture_enemy' end}
-  Unit={alive=function(u)return w.alive[u]==true end,has_node=function()return false end,get_data=function()return nil end}
+  Unit=setmetatable({alive=function(u)return w.alive[u]==true end,has_node=function()return false end,
+   get_data=function()return nil end},{__index=Unit})
   s._normalize=norm
   mt.__div=function(a,b)return vec(a.x/b,a.y/b,a.z/b)end
   s._zone_point=function(u)return w.positions[u]end
@@ -528,6 +529,11 @@ local function camera_world(melee,f,degree,m)
   -- Exact production point selection functions, with controlled bone positions.
   for _,key in ipairs({'HEAD_NODES','BODY_NODES','HEAD_PRIORITY_EXCEPTIONS','CLOSE_BURSTER_NAMES'}) do
    assert(load(assert(config_source:match('    '..key..' = %b{}')),'@camera_source_constants','t',s))()
+  end
+  if f and f.template.name:match('^lasgun_p2_') then
+   local first=assert(ds:find('    local function _damage_unavailable122(',1,true))
+   local last=assert(ds:find('    function _staff_effect_forecast28(',first,true))
+   assert(load(ds:sub(first,last-1),'@production-charge-damage-estimation','t',s))()
   end
   local funcs=assert(ds:match('(    function _enemy_points%(.-)\nend%s*$'))
   assert(load(funcs,'@camera_source_point_selection','t',s))()
@@ -704,6 +710,11 @@ local function native_camera_ranged(deg,fps,w)
 end
 local function ranged_camera_transaction(w,unit,phys,on_ack,first_context)
  local f=w.native;local first=#f.started;local before=f.shots();local event,receipt,ack,front,terminal
+ local charge=w.charge_runtime
+ local controller=charge or w.trigger
+ local observed_before=charge and (charge.stats.charge_fire_observed or 0)
+ local ammo_before=charge and f.Ammo.current_ammo_in_clips(f.slot)
+ local charge_event
  for i=1,480 do
   w.time=f.now();w.camera_callback(w.orientation,w.time,1/60,w.service,nil,nil)
   local target=w.mod._target;local err=w:error(unit)
@@ -713,20 +724,48 @@ local function ranged_camera_transaction(w,unit,phys,on_ack,first_context)
    if tostring(err):find('native reload execution outside fixture',1,true) then return nil,'Native reload continuation outside camera fixture: '..tostring(err) end
    error(err)
   end
-  local p=w.trigger.pending
+  local p=controller.pending
   if not ack and p and p~=receipt and (p.target==unit or p.target_unit==unit) then receipt=p end
   if not event then
-   for j=first+1,#f.started do local e=f.started[j];if e.raw=='action_one_pressed' or e.raw=='action_one_hold' then event=e;break end end
+   for j=first+1,#f.started do
+    local e=f.started[j]
+    if charge then
+     if not front then return nil,'native charge before validated camera front' end
+     if receipt and e.action==receipt.route.charge_name and e.context==receipt.charge_context143
+       and e.t==receipt.charge_start143 and e.raw==receipt.route.start_raw then charge_event=e end
+     if charge_event and e.action==receipt.route.shot_name and e.context~=charge_event.context then event=e;break end
+    elseif e.raw=='action_one_pressed' or e.raw=='action_one_hold' then event=e;break end
+   end
    if event and not front then return nil,'native action before validated camera front' end
   end
-  if receipt and event and receipt.native_seen and receipt.native_start_t==event.t and receipt.action_name==event.action and receipt.before_action_component146==f.wa and receipt.player==f.player and receipt.weapon==f.template.name then
+  local exact
+  if receipt and event and receipt.weapon==f.template.name then
+   if charge then
+    exact=charge_event and receipt.charge_component143==f.wa and receipt.unit==f.player and receipt.ext==f.ext
+     and receipt.released and event.raw==receipt.route.release_raw and event.t==receipt.release_fixed25
+     and (charge.stats.charge_fire_observed or 0)==observed_before+1
+   else
+    exact=receipt.native_seen and receipt.native_start_t==event.t and receipt.action_name==event.action
+     and receipt.before_action_component146==f.wa and receipt.player==f.player
+   end
+  end
+  if exact then
    if not ack then ack=true;if on_ack then on_ack(receipt,event) end end
   end
   if ack and event and f.shots()>before then f:set_disabled(true) end
   if event then for _,ev in ipairs(f.finished)do if ev.action==event.action and ev.context==event.context and ev.start==event.t then terminal=ev;break end end end
-  if front and ack and terminal and not w.trigger.pending and f.shots()>before then
+  if front and ack and terminal and not controller.pending and f.shots()>before then
    if first_context and event.context==first_context then return nil,'native context not advanced' end
-   return {event=event,receipt=receipt,terminal=terminal,shots=f.shots()-before,front=true}
+   local proof=''
+   if charge then
+    local ammo_after=f.Ammo.current_ammo_in_clips(f.slot)
+    if #f.started~=first+2 or f.shots()-before~=1 or ammo_after>=ammo_before then
+     return nil,'unexpected Helbore native action or ammunition delta'
+    end
+    proof='; route_controller=NativeLifecycle146; charge_context='..charge_event.context
+     ..'; native_charge_release_raw='..receipt.route.release_raw..'; ammo='..ammo_before..'->'..ammo_after
+   end
+   return {event=event,receipt=receipt,terminal=terminal,shots=f.shots()-before,front=true,proof=proof}
   end
  end
  return nil,'camera transaction incomplete; front='..tostring(front)..'; action='..tostring(event and event.action)..'; ack='..tostring(ack)..'; terminal='..tostring(terminal and terminal.reason)..'; shots='..(f.shots()-before)..'; template='..f.template.name
@@ -735,7 +774,14 @@ local function prepare_ranged_camera(deg,name)
  local w=real_native_camera_world(deg,name);local f=w.native
  local support=loadmod('SmartAiming','ResponsiveTrigger').supports
  local profile=w.s._weapon_aim_profile(f.player)
- if not profile or not support(profile) then return nil,'native profile requires a different controller/ADS setup' end
+ if name:match('^lasgun_p2_') then
+  local NativeInput=loadmod('SmartAiming','SmartAimingNativeInput')
+  local valid=NativeInput.live_validator(f.template,f.wa,f.ext,f.player,f.now())
+  if not profile or not NativeInput.charge_route(f.template,f.wa.current_action_name,false,valid) then
+   return nil,'native Helbore charge root unavailable for the camera pipeline'
+  end
+  w.charge_runtime=assert(f.mod._ranged_lifecycle146)
+ elseif not profile or not support(profile) then return nil,'native profile requires a different controller/ADS setup' end
  return w
 end
 local function ranged_camera_side_rear(name)
@@ -744,20 +790,21 @@ local function ranged_camera_side_rear(name)
   local w,why=prepare_ranged_camera(deg,name);if not w then return nil,why end
   local actual,reason=ranged_camera_transaction(w,w.camera_target,{})
   if not actual then return nil,'angle='..deg..'; '..reason end
-  sides[#sides+1]='angle='..deg..'; action='..actual.event.action..'; context='..actual.event.context..'; shots='..actual.shots..'; terminal='..actual.terminal.reason..'; rays='..w.rays
+  sides[#sides+1]='angle='..deg..'; action='..actual.event.action..'; context='..actual.event.context..'; shots='..actual.shots..'; terminal='..actual.terminal.reason..'; rays='..w.rays..actual.proof
  end
  return true,table.concat(sides,'; ')..'; exact_front_and_ack_both=true; template='..name
 end
 local function ranged_camera_target_switch(name,retain_only)
  local w,why=prepare_ranged_camera(135,name);if not w then return nil,why end
  local old=w.camera_target;local new,was_pending,original_context,owner_state
+ local controller=w.charge_runtime or w.trigger
  local old_target_at_ack,prior_transfers
  local first,reason=ranged_camera_transaction(w,old,{},function(p,e)
-  original_context=e.context;was_pending=w.trigger.pending==p
+  original_context=e.context;was_pending=controller.pending==p
   old_target_at_ack=p.target==old or p.target_unit==old
   prior_transfers=w.trigger.stats.continuous_target_switch or 0
   if w.native.wa.action_context_id~=e.context or w.native.wa.start_t~=e.t or w.native.wa.current_action_name~=e.action then return end
-  owner_state=was_pending and 'PENDING' or w.trigger.pending==nil and 'SETTLED' or 'CHANGED'
+  owner_state=was_pending and 'PENDING' or controller.pending==nil and 'SETTLED' or 'CHANGED'
   local origin,forward=w.s._hook_camera()
   new=w:add('second_controlled_candidate',0,1.3)
   w.positions[new]=origin+forward*1.3
@@ -780,7 +827,7 @@ local function ranged_camera_target_switch(name,retain_only)
  local second,why2=ranged_camera_transaction(w,new,{},nil,original_context)
  if not second then return nil,why2 end
  return first.receipt~=second.receipt and first.event.context~=second.event.context and w.alive[old] and w.blocked[old] and w.rays>0,
-  'old_context='..first.event.context..'; owner_at_change='..owner_state..'; old_terminal='..first.terminal.reason..'; legal_continuous_transfer='..tostring(transferred)..'; new_context='..second.event.context..'; new_terminal='..second.terminal.reason..'; actual_new_target=true; previous_target_alive=true; exact_native_ack_both=true; rays='..w.rays
+  'old_context='..first.event.context..'; owner_at_change='..owner_state..'; old_terminal='..first.terminal.reason..'; legal_continuous_transfer='..tostring(transferred)..'; new_context='..second.event.context..'; new_terminal='..second.terminal.reason..'; actual_new_target=true; previous_target_alive=true; exact_native_ack_both=true; rays='..w.rays..first.proof..second.proof
 end
 local function camera_adverse(kind,scenario,name)
  local melee=kind=='melee'
