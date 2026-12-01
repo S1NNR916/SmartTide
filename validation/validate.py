@@ -127,6 +127,8 @@ def changed_scopes(baseline_ref):
         dependent.update((suite, case) for suite, case in HARNESS_SCOPES if suite == "camera_generation18.lua")
     if "test_native_ranged143.lua" in harness or "test_production143.lua" in harness:
         dependent.add(("camera_generation18.lua", "ranged_full_native_camera_native_generation"))
+    if "test_native_ranged143.lua" in harness:
+        dependent.add(("test_fg16.lua", "fg18_full_zealot_grenade_ability_zealot_throwing_knives"))
     if "native_projection/specialized/test_native_ranged143.lua" in harness:
         dependent.update((suite, case) for suite, case in HARNESS_SCOPES if suite == "staff_override18.lua")
     if HARNESS_COMMON & harness or "validation/validate.py" in paths:

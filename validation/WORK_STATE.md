@@ -112,3 +112,9 @@
 
 - One paired offline round ran the full melee and ranged camera callbacks on isolated B17 and B18 snapshots. Each of the four measurements verified all five attempted operations. Melee CPU time was 0.562230 s on B17 and 0.570626 s on B18. Ranged CPU time was 0.115040 s and 0.105365 s. These are direct-deadline fixture timings. Budget-stop counts were unobserved, and LIVE FPS is outside this evidence. [Raw measurements](evidence_b18/development_camera_performance/).
 - The current ranged ledger includes the six new Plasma interruptions and the five mapped historical single-shot fields. It has 83 remaining positions. [Current pending ledger](CURRENT_SCOPE_143.json).
+
+## Zealot throwing knife native route checkpoint
+
+- The production G commit feeds the pinned input parser, ActionHandler and `ActionSpawnProjectile`. The case holds the original target through its controlled movement, dispatches once in the admitted context, spends the last charge through native ability resource methods, and reaches the matching terminal. A second admission with no charges is denied. Current equipment remains in its originating secondary slot.
+- The registered production orientation callback drops the camera lease on the next tested frame, 0.0167 s after dispatch. Target geometry, rendering, projectile engine effects and hit/damage use controlled or unobserved boundaries as recorded in the raw result. The remaining F/G routes and aliases stay open.
+- All ten selected F/G and shared ranged regressions pass. [Route and regression results](evidence_b18/development_knife_full/TEST_SUMMARY_143.csv).

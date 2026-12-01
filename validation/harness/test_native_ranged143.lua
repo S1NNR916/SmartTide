@@ -50,7 +50,8 @@ local deps={
 local cache={};local loading={}
 local source_dependencies={};local boundary_dependencies={}
 local graph_mode=arg[5]=='__branch_graph__'
-if graph_mode then
+local knife_scope=library=='knife'
+if graph_mode or knife_scope then
  deps['scripts/utilities/attack/hit_zone']={hit_zone_names=enum()}
  -- Native slot wield inputs are structural parser inputs, not geometry.
  local constants_path='scripts/settings/player_character/player_character_constants.lua'
@@ -70,7 +71,9 @@ if graph_mode then
  end
  local names={};for k in pairs(blocks)do names[#names+1]=k end;table.sort(names)
  for _,slot in ipairs(names) do for _,input in ipairs(blocks[slot].pressed or {}) do w[#w+1]={input=input,value=true} end end
- deps[constants_path:sub(1,-5)]={wield_inputs=w,slot_configuration={slot_primary={},slot_secondary={}}}
+ local slot_configuration={slot_primary={},slot_secondary={}}
+ if knife_scope then slot_configuration.slot_grenade_ability={wieldable=true,wield_inputs=assert(blocks.slot_grenade_ability)} end
+ deps[constants_path:sub(1,-5)]={wield_inputs=w,slot_configuration=slot_configuration}
  source_dependencies[constants_path]=true
 end
 local function nreq(path)
@@ -131,6 +134,7 @@ local function controller_fixture(template,name,scope,archetype_name)
  local stats=setmetatable({charge_up_time=1,ranged_attack_speed=1,attack_speed=1,wield_speed=1},{__index=function()return 1 end})
  local buff={stat_buffs=function()return stats end,has_keyword=function()return false end,request_proc_event_param_table=noop}
  local ext,parser,h
+ local knife_ability,knife_status,knife_receipt
  ScriptUnit={extension=function(u,k)
    if k=='input_system' then return input elseif k=='unit_data_system' then return ude elseif k=='visual_loadout_system' then return visual elseif k=='buff_system' then return buff elseif k=='weapon_system' then return ext elseif k=='ability_system' then return {} end
   end,has_extension=function(u,k)
@@ -205,6 +209,50 @@ local function controller_fixture(template,name,scope,archetype_name)
   weapon_handling_template=function()local a=template.actions[wa.current_action_name];return resolve(a and a.weapon_handling_template and rates[a.weapon_handling_template]) end,
   charge_template=function()local a=template.actions[wa.current_action_name];return resolve(a and a.charge_template and charge_templates[a.charge_template])end}
  cond.weapon_extension=ext
+ if knife_scope then
+  local id,kind='zealot_throwing_knives','grenade_ability'
+  local settings_path='scripts/settings/ability/player_abilities/abilities/zealot_abilities.lua'
+  local ability=assert(source(settings_path):match('zealot_throwing_knives = (%b{})'))
+  local definition=assert(load('return '..ability,'@'..settings_path))()
+  definition.name=id
+  local constants=source('scripts/settings/player_character/player_character_constants.lua')
+  local configuration=assert(load('return '..assert(constants:match('ability_configuration = (%b{})'))))()
+  local network=source('scripts/network_lookup/network_constants.lua')
+  local precision=assert(tonumber(network:match('NetworkConstants%.ability_resource_precision = (%d+)')))
+  local ae=source('scripts/extension_systems/ability/player_unit_ability_extension.lua')
+  local epsilon=assert(tonumber(ae:match('local EPSILON = ([%d.]+)')))
+  local Ability={}
+  local ability_buff={stat_buffs=function()return {extra_max_amount_of_grenades=0}end,
+   has_keyword=function()return false end,request_proc_event_param_table=noop}
+  extract('scripts/extension_systems/ability/player_unit_ability_extension.lua','PlayerUnitAbilityExtension',
+   {'ability_enabled','ability_name','ability_slot_by_ability_name','ability_type_by_ability_name',
+    'can_use_ability','consume_ability_charge','consume_ability_resource','consume_ability_usage_cost',
+    'get_ability_resource_cost_per_charge','get_num_ability_charges_to_use','get_slot_name',
+    'get_target_ability_resource_pool','has_ability_type','has_enough_ability_charge_percentage',
+    'max_ability_charges','max_ability_resource','remaining_ability_charges','remaining_ability_resource',
+    'set_ability_resource','uses_ability_charges'},
+   setmetatable({PlayerUnitAbilityExtension=Ability,ability_configuration=configuration,
+    RESOURCE_AMOUNT_PRECISION=precision,RESOURCE_AMOUNT_PRECISION_EPSILON=1/(precision*100),
+    EPSILON=epsilon,EPSILON_INVERSE=1/(epsilon*100),buff_keywords=enum(),proc_events=enum()},{__index=_G}))
+  math.round=function(value)return math.floor(value+.5)end
+  Managers.telemetry_reporters={reporter=noop}
+  knife_ability=setmetatable({_equipped_abilities={[kind]=definition},_equipped_abilities_component={[kind]=id},
+   _ability_components={[kind]={enabled=true,active=false,num_charges=1,resource=precision}},
+   _buff_extension=ability_buff,_last_num_charges_used={},
+   _proc_ability_resource_consumed_event=noop,_proc_ability_charge_consumed_event=noop},{__index=Ability})
+  knife_status={num_shots=0,shooting_end_time=-100}
+  knife_receipt={player=player_obj,ability=knife_ability,definition=definition,status=knife_status}
+  cond.ability_extension=knife_ability
+  cond.talent_extension={has_special_rule=function(_,rule)return rule=='zealot_throwing_knives'end}
+  ext.can_wield=function()return false end
+  local visual_utility={}
+  local slot_cfg=nreq('scripts/settings/player_character/player_character_constants').slot_configuration
+  extract('scripts/extension_systems/visual_loadout/utilities/player_unit_visual_loadout.lua','PlayerUnitVisualLoadout',
+   {'slot_name_from_wield_input'},setmetatable({PlayerUnitVisualLoadout=visual_utility,
+    slot_configuration=slot_cfg,scroll_wield_order={},gamepad_pocketable_wield_configuration={},
+    quick_wield_configuration={}},{__index=_G}))
+  data_env.PlayerUnitVisualLoadout=visual_utility
+ end
  local ChargeModule=nreq('scripts/extension_systems/weapon/actions/modules/charge_action_module')
  local charge_obj=setmetatable({_weapon_extension=ext,_buff_extension=buff,_action_module_charge_component=charge},{__index=ChargeModule})
  local Charge={super={start=noop,finish=noop}};local ce=setmetatable({ActionCharge=Charge},{__index=_G})
@@ -265,6 +313,22 @@ local function controller_fixture(template,name,scope,archetype_name)
  local special_activations,special_deactivations,pellet_frames=0,0,0
  local has_ammo_special=false;for _,a in pairs(template.actions)do if a.activate_special_on_required_ammo then has_ammo_special=true end end
  local native_objects={}
+ local Spawn
+ if knife_scope then
+  Spawn={super={start=noop,finish=noop}}
+  local keywords=enum()
+  local path='scripts/extension_systems/weapon/actions/utilities/action_utility.lua'
+  local utility={}
+  extract(path,'ActionUtility',{'is_within_trigger_time'},
+   setmetatable({ActionUtility=utility,FixedFrame=Fixed,EPSILON=1e-5},{__index=_G}))
+  extract('scripts/extension_systems/weapon/actions/action_spawn_projectile.lua','ActionSpawnProjectile',
+   {'start','fixed_update','finish','_pay_for_projectile'},
+   setmetatable({ActionSpawnProjectile=Spawn,ActionUtility=utility,keywords=keywords},{__index=_G}))
+  local base={}
+  extract('scripts/extension_systems/weapon/actions/action_base.lua','ActionBase',{'_consume_ability_usage_cost'},
+   setmetatable({ActionBase=base},{__index=_G}))
+  Spawn._consume_ability_usage_cost=base._consume_ability_usage_cost
+ end
  local native_special_scope=scope=='special_lifecycle'
  local push_dispatches,push_dispatch_t=0,nil
  local push_scope=native_special_scope and (name=='flamer_p1_m1' or name:match('^laspistol_p1_m[13]$'))
@@ -411,7 +475,7 @@ local function controller_fixture(template,name,scope,archetype_name)
    _player_unit=player,_weapon_template=template,_weapon_extension=ext,_weapon_action_component=wa,_weapon_tweak_templates_component={},_charge_module=charge_obj,_action_module_charge_component=charge,_inventory_component=inv,_inventory_slot_component=slot,
    _alternate_fire_component=alt,_action_component=shot,_unit_data_extension=ude,_buff_extension=buff,_critical_strike_component={is_active=false},_shooting_status_component={num_shots=0},_recoil_control_component={},_first_person_component={position={},rotation={}},_shot_result={},_weapon_spread_extension={randomized_spread=function(_,rot)return rot end},_talent_extension={has_special_rule=function()return false end},_base_fire_configurations=a.fire_configurations or {a.fire_configuration},_fire_special_configurations=a.fire_special_configuration and {a.fire_special_configuration},_multi_fire_mode=a.multi_fire_mode or multi.single,
    _shoot=function()shot_requests=shot_requests+1 end,_start_warp_charge_action=noop,_pay_warp_charge_cost_immediate=noop,_add_heat=function(self)if ext:charge_template() and ext:charge_template().overheat_percent then error('heat transition not modeled')end end,_handle_shot_concluded_stats=noop,_muzzle_fx_source=noop,_reference_attachment_id=noop,_check_for_critical_strike=noop,_check_for_auto_critical_strike=noop,_check_for_auto_critical_strike_end=noop,_play_muzzle_smoke=noop,_play_shoot_sound=noop,_update_looping_shoot_sound=noop,_set_charge_animation_variable=noop,_update_sound_reflection=noop,_play_muzzle_flash_vfx=noop}
-  local native_class=native_objects[a.kind]
+  local native_class=Spawn and an=='grenade_ability_zealot_throwing_knives' and Spawn or native_objects[a.kind]
   if native_class then
    setmetatable(o,{__index=native_class})
    o._visual_loadout_extension=visual
@@ -434,6 +498,23 @@ local function controller_fixture(template,name,scope,archetype_name)
    o._dialogue_input={get_event_data_payload=noop,trigger_dialogue_event=noop}
    o._animation_extension={anim_event_1p=noop}
    o.running_action_state=native_class.running_action_state or noop
+  end
+  if Spawn and native_class==Spawn then
+   o._is_server=true;o._player=player_obj;o._player.remote=false
+   o._ability_extension=knife_ability;o._ability_type='grenade_ability'
+   o._shooting_status_component=knife_status;o._charge_component=charge
+   o._projectiles_fire_offsets={};o._projectiles_fired={};o._projectile_units={};o._projectile_locomotion_extensions={}
+   o._proc_buffs=noop
+   local projectile={}
+   local extension=ScriptUnit.extension
+   ScriptUnit.extension=function(u,k)if u==projectile and k=='locomotion_system' then return {} end;return extension(u,k)end
+   o._spawn_projectile_unit=function()return projectile end
+   o._fire_projectile=function(_,tt,unit)
+    assert(unit==projectile)
+    shot_requests=shot_requests+1
+    knife_receipt.dispatch_t=tt
+    knife_receipt.context=wa.action_context_id
+   end
   end
   if a.kind=='aim' or a.kind=='unaim' or a.kind=='block_aiming' or a.kind=='block_unaim' then
    o._weapon_tweak_templates_component=aim_tweak;o._spread_control_component={};o._sway_control_component={};o._sway_component={};o._movement_state_component=components.movement_state;o._locomotion_component={};o._inair_state_component={};o._peeking_component={peeking_is_possible=false,is_peeking=false};o._first_person_extension={};o._animation_extension=aim_animation
@@ -525,6 +606,7 @@ local function controller_fixture(template,name,scope,archetype_name)
  end
  function f:registered_tick(phys,callback)return tick(phys,function(c)return callback(handler,c,service,1)end)end
  function f:observed_identities()return observed_identities()end
+ f.knife=knife_receipt
  function f:sweep_observations()return sweep_windows end
  function f:special_observations()return special_activations,special_deactivations,pellet_frames end
  function f:push_observations()
@@ -1494,7 +1576,7 @@ if graph_mode then
  print('BRANCH_GRAPH|'..name..'|'..json(g))
  return
 end
-if library=='library' then return {fixture=function(name)return controller_fixture(load_template(name,assert(catalog[name])),name)end} end
+if library=='library' or knife_scope then return {fixture=function(name)return controller_fixture(load_template(name,assert(catalog[name])),name)end} end
 local function run(name,entry)
  local template=load_template(name,entry)
  if arg[5] then

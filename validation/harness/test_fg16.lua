@@ -13,6 +13,109 @@ end
 local tpl={name='frag_grenade',actions={action_aim={stop_input=assert(assert(spec:match('action_aim = (%b{})')):match('stop_input = "([^"]+)"'))}},action_inputs={block_cancel=balanced('block_cancel')}}
 local Input=assert(loadfile(base..'SmartAbilitiesInputCommit.lua'))()
 local function finite(x)return type(x)=='number' and x==x and x~=math.huge and x~=-math.huge end
+if scenario=='fg18_full_zealot_grenade_ability_zealot_throwing_knives' then
+ local ranged=assert(loadfile(hroot..'/test_native_ranged143.lua'))('knife')
+ local f=ranged.fixture('autogun_p1_m1')
+ local knife=assert(f.knife)
+ local action='grenade_ability_zealot_throwing_knives'
+ local id,kind,raw='zealot_throwing_knives','grenade_ability','grenade_ability_pressed'
+ local P=assert(loadfile(base..'SmartAbilitiesPolicy.lua'))()
+ local core=root..'/mods/SmartCombatCore/scripts/mods/SmartCombatCore/'
+ local compatibility=assert(loadfile(core..'SmartCombatAbilityCompatibility.lua'))().new({[id]=knife.definition},{})
+ local tx={unit=f.player,target=f.target,def=P.registry[id],id=id,input_epoch24=1}
+ local mod={_sa_tx=tx,_sa_look_seq=1,_intent_epoch=1,_active=true,
+  smart_api={ability_compatibility=function()return compatibility end}}
+ local lookup={[raw]=1}
+ local cache={{false}}
+ local function noop()end
+ local point={x=0,y=10,z=.9}
+ local vec_mt={__add=function(a,b)return {x=a.x+b.x,y=a.y+b.y,z=a.z+b.z}end}
+ local deps=setmetatable({mod=mod,P=P,Input144=Input,finite=finite,n=function(v,d)return finite(v) and v or d end,
+  native_now_next21=f.now,PV=assert(loadfile(base..'SmartAbilitiesPenanceView.lua'))(),
+  Quaternion={yaw=function(r)return r.yaw end,pitch=function(r)return r.pitch end},
+  Vector3=function(x,y,z)return {x=x,y=y,z=z} end,xyz=function(v)return v end,
+  GrenadeTurn14621={pitch_reachable=function()return true end},
+  smartpet_camera_busy=function()return false end,busy=function()return false end,defense=function()return false end,
+  option=function(_,value)return value end,world=function()return {}end,los=function()return true end,
+  pos=function(u)assert(u==tx.target);return setmetatable(point,vec_mt)end,
+  comp=function(_,name)if name=='weapon_action' then return f.wa elseif name=='shooting_status' then return knife.status end end,
+  ext=function(_,name)if name=='weapon_system' then return f.ext elseif name=='ability_system' then return knife.ability end end,
+  call=function(object,method,...)return object[method](object,...)end,
+  native_component_field=function(object,key)return object and object[key]end,
+  h={now=f.now,camera=function()return {x=0,y=0,z=1.8},nil,{yaw=0,pitch=0} end,
+   cache_get=function(c,l,k,i)return c[l[k]][i]end,
+   cache_set=function(c,l,k,i,value)c[l[k]][i]=value;return true end},
+  finish=function(_,out)error(out.why..': '..tostring(tx._sa_admission_reason24))end,
+  bridge_observe146=noop,effect73_open=noop,bridge_emit146=noop,
+  ability_reach143=noop,bump=noop,ability_61=noop},{__index=_G})
+ local function bind(first,last,returned)
+  local a=assert(code:find(first,1,true))
+  local b=assert(code:find(last,a+1,true))
+  return assert(load(code:sub(a,b-1)..'\nreturn '..returned,'@production-knife-route','t',deps))()
+ end
+ deps.native_admission24=bind('    local function native_admission24(', '    local function input(', 'native_admission24')
+ deps.capture_native24=bind('    local function capture_native24(', '    local function ordinary_native_started24(', 'capture_native24')
+ local started=bind('    local function quick_native_started24(', '    local function effect73_open(', 'quick_native_started24')
+ local release,track,new_view=bind('    local function knife_release18(', '    mod:hook_safe("DefaultPlayerOrientation", "pre_update"', 'knife_release18,track_knife18,knife_view18')
+ local camera_tick
+ function mod:hook_safe(class,method,fn)
+  assert(class=='DefaultPlayerOrientation' and method=='pre_update' and not camera_tick)
+  camera_tick=fn
+ end
+ deps.track_knife18=track
+ bind('    mod:hook_safe("DefaultPlayerOrientation", "pre_update"', '    local function next_penance_aim(', 'true')
+ local function weapon()
+  return {slot=f.wa.slot_name,template=f.template,action_name=f.wa.current_action_name,
+   action_start_t=f.wa.start_t,action_context_id146=f.wa.action_context_id}
+ end
+ local runtime=assert(loadfile(base..'SmartAbilitiesInputRuntime.lua'))().bind(deps)
+ local ctx={unit=f.player}
+ local a={id24=id,pool=kind,max_charges=knife.definition.max_charges}
+ assert(f.ext:action_input_is_currently_valid('weapon_action','wield',raw,f.now()),'native knife activation unavailable')
+ runtime(tx,{owns=true,inputs={[raw]=true}},{smart_g_fov_dot=.996},ctx,weapon(),cache,lookup,1,f.now(),
+  false,false,a,'start',nil,false,nil,false)
+ assert(cache[1][1] and tx._sa_admission24=='ACCEPTED' and tx._sa_input_issued,'production G commit missing')
+ f.step({[raw]=cache[1][1]})
+ local w=weapon()
+ assert(w.action_name==action and f.wa.used_input==raw and started(tx,w,f.now()),'native knife admission missing')
+ local old_slot=f.wa.slot_name
+ mod._sa_view=assert(new_view(tx,ctx,w))
+ local orientation={yaw=0,pitch=0}
+ local controller={_orientation=orientation}
+ local followed,no_early,settled,terminal=false,true,nil,nil
+ local initial_charges=knife.ability:remaining_ability_charges(kind)
+ for _=1,80 do
+  f.step({})
+  if not settled then
+   point.x=.5
+   camera_tick(controller)
+   local active=mod._sa_view~=nil
+   followed=followed or active and math.abs(orientation.yaw)>.01
+   if not active then settled=f.now() end
+   if not knife.dispatch_t then no_early=no_early and active end
+  end
+  for _,event in ipairs(f.finished)do
+   if event.action==action and event.context==w.action_context_id146 and event.start==w.action_start_t then terminal=event end
+  end
+  if terminal and f.wa.current_action_name=='none' then break end
+ end
+ local charges=knife.ability:remaining_ability_charges(kind)
+ local depleted=compatibility:can_start(id,kind,knife.ability,f.ext,f.now())==false
+ local release_receipt=release(tx._sa_native_stamp24,knife.status,w.action_start_t,f.now())
+ local delay=settled and knife.dispatch_t and settled-knife.dispatch_t
+ local ok=followed and no_early and release_receipt and f.shots()==1 and knife.context==w.action_context_id146
+  and delay and delay>=0 and delay<=1/60+1e-6 and initial_charges==1 and charges==0 and depleted
+  and terminal and terminal.reason=='action_complete' and f.wa.slot_name==old_slot
+  and mod._sa_view==nil and tx._knife_view_finished18==true
+ print(scenario..'|'..(ok and 'PASS' or 'FAIL')
+  ..'|scope=PINNED_NATIVE_LUA_CONTROLLED_ENGINE_BOUNDARIES; admitted=true; native_context='..w.action_context_id146
+  ..'; aim_followed='..tostring(followed)..'; no_early_yield='..tostring(no_early)
+  ..'; release_receipt='..tostring(release_receipt)..'; release_to_view_settlement_s='..tostring(delay)
+  ..'; native_dispatches='..f.shots()..'; charges='..initial_charges..'->'..charges
+  ..'; exhausted_admission_denied='..tostring(depleted)..'; terminal='..tostring(terminal and terminal.reason)
+  ..'; equipment_slot='..tostring(f.wa.slot_name)..'; hit_or_damage=UNOBSERVED')
+ return
+end
 if scenario=='fg18_grenade_admitted_location' then
  local start=assert(code:find('    local function grenade_continuation_anchor18(',1,true))
  local stop=assert(code:find('    local function projectile(',start,true))
