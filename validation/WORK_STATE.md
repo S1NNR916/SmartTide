@@ -87,3 +87,8 @@
 - Both marks pass the physical native vent and reload lifecycles. The reload witnesses canister removal, reserve return, refill, heat clearing and the exact native terminal. The controlled vent observes heat falling to zero and subsequent legal primary admission.
 - Both marks expend the last three rounds in one acknowledged native shot. An independent empty-ammo case starts with no rounds. With an eligible target, neither condition produces unauthorized charge or fire and the native direct-charge and brace inputs both reject.
 - Eight ranged fields are resolved. Existing Plasma charged lifecycle and Inferno native rejection also pass in the shared fixture. [Focused matrix and dependent results](evidence_b18/development_plasma/).
+
+## Voidstrike native rejection checkpoint
+
+- The earliest Voidstrike windup permits its release under the pinned native graph. The fixture therefore uses an applicable denial: a legal physical Quell replaces the observed charge, and the pinned ActionHandler rejects that charge release during Quell.
+- Both original contexts settle with zero fire ACKs or emissions. A separate charge and projectile then enter a new context, record one ACK and one emission, and finish. All four native Staff rejection cases pass. Adaptive Staff coverage is 39/44. [Raw targeted results](evidence_b18/development_voidstrike_rejection/).

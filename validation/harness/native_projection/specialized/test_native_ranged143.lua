@@ -1011,6 +1011,9 @@ local function run_specialized_case(tpl,name,scenario)
   local hp_after,goal_at_change
   local cycles={}
   local rejected,vent_detail
+  local rejected_charge_context,rejection_context,rejection_terminal
+  local vent=tpl.actions.action_vent
+  local vent_raw=vent and tpl.action_inputs[vent.start_input].input_sequence[1].input
   local charge_direction=adaptive_boundary=='target_value_increase' and 1 or -1
   for frame=1,330 do
    local physical=automatic and {} or {action_two_hold=true}
@@ -1031,12 +1034,45 @@ local function run_specialized_case(tpl,name,scenario)
    if ctrl.owner and ctrl.goal then initial_goal16=initial_goal16 or ctrl.goal;selected_goal=ctrl.goal end
    if not charge_start and f.wa.current_action_name==charge_root then
     charge_start,charge_context=f.wa.start_t,f.wa.action_context_id
-    if scenario=='adaptive_native_rejection' then
+    if scenario=='adaptive_native_rejection' and not rejection_context then
      rejected=f.ext:action_input_is_currently_valid('weapon_action',model.fire_input,'action_one_pressed',f.now())==false
        and raw.action_one_pressed~=true and #staff_acks==0 and f.shots()==0
     end
    end
    if charge_start then max_level=math.max(max_level,f.charge.charge_level or 0) end
+   if scenario=='adaptive_native_rejection' and name=='forcestaff_p4_m1' and not rejection_context
+     and ctrl.owner and f.wa.current_action_name==charge_root and raw.action_one_pressed~=true
+     and f.ext:action_input_is_currently_valid('weapon_action',vent.start_input,vent_raw,f.now()) then
+    local old_context,old_start=charge_context,charge_start
+    local _,handoff=f:full_tick({[vent_raw]=true,action_two_hold=true})
+    local quelling=f.started[#f.started]
+    if not quelling or quelling.action~='action_vent' or quelling.raw~=vent_raw or not handoff[vent_raw]
+       or handoff.action_one_pressed or #staff_acks~=0 or f.shots()~=0 then
+     return nil,'physical Quell did not replace the exact native charge before release'
+    end
+    rejection_context=quelling.context
+    rejected_charge_context=old_context
+    rejected=f.ext:action_input_is_currently_valid('weapon_action',model.fire_input,'action_one_pressed',f.now())==false
+    f:set_ray(false)
+    local charge_end,vent_end
+    local quiet=true
+    for _=1,240 do
+     local _,final=f:full_tick({})
+     quiet=quiet and not final.action_one_pressed and not final.action_one_hold and not final.action_one_release
+     for _,ev in ipairs(f.finished)do
+      if ev.action==charge_root and ev.context==old_context and ev.start==old_start then charge_end=ev end
+      if ev.action==quelling.action and ev.context==quelling.context and ev.start==quelling.t then vent_end=ev end
+     end
+     if charge_end and vent_end and not ctrl.owner and f.wa.current_action_name=='none' then break end
+    end
+    if not rejected or not quiet or not charge_end or charge_end.reason~='new_interrupting_action'
+      or not vent_end or ctrl.owner or f.wa.current_action_name~='none'
+      or #staff_acks~=0 or f.shots()~=0 then return false,'native denial or Quell settlement incomplete' end
+    rejection_terminal=vent_end.reason
+    initial_peril=f.warp.current_percentage
+    charge_start,charge_context,max_level=nil,nil,0
+    f:set_ray(true)
+   end
    if adaptive_boundary and not hp_after and owner and charge_start and max_level>.10 then
     goal_at_change=ctrl.goal
     hp_after=f.apply_health_boundary()
@@ -1170,7 +1206,9 @@ local function run_specialized_case(tpl,name,scenario)
    or selected_goal and selected_goal>0 and selected_goal<.65
     and type(consumed16)=='number' and consumed16>0 and consumed16<.65 and (ctrl.native_damage_calls28 or 0)>0
   return terminal and boundary_ok and cycle_ok and partial_ok and chain_ok
-   and (scenario~='adaptive_native_rejection' or rejected==true and acks==1 and f.shots()>0) and owned>0 and max_level>0 and requested>0 and physical_preserved and (not automatic or owner and exact_emission)
+   and (scenario~='adaptive_native_rejection' or rejected==true and acks==1 and f.shots()>0
+    and (name~='forcestaff_p4_m1' or rejection_context and charge_context~=rejected_charge_context))
+   and owned>0 and max_level>0 and requested>0 and physical_preserved and (not automatic or owner and exact_emission)
    and executed.context~=charge_context and f.shots()>0 and (acks or 0)>0
    and (not conflict15 or conflict_frames>0 and masked_frames>=conflict_frames-1 and inputs==1)
    and (scenario~='adaptive_full_charge_high_value' or selected_goal==1 and full_native17 and ctrl.native_forecasts28 and ctrl.native_forecasts28>0)
@@ -1182,6 +1220,8 @@ local function run_specialized_case(tpl,name,scenario)
     ..'; conflict_frames='..conflict_frames..'; masked_frames='..masked_frames..'; physical_release_frames='..release_frames
     ..'; charge_at_legal_fire_request17='..tostring(executed.charge_at_legal_fire_request17)..'; stream_start17='..tostring(executed.stream_start17)..'; stream_residual17='..tostring(executed.stream_residual17)..'; stream_consumed17='..tostring(executed.stream_consumed17)..'; first_stream_charge17='..tostring(executed.first_stream_charge17)..'; stream_charge_final17='..tostring(f.charge.charge_level)..'; blast_updates17='..f:blast_observations().updates..'; blast_emissions17='..f:blast_observations().emissions
     ..'; early_native_release_rejected='..tostring(rejected)..'; inter_cycle_vent='..tostring(vent_detail)..'; health_before='..tostring(f.forecast_hp16)..'; health_after='..tostring(hp_after)
+    ..'; rejected_charge_context='..tostring(rejected_charge_context)..'; native_rejection_vent_context='..tostring(rejection_context)
+    ..'; native_rejection_vent_terminal='..tostring(rejection_terminal)
     ..'; goal_at_health_change='..tostring(goal_at_change)..'; first_cycle_context='..tostring(first_cycle and first_cycle.start.context)
     ..'; first_cycle_terminal='..tostring(first_cycle and first_cycle.terminal.reason)
     ..'; first_cycle_peril='..tostring(first_cycle and first_cycle.peril)
