@@ -65,6 +65,36 @@ def matrix_scope(rows,fields,expected_templates=None,case_evidence=None,verified
             'counts':dict(counts),'missing':missing,'duplicates':duplicates,'evidence_errors':bad_evidence}
 
 
+MATRIX_PASS = frozenset({"PASS_CONTROLLED_FIXTURE", "PASS_CONTROLLED_NATIVE_LUA", "PASS_FULL_CORE_INTEGRATION"})
+
+
+def matrix_field_scope(required, observations, verified_absent=()):
+    """Evaluate exact template/field pairs from the independent inventory."""
+    required = list(required)
+    allowed = set(required)
+    proven = set(verified_absent)
+    cases = []
+    accepted_proofs = set()
+    errors = []
+    for row in observations:
+        key = row["template"], row["matrix_field"]
+        status = row["status"]
+        evidence = row.get("evidence")
+        if key not in allowed:
+            errors.append((key, "unexpected matrix field"))
+            continue
+        if status in MATRIX_PASS:
+            status = "PASS" if evidence else "NOT_VERIFIED"
+        elif status == "PASS":
+            status = "NOT_VERIFIED"  # Matrix PASS must identify its evidence class.
+        if status == "NOT_APPLICABLE" and evidence and (*key, evidence) in proven:
+            accepted_proofs.add(key)
+        cases.append(dict(suite=key[0], scenario_id=key[1], status=status))
+    result = required_scope_complete(required, cases, accepted_proofs)
+    result["evidence_errors"] = errors
+    return result
+
+
 # The branch-absence path is intentionally independent of successful fixture
 # execution. It accepts only the native ordinary-equipment graph, recomputed
 # from the pinned archive in the existing source projection. Asset/physics
@@ -390,6 +420,20 @@ def selftest():
     # The offline evidence verifier has no path that sets a LIVE result.
     assert scope_status(check([a],[row(a,'PASS')]))=='PASS'
     assert scope_status(check([a],[row(a,'LIVE_VERIFIED')]))=='NOT_VERIFIED'
+    fields=[('weapon','root'),('weapon','release')]
+    first=dict(template='weapon',matrix_field='root',status='PASS_CONTROLLED_NATIVE_LUA',evidence='raw-a')
+    second=dict(template='weapon',matrix_field='release',status='NOT_APPLICABLE',evidence='proof-b')
+    proof=[('weapon','release','proof-b')]
+    assert matrix_field_scope(fields,[first,second],proof)['complete']
+    assert not matrix_field_scope(fields,[])['complete']
+    assert not matrix_field_scope([],[first])['complete']
+    assert not matrix_field_scope(fields,[first,first,second],proof)['complete']
+    assert not matrix_field_scope(fields,[first,second],[('weapon','root','proof-b')])['complete']
+    for status in ('FAIL','ERROR','PARTIAL','NOT_ATTEMPTED','NOT_VERIFIED','PASS','PASS_CONTROLLED_VALUE_ONLY'):
+        result=matrix_field_scope(fields,[first,{**second,'status':status}],proof)
+        assert not result['complete'] and result['resolved']==1, status
+    no_log={**first,'evidence':''}
+    assert not matrix_field_scope(fields,[no_log,second],proof)['complete']
     print('GATE_SELFTEST PASS: complete, proven/unproven NA, unresolved, missing, failure/error, duplicate, empty, matrix and LIVE separation')
 
 if __name__=='__main__':selftest()

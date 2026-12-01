@@ -11,6 +11,11 @@ import subprocess
 
 from finalize_installer18 import PIN, VALIDATION, archive_tree, files, sha, verify_manifest, write_json
 
+import sys
+sys.path.insert(0, str(Path(__file__).resolve().parent / "harness"))
+from release_gate143 import matrix_field_scope, required_scope_complete, scope_status
+from direct import Case
+
 B17 = "CURRENT_143_B17"
 B18 = "CANDIDATE_143_B18"
 
@@ -71,6 +76,45 @@ def direct(root):
 def scope(total, passed, description, failures=0):
     status = "PASS" if total and passed == total else "FAIL" if failures else "PARTIAL" if passed else "NOT RUN"
     return status, f"{passed}/{total} {description}"
+
+
+def observed_scope(required, actual, description, accepts=None):
+    results = []
+    for key in required:
+        row = actual.get(key)
+        if row is None:
+            continue
+        status = row["status"]
+        if status == "PASS" and accepts is not None and not accepts(key, row):
+            status = "NOT_VERIFIED"
+        results.append(dict(suite=key[0], scenario_id=key[1], status=status))
+    result = required_scope_complete(required, results)
+    return scope_status(result), f"{result['resolved']}/{result['required']} {description}"
+
+
+def profiling_coverage(required, profile):
+    """Count instrumented branches only with an exact successful call record."""
+    required = list(required)
+    calls = profile / "HOT_PATH_PROFILE_143.csv"
+    runs = profile / "HOT_PATH_PROFILE_RUNS_143.csv"
+    markers = {
+        "full_update_plan": ("bench_full_update_plan", "SmartMeleePlanLifecycle.update_plan:"),
+        "full_build_plan": ("bench_full_build_plan", "SmartMeleeCombatPlanner.build_plan:"),
+    }
+    observed = {}
+    if calls.exists() and runs.exists():
+        by_case = unique_index(rows(profile, runs.name), lambda row: row["case"])
+        for row in rows(profile, calls.name):
+            for name, (case, function) in markers.items():
+                if row["case"] != case or not row["function"].startswith(function) or int(row["matched_returns"]) <= 0:
+                    continue
+                run = by_case.get(case)
+                if run and run["status"] == "PASS" and run["returncode"] == "0":
+                    raw = verified_log(profile / Path(row["evidence"]).name, row["stdout_sha256"])
+                    marker = f"PROFILE|{case}|{row['function']}|{row['calls']}|{row['matched_returns']}|"
+                    if sum(line.startswith(marker) for line in raw.splitlines()) == 1 and run["detail"] in raw.splitlines():
+                        observed["profile", name] = {"status": "PASS"}
+    return observed_scope([("profile", item) for item in required], observed, "profiled production scopes")
 
 
 def benchmark_scores(evidence, history):
@@ -153,14 +197,45 @@ def main():
 
     ranged = unique_index(rows(evidence / "ranged", "RANGED_SCOPE_143.csv"), lambda row: (row["template"], row["field"]))
     proof_file = evidence / "ranged/NATIVE_BRANCH_SCOPE_143.csv"
-    verified = {row["evidence_id"] for row in rows(proof_file.parent, proof_file.name)
-                if row["status"] == "PROVEN_ABSENT"} if proof_file.exists() else set()
+    certificates = evidence / "ranged/NATIVE_BRANCH_ABSENCE_143.json"
+    proof_data = json.loads(certificates.read_text()) if certificates.exists() else {}
+    verified = set()
+    if proof_file.exists():
+        for proof in rows(proof_file.parent, proof_file.name):
+            item = proof_data.get(proof["evidence_id"], {})
+            if proof["status"] == "PROVEN_ABSENT" and (proof["template"], proof["field"], proof["evidence_id"]) == (
+                item.get("template"), item.get("matrix_field"), item.get("evidence_id")
+            ):
+                verified.add((proof["template"], proof["field"], proof["evidence_id"]))
+    checked_ranged = set()
+    for key, result in ranged.items():
+        if result["status"] != "PASS":
+            continue
+        if any(result.get(field) != mb[field] for field in ("build", "source_sha256", "harness_sha256")):
+            raise ValueError(f"Ranged test identity mismatch for {key}")
+        case = Case(result["suite"], result["scenario_id"])
+        raw = verified_log(evidence / "ranged" / result["evidence"], result["stdout_sha256"])
+        verified_log(evidence / "ranged" / result["stderr"], result["stderr_sha256"])
+        marker = case.marker + "PASS|"
+        if result.get("raw_status") != "PASS" or sum(line.startswith(marker) for line in raw.splitlines()) != 1:
+            raise ValueError(f"Missing raw ranged PASS for {key}")
+        checked_ranged.add(key)
     nonsecondary = json.loads((history / "NON_SECONDARY_SLOT_PROOF_143.json").read_text())
-    matrices = {}
+    matrices, required_matrices, matrix_proofs = {}, {}, {}
+    native = args.native.resolve()
+    proven_slot = nonsecondary.get("template") == "missile_launcher" and (
+        nonsecondary.get("status") == "PROVEN_NOT_APPLICABLE_ORDINARY_SECONDARY_ONLY"
+        and bool(nonsecondary.get("source")) and
+        all(sha((native / path).read_bytes()) == expected for path, expected in nonsecondary["source"].items())
+    )
     for scope_name in ("MELEE", "RANGED"):
         updated = []
         filename = f"{scope_name}_ALL_WEAPON_MATRIX_143.csv"
-        for row in rows(history, filename):
+        reference = rows(history, filename)
+        required_matrices[scope_name] = [(row["template"], row["matrix_field"]) for row in reference]
+        proven_fields = set()
+        for row in reference:
+            key = row["template"], row["matrix_field"]
             old = row["B17_status"]
             source = row["B17_evidence"]
             ref = source.removeprefix("direct_b17/")
@@ -170,23 +245,29 @@ def main():
             evidence_link = ""
             if old.startswith("PASS") and case and current(case) == "PASS":
                 status, evidence_link = old, "direct_b18/" + b[case]["stdout"]
-            elif old == "NOT_APPLICABLE" and source.partition("#")[2] in verified:
+            elif old == "NOT_APPLICABLE" and (*key, source.partition("#")[2]) in verified:
                 status, evidence_link = old, "ranged/NATIVE_BRANCH_SCOPE_143.csv#" + source.partition("#")[2]
-            elif old == "NOT_APPLICABLE" and row["template"] == "missile_launcher" and nonsecondary:
+            elif old == "NOT_APPLICABLE" and row["template"] == "missile_launcher" and proven_slot:
                 # The item source remains pinned. This proves only exclusion
                 # from ordinary slot_secondary, never the Blitz lifecycle.
                 status, evidence_link = old, "../NON_SECONDARY_SLOT_PROOF_143.json"
             elif scope_name == "RANGED" and old == "NOT_VERIFIED":
-                result = ranged[row["template"], row["matrix_field"]]
-                if result["status"] == "PASS":
+                result = ranged.get(key, {})
+                if key in checked_ranged:
                     status, evidence_link = "PASS_CONTROLLED_NATIVE_LUA", "ranged/" + result["evidence"]
-                elif result["status"] == "NOT_APPLICABLE" and result["evidence"] in verified:
+                elif result.get("status") == "NOT_APPLICABLE" and (*key, result["evidence"]) in verified:
                     status, evidence_link = "NOT_APPLICABLE", "ranged/NATIVE_BRANCH_SCOPE_143.csv#" + result["evidence"]
-                detail = result["detail"]
+                elif result.get("status") in {"FAIL", "ERROR", "PARTIAL", "NOT_ATTEMPTED"}:
+                    status = result["status"]
+                    evidence_link = "ranged/" + result["evidence"] if result.get("evidence") else ""
+                detail = result.get("detail", "No result for the required field")
+            if status == "NOT_APPLICABLE":
+                proven_fields.add((*key, evidence_link))
             updated.append(dict(template=row["template"], matrix_field=row["matrix_field"], B17_status=old,
                                 status=status, evidence=evidence_link, detail=detail))
         write_rows(evidence / filename, updated)
         matrices[scope_name] = updated
+        matrix_proofs[scope_name] = proven_fields
 
     pending = json.loads((evidence / "PENDING_SCOPE_143.json").read_text())
     benchmarks, measurements, equal = benchmark_scores(evidence, suite_root)
@@ -208,7 +289,7 @@ def main():
                  else "native_projection/specialized/test_native_ranged143.lua")
         key = suite, row["scenario_id"]
         result = b.get(key, {})
-        staff.append(dict(template=row["template"], scenario=row["scenario"], scenario_id=key[1], B17_status=row["status"],
+        staff.append(dict(template=row["template"], scenario=row["scenario"], suite=key[0], scenario_id=key[1], B17_status=row["status"],
                           status=current(key), detail=result.get("detail", "Matching native fixture pending"),
                           evidence="direct_b18/" + result["stdout"] if result else ""))
     write_rows(evidence / "STAFF_ADAPTIVE_CHARGE_143.csv", staff)
@@ -218,12 +299,13 @@ def main():
         return scope(len(ids), sum(current(key) == "PASS" for key in ids), "fresh cases")
 
     def matrix(name):
-        observed = matrices[name]
-        return scope(len(observed), sum(row["status"] != "NOT_VERIFIED" for row in observed), "resolved fields")
+        observed = matrix_field_scope(required_matrices[name], matrices[name], matrix_proofs[name])
+        return scope_status(observed), f"{observed['resolved']}/{observed['required']} resolved fields"
 
-    camera = {key[1] for key in b if "full_native_camera_" in key[1]}
+    camera = {key[1] for key in historical if "full_native_camera_" in key[1]}
     all_camera = camera | set(pending["camera"])
-    accepted_camera = {key[1] for key in b if "full_native_camera_" in key[1] and current(key) == "PASS"}
+    camera_cases = [("camera_generation18.lua" if name.endswith("_native_generation") else "test_production143.lua", name)
+                    for name in sorted(all_camera)]
     comparable = sum(row["status"] == "PASS" for row in benchmarks)
     owner_names = {"melee_nearer_target_during_commitment", "melee_bounded_candidate_pool_keeps_exact_owner",
                    "ranged_full_native_camera_60_135"}
@@ -234,7 +316,7 @@ def main():
         "determinism": scope(len(d18), sum(row["status"] == "PASS" for row in d18), "determinism variants", any(row["status"] == "FAIL" for row in d18)),
         "melee_local_360": prior_cases(lambda row: row["scenario_id"].startswith("melee_azimuth_")),
         "ranged_local_360": prior_cases(lambda row: row["scenario_id"].startswith("ranged_sensor_azimuth_")),
-        "complete_360_camera_native_handoff": scope(len(all_camera), len(accepted_camera), "camera cases"),
+        "complete_360_camera_native_handoff": observed_scope(camera_cases, b, "camera cases"),
         "common_target_owner": prior_cases(lambda row: row["scenario_id"].startswith("common_target_owner_") or row["scenario_id"] in owner_names),
         "ranged_confirmed_auto_primary_conflict": prior_cases(lambda row: row["scenario_id"] == "ranged_controller_confirmed_auto_primary_conflict"),
         "native_melee_matrix": matrix("MELEE"),
@@ -251,25 +333,48 @@ def main():
         "paired_existing_benchmarks": scope(len(benchmarks), comparable, f"comparable categories ({measurements} retained measurements)"),
     }
     staff_pass = sum(row["status"] == "PASS" for row in staff)
-    waits = [key for key in b if key[1].endswith("_offensive_wait16")]
-    wait_pass = sum(current(key) == "PASS" for key in waits)
     fg = b.get(("test_fg16.lua", "fg18_native_overhand_camera_cancel"), {})
-    fg_routes = len(pending["fg"])
-    # These scopes include additional requirements beyond the historical case
-    # list. Presence of an old PASS round cannot resolve a missing required case.
-    gate["all_executed_candidate_cases"] = ("PARTIAL" if fg.get("status") == "PASS" else "NOT RUN",
-        f"{len(unresolved)} previous canonical cases still unresolved; {fg_routes} F/G route rows without full execution")
-    gate["melee_competing_primary_admission"] = ("PARTIAL" if wait_pass else "NOT RUN",
-        f"{wait_pass}/{len(waits)} offensive waits; complete per-template competing-primary lifecycle pending")
-    gate["ranged_initial_primary_and_all_other_modes"] = ("PARTIAL" if staff_pass else "NOT RUN",
-        f"{staff_pass}/{len(staff)} adaptive Staff cases; complete per-template manual fallback and commitment coverage pending")
-    special = prior_cases(lambda row: row["scenario_id"].startswith(("guard_native_", "special_native_")))
-    gate["guard_and_special_full_lifecycle"] = (
-        "PARTIAL" if pending["finish"] or pending["dodge"] else special[0],
-        special[1] + f"; {len(pending['finish'])} finish and {len(pending['dodge'])} dodge handoffs still outstanding")
-    gate["all_requested_benchmarks"] = (
-        "PARTIAL" if benchmarks else "NOT RUN",
-        f"{comparable}/{len(benchmarks)} comparable categories; {equal} controlled equal-work measurements; full requested profiling pending")
+    fg_required = [("test_fg16.lua", f"fg18_full_{row['class']}_{row['slot']}_{row['ability']}")
+                   for row in pending["fg"]]
+    fg_status = observed_scope(fg_required, b, "full F/G route cases")
+    canonical = [case_key(row) for row in pending["canonical"]]
+    gate["all_executed_candidate_cases"] = observed_scope(
+        canonical + fg_required, b, "required canonical and full F/G route cases")
+
+    melee_templates = sorted({key[0] for key in required_matrices["MELEE"]})
+    melee = [("test143.lua", f"native_matrix_melee_{template}_offensive_wait16") for template in melee_templates]
+    melee += [("test143.lua", f"native_matrix_melee_{template}_input_{boundary}")
+              for template in melee_templates for boundary in ("owned_windup", "manual_fallback", "generation", "equipment")]
+    gate["melee_competing_primary_admission"] = observed_scope(melee, b, "melee input boundaries")
+
+    ranged_templates = sorted({key[0] for key in required_matrices["RANGED"]
+                               if key[0] != "missile_launcher" or not proven_slot})
+    ranged_input = [("test_production143.lua", f"native_matrix_ranged_{template}_input_{boundary}")
+                    for template in ranged_templates for boundary in ("competing_primary", "manual_fallback", "generation", "equipment")]
+    staff_by_key = {(row["suite"], row["scenario_id"]): row for row in staff}
+    input_scope = ranged_input + list(staff_by_key)
+
+    def complete_input(key, row):
+        item = staff_by_key.get(key)
+        if item and item["scenario"] == "manual_override":
+            return "equipment_switch=OBSERVED" in row["detail"] and "independent_native_ack=true" in row["detail"]
+        return True
+
+    gate["ranged_initial_primary_and_all_other_modes"] = observed_scope(
+        input_scope, b, "ranged input and adaptive Staff cases", complete_input)
+    special = [key for key, row in historical.items() if row["scenario_id"].startswith(("guard_native_", "special_native_"))]
+    for owner in ("finish", "dodge"):
+        special.extend(("test143.lua", f"{owner}_cross_owner_{case.removeprefix('UNEXECUTED_SCOPE_')}")
+                       for case in pending[owner])
+    gate["guard_and_special_full_lifecycle"] = observed_scope(special, b, "guard, special and cross-owner cases")
+    prof_status, prof_detail = profiling_coverage(pending["profiling"], evidence / "profile")
+    bench_status, bench_detail = gate["paired_existing_benchmarks"]
+    equal_required = 4 * 5 * 2
+    equal_status, equal_detail = scope(equal_required, min(equal, equal_required), "controlled equal-work measurements")
+    gate_status = ("PASS" if (bench_status, prof_status, equal_status) == ("PASS", "PASS", "PASS")
+                   else "PARTIAL" if any(status in {"PASS", "PARTIAL"} for status in (bench_status, prof_status, equal_status))
+                   else "NOT RUN")
+    gate["all_requested_benchmarks"] = (gate_status, "; ".join((bench_detail, prof_detail, equal_detail)))
 
     gate_rows = []
     for row in rows(history, "RELEASE_GATE_143.csv"):
@@ -288,7 +393,7 @@ def main():
                    source_absence_proofs=len(verified), matrices={k: matrix(k)[1] for k in matrices},
                    ranged_pending_status=dict(collections.Counter(row["status"] for row in ranged.values())),
                    staff_pass=staff_pass, staff_required=len(staff), fg_controlled=fg.get("status", "NOT RUN"),
-                   fg_complete=0, fg_required=fg_routes, benchmark_measurements=measurements, benchmark_equivalent=comparable,
+                   fg_coverage=fg_status[1], benchmark_measurements=measurements, benchmark_equivalent=comparable,
                    controlled_equal_work=equal, smm_pass=sum(row["status"] == "PASS" for row in s18),
                    smm_replays=sum(row["status"] == "PASS" and row["scenario_id"].startswith(("trace_", "party_trace_"))
                                    for row in s18), determinism_pass=sum(row["status"] == "PASS" for row in d18),

@@ -30,6 +30,26 @@ CHANGED_SCOPES = (
     ("SmartCombatCore", ("offensive_wait", "primary_conflict", "native_generation", "guard_native")),
     ("SmartDefense", ("guard_native", "defense_owner", "dodge_owner")),
 )
+# Representative dependent scenarios for shared harness changes. This keeps
+# DEVELOPMENT regression focused while exercising the changed boundary.
+HARNESS_SCOPES = (
+    ("test_fg16.lua", "fg18_*"),
+    ("test_native_ranged143.lua", "autogun_p1_m1__responsive_initial_conflict"),
+    ("test_native_ranged143.lua", "lasgun_p2_m1__charge_release_conflict"),
+    ("native_projection/specialized/test_native_ranged143.lua", "forcestaff_p3_m1__specialized_adaptive_repeated_cycles"),
+    ("native_projection/specialized/test_native_ranged143.lua", "forcestaff_p2_m1__specialized_adaptive_native_rejection"),
+    ("camera_generation18.lua", "*_full_native_camera_native_generation"),
+    ("staff_override18.lua", "*__specialized_adaptive_manual_override"),
+    ("test_production143.lua", "ranged_controller_confirmed_auto_primary_conflict"),
+    ("test143.lua", "native_matrix_melee_combataxe_p1_m3_offensive_wait16"),
+    ("test141.lua", "same_unit_new_attack_reservation"),
+)
+HARNESS_COMMON = {
+    "direct.py", "run_offline.py", "native_bootstrap.lua", "input_handler_settings.lua",
+    "lua_runner.c", "native_template_registry.lua", "native_inventory.py", "ranged_scope18.py",
+    "release_gate143.py", "paired_b18.py", "lua54.py", "B16_EXPECTED_CASES_143.json",
+}
+
 SMOKE = (
     ("test_fg16.lua", "fg16_previous_weapon_cancel"),
     ("test_fg16.lua", "fg18_native_overhand_camera_cancel"),
@@ -90,15 +110,34 @@ def matching(args, suite, scenario, *, field=None, template=None):
 
 def changed_scopes(baseline_ref):
     changed = subprocess.check_output(
-        ["git", "-C", str(REPO), "diff", "--name-only", baseline_ref, "--", "install", "validation/harness"],
+        ["git", "-C", str(REPO), "diff", "--name-only", baseline_ref, "--", "install", "validation/harness", "validation/validate.py"],
         text=True,
     ).splitlines()
     untracked = subprocess.check_output(
         ["git", "-C", str(REPO), "ls-files", "--others", "--exclude-standard", "--",
-         "install", "validation/harness"], text=True,
+         "install", "validation/harness", "validation/validate.py"], text=True,
     ).splitlines()
-    return {pattern for path in changed + untracked for name, patterns in CHANGED_SCOPES
-            if f"/{name}/" in path for pattern in patterns}
+    paths = changed + untracked
+    production = {pattern for path in paths for name, patterns in CHANGED_SCOPES
+                  if f"/{name}/" in path for pattern in patterns}
+    harness = {path.removeprefix("validation/harness/") for path in paths if path.startswith("validation/harness/")}
+    dependent = {(suite, case) for suite, case in HARNESS_SCOPES if suite in harness}
+    if "real_planner_fixture.lua" in harness or "test143.lua" in harness:
+        dependent.update((suite, case) for suite, case in HARNESS_SCOPES if suite == "camera_generation18.lua")
+    if "test_native_ranged143.lua" in harness or "test_production143.lua" in harness:
+        dependent.add(("camera_generation18.lua", "ranged_full_native_camera_native_generation"))
+    if "native_projection/specialized/test_native_ranged143.lua" in harness:
+        dependent.update((suite, case) for suite, case in HARNESS_SCOPES if suite == "staff_override18.lua")
+    if HARNESS_COMMON & harness or "validation/validate.py" in paths:
+        dependent.update(SMOKE)
+        dependent.update((suite, case) for suite, case in HARNESS_SCOPES if suite in {
+            "test_native_ranged143.lua", "camera_generation18.lua", "native_projection/specialized/test_native_ranged143.lua"
+        })
+    # Explicit selection is required for otherwise unclassified fixture changes.
+    unclassified = harness - HARNESS_COMMON - {suite for suite, _ in HARNESS_SCOPES} - {"real_planner_fixture.lua"}
+    if unclassified:
+        raise ValueError(f"Select the dependent cases for changed harness files: {', '.join(sorted(unclassified))}")
+    return production, dependent
 
 
 def select(args, cases):
@@ -106,10 +145,11 @@ def select(args, cases):
         by_key = {case.key: case for case in cases}
         cases = [by_key[key] for key in SMOKE]
     if args.mode == "regression" and not has_filters(args):
-        patterns = changed_scopes(args.baseline_ref)
-        if not patterns:
-            raise ValueError("No matching production diff. Select dependent cases explicitly.")
-        return [case for case in cases if any(p in case.scenario for p in patterns)]
+        patterns, dependent = changed_scopes(args.baseline_ref)
+        if not patterns and not dependent:
+            raise ValueError("No matching production or harness diff. Select dependent cases explicitly.")
+        return [case for case in cases if any(p in case.scenario for p in patterns)
+                or any(case.suite == suite and fnmatchcase(case.scenario, pattern) for suite, pattern in dependent)]
     if args.mode == "matrix" and args.matrix == "melee":
         cases = [case for case in cases if case.scenario.startswith("native_matrix_melee_")]
     selection = [case for case in cases if matching(args, case.suite, case.scenario)]

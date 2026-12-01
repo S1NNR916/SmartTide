@@ -44,3 +44,10 @@
 
 - The camera fixture now waits for an exact native windup witness before stopping the action through the pinned ActionHandler. It verifies clean settlement and a different acknowledged generation with a native sweep terminal.
 - Melee native generation is resolved. Defense-owner and weapon-switch handoffs remain open for both weapon families. [Recovered targeted results](evidence_b18/development_melee_camera/).
+
+## Gate and dependency selection checkpoint
+
+- Matrix completion uses the pinned template/field inventory. It accepts a matching executed outcome or an exact field-specific absence certificate. Incomplete, erroneous, duplicate and unproven rows cannot make a field pass.
+- The package evaluates F/G, input, guard/special, cross-owner, camera and available instrumented profiling evidence against explicit required identities. Empty scopes stay open. The controlled Staff override rows cannot certify equipment handoff.
+- Shared fixture or runner changes now select representative dependent scenarios in focused regression. The selection includes related camera and Staff adapters and requires explicit filters for unclassified fixture changes.
+- [Gate self-tests and selected dependencies](evidence_b18/development_gate/). The full package path remains deferred.
