@@ -1,0 +1,1 @@
+CONTROLLER|plasmagun_p1_m1|specialized_empty_ammo|PASS|route_controller=SmartPlasmaController; clip=0->0; reserve=0; shot_context=nil; ack=0; terminal=nil; emissions=0; direct_denied=true; brace_denied=true; quiet=true

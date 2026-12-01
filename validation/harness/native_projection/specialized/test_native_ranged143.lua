@@ -216,8 +216,17 @@ local function controller_fixture(template,name)
  local cend=assert(handler_data_source:find('\n}',assert(handler_data_source:find('weapon_action_data.conditional_state_functions',cstart,true)),true))
  local reload_path='scripts/extension_systems/weapon/utilities/reload_states'
  local ok_reload,reload=pcall(nreq,reload_path);if ok_reload then data_env.ReloadStates=reload end
+ if template.reload_template then
+  assert(ok_reload,reload)
+  reload.reset(template.reload_template,slot)
+  Managers.state.game_mode={infinite_ammo_reserve=function()return false end}
+  local a=assert(handler_data_source:find('local function _get_toggle_special_total_time',1,true))
+  local block=projection_table('action_kind_total_time_funcs')
+  local b=assert(handler_data_source:find(block,1,true))
+  assert(load(handler_data_source:sub(a,b-1)..block,'@native-kind-total-times','t',data_env))()
+ end
  assert(load(handler_data_source:sub(cstart,cend+1),'@native-conditional-inputs','t',data_env))()
- h=setmetatable({_unit=player,_registered_components={},_unit_data_extension=ude,_inventory_component=inv,_action_kind_condition_funcs=hd.action_kind_condition_funcs,_action_kind_total_time_funcs={},_action_kinds_with_inverted_timescale=hd.action_kinds_with_inverted_timescale,_conditional_state_functions=hd.conditional_state_functions,_sprint_character_state_component=sprint,_lunge_character_state_component={is_lunging=false},_exploding_character_state_component={is_exploding=false},_action_module_target_finder_component=components.action_module_target_finder,_visual_loadout_extension=visual,_buff_extension=buff,_action_input_extension={set_active_slot=noop}},{__index=handler_class})
+ h=setmetatable({_unit=player,_registered_components={},_unit_data_extension=ude,_inventory_component=inv,_action_kind_condition_funcs=hd.action_kind_condition_funcs,_action_kind_total_time_funcs=hd.action_kind_total_time_funcs or {},_action_kinds_with_inverted_timescale=hd.action_kinds_with_inverted_timescale,_conditional_state_functions=hd.conditional_state_functions,_sprint_character_state_component=sprint,_lunge_character_state_component={is_lunging=false},_exploding_character_state_component={is_exploding=false},_action_module_target_finder_component=components.action_module_target_finder,_visual_loadout_extension=visual,_buff_extension=buff,_action_input_extension={set_active_slot=noop}},{__index=handler_class})
  visual.current_wielded_slot_scripts=noop
  h:add_component('weapon_action');h:set_active_template('weapon_action',name,'slot_secondary')
  parser=setmetatable({},{__index=parser_class});parser:init(player,'weapon_action',wa,{action_input_type='weapon',templates={[name]=template}},1);parser:set_active_slot('slot_secondary')
@@ -285,6 +294,13 @@ local function controller_fixture(template,name)
   extract('scripts/extension_systems/weapon/actions/action_trigger_explosion.lua','ActionExplosion',{'start','_explode','finish'},setmetatable({ActionExplosion=ExplosionAction,Explosion=boundary,AttackSettings={attack_types={explosion='explosion'}},DEFAULT_POWER_LEVEL=1},{__index=_G}))
  end
  data_env.Overheat=Overheat;data_env.WarpCharge=WarpCharge
+ local ReloadState
+ if template.reload_template then
+  ReloadState={super={start=noop,finish=noop}}
+  extract('scripts/extension_systems/weapon/actions/action_reload_state.lua','ActionReloadState',
+   {'start','fixed_update','_start_reload_state','finish','_update_functionality','_handle_state_transition'},
+   setmetatable({ActionReloadState=ReloadState,ReloadStates=reload,Overheat=Overheat,buff_proc_events={}},{__index=_G}))
+ end
  local VentWarp={super={start=noop}};local VentHeat={super={start=noop}}
  extract('scripts/extension_systems/weapon/actions/action_vent_warp_charge.lua','ActionVentWarpCharge',{'start','fixed_update','finish','running_action_state'},setmetatable({ActionVentWarpCharge=VentWarp,WarpCharge=WarpCharge,vo_threshold=.8,special_rules=deps['scripts/settings/ability/special_rules_settings'].special_rules},{__index=_G}))
  extract('scripts/extension_systems/weapon/actions/action_vent_overheat.lua','ActionVentOverheat',{'start','fixed_update','finish','running_action_state','_deal_damage'},setmetatable({ActionVentOverheat=VentHeat,Overheat=Overheat},{__index=_G}))
@@ -434,6 +450,12 @@ local function controller_fixture(template,name)
    o._player=player_obj;o._vent_fx_source_name='controlled_cosmetic_boundary'
    if a.kind=='vent_overheat' and a.venting_fx and a.venting_fx.looping_vfx_alias then components[a.venting_fx.looping_vfx_alias]={spawner_name='n/a'} end
   end
+  if a.kind=='reload_state' and ReloadState then
+   setmetatable(o,{__index=ReloadState})
+   o._action_reload_component={}
+   o._animation_extension={anim_event_1p=noop}
+   o._dialogue_input={get_event_data_payload=noop,trigger_dialogue_event=noop}
+  end
   if a.kind=='overload_charge' or a.kind=='overload_charge_target_finder' or (blast_scope and a.kind=='overload_charge_position_finder') then
    local m=a.overload_module_class_name=='overheat' and heatmodule or a.overload_module_class_name=='warp_charge' and warpmodule
    if m then o._overload_module=setmetatable({},{__index=m});o._overload_module:init(false,player,a,slot) end
@@ -465,6 +487,7 @@ local function controller_fixture(template,name)
    elseif a.kind=='flamer_gas' and name=='forcestaff_p2_m1' then Flame.start(self,settings,tt,scale,params);started[#started].stream_start17=charge.charge_level
    elseif a.kind=='vent_warp_charge' then VentWarp.start(self,settings,tt,scale,params)
    elseif a.kind=='vent_overheat' then VentHeat.start(self,settings,tt,scale,params)
+   elseif a.kind=='reload_state' and ReloadState then ReloadState.start(self,settings,tt,scale,params)
    elseif a.kind=='charge_ammo' then ChargeAmmo.start(self,settings,tt,scale,params)
    elseif a.kind=='overload_charge_target_finder' then OverloadTargetFinder.start(self,settings,tt,scale,params)
    elseif a.kind=='overload_charge' then Overload.start(self,settings,tt,scale,params)
@@ -484,6 +507,7 @@ local function controller_fixture(template,name)
    elseif a.kind=='flamer_gas' and name=='forcestaff_p2_m1' then return Flame.fixed_update(self,dt0,tt,elapsed,fr)
    elseif a.kind=='vent_warp_charge' then return VentWarp.fixed_update(self,dt0,tt,elapsed)
    elseif a.kind=='vent_overheat' then return VentHeat.fixed_update(self,dt0,tt,elapsed,fr)
+   elseif a.kind=='reload_state' and ReloadState then return ReloadState.fixed_update(self,dt0,tt,elapsed,fr)
    elseif a.kind=='charge_ammo' or a.kind=='charge' then return Charge.fixed_update(self,dt0,tt,elapsed,fr)
    elseif a.kind=='overload_charge_target_finder' then return OverloadTargetFinder.fixed_update(self,dt0,tt,elapsed,fr)
    elseif a.kind=='overload_charge' then return Overload.fixed_update(self,dt0,tt,elapsed,fr)
@@ -499,6 +523,7 @@ local function controller_fixture(template,name)
    elseif a.kind=='flamer_gas' and name=='forcestaff_p2_m1' then for i=#started,1,-1 do if started[i].action==an and started[i].context==wa.action_context_id then started[i].stream_residual17=charge.charge_level;break end end;Flame.finish(self,reason,d,tt,elapsed)
    elseif a.kind=='vent_warp_charge' then VentWarp.finish(self,reason,d,tt,elapsed)
    elseif a.kind=='vent_overheat' then VentHeat.finish(self,reason,d,tt,elapsed)
+   elseif a.kind=='reload_state' and ReloadState then ReloadState.finish(self,reason,d,tt,elapsed)
    elseif a.kind=='charge_ammo' or a.kind=='charge' then Charge.finish(self,reason,d,tt,elapsed) elseif a.kind=='overload_charge_target_finder' then OverloadTargetFinder.finish(self,reason,d,tt,elapsed,a) elseif a.kind=='overload_charge' then Overload.finish(self,reason,d,tt,elapsed) elseif a.kind=='spawn_projectile' then Spawn.finish(self,reason,d,tt,elapsed) end
   end
   if lightning_scope and a.kind=='chain_lightning' then
@@ -864,12 +889,80 @@ local function run_specialized_case(tpl,name,scenario)
   else f.slot.overheat_current_percentage=math.min(.25,tpl.overheat_configuration.thresholds.low*.5) end
   return native_vent(tpl,f,mode)
  end
+ if scenario=='reload_lifecycle' and mode=='plasma' then
+  local action=assert(tpl.actions.action_reload)
+  local raw=assert(tpl.action_inputs[action.start_input].input_sequence[1].input)
+  local function ammo()return f.Ammo.current_ammo_in_clips(f.slot)end
+  f.Ammo.set_current_ammo_in_clips(f.slot,4)
+  f.slot.current_ammunition_reserve=9
+  f:set_ray(false)
+  local legal=f.ext:action_input_is_currently_valid('weapon_action',action.start_input,raw,f.now())
+  local _,final=f:full_tick({[raw]=true})
+  local entered=f.started[#f.started]
+  if not legal or not final[raw] or not entered or entered.action~='action_reload' or entered.raw~=raw then
+   return nil,'physical plasma reload did not enter the native reload action'
+  end
+  local terminal,removed=nil,false
+  for _=1,720 do
+   f:full_tick({})
+   removed=removed or ammo()==0 and f.slot.current_ammunition_reserve==13
+   for _,event in ipairs(f.finished)do
+    if event.context==entered.context and event.start==entered.t and event.action==entered.action then terminal=event end
+   end
+   if terminal and f.wa.current_action_name=='none' then break end
+  end
+  return terminal~=nil and terminal.reason=='action_complete' and f.wa.current_action_name=='none'
+   and removed and ammo()==13 and f.slot.current_ammunition_reserve==0 and f.slot.overheat_current_percentage==0
+   and f.shots()==0 and not rt.pending,
+   'action='..entered.action..'; native_context='..entered.context..'; removed='..tostring(removed)
+   ..'; clip=4->'..ammo()..'; reserve=9->'..f.slot.current_ammunition_reserve..'; heat=.1->'..f.slot.overheat_current_percentage
+   ..'; terminal='..tostring(terminal and terminal.reason)..'; emissions='..f.shots()
+ end
  local function find(f,n,seen)
   if type(f)~='function' or seen[f] then return end;seen[f]=true
   for i=1,100 do local k,v=debug.getupvalue(f,i);if not k then break end;if k==n then return v end;if k~='_ENV' then local x=find(v,n,seen);if x then return x end end end
  end
  local ctrl=find(f.shared._inject_fire,mode=='staff' and 'staff69' or 'plasma114',{})
  assert(ctrl,"missing actual controller")
+ if (scenario=='empty_ammo' or scenario=='resource_depletion') and mode=='plasma' then
+  local initial=scenario=='resource_depletion' and assert(tpl.actions.action_shoot.ammunition_usage_min) or 0
+  local function ammo()return f.Ammo.current_ammo_in_clips(f.slot)end
+  f.Ammo.set_current_ammo_in_clips(f.slot,initial)
+  f.slot.current_ammunition_reserve=0
+  local shot,terminal
+  if initial>0 then
+   for _=1,240 do
+    f:full_tick({})
+    for _,event in ipairs(f.started)do if event.action=='action_shoot' then shot=shot or event end end
+    for _,event in ipairs(f.finished)do
+     if shot and event.context==shot.context and event.start==shot.t and event.action==shot.action then terminal=event end
+    end
+    if terminal and not ctrl.primary_pending then break end
+   end
+   if not shot or not terminal or (ctrl.primary_ack or 0)~=1 or f.shots()~=1 or ammo()~=0 then
+    return false,'last native plasma shot not settled; ammo='..ammo()..'; ack='..tostring(ctrl.primary_ack)..'; emissions='..f.shots()
+   end
+  end
+  local direct,brace=tpl.actions.action_charge_direct,tpl.actions.action_charge
+  local function denied(action)
+   local raw=tpl.action_inputs[action.start_input].input_sequence[1].input
+   return f.ext:action_input_is_currently_valid('weapon_action',action.start_input,raw,f.now())==false
+  end
+  local prior_starts,prior_shots=#f.started,f.shots()
+  local quiet=true
+  for _=1,150 do
+   local _,final=f:full_tick({})
+   quiet=quiet and not final.action_one_pressed and not final.action_one_hold and not final.action_one_release
+    and not final.action_two_hold and not ctrl.primary_pending and not rt.pending
+  end
+  local direct_denied,brace_denied=denied(direct),denied(brace)
+  return quiet and direct_denied and brace_denied and #f.started==prior_starts and f.shots()==prior_shots
+   and f.wa.current_action_name=='none' and ammo()==0 and f.slot.current_ammunition_reserve==0,
+   'route_controller=SmartPlasmaController; clip='..initial..'->'..ammo()..'; reserve=0'
+   ..'; shot_context='..tostring(shot and shot.context)..'; ack='..tostring(ctrl.primary_ack)
+   ..'; terminal='..tostring(terminal and terminal.reason)..'; emissions='..f.shots()
+   ..'; direct_denied='..tostring(direct_denied)..'; brace_denied='..tostring(brace_denied)..'; quiet='..tostring(quiet)
+ end
  local owned=0;local tick=ctrl.tick
  ctrl.tick=function(self,...)local r=tick(self,...);if r then owned=owned+1 end;return r end
  if scenario=='adaptive_high_peril' then
@@ -1139,6 +1232,9 @@ local function run(name,entry)
    and not omitted:match('weapon_template%.actions[%[%.]'),'native action graph inside stat metadata')
   local merge=omitted:match('table%.add_missing%(weapon_template%.actions, BaseTemplateSettings%.actions%)')
   if merge then suffix='\n'..merge end;stop=stats
+ end
+ if arg[5]=='specialized_reload_lifecycle' and name:match('^plasmagun') then
+  suffix=suffix..'\n'..assert(full:match('(weapon_template%.reload_template = [^\r\n]+)'))
  end
  local template=assert(load(full:sub(1,stop-1)..suffix..'\nreturn weapon_template','@'..entry.source,'t',setmetatable({require=nreq},{__index=_G})))()
  template.name=name

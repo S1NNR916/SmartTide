@@ -1,0 +1,1 @@
+CONTROLLER|plasmagun_p1_m1|specialized_reload_lifecycle|PASS|action=action_reload; native_context=1; removed=true; clip=4->13; reserve=9->0; heat=.1->0; terminal=action_complete; emissions=0

@@ -81,3 +81,9 @@
 
 - Mapped the different-top-threat requirement to its existing `finish_secondary_melee_record` identity. The recovered raw result has one accepted finish and a completed native sweep with a distinct top-threat sensor record. The original source and harness hashes match the raw evidence. The finish execution remains scoped to the controlled threat fixture. [Recovered raw result](evidence_b18/direct_b18/logs/test143__finish_secondary_melee_record.stdout.txt).
 - After the melee camera handoff change, 942 Lua files compile and the four offline smoke cases pass. [Smoke results](evidence_b18/development_camera_smoke/).
+
+## Plasma resources and vent checkpoint
+
+- Both marks pass the physical native vent and reload lifecycles. The reload witnesses canister removal, reserve return, refill, heat clearing and the exact native terminal. The controlled vent observes heat falling to zero and subsequent legal primary admission.
+- Both marks expend the last three rounds in one acknowledged native shot. An independent empty-ammo case starts with no rounds. With an eligible target, neither condition produces unauthorized charge or fire and the native direct-charge and brace inputs both reject.
+- Eight ranged fields are resolved. Existing Plasma charged lifecycle and Inferno native rejection also pass in the shared fixture. [Focused matrix and dependent results](evidence_b18/development_plasma/).
