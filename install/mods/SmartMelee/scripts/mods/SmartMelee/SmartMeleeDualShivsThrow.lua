@@ -68,6 +68,8 @@ return function(shared)
         mod._shivs_anchor_yaw = nil
         mod._shivs_anchor_pitch = nil
         mod._shivs_anchor_unit = nil
+        mod._shivs_anchor_template = nil
+        mod._shivs_anchor_simulation = nil
     end
     function mod._shivs_note_physical_look(cache, lookup, index, now)
         if not lookup then return false end
@@ -95,17 +97,20 @@ return function(shared)
         return shooting and shooting.num_shots,shooting and shooting.shooting_end_time
     end
     local function throw_context(tx,ws)
-        return ws.action_name=="action_special_throw" and ws.action_used_input146=="weapon_extra_pressed"
+        local fixed=FixedFrame.get_latest_fixed_time()
+        return type(fixed)=="number" and ws.action_name=="action_special_throw"
+            and ws.action_used_input146=="weapon_extra_pressed"
             and type(ws.action_context_id146)=="number" and ws.action_context_id146~=tx.before_context
             and type(ws.action_start_t)=="number" and ws.action_start_t>=tx.fixed_press-.000001
-            and ws.action_start_t<=FixedFrame.get_latest_fixed_time()+.000001
+            and ws.action_start_t<=fixed+.000001
     end
     local function release_observed(tx,ws)
         if ws.action_context_id146~=tx.throw_context or ws.action_start_t~=tx.throw_start
             or ws.action_name~="action_special_throw" then return false end
         local count,t=shot_state(tx.player_unit)
-        return count==tx.shots_before+1 and type(t)=="number" and t>=tx.throw_start
-            and t<=FixedFrame.get_latest_fixed_time()+.000001
+        local fixed=FixedFrame.get_latest_fixed_time()
+        return type(fixed)=="number" and count==tx.shots_before+1 and type(t)=="number"
+            and t>=tx.throw_start and t<=fixed+.000001
     end
     local function mark_cooldown(now, seconds)
         mod._shivs_next_t = math.max(tonumber(mod._shivs_next_t) or 0, now + (seconds or Rules.COOLDOWN))
@@ -224,7 +229,8 @@ return function(shared)
         return nil
     end
     local function can_start(now, ctx, ws)
-        if not enabled() or busy() or now < (mod._shivs_next_t or 0)
+        if not ctx or not ctx.unit or not ws or ws.clock_generation==nil or ws.action_simulation_generation==nil
+            or not enabled() or busy() or now < (mod._shivs_next_t or 0)
             or now - (mod._shivs_last_look_t or -100) <= CFG_SHIVS.RECENT_LOOK then return nil end
         local action, charges = native(ws)
         if not action or not safe_chain(ws, now) then return nil end
@@ -298,9 +304,10 @@ return function(shared)
                 elseif now > tx.injected_t + CFG_SHIVS.ACK_TIMEOUT then
                     mod._shivs_cancel("native-no-ack", false, now)
                     return false
+                else
+                    suppress_lmb(cache, lookup, index)
+                    return true
                 end
-                suppress_lmb(cache, lookup, index)
-                return true
             end
             if tx.stage == "await_fire" then
                 if ws.action_name~="action_special_throw" or ws.action_context_id146~=tx.throw_context
@@ -360,18 +367,18 @@ return function(shared)
             mod._shivs_cancel("no-orientation", true, now)
             return
         end
+        local ctx = _local_player_ctx()
+        local ws = ctx and _weapon_state(ctx) or nil
         if tx.stage == "restore" then
             if now < (tx.restore_t or 0) then return end
             if tx.restore and tx.saved_yaw ~= nil and tx.seq == look_seq()
-                and mod._active and not busy() then
+                and mod._active and same_weapon(tx, ctx, ws) and not busy() then
                 o.yaw, o.pitch = tx.saved_yaw, tx.saved_pitch
                 mod:info("SMARTMELEE SHIVS camera restored angle=%.2f", math.deg(tx.angle or 0))
             end
             mod._shivs_tx = nil
             return
         end
-        local ctx = _local_player_ctx()
-        local ws = ctx and _weapon_state(ctx) or nil
         if not enabled() or not same_weapon(tx, ctx, ws) or busy() or tx.seq ~= look_seq() then
             mod._shivs_cancel("view-preempted", false, now)
             return
@@ -397,7 +404,8 @@ return function(shared)
                 return
             end
             -- Anchor belongs to THIS player/weapon and survives repeated micro corrections.
-            if mod._shivs_anchor_unit ~= ctx.unit then clear_anchor() end
+            if mod._shivs_anchor_unit ~= ctx.unit or mod._shivs_anchor_template~=ws.template
+                or mod._shivs_anchor_simulation~=ws.action_simulation_generation then clear_anchor() end
             local allow, restore, delta = Rules.camera_policy(o.yaw, o.pitch, yaw, pitch,
                 mod._shivs_anchor_yaw, mod._shivs_anchor_pitch)
             if not allow then
@@ -412,6 +420,8 @@ return function(shared)
             if not restore and mod._shivs_anchor_yaw == nil then
                 mod._shivs_anchor_yaw, mod._shivs_anchor_pitch = tx.saved_yaw, tx.saved_pitch
                 mod._shivs_anchor_unit = ctx.unit
+                mod._shivs_anchor_template = ws.template
+                mod._shivs_anchor_simulation = ws.action_simulation_generation
             end
             tx.stage, tx.snapped_t, tx.aim_confirmed = "aimed", now, false
             return

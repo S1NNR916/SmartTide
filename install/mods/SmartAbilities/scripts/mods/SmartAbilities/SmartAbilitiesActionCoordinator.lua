@@ -551,6 +551,15 @@ function M.install(mod, h)
             downed_allies = {}, penance_claw_chain_deadline = mod._sa_claw_chain_until or 0,
             tti = math.huge, backoff = mod._sa_backoff,
         }
+        local melee=mod._sms
+        if not mod._sa_tx and ctx.archetype=="zealot" and ws.melee and melee
+            and melee.native_melee_timing18 and melee.charge_phase139 and mod._smart_melee_charge_lock then
+            local _,_,remaining=melee.native_melee_timing18()
+            if finite(remaining) and remaining>.25 then
+                s.live_dash_speed_commitment18=melee.charge_phase139(mod._smart_melee_charge_lock,ctx,ws,t)
+                    =="EXISTING_COMMITMENT"
+            end
+        end
         -- Read the current Mortis witness once per existing snapshot. Native
         -- resource/admission remains above; only legal candidate ordering uses it.
         local mortis31=type(get_mod)=='function' and get_mod('SmartMortis')

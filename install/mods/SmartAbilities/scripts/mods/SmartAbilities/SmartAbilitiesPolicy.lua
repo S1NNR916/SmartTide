@@ -1247,6 +1247,9 @@ local function candidate(s, id, a, def, opts)
             reason, score = "rage-sustained-melee", 69 + near.high
         end
     elseif def.kind == "target_dash" or def.kind == "ogryn_charge" then
+        if def.kind=="target_dash" and s.live_dash_speed_commitment18 and not rescue and not s.ally_danger then
+            return nil,"current-melee-commitment-uses-native-dash-effect"
+        end
         -- The FULL native NavMesh lunge corridor is still checked immediately
         -- before input. Holding W is not necessary for a directional native F.
         if (not opportunity54(def) and num(s.forward_move,0)<.4) or tough<.15 then
