@@ -500,9 +500,10 @@ return function(shared)
                 template_ref=tx.template_ref,template_name=tx.template_name,
                 slot=tx.slot,epoch=tx.epoch,keys=pending}
         end
-        trace_native_chain146('CANCELLED',tx,ws,now or tx.last_seen_t or tx.started_at,
+        local handoff=reason=='native-continuation-admitted18'
+        trace_native_chain146(handoff and 'RECOVERY_HANDOFF' or 'CANCELLED',tx,ws,now or tx.last_seen_t or tx.started_at,
             tx.path and tx.path[math.min(tx.step or 1,#tx.path)],reason)
-        local stage=reason=='complete' and 'CHAIN_RECOVERY_OBSERVED'
+        local stage=handoff and 'CHAIN_RECOVERY_HANDOFF' or reason=='complete' and 'CHAIN_RECOVERY_OBSERVED'
             or reason=='timeout' and 'CHAIN_TIMEOUT' or 'CHAIN_CANCELLED'
         mod._sms.special_event146(stage,ws,now or tx.last_seen_t or tx.started_at,tx.goal)
         mod._smart_melee_chain_last146={stage=stage,goal=tx.goal,
@@ -751,6 +752,51 @@ return function(shared)
             and component.start_t>r.pre_start and r.native_raw_inputs_next13[component.used_input]==true
             and mod._sms.fresh_context_r6 and mod._sms.fresh_context_r6(r.pre_context,component.action_context_id)
     end
+    function mod._sms.trigger_chain_owned18(ctx,ws,now)
+        local tx=mod._smart_melee_chain_tx146
+        if not tx or tx.trigger_owned~=true or not route_scope139(tx,ctx,ws,now)
+            or HEALTH_ALIVE and HEALTH_ALIVE[tx.target]==false then return nil end
+        if tx.phase=='AWAIT_START' then
+            local receipt=tx.step_receipt139
+            if not receipt or now>tx.step_deadline then return nil end
+            if route_start_matches139(tx,receipt,ws.action,now) then return tx end
+        elseif tx.phase=='RECOVERY' and ws.action_name~=tx.goal then return nil
+        elseif tx.phase=='READY' then
+            local step=tx.path[tx.step]
+            if step and step.release and step.auto_complete and tx.hold_step==tx.step
+                and ws.action_name==step.to and ws.action_start_t>tx.last_native_start
+                and mod._sms.fresh_context_r6(tx.context_id,ws.action_context_id146)
+                and (ws.action_used_input146==step.raw or ws.action_used_input146=='NO_RAW_INPUT') then return tx end
+        end
+        if ws.action_start_t==tx.last_native_start and ws.action_context_id146==tx.context_id then return tx end
+    end
+    function mod._sms.chain_recovery_handoff18(tx,ctx,ws,status,now)
+        if not tx or tx.phase~='RECOVERY' or tx.held_raw or tx.held_guard_raw or not status or status.unit~=tx.target
+            or ws.action_name~=tx.goal or ws.action_start_t~=tx.last_native_start
+            or ws.action_context_id146~=tx.context_id or not route_scope139(tx,ctx,ws,now) then return false end
+        local timing=mod._sms.action_timing
+        local action=ws.template.actions[tx.goal]
+        local elapsed=timing and timing.native_elapsed21 and timing.native_elapsed21(ws,now)
+        if not action or action.kind~='sweep' or not elapsed or not timing.departure_ready
+            or not timing.departure_ready(action,nil,elapsed,ws.time_scale,nil,_fixed_step(),
+                timing.sweep_state143 and timing.sweep_state143(ws,ctx)) then return false end
+        local probe=mod._sms.legal_root_probe_next22 and mod._sms.legal_root_probe_next22(ws,ctx,now)
+        local fixed=timing.fixed_time(ws,now)
+        local distance=tonumber(status.distance)
+        if not probe or not fixed or not distance then return false end
+        for _,candidate in ipairs(probe.actions) do
+            local edge=candidate.edge
+            if not candidate.continuation_only22 and distance<=candidate.reach then
+                local key=edge.start_action and (edge.start_chain_key or 'start_attack') or candidate.parser_key
+                local valid,raw=timing.native_attack_protocol146(ws.template,key,ctx)
+                if valid==true and timing.native_admission146(ws,ctx,key,edge.start_action or candidate.action_name,fixed,raw)==true then
+                    mod._sms.cancel_native_chain146('native-continuation-admitted18',ws,now)
+                    return true
+                end
+            end
+        end
+        return false
+    end
     -- One observer and one receipt: use the existing ActionSweep hook's own
     -- native component, never promote a planner's expected destination.
     function mod._sms.route_sweep_intent139(tx,owner,component,template,now)
@@ -818,6 +864,10 @@ return function(shared)
             mod._sms.cancel_native_chain146('native-input-unavailable',ws,now,write)
             return false
         end
+        local trigger=mod._melee_trigger23
+        local admission=tx.trigger_owned and trigger and trigger.active
+        local competing_primary=admission and admission.primary143 and admission.commit_frame143==trigger.frame139
+            and admission.status.unit==tx.target and (admission.route141==tx or tx.started_at==now)
         if not ws or not ws.melee or not lifecycle_finite146(now)
             or now<tx.started_at or now>=tx.deadline
             or ws.template_name~=tx.template_name or ws.slot~=tx.slot
@@ -830,7 +880,7 @@ return function(shared)
             or not lifecycle_finite146(tonumber(status.distance))
             or tonumber(status.distance)<0
             or (type(tx.goal_reach)=='number' and tonumber(status.distance)>tx.goal_reach)
-            or mod._physical_lmb_held==true
+            or (mod._physical_lmb_held==true and not competing_primary)
             or (HEALTH_ALIVE and HEALTH_ALIVE[tx.target]==false) then
             local expired=lifecycle_finite146(now) and now>=tx.deadline
             mod._sms.cancel_native_chain146(expired and 'timeout' or 'owner-target-change',ws,now,write)

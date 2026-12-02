@@ -429,6 +429,7 @@ return function(shared)
         if phase=='INPUT_RELINQUISHED' or phase=='OBSERVATION_ONLY' or phase=='INPUT_NOT_ADMITTED'
             or phase=='NATIVE_SCOPE_UNKNOWN' then return self:deny('existing-input-not-admitted') end
         local pending139=phase=='NATIVE_START_PENDING'
+        local route=mod._sms.trigger_chain_owned18 and mod._sms.trigger_chain_owned18(ctx,ws,now)
         local owned
         if primary then
             -- Never acquire an existing manual native action. Only a current
@@ -438,11 +439,9 @@ return function(shared)
                 return self:deny('primary-frame-unavailable143')
             end
             local action=shared._current_action_settings(ws)
-            local tx=mod._smart_melee_chain_tx146
             local telemetry=mod._sms.swing_telemetry
             owned=phase=='EXISTING_COMMITMENT' or pending139
-                or (tx and tx.trigger_owned==true and tx.template_ref==ws.template
-                    and tx.slot==ws.slot and tx.epoch==(mod._intent_epoch or 0))
+                or route~=nil
                 or (telemetry and telemetry.owns_active_sweep_r8
                     and telemetry.owns_active_sweep_r8(ctx,ws,mod._intent_epoch,mod.smart_time)==true)
             if action and action.kind~='wield' and action.kind~='idle' and not owned then
@@ -547,9 +546,11 @@ return function(shared)
         end
         mod._smart_melee_turn_intent_next6=nil -- native in-FOV status takes over
         -- Build through the SAME learner, chain planner and resource policy as LMB.
-        local tx=mod._smart_melee_chain_tx146
-        local continuing=tx and tx.trigger_owned and tx.template_ref==ws.template
-            and tx.target==status.unit and tx.epoch==(mod._intent_epoch or 0)
+        if route and mod._sms.chain_recovery_handoff18 and mod._sms.chain_recovery_handoff18(route,ctx,ws,status,now) then
+            route=nil
+        end
+        local tx=route
+        local continuing=tx and tx.target==status.unit
         local current=shared._current_action_settings(ws)
         -- Let a released native guard end before creating new automatic
         -- offense. An already owned, parser-backed route still settles normally.

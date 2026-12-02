@@ -519,9 +519,9 @@
         "ordinary_manual_input_trigger_disabled"
       ]
     },
-    "defense_offense_cooperation": {"implementation": "IN_PROGRESS", "acceptance": "PENDING_VALIDATION"},
-    "useful_native_attack_availability": {"implementation": "IN_PROGRESS", "acceptance": "PENDING_VALIDATION"},
-    "all_template_combo_quality": {"implementation": "PENDING_INSPECTION", "acceptance": "PENDING_VALIDATION"},
+    "defense_offense_cooperation": {"implementation": "PARTIAL_RESERVATION_GUARD_AND_DODGE_SETTLEMENT", "acceptance": "PENDING_VALIDATION"},
+    "useful_native_attack_availability": {"implementation": "PARTIAL_EARLIER_NATIVE_ADMISSION_BOUNDARIES", "acceptance": "PENDING_VALIDATION"},
+    "all_template_combo_quality": {"implementation": "PARTIAL_NATIVE_ROUTE_CONTINUITY", "acceptance": "PENDING_VALIDATION"},
     "automatic_special_quality": {"implementation": "PENDING_INSPECTION", "acceptance": "PENDING_VALIDATION"},
     "remaining_fg_mechanisms": {"implementation": "PARTIAL", "acceptance": "PENDING_VALIDATION"},
     "remaining_ranged_and_staff_ownership": {"implementation": "PARTIAL", "acceptance": "PENDING_VALIDATION"},

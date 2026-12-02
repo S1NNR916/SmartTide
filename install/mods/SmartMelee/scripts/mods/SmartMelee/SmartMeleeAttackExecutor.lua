@@ -802,24 +802,26 @@ return function(shared)
             _smart_melee_suppress_lmb(input_cache, lookup, index)
             return false
         end
-        -- Once a source-native direct sweep has reached its damage window,
-        -- wait for an actual action transition before injecting the next L/H.
-        -- The 146 observer may still hold this recovery even after the direct
-        -- request itself was retired. Never interrupt an unfinished sweep just
-        -- to satisfy an old fixture expecting immediate transaction release.
+        -- The observer follows the actual terminal independently. Preserve
+        -- the final sweep overlap, then let the ordinary native chain checks
+        -- admit a follow-up when the current template permits one.
+        local current = _current_action_settings(ws)
+        local timing=mod._sms.action_timing
         local recovering=mod._smart_melee_direct_recovery146
         if recovering and ws.action_name==recovering.action_name
             and ws.action_start_t==recovering.native_action_start
             and recovering.template_name==ws.template_name
-            and recovering.epoch==(mod._intent_epoch or 0) then
+            and recovering.epoch==(mod._intent_epoch or 0)
+            and (not recovering.window_seen_at or not current or not timing or not timing.departure_ready
+                or not timing.departure_ready(current,nil,
+                    timing.real_elapsed(ws,_sd_weapon_action_elapsed(ws,now)),ws.time_scale,nil,_fixed_step(),
+                    timing.sweep_state143 and timing.sweep_state143(ws,ctx))) then
             _smart_melee_suppress_lmb(input_cache, lookup, index)
             return false
         end
         -- Optional route/reset/special inputs share the same damage-window
         -- boundary as normal L/H. Their native early links may be legal even
         -- while the ongoing sweep can still hit. Defense runs upstream.
-        local current = _current_action_settings(ws)
-        local timing=mod._sms.action_timing
         local departure=plan and plan.first
         local optional=plan and plan.chain_route146 or departure
             and departure.kind~='light' and departure.kind~='heavy'
