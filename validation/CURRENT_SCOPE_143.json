@@ -531,22 +531,22 @@
   "memory": [
     {
       "requirement": "inventory_catalog_request_ownership_and_duplicate_coalescing",
-      "implementation": "PENDING_IMPLEMENTATION",
+      "implementation": "PARTIAL_CATALOG_PATH_IMPLEMENTED",
       "acceptance": "PENDING_VALIDATION"
     },
     {
       "requirement": "bounded_cache_results_queue_and_context_invalidation",
-      "implementation": "PENDING_IMPLEMENTATION",
+      "implementation": "PARTIAL_CATALOG_PATH_IMPLEMENTED",
       "acceptance": "PENDING_VALIDATION"
     },
     {
       "requirement": "stale_async_completion_and_active_transaction_settlement",
-      "implementation": "PENDING_IMPLEMENTATION",
+      "implementation": "PARTIAL_CATALOG_PATH_IMPLEMENTED",
       "acceptance": "PENDING_VALIDATION"
     },
     {
       "requirement": "pre_admission_pressure_and_hysteretic_recovery",
-      "implementation": "PENDING_IMPLEMENTATION",
+      "implementation": "PARTIAL_CATALOG_PATH_IMPLEMENTED",
       "acceptance": "PENDING_VALIDATION"
     },
     {

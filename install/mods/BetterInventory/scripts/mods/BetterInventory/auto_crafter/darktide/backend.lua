@@ -1534,7 +1534,7 @@ function Backend.new(dependencies)
 		return call_service(service, method_name, ...)
 	end
 
-    function backend:begin_catalog_read53(current,masteries)
+    function backend:begin_catalog_read53(current,masteries,admit)
         self:end_catalog_read53()
         local services=self:_services_now()
         local managers=rawget(_G,'Managers')
@@ -1556,7 +1556,7 @@ function Backend.new(dependencies)
         end
         self._catalog_scope53=provider.new(Promise,services,valid,function(s,svc,method,key)
             return call_service(s[svc],method,key)
-        end,masteries)
+        end,masteries,admit)
         return true
     end
     function backend:end_catalog_read53()

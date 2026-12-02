@@ -3,8 +3,10 @@
 -- within ONE authorized catalogue discovery, not across mutations or scans.
 local M={}
 local allowed={crafting={get_item_crafting_metadata=true,trait_sticker_book=true},mastery={get_mastery_by_pattern=true}}
-function M.new(Promise,services,current,read,masteries)
+local completed_limit=8
+function M.new(Promise,services,current,read,masteries,admit)
     local rows,closed={},false
+    local completed={}
     local counts={native=0,hits=0,seeded=0,failed=0}
     local seed={}
     for _,m in pairs(type(masteries)=='table' and masteries or {}) do
@@ -17,7 +19,7 @@ function M.new(Promise,services,current,read,masteries)
     masteries=nil
     local api={}
     local function valid() return not closed and current() end
-    function api:close() closed=true;rows={};seed={} end
+    function api:close() closed=true;rows={};seed={};completed={} end
     function api:summary() return counts end
     function api:request(service,method,key)
         if not valid() then return Promise.rejected('catalog_scope_invalid') end
@@ -35,6 +37,7 @@ function M.new(Promise,services,current,read,masteries)
         local row=group[key]
         if row then counts.hits=counts.hits+1
         else
+            if admit and not admit() then return Promise.rejected('catalog_optional_pressure57') end
             row={};group[key]=row;counts.native=counts.native+1
             local ok,p=pcall(read,services,service,method,key)
             if not ok or not p or type(p.next)~='function' then
@@ -44,7 +47,19 @@ function M.new(Promise,services,current,read,masteries)
             local chain=p:next(function(value)
                 if not valid() then return Promise.rejected('catalog_scope_changed') end
                 if type(value)~='table' then return Promise.rejected('catalog_native_data_unknown') end
-                row.value=value;row.promise=nil
+                row.promise=nil
+                if method=='get_item_crafting_metadata' then
+                    -- The batch groups exact item identities before requesting.
+                    -- Pending callers still share the response through this chain.
+                    group[key]=nil
+                else
+                    row.value=value
+                    completed[#completed+1]={group=group,key=key,row=row}
+                    if #completed>completed_limit then
+                        local old=table.remove(completed,1)
+                        if old.group[old.key]==old.row then old.group[old.key]=nil end
+                    end
+                end
                 return value
             end):catch(function(err)
                 if group[key]==row then group[key]=nil end

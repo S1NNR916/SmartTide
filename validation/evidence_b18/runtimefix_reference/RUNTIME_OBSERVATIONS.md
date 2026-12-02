@@ -9,3 +9,11 @@ These observations describe supplied game logs and historical patch reports. Thi
 - The final pressure window included 38 crafting-metadata GET records and four gear-page GET records. Requests continued appearing after PAUSED. The log does not establish whether those records came from queued work or another producer.
 - Reported title hook timing varies around title-world creation. One log places the hook roughly 3 ms after world creation and another places it roughly 34 ms before. The effect of focus remains unverified.
 - Missing camo package, localization context and movement multiplier errors were also observed. Their causal relationship to the crashes is unestablished.
+
+## Source findings after the reference build
+
+The optional H40 batch previously admitted up to 48 owned-maintenance families serially without a pacing delay. Its per-cache in-flight flag was lost when the cache identity was replaced. The scoped read provider retained all completed native response tables until the entire batch closed. Automatic Curio Buyer sampled pressure at its entry, while already admitted catalog chains continued to open new reads.
+
+The development implementation applies a shared batch lease, a 0.25 s interval between families and an eight-family owned batch. The offer ceiling remains 192 families. In-flight aliases share one response. Raw crafting metadata drops out of the scope when it resolves. At most eight completed sticker and mastery responses remain available within the scope. The existing Lua VM thresholds remain provisional. New native reads check the shared state first, and a pending native read can settle after admission pauses. There is no global GC policy change.
+
+The source findings establish specific allocation and retention paths. They do not identify the engine's allocation owner. Profile and gear refresh admission, combined runtime acceptance and long-session stability remain open.

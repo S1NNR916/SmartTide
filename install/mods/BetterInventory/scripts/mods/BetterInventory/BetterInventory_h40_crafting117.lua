@@ -14,6 +14,7 @@ local Backend = host:io_dofile(root .. 'auto_crafter/darktide/backend')
 local Resolver = host:io_dofile(root .. 'auto_crafter/games_lantern/resolver')
 local MasteryPolicy = host:io_dofile(root .. 'auto_crafter/core/mastery_policy')
 local BlessingKeys128 = host:io_dofile(root .. 'BetterInventory_h40_blessing_keys128')
+local Memory57 = host:io_dofile(root .. 'BetterInventory_memory_budget57')
 local Lane = {}
 
 -- NEXT31: the result of inspecting gear is not necessarily a pending native
@@ -250,6 +251,10 @@ function Lane.prepare_material_targets47(mod, entries, current, masteries, finis
     local read_clock48=read_clock55
     local serial57=cache.serial57
     if cache.inflight48 then return Promise.resolved(false) end
+    if not Memory57.admit(mod) then
+        mod._bi_material_discovery53={pressure_paused57=true}
+        return Promise.resolved(false)
+    end
     local function valid()
         if not current() or account_id()~=account or mod._bi_material_targets47~=cache or cache.serial57~=serial57 then return false end
         local v,c,m,cs,ms,e=catalogue_identity53(mod)
@@ -290,7 +295,9 @@ function Lane.prepare_material_targets47(mod, entries, current, masteries, finis
                 elseif not finish_offer_batch and fresh57(cache.shared57[sharedkey],now48,item.name,signature,ttl) then
                     put57(cache,key,sharedkey,cache.shared57[sharedkey]);stats.cache_hits=stats.cache_hits+1;stats.shared_hits57=stats.shared_hits57+1
                 else
-                    work[#work+1]={key=key,sharedkey=sharedkey,entry={archetype=a,template=mk,item=item,character_id=owner},signature=signature}
+                    local identity={name=item.name,parent_pattern=item.parent_pattern,item_type=item.item_type}
+                    work[#work+1]={key=key,sharedkey=sharedkey,
+                        entry={archetype=a,template=mk,item=identity,character_id=owner},signature=signature}
                 end
             elseif seen[key]~=item.name and not conflicts[key] then
                 conflicts[key]=true;cache.targets[key]=nil;unknown("MULTIPLE_NATIVE_MASTERS_FOR_TARGET")
@@ -316,25 +323,39 @@ function Lane.prepare_material_targets47(mod, entries, current, masteries, finis
     local count=#groups
     if count==0 then stats.remaining=0;return Promise.resolved(stats.unknown==0 and valid()) end
     local backend=Backend.new({})
+    local release=Memory57.begin_catalog(mod)
+    if not release then stats.remaining=count;return Promise.resolved(false) end
     cache.inflight48=true
-    if backend.begin_catalog_read53 then
-        local seed=masteries
-        if backend.discover_weapon_identity57 then seed=nil end
-        local ok,opened=pcall(backend.begin_catalog_read53,backend,valid,seed)
-        if not ok or opened==false then cache.inflight48=nil;stats.failed=stats.failed+1;return Promise.resolved(false) end
+    local seed=masteries
+    if backend.discover_weapon_identity57 then seed=nil end
+    local ok,opened=pcall(backend.begin_catalog_read53,backend,valid,seed,function()
+        return valid() and Memory57.admit(mod)
+    end)
+    if not ok or opened~=true then
+        cache.inflight48=nil
+        release()
+        stats.failed=stats.failed+1
+        return Promise.resolved(false)
     end
     -- Store discovery has already filtered to the families of real offers.
     -- Finish that finite serial work list instead of repeatedly rescanning the shop.
     -- Owned maintenance keeps bounded batches; rotate by stable key, not the
     -- index of a list whose preceding entries disappear as they become fresh.
-    local limit=math.min(count,finish_offer_batch and 192 or 48)
+    local limit=math.min(count,finish_offer_batch and 192 or 8)
     local start=1
     if count>limit and cache.cursor_key53 then
         for i=1,count do if groups[i].key>cache.cursor_key53 then start=i;break end end
     end
+    local settled=false
     local function finish(ok)
+        if settled then return false end
+        settled=true
         cache.inflight48=nil
-        if backend.end_catalog_read53 then stats.native_reads=backend:end_catalog_read53() end
+        if backend.end_catalog_read53 then
+            local closed,summary=pcall(backend.end_catalog_read53,backend)
+            if closed then stats.native_reads=summary else ok=false end
+        end
+        release()
         stats.remaining=count-(stats.requested or 0)
         local reasons={}
         for reason,n in pairs(stats.reason_counts) do reasons[#reasons+1]=reason..'='..n end
@@ -346,8 +367,8 @@ function Lane.prepare_material_targets47(mod, entries, current, masteries, finis
     end
     local function step(offset)
         if offset>=limit or not valid() then return Promise.resolved(finish(offset>=limit)) end
+        if not Memory57.admit(mod) then stats.pressure_paused57=true;return Promise.resolved(finish(false)) end
         local group=groups[(start+offset-1)%count+1]
-        cache.cursor_key53=group.key
         stats.requested=stats.requested+1
         local function request58()
             local ok,request=pcall(backend.discover_weapon_identity57 or backend.discover_weapon_catalog,backend,{master_id=group.master,parent_pattern=group.pattern})
@@ -357,6 +378,7 @@ function Lane.prepare_material_targets47(mod, entries, current, masteries, finis
         return request58():catch(function(err)
             local reason=type(err)=='table' and (err.description or err.message or err.code) or err
             if not valid() then return Promise.rejected(err) end
+            if reason=='catalog_optional_pressure57' then return Promise.rejected(err) end
             -- Retry transient read failures only, never missing native identities.
             if type(reason)=='string' and (reason:find('identity',1,true) or reason:find('category',1,true) or reason:find('scope_changed',1,true)) then return Promise.rejected(err) end
             stats.retries58=stats.retries58+1
@@ -395,16 +417,26 @@ function Lane.prepare_material_targets47(mod, entries, current, masteries, finis
             end
             return available==true
         end):catch(function(err)
+            local native_error=type(err)=='table' and (err.description or err.message or err.code) or err
+            if native_error=='catalog_optional_pressure57' then
+                stats.pressure_paused57=true
+                stats.requested=stats.requested-1
+                return false
+            end
             stats.failed=stats.failed+1
             local reason=valid() and 'CATALOG_READ_FAILED' or 'CATALOG_CONTEXT_CHANGED'
-            local native_error=type(err)=='table' and (err.description or err.message or err.code) or err
             for _,row in ipairs(group.rows) do
                 -- A cancelled request is not negative evidence about a shared row.
                 if valid() then cache.targets[row.key]=nil;cache.shared57[row.sharedkey]=nil end
                 unknown(reason);detail58(reason,row.entry.character_id,row.entry.archetype,row.entry.template,row.entry.item,native_error)
             end
             return false
-        end):next(function() return step(offset+1) end)
+        end):next(function()
+            if stats.pressure_paused57 or not valid() then return finish(false) end
+            cache.cursor_key53=group.key
+            if offset+1>=limit then return finish(true) end
+            return Promise.delay(.25):next(function() return step(offset+1) end)
+        end)
     end
     return step(0):catch(function() finish(false);return false end)
 end

@@ -20,7 +20,7 @@ local CurioAcquisition = {}
 CurioAcquisition.menu56=get_mod("BetterInventory"):io_dofile("BetterInventory/scripts/mods/BetterInventory/BetterInventory_menu_owned56")
 do
     local ok,m=pcall(function()return get_mod("BetterInventory"):io_dofile("BetterInventory/scripts/mods/BetterInventory/BetterInventory_memory_budget57")end)
-    if ok and type(m)=='table' and type(m.new)=='function' then CurioAcquisition.memory57=m end
+    if ok and type(m)=='table' and type(m.admit)=='function' then CurioAcquisition.memory57=m end
 end
 local favorite_integration
 
@@ -2750,13 +2750,7 @@ CurioAcquisition.update = function(mod, dt, automatic_discard_busy)
 		state.ledger_rotation_boundary_ms = nil
 	end
 
-    local admission57=true
-    if CurioAcquisition.memory57 then
-        if not CurioAcquisition.memory_admit57 then
-            CurioAcquisition.memory_admit57=CurioAcquisition.memory57.new(function()return collectgarbage('count')end,function(msg)log_info(mod,msg)end)
-        end
-        admission57=CurioAcquisition.memory_admit57(application_time())
-    end
+    local admission57=CurioAcquisition.memory57 and CurioAcquisition.memory57.admit(mod)
 	Consecration.update(mod, update_dt, (not admission57 and not Consecration.busy()) or automatic_discard_busy
 		or state.started
 		or state.purchase_requests_inflight > 0
