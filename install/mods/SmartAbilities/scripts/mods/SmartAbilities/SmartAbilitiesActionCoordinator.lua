@@ -2652,7 +2652,8 @@ function M.install(mod, h)
         -- ActionHandler retains start_t/context and previous_action_name after
         -- _finish_action. This catches a short native activation between polls
         -- without promoting an aim animation, buff, resource edge or input.
-        return type(action)=="table" and action.consume_ability_usage_cost == true
+        local started=type(action)=="table" and action.consume_ability_usage_cost==true
+        return started, started and changed and a.action_name24=="none"
     end
     local function quick_native_started24(tx,ws,fixed_t)
         local before=tx._sa_native_stamp24
@@ -4130,7 +4131,7 @@ function M.install(mod, h)
             local view=parse_helpers18.knife_view18(tx,ctx,ws)
             if view then mod._sa_view=view else tx._knife_view_finished18=true end
         end
-        local ordinary_observed24=parse_helpers18.ordinary_native_started24(tx,a,fixed_now)
+        local ordinary_observed24,ordinary_terminal18=parse_helpers18.ordinary_native_started24(tx,a,fixed_now)
         local action_observed = tx.def.kind == "claw" and Claw142.activation_observed27(tx,ctx,ws,fixed_now,s)
             or ordinary_observed24
             or tx.def.kind == "drone" and own and (ws.action_name == "action_instant_release_drone" or ws.action_name == "action_release_drone") and fire_ready
@@ -4174,10 +4175,12 @@ function M.install(mod, h)
             schema_ok = schema(cache, lookup, index, tx.def, a, tx.throw_mode, ws,tx.strategy), ready = a and a.ready == true,
             resource_spent = resource_spent, action_observed = action_observed,
             owned_native_action24=ordinary_observed24==true,
+            owned_native_terminal18=ordinary_terminal18==true,
             channel_continuation_observed=continued_channel==true,
             sequence_interrupted = tx.native_channel_end145 and not own and now+.08<tx.native_channel_end145,
             native_start_allowed = s.native_start_allowed and s.native_start_allowed[tx.id],
-            native_busy = s.native_lunge or ((ws.slot ~= "slot_primary" and ws.slot ~= "slot_secondary")
+            native_busy = s.native_lunge or ordinary_observed24 and not ordinary_terminal18
+                and a.action_name24~="none" or ((ws.slot ~= "slot_primary" and ws.slot ~= "slot_secondary")
                 and tx.def.kind ~= "item_assail"),
             brain_precharging=own and ws.action_name=="action_charge_target",
             own_weapon = own, wield_ready = own and (next_legal==true or tx.def.throwable~=true

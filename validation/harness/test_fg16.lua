@@ -183,7 +183,7 @@ if scenario=='fg18_full_adamant_combat_ability_adamant_stance' then
  local orientation={yaw=.4,pitch=.2}
  local controller={_orientation=orientation}
  local camera_free=not PV.eligible({penance_id='test',target=f.target,def=plan.def},true)
- local repeated=0
+ local repeated,settled_after_native=0,false
  for _=1,75 do
   camera_tick(controller)
   camera_free=camera_free and mod._sa_view==nil and orientation.yaw==.4 and orientation.pitch==.2
@@ -194,11 +194,14 @@ if scenario=='fg18_full_adamant_combat_ability_adamant_stance' then
   a.action_context24=component.action_context_id
   observation.now=f.now()
   observation.native_busy=component.current_action_name~='none'
-  observation.action_observed=observed(tx,a,f.now())
+  observation.action_observed,observation.owned_native_terminal18=observed(tx,a,f.now())
   observation.resource_spent=stance.ability:remaining_ability_resource(kind)<plan.resource_before
   local out=P.step(tx,observation)
   if apply(tx,out) then repeated=repeated+1 end
-  if completion then break end
+  if completion then
+   settled_after_native=observation.owned_native_terminal18==true and observation.resource_spent==true
+   break
+  end
   f.step({})
  end
  local receipts=stance.observation
@@ -210,7 +213,7 @@ if scenario=='fg18_full_adamant_combat_ability_adamant_stance' then
  local retry=assert(P.begin(plan,observation))
  local denied=not apply(retry,P.step(retry,observation)) and retry._sa_admission24=='DENIED'
  f.step({[raw]=cache[1][1]})
- local ok=settled and native_context~=initial_context and component.current_action_name=='none'
+ local ok=settled and settled_after_native and native_context~=initial_context and component.current_action_name=='none'
   and start and start.context==native_context and start.t==start_t and start.raw==raw
   and terminal and terminal.context==native_context and terminal.reason=='action_complete'
   and pulse and pulse.name==stance.definition.ability_template_tweak_data.buff_to_add
@@ -224,7 +227,7 @@ if scenario=='fg18_full_adamant_combat_ability_adamant_stance' then
   ..'; activations='..#receipts.starts..'; charges='..plan.charges_before..'->'..charges
   ..'; resource='..plan.resource_before..'->'..resource..'; buff_dispatch='..tostring(pulse and pulse.name)
   ..'; toughness_dispatches='..#receipts.toughness..'; exhausted_admission_denied='..tostring(depleted and denied)
-  ..'; native_terminal='..tostring(terminal and terminal.reason)..'; coordinator_settled='..tostring(settled)
+  ..'; native_terminal='..tostring(terminal and terminal.reason)..'; coordinator_settled='..tostring(settled_after_native)
   ..'; camera_lease_absent='..tostring(camera_free)..'; repeated_edges='..repeated..'; equipment_slot='..weapon_slot)
  return
 end

@@ -546,13 +546,14 @@
     "all_template_combo_quality": {"implementation": "PARTIAL_NATIVE_ROUTE_CONTINUITY_AND_ROOT_FAMILY_COVERAGE", "acceptance": "PENDING_VALIDATION"},
     "automatic_special_quality": {"implementation": "PARTIAL_BREAKPOINT_SCOPE_AND_FINITE_CHARGE_ADMISSION", "acceptance": "PENDING_VALIDATION"},
     "remaining_fg_mechanisms": {
-      "implementation": "PARTIAL_AREA_PLACEMENT_AND_FORCE_FIELD_EQUIP_CANCEL",
+      "implementation": "PARTIAL_AREA_PLACEMENT_FORCE_FIELD_CANCEL_AND_ORDINARY_TERMINAL",
       "acceptance": "PENDING_VALIDATION",
       "force_field_native_scope": {
         "automatic": "Pressed F retains combat_ability_hold through exact equip; normal native aim admits and owns the checked hold release.",
         "instant": "Native equip accepts a false hold into instant aim and engine-driven instant placement. This remains a native manual route. Automatic cancellation during a correlated equip waits for normal aim and its native cancel chain.",
         "remaining": "Observe normal release, cancellation during equip, physical handoff, manual instant placement and other shared F/G routes with native settlement evidence."
-      }
+      },
+      "ordinary_terminal": "A correlated consuming action that is still running keeps its transaction. The exact native terminal with observed resource consumption permits settlement without waiting out a fixed timer."
     },
     "remaining_ranged_and_staff_ownership": {
       "implementation": "PARTIAL_PHYSICAL_WIELD_AND_NATIVE_SETTLEMENT_GUARD",

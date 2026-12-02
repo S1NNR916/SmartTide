@@ -2135,7 +2135,8 @@ local function step(tx, o)
         if o.sequence_interrupted then return done(tx,"native-sequence-interrupted145",false) end
         local settling = tx.def.kind == "field" and 0.5 or tx.def.kind == "shout" and 0.7
             or tx.def.kind == "stance" and 1.05 or tx.def.kind == "drone" and 1.25 or 0.9
-        if tx.action_observed and o.now - tx.phase_t >= settling and not o.native_busy then
+        local native_settled=o.owned_native_terminal18==true and tx.resource_observed==true
+        if tx.action_observed and not o.native_busy and (native_settled or o.now - tx.phase_t >= settling) then
             return done(tx, "native-observed", o.own_weapon and
                 (tx.def.quick or tx.def.kind == "item_inject" or tx.def.kind == "item_assail" or tx.def.kind == "item_brain"
                     or tx.def.kind == "item_chain" or tx.def.kind == "item_missile"))
