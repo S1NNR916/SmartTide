@@ -51,7 +51,8 @@ local cache={};local loading={}
 local source_dependencies={};local boundary_dependencies={}
 local graph_mode=arg[5]=='__branch_graph__'
 local knife_scope=library=='knife'
-if graph_mode or knife_scope then
+local stance_scope=library=='stance'
+if graph_mode or knife_scope or stance_scope then
  deps['scripts/utilities/attack/hit_zone']={hit_zone_names=enum()}
  -- Native slot wield inputs are structural parser inputs, not geometry.
  local constants_path='scripts/settings/player_character/player_character_constants.lua'
@@ -73,6 +74,7 @@ if graph_mode or knife_scope then
  for _,slot in ipairs(names) do for _,input in ipairs(blocks[slot].pressed or {}) do w[#w+1]={input=input,value=true} end end
  local slot_configuration={slot_primary={},slot_secondary={}}
  if knife_scope then slot_configuration.slot_grenade_ability={wieldable=true,wield_inputs=assert(blocks.slot_grenade_ability)} end
+ if stance_scope then slot_configuration.slot_combat_ability={wieldable=true,wield_inputs=assert(blocks.slot_combat_ability)} end
  deps[constants_path:sub(1,-5)]={wield_inputs=w,slot_configuration=slot_configuration}
  source_dependencies[constants_path]=true
 end
@@ -134,9 +136,9 @@ local function controller_fixture(template,name,scope,archetype_name)
  local stats=setmetatable({charge_up_time=1,ranged_attack_speed=1,attack_speed=1,wield_speed=1},{__index=function()return 1 end})
  local buff={stat_buffs=function()return stats end,has_keyword=function()return false end,request_proc_event_param_table=noop}
  local ext,parser,h
- local knife_ability,knife_status,knife_receipt
+ local ability_extension,knife_status,knife_receipt,stance_receipt
  ScriptUnit={extension=function(u,k)
-   if k=='input_system' then return input elseif k=='unit_data_system' then return ude elseif k=='visual_loadout_system' then return visual elseif k=='buff_system' then return buff elseif k=='weapon_system' then return ext elseif k=='ability_system' then return {} end
+   if k=='input_system' then return input elseif k=='unit_data_system' then return ude elseif k=='visual_loadout_system' then return visual elseif k=='buff_system' then return buff elseif k=='weapon_system' then return ext elseif k=='ability_system' then return ability_extension or {} end
   end,has_extension=function(u,k)
    if u~=player then return nil end
    if k=='action_input_system' then return {_action_input_parsers={weapon_action=parser}} end
@@ -209,21 +211,33 @@ local function controller_fixture(template,name,scope,archetype_name)
   weapon_handling_template=function()local a=template.actions[wa.current_action_name];return resolve(a and a.weapon_handling_template and rates[a.weapon_handling_template]) end,
   charge_template=function()local a=template.actions[wa.current_action_name];return resolve(a and a.charge_template and charge_templates[a.charge_template])end}
  cond.weapon_extension=ext
- if knife_scope then
-  local id,kind='zealot_throwing_knives','grenade_ability'
-  local settings_path='scripts/settings/ability/player_abilities/abilities/zealot_abilities.lua'
-  local ability=assert(source(settings_path):match('zealot_throwing_knives = (%b{})'))
-  local definition=assert(load('return '..ability,'@'..settings_path))()
+ local ability_def,Ability,ability_env
+ if knife_scope or stance_scope then
+  local id=knife_scope and 'zealot_throwing_knives' or 'adamant_stance'
+  local kind=knife_scope and 'grenade_ability' or 'combat_ability'
+  local archetype=knife_scope and 'zealot' or 'adamant'
+  local settings_path='scripts/settings/ability/player_abilities/abilities/'..archetype..'_abilities.lua'
+  local ability=assert(source(settings_path):match(id..' = (%b{})'))
+  local settings={}
+  if stance_scope then
+   settings.adamant_talent_settings=nreq('scripts/settings/talent/talent_settings_adamant').adamant
+  end
+  local definition=assert(load('return '..ability,'@'..settings_path,'t',settings))()
   definition.name=id
+  ability_def=definition
   local constants=source('scripts/settings/player_character/player_character_constants.lua')
   local configuration=assert(load('return '..assert(constants:match('ability_configuration = (%b{})'))))()
   local network=source('scripts/network_lookup/network_constants.lua')
   local precision=assert(tonumber(network:match('NetworkConstants%.ability_resource_precision = (%d+)')))
   local ae=source('scripts/extension_systems/ability/player_unit_ability_extension.lua')
   local epsilon=assert(tonumber(ae:match('local EPSILON = ([%d.]+)')))
-  local Ability={}
+  Ability={}
   local ability_buff={stat_buffs=function()return {extra_max_amount_of_grenades=0}end,
    has_keyword=function()return false end,request_proc_event_param_table=noop}
+  ability_env=setmetatable({PlayerUnitAbilityExtension=Ability,ability_configuration=configuration,
+   RESOURCE_AMOUNT_PRECISION=precision,RESOURCE_AMOUNT_PRECISION_EPSILON=1/(precision*100),
+   EPSILON=epsilon,EPSILON_INVERSE=1/(epsilon*100),buff_keywords=enum(),proc_events=enum(),
+   temp_table={},action_params={}},{__index=_G})
   extract('scripts/extension_systems/ability/player_unit_ability_extension.lua','PlayerUnitAbilityExtension',
    {'ability_enabled','ability_name','ability_slot_by_ability_name','ability_type_by_ability_name',
     'can_use_ability','consume_ability_charge','consume_ability_resource','consume_ability_usage_cost',
@@ -231,20 +245,24 @@ local function controller_fixture(template,name,scope,archetype_name)
     'get_target_ability_resource_pool','has_ability_type','has_enough_ability_charge_percentage',
     'max_ability_charges','max_ability_resource','remaining_ability_charges','remaining_ability_resource',
     'set_ability_resource','uses_ability_charges'},
-   setmetatable({PlayerUnitAbilityExtension=Ability,ability_configuration=configuration,
-    RESOURCE_AMOUNT_PRECISION=precision,RESOURCE_AMOUNT_PRECISION_EPSILON=1/(precision*100),
-    EPSILON=epsilon,EPSILON_INVERSE=1/(epsilon*100),buff_keywords=enum(),proc_events=enum()},{__index=_G}))
+   ability_env)
   math.round=function(value)return math.floor(value+.5)end
   Managers.telemetry_reporters={reporter=noop}
-  knife_ability=setmetatable({_equipped_abilities={[kind]=definition},_equipped_abilities_component={[kind]=id},
-   _ability_components={[kind]={enabled=true,active=false,num_charges=1,resource=precision}},
+  ability_extension=setmetatable({_equipped_abilities={[kind]=definition},_equipped_abilities_component={[kind]=id},
+   _ability_components={[kind]={enabled=true,active=false,num_charges=1,resource=(definition.resource_cost_per_charge or 1)*precision}},
    _buff_extension=ability_buff,_last_num_charges_used={},
    _proc_ability_resource_consumed_event=noop,_proc_ability_charge_consumed_event=noop},{__index=Ability})
+ end
+ if knife_scope then
   knife_status={num_shots=0,shooting_end_time=-100}
-  knife_receipt={player=player_obj,ability=knife_ability,definition=definition,status=knife_status}
-  cond.ability_extension=knife_ability
+  knife_receipt={player=player_obj,ability=ability_extension,definition=ability_def,status=knife_status}
   cond.talent_extension={has_special_rule=function(_,rule)return rule=='zealot_throwing_knives'end}
-  ext.can_wield=function()return false end
+ end
+ if knife_scope or stance_scope then
+  cond.ability_extension=ability_extension
+  ext._weapons={slot_secondary={weapon_template=template}}
+  extract('scripts/extension_systems/weapon/player_unit_weapon_extension.lua','PlayerUnitWeaponExtension',
+   {'can_wield'},setmetatable({PlayerUnitWeaponExtension=ext},{__index=_G}))
   local visual_utility={}
   local slot_cfg=nreq('scripts/settings/player_character/player_character_constants').slot_configuration
   extract('scripts/extension_systems/visual_loadout/utilities/player_unit_visual_loadout.lua','PlayerUnitVisualLoadout',
@@ -501,7 +519,7 @@ local function controller_fixture(template,name,scope,archetype_name)
   end
   if Spawn and native_class==Spawn then
    o._is_server=true;o._player=player_obj;o._player.remote=false
-   o._ability_extension=knife_ability;o._ability_type='grenade_ability'
+   o._ability_extension=ability_extension;o._ability_type='grenade_ability'
    o._shooting_status_component=knife_status;o._charge_component=charge
    o._projectiles_fire_offsets={};o._projectiles_fired={};o._projectile_units={};o._projectile_locomotion_extensions={}
    o._proc_buffs=noop
@@ -575,8 +593,99 @@ local function controller_fixture(template,name,scope,archetype_name)
   end
   objects[an]=o
  end
+ local stance_parser,stance_handler
+ if stance_scope then
+  local lane='combat_ability_action'
+  local ability_path='scripts/extension_systems/ability/player_unit_ability_extension.lua'
+  local ability_source=source(ability_path)
+  local fill=assert(ability_source:match('(local function _fill_action_params%(.-\nend)'))
+  ability_env._fill_action_params=assert(load(fill..'\nreturn _fill_action_params','@'..ability_path,'t',ability_env))()
+  extract(ability_path,'PlayerUnitAbilityExtension',
+   {'_condition_func_params','action_input_is_currently_valid','update_ability_actions'},ability_env)
+
+  local definition=ability_def
+  local ability_template=nreq('scripts/settings/ability/ability_templates/'..definition.ability_template)
+  deps['scripts/settings/ability/ability_templates/ability_templates'][definition.ability_template]=ability_template
+  local ability_slot=ability_extension:get_slot_name('combat_ability')
+  local stance_action='action_stance_change'
+  local settings=assert(ability_template.actions[stance_action])
+  components[lane]={}
+  components.lunge_character_state={is_lunging=false}
+  components.exploding_character_state={is_exploding=false}
+  stance_parser=setmetatable({},{__index=parser_class})
+  stance_parser:init(player,lane,components[lane],{ability_component_name='combat_ability',
+   action_input_type='ability',templates={[definition.ability_template]=ability_template},
+   action_extension=ability_extension},2)
+  local action_input={
+   set_active_slot=function(_,id,s)assert(id==lane);stance_parser:set_active_slot(s)end,
+   last_action_auto_completed=function()return stance_parser:last_action_auto_completed()end,
+   peek_next_input=function()return stance_parser:peek_next_input()end,
+   consume_next_input=function(_,id,tt)assert(id==lane);stance_parser:consume_next_input(tt)end,
+   action_transitioned_with_automatic_input=function(_,id,k,tt)assert(id==lane);stance_parser:action_transitioned_with_automatic_input(k,tt)end,
+  }
+  local extension=ScriptUnit.extension
+  ScriptUnit.extension=function(u,k)if k=='action_input_system' then return action_input end;return extension(u,k)end
+  local ability_data_path='scripts/settings/ability/ability_action_handler_data.lua'
+  local ability_data=assert(load(source(ability_data_path),'@'..ability_data_path,'t',setmetatable({require=function(path)
+   if path:find('scripts/extension_systems/ability/actions/',1,true)==1 then return path end
+   return nreq(path)
+  end},{__index=_G})))()
+  local stance_path=assert(ability_data.actions[settings.kind])..'.lua'
+  stance_handler=setmetatable({},{__index=handler_class})
+  stance_handler:init(player,ability_data)
+  stance_handler:extensions_ready(nil,player)
+  stance_handler:add_component(lane)
+  stance_handler:set_active_template(lane,definition.ability_template,ability_slot)
+
+  local base={}
+  local slot_source=source('scripts/settings/item/item_slot_settings.lua')
+  local slot_def=assert(load('return '..assert(slot_source:match(ability_slot..' = (%b{})'))))()
+  extract('scripts/extension_systems/weapon/actions/action_base.lua','ActionBase',
+   {'start','finish','fixed_update','action_settings','allow_chain_actions','running_action_state',
+    '_set_ability_type','_consume_ability_usage_cost'},
+   setmetatable({ActionBase=base,ItemSlotSettings={[ability_slot]=slot_def}},{__index=_G}))
+  local action_base=setmetatable({super=base},{__index=base})
+  extract('scripts/extension_systems/weapon/actions/action_ability_base.lua','ActionAbilityBase',
+   {'start','finish'},setmetatable({ActionAbilityBase=action_base},{__index=_G}))
+  local stance=setmetatable({super=action_base},{__index=action_base})
+  local observe={pulses={},toughness={},starts={},terminals={}}
+  function buff:add_internally_controlled_buff(name,tt)
+   observe.pulses[#observe.pulses+1]={name=name,t=tt,context=components[lane].action_context_id}
+  end
+  local talent={has_special_rule=function()return false end}
+  extract(stance_path,'ActionStanceChange',{'start','finish'},setmetatable({ActionStanceChange=stance,
+   Luggable={drop_luggable=noop},Vo={play_combat_ability_event=noop},special_rules=enum(),
+   Toughness={recover_max_toughness=function(unit,reason)
+    assert(unit==player)
+    observe.toughness[#observe.toughness+1]=reason
+   end}},{__index=_G}))
+  local object=setmetatable({_action_settings=settings,_player_unit=player,_is_server=true,
+   _inventory_component=inv,_ability_extension=ability_extension,_talent_extension=talent,
+   _ability_template_tweak_data=definition.ability_template_tweak_data,trigger_anim_event=noop},{__index=stance})
+  function object:start(action,tt,scale,params)
+   stance.start(self,action,tt,scale,params)
+   observe.starts[#observe.starts+1]={context=components[lane].action_context_id,t=tt,raw=params.used_input}
+  end
+  function object:finish(reason,data,tt,elapsed,action)
+   stance.finish(self,reason,data,tt,elapsed,action)
+   observe.terminals[#observe.terminals+1]={context=components[lane].action_context_id,t=tt,reason=reason}
+  end
+  ability_extension._action_handler=stance_handler
+  ability_extension._unit_data_extension=ude
+  ability_extension._input_extension=input
+  ability_extension._talent_extension=talent
+  ability_extension._abilities={[lane]={ability=definition,ability_type='combat_ability',slot_name=ability_slot,
+   ability_template=ability_template,actions={[stance_action]=object}}}
+  stance_receipt={ability=ability_extension,definition=definition,template=ability_template,
+   component=components[lane],observation=observe,inventory=inv}
+ end
  local function step(values)
   raw=values;parser:fixed_update(player,dt,t,frame);h:update_actions(frame,'weapon_action',cond,template.actions,objects,{slot_name='slot_secondary',player_unit=player,weapon={inventory_slot_component=slot,weapon_template=template}});h:fixed_update(dt,t,cond,frame)
+  if stance_parser then
+   stance_parser:fixed_update(player,dt,t,frame)
+   ability_extension:update_ability_actions(frame)
+   stance_handler:fixed_update(dt,t,ability_extension:_condition_func_params(),frame)
+  end
   frame=frame+1;t=frame*dt
  end
  local mod={_cached_player=player_obj,_target={unit=target,distance=2,hit_zone='torso',template_name=name},_release_until=0,_stats={},_fire_cycle=cycle,_native_input146=NativeInput}
@@ -607,6 +716,7 @@ local function controller_fixture(template,name,scope,archetype_name)
  function f:registered_tick(phys,callback)return tick(phys,function(c)return callback(handler,c,service,1)end)end
  function f:observed_identities()return observed_identities()end
  f.knife=knife_receipt
+ f.stance=stance_receipt
  function f:sweep_observations()return sweep_windows end
  function f:special_observations()return special_activations,special_deactivations,pellet_frames end
  function f:push_observations()
@@ -1708,7 +1818,7 @@ if graph_mode then
  print('BRANCH_GRAPH|'..name..'|'..json(g))
  return
 end
-if library=='library' or knife_scope then return {fixture=function(name)return controller_fixture(load_template(name,assert(catalog[name])),name)end} end
+if library=='library' or knife_scope or stance_scope then return {fixture=function(name)return controller_fixture(load_template(name,assert(catalog[name])),name)end} end
 local function run(name,entry)
  local template=load_template(name,entry)
  if arg[5] then

@@ -116,6 +116,118 @@ if scenario=='fg18_full_zealot_grenade_ability_zealot_throwing_knives' then
   ..'; equipment_slot='..tostring(f.wa.slot_name)..'; hit_or_damage=UNOBSERVED')
  return
 end
+if scenario=='fg18_full_adamant_combat_ability_adamant_stance' then
+ local ranged=assert(loadfile(hroot..'/test_native_ranged143.lua'))('stance')
+ local f=ranged.fixture('autogun_p1_m1')
+ local stance=assert(f.stance)
+ local id,kind,lane,raw='adamant_stance','combat_ability','combat_ability_action','combat_ability_pressed'
+ local P=assert(loadfile(base..'SmartAbilitiesPolicy.lua'))()
+ local PV=assert(loadfile(base..'SmartAbilitiesPenanceView.lua'))()
+ local core=root..'/mods/SmartCombatCore/scripts/mods/SmartCombatCore/'
+ local compatibility=assert(loadfile(core..'SmartCombatAbilityCompatibility.lua'))().new(
+  {[id]=stance.definition},{[id]=stance.template})
+ local observation={valid=true,schema_ok=true,ready=true,opportunity=true,geometry_ok=true,
+  now=f.now(),unit=f.player,signature=id,weapon_slot=f.wa.slot_name}
+ local plan={id=id,def=P.registry[id],pool=kind,
+  charges_before=stance.ability:remaining_ability_charges(kind),
+  resource_before=stance.ability:remaining_ability_resource(kind)}
+ local tx=assert(P.begin(plan,observation))
+ local mod={_sa_tx=tx,_active=true,smart_api={ability_compatibility=function()return compatibility end}}
+ local lookup={[raw]=1}
+ local cache={{false}}
+ local completion,camera_tick
+ local function noop()end
+ local deps=setmetatable({mod=mod,P=P,Input144=Input,PV=PV,finite=finite,native_now_next21=f.now,
+  AbilityTemplates24={[id]=stance.template},
+  comp=function(_,name)if name==lane then return stance.component end end,
+  ext=function(_,name)if name=='ability_system' then return stance.ability elseif name=='weapon_system' then return f.ext end end,
+  call=function(object,method,...)return object[method](object,...)end,
+  native_component_field=function(object,key)return object and object[key]end,
+  h={cache_get=function(c,l,k,i)return c[l[k]][i]end,
+   cache_set=function(c,l,k,i,value)c[l[k]][i]=value;return true end},
+  finish=function(_,out)completion=out end,grenade_cancel25=noop,
+  bridge_observe146=noop,effect73_open=noop,bridge_emit146=noop,
+  ability_reach143=noop,bump=noop,ability_61=noop},{__index=_G})
+ local function bind(first,last,returned)
+  local a=assert(code:find(first,1,true))
+  local b=assert(code:find(last,a+1,true))
+  return assert(load(code:sub(a,b-1)..'\nreturn '..returned,'@production-stance-route','t',deps))()
+ end
+ deps.native_admission24=bind('    local function native_admission24(', '    local function input(', 'native_admission24')
+ deps.capture_native24=bind('    local function capture_native24(', '    local function ordinary_native_started24(', 'capture_native24')
+ local observed=bind('    local function ordinary_native_started24(', '    local function quick_native_started24(', 'ordinary_native_started24')
+ function mod:hook_safe(class,method,fn)
+  assert(class=='DefaultPlayerOrientation' and method=='pre_update' and not camera_tick)
+  camera_tick=fn
+ end
+ bind('    mod:hook_safe("DefaultPlayerOrientation", "pre_update"', '    local function next_penance_aim(', 'true')
+
+ local runtime=assert(loadfile(base..'SmartAbilitiesInputRuntime.lua'))().bind(deps)
+ local a={id24=id,pool=kind,max_charges=stance.definition.max_charges,native_template24=id}
+ local function apply(active,out)
+  cache[1][1]=false
+  runtime(active,out,observation,{unit=f.player},{},cache,lookup,1,f.now(),
+   false,false,a,'start',nil,false,nil,false)
+  return cache[1][1]
+ end
+ local component=stance.component
+ local initial_context=component.action_context_id
+ local weapon_slot=stance.inventory.wielded_slot
+ assert(stance.ability:action_input_is_currently_valid(lane,'stance_pressed',raw,f.now()),'native stance activation unavailable')
+ local pressed=apply(tx,P.step(tx,observation))
+ assert(pressed and tx._sa_admission24=='ACCEPTED' and tx._sa_input_issued,
+  'production F commit missing: '..tostring(tx._sa_admission_reason24 or completion and completion.why))
+ f.step({[raw]=pressed})
+ local native_context=component.action_context_id
+ local start_t=component.start_t
+ local orientation={yaw=.4,pitch=.2}
+ local controller={_orientation=orientation}
+ local camera_free=not PV.eligible({penance_id='test',target=f.target,def=plan.def},true)
+ local repeated=0
+ for _=1,75 do
+  camera_tick(controller)
+  camera_free=camera_free and mod._sa_view==nil and orientation.yaw==.4 and orientation.pitch==.2
+  a.action_template24=component.template_name
+  a.action_name24=component.current_action_name
+  a.previous_action24=component.previous_action_name
+  a.action_start24=component.start_t
+  a.action_context24=component.action_context_id
+  observation.now=f.now()
+  observation.native_busy=component.current_action_name~='none'
+  observation.action_observed=observed(tx,a,f.now())
+  observation.resource_spent=stance.ability:remaining_ability_resource(kind)<plan.resource_before
+  local out=P.step(tx,observation)
+  if apply(tx,out) then repeated=repeated+1 end
+  if completion then break end
+  f.step({})
+ end
+ local receipts=stance.observation
+ local start,terminal,pulse=receipts.starts[1],receipts.terminals[1],receipts.pulses[1]
+ local charges=stance.ability:remaining_ability_charges(kind)
+ local resource=stance.ability:remaining_ability_resource(kind)
+ local settled=completion and completion.completed and completion.why=='native-observed' and not completion.restore
+ local depleted=compatibility:can_start(id,kind,stance.ability,f.ext,f.now())==false
+ local retry=assert(P.begin(plan,observation))
+ local denied=not apply(retry,P.step(retry,observation)) and retry._sa_admission24=='DENIED'
+ f.step({[raw]=cache[1][1]})
+ local ok=settled and native_context~=initial_context and component.current_action_name=='none'
+  and start and start.context==native_context and start.t==start_t and start.raw==raw
+  and terminal and terminal.context==native_context and terminal.reason=='action_complete'
+  and pulse and pulse.name==stance.definition.ability_template_tweak_data.buff_to_add
+  and pulse.context==native_context and pulse.t==start_t
+  and #receipts.starts==1 and #receipts.terminals==1 and #receipts.pulses==1
+  and #receipts.toughness==1 and receipts.toughness[1]=='ability_stance'
+  and plan.charges_before==1 and charges==0 and resource==0 and depleted and denied
+  and camera_free and repeated==0 and stance.inventory.wielded_slot==weapon_slot and f.wa.slot_name==weapon_slot
+ print(scenario..'|'..(ok and 'PASS' or 'FAIL')
+  ..'|scope=PINNED_NATIVE_LUA_CONTROLLED_ENGINE_BOUNDARIES; native_context='..tostring(native_context)
+  ..'; activations='..#receipts.starts..'; charges='..plan.charges_before..'->'..charges
+  ..'; resource='..plan.resource_before..'->'..resource..'; buff_dispatch='..tostring(pulse and pulse.name)
+  ..'; toughness_dispatches='..#receipts.toughness..'; exhausted_admission_denied='..tostring(depleted and denied)
+  ..'; native_terminal='..tostring(terminal and terminal.reason)..'; coordinator_settled='..tostring(settled)
+  ..'; camera_lease_absent='..tostring(camera_free)..'; repeated_edges='..repeated..'; equipment_slot='..weapon_slot)
+ return
+end
 if scenario=='fg18_grenade_admitted_location' then
  local start=assert(code:find('    local function grenade_continuation_anchor18(',1,true))
  local stop=assert(code:find('    local function projectile(',start,true))

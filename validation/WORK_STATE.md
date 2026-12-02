@@ -158,3 +158,9 @@
 
 - Each Staff and Helbore mark admits its pinned physical special, enters the native sweep damage window, and settles the same action. The Helbore Mk1 and Mk2 stab and all four Staffs verify light and heavy ownership. The Mk3 slash settles through its own native action end. Engine collision and hit delivery remain outside the controlled sweep evidence.
 - Seven special fields and two affected regression cases pass. Forty ranged fields remain. [Scoped matrix and regression results](evidence_b18/development_special_hold/).
+
+## Adamant stance native F checkpoint
+
+- The production F transaction admits the pinned Adamant stance through the native ability parser and ActionHandler. The exact action spends the last charge and 50 resource units, dispatches the native stance buff and toughness recovery requests, then reaches its matching terminal and settles the coordinator.
+- The orientation callback leaves camera and equipment with the player. There is one F edge, and native admission rejects a second activation at zero resources. Engine buff and toughness application are outside the controlled dispatch boundary.
+- The stance route and two affected F/G regressions pass. Two of 56 full offline F/G routes have execution evidence. [Scoped results](evidence_b18/development_adamant_stance/TEST_SUMMARY_143.csv).

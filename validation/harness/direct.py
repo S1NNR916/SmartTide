@@ -57,6 +57,7 @@ def inventory(history):
     cases.append(Case(INTEGRATED, "melee_full_native_camera_defense_owner"))
     cases.append(Case("test_fg16.lua", "fg18_knife_native_release_tracking"))
     cases.append(Case("test_fg16.lua", "fg18_full_zealot_grenade_ability_zealot_throwing_knives"))
+    cases.append(Case("test_fg16.lua", "fg18_full_adamant_combat_ability_adamant_stance"))
     cases.append(Case("test_fg16.lua", "fg18_grenade_admitted_location"))
     cases.extend(Case(RESPONSIVE, f"{template}__responsive_physical_fallback_after_settle", "controllers")
                  for template in RANGED_FALLBACK)
