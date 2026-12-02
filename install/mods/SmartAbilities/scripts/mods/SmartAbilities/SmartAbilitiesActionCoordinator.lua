@@ -2667,10 +2667,24 @@ function M.install(mod, h)
         -- _finish_action. This catches a short native activation between polls
         -- without promoting an aim animation, buff, resource edge or input.
         local started=type(action)=="table" and action.consume_ability_usage_cost==true
-        local terminal=started and changed and a.action_name24=="none"
-            and finite(action.total_time) and finite(a.action_end24) and finite(a.action_scale24)
-            and a.action_scale24>0 and a.action_end24<=fixed_t+.000001
-            and a.action_end24+.018>=a.action_start24+action.total_time/a.action_scale24
+        local running=a.action_name24~="none"
+        if started and changed and running and finite(a.action_end24) and a.action_end24>a.action_start24 then
+            local stamp=tx._sa_native_deadline18
+            if not stamp or stamp.context~=a.action_context24 or stamp.start~=a.action_start24 or stamp.name~=name then
+                tx._sa_native_deadline18={context=a.action_context24,start=a.action_start24,name=name,
+                    ends=a.action_end24}
+            end
+        end
+        local terminal=false
+        if started and changed and not running and finite(a.action_end24) and a.action_end24<=fixed_t+.000001 then
+            local stamp=tx._sa_native_deadline18
+            -- The pinned ordinary ability handler has no per-kind duration overrides.
+            local ends=stamp and stamp.context==a.action_context24 and stamp.start==a.action_start24
+                and stamp.name==name and stamp.ends
+                or finite(action.total_time) and finite(a.action_scale24) and a.action_scale24>0
+                    and a.action_start24+action.total_time/a.action_scale24
+            terminal=finite(ends) and a.action_end24+.000001>=ends
+        end
         local applied=started and changed and action.kind=="stance_change"
             and action.consume_usage_cost_at_start==true and a.cast_buff18==true
         return started, terminal, applied

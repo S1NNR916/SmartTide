@@ -4,7 +4,7 @@ Branch `smartfamily-143-b18`. `MODE=DEVELOPMENT`, `VALIDATION_AUTHORIZED=NO`, st
 
 ## Production implementation
 
-- F/G continues reading the exact native action after acknowledgement. A paid Punk Rage activation can settle from its native buff while the effect continues. Exact Quick Flash and equipped grenade release witnesses require actual native dispatch and a corresponding cost. Genuine physical input and defensive priority still use the shared arbiter.
+- F/G continues reading the exact native action after acknowledgement and retains its scheduled native finish. A paid Punk Rage activation can settle from its native buff while the effect continues. Exact Quick Flash and equipped grenade release witnesses require actual native dispatch and a corresponding cost. Genuine physical input and defensive priority still use the shared arbiter.
 - Ranged target comparison uses weapon mode, armor, native damage and a bounded existing shortlist. It preserves urgent threat tiers and recognizes a verified zero-damage incumbent. Zone choice uses native time to first or next shot, spread and reachable geometry. An acknowledged automatic action can keep firing through small changes while the current ray remains a safe hostile path.
 - Shotgun selection compares the ordinary and exact alternate native shell, resource and native load time. The cleaving alternative uses the native horizontal envelope for at most three already admitted targets. The native pellet minimum floors power after predicted contact. The geometric estimate awaits comparison with actual pellet contacts and native stagger or burns.
 - Transonic weighs the current encounter against both native transition times and useful time in the active Zealot effect. Arc Maul rereads the live charge before deactivation and applies existing quiet and capacity rules. The shared combo planner samples current native attack timing with each selected action's handling template. Active Zealot effect duration comes from the buff instance. Melee retains a valid reachable incumbent over a marginal alternative.
@@ -21,11 +21,11 @@ Branch `smartfamily-143-b18`. `MODE=DEVELOPMENT`, `VALIDATION_AUTHORIZED=NO`, st
 
 ## Production diff against the prior B18 checkpoint
 
-The production diff contains 21 files, 617 additions and 168 removals. Runner, harness, evidence, inventory and documentation use separate Git diffs.
+The production diff contains 21 files, 631 additions and 168 removals. Runner, harness, evidence, inventory and documentation use separate Git diffs.
 
 | Production file | Added | Removed |
 | --- | ---: | ---: |
-| SmartAbilitiesActionCoordinator.lua | 101 | 37 |
+| SmartAbilitiesActionCoordinator.lua | 115 | 37 |
 | SmartAbilitiesPolicy.lua | 36 | 3 |
 | SmartAimingConfigurationAndContext.lua | 3 | 0 |
 | SmartAimingDamageAndWeakspots.lua | 10 | 3 |
