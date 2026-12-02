@@ -1050,8 +1050,36 @@ return function(shared)
             armor_type=_armor_type(r.unit, r.breed, zone, wp and wp.attack_type)}
     end
 
+    function mod._retire_aoe_scan18(items,best,wp,player)
+        local scene,others
+        if best and wp and not (best.disabler or best.rescue_focus or best.safe_burster97 or best.daemon_focus)
+            and not (best.target_plan and (best.target_plan.committed or best.target_plan.deadline)) then
+            others={}
+        end
+        for i,entry in ipairs(items) do
+            if others and not (entry.urgent or entry.forbidden) then
+                local primary=entry.unit==best.unit
+                local point=entry.anchor
+                if point and (primary or #others<2) then
+                    local snapshot={unit=entry.unit,position={x=entry.position.x,y=entry.position.y,z=entry.position.z},
+                        hit_zone=point.hit_zone,armor_type=point.armor_type,distance=point.distance,
+                        elite=entry.elite,special=entry.special,monster=entry.monster,crusher=entry.crusher}
+                    if primary then scene={snapshot} else others[#others+1]=snapshot end
+                end
+            end
+            entry.unit,entry.anchor,entry.seed,entry.head=nil,nil,nil,nil
+            items[i]=nil
+        end
+        if scene and #others>0 then
+            for _,entry in ipairs(others) do scene[#scene+1]=entry end
+            mod._shotgun_scene18={items=scene,at=shared._now(),player=player,
+                template=wp.normal_template_ref137,context=wp.normal_context137}
+        end
+    end
+
     function _evaluate_enemy(cam_pos, cam_fwd, fov_rad, max_distance, player_unit, opts)
         opts = type(opts) == "table" and opts or nil
+        if not (opts and opts.fast_melee) then mod._shotgun_scene18=nil end
         if not _safe_setting("enemy_assist", true) and not (opts and opts.bypass_activation)
             and not shared._trigger_activation_ok19() then return nil end
         if not (opts and opts.bypass_activation == true) and not _activation_ok(false) and not shared._trigger_activation_ok19() then return nil end
@@ -1101,7 +1129,6 @@ return function(shared)
             aoe_profile={kind='nurgle-event-2026',limit=12,minimum=2}
         end
         local aoe_items
-        mod._shotgun_scene18=nil
         if aoe_profile then
             aoe_items=mod._aoe116_items
             if not aoe_items then aoe_items={};mod._aoe116_items=aoe_items end
@@ -1481,10 +1508,6 @@ return function(shared)
         if best and not (best.target_plan and (best.target_plan.committed or best.target_plan.deadline))
             and aoe_items and #aoe_items>=2 and
             not (best.safe_burster97 or best.daemon_focus or best.rescue_focus) then
-            if wp.normal_shell135 and aoe_profile.kind=='pellets' then
-                mod._shotgun_scene18={items=aoe_items,at=shared._now(),player=player_unit,
-                    template=wp.normal_template_ref137,context=wp.normal_context137}
-            end
             -- HOTFIX146: live HP and a bounded native damage estimator are
             -- sampled only for already-ray-admitted anchors. No fabricated
             -- pellet/penetration probability and no additional LOS rays.
@@ -1627,8 +1650,13 @@ return function(shared)
             and shared._weapon_admission63
             and native_profiles then
             local admitted=shared._weapon_admission63(player_unit,wp,best,'candidate')
-            if not admitted then return nil end
+            if not admitted then
+                if aoe_items then mod._retire_aoe_scan18(aoe_items) end
+                return nil
+            end
         end
+        if aoe_items then mod._retire_aoe_scan18(aoe_items,best,
+            wp.normal_shell135 and aoe_profile.kind=='pellets' and wp or nil,player_unit) end
         -- Use a position-only fallback ONLY if no real native target/zone won.
         -- It is deliberately excluded from AoE, damage projections, headshot
         -- and projectile kill planning above. The trigger independently vetoes it.

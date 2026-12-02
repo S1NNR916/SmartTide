@@ -388,6 +388,7 @@ function M.choose(items,original,origin,profile,original_only)
         armor_abort=(profile.kind=='line' or profile.kind=='plasma-conditional')
             and 'SOURCE_KNOWN_STOP_CHECK_ONLY' or 'NOT_APPLICABLE'}
     end)
+    for i=1,limit do scratch.slots[i].item=nil end
     release_scratch(scratch)
     if not ok146 then return nil end
     return choice146,score146,covered146,evidence146

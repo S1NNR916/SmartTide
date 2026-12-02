@@ -124,6 +124,7 @@ return function(shared)
         if mod._recoil73 then mod._recoil73:reset() end
         if mod._projectile_intercept then mod._projectile_intercept:reset() end
         mod._ranged_point_memory25=nil;mod._ranged_point_signature25=nil
+        mod._shotgun_scene18=nil;mod._aoe116_items=nil;mod._aoe116_pool=nil
         if mod._growth15 then mod._growth15:reset("runtime-reset") end
         mod._aim_observation13=nil
         mod._shot_auto_authorization13=nil
@@ -388,6 +389,7 @@ return function(shared)
     function _suspend_aim(o)
         if mod._recoil73 then mod._recoil73:reset() end
         mod._ranged_point_memory25=nil;mod._ranged_point_signature25=nil
+        mod._shotgun_scene18=nil
         mod._aim_observation13=nil
         if mod._tracking_runtime_services then mod._tracking_runtime_services:reset() end
         if mod._spread57 then mod._spread57.cache=nil end
@@ -1046,38 +1048,28 @@ return function(shared)
         if not base_geometry or not alt_geometry then return nil end
         local normal_items,special_items={},{}
         local function add(entry)
-            local point=entry.anchor or entry.seed
             local hp=_current_health(entry.unit)
-            if not point or entry.urgent or entry.forbidden or not positive137(hp) then return end
+            if not positive137(hp) then return end
             local breed=_breed(entry.unit)
             if not breed then return end
-            local condition={hit_zone=point.hit_zone,armor_type=point.armor_type,distance=point.distance,
+            local condition={hit_zone=entry.hit_zone,armor_type=entry.armor_type,distance=entry.distance,
                 power_scale=1,damage_profile=normal_impact.damage_profile}
             local normal=_estimate_noncrit_damage(ctx.unit,entry.unit,breed,condition,base)
             condition.damage_profile=impact.damage_profile
             local special=_estimate_noncrit_damage(ctx.unit,entry.unit,breed,condition,alternative)
             if not positive137(normal) or not positive137(special) then return end
             local a={unit=entry.unit,position=entry.position,health=hp,damage_estimate=normal,
-                armor_type=point.armor_type,anchor=point,seed=entry.seed}
+                armor_type=entry.armor_type,elite=entry.elite,special=entry.special,
+                monster=entry.monster,crusher=entry.crusher}
             local b={};for key,value in pairs(a) do b[key]=value end
             b.damage_estimate=special
             normal_items[#normal_items+1]=a
             special_items[#special_items+1]=b
         end
-        local selected
-        for _,entry in ipairs(scene.items) do
-            if entry.unit==target.unit then selected=entry;break end
-        end
-        if not selected then return nil end
-        add(selected)
+        if scene.items[1].unit~=target.unit then return nil end
+        add(scene.items[1])
         if #normal_items~=1 then return nil end
-        local other=0
-        for _,entry in ipairs(scene.items) do
-            if entry~=selected and not entry.urgent and not entry.forbidden then
-                add(entry);other=other+1
-                if other==2 then break end
-            end
-        end
+        for i=2,#scene.items do add(scene.items[i]) end
         if #normal_items<2 then return nil end
         local origin=_hook_camera(nil,mod._cached_player,ctx.unit,mod._smart_targeting_ext)
         if not origin then return nil end
@@ -1241,6 +1233,7 @@ return function(shared)
     end)
 
     mod:hook_safe(CLASS.StateGameplay, "on_exit", function()
+        mod._shotgun_scene18=nil;mod._aoe116_items=nil;mod._aoe116_pool=nil
         if mod._ranged_lifecycle146 then mod._ranged_lifecycle146:cancel() end
         if mod._wield_guard85 then mod._wield_guard85:reset() end
         if mod._semi55 then mod._semi55:reset() end
@@ -1336,7 +1329,6 @@ return function(shared)
         if mod._ranged_lifecycle146 then mod._ranged_lifecycle146:shutdown(false) end
         if mod._spectators80 then mod._spectators80:reset() end
         mod._zone_shot19=nil;mod._melee_aim_point19=nil;mod._melee_aim_next19=nil
-        mod._shotgun_scene18=nil
         mod._zone_handoff81=nil;mod._aim_transition81=nil;mod._aim_last_zone81=nil
         mod._aim_intra_capped81=false
         mod._trigger49_stop()
@@ -1344,6 +1336,7 @@ return function(shared)
     end
 
     function mod.on_unload(exit_game)
+        mod._shotgun_scene18=nil;mod._aoe116_items=nil;mod._aoe116_pool=nil
         if mod._recoil73 then mod._recoil73:reset() end
         mod._disconnect_dot_reports()
         if mod._ranged_lifecycle146 then mod._ranged_lifecycle146:shutdown(exit_game==true) end
