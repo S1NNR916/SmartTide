@@ -192,9 +192,12 @@ if scenario=='fg18_full_adamant_combat_ability_adamant_stance' then
   a.previous_action24=component.previous_action_name
   a.action_start24=component.start_t
   a.action_context24=component.action_context_id
+  a.action_end24=component.end_t
+  a.action_scale24=component.time_scale
   observation.now=f.now()
   observation.native_busy=component.current_action_name~='none'
   observation.action_observed,observation.owned_native_terminal18=observed(tx,a,f.now())
+  observation.confirmed_activation18=observation.owned_native_terminal18
   observation.resource_spent=stance.ability:remaining_ability_resource(kind)<plan.resource_before
   local out=P.step(tx,observation)
   if apply(tx,out) then repeated=repeated+1 end

@@ -428,11 +428,13 @@ function M.install(mod, h)
                 -- these component fields. Planning captures its pre-input
                 -- identity at commit; confirmed starts remain latched on tx.
                 local needs_native_action24=tx24 and tx24.id==id and tx24._sa_input_issued==true
-                    and tx24.action_observed~=true and not d.weapon
+                    and not d.weapon
                     and d.kind~="item_quick" and d.kind~="quick_flash"
                 local native_action24=needs_native_action24 and comp(ctx.unit,slot.."_action") or nil
                 local buff_name = native and native.ability_template_tweak_data and native.ability_template_tweak_data.buff_to_add
-                if type(buff_name) == "string" and call(ext(ctx.unit, "buff_system"), "has_buff_using_buff_template", buff_name) == true then
+                local cast_buff=type(buff_name)=="string"
+                    and call(ext(ctx.unit,"buff_system"),"has_buff_using_buff_template",buff_name)==true
+                if cast_buff then
                     active = true -- Native shield / stance still running after the cast animation.
                 end
                 -- NEXT26: deployed Nuncio uses an externally controlled aura,
@@ -460,6 +462,9 @@ function M.install(mod, h)
                     previous_action24 = native_action24 and native_component_field(native_action24,"previous_action_name"),
                     action_start24 = native_action24 and native_component_field(native_action24,"start_t"),
                     action_context24 = native_action24 and native_component_field(native_action24,"action_context_id"),
+                    action_end24 = native_action24 and native_component_field(native_action24,"end_t"),
+                    action_scale24 = native_action24 and native_component_field(native_action24,"time_scale"),
+                    cast_buff18 = cast_buff,
                     ready = type(pool)=="string" and call(ae, "can_use_ability", slot) == true,
                     charges = resource52("remaining_ability_charges", pool),
                     max_charges = resource52("max_ability_charges", pool),
@@ -2615,9 +2620,10 @@ function M.install(mod, h)
         local ordinary = not tx.def.weapon and tx.def.kind ~= "item_quick"
             and tx.def.kind ~= "quick_flash"
         local component = comp(ctx.unit, ordinary and tx.def.slot .. "_action" or "weapon_action")
-        local shooting=tx.def.kind=="item_quick" and comp(ctx.unit,"shooting_status") or nil
+        local quick=tx.def.kind=="item_quick" or tx.def.kind=="quick_flash"
+        local shooting=quick and comp(ctx.unit,"shooting_status") or nil
         local knife_aim
-        if shooting then
+        if shooting and tx.def.kind=="item_quick" then
             local _,_,rotation=h.camera(ctx)
             if rotation then
                 knife_aim={yaw=Quaternion.yaw(rotation),pitch=Quaternion.pitch(rotation),
@@ -2653,7 +2659,13 @@ function M.install(mod, h)
         -- _finish_action. This catches a short native activation between polls
         -- without promoting an aim animation, buff, resource edge or input.
         local started=type(action)=="table" and action.consume_ability_usage_cost==true
-        return started, started and changed and a.action_name24=="none"
+        local terminal=started and changed and a.action_name24=="none"
+            and finite(action.total_time) and finite(a.action_end24) and finite(a.action_scale24)
+            and a.action_scale24>0 and a.action_end24<=fixed_t+.000001
+            and a.action_end24+.018>=a.action_start24+action.total_time/a.action_scale24
+        local applied=started and changed and action.kind=="stance_change"
+            and action.consume_usage_cost_at_start==true and a.cast_buff18==true
+        return started, terminal, applied
     end
     local function quick_native_started24(tx,ws,fixed_t)
         local before=tx._sa_native_stamp24
@@ -2664,6 +2676,61 @@ function M.install(mod, h)
             or finite(before.start_t) and started<before.start_t then return false end
         if finite(before.context) and finite(context) then return context~=before.context end
         return finite(before.start_t) and started>before.start_t
+    end
+    local function quick_flash18(tx,ctx,ws,fixed)
+        if tx.def.kind~="quick_flash" then return false,false end
+        local action=comp(ctx.unit,"weapon_action")
+        local name="grenade_ability_quick_flash_grenade"
+        local running=ws.action_name==name
+        local before=tx._sa_native_stamp24
+        if not before or ws.slot~=before.knife_slot or ws.template~=before.knife_weapon
+            or not quick_native_started24(tx,ws,fixed)
+            or not (running or ws.action_name=="none" and native_component_field(action,"previous_action_name")==name)
+            or native_component_field(action,"used_input")~="grenade_ability_pressed" then return false,false end
+        local shot=comp(ctx.unit,"shooting_status")
+        local count,t=native_component_field(shot,"num_shots"),native_component_field(shot,"shooting_end_time")
+        local setting=ws.template.actions and ws.template.actions[name]
+        local scale=ws.time_scale
+        local release=finite(before.shots) and finite(count) and count==before.shots+1
+            and finite(t) and t<=fixed+.000001 and setting and finite(setting.fire_time)
+            and finite(scale) and scale>0 and t+.018>=ws.action_start_t+setting.fire_time/scale
+        return release==true,running and setting and setting.uninterruptible==true
+    end
+    local function resource_spent18(tx,a)
+        return a and (finite(a.charges) and finite(tx.charges_before) and a.charges<tx.charges_before
+            or a.pool==tx.pool and finite(a.resource) and finite(tx.resource_before) and a.resource<tx.resource_before-.01)
+    end
+    local function throw_observation18(tx,ctx,ws,fixed)
+        if not tx.def.throwable or not own_weapon(ws,tx.def) or not finite(fixed)
+            or not finite(tx.throw_release_fixed25) or not finite(ws.action_start_t)
+            or ws.action_start_t<tx.throw_release_fixed25-.000001 or ws.action_start_t>fixed+.000001
+            or not SB.throw_started_after_release(ws.action_start_t,ws.action_context_id146,
+                tx.throw_release_native_start_t,tx.throw_release_native_context_id) then return false,false end
+        local expected=tx.throw_mode=="overhand" and "action_throw_grenade" or "action_underhand_throw_grenade"
+        if ws.action_name~=expected then return false,false end
+        local weapon=ext(ctx.unit,"weapon_system")
+        local handler=weapon and weapon._action_handler
+        local data=handler and handler._registered_components and handler._registered_components.weapon_action
+        local running=data and data.running_action
+        local action=ws.template.actions and ws.template.actions[expected]
+        -- The native local spawn path clears this marker before payment. The
+        -- server projectile and damage remain separate observations.
+        return true, running and running._action_settings==action and running._weapon_template==ws.template
+            and running._player_unit==ctx.unit and finite(action and action.spawn_at_time)
+            and running._spawn_at_time==nil
+    end
+    local function settle_before_yield18(tx,s,ctx,ws)
+        local a=s.abilities[tx.id]
+        local fixed=native_now_next21()
+        local _,terminal,applied=ordinary_native_started24(tx,a,fixed)
+        local _,thrown=throw_observation18(tx,ctx,ws,fixed)
+        local committed=terminal or applied or thrown or tx._sa_throw_release_observed25
+            or quick_flash18(tx,ctx,ws,fixed)
+        return committed and P.settle_native_activation18(tx,{
+            valid=s.valid,unit=s.unit,signature=s.signature,now=s.now,input_epoch=s.input_epoch,
+            clock_generation=s.clock_generation,simulation_generation=s.simulation_generation,
+            confirmed_activation18=true,resource_spent=resource_spent18(tx,a),
+        })
     end
     local function effect73_open(tx,now)
         if not tx or tx._effect73_opened or not tx.id or not tx.unit
@@ -3332,6 +3399,10 @@ function M.install(mod, h)
         ability_reach143 = ability_reach143,
         quick_native_started24 = quick_native_started24,
         ordinary_native_started24 = ordinary_native_started24,
+        quick_flash18 = quick_flash18,
+        throw_observation18 = throw_observation18,
+        resource_spent18 = resource_spent18,
+        settle_before_yield18 = settle_before_yield18,
         knife_release18 = knife_release18,
         knife_view18 = knife_view18,
         grenade_continuation_anchor18 = grenade_continuation_anchor18,
@@ -3466,6 +3537,8 @@ function M.install(mod, h)
         local tx, restore = mod._sa_tx, mod._sa_restore
         s.physical_weapon_cancel16=physical_cancel16==true
         if tx and physical_cancel16 and not tx._sa_cancel25 then
+            local settled=parse_helpers18.settle_before_yield18(tx,s,ctx,ws)
+            if settled then finish(tx,settled,now);return false end
             local cancel16={why="manual-takeover",restore=false,completed=false,done=true,inputs={}}
             local retained16=grenade_cancel25(tx,cancel16,s,ctx,ws,cache,lookup,index,now,attack,block)
             if retained16~=nil then return retained16==true end
@@ -3536,6 +3609,8 @@ function M.install(mod, h)
                 why="smart-penance-disabled-or-completed"
             end
             if why then
+                local settled=parse_helpers18.settle_before_yield18(tx,s,ctx,ws)
+                if settled then finish(tx,settled,now);return false end
                 local out={why=why,restore=abilities_enabled and tx.def.throwable,completed=false}
                 local retained=grenade_cancel25(tx,out,s,ctx,ws,cache,lookup,index,now,attack,block)
                 if retained~=nil then return retained end
@@ -4031,35 +4106,12 @@ function M.install(mod, h)
         local shield_aim_owned = tx.def.kind=="item_shield"
             and parse_helpers18.shield_aim_owned18(tx,ws,fixed_now)
         local missile_stage=tx.def.kind=="item_missile" and parse_helpers18.missile_stage18(tx,ctx,ws,fixed_now)
-        local throwing = own and ws.action_name == (tx.throw_mode == "overhand"
-            and "action_throw_grenade" or "action_underhand_throw_grenade")
-        -- The local native action must start AFTER this transaction's release;
-        -- otherwise an older/manual throw could be attributed to this G.
-        local fresh_throw = throwing and finite(fixed_now)
-            and finite(tx.throw_release_fixed25) and finite(ws.action_start_t)
-            and ws.action_start_t >= tx.throw_release_fixed25 - .000001
-            and ws.action_start_t <= fixed_now + .000001
-            and SB.throw_started_after_release(
-            ws.action_start_t,ws.action_context_id146,
-            tx.throw_release_native_start_t,tx.throw_release_native_context_id)
+        local fresh_throw,throw_released18=parse_helpers18.throw_observation18(tx,ctx,ws,fixed_now)
         if tx.def.throwable then
             if own and bridge_detail24 then bridge_emit146("G_ITEM_WIELDED",tx,now) end
             if fresh_throw then
                 if bridge_detail24 then bridge_emit146("G_NATIVE_THROW_STARTED",tx,now) end
-                -- Read the actual owned native action object. Its release
-                -- marker clears only when ActionThrowGrenade.fixed_update
-                -- invokes the native spawn path. On a client this is local
-                -- execution evidence, NOT proof of a replicated projectile.
-                local weapon25=ext(ctx.unit,"weapon_system")
-                local handler25=weapon25 and weapon25._action_handler
-                local data25=handler25 and handler25._registered_components
-                    and handler25._registered_components.weapon_action
-                local running25=data25 and data25.running_action
-                if running25 and running25._action_settings==action
-                    and running25._weapon_template==ws.template
-                    and running25._player_unit==ctx.unit
-                    and finite(action and action.spawn_at_time)
-                    and running25._spawn_at_time==nil then
+                if throw_released18 then
                     tx._sa_throw_release_observed25=true
                     if mod._sa_view and mod._sa_view.tx==tx then
                         tx._sa68_view_release_reason="native-throw-release16"
@@ -4109,8 +4161,7 @@ function M.install(mod, h)
         -- have nonzero native fire_time; do not restore the weapon before it.
         local fire_ready = action and native_elapsed~=nil and native_elapsed >= n(action.fire_time,
             n(action.place_time,n(action.use_time,n(action.spawn_at_time,0))))
-        local resource_spent = a and ((finite(a.charges) and finite(tx.charges_before) and a.charges < tx.charges_before)
-            or (a.pool == tx.pool and finite(a.resource) and finite(tx.resource_before) and a.resource < tx.resource_before - 0.01))
+        local resource_spent=parse_helpers18.resource_spent18(tx,a)
         if tx.def.throwable and resource_spent and bridge_detail24 then
             bridge_emit146("G_RESOURCE_SPENT",tx,now)
         end
@@ -4131,7 +4182,8 @@ function M.install(mod, h)
             local view=parse_helpers18.knife_view18(tx,ctx,ws)
             if view then mod._sa_view=view else tx._knife_view_finished18=true end
         end
-        local ordinary_observed24,ordinary_terminal18=parse_helpers18.ordinary_native_started24(tx,a,fixed_now)
+        local ordinary_observed24,ordinary_terminal18,effect_applied18=parse_helpers18.ordinary_native_started24(tx,a,fixed_now)
+        local flash_release18,flash_running18=parse_helpers18.quick_flash18(tx,ctx,ws,fixed_now)
         local action_observed = tx.def.kind == "claw" and Claw142.activation_observed27(tx,ctx,ws,fixed_now,s)
             or ordinary_observed24
             or tx.def.kind == "drone" and own and (ws.action_name == "action_instant_release_drone" or ws.action_name == "action_release_drone") and fire_ready
@@ -4147,7 +4199,7 @@ function M.install(mod, h)
             -- G quick items animate on the currently wielded weapon (not an
             -- invented grenade item). Observe the actual native action, then
             -- wait for ACK/resource consumption as usual.
-            or tx.def.kind == "quick_flash" and ws.action_name == "grenade_ability_quick_flash_grenade" and fire_ready and parse_helpers18.quick_native_started24(tx,ws,fixed_now)
+            or flash_running18 or flash_release18
             or knife_released
         -- An adopted channel is identified by its native action generation,
         -- never by comparing the native start with the main transaction time.
@@ -4172,10 +4224,14 @@ function M.install(mod, h)
             input_epoch = s.input_epoch, clock_generation = s.clock_generation,
             simulation_generation = s.simulation_generation, native_fixed_t = fixed_now,
             manual = s.manual, ui = s.ui, external_busy = s.busy, defense = s.defense,
+            structural_manual18=s.structural_manual or s.block_hold,
             schema_ok = schema(cache, lookup, index, tx.def, a, tx.throw_mode, ws,tx.strategy), ready = a and a.ready == true,
             resource_spent = resource_spent, action_observed = action_observed,
             owned_native_action24=ordinary_observed24==true,
             owned_native_terminal18=ordinary_terminal18==true,
+            confirmed_activation18=ordinary_terminal18 or effect_applied18 or flash_release18
+                or tx._sa_throw_release_observed25,
+            quick_flash_running18=flash_running18,
             channel_continuation_observed=continued_channel==true,
             sequence_interrupted = tx.native_channel_end145 and not own and now+.08<tx.native_channel_end145,
             native_start_allowed = s.native_start_allowed and s.native_start_allowed[tx.id],

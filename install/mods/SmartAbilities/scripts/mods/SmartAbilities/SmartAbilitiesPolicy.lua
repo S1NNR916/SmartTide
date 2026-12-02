@@ -1757,9 +1757,36 @@ local function done(tx, why, restore)
     return { done = true, why = why, restore = restore == true, completed=complete, inputs = {} }
 end
 
+local function owned_observation18(tx,o)
+    return tx.phase~="press" and tx._sa_input_issued==true and o.valid
+        and o.unit==tx.unit and o.signature==tx.signature
+        and finite(o.now) and o.now>=tx.started and o.now>=(tx.last_observation_t24 or tx.started)
+        and tx.input_epoch24==o.input_epoch and tx.clock_generation24==o.clock_generation
+        and tx.simulation_generation24==o.simulation_generation
+end
+
+function M.settle_native_activation18(tx,o)
+    if not owned_observation18(tx,o) or not o.confirmed_activation18
+        or not (o.resource_spent or tx.resource_observed) then return end
+    tx.action_observed,tx.resource_observed=true,true
+    return done(tx,tx.def.throwable and "throw-action-observed" or "native-observed",false)
+end
+
 local function step(tx, o)
     local out = { inputs = {}, owns = false }
     if not tx or tx.phase == "done" then return { done = true, why = "no-transaction", inputs = {} } end
+    local settled=M.settle_native_activation18(tx,o)
+    if settled then return settled end
+    -- Quick Flash has already entered an uninterruptible native projectile
+    -- action. Ordinary weapon clicks may pass through while we observe it.
+    -- Equipment requests and defensive takeovers keep their own priority.
+    if o.manual and not o.structural_manual18 and not o.ui and not o.defense
+        and o.quick_flash_running18 and owned_observation18(tx,o) and o.now<=tx.deadline then
+        tx.action_observed=true
+        tx.resource_observed=tx.resource_observed or o.resource_spent
+        tx.last_observation_t24=o.now
+        return out
+    end
     if o.manual then
         -- Manual priority is unchanged. Retain only a prior, independently
         -- correlated ordinary native activation, never a broad resource edge.
@@ -2136,12 +2163,15 @@ local function step(tx, o)
         local settling = tx.def.kind == "field" and 0.5 or tx.def.kind == "shout" and 0.7
             or tx.def.kind == "stance" and 1.05 or tx.def.kind == "drone" and 1.25 or 0.9
         local native_settled=o.owned_native_terminal18==true and tx.resource_observed==true
-        if tx.action_observed and not o.native_busy and (native_settled or o.now - tx.phase_t >= settling) then
+        local stamped=tx._sa_native_stamp24
+        local needs_receipt=tx.def.kind=="quick_flash" or stamped and stamped.ordinary==true
+        if not needs_receipt and tx.action_observed and not o.native_busy
+            and (native_settled or o.now - tx.phase_t >= settling) then
             return done(tx, "native-observed", o.own_weapon and
                 (tx.def.quick or tx.def.kind == "item_inject" or tx.def.kind == "item_assail" or tx.def.kind == "item_brain"
                     or tx.def.kind == "item_chain" or tx.def.kind == "item_missile"))
         end
-        if o.now - tx.phase_t > 2.8 and not tx.action_observed then
+        if o.now - tx.phase_t > 2.8 and (not tx.action_observed or needs_receipt) then
             return done(tx, "unconfirmed", o.own_weapon and (tx.def.quick
                 or tx.def.kind == "item_inject" or tx.def.kind == "item_assail"
                 or tx.def.kind == "item_brain" or tx.def.kind == "item_chain"))
@@ -2221,7 +2251,7 @@ local function step(tx, o)
         return out
     end
     if tx.phase == "return-native" then
-        if not o.own_weapon then return done(tx, "throw-action-observed", false) end
+        if not o.own_weapon then return done(tx,"throw-release-unconfirmed",false) end
         if o.now - tx.phase_t > 1.3 then return done(tx, "native-return-timeout", true) end
         return out
     end
