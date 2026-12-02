@@ -23,10 +23,9 @@ function M.new(shared,cache_value)
     local self={unit=nil,weapon=nil,owns_brace=false,started=0,goal=.87,
         next_at=0,secondary_lock=0,last_vent_at=0,vent_goal=nil,
         primary_pending=nil,secondary_pending=nil,
-        primary_fixed25=nil,secondary_fixed25=nil,
+        primary_fixed25=nil,secondary_receipt18=nil,
         handler25=nil,native_handler25=nil,last_main25=nil,last_fixed25=nil,
         primary_pre_action=nil,primary_pre_start=nil,
-        secondary_pre_action=nil,secondary_pre_start=nil,
         primary_in=0,primary_ack=0,primary_missed=0,
         charged_in=0,charged_ack=0,charged_aborted=0,
         requested_vents=0,completed_vents=0,refused_vents=0,
@@ -63,9 +62,8 @@ function M.new(shared,cache_value)
         self.primary_pending=nil;self.secondary_pending=nil
         self.primary_receipt143=nil
         self.unconfirmed48=nil
-        self.primary_fixed25=nil;self.secondary_fixed25=nil
+        self.primary_fixed25=nil;self.secondary_receipt18=nil
         self.primary_pre_action=nil;self.primary_pre_start=nil
-        self.secondary_pre_action=nil;self.secondary_pre_start=nil
         self.last_pack_unit=nil;self.next_pack_at=0;self.pack_size=1
         cancel_vent()
         if clear_timer then self.next_at=0;self.secondary_lock=0 end
@@ -414,6 +412,22 @@ function M.new(shared,cache_value)
         if not mod:is_enabled() then reset(true);return false end
         local action=tostring(wa.current_action_name or '')
         local action_start=action_clock(wa)
+        -- The braced shot can already be native when held physical RMB
+        -- becomes a manual override of subsequent automation.
+        local secondary=self.secondary_pending and self.secondary_receipt18
+        if secondary and secondary.component==wa and secondary.handler==native_handler
+            and action=='action_shoot_charged' and finite_clock25(action_start)
+            and math.abs(action_start-secondary.fixed)<0.00001
+            and action_start<=fixed+0.00001
+            and NativeInput.read_field146(wa,'previous_action_name')=='action_charge'
+            and NativeInput.read_field146(wa,'used_input')=='action_one_pressed' then
+            local context=NativeInput.read_field146(wa,'action_context_id')
+            if context~=nil and secondary.context~=nil and context~=secondary.context then
+                self.charged_ack=self.charged_ack+1
+                self.secondary_pending=nil;self.secondary_receipt18=nil
+                log('ACK','native_charged_shot',nil)
+            end
+        end
         local auto_on=setting('auto_fire',true)==true
             and setting('smart_plasma114_combat',true)==true
             and shared._trigger_activation_ok19 and shared._trigger_activation_ok19()
@@ -499,20 +513,11 @@ function M.new(shared,cache_value)
         end
         -- Physical input and all existing ownership vetoes have already run.
         -- Request clocks and observed action starts both use the fixed domain.
-        if self.secondary_pending then
-            if new_action_observed(wa,action,'action_shoot_charged',action_start,
-                self.secondary_pre_action,self.secondary_pre_start,self.secondary_fixed25,fixed,1.0) then
-                self.charged_ack=self.charged_ack+1;self.secondary_pending=nil
-                self.secondary_fixed25=nil
-                self.secondary_pre_action=nil;self.secondary_pre_start=nil
-                log('ACK','native_charged_shot',nil)
-            elseif t-self.secondary_pending>1.0 then
-                self.unconfirmed48={action=action,start=action_start}
-                self.secondary_pending=nil;self.secondary_lock=t+2;self.next_at=t+.25
-                self.secondary_fixed25=nil
-                self.secondary_pre_action=nil;self.secondary_pre_start=nil
-                log('NO_ACK','charged_shot_timeout',nil)
-            end
+        if self.secondary_pending and t-self.secondary_pending>1.0 then
+            self.unconfirmed48={action=action,start=action_start}
+            self.secondary_pending=nil;self.secondary_lock=t+2;self.next_at=t+.25
+            self.secondary_receipt18=nil
+            log('NO_ACK','charged_shot_timeout',nil)
         end
         if not auto_on then
             if self.owns_brace or self.vent_goal or self.primary_pending or self.secondary_pending then reset(false) end
@@ -623,8 +628,8 @@ function M.new(shared,cache_value)
                 press_cache[index]=true
                 self.charged_in=self.charged_in+1
                 self.secondary_pending=t
-                self.secondary_fixed25=fixed
-                self.secondary_pre_action=action;self.secondary_pre_start=action_start
+                self.secondary_receipt18={component=wa,handler=native_handler,fixed=fixed,
+                    context=NativeInput.read_field146(wa,'action_context_id')}
                 self.owns_brace=false
                 self.next_at=t+.95
                 log('INPUT',rmb_assist and 'manual_rmb_shoot_braced' or 'native_braced_fire',heat,string.format('fraction=%.2f',fraction))

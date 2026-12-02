@@ -27,7 +27,8 @@ def execution_case(template, field):
         plasma_routes = {"reload": "reload_lifecycle", "special": "vent_lifecycle",
                          "empty_ammo": "empty_ammo", "resource_depletion": "resource_depletion",
                          "native_ray_lost": "active_ray_lost", "trigger_disable": "active_trigger_disable",
-                         "hard_override": "hard_override", "native_single": "root"}
+                         "hard_override": "hard_override", "native_single": "root",
+                         "mode_transition": "mode_transition"}
         if field in plasma_routes:
             return SPECIALIZED, f"{template}__specialized_{plasma_routes[field]}"
     if template.startswith("lasgun_p2_"):

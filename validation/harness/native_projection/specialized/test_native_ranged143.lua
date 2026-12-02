@@ -924,6 +924,59 @@ local function run_specialized_case(tpl,name,scenario)
  end
  local ctrl=find(f.shared._inject_fire,mode=='staff' and 'staff69' or 'plasma114',{})
  assert(ctrl,"missing actual controller")
+ if mode=='plasma' and scenario=='mode_transition' then
+  local function event(events,action)
+   for _,entry in ipairs(events)do if entry.action==action then return entry end end
+  end
+  local function ammo()return f.Ammo.current_ammo_in_clips(f.slot)end
+  local initial_ammo=ammo()
+  local primary,primary_end
+  for _=1,240 do
+   f:full_tick({})
+   if f.shots()==1 and ctrl.primary_ack==1 then
+    primary=event(f.started,'action_shoot')
+    f:set_ray(false)
+   end
+   primary_end=event(f.finished,'action_shoot')
+   if primary and primary_end and not ctrl.primary_pending and f.wa.current_action_name=='none' then break end
+  end
+  local quick_root=event(f.started,'action_charge_direct')
+  if not quick_root or not primary or not primary_end or primary_end.context~=primary.context
+    or primary_end.start~=primary.t or f.wa.current_action_name~='none' or f.shots()~=1 or ctrl.primary_pending then
+   return nil,'native automatic quick shot did not settle before the physical mode change'
+  end
+  local primary_ammo=ammo()
+  f:set_ray(true)
+  local brace,secondary,secondary_end
+  local preserved=true
+  for _=1,360 do
+   local _,final=f:full_tick({action_two_hold=true})
+   preserved=preserved and final.action_two_hold==true
+   brace=brace or event(f.started,'action_charge')
+   if f.shots()==2 and ctrl.charged_ack==1 then
+    secondary=event(f.started,'action_shoot_charged')
+    f:set_ray(false)
+   end
+   secondary_end=event(f.finished,'action_shoot_charged')
+   if secondary and secondary_end and not ctrl.secondary_pending then break end
+  end
+  f:set_disabled(true)
+  for _=1,180 do
+   f:full_tick({})
+   if f.wa.current_action_name=='none' then break end
+  end
+  return preserved and brace~=nil and brace.raw=='action_two_hold'
+     and secondary~=nil and secondary.raw=='action_one_pressed' and secondary.context~=primary.context
+     and secondary.t>primary_end.t and secondary_end~=nil and secondary_end.context==secondary.context
+     and secondary_end.start==secondary.t and f.shots()==2 and ctrl.primary_ack==1 and ctrl.charged_ack==1
+     and initial_ammo>primary_ammo and primary_ammo>ammo() and f.wa.current_action_name=='none' and not rt.pending,
+   'route_controller=SmartPlasmaController; quick_root_context='..quick_root.context
+    ..'; quick_shot_context='..primary.context..'; quick_terminal='..primary_end.reason
+    ..'; physical_brace_context='..tostring(brace and brace.context)..'; charged_context='..tostring(secondary and secondary.context)
+    ..'; charged_terminal='..tostring(secondary_end and secondary_end.reason)..'; preserved='..tostring(preserved)
+    ..'; quick_ack='..tostring(ctrl.primary_ack)..'; charged_ack='..tostring(ctrl.charged_ack)
+    ..'; ammo='..initial_ammo..'->'..primary_ammo..'->'..ammo()..'; native_shot_identities='..f:observed_identities()
+ end
  if mode=='plasma' and (scenario=='active_ray_lost' or scenario=='active_trigger_disable' or scenario=='hard_override') then
   f.priority_target=true
   f.mod._target.breakpoint_shots=3

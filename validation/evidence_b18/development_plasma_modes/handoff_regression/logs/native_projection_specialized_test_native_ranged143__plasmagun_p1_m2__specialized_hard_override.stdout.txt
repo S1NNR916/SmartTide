@@ -1,0 +1,1 @@
+CONTROLLER|plasmagun_p1_m2|specialized_hard_override|PASS|route_controller=SmartPlasmaController; action=action_reload; physical=weapon_reload_pressed; old_context=1; new_context=2; old_terminal=new_interrupting_action; new_terminal=action_complete; no_stale_edges=true; emissions=0; ammo=30->40

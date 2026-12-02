@@ -138,3 +138,8 @@
 
 - Each Helbore mark completes its native HIP shot before the physical ADS hold admits a different native charge and release. Both contexts acknowledge and settle, both shots spend clip ammunition, and ADS remains physical through the second terminal.
 - Three mode-transition fields and two affected charge regressions pass. [Focused fields and regression](evidence_b18/development_helbore_modes/).
+
+## Plasma charged receipt and mode transition checkpoint
+
+- Both Plasma marks emitted the braced shot under continued physical RMB, but the prior controller cleared its receipt when that input became a subsequent override. The controller now checks the matching native handler, action component, start time, action context and input before honoring the subsequent override.
+- Both mode transitions pass with one quick ACK, one charged ACK, physical RMB preserved, clip 30 to 27 to 20, and distinct native terminals. Six targeted input regressions, six handoff matrix cases and four smoke cases pass. The 942-file Lua syntax check reports zero errors. [Before, after and dependent results](evidence_b18/development_plasma_modes/).
