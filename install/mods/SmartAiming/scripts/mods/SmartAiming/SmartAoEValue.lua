@@ -258,7 +258,7 @@ local function factor_for(profile,origin,anchor,target,primary,anchor_dist,ux,uy
     if perp2>width*width then return 0 end
     return 1-.30*perp2/(width*width)
 end
-function M.choose(items,original,origin,profile)
+function M.choose(items,original,origin,profile,original_only)
     if not profile or type(items)~='table' or #items<2 then return nil end
     local limit=min(#items,profile.limit or 12)
     local original_idx
@@ -278,7 +278,7 @@ function M.choose(items,original,origin,profile)
     local best_known,best_kills,best_damage=0,0,0
     local baseline=nil
     local tan_angle=math.tan(profile.angle or .2)
-    for i=1,limit do
+    for i=original_only and original_idx or 1,original_only and original_idx or limit do
         local anchor=slots[i]
         if anchor.valid then
             local ux,uy,uz,anchor_dist=nil,nil,nil,nil
@@ -365,15 +365,15 @@ function M.choose(items,original,origin,profile)
             end
             local key=kills*100+damage*9+threat
             if i==original_idx then baseline=key end
-            if count>=(profile.minimum or 2) and
+            if count>=(original_only and 1 or profile.minimum or 2) and
                 (not best_key or key>best_key or (key==best_key and i==original_idx)) then
                 best,best_key,best_count=anchor.item,key,count
                 best_known,best_kills,best_damage=known,kills,damage
             end
         end
     end
-    if not best or not baseline or best.unit==original then return nil end
-    if best_key-baseline<max(2.3,abs(baseline)*.20) or best_count<2 then return nil end
+    if not best or not baseline then return nil end
+    if not original_only and (best.unit==original or best_key-baseline<max(2.3,abs(baseline)*.20) or best_count<2) then return nil end
     return best,best_key,best_count,{
         predicted_kills_proxy=best_known>0 and best_kills or nil,
         expected_damage_proxy=best_known>0 and best_damage or nil,

@@ -1029,9 +1029,66 @@ return function(shared)
     local function positive137(n)
         return type(n)=='number' and n==n and n>0 and n<math.huge
     end
+    local function cleaving_value18(target,ctx,ws,action,effective,normal_shell,shell,now)
+        local scene=mod._shotgun_scene18
+        local impact=shell.damage.impact
+        if impact.damage_profile.name~='shotgun_cleaving_special' or not scene or scene.player~=ctx.unit
+            or scene.template~=ws.template or scene.context~=ws.action_context_id146
+            or now<scene.at or now-scene.at>.10 then return nil end
+        local normal_impact=normal_shell.damage and normal_shell.damage.impact
+        if not normal_impact or type(normal_impact.damage_profile)~='table' or #normal_impact~=0 then return nil end
+        local aoe=mod._aoe116
+        local base={template_name=ws.template_name,attack_type='ranged',damage_action=action,
+            mode={family='pellets',shotshell=normal_shell}}
+        local alternative={template_name=ws.template_name,attack_type='ranged',damage_action=effective,
+            mode={family='pellets',shotshell=shell}}
+        local base_geometry,alt_geometry=aoe.profile(base),aoe.profile(alternative)
+        if not base_geometry or not alt_geometry then return nil end
+        local normal_items,special_items={},{}
+        local function add(entry)
+            local point=entry.anchor or entry.seed
+            local hp=_current_health(entry.unit)
+            if not point or entry.urgent or entry.forbidden or not positive137(hp) then return end
+            local breed=_breed(entry.unit)
+            if not breed then return end
+            local condition={hit_zone=point.hit_zone,armor_type=point.armor_type,distance=point.distance,
+                power_scale=1,damage_profile=normal_impact.damage_profile}
+            local normal=_estimate_noncrit_damage(ctx.unit,entry.unit,breed,condition,base)
+            condition.damage_profile=impact.damage_profile
+            local special=_estimate_noncrit_damage(ctx.unit,entry.unit,breed,condition,alternative)
+            if not positive137(normal) or not positive137(special) then return end
+            local a={unit=entry.unit,position=entry.position,health=hp,damage_estimate=normal,
+                armor_type=point.armor_type,anchor=point,seed=entry.seed}
+            local b={};for key,value in pairs(a) do b[key]=value end
+            b.damage_estimate=special
+            normal_items[#normal_items+1]=a
+            special_items[#special_items+1]=b
+        end
+        local selected
+        for _,entry in ipairs(scene.items) do
+            if entry.unit==target.unit then selected=entry;break end
+        end
+        if not selected then return nil end
+        add(selected)
+        if #normal_items~=1 then return nil end
+        local other=0
+        for _,entry in ipairs(scene.items) do
+            if entry~=selected and not entry.urgent and not entry.forbidden then
+                add(entry);other=other+1
+                if other==2 then break end
+            end
+        end
+        if #normal_items<2 then return nil end
+        local origin=_hook_camera(nil,mod._cached_player,ctx.unit,mod._smart_targeting_ext)
+        if not origin then return nil end
+        local _,_,_,base_effect=aoe.choose(normal_items,target.unit,origin,base_geometry,true)
+        local _,_,covered,alt_effect=aoe.choose(special_items,target.unit,origin,alt_geometry,true)
+        if not base_effect or not alt_effect or covered<2 or alt_effect.known_damage_targets<2 then return nil end
+        return base_effect.expected_damage_proxy,alt_effect.expected_damage_proxy
+    end
     local function special_value137(target,breed,ctx,ws,loader,now)
         if not ctx or not ws or not loader or ws.slot~='slot_secondary'
-            or ws.template_name~='shotgun_p1_m2' or target.normal_template_ref137~=ws.template
+            or target.normal_template_ref137~=ws.template
             or target.normal_unit135~=ctx.unit or target.normal_context137~=ws.action_context_id146
             or target.normal_start137~=ws.action_start_t or not ws.slot_component
             or ws.slot_component.special_active~=false or not positive137(target.native_damage22)
@@ -1044,12 +1101,14 @@ return function(shared)
         local shell=cfg and cfg.shotshell_special
         local impact=shell and shell.damage and shell.damage.impact
         if not action or ws.template.actions[target.normal_fire_name137]~=action
-            or not cfg or not cfg.shotshell or not shell or shell.num_pellets~=1 or shell.bullseye~=true
-            or not impact or type(impact.damage_profile)~='table' or type(impact.damage_type)~='string'
+            or not cfg or not cfg.shotshell or not shell or not positive137(shell.num_pellets)
+            or not impact or type(impact.damage_profile)~='table'
+            or type(impact.damage_type or cfg.damage_type)~='string'
             or #impact~=0 or loader.kind~='ranged_load_special' or not positive137(loader.total_time) then return nil end
         local normal=math.max(target.native_damage22,positive137(target.damage_estimate) and target.damage_estimate or 0)
         local hp=_current_health(target.unit)
-        if not positive137(hp) or hp~=target.target_health or normal>=hp then return nil end
+        if not positive137(hp) or hp~=target.target_health then return nil end
+        if normal>=hp and impact.damage_profile.name~='shotgun_cleaving_special' then return nil end
         local weapon=ScriptUnit.has_extension(ctx.unit,'weapon_system')
         local handler=weapon and rawget(weapon,'_action_handler')
         if not handler or type(handler._calculate_time_scale)~='function'
@@ -1077,16 +1136,24 @@ return function(shared)
             local copy={};for k,v in pairs(effective.fire_configuration) do copy[k]=v end
             effective.fire_configuration=copy
         end
-        effective.fire_configuration.damage_type=impact.damage_type
+        effective.fire_configuration.damage_type=impact.damage_type or cfg.damage_type
         effective.power_level=Action.power_level(action,1)
-        local special=_estimate_noncrit_damage(ctx.unit,target.unit,breed,
-            {hit_zone=target.hit_zone,armor_type=target.armor_type,distance=target.distance,
-                power_scale=1,damage_profile=impact.damage_profile},
-            {damage_action=effective,template_name=ws.template_name,attack_type='ranged'})
+        local candidate={hit_zone=target.hit_zone,armor_type=target.armor_type,distance=target.distance,
+            power_scale=1,damage_profile=impact.damage_profile,point_box=target.point_box}
+        local special_wp={damage_action=effective,template_name=ws.template_name,attack_type='ranged',
+            mode={family='pellets',shotshell=shell}}
+        local special
+        if shell.num_pellets==1 and shell.bullseye==true then
+            special=_estimate_noncrit_damage(ctx.unit,target.unit,breed,candidate,special_wp)
+        elseif shell.num_pellets>1 and target.point_box and mod._v45_pellet_damage then
+            special=mod._v45_pellet_damage(ctx.unit,target.unit,breed,candidate,special_wp)
+        end
         if not positive137(special) then return nil end
+        local normal_group,special_group=cleaving_value18(target,ctx,ws,action,effective,cfg.shotshell,shell,now)
         local value={source_at=target.normal_at135,loader=loader,hp=hp,normal=normal,special=special,
             interval=math.min(target.normal_shot_interval137,chain/fire_scale),load_time=loader.total_time/scale,
-            at137=now,scale137=scale,fire_scale137=fire_scale}
+            at137=now,scale137=scale,fire_scale137=fire_scale,shell=shell,
+            normal_group=normal_group,special_group=special_group}
         target.special_value137=value
         return value
     end
@@ -1269,6 +1336,7 @@ return function(shared)
         if mod._ranged_lifecycle146 then mod._ranged_lifecycle146:shutdown(false) end
         if mod._spectators80 then mod._spectators80:reset() end
         mod._zone_shot19=nil;mod._melee_aim_point19=nil;mod._melee_aim_next19=nil
+        mod._shotgun_scene18=nil
         mod._zone_handoff81=nil;mod._aim_transition81=nil;mod._aim_last_zone81=nil
         mod._aim_intra_capped81=false
         mod._trigger49_stop()

@@ -149,12 +149,20 @@ return function(shared)
         -- No category-only authorization. Unknown / unverified special modes
         -- stay manual, and no new world scan is performed.
         if type(v)~='table' or v.loader~=settings or v.source_at~=hint.normal_at135
-            or ws.template_name~='shotgun_p1_m2' or not finite_positive(v.hp)
+            or not finite_positive(v.hp)
             or not finite_positive(v.normal) or not finite_positive(v.special)
             or not finite_positive(v.interval) or not finite_positive(v.load_time) then
             mod._sd_bump("shotgun_special_skip_unknown_value");return nil
         end
         local normal_hits=math.max(1,math.ceil(v.hp/v.normal-1e-9))
+        if finite_positive(v.normal_group) and finite_positive(v.special_group) then
+            local advantage=v.special_group-v.normal_group*(1+v.load_time/v.interval)
+            if advantage>0 then
+                return {unit=hint.unit,action_name=action_name,template=ws.template.name,
+                    normal_hits=normal_hits,normal_damage=v.normal,target_health=v.hp,
+                    reason="native-cleaving-shell-group-gain",gain137=advantage}
+            end
+        end
         if normal_hits<=1 then mod._sd_bump("shotgun_special_skip_normal_oneshot");return nil end
         -- Price ONE special shell and then normal shots, never assume that
         -- every remaining shot is special. Full native load time is charged.
@@ -163,7 +171,7 @@ return function(shared)
         if gain<=0 then mod._sd_bump("shotgun_special_skip_low_value");return nil end
         return {unit=hint.unit,action_name=action_name,template=ws.template.name,
             normal_hits=normal_hits,normal_damage=v.normal,target_health=v.hp,
-            reason="native-one-slug-time-gain",gain137=gain}
+            reason="native-one-special-shell-time-gain",gain137=gain}
     end
 
     function mod._sd_request_shotgun_special(ctx, ws, t)

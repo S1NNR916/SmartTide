@@ -1101,6 +1101,7 @@ return function(shared)
             aoe_profile={kind='nurgle-event-2026',limit=12,minimum=2}
         end
         local aoe_items
+        mod._shotgun_scene18=nil
         if aoe_profile then
             aoe_items=mod._aoe116_items
             if not aoe_items then aoe_items={};mod._aoe116_items=aoe_items end
@@ -1480,6 +1481,10 @@ return function(shared)
         if best and not (best.target_plan and (best.target_plan.committed or best.target_plan.deadline))
             and aoe_items and #aoe_items>=2 and
             not (best.safe_burster97 or best.daemon_focus or best.rescue_focus) then
+            if wp.normal_shell135 and aoe_profile.kind=='pellets' then
+                mod._shotgun_scene18={items=aoe_items,at=shared._now(),player=player_unit,
+                    template=wp.normal_template_ref137,context=wp.normal_context137}
+            end
             -- HOTFIX146: live HP and a bounded native damage estimator are
             -- sampled only for already-ray-admitted anchors. No fabricated
             -- pellet/penetration probability and no additional LOS rays.
