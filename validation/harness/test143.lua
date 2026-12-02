@@ -41,7 +41,8 @@ local function env()
  function mod:io_dofile(p)return assert(loadfile(root..'/mods/'..p..'.lua'))() end
  local hooks={};function mod:hook_safe(_,n,fn)hooks[n]=fn end
  local feature={is_enabled=function()return true end,get=function()return nil end}
- local sensor={is_enabled=feature.is_enabled,smartmelee_trigger_target23=function(_,s)return s end}
+ local sensor={is_enabled=feature.is_enabled,smartmelee_trigger_target23=function(_,s)return s end,
+  smartmelee_manual_surface18=function()return e.manual_surface or 'clear',target,1 end}
  get_mod=function(n)if n=='SmartMelee' then return feature elseif n=='SmartAiming' then return sensor end end
  ScriptUnit={has_extension=function(u,k)if k=='unit_data_system' then return {is_resimulating=false,read_component=function(_,n)if n=='character_state' then return {state_name='walking'} end end} end end}
  HEALTH_ALIVE={[unit]=true,[target]=true}; Managers={time={time=function()return e.now end}}
@@ -1524,6 +1525,10 @@ local function native_axe_pipeline(use_executor,weapon,mode)
       return not receipt() and e.mod._intent_epoch==epoch+1 and c[l.action_one_pressed][1]==true and c[l.action_one_hold][1]==true,report('trigger off')
      elseif mode=='real_primary_no_plan' then
       e.status_available=false
+      -- The projected endpoint models a live hostile reticle contact while
+      -- the planner has no target result. No-target alone is a manual fallback.
+      e.manual_surface='hostile'
+      e.mod.smartmelee_close_sensor_envelope14624=function()return {template=tpl,reach=1} end
       local prior_started=#started
       local neutral=0
       local patterns={{action_one_pressed=true,action_one_hold=true},
