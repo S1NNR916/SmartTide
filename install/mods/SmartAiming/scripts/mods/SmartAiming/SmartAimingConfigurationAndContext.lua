@@ -989,6 +989,9 @@ return function(shared)
         end
         out.mode_key=table.concat({tostring(name),tostring(out.special_active),out.mode.family,out.mode.cadence,fire_state143,tostring(configuration_identity29)},":")
         local profiles=_action_damage_profiles(out.damage_action)
+        out.priority_damage_profile18=out.mode.shotshell and out.mode.shotshell.damage
+            and out.mode.shotshell.damage.impact and out.mode.shotshell.damage.impact.damage_profile
+            or profiles[1]
         local no_finesse=#profiles>0
         for _,dp in ipairs(profiles)do no_finesse=no_finesse and dp.no_finesse_boost==true end
         out.known=#profiles>0;out.no_finesse=no_finesse

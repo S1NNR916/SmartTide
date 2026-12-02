@@ -411,8 +411,11 @@ return function(shared)
         wp.zone_dwell19=(tonumber(_safe_setting("zone_dwell_ms19",350)) or 350)/1000
         wp.zone_gain19=(tonumber(_safe_setting("zone_switch_gain19",20)) or 20)/100
         wp.zone_shot19=mod._zone_shot19
+        local trigger=mod._trigger49 and mod._trigger49.pending
+        wp.zone_pending_shot18=mod._fire_observation~=nil
+            or trigger and not (trigger.mode=='auto' and trigger.native_seen)
         wp.zone_firing19=shared._input_bool(shared._input_service(),"action_one_hold")
-            or (mod._fire_observation~=nil) or (mod._trigger49 and mod._trigger49.pending~=nil)
+            or wp.zone_pending_shot18 or trigger and trigger.native_seen
         -- Global TTK competes only among existing same-unit, independently
         -- ray-verified candidate hit zones. Never touches acquisition FOV, aim
         -- movement, manual overrides, trigger state or ray-permission gates.

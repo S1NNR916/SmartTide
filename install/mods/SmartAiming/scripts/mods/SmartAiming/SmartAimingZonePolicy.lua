@@ -62,6 +62,12 @@ function M.stabilize(candidates,best,old,weapon,now,cost)
         and now>=n(shot.t,now+1) and now-n(shot.t,0)<=.8)
     local a,b
     if type(cost)=='function' then a=n(cost(incumbent),nil);b=n(cost(best),nil) end
+    local mode=weapon.mode
+    local slew=math.max(0,n(best.error,0))*180/math.pi/math.max(1,n(weapon.model_aim_speed,25))
+    local between_shots=firing and not weapon.zone_pending_shot18 and mode and mode.next_shot_observed==true
+        and (mode.cadence=='single' or mode.cadence=='auto')
+        and n(mode.first_shot_delay,0)>slew+.025
+    local protected_shot=firing and not between_shots
     -- Missing estimates are not evidence for a switch. The TTK caller also
     -- checks that the returned candidate has a usable ballistic estimate.
     -- NEXT13: holding a stale torso for the entire hysteresis window can cost
@@ -69,10 +75,10 @@ function M.stabilize(candidates,best,old,weapon,now,cost)
     -- independently ray-verified, native-damage-backed candidate has clearly
     -- superior expected time to kill; an armored/bounce-prone head cannot win.
     -- Do not bypass line of sight, weapon/owner gates or a missing cost model.
-    if best.hit_zone=='head' and incumbent.hit_zone~='head'
+    if (best.hit_zone=='head' or best.kind=='weakspot') and incumbent.hit_zone~='head' and incumbent.kind~='weakspot'
         and a and b and a>0 and b>0 and b<=a*.85
         and n(best.damage_estimate,0)>n(incumbent.damage_estimate,0)
-        and (not firing or b<=a*.50) then
+        and not protected_shot then
         return fresh(best,now,'material-head-ttk-next13')
     end
     local gain=math.max(.05,math.min(.60,n(weapon.zone_gain19,.20)))
@@ -83,13 +89,13 @@ function M.stabilize(candidates,best,old,weapon,now,cost)
         and (not old.point_pending25 or old.point_pending25==key)
         and n(old.zone_pending_since19,now) or now
     local since=math.min(now,n(old.zone_since19,now))
-    if firing or not material or now-since<dwell or now-pending<.25 then
+    if protected_shot or not material or now-since<dwell or now-pending<.25 then
         carry(incumbent,old,now)
-        if material and not firing then
+        if material then
             incumbent.zone_pending19=best.hit_zone;incumbent.zone_pending_since19=pending
             incumbent.point_pending25=key
         end
-        return incumbent,firing and 'active-burst-zone' or 'zone-hysteresis'
+        return incumbent,protected_shot and 'active-burst-zone' or 'zone-hysteresis'
     end
     return fresh(best,now,'sustained-ttk-gain')
 end

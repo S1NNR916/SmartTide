@@ -10,16 +10,47 @@ local function same_safety_tier(a,b)
         and (a.rescue_focus==true)==(b.rescue_focus==true)
         and (a.safe_burster97==true)==(b.safe_burster97==true)
         and (a.daemon_focus==true)==(b.daemon_focus==true)
+        and (a.urgent_disabler==true)==(b.urgent_disabler==true)
+        and (a.urgent_projectile==true)==(b.urgent_projectile==true)
 end
 local function same_tier(a,b)
-    -- Only economic TTK competition is constrained by proximity urgency.
-    return same_safety_tier(a,b)
-        and (tonumber(a.threat_tier146) or 0)==(tonumber(b.threat_tier146) or 0)
-        and (math.max(tonumber(a.offense_rank14613) or 0,tonumber(b.offense_rank14613) or 0)<2
-            or a.offense_rank14613==b.offense_rank14613)
+    if not same_safety_tier(a,b) then return false end
+    local ta,tb=tonumber(a.threat_tier146) or 0,tonumber(b.threat_tier146) or 0
+    local ra,rb=tonumber(a.offense_rank14613) or 0,tonumber(b.offense_rank14613) or 0
+    if ta<3 and tb<3 and ra<6 and rb<6
+        and not (a.urgent_disabler or b.urgent_disabler or a.urgent_projectile or b.urgent_projectile) then
+        return true
+    end
+    return ta==tb and ra==rb
         and (not a.threat_tti146 or not b.threat_tti146
-            or (tonumber(a.threat_tier146) or 0)<4
+            or ta<4
             or math.abs(a.threat_tti146-b.threat_tti146)<.12)
+end
+local function armor_scalar(source,armor)
+    local attack=type(source)=='table' and source.attack
+    local value=type(attack)=='table' and attack[armor]
+    return finite(value)
+end
+local function suitability(wp,p)
+    local dp=wp.priority_damage_profile18
+    if type(dp)~='table' or not p.armor_type then return 1 end
+    local target=dp.targets and dp.targets[1] or dp.default_target
+    local ranged=target and target.armor_damage_modifier_ranged or dp.armor_damage_modifier_ranged
+    local near=type(ranged)=='table' and armor_scalar(ranged.near,p.armor_type)
+    local far=type(ranged)=='table' and armor_scalar(ranged.far,p.armor_type)
+    local range=dp.ranges and dp.ranges.max
+    local distance=finite(p.distance)
+    local value
+    if near and far and distance and type(range)=='table' and finite(range[2]) and range[2]>0 then
+        local fraction=math.min(1,math.max(0,distance/range[2]))
+        value=near+(far-near)*fraction
+    else
+        value=armor_scalar(target and target.armor_damage_modifier,p.armor_type)
+            or armor_scalar(dp.armor_damage_modifier,p.armor_type) or near
+    end
+    -- This scalar orders which targets receive a complete native estimate.
+    -- Rending, finesse, actual shell coverage and resources are evaluated there.
+    return value and math.max(.06,math.min(2,value)) or 1
 end
 -- Shared comparator: no per-frame closure in the candidate-selection hot path.
 local function better_value(p,value,other,other_value)
@@ -115,7 +146,6 @@ function M.choose(c)
     if not c.enabled or not wp.known or wp.attack_type=='melee'
         or not mode or (mode.family~='hitscan' and mode.family~='chain'
             and mode.family~='single-shell' and mode.family~='pellets')
-        or mode.charged
         or not c.effectiveness or not c.ballistics then return best end
     local shortlist={best}
     local included={[best.unit]=true}
@@ -144,7 +174,7 @@ function M.choose(c)
                 sampled_health[p.unit]=hp
                 local weight=1+math.max(0,math.min(100,finite(p.priority102) or 0))/25
                 local slew=math.max(0,finite(p.error) or 0)*180/math.pi/math.max(1,finite(c.aim_speed) or 25)
-                local value=hp and hp>0 and weight/(hp*(1+slew)) or nil
+                local value=hp and hp>0 and suitability(wp,p)*weight/(hp*(1+slew)) or nil
                 if value then
                 -- Distinct units only, even when discovery yields two points
                 -- on the same enemy. Preserve score tie-breaking and order.
@@ -178,13 +208,20 @@ function M.choose(c)
     -- challenger in the same urgency tier. UNKNOWN is not such a witness.
     if not baseline and reason~='native_zero_damage' and reason~='no_live_health' then return best end
     local winner,incumbent=baseline,nil
+    local incumbent_unusable=false
     local count=1
-    if c.old and best.unit==c.old.unit then incumbent=baseline end
+    if c.old and best.unit==c.old.unit then
+        incumbent=baseline
+        incumbent_unusable=not baseline and (reason=='native_zero_damage' or reason=='no_live_health')
+    end
     for i=2,#shortlist do
         local p=shortlist[i]
-        local record=evaluate(c,p,wp,sampled_health[p.unit]);count=count+1
+        local record,rejection=evaluate(c,p,wp,sampled_health[p.unit]);count=count+1
+        if c.old and p.unit==c.old.unit then
+            incumbent=record
+            incumbent_unusable=rejection=='native_zero_damage' or rejection=='no_live_health'
+        end
         if record then
-            if c.old and p.unit==c.old.unit then incumbent=record end
             if not winner or (record.deadline and not winner.deadline)
                 or (record.deadline==winner.deadline and record.utility>winner.utility) then winner=record end
         end
@@ -194,7 +231,7 @@ function M.choose(c)
         and (incumbent.deadline or winner.utility<=incumbent.utility*1.15) then winner=incumbent end
     if winner.utility<=0 then return best end
     winner.point.target_plan={at=c.now,previous_unit=c.old and c.old.unit,
-        previous_evaluated=incumbent~=nil,switch_approved=incumbent~=nil,
+        previous_evaluated=incumbent~=nil or incumbent_unusable,switch_approved=incumbent~=nil or incumbent_unusable,
         previous_utility=incumbent and incumbent.utility,utility=winner.utility,
         projected_time=winner.cost,first_hit=winner.first_hit,shots=winner.shots,
         expected_shots=winner.expected_shots,conditional_useful_damage=winner.useful_damage,

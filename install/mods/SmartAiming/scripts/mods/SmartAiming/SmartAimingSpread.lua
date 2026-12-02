@@ -95,6 +95,11 @@ function M.choose(c)
             local repeat_burst=finite(tonumber(c.shots)) and tonumber(c.shots)>=1
             local primary_need=repeat_burst and math.max(.52,threshold*.70)
                 or math.max(.65,threshold*.87)
+            if repeat_burst and c.continuing_auto18 then
+                -- The exact native hold still has a safe hostile centre ray.
+                -- A small sustained-spread change need not force a new press.
+                primary_need=math.max(.48,primary_need-.05)
+            end
             if target>=primary_need then return true,'auto_primary81' end
             local crowd_need=repeat_burst and math.max(.43,threshold*.58)
                 or math.max(.52,threshold*.70)
@@ -318,6 +323,7 @@ function M.new(api)
             and cache.family==family and cache.weapon==key and cache.mode==c.profile.mode_key
             and cache.force_head==(c.force_head==true) and cache.disabler==(c.disabler==true)
             and cache.imminent==(c.imminent==true)
+            and cache.continuing_auto18==(c.continuing_auto18==true)
             and cache.distance==c.distance and cache.max_distance==c.max_distance
             and cache.minimum==minimum and cache.lower==lower and cache.cadence==mode.cadence
             and cache.configuration==mode.configuration and cache.shell==shell
@@ -435,6 +441,7 @@ function M.new(api)
         decision.min_target=minimum
         decision.near,decision.crowd,decision.disabler=c.distance<=7,crowded,c.disabler==true
         decision.cadence,decision.shots=mode.cadence,shots
+        decision.continuing_auto18=c.continuing_auto18==true
         decision.galvanic136=key=='galvanic_rifle_p1_m1'
         decision.imminent=c.imminent==true
         decision.force_head=c.force_head==true
@@ -451,6 +458,7 @@ function M.new(api)
         snapshot.now,snapshot.player,snapshot.target,snapshot.family=now,c.player,c.target,family
         snapshot.force_head,snapshot.disabler=c.force_head==true,c.disabler==true
         snapshot.imminent=c.imminent==true
+        snapshot.continuing_auto18=c.continuing_auto18==true
         snapshot.distance,snapshot.max_distance=c.distance,c.max_distance
         snapshot.minimum,snapshot.lower,snapshot.cadence=minimum,lower,mode.cadence
         snapshot.configuration,snapshot.shell=mode.configuration,shell

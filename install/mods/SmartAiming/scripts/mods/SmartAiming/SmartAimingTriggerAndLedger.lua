@@ -591,6 +591,8 @@ return function(shared)
                 profile=profile,weapon=weapon or Component146.read_field146(wa,'template_name'),
                 ready=ready,reason=reason,
                 native_single_ready=native_single_ready,
+                continuing_auto18=observed_hold and pending.mode=='auto'
+                    and (pending.native_shots_in_generation or 0)>0,
                 native_start_ready=native_single_ready,native_start_raw=native_start_raw,
                 action_name=action_name,
                 -- Read from the SAME live weapon-action component used for
@@ -622,6 +624,7 @@ return function(shared)
                 local ok,allowed,why=pcall(mod._spread57.allows,mod._spread57,{
                     fresh=true,player=c.player,target=unit,profile=c.profile,position=pos,
                     direction=fwd,distance=range,zone=zone,now=c.now,
+                    continuing_auto18=c.continuing_auto18,
                     imminent=shared._dot_fire_decision146 and select(2,shared._dot_fire_decision146(unit,range)) or false,
                     requested=mod._target and mod._target.unit==unit and mod._target or nil,
                     disabler=(function()
