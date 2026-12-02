@@ -540,6 +540,8 @@ return function(shared)
                 and pending.action_name==profile.damage_action_name
                 and pending.action_name==action_name
                 and type(action_start)=='number' and action_start==pending.native_start_t
+                and pending.before_action_component146==wa and pending.native_context146~=nil
+                and action_context==pending.native_context146
                 and native_ok and type(native_now)=='number' and native_now>=action_start
                 and type(pending.request_main_t26)=='number' and t>=pending.request_main_t26
             -- New or manually started native actions remain manual. Only an

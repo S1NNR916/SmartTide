@@ -47,6 +47,11 @@ function M.requested_start143(p,c)
             and p.request_raw146~=nil and c.action_used_input146==p.request_raw146
     end
     if native_clock(p.before_start146) then
+        if p.before_action_component146 and p.before_context146~=nil and p.request_raw146~=nil
+            and (c.action_component146~=p.before_action_component146 or c.action_context146==nil
+                or c.action_context146==p.before_context146 or c.action_used_input146~=p.request_raw146) then
+            return false
+        end
         return c.action_name~=p.before_action146 or c.action_start_t>p.before_start146
     end
     return p.before_action146=='none' and p.before_start146==-math.huge
@@ -63,6 +68,8 @@ end
 -- that boundary, and a lower counter alone never proves another shot.
 local function new_native_generation(p,c,component,count)
     if not p or not p.native_seen or c.action_name~=p.action_name then return false end
+    if p.native_context146~=nil and (c.action_context146~=p.native_context146
+        or c.action_component146~=p.before_action_component146) then return true end
     if native_clock(p.native_start_t) and native_clock(c.action_start_t)
         and math.abs(c.action_start_t-p.native_start_t)>0.00001 then
         return true
@@ -111,28 +118,36 @@ function M.new(api)
         local c=api.context(input)
         if not c then return false end -- not our local player / resimulation
         local p=self.pending
-        local function stop(reason)
-            self:cancel(reason,function(handler)
+        local function stop(reason,leave_native_input)
+            self:cancel(reason,not leave_native_input and function(handler)
                 if handler==input.handler and not c.manual and not c.primary_conflict143 and c.allowed then api.release(input);self:note("release_frames") end
             end)
         end
+        local native=c.shoot_component
+        local native_count=p and native and native_count_valid(native_field146(native,'num_shots_fired'))
+        local generation_changed=new_native_generation(p,c,native,native_count)
+        local fresh_start=M.requested_start143(p,c)
+        local owner_changed=p and (p.player~=c.player or self.handler~=input.handler or p.weapon~=c.weapon
+            or p.native_seen and (c.action_name~=p.action_name or generation_changed)
+            or not p.native_seen and not fresh_start and (c.action_name~=p.before_action146
+                or p.before_action_component146 and c.action_component146~=p.before_action_component146
+                or p.before_context146~=nil and c.action_context146~=p.before_context146))
         if not c.enabled or not M.supports(c.profile) then
             local owned=self.handler~=nil
-            stop("disabled_or_legacy_mode")
+            stop("disabled_or_legacy_mode",owner_changed)
             return owned -- one release frame, then let the old specialised path run
         end
         -- An objective transaction uses the original strict exact-unit path.
         if c.objective_owned then
             local owned=self.handler~=nil
-            stop("objective")
+            stop("objective",owner_changed)
             return owned -- release our stream first; objective starts on a clean frame
         end
         self:note("frames")
         if p and api.alive and not api.alive(p.target)
             and not (p.mode=='auto' and p.native_seen) then
-            stop('target_dead');return true -- one clean edge before next live target
+            stop('target_dead',owner_changed);return true -- one clean edge before next live target
         end
-        local fresh_start=M.requested_start143(p,c)
         -- Ammo-gated special activation can change the configuration before
         -- the next tick. Native idle retains the preceding action's start
         -- time after its first cycle. Observe a new exact native context
@@ -156,6 +171,7 @@ function M.new(api)
             and c.profile.damage_action and c.profile.damage_action.activate_special_on_required_ammo==true
             and native_field146(c.action_component146,'special_active_at_start')==true then
             p.native_seen=true;p.native_start_t=c.action_start_t;p.native_component=c.shoot_component
+            p.native_context146=c.action_context146
             local count=c.shoot_component and native_count_valid(native_field146(c.shoot_component,'num_shots_fired'))
             p.native_count=count;p.native_first_count=count
             self:note('single_start_special_boundary143')
@@ -169,17 +185,19 @@ function M.new(api)
         if not c.allowed or c.manual or not c.active or (not c.ready and not observe_empty) or c.busy then
             stop(not c.allowed and 'input_cache_or_service' or c.manual and 'manual'
                 or not c.active and 'activation' or not c.ready and (c.reason or 'not_ready')
-                or c.busy and 'defense_or_companion' or 'safety');return true
+                or c.busy and 'defense_or_companion' or 'safety',owner_changed);return true
         end
-        if p and (p.weapon~=c.weapon or p.mode~=c.profile.mode.cadence or p.mode_key~=c.profile.mode_key or p.player~=c.player) then
+        if p and (p.weapon~=c.weapon or p.mode~=c.profile.mode.cadence or p.mode_key~=c.profile.mode_key
+            or p.player~=c.player or self.handler~=input.handler) then
             -- A consumed special shell may change profile identity while the
             -- same acknowledged single-shot native action is still terminal.
             -- Observe this boundary, but never transfer the old admission.
             local native=c.shoot_component
             local count=native and native_count_valid(native_field146(native,'num_shots_fired'))
-            if p.mode=='single' and p.native_seen and p.player==c.player and p.weapon==c.weapon
+            if p.mode=='single' and p.native_seen and not owner_changed
                 and p.action_name==c.action_name and native_clock(p.native_start_t)
                 and c.action_start_t==p.native_start_t and native_clock(c.native_now)
+                and not generation_changed
                 and c.native_now>=p.native_start_t and native==p.native_component
                 and native_field146(native,'fire_state')=='shot' and count and p.native_count
                 and count>p.native_count then
@@ -190,22 +208,20 @@ function M.new(api)
                 -- Diagnostic only: a mode boundary is not a target-specific
                 -- shot/learning certificate. Leave the normal stop in force.
             end
-            stop("weapon_or_mode_changed");return true
+            stop("weapon_or_mode_changed",owner_changed);return true
         end
         -- An accepted burst belongs to one action instance. A reused native
         -- shoot component after reload/special is not a continuation ticket.
         if p and p.mode=='burst' and p.native_seen and c.action_name~=p.action_name then
-            stop('burst_interrupted');return true
+            stop('burst_interrupted',true);return true
         end
-        local native=c.shoot_component
-        local native_count=native and native_count_valid(native_field146(native,'num_shots_fired'))
         if p and p.native_seen and c.action_name~=p.action_name then
             -- HIP/ADS/reload is a native action boundary, not a transferable
             -- shot counter. The next action must earn a fresh legal admission.
-            stop('native_action_changed146');return true
+            stop('native_action_changed146',true);return true
         end
-        if new_native_generation(p,c,native,native_count) then
-            if p.awaiting_start146 then
+        if generation_changed then
+            if not strict and p.awaiting_start146 then
                 -- A newly requested same-name semi/burst action is expected to
                 -- advance its generation. Accept that boundary ONCE, then keep
                 -- the normal stale-generation revocation for established holds.
@@ -218,7 +234,7 @@ function M.new(api)
                 -- baselines to the first value observed IN THIS generation.
                 p.native_count=native_count;p.native_first_count=native_count
             else
-                stop('native_generation_changed146');return true
+                stop('native_generation_changed146',true);return true
             end
         end
         if p and c.action_name==p.action_name and (p.native_seen or fresh_start or not strict) then
@@ -227,6 +243,7 @@ function M.new(api)
                 p.native_first_count=native_count
                 p.native_start_t=native_clock(c.action_start_t) and c.action_start_t or nil
                 p.native_component=native
+                p.native_context146=c.action_context146
             end
             p.native_seen=true
         end
@@ -298,6 +315,8 @@ function M.new(api)
             if continuation then input.primary_admitted143=true end
         end
         if not p then
+            local initial_count=c.action_name==c.profile.damage_action_name and native
+                and native_count_valid(native_field146(native,'num_shots_fired')) or nil
             p={player=c.player,weapon=c.weapon,mode=c.profile.mode.cadence,mode_key=c.profile.mode_key,target=target,
                 zone=zone,distance=distance,armor=armor,family=c.profile.mode.family,center_ray_valid=true,
                 before=snapshot,deadline=c.now+math.max(.65,
@@ -307,8 +326,7 @@ function M.new(api)
                 request_native_t146=c.native_now,request_main_t26=c.now,
                 before_action_component146=c.action_component146,before_context146=c.action_context146,
                 request_raw146=c.native_start_raw,
-                native_count=c.action_name==c.profile.damage_action_name and native_count or nil,
-                native_first_count=c.action_name==c.profile.damage_action_name and native_count or nil,
+                native_count=initial_count,native_first_count=initial_count,
                 native_start_t=c.action_name==c.profile.damage_action_name
                     and native_clock(c.action_start_t) and c.action_start_t or nil,
                 native_component=c.action_name==c.profile.damage_action_name and native or nil,
