@@ -402,7 +402,7 @@ local function controller_fixture(template,name,scope,archetype_name)
  local Aim={super={start=noop}};local Unaim={super={start=noop}}
  extract('scripts/extension_systems/weapon/actions/action_aim.lua','ActionAim',{'start','running_action_state'},setmetatable({ActionAim=Aim,AlternateFire=AlternateFire},{__index=_G}))
  extract('scripts/extension_systems/weapon/actions/action_unaim.lua','ActionUnaim',{'start'},setmetatable({ActionUnaim=Unaim,AlternateFire=AlternateFire},{__index=_G}))
- local special_sweep_scope=scope=='special_sweep'
+ local special_sweep_scope=scope=='special_sweep' or scope=='special_hold_sweep'
  local sweep_windows={}
  if special_sweep_scope then
   local Windup={super={start=noop,finish=noop}}
@@ -641,6 +641,9 @@ local function controller_fixture(template,name,scope,archetype_name)
   shared._hook_camera=function()return origin,direction end
   shared._shot_first_hit=function()if ray then return target,point,'torso' end end
   shared._current_center_first_hits=function(_,_,u)if ray and u==target then return true,target,point,'torso' end;return false end
+  if scope=='special_hold_sweep' then
+   shared._enemy_units=function()return ray and {target} or {} end
+  end
   shared._candidate_point=function(x)if x and x.unit==target then return point end end
   shared._natural_weakspot=function()return false end
   shared._damage_cache_estimate=function()return nil end
@@ -868,7 +871,65 @@ local function source_ranged_lifecycle(f,tpl,trigger,scenario,push_action)
  end
  local function ammo()return f.Ammo.current_ammo_in_clips(f.slot) end
  local function primary(r)return r.action_one_pressed or r.action_one_hold or r.action_one_release end
- if scenario=='special_sweep' then
+ if scenario=='special_hold_sweep' then
+  f:set_ray(false)
+  local windup_name,windup
+  for name,action in pairs(tpl.actions)do
+   if action.kind=='windup' and action.start_input=='special_action_hold' then windup_name,windup=name,action;break end
+  end
+  if not windup then return nil,'native held-special windup absent' end
+  local input=tpl.action_inputs[windup.start_input].input_sequence[1].input
+  local lanes={}
+  for _,follow in ipairs({'special_action_light','special_action_heavy'})do
+   if windup.allowed_chain_actions[follow] then lanes[#lanes+1]={key=follow} end
+  end
+  local trigger_on_end=windup.conditional_state_to_action_input and windup.conditional_state_to_action_input.action_end
+  if trigger_on_end then lanes[#lanes+1]={key=trigger_on_end.input_name,automatic=true} end
+  local observed={}
+  for _,lane in ipairs(lanes)do
+   local follow=lane.key
+   local link=assert(windup.allowed_chain_actions[follow])
+   local prior=#f.started
+   local legal=f.ext:action_input_is_currently_valid('weapon_action',windup.start_input,input,f.now())
+   local _,final=f:full_tick({[input]=true})
+   local start=f.started[#f.started]
+   if not legal or final[input]~=true or #f.started~=prior+1 or start.action~=windup_name or start.raw~=input then
+    return nil,'native held-special windup unavailable; action='..f.wa.current_action_name
+   end
+   if lane.automatic then
+    local entered=wait_for(function()return #f.started>prior+1 end,100,{[input]=true})
+    if not entered then return nil,'native automatic bayonet continuation unavailable' end
+   else
+    local duration=tpl.action_inputs[follow].input_sequence[1].duration or 0
+    local chain_ready=wait_for(function()
+     return f.now()-start.t>duration+1/60 and
+      f.ext:action_input_is_currently_valid('weapon_action',follow,input,f.now())
+    end,100,{[input]=true})
+    if not chain_ready then return nil,'native held-special chain not ready: '..follow end
+    local _,released=f:full_tick({})
+    if released[input] then return false,'physical special release overwritten' end
+   end
+   local sweep=f.started[#f.started]
+   if #f.started~=prior+2 or sweep.action~=link.action_name or sweep.context==start.context
+     or (lane.automatic and sweep.raw~=nil) or (not lane.automatic and sweep.raw~=input) then
+    return nil,'native held-special release did not enter '..link.action_name..'; action='..f.wa.current_action_name
+   end
+   local terminal
+   local settled=wait_for(function()
+    for _,ev in ipairs(f.finished)do
+     if ev.context==sweep.context and ev.start==sweep.t and ev.action==sweep.action then terminal=ev end
+    end
+    return terminal~=nil and f.wa.current_action_name=='none' and not trigger.pending
+   end,180)
+   local window=f:sweep_observations()[sweep.context]
+   if not settled or terminal.reason~='action_complete' or not window or window.start~=sweep.t
+      or window.action~=sweep.action or f.shots()~=0 then return false,'native held-special sweep did not settle: '..follow end
+   observed[#observed+1]=follow..(lane.automatic and '_automatic' or '')..'='..sweep.action..':'
+    ..start.context..'->'..sweep.context..':'..terminal.reason
+  end
+  return #observed>0,'native_special_sweeps='..table.concat(observed,',')..'; physical_special_hold_release=true; native_windows='
+   ..#observed..'; emissions=0; hit_or_damage=UNOBSERVED'
+ elseif scenario=='special_sweep' then
   f:set_ray(false)
   local candidates={}
   for _,entry in ipairs(tpl.action_input_hierarchy)do
@@ -1189,7 +1250,8 @@ local function run_responsive_case(tpl,name,scenario)
  end
 
  if scenario=='resource_depletion' or scenario=='empty_ammo' or scenario=='reload_lifecycle'
-  or scenario=='reload_fire' or scenario=='blocking_fire' or scenario=='dual_special' or scenario=='special_lifecycle' or scenario=='special_sweep' then return source_ranged_lifecycle(f,tpl,trigger,scenario) end
+  or scenario=='reload_fire' or scenario=='blocking_fire' or scenario=='dual_special' or scenario=='special_lifecycle'
+  or scenario=='special_sweep' or scenario=='special_hold_sweep' then return source_ranged_lifecycle(f,tpl,trigger,scenario) end
  local ads=name=='ogryn_gauntlet_p1_m1' or scenario=='ads_root' or scenario=='ads_initial_conflict' or scenario=='alternating_ads'
  local conflict=scenario=='initial_conflict' or scenario=='ads_initial_conflict'
  local ads_enter,ads_t=false,nil

@@ -153,3 +153,8 @@
 
 - Each Staff first admits a physical-format native primary pulse, observes the automatic ACK, pays native peril and reaches the matching terminal. A separate controlled target-health observation makes the charged option eligible. The actual owned native charge then emits and settles a different context, with its own controller ACK and resource debit.
 - Five ranged fields pass, including the Inferno primary's single native pulse, plus two affected Staff regressions. [Mode and scheduler evidence](evidence_b18/development_staff_modes/).
+
+## Physical held-special checkpoint
+
+- Each Staff and Helbore mark admits its pinned physical special, enters the native sweep damage window, and settles the same action. The Helbore Mk1 and Mk2 stab and all four Staffs verify light and heavy ownership. The Mk3 slash settles through its own native action end. Engine collision and hit delivery remain outside the controlled sweep evidence.
+- Seven special fields and two affected regression cases pass. Forty ranged fields remain. [Scoped matrix and regression results](evidence_b18/development_special_hold/).

@@ -21,6 +21,8 @@ ROUTES = {
 def execution_case(template, field):
     if field in {"target_switch", "side_rear"}:
         return INTEGRATED, f"native_matrix_ranged_{template}_{field}"
+    if template.startswith("forcestaff_") and field == "special":
+        return RESPONSIVE, f"{template}__responsive_special_hold_sweep"
     if template.startswith("forcestaff_") and field == "trigger_disable":
         return SPECIALIZED, f"{template}__specialized_active_trigger_disable17"
     if template.startswith("forcestaff_") and field in {"hard_override", "native_generation"}:
@@ -38,6 +40,8 @@ def execution_case(template, field):
     if template.startswith("lasgun_p2_"):
         if field == "reload":
             return RESPONSIVE, f"{template}__responsive_reload_lifecycle"
+        if field == "special":
+            return RESPONSIVE, f"{template}__responsive_special_hold_sweep"
         if field == "native_single":
             return RESPONSIVE, f"{template}__charge_root"
         charge_routes = {"empty_ammo": "empty_ammo", "resource_depletion": "resource_depletion",

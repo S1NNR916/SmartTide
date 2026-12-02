@@ -1,0 +1,1 @@
+CONTROLLER|forcestaff_p4_m1|responsive_special_hold_sweep|PASS|native_special_sweeps=special_action_light=action_stab:1->2:action_complete,special_action_heavy=action_stab_heavy:3->4:action_complete,special_action_heavy_automatic=action_stab_heavy:5->6:action_complete; physical_special_hold_release=true; native_windows=3; emissions=0; hit_or_damage=UNOBSERVED

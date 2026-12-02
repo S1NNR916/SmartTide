@@ -114,11 +114,6 @@
     },
     {
       "template": "forcestaff_p1_m1",
-      "field": "special",
-      "status": "NOT_ATTEMPTED"
-    },
-    {
-      "template": "forcestaff_p1_m1",
       "field": "resource_depletion",
       "status": "NOT_ATTEMPTED"
     },
@@ -131,11 +126,6 @@
       "template": "forcestaff_p1_m1",
       "field": "side_rear",
       "status": "NOT_VERIFIED"
-    },
-    {
-      "template": "forcestaff_p2_m1",
-      "field": "special",
-      "status": "NOT_ATTEMPTED"
     },
     {
       "template": "forcestaff_p2_m1",
@@ -154,11 +144,6 @@
     },
     {
       "template": "forcestaff_p3_m1",
-      "field": "special",
-      "status": "NOT_ATTEMPTED"
-    },
-    {
-      "template": "forcestaff_p3_m1",
       "field": "resource_depletion",
       "status": "NOT_ATTEMPTED"
     },
@@ -171,11 +156,6 @@
       "template": "forcestaff_p3_m1",
       "field": "side_rear",
       "status": "NOT_VERIFIED"
-    },
-    {
-      "template": "forcestaff_p4_m1",
-      "field": "special",
-      "status": "NOT_ATTEMPTED"
     },
     {
       "template": "forcestaff_p4_m1",
@@ -234,27 +214,12 @@
     },
     {
       "template": "lasgun_p2_m1",
-      "field": "special",
-      "status": "NOT_ATTEMPTED"
-    },
-    {
-      "template": "lasgun_p2_m1",
       "field": "hard_override",
       "status": "NOT_ATTEMPTED"
     },
     {
       "template": "lasgun_p2_m2",
-      "field": "special",
-      "status": "NOT_ATTEMPTED"
-    },
-    {
-      "template": "lasgun_p2_m2",
       "field": "hard_override",
-      "status": "NOT_ATTEMPTED"
-    },
-    {
-      "template": "lasgun_p2_m3",
-      "field": "special",
       "status": "NOT_ATTEMPTED"
     },
     {
@@ -749,5 +714,5 @@
     "paired_existing_benchmarks",
     "all_requested_benchmarks"
   ],
-  "evidence_basis": "Recovered B18 direct, ranged, Staff override and camera runs. Scoped evidence from their original snapshots. Ordinary special push in development_special resolves Flamer and partially addresses both laspistols. Helbore acknowledged charge interruption and ammunition lifecycle in development_helbore. Staff recovery and native release gate probes in development_staff. Melee camera generation was verified by native stop and readmission. Physical reload with pinned ActionReloadState for all three Helbore marks in development_helbore_reload. Ordinary and Psyker Laspistol routes dispatch and settle through ActionPush, with timed warp payment for the Psyker branch in development_laspistol. Native melee-to-ranged equipment handoff and camera identity release in development_melee_camera_equipment. Recovered finish_secondary_melee_record observes one accepted finish and its native terminal with a different top-threat identity. Native Plasma reload, vent special, last clip expenditure, and empty clip rejection for both marks in development_plasma. Voidstrike native Quell rejects the stale charge release and allows a separate acknowledged charge in development_voidstrike_rejection. Voidblast health-drop transition uses native marker and damage projection with a .35 charged release in development_voidblast. Eight cadence absences use the pinned hitscan scheduler and verified declared alternate/special configurations in development_hitscan_proofs. Plasma acknowledged native brace settlement and physical reload override in development_plasma_handoff. Five single-shot fields reuse the authenticated Helbore charge_root and Plasma specialized_root results in direct_b18. One full offline F/G native Lua route: Zealot throwing knife admission, moving target, dispatch, cost, view settlement and native terminal in development_knife_full. Helbore native charge and release camera routes from side/rear and between targets in development_helbore_camera. Melee camera yields to the real Core guard owner and resumes with a new native offensive action in development_melee_camera_guard. Twelve additional cadence fields resolve through native scheduling and action-class evidence in development_specialized_cadence. Three Helbore mode transitions exercise consecutive HIP and ADS charges and native terminals in development_helbore_modes. Both Plasma quick-to-physical-brace mode transitions acknowledge the exact fixed native shot with held RMB in development_plasma_modes. Four Staff native generations replace an acknowledged charge with physical Quell and enter an independent charge in development_staff_generation. Four Staff primary-to-secondary transitions and the Inferno one-pulse primary run through the native controller and scheduler in development_staff_modes."
+  "evidence_basis": "Recovered B18 direct, ranged, Staff override and camera runs. Scoped evidence from their original snapshots. Ordinary special push in development_special resolves Flamer and partially addresses both laspistols. Helbore acknowledged charge interruption and ammunition lifecycle in development_helbore. Staff recovery and native release gate probes in development_staff. Melee camera generation was verified by native stop and readmission. Physical reload with pinned ActionReloadState for all three Helbore marks in development_helbore_reload. Ordinary and Psyker Laspistol routes dispatch and settle through ActionPush, with timed warp payment for the Psyker branch in development_laspistol. Native melee-to-ranged equipment handoff and camera identity release in development_melee_camera_equipment. Recovered finish_secondary_melee_record observes one accepted finish and its native terminal with a different top-threat identity. Native Plasma reload, vent special, last clip expenditure, and empty clip rejection for both marks in development_plasma. Voidstrike native Quell rejects the stale charge release and allows a separate acknowledged charge in development_voidstrike_rejection. Voidblast health-drop transition uses native marker and damage projection with a .35 charged release in development_voidblast. Eight cadence absences use the pinned hitscan scheduler and verified declared alternate/special configurations in development_hitscan_proofs. Plasma acknowledged native brace settlement and physical reload override in development_plasma_handoff. Five single-shot fields reuse the authenticated Helbore charge_root and Plasma specialized_root results in direct_b18. One full offline F/G native Lua route: Zealot throwing knife admission, moving target, dispatch, cost, view settlement and native terminal in development_knife_full. Helbore native charge and release camera routes from side/rear and between targets in development_helbore_camera. Melee camera yields to the real Core guard owner and resumes with a new native offensive action in development_melee_camera_guard. Twelve additional cadence fields resolve through native scheduling and action-class evidence in development_specialized_cadence. Three Helbore mode transitions exercise consecutive HIP and ADS charges and native terminals in development_helbore_modes. Both Plasma quick-to-physical-brace mode transitions acknowledge the exact fixed native shot with held RMB in development_plasma_modes. Four Staff native generations replace an acknowledged charge with physical Quell and enter an independent charge in development_staff_generation. Four Staff primary-to-secondary transitions and the Inferno one-pulse primary run through the native controller and scheduler in development_staff_modes. Seven physical special fields use pinned Windup and Sweep for all Helbore and Staff marks in development_special_hold."
 }
