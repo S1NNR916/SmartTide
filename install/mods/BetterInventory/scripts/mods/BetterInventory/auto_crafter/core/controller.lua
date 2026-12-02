@@ -225,6 +225,7 @@ function Controller.new(dependencies)
 
 	local self = {
 		_backend = dependencies.backend,
+		_admit_optional_read = dependencies.admit_optional_read,
 		_account_operation = dependencies.account_operation or {},
 		_planner = dependencies.planner,
 		_get_selected_offer = dependencies.get_selected_offer,
@@ -1541,6 +1542,7 @@ function Controller.new(dependencies)
 		self._catalog_elapsed = 0
 		self._catalog_stage = nil
 		self._catalog_target = nil
+		self._catalog_deferred_reason = nil
 	end
 
 	local function fail_catalog(target, reason, stage, catalog, payload)
@@ -1588,6 +1590,16 @@ function Controller.new(dependencies)
 			return true
 		end
 
+		if self._admit_optional_read and not self._admit_optional_read() then
+			if self._catalog_inflight or self._catalog then
+				cancel_catalog()
+				self._catalog = nil
+				self._catalog_key = nil
+			end
+			self._catalog_deferred_reason = reason or "memory_pressure"
+			return false
+		end
+
 		cancel_catalog()
 		self._catalog = nil
 		self._catalog_key = key
@@ -1614,7 +1626,11 @@ function Controller.new(dependencies)
 				self._catalog_stage = stage
 			end
 		end
-		local call_ok, promise = safe_call(backend.discover_weapon_catalog, backend, target, catalog_stage_changed)
+		local function can_read()
+			return generation == self._catalog_generation and self._view_is_valid
+				and (not self._admit_optional_read or self._admit_optional_read())
+		end
+		local call_ok, promise = safe_call(backend.discover_weapon_catalog, backend, target, catalog_stage_changed, can_read)
 
 		if not call_ok or not promise or type(promise.next) ~= "function" or type(promise.catch) ~= "function" then
 			return fail_catalog(target, call_ok and "backend returned no Promise" or promise)
@@ -1654,7 +1670,13 @@ function Controller.new(dependencies)
 					return error_value
 				end
 
-				fail_catalog(target, error_value)
+				if error_value == "optional_read_deferred57" then
+					cancel_catalog()
+					self._catalog_deferred_reason = reason or "memory_pressure"
+					self._phase = "probe_complete"
+				else
+					fail_catalog(target, error_value)
+				end
 
 				return error_value
 			end)
@@ -1734,6 +1756,10 @@ function Controller.new(dependencies)
 		if self._probe_inflight or self._operation_inflight or (self._auxiliary_inflight_count or 0) > 0 or not self._view_is_valid or not probe_enabled() then
 			return false
 		end
+		if self._admit_optional_read and not self._admit_optional_read() then
+			self._probe_elapsed = 0
+			return false
+		end
 
 		local backend = self._backend
 		self._probe_sequence = self._probe_sequence + 1
@@ -1746,7 +1772,11 @@ function Controller.new(dependencies)
 		end
 
 		local generation = self._generation
-		local call_ok, promise = safe_call(backend.probe_snapshot, backend)
+		local function can_read()
+			return generation == self._generation and probe_sequence == self._probe_sequence
+				and self._view_is_valid and (not self._admit_optional_read or self._admit_optional_read())
+		end
+		local call_ok, promise = safe_call(backend.probe_snapshot, backend, can_read)
 
 		if not call_ok or not promise or type(promise.next) ~= "function" or type(promise.catch) ~= "function" then
 			self:_fail_probe(generation, probe_sequence, call_ok and "backend returned no Promise" or promise)
@@ -1767,7 +1797,14 @@ function Controller.new(dependencies)
 
 				return snapshot
 			end):catch(function(error_value)
-				self:_fail_probe(generation, probe_sequence, error_value)
+				if error_value == "optional_read_deferred57" then
+					if generation == self._generation and probe_sequence == self._probe_sequence and self._view_is_valid then
+						cancel_probe()
+						self:_schedule_probe("memory_pressure")
+					end
+				else
+					self:_fail_probe(generation, probe_sequence, error_value)
+				end
 
 				return error_value
 			end)
@@ -3005,6 +3042,10 @@ function Controller.new(dependencies)
 					self:_schedule_catalog("target_changed")
 				end
 			end
+		end
+
+		if view_idle_poll_due and self._catalog_deferred_reason and not self._operation_inflight then
+			self:_schedule_catalog(self._catalog_deferred_reason)
 		end
 
 		if self._view_is_valid and self._probe_scheduled and not self._probe_inflight then

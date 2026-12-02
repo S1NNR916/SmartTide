@@ -693,6 +693,9 @@ local function profile_is_enabled(mod, profile)
 end
 
 CurioProfiles.configure({
+	admit_optional_read = function(mod)
+		return CurioAcquisition.memory57 and CurioAcquisition.memory57.admit(mod)
+	end,
 	call_promise = call_promise,
 	error_text = error_text,
 	is_morningstar = is_morningstar,
@@ -2326,6 +2329,7 @@ CurioAcquisition.enter_operative_selection = function(mod)
 	if mod:get("automatic_curio_scan_operative_selection") ~= true then
 		return false
 	end
+	if state.active_context == "operative_selection" then return state.scheduled == true end
 
 	initialize_context(mod, "operative_selection")
 	return true
@@ -2345,6 +2349,7 @@ CurioAcquisition.leave_morningstar = function()
 end
 
 CurioAcquisition.begin_morningstar_pass = function(mod)
+	if state.active_context == "morningstar" then return state.scheduled == true end
 	initialize_context(mod, "morningstar")
 	log_info(mod, string.format(
 		"Morningstar automation armed: scheduled=%s reason=%s acquisition=%s godroll=%s.",
@@ -2654,7 +2659,13 @@ CurioAcquisition.update = function(mod, dt, automatic_discard_busy)
 	update_read_request_metrics(update_dt)
 	ensure_rotation_history(mod)
 	deliver_pending_report(mod)
-	CurioProfiles.update(mod, update_dt)
+	local automation_enabled = enabled(mod)
+	local scheduled_scan = state.scheduled and (state.scheduled_reason == "entry"
+		or state.scheduled_reason == "rotation_refresh" or state.scheduled_reason == "external_cleanup")
+	local account_scan = automation_enabled and (state.started or scheduled_scan
+		or state.purchase_requests_inflight > 0 or state.godroll_lifecycle_inflight
+		or not state.active_context and is_morningstar())
+	CurioProfiles.update(mod, update_dt, account_scan)
 
 	if state.external_cleanup_pending and (mod:get("automatic_curio_godroll_enabled") ~= true
 		or mod:get("automatic_curio_godroll_cleanup_weaker_copies") ~= true) then
@@ -2662,7 +2673,7 @@ CurioAcquisition.update = function(mod, dt, automatic_discard_busy)
 		state.external_cleanup_reason = nil
 	end
 
-	if not enabled(mod) then
+	if not automation_enabled then
 		if state.active_context or state.scheduled or state.started then
 			CurioAcquisition.cancel()
 		end
@@ -2775,7 +2786,8 @@ CurioAcquisition.update = function(mod, dt, automatic_discard_busy)
     local owned_revision=mod._bi_economic_revision53 or 0
     local auth_ok,owned_auth=false,false
     if owned_backend and type(owned_backend.authenticated)=='function' then auth_ok,owned_auth=pcall(owned_backend.authenticated,owned_backend) end
-    if admission57 and owned_clock>=(state.owned57_next or 0) and not state.started and not automatic_discard_busy and state.active_context=='morningstar'
+    if admission57 and owned_clock>=(state.owned57_next or 0) and not state.started and not automatic_discard_busy
+        and not CurioProfiles.discovery_inflight() and state.active_context=='morningstar'
         and state.character32 and state.character32==tostring(current_character_id() or "")
         and (state.owned55_token~=state.token or state.external_cleanup_pending
             or state.owned55_revision~=owned_revision or (state.owned55_retry_at and owned_clock>=state.owned55_retry_at))
@@ -2873,9 +2885,10 @@ CurioAcquisition.update = function(mod, dt, automatic_discard_busy)
 		return
 	end
 
-	if state.active_context == "operative_selection" and CurioProfiles.discovery_inflight() then
-		-- Do not compete with the menu's roster synchronization. The next scheduler
-		-- tick will start the buyer after the shared profile request settles.
+	if CurioProfiles.discovery_inflight() and state.scheduled_reason ~= "godroll_sync_wait" then
+		-- An optional account scan waits for the already scheduled roster read.
+		-- The store scan also supplies roster summaries, so there is no second
+		-- discovery after a successful authoritative read.
 		return
 	end
 

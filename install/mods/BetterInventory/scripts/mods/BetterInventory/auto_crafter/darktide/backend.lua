@@ -1600,7 +1600,12 @@ function Backend.new(dependencies)
         return n and n>0 and n==n and n~=math.huge and n or nil
     end
 
-	function backend:probe_snapshot()
+	function backend:probe_snapshot(admit)
+		local function read(service, method, ...)
+			if admit and not admit() then return Promise.rejected("optional_read_deferred57") end
+			return self:_read(service, method, ...)
+		end
+		if admit and not admit() then return Promise.rejected("optional_read_deferred57") end
 		self._purchase_wallets = {}
 		local player = current_player()
 		local character_id = current_character_id(player)
@@ -1628,20 +1633,23 @@ function Backend.new(dependencies)
         -- Public Brunt catalogue and personal hourly armoury are distinct
         -- native StoreService endpoints. One bounded read of each per economic
         -- scan; never poll both catalogues every frame.
-        return self:_read("store", "get_credits_goods_store", true):next(function (store)
+        return read("store", "get_credits_goods_store", true):next(function (store)
+            if admit and not admit() then return Promise.rejected("optional_read_deferred57") end
             snapshot.store = summarize_store(store,'brunt')
-            return self:_read('store','get_credits_store',true):next(function(periodic)
+            return read('store','get_credits_store',true):next(function(periodic)
+                if admit and not admit() then return Promise.rejected("optional_read_deferred57") end
                 snapshot.periodic_store=summarize_store(periodic,'hourly')
             end):catch(function()
                 snapshot.periodic_store={available=false,offers={},source_kind='hourly',reason='hourly_store_read_unavailable'}
             end)
         end):next(function()
-            return self:_read("store", "combined_wallets")
+            return read("store", "combined_wallets")
         end):next(function (wallets)
 			snapshot.wallets = summarize_wallets(wallets)
 
-			return self:_read("gear", "fetch_gear")
+			return read("gear", "fetch_gear")
 		end):next(function (gear)
+			if admit and not admit() then return Promise.rejected("optional_read_deferred57") end
 			self._raw_gear = gear or {}
 			snapshot.gear = summarize_gear(gear, character_id)
 
@@ -2456,7 +2464,11 @@ function Backend.new(dependencies)
         end)
     end
 
-	function backend:discover_weapon_catalog(offer, on_stage)
+	function backend:discover_weapon_catalog(offer, on_stage, admit)
+		local function read(service, method, key)
+			if admit and not admit() then return Promise.rejected("optional_read_deferred57") end
+			return self:_catalog_read53(service, method, key)
+		end
 		local function report_stage(stage)
 			if type(on_stage) == "function" then
 				pcall(on_stage, stage)
@@ -2485,23 +2497,24 @@ function Backend.new(dependencies)
 			return rejected("selected weapon trait category unavailable")
 		end
 
-		local metadata
+		local perks
 		local mastery_data
 		report_stage("crafting_metadata")
 
-		return self:_catalog_read53("crafting", "get_item_crafting_metadata", item_name):next(function (result)
-			metadata = result
+		return read("crafting", "get_item_crafting_metadata", item_name):next(function (result)
+			if admit and not admit() then return Promise.rejected("optional_read_deferred57") end
+			perks = summarize_perk_catalog(result)
 			report_stage("mastery")
 
-			return self:_catalog_read53("mastery", "get_mastery_by_pattern", parent_pattern)
+			return read("mastery", "get_mastery_by_pattern", parent_pattern)
 		end):next(function (result)
 			mastery_data = result
 			report_stage("sticker_book")
 
-			return self:_catalog_read53("crafting", "trait_sticker_book", trait_category)
+			return read("crafting", "trait_sticker_book", trait_category)
 		end):next(function (sticker_book)
+			if admit and not admit() then return Promise.rejected("optional_read_deferred57") end
 			report_stage("summarizing")
-			local perks = summarize_perk_catalog(metadata)
 			local blessings = summarize_blessing_catalog(sticker_book)
 			local unlock_ok, mastery_unlocked, required_character_level = false, nil, nil
 

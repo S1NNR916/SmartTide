@@ -651,6 +651,7 @@ function AutoCrafter.configure(dependencies)
 	local ok_panel_blueprints, PanelBlueprints = pcall(mod.io_dofile, mod, "BetterInventory/scripts/mods/BetterInventory/auto_crafter/darktide/panel_blueprints")
 	local ok_viewport_layout, ViewportLayout = pcall(mod.io_dofile, mod, "BetterInventory/scripts/mods/BetterInventory/auto_crafter/darktide/viewport_layout")
 	local ok_layout_content, LayoutContent = pcall(mod.io_dofile, mod, "BetterInventory/scripts/mods/BetterInventory/BetterInventory_layout_content")
+	local ok_memory, memory = pcall(mod.io_dofile, mod, "BetterInventory/scripts/mods/BetterInventory/BetterInventory_memory_budget57")
 
 	if not ok_controller or type(Controller) ~= "table" or type(Controller.new) ~= "function" then
 		log("error", "Auto Crafter Helper controller unavailable; feature disabled.")
@@ -1357,6 +1358,9 @@ function AutoCrafter.configure(dependencies)
 	local controller_error
 	controller, controller_error = Controller.new({
 		account_operation = dependencies.account_operation,
+		admit_optional_read = function()
+			return ok_memory and type(memory) == "table" and type(memory.admit) == "function" and memory.admit(mod)
+		end,
 		backend = backend,
 		modules = controller_modules,
 		planner = Planner,

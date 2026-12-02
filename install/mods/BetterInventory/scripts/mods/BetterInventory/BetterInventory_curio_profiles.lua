@@ -711,7 +711,7 @@ function CurioProfiles.observe_native_profiles53(mod,profiles)
     return true
 end
 
-local function update_profile_discovery(mod, dt)
+local function update_profile_discovery(mod, dt, account_scan)
 	if not is_morningstar() and not (is_operative_selection() and mod:get("automatic_curio_scan_operative_selection") == true) then
 		return
 	end
@@ -734,6 +734,9 @@ local function update_profile_discovery(mod, dt)
 	profile_state.profile_discovery_elapsed = profile_state.profile_discovery_elapsed + (tonumber(dt) or 0)
 
 	if profile_state.profile_discovery_elapsed < PROFILE_DISCOVERY_DELAY then
+		return
+	end
+	if account_scan or dependencies.admit_optional_read and not dependencies.admit_optional_read(mod) then
 		return
 	end
 
@@ -899,8 +902,8 @@ CurioProfiles.on_setting_changed = function(mod, setting_id)
 	end
 end
 
-CurioProfiles.update = function(mod, dt)
-	update_profile_discovery(mod, dt)
+CurioProfiles.update = function(mod, dt, account_scan)
+	update_profile_discovery(mod, dt, account_scan)
 end
 
 CurioProfiles.discovery_inflight = function()
@@ -913,7 +916,12 @@ CurioProfiles.class_name = localized_class_name
 CurioProfiles.profile_label = profile_label
 CurioProfiles.class_is_enabled = class_is_enabled
 CurioProfiles.profile_is_enabled = profile_is_enabled
-CurioProfiles.cache_profiles = cache_profiles
+CurioProfiles.cache_profiles = function(mod, profiles)
+	local summaries = cache_profiles(mod, profiles)
+	profile_state.profile_discovery_pending = false
+	profile_state.profile_discovery_refresh_elapsed = 0
+	return summaries
+end
 CurioProfiles.reconcile_character_slots = reconcile_character_slots
 
 CurioProfiles._test = {

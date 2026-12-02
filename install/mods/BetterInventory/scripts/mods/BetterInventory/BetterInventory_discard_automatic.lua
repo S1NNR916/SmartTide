@@ -2,6 +2,7 @@ local ProfileUtils = require("scripts/utilities/profile_utils")
 
 local AutomaticDiscard = {}
 local CleanupSafety28 = get_mod("BetterInventory"):io_dofile("BetterInventory/scripts/mods/BetterInventory/BetterInventory_cleanup_safety28")
+local Memory57 = get_mod("BetterInventory"):io_dofile("BetterInventory/scripts/mods/BetterInventory/BetterInventory_memory_budget57")
 
 local AUTOMATIC_DISCARD_DELAY = 5
 local AUTOMATIC_DISCARD_MAX_FETCH_ATTEMPTS = 3
@@ -568,6 +569,7 @@ function AutomaticDiscard.new(transaction, dependencies)
 
 			return
 		end
+		if state.read_inflight or state.scheduled and not state.started then return end
 
 		state.token = state.token + 1
 		state.elapsed = 0
@@ -712,6 +714,7 @@ function AutomaticDiscard.new(transaction, dependencies)
 		if not gear_service or type(gear_service.fetch_inventory) ~= "function" then
 			return
 		end
+		if not Memory57.admit(mod) then return end
 
 		local token = state.token
 
