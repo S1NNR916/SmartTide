@@ -60,8 +60,20 @@ local function nreq(path)
 end
 -- Only the previously incomplete full-charge cases opt into this native
 -- effect projection. Existing successful stress cases keep their original inputs.
-local adaptive_boundary=(arg[5] or ''):match('^specialized_adaptive_(target_value_%a+)$')
-local forecast16=(adaptive_boundary or ((arg[4]=='forcestaff_p3_m1' and arg[5]=='specialized_adaptive_partial_low') or arg[5]=='specialized_adaptive_repeated_cycles' or arg[5]=='specialized_adaptive_manual_override' or arg[5]=='specialized_adaptive_native_rejection' or arg[5]=='specialized_active_trigger_disable17' or arg[5]=='specialized_adaptive_primary_sufficient' or arg[5]=='specialized_adaptive_stronger_partial_charge' or arg[5]=='specialized_adaptive_full_charge_high_value' or (arg[4]=='forcestaff_p1_m1' and ((arg[5] or ''):match('^specialized_charged_') or arg[5]=='specialized_adaptive_partial_low' or arg[5]=='specialized_adaptive_target_loss'))))
+local requested_case=arg[5] or ''
+local adaptive_boundary=requested_case:match('^specialized_adaptive_(target_value_%a+)$')
+local replace_charge=requested_case=='specialized_adaptive_native_generation'
+ or (arg[4]=='forcestaff_p4_m1' and requested_case=='specialized_adaptive_native_rejection')
+local forecast_scenarios={
+ specialized_adaptive_repeated_cycles=true, specialized_adaptive_manual_override=true,
+ specialized_adaptive_native_rejection=true, specialized_active_trigger_disable17=true,
+ specialized_adaptive_primary_sufficient=true, specialized_adaptive_stronger_partial_charge=true,
+ specialized_adaptive_full_charge_high_value=true,
+}
+local forecast16=adaptive_boundary or replace_charge or forecast_scenarios[requested_case]
+ or (arg[4]=='forcestaff_p3_m1' and requested_case=='specialized_adaptive_partial_low')
+ or (arg[4]=='forcestaff_p1_m1' and (requested_case:match('^specialized_charged_')
+  or requested_case=='specialized_adaptive_partial_low' or requested_case=='specialized_adaptive_target_loss'))
 local function forecast_templates16()
  for _,path in ipairs({'scripts/settings/damage/armor_settings','scripts/settings/damage/damage_settings',
   'scripts/settings/equipment/weapon_templates/weapon_tweak_template_settings','scripts/settings/wounds/wounds_settings'})do deps[path]=nil;cache[path]=nil end
@@ -713,7 +725,7 @@ local function controller_fixture(template,name)
    elseif arg[5]=='specialized_adaptive_stronger_partial_charge' then default_fraction16=({forcestaff_p1_m1=.19,forcestaff_p2_m1=.05,forcestaff_p3_m1=.18,forcestaff_p4_m1=.15})[name] or .25
    elseif name=='forcestaff_p2_m1' and arg[5]=='specialized_adaptive_full_charge_high_value' then default_fraction16=.10 end
    local health_fraction16=tonumber(arg[6]) or default_fraction16
-   if arg[5]=='specialized_adaptive_repeated_cycles' or arg[5]=='specialized_adaptive_manual_override' or arg[5]=='specialized_adaptive_native_rejection' then
+   if replace_charge or arg[5]=='specialized_adaptive_repeated_cycles' or arg[5]=='specialized_adaptive_manual_override' or arg[5]=='specialized_adaptive_native_rejection' then
     health_fraction16=({forcestaff_p1_m1=.09,forcestaff_p2_m1=.05,forcestaff_p3_m1=.12,forcestaff_p4_m1=.15})[name]
    end
    if adaptive_boundary then
@@ -1097,7 +1109,7 @@ local function run_specialized_case(tpl,name,scenario)
    'initial_peril=.88; actual_peril='..f.warp.current_percentage..'; native_secondary_starts='..unsafe_requests..'; charge_admitted='..tostring(charged)..'; owner='..tostring(ctrl.owner)..'; emissions='..f.shots()..'; native_action='..f.wa.current_action_name
  end
  local conflict15=scenario:match('^charged_physical_')
- if adaptive_boundary or scenario=='adaptive_manual_override' or scenario=='adaptive_repeated_cycles'
+ if adaptive_boundary or replace_charge or scenario=='adaptive_manual_override' or scenario=='adaptive_repeated_cycles'
    or scenario=='adaptive_native_rejection' or scenario=='charged_lifecycle' or scenario=='charged_manual_owner' or scenario=='adaptive_partial_low' or scenario=='adaptive_target_loss' or conflict15 or scenario=='adaptive_full_charge_high_value' or scenario=='adaptive_stronger_partial_charge' or scenario=='active_trigger_disable17' then
   local automatic=scenario~='charged_manual_owner' and mode=='staff'
   if automatic then
@@ -1159,8 +1171,9 @@ local function run_specialized_case(tpl,name,scenario)
     end
    end
    if charge_start then max_level=math.max(max_level,f.charge.charge_level or 0) end
-   if scenario=='adaptive_native_rejection' and name=='forcestaff_p4_m1' and not rejection_context
+   if replace_charge and not rejection_context
      and ctrl.owner and f.wa.current_action_name==charge_root and raw.action_one_pressed~=true
+     and ctrl.charge_start==charge_start and not ctrl.charge_native_pending_t
      and f.ext:action_input_is_currently_valid('weapon_action',vent.start_input,vent_raw,f.now()) then
     local old_context,old_start=charge_context,charge_start
     local _,handoff=f:full_tick({[vent_raw]=true,action_two_hold=true})
@@ -1325,8 +1338,8 @@ local function run_specialized_case(tpl,name,scenario)
    or selected_goal and selected_goal>0 and selected_goal<.65
     and type(consumed16)=='number' and consumed16>0 and consumed16<.65 and (ctrl.native_damage_calls28 or 0)>0
   return terminal and boundary_ok and cycle_ok and partial_ok and chain_ok
-   and (scenario~='adaptive_native_rejection' or rejected==true and acks==1 and f.shots()>0
-    and (name~='forcestaff_p4_m1' or rejection_context and charge_context~=rejected_charge_context))
+   and (scenario~='adaptive_native_rejection' or rejected==true and acks==1 and f.shots()>0)
+   and (not replace_charge or rejection_context and charge_context~=rejected_charge_context and acks==1 and f.shots()>0)
    and owned>0 and max_level>0 and requested>0 and physical_preserved and (not automatic or owner and exact_emission)
    and executed.context~=charge_context and f.shots()>0 and (acks or 0)>0
    and (not conflict15 or conflict_frames>0 and masked_frames>=conflict_frames-1 and inputs==1)
@@ -1340,6 +1353,7 @@ local function run_specialized_case(tpl,name,scenario)
     ..'; charge_at_legal_fire_request17='..tostring(executed.charge_at_legal_fire_request17)..'; stream_start17='..tostring(executed.stream_start17)..'; stream_residual17='..tostring(executed.stream_residual17)..'; stream_consumed17='..tostring(executed.stream_consumed17)..'; first_stream_charge17='..tostring(executed.first_stream_charge17)..'; stream_charge_final17='..tostring(f.charge.charge_level)..'; blast_updates17='..f:blast_observations().updates..'; blast_emissions17='..f:blast_observations().emissions
     ..'; early_native_release_rejected='..tostring(rejected)..'; inter_cycle_vent='..tostring(vent_detail)..'; health_before='..tostring(f.forecast_hp16)..'; health_after='..tostring(hp_after)
     ..'; rejected_charge_context='..tostring(rejected_charge_context)..'; native_rejection_vent_context='..tostring(rejection_context)
+    ..'; final_charge_context='..tostring(charge_context)
     ..'; native_rejection_vent_terminal='..tostring(rejection_terminal)
     ..'; goal_at_health_change='..tostring(goal_at_change)..'; first_cycle_context='..tostring(first_cycle and first_cycle.start.context)
     ..'; first_cycle_terminal='..tostring(first_cycle and first_cycle.terminal.reason)

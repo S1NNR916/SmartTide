@@ -23,6 +23,8 @@ def execution_case(template, field):
         return INTEGRATED, f"native_matrix_ranged_{template}_{field}"
     if template.startswith("forcestaff_") and field == "trigger_disable":
         return SPECIALIZED, f"{template}__specialized_active_trigger_disable17"
+    if template.startswith("forcestaff_") and field in {"hard_override", "native_generation"}:
+        return SPECIALIZED, f"{template}__specialized_adaptive_native_generation"
     if template.startswith("plasmagun_"):
         plasma_routes = {"reload": "reload_lifecycle", "special": "vent_lifecycle",
                          "empty_ammo": "empty_ammo", "resource_depletion": "resource_depletion",

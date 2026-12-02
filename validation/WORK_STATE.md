@@ -143,3 +143,8 @@
 
 - Both Plasma marks emitted the braced shot under continued physical RMB, but the prior controller cleared its receipt when that input became a subsequent override. The controller now checks the matching native handler, action component, start time, action context and input before honoring the subsequent override.
 - Both mode transitions pass with one quick ACK, one charged ACK, physical RMB preserved, clip 30 to 27 to 20, and distinct native terminals. Six targeted input regressions, six handoff matrix cases and four smoke cases pass. The 942-file Lua syntax check reports zero errors. [Before, after and dependent results](evidence_b18/development_plasma_modes/).
+
+## Staff native generation and physical Quell checkpoint
+
+- All four Staff marks establish an acknowledged native charge. Physical Quell replaces it in a different context, rejects the old release, and settles without stale primary, fire ACK or emission. A later legal charge and shot occupy separate native contexts and record one ACK and terminal.
+- Eight matrix fields and three selected Staff regressions pass. The four adaptive quick-wield scenarios still require a physical equipment transition and a subsequent independent action in the destination slot. [Scoped matrix results](evidence_b18/development_staff_generation/).
