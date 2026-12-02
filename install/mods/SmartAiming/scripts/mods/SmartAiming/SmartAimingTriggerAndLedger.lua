@@ -825,8 +825,6 @@ return function(shared)
         -- Cancel ALL synthetic trigger owners before the native parser receives
         -- the same frame. Do not consume, replay, or write any wield_* input.
         local trigger=mod._trigger49
-        local owned_primary=(trigger and trigger.pending~=nil)
-            or mod._fire_ticket~=nil or mod._fire_release_pending~=nil
         if trigger then trigger:cancel('manual_weapon_switch85') end
         if NativeLifecycle146 then
             NativeLifecycle146:drop_drain_for_manual_wield()
@@ -844,18 +842,9 @@ return function(shared)
         if plasma114 and plasma114.manual_weapon_switch then
             plasma114:manual_weapon_switch(_now())
         end
-        -- The current fixed-frame cache is fresh: our OLD synthetic hold is
-        -- not present there. Never clear either LMB cache (a different owner
-        -- or the human may have set it). Emit only the release of OUR old
-        -- stream, and only when this frame has no other primary input.
-        local physical=_input_bool(service,'action_one_pressed')
-            or _input_bool(service,'action_one_hold')
-        local cached_press=_cache_value(self,cache,index,'action_one_pressed')
-        local cached_hold=_cache_value(self,cache,index,'action_one_hold')
-        if owned_primary and not physical and not cached_press and not cached_hold then
-            local _,release_cache=_cache_value(self,cache,index,'action_one_release')
-            if release_cache then release_cache[index]=true end
-        end
+        -- Physical wield already owns this fresh cache. NativeLifecycle may
+        -- retain an exact charge hold for its admitted wield chain above.
+        -- A pending ticket alone cannot authorize an LMB release here.
         if name then
             _fire_note('manual_weapon_switch85')
         end
