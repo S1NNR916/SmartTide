@@ -31,9 +31,21 @@ local function native_profile(wp)
         -- never becomes an invented multi-target cone.
         if not finite(n) or n<=1 or n>128 or not finite(yaw) or not finite(pitch)
            or yaw<=0 or pitch<=0 or yaw>35 or pitch>35 then return nil end
-        return {kind='pellets',shell=s,angle_yaw=yaw*math.pi/180,
-            angle_pitch=pitch*math.pi/180,reach=finite(s.range) and s.range or nil,
-            minimum=2,limit=12,evidence='native-current-shotshell-footprint'}
+        local yaw_angle,pitch_angle=yaw*math.pi/180,pitch*math.pi/180
+        local circles,scatter=s.num_spread_circles,s.scatter_range
+        local horizontal=s.bullseye==true and s.no_random_roll==true and s.roll_offset==.25
+            and finite(circles) and n==2*circles+1 and yaw==pitch
+            and finite(scatter) and scatter>=0 and scatter<.25
+        if horizontal then
+            -- Spread.target_style_spread advances half a roll per pellet here.
+            -- The quarter-roll offset places those pellets on the horizontal line.
+            -- Native scatter jitters the roll despite the fixed pitch scale.
+            pitch_angle=max(.0001,math.asin(math.sin(pitch_angle)*math.sin(2*math.pi*scatter)))
+        end
+        return {kind='pellets',shell=s,angle_yaw=yaw_angle,angle_pitch=pitch_angle,
+            reach=finite(s.range) and s.range or nil,horizontal=horizontal,
+            minimum=2,limit=12,evidence=horizontal and 'native-horizontal-shotshell-envelope'
+                or 'native-current-shotshell-footprint'}
     end
     local name=tostring(wp.template_name or '')
     if name:find('^plasmagun_') then
@@ -237,14 +249,19 @@ local function factor_for(profile,origin,anchor,target,primary,anchor_dist,ux,uy
         local ya,pa=profile.angle_yaw,profile.angle_pitch
         local yaw_cross=abs(vx*uy-vy*ux)
         local pitch_delta=abs(vz-along*uz)
+        if profile.horizontal then
+            local planar=sqrt(max(0,1-uz*uz))
+            if planar<.001 then return primary and 1 or 0 end
+            yaw_cross,pitch_delta=yaw_cross/planar,pitch_delta/planar
+        end
         -- Early reject using tan monotonicity; reserve atan for candidates
         -- inside the actual native yaw/pitch spread rectangle.
         local ty=profile._tan_yaw or math.tan(ya)
         local tp=profile._tan_pitch or math.tan(pa)
         if yaw_cross>along*ty or pitch_delta>along*tp then return 0 end
         if primary then return 1 end
-        local yaw=math.atan(yaw_cross,max(.001,along))
-        local pitch=math.atan(pitch_delta,max(.001,along))
+        local yaw=math.atan(yaw_cross/along)
+        local pitch=math.atan(pitch_delta/along)
         local edge=max(yaw/ya,pitch/pa)
         local frac=bounded(1-edge*edge,0,1)
         local shell=profile.shell
