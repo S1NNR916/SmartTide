@@ -34,8 +34,9 @@ return function(shared)
         return 2.5
     end
 
-    local buff_ok18, buff_templates18=pcall(require,"scripts/settings/buff/buff_templates")
     local fixed_ok18, fixed_frame18=pcall(require,"scripts/utilities/fixed_frame")
+    local handling_ok18, handling_settings18=pcall(require,
+        "scripts/settings/equipment/weapon_templates/weapon_tweak_template_settings")
     local zealot_speed_templates18={"zealot_combat_ability_attack_speed_increase",
         "zealot_combat_ability_attack_speed_increased_duration"}
     local function positive18(n)
@@ -46,6 +47,26 @@ return function(shared)
         local buff=ScriptUnit.has_extension(unit,"buff_system")
         return weapon,buff,buff and buff:stat_buffs()
     end
+    local function buff_ends18(buff,name)
+        local instance=buff._stacking_buffs and buff._stacking_buffs[name]
+        if not instance then return end
+        local start,duration=instance:start_time(),instance:duration()
+        if type(start)=='number' and positive18(duration) then return start,start+duration end
+    end
+    local function projected_handling18(view)
+        return view.handling
+    end
+    local function projected_scale18(timing,action)
+        local name=action.weapon_handling_template
+        local handling
+        if name and name~='none' then
+            handling=timing.weapon:_weapon_tweak_template(handling_settings18.template_types.weapon_handling,name)
+        end
+        -- The engine sets the handling template before sampling time_scale.
+        -- Supply that prospective value to its calculator without changing the live component.
+        timing._weapon_extension.handling=handling
+        return timing.calculate(timing,action)
+    end
     function mod._sms.native_melee_timing18()
         local player=_local_player_ctx_raw and _local_player_ctx_raw()
         if not player or not player.unit or not ScriptUnit or not ScriptUnit.has_extension then return end
@@ -53,16 +74,13 @@ return function(shared)
         if not ok or not weapon or not buff or type(stats)~='table'
             or not weapon._action_handler or type(weapon._action_handler._calculate_time_scale)~='function' then return end
         local expires,remaining
-        if buff_ok18 and fixed_ok18 and positive18(stats.attack_speed) and stats.attack_speed>1
-            and type(buff.buff_start_time)=='function' then
+        if fixed_ok18 and positive18(stats.attack_speed) and stats.attack_speed>1 then
             local sampled,now=pcall(fixed_frame18.get_latest_fixed_time)
             if sampled and type(now)=='number' then
                 for _,name in ipairs(zealot_speed_templates18) do
-                    local known,start=pcall(buff.buff_start_time,buff,name)
-                    local duration=buff_templates18[name] and buff_templates18[name].duration
-                    if known and type(start)=='number' and now>=start and positive18(duration)
-                        and start+duration>now and (not expires or start+duration<expires) then
-                        expires=start+duration
+                    local known,start,ends=pcall(buff_ends18,buff,name)
+                    if known and start and now>=start and ends>now and (not expires or ends<expires) then
+                        expires=ends
                     end
                 end
                 remaining=expires and expires-now
@@ -70,7 +88,9 @@ return function(shared)
         end
         local key=table.concat({tostring(stats.attack_speed),tostring(stats.melee_attack_speed),
             tostring(stats.charge_up_time),tostring(stats.wield_speed),tostring(expires)},':')
-        return key,weapon._action_handler,remaining
+        local timing=handling_ok18 and {weapon=weapon,calculate=weapon._action_handler._calculate_time_scale,
+            _buff_extension=buff,_weapon_extension={weapon_handling_template=projected_handling18}}
+        return key,timing,remaining
     end
     function mod._sms.action_time_scale18(ctx,action)
         local observed=tonumber(ctx and ctx.time_scale27)
@@ -80,7 +100,7 @@ return function(shared)
         if samples and samples[action] then return samples[action] end
         if not ctx.timing_handler18 then return fallback end
         if not samples then samples={};ctx.action_scales18=samples end
-        local ok,value=pcall(ctx.timing_handler18._calculate_time_scale,ctx.timing_handler18,action)
+        local ok,value=pcall(projected_scale18,ctx.timing_handler18,action)
         local scale=ok and positive18(value) and value or fallback
         samples[action]=scale
         return scale
