@@ -1,6 +1,6 @@
 # Smart Family B18 work state
 
-- Branch `smartfamily-143-b18`, status `DEVELOPMENT_CANDIDATE`, mode `DEVELOPMENT`. Current bytes use the containing Git commit as their identity. Last independently verified remote checkpoint before this update was `e767a4b39c5357ab4aa1679c18fdcde5cfe7f293`. Pinned B17 baseline is `59ef25b6c27cf2a7cad1c232b21328eb749165e7`.
+- Branch `smartfamily-143-b18`, status `DEVELOPMENT_CANDIDATE`, mode `DEVELOPMENT`. The containing Git commit identifies the current source bytes. Pinned B17 baseline is `59ef25b6c27cf2a7cad1c232b21328eb749165e7`.
 - Validation is currently unauthorized. CLI inspection is read-only. Focused and full execution each need their applicable explicit authorization. [Policy](../AGENTS.md) · [Runner](RUN_OFFLINE.md)
 - RuntimeFix1 and RuntimeFix2 are integrated from the combined overlay. All five Lua inputs matched their supplied preimage hashes, so the exact repairs apply without overlapping newer work. The build marker and report hashes identify the reference builds. [Historical repair evidence](evidence_b18/runtimefix_reference/)
 - Before the implementation-only instruction, all eight Staff targeting fields passed with confirmed front handoff, exact independent ACK and peril payment. The candidate also returns uncommitted enemy tickets to the specialized Staff controller once it admits a native primary. The remaining earlier Shotpistol Shield mode ledger entry is covered by its saved PASS. [Staff evidence](evidence_b18/development_staff_camera/) · [Saved shield evidence](evidence_b18/development_shield_modes/)
@@ -20,4 +20,40 @@
 - ResponsiveTrigger correlates known native primary starts with the admitted input, weapon-action component and context. If another action takes over, it drops its hold receipt without writing a release into the new owner. The physical wield path no longer emits a release for a pending ticket alone. Competing physical LMB remains eligible whenever the confirmed native instance no longer matches. Per-template acceptance still needs native execution.
 - The melee finish-window path now shares the existing native Until Death guard preference with the attack-neutralization forecast. Low-health cooldown or expiring protection can no longer be skipped just because the current owned sweep is close to its damage-window terminal. Existing finish and dodge markers still require independent acceptance.
 - Weapon mission telemetry retains the character's weapon identity and compact metadata. Item lookup still handles temporary wrapper identity and ambiguous gear IDs. Its mission registration no longer retains raw items or precomputes an unused template-wide profile list. Native action emission still supplies attribution evidence. The existing bounded learning and outcome histories remain available.
-- The pending fire-mode, special, equipment, input and wider F/G inventory still require native coverage review. Broader memory audit, runtime acceptance and extended LIVE acceptance remain open.
+- The ranged inventory keeps the mode transitions for dual autopistols, Gauntlet and the P4 shotgun, the Gauntlet and Needlepistol auto and burst fields, both native special fields and the Gauntlet side/rear path. The current Gauntlet probe reached a native physical ADS veto. Retain the veto and the unresolved field. Automatic high-value special needs native resources and a real scoring difference to establish a defect. The recorded equal-evaluation case provides neither.
+- The next native coverage work is the four Staff physical quick-wield lifecycles. Reuse the native ActionUnwield, ActionWield and loadout binding in `validation/harness/test143.lua`. Require settlement of the prior Staff action, a changed equipped slot and generation and a fresh independent action. The existing specialized Staff record observes the raw wield key and old charge terminal. Equipment and the new action remain unobserved. [Current requirements](CURRENT_SCOPE_143.json)
+- Wider F/G, per-template primary arbitration, defense camera handoff, finish and dodge acceptance, broader memory audit and extended LIVE remain pending. Repository cleanup follows functional completion. The previous benchmark and nineteen acceptance positions remain open where evidence is missing.
+
+<details>
+<summary>Production line counts since checkpoint 4af82110</summary>
+
+| Module | Production file | Added | Removed |
+| --- | --- | ---: | ---: |
+| AutoTitleContinue | [AutoTitleContinue.lua](../install/mods/AutoTitleContinue/scripts/mods/AutoTitleContinue/AutoTitleContinue.lua) | +78 | −23 |
+| BetterInventory | [BetterInventory.lua](../install/mods/BetterInventory/scripts/mods/BetterInventory/BetterInventory.lua) | +1 | −1 |
+| BetterInventory | [BetterInventory_auto_crafter.lua](../install/mods/BetterInventory/scripts/mods/BetterInventory/BetterInventory_auto_crafter.lua) | +4 | −0 |
+| BetterInventory | [BetterInventory_curio_acquisition.lua](../install/mods/BetterInventory/scripts/mods/BetterInventory/BetterInventory_curio_acquisition.lua) | +34 | −16 |
+| BetterInventory | [BetterInventory_curio_profiles.lua](../install/mods/BetterInventory/scripts/mods/BetterInventory/BetterInventory_curio_profiles.lua) | +39 | −25 |
+| BetterInventory | [BetterInventory_curio_store.lua](../install/mods/BetterInventory/scripts/mods/BetterInventory/BetterInventory_curio_store.lua) | +34 | −3 |
+| BetterInventory | [BetterInventory_discard_automatic.lua](../install/mods/BetterInventory/scripts/mods/BetterInventory/BetterInventory_discard_automatic.lua) | +3 | −0 |
+| BetterInventory | [BetterInventory_h40_crafting117.lua](../install/mods/BetterInventory/scripts/mods/BetterInventory/BetterInventory_h40_crafting117.lua) | +43 | −11 |
+| BetterInventory | [BetterInventory_memory_budget57.lua](../install/mods/BetterInventory/scripts/mods/BetterInventory/BetterInventory_memory_budget57.lua) | +43 | −6 |
+| BetterInventory | [auto_crafter/core/controller.lua](../install/mods/BetterInventory/scripts/mods/BetterInventory/auto_crafter/core/controller.lua) | +45 | −4 |
+| BetterInventory | [auto_crafter/darktide/backend.lua](../install/mods/BetterInventory/scripts/mods/BetterInventory/auto_crafter/darktide/backend.lua) | +27 | −14 |
+| SmartAbilities | [SmartAbilitiesActionCoordinator.lua](../install/mods/SmartAbilities/scripts/mods/SmartAbilities/SmartAbilitiesActionCoordinator.lua) | +259 | −76 |
+| SmartAbilities | [SmartAbilitiesInputRuntime.lua](../install/mods/SmartAbilities/scripts/mods/SmartAbilities/SmartAbilitiesInputRuntime.lua) | +46 | −4 |
+| SmartAbilities | [SmartAbilitiesPolicy.lua](../install/mods/SmartAbilities/scripts/mods/SmartAbilities/SmartAbilitiesPolicy.lua) | +2 | −2 |
+| SmartAiming | [ResponsiveTrigger.lua](../install/mods/SmartAiming/scripts/mods/SmartAiming/ResponsiveTrigger.lua) | +37 | −19 |
+| SmartAiming | [SmartAimingRuntimeAndLifecycle.lua](../install/mods/SmartAiming/scripts/mods/SmartAiming/SmartAimingRuntimeAndLifecycle.lua) | +18 | −0 |
+| SmartAiming | [SmartAimingTriggerAndLedger.lua](../install/mods/SmartAiming/scripts/mods/SmartAiming/SmartAimingTriggerAndLedger.lua) | +8 | −17 |
+| SmartAiming | [SmartStaffController.lua](../install/mods/SmartAiming/scripts/mods/SmartAiming/SmartStaffController.lua) | +8 | −2 |
+| SmartCombatCore | [SmartCombatCatalogReadScope53.lua](../install/mods/SmartCombatCore/scripts/mods/SmartCombatCore/SmartCombatCatalogReadScope53.lua) | +18 | −3 |
+| SmartCombatCore | [SmartWeaponMissionHooks.lua](../install/mods/SmartCombatCore/scripts/mods/SmartCombatCore/SmartWeaponMissionHooks.lua) | +10 | −10 |
+| SmartDefense | [SmartDefenseCombatDecisions.lua](../install/mods/SmartDefense/scripts/mods/SmartDefense/SmartDefenseCombatDecisions.lua) | +19 | −17 |
+| SmartPuzzleSolver | [ScannerZoneSnapshot47.lua](../install/mods/SmartPuzzleSolver/scripts/mods/SmartPuzzleSolver/ScannerZoneSnapshot47.lua) | +3 | −7 |
+| SmartPuzzleSolver | [SmartPuzzleSolver.lua](../install/mods/SmartPuzzleSolver/scripts/mods/SmartPuzzleSolver/SmartPuzzleSolver.lua) | +73 | −42 |
+| dmf | [modules/core/io.lua](../install/mods/dmf/scripts/mods/dmf/modules/core/io.lua) | +20 | −6 |
+
+</details>
+
+Separate changes since the same checkpoint include `install/MODPACK_VERSION.json` (+2/−2), `validation/harness/test_production143.lua` (+35/−9) and `validation/validate.py` (+21/−9). Historical evidence and operational Markdown have their own Git diffs. The pinned native source tree is unchanged.
