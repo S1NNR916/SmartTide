@@ -1136,18 +1136,28 @@ function M.install(mod, h)
             return dx*dx+dy*dy+dz*dz<=rr
         end)
     end
-    local function grenade_continuation_anchor18(tx, ws, fixed)
+    local function grenade_aim_owned18(tx,ws,fixed)
         local before=tx._sa_grenade_aim18
+        if not before or not finite(fixed) or not finite(ws.action_start_t)
+            or not finite(ws.action_context_id146) then return false end
+        local expected=tx.throw_mode=="overhand" and "action_aim" or "action_aim_underhand"
+        if ws.slot~="slot_grenade_ability" or not ws.template or ws.template.name~=tx.def.weapon
+            or ws.action_name~=expected or ws.action_start_t<before.fixed-.000001
+            or ws.action_start_t>fixed+.000001 or ws.action_context_id146==before.context then return false end
+        if before.aim_context then
+            return before.aim_context==ws.action_context_id146 and before.aim_start==ws.action_start_t
+        end
+        before.aim_context,before.aim_start=ws.action_context_id146,ws.action_start_t
+        return true
+    end
+
+    local function grenade_continuation_anchor18(tx, ws, fixed)
         local anchor=tx.anchor
-        if not before or not anchor or not finite(anchor.x) or not finite(anchor.y) or not finite(anchor.z)
+        if not anchor or not finite(anchor.x) or not finite(anchor.y) or not finite(anchor.z)
             or tx.phase~="aim" or tx.manual_wielded or tx.penance_id or tx.beast_rescue
             or tx.emergency58 or tx.strategy=="airburst" or tx.strategy=="sniper_40m"
             or not AoE116.eligible(tx.def.kind) then return nil end
-        local expected=tx.throw_mode=="overhand" and "action_aim" or "action_aim_underhand"
-        if ws.slot=="slot_grenade_ability" and ws.template and ws.template.name==tx.def.weapon
-            and ws.action_name==expected and finite(ws.action_start_t) and finite(fixed)
-            and finite(ws.action_context_id146) and ws.action_start_t>=before.fixed
-            and ws.action_start_t<=fixed and ws.action_context_id146~=before.context then return anchor end
+        if grenade_aim_owned18(tx,ws,fixed) then return anchor end
     end
 
     local function projectile(ctx, s, tx, ws, pw, current, virtual_rotation)
@@ -2327,6 +2337,42 @@ function M.install(mod, h)
         return true
     end
 
+    local function track_grenade18(v,orientation,self,now)
+        local tx=v.tx
+        local aim=tx._sa_grenade_aim18
+        local clock=mod.smart_time
+        v.grenade_aligned=nil
+        if not aim or not aim.aim_context or tx.phase~="aim" or not view_allowed66(tx)
+            or mod._sa_look_seq~=v.snap_seq or mod._sg_ui_guard_blocked==true or busy() or defense()
+            or mod._sa_claw_focus or mod._sa_assail_focus or smartpet_camera_busy()
+            or tx.input_epoch24~=(mod._intent_epoch or 0)
+            or clock and (tx.clock_generation24~=clock:generation()
+                or tx.simulation_generation24~=clock:simulation_generation()) then return end
+        local action=comp(tx.unit,"weapon_action")
+        if native_component_field(action,"action_context_id")~=aim.aim_context
+            or native_component_field(action,"start_t")~=aim.aim_start
+            or native_component_field(action,"template_name")~=tx.def.weapon then return end
+        local eye=select(1,h.camera(v.ctx))
+        local target=pos(tx.target)
+        local yaw,pitch=PV.bearing(xyz(eye),xyz(target),.75)
+        if not yaw then return end
+        local target_yaw=v.yaw+yaw-v.target_yaw
+        local target_pitch=v.pitch+pitch-v.target_pitch
+        -- Refine the original validated arc inside its local envelope. The
+        -- input lane still checks the current native trajectory before release.
+        if PV.angle_gap(v.yaw,target_yaw)>.35 or math.abs(target_pitch-v.pitch)>.35
+            or not GrenadeTurn14621.pitch_reachable(target_pitch,self._min_pitch,self._max_pitch) then return end
+        local dt=math.max(0,math.min(.05,now-(v.last_turn_t or now)))
+        v.last_turn_t=now
+        local new_yaw,new_pitch,speed,ready=GrenadeTurn14621.step(orientation.yaw,orientation.pitch,
+            target_yaw,target_pitch,dt,v.grenade_turn_speed,v.grenade_urgent,self._min_pitch,self._max_pitch)
+        if new_yaw then
+            orientation.yaw,orientation.pitch=new_yaw,new_pitch
+            v.grenade_turn_speed=speed
+            v.grenade_aligned=ready
+        end
+    end
+
     mod:hook_safe("DefaultPlayerOrientation", "pre_update", function(self)
         if mod._sa_assail_focus then
             local ok,err=pcall(assail_focus_update,self and self._orientation,h.now())
@@ -2378,6 +2424,10 @@ function M.install(mod, h)
         end
         if v.stage == "snapped" and (mod._sa_tx ~= v.tx or not mod._active) then
             view_release(v.tx,now,"snapped-owner-changed")
+            return
+        end
+        if v.stage=="snapped" and v.target_yaw then
+            track_grenade18(v,o,self,now)
             return
         end
         if v.stage ~= "await_snap" then return end
@@ -2495,6 +2545,11 @@ function M.install(mod, h)
             last_turn_t=now,grenade_turn_speed=0,
             grenade_urgent=(tx._smart_grenade66 and not tx.manual_wielded
                 and e.distance and e.distance<=4.0) == true}
+        if tx._smart_grenade66 and not tx.manual_wielded and not tx.penance_id then
+            local view=mod._sa_view
+            view.ctx=ctx
+            view.target_yaw,view.target_pitch=PV.bearing(xyz(eye),e,.75)
+        end
         tx._aim_stage="await_snap"
         tx._aim_yaw,tx._aim_pitch=yaw,pitch
         return nil
@@ -3026,6 +3081,7 @@ function M.install(mod, h)
                 or (s.manual and not s.physical_weapon_cancel16) or s.ui or (s.defense and not defense_handoff)
                 or attack or block then return nil end
             if shield and not shield_aim_owned18(tx,ws,native_now_next21()) then return nil end
+            if not shield and not tx.manual_wielded and not grenade_aim_owned18(tx,ws,native_now_next21()) then return nil end
             if s.physical_weapon_cancel16 and (not finite(ws.action_start_t)
                 or not finite(ws.action_context_id146)) then return nil end
             local action=ws.template and ws.template.actions and ws.template.actions[action_name]
@@ -3168,6 +3224,7 @@ function M.install(mod, h)
         knife_release18 = knife_release18,
         knife_view18 = knife_view18,
         grenade_continuation_anchor18 = grenade_continuation_anchor18,
+        grenade_aim_owned18 = grenade_aim_owned18,
         shield_aim_owned18 = shield_aim_owned18,
         shield_placement18 = shield_placement18,
         shield_release_observed18 = shield_release_observed18,
@@ -3833,8 +3890,16 @@ function M.install(mod, h)
         if tx.def.throwable then local ignored1, ignored2; ignored1, ignored2, min_hold = throw_template(tx.def, own and ws or nil, tx.throw_mode) end
         local aim_required = (tx.strategy == "airburst" or tx.strategy == "sniper_40m")
             and math.max(n(min_hold, 0), .94) or min_hold
+        local grenade_aim_owned=tx.def.throwable and tx.phase=="aim" and not tx.manual_wielded
+            and parse_helpers18.grenade_aim_owned18(tx,ws,fixed_now)
+        if tx.def.throwable and tx.phase=="aim" and not tx.manual_wielded and not grenade_aim_owned
+            and tx._sa_grenade_aim18 and tx._sa_grenade_aim18.aim_context then
+            finish(tx,{why="native-grenade-aim-owner-changed18",restore=false,completed=false},now)
+            return false
+        end
         local aim_ready = own and ws.action_name == (tx.throw_mode == "overhand"
             and "action_aim" or "action_aim_underhand")
+            and (tx.manual_wielded or grenade_aim_owned)
             and finite(aim_required) and elapsed >= aim_required
         local shield_aim_owned = tx.def.kind=="item_shield"
             and parse_helpers18.shield_aim_owned18(tx,ws,fixed_now)
@@ -3904,10 +3969,12 @@ function M.install(mod, h)
         if tx.def.throwable and tx.phase=="aim" and own then
             local overhand=tx.throw_mode=="overhand"
             local expected=overhand and "action_aim" or "action_aim_underhand"
+            local view=mod._sa_view
             if ws.action_name==expected then
                 throw_release_legal=next_native_input(
                     overhand and "aim_released" or "short_hand_throw",
                     overhand and "action_one_hold" or "action_one_pressed")==true
+                    and not (view and view.tx==tx and view.grenade_aligned==false)
             end
         end
         -- A start animation is not the fire event. Both Assail and Brain Burst

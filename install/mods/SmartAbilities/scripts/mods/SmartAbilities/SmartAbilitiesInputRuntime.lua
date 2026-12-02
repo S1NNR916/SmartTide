@@ -114,7 +114,14 @@ function M.bind(d)
             local component25=comp(ctx.unit,"weapon_action")
             local current_template25=native_component_field(component25,"template_name")
             local weapon25=ext(ctx.unit,"weapon_system")
-            local admitted25=finite(commit_fixed24) and current_template25==tx.def.weapon
+            local exact=true
+            if grenade_release25 and not tx.manual_wielded then
+                local aim=tx._sa_grenade_aim18
+                exact=aim~=nil and aim.aim_context~=nil
+                    and native_component_field(component25,"action_context_id")==aim.aim_context
+                    and native_component_field(component25,"start_t")==aim.aim_start
+            end
+            local admitted25=exact and finite(commit_fixed24) and current_template25==tx.def.weapon
                 and call(weapon25,"action_input_is_currently_valid","weapon_action",
                     grenade_input25,grenade_raw25,commit_fixed24)
             if admitted25~=true then

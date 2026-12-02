@@ -495,7 +495,8 @@
     "mode": "DEVELOPMENT",
     "status": "DEVELOPMENT_CANDIDATE",
     "validation_authorized": false,
-    "automatic_validation": "DISABLED"
+    "automatic_validation": "DISABLED",
+    "grenade_aim_and_release": "IMPLEMENTED_AWAITING_VALIDATION"
   },
   "runtime": [
     {
