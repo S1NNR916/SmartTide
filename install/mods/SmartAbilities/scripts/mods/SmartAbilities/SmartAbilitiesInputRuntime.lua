@@ -133,8 +133,12 @@ function M.bind(d)
         -- only a new native edge here; an ongoing channel HOLD is not a new
         -- root action and must retain its existing continuation contract.
         local item_input25,item_raw25
+        local shield_release18=input_phase25=="item-wield" and tx.def.kind=="item_shield"
+            and staged.combat_ability_hold==false
         if input_phase25=="item-wield" then
-            if tx.def.kind=="item_missile" and staged.action_one_pressed==true then
+            if shield_release18 then
+                item_input25,item_raw25="place_force_field","combat_ability_hold"
+            elseif tx.def.kind=="item_missile" and staged.action_one_pressed==true then
                 item_input25,item_raw25="shoot_charge","action_one_pressed"
             elseif tx.def.kind=="item_brain" and staged.action_one_hold==true then
                 item_input25,item_raw25=next_name,"action_one_hold"
@@ -156,14 +160,29 @@ function M.bind(d)
             local component25=comp(ctx.unit,"weapon_action")
             local current_template25=native_component_field(component25,"template_name")
             local weapon25=ext(ctx.unit,"weapon_system")
-            local admitted25=finite(commit_fixed24) and current_template25==tx.def.weapon
+            local exact=true
+            if shield_release18 then
+                local aim=tx._sa_shield_aim18
+                local placement=comp(ctx.unit,"action_place")
+                exact=aim~=nil and native_component_field(component25,"current_action_name")=="action_aim_force_field"
+                    and native_component_field(component25,"start_t")==aim.start
+                    and native_component_field(component25,"action_context_id")==aim.context
+                    and native_component_field(placement,"aiming_place")==true
+                    and native_component_field(placement,"can_place")==true
+            end
+            local admitted25=exact and finite(commit_fixed24) and current_template25==tx.def.weapon
                 and call(weapon25,"action_input_is_currently_valid","weapon_action",
                     item_input25,item_raw25,commit_fixed24)
             if admitted25~=true then
                 tx._sa_admission24=admitted25==false and "DENIED" or "UNKNOWN"
                 tx._sa_admission_reason24="native-item-stage-not-admitted25"
                 if bridge_detail24 then bridge_emit146("INPUT_REJECTED",tx,now) end
-                finish(tx,{why="native-item-stage-not-admitted25",restore=false,completed=false},now)
+                local rejected={why="native-item-stage-not-admitted25",restore=false,completed=false}
+                if shield_release18 then
+                    local cancelled=grenade_cancel25(tx,rejected,s,ctx,ws,cache,lookup,index,now,attack,block)
+                    if cancelled~=nil then return cancelled end
+                end
+                finish(tx,rejected,now)
                 return false
             end
         end
@@ -198,6 +217,9 @@ function M.bind(d)
             return false
         end
         if native_stamp24 then tx._sa_native_stamp24=native_stamp24 end
+        if shield_release18 then
+            tx._sa_shield_release18={fixed=commit_fixed24,context=tx._sa_shield_aim18.context}
+        end
         if tx.def.throwable then
             if staged[activation24]==true and bridge_detail24 then
                 bridge_emit146("G_EQUIP_ACCEPTED",tx,now)

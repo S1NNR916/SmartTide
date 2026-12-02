@@ -2955,9 +2955,49 @@ function M.install(mod, h)
         mod._sa_manual_t = h.now()
         mod._sa_penance_cache = nil
     end
-    -- An owned overhand LMB release is a THROW, not a neutral cleanup.
-    -- Use the template's real block_cancel while retaining our own hold,
-    -- then observe the native phase change before releasing that hold.
+    local function shield_aim_owned18(tx,ws,fixed)
+        local before=tx._sa_native_stamp24
+        if tx.def.kind~="item_shield" or tx._sa_input_issued~=true or not before
+            or ws.slot~="slot_combat_ability" or not own_weapon(ws,tx.def)
+            or ws.action_name~="action_aim_force_field" or not finite(fixed)
+            or not finite(ws.action_start_t) or not finite(ws.action_context_id146)
+            or not finite(before.fixed_t) or ws.action_start_t<before.fixed_t-.000001
+            or ws.action_start_t>fixed+.000001 or ws.action_context_id146==before.context then return false end
+        local current=tx._sa_shield_aim18
+        if current then return current.start==ws.action_start_t and current.context==ws.action_context_id146 end
+        tx._sa_shield_aim18={start=ws.action_start_t,context=ws.action_context_id146}
+        return true
+    end
+    local function shield_placement18(tx,s,ctx,ws,fixed)
+        if not shield_aim_owned18(tx,ws,fixed) then return false end
+        local placement=comp(ctx.unit,"action_place")
+        local position=native_component_field(placement,"position")
+        return native_component_field(placement,"aiming_place")==true
+            and native_component_field(placement,"can_place")==true
+            and position~=nil and finite(position.x) and finite(position.y) and finite(position.z)
+            and not forbidden_near(s,xyz(position),15)
+    end
+    local function shield_release_observed18(tx,ctx,ws,fixed,resource_spent)
+        local release=tx._sa_shield_release18
+        if not release then return false end
+        local current=ws.slot=="slot_combat_ability" and own_weapon(ws,tx.def)
+            and ws.action_name=="action_place_force_field" and finite(fixed) and finite(ws.action_start_t)
+            and finite(ws.action_context_id146) and ws.action_start_t>=release.fixed-.000001
+            and ws.action_start_t<=fixed+.000001 and ws.action_context_id146~=release.context
+        if current then
+            tx._sa_shield_place_seen18=true
+            local weapon=ext(ctx.unit,"weapon_system")
+            local handler=weapon and weapon._action_handler
+            local data=handler and handler._registered_components and handler._registered_components.weapon_action
+            local action=data and data.running_action
+            if action and action._player_unit==ctx.unit and action._weapon_template==ws.template
+                and action._action_settings==ws.template.actions.action_place_force_field
+                and action._placed_unit==true then return true end
+        end
+        return tx._sa_shield_place_seen18==true and resource_spent==true
+    end
+    -- Retain the exact owned throw or placement hold until the native cancel
+    -- or the player's equipment transition actually ends that aim action.
     local function grenade_cancel25(tx,out,s,ctx,ws,cache,lookup,index,now,attack,block)
         -- A fresh Dodge owns locomotion, not this grenade's throw edge. Cancel
         -- our own overhand aim alongside it, then let the existing Core hook
@@ -2973,26 +3013,35 @@ function M.install(mod, h)
             dodge_handoff25=ok25 and due25==true
         end
         local pending=tx and tx._sa_cancel25
+        local shield=tx and tx.def.kind=="item_shield"
+        local hold_key=shield and "combat_ability_hold" or "action_one_hold"
+        local action_name=shield and "action_aim_force_field" or "action_aim"
+        local cancel_input=shield and "cancel" or "block_cancel"
+        local defense_handoff=dodge_handoff25 or (shield and s.defense)
         if not pending then
-            if not tx or not tx.def.throwable or tx.throw_mode~="overhand"
+            if not tx or not (shield or tx.def.throwable and tx.throw_mode=="overhand")
                 or not out or out.completed or not own_weapon(ws,tx.def)
-                or ws.action_name~="action_aim" or tx._sa_input_issued~=true
+                or ws.action_name~=action_name or tx._sa_input_issued~=true
                 or (tx.input_epoch24~=nil and tx.input_epoch24~=(mod._intent_epoch or 0))
-                or (s.manual and not s.physical_weapon_cancel16) or s.ui or (s.defense and not dodge_handoff25)
+                or (s.manual and not s.physical_weapon_cancel16) or s.ui or (s.defense and not defense_handoff)
                 or attack or block then return nil end
+            if shield and not shield_aim_owned18(tx,ws,native_now_next21()) then return nil end
             if s.physical_weapon_cancel16 and (not finite(ws.action_start_t)
                 or not finite(ws.action_context_id146)) then return nil end
-            local action=ws.template and ws.template.actions and ws.template.actions.action_aim
-            local definition=ws.template and ws.template.action_inputs and ws.template.action_inputs.block_cancel
+            local action=ws.template and ws.template.actions and ws.template.actions[action_name]
+            local definition=ws.template and ws.template.action_inputs and ws.template.action_inputs[cancel_input]
             local edge=definition and definition.input_sequence and definition.input_sequence[1]
-            if not action or action.stop_input~="block_cancel" or not edge
+            local valid_chain=action and (shield and action.allowed_chain_actions
+                and action.allowed_chain_actions.cancel and action.allowed_chain_actions.cancel.action_name=="action_cancel"
+                or not shield and action.stop_input==cancel_input)
+            if not valid_chain or not edge
                 or edge.input~="action_two_pressed" or edge.value~=true
-                or edge.hold_input~="action_one_hold" then return nil end
+                or (not shield and edge.hold_input~=hold_key) then return nil end
             pending={started=now,last_edge=-100,out=out,epoch=mod._intent_epoch or 0,
                 physical_cancel16=s.physical_weapon_cancel16==true,
                 native_start16=ws.action_start_t,native_context16=ws.action_context_id146}
             tx._sa_cancel25=pending;tx.phase="cancel-grenade25"
-            view_release(tx,now,"native-grenade-cancel-pending")
+            view_release(tx,now,"native-release-cancel-pending")
         end
         if s.physical_weapon_cancel16 then
             pending.physical_cancel16=true
@@ -3000,14 +3049,14 @@ function M.install(mod, h)
         end
         local clock=mod.smart_time
         local context_ok=s.valid and s.unit==tx.unit and s.signature==tx.signature
-            and (not s.manual or pending.physical_cancel16 and s.physical_weapon_cancel16) and not s.ui and (not s.defense or dodge_handoff25)
+            and (not s.manual or pending.physical_cancel16 and s.physical_weapon_cancel16) and not s.ui and (not s.defense or defense_handoff)
             and not attack and not block
             and now>=pending.started and pending.epoch==(mod._intent_epoch or 0)
             and (tx.input_epoch24==nil or tx.input_epoch24==(mod._intent_epoch or 0))
             and (tx.clock_generation24==nil or not clock or tx.clock_generation24==clock:generation())
             and (tx.simulation_generation24==nil or not clock or tx.simulation_generation24==clock:simulation_generation())
-        local still_aim=own_weapon(ws,tx.def) and ws.action_name=="action_aim"
-        if pending.physical_cancel16 and still_aim then
+        local still_aim=own_weapon(ws,tx.def) and ws.action_name==action_name
+        if (shield or pending.physical_cancel16) and still_aim then
             context_ok=context_ok and finite(pending.native_context16) and finite(pending.native_start16)
                 and ws.action_start_t==pending.native_start16 and ws.action_context_id146==pending.native_context16
         end
@@ -3016,7 +3065,7 @@ function M.install(mod, h)
             -- A generation/manual handoff ends our lease. It does not license
             -- writing into the new owner's input, including an apparently
             -- idle physical cache in that same frame.
-            if context_ok and not attack then cleanup.action_one_hold=false end
+            if context_ok and not attack then cleanup[hold_key]=false end
             Input144.commit(cleanup,cache,lookup,index,h.cache_get,h.cache_set)
             tx._sa_cancel25=nil;tx.held_inputs145={}
             local result=pending.out
@@ -3024,7 +3073,7 @@ function M.install(mod, h)
             if pending.physical_cancel16 then
                 result.why="manual-takeover";result.restore=false
             elseif context_ok and not still_aim then
-                result.why="native-grenade-cancel-observed25"
+                result.why=shield and "native-placement-cancel-observed18" or "native-grenade-cancel-observed25"
             else
                 result.why="grenade-cancel-handoff25"
                 result.restore=false
@@ -3032,7 +3081,7 @@ function M.install(mod, h)
             finish(tx,result,now)
             return false
         end
-        local inputs={action_one_hold=true}
+        local inputs={[hold_key]=true}
         local fixed=native_now_next21()
         local weapon=ext(ctx.unit,"weapon_system")
         -- A timeout without stop ACK cannot authorize aim_released: that is
@@ -3040,7 +3089,7 @@ function M.install(mod, h)
         -- same-frame manual/Defense handoff, until native aim actually ends.
         -- The existing authorized previous-slot return is a bounded retry;
         -- it is never a new tactical auto-weapon switch.
-        if now-pending.started>.75 and not dodge_handoff25 and not pending.physical_cancel16 then
+        if now-pending.started>.75 and not defense_handoff and not pending.physical_cancel16 then
             pending.unconfirmed=true
             local previous=tx.previous=="slot_primary" and "wield_1"
                 or tx.previous=="slot_secondary" and "wield_2"
@@ -3052,22 +3101,22 @@ function M.install(mod, h)
         end
         if not s.physical_weapon_cancel16 and not inputs.wield_1 and not inputs.wield_2 and finite(fixed) and now-pending.last_edge>=.10
             and call(weapon,"action_input_is_currently_valid","weapon_action",
-                "block_cancel","action_two_pressed",fixed)==true then
+                cancel_input,"action_two_pressed",fixed)==true then
             inputs.action_two_pressed=true
         end
         local committed=Input144.commit(inputs,cache,lookup,index,h.cache_get,h.cache_set)
         if committed then
-            tx.held_inputs145={action_one_hold=true}
+            tx.held_inputs145={[hold_key]=true}
             if inputs.action_two_pressed then pending.last_edge=now end
             if inputs.wield_1 or inputs.wield_2 then pending.last_restore25=now end
-            return not dodge_handoff25
+            return not defense_handoff
         end
         -- A failed optional cancel edge must not drop the independently
         -- writable owned hold and accidentally turn cleanup into a throw.
-        local retained=Input144.commit({action_one_hold=true},cache,lookup,index,h.cache_get,h.cache_set)
+        local retained=Input144.commit({[hold_key]=true},cache,lookup,index,h.cache_get,h.cache_set)
         if retained then
-            pending.unconfirmed=true;tx.held_inputs145={action_one_hold=true}
-            return not dodge_handoff25
+            pending.unconfirmed=true;tx.held_inputs145={[hold_key]=true}
+            return not defense_handoff
         end
         tx._sa_cancel25=nil;tx.held_inputs145={}
         finish(tx,{why="native-grenade-cancel-input-refused25",completed=false,restore=false},now)
@@ -3119,6 +3168,9 @@ function M.install(mod, h)
         knife_release18 = knife_release18,
         knife_view18 = knife_view18,
         grenade_continuation_anchor18 = grenade_continuation_anchor18,
+        shield_aim_owned18 = shield_aim_owned18,
+        shield_placement18 = shield_placement18,
+        shield_release_observed18 = shield_release_observed18,
     }
 
     function mod._sa_parse_input(cache, lookup, index, now, ctx, ws)
@@ -3784,8 +3836,8 @@ function M.install(mod, h)
         local aim_ready = own and ws.action_name == (tx.throw_mode == "overhand"
             and "action_aim" or "action_aim_underhand")
             and finite(aim_required) and elapsed >= aim_required
-        local item_aim_ready = own and (ws.action_name == "action_aim_force_field"
-            or ws.action_name == "action_instant_aim_force_field") and elapsed >= .12
+        local shield_aim_owned = tx.def.kind=="item_shield"
+            and parse_helpers18.shield_aim_owned18(tx,ws,fixed_now)
         local throwing = own and ws.action_name == (tx.throw_mode == "overhand"
             and "action_throw_grenade" or "action_underhand_throw_grenade")
         -- The local native action must start AFTER this transaction's release;
@@ -3890,7 +3942,7 @@ function M.install(mod, h)
             or tx.def.kind == "drone" and own and (ws.action_name == "action_instant_release_drone" or ws.action_name == "action_release_drone") and fire_ready
             or tx.def.kind == "item_relic" and own and ws.action_name == "action_zealot_channel"
             or tx.def.kind == "item_stimm" and own and ws.action_name == "action_release" and fire_ready
-            or tx.def.kind == "item_shield" and own and (ws.action_name == "action_place_force_field" or ws.action_name == "action_instant_place_force_field") and fire_ready
+            or tx.def.kind == "item_shield" and parse_helpers18.shield_release_observed18(tx,ctx,ws,fixed_now,resource_spent)
             or tx.def.kind == "item_assail" and own and (tostring(ws.action_name):find("action_rapid", 1, true) ~= nil) and fire_ready
             or tx.def.kind == "item_brain" and own and ws.action_name == "action_use_power" and fire_ready
             or tx.def.kind == "item_chain" and own and (not s.psyker or fire_ready) and (ws.action_name == "action_spread_charged" or tx.strategy=="smite_light" and ws.action_name=="action_spread")
@@ -3936,7 +3988,7 @@ function M.install(mod, h)
             brain_precharging=own and ws.action_name=="action_charge_target",
             own_weapon = own, wield_ready = own and (next_legal==true or tx.def.throwable~=true
                 and next_legal==nil and (not action or action.kind ~= "wield") and elapsed >= 0.05),
-            aim_ready = aim_ready, item_aim_ready = item_aim_ready,
+            aim_ready = aim_ready, item_aim_ready = false,
             quick_ready = quick_ready == true, inject_ready = inject_ready == true,
             assail_charges = a and a.charges,
             assail_safe = finite(s.peril) and (s.psyker~=nil or s.peril <= .82) and s.tti > .7,
@@ -4025,7 +4077,9 @@ function M.install(mod, h)
                 end
             end
             if tx.def.kind=="item_shield" and tx.phase=="item-wield" then
-                o.opportunity=P.dome_live_opportunity135(s)
+                o.opportunity=shield_aim_owned or P.dome_live_opportunity135(s)
+                o.item_aim_ready=shield_aim_owned and parse_helpers18.shield_placement18(tx,s,ctx,ws,fixed_now)
+                    and next_native_input("place_force_field","combat_ability_hold")==true
                 if not o.opportunity then parse_helpers18.sa_reason("dome-pressure-passed135",tx.id) end
             end
             if tx.target and (tx.def.throwable or tx.def.quick or tx.def.kind=="claw"

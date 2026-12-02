@@ -222,19 +222,25 @@
       "ability": "psyker_force_field",
       "class": "psyker",
       "slot": "combat_ability",
-      "mechanism": "item_shield"
+      "mechanism": "item_shield",
+      "implementation": "NATIVE_PLACEMENT_CONTINUATION_IMPLEMENTED",
+      "acceptance": "PENDING_VALIDATION"
     },
     {
       "ability": "psyker_force_field_improved",
       "class": "psyker",
       "slot": "combat_ability",
-      "mechanism": "item_shield"
+      "mechanism": "item_shield",
+      "implementation": "NATIVE_PLACEMENT_CONTINUATION_IMPLEMENTED",
+      "acceptance": "PENDING_VALIDATION"
     },
     {
       "ability": "psyker_force_field_dome",
       "class": "psyker",
       "slot": "combat_ability",
-      "mechanism": "item_shield"
+      "mechanism": "item_shield",
+      "implementation": "NATIVE_PLACEMENT_CONTINUATION_IMPLEMENTED",
+      "acceptance": "PENDING_VALIDATION"
     },
     {
       "ability": "ogryn_charge",
