@@ -1,4 +1,20 @@
 {
+  "b18_4_quality": {
+    "weapon_aware_target_priority": ["ordinary_armor_mismatch_vs_useful_target", "immediate_threat_and_safe_tier_preserved"],
+    "native_attack_mode_suitability": ["native_ordinary_alternate_charged_and_specialized_mode_value"],
+    "weakspot_versus_torso": ["accurate_visible_weakspot", "body_wins_under_spread_armor_or_movement"],
+    "first_shot_versus_sustained_spread": ["native_shot_boundary_with_current_mode_and_hit_probability"],
+    "native_full_auto_continuity": ["native_hold_through_small_target_changes_and_manual_fallback"],
+    "ranged_special_quality": ["cleaving_slug_burninating_and_own_special_shell_vs_ordinary"],
+    "persistent_melee_special_state": ["paid_mode_persists_through_target_change_and_replanning"],
+    "transonic_stance_economics": ["slayer_group_vs_sustained_dueller_gain_and_return_cost", "uncertain_scene_and_manual_stance"],
+    "arc_maul_mode_retention": ["quiet_deactivation_vs_useful_charge_and_native_exhaustion"],
+    "dual_shivs_quality_and_continuity": ["each_mark_legal_light_heavy_and_valuable_throw", "native_commitment_and_terminal"],
+    "ability_effect_aware_planning": ["native_zealot_speed_effect_start_expiry_and_legal_followup", "actual_active_effect_and_current_weapon"],
+    "fg_transaction_settlement": ["punk_rage_effect_and_cost_before_ordinary_player_input", "pre_activation_interrupt_and_exact_native_terminal"],
+    "grenade_release_reliability": ["quick_flash_native_release_witness_across_weapon_input", "owned_throw_current_geometry_and_physical_cancel"],
+    "native_damage_attribution": ["dual_shivs_exact_action_player_slot_and_generation", "unmatched_reports_excluded_from_learning"]
+  },
   "canonical": [
     {
       "suite": "test143.lua",

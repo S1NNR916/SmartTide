@@ -213,6 +213,34 @@ Executable acceptance remains deferred until authorization.
 - Preserve genuine emergency protection and manual priority.
 - Increased attack frequency means less avoidable idle time, not faster native animations or repeated synthetic requests.
 
+## Weapon-aware decision quality
+
+- Separate threat urgency from current weapon offensive suitability.
+- Derive priorities from actual native weapon mode and effectiveness.
+- Do not use Arc Rifle-oriented priorities universally.
+- Prefer useful legal attacks against appropriate game targets.
+- Preserve immediate genuine threat priority.
+- Use native zone-specific expected effectiveness rather than fixed head or torso preference.
+- Account for first-shot and sustained spread.
+- Prefer native sustained automatic fire where supported and appropriate.
+
+## Special and stance persistence
+
+- Treat mode transitions as costly native actions.
+- Preserve useful paid activation and current native state.
+- Do not reset a stance, special or combo solely because a new plan was generated.
+- Consider complete encounter value, transition costs and return costs.
+- Use hysteresis appropriate to actual native mechanics.
+- Preserve genuine manual choices and native forced transitions.
+
+## Ability synergy
+
+- Evaluate actual relevant native ability effects and talent variants.
+- Feed genuinely active buff state into existing decision mechanisms.
+- Distinguish activation, active effect, interruption and terminal settlement.
+- Do not retroactively mark completed abilities as failed because ordinary combat resumed.
+- Preserve real manual and defensive ownership.
+
 ## Manual fallback and mission objects
 
 - Automatic offensive ownership requires a valid applicable context.
