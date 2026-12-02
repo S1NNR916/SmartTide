@@ -77,7 +77,7 @@ function mod.owns_input39(handler,service)
     return input:owns_native136(handler,service) or (input.scope==service and input.entry~=nil and handler and handler._player and handler._player.player_unit==input.owner)
 end
 local outline=require("scripts/settings/outline/outline_settings").PropOutlineExtension
-local scanner_searching=false
+local scanner_searching
 local added_outlines={}
 -- A distinct local outline key, never change the native scanning_confirm definition.
 local scanner_key="smartpuzzle_scanning40"
@@ -116,6 +116,8 @@ local function scan_ext(u)
     return nil,false
 end
 local scanner_zones47=mod:io_dofile(prefix.."ScannerZoneSnapshot47").new()
+local scanner_player_unit,scanner_interactor
+local retired_scanner_contexts=setmetatable({},{__mode="k"})
 local function report_scanner_r8(scanner,event)
     local targets,owned,visible,priority,eligible=scanner:summary_r8()
     local reasons={}
@@ -126,7 +128,7 @@ local function report_scanner_r8(scanner,event)
 end
 local scanner=mod:io_dofile(prefix.."ScannerOverlay").new({
     end_context=function(scanner) report_scanner_r8(scanner,"CONTEXT_END") end,
-    alive=function(u)return Unit.alive(u)end,
+    alive=function(u)return ALIVE[u]end,
     collect=function(zones)return scanner_zones47:refresh(zones)end,
     zone_active=function(zones)
         local active=scanner_zones47:zone_active(zones)
@@ -146,10 +148,8 @@ local scanner=mod:io_dofile(prefix.."ScannerOverlay").new({
     end,
     active=scan_ext,
     prepare=function()
-        local p=local_player();local pu=p and p.player_unit
-        local ud=pu and ScriptUnit.has_extension(pu,"unit_data_system")
-        local ie=pu and ScriptUnit.has_extension(pu,"interactor_system")
-        local fp=ud and ud:read_component("first_person")
+        local ie=scanner_interactor
+        local fp=ie and ie._first_person_component
         return fp and fp.position,ie and ie._physics_world
     end,
     visible=function(u,e,from,world)
@@ -157,31 +157,28 @@ local scanner=mod:io_dofile(prefix.."ScannerOverlay").new({
         -- Same two filters and hit tuple as native Scanning.check_line_of_sight_to_unit.
         -- No camera-cone/scan-action requirement for this presentation-only overlay.
         -- Require positive target identity; absence of a hit is not a visibility receipt.
-        local ok,visible=pcall(function()
-            local to=e:center_poisition()
-            if not to then return nil end
-            local delta=to-from;local dist=Vector3.length(delta)
-            if not A.finite(dist) or dist<=.001 then return nil end
-            local direction=Vector3.normalize(delta)
-            local los_hit,_,los_dist=PhysicsWorld.raycast(world,from,direction,dist,"closest","collision_filter","filter_interactable_line_of_sight_check")
-            if los_hit~=true and los_hit~=false and los_hit~=nil then return nil end
-            if los_hit and (not A.finite(los_dist) or los_dist<0) then return nil end
-            local hits=PhysicsWorld.raycast(world,from,direction,dist,"all","collision_filter","filter_interactable_overlap")
-            if type(hits)~="table" then return nil end
-            local nearest
-            for i=1,#hits do
-                local h=hits[i];local d,actor=h[2],h[4]
-                if not A.finite(d) or d<0 or not actor then return nil end
-                if Actor.unit(actor)==u and (not nearest or d<nearest) then nearest=d end
-            end
-            if not nearest then return nil end
-            -- Native Scanning.check_line_of_sight_to_unit compares distances.
-            -- Closest raycast return #4 is a Vector3 normal, not an Actor.
-            -- Never pass it (or any closest-raycast return) to Actor.unit.
-            return not (los_hit and los_dist<nearest)
-        end)
-        if not ok then return nil end
-        return visible
+        local to=e:center_poisition()
+        if not to then return nil end
+        local delta=to-from;local dist=Vector3.length(delta)
+        if not A.finite(dist) or dist<=.001 then return nil end
+        local direction=Vector3.normalize(delta)
+        local los_hit,_,los_dist=PhysicsWorld.raycast(world,from,direction,dist,"closest","collision_filter","filter_interactable_line_of_sight_check")
+        if los_hit~=true and los_hit~=false and los_hit~=nil then return nil end
+        if los_hit and (not A.finite(los_dist) or los_dist<0) then return nil end
+        local hits=PhysicsWorld.raycast(world,from,direction,dist,"all","collision_filter","filter_interactable_overlap")
+        if type(hits)~="table" then return nil end
+        local nearest
+        for i=1,#hits do
+            local h=hits[i]
+            if type(h)~="table" then return nil end
+            local d,actor=h[2],h[4]
+            if not A.finite(d) or d<0 or not actor then return nil end
+            if Actor.unit(actor)==u and (not nearest or d<nearest) then nearest=d end
+        end
+        if not nearest then return nil end
+        -- Native Scanning.check_line_of_sight_to_unit compares distances.
+        -- Closest raycast return #4 is a Vector3 normal, not an Actor.
+        return not (los_hit and los_dist<nearest)
     end,
     ensure=function(u,e,new)
         local em=Managers.state and Managers.state.extension
@@ -260,8 +257,12 @@ local function refresh()
     options.display=mod:get("world_scan_display_mode") or "highlight"
 end
 local next_scanner_poll,last_scanner_clock=0,nil
+local function stop_scanner_context()
+    scanner:stop();scanner_zones47:reset()
+    scanner_player_unit,scanner_interactor=nil,nil
+end
 local function stop(reason)
-    input:stop(reason);scanner:stop();scanner_zones47:reset();added_outlines={};restore_style();scanner_searching=false
+    input:stop(reason);stop_scanner_context();added_outlines={};restore_style();scanner_searching=nil
     next_scanner_poll=0;last_scanner_clock=nil
 end
 mod:hook_require("scripts/managers/player/player_game_states/human_input_handler",function(H)
@@ -335,18 +336,37 @@ mod:hook_require("scripts/extension_systems/mission_objective_zone/mission_objec
     if type(Z._deactivate_zone)=="function" then mod:hook_safe(Z,"_deactivate_zone",function(z)scanner_zones47:activation(z);scanner:invalidate()end)end
 end)
 mod:hook_require("scripts/extension_systems/mission_objective_zone/mission_objective_zone_system",function(Z)
+    mod:hook_safe(Z,"destroy",function(self)
+        retired_scanner_contexts[self]=true
+        if scanner.epoch==self then stop_scanner_context() end
+    end)
     for _,k in ipairs({"activate_zone","register_scannable_unit","rpc_event_mission_objective_zone_activate_zone","rpc_mission_objective_zone_register_scannable_unit"}) do
         if type(Z[k])=="function" then mod:hook_safe(Z,k,function()scanner:invalidate()end)end
     end
 end)
-local function set_scanner_searching(value)
-    if scanner_searching==value then return end
-    scanner_searching=value
+mod:hook_require("scripts/extension_systems/interaction/interactor_extension",function(I)
+    mod:hook_safe(I,"destroy",function(self)
+        retired_scanner_contexts[self]=true
+        if scanner_interactor==self then stop_scanner_context() end
+    end)
+end)
+local function set_scanner_searching(owner)
+    if scanner_searching==owner then return end
+    scanner_searching=owner
     if not options.always then scanner:invalidate() end
 end
-mod:hook_safe("AuspexScanningEffects","_run_searching_sfx_loop",function(self)if not self._is_husk then set_scanner_searching(true)end end)
-mod:hook_safe("AuspexScanningEffects","_stop_scan_units_effects",function(self)if not self._is_husk then set_scanner_searching(false)end end)
-mod:hook_safe("AuspexEffects","unwield",function(self)if not self._is_husk then set_scanner_searching(false)end end)
+local function stop_scan_effects(owner)
+    if scanner_searching==owner then set_scanner_searching(nil) end
+end
+mod:hook_safe("AuspexScanningEffects","_run_searching_sfx_loop",function(self)
+    local p=local_player()
+    if self._is_local_unit and p and self._owner_unit==p.player_unit and ALIVE[self._owner_unit] then
+        set_scanner_searching(self)
+    end
+end)
+mod:hook_safe("AuspexScanningEffects","_stop_scan_units_effects",stop_scan_effects)
+mod:hook_safe("AuspexScanningEffects","unwield",stop_scan_effects)
+mod:hook_safe("AuspexScanningEffects","destroy",stop_scan_effects)
 local diagnostic_at,scanner_report_at=nil,nil
 local function local_diagnostics_r8()
     local t=A.clock()
@@ -375,7 +395,7 @@ mod.update=function(dt)
     if not enabled or not options.enable_mod_override then return end
     local active=options.world and (options.always or scanner_searching)
     if not active then
-        if scanner.epoch or scanner_style then scanner:stop();scanner_zones47:reset();restore_style() end
+        if scanner.epoch or scanner_style then stop_scanner_context();restore_style() end
         next_scanner_poll=0;last_scanner_clock=nil
         return
     end
@@ -390,10 +410,20 @@ mod.update=function(dt)
     next_scanner_poll=t+.25
     local em=Managers.state and Managers.state.extension
     local p=local_player();local u=p and p.player_unit
-    local zones=t and u and Unit.alive(u) and em and em:has_system("mission_objective_zone_system") and em:system("mission_objective_zone_system")
-    if not zones then
-        if scanner.epoch or scanner_style then scanner:suspend("ZONE_CONTEXT_UNKNOWN") end
+    local alive=u and ALIVE[u]
+    if scanner_searching and (scanner_searching._owner_unit~=u or not alive) then
+        set_scanner_searching(nil)
+        if not options.always then stop_scanner_context();restore_style();return end
+    end
+    local zones=alive and em and em:has_system("mission_objective_zone_system") and em:system("mission_objective_zone_system")
+    local interactor=alive and ScriptUnit.has_extension(u,"interactor_system")
+    if not zones or retired_scanner_contexts[zones] or not interactor or interactor._unit~=u or retired_scanner_contexts[interactor] then
+        if scanner.epoch or scanner_interactor then stop_scanner_context() end
         scanner.dirty=false;return
+    end
+    if scanner.epoch~=zones or scanner_player_unit~=u or scanner_interactor~=interactor then
+        stop_scanner_context()
+        scanner_player_unit,scanner_interactor=u,interactor
     end
     if active and not scanner_style then apply_style() end
     if scanner_style and outline[scanner_key]~=scanner_style then

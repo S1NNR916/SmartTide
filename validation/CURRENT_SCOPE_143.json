@@ -519,7 +519,7 @@
     },
     {
       "requirement": "scanner_invalid_handles_despawn_zone_equipment_world_disable_and_reload",
-      "implementation": "PENDING_INSPECTION",
+      "implementation": "IMPLEMENTED",
       "acceptance": "PENDING_VALIDATION"
     },
     {

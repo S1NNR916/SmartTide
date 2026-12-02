@@ -44,13 +44,9 @@ function M.new()
                 end
             end
         end
-        -- A missing private registry is an unknown observation, not a zone exit.
-        -- Keep prior identities only for the same zone system; never publish
-        -- stale membership or a positive visibility result while unknown.
-        if self.known then self.active=active
-        elseif type(map)=='table' then
-            for z,identity in pairs(active) do self.active[z]=identity end
-        end
+        -- The current zone map determines which zone owners still exist.
+        -- Missing member lists only make membership unknown for this poll.
+        self.active=active
         self.members=members
         if self.known then return units_set end
         -- Public native aggregate is sufficient for currently observed units,
