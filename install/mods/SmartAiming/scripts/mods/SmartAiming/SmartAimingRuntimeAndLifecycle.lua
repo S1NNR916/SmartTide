@@ -1059,7 +1059,8 @@ return function(shared)
             local special=_estimate_noncrit_damage(ctx.unit,entry.unit,breed,condition,alternative)
             if not positive137(normal) or not positive137(special) then return end
             local a={unit=entry.unit,position=entry.position,health=hp,damage_estimate=normal,
-                armor_type=entry.armor_type,elite=entry.elite,special=entry.special,
+                armor_type=entry.armor_type,breed_armor_type=_armor_type(entry.unit,breed,nil),
+                elite=entry.elite,special=entry.special,
                 monster=entry.monster,crusher=entry.crusher}
             local b={};for key,value in pairs(a) do b[key]=value end
             b.damage_estimate=special

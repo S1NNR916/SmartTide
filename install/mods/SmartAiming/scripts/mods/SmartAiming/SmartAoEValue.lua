@@ -201,6 +201,7 @@ local function fill_snapshots(items,limit,scratch)
             dst.hp=dst.known and hp or 0
             dst.dmg=dst.known and damage or 0
             dst.armor_type=item.armor_type
+            dst.breed_armor_type=item.breed_armor_type
             dst.native_armor_stop146=item.native_armor_stop146==true
         else
             dst.known=false
@@ -263,13 +264,7 @@ local function factor_for(profile,origin,anchor,target,primary,anchor_dist,ux,uy
         local yaw=math.atan(yaw_cross/along)
         local pitch=math.atan(pitch_delta/along)
         local edge=max(yaw/ya,pitch/pa)
-        local frac=bounded(1-edge*edge,0,1)
-        local shell=profile.shell
-        local n=tonumber(shell and shell.num_pellets)
-        local thresholds=shell and shell.min_num_hits
-        local required=type(thresholds)=='table' and tonumber(thresholds[target.armor_type]) or nil
-        if not finite(n) or not finite(required) or required<1 or n*frac<required then return 0 end
-        return frac
+        return bounded(1-edge*edge,0,1)
     end
     local width=tan_angle*along+.25
     if perp2>width*width then return 0 end
@@ -342,18 +337,19 @@ function M.choose(items,original,origin,profile,original_only)
             for j=1,limit do
                 local other=slots[j]
                 if other.valid then
-                    local factor
+                    local factor,power_factor
                     if profile.kind=='pellets' then
-                        -- One shell has exactly one native pellet budget: an
-                        -- edge target may receive fewer pellets when bodies
-                        -- compete. Retest min_num_hits AFTER the split.
+                        -- Share the physical pellet budget. Native min_num_hits
+                        -- floors damage power only after a pellet has connected.
                         factor=factors[j]/math.max(1,pellet_sum)
                         local shell=profile.shell or {}
-                        local need=type(shell.min_num_hits)=='table'
-                            and tonumber(shell.min_num_hits[other.armor_type]) or nil
                         local n=tonumber(shell.num_pellets)
-                        if not finite(n) or not finite(need) or need<1
-                            or n*factor<need then factor=0 end
+                        if not finite(n) or n*factor<1 then factor=0 end
+                        local floor=type(shell.min_num_hits)=='table' and other.breed_armor_type
+                            and tonumber(shell.min_num_hits[other.breed_armor_type])
+                        if factor>0 and finite(floor) and floor>0 and floor<=n then
+                            power_factor=max(factor,floor/n)
+                        end
                     else
                         factor=factor_for(profile,pos,anchor,other,j==i,
                             anchor_dist,ux,uy,uz,profile.reach,tan_angle)
@@ -368,7 +364,7 @@ function M.choose(items,original,origin,profile,original_only)
                         local w=other.weight
                         local k=0
                         if other.known then
-                            local dealt=other.dmg*factor
+                            local dealt=other.dmg*(power_factor or factor)
                             if dealt>=other.hp*1.05 then
                                 k=j==i and .92 or factor*.72
                             end
