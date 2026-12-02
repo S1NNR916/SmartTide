@@ -680,16 +680,20 @@ local function run_charge_case(tpl,name,scenario)
  local NativeInput=modfile('SmartAimingNativeInput')
  local ads=scenario=='ads_root'
  local function physical(v)v=v or {};if ads then v.action_two_hold=true end;return v end
- if ads then
+ local function enter_ads()
   f:set_disabled(true)
-  local ready=false
   for _=1,90 do
-   f:full_tick(physical({}))
+   local _,final=f:full_tick({action_two_hold=true})
    if f.alt.is_active and tpl.actions[f.wa.current_action_name] and tpl.actions[f.wa.current_action_name].kind=='aim'
-    and NativeInput.charge_route(tpl,f.wa.current_action_name,true,NativeInput.live_validator(tpl,f.wa,f.ext,f.player,f.now())) then ready=true;break end
+    and final.action_two_hold==true then
+    local route=NativeInput.charge_route(tpl,f.wa.current_action_name,true,
+     NativeInput.live_validator(tpl,f.wa,f.ext,f.player,f.now()))
+    if route then f:set_disabled(false);return route end
+   end
   end
-  if not ready then return nil,'native manual ADS charge root not available' end
-  f:set_disabled(false)
+ end
+ if ads and not enter_ads() then
+  return nil,'native manual ADS charge root not available'
  end
  if scenario=='empty_ammo' then
   f:initialize_ammo(0,0,40)
@@ -713,6 +717,7 @@ local function run_charge_case(tpl,name,scenario)
  if not p.pending then return false,'native start not requested; physical='..tostring(r.action_one_hold)..'; action='..f.wa.current_action_name end
  assert(f.wa.current_action_name==route.charge_name,'native parser did not start charge: '..f.wa.current_action_name)
  local ctx=f.wa.action_context_id;local start=f.wa.start_t
+ local initial_receipt=p.pending
  local _,first=f:full_tick(physical({}));assert(p.pending,'no acknowledged charge owner')
  if interrupted then
   local acknowledged=p.pending.charge_context143==ctx and p.pending.charge_start143==start
@@ -749,6 +754,71 @@ local function run_charge_case(tpl,name,scenario)
   else break end
  end
  if not emitted then return false,'charge did not reach shoot action; action='..f.wa.current_action_name..'; hold_frames='..held end
+ if scenario=='mode_transition' then
+  local function exact_release(receipt,shot)
+   return shot and receipt.released and receipt.release_fixed25==shot.t
+    and receipt.charge_component143==f.wa and receipt.charge_context143~=shot.context
+    and shot.action==receipt.route.shot_name and shot.raw==receipt.route.release_raw
+  end
+  local function ending(shot)
+   for _,ev in ipairs(f.finished)do
+    if ev.action==shot.action and ev.start==shot.t and ev.context==shot.context then return ev end
+   end
+  end
+  local hip=f.started[#f.started]
+  if not released or not exact_release(initial_receipt,hip) then return nil,'exact HIP release unavailable' end
+  f:set_ray(false)
+  local hip_terminal
+  for _=1,180 do
+   f:full_tick({})
+   hip_terminal=ending(hip)
+   if hip_terminal and not p.pending and f.wa.current_action_name=='none' then break end
+  end
+  if not hip_terminal or p.pending or f.wa.current_action_name~='none'
+    or (p.stats.charge_fire_observed or 0)~=1 or f.shots()~=1 then return nil,'HIP charge owner did not settle' end
+  local hip_ammo=f.Ammo.current_ammo_in_clips(f.slot)
+  local armed=enter_ads()
+  if not armed or armed.shot_name==hip.action then return nil,'independent native ADS route unavailable' end
+  local count=#f.started
+  f:set_ray(true)
+  f:full_tick({action_two_hold=true})
+  local ads_receipt=p.pending
+  local root=f.started[#f.started]
+  if not ads_receipt or root.action~=armed.charge_name or #f.started~=count+1 then
+   return nil,'native ADS charge not admitted'
+  end
+  local shot,ads_terminal
+  local preserved=true
+  for _=1,360 do
+   local _,final=f:full_tick({action_two_hold=true})
+   preserved=preserved and final.action_two_hold==true
+   local event=f.started[#f.started]
+   if not shot and event.action==armed.shot_name and event.context~=hip.context then
+    shot=event
+    f:set_ray(false)
+   end
+   if shot then
+    ads_terminal=ending(shot)
+    if ads_terminal and not p.pending then break end
+   end
+  end
+  f:set_disabled(true)
+  for _=1,180 do
+   f:full_tick({})
+   if f.wa.current_action_name=='none' and not f.alt.is_active then break end
+  end
+  local ads_ammo=f.Ammo.current_ammo_in_clips(f.slot)
+  return exact_release(ads_receipt,shot) and ads_receipt.charge_context143==root.context
+    and ads_receipt.charge_start143==root.t and ads_terminal~=nil and not p.pending
+    and (p.stats.charge_fire_observed or 0)==2 and f.shots()==2 and ads_ammo<hip_ammo and hip_ammo<30 and preserved
+    and f.wa.current_action_name=='none' and not f.alt.is_active,
+    'route_controller=NativeLifecycle146; hip='..hip.action..'; hip_context='..hip.context
+     ..'; hip_terminal='..hip_terminal.reason..'; ads='..tostring(shot and shot.action)
+     ..'; ads_context='..tostring(shot and shot.context)..'; ads_terminal='..tostring(ads_terminal and ads_terminal.reason)
+     ..'; native_fire_acks='..(p.stats.charge_fire_observed or 0)..'; emissions='..f.shots()
+     ..'; physical_ads_preserved='..tostring(preserved)..'; ammo=30->'..hip_ammo..'->'..ads_ammo
+     ..'; native_shot_identities='..f:observed_identities()
+ end
  if scenario=='resource_depletion' then
   local empty,refilled=false,false
   local clean=true

@@ -133,3 +133,8 @@
 
 - Twelve previously unresolved auto or burst fields resolve through pinned action graphs and their exact dispatch classes. The proof checks the declared flame and hitscan schedulers and distinguishes projectile dispatch, explosion, chain effects and Plasma overheat from repeating weapon fire.
 - The verifier still leaves unsupported cadence graphs open. All gate and native branch self-tests pass. Sixty-five ranged fields remain. [Scoped source certificates](evidence_b18/development_specialized_cadence/).
+
+## Helbore HIP-to-ADS checkpoint
+
+- Each Helbore mark completes its native HIP shot before the physical ADS hold admits a different native charge and release. Both contexts acknowledge and settle, both shots spend clip ammunition, and ADS remains physical through the second terminal.
+- Three mode-transition fields and two affected charge regressions pass. [Focused fields and regression](evidence_b18/development_helbore_modes/).

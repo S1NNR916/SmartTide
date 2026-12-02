@@ -36,7 +36,8 @@ def execution_case(template, field):
         if field == "native_single":
             return RESPONSIVE, f"{template}__charge_root"
         charge_routes = {"empty_ammo": "empty_ammo", "resource_depletion": "resource_depletion",
-                         "trigger_disable": "active_trigger_disable", "native_ray_lost": "active_ray_lost"}
+                         "trigger_disable": "active_trigger_disable", "native_ray_lost": "active_ray_lost",
+                         "mode_transition": "mode_transition"}
         if field in charge_routes:
             return RESPONSIVE, f"{template}__charge_{charge_routes[field]}"
     if template.startswith(("forcestaff_", "plasmagun_", "lasgun_p2_")):
