@@ -169,3 +169,9 @@
 
 - Each mark has an acknowledged charge when a physical reload edge supersedes it in the native parser. The old context terminates by interruption with no release or emission. The separate reload context completes and transfers ten rounds from reserve to clip. Primary inputs stay clear after the handoff.
 - Three hard overrides and three affected charge and reload regressions pass. Thirty-seven ranged fields remain. [Scoped matrix results](evidence_b18/development_helbore_override/RANGED_SCOPE_143.csv).
+
+## Staff native peril payment and recovery checkpoint
+
+- Each Staff fires a native primary at 0.785 peril, pays 0.075 and reaches its terminal. The production fallback peril cap now denies another automatic shot at 0.86 with an eligible target. There are no offensive input edges or further emissions in the guarded interval.
+- Physical Quell lowers the meter to zero and reaches its terminal. A separate automatically owned primary pays native peril again and settles with its own ACK. The SmartOverloads integration is outside this focused fallback-cap case.
+- Four resource fields, five dependent matrix field results and one repeated-cycle regression pass. Thirty-three ranged fields remain. [Scoped resources and regressions](evidence_b18/development_staff_resources/).

@@ -63,13 +63,14 @@ end
 local requested_case=arg[5] or ''
 local adaptive_boundary=requested_case:match('^specialized_adaptive_(target_value_%a+)$')
 local staff_mode_transition=requested_case=='specialized_adaptive_mode_transition'
+local staff_resource_depletion=requested_case=='specialized_adaptive_resource_depletion'
 local replace_charge=requested_case=='specialized_adaptive_native_generation'
  or (arg[4]=='forcestaff_p4_m1' and requested_case=='specialized_adaptive_native_rejection')
 local forecast_scenarios={
  specialized_adaptive_repeated_cycles=true, specialized_adaptive_manual_override=true,
  specialized_adaptive_native_rejection=true, specialized_active_trigger_disable17=true,
  specialized_adaptive_primary_sufficient=true, specialized_adaptive_stronger_partial_charge=true,
- specialized_adaptive_full_charge_high_value=true,
+ specialized_adaptive_full_charge_high_value=true, specialized_adaptive_resource_depletion=true,
 }
 local forecast16=adaptive_boundary or replace_charge or staff_mode_transition or forecast_scenarios[requested_case]
  or (arg[4]=='forcestaff_p3_m1' and requested_case=='specialized_adaptive_partial_low')
@@ -315,7 +316,11 @@ local function controller_fixture(template,name)
    setmetatable({ActionReloadState=ReloadState,ReloadStates=reload,Overheat=Overheat,buff_proc_events={}},{__index=_G}))
  end
  local VentWarp={super={start=noop}};local VentHeat={super={start=noop}}
- extract('scripts/extension_systems/weapon/actions/action_vent_warp_charge.lua','ActionVentWarpCharge',{'start','fixed_update','finish','running_action_state'},setmetatable({ActionVentWarpCharge=VentWarp,WarpCharge=WarpCharge,vo_threshold=.8,special_rules=deps['scripts/settings/ability/special_rules_settings'].special_rules},{__index=_G}))
+ local vent_warp_path='scripts/extension_systems/weapon/actions/action_vent_warp_charge.lua'
+ local vo_threshold=assert(tonumber(source(vent_warp_path):match('local vo_threshold = ([%d.]+)')))
+ extract(vent_warp_path,'ActionVentWarpCharge',{'start','fixed_update','finish','running_action_state'},
+  setmetatable({ActionVentWarpCharge=VentWarp,WarpCharge=WarpCharge,vo_threshold=vo_threshold,
+   Vo={play_combat_ability_event=noop},special_rules=deps['scripts/settings/ability/special_rules_settings'].special_rules},{__index=_G}))
  extract('scripts/extension_systems/weapon/actions/action_vent_overheat.lua','ActionVentOverheat',{'start','fixed_update','finish','running_action_state','_deal_damage'},setmetatable({ActionVentOverheat=VentHeat,Overheat=Overheat},{__index=_G}))
  if name:match('^forcestaff') then
   local archetypes=nreq('scripts/settings/warp_charge/archetype_warp_charge_templates')
@@ -740,8 +745,10 @@ local function controller_fixture(template,name)
      return hp*health_fraction16
     end
    end
-   if staff_mode_transition then
+   if staff_mode_transition or staff_resource_depletion then
     health_fraction16=.005
+   end
+   if staff_mode_transition then
     f.enter_secondary_context=function()
      health_fraction16=({forcestaff_p1_m1=.09,forcestaff_p2_m1=.05,
       forcestaff_p3_m1=.12,forcestaff_p4_m1=.15})[name]
@@ -1118,7 +1125,7 @@ local function run_specialized_case(tpl,name,scenario)
    'initial_peril=.88; actual_peril='..f.warp.current_percentage..'; native_secondary_starts='..unsafe_requests..'; charge_admitted='..tostring(charged)..'; owner='..tostring(ctrl.owner)..'; emissions='..f.shots()..'; native_action='..f.wa.current_action_name
  end
  local conflict15=scenario:match('^charged_physical_')
- if adaptive_boundary or replace_charge or staff_mode_transition or scenario=='adaptive_manual_override' or scenario=='adaptive_repeated_cycles'
+ if adaptive_boundary or replace_charge or staff_mode_transition or staff_resource_depletion or scenario=='adaptive_manual_override' or scenario=='adaptive_repeated_cycles'
    or scenario=='adaptive_native_rejection' or scenario=='charged_lifecycle' or scenario=='charged_manual_owner' or scenario=='adaptive_partial_low' or scenario=='adaptive_target_loss' or conflict15 or scenario=='adaptive_full_charge_high_value' or scenario=='adaptive_stronger_partial_charge' or scenario=='active_trigger_disable17' then
   local automatic=scenario~='charged_manual_owner' and mode=='staff'
   if automatic then
@@ -1134,31 +1141,84 @@ local function run_specialized_case(tpl,name,scenario)
   local charge_root=model and model.charge_action or 'action_charge'
   assert(tpl.actions[charge_root] and tpl.actions[attack], 'missing native charge graph')
   local primary,primary_end,primary_shots,secondary_hp
-  if staff_mode_transition then
+  local function native_primary()
+   local start,terminal
    local prior_peril=f.warp.current_percentage
+   local prior_ack,prior_shots,prior_starts=ctrl.primary_ack,f.shots(),#f.started
    for _=1,240 do
     f:full_tick({})
-    if ctrl.primary_ack==1 and f.shots()>0 then
-     for _,ev in ipairs(f.started)do
+    if ctrl.primary_ack==prior_ack+1 and f.shots()>prior_shots then
+     for index=prior_starts+1,#f.started do
+      local ev=f.started[index]
       local a=tpl.actions[ev.action]
       if ev.action~=attack and a and (a.kind=='spawn_projectile' or a.kind=='flamer_gas_burst') then
-       primary=ev
+       start=ev
        break
       end
      end
      f:set_ray(false)
     end
     for _,ev in ipairs(f.finished)do
-     if primary and primary.action==ev.action and primary.context==ev.context and primary.t==ev.start then primary_end=ev end
+     if start and start.action==ev.action and start.context==ev.context and start.t==ev.start then terminal=ev end
     end
-    if primary_end and not ctrl.primary_pending and f.wa.current_action_name=='none' then break end
+    if terminal and not ctrl.primary_pending and f.wa.current_action_name=='none' then break end
    end
-   if not primary or primary.raw~='action_one_pressed' or not primary_end or primary_end.reason~='action_complete'
+   if not start or start.raw~='action_one_pressed' or not terminal or terminal.reason~='action_complete'
     or ctrl.owner or ctrl.primary_pending or f.wa.current_action_name~='none'
-    or f.warp.current_percentage<=prior_peril or f.shots()~=1 or #f.started~=1 then
-    return nil,'native Staff primary did not reach its ACK, peril payment and terminal'
+    or f.warp.current_percentage<=prior_peril or f.shots()~=prior_shots+1 or #f.started~=prior_starts+1 then
+    return nil, 'native Staff primary incomplete; prior_peril='..prior_peril..'; peril='..f.warp.current_percentage
+     ..'; ack='..ctrl.primary_ack..'; shots='..f.shots()..'; action='..f.wa.current_action_name
    end
+   return start,terminal
+  end
+  if staff_mode_transition or staff_resource_depletion then
+   if staff_resource_depletion then
+    local initial
+    for step=50,180 do
+     local sample=step*.005
+     f.warp.current_percentage=sample
+     local safe=ctrl:primary_permit(f.player,f.wa)
+     if safe then initial=sample elseif initial then break end
+    end
+    if not initial then return nil,'no legal native primary peril budget' end
+    f.warp.current_percentage=initial
+    f.warp.starting_percentage=initial
+   end
+   local opening_peril=f.warp.current_percentage
+   primary,primary_end=native_primary()
+   if not primary then return nil,primary_end end
    primary_shots=f.shots()
+   if staff_resource_depletion then
+    local spent_peril=f.warp.current_percentage
+    local permitted,why,cost=ctrl:primary_permit(f.player,f.wa)
+    if permitted or why~='primary_fallback_cap' then
+     return nil,'first native primary did not reach the synthetic peril guard; reason='..tostring(why)
+    end
+    local starts_before,acks_before,vetoes=#f.started,ctrl.primary_ack,ctrl.primary_veto
+    local quiet=true
+    f:set_ray(true)
+    for _=1,60 do
+     local _,final=f:full_tick({})
+     quiet=quiet and not final.action_one_pressed and not final.action_one_hold
+      and not final.action_one_release and not final.action_two_hold
+    end
+    local gated=quiet and #f.started==starts_before and f.shots()==primary_shots and ctrl.primary_ack==acks_before
+     and ctrl.primary_veto>vetoes and not ctrl.owner and not ctrl.primary_pending
+    f:set_ray(false)
+    local quelled,quell_detail=native_vent(tpl,f,mode)
+    local low_peril=f.warp.current_percentage
+    f:set_disabled(false)
+    f:set_ray(true)
+    local next_shot,next_end=native_primary()
+    return gated and quelled and next_shot~=nil and next_shot.context~=primary.context
+     and next_shot.t>primary_end.t and f.shots()==2 and ctrl.primary_ack==2,
+     'route_controller=SmartStaffController; native_primary_cost='..tostring(cost)
+      ..'; peril='..opening_peril..'->'..spent_peril..'->'..low_peril..'->'..f.warp.current_percentage
+      ..'; first_context='..primary.context..'; first_terminal='..primary_end.reason
+      ..'; fallback_guard='..tostring(gated)..'; guard_reason='..tostring(why)..'; '..quell_detail
+      ..'; new_context='..tostring(next_shot and next_shot.context)..'; new_terminal='..tostring(next_shot and next_end.reason or next_end)
+      ..'; acks='..ctrl.primary_ack..'; total_emissions='..f.shots()
+   end
    secondary_hp=f.enter_secondary_context()
    f:set_ray(true)
   end

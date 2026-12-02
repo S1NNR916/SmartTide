@@ -25,6 +25,8 @@ def execution_case(template, field):
         return RESPONSIVE, f"{template}__responsive_special_hold_sweep"
     if template.startswith("forcestaff_") and field == "trigger_disable":
         return SPECIALIZED, f"{template}__specialized_active_trigger_disable17"
+    if template.startswith("forcestaff_") and field == "resource_depletion":
+        return SPECIALIZED, f"{template}__specialized_adaptive_resource_depletion"
     if template.startswith("forcestaff_") and field in {"hard_override", "native_generation"}:
         return SPECIALIZED, f"{template}__specialized_adaptive_native_generation"
     if template.startswith("forcestaff_") and field == "mode_transition" or (template, field) == ("forcestaff_p2_m1", "native_single"):
