@@ -2503,6 +2503,32 @@ parts[6] = function(shared)
         end
     end
 
+    function mod._sd_observe_dodge_motion18(now,ctx,state)
+        if not mod._dodge_request then return false end
+        if state then
+            if not state.dodging and not state.sliding then return false end
+        else
+            local data=ctx and _unit_data(ctx.unit)
+            local movement=data and data:read_component('movement_state')
+            if not movement or (movement.is_dodging~=true and movement.method~='sliding') then return false end
+        end
+        mod._sd_settle_dodge_cooldown141(now,true)
+        if mod._sd_ragers[mod._dodge_request_name] and mod._dodge_request_unit then
+            mod._rager_last_dodge_unit=mod._dodge_request_unit
+            mod._rager_last_dodge_action=mod._dodge_request_action
+            mod._rager_last_dodge_t=now
+        end
+        mod._dodge_request,mod._dodge_request_hard=false,false
+        mod._dodge_move_override,mod._dodge_force_move=nil,false
+        mod._dodge_move_until,mod._dodge_get_injected_until=0,-100
+        mod._sd_bump('dodge_confirmed')
+        if not mod._dodge_confirm_logged then
+            mod._dodge_confirm_logged=true
+            mod:info('dodge state confirmed by movement_state')
+        end
+        return true
+    end
+
     function _request_dodge(ctx, rec, tti_limit_override)
         if not mod._dodge_request and mod._sd_dodge_cooldown141 then
             mod._sd_settle_dodge_cooldown141(_now(),false)
@@ -2546,7 +2572,8 @@ parts[6] = function(shared)
         if not _opt("auto_dodge", true) then
             return mod._sd_dodge_no_request26(rec,'disabled','reject-auto-dodge-off',now,false)
         end
-        if not rec.committed or rec.alive==false then
+        if not rec.committed or rec.alive==false
+            or (rec.family=='melee' and (rec.target_me==false or rec.intersects==false)) then
             return mod._sd_dodge_no_request26(rec,'inactive','reject-not-defense-active',now,false)
         end
         if not mod._dodge_request and remaining_tti and remaining_tti<=0 then
@@ -3454,6 +3481,7 @@ parts[14] = function(shared)
     function _clear_block_reservation()
         mod._pending_block_unit = nil
         mod._pending_block_identity139=nil
+        mod._pending_block_owner18=nil
         mod._pending_block_until = 0
         preserve_unowned_veto134();mod._v47_pending_veto134=0;sync_veto134()
     end
@@ -3498,9 +3526,14 @@ parts[14] = function(shared)
             local expired=type(mod._pending_block_until)=="number" and now>=mod._pending_block_until
             if ctx and ws then
                 -- Same record used by the existing fixed-frame reservation consumer.
+                local owner=mod._pending_block_owner18
+                local clock=mod.smart_time
+                local changed=owner and (owner.unit~=ctx.unit or owner.template~=ws.template or owner.slot~=ws.slot
+                    or owner.epoch~=(mod._intent_epoch or 0) or (clock and (owner.clock~=clock:generation()
+                        or owner.simulation~=clock:simulation_generation())))
                 local remaining=rec and _remaining_defense_tti14617(rec,now)
-                expired=expired or reservation_changed139(mod._pending_block_identity139,rec)
-                    or not ws.melee or not rec or rec.committed~=true or rec.intersects~=true
+                expired=expired or changed or reservation_changed139(mod._pending_block_identity139,rec)
+                    or not ws.melee or not mod._sd_live_local_attack146(rec,now)
                     or (type(remaining)=="number" and remaining<=0)
                     or mod._sd_protected_ordinary_r7(ctx,rec)
             end
@@ -3516,13 +3549,16 @@ parts[14] = function(shared)
         end
     end
 
-    function _reserve_block(rec, now)
+    function _reserve_block(rec, now, ctx, ws)
         local left=_remaining_defense_tti14617(rec,now)
         if not rec or not rec.unit or not left or left<=0 then return end
         if mod._pending_block_unit and (mod._pending_block_unit~=rec.unit
             or reservation_changed139(mod._pending_block_identity139,rec)) then _clear_block_reservation() end
         mod._pending_block_unit = rec.unit
         mod._pending_block_identity139=reservation_identity139(rec)
+        local clock=mod.smart_time
+        mod._pending_block_owner18=ctx and ws and {unit=ctx.unit,template=ws.template,slot=ws.slot,
+            epoch=mod._intent_epoch or 0,clock=clock and clock:generation(),simulation=clock and clock:simulation_generation()}
         mod._pending_block_until = now + math.min(CFG.BLOCK_RESERVATION_MAX,left+0.06)
     end
 
@@ -3790,15 +3826,17 @@ parts[14] = function(shared)
         -- for that cancelled attack. This is cancellation, never a block ACK.
         -- A block already visible in the native component (even unverified),
         -- manual RMB, missing observation, or any other threat keeps guard.
-        if rec146 and not watch.confirmed and not watch.failover
+        local redirected=rec146 and rec146.family=='melee' and rec146.hard_disabler~=true
+            and rec146.target_me==false and rec146.intersects==false
+        local neutralized=rec146 and ((rec146.action=="stagger" or rec146.action=="staggered")
+            or (watch.identity141 and reservation_changed139(watch.identity141,rec146)))
+            and rec146.committed==false and rec146.runtime_committed==false
+            and rec146.intersects==false and rec146.tti==nil
+        if (redirected or neutralized) and not watch.confirmed and not watch.failover
             and not watch.fallback_dodge_requested and not mod._physical_rmb_held
             and not _is_block_action_name(ws.action_name)
             and rec146.unit and HEALTH_ALIVE[rec146.unit] == true
             and rec146.action_known == true
-            and ((rec146.action == "stagger" or rec146.action == "staggered")
-                or (watch.identity141 and reservation_changed139(watch.identity141,rec146)))
-            and rec146.committed == false and rec146.runtime_committed == false
-            and rec146.intersects == false and rec146.tti == nil
             and not mod._sg_ui_guard_active() then
             local api29=mod.smart_api
             local scan29=api29 and type(api29.threat_scan_time)=="function"
@@ -3823,12 +3861,11 @@ parts[14] = function(shared)
                     end
                 end
                 if clear29 then
-                    local reason=rec146.action=="stagger" or rec146.action=="staggered"
-                    _sd_cancel_watch146(t,reason and "native-stagger-before-block-start"
-                        or "owner-attack-ended-before-block-start")
+                    local staggered=rec146.action=="stagger" or rec146.action=="staggered"
+                    local reason=redirected and "owner-redirected-before-block-start"
+                        or staggered and "native-stagger-before-block-start" or "owner-attack-ended-before-block-start"
+                    _sd_cancel_watch146(t,reason)
                     mod._sd_bump("block_cancelled_before_start29")
-                    mod._sd_trace23("DEFENSE_CANCELLED",rec146,"BLOCK","native-stagger-before-block-start",
-                        {core_input="OWN_REQUEST_RELEASED",native_started=false})
                     return false
                 end
             end
@@ -4172,7 +4209,12 @@ parts[14] = function(shared)
         -- it must never be used to justify earlier release.
         local owner_controlled=mod._melee49_enabled() and owner and owner.unit
             and mod._melee49_controlled(owner.unit,owner.action)
-        if not owner_controlled and watch.impact_due_t and t < watch.impact_due_t + CFG.GUARD_RELEASE_EXACT_IMPACT_GRACE then
+        local owner_retired=owner and owner.unit and (HEALTH_ALIVE[owner.unit]==false
+            or (owner.action_known==true and owner.intersects==false
+                and (owner.target_me==false or (owner.committed==false
+                    and reservation_changed139(watch.identity141,owner)))))
+        if not owner_controlled and not owner_retired and watch.impact_due_t
+            and t < watch.impact_due_t + CFG.GUARD_RELEASE_EXACT_IMPACT_GRACE then
             return false
         end
 

@@ -718,7 +718,7 @@ return function(shared)
                     -- The current attack animation has a legal block chain soon enough. Stop
                     -- accepting more LMB/hold now so the next block window is not re-queued away.
                     if block_plan.wait and block_plan.wait > 0 and block_plan.wait + block_plan.lead < (cause_tti or 99) then
-                        _reserve_block(cause, t)
+                        _reserve_block(cause, t, ctx, ws)
                         _arm_input_veto(t, math.min(0.24, block_plan.wait + block_plan.lead + 0.05),nil,"pending_block")
                         return
                     end
@@ -801,7 +801,7 @@ return function(shared)
                 end
                 if single_plan.wait and single_plan.wait > 0 and single_plan.wait + single_plan.lead < melee_tti then
                     if melee_tti <= CFG.MELEE_LAST_MOMENT_MAX + 0.06 then
-                        _reserve_block(melee, t)
+                        _reserve_block(melee, t, ctx, ws)
                         _arm_input_veto(t, math.min(0.18, single_plan.wait + single_plan.lead + 0.04),nil,"pending_block")
                     end
                     return

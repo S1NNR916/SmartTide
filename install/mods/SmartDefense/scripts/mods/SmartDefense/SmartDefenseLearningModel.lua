@@ -454,6 +454,7 @@ function M.install(core)
                 core._sms_native_block_plan146 = nil
                 core._sms_rear_counter14616 = nil
                 core._pending_block_unit = nil
+                core._pending_block_owner18 = nil
                 core._pending_block_until = 0
                 core._block_rearm_after = 0
                 core._block_hold_reason = nil

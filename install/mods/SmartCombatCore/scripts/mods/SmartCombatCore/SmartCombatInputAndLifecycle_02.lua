@@ -442,6 +442,13 @@ return function(shared)
         end
         if now < (mod._hard_override_until or 0) then return end
 
+        -- Native movement can already have acknowledged the previous dodge.
+        -- Settle its request before the melee owner checks for defense input.
+        if mod._sd_observe_dodge_motion18 and mod._sd_observe_dodge_motion18(now,ctx)
+            and own_get_dodge then
+            _cache_set(input_cache,lookup,'dodge',index,false)
+        end
+
         if physical_special then
             local tn=tostring(ws and (ws.template_name or (ws.template and ws.template.name)) or '')
             if ws and ws.ranged and tn:find('shotgun',1,true) then
@@ -1368,23 +1375,8 @@ return function(shared)
 
         if mod._dodge_request then
             local ds = _dodge_state(ctx)
-            if ds.dodging or ds.sliding then
-                mod._sd_settle_dodge_cooldown141(now,true)
-                if mod._sd_ragers[mod._dodge_request_name] and mod._dodge_request_unit then
-                    mod._rager_last_dodge_unit = mod._dodge_request_unit
-                    mod._rager_last_dodge_action = mod._dodge_request_action
-                    mod._rager_last_dodge_t = now
-                end
-                mod._dodge_request = false
-                mod._dodge_request_hard = false
-                mod._dodge_move_override = nil
-                mod._dodge_move_until = 0
-                mod._dodge_force_move = false
-                mod._sd_bump("dodge_confirmed")
-                if not mod._dodge_confirm_logged then
-                    mod._dodge_confirm_logged = true
-                    mod:info("dodge state confirmed by movement_state")
-                end
+            if mod._sd_observe_dodge_motion18(now,ctx,ds) then
+                if own_get_dodge then _cache_set(input_cache,lookup,'dodge',index,false) end
             elseif _dodge_request_window14615(now) and lookup.dodge
                 and (not mod._dodge_manual_axes14615
                     or mod._sd_dodge_axes138.same_manual_direction14615(mod._dodge_manual_axes14615,raw_axes138)) then

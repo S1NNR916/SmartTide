@@ -152,7 +152,7 @@ return function(shared)
         mod._smart_melee_360_threat14614=nil
         mod._smart_melee_last_intent=nil;mod._smart_melee_pending_intents_next14=nil
         mod._auto_block_required=false;mod._auto_block_active=false
-        mod._sd_block_watch=nil;mod._pending_block_unit=nil;mod._pending_push=nil
+        mod._sd_block_watch=nil;mod._pending_block_unit=nil;mod._pending_block_owner18=nil;mod._pending_push=nil
         mod._dodge_request=false;mod._slide_request=false;mod._parry_request=false
         mod._auto_push_request=false;mod._ranged_push_request=false;mod._voltaic_request=false
         mod._dodge_move_override=nil;mod._dodge_force_move=false
@@ -322,6 +322,7 @@ return function(shared)
         mod._block_pulse_id = 0
         mod._sd_block_watch = nil
         mod._pending_block_unit = nil
+        mod._pending_block_owner18 = nil
         mod._pending_block_until = 0
         mod._horde_fallback_gate = setmetatable({}, { __mode = "k" })
         mod._heuristic_block_gate = setmetatable({}, { __mode = "k" })
