@@ -2978,13 +2978,15 @@ function M.install(mod, h)
             counters = mod._sa_stats, rejected = mod._sa_rejected,
             reasons = mod._sa_reasons, reliability71 = retry71:summary() }
     end
-    function mod._sa_context_lost()
+    function mod._sa_context_lost(local_claw_unit)
         bridge_saved24={}
         if mod._sa_tx and mod.smart_api then
             mod.smart_api:ability_finish(mod._sa_tx,{why="context-lost24",completed=false})
         end
         if mod._sa_effect73 then mod._sa_effect73:reset() end
-        view_release(nil,h.now())
+        -- The former view belongs to a lost player or action context. A
+        -- queued restore would write its orientation into a later owner.
+        mod._sa_view=nil
         claw142_release("context-lost",h.now())
         -- Context loss may happen before the mission summary. Preserve only
         -- the last sampled context's scalar in the existing reach record.
@@ -3000,7 +3002,9 @@ function M.install(mod, h)
         end
         mod._sa_economy142_state=nil
         mod._sa142_last_combat_t=nil
+        mod._sa_emergency_history58=nil
         claw_trace:flush(h.now(),"context-lost")
+        mod._sa_claw_local_unit=local_claw_unit
         mod._sa_last_manual_claw_pressed=false
         mod._sa_tx, mod._sa_restore = nil, nil
         mod._sa_next_scan = 0
@@ -3312,7 +3316,10 @@ function M.install(mod, h)
             if not keep then claw142_release(why,now) end
         end
         local abilities_enabled=option("smart_abilities_enabled",true)
-        if not abilities_enabled and not mod._sa_tx then mod._sa_context_lost();return false end
+        if not abilities_enabled and not mod._sa_tx then
+            mod._sa_context_lost(ctx.archetype=="cryptic" and ctx.unit or nil)
+            return false
+        end
         if not ({ veteran=true, zealot=true, psyker=true, ogryn=true, adamant=true, broker=true, cryptic=true })[ctx.archetype] then
             mod._sa_context_lost(); return false
         end
