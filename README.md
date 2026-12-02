@@ -1,6 +1,6 @@
 # SmartTide · Smart Family 1.4.3
 
-B18-3 is a development candidate on `smartfamily-143-b18`. The pinned B17 acceptance baseline is `59ef25b6c27cf2a7cad1c232b21328eb749165e7`. Use the Git commit for the identity of current development bytes.
+B18-4 is a development candidate on `smartfamily-143-b18`. The pinned B17 acceptance baseline is `59ef25b6c27cf2a7cad1c232b21328eb749165e7`. The Git commit identifies the current production bytes. B18-4 validation awaits authorization.
 
 - `install/` contains the production modpack.
 - `validation/` contains the canonical harness, requirement inventory and saved evidence.

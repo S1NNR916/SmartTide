@@ -15,6 +15,25 @@
     "grenade_release_reliability": ["quick_flash_native_release_witness_across_weapon_input", "owned_throw_current_geometry_and_physical_cancel"],
     "native_damage_attribution": ["dual_shivs_exact_action_player_slot_and_generation", "unmatched_reports_excluded_from_learning"]
   },
+  "b18_4_implementation": {
+    "execution": "NOT_ATTEMPTED",
+    "weapon_aware_target_priority": {"state": "IMPLEMENTED_NOT_EXECUTED", "scope": "Ordinary target comparisons use weapon and armor suitability while preserving immediate and protected threat tiers."},
+    "native_attack_mode_suitability": {"state": "PARTIAL", "scope": "Resolved ordinary and charged hitscan profiles and alternate shells contribute to ranking. More specialized mode comparisons need native applicability and value."},
+    "weakspot_versus_torso": {"state": "IMPLEMENTED_NOT_EXECUTED", "scope": "Live native damage, spread and time to the next shot inform reachable zone ranking."},
+    "first_shot_versus_sustained_spread": {"state": "IMPLEMENTED_NOT_EXECUTED", "scope": "Use the observed native shot boundary and bound sustained continuation by current spread."},
+    "native_full_auto_continuity": {"state": "IMPLEMENTED_NOT_EXECUTED", "scope": "Retain acknowledged automatic fire only on a safe hostile ray and under current native ownership."},
+    "ranged_special_quality": {"state": "PARTIAL", "scope": "Native damage, resource and a bounded horizontal cleaving footprint with a native power floor inform alternate-shell choice. Exact pellet replay, burning and stagger value and specialized non-shotgun comparisons remain open."},
+    "persistent_melee_special_state": {"state": "PARTIAL", "scope": "Transonic and Arc Maul policy changes reuse the existing special budget. Shared persistence and comparative quality remain open across other powered branches."},
+    "transonic_stance_economics": {"state": "IMPLEMENTED_NOT_EXECUTED", "scope": "Compare encounter value against native transition and return time and useful time in the observed Zealot effect."},
+    "arc_maul_mode_retention": {"state": "IMPLEMENTED_NOT_EXECUTED", "scope": "Require fresh exact native charge before considering deactivation under existing quiet and capacity rules."},
+    "dual_shivs_quality_and_continuity": {"state": "PARTIAL", "scope": "Exact throw admission, charge, release and camera generations are implemented for both marks. The full Light and Heavy comparisons and native client damage correlation remain open."},
+    "ability_effect_aware_planning": {"state": "PARTIAL", "scope": "Melee uses live native timing and current handling, and Zealot remaining duration influences stance and dash admission. A future action straddling buff expiry and all-family effects remain open."},
+    "fg_transaction_settlement": {"state": "PARTIAL", "scope": "Regular settlement remains observed through terminal and Punk Rage effect and cost outrank later takeover. Complete shared coverage across the 56-entry inventory remains open."},
+    "grenade_release_reliability": {"state": "IMPLEMENTED_NOT_EXECUTED", "scope": "Quick Flash and normal throws require scoped native release and cost evidence. Physical ownership and prior force-field and knife paths are preserved."},
+    "native_damage_attribution": {"state": "PARTIAL", "scope": "Exact local contact remains required. The pinned client attack report RPC lacks an action identifier, so unmatched reports cannot support learning."},
+    "gauntlet_native_auto_and_burst_proof": {"state": "IMPLEMENTED_NOT_EXECUTED", "scope": "Added a narrow pinned-source proof candidate for ordinary ADS projectile cadence. Both matrix rows remain NOT_VERIFIED pending execution."},
+    "focused_memory_ownership": {"state": "IMPLEMENTED_NOT_EXECUTED", "scope": "Release pooled target references after each completed aim scan. Bound the shotgun snapshot to three targets and retire it at aim and gameplay boundaries. Long-session heap ownership remains open."}
+  },
   "canonical": [
     {
       "suite": "test143.lua",

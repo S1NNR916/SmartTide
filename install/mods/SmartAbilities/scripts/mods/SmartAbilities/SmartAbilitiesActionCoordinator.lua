@@ -424,9 +424,8 @@ function M.install(mod, h)
                     and slot_config24.wield_inputs.pressed
                 local native_input_key24 = slot == "pocketable_ability" and type(pressed24) == "table"
                     and pressed24[1] or nil
-                -- Only an emitted, not-yet-observed ordinary activation needs
-                -- these component fields. Planning captures its pre-input
-                -- identity at commit; confirmed starts remain latched on tx.
+                -- Sample the native action from input issue through settlement.
+                -- Planning captures its pre-input identity at commit.
                 local needs_native_action24=tx24 and tx24.id==id and tx24._sa_input_issued==true
                     and not d.weapon
                     and d.kind~="item_quick" and d.kind~="quick_flash"
