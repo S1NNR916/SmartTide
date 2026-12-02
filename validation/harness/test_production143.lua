@@ -530,7 +530,8 @@ local function camera_world(melee,f,degree,m)
   for _,key in ipairs({'HEAD_NODES','BODY_NODES','HEAD_PRIORITY_EXCEPTIONS','CLOSE_BURSTER_NAMES'}) do
    assert(load(assert(config_source:match('    '..key..' = %b{}')),'@camera_source_constants','t',s))()
   end
-  if f and (f.template.name:match('^lasgun_p2_') or f.template.name:match('^plasmagun_')) then
+  if f and (f.template.name:match('^lasgun_p2_') or f.template.name:match('^plasmagun_')
+    or f.template.name:match('^forcestaff_')) then
    local first=assert(ds:find('    local function _damage_unavailable122(',1,true))
    local last=assert(ds:find('    function _staff_effect_forecast28(',first,true))
    assert(load(ds:sub(first,last-1),'@production-charge-damage-estimation','t',s))()
@@ -670,7 +671,8 @@ local function native_camera_melee(deg,fps,w)
 end
 local function real_native_camera_world(deg,name,scope)
  local v,b=Vector3,Vector3Box
- local fixture=name and name:match('^plasmagun_') and '/native_projection/specialized/test_native_ranged143.lua'
+ local specialized=name and (name:match('^plasmagun_') or name:match('^forcestaff_'))
+ local fixture=specialized and '/native_projection/specialized/test_native_ranged143.lua'
   or '/test_native_ranged143.lua'
  local lib=assert(loadfile(hroot..fixture))('library')
  local f=lib.fixture(name or 'autogun_p1_m1',scope);f:ledger()
@@ -713,9 +715,11 @@ end
 local function ranged_camera_transaction(w,unit,phys,on_ack,first_context)
  local f=w.native;local first=#f.started;local before=f.shots();local event,receipt,ack,front,terminal
  w.buttons=phys or {}
- local charge,plasma=w.charge_runtime,w.plasma_runtime
+ local charge,plasma,staff=w.charge_runtime,w.plasma_runtime,w.staff_runtime
  local controller=charge or w.trigger
- local observed_before=charge and (charge.stats.charge_fire_observed or 0) or plasma and plasma.primary_ack
+ local observed_before=charge and (charge.stats.charge_fire_observed or 0)
+  or plasma and plasma.primary_ack or staff and staff.primary_ack
+ local peril_before=staff and f.warp.current_percentage
  local ammo_before=(charge or plasma or w.ads_context or w.ammo_special) and f.Ammo.current_ammo_in_clips(f.slot)
  local charge_event
  local special_at_start
@@ -732,6 +736,9 @@ local function ranged_camera_transaction(w,unit,phys,on_ack,first_context)
    return nil,'Gauntlet physical ADS was lost during the camera transaction'
   end
   local p=plasma and plasma.primary_receipt143 or controller.pending
+  if staff and staff.primary_pending_unit==unit and staff.primary_handler14609==f.handler and not receipt then
+   p={target=unit,weapon=f.template.name,requested=staff.primary_pending_fixed146}
+  end
   if not ack and p and p~=receipt and (p.target==unit or p.target_unit==unit) then receipt=p end
   if not event then
    for j=first+1,#f.started do
@@ -751,7 +758,10 @@ local function ranged_camera_transaction(w,unit,phys,on_ack,first_context)
        and e.transition=='chain' and e.raw==nil and e.context~=charge_event.context then event=e;break end
     elseif e.raw=='action_one_pressed' or e.raw=='action_one_hold' then event=e;break end
    end
-   if event and not front then return nil,'native action before validated camera front' end
+   if event and not front then
+    return nil,'native action before validated camera front; action='..event.action
+     ..'; angle='..w:error(unit)..'; handoff='..tostring(target and target.rear_handoff_phase146)
+   end
   end
   local exact
   if receipt and event and receipt.weapon==f.template.name then
@@ -764,6 +774,12 @@ local function ranged_camera_transaction(w,unit,phys,on_ack,first_context)
      and receipt.root_context==charge_event.context and receipt.root_start==charge_event.t
      and f.wa.action_context_id==event.context and f.wa.start_t==event.t
      and plasma.primary_ack==observed_before+1
+   elseif staff then
+    local action=event.action
+    exact=(action=='rapid_left' or action=='action_shoot_flame')
+     and event.raw=='action_one_pressed' and receipt.requested==event.t
+     and f.wa.action_context_id==event.context and f.wa.start_t==event.t
+     and staff.primary_ack==observed_before+1
    else
     exact=receipt.native_seen and receipt.native_start_t==event.t and receipt.action_name==event.action
      and receipt.before_action_component146==f.wa and receipt.player==f.player
@@ -777,6 +793,7 @@ local function ranged_camera_transaction(w,unit,phys,on_ack,first_context)
   if ack and event and f.shots()>before then f:set_disabled(true) end
   if event then for _,ev in ipairs(f.finished)do if ev.action==event.action and ev.context==event.context and ev.start==event.t then terminal=ev;break end end end
   if front and ack and terminal and not controller.pending and (not plasma or not plasma.primary_pending)
+    and (not staff or not staff.primary_pending)
     and f.shots()>before then
    if first_context and event.context==first_context then return nil,'native context not advanced' end
    local proof=''
@@ -795,6 +812,11 @@ local function ranged_camera_transaction(w,unit,phys,on_ack,first_context)
     end
     proof='; route_controller=SmartPlasmaController; charge_context='..charge_event.context
      ..'; native_fire_context='..event.context..'; ammo='..ammo_before..'->'..ammo_after
+   elseif staff then
+    if f.shots()-before~=1 or f.warp.current_percentage<=peril_before then
+     return nil,'Staff primary emitted without the matching native peril payment'
+    end
+    proof='; route_controller=SmartStaffController; peril='..peril_before..'->'..f.warp.current_percentage
    elseif w.ads_context then
     local ammo_after=f.Ammo.current_ammo_in_clips(f.slot)
     if event.action~='action_shoot_zoomed' or event.context==w.ads_context or f.shots()-before~=1
@@ -812,7 +834,7 @@ local function ranged_camera_transaction(w,unit,phys,on_ack,first_context)
   end
  end
  local diagnostic=''
- if plasma then
+ if plasma or staff then
   local rear,reason=w:rear()
   local p=w.s._weapon_aim_profile(f.player)
   local actions={}
@@ -823,7 +845,7 @@ local function ranged_camera_transaction(w,unit,phys,on_ack,first_context)
   diagnostic='; angle_error='..w:error(unit)..'; rays='..w.rays..'; queries='..w.queries
    ..'; rear='..tostring(rear and rear.hit_zone)..'; rear_reason='..tostring(reason)
    ..'; profile='..tostring(p and p.mode_key)..'; scans='..tostring(w.mod._stats.scans)
-   ..'; primary_ack='..plasma.primary_ack..'; charged_ack='..plasma.charged_ack..'; actions='..table.concat(actions,',')
+   ..'; primary_ack='..(plasma or staff).primary_ack..'; actions='..table.concat(actions,',')
    ..'; receipt='..tostring(receipt and receipt.action)..'; charge='..tostring(charge_event and charge_event.action)
  end
  return nil,'camera transaction incomplete; front='..tostring(front)..'; action='..tostring(event and event.action)..'; ack='..tostring(ack)..'; terminal='..tostring(terminal and terminal.reason)..'; shots='..(f.shots()-before)..'; template='..f.template.name..diagnostic
@@ -875,6 +897,9 @@ local function prepare_ranged_camera(deg,name)
    return nil,'native Plasma quick-charge root unavailable for the camera pipeline'
   end
   w.plasma_runtime=f:controller()
+ elseif name:match('^forcestaff_') then
+  if not profile or not profile.damage_action then return nil,'native Staff primary profile unavailable' end
+  w.staff_runtime=f:controller()
  elseif not profile or not support(profile) then return nil,'native profile requires a different controller/ADS setup' end
  return w
 end
@@ -920,8 +945,9 @@ local function ranged_camera_target_switch(name,retain_only)
   if w.native.wa.action_context_id~=e.context or w.native.wa.start_t~=e.t or w.native.wa.current_action_name~=e.action then return end
   owner_state=was_pending and 'PENDING' or controller.pending==nil and 'SETTLED' or 'CHANGED'
   local origin,forward=w.s._hook_camera()
-  new=w:add('second_controlled_candidate',0,1.3)
-  w.positions[new]=origin+forward*1.3
+  local second_distance=w.staff_runtime and 2.4 or 1.3
+  new=w:add('second_controlled_candidate',0,second_distance)
+  w.positions[new]=origin+forward*second_distance
   if not retain_only then w.blocked[old]=true end
  end)
  if not first then return nil,reason end

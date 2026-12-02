@@ -1,0 +1,1 @@
+native_matrix_ranged_forcestaff_p2_m1_target_switch|NOT_VERIFIED|native action before validated camera front; action=action_shoot_flame; angle=0.0; handoff=OWNED_REAR_CONTINUATION

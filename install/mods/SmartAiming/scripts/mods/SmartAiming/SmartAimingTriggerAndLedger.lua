@@ -110,7 +110,7 @@ return function(shared)
         return ready,reason,weapon
     end
 
-    local function rear_front_pending143(target)
+    function _rear_front_pending143(target)
         return target and target.rear360==true
             and (target.rear_handoff_phase146~='VALIDATED_FRONT_HANDOFF'
                 or target.tracking_only146==true or not target.rear_front_validated_at146)
@@ -121,7 +121,7 @@ return function(shared)
         -- never a fire permit (including predicted projectile trajectories).
         if target and target.tracking_only146 then return false,'native-target-unverified146' end
         if not target or not _target_alive(target.unit,target.objective) then return false, "no_target" end
-        if rear_front_pending143(target) then return false,'rear_front_handoff_pending143' end
+        if _rear_front_pending143(target) then return false,'rear_front_handoff_pending143' end
         local alignment_profile146,alignment_plan146
         if not target.objective and shared._range_plan146 then
             local player=mod._cached_player and mod._cached_player.player_unit
@@ -255,7 +255,7 @@ return function(shared)
             -- input hook can run immediately after the final rotation, before
             -- the next orientation callback validates the front handoff.
             local rear_owner143=stage~='manual_release' and selected and selected.rear360==true
-            if rear_owner143 and (rear_front_pending143(selected)
+            if rear_owner143 and (_rear_front_pending143(selected)
                 or not profile or selected.template_name~=profile.template_name) then
                 return nil,'rear_front_handoff_pending143'
             end

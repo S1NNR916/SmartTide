@@ -1667,6 +1667,10 @@ function M.new(shared, cache_value)
         end
         local channel_owner=in_firing and s.stream and self.owner and not manual_rmb
         local charged_owner=(in_charge or channel_owner) and self.owner and not manual_rmb
+        -- Wait for the camera's validated front handoff before starting a
+        -- fresh attack. An existing native charge keeps its original target.
+        if not self.owner and not manual_rmb and shared._rear_front_pending143
+            and shared._rear_front_pending143(mod._target) then return true end
         local d=nil
         -- Keep a native-LOS verified, currently aligned and still useful
         -- committed enemy. A newly ranked enemy should not steal an active
@@ -2365,8 +2369,9 @@ function M.new(shared, cache_value)
                     self.native_veto=self.native_veto+1
                     return false -- generic router can still handle objectives
                 end
-                if mod._fire_ticket then
-                    return false -- do not steal an already issued shot ticket
+                local ticket=mod._fire_ticket
+                if ticket and (ticket.committed or ticket.objective or ticket.corruptor) then
+                    return false -- a running shot or an objective retains its owner
                 end
                 if not projectile_release_ready(unit,s,d,origin,fwd,wt,false) then
                     self.native_veto=self.native_veto+1
@@ -2379,6 +2384,7 @@ function M.new(shared, cache_value)
                 else
                     press_cache[index]=true
                 end
+                if ticket then mod._fire_ticket=nil end
                 self.primary_pending=t;self.primary_pending_unit=d.target_unit
                 self.primary_handler14609=handler
                 self.primary_pending_fixed146=native_time146()
