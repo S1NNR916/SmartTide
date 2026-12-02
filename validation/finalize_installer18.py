@@ -45,6 +45,13 @@ def verify_manifest(root, name=MANIFEST):
     return len(actual)
 
 
+def write_manifest(root):
+    (root / MANIFEST).write_text(
+        "".join(f"{sha(file.read_bytes())}  {path}\n"
+                for path, file in sorted(files(root).items()) if path != MANIFEST), encoding="utf-8",
+    )
+
+
 def write_json(path, data):
     path.write_text(json.dumps(data, indent=2) + "\n", encoding="utf-8")
 
@@ -69,6 +76,7 @@ def main():
     parser.add_argument("--baseline", required=True, type=Path)
     parser.add_argument("--candidate", required=True, type=Path)
     parser.add_argument("--out", required=True, type=Path)
+    parser.add_argument("--prepare-only", action="store_true", help="Prepare exact candidate bytes without generating an archive.")
     args = parser.parse_args()
     baseline, candidate = args.baseline.resolve(), args.candidate.resolve()
     if baseline == candidate:
@@ -131,18 +139,17 @@ def main():
         functional_lines_removed=sum(row["removed"] for row in production),
     )
     write_json(candidate / "MODPACK_VERSION.json", version)
-    (candidate / MANIFEST).write_text(
-        "".join(f"{sha(file.read_bytes())}  {path}\n"
-                for path, file in sorted(files(candidate).items()) if path != MANIFEST), encoding="utf-8",
-    )
+    write_manifest(candidate)
     assert sha(source_inventory(candidate).encode()) == source_sha
     count = verify_manifest(candidate)
-    digest = archive_tree(candidate, artifact, INSTALLER)
-    write_json(args.out / "candidate_identity.json", {
-        "build": BUILD, "archive_sha256": digest, "source_sha256": source_sha,
+    identity = {
+        "build": BUILD, "source_sha256": source_sha,
         "files": count + 1, "production": production, "parent_commit": PIN,
-    })
-    print(f"{artifact} {digest}")
+    }
+    if not args.prepare_only:
+        identity["archive_sha256"] = archive_tree(candidate, artifact, INSTALLER)
+        print(f"{artifact} {identity['archive_sha256']}")
+    write_json(args.out / "candidate_identity.json", identity)
 
 
 if __name__ == "__main__":

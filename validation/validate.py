@@ -20,7 +20,8 @@ import direct
 import paired_b18 as paired
 import ranged_scope18 as ranged
 import run_offline as runner
-from finalize_installer18 import INSTALLER, PIN, sha, source_inventory
+from final_acceptance18 import compile_luajit, required_witnesses, witness_rows
+from finalize_installer18 import PIN, sha, source_inventory, write_json
 
 # Include the actual feature boundary when selecting focused dependency regression.
 CHANGED_SCOPES = (
@@ -74,6 +75,8 @@ def arguments(argv=None):
     parser.add_argument("--baseline-ref", default=PIN, help="Git ref for the direct parent.")
     parser.add_argument("--native", type=Path, default=REPO / "native_source/Darktide-Source-Code-1.13.4")
     parser.add_argument("--launcher", type=Path, help="Existing Lua 5.4 harness launcher.")
+    parser.add_argument("--luajit", type=Path, help="Actual LuaJIT executable for full-mode compilation.")
+    parser.add_argument("--native-witnesses", type=Path, help="Native runtime and quality evidence for the exact full-mode candidate.")
     parser.add_argument("--out", type=Path)
     parser.add_argument("--jobs", type=int, default=2)
     parser.add_argument("--iterations", type=int, help="Iterations per eligible benchmark.")
@@ -98,6 +101,8 @@ def arguments(argv=None):
         parser.error("Use positive jobs, iterations and rounds")
     if args.mode == "full" and (has_filters(args) or args.iterations is not None or args.rounds != 1):
         parser.error("Full validation uses the required inventory and fixed benchmark protocol")
+    if args.mode != "full" and (args.luajit or args.native_witnesses):
+        parser.error("--luajit and --native-witnesses are full-mode options")
     if not args.list and args.mode in {"targeted", "matrix", "benchmark"} and not has_filters(args):
         parser.error(f"{args.mode} requires a scenario, suite, template or mechanism filter")
     return args
@@ -204,20 +209,42 @@ def run_full(args, baseline, candidate, native, temp, out):
         raise ValueError("The B18 acceptance reports require the pinned B17 direct parent")
     isolated = temp / "candidate"
     shutil.copytree(candidate, isolated)
-    artifacts = out / "artifacts"
     subprocess.run([sys.executable, str(HERE / "finalize_installer18.py"), "--baseline", str(baseline),
-                    "--candidate", str(isolated), "--out", str(artifacts)], check=True)
-    syntax(isolated, out / "syntax.log")
-    for name in ("EXTRA_INVENTORY_143.json", "PENDING_SCOPE_143.json"):
-        shutil.copy2(HERE / "evidence_b18" / name, out / name)
+                    "--candidate", str(isolated), "--out", str(out), "--prepare-only"], check=True)
+    history = temp / "historical"
+    archived(PIN, ["validation/direct_b17/TEST_SUMMARY_143.csv"], history)
+    archived(PIN, [f"validation/{name}" for name in (
+        "TEST_SUMMARY_143.csv", "MELEE_ALL_WEAPON_MATRIX_143.csv", "RANGED_ALL_WEAPON_MATRIX_143.csv",
+        "STAFF_ADAPTIVE_CHARGE_143.csv", "NON_SECONDARY_SLOT_PROOF_143.json", "RELEASE_GATE_143.csv",
+        "SMM_STAGE_TEST_SUMMARY_143.csv",
+    )], history)
+    scope = out / "CURRENT_SCOPE_143.json"
+    shutil.copy2(HERE / scope.name, scope)
+    witnesses = required_witnesses(scope, history / "validation/MELEE_ALL_WEAPON_MATRIX_143.csv")
+    manifest = args.native_witnesses.resolve(strict=True) if args.native_witnesses else None
     install = dict(zip(paired.ROLES, (baseline, isolated), strict=True))
     fingerprint = paired.identity()
     meta = {role: paired.metadata(root, fingerprint) for role, root in install.items()}
+    candidate_meta = meta[paired.ROLES[1]]
+    jit_log = out / "luajit_compile.log"
+    results = {"luajit": dict(status=compile_luajit(isolated, args.luajit, jit_log),
+                               path=jit_log.name, sha256=sha(jit_log.read_bytes()))}
+    results.update(witness_rows(witnesses, ("dmf", "runtime", "memory"), manifest, candidate_meta,
+                                out / "native_witnesses"))
+    stage_report = out / "FINAL_ACCEPTANCE_143.json"
+    write_json(stage_report, {**candidate_meta, "cases": results})
+    runner.LAUNCHER = launcher(temp, args.launcher)
+    syntax(isolated, out / "syntax.log")
+    for name in ("EXTRA_INVENTORY_143.json", "PENDING_SCOPE_143.json"):
+        shutil.copy2(HERE / "evidence_b18" / name, out / name)
     for dirname, (role, root) in zip(("direct_b17", "direct_b18"), install.items(), strict=True):
         direct.run(root, native, out / dirname, role, direct.inventory(HERE), fingerprint, args.jobs)
     required = ranged.inventory(HERE / "REMAINING_MATRIX_SCOPE_143.csv")
     proofs = json.loads((HERE / "proof17/NATIVE_BRANCH_ABSENCE_143.json").read_text())
     ranged.run(required, isolated, native, out / "ranged", args.jobs, repo=REPO, native_ref=PIN, prior_proofs=proofs)
+    results.update(witness_rows(witnesses, ("melee_quality", "defense_offense", "manual_melee"),
+                                manifest, candidate_meta, out / "native_witnesses"))
+    write_json(stage_report, {**candidate_meta, "cases": results})
     paired.benchmark(install, native, meta, out / "benchmarks", 140)
     (out / "supplemental").mkdir()
     paired.supplemental(install, native, meta, out / "supplemental", args.jobs)
@@ -225,17 +252,10 @@ def run_full(args, baseline, candidate, native, temp, out):
                     "--install-root", str(isolated), "--native-root", str(native),
                     "--launcher", str(runner.LAUNCHER), "--out", str(out / "profile")], check=True)
 
-    # Read the historical report index directly from the pinned commit.
-    history = temp / "historical"
-    archived(PIN, ["validation/direct_b17/TEST_SUMMARY_143.csv"], history)
-    archived(PIN, [f"validation/{name}" for name in (
-        "TEST_SUMMARY_143.csv", "MELEE_ALL_WEAPON_MATRIX_143.csv", "RANGED_ALL_WEAPON_MATRIX_143.csv",
-        "STAFF_ADAPTIVE_CHARGE_143.csv", "NON_SECONDARY_SLOT_PROOF_143.json", "RELEASE_GATE_143.csv",
-    )], history)
-    subprocess.run([sys.executable, str(HERE / "package_validation18.py"),
+    return subprocess.run([sys.executable, str(HERE / "package_validation18.py"),
                     "--history", str(history / "validation"), "--candidate", str(isolated),
-                    "--native", str(native), "--evidence", str(out), "--artifact", str(artifacts / (INSTALLER + ".zip")),
-                    "--out", str(temp / "packaging"), "--deliveries", str(artifacts)], check=True)
+                    "--native", str(native), "--evidence", str(out), "--out", str(temp / "packaging"),
+                    "--deliveries", str(out / "artifacts")]).returncode
 
 
 def main(argv=None):
@@ -284,7 +304,6 @@ def main(argv=None):
             default_out.mkdir(parents=True, exist_ok=True)
             out = Path(tempfile.mkdtemp(prefix=args.mode + "-", dir=default_out))
         print(f"Evidence directory: {out}", flush=True)
-        runner.LAUNCHER = launcher(temp, args.launcher)
         baseline = None
         if args.mode in {"full", "regression", "benchmark"} or args.baseline:
             if args.baseline:
@@ -295,8 +314,8 @@ def main(argv=None):
             if baseline == candidate:
                 raise ValueError("Baseline and candidate must use separate production roots")
         if args.mode == "full":
-            run_full(args, baseline, candidate, native, temp, out)
-            return 0
+            return run_full(args, baseline, candidate, native, temp, out)
+        runner.LAUNCHER = launcher(temp, args.launcher)
         if args.mode == "smoke":
             syntax(candidate, out / "syntax.log")
         if fields:

@@ -519,8 +519,26 @@
         "ordinary_manual_input_trigger_disabled"
       ]
     },
-    "defense_offense_cooperation": {"implementation": "PARTIAL_RESERVATION_GUARD_AND_DODGE_SETTLEMENT", "acceptance": "PENDING_VALIDATION"},
-    "useful_native_attack_availability": {"implementation": "PARTIAL_EARLIER_NATIVE_ADMISSION_BOUNDARIES", "acceptance": "PENDING_VALIDATION"},
+    "defense_offense_cooperation": {
+      "implementation": "PARTIAL_RESERVATION_GUARD_AND_DODGE_SETTLEMENT",
+      "acceptance": "PENDING_VALIDATION",
+      "required": [
+        "confirmed_guard_and_dodge_keep_native_priority",
+        "retired_or_redirected_threat_releases_only_its_owner",
+        "separate_imminent_threat_preserves_guard",
+        "defense_generation_equipment_and_manual_handoff"
+      ]
+    },
+    "useful_native_attack_availability": {
+      "implementation": "PARTIAL_EARLIER_NATIVE_ADMISSION_BOUNDARIES",
+      "acceptance": "PENDING_VALIDATION",
+      "required": [
+        "legal_useful_root_after_guard_or_dodge",
+        "native_admission_after_final_sweep_without_losing_hits",
+        "owned_route_continuation_and_manual_fallback",
+        "no_offensive_write_during_native_lock_or_unavailable_resources"
+      ]
+    },
     "all_template_combo_quality": {"implementation": "PARTIAL_NATIVE_ROUTE_CONTINUITY_AND_ROOT_FAMILY_COVERAGE", "acceptance": "PENDING_VALIDATION"},
     "automatic_special_quality": {"implementation": "PARTIAL_BREAKPOINT_SCOPE_AND_FINITE_CHARGE_ADMISSION", "acceptance": "PENDING_VALIDATION"},
     "remaining_fg_mechanisms": {"implementation": "PARTIAL_INCLUDING_ADMITTED_AREA_PLACEMENT", "acceptance": "PENDING_VALIDATION"},

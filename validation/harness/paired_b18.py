@@ -30,7 +30,8 @@ def identity():
     root = runner.HERE.parent
     files = [path.relative_to(root).as_posix()
              for path in runner.HERE.rglob("*") if path.suffix in {".lua", ".py", ".json", ".c"}]
-    files.extend(("validate.py", "finalize_installer18.py", "REMAINING_MATRIX_SCOPE_143.csv",
+    files.extend(("validate.py", "finalize_installer18.py", "final_acceptance18.py",
+                  "package_validation18.py", "CURRENT_SCOPE_143.json", "REMAINING_MATRIX_SCOPE_143.csv",
                   "evidence_b18/EXTRA_INVENTORY_143.json"))
     return runner.sha(runner.manifest(root, files).encode())
 

@@ -9,7 +9,9 @@ import shutil
 import statistics
 import subprocess
 
-from finalize_installer18 import PIN, VALIDATION, archive_tree, files, sha, verify_manifest, write_json
+from final_acceptance18 import additional_complete, required_witnesses
+from finalize_installer18 import (INSTALLER, PIN, VALIDATION, archive_tree, files, sha,
+                                  source_inventory, verify_manifest, write_json, write_manifest)
 
 import sys
 sys.path.insert(0, str(Path(__file__).resolve().parent / "harness"))
@@ -18,6 +20,10 @@ from direct import Case, RANGED_FALLBACK, RESPONSIVE
 
 B17 = "CURRENT_143_B17"
 B18 = "CANDIDATE_143_B18"
+DETERMINISM_VARIANTS = ("isolated_1", "isolated_2", "isolated_trace", "long_first",
+                        "after_ranged", "after_all", "reversed")
+EQUAL_WORK_CASES = ("bench_full_build_plan", "bench_full_special_build_plan",
+                    "bench_full_update_plan", "bench_native_decision_plan")
 
 
 def rows(root, name):
@@ -145,7 +151,7 @@ def benchmark_scores(evidence, history):
         complete = 0
         for number in range(1, 6):
             pair = [by_round.get((str(number), role)) for role in (B17, B18)]
-            if all(row and row["status"] == "PASS" and row["cpu_s"] for row in pair):
+            if all(row and row["status"] == "PASS" and row["returncode"] == "0" and row["cpu_s"] for row in pair):
                 complete += 1
                 counts = [dict(re.findall(r"(\w+)=([\d.]+)", row["detail"])) for row in pair]
                 if all(counts[0].get(field) == counts[1].get(field) for field in work_fields):
@@ -157,19 +163,35 @@ def benchmark_scores(evidence, history):
                                if x["role"] == B17 and x["cpu_s"]]) if any(x["role"] == B17 and x["cpu_s"] for x in group) else "",
                            b18_median_cpu_s=statistics.median([float(x["cpu_s"]) for x in group
                                if x["role"] == B18 and x["cpu_s"]]) if any(x["role"] == B18 and x["cpu_s"] for x in group) else ""))
-    return report, len(actual), len(equal)
+    equal_index = unique_index(equal, lambda row: (row["scenario_id"], row["pair"], row["role"]))
+    required_equal = {(case, str(round_number), role) for case in EQUAL_WORK_CASES
+                      for round_number in range(1, 6) for role in (B17, B18)}
+    checked_equal = 0
+    for case in EQUAL_WORK_CASES:
+        for number in range(1, 6):
+            pair = [equal_index.get((case, str(number), role)) for role in (B17, B18)]
+            if all(row and row["status"] == "PASS" and row["returncode"] == "0"
+                   and row["suite"] == "benchmark_scopes143.lua" and row["cpu_s"]
+                   and row["attempted"] and row["verified"]
+                   and row["clock_mode"].startswith(f"CONTROLLED_EQUAL_WORK|{case}|")
+                   for row in pair):
+                counts = [dict(re.findall(r"(\w+)=([\d.]+)", row["detail"])) for row in pair]
+                if all(counts[0].get(field) == counts[1].get(field) for field in work_fields):
+                    checked_equal += 2
+    if equal_index.keys() - required_equal:
+        raise ValueError("Unexpected controlled equal-work measurement")
+    return report, len(actual), len(equal), checked_equal
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    for name in ("history", "candidate", "native", "evidence", "artifact", "out"):
+    for name in ("history", "candidate", "native", "evidence", "out"):
         parser.add_argument("--" + name, required=True, type=Path)
     parser.add_argument("--deliveries", type=Path, help="Directory for final ZIP files")
     args = parser.parse_args()
     evidence, history, out = args.evidence.resolve(), args.history.resolve(), args.out.resolve()
     out.mkdir(parents=True, exist_ok=True)
-    identity = json.loads((args.artifact.parent / "candidate_identity.json").read_text())
-    assert sha(args.artifact.read_bytes()) == identity["archive_sha256"]
+    identity = json.loads((evidence / "candidate_identity.json").read_text())
     install_count = verify_manifest(args.candidate)
     syntax = (evidence / "syntax.log").read_text().strip()
     if not re.fullmatch(r"COMPILE [1-9]\d* ERRORS 0", syntax):
@@ -183,6 +205,8 @@ def main():
     b, mb = direct(evidence / "direct_b18")
     if a.keys() != b.keys() or ma["harness_sha256"] != mb["harness_sha256"] or mb["source_sha256"] != identity["source_sha256"]:
         raise ValueError("Paired execution identities differ")
+    witness_inventory = required_witnesses(evidence / "CURRENT_SCOPE_143.json", history / "MELEE_ALL_WEAPON_MATRIX_143.csv")
+    additional_pass = additional_complete(witness_inventory, evidence, mb)
     historical = unique_index(rows(history, "TEST_SUMMARY_143.csv"), case_key)
     old_log_paths = {row["stdout"]: case_key(row) for row in rows(history / "direct_b17", "TEST_SUMMARY_143.csv")}
     current = lambda key: b.get(key, {}).get("status", "NOT_ATTEMPTED")
@@ -270,15 +294,29 @@ def main():
         matrix_proofs[scope_name] = proven_fields
 
     pending = json.loads((evidence / "PENDING_SCOPE_143.json").read_text())
-    benchmarks, measurements, equal = benchmark_scores(evidence, suite_root)
+    benchmarks, measurements, equal, checked_equal = benchmark_scores(evidence, suite_root)
     write_rows(evidence / "PERFORMANCE_143.csv", benchmarks)
     smm = rows(evidence / "supplemental", "SMM_STAGE_TEST_SUMMARY_143.csv")
     det = rows(evidence / "supplemental", "DETERMINISTIC_HARNESS_143.csv")
-    for table in (smm, det):
-        for row in table:
-            verified_log(evidence / "supplemental" / row["evidence"], row["stdout_sha256"])
+    for row in det:
+        verified_log(evidence / "supplemental" / row["evidence"], row["stdout_sha256"])
+    for row in smm:
+        raw = verified_log(evidence / "supplemental" / row["evidence"], row["stdout_sha256"])
+        if row["status"] == "PASS":
+            marker = f"SMM_TEST|{row['scenario_id']}|PASS|{row['detail']}"
+            if row["returncode"] != "0" or raw.splitlines().count(marker) != 1:
+                raise ValueError(f"Unverified SmartMatchmaking result: {row['scenario_id']}")
     d18 = [row for row in det if row["role"] == B18]
     s18 = [row for row in smm if row["role"] == B18]
+    smm_required = {row["scenario_id"] for row in rows(history, "SMM_STAGE_TEST_SUMMARY_143.csv")
+                    if row["role"] == "CANDIDATE_143_B17"}
+    smm_index = unique_index(smm, lambda row: (row["role"], row["scenario_id"]))
+    smm_pass = len(smm_required) == 81 and all(smm_index.get((role, case), {}).get("status") == "PASS"
+                                              for role in (B17, B18) for case in smm_required)
+    det_index = unique_index(det, lambda row: (row["role"], row["variant"]))
+    det_pass = {role: sum(det_index.get((role, variant), {}).get("status") == "PASS"
+                          and det_index[role, variant]["returncode"] == "0"
+                          for variant in DETERMINISM_VARIANTS) for role in (B17, B18)}
     historic_pass = {key for key, row in historical.items() if row["status"] == "PASS"}
     lost = [key for key in sorted(historic_pass) if current(key) != "PASS"]
     unresolved = [key for key, row in historical.items()
@@ -310,10 +348,11 @@ def main():
     owner_names = {"melee_nearer_target_during_commitment", "melee_bounded_candidate_pool_keeps_exact_owner",
                    "ranged_full_native_camera_60_135"}
     gate = {
-        "integrity_and_lua54": ("PASS", f"{install_count} installer manifest entries; {syntax}; verified ZIP bytes"),
+        "integrity_and_lua54": ("PASS", f"{install_count} verified installer manifest entries; {syntax}"),
         "actual_production_diff": ("PASS", f"{len(identity['production'])} functional files; exact installer source fingerprint"),
         "no_new_regression": scope(len(historic_pass), len(historic_pass) - len(lost), "previous PASS preserved", bool(lost)),
-        "determinism": scope(len(d18), sum(row["status"] == "PASS" for row in d18), "determinism variants", any(row["status"] == "FAIL" for row in d18)),
+        "determinism": scope(len(DETERMINISM_VARIANTS), min(det_pass.values()), "paired determinism variants",
+                             any(row["status"] in {"FAIL", "ERROR"} for row in det)),
         "melee_local_360": prior_cases(lambda row: row["scenario_id"].startswith("melee_azimuth_")),
         "ranged_local_360": prior_cases(lambda row: row["scenario_id"].startswith("ranged_sensor_azimuth_")),
         "complete_360_camera_native_handoff": observed_scope(camera_cases, b, "camera cases"),
@@ -330,7 +369,8 @@ def main():
             "real_cache_invalidation_", "real_cache_generation_")) or row["scenario_id"] in {
             "real_update_preparation_budget", "real_planner_negative_cache_invalidation",
             "real_planner_positive_cache_invalidation", "real_planner_current_context_changed"}),
-        "paired_existing_benchmarks": scope(len(benchmarks), comparable, f"comparable categories ({measurements} retained measurements)"),
+        "paired_existing_benchmarks": scope(34, comparable if measurements == 340 else 0,
+                                            f"comparable categories ({measurements}/340 retained measurements)"),
     }
     staff_pass = sum(row["status"] == "PASS" for row in staff)
     fg = b.get(("test_fg16.lua", "fg18_native_overhand_camera_cancel"), {})
@@ -379,7 +419,7 @@ def main():
     prof_status, prof_detail = profiling_coverage(pending["profiling"], evidence / "profile")
     bench_status, bench_detail = gate["paired_existing_benchmarks"]
     equal_required = 4 * 5 * 2
-    equal_status, equal_detail = scope(equal_required, min(equal, equal_required), "controlled equal-work measurements")
+    equal_status, equal_detail = scope(equal_required, checked_equal, "verified controlled equal-work measurements")
     gate_status = ("PASS" if (bench_status, prof_status, equal_status) == ("PASS", "PASS", "PASS")
                    else "PARTIAL" if any(status in {"PASS", "PARTIAL"} for status in (bench_status, prof_status, equal_status))
                    else "NOT RUN")
@@ -408,26 +448,56 @@ def main():
                                    for row in s18), determinism_pass=sum(row["status"] == "PASS" for row in d18),
                    gate_pass=sum(row["status"] == "PASS" for row in offline), gate_required=len(offline),
                    previous_open=dict(collections.Counter(row["status"] for row in needed)),
-                   release_approved=all(row["status"] == "PASS" for row in offline))
-    write_json(evidence / "RUN_METADATA_143.json", summary)
-    for name, paths in (("PRODUCTION_143.patch", ["install/mods/SmartAbilities", "install/mods/SmartAiming"]),
+                   additional_acceptance_complete=additional_pass, smm_acceptance_complete=smm_pass,
+                   release_approved=additional_pass and smm_pass and all(row["status"] == "PASS" for row in offline))
+    for name, paths in (("PRODUCTION_143.patch", ["install/mods"]),
                         ("HARNESS_143.patch", ["validation/harness"])):
         patch = subprocess.check_output(["git", "-C", str(repo), "diff", PIN, "--", *paths])
         (evidence / name).write_bytes(patch)
 
+    if not summary["release_approved"]:
+        write_json(evidence / "RUN_METADATA_143.json", summary)
+        print(json.dumps({key: value for key, value in summary.items()
+                          if key not in {"unpreserved", "canonical_unresolved"}}, indent=2))
+        return 1
+    deliveries = args.deliveries or out
+    deliveries.mkdir(parents=True, exist_ok=True)
+    version_path = args.candidate / "MODPACK_VERSION.json"
+    version = json.loads(version_path.read_text())
+    version.update(release=version["release"].split(" OFFLINE CANDIDATE")[0],
+                   release_pass=True, release_gate="APPROVED",
+                   verification_scope="Paired B18 acceptance and additional native witnesses.")
+    write_json(version_path, version)
+    write_manifest(args.candidate)
+    verify_manifest(args.candidate)
+    if sha(source_inventory(args.candidate).encode()) != identity["source_sha256"]:
+        raise ValueError("Production bytes changed after acceptance")
+    installer_name, validation_name = INSTALLER + ".zip", VALIDATION + ".zip"
+    if any((deliveries / name).exists() for name in (installer_name, validation_name)):
+        raise ValueError("A delivery archive already exists")
+    installer = out / installer_name
+    identity["archive_sha256"] = archive_tree(args.candidate, installer, INSTALLER)
     packaging = out / "validation-b18"
     shutil.copytree(evidence, packaging, ignore=shutil.ignore_patterns("*.zip", "artifacts"))
+    write_json(packaging / "candidate_identity.json", identity)
+    write_json(packaging / "RUN_METADATA_143.json", summary)
     shutil.copytree(suite_root / "harness", packaging / "harness", ignore=shutil.ignore_patterns("__pycache__"))
-    for name in ("validate.py", "finalize_installer18.py", "package_validation18.py", "RUN_OFFLINE.md", "NON_SECONDARY_SLOT_PROOF_143.json"):
+    for name in ("validate.py", "finalize_installer18.py", "package_validation18.py", "final_acceptance18.py",
+                 "RUN_OFFLINE.md", "NON_SECONDARY_SLOT_PROOF_143.json"):
         shutil.copy2(suite_root / name, packaging)
     (packaging / "MANIFEST_SHA256.txt").write_text("".join(
         f"{sha(path.read_bytes())}  {name}\n" for name, path in sorted(files(packaging).items())
     ), encoding="utf-8")
     verify_manifest(packaging, "MANIFEST_SHA256.txt")
-    archive = (args.deliveries or out) / (VALIDATION + ".zip")
-    print(f"{archive} {archive_tree(packaging, archive)}")
-    print(json.dumps({key: value for key, value in summary.items() if key not in {"unpreserved", "canonical_unresolved"}}, indent=2))
+    archive = out / validation_name
+    digest = archive_tree(packaging, archive)
+    shutil.move(installer, deliveries / installer_name)
+    shutil.move(archive, deliveries / validation_name)
+    write_json(evidence / "candidate_identity.json", identity)
+    write_json(evidence / "RUN_METADATA_143.json", summary)
+    print(f"{deliveries / validation_name} {digest}")
+    return 0
 
 
 if __name__ == "__main__":
-    main()
+    raise SystemExit(main())
