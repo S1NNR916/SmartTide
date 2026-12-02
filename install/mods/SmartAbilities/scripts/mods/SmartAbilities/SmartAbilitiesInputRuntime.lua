@@ -176,6 +176,12 @@ function M.bind(d)
                     and native_component_field(component25,"action_context_id")==aim.context
                     and native_component_field(placement,"aiming_place")==true
                     and native_component_field(placement,"can_place")==true
+            elseif tx.def.kind=="item_missile" and item_input25=="shoot_charge_released" then
+                local charge=tx._sa_missile_charge18
+                exact=charge~=nil and charge.blast_context~=nil and charge.blast_start~=nil
+                    and native_component_field(component25,"current_action_name")=="action_shoot_hip_blast"
+                    and native_component_field(component25,"start_t")==charge.blast_start
+                    and native_component_field(component25,"action_context_id")==charge.blast_context
             end
             local admitted25=exact and finite(commit_fixed24) and current_template25==tx.def.weapon
                 and call(weapon25,"action_input_is_currently_valid","weapon_action",
@@ -226,6 +232,13 @@ function M.bind(d)
         if native_stamp24 then tx._sa_native_stamp24=native_stamp24 end
         if shield_release18 then
             tx._sa_shield_release18={fixed=commit_fixed24,context=tx._sa_shield_aim18.context}
+        end
+        if tx.def.kind=="item_missile" then
+            if item_input25=="shoot_charge" then
+                tx._sa_missile_charge18={fixed=commit_fixed24,context=ws.action_context_id146}
+            elseif item_input25=="shoot_charge_released" then
+                tx._sa_missile_charge18.release_fixed=commit_fixed24
+            end
         end
         if tx.def.throwable then
             if staged[activation24]==true and bridge_detail24 then

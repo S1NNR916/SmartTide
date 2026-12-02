@@ -3055,6 +3055,31 @@ function M.install(mod, h)
         end
         return tx._sa_shield_place_seen18==true and resource_spent==true
     end
+    local function missile_stage18(tx,ctx,ws,fixed)
+        local request=tx._sa_missile_charge18
+        if not request or not own_weapon(ws,tx.def) or ws.slot~="slot_grenade_ability"
+            or not finite(fixed) or not finite(ws.action_start_t) or not finite(ws.action_context_id146)
+            or ws.action_start_t<request.fixed-.000001 or ws.action_start_t>fixed+.000001 then return end
+        local context,start=ws.action_context_id146,ws.action_start_t
+        local action=comp(ctx.unit,"weapon_action")
+        if ws.action_name=="action_charge_direct" and context~=request.context then
+            if not request.charge_context and native_component_field(action,"used_input")=="action_one_pressed" then
+                request.charge_context,request.charge_start=context,start
+            end
+        elseif ws.action_name=="action_shoot_hip_blast" and request.charge_context
+            and context~=request.charge_context and start>=request.charge_start
+            and native_component_field(action,"previous_action_name")=="action_charge_direct" then
+            if not request.blast_context then request.blast_context,request.blast_start=context,start end
+            if request.blast_context==context and request.blast_start==start then return "blast" end
+        elseif ws.action_name=="action_shoot_hip" and request.release_fixed
+            and context~=request.blast_context and start>=request.release_fixed-.000001
+            and native_component_field(action,"previous_action_name")=="action_shoot_hip_blast" then
+            local shoot=comp(ctx.unit,"action_shoot")
+            local count=native_component_field(shoot,"num_shots_fired")
+            local fire=native_component_field(shoot,"fire_last_t")
+            if finite(count) and count>0 and finite(fire) and fire>=start and fire<=fixed+.000001 then return "shot" end
+        end
+    end
     -- Retain the exact owned throw or placement hold until the native cancel
     -- or the player's equipment transition actually ends that aim action.
     local function grenade_cancel25(tx,out,s,ctx,ws,cache,lookup,index,now,attack,block)
@@ -3232,6 +3257,7 @@ function M.install(mod, h)
         shield_aim_owned18 = shield_aim_owned18,
         shield_placement18 = shield_placement18,
         shield_release_observed18 = shield_release_observed18,
+        missile_stage18 = missile_stage18,
     }
 
     function mod._sa_parse_input(cache, lookup, index, now, ctx, ws)
@@ -3921,6 +3947,7 @@ function M.install(mod, h)
             and finite(aim_required) and elapsed >= aim_required
         local shield_aim_owned = tx.def.kind=="item_shield"
             and parse_helpers18.shield_aim_owned18(tx,ws,fixed_now)
+        local missile_stage=tx.def.kind=="item_missile" and parse_helpers18.missile_stage18(tx,ctx,ws,fixed_now)
         local throwing = own and ws.action_name == (tx.throw_mode == "overhand"
             and "action_throw_grenade" or "action_underhand_throw_grenade")
         -- The local native action must start AFTER this transaction's release;
@@ -4031,7 +4058,7 @@ function M.install(mod, h)
             or tx.def.kind == "item_assail" and own and (tostring(ws.action_name):find("action_rapid", 1, true) ~= nil) and fire_ready
             or tx.def.kind == "item_brain" and own and ws.action_name == "action_use_power" and fire_ready
             or tx.def.kind == "item_chain" and own and (not s.psyker or fire_ready) and (ws.action_name == "action_spread_charged" or tx.strategy=="smite_light" and ws.action_name=="action_spread")
-            or tx.def.kind == "item_missile" and own and ws.action_name == "action_shoot_hip" and fire_ready
+            or missile_stage=="shot"
             or tx.def.quick and own and tostring(ws.action_name):find("throw", 1, true) ~= nil
             or tx.def.kind == "item_inject" and own and ws.action_name == "action_use_self" and fire_ready
             -- G quick items animate on the currently wielded weapon (not an
@@ -4098,8 +4125,7 @@ function M.install(mod, h)
                 or tx.def.kind == "item_chain" or tx.def.kind == "item_missile"),
             item_charge_ready = own and ws.action_name == "action_charge"
                 and (next_native_input("shoot_heavy_hold","action_one_pressed")==true),
-            item_blast_ready = tx.def.kind == "item_missile" and own
-                and ws.action_name == "action_shoot_hip_blast"
+            item_blast_ready = missile_stage=="blast"
                 and next_native_input("shoot_charge_released","action_one_hold")==true,
             throw_observed = fresh_throw==true, throw_release_legal=throw_release_legal,
             native_action_start_t=ws.action_start_t,

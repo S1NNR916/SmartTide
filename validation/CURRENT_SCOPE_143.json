@@ -408,7 +408,9 @@
       "ability": "broker_missile_launcher",
       "class": "broker",
       "slot": "grenade_ability",
-      "mechanism": "item_missile"
+      "mechanism": "item_missile",
+      "implementation": "NATIVE_RELEASE_CORRELATION_IMPLEMENTED",
+      "acceptance": "PENDING_VALIDATION"
     }
   ],
   "staff": [
@@ -496,7 +498,11 @@
     "status": "DEVELOPMENT_CANDIDATE",
     "validation_authorized": false,
     "automatic_validation": "DISABLED",
-    "grenade_aim_and_release": "IMPLEMENTED_AWAITING_VALIDATION"
+    "grenade_aim_and_release": "IMPLEMENTED_NOT_EXECUTED",
+    "physical_weapon_camera_handoff": "IMPLEMENTED_NOT_EXECUTED",
+    "ranged_primary_ownership": "IMPLEMENTED_NOT_EXECUTED",
+    "melee_finish_guard_preference": "IMPLEMENTED_NOT_EXECUTED",
+    "release_cleanup": "PENDING_FUNCTIONAL_COMPLETION"
   },
   "runtime": [
     {

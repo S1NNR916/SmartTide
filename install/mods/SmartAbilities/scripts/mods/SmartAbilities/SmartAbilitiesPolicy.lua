@@ -2106,8 +2106,8 @@ local function step(tx, o)
                     and "launcher-resource-changed-shot-unverified"
                     or "launcher-projectile-unconfirmed", o.own_weapon)
             end
-            out.inputs.action_one_hold = false
-            out.owns = true
+            -- The release edge was committed on the owned backblast frame.
+            -- Observe subsequent native work without replaying that edge.
             return out
         end
         if not o.own_weapon or not o.safe_peril or o.item_fire_observed
