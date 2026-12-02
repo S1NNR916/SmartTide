@@ -536,6 +536,55 @@ class NativeBranchProofVerifier:
                 'an auto-fire interval. Neither the named single-shot rate nor the empty native '
                 'handling fallback has one.', {path: self.native_sha(path) for path in required})
 
+    def gauntlet_projectile_cadence18(self, graph, template, field):
+        if template != 'ogryn_gauntlet_p1_m1' or field not in {'native_auto', 'native_burst'}:
+            return None, {}
+        if graph['classification'] != 'PLAYER_RANGED' or graph['slot'] != 'slot_secondary':
+            return None, {}
+        ordinary = {name: action for name, action in graph['actions'].items() if not action['base_ability_or_wield']}
+        passive = {'ranged_wield', 'wield', 'unwield', 'aim', 'unaim', 'reload_state',
+                   'windup', 'sweep', 'melee_explosive', 'inspect', 'inspect_3p'}
+        fire = {name: action for name, action in ordinary.items() if action['kind'] not in passive}
+        if set(fire) != {'action_shoot_zoomed'}:
+            return None, {}
+        shot = fire['action_shoot_zoomed']
+        sequence = graph['inputs'].get('zoom_shoot', {}).get('input_sequence')
+        if (shot['kind'] != 'shoot_projectile' or shot.get('start_input') != 'zoom_shoot'
+                or shot.get('weapon_handling_template') or shot.get('fire_rate') is not None
+                or not shot.get('handling_resolved') or shot.get('multi_fire_mode') not in (None, 'single')
+                or 'fire_configuration' not in shot['keys']
+                or {'fire_configurations', 'fire_special_configuration', 'fire_special_configurations'} & set(shot['keys'])
+                or sequence != {'1': {'input': 'action_one_pressed', 'value': True}}):
+            return None, {}
+        base = 'scripts/extension_systems/weapon/'
+        required = {
+            'scripts/utilities/action/action_handler.lua': (
+                'tweak_component.weapon_handling_template_name = action_settings.weapon_handling_template or "none"',
+            ),
+            base + 'player_unit_weapon_extension.lua': (
+                'if template_name == "none" then\n\t\treturn\n\tend',
+            ),
+            base + 'actions/action_shoot.lua': (
+                'local fire_rate = weapon_handling_template.fire_rate or EMPTY_TABLE',
+                'elseif auto_fire_time then\n\t\treturn "waiting_to_shoot"\n\telse\n\t\treturn "shot"',
+            ),
+            base + 'actions/action_shoot_projectile.lua': (
+                'class("ActionShootProjectile", "ActionShoot")',
+            ),
+        }
+        for path, fragments in required.items():
+            native = self.native_bytes(path).decode('utf-8-sig')
+            if not all(fragment in native for fragment in fragments):
+                return None, {}
+            if path.endswith('action_shoot_projectile.lua') and re.search(
+                    r'ActionShootProjectile\.(?:fixed_update|_next_fire_state|_fire_rate_settings)\s*=', native):
+                return None, {}
+        return ('Ordinary Gauntlet fire has one ADS projectile action with a separate physical press. '
+                'The pinned projectile action inherits the ActionShoot terminal scheduler, and '
+                'the native empty handling rate supplies no automatic or burst interval. '
+                'The melee explosive special is a different action mechanism.',
+                {path: self.native_sha(path) for path in required})
+
     def proof(self,template,field):
         g=self.graph(template);reason=source_branch_fact(g,field,self.native_bytes(g['source']).decode('utf-8-sig'))
         additional={}
@@ -543,6 +592,7 @@ class NativeBranchProofVerifier:
         if not reason:reason,additional=self.hitscan_cadence_absence18(g,field)
         if not reason:reason=self.specialized_cadence_absence18(g,field)
         if not reason:reason,additional=self.pellet_cadence_absence18(g,field)
+        if not reason:reason,additional=self.gauntlet_projectile_cadence18(g,template,field)
         if not reason:return None
         if reason.startswith('Native graph has no persistent special class or state-writing action;') and re.search(r'\bactivate_special\b',self.native_bytes('scripts/extension_systems/weapon/actions/action_sweep.lua').decode('utf-8-sig')):return None
         scope='ordinary_native_melee' if g['slot']=='slot_primary' else 'ordinary_native_secondary'

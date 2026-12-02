@@ -230,9 +230,15 @@ def run_full(args, baseline, candidate, native, temp, out):
     jit_log = out / "luajit_compile.log"
     results = {"luajit": dict(status=compile_luajit(isolated, args.luajit, jit_log),
                                path=jit_log.name, sha256=sha(jit_log.read_bytes()))}
+    stage_report = out / "FINAL_ACCEPTANCE_143.json"
+    if results["luajit"]["status"] != "PASS":
+        results.update({case: {"status": "NOT_ATTEMPTED", "group": group, "blocked_by": "luajit"}
+                        for group, cases in witnesses.items() for case in cases})
+        write_json(stage_report, {**candidate_meta, "cases": results})
+        print(f"Full-mode prerequisites unresolved. See {jit_log}", flush=True)
+        return 1
     results.update(witness_rows(witnesses, ("dmf", "runtime", "memory"), manifest, candidate_meta,
                                 out / "native_witnesses"))
-    stage_report = out / "FINAL_ACCEPTANCE_143.json"
     write_json(stage_report, {**candidate_meta, "cases": results})
     runner.LAUNCHER = launcher(temp, args.launcher)
     syntax(isolated, out / "syntax.log")
@@ -243,7 +249,7 @@ def run_full(args, baseline, candidate, native, temp, out):
     required = ranged.inventory(HERE / "REMAINING_MATRIX_SCOPE_143.csv")
     proofs = json.loads((HERE / "proof17/NATIVE_BRANCH_ABSENCE_143.json").read_text())
     ranged.run(required, isolated, native, out / "ranged", args.jobs, repo=REPO, native_ref=PIN, prior_proofs=proofs)
-    results.update(witness_rows(witnesses, ("melee_quality", "defense_offense", "manual_melee"),
+    results.update(witness_rows(witnesses, ("melee_quality", "defense_offense", "manual_melee", "decision_quality"),
                                 manifest, candidate_meta, out / "native_witnesses"))
     write_json(stage_report, {**candidate_meta, "cases": results})
     paired.benchmark(install, native, meta, out / "benchmarks", 140)
