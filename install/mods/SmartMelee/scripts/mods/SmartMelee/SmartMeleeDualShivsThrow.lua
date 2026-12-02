@@ -7,6 +7,7 @@ return function(shared)
     if setfenv then setfenv(1, shared) end
     local Rules = mod:io_dofile("SmartMelee/scripts/mods/SmartMelee/SmartMeleeShivsThrowRules")
     assert(type(Rules) == "table" and type(Rules.camera_policy) == "function", "Shivs throw rules unavailable")
+    local FixedFrame=require("scripts/utilities/fixed_frame")
     local CFG_SHIVS = {
         SCAN = 0.13, MAX_ENEMIES = 88, MAX_LOS_PROBES = 2,
         AIM_TIMEOUT = 0.24, READY_TIMEOUT = 0.24, ACK_TIMEOUT = 0.30,
@@ -36,7 +37,7 @@ return function(shared)
         if not action or action.kind ~= "weapon_throw" or action.start_input ~= "special_action"
             or not tweak or tonumber(tweak.num_charges_to_consume_on_activation) ~= 1 then return nil end
         local ok, count = pcall(function() return ws.slot_component.num_special_charges end)
-        if not ok or type(count) ~= "number" or count < 1 then return nil end
+        if not ok or type(count) ~= "number" or count~=count or count < 1 or count==math.huge then return nil end
         return action, count
     end
     local function safe_chain(ws, now)
@@ -84,7 +85,27 @@ return function(shared)
     end
     local function same_weapon(tx, ctx, ws)
         return tx and ctx and tx.player_unit == ctx.unit
-            and ws and ws.slot == "slot_primary" and ws.template_name == tx.weapon
+            and ws and ws.slot == "slot_primary" and ws.template==tx.template
+            and ws.clock_generation==tx.clock and ws.action_simulation_generation==tx.simulation
+            and (mod._intent_epoch or 0)==tx.epoch
+    end
+    local function shot_state(unit)
+        local extension=ScriptUnit.has_extension(unit,"unit_data_system")
+        local shooting=extension and extension:read_component("shooting_status")
+        return shooting and shooting.num_shots,shooting and shooting.shooting_end_time
+    end
+    local function throw_context(tx,ws)
+        return ws.action_name=="action_special_throw" and ws.action_used_input146=="weapon_extra_pressed"
+            and type(ws.action_context_id146)=="number" and ws.action_context_id146~=tx.before_context
+            and type(ws.action_start_t)=="number" and ws.action_start_t>=tx.fixed_press-.000001
+            and ws.action_start_t<=FixedFrame.get_latest_fixed_time()+.000001
+    end
+    local function release_observed(tx,ws)
+        if ws.action_context_id146~=tx.throw_context or ws.action_start_t~=tx.throw_start
+            or ws.action_name~="action_special_throw" then return false end
+        local count,t=shot_state(tx.player_unit)
+        return count==tx.shots_before+1 and type(t)=="number" and t>=tx.throw_start
+            and t<=FixedFrame.get_latest_fixed_time()+.000001
     end
     local function mark_cooldown(now, seconds)
         mod._shivs_next_t = math.max(tonumber(mod._shivs_next_t) or 0, now + (seconds or Rules.COOLDOWN))
@@ -243,14 +264,22 @@ return function(shared)
                         mod._shivs_cancel("charge-lost", false, now)
                         return false
                     end
-                    local ok = lookup.weapon_extra_pressed
-                        and _cache_set(cache, lookup, "weapon_extra_pressed", index, true) == true
+                    local fixed=FixedFrame.get_latest_fixed_time()
+                    local weapon=ScriptUnit.has_extension(ctx.unit,"weapon_system")
+                    local shots=shot_state(ctx.unit)
+                    local legal=weapon and type(weapon.action_input_is_currently_valid)=="function"
+                        and type(fixed)=="number" and type(shots)=="number"
+                        and type(ws.action_context_id146)=="number"
+                        and weapon:action_input_is_currently_valid("weapon_action","special_action","weapon_extra_pressed",fixed)==true
+                    local ok = legal and lookup.weapon_extra_pressed
+                        and _cache_set(cache,lookup,"weapon_extra_pressed",index,true)==true
                     if not ok then
                         mod._shivs_cancel("input-not-writable", false, now)
                         return false
                     end
                     if lookup.weapon_extra_hold then _cache_set(cache, lookup, "weapon_extra_hold", index, false) end
                     suppress_lmb(cache, lookup, index)
+                    tx.fixed_press,tx.before_context,tx.shots_before,tx.charges_before=fixed,ws.action_context_id146,shots,charges
                     tx.stage, tx.injected_t = "await_ack", now
                     _mark_injection("smart-melee-dual-shivs-throw")
                     mod:info("SMARTMELEE SHIVS throw requested weapon=%s angle=%.2f restore=%s charges=%d",
@@ -262,9 +291,10 @@ return function(shared)
                 return true
             end
             if tx.stage == "await_ack" then
-                if ws.action_name == "action_special_throw" then
+                local charges=ws.slot_component and ws.slot_component.num_special_charges
+                if throw_context(tx,ws) and type(charges)=="number" and charges<tx.charges_before then
                     tx.stage, tx.ack_t = "await_fire", now
-                    tx.release_delay = Rules.release_after(tx.fire_time, ws.time_scale)
+                    tx.throw_context,tx.throw_start=ws.action_context_id146,ws.action_start_t
                 elseif now > tx.injected_t + CFG_SHIVS.ACK_TIMEOUT then
                     mod._shivs_cancel("native-no-ack", false, now)
                     return false
@@ -273,21 +303,21 @@ return function(shared)
                 return true
             end
             if tx.stage == "await_fire" then
-                if ws.action_name ~= "action_special_throw" then
+                if ws.action_name~="action_special_throw" or ws.action_context_id146~=tx.throw_context
+                    or ws.action_start_t~=tx.throw_start then
                     mod._shivs_cancel("native-action-interrupted", false, now)
                     return false
                 end
-                if now >= tx.ack_t + tx.release_delay then
+                if release_observed(tx,ws) then
                     mark_cooldown(now)
                     if tx.restore then
                         tx.stage, tx.restore_t = "restore", now
                     else
                         mod._shivs_tx = nil
                     end
-                    return true
+                    return tx.stage=="restore"
                 end
-                suppress_lmb(cache, lookup, index)
-                return true
+                return false
             end
             mod._shivs_cancel("unexpected-stage", false, now)
             return false
@@ -306,9 +336,10 @@ return function(shared)
         mod._shivs_tx = {
             stage = "requested", began_t = now, seq = look_seq(),
             player_unit = ctx.unit, weapon = ws.template_name, target = picked.unit,
+            template=ws.template,clock=ws.clock_generation,simulation=ws.action_simulation_generation,
+            epoch=mod._intent_epoch or 0,active_daemonhost=picked.active_daemonhost,
             yaw = picked.yaw, pitch = picked.pitch, angle = picked.angle,
             distance = picked.distance, restore = picked.restore,
-            fire_time = tonumber(action.fire_time) or Rules.FIRE_TIME,
             tags = picked.tags,
         }
         -- A single short input reservation, then native special; no independent input hook.
@@ -400,11 +431,12 @@ return function(shared)
         end
         if tx.stage == "await_ack" and now > tx.injected_t + CFG_SHIVS.ACK_TIMEOUT then
             mod._shivs_cancel("ack-timeout", false, now)
-        elseif tx.stage == "await_fire" and now >= tx.ack_t + tx.release_delay then
-            if not ws or ws.action_name ~= "action_special_throw" then
+        elseif tx.stage == "await_fire" then
+            if not ws or ws.action_name~="action_special_throw" or ws.action_context_id146~=tx.throw_context then
                 mod._shivs_cancel("native-interrupted-before-fire", false, now)
                 return
             end
+            if not release_observed(tx,ws) then return end
             mark_cooldown(now)
             if tx.restore then
                 tx.stage, tx.restore_t = "restore", now

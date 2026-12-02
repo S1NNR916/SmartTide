@@ -336,7 +336,7 @@ return function(shared)
                         player_unit, nil, nil, target_index)
                     local raw_result=damage
                     damage = ok_damage and tonumber(damage) or nil
-                    if damage and damage > 0 then
+                    if damage and damage>=0 and damage<math.huge then
                         total, counted = total + damage, counted + 1
                         single_profile22=dp.name
                     elseif not failure_reason then
@@ -358,7 +358,11 @@ return function(shared)
             end
         end
         candidate.damage_source_profile22=counted==1 and single_profile22 or nil
-        if counted>0 then
+        if total==0 and counted==#profiles then
+            candidate.native_zero_damage18=true
+            return _damage_unavailable122("native_damage_nonpositive",wp,action,"exact-zero")
+        end
+        if total>0 and counted>0 then
             local telemetry=mod._damage_reasons122
             if telemetry then telemetry.success=(telemetry.success or 0)+1 end
             return total
@@ -681,6 +685,7 @@ return function(shared)
         end
         local damage
         candidate.damage_source_profile22=nil
+        candidate.native_zero_damage18=nil
         if wp and wp.pellet then
             if mod._v45_pellet_damage then
                 damage = mod._v45_pellet_damage(player_unit,target_unit,breed,candidate,wp)

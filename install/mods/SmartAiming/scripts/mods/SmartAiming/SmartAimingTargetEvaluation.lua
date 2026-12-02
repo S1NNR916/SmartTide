@@ -59,6 +59,13 @@ return function(shared)
         end
         if candidate.smart_melee and current.smart_melee then
             local a,b=tonumber(candidate.root_distance_next8),tonumber(current.root_distance_next8)
+            local retained=mod._target
+            if a and b and math.abs(a-b)<=.30 and retained and retained.smart_melee
+                and candidate.melee_contact24==true and current.melee_contact24==true
+                and candidate.template_name==retained.template_name and current.template_name==retained.template_name
+                and candidate.unit~=current.unit and (candidate.unit==retained.unit or current.unit==retained.unit) then
+                return candidate.unit==retained.unit
+            end
             if a and b and math.abs(a-b)>.12 then return a<b end
         end
         if candidate.smart_melee and current.smart_melee
@@ -1432,7 +1439,9 @@ return function(shared)
                 threats=core and core._active and core._threat_cache,
                 health=_forecast_health49 or _current_health,damage=function(p)
                     local opt=p._damage_options
-                    return opt and _damage_cache_estimate(player_unit,p.unit,opt.breed,p,wp)
+                    if not opt then return nil end
+                    local damage=_damage_cache_estimate(player_unit,p.unit,opt.breed,p,wp)
+                    return damage or p.native_zero_damage18==true and 0 or nil
                 end})
         end
 
