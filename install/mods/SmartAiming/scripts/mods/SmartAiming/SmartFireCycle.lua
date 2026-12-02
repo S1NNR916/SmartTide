@@ -918,9 +918,9 @@ end
 -- Nine deterministic footprint probes approximate target coverage at the native
 -- shell cone/distance. They NEVER call the game's random spread generator.
 -- Estimate is only for aim selection; lethal suppression uses completed salvo data.
-function M.footprint(shell,cast,damage,armor)
+function M.footprint(shell,cast,damage,armor,pitch_override)
     if type(shell)~='table' or not finite(shell.num_pellets) then return nil end
-    local yaw,pitch=tonumber(shell.spread_yaw),tonumber(shell.spread_pitch)
+    local yaw,pitch=tonumber(shell.spread_yaw),pitch_override or tonumber(shell.spread_pitch)
     if not yaw or not pitch then return nil end
     local pattern={{0,0},{.5,0},{-.5,0},{0,.5},{0,-.5},{.71,.71},{-.71,.71},{.71,-.71},{-.71,-.71}}
     local hits,zones=0,{}

@@ -19,6 +19,17 @@ local function impact_of(mode)
     local projectile=c.projectile
     return (type(scan)=='table' and scan) or (type(projectile)=='table' and projectile) or nil
 end
+function M.horizontal_pellet_pitch(shell)
+    if type(shell)~='table' then return nil end
+    local n,circles,scatter=shell.num_pellets,shell.num_spread_circles,shell.scatter_range
+    local pitch=shell.spread_pitch
+    if shell.bullseye~=true or shell.no_random_roll~=true or shell.roll_offset~=.25
+        or not finite(n) or not finite(circles) or circles<1 or n~=2*circles+1 or shell.spread_yaw~=pitch
+        or not finite(pitch) or pitch<=0 or pitch>35 or not finite(scatter) or scatter<0 or scatter>=.25 then return nil end
+    -- Spread.target_style_spread advances half a roll per pellet here. The
+    -- quarter-roll offset places them on the horizontal line, with roll jitter.
+    return max(.0001,math.asin(math.sin(pitch*math.pi/180)*math.sin(2*math.pi*scatter)))
+end
 local function native_profile(wp)
     local mode=wp.mode
     if type(mode)~='table' then return nil end
@@ -31,20 +42,10 @@ local function native_profile(wp)
         -- never becomes an invented multi-target cone.
         if not finite(n) or n<=1 or n>128 or not finite(yaw) or not finite(pitch)
            or yaw<=0 or pitch<=0 or yaw>35 or pitch>35 then return nil end
-        local yaw_angle,pitch_angle=yaw*math.pi/180,pitch*math.pi/180
-        local circles,scatter=s.num_spread_circles,s.scatter_range
-        local horizontal=s.bullseye==true and s.no_random_roll==true and s.roll_offset==.25
-            and finite(circles) and n==2*circles+1 and yaw==pitch
-            and finite(scatter) and scatter>=0 and scatter<.25
-        if horizontal then
-            -- Spread.target_style_spread advances half a roll per pellet here.
-            -- The quarter-roll offset places those pellets on the horizontal line.
-            -- Native scatter jitters the roll despite the fixed pitch scale.
-            pitch_angle=max(.0001,math.asin(math.sin(pitch_angle)*math.sin(2*math.pi*scatter)))
-        end
-        return {kind='pellets',shell=s,angle_yaw=yaw_angle,angle_pitch=pitch_angle,
-            reach=finite(s.range) and s.range or nil,horizontal=horizontal,
-            minimum=2,limit=12,evidence=horizontal and 'native-horizontal-shotshell-envelope'
+        local horizontal_pitch=M.horizontal_pellet_pitch(s)
+        return {kind='pellets',shell=s,angle_yaw=yaw*math.pi/180,angle_pitch=horizontal_pitch or pitch*math.pi/180,
+            reach=finite(s.range) and s.range or nil,horizontal=horizontal_pitch~=nil,
+            minimum=2,limit=12,evidence=horizontal_pitch and 'native-horizontal-shotshell-envelope'
                 or 'native-current-shotshell-footprint'}
     end
     local name=tostring(wp.template_name or '')

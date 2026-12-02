@@ -721,6 +721,8 @@ return function(shared)
         local right=_normalize(Vector3.cross(forward,Vector3(0,0,1)))
         if not right then return nil end
         local up=Vector3.cross(right,forward)
+        local aoe=mod._aoe116
+        local horizontal_pitch=aoe and aoe.horizontal_pellet_pitch and aoe.horizontal_pellet_pitch(wp.mode.shotshell)
         mod._v45_footprint_rays=(mod._v45_footprint_rays or 0)+cycle.FOOTPRINT_RAYS
         local damage,coverage=cycle.footprint(wp.mode.shotshell,function(yaw,pitch)
             local direction=_normalize(forward+right*math.tan(yaw*RAD)+up*math.tan(pitch*RAD))
@@ -730,7 +732,7 @@ return function(shared)
             return _estimate_noncrit_damage(player,target,breed,
                 {hit_zone=zone,armor_type=_armor_type(target,breed,zone,"ranged"),distance=dist,
                  power_scale=scale,damage_profile=dp},wp)
-        end,_armor_type(target,breed,nil,"ranged"))
+        end,_armor_type(target,breed,nil,"ranged"),horizontal_pitch and horizontal_pitch/RAD)
         candidate.shell_coverage=coverage
         return damage
     end

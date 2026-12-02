@@ -21,21 +21,22 @@ Branch `smartfamily-143-b18`. `MODE=DEVELOPMENT`, `VALIDATION_AUTHORIZED=NO`, st
 
 ## Production diff against the prior B18 checkpoint
 
-The production diff contains 20 files, 611 additions and 165 removals. Runner, harness, evidence, inventory and documentation use separate Git diffs.
+The production diff contains 21 files, 617 additions and 168 removals. Runner, harness, evidence, inventory and documentation use separate Git diffs.
 
 | Production file | Added | Removed |
 | --- | ---: | ---: |
 | SmartAbilitiesActionCoordinator.lua | 101 | 37 |
 | SmartAbilitiesPolicy.lua | 36 | 3 |
 | SmartAimingConfigurationAndContext.lua | 3 | 0 |
-| SmartAimingDamageAndWeakspots.lua | 7 | 2 |
+| SmartAimingDamageAndWeakspots.lua | 10 | 3 |
 | SmartAimingRuntimeAndLifecycle.lua | 72 | 10 |
 | SmartAimingSpread.lua | 8 | 0 |
 | SmartAimingTargetEvaluation.lua | 48 | 3 |
 | SmartAimingTargetUtility.lua | 49 | 12 |
 | SmartAimingTriggerAndLedger.lua | 3 | 0 |
 | SmartAimingZonePolicy.lua | 11 | 5 |
-| SmartAoEValue.lua | 40 | 26 |
+| SmartAoEValue.lua | 41 | 26 |
+| SmartFireCycle.lua | 2 | 2 |
 | SmartMeleeActivationPolicy.lua | 25 | 24 |
 | SmartMeleeAttackExecutor.lua | 7 | 2 |
 | SmartMeleeCombatPlanner.lua | 13 | 3 |
