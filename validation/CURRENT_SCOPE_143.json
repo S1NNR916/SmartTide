@@ -504,12 +504,12 @@
     },
     {
       "requirement": "splash_stale_owner_unregister_preserves_active_callbacks",
-      "implementation": "IMPLEMENTED_IMPORTED",
+      "implementation": "IMPLEMENTED",
       "acceptance": "PENDING_VALIDATION"
     },
     {
       "requirement": "title_normal_late_and_focus_resume_without_duplicate_or_auth_retries",
-      "implementation": "PENDING_IMPLEMENTATION",
+      "implementation": "IMPLEMENTED",
       "acceptance": "PENDING_VALIDATION"
     },
     {
