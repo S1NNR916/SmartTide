@@ -474,12 +474,75 @@ class NativeBranchProofVerifier:
                 'chain roots use their own action dispatch where present. Configured ActionShoot fire rates '
                 'resolve to ' + ', '.join(sorted(possible)) + '; requested firing cadence is absent.')
 
+    def pellet_cadence_absence18(self, graph, field):
+        if field not in {'native_auto', 'native_burst'} or graph['classification'] != 'PLAYER_RANGED':
+            return None, {}
+        if graph.get('special_class') or graph.get('special_tweak_data'):
+            return None, {}
+        actions = [action for action in graph['actions'].values() if not action['base_ability_or_wield']]
+        allowed = {'shoot_pellets', 'aim', 'unaim', 'wield', 'ranged_wield', 'unwield',
+                   'inspect', 'inspect_3p', 'reload_state', 'sweep', 'windup'}
+        if not {action['kind'] for action in actions} <= allowed:
+            return None, {}
+        emissions = [action for action in actions if action['kind'] == 'shoot_pellets']
+        conditional = [graph['conditional']]
+        for action in actions:
+            conditional.extend([action.get('conditional_state_to_action_input', {}),
+                                action.get('running_action_state_to_action_input', {})])
+        if not emissions or any(route.get('input_name') != 'reload'
+                                for routes in conditional for route in routes.values()):
+            return None, {}
+        for action in emissions:
+            key = action.get('start_input')
+            sequence = graph['inputs'].get(key, {}).get('input_sequence', {})
+            if sequence != {'1': {'input': 'action_one_pressed', 'value': True}}:
+                return None, {}
+            if action.get('multi_fire_mode') not in (None, 'single') or not action.get('handling_resolved'):
+                return None, {}
+            rate = action.get('fire_rate')
+            if rate is None and not action.get('weapon_handling_template'):
+                continue
+            if actionshoot_cadence(action) != 'native_single' or rate.get('auto_fire_time') is not None:
+                return None, {}
+
+        base = 'scripts/extension_systems/weapon/'
+        required = {
+            'scripts/utilities/action/action_handler.lua': (
+                'tweak_component.weapon_handling_template_name = action_settings.weapon_handling_template or "none"',
+            ),
+            base + 'player_unit_weapon_extension.lua': (
+                'PlayerUnitWeaponExtension.weapon_handling_template = function (self)\n'
+                '\tlocal template_name = self._weapon_tweak_templates_component.weapon_handling_template_name\n\n'
+                '\tif template_name == "none" then\n\t\treturn\n\tend',
+            ),
+            base + 'actions/action_shoot.lua': (
+                'local weapon_handling_template = self._weapon_extension:weapon_handling_template() or EMPTY_TABLE',
+                'local fire_rate = weapon_handling_template.fire_rate or EMPTY_TABLE',
+            ),
+            base + 'actions/action_shoot_pellets.lua': (
+                'class("ActionShootPellets", "ActionShoot")',
+                'if num_pellets_fired < num_pellets_total then\n\t\treturn "shooting"',
+                'elseif auto_fire_time then\n\t\treturn "waiting_to_shoot"',
+                'self._weapon_extension:set_wielded_weapon_weapon_special_active(t, false, "shot_complete")\n\n\t\treturn "shot"',
+                'if special_active and shotshell_special_template then\n\t\tshotshell_template = shotshell_special_template',
+            ),
+        }
+        for path, fragments in required.items():
+            native = self.native_bytes(path).decode('utf-8-sig')
+            if not all(fragment in native for fragment in fragments):
+                return None, {}
+        return ('Ordinary pellet roots require a new primary press. The pinned scheduler processes '
+                'pellets from the selected shell, including the ammo-selected shell, and stops without '
+                'an auto-fire interval. Neither the named single-shot rate nor the empty native '
+                'handling fallback has one.', {path: self.native_sha(path) for path in required})
+
     def proof(self,template,field):
         g=self.graph(template);reason=source_branch_fact(g,field,self.native_bytes(g['source']).decode('utf-8-sig'))
         additional={}
         if not reason:reason,additional=self.direct_special_lane_absence17(g,template,field)
         if not reason:reason,additional=self.hitscan_cadence_absence18(g,field)
         if not reason:reason=self.specialized_cadence_absence18(g,field)
+        if not reason:reason,additional=self.pellet_cadence_absence18(g,field)
         if not reason:return None
         if reason.startswith('Native graph has no persistent special class or state-writing action;') and re.search(r'\bactivate_special\b',self.native_bytes('scripts/extension_systems/weapon/actions/action_sweep.lua').decode('utf-8-sig')):return None
         scope='ordinary_native_melee' if g['slot']=='slot_primary' else 'ordinary_native_secondary'
@@ -528,6 +591,13 @@ def branch_selftest(verifier):
     assert verifier.proof('flamer_p1_m1', 'native_auto') is None
     assert verifier.proof('ogryn_gauntlet_p1_m1', 'native_burst') is None
     checks += 2
+    for template in ('shotgun_p2_m1', 'shotgun_p2_m3'):
+        for field in ('native_auto', 'native_burst'):
+            certificate = verifier.proof(template, field)
+            assert certificate and verifier.verify(certificate, template, field) == certificate
+            checks += 1
+        assert verifier.proof(template, 'native_single') is None
+        checks += 1
     print('BRANCH_PROOF_SELFTEST PASS; checks='+str(checks))
     return checks
 

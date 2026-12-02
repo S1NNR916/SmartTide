@@ -175,3 +175,8 @@
 - Each Staff fires a native primary at 0.785 peril, pays 0.075 and reaches its terminal. The production fallback peril cap now denies another automatic shot at 0.86 with an eligible target. There are no offensive input edges or further emissions in the guarded interval.
 - Physical Quell lowers the meter to zero and reaches its terminal. A separate automatically owned primary pays native peril again and settles with its own ACK. The SmartOverloads integration is outside this focused fallback-cap case.
 - Four resource fields, five dependent matrix field results and one repeated-cycle regression pass. Thirty-three ranged fields remain. [Scoped resources and regressions](evidence_b18/development_staff_resources/).
+
+## Shotgun pellet cadence proof checkpoint
+
+- Four automatic and burst fields for the two double-barrel marks resolve through pinned source. Each ordinary root uses a primary press and a handling definition without repeated fire. The pellet scheduler completes the selected shell, including its ammunition-selected configuration, without scheduling another shot.
+- The scoped certificates include the native handler, weapon handling fallback and pellet scheduler. The gate and 29 branch checks pass. All 254 historical certificates retain their verified identities. Twenty-nine ranged fields remain. [Source-only proof evidence](evidence_b18/development_pellet_cadence/).

@@ -1,0 +1,2348 @@
+{
+  "graphs": {
+    "shotgun_p2_m1": {
+      "actions": {
+        "action_bash": {
+          "allowed_chain_actions": {
+            "reload": {
+              "action_name": "action_reload"
+            },
+            "shoot_pressed": {
+              "action_name": "action_shoot_hip",
+              "chain_time": 0.4
+            },
+            "wield": {
+              "1": {
+                "action_name": "action_unwield"
+              },
+              "2": {
+                "action_name": "grenade_ability_zealot_throwing_knives",
+                "chain_time": 0
+              },
+              "3": {
+                "action_name": "grenade_ability_quick_flash_grenade",
+                "chain_time": 0
+              }
+            },
+            "zoom": {
+              "action_name": "action_zoom",
+              "chain_time": 0.5
+            }
+          },
+          "base_ability_or_wield": false,
+          "handling_resolved": true,
+          "keys": {
+            "abort_sprint": true,
+            "action_movement_curve": true,
+            "allowed_chain_actions": true,
+            "allowed_during_sprint": true,
+            "anim_event": true,
+            "attack_direction_override": true,
+            "crosshair": true,
+            "damage_type": true,
+            "damage_window_end": true,
+            "damage_window_start": true,
+            "first_person_hit_anim": true,
+            "first_person_hit_stop_anim": true,
+            "hit_armor_anim": true,
+            "kind": true,
+            "range_mod": true,
+            "sprint_requires_press_to_interrupt": true,
+            "stop_alternate_fire": true,
+            "sweeps": true,
+            "time_scale_stat_buffs": true,
+            "total_time": true,
+            "uninterruptible": true,
+            "weapon_box": true,
+            "weapon_handling_template": true
+          },
+          "kind": "sweep",
+          "stop_alternate_fire": true,
+          "weapon_handling_template": "time_scale_1_2"
+        },
+        "action_bash_heavy": {
+          "allowed_chain_actions": {
+            "reload": {
+              "action_name": "action_reload",
+              "chain_time": 0.6
+            },
+            "shoot_pressed": {
+              "action_name": "action_shoot_hip",
+              "chain_time": 0.9
+            },
+            "special_action_hold": {
+              "action_name": "action_bash_start",
+              "chain_time": 0.49
+            },
+            "wield": {
+              "1": {
+                "action_name": "action_unwield"
+              },
+              "2": {
+                "action_name": "grenade_ability_zealot_throwing_knives",
+                "chain_time": 0
+              },
+              "3": {
+                "action_name": "grenade_ability_quick_flash_grenade",
+                "chain_time": 0
+              }
+            },
+            "zoom": {
+              "action_name": "action_zoom",
+              "chain_time": 0.8
+            }
+          },
+          "base_ability_or_wield": false,
+          "handling_resolved": true,
+          "keys": {
+            "abort_sprint": true,
+            "action_movement_curve": true,
+            "allowed_chain_actions": true,
+            "allowed_during_sprint": true,
+            "anim_event": true,
+            "attack_direction_override": true,
+            "crosshair": true,
+            "damage_type": true,
+            "damage_window_end": true,
+            "damage_window_start": true,
+            "first_person_hit_stop_anim": true,
+            "hit_armor_anim": true,
+            "kind": true,
+            "range_mod": true,
+            "sprint_requires_press_to_interrupt": true,
+            "stop_alternate_fire": true,
+            "sweeps": true,
+            "time_scale_stat_buffs": true,
+            "total_time": true,
+            "uninterruptible": true,
+            "weapon_box": true,
+            "weapon_handling_template": true
+          },
+          "kind": "sweep",
+          "stop_alternate_fire": true,
+          "weapon_handling_template": "time_scale_1_3"
+        },
+        "action_bash_start": {
+          "allowed_chain_actions": {
+            "shoot_pressed": {
+              "action_name": "action_shoot_hip",
+              "chain_time": 0.275
+            },
+            "special_action_heavy": {
+              "action_name": "action_bash_heavy",
+              "chain_time": 0.35
+            },
+            "special_action_light": {
+              "action_name": "action_bash",
+              "chain_time": 0
+            },
+            "wield": {
+              "1": {
+                "action_name": "action_unwield"
+              },
+              "2": {
+                "action_name": "grenade_ability_zealot_throwing_knives",
+                "chain_time": 0
+              },
+              "3": {
+                "action_name": "grenade_ability_quick_flash_grenade",
+                "chain_time": 0
+              }
+            },
+            "zoom": {
+              "action_name": "action_zoom",
+              "chain_time": 0.15
+            }
+          },
+          "base_ability_or_wield": false,
+          "handling_resolved": true,
+          "keys": {
+            "abort_sprint": true,
+            "action_movement_curve": true,
+            "allowed_chain_actions": true,
+            "allowed_during_sprint": true,
+            "anim_end_event": true,
+            "anim_end_event_condition_func": true,
+            "anim_event": true,
+            "crosshair": true,
+            "kind": true,
+            "prevent_sprint": true,
+            "sprint_requires_press_to_interrupt": true,
+            "start_input": true,
+            "stop_alternate_fire": true,
+            "total_time": true,
+            "uninterruptible": true
+          },
+          "kind": "windup",
+          "start_input": "special_action_hold",
+          "stop_alternate_fire": true
+        },
+        "action_inspect": {
+          "allowed_chain_actions": {
+            "inspect_3p_start": {
+              "action_name": "action_inspect_3p",
+              "chain_time": 0.75
+            }
+          },
+          "base_ability_or_wield": false,
+          "handling_resolved": true,
+          "keys": {
+            "allowed_chain_actions": true,
+            "anim_end_event": true,
+            "anim_event": true,
+            "crosshair": true,
+            "kind": true,
+            "lock_view": true,
+            "skip_3p_anims": true,
+            "start_input": true,
+            "stop_input": true,
+            "total_time": true
+          },
+          "kind": "inspect",
+          "start_input": "inspect_start",
+          "stop_input": "inspect_stop"
+        },
+        "action_inspect_3p": {
+          "allowed_chain_actions": {
+            "inspect_3p_stop": {
+              "action_name": "action_inspect",
+              "chain_time": 1.1
+            }
+          },
+          "base_ability_or_wield": false,
+          "handling_resolved": true,
+          "keys": {
+            "action_movement_curve": true,
+            "action_prevents_jump": true,
+            "allowed_chain_actions": true,
+            "anim_end_event_condition_func": true,
+            "block_first_person_rotation": true,
+            "can_crouch": true,
+            "can_jump": true,
+            "crosshair": true,
+            "force_look": true,
+            "kind": true,
+            "lock_view": true,
+            "skip_3p_anims": true,
+            "stop_input": true,
+            "total_time": true
+          },
+          "kind": "inspect_3p",
+          "stop_input": "inspect_stop"
+        },
+        "action_reload": {
+          "action_condition_func": "@scripts/settings/equipment/weapon_templates/shotguns/shotgun_p2_m1.lua:625:633",
+          "allowed_chain_actions": {
+            "shoot_pressed": {
+              "action_name": "action_shoot_hip",
+              "chain_time": 2.2
+            },
+            "special_action_hold": {
+              "action_name": "action_bash_start",
+              "chain_time": 0.9
+            },
+            "wield": {
+              "1": {
+                "action_name": "action_unwield"
+              },
+              "2": {
+                "action_name": "grenade_ability_zealot_throwing_knives",
+                "chain_time": 0
+              },
+              "3": {
+                "action_name": "grenade_ability_quick_flash_grenade",
+                "chain_time": 0
+              }
+            },
+            "zoom": {
+              "action_name": "action_zoom",
+              "chain_time": 1.9
+            }
+          },
+          "base_ability_or_wield": false,
+          "handling_resolved": true,
+          "keys": {
+            "abort_sprint": true,
+            "action_condition_func": true,
+            "action_movement_curve": true,
+            "allowed_chain_actions": true,
+            "allowed_during_sprint": true,
+            "anim_end_event_condition_func": true,
+            "crosshair": true,
+            "kind": true,
+            "reload_policy": true,
+            "reload_settings": true,
+            "sprint_requires_press_to_interrupt": true,
+            "start_input": true,
+            "stop_alternate_fire": true,
+            "time_scale_stat_buffs": true,
+            "total_time": true,
+            "weapon_handling_template": true
+          },
+          "kind": "reload_state",
+          "reload_settings": {
+            "refill_amount": 2,
+            "refill_at_time": 1.4
+          },
+          "start_input": "reload",
+          "stop_alternate_fire": true,
+          "weapon_handling_template": "time_scale_1"
+        },
+        "action_shoot_hip": {
+          "action_condition_func": "@scripts/settings/equipment/weapon_templates/shotguns/shotgun_p2_m1.lua:254:259",
+          "allowed_chain_actions": {
+            "reload": {
+              "action_name": "action_reload",
+              "chain_time": 0.4
+            },
+            "shoot_pressed": {
+              "action_name": "action_shoot_hip",
+              "chain_time": 0.4
+            },
+            "special_action_hold": {
+              "action_name": "action_bash_start",
+              "chain_time": 0.4
+            },
+            "wield": {
+              "1": {
+                "action_name": "action_unwield",
+                "chain_time": {
+                  "combat_ability_pressed": 0,
+                  "default": 0.1,
+                  "grenade_ability_pressed": 0.1
+                }
+              },
+              "2": {
+                "action_name": "grenade_ability_zealot_throwing_knives",
+                "chain_time": 0
+              },
+              "3": {
+                "action_name": "grenade_ability_quick_flash_grenade",
+                "chain_time": 0
+              }
+            },
+            "zoom": {
+              "action_name": "action_zoom",
+              "chain_time": 0.4
+            }
+          },
+          "base_ability_or_wield": false,
+          "conditional_state_to_action_input": {
+            "no_ammo": {
+              "input_name": "reload"
+            }
+          },
+          "fire_configuration": true,
+          "fire_rate": {
+            "fire_time": 0
+          },
+          "handling_resolved": true,
+          "keys": {
+            "abort_sprint": true,
+            "action_condition_func": true,
+            "action_movement_curve": true,
+            "allowed_chain_actions": true,
+            "allowed_during_sprint": true,
+            "ammunition_usage": true,
+            "buff_keywords": true,
+            "conditional_state_to_action_input": true,
+            "fire_configuration": true,
+            "fx": true,
+            "kind": true,
+            "reload_state_transitions": true,
+            "spread_template": true,
+            "sprint_ready_up_time": true,
+            "sprint_requires_press_to_interrupt": true,
+            "start_input": true,
+            "time_scale_stat_buffs": true,
+            "total_time": true,
+            "uninterruptible": true,
+            "weapon_handling_template": true
+          },
+          "kind": "shoot_pellets",
+          "start_input": "shoot_pressed",
+          "weapon_handling_template": "immediate_single_shot"
+        },
+        "action_shoot_zoomed": {
+          "action_condition_func": "@scripts/settings/equipment/weapon_templates/shotguns/shotgun_p2_m1.lua:254:259",
+          "activate_special_on_required_ammo": true,
+          "allowed_chain_actions": {
+            "reload": {
+              "action_name": "action_reload",
+              "chain_time": 0.575
+            },
+            "special_action_hold": {
+              "action_name": "action_bash_start",
+              "chain_time": 0.56
+            },
+            "wield": {
+              "1": {
+                "action_name": "action_unwield",
+                "chain_time": {
+                  "combat_ability_pressed": 0,
+                  "default": 0.4,
+                  "grenade_ability_pressed": 0.4
+                }
+              },
+              "2": {
+                "action_name": "grenade_ability_zealot_throwing_knives",
+                "chain_time": 0
+              },
+              "3": {
+                "action_name": "grenade_ability_quick_flash_grenade",
+                "chain_time": 0
+              }
+            },
+            "zoom_release": {
+              "action_name": "action_unzoom",
+              "chain_time": 1
+            },
+            "zoom_shoot": {
+              "action_name": "action_shoot_zoomed",
+              "chain_time": 1
+            }
+          },
+          "base_ability_or_wield": false,
+          "conditional_state_to_action_input": {
+            "no_ammo": {
+              "input_name": "reload"
+            }
+          },
+          "fire_configuration": true,
+          "handling_resolved": true,
+          "keys": {
+            "action_condition_func": true,
+            "action_keywords": true,
+            "action_movement_curve": true,
+            "activate_special_on_required_ammo": true,
+            "allow_shots_with_less_than_required_ammo": true,
+            "allowed_chain_actions": true,
+            "ammunition_usage": true,
+            "conditional_state_to_action_input": true,
+            "crosshair": true,
+            "fire_configuration": true,
+            "fx": true,
+            "haptic_trigger_template_condition_func": true,
+            "kind": true,
+            "minimum_hold_time": true,
+            "reload_state_transitions": true,
+            "spread_template": true,
+            "sprint_requires_press_to_interrupt": true,
+            "start_input": true,
+            "time_scale_stat_buffs": true,
+            "total_time": true,
+            "uninterruptible": true
+          },
+          "kind": "shoot_pellets",
+          "start_input": "zoom_shoot"
+        },
+        "action_unwield": {
+          "action_condition_func": "@scripts/settings/equipment/weapon_templates/base_template_settings:119:125",
+          "action_priority": 1,
+          "allowed_chain_actions": {},
+          "base_ability_or_wield": true,
+          "handling_resolved": true,
+          "keys": {
+            "action_condition_func": true,
+            "action_priority": true,
+            "allowed_chain_actions": true,
+            "allowed_during_sprint": true,
+            "kind": true,
+            "start_input": true,
+            "total_time": true,
+            "uninterruptible": true
+          },
+          "kind": "unwield",
+          "start_input": "wield"
+        },
+        "action_unzoom": {
+          "allowed_chain_actions": {
+            "reload": {
+              "action_name": "action_reload"
+            },
+            "wield": {
+              "1": {
+                "action_name": "action_unwield"
+              },
+              "2": {
+                "action_name": "grenade_ability_zealot_throwing_knives",
+                "chain_time": 0
+              },
+              "3": {
+                "action_name": "grenade_ability_quick_flash_grenade",
+                "chain_time": 0
+              }
+            },
+            "zoom": {
+              "action_name": "action_zoom"
+            }
+          },
+          "base_ability_or_wield": false,
+          "handling_resolved": true,
+          "keys": {
+            "allowed_chain_actions": true,
+            "crosshair": true,
+            "kind": true,
+            "start_input": true,
+            "total_time": true
+          },
+          "kind": "unaim",
+          "start_input": "zoom_release"
+        },
+        "action_wield": {
+          "allowed_chain_actions": {
+            "reload": {
+              "action_name": "action_reload",
+              "chain_time": 0.225
+            },
+            "shoot_pressed": {
+              "action_name": "action_shoot_hip",
+              "chain_time": 0.25
+            },
+            "special_action_hold": {
+              "action_name": "action_bash_start",
+              "chain_time": 0.25
+            },
+            "wield": {
+              "1": {
+                "action_name": "action_unwield"
+              },
+              "2": {
+                "action_name": "grenade_ability_zealot_throwing_knives",
+                "chain_time": 0
+              },
+              "3": {
+                "action_name": "grenade_ability_quick_flash_grenade",
+                "chain_time": 0
+              }
+            },
+            "zoom": {
+              "action_name": "action_zoom",
+              "chain_time": 0.25
+            }
+          },
+          "base_ability_or_wield": false,
+          "conditional_state_to_action_input": {
+            "has_cocked_weapon": {
+              "input_name": "reload"
+            },
+            "no_ammo": {
+              "input_name": "reload"
+            }
+          },
+          "handling_resolved": true,
+          "keys": {
+            "allowed_chain_actions": true,
+            "allowed_during_sprint": true,
+            "conditional_state_to_action_input": true,
+            "kind": true,
+            "total_time": true,
+            "uninterruptible": true,
+            "wield_anim_event": true,
+            "wield_reload_anim_event": true,
+            "wield_reload_anim_event_func": true
+          },
+          "kind": "ranged_wield"
+        },
+        "action_zoom": {
+          "allowed_chain_actions": {
+            "reload": {
+              "action_name": "action_reload"
+            },
+            "wield": {
+              "1": {
+                "action_name": "action_unwield"
+              },
+              "2": {
+                "action_name": "grenade_ability_zealot_throwing_knives",
+                "chain_time": 0
+              },
+              "3": {
+                "action_name": "grenade_ability_quick_flash_grenade",
+                "chain_time": 0
+              }
+            },
+            "zoom_shoot": {
+              "action_name": "action_shoot_zoomed",
+              "chain_time": 0.14
+            }
+          },
+          "base_ability_or_wield": false,
+          "handling_resolved": true,
+          "keys": {
+            "action_keywords": true,
+            "allowed_chain_actions": true,
+            "crosshair": true,
+            "haptic_trigger_template_condition_func": true,
+            "kind": true,
+            "start_input": true,
+            "total_time": true
+          },
+          "kind": "aim",
+          "start_input": "zoom"
+        },
+        "grenade_ability_quick_flash_grenade": {
+          "action_condition_func": "@scripts/settings/equipment/weapon_templates/base_template_settings:266:282",
+          "action_priority": 3,
+          "base_ability_or_wield": true,
+          "handling_resolved": true,
+          "keys": {
+            "ability_type_func": true,
+            "action_condition_func": true,
+            "action_movement_curve": true,
+            "action_priority": true,
+            "allowed_during_sprint": true,
+            "anim_event": true,
+            "anim_time_scale": true,
+            "consume_ability_usage_cost": true,
+            "fire_time": true,
+            "kind": true,
+            "override_origin_slot_func": true,
+            "sprint_requires_press_to_interrupt": true,
+            "start_input": true,
+            "stop_alternate_fire": true,
+            "time_scale_stat_buffs": true,
+            "total_time": true,
+            "uninterruptible": true,
+            "vo_tag": true
+          },
+          "kind": "spawn_projectile",
+          "start_input": "wield",
+          "stop_alternate_fire": true
+        },
+        "grenade_ability_zealot_throwing_knives": {
+          "action_condition_func": "@scripts/settings/equipment/weapon_templates/base_template_settings:205:221",
+          "action_priority": 2,
+          "base_ability_or_wield": true,
+          "handling_resolved": true,
+          "keys": {
+            "ability_type_func": true,
+            "action_condition_func": true,
+            "action_movement_curve": true,
+            "action_priority": true,
+            "allowed_during_sprint": true,
+            "anim_event": true,
+            "anim_time_scale": true,
+            "consume_ability_usage_cost": true,
+            "fire_time": true,
+            "kind": true,
+            "override_origin_slot_func": true,
+            "sprint_requires_press_to_interrupt": true,
+            "start_input": true,
+            "stop_alternate_fire": true,
+            "time_scale_stat_buffs": true,
+            "total_time": true,
+            "uninterruptible": true
+          },
+          "kind": "spawn_projectile",
+          "start_input": "wield",
+          "stop_alternate_fire": true
+        }
+      },
+      "alternate_fire": true,
+      "ammo_template": "shotgun_p2_m1",
+      "boundaries": {
+        "scripts/settings/ability/special_rules_settings.lua": true,
+        "scripts/settings/buff/buff_settings.lua": true,
+        "scripts/settings/damage/armor_settings.lua": true,
+        "scripts/settings/damage/damage_profile_templates.lua": true,
+        "scripts/settings/damage/damage_settings.lua": true,
+        "scripts/settings/damage/herding_templates.lua": true,
+        "scripts/settings/effects/line_effects.lua": true,
+        "scripts/settings/equipment/footstep/footstep_intervals_templates.lua": true,
+        "scripts/settings/equipment/haptic_trigger_templates.lua": true,
+        "scripts/settings/equipment/smart_targeting_templates.lua": true,
+        "scripts/settings/equipment/weapon_templates/weapon_trait_templates/weapon_trait_templates.lua": true,
+        "scripts/settings/equipment/weapon_templates/weapon_tweak_template_settings.lua": true,
+        "scripts/settings/equipment/weapon_traits/weapon_traits_bespoke_shotgun_p2.lua": true,
+        "scripts/settings/player_character/player_character_constants.lua": true,
+        "scripts/settings/projectile/projectile_templates.lua": true,
+        "scripts/utilities/ammo.lua": true,
+        "scripts/utilities/attack/hit_zone.lua": true
+      },
+      "classification": "PLAYER_RANGED",
+      "conditional": {
+        "1": {
+          "conditional_state": "no_ammo_with_delay",
+          "input_name": "reload"
+        },
+        "2": {
+          "conditional_state": "has_cocked_weapon",
+          "input_name": "reload"
+        }
+      },
+      "dependencies": {
+        "scripts/settings/ability/special_rules_settings.lua": false,
+        "scripts/settings/buff/buff_settings.lua": false,
+        "scripts/settings/damage/armor_settings.lua": false,
+        "scripts/settings/damage/damage_profile_templates.lua": false,
+        "scripts/settings/damage/damage_settings.lua": false,
+        "scripts/settings/damage/herding_templates.lua": false,
+        "scripts/settings/damage/power_level_settings.lua": true,
+        "scripts/settings/effects/line_effects.lua": false,
+        "scripts/settings/equipment/action_sweep_settings.lua": true,
+        "scripts/settings/equipment/footstep/footstep_intervals_templates.lua": false,
+        "scripts/settings/equipment/haptic_trigger_templates.lua": false,
+        "scripts/settings/equipment/reload_templates/arc_rifle_reload_template.lua": true,
+        "scripts/settings/equipment/reload_templates/autogun_ak_reload_template.lua": true,
+        "scripts/settings/equipment/reload_templates/autogun_reload_template.lua": true,
+        "scripts/settings/equipment/reload_templates/autopistol_reload_template.lua": true,
+        "scripts/settings/equipment/reload_templates/basic_reload_template.lua": true,
+        "scripts/settings/equipment/reload_templates/bolter_reload_template.lua": true,
+        "scripts/settings/equipment/reload_templates/boltpistol_reload_template.lua": true,
+        "scripts/settings/equipment/reload_templates/double_barrel_reload_template.lua": true,
+        "scripts/settings/equipment/reload_templates/dual_autopistols_reload_template.lua": true,
+        "scripts/settings/equipment/reload_templates/dual_stubpistols_reload_template.lua": true,
+        "scripts/settings/equipment/reload_templates/flamer_reload_template.lua": true,
+        "scripts/settings/equipment/reload_templates/galvanic_rifle_reload_template.lua": true,
+        "scripts/settings/equipment/reload_templates/heavy_stubber_reload_template.lua": true,
+        "scripts/settings/equipment/reload_templates/heavy_stubber_twin_linked_reload_template.lua": true,
+        "scripts/settings/equipment/reload_templates/lasgun_elysian_reload_template.lua": true,
+        "scripts/settings/equipment/reload_templates/lasgun_p2_reload_template.lua": true,
+        "scripts/settings/equipment/reload_templates/lasgun_reload_template.lua": true,
+        "scripts/settings/equipment/reload_templates/laspistol_reload_template.lua": true,
+        "scripts/settings/equipment/reload_templates/needlepistol_reload_template.lua": true,
+        "scripts/settings/equipment/reload_templates/ogryn_gauntlet_reload_template.lua": true,
+        "scripts/settings/equipment/reload_templates/ogryn_thumper_reload_template.lua": true,
+        "scripts/settings/equipment/reload_templates/phosphor_pistol_reload_template.lua": true,
+        "scripts/settings/equipment/reload_templates/plasma_rifle_reload_template.lua": true,
+        "scripts/settings/equipment/reload_templates/reload_templates.lua": true,
+        "scripts/settings/equipment/reload_templates/rippergun_reload_template.lua": true,
+        "scripts/settings/equipment/reload_templates/shotpistol_shield_reload_template.lua": true,
+        "scripts/settings/equipment/reload_templates/stubrevolver_reload_template.lua": true,
+        "scripts/settings/equipment/smart_targeting_templates.lua": false,
+        "scripts/settings/equipment/weapon_handling_templates/weapon_handling_templates.lua": true,
+        "scripts/settings/equipment/weapon_templates/base_template_settings.lua": true,
+        "scripts/settings/equipment/weapon_templates/multi_fire_modes.lua": true,
+        "scripts/settings/equipment/weapon_templates/ripperguns/settings_templates/rippergun_shotshell_templates.lua": true,
+        "scripts/settings/equipment/weapon_templates/shotguns/settings_templates/shotgun_shotshell_templates.lua": true,
+        "scripts/settings/equipment/weapon_templates/shotguns/shotgun_p2_m1.lua": true,
+        "scripts/settings/equipment/weapon_templates/thumpers/settings_templates/thumper_shotshell_templates.lua": true,
+        "scripts/settings/equipment/weapon_templates/weapon_trait_templates/weapon_trait_templates.lua": false,
+        "scripts/settings/equipment/weapon_templates/weapon_tweak_template_settings.lua": false,
+        "scripts/settings/equipment/weapon_traits/weapon_traits_bespoke_shotgun_p2.lua": false,
+        "scripts/settings/player_character/player_character_constants.lua": true,
+        "scripts/settings/projectile/projectile_templates.lua": false,
+        "scripts/settings/projectile/shotshell_templates.lua": true,
+        "scripts/utilities/action/action.lua": true,
+        "scripts/utilities/action/action_input_hierarchy.lua": true,
+        "scripts/utilities/ammo.lua": false,
+        "scripts/utilities/attack/hit_zone.lua": false,
+        "scripts/utilities/weapon_tweaks.lua": true
+      },
+      "hierarchy": {
+        "1": {
+          "input": "shoot_pressed",
+          "transition": "stay"
+        },
+        "2": {
+          "input": "zoom",
+          "transition": {
+            "1": {
+              "input": "zoom_release",
+              "transition": "base"
+            },
+            "2": {
+              "input": "zoom_shoot",
+              "transition": "stay"
+            },
+            "3": {
+              "input": "reload",
+              "transition": "base"
+            },
+            "4": {
+              "input": "wield",
+              "transition": "base"
+            },
+            "5": {
+              "input": "zoom_shoot_special_pressed",
+              "transition": "base"
+            },
+            "6": {
+              "input": "special_action_hold",
+              "transition": "base"
+            }
+          }
+        },
+        "3": {
+          "input": "wield",
+          "transition": "stay"
+        },
+        "4": {
+          "input": "reload",
+          "transition": "stay"
+        },
+        "5": {
+          "input": "special_action_hold",
+          "transition": {
+            "1": {
+              "input": "wield",
+              "transition": "base"
+            },
+            "2": {
+              "input": "special_action_light",
+              "transition": "base"
+            },
+            "3": {
+              "input": "special_action_heavy",
+              "transition": "base"
+            },
+            "4": {
+              "input": "reload",
+              "transition": "base"
+            }
+          }
+        },
+        "6": {
+          "input": "inspect_start",
+          "transition": {
+            "1": {
+              "input": "inspect_stop",
+              "transition": "base"
+            },
+            "2": {
+              "input": "inspect_alt_start",
+              "transition": {
+                "1": {
+                  "input": "inspect_alt_stop",
+                  "transition": "previous"
+                },
+                "2": {
+                  "input": "inspect_stop",
+                  "transition": "base"
+                }
+              }
+            },
+            "3": {
+              "input": "inspect_3p_start",
+              "transition": {
+                "1": {
+                  "input": "inspect_3p_stop",
+                  "transition": "previous"
+                },
+                "2": {
+                  "input": "inspect_stop",
+                  "transition": "base"
+                }
+              }
+            }
+          }
+        }
+      },
+      "inputs": {
+        "inspect_3p_start": {
+          "buffer_time": 0,
+          "input_sequence": {
+            "1": {
+              "hold_input": "weapon_inspect_hold",
+              "input": "action_two_pressed",
+              "value": true
+            }
+          }
+        },
+        "inspect_3p_stop": {
+          "buffer_time": 0,
+          "input_sequence": {
+            "1": {
+              "hold_input": "weapon_inspect_hold",
+              "input": "action_two_pressed",
+              "value": true
+            }
+          }
+        },
+        "inspect_alt_start": {
+          "buffer_time": 0,
+          "input_sequence": {
+            "1": {
+              "hold_input": "weapon_inspect_hold",
+              "input": "action_one_pressed",
+              "value": true
+            }
+          }
+        },
+        "inspect_alt_stop": {
+          "buffer_time": 0,
+          "input_sequence": {
+            "1": {
+              "hold_input": "weapon_inspect_hold",
+              "input": "action_two_pressed",
+              "value": true
+            }
+          }
+        },
+        "inspect_start": {
+          "buffer_time": 0,
+          "input_sequence": {
+            "1": {
+              "input": "weapon_inspect_hold",
+              "value": true
+            },
+            "2": {
+              "duration": 0.2,
+              "input": "weapon_inspect_hold",
+              "value": true
+            }
+          }
+        },
+        "inspect_stop": {
+          "buffer_time": 0.02,
+          "input_sequence": {
+            "1": {
+              "input": "weapon_inspect_hold",
+              "time_window": "INF",
+              "value": false
+            }
+          }
+        },
+        "reload": {
+          "buffer_time": 0.2,
+          "clear_input_queue": true,
+          "input_sequence": {
+            "1": {
+              "input": "weapon_reload_pressed",
+              "value": true
+            }
+          }
+        },
+        "shoot_pressed": {
+          "buffer_time": 0.25,
+          "input_sequence": {
+            "1": {
+              "input": "action_one_pressed",
+              "value": true
+            }
+          },
+          "max_queue": 2
+        },
+        "shoot_special_pressed": {
+          "buffer_time": 0.25,
+          "input_sequence": {
+            "1": {
+              "input": "weapon_extra_pressed",
+              "value": true
+            }
+          },
+          "max_queue": 2
+        },
+        "special_action": {
+          "buffer_time": 0.2,
+          "input_sequence": {
+            "1": {
+              "input": "weapon_extra_pressed",
+              "value": true
+            }
+          }
+        },
+        "special_action_heavy": {
+          "buffer_time": 0.5,
+          "input_sequence": {
+            "1": {
+              "duration": 0.25,
+              "input": "weapon_extra_hold",
+              "value": true
+            },
+            "2": {
+              "auto_complete": false,
+              "input": "weapon_extra_hold",
+              "time_window": 1.5,
+              "value": false
+            }
+          },
+          "max_queue": 1
+        },
+        "special_action_hold": {
+          "buffer_time": 0.2,
+          "input_sequence": {
+            "1": {
+              "hold_input": "weapon_extra_hold",
+              "input": "weapon_extra_hold",
+              "value": true
+            }
+          }
+        },
+        "special_action_light": {
+          "buffer_time": 0.3,
+          "input_sequence": {
+            "1": {
+              "input": "weapon_extra_hold",
+              "time_window": 0.25,
+              "value": false
+            }
+          },
+          "max_queue": 1
+        },
+        "special_action_release": {
+          "buffer_time": 0.2,
+          "input_sequence": {
+            "1": {
+              "hold_input": "weapon_extra_release",
+              "input": "weapon_extra_release",
+              "value": true
+            }
+          }
+        },
+        "wield": {
+          "buffer_time": 0.2,
+          "clear_input_queue": true,
+          "input_sequence": {
+            "1": {
+              "inputs": {
+                "1": {
+                  "input": "quick_wield",
+                  "value": true
+                },
+                "10": {
+                  "input": "wield_1",
+                  "value": true
+                },
+                "11": {
+                  "input": "wield_2",
+                  "value": true
+                },
+                "2": {
+                  "input": "wield_scroll_down",
+                  "value": true
+                },
+                "3": {
+                  "input": "wield_scroll_up",
+                  "value": true
+                },
+                "4": {
+                  "input": "combat_ability_pressed",
+                  "value": true
+                },
+                "5": {
+                  "input": "wield_5",
+                  "value": true
+                },
+                "6": {
+                  "input": "grenade_ability_pressed",
+                  "value": true
+                },
+                "7": {
+                  "input": "wield_3",
+                  "value": true
+                },
+                "8": {
+                  "input": "wield_3_gamepad",
+                  "value": true
+                },
+                "9": {
+                  "input": "wield_4",
+                  "value": true
+                }
+              }
+            }
+          }
+        },
+        "zoom": {
+          "buffer_time": 0.4,
+          "input_sequence": {
+            "1": {
+              "input": "action_two_hold",
+              "input_setting": {
+                "input": "action_two_pressed",
+                "setting": "toggle_ads",
+                "setting_value": true,
+                "value": true
+              },
+              "value": true
+            }
+          }
+        },
+        "zoom_release": {
+          "buffer_time": 0.3,
+          "input_sequence": {
+            "1": {
+              "input": "action_two_hold",
+              "input_setting": {
+                "input": "action_two_pressed",
+                "setting": "toggle_ads",
+                "setting_value": true,
+                "time_window": "INF",
+                "value": true
+              },
+              "time_window": "INF",
+              "value": false
+            }
+          }
+        },
+        "zoom_shoot": {
+          "buffer_time": 0.26,
+          "input_sequence": {
+            "1": {
+              "input": "action_one_pressed",
+              "value": true
+            }
+          },
+          "max_queue": 2
+        },
+        "zoom_shoot_special_pressed": {
+          "buffer_time": 0.25,
+          "input_sequence": {
+            "1": {
+              "input": "weapon_extra_pressed",
+              "value": true
+            }
+          },
+          "max_queue": 2
+        }
+      },
+      "native_archive_sha256": "ea7fcdff8082f81cc37c15f997b288d35fb3d80c10ec0882581ea950662b10ef",
+      "reload_template": true,
+      "slot": "slot_secondary",
+      "source": "scripts/settings/equipment/weapon_templates/shotguns/shotgun_p2_m1.lua",
+      "source_hashes": {
+        "scripts/extension_systems/weapon/actions/action_aim.lua": "2b92d2b86fe169fd8d2ee1e9e9d3ce9978ebde7dbd8c9ace824b77c64a246bbe",
+        "scripts/extension_systems/weapon/actions/action_inspect.lua": "fcab61cda44d7abccd3b669da912cc0628fd14df551146dde2b933c44f1fa7ad",
+        "scripts/extension_systems/weapon/actions/action_inspect_3p.lua": "9cb32b034a68a6d965dd0cc891ac552c4ca998e4b8ff4938ea480c40bd2d8d54",
+        "scripts/extension_systems/weapon/actions/action_ranged_wield.lua": "f413caf5fda3a10a7b691c94988cd58d64e4898a63a2f26f80c87b481d65143f",
+        "scripts/extension_systems/weapon/actions/action_reload_state.lua": "8dd97f92beadfbf1b919c38b63fa066f55f04b372e47ff3191d60ac931a0f455",
+        "scripts/extension_systems/weapon/actions/action_shoot.lua": "079465269ad3014b8fb25174b0c3b75de52523a17c08ed302fdccfb66206b4f7",
+        "scripts/extension_systems/weapon/actions/action_shoot_pellets.lua": "73abc81d40689abd6941dbc94371e1a7d0ec683ecb92821e97dccb5c15d4a272",
+        "scripts/extension_systems/weapon/actions/action_spawn_projectile.lua": "45b7d7a96f20db0c58cb6fb570a8bd70b83b1d6592886a24225e36eeb27943b1",
+        "scripts/extension_systems/weapon/actions/action_sweep.lua": "fdee9f67df8de257c0662913d26c2abbc362e5268791ea061ae7717b808b8be7",
+        "scripts/extension_systems/weapon/actions/action_unaim.lua": "e909a6f4dc26d939db61ae68d49c4cee34a064cb4d35c3e1d5bcdc6b00c16b61",
+        "scripts/extension_systems/weapon/actions/action_unwield.lua": "3663e7caa7d08f4d114159c2bff712d2bf05d60a1b290f5adfa65830f79ba9e9",
+        "scripts/extension_systems/weapon/actions/action_vent_overheat.lua": "0ffc6b76c99b9e5ffcac130be6573fdec22c778e68138c6cdd34f12744e003a3",
+        "scripts/extension_systems/weapon/actions/action_vent_warp_charge.lua": "c374cd2bc26abc57840e87dd30dbc4d6c6d15d141957a841811f3f70399086d1",
+        "scripts/extension_systems/weapon/actions/action_windup.lua": "5d0b4daa8cf117ad42e911bb4d96b17c7a089d434494c206acc08183ac8bb9aa",
+        "scripts/foundation/utilities/table.lua": "bd27ea69d1535550e14dccdf3ceae3861020b3006eec12aeba32e0e8112a94e8",
+        "scripts/settings/ability/special_rules_settings.lua": "f6d44311067a2f3c8439b9b2fec8b7d017c139dc7232ba1b1d2f169a2bdb2a7a",
+        "scripts/settings/buff/buff_settings.lua": "a6565c694391fbfdc6be436b1f8d74717835ec21a6467d4bea5b603c6521b101",
+        "scripts/settings/damage/armor_settings.lua": "9ab6b4dff6592970537afb910b5af96f319880840a7cff657722e08ed71d7943",
+        "scripts/settings/damage/damage_profile_templates.lua": "cacdd385f76c110c644d6071f03094a77a287731b236abdfefd0b40ae6368719",
+        "scripts/settings/damage/damage_settings.lua": "4f0174f575d0b9b0fb4ab5e0665a69ed8b3f8969dd46059378d91aa8b95d93e5",
+        "scripts/settings/damage/herding_templates.lua": "c3732b43a565e5c563bcccdcef89601f2343b5b5137f81060a087978b501e808",
+        "scripts/settings/damage/power_level_settings.lua": "952ce033cd859837c6b12632a99785b1e793c9de49397c28792d4fdc9d76db02",
+        "scripts/settings/effects/line_effects.lua": "2aab2e3453c7ab87897c002a008d88a365e3a218e8d3bd1f58b26bb1af4a1f86",
+        "scripts/settings/equipment/action_sweep_settings.lua": "e31af26c5f52ef27417ac12b772d467e1dea56b5859844a94d16f508930f1217",
+        "scripts/settings/equipment/footstep/footstep_intervals_templates.lua": "a5955aec1d7747d2a862e8ae8cdf61ed2d3ce00eb06449631a9faa1cb94b0a0f",
+        "scripts/settings/equipment/haptic_trigger_templates.lua": "5ac0649d3446ba9714fe63016de33f9435f45bdb6e3ff0f857d93872a8fbd6f3",
+        "scripts/settings/equipment/reload_templates/arc_rifle_reload_template.lua": "797dbad4074df63a42cb2997eef82962a43c2b5ac6dcb9f92ed51df615d81c7a",
+        "scripts/settings/equipment/reload_templates/autogun_ak_reload_template.lua": "afeb16ab4cccb53b36ee82392ba7ee071b2caa7fa2de7ba3b4d8ce540018783d",
+        "scripts/settings/equipment/reload_templates/autogun_reload_template.lua": "ce3e99cbe011f0eef04af74c61fca1da49c02b32e5d4964cd5dec1466b96e79a",
+        "scripts/settings/equipment/reload_templates/autopistol_reload_template.lua": "58798f5a323c74bcc80591e2cfefec99c763061a3191c841d95892a587dd64a0",
+        "scripts/settings/equipment/reload_templates/basic_reload_template.lua": "ac67b0152a696d8468f1ab2ce051e202bcc0b9619255a276ba26c480fa2bcbe0",
+        "scripts/settings/equipment/reload_templates/bolter_reload_template.lua": "184a5b1dd38ef120b99710dbf06f3264543062cc9d881d336de18704bca4ae86",
+        "scripts/settings/equipment/reload_templates/boltpistol_reload_template.lua": "790ac91c0e199e0c9ddd2f3dab4aa69e7d289e1380a46a0ad6c6c3bb94033651",
+        "scripts/settings/equipment/reload_templates/double_barrel_reload_template.lua": "3be6604d7ab8fbe99d0aacdd71d91464921be942539f1c6fabe010fac411bd7d",
+        "scripts/settings/equipment/reload_templates/dual_autopistols_reload_template.lua": "2ebb57435c61f71306ec4f63675992cd7b88d9ed1e6914438e093a35fa38fbf9",
+        "scripts/settings/equipment/reload_templates/dual_stubpistols_reload_template.lua": "8da14a094ce167e086a69f2558b72b71d545b41a47f7179abda2f22ae11a1913",
+        "scripts/settings/equipment/reload_templates/flamer_reload_template.lua": "4958bb03c1572090016fc02f127a5f236eb04fc1d8a3d06929121cd00307b01e",
+        "scripts/settings/equipment/reload_templates/galvanic_rifle_reload_template.lua": "a9bcd6b087986971d7d7132ee7034ac8087fb5e70f5ae69f74ec3b9947c5cf6a",
+        "scripts/settings/equipment/reload_templates/heavy_stubber_reload_template.lua": "cf9a92d526d21db64f7b7c7f31751bfeba47de9e69186eb5aec0171a26eda1fe",
+        "scripts/settings/equipment/reload_templates/heavy_stubber_twin_linked_reload_template.lua": "6793aa5e87de195adbcd153225db8af1daeeec303a058a3053bf24a439936827",
+        "scripts/settings/equipment/reload_templates/lasgun_elysian_reload_template.lua": "e2a332db5064dad78cdb7eece5d9f2f224ffe154f5ac21f47cd5e1b9500a7ce9",
+        "scripts/settings/equipment/reload_templates/lasgun_p2_reload_template.lua": "17677a2a2a7e9401fee493b7809210b786a4ad8ba86798c7e16886e32ce81001",
+        "scripts/settings/equipment/reload_templates/lasgun_reload_template.lua": "e881ed0545e38757d72c1cee4e1d7d888206c50e464132fe39b2a480fc52ef4f",
+        "scripts/settings/equipment/reload_templates/laspistol_reload_template.lua": "36c4adc7ed446a6296353fe77fc7f60b5b9c6cdcb558b3b48dc952a2399daa34",
+        "scripts/settings/equipment/reload_templates/needlepistol_reload_template.lua": "17b81dae243a6035f3745b7daa7a844c58c0abdde21d0a31f9a83b265008c2e9",
+        "scripts/settings/equipment/reload_templates/ogryn_gauntlet_reload_template.lua": "a72d22352f05e638c820a66d93944e941e25f6795d76ced45ff00091b524be9d",
+        "scripts/settings/equipment/reload_templates/ogryn_thumper_reload_template.lua": "95252a951943e079b0d9b0d4468fcfb387714e322eb9e0dfdb6d160b5ab4283c",
+        "scripts/settings/equipment/reload_templates/phosphor_pistol_reload_template.lua": "cdef3f49c652e69255278086484ba65e0bca73fd81b6be703846a86d713ceb98",
+        "scripts/settings/equipment/reload_templates/plasma_rifle_reload_template.lua": "5c76865c4d0581e6b6f9d7ef65a04698bda5c3c0b767e4c06cc89b4871b19998",
+        "scripts/settings/equipment/reload_templates/reload_templates.lua": "88b7c65de91db1effa7341d16455cd2fc26b2e2fe905ed83f312ce93626e37c2",
+        "scripts/settings/equipment/reload_templates/rippergun_reload_template.lua": "b315eef2c7898a7813f2545af92219f1e909d74af059b49f2711da2d31d61a95",
+        "scripts/settings/equipment/reload_templates/shotpistol_shield_reload_template.lua": "e2c16ad442a69800235854aa54c177272bef4e80f36abe5fafff0d1239bba2ce",
+        "scripts/settings/equipment/reload_templates/stubrevolver_reload_template.lua": "ef7b87e63ced092ff917467111397d408603777a02f59235499c9ec8a6161f9e",
+        "scripts/settings/equipment/smart_targeting_templates.lua": "2a71b4769312bfc5ea48a7a9957015be9b45e1a8455bc6a67987c9d43d852967",
+        "scripts/settings/equipment/weapon_action_handler_data.lua": "a234d85fcd0810b64a6ebfac6d8097c7d7e0f806aa1641aaf42008417884cf03",
+        "scripts/settings/equipment/weapon_handling_templates/weapon_handling_templates.lua": "fb765b8205548fd7f5ea793e44b2e094e822e8ffa68e301c669f3d4c1b0de48f",
+        "scripts/settings/equipment/weapon_templates/base_template_settings.lua": "971db808135ac83fd81e36f5c7f91dd4f04215404343b40b1dd0ab05d8caf89f",
+        "scripts/settings/equipment/weapon_templates/multi_fire_modes.lua": "5fc853d8a2eb6e38502936105a9c2c62f193a9fef9f849b4c58a2a10b9dacdff",
+        "scripts/settings/equipment/weapon_templates/ripperguns/settings_templates/rippergun_shotshell_templates.lua": "8559f9aeedb3da1e2feb0943dd711af3de0606580f1ba83602ed85a0fca1dc17",
+        "scripts/settings/equipment/weapon_templates/shotguns/settings_templates/shotgun_shotshell_templates.lua": "0c33f9a1c4b29ff9b03519674cb0c935f3ab588fe894c2cfe8650f3f204f91a5",
+        "scripts/settings/equipment/weapon_templates/shotguns/shotgun_p2_m1.lua": "8baf2833ae97792296f41f3892d3d2e9a82e66a4da17f0c524e9e4a03580ffb1",
+        "scripts/settings/equipment/weapon_templates/thumpers/settings_templates/thumper_shotshell_templates.lua": "8686f2e49a96ebbda7e57ddbe100c230ba56668cb0e57ee35b7d4d7b0f5275d7",
+        "scripts/settings/equipment/weapon_templates/weapon_templates.lua": "5694a180ae752a777368cbed441a1dd76fc457a4bfbe8cc1c0e3a760d08f0feb",
+        "scripts/settings/equipment/weapon_templates/weapon_trait_templates/weapon_trait_templates.lua": "d3fd258a687e64a20aaf396817fb965619f5f05e54d6493a41a230a0c7b50c4e",
+        "scripts/settings/equipment/weapon_templates/weapon_tweak_template_settings.lua": "878945a4bed947f746b1969c43f1e99f59e5267204b5ff14b71c152329798116",
+        "scripts/settings/equipment/weapon_traits/weapon_traits_bespoke_shotgun_p2.lua": "0c50970de63dfb212853a211e9bf4e88c862ae02e1afec9b154ac4757779b7bc",
+        "scripts/settings/player_character/player_character_constants.lua": "20386cc408a8dbf0e55dee8eb80c92ae1d82612b073a5e29f8bf5c5065af913b",
+        "scripts/settings/projectile/projectile_templates.lua": "b2e4d592f28001f7d09fec38352c4d50a1da77e9d27b8a0fb4f417a1dd330081",
+        "scripts/settings/projectile/shotshell_templates.lua": "57b4d0a72d2a6e4993b467eaa408ff467a8d25ff94535af76cd0a583c88467a8",
+        "scripts/utilities/action/action.lua": "00af1a064f63b19fea44f660028c1fb342d7535f33f4eb644ecfb2418b9c9deb",
+        "scripts/utilities/action/action_handler.lua": "8ecb2ff88c784e4988f08b5a85bfb9b818b5b1dd92cf64b0a0c869340f033813",
+        "scripts/utilities/action/action_input_hierarchy.lua": "7c69ba230f74dc1afa6648c2b1ed860fa82efb5513ea0250c04e5c958d31aec3",
+        "scripts/utilities/ammo.lua": "e508a1c3f3fc48b0661d8db72d8bd10daa9e13016b9cb565a24047958660309a",
+        "scripts/utilities/attack/hit_zone.lua": "076959ea5fdf3062dc1b0cccabc8b180e61b79b814ae9a42cadca38997972875",
+        "scripts/utilities/weapon_tweaks.lua": "81fe5a80190a9bc469a49a983264f510e57562bbd5b23a04089a63b460903b86"
+      },
+      "special_action_name": "action_bash",
+      "template": "shotgun_p2_m1"
+    },
+    "shotgun_p2_m3": {
+      "actions": {
+        "action_bash": {
+          "allowed_chain_actions": {
+            "reload": {
+              "action_name": "action_reload"
+            },
+            "shoot_pressed": {
+              "action_name": "action_shoot_hip",
+              "chain_time": 0.4
+            },
+            "wield": {
+              "1": {
+                "action_name": "action_unwield"
+              },
+              "2": {
+                "action_name": "grenade_ability_zealot_throwing_knives",
+                "chain_time": 0
+              },
+              "3": {
+                "action_name": "grenade_ability_quick_flash_grenade",
+                "chain_time": 0
+              }
+            },
+            "zoom": {
+              "action_name": "action_zoom",
+              "chain_time": 0.5
+            }
+          },
+          "base_ability_or_wield": false,
+          "handling_resolved": true,
+          "keys": {
+            "abort_sprint": true,
+            "action_movement_curve": true,
+            "allowed_chain_actions": true,
+            "allowed_during_sprint": true,
+            "anim_event": true,
+            "attack_direction_override": true,
+            "crosshair": true,
+            "damage_type": true,
+            "damage_window_end": true,
+            "damage_window_start": true,
+            "first_person_hit_anim": true,
+            "first_person_hit_stop_anim": true,
+            "hit_armor_anim": true,
+            "kind": true,
+            "range_mod": true,
+            "sprint_requires_press_to_interrupt": true,
+            "stop_alternate_fire": true,
+            "sweeps": true,
+            "time_scale_stat_buffs": true,
+            "total_time": true,
+            "uninterruptible": true,
+            "weapon_box": true,
+            "weapon_handling_template": true
+          },
+          "kind": "sweep",
+          "stop_alternate_fire": true,
+          "weapon_handling_template": "time_scale_1_2"
+        },
+        "action_bash_heavy": {
+          "allowed_chain_actions": {
+            "reload": {
+              "action_name": "action_reload",
+              "chain_time": 0.6
+            },
+            "shoot_pressed": {
+              "action_name": "action_shoot_hip",
+              "chain_time": 0.9
+            },
+            "special_action_hold": {
+              "action_name": "action_bash_start",
+              "chain_time": 0.49
+            },
+            "wield": {
+              "1": {
+                "action_name": "action_unwield"
+              },
+              "2": {
+                "action_name": "grenade_ability_zealot_throwing_knives",
+                "chain_time": 0
+              },
+              "3": {
+                "action_name": "grenade_ability_quick_flash_grenade",
+                "chain_time": 0
+              }
+            },
+            "zoom": {
+              "action_name": "action_zoom",
+              "chain_time": 0.8
+            }
+          },
+          "base_ability_or_wield": false,
+          "handling_resolved": true,
+          "keys": {
+            "abort_sprint": true,
+            "action_movement_curve": true,
+            "allowed_chain_actions": true,
+            "allowed_during_sprint": true,
+            "anim_event": true,
+            "attack_direction_override": true,
+            "crosshair": true,
+            "damage_type": true,
+            "damage_window_end": true,
+            "damage_window_start": true,
+            "first_person_hit_stop_anim": true,
+            "hit_armor_anim": true,
+            "kind": true,
+            "range_mod": true,
+            "sprint_requires_press_to_interrupt": true,
+            "stop_alternate_fire": true,
+            "sweeps": true,
+            "time_scale_stat_buffs": true,
+            "total_time": true,
+            "uninterruptible": true,
+            "weapon_box": true,
+            "weapon_handling_template": true
+          },
+          "kind": "sweep",
+          "stop_alternate_fire": true,
+          "weapon_handling_template": "time_scale_1_3"
+        },
+        "action_bash_start": {
+          "allowed_chain_actions": {
+            "shoot_pressed": {
+              "action_name": "action_shoot_hip",
+              "chain_time": 0.275
+            },
+            "special_action_heavy": {
+              "action_name": "action_bash_heavy",
+              "chain_time": 0.35
+            },
+            "special_action_light": {
+              "action_name": "action_bash",
+              "chain_time": 0
+            },
+            "wield": {
+              "1": {
+                "action_name": "action_unwield"
+              },
+              "2": {
+                "action_name": "grenade_ability_zealot_throwing_knives",
+                "chain_time": 0
+              },
+              "3": {
+                "action_name": "grenade_ability_quick_flash_grenade",
+                "chain_time": 0
+              }
+            },
+            "zoom": {
+              "action_name": "action_zoom",
+              "chain_time": 0.15
+            }
+          },
+          "base_ability_or_wield": false,
+          "handling_resolved": true,
+          "keys": {
+            "abort_sprint": true,
+            "action_movement_curve": true,
+            "allowed_chain_actions": true,
+            "allowed_during_sprint": true,
+            "anim_end_event": true,
+            "anim_end_event_condition_func": true,
+            "anim_event": true,
+            "crosshair": true,
+            "kind": true,
+            "prevent_sprint": true,
+            "sprint_requires_press_to_interrupt": true,
+            "start_input": true,
+            "stop_alternate_fire": true,
+            "total_time": true,
+            "uninterruptible": true
+          },
+          "kind": "windup",
+          "start_input": "special_action_hold",
+          "stop_alternate_fire": true
+        },
+        "action_inspect": {
+          "allowed_chain_actions": {
+            "inspect_3p_start": {
+              "action_name": "action_inspect_3p",
+              "chain_time": 0.75
+            }
+          },
+          "base_ability_or_wield": false,
+          "handling_resolved": true,
+          "keys": {
+            "allowed_chain_actions": true,
+            "anim_end_event": true,
+            "anim_event": true,
+            "crosshair": true,
+            "kind": true,
+            "lock_view": true,
+            "skip_3p_anims": true,
+            "start_input": true,
+            "stop_input": true,
+            "total_time": true
+          },
+          "kind": "inspect",
+          "start_input": "inspect_start",
+          "stop_input": "inspect_stop"
+        },
+        "action_inspect_3p": {
+          "allowed_chain_actions": {
+            "inspect_3p_stop": {
+              "action_name": "action_inspect",
+              "chain_time": 1.1
+            }
+          },
+          "base_ability_or_wield": false,
+          "handling_resolved": true,
+          "keys": {
+            "action_movement_curve": true,
+            "action_prevents_jump": true,
+            "allowed_chain_actions": true,
+            "anim_end_event_condition_func": true,
+            "block_first_person_rotation": true,
+            "can_crouch": true,
+            "can_jump": true,
+            "crosshair": true,
+            "force_look": true,
+            "kind": true,
+            "lock_view": true,
+            "skip_3p_anims": true,
+            "stop_input": true,
+            "total_time": true
+          },
+          "kind": "inspect_3p",
+          "stop_input": "inspect_stop"
+        },
+        "action_reload": {
+          "action_condition_func": "@scripts/settings/equipment/weapon_templates/shotguns/shotgun_p2_m3.lua:618:626",
+          "allowed_chain_actions": {
+            "shoot_pressed": {
+              "action_name": "action_shoot_hip",
+              "chain_time": 2.2
+            },
+            "special_action_hold": {
+              "action_name": "action_bash_start",
+              "chain_time": 0.9
+            },
+            "wield": {
+              "1": {
+                "action_name": "action_unwield"
+              },
+              "2": {
+                "action_name": "grenade_ability_zealot_throwing_knives",
+                "chain_time": 0
+              },
+              "3": {
+                "action_name": "grenade_ability_quick_flash_grenade",
+                "chain_time": 0
+              }
+            },
+            "zoom": {
+              "action_name": "action_zoom",
+              "chain_time": 1.9
+            }
+          },
+          "base_ability_or_wield": false,
+          "handling_resolved": true,
+          "keys": {
+            "abort_sprint": true,
+            "action_condition_func": true,
+            "action_movement_curve": true,
+            "allowed_chain_actions": true,
+            "allowed_during_sprint": true,
+            "anim_end_event_condition_func": true,
+            "crosshair": true,
+            "kind": true,
+            "reload_policy": true,
+            "reload_settings": true,
+            "sprint_requires_press_to_interrupt": true,
+            "start_input": true,
+            "stop_alternate_fire": true,
+            "time_scale_stat_buffs": true,
+            "total_time": true,
+            "weapon_handling_template": true
+          },
+          "kind": "reload_state",
+          "reload_settings": {
+            "refill_amount": 2,
+            "refill_at_time": 1.4
+          },
+          "start_input": "reload",
+          "stop_alternate_fire": true,
+          "weapon_handling_template": "time_scale_1"
+        },
+        "action_shoot_hip": {
+          "action_condition_func": "@scripts/settings/equipment/weapon_templates/shotguns/shotgun_p2_m3.lua:254:259",
+          "activate_special_on_required_ammo": true,
+          "allowed_chain_actions": {
+            "reload": {
+              "action_name": "action_reload",
+              "chain_time": 0.4
+            },
+            "shoot_pressed": {
+              "action_name": "action_shoot_hip",
+              "chain_time": 0.4
+            },
+            "special_action_hold": {
+              "action_name": "action_bash_start",
+              "chain_time": 0.4
+            },
+            "wield": {
+              "1": {
+                "action_name": "action_unwield",
+                "chain_time": {
+                  "combat_ability_pressed": 0,
+                  "default": 0.1,
+                  "grenade_ability_pressed": 0.1
+                }
+              },
+              "2": {
+                "action_name": "grenade_ability_zealot_throwing_knives",
+                "chain_time": 0
+              },
+              "3": {
+                "action_name": "grenade_ability_quick_flash_grenade",
+                "chain_time": 0
+              }
+            },
+            "zoom": {
+              "action_name": "action_zoom",
+              "chain_time": 0.4
+            }
+          },
+          "base_ability_or_wield": false,
+          "conditional_state_to_action_input": {
+            "no_ammo": {
+              "input_name": "reload"
+            }
+          },
+          "fire_configuration": true,
+          "handling_resolved": true,
+          "keys": {
+            "abort_sprint": true,
+            "action_condition_func": true,
+            "action_movement_curve": true,
+            "activate_special_on_required_ammo": true,
+            "allow_shots_with_less_than_required_ammo": true,
+            "allowed_chain_actions": true,
+            "allowed_during_sprint": true,
+            "ammunition_usage": true,
+            "buff_keywords": true,
+            "conditional_state_to_action_input": true,
+            "fire_configuration": true,
+            "fx": true,
+            "haptic_trigger_template_condition_func": true,
+            "kind": true,
+            "reload_state_transitions": true,
+            "spread_template": true,
+            "sprint_ready_up_time": true,
+            "sprint_requires_press_to_interrupt": true,
+            "start_input": true,
+            "time_scale_stat_buffs": true,
+            "total_time": true,
+            "uninterruptible": true
+          },
+          "kind": "shoot_pellets",
+          "start_input": "shoot_pressed"
+        },
+        "action_shoot_zoomed": {
+          "action_condition_func": "@scripts/settings/equipment/weapon_templates/shotguns/shotgun_p2_m3.lua:254:259",
+          "allowed_chain_actions": {
+            "reload": {
+              "action_name": "action_reload",
+              "chain_time": 0.4
+            },
+            "special_action_hold": {
+              "action_name": "action_bash_start",
+              "chain_time": 0.4
+            },
+            "wield": {
+              "1": {
+                "action_name": "action_unwield",
+                "chain_time": {
+                  "combat_ability_pressed": 0,
+                  "default": 0.1,
+                  "grenade_ability_pressed": 0.1
+                }
+              },
+              "2": {
+                "action_name": "grenade_ability_zealot_throwing_knives",
+                "chain_time": 0
+              },
+              "3": {
+                "action_name": "grenade_ability_quick_flash_grenade",
+                "chain_time": 0
+              }
+            },
+            "zoom_release": {
+              "action_name": "action_unzoom",
+              "chain_time": 0.4
+            },
+            "zoom_shoot": {
+              "action_name": "action_shoot_zoomed",
+              "chain_time": 0.4
+            }
+          },
+          "base_ability_or_wield": false,
+          "conditional_state_to_action_input": {
+            "no_ammo": {
+              "input_name": "reload"
+            }
+          },
+          "fire_configuration": true,
+          "fire_rate": {
+            "fire_time": 0
+          },
+          "handling_resolved": true,
+          "keys": {
+            "action_condition_func": true,
+            "action_movement_curve": true,
+            "allowed_chain_actions": true,
+            "ammunition_usage": true,
+            "conditional_state_to_action_input": true,
+            "crosshair": true,
+            "fire_configuration": true,
+            "fx": true,
+            "kind": true,
+            "minimum_hold_time": true,
+            "reload_state_transitions": true,
+            "spread_template": true,
+            "sprint_requires_press_to_interrupt": true,
+            "start_input": true,
+            "time_scale_stat_buffs": true,
+            "total_time": true,
+            "uninterruptible": true,
+            "weapon_handling_template": true
+          },
+          "kind": "shoot_pellets",
+          "start_input": "zoom_shoot",
+          "weapon_handling_template": "immediate_single_shot"
+        },
+        "action_unwield": {
+          "action_condition_func": "@scripts/settings/equipment/weapon_templates/base_template_settings:119:125",
+          "action_priority": 1,
+          "allowed_chain_actions": {},
+          "base_ability_or_wield": true,
+          "handling_resolved": true,
+          "keys": {
+            "action_condition_func": true,
+            "action_priority": true,
+            "allowed_chain_actions": true,
+            "allowed_during_sprint": true,
+            "kind": true,
+            "start_input": true,
+            "total_time": true,
+            "uninterruptible": true
+          },
+          "kind": "unwield",
+          "start_input": "wield"
+        },
+        "action_unzoom": {
+          "allowed_chain_actions": {
+            "reload": {
+              "action_name": "action_reload"
+            },
+            "wield": {
+              "1": {
+                "action_name": "action_unwield"
+              },
+              "2": {
+                "action_name": "grenade_ability_zealot_throwing_knives",
+                "chain_time": 0
+              },
+              "3": {
+                "action_name": "grenade_ability_quick_flash_grenade",
+                "chain_time": 0
+              }
+            },
+            "zoom": {
+              "action_name": "action_zoom"
+            }
+          },
+          "base_ability_or_wield": false,
+          "handling_resolved": true,
+          "keys": {
+            "allowed_chain_actions": true,
+            "crosshair": true,
+            "kind": true,
+            "start_input": true,
+            "total_time": true
+          },
+          "kind": "unaim",
+          "start_input": "zoom_release"
+        },
+        "action_wield": {
+          "allowed_chain_actions": {
+            "reload": {
+              "action_name": "action_reload",
+              "chain_time": 0.225
+            },
+            "shoot_pressed": {
+              "action_name": "action_shoot_hip",
+              "chain_time": 0.25
+            },
+            "special_action_hold": {
+              "action_name": "action_bash_start",
+              "chain_time": 0.25
+            },
+            "wield": {
+              "1": {
+                "action_name": "action_unwield"
+              },
+              "2": {
+                "action_name": "grenade_ability_zealot_throwing_knives",
+                "chain_time": 0
+              },
+              "3": {
+                "action_name": "grenade_ability_quick_flash_grenade",
+                "chain_time": 0
+              }
+            },
+            "zoom": {
+              "action_name": "action_zoom",
+              "chain_time": 0.25
+            }
+          },
+          "base_ability_or_wield": false,
+          "conditional_state_to_action_input": {
+            "has_cocked_weapon": {
+              "input_name": "reload"
+            },
+            "no_ammo": {
+              "input_name": "reload"
+            }
+          },
+          "handling_resolved": true,
+          "keys": {
+            "allowed_chain_actions": true,
+            "allowed_during_sprint": true,
+            "conditional_state_to_action_input": true,
+            "kind": true,
+            "total_time": true,
+            "uninterruptible": true,
+            "wield_anim_event": true,
+            "wield_reload_anim_event": true,
+            "wield_reload_anim_event_func": true
+          },
+          "kind": "ranged_wield"
+        },
+        "action_zoom": {
+          "allowed_chain_actions": {
+            "reload": {
+              "action_name": "action_reload"
+            },
+            "wield": {
+              "1": {
+                "action_name": "action_unwield"
+              },
+              "2": {
+                "action_name": "grenade_ability_zealot_throwing_knives",
+                "chain_time": 0
+              },
+              "3": {
+                "action_name": "grenade_ability_quick_flash_grenade",
+                "chain_time": 0
+              }
+            },
+            "zoom_shoot": {
+              "action_name": "action_shoot_zoomed",
+              "chain_time": 0.14
+            }
+          },
+          "base_ability_or_wield": false,
+          "handling_resolved": true,
+          "keys": {
+            "allowed_chain_actions": true,
+            "crosshair": true,
+            "haptic_trigger_template_condition_func": true,
+            "kind": true,
+            "start_input": true,
+            "total_time": true
+          },
+          "kind": "aim",
+          "start_input": "zoom"
+        },
+        "grenade_ability_quick_flash_grenade": {
+          "action_condition_func": "@scripts/settings/equipment/weapon_templates/base_template_settings:266:282",
+          "action_priority": 3,
+          "base_ability_or_wield": true,
+          "handling_resolved": true,
+          "keys": {
+            "ability_type_func": true,
+            "action_condition_func": true,
+            "action_movement_curve": true,
+            "action_priority": true,
+            "allowed_during_sprint": true,
+            "anim_event": true,
+            "anim_time_scale": true,
+            "consume_ability_usage_cost": true,
+            "fire_time": true,
+            "kind": true,
+            "override_origin_slot_func": true,
+            "sprint_requires_press_to_interrupt": true,
+            "start_input": true,
+            "stop_alternate_fire": true,
+            "time_scale_stat_buffs": true,
+            "total_time": true,
+            "uninterruptible": true,
+            "vo_tag": true
+          },
+          "kind": "spawn_projectile",
+          "start_input": "wield",
+          "stop_alternate_fire": true
+        },
+        "grenade_ability_zealot_throwing_knives": {
+          "action_condition_func": "@scripts/settings/equipment/weapon_templates/base_template_settings:205:221",
+          "action_priority": 2,
+          "base_ability_or_wield": true,
+          "handling_resolved": true,
+          "keys": {
+            "ability_type_func": true,
+            "action_condition_func": true,
+            "action_movement_curve": true,
+            "action_priority": true,
+            "allowed_during_sprint": true,
+            "anim_event": true,
+            "anim_time_scale": true,
+            "consume_ability_usage_cost": true,
+            "fire_time": true,
+            "kind": true,
+            "override_origin_slot_func": true,
+            "sprint_requires_press_to_interrupt": true,
+            "start_input": true,
+            "stop_alternate_fire": true,
+            "time_scale_stat_buffs": true,
+            "total_time": true,
+            "uninterruptible": true
+          },
+          "kind": "spawn_projectile",
+          "start_input": "wield",
+          "stop_alternate_fire": true
+        }
+      },
+      "alternate_fire": true,
+      "ammo_template": "shotgun_p2_m3",
+      "boundaries": {
+        "scripts/settings/ability/special_rules_settings.lua": true,
+        "scripts/settings/buff/buff_settings.lua": true,
+        "scripts/settings/damage/armor_settings.lua": true,
+        "scripts/settings/damage/damage_profile_templates.lua": true,
+        "scripts/settings/damage/damage_settings.lua": true,
+        "scripts/settings/damage/herding_templates.lua": true,
+        "scripts/settings/effects/line_effects.lua": true,
+        "scripts/settings/equipment/footstep/footstep_intervals_templates.lua": true,
+        "scripts/settings/equipment/haptic_trigger_templates.lua": true,
+        "scripts/settings/equipment/smart_targeting_templates.lua": true,
+        "scripts/settings/equipment/weapon_templates/weapon_trait_templates/weapon_trait_templates.lua": true,
+        "scripts/settings/equipment/weapon_templates/weapon_tweak_template_settings.lua": true,
+        "scripts/settings/equipment/weapon_traits/weapon_traits_bespoke_shotgun_p2.lua": true,
+        "scripts/settings/player_character/player_character_constants.lua": true,
+        "scripts/settings/projectile/projectile_templates.lua": true,
+        "scripts/utilities/ammo.lua": true,
+        "scripts/utilities/attack/hit_zone.lua": true
+      },
+      "classification": "PLAYER_RANGED",
+      "conditional": {
+        "1": {
+          "conditional_state": "no_ammo_with_delay",
+          "input_name": "reload"
+        },
+        "2": {
+          "conditional_state": "has_cocked_weapon",
+          "input_name": "reload"
+        }
+      },
+      "dependencies": {
+        "scripts/settings/ability/special_rules_settings.lua": false,
+        "scripts/settings/buff/buff_settings.lua": false,
+        "scripts/settings/damage/armor_settings.lua": false,
+        "scripts/settings/damage/damage_profile_templates.lua": false,
+        "scripts/settings/damage/damage_settings.lua": false,
+        "scripts/settings/damage/herding_templates.lua": false,
+        "scripts/settings/damage/power_level_settings.lua": true,
+        "scripts/settings/effects/line_effects.lua": false,
+        "scripts/settings/equipment/action_sweep_settings.lua": true,
+        "scripts/settings/equipment/footstep/footstep_intervals_templates.lua": false,
+        "scripts/settings/equipment/haptic_trigger_templates.lua": false,
+        "scripts/settings/equipment/reload_templates/arc_rifle_reload_template.lua": true,
+        "scripts/settings/equipment/reload_templates/autogun_ak_reload_template.lua": true,
+        "scripts/settings/equipment/reload_templates/autogun_reload_template.lua": true,
+        "scripts/settings/equipment/reload_templates/autopistol_reload_template.lua": true,
+        "scripts/settings/equipment/reload_templates/basic_reload_template.lua": true,
+        "scripts/settings/equipment/reload_templates/bolter_reload_template.lua": true,
+        "scripts/settings/equipment/reload_templates/boltpistol_reload_template.lua": true,
+        "scripts/settings/equipment/reload_templates/double_barrel_reload_template.lua": true,
+        "scripts/settings/equipment/reload_templates/dual_autopistols_reload_template.lua": true,
+        "scripts/settings/equipment/reload_templates/dual_stubpistols_reload_template.lua": true,
+        "scripts/settings/equipment/reload_templates/flamer_reload_template.lua": true,
+        "scripts/settings/equipment/reload_templates/galvanic_rifle_reload_template.lua": true,
+        "scripts/settings/equipment/reload_templates/heavy_stubber_reload_template.lua": true,
+        "scripts/settings/equipment/reload_templates/heavy_stubber_twin_linked_reload_template.lua": true,
+        "scripts/settings/equipment/reload_templates/lasgun_elysian_reload_template.lua": true,
+        "scripts/settings/equipment/reload_templates/lasgun_p2_reload_template.lua": true,
+        "scripts/settings/equipment/reload_templates/lasgun_reload_template.lua": true,
+        "scripts/settings/equipment/reload_templates/laspistol_reload_template.lua": true,
+        "scripts/settings/equipment/reload_templates/needlepistol_reload_template.lua": true,
+        "scripts/settings/equipment/reload_templates/ogryn_gauntlet_reload_template.lua": true,
+        "scripts/settings/equipment/reload_templates/ogryn_thumper_reload_template.lua": true,
+        "scripts/settings/equipment/reload_templates/phosphor_pistol_reload_template.lua": true,
+        "scripts/settings/equipment/reload_templates/plasma_rifle_reload_template.lua": true,
+        "scripts/settings/equipment/reload_templates/reload_templates.lua": true,
+        "scripts/settings/equipment/reload_templates/rippergun_reload_template.lua": true,
+        "scripts/settings/equipment/reload_templates/shotpistol_shield_reload_template.lua": true,
+        "scripts/settings/equipment/reload_templates/stubrevolver_reload_template.lua": true,
+        "scripts/settings/equipment/smart_targeting_templates.lua": false,
+        "scripts/settings/equipment/weapon_handling_templates/weapon_handling_templates.lua": true,
+        "scripts/settings/equipment/weapon_templates/base_template_settings.lua": true,
+        "scripts/settings/equipment/weapon_templates/multi_fire_modes.lua": true,
+        "scripts/settings/equipment/weapon_templates/ripperguns/settings_templates/rippergun_shotshell_templates.lua": true,
+        "scripts/settings/equipment/weapon_templates/shotguns/settings_templates/shotgun_shotshell_templates.lua": true,
+        "scripts/settings/equipment/weapon_templates/shotguns/shotgun_p2_m3.lua": true,
+        "scripts/settings/equipment/weapon_templates/thumpers/settings_templates/thumper_shotshell_templates.lua": true,
+        "scripts/settings/equipment/weapon_templates/weapon_trait_templates/weapon_trait_templates.lua": false,
+        "scripts/settings/equipment/weapon_templates/weapon_tweak_template_settings.lua": false,
+        "scripts/settings/equipment/weapon_traits/weapon_traits_bespoke_shotgun_p2.lua": false,
+        "scripts/settings/player_character/player_character_constants.lua": true,
+        "scripts/settings/projectile/projectile_templates.lua": false,
+        "scripts/settings/projectile/shotshell_templates.lua": true,
+        "scripts/utilities/action/action.lua": true,
+        "scripts/utilities/action/action_input_hierarchy.lua": true,
+        "scripts/utilities/ammo.lua": false,
+        "scripts/utilities/attack/hit_zone.lua": false,
+        "scripts/utilities/weapon_tweaks.lua": true
+      },
+      "hierarchy": {
+        "1": {
+          "input": "shoot_pressed",
+          "transition": "stay"
+        },
+        "2": {
+          "input": "zoom",
+          "transition": {
+            "1": {
+              "input": "zoom_release",
+              "transition": "base"
+            },
+            "2": {
+              "input": "zoom_shoot",
+              "transition": "stay"
+            },
+            "3": {
+              "input": "reload",
+              "transition": "base"
+            },
+            "4": {
+              "input": "wield",
+              "transition": "base"
+            },
+            "5": {
+              "input": "zoom_shoot_special_pressed",
+              "transition": "base"
+            },
+            "6": {
+              "input": "special_action_hold",
+              "transition": "base"
+            }
+          }
+        },
+        "3": {
+          "input": "wield",
+          "transition": "stay"
+        },
+        "4": {
+          "input": "reload",
+          "transition": "stay"
+        },
+        "5": {
+          "input": "special_action_hold",
+          "transition": {
+            "1": {
+              "input": "wield",
+              "transition": "base"
+            },
+            "2": {
+              "input": "special_action_light",
+              "transition": "base"
+            },
+            "3": {
+              "input": "special_action_heavy",
+              "transition": "base"
+            },
+            "4": {
+              "input": "reload",
+              "transition": "base"
+            }
+          }
+        },
+        "6": {
+          "input": "inspect_start",
+          "transition": {
+            "1": {
+              "input": "inspect_stop",
+              "transition": "base"
+            },
+            "2": {
+              "input": "inspect_alt_start",
+              "transition": {
+                "1": {
+                  "input": "inspect_alt_stop",
+                  "transition": "previous"
+                },
+                "2": {
+                  "input": "inspect_stop",
+                  "transition": "base"
+                }
+              }
+            },
+            "3": {
+              "input": "inspect_3p_start",
+              "transition": {
+                "1": {
+                  "input": "inspect_3p_stop",
+                  "transition": "previous"
+                },
+                "2": {
+                  "input": "inspect_stop",
+                  "transition": "base"
+                }
+              }
+            }
+          }
+        }
+      },
+      "inputs": {
+        "inspect_3p_start": {
+          "buffer_time": 0,
+          "input_sequence": {
+            "1": {
+              "hold_input": "weapon_inspect_hold",
+              "input": "action_two_pressed",
+              "value": true
+            }
+          }
+        },
+        "inspect_3p_stop": {
+          "buffer_time": 0,
+          "input_sequence": {
+            "1": {
+              "hold_input": "weapon_inspect_hold",
+              "input": "action_two_pressed",
+              "value": true
+            }
+          }
+        },
+        "inspect_alt_start": {
+          "buffer_time": 0,
+          "input_sequence": {
+            "1": {
+              "hold_input": "weapon_inspect_hold",
+              "input": "action_one_pressed",
+              "value": true
+            }
+          }
+        },
+        "inspect_alt_stop": {
+          "buffer_time": 0,
+          "input_sequence": {
+            "1": {
+              "hold_input": "weapon_inspect_hold",
+              "input": "action_two_pressed",
+              "value": true
+            }
+          }
+        },
+        "inspect_start": {
+          "buffer_time": 0,
+          "input_sequence": {
+            "1": {
+              "input": "weapon_inspect_hold",
+              "value": true
+            },
+            "2": {
+              "duration": 0.2,
+              "input": "weapon_inspect_hold",
+              "value": true
+            }
+          }
+        },
+        "inspect_stop": {
+          "buffer_time": 0.02,
+          "input_sequence": {
+            "1": {
+              "input": "weapon_inspect_hold",
+              "time_window": "INF",
+              "value": false
+            }
+          }
+        },
+        "reload": {
+          "buffer_time": 0.2,
+          "clear_input_queue": true,
+          "input_sequence": {
+            "1": {
+              "input": "weapon_reload_pressed",
+              "value": true
+            }
+          }
+        },
+        "shoot_pressed": {
+          "buffer_time": 0.25,
+          "input_sequence": {
+            "1": {
+              "input": "action_one_pressed",
+              "value": true
+            }
+          },
+          "max_queue": 2
+        },
+        "shoot_special_pressed": {
+          "buffer_time": 0.25,
+          "input_sequence": {
+            "1": {
+              "input": "weapon_extra_pressed",
+              "value": true
+            }
+          },
+          "max_queue": 2
+        },
+        "special_action": {
+          "buffer_time": 0.2,
+          "input_sequence": {
+            "1": {
+              "input": "weapon_extra_pressed",
+              "value": true
+            }
+          }
+        },
+        "special_action_heavy": {
+          "buffer_time": 0.5,
+          "input_sequence": {
+            "1": {
+              "duration": 0.25,
+              "input": "weapon_extra_hold",
+              "value": true
+            },
+            "2": {
+              "auto_complete": false,
+              "input": "weapon_extra_hold",
+              "time_window": 1.5,
+              "value": false
+            }
+          },
+          "max_queue": 1
+        },
+        "special_action_hold": {
+          "buffer_time": 0.2,
+          "input_sequence": {
+            "1": {
+              "hold_input": "weapon_extra_hold",
+              "input": "weapon_extra_hold",
+              "value": true
+            }
+          }
+        },
+        "special_action_light": {
+          "buffer_time": 0.3,
+          "input_sequence": {
+            "1": {
+              "input": "weapon_extra_hold",
+              "time_window": 0.25,
+              "value": false
+            }
+          },
+          "max_queue": 1
+        },
+        "special_action_release": {
+          "buffer_time": 0.2,
+          "input_sequence": {
+            "1": {
+              "hold_input": "weapon_extra_release",
+              "input": "weapon_extra_release",
+              "value": true
+            }
+          }
+        },
+        "wield": {
+          "buffer_time": 0.2,
+          "clear_input_queue": true,
+          "input_sequence": {
+            "1": {
+              "inputs": {
+                "1": {
+                  "input": "quick_wield",
+                  "value": true
+                },
+                "10": {
+                  "input": "wield_1",
+                  "value": true
+                },
+                "11": {
+                  "input": "wield_2",
+                  "value": true
+                },
+                "2": {
+                  "input": "wield_scroll_down",
+                  "value": true
+                },
+                "3": {
+                  "input": "wield_scroll_up",
+                  "value": true
+                },
+                "4": {
+                  "input": "combat_ability_pressed",
+                  "value": true
+                },
+                "5": {
+                  "input": "wield_5",
+                  "value": true
+                },
+                "6": {
+                  "input": "grenade_ability_pressed",
+                  "value": true
+                },
+                "7": {
+                  "input": "wield_3",
+                  "value": true
+                },
+                "8": {
+                  "input": "wield_3_gamepad",
+                  "value": true
+                },
+                "9": {
+                  "input": "wield_4",
+                  "value": true
+                }
+              }
+            }
+          }
+        },
+        "zoom": {
+          "buffer_time": 0.4,
+          "input_sequence": {
+            "1": {
+              "input": "action_two_hold",
+              "input_setting": {
+                "input": "action_two_pressed",
+                "setting": "toggle_ads",
+                "setting_value": true,
+                "value": true
+              },
+              "value": true
+            }
+          }
+        },
+        "zoom_release": {
+          "buffer_time": 0.3,
+          "input_sequence": {
+            "1": {
+              "input": "action_two_hold",
+              "input_setting": {
+                "input": "action_two_pressed",
+                "setting": "toggle_ads",
+                "setting_value": true,
+                "time_window": "INF",
+                "value": true
+              },
+              "time_window": "INF",
+              "value": false
+            }
+          }
+        },
+        "zoom_shoot": {
+          "buffer_time": 0.26,
+          "input_sequence": {
+            "1": {
+              "input": "action_one_pressed",
+              "value": true
+            }
+          },
+          "max_queue": 2
+        },
+        "zoom_shoot_special_pressed": {
+          "buffer_time": 0.25,
+          "input_sequence": {
+            "1": {
+              "input": "weapon_extra_pressed",
+              "value": true
+            }
+          },
+          "max_queue": 2
+        }
+      },
+      "native_archive_sha256": "ea7fcdff8082f81cc37c15f997b288d35fb3d80c10ec0882581ea950662b10ef",
+      "reload_template": true,
+      "slot": "slot_secondary",
+      "source": "scripts/settings/equipment/weapon_templates/shotguns/shotgun_p2_m3.lua",
+      "source_hashes": {
+        "scripts/extension_systems/weapon/actions/action_aim.lua": "2b92d2b86fe169fd8d2ee1e9e9d3ce9978ebde7dbd8c9ace824b77c64a246bbe",
+        "scripts/extension_systems/weapon/actions/action_inspect.lua": "fcab61cda44d7abccd3b669da912cc0628fd14df551146dde2b933c44f1fa7ad",
+        "scripts/extension_systems/weapon/actions/action_inspect_3p.lua": "9cb32b034a68a6d965dd0cc891ac552c4ca998e4b8ff4938ea480c40bd2d8d54",
+        "scripts/extension_systems/weapon/actions/action_ranged_wield.lua": "f413caf5fda3a10a7b691c94988cd58d64e4898a63a2f26f80c87b481d65143f",
+        "scripts/extension_systems/weapon/actions/action_reload_state.lua": "8dd97f92beadfbf1b919c38b63fa066f55f04b372e47ff3191d60ac931a0f455",
+        "scripts/extension_systems/weapon/actions/action_shoot.lua": "079465269ad3014b8fb25174b0c3b75de52523a17c08ed302fdccfb66206b4f7",
+        "scripts/extension_systems/weapon/actions/action_shoot_pellets.lua": "73abc81d40689abd6941dbc94371e1a7d0ec683ecb92821e97dccb5c15d4a272",
+        "scripts/extension_systems/weapon/actions/action_spawn_projectile.lua": "45b7d7a96f20db0c58cb6fb570a8bd70b83b1d6592886a24225e36eeb27943b1",
+        "scripts/extension_systems/weapon/actions/action_sweep.lua": "fdee9f67df8de257c0662913d26c2abbc362e5268791ea061ae7717b808b8be7",
+        "scripts/extension_systems/weapon/actions/action_unaim.lua": "e909a6f4dc26d939db61ae68d49c4cee34a064cb4d35c3e1d5bcdc6b00c16b61",
+        "scripts/extension_systems/weapon/actions/action_unwield.lua": "3663e7caa7d08f4d114159c2bff712d2bf05d60a1b290f5adfa65830f79ba9e9",
+        "scripts/extension_systems/weapon/actions/action_vent_overheat.lua": "0ffc6b76c99b9e5ffcac130be6573fdec22c778e68138c6cdd34f12744e003a3",
+        "scripts/extension_systems/weapon/actions/action_vent_warp_charge.lua": "c374cd2bc26abc57840e87dd30dbc4d6c6d15d141957a841811f3f70399086d1",
+        "scripts/extension_systems/weapon/actions/action_windup.lua": "5d0b4daa8cf117ad42e911bb4d96b17c7a089d434494c206acc08183ac8bb9aa",
+        "scripts/foundation/utilities/table.lua": "bd27ea69d1535550e14dccdf3ceae3861020b3006eec12aeba32e0e8112a94e8",
+        "scripts/settings/ability/special_rules_settings.lua": "f6d44311067a2f3c8439b9b2fec8b7d017c139dc7232ba1b1d2f169a2bdb2a7a",
+        "scripts/settings/buff/buff_settings.lua": "a6565c694391fbfdc6be436b1f8d74717835ec21a6467d4bea5b603c6521b101",
+        "scripts/settings/damage/armor_settings.lua": "9ab6b4dff6592970537afb910b5af96f319880840a7cff657722e08ed71d7943",
+        "scripts/settings/damage/damage_profile_templates.lua": "cacdd385f76c110c644d6071f03094a77a287731b236abdfefd0b40ae6368719",
+        "scripts/settings/damage/damage_settings.lua": "4f0174f575d0b9b0fb4ab5e0665a69ed8b3f8969dd46059378d91aa8b95d93e5",
+        "scripts/settings/damage/herding_templates.lua": "c3732b43a565e5c563bcccdcef89601f2343b5b5137f81060a087978b501e808",
+        "scripts/settings/damage/power_level_settings.lua": "952ce033cd859837c6b12632a99785b1e793c9de49397c28792d4fdc9d76db02",
+        "scripts/settings/effects/line_effects.lua": "2aab2e3453c7ab87897c002a008d88a365e3a218e8d3bd1f58b26bb1af4a1f86",
+        "scripts/settings/equipment/action_sweep_settings.lua": "e31af26c5f52ef27417ac12b772d467e1dea56b5859844a94d16f508930f1217",
+        "scripts/settings/equipment/footstep/footstep_intervals_templates.lua": "a5955aec1d7747d2a862e8ae8cdf61ed2d3ce00eb06449631a9faa1cb94b0a0f",
+        "scripts/settings/equipment/haptic_trigger_templates.lua": "5ac0649d3446ba9714fe63016de33f9435f45bdb6e3ff0f857d93872a8fbd6f3",
+        "scripts/settings/equipment/reload_templates/arc_rifle_reload_template.lua": "797dbad4074df63a42cb2997eef82962a43c2b5ac6dcb9f92ed51df615d81c7a",
+        "scripts/settings/equipment/reload_templates/autogun_ak_reload_template.lua": "afeb16ab4cccb53b36ee82392ba7ee071b2caa7fa2de7ba3b4d8ce540018783d",
+        "scripts/settings/equipment/reload_templates/autogun_reload_template.lua": "ce3e99cbe011f0eef04af74c61fca1da49c02b32e5d4964cd5dec1466b96e79a",
+        "scripts/settings/equipment/reload_templates/autopistol_reload_template.lua": "58798f5a323c74bcc80591e2cfefec99c763061a3191c841d95892a587dd64a0",
+        "scripts/settings/equipment/reload_templates/basic_reload_template.lua": "ac67b0152a696d8468f1ab2ce051e202bcc0b9619255a276ba26c480fa2bcbe0",
+        "scripts/settings/equipment/reload_templates/bolter_reload_template.lua": "184a5b1dd38ef120b99710dbf06f3264543062cc9d881d336de18704bca4ae86",
+        "scripts/settings/equipment/reload_templates/boltpistol_reload_template.lua": "790ac91c0e199e0c9ddd2f3dab4aa69e7d289e1380a46a0ad6c6c3bb94033651",
+        "scripts/settings/equipment/reload_templates/double_barrel_reload_template.lua": "3be6604d7ab8fbe99d0aacdd71d91464921be942539f1c6fabe010fac411bd7d",
+        "scripts/settings/equipment/reload_templates/dual_autopistols_reload_template.lua": "2ebb57435c61f71306ec4f63675992cd7b88d9ed1e6914438e093a35fa38fbf9",
+        "scripts/settings/equipment/reload_templates/dual_stubpistols_reload_template.lua": "8da14a094ce167e086a69f2558b72b71d545b41a47f7179abda2f22ae11a1913",
+        "scripts/settings/equipment/reload_templates/flamer_reload_template.lua": "4958bb03c1572090016fc02f127a5f236eb04fc1d8a3d06929121cd00307b01e",
+        "scripts/settings/equipment/reload_templates/galvanic_rifle_reload_template.lua": "a9bcd6b087986971d7d7132ee7034ac8087fb5e70f5ae69f74ec3b9947c5cf6a",
+        "scripts/settings/equipment/reload_templates/heavy_stubber_reload_template.lua": "cf9a92d526d21db64f7b7c7f31751bfeba47de9e69186eb5aec0171a26eda1fe",
+        "scripts/settings/equipment/reload_templates/heavy_stubber_twin_linked_reload_template.lua": "6793aa5e87de195adbcd153225db8af1daeeec303a058a3053bf24a439936827",
+        "scripts/settings/equipment/reload_templates/lasgun_elysian_reload_template.lua": "e2a332db5064dad78cdb7eece5d9f2f224ffe154f5ac21f47cd5e1b9500a7ce9",
+        "scripts/settings/equipment/reload_templates/lasgun_p2_reload_template.lua": "17677a2a2a7e9401fee493b7809210b786a4ad8ba86798c7e16886e32ce81001",
+        "scripts/settings/equipment/reload_templates/lasgun_reload_template.lua": "e881ed0545e38757d72c1cee4e1d7d888206c50e464132fe39b2a480fc52ef4f",
+        "scripts/settings/equipment/reload_templates/laspistol_reload_template.lua": "36c4adc7ed446a6296353fe77fc7f60b5b9c6cdcb558b3b48dc952a2399daa34",
+        "scripts/settings/equipment/reload_templates/needlepistol_reload_template.lua": "17b81dae243a6035f3745b7daa7a844c58c0abdde21d0a31f9a83b265008c2e9",
+        "scripts/settings/equipment/reload_templates/ogryn_gauntlet_reload_template.lua": "a72d22352f05e638c820a66d93944e941e25f6795d76ced45ff00091b524be9d",
+        "scripts/settings/equipment/reload_templates/ogryn_thumper_reload_template.lua": "95252a951943e079b0d9b0d4468fcfb387714e322eb9e0dfdb6d160b5ab4283c",
+        "scripts/settings/equipment/reload_templates/phosphor_pistol_reload_template.lua": "cdef3f49c652e69255278086484ba65e0bca73fd81b6be703846a86d713ceb98",
+        "scripts/settings/equipment/reload_templates/plasma_rifle_reload_template.lua": "5c76865c4d0581e6b6f9d7ef65a04698bda5c3c0b767e4c06cc89b4871b19998",
+        "scripts/settings/equipment/reload_templates/reload_templates.lua": "88b7c65de91db1effa7341d16455cd2fc26b2e2fe905ed83f312ce93626e37c2",
+        "scripts/settings/equipment/reload_templates/rippergun_reload_template.lua": "b315eef2c7898a7813f2545af92219f1e909d74af059b49f2711da2d31d61a95",
+        "scripts/settings/equipment/reload_templates/shotpistol_shield_reload_template.lua": "e2c16ad442a69800235854aa54c177272bef4e80f36abe5fafff0d1239bba2ce",
+        "scripts/settings/equipment/reload_templates/stubrevolver_reload_template.lua": "ef7b87e63ced092ff917467111397d408603777a02f59235499c9ec8a6161f9e",
+        "scripts/settings/equipment/smart_targeting_templates.lua": "2a71b4769312bfc5ea48a7a9957015be9b45e1a8455bc6a67987c9d43d852967",
+        "scripts/settings/equipment/weapon_action_handler_data.lua": "a234d85fcd0810b64a6ebfac6d8097c7d7e0f806aa1641aaf42008417884cf03",
+        "scripts/settings/equipment/weapon_handling_templates/weapon_handling_templates.lua": "fb765b8205548fd7f5ea793e44b2e094e822e8ffa68e301c669f3d4c1b0de48f",
+        "scripts/settings/equipment/weapon_templates/base_template_settings.lua": "971db808135ac83fd81e36f5c7f91dd4f04215404343b40b1dd0ab05d8caf89f",
+        "scripts/settings/equipment/weapon_templates/multi_fire_modes.lua": "5fc853d8a2eb6e38502936105a9c2c62f193a9fef9f849b4c58a2a10b9dacdff",
+        "scripts/settings/equipment/weapon_templates/ripperguns/settings_templates/rippergun_shotshell_templates.lua": "8559f9aeedb3da1e2feb0943dd711af3de0606580f1ba83602ed85a0fca1dc17",
+        "scripts/settings/equipment/weapon_templates/shotguns/settings_templates/shotgun_shotshell_templates.lua": "0c33f9a1c4b29ff9b03519674cb0c935f3ab588fe894c2cfe8650f3f204f91a5",
+        "scripts/settings/equipment/weapon_templates/shotguns/shotgun_p2_m3.lua": "aeeffdd406445b3cd9e24fb3660a4159a032e568bd105711393e0027202261e8",
+        "scripts/settings/equipment/weapon_templates/thumpers/settings_templates/thumper_shotshell_templates.lua": "8686f2e49a96ebbda7e57ddbe100c230ba56668cb0e57ee35b7d4d7b0f5275d7",
+        "scripts/settings/equipment/weapon_templates/weapon_templates.lua": "5694a180ae752a777368cbed441a1dd76fc457a4bfbe8cc1c0e3a760d08f0feb",
+        "scripts/settings/equipment/weapon_templates/weapon_trait_templates/weapon_trait_templates.lua": "d3fd258a687e64a20aaf396817fb965619f5f05e54d6493a41a230a0c7b50c4e",
+        "scripts/settings/equipment/weapon_templates/weapon_tweak_template_settings.lua": "878945a4bed947f746b1969c43f1e99f59e5267204b5ff14b71c152329798116",
+        "scripts/settings/equipment/weapon_traits/weapon_traits_bespoke_shotgun_p2.lua": "0c50970de63dfb212853a211e9bf4e88c862ae02e1afec9b154ac4757779b7bc",
+        "scripts/settings/player_character/player_character_constants.lua": "20386cc408a8dbf0e55dee8eb80c92ae1d82612b073a5e29f8bf5c5065af913b",
+        "scripts/settings/projectile/projectile_templates.lua": "b2e4d592f28001f7d09fec38352c4d50a1da77e9d27b8a0fb4f417a1dd330081",
+        "scripts/settings/projectile/shotshell_templates.lua": "57b4d0a72d2a6e4993b467eaa408ff467a8d25ff94535af76cd0a583c88467a8",
+        "scripts/utilities/action/action.lua": "00af1a064f63b19fea44f660028c1fb342d7535f33f4eb644ecfb2418b9c9deb",
+        "scripts/utilities/action/action_handler.lua": "8ecb2ff88c784e4988f08b5a85bfb9b818b5b1dd92cf64b0a0c869340f033813",
+        "scripts/utilities/action/action_input_hierarchy.lua": "7c69ba230f74dc1afa6648c2b1ed860fa82efb5513ea0250c04e5c958d31aec3",
+        "scripts/utilities/ammo.lua": "e508a1c3f3fc48b0661d8db72d8bd10daa9e13016b9cb565a24047958660309a",
+        "scripts/utilities/attack/hit_zone.lua": "076959ea5fdf3062dc1b0cccabc8b180e61b79b814ae9a42cadca38997972875",
+        "scripts/utilities/weapon_tweaks.lua": "81fe5a80190a9bc469a49a983264f510e57562bbd5b23a04089a63b460903b86"
+      },
+      "special_action_name": "action_bash",
+      "template": "shotgun_p2_m3"
+    }
+  },
+  "native_archive_sha256": "ea7fcdff8082f81cc37c15f997b288d35fb3d80c10ec0882581ea950662b10ef",
+  "unresolved_graphs": {}
+}
