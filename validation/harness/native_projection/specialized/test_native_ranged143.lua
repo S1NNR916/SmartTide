@@ -62,6 +62,7 @@ end
 -- effect projection. Existing successful stress cases keep their original inputs.
 local requested_case=arg[5] or ''
 local adaptive_boundary=requested_case:match('^specialized_adaptive_(target_value_%a+)$')
+local staff_mode_transition=requested_case=='specialized_adaptive_mode_transition'
 local replace_charge=requested_case=='specialized_adaptive_native_generation'
  or (arg[4]=='forcestaff_p4_m1' and requested_case=='specialized_adaptive_native_rejection')
 local forecast_scenarios={
@@ -70,7 +71,7 @@ local forecast_scenarios={
  specialized_adaptive_primary_sufficient=true, specialized_adaptive_stronger_partial_charge=true,
  specialized_adaptive_full_charge_high_value=true,
 }
-local forecast16=adaptive_boundary or replace_charge or forecast_scenarios[requested_case]
+local forecast16=adaptive_boundary or replace_charge or staff_mode_transition or forecast_scenarios[requested_case]
  or (arg[4]=='forcestaff_p3_m1' and requested_case=='specialized_adaptive_partial_low')
  or (arg[4]=='forcestaff_p1_m1' and (requested_case:match('^specialized_charged_')
   or requested_case=='specialized_adaptive_partial_low' or requested_case=='specialized_adaptive_target_loss'))
@@ -739,6 +740,14 @@ local function controller_fixture(template,name)
      return hp*health_fraction16
     end
    end
+   if staff_mode_transition then
+    health_fraction16=.005
+    f.enter_secondary_context=function()
+     health_fraction16=({forcestaff_p1_m1=.09,forcestaff_p2_m1=.05,
+      forcestaff_p3_m1=.12,forcestaff_p4_m1=.15})[name]
+     return hp*health_fraction16
+    end
+   end
    assert(health_fraction16>0 and health_fraction16<=1)
    local target_health={current_health=function()return hp*health_fraction16 end,current_health_percent=function()return health_fraction16 end}
    if adaptive_boundary then shared._current_health=target_health.current_health end
@@ -1109,7 +1118,7 @@ local function run_specialized_case(tpl,name,scenario)
    'initial_peril=.88; actual_peril='..f.warp.current_percentage..'; native_secondary_starts='..unsafe_requests..'; charge_admitted='..tostring(charged)..'; owner='..tostring(ctrl.owner)..'; emissions='..f.shots()..'; native_action='..f.wa.current_action_name
  end
  local conflict15=scenario:match('^charged_physical_')
- if adaptive_boundary or replace_charge or scenario=='adaptive_manual_override' or scenario=='adaptive_repeated_cycles'
+ if adaptive_boundary or replace_charge or staff_mode_transition or scenario=='adaptive_manual_override' or scenario=='adaptive_repeated_cycles'
    or scenario=='adaptive_native_rejection' or scenario=='charged_lifecycle' or scenario=='charged_manual_owner' or scenario=='adaptive_partial_low' or scenario=='adaptive_target_loss' or conflict15 or scenario=='adaptive_full_charge_high_value' or scenario=='adaptive_stronger_partial_charge' or scenario=='active_trigger_disable17' then
   local automatic=scenario~='charged_manual_owner' and mode=='staff'
   if automatic then
@@ -1124,6 +1133,35 @@ local function run_specialized_case(tpl,name,scenario)
   local attack=model and model.fire_action or 'action_shoot_charged'
   local charge_root=model and model.charge_action or 'action_charge'
   assert(tpl.actions[charge_root] and tpl.actions[attack], 'missing native charge graph')
+  local primary,primary_end,primary_shots,secondary_hp
+  if staff_mode_transition then
+   local prior_peril=f.warp.current_percentage
+   for _=1,240 do
+    f:full_tick({})
+    if ctrl.primary_ack==1 and f.shots()>0 then
+     for _,ev in ipairs(f.started)do
+      local a=tpl.actions[ev.action]
+      if ev.action~=attack and a and (a.kind=='spawn_projectile' or a.kind=='flamer_gas_burst') then
+       primary=ev
+       break
+      end
+     end
+     f:set_ray(false)
+    end
+    for _,ev in ipairs(f.finished)do
+     if primary and primary.action==ev.action and primary.context==ev.context and primary.t==ev.start then primary_end=ev end
+    end
+    if primary_end and not ctrl.primary_pending and f.wa.current_action_name=='none' then break end
+   end
+   if not primary or primary.raw~='action_one_pressed' or not primary_end or primary_end.reason~='action_complete'
+    or ctrl.owner or ctrl.primary_pending or f.wa.current_action_name~='none'
+    or f.warp.current_percentage<=prior_peril or f.shots()~=1 or #f.started~=1 then
+    return nil,'native Staff primary did not reach its ACK, peril payment and terminal'
+   end
+   primary_shots=f.shots()
+   secondary_hp=f.enter_secondary_context()
+   f:set_ray(true)
+  end
   local staff_acks={}
   local previous_live=w._live_event146
   if mode=='staff' then
@@ -1338,6 +1376,8 @@ local function run_specialized_case(tpl,name,scenario)
    or selected_goal and selected_goal>0 and selected_goal<.65
     and type(consumed16)=='number' and consumed16>0 and consumed16<.65 and (ctrl.native_damage_calls28 or 0)>0
   return terminal and boundary_ok and cycle_ok and partial_ok and chain_ok
+   and (not staff_mode_transition or executed.context~=primary.context and executed.t>primary_end.t
+    and f.shots()>primary_shots and acks==1)
    and (scenario~='adaptive_native_rejection' or rejected==true and acks==1 and f.shots()>0)
    and (not replace_charge or rejection_context and charge_context~=rejected_charge_context and acks==1 and f.shots()>0)
    and owned>0 and max_level>0 and requested>0 and physical_preserved and (not automatic or owner and exact_emission)
@@ -1355,6 +1395,10 @@ local function run_specialized_case(tpl,name,scenario)
     ..'; rejected_charge_context='..tostring(rejected_charge_context)..'; native_rejection_vent_context='..tostring(rejection_context)
     ..'; final_charge_context='..tostring(charge_context)
     ..'; native_rejection_vent_terminal='..tostring(rejection_terminal)
+    ..'; prior_primary_context='..tostring(primary and primary.context)
+    ..'; prior_primary_raw='..tostring(primary and primary.raw)
+    ..'; prior_primary_terminal='..tostring(primary_end and primary_end.reason)
+    ..'; prior_primary_emissions='..tostring(primary_shots)..'; secondary_target_health='..tostring(secondary_hp)
     ..'; goal_at_health_change='..tostring(goal_at_change)..'; first_cycle_context='..tostring(first_cycle and first_cycle.start.context)
     ..'; first_cycle_terminal='..tostring(first_cycle and first_cycle.terminal.reason)
     ..'; first_cycle_peril='..tostring(first_cycle and first_cycle.peril)
