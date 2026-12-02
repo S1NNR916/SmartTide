@@ -192,6 +192,39 @@ Executable acceptance remains deferred until authorization.
 - Avoid additional reporting frameworks.
 - Prioritize production implementation over harness expansion.
 
+## Combat decision quality
+
+- Native lifecycle coverage is not proof of optimal decision quality.
+- Preserve relevant legal candidate families across all supported native templates.
+- Select the best justified evaluated candidate within the existing cooperative budget.
+- Consider complete supported sequences rather than immediate action value alone.
+- Preserve useful native commitments and avoid unnecessary planner restarts.
+- Use specials when justified by actual native state and value.
+- Never alter native statistics, timing or resources to improve measured effectiveness.
+- Do not claim global optimality from bounded search.
+
+## Defense and offensive availability
+
+- Defense must retain ownership only while justified by the actual current threat and native lifecycle.
+- Preserve useful committed actions when safely possible.
+- Remove obsolete defensive reservations promptly.
+- Resume offense at the earliest eligible native boundary.
+- Avoid unnecessary blocking, cancellation and defensive/offensive oscillation.
+- Preserve genuine emergency protection and manual priority.
+- Increased attack frequency means less avoidable idle time, not faster native animations or repeated synthetic requests.
+
+## Manual fallback and mission objects
+
+- Automatic offensive ownership requires a valid applicable context.
+- An enabled trigger alone must not justify unrestricted input suppression.
+- Preserve legitimate automatic WAIT inside an owned combat scope.
+- Preserve manual mission-object attacks when the automatic planner cannot own them.
+- Distinguish minions, native destructibles and unsupported objects.
+- Do not require destructibles to satisfy minion-only classification.
+- Preserve native damageability, hazard restrictions and actual object lifetime.
+- Never steal independently admitted manual actions.
+- Restore applicable physical input when automatic ownership ends.
+
 ## Evidence and acceptance
 
 - Derive required scenarios independently from successful output.
