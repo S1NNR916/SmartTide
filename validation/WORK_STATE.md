@@ -185,3 +185,8 @@
 
 - Autogun Mk2 executes its light and heavy held-special bashes. The Galvanic Rifle executes its directly admitted bash. All three native sweep windows and matching terminals are observed. Engine contacts and damage remain outside the controlled sweep boundary.
 - The pinned input graphs expose the bash roots and contain no route to the flashlight toggle definitions. Both special fields pass. Twenty-seven ranged fields remain. [Source graphs and execution](evidence_b18/development_rifle_bashes/).
+
+## Shotpistol Shield ADS and mode transition checkpoint
+
+- The native HIP shot completes before physical RMB admits the shield's actual `block_aiming` action. A separately acknowledged blocking shot emits in ADS while preserving physical RMB. The native shot and block settle, and release clears the alternate-fire state.
+- One physical mode sequence verifies two matrix fields. Five affected mode, blocking and reload regressions pass. Twenty-five ranged fields remain. [Scoped ADS and mode results](evidence_b18/development_shield_modes/).

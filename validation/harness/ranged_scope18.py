@@ -25,6 +25,8 @@ def execution_case(template, field):
         return RESPONSIVE, f"{template}__responsive_special_hold_sweep"
     if field == "special" and template == "galvanic_rifle_p1_m1":
         return RESPONSIVE, f"{template}__responsive_special_sweep"
+    if (template, field) == ("shotpistol_shield_p1_m1", "ads"):
+        return RESPONSIVE, f"{template}__responsive_mode_transition"
     if template.startswith("forcestaff_") and field == "special":
         return RESPONSIVE, f"{template}__responsive_special_hold_sweep"
     if template.startswith("forcestaff_") and field == "trigger_disable":

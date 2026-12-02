@@ -465,7 +465,8 @@ local function controller_fixture(template,name,scope,archetype_name)
    native_objects[kind]=class
   end
  end
- if scope=='blocking_fire' or scope=='reload_lifecycle' and template.actions.action_block and template.actions.action_block.kind=='block_aiming' then
+ if scope=='blocking_fire' or (scope=='reload_lifecycle' or scope=='mode_transition')
+    and template.actions.action_block and template.actions.action_block.kind=='block_aiming' then
   local path='scripts/utilities/attack/block.lua'
   local block={}
   local window=assert(source(path):match('local PERFECT_BLOCK_WINDOW = ([^\r\n]+)'))
@@ -1351,10 +1352,15 @@ local function run_responsive_case(tpl,name,scenario)
   if not tpl.alternate_fire_settings then return nil,'no native ADS mode; inspect other mode mechanisms separately' end
   local normal=f.shared._weapon_aim_profile(f.player)
   if not normal or not responsive.supports(normal) then return nil,'HIP controller not applicable to native profile' end
+  local ads_preserved=true
+  local function step_mode(phys)
+   local _,final=f:full_tick(phys)
+   if phys.action_two_hold then ads_preserved=ads_preserved and final.action_two_hold==true end
+  end
   local function cycle_one(phys,expected)
    local initial=f.shots();local event,p,seen;local count=#f.started
    for _=1,360 do
-    f:full_tick(phys);local pending=trigger.pending
+    step_mode(phys);local pending=trigger.pending
     if pending and not p then p=pending end
     if not event then for j=count+1,#f.started do local a=f.started[j];if a.action==expected then event=a;break end end end
     if p and event and p.native_seen and p.native_start_t==event.t and p.action_name==event.action and p.before_action_component146==f.wa then seen=true end
@@ -1363,7 +1369,7 @@ local function run_responsive_case(tpl,name,scenario)
    if not (event and seen and f.shots()>initial) then return nil,'missing native emission or exact ACK: '..tostring(expected) end
    local terminal
    for _=1,360 do
-    f:full_tick(phys)
+    step_mode(phys)
     for _,e in ipairs(f.finished) do if e.action==event.action and e.context==event.context and e.start==event.t then terminal=e end end
     if terminal and not trigger.pending then break end
    end
@@ -1372,21 +1378,31 @@ local function run_responsive_case(tpl,name,scenario)
   end
   local first,term=cycle_one({},normal.damage_action_name);if not first then return nil,term end
   f:set_disabled(true)
-  local ads
+  local ads,ads_action,ads_context
   for _=1,120 do
-   f:full_tick({action_two_hold=true})
+   step_mode({action_two_hold=true})
    local p=f.shared._weapon_aim_profile(f.player)
    local active=tpl.actions[f.wa.current_action_name]
-   if active and active.kind=='aim' and f.alt.is_active and p and responsive.supports(p) and p.damage_action_name~=normal.damage_action_name then ads=p;break end
+   if active and (active.kind=='aim' or active.kind=='block_aiming') and f.alt.is_active
+     and p and responsive.supports(p) and p.damage_action_name~=normal.damage_action_name then
+    ads,ads_action,ads_context=p,f.wa.current_action_name,f.wa.action_context_id
+    break
+   end
   end
   if not ads then return nil,'native alternate mode not available after source terminal' end
   f:set_disabled(false);f:set_ray(true)
   local second,term2=cycle_one({action_two_hold=true},ads.damage_action_name)
   if not second then return nil,term2 end
   f:set_disabled(true);for _=1,240 do f:full_tick({});if f.wa.current_action_name=='none' then break end end
-  local terminal=f.wa.current_action_name=='none' and not trigger.pending
-  return terminal and first.context~=second.context and first.action~=second.action and normal.mode_key~=ads.mode_key,
-   'source_action='..first.action..'; source_context='..first.context..'; source_config='..tostring(normal.mode_key)..'; source_terminal='..term.reason..'; destination_action='..second.action..'; destination_context='..second.context..'; destination_config='..tostring(ads.mode_key)..'; destination_terminal='..term2.reason..'; terminal='..tostring(terminal)..'; exact_ack_both=true; native_shot_identities='..f:observed_identities()
+  local terminal=f.wa.current_action_name=='none' and not trigger.pending and not f.alt.is_active
+  local block_settled=tpl.actions[ads_action].kind~='block_aiming' or not f.block.is_blocking
+  return terminal and block_settled and ads_preserved and first.context~=second.context
+   and ads_context~=first.context and ads_context~=second.context
+   and first.action~=second.action and normal.mode_key~=ads.mode_key,
+   'source_action='..first.action..'; source_context='..first.context..'; source_config='..tostring(normal.mode_key)..'; source_terminal='..term.reason
+    ..'; ads_observed=true; physical_ads='..tostring(ads_preserved)..'; ads_action='..ads_action..'; ads_context='..ads_context
+    ..'; destination_action='..second.action..'; destination_context='..second.context..'; destination_config='..tostring(ads.mode_key)
+    ..'; destination_terminal='..term2.reason..'; terminal='..tostring(terminal)..'; exact_ack_both=true; native_shot_identities='..f:observed_identities()
  end
 
  if scenario=='resource_depletion' or scenario=='empty_ammo' or scenario=='reload_lifecycle'
