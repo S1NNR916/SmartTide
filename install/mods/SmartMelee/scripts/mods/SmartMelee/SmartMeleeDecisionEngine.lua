@@ -612,7 +612,8 @@ end
 
 -- NEXT35: root fairness across real charge variants, not just edge names.
 function Engine.root_jobs35(edges,actions,ctx,api,state,variant_reader)
-    local groups,max_count={},0
+    local groups,first_family,max_count={},{},0
+    local normal_light,normal_heavy
     for _,source in ipairs(Engine.root_fair_edges_next10(edges) or {}) do
         if api.stop45 and api.stop45() then break end
         local action=actions[source.action_name]
@@ -621,15 +622,40 @@ function Engine.root_jobs35(edges,actions,ctx,api,state,variant_reader)
             local read=variant_reader or api.variants
             local variants=type(read)=='function' and read(source,action,ctx,state) or nil
             if type(variants)~='table' or #variants==0 then variants={source} end
-            groups[#groups+1]={source=source,variants=variants};max_count=max(max_count,#variants)
+            local family=source.kind or 'other'
+            if source._sms_special_lane then family=family..'_powered' end
+            local group={source=source,variants=variants,family=family}
+            groups[#groups+1]=group
+            if not first_family[family] then
+                first_family[family]=group
+                if family=='light' then normal_light=group end
+                if family=='heavy' then normal_heavy=group end
+            end
+            max_count=max(max_count,#variants)
         end
     end
     local jobs={}
-    for vi=1,max_count do
+    local function add(group,index)
+        jobs[#jobs+1]={source=group.source,variant=group.variants[index]}
+    end
+    -- Give each admitted action family one root evaluation before duplicate
+    -- branches of the same family. A denied powered root cannot consume the
+    -- first normal Light or Heavy slot, and resets/specials remain candidates.
+    if normal_light then add(normal_light,1) end
+    if normal_heavy then add(normal_heavy,1) end
+    for _,group in ipairs(groups) do
+        if api.stop45 and api.stop45() then break end
+        if group~=normal_light and group~=normal_heavy and first_family[group.family]==group then add(group,1) end
+    end
+    for _,group in ipairs(groups) do
+        if api.stop45 and api.stop45() then break end
+        if first_family[group.family]~=group then add(group,1) end
+    end
+    for vi=2,max_count do
         if api.stop45 and api.stop45() then break end
         for _,group in ipairs(groups) do
             if api.stop45 and api.stop45() then break end
-            if group.variants[vi] then jobs[#jobs+1]={source=group.source,variant=group.variants[vi]} end
+            if group.variants[vi] then add(group,vi) end
         end
     end
     return jobs

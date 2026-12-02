@@ -163,43 +163,48 @@ return function(shared)
         local attack = tonumber(best_features and best_features.attack) or 0
         local attack_ratio = normal_attack and normal_attack > 0 and attack / normal_attack or 1
         local breakpoint_gain = 0
-        local probe = nil
+        local normal_hits, special_hits
 
         if tonumber(ctx.target_health) and ctx.status and ctx.status.unit then
             local now = tonumber(ctx.now) or _now()
             local cached = mod._smart_melee_special_lane_probe
             local same = cached and cached.target == ctx.status.unit
+                and cached.template == ctx.weapon_template and cached.root == action_name
                 and cached.template_name == tostring(ctx.template_name or "")
                 and cached.special_name == best_edge.action_name
+                and cached.moveset == ctx.moveset_signature and cached.power == ctx.power_live_stacks19
                 and cached.armor_type == ctx.armor_type and cached.hit_zone == ctx.hit_zone
-                and math.abs((cached.hp or -1)-(tonumber(ctx.target_health) or 0))<0.5
-                and now < (tonumber(cached.expires_t) or 0)
-            probe = cached
+                and cached.clock == ctx.status.clock_generation22 and cached.epoch == ctx.status.epoch22
+                and type(cached.at)=='number' and now >= cached.at and now < cached.expires_t
+            local probe = cached
             if not same then
                 local entries = mod._sms.normal_moveset_entries(actions, action_name)
                 local normal_action, normal_name = mod._sms.best_breakpoint_action(actions, entries, false, ctx)
                 local special_action = actions[best_edge.action_name]
                 local nd = normal_action and mod._sms.estimate_action_damage(normal_action, false, ctx) or nil
                 local sd = special_action and mod._sms.estimate_action_damage(special_action, true, ctx) or nil
-                local hp = tonumber(ctx.target_health) or 0
                 probe = {
                     target = ctx.status.unit, template_name = tostring(ctx.template_name or ""),
+                    template = ctx.weapon_template, root = action_name, moveset = ctx.moveset_signature,
+                    power = ctx.power_live_stacks19, at = now,
+                    clock = ctx.status.clock_generation22, epoch = ctx.status.epoch22,
                     normal_name = normal_name, special_name = best_edge.action_name,
-                    normal_damage = nd, special_damage = sd, hp=hp, armor_type = ctx.armor_type, hit_zone = ctx.hit_zone,
+                    normal_damage = nd, special_damage = sd, armor_type = ctx.armor_type, hit_zone = ctx.hit_zone,
                     expires_t = now + CFG.SMART_MELEE_BREAKPOINT_PROBE_INTERVAL,
                 }
-                if nd and nd > 0 and hp > 0 then probe.normal_hits = math.max(1, math.ceil(hp / nd - 1e-9)) end
-                if sd and sd > 0 and hp > 0 then probe.special_hits = math.max(1, math.ceil(hp / sd - 1e-9)) end
                 mod._smart_melee_special_lane_probe = probe
             end
-            if probe and probe.normal_hits and probe.special_hits then
-                breakpoint_gain = math.max(0, probe.normal_hits - probe.special_hits)
+            local hp=tonumber(ctx.target_health)
+            local normal,special=probe.normal_damage,probe.special_damage
+            if hp>0 and hp<math.huge then
+                if normal and normal>0 and normal<math.huge then normal_hits=math.max(1,math.ceil(hp/normal-1e-9)) end
+                if special and special>0 and special<math.huge then special_hits=math.max(1,math.ceil(hp/special-1e-9)) end
             end
+            if normal_hits and special_hits then breakpoint_gain=math.max(0,normal_hits-special_hits) end
         end
 
         local charges = math.max(0, tonumber(ctx.special_charges) or 0)
         local required = math.max(1, tonumber(ctx.special_charge_required) or 1)
-        local max_charges = math.max(charges, tonumber(ctx.special_max_charges) or 0)
         local post_charges = math.max(0, charges - required)
         local boss_or_hard = ctx.monster or ctx.captain_like or ctx.hard_armor
         local p3_resource = mod._sms.is_mechanicus_power_sword_template(ctx)
@@ -211,8 +216,6 @@ return function(shared)
             reserve=(mod._sms.economy19 or mod._sms.policy18).reserve(ctx)
         end
 
-        local normal_hits = probe and tonumber(probe.normal_hits) or nil
-        local special_hits = probe and tonumber(probe.special_hits) or nil
         local decisive = ctx.disabler and breakpoint_gain > 0
             or (normal_hits and special_hits and special_hits < normal_hits
                 and ctx.high and (special_hits == 1 or normal_hits <= 3))

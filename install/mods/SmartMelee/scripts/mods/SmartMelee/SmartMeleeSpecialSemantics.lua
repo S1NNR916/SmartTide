@@ -215,7 +215,9 @@ return function(shared)
         end
         local charge_gated = required ~= nil and required > 0
         local ready = true
-        if charge_gated then ready = charges ~= nil and charges >= required end
+        if charge_gated then
+            ready = required < math.huge and charges ~= nil and charges < math.huge and charges >= required
+        end
         return {
             charges = charges,
             max_charges = max_charges,
