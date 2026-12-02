@@ -84,7 +84,7 @@ return function(shared)
     })
     function _fire_ready(unit, template_name)
         local ready,reason,weapon=fire_eligibility(unit,template_name)
-        local wa=_read_component(unit,'weapon_action')
+        local wa=(guard.pending or guard.handoff_slot) and _read_component(unit,'weapon_action') or nil
         mod._fire_weapon=wa and tostring(wa.template_name) or '-'
         mod._fire_action=wa and tostring(wa.current_action_name) or '-'
         -- NEXT67: staff-specific and generic synthetic LMB share the same
@@ -819,7 +819,8 @@ return function(shared)
         local unit=self._player.player_unit
         local inv=_read_component(unit,'inventory')
         local slot=inv and inv.wielded_slot
-        local blocked,name=guard:observe(cache,self._action_lookup,index,unit,slot,_now())
+        local wa=_read_component(unit,'weapon_action')
+        local blocked,_,fresh=guard:observe(cache,self._action_lookup,index,unit,slot,_now(),wa)
         if not blocked then return false end
 
         -- Cancel ALL synthetic trigger owners before the native parser receives
@@ -836,16 +837,12 @@ return function(shared)
         mod._fire_release_pending=nil
         mod._shot_auto_authorization13=nil
         if mod._semi55 then mod._semi55:reset() end
-        if staff69 and staff69.manual_weapon_switch then
-            staff69:manual_weapon_switch(_now())
-        end
-        if plasma114 and plasma114.manual_weapon_switch then
-            plasma114:manual_weapon_switch(_now())
-        end
         -- Physical wield already owns this fresh cache. NativeLifecycle may
         -- retain an exact charge hold for its admitted wield chain above.
         -- A pending ticket alone cannot authorize an LMB release here.
-        if name then
+        if fresh then
+            staff69:manual_weapon_switch()
+            plasma114:manual_weapon_switch()
             _fire_note('manual_weapon_switch85')
         end
         return true

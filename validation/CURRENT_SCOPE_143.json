@@ -550,7 +550,17 @@
         "remaining": "Observe normal release, cancellation during equip, physical handoff, manual instant placement and other shared F/G routes with native settlement evidence."
       }
     },
-    "remaining_ranged_and_staff_ownership": {"implementation": "PARTIAL", "acceptance": "PENDING_VALIDATION"},
+    "remaining_ranged_and_staff_ownership": {
+      "implementation": "PARTIAL_PHYSICAL_WIELD_AND_NATIVE_SETTLEMENT_GUARD",
+      "acceptance": "PENDING_VALIDATION",
+      "native_source_observations": {
+        "dual_autopistols_p1_m1": "Separate native full-auto hip and zoom shooting actions and aim transitions.",
+        "ogryn_gauntlet_p1_m1": "Native ADS admits one projectile per action with an actual unzoom chain. Its native melee special uses a separate graph. Physical ADS retains priority over rear camera steering.",
+        "shotgun_p4_m1": "Native aim transitions include separate chains during shooting and the special cartridge route.",
+        "shotpistol_shield_p1_m1": "The shield weapon has a distinct direct melee special action and damage profile.",
+        "needlepistol_p1_m3": "Both shooting actions use needlepistol_burst. Its native handling definition has max_shots=1 and no auto_fire_time. The exact equipment-slot identity and executable absence proof remain pending."
+      }
+    },
     "runtime_compatibility": {"implementation": "INTEGRATED_B18_3_REPAIRS", "acceptance": "PENDING_VALIDATION"},
     "memory_stability": {"implementation": "PARTIAL_RETENTION_AUDIT", "acceptance": "PENDING_VALIDATION"}
   },

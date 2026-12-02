@@ -2416,7 +2416,7 @@ function M.new(shared, cache_value)
     -- HOTFIX85: manual weapon selection has priority over an auto-owned staff
     -- charge. Clearing our owner releases synthetic RMB on the current frame;
     -- never changes a physical RMB or the native wield input.
-    function self:manual_weapon_switch(t)
+    function self:manual_weapon_switch()
         cancel_cooling()
         if self.owner then self.interrupted=self.interrupted+1 end
         reset(true)
@@ -2424,7 +2424,6 @@ function M.new(shared, cache_value)
         self.spread_last_ack=self.primary_ack
         self.hybrid_target=nil;self.hybrid_ack_unit=nil
         self.hybrid_ack_at=nil;self.hybrid_ack_generation=nil
-        if type(t)=='number' then self.next_at=math.max(self.next_at or 0,t+0.14) end
     end
 
     function self:summary(reason)

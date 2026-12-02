@@ -711,9 +711,8 @@ function M.new(shared,cache_value)
         end
         return true
     end
-    function self:manual_weapon_switch(t)
+    function self:manual_weapon_switch()
         reset(false)
-        self.next_at=(tonumber(t) or now())+.14
     end
     function self:summary(reason)
         if not DEBUG115 then return end

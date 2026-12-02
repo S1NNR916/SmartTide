@@ -25,13 +25,14 @@ function M.new()
         self.unit=nil;self.pending=false;self.from_slot=nil
         self.until_t=0;self.deadline=0;self.last_t=nil;self.last_name=nil
         self.physical_name=nil
+        self.handoff_slot=nil;self.native_wield=false
     end
     function s:active(t, unit)
         if type(t)~='number' or unit~=self.unit then return false end
-        return (self.physical_name~=nil and self.last_t~=nil and t>=self.last_t
+        return ((self.physical_name~=nil or self.native_wield) and self.last_t~=nil and t>=self.last_t
             and t-self.last_t<0.10) or (self.pending and t<self.deadline) or t<self.until_t
     end
-    function s:observe(cache, lookup, index, unit, slot, t)
+    function s:observe(cache, lookup, index, unit, slot, t, weapon_action)
         if not unit or type(t)~='number' or t~=t or t==math.huge or t==-math.huge
             or type(index)~='number' then return false,nil end
         if unit~=self.unit or (self.last_t and t<self.last_t-1) then
@@ -53,6 +54,7 @@ function M.new()
             self.switches=self.switches+1
             self.last_name=name
             self.from_slot=slot
+            self.handoff_slot=nil;self.native_wield=false
             self.pending=not same
             if same then self.same_slot=self.same_slot+1 end
             self.until_t=math.max(self.until_t,t+0.16)
@@ -60,6 +62,7 @@ function M.new()
         end
         if self.pending and slot and self.from_slot and slot~=self.from_slot then
             self.pending=false
+            self.handoff_slot=slot
             self.confirmed=self.confirmed+1
             -- Slot changed: give the native wield action its own short handoff.
             self.until_t=math.max(self.until_t,t+0.14)
@@ -67,7 +70,15 @@ function M.new()
             self.pending=false
             self.expired=self.expired+1
         end
-        return self:active(t,unit),name
+        if self.handoff_slot then
+            local wielding=slot==self.handoff_slot and weapon_action
+                and weapon_action.slot_name==slot and weapon_action.current_action_name=='action_wield'
+            if not wielding and (self.native_wield or slot~=self.handoff_slot or t>=self.until_t) then
+                self.handoff_slot=nil
+            end
+            self.native_wield=wielding==true
+        end
+        return self:active(t,unit),name,fresh_edge
     end
     return s
 end
