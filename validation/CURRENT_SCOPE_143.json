@@ -541,7 +541,15 @@
     },
     "all_template_combo_quality": {"implementation": "PARTIAL_NATIVE_ROUTE_CONTINUITY_AND_ROOT_FAMILY_COVERAGE", "acceptance": "PENDING_VALIDATION"},
     "automatic_special_quality": {"implementation": "PARTIAL_BREAKPOINT_SCOPE_AND_FINITE_CHARGE_ADMISSION", "acceptance": "PENDING_VALIDATION"},
-    "remaining_fg_mechanisms": {"implementation": "PARTIAL_INCLUDING_ADMITTED_AREA_PLACEMENT", "acceptance": "PENDING_VALIDATION"},
+    "remaining_fg_mechanisms": {
+      "implementation": "PARTIAL_AREA_PLACEMENT_AND_FORCE_FIELD_EQUIP_CANCEL",
+      "acceptance": "PENDING_VALIDATION",
+      "force_field_native_scope": {
+        "automatic": "Pressed F retains combat_ability_hold through exact equip; normal native aim admits and owns the checked hold release.",
+        "instant": "Native equip accepts a false hold into instant aim and engine-driven instant placement. This remains a native manual route. Automatic cancellation during a correlated equip waits for normal aim and its native cancel chain.",
+        "remaining": "Observe normal release, cancellation during equip, physical handoff, manual instant placement and other shared F/G routes with native settlement evidence."
+      }
+    },
     "remaining_ranged_and_staff_ownership": {"implementation": "PARTIAL", "acceptance": "PENDING_VALIDATION"},
     "runtime_compatibility": {"implementation": "INTEGRATED_B18_3_REPAIRS", "acceptance": "PENDING_VALIDATION"},
     "memory_stability": {"implementation": "PARTIAL_RETENTION_AUDIT", "acceptance": "PENDING_VALIDATION"}
