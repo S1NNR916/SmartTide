@@ -414,11 +414,72 @@ class NativeBranchProofVerifier:
                 'Alternating and selected special shot configurations preserve the native handling rate. '
                 'Declared cadence is ' + ', '.join(sorted(possible)) + '; requested cadence is absent.', additional)
 
+    def specialized_cadence_absence18(self, graph, field):
+        if field not in {'native_auto', 'native_burst'} or graph['classification'] != 'PLAYER_RANGED':
+            return None
+        if graph.get('special_class') or graph.get('special_tweak_data'):
+            return None
+        passive = {'aim', 'unaim', 'wield', 'ranged_wield', 'inspect', 'inspect_3p', 'reload_state',
+                   'sweep', 'windup', 'push', 'overload_charge', 'overload_charge_position_finder',
+                   'overload_charge_target_finder', 'vent_overheat', 'vent_warp_charge'}
+        base = 'scripts/extension_systems/weapon/actions/'
+        single_actions = {
+            'spawn_projectile': ('ActionSpawnProjectile', 'action_spawn_projectile.lua',
+                                 'local should_fire = not has_fired and spawn_projectile_time_scaled <= time_in_action',
+                                 'projectiles_fired[ii] = true'),
+            'trigger_explosion': ('ActionExplosion', 'action_trigger_explosion.lua',
+                                  'self:_explode(charge_level)', 'Explosion.create_explosion'),
+            'chain_lightning': ('ActionChainLightning', 'action_chain_lightning.lua',
+                                'self:_find_new_targets(t)', 'self:_deal_damage(t, time_in_action, source_item)'),
+        }
+        scheduled = {
+            'shoot_hit_scan': ('ActionShootHitScan', 'action_shoot_hit_scan.lua'),
+            'flamer_gas': ('ActionFlamerGas', 'action_flamer_gas.lua'),
+            'flamer_gas_burst': ('ActionFlamerGasBurst', 'action_flamer_gas_burst.lua'),
+        }
+        ordinary = {name: action for name, action in graph['actions'].items() if not action['base_ability_or_wield']}
+        possible = set()
+        for name, action in ordinary.items():
+            kind = action['kind']
+            if kind in passive:
+                continue
+            if kind == 'overload_explosion':
+                hazard = self.native_bytes(base + 'action_overload_explosion.lua').decode('utf-8-sig')
+                if (name != 'action_overheat_explode' or action.get('start_input') is not None
+                    or 'state_component.reason == "overheat"' not in hazard):
+                    return None
+                continue
+            if kind in single_actions:
+                cls, path, *behavior = single_actions[kind]
+                body = self.native_bytes(base + path).decode('utf-8-sig')
+                if f'class("{cls}", "ActionWeaponBase")' not in body or not all(item in body for item in behavior):
+                    return None
+                if re.search(r'fire_rate_settings|_next_fire_state', body):
+                    return None
+                possible.add('native_single')
+                continue
+            if kind not in scheduled or action.get('multi_fire_mode') not in (None, 'single'):
+                return None
+            cls, path = scheduled[kind]
+            body = self.native_bytes(base + path).decode('utf-8-sig')
+            if f'class("{cls}", "ActionShoot")' not in body or re.search(r'_next_fire_state|_fire_rate_settings', body):
+                return None
+            cadence = actionshoot_cadence(action)
+            if cadence is None or action.get('fire_special_configuration') or action.get('fire_special_configurations'):
+                return None
+            possible.add(cadence)
+        if not possible or field in possible:
+            return None
+        return ('Pinned native plasma overload is a hazard where present. Projectile spawns, explosions and '
+                'chain roots use their own action dispatch where present. Configured ActionShoot fire rates '
+                'resolve to ' + ', '.join(sorted(possible)) + '; requested firing cadence is absent.')
+
     def proof(self,template,field):
         g=self.graph(template);reason=source_branch_fact(g,field,self.native_bytes(g['source']).decode('utf-8-sig'))
         additional={}
         if not reason:reason,additional=self.direct_special_lane_absence17(g,template,field)
         if not reason:reason,additional=self.hitscan_cadence_absence18(g,field)
+        if not reason:reason=self.specialized_cadence_absence18(g,field)
         if not reason:return None
         if reason.startswith('Native graph has no persistent special class or state-writing action;') and re.search(r'\bactivate_special\b',self.native_bytes('scripts/extension_systems/weapon/actions/action_sweep.lua').decode('utf-8-sig')):return None
         scope='ordinary_native_melee' if g['slot']=='slot_primary' else 'ordinary_native_secondary'
@@ -459,6 +520,14 @@ def branch_selftest(verifier):
         checks += 2
     assert verifier.proof('needlepistol_p1_m3', 'native_auto') is None  # No native equipment slot identity.
     checks += 1
+    for template, absent in (('forcestaff_p3_m1', 'native_burst'), ('plasmagun_p1_m1', 'native_auto'),
+                             ('flamer_p1_m1', 'native_burst')):
+        certificate = verifier.proof(template, absent)
+        assert certificate and verifier.verify(certificate, template, absent) == certificate
+        checks += 1
+    assert verifier.proof('flamer_p1_m1', 'native_auto') is None
+    assert verifier.proof('ogryn_gauntlet_p1_m1', 'native_burst') is None
+    checks += 2
     print('BRANCH_PROOF_SELFTEST PASS; checks='+str(checks))
     return checks
 

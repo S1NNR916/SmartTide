@@ -128,3 +128,8 @@
 
 - A fresh threat record enters the existing Core arbiter and admits a native guard with verified request provenance. The camera stops its offensive turn for 21 native guard frames with no stale primary edges. The guard settles by native hold release and an independent camera-guided attack completes in a different context.
 - Five selected guard and camera tests pass. Ranged defense-owner and weapon-switch camera handoffs remain open. [Focused native results](evidence_b18/development_melee_camera_guard/TEST_SUMMARY_143.csv).
+
+## Specialized native cadence proof checkpoint
+
+- Twelve previously unresolved auto or burst fields resolve through pinned action graphs and their exact dispatch classes. The proof checks the declared flame and hitscan schedulers and distinguishes projectile dispatch, explosion, chain effects and Plasma overheat from repeating weapon fire.
+- The verifier still leaves unsupported cadence graphs open. All gate and native branch self-tests pass. Sixty-five ranged fields remain. [Scoped source certificates](evidence_b18/development_specialized_cadence/).

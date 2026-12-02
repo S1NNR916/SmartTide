@@ -1,0 +1,505 @@
+{
+  "0b92f2df9092b8a23c7394313be3000731e000ec5d185519b6764478a48d7f07": {
+    "actual_controller_scope": "ordinary_native_secondary",
+    "available_native_action_kinds": [
+      "flamer_gas",
+      "flamer_gas_burst",
+      "inspect",
+      "inspect_3p",
+      "overload_charge",
+      "spawn_projectile",
+      "sweep",
+      "unwield",
+      "vent_warp_charge",
+      "wield",
+      "windup"
+    ],
+    "available_resource_mechanisms": {
+      "ammo_template": "no_ammo",
+      "charge_actions": [
+        "action_charge_flame",
+        "action_vent"
+      ],
+      "reload_template": false,
+      "special_class": null,
+      "vent_actions": [
+        "action_vent"
+      ]
+    },
+    "evidence_id": "0b92f2df9092b8a23c7394313be3000731e000ec5d185519b6764478a48d7f07",
+    "matrix_field": "native_burst",
+    "native_archive_sha256": "ea7fcdff8082f81cc37c15f997b288d35fb3d80c10ec0882581ea950662b10ef",
+    "native_source_path": "scripts/settings/equipment/weapon_templates/force_staffs/forcestaff_p2_m1.lua",
+    "native_source_sha256": "4b43568b5ccc15e7b4dd84571cb81a3e8b9d9465ee9faa281e804f8286312af2",
+    "proof_reason": "Pinned native plasma overload is a hazard where present. Projectile spawns, explosions and chain roots use their own action dispatch where present. Configured ActionShoot fire rates resolve to native_auto, native_single; requested firing cadence is absent.",
+    "required_native_mechanism": "native_burst",
+    "resolved_action_input_hierarchy_sha256": "e7fb2141ad27323b0246e8749abd9fd546b2d7579b90097e695c26e9255758f6",
+    "resolved_inherited_definitions": {
+      "scripts/settings/equipment/weapon_templates/base_template_settings.lua": "971db808135ac83fd81e36f5c7f91dd4f04215404343b40b1dd0ab05d8caf89f",
+      "scripts/utilities/action/action_input_hierarchy.lua": "7c69ba230f74dc1afa6648c2b1ed860fa82efb5513ea0250c04e5c958d31aec3"
+    },
+    "resolved_native_graph_sha256": "ac1a7ea120d806cb17ee2d94ceca9dd56dbcf14e71487ed7fad9846cb7e5db66",
+    "template": "forcestaff_p2_m1",
+    "type": "native_branch_absence_v1"
+  },
+  "196ff8c907578cba01b78c5813f9f171f64bef4d1d4cb8a3e95f5eb054c6f73c": {
+    "actual_controller_scope": "ordinary_native_secondary",
+    "available_native_action_kinds": [
+      "aim",
+      "flamer_gas",
+      "flamer_gas_burst",
+      "inspect",
+      "inspect_3p",
+      "push",
+      "ranged_wield",
+      "reload_state",
+      "spawn_projectile",
+      "unaim",
+      "unwield"
+    ],
+    "available_resource_mechanisms": {
+      "ammo_template": "flamer_p1_m1",
+      "charge_actions": [],
+      "reload_template": true,
+      "special_class": null,
+      "vent_actions": []
+    },
+    "evidence_id": "196ff8c907578cba01b78c5813f9f171f64bef4d1d4cb8a3e95f5eb054c6f73c",
+    "matrix_field": "native_burst",
+    "native_archive_sha256": "ea7fcdff8082f81cc37c15f997b288d35fb3d80c10ec0882581ea950662b10ef",
+    "native_source_path": "scripts/settings/equipment/weapon_templates/flamers/flamer_p1_m1.lua",
+    "native_source_sha256": "48dcfd2a0619aab9d0ca2b0fcd148b33991b86abb0fa13704b96fe4776d3a58d",
+    "proof_reason": "Pinned native plasma overload is a hazard where present. Projectile spawns, explosions and chain roots use their own action dispatch where present. Configured ActionShoot fire rates resolve to native_auto, native_single; requested firing cadence is absent.",
+    "required_native_mechanism": "native_burst",
+    "resolved_action_input_hierarchy_sha256": "27e0c37463a2958cba8ac8a4b01eb4ab4e4aca958e5e5502a398494f7f947321",
+    "resolved_inherited_definitions": {
+      "scripts/settings/equipment/weapon_templates/base_template_settings.lua": "971db808135ac83fd81e36f5c7f91dd4f04215404343b40b1dd0ab05d8caf89f",
+      "scripts/utilities/action/action_input_hierarchy.lua": "7c69ba230f74dc1afa6648c2b1ed860fa82efb5513ea0250c04e5c958d31aec3"
+    },
+    "resolved_native_graph_sha256": "8e281d9fb0548e8738355a124cd4267f749be7c0971af52c10c33bcd83ffb17c",
+    "template": "flamer_p1_m1",
+    "type": "native_branch_absence_v1"
+  },
+  "2e0ad5c6d86073e30bf7dee648588c39b88fca15943bb9cd8b53beddb2a7e50f": {
+    "actual_controller_scope": "ordinary_native_secondary",
+    "available_native_action_kinds": [
+      "inspect",
+      "inspect_3p",
+      "overload_charge",
+      "overload_explosion",
+      "reload_state",
+      "shoot_hit_scan",
+      "spawn_projectile",
+      "unwield",
+      "vent_overheat",
+      "wield"
+    ],
+    "available_resource_mechanisms": {
+      "ammo_template": "plasmagun_p1_m1",
+      "charge_actions": [
+        "action_charge",
+        "action_charge_direct"
+      ],
+      "reload_template": true,
+      "special_class": null,
+      "vent_actions": [
+        "action_vent",
+        "action_vent_override"
+      ]
+    },
+    "evidence_id": "2e0ad5c6d86073e30bf7dee648588c39b88fca15943bb9cd8b53beddb2a7e50f",
+    "matrix_field": "native_auto",
+    "native_archive_sha256": "ea7fcdff8082f81cc37c15f997b288d35fb3d80c10ec0882581ea950662b10ef",
+    "native_source_path": "scripts/settings/equipment/weapon_templates/plasma_rifles/plasmagun_p1_m1.lua",
+    "native_source_sha256": "9c6228f38456f515a5e39870379813c82f4686e461d52dc09cc02d349a44a918",
+    "proof_reason": "Pinned native plasma overload is a hazard where present. Projectile spawns, explosions and chain roots use their own action dispatch where present. Configured ActionShoot fire rates resolve to native_single; requested firing cadence is absent.",
+    "required_native_mechanism": "native_auto",
+    "resolved_action_input_hierarchy_sha256": "740961f5791ff00dc661fa843a3c4fb456b2ca8a79b12b73a968de3951b11d7c",
+    "resolved_inherited_definitions": {
+      "scripts/settings/equipment/weapon_templates/base_template_settings.lua": "971db808135ac83fd81e36f5c7f91dd4f04215404343b40b1dd0ab05d8caf89f",
+      "scripts/utilities/action/action_input_hierarchy.lua": "7c69ba230f74dc1afa6648c2b1ed860fa82efb5513ea0250c04e5c958d31aec3"
+    },
+    "resolved_native_graph_sha256": "50f22caa46abe1afa2674399d49f583b8cbf5651c07de48d078a47a83dbee497",
+    "template": "plasmagun_p1_m1",
+    "type": "native_branch_absence_v1"
+  },
+  "44b3af108e6c76984cf47bdd650f22e213ab30b251a792756fba17a34d02f8c0": {
+    "actual_controller_scope": "ordinary_native_secondary",
+    "available_native_action_kinds": [
+      "inspect",
+      "inspect_3p",
+      "overload_charge_target_finder",
+      "spawn_projectile",
+      "sweep",
+      "unwield",
+      "vent_warp_charge",
+      "wield",
+      "windup"
+    ],
+    "available_resource_mechanisms": {
+      "ammo_template": "no_ammo",
+      "charge_actions": [
+        "action_charge",
+        "action_vent"
+      ],
+      "reload_template": false,
+      "special_class": null,
+      "vent_actions": [
+        "action_vent"
+      ]
+    },
+    "evidence_id": "44b3af108e6c76984cf47bdd650f22e213ab30b251a792756fba17a34d02f8c0",
+    "matrix_field": "native_burst",
+    "native_archive_sha256": "ea7fcdff8082f81cc37c15f997b288d35fb3d80c10ec0882581ea950662b10ef",
+    "native_source_path": "scripts/settings/equipment/weapon_templates/force_staffs/forcestaff_p4_m1.lua",
+    "native_source_sha256": "8d878ceece82ecc03ad8a09d4b6f239f6fc19ec54aaa242148a7e5758ced3781",
+    "proof_reason": "Pinned native plasma overload is a hazard where present. Projectile spawns, explosions and chain roots use their own action dispatch where present. Configured ActionShoot fire rates resolve to native_single; requested firing cadence is absent.",
+    "required_native_mechanism": "native_burst",
+    "resolved_action_input_hierarchy_sha256": "c6da97e8314bc6a0d094d3c213d3023e1f32e0f14b3282c08dba65e85ee01625",
+    "resolved_inherited_definitions": {
+      "scripts/settings/equipment/weapon_templates/base_template_settings.lua": "971db808135ac83fd81e36f5c7f91dd4f04215404343b40b1dd0ab05d8caf89f",
+      "scripts/utilities/action/action_input_hierarchy.lua": "7c69ba230f74dc1afa6648c2b1ed860fa82efb5513ea0250c04e5c958d31aec3"
+    },
+    "resolved_native_graph_sha256": "0a88b49b407cf1891f99d7f521fdf187b232a6301064083cee7b29c2cbf91cad",
+    "template": "forcestaff_p4_m1",
+    "type": "native_branch_absence_v1"
+  },
+  "57b473240d319fe7f1988cd783747cf6755af9e1bae33ace267a44e2e3e01600": {
+    "actual_controller_scope": "ordinary_native_secondary",
+    "available_native_action_kinds": [
+      "inspect",
+      "inspect_3p",
+      "overload_charge_position_finder",
+      "spawn_projectile",
+      "sweep",
+      "trigger_explosion",
+      "unwield",
+      "vent_warp_charge",
+      "wield",
+      "windup"
+    ],
+    "available_resource_mechanisms": {
+      "ammo_template": "no_ammo",
+      "charge_actions": [
+        "action_charge",
+        "action_vent"
+      ],
+      "reload_template": false,
+      "special_class": null,
+      "vent_actions": [
+        "action_vent"
+      ]
+    },
+    "evidence_id": "57b473240d319fe7f1988cd783747cf6755af9e1bae33ace267a44e2e3e01600",
+    "matrix_field": "native_auto",
+    "native_archive_sha256": "ea7fcdff8082f81cc37c15f997b288d35fb3d80c10ec0882581ea950662b10ef",
+    "native_source_path": "scripts/settings/equipment/weapon_templates/force_staffs/forcestaff_p1_m1.lua",
+    "native_source_sha256": "900e15f99ffbb9af2213d13897d7644381eb2f10820ba69344079f5656e89bb9",
+    "proof_reason": "Pinned native plasma overload is a hazard where present. Projectile spawns, explosions and chain roots use their own action dispatch where present. Configured ActionShoot fire rates resolve to native_single; requested firing cadence is absent.",
+    "required_native_mechanism": "native_auto",
+    "resolved_action_input_hierarchy_sha256": "c6f3d0f5248332c9d6b9456c0a6ba67f4f1dc6d6dfacddf5be0b00cac07f362c",
+    "resolved_inherited_definitions": {
+      "scripts/settings/equipment/weapon_templates/base_template_settings.lua": "971db808135ac83fd81e36f5c7f91dd4f04215404343b40b1dd0ab05d8caf89f",
+      "scripts/utilities/action/action_input_hierarchy.lua": "7c69ba230f74dc1afa6648c2b1ed860fa82efb5513ea0250c04e5c958d31aec3"
+    },
+    "resolved_native_graph_sha256": "b02140010524337b9720e309d294872a34fb0a00234e102abc543532bead73fc",
+    "template": "forcestaff_p1_m1",
+    "type": "native_branch_absence_v1"
+  },
+  "6545792179e91fec9658b32357efc9b73fdbb59f7a9e2146d2d6f0c7c72986b8": {
+    "actual_controller_scope": "ordinary_native_secondary",
+    "available_native_action_kinds": [
+      "inspect",
+      "inspect_3p",
+      "overload_charge",
+      "overload_explosion",
+      "reload_state",
+      "shoot_hit_scan",
+      "spawn_projectile",
+      "unwield",
+      "vent_overheat",
+      "wield"
+    ],
+    "available_resource_mechanisms": {
+      "ammo_template": "plasmagun_p1_m1",
+      "charge_actions": [
+        "action_charge",
+        "action_charge_direct"
+      ],
+      "reload_template": true,
+      "special_class": null,
+      "vent_actions": [
+        "action_vent",
+        "action_vent_override"
+      ]
+    },
+    "evidence_id": "6545792179e91fec9658b32357efc9b73fdbb59f7a9e2146d2d6f0c7c72986b8",
+    "matrix_field": "native_burst",
+    "native_archive_sha256": "ea7fcdff8082f81cc37c15f997b288d35fb3d80c10ec0882581ea950662b10ef",
+    "native_source_path": "scripts/settings/equipment/weapon_templates/plasma_rifles/plasmagun_p1_m2.lua",
+    "native_source_sha256": "029f3de1872b7f927bf1ec39d6763de1e17cee79c3f1ccf881ef1d5b71707579",
+    "proof_reason": "Pinned native plasma overload is a hazard where present. Projectile spawns, explosions and chain roots use their own action dispatch where present. Configured ActionShoot fire rates resolve to native_single; requested firing cadence is absent.",
+    "required_native_mechanism": "native_burst",
+    "resolved_action_input_hierarchy_sha256": "740961f5791ff00dc661fa843a3c4fb456b2ca8a79b12b73a968de3951b11d7c",
+    "resolved_inherited_definitions": {
+      "scripts/settings/equipment/weapon_templates/base_template_settings.lua": "971db808135ac83fd81e36f5c7f91dd4f04215404343b40b1dd0ab05d8caf89f",
+      "scripts/utilities/action/action_input_hierarchy.lua": "7c69ba230f74dc1afa6648c2b1ed860fa82efb5513ea0250c04e5c958d31aec3"
+    },
+    "resolved_native_graph_sha256": "2af12a3617506d543eeb2c0bb08948019e91d052e17e75b62f9a50c7f65f0dc5",
+    "template": "plasmagun_p1_m2",
+    "type": "native_branch_absence_v1"
+  },
+  "857f5b1cfcc3bad7f3675b5def0a5f58c2df2c4443745887a96518c4f1e17734": {
+    "actual_controller_scope": "ordinary_native_secondary",
+    "available_native_action_kinds": [
+      "inspect",
+      "inspect_3p",
+      "overload_charge",
+      "overload_explosion",
+      "reload_state",
+      "shoot_hit_scan",
+      "spawn_projectile",
+      "unwield",
+      "vent_overheat",
+      "wield"
+    ],
+    "available_resource_mechanisms": {
+      "ammo_template": "plasmagun_p1_m1",
+      "charge_actions": [
+        "action_charge",
+        "action_charge_direct"
+      ],
+      "reload_template": true,
+      "special_class": null,
+      "vent_actions": [
+        "action_vent",
+        "action_vent_override"
+      ]
+    },
+    "evidence_id": "857f5b1cfcc3bad7f3675b5def0a5f58c2df2c4443745887a96518c4f1e17734",
+    "matrix_field": "native_auto",
+    "native_archive_sha256": "ea7fcdff8082f81cc37c15f997b288d35fb3d80c10ec0882581ea950662b10ef",
+    "native_source_path": "scripts/settings/equipment/weapon_templates/plasma_rifles/plasmagun_p1_m2.lua",
+    "native_source_sha256": "029f3de1872b7f927bf1ec39d6763de1e17cee79c3f1ccf881ef1d5b71707579",
+    "proof_reason": "Pinned native plasma overload is a hazard where present. Projectile spawns, explosions and chain roots use their own action dispatch where present. Configured ActionShoot fire rates resolve to native_single; requested firing cadence is absent.",
+    "required_native_mechanism": "native_auto",
+    "resolved_action_input_hierarchy_sha256": "740961f5791ff00dc661fa843a3c4fb456b2ca8a79b12b73a968de3951b11d7c",
+    "resolved_inherited_definitions": {
+      "scripts/settings/equipment/weapon_templates/base_template_settings.lua": "971db808135ac83fd81e36f5c7f91dd4f04215404343b40b1dd0ab05d8caf89f",
+      "scripts/utilities/action/action_input_hierarchy.lua": "7c69ba230f74dc1afa6648c2b1ed860fa82efb5513ea0250c04e5c958d31aec3"
+    },
+    "resolved_native_graph_sha256": "2af12a3617506d543eeb2c0bb08948019e91d052e17e75b62f9a50c7f65f0dc5",
+    "template": "plasmagun_p1_m2",
+    "type": "native_branch_absence_v1"
+  },
+  "9e75f15e5ae22140660ec484fde59473255caf0ec68c554ec72066247a9d4584": {
+    "actual_controller_scope": "ordinary_native_secondary",
+    "available_native_action_kinds": [
+      "chain_lightning",
+      "inspect",
+      "inspect_3p",
+      "overload_charge_target_finder",
+      "spawn_projectile",
+      "sweep",
+      "unwield",
+      "vent_warp_charge",
+      "wield",
+      "windup"
+    ],
+    "available_resource_mechanisms": {
+      "ammo_template": "no_ammo",
+      "charge_actions": [
+        "action_charge",
+        "action_vent"
+      ],
+      "reload_template": false,
+      "special_class": null,
+      "vent_actions": [
+        "action_vent"
+      ]
+    },
+    "evidence_id": "9e75f15e5ae22140660ec484fde59473255caf0ec68c554ec72066247a9d4584",
+    "matrix_field": "native_burst",
+    "native_archive_sha256": "ea7fcdff8082f81cc37c15f997b288d35fb3d80c10ec0882581ea950662b10ef",
+    "native_source_path": "scripts/settings/equipment/weapon_templates/force_staffs/forcestaff_p3_m1.lua",
+    "native_source_sha256": "f9c086594d6f86db779c999384bbe23632d04d9f5b2f745b3868d43d8d30812e",
+    "proof_reason": "Pinned native plasma overload is a hazard where present. Projectile spawns, explosions and chain roots use their own action dispatch where present. Configured ActionShoot fire rates resolve to native_single; requested firing cadence is absent.",
+    "required_native_mechanism": "native_burst",
+    "resolved_action_input_hierarchy_sha256": "6c2f86b05296fd4be1808ce8a2b4afee9ab77690bc2de6f357c409d837be28fb",
+    "resolved_inherited_definitions": {
+      "scripts/settings/equipment/weapon_templates/base_template_settings.lua": "971db808135ac83fd81e36f5c7f91dd4f04215404343b40b1dd0ab05d8caf89f",
+      "scripts/utilities/action/action_input_hierarchy.lua": "7c69ba230f74dc1afa6648c2b1ed860fa82efb5513ea0250c04e5c958d31aec3"
+    },
+    "resolved_native_graph_sha256": "ccad89eb1d82719325d0eafb94f61f8d69a9b7f3f33a7c6cca3982c4bcd38493",
+    "template": "forcestaff_p3_m1",
+    "type": "native_branch_absence_v1"
+  },
+  "a047c941c1ac878e1873d101694374cc9dcf616e33a59ce3ea5786f97bb68dd2": {
+    "actual_controller_scope": "ordinary_native_secondary",
+    "available_native_action_kinds": [
+      "inspect",
+      "inspect_3p",
+      "overload_charge",
+      "overload_explosion",
+      "reload_state",
+      "shoot_hit_scan",
+      "spawn_projectile",
+      "unwield",
+      "vent_overheat",
+      "wield"
+    ],
+    "available_resource_mechanisms": {
+      "ammo_template": "plasmagun_p1_m1",
+      "charge_actions": [
+        "action_charge",
+        "action_charge_direct"
+      ],
+      "reload_template": true,
+      "special_class": null,
+      "vent_actions": [
+        "action_vent",
+        "action_vent_override"
+      ]
+    },
+    "evidence_id": "a047c941c1ac878e1873d101694374cc9dcf616e33a59ce3ea5786f97bb68dd2",
+    "matrix_field": "native_burst",
+    "native_archive_sha256": "ea7fcdff8082f81cc37c15f997b288d35fb3d80c10ec0882581ea950662b10ef",
+    "native_source_path": "scripts/settings/equipment/weapon_templates/plasma_rifles/plasmagun_p1_m1.lua",
+    "native_source_sha256": "9c6228f38456f515a5e39870379813c82f4686e461d52dc09cc02d349a44a918",
+    "proof_reason": "Pinned native plasma overload is a hazard where present. Projectile spawns, explosions and chain roots use their own action dispatch where present. Configured ActionShoot fire rates resolve to native_single; requested firing cadence is absent.",
+    "required_native_mechanism": "native_burst",
+    "resolved_action_input_hierarchy_sha256": "740961f5791ff00dc661fa843a3c4fb456b2ca8a79b12b73a968de3951b11d7c",
+    "resolved_inherited_definitions": {
+      "scripts/settings/equipment/weapon_templates/base_template_settings.lua": "971db808135ac83fd81e36f5c7f91dd4f04215404343b40b1dd0ab05d8caf89f",
+      "scripts/utilities/action/action_input_hierarchy.lua": "7c69ba230f74dc1afa6648c2b1ed860fa82efb5513ea0250c04e5c958d31aec3"
+    },
+    "resolved_native_graph_sha256": "50f22caa46abe1afa2674399d49f583b8cbf5651c07de48d078a47a83dbee497",
+    "template": "plasmagun_p1_m1",
+    "type": "native_branch_absence_v1"
+  },
+  "a4eef9ece873b4ec1b3a78c150ce76e7893945de48ee0fc647e18cf0ec703e1a": {
+    "actual_controller_scope": "ordinary_native_secondary",
+    "available_native_action_kinds": [
+      "chain_lightning",
+      "inspect",
+      "inspect_3p",
+      "overload_charge_target_finder",
+      "spawn_projectile",
+      "sweep",
+      "unwield",
+      "vent_warp_charge",
+      "wield",
+      "windup"
+    ],
+    "available_resource_mechanisms": {
+      "ammo_template": "no_ammo",
+      "charge_actions": [
+        "action_charge",
+        "action_vent"
+      ],
+      "reload_template": false,
+      "special_class": null,
+      "vent_actions": [
+        "action_vent"
+      ]
+    },
+    "evidence_id": "a4eef9ece873b4ec1b3a78c150ce76e7893945de48ee0fc647e18cf0ec703e1a",
+    "matrix_field": "native_auto",
+    "native_archive_sha256": "ea7fcdff8082f81cc37c15f997b288d35fb3d80c10ec0882581ea950662b10ef",
+    "native_source_path": "scripts/settings/equipment/weapon_templates/force_staffs/forcestaff_p3_m1.lua",
+    "native_source_sha256": "f9c086594d6f86db779c999384bbe23632d04d9f5b2f745b3868d43d8d30812e",
+    "proof_reason": "Pinned native plasma overload is a hazard where present. Projectile spawns, explosions and chain roots use their own action dispatch where present. Configured ActionShoot fire rates resolve to native_single; requested firing cadence is absent.",
+    "required_native_mechanism": "native_auto",
+    "resolved_action_input_hierarchy_sha256": "6c2f86b05296fd4be1808ce8a2b4afee9ab77690bc2de6f357c409d837be28fb",
+    "resolved_inherited_definitions": {
+      "scripts/settings/equipment/weapon_templates/base_template_settings.lua": "971db808135ac83fd81e36f5c7f91dd4f04215404343b40b1dd0ab05d8caf89f",
+      "scripts/utilities/action/action_input_hierarchy.lua": "7c69ba230f74dc1afa6648c2b1ed860fa82efb5513ea0250c04e5c958d31aec3"
+    },
+    "resolved_native_graph_sha256": "ccad89eb1d82719325d0eafb94f61f8d69a9b7f3f33a7c6cca3982c4bcd38493",
+    "template": "forcestaff_p3_m1",
+    "type": "native_branch_absence_v1"
+  },
+  "c098c2c8cbe363b6701293e54085d9ac6cef55f1197b50caa59ee42a72788d47": {
+    "actual_controller_scope": "ordinary_native_secondary",
+    "available_native_action_kinds": [
+      "inspect",
+      "inspect_3p",
+      "overload_charge_target_finder",
+      "spawn_projectile",
+      "sweep",
+      "unwield",
+      "vent_warp_charge",
+      "wield",
+      "windup"
+    ],
+    "available_resource_mechanisms": {
+      "ammo_template": "no_ammo",
+      "charge_actions": [
+        "action_charge",
+        "action_vent"
+      ],
+      "reload_template": false,
+      "special_class": null,
+      "vent_actions": [
+        "action_vent"
+      ]
+    },
+    "evidence_id": "c098c2c8cbe363b6701293e54085d9ac6cef55f1197b50caa59ee42a72788d47",
+    "matrix_field": "native_auto",
+    "native_archive_sha256": "ea7fcdff8082f81cc37c15f997b288d35fb3d80c10ec0882581ea950662b10ef",
+    "native_source_path": "scripts/settings/equipment/weapon_templates/force_staffs/forcestaff_p4_m1.lua",
+    "native_source_sha256": "8d878ceece82ecc03ad8a09d4b6f239f6fc19ec54aaa242148a7e5758ced3781",
+    "proof_reason": "Pinned native plasma overload is a hazard where present. Projectile spawns, explosions and chain roots use their own action dispatch where present. Configured ActionShoot fire rates resolve to native_single; requested firing cadence is absent.",
+    "required_native_mechanism": "native_auto",
+    "resolved_action_input_hierarchy_sha256": "c6da97e8314bc6a0d094d3c213d3023e1f32e0f14b3282c08dba65e85ee01625",
+    "resolved_inherited_definitions": {
+      "scripts/settings/equipment/weapon_templates/base_template_settings.lua": "971db808135ac83fd81e36f5c7f91dd4f04215404343b40b1dd0ab05d8caf89f",
+      "scripts/utilities/action/action_input_hierarchy.lua": "7c69ba230f74dc1afa6648c2b1ed860fa82efb5513ea0250c04e5c958d31aec3"
+    },
+    "resolved_native_graph_sha256": "0a88b49b407cf1891f99d7f521fdf187b232a6301064083cee7b29c2cbf91cad",
+    "template": "forcestaff_p4_m1",
+    "type": "native_branch_absence_v1"
+  },
+  "c76b263fadf4b1b60d8e8119274848d811ab0da173854df838fa09436cd66a4c": {
+    "actual_controller_scope": "ordinary_native_secondary",
+    "available_native_action_kinds": [
+      "inspect",
+      "inspect_3p",
+      "overload_charge_position_finder",
+      "spawn_projectile",
+      "sweep",
+      "trigger_explosion",
+      "unwield",
+      "vent_warp_charge",
+      "wield",
+      "windup"
+    ],
+    "available_resource_mechanisms": {
+      "ammo_template": "no_ammo",
+      "charge_actions": [
+        "action_charge",
+        "action_vent"
+      ],
+      "reload_template": false,
+      "special_class": null,
+      "vent_actions": [
+        "action_vent"
+      ]
+    },
+    "evidence_id": "c76b263fadf4b1b60d8e8119274848d811ab0da173854df838fa09436cd66a4c",
+    "matrix_field": "native_burst",
+    "native_archive_sha256": "ea7fcdff8082f81cc37c15f997b288d35fb3d80c10ec0882581ea950662b10ef",
+    "native_source_path": "scripts/settings/equipment/weapon_templates/force_staffs/forcestaff_p1_m1.lua",
+    "native_source_sha256": "900e15f99ffbb9af2213d13897d7644381eb2f10820ba69344079f5656e89bb9",
+    "proof_reason": "Pinned native plasma overload is a hazard where present. Projectile spawns, explosions and chain roots use their own action dispatch where present. Configured ActionShoot fire rates resolve to native_single; requested firing cadence is absent.",
+    "required_native_mechanism": "native_burst",
+    "resolved_action_input_hierarchy_sha256": "c6f3d0f5248332c9d6b9456c0a6ba67f4f1dc6d6dfacddf5be0b00cac07f362c",
+    "resolved_inherited_definitions": {
+      "scripts/settings/equipment/weapon_templates/base_template_settings.lua": "971db808135ac83fd81e36f5c7f91dd4f04215404343b40b1dd0ab05d8caf89f",
+      "scripts/utilities/action/action_input_hierarchy.lua": "7c69ba230f74dc1afa6648c2b1ed860fa82efb5513ea0250c04e5c958d31aec3"
+    },
+    "resolved_native_graph_sha256": "b02140010524337b9720e309d294872a34fb0a00234e102abc543532bead73fc",
+    "template": "forcestaff_p1_m1",
+    "type": "native_branch_absence_v1"
+  }
+}
