@@ -54,6 +54,7 @@ return function(shared)
     end
     function T:reset(reason)
         self.active=nil;self.previous=nil;self.offensive_scope16=nil;self.reason=reason or 'reset'
+        self.manual_primary_passthrough18=nil
         self.sprint.last_state=nil
         self.sprint.saw_sprint=false
         self.sprint.owner=nil
@@ -94,6 +95,7 @@ return function(shared)
         self.previous=self.active or self.previous
         self.active=nil
         self.offensive_scope16=nil
+        self.manual_primary_passthrough18=nil
     end
     function T:deny(reason)
         if self.proposal22 and mod._sms.target_event_next22 then
@@ -377,6 +379,7 @@ return function(shared)
     function T:_request(ctx,ws,now,physical,service,training)
         self.plan_reason142=nil
         self.offensive_scope16=nil
+        self.manual_primary_passthrough18=nil
         self.proposal22=nil;self.proposal_ws22=nil;self.proposal_at22=nil
         if mod._sms.observe_charge_lifecycle138 then mod._sms.observe_charge_lifecycle138(ctx,ws,now) end
         local last=mod._smart_melee_primary_next22
@@ -426,6 +429,7 @@ return function(shared)
         if phase=='INPUT_RELINQUISHED' or phase=='OBSERVATION_ONLY' or phase=='INPUT_NOT_ADMITTED'
             or phase=='NATIVE_SCOPE_UNKNOWN' then return self:deny('existing-input-not-admitted') end
         local pending139=phase=='NATIVE_START_PENDING'
+        local owned
         if primary then
             -- Never acquire an existing manual native action. Only a current
             -- cache frame can negotiate a competing raw primary snapshot.
@@ -436,21 +440,15 @@ return function(shared)
             local action=shared._current_action_settings(ws)
             local tx=mod._smart_melee_chain_tx146
             local telemetry=mod._sms.swing_telemetry
-            local owned=phase=='EXISTING_COMMITMENT' or pending139
+            owned=phase=='EXISTING_COMMITMENT' or pending139
                 or (tx and tx.trigger_owned==true and tx.template_ref==ws.template
                     and tx.slot==ws.slot and tx.epoch==(mod._intent_epoch or 0))
                 or (telemetry and telemetry.owns_active_sweep_r8
                     and telemetry.owns_active_sweep_r8(ctx,ws,mod._intent_epoch,mod.smart_time)==true)
             if action and action.kind~='wield' and action.kind~='idle' and not owned then
+                self.manual_primary_passthrough18=true
                 return self:deny('manual-native-action143')
             end
-        end
-        if primary and physical.known137==true then
-            self.offensive_scope16={owner=ctx.unit,template=ws.template,at=now,
-                primary143=physical,frame143=self.frame139,epoch143=mod._intent_epoch or 0,
-                slot143=ws.slot,action143=ws.action_name,start143=ws.action_start_t,
-                context143=ws.action_context_id146,clock143=ws.clock_generation,
-                simulation143=ws.action_simulation_generation}
         end
         local status=mod._sms.status(now,ws,ctx)
         local transition_action22
@@ -493,6 +491,32 @@ return function(shared)
             status,transition_action22=self:revalidate_owned_transition_next22(ctx,ws,now)
         end
         self.proposal22=status;self.proposal_ws22=ws;self.proposal_at22=now
+        if primary and not owned then
+            local aim=sensor()
+            local surface,unit,distance
+            if aim and type(aim.smartmelee_manual_surface18)=='function' then
+                surface,unit,distance=aim.smartmelee_manual_surface18(ctx.unit)
+            end
+            local combat=surface=='clear' and status and status.unit
+                or surface=='hostile' and status and status.unit==unit
+            if surface=='hostile' and not status and finite26(distance) then
+                local envelope=mod.smartmelee_close_sensor_envelope14624
+                    and mod.smartmelee_close_sensor_envelope14624(now)
+                combat=envelope and envelope.template==ws.template and distance<=envelope.reach
+            end
+            if not combat then
+                self.manual_primary_passthrough18=true
+                mod._smart_melee_turn_intent_next6=nil
+                return self:deny(surface=='mission-object' and 'manual-mission-object18' or 'manual-primary-outside-auto-scope18')
+            end
+        end
+        if primary and physical.known137==true then
+            self.offensive_scope16={owner=ctx.unit,template=ws.template,at=now,
+                primary143=physical,frame143=self.frame139,epoch143=mod._intent_epoch or 0,
+                slot143=ws.slot,action143=ws.action_name,start143=ws.action_start_t,
+                context143=ws.action_context_id146,clock143=ws.clock_generation,
+                simulation143=ws.action_simulation_generation}
+        end
         -- The 360 sensor does NOT grant an off-FOV hit. When the camera has
         -- no native-sweep target, publish an ephemeral REACQUISITION INTENT
         -- from the already bounded Core scene sensor. SmartAiming alone
@@ -507,7 +531,7 @@ return function(shared)
             local candidate=scene and scene.priority_unit
             local envelope=mod.smartmelee_close_sensor_envelope14624
                 and mod.smartmelee_close_sensor_envelope14624(now)
-            if candidate and envelope and envelope.template==ws.template
+            if not primary and candidate and envelope and envelope.template==ws.template
                 and (profile=='rage' or profile=='semi_rage')
                 and HEALTH_ALIVE and HEALTH_ALIVE[candidate] then
                 local origin=shared._unit_position(ctx.unit)
@@ -654,6 +678,7 @@ return function(shared)
         local ok,result,reason=pcall(self._request,self,ctx,ws,now,physical,service,training)
         if ok then return result,reason end
         self.offensive_scope16=nil
+        self.manual_primary_passthrough18=physical and (physical.lmb==true or physical.lmb_hold==true or physical.lmb_release==true)
         self.stats.errors=self.stats.errors+1
         if not self.error_t or now<self.error_t or now-self.error_t>=5 then
             self.error_t=now;mod:error('SMARTMELEE TRIGGER23 disabled this frame: %s',tostring(result))

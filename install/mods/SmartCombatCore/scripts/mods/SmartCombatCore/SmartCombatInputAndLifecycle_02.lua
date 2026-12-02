@@ -183,8 +183,9 @@ return function(shared)
                 if mod._sd_expire_reservation_r7 then mod._sd_expire_reservation_r7(now,training_ctx,training_ws) end
                 local auto23=trigger23 and trigger23:request(training_ctx,training_ws,now,phys23,input_service,true)
                 if trigger23 and not auto23 then trigger23:cancel_if_owned(training_ctx,training_ws,now,phys23,input_cache,lookup,index) end
+                local manual_primary=trigger23 and trigger23.manual_primary_passthrough18
                 local smart = training_ws.melee and _opt("smart_melee_lmb_combo", true)
-                    and (plmb or plmbh or auto23) and not prmb and not pspec and not pspech
+                    and not manual_primary and (plmb or plmbh or auto23) and not prmb and not pspec and not pspech
                 if was_smart and not smart then
                     local keep=mod._sms.cancel_special_post135 and mod._sms.cancel_special_post135('training-mode-ended',not prmb and not pspec and not pspech and not hard23)
                     if not keep then mod._smart_melee_special_post=nil;mod._smart_melee_direct_pending146=nil end
@@ -201,12 +202,13 @@ return function(shared)
                     unit = training_ctx.unit, t = now, allowed = smart == true,
                     physical = (plmb or plmbh) and not prmb and not pspec and not pspech,
                     auto = auto23 == true,
+                    manual_primary = manual_primary == true,
                 }
                 if physical_known133 then mod._physical_rmb_held=raw_rmb135;mod._physical_rmb_t=now end
                 if smart then
                     local used23=_smart_melee_apply_input(input_cache, lookup, index, now, training_ctx, training_ws, true, phys23)
                     if auto23 and trigger23 then trigger23:executed(used23) end
-                else
+                elseif not manual_primary then
                     _training_counter_parse(input_cache, lookup, index, now, training_ctx, training_ws)
                 end
             end
@@ -485,9 +487,10 @@ return function(shared)
         -- Same observation already published before scan and owner arbitration.
         local auto23=trigger23 and trigger23:request(ctx,ws,now,phys23,input_service,false)
         local wait_scope16=trigger23 and trigger23.offensive_scope16
+        local manual_primary=trigger23 and trigger23.manual_primary_passthrough18
         if trigger23 and not auto23 then trigger23:cancel_if_owned(ctx,ws,now,phys23,input_cache,lookup,index) end
         local smart_rmb_mode = ws.melee and _opt("smart_melee_lmb_combo", true)
-            and (auto23 or not wait_scope16 and (physical_lmb or physical_lmb_hold)) and not physical_rmb
+            and not manual_primary and (auto23 or not wait_scope16 and (physical_lmb or physical_lmb_hold)) and not physical_rmb
             and not physical_special and not physical_special_hold
         mod._smart_melee_rmb_mode = smart_rmb_mode  -- legacy field read by SmartAiming
         -- HOTFIX33: same authenticated local player's raw mouse sample as Core's
@@ -497,6 +500,7 @@ return function(shared)
             physical = (physical_lmb or physical_lmb_hold) and not physical_rmb
                 and not physical_special and not physical_special_hold,
             auto = auto23 == true,
+            manual_primary = manual_primary == true,
         }
         if was_smart_rmb_mode and not smart_rmb_mode then
             local transient=not physical_rmb and not physical_special and not physical_special_hold and not phys23.hard

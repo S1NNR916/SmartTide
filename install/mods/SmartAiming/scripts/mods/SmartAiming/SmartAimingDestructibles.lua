@@ -97,9 +97,9 @@ function M.install(shared)
         end
         self.cursor=cursor
     end
-    function G:damageable(unit,staff_totem)
+    function G:damageable(unit,staff_totem,manual)
         local data=self.units[unit]
-        local allowed=data and (self:enabled(data.name) or
+        local allowed=data and (manual or self:enabled(data.name) or
             (staff_totem==true and data.name=='nurgle_totem'))
         if not allowed or not live(unit) then return false end
         local health=extension(unit,'health_system')
@@ -121,6 +121,11 @@ function M.install(shared)
             if destructible._physics_disabled==true then return false end
         end
         return true
+    end
+    function G:manual_surface(unit,actor)
+        self:session_check()
+        if not self:damageable(unit,false,true) or not self:objective_active(unit) then return false end
+        return shared.Health and shared.Health.can_actor_collide_with_attack_type(unit,actor,'melee')==true
     end
     function G:objective_active(unit)
         local data=self.units[unit]

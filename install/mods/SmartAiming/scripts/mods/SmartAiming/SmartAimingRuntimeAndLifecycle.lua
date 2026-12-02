@@ -510,6 +510,15 @@ return function(shared)
             return
         end
         mod._aim_wield_paused18=nil
+        local core=get_mod("SmartCombatCore")
+        local manual_primary=core and core._smart_melee_aim_source33
+        if manual_primary and manual_primary.unit==unit and manual_primary.manual_primary==true
+            and type(manual_primary.t)=='number' and t>=manual_primary.t and t-manual_primary.t<=.20 then
+            mod._melee_candidates_next22=nil
+            mod._melee_close360_identity14624=nil
+            _suspend_aim(o)
+            return
+        end
         if not mod._config_logged then
             _log_config()
             mod._config_logged = true

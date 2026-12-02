@@ -539,6 +539,51 @@ return function(shared)
         return ok_owner and owner == target_unit or false
     end
 
+    function mod.smartmelee_manual_surface18(player)
+        if not mod:is_enabled() or player~=mod._cached_player_unit or not ALIVE[player] then return 'unknown' end
+        local data=ScriptUnit.has_extension(player,'unit_data_system')
+        local fp=data and data:read_component('first_person')
+        local world=_physics_world()
+        if not world or not fp or not fp.position or not fp.rotation then return 'unknown' end
+        -- One short reticle query for unowned physical input. The sweep's
+        -- collision filter excludes unrelated sensors. This query cannot
+        -- certify a melee contact or authorize an attack against an object.
+        local hits=PhysicsWorld.raycast(world,fp.position,Quaternion.forward(fp.rotation),6,
+            'all','types','both','collision_filter','filter_player_character_melee_sweep')
+        if hits==nil then return 'clear' end
+        if type(hits)~='table' then return 'unknown' end
+        local nearest_unit,nearest_actor,nearest_distance
+        for i=1,#hits do
+            local hit=hits[i]
+            local actor=type(hit)=='table' and hit[4]
+            local distance=actor and hit[2]
+            if not actor or type(distance)~='number' or not (distance>=0 and distance<=6) then return 'unknown' end
+            if not nearest_distance or distance<nearest_distance then
+                local unit=Actor.unit(actor)
+                if not unit then return 'unknown' end
+                if not _hit_belongs_to_target(unit,player) then
+                    nearest_unit,nearest_actor,nearest_distance=unit,actor,distance
+                end
+            end
+        end
+        if not nearest_unit then return 'clear' end
+        local core=get_mod('SmartCombatCore')
+        local policy=core and core.daemonhost_policy
+        if _health_alive(nearest_unit) and _is_enemy_unit146(player,nearest_unit) then
+            local breed,name=_breed(nearest_unit)
+            if breed and policy and policy.target_allowed(nearest_unit,breed)
+                and not (CLOSE_BURSTER_NAMES and CLOSE_BURSTER_NAMES[name])
+                and Health.can_actor_collide_with_attack_type(nearest_unit,nearest_actor,'melee')==true then
+                return 'hostile',nearest_unit,nearest_distance
+            end
+        end
+        local destructible=mod._destructible88
+        if destructible and destructible:known(nearest_unit) and destructible:manual_surface(nearest_unit,nearest_actor) then
+            return 'mission-object'
+        end
+        return 'unsupported-surface'
+    end
+
     function _hit_zone_name(target_unit, actor)
         if not target_unit or not actor then return nil end
         local ok, name = pcall(HitZone.get_name, target_unit, actor)
