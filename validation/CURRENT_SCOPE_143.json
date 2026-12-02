@@ -523,7 +523,7 @@
     "useful_native_attack_availability": {"implementation": "PARTIAL_EARLIER_NATIVE_ADMISSION_BOUNDARIES", "acceptance": "PENDING_VALIDATION"},
     "all_template_combo_quality": {"implementation": "PARTIAL_NATIVE_ROUTE_CONTINUITY_AND_ROOT_FAMILY_COVERAGE", "acceptance": "PENDING_VALIDATION"},
     "automatic_special_quality": {"implementation": "PARTIAL_BREAKPOINT_SCOPE_AND_FINITE_CHARGE_ADMISSION", "acceptance": "PENDING_VALIDATION"},
-    "remaining_fg_mechanisms": {"implementation": "PARTIAL", "acceptance": "PENDING_VALIDATION"},
+    "remaining_fg_mechanisms": {"implementation": "PARTIAL_INCLUDING_ADMITTED_AREA_PLACEMENT", "acceptance": "PENDING_VALIDATION"},
     "remaining_ranged_and_staff_ownership": {"implementation": "PARTIAL", "acceptance": "PENDING_VALIDATION"},
     "runtime_compatibility": {"implementation": "INTEGRATED_B18_3_REPAIRS", "acceptance": "PENDING_VALIDATION"},
     "memory_stability": {"implementation": "PARTIAL_RETENTION_AUDIT", "acceptance": "PENDING_VALIDATION"}

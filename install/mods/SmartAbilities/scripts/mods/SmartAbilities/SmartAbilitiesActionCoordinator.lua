@@ -1160,10 +1160,12 @@ function M.install(mod, h)
         if grenade_aim_owned18(tx,ws,fixed) then return anchor end
     end
 
-    local function projectile(ctx, s, tx, ws, pw, current, virtual_rotation)
+    local function projectile(ctx, s, tx, ws, pw, current, virtual_rotation, placement, elapsed)
         if not AP or not WT then return false end
         local target=target_present(s,tx.target)
-        local anchor=target or current and grenade_continuation_anchor18(tx,ws,native_now_next21())
+        local retry=tx._sa_grenade_continuation18
+        local anchor=placement or (current and retry and retry.placement)
+            or target or current and grenade_continuation_anchor18(tx,ws,native_now_next21())
         if not anchor then return false end
         local loco, aim_action, hold = throw_template(tx.def, current and ws or nil, tx.throw_mode)
         local params = loco and loco.integrator_parameters
@@ -1175,8 +1177,8 @@ function M.install(mod, h)
         local fp_rotation = native_component_field(fp, "rotation")
         if not fp_position or not fp_rotation then return false end
         local rot = virtual_rotation or fp_rotation
-        local charged = (tx.strategy == "airburst" or tx.strategy == "sniper_40m")
-            and math.max(hold, .94) or hold
+        local charged = elapsed or ((tx.strategy == "airburst" or tx.strategy == "sniper_40m")
+            and math.max(hold, .94) or hold)
         local a = (current and not virtual_rotation) and comp(ctx.unit, "action_aim_projectile")
             or AP.aim_parameters(fp_position, rot, rot, loco, aim_action.throw_type, charged)
         local aim_position = native_component_field(a, "position")
@@ -2352,12 +2354,14 @@ function M.install(mod, h)
         if native_component_field(action,"action_context_id")~=aim.aim_context
             or native_component_field(action,"start_t")~=aim.aim_start
             or native_component_field(action,"template_name")~=tx.def.weapon then return end
-        local eye=select(1,h.camera(v.ctx))
-        local target=pos(tx.target)
-        local yaw,pitch=PV.bearing(xyz(eye),xyz(target),.75)
-        if not yaw then return end
-        local target_yaw=v.yaw+yaw-v.target_yaw
-        local target_pitch=v.pitch+pitch-v.target_pitch
+        local target_yaw,target_pitch=v.yaw,v.pitch
+        if not v.continuation then
+            local eye=select(1,h.camera(v.ctx))
+            local target=pos(tx.target)
+            local yaw,pitch=PV.bearing(xyz(eye),xyz(target),.75)
+            if not yaw then return end
+            target_yaw,target_pitch=v.yaw+yaw-v.target_yaw,v.pitch+pitch-v.target_pitch
+        end
         -- Refine the original validated arc inside its local envelope. The
         -- input lane still checks the current native trajectory before release.
         if PV.angle_gap(v.yaw,target_yaw)>.35 or math.abs(target_pitch-v.pitch)>.35
@@ -2426,7 +2430,7 @@ function M.install(mod, h)
             view_release(v.tx,now,"snapped-owner-changed")
             return
         end
-        if v.stage=="snapped" and v.target_yaw then
+        if v.stage=="snapped" and (v.target_yaw or v.continuation) then
             track_grenade18(v,o,self,now)
             return
         end
@@ -2554,6 +2558,52 @@ function M.install(mod, h)
         tx._aim_yaw,tx._aim_pitch=yaw,pitch
         return nil
     end
+    local function continue_grenade18(tx,ctx,s,ws,pw,now,fixed,elapsed)
+        local original=grenade_continuation_anchor18(tx,ws,fixed)
+        local stamp=tx._sa_native_stamp24
+        local view=mod._sa_view
+        if not original or not pw or not finite(elapsed) or not stamp
+            or stamp.grenade_look_seq~=mod._sa_look_seq or not view_allowed66(tx)
+            or (view and (view.tx~=tx or view.restore or view.stage~="snapped"))
+            or mod._sa_claw_focus or mod._sa_assail_focus or smartpet_camera_busy() then return false end
+        local eye,_,rotation=h.camera(ctx)
+        if not eye or not rotation then return false end
+        local state=tx._sa_grenade_continuation18
+        if not state then
+            local yaw,pitch=Quaternion.yaw(rotation),Quaternion.pitch(rotation)
+            local pitches={pitch}
+            for _,candidate in ipairs(PV.throw_pitches) do
+                if math.abs(candidate-pitch)>.035 and math.abs(candidate-pitch)<=.35 then pitches[#pitches+1]=candidate end
+                if #pitches>=4 then break end
+            end
+            local target=target_present(s,tx.target) or original
+            state={yaw=yaw,pitch=pitch,pitches=pitches,anchors=AoE116.anchors(target,s.enemies,tx.def.kind,3,true),
+                index=1,deadline=math.min(now+.60,tx.phase_t+2),next_probe=now}
+            tx._sa_grenade_continuation18=state
+            return true -- the current native trajectory already consumed this tick's geometry probe
+        end
+        if now>=state.deadline then return false end
+        if state.placement then
+            state.placement=nil -- the freshly read native trajectory still missed; try the next candidate
+            return true
+        end
+        if now<state.next_probe then return true end
+        local count=#state.pitches
+        local placement=state.anchors[math.floor((state.index-1)/count)+1]
+        if not placement then return false end
+        local pitch=state.pitches[(state.index-1)%count+1]
+        local yaw=PV.bearing(xyz(eye),placement,.75)
+        state.index=state.index+1;state.next_probe=now+.045
+        if not yaw or PV.angle_gap(state.yaw,yaw)>.35 then return true end
+        local candidate=Quaternion.from_yaw_pitch_roll(yaw,pitch,0)
+        if not projectile(ctx,s,tx,ws,pw,true,candidate,placement,elapsed) then return true end
+        view=view or {tx=tx,stage="snapped",snap_seq=mod._sa_look_seq,ctx=ctx}
+        view.yaw,view.pitch,view.continuation=yaw,pitch,true
+        view.grenade_aligned,view.last_turn_t=false,now
+        mod._sa_view=view
+        state.placement=placement
+        return true
+    end
     local function capture_native24(tx,ctx,a,ws,fixed_t,s)
         if tx.id == "cryptic_chordclaw" and tx.def.kind == "claw" then
             -- Capture the weapon identity before the owned F edge. The native
@@ -2580,6 +2630,7 @@ function M.install(mod, h)
             template=ordinary and a and a.native_template24 or nil,
             shots=native_component_field(shooting,"num_shots"),
             shot_t=native_component_field(shooting,"shooting_end_time"),
+            grenade_look_seq=tx.def.throwable and mod._sa_look_seq or nil,
             knife_slot=shooting and ws.slot or nil,knife_weapon=shooting and ws.template or nil,knife_aim=knife_aim}
     end
     local function ordinary_native_started24(tx,a,fixed_t)
@@ -3254,6 +3305,7 @@ function M.install(mod, h)
         knife_view18 = knife_view18,
         grenade_continuation_anchor18 = grenade_continuation_anchor18,
         grenade_aim_owned18 = grenade_aim_owned18,
+        continue_grenade18 = continue_grenade18,
         shield_aim_owned18 = shield_aim_owned18,
         shield_placement18 = shield_placement18,
         shield_release_observed18 = shield_release_observed18,
@@ -4242,8 +4294,16 @@ function M.install(mod, h)
                 tx._claw_point=v.point
                 virtual=Quaternion.from_yaw_pitch_roll(v.yaw,v.pitch,0)
             end
-            o.geometry_ok = o.brain_native_locked==true or (o.opportunity and geometry(ctx, s, tx, ws, pw,
-                tx.phase == "aim", virtual) or false)
+            local retry=grenade_aim_owned and tx._sa_grenade_continuation18
+            o.geometry_ok = o.brain_native_locked==true or ((not retry or retry.placement)
+                and o.opportunity and geometry(ctx, s, tx, ws, pw,tx.phase == "aim",virtual) or false)
+            if grenade_aim_owned and o.opportunity and o.release_safe and not o.geometry_ok then
+                if parse_helpers18.continue_grenade18(tx,ctx,s,ws,pw,now,fixed_now,native_elapsed) then
+                    o.throw_release_legal=false -- retain the owned hold while the bounded native arc search advances
+                elseif retry and not retry.placement then
+                    o.geometry_ok=geometry(ctx,s,tx,ws,pw,true)==true
+                end
+            end
             if s.psyker and tx.def.kind=="item_chain" then
                 local channeling=tx.phase=='item-channel-release'
                 local age=math.max(0,n(elapsed,now-tx.phase_t))

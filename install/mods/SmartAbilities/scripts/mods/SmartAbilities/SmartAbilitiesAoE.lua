@@ -37,7 +37,7 @@ function M.impact_value(group,kind)
     if kind=='krak' or kind=='rock' then value=value*.70 end
     return value
 end
-function M.anchors(target, enemies, kind, max_count)
+function M.anchors(target, enemies, kind, max_count, admitted_retry)
     if not valid(target) then return {} end
     local original={x=target.x,y=target.y,z=target.z,kind='target',score=0}
     if not M.eligible(kind) or type(enemies)~='table' then return {original} end
@@ -87,7 +87,7 @@ function M.anchors(target, enemies, kind, max_count)
     end
     local others={}
     for i=2,#proposals do
-        if proposals[i].score>original.score*1.10 and proposals[i].score>0 then
+        if proposals[i].score>0 and (admitted_retry or proposals[i].score>original.score*1.10) then
             others[#others+1]=proposals[i]
         end
     end
