@@ -668,10 +668,10 @@ local function native_camera_melee(deg,fps,w)
  return front and plan and admission and started and terminal and identity and gen~=nil and released and route_match and windows>0 and early==0 and errors==0,
   'angle='..deg..'; fps='..fps..'; frames='..n..'; front='..tostring(front)..'; plan='..tostring(plan)..'; admission='..tostring(admission)..'; starts='..#m.started..'; completed_windows='..windows..'; native_completions='..completions..'; terminal='..tostring(terminal)..'; exact_identity='..tostring(identity)..'; source_generation='..tostring(gen)..'; release='..tostring(released)..'; requested_sweep='..tostring(request and request.action)..'; actual_sweep='..tostring(actual_sweep)..'; route_match='..tostring(route_match)..'; error='..tostring(e.last_error)..'; trigger_reason='..tostring(e.T.reason)..'; action='..m.wa.current_action_name..'; rays='..w.rays..'; template='..m.template.name..'; reach_boundary=CONTROLLED_ANIMATION_MATRICES'
 end
-local function real_native_camera_world(deg,name)
+local function real_native_camera_world(deg,name,scope)
  local v,b=Vector3,Vector3Box
  local lib=assert(loadfile(hroot..'/test_native_ranged143.lua'))('library')
- local f=lib.fixture(name or 'autogun_p1_m1');f:ledger()
+ local f=lib.fixture(name or 'autogun_p1_m1',scope);f:ledger()
  Vector3=v;Vector3Box=b;Vector3.zero=function()return vec(0,0,0)end
  return camera_world(false,f,deg)
 end
@@ -713,8 +713,9 @@ local function ranged_camera_transaction(w,unit,phys,on_ack,first_context)
  local charge=w.charge_runtime
  local controller=charge or w.trigger
  local observed_before=charge and (charge.stats.charge_fire_observed or 0)
- local ammo_before=(charge or w.ads_context) and f.Ammo.current_ammo_in_clips(f.slot)
+ local ammo_before=(charge or w.ads_context or w.ammo_special) and f.Ammo.current_ammo_in_clips(f.slot)
  local charge_event
+ local special_at_start
  for i=1,480 do
   w.time=f.now();w.camera_callback(w.orientation,w.time,1/60,w.service,nil,nil)
   local target=w.mod._target;local err=w:error(unit)
@@ -752,8 +753,10 @@ local function ranged_camera_transaction(w,unit,phys,on_ack,first_context)
      and receipt.before_action_component146==f.wa and receipt.player==f.player
    end
   end
-  if exact then
-   if not ack then ack=true;if on_ack then on_ack(receipt,event) end end
+  if exact and not ack then
+   ack=true
+   if w.ammo_special then special_at_start=f.wa.special_active_at_start==true and f.wa.action_context_id==event.context end
+   if on_ack then on_ack(receipt,event) end
   end
   if ack and event and f.shots()>before then f:set_disabled(true) end
   if event then for _,ev in ipairs(f.finished)do if ev.action==event.action and ev.context==event.context and ev.start==event.t then terminal=ev;break end end end
@@ -772,6 +775,13 @@ local function ranged_camera_transaction(w,unit,phys,on_ack,first_context)
     if event.action~='action_shoot_zoomed' or event.context==w.ads_context or f.shots()-before~=1
       or ammo_after~=ammo_before-1 then return nil,'unexpected Gauntlet native shot or ammunition delta' end
     proof='; physical_ads=true; ads_context='..w.ads_context..'; ammo='..ammo_before..'->'..ammo_after
+   elseif w.ammo_special then
+    local cost=f.template.actions[event.action].ammunition_usage
+    local ammo_after=f.Ammo.current_ammo_in_clips(f.slot)
+    if not special_at_start or not cost or ammo_after~=ammo_before-cost or f.shots()-before~=1 then
+     return nil,'ammo-gated shell did not settle with its matching native receipt and cost'
+    end
+    proof='; ammo_gated_special=true; ammo='..ammo_before..'->'..ammo_after
    end
    return {event=event,receipt=receipt,terminal=terminal,shots=f.shots()-before,front=true,proof=proof}
   end
@@ -779,8 +789,11 @@ local function ranged_camera_transaction(w,unit,phys,on_ack,first_context)
  return nil,'camera transaction incomplete; front='..tostring(front)..'; action='..tostring(event and event.action)..'; ack='..tostring(ack)..'; terminal='..tostring(terminal and terminal.reason)..'; shots='..(f.shots()-before)..'; template='..f.template.name
 end
 local function prepare_ranged_camera(deg,name)
- local w=real_native_camera_world(deg,name);local f=w.native
+ local ammo_special=name=='shotgun_p2_m3'
+ local scope=ammo_special and 'reload_lifecycle' or nil
+ local w=real_native_camera_world(deg,name,scope);local f=w.native
  local support=loadmod('SmartAiming','ResponsiveTrigger').supports
+ w.ammo_special=ammo_special
  w.camera_physical={}
  if name=='ogryn_gauntlet_p1_m1' then
   w.camera_physical.action_two_hold=true

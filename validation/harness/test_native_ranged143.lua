@@ -1785,7 +1785,7 @@ local function run_responsive_case(tpl,name,scenario)
  return observed and terminal and shots==want and native_starts==1 and ammo<30 and special_ok,'mode='..mode..'; action='..expected..'; config='..tostring(profile.mode_key)..'; native_start='..started..'; context='..ctx..'; native_starts='..native_starts..'; shots='..shots..'; observed='..tostring(observed)..'; frames='..frames..'; ammo='..ammo..'; terminal='..tostring(terminal)..'; trigger_starts='..tostring(trigger.stats.starts)..'; before_start='..tostring(p.before_start146)..'; request_native='..tostring(p.request_native_t146)..'; native_seen='..tostring(p.native_seen)..'; reason='..tostring(trigger.stats.cancel_unconfirmed)..'; manual='..tostring(trigger.stats.cancel_manual)..'; special_activations='..a..'; special_deactivations='..d..'; pellet_frames='..pf..'; ads_observed='..tostring(ads_enter)..'; ads_start='..tostring(ads_t)..'; native_shot_identities='..f:observed_identities()
 end
 
-local function load_template(name,entry)
+local function load_template(name,entry,scope)
  local full=source(entry.source);local stop=assert(full:find('weapon_template.anim_state_machine_3p',1,true),'no native animation marker')
  local suffix='';local stats=full:find('\nweapon_template.base_stats = {',1,true)
  if stats and stats<stop then
@@ -1824,7 +1824,9 @@ local function load_template(name,entry)
   for _,key in ipairs({'ammo_template','weapon_special_class','special_action_name'})do local a=full:match('\n(weapon_template%.'..key..' = [^\n]+)');if a then suffix=suffix..'\n'..a end end
   local tweak=full:match('\n(weapon_template%.weapon_special_tweak_data = %b{})');if tweak then suffix=suffix..'\n'..tweak end
  end
- if arg[5]=='responsive_reload_lifecycle' or arg[5]=='responsive_special_sweep' or arg[5]=='charge_active_ray_lost' or arg[5]=='charge_active_trigger_disable' or arg[5]=='charge_resource_depletion' or arg[5]=='charge_hard_override' then
+ if scope=='reload_lifecycle' or arg[5]=='responsive_reload_lifecycle' or arg[5]=='responsive_special_sweep'
+  or arg[5]=='charge_active_ray_lost' or arg[5]=='charge_active_trigger_disable'
+  or arg[5]=='charge_resource_depletion' or arg[5]=='charge_hard_override' then
   local reload=full:match('(weapon_template%.reload_template = [^\r\n]+)')
   if reload then suffix=suffix..'\n'..reload end
  end
@@ -1897,7 +1899,9 @@ if graph_mode then
  print('BRANCH_GRAPH|'..name..'|'..json(g))
  return
 end
-if library=='library' or knife_scope or stance_scope then return {fixture=function(name)return controller_fixture(load_template(name,assert(catalog[name])),name)end} end
+if library=='library' or knife_scope or stance_scope then
+ return {fixture=function(name,scope)return controller_fixture(load_template(name,assert(catalog[name]),scope),name,scope)end}
+end
 local function run(name,entry)
  local template=load_template(name,entry)
  if arg[5] then

@@ -133,27 +133,23 @@ function M.new(api)
             stop('target_dead');return true -- one clean edge before next live target
         end
         local fresh_start=M.requested_start143(p,c)
-        -- Native ammo-gated special activation can change the configuration
-        -- during the exact admitted idle-root start, before the next tick.
-        -- Record only that observed start. The normal mode-change stop still
-        -- revokes admission; never transfer it to the new configuration.
-        -- A native same-action chain can start a fresh ammo-gated single
-        -- configuration too. The old physical action is not the new receipt.
-        -- Require the exact component, context, start and admitted raw input;
-        -- then observe the new start before the existing mode-change stop.
-        local exact_chain_start=p and not p.native_seen and fresh_start and p.mode=='single'
-            and p.before_action146==p.action_name
-            and native_clock(p.before_start146) and native_clock(c.action_start_t)
-            and c.action_start_t>p.before_start146
+        -- Ammo-gated special activation can change the configuration before
+        -- the next tick. Native idle retains the preceding action's start
+        -- time after its first cycle. Observe a new exact native context
+        -- before the existing mode-change stop revokes this receipt.
+        local exact_start=p and not p.native_seen and fresh_start and p.mode=='single'
             and p.before_action_component146~=nil and c.action_component146==p.before_action_component146
             and p.before_context146~=nil and c.action_context146~=nil
             and c.action_context146~=p.before_context146
             and p.request_raw146~=nil and c.action_used_input146==p.request_raw146
+        local later_start=exact_start and native_clock(p.before_start146)
+            and c.action_start_t>p.before_start146
+        local exact_idle_start=exact_start and p.before_action146=='none'
+            and (p.before_start146==-math.huge or later_start)
+        local exact_chain_start=later_start and p.before_action146==p.action_name
             and native_field146(c.action_component146,'transition_type')=='chain'
             and native_field146(c.action_component146,'previous_action_name')==p.before_action146
-        if p and not p.native_seen and fresh_start and p.mode=='single'
-            and ((p.before_action146=='none' and p.before_start146==-math.huge)
-                or p.ads_root143==true or exact_chain_start)
+        if exact_start and (exact_idle_start or p.ads_root143==true or exact_chain_start)
             and self.handler==input.handler and p.player==c.player and p.weapon==c.weapon
             and p.mode_key~=c.profile.mode_key and c.profile.mode.cadence=='single'
             and c.profile.damage_action_name==p.action_name and c.profile.special_active==true

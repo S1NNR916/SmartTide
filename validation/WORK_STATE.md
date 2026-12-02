@@ -201,3 +201,9 @@
 - Physical ADS remains held after the native aim action reaches its legal shot state. The registered camera approaches from 90 and 180 degrees, reaches the verified front lane and admits one assured native shot with exact ACK and ammunition payment in each trial.
 - A separate scenario settles the original shot and acquires another live target in an independent action. The prior target remains alive and becomes obstructed. Both native contexts and terminals are observed under continued physical ADS.
 - Two matrix fields and two corresponding canonical cases resolve. Three affected camera regressions pass. Twenty-two ranged fields remain. [Scoped ADS camera results](evidence_b18/development_gauntlet_camera/).
+
+## Double-barrel Mk3 second native receipt checkpoint
+
+- After one shot, native idle retains a finite prior start timestamp. The next ammo-gated shot emitted but lost its receipt on the special-mode transition. The existing ResponsiveTrigger branch now corroborates the exact component, new context, later start and matching raw input before honoring the mode change.
+- The camera case changes to a second live target, settles two independent native contexts and verifies the ammo-selected shell in each. Clip progression is 30 to 28 to 26. The pre-fix trace and its separate harness identity are retained.
+- One ranged field and its corresponding canonical scenario resolve. Eight affected regressions and four smoke cases pass. The 942-file Lua syntax check reports zero errors. [Before, after and regression results](evidence_b18/development_shotgun_camera/).
