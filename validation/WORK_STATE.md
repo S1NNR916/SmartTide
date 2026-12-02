@@ -1,64 +1,51 @@
-# Smart Family B18 work state
+# Smart Family B18-3 work state
 
-- B18-3 P0 manual melee fallback uses the current native melee-filter reticle surface before assigning an unowned physical primary to automatic combat. A registered melee-damageable mission object, unsupported surface or unknown scope leaves input and camera with the player. A current combat target or a verified existing automatic commitment retains the existing WAIT contract. [Acceptance inventory](CURRENT_SCOPE_143.json)
-- Defense reservations expire when the original threat is stale or no longer targets the player, or when the reservation's player, template, slot or generation changes. Fresh native redirect/retirement evidence can settle the old block subject to existing scan and guard floors. Core observes completed dodge-input handoff before melee arbitration and preserves native movement and cooldowns. [Acceptance inventory](CURRENT_SCOPE_143.json)
-- Parser-backed melee routes retain a physical-primary conflict only for the current admitted owner and action instance. After a direct special or final route sweep clears its damage window, the ordinary follow-up can use the native chain instead of waiting for idle. Native admission, geometry, resources and input ownership still gate the follow-up. A handoff carries its own event and awaits independent execution evidence.
-- The bounded planner considers one admitted root from each action family before repeated branches in that family. The existing cooperative deadline and evaluation limits still apply. Special comparisons now reuse damage only for the same native root, weapon, moveset, power and target scope, then recompute breakpoints from current health. Charge-gated readiness rejects non-finite resources. The high-value special case stays pending with actual resources and a real value difference.
-- An admitted ordinary area grenade can recheck up to three current group placements and four nearby native arc pitches through its existing eligibility, trajectory and camera paths. Each probe retains the same native aim identity and the final write still requires the live native trajectory. The bounded search preserves physical look, penance, rescue and specialist-route restrictions. Runtime acceptance remains pending.
-- Branch `smartfamily-143-b18`, status `DEVELOPMENT_CANDIDATE`, mode `DEVELOPMENT`. The containing Git commit identifies the current source bytes. Pinned B17 baseline is `59ef25b6c27cf2a7cad1c232b21328eb749165e7`.
-- Validation is currently unauthorized. CLI inspection is read-only. Focused and full execution each need their applicable explicit authorization. [Policy](../AGENTS.md) · [Runner](RUN_OFFLINE.md)
-- RuntimeFix1 and RuntimeFix2 are integrated from the combined overlay. All five Lua inputs matched their supplied preimage hashes, so the exact repairs apply without overlapping newer work. The build marker and report hashes identify the reference builds. [Historical repair evidence](evidence_b18/runtimefix_reference/)
-- Before the implementation-only instruction, all eight Staff targeting fields passed with confirmed front handoff, exact independent ACK and peril payment. The candidate also returns uncommitted enemy tickets to the specialized Staff controller once it admits a native primary. The remaining earlier Shotpistol Shield mode ledger entry is covered by its saved PASS. [Staff evidence](evidence_b18/development_staff_camera/) · [Saved shield evidence](evidence_b18/development_shield_modes/)
-- Remaining historical verification scope includes 10 ranged fields, 5 canonical cases, 54 F/G routes, four Staff quick-wield lifecycles, two ranged camera owner handoffs, one automatic high-value special, eight finish markers and nine dodge markers. Per-template input arbitration and final performance acceptance stay open. [Current requirements](CURRENT_SCOPE_143.json)
-- A RuntimeFix2 log records exhaustion of the reserved 1024 MiB Lua heap in the hub after approximately 55 minutes. The exact Lua allocation owner remains unconfirmed. Startup markers and runtime repair tests are historical evidence. [Sanitized observations](evidence_b18/runtimefix_reference/RUNTIME_OBSERVATIONS.md)
-- Optional catalog batches share one account-local admission lease even when the previous context is invalidated. Groups are paced at 0.25 s with eight groups per owned-maintenance batch and the existing 192-family ceiling for offer completion. Every new native read checks the shared pressure guard. The guard keeps the existing 704/640 MiB hysteresis thresholds, samples at most four times per second on demand and pauses on a missing metric.
-- Catalog work retains scalar item identities and coalesces matching in-flight reads. Raw crafting metadata is released from the request scope on settlement, and at most eight completed sticker or mastery responses stay in that scope. Completed compact rows keep their existing TTL and identity checks. Accepted native work settles before the optional batch lease releases. [Runtime findings and provisional limits](evidence_b18/runtimefix_reference/RUNTIME_OBSERVATIONS.md)
-- Presentation roster discovery waits while account discovery owns the refresh. Its native request remains the single owner across menu, disable and context changes until it settles. Old callbacks discard their payloads by generation. Successful store scans publish compact roster summaries and reset the presentation timer. Repeated same-context entry no longer re-arms active curio or discard reads. Initial discard inventory scans and optional Auto Crafter probes use the same pressure guard. Required post-mutation refreshes retain their existing contract.
-- After authoritative Curio and godroll ownership and favorites are evaluated, Armoury and Melk processing retains only character identity, archetype and level. Each new optional roster, storefront and mastery request checks memory admission. A pressure deferral drops the unconsumed partial scan, preserves its scheduling reason and spends no retry attempt. Native purchase re-quotes keep their existing contract.
-- AutoTitleContinue now recognizes an already initialized active TitleView on its normal update. Eligibility waits for the current idle native owner, exact event registration, active view, input readiness and focus. Each view records the attempt before calling native continuation. Same-view authentication reset leaves manual retry available. Splash cleanup checks retired ownership and waits until the splash view closes.
-- Scanner state now ends on player, interactor or zone-system replacement and native owner destruction. Local Auspex effects are tracked by exact equipment owner. The synchronous visibility poll uses the current interactor's first-person component and physics world. Zone membership and actor identity are read from current native registries and raycast results. Current zone ownership bounds the retained zone identities even when a member list is unknown.
-- Automatic Psyker force-field placement now retains the exact admitted aim through transient tactical changes. It uses the current native placement component and rechecks the native release chain before dropping the hold. Unsafe or expired placement uses the existing cancellation owner and observes the native aim ending. A placement ACK needs the correlated native placement action and actual placement or resource evidence. Physical equipment requests keep native priority. All force-field acceptance remains pending.
-- Automatic grenade aim now binds to the first native start and context that follow its admitted input. Release rechecks that identity at the final write. An existing automatic camera lease can refine the verified arc while its designated target moves. Final release still requires current native trajectory, safety and chain admission. Disabling F/G or ending a penance during an owned release-sensitive aim uses the same native cancellation. All new grenade behavior awaits validation.
-- Context loss immediately drops the ability camera lease and its pending orientation restore. It also clears the prior player's emergency sample and telemetry identity. A view from a retired player cannot restore its orientation over the next player.
-- The Broker launcher now correlates its admitted charge, current native backblast and final release. Projectile acknowledgement requires the native shot counter and fire clock for the following shot action. The backblast's engine-driven automatic chain retains its native behavior.
-- Camera orientation now honors the existing physical wield guard before entering any melee or ranged aiming lane. It drops the old rear and melee turn identity and resumes from a fresh scan after the handoff. The four Staff switches still need native equipment and subsequent independent action evidence. The ranged defense-owner path already pauses camera steering on a current defensive owner and remains pending integrated evidence.
-- ResponsiveTrigger correlates known native primary starts with the admitted input, weapon-action component and context. If another action takes over, it drops its hold receipt without writing a release into the new owner. The physical wield path no longer emits a release for a pending ticket alone. Competing physical LMB remains eligible whenever the confirmed native instance no longer matches. Per-template acceptance still needs native execution.
-- The melee finish-window path now shares the existing native Until Death guard preference with the attack-neutralization forecast. Low-health cooldown or expiring protection can no longer be skipped just because the current owned sweep is close to its damage-window terminal. Existing finish and dodge markers still require independent acceptance.
-- Weapon mission telemetry retains the character's weapon identity and compact metadata. Item lookup still handles temporary wrapper identity and ambiguous gear IDs. Its mission registration no longer retains raw items or precomputes an unused template-wide profile list. Native action emission still supplies attribution evidence. The existing bounded learning and outcome histories remain available.
-- The ranged inventory keeps the mode transitions for dual autopistols, Gauntlet and the P4 shotgun, the Gauntlet and Needlepistol auto and burst fields, both native special fields and the Gauntlet side/rear path. The current Gauntlet probe reached a native physical ADS veto. Retain the veto and the unresolved field. Automatic high-value special needs native resources and a real scoring difference to establish a defect. The recorded equal-evaluation case provides neither.
-- The next native coverage work is the four Staff physical quick-wield lifecycles. Reuse the native ActionUnwield, ActionWield and loadout binding in `validation/harness/test143.lua`. Require settlement of the prior Staff action, a changed equipped slot and generation and a fresh independent action. The existing specialized Staff record observes the raw wield key and old charge terminal. Equipment and the new action remain unobserved. [Current requirements](CURRENT_SCOPE_143.json)
-- Wider F/G, per-template primary arbitration, defense camera handoff, finish and dodge acceptance, broader memory audit and extended LIVE remain pending. Repository cleanup follows functional completion. The previous benchmark and nineteen acceptance positions remain open where evidence is missing.
+Branch `smartfamily-143-b18`, status `DEVELOPMENT_CANDIDATE`, mode `DEVELOPMENT`. The containing commit identifies the current source. The direct B17 parent is `59ef25b6c27cf2a7cad1c232b21328eb749165e7`. Validation is unauthorized. [Policy](../AGENTS.md) · [Scope](CURRENT_SCOPE_143.json)
 
-<details>
-<summary>Production line counts since checkpoint 4af82110</summary>
+## Production implementation
 
-| Module | Production file | Added | Removed |
-| --- | --- | ---: | ---: |
-| AutoTitleContinue | [AutoTitleContinue.lua](../install/mods/AutoTitleContinue/scripts/mods/AutoTitleContinue/AutoTitleContinue.lua) | +78 | −23 |
-| BetterInventory | [BetterInventory.lua](../install/mods/BetterInventory/scripts/mods/BetterInventory/BetterInventory.lua) | +1 | −1 |
-| BetterInventory | [BetterInventory_auto_crafter.lua](../install/mods/BetterInventory/scripts/mods/BetterInventory/BetterInventory_auto_crafter.lua) | +4 | −0 |
-| BetterInventory | [BetterInventory_curio_acquisition.lua](../install/mods/BetterInventory/scripts/mods/BetterInventory/BetterInventory_curio_acquisition.lua) | +34 | −16 |
-| BetterInventory | [BetterInventory_curio_profiles.lua](../install/mods/BetterInventory/scripts/mods/BetterInventory/BetterInventory_curio_profiles.lua) | +39 | −25 |
-| BetterInventory | [BetterInventory_curio_store.lua](../install/mods/BetterInventory/scripts/mods/BetterInventory/BetterInventory_curio_store.lua) | +34 | −3 |
-| BetterInventory | [BetterInventory_discard_automatic.lua](../install/mods/BetterInventory/scripts/mods/BetterInventory/BetterInventory_discard_automatic.lua) | +3 | −0 |
-| BetterInventory | [BetterInventory_h40_crafting117.lua](../install/mods/BetterInventory/scripts/mods/BetterInventory/BetterInventory_h40_crafting117.lua) | +43 | −11 |
-| BetterInventory | [BetterInventory_memory_budget57.lua](../install/mods/BetterInventory/scripts/mods/BetterInventory/BetterInventory_memory_budget57.lua) | +43 | −6 |
-| BetterInventory | [auto_crafter/core/controller.lua](../install/mods/BetterInventory/scripts/mods/BetterInventory/auto_crafter/core/controller.lua) | +45 | −4 |
-| BetterInventory | [auto_crafter/darktide/backend.lua](../install/mods/BetterInventory/scripts/mods/BetterInventory/auto_crafter/darktide/backend.lua) | +27 | −14 |
-| SmartAbilities | [SmartAbilitiesActionCoordinator.lua](../install/mods/SmartAbilities/scripts/mods/SmartAbilities/SmartAbilitiesActionCoordinator.lua) | +259 | −76 |
-| SmartAbilities | [SmartAbilitiesInputRuntime.lua](../install/mods/SmartAbilities/scripts/mods/SmartAbilities/SmartAbilitiesInputRuntime.lua) | +46 | −4 |
-| SmartAbilities | [SmartAbilitiesPolicy.lua](../install/mods/SmartAbilities/scripts/mods/SmartAbilities/SmartAbilitiesPolicy.lua) | +2 | −2 |
-| SmartAiming | [ResponsiveTrigger.lua](../install/mods/SmartAiming/scripts/mods/SmartAiming/ResponsiveTrigger.lua) | +37 | −19 |
-| SmartAiming | [SmartAimingRuntimeAndLifecycle.lua](../install/mods/SmartAiming/scripts/mods/SmartAiming/SmartAimingRuntimeAndLifecycle.lua) | +18 | −0 |
-| SmartAiming | [SmartAimingTriggerAndLedger.lua](../install/mods/SmartAiming/scripts/mods/SmartAiming/SmartAimingTriggerAndLedger.lua) | +8 | −17 |
-| SmartAiming | [SmartStaffController.lua](../install/mods/SmartAiming/scripts/mods/SmartAiming/SmartStaffController.lua) | +8 | −2 |
-| SmartCombatCore | [SmartCombatCatalogReadScope53.lua](../install/mods/SmartCombatCore/scripts/mods/SmartCombatCore/SmartCombatCatalogReadScope53.lua) | +18 | −3 |
-| SmartCombatCore | [SmartWeaponMissionHooks.lua](../install/mods/SmartCombatCore/scripts/mods/SmartCombatCore/SmartWeaponMissionHooks.lua) | +10 | −10 |
-| SmartDefense | [SmartDefenseCombatDecisions.lua](../install/mods/SmartDefense/scripts/mods/SmartDefense/SmartDefenseCombatDecisions.lua) | +19 | −17 |
-| SmartPuzzleSolver | [ScannerZoneSnapshot47.lua](../install/mods/SmartPuzzleSolver/scripts/mods/SmartPuzzleSolver/ScannerZoneSnapshot47.lua) | +3 | −7 |
-| SmartPuzzleSolver | [SmartPuzzleSolver.lua](../install/mods/SmartPuzzleSolver/scripts/mods/SmartPuzzleSolver/SmartPuzzleSolver.lua) | +73 | −42 |
-| dmf | [modules/core/io.lua](../install/mods/dmf/scripts/mods/dmf/modules/core/io.lua) | +20 | −6 |
+- Manual melee leaves physical primary and camera with the player on recognized melee-damageable mission objects, unsupported surfaces and unknown contact. Current hostile contact or exact automatic ownership retains the existing combat WAIT and protected windup.
+- Defense retires stale reservations by player, slot, template, threat and generation. Fresh native redirect and retirement may settle the old guard subject to its native minimum and concurrent threats. Dodge acknowledgement is read before melee arbitration.
+- Melee retains an admitted parser-owned route during competing physical primary. A direct special or final sweep can hand off to a legal native continuation after its last damage window. Roots from distinct admitted action families get a first evaluation within the existing cooperative 3 ms limit. Special comparisons reuse damage only within an exact weapon, native root, moveset, power and target scope and recompute breakpoints with fresh health.
+- Ordinary admitted area grenades can try nearby legal native arcs against current formations. The final write checks live trajectory, identity and safety. Psyker force-field cancellation retains its exact owned equip hold until native normal aim permits cancel. Native manual instant placement continues to use its own engine route.
+- Ranged physical equipment handoff keeps the camera and offensive controllers clear through the observed native wield action. Staff and Plasma settle their local synthetic owners once per physical request and do not extend a second cooldown every frame. Native ranged applicability observations are recorded separately from execution and absence proofs. [Ranged inventory](CURRENT_SCOPE_143.json)
+- LuaJIT graph-cache values no longer directly retain their weak action-table keys, and an equipment change retires the previous graph. Earlier RuntimeFix, BetterInventory pacing and pressure controls remain in the preceding commit. The Lua heap incident at roughly 55 minutes still requires an extended LIVE witness. [Runtime references](evidence_b18/runtimefix_reference/)
 
-</details>
+## Work still open
 
-Separate changes since the same checkpoint include `install/MODPACK_VERSION.json` (+2/−2), `validation/harness/test_production143.lua` (+35/−9) and `validation/validate.py` (+21/−9). Historical evidence and operational Markdown have their own Git diffs. The pinned native source tree is unchanged.
+- Complete all-template comparative melee quality, the automatic high-value special with actual resources and a meaningful native breakpoint, and useful action availability. Finish and dodge need all cross-owner cases. Historical coverage includes one finish case. Eight finish and nine dodge cases remain open.
+- Complete the unresolved shared F/G routes and the four Staff physical quick-wield lifecycles, with prior native settlement, changed slot/template and a fresh independent action. The existing Staff fixture observes the preserved physical edge and retired charge. It cannot observe native equipment ownership. Two ranged camera cases and ten ranged fields still lack exact applicable execution or verified absence.
+- Exercise all twelve manual object requirements, physical input and ownership through equipment changes, actual native and DMF behavior, memory admission and prolonged LIVE operation. [LIVE plan](LIVE_TEST_PLAN.md)
+- Collect actual LuaJIT, DMF, native callback and memory observations and all independent functional evidence from the exact candidate. The existing runner stages paired functional and matrix work, independent witness intake, 340 direct benchmark measurements, controlled equal work, twelve profiling markers, seven determinism variants and SmartMatchmaking. Its nineteen gate positions are unchanged. [Authorized runner](RUN_OFFLINE.md)
+- Review remaining dead-code candidates after functional completion. No candidate was removed based on textual reachability alone.
+
+## Production changes since the preceding B18 checkpoint
+
+The table compares production with `f0d0fa1d`. Harness, runner, inventory and documentation changes have separate Git diffs.
+
+| Production file | Added | Removed |
+| --- | ---: | ---: |
+| SmartAbilitiesActionCoordinator.lua | 118 | 28 |
+| SmartAbilitiesAoE.lua | 2 | 2 |
+| SmartAimingDestructibles.lua | 7 | 2 |
+| SmartAimingRuntimeAndLifecycle.lua | 9 | 0 |
+| SmartAimingTriggerAndLedger.lua | 6 | 9 |
+| SmartAimingWeaponAndVisibility.lua | 45 | 0 |
+| SmartAimingWeaponSwitch.lua | 14 | 3 |
+| SmartPlasmaController.lua | 1 | 2 |
+| SmartStaffController.lua | 1 | 2 |
+| SmartCombatInputAndLifecycle_02.lua | 16 | 20 |
+| SmartCombatInputAndLifecycle_03.lua | 2 | 1 |
+| SmartCombatInputArbitration.lua | 2 | 2 |
+| SmartDefenseCombatDecisions.lua | 57 | 15 |
+| SmartDefenseLearningModel.lua | 1 | 0 |
+| SmartMeleeAttackExecutor.lua | 10 | 8 |
+| SmartMeleeDecisionEngine.lua | 30 | 4 |
+| SmartMeleeNativeActionGraph.lua | 13 | 7 |
+| SmartMeleeNativeChainRouting.lua | 53 | 3 |
+| SmartMeleeSpecialResourcePolicy.lua | 16 | 13 |
+| SmartMeleeSpecialSemantics.lua | 3 | 1 |
+| SmartMeleeTrigger.lua | 41 | 15 |
+| SmartMeleeWeaponCatalog.lua | 0 | 1 |
+
+[Earlier checkpoint with prior production and evidence](https://github.com/S1NNR916/SmartTide/blob/f0d0fa1d41551823e99725d5e1fc9239bed168c0/validation/WORK_STATE.md)

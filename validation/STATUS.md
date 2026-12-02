@@ -1,10 +1,11 @@
-# B18 development and evidence status
+# B18-3 development and evidence status
 
 Current status is `DEVELOPMENT_CANDIDATE`. The current Git commit identifies the working tree. Validation is unauthorized for the implementation-only checkpoint.
 
 - Recovered B18 paired evidence and later targeted checkpoints retain their original source and harness identities. They are scoped to the recorded snapshots. [Saved evidence](evidence_b18/)
 - RuntimeFix1 and RuntimeFix2 are imported repairs. The supplied reports and observed initialization markers belong to the reference builds. Heap ownership and extended LIVE behavior remain open. [Runtime references](evidence_b18/runtimefix_reference/)
-- The runner authorization safeguard and other new implementation require later acceptance. The current inventory records implementation and execution separately. [Checkpoint](WORK_STATE.md) · [Pending requirements](CURRENT_SCOPE_143.json)
+- Manual melee fallback, defense settlement, useful native continuation, combo and special selection, grenade and force-field handling, ranged equipment handoff and graph-cache retention have new production changes. The implementation and execution statuses are tracked per group. [Checkpoint](WORK_STATE.md) · [Pending requirements](CURRENT_SCOPE_143.json)
+- The staged runner and profiling markers await their first authorized execution. Current engineering has no fresh LuaJIT, native mission-object, F/G, Staff equipment, defense handoff, performance or memory acceptance result. Nineteen gate positions are retained. The final delivery also requires the additional native witnesses and SmartMatchmaking cases. [Runner](RUN_OFFLINE.md) · [LIVE acceptance](LIVE_TEST_PLAN.md)
 
 # B17 - PARTIAL / NOT RELEASE APPROVED
 
