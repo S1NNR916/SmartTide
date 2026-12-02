@@ -1,0 +1,21 @@
+BASELINE_CRASH_PATH_REPRODUCED=PASS|closest_normal_reaches_Actor.unit=1|simulated_native_guard
+PASS|REPORTED_CRASH_BLOCKED|visibility=false|actor_calls=1|rays=2
+PASS|CLEAR_LINE|visibility=true|actor_calls=1|rays=2
+PASS|BLOCKER_BEHIND_TARGET|visibility=true|actor_calls=1|rays=2
+PASS|EQUAL_DISTANCE_NATIVE_RULE|visibility=true|actor_calls=1|rays=2
+PASS|NEAREST_TARGET_UNSORTED|visibility=true|actor_calls=3|rays=2
+PASS|NO_TARGET_IDENTITY|visibility=nil|actor_calls=1|rays=2
+PASS|EMPTY_OVERLAP|visibility=nil|actor_calls=0|rays=2
+PASS|MISSING_OVERLAP|visibility=nil|actor_calls=0|rays=2
+PASS|MISSING_ACTOR|visibility=nil|actor_calls=0|rays=2
+PASS|INVALID_CLOSEST_DISTANCE|visibility=nil|actor_calls=0|rays=1
+PASS|NEGATIVE_CLOSEST_DISTANCE|visibility=nil|actor_calls=0|rays=1
+PASS|INVALID_OVERLAP_DISTANCE|visibility=nil|actor_calls=0|rays=2
+PASS|INVALID_HIT_FLAG|visibility=nil|actor_calls=0|rays=1
+PASS|NO_CLOSEST_HIT_NIL|visibility=true|actor_calls=1|rays=2
+PASS|MISSING_WORLD_OR_ORIGIN_AND_ZERO_LENGTH
+PASS|OVERLAY_VISIBLE_BLOCKED_RECOVERY_UNKNOWN
+RESULT=PASS|CASES=18|LUA=Lua 5.3|LIVE_GAME=NOT_TESTED
+LUA54_SYNTAX=PASS|FILES=942|ERRORS=0
+LUAJIT=NOT_AVAILABLE
+LIVE_GAME=NOT_TESTED

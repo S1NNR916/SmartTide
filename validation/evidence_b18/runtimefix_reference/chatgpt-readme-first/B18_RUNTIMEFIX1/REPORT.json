@@ -1,0 +1,60 @@
+{
+  "build": "R9_SMM_143_FIX_B18_RUNTIMEFIX1",
+  "base_uploaded_archive_sha256": "9108d0510f52fe169c28dda501ab9e8007aaad332b24ab219dbb828bc9397a89",
+  "base_actual_source_sha256": "8efdd4920856312d3f7ead67091868332780b3e05c19771a142a0b73f4407007",
+  "base_declared_source_sha256": "9d79dcf5ddeeaa9d9ad10bc9eb0f2ad1dd36d074395d14d2075a21a46711a601",
+  "base_manifest_mismatch_files": [
+    "mods/SmartAbilities/scripts/mods/SmartAbilities/SmartAbilitiesActionCoordinator.lua",
+    "mods/SmartAbilities/scripts/mods/SmartAbilities/SmartAbilitiesInputRuntime.lua",
+    "mods/SmartAiming/scripts/mods/SmartAiming/ResponsiveTrigger.lua",
+    "mods/SmartAiming/scripts/mods/SmartAiming/SmartAimingConfigurationAndContext.lua",
+    "mods/SmartAiming/scripts/mods/SmartAiming/SmartAimingRuntimeAndLifecycle.lua",
+    "mods/SmartAiming/scripts/mods/SmartAiming/SmartAimingTriggerAndLedger.lua",
+    "mods/SmartAiming/scripts/mods/SmartAiming/SmartPlasmaController.lua",
+    "mods/SmartAiming/scripts/mods/SmartAiming/SmartStaffController.lua"
+  ],
+  "source_sha256": "d1ed0ac1588b8668c316955a977c686dc552d028b0b72cfbb6fbbbfc01daf484",
+  "changes": [
+    {
+      "path": "mods/AutoTitleContinue/scripts/mods/AutoTitleContinue/AutoTitleContinue.lua",
+      "before_sha256": "61a3dc0c18a0f9fac97d667807e6ce922467466df8d43039bd3a71f40a09bfd2",
+      "after_sha256": "84e357b6e9aec2124f1aa593c4d239e26f5814ff5551429517390d79a9f0254e",
+      "added": 35,
+      "removed": 0
+    },
+    {
+      "path": "mods/SmartAbilities/scripts/mods/SmartAbilities/SmartAbilitiesActionCoordinator.lua",
+      "before_sha256": "c78f8fe070d2eec0500290bc6187cb8f1b1daa42cbabb11717e95d8f7a485e5d",
+      "after_sha256": "f45e482161765e2ddf707e784c2dd944fc862bfdce921ac80eec57459508b788",
+      "added": 48,
+      "removed": 30
+    },
+    {
+      "path": "mods/dmf/scripts/mods/dmf/modules/core/io.lua",
+      "before_sha256": "02842949c087cd82955eb9c4132b20dd2edba7dc9e20a278548602c1406ff334",
+      "after_sha256": "ffc5ccc41414cc7bbc53684fa22aa4881c08b811c6d3819e6fc97ebee4ca88db",
+      "added": 22,
+      "removed": 8
+    }
+  ],
+  "validation": {
+    "lua54_compile_files": 942,
+    "lua54_compile_errors": 0,
+    "raw_lua54_upvalues_before": 64,
+    "raw_lua54_upvalues_after": 53,
+    "lexical_upvalues_excluding_ENV_before": 63,
+    "lexical_upvalues_excluding_ENV_after": 52,
+    "max_lexical_upvalues_across_all_files": 54,
+    "max_lua54_stack": 204,
+    "parse_body_reverse_transform_exact": true,
+    "targeted_smoke_output": [
+      "DMF_LOADER|PASS|opened=20|closed=20|compile_error_preserved|runtime_error_preserved|BOM|raw_read|args|missing|unsafe",
+      "COORDINATOR_STARTUP|PASS|full_install|upvalues=53|disabled_input_path|native_bridge_ready|no_loader_errors",
+      "SPLASH_CLEANUP|PASS|removed=2|preserved_unrelated=4|idempotent"
+    ],
+    "actual_luajit_compiler": "NOT_AVAILABLE",
+    "live_game": "NOT_RUN",
+    "full_previous_suite": "NOT_RERUN",
+    "release_status": "PARTIAL"
+  }
+}

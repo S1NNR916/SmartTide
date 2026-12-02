@@ -6,46 +6,6 @@
       "b17_status": "NOT_VERIFIED"
     },
     {
-      "suite": "test_production143.lua",
-      "scenario_id": "native_matrix_ranged_forcestaff_p1_m1_side_rear",
-      "b17_status": "NOT_VERIFIED"
-    },
-    {
-      "suite": "test_production143.lua",
-      "scenario_id": "native_matrix_ranged_forcestaff_p1_m1_target_switch",
-      "b17_status": "NOT_VERIFIED"
-    },
-    {
-      "suite": "test_production143.lua",
-      "scenario_id": "native_matrix_ranged_forcestaff_p2_m1_side_rear",
-      "b17_status": "NOT_VERIFIED"
-    },
-    {
-      "suite": "test_production143.lua",
-      "scenario_id": "native_matrix_ranged_forcestaff_p2_m1_target_switch",
-      "b17_status": "NOT_VERIFIED"
-    },
-    {
-      "suite": "test_production143.lua",
-      "scenario_id": "native_matrix_ranged_forcestaff_p3_m1_side_rear",
-      "b17_status": "NOT_VERIFIED"
-    },
-    {
-      "suite": "test_production143.lua",
-      "scenario_id": "native_matrix_ranged_forcestaff_p3_m1_target_switch",
-      "b17_status": "NOT_VERIFIED"
-    },
-    {
-      "suite": "test_production143.lua",
-      "scenario_id": "native_matrix_ranged_forcestaff_p4_m1_side_rear",
-      "b17_status": "NOT_VERIFIED"
-    },
-    {
-      "suite": "test_production143.lua",
-      "scenario_id": "native_matrix_ranged_forcestaff_p4_m1_target_switch",
-      "b17_status": "NOT_VERIFIED"
-    },
-    {
       "suite": "test_native_ranged143.lua",
       "scenario_id": "dual_autopistols_p1_m1__responsive_mode_transition",
       "b17_status": "NOT_VERIFIED"
@@ -61,11 +21,6 @@
       "b17_status": "NOT_VERIFIED"
     },
     {
-      "suite": "test_native_ranged143.lua",
-      "scenario_id": "shotpistol_shield_p1_m1__responsive_mode_transition",
-      "b17_status": "NOT_VERIFIED"
-    },
-    {
       "suite": "test_production143.lua",
       "scenario_id": "native_matrix_ranged_ogryn_gauntlet_p1_m1_side_rear",
       "b17_status": "NOT_VERIFIED"
@@ -75,46 +30,6 @@
     {
       "template": "dual_autopistols_p1_m1",
       "field": "mode_transition",
-      "status": "NOT_VERIFIED"
-    },
-    {
-      "template": "forcestaff_p1_m1",
-      "field": "target_switch",
-      "status": "NOT_VERIFIED"
-    },
-    {
-      "template": "forcestaff_p1_m1",
-      "field": "side_rear",
-      "status": "NOT_VERIFIED"
-    },
-    {
-      "template": "forcestaff_p2_m1",
-      "field": "target_switch",
-      "status": "NOT_VERIFIED"
-    },
-    {
-      "template": "forcestaff_p2_m1",
-      "field": "side_rear",
-      "status": "NOT_VERIFIED"
-    },
-    {
-      "template": "forcestaff_p3_m1",
-      "field": "target_switch",
-      "status": "NOT_VERIFIED"
-    },
-    {
-      "template": "forcestaff_p3_m1",
-      "field": "side_rear",
-      "status": "NOT_VERIFIED"
-    },
-    {
-      "template": "forcestaff_p4_m1",
-      "field": "target_switch",
-      "status": "NOT_VERIFIED"
-    },
-    {
-      "template": "forcestaff_p4_m1",
-      "field": "side_rear",
       "status": "NOT_VERIFIED"
     },
     {
@@ -569,5 +484,95 @@
     "paired_existing_benchmarks",
     "all_requested_benchmarks"
   ],
-  "evidence_basis": "Recovered B18 direct, ranged, Staff override and camera runs. Scoped evidence from their original snapshots. Ordinary special push in development_special resolves Flamer and partially addresses both laspistols. Helbore acknowledged charge interruption and ammunition lifecycle in development_helbore. Staff recovery and native release gate probes in development_staff. Melee camera generation was verified by native stop and readmission. Physical reload with pinned ActionReloadState for all three Helbore marks in development_helbore_reload. Ordinary and Psyker Laspistol routes dispatch and settle through ActionPush, with timed warp payment for the Psyker branch in development_laspistol. Native melee-to-ranged equipment handoff and camera identity release in development_melee_camera_equipment. Recovered finish_secondary_melee_record observes one accepted finish and its native terminal with a different top-threat identity. Native Plasma reload, vent special, last clip expenditure, and empty clip rejection for both marks in development_plasma. Voidstrike native Quell rejects the stale charge release and allows a separate acknowledged charge in development_voidstrike_rejection. Voidblast health-drop transition uses native marker and damage projection with a .35 charged release in development_voidblast. Eight cadence absences use the pinned hitscan scheduler and verified declared alternate/special configurations in development_hitscan_proofs. Plasma acknowledged native brace settlement and physical reload override in development_plasma_handoff. Five single-shot fields reuse the authenticated Helbore charge_root and Plasma specialized_root results in direct_b18. One full offline F/G native Lua route: Zealot throwing knife admission, moving target, dispatch, cost, view settlement and native terminal in development_knife_full. Helbore native charge and release camera routes from side/rear and between targets in development_helbore_camera. Melee camera yields to the real Core guard owner and resumes with a new native offensive action in development_melee_camera_guard. Twelve additional cadence fields resolve through native scheduling and action-class evidence in development_specialized_cadence. Three Helbore mode transitions exercise consecutive HIP and ADS charges and native terminals in development_helbore_modes. Both Plasma quick-to-physical-brace mode transitions acknowledge the exact fixed native shot with held RMB in development_plasma_modes. Four Staff native generations replace an acknowledged charge with physical Quell and enter an independent charge in development_staff_generation. Four Staff primary-to-secondary transitions and the Inferno one-pulse primary run through the native controller and scheduler in development_staff_modes. Seven physical special fields use pinned Windup and Sweep for all Helbore and Staff marks in development_special_hold. Adamant stance uses the native combat ability parser, native cost, buff dispatch and terminal with no camera lease in development_adamant_stance. Physical reload interrupts all three owned Helbore charges in development_helbore_override. Four Staff resource conditions reach the fallback guard through native primary payment, recover with physical native Quell and readmit a fresh primary in development_staff_resources. Four shotgun cadence fields use pinned pellet scheduling, exact input roots and named or native-default handling in development_pellet_cadence. Autogun and Galvanic physical bashes reach native sweep windows in development_rifle_bashes. Shotpistol Shield verifies native ADS by held block between two independent acknowledged shots in development_shield_modes. Grenadier Gauntlet spends its last native ADS round and native admission denies a second in development_gauntlet_ammo. Grenadier Gauntlet tracks and switches targets during actual native ADS in development_gauntlet_camera. Double-barrel Mk3 acknowledges a second ammo-gated native start from finite idle in development_shotgun_camera. Both Plasma marks verify live front handoff and independent native quick-charge contexts in development_plasma_camera. That fixture also verifies Gauntlet front target switch with the physical reader connected and reopens side/rear after demonstrating the manual ADS restriction."
+  "evidence_basis": "Current pending scope reconciled from preserved Git evidence. See WORK_STATE.md. Staff camera PASS and shield mode transition PASS predate the implementation-only policy. RuntimeFix reports identify the reference archive; no current snapshot acceptance is implied.",
+  "development": {
+    "mode": "DEVELOPMENT",
+    "status": "DEVELOPMENT_CANDIDATE",
+    "validation_authorized": false,
+    "automatic_validation": "DISABLED"
+  },
+  "runtime": [
+    {
+      "requirement": "luajit_coordinator_and_dmf_startup",
+      "implementation": "IMPLEMENTED_IMPORTED",
+      "acceptance": "PENDING_VALIDATION"
+    },
+    {
+      "requirement": "dmf_file_bom_arguments_returns_and_actual_errors",
+      "implementation": "IMPLEMENTED_IMPORTED",
+      "acceptance": "PENDING_VALIDATION"
+    },
+    {
+      "requirement": "splash_stale_owner_unregister_preserves_active_callbacks",
+      "implementation": "IMPLEMENTED_IMPORTED",
+      "acceptance": "PENDING_VALIDATION"
+    },
+    {
+      "requirement": "title_normal_late_and_focus_resume_without_duplicate_or_auth_retries",
+      "implementation": "PENDING_IMPLEMENTATION",
+      "acceptance": "PENDING_VALIDATION"
+    },
+    {
+      "requirement": "scanner_closest_hit_distance_and_correct_all_hit_tuple",
+      "implementation": "IMPLEMENTED_IMPORTED",
+      "acceptance": "PENDING_VALIDATION"
+    },
+    {
+      "requirement": "scanner_invalid_handles_despawn_zone_equipment_world_disable_and_reload",
+      "implementation": "PENDING_INSPECTION",
+      "acceptance": "PENDING_VALIDATION"
+    },
+    {
+      "requirement": "runner_read_only_preview_and_explicit_authorization",
+      "implementation": "IMPLEMENTED",
+      "acceptance": "PENDING_VALIDATION"
+    }
+  ],
+  "memory": [
+    {
+      "requirement": "inventory_catalog_request_ownership_and_duplicate_coalescing",
+      "implementation": "PENDING_IMPLEMENTATION",
+      "acceptance": "PENDING_VALIDATION"
+    },
+    {
+      "requirement": "bounded_cache_results_queue_and_context_invalidation",
+      "implementation": "PENDING_IMPLEMENTATION",
+      "acceptance": "PENDING_VALIDATION"
+    },
+    {
+      "requirement": "stale_async_completion_and_active_transaction_settlement",
+      "implementation": "PENDING_IMPLEMENTATION",
+      "acceptance": "PENDING_VALIDATION"
+    },
+    {
+      "requirement": "pre_admission_pressure_and_hysteretic_recovery",
+      "implementation": "PENDING_IMPLEMENTATION",
+      "acceptance": "PENDING_VALIDATION"
+    },
+    {
+      "requirement": "safe_disable_reload_and_context_cleanup",
+      "implementation": "PENDING_INSPECTION",
+      "acceptance": "PENDING_VALIDATION"
+    },
+    {
+      "requirement": "combat_and_shared_runtime_retention_audit",
+      "implementation": "PENDING_INSPECTION",
+      "acceptance": "PENDING_VALIDATION"
+    },
+    {
+      "requirement": "repeated_equivalent_inventory_catalog_and_mission_cycles",
+      "implementation": "PENDING_LIVE_ACCEPTANCE",
+      "acceptance": "PENDING_VALIDATION"
+    },
+    {
+      "requirement": "allocation_peaks_retained_vm_memory_native_allocator_and_gc_stalls",
+      "implementation": "PENDING_LIVE_ACCEPTANCE",
+      "acceptance": "PENDING_VALIDATION"
+    },
+    {
+      "requirement": "extended_live_over_55_minutes_manual_controls_and_no_heap_assertion",
+      "implementation": "PENDING_LIVE_ACCEPTANCE",
+      "acceptance": "PENDING_VALIDATION"
+    }
+  ]
 }

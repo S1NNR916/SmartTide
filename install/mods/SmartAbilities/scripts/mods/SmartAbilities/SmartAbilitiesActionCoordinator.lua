@@ -3104,6 +3104,23 @@ function M.install(mod, h)
         claw_trace=claw_trace,
     })
 
+    -- B18 runtime fix: group stable helper references once, not per input.
+    -- Keep mutable state in its original upvalues; no change to execution order.
+    local parse_helpers18 = {
+        sa_reason = sa_reason,
+        sa_report = sa_report,
+        bridge_save24 = bridge_save24,
+        claw_note = claw_note,
+        claw_reason = claw_reason,
+        sample_reach143 = sample_reach143,
+        ability_reach143 = ability_reach143,
+        quick_native_started24 = quick_native_started24,
+        ordinary_native_started24 = ordinary_native_started24,
+        knife_release18 = knife_release18,
+        knife_view18 = knife_view18,
+        grenade_continuation_anchor18 = grenade_continuation_anchor18,
+    }
+
     function mod._sa_parse_input(cache, lookup, index, now, ctx, ws)
         capture_look(cache,lookup,index,now)
         -- READ ONLY capture: native input and weapon actions, even if the normal
@@ -3260,7 +3277,7 @@ function M.install(mod, h)
             end
             if s.manual or s.ui or not s.valid or s.unit~=restore.unit
                 or s.signature~=restore.signature then
-                sa_reason("restore-manual-or-context-cancelled",restore.def.kind)
+                parse_helpers18.sa_reason("restore-manual-or-context-cancelled",restore.def.kind)
                 mod._sa_restore=nil
                 return false
             end
@@ -3275,7 +3292,7 @@ function M.install(mod, h)
                 mod._sa_restore=nil
             elseif verdict=="expired" or verdict=="cancel" then
                 bump("restore_unconfirmed")
-                sa_reason("restore-"..verdict,restore.def.kind)
+                parse_helpers18.sa_reason("restore-"..verdict,restore.def.kind)
                 mod._sa_restore=nil
             elseif verdict=="press" and name and h.cache_set(cache,lookup,name,index,true) then
                 restore.tries=(restore.tries or 0)+1
@@ -3303,7 +3320,7 @@ function M.install(mod, h)
             local interval140 = mod._sa_cadence140.interval(s)
             mod._sa_next_scan = now + interval140
             if interval140 < 0.22 then bump("elite140_high_charge_fast_scans") end
-            sa_report(now,false)
+            parse_helpers18.sa_report(now,false)
             local has_ready = false
             for id,ability in pairs(s.abilities) do
                 if (ability.ready == true and ability.active == false)
@@ -3319,15 +3336,15 @@ function M.install(mod, h)
                     or s.ui and "ui" or s.manual and "manual-input" or s.busy and "external-busy"
                     or s.defense and "defense" or s.weapon_busy and "weapon-busy"
                     or s.reloading and "reloading" or "recent-manual-input"
-                sa_reason(why)
-                bridge_save24(s,why)
+                parse_helpers18.sa_reason(why)
+                parse_helpers18.bridge_save24(s,why)
                 if why == "invalid-context" then
-                    sa_reason("native-vitals:" .. tostring(s.sensor_failure or "unknown"))
+                    parse_helpers18.sa_reason("native-vitals:" .. tostring(s.sensor_failure or "unknown"))
                 end
                 local recent_combat=now-(mod._sa142_last_combat_t or -100)<2
                 mod._sa_economy142_state=Resource142.observe(mod._sa_economy142_state,
                     s,now,s.valid and not s.ui and (recent_combat or s.tti<3))
-                if claw_equipped then claw_note(why, now) end
+                if claw_equipped then parse_helpers18.claw_note(why, now) end
                 return false
             end
             if not has_ready then
@@ -3336,9 +3353,9 @@ function M.install(mod, h)
                 local recent_combat=now-(mod._sa142_last_combat_t or -100)<2
                 mod._sa_economy142_state=Resource142.observe(mod._sa_economy142_state,
                     s,now,recent_combat or s.tti<3)
-                sa_reason("no-ready-native-ability")
-                bridge_save24(s,"no-ready-native-ability")
-                if claw_equipped then claw_note("native-not-ready",now) end
+                parse_helpers18.sa_reason("no-ready-native-ability")
+                parse_helpers18.bridge_save24(s,"no-ready-native-ability")
+                if claw_equipped then parse_helpers18.claw_note("native-not-ready",now) end
                 return false
             end
             bump("ready_scans")
@@ -3386,19 +3403,19 @@ function M.install(mod, h)
             mod._sa_boss_reserved_now=active_opts.smart_claw_boss_reserve ~= false
                 and P.claw_boss_in_engagement(s, 6.0)
             mod._sa_stats.visible_enemies = (mod._sa_stats.visible_enemies or 0) + #s.enemies
-            if #s.enemies == 0 then sa_reason("no-visible-tactical-enemies") end
+            if #s.enemies == 0 then parse_helpers18.sa_reason("no-visible-tactical-enemies") end
             mod._sa_economy142_state=Resource142.observe(mod._sa_economy142_state,
                 s,now,#s.enemies>0)
             local default_plans, rejected = P.candidates(s, base_opts)
             if bridge_detail24 then
-                for id,why in pairs(rejected or {}) do bridge_save24(s,tostring(why),id) end
+                for id,why in pairs(rejected or {}) do parse_helpers18.bridge_save24(s,tostring(why),id) end
             end
             if P.prioritize_survival14608 then
                 local promoted=P.prioritize_survival14608(default_plans,s)
                 if promoted>0 then bump('survival14608_protective_native_candidates') end
             end
             if s.psyker then mod._sa_psyker_damage_error=s.psyker.last_damage_error end
-            sample_reach143(s,default_plans,rejected)
+            parse_helpers18.sample_reach143(s,default_plans,rejected)
             if option("smart_ability_proactive142",true) then
                 for i=1,#default_plans do
                     local plan=default_plans[i]
@@ -3461,17 +3478,17 @@ function M.install(mod, h)
                 end
                 plans=compatible
                 if #plans==0 then
-                    sa_reason("melee-sweep-handoff")
+                    parse_helpers18.sa_reason("melee-sweep-handoff")
                     return false
                 end
             end
             if #default_plans > 0 then bump("candidate_scans") end
             for id,reason in pairs(rejected) do
-                if id=="global" then sa_reason(reason) else sa_reason(reason,id) end
+                if id=="global" then parse_helpers18.sa_reason(reason) else parse_helpers18.sa_reason(reason,id) end
             end
             mod._sa_rejected = rejected
             if claw_equipped then
-                claw_note(rejected.cryptic_chordclaw or rejected.global or "candidate", now)
+                parse_helpers18.claw_note(rejected.cryptic_chordclaw or rejected.global or "candidate", now)
             end
             -- First 3 DEFAULT candidates. Up to 3 additional exact, verified
             -- penance actions may be tried only after those fail native checks.
@@ -3527,7 +3544,7 @@ function M.install(mod, h)
                     and not (requested_view and not use_view and not native_direct_geometry)
                     and geometry_good then
                     tx = P.begin(plan, plan_snapshot)
-                    local reach143=ability_reach143(tx.id)
+                    local reach143=parse_helpers18.ability_reach143(tx.id)
                     if reach143 then reach143.requests=reach143.requests+1 end
                     if grenade_view66 or (plan.def.throwable==true
                         and active_opts.smart_grenade_smart_aim==true and use_view) then
@@ -3629,14 +3646,14 @@ function M.install(mod, h)
                         or (requested_view and not use_view) and "physical-look-veto"
                         or assail_why or "geometry-veto"
                     rejected[plan.id] = why
-                    sa_reason(why, plan.id)
+                    parse_helpers18.sa_reason(why, plan.id)
                     mod._sa_backoff[plan.id] = now + 0.35
                     if plan.id == "cryptic_chordclaw" then
                         bump("claw_geometry_veto")
                         -- Keep the precise native veto in the 30-second
                         -- summary so the next log reveals whether a target,
                         -- a HitZone actor, the turn, or LOS still blocked F.
-                        claw_reason(why)
+                        parse_helpers18.claw_reason(why)
                         if now-(mod._claw95_last_veto_log or -100)>=2.0 then
                             mod._claw95_last_veto_log=now
                             mod:info("CLAW95 candidate blocked reason=%s boss=%s distance=%.2f zone=%s",
@@ -3649,7 +3666,7 @@ function M.install(mod, h)
                 end
             end
             if not tx then
-                sa_reason("all-candidates-vetoed")
+                parse_helpers18.sa_reason("all-candidates-vetoed")
                 return false
             end
         end
@@ -3852,10 +3869,10 @@ function M.install(mod, h)
         end
         local knife_started=tx.def.kind=="item_quick"
             and ws.action_name=="grenade_ability_zealot_throwing_knives"
-            and quick_native_started24(tx,ws,fixed_now)
+            and parse_helpers18.quick_native_started24(tx,ws,fixed_now)
             and ws.slot==tx._sa_native_stamp24.knife_slot and ws.template==tx._sa_native_stamp24.knife_weapon
         local knife_released=knife_started
-            and knife_release18(tx._sa_native_stamp24,comp(ctx.unit,"shooting_status"),ws.action_start_t,fixed_now)
+            and parse_helpers18.knife_release18(tx._sa_native_stamp24,comp(ctx.unit,"shooting_status"),ws.action_start_t,fixed_now)
         if knife_released then
             if mod._sa_view and mod._sa_view.tx==tx then mod._sa_view=nil end
             tx._knife_view_finished18=true
@@ -3864,10 +3881,10 @@ function M.install(mod, h)
             and not s.manual and not s.ui and not s.defense and not s.busy and s.valid and tx.target
             and not mod._sa_claw_focus and not mod._sa_assail_focus and not smartpet_camera_busy()
             and option("smart_grenade_smart_aim",true)~=false then
-            local view=knife_view18(tx,ctx,ws)
+            local view=parse_helpers18.knife_view18(tx,ctx,ws)
             if view then mod._sa_view=view else tx._knife_view_finished18=true end
         end
-        local ordinary_observed24=ordinary_native_started24(tx,a,fixed_now)
+        local ordinary_observed24=parse_helpers18.ordinary_native_started24(tx,a,fixed_now)
         local action_observed = tx.def.kind == "claw" and Claw142.activation_observed27(tx,ctx,ws,fixed_now,s)
             or ordinary_observed24
             or tx.def.kind == "drone" and own and (ws.action_name == "action_instant_release_drone" or ws.action_name == "action_release_drone") and fire_ready
@@ -3883,7 +3900,7 @@ function M.install(mod, h)
             -- G quick items animate on the currently wielded weapon (not an
             -- invented grenade item). Observe the actual native action, then
             -- wait for ACK/resource consumption as usual.
-            or tx.def.kind == "quick_flash" and ws.action_name == "grenade_ability_quick_flash_grenade" and fire_ready and quick_native_started24(tx,ws,fixed_now)
+            or tx.def.kind == "quick_flash" and ws.action_name == "grenade_ability_quick_flash_grenade" and fire_ready and parse_helpers18.quick_native_started24(tx,ws,fixed_now)
             or knife_released
         -- An adopted channel is identified by its native action generation,
         -- never by comparing the native start with the main transaction time.
@@ -3964,7 +3981,7 @@ function M.install(mod, h)
                 s.emergency58,mod._sa_emergency_history58=E.evaluate(s,mod._sa_emergency_history58)
             end
             o.opportunity = s.valid and (not tx.target or target_present(s, tx.target) ~= nil
-                or tx.def.throwable and grenade_continuation_anchor18(tx,ws,fixed_now)~=nil)
+                or tx.def.throwable and parse_helpers18.grenade_continuation_anchor18(tx,ws,fixed_now)~=nil)
             if tx.def.kind=="item_brain" then
                 local e=tx.target and target_present(s,tx.target,true)
                 if (tx.phase=="press" or tx.phase=="item-wield")
@@ -3975,14 +3992,14 @@ function M.install(mod, h)
                         tx.anchor={x=chosen.x,y=chosen.y,z=chosen.z}
                         e=chosen
                         bump("brain_retargets135")
-                        sa_reason("brain-before-native-retarget135",tx.id)
+                        parse_helpers18.sa_reason("brain-before-native-retarget135",tx.id)
                     else
                         e=chosen
                     end
                 end
                 o.opportunity=P.brain_live_eligible135(e,s)
                 if not o.opportunity then
-                    sa_reason("brain-heavy-target-lost135",tx.id)
+                    parse_helpers18.sa_reason("brain-heavy-target-lost135",tx.id)
                 end
             end
             tx.psyker_native_lock=false
@@ -4009,7 +4026,7 @@ function M.install(mod, h)
             end
             if tx.def.kind=="item_shield" and tx.phase=="item-wield" then
                 o.opportunity=P.dome_live_opportunity135(s)
-                if not o.opportunity then sa_reason("dome-pressure-passed135",tx.id) end
+                if not o.opportunity then parse_helpers18.sa_reason("dome-pressure-passed135",tx.id) end
             end
             if tx.target and (tx.def.throwable or tx.def.quick or tx.def.kind=="claw"
                 or tx.def.kind=="target_dash" or tx.def.kind=="item_brain"
@@ -4018,7 +4035,7 @@ function M.install(mod, h)
                 if enemy and enemy.monster and
                     Shield96.blocked(native_boss_shield96(enemy.unit)) then
                     o.opportunity=false
-                    sa_reason("boss-shield-before-native-input96",tx.id)
+                    parse_helpers18.sa_reason("boss-shield-before-native-input96",tx.id)
                 end
             end
             if tx.def.kind == "item_assail" then
@@ -4201,5 +4218,6 @@ function M.install(mod, h)
     end
     mod._sa_reset()
     mod._sa_install_complete26 = true
+    mod:info("SMARTABILITIES_RUNTIMEFIX1 coordinator_started=true")
 end
 return M

@@ -1,80 +1,92 @@
 # Smart Family development instructions
 
-## Repository
+## Repository and scope
 
-- `install/`: production modpack.
-- `validation/`: canonical harness, matrices, reports and required evidence.
-- `native_source/Darktide-Source-Code-1.13.4/`: immutable native reference.
-- Git history preserves earlier builds and historical evidence.
-
-## Development
-
-- Implement requested behavior and confirmed defects.
-- Inspect relevant code and native definitions before changing mechanisms.
+- install/: production modpack.
+- validation/: canonical harness, requirement inventory and evidence.
+- native_source/Darktide-Source-Code-1.13.4/: immutable native reference.
+- validation/CURRENT_SCOPE_143.json: detailed requirement inventory.
+- validation/WORK_STATE.md: compact current checkpoint.
 - Preserve completed functionality, settings and native restrictions.
-- Reuse existing controllers, planners, arbiters, caches, fixtures and verifiers.
-- Reopen completed requirements only when evidence warrants it.
-- No unrelated features, speculative rewrites or minimum code-size targets.
+- Prioritize actual production implementation.
+- Reuse existing controllers, planners, arbiters, caches, helpers and fixtures.
+- No unrelated features, speculative rewrites or artificial code-size targets.
 - Never modify pinned native source.
 
-## Token efficiency
-
-- Read targeted functions, not complete source trees.
-- Process CSV/JSON programmatically.
-- Filter searches and limit tool output.
-- Never print large raw logs into the conversation.
-- Do not repeat previous investigations without new evidence.
-- Reuse existing reports and inventories.
-- Prioritize implementation and tests over narrative.
-- Avoid duplicate code, fixtures, reports and historical validation trees.
-- Preserve necessary test coverage despite token constraints.
-
-## Execution modes
+## Execution authorization
 
 DEVELOPMENT is the default.
 
-FINAL_VALIDATION and RELEASE require explicit user authorization.
+FINAL_VALIDATION and RELEASE require separate explicit user authorization.
 
-These mode rules take precedence over general full-regression instructions.
+No older prompt, runner default, checklist, cleanup task, checkpoint or completion criterion implicitly authorizes validation.
 
 ### DEVELOPMENT
 
-- Implement requested changes.
-- Execute targeted tests and relevant dependency regression.
-- Determine regression scope from the actual production and harness diff.
-- Expand focused coverage when shared mechanisms are affected.
-- Preserve historical evidence without claiming fresh execution.
-- Do not rerun the entire validation suite or all weapon matrices.
-- Do not run full benchmarks, profiling or all determinism variants.
-- Run focused performance tests when justified by actual changes.
-- Do not rerun unaffected SmartMatchmaking tests.
-- Do not regenerate unaffected reports.
-- Do not generate full delivery ZIP archives.
-- Do not create accepted-release tags.
-- Use DEVELOPMENT_CANDIDATE or READY_FOR_FINAL_VALIDATION status.
+- Analyze relevant production code and native contracts.
+- Implement complete coherent changes.
+- Correct demonstrated runtime and functional defects.
+- Perform authorized cleanup.
+- Inspect actual source diffs and dependencies.
+- Record new acceptance requirements without executing them.
+- Save and push incremental implementation checkpoints.
+
+Do not automatically execute harness, smoke, targeted or regression tests, syntax checks, compiler checks, matrices, benchmarks, profiling, determinism, SmartMatchmaking regression, native-proof revalidation, release-gate evaluation, full manifest verification or delivery archive generation.
+
+Do not execute validation after edits, implementation groups, documentation changes, commits, pushes, cleanup or at the end of DEVELOPMENT.
+
+BATCH_CHECK is not a mandatory development phase.
+
+Read-only source inspection, focused dependency analysis, Git diff inspection, patch integration and ordinary Git operations remain permitted.
+
+If executable diagnosis is indispensable, record the exact blocker and required authorization. Continue independent implementation.
+
+Do not use diagnostic wording to bypass validation restrictions.
+
+Use DEVELOPMENT_CANDIDATE while implementation remains.
+
+Use IMPLEMENTED_AWAITING_VALIDATION after implementation and authorized cleanup are complete.
+
+Use IMPLEMENTATION_BLOCKED only for specifically identified unresolved implementation blockers.
+
+Never represent unverified checkpoints as tested or approved.
 
 ### FINAL_VALIDATION
 
 Execute only after explicit user authorization.
 
-Compare the exact candidate against the specified direct-parent build using isolated snapshots and one common final harness.
+Freeze the actual candidate and use isolated candidate/direct-parent snapshots with one common final harness.
 
-Execute:
+Required order:
 
-- Full combat regression and applicable weapon matrices.
-- All acceptance scenarios.
-- 340 direct benchmark measurements.
-- Required profiling.
-- Seven determinism variants.
-- SmartMatchmaking regression and historical replays.
-- Complete integrity and manifest verification.
-- Dynamic evaluation of all nineteen release-gate requirements.
+1. Verify actual interpreter/compiler identity.
+2. Execute actual LuaJIT compile-only validation across applicable production Lua files.
+3. Check upvalues, local variables, registers and compiler constraints.
+4. Verify actual DMF loading, module installation and readiness.
+5. Execute runtime, native API, callback and lifecycle acceptance.
+6. Execute applicable memory ownership, cache, queue, scheduling and pressure-protection acceptance.
+7. Execute complete functional acceptance, weapon matrices and combat regression.
+8. Execute 340 direct benchmark measurements and required profiling.
+9. Execute seven determinism variants.
+10. Execute SmartMatchmaking regression and historical replays.
+11. Verify final identities, manifests, integrity and the nineteen-position release gate.
+12. Generate complete final reports and delivery artifacts.
 
-Generate complete validation reports and final delivery archives.
+Lua 5.4 is supplementary, not a substitute for LuaJIT.
 
-Do not reuse historical results as fresh execution evidence.
+If unavailable, report LUAJIT_COMPILER=NOT_AVAILABLE and LUAJIT_COMPATIBILITY=UNVERIFIED.
 
-If validation fails, use targeted diagnosis and correction. Another full validation requires authorization.
+Do not fabricate successful native execution or replace failed installation with successful mocks.
+
+Stop dependent acceptance when prerequisites fail.
+
+Preserve actual evidence and return to DEVELOPMENT for corrections.
+
+Another full validation requires explicit authorization.
+
+LIVE and long-session memory acceptance remain separate from offline execution.
+
+Historical baseline 142 is not required.
 
 ### RELEASE
 
@@ -82,95 +94,164 @@ Execute only after explicit user acceptance.
 
 Publish and tag the exact successfully validated candidate.
 
-Verify unchanged tested production bytes, harness identity, commit and artifacts.
+Verify unchanged tested code, harness identity, commit and artifacts.
 
-Invalidate affected evidence if relevant files changed.
+Invalidate affected evidence after relevant changes.
 
-Do not repeat full validation solely to create a release tag.
+Do not repeat full validation solely to publish an unchanged accepted candidate.
 
-## Completion and evidence
+## LuaJIT and DMF compatibility
 
-- Derive required scenarios independently from requirements.
-- Complete independent executable tasks despite individual blockers.
-- Distinguish implemented, executed, deferred, failed, unverified and genuinely not applicable.
+- Target actual Darktide LuaJIT/Lua 5.1 and DMF contracts.
+- Avoid unsupported syntax and runtime APIs.
+- Maintain headroom for upvalues, locals, registers and bytecode.
+- Target at most 55 upvalues per production function.
+- Avoid continuously extending oversized closures.
+- Group stable helper references outside hot paths.
+- Preserve mutable state and existing closure semantics.
+- Never move local state into globals to evade compiler limits.
+- Preserve actual compilation and runtime diagnostics.
+- Never invoke unsuccessfully compiled chunks.
+- Preserve loader safe/unsafe behavior and return contracts.
+- Distinguish compilation, loading, installation and runtime readiness.
+
+## Native engine safety
+
+- Inspect actual native API signatures and native call sites.
+- Never assume similar raycast APIs return identical tuples.
+- Distinguish Actor handles, Unit handles, vectors, normals and distances.
+- Never pass unrelated userdata or unsupported values into native engine functions.
+- Non-nil userdata does not prove native handle validity.
+- Account for destroyed objects, despawn, world transitions and context generation changes.
+- Preserve current object ownership and supported lifetime.
+- Do not retain temporary native objects across callbacks without supported storage.
+- pcall and xpcall do not reliably protect against native access violations.
+- Prevent unsafe native invocation before it occurs.
+- Unknown or invalid native state must fail closed.
+- Do not fabricate positive native observations.
+- Reuse existing lifetime and ownership mechanisms.
+- Do not introduce expensive defensive scans or allocations in hot paths.
+
+## Hook and callback lifecycle
+
+- Preserve registration and deregistration ownership.
+- Support enable, disable, reload, equipment transition and destruction.
+- Support late hook registration when objects may already be initialized.
+- Do not rely exclusively on observing init, constructors or on_enter.
+- Preserve native readiness and idempotent initialization.
+- Handle temporary focus loss without synthetic input or bypassing native safeguards.
+- Never remove another active owner's callbacks.
+- Never suppress errors merely to obtain a successful status.
+
+## Memory and long-session stability
+
+- Treat runtime memory as a bounded resource.
+- The observed target engine reserves 1024 MiB for lua_heap.
+- Distinguish Lua GC_COUNT from native allocator occupancy and system RAM.
+- Do not treat available system RAM as proof of Lua heap headroom.
+- Every growing cache, history, registry and queue requires justified ownership and bounds.
+- Avoid retaining full inventory, profile, catalog or mission snapshots unnecessarily.
+- Avoid repeated large table clones and redundant serialization.
+- Coalesce equivalent pending refresh requests where semantically safe.
+- Bound simultaneous work and retained asynchronous results.
+- Invalidate obsolete context generations and prevent stale callbacks from restoring them.
+- Release temporary data and owned references when their lifecycle ends.
+- Preserve valid authoritative data and necessary transaction settlement.
+- Reuse existing memory admission and scheduling mechanisms.
+- Account for in-flight work and allocation bursts.
+- Do not rely solely on a sparse post-allocation threshold.
+- Pause optional allocation-heavy work under memory pressure.
+- Preserve essential gameplay and manual control.
+- Preserve hysteresis and prevent pause/resume oscillation.
+- Do not claim memory safety from arbitrary threshold changes.
+- Do not force global full GC repeatedly.
+- Never disable GC to improve benchmark results.
+- Do not modify native heap reservation or game executables.
+- Keep diagnostic telemetry bounded, low-frequency and allocation-light.
+- Do not create extensive memory profiling infrastructure during ordinary implementation.
+- Require repeated equivalent workloads and extended LIVE sessions for memory acceptance.
+- Distinguish suspected retention, temporary allocation peaks and demonstrated leaks.
+- Never attribute a shared-heap failure to a module merely because that module reported memory usage.
+
+Inspect runtime and memory constraints through focused source analysis during DEVELOPMENT.
+
+Executable acceptance remains deferred until authorization.
+
+## Token efficiency
+
+- Read relevant functions, not complete source trees.
+- Use filtered searches and compact inventories.
+- Process large CSV/JSON data programmatically.
+- Keep ordinary command output concise.
+- Do not repeatedly inspect unchanged files.
+- Do not repeat previous investigations without new evidence.
+- Avoid intermediate comprehensive reports.
+- Keep one compact current checkpoint.
+- Reuse existing fixtures and helpers.
+- Prefer parameterized mechanisms over per-template duplication.
+- Avoid additional reporting frameworks.
+- Prioritize production implementation over harness expansion.
+
+## Evidence and acceptance
+
+- Derive required scenarios independently from successful output.
 - Missing fixtures are missing coverage, not native absence.
-- Root-action execution covers only the exercised path.
-- Resolve matrix fields using actual execution or independently verified native absence.
-- Never fabricate PASS, ACK, native release, ownership, resources, hits or damage.
-- Preserve previous valid evidence and source-proof lineage.
-- Never remove failing tests to improve results.
-- Evaluate the nineteen-position release gate dynamically.
-- Never copy historical PASS into a new execution record.
-- Historical baseline 142 is not required.
-- Report LIVE, LuaJIT and exact historical tests only when actually executed.
+- Root execution verifies only the exercised path.
+- Resolve matrix fields using actual applicable execution or independently verified absence.
+- Preserve required scenario identities, evidence and native proof lineage.
+- Never fabricate PASS, ACK, native release, action ownership, hits or damage.
+- Never delete failing tests to improve results.
+- Preserve historical evidence under its original source identity.
+- Do not copy historical PASS into fresh execution records.
+- Distinguish implemented, historically tested, pending, failed, unverified and proven not applicable.
+- Preserve the existing nineteen-position release gate.
+- Runtime and memory safety are mandatory additional acceptance, not a reason to alter the historical denominator.
+- Record LIVE, LuaJIT and exact historical execution only when actually performed.
 
 ## Performance
 
-- Preserve the shared 3 ms planner budget and native timing/resource limits.
-- Avoid redundant hot-path computation.
+- Preserve the shared cooperative 3 ms planner budget.
+- Preserve native timing, statistics, resources and cooldowns.
+- Avoid redundant hot-path computation and allocation.
+- Avoid repeated full-world evaluation.
 - Retain unfavorable measurements and budget stops.
 - Separate controlled equal-work from production-deadline measurements.
 - Separate profiling overhead from uninstrumented timing.
-- Never fabricate comparable workloads or LIVE FPS results.
+- Never fabricate equivalent workloads, retained-memory measurements or LIVE FPS improvements.
+- Full performance acceptance remains deferred.
 
-## Repository cleanup
+## Cleanup
 
-Perform authorized cleanup separately from functional implementation.
-
-Validation cleanup:
-
-- Audit dependencies and reachability before deleting.
-- Remove confirmed obsolete runners, dead code, unused helpers, duplicate fixtures, redundant generators and temporary diagnostics.
-- Remove obsolete revision-specific paths and historical baseline 142 dependencies.
-- Consolidate equivalent helpers without changing test semantics.
-- Maintain one canonical validation entry point.
-- Preserve required scenario identities, current evidence dependencies, proof lineage and reproducibility.
+- Audit dependencies and dynamic reachability before deleting.
+- Remove confirmed obsolete runners, dead code, unused helpers and duplicate infrastructure.
+- Consolidate equivalent fixtures without changing semantics.
+- Preserve required scenario identities, proof lineage and reproducibility.
 - Preserve historical evidence through Git rather than duplicating old trees.
-- Execute targeted tests for affected validation components.
-
-Production cleanup:
-
-- Perform after functional implementation is complete and before FINAL_VALIDATION.
-- Audit dynamic Lua calls, hooks, callbacks, configuration-dependent paths and native registrations.
-- Remove demonstrably unused code, obsolete branches, redundant helpers and unused variables/imports.
-- Preserve fallbacks, ownership contracts, lifecycle settlement and native safeguards.
-- Do not remove unrelated mods, assets or required documentation.
-- Execute targeted regression for affected mechanisms.
-
-Cleanup must reduce demonstrated redundancy, not satisfy arbitrary deletion targets.
-
-Keep validation and production cleanup in separate commits.
+- Never delete the only accessible copy of required evidence.
+- Perform production cleanup after functional implementation and before FINAL_VALIDATION.
+- Account for closures, dynamic references, hooks, callbacks, settings and native registrations.
+- Preserve fallback behavior, ownership contracts, terminal settlement and native safeguards.
+- Do not remove unrelated mods or assets.
+- Keep functional changes, validation cleanup and production cleanup in separate commits.
+- No arbitrary deletion quotas.
+- Cleanup does not authorize validation.
 
 ## Git and resumability
 
-- Use separate development branches and ordinary fast-forward pushes.
-- Preserve accepted commits and tags.
+- Continue the specified development branch.
+- Preserve previous commits and tags.
 - Never force-push or merge into main without authorization.
-- Commit and push verified incremental checkpoints throughout development, not only at the end.
-- Checkpoint essential evidence after each completed independent work unit.
-- Keep a compact `validation/WORK_STATE.md` containing:
-  - Baseline and current production identity.
-  - Completed requirements.
-  - Actual targeted tests and evidence paths.
-  - Remaining implementation.
-  - Deferred full-validation scope.
-  - Exact next action.
-  - Known blockers.
-- On session recovery, read WORK_STATE.md and inspect Git state before repeating work.
+- Commit and push coherent implementation groups throughout development.
+- Save explicitly unverified WIP checkpoints when interruption threatens recovery.
+- Do not require tests before saving progress.
+- Verify remote commit identity without running validation.
+- Maintain CURRENT_SCOPE_143.json as the detailed requirement inventory.
+- Keep WORK_STATE.md preferably under 100 lines.
+- Record current identity, implementation progress, pending acceptance, blockers and next action.
+- Replace superseded summaries rather than appending the complete history.
 - Preserve essential recovery information in Git, not exclusively in ignored local directories.
-- Keep unverified work clearly labeled.
-- Report production changes separately from harness, reports and generated data.
-- Use repository-relative or explicit configurable paths.
-- Do not require original imported ZIP archives.
-- Do not commit duplicate delivery ZIP archives.
+- Use repository-relative paths.
+- Do not require original imported ZIP files for ordinary development.
+- Do not commit duplicate delivery archives.
 - Do not rewrite Git history to reduce repository size.
-
-## Reporting
-
-Keep reports compact.
-
-Report actual changed files, added/removed lines, targeted test results, resolved requirements, remaining work and tested commit.
-
-Store detailed evidence in files.
-
-Do not substitute increased test counts for completed requirements.
+- Report production changes separately from harness, documentation and generated evidence.

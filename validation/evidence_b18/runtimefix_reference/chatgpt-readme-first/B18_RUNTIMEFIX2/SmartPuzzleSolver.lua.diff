@@ -1,0 +1,31 @@
+--- RUNTIMEFIX1/mods/SmartPuzzleSolver/scripts/mods/SmartPuzzleSolver/SmartPuzzleSolver.lua
++++ RUNTIMEFIX2/mods/SmartPuzzleSolver/scripts/mods/SmartPuzzleSolver/SmartPuzzleSolver.lua
+@@ -163,7 +163,7 @@
+             local delta=to-from;local dist=Vector3.length(delta)
+             if not A.finite(dist) or dist<=.001 then return nil end
+             local direction=Vector3.normalize(delta)
+-            local los_hit,_,los_dist,los_actor=PhysicsWorld.raycast(world,from,direction,dist,"closest","collision_filter","filter_interactable_line_of_sight_check")
++            local los_hit,_,los_dist=PhysicsWorld.raycast(world,from,direction,dist,"closest","collision_filter","filter_interactable_line_of_sight_check")
+             if los_hit~=true and los_hit~=false and los_hit~=nil then return nil end
+             if los_hit and (not A.finite(los_dist) or los_dist<0) then return nil end
+             local hits=PhysicsWorld.raycast(world,from,direction,dist,"all","collision_filter","filter_interactable_overlap")
+@@ -175,10 +175,10 @@
+                 if Actor.unit(actor)==u and (not nearest or d<nearest) then nearest=d end
+             end
+             if not nearest then return nil end
+-            if los_hit and los_dist<nearest then
+-                return los_actor~=nil and Actor.unit(los_actor)==u
+-            end
+-            return true
++            -- Native Scanning.check_line_of_sight_to_unit compares distances.
++            -- Closest raycast return #4 is a Vector3 normal, not an Actor.
++            -- Never pass it (or any closest-raycast return) to Actor.unit.
++            return not (los_hit and los_dist<nearest)
+         end)
+         if not ok then return nil end
+         return visible
+@@ -462,3 +462,4 @@
+     end
+ end)
+ mod:info("SMARTPUZZLESOLVER NEXT41 native-input owner; native UI; no practice; LIVE_UNVERIFIED")
++mod:info("SMARTPUZZLESOLVER_RUNTIMEFIX2 scanner_los=native_distance_only closest_normal_actor=false")

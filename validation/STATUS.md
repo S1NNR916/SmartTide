@@ -1,3 +1,11 @@
+# B18 development and evidence status
+
+Current status is `DEVELOPMENT_CANDIDATE`. The current Git commit identifies the working tree. Validation is unauthorized for the implementation-only checkpoint.
+
+- Recovered B18 paired evidence and later targeted checkpoints retain their original source and harness identities. They are scoped to the recorded snapshots. [Saved evidence](evidence_b18/)
+- RuntimeFix1 and RuntimeFix2 are imported repairs. The supplied reports and observed initialization markers belong to the reference builds. Heap ownership and extended LIVE behavior remain open. [Runtime references](evidence_b18/runtimefix_reference/)
+- The runner authorization safeguard and other new implementation require later acceptance. The current inventory records implementation and execution separately. [Checkpoint](WORK_STATE.md) · [Pending requirements](CURRENT_SCOPE_143.json)
+
 # B17 - PARTIAL / NOT RELEASE APPROVED
 
 Actual final-byte B16/B17 direct comparison. Full release not achieved.

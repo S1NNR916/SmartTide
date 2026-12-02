@@ -1,0 +1,50 @@
+--- B18-2/mods/dmf/scripts/mods/dmf/modules/core/io.lua
++++ R9_SMM_143_FIX_B18_RUNTIMEFIX1/mods/dmf/scripts/mods/dmf/modules/core/io.lua
+@@ -45,7 +45,10 @@
+ 
+ -- Read or read and execute the given path to return the specified data
+ local function read_or_execute(file_path, args, return_type)
+-  local f = _io.open(file_path, "r")
++  local f, open_error = _io.open(file_path, "r")
++  if not f then
++    error("Cannot open " .. file_path .. ": " .. tostring(open_error), 0)
++  end
+ 
+   local result
+   if return_type == "lines" then
+@@ -61,17 +64,28 @@
+         end
+       end
+     end
+-  else
+-    result = f:read("*all")
+-
+-    -- Either execute the data or leave it unmodified
++    f:close()
++  else
++    local read_error
++    result, read_error = f:read("*all")
++    -- Close before compilation/execution, including failures in the chunk.
++    f:close()
++    if result == nil then
++      error("Cannot read " .. file_path .. ": " .. tostring(read_error), 0)
++    end
++
++    -- Preserve raw reads. Normalize an optional UTF-8 BOM only for Lua text.
+     if return_type == "exec_result" or return_type == "exec_boolean" then
+-      local func = _loadstring(result, file_path)
++      if result:sub(1, 3) == "\239\187\191" then
++        result = result:sub(4)
++      end
++      local func, compile_error = _loadstring(result, "@" .. file_path)
++      if type(func) ~= "function" then
++        error("Lua compile error: " .. tostring(compile_error or file_path), 0)
++      end
+       result = func(args)
+     end
+   end
+-
+-  f:close()
+   if return_type == "exec_boolean" then
+     return true
+   else

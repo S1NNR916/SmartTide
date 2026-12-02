@@ -63,8 +63,7 @@ SMOKE = (
 
 def arguments(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--mode", choices=("smoke", "targeted", "regression", "matrix", "benchmark", "full"),
-                        default="smoke")
+    parser.add_argument("--mode", choices=("smoke", "targeted", "regression", "matrix", "benchmark", "full"))
     parser.add_argument("--scenario", action="append", default=[], help="Scenario identifier or glob. Repeat for alternatives.")
     parser.add_argument("--suite", action="append", default=[], help="Fixture path relative to the canonical harness.")
     parser.add_argument("--template", action="append", default=[], help="Exact native template identifier.")
@@ -80,15 +79,26 @@ def arguments(argv=None):
     parser.add_argument("--iterations", type=int, help="Iterations per eligible benchmark.")
     parser.add_argument("--rounds", type=int, default=1, help="Paired rounds for focused benchmarks.")
     parser.add_argument("--list", action="store_true", help="Show selected registered cases without executing.")
-    parser.add_argument("--authorize-final-validation", action="store_true")
+    parser.add_argument("--authorize-validation", action="store_true", help="Enable the explicitly authorized focused mode.")
+    parser.add_argument("--authorize-final-validation", action="store_true", help="Enable explicitly authorized full validation.")
+    argv = sys.argv[1:] if argv is None else argv
+    if not argv:
+        parser.print_help()
+        return None
     args = parser.parse_args(argv)
+    if not args.list:
+        if args.mode is None:
+            parser.error("Choose an explicit --mode or use --list for read-only inspection")
+        if args.mode == "full":
+            if not args.authorize_final_validation:
+                parser.error("Full validation requires explicit --authorize-final-validation")
+        elif not args.authorize_validation:
+            parser.error(f"{args.mode} requires explicit --authorize-validation")
     if args.jobs < 1 or args.rounds < 1 or (args.iterations is not None and args.iterations < 1):
         parser.error("Use positive jobs, iterations and rounds")
-    if args.mode == "full" and not args.authorize_final_validation:
-        parser.error("Full validation requires explicit --authorize-final-validation")
     if args.mode == "full" and (has_filters(args) or args.iterations is not None or args.rounds != 1):
         parser.error("Full validation uses the required inventory and fixed benchmark protocol")
-    if args.mode in {"targeted", "matrix", "benchmark"} and not has_filters(args):
+    if not args.list and args.mode in {"targeted", "matrix", "benchmark"} and not has_filters(args):
         parser.error(f"{args.mode} requires a scenario, suite, template or mechanism filter")
     return args
 
@@ -159,7 +169,7 @@ def select(args, cases):
     if args.mode == "matrix" and args.matrix == "melee":
         cases = [case for case in cases if case.scenario.startswith("native_matrix_melee_")]
     selection = [case for case in cases if matching(args, case.suite, case.scenario)]
-    if args.mode != "smoke" and selection and len(selection) == len(cases):
+    if not args.list and args.mode != "smoke" and selection and len(selection) == len(cases):
         raise ValueError("Select a focused subset. Complete execution requires authorized full mode.")
     return selection
 
@@ -230,13 +240,15 @@ def run_full(args, baseline, candidate, native, temp, out):
 
 def main(argv=None):
     args = arguments(argv)
+    if args is None:
+        return 0
     cases = fields = bench = None
     if args.mode == "benchmark":
         catalog = json.loads((runner.HERE / "benchmark_inventory143.json").read_text())["categories"]
         bench = [(r["suite"], r["scenario_id"]) for r in catalog if matching(args, r["suite"], r["scenario_id"])]
         if not bench:
             raise ValueError("No matching benchmark categories")
-        if len(bench) == len(catalog):
+        if not args.list and len(bench) == len(catalog):
             raise ValueError("Select a focused benchmark subset")
     elif args.mode == "matrix" and args.matrix == "ranged":
         fields = []
@@ -248,7 +260,7 @@ def main(argv=None):
                 fields.append((template, field))
         if not fields:
             raise ValueError("No matching ranged matrix fields")
-        if len(fields) == len(required):
+        if not args.list and len(fields) == len(required):
             raise ValueError("Select a focused ranged matrix subset")
     else:
         cases = direct.inventory(HERE)

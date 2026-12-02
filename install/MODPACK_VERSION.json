@@ -40,11 +40,11 @@
   "mod_entries": 54,
   "lua_source_files": 942,
   "live_verified": false,
-  "verification_scope": "Partial offline B18 candidate; see the paired validation evidence.",
+  "verification_scope": "DEVELOPMENT_CANDIDATE. Use the Git commit for current identity. Packaged evidence describes historical builds.",
   "release_gate": "PARTIAL_NOT_RELEASE_APPROVED",
   "release_pass": false,
   "source_sha256": "9d79dcf5ddeeaa9d9ad10bc9eb0f2ad1dd36d074395d14d2075a21a46711a601",
-  "source_identity_scope": "all mods files; BetterInventory.lua line 2 release marker excluded; exact full hash in manifest",
+  "source_identity_scope": "Historical recovered B18 snapshot. This value and the packaged manifests do not fingerprint current development bytes.",
   "metadata_only_modules": [
     "BetterInventory"
   ],
