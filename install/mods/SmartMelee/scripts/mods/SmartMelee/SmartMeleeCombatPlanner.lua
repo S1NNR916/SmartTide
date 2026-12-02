@@ -505,7 +505,7 @@ return function(shared)
         })
     end
 
-    local function build_plan(ws,status,now,suppress_special,budget45,defense)
+    local function build_plan(ws,status,now,suppress_special,budget45,defense,speed_handler,speed_remaining)
         local actions = ws and ws.template and ws.template.actions or nil
         if type(actions) ~= "table" then return nil,'native-root-unavailable' end
         local action_name = ws.action_name
@@ -542,6 +542,10 @@ return function(shared)
         ctx.activation_cache = {}
         ctx.mode_switch_cache = {}
         ctx.root_action = action_name
+        ctx.root_native_running18=ws.action_name==action_name
+        ctx.timing_handler18= speed_handler
+        ctx.speed_remaining18=speed_remaining
+        ctx.action_time_scale18=mod._sms.action_time_scale18
         ctx.template_name = tostring(ws.template_name or (ws.template and (ws.template.name or ws.template.weapon_template)) or "")
         ctx.runtime_special_active = runtime_special_active
         local previous19=mod._smart_melee_plan
@@ -715,8 +719,14 @@ return function(shared)
         }
     end
 
-    function mod._sms.build_plan(ws,status,now,suppress_special,defense,budget45)
-        local plan,reason=build_plan(ws,status,now,suppress_special,budget45 or plan_budget45(),defense)
+    function mod._sms.build_plan(ws,status,now,suppress_special,defense,budget45,speed_handler,speed_remaining)
+        local budget=budget45 or plan_budget45()
+        if not budget45 and mod._sms.native_melee_timing18 then
+            local _
+            _,speed_handler,speed_remaining=mod._sms.native_melee_timing18()
+        end
+        local plan,reason=build_plan(ws,status,now,suppress_special,budget,defense,speed_handler,speed_remaining)
+        if plan and plan.context then plan.context.timing_handler18=nil end
         if plan and plan.context then plan.context._planner_budget45=nil end
         return plan,reason
     end

@@ -34,25 +34,79 @@ return function(shared)
         return 2.5
     end
 
+    local buff_ok18, buff_templates18=pcall(require,"scripts/settings/buff/buff_templates")
+    local fixed_ok18, fixed_frame18=pcall(require,"scripts/utilities/fixed_frame")
+    local zealot_speed_templates18={"zealot_combat_ability_attack_speed_increase",
+        "zealot_combat_ability_attack_speed_increased_duration"}
+    local function positive18(n)
+        return type(n)=='number' and n>0 and n<math.huge
+    end
+    local function read_timing18(unit)
+        local weapon=ScriptUnit.has_extension(unit,"weapon_system")
+        local buff=ScriptUnit.has_extension(unit,"buff_system")
+        return weapon,buff,buff and buff:stat_buffs()
+    end
+    function mod._sms.native_melee_timing18()
+        local player=_local_player_ctx_raw and _local_player_ctx_raw()
+        if not player or not player.unit or not ScriptUnit or not ScriptUnit.has_extension then return end
+        local ok,weapon,buff,stats=pcall(read_timing18,player.unit)
+        if not ok or not weapon or not buff or type(stats)~='table'
+            or not weapon._action_handler or type(weapon._action_handler._calculate_time_scale)~='function' then return end
+        local expires,remaining
+        if buff_ok18 and fixed_ok18 and positive18(stats.attack_speed) and stats.attack_speed>1
+            and type(buff.buff_start_time)=='function' then
+            local sampled,now=pcall(fixed_frame18.get_latest_fixed_time)
+            if sampled and type(now)=='number' then
+                for _,name in ipairs(zealot_speed_templates18) do
+                    local known,start=pcall(buff.buff_start_time,buff,name)
+                    local duration=buff_templates18[name] and buff_templates18[name].duration
+                    if known and type(start)=='number' and now>=start and positive18(duration)
+                        and start+duration>now and (not expires or start+duration<expires) then
+                        expires=start+duration
+                    end
+                end
+                remaining=expires and expires-now
+            end
+        end
+        local key=table.concat({tostring(stats.attack_speed),tostring(stats.melee_attack_speed),
+            tostring(stats.charge_up_time),tostring(stats.wield_speed),tostring(expires)},':')
+        return key,weapon._action_handler,remaining
+    end
+    function mod._sms.action_time_scale18(ctx,action)
+        local observed=tonumber(ctx and ctx.time_scale27)
+        local fallback=positive18(observed) and math.max(.1,observed) or 1
+        if not ctx or type(action)~='table' then return fallback end
+        local samples=ctx.action_scales18
+        if samples and samples[action] then return samples[action] end
+        if not ctx.timing_handler18 then return fallback end
+        if not samples then samples={};ctx.action_scales18=samples end
+        local ok,value=pcall(ctx.timing_handler18._calculate_time_scale,ctx.timing_handler18,action)
+        local scale=ok and positive18(value) and value or fallback
+        samples[action]=scale
+        return scale
+    end
+
     function mod._sms.edge_time(edge, target, ctx, elapsed)
         -- Chain/damage windows use native action seconds. Threat deadlines and
         -- the accumulated planner horizon use real seconds, as ActionHandler
         -- and ActionSweep divide these windows by the live time_scale.
-        local scale=tonumber(ctx and ctx.time_scale27) or 1
-        if scale~=scale or scale<=0 or scale==math.huge then scale=1 end
-        scale=math.max(.1,scale)
+        local root=(tonumber(elapsed) or 0)<=.0001 and ctx and ctx.root_native_running18~=false
+            and edge and edge.source_action==ctx.root_action
+        local actions=ctx and ctx.weapon_template and ctx.weapon_template.actions
+        local source=actions and edge and actions[edge.source_action]
+        local scale=root and mod._sms.action_time_scale18(ctx,nil) or mod._sms.action_time_scale18(ctx,source)
+        local impact_scale=mod._sms.action_time_scale18(ctx,target)
         local prep = math.max(0, tonumber(edge and edge.prep_time) or 0)
-        if (tonumber(elapsed) or 0) <= 0.0001 and ctx and edge
-            and edge.source_action == ctx.root_action then
+        if root then
             prep = math.max(0, prep - math.max(0, tonumber(ctx.root_elapsed) or 0))
         end
         local hit = target and tonumber(target.damage_window_start) or nil
-        if hit then return math.max(CFG.SMART_MELEE_SOLVER_MIN_STEP, (prep + hit)/scale) end
+        if hit then return math.max(CFG.SMART_MELEE_SOLVER_MIN_STEP,prep/scale+hit/impact_scale) end
         local total = target and tonumber(target.total_time) or nil
         if total and total < math.huge then
-            return math.max(CFG.SMART_MELEE_SOLVER_MIN_STEP, (prep + math.min(0.55, total * 0.30))/scale)
+            return math.max(CFG.SMART_MELEE_SOLVER_MIN_STEP,prep/scale+math.min(.55,total*.30)/impact_scale)
         end
-        return math.max(CFG.SMART_MELEE_SOLVER_MIN_STEP, (prep + 0.18)/scale)
+        return math.max(CFG.SMART_MELEE_SOLVER_MIN_STEP,prep/scale+.18/impact_scale)
     end
 
     function mod._sms.add_edge(out, seen, edge)

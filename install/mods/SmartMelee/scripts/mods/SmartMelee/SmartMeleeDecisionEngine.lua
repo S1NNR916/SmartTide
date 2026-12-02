@@ -581,6 +581,14 @@ function Engine.earliest_impact_step_next8(edge,action,ctx,actions,path_len,step
     local hold=max(0,number(edge and edge._sms_charge_hold,0))
     if hold<=0 then return step end
     local scale=max(.1,number(ctx and ctx.time_scale27,1))
+    local hit_scale=scale
+    if ctx and ctx.action_time_scale18 then
+        hit_scale=ctx.action_time_scale18(ctx,action)
+        local source=actions and actions[edge.start_action or edge.source_action]
+        if path_len>0 or edge.start_action or edge.source_action~=ctx.root_action then
+            scale=ctx.action_time_scale18(ctx,source)
+        end
+    end
     local credited=0
     if path_len==0 and ctx and edge and edge.source_action==ctx.root_action
         and not edge.start_action then
@@ -591,7 +599,7 @@ function Engine.earliest_impact_step_next8(edge,action,ctx,actions,path_len,step
         end
     end
     local hit=max(0,number(action and action.damage_window_start,0))
-    return max(step,(max(0,hold-credited)+hit)/scale)
+    return max(step,max(0,hold-credited)/scale+hit/hit_scale)
 end
 
 -- Fair native evaluation budget: the first Light cannot be starved by
@@ -937,6 +945,7 @@ function Engine.choose(actions, root, ctx, api)
                                 +(edge._sms_special_lane and 1 or 0)-paid)
                         end
                         local action=actions[edge.action_name]
+                        local impact_scale=ctx.action_time_scale18 and ctx.action_time_scale18(ctx,action) or time_scale
                         -- NEXT29: native timing supplies a lower bound before
                         -- costly damage/geometry projection. A later separate
                         -- sweep can only move impact forward. Do not spend the
@@ -949,7 +958,11 @@ function Engine.choose(actions, root, ctx, api)
                                 extra=math.max(0,number(edge._sms_charge_hold,0)
                                     -math.max(number(edge._sms_charge_baseline,0),number(ctx.root_elapsed,0)))
                             end
-                            base_step=base_step+extra/time_scale
+                            local hold_scale=time_scale
+                            if ctx.action_time_scale18 and (#state.path>0 or edge.start_action or edge.source_action~=ctx.root_action) then
+                                hold_scale=ctx.action_time_scale18(ctx,actions[edge.start_action or edge.source_action])
+                            end
+                            base_step=base_step+extra/hold_scale
                         end
                         local earliest=base_step
                         if #state.path>0 then earliest=max(0.055,earliest-state.prev_hit_delay) end
@@ -1017,7 +1030,7 @@ function Engine.choose(actions, root, ctx, api)
                             (not edge._sms_special_lane or (state.spent or 0) < number(ctx.special_lane_budget,16)) then
                             local step=base_step
                             local impact_delay=number(pred.impact_delay,number(action.damage_window_start,.15))
-                            step=step+max(0,impact_delay-number(action.damage_window_start,impact_delay))/time_scale
+                            step=step+max(0,impact_delay-number(action.damage_window_start,impact_delay))/impact_scale
                             -- Native chain_time is measured from action start, while our
                             -- accumulated time ends at each preceding impact.
                             if #state.path>0 then step=max(0.055,step-state.prev_hit_delay) end
@@ -1036,7 +1049,7 @@ function Engine.choose(actions, root, ctx, api)
                                     exact=state.exact+1,damage=caps_copy(state.damage),
                                     damage_variance_next18=caps_copy(state.damage_variance_next18 or {}),
                                     kill_times_next10=caps_copy(state.kill_times_next10 or {}),path={},
-                                    prediction=pred,prev_hit_delay=impact_delay/time_scale,
+                                    prediction=pred,prev_hit_delay=impact_delay/impact_scale,
                                     first_impact_t141=state.first_impact_t141 or end_t,
                                     first_prediction141=state.first_prediction141 or pred}
                                 local td=pred.target_damage or {pred.expected}

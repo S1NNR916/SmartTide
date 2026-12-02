@@ -352,21 +352,13 @@ return function(shared)
             local slayer = tonumber(scene.slayer) or 0
             local dueller = tonumber(scene.dueller) or 0
             local current = ctx.transonic_current_mode or mod._sms.transonic_runtime_mode(ctx)
-            -- World assessment, not a single enemy. Stay in the present stance when scores are
-            -- close: avoid rapid Slayer <-> Dueller toggles in mixed encounters.
-            if current == "dueller" and dueller >= slayer * 0.88 then return "dueller" end
-            if current == "slayer" and slayer >= dueller * 0.88 then return "slayer" end
-            if (tonumber(scene.boss) or 0) > 0 and dueller > slayer * 0.88 then return "dueller" end
-            if dueller >= slayer * 1.15 then return "dueller" end
-            if slayer >= dueller * 1.15 then return "slayer" end
+            local hard=tonumber(scene.hard) or 0
+            local boss=tonumber(scene.boss) or 0
+            if dueller>0 and dueller>=slayer*1.25 and (hard>=2 or boss>0) then return "dueller" end
+            if slayer>0 and slayer>=dueller*1.15 then return "slayer" end
             return current
         end
-        -- Fallback only when no fresh, nearby world data exists.
-        local armor = string.lower(tostring(ctx.armor_type or ""))
-        if mod._sms.armor_is_hard(armor) or ctx.monster or ctx.captain_like then return "dueller" end
-        if mod._sms._contains_any(armor, { "unarmored", "unarmoured", "berserker", "maniac", "disgustingly_resilient", "infested" })
-            or (tonumber(ctx.cluster) or 0) >= 2 or ctx.dense or ctx.incoming_horde then return "slayer" end
-        return nil
+        return ctx.transonic_current_mode or mod._sms.transonic_runtime_mode(ctx)
     end
 
     function mod._sms.transonic_edge_matches_transition(edge, ctx)
@@ -388,7 +380,7 @@ return function(shared)
     function mod._sms.mode_switch_context_bonus(actions, current_action, next_action, special_active, ctx)
         if not mod._sms.is_transonic_mode_template(ctx) then return -6.0, nil, nil end
         local cache = ctx and ctx.mode_switch_cache or nil
-        local cache_key = tostring(current_action)
+        local cache_key = tostring(current_action)..'>'..tostring(next_action)
         if cache and cache[cache_key] then
             local c = cache[cache_key]
             ctx.transonic_current_mode = c.current_mode
@@ -426,17 +418,26 @@ return function(shared)
         local desired_mode = mod._sms.transonic_desired_mode(ctx)
         ctx.transonic_current_mode = current_mode
         ctx.transonic_desired_mode = desired_mode
-        -- Armour attunement is a hard semantic advantage documented by the weapon itself. Generic
-        -- power-distribution heuristics were too weak and produced 167 consecutive switch=false in
-        -- v4.5.31. Use them only as a tiebreaker once the actual runtime stance is known.
-        if current_mode and desired_mode then
-            if current_mode ~= desired_mode then
-                gain = math.max(gain, 2.40)
-            else
-                gain = math.min(gain, -2.40)
+        local transition=actions[next_action]
+        local on=transition and tonumber(transition.total_time)
+        local off=transition and tonumber(transition.total_time_deactivate)
+        if current_mode and desired_mode and current_mode~=desired_mode and on and off
+            and on>0 and off>0 and on<math.huge and off<math.huge then
+            local scene=ctx.scene
+            local s,d=tonumber(scene.slayer) or 0,tonumber(scene.dueller) or 0
+            local advantage=desired_mode=='slayer' and s-d or d-s
+            local share=math.max(0,advantage)/math.max(1,s+d)
+            local scale=mod._sms.action_time_scale18 and mod._sms.action_time_scale18(ctx,transition)
+                or math.max(.1,tonumber(ctx.time_scale27) or 1)
+            local horizon=math.max(.75,CFG.SMART_MELEE_SOLVER_HORIZON)
+            local lost=math.min(1,(on+off)/(scale*horizon))*math.max(0,before_value)
+            if ctx.speed_remaining18 and ctx.speed_remaining18>0 then
+                -- Setup spends part of an observed temporary attack-speed window.
+                lost=lost+math.min(ctx.speed_remaining18,on/scale)/horizon*math.max(0,before_value)
             end
-        elseif not current_mode then
-            gain = -6.0 -- transient wield/block graph: wait for a proven stance instead of guessing.
+            gain=gain+math.max(0,after_value)*share-lost
+        else
+            gain=-6.0
         end
 
         gain = math.max(-8.0, math.min(8.0, gain))

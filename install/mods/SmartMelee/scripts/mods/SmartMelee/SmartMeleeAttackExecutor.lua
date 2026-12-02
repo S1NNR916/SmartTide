@@ -966,6 +966,13 @@ return function(shared)
         local actions = ws.template and ws.template.actions or {}
         local aim_action = actions[edge.action_name] or plan.aim_action
         local edge_action = edge and actions[edge.action_name] or nil
+        local special_behavior = (edge.kind == "special" or edge.kind == "special_hold")
+            and (edge._sms_special_behavior or mod._sms.special_behavior(edge, edge_action, actions, plan.context)) or nil
+        if special_behavior=="deactivation" and mod._sms.is_arc_maul_template(plan.context)
+            and not mod._sms.arc_should_deactivate(plan.context,now,ws) then
+            mod._smart_melee_plan_cache_key=nil
+            return false
+        end
         -- No automatic start/continuation based on the wide preview sensor or a
         -- stale plan. Physical LMB uses the same canonical native executor below.
         if auto23 then
@@ -982,8 +989,6 @@ return function(shared)
         if aim_ready and (edge.kind=="light" or edge.kind=="heavy") then
             _smart_melee_suppress_lmb(input_cache,lookup,index)
         end
-        local special_behavior = (edge.kind == "special" or edge.kind == "special_hold")
-            and (edge._sms_special_behavior or mod._sms.special_behavior(edge, edge_action, actions, plan.context)) or nil
         edge._sms_special_behavior = special_behavior
         if edge._sms_special_lane and mod._sms.is_mechanicus_power_sword_template(plan.context) then
             local committed=current and (current.kind=="windup" or current.kind=="block_windup") and

@@ -274,12 +274,21 @@ return function(shared)
     -- reason to toggle off and then spend another 1.3s activating it again.
     local ArcModeNext19=mod:io_dofile("SmartMelee/scripts/mods/SmartMelee/SmartMeleeArcModeEconomyNext19")
     mod._sms.arc_mode_next19=ArcModeNext19
-    function mod._sms.arc_should_deactivate(ctx)
+    function mod._sms.arc_should_deactivate(ctx,at,ws)
         if not mod._sms.is_arc_maul_template(ctx) or ctx.runtime_special_active ~= true then
             mod._smart_melee_arc_clear_since_t = nil
             return false, "inactive"
         end
-        local now = tonumber(ctx.now) or _now()
+        if ws then
+            if ws.template~=ctx.weapon_template then return false,"changed-template" end
+            local live=mod._sms.runtime_special_state(ws)
+            if not ws.slot_component or ws.slot_component.special_active~=true then return false,"inactive" end
+            if not live.charges or live.charges~=live.charges or math.abs(live.charges)==math.huge then
+                return false,"unknown-live-charge"
+            end
+            ctx=setmetatable({special_charges=live.charges},{__index=ctx})
+        end
+        local now = at or tonumber(ctx.now) or _now()
         local core = get_mod and get_mod("SmartCombatCore") or nil
         local cache = core and core._threat_cache or nil
         local pctx = _local_player_ctx_raw and _local_player_ctx_raw() or nil

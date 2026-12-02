@@ -101,6 +101,8 @@ return function(shared)
                 tostring(defense.defense_plan_response_time146),tostring(defense.defense_evidence146),
             },'/')
         end
+        local speed_key,speed_handler,speed_remaining
+        if mod._sms.native_melee_timing18 then speed_key,speed_handler,speed_remaining=mod._sms.native_melee_timing18() end
         local state_key = table.concat({
             -- HOTFIX135: the same action name may belong to a DIFFERENT Mk.
             -- Never reuse a cached plan across weapon templates.
@@ -113,6 +115,7 @@ return function(shared)
             tostring(ws and ws.clock_generation or '-'),
             tostring(ws and ws.action_simulation_generation or '-'),
             tostring(ws and ws.time_scale or 1),
+            speed_key or '-',
             tostring(mod._intent_epoch or 0),
             tostring(mortis_revision30),
             tostring(stance_state),
@@ -191,7 +194,8 @@ return function(shared)
             return mod._smart_melee_plan,mod._smart_melee_plan_reason142
         end
         local budget45=mod._sms.plan_budget45 and mod._sms.plan_budget45(started45)
-        local plan,reason = mod._sms.build_plan(ws,status,now,suppress_special,defense or false,budget45)
+        local plan,reason = mod._sms.build_plan(ws,status,now,suppress_special,defense or false,budget45,
+            speed_handler,speed_remaining)
         mod._smart_melee_plan = plan
         mod._smart_melee_plan_reason142 = not plan and reason or nil
         mod._smart_melee_plan_cache_key = state_key
