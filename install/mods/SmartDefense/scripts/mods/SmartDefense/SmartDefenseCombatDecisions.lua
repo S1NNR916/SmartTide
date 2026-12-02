@@ -1291,6 +1291,23 @@ parts[4] = function(shared)
     local _ENV = shared
     if setfenv then setfenv(1, shared) end
     local function _melee133_finite(v) return type(v)=="number" and v==v and v>-math.huge and v<math.huge end
+    local function prefer_certain_guard(ctx)
+        if ctx.archetype~="zealot" or not mod.smart_until_death24 or not mod.smart_until_death24_policy then return false end
+        local passive=mod.smart_until_death24:read(ctx.archetype,ctx.unit)
+        local he
+        if ScriptUnit and ScriptUnit.has_extension then
+            local ok,value=pcall(ScriptUnit.has_extension,ctx.unit,"health_system")
+            if ok then he=value end
+        end
+        local hp
+        if he and type(he.current_health_percent)=="function" then
+            local ok,value=pcall(he.current_health_percent,he)
+            if ok then hp=value end
+        end
+        if not mod.smart_until_death24_policy.prefer_certain_guard(passive,hp) then return false end
+        mod._sd_bump("until_death24_guard_priority")
+        return true
+    end
     function _smart_melee_current_attack_neutralizes(ctx, ws, rec, now)
         if not _opt("smart_melee_aggressive_v49", true) then return false end
         if not ctx or not ctx.unit or not ws or not ws.melee or not rec or mod._physical_rmb_held==true then return false end
@@ -1298,23 +1315,7 @@ parts[4] = function(shared)
         -- Only a CONFIRMED native low-HP cooldown / expiring passive can veto
         -- the speculative attack-over-block optimization. Normal blocking,
         -- dodges, disabler protection and all manual controls stay unchanged.
-        if ctx and ctx.archetype == "zealot" and mod.smart_until_death24 then
-            local passive = mod.smart_until_death24:read(ctx.archetype, ctx.unit)
-            local he, hp
-            if ctx.unit and ScriptUnit and ScriptUnit.has_extension then
-                local ok, value = pcall(ScriptUnit.has_extension, ctx.unit, "health_system")
-                if ok then he = value end
-            end
-            if he and type(he.current_health_percent) == "function" then
-                local ok, value = pcall(he.current_health_percent, he)
-                if ok then hp = value end
-            end
-            if mod.smart_until_death24_policy
-                and mod.smart_until_death24_policy.prefer_certain_guard(passive, hp) then
-                mod._sd_bump("until_death24_guard_priority")
-                return false
-            end
-        end
+        if prefer_certain_guard(ctx) then return false end
         if rec.timing_confidence ~= "exact" or rec.target_me ~= true then return false end
         if rec.family ~= "melee" or rec.is_horde ~= true or rec.hard_disabler then return false end
         local tags = rec.tags or {}
@@ -1569,6 +1570,7 @@ parts[4] = function(shared)
         if rec.hard_disabler then return finish_reject("hard_threat") end
         if rec.timing_confidence~="exact" then return finish_reject("timing_unknown") end
         if rec.is_horde~=true then return finish_reject("not_soft") end
+        if prefer_certain_guard(ctx) then return finish_reject("until_death_guard_priority") end
         local tti=_remaining_defense_tti14617(rec,t)
         local lead=_reaction_lead(rec)
         if not finish_finite(tti) or tti<=0 or not finish_finite(lead) or lead<0 then return finish_reject("timing_unknown") end
