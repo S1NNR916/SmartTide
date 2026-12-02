@@ -104,20 +104,32 @@ def profiling_coverage(required, profile):
     calls = profile / "HOT_PATH_PROFILE_143.csv"
     runs = profile / "HOT_PATH_PROFILE_RUNS_143.csv"
     markers = {
+        "defense_key": ("bench_no_plan_cache", "source_marker.defense_key:"),
+        "state_key": ("bench_full_update_plan", "source_marker.state_key:"),
+        "geometry_rebind": ("bench_full_update_plan", "source_marker.geometry_rebind:"),
+        "positive_cache": ("bench_positive_plan_cache", "source_marker.positive_cache:"),
+        "negative_cache": ("bench_no_plan_cache", "source_marker.negative_cache:"),
+        "existing_commitment": ("bench_existing_commitment", "source_marker.existing_commitment:"),
+        "guard_active": ("bench_guard_active", "source_marker.guard_active:"),
+        "reservation": ("reservation", "SmartDefenseCombatDecisions:_sd_expire_reservation_r7:"),
+        "optional_special_comparison": ("bench_full_special_build_plan", "SmartMeleeActivationPolicy.activation_marginal:"),
         "full_update_plan": ("bench_full_update_plan", "SmartMeleePlanLifecycle.update_plan:"),
         "full_build_plan": ("bench_full_build_plan", "SmartMeleeCombatPlanner.build_plan:"),
+        "fg_input_callback": ("fg_input_callback", "SmartAbilitiesInputRuntime:runtime:"),
     }
     observed = {}
     if calls.exists() and runs.exists():
         by_case = unique_index(rows(profile, runs.name), lambda row: row["case"])
         for row in rows(profile, calls.name):
             for name, (case, function) in markers.items():
-                if row["case"] != case or not row["function"].startswith(function) or int(row["matched_returns"]) <= 0:
+                measured = "calls" if function.startswith("source_marker.") else "matched_returns"
+                if row["case"] != case or not row["function"].startswith(function) or int(row[measured]) <= 0:
                     continue
                 run = by_case.get(case)
                 if run and run["status"] == "PASS" and run["returncode"] == "0":
                     raw = verified_log(profile / Path(row["evidence"]).name, row["stdout_sha256"])
-                    marker = f"PROFILE|{case}|{row['function']}|{row['calls']}|{row['matched_returns']}|"
+                    prefix = "PROFILE_SCOPE" if name in {"reservation", "fg_input_callback"} else "PROFILE"
+                    marker = f"{prefix}|{case}|{row['function']}|{row['calls']}|{row['matched_returns']}|"
                     if sum(line.startswith(marker) for line in raw.splitlines()) == 1 and run["detail"] in raw.splitlines():
                         observed["profile", name] = {"status": "PASS"}
     return observed_scope([("profile", item) for item in required], observed, "profiled production scopes")

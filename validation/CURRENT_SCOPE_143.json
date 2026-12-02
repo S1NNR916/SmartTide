@@ -509,13 +509,17 @@
       "implementation": "IMPLEMENTED_NOT_EXECUTED",
       "acceptance": "PENDING_VALIDATION",
       "required": [
-        "native_melee_object_trigger_enabled_click_hold_release",
+        "native_melee_object_with_trigger_enabled",
+        "physical_click_hold_release",
         "supported_unsupported_and_unknown_object_categories",
-        "destructible_stage_change_and_destruction",
-        "no_automatic_target_and_nearby_enemy_camera_priority",
+        "destructible_stage_change",
+        "no_eligible_automatic_target",
+        "nearby_enemy_and_manual_object_camera_priority",
         "emergency_defense_during_manual_object_attack",
+        "object_destruction_and_return_to_combat",
         "object_to_enemy_and_enemy_to_object_handoff",
-        "authorized_combat_wait_and_owned_native_attack",
+        "authorized_combat_wait",
+        "active_automatically_owned_native_attack",
         "ordinary_manual_input_trigger_disabled"
       ]
     },
