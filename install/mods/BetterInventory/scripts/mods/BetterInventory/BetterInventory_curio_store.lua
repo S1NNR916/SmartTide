@@ -706,7 +706,15 @@ local function rotation_boundary_compatible(current_boundary, observed_boundary,
 	return true, current_boundary or observed_boundary, false
 end
 
+local function defer_store_read(mod)
+	if type(dependencies.admit_optional_read) == "function" and not dependencies.admit_optional_read(mod) then
+		return rejected({ kind = "store_memory_paused", message = "Memory pressure paused the automatic storefront scan" })
+	end
+end
+
 local function scan_candidates(mod, token, minimum_rotation_boundary_ms, processed_offer_keys)
+	local deferred = defer_store_read(mod)
+	if deferred then return deferred end
 	local profiles_service = Managers and Managers.data_service and Managers.data_service.profiles
 
 	if not profiles_service or type(profiles_service.fetch_all_profiles) ~= "function" then
@@ -719,6 +727,8 @@ local function scan_candidates(mod, token, minimum_rotation_boundary_ms, process
 		if not context_is_current(mod, token) then
 			return {}
 		end
+		local deferred = defer_store_read(mod)
+		if deferred then return deferred end
 
 		local profiles = result and result.profiles
 
@@ -798,6 +808,8 @@ local function scan_candidates(mod, token, minimum_rotation_boundary_ms, process
 					if not context_is_current(mod, token) then
 						return
 					end
+					local deferred = defer_store_read(mod)
+					if deferred then return deferred end
 
 					return fetch_storefront(profile):next(function(storefront)
 						if not context_is_current(mod, token) then
@@ -909,6 +921,8 @@ local function scan_candidates(mod, token, minimum_rotation_boundary_ms, process
                     if mark_method then
                         chain=chain:next(function()
                             if not context_is_current(mod,token) or not StoreRoutes.allowed(mod,profile) then return end
+                            local deferred = defer_store_read(mod)
+                            if deferred then return deferred end
                             return fetch_storefront(profile,'mark'):next(function(storefront)
                                 if not context_is_current(mod,token) or not StoreRoutes.allowed(mod,profile) then return end
                                 local accepted=0
@@ -1008,6 +1022,8 @@ local function scan_candidates(mod, token, minimum_rotation_boundary_ms, process
                 rotation_boundary_ms=rotation_boundary_ms,complete=diagnostics.offer_errors==0 and diagnostics.mark_incomplete~=true
                     and diagnostics.credit_incomplete~=true,diagnostics=diagnostics}
             if mod:get('automatic_curio_godroll_enabled')==true and type(GodrollStore.material_quote_entries47)=='function' then
+                local deferred = defer_store_read(mod)
+                if deferred then return deferred end
                 local lane=mod:io_dofile('BetterInventory/scripts/mods/BetterInventory/BetterInventory_h40_crafting117')
                 local current=function() return context_is_current(mod,token) end
                 -- The legal Mk graph depends on this scan's mastery read, not the previous scan.

@@ -786,6 +786,9 @@ local function revalidate_and_purchase(mod, token, captured, on_purchase_dispatc
 end
 
 CurioStore.configure({
+	admit_optional_read = function(mod)
+		return CurioAcquisition.memory57 and CurioAcquisition.memory57.admit(mod)
+	end,
 	offer_fingerprint = CurioLedger.offer_fingerprint,
     offer_transaction_fingerprint = CurioLedger.offer_transaction_fingerprint,
 	application_time = application_time,
@@ -2129,6 +2132,14 @@ end
 
 schedule_scan_retry = function(mod, token, error_value)
 	if not context_is_current(mod, token) then
+		return
+	end
+	if type(error_value) == "table" and error_value.kind == "store_memory_paused" then
+		state.started = false
+		state.scheduled = true
+		state.scan_attempts = math.max(0, state.scan_attempts - 1)
+		state.elapsed = 0
+		log_diagnostic(mod, "Automatic storefront scan deferred until memory admission reopens.")
 		return
 	end
 
