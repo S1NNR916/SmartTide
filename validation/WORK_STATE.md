@@ -195,3 +195,9 @@
 
 - Physical ADS remains held while the existing ResponsiveTrigger path emits and acknowledges the last native round. The exact shot completes. Native ammo admission denies another shot and ninety further input frames remain quiet with zero clip and reserve.
 - One resource field and four affected ADS, reload and ammunition regressions pass. Twenty-four ranged fields remain. [Scoped ADS resource evidence](evidence_b18/development_gauntlet_ammo/).
+
+## Grenadier Gauntlet ADS camera checkpoint
+
+- Physical ADS remains held after the native aim action reaches its legal shot state. The registered camera approaches from 90 and 180 degrees, reaches the verified front lane and admits one assured native shot with exact ACK and ammunition payment in each trial.
+- A separate scenario settles the original shot and acquires another live target in an independent action. The prior target remains alive and becomes obstructed. Both native contexts and terminals are observed under continued physical ADS.
+- Two matrix fields and two corresponding canonical cases resolve. Three affected camera regressions pass. Twenty-two ranged fields remain. [Scoped ADS camera results](evidence_b18/development_gauntlet_camera/).

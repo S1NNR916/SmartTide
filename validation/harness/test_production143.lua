@@ -713,16 +713,19 @@ local function ranged_camera_transaction(w,unit,phys,on_ack,first_context)
  local charge=w.charge_runtime
  local controller=charge or w.trigger
  local observed_before=charge and (charge.stats.charge_fire_observed or 0)
- local ammo_before=charge and f.Ammo.current_ammo_in_clips(f.slot)
+ local ammo_before=(charge or w.ads_context) and f.Ammo.current_ammo_in_clips(f.slot)
  local charge_event
  for i=1,480 do
   w.time=f.now();w.camera_callback(w.orientation,w.time,1/60,w.service,nil,nil)
   local target=w.mod._target;local err=w:error(unit)
   if target and target.unit==unit and (target.rear_handoff_phase146=='VALIDATED_FRONT_HANDOFF' or not target.rear360 and err<1.15) then front=true end
-  local ok,err=pcall(f.registered_tick,f,phys or {},assert(w.input_callback))
+  local ok,err,final=pcall(f.registered_tick,f,phys or {},assert(w.input_callback))
   if not ok then
    if tostring(err):find('native reload execution outside fixture',1,true) then return nil,'Native reload continuation outside camera fixture: '..tostring(err) end
    error(err)
+  end
+  if w.ads_context and (not final.action_two_hold or not f.alt.is_active) then
+   return nil,'Gauntlet physical ADS was lost during the camera transaction'
   end
   local p=controller.pending
   if not ack and p and p~=receipt and (p.target==unit or p.target_unit==unit) then receipt=p end
@@ -764,6 +767,11 @@ local function ranged_camera_transaction(w,unit,phys,on_ack,first_context)
     end
     proof='; route_controller=NativeLifecycle146; charge_context='..charge_event.context
      ..'; native_charge_release_raw='..receipt.route.release_raw..'; ammo='..ammo_before..'->'..ammo_after
+   elseif w.ads_context then
+    local ammo_after=f.Ammo.current_ammo_in_clips(f.slot)
+    if event.action~='action_shoot_zoomed' or event.context==w.ads_context or f.shots()-before~=1
+      or ammo_after~=ammo_before-1 then return nil,'unexpected Gauntlet native shot or ammunition delta' end
+    proof='; physical_ads=true; ads_context='..w.ads_context..'; ammo='..ammo_before..'->'..ammo_after
    end
    return {event=event,receipt=receipt,terminal=terminal,shots=f.shots()-before,front=true,proof=proof}
   end
@@ -773,6 +781,31 @@ end
 local function prepare_ranged_camera(deg,name)
  local w=real_native_camera_world(deg,name);local f=w.native
  local support=loadmod('SmartAiming','ResponsiveTrigger').supports
+ w.camera_physical={}
+ if name=='ogryn_gauntlet_p1_m1' then
+  w.camera_physical.action_two_hold=true
+  f:set_disabled(true)
+  local NativeInput=loadmod('SmartAiming','SmartAimingNativeInput')
+  local aim_context,ready
+  for _=1,90 do
+   local _,final=f:registered_tick(w.camera_physical,assert(w.input_callback))
+   local action=f.template.actions[f.wa.current_action_name]
+   if f.alt.is_active and final.action_two_hold and action and action.kind=='aim' then
+    aim_context=f.wa.action_context_id
+   end
+   local profile=w.s._weapon_aim_profile(f.player)
+   local validate=NativeInput.live_validator(f.template,f.wa,f.ext,f.player,f.now())
+   if aim_context and f.alt.is_active and final.action_two_hold and support(profile)
+     and profile.damage_action_name=='action_shoot_zoomed'
+     and NativeInput.fire_route(f.template,f.wa.current_action_name,profile.damage_action_name,validate) then
+    ready=true
+    break
+   end
+  end
+  if not ready then return nil,'native Gauntlet ADS is unavailable for the camera pipeline' end
+  w.ads_context=aim_context
+  f:set_disabled(false)
+ end
  local profile=w.s._weapon_aim_profile(f.player)
  if name:match('^lasgun_p2_') then
   local NativeInput=loadmod('SmartAiming','SmartAimingNativeInput')
@@ -788,7 +821,7 @@ local function ranged_camera_side_rear(name)
  local sides={}
  for _,deg in ipairs({90,180}) do
   local w,why=prepare_ranged_camera(deg,name);if not w then return nil,why end
-  local actual,reason=ranged_camera_transaction(w,w.camera_target,{})
+  local actual,reason=ranged_camera_transaction(w,w.camera_target,w.camera_physical)
   if not actual then return nil,'angle='..deg..'; '..reason end
   sides[#sides+1]='angle='..deg..'; action='..actual.event.action..'; context='..actual.event.context..'; shots='..actual.shots..'; terminal='..actual.terminal.reason..'; rays='..w.rays..actual.proof
  end
@@ -799,7 +832,7 @@ local function ranged_camera_target_switch(name,retain_only)
  local old=w.camera_target;local new,was_pending,original_context,owner_state
  local controller=w.charge_runtime or w.trigger
  local old_target_at_ack,prior_transfers
- local first,reason=ranged_camera_transaction(w,old,{},function(p,e)
+ local first,reason=ranged_camera_transaction(w,old,w.camera_physical,function(p,e)
   original_context=e.context;was_pending=controller.pending==p
   old_target_at_ack=p.target==old or p.target_unit==old
   prior_transfers=w.trigger.stats.continuous_target_switch or 0
@@ -824,7 +857,7 @@ local function ranged_camera_target_switch(name,retain_only)
  end
  if retain_only then return true,'original_context='..original_context..'; original_receipt_retained=true; competitor_observed=true; terminal='..first.terminal.reason..'; exact_native_ack=true; rays='..w.rays end
  w.native:set_disabled(false)
- local second,why2=ranged_camera_transaction(w,new,{},nil,original_context)
+ local second,why2=ranged_camera_transaction(w,new,w.camera_physical,nil,original_context)
  if not second then return nil,why2 end
  return first.receipt~=second.receipt and first.event.context~=second.event.context and w.alive[old] and w.blocked[old] and w.rays>0,
   'old_context='..first.event.context..'; owner_at_change='..owner_state..'; old_terminal='..first.terminal.reason..'; legal_continuous_transfer='..tostring(transferred)..'; new_context='..second.event.context..'; new_terminal='..second.terminal.reason..'; actual_new_target=true; previous_target_alive=true; exact_native_ack_both=true; rays='..w.rays..first.proof..second.proof
