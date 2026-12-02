@@ -144,6 +144,7 @@ return function(shared)
         mod._melee_aim_point19=nil;mod._melee_aim_next19=nil
         mod._melee_aim_action19=nil;mod._melee_aim_hp_next11=nil
         mod._melee_close360_identity14624=nil
+        mod._aim_wield_paused18=nil
         mod._melee_motion_next21=nil
         mod._aim_clock_last_t_next21=nil
         _stop_fire_simulation()
@@ -492,6 +493,23 @@ return function(shared)
             stats.reject_no_unit = stats.reject_no_unit + 1
             _suspend_aim(o); return
         end
+        -- The input hook observes the physical edge and its native slot
+        -- readback. Orientation must yield on that same equipment handoff.
+        local wield_guard=mod._wield_guard85
+        if wield_guard and wield_guard:active(t,unit) then
+            if not mod._aim_wield_paused18 then
+                mod._aim_wield_paused18=true
+                mod._rear360_resume_identity146=nil
+                mod._rear360_next_scan146=0
+                mod._next_scan_t=0
+                mod._melee_close360_identity14624=nil
+                _suspend_aim(o)
+            else
+                mod._last_final_yaw,mod._last_final_pitch=o.yaw,o.pitch
+            end
+            return
+        end
+        mod._aim_wield_paused18=nil
         if not mod._config_logged then
             _log_config()
             mod._config_logged = true
