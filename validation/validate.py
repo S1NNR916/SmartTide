@@ -42,6 +42,7 @@ HARNESS_SCOPES = (
     ("native_projection/specialized/test_native_ranged143.lua", "forcestaff_p2_m1__specialized_adaptive_native_rejection"),
     ("camera_generation18.lua", "*_full_native_camera_native_generation"),
     ("staff_override18.lua", "*__specialized_adaptive_manual_override"),
+    ("staff_equipment18.lua", "*__specialized_adaptive_manual_override"),
     ("test_production143.lua", "ranged_controller_confirmed_auto_primary_conflict"),
     ("test_production143.lua", "melee_full_native_camera_defense_owner"),
     ("test_production143.lua", "melee_full_native_camera_weapon_switch"),

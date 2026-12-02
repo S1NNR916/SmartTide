@@ -62,6 +62,19 @@ end
 -- Only the previously incomplete full-charge cases opt into this native
 -- effect projection. Existing successful stress cases keep their original inputs.
 local requested_case=arg[5] or ''
+local equipment_override=requested_case=='specialized_adaptive_manual_override'
+if equipment_override then
+ local constants=source('scripts/settings/player_character/player_character_constants.lua')
+ local projected=deps['scripts/settings/player_character/player_character_constants']
+ projected.wield_inputs=assert(load('return '..assert(constants:match('local wield_inputs = (%b{})'))))()
+ for _,slot_name in ipairs({'slot_primary','slot_secondary'}) do
+  local slot=assert(load('return '..assert(constants:match(slot_name..' = (%b{})'))))()
+  projected.slot_configuration[slot_name]=slot
+  for _,input_name in ipairs(slot.wield_inputs.pressed) do
+   projected.wield_inputs[#projected.wield_inputs+1]={input=input_name,value=true}
+  end
+ end
+end
 local adaptive_boundary=requested_case:match('^specialized_adaptive_(target_value_%a+)$')
 local staff_mode_transition=requested_case=='specialized_adaptive_mode_transition'
 local staff_resource_depletion=requested_case=='specialized_adaptive_resource_depletion'
@@ -218,8 +231,12 @@ local function controller_fixture(template,name)
  local Sprint={};extract('scripts/extension_systems/character_state_machine/character_states/utilities/sprint.lua','Sprint',{'is_sprinting'},setmetatable({Sprint=Sprint},{__index=_G}))
  deps['scripts/extension_systems/character_state_machine/character_states/utilities/sprint']=Sprint
  deps['scripts/settings/ability/ability_templates/ability_templates']={}
- deps['scripts/extension_systems/visual_loadout/utilities/player_unit_visual_loadout']={is_slot_of_type=function(s,k)return s=='slot_secondary' and k=='weapon' end}
- local wtdep=deps['scripts/utilities/weapon/weapon_template'] or {};wtdep.current_weapon_template=function(c)if c.template_name==name then return template end end;deps['scripts/utilities/weapon/weapon_template']=wtdep
+ local visual_contract={is_slot_of_type=function(s,k)return s=='slot_secondary' and k=='weapon' end}
+ deps['scripts/extension_systems/visual_loadout/utilities/player_unit_visual_loadout']=visual_contract
+ local parser_templates={[name]=template}
+ local wtdep=deps['scripts/utilities/weapon/weapon_template'] or {}
+ wtdep.current_weapon_template=function(c)return parser_templates[c.template_name] end
+ deps['scripts/utilities/weapon/weapon_template']=wtdep
  deps['scripts/extension_systems/visual_loadout/utilities/wieldable_slot_scripts']={}
  local handler_class=nreq('scripts/utilities/action/action_handler')
  local parser_class=nreq('scripts/extension_systems/action_input/action_input_parser')
@@ -257,7 +274,12 @@ local function controller_fixture(template,name)
  h=setmetatable({_unit=player,_registered_components={},_unit_data_extension=ude,_inventory_component=inv,_action_kind_condition_funcs=hd.action_kind_condition_funcs,_action_kind_total_time_funcs=hd.action_kind_total_time_funcs or {},_action_kinds_with_inverted_timescale=hd.action_kinds_with_inverted_timescale,_conditional_state_functions=hd.conditional_state_functions,_sprint_character_state_component=sprint,_lunge_character_state_component={is_lunging=false},_exploding_character_state_component={is_exploding=false},_action_module_target_finder_component=components.action_module_target_finder,_visual_loadout_extension=visual,_buff_extension=buff,_action_input_extension={set_active_slot=noop}},{__index=handler_class})
  visual.current_wielded_slot_scripts=noop
  h:add_component('weapon_action');h:set_active_template('weapon_action',name,'slot_secondary')
- parser=setmetatable({},{__index=parser_class});parser:init(player,'weapon_action',wa,{action_input_type='weapon',templates={[name]=template}},1);parser:set_active_slot('slot_secondary')
+ parser=setmetatable({},{__index=parser_class})
+ local function init_parser()
+  parser:init(player,'weapon_action',wa,{action_input_type='weapon',templates=parser_templates},1)
+  parser:set_active_slot('slot_secondary')
+ end
+ if not equipment_override then init_parser() end
  h._action_input_extension={set_active_slot=function(_,id,s)parser:set_active_slot(s)end,last_action_auto_completed=function()return parser:last_action_auto_completed()end,peek_next_input=function()return parser:peek_next_input()end,consume_next_input=function(_,id,tt)parser:consume_next_input(tt)end,action_transitioned_with_automatic_input=function(_,id,k,tt)parser:action_transitioned_with_automatic_input(k,tt)end}
  local cond={unit=player,weapon_action_component=wa,inventory_slot_component=slot,inventory_read_component=inv,sprint_character_state_component=sprint,alternate_fire_component=alt,visual_loadout_extension=visual,action_shoot_component=shot,action_module_charge_component=charge,movement_state_component=components.movement_state,character_state_component=components.character_state,warp_charge_component=components.warp_charge,slot_name='slot_secondary'}
  local charge_templates=nreq('scripts/settings/equipment/weapon_handling_templates/weapon_charge_templates')
@@ -608,8 +630,23 @@ local function controller_fixture(template,name)
   end
   objects[an]=o
  end
+ local equipment
+ if equipment_override then
+  local setup=assert(loadfile(hroot..'/staff_equipment18.lua'))()
+  equipment=setup{nreq=nreq,source=source,catalog=catalog,extract=extract,noop=noop,player=player,
+   visual=visual,visual_contract=visual_contract,data_env=data_env,weapon_extension=ext,handler=h,
+   inventory=inv,parser=parser,template=template,parser_templates=parser_templates,slot_component=slot,
+   components=components,objects=objects,condition=cond,action_component=wa,buff=buff,alternate_fire=alt,input=input}
+  init_parser()
+ end
+ local default_weapon={inventory_slot_component=slot,weapon_template=template,actions=objects,condition=cond}
  local function step(values)
-  raw=values;parser:fixed_update(player,dt,t,frame);h:update_actions(frame,'weapon_action',cond,template.actions,objects,{slot_name='slot_secondary',player_unit=player,weapon={inventory_slot_component=slot,weapon_template=template}});h:fixed_update(dt,t,cond,frame)
+  local weapon=equipment and equipment.slots[inv.wielded_slot] or default_weapon
+  raw=values
+  parser:fixed_update(player,dt,t,frame)
+  h:update_actions(frame,'weapon_action',weapon.condition,weapon.weapon_template.actions,weapon.actions,
+   {slot_name=inv.wielded_slot,player_unit=player,weapon=weapon})
+  h:fixed_update(dt,t,weapon.condition,frame)
   frame=frame+1;t=frame*dt
  end
  local mod={_cached_player=player_obj,_target={unit=target,distance=2,hit_zone='torso',template_name=name},_release_until=0,_stats={},_fire_cycle=cycle,_native_input146=NativeInput}
@@ -632,7 +669,7 @@ local function controller_fixture(template,name)
   local before_charge=charge.charge_level;local before_count=#started
   step(result);if #started>before_count and result.action_one_pressed then started[#started].charge_at_legal_fire_request17=before_charge end;return owned,result
  end
- local f={template=template,wa=wa,slot=slot,charge=charge,shot=shot,handler=handler,ext=ext,parser=parser,lifecycle=lifecycle,step=step,tick=tick,started=started,finished=finished,shared=shared,cache_value=cache_value,now=function()return t end,shots=function()return shot_requests end,Ammo=Ammo,keys=keys,player=player,target=target,alt=alt,mod=mod,service=service,warp=components.warp_charge}
+ local f={template=template,wa=wa,slot=slot,charge=charge,shot=shot,handler=handler,ext=ext,parser=parser,lifecycle=lifecycle,step=step,tick=tick,started=started,finished=finished,shared=shared,cache_value=cache_value,now=function()return t end,shots=function()return shot_requests end,Ammo=Ammo,keys=keys,player=player,target=target,alt=alt,mod=mod,service=service,warp=components.warp_charge,equipment=equipment}
  function f:registered_tick(phys,callback)return tick(phys,function(c)return callback(handler,c,service,1)end)end
  function f:controller()return assert(find_controller(shared._inject_fire,name:match('^forcestaff_') and 'staff69' or 'plasma114',{}))end
  function f:targeting_observations()return targeting_reads,components.action_module_target_finder.target_unit_1 end
@@ -762,6 +799,7 @@ local function controller_fixture(template,name)
      return hp*health_fraction16
     end
    end
+   if equipment then f.set_primary_opportunity=function()health_fraction16=.005 end end
    if staff_mode_transition or staff_resource_depletion then
     health_fraction16=.005
    end
@@ -1321,21 +1359,65 @@ local function run_specialized_case(tpl,name,scenario)
     hp_after=f.apply_health_boundary()
    end
    if scenario=='adaptive_manual_override' and owner and charge_start and max_level>.10 then
+    local equipment=assert(f.equipment)
     local _,physical=f:full_tick({quick_wield=true})
     f:set_ray(false)
-    local ended,stale=nil,0
-    for _=1,180 do
-     local _,final=f:full_tick({})
-     if final.action_two_hold or final.action_one_pressed or final.action_one_hold then stale=stale+1 end
-     for _,ev in ipairs(f.finished)do if ev.action==charge_root and ev.context==charge_context then ended=ev end end
-     if ended and f.wa.current_action_name=='none' and not ctrl.owner then break end
+    local stale=0
+    local function settle(slot,from)
+     local begin,terminal,unwield,unwield_end
+     for _=1,180 do
+      local _,final=f:full_tick({})
+      if final.action_two_hold or final.action_one_pressed or final.action_one_hold or final.action_one_release then
+       stale=stale+1
+      end
+      for _,event in ipairs(equipment.starts) do
+       if event.name=='action_unwield' and event.slot==from and event.input=='quick_wield' then unwield=event end
+       if event.name=='action_wield' and event.slot==slot then begin=event end
+      end
+      for _,event in ipairs(equipment.ends) do
+       if unwield and event.name=='action_unwield' and event.slot==from and event.context==unwield.context
+        and event.reason=='unwield' then unwield_end=event end
+       if begin and event.name=='action_wield' and event.slot==slot and event.context==begin.context
+        and event.reason=='action_complete' then terminal=event end
+      end
+      if terminal and equipment.inventory.wielded_slot==slot and f.wa.slot_name==slot
+       and f.wa.template_name==begin.template and f.wa.current_action_name=='none' and not ctrl.owner then
+       if unwield_end and unwield.context~=begin.context and unwield_end.t<=begin.t then return begin,terminal end
+       break
+      end
+     end
     end
-    return ended~=nil and physical.quick_wield==true and not physical.action_one_pressed
-     and not physical.action_two_hold and not ctrl.owner and f.wa.current_action_name=='none'
-     and f.shots()==0 and #staff_acks==0 and stale==0 and #f.started==1,
-     'physical_quick_wield_preserved='..tostring(physical.quick_wield)..'; equipment_switch=NOT_OBSERVED'
+    local alternate=settle('slot_primary','slot_secondary')
+    local ended
+    for _,ev in ipairs(f.finished) do
+     if ev.action==charge_root and ev.context==charge_context and ev.start==charge_start then ended=ev end
+    end
+    if not alternate or not ended or ended.t>alternate.t or alternate.context==charge_context
+     or alternate.template==name or not physical.quick_wield or physical.action_one_pressed
+     or physical.action_two_hold or f.shots()~=0 or #staff_acks~=0 then
+     return 'NOT_VERIFIED','physical_quick_wield_preserved='..tostring(physical.quick_wield)
+      ..'; equipment_switch='..(alternate and 'OBSERVED' or 'NOT_OBSERVED')
       ..'; native_charge_context='..charge_context..'; native_settlement='..tostring(ended and ended.reason)
       ..'; synthetic_frames_after_override='..stale..'; ack='..#staff_acks..'; emissions='..f.shots()
+    end
+    local _,back_edge=f:full_tick({quick_wield=true})
+    local returned,returned_end=settle('slot_secondary','slot_primary')
+    local transitions=table.concat(equipment.transitions,',')
+    local settled=back_edge.quick_wield and returned and returned.template==name and returned.context~=alternate.context
+     and transitions=='unwield:slot_secondary,wield:slot_primary,unwield:slot_primary,wield:slot_secondary'
+     and stale==0 and #equipment.starts==4 and f.shots()==0 and #staff_acks==0
+    if not settled then return 'NOT_VERIFIED','native return or physical handoff incomplete; transitions='..transitions end
+    f.set_primary_opportunity()
+    f:set_ray(true)
+    local followup,end_or_reason=native_primary()
+    if not followup then return 'NOT_VERIFIED',end_or_reason end
+    local independent=followup.context~=charge_context and followup.context~=returned.context
+     and followup.t>=returned_end.t and f.shots()==1
+    return independent,'scope=NATIVE_LUA_EQUIPMENT_AND_STAFF_CONTROLLED_ASSETS; physical_quick_wield_preserved=true'
+     ..'; equipment_switch=OBSERVED; native_charge_context='..charge_context..'; native_settlement='..ended.reason
+     ..'; new_slot='..alternate.slot..'; new_template='..alternate.template..'; new_context='..alternate.context
+     ..'; returned_context='..returned.context..'; independent_action='..followup.action..'; independent_context='..followup.context
+     ..'; independent_native_ack='..tostring(independent)..'; terminal='..end_or_reason.reason..'; emissions='..f.shots()
    end
    if (scenario=='adaptive_target_loss' or scenario=='active_trigger_disable17') and owner and charge_start and max_level>.10 then
     if scenario=='active_trigger_disable17' then f:set_disabled(true) else f:set_ray(false);f.mod._target=nil end

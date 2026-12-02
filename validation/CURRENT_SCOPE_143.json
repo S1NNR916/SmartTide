@@ -558,6 +558,7 @@
     "remaining_ranged_and_staff_ownership": {
       "implementation": "PARTIAL_PHYSICAL_WIELD_AND_NATIVE_SETTLEMENT_GUARD",
       "acceptance": "PENDING_VALIDATION",
+      "staff_quick_wield_fixture": "IMPLEMENTED_NOT_EXECUTED_NATIVE_UNWIELD_WIELD_AND_INDEPENDENT_PRIMARY",
       "native_source_observations": {
         "dual_autopistols_p1_m1": "Separate native full-auto hip and zoom shooting actions and aim transitions.",
         "ogryn_gauntlet_p1_m1": "Native ADS admits one projectile per action with an actual unzoom chain. Its native melee special uses a separate graph. Physical ADS retains priority over rear camera steering.",
