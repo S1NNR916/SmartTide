@@ -190,3 +190,8 @@
 
 - The native HIP shot completes before physical RMB admits the shield's actual `block_aiming` action. A separately acknowledged blocking shot emits in ADS while preserving physical RMB. The native shot and block settle, and release clears the alternate-fire state.
 - One physical mode sequence verifies two matrix fields. Five affected mode, blocking and reload regressions pass. Twenty-five ranged fields remain. [Scoped ADS and mode results](evidence_b18/development_shield_modes/).
+
+## Grenadier Gauntlet last ADS round checkpoint
+
+- Physical ADS remains held while the existing ResponsiveTrigger path emits and acknowledges the last native round. The exact shot completes. Native ammo admission denies another shot and ninety further input frames remain quiet with zero clip and reserve.
+- One resource field and four affected ADS, reload and ammunition regressions pass. Twenty-four ranged fields remain. [Scoped ADS resource evidence](evidence_b18/development_gauntlet_ammo/).

@@ -1405,9 +1405,11 @@ local function run_responsive_case(tpl,name,scenario)
     ..'; destination_terminal='..term2.reason..'; terminal='..tostring(terminal)..'; exact_ack_both=true; native_shot_identities='..f:observed_identities()
  end
 
- if scenario=='resource_depletion' or scenario=='empty_ammo' or scenario=='reload_lifecycle'
+ local ads_depletion=name=='ogryn_gauntlet_p1_m1' and scenario=='resource_depletion'
+ if (scenario=='resource_depletion' and not ads_depletion) or scenario=='empty_ammo' or scenario=='reload_lifecycle'
   or scenario=='reload_fire' or scenario=='blocking_fire' or scenario=='dual_special' or scenario=='special_lifecycle'
   or scenario=='special_sweep' or scenario=='special_hold_sweep' then return source_ranged_lifecycle(f,tpl,trigger,scenario) end
+ if ads_depletion then f:initialize_ammo(1,0,40) end
  local ads=name=='ogryn_gauntlet_p1_m1' or scenario=='ads_root' or scenario=='ads_initial_conflict' or scenario=='alternating_ads'
  local conflict=scenario=='initial_conflict' or scenario=='ads_initial_conflict'
  local ads_enter,ads_t=false,nil
@@ -1743,6 +1745,37 @@ local function run_responsive_case(tpl,name,scenario)
   if not trigger.pending then break end
  end
  if trigger.pending then return false,'controller did not terminate; mode='..mode..'; shots='..f.shots() end
+ if ads_depletion then
+  local quiet,ads_preserved=true,true
+  local same_receipt=observed and p.native_start_t==started and p.action_name==expected
+   and p.before_action_component146==f.wa
+  local action=assert(tpl.actions[expected])
+  local native_denied=f.ext:action_input_is_currently_valid('weapon_action',action.start_input,
+   'action_one_pressed',f.now())==false
+  for _=1,90 do
+   local _,final=f:full_tick(with_ads({}))
+   quiet=quiet and not final.action_one_pressed and not final.action_one_hold
+    and not final.action_one_release and not trigger.pending
+   ads_preserved=ads_preserved and final.action_two_hold==true
+  end
+  local shot_terminal
+  local starts=0
+  for _,event in ipairs(f.started)do if event.action==expected then starts=starts+1 end end
+  for _,event in ipairs(f.finished)do
+   if event.context==ctx and event.start==started and event.action==expected then shot_terminal=event end
+  end
+  f:set_disabled(true)
+  for _=1,120 do f:full_tick({});if f.wa.current_action_name=='none' and not f.alt.is_active then break end end
+  local ammo=f.Ammo.current_ammo_in_clips(f.slot)
+  return same_receipt and native_denied and quiet and ads_preserved and shot_terminal
+   and shot_terminal.reason=='action_complete' and starts==1
+   and f.shots()==1 and ammo==0 and f.slot.current_ammunition_reserve==0
+   and f.wa.current_action_name=='none' and not f.alt.is_active,
+   'action='..expected..'; context='..ctx..'; clip=1->'..ammo..'; reserve='..f.slot.current_ammunition_reserve
+    ..'; native_terminal='..tostring(shot_terminal and shot_terminal.reason)..'; exact_ack='..tostring(same_receipt)
+    ..'; native_empty_denied='..tostring(native_denied)..'; no_new_primary='..tostring(quiet)
+    ..'; physical_ads='..tostring(ads_preserved)..'; emissions='..f.shots()
+ end
  f:set_disabled(true)
  for i=1,240 do f:full_tick({});if f.wa.current_action_name=='none' then break end end
  local native_starts=0;for _,r in ipairs(f.started)do if r.action==expected then native_starts=native_starts+1 end end
