@@ -76,7 +76,9 @@ local function track_read_promise(promise)
 	local callback = dependencies.track_read_promise
 
 	if type(callback) == "function" then
-		return callback(promise)
+		-- The native service already started its component reads. Let the
+		-- request settle so resetting a view cannot start an overlapping one.
+		return callback(promise, true)
 	end
 
 	return promise
@@ -100,7 +102,7 @@ local profile_state = {
 	character_slots = nil,
 	known_profiles = nil,
 	profile_discovery_elapsed = 0,
-	profile_discovery_inflight = false,
+	profile_discovery_request = nil,
 	profile_discovery_pending = false,
 	profile_discovery_refresh_elapsed = 0,
 	profile_discovery_token = 0,
@@ -121,7 +123,6 @@ end
 CurioProfiles.reset_context = function()
     native_roster53.profiles=nil
 	profile_state.profile_discovery_elapsed = 0
-	profile_state.profile_discovery_inflight = false
 	profile_state.profile_discovery_pending = true
 	profile_state.profile_discovery_refresh_elapsed = 0
 	profile_state.profile_discovery_token = profile_state.profile_discovery_token + 1
@@ -129,15 +130,23 @@ end
 
 CurioProfiles.cancel = function()
     native_roster53.profiles=nil
-	profile_state.profile_discovery_inflight = false
 	profile_state.profile_discovery_pending = false
 	profile_state.profile_discovery_elapsed = 0
 	profile_state.profile_discovery_refresh_elapsed = 0
 	profile_state.profile_discovery_token = profile_state.profile_discovery_token + 1
 end
 
+CurioProfiles.discovery_inflight = function()
+	local request = profile_state.profile_discovery_request
+	if request and type(request.is_canceled) == "function" and request:is_canceled() then
+		profile_state.profile_discovery_request = nil
+		return false
+	end
+	return request ~= nil
+end
+
 CurioProfiles.needs_update = function()
-	return profile_state.profile_discovery_inflight or profile_state.profile_discovery_pending
+	return CurioProfiles.discovery_inflight() or profile_state.profile_discovery_pending
 end
 
 local function archetype_name(profile)
@@ -705,7 +714,6 @@ function CurioProfiles.observe_native_profiles53(mod,profiles)
     -- Discard the callback of any older presentation-only discovery. Never
     -- cancel the native producer or overwrite the economic scan's readback.
     profile_state.profile_discovery_token=profile_state.profile_discovery_token+1
-    profile_state.profile_discovery_inflight=false
     profile_state.profile_discovery_pending=false
     profile_state.profile_discovery_refresh_elapsed=0
     return true
@@ -727,7 +735,7 @@ local function update_profile_discovery(mod, dt, account_scan)
 		profile_state.profile_discovery_elapsed = PROFILE_DISCOVERY_DELAY
 	end
 
-	if profile_state.profile_discovery_inflight then
+	if CurioProfiles.discovery_inflight() then
 		return
 	end
 
@@ -746,15 +754,17 @@ local function update_profile_discovery(mod, dt, account_scan)
 		return
 	end
 
-	profile_state.profile_discovery_inflight = true
 	local discovery_token = profile_state.profile_discovery_token
+	local request = track_read_promise(call_promise(service, service.fetch_all_profiles))
+	profile_state.profile_discovery_request = request
+	local function settle()
+		if profile_state.profile_discovery_request ~= request then return false end
+		profile_state.profile_discovery_request = nil
+		return discovery_token == profile_state.profile_discovery_token
+	end
 
-	track_read_promise(call_promise(service, service.fetch_all_profiles)):next(function(result)
-		if discovery_token ~= profile_state.profile_discovery_token then
-			return
-		end
-
-		profile_state.profile_discovery_inflight = false
+	request:next(function(result)
+		if not settle() then return end
 
 		local profiles = result and result.profiles
 
@@ -766,11 +776,11 @@ local function update_profile_discovery(mod, dt, account_scan)
 			profile_state.profile_discovery_elapsed = PROFILE_DISCOVERY_DELAY - PROFILE_DISCOVERY_RETRY_DELAY
 		end
 	end):catch(function(error_value)
-		if discovery_token ~= profile_state.profile_discovery_token then
+		if profile_state.profile_discovery_request == request then
+			if not settle() then return end
+		elseif profile_state.profile_discovery_request ~= nil or discovery_token ~= profile_state.profile_discovery_token then
 			return
 		end
-
-		profile_state.profile_discovery_inflight = false
 		profile_state.profile_discovery_elapsed = PROFILE_DISCOVERY_DELAY - PROFILE_DISCOVERY_RETRY_DELAY
 		log_diagnostic(mod, "Character discovery failed and will retry later: " .. error_text(error_value))
 	end)
@@ -904,10 +914,6 @@ end
 
 CurioProfiles.update = function(mod, dt, account_scan)
 	update_profile_discovery(mod, dt, account_scan)
-end
-
-CurioProfiles.discovery_inflight = function()
-	return profile_state.profile_discovery_inflight
 end
 
 CurioProfiles.archetype_name = archetype_name

@@ -558,7 +558,7 @@
     },
     {
       "requirement": "safe_disable_reload_and_context_cleanup",
-      "implementation": "PENDING_INSPECTION",
+      "implementation": "SCOPED_CONTEXT_CLEANUP_IMPLEMENTED",
       "acceptance": "PENDING_VALIDATION"
     },
     {

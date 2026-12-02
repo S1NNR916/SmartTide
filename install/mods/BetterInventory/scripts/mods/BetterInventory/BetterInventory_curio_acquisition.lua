@@ -551,7 +551,7 @@ local function update_read_request_metrics(dt)
 	state.oldest_read_request_age = oldest_age
 end
 
-local function track_read_promise(promise)
+local function track_read_promise(promise, settle_on_reset)
 	if not compatible_promise(promise) then
 		return promise
 	end
@@ -577,7 +577,7 @@ local function track_read_promise(promise)
 
 	local tracked = promise
 
-	if state.read_promise_container and type(state.read_promise_container.cancel_on_destroy) == "function" then
+	if not settle_on_reset and state.read_promise_container and type(state.read_promise_container.cancel_on_destroy) == "function" then
 		local track_ok, tracked_promise = pcall(state.read_promise_container.cancel_on_destroy, state.read_promise_container, promise)
 
 		if track_ok and tracked_promise then
