@@ -756,6 +756,21 @@ local function scan_candidates(mod, token, minimum_rotation_boundary_ms, process
 			end
 		end
 
+		-- Owned policy and favorites have consumed the authoritative loadouts.
+		-- Storefront reads and re-quotes need only this character identity.
+		local storefront_profiles = {}
+		for _, profile in ipairs(profiles) do
+			local archetype = profile and profile.archetype
+			if profile and profile.character_id and type(archetype) == "table" then
+				storefront_profiles[#storefront_profiles + 1] = {
+					character_id = profile.character_id,
+					name = character_name(profile),
+					current_level = tonumber(profile.current_level),
+					archetype = { name = archetype_name(profile), archetype_name = archetype.archetype_name },
+				}
+			end
+		end
+
 		local candidates = {}
 		local chain = Promise.resolved()
 		local diagnostics = new_scan_diagnostics()
@@ -771,8 +786,8 @@ local function scan_candidates(mod, token, minimum_rotation_boundary_ms, process
         diagnostics.credit_failed_storefronts = 0
         diagnostics.mark_failed_storefronts = 0
 
-		for index = 1, #profiles do
-			local profile = profiles[index]
+		for index = 1, #storefront_profiles do
+			local profile = storefront_profiles[index]
 
 			if profile and profile.character_id and profile_is_enabled(mod, profile) then
 				diagnostics.enabled_profiles = diagnostics.enabled_profiles + 1
@@ -887,7 +902,7 @@ local function scan_candidates(mod, token, minimum_rotation_boundary_ms, process
 
         if StoreRoutes.enabled(mod) then
             local added_mark_keys={}
-            for _,profile47 in ipairs(profiles) do
+            for _,profile47 in ipairs(storefront_profiles) do
                 local profile=profile47 -- capture per-character identity for async callbacks
                 if profile and profile.character_id and profile_is_enabled(mod,profile) and StoreRoutes.allowed(mod,profile) then
                     local _,mark_method=store_method_for_profile(profile,'mark')
