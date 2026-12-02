@@ -1,0 +1,1 @@
+CONTROLLER|lasgun_p2_m2|charge_hard_override|PASS|route_controller=NativeLifecycle146; active_ack=true; charge_context=1; terminal=new_interrupting_action; physical_reload_preserved=true; reload_context=2; reload_raw=weapon_reload_pressed; reload_terminal=action_complete; clip=30->40; reserve=200->190; stale_primary=false; released=false; emissions=0

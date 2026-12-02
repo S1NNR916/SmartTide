@@ -786,7 +786,8 @@ local function controller_fixture(template,name,scope,archetype_name)
 end
 
 local function run_charge_case(tpl,name,scenario)
- local interrupted=scenario=='active_ray_lost' or scenario=='active_trigger_disable'
+ local manual_reload=scenario=='hard_override'
+ local interrupted=scenario=='active_ray_lost' or scenario=='active_trigger_disable' or manual_reload
  local f=controller_fixture(tpl,name,(interrupted or scenario=='resource_depletion') and 'reload_lifecycle' or nil);local rt=f:ledger();local p=assert(f.mod._ranged_lifecycle146)
  local ticks,owned=0,0;local prior=p.tick
  p.tick=function(self,...)ticks=ticks+1;local r=prior(self,...);if r then owned=owned+1 end;return r end
@@ -836,17 +837,46 @@ local function run_charge_case(tpl,name,scenario)
   local acknowledged=p.pending.charge_context143==ctx and p.pending.charge_start143==start
     and p.pending.charge_component143==f.wa
   if not acknowledged then return nil,'exact charge ACK missing before boundary' end
-  if scenario=='active_ray_lost' then f:set_ray(false) else f:set_disabled(true) end
+  local physical_reload_preserved=false
+  local before_clip,before_reserve=Ammo.current_ammo_in_clips(f.slot),f.slot.current_ammunition_reserve
+  local reload_input_t=f.now()
+  if manual_reload then
+   local _,final=f:full_tick({weapon_reload_pressed=true,weapon_reload_hold=true})
+   physical_reload_preserved=final.weapon_reload_pressed and final.weapon_reload_hold
+    and not final.action_one_pressed and not final.action_one_release
+   f:set_ray(false)
+  elseif scenario=='active_ray_lost' then f:set_ray(false) else f:set_disabled(true) end
   local quiet,settled,charge_terminal=true,false,nil
   for i=1,420 do
    local _,raw=f:full_tick({})
-   quiet=quiet and not raw.action_one_pressed and not raw.action_one_release and (i==1 or not raw.action_one_hold)
+   quiet=quiet and not raw.action_one_pressed and not raw.action_one_release and (not manual_reload and i==1 or not raw.action_one_hold)
    for _,event in ipairs(f.finished)do
     if event.context==ctx and event.start==start and event.action==route.charge_name then charge_terminal=event end
    end
    if charge_terminal and f.wa.current_action_name=='none' and not p.pending and not p.reload then settled=true;break end
   end
   local terminal_kind=charge_terminal and charge_terminal.new_kind
+  if manual_reload then
+   local admitted_reload,reload_terminal
+   for _,event in ipairs(f.started)do
+    if tpl.actions[event.action].kind==terminal_kind and event.context~=ctx and event.t==reload_input_t
+     and (event.raw=='weapon_reload_pressed' or event.raw=='weapon_reload_hold') then admitted_reload=event end
+   end
+   for _,event in ipairs(f.finished)do
+    if admitted_reload and event.context==admitted_reload.context and event.start==admitted_reload.t
+     and event.action==admitted_reload.action then reload_terminal=event end
+   end
+   local clip_after,reserve_after=Ammo.current_ammo_in_clips(f.slot),f.slot.current_ammunition_reserve
+   local paid=clip_after>before_clip and before_clip+before_reserve==clip_after+reserve_after
+   return quiet and settled and physical_reload_preserved and admitted_reload and reload_terminal
+    and reload_terminal.reason=='action_complete' and paid and not initial_receipt.released and f.shots()==0,
+    'route_controller=NativeLifecycle146; active_ack='..tostring(acknowledged)
+     ..'; charge_context='..ctx..'; terminal='..tostring(charge_terminal and charge_terminal.reason)
+     ..'; physical_reload_preserved='..tostring(physical_reload_preserved)..'; reload_context='..tostring(admitted_reload and admitted_reload.context)
+     ..'; reload_raw='..tostring(admitted_reload and admitted_reload.raw)..'; reload_terminal='..tostring(reload_terminal and reload_terminal.reason)
+     ..'; clip='..before_clip..'->'..clip_after..'; reserve='..before_reserve..'->'..reserve_after
+     ..'; stale_primary='..tostring(not quiet)..'; released='..tostring(initial_receipt.released==true)..'; emissions='..f.shots()
+  end
   return quiet and settled and (terminal_kind=='reload_state' or terminal_kind=='reload_shotgun') and f.shots()==0,
    'route_controller=NativeLifecycle146; boundary='..scenario..'; active_ack='..tostring(acknowledged)
     ..'; charge_context='..ctx..'; terminal='..tostring(charge_terminal and charge_terminal.reason)
@@ -1745,7 +1775,7 @@ local function load_template(name,entry)
   for _,key in ipairs({'ammo_template','weapon_special_class','special_action_name'})do local a=full:match('\n(weapon_template%.'..key..' = [^\n]+)');if a then suffix=suffix..'\n'..a end end
   local tweak=full:match('\n(weapon_template%.weapon_special_tweak_data = %b{})');if tweak then suffix=suffix..'\n'..tweak end
  end
- if arg[5]=='responsive_reload_lifecycle' or arg[5]=='responsive_special_sweep' or arg[5]=='charge_active_ray_lost' or arg[5]=='charge_active_trigger_disable' or arg[5]=='charge_resource_depletion' then
+ if arg[5]=='responsive_reload_lifecycle' or arg[5]=='responsive_special_sweep' or arg[5]=='charge_active_ray_lost' or arg[5]=='charge_active_trigger_disable' or arg[5]=='charge_resource_depletion' or arg[5]=='charge_hard_override' then
   local reload=full:match('(weapon_template%.reload_template = [^\r\n]+)')
   if reload then suffix=suffix..'\n'..reload end
  end

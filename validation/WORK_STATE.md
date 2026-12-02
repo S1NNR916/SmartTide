@@ -164,3 +164,8 @@
 - The production F transaction admits the pinned Adamant stance through the native ability parser and ActionHandler. The exact action spends the last charge and 50 resource units, dispatches the native stance buff and toughness recovery requests, then reaches its matching terminal and settles the coordinator.
 - The orientation callback leaves camera and equipment with the player. There is one F edge, and native admission rejects a second activation at zero resources. Engine buff and toughness application are outside the controlled dispatch boundary.
 - The stance route and two affected F/G regressions pass. Two of 56 full offline F/G routes have execution evidence. [Scoped results](evidence_b18/development_adamant_stance/TEST_SUMMARY_143.csv).
+
+## Helbore physical reload override checkpoint
+
+- Each mark has an acknowledged charge when a physical reload edge supersedes it in the native parser. The old context terminates by interruption with no release or emission. The separate reload context completes and transfers ten rounds from reserve to clip. Primary inputs stay clear after the handoff.
+- Three hard overrides and three affected charge and reload regressions pass. Thirty-seven ranged fields remain. [Scoped matrix results](evidence_b18/development_helbore_override/RANGED_SCOPE_143.csv).
