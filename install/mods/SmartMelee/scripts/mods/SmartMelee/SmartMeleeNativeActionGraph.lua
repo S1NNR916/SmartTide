@@ -110,6 +110,7 @@ return function(shared)
     local graph_attack_keys_next21={
         'light_attack','heavy_attack','light_attack_special','heavy_attack_special'
     }
+    local current_actions = {}
     local function capture_graph_next21(actions,name)
         local root=type(actions)=='table' and actions[name]
         if type(root)~='table' then return nil end
@@ -122,7 +123,9 @@ return function(shared)
             if keys[key] then return end
             keys[key]=true
             local n=witness.count
-            witness[n+1]=owner
+            -- The cache value must not strongly retain its weak action-table
+            -- key on LuaJIT. Supply the currently equipped graph at read time.
+            witness[n+1]=owner==actions and current_actions or owner
             witness[n+2]=key
             witness[n+3]=key==false and #owner or owner[key]
             witness.count=n+3
@@ -182,16 +185,18 @@ return function(shared)
         for i=1,#graph_direct_keys_next21 do link(root,graph_direct_keys_next21[i]) end
         return witness
     end
-    local function graph_live_next21(witness)
+    local function graph_live_next21(witness,actions)
         if not witness then return false end
         for i=1,witness.count,3 do
             local owner,key=witness[i],witness[i+1]
+            if owner==current_actions then owner=actions end
             local value=key==false and #owner or owner[key]
             if value~=witness[i+2] then return false end
         end
         return true
     end
     local graph_cache=setmetatable({}, {__mode='k'})
+    mod._sms.moveset_component_cache=setmetatable({}, {__mode='k'})
     function mod._sms.invalidate_native_graph146(actions)
         if type(actions) ~= 'table' then return end
         graph_cache[actions] = nil
@@ -203,7 +208,7 @@ return function(shared)
         local cache=actions and graph_cache[actions]
         local remembered=cache and cache[action_name]
         local source=actions and actions[action_name]
-        if remembered and graph_live_next21(remembered.source_watch) then
+        if remembered and graph_live_next21(remembered.source_watch,actions) then
             local copy={}
             for i,e in ipairs(remembered.edges) do
                 local edge={}
@@ -333,7 +338,7 @@ return function(shared)
         local cache=type(actions)=='table' and graph_cache[actions] or nil
         local source=cache and actions[action_name] or nil
         local entry=cache and cache[action_name] or nil
-        if entry and graph_live_next21(entry.source_watch) then
+        if entry and graph_live_next21(entry.source_watch,actions) then
             return entry.edges
         end
         local built=mod._sms.decision_edges(actions,action_name)
@@ -400,13 +405,13 @@ return function(shared)
         local max_nodes = math.max(8, tonumber(CFG.SMART_MELEE_SOLVER_MOVESET_MAX_NODES) or 40)
         local root_cache = mod._sms.moveset_component_cache[actions]
         local cached = root_cache and root_cache[action_name]
-        if cached and cached.actions==actions and cached.max_nodes==max_nodes
+        if cached and cached.max_nodes==max_nodes
             and type(cached.witnesses_next21)=='table' then
             local live=true
             -- Every visited component node can change a later continuation;
             -- checking only the root's links loses downstream combo mutations.
             for i=1,#cached.witnesses_next21 do
-                if not graph_live_next21(cached.witnesses_next21[i]) then live=false;break end
+                if not graph_live_next21(cached.witnesses_next21[i],actions) then live=false;break end
             end
             if live then return cached.entries end
             mod._sms.moveset_component_cache[actions]=nil
@@ -455,7 +460,7 @@ return function(shared)
         -- Store in the current map, never an orphaned pre-rebuild table.
         root_cache=mod._sms.moveset_component_cache[actions]
         if not root_cache then root_cache={};mod._sms.moveset_component_cache[actions]=root_cache end
-        root_cache[action_name] = {actions=actions,entries=out,
+        root_cache[action_name] = {entries=out,
             witnesses_next21=witnesses,max_nodes=max_nodes}
         return out
     end
@@ -489,6 +494,7 @@ return function(shared)
             -- change topology. Every read still validates all source fields.
             -- Keep equipment/powered and explicit-owner resets conservative.
             if not prior or prior.actions~=actions or prior.powered~=powered then
+                if prior and prior.actions~=actions then mod._sms.invalidate_native_graph146(prior.actions) end
                 mod._sms.invalidate_native_graph146(actions)
             end
             mod._smart_melee_graph_probe146 = {

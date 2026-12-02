@@ -109,7 +109,6 @@ return function(shared)
     mod._sms.feature_cache = mod._sms.feature_cache or setmetatable({}, { __mode = "k" })
     mod._sms.special_cap_cache = mod._sms.special_cap_cache or setmetatable({}, { __mode = "k" })
     mod._sms.special_effect_cache = mod._sms.special_effect_cache or setmetatable({}, { __mode = "k" })
-    mod._sms.moveset_component_cache = mod._sms.moveset_component_cache or setmetatable({}, { __mode = "k" })
     mod._sms.weapon_diag_cache = mod._sms.weapon_diag_cache or setmetatable({}, { __mode = "k" })
 
     function mod._sms.action_reach(action)

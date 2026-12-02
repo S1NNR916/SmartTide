@@ -619,7 +619,7 @@
     },
     {
       "requirement": "combat_and_shared_runtime_retention_audit",
-      "implementation": "PARTIAL_AUDIT_WEAPON_TELEMETRY_RETENTION_FIXED",
+      "implementation": "PARTIAL_AUDIT_WEAPON_TELEMETRY_AND_MELEE_GRAPH_RETENTION_FIXED",
       "acceptance": "PENDING_VALIDATION"
     },
     {
