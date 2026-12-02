@@ -1,5 +1,6 @@
 -- Source-level projection plus explicitly selected native Lua controller execution.
 -- Engine C++ effects remain outside the controlled fixture.
+local library=...
 local root,hroot,native=arg[1],arg[2],arg[3]
 local catalog=assert(loadfile(hroot..'/native_template_registry.lua'))()
 local function source(path)
@@ -99,6 +100,19 @@ local function modfile(name)return assert(loadfile(root..'/mods/SmartAiming/scri
 local cycle=modfile('SmartFireCycle');local router=modfile('SmartTriggerRouter');local responsive=modfile('ResponsiveTrigger')
 local rates=nreq('scripts/settings/equipment/weapon_handling_templates/weapon_handling_templates')
 local function str(x)if x==nil then return 'UNKNOWN' end return tostring(x):gsub('[|\r\n]',' ') end
+local function find_controller(fn,name,visited)
+ if type(fn)~='function' or visited[fn] then return end
+ visited[fn]=true
+ for i=1,100 do
+  local key,value=debug.getupvalue(fn,i)
+  if not key then break end
+  if key==name then return value end
+  if key~='_ENV' then
+   local found=find_controller(value,name,visited)
+   if found then return found end
+  end
+ end
+end
 local function damage_action(a)
  local kind=tostring(a.kind or '')
  return a.fire_configuration~=nil or a.fire_configurations~=nil or kind=='spawn_projectile' or kind=='chain_lightning'
@@ -497,7 +511,8 @@ local function controller_fixture(template,name)
    o._pay_warp_charge_cost_immediate=function(self,tt,level)started[#started].consumed_charge16=level;return Base._pay_warp_charge_cost_immediate(self,tt,level) end
   end
   o.start=function(self,settings,tt,scale,params)
-   started[#started+1]={action=an,t=tt,raw=params.used_input,context=wa.action_context_id,charge_at_transition16=charge.charge_level}
+   started[#started+1]={action=an,t=tt,raw=params.used_input,context=wa.action_context_id,
+    previous=wa.previous_action_name,transition=wa.transition_type,charge_at_transition16=charge.charge_level}
    if blast_scope and a.kind=='overload_charge_position_finder' then BlastCharge.start(self,settings,tt,scale,params)
    elseif blast_scope and a.kind=='trigger_explosion' then ExplosionAction.start(self,settings,tt,scale,params);shot_requests=shot_requests+1;observe_damage_action(an,a,nil)
    elseif lightning_scope and a.kind=='chain_lightning' then Lightning.start(self,settings,tt,scale,params)
@@ -618,6 +633,8 @@ local function controller_fixture(template,name)
   step(result);if #started>before_count and result.action_one_pressed then started[#started].charge_at_legal_fire_request17=before_charge end;return owned,result
  end
  local f={template=template,wa=wa,slot=slot,charge=charge,shot=shot,handler=handler,ext=ext,parser=parser,lifecycle=lifecycle,step=step,tick=tick,started=started,finished=finished,shared=shared,cache_value=cache_value,now=function()return t end,shots=function()return shot_requests end,Ammo=Ammo,keys=keys,player=player,target=target,alt=alt,mod=mod,service=service,warp=components.warp_charge}
+ function f:registered_tick(phys,callback)return tick(phys,function(c)return callback(handler,c,service,1)end)end
+ function f:controller()return assert(find_controller(shared._inject_fire,name:match('^forcestaff_') and 'staff69' or 'plasma114',{}))end
  function f:targeting_observations()return targeting_reads,components.action_module_target_finder.target_unit_1 end
  function f:chain_observations()return chain_stats end
  function f:blast_observations()return blast_observations end
@@ -946,11 +963,7 @@ local function run_specialized_case(tpl,name,scenario)
    ..'; clip=4->'..ammo()..'; reserve=9->'..f.slot.current_ammunition_reserve..'; heat=.1->'..f.slot.overheat_current_percentage
    ..'; terminal='..tostring(terminal and terminal.reason)..'; emissions='..f.shots()
  end
- local function find(f,n,seen)
-  if type(f)~='function' or seen[f] then return end;seen[f]=true
-  for i=1,100 do local k,v=debug.getupvalue(f,i);if not k then break end;if k==n then return v end;if k~='_ENV' then local x=find(v,n,seen);if x then return x end end end
- end
- local ctrl=find(f.shared._inject_fire,mode=='staff' and 'staff69' or 'plasma114',{})
+ local ctrl=f:controller()
  assert(ctrl,"missing actual controller")
  if mode=='plasma' and scenario=='mode_transition' then
   local function event(events,action)
@@ -1380,7 +1393,7 @@ local function run_specialized_case(tpl,name,scenario)
   if forecast16 then print('NATIVE_FORECAST_CALLS16',f.forecast_hp16,table.concat(f.forecast16 or {},','),'selected',tostring(selected_goal)) end
   if not executed or not charge_start then
    -- Observe the real decision for the historical physical-RMB scenario.
-   local decide=find(tick,'decision',{});local origin,forward=f.shared._hook_camera()
+   local decide=find_controller(tick,'decision',{});local origin,forward=f.shared._hook_camera()
    local observed=decide and decide(f.player,f.player,model,f.mod._target,origin,forward,false,f.ext,tpl,f.wa,f.warp.current_percentage) or {}
    local manual_detail='; manual_policy_use='..tostring(observed.use)..'; manual_policy_reason='..tostring(observed.reason)..'; manual_policy_goal='..tostring(observed.fraction)..'; manual_peril='..tostring(f.warp.current_percentage)
    if scenario=='charged_manual_owner' then
@@ -1499,7 +1512,7 @@ local function run_specialized_case(tpl,name,scenario)
  local own_ok=scenario=='manual_existing' and inputs==0 and ack==0 or scenario~='manual_existing' and inputs==1 and ack==1
  return primary_ok and (scenario=='manual_existing' or owned>0) and (not rt or (rt.stats.starts or 0)==0) and first~=nil and own_ok and f.shots()==1 and f.wa.current_action_name=='none' and (mode=='plasma' and f.slot.overheat_current_percentage>.1 or mode=='staff' and f.warp.current_percentage>.1),'route_controller='..(mode=='staff' and 'SmartStaffController' or 'SmartPlasmaController')..'; route_owned='..owned..'; responsive_starts='..tostring(rt and rt.stats.starts or 0)..'; slot=slot_secondary; mode='..mode..'; shots='..f.shots()..'; heat='..f.slot.overheat_current_percentage..'; peril='..f.warp.current_percentage..'; ammo='..f.Ammo.current_ammo_in_clips(f.slot)..'; terminal='..f.wa.current_action_name..'; inputs='..inputs..'; ack='..ack..'; trace='..table.concat(trace,',')..'; native_shot_identities='..f:observed_identities()
 end
-local function run(name,entry)
+local function load_template(name,entry)
  if forecast16 then forecast_templates16() end
  local full=source(entry.source);local stop=assert(full:find('weapon_template.anim_state_machine_3p',1,true),'no native animation marker')
  local suffix='';local stats=full:find('\nweapon_template.base_stats = {',1,true)
@@ -1526,6 +1539,10 @@ local function run(name,entry)
   local ds=nreq('scripts/settings/damage/damage_settings')
   assert(load(block,'@native overheat_configuration','t',setmetatable({weapon_template=template,DamageProfileTemplates=deps['scripts/settings/damage/damage_profile_templates'],damage_types=ds.damage_types,BuffSettings=deps['scripts/settings/buff/buff_settings'],ExplosionTemplates=deps['scripts/settings/damage/explosion_templates']},{__index=_G})))()
  end
+ return template
+end
+local function run(name,entry)
+ local template=load_template(name,entry)
  if arg[5] then
   local scenario=arg[5];local fn=scenario:match('^charge_') and run_charge_case or scenario:match('^responsive_') and run_responsive_case or scenario:match('^specialized_') and run_specialized_case
   assert(fn,'unknown controller scenario')
@@ -1569,6 +1586,9 @@ local function run(name,entry)
   end
  end
  return 'actions='..#actions..'; configurations='..count..'; classified='..classified
+end
+if library=='library' then
+ return {fixture=function(name)return controller_fixture(load_template(name,assert(catalog[name])),name)end}
 end
 local names={};for name,e in pairs(catalog)do if e.classification=='PLAYER_RANGED' or (e.classification=='UNKNOWN' and (name=='missile_launcher' or name=='needlepistol_p1_m3'))then names[#names+1]=name end end;table.sort(names)
 for _,name in ipairs(names) do if not arg[4] or arg[4]==name then

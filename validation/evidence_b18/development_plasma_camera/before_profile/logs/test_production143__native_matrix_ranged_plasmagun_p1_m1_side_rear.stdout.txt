@@ -1,0 +1,1 @@
+native_matrix_ranged_plasmagun_p1_m1_side_rear|NOT_VERIFIED|angle=90; camera transaction incomplete; front=nil; action=nil; ack=nil; terminal=nil; shots=0; template=plasmagun_p1_m1; angle_error=90.0; rays=720; queries=0; rear=nil; rear_reason=native-action-unavailable; profile=nil:false:unknown:unknown:hip:1; scans=240

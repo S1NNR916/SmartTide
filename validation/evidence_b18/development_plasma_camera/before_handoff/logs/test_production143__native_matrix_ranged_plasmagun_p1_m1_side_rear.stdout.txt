@@ -1,0 +1,1 @@
+native_matrix_ranged_plasmagun_p1_m1_side_rear|NOT_VERIFIED|angle=90; native Plasma charge before validated camera front; action=action_charge_direct; angle=0.0; handoff=OWNED_REAR_CONTINUATION

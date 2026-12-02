@@ -822,6 +822,27 @@ return function(shared)
         if charge_route146 then
             action=charge_route146.shot;name=charge_route146.shot_name;reason='native-charge-release-graph'
         end
+        -- Plasma's quick shot follows the native fully-charged state. Its
+        -- ordinary parser root is the charge, so the shot has no direct
+        -- primary input for the standard profile resolver.
+        if not action and native_input146 and out.template_name:match('^plasmagun_') then
+            local root=wt.actions.action_charge_direct
+            local shot=wt.actions.action_shoot
+            local states=root and root.running_action_state_to_action_input
+            local ready=states and states.fully_charged
+            local chain=ready and root.allowed_chain_actions and root.allowed_chain_actions[ready.input_name]
+            local raw=root and native_input146.primary_raw(wt,root.start_input)
+            if shot and shot.kind=='shoot_hit_scan' and shot.use_charge==true and root
+                and root.kind=='overload_charge' and raw=='action_one_pressed'
+                and chain and chain.action_name=='action_shoot' then
+                local active=wa.current_action_name=='action_charge_direct'
+                if wa.current_action_name=='none' then
+                    local legal,resolved=validator146(root.start_input,raw,'action_charge_direct')
+                    active=legal==true and (not resolved or resolved=='action_charge_direct')
+                end
+                if active then action=shot;name='action_shoot';reason='native-plasma-quick-charge-graph' end
+            end
+        end
         -- HOTFIX68: resolve each staff's native secondary action only while
         -- charging/channeling; ordinary idle and LMB keep their own profile.
         local secondary_name=STAFF_SECONDARY_ACTIONS[out.template_name] and STAFF_SECONDARY_ACTIONS[out.template_name][wa.current_action_name]

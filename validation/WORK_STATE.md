@@ -207,3 +207,10 @@
 - After one shot, native idle retains a finite prior start timestamp. The next ammo-gated shot emitted but lost its receipt on the special-mode transition. The existing ResponsiveTrigger branch now corroborates the exact component, new context, later start and matching raw input before honoring the mode change.
 - The camera case changes to a second live target, settles two independent native contexts and verifies the ammo-selected shell in each. Clip progression is 30 to 28 to 26. The pre-fix trace and its separate harness identity are retained.
 - One ranged field and its corresponding canonical scenario resolve. Eight affected regressions and four smoke cases pass. The 942-file Lua syntax check reports zero errors. [Before, after and regression results](evidence_b18/development_shotgun_camera/).
+
+## Plasma quick-charge camera and Gauntlet permission correction
+
+- The Plasma quick shot follows its native fully-charged transition and has no direct primary parser root. Its camera profile now follows the exact legal input and pinned charge destination. The shared alignment check requires the existing verified front handoff for a rear target, including when the specialized controller reads the current center ray first.
+- Both marks complete the 90- and 180-degree routes and the independent target switch. Each charge and shot has its own native context. Each emitted shot is acknowledged and spends three rounds. Four ranged fields and four canonical scenarios resolve.
+- The Gauntlet camera fixture now exposes the same physical RMB state to the orientation reader and the native parser. Its front target switch passes under physically held ADS. Its 90- and 180-degree probes correctly deny rear steering and emit no offensive input. The prior rear PASS is superseded and the full automatic side/rear route remains NOT_VERIFIED.
+- Twelve affected regressions and four smoke cases pass. The 942-file Lua syntax check reports zero errors. Eighteen ranged fields and fourteen canonical scenarios remain. [Scoped camera and input evidence](evidence_b18/development_plasma_camera/).
