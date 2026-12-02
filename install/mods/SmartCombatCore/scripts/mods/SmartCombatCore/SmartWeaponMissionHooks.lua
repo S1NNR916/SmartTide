@@ -92,7 +92,7 @@ function M.install(core,hook_owner)
     local recent_profiles={}
     local active_attack,active_emission=nil,nil
     local shells=setmetatable({},{__mode='k'})
-    local inv_cache,known_names,unit_cache={}, {},nil
+    local inv_cache,known_names,unit_cache={}, setmetatable({},{__mode='k'}),nil
     local weapon_cache=setmetatable({},{__mode="k"})
     local info_cache=setmetatable({},{__mode="k"})
     local function info(u)
@@ -142,7 +142,8 @@ function M.install(core,hook_owner)
             item_level=item.item_level,base_stats=item.base_stats,traits=item.traits,perks=item.perks}
         -- Export only a fingerprint of inventory metadata; no account/player identifiers.
         local sig=hash(canonical(details));local gear=item.gear_id or item.id
-        local gref=gear and hash(tostring(gear)) or hash(tostring(w.weapon_unit or w))
+        local gear_identity=gear and tostring(gear) or nil
+        local gref=gear_identity and hash(gear_identity) or hash(tostring(w.weapon_unit or w))
         local build=build_meta()
         local key=slot..'|'..name..'|'..gref..'|'..sig..'|'..build.talent_signature..'|'..tostring(build.archetype)
         if not api.weapons[key] then
@@ -150,10 +151,9 @@ function M.install(core,hook_owner)
                 template=name,item_name=str(item.name),gear_ref=gref,gear_ref_quality=gear and 'native-id-hash' or 'session-object-hash',
                 configuration_signature=sig,build=build,rarity=finite(item.rarity) and item.rarity or nil}
             if not metrics:register(meta) then return nil end
-            api.weapons[key]={meta=meta,item=item,template=template,slot=slot}
-            local ps={};profiles(template.actions,ps)
-            api.weapons[key].profiles=ps
-            known_names[item]=key
+            -- Telemetry needs the identity for matching, never the full item
+            -- snapshot or a copy of the complete template's profile list.
+            api.weapons[key]={meta=meta,gear_identity=gear_identity,slot=slot}
         end
         weapon_cache[w]={key=key,item=w.item,template=w.weapon_template,at=clock()}
         known_names[item]=key
@@ -221,10 +221,10 @@ function M.install(core,hook_owner)
         if not item then return nil end
         if known_names[item] then return known_names[item] end
         local id=item.gear_id or item.id
+        local identity=id and tostring(id) or nil
         local found
         for k,w in pairs(api.weapons) do
-            local other=w.item.gear_id or w.item.id
-            if (not slot or w.slot==slot) and id and other and tostring(id)==tostring(other) then
+            if (not slot or w.slot==slot) and identity and identity==w.gear_identity then
                 if found and found~=k then return nil end;found=k
             end
         end
@@ -323,7 +323,7 @@ function M.install(core,hook_owner)
         meta.id=stream:next_id();meta.started_utc=os and os.date and os.date('!%Y-%m-%dT%H:%M:%SZ') or 'unknown'
         metrics:begin(meta,clock())
         if feedback22 then feedback22:begin(meta) end
-        self.weapons={};known_names={};inv_cache={};recent_profiles={};contacts=setmetatable({},{__mode='k'});actions=setmetatable({},{__mode='k'});weapon_cache=setmetatable({},{__mode='k'});info_cache=setmetatable({},{__mode='k'})
+        self.weapons={};known_names=setmetatable({},{__mode='k'});inv_cache={};recent_profiles={};contacts=setmetatable({},{__mode='k'});actions=setmetatable({},{__mode='k'});weapon_cache=setmetatable({},{__mode='k'});info_cache=setmetatable({},{__mode='k'})
         self.pending_reports={};shells=setmetatable({},{__mode='k'});next_inventory=0;next_tick=0;next_metadata=0
         refresh_inventory(true)
         core:info('SMARTWEAPON21 BEGIN mission=%s map=%s mode=%s difficulty=%s resistance=%s circumstance=%s havoc=%s evidence=NATIVE_INITIAL_SNAPSHOT',
@@ -351,7 +351,7 @@ function M.install(core,hook_owner)
         core:info('SMARTWEAPON21 MEASURED mission=%s weapons=%d damage=%.1f attributed=%.1f unknown=%.1f',r.mission.id,#r.weapons,
             r.coverage.all_local_damage,r.coverage.attributed_damage,r.unattributed.reported_damage)
         self.pending_reports={};actions=setmetatable({},{__mode='k'});contacts=setmetatable({},{__mode='k'});recent_profiles={}
-        active_attack=nil;active_emission=nil;api.weapons={};weapon_cache=setmetatable({},{__mode='k'});known_names={};info_cache=setmetatable({},{__mode='k'})
+        active_attack=nil;active_emission=nil;api.weapons={};weapon_cache=setmetatable({},{__mode='k'});known_names=setmetatable({},{__mode='k'});info_cache=setmetatable({},{__mode='k'})
     end
     local function hook(name,method,fn,safe)
         local h=safe and hook_owner.hook_safe or hook_owner.hook

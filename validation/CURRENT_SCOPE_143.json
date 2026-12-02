@@ -563,7 +563,7 @@
     },
     {
       "requirement": "combat_and_shared_runtime_retention_audit",
-      "implementation": "PENDING_INSPECTION",
+      "implementation": "PARTIAL_AUDIT_WEAPON_TELEMETRY_RETENTION_FIXED",
       "acceptance": "PENDING_VALIDATION"
     },
     {
