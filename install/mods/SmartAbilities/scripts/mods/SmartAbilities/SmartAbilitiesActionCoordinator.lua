@@ -3311,7 +3311,8 @@ function M.install(mod, h)
             local keep,why=Claw142.observe(v,now,ws,native_now_next21())
             if not keep then claw142_release(why,now) end
         end
-        if not option("smart_abilities_enabled", true) then mod._sa_context_lost(); return false end
+        local abilities_enabled=option("smart_abilities_enabled",true)
+        if not abilities_enabled and not mod._sa_tx then mod._sa_context_lost();return false end
         if not ({ veteran=true, zealot=true, psyker=true, ogryn=true, adamant=true, broker=true, cryptic=true })[ctx.archetype] then
             mod._sa_context_lost(); return false
         end
@@ -3411,10 +3412,20 @@ function M.install(mod, h)
             end
             return false
         end
-        if tx and option(tx.def.setting, true) == false then finish(tx, { why = "setting-off", restore = tx.def.throwable }, now); return false end
-        if tx and tx.penance_id and not active_penance(tx.penance_id) then
-            finish(tx, { why = "smart-penance-disabled-or-completed", restore = tx.def.throwable }, now)
-            return false
+        if tx then
+            local why
+            if not abilities_enabled or option(tx.def.setting,true)==false then
+                why="setting-off"
+            elseif tx.penance_id and not active_penance(tx.penance_id) then
+                why="smart-penance-disabled-or-completed"
+            end
+            if why then
+                local out={why=why,restore=abilities_enabled and tx.def.throwable,completed=false}
+                local retained=grenade_cancel25(tx,out,s,ctx,ws,cache,lookup,index,now,attack,block)
+                if retained~=nil then return retained end
+                finish(tx,out,now)
+                return false
+            end
         end
         local pw
         if not tx then
