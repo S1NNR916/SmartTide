@@ -381,12 +381,14 @@ local function stage_publish(st,key,text,section,confirmed_unknown)
     if section and st.last_section==section and st.last_key==section..":evac" and key==section then return end
     if stage_send(text) then
         st.last_key=key; st.last_section=section
+        st.chat_retry_at=nil; st.chat_retries=nil
         local i,n=string.match(key,"^ordinal:(%d+)/(%d+)$")
-        if i then st.last_ordinal=tonumber(i) end
         pcall(stage_trace,st,"LOCAL_STAGE_PUBLISHED",{stage=i or U,total=n or string.match(key,"^ordinal_unknown:(%d+)$") or U,receipt="LOCAL_CHAT_INSERTED"})
+    elseif (st.chat_retries or 0)<4 then
+        st.chat_retries=(st.chat_retries or 0)+1
+        st.chat_retry_at=clock+1
     end
-    -- If UI is not ready, the next existing snapshot or chat creation event
-    -- recomputes from current native data. No stale message queue, no polling.
+    -- Retries resolve the current native snapshot. No queued chat messages.
 end
 local function stage_prepare(state,mode,label)
     local st=stage_session
@@ -471,6 +473,7 @@ local function stage_observe_objective(s,sys,o,row)
     local group=stage_coop_group(sys,o,name); if group==nil then return end
     local definition=call(sys,"objective_definition",name)
     if name==U or not definition or field(definition,"objective_category")~="default" then s.conflict=true; return end
+    if s.numbered and field(s.numbered.optional,name)==true then return end
     if s.main_set[name]==nil then s.main_set[name]=group; s.main_count=s.main_count+1
     elseif s.main_set[name]~=group then s.conflict=true end
     if s.reviewed then
@@ -490,7 +493,7 @@ local function stage_observe_objective(s,sys,o,row)
         if index and index>=1 and index<=s.numbered.total_stages then
             if documented and field(s.numbered.headers,name)~=field(definition,"header") then s.number_unmapped=true
             elseif s.stage_index and s.stage_index~=index then s.number_conflict=true else s.stage_index=index end
-        elseif field(s.numbered.optional,name)~=true then s.number_unmapped=true end
+        else s.number_unmapped=true end
         -- A native end_event may be an early repair event. In a documented route,
         -- the reviewed objective membership, not generic event/escape audio, decides ordinal.
         if documented then return end
@@ -546,16 +549,26 @@ local function stage_resolve(s,available)
         local key,text
         local numbered=s.numbered
         if (numbered or s.reviewed) and available and s.main_count==0 then
-            st.empty_since133=st.empty_since133 or clock
+            if not st.empty_since133 then
+                st.empty_since133=clock
+                if not st.last_key and not st.last_ordinal then st.empty_check_at=clock+5 end
+            end
             -- Empty at hotjoin and between sub-objectives is not a new stage.
             -- Existing snapshots provide the bounded initial unknown fallback.
+            if numbered and st.last_ordinal then
+                stage_publish(st,st.confirmed_ordinal_key,st.confirmed_ordinal_text)
+                return
+            end
             if st.last_key or clock-st.empty_since133<5 then return end
-        elseif s.main_count>0 then st.empty_since133=nil end
+        elseif s.main_count>0 then st.empty_since133=nil; st.empty_check_at=nil end
         if numbered and st.last_ordinal then
             -- A visible overlap can contain two native objectives until the
             -- previous one is removed. Re-resolve on that native event.
-            if s.number_conflict or s.conflict or s.stage_index and s.stage_index<st.last_ordinal then return end
-            if s.number_unmapped and s.stage_index==st.last_ordinal then return end
+            if s.number_conflict or s.conflict or s.stage_index and s.stage_index<st.last_ordinal
+                or s.number_unmapped and s.stage_index==st.last_ordinal then
+                if available then stage_publish(st,st.confirmed_ordinal_key,st.confirmed_ordinal_text) end
+                return
+            end
         end
         if available and not s.conflict and numbered and not s.number_conflict and not s.number_unmapped and s.stage_index then
             local info=field(numbered.stages,s.stage_index)
@@ -563,6 +576,8 @@ local function stage_resolve(s,available)
                 key="ordinal:"..s.stage_index.."/"..numbered.total_stages
                 local name=field(info,"name")
                 text="Etap misji: "..s.stage_index.."/"..numbered.total_stages..(type(name)=="string" and name~="" and " - "..name or "")
+                st.last_ordinal=s.stage_index
+                st.confirmed_ordinal_key=key; st.confirmed_ordinal_text=text
             end
         end
         if s.reviewed and available and s.main_count>0 then
@@ -653,6 +668,7 @@ local function stage_trace_after(method,tx)
         if route and route.level==field(template,"level") and route.by_objective[tx.name]==tx.st.last_ordinal
             and (not route.headers or route.headers[tx.name]==meta.header) then
             tx.st.last_ordinal=nil
+            tx.st.confirmed_ordinal_key=nil; tx.st.confirmed_ordinal_text=nil
         end
     end
     if event and not meta then
@@ -991,8 +1007,12 @@ function mod.update(dt)
             protected("PERIODIC",snapshot,"PERIODIC",false)
         end
     end
-    if stage_session and stage_session.dirty then
-        stage_session.dirty=false
+    local stage=stage_session
+    if stage and (stage.dirty or clock>=(stage.empty_check_at or math.huge)
+        or clock>=(stage.chat_retry_at or math.huge)) then
+        stage.dirty=false
+        if stage.empty_check_at and clock>=stage.empty_check_at then stage.empty_check_at=nil end
+        if stage.chat_retry_at and clock>=stage.chat_retry_at then stage.chat_retry_at=nil end
         protected("MISSION_STAGE",function()
             local state,mode,activity=classify_local()
             if activity=="mission" then observe_objectives(state,mode,"STAGE_CHANGE",false,true) end
