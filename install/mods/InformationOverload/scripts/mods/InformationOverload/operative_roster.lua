@@ -5,6 +5,7 @@ local DisplayName=mod and mod.io_dofile and mod:io_dofile("InformationOverload/s
 function O.sample(tracker,players,local_unit,social)
     local m=tracker.mission;if not m then return end
     m.context.operative_roster=m.context.operative_roster or {};local roster=m.context.operative_roster
+    local mortis_owner=m.context.mode=="mortis"and tostring(m.context.character)or nil
     local initial=not m.roster_initialized;local present={};local local_present=false
     for _,player in pairs(players or {}) do
         if type(player.is_human_controlled)=="function" and player:is_human_controlled() then
@@ -15,9 +16,10 @@ function O.sample(tracker,players,local_unit,social)
                 local row=roster[id] or {late_join=not initial};roster[id]=row
                 if profile then local a=profile.archetype;row.name=profile.name or row.name;row.class=type(a)=="table" and a.name or a or row.class;row.level=tonumber(profile.current_level)or row.level end
                 if type(player.account_id)=="function" then local value=player:account_id();if value then row.account_id=tostring(value) end end
-                if player.player_unit~=nil and player.player_unit==local_unit then local_present=true end
+                local own=id==mortis_owner or player.player_unit~=nil and player.player_unit==local_unit
+                if own then local_present=true end
                 if social then row.steam_id=social.steam_identity and social.steam_identity(player)or row.steam_id;row.steam_name=social.steam_name(player)or row.steam_name;row.friend_name=social.friend_name(player)or row.friend_name end
-                row.personal=player.player_unit~=nil and player.player_unit==local_unit or row.personal==true;row.present=true;row.left=false
+                row.personal=own or row.personal==true;row.present=true;row.left=false
                 if row.personal then row.late_join=not m.full end
             end
         end

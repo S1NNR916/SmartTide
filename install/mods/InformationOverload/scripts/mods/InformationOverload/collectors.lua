@@ -87,6 +87,7 @@ return function(mod, api)
         if not c then return end
         Mission:observe_context(c)
         local m=api.tracker().mission
+        if c.mode=="mortis"and not m then return end
         if m then
             if c.private_game==true then m.context.private_game=true elseif m.context.private_game==nil then m.context.private_game=c.private_game end
             m.context.mission_instance=m.context.mission_instance or c.mission_instance
@@ -170,7 +171,7 @@ return function(mod, api)
         grimoire = true, daemonhost_corruption = true, toxic_gas = true, damage_volume = true}
     local function report(profile, target, attacker, weakspot, damage, result, attack_type, measurement)
         if not api.enabled() then return end
-        local own=local_unit();if target~=own and attacker~=own then return end
+        local own=local_unit();if not own or target~=own and attacker~=own then return end
         local c = live_context()
         if not c then return end
         if target == local_unit() then
@@ -230,14 +231,14 @@ local EnemyCatalog=mod:io_dofile("InformationOverload/scripts/mods/InformationOv
         local measurement;if collect_team_damage then measurement=collect_team_damage(profile,target,attacker,weakspot,damage,result,attack_type,efficiency,critical)end
         if hyper_report then hyper_report(profile,target,attacker,result,attack_type,critical,measurement)end
         if haymaker_report and Haymaker.signature(profile,result,attack_type)then haymaker_report(profile,target,attacker,result,attack_type,measurement)end
-        if api.enabled()and attacker==local_unit()and is_enemy(target)and type(damage)=="number"and damage>=0 then
+        if api.enabled()and attacker and attacker==local_unit()and is_enemy(target)and type(damage)=="number"and damage>=0 then
             local data,t=timeline()
             if data then
                 local b=breed(target);local armour=Armor.armor_type(target,b,nil,attack_type)
                 Timeline.hit(data,t,{damage=damage,useful=measurement and measurement.useful,profile=profile and profile.name,attack_type=attack_type,result=result,weakspot=weakspot,critical=critical,shield=armour=="void_shield"})
             end
         end
-        if api.enabled()and attacker==local_unit()and not target and type(damage)=="number"and damage>=0 then
+        if api.enabled()and attacker and attacker==local_unit()and not target and type(damage)=="number"and damage>=0 then
             local data=timeline();if data then local coverage=data.segments[#data.segments].coverage;coverage.unresolved_target_reports=(coverage.unresolved_target_reports or 0)+1 end
         end
         dps_report(profile,target,attacker,damage,result,attack_type,measurement)
@@ -364,8 +365,8 @@ local EnemyCatalog=mod:io_dofile("InformationOverload/scripts/mods/InformationOv
             Mission:play_cutscene(system,name,client_channel_id)
         end)
     end)
-    mod:hook_safe("GameModeManager", "_set_end_conditions_met", function(_, outcome)
-        invoke(function()Mission:end_conditions(outcome)end)
+    mod:hook_safe("GameModeManager", "_set_end_conditions_met", function(manager, outcome)
+        invoke(function()Mission:end_conditions(outcome,manager)end)
     end)
     mod:hook_safe("EndPlayerView","on_enter",function()
         invoke(function()Mission:end_screen()end)
@@ -392,6 +393,7 @@ local EnemyCatalog=mod:io_dofile("InformationOverload/scripts/mods/InformationOv
     function C:tracked_seconds()
         local m=api.tracker().mission
         if not m or m.context.difficulty=="psykhanium"then return end
+        if m.context.mode=="mortis"then return api.mortis.tracked(m,C.clock)end
         if m.tracked_from==nil then m.tracked_from=mission_time()end;if not m.tracked_from then return end
         local marks=m.completion_markers or NO_MARKS;local boss=mod.io_display_options and (mod.io_display_options()or NO_MARKS).boss_map_timing;local stop=boss and marks.boss_death or marks.victory_request or marks.victory_transition or marks.outro_start
         local now=stop or mission_time();return now and math.max(0,now-m.tracked_from)

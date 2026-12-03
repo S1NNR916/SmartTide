@@ -6,4 +6,16 @@ B18-4 is a development candidate on `smartfamily-143-b18`. The pinned B17 accept
 - `validation/` contains the canonical harness, requirement inventory and saved evidence.
 - `native_source/Darktide-Source-Code-1.13.4/` is the pinned immutable native reference.
 
+## Private B18 install with Simple Assets
+
+Information Overload 1.1.2 CUSTOM_LOCAL_MORTIS REV2 and its local Havoc gallery live in `install/mods/InformationOverload/`. For a private install, assemble the complete tree with the supplied Simple Assets 2.0.1 archive from deluxghost:
+
+```sh
+python3 validation/assemble_local18.py \
+  --simple-assets-zip '/path/to/SimpleAssets 1008 2.0.1 2026-10-25T21-18Z iYOupY3CK.zip' \
+  --out .local/b18-local/install
+```
+
+Use a fresh destination for each assembled checkpoint. The assembly checks the archive SHA-256 `c8187626c421737d30575786220b7e0874fafd7e0052bfdeb91ed6827279dae2`, copies all 40 official files into `mods/SimpleAssets/`, and inserts the load-order entry before `InformationOverload`. The assembled tree has 53 active mods, 55 mod directories including base and DMF, and 973 Lua files. Git tracks the 52-mod source tree and the dependency pin. Keep the official archive and local assembly private. The tracked checkout uses the native gallery image fallback when Simple Assets is unavailable.
+
 The final runner records paired offline evidence and additional native observations for the exact candidate. Successful final acceptance is required for delivery archives. [Development policy](AGENTS.md) · [Current checkpoint](validation/WORK_STATE.md) · [Offline runner](validation/RUN_OFFLINE.md) · [Evidence status](validation/STATUS.md)

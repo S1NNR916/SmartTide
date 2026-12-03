@@ -12,8 +12,8 @@ function D.hit(s,t,total,useful,category)
 end
 function D.lines(s,format)
  format=format or function(n)return string.format("%.1f",n)end
- if not s or not s.first then return {PL["Total DPS: —"],PL["Useful DPS: —"]}end
- local duration=s.last-s.first;local total=duration>0 and format(s.total/duration)or "—";local useful=duration>0 and not s.useful_unavailable and format(s.useful/duration)or "—"
+ if not s or not s.first then return {PL["Total DPS: -"],PL["Useful DPS: -"]}end
+ local duration=s.last-s.first;local total=duration>0 and format(s.total/duration)or "-";local useful=duration>0 and not s.useful_unavailable and format(s.useful/duration)or "-"
  local overkill=s.useful_unavailable and PL["Not recorded"] or string.format("%.1f%%",s.total>0 and 100*(s.total-s.useful)/s.total or 0);return {PL["Total DPS: "]..total.." ("..overkill..PL[" Overkill)"],PL["Useful DPS: "]..useful,s.finalized and PL["Measurement Finished"] or PL["Measurement Active"]}
 end
 return D

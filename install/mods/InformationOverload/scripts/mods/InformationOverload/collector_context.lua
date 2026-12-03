@@ -69,6 +69,7 @@ return function(mod,api,C,WeaponTemplate,Loadouts,SocialNames,BossIdentity,cryst
     local function observe_context(action, category, template)
         if not api.enabled() then return end
         local unit = local_unit()
+        if not unit and not action then return api.passive_context()end
         if not unit or (action and action._player_unit ~= unit) then return end
         local data = extension(unit, "unit_data_system")
         if data and data.is_resimulating then return end

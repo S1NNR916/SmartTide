@@ -11,7 +11,7 @@ local H=mod:io_dofile(base.."history_presentation")
 local C,rgba,DASH=D.c,D.rgba,Overview.dash
 local K={dash=DASH,class_names=Overview.class_names}
 K.c={bar=rgba(112,128,101),bar_h=rgba(142,160,128),win=rgba(221,183,99),loss=rgba(205,120,96),mate1=rgba(84,96,78),mate2=rgba(62,72,58),
- k1=rgba(74,163,107),k2=rgba(74,140,196),k3=rgba(184,134,42),k4=rgba(168,116,208),k5=rgba(208,100,78),down=rgba(224,164,143),death=rgba(196,88,63),
+ k1=rgba(118,140,112),k2=rgba(100,126,148),k3=rgba(160,138,94),k4=rgba(136,120,156),k5=rgba(164,108,96),untyped=rgba(92,92,90),down=rgba(224,164,143),death=rgba(196,88,63),
  grid=rgba(169,191,153,.11),band=rgba(169,191,153,.035),ref=rgba(216,229,207,.5),track=rgba(169,191,153,.1),blue=rgba(74,136,207),amber=rgba(185,138,46),
  meter=rgba(150,166,136),surf=rgba(10,14,10),head=rgba(13,17,13)}
 K.ARM={{"unarmored",PL["Unarmoured"]},{"armored",PL["Flak"]},{"berserker",PL["Maniac"]},{"super_armor",PL["Carapace"]},{"resistant",PL["Unyielding"]},{"disgustingly_resilient",PL["Infested"]}}
@@ -111,7 +111,7 @@ function K.seg(view,cv,xr,y,list,cur,pick)
 end
 function K.dd(view,cv,popup,id,x,y,w,label,value,options,pick,gold)
  local open=view.dd==id
- view:_ctl(cv,"base",x,y,w,34,function()view.dd=not open and id or nil end,{open=open})
+ local _,wh=view:_ctl(cv,"base",x,y,w,34,function()view.dd=not open and id or nil end,{open=open});if view._wheel then view:_wheel(wh,options,pick)end
  local lw=view:_w(label,16);cv:text(label,x+12,y,lw+4,34,16,C.label);cv:pick(value,value,x+20+lw,y,w-lw-56,gold)
  cv:chevron(x+w-24,y+13,"down",10,C.value)
  if not open then return end

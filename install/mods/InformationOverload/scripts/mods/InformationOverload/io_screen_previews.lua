@@ -180,7 +180,7 @@ function DRAW.board()
  for i,d in ipairs({{PL["Reaper"],3,260},{PL["Dreg Gunner"],2,173},{PL["Scab Shooter"],1,87},{PL["Poxburster"],1,87}})do local y=868+(i-1)*28
   btext(d[1],1478,y,3.5,B_WHITE,"start");brect(1640,y-12,d[3],8,i<4 and B_BAR or nil,i==4 and B_BAR or nil);btext(tostring(d[2]),1935,y,3.5,B_WHITE,"end")end
  brect(1455,985,503,115,rgba(0,0,0),B_RULE);btext(PL["Won Here With"],1478,1016,3.5,B_GREY,"start")
- for i,w in ipairs({{"Kassia",PL["Zealot"],"3–0"},{"SandSnake",PL["Veteran"],"2–1"}})do local y=1048+(i-1)*30
+ for i,w in ipairs({{"Kassia",PL["Zealot"],"3-0"},{"SandSnake",PL["Veteran"],"2-1"}})do local y=1048+(i-1)*30
   btext(w[1],1478,y,3.5,B_WHITE,"start");btext(w[2],1640,y,3.5,B_GREY,"start");btext(w[3],1935,y,3.5,B_WHITE,"end")end
 end
 -- Squad Cards with Extra Stats, laid out as scoreboard_draw's own, their 950 by 486 shrunk into the picture, with example figures; each row's top
@@ -243,9 +243,9 @@ function DRAW.endscreen()
   text(e[1],30,y,9,VALUE);rect(76,y-5,150,4,FAINT);rect(76,y-6,e[3],6,LABEL);rect(76+e[4],y-9,2,10,VALUE);text(e[2],252,y,10,VALUE,"end")end
  text(PL["Most Killed"],348,220,8,LABEL,"end");text(PL["Poxwalker 155"],348,233,10,VALUE,"end")
 end
--- Havoc: I/O's Havoc screen as it stands in game (15 Nov 2026), at 16:10: the Strike Team band as a party of four
--- the map's panel and record, the modifiers, the Briefing, Threats and Team tabs, the latest runs, and the game's Reward Cache
--- column with the Assignment Rank, Party Finder and Play; mission pictures as soft light, with no hard shapes
+-- Havoc: I/O's Havoc screen as it stands in game (29 Nov 2026), at 16:10: the Strike Team band as a party of four
+-- the map's panel and record, the modifiers, the Briefing, Threats and Team tabs, the latest runs, and the side panel with the
+-- Assignment Rank, your Weekly Best, the pips, Party Finder and Play; mission pictures as soft light, with no hard shapes
 local HK=346/1920;local HY0=14+(247-1200*HK)/2
 local function hr(x,y,w,h,c,e)rect(16+x*HK,HY0+y*HK,w*HK,h*HK,c,e)end
 -- only the big titles are written; every smaller word, too small to read at card size, is a faint bar its length, so the picture keeps the
@@ -256,11 +256,11 @@ local function ht(s,x,y,u,c,align,title)
  hr(bx,y-u*.62,w,u*.5,{math.floor(c[1]*.55+.5),c[2],c[3],c[4]})
 end
 local HV={rule=rgba(88,106,89),white=rgba(214,214,204),grey=rgba(117,136,119),gold=rgba(232,198,102),ggold=rgba(240,196,92),io=rgba(0,0,0,.9),
- green=rgba(150,200,110),gdim=rgba(160,160,150),red=rgba(200,60,50)}
+ green=rgba(150,200,110),gdim=rgba(160,160,150),red=rgba(200,60,50),bronze=rgba(222,160,84)}
 -- a soft light from the middle of a box, stepped finely enough to read as a gradient at card size
 local function glow(x,y,w,h,c,a)local n=24;for k=1,n do local f=k/n;local iw,ih=w*(1-.8*f),h*(1-.55*f);hr(x+(w-iw)/2,y+(h-ih)/2,iw,ih,rgba(c[1],c[2],c[3],a/n*1.6))end end
 local function mpic(x,y,w,h)hr(x,y,w,h,rgba(18,34,22));glow(x,y+h*.2,w,h*.8,{110,190,90},.55);hr(x,y+h-h*.18,w,h*.18,rgba(0,0,0,.35))end
-local function badge(r,c)local n=14;for i=0,n-1 do local t=(i+.5)/n;local w=2*r*math.sqrt(math.max(0,1-(2*t-1)^2));hr(1636-w/2,632-r+i*2*r/n,w,2*r/n+.6,c)end end
+local function badge(r,c,cy)local n=14;for i=0,n-1 do local t=(i+.5)/n;local w=2*r*math.sqrt(math.max(0,1-(2*t-1)^2));hr(1636-w/2,cy-r+i*2*r/n,w,2*r/n+.6,c)end end
 function DRAW.havoc()
  hr(0,0,1920,1200,rgba(12,18,14));glow(0,0,1920,1200,{40,90,50},.10)
  ht("HAVOC",77,122,44,HV.gold,"start",true)
@@ -283,28 +283,26 @@ function DRAW.havoc()
  ht(PL["Your Best Clear"],541,472,11,HV.grey,"end");ht(PL["No Timed Win Yet"],541,512,11,HV.grey,"end")
  mpic(77,518,480,275)
  hr(77,804,480,159,nil,HV.rule);hr(77,883,480,1,HV.rule)
- for _,c in ipairs({{PL["Won"],"—",94},{PL["Runs"],"0",204},{PL["Best Damage"],"—",300},{PL["At Havoc 20"],"—",444}})do ht(c[1],c[3],826,11,HV.grey,"start");ht(c[2],c[3],850,17,HV.white,"start");ht(c[1]==PL["Won"] and PL["Win Rate"] or PL["No Runs Yet"],c[3],868,11,HV.grey,"start")end
- for _,c in ipairs({{PL["Downs And Deaths"],94},{PL["Per Run"],280},{PL["Win–Loss"],416}})do ht(c[1],c[2],906,11,HV.grey,"start");ht("—",c[2],928,17,HV.white,"start")end
+ for _,c in ipairs({{PL["Won"],"-",94},{PL["Runs"],"0",204},{PL["Best Damage"],"-",300},{PL["At Havoc 20"],"-",444}})do ht(c[1],c[3],826,11,HV.grey,"start");ht(c[2],c[3],850,17,HV.white,"start");ht(c[1]==PL["Won"] and PL["Win Rate"] or PL["No Runs Yet"],c[3],868,11,HV.grey,"start")end
+ for _,c in ipairs({{PL["Downs And Deaths"],94},{PL["Per Run"],280},{PL["Win-Loss"],416}})do ht(c[1],c[2],906,11,HV.grey,"start");ht("-",c[2],928,17,HV.white,"start")end
  ht(PL["Time until Assignment reset: 9 hours, 16 minutes"],94,986,14,HV.white,"start")
  hr(571,451,648,242,HV.io,HV.rule)
  for _,m in ipairs({{PL["The Final Toll"],590,478,4},{PL["Pus-hardened Skin"],912,478,3},{PL["The Emperor's Fading light (I)"],590,584,2},{PL["Ventilation Purge"],912,584,2}})do
   hr(m[2]-10,m[3]-14,3,m[4]*18+24,HV.ggold);hr(m[2],m[3]-14,22,22,HV.ggold);ht(m[1],m[2]+32,m[3],15,HV.ggold,"start")
   for i=0,m[4]-1 do hr(m[2]+32,m[3]+10+i*17,250-i*30,7,rgba(214,214,204,.55))end
  end
- for i,s in ipairs({PL["Briefing"],PL["Threats"],PL["Team"]})do local x=581+(i-1)*212;hr(x,701,206,30,i==1 and rgba(30,30,24)or rgba(0,0,0,.9),i==1 and HV.gold or HV.rule);ht(s,x+103,721,13,HV.white,"middle")end
- hr(571,739,648,264,HV.io,HV.rule);hr(571,773,648,1,HV.rule);ht(PL["Briefing: Warren"],587,760,12,HV.grey,"start");ht(PL["From Saved Matches"],1203,760,12,HV.grey,"end")
- ht("»",590,890,26,HV.green,"start");ht(PL["No Runs Yet."],628,886,14,HV.white,"start");ht(PL["Your saved Havoc matches on this map will show here."],722,886,12,HV.grey,"start")
- hr(77,1018,1144,76,HV.io,HV.rule);hr(198,1018,1,76,HV.rule);ht(PL["Latest Runs"],137,1046,13,HV.white,"middle");ht(PL["Warren · Newest First"],137,1066,11,HV.grey,"middle")
- ht(PL["[ESC] Back"],77,1124,20,HV.white,"start");ht(PL["[O] Demote Assignment   [E] Matchmaking Server Location   [H] Help"],1221,1124,20,HV.white,"end")
- ht(PL["REWARD CACHE"],1437,126,44,HV.gold,"start",true);ht(PL["Complete an Assignment to be eligible for"],1437,149,18,HV.gold,"start");ht(PL["a Reward Cache at the start of next week."],1437,172,18,HV.gold,"start")
- hr(1437,200,398,120,rgba(40,62,42));glow(1437,200,398,120,{150,190,140},.45);glow(1580,214,118,82,{150,150,140},.7);hr(1437,320,398,40,rgba(16,20,16))
- hr(1437,381,398,52,rgba(10,12,10),HV.rule);hr(1450,395,26,24,HV.gold);ht(PL["Complete a Havoc Assignment"],1495,414,15,HV.white,"start")
- hr(1437,445,398,70,rgba(10,12,10),HV.rule);ht(PL["Highest Assignment Rank completed this"],1455,473,14,HV.white,"start");ht("week:",1455,492,14,HV.white,"start");ht("19",1812,488,22,HV.gold,"end",true)
- ht(PL["ASSIGNMENT RANK"],1636,553,26,HV.white,"middle",true);hr(1556,582,160,10,rgba(120,100,70))
- badge(56,rgba(150,110,60));badge(44,rgba(40,24,18));ht("20",1636,650,44,HV.gold,"middle",true)
- ht(PL["Deployments until Demotion:"],1636,778,22,HV.gdim,"middle");for _,x in ipairs({1593,1636,1679})do hr(x-9,800,18,24,HV.gdim)end
- hr(1462,855,341,58,rgba(70,100,70),rgba(169,181,154));ht(PL["PARTY FINDER"],1632,895,24,rgba(228,228,218),"middle")
- hr(1462,946,341,58,rgba(30,40,30),rgba(169,181,154));ht(PL["PLAY"],1632,986,24,rgba(150,160,150),"middle")
+ for i,s in ipairs({PL["Briefing"] ,PL["Threats"] ,PL["Team"] })do local x=581+(i-1)*212;hr(x,701,206,30,i==1 and rgba(30,30,24)or rgba(0,0,0,.9),i==1 and HV.gold or HV.rule);ht(s,x+103,721,13,HV.white,"middle")end
+ hr(571,739,648,264,HV.io,HV.rule);hr(571,773,648,1,HV.rule);ht(PL["Briefing: Warren"] ,587,760,12,HV.grey,"start");ht(PL["From Saved Matches"] ,1203,760,12,HV.grey,"end")
+ ht("»",590,890,26,HV.green,"start");ht(PL["No Runs Yet."] ,628,886,14,HV.white,"start");ht(PL["Your saved Havoc matches on this map will show here."] ,722,886,12,HV.grey,"start")
+ hr(77,1018,1144,76,HV.io,HV.rule);hr(198,1018,1,76,HV.rule);ht(PL["Latest Runs"] ,137,1046,13,HV.white,"middle");ht(PL["Warren · Newest First"] ,137,1066,11,HV.grey,"middle")
+ ht(PL["[ESC] Back"] ,77,1124,20,HV.white,"start");ht(PL["[O] Demote Assignment   [E] Matchmaking Server Location   [H] Help"] ,1221,1124,20,HV.white,"end")
+ -- the label on the HAVOC title's line, the badge half again larger, your Weekly Best under it in bronze, the pips over Party Finder
+ ht(PL["ASSIGNMENT RANK"] ,1636,122,39,HV.white,"middle",true);hr(1516,150,240,15,rgba(120,100,70))
+ badge(90,rgba(150,110,60),262);badge(70,rgba(40,24,18),262);ht("20",1636,291,66,HV.gold,"middle",true)
+ ht("WEEKLY BEST",1636,417,16,rgba(216,229,207),"middle");ht("19",1636,471,47,HV.bronze,"middle",true)
+ for _,x in ipairs({1571.5,1636,1700.5})do hr(x-13.5,782,27,36,HV.gdim)end
+ hr(1462,855,341,58,rgba(70,100,70),rgba(169,181,154));ht(PL["PARTY FINDER"] ,1632,895,24,rgba(228,228,218),"middle")
+ hr(1462,946,341,58,rgba(30,40,30),rgba(169,181,154));ht(PL["PLAY"] ,1632,986,24,rgba(150,160,150),"middle")
  -- the notice in the Havoc screen's own yellow
  hr(1459,1018,346,78,rgba(58,46,14,.95),HV.gold);ht(PL["Havoc needs at least 2 players."],1632,1063,15,HV.gold,"middle")
 end

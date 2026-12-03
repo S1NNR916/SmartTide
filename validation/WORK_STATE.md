@@ -2,6 +2,12 @@
 
 Branch `smartfamily-143-b18`. `MODE=DEVELOPMENT`, `VALIDATION_AUTHORIZED=NO`, `AUTOMATIC_VALIDATION=DISABLED`, status `DEVELOPMENT_CANDIDATE`. Continuation base `6f4e93b9`. The pinned B17 acceptance baseline is `59ef25b6c27cf2a7cad1c232b21328eb749165e7`. Git identifies the exact current candidate. [Policy](../AGENTS.md) · [Scope](CURRENT_SCOPE_143.json)
 
+## Information Overload and private assembly
+
+- Phase A replaces the former 149-file tree with the 331-file Information Overload 1.1.2 CUSTOM_LOCAL_MORTIS REV2 input, SHA-256 `2a1224c2ed14411767b185666980a0a3712b14c2d9d40edca4c47bc325fe5364`. The 168 Havoc JPEGs and the 21-map manifest use the supplied bytes. The exact existing `smart_damage_report_adapter44` hands off shared reports to current SmartCombatCore and retains the standalone fallback.
+- Reset and restore wording in settings, confirmations, results and chat commands scopes statistics to the ordinary backup. `statistics_backup.lua` and `mortis-history/` retain the supplied storage contracts. The wording correction is `IMPLEMENTED_AWAITING_VALIDATION` with live Information Overload acceptance `NOT_ATTEMPTED`.
+- Simple Assets 2.0.1 is materialized in `.local/b18-local/install` for private use. Its 40 files are pinned to archive SHA-256 `c8187626c421737d30575786220b7e0874fafd7e0052bfdeb91ed6827279dae2`. The private order loads it before Information Overload. Git tracks the source order, pin and assembly code. Current source identity is Git plus the documented private assembly input. The older packaged fingerprints and manifests are historical. [Assembly](../README.md#private-b18-install-with-simple-assets)
+
 ## Production checkpoints
 
 - F readiness accumulates across admitted combat intervals and preserves credit during idle travel or blocked input. Native resource spending and loss of readiness clear unused credit. Capped Adamant and Ogryn charges can use smaller verified groups. SmartPet's delegated Discharge permits existing offensive opportunities at full, currently regenerating Capacitance when no active disabler needs the reserve. Ranged stance recognizes native ADS and Veteran's secondary reload effect with confirmed reserve and an actual shooting window.

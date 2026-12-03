@@ -34,7 +34,7 @@ function B.lines(data,single)
  local lines={};for _,e in ipairs(list)do
   lines[#lines+1]=PL.enemy(e.label)..": "..(single and tostring(e.kills)..PL[" kills"] or string.format(PL["%.1f kills/game"],e.kills/math.max(1,data.games)))
   local lo,hi;for value in pairs(e.health)do local n=tonumber(value);if n then lo=math.min(lo or n,n);hi=math.max(hi or n,n)end end
-  lines[#lines+1]=PL["Health: "]..(lo and (lo==hi and string.format("%.0f",lo)or string.format("%.0f–%.0f",lo,hi))or PL["Not recorded"])..PL[" · EHP: Not recorded"]
+  lines[#lines+1]=PL["Health: "]..(lo and (lo==hi and string.format("%.0f",lo)or string.format("%.0f-%.0f",lo,hi))or PL["Not recorded"])..PL[" · EHP: Not recorded"]
  end
  if #lines==0 then lines[1]=PL["Not recorded"] end
  lines[#lines+1]=PL["Kill coverage: "]..data.games.."/"..data.selected..PL[" selected games"]

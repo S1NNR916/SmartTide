@@ -19,7 +19,7 @@
     "BetterInventory": "3.7.12-next40-next41-next42-next43-next57-next58",
     "PenanceAdvisor": "1.3.4-jpl-4.7.30.19-next36-next38-next38-next38-next42",
     "AuspexHelper": "1.0.668-next32-next35-next39",
-    "InformationOverload": "1.1.1-next62-next63-next68.1-r8-b2-lifecycle-133-fix",
+    "InformationOverload": "1.1.2 CUSTOM_LOCAL_MORTIS REV2 (backup wording correction)",
     "SmartMortis": "0.3.2-next40-next41-next42-next43",
     "SmartSupport": "4.7.10.48-next61-next62-next65.1-next65.2-r3-r4",
     "SmartGore": "2.1.6",
@@ -32,13 +32,29 @@
     "DT13Compat": "next68.1-r3-next68.1-r8",
     "SmartMatchmaking": "1.3.6"
   },
+  "information_overload_input": {
+    "archive_sha256": "2a1224c2ed14411767b185666980a0a3712b14c2d9d40edca4c47bc325fe5364",
+    "files": 331,
+    "lua_files": 159,
+    "gallery_jpegs": 168
+  },
+  "local_components": {
+    "SimpleAssets": {
+      "version": "2.0.1",
+      "archive_sha256": "c8187626c421737d30575786220b7e0874fafd7e0052bfdeb91ed6827279dae2",
+      "files": 40,
+      "lua_files": 19,
+      "installed": false
+    }
+  },
   "modified_modules": [
+    "InformationOverload",
     "SmartAbilities",
     "SmartAiming"
   ],
   "active_mods": 52,
   "mod_entries": 54,
-  "lua_source_files": 942,
+  "lua_source_files": 954,
   "live_verified": false,
   "verification_scope": "DEVELOPMENT_CANDIDATE. Use the Git commit for current identity. Packaged evidence describes historical builds.",
   "release_gate": "PARTIAL_NOT_RELEASE_APPROVED",
@@ -55,6 +71,7 @@
   "functional_lua_files_changed": 2,
   "functional_lines_added": 49,
   "functional_lines_removed": 28,
+  "functional_diff_scope": "Historical recovered B18 comparison. Use Git for the current development diff.",
   "parent_source_sha256": "8a013dd81c97e1242b9990436fc251076641a55968c91c08dff700e6cc495bd0",
   "comparison_scope": "DIRECT_B17_B18",
   "parent_commit": "59ef25b6c27cf2a7cad1c232b21328eb749165e7"

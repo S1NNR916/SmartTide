@@ -38,7 +38,7 @@ end
 function K.empty(view,cv,title)view:_card(cv,D.left,D.row2,D.width,92,title or PL["No Missions Recorded Yet"])end
 function K.dropdown(view,base,popup,id,x,y,w,label,value,current,options,pick)
  local open=view.dd==id
- view:_ctl(base,"base",x,y,w,34,function()view.dd=not open and id or nil end,{open=open})
+ local _,wh=view:_ctl(base,"base",x,y,w,34,function()view.dd=not open and id or nil end,{open=open});if view._wheel then view:_wheel(wh,options,pick,current)end
  local lw=view:_w(label,16);base:text(label,x+12,y,lw+4,34,16,C.label);base:pick(value,K.fit(view,value,16,w-lw-66),x+20+lw,y,w-lw-56)
  base:chevron(x+w-24,y+13,"down",10,C.value)
  if not open or #options==0 then return end
@@ -82,8 +82,9 @@ function K.rows(view,cv,x,y,w,rows)
  return ry-y
 end
 function K.rows_h(rows)local h=0;for _,r in ipairs(rows)do h=h+(r.big and 30 or 26)end;return h end
-function K.card(view,cv,x,y,w,title,sub,rows,jump)
- local h=52+K.rows_h(rows);view:_card(cv,x,y,w,h,title,nil,jump)
+-- h, when given, is the least height, so two cards side by side can end level
+function K.card(view,cv,x,y,w,title,sub,rows,jump,h)
+ h=math.max(h or 0,52+K.rows_h(rows));view:_card(cv,x,y,w,h,title,nil,jump)
  if sub then K.label(view,cv,K.parts(sub),x+46+view:_w(title,20),y+13,30,14,C.muted)end
  K.rows(view,cv,x,y+45,w,rows);return h
 end
@@ -231,15 +232,15 @@ function K.speed(tracker,scope)
  else for _,list in pairs(built)do for map,run in pairs(list)do if not maps[map]or Times.faster(run,maps[map])then maps[map]=run end end end end
  local zones,list={},{}
  for key,run in pairs(maps)do local id,label=zone(run.context);local z=zones[id];if not z then z={label=label,maps={}};zones[id]=z;list[#list+1]=z end
-  z.maps[#z.maps+1]={key=key,run=run,name=tracker:run_mission_name(run.context),time=Times.format(run.completion_time.seconds)}end
+  z.maps[#z.maps+1]={key=key,run=run,name=tracker:run_mission_name(run.context),time=Times.estimate(run)and Times.estimate_text(run.completion_time.seconds)or Times.format(run.completion_time.seconds)}end
  table.sort(list,function(a,b)return a.label<b.label end);for _,z in ipairs(list)do table.sort(z.maps,function(a,b)return a.name<b.name end)end
  return list
 end
 function K.speed_rows(run)
- local c=run.context;local rows={{PL["Fastest Clear"],Times.format(run.completion_time.seconds),big=true},{PL["Date"],run.started_at and H.timestamp(run.started_at)or DASH}}
+ local c=run.context;local rows={{PL["Fastest Clear"] ,Times.estimate(run)and Times.estimate_text(run.completion_time.seconds)or Times.format(run.completion_time.seconds),big=true},{PL["Date"] ,run.started_at and H.timestamp(run.started_at)or DASH}}
  local mods={};for _,name in pairs(c.modifiers or {})do if type(name)=="string"and name~=""and not name:find("Fading",1,true)then mods[#mods+1]=PL.label(name) end end;table.sort(mods)
- if #mods>0 then rows[#rows+1]={PL["Modifiers"],table.concat(mods,", ")}end
- if run.average_time then rows[#rows+1]={PL["Average Time"],Times.format(run.average_time)}end
+ if #mods>0 then rows[#rows+1]={PL["Modifiers"] ,table.concat(mods,", ")}end
+ if run.average_time then rows[#rows+1]={PL["Average Time"] ,Times.format(run.average_time)}end
  return rows
 end
 return K

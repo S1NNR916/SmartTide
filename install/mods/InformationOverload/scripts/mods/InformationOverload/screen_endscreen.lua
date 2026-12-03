@@ -4,10 +4,10 @@ return function(mod,api,collectors)
  local base="InformationOverload/scripts/mods/InformationOverload/"
  local Times=mod:io_dofile(base.."mission_times")
  local Defs=mod:io_dofile(base.."io_view_definitions")
- local M={id="endscreen",name=PL["End Screen"],place=PL["Mission"],icon="endscreen",rows={
-  {key="endscreen_time_records",label=PL["Mission Time And Records"],help=PL["Your clear time and any records you set, under the squad."],kind="toggle",default=true},
-  {key="endscreen_debrief",label=PL["Mission Debrief"],help=PL["Hover the time and records for the mission's records, kills, damage and how it compares with your others."],kind="toggle",default=true},
-  {key="endscreen_mission_clock",label=PL["Minute By Minute"],picture="clock",help=PL["A bar for each minute of the mission across the debrief, with each death marked at the time it happened. Off, downs and deaths show on two lanes in the debrief instead."],kind="toggle",default=true},
+ local M={id="endscreen",name=PL["End Screen"] ,place=PL["Mission"] ,icon="endscreen",rows={
+  {key="endscreen_time_records",label=PL["Mission Time And Records"] ,help=PL["Your clear time and any records you set, under the squad."] ,kind="toggle",default=true},
+  {key="endscreen_debrief",label=PL["Mission Debrief"] ,help=PL["Hover the time and records, or press Y (Triangle) on a controller, for the mission's records, kills, damage and how it compares with your others."] ,kind="toggle",default=true},
+  {key="endscreen_mission_clock",label=PL["Minute By Minute"] ,picture="clock",help=PL["A bar for each minute of the mission across the debrief, with each death marked at the time it happened. Off, downs and deaths show on two lanes in the debrief instead."] ,kind="toggle",default=true},
  }}
  local defaults={};for _,r in ipairs(M.rows)do defaults[r.key]=r.default end
  local function on()return mod:is_enabled()and mod:get("screen_endscreen")~=false end
@@ -146,10 +146,10 @@ return function(mod,api,collectors)
   Renderer.script_draw_bitmap(renderer,held.m,Vector3((ox+slot.x)*k,slot.y*k,Z+slot.l+1),Vector3(slot.w*k,slot.h*k,0),col(WHITE,a))
  end
  drop_portraits=function()for r,held in pairs(mats)do pcall(Renderer.destroy_material,r,held.m);mats[r]=nil end end
- local function frame(view,sh,lit,link,link_lit)
-  local key=st.mode..sh..(lit and "l"or "")..(link and "h"or "")..(link_lit and "k"or "")
+ local function frame(view,sh,lit,link,link_lit,pad)
+  local key=st.mode..sh..(lit and "l"or "")..(link and "h"or "")..(link_lit and "k"or "")..(pad and pad.back..pad.keys or "")
   if st.frame and st.frame_key==key then return st.frame end
-  st.frame=card_mod().frame({sh=sh,mode=st.mode,lit=lit,link=link and true or false,link_lit=link_lit,dim=sh-M.HIT[2],measure=function(t,size,font)return width(view,t,size,widths,font)end});st.frame_key=key
+  st.frame=card_mod().frame({sh=sh,mode=st.mode,lit=lit,link=link and true or false,link_lit=link_lit,dim=sh-M.HIT[2],back=pad and pad.back,keys=pad and pad.keys,measure=function(t,size,font)return width(view,t,size,widths,font)end});st.frame_key=key
   return st.frame
  end
  local function rect(renderer,x,y,w,h,c,z,a)Renderer.draw_rect(renderer,Vector3(x,y,z),Vector2(w,h),col(c,a))end
@@ -180,6 +180,29 @@ return function(mod,api,collectors)
   local me=s.card.squad[1]
   if b.n>0 and me then for i,r in ipairs(s.card.avg.rows)do if r.l==PL["Boss Damage"] then s.card.avg.rows[i]=card_mod().avgRow(PL["Boss Damage"],me.boss,b.sum/b.n,true,false)end end;s.lay=nil end
  end
+ -- a controller's button as the game writes it in its own hints, from its View action's alias, looked up again twice a second
+ local IU,glyphs,glyphs_at=nil,{},-1
+ local NAMES={hotkey_menu_special_2="Y",back="B",navigate_left="Left",navigate_right="Right",navigate_up="Up"}
+ local function glyph(alias)
+  local now=os.clock();if now>=glyphs_at+.5 then glyphs,glyphs_at={},now end
+  if glyphs[alias]then return glyphs[alias]end
+  if IU==nil then local ok,u=pcall(require,"scripts/managers/input/input_utils");IU=ok and type(u)=="table"and u or false end
+  local ok,s=false,nil;if IU and IU.input_text_for_current_input_device then ok,s=pcall(IU.input_text_for_current_input_device,"View",alias,false)end
+  local g=ok and type(s)=="string"and s~=""and s or "["..NAMES[alias].."]";glyphs[alias]=g;return g
+ end
+ -- On a controller, Y (hotkey_menu_special_2, which the end screen leaves free) opens and locks the debrief and closes it, and B (back) closes it in M.step;
+ -- while it is open the d-pad's left and right step through the plates, and up flips your own card's average between yours and the squad's
+ local function pad_keys(input,lay,Mc)
+  if input_get(input,"hotkey_menu_special_2")==true then st.mode=st.mode=="pinned"and "closed"or "pinned";st.at,st.left=nil,nil end
+  if st.mode=="closed"then return end
+  local d=(input_get(input,"navigate_right_pressed")==true and 1 or 0)-(input_get(input,"navigate_left_pressed")==true and 1 or 0)
+  if d~=0 then local order=card_mod().slotOrder(Mc);local at=1;for j,i in ipairs(order)do if i==lay.sel then at=j end end;st.sel=order[(at-1+d)%#order+1]end
+  if d==0 and input_get(input,"navigate_up_pressed")==true and lay.sel==lay.own then mod:set("endscreen_squad_average",mod:get("endscreen_squad_average")~=true)end
+ end
+ -- the locked card's bar on a controller: B for Back, and the d-pad's buttons centred
+ local function pad_bar(lay)
+  return {back=glyph("back")..PL[" Back"] ,keys=glyph("navigate_left")..glyph("navigate_right")..PL[" Change Operative"] ..(lay.sel==lay.own and "     "..glyph("navigate_up")..PL[" Change Average"] or "")}
+ end
  -- a portrait that fails to draw is told once and the slot stays dark
  local faceless
  local function talk(view,renderer,f,sb,s,input,t,a,k,sw,sh,hx,hy)
@@ -190,7 +213,7 @@ return function(mod,api,collectors)
   local inv=1/k;local cur=input_get(input,"cursor");if pad then cur=nil end;local cx,cy=cur and cur[1]*inv,cur and cur[2]*inv
   local ox=M.origin(sw)
   local where=inside(cx,cy,{M.HIT[1],sh-M.HIT[2],M.HIT[3],M.HIT[2]})and "bar"or nil
-  local fr=frame(view,sh,false,s.model.run_id);local plate,hover,swap
+  local fr=frame(view,sh,false,s.model.run_id,nil,pad and pad_bar(lay));local plate,hover,swap
   if not where and st.mode~="closed"then
    local function hot(r)return r and {ox+r[1],r[2],r[3],r[4]}end
    if st.mode=="pinned"and inside(cx,cy,hot(fr.hot.back))then where="back"
@@ -203,6 +226,7 @@ return function(mod,api,collectors)
   local held=sb.state~=nil and sb.S.held(sb.state,os.clock(),sb.finished and sb.finished())and not (sb.hold_layout and sb.hold_layout(true)=="off")
   if held then where=nil end
   local press=input_get(input,"left_pressed")==true
+  if pad and not held then pad_keys(input,lay,s.card)end
   -- a click on a plate shows that operative's card, and locks it
   if not held and press and plate and st.mode~="closed"then st.sel=plate end
   -- a click on the Against heading of your own card flips it between your average and the squad's, kept for next time
@@ -212,9 +236,10 @@ return function(mod,api,collectors)
   local act=not held and M.step(st,where,press,input_get(input,"back")==true,t)
   if act=="link"then open_history(s.model.run_id)end
   local pinned=st.mode=="pinned"
-  put(renderer,pinned and PL["Click To Unlock"] or where=="bar"and PL["Click To Lock"] or PL["Hover For Debrief"],15,hx,hy,pinned and HINT_PIN or where=="bar"and HINT_ON or HINT,a,k,"proxima_nova_medium")
+  local say=pad and glyph("hotkey_menu_special_2")..(pinned and PL[" Close Debrief"] or PL[" Open Debrief"] )or pinned and PL["Click To Unlock"] or where=="bar"and PL["Click To Lock"] or PL["Hover For Debrief"] 
+  put(renderer,say,15,hx,hy,pinned and HINT_PIN or where=="bar"and HINT_ON or HINT,a,k,"proxima_nova_medium")
   if st.mode~="closed"and not held then
-   lay=layout(view,f,sb,s,sh);fr=frame(view,sh,where=="back",s.model.run_id,where=="link")
+   lay=layout(view,f,sb,s,sh);fr=frame(view,sh,where=="back",s.model.run_id,where=="link",pad and pad_bar(lay))
    for _,o in ipairs(fr.ops)do op(renderer,o,ox,a,k)end
    for _,o in ipairs(lay.ops)do op(renderer,o,ox,a,k)end
    if not faceless then local ok,err=pcall(portrait,view,renderer,lay,s.card,ox,a);if not ok then faceless=true;mod:error(PL["I/O end screen portrait: %s"],tostring(err))end end
@@ -229,13 +254,19 @@ return function(mod,api,collectors)
   -- the lines fade in with the game's bar; once the player view has been up they stay at full strength
   local a=view._widget_alpha;a=(full or type(a)~="number")and 1 or math.min(1,a);if a<=0 then return end
   if st.m~=f.m then st={m=f.m,mode="closed"}end
-  local s;if not lost then local ok,r=pcall(summary,f,sb);if ok then s=r else fail_records(r)end end
+  local mortis=f.m.context.mode=="mortis"
+  local s;if not lost and not mortis then local ok,r=pcall(summary,f,sb);if ok then s=r else fail_records(r)end end
   local k=renderer.scale or RESOLUTION_LOOKUP.scale or 1;local sw,sh=RESOLUTION_LOOKUP.width/k,RESOLUTION_LOOKUP.height/k;local x=288
   if not ALIGN then local v=Gui.VerticalAlignCenter;ALIGN={left={horizontal_alignment=Gui.HorizontalAlignLeft,vertical_alignment=v},right={horizontal_alignment=Gui.HorizontalAlignRight,vertical_alignment=v},center={horizontal_alignment=Gui.HorizontalAlignCenter,vertical_alignment=v}}end
   local count=s and #s.list or 0;local hx,hy=x,sh-43
   -- a mission picked up after a mods reload, or joined late before the server's clock reached it, shows how long it was tracked, with a + for at least
   if times then local seconds=sb.final_seconds(f);local least=not seconds and sb.tracked_seconds and sb.tracked_seconds(f)
-   if seconds or least then local y=sh-75;put(renderer,PL["Mission Time:"],18,x,y,LAB,a,k);put(renderer,(seconds and Times.backend(s and s.run or f.m)and Times.format(seconds)or sb.S.clock(seconds or least))..(seconds and ""or "+"),24,x+width(view,PL["Mission Time:"],18,widths)+7,y-2,HI,a,k)end
+   if mortis then
+    local waves=f.m.context.mortis_waves
+    if type(waves)=="number"then put(renderer,string.format(PL["Waves completed: %d"],waves),18,x,sh-75,LAB,a,k)end
+    local tracked=sb.tracked_seconds(f)
+    if tracked then put(renderer,PL["Tracked Time"].." "..sb.S.clock(tracked),18,x,sh-43,HI,a,k)end
+   elseif seconds or least then local y=sh-75;put(renderer,PL["Mission Time:"],18,x,y,LAB,a,k);put(renderer,(seconds and Times.backend(s and s.run or f.m)and Times.format(seconds)or sb.S.clock(seconds or least))..(seconds and ""or "+"),24,x+width(view,PL["Mission Time:"],18,widths)+7,y-2,HI,a,k)end
    if count>0 then local n=tostring(count);local word=count==1 and PL["Record"] or PL["Records"];local y=sh-43
     put(renderer,n,18,x,y-1,HI,a,k);put(renderer,word,16,x+width(view,n,18,widths)+5,y,LAB,a,k);hx=x+width(view,n,18,widths)+5+width(view,word,16,widths)+25
    end

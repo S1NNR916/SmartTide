@@ -1,4 +1,9 @@
 {
+  "b18_information_overload": {
+    "implementation": "IMPLEMENTED_AWAITING_VALIDATION",
+    "acceptance": "NOT_ATTEMPTED",
+    "scope": "Information Overload 1.1.2 CUSTOM_LOCAL_MORTIS REV2, backup scope wording correction, and private assembly with pinned Simple Assets 2.0.1. Observe startup, Polish UI, report removal, local gallery and fallback, ordinary and Mortis scoreboards, waves, final result, persistent history and settings on the exact assembled candidate."
+  },
   "b18_completion_inventory": {
     "validation_authorized": false,
     "requirement_status": [

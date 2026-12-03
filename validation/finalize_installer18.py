@@ -6,6 +6,8 @@ from pathlib import Path
 import subprocess
 import zipfile
 
+from assemble_local18 import dependency_fingerprint
+
 BUILD = "R9_SMM_143_FIX_B18"
 INSTALLER = f"MODPACK_HOTFIX146_27_SMARTFAMILY_NEXT68.1_{BUILD}_FULL_INSTALL"
 VALIDATION = f"SmartFamily_NEXT68.1_{BUILD}_VALIDATION"
@@ -90,6 +92,12 @@ def main():
     parent_sha = sha(source_inventory(baseline).encode())
     if parent["build"] != "R9_SMM_143_FIX_B17" or parent["source_sha256"] != parent_sha:
         raise ValueError("Unexpected baseline build or source fingerprint")
+    version_path = candidate / "MODPACK_VERSION.json"
+    version = json.loads(version_path.read_text(encoding="utf-8"))
+    dependencies = version.get("local_components", {})
+    for name, dependency in dependencies.items():
+        if not dependency["installed"] or dependency["files_sha256"] != dependency_fingerprint(candidate / "mods" / name):
+            raise ValueError(f"Assemble the private candidate with the pinned {name} input before finalization")
     inventory = source_inventory(candidate)
     source_sha = sha(inventory.encode())
     bfiles, cfiles = files(baseline), files(candidate)
@@ -97,9 +105,12 @@ def main():
     for path in sorted(bfiles.keys() | cfiles.keys()):
         if not path.startswith("mods/") or path == MARKER:
             continue
+        module = path.split("/")[1]
+        if module in dependencies:
+            continue
         before = bfiles[path].read_bytes() if path in bfiles else b""
         after = cfiles[path].read_bytes() if path in cfiles else b""
-        if before == after:
+        if path in bfiles and path in cfiles and before == after:
             continue
         result = subprocess.run(
             ["git", "diff", "--no-index", "--numstat", "--",
@@ -109,8 +120,10 @@ def main():
         if result.returncode != 1:
             raise RuntimeError(result.stderr)
         added, removed, _ = result.stdout.split("\t", 2)
-        production.append(dict(path=path, module=path.split("/")[1],
-                               added=int(added), removed=int(removed), net=int(added) - int(removed)))
+        binary = added == "-" and removed == "-"
+        added, removed = (0, 0) if binary else (int(added), int(removed))
+        production.append(dict(path=path, module=module, added=added, removed=removed,
+                               net=added - removed, binary=binary))
     marker = candidate / MARKER
     lines = marker.read_bytes().splitlines(keepends=True)
     end = b"\r\n" if lines[1].endswith(b"\r\n") else b"\n"
@@ -123,7 +136,6 @@ def main():
         "parent_commit": PIN, "parent_source_sha256": parent_sha,
         "algorithm": "SHA-256 of sorted UTF-8 lines, lowercase SHA-256, two spaces, path, LF.",
     })
-    version = parent.copy()
     version.pop("previous_candidate_sha256", None)
     version.update(
         release="Smart Family NEXT68.1 R9 SMM 1.4.3 B18 OFFLINE CANDIDATE (PARTIAL)",
@@ -134,17 +146,19 @@ def main():
         live_verified=False, release_pass=False, release_gate="PARTIAL_NOT_RELEASE_APPROVED",
         verification_scope="Partial offline B18 candidate; see the paired validation evidence.",
         source_sha256=source_sha, parent_source_sha256=parent_sha, comparison_scope="DIRECT_B17_B18",
+        source_identity_scope="Finalized candidate mods including local dependencies; release marker excluded.",
+        functional_diff_scope="Direct B17 comparison, excluding separately pinned local dependencies.",
         functional_lua_files_changed=sum(row["path"].endswith(".lua") for row in production),
         functional_lines_added=sum(row["added"] for row in production),
         functional_lines_removed=sum(row["removed"] for row in production),
     )
-    write_json(candidate / "MODPACK_VERSION.json", version)
+    write_json(version_path, version)
     write_manifest(candidate)
     assert sha(source_inventory(candidate).encode()) == source_sha
     count = verify_manifest(candidate)
     identity = {
         "build": BUILD, "source_sha256": source_sha,
-        "files": count + 1, "production": production, "parent_commit": PIN,
+        "files": count + 1, "production": production, "parent_commit": PIN, "local_components": dependencies,
     }
     if not args.prepare_only:
         identity["archive_sha256"] = archive_tree(candidate, artifact, INSTALLER)

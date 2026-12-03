@@ -1,5 +1,7 @@
 local PL = get_mod("information_overload").io_locale_pl
 -- Information Overload: one mission's page, also shown as Last Mission.
+-- the clear time of a match another mod saved is the mission length it saved
+local RUN_SOURCE={scores=PL["The mission length Scores saved, as no clock timed this match."] ,dopamine=PL["The mission length DOPAMINE saved, as no clock timed this match."] }
 local mod=get_mod("information_overload")
 local base="InformationOverload/scripts/mods/InformationOverload/"
 local D=mod:io_dofile(base.."io_view_definitions")
@@ -67,14 +69,17 @@ local function damage_types(data,player,over)
 end
 local function shape(tracker,run)
  local c=run.context;local m={map=tracker:run_mission_name(c),faction=c.mode=="havoc"and Faction.label(c.havoc_faction)or nil}
- m.scope={{PL["Mode:"],Overview.mode_names[c.mode]or DASH},{PL["Difficulty:"],Overview.diff_label(c)},{PL["Patch:"],c.patch and Patch.display(c.patch)or DASH}}
- local info={{PL["Date"],run.started_at and H.timestamp(run.started_at)or DASH},{PL["Match"],"#"..tostring(run.id or DASH)},{PL["Result"],(run.victory and PL["Victory"] or PL["Defeat"])..(run.full==false and PL[", Partial Mission"] or "")},
-  {PL["Difficulty"],Overview.diff_label(c)},{PL["Your Class"],Overview.class_names[c.class]or DASH}}
+ m.scope={{PL["Mode:"] ,Overview.mode_names[c.mode]or DASH},{PL["Difficulty:"] ,Overview.diff_label(c)},{PL["Patch:"] ,c.patch and Patch.display(c.patch)or DASH}}
+ local info={{PL["Date"] ,run.started_at and H.timestamp(run.started_at)or DASH},{PL["Match"] ,"#"..tostring(run.id and Overview.number(tracker,run.id)or DASH)},{PL["Result"] ,(run.victory and PL["Victory"] or PL["Defeat"] )..(run.full==false and PL[", Partial Mission"] or "")..(type(run.imported)=="table"and PL[", Imported"] or "")},
+  {PL["Difficulty"] ,Overview.diff_label(c)},{PL["Your Class"] ,Overview.class_names[c.class]or DASH}}
  local mods={};for id,name in pairs(c.modifiers or {})do name=modifier(id,name);if type(name)=="string"and name~=""and not name:find("Fading",1,true)then mods[#mods+1]=PL.label(name) end end;table.sort(mods)
- if #mods>0 then info[#info+1]={PL["Modifiers"],table.concat(mods,", ")}end
+ if #mods>0 then info[#info+1]={PL["Modifiers"] ,table.concat(mods,", ")}end
  local marks,opts=run.completion_markers or {},mod.io_display_options and mod.io_display_options()or {}
  local completion=Times.completion(run)
- if run.victory and completion and type(completion.seconds)=="number"then
+ if Times.estimate(run)then
+  info[#info+1]={"Clear Time",Times.estimate_text(Times.estimate(run)),tip={PL["Clear Time, Estimated"] ,RUN_SOURCE[type(run.imported)=="table"and run.imported.source]or PL["Estimated from Power DI's data, where its record of the match stops, as no clock timed this match."] ,
+   Times.counts(run,run.completion_time)and PL["Imported Matches Count For Records is on, so it counts as a clear time."] or PL["An estimate counts for no best clear, record or average."] }}
+ elseif run.victory and completion and type(completion.seconds)=="number"then
   local t=completion;local chosen=t.source=="mission_clock"and (opts.boss_map_timing and Times.boss_death(run)or marks.victory_request or marks.victory_transition or marks.win_condition~=marks.boss_death and marks.win_condition)
   local tip=t.source=="backend"and {PL["Clear Time"],PL["The mission's completion time, as the server reports it."],PL["Every time is worked out this way, so results stay consistent across hardware, latency and each map's win conditions."]}
    or t.source=="manual"and {PL["Clear Time"],PL["This time was typed in with Set Mission Time."],PL["A Havoc 40 win not played from the start has no clock of its own."]}
@@ -377,14 +382,16 @@ end
 return function(view,cv,popup)
  local tracker=view:_tracker();local model=view.model
  local last=view.page=="last";local id;if last then id=model and model.last and model.last.id else id=view.io_params and view.io_params.run end
+ -- a SoloPlay match listed under Private is read from SoloPlay's history, and deleted from it by its key
+ local key,solo=id,nil;tracker,id,solo=Overview.owner(tracker,id)
  local run,index
  if tracker and id then run,index=find(tracker,id)end
- if not run then local h=tracker and tracker.data and tracker.data.run_history or {};local id=view.io_params and view.io_params.run;local gone=id~=nil and #h>0
-  for _,r in ipairs(h)do if r.id==id then gone=false;break end end
-  view:_card(cv,D.left,D.row2,D.width,92,gone and PL["This Match Is No Longer In Match History"] or PL["No Missions Recorded Yet"]);return end
+ if not run then local pt,pid=Overview.owner(view:_tracker(),view.io_params and view.io_params.run);local h=pt and pt.data and pt.data.run_history or {};local gone=pid~=nil and #h>0
+  for _,r in ipairs(h)do if r.id==pid then gone=false;break end end
+  view:_card(cv,D.left,D.row2,D.width,92,gone and PL["This Match Is No Longer In Match History"]  or PL["No Missions Recorded Yet"] );return end
  local okm,m,avail=pcall(function()return shape(tracker,run),available(run)end)
- if not okm then view:_card(cv,D.left,D.row2,D.width,92,PL["This Match File Could Not Be Read"]);local said=view.page.."|"..tostring(m);if view.io_said~=said then view.io_said=said;mod:error("I/O %s: %s",view.page,tostring(m))end;return end
- local st=view.io_run_sel;if not st or st.id~=run.id then st={id=run.id};view.io_run_sel=st end
+ if not okm then view:_card(cv,D.left,D.row2,D.width,92,PL["This Match File Could Not Be Read"] );local said=view.page.."|"..tostring(m);if view.io_said~=said then view.io_said=said;mod:error("I/O %s: %s",view.page,tostring(m))end;return end
+ local st=view.io_run_sel;if not st or st.id~=key then st={id=key};view.io_run_sel=st end
  view.io_tab=view.io_tab or "overview";if not avail[view.io_tab]then view.io_tab="overview"end
  local label=PL["Overview"];for _,t in ipairs(TABS)do if t[1]==view.io_tab then label=t[2]end end
  local function reset()if view.scroll then view.scroll[view.page]=0 end end
@@ -393,11 +400,15 @@ return function(view,cv,popup)
  local x=100;for _,s in ipairs(m.scope)do local lw=view:_w(s[1],16);cv:text(s[1],x,D.top,lw+4,34,16,C.label);local vw=view:_w(s[2],16);cv:text(s[2],x+lw+8,D.top,vw+6,34,16,C.value);x=x+lw+vw+40 end
  -- Use the existing transactional delete/rebuild action; never mutate history here.
  if mod.io_delete_match then
-  view:_ctl(cv,"base",D.right-150,D.top,150,34,function()
+  -- greyed while a Power DI import runs, as a delete would change the history it is adding to
+  local held=mod.io_powerdi_busy and mod.io_powerdi_busy()or false
+  -- drawn again while greyed, so the buttons come back the moment the import ends
+  if held then view.redraw_at=math.min(view.redraw_at or math.huge,(view.now or 0)+.5)end
+  view:_ctl(cv,"base",D.right-150,D.top,150,34,not held and function()
    local event=Managers.event;if not event then return end
-   local selected=run.id
-   event:trigger("event_show_ui_popup",{title_text_unlocalized=PL["Delete Match"],description_text_unlocalized=PL["Delete this match and rebuild records and streaks from the remaining Match History?\n\nThis cannot be undone."],options={
-    {text=PL["Delete Match"],no_localization=true,close_on_pressed=true,callback=function()
+   local selected=key
+   event:trigger("event_show_ui_popup",{title_text_unlocalized=PL["Delete Match"] ,description_text_unlocalized=(solo and PL["Delete this SoloPlay match?"] or PL["Delete this match and rebuild records and streaks from the remaining Match History?"] )..PL["\n\nThis cannot be undone."] ,options={
+    {text=PL["Delete Match"] ,no_localization=true,close_on_pressed=true,callback=function()
      local ok,reason=mod.io_delete_match(selected)
      -- back to Match History without leaving the deleted mission behind it for Back
      if ok then
@@ -409,13 +420,13 @@ return function(view,cv,popup)
       -- the click that opened the mission from Match History left a step to the very place this lands on
       local st=view.io_steps;if st and st[#st]and st[#st].page=="history"then st[#st]=nil end;view:_refresh()else mod:echo("%s",reason or PL["The match could not be deleted."])end
     end},
-    {text=PL["Cancel"],no_localization=true,close_on_pressed=true,hotkey="back"}}})
-  end,{hv={bg=C.fill_h,edge=C.bad}})
-  cv:text(PL["Delete Match"],D.right-150,D.top,150,34,16,C.bad,"center")
+    {text=PL["Cancel"] ,no_localization=true,close_on_pressed=true,hotkey="back"}}})
+  end or nil,{dis=held,hv={bg=C.fill_h,edge=C.bad}})
+  cv:text(PL["Delete Match"] ,D.right-150,D.top,150,34,16,held and C.muted or C.bad,"center")
  end
  -- a Havoc 40 win merged from a rejoin has no clock of its own; its time can be typed in here
  if mod.io_manual_time_allowed and mod.io_manual_time_allowed(run)then
-  local label=run.completion_time and PL["Change Mission Time"] or PL["Set Mission Time"];local bx=D.right-150-16-190
+  local label=run.completion_time and run.completion_time.source=="manual"and PL["Change Mission Time"] or PL["Set Mission Time"] ;local bx=D.right-150-16-190
   view:_ctl(cv,"base",bx,D.top,190,34,function()mod.io_offer_manual_time(run.id,function()view.io_hist_rows=nil;view:_refresh()end)end,{hv={bg=C.fill_h}})
   cv:text(label,bx,D.top,190,34,16,C.value,"center")
  end

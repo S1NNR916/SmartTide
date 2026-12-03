@@ -1,7 +1,9 @@
 local PL = get_mod("information_overload").io_locale_pl
 local P={}
+-- the patch a match goes under when the one it was played on is not known: shown under All Patches only, never as a patch to pick
+P.UNKNOWN="unverified-patch"
 function P.display(value)
- return type(value)=="string" and value:match("^(%d+%.%d+)") or PL["Unknown patch"]
+ return type(value)=="string" and value:match("^(%d+%.%d+)") or PL["Unknown Patch"] 
 end
 function P.normalize(value)
     return type(value)=="string" and value:match("^(%d+%.%d+%.%d+)") or nil
@@ -60,12 +62,13 @@ function P.normalize_saved(data)
     end
     walk(data)
     local groups={}
-    for old_id,row in pairs(data.rows or {}) do
+    -- a row with no context, as the history replay once wrote, is dropped: nothing can read it
+    for old_id,row in pairs(data.rows or {}) do if type(row)~="table"or type(row.context)~="table"then changed=true else
         local id=row_key(row.context,row.aggregate)
         local original=old_id:match("^[^|]*|%d+:([^|]*)|") or row.context.patch
         groups[id]=groups[id] or {};groups[id][#groups[id]+1]={row=row,original=original,old_id=old_id,win_current=row.win_current,loss_current=row.loss_current}
         if old_id~=id then changed=true end
-    end
+    end end
     local rows={}
     for id,entries in pairs(groups) do
         local c=entries[1].row.context
@@ -147,7 +150,7 @@ function P.carry(data,old,new,policy)
  local class_metrics={blo=true,pbb_ammo_mission=true,kills_mission=true}
  local function allowed(c) return not classes[c.class] and not weapons[c.weapon] end
  local copies={}
- for _,row in pairs(data.rows or {}) do if row.context.patch==old then
+ for _,row in pairs(data.rows or {}) do if type(row)=="table"and type(row.context)=="table"and row.context.patch==old then
   local r=clone(row);r.context.patch=new;r.best={};r.best_weapons={};r.best_runs={};r.armour_best={};r.enemy_hits={};r.combat_totals={};r.blo_histogram={};r.blo_censored={}
   for id,value in pairs(row.best or {}) do
    local source=row.best_weapons and row.best_weapons[id] or row.context
@@ -199,7 +202,7 @@ function P.bind(mod,previous)
     end
     local function current()
         local actual=version()
-        if not actual then return state.group or "unverified-patch" end
+        if not actual then return state.group or P.UNKNOWN end
         if not state.group then
             state.group=P.normalize(previous) or actual
             state.seen=state.group

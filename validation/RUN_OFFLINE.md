@@ -16,8 +16,11 @@ After explicit user authorization, use `--authorize-validation` with a focused `
 python3 validation/validate.py --authorize-validation --mode targeted --scenario fg18_native_overhand_camera_cancel
 python3 validation/validate.py --authorize-validation --mode regression --suite staff_override18.lua --template forcestaff_p2_m1
 python3 validation/validate.py --authorize-final-validation --mode full \
-  --luajit /path/to/luajit --native-witnesses /path/to/witnesses.json
+  --candidate .local/b18-local/install --luajit /path/to/luajit \
+  --native-witnesses /path/to/witnesses.json
 ```
+
+For authorized full B18 acceptance, assemble a fresh private install from the exact selected Git candidate and the pinned local Simple Assets input. The finalizer records the dependency fingerprint and includes its installed bytes in candidate identity; the owned-source diff reports it separately. Keep the assembled install and any resulting artifacts containing Simple Assets private. [Assembly](../README.md#private-b18-install-with-simple-assets)
 
 Full mode prepares a temporary exact candidate and compiles every installed mod Lua file with actual LuaJIT. It records the prototype count and maximum upvalues per file and requires at most 55 upvalues per function. LuaJIT must pass before any subsequent full-mode stage runs. After this prerequisite, full mode reads DMF, runtime and memory evidence, runs paired functional and matrix suites, and collects melee quality, defense/offense, manual-object and B18-4 decision witnesses. It then runs the existing benchmark, profiling, determinism and SmartMatchmaking protocols. Lua 5.4 remains the controlled harness runtime.
 

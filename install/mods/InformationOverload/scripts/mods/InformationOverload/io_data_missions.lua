@@ -23,7 +23,7 @@ function M.one(n)if type(n)~="number"then return DASH end;local s=string.format(
 -- a dropdown anywhere on the page; options are {value,label,current,n,ind} or {head=label}
 function M.dropdown(view,cv,popup,id,x,y,w,label,value,options,pick)
  local open=view.dd==id
- view:_ctl(cv,"base",x,y,w,34,function()view.dd=not open and id or nil end,{open=open})
+ local _,wh=view:_ctl(cv,"base",x,y,w,34,function()view.dd=not open and id or nil end,{open=open});if view._wheel then view:_wheel(wh,options,pick)end
  local lw=view:_w(label,16);local room=w-lw-56;local full=value
  -- cut with room to spare, as the game wraps a line a little short of the width measured
  if view:_w(value,16)>room-10 then local s=value;while #s>1 and view:_w(s.."...",16)>room-10 do repeat local b=s:byte(-1);s=s:sub(1,-2)until #s==0 or b<128 or b>=192 end;value=s.."..."end
@@ -50,6 +50,8 @@ function M.open_run(view,id)
  if view.scroll then view.scroll.run=0 end
  view:_go("run")
 end
+-- Only on a map leaves every other map out; the saved list stays the maps left out
+function M.only_map(f,maps,v)for k in pairs(f.maps)do f.maps[k]=nil end;for _,o in ipairs(maps)do if o.v~=nil and o.v~=v then f.maps[o.v]=true end end end
 local function kv_value(view,cv,x,y,w,value,source_id,dim)
  cv:text(tostring(value),x,y,source_id and math.max(1,w-14)or w,26,16,source_id and C.gold_hi or dim and C.muted or C.value,"right")
  if source_id then cv:chevron(x+w-9,y+9,"right",7,C.gold_hi)end
@@ -141,7 +143,7 @@ local function newest_mates(runs,tracked)
  end
  local out={}
  for k,row in pairs(best)do local who={};for f,v in pairs(row)do who[f]=v end
-  who.steam_id=who.steam_id or not k:find(":",1,true)and k or nil;who.steam_name=who.steam_name or steam[k];out[k]=who
+  who.steam_id=who.steam_id or Identity.steam_id(k);who.steam_name=who.steam_name or steam[k];out[k]=who
  end
  return out,known
 end
@@ -149,17 +151,17 @@ local function day_number(s)local y,m,d=tostring(s or ""):match("^(%d%d%d%d)%-(%
 function M.history(tracker,scope)
  Identity.learn(tracker.data)
  local tracked=tracker.data.friend_tracking and tracker.data.friend_tracking.tracked or {}
- local runs=Overview.runs(tracker);local everyone,known=newest_mates(runs,tracked)
+ local private=scope.mode=="private";local runs,solo=Overview.history_runs(tracker,scope.mode);local everyone,known=newest_mates(runs,tracked);solo=solo or {}
  local out={};local today=os.time({year=tonumber(os.date("%Y")),month=tonumber(os.date("%m")),day=tonumber(os.date("%d")),hour=12})/86400
  for _,run in ipairs(runs)do local c=run.context
-  if c.mode==scope.mode and (scope.diff=="all"or Overview.diff_label(c)==scope.diff)and (not scope.patch or c.patch==scope.patch)then
+  if (private or c.mode==scope.mode)and (scope.diff=="all"or Overview.diff_label(c)==scope.diff)and (not scope.patch or c.patch==scope.patch)then
    -- the player's own useful damage, as Most Damage In A Mission counts it, so none for a match with no squad tally
    local own=Records.run_useful(run);local reported=own;local ts=tostring(run.started_at or "")
    local day=ts:match("^(%d%d%d%d%-%d%d%-%d%d)");local dn=day_number(day)
-   local r={run=run,id=run.id,ts=ts,day=day,age=dn and math.floor(today-dn+.5)or nil,map=tracker:run_mission_name(c),mapid=c.mission_name or "?",zone=zone_of(c),
+   local r={run=run,id=solo[run]and Overview.solo_key(run.id)or run.id,solo=solo[run],havoc=c.mode=="havoc",ts=ts,day=day,age=dn and math.floor(today-dn+.5)or nil,map=tracker:run_mission_name(c),mapid=c.mission_name or "?",zone=zone_of(c),
     faction=({renegade="scab",scabs="scab",cultist="dreg",dregs="dreg",mixed="mixed"})[c.havoc_faction],
-    diff=H.difficulty_short(c):gsub(PL["Auric Maelstrom"],PL["Auric M."]),win=run.victory==true,partial=run.full==false,cls=c.class,kills=type(run.kills)=="number"and run.kills or nil,
-    dmg=reported~=nil and own or nil,secs=clear_time(run),team={},mates={},mate_rows={},tracked_mates={},mods={},mod_plain={},mod_havoc={}}
+    diff=H.difficulty_short(c):gsub(PL["Auric Maelstrom"] ,PL["Auric M."] ),win=run.victory==true,partial=run.full==false,imported=type(run.imported)=="table",cls=c.class,kills=type(run.kills)=="number"and run.kills or nil,
+    dmg=reported~=nil and own or nil,secs=clear_time(run),est=Times.estimate(run),team={},mates={},mate_rows={},tracked_mates={},mods={},mod_plain={},mod_havoc={}}
    local y,mo,d,hm=ts:match("^(%d%d%d%d)%-(%d%d)%-(%d%d)[ T](%d%d:%d%d)");r.date=d and d.."/"..mo or DASH;r.clock=hm or ""
    for id,row in pairs(c.operative_roster or {})do if not row.personal and tostring(id)~=tostring(c.character)then
     if row.class then r.team[row.class]=true end
@@ -178,7 +180,9 @@ function M.history(tracker,scope)
  return out
 end
 function M.blank_filters()return {res="all",date="all",cls="all",faction="all",team={},mods={},maps={},players={}}end
-function M.filter_count(f,mode)local n=mode=="havoc"and f.faction and f.faction~="all"and 1 or 0;for _,k in ipairs({"res","date","cls"})do if f[k]~="all"then n=n+1 end end;for _,k in ipairs({"team","mods","maps","players"})do if next(f[k])then n=n+1 end end;return n end
+-- Havoc's own filters, Enemy Type and Modifiers, which on Private narrow it to the Havoc games
+local function havoc_filters(mode)return mode=="havoc"or mode=="private"end
+function M.filter_count(f,mode)local n=havoc_filters(mode)and f.faction and f.faction~="all"and 1 or 0;for _,k in ipairs({"res","date","cls"})do if f[k]~="all"then n=n+1 end end;for _,k in ipairs({"team","mods","maps","players"})do if next(f[k])then n=n+1 end end;return n end
 
 -- each filter on its own, so the panel can count what one list would leave with the others as they are
 local CHECK={
@@ -189,9 +193,9 @@ local CHECK={
  end,
  cls=function(r,f)return f.cls=="all"or r.cls==f.cls end,
  team=function(r,f)for c in pairs(f.team)do if not r.team[c]then return false end end;return true end,
- mods=function(r,f,mode)if mode=="havoc"then for m in pairs(f.mods)do if not r.mods[m]then return false end end end;return true end,
+ mods=function(r,f,mode)if havoc_filters(mode)then if mode=="private"and next(f.mods)and not r.havoc then return false end;for m in pairs(f.mods)do if not r.mods[m]then return false end end end;return true end,
  maps=function(r,f)return not f.maps[r.mapid]end,
- faction=function(r,f,mode)return mode~="havoc"or not f.faction or f.faction=="all"or r.faction==f.faction end,
+ faction=function(r,f,mode)return not havoc_filters(mode)or not f.faction or f.faction=="all"or r.faction==f.faction end,
  players=function(r,f)for n in pairs(f.players)do if not r.mates[n]then return false end end;return true end,
 }
 local ORDER={"res","date","cls","team","mods","maps","faction","players"}
@@ -200,8 +204,8 @@ function M.keep(r,f,mode,skip)
  for _,k in ipairs(ORDER)do if k~=skip and not CHECK[k](r,f,mode)then return false end end
  return true
 end
-local SORT={new=function(r)return 0 end,old=function(r)return 0 end,dmg=function(r)return -(r.dmg or -1)end,kills=function(r)return -(r.kills or -1)end,fast=function(r)return r.secs or 1e9 end}
-M.sorts={{"new",PL["Newest"]},{"old",PL["Oldest"]},{"dmg",PL["Highest Damage"]},{"kills",PL["Most Kills"]},{"fast",PL["Fastest"]}}
+local SORT={new=function(r)return 0 end,old=function(r)return 0 end,dmg=function(r)return -(r.dmg or -1)end,kills=function(r)return -(r.kills or -1)end,fast=function(r)return r.secs or r.est and 5e8+r.est or 1e9 end}
+M.sorts={{"new",PL["Newest"] },{"old",PL["Oldest"] },{"dmg",PL["Highest Damage"] },{"kills",PL["Most Kills"] },{"fast",PL["Fastest"] }}
 function M.apply(rows,f,mode,sort)
  local out={};for _,r in ipairs(rows)do if M.keep(r,f,mode)then out[#out+1]=r end end
  local key=SORT[sort]or SORT.new
@@ -244,7 +248,9 @@ function M.options(rows,mode,patch_label,f,include_remaining)
  for _,c in ipairs(M.class_order)do local p=function(r)return r.cls==c end;if any(p)then o.cls[#o.cls+1]={v=c,label=Overview.class_names[c],n=count("cls",p)}end
   p=function(r)return r.team[c]end;if any(p)then o.team[#o.team+1]={v=c,label=Overview.class_names[c],n=count("team",p)}end end
  local tracked={};for _,r in ipairs(rows)do for name in pairs(r.tracked_mates or {})do tracked[name]=true end end
- local function names(field)local set={};for _,r in ipairs(rows)do for k in pairs(r[field])do set[k]=0 end end;for _,r in ipairs(base[field=="mates"and "players"or "mods"])do for k in pairs(r[field])do set[k]=set[k]+1 end end
+ -- on Private the Modifiers list is the Havoc games' own
+ local function names(field)local set={};local use=function(r)return field~="mods"or mode~="private"or r.havoc end
+  for _,r in ipairs(rows)do if use(r)then for k in pairs(r[field])do set[k]=0 end end end;for _,r in ipairs(base[field=="mates"and "players"or "mods"])do if use(r)then for k in pairs(r[field])do set[k]=set[k]+1 end end end
   local labels=field=="mates"and mate_labels(rows,tracked)or {}
   local list={};for k,n in pairs(set)do list[#list+1]={v=k,label=labels[k]or k,n=n}end;table.sort(list,function(a,b)local x,y=a.label:lower(),b.label:lower();if x==y then return a.v<b.v end;return x<y end);return list end
  local primary,remaining={},{}
@@ -256,7 +262,8 @@ function M.options(rows,mode,patch_label,f,include_remaining)
   if #primary>0 and #remaining>0 then o.players[#o.players+1]={head=PL["Remaining"]}end
   for _,p in ipairs(remaining)do o.players[#o.players+1]=p end
  end
- o.mods=mode=="havoc"and names("mods")or nil
+ o.havoc=mode=="havoc"or mode=="private"and any(function(r)return r.havoc end)==true
+ o.mods=havoc_filters(mode)and names("mods")or nil
  if o.mods then
   local groups={};for _,o in ipairs(o.mods)do
    local parent,sub=o.label:match("^(.-) %(([^()]+)%)$");parent=parent or o.label
@@ -285,9 +292,9 @@ function M.options(rows,mode,patch_label,f,include_remaining)
  local zl={};for z in pairs(zones)do zl[#zl+1]=z end;table.sort(zl)
  o.maps={};for _,z in ipairs(zl)do local list={};for _,m in pairs(maps)do if m.z==z then list[#list+1]=m end end;table.sort(list,function(a,b)return a.label<b.label end)
   if z~=""then o.maps[#o.maps+1]={head=z}end;for _,m in ipairs(list)do o.maps[#o.maps+1]=m end end
- o.faction={{v="all",label=PL["All Enemy Types"],n=#base.faction}}
- if mode=="havoc"then
-  for _,option in ipairs({{"scab","Scabs"},{"dreg","Dregs"},{"mixed",PL["Mixed"]}})do
+ o.faction={{v="all",label=PL["All Enemy Types"] ,n=#base.faction}}
+ if havoc_filters(mode)then
+  for _,option in ipairs({{"scab","Scabs"},{"dreg","Dregs"},{"mixed",PL["Mixed"] }})do
    o.faction[#o.faction+1]={v=option[1],label=option[2],n=count("faction",function(r)return r.faction==option[1]end)}
   end
  end

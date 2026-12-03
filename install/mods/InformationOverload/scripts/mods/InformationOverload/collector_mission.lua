@@ -8,6 +8,9 @@ return function(mod,api,C,deps)
     local finish_compact,reset_down_seen,set_control_states=deps.finish_compact,deps.reset_down_seen,deps.set_control_states
     local invoke=deps.invoke
     local Timing=deps.Timing
+    local Private=mod.io_dofile and mod:io_dofile("InformationOverload/scripts/mods/InformationOverload/private_games")
+    -- a private game is kept as data only unless Count Private Games is on
+    local function held(c)if Private then return Private.held(c)end;return c.private_game==true end
     local function stored_set(key,value)if mod.io_data_set then mod.io_data_set(key,value)else mod:set(key,value,false)end end
     -- the records a mission set, by the key of their rows, which a relaunch builds again, so a mission brought back from its checkpoint names
     -- its match on them as it would without a crash; only a row's highest value in the mission can still be its best, so that one is kept
@@ -61,17 +64,32 @@ return function(mod,api,C,deps)
     function Mission:observe_context(c)
         -- Mission identity is the manager instance, not a name that may repeat.
         local manager = Managers.state.mission
-        if manager ~= mission_manager then
+        local game_mode=Managers.state.game_mode
+        local changed_mortis=api.mortis.changed(c,game_mode)
+        if manager ~= mission_manager or changed_mortis then
             -- The intro can run before the gameplay mission manager exists.
             local participated = pending_intro == true or (saw_intro and intro_manager == manager) or (entry_clock_manager==manager and entry_clock~=nil and entry_clock<=5)
             pending_intro = nil
             -- the level's own scene init and intro ran before this first sighting, so its origin outlives the boundary
             local origin=intro_origin
-            C:boundary()
+            C:boundary(changed_mortis)
             intro_origin=origin
             if pending_result and not pending_result.interrupted and not pending_result.private_review then pending_result=nil end
             mission_manager, ended = manager, false
             saw_intro = participated
+        end
+        if c.mode=="mortis"then
+            local tracker=api.mortis.enter(c,game_mode,C.clock)
+            if not ended and not tracker.mission then
+                local t=mission_time()
+                tracker:begin_mission(c,saw_intro==true or t~=nil and t<=5)
+            end
+            local m=tracker.mission
+            if m then
+                m.mortis_clock=m.mortis_clock or C.clock
+                api.mortis.observe(m,c)
+            end
+            return
         end
         if pending_result and pending_result.private_review then return end
         if not ended and not api.tracker().mission and pending_result and pending_result.interrupted and RunResume.restore(api.tracker(),pending_result.mission,c)then pending_result=nil;stored_set("unfinished_run_v1",nil)end
@@ -106,11 +124,25 @@ return function(mod,api,C,deps)
         local m = api.tracker().mission
         if m and not m.resumed then m.full = true end
     end
-    function Mission:end_conditions(outcome)
+    function Mission:end_conditions(outcome,manager)
         if not api.enabled() or ended or (outcome ~= "won" and outcome ~= "lost") then return end
-        local tracker = api.tracker()
+        local tracker=api.tracker()
         local m=tracker.mission
         if not m or m.context.difficulty=="psykhanium" or m.context.difficulty=="TEST ONLY" then return end
+        if m.context.mode=="mortis"then
+            local state=Managers.state
+            if not manager or not state or state.game_mode~=manager or api.mortis.owner()~=manager then return end
+            sample_controls()
+            api.mortis.observe(m,m.context)
+            m.mortis_outcome=outcome
+            local tracked=api.mortis.tracked(m,C.clock)
+            local seconds=C:timer_seconds()
+            finish_compact(m)
+            ended=true;pending_intro=nil
+            tracker.mission=nil
+            api.mortis_finished(m,tracker,seconds,tracked)
+            return
+        end
         sample_controls()
         m.ended_clock=C.clock;m.ended_wall=os and os.time and os.time()or nil
         if Timing then invoke(Timing.mark,m,"end_conditions")end
@@ -138,14 +170,15 @@ return function(mod,api,C,deps)
         finish_compact(m)
         -- the result goes into the mission's checkpoint, written now in one go, so the save of its match can spread over frames: a crash
         -- before that save commits brings the mission back as it ended, not as its checkpoint from up to a minute before
-        if m.context.private_game==true then m.private_review_victory=outcome=="won"else m.finished_victory=outcome=="won"end
+        local private=held(m.context)
+        if private then m.private_review_victory=outcome=="won"else m.finished_victory=outcome=="won"end
         if api.keep_result then api.keep_result()end
         api.save()
-        if tracker.mission.full and not m.context.private_game then
+        if tracker.mission.full and not private then
             tracker:finish_mission(true, outcome == "won", false); api.save()
             if outcome=="won"then completed_timing={id=tracker.data.run_sequence,markers=m.completion_markers};if Managers.time then local t=Managers.time:time("main");if type(t)=="number"then completed_timing.main=t;completed_timing.seconds=m.completion_markers and m.completion_markers.result_notification end end end
         else
-            pending_result = {mission = tracker.mission, victory = outcome == "won",private_review=m.context.private_game==true}
+            pending_result = {mission = tracker.mission, victory = outcome == "won",private_review=private}
             if pending_result.private_review then m.private_review_victory=pending_result.victory end
             tracker.mission = nil
             -- nothing asks: a late join or a rejoin counts like any mission, and a private game is kept as data only; Match History deletes either
@@ -161,7 +194,7 @@ return function(mod,api,C,deps)
             local now=Managers.time:time("main")
             if type(now)=="number"then t=completed_timing.seconds+math.max(0,now-completed_timing.main)end
         end
-        if not t then return end
+        if not t or api.mortis.current()then return end
         if completed_timing then
             for _,run in ipairs(api.tracker().data.run_history or {})do
                 if run.id==completed_timing.id and run.victory and not run.data_only then
@@ -174,6 +207,7 @@ return function(mod,api,C,deps)
     end
 
     function C:checkpoint()
+        if api.mortis.current()then return end
         Damage.checkpoint_party()
         if not mod.set or api.debug() then return end
         local m=pending_result and pending_result.mission or api.tracker().mission
@@ -219,6 +253,8 @@ return function(mod,api,C,deps)
     -- a private game is kept as data only, with its result: out of the win and loss streaks, as any data-only run
     function C:save_private()
         local result=pending_result;if not result or not result.private_review then return false end
+        -- one waiting since before Count Private Games was switched on counts as any other
+        if Private and Private.on()then result.private_review=nil;return self:count_partial()end
         local m=result.mission;m.data_only=true
         finish_compact(m);api.tracker():save_run(m,result.victory)
         pending_result=nil;if mod.set then stored_set("unfinished_run_v1",nil)end;api.save(true,true)
@@ -228,15 +264,29 @@ return function(mod,api,C,deps)
     -- and a rejoin later merges with it; a private game still waiting from before a crash is kept as data only, and a finished result left
     -- waiting by an error is tried once more and then let go, so nothing that waits on it waits forever
     function C:settle_pending()
-        local result=pending_result;if not result or api.tracker().mission or not api.enabled()then return false end
+        local result=pending_result;if not result or api.mortis.current()or api.tracker().mission or not api.enabled()then return false end
         if result.private_review then return self:save_private()end
-        if result.interrupted then if api.in_hub and api.in_hub()then return self:save_interrupted(result.mission.context.private_game==true)end;return false end
+        if result.interrupted then if api.in_hub and api.in_hub()then return self:save_interrupted(held(result.mission.context))end;return false end
         if result.tried then pending_result=nil;if mod.set then stored_set("unfinished_run_v1",nil)end;return false end
         result.tried=true;return self:count_partial()
     end
 
+    local function settle_mortis()
+        local tracker=api.mortis.current()
+        local manager=Managers.state and Managers.state.game_mode
+        if tracker and tracker.mission and manager and api.mortis.owner()==manager then
+            local outcome=manager:end_conditions_met_outcome()
+            if outcome=="won"or outcome=="lost"then Mission:end_conditions(outcome,manager)end
+        end
+    end
+
     function C:update(dt)
         self.clock = self.clock + dt
+        local owner=api.mortis.owner()
+        local state=Managers.state
+        if owner and (state and state.game_mode and state.game_mode~=owner or api.in_hub())then
+            self:boundary(true)
+        end
         invoke(drain_attacks)
         if self.modifier_probe.active and self.modifier_probe.started and self.clock-self.modifier_probe.started>=600 then self.modifier_probe:stop("timeout")end
         if dt>=.05 then self.last_busy_frame=self.clock end
@@ -265,6 +315,7 @@ return function(mod,api,C,deps)
 
         if not self.next_context or self.clock>=self.next_context then self.next_context=self.clock+.25;deps.live_context()end
         if timing_mission and timing_mission.context.difficulty=="psykhanium"then update_dps()end
+        settle_mortis()
         if pending_result then C.settle_pending(self)end
         if api.enabled()and api.tracker().mission then sample_controls()end
         Measurements.tick(dt)
@@ -275,18 +326,20 @@ return function(mod,api,C,deps)
         if self.last_busy_frame and self.clock-self.last_busy_frame<.25 then return false end
         return true
     end
-    function C:boundary()
+    function C:boundary(changed_identity)
+        if not changed_identity then settle_mortis()end
         Context.reset()
         local m=api.tracker().mission
+        local mortis=api.mortis.current()
         if m and not ended then finish_compact(m)end
-        if m and not ended then
+        if m and not ended and not mortis then
          for _,person in pairs(m.departure_snapshot and m.departure_snapshot.people or {})do if person.personal then m.all_departures=m.all_departures or {};local existing=false;for _,event in ipairs(m.all_departures)do if event.personal and not event.returned then existing=true end end;if not existing then m.all_departures[#m.all_departures+1]={player=person.key,character_id=person.id,name=person.name,class=person.class,personal=true,steam_id=person.steam_id,steam_name=person.steam_name,at=C.clock,wall_at=os and os.time and os.time()or nil}end end end
          local pending=DepartureTracking.capture_self(m,C.clock);if pending then api.tracker().data.self_leave_pending=pending;api.tracker().dirty=true;api.save(true)end end
-        if m and m.context.solo and not ended then
+        if m and not mortis and m.context.solo and not ended then
             m.interrupted=true;m.data_only=true
             finish_compact(m);api.tracker():finish_mission(true,false,true);api.save();ended=true;m=nil
         end
-        if m and not ended and not pending_result and not api.debug() and m.context.difficulty~="psykhanium" and m.context.difficulty~="TEST ONLY" then
+        if m and not mortis and not ended and not pending_result and not api.debug() and m.context.difficulty~="psykhanium" and m.context.difficulty~="TEST ONLY" then
 
             m.interrupted=true;m.full=false;m.ended_clock=m.ended_clock or C.clock;m.ended_wall=m.ended_wall or os and os.time and os.time()or nil
             pending_result={mission=m,victory=false,interrupted=true}
@@ -304,8 +357,7 @@ return function(mod,api,C,deps)
         -- databases must not move a test result into the lifetime database.
         if self.pending_debug ~= api.debug() then pending_result = nil end
         self.pending_debug = api.debug()
-        api.tracker():boundary()
-        api.save()
+        if mortis then api.mortis.leave(self.clock)else api.tracker():boundary();api.save()end
     end
 
     Mission.mission_time,Mission.marker,Mission.update=mission_time,marker,C.update

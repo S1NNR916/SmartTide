@@ -20,7 +20,7 @@ L.R={band={130,96,1147,302},head={130,410,482,70},plate={130,764,482,198},list={
 L.PIC,L.BARS,L.ALSO,L.SLACK,L.MARGIN=964/548,8,80,40,4
 -- the whole block sits this far left of and up from the rectangles laid out below, so more of the scene shows in the middle
 L.SHIFT,L.SHIFT_Y=-54,-20
-local DASH,ELL,DOT,TOL="—","…"," · ",1e-7
+local DASH,ELL,DOT,TOL="-","…"," · ",1e-7
 local ops,hits,fits,ms,memo,REGION,SHADOW
 local function gs(font,px)return px*(L.PITCH[font]or 1)end
 local function W(s,font,size)local key=font..size..s;local w=memo[key];if not w then w=ms(s,font,size)or 0;memo[key]=w end;return w end
@@ -180,7 +180,9 @@ local function bw_of(s)local tw=math.min(W(s,MED,gs(MED,12)),114.4);return tw+25
 -- the Strike Team: a tile each across the row, the one shown pressed, a vote under each that runs the mod; two or three tiles show the
 -- modifiers by name, two lay their records side by side under the alone tile's lighter fade
 local TX,TY,TW,TH,CW=139.6,105.6,275.9,282.8,250.4
-local TEAMFADE,SOLOFADE={{0,.3},{.38,.55},{.62,.9},{1,1}},{{0,.5},{.35,.2},{.55,.25},{1,.78}}
+-- every tile darker behind its words at the top, a team tile black behind its records at the foot and the solo and 2-player tiles
+-- lighter there, the picture clearest between them
+local TEAMFADE,SOLOFADE={{0,.78},{.36,.6},{.62,.9},{1,1}},{{0,.78},{.46,.62},{.62,.35},{.8,.7},{1,.85}}
 -- each tile's voters by name, in party order
 local function tally(model)
  local who={}
@@ -277,7 +279,7 @@ local function solo_band(model,st)
  SHADOW=nil
  local rec=model.maps and model.maps[a.map];local ar=rec and rec.at_rank and rec.at_rank[a.rank];local bd=rec and rec.best_damage
  local kv={{PL["Your Record Here"],runs_of(rec)>0 and wl(rec.won,rec.lost)or PL["No Runs Yet"]},{PL["Last Played Here"],rec and rec.last or DASH},
-  {PL["At Havoc "]..(a.rank or ""),ar and (ar[1]or 0)+(ar[2]or 0)>0 and (ar[1]or 0).."–"..(ar[2]or 0)or PL["No Runs Yet"]},{PL["Best Damage Here"],bd and bd[1]or DASH}}
+  {PL["At Havoc "]..(a.rank or ""),ar and (ar[1]or 0)+(ar[2]or 0)>0 and (ar[1]or 0).."-"..(ar[2]or 0)or PL["No Runs Yet"]},{PL["Best Damage Here"],bd and bd[1]or DASH}}
  local z12=gs(MED,12)
  for j,r in ipairs(kv)do pair(r[1],r[2],cx+((j-1)%2)*277.2,343.6+math.floor((j-1)/2)*17,257.2,17,MED,z12,C.grey,C.white,"solo.kl"..j,"solo.kv"..j)end
  -- who to invite, newest first, and Party Finder under them
@@ -304,7 +306,6 @@ local function solo_band(model,st)
   put(cut(join({r.games and pl(r.games,PL["Game Together"],PL["Games Together"]),(r.won or r.lost)and wl(r.won,r.lost),r.high and PL["Highest Rank "]..r.high},DOT),MED,z11b,room),tx,ry+23.8,room,17,MED,z11b,C.grey,"left",room,"recent"..i..".line")
   ry=ry+53.6
  end
- local fz=gs(REG,11.9);put(cut(PL["Or find an open Strike Team in Party Finder."],REG,fz,hw),hx,ry,hw,17,REG,fz,C.grey,"left",hw,"people.foot")
 end
 
 -- the card head: map, zone and objective, with your best clear on that map at its right
@@ -338,7 +339,7 @@ local function plate(model,a,rec)
  cell(147.6,98,y,PL["Won"],n>0 and pct(won,n).."%"or DASH,PL["Win Rate"],n>0 and C.white or C.grey,"plate.won")
  cell(257.6,84,y,PL["Runs"],tostring(n),rec and rec.since and PL["Since "]..rec.since or PL["No Runs Yet"],C.white,"plate.runs")
  if bd then cell(353.6,132.8,y,PL["Best Damage"],bd[1],join({bd[2],bd[3]},DOT),C.gold,"plate.damage")else cell(353.6,132.8,y,PL["Best Damage"],DASH,PL["No Runs Yet"],C.grey,"plate.damage")end
- if at>0 then cell(498.4,96,y,PL["At Havoc "]..(a.rank or ""),(ar[1]or 0).."–"..(ar[2]or 0),pl(at,PL["Run"],PL["Runs"]),C.white,"plate.at")
+ if at>0 then cell(498.4,96,y,PL["At Havoc "]..(a.rank or ""),(ar[1]or 0).."-"..(ar[2]or 0),pl(at,PL["Run"],PL["Runs"]),C.white,"plate.at")
  else cell(498.4,96,y,PL["At Havoc "]..(a.rank or ""),DASH,PL["No Runs Yet"],C.grey,"plate.at")end
  rect(131.6,842.4,478.8,2,C.rule,"plate.divider")
  y=854;local d=rec and rec.downs
@@ -346,8 +347,8 @@ local function plate(model,a,rec)
   cell(147.6,174.1,y,PL["Downs And Deaths"],tostring(d.total),tr==of and PL["In "]..pl(tr,PL["Run"],PL["Runs"])or PL["In "]..tr..PL[" Of "]..of..PL[" Runs"],C.white,"plate.downs")
   cell(333.7,124.4,y,PL["Per Run"],tr>0 and dec(d.total/tr,1)or DASH,PL["Downs And Deaths"],tr>0 and C.white or C.grey,"plate.per")
  else cell(147.6,174.1,y,PL["Downs And Deaths"],DASH,n>0 and PL["Not Tracked"] or PL["No Runs Yet"],C.grey,"plate.downs");cell(333.7,124.4,y,PL["Per Run"],DASH,PL["Downs And Deaths"],C.grey,"plate.per")end
- if n>0 then cell(470.1,124.4,y,PL["Win–Loss"],lost>0 and dec(won/lost,2)or PL["All Won"],wl(won,lost),C.white,"plate.ratio")
- else cell(470.1,124.4,y,PL["Win–Loss"],DASH,PL["No Runs Yet"],C.grey,"plate.ratio")end
+ if n>0 then cell(470.1,124.4,y,PL["Win-Loss"],lost>0 and dec(won/lost,2)or PL["All Won"],wl(won,lost),C.white,"plate.ratio")
+ else cell(470.1,124.4,y,PL["Win-Loss"],DASH,PL["No Runs Yet"],C.grey,"plate.ratio")end
  rect(131.6,922,478.8,2,C.rule,"plate.reset_rule")
  local rs=model.reset or {}
  duo(rs[1],rs[2],147.6,932,446.8,20,FIG,14,C.gdim,C.gtext,space(FIG,14),2,"plate.reset","plate.reset_time")

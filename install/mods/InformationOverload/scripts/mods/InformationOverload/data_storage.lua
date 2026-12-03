@@ -76,9 +76,11 @@ function S:bytes(path)
  local source=self.backup_sources and self.backup_sources[path]
  return get(path)or source and get(source)or nil
 end
+-- a held job packs and encodes in parts an eighth the size, so it looks at the clock as often, as it runs on a frame's own budget
+function S:slice_size()local job=self.job;return job and job.hold and self.slice_entries/8 or self.slice_entries end
 function S:stepper()
  local job=self.job;local co=coroutine.running();if not(job and job.save and co and job.cos[co])then return nil end
- local n,limit=0,self.slice_entries;return function(k)n=n+k;if n>=limit then n=0;self:pause(true)end end
+ local n,limit=0,self:slice_size();return function(k)n=n+k;if n>=limit then n=0;self:pause(true)end end
 end
 -- There a big value is packed, then encoded a part at a time. Small parts go to the encoder together, so it runs about
 -- once a slice, and the JSON decodes to the same value as one call's would. tail lists fields already encoded as
@@ -92,7 +94,7 @@ function S:encode_sliced(value,tail)
   return table.concat(out)
  end
  local step=self:stepper();if not step then return join({self:encode(value)})end
- local json,limit,sizes,out=self.a.json,self.slice_entries,{},{}
+ local json,limit,sizes,out=self.a.json,self:slice_size(),{},{}
  local root=pack(value,nil,step,sizes)
  local function put(t)
   local size=sizes[t]or 1
@@ -173,6 +175,8 @@ function S:immutable(path,value,bytes,whole)
  local wrote;if pause then wrote=self.a.write_parts(path,bytes,pause)else wrote=self.a.write(path,bytes)end
  if not wrote then self.a.remove(path);error(PL["Cannot write Information Overload file: "]..path,0)end
  self:to_verify(path,bytes,pause and true)
+ -- a held job keeps what each file it wrote weighs, so its owner can tell what it saved
+ local job=self.job;if job and job.hold then job.sizes=job.sizes or {};job.sizes[path]=#bytes end
  return path
 end
 -- a data file written in parts is read back in parts too; the catalog's tmp is read whole, so no file the commit renames is
@@ -367,10 +371,12 @@ function S:history_load(desc,full,taken)
 end
 function S:compact_history(view,dirty,late)
  view,dirty=view or self.values,dirty or self.dirty
+ -- a held job's save pauses between matches here too, its memory having followed the catalog already; others go in one go as before
+ local held=self.job and self.job.hold
  local moved={};for _,move in ipairs(self.manifest.backup_moves or {})do moved[move.from]=move.to end
  for key,entry in pairs(self.manifest.entries)do if datasets[key]and dirty[key]then
   local data=view[key];local history=data and data.run_history
-  if history then for i,desc in ipairs(entry.history or {})do local run=history[i]
+  if history then for i,desc in ipairs(entry.history or {})do local run=history[i];if held and i%20==0 then self:pause(true)end
    -- a match still listed under the file it was read from was found unchanged when the catalog was built
    local ref=run and self.history_refs[run]
    -- and one a backup move takes is the same match under a new name, so it is not read again
@@ -399,9 +405,11 @@ function S:compact_history(view,dirty,late)
  end end
  self:release_details()
 end
+-- a match file in the Import folder, or the folder it had before, is the player's own and never written over
+local function imported_path(file)local f=file:lower();return f:sub(1,7)=="import/"or f:sub(1,22)=="reconstruction_import/"end
 function S:history_descriptor(run)
  local ref=self.history_refs[run];if not ref then return nil end
- if ref.desc.file:sub(1,22)=="reconstruction_import/"then return nil end
+ if imported_path(ref.desc.file)then return nil end
  -- a field held in memory beyond its line, set or brought in to be edited, is written with it
  for k in pairs(run)do if file_fields[k]then return nil end end
  if ref.dropped then return nil end
@@ -518,7 +526,11 @@ function S:load_manifest(manifest)
  local keys={};for key in pairs(manifest.entries)do keys[#keys+1]=key end
  table.sort(keys,function(a,b)if (a=="lifetime_records_v1")~=(b=="lifetime_records_v1")then return a=="lifetime_records_v1"end;return a<b end)
  local values={};for _,key in ipairs(keys)do local entry=manifest.entries[key]
-  if datasets[key]then values[key]=self:entry_load(key,entry)else
+  if key=="mortis_history_v1"then
+   -- The Mortis archive reads this legacy source once and keeps its descriptor
+   -- in the catalog for recovery without loading the old array on each launch.
+   self.held=self.held or {};self.held[key]=true
+  elseif datasets[key]then values[key]=self:entry_load(key,entry)else
    local ok,value=pcall(self.entry_load,self,key,entry)
    if ok then values[key]=value else
     local files={};referenced(entry,files);for path in pairs(files)do local read,v=pcall(self.read,self,path);if not read or v==nil then self:skip(key,{file=path},value)end end
@@ -750,7 +762,7 @@ local function transfer(self,manifest)
  for _,move in ipairs(manifest.backup_moves or {})do if self.a.exists(move.from)then pending[#pending+1]=move end end
  for _,path in ipairs(manifest.backup_obsolete or {})do if self.a.exists(path)then obsolete[#obsolete+1]=path end end
  if not(pending[1]or obsolete[1])then return true end
- local bytes=self:encode(manifest)
+ local bytes=self:encode_sliced(manifest)
  if self.a.read("index.json.bak")~=bytes and not(self.a.write("index.json.bak",bytes)and self.a.read("index.json.bak")==bytes)then return false end
  local done=true
  for _,move in ipairs(pending)do if not self.a.move(move.from,move.to)then done=false end end
@@ -761,7 +773,7 @@ end
 -- and each catalog carries it until then. Its file is read from where it is, so saving and loading go on.
 function S:finish_backup_moves(manifest)
  if not self.a.move then return true end
- local ok,done=pcall(transfer,self,manifest)
+ local ok,done=self:try(transfer,self,manifest)
  if ok and done then
   self.backup_transfer_pending=nil;self.backup_sources=nil
   if manifest.backup_folders and self.a.remove_empty_folders then pcall(self.a.remove_empty_folders,manifest.backup_folders)end
@@ -784,7 +796,7 @@ function S:open()
  end
  if not bytes and not backup then self.ready=true
   -- no catalog at all, yet match files from an earlier one are on disk
-  if self.tell and self.a.exists and self.a.exists("Loaded Data")then self.tell(PL["No saved catalog was found, but match files from earlier saves are still in the Loaded Data folder.\nMatch History and records start empty, and those files are left as they are.\nImport Match History in Settings can rebuild them from those files."])end
+  if self.tell and self.a.exists and self.a.exists("Loaded Data")then self.tell(PL["No saved catalog was found, but match files from earlier saves are still in the Loaded Data folder.\nMatch History and records start empty, and those files are left as they are.\nImport I/O Match History in Settings can rebuild them from those files."] )end
   return false
  end
  local ok,manifest,values
@@ -797,7 +809,7 @@ function S:open()
    for key in pairs(self.restored or {})do self.dirty[key]=true;self.pending=true end
    for key in pairs(self.lines_due or {})do self.dirty[key]=true;self.pending=true end;self.lines_due=nil
    local resumed=self:open_checkpoint(index==2);self.launch_runs=nil;if index==2 then self.recovered=true;self.pending=true
-    if self.tell then self.tell(PL["The saved catalog could not be read, so its backup from the save before was loaded.\nThe last match saved may be missing from Match History"]..(resumed and "." or PL[", and records are as they were before it."])..PL["\nIts match file is still on disk, and Import Match History in Settings can bring it back."]..(resumed and PL["\nThe mission under way was brought back from its recovery journal."] or ""))end
+    if self.tell then self.tell(PL["The saved catalog could not be read, so its backup from the save before was loaded.\nThe last match saved may be missing from Match History"] ..(resumed and "." or PL[", and records are as they were before it."] )..PL["\nIts match file is still on disk, and Import I/O Match History in Settings can bring it back."] ..(resumed and PL["\nThe mission under way was brought back from its recovery journal."]  or ""))end
    elseif tmp and not(self.a.commit and self.a.commit("index.json",tmp))then self.pending=true else self.index_verified=true end;return true end
  end end
  self.launch_runs=nil
@@ -967,7 +979,7 @@ function S:history_build(entry,data,kind,old,revision)
   local prefix=safe(run.context and run.context.patch).."/"..(kind=="general"and "match_history/"or kind=="solo"and "solo/match_history/"or "psykhanium/logs/")
   local id=safe(run.id or i);local previous=old_history[tostring(run.id)]
   local desc=self:history_descriptor(run);local ref=self.history_refs[run];local written=not desc
-  if written and ref and ref.desc.file:sub(1,22)~="reconstruction_import/"then desc,written=self:history_rewrite(run,ref,loaded_path(self,prefix..id.."-"..revision..".json"))
+  if written and ref and not imported_path(ref.desc.file)then desc,written=self:history_rewrite(run,ref,loaded_path(self,prefix..id.."-"..revision..".json"))
   elseif written then
    -- an imported match whose file has gone writes nothing and keeps its entry, so the next launch leaves it out like any missing match
    if ref then if self.detail_file==ref.desc.file then self:release_details()end;if not pcall(self.history_detail,self,ref.desc)then desc=clone(ref.desc)end end
@@ -975,7 +987,7 @@ function S:history_build(entry,data,kind,old,revision)
    if written then local mt=getmetatable(run);local value=mt and mt.io_materialize and mt.io_materialize(run)or run
     -- taken before the file is packed, so a change made while a save spread over frames runs differs from it and is saved next time
     if self.snapshots then local marks=value.completion_markers;self.snapshots[run]={snap=line_snapshot(value,self:stepper()),line=line_of(value,damage_info(value)),end_screen=type(marks)=="table"and marks.end_screen or nil}end
-    desc=self:descriptor(loaded_path(self,prefix..id.."-"..revision..".json"),value,(not ref or ref.desc.file:sub(1,22)=="reconstruction_import/")and previous or nil)
+    desc=self:descriptor(loaded_path(self,prefix..id.."-"..revision..".json"),value,(not ref or imported_path(ref.desc.file))and previous or nil)
    end
   end
   local marks=run.completion_markers;local mark=type(marks)=="table"and marks.end_screen or nil
@@ -1125,9 +1137,13 @@ function S:build(revision,checkpoint_only,values,dirty)
 end
 -- A sliced checkpoint or save runs as a job about 2 ms a frame through step().
 -- A pause marked save_only pauses a save and never a checkpoint.
+-- A held job asked to stop stops at its next pause before its catalog commit; past it, it runs on.
 function S:pause(save_only)
  local job=self.job;local co=coroutine.running()
- if job and co and job.cos[co]and(job.save or not save_only)and os.clock()-job.start>=job.budget then coroutine.yield()end
+ if not(job and co and job.cos[co]and(job.save or not save_only))then return end
+ if os.clock()-job.start>=job.budget then coroutine.yield()
+  if job.abort and job.save and not job.save.committing then error("Stopped",0)end
+ end
 end
 -- pcall for code that may pause: the game cannot yield across a pcall, so the
 -- code runs in a child coroutine whose pauses are passed up to the job.
@@ -1148,6 +1164,9 @@ function S:step(budget)
  return result,err
 end
 function S:start(f)local co=coroutine.create(f);self.job={co=co,cos={[co]=true}};return self:step()end
+-- A held job runs f over frames as its owner steps it, and its saves are spread over them, a reset, restore or import's included.
+-- Anything else that settles meanwhile asks it to stop and runs it out at once.
+function S:hold(f)local co=coroutine.create(f);self.job={co=co,cos={[co]=true},hold=true};return self.job end
 -- A save spread over frames saves the values as they were when it began, each match list copied, so a match added or
 -- taken away meanwhile waits for the next save.
 local function frozen(values)
@@ -1193,8 +1212,9 @@ local function save_body(self,checkpoint_only,state)
  local keep={};referenced(manifest,keep);referenced(self.manifest,keep)
  for _,move in ipairs(manifest.backup_moves or {})do keep[move.from]=true;keep[move.to]=true end
  manifest.owned_files={};for path in pairs(keep)do manifest.owned_files[#manifest.owned_files+1]=path end;table.sort(manifest.owned_files)
- local bytes=self:encode(manifest);self:pause(true);self:room(#bytes)
- assert(self.a.write("index.json.tmp",bytes),PL["Cannot commit Information Overload catalog"]);self:to_verify("index.json.tmp",bytes);self:verify_pending()
+ -- in a save spread over frames the catalog is packed and encoded a part at a time too
+ local bytes=self:encode_sliced(manifest);self:pause(true);self:room(#bytes)
+ assert(self.a.write("index.json.tmp",bytes),PL["Cannot commit Information Overload catalog"] );self:to_verify("index.json.tmp",bytes);self:verify_pending()
  -- The catalog commits and memory follows it in one frame; only removing files nothing lists any more pauses after it.
  -- the catalog on disk is renamed to the backup only when it is known to be the one in memory, never after a launch from the backup
  local backup=not self.index_verified and(self.recovered or next(self.manifest.entries))and self:encode(self.manifest)or nil
@@ -1202,6 +1222,8 @@ local function save_body(self,checkpoint_only,state)
  local disk=assert(self:read("index.json"));assert(equal(disk,manifest),PL["Committed catalog verification failed"])
  if self.fresh_backup or not self.a.read("index.json.bak")then assert(self.a.write("index.json.bak",self:encode(manifest)),PL["Cannot preserve the catalog backup"])end
  local previous=self.manifest;self.manifest=disk;self.index_verified=true;self.journal_active=nil;self.encoded_before_ref=nil;self.encoded_before_bytes=nil;self.encoded_before_revision=nil;local journal=drop_journal(self);self.pending=false;self.recovered=nil;self.fresh_backup=nil;self.inheritances={};self.staged_backups=nil;self.staged_missing=nil;self.undo=nil;self.prune=nil
+ -- a held job's owner follows the commit before anything pauses, so its memory and the catalog never differ across a frame
+ local held=self.job;local follow=held and held.hold and held.on_commit;if follow then held.on_commit=nil;follow()end
  self.backup_sources={}
  for _,move in ipairs(disk.backup_moves or {})do self.backup_sources[move.to]=move.from end
  self.cache={};if checkpoint_only==true then self.dirty.lifetime_records_v1=nil;state.dirty.lifetime_records_v1=nil end;if checkpoint_only~=true or state.dirty.solo_records_v1 or state.dirty.psykhanium_logs_v1 then self:compact_history(state.view,state.dirty,state.late)end;self.dirty=deferred and {lifetime_records_v1=true}or {};self.pending=deferred or false;carry_late(self,state)
@@ -1224,6 +1246,7 @@ end
 -- A save not yet committed is dropped instead: its files are taken back and what it held stays to save.
 function S:settle()
  local job=self.job;if not job then return end
+ if job.hold then local co=coroutine.running();if co and job.cos[co]then return end;job.abort=true;self:step(math.huge);return end
  if not job.save or job.save.committing then self:step(math.huge);return end
  self.job=nil;take_back(self,job.save.had,false);self.pending=true
 end
@@ -1236,6 +1259,14 @@ function S:flush(checkpoint_only,sliced)
  if not self.pending then return true end
  -- the reason a failed save gives is this save's own
  self.a.failure=nil
+ local job,co=self.job,coroutine.running()
+ if job and job.hold and co and job.cos[co]and checkpoint_only~=true then
+  if job.abort then return false,"Stopped"end
+  local state={view=frozen(self.values),dirty={},had={},late={}}
+  for key in pairs(self.dirty)do state.dirty[key]=true end;for path in pairs(self.written or {})do state.had[path]=true end
+  job.save=state;local ok,err=save_done(self,checkpoint_only,state,self:try(save_body,self,checkpoint_only,state));job.save=nil
+  return ok,err
+ end
  if checkpoint_only==true and sliced and self:journal_ready()then
   local m=self.values.unfinished_run_v1
   if not self.recovery_baselines[m.data_before]then
@@ -1296,7 +1327,7 @@ function S.game_adapter()
  local io,os=Mods.lua.io,Mods.lua.os;local app=assert(os.getenv("APPDATA"),PL["APPDATA is unavailable"])
  assert(not app:find('["\r\n&|<>%%!]'),PL["Unsupported APPDATA path"])
  local base=app:gsub("\\","/").."/Fatshark/Darktide/";local root=base.."InformationOverload/"
- local a={root=root,json=cjson,created={},directories={}}
+ local a={root=root,json=cjson,directories={}}
  local function full(path)assert(not path:find("..",1,true)and not path:match("^[/\\]")and not path:find(":",1,true),PL["Invalid data path"]);return root..path end
  -- Folders are made and checked through kernel32 where the game's FFI reaches it, one level at a time: no mkdir window and no
  -- wait. Wine's mkdir makes no missing parent for a path with forward slashes, so under Proton no match folder was ever made.
@@ -1308,6 +1339,27 @@ function S.game_adapter()
    pcall(ffi.cdef,"int RemoveDirectoryA(const char *path);")
    local ok,C=pcall(function()local C=ffi.C;return C.CreateDirectoryA and C.GetFileAttributesA and C.RemoveDirectoryA and C end)
    if ok and C then win=C end
+  end
+ end
+ -- Folders are listed through kernel32 too, so no shell window shows and names keep the code page APPDATA is read in; under names of
+ -- I/O's own, so another mod's declarations of the same calls do not clash
+ local find
+ do local ffi=Mods.lua.ffi
+  if ffi then
+   pcall(ffi.cdef,"typedef struct { uint32_t attributes; uint32_t times[6]; uint32_t size_high, size_low, reserved0, reserved1; char name[260]; char short_name[14]; } io_find_data;")
+   pcall(ffi.cdef,'void *io_find_first(const char *pattern, void *data) __asm__("FindFirstFileA");')
+   pcall(ffi.cdef,'int io_find_next(void *handle, void *data) __asm__("FindNextFileA");')
+   pcall(ffi.cdef,'int io_find_close(void *handle) __asm__("FindClose");')
+   local ok,C=pcall(function()local C=ffi.C;return C.io_find_first and C.io_find_next and C.io_find_close and ffi.new("io_find_data")and C end)
+   -- a folder's files and folders by name, nil for one that is not there
+   if ok and C then find=function(dir,pattern)
+    local d=ffi.new("io_find_data");local h=C.io_find_first((dir:gsub("/","\\")).."\\"..(pattern or "*"),d)
+    if h==nil or tonumber(ffi.cast("intptr_t",h))==-1 then return nil end
+    local files,dirs={}, {}
+    repeat local n=ffi.string(d.name);if n~="."and n~=".."then if math.floor(tonumber(d.attributes)/16)%2==1 then dirs[#dirs+1]=n else files[#files+1]=n end end
+    until C.io_find_next(h,d)==0
+    C.io_find_close(h);return files,dirs
+   end end
   end
  end
  local function windows(path)return (path:gsub("/","\\"))end
@@ -1389,22 +1441,86 @@ function S.game_adapter()
  function a.move(from,to)
   return directory(to)and os.rename(full(from),full(to))
  end
- function a.ensure_import_directory()return directory("reconstruction_import/")end
- function a.read(path)local f=io.open(full(path),"rb");if not f then return nil end;local bytes=f:read("*a");f:close();return bytes end
- function a.list(folder)
-  assert(folder=="reconstruction_import/",PL["Unsupported scan folder"])
-  local prefix=full(folder);local command='dir /b /s /a-d "'..prefix:gsub("/","\\")..'*.json" 2>NUL'
+ -- a folder the player made as import is the same folder on Windows, and its files are matched however its name is written
+ function a.ensure_import_directory()return directory("Import/")end
+ -- the Import folder was once reconstruction_import, which every player was given; an empty one goes, and one holding anything stays
+ function a.drop_old_import()
+  -- through the Windows call, never a shell, so no window shows; it takes only an empty folder, so matches left in it stay
+  if win and a.exists("reconstruction_import")then win.RemoveDirectoryA(windows(full("reconstruction_import")))end
+ end
+ function a.read(path,format)local f=io.open(full(path),"rb");if not f then return nil end;local bytes=f:read(format or "*a");f:close();return bytes end
+ -- the paths a dir command prints, through a pipe or, where there is none, a file in I/O's own folder
+ local function scan(command)
   local pipe=io.popen and io.popen(command,"r")
   local temporary
   if not pipe then
-   temporary="shared/reconstruction-scan.txt";assert(directory(temporary),PL["Cannot prepare local folder scan"])
-   os.execute(command..' >"'..full(temporary)..'"');pipe=assert(io.open(full(temporary),"r"),PL["Local folder scanning is unavailable"])
+   temporary="shared/import-scan.txt";assert(directory(temporary),PL["Cannot prepare local folder scan"] )
+   -- in brackets, as cmd sends only the last command of a chain to the file otherwise
+   os.execute('('..command..') >"'..full(temporary)..'"');pipe=assert(io.open(full(temporary),"r"),PL["Local folder scanning is unavailable"] )
   end
-  local out={};for line in pipe:lines()do local path=line:gsub("\\","/");if path:sub(1,#root):lower()==root:lower()then out[#out+1]=path:sub(#root+1)end end;pipe:close();if temporary then os.remove(full(temporary))end;return out
+  local out={};for line in pipe:lines()do out[#out+1]=(line:gsub("\\","/"))end;pipe:close();if temporary then os.remove(full(temporary))end;return out
+ end
+ -- the files under a folder whose names match, with paths from at, a few folders deep at most
+ local function walk(dir,at,match,out,depth)
+  local files,dirs=find(dir);if not files then return out end
+  table.sort(files);table.sort(dirs)
+  for _,n in ipairs(files)do if n:lower():match(match)then out[#out+1]=at..n end end
+  if depth>0 then for _,n in ipairs(dirs)do walk(dir..n.."/",at..n.."/",match,out,depth-1)end end
+  return out
+ end
+ function a.list(folder)
+  assert(folder=="Import/","Unsupported scan folder")
+  if find then return walk(full(folder),folder,"%.json$",{},8)end
+  local out={};for _,path in ipairs(scan('dir /b /s /a-d "'..full(folder):gsub("/","\\")..'*.json" 2>NUL'))do if path:sub(1,#root):lower()==root:lower()then out[#out+1]=path:sub(#root+1)end end;return out
+ end
+ -- Mortis keeps each run under a sortable filename. A filtered native scan
+ -- returns only candidates for the same identity, including hash collisions.
+ function a.mortis_files(pattern)
+  local folder="mortis-history/"
+  local dir=full(folder)
+  if not exists(dir)then return {}end
+  if find then
+   local files=find((dir:gsub("/$","")),pattern)or {}
+   for i,name in ipairs(files)do files[i]=folder..name end
+   return files
+  end
+  local out={};local prefix=root..folder
+  local command='dir /b /a-d "'..windows(dir..pattern)..'" 2>NUL'
+  for _,name in ipairs(scan(command))do if not name:find("/",1,true)then out[#out+1]=folder..name
+   elseif name:sub(1,#prefix):lower()==prefix:lower()then out[#out+1]=name:sub(#root+1)end end
+  return out
+ end
+ -- other stats mods' saves: only these folders, beside I/O's own folder or copied into its Import folder, and only files named by a number
+ local OTHER={"^dopamine_scores/%d+%.txt$","^scoreboard_history/%d+%.lua$","^scoreboard_history/v2/%d+%.lua$","^scores_history/v1/%d+%.lua$"}
+ local function other(path)
+  if type(path)~="string"or path:find("..",1,true)or path:find(":",1,true)or path:match("^[/\\]")then return false end
+  local low=path:lower();low=low:match("^informationoverload/import/(.+)$")or low
+  for _,p in ipairs(OTHER)do if low:match(p)then return true end end;return false
+ end
+ -- only the fixed folders are looked in; without the FFI, one dir a folder, as a dir naming a missing folder lists nothing for the rest
+ function a.list_other()
+  if find then local out={}
+   for _,top in ipairs({"","InformationOverload/Import/"})do
+    for _,f in ipairs({{"dopamine_scores/","%.txt$"},{"scoreboard_history/","%.lua$"},{"scoreboard_history/v2/","%.lua$"},{"scores_history/v1/","%.lua$"}})do
+     for _,rel in ipairs(walk(base..top..f[1],top..f[1],f[2],{},0))do if other(rel)then out[#out+1]=rel end end
+    end
+   end
+   return out
+  end
+  local parts={};for _,top in ipairs({base,root.."Import/"})do for _,f in ipairs({"dopamine_scores/*.txt","scoreboard_history/*.lua","scores_history/v1/*.lua"})do
+   parts[#parts+1]='dir /b /s /a-d "'..(top..f):gsub("/","\\")..'" 2>NUL'end end
+  local out={};for _,path in ipairs(scan(table.concat(parts," & ")))do
+   if path:sub(1,#base):lower()==base:lower()then local rel=path:sub(#base+1);if other(rel)then out[#out+1]=rel end end
+  end;return out
+ end
+ -- read only, from those folders alone; limit reads just a file's start
+ function a.read_other(path,limit)
+  assert(other(path),"Unsupported save path")
+  local f=io.open(base..path,"rb");if not f then return nil end;local bytes=f:read(limit or "*a");f:close();return bytes
  end
  function a.write(path,bytes)
   if not directory(path)then return false end
-  local f=io.open(full(path),"wb");if not f then a.failure=PL["could not write "]..path;return false end;local wrote=f:write(bytes);local closed=f:close();if wrote and closed then a.created[path]=true;return true end;os.remove(full(path));a.failure=PL["could not finish writing "]..path;return false
+  local f=io.open(full(path),"wb");if not f then a.failure=PL["could not write "]..path;return false end;local wrote=f:write(bytes);local closed=f:close();if wrote and closed then return true end;os.remove(full(path));a.failure=PL["could not finish writing "]..path;return false
  end
  function a.remove(path)return os.remove(full(path))end
  -- A big file is written, read and compared a part at a time, pause() between parts. The open file stays in a.open until it
@@ -1413,9 +1529,9 @@ function S.game_adapter()
  function a.abandon()local f=a.open;a.open=nil;if f then pcall(f.close,f)end end
  function a.write_parts(path,bytes,pause)
   if not directory(path)then return false end
-  local f=io.open(full(path),"wb");if not f then a.failure=PL["could not write "]..path;return false end;a.open=f
+  local f=io.open(full(path),"wb");if not f then a.failure=PL["could not write "] ..path;return false end;a.open=f
   local wrote=true;for i=1,#bytes,a.part do wrote=f:write(bytes:sub(i,i+a.part-1));if not wrote then break end;pause()end
-  a.open=nil;local closed=f:close();if wrote and closed then a.created[path]=true;return true end;os.remove(full(path));a.failure=PL["could not finish writing "]..path;return false
+  a.open=nil;local closed=f:close();if wrote and closed then return true end;os.remove(full(path));a.failure=PL["could not finish writing "] ..path;return false
  end
  function a.read_parts(path,pause)
   local f=io.open(full(path),"rb");if not f then return nil end;a.open=f
@@ -1511,7 +1627,7 @@ end
 function S.bind(mod,patch,adapter)
  local active_adapter=adapter
  local attempted
- local ok,store=pcall(function()active_adapter=active_adapter or S.game_adapter();if active_adapter.import_legacy then active_adapter.import_legacy()end;if active_adapter.ensure_import_directory then active_adapter.ensure_import_directory()end;local st=S.new(active_adapter,patch);attempted=st;st.tell=function(text)mod:echo("%s",text)end;st:open();st:migrate(mod);return st end)
+ local ok,store=pcall(function()active_adapter=active_adapter or S.game_adapter();if active_adapter.import_legacy then active_adapter.import_legacy()end;if active_adapter.ensure_import_directory then active_adapter.ensure_import_directory()end;if active_adapter.drop_old_import then pcall(active_adapter.drop_old_import)end;local st=S.new(active_adapter,patch);attempted=st;st.tell=function(text)mod:echo("%s",text)end;st:open();st:migrate(mod);return st end)
  if not ok then
   local error_text=tostring(store)
   -- Fail closed: keep all existing files/settings and disable disk writes.

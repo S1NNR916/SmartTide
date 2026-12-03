@@ -121,6 +121,34 @@ function Canvas:circle(cx,cy,r,c)
  self.over[#self.over+1]={pass_type="circle",style={color=copy(c),offset={cx-r,cy-r,self.z},size={2*r,2*r}}}
 end
 
+-- Bake the cog glyph into rectangles for local progress indicators.
+function D.progress_cog_rects()
+ local mod=get_mod("information_overload")
+ if mod.io_progress_cog_rects then return mod.io_progress_cog_rects end
+ local icon=mod:io_dofile("InformationOverload/scripts/mods/InformationOverload/io_icons").settings
+ local rects,open={},{}
+ for row,runs in ipairs(icon)do
+  local next_row={}
+  for i=1,#runs,2 do
+   local key=runs[i]*1000+runs[i+1]
+   local rect=open[key]
+   if rect then rect[4]=rect[4]+1
+   else rect={runs[i],row-1,runs[i+1],1};rects[#rects+1]=rect end
+   next_row[key]=rect
+  end
+  open=next_row
+ end
+ mod.io_progress_cog_rects=rects
+ return rects
+end
+-- Draw the cog at size s, angle a. 
+function Canvas:cog(rects,cx,cy,s,a,c)
+ if self.sc then local ok,y=fits(self.sc,cy-s/2,s);if not ok then return end;cy=y+s/2 end
+ local u=s/160;local lap=math.max(1,math.min(3,1.5/u));local rad=D.angle_sign*math.rad(a)
+ for _,r in ipairs(rects)do local ox,oy=r[1]*u,(r[2]-lap/2)*u
+  self.over[#self.over+1]={pass_type="rotated_rect",style={color=copy(c),offset={cx-s/2+ox,cy-s/2+oy,self.z+1},size={r[3]*u,(r[4]+lap)*u},angle=rad,pivot={s/2-ox,s/2-oy}}}
+ end
+end
 function Canvas:cross(cx,cy,len,t,c)
  for _,a in ipairs({math.pi/4,-math.pi/4})do
   self.over[#self.over+1]={pass_type="rotated_rect",style={color=copy(c),offset={cx-len/2,cy-t/2,2},size={len,t},angle=a,pivot={len/2,t/2}}}

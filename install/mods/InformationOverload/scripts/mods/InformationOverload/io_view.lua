@@ -17,8 +17,8 @@ local View=class("InformationOverloadView","BaseView")
 local NAMES={run=PL["Match History"],overview=PL["Overview"],last=PL["Last Mission"],history=PL["Match History"],trends=PL["Trends"],records=PL["Records"],weapons=PL["Weapons"],classes=PL["Classes"],
  streaks=PL["Streaks"],deaths=PL["Deaths"],speed=PL["Speedrunning"],dossier=PL["Dossier"],team=PL["Team"],friends=PL["Friends"],psyk="Psykhanium",scoreboard=PL["Scoreboard"],settings=PL["Settings"]}
 local ORDER={"overview","last","history","trends","records","weapons","classes","streaks","deaths","speed","dossier","team","friends","psyk"}
-local PARTS={{"display",PL["Display"]},{"counting",PL["Counting"]},{"tracked",PL["Tracked Players"],"friends"},{"data",PL["Data"]}}
-local PART_NAMES={screens=PL["Screens"]};for _,p in ipairs(PARTS)do PART_NAMES[p[1]]=p[2]end;for _,s in ipairs(Screens.list)do PART_NAMES[s.id]=s.name end
+local PARTS={{"display",PL["Display"] },{"counting",PL["Counting"] },{"tracked",PL["Tracked Players"] ,"friends"},{"data",PL["Data"] }}
+local PART_NAMES={screens=PL["Screens"] };for _,p in ipairs(PARTS)do PART_NAMES[p[1]]=p[2]end;for _,s in ipairs(Screens.list)do PART_NAMES[s.id]=s.name end
 local LOCKED,SEP=D.rgba(169,191,153,.3),D.rgba(60,78,57,.75)
 -- the tops of Settings' two groups, each under its heading
 local GROUPS={{"base",10},{"rail",12},{"drawer",40},{"popup",70}}
@@ -40,14 +40,17 @@ function View:on_enter()
  mod.io_view_open=true
  -- a scoreboard tapped on goes off once the panel opens
  local sb=mod.io_scoreboard;if sb and sb.state then sb.state.on=nil end
- self.io_key_armed=nil;self.pinned=mod:get("rail_pinned")==true;self.rail_mode=nil;self.rows=nil;self.leaving=nil;self.swap_t0=nil;self.io_bar_drag=nil;self.io_slide=nil
- self.page="overview";self.stack={};self.io_steps=nil;self.io_psyk_deleting=nil;self.io_psyk_del=nil;self.io_run_back=nil;self.dd=nil;self.drawer=self.pinned;self.drawer_t0=nil;self.drawer_k=nil;self.scope=nil
+ self.io_key_armed=nil;self.pinned=mod:get("rail_pinned")==true;self.rail_mode=nil;self.rows=nil;self.leaving=nil;self.swap_t0=nil;self.io_bar_drag=nil;self.io_slide=nil;self.io_paint=nil
+ self.page="overview";self.stack={};self.io_steps=nil;self.io_psyk_deleting=nil;self.io_psyk_del=nil;self.io_hist_deleting=nil;self.io_hist_del=nil;self.io_mortis_run=nil;self.io_mortis_page=nil;self.io_mortis_cache=nil;self.io_run_back=nil;self.dd=nil;self.drawer=self.pinned;self.drawer_t0=nil;self.drawer_k=nil;self.scope=nil
  -- a mission opened from the End Screen sits on Match History, so Back and right click have somewhere to go
  if self.io_run then self.page="run";self.stack={"history"};self.io_params={run=self.io_run};self.io_tab="overview";self.io_run=nil end
  self:_refresh()
 end
 function View:on_exit()
- self.layers={};self.hits={};self.model=nil;self.rows=nil;self.leaving=nil;self.io_flash=nil;self.io_tip=nil;self.io_doss=nil;self.io_bar_drag=nil;self.io_slide=nil;mod.io_view_open=nil
+ -- a popup I/O drew goes with the panel, as Cancel, and so does a Power DI import still waiting to ask
+ local modal=self.io_modal;if modal then pcall(modal.back,modal,self);self.io_modal=nil end
+ if mod.io_powerdi_leave then pcall(mod.io_powerdi_leave)end
+ self.layers={};self.hits={};self.io_mortis_cache=nil;self.model=nil;self.rows=nil;self.leaving=nil;self.io_flash=nil;self.io_tip=nil;self.io_doss=nil;self.io_bar_drag=nil;self.io_slide=nil;self.io_paint=nil;mod.io_view_open=nil
  if mod.io_storage and mod.io_storage.release_details then mod.io_storage:release_details()end
  if mod.io_release_talent_art then mod.io_release_talent_art()end
  if View.super.on_exit then View.super.on_exit(self)end
@@ -58,7 +61,11 @@ function View:_tracker()
 end
 function View:_revision()
  local tracker=self:_tracker();local data=tracker and tracker.data or {}
+ -- SoloPlay's history too, which Match History lists under Private
+ local solo=mod.io_solo_history and mod.io_solo_history();local sd=solo and solo~=tracker and solo.data
  return tostring(data.run_sequence)..":"..tostring(data.history_policy_revision)..":"..tostring(data.friend_tracking_revision)..":"..tostring(tracker and tracker.data)..":"..tostring(mod.io_times_revision)
+  ..(sd and ":"..tostring(sd)..":"..tostring(sd.run_sequence)..":"..#(sd.run_history or {})or "")
+  ..(self.page=="history"and self.io_hist_tab=="mortis"and mod.io_mortis_history and ":"..mod.io_mortis_history.revision or "")
 end
 -- what the Overview model is built from besides the history: the mode and patch, two display options and the history's revision
 function View:_inputs()
@@ -99,10 +106,10 @@ function View:_snap()local v={};for k,x in pairs(self)do if snappable(k,x)then v
 local function put_run(self,s)if s.v["@run"]~=nil then self.io_params=self.io_params or {};self.io_params.run=s.v["@run"]end end
 -- settings sits over the page it was opened from and never goes on the stack, so a step into or out of it moves the stack only between those pages
 local function move(self,s,pop)
- local cur=self.page;if cur=="settings"then cur=self.settings_from or "overview";self.settings_from=nil end
+ local cur=self.page;local was=cur=="settings";if was then cur=self.settings_from or "overview";self.settings_from=nil end
  local to=s.page=="settings"and (s.v["@from"]or cur)or s.page
  if to~=cur then self.page=cur;local i=#self.stack;if pop and self.stack[i]==to then self.stack[i]=nil;if self.io_run_back then self.io_run_back[i]=nil end else self:_push()end end
- self.page=to;if s.page=="settings"then self.settings_from=to;self.page="settings"end
+ self.page=to;if s.page=="settings"then self.settings_from=to;self.page="settings";if not was then self.io_dropped=nil end end
 end
 local function same(a,b)if a.page~=b.page then return false end;for k,x in pairs(a.v)do if b.v[k]~=x then return false end end;for k in pairs(b.v)do if a.v[k]==nil then return false end end;return true end
 -- every click that takes the panel somewhere new, a view inside a page included, leaves where it was for right click to step back to
@@ -154,7 +161,7 @@ function View:_page_top()
   local before=trail();up();if self.page~=page then break end;self:_render();if trail()==before then break end
  end
 end
-function View:_open_settings()if self.page~="settings"then self.settings_from=self.page;self.page="settings"end end
+function View:_open_settings()if self.page~="settings"then self.settings_from=self.page;self.page="settings";self.io_dropped=nil end end
 function View:_leave_settings()self.page=self.settings_from or "overview";self.settings_from=nil end
 function View:_rail()
  local entries={}
@@ -183,14 +190,22 @@ function View:_ctl(cv,g,x,y,w,h,fn,opt)
  opt=opt or {};local k=opt.dis and .38 or 1
  cv.z=4;cv:rect(x,y,w,h,opt.sel and C.fill_s or opt.open and C.fill_h or C.fill,false,k)
  cv.z=5;cv:edges(x,y,w,h,1,opt.sel and C.sel or opt.open and C.hover or C.frame,false,k);cv:corners(x-1,y-1,w+2,h+2,opt.sel and C.gold or C.corner,false,k)
- if fn and not opt.dis then self:_hit(g,x,y,w,h,fn,opt.hv or (not opt.sel and {bg=C.fill_h,edge=C.hover})or nil,opt.rail,opt.tip)end
- return k
+ local hit;if fn and not opt.dis then hit=self:_hit(g,x,y,w,h,fn,opt.hv or (not opt.sel and {bg=C.fill_h,edge=C.hover})or nil,opt.rail,opt.tip)end
+ return k,hit
 end
--- tip is a list of lines shown while the pointer rests on the area
+-- a closed dropdown under the pointer steps through its choices with the wheel, up to the one above, down to the one below, coming round at either end
+function View:_wheel(hit,options,pick,current)
+ if not (hit and pick)then return end
+ hit.wheel=function(d)local list,at={},nil
+  for _,o in ipairs(options or {})do if o.value~=nil and not o.h and not o.dis then list[#list+1]=o;if o.value==(o.current~=nil and o.current or current)then at=#list end end end
+  -- past the last choice it comes round to the first, and before the first round to the last
+  local n=at and #list>1 and list[(at-1+d)%#list+1];if n then pick(n.value);return true end end
+end
+-- tip is a list of lines shown while the pointer rests on the area, or a function of the pointer in page coordinates giving them
 -- key names an area the page draws differently while the pointer is on it; the page redraws when that changes
 function View:_hit(g,x,y,w,h,fn,hv,rail,tip,key)
  local sc=g=="base"and self.sheet;if sc then y=y+sc.dy;if y<sc.y0 then h=h-(sc.y0-y);y=sc.y0 end;if y+h>sc.y1 then h=sc.y1-y end;if h<=0 then return end end
- local hits=self.hits;hits[#hits+1]={g=g,x=x,y=y,w=w,h=h,fn=fn,hv=hv,rail=rail,tip=tip,key=key}
+ local hits=self.hits;local hit={g=g,x=x,y=y,w=w,h=h,fn=fn,hv=hv,rail=rail,tip=tip,key=key,dy=sc and sc.dy or 0};hits[#hits+1]=hit;return hit
 end
 -- a popup's panel, which takes a click anywhere on it so none falls through to what lies under it
 function View:_panel(popup,x,y,w,h)popup.z=1;popup:rect(x,y,w,h,C.pop);popup.z=2;popup:edges(x,y,w,h,1,C.hover);self:_hit("popup",x,y,w,h,function()return true end)end
@@ -234,6 +249,7 @@ end
 -- built once per set of lines and only moved after; a tip that fails to build stays hidden until the lines change
 function View:_tip_at(hit,x,y)
  local tip,lines=self.io_tip,hit and not self.dd and x and hit.tip
+ if type(lines)=="function"then lines=lines(x,y-(hit.dy or 0))end
  if type(lines)~="table"or #lines==0 then if tip then tip.on=false end;return end
  if not tip or tip.lines~=lines then local key=tip_key(lines)
   if not tip or tip.key~=key then local ok,made=pcall(lines.build or self._tip_build,self,lines)
@@ -298,6 +314,7 @@ function View:_drop(layers,keep)
 end
 function View:_render()
  if self.io_move then return self:_render_move()end
+ if self.page~="history"or self.io_hist_tab~="mortis"then self.io_mortis_cache=nil end
  self.hits={};self.sheet=nil;self.scroll_max=0;self.sheet_span=nil;self.io_bar=nil;local base,rail,drawer,popup=D.canvas(),D.canvas(),D.canvas(),D.canvas();if self.drawer_k and self.drawer_k<1 then drawer.cx=16-292*self.drawer_k end
  local settings=self.page=="settings"
  -- Swapping between the page bar and the settings bar keeps the old bar's rows to scroll away.
@@ -349,10 +366,10 @@ function View:_render()
   self:_ctl(base,"base",22,20,44,34,function()self.pinned=not on;mod:set("rail_pinned",self.pinned);return true end,{sel=on})
   self:_icon(base,"pin",34,27,on and C.gold_hi or C.label)
  end
- base:text("v"..tostring(mod.version or ""),1104,838,200,17,14,C.muted,"right")
+ base:text("v"..tostring(mod.io_release or mod.version or ""),980,838,324,17,14,C.muted,"right")
  self.io_crumbs_shown,self.io_crumbs_page,self.io_crumbs=self.io_crumbs,self.io_crumbs_drawn,nil;self.io_crumbs_drawn=self.page
  local title=settings and PL["Settings"] or self.page=="overview"and "Information Overload"or NAMES[self.page]or ""
- base:text(PL.upper(title),442,12,800,44,32,C.gold,"right",F.title)
+ base:text(PL.upper(title),442,15,800,44,32,C.gold,"right",F.title)
  D.picks={}
  if self.page=="overview"then self:_overview(base,popup)
  elseif PAGES[self.page]then local ok,err=pcall(PAGES[self.page],self,base,popup,drawer);if not ok then local said=self.page.."|"..tostring(err);if self.io_said~=said then self.io_said=said;mod:error("I/O %s: %s",self.page,tostring(err))end end end
@@ -379,7 +396,8 @@ function View:_render()
  end
  self:_drop(old)
 end
--- Move: the panel steps aside so one box, io_move, can be dragged: the squad or the Tracker Panel where they show with the key held, or "tm_esc", the Tracker Panel beside the Esc menu.
+-- Move: the panel steps aside so one box, io_move, can be dragged: the squad or the Tracker Panel where they show with the key held, the other
+-- of the two drawn faint where it sits to line them up by, or "tm_esc", the Tracker Panel beside the Esc menu.
 function View:_screen()
  local k=self._render_scale or RESOLUTION_LOOKUP.scale or 1;local sw,sh=RESOLUTION_LOOKUP.width/k,RESOLUTION_LOOKUP.height/k
  local node=self._ui_scenegraph and self._ui_scenegraph.panel;local o=node and node.world_position
@@ -403,9 +421,20 @@ function View:_render_move()
   local d=self.io_drag;local on=d and d.kind==kind and prev;local at=get
   if on and d.moved then local k,fx,fy=S.KEYS[kind],S.fraction(d.x,d.y,sw,sh,prev.w,prev.h);at=function(key)if key==k[1]then return fx end;if key==k[2]then return fy end;return get(key)end end
   local key=get("dashboard_key");local tab_key=key==nil or type(key)=="table"and key[1]=="tab"and key[2]==nil
-  local below=kind=="squad"and sb and sb.tab_below and sb.tab_below(sw,sh,function(_,s,size,font)return self:_w(s,size,font)end)
+  local below=not esc and sb and sb.tab_below and sb.tab_below(sw,sh,function(_,s,size,font)return self:_w(s,size,font)end)
   local list=S.move_boxes(kind,o,tab_key,layout,n,sw,sh,at,below);local b=list[1]
-  self.io_boxes[kind]=b;self.io_ghosts={}
+  self.io_boxes[kind]=b;self.io_ghosts={};self.io_other=nil
+  -- the other held panel, faint where it sits and never dragged, its name drawn only where the box being moved leaves it clear; left out when it never shows in a mission
+  local other=kind=="squad"and "tm"or "squad"
+  local shows=other=="squad"and Screens.on("scoreboard")and o.layout~="off"or other=="tm"and Screens.on("tracker")and (o.this_mission or o.dead)
+  if not esc and shows then local g=S.move_boxes(other,o,tab_key,layout,n,sw,sh,get,other=="squad"and below or nil)[1]
+   self.io_other={kind=other,box=g};local gx,gy=g.x-ox,g.y-oy
+   cv.z=.5;cv:rect(gx,gy,g.w,g.h,C.card);cv:edges(gx,gy,g.w,g.h,1,C.line)
+   local name=other=="squad"and label or "Tracker Panel"
+   local function free(ty,th)return not (g.x<b.x+b.w and b.x<g.x+g.w and ty<b.y+b.h and b.y<ty+th)end
+   local mid=g.y+g.h/2-15;local at_y=free(mid,30)and mid or free(g.y+4,30)and g.y+4 or free(g.y+g.h-34,30)and g.y+g.h-34
+   if at_y then cv:text(name,gx,at_y-oy,g.w,30,20,C.muted,"center",F.title)end
+  end
   local x,y,w,h=b.x-ox,b.y-oy,b.w,b.h;local c=on and C.gold or C.frame
   cv.z=1;cv:rect(x,y,w,h,C.panel);cv.z=2;cv:edges(x,y,w,h,2,c);cv:corners(x-1,y-1,w+2,h+2,on and C.gold or C.corner)
   local mid=y+h/2
@@ -482,7 +511,7 @@ end
 -- with no pick it is drawn dimmed and does nothing
 function View:_dropdown(base,popup,id,x,w,label,value,options,pick)
  local open=pick and self.dd==id
- local k=self:_ctl(base,"base",x,D.top,w,34,function()self.dd=not open and id or nil end,{open=open,dis=not pick})
+ local k,h=self:_ctl(base,"base",x,D.top,w,34,function()self.dd=not open and id or nil end,{open=open,dis=not pick});self:_wheel(h,options,pick)
  local lw=self:_w(label,16);base:text(label,x+12,D.top,lw+4,34,16,C.label,nil,nil,k);base:text(self:_fit(value,16,w-lw-56),x+20+lw,D.top,w-lw-56,34,16,C.value,nil,nil,k)
  base:chevron(x+w-24,D.top+13,"down",10,C.value,k)
  if open then self:_options(popup,x,D.top+38,math.max(w,260),options,pick)end
@@ -500,20 +529,25 @@ function View:_options(popup,x,y,w,options,pick)
   self:_hit("popup",ox+1,oy,w-2,30,function()self.dd=nil;pick(o.value)end,{bg=C.fill_h})
  end
 end
--- allow_all gives the page an All Patches entry, kept apart from the patch the other pages use; a page whose figures count every difficulty shows Difficulty dimmed at N/A
-function View:_scope(base,popup,m,allow_all,no_diff)
- local s=self.scope;local runs=function(n)n=n or 0;return n..(n==1 and PL[" Run"] or PL[" Runs"])end
+-- allow_all gives the page an All Patches entry, kept apart from the patch the other pages use; a page whose figures count every difficulty shows Difficulty dimmed at N/A;
+-- private gives Match History its Private entry, with a Difficulty of its own, so the other pages keep the real mode and difficulty last picked
+function View:_scope(base,popup,m,allow_all,no_diff,private)
+ local s=self.scope;local runs=function(n)n=n or 0;return n..(n==1 and PL[" Run"] or PL[" Runs"] )end
  -- what is picked is kept, so the pages open on it next time
  local function keep()if mod.set then mod:set("io_last_scope",{mode=s.mode,diff=s.diff,patch=s.patch,all_patches=s.all_patches})end end
  -- the runs counted are the Patch picked's, every patch's only on All Patches
  local every=allow_all and s.all_patches;local counts,total=m.mode_counts,m.mode_total;if not every then counts,total=m.patch_counts or {},m.patch_total end
- local modes={}
- for _,mode in ipairs({"havoc","non-havoc"})do modes[#modes+1]={value=mode,current=s.mode,label=Overview.mode_names[mode],n=runs(counts[mode])}end
- self:_dropdown(base,popup,"mode",100,200,PL["Mode:"],Overview.mode_names[s.mode]or DASH,modes,function(v)s.mode=v;s.diff="all";keep()end)
- if no_diff then self:_dropdown(base,popup,"diff",310,290,PL["Difficulty:"],"N/A")else
-  local all=s.mode=="havoc"and PL["All Havoc"] or PL["All"];local diffs={{value="all",current=s.diff,label=all,n=runs(total)}};local shown=all
-  for _,d in ipairs(m.diffs)do diffs[#diffs+1]={value=d.value,current=s.diff,label=d.label,n=runs(every and d.count or d.patch_count),ind=true};if d.value==s.diff then shown=d.label end end
-  self:_dropdown(base,popup,"diff",310,290,PL["Difficulty:"],shown,diffs,function(v)s.diff=v;keep()end)
+ local modes={};local pm=private and m.private;local on=pm and s.private==true;local mode_now=on and "private"or s.mode
+ for _,mode in ipairs({"havoc","non-havoc"})do modes[#modes+1]={value=mode,current=mode_now,label=Overview.mode_names[mode],n=runs(counts[mode])}end
+ if pm then modes[#modes+1]={value="private",current=mode_now,label=PL["Private"] ,n=runs(every and pm.count or pm.patch_count)}end
+ self:_dropdown(base,popup,"mode",100,200,PL["Mode:"] ,on and PL["Private"] or Overview.mode_names[s.mode]or DASH,modes,function(v)
+  if v=="private"then s.private=true;s.pdiff="all"else s.private=nil;s.mode=v;s.diff="all";keep()end end)
+ if no_diff then self:_dropdown(base,popup,"diff",310,290,PL["Difficulty:"] ,"N/A")else
+  local cur,list,n,all=s.diff,m.diffs,total,s.mode=="havoc"and PL["All Havoc"] or PL["All"] 
+  if on then cur,list,n,all=s.pdiff or "all",pm.diffs,every and pm.count or pm.patch_count,PL["All"] end
+  local diffs={{value="all",current=cur,label=all,n=runs(n)}};local shown=all
+  for _,d in ipairs(list)do diffs[#diffs+1]={value=d.value,current=cur,label=d.label,n=runs(every and d.count or d.patch_count),ind=true};if d.value==cur then shown=d.label end end
+  self:_dropdown(base,popup,"diff",310,290,PL["Difficulty:"] ,shown,diffs,function(v)if on then s.pdiff=v else s.diff=v;keep()end end)
  end
  local cur=every and "all"or s.patch;local patches={}
  if allow_all then patches[1]={value="all",current=cur,label=PL["All Patches"]}end
@@ -530,16 +564,16 @@ function View:_overview(cv,popup)
    self:_ctl(cv,"base",x+36,y+88,260,34,function()self:_open_settings();self.part="counting"end)
    cv:text(PL["Open Settings › Counting"],x+36,y+88,260,34,16,C.value,"center");return
   end
-  self:_card(cv,x,y,D.width,166,PL["No Missions Recorded Yet"])
-  cv:text(PL["Play a mission and it shows up here."],x+36,y+48,D.width-72,22,16,C.label)
-  cv:text(PL["Moving from another PC? Copy your match files into the import folder and import them."],x+36,y+72,D.width-72,22,16,C.label)
+  self:_card(cv,x,y,D.width,166,PL["No Missions Recorded Yet"] )
+  cv:text(PL["Play a mission and it shows up here."] ,x+36,y+48,D.width-72,22,16,C.label)
+  cv:text(PL["Moving from another PC? Copy your match files into the Import folder and import them."] ,x+36,y+72,D.width-72,22,16,C.label)
   self:_ctl(cv,"base",x+36,y+112,260,34,function()self:_open_settings();self.part="data"end)
   cv:text(PL["Open Settings › Data"],x+36,y+112,260,34,16,C.value,"center");return
  end
  self:_scope(cv,popup,m,nil,true)
  local L,R,W=D.left,D.col2,D.col
  local mode=Overview.mode_names[self.scope.mode]
- local open_history=function()self.io_hist_tab=nil;self:_go("history")end
+ local open_history=function()self.io_hist_tab=nil;self.io_mortis_run=nil;self.io_mortis_page=nil;self.scope.private=nil;self:_go("history")end
  -- a best opens its mission, as the Records page opens one
  local open_run=function(id)self.io_params=self.io_params or {};self.io_params.run=id;self.io_tab="overview";if self.scroll then self.scroll.run=0 end;self:_go("run")end
  local function row_of(rows,label)for _,r in ipairs(rows)do if r[1]==label then return r end end;return {}end
@@ -675,6 +709,15 @@ local function bound_pressed(held)
  return ok and down==true
 end
 View.bound_pressed=bound_pressed
+-- a click: the model is built again only when it changed what it is built from; a fn that returns true changed nothing it holds
+function View:_press(hit,y)
+ local before=hit and hit.fn and self:_snap()
+ -- a press on a tick box starts a drag that sets every box the pointer passes over the way this press set its own
+ if hit and hit.paint then self.io_paint={v=not hit.state,y=y,page=self.page}end
+ local k0=self:_inputs();local light=hit and hit.fn and hit.fn()
+ if before then self:_came_from(before)end
+ if self.view_name and Managers.ui:view_active(self.view_name)then if light or self:_inputs()==k0 then self:_render()else self:_refresh()end end
+end
 function View:update(dt,t,input)
  local pass_input,pass_draw=View.super.update(self,dt,t,input);self.now=t
  -- the press that opened the panel is still down as it opens, so the key only closes it once it has been let go
@@ -688,15 +731,24 @@ function View:update(dt,t,input)
  if self.page=="psyk"and t>=(self.io_bench_at or 0)and mod.io_is_training and mod.io_is_training()then self.io_bench_at=t+.5;self:_render()end
  if t>=(self.poll_at or 0)then self.poll_at=t+1;local rev=self:_revision();if self.rev and rev~=self.rev then self:_refresh()end;self.rev=rev end
  local x,y=self:_cursor(input)
+ -- a popup I/O drew takes every click and key until it closes; one that fails is closed as Cancel, never the panel, and logged, never in chat
+ local modal=self.io_modal
+ if modal then self.dd=nil;self.io_bar_drag=nil;self.io_slide=nil;self.io_paint=nil
+  local ok,err=pcall(function()modal:tick(self,t);modal:point(x,y)
+   if pressed(input,"left_pressed")then modal:click(self,x,y)
+   elseif pressed(input,"right_pressed")or pressed(input,"back")or side("extra_1")then modal:back(self)end
+  end)
+  if not ok then if mod.info then mod:info("I/O popup: %s",tostring(err))end;self.io_modal=nil;pcall(modal.back,modal,self)end
+  if self.io_modal~=modal then self:_render()end
+  self:_pointer(nil,nil,t)
+  return pass_input,pass_draw
+ end
  if pressed(input,"left_pressed")then
   -- Back and the scroll bar leave the way forward as it was
   local hit=self:_top(x,y);if not (hit and (hit.fn==self.io_back_fn or hit.key=="io_bar"))then self.io_fwd=nil end
   if self.dd and (not hit or hit.g~="popup")then self.dd=nil end
-  -- the model is built again only when a click changed what it is built from; a fn that returns true changed nothing it holds
-  local before=hit and hit.fn and self:_snap()
-  local k0=self:_inputs();local light=hit and hit.fn and hit.fn()
-  if before then self:_came_from(before)end
-  if self.view_name and Managers.ui:view_active(self.view_name)then if light or self:_inputs()==k0 then self:_render()else self:_refresh()end end
+  -- a press on something that can be dragged waits to see whether it drags or is a click, which runs on letting go
+  if hit and hit.grab then self.io_grab={x0=x,lx=x,hit=hit,page=self.page}else self:_press(hit,y)end
  elseif pressed(input,"right_pressed")then
   if self.dd then self.dd=nil else self:_step_back()end;self:_render()
  -- the mouse's rear side button is the Back button and its front one goes forward again, as in a browser; neither closes the panel
@@ -716,6 +768,21 @@ function View:update(dt,t,input)
    self.scroll=self.scroll or {};if at~=(self.scroll[self.page]or 0)then self.scroll[self.page]=at;self:_render()end
   end
  end
+ -- a held grab moves what it holds once the pointer has gone six pixels from the press; let go before that, it is a click
+ local gb=self.io_grab
+ if gb then if gb.page~=self.page then self.io_grab=nil
+  elseif not down(input,"left_hold")then self.io_grab=nil;if not gb.moved then self:_press(gb.hit)else self:_render()end
+  elseif x then if not gb.moved and math.abs(x-gb.x0)>6 then gb.moved=true end
+   if gb.moved and x~=gb.lx then gb.hit.grab(x-gb.lx);self:_render()end;gb.lx=x end
+ end
+ local pt=self.io_paint
+ if pt then if not down(input,"left_hold")or pt.page~=self.page then self.io_paint=nil
+  -- every row between the last frame's point and this one, so a quick drag skips none
+  elseif x then local y0=pt.y or y;local s=y>=y0 and 8 or -8;local any=false
+   local function at(yy)local h=self:_top(x,yy);if h and h.paint and h.state~=pt.v then h.paint(pt.v);h.state=pt.v;any=true end end
+   for yy=y0,y,s do at(yy)end;at(y);pt.y=y;if any then self:_render()end
+  end
+ end
  -- a held slider follows the pointer along its track until let go anywhere, or until it is no longer drawn; the press that took it sets it too
  local sl=self.io_slide
  if sl then local drawn=false;for _,h in ipairs(self.hits)do if h.key==sl.key then drawn=true;break end end
@@ -725,8 +792,11 @@ function View:update(dt,t,input)
   end
  end
  local span=self.sheet_span
+ local ok,wheel=pcall(input.get,input,"scroll_axis");local amount=ok and (type(wheel)=="number"and wheel or wheel and wheel[2])or 0
+ -- over a closed dropdown the wheel changes its choice instead of scrolling the page
+ local wh=amount~=0 and x and not self.dd and not self.io_bar_drag and not self.io_slide and self:_top(x,y)
+ if wh and wh.wheel then if wh.wheel(amount>0 and -1 or 1)then self:_refresh()end;amount=0 end
  if span and x and x>=84 and x<=1306 and y>=span[1]and y<=span[2]and not self.dd and not self.io_bar_drag and not self.io_slide then
-  local ok,wheel=pcall(input.get,input,"scroll_axis");local amount=ok and (type(wheel)=="number"and wheel or wheel and wheel[2])or 0
   if amount~=0 then self.scroll=self.scroll or {};local at=self.scroll[self.page]or 0;local new=math.max(0,math.min(self.scroll_max or 0,at-amount*60))
    if new~=at then self.scroll[self.page]=new;self:_render()end end
  end
@@ -776,5 +846,6 @@ function View:_draw_widgets(dt,t,input_service,ui_renderer,render_settings)
  if tip and tip.on then local ok,err=pcall(UIWidget.draw,tip.under,ui_renderer);if ok and tip.over then ok,err=pcall(UIWidget.draw,tip.over,ui_renderer)end
   if not ok then tip.on=false;tip.broken=true;mod:error(PL["I/O tip: %s"],tostring(err))end
  end
+ local modal=self.io_modal;if modal then local ok,err=pcall(modal.draw,modal,self,ui_renderer);if not ok then if mod.info then mod:info("I/O popup: %s",tostring(err))end;self.io_modal=nil;pcall(modal.back,modal,self)end end
 end
 return View

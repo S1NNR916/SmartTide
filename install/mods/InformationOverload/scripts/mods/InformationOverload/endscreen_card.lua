@@ -51,7 +51,7 @@ local function fit(s,pref,font,room,policy,syn)
  return {d=cut(s,size,font,room),size=size}
 end
 local function commas(n)
- if n==nil then return "–"end
+ if n==nil then return "-"end
  local neg=n<0;local s=string.format("%.0f",round(abs(n)))
  local i=#s-3
  while i>0 do s=s:sub(1,i)..","..s:sub(i+1);i=i-3 end
@@ -277,7 +277,7 @@ local function header(K,M,G,sel)
  -- a saved match has no portrait, so the name and class move left into its place
  if M.no_portrait then pw=-16 else rect(K,x0,py,pw,ph,C.panel);K.ops[#K.ops].id="portrait";edge(K,x0,py,pw,ph,C.edge,1,2)end
  local nx0,mx0=x0+pw+16,G.armour.x;local colR,ns,ny,nc=G.clock and x0+430 or mx0-28,Z(26),y+46,op.own and C.ownname or C.name
- local lvl=tostring(op.lvl or "–");local lw=W(lvl,ns,F.pb)
+ local lvl=tostring(op.lvl or "-");local lw=W(lvl,ns,F.pb)
  Tn(K,lvl,F.pb,ns,nc,nx0,ny,"start","num")
  diamond(K,nx0+lw+8,ny-ns*.35,6.5,nc)
  local nx=nx0+lw+22
@@ -305,7 +305,7 @@ local function rowA(K,M,G,sel)
   T(K,{s=commas(op.dmg),font=F.mm,size=a.dmgSize,fill=C.value,bx=x-2,bw=bw+2,y=vy,policy="num",key="card damage"})
   rect(K,x,vy+18,bw,7,C.frame,.6,true)
   rect(K,x,vy+18,bw*min(1,op.share or 0),7,C.sgold,1,true)
-  Tn(K,op.share and round(op.share*100)..PL["% of team's damage"] or "–",F.pm,Z(16),C.body,x,vy+44)
+  Tn(K,op.share and round(op.share*100)..PL["% of team's damage"] or "-",F.pm,Z(16),C.body,x,vy+44)
   local wy=a.y+38
   for _,sl in ipairs({{"melee",PL["Melee"]},{"ranged",PL["Ranged"]}})do
    local wpn=op.weapons[sl[1]]
@@ -956,7 +956,7 @@ local function plates(K,M,G,sel)
   if on then rect(K,x0+2,TY+2,PW-4,4,C.sgold,1,true)end
   local dy=TY+44+NH+shift
   run(K,{{s=commas(op.dmg),font=F.mm,size=Z(28),fill=(op.dmg==top.dmg and top.dmg>0) and C.sgold or C.value,policy="num",key="plate damage"},
-   {s=op.share and round(op.share*100)..PL["% of team's damage"] or "–",font=F.pm,size=Z(15),fill=C.body,gap=13}},x0+14,dy,x0+PW-14)
+   {s=op.share and round(op.share*100)..PL["% of team's damage"] or "-",font=F.pm,size=Z(15),fill=C.body,gap=13}},x0+14,dy,x0+PW-14)
   local cw=W(op.cls,Z(13),F.pm)
   T(K,{s=op.name.s,font=F.pb,size=Z(16),fill=op.own and C.ownname or C.name,bx=x0+14,bw=PW-28-cw-12,y=TY+23+shift,policy="player",syn=op.name.syn,key="plate name"})
   Tn(K,op.cls,F.pm,Z(13),C.dim,x0+PW-14,TY+23+shift,"end","game",{key="plate class"})
@@ -985,7 +985,7 @@ local function readout(K,M,G,sel,hover,anchor)
  local lines={}
  if hover.kind=="minute"then
   local op,k=M.squad[sel],hover.i-1;local a,b=k*60,min(M.secs,(k+1)*60)
-  lines[#lines+1]={{s=clock(a).."–"..clock(b),font=F.mm,size=Z(16),fill=C.dgold,policy="num"}}
+  lines[#lines+1]={{s=clock(a).."-"..clock(b),font=F.mm,size=Z(16),fill=C.dgold,policy="num"}}
   lines[#lines+1]={{s=PL["Useful Damage"],font=F.pm,size=Z(15),fill=C.dim},{s=commas(op.minutes.dmg[k+1] or 0),font=F.mm,size=Z(18),fill=C.value,gap=8,policy="num"}}
   lines[#lines+1]={{s=PL["Kills"],font=F.pm,size=Z(15),fill=C.dim},{s=commas(op.minutes.kills[k+1] or 0),font=F.mm,size=Z(18),fill=C.value,gap=8,policy="num"}}
  elseif anchor.cluster and #anchor.cluster>1 then
@@ -1095,8 +1095,8 @@ function E.hover(L,M,opts)
  return {ops=ops,hot=L.hot,card=L.card,sel=L.sel,own=L.own,geo={G=g.G,dd=g.dd,cg=cg,mins=g.mins,pop=pop,clockUnavailable=g.clockUnavailable}}
 end
 -- the card's ground, edge and the bar along its foot: Click To Lock while it only hovers, Back once locked, and Full History; opts: sh, measure,
--- mode ("pinned" dims the screen above the game's bar), lit (Back under the mouse), dim (the dim's height), link (false leaves Full History out);
--- gives its ops and hit areas
+-- mode ("pinned" dims the screen above the game's bar), lit (Back under the mouse), dim (the dim's height), link (false leaves Full History out),
+-- back (Back's words, "[Esc] Back" if left out), keys (a controller's buttons, centred on the bar while locked); gives its ops and hit areas
 function E.frame(opts)
  MEAS=opts.measure
  local pinned=opts.mode=="pinned";local K={ops={},hot={},lay=0};local KC=cardAt(opts.sh);local X,Y,Wd,H,B=KC.x,KC.y,KC.w,KC.h,KC.yb
@@ -1113,8 +1113,9 @@ function E.frame(opts)
   Tn(K,PL["Full History"],F.mm,17,tc,link[1]+24,mid+.33*17)
   local ax=link[1]+24+tw+14;rect(K,ax,mid-4,2,8,tc,1,true);rect(K,ax+2,mid-3,2,6,tc,1,true);rect(K,ax+4,mid-2,2,4,tc,1,true);rect(K,ax+6,mid-1,2,2,tc,1,true)
  end
- if pinned then Tn(K,PL["[Esc] Back"],F.pb,19,opts.lit and "#eeece4" or "#989896",back[1],back[2]+back[4]/2+.33*19)
- else local w=W(PL["Click To Lock"],14,F.pm);Tn(K,PL["Click To Lock"],F.pm,14,C.body,X+(Wd-w)/2,B+KC.bar/2+.33*14)end
+ if pinned then Tn(K,opts.back or PL["[Esc] Back"] ,F.pb,19,opts.lit and "#eeece4" or "#989896",back[1],back[2]+back[4]/2+.33*19)
+  if opts.keys then local w=W(opts.keys,14,F.pm);Tn(K,opts.keys,F.pm,14,C.body,X+(Wd-w)/2,B+KC.bar/2+.33*14)end
+ else local w=W(PL["Click To Lock"] ,14,F.pm);Tn(K,PL["Click To Lock"] ,F.pm,14,C.body,X+(Wd-w)/2,B+KC.bar/2+.33*14)end
  return {ops=K.ops,hot={card={X,Y,Wd,H},back=back,link=link}}
 end
 return E

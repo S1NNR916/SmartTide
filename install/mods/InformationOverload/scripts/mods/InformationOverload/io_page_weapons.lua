@@ -512,7 +512,7 @@ local function cut(view,s,size,w)
 end
 local FMTS={{"arm",PL["By Armour (CSV)"]},{"ene",PL["By Enemy (CSV)"]},{"json",PL["Everything (JSON)"]}}
 local function export_button(view,cv)
- local x,y=D.right-254,D.row2;local on=view.io_exporting
+ local x,y=D.right-254,D.top;local on=view.io_exporting
  view:_ctl(cv,"base",x,y,254,34,function()view.io_exporting=not on or nil end,{open=on})
  cv:rect(x+18,y+10,2,9,C.value,true);cv:chevron(x+14,y+14,"down",8,C.value);cv:rect(x+13,y+22,12,2,C.value,true)
  cv:text(PL["Export Data Sheet"],x+34,y,212,34,16,C.value)
@@ -603,8 +603,8 @@ return function(view,cv,popup)
    classes[#classes+1]={value=current,current=current,label=CN[current]or current,n=not key and "0"or nil}
   end
   table.sort(classes,function(a,b)return a.label<b.label end)
-  table.insert(classes,1,{value="all",current=current,label=PL["All Classes"]})
-  K.dd(view,cv,popup,"weapon_class",D.right-530,D.row2,265,PL["Class:"],CN[current]or PL["All Classes"],classes,
+  table.insert(classes,1,{value="all",current=current,label=PL["All Classes"] })
+  K.dd(view,cv,popup,"weapon_class",D.right-265,D.row2,265,PL["Class:"] ,CN[current]or PL["All Classes"] ,classes,
    function(v)view.io_weap_class=v~="all"and v or nil;reset()end,true)
  end
  local function special_filter(x,w)
@@ -655,8 +655,8 @@ return function(view,cv,popup)
   end
   local sl=slot=="all"and PL["All Slots"] or DOT_NAMES[slot]or SLOTN[slot]
   class_filter()
-  K.dd(view,cv,popup,"wslot",D.right-710,D.row2,170,PL["Slot:"],sl,opts,function(v)view.io_weap_slot=v;reset()end,true);export_button(view,cv);elist=shown
-  view.io_crumbs={{PL["Weapons"],lt=="compare"and function()view.io_weap_list="cards"end or nil},{lt=="compare"and PL["Compare"] or PL["All Weapons"]}}
+  K.dd(view,cv,popup,"wslot",D.right-445,D.row2,170,PL["Slot:"] ,sl,opts,function(v)view.io_weap_slot=v;reset()end,true);export_button(view,cv);elist=shown
+  view.io_crumbs={{PL["Weapons"] ,lt=="compare"and function()view.io_weap_list="cards"end or nil},{lt=="compare"and PL["Compare"] or PL["All Weapons"] }}
   draw=function(y)
    if #shown==0 then view:_card(cv,X,y,W,92,view.io_weap_class and view.io_weap_class~="all"and PL["No Weapon Data For This Class In This Scope"] or PL["No Weapon Data In This Scope"]);return end
    if lt=="compare"then compare(view,cv,shown,y)else cards(view,cv,shown,highlights(view,cv,shown,y))end
