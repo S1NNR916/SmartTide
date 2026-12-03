@@ -51,12 +51,30 @@ return function(shared)
         local instance=buff._stacking_buffs and buff._stacking_buffs[name]
         if not instance then return end
         local start,duration=instance:start_time(),instance:duration()
-        if type(start)=='number' and positive18(duration) then return start,start+duration end
+        if type(start)~='number' or not positive18(duration) then return end
+        local template=instance._template
+        local delta=template and template.stat_buffs and template.stat_buffs.attack_speed
+        -- Both pinned Zealot variants contribute a flat additive stat. Only
+        -- project removal when that contribution can be isolated on this instance.
+        local override=instance._template_override_data
+        if positive18(delta) and not (override and override.stat_buffs)
+            and not (template.stat_buff_multiplier or template.stat_buff_multipliers
+                or template.conditional_stat_buffs_func or template.conditional_stat_buffs_funcs
+                or template.conditional_stat_buffs or template.lerped_stat_buffs
+                or template.conditional_lerped_stat_buffs) then
+            delta=delta*instance:stat_buff_stacking_count()
+        else
+            delta=nil
+        end
+        return start,start+duration,delta
     end
     local function projected_handling18(view)
         return view.handling
     end
-    local function projected_scale18(timing,action)
+    local function projected_stats18(view)
+        return view.stats
+    end
+    local function projected_scale18(timing,action,stats)
         local name=action.weapon_handling_template
         local handling
         if name and name~='none' then
@@ -65,6 +83,7 @@ return function(shared)
         -- The engine sets the handling template before sampling time_scale.
         -- Supply that prospective value to its calculator without changing the live component.
         timing._weapon_extension.handling=handling
+        timing._buff_extension.stats=stats
         return timing.calculate(timing,action)
     end
     function mod._sms.native_melee_timing18()
@@ -73,14 +92,18 @@ return function(shared)
         local ok,weapon,buff,stats=pcall(read_timing18,player.unit)
         if not ok or not weapon or not buff or type(stats)~='table'
             or not weapon._action_handler or type(weapon._action_handler._calculate_time_scale)~='function' then return end
-        local expires,remaining
-        if fixed_ok18 and positive18(stats.attack_speed) and stats.attack_speed>1 then
+        local expires,remaining,changes
+        if fixed_ok18 and positive18(stats.attack_speed) then
             local sampled,now=pcall(fixed_frame18.get_latest_fixed_time)
             if sampled and type(now)=='number' then
                 for _,name in ipairs(zealot_speed_templates18) do
-                    local known,start,ends=pcall(buff_ends18,buff,name)
-                    if known and start and now>=start and ends>now and (not expires or ends<expires) then
-                        expires=ends
+                    local known,start,ends,delta=pcall(buff_ends18,buff,name)
+                    if known and start and now>=start and ends>=now then
+                        expires=math.min(expires or ends,ends)
+                        if positive18(delta) then
+                            changes=changes or {}
+                            changes[#changes+1]={at=ends-now,expires=ends,delta=delta}
+                        end
                     end
                 end
                 remaining=expires and expires-now
@@ -88,19 +111,42 @@ return function(shared)
         end
         local key=table.concat({tostring(stats.attack_speed),tostring(stats.melee_attack_speed),
             tostring(stats.charge_up_time),tostring(stats.wield_speed),tostring(expires)},':')
+        if changes then
+            for _,change in ipairs(changes) do key=key..':'..change.expires..':'..change.delta end
+        end
         local timing=handling_ok18 and {weapon=weapon,calculate=weapon._action_handler._calculate_time_scale,
-            _buff_extension=buff,_weapon_extension={weapon_handling_template=projected_handling18}}
+            stats=stats,changes=changes,changed_stats=changes and setmetatable({},{__index=stats}),
+            _buff_extension={stat_buffs=projected_stats18},_weapon_extension={weapon_handling_template=projected_handling18}}
         return key,timing,remaining
     end
-    function mod._sms.action_time_scale18(ctx,action)
+    function mod._sms.action_time_scale18(ctx,action,start_after)
         local observed=tonumber(ctx and ctx.time_scale27)
         local fallback=positive18(observed) and math.max(.1,observed) or 1
         if not ctx or type(action)~='table' then return fallback end
         local samples=ctx.action_scales18
+        local timing=ctx.timing_handler18
+        if not timing then return samples and samples[action] or fallback end
+        local stats,mask=timing.stats,0
+        if start_after and timing.changes and start_after>(ctx.speed_remaining18 or 0) then
+            local attack_speed=stats.attack_speed
+            for index,change in ipairs(timing.changes) do
+                if start_after>change.at+.000001 then
+                    attack_speed=attack_speed-change.delta
+                    mask=mask+(index==1 and 1 or 2)
+                end
+            end
+            if mask~=0 then
+                local expired=ctx.expired_scales18
+                if not expired then expired={};ctx.expired_scales18=expired end
+                samples=expired[mask]
+                if not samples then samples={};expired[mask]=samples end
+                stats=timing.changed_stats
+                stats.attack_speed=attack_speed
+            end
+        end
         if samples and samples[action] then return samples[action] end
-        if not ctx.timing_handler18 then return fallback end
         if not samples then samples={};ctx.action_scales18=samples end
-        local ok,value=pcall(projected_scale18,ctx.timing_handler18,action)
+        local ok,value=pcall(projected_scale18,timing,action,stats)
         local scale=ok and positive18(value) and value or fallback
         samples[action]=scale
         return scale
@@ -168,6 +214,36 @@ return function(shared)
         value=tonumber(value)
         if not value or value~=value or value==math.huge or value==-math.huge then return nil end
         return math.max(0,value)
+    end
+
+    function mod._sms.combo_edge_time18(edge,action,ctx,state)
+        local timing=ctx.timing_handler18
+        if not timing or not timing.changes or not edge.entry then return end
+        local actions=ctx.weapon_template and ctx.weapon_template.actions
+        local source=actions and actions[edge.source_action]
+        local impact=action and action.damage_window_start
+        if not source or type(impact)~='number' or impact~=impact or impact<0 or impact==math.huge then return end
+        local root=#state.path==0 and edge.source_action==ctx.root_action and ctx.root_native_running18~=false
+        local source_scale=root and mod._sms.action_time_scale18(ctx,nil)
+            or state.action_scale18 or mod._sms.action_time_scale18(ctx,source)
+        local source_start=root and -(ctx.root_elapsed or 0)/source_scale or state.elapsed-state.prev_hit_delay
+        local ready=math.max(0,tonumber(edge.prep_time) or 0)
+        local hold=math.max(0,tonumber(edge._sms_charge_hold) or 0)
+        local start
+        if edge.start_action then
+            local windup=actions[edge.start_action]
+            local chain=native_prep146(edge.entry,edge.chain_key)
+            if not windup or not chain then return end
+            local request=math.max(state.elapsed,source_start+math.max(0,ready-chain)/source_scale)
+            local windup_scale=mod._sms.action_time_scale18(ctx,windup,request)
+            start=request+math.max(chain,hold)/windup_scale
+        else
+            if hold>0 and source.kind~='windup' and source.kind~='block_windup'
+                and source.kind~='charge' and source.kind~='windup_heavy' then return end
+            start=math.max(state.elapsed,source_start+math.max(ready,hold)/source_scale)
+        end
+        local scale=mod._sms.action_time_scale18(ctx,action,start)
+        return math.max(CFG.SMART_MELEE_SOLVER_MIN_STEP,start-state.elapsed+impact/scale),scale
     end
     -- NEXT21: native tables can mutate within the same frame/action generation.
     -- A generation-only shortcut is therefore not proof that cached topology

@@ -149,6 +149,7 @@ return function(shared)
             features = mod._sms.action_features,
             immutable_features35 = true, -- action_features is a template/armor/power snapshot
             time = mod._sms.edge_time,
+            combo_time18 = ctx.speed_remaining18 and mod._sms.combo_edge_time18,
             safe = mod._sms.edge_safety,
             variants = mod._sms.decision_charge_variants,
             immutable_variants54 = true, -- pure edge/action/decision context; resource paths excluded in Engine
@@ -726,8 +727,11 @@ return function(shared)
             _,speed_handler,speed_remaining=mod._sms.native_melee_timing18()
         end
         local plan,reason=build_plan(ws,status,now,suppress_special,budget,defense,speed_handler,speed_remaining)
-        if plan and plan.context then plan.context.timing_handler18=nil end
-        if plan and plan.context then plan.context._planner_budget45=nil end
+        if plan and plan.context then
+            plan.context.timing_handler18=nil
+            plan.context.expired_scales18=nil
+            plan.context._planner_budget45=nil
+        end
         return plan,reason
     end
 

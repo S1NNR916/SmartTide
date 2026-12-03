@@ -945,28 +945,35 @@ function Engine.choose(actions, root, ctx, api)
                                 +(edge._sms_special_lane and 1 or 0)-paid)
                         end
                         local action=actions[edge.action_name]
-                        local impact_scale=ctx.action_time_scale18 and ctx.action_time_scale18(ctx,action) or time_scale
+                        local base_step,impact_scale
+                        if api.combo_time18 then base_step,impact_scale=api.combo_time18(edge,action,ctx,state) end
+                        local native_clock_plan=base_step~=nil
                         -- NEXT29: native timing supplies a lower bound before
                         -- costly damage/geometry projection. A later separate
                         -- sweep can only move impact forward. Do not spend the
                         -- existing projection budget on an unreachable horizon;
                         -- final source timing and api.safe still run below.
-                        local base_step=number(api.time(edge,action,ctx,state.elapsed),99)
-                        local extra=number(edge._sms_charge_hold,0)-number(edge._sms_charge_baseline,0)
-                        if extra>0 then
-                            if #state.path==0 and edge.source_action==ctx.root_action and not edge.start_action then
-                                extra=math.max(0,number(edge._sms_charge_hold,0)
-                                    -math.max(number(edge._sms_charge_baseline,0),number(ctx.root_elapsed,0)))
+                        if not native_clock_plan then
+                            impact_scale=ctx.action_time_scale18 and ctx.action_time_scale18(ctx,action) or time_scale
+                            base_step=number(api.time(edge,action,ctx,state.elapsed),99)
+                            local extra=number(edge._sms_charge_hold,0)-number(edge._sms_charge_baseline,0)
+                            if extra>0 then
+                                if #state.path==0 and edge.source_action==ctx.root_action and not edge.start_action then
+                                    extra=math.max(0,number(edge._sms_charge_hold,0)
+                                        -math.max(number(edge._sms_charge_baseline,0),number(ctx.root_elapsed,0)))
+                                end
+                                local hold_scale=time_scale
+                                if ctx.action_time_scale18 and (#state.path>0 or edge.start_action or edge.source_action~=ctx.root_action) then
+                                    hold_scale=ctx.action_time_scale18(ctx,actions[edge.start_action or edge.source_action])
+                                end
+                                base_step=base_step+extra/hold_scale
                             end
-                            local hold_scale=time_scale
-                            if ctx.action_time_scale18 and (#state.path>0 or edge.start_action or edge.source_action~=ctx.root_action) then
-                                hold_scale=ctx.action_time_scale18(ctx,actions[edge.start_action or edge.source_action])
-                            end
-                            base_step=base_step+extra/hold_scale
                         end
                         local earliest=base_step
-                        if #state.path>0 then earliest=max(0.055,earliest-state.prev_hit_delay) end
-                        earliest=Engine.earliest_impact_step_next8(edge,action,ctx,actions,#state.path,earliest)
+                        if not native_clock_plan then
+                            if #state.path>0 then earliest=max(0.055,earliest-state.prev_hit_delay) end
+                            earliest=Engine.earliest_impact_step_next8(edge,action,ctx,actions,#state.path,earliest)
+                        end
                         if earliest<=3 and state.elapsed+earliest<=horizon+0.001 then
                         local powered=edge._sms_forces_special_active==true or state.powered
                         -- The same attack at 500 HP and at residual 50 HP
@@ -1033,8 +1040,10 @@ function Engine.choose(actions, root, ctx, api)
                             step=step+max(0,impact_delay-number(action.damage_window_start,impact_delay))/impact_scale
                             -- Native chain_time is measured from action start, while our
                             -- accumulated time ends at each preceding impact.
-                            if #state.path>0 then step=max(0.055,step-state.prev_hit_delay) end
-                            step=Engine.earliest_impact_step_next8(edge,action,ctx,actions,#state.path,step)
+                            if not native_clock_plan then
+                                if #state.path>0 then step=max(0.055,step-state.prev_hit_delay) end
+                                step=Engine.earliest_impact_step_next8(edge,action,ctx,actions,#state.path,step)
+                            end
                             local end_t=state.elapsed+step
                             if step>0 and step<=3 and end_t<=horizon+0.001 and
                                 api.safe(edge,action,pred.features,ctx,state.elapsed,pred,end_t) then
@@ -1050,6 +1059,7 @@ function Engine.choose(actions, root, ctx, api)
                                     damage_variance_next18=caps_copy(state.damage_variance_next18 or {}),
                                     kill_times_next10=caps_copy(state.kill_times_next10 or {}),path={},
                                     prediction=pred,prev_hit_delay=impact_delay/impact_scale,
+                                    action_scale18=impact_scale,
                                     first_impact_t141=state.first_impact_t141 or end_t,
                                     first_prediction141=state.first_prediction141 or pred}
                                 local td=pred.target_damage or {pred.expected}
