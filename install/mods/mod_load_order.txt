@@ -1,4 +1,4 @@
--- Smart Family NEXT68.1 R2 | HOTFIX146_27 | 52 active mods | PARTIAL; LIVE_NOT_RUN
+-- Smart Family NEXT68.1 R2 | HOTFIX146_27 | 53 active mods | PARTIAL; LIVE_NOT_RUN
 -- DML/base and DMF are loaded automatically and MUST NOT be listed here.
 -- Order chosen to keep low-level/UI helpers early and feature integrations stable.
 
@@ -14,6 +14,7 @@ Enhanced_descriptions
 RollingSteelTimer
 Stimmfo
 true_level
+SimpleAssets
 InformationOverload
 markers_aio
 SafeRoute

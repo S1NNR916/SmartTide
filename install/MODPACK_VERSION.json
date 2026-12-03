@@ -44,7 +44,8 @@
       "archive_sha256": "c8187626c421737d30575786220b7e0874fafd7e0052bfdeb91ed6827279dae2",
       "files": 40,
       "lua_files": 19,
-      "installed": false
+      "installed": true,
+      "files_sha256": "74fd8635f4ace822782bdbdc4fc17420d0c986b46a4942065eb24573258681af"
     }
   },
   "modified_modules": [
@@ -54,10 +55,10 @@
   ],
   "validation_execution_owner": "EXTERNAL",
   "validation_status": "NOT_ATTEMPTED",
-  "active_mods": 52,
-  "mod_entries": 54,
-  "physical_mod_folders": 55,
-  "lua_source_files": 954,
+  "active_mods": 53,
+  "mod_entries": 55,
+  "physical_mod_folders": 56,
+  "lua_source_files": 973,
   "live_verified": false,
   "verification_scope": "DEVELOPMENT_CANDIDATE. Use the Git commit for current identity. Packaged evidence describes historical builds.",
   "release_gate": "PARTIAL_NOT_RELEASE_APPROVED",
