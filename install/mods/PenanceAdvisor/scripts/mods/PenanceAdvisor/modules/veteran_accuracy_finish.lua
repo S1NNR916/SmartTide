@@ -315,14 +315,24 @@ function API.primary_offer(unit,profile,action,context,t)
     local offer=run.offer
     local mode=profile and profile.mode
     local native=profile and profile.damage_action
-    if not mode or mode.family~="hitscan" or mode.cadence~="single" or mode.charged
+    if not mode or mode.cadence~="single" or mode.charged
         or mode.configuration_unobserved146 or profile.special_active==true
-        or not native or native.kind~="shoot_hit_scan" or native.ammunition_usage~=1
+        or not native or native.ammunition_usage~=1
         or type(native.fire_configuration)~="table" or native.fire_configurations
-        or not profile.resources or profile.resources.magazine~=offer.ammo.clip
+        or not profile.resources or profile.resources.ammo_per_shot~=1
+        or profile.resources.magazine~=offer.ammo.clip
         or offer.ammo.action~=action or type(context)~="number" or context~=offer.ammo.context
         or profile.template_name~=offer.ammo.weapon then return end
-    return offer
+    if mode.family=="hitscan" and native.kind=="shoot_hit_scan" then return offer end
+    -- ActionShootPellets concludes one native attack for the whole shell, even
+    -- when its pellets are emitted across several simulation frames.
+    local shell=mode.shotshell
+    if native.kind=="shoot_pellets" and (mode.family=="pellets" or mode.family=="single-shell")
+        and not mode.explosive and type(shell)=="table" and shell==native.fire_configuration.shotshell
+        and type(shell.num_pellets)=="number" and shell.num_pellets>0
+        and type(shell.pellets_per_frame)=="number" and shell.pellets_per_frame>0 then
+        return offer
+    end
 end
 
 function API.primary_requested(offer,t)

@@ -84,7 +84,7 @@ return function(shared)
     })
     function _fire_ready(unit, template_name)
         local ready,reason,weapon=fire_eligibility(unit,template_name)
-        local wa=(guard.pending or guard.handoff_slot) and _read_component(unit,'weapon_action') or nil
+        local wa=_read_component(unit,'weapon_action')
         mod._fire_weapon=wa and tostring(wa.template_name) or '-'
         mod._fire_action=wa and tostring(wa.current_action_name) or '-'
         -- NEXT67: staff-specific and generic synthetic LMB share the same
@@ -649,17 +649,17 @@ return function(shared)
             local unit,reason,zone,range,armor,hit,name = _direct_enemy19(c.player,c.profile,pos,fwd,'responsive')
             if not unit then return nil,reason end
             if c.penance_offer then
-                local breed=_breed(unit)
-                if not breed or breed.breed_type~='minion' or not mod._spread57 then
+                if not Breed.is_minion(_breed(unit)) or not mod._spread57 then
                     return nil,'veteran_accuracy_unconfirmed_target'
                 end
             end
             -- Only synthetic auto-trigger fire is gated. Physical LMB, melee,
             -- objectives and uninspectable weapon families retain native input.
             if mod._spread57 and (c.penance_offer or _safe_setting('smart_spread_gate56',true)) then
-                local ok,allowed,why=pcall(mod._spread57.allows,mod._spread57,{
+                local ok,allowed,why,sampled=pcall(mod._spread57.allows,mod._spread57,{
                     fresh=true,player=c.player,target=unit,profile=c.profile,position=pos,
                     direction=fwd,distance=range,zone=zone,now=c.now,
+                    penance_accuracy=c.penance_offer~=nil,
                     continuing_auto18=c.continuing_auto18,
                     imminent=shared._dot_fire_decision146 and select(2,shared._dot_fire_decision146(unit,range)) or false,
                     requested=mod._target and mod._target.unit==unit and mod._target or nil,
@@ -670,7 +670,7 @@ return function(shared)
                     force_head=mod._headshots_for_weapon and mod._headshots_for_weapon(c.profile)==true,
                 })
                 if ok and not allowed then return nil,why or 'spread_wait' end
-                if not ok and c.penance_offer then return nil,'veteran_accuracy_spread_unavailable' end
+                if c.penance_offer and (not ok or not sampled) then return nil,'veteran_accuracy_spread_unavailable' end
                 if not ok and not mod._spread57_error then
                     mod._spread57_error=true
                     mod:warning('SMARTSPREAD57 fallback to native trigger: %s',tostring(allowed))

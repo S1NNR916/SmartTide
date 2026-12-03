@@ -33,6 +33,11 @@ function M.choose(c)
     local weak=(c.weak_hits or 0)/c.total
     local other=math.max(0,tonumber(c.other_hostile_hits) or 0)
     local distinct=math.max(0,tonumber(c.distinct_hostiles) or 0)
+    if c.penance_accuracy then
+        local minimum=family=='pellets' and math.max(.65,threshold*.85) or math.max(.85,threshold)
+        local coverage=c.force_head and weak or target
+        return coverage>=minimum,coverage>=minimum and 'penance_target_coverage' or 'penance_spread_wait'
+    end
     if c.force_head then
         local need=math.max(.65,threshold)
         if family=='pellets' or family=='single-shell' then need=math.max(.4,threshold*.65) end
@@ -319,7 +324,8 @@ function M.new(api)
         local key=c.profile and c.profile.template_name or '?'
         local minimum=clamp((tonumber(api.min_percent()) or 75)/100,.45,.95)
         local cache=self.cache
-        if c.fresh~=true and cache and cache.player==c.player and cache.target==c.target
+        if c.fresh~=true and not c.penance_accuracy and cache and not cache.penance_accuracy
+            and cache.player==c.player and cache.target==c.target
             and cache.family==family and cache.weapon==key and cache.mode==c.profile.mode_key
             and cache.force_head==(c.force_head==true) and cache.disabler==(c.disabler==true)
             and cache.imminent==(c.imminent==true)
@@ -446,6 +452,7 @@ function M.new(api)
         decision.imminent=c.imminent==true
         decision.force_head=c.force_head==true
         decision.explosive=projectile and projectile.explosive
+        decision.penance_accuracy=c.penance_accuracy==true
         local allowed,reason=M.choose(decision)
         if allowed then self:note('passed') else self:note('waits') end
         if reason=='near_body' then self:note('near') end
@@ -457,6 +464,7 @@ function M.new(api)
         if not snapshot then snapshot={};self.cache=snapshot end
         snapshot.now,snapshot.player,snapshot.target,snapshot.family=now,c.player,c.target,family
         snapshot.force_head,snapshot.disabler=c.force_head==true,c.disabler==true
+        snapshot.penance_accuracy=decision.penance_accuracy
         snapshot.imminent=c.imminent==true
         snapshot.continuing_auto18=c.continuing_auto18==true
         snapshot.distance,snapshot.max_distance=c.distance,c.max_distance
@@ -466,7 +474,7 @@ function M.new(api)
         snapshot.yaw,snapshot.pitch,snapshot.ry,snapshot.rp=yaw,pitch,recoil_yaw,recoil_pitch
         snapshot.direction,snapshot.position=c.direction,c.position
         snapshot.allowed,snapshot.reason=allowed,reason
-        return allowed,reason
+        return allowed,reason,true
     end
     return self
 end
