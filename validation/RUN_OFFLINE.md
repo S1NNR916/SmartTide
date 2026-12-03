@@ -1,14 +1,14 @@
 # External current-only acceptance
 
-The independent reviewer runs this workflow after explicit user authorization. The private B18 acceptance ZIP contains the installed dependency, current production, pinned native source, current case mappings and existing fixture code. Its candidate identity is `validation/candidate_identity.json`. GitHub, B17 and 142 are optional historical references for this workflow.
+The independent reviewer runs this workflow after explicit user authorization. The ZIP for the exact private B18 GitHub commit contains the installed dependency, current production, pinned native source, current case mappings and existing fixture code. Its candidate identity is `validation/candidate_identity.json`. That file names the source checkpoint immediately before the metadata-only commit and records hashes for the complete current content. The reviewer needs only the downloaded archive.
 
 Use Linux or WSL with Python 3.11 or newer, `cc` and `liblua5.4.so.0`, and an actual LuaJIT 2.1 executable. Lua 5.4 supplies the controlled C fixture launcher. LuaJIT 2.1 separately compiles the installed production Lua sources and inspects every prototype for the 55-upvalue limit. The current-only runner invokes neither the game nor the installed DLL.
 
 After extracting the handoff ZIP, invoke the included runner against the same preserved ZIP. Keep the extracted working copy and evidence directory separate from the input archive.
 
 ```sh
-python3 SmartTide-smartfamily-143-b18-CURRENT_ACCEPTANCE/validation/current_acceptance18.py \
-  --archive /path/to/SmartTide-smartfamily-143-b18-CURRENT_ACCEPTANCE.zip \
+python3 /path/to/extracted-B18/validation/current_acceptance18.py \
+  --archive /path/to/downloaded-B18.zip \
   --out /path/to/b18-evidence --luajit /path/to/luajit \
   --authorize-external-validation
 ```

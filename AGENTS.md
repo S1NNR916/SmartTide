@@ -57,6 +57,11 @@ archive membership/CRC without executing the packaged code or acceptance
 criteria. Keep acceptance evidence and any restricted dependency private.
 That archive is a development input for validation. It carries no release approval.
 
+Simple Assets 2.0.1 is tracked with its original DLL under the author's
+permission confirmed by the user for the private SmartTide repository. Keep
+its original file bytes, notices and load order. GitHub's ZIP for the exact
+metadata commit is the self-contained handoff.
+
 Do not use diagnostic wording to bypass validation restrictions.
 
 Use DEVELOPMENT_CANDIDATE while implementation remains.
