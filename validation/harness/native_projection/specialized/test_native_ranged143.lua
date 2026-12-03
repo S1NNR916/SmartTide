@@ -63,6 +63,7 @@ end
 -- effect projection. Existing successful stress cases keep their original inputs.
 local requested_case=arg[5] or ''
 local equipment_override=requested_case=='specialized_adaptive_manual_override'
+ or library=='library' and arg[4]=='ranged_full_native_camera_weapon_switch'
 if equipment_override then
  local constants=source('scripts/settings/player_character/player_character_constants.lua')
  local projected=deps['scripts/settings/player_character/player_character_constants']
@@ -87,6 +88,7 @@ local forecast_scenarios={
  specialized_adaptive_full_charge_high_value=true, specialized_adaptive_resource_depletion=true,
 }
 local forecast16=adaptive_boundary or replace_charge or staff_mode_transition or forecast_scenarios[requested_case]
+ or equipment_override
  or (arg[4]=='forcestaff_p3_m1' and requested_case=='specialized_adaptive_partial_low')
  or (arg[4]=='forcestaff_p1_m1' and (requested_case:match('^specialized_charged_')
   or requested_case=='specialized_adaptive_partial_low' or requested_case=='specialized_adaptive_target_loss'))

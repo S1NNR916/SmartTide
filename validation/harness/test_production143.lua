@@ -728,7 +728,9 @@ local function native_camera_ranged(deg,fps,w)
   if first and ack and f.wa.current_action_name=='none' and not pending then final=true;break end
  end
  local actual=f.started[1]
- local exact_receipt=p and actual and p.player==f.player and p.weapon==f.template.name and p.action_name==actual.action and p.native_start_t==actual.t and p.before_action_component146==f.wa
+ local exact_receipt=p and actual and p.player==f.player and p.weapon==f.template.name
+  and p.action_name==actual.action and p.native_start_t==actual.t and p.native_context146==actual.context
+  and p.before_action_component146==f.wa
  return front and first and final and #f.started==1 and f.shots()==3 and f.Ammo.current_ammo_in_clips(f.slot)==27 and p and p.native_seen and owner==true and exact_receipt==true,
   'angle='..deg..'; fps='..fps..'; native_frames='..n..'; front='..tostring(front)..'; shots='..f.shots()..'; native_actions='..#f.started..'; terminal='..tostring(final)..'; owner='..tostring(owner)..'; native_seen='..tostring(p and p.native_seen)..'; error='..min_error..'; rays='..w.rays..'; ammo='..f.Ammo.current_ammo_in_clips(f.slot)..'; pending_target='..tostring(p and (p.target==w.camera_target or p.target_unit==w.camera_target))..'; exact_receipt='..tostring(exact_receipt)..'; context='..tostring(actual and actual.context)..'; actual_action='..tostring(actual and actual.action)..'; template='..f.template.name
 end
@@ -801,7 +803,8 @@ local function ranged_camera_transaction(w,unit,phys,on_ack,first_context)
      and f.wa.action_context_id==event.context and f.wa.start_t==event.t
      and staff.primary_ack==observed_before+1
    else
-    exact=receipt.native_seen and receipt.native_start_t==event.t and receipt.action_name==event.action
+    exact=receipt.native_seen and receipt.native_start_t==event.t and receipt.native_context146==event.context
+     and receipt.action_name==event.action
      and receipt.before_action_component146==f.wa and receipt.player==f.player
    end
   end
@@ -1078,7 +1081,6 @@ local function camera_adverse(kind,scenario,name)
  elseif scenario=='ui_focus' then Managers.ui={using_input=function()return true end}
  elseif scenario=='manual_mouse' then
   -- Apply actual observed physical orientation changes, never desired yaw.
- elseif scenario=='defense_owner' then w.defense=true
  else error('unsupported camera scenario '..scenario)end
  local yaw=w.orientation._orientation.yaw;local actual_movement=false
  for i=1,60 do
@@ -1119,6 +1121,75 @@ for _,name in ipairs(ranged_names)do
  run('native_matrix_ranged_'..name..'_target_switch',function()return ranged_camera_target_switch(name,false)end,true)
 end
 run('ranged_full_native_camera_existing_commitment',function()return ranged_camera_target_switch('autogun_p1_m1',true)end,true)
+run('ranged_full_native_camera_weapon_switch',function()
+ local name='forcestaff_p3_m1'
+ local w,why=prepare_ranged_camera(135,name)
+ if not w then return nil,why end
+ local f=w.native
+ local equipment=assert(f.equipment)
+ local target=w.camera_target
+ w.mod._wield_guard85=loadmod('SmartAiming','SmartAimingWeaponSwitch').new()
+ w.s._weapon_is_ranged=function()return f.wa.slot_name=='slot_secondary'end
+ f.set_primary_opportunity()
+ local function tick(phys)
+  w.buttons=phys or {}
+  w.time=f.now()
+  w.camera_callback(w.orientation,w.time,1/60,w.service,nil,nil)
+  return f:registered_tick(w.buttons,assert(w.input_callback))
+ end
+ local yaw=w.orientation._orientation.yaw
+ local old_target
+ for _=1,12 do
+  tick()
+  if w.mod._target and w.mod._target.unit==target and w.orientation._orientation.yaw~=yaw then
+   old_target=w.mod._target;break
+  end
+ end
+ if not old_target or #f.started~=0 then return nil,'pending rear camera turn before weapon input unavailable' end
+ local quiet=true
+ local function no_primary(raw)
+  return not raw.action_one_pressed and not raw.action_one_hold and not raw.action_one_release
+    and not raw.action_two_hold
+ end
+ local function switch(from,to)
+  local before=#equipment.starts
+  local _,physical=tick({quick_wield=true})
+  if not physical.quick_wield or not no_primary(physical) then return nil end
+  local uw,wi
+  for _=1,180 do
+   local _,raw=tick()
+   quiet=quiet and no_primary(raw)
+   local a,b=equipment.starts[before+1],equipment.starts[before+2]
+   if a and a.name=='action_unwield' and a.input=='quick_wield' and a.slot==from then uw=a end
+   if b and b.name=='action_wield' and b.slot==to then wi=b end
+   if uw and wi and uw.context~=wi.context and f.wa.slot_name==to
+       and equipment.inventory.wielded_slot==to and f.wa.template_name==wi.template
+       and f.wa.current_action_name=='none' and not w.staff_runtime.owner then
+    local old_end,new_end
+    for _,event in ipairs(equipment.ends) do
+     if event.context==uw.context and event.name==uw.name and event.reason=='unwield' then old_end=event end
+     if event.context==wi.context and event.name==wi.name and event.reason=='action_complete' then new_end=event end
+    end
+    if old_end and new_end and old_end.t<=wi.t then return wi,new_end end
+   end
+  end
+ end
+ w.blocked[target]=true
+ local primary=switch('slot_secondary','slot_primary')
+ local returned,returned_end=switch('slot_primary','slot_secondary')
+ local released=not w.mod._target or w.mod._target~=old_target
+ if not primary or not returned or primary.context==returned.context or returned.template~=name
+    or not quiet or not released or #equipment.starts~=4 or f.shots()~=0 then
+  return false,'native quick wield, original camera owner retirement or primary silence not observed'
+ end
+ w.blocked[target]=false
+ local next,detail=ranged_camera_transaction(w,target,{},nil,returned.context)
+ if not next then return nil,detail end
+ return next.event.t>=returned_end.t and next.event.context~=primary.context,
+  'physical_quick_wield=true; old_camera_target_retired=true; no_stale_primary=true'
+   ..'; primary_context='..primary.context..'; return_context='..returned.context
+   ..'; next_native_context='..next.event.context..'; next_terminal='..next.terminal.reason..next.proof
+end,true)
 run('melee_full_native_camera_existing_commitment',function()return camera_adverse('melee','existing_commitment')end)
 run('melee_full_native_camera_weapon_switch',function()
  local w=real_native_melee_camera_world(135,'combataxe_p1_m3','real_camera_equipment')

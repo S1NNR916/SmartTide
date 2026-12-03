@@ -108,6 +108,13 @@ LIVE and long-session memory acceptance remain separate from offline execution.
 
 Historical baseline 142 is not required.
 
+Record external failures against their exact archive, source and harness hashes.
+Use reported failures as source-correction inputs in DEVELOPMENT. Keep reported
+fixture defects, demonstrated production defects and missing native evidence
+distinct in the current requirement ledger. Correct fixture contracts using
+the production path and original assertions. A new archive starts with
+`NOT_ATTEMPTED` execution status.
+
 ### RELEASE
 
 Execute only after explicit user acceptance.
