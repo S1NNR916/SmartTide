@@ -1829,7 +1829,8 @@ function M.settle_native_activation18(tx,o)
     if not owned_observation18(tx,o) or not o.confirmed_activation18
         or not (o.resource_spent or tx.resource_observed) then return end
     tx.action_observed,tx.resource_observed=true,true
-    return done(tx,tx.def.throwable and "throw-action-observed" or "native-observed",false)
+    return done(tx,tx.def.throwable and "throw-action-observed"
+        or tx.def.kind=="item_inject" and "native-auto-use" or "native-observed",false)
 end
 
 local function step(tx, o)
@@ -1888,17 +1889,6 @@ local function step(tx, o)
         return done(tx, "preempted", tx.def.throwable and not o.ui)
     end
     if o.now > tx.deadline then return done(tx, "watchdog", tx.def.throwable) end
-    -- The broker pocketable auto-uses immediately after native equip. By the
-    -- next input frame the item may ALREADY be gone, so do not require another
-    -- observation of the wield slot or the now-spent ability to finish safely.
-    -- Only acknowledge a genuine native action / resource change after press.
-    if tx.def.kind == "item_inject" and
-        (tx.phase == "item-wield" or tx.phase == "observe") and
-        o.action_observed and not o.native_busy then
-        tx.action_observed = tx.action_observed or o.action_observed
-        tx.resource_observed = tx.resource_observed or o.resource_spent
-        return done(tx, "native-auto-use", false)
-    end
     if not o.schema_ok then return done(tx, "input-schema-missing", tx.def.throwable and tx.phase ~= "press") end
     if tx.phase == "press" then
         if not o.ready or o.native_start_allowed==false or not o.opportunity or o.geometry_ok ~= true then return done(tx, "preflight-veto", false) end
@@ -2227,7 +2217,8 @@ local function step(tx, o)
             or tx.def.kind == "stance" and 1.05 or tx.def.kind == "drone" and 1.25 or 0.9
         local native_settled=o.owned_native_terminal18==true and tx.resource_observed==true
         local stamped=tx._sa_native_stamp24
-        local needs_receipt=tx.def.kind=="quick_flash" or stamped and stamped.ordinary==true
+        local needs_receipt=tx.def.kind=="quick_flash" or tx.def.kind=="item_inject"
+            or stamped and stamped.ordinary==true
         if not needs_receipt and tx.action_observed and not o.native_busy
             and (native_settled or o.now - tx.phase_t >= settling) then
             return done(tx, "native-observed", o.own_weapon and

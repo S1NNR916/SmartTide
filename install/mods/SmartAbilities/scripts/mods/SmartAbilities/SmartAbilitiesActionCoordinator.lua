@@ -423,7 +423,9 @@ function M.install(mod, h)
         local veteran=def.class=="veteran" and native and veteran_effect_buffs18[native.ability_group]
         if type(name)~="string" and not veteran then return false end
         local buff=ext(unit,"buff_system")
-        if type(name)=="string" and call(buff,"has_buff_using_buff_template",name)==true then return true end
+        if type(name)=="string" and call(buff,"has_buff_using_buff_template",name)==true then
+            return true,call(buff,"buff_start_time",name)
+        end
         -- The Veteran action and its on_combat_ability proc apply these buffs
         -- outside buff_to_add. The ability component alone misses their lifetime.
         if veteran then
@@ -2802,9 +2804,9 @@ function M.install(mod, h)
             terminal=finite(ends) and a.action_end24+.000001>=ends
         end
         local applied=started and changed and action.consume_usage_cost_at_start==true and a.cast_buff18==true
-            and (action.kind=="stance_change" or action.kind=="veteran_combat_ability"
-                and finite(a.cast_buff_started18) and a.cast_buff_started18>=a.action_start24-.000001
-                and a.cast_buff_started18<=fixed_t+.000001)
+            and (action.kind=="stance_change" or action.kind=="veteran_combat_ability")
+            and finite(a.cast_buff_started18) and a.cast_buff_started18>=a.action_start24-.000001
+            and a.cast_buff_started18<=fixed_t+.000001
         return started, terminal, applied
     end
     local function quick_native_started24(tx,ws,fixed_t)
@@ -2840,6 +2842,26 @@ function M.install(mod, h)
         return a and (finite(a.charges) and finite(tx.charges_before) and a.charges<tx.charges_before
             or a.pool==tx.pool and finite(a.resource) and finite(tx.resource_before) and a.resource<tx.resource_before-.01)
     end
+    local function syringe_use_observed18(tx,ctx,ws,fixed)
+        if tx.def.kind~="item_inject" or ctx.unit~=tx.unit then return false end
+        if tx._sa_syringe_used18 then return true end
+        if ws.slot~=tx.native_slot24 or ws.action_name~="action_use_self"
+            or not ws.template or ws.template.name~=tx.def.weapon
+            or not native_item_actions(ws,"inject") or not quick_native_started24(tx,ws,fixed) then return false end
+        local settings=ws.template.actions.action_use_self
+        local weapon=ext(ctx.unit,"weapon_system")
+        local handler=weapon and weapon._action_handler
+        local data=handler and handler._registered_components and handler._registered_components.weapon_action
+        local running=data and data.running_action
+        -- Native ActionUseSyringe sets _did_use on the actual self-use frame.
+        -- The policy also requires the separate debit from this exact pool.
+        local used=running and running._action_settings==settings and running._player_unit==ctx.unit
+            and settings.kind=="use_syringe" and settings.self_use==true
+            and settings.consume_ability_usage_cost==true and running._ability_type==tx.def.slot
+            and running._did_use==true or false
+        if used then tx._sa_syringe_used18=true end
+        return used
+    end
     local function throw_observation18(tx,ctx,ws,fixed)
         if not tx.def.throwable or not own_weapon(ws,tx.def) or not finite(fixed)
             or not finite(tx.throw_release_fixed25) or not finite(ws.action_start_t)
@@ -2865,6 +2887,7 @@ function M.install(mod, h)
         local _,terminal,applied=ordinary_native_started24(tx,a,fixed)
         local _,thrown=throw_observation18(tx,ctx,ws,fixed)
         local committed=terminal or applied or thrown or tx._sa_throw_release_observed25
+            or syringe_use_observed18(tx,ctx,ws,fixed)
             or quick_flash18(tx,ctx,ws,fixed)
         return committed and P.settle_native_activation18(tx,{
             valid=s.valid,unit=s.unit,signature=s.signature,now=s.now,input_epoch=s.input_epoch,
@@ -3538,6 +3561,7 @@ function M.install(mod, h)
         quick_native_started24 = quick_native_started24,
         ordinary_native_started24 = ordinary_native_started24,
         quick_flash18 = quick_flash18,
+        syringe_use_observed18 = syringe_use_observed18,
         throw_observation18 = throw_observation18,
         resource_spent18 = resource_spent18,
         settle_before_yield18 = settle_before_yield18,
@@ -4326,6 +4350,7 @@ function M.install(mod, h)
         end
         local ordinary_observed24,ordinary_terminal18,effect_applied18=parse_helpers18.ordinary_native_started24(tx,a,fixed_now)
         local flash_release18,flash_running18=parse_helpers18.quick_flash18(tx,ctx,ws,fixed_now)
+        local syringe_used18=parse_helpers18.syringe_use_observed18(tx,ctx,ws,fixed_now)
         local action_observed = tx.def.kind == "claw" and Claw142.activation_observed27(tx,ctx,ws,fixed_now,s)
             or ordinary_observed24
             or tx.def.kind == "drone" and own and (ws.action_name == "action_instant_release_drone" or ws.action_name == "action_release_drone") and fire_ready
@@ -4337,7 +4362,7 @@ function M.install(mod, h)
             or tx.def.kind == "item_chain" and own and (not s.psyker or fire_ready) and (ws.action_name == "action_spread_charged" or tx.strategy=="smite_light" and ws.action_name=="action_spread")
             or missile_stage=="shot"
             or tx.def.quick and own and tostring(ws.action_name):find("throw", 1, true) ~= nil
-            or tx.def.kind == "item_inject" and own and ws.action_name == "action_use_self" and fire_ready
+            or syringe_used18
             -- G quick items animate on the currently wielded weapon (not an
             -- invented grenade item). Observe the actual native action, then
             -- wait for ACK/resource consumption as usual.
@@ -4371,7 +4396,7 @@ function M.install(mod, h)
             resource_spent = resource_spent, action_observed = action_observed,
             owned_native_action24=ordinary_observed24==true,
             owned_native_terminal18=ordinary_terminal18==true,
-            confirmed_activation18=ordinary_terminal18 or effect_applied18 or flash_release18
+            confirmed_activation18=ordinary_terminal18 or effect_applied18 or flash_release18 or syringe_used18
                 or tx._sa_throw_release_observed25,
             quick_flash_running18=flash_running18,
             channel_continuation_observed=continued_channel==true,
