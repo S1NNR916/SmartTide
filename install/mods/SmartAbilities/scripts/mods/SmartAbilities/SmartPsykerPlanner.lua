@@ -142,7 +142,7 @@ local function damage(model,mode,e)
     if not ok then model.last_damage_error=tostring(d):sub(1,180) end
     return ok and finite(d) and d>0 and d or nil
 end
-function M.assail(s,strategy,preferred)
+function M.assail(s,strategy,preferred,last_shard)
     local model=s and s.psyker
     local mode=model and model[strategy]
     local pool=s and s.abilities and s.abilities.psyker_throwing_knives
@@ -156,6 +156,8 @@ function M.assail(s,strategy,preferred)
             local hp=e.health
             if d and finite(hp) and hp>0 then
                 local needed=math.ceil(hp/d-1e-9)
+                local can_spend_last=not last_shard or (needed==1 and not e.controlled
+                    and (e.special or e.sniper) and mode.startup+.35<s.tti)
                 local possible=math.min(pool.charges,math.floor((.90-s.peril)/math.max(.000001,mode.cost)))
                 if mode.cost==0 then possible=pool.charges end
                 -- Finite resources and useful damage per shard dominate static enemy rank.
@@ -164,7 +166,7 @@ function M.assail(s,strategy,preferred)
                 local seconds=mode.startup+math.max(0,needed-1)*mode.cadence
                 local v=threat(e)*useful*completion/(mode.cadence+mode.cost*3)
                 if needed<=possible then v=v+threat(e)/(1+seconds) end
-                if not score or v>score then
+                if can_spend_last and (not score or v>score) then
                     best,score=e,v
                     detail={damage=d,shards=needed,available=possible,cost=mode.cost,
                         time_to_kill=seconds,source='native-noncrit-estimate'}

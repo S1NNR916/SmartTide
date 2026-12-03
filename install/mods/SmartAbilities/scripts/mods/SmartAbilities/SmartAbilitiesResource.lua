@@ -23,6 +23,10 @@ function M.capped_combat_window(ability,snapshot,id)
         and num(snapshot.ready_in_combat and snapshot.ready_in_combat[id],0)
             >=math.min(6,math.max(2,seconds_per_use(ability)*.08))
 end
+function M.regenerates_within(ability, seconds)
+    return regenerates(ability) and finite(ability.resource_cost) and ability.resource_cost>0
+        and seconds_per_use(ability)<=seconds
+end
 function M.observe(state, snapshot, now, engaged)
     state=state or {}
     if not finite(now) or type(snapshot)~="table" then return state end
@@ -43,24 +47,23 @@ function M.observe(state, snapshot, now, engaged)
         if r and (r.unit~=snapshot.unit or r.signature~=snapshot.signature
             or r.pool~=(a and a.pool) or not finite(r.last_t)
             or now<r.last_t) then r=nil end
-        r=r or {combat_ready_s=0,last_t=now,ready_s=0,ready_combat_total=0,
+        r=r or {combat_ready_s=0,last_t=now,ready_combat_total=0,
             unit=snapshot.unit,signature=snapshot.signature,pool=a and a.pool}
         state[id]=r
         local elapsed=math.max(0,math.min(.55,now-num(r.last_t,now)))
         r.last_t=now
         local ready=a and a.ready==true and a.active==false
-        if not ready then
-            r.ready_s=0;r.combat_ready_s=0
-        else
-            r.ready_s=r.ready_s+elapsed
-            if engaged then
-                r.combat_ready_s=r.combat_ready_s+elapsed
-                r.ready_combat_total=r.ready_combat_total+elapsed
-                r.last_combat_t=now
-            elseif now-num(r.last_combat_t,-100)>2.0 then
-                r.combat_ready_s=0
-            end
+        if not ready or r.charges and finite(a.charges) and a.charges<r.charges then
+            r.combat_ready_s=0
+        elseif r.ready and r.engaged and engaged then
+            -- Carry unused opportunities between encounters. Charge only the
+            -- interval bracketed by ready combat samples, never idle travel.
+            r.combat_ready_s=math.min(60,r.combat_ready_s+elapsed)
+            r.ready_combat_total=r.ready_combat_total+elapsed
         end
+        r.ready=ready
+        r.engaged=engaged
+        r.charges=a and finite(a.charges) and a.charges or nil
         snapshot.ready_in_combat[id]=r.combat_ready_s
     end
     return state
@@ -108,7 +111,10 @@ function M.assess(def, ability, s, near, mid, id)
         value=high*7+total*1.5+math.min(allies,3)*3
         eligible=allies>=1 and high>=2 and total>=3
             and not (s.until_death and s.until_death.status=="active" and not s.ally_danger)
-    elseif kind=="drone" or kind=="item_stimm" then
+    elseif kind=="item_stimm" then
+        value=high*7+total*1.5+math.min(allies,3)*4
+        eligible=allies>=1 and (high>=1 or total>=4)
+    elseif kind=="drone" then
         value=high*7+total*1.5+math.min(allies,3)*4
         eligible=(allies>=1 and (high>=1 or total>=4)) or high>=2 and total>=3
     end
@@ -183,8 +189,6 @@ function M.priority_bonus(plan,s)
     return M.mortis_priority31(plan,s)
 end
 function M.cap_pressure(a,age)
-    return a and finite(a.max_charges) and a.max_charges>=2
-        and finite(a.charges) and a.charges>=a.max_charges
-        and num(age,0)>=5
+    return full_regenerating(a) and num(age,0)>=5
 end
 return M

@@ -533,9 +533,9 @@ local function assail_soft(e)
 end
 M.assail_soft = assail_soft
 
-function M.assail_live_target(s, strategy, preferred_unit, assist)
+function M.assail_live_target(s, strategy, preferred_unit, assist, last_shard)
     if s and s.psyker and M.psyker_planner then
-        return M.psyker_planner.assail(s,strategy,preferred_unit)
+        return M.psyker_planner.assail(s,strategy,preferred_unit,last_shard)
     end
     if not s or type(s.tti) ~= "number" or s.tti ~= s.tti or s.tti < .75 then return nil end
     local aimed = strategy == "assail_aimed"
@@ -766,6 +766,8 @@ local function candidate(s, id, a, def, opts)
     -- directional policy; it cannot recreate an opportunity that its own
     -- fire-window or cone selector rejected. Reuse these bounded counts.
     local economic_near, economic_mid = near, mid
+    local capped_window = def.slot=="combat_ability" and opts.smart_ability_proactive142~=false
+        and Resource142 and Resource142.capped_combat_window and Resource142.capped_combat_window(a,s,id)
     local hp, tough = num(s.health, 1), num(s.toughness, 1)
     local rules = s.rules or {}
     local reason, score, target
@@ -967,6 +969,7 @@ local function candidate(s, id, a, def, opts)
                 local group = M.cluster(s, e, 3.2)
                 if group.high >= 1 or group.total >= 4
                     or (opportunity54(def) and group.total>=3 and group.unstaggered>=2)
+                    or (capped_window and group.total>=2 and group.unstaggered>=2)
                     or (high(e) and rules.adamant_charge_toughness and tough <= 0.75)
                     or (high(e) and s.ally_danger) then
                     local v = group.high * 4 + group.total - e.distance * 0.1
@@ -1036,12 +1039,12 @@ local function candidate(s, id, a, def, opts)
         -- SmartOverloads is a separate emergency safety net, not an excuse
         -- to spend shards during unsafe Peril or an incoming melee hit.
         if not finite(a.charges) or a.charges < 1 then return nil, "assail-no-native-charge" end
-        -- Keep the last regenerating shard for a genuine emergency unless
-        -- a critical threat has already been confirmed by the shared policy.
-        if opts.smart_ability_reserve_last ~= false and a.charges <= 1
-            and not (panic and s.tti >= 1.30 and num(s.health,1) <= .35) then
-            return nil, "assail-save-last-charge"
-        end
+        local reserve = opts.smart_ability_reserve_last ~= false
+        local last_shard = reserve and a.charges<=1
+        local emergency_last = last_shard and panic and tti>=1.30 and hp<=.35
+        if last_shard and not emergency_last and (not s.psyker or not Resource142
+            or not Resource142.regenerates_within
+            or not Resource142.regenerates_within(a,6)) then return nil,"assail-save-last-charge" end
         if not finite(s.peril) or (not s.psyker and s.peril > .78) then return nil, "assail-peril-unsafe" end
         if type(s.tti) ~= "number" or s.tti ~= s.tti or s.tti < .75
             or s.block_hold or s.attack_hold then
@@ -1050,8 +1053,9 @@ local function candidate(s, id, a, def, opts)
         -- HOTFIX65: hand-held Assail uses physical crosshair/FOV, never
         -- the previous camera steering lease that lost native focus 52 times.
         local assisted=s.psyker~=nil
-        local rapid,rv,rapid_detail=M.assail_live_target(s,"assail_rapid",nil,assisted)
-        local aimed,av,aimed_detail=M.assail_live_target(s,"assail_aimed",nil,assisted)
+        local require_last_value=last_shard and not emergency_last
+        local rapid,rv,rapid_detail=M.assail_live_target(s,"assail_rapid",nil,assisted,require_last_value)
+        local aimed,av,aimed_detail=M.assail_live_target(s,"assail_aimed",nil,assisted,require_last_value)
         -- ADS is only preferred for a distant high-priority target while the
         -- melee slot is active. A wielded gun is usually a better sniper.
         local prefer_aim=aimed and ((s.psyker and (not rapid or av>rv)) or
@@ -1074,7 +1078,7 @@ local function candidate(s, id, a, def, opts)
             local detail=strategy=='assail_rapid' and rapid_detail or aimed_detail
             if s.psyker and detail then
                 local mode=s.psyker[strategy]
-                local usable=math.max(0,math.floor(a.charges)-(opts.smart_ability_reserve_last~=false and 1 or 0))
+                local usable=math.floor(a.charges)-(reserve and not last_shard and 1 or 0)
                 -- The transaction watchdog includes equip/alignment. Do not
                 -- authorize more shards than the actual TTI/cadence can fit.
                 local horizon=math.min(5,s.tti-.18)
@@ -1083,7 +1087,7 @@ local function candidate(s, id, a, def, opts)
             end
             target={unit=chosen.unit,enemy=chosen,value=value,group=group,
                 strategy=strategy,burst=burst,assail_autotarget=assisted,
-                assail_reserve=opts.smart_ability_reserve_last~=false}
+                assail_reserve=reserve and not last_shard,assail_last_value=require_last_value}
             reason=strategy=="assail_aimed" and "assail-distant-special-aimed"
                 or chosen.special and "assail-special-rapid" or "assail-safe-horde-burst"
             score=80+value+math.min(2,score_burst)*2
@@ -1162,13 +1166,11 @@ local function candidate(s, id, a, def, opts)
             end
         end
     elseif def.kind == "ranged_stance" then
-        local charge_pressure=opts.smart_ability_proactive142~=false and Resource142
-            and Resource142.capped_combat_window and Resource142.capped_combat_window(a,s,id)
         if def.class=="veteran" then
-            local shooting=M.veteran_stance_window14614(s,charge_pressure)
+            local shooting=M.veteran_stance_window14614(s,capped_window)
             if shooting then reason,score=shooting.reason,shooting.score end
         elseif def.class=="ogryn" or def.class=="broker" then
-            local shooting=M.nonveteran_stance_window14614(def,s,charge_pressure)
+            local shooting=M.nonveteran_stance_window14614(def,s,capped_window)
             if shooting then reason,score=shooting.reason,shooting.score end
         end
     elseif def.kind == "stealth" then
@@ -1282,6 +1284,8 @@ local function candidate(s, id, a, def, opts)
                         and group.unstaggered>=2)
                     or (opportunity54(def) and group.total>=4 and group.unstaggered>=3
                         and def.kind=="ogryn_charge")
+                    or (capped_window and def.kind=="ogryn_charge"
+                        and group.total>=3 and group.unstaggered>=3)
                     or (s.ally_danger and high(e)) then
                     local value = group.high * 4 + group.total
                     if not target or value > target.value then
@@ -1501,6 +1505,7 @@ local function candidate(s, id, a, def, opts)
                 or def.kind=="item_shield" or def.kind=="item_relic")) or false,
         assail_burst = target and target.burst or 1,
         assail_reserve = target and target.assail_reserve,
+        assail_last_value = target and target.assail_last_value,
         assail_autotarget = (target and target.assail_autotarget == true) or
             (s.psyker~=nil and target~=nil and (def.kind=="item_brain" or def.kind=="item_chain")) or false,
         strategy = target and target.strategy or nil,
@@ -1694,6 +1699,7 @@ function M.begin(plan, s)
         emergency58=plan.emergency58 == true,
         assail_burst = plan.assail_burst or 1, assail_shots = 0,
         assail_reserve = plan.assail_reserve,
+        assail_last_value = plan.assail_last_value,
         native_psyker = s.psyker~=nil,
         assail_autotarget = plan.assail_autotarget == true,
         penance_confirmable = plan.penance_confirmable == true,
@@ -1923,7 +1929,7 @@ local function step(tx, o)
             -- it is only a pre-equip gate, never a second post-equip requirement.
             -- Check actual native charge pool and current geometry instead.
             if not o.opportunity or not o.geometry_ok or not o.assail_safe
-                or not finite(o.assail_charges) or o.assail_charges<1 then
+                or not finite(o.assail_charges) or o.assail_charges<(tx.assail_reserve==true and 2 or 1) then
                 return done(tx, "assail-wield-target-or-charge-lost", true)
             end
             -- Hold a short, bounded native aim correction BEFORE either input
@@ -1996,7 +2002,7 @@ local function step(tx, o)
     end
     if tx.phase == "assail-aim" then
         if not o.own_weapon or not o.opportunity or not o.geometry_ok or not o.assail_safe
-            or not finite(o.assail_charges) or o.assail_charges < 1 then
+            or not finite(o.assail_charges) or o.assail_charges<(tx.assail_reserve==true and 2 or 1) then
             return done(tx, "assail-aim-aborted", o.own_weapon)
         end
         if o.now - tx.phase_t > (o.assail_zoom_timeout or .9) then return done(tx,"assail-zoom-not-confirmed",true) end

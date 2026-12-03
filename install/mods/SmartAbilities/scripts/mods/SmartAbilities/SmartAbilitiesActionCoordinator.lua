@@ -4433,7 +4433,8 @@ function M.install(mod, h)
                         bump('assail_native_followup_retargets')
                     end
                 end
-                o.opportunity=s.valid and P.assail_live_target(s,tx.strategy,tx.target,tx.assail_autotarget) ~= nil
+                o.opportunity=s.valid and P.assail_live_target(s,tx.strategy,tx.target,
+                    tx.assail_autotarget,tx.assail_last_value and (tx.assail_shots or 0)==0) ~= nil
             end
             local virtual
             if tx._aim_stage == "ready" and tx.phase == "press"
