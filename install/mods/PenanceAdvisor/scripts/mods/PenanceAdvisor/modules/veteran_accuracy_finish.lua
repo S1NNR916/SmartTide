@@ -1,6 +1,6 @@
 -- Darktide Modpack v4.7.4: conservative, per-character finalization helper for
 -- Veteran's Make Every Shot Count. No equip/crafting/backend writes.
--- Active assistance offers single-shot permission to the existing SmartAiming trigger.
+-- Active assistance offers bounded native fire requests to the existing SmartAiming trigger.
 local mod = get_mod("PenanceAdvisor")
 local Ammo = require("scripts/utilities/ammo")
 local Danger = require("scripts/utilities/danger")
@@ -125,7 +125,9 @@ local function ammo_state(player)
     return {clip = clip, reserve = reserve, total = clip + reserve,
         wielded = inventory and inventory.wielded_slot == "slot_secondary" or false,
         player_unit = unit, action = action, context = action and action.action_context_id,
-        action_start = action and action.start_t, weapon = action and action.template_name}
+        action_start = action and action.start_t, weapon = action and action.template_name,
+        current_action = action and action.current_action_name,
+        previous_action = action and action.previous_action_name}
 end
 local function stat_snapshot(player)
     local stats = Managers and Managers.stats
@@ -285,7 +287,8 @@ local function settle_shot(stats,ammo,t)
         stop_assistance("equipment_changed")
         return
     end
-    if ammo and pending.native_context and (ammo.context~=pending.native_context or ammo.action_start~=pending.native_start) then
+    if ammo and pending.native_context and not pending.burst_terminal
+        and (ammo.context~=pending.native_context or ammo.action_start~=pending.native_start) then
         stop_assistance("native_action_changed")
         return
     end
@@ -293,12 +296,16 @@ local function settle_shot(stats,ammo,t)
         local fired=stats.fired-pending.fired
         local missed=stats.missed-pending.missed
         local spent=pending.total-ammo.total
-        if pending.native_context and fired==1 and (missed==0 or missed==1) and spent==1
+        local rounds=pending.rounds
+        local auto_terminal=not pending.automatic or (ammo.current_action=="none"
+            and ammo.previous_action==pending.native_name)
+        if pending.native_context and auto_terminal and (rounds==1 or pending.burst_terminal)
+            and fired==rounds and missed>=0 and missed<=rounds and spent==rounds
             and stats.remaining==ammo.total and stats.native_accuracy==math.floor(stats.current_accuracy+.5) then
             run.waiting=nil
             return
         end
-        if fired<0 or fired>1 or missed<0 or missed>1 or spent<0 or spent>1 then
+        if fired<0 or fired>rounds or missed<0 or missed>rounds or spent<0 or spent>rounds then
             stop_assistance("native_counters_disagree")
             return
         end
@@ -314,12 +321,12 @@ function API.offer_ready(unit,t)
         and unit==offer.ammo.player_unit and t>=offer.at and t-offer.at<=READ_INTERVAL+.05
 end
 
-function API.primary_offer(unit,profile,action,context,t)
+function API.primary_offer(unit,profile,action,context,t,auto_stop,step)
     if not API.offer_ready(unit,t) then return end
     local offer=run.offer
     local mode=profile and profile.mode
     local native=profile and profile.damage_action
-    if not mode or mode.cadence~="single" or mode.charged
+    if not mode or mode.charged or mode.explosive
         or mode.configuration_unobserved146 or profile.special_active==true
         or not native or native.ammunition_usage~=1
         or type(native.fire_configuration)~="table" or native.fire_configurations
@@ -327,23 +334,49 @@ function API.primary_offer(unit,profile,action,context,t)
         or profile.resources.magazine~=offer.ammo.clip
         or offer.ammo.action~=action or type(context)~="number" or context~=offer.ammo.context
         or profile.template_name~=offer.ammo.weapon then return end
-    if mode.family=="hitscan" and native.kind=="shoot_hit_scan" then return offer end
+    if mode.family=="hitscan" and native.kind=="shoot_hit_scan" then
+        if mode.cadence=="single" then return offer end
+        local rounds=mode.max_shots
+        local interval=mode.shot_interval
+        local first=mode.first_shot_delay
+        if mode.cadence=="auto" and mode.native_lifecycle==true and auto_stop==true
+            and mode.timing_confidence=="native-scaled-fixed"
+            and type(step)=="number" and step>0 and step<math.huge
+            and type(interval)=="number" and interval>=4*step then
+            return offer,nil,true
+        end
+        -- Native ActionShoot starts this generation at zero, spends one
+        -- round and concludes one ranged attack per single-config hitscan.
+        -- Reserve the whole fixed-size request before sending the press.
+        if mode.cadence=="burst" and mode.native_lifecycle==true
+            and type(rounds)=="number" and rounds>1 and rounds<=offer.ammo.clip
+            and rounds==math.floor(rounds)
+            and type(interval)=="number" and interval>0
+            and type(first)=="number" and first>=0
+            and first+(rounds-1)*interval+READ_INTERVAL<MAX_UNCONFIRMED
+            and rounds<=offer.next_shot.shot_budget then
+            return offer,rounds
+        end
+        return
+    end
     -- ActionShootPellets concludes one native attack for the whole shell, even
     -- when its pellets are emitted across several simulation frames.
     local shell=mode.shotshell
-    if native.kind=="shoot_pellets" and (mode.family=="pellets" or mode.family=="single-shell")
-        and not mode.explosive and type(shell)=="table" and shell==native.fire_configuration.shotshell
+    if mode.cadence=="single" and native.kind=="shoot_pellets"
+        and (mode.family=="pellets" or mode.family=="single-shell")
+        and type(shell)=="table" and shell==native.fire_configuration.shotshell
         and type(shell.num_pellets)=="number" and shell.num_pellets>0
         and type(shell.pellets_per_frame)=="number" and shell.pellets_per_frame>0 then
         return offer
     end
 end
 
-function API.primary_requested(offer,t)
+function API.primary_requested(offer,t,rounds,automatic)
     if not offer or offer~=run.offer or not API.offer_ready(offer.ammo.player_unit,t) then return end
     run.offer=nil
     run.last_action_at=t
     run.waiting={kind="shoot",token=offer,started=t,action=offer.ammo.action,weapon=offer.ammo.weapon,
+        rounds=rounds or 1,automatic=automatic==true,
         fired=offer.stats.fired,missed=offer.stats.missed,total=offer.ammo.total}
     return true
 end
@@ -361,12 +394,16 @@ function API.primary_settling(unit,t)
     return pending and pending.token.ammo.player_unit==unit and API.primary_pending(pending.token,t)
 end
 
-function API.primary_observed(offer, action, context, start)
+function API.primary_observed(offer, action, context, start, terminal_rounds, auto_name)
     local pending=run.waiting
     if pending and pending.token==offer and pending.action==action and type(context)=="number"
-        and context~=offer.ammo.context and type(start)=="number" and start>=0 and start<math.huge then
+        and context~=offer.ammo.context and type(start)=="number" and start>=0 and start<math.huge
+        and (pending.rounds==1 or terminal_rounds==pending.rounds)
+        and (not pending.automatic or type(auto_name)=="string" and terminal_rounds==1) then
         pending.native_context=context
         pending.native_start=start
+        pending.burst_terminal=pending.rounds>1
+        pending.native_name=auto_name
     end
 end
 

@@ -1264,7 +1264,10 @@ local function candidate(s, id, a, def, opts)
         end
     elseif def.kind == "peril_stance" then
         if not finite(s.peril) then return nil, "psyker-peril-unknown" end
-        local peril = s.peril
+        -- Native ActionStanceChange vents on the server when this exact
+        -- ability and its special rule are equipped. Use the resulting
+        -- headroom for scheduling, without counting it as an observed effect.
+        local peril = Resource142 and Resource142.scrier_start_peril(a,s.peril) or s.peril
         local front = count(s, 22, .65)
         economic_mid = front
         if peril <= .58 and (front.high >= 1 or front.boss >= 1 or front.total >= 5)

@@ -529,7 +529,9 @@ return function(shared)
             local native_ok,native_now=pcall(FixedFrame.get_latest_fixed_time)
             local pending=mod._trigger49 and mod._trigger49.pending
             local configured_auto=_safe_setting('auto_fire',true)==true
-            local penance_offer,accuracy
+            local penance_offer,accuracy,penance_rounds,penance_auto
+            local session=Managers.state and Managers.state.game_session
+            local fixed_step=session and session.fixed_time_step
             if pending and pending.penance_offer then
                 accuracy=veteran_accuracy18()
                 penance_offer=pending.penance_offer
@@ -540,7 +542,14 @@ return function(shared)
                     -- Keep this owner idle until the native shot and stat receipt converge.
                     active=false
                 elseif accuracy and accuracy.primary_offer then
-                    penance_offer=accuracy.primary_offer(unit,profile,wa,action_context,t)
+                    local auto_stop
+                    if profile and profile.mode and profile.mode.cadence=='auto'
+                        and accuracy.offer_ready and accuracy.offer_ready(unit,t) then
+                        local ok,template=pcall(WeaponTemplate.current_weapon_template,wa)
+                        auto_stop=ok and Component146.primary_auto_stop(template,profile.damage_action_name)
+                    end
+                    penance_offer,penance_rounds,penance_auto=
+                        accuracy.primary_offer(unit,profile,wa,action_context,t,auto_stop,fixed_step)
                     active=active or penance_offer~=nil
                 end
             end
@@ -610,6 +619,7 @@ return function(shared)
                 primary_initial143=conflict143==true and initial143==true and native_single_ready==true,
                 ads_root143=ads_root143==true,
                 active=active,router=controller,penance_offer=penance_offer,penance_accuracy=accuracy,
+                penance_rounds=penance_rounds,penance_auto=penance_auto,native_fixed_step=fixed_step,
                 profile=profile,weapon=weapon or Component146.read_field146(wa,'template_name'),
                 ready=ready,reason=reason,
                 native_single_ready=native_single_ready,
@@ -631,10 +641,14 @@ return function(shared)
         end,
         admit_request=function(p,c)
             if not c.penance_offer then return true end
-            if c.native_start_raw~='action_one_pressed' or not c.penance_accuracy.primary_requested(c.penance_offer,c.now) then
+            local expected=c.penance_auto and 'action_one_hold' or 'action_one_pressed'
+            if c.native_start_raw~=expected or not c.penance_accuracy.primary_requested(
+                c.penance_offer,c.now,c.penance_rounds,c.penance_auto) then
                 return false
             end
             p.penance_offer=c.penance_offer
+            p.penance_rounds=c.penance_rounds
+            p.penance_auto=c.penance_auto
             return true
         end,
         request_sent=function()
@@ -678,20 +692,28 @@ return function(shared)
             end
             return unit,reason,zone,range,armor,hit,name
         end,
-        shot_observed=function(p)
+        shot_observed=function(p,auto_count)
             -- Confirmed weapon-shot timestamp/ammo usage. This is not proof of
             -- a hit; the global outcome correlator awaits a native attack report.
             if not p or not p.target or not p.weapon then return end
             if p.penance_offer then
                 local accuracy=veteran_accuracy18()
                 if accuracy and accuracy.primary_observed then
-                    accuracy.primary_observed(p.penance_offer,p.before_action_component146,p.native_context146,p.native_start_t)
+                    accuracy.primary_observed(p.penance_offer,p.before_action_component146,
+                        p.native_context146,p.native_start_t,auto_count,auto_count and p.action_name)
                 end
             end
             local core=get_mod('SmartCombatCore')
             local learning=core and (core.smart_api and core.smart_api:learning())
             if learning and type(learning.aim_shot)=='function' then
                 learning.aim_shot(p.target,p.weapon,p.distance,p.zone,p.armor,p.family)
+            end
+        end,
+        burst_observed=function(p,count)
+            local accuracy=veteran_accuracy18()
+            if accuracy and accuracy.primary_observed then
+                accuracy.primary_observed(p.penance_offer,p.before_action_component146,
+                    p.native_context146,p.native_start_t,count)
             end
         end,
         admit_continuation143=mod._trigger49_policy.admit_continuation143,
@@ -723,9 +745,20 @@ return function(shared)
         mod._trigger49_profile_unit=nil;mod._trigger49_cached_profile=nil
         mod._trigger49_key=nil;mod._trigger49_profile_t=nil
         if not mod._trigger49 then return end
+        local pending=mod._trigger49.pending
         mod._trigger49:cancel("lifecycle",function(handler)
+            local player=handler._player
+            if not pending or not pending.native_seen or pending.native_context146==nil
+                or not player or player~=mod._cached_player or player.player_unit~=pending.player then return end
+            local wa=_read_component(pending.player,'weapon_action')
+            if not wa or wa~=pending.before_action_component146
+                or Component146.read_field146(wa,'template_name')~=pending.weapon
+                or Component146.read_field146(wa,'current_action_name')~=pending.action_name
+                or Component146.read_field146(wa,'action_context_id')~=pending.native_context146
+                or Component146.read_field146(wa,'start_t')~=pending.native_start_t then return end
             local service=_input_service()
-            if _input_bool(service,"action_one_hold") or _input_bool(service,"action_one_pressed") then return end
+            if not _fire_input_allowed(service) or _input_bool(service,"action_one_hold")
+                or _input_bool(service,"action_one_pressed") then return end
             for i,name in ipairs(handler._ephemeral_actions or {}) do
                 if name=="action_one_release" and handler._ephemeral_action_cache then handler._ephemeral_action_cache[i]=true;break end
             end

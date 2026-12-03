@@ -40,6 +40,11 @@ function M.replenishes_after_use(ability, seconds)
     local remaining=seconds_to_charge_after_use(ability)
     return remaining~=nil and remaining<=seconds
 end
+function M.scrier_start_peril(ability, peril)
+    if not finite(peril) or peril<0 or peril>=1 then return nil end
+    local vent=ability and num(ability.stance_vent,0) or 0
+    return math.max(0,peril-vent)
+end
 function M.observe(state, snapshot, now, engaged)
     state=state or {}
     if not finite(now) or type(snapshot)~="table" then return state end
@@ -118,7 +123,9 @@ function M.assess(def, ability, s, near, mid, id)
         value=num(s.peril,0)*16+high*5+total*1.5
         eligible=num(s.peril,0)>=.30 and (high>=1 or total>=3)
     elseif kind=="peril_stance" then
-        value=mh*8+distant*1.6;eligible=num(s.peril,1)<=.58 and num(s.toughness,1)>=.25 and (mh>=1 or distant>=4)
+        local start=M.scrier_start_peril(ability,s.peril)
+        value=mh*8+distant*1.6
+        eligible=start and start<=.58 and num(s.toughness,1)>=.25 and (mh>=1 or distant>=4)
     elseif kind=="stealth" then
         -- Offensive setup against an elite is useful with adequate setup time;
         -- near catastrophe the existing rescue branches remain responsible.

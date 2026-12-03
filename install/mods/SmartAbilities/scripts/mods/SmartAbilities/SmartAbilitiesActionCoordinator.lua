@@ -508,10 +508,22 @@ function M.install(mod, h)
                 -- to share the ability ID or to live in WeaponTemplates directly.
                 local native_item = native and (native.inventory_item_reference or native.inventory_item_name)
                 local native_item_ok = not d.native_item or native_item == d.native_item
+                local stance_vent
+                if id=="psyker_overcharge_stance" and native and native.ability_template==id then
+                    local template=AbilityTemplates24 and AbilityTemplates24[id]
+                    local stance=template and template.actions and template.actions.action_stance_change
+                    local rule=stance and stance.vent_warp_charge_special_rule
+                    if stance and stance.kind=="stance_change" and type(rule)=="string"
+                        and finite(stance.vent_warp_charge) and stance.vent_warp_charge>0
+                        and call(ext(ctx.unit,"talent_system"),"has_special_rule",rule)==true then
+                        stance_vent=stance.vent_warp_charge
+                    end
+                end
                 local regen,max_resource
                 if type(pool)=="string" then regen,max_resource=ability_regen18(ae,equipped,pool,stats) end
                 result[id] = {
                     slot = slot, active = active, native_item_ok = native_item_ok,
+                    stance_vent = stance_vent,
                     native_active24 = native_active24, native_slot24 = native_slot24,
                     native_input_key24 = native_input_key24,
                     native_template24 = native and native.ability_template,
@@ -801,7 +813,10 @@ function M.install(mod, h)
         if s.class == "psyker" and option("smart_psyker_g",true) then
             local return_action=ws.template and ws.template.actions and ws.template.actions.action_wield
             s.weapon_return_time=return_action and n(return_action.total_time,0) or 0
-            if aa.psyker_throwing_knives and s.weapon_slot=="slot_secondary" and not s.weapon_busy
+            if aa.psyker_throwing_knives and not s.weapon_busy and not mod._sa_tx
+                and s.smart_melee_lmb and melee and melee.assail_alternative then
+                s.assail_melee_alternative=melee.assail_alternative(ws,ctx,t)
+            elseif aa.psyker_throwing_knives and s.weapon_slot=="slot_secondary" and not s.weapon_busy
                 and s.ranged_clip_known and s.ranged_clip>0 and not mod._sa_tx then
                 local aiming=module("SmartAiming")
                 local read_hint=aiming and aiming.smartdefense_enemy_hint

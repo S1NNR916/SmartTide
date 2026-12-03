@@ -65,7 +65,7 @@ return function(shared)
     -- v4.5.33: periodically assess every nearby, live enemy, not only the aim assist target.
     -- This is 360-degree spatial analysis; no camera override, state writes or target selection.
     -- Armor comes from Darktide's Armor.armor_type utility for each enemy's torso.
-    -- Cache contains only scalar counts/scores; the weak target key is checked each refresh.
+    -- Cache owns counts and its selected priority unit for the bounded scene lifetime.
     function mod._sms.scene_snapshot(status, now)
         now = tonumber(now) or _now()
         local target = status and status.unit or nil
@@ -229,6 +229,9 @@ return function(shared)
                     end
                 end
             end
+        end
+        if nearby then
+            for i=#nearby,1,-1 do nearby[i]=nil end
         end
         return scene
     end

@@ -1812,7 +1812,7 @@ parts[4] = function(shared)
         if ok and type(scale) == "number" and scale == scale and scale > 0 and scale < math.huge then return scale end
     end
 
-    function _ranged_special_timing25(ctx, ws, request)
+    function _ranged_special_timing25(ctx, ws, request, contact_possible)
         if not ctx or not ws or not ws.ranged or not ws.template then return nil end
         local aim = get_mod("SmartAiming")
         local service = aim and aim.smartdefense_ranged_special_routes25
@@ -1911,7 +1911,8 @@ parts[4] = function(shared)
                         allowed = native.native_admission146(ws, ctx, route.input_key,
                             route.start_action, fixed, route.raw_input) == true
                     end
-                    if allowed and (not best or result.start_wait + result.damage_time < best.start_wait + best.damage_time) then
+                    if allowed and (not best or result.start_wait + result.damage_time < best.start_wait + best.damage_time)
+                        and (not contact_possible or contact_possible(result)) then
                         best = result
                     end
                 end
@@ -1920,17 +1921,17 @@ parts[4] = function(shared)
         return best
     end
 
-    function _ranged_push_timing(ctx, ws, request)
+    function _ranged_push_timing(ctx, ws, request, contact_possible)
+        if request and request.route then return _ranged_special_timing25(ctx, ws, request) end
         local settings, action_name, input_key = _ranged_push_action_settings(ctx, ws)
-        if not settings then return _ranged_special_timing25(ctx, ws, request) end
-        local scale = tonumber(ws.time_scale) or 1
-        if scale <= 0 then scale = 1 end
+        local scale = settings and ranged_special_scale25(ctx, settings)
+        if not scale then return _ranged_special_timing25(ctx, ws, request, contact_possible) end
         local radius = tonumber(settings.push_radius) or tonumber(settings.range) or CFG.PUSH_DEFAULT_RADIUS
         local angle = tonumber(settings.outer_push_rad) or tonumber(settings.push_angle) or CFG.PUSH_DEFAULT_ANGLE
         if angle > TWO_PI then angle = math.rad(angle) end
-        return {
+        local timing = {
             block_duration = (tonumber(settings.block_duration) or 0) / scale,
-            damage_time = (tonumber(settings.damage_time) or CFG.PUSH_DEFAULT_DAMAGE_TIME) / scale,
+            damage_time = (settings.damage_time or 0) / scale,
             radius = radius,
             angle = angle,
             settings = settings,
@@ -1939,6 +1940,8 @@ parts[4] = function(shared)
             raw_input = "weapon_extra_pressed",
             raw_value = true,
         }
+        if not contact_possible or contact_possible(timing) then return timing end
+        return _ranged_special_timing25(ctx, ws, request, contact_possible)
     end
 
     -- NEXT25: native PushAttack uses a FLAT outer half-angle directly and a
@@ -3325,10 +3328,23 @@ parts[14] = function(shared)
         if not _opt("auto_ranged_push", true) or not ws or not ws.ranged or not rec or not rec.committed then return false end
         local now=_now()
         if now < (mod._ranged_push_next_t or 0) then return false end
-        local timing = _ranged_push_timing(ctx, ws)
-        if not timing or not _ranged_push_geometry25(ctx, timing, rec.unit) then return false end
         local left=_remaining_defense_tti14617(rec,now)
-        if not left or (timing.start_wait or 0) + timing.damage_time + CFG.PUSH_SAFETY_MARGIN >= left then return false end
+        if not left then return false end
+        local tags = rec.tags or {}
+        local ordinary = rec.family == "melee" and rec.is_horde == true and not tags.elite
+            and not tags.special and not tags.monster and not tags.witch
+        local function contact_possible(timing)
+            if (timing.start_wait or 0) + timing.damage_time + CFG.PUSH_SAFETY_MARGIN >= left then return false end
+            if rec.family == "burster" then
+                if not rec.intersects or not rec.breed or rec.breed.always_stagger_on_melee_push ~= true
+                    or not _burster_push_profile_proven97(timing) then return false end
+            elseif timing.settings.kind == "sweep" and not ordinary then
+                return false
+            end
+            return _ranged_push_geometry25(ctx, timing, rec.unit)
+        end
+        local timing = _ranged_push_timing(ctx, ws, nil, contact_possible)
+        if not timing then return false end
 
         -- NEXT27: native melee-push profiles in ranged sweeps must reach the
         -- same Burster strategy decision as cone pushes. The owner compares
@@ -3365,10 +3381,8 @@ parts[14] = function(shared)
         -- A bash/bayonet is a real sweep, not a native push guarantee against
         -- disablers, armored elites or a burster. Keep the existing emergency
         -- policy conservative until that particular stagger is observable.
-        if timing.route then
-            local tags = rec.tags or {}
-            return rec.family == "melee" and rec.is_horde == true and not tags.elite
-                and not tags.special and not tags.monster and not tags.witch, timing
+        if timing.settings.kind == "sweep" then
+            return ordinary, timing
         end
 
         if rec.family == "hound" and rec.target_me then return true, timing end
@@ -3379,7 +3393,6 @@ parts[14] = function(shared)
 
         -- For elite/special melee do not claim guaranteed stagger. Native push is only a
         -- last-resort attempt when no usable dodge exists and the collision window is critical.
-        local tags = rec.tags or {}
         local durable_boss = tags.monster or tags.captain or tags.cultist_captain or tags.witch
         if rec.family == "melee" and not durable_boss and not dodge_ok
             and rec.intersects and left <= CFG.RANGED_PUSH_LAST_RESORT_TTI then

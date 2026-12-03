@@ -21,8 +21,19 @@ return function(shared)
         if not template or not slot then return end
         local class=template.weapon_special_class
         if class=="WeaponSpecialShovels" then return 1 end
-        if class~="WeaponSpecialDeactivateAfterNumActivations" or not buffs then return end
         local tweak=template.weapon_special_tweak_data
+        if class=="WeaponSpecialHitCharges" then
+            local charge=slot.num_special_charges
+            local sweep=tweak and tweak.num_charges_to_consume_on_sweep
+            if type(charge)=="number" and charge>=0 and charge<math.huge
+                and type(sweep)=="number" and sweep>0 and sweep<math.huge then
+                -- Arc Maul debits once at the end of a damaging sweep.
+                -- Its powered shout has its own debit in ActionWeaponShout.
+                return math.floor(charge/sweep),tweak.num_charges_to_consume_on_special_active_shout==sweep
+            end
+            return
+        end
+        if class~="WeaponSpecialDeactivateAfterNumActivations" or not buffs then return end
         local base=tweak and tweak.num_activations
         local used=slot.num_special_charges
         local extra=buffs.weapon_special_max_activations

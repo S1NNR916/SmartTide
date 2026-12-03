@@ -1053,7 +1053,8 @@ function Engine.choose(actions, root, ctx, api)
                                 expanded=expanded+1
                                 local contacts=state.special_contacts
                                 local expiry=state.special_expiry
-                                if powered and contacts and action.kind=="sweep" then
+                                if powered and contacts and (action.kind=="sweep"
+                                    or action.kind=="weapon_shout" and ctx.special_contact_shout) then
                                     contacts=max(0,contacts-1)
                                     if ctx.special_contact_duration then expiry=end_t+ctx.special_contact_duration end
                                 end

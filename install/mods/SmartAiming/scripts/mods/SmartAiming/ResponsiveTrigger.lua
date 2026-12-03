@@ -144,6 +144,14 @@ function M.new(api)
             return owned -- release our stream first; objective starts on a clean frame
         end
         self:note("frames")
+        -- Only this finite penance request uses the absolute native count:
+        -- ActionShoot.start resets it in the exactly acknowledged context.
+        if p and p.penance_rounds and p.native_seen and not owner_changed
+            and p.native_component==native and native_count==p.penance_rounds
+            and native_field146(native,'fire_state')=='shot' and api.burst_observed then
+            api.burst_observed(p,native_count)
+            stop('burst_complete');return true
+        end
         if p and api.alive and not api.alive(p.target)
             and not (p.mode=='auto' and p.native_seen) then
             stop('target_dead',owner_changed);return true -- one clean edge before next live target
@@ -246,6 +254,22 @@ function M.new(api)
                 p.native_context146=c.action_context146
             end
             p.native_seen=true
+        end
+        if p and p.penance_auto and p.native_seen and (not native_count or native_count>0) then
+            -- The admitted native stop route reads the next false HOLD.
+            -- Require room to relinquish before the next native due time.
+            local due=native_field146(native,'fire_at_time')
+            local step=c.native_fixed_step
+            local state=native_field146(native,'fire_state')
+            if native_count==1 and p.native_component==native and native_clock(due)
+                and native_clock(c.native_now) and native_clock(step) and step>0
+                and (state=='shot' or state=='waiting_to_shoot' and due>=c.native_now+2*step)
+                and api.shot_observed then
+                self:note('shot_observed')
+                api.shot_observed(p,native_count)
+            end
+            stop('penance_auto_release')
+            return true
         end
         if p and p.native_seen and native_count and p.native_count
             and native_count<p.native_count then

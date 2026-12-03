@@ -63,6 +63,9 @@ return function(shared)
         if mod.smartmelee_cancel_contracts_next6 then mod.smartmelee_cancel_contracts_next6() end
         self.collateral=nil
         mod._smart_melee_scene_cache=nil
+        mod._smart_melee_broadphase_candidates146=nil
+        mod._smart_melee_native_neighbours146=nil
+        mod._smart_melee_native_cursor146=nil
         mod._smart_melee_turn_intent_next6=nil
         if mod._sms and mod._sms.cancel_native_chain146 then
             mod._sms.cancel_native_chain146(self.reason,nil,nil)

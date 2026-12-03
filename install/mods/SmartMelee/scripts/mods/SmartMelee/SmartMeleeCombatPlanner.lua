@@ -571,8 +571,9 @@ return function(shared)
                 ctx.special_contact_activations=mod._sms.native_contact_activations(ws.template,ws.slot_component,be:stat_buffs())
             end
         end
-        if runtime_special_active and contact_class=="WeaponSpecialShovels" then
-            ctx.special_contact_activations=mod._sms.native_contact_activations(ws.template,ws.slot_component)
+        if runtime_special_active and (contact_class=="WeaponSpecialShovels" or contact_class=="WeaponSpecialHitCharges") then
+            ctx.special_contact_activations,ctx.special_contact_shout=
+                mod._sms.native_contact_activations(ws.template,ws.slot_component)
         end
         ctx.runtime_special_active_start_t = ws.slot_component and tonumber(ws.slot_component.special_active_start_t) or nil
         ctx.runtime_special_active_time_domain21='fixed'

@@ -24,12 +24,18 @@ return function(shared)
         if not raw then raw={};mod._smart_melee_broadphase_candidates146=raw end
         for i=#raw,1,-1 do raw[i]=nil end
         local ok,n=pcall(broadphase.query,broadphase,origin,radius,raw,side_names)
-        if not ok or type(n)~='number' or n<0 or n~=n then return nil,nil end
+        if not ok or type(n)~='number' or n<0 or n~=n then
+            for i=#raw,1,-1 do raw[i]=nil end
+            return nil,nil
+        end
         local output=mod._smart_melee_native_neighbours146
         if not output then output={};mod._smart_melee_native_neighbours146=output end
         for i=#output,1,-1 do output[i]=nil end
         local total=math.min(math.floor(n),#raw)
-        if total==0 then return output,0 end
+        if total==0 then
+            for i=#raw,1,-1 do raw[i]=nil end
+            return output,0
+        end
         -- Native query may return far more than 96 candidates. Filter just
         -- one cyclic page of 96 native entries, bounding expensive per-enemy
         -- precise positions and preventing starvation of later candidates.
@@ -51,6 +57,9 @@ return function(shared)
         end
         mod._smart_melee_native_cursor146=total>window
             and ((cursor+window-1)%total)+1 or 1
+        -- The query array belongs to this snapshot. No unit from another
+        -- page needs to survive until the next dense scene or mission.
+        for i=#raw,1,-1 do raw[i]=nil end
         return output,kept
     end
 

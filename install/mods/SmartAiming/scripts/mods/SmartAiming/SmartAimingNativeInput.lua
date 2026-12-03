@@ -223,6 +223,13 @@ local primary_true={action_one_pressed=true,action_one_hold=true}
 local primary_false={action_one_hold=true,action_one_release=true}
 local reload_true={weapon_reload_pressed=true,weapon_reload_hold=true}
 function M.primary_raw(wt,key) return raw_step(wt,key,primary_true,true) end
+function M.primary_auto_stop(wt,name)
+    local action=wt and wt.actions and wt.actions[name]
+    return action and action.kind=='shoot_hit_scan'
+        and (action.minimum_hold_time==nil or action.minimum_hold_time==0)
+        and not action.conditional_states_to_hold
+        and raw_step(wt,action.stop_input,primary_false,false)=='action_one_hold'
+end
 local function links(link)
     if type(link)~='table' then return {} end
     return #link>0 and link or {link}

@@ -285,6 +285,24 @@ return function(shared)
         return plan,reason
     end
 
+    function mod._sms.assail_alternative(ws,ctx,now)
+        local plan=mod._smart_melee_plan
+        local status=plan and plan.context and plan.context.status
+        local forecast=plan and plan.decision_engine
+        local at=mod._smart_melee_plan_cached_at135
+        if not (status and status.source_generation22 and status.geometry22=='A'
+            and forecast and forecast.target_ttk_lethal and forecast.target_ttk_kill_step==1
+            and forecast.first_prediction and forecast.first_prediction.exact==true
+            and type(at)=='number' and now>=at and now-at<=.12
+            and mod._sms.primary_context_valid_next22(status,ws,ctx,now)) then return nil end
+        local hp=mod._smart_melee_plan_hp50
+        local time=forecast.target_ttk
+        if type(hp)=='number' and hp>0 and hp<math.huge
+            and type(time)=='number' and time>0 and time<math.huge then
+            return {unit=status.unit,health=hp,time=time}
+        end
+    end
+
     function mod._sms.follow_reachable(ws, action_name, now)
         if not ws or type(action_name) ~= "string" then return false, "no-action" end
         local status, reason = mod._sms.status(now,ws)
