@@ -1,6 +1,6 @@
 {
   "release_id": "SMARTFAMILY_NEXT68.1",
-  "release": "Smart Family NEXT68.1 R9 SMM 1.4.3 B18 OFFLINE CANDIDATE (PARTIAL)",
+  "release": "Smart Family 1.4.3 B18 - private acceptance input",
   "build": "R9_SMM_143_FIX_B18",
   "release_date": "2026-12-01",
   "parent_release_id": "SMARTFAMILY_NEXT68.1",
@@ -60,11 +60,11 @@
   "physical_mod_folders": 56,
   "lua_source_files": 973,
   "live_verified": false,
-  "verification_scope": "DEVELOPMENT_CANDIDATE. Use the Git commit for current identity. Packaged evidence describes historical builds.",
-  "release_gate": "PARTIAL_NOT_RELEASE_APPROVED",
+  "verification_scope": "Private B18 acceptance input with complete tracked install and pinned Simple Assets.",
+  "release_gate": "EXTERNAL_ACCEPTANCE_PENDING",
   "release_pass": false,
-  "source_sha256": "9d79dcf5ddeeaa9d9ad10bc9eb0f2ad1dd36d074395d14d2075a21a46711a601",
-  "source_identity_scope": "Historical recovered B18 snapshot. This value and the packaged manifests do not fingerprint current development bytes.",
+  "source_sha256": "7438e74f50082f232568704f72267106aca5c6fb1de24c5c3d70461a7e0b0ad5",
+  "source_identity_scope": "Canonical install/mods bytes with BetterInventory marker line 2 excluded.",
   "metadata_only_modules": [
     "BetterInventory"
   ],
@@ -77,6 +77,10 @@
   "functional_lines_removed": 28,
   "functional_diff_scope": "Historical recovered B18 comparison. Use Git for the current development diff.",
   "parent_source_sha256": "8a013dd81c97e1242b9990436fc251076641a55968c91c08dff700e6cc495bd0",
-  "comparison_scope": "DIRECT_B17_B18",
-  "parent_commit": "59ef25b6c27cf2a7cad1c232b21328eb749165e7"
+  "comparison_scope": "CURRENT_CANDIDATE_ONLY",
+  "parent_commit": "59ef25b6c27cf2a7cad1c232b21328eb749165e7",
+  "candidate_commit": "4ee575f44b5619160f637d56b48368754b787ada",
+  "candidate_commit_scope": "SOURCE_BEFORE_IDENTITY_COMMIT",
+  "harness_sha256": "3f917e7103e5c3a481cf96e587d0052923f214c0086d77610bff6a2d4287a393",
+  "native_tree_manifest_sha256": "9099a94a27b56a348fbac4c7e70ed88d83edda6f1743e1ea1d630819a5b05855"
 }

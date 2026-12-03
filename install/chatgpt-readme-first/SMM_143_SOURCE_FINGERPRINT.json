@@ -1,9 +1,18 @@
 {
   "build": "R9_SMM_143_FIX_B18",
-  "source_sha256": "9d79dcf5ddeeaa9d9ad10bc9eb0f2ad1dd36d074395d14d2075a21a46711a601",
-  "files": 1019,
-  "scope": "all mods files; BetterInventory.lua line 2 release marker excluded",
-  "parent_commit": "59ef25b6c27cf2a7cad1c232b21328eb749165e7",
-  "parent_source_sha256": "8a013dd81c97e1242b9990436fc251076641a55968c91c08dff700e6cc495bd0",
-  "algorithm": "SHA-256 of sorted UTF-8 lines, lowercase SHA-256, two spaces, path, LF."
+  "candidate_commit": "4ee575f44b5619160f637d56b48368754b787ada",
+  "candidate_commit_scope": "SOURCE_BEFORE_IDENTITY_COMMIT",
+  "source_sha256": "7438e74f50082f232568704f72267106aca5c6fb1de24c5c3d70461a7e0b0ad5",
+  "files": 1241,
+  "scope": "Canonical install/mods bytes with BetterInventory marker line 2 excluded.",
+  "betterinventory_marker_sha256": "c1c4e4deb1e9324788efc70c66f2660381e4c7fe241faaae53d8cc78e35958a9",
+  "betterinventory_actual_sha256": "d6e96e85a0ab55d6d255f78a2a2553c1e10e1e753f32b0b7993fbe389ba5170a",
+  "simple_assets": {
+    "version": "2.0.1",
+    "archive_sha256": "c8187626c421737d30575786220b7e0874fafd7e0052bfdeb91ed6827279dae2",
+    "files": 40,
+    "lua_files": 19,
+    "installed": true,
+    "files_sha256": "74fd8635f4ace822782bdbdc4fc17420d0c986b46a4942065eb24573258681af"
+  }
 }
