@@ -344,7 +344,10 @@ function M.install(mod, h)
     end
     local function defense(t)
         if mod._survival_input_due14617 then
-            return mod._pending_push~=nil or mod._survival_input_due14617(t or h.now())
+            local now=t or h.now()
+            local push=mod._pending_push
+            local pending=push and not push.consumed and finite(push.expires_t) and now<=push.expires_t
+            return pending or mod._survival_input_due14617(now)
         end
         return mod._dodge_request or mod._slide_request or mod._parry_request
             or mod._auto_push_request or mod._ranged_push_request or mod._voltaic_request

@@ -4129,8 +4129,9 @@ parts[14] = function(shared)
             or (watch.weapon and watch.weapon ~= ws.template_name)
             or t >= (mod._block_hold_until or 0) then return false end
         -- Never act on a player-held RMB or on a guard whose native action has vanished.
-        if mod._physical_rmb_held == true
-            and t - (tonumber(mod._physical_rmb_t) or -100) <= CFG.MELEE_COUNTER_BLOCK_INPUT_TTL then return false end
+        local sampled_at=mod._physical_rmb_t
+        if mod._physical_rmb_held~=false or type(sampled_at)~="number" or t<sampled_at
+            or t-sampled_at>CFG.MELEE_COUNTER_BLOCK_INPUT_TTL then return false end
         if not _is_block_action_name(ws.action_name) then
             if not watch.native_stale_counted then
                 watch.native_stale_counted = true

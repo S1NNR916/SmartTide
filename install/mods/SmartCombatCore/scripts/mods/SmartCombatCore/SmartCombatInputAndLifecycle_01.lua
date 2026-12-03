@@ -76,17 +76,21 @@ return function(shared)
             expires_t = now + math.min(0.35, (_opt("deferred_push_ttl", 0.32) or 0.32)),
             slot = ws.slot,
             template = ws.template,
-            camera_rot = rot,
+            camera_rotation = rot and QuaternionBox(rot),
             consumed = false,
             epoch = mod._intent_epoch or 0,
             benefits = setmetatable({}, { __mode = "k" }),
         }
         -- Keep only benefits that were PROVEN at the original physical RMB+LMB edge. Merely
         -- standing in the push cone is not enough to replay a delayed input later.
-        for unit, info in pairs(benefits or {}) do
-            pending.benefits[unit] = info
+        for unit in pairs(benefits or {}) do
+            local rec=mod._threat_cache and mod._threat_cache[unit]
+            if rec and rec.action and (rec.action_start_t or rec.started_t or rec._v47_attack_episode) then
+                pending.benefits[unit]={action=rec.action,start=rec.action_start_t or rec.started_t,
+                    episode=rec._v47_attack_episode}
+            end
         end
-        mod._pending_push = pending
+        mod._pending_push = next(pending.benefits) and pending or nil
     end
 
     function _pending_push_valid(ctx, ws, now)
@@ -95,11 +99,10 @@ return function(shared)
         if p.epoch ~= (mod._intent_epoch or 0) then return false, "newer-user-intent" end
         if ws.slot ~= p.slot or ws.template ~= p.template then return false, "weapon-changed" end
         local _, _, rot = _camera(ctx)
-        if p.camera_rot and rot then
-            local a = Quaternion.forward(p.camera_rot)
-            local b = Quaternion.forward(rot)
-            if _angle_between(a, b) > CFG.PUSH_REPLAY_CAMERA_DELTA then return false, "camera-changed" end
-        end
+        if not p.camera_rotation or not rot then return false,"camera-unavailable" end
+        local a = Quaternion.forward(p.camera_rotation:unbox())
+        local b = Quaternion.forward(rot)
+        if _angle_between(a, b) > CFG.PUSH_REPLAY_CAMERA_DELTA then return false, "camera-changed" end
         local timing = _push_timing(ws)
         if not timing then return false, "push-unavailable" end
         if (timing.start_wait or 0) > _fixed_step() * 0.85 + 0.006 then
@@ -107,7 +110,7 @@ return function(shared)
         end
 
         local beneficial = false
-        for unit in pairs(p.benefits or {}) do
+        for unit,receipt in pairs(p.benefits or {}) do
             local rec = mod._threat_cache[unit]
             -- A push is queued on behalf of a *specific incoming attack*.
             -- Its earlier benefit cannot authorize a delayed push after that
@@ -115,6 +118,9 @@ return function(shared)
             local observed=rec and tonumber(rec.last_seen_t)
             local fresh=observed and observed==observed and observed<=now
                 and now-observed<=0.25
+                and rec.action==receipt.action
+                and (not receipt.start or (rec.action_start_t or rec.started_t)==receipt.start)
+                and (not receipt.episode or rec._v47_attack_episode==receipt.episode)
             local current=mod.smart_tactics141 and mod.smart_tactics141.current_threat146
             if fresh and type(current)=='function' then
                 local ok,valid=pcall(current,rec,now)
