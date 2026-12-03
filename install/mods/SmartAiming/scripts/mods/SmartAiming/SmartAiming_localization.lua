@@ -2,8 +2,8 @@ return {
     auto_ranged_special135={en='Automatic ranged weapon special',pl='Automatyczny special broni dystansowej'},
     auto_ranged_special135_description={en='Optional native special shell loading; manual input remains unchanged.',pl='Opcjonalne ladowanie specjalnego naboju; reczne sterowanie pozostaje bez zmian.'},
     range_policy146={en='Weapon range policy',pl='Polityka zasięgu broni'},
-    range_auto146={en='AUTO NATIVE RANGE',pl='AUTO — fizyczny zasięg aktywnego trybu'},
-    range_manual146={en='MANUAL RANGE LIMIT',pl='RĘCZNY — własny limit dystansu'},
+    range_auto146={en='AUTO NATIVE RANGE',pl='AUTO - fizyczny zasięg aktywnego trybu'},
+    range_manual146={en='MANUAL RANGE LIMIT',pl='RĘCZNY - własny limit dystansu'},
     range_policy146_description={en='AUTO uses active native physical reach, independently of damage falloff. Unknown physics stays restricted and uses its existing trajectory owner. MANUAL applies the enemy distance slider as an additional cap. Legacy non-default limits migrate to MANUAL; old default 55m becomes AUTO. HIP/ADS stays manual.',pl='AUTO używa fizycznego zasięgu aktywnego trybu, niezależnie od spadku obrażeń. Nieznana fizyka pozostaje ograniczona i korzysta z obecnego kontrolera trajektorii. RĘCZNY dodaje limit z suwaka dystansu. Dawne limity inne niż 55 m przechodzą na RĘCZNY; dawne domyślne 55 m przechodzi na AUTO. HIP/ADS pozostaje ręczny.'},
 
     intelligent_targeting102 = {en='Intelligent targeting (within FOV)', pl='Inteligentne celowanie (w granicach FOV)'},

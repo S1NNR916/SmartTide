@@ -16,9 +16,12 @@ local function migrate_melee_defaults80()
         {'smart_melee_aim_strength19', 30, 100},
         {'smart_melee_aim_speed19', 10, 720},
     }
+    local untouched=mod:get('smart_melee_profile14614')~='custom'
     for _, entry in ipairs(former) do
-        local current = tonumber(mod:get(entry[1]))
-        if current and math.abs(current - entry[2]) < .00001 then
+        untouched=untouched and tonumber(mod:get(entry[1]))==entry[2]
+    end
+    if untouched then
+        for _, entry in ipairs(former) do
             mod:set(entry[1], entry[3], false)
         end
     end
@@ -33,7 +36,7 @@ local function migrate_melee_defaults102()
     local fov = tonumber(mod:get('smart_melee_aim_fov19'))
     local strength = tonumber(mod:get('smart_melee_aim_strength19'))
     local speed = tonumber(mod:get('smart_melee_aim_speed19'))
-    if fov and strength and speed
+    if mod:get('smart_melee_profile14614')~='custom' and fov and strength and speed
         and math.abs(fov - 6) < .00001
         and math.abs(strength - 100) < .00001
         and math.abs(speed - 720) < .00001 then
@@ -70,12 +73,12 @@ local function migrate_melee_presets_next8()
 end
 migrate_melee_presets_next8()
 
--- HOTFIX146_14: separate persistent melee profile controller. Never reads,
--- edits or synchronises SmartAiming's settings. The preset definitions match
--- SmartAimProfiles.lua exactly; rear speeds are independent manual tuning.
+-- SmartMelee presets and Custom values are stored separately from SmartAiming.
+-- The two off-FOV speeds are independent of preset selection.
 local MELEE_PRESETS14614={legit={1.6,20,360},semi_rage={9,50,1600},rage={18,50,1600}}
 local MELEE_KEYS14614={'smart_melee_aim_fov19','smart_melee_aim_strength19','smart_melee_aim_speed19'}
 local CUSTOM_KEYS14614={'_sm14614_custom_fov','_sm14614_custom_strength','_sm14614_custom_speed'}
+local MELEE_SLIDERS14614={{18,.1,18},{50,0,100},{1600,120,3000}}
 local profile_busy14614=false
 local function melee_bound14614(value,default,min,max)
     local n=tonumber(value)
@@ -83,9 +86,11 @@ local function melee_bound14614(value,default,min,max)
     return math.max(min,math.min(max,n))
 end
 local function melee_values14614()
-    return {melee_bound14614(mod:get(MELEE_KEYS14614[1]),18,.1,18),
-        melee_bound14614(mod:get(MELEE_KEYS14614[2]),50,0,100),
-        melee_bound14614(mod:get(MELEE_KEYS14614[3]),1600,120,3000)}
+    local values={}
+    for i,range in ipairs(MELEE_SLIDERS14614) do
+        values[i]=melee_bound14614(mod:get(MELEE_KEYS14614[i]),range[1],range[2],range[3])
+    end
+    return values
 end
 local function melee_custom14614(save,values)
     if save then
@@ -94,84 +99,54 @@ local function melee_custom14614(save,values)
         return values
     end
     local v={}
-    local d={18,50,1600}
-    for i=1,3 do
-        if mod:get(CUSTOM_KEYS14614[i])==nil then
-            return melee_custom14614(true,melee_values14614())
+    for i,range in ipairs(MELEE_SLIDERS14614) do
+        local key=CUSTOM_KEYS14614[i]
+        local stored=mod:get(key)
+        if stored==nil then
+            stored=melee_bound14614(mod:get(MELEE_KEYS14614[i]),range[1],range[2],range[3])
+            mod:set(key,stored,false)
         end
-        v[i]=melee_bound14614(mod:get(CUSTOM_KEYS14614[i]),d[i],
-            i==1 and .1 or i==2 and 0 or 120,i==1 and 18 or i==2 and 100 or 3000)
+        v[i]=melee_bound14614(stored,range[1],range[2],range[3])
     end
     return v
 end
-local function melee_apply14614(values,with_speed)
+local function melee_apply14614(values)
     profile_busy14614=true
     local current=melee_values14614()
-    for i=1,with_speed and 3 or 2 do
+    for i=1,3 do
         if math.abs(current[i]-values[i])>1e-6 then mod:set(MELEE_KEYS14614[i],values[i],false) end
     end
     profile_busy14614=false
 end
 local function melee_init_profiles14614()
     local marker='_sm14614_initialized'
-    if mod:get(marker)==true then
-        local selection=mod:get('smart_melee_profile14614')
-        if selection=='custom' then melee_custom14614(false)
-        elseif MELEE_PRESETS14614[selection] then
-            melee_custom14614(false)
-            melee_apply14614(MELEE_PRESETS14614[selection],false)
-        else
-            mod:set('smart_melee_profile14614','custom',false)
-            melee_custom14614(true)
-        end
-        return
-    end
+    local initialized=mod:get(marker)==true
     local prior=melee_values14614()
-    melee_custom14614(true,prior)
     local profile=mod:get('smart_melee_profile14614')
-    -- Pre-profile 146_13 has no saved selection. Preserve any non-default
-    -- legacy sliders, rather than force Rage onto an intentional custom FOV.
-    local legacy=(math.abs(prior[1]-8)<1e-5 and math.abs(prior[2]-100)<1e-5
-        and math.abs(prior[3]-720)<1e-5)
-    local fresh=(math.abs(prior[1]-18)<1e-5 and math.abs(prior[2]-50)<1e-5
-        and math.abs(prior[3]-1600)<1e-5)
-    if not legacy and not fresh and profile=='rage' then
-        profile='custom';mod:set('smart_melee_profile14614','custom',false)
+    local preset=MELEE_PRESETS14614[profile]
+    melee_custom14614(false)
+    if not initialized and preset and prior[1]==8 and prior[2]==100 and prior[3]==720 then
+        melee_apply14614(preset)
+    elseif profile~='custom' and (not preset or not initialized
+        and (math.abs(prior[1]-preset[1])>1e-5 or math.abs(prior[2]-preset[2])>1e-5)) then
+        mod:set('smart_melee_profile14614','custom',false)
     end
-    if MELEE_PRESETS14614[profile] and profile~='custom' then
-        -- The exact 146_13 default 8/100/720 is a legacy default, not an
-        -- explicit user rate; only this exact triple may migrate to 1080.
-        melee_apply14614(MELEE_PRESETS14614[profile],legacy)
-    end
-    mod:set(marker,true,false)
+    if not initialized then mod:set(marker,true,false) end
 end
 melee_init_profiles14614()
 function mod.on_setting_changed(id)
     if profile_busy14614 then return end
     if id=='smart_melee_profile14614' then
         local choice=mod:get(id)
-        if choice=='custom' then melee_apply14614(melee_custom14614(false),true)
-        elseif MELEE_PRESETS14614[choice] then
-            -- Explicit Semi Rage / Rage selection applies the five slider
-            -- defaults shown in the UI. The rear360 enable/disable toggle is
-            -- NEVER changed; restoring an existing profile does not rewrite
-            -- independently tuned slider values.
-            melee_apply14614(MELEE_PRESETS14614[choice],choice~='legit')
-            if choice=='semi_rage' or choice=='rage' then
-                if tonumber(mod:get('smart_melee_rear360_speed14614'))~=1600 then
-                    mod:set('smart_melee_rear360_speed14614',1600,false)
-                end
-                if tonumber(mod:get('smart_melee_rear360_urgent_speed14614'))~=3000 then
-                    mod:set('smart_melee_rear360_urgent_speed14614',3000,false)
-                end
-            end
-        end
-    elseif id==MELEE_KEYS14614[1] or id==MELEE_KEYS14614[2]
-        or id==MELEE_KEYS14614[3] then
+        if choice=='custom' then melee_apply14614(melee_custom14614(false))
+        elseif MELEE_PRESETS14614[choice] then melee_apply14614(MELEE_PRESETS14614[choice]) end
+    elseif id==MELEE_KEYS14614[1] or id==MELEE_KEYS14614[2] then
         melee_custom14614(true)
-        if id~=MELEE_KEYS14614[3] and mod:get('smart_melee_profile14614')~='custom' then
+        if mod:get('smart_melee_profile14614')~='custom' then
             mod:set('smart_melee_profile14614','custom',false)
         end
+    elseif id==MELEE_KEYS14614[3] and mod:get('smart_melee_profile14614')=='custom' then
+        melee_custom14614(true)
     end
 end
 function mod.smartmelee_profile14614_status()

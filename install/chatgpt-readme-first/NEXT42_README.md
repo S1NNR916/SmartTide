@@ -1,4 +1,4 @@
-# NEXT42 — PARTIAL / LIVE_UNVERIFIED
+# NEXT42 - PARTIAL / LIVE_UNVERIFIED
 
 Kandydat offline na bazie NEXT41. Nie jest zatwierdzonym pełnym wydaniem. Zmiany w BetterInventory, SmartPuzzleSolver, SmartMortis, SmartPetCommander i PenanceAdvisor. Weryfikacja i ograniczenia w osobnym SmartFamily_NEXT42_CLEAN_VALIDATION.zip.
 

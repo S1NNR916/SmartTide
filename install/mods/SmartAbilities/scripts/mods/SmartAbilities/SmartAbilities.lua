@@ -3,7 +3,7 @@ assert(get_mod("SmartCombatCore"), "SmartAbilities requires enabled SmartCombatC
 -- Independently toggleable SmartSplit feature controller.
 -- The authoritative input owner remains SmartCombatCore; no duplicate hooks.
 local mod = get_mod("SmartAbilities")
-mod:info("SMART FAMILY NEXT27 — SmartAbilities native Chordclaw evidence; LuaJIT startup recovery preserved; NEXT27 LIVE unverified")
+mod:info("SMART FAMILY NEXT27 - SmartAbilities native Chordclaw evidence; LuaJIT startup recovery preserved; NEXT27 LIVE unverified")
 local function core()
     local ok, value = pcall(get_mod, "SmartCombatCore")
     return ok and value or nil

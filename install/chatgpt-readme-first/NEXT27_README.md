@@ -1,4 +1,4 @@
-# Smart Family NEXT27 — instalacja i granice potwierdzenia
+# Smart Family NEXT27 - instalacja i granice potwierdzenia
 
 Baza: wyłącznie produkcyjny Smart Family NEXT26. Wydanie z 22 listopada 2026.
 Status: kandydat po walidacji źródeł i testach OFFLINE. Darktide NEXT27 nie został uruchomiony w środowisku prac. Nowe reakcje wymagają sesji LIVE.

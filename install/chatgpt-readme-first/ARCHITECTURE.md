@@ -1,6 +1,6 @@
 > Archiwalna architektura 146_17. Wydanie produkcyjne: HOTFIX146_21.
 
-# HOTFIX146_17 — właściciele decyzji
+# HOTFIX146_17 - właściciele decyzji
 
 Jeden globalny arbiter `SmartCombatInputArbitration` pozostaje w SmartCombatCore. SmartMelee analizuje istniejący Core-cache 360 i przekazuje pilne zagrożenie SmartDefense bez tworzenia niezależnego skanera lub drugiego arbitra. SmartAiming pozostaje niezależnym właścicielem własnych zapisanych presetów; SmartMelee ma własne prefiksy ustawień i pamięć Custom. F/G używa starych natywnych bramek. Sam REQUEST nie oznacza NATIVE START.
 

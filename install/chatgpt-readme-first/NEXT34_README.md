@@ -1,4 +1,4 @@
-# NEXT34 — kandydat PARTIAL / LIVE_UNVERIFIED
+# NEXT34 - kandydat PARTIAL / LIVE_UNVERIFIED
 
 Pełna kopia produkcyjnej bazy NEXT33 z poprawkami BetterInventory, PenanceAdvisor, SmartMortis i SmartGraphics. Nie jest to zatwierdzone wydanie FULL PRO. Zachowano pozostałe moduły i zasady ekonomii. Nie uruchamiano gry ani rzeczywistych operacji konta.
 

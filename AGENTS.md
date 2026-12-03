@@ -13,6 +13,13 @@
 - No unrelated features, speculative rewrites or artificial code-size targets.
 - Never modify pinned native source.
 
+## Settings and text
+
+- Keep setting definitions, English and Polish localization keys, defaults, tooltips, profile behavior, runtime consumers and saved configuration migrations consistent.
+- Preserve existing setting IDs, stored values and independent controls. Localize dropdown labels through registered keys.
+- Use only the ASCII hyphen-minus (`-`, U+002D) for dashes in project-owned in-game text, chat, settings, diagnostics, source comments, documentation, reports and generated text.
+- Preserve native identifiers, immutable native sources, third-party code and original historical evidence.
+
 ## Execution authorization
 
 DEVELOPMENT is the default.
@@ -240,6 +247,28 @@ Executable acceptance remains deferred until authorization.
 - Distinguish activation, active effect, interruption and terminal settlement.
 - Do not retroactively mark completed abilities as failed because ordinary combat resumed.
 - Preserve real manual and defensive ownership.
+
+## Ability activation economics
+
+- Audit the whole admission chain and distinguish native restrictions from tactical heuristics.
+- Use actual effects, resources and regeneration to avoid wasting useful F opportunities. Account for single-charge cooldowns and scarcer G resources.
+- Require a useful current opportunity and preserve manual and defensive priority.
+
+## Active penance progression
+
+- Use unfinished native objectives, current applicability and remaining progress to support legitimate opportunities through existing combat owners.
+- Preserve controlled preset ownership, explicit opt-in, bounded tracking and ordinary combat effectiveness.
+- Distinguish immediate, delayed and mission-end progress. Report only observed stats, hits, resources and achievements.
+
+## Mission-stage reliability
+
+- Account for native mission and variant identities. Prefer verified ordinal and total and record precisely where route evidence is missing.
+- Preserve native objective membership and hotjoin synchronization. Handle temporary empty and overlapping objective sets.
+- Publish bounded, deduplicated local updates and preserve actual route order and totals.
+
+## Camera presentation
+
+- Use supported presentation hooks and preserve native recoil, spread, projectile direction, warning effects and manual input.
 
 ## Manual fallback and mission objects
 

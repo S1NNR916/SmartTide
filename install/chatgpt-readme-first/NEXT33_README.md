@@ -1,4 +1,4 @@
-# Smart Family NEXT33 — kandydat offline
+# Smart Family NEXT33 - kandydat offline
 
 Instalacja używa dotychczasowej procedury z `INSTALL.md`. Zamknij klienta i zachowaj kopię działającej instalacji NEXT32 oraz ustawień gracza. Rozpakuj pełny pakiet zgodnie ze strukturą z instrukcji, ze wszystkimi katalogami i listą modów.
 

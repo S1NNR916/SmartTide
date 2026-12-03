@@ -225,8 +225,7 @@ return function(shared)
         if type(reach)~='number' or reach~=reach or reach==math.huge or reach<=0 then return nil,'native-range-unknown' end
         local pos,fwd=shared._camera(ctx)
         if not pos or not fwd then return nil,'no-camera' end
-        local fov=math.max(1,math.min(18,tonumber(get('smart_melee_aim_fov19',8)) or 8))
-        fov=math.max(.1,math.min(18,fov))
+        local fov=math.max(.1,math.min(18,tonumber(get('smart_melee_aim_fov19',18)) or 18))
         local fresh,reason=aim.smartmelee_trigger_target23(ctx.unit,status,pos,fwd,reach,fov,now,
             get('smart_melee_aim19',true)==true,action,ws.template)
         if fresh and fresh.unit~=status.unit then return nil,'owner-target-changed' end

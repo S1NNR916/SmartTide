@@ -1,4 +1,4 @@
-# NEXT36 — kandydat PARTIAL / LIVE_UNVERIFIED
+# NEXT36 - kandydat PARTIAL / LIVE_UNVERIFIED
 
 Pełna kopia produkcyjnej bazy NEXT35 z poprawkami wielu modułów. Szczegółowy zakres i regresja w oddzielnej walidacji. Nie jest to zatwierdzone wydanie FULL PRO. Zachowano pozostałe moduły i zasady ekonomii. Nie uruchamiano gry ani rzeczywistych operacji konta.
 

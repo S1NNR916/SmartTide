@@ -1,4 +1,4 @@
-# Smart Family NEXT25 — instalacja
+# Smart Family NEXT25 - instalacja
 
 Wydanie z 21 listopada 2026 r., bezpośrednio na produkcyjnym NEXT24.
 Kandydat do LIVE: sprawdzany źródłowo/offline, bez deklaracji uruchomienia tej
@@ -15,7 +15,7 @@ wersji w Darktide ani potwierdzenia efektów przez serwer.
    Loader i binaria również są niezmienione. Walidacji nie kopiuj do instalacji.
 4. Zmienione komponenty: SmartAbilities 4.7.10.51, SmartAiming 4.7.10.107,
    SmartCombatCore 4.7.10.52, SmartDefense 4.7.10.51. Inne mody zachowano bajtowo.
-5. Po starcie sprawdź marker `SMART FAMILY NEXT25 — SmartAbilities` oraz marker
+5. Po starcie sprawdź marker `SMART FAMILY NEXT25 - SmartAbilities` oraz marker
    SmartDefense NEXT25. Stare nazwy poleceń diagnostycznych pozostają kompatybilne.
 
 ## Zachowanie i ograniczenia

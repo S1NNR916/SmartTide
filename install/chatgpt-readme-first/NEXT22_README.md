@@ -1,4 +1,4 @@
-# Smart Family NEXT22 — pełny instalator
+# Smart Family NEXT22 - pełny instalator
 
 Aktywne wydanie: **SMARTFAMILY_NEXT22 / NEXT22_20261121**. Baza: finalny NEXT21.
 Status: wykonane testy źródeł i regresje OFFLINE; NEXT22 nie był uruchamiany w Darktide

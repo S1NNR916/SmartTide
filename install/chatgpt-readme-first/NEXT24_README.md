@@ -1,4 +1,4 @@
-# Smart Family NEXT24 — instalacja
+# Smart Family NEXT24 - instalacja
 
 Wydanie z 21 listopada 2026 r., oparte bezpośrednio na produkcyjnym NEXT23.
 Status: kandydat do LIVE, zweryfikowany źródłowo i offline. Nie przeprowadzono
@@ -15,7 +15,7 @@ uruchomienia Darktide NEXT24 ani potwierdzenia efektów przez serwer.
    same jak w NEXT23. Loader, binaria i wszystkie pozostałe mody również zachowano.
 4. Ustawień użytkownika nie zmieniono. SmartAbilities ma wersję 4.7.10.50,
    SmartCombatCore 4.7.10.51, SmartPetCommander 4.7.10.50. Pozostałe wersje są takie jak w NEXT23.
-5. Po uruchomieniu sprawdź marker `SMART FAMILY NEXT24 — SmartAbilities`.
+5. Po uruchomieniu sprawdź marker `SMART FAMILY NEXT24 - SmartAbilities`.
    W osobnym ZIP-ie walidacyjnym znajduje się plan krótkiej sesji LIVE.
 
 ## Zmiany

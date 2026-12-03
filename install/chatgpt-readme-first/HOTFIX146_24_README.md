@@ -1,4 +1,4 @@
-# HOTFIX146_24 — bliskie 360° + tarcza / słaby punkt
+# HOTFIX146_24 - bliskie 360° + tarcza / słaby punkt
 
 Wydanie oparte na pełnym HOTFIX146_23 z Information Overload PL.
 

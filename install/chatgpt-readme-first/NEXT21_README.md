@@ -1,4 +1,4 @@
-# Smart Family NEXT21 — pełny instalator
+# Smart Family NEXT21 - pełny instalator
 
 Aktywne wydanie: **SMARTFAMILY_NEXT21 / NEXT21_20261121**. To poprawiona produkcja
 sprawdzona na źródłach i w wykonywalnych testach offline. Nie uruchomiono NEXT21 w

@@ -1,4 +1,4 @@
-# NEXT61 — optymalizacja współdzielonych ścieżek
+# NEXT61 - optymalizacja współdzielonych ścieżek
 
 - Core: walidacja skalarów na publikacji, bez ponownej klasyfikacji w prywatnych kopiach dostarczanych odbiorcom; izolacja kopii zachowana.
 - ContextProvider: jeden odczyt zegara na get(), bez ponownego synchronizowania ramki w zagnieżdżonym odczycie gracza; sprawdzenia jednostki, invalidacja i odczyty fresh zachowane.

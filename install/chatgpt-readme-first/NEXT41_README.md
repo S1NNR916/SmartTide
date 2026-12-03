@@ -1,4 +1,4 @@
-# NEXT41 — PARTIAL / LIVE_UNVERIFIED
+# NEXT41 - PARTIAL / LIVE_UNVERIFIED
 
 Kandydat do izolowanej walidacji, nie zatwierdzone FULL PRO. Baza NEXT40 zachowana; SmartPuzzleSolver jest jedynym aktywnym solverem. Decode Search i Drill rozliczają odczyt ruchu przed CONFIRM, również przy ręcznej blokadzie. /puzzle40_resume zachowano: wznawia po rozliczeniu, nie powtarza niepewnej intencji. Frequency host pozostaje ręczny. Skaner respektuje oba natywne priorytety i własność tokenu; RGB/alpha/icon wciąż nie są bezpiecznie zrealizowane. BetterInventory: pełniejszy konflikt receipt, jawny status braku dziennika, brak automatycznego czyszczenia niepewnych danych. SmartMortis: spójność obserwacji stacków. Pozostałe ograniczenia i wyniki w oddzielnej walidacji.
 

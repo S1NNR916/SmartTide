@@ -184,6 +184,10 @@ local localization = {
 	debug_enabled_desc = {
 		en = "Print chosen targets, block reasons and tag confirmation to chat. ORDER CONFIRMED = the order's tag actually appeared in the game's tag list (_all_tags); ORDER NOT CONFIRMED = the game rejected/ignored the order call.",
 	},
+	group_dog_desc = {
+		en = "Controls automatic Cyber-Mastiff commands, target distance and leash behavior.",
+		pl = "Ustawienia automatycznych komend dla cybermastifa, zasięgu celów i pilnowania dystansu od gracza.",
+	},
 	group_hound = {
 		en = "Hound / Cyber-Mastiff (Adeptus Arbites)",
 	},

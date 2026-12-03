@@ -1,4 +1,4 @@
-# NEXT39 — kandydat PARTIAL / LIVE_UNVERIFIED
+# NEXT39 - kandydat PARTIAL / LIVE_UNVERIFIED
 
 SmartPuzzleSolver zastępuje AuspexHelper. Bez trybów treningowych, bez własnych widoków zagadek. W mod_load_order występuje wyłącznie nowy właściciel. Stary AuspexHelper.mod jest pasywnym tombstone, bez hooków. Przy aktualizacji nadpisz mod_load_order.txt i plik AuspexHelper.mod; zachowaj kopię ustawień DMF, nie usuwaj zapisów konta. Nie aktywuj starego moda równolegle. Wyłącz SmartPuzzleSolver w menu, jeśli potrzebujesz ręcznej obsługi. Pełny rollback: zamknij grę i przywróć komplet NEXT38, łącznie z load order i starym plikiem .mod. Szczegółowy zakres i regresja w oddzielnej walidacji. Nie jest to zatwierdzone wydanie FULL PRO. Zachowano pozostałe moduły i zasady ekonomii. Nie uruchamiano gry ani rzeczywistych operacji konta.
 

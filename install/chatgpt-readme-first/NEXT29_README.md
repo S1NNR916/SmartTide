@@ -1,4 +1,4 @@
-# NEXT29 — zakres wydania
+# NEXT29 - zakres wydania
 
 ## Dowody
 

@@ -1,4 +1,4 @@
-# NEXT40 — kandydat PARTIAL / LIVE_UNVERIFIED
+# NEXT40 - kandydat PARTIAL / LIVE_UNVERIFIED
 
 SmartPuzzleSolver pozostaje jedynym aktywnym solverem. Polecenie /puzzle40_resume wznawia bieżącą sesję po niejednoznacznym ACK; nie ponawia nierozliczonego wejścia. Bez trybów treningowych, bez własnych widoków zagadek. W mod_load_order występuje wyłącznie nowy właściciel. Stary AuspexHelper.mod jest pasywnym tombstone, bez hooków. Przy aktualizacji nadpisz mod_load_order.txt i plik AuspexHelper.mod; zachowaj kopię ustawień DMF, nie usuwaj zapisów konta. Nie aktywuj starego moda równolegle. Wyłącz SmartPuzzleSolver w menu, jeśli potrzebujesz ręcznej obsługi. Pełny rollback: zamknij grę i przywróć komplet NEXT39, łącznie z load order i pasywnym tombstone. Szczegółowy zakres i regresja w oddzielnej walidacji. Nie jest to zatwierdzone wydanie FULL PRO. Zachowano pozostałe moduły i zasady ekonomii. Nie uruchamiano gry ani rzeczywistych operacji konta.
 

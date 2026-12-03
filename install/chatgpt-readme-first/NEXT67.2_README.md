@@ -1,3 +1,3 @@
-# NEXT67.2 R1 — PARTIAL offline candidate
+# NEXT67.2 R1 - PARTIAL offline candidate
 
 Base NEXT67.1. Preserved NEXT67.1 resource/effect fixes; reject unsupported outcome contexts and inconsistent report identity, invalid forecast geometry and equipment-only bonus; no new runtime Lua files or hook registrations. Unknown required Peril inputs veto only synthetic admissions. Existing SmartOverloads remains vent owner. See validation archive PROJECT_CONTEXT and STATUS.md before installing. LIVE NOT_RUN. LuaJIT status in the validation archive. Client staff outcome attribution remains PARTIAL; no new learning on uncertain reports. Use INSTALL.md; preserve saved settings.

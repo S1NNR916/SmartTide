@@ -1,4 +1,4 @@
-# Smart Family NEXT26 — instalacja i pierwszy start
+# Smart Family NEXT26 - instalacja i pierwszy start
 
 Wydanie z 22 listopada 2026 r. bazuje wyłącznie na produkcyjnym NEXT25.
 Naprawy wynikają z dwóch logów LIVE NEXT25, zapisanych statystyk Information

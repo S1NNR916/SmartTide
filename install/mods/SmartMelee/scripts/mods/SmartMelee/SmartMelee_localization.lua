@@ -3,10 +3,14 @@ return {
     smart_melee_next4_live_diagnostics_desc={
         en="OFF by default. Bounded 48-event local ActionHandler/chain trace and per-event logs. INPUT_ACCEPTED means native admission only, not action start or server damage. Use /smartmelee_next4_live_status to inspect. No gameplay hooks added.",
         pl="Domyslnie OFF. Lokalny bufor 48 zdarzen dla przejsc i zgody ActionHandler. INPUT_ACCEPTED oznacza tylko zgode, nie start ani efekt serwera. Podglad: /smartmelee_next4_live_status. Bez dodatkowych hookow."},
-    smart_melee_trigger23={en="Melee trigger - automatic SmartMelee (OFF by default)",pl="Trigger melee - automatyczny SmartMelee (domyslnie OFF)"},
+    smart_melee_trigger23={en="Automatic melee trigger (on by default)",pl="Automatyczny atak wręcz (domyślnie włączony)"},
     smart_melee_trigger23_desc={en="A verified visible enemy inside the selected native swing volume may request the same combo planner as physical LMB; the crosshair need not be centered. Camera assistance has a separate FOV and speed limit. Defense, RMB, manual special, UI and other owners win. Uses the same learning, charge economy and legal chains. Requires SmartAiming and SmartMelee combo. No movement or ranged fire.",pl="Zywy, widoczny wrog w obszarze wybranego zamachu uruchamia ten sam planer combo co LPM. Celownik nie musi byc centralnie na wrogu. Dociaganie kamery ma osobny limit FOV i predkosci. Obrona, PPM, reczny special, menu i inne moduly maja pierwszenstwo. To samo uczenie, ladunki i legalne combo. Wymaga SmartAiming i opcji combo SmartMelee. Bez chodzenia i strzelania ranged."},
 
     smart_melee_profile14614={en="SmartMelee targeting profile",pl="Profil namierzania SmartMelee"},
+    smart_melee_profile_legit={en="Legit",pl="Legit"},
+    smart_melee_profile_semi_rage={en="Semi Rage",pl="Semi Rage"},
+    smart_melee_profile_rage={en="Rage",pl="Rage"},
+    smart_melee_profile_custom={en="Custom",pl="Własny"},
     smart_melee_rear360_speed14614={en="Off-FOV melee turn speed (deg/s)",pl="Prędkość obrotu melee poza FOV (°/s)"},
     smart_melee_rear360_urgent_speed14614={en="Urgent defense turn speed (deg/s)",pl="Prędkość pilnego obrotu obronnego (°/s)"},
     smart_melee_aim19={en="Cooperative melee aim assistance",pl="Wspomaganie celowania melee"},
@@ -16,10 +20,10 @@ return {
         pl="Gesta horda: porownuje cele w natywnej objetosci ciosu. Delikatnie koryguje kierunek tylko gdy moze trafic wiecej wrogow; inaczej oddaje widok. Elita i boss: precyzja dopiero pod celownikiem. Bez wymuszania ruchu postaci i blokowania obrony."
     },
     smart_melee_aim19_desc={en="Native attack range and selected swing geometry remain mandatory. Manual mouse and defense always win. The rate slider is used without hidden 240 deg/s throttling. Does not issue attacks.",pl="Obowiązuje natywny zasięg i geometria wybranego ataku. Ręczna mysz i obrona mają pierwszeństwo. Suwak prędkości działa bez ukrytego ograniczenia 240°/s. Ta opcja nie rozpoczyna ataków."},
-    smart_melee_profile14614_desc={en="Rage permits valuable off-FOV prealignment. Semi Rage and Legit preserve narrower automatic behavior. No unconditional rear-enemy tracking.",pl="Rage pozwala na wartościowy obrót do celu poza FOV. Semi Rage i Legit mają węższe działanie automatyczne. Sam wróg za plecami nie wymusza obrotu."},
+    smart_melee_profile14614_desc={en="Selecting a preset applies FOV, aim strength and normal turn speed. Semi Rage and Rage can align to an eligible target outside the FOV. Custom restores your saved values. Off-FOV and urgent defense speeds are independent.",pl="Wybór profilu ustawia pole widzenia, siłę korekty i zwykłą prędkość obrotu. Semi Rage i Rage mogą skierować widok na właściwy cel poza polem widzenia. Profil Własny przywraca zapisane wartości. Prędkości obrotu poza polem widzenia i obrotu obronnego ustawia się osobno."},
     smart_melee_rear360_speed14614_desc={en="Rate ceiling for authorized valuable off-FOV melee turns; never a command to spin just because an enemy is behind. Manual mouse and defense override.",pl="Limit szybkości autoryzowanego obrotu melee do wartościowego celu poza FOV; sam wróg z tyłu nie wymusza obrotu. Ręczna mysz i obrona mają pierwszeństwo."},
     smart_melee_rear360_urgent_speed14614_desc={en="Rate ceiling for real urgent defensive turns. Never bypasses SmartDefense or manual input.",pl="Limit szybkości pilnego obrotu przy rzeczywistym zagrożeniu. Nie omija SmartDefense ani sterowania ręcznego."},
-    smart_melee_aim_lmb_only20={en="Melee aim only while physical primary attack is held",pl="Dociaganie melee tylko przy wcisnietym LPM"},
+    smart_melee_aim_lmb_only20={en="Melee aim only during attack intent",pl="Korekta celowania wręcz tylko przy zamiarze ataku"},
     smart_melee_aim_lmb_only20_desc={en="OFF (default): camera may aim while melee is wielded without physical LMB, but never starts attacks. ON: requires physical primary attack OR explicit verified melee-trigger permission. Manual mouse, RMB and defense still win. Native attack range is mandatory.",pl="OFF (domyslnie): kamera moze dociagac z wyposazona bronia melee bez LPM, ale nie rozpoczyna ataku. ON: wymaga fizycznego LPM albo jawnej, sprawdzonej zgody triggera melee. Reczna mysz, PPM i obrona maja pierwszenstwo. Wymagany natywny zasieg ataku."},
     smart_melee_aim_fov19={en="Melee aim FOV (degrees)",pl="Melee: FOV dociagania (stopnie)"},
     smart_melee_aim_speed19={en="Melee aim maximum speed (degrees/second)",pl="Melee: limit predkosci (stopnie/sekunde)"},
@@ -28,8 +32,8 @@ return {
     smart_melee_aim_calibrate19_desc={en="ON by default. Bounded angular-error adaptation; not a proof of attack damage. Never exceeds the speed limit.",pl="Domyslnie ON. Ograniczona adaptacja bledu katowego; nie mierzy obrazen i nie przekracza limitu predkosci."},
 
     smart_melee_global_ttk={
-        en="Global DPS/TTK planner for all melee weapons",
-        pl="Globalny planner DPS/TTK dla wszystkich broni melee",
+        en="Compare supported melee routes by expected damage and time to kill",
+        pl="Porównuj dostępne sekwencje walki wręcz według spodziewanych obrażeń i czasu eliminacji",
     },
     smart_melee_aggressive_v49={en="Smart melee: attack windows",pl="Smart melee: wiecej okien na atak"},
     smart_melee_aggressive_v49_description={

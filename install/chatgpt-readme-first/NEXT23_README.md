@@ -1,4 +1,4 @@
-# Smart Family NEXT23 — instalacja i granice walidacji
+# Smart Family NEXT23 - instalacja i granice walidacji
 
 Wydanie `SMARTFAMILY_NEXT23`, build `NEXT23_20261121`, bazuje bezpośrednio na pełnym produkcyjnym NEXT22. Jest kompletnym modpackiem. SmartDefense i SmartCombatCore mają wersję **4.7.10.50**. SmartMelee pozostaje **4.7.10.88**, SmartAiming **4.7.10.106**; ich kod i poprzednie znaczniki komponentów zachowano celowo.
 

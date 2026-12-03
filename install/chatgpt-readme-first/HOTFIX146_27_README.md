@@ -1,4 +1,4 @@
-# HOTFIX146_27 — wartościowy atak, bez sztucznego locka i agresywnych obrotów
+# HOTFIX146_27 - wartościowy atak, bez sztucznego locka i agresywnych obrotów
 
 Wydanie oparte **wyłącznie** na `HOTFIX146_26_MELEE_TARGET_LOCK_SWEEP_BUDGET_IO_PL_FULL_INSTALL.zip` z zachowaniem pełnego Information Overload 1.1.0 PL.
 
