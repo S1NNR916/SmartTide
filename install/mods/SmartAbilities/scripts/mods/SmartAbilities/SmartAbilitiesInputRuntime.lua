@@ -61,6 +61,7 @@ function M.bind(d)
         -- not permission to turn UNKNOWN into an accepted activation.
         local activation24=P.activation_input24(tx.def,a)
         local commit_fixed24=native_now_next21()
+        local committed_pool, committed_charges, committed_resource
         if activation24 and staged[activation24]==true then
             if tx.def.throwable and bridge_detail24 then bridge_emit146("G_REQUESTED",tx,now) end
             if bridge_detail24 then bridge_emit146("INPUT_REQUESTED",tx,now) end
@@ -75,10 +76,13 @@ function M.bind(d)
                     admitted24=false;why24="native-ability-context-changed48"
                 elseif slot48~="pocketable_ability" and call(ae46,"can_use_ability",slot48)~=true then
                     admitted24=false;why24="native-ability-not-ready48"
-                elseif tx.def.throwable or tx.def.kind=='item_assail'
-                    or finite(a.max_charges) and a.max_charges>0 then
-                    local remaining=call(ae46,"remaining_ability_charges",pool48)
-                    if not finite(remaining) or remaining<1 then
+                else
+                    committed_pool=pool48
+                    committed_charges=call(ae46,"remaining_ability_charges",pool48)
+                    committed_resource=call(ae46,"remaining_ability_resource",pool48)
+                    local needs_charge=tx.def.throwable or tx.def.kind=='item_assail'
+                        or finite(a.max_charges) and a.max_charges>0
+                    if needs_charge and (not finite(committed_charges) or committed_charges<1) then
                         admitted24=false;why24="native-charge-readback46"
                     end
                 end
@@ -230,6 +234,13 @@ function M.bind(d)
             return false
         end
         if native_stamp24 then tx._sa_native_stamp24=native_stamp24 end
+        if committed_pool then
+            -- The plan may wait for camera alignment while native resources
+            -- change. Compare against the pool read at the committed edge.
+            tx.pool=committed_pool
+            tx.charges_before=committed_charges
+            tx.resource_before=committed_resource
+        end
         if shield_release18 then
             tx._sa_shield_release18={fixed=commit_fixed24,context=tx._sa_shield_aim18.context}
         end

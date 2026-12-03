@@ -204,7 +204,7 @@ function M.priority_bonus(plan,s)
     if def.slot=="combat_ability" then
         local waiting=regenerates(a) and math.min(22,age*.4) or 0
         if full_regenerating(a) then
-            waiting=waiting+(max_charges>1 and 18 or 8)
+            waiting=waiting+(max_charges and max_charges>1 and 18 or 8)
         end
         return waiting+M.mortis_priority31(plan,s)
     end

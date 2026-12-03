@@ -2842,8 +2842,9 @@ function M.install(mod, h)
         return release==true,running and setting and setting.uninterruptible==true
     end
     local function resource_spent18(tx,a)
-        return a and (finite(a.charges) and finite(tx.charges_before) and a.charges<tx.charges_before
-            or a.pool==tx.pool and finite(a.resource) and finite(tx.resource_before) and a.resource<tx.resource_before-.01)
+        return a and type(tx.pool)=="string" and a.pool==tx.pool
+            and (finite(a.charges) and finite(tx.charges_before) and a.charges<tx.charges_before
+                or finite(a.resource) and finite(tx.resource_before) and a.resource<tx.resource_before-.01)
     end
     local function syringe_use_observed18(tx,ctx,ws,fixed)
         if tx.def.kind~="item_inject" or ctx.unit~=tx.unit then return false end
