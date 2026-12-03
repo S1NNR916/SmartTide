@@ -395,6 +395,29 @@ function M.install(mod, h)
             return math.max(d1, d2)
         end
     end
+    local veteran_effect_buffs18={
+        volley_fire_stance={"veteran_combat_ability_stance_master", "veteran_combat_ability_stance_master_increased_duration"},
+        veteran_stealth={"veteran_invisibility"},
+    }
+    local function active_cast_buff18(unit,native,def)
+        local tweak=native and native.ability_template_tweak_data
+        local name=tweak and tweak.buff_to_add
+        local veteran=def.class=="veteran" and native and veteran_effect_buffs18[native.ability_group]
+        if type(name)~="string" and not veteran then return false end
+        local buff=ext(unit,"buff_system")
+        if type(name)=="string" and call(buff,"has_buff_using_buff_template",name)==true then return true end
+        -- The Veteran action and its on_combat_ability proc apply these buffs
+        -- outside buff_to_add. The ability component alone misses their lifetime.
+        if veteran then
+            for _,effect in ipairs(veteran) do
+                if call(buff,"has_buff_using_buff_template",effect)==true then
+                    return true,call(buff,"buff_start_time",effect)
+                end
+            end
+        end
+        return false
+    end
+
     local function abilities(ctx)
         local ae = ext(ctx.unit, "ability_system")
         local equipped = call(ae, "equipped_abilities")
@@ -430,9 +453,7 @@ function M.install(mod, h)
                     and not d.weapon
                     and d.kind~="item_quick" and d.kind~="quick_flash"
                 local native_action24=needs_native_action24 and comp(ctx.unit,slot.."_action") or nil
-                local buff_name = native and native.ability_template_tweak_data and native.ability_template_tweak_data.buff_to_add
-                local cast_buff=type(buff_name)=="string"
-                    and call(ext(ctx.unit,"buff_system"),"has_buff_using_buff_template",buff_name)==true
+                local cast_buff,buff_started=active_cast_buff18(ctx.unit,native,d)
                 if cast_buff then
                     active = true -- Native shield / stance still running after the cast animation.
                 end
@@ -464,6 +485,7 @@ function M.install(mod, h)
                     action_end24 = native_action24 and native_component_field(native_action24,"end_t"),
                     action_scale24 = native_action24 and native_component_field(native_action24,"time_scale"),
                     cast_buff18 = cast_buff,
+                    cast_buff_started18 = buff_started,
                     ready = type(pool)=="string" and call(ae, "can_use_ability", slot) == true,
                     charges = resource52("remaining_ability_charges", pool),
                     max_charges = resource52("max_ability_charges", pool),
@@ -2685,8 +2707,10 @@ function M.install(mod, h)
                     and a.action_start24+action.total_time/a.action_scale24
             terminal=finite(ends) and a.action_end24+.000001>=ends
         end
-        local applied=started and changed and action.kind=="stance_change"
-            and action.consume_usage_cost_at_start==true and a.cast_buff18==true
+        local applied=started and changed and action.consume_usage_cost_at_start==true and a.cast_buff18==true
+            and (action.kind=="stance_change" or action.kind=="veteran_combat_ability"
+                and finite(a.cast_buff_started18) and a.cast_buff_started18>=a.action_start24-.000001
+                and a.cast_buff_started18<=fixed_t+.000001)
         return started, terminal, applied
     end
     local function quick_native_started24(tx,ws,fixed_t)
