@@ -451,6 +451,12 @@ function M.urgent_last_rock14614(def,e,s)
     return type(def)=="table" and def.kind=="rock" and urgent_sniper(e,s)
 end
 
+function M.replenishing_rock_target(def,e,ability)
+    return def.kind=="rock" and usable(e) and not e.controlled and e.distance>=3 and e.distance<=45
+        and (e.sniper or e.disabler or e.reaper)
+        and Resource142 and Resource142.replenishes_after_use(ability,8)
+end
+
 local function spend_final_precision(def,e,group,s)
     if urgent_sniper(e,s) or e.special and s.ally_danger and (group and group.high>=2) then return true end
     return def.kind=="item_missile" and (e.monster and boss_open(e)
@@ -1418,7 +1424,10 @@ local function candidate(s, id, a, def, opts)
                     or M.boss_grenade_worthy66(def,group,e,s)
                 local emergency_worthy=rescue and M.emergency58_policy
                     and M.emergency58_policy.worthy_impact(def.kind,em,group,e.distance)
-                worthy=worthy or emergency_worthy
+                local last=num(a.charges,0)<=1
+                local replaceable_rock=last and opts.smart_ability_reserve_last~=false
+                    and M.replenishing_rock_target(def,e,a)
+                worthy=worthy or emergency_worthy or replaceable_rock
                 if (worthy or long_bomb) and (group.unstaggered >= 1 or long_sniper) then
                     -- Last charge still has a cost; use it for a verified crisis,
                     -- including a boss with additional live combatants.
@@ -1432,13 +1441,13 @@ local function candidate(s, id, a, def, opts)
                         -- Single confirmed native sniper threat is worth the
                         -- last Rock; unknown/passive/stale snipers are not.
                         or M.urgent_last_rock14614(def,e,s)
-                    local last = num(a.charges, 0) <= 1
-                    -- Spend the final grenade ONLY for a verified live penance
-                    -- opportunity (or a crisis). No blanket reserve disable.
+                    -- A final charge normally needs a crisis or an exact
+                    -- penance opportunity. A nearly replenished Rock is a
+                    -- bounded exception for direct contact with a specialist.
                     local penance_opportunity = penance_focus and
                         (penance_frag or penance_arc or penance_flash or long_bomb or long_sniper)
                     if not (opts.smart_ability_reserve_last ~= false and last and not crisis
-                        and not penance_opportunity) then
+                        and not penance_opportunity and not replaceable_rock) then
                         -- The pending penance wins over marginal ordinary
                         -- area damage, but a confirmed crisis still wins too.
                         local bonus = (penance_frag and 80 or 0) +
@@ -1455,6 +1464,7 @@ local function candidate(s, id, a, def, opts)
                                 penance_arc = penance_arc, penance_flash = penance_flash,
                                 emergency58=emergency_worthy==true,
                                 strategy = long_bomb and "airburst" or long_sniper and "sniper_40m"
+                                    or replaceable_rock and not crisis and not penance_opportunity and "replenishing_rock"
                                     or emergency_worthy and "emergency_near" or nil}
                         end
                     end

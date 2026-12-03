@@ -1240,6 +1240,8 @@ function M.install(mod, h)
     local function projectile(ctx, s, tx, ws, pw, current, virtual_rotation, placement, elapsed)
         if not AP or not WT then return false end
         local target=target_present(s,tx.target)
+        local replenishing_rock=tx.strategy=="replenishing_rock"
+        if replenishing_rock and not P.replenishing_rock_target(tx.def,target,s.abilities[tx.id]) then return false end
         local retry=tx._sa_grenade_continuation18
         local anchor=placement or (current and retry and retry.placement)
             or target or current and grenade_continuation_anchor18(tx,ws,native_now_next21())
@@ -1346,6 +1348,7 @@ function M.install(mod, h)
                         return false
                     end
                 end
+                if replenishing_rock then return false end
                 if hit.normal.z < 0.9 then return false end
                 -- An overhand grenade uses native ~20 m/s launch speed; the
                 -- old short-throw bounce gate (12 m/s) rejected virtually
