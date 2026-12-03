@@ -466,7 +466,9 @@ return function(shared)
         local previous=mod._trigger49_cached_profile
         local uncertain=previous and previous.mode and
             (previous.mode.configuration_unobserved146 or previous.mode.family=='unknown')
-        if mod._trigger49_key~=key or uncertain or _now()>=(mod._trigger49_profile_t or 0) then
+        if mod._trigger49_profile_unit~=unit or mod._trigger49_key~=key
+            or uncertain or _now()>=(mod._trigger49_profile_t or 0) then
+            mod._trigger49_profile_unit=unit
             mod._trigger49_key=key;mod._trigger49_profile_t=_now()+0.05
             mod._trigger49_cached_profile=_weapon_aim_profile(unit)
         end
@@ -715,6 +717,8 @@ return function(shared)
         end,
     })
     function mod._trigger49_stop()
+        mod._trigger49_profile_unit=nil;mod._trigger49_cached_profile=nil
+        mod._trigger49_key=nil;mod._trigger49_profile_t=nil
         if not mod._trigger49 then return end
         mod._trigger49:cancel("lifecycle",function(handler)
             local service=_input_service()

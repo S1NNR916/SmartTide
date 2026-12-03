@@ -133,6 +133,15 @@ function M.new(shared, cache_value)
         mod:info('SMARTSTAFF121 event=%s staff=%s reason=%s peril=%s detail=%s',
             event,tostring(s and s.name or '-'),tostring(why),tostring(peril),tostring(detail or '-'))
     end
+    local function clear_equipment_context()
+        self.current_inferno_weapon_ext=nil;self.current_inferno_weapon_cap=nil
+        self.handler25=nil;self.native_handler25=nil
+        self.soul_unit_cache=setmetatable({},{__mode='k'})
+        self.spread_recent=setmetatable({},{__mode='k'})
+        self.spread_last_ack=self.primary_ack
+        self.hybrid_target=nil;self.hybrid_ack_unit=nil
+        self.hybrid_ack_at=nil;self.hybrid_ack_generation=nil
+    end
     local function reset(keep_cooldown)
         self.owner=false;self.manual=false;self.fired=false
         self.last_native_plan28=nil
@@ -164,6 +173,7 @@ function M.new(shared, cache_value)
         end
         self.charge_target=nil;self.charge_lost_since=nil
         if not keep_cooldown then
+            clear_equipment_context()
             self.next_at=0;self.primary_next_at=0;self.cool_exit_until=0;self.weave_next=0
         end
     end
@@ -1661,9 +1671,17 @@ function M.new(shared, cache_value)
         if unresolved48 then
             local start48=NativeFields146.read_field146(wa,'start_t')
             if not manual_rmb and unresolved48.action==action and unresolved48.start==start48 then
-                return true
+                if not unresolved48.secondary_retry_at then return true end
+                if t<unresolved48.secondary_retry_at then
+                    -- A charge that never started owns no release. It can
+                    -- cool down while a separately admitted primary proceeds.
+                    secondary_enabled=false
+                else
+                    self.unconfirmed48=nil
+                end
+            else
+                self.unconfirmed48=nil
             end
-            self.unconfirmed48=nil
         end
         local channel_owner=in_firing and s.stream and self.owner and not manual_rmb
         local charged_owner=(in_charge or channel_owner) and self.owner and not manual_rmb
@@ -1803,9 +1821,10 @@ function M.new(shared, cache_value)
                 string.format('age=%.3f action=%s target=%s',math.max(0,age),
                     tostring(action),tostring(same_target==true)))
             reset(true)
-            self.unconfirmed48={action=action,start=NativeFields146.read_field146(wa,'start_t')}
+            self.unconfirmed48={action=action,start=NativeFields146.read_field146(wa,'start_t'),
+                secondary_retry_at=t+.75}
             self.next_at=t+0.24
-            return true -- no new request until the native action identity changes
+            return true -- let the native input settle before a different request
         end
         if self.cool_goal and auto_enabled and not manual_rmb then
             -- A new urgent target permits an early exit from the long vent,
@@ -2420,10 +2439,7 @@ function M.new(shared, cache_value)
         cancel_cooling()
         if self.owner then self.interrupted=self.interrupted+1 end
         reset(true)
-        self.spread_recent=setmetatable({},{__mode='k'})
-        self.spread_last_ack=self.primary_ack
-        self.hybrid_target=nil;self.hybrid_ack_unit=nil
-        self.hybrid_ack_at=nil;self.hybrid_ack_generation=nil
+        clear_equipment_context()
     end
 
     function self:summary(reason)

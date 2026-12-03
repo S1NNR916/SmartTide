@@ -168,10 +168,16 @@ return function(shared)
         -- every remaining shot is special. Full native load time is charged.
         local special_hits=1+math.max(0,math.ceil((v.hp-v.special)/v.normal-1e-9))
         local gain=(normal_hits-special_hits)*v.interval-v.load_time
+        local reason="native-one-special-shell-time-gain"
+        if finite_positive(v.burn) and finite_positive(v.burn_delay) then
+            local followups=math.max(0,math.ceil((v.hp-v.special-v.burn)/v.normal-1e-9))
+            local burn_gain=(normal_hits-1)*v.interval-v.load_time-math.max(v.burn_delay,followups*v.interval)
+            if burn_gain>gain then gain=burn_gain;reason="native-burn-shell-estimated-time-gain" end
+        end
         if gain<=0 then mod._sd_bump("shotgun_special_skip_low_value");return nil end
         return {unit=hint.unit,action_name=action_name,template=ws.template.name,
             normal_hits=normal_hits,normal_damage=v.normal,target_health=v.hp,
-            reason="native-one-special-shell-time-gain",gain137=gain}
+            reason=reason,gain137=gain}
     end
 
     function mod._sd_request_shotgun_special(ctx, ws, t)

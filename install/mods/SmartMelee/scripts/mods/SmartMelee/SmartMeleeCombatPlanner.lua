@@ -579,6 +579,13 @@ return function(shared)
         local timing21=mod._sms.action_timing
         ctx.runtime_special_active_age21=timing21 and timing21.fixed_since21
             and timing21.fixed_since21(ws,ctx.runtime_special_active_start_t,now,ws.clock_generation) or nil
+        local tweak=ws.template.weapon_special_tweak_data
+        local duration=tweak and tweak.active_duration
+        if ctx.special_contact_activations and type(duration)=="number" and duration>0 and duration<math.huge
+            and type(ctx.runtime_special_active_age21)=="number" then
+            ctx.special_contact_duration=duration
+            ctx.special_contact_expiry=math.max(0,duration-ctx.runtime_special_active_age21)
+        end
         local root_settings = actions[action_name]
         ctx.special_lane_committed = type(root_settings) == "table"
             and (root_settings.activate_special_during_windup == true

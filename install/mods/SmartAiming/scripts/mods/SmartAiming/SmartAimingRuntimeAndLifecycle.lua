@@ -1038,6 +1038,30 @@ return function(shared)
     local function positive137(n)
         return type(n)=='number' and n==n and n>0 and n<math.huge
     end
+    local function special_burn_tick(target,breed,ctx,ws,shell,impact,coverage)
+        if impact.buff_to_add~='flamer_assault' or not positive137(coverage)
+            or not positive137(impact.stacks_per_pellet) or not positive137(impact.max_stack_per_attack)
+            or not positive137(impact.max_stacks) then return end
+        local extension=ScriptUnit.has_extension(target.unit,'buff_system')
+        if not extension or type(extension.current_stacks)~='function'
+            or extension:current_stacks(impact.buff_to_add)~=0 then return end
+        local armor=_armor_type(target.unit,breed,nil,'buff')
+        local minimum=shell.min_num_hits and shell.min_num_hits[armor]
+        if not positive137(minimum) then return end
+        -- The native pellet floor applies after contact. Count one estimated
+        -- tick at the first possible stack removal, excluding existing burns.
+        local stacks=math.min(impact.max_stacks,impact.max_stack_per_attack,
+            math.floor(minimum*impact.stacks_per_pellet+.5))
+        if stacks<2 then return end
+        local profiles=require('scripts/settings/damage/damage_profile_templates')
+        if not profiles.burning then return end
+        local fraction=(stacks-1)/31
+        local power=fraction*fraction*(3-2*fraction)*500
+        local damage=_estimate_noncrit_damage(ctx.unit,target.unit,breed,
+            {hit_zone='torso',native_nil_zone28=true,armor_type=armor,damage_profile=profiles.burning},
+            {template_name=ws.template_name,attack_type='buff',damage_action={power_level=power,damage_type='burning'}})
+        if positive137(damage) then return damage,.8 end
+    end
     local function cleaving_value18(target,ctx,ws,action,effective,normal_shell,shell,now)
         local scene=mod._shotgun_scene18
         local impact=shell.damage.impact
@@ -1150,10 +1174,11 @@ return function(shared)
         end
         if not positive137(special) then return nil end
         local normal_group,special_group=cleaving_value18(target,ctx,ws,action,effective,cfg.shotshell,shell,now)
+        local burn,delay=special_burn_tick(target,breed,ctx,ws,shell,impact,candidate.shell_coverage)
         local value={source_at=target.normal_at135,loader=loader,hp=hp,normal=normal,special=special,
             interval=math.min(target.normal_shot_interval137,chain/fire_scale),load_time=loader.total_time/scale,
             at137=now,scale137=scale,fire_scale137=fire_scale,shell=shell,
-            normal_group=normal_group,special_group=special_group}
+            normal_group=normal_group,special_group=special_group,burn=burn,burn_delay=delay}
         target.special_value137=value
         return value
     end

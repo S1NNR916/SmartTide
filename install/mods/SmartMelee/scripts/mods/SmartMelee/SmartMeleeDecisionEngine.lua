@@ -818,7 +818,7 @@ function Engine.choose(actions, root, ctx, api)
     time_scale=max(.1,time_scale)
     local beam={{node=root,powered=root_powered,elapsed=0,control=0,
         damage={},path={},exact=0,score=-math.huge,prev_hit_delay=0,
-        special_contacts=ctx.special_contact_activations}}
+        special_contacts=ctx.special_contact_activations,special_expiry=ctx.special_contact_expiry}}
     local best=nil
     local considered19={}
     local expanded=0
@@ -978,6 +978,7 @@ function Engine.choose(actions, root, ctx, api)
                         if earliest<=3 and state.elapsed+earliest<=horizon+0.001 then
                         local powered=edge._sms_forces_special_active==true
                             or state.powered and (state.special_contacts==nil or state.special_contacts>0)
+                                and (not state.special_expiry or state.elapsed+earliest<state.special_expiry)
                         -- The same attack at 500 HP and at residual 50 HP
                         -- has different effective-damage/TTK breakpoints.
                         local key
@@ -1051,9 +1052,13 @@ function Engine.choose(actions, root, ctx, api)
                                 api.safe(edge,action,pred.features,ctx,state.elapsed,pred,end_t) then
                                 expanded=expanded+1
                                 local contacts=state.special_contacts
-                                if contacts and action.kind=="sweep" then contacts=max(0,contacts-1) end
+                                local expiry=state.special_expiry
+                                if powered and contacts and action.kind=="sweep" then
+                                    contacts=max(0,contacts-1)
+                                    if ctx.special_contact_duration then expiry=end_t+ctx.special_contact_duration end
+                                end
                                 local next_state={node=edge.action_name,elapsed=end_t,
-                                    special_contacts=contacts,
+                                    special_contacts=contacts,special_expiry=expiry,
                                     powered=state.powered and (contacts~=nil and contacts>0
                                         or contacts==nil and (ctx.persistent_mode_after_action18
                                         and ctx.persistent_mode_after_action18(action,pred.features.special_variant)

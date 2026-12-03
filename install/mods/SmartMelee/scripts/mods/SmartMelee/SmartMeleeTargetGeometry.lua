@@ -125,11 +125,12 @@ return function(shared)
                 and finite22(item.distance) and item.distance>0 and not item.hard_wall
                 and item.structural_los~='HARD_BLOCKED' then
                 local geometries,preferred={},nil
+                local committed_name=owned and lock.target19==unit and lock.edge.action_name
                 for j=1,#probe.actions do
                     local p=probe.actions[j]
                     -- Once A exists, B cannot enter this target's first-root
                     -- action map. Avoid paying for unused yaw samples.
-                    local allow_turn=not (preferred and preferred.class=='A')
+                    local allow_turn=p.action_name==committed_name or not (preferred and preferred.class=='A')
                     local class,reason,yaw=aim.smartmelee_geometry_next22(ctx.unit,item,p.action,ws.template,pos,fwd,allow_turn)
                     if class=='A' or class=='B' then
                         yaw=finite22(yaw) and yaw or 0
@@ -149,14 +150,16 @@ return function(shared)
                     -- the first-root planner and recreate the single-hint trap.
                     -- B remains available only when this target has no A move.
                     if preferred.class=='A' then
-                        for name,g in pairs(geometries) do if g.class~='A' then geometries[name]=nil end end
+                        for name,g in pairs(geometries) do
+                            if g.class~='A' and name~=committed_name then geometries[name]=nil end
+                        end
                     end
                     local candidate={item=item,geometry=preferred,geometries=geometries,value=preferred.value}
                     if better(candidate,best) then best=candidate end
                     if previous and previous.unit==unit then retained=candidate end
-                    if owned and lock.target19==unit then
-                        local committed=geometries[lock.edge.action_name]
-                        if committed and committed.class=='A' then charged=candidate end
+                    local committed=committed_name and geometries[committed_name]
+                    if committed then
+                        charged={item=item,geometry=committed,geometries=geometries,value=committed.value}
                     end
                 end
             end
