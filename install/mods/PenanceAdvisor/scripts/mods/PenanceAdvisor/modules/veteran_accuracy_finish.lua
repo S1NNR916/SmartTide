@@ -127,23 +127,6 @@ local function ammo_state(player)
         player_unit = unit, action = action, context = action and action.action_context_id,
         weapon = action and action.template_name}
 end
-local function action_ready(player)
-    if not ScriptUnit or type(ScriptUnit.has_extension) ~= "function" then return false end
-    local ok, ext = pcall(ScriptUnit.has_extension, player.player_unit, "unit_data_system")
-    if not ok or not ext then return false end
-    local movement = safe_call(ext, "read_component", "character_state")
-    local action = safe_call(ext, "read_component", "weapon_action")
-    if not movement or not action then return false end
-    local state = movement.state_name
-    if state ~= "walking" and state ~= "sprinting" and
-        state ~= "dodging" and state ~= "sliding" then return false end
-    local action_name = tostring(action.current_action_name or "")
-    if action_name:find("reload", 1, true) or action_name:find("wield", 1, true) or
-        action_name:find("vent", 1, true) or action_name:find("melee", 1, true) then
-        return false
-    end
-    return true
-end
 local function stat_snapshot(player)
     local stats = Managers and Managers.stats
     if not stats or type(stats.read_user_stat) ~= "function" then return nil end
@@ -260,61 +243,6 @@ local function private_notice(projection, remaining)
     -- mod:echo is only local client chat; NEVER send through the player chat API.
     mod:echo(msg)
 end
-local function waiting_finished(snapshot, ammo, current_time)
-    local pending = run.waiting
-    if not pending then return false end
-    if pending.kind == "shoot" then
-        if not pending.issued then return true end
-        if not pending.released then return true end
-        if snapshot.fired > pending.fired or ammo.total < pending.ammo then
-            run.waiting = nil
-            return false
-        end
-        if current_time - pending.started > MAX_UNCONFIRMED then
-            run.waiting = nil
-            run.stopped = true -- never inject an unconfirmed second shot
-            return true
-        end
-        return true
-    end
-    if pending.kind == "reload" then
-        if not pending.issued then return true end
-        if ammo.clip > pending.clip then
-            run.waiting = nil
-            return false
-        end
-        if current_time - pending.started > MAX_RELOAD_TIME then
-            run.waiting = nil
-            run.stopped = true
-        end
-        return true
-    end
-    run.waiting = nil
-    return false
-end
-
-local function smart_aiming_is_busy()
-    if type(get_mod) ~= "function" then return false end
-    local sd = get_mod("SmartCombatCore")
-    if sd and sd._active ~= false and (
-        sd._sa_tx or sd._sa_restore or sd._dodge_request or sd._slide_request or
-        sd._parry_request or elapsed_now() < (tonumber(sd._block_hold_until) or 0) or
-        elapsed_now() < (tonumber(sd._input_veto_until) or 0)) then return true end
-    local smart = get_mod("SmartAiming")
-    if not smart then return false end
-    local pending = smart._trigger49 and smart._trigger49.pending
-    if smart._fire_ticket ~= nil or (pending ~= nil and pending ~= false) then return true end
-    local target = smart._target
-    if target and target.unit and not target.objective then
-        -- If SmartAiming's own auto-fire is enabled, it owns that enemy. If
-        -- auto-fire is OFF, our single-shot finalizer may fire at the player-
-        -- facing target, within the same conservative miss budget. No snap.
-        local ok, on = pcall(smart.get, smart, "auto_fire")
-        if ok and on == true then return true end
-    end
-    return false
-end
-
 function API.arm_finale()
     local player, cid = ready_context()
     if not player then return end
@@ -469,31 +397,6 @@ function API.update(dt)
     end
 end
 
-local function check_local_input(service, action)
-    if not service then return false end
-    local rule = service._actions and service._actions[action]
-    if rule then
-        local ok, pressed = pcall(function()
-            if rule.filter then return rule.eval_func(rule.eval_obj, rule.eval_param) end
-            local result = rule.default_func()
-            local meta = InputService and InputService.ACTION_TYPES and InputService.ACTION_TYPES[rule.type]
-            local combine = meta and meta.combine_func
-            if combine and rule.callbacks then
-                for _, callback in ipairs(rule.callbacks) do result = combine(result, callback()) end
-            end
-            return result
-        end)
-        if ok and pressed ~= nil then return pressed == true end
-    end
-    return false
-end
-local MANUAL_INPUTS = {
-    "action_one_pressed", "action_one_hold", "action_two_pressed", "action_two_hold",
-    "interact_pressed", "interact_hold", "weapon_reload_pressed",
-    "combat_ability_pressed", "combat_ability_hold", "grenade_ability_pressed",
-    "wield_1", "wield_2", "wield_3", "wield_4", "wield_5",
-    "sprint_pressed", "weapon_extra_pressed",
-}
 function API.on_parse_input()
     return -- intentionally inactive in full-combat default mode
 end

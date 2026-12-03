@@ -115,7 +115,7 @@ function M.new(shared, cache_value)
         hybrid_ack_at=nil,hybrid_ack_generation=nil,stream_extensions=0,
         spread_last_ack=0,spread_hints=0,spread_target_switches=0,
         spread_native_starts=0,spread_candidates=nil,spread_candidate_at=0,
-        spread_last_action_unit=nil,spread_recent=setmetatable({},{__mode='k'}),
+        spread_recent=setmetatable({},{__mode='k'}),
         soul_reads=0,soul_cache_hits=0,soul_unknown=0}
     self.handler25=nil;self.native_handler25=nil
     self.last_main25=nil;self.last_fixed25=nil
@@ -1491,7 +1491,6 @@ function M.new(shared, cache_value)
                 self.primary_streak=math.min(6,self.primary_streak+1)
                 self.secondary_streak=0
                 if s.name=='inferno' and self.primary_pending_unit then
-                    self.spread_last_action_unit=self.primary_pending_unit
                     self.spread_recent[self.primary_pending_unit]=t
                     self.spread_native_starts=self.spread_native_starts+1
                     if self.hybrid_target==self.primary_pending_unit then

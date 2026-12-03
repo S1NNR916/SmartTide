@@ -2073,15 +2073,6 @@ function M.install(mod, h)
         return PV.angle_gap(from_yaw,yaw) <= limit
             and math.abs(from_pitch-pitch) <= max_pitch
     end
-    local function boss_shield_invulnerable95(unit)
-        if not unit then return false end
-        local tough=ext(unit,"toughness_system")
-        if tough and type(tough.is_invulnerable)=="function" then
-            local ok,blocked=pcall(tough.is_invulnerable,tough)
-            if ok and blocked==true then return true end
-        end
-        return false
-    end
     local function claw_preflight(ctx, s, plan, pw)
         local e = plan and target_present(s, plan.target)
         local eye, _, rotation = h.camera(ctx)

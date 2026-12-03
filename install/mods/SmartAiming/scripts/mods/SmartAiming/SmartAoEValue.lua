@@ -162,7 +162,6 @@ function M.xyz(point,out)
     end
     return nil
 end
-local function length(x,y,z) return sqrt(x*x+y*y+z*z) end
 local function weight(item)
     local base=1
     if item.elite then base=base+2 end

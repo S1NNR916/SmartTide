@@ -263,25 +263,6 @@ return function(shared)
         return score, dist, name
     end
 
-    -- Keep a genuinely acquired native skull target after the 4s owner-memory TTL
-    -- only while the actual pet is still targeting it AND has a clear shot.
-    local function _skull_native_target_visible(ctx, target)
-        local pet = ctx.companion
-        if not pet or not ALIVE[pet] then return false end
-        local native_id = _skull_go_field(pet, "target_unit_id")
-        if not native_id or native_id == NetworkConstants.invalid_game_object_id then return false end
-        local ok, target_id = pcall(function()
-            return Managers.state.unit_spawner:game_object_id(target)
-        end)
-        if not ok or target_id ~= native_id then return false end
-        local from = mod._unit_root_position(pet)
-        local point = mod._unit_root_position(target)
-        if not from or not point then return false end
-        local to = point + Vector3(0, 0, 1.3)
-        return _seen_geometry_blocked(from, to) == false
-            and not _wall_blocked(from, to, target)
-    end
-
     -- HOTFIX17: preserve the newer awake-Daemonhost/rescue-aware score installed by TargetSelection.
     function _mission_name()
     	return Managers.state.mission:mission_name()

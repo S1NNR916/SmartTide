@@ -149,12 +149,6 @@ function API.objectives(runtime, archetype, app, weapon_items, available_items)
     local list, stats = {}, { class_penances = 0, mapped = 0, unmapped = 0,
         weapon_penances = 0, generic_setup_penances = 0, unknown_setup_penances = 0 }
     if type(runtime) ~= "table" or not app then return list, stats end
-    local usable = app.compute_class_usable_weapons and app.compute_class_usable_weapons(runtime, archetype) or {}
-    local owned = {}
-    for _, item in pairs(available_items or weapon_items or {}) do
-        local wp = pattern(item)
-        if wp then owned[wp] = true end
-    end
     local default_blitz_by_id = {
         veteran_2_unbounced_grenade_kills = {
             archetype = "veteran", excluded = {"veteran_krak_grenade", "veteran_smoke_grenade"},
