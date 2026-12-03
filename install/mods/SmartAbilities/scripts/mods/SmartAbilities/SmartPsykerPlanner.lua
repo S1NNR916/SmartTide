@@ -53,11 +53,13 @@ function M.build(c)
     if not c or type(c.stats)~='table' or not c.templates then return nil end
     local model={source='native-runtime',stats=c.stats,damage=c.damage,
         chain_los=c.chain_los,health=c.health,chain=c.chain,
+        peril_state=c.peril_state,assail_cleave=c.assail_cleave,
         current_action_name=c.current_action_name,charge_level=c.charge_level}
     local knives=c.templates.psyker_throwing_knives
     for _,mode in ipairs(ASSAIL_MODES) do
         local aimed=mode=='assail_aimed'
-        local a=knives and knives.actions and knives.actions[aimed and 'action_rapid_zoomed' or 'action_rapid_left']
+        local actions=knives and knives.actions
+        local a=actions and actions[aimed and 'action_rapid_zoomed' or 'action_rapid_right']
         if a then
             local p=a.projectile_template
             if type(a.projectile_template_func)=='function' then
@@ -71,13 +73,28 @@ function M.build(c)
             local range=precision and precision.max_range
             local link=a.allowed_chain_actions and a.allowed_chain_actions[aimed and 'zoom_shoot' or 'shoot']
             local cadence=link and link.chain_time or a.total_time
-            if p and p.damage and p.damage.impact and finite(cost) and finite(cadence) then
+            local other=not aimed and actions.action_rapid_left
+            local next_link=other and other.allowed_chain_actions and other.allowed_chain_actions.shoot
+            if next_link and finite(next_link.chain_time) then
+                cadence=math.max(cadence,next_link.chain_time)
+            end
+            local zoom=aimed and actions.action_zoom
+            local zoom_link=zoom and zoom.allowed_chain_actions.zoom_shoot
+            local flight=p and p.locomotion_template
+            local guidance=flight and flight.integrator_parameters.true_flight_template
+            local speed=flight and flight.spawn_projectile_parameters.initial_speed
+            if p and p.damage and p.damage.impact and finite(cost) and finite(cadence) and cadence>0 then
+                local action_scale=scale(a,c.stats,c.weapon)
                 model[mode]={action=a,profile=p.damage.impact.damage_profile,
                     damage_type=p.damage.impact.damage_type or 'warp',projectile=p,
-                    cost=cost,cadence=cadence/scale(a,c.stats,c.weapon),
-                    startup=(a.fire_time or .25)/scale(a,c.stats,c.weapon),
+                    cost=cost,cadence=cadence/action_scale,
+                    startup=(a.fire_time or .25)/action_scale,
+                    equip=actions.action_wield.total_time or 0,
+                    zoom=zoom_link and zoom_link.chain_time/scale(zoom,c.stats,c.weapon) or 0,
+                    recovery=a.total_time/action_scale,
+                    speed=speed,search_radius=guidance and guidance.broadphase_radius,
                     range=finite(range) and range or (aimed and 40 or 22),
-                    homing=a.track_towards_target==true,charge_cost=1}
+                    min_range=precision and precision.min_range or 1}
             end
         end
     end
@@ -142,34 +159,86 @@ local function damage(model,mode,e)
     if not ok then model.last_damage_error=tostring(d):sub(1,180) end
     return ok and finite(d) and d>0 and d or nil
 end
-function M.assail(s,strategy,preferred,last_shard)
+function M.assail_capacity(s,mode,pool)
+    if not mode or not pool or not finite(pool.charges) or not finite(s.peril)
+        or s.peril<0 or s.peril>=1 or s.psyker.peril_state=='exploding' then return 0 end
+    -- Native WarpCharge may enter the final pre-overload state at the cap.
+    -- Budget the live effective cost and leave room below the cap even with
+    -- temporary overload protection. A fresh dispatch re-reads both values.
+    if mode.cost==0 then return math.floor(pool.charges) end
+    return math.max(0,math.min(math.floor(pool.charges),math.floor((1-1e-6-s.peril)/mode.cost)))
+end
+local function assail_secondary(s,model,mode,first)
+    if not model.assail_cleave or not finite(mode.search_radius) or not model.chain_los
+        or not model.assail_cleave(mode,first) then return nil end
+    local radius_sq=mode.search_radius*mode.search_radius
+    local best,best_distance
+    for _,other in ipairs(s.enemies or {}) do
+        if other.unit~=first.unit and legal(other,s) and not other.controlled
+            and finite(other.x) and finite(other.y) and finite(other.z) then
+            local dx,dy,dz=other.x-first.x,other.y-first.y,other.z-first.z
+            local squared=dx*dx+dy*dy+dz*dz
+            if squared<=radius_sq and (not best_distance or squared<best_distance) then
+                best,best_distance=other,squared
+            end
+        end
+    end
+    -- Price one credible retarget conservatively, without counting every
+    -- enemy in the native search radius or promising a second collision.
+    if best and model.chain_los(first,best) then return best end
+end
+function M.assail(s,strategy,preferred,last_shard,following)
     local model=s and s.psyker
     local mode=model and model[strategy]
     local pool=s and s.abilities and s.abilities.psyker_throwing_knives
-    if not mode or not pool or not finite(pool.charges) or pool.charges<1
-        or not finite(s.peril) or s.peril+mode.cost>.90 then return nil end
+    local available=M.assail_capacity(s,mode,pool)
+    if available<1 or type(s.tti)~='number' then return nil end
+    local equipped=s.weapon_slot=='slot_grenade_ability'
+    local startup=mode.startup+(equipped and 0 or mode.equip or 0)
+        +(following and 0 or mode.zoom or 0)
+    local window=math.min(5,s.tti-.18)
+    if startup>window then return nil end
+    local possible=math.min(available,1+math.floor((window-startup)/mode.cadence))
     local best,score,detail
+    local secondary_checks=0
     for _,e in ipairs(s.enemies or {}) do
-        if legal(e,s) and e.distance>=2.8 and e.distance<=math.min(48,mode.range)
+        if legal(e,s) and not e.controlled and finite(e.distance)
+            and e.distance>=math.max(2.8,mode.min_range or 1) and e.distance<=mode.range
             and (preferred==nil or preferred==e.unit) then
             local d=damage(model,mode,e)
             local hp=e.health
             if d and finite(hp) and hp>0 then
                 local needed=math.ceil(hp/d-1e-9)
-                local can_spend_last=not last_shard or (needed==1 and not e.controlled
-                    and (e.special or e.sniper) and mode.startup+.35<s.tti)
-                local possible=math.min(pool.charges,math.floor((.90-s.peril)/math.max(.000001,mode.cost)))
-                if mode.cost==0 then possible=pool.charges end
-                -- Finite resources and useful damage per shard dominate static enemy rank.
+                local first_value=math.min(1,d/hp)
+                local priority=e.special or e.sniper or (e.elite and e.ranged)
+                local secondary,secondary_value
+                if first_value>=.35 and secondary_checks<8 and finite(e.x) and finite(e.y) and finite(e.z) then
+                    secondary_checks=secondary_checks+1
+                    secondary=assail_secondary(s,model,mode,e)
+                    local follow=secondary and damage(model,mode,secondary)
+                    if follow and finite(secondary.health) and secondary.health>0 then
+                        secondary_value=math.min(1,follow/secondary.health)
+                    end
+                end
+                local group_value=secondary_value and .5*secondary_value or 0
+                local can_spend_last=not last_shard or (priority and needed==1
+                    or group_value>=.35 and first_value+group_value>=1.15)
                 local completion=math.min(1,possible/needed)
-                local useful=math.min(1,d/hp)
-                local seconds=mode.startup+math.max(0,needed-1)*mode.cadence
-                local v=threat(e)*useful*completion/(mode.cadence+mode.cost*3)
+                local flight=finite(mode.speed) and mode.speed>0 and e.distance/mode.speed or 0
+                local seconds=startup+math.max(0,needed-1)*mode.cadence+flight
+                local exchange=startup+flight+(mode.recovery or mode.cadence)-mode.startup
+                if not equipped then exchange=exchange+(s.weapon_return_time or 0) end
+                local pressured=finite(pool.max_charges) and pool.charges>=pool.max_charges
+                    and finite(pool.regen_per_second) and pool.regen_per_second>0
+                local v=(threat(e)*first_value*completion+group_value*(secondary and threat(secondary) or 1))
+                    /(math.max(mode.cadence,exchange)+mode.cost*3)
                 if needed<=possible then v=v+threat(e)/(1+seconds) end
-                if can_spend_last and (not score or v>score) then
+                local useful=priority and first_value>=.35 or group_value>0
+                    or first_value>=.8 and (pressured or e.elite)
+                if useful and can_spend_last and (not score or v>score) then
                     best,score=e,v
                     detail={damage=d,shards=needed,available=possible,cost=mode.cost,
-                        time_to_kill=seconds,source='native-noncrit-estimate'}
+                        time_to_kill=seconds,additional_value=group_value,source='native-noncrit-estimate'}
                 end
             end
         end
@@ -178,16 +247,14 @@ function M.assail(s,strategy,preferred,last_shard)
 end
 -- Replan only BETWEEN acknowledged shards. Resource/damage values are the
 -- same live native model as initial selection; no promised future kills.
-function M.assail_followup(s,strategy,previous,reserve)
+function M.assail_followup(s,strategy,reserve)
     local model=s and s.psyker
     local mode=model and model[strategy]
     local pool=s and s.abilities and s.abilities.psyker_throwing_knives
     if not mode or not pool or not finite(pool.charges) or not finite(s.peril) then return nil end
-    local available=math.max(0,math.floor(pool.charges)-(reserve and 1 or 0))
-    if mode.cost>0 then available=math.min(available,math.floor((.90-s.peril)/mode.cost+1e-9)) end
+    local available=math.min(M.assail_capacity(s,mode,pool),math.floor(pool.charges)-(reserve and 1 or 0))
     if available<1 then return nil end
-    local e,v,detail=M.assail(s,strategy,previous)
-    if not e then e,v,detail=M.assail(s,strategy) end
+    local e,v,detail=M.assail(s,strategy,nil,false,true)
     if not e then return nil end
     return e,{available=available,needed=detail.shards,
         time_to_kill=detail.time_to_kill,damage=detail.damage,score=v}
@@ -416,6 +483,7 @@ function M.native_snapshot(unit,templates,weapon,ext,component,chain_los,current
             armor=require('scripts/utilities/attack/armor'),
             power=require('scripts/settings/damage/power_level_settings'),
             weak=require('scripts/utilities/attack/weakspot'),
+            hit_mass=require('scripts/utilities/attack/hit_mass'),
         } end)
         dependencies=ok and d or false
     end
@@ -481,12 +549,27 @@ function M.native_snapshot(unit,templates,weapon,ext,component,chain_los,current
             0,0,unit,nil,nil,1)
         return finite(result) and result>0 and result or nil
     end
+    local function assail_cleave(mode,e)
+        local profile=mode.profile
+        local target=e.unit
+        if not (HEALTH_ALIVE and HEALTH_ALIVE[target] and profile and profile.hit_mass_override) then return false end
+        local target_context=context(target)
+        if not target_context then return false end
+        local lerp=d.profile.lerp_values(profile,unit,1)
+        local attack,impact=d.profile.max_hit_mass(profile,d.power.default_power_level,1,lerp,false,unit,'ranged')
+        if not finite(attack) or not finite(impact) then return false end
+        attack,impact=d.hit_mass.consume_hit_mass(unit,target,attack,impact,false,false,'ranged',profile.hit_mass_override)
+        return not d.hit_mass.hit_mass_limit_reached(attack,impact)
+            and not d.armor.aborts_attack(target,target_context.breed,'torso')
+    end
     local level
     local ok,value=pcall(function() return component(unit,'action_module_charge').charge_level end)
     if ok and finite(value) then level=value end
+    local peril_state=safe(ext(unit,'unit_data_system'),'read_component','warp_charge')
     local model=M.build({unit=unit,templates=templates,weapon=weapon,stats=stats,buff=buff,
         charges=d.charge,damage=estimate,chain_los=chain_los,
-        current_action_name=current_action_name,charge_level=level,chain=d.chain})
+        current_action_name=current_action_name,charge_level=level,chain=d.chain,
+        peril_state=peril_state and peril_state.state,assail_cleave=assail_cleave})
     local brain=templates.psyker_smite
     local active=brain and brain.actions and brain.actions[current_action_name]
     if model and active and active.sticky_targeting and active.target_locked then

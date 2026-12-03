@@ -558,11 +558,9 @@ local function assail_soft(e)
         or e.mauler or e.bulwark or e.daemonhost_active then return false end
     return true
 end
-M.assail_soft = assail_soft
-
-function M.assail_live_target(s, strategy, preferred_unit, assist, last_shard)
+function M.assail_live_target(s, strategy, preferred_unit, assist, last_shard, following)
     if s and s.psyker and M.psyker_planner then
-        return M.psyker_planner.assail(s,strategy,preferred_unit,last_shard)
+        return M.psyker_planner.assail(s,strategy,preferred_unit,last_shard,following)
     end
     if not s or type(s.tti) ~= "number" or s.tti ~= s.tti or s.tti < .75 then return nil end
     local aimed = strategy == "assail_aimed"
@@ -595,6 +593,11 @@ function M.assail_live_target(s, strategy, preferred_unit, assist, last_shard)
         end
     end
     return best, priority
+end
+
+function M.assail_renewable_last(pool)
+    return pool and finite(pool.cooldown) and pool.cooldown>0 and Resource142
+        and Resource142.replenishes_after_use(pool,pool.cooldown)
 end
 
 -- This radius is an intentionally SMALL value-assessment zone, not a replacement
@@ -1071,9 +1074,9 @@ local function candidate(s, id, a, def, opts)
         local reserve = opts.smart_ability_reserve_last ~= false
         local last_shard = reserve and a.charges<=1
         local emergency_last = last_shard and panic and tti>=1.30 and hp<=.35
-        if last_shard and not emergency_last and (not s.psyker or not Resource142
-            or not Resource142.replenishes_after_use
-            or not Resource142.replenishes_after_use(a,6)) then return nil,"assail-save-last-charge" end
+        if last_shard and not emergency_last and (not s.psyker or not M.assail_renewable_last(a)) then
+            return nil,"assail-save-last-charge"
+        end
         if not finite(s.peril) or (not s.psyker and s.peril > .78) then return nil, "assail-peril-unsafe" end
         if type(s.tti) ~= "number" or s.tti ~= s.tti or s.tti < .75
             or s.block_hold or s.attack_hold then
@@ -1098,28 +1101,25 @@ local function candidate(s, id, a, def, opts)
         if chosen then
             local group=M.cluster(s,chosen,3.5)
             local burst=1
-            if strategy=="assail_rapid" and group.crusher==0 and group.boss==0
+            if not s.psyker and strategy=="assail_rapid" and group.crusher==0 and group.boss==0
                 and s.tti>=1.7 and s.peril<=.55 then
                 if group.soft>=6 and a.charges>=7 then burst=3
                 elseif group.soft>=3 and a.charges>=5 then burst=2 end
             end
-            local score_burst=burst
             local detail=strategy=='assail_rapid' and rapid_detail or aimed_detail
             if s.psyker and detail then
-                local mode=s.psyker[strategy]
                 local usable=math.floor(a.charges)-(reserve and not last_shard and 1 or 0)
-                -- The transaction watchdog includes equip/alignment. Do not
-                -- authorize more shards than the actual TTI/cadence can fit.
-                local horizon=math.min(5,s.tti-.18)
-                local window=math.max(1,1+math.floor((horizon-mode.startup)/mode.cadence))
-                burst=math.max(1,math.min(math.max(burst,detail.shards),usable,detail.available,window))
+                -- Aimed follow-through is owned by the native zoom transaction.
+                -- Rapid can re-evaluate a live target after a paid shard.
+                local desired=strategy=='assail_rapid' and math.max(detail.shards,detail.additional_value>0 and 2 or 1) or 1
+                burst=math.max(1,math.min(desired,usable,detail.available))
             end
             target={unit=chosen.unit,enemy=chosen,value=value,group=group,
                 strategy=strategy,burst=burst,assail_autotarget=assisted,
                 assail_reserve=reserve and not last_shard,assail_last_value=require_last_value}
-            reason=strategy=="assail_aimed" and "assail-distant-special-aimed"
-                or chosen.special and "assail-special-rapid" or "assail-safe-horde-burst"
-            score=80+value+math.min(2,score_burst)*2
+            reason=strategy=="assail_aimed" and "assail-aimed-opportunity"
+                or chosen.special and "assail-special-rapid" or "assail-rapid-opportunity"
+            score=80+value+math.min(2,burst)*2
         end
     elseif def.kind == "item_brain" or def.kind == "item_quick" or
         def.kind == "item_chain" or def.kind == "item_missile" then

@@ -28,13 +28,17 @@ function M.capped_combat_window(ability,snapshot,id)
         and num(snapshot.ready_in_combat and snapshot.ready_in_combat[id],0)
             >=math.min(6,math.max(2,seconds_per_use(ability)*.08))
 end
-function M.replenishes_after_use(ability, seconds)
+local function seconds_to_charge_after_use(ability)
     if not regenerates(ability) or not finite(ability.resource_cost) or ability.resource_cost<=0
         or not finite(ability.resource) or ability.resource<ability.resource_cost
-        or not finite(ability.max_resource) or ability.max_resource<ability.resource_cost then return false end
+        or not finite(ability.max_resource) or ability.max_resource<ability.resource_cost then return nil end
     local after_use=ability.resource-ability.resource_cost
     local missing=math.max(0,ability.resource_cost-after_use)
-    return missing/ability.regen_per_second<=seconds
+    return missing/ability.regen_per_second
+end
+function M.replenishes_after_use(ability, seconds)
+    local remaining=seconds_to_charge_after_use(ability)
+    return remaining~=nil and remaining<=seconds
 end
 function M.observe(state, snapshot, now, engaged)
     state=state or {}

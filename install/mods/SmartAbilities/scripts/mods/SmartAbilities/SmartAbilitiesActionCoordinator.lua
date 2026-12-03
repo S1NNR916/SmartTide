@@ -320,6 +320,18 @@ function M.install(mod, h)
             "closest", "types", "statics", "collision_filter", "filter_ray_aim_assist_line_of_sight")
         return ok and not hit
     end
+    local function assail_point(unit)
+        local origin=pos(unit)
+        if not origin then return nil end
+        if HitZone and HitZone.get_actor_names and HitZone.hit_zone_center_of_mass then
+            local actors=HitZone.get_actor_names(unit,"head")
+            if type(actors)=="table" and #actors>0 then
+                local head=HitZone.hit_zone_center_of_mass(unit,"head",true)
+                if head and finite(head.x) and finite(head.y) and finite(head.z) then return head end
+            end
+        end
+        return origin+Vector3(0,0,1.05)
+    end
     local function busy()
         if mod._med_tx or mod._v44_tx or mod._voltaic_request or mod._doctrine_request or mod._doctrine_stop_request then return true end
         local s = module("SmartPetCommander")
@@ -787,6 +799,8 @@ function M.install(mod, h)
         local max = call(ae, "max_ability_resource", "combat_ability")
         s.capacitance_fraction = finite(res) and finite(max) and max > 0 and res / max or nil
         if s.class == "psyker" and option("smart_psyker_g",true) then
+            local return_action=ws.template and ws.template.actions and ws.template.actions.action_wield
+            s.weapon_return_time=return_action and n(return_action.total_time,0) or 0
             s.psyker=Psyker.native_snapshot(ctx.unit,WT,we,ext,comp,function(a,b)
                 local pw=world()
                 if not pw then return false end
@@ -1490,9 +1504,20 @@ function M.install(mod, h)
                 and not forbidden_near(s,{x=e.x,y=e.y,z=e.z},12)
         end
         if plan.def.kind == "item_assail" then
-            local e = P.assail_live_target(s,plan.strategy,plan.target,plan.assail_autotarget)
+            local e = target_present(s,plan.target)
             if not e then return false end
-            return not forbidden_near(s,{x=e.x,y=e.y,z=e.z},12)
+            if forbidden_near(s,{x=e.x,y=e.y,z=e.z},12) then return false end
+            local eye=h.camera(ctx)
+            local point=assail_point(e.unit)
+            if not (pw and eye and point) then return false end
+            local delta=point-eye
+            local distance=Vector3.length(delta)
+            if distance<=.05 then return false end
+            -- Closest returns (hit, position, distance, normal, actor).
+            -- Resolve the live contact from this exact query and filter.
+            local hit,_,_,_,actor=PhysicsWorld.raycast(pw,eye,delta/distance,distance+.15,
+                "closest","types","both","collision_filter","filter_player_character_shooting_magic_projectile")
+            return hit==true and actor~=nil and Actor.unit(actor)==e.unit
         end
         if plan.def.kind == "claw" then
             return claw_strike(ctx, s, plan, pw, virtual_rotation)
@@ -1946,15 +1971,16 @@ function M.install(mod, h)
         local e=target_present(s,plan.target)
         local eye,_,rotation=h.camera(ctx)
         if not e or not eye or not rotation or not pw then return false,"assail-camera-unavailable" end
-        local ep=vec({x=e.x,y=e.y,z=e.z+1.05})
+        local shard=plan.def and plan.def.kind=="item_assail"
+        local ep=shard and assail_point(e.unit) or vec({x=e.x,y=e.y,z=e.z+1.05})
         if not los(pw,eye,ep) then return false,"assail-target-occluded" end
-        local yaw,pitch=PV.bearing(xyz(eye),{x=e.x,y=e.y,z=e.z},1.05)
+        local yaw,pitch=PV.bearing(xyz(eye),xyz(ep),0)
         if not yaw or not pitch then return false,"assail-native-bearing-unavailable" end
         local cy,cp=Quaternion.yaw(rotation),Quaternion.pitch(rotation)
         if not Assail46.step(cy,cp,yaw,pitch,.016) then
             return false,"assail-turn-over-limit"
         end
-        return {ctx=ctx,unit=plan.target,stage="align",request_seq=mod._sa_look_seq,
+        return {ctx=ctx,unit=plan.target,stage="align",request_seq=mod._sa_look_seq,shard=shard,
             deadline=now+.95, created=now, last_t=now-.016, yaw=yaw,pitch=pitch},nil
     end
     local function assail_focus_update(orientation,now)
@@ -1997,7 +2023,7 @@ function M.install(mod, h)
         -- No persistent lock-on: sampling and steering only the original target,
         -- at most 0.3 seconds after a confirmed release. A manual mouse or
         -- controller look cancels even that brief assistance immediately.
-        local target=pos(v.unit)
+        local target=v.shard and assail_point(v.unit) or pos(v.unit)
         local eye=select(1,h.camera(v.ctx))
         if not target or not eye then
             v.aborted="target-gone";mod._sa_assail_focus=nil;return
@@ -2005,14 +2031,15 @@ function M.install(mod, h)
         -- Native static LOS is sampled at most once per 85 ms. A target
         -- disappearing behind geometry immediately cancels further guidance
         -- at the next bounded probe, not a speculative wall-target lock.
+        local point=v.shard and target or target+Vector3(0,0,1.05)
         if not v.last_los_t or now-v.last_los_t>=.085 then
             v.last_los_t=now
             local pw=world()
-            if not pw or not los(pw,eye,target+Vector3(0,0,1.05)) then
+            if not pw or not los(pw,eye,point) then
                 v.aborted="native-los-lost";mod._sa_assail_focus=nil;return
             end
         end
-        local ty,tp=PV.bearing(xyz(eye),xyz(target),1.05)
+        local ty,tp=PV.bearing(xyz(eye),xyz(point),0)
         if not ty then
             v.aborted="bearing-lost";mod._sa_assail_focus=nil;return
         end
@@ -4436,11 +4463,14 @@ function M.install(mod, h)
             end
             if tx.def.kind == "item_assail" then
                 local acknowledged=tx.assail_shot_confirmed145 or P.assail_native_shot24(tx,o)
+                local paid=tx.assail_shot_cost_observed or finite(o.assail_charges)
+                    and finite(tx.assail_previous_charges) and o.assail_charges<tx.assail_previous_charges
                 local next_target
-                if s.psyker and tx.phase=='assail-rapid-verify' and acknowledged
+                if s.psyker and tx.phase=='assail-rapid-verify' and acknowledged and paid
+                    and tx.assail_followup_choice_shot~=tx.assail_shots
                     and (tx.assail_shots or 0)<(tx.assail_burst or 1) then
-                    next_target=Psyker.assail_followup(s,tx.strategy,tx.target,
-                        option('smart_ability_reserve_last',true))
+                    next_target=Psyker.assail_followup(s,tx.strategy,tx.assail_reserve==true)
+                    tx.assail_followup_choice_shot=tx.assail_shots
                 end
                 if next_target and next_target.unit~=tx.target then
                     -- Only the existing bounded camera lease can align the
@@ -4452,7 +4482,7 @@ function M.install(mod, h)
                             focus.last_los_t=nil;focus.deadline=now+.95
                             focus.ready_reported=nil
                         else
-                            local lease=assail_preflight(ctx,s,{assail_autotarget=true,
+                            local lease=assail_preflight(ctx,s,{assail_autotarget=true,def=tx.def,
                                 target=next_target.unit},pw,now)
                             if type(lease)=='table' then lease.tx=tx;mod._sa_assail_focus=lease end
                         end
@@ -4464,9 +4494,9 @@ function M.install(mod, h)
                 local last_shard_value=tx.assail_last_value and (tx.assail_shots or 0)==0
                 local live_pool=s.abilities[tx.id]
                 local renewable=not last_shard_value or (live_pool and finite(live_pool.charges)
-                    and (live_pool.charges>1 or Resource142.replenishes_after_use(live_pool,6)))
+                    and (live_pool.charges>1 or P.assail_renewable_last(live_pool)))
                 o.opportunity=s.valid and renewable and P.assail_live_target(s,tx.strategy,tx.target,
-                    tx.assail_autotarget,last_shard_value) ~= nil
+                    tx.assail_autotarget,last_shard_value,tx.phase=='assail-rapid-verify' or o.assail_zoom_ready) ~= nil
             end
             local virtual
             if tx._aim_stage == "ready" and tx.phase == "press"
@@ -4519,7 +4549,7 @@ function M.install(mod, h)
             end
             if s.psyker and tx.def.kind=="item_assail" then
                 local mode=s.psyker[tx.strategy]
-                o.assail_safe=o.assail_safe and mode~=nil and s.peril+mode.cost<=.90
+                o.assail_safe=o.assail_safe and Psyker.assail_capacity(s,mode,s.abilities[tx.id])>0
             end
             if s.psyker and tx.def.kind=="item_brain" and s.psyker.brain then
                 local brain=s.psyker.brain
@@ -4551,7 +4581,7 @@ function M.install(mod, h)
             if tx.def.kind=="item_assail" and tx.strategy=="assail_aimed" then
                 local finder=comp(ctx.unit,"action_module_target_finder")
                 local selected=native_component_field(finder,"target_unit_1")
-                if selected and selected~=tx.target then
+                if selected~=tx.target then
                     o.assail_zoom_ready=false;o.assail_repeat_ready=false
                 end
             end
