@@ -380,7 +380,6 @@ return function(shared)
     	mod._auto_doctrine_visible_count = 0
     	mod._auto_doctrine_visible_priority = 0
     	mod._auto_doctrine_visible_boss = 0
-    	mod._auto_doctrine_visible_units = {}
 
     	local side_sys = Managers.state.extension:system("side_system")
     	local side = side_sys and side_sys:get_side_from_name(side_sys:get_default_player_side_name())
@@ -417,7 +416,6 @@ return function(shared)
     						rays = rays + 1
     						if _seen_geometry_blocked(cam_pos, pos) == false then
     							mod._auto_doctrine_visible_count = mod._auto_doctrine_visible_count + 1
-    							mod._auto_doctrine_visible_units[#mod._auto_doctrine_visible_units + 1] = enemy
     							local ude = ScriptUnit.has_extension(enemy, "unit_data_system")
     							local breed = ude and ude:breed()
     							local tags = breed and breed.tags or {}
@@ -472,7 +470,6 @@ return function(shared)
             if not mod._auto_doctrine_owned and mt <= (mod._auto_doctrine_pending_owned_until or 0) then
                 mod._auto_doctrine_owned = true
                 mod._auto_doctrine_owned_since = mt
-                mod._auto_doctrine_last_value_t = mt
                 mod._auto_doctrine_no_need_since = nil
                 mod._skill_stat_bump("doctrine_owned_confirmed")
             end
@@ -496,7 +493,6 @@ return function(shared)
                         end
                     end
                 else
-                    mod._auto_doctrine_last_value_t = mt
                     mod._auto_doctrine_no_need_since = nil
                 end
             end
@@ -506,7 +502,6 @@ return function(shared)
             -- SmartDefense may independently use the remaining reload-speed tail.
             mod._auto_doctrine_owned = false
             mod._auto_doctrine_owned_since = 0
-            mod._auto_doctrine_last_value_t = 0
             mod._auto_doctrine_stop_retry_until = 0
             mod._auto_doctrine_pending_owned_until = 0
             mod._auto_doctrine_no_need_since = nil
@@ -594,7 +589,6 @@ return function(shared)
                 mod._skill_stat_bump("doctrine_requested")
                 mod._auto_doctrine_lock_until = mt + CFG.AUTO_DOCTRINE_POST_LOCK
                 mod._auto_doctrine_last_reason = reason
-                mod._auto_doctrine_last_value_t = mt
                 mod._auto_doctrine_pending_owned_until = mt + CFG.AUTO_DOCTRINE_START_CONFIRM
                 mod._auto_doctrine_mark_highlights(reason_enemy, reason)
                 _dbg(t, "Auto-Doctrines -> SmartDefense: %s charges=%.1f", tostring(reason), tonumber(charges) or 0)
@@ -609,7 +603,6 @@ return function(shared)
         mod._auto_f_request_t = mt
         mod._auto_f_last_reason = "doctrine:" .. tostring(reason)
         mod._auto_doctrine_last_reason = reason
-        mod._auto_doctrine_last_value_t = mt
         mod._auto_doctrine_pending_owned_until = mt + CFG.AUTO_DOCTRINE_START_CONFIRM
         mod._auto_doctrine_lock_until = mt + CFG.AUTO_DOCTRINE_POST_LOCK
         mod._auto_doctrine_mark_highlights(reason_enemy, reason)

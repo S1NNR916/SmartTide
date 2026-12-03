@@ -377,7 +377,6 @@ return function(shared)
     		mod._auto_doctrine_pending_owned_until = 0
     		mod._auto_doctrine_owned = false
     		mod._auto_doctrine_owned_since = 0
-    		mod._auto_doctrine_last_value_t = 0
     		mod._auto_doctrine_stop_retry_until = 0
     		mod._auto_doctrine_no_need_since = nil
     		mod._dodge_request = false
@@ -518,7 +517,6 @@ return function(shared)
     	mod._auto_doctrine_pending_owned_until = 0
     	mod._auto_doctrine_owned = false
     	mod._auto_doctrine_owned_since = 0
-    	mod._auto_doctrine_last_value_t = 0
     	mod._auto_doctrine_stop_retry_until = 0
     	mod._auto_doctrine_no_need_since = nil
     	mod._dodge_request = false

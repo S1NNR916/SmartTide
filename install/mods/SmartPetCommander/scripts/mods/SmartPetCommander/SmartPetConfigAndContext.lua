@@ -477,14 +477,12 @@ return function(shared)
     mod._auto_doctrine_pending_owned_until = 0
     mod._auto_doctrine_owned = false
     mod._auto_doctrine_owned_since = 0
-    mod._auto_doctrine_last_value_t = 0
     mod._auto_doctrine_stop_retry_until = 0
     mod._auto_doctrine_no_need_since = nil
     mod._auto_doctrine_visible_scan_t = -100
     mod._auto_doctrine_visible_count = 0
     mod._auto_doctrine_visible_priority = 0
     mod._auto_doctrine_visible_boss = 0
-    mod._auto_doctrine_visible_units = mod._auto_doctrine_visible_units or {}
     mod._auto_doctrine_highlighted = mod._auto_doctrine_highlighted or setmetatable({}, { __mode = "k" })
     mod._auto_f_motion = mod._auto_f_motion or setmetatable({}, { __mode = "k" })
     setmetatable(mod._auto_f_motion, { __mode = "k" })
