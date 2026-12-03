@@ -44,15 +44,16 @@ def assemble(source, archive_path, output):
         entry = rb"(?m)^InformationOverload(\r?\n)"
         if len(re.findall(entry, order)) != 1 or re.search(rb"(?m)^SimpleAssets\r?$", order):
             raise ValueError("Expected one InformationOverload line and no SimpleAssets entry")
-        active_mods = version["active_mods"] + 1
         order = re.sub(entry, rb"SimpleAssets\1InformationOverload\1", order)
+        active_mods = sum(bool(line.strip()) and not line.lstrip().startswith(b"--") for line in order.splitlines())
         order = order.replace(f"| {version['active_mods']} active mods |".encode(),
                               f"| {active_mods} active mods |".encode(), 1)
         order_path.write_bytes(order)
 
         dependency.update(installed=True, files_sha256=dependency_fingerprint(local_mod))
         version.update(active_mods=active_mods, mod_entries=version["mod_entries"] + 1,
-                       lua_source_files=version["lua_source_files"] + dependency["lua_files"])
+                       physical_mod_folders=sum(path.is_dir() for path in mods.iterdir()),
+                       lua_source_files=sum(path.is_file() for path in mods.rglob("*.lua")))
         (staging / "MODPACK_VERSION.json").write_text(json.dumps(version, indent=2) + "\n", encoding="utf-8")
         staging.rename(output)
 

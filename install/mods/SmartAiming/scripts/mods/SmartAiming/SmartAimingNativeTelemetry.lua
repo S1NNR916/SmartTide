@@ -91,7 +91,8 @@ return function(shared)
         local native_action=NativeInput.read_field146(native,'current_action_name')
         local origin=Context.native_origin14615(auth,unit,native_weapon,native_action,t,
             held,held_known,pressed,pressed_known,NativeInput.read_field146(native,'start_t'),
-            safe(FixedFrame.get_latest_fixed_time),action._action_component)
+            safe(FixedFrame.get_latest_fixed_time),action._action_component,
+            NativeInput.read_field146(native,'action_context_id'))
         local auto=origin=='auto_trigger' or origin=='auto_legacy' or origin=='auto_charge_native'
         local pos,fwd=shared._hook_camera(nil,mod._cached_player,unit,mod._smart_targeting_ext)
         local current,zone,dist

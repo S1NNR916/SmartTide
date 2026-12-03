@@ -86,7 +86,9 @@ return function(e)
   local component=slot==secondary and e.slot_component or {special_active=false}
   e.components[slot]=component
   local objects=slot==secondary and e.objects or {}
-  local condition=table.clone(e.condition)
+  -- The native condition record shares live extension and component identities.
+  local condition={}
+  for key,value in pairs(e.condition) do condition[key]=value end
   condition.slot_name=slot
   condition.inventory_slot_component=component
   condition.ability_extension=ability

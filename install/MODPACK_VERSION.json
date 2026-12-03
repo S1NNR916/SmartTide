@@ -54,6 +54,7 @@
   ],
   "active_mods": 52,
   "mod_entries": 54,
+  "physical_mod_folders": 55,
   "lua_source_files": 954,
   "live_verified": false,
   "verification_scope": "DEVELOPMENT_CANDIDATE. Use the Git commit for current identity. Packaged evidence describes historical builds.",

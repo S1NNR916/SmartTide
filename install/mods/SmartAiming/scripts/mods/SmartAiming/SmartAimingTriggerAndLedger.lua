@@ -705,7 +705,8 @@ return function(shared)
                     local ok,fixed=pcall(FixedFrame.get_latest_fixed_time)
                     if ok and type(fixed)=='number' and fixed>=pending.native_start_t and fixed<math.huge then
                         auth.primary_admission143={fixed=fixed,start=pending.native_start_t,
-                            component=pending.native_component,press=i.primary_press143,hold=i.primary_hold143,
+                            component=pending.native_component,context=pending.native_context146,
+                            press=i.primary_press143,hold=i.primary_hold143,
                             release=i.primary_release143}
                     end
                 end

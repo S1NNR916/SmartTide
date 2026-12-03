@@ -234,11 +234,16 @@ if scenario=='fg18_full_adamant_combat_ability_adamant_stance' then
   ..'; camera_lease_absent='..tostring(camera_free)..'; repeated_edges='..repeated..'; equipment_slot='..weapon_slot)
  return
 end
+local function grenade_aim_source()
+ local start=assert(code:find('    local function grenade_aim_owned18(',1,true))
+ local stop=assert(code:find('    local function grenade_continuation_anchor18(',start,true))
+ return code:sub(start,stop-1)
+end
 if scenario=='fg18_grenade_admitted_location' then
  local start=assert(code:find('    local function grenade_continuation_anchor18(',1,true))
  local stop=assert(code:find('    local function projectile(',start,true))
  local aoe=assert(loadfile(base..'SmartAbilitiesAoE.lua'))()
- local anchor=assert(load(code:sub(start,stop-1)..'\nreturn grenade_continuation_anchor18',
+ local anchor=assert(load(grenade_aim_source()..code:sub(start,stop-1)..'\nreturn grenade_continuation_anchor18',
   '@production-committed-location','t',setmetatable({AoE116=aoe,finite=finite},{__index=_G})))()
  local tx={phase='aim',anchor={x=1,y=4,z=0},throw_mode='overhand',def={kind='frag',weapon='frag_grenade'}}
  local ws={slot='slot_grenade_ability',template={name='frag_grenade'},action_name='action_aim',action_start_t=10,action_context_id146=7}
@@ -359,9 +364,10 @@ local env=setmetatable({mod=mod,finite=finite,h=h,Input144=Input,
  finish=function(tx,out,t)finished[#finished+1]={why=out.why,restore=out.restore,t=t} end},{__index=_G})
 local a=assert(code:find('    local function grenade_cancel25(',1,true))
 local b=assert(code:find('    -- Keep the final commit',a,true))
-local cancel=assert(load(code:sub(a,b-1)..'\nreturn grenade_cancel25','@production-grenade_cancel25','t',env))()
-local unit={};local ctx={unit=unit};local ws={template=tpl,action_name='action_aim',action_start_t=9.7,action_context_id146=7}
-local tx={def={throwable=true,weapon=tpl.name},unit=unit,signature='fixture',input_epoch24=3,_sa_input_issued=true,throw_mode='overhand',previous='slot_primary',phase='aim'}
+local cancel=assert(load(grenade_aim_source()..code:sub(a,b-1)..'\nreturn grenade_cancel25','@production-grenade_cancel25','t',env))()
+local unit={};local ctx={unit=unit};local ws={slot='slot_grenade_ability',template=tpl,action_name='action_aim',action_start_t=9.7,action_context_id146=7}
+local tx={def={throwable=true,weapon=tpl.name},unit=unit,signature='fixture',input_epoch24=3,_sa_input_issued=true,throw_mode='overhand',previous='slot_primary',phase='aim',
+ _sa_grenade_aim18={fixed=9.65,context=6}}
 local s={valid=true,unit=unit,signature='fixture',manual=true,physical_weapon_cancel16=true}
 local out={why='manual-takeover',restore=false,completed=false}
 local key=scenario:find('quick_wield',1,true) and 'quick_wield' or 'wield_previous'

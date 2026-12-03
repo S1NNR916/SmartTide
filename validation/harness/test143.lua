@@ -3285,6 +3285,7 @@ local function special_comparison(utility)
  local cfg=e.s.CFG
  cfg.SMART_MELEE_SOLVER_DEPTH=2;cfg.SMART_MELEE_SOLVER_HORIZON=2
  cfg.SMART_MELEE_SOLVER_MIN_STEP=.1;cfg.SMART_MELEE_SOLVER_DISCOUNT=.65
+ loadmod('SmartMelee','SmartMeleeSpecialSemantics')(e.s)
  loadmod('SmartMelee','SmartMeleeChainSearch')(e.s)
  loadmod('SmartMelee','SmartMeleeCombatPlanner')(e.s)
  e.s._sd_weapon_action_elapsed=function()return 1 end

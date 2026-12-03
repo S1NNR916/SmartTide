@@ -12,13 +12,14 @@ function M.spread(y,p)
     local a=math.sqrt(y*y+p*p)*180/math.pi
     return a<.25 and 'tight' or (a<.75 and 'medium' or (a<2 and 'wide' or 'very_wide'))
 end
-function M.native_origin14615(auth,unit,weapon,action,now,held,held_known,pressed,pressed_known,native_start,fixed,native_component)
+function M.native_origin14615(auth,unit,weapon,action,now,held,held_known,pressed,pressed_known,native_start,fixed,native_component,native_context)
     local raw_primary=held or pressed
     if raw_primary then
         local receipt=type(auth)=='table' and auth.primary_admission143
         if not (receipt and auth.origin=='auto_trigger' and auth.player==unit and auth.weapon==weapon
             and auth.action==action and held_known and pressed_known and receipt.hold==held and receipt.press==pressed
             and n(native_start,nil) and n(fixed,nil) and receipt.start==native_start and receipt.fixed==fixed
+            and native_context~=nil and receipt.context==native_context
             and receipt.component~=nil and receipt.component==native_component and type(now)=='number' and type(auth.t)=='number'
             and now>=auth.t and now-auth.t<=.12) then return 'manual_unassisted' end
     end

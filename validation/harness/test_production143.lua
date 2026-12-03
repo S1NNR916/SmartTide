@@ -39,7 +39,15 @@ local function world(opts)
  if nf then tpl=nf.template end
  w.template=tpl;w.action=nf and nf.wa or {template_name=tpl.name,current_action_name='idle',start_t=9,time_scale=1}
  function w:add(name,deg,d,z,blocked)
-  local u=(nf and not self.native_target_added and nf.target) or {id=name};if nf then self.native_target_added=true end;self.positions[u]=vec(-math.sin(deg*RAD)*d,math.cos(deg*RAD)*d,z or 0);self.enemy[u]=true;self.alive[u]=true;self.blocked[u]=blocked;self.units[#self.units+1]=u;return u
+  local u=(nf and not self.native_target_added and nf.target) or {id=name}
+  if nf then self.native_target_added=true end
+  if m and u~=m.target then
+   m.e.fixture_hp=m.e.fixture_hp or {}
+   m.e.fixture_hp[u]=assert(m.e.sms.target_health(m.target))
+  end
+  self.positions[u]=vec(-math.sin(deg*RAD)*d,math.cos(deg*RAD)*d,z or 0)
+  self.enemy[u]=true;self.alive[u]=true;self.blocked[u]=blocked;self.units[#self.units+1]=u
+  return u
  end
  local mod=f and f.mod or {_cached_player={player_unit=p}}
  mod._last_final_yaw=0;mod._last_final_pitch=0;mod._stats={rays=0};mod._target=nil
@@ -220,7 +228,8 @@ local function fire_world()
  local w=world();local s,mod=w.s,w.mod
  local target=w:add('front',0,2);w.fire_target=target
  local tpl={actions={action_shoot={kind='shoot',start_input='shoot',fire_configuration={}}},action_inputs={shoot={input_sequence={{input='action_one_pressed',value=true}}}}}
- w.action={template_name='fixture_auto',current_action_name='none',start_t=9,time_scale=1}
+ w.action={template_name='fixture_auto',current_action_name='none',start_t=-math.huge,time_scale=1,
+  action_context_id=0,used_input='NO_RAW_INPUT'}
  w.shoot={num_shots_fired=0,fire_state='shooting',fire_last_t=0}
  w.slot={ammo=100,max=100,last_ammunition_usage=0}
  w.profile_data={template_name='fixture_auto',mode_key='hip_auto',damage_action_name='action_shoot',mode={cadence='auto',family='hitscan',native_lifecycle=true,shot_interval=.10},resources={magazine=100}}
@@ -273,7 +282,14 @@ local function fire_world()
   return owned,cache[1][1],cache[2][1],cache[3][1],cache[4][1]
  end
  function w:ack()
-  self.action.current_action_name='action_shoot';self.action.start_t=self.time;self.shoot.num_shots_fired=0;self:tick(false,false,false)
+  local request=assert(self.trigger.pending)
+  -- Controlled native start boundary. ActionHandler registers context 0,
+  -- advances it on start and records the raw input consumed by that action.
+  assert(request.request_raw146=='action_one_pressed')
+  self.action.current_action_name='action_shoot';self.action.start_t=self.time
+  self.action.action_context_id=self.action.action_context_id+1
+  self.action.used_input=request.request_raw146
+  self.shoot.num_shots_fired=0;self:tick(false,false,false)
   assert(self.trigger.pending and self.trigger.pending.native_seen,'native observation failed')
  end
  function w:start()
@@ -404,10 +420,14 @@ end)
 run('ranged_primary_receipt_exact_provenance',function()
  local w=fire_world();w:start();local t=w.time;local _,p,h,r=w:tick(true,true,false)
  local a=w.mod._shot_auto_authorization13;local C=loadmod('SmartAiming','SmartAimingShotContext')
- local src=C.native_origin14615(a,w.player,w.profile_data.template_name,w.action.current_action_name,t,true,true,true,true,w.action.start_t,t,w.shoot)
- local stale=C.native_origin14615(a,w.player,w.profile_data.template_name,w.action.current_action_name,t+.05,true,true,true,true,w.action.start_t,t+.05,w.shoot)
- local other=C.native_origin14615(a,w.player,w.profile_data.template_name,w.action.current_action_name,t,true,true,true,true,w.action.start_t+.01,t,w.shoot)
- return not p and h and not r and src=='auto_trigger' and stale=='manual_unassisted' and other=='manual_unassisted','exact='..src..'; stale='..stale..'; other_generation='..other
+ local context=w.action.action_context_id
+ local src=C.native_origin14615(a,w.player,w.profile_data.template_name,w.action.current_action_name,t,true,true,true,true,w.action.start_t,t,w.shoot,context)
+ local stale=C.native_origin14615(a,w.player,w.profile_data.template_name,w.action.current_action_name,t+.05,true,true,true,true,w.action.start_t,t+.05,w.shoot,context)
+ local other=C.native_origin14615(a,w.player,w.profile_data.template_name,w.action.current_action_name,t,true,true,true,true,w.action.start_t+.01,t,w.shoot,context)
+ local same_tick=C.native_origin14615(a,w.player,w.profile_data.template_name,w.action.current_action_name,t,true,true,true,true,w.action.start_t,t,w.shoot,context+1)
+ return not p and h and not r and src=='auto_trigger' and stale=='manual_unassisted'
+  and other=='manual_unassisted' and same_tick=='manual_unassisted',
+  'exact='..src..'; stale='..stale..'; other_generation='..other..'; same_tick_other_context='..same_tick
 end)
 run('melee_custom_profile_no_unauthorized_360',function()
  local w=world({profile='custom'});w:add('rear',180,2)
