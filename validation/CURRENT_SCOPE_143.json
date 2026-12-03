@@ -10,7 +10,7 @@
     "penance_builds": {"state": "PARTIAL", "scope": "Review practical legal managed build selection and retain owned preset and explicit activation authority."},
     "active_penance_progression": {"state": "PARTIAL", "scope": "Resolve objective applicability, remaining progress, opportunities, attempted actions and native outcome across F/G, melee, ranged and other existing owners."},
     "veteran_accuracy_assistance": {"state": "PARTIAL", "scope": "Advisory default with separate opt-in for supported native single hitscan through ResponsiveTrigger. Admission verifies active preset, counter margin, current secondary generation and a fresh hostile ray. One shot must settle before another. Finale arming and zero-ammo stop are implemented. Existing reload ownership applies. Other firing families and native acceptance remain open."},
-    "smartmatchmaking_routes": {"state": "PARTIAL", "scope": "Reconcile native mission and variant identities, numbered routes, Dark Communion, Spillway, transient missing stages and hotjoin. Preserve actual route semantics and local chat."},
+    "smartmatchmaking_routes": {"state": "PARTIAL", "scope": "Pinned native identities inventoried. Retain the last confirmed ordinal through overlap and allow regression after an exact native reset. Dark Communion and Spillway retain reviewed names with unknown numbers while complete route evidence is missing. Hotjoin and display changes await execution."},
     "smartrecoil_presentation": {"state": "PENDING_REVIEW", "scope": "Review supported camera presentation, source recoil and spread, projectile direction, manual input and genuine warning effects."},
     "runtime_memory_and_acceptance": {"state": "PARTIAL", "scope": "Retain existing repairs and final acceptance infrastructure. LuaJIT, native lifecycle, long-session memory and nineteen gate positions await authorization."},
     "dead_code_cleanup": {"state": "PENDING_FUNCTIONAL_COMPLETION", "scope": "Review proven unused production and validation dependencies separately after functional implementation."}
@@ -23,6 +23,23 @@
     "veteran_accuracy_defense_cancel_and_zero_ammo_stop",
     "veteran_accuracy_whole_mission_native_confirmation"
   ],
+  "b18_mission_route_inventory": {
+    "source": "scripts/settings/mission/mission_templates.lua and its fourteen loaded native registries",
+    "numbered_catalog_ordinals": {
+      "cm_archives": 5, "cm_habs": 5, "cm_raid": 5, "core_research": 5, "dm_forge": 5,
+      "dm_propaganda": 4, "dm_rise": 5, "dm_stockpile": 5, "fm_armoury": 4, "fm_cargo": 5,
+      "fm_resurgence": 5, "hm_cartel": 5, "hm_complex": 4, "hm_strain": 5, "km_enforcer": 4,
+      "km_station": 4, "lm_cooling": 4, "lm_rails": 5, "lm_scavenge": 5,
+      "op_no_mans_land": 3, "op_train": 6, "km_enforcer_twins": 3
+    },
+    "reviewed_pending_complete_route": {
+      "km_heresy": "Native objective membership exists. Missing continuous traversal into the first encounter and the order or repeat structure of the summoner, ritual, carry and terminal transitions for this level.",
+      "spillway": "Native objective membership exists. Missing complete branch ordering through the decoder and demolition encounters, and the final link from the boss objective to extraction. Reviewed clusters do not establish the ordinal or denominator."
+    },
+    "native_variable_counters": {"exp_wastes": "Expedition section counters", "psykhanium": "Mortis survival wave and island counters"},
+    "outside_mission_stage_scope": ["hub_ship", "om_hub_01", "om_hub_02", "om_basic_combat_01", "tg_shooting_range", "prologue"],
+    "acceptance": "NOT_ATTEMPTED"
+  },
   "b18_4_quality": {
     "weapon_aware_target_priority": ["ordinary_armor_mismatch_vs_useful_target", "immediate_threat_and_safe_tier_preserved"],
     "native_attack_mode_suitability": ["native_ordinary_alternate_charged_and_specialized_mode_value"],

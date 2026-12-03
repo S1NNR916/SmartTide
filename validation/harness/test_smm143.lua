@@ -92,6 +92,7 @@ local function enter(f)invoke('GameplayStateRun.on_enter',f.instance);mod.update
 local function last(f)return f.messages[#f.messages]end
 local function number_stage(f,n,total)assert(last(f) and last(f):match('^Etap misji: '..n..'/'..total..'[%s%-]'),'wrong numbered publication: '..tostring(last(f)))end
 local function phase(f,name)eq(last(f),'Etap misji: '..name)end
+local function reviewed_phase(f,name)phase(f,'?/? - '..name)end
 local count_numbered=0
 for _,m in ipairs(keys(cat))do local c=cat[m]
  if c.numbered then
@@ -99,7 +100,12 @@ for _,m in ipairs(keys(cat))do local c=cat[m]
   run('catalog_'..m,function()
    local f=begin(m);local seen={};local visible=0
    local n=c.numbered
-   for _,id in ipairs(keys(n.by_objective))do
+   local ids=keys(n.by_objective)
+   table.sort(ids,function(a,b)
+    if n.by_objective[a]==n.by_objective[b] then return a<b end
+    return n.by_objective[a]<n.by_objective[b]
+   end)
+   for _,id in ipairs(ids)do
     local d=assert(f.defs[id],'missing native objective '..id)
     eq(n.headers[id],d.header)
     if not d.hidden then
@@ -121,7 +127,7 @@ end)
 run('dark_communion_visible_phases',function()
  local f=begin('km_heresy');local prefix='objective_km_heresy_'
  local steps={{'survive_mid','Przetrwanie wydarzenia'},{'kill_monster','Pokonanie potwora'},{'kill_summoners','Przyzywacze'},{'disrupt_ritual','Przerwanie rytuału'}}
- for i,v in ipairs(steps)do put(f,{obj(f,prefix..v[1])});if i==1 then enter(f)else dirty(f)end;phase(f,v[2]);local before=#f.messages
+ for i,v in ipairs(steps)do put(f,{obj(f,prefix..v[1])});if i==1 then enter(f)else dirty(f)end;reviewed_phase(f,v[2]);local before=#f.messages
   put(f,{});dirty(f);eq(#f.messages,before)
   if v[1]=='kill_summoners' then put(f,{obj(f,prefix..'kill_summoners_part2'),obj(f,prefix..'kill_summoners_part3'),obj(f,prefix..'bridge_music_start')});dirty(f);eq(#f.messages,before) end
  end
@@ -131,30 +137,30 @@ run('spillway_visible_phases',function()
  local f=begin('spillway');local p='objective_spillway_'
  local groups={{'Dotarcie do posterunku','traversal_depths_chasm','traversal_dam'},{'Zdobycie symbolu','midevent_locate_symbol','midevent_eliminate_target','midevent_memorize_symbol','midevent_activate_bridge'},{'Labirynt kanałów','sewer_labyrinth','decoder_trap_a','decoder_trap_b','second_decoder_trap_a','second_decoder_trap_a_02','second_decoder_trap_a_03','demolition_trap_01','demolition_trap_02','demolition_trap_03'},{'Dotarcie do kryjówki','locate_lair'},{'Finał','endevent_eliminate_psyker_boss'}}
  local i=0
- for _,g in ipairs(groups)do for j=2,#g do i=i+1;put(f,{obj(f,p..g[j])});if i==1 then enter(f)else dirty(f)end;phase(f,g[1])end end
+ for _,g in ipairs(groups)do for j=2,#g do i=i+1;put(f,{obj(f,p..g[j])});if i==1 then enter(f)else dirty(f)end;reviewed_phase(f,g[1])end end
  eq(#f.messages,#groups);put(f,{obj(f,p..'endevent_boss_music')});dirty(f);eq(#f.messages,#groups)
  assert(not cat.spillway.numbered,'unsupported complete ordinal')
 end)
 run('sync_hotjoin_exact_identity',function()
  local f=begin('km_heresy',{ready=false});put(f,{obj(f,'objective_km_heresy_disrupt_ritual')});enter(f);eq(#f.messages,0)
- f.ready=true;invoke('UnitSpawnerManager.rpc_is_fully_hot_join_synced');mod.update(.02);phase(f,'Przerwanie rytuału');eq(#f.messages,1)
+ f.ready=true;invoke('UnitSpawnerManager.rpc_is_fully_hot_join_synced');mod.update(.02);reviewed_phase(f,'Przerwanie rytuału');eq(#f.messages,1)
  invoke('UnitSpawnerManager.rpc_is_fully_hot_join_synced');mod.update(.02);eq(#f.messages,1)
 end)
 run('wrong_level_template_mode',function()
  for _,o in ipairs({{level='wrong'},{template='wrong'},{mode='expedition'}})do local f=begin('spillway',o);put(f,{obj(f,'objective_spillway_endevent_eliminate_psyker_boss')});enter(f);assert(not (last(f) or ''):find('Finał',1,true)) end
 end)
 run('header_unknown_side_and_conflict',function()
- local f=begin('spillway');local p='objective_spillway_';put(f,{obj(f,p..'traversal_dam')});enter(f);phase(f,'Dotarcie do posterunku');local before=#f.messages
+ local f=begin('spillway');local p='objective_spillway_';put(f,{obj(f,p..'traversal_dam')});enter(f);reviewed_phase(f,'Dotarcie do posterunku');local before=#f.messages
  put(f,{obj(f,p..'traversal_dam'),obj(f,'side_mission_grimoire',{side=true,visible=true,group=0})});dirty(f);eq(#f.messages,before)
- put(f,{obj(f,p..'traversal_dam'),obj(f,p..'midevent_locate_symbol')});dirty(f);phase(f,'nieznany')
- put(f,{obj(f,p..'midevent_locate_symbol')});dirty(f);phase(f,'Zdobycie symbolu')
- local old=f.defs[p..'midevent_locate_symbol'];local clone={};for k,v in pairs(old)do clone[k]=v end;clone.header='wrong';put(f,{obj(f,p..'midevent_locate_symbol',{definition=clone})});dirty(f);phase(f,'nieznany');f.defs[p..'midevent_locate_symbol']=old
+ put(f,{obj(f,p..'traversal_dam'),obj(f,p..'midevent_locate_symbol')});dirty(f);eq(#f.messages,before)
+ put(f,{obj(f,p..'midevent_locate_symbol')});dirty(f);reviewed_phase(f,'Zdobycie symbolu')
+ local old=f.defs[p..'midevent_locate_symbol'];local clone={};for k,v in pairs(old)do clone[k]=v end;clone.header='wrong';put(f,{obj(f,p..'midevent_locate_symbol',{definition=clone})});dirty(f);phase(f,'?/?');f.defs[p..'midevent_locate_symbol']=old
 end)
 run('no_chat_retry_and_native_reset',function()
  local f=begin('spillway',{chat_ready=false});local p='objective_spillway_';put(f,{obj(f,p..'traversal_dam')});enter(f);eq(#f.messages,0)
  f.chat_ready=true;f.no_insert=true;invoke('UIConstantElements._add_element',{}, {class_name='ConstantElementChat'});mod.update(.02);eq(#f.messages,0)
- f.no_insert=false;put(f,{obj(f,p..'endevent_eliminate_psyker_boss')});dirty(f);phase(f,'Finał');eq(#f.messages,1)
- put(f,{obj(f,p..'traversal_dam')});dirty(f);phase(f,'Dotarcie do posterunku');eq(#f.messages,2)
+ f.no_insert=false;put(f,{obj(f,p..'endevent_eliminate_psyker_boss')});dirty(f);reviewed_phase(f,'Finał');eq(#f.messages,1)
+ put(f,{obj(f,p..'traversal_dam')});dirty(f);reviewed_phase(f,'Dotarcie do posterunku');eq(#f.messages,2)
 end)
 run('exit_hub_disable_reattach',function()
  local f=begin('spillway');put(f,{obj(f,'objective_spillway_traversal_dam')});enter(f);local before=#f.messages
@@ -389,8 +395,13 @@ run('party_hotjoin_reconnect_origin_and_new_stage_sync',function()
 end)
 run('dm_propaganda_conflict_and_native_reset',function()
  local f=begin('dm_propaganda');put(f,{obj(f,'objective_dm_propaganda_enter_tower')});enter(f);number_stage(f,2,4)
- put(f,{obj(f,'objective_dm_propaganda_enter_tower'),obj(f,'objective_dm_propaganda_demolition_first')});dirty(f);phase(f,'?/4');local n=#f.messages;dirty(f);eq(#f.messages,n)
+ local n=#f.messages
+ put(f,{obj(f,'objective_dm_propaganda_enter_tower'),obj(f,'objective_dm_propaganda_demolition_first')});dirty(f);eq(#f.messages,n)
  put(f,{});dirty(f);eq(#f.messages,n);put(f,{obj(f,'objective_dm_propaganda_demolition_a')});dirty(f);number_stage(f,3,4)
+ n=#f.messages;put(f,{obj(f,'objective_dm_propaganda_enter_tower')});dirty(f);eq(#f.messages,n)
+ put(f,{obj(f,'objective_dm_propaganda_demolition_a')})
+ hooks['MissionObjectiveSystem.reset_mission_objective'].f(function() put(f,{}) end,
+  f.sys,'objective_dm_propaganda_demolition_a',1)
  put(f,{obj(f,'objective_dm_propaganda_enter_tower')});dirty(f);number_stage(f,2,4)
 end)
 if trace then

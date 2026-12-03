@@ -382,6 +382,7 @@ local function stage_publish(st,key,text,section,confirmed_unknown)
     if stage_send(text) then
         st.last_key=key; st.last_section=section
         local i,n=string.match(key,"^ordinal:(%d+)/(%d+)$")
+        if i then st.last_ordinal=tonumber(i) end
         pcall(stage_trace,st,"LOCAL_STAGE_PUBLISHED",{stage=i or U,total=n or string.match(key,"^ordinal_unknown:(%d+)$") or U,receipt="LOCAL_CHAT_INSERTED"})
     end
     -- If UI is not ready, the next existing snapshot or chat creation event
@@ -418,6 +419,7 @@ local function stage_prepare(state,mode,label)
     if type(numbered)~="table" or (numbered.evidence_status~="VERIFIED_NATIVE_GRAPH" and numbered.evidence_status~="VERIFIED_COMPLETE_TRACE" and numbered.evidence_status~="VERIFIED_DOCUMENTED_ROUTE") or
         type(numbered.level)~="string" or numbered.level~=field(template,"level") or type(numbered.total_stages)~="number" or not count(numbered.total_stages) or numbered.total_stages<1 then numbered=nil end
     if numbered and numbered.evidence_status=="VERIFIED_DOCUMENTED_ROUTE" and (numbered.template~=st.observed_template or type(numbered.headers)~="table") then numbered=nil end
+    if numbered then reviewed=nil end
     return {session=st,mode=mode,mission=mission,game_mode=call(gm,"game_mode"),catalog=known and catalog or nil,phases=known and catalog.phases or nil,spawner=spawner,
         finale=false,mid=false,evac=false,conflict=false,exp_count=0,numbered=numbered,reviewed=reviewed,main_set={},main_count=0}
 end
@@ -549,6 +551,12 @@ local function stage_resolve(s,available)
             -- Existing snapshots provide the bounded initial unknown fallback.
             if st.last_key or clock-st.empty_since133<5 then return end
         elseif s.main_count>0 then st.empty_since133=nil end
+        if numbered and st.last_ordinal then
+            -- A visible overlap can contain two native objectives until the
+            -- previous one is removed. Re-resolve on that native event.
+            if s.number_conflict or s.conflict or s.stage_index and s.stage_index<st.last_ordinal then return end
+            if s.number_unmapped and s.stage_index==st.last_ordinal then return end
+        end
         if available and not s.conflict and numbered and not s.number_conflict and not s.number_unmapped and s.stage_index then
             local info=field(numbered.stages,s.stage_index)
             if type(info)=="table" then
@@ -559,9 +567,11 @@ local function stage_resolve(s,available)
         end
         if s.reviewed and available and s.main_count>0 then
             if not s.conflict and not s.reviewed_unknown and not s.reviewed_conflict and s.reviewed_key then
-                key="phase:"..s.reviewed_key; text="Etap misji: "..s.reviewed_name
+                key="phase:"..s.reviewed_key; text="Etap misji: ?/? - "..s.reviewed_name
+            elseif s.reviewed_conflict and st.last_key and st.last_key:find("^phase:") then
+                return
             else
-                key="reviewed_unknown"; text="Etap misji: nieznany"
+                key="reviewed_unknown"; text="Etap misji: ?/?"
             end
         end
         if not key and not numbered and not s.reviewed and available and not s.conflict and not s.mid then
@@ -602,7 +612,9 @@ local function stage_objective_meta(sys,o,name,group)
 end
 local function stage_trace_before(method,sys,name,group)
     local st=stage_session
-    if not st or st.mode~="coop_complete_objective" or st.trace_closed or st.trace_lines>=STAGE_TRACE_RUN_LIMIT or stage_trace_lines>=STAGE_TRACE_CAPTURE_LIMIT or local_phase~="mission" or native_name(name)==U then return end
+    if not st or st.mode~="coop_complete_objective" or local_phase~="mission" or native_name(name)==U then return end
+    if method~="reset_mission_objective" and (st.trace_closed or st.trace_lines>=STAGE_TRACE_RUN_LIMIT
+        or stage_trace_lines>=STAGE_TRACE_CAPTURE_LIMIT) then return end
     local state=Managers and Managers.state
     local mm,spawner,gm=field(state,"mission"),field(state,"unit_spawner"),field(state,"game_mode")
     if not mm or not spawner or not gm or call(mm,"mission_name")~=st.mission or (st.mission_manager and st.mission_manager~=mm) or (st.spawner and st.spawner~=spawner) or (st.gm and st.gm~=gm) or call(field(state,"extension"),"system","mission_objective_system")~=sys then return end
@@ -633,6 +645,15 @@ local function stage_trace_after(method,tx)
     elseif method=="set_objective_show_ui" and tx.before and tx.before==after and tx.meta then
         local current=stage_objective_meta(tx.sys,after,tx.name,tx.group)
         if current and current.use_hud~=tx.meta.use_hud then event="VISIBILITY"; meta=current end
+    end
+    if event=="RESET" and after==nil and meta and meta.visible and tx.st.last_ordinal then
+        local catalog=stage_catalog[tx.st.mission]
+        local route=catalog and catalog.numbered
+        local template=call(tx.mm,"mission")
+        if route and route.level==field(template,"level") and route.by_objective[tx.name]==tx.st.last_ordinal
+            and (not route.headers or route.headers[tx.name]==meta.header) then
+            tx.st.last_ordinal=nil
+        end
     end
     if event and not meta then
         stage_trace(tx.st,"TRACE_GAP",{reason="OBJECTIVE_META_UNKNOWN",objective_id=tx.name,op_order=tx.order})

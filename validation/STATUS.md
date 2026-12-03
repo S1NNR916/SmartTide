@@ -1,10 +1,11 @@
-# B18-4 development and evidence status
+# B18 development and evidence status
 
 Current status is `DEVELOPMENT_CANDIDATE`. The current Git commit identifies the working tree. Validation is unauthorized for the implementation-only checkpoint.
 
 - Recovered B18 paired evidence and later targeted checkpoints retain their original source and harness identities. They are scoped to the recorded snapshots. [Saved evidence](evidence_b18/)
 - The latest supplied console starts RuntimeFix2. It shows 12 Punk Rage native starts with cost and zero completed transactions, 38 unmatched Dual Shivs client attack reports, and Lua accounting at 755.6 MiB with admission paused near the end of an approximately 26-minute sample. The earlier approximately 55-minute heap incident remains open. [Latest runtime observations](evidence_b18/B18_4_RUNTIME_OBSERVATIONS.md) · [Earlier runtime references](evidence_b18/runtimefix_reference/)
 - B18-4 production changes cover F/G settlement, projectile ownership and release, weapon-aware targeting, weakspot choice, sustained fire, shotgun shell value, special persistence, native melee timing and Dual Shivs. The checkpoint lists implementation gaps and pending acceptance. [Checkpoint](WORK_STATE.md) · [Pending requirements](CURRENT_SCOPE_143.json)
+- The settings continuation adds localized melee profiles, independent saved turn controls and optional Veteran single-shot assistance. SmartMatchmaking's overlap and native reset handling and the pinned mission inventory await authorized acceptance. [Pending requirements](CURRENT_SCOPE_143.json)
 - LuaJIT, comparative decisions, controlled suites, native lifecycle, performance, memory and LIVE are `NOT_ATTEMPTED` for the B18-4 bytes. The two planned Gauntlet source checks are `IMPLEMENTED_NOT_EXECUTED`. The nineteen gate positions await final authorized execution and no delivery archive was generated. [Runner](RUN_OFFLINE.md) · [LIVE acceptance](LIVE_TEST_PLAN.md)
 
 # B17 - PARTIAL / NOT RELEASE APPROVED
