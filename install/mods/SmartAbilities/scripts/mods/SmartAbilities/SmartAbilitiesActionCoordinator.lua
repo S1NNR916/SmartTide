@@ -2750,7 +2750,7 @@ function M.install(mod, h)
             and tx.def.kind ~= "quick_flash"
         local component = comp(ctx.unit, ordinary and tx.def.slot .. "_action" or "weapon_action")
         local quick=tx.def.kind=="item_quick" or tx.def.kind=="quick_flash"
-        local shooting=quick and comp(ctx.unit,"shooting_status") or nil
+        local shooting=(quick or tx.def.kind=="drone") and comp(ctx.unit,"shooting_status") or nil
         local knife_aim
         if shooting and tx.def.kind=="item_quick" then
             local _,_,rotation=h.camera(ctx)
@@ -2766,7 +2766,8 @@ function M.install(mod, h)
             shots=native_component_field(shooting,"num_shots"),
             shot_t=native_component_field(shooting,"shooting_end_time"),
             grenade_look_seq=tx.def.throwable and mod._sa_look_seq or nil,
-            knife_slot=shooting and ws.slot or nil,knife_weapon=shooting and ws.template or nil,knife_aim=knife_aim}
+            knife_slot=quick and shooting and ws.slot or nil,
+            knife_weapon=quick and shooting and ws.template or nil,knife_aim=knife_aim}
     end
     local function ordinary_native_started24(tx,a,fixed_t)
         local before=tx._sa_native_stamp24
@@ -2846,6 +2847,40 @@ function M.install(mod, h)
             and (finite(a.charges) and finite(tx.charges_before) and a.charges<tx.charges_before
                 or finite(a.resource) and finite(tx.resource_before) and a.resource<tx.resource_before-.01)
     end
+    local function deployment_observed18(tx,ctx,ws,fixed,spent)
+        local kind=tx.def.kind
+        if (kind~="drone" and kind~="item_stimm") or ctx.unit~=tx.unit then return false end
+        if not spent and not tx.resource_observed then return false end
+        if ws.slot~="slot_combat_ability" or not own_weapon(ws,tx.def)
+            or not quick_native_started24(tx,ws,fixed) or not finite(ws.action_context_id146)
+            or not finite(ws.time_scale) or ws.time_scale<=0 then return false end
+        local name=ws.action_name
+        local action=ws.template.actions and ws.template.actions[name]
+        if not action or action.consume_ability_usage_cost~=true then return false end
+        local delay=kind=="drone" and action.fire_time or action.place_time
+        if not finite(delay) or not FixedFrame or type(FixedFrame.clamp_to_fixed_time)~="function" then return false end
+        local fixed_ok, trigger=pcall(FixedFrame.clamp_to_fixed_time,delay/ws.time_scale)
+        if not fixed_ok or not finite(trigger) then return false end
+        if kind=="drone" then
+            if (name~="action_instant_release_drone" and name~="action_release_drone")
+                or action.kind~="spawn_projectile" or not finite(action.fire_time) then return false end
+            local stamp=tx._sa_native_stamp24
+            local shooting=comp(ctx.unit,"shooting_status")
+            local shot_time=native_component_field(shooting,"shooting_end_time")
+            -- The weapon extension may clear the streak count during equip.
+            -- ActionSpawnProjectile stamps the native payment frame itself.
+            return finite(shot_time) and finite(stamp.shot_t)
+                and shot_time>stamp.shot_t and shot_time<=fixed+.000001
+                and math.abs(shot_time-ws.action_start_t-trigger)<.00001
+        end
+        if name~="action_release" or action.kind~="place_deployable" then return false end
+        local placement=comp(ctx.unit,"action_place")
+        local place_start=native_component_field(placement,"can_place_time")
+        -- Stimm Field consumes its ability charge inside _place_unit. A
+        -- can-place sample alone, or the release animation, cannot settle it.
+        return finite(place_start) and place_start>=ws.action_start_t-.000001
+            and native_component_field(placement,"can_place")==true and fixed+.000001>=place_start+trigger
+    end
     local function syringe_use_observed18(tx,ctx,ws,fixed)
         if tx.def.kind~="item_inject" or ctx.unit~=tx.unit then return false end
         if tx._sa_syringe_used18 then return true end
@@ -2903,15 +2938,17 @@ function M.install(mod, h)
     local function settle_before_yield18(tx,s,ctx,ws)
         local a=s.abilities[tx.id]
         local fixed=native_now_next21()
+        local spent=resource_spent18(tx,a)
         local _,terminal,applied=ordinary_native_started24(tx,a,fixed)
         local _,thrown=throw_observation18(tx,ctx,ws,fixed)
         local committed=terminal or applied or thrown or tx._sa_throw_release_observed25
             or syringe_use_observed18(tx,ctx,ws,fixed)
+            or deployment_observed18(tx,ctx,ws,fixed,spent)
             or quick_flash18(tx,ctx,ws,fixed)
         return committed and P.settle_native_activation18(tx,{
             valid=s.valid,unit=s.unit,signature=s.signature,now=s.now,input_epoch=s.input_epoch,
             clock_generation=s.clock_generation,simulation_generation=s.simulation_generation,
-            confirmed_activation18=true,resource_spent=resource_spent18(tx,a),
+            confirmed_activation18=true,resource_spent=spent,
         })
     end
     local function effect73_open(tx,now)
@@ -3581,6 +3618,7 @@ function M.install(mod, h)
         ordinary_native_started24 = ordinary_native_started24,
         quick_flash18 = quick_flash18,
         syringe_use_observed18 = syringe_use_observed18,
+        deployment_observed18 = deployment_observed18,
         syringe_offense18 = syringe_offense18,
         throw_observation18 = throw_observation18,
         resource_spent18 = resource_spent18,
@@ -4374,11 +4412,11 @@ function M.install(mod, h)
         local ordinary_observed24,ordinary_terminal18,effect_applied18=parse_helpers18.ordinary_native_started24(tx,a,fixed_now)
         local flash_release18,flash_running18=parse_helpers18.quick_flash18(tx,ctx,ws,fixed_now)
         local syringe_used18=parse_helpers18.syringe_use_observed18(tx,ctx,ws,fixed_now)
+        local deployed18=parse_helpers18.deployment_observed18(tx,ctx,ws,fixed_now,resource_spent)
         local action_observed = tx.def.kind == "claw" and Claw142.activation_observed27(tx,ctx,ws,fixed_now,s)
             or ordinary_observed24
-            or tx.def.kind == "drone" and own and (ws.action_name == "action_instant_release_drone" or ws.action_name == "action_release_drone") and fire_ready
+            or deployed18
             or tx.def.kind == "item_relic" and own and ws.action_name == "action_zealot_channel"
-            or tx.def.kind == "item_stimm" and own and ws.action_name == "action_release" and fire_ready
             or tx.def.kind == "item_shield" and parse_helpers18.shield_release_observed18(tx,ctx,ws,fixed_now,resource_spent)
             or tx.def.kind == "item_assail" and own and (tostring(ws.action_name):find("action_rapid", 1, true) ~= nil) and fire_ready
             or tx.def.kind == "item_brain" and own and ws.action_name == "action_use_power" and fire_ready
@@ -4405,7 +4443,7 @@ function M.install(mod, h)
                 or ((tx.phase == "item-wield" or tx.phase == "observe" or tx.phase == "item-channel"
                     or tx.phase == "item-charge" or tx.phase == "item-channel-release"
                     or tx.phase == "assail-aim" or tx.phase == "assail-rapid-verify") and
-                    (tx.def.kind == "item_shield" or tx.def.kind == "item_relic"
+                    (tx.def.kind == "item_shield" or tx.def.kind == "item_relic" or tx.def.kind == "drone"
                     or tx.def.kind == "item_stimm" or tx.def.kind == "item_assail"
                     or tx.def.kind == "item_brain" or tx.def.kind == "item_chain"
                     or tx.def.kind == "item_missile" or tx.def.quick or tx.def.kind == "item_inject")
@@ -4419,7 +4457,7 @@ function M.install(mod, h)
             resource_spent = resource_spent, action_observed = action_observed,
             owned_native_action24=ordinary_observed24==true,
             owned_native_terminal18=ordinary_terminal18==true,
-            confirmed_activation18=ordinary_terminal18 or effect_applied18 or flash_release18 or syringe_used18
+            confirmed_activation18=ordinary_terminal18 or effect_applied18 or flash_release18 or syringe_used18 or deployed18
                 or tx._sa_throw_release_observed25,
             quick_flash_running18=flash_running18,
             channel_continuation_observed=continued_channel==true,

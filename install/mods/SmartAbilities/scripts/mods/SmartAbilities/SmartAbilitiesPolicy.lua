@@ -2221,6 +2221,7 @@ local function step(tx, o)
         local native_settled=o.owned_native_terminal18==true and tx.resource_observed==true
         local stamped=tx._sa_native_stamp24
         local needs_receipt=tx.def.kind=="quick_flash" or tx.def.kind=="item_inject"
+            or tx.def.kind=="drone" or tx.def.kind=="item_stimm"
             or stamped and stamped.ordinary==true
         if not needs_receipt and tx.action_observed and not o.native_busy
             and (native_settled or o.now - tx.phase_t >= settling) then
