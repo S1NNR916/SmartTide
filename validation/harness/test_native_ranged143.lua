@@ -349,7 +349,8 @@ local function controller_fixture(template,name,scope,archetype_name)
  end
  local native_special_scope=scope=='special_lifecycle'
  local push_dispatches,push_dispatch_t=0,nil
- local push_scope=native_special_scope and (name=='flamer_p1_m1' or name:match('^laspistol_p1_m[13]$'))
+ local shield_bash=scope=='special_hold_sweep' and name=='shotpistol_shield_p1_m1'
+ local push_scope=shield_bash or native_special_scope and (name=='flamer_p1_m1' or name:match('^laspistol_p1_m[13]$'))
  local Push,PushBase
  local push_vector
  if push_scope then
@@ -358,8 +359,9 @@ local function controller_fixture(template,name,scope,archetype_name)
   vector_mt.__add=function(a,b)return vector(a.x+b.x,a.y+b.y,a.z+b.z)end
   vector_mt.__mul=function(a,b)return vector(a.x*b,a.y*b,a.z*b)end
   push_vector=vector
-  local st=nreq('scripts/settings/stamina/weapon_stamina_templates').default
-  archetype_name=archetype_name or 'veteran'
+  local stamina_templates=nreq('scripts/settings/stamina/weapon_stamina_templates')
+  local st=shield_bash and assert(stamina_templates[template.stamina_template]) or stamina_templates.default
+  archetype_name=archetype_name or (shield_bash and 'adamant' or 'veteran')
   local archetype=assert(nreq('scripts/settings/stamina/archetype_stamina_templates')[archetype_name])
   ude.archetype=function()return {name=archetype_name,stamina=archetype}end
   ext.stamina_template=function()return {stamina_modifier=st.stamina_modifier,push_cost=st.push_cost.lerp_basic}end
@@ -1030,6 +1032,9 @@ local function source_ranged_lifecycle(f,tpl,trigger,scenario,push_action)
   for _,lane in ipairs(lanes)do
    local follow=lane.key
    local link=assert(windup.allowed_chain_actions[follow])
+   local is_push=tpl.actions[link.action_name].kind=='push'
+   local prior_push,prior_stamina=f:push_observations()
+   local prior_ammo=ammo()
    local prior=#f.started
    local legal=f.ext:action_input_is_currently_valid('weapon_action',windup.start_input,input,f.now())
    local _,final=f:full_tick({[input]=true})
@@ -1050,24 +1055,31 @@ local function source_ranged_lifecycle(f,tpl,trigger,scenario,push_action)
     local _,released=f:full_tick({})
     if released[input] then return false,'physical special release overwritten' end
    end
-   local sweep=f.started[#f.started]
-   if #f.started~=prior+2 or sweep.action~=link.action_name or sweep.context==start.context
-     or (lane.automatic and sweep.raw~=nil) or (not lane.automatic and sweep.raw~=input) then
+   local followup=f.started[#f.started]
+   if #f.started~=prior+2 or followup.action~=link.action_name or followup.context==start.context
+     or (lane.automatic and followup.raw~=nil) or (not lane.automatic and followup.raw~=input) then
     return nil,'native held-special release did not enter '..link.action_name..'; action='..f.wa.current_action_name
    end
    local terminal
    local settled=wait_for(function()
     for _,ev in ipairs(f.finished)do
-     if ev.context==sweep.context and ev.start==sweep.t and ev.action==sweep.action then terminal=ev end
+     if ev.context==followup.context and ev.start==followup.t and ev.action==followup.action then terminal=ev end
     end
     return terminal~=nil and f.wa.current_action_name=='none' and not trigger.pending
    end,180)
-   local window=f:sweep_observations()[sweep.context]
-   if not settled or terminal.reason~='action_complete' or not window or window.start~=sweep.t
-      or window.action~=sweep.action or f.shots()~=0 then return false,'native held-special sweep did not settle: '..follow end
-   observed[#observed+1]=follow..(lane.automatic and '_automatic' or '')..'='..sweep.action..':'
-    ..start.context..'->'..sweep.context..':'..terminal.reason
+   local window=f:sweep_observations()[followup.context]
+   local dispatch,stamina,_,_,push_t=f:push_observations()
+   local effect=is_push and dispatch==prior_push+1 and stamina<prior_stamina
+      and push_t and push_t>=followup.t and terminal and push_t<=terminal.t
+      or not is_push and window and window.start==followup.t and window.action==followup.action
+   if not settled or terminal.reason~='action_complete' or not effect or f.shots()~=0
+      or name=='shotpistol_shield_p1_m1' and ammo()~=prior_ammo then
+    return false,'native held-special follow-up did not settle: '..follow
+   end
+   observed[#observed+1]=follow..(lane.automatic and '_automatic' or '')..'='..followup.action..':'
+    ..start.context..'->'..followup.context..':'..terminal.reason..(is_push and ':push_dispatch_and_stamina' or ':sweep_window')
   end
+  if tpl.actions.action_bash_start and #observed~=2 then return nil,'both native shield bash routes are required' end
   return #observed>0,'native_special_sweeps='..table.concat(observed,',')..'; physical_special_hold_release=true; native_windows='
    ..#observed..'; emissions=0; hit_or_damage=UNOBSERVED'
  elseif scenario=='special_sweep' then
@@ -1351,7 +1363,8 @@ local function run_responsive_case(tpl,name,scenario)
  if scenario=='mode_transition' then
   if not tpl.alternate_fire_settings then return nil,'no native ADS mode; inspect other mode mechanisms separately' end
   local normal=f.shared._weapon_aim_profile(f.player)
-  if not normal or not responsive.supports(normal) then return nil,'HIP controller not applicable to native profile' end
+  local ads_only=name=='ogryn_gauntlet_p1_m1'
+  if not ads_only and (not normal or not responsive.supports(normal)) then return nil,'HIP controller not applicable to native profile' end
   local ads_preserved=true
   local function step_mode(phys)
    local _,final=f:full_tick(phys)
@@ -1376,7 +1389,17 @@ local function run_responsive_case(tpl,name,scenario)
    if not terminal or trigger.pending then return nil,'old owner/terminal not settled: '..expected end
    return event,terminal
   end
-  local first,term=cycle_one({},normal.damage_action_name);if not first then return nil,term end
+  local first,term
+  if ads_only then
+   local input=modfile('SmartAimingNativeInput')
+   for _=1,35 do step_mode({}) end
+   if f.shots()~=0 or trigger.pending or f.alt.is_active or f.wa.current_action_name~='none'
+      or input.fire_route(tpl,f.wa.current_action_name,'action_shoot_zoomed',
+        input.live_validator(tpl,f.wa,f.ext,f.player,f.now())) then
+    return false,'Gauntlet native projectile was available without ADS' end
+  else
+   first,term=cycle_one({},normal.damage_action_name);if not first then return nil,term end
+  end
   f:set_disabled(true)
   local ads,ads_action,ads_context
   for _=1,120 do
@@ -1384,7 +1407,9 @@ local function run_responsive_case(tpl,name,scenario)
    local p=f.shared._weapon_aim_profile(f.player)
    local active=tpl.actions[f.wa.current_action_name]
    if active and (active.kind=='aim' or active.kind=='block_aiming') and f.alt.is_active
-     and p and responsive.supports(p) and p.damage_action_name~=normal.damage_action_name then
+     and p and responsive.supports(p)
+     and (ads_only and p.damage_action_name=='action_shoot_zoomed'
+       or not ads_only and p.damage_action_name~=normal.damage_action_name) then
     ads,ads_action,ads_context=p,f.wa.current_action_name,f.wa.action_context_id
     break
    end
@@ -1393,7 +1418,27 @@ local function run_responsive_case(tpl,name,scenario)
   f:set_disabled(false);f:set_ray(true)
   local second,term2=cycle_one({action_two_hold=true},ads.damage_action_name)
   if not second then return nil,term2 end
-  f:set_disabled(true);for _=1,240 do f:full_tick({});if f.wa.current_action_name=='none' then break end end
+  f:set_disabled(true)
+  if ads_only then
+   local unzoom,unzoom_terminal
+   for _=1,240 do
+    f:full_tick({})
+    local event=f.started[#f.started]
+    if event and event.action=='action_unzoom' then unzoom=event end
+    local ended=f.finished[#f.finished]
+    if unzoom and ended and ended.action==unzoom.action and ended.context==unzoom.context
+       and ended.start==unzoom.t then unzoom_terminal=ended;break end
+   end
+   local returned=unzoom_terminal and unzoom_terminal.reason=='action_complete'
+     and f.wa.current_action_name=='none' and not f.alt.is_active and not trigger.pending
+   f:set_disabled(false);f:set_ray(true)
+   for _=1,35 do step_mode({}) end
+   return returned==true and ads_preserved and f.shots()==1 and not trigger.pending and second.context~=ads_context,
+    'hip_projectile_denied=true; physical_ads='..tostring(ads_preserved)..'; ads_observed=true; ads_context='..ads_context
+    ..'; shot_context='..second.context..'; shot_terminal='..term2.reason..'; unzoom_context='..tostring(unzoom and unzoom.context)
+    ..'; returned_to_hip='..tostring(returned)..'; native_shot_identities='..f:observed_identities()
+  end
+  for _=1,240 do f:full_tick({});if f.wa.current_action_name=='none' then break end end
   local terminal=f.wa.current_action_name=='none' and not trigger.pending and not f.alt.is_active
   local block_settled=tpl.actions[ads_action].kind~='block_aiming' or not f.block.is_blocking
   return terminal and block_settled and ads_preserved and first.context~=second.context
@@ -1823,6 +1868,10 @@ local function load_template(name,entry,scope)
  if arg[5]=='responsive_special_lifecycle' then
   for _,key in ipairs({'ammo_template','weapon_special_class','special_action_name'})do local a=full:match('\n(weapon_template%.'..key..' = [^\n]+)');if a then suffix=suffix..'\n'..a end end
   local tweak=full:match('\n(weapon_template%.weapon_special_tweak_data = %b{})');if tweak then suffix=suffix..'\n'..tweak end
+ end
+ if arg[5]=='responsive_special_hold_sweep' and name=='shotpistol_shield_p1_m1' then
+  local stamina=assert(full:match('\n(weapon_template%.stamina_template = [^\r\n]+)'))
+  suffix=suffix..'\n'..stamina
  end
  if scope=='reload_lifecycle' or arg[5]=='responsive_reload_lifecycle' or arg[5]=='responsive_special_sweep'
   or arg[5]=='charge_active_ray_lost' or arg[5]=='charge_active_trigger_disable'

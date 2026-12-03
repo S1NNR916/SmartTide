@@ -21,7 +21,7 @@ ROUTES = {
 def execution_case(template, field):
     if field in {"target_switch", "side_rear"}:
         return INTEGRATED, f"native_matrix_ranged_{template}_{field}"
-    if field == "special" and template == "autogun_p3_m2":
+    if field == "special" and template in {"autogun_p3_m2", "shotpistol_shield_p1_m1"}:
         return RESPONSIVE, f"{template}__responsive_special_hold_sweep"
     if field == "special" and template == "galvanic_rifle_p1_m1":
         return RESPONSIVE, f"{template}__responsive_special_sweep"

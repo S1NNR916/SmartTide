@@ -32,6 +32,8 @@
     "grenade_release_reliability": {"state": "IMPLEMENTED_NOT_EXECUTED", "scope": "Quick Flash and normal throws require scoped native release and cost evidence. Physical ownership and prior force-field and knife paths are preserved."},
     "native_damage_attribution": {"state": "PARTIAL", "scope": "Exact local contact remains required. The pinned client attack report RPC lacks an action identifier, so unmatched reports cannot support learning."},
     "gauntlet_native_auto_and_burst_proof": {"state": "IMPLEMENTED_NOT_EXECUTED", "scope": "Added a narrow pinned-source proof candidate for ordinary ADS projectile cadence. Both matrix rows remain NOT_VERIFIED pending execution."},
+    "gauntlet_mode_transition_fixture": {"state": "IMPLEMENTED_NOT_EXECUTED", "scope": "Observe rejected hip projectile admission, physical native ADS, correlated projectile dispatch, unzoom terminal and returned hip state under the existing case identity."},
+    "shotpistol_shield_special_fixture": {"state": "IMPLEMENTED_NOT_EXECUTED", "scope": "Use the existing held-special fixture for the actual light push with native stamina and heavy sweep window, both linked to the shield windup and terminal."},
     "focused_memory_ownership": {"state": "IMPLEMENTED_NOT_EXECUTED", "scope": "Release pooled target references after each completed aim scan. Bound the shotgun snapshot to three targets and retire it at aim and gameplay boundaries. Long-session heap ownership remains open."}
   },
   "canonical": [
