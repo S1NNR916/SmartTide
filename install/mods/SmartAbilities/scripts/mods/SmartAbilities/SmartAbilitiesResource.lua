@@ -5,6 +5,24 @@ local function finite(x)
     return type(x)=="number" and x==x and x~=math.huge and x~=-math.huge
 end
 local function num(x,default) return finite(x) and x or default end
+local function regenerates(ability)
+    return ability and finite(ability.regen_per_second) and ability.regen_per_second>0
+end
+local function full_regenerating(ability)
+    return regenerates(ability) and finite(ability.charges) and finite(ability.max_charges)
+        and ability.max_charges>0 and ability.charges>=ability.max_charges
+end
+local function seconds_per_use(ability)
+    if regenerates(ability) and finite(ability.resource_cost) and ability.resource_cost>0 then
+        return ability.resource_cost/ability.regen_per_second
+    end
+    return num(ability.cooldown,40)
+end
+function M.capped_combat_window(ability,snapshot,id)
+    return full_regenerating(ability)
+        and num(snapshot.ready_in_combat and snapshot.ready_in_combat[id],0)
+            >=math.min(6,math.max(2,seconds_per_use(ability)*.08))
+end
 function M.observe(state, snapshot, now, engaged)
     state=state or {}
     if not finite(now) or type(snapshot)~="table" then return state end
@@ -94,15 +112,13 @@ function M.assess(def, ability, s, near, mid, id)
         value=high*7+total*1.5+math.min(allies,3)*4
         eligible=(allies>=1 and (high>=1 or total>=4)) or high>=2 and total>=3
     end
-    local cooldown=num(ability.cooldown,num(ability.resource_cost,40))
-    local regenerates=finite(ability.regen_per_second) and ability.regen_per_second>0
-    local capped=regenerates and finite(ability.charges) and finite(ability.max_charges)
-        and ability.max_charges>0 and ability.charges>=ability.max_charges
-    local wait_cost=regenerates and math.min(14,age*20/math.max(10,cooldown)) or 0
-    local cap_cost=capped and num(ability.max_charges,1)>1 and 5 or 0
+    local cooldown=seconds_per_use(ability)
+    local renewable=regenerates(ability)
+    local wait_cost=renewable and math.min(14,age*20/math.max(10,cooldown)) or 0
+    local cap_cost=full_regenerating(ability) and 5 or 0
     local threshold=16
     local safe=num(s.tti,999)>num(def.budget,1)+.25
-    local use=ability.ready==true and ability.active==false and safe and eligible
+    local use=renewable and ability.ready==true and ability.active==false and safe and eligible
         and age>=math.min(6,math.max(2,cooldown*.08)) and value+wait_cost+cap_cost>=threshold
     return {decision=use and "USE_NOW" or "SAVE",reason=not safe and "defense-budget"
         or not eligible and "no-kind-value" or use and "valuable-regenerating-window" or "reserve-value",
@@ -152,16 +168,16 @@ function M.priority_bonus(plan,s)
     local charges=a and num(a.charges,nil)
     local age=num(s and s.ready_in_combat and s.ready_in_combat[plan.id],0)
     if def.slot=="combat_ability" then
-        local waiting=math.min(22,age*.4)
-        if charges and max_charges and max_charges>1 and charges>=max_charges then
-            waiting=waiting+18 -- regenerating F at charge cap wastes recharge opportunity
+        local waiting=regenerates(a) and math.min(22,age*.4) or 0
+        if full_regenerating(a) then
+            waiting=waiting+(max_charges>1 and 18 or 8)
         end
         return waiting+M.mortis_priority31(plan,s)
     end
     if def.slot=="grenade_ability" and charges and max_charges and max_charges>=1 then
         -- In a genuinely good G opportunity, choose finite resources carefully.
         -- Existing native safety, trajectory and last-charge reservation still apply.
-        if charges==1 then return -12+M.mortis_priority31(plan,s) end
+        if charges==1 and not full_regenerating(a) then return -12+M.mortis_priority31(plan,s) end
         if charges>=max_charges then return 6+M.mortis_priority31(plan,s) end
     end
     return M.mortis_priority31(plan,s)

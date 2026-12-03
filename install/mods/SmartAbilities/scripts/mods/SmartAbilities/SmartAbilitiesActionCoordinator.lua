@@ -418,9 +418,25 @@ function M.install(mod, h)
         return false
     end
 
+    local function ability_regen18(extension,equipped,pool,stats)
+        local native=equipped and equipped[pool]
+        if not native or native.only_uses_charges or not stats
+            or call(extension,"is_ability_resource_regen_paused",pool)~=false then return nil end
+        local percent=native.resource_regen_percent_per_second or 0
+        local base=native.resource_regen_per_second or 0
+        if not finite(percent) or not finite(base) then return nil end
+        local maximum=percent~=0 and call(extension,"max_ability_resource",pool) or 0
+        local drain=call(extension,"get_ability_resource_cost_per_second",pool)
+        if not finite(maximum) or not finite(drain) then return nil end
+        local flat=stats[pool.."_resource_flat_regen"] or 0
+        local factor=stats[pool.."_resource_regen_modifier"] or 1
+        if finite(flat) and finite(factor) then return (base+percent*maximum+flat)*factor-drain end
+    end
+
     local function abilities(ctx)
         local ae = ext(ctx.unit, "ability_system")
         local equipped = call(ae, "equipped_abilities")
+        local stats=call(ext(ctx.unit,"buff_system"),"stat_buffs")
         local result, names = {}, {}
         local tx24=mod._sa_tx
         local core=type(get_mod)=='function' and get_mod('SmartCombatCore')
@@ -491,8 +507,8 @@ function M.install(mod, h)
                     max_charges = resource52("max_ability_charges", pool),
                     resource = resource52("remaining_ability_resource", pool), pool = pool,
                     cooldown = native and native.cooldown,
-                    regen_per_second = native and native.resource_regen_per_second,
-                    resource_cost = native and native.resource_cost_per_charge,
+                    regen_per_second = type(pool)=="string" and ability_regen18(ae,equipped,pool,stats) or nil,
+                    resource_cost = call(ae,"get_ability_resource_cost_per_use",slot),
                     range = native_range(ctx, d.kind, native, d), assessment_radius = 3.0,
                 }
             end

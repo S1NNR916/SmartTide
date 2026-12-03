@@ -305,7 +305,7 @@ local function high(e) return e.elite or e.special or e.monster end
 -- Production scanner already supplies LOS, FOV/dot and living target evidence.
 -- Weapon native state comes from the existing Core weapon snapshot, never a
 -- second scanner, guessed ammo count or a speculative damage prediction.
-function M.veteran_stance_window14614(s)
+function M.veteran_stance_window14614(s,charge_pressure)
     if type(s)~="table" or s.weapon_slot~="slot_secondary" then
         return nil,"stance-not-ranged-weapon"
     end
@@ -344,6 +344,7 @@ function M.veteran_stance_window14614(s)
     local useful=(count_high>=2 and count_total>=2)
         or (count_high>=1 and count_total>=5)
         or (sniper_targeted and count_high>=1)
+        or (charge_pressure and (count_high>=1 or count_total>=3))
     if not useful then return nil,"stance-no-shooting-window" end
     return {reason="stance-verified-fire-window14614",score=76+score,
         high=count_high,total=count_total,first_effect="NATIVE_SHOT_UNPROVEN"}
@@ -355,7 +356,7 @@ end
 -- required_weapon_type="ranged" (1.13.4). The runtime must still verify
 -- the equipped id and can_use_ability; this is *opportunity* only.
 -- Reuse 36 already native-LOS-tested Core candidates, no extra scanner.
-function M.nonveteran_stance_window14614(def,s)
+function M.nonveteran_stance_window14614(def,s,charge_pressure)
     if type(def)~="table" or type(s)~="table" or
         not (def.class=="ogryn" and def.kind=="ranged_stance"
             or def.class=="broker" and def.kind=="ranged_stance") then
@@ -402,11 +403,13 @@ function M.nonveteran_stance_window14614(def,s)
         useful=(high_count>=2 and total>=3)
             or (total>=6 and unstaggered>=5)
             or (s.ally_danger==true and high_count>=1 and total>=3)
+            or (charge_pressure and s.ranged_clip>=2 and (total>=4 or high_count>=1 and total>=2))
     else
         -- Focus benefits from precise fast elimination, including a fresh
         -- confirmed sniper on the team; never infer a target from presence.
         useful=high_count>=2 or (high_count>=1 and total>=4)
             or targeted_sniper
+            or (charge_pressure and (high_count>=1 or total>=4))
     end
     if not useful then return nil,"stance-no-valued-fire-window" end
     return {reason=def.class=="ogryn" and "gunlugger-real-fire-window14614"
@@ -1159,11 +1162,13 @@ local function candidate(s, id, a, def, opts)
             end
         end
     elseif def.kind == "ranged_stance" then
+        local charge_pressure=opts.smart_ability_proactive142~=false and Resource142
+            and Resource142.capped_combat_window and Resource142.capped_combat_window(a,s,id)
         if def.class=="veteran" then
-            local shooting=M.veteran_stance_window14614(s)
+            local shooting=M.veteran_stance_window14614(s,charge_pressure)
             if shooting then reason,score=shooting.reason,shooting.score end
         elseif def.class=="ogryn" or def.class=="broker" then
-            local shooting=M.nonveteran_stance_window14614(def,s)
+            local shooting=M.nonveteran_stance_window14614(def,s,charge_pressure)
             if shooting then reason,score=shooting.reason,shooting.score end
         end
     elseif def.kind == "stealth" then
