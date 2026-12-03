@@ -220,7 +220,8 @@ local function process_attempts(t)
     local r = data.runtime
     if not r then return end
     for id, attempt in pairs(data.pending_attempts) do
-        if t - (attempt.at or t) >= ATTEMPT_VERIFY_DELAY then
+        if t - (attempt.at or t) >= ATTEMPT_VERIFY_DELAY and data.last_scan_t~=(attempt.checked_at or -10000) then
+            attempt.checked_at=data.last_scan_t
             local completed=r.completed_by_id[id]
             local fraction = r.progress_fraction_by_id and r.progress_fraction_by_id[id]
             local value = r.progress_value_by_id and r.progress_value_by_id[id]
@@ -228,11 +229,23 @@ local function process_attempts(t)
             local advanced=comparable and value>attempt.progress_value
                 or type(fraction)=="number" and type(attempt.progress_fraction)=="number"
                     and fraction>attempt.progress_fraction
+            local waiting_for_effect=false
+            if not completed and not advanced and id=="broker_stay_in_punk_rage" then
+                local player=local_player()
+                local unit=player and player.player_unit
+                local buff=unit and ALIVE and ALIVE[unit] and ScriptUnit.has_extension(unit,"buff_system")
+                waiting_for_effect=buff and buff:has_buff_using_buff_template("broker_punk_rage_stance")==true
+                if waiting_for_effect then attempt.last_active_scan=data.last_scan_t end
+                -- The stat event is emitted on native buff stop. Give the
+                -- next progress refresh time to carry that event.
+                waiting_for_effect=waiting_for_effect or attempt.last_active_scan
+                    and data.last_scan_t-attempt.last_active_scan<=SCAN_INTERVAL
+            end
             if completed == true or advanced then
                 data.suspended_by_mission[id] = nil
                 data.retry_after[id] = nil
                 data.unsuccessful_attempts[id] = nil
-            else
+            elseif not waiting_for_effect then
                 -- Native effect windows and remote receipts can outlast the
                 -- initial sample. Bound repeat spending without treating
                 -- an unchanged or missing counter as a failed achievement.
@@ -245,7 +258,7 @@ local function process_attempts(t)
                 local delay=id=="cryptic_chordclaw_kills_combo" and 4 or 8
                 data.retry_after[id]=t+delay*2^math.min(3,retries)
             end
-            data.pending_attempts[id] = nil
+            if not waiting_for_effect then data.pending_attempts[id] = nil end
         end
     end
 end
