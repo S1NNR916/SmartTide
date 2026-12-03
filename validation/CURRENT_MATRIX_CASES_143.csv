@@ -2213,7 +2213,7 @@ RANGED,dual_autopistols_p1_m1,native_single,,,no
 RANGED,dual_autopistols_p1_m1,native_burst,,,no
 RANGED,dual_autopistols_p1_m1,charge_release,,,yes
 RANGED,dual_autopistols_p1_m1,ads,test_native_ranged143.lua,dual_autopistols_p1_m1__responsive_ads_initial_conflict,no
-RANGED,dual_autopistols_p1_m1,mode_transition,,,no
+RANGED,dual_autopistols_p1_m1,mode_transition,test_native_ranged143.lua,dual_autopistols_p1_m1__responsive_mode_transition,no
 RANGED,dual_autopistols_p1_m1,special,test_native_ranged143.lua,dual_autopistols_p1_m1__responsive_special_sweep,no
 RANGED,dual_autopistols_p1_m1,resource_depletion,test_native_ranged143.lua,dual_autopistols_p1_m1__responsive_resource_depletion,no
 RANGED,dual_autopistols_p1_m1,reload,test_native_ranged143.lua,dual_autopistols_p1_m1__responsive_reload_lifecycle,no
@@ -2429,7 +2429,7 @@ RANGED,ogryn_gauntlet_p1_m1,native_single,test_native_ranged143.lua,ogryn_gauntl
 RANGED,ogryn_gauntlet_p1_m1,native_burst,,,no
 RANGED,ogryn_gauntlet_p1_m1,charge_release,,,yes
 RANGED,ogryn_gauntlet_p1_m1,ads,test_native_ranged143.lua,ogryn_gauntlet_p1_m1__responsive_initial_conflict,no
-RANGED,ogryn_gauntlet_p1_m1,mode_transition,,,no
+RANGED,ogryn_gauntlet_p1_m1,mode_transition,test_native_ranged143.lua,ogryn_gauntlet_p1_m1__responsive_mode_transition,no
 RANGED,ogryn_gauntlet_p1_m1,special,,,no
 RANGED,ogryn_gauntlet_p1_m1,resource_depletion,,,no
 RANGED,ogryn_gauntlet_p1_m1,reload,,,no
@@ -3221,7 +3221,7 @@ RANGED,shotgun_p4_m1,native_single,test_native_ranged143.lua,shotgun_p4_m1__resp
 RANGED,shotgun_p4_m1,native_burst,,,yes
 RANGED,shotgun_p4_m1,charge_release,,,yes
 RANGED,shotgun_p4_m1,ads,test_native_ranged143.lua,shotgun_p4_m1__responsive_ads_initial_conflict,no
-RANGED,shotgun_p4_m1,mode_transition,,,no
+RANGED,shotgun_p4_m1,mode_transition,test_native_ranged143.lua,shotgun_p4_m1__responsive_mode_transition,no
 RANGED,shotgun_p4_m1,special,test_native_ranged143.lua,shotgun_p4_m1__responsive_special_lifecycle,no
 RANGED,shotgun_p4_m1,resource_depletion,test_native_ranged143.lua,shotgun_p4_m1__responsive_resource_depletion,no
 RANGED,shotgun_p4_m1,reload,test_native_ranged143.lua,shotgun_p4_m1__responsive_reload_fire,no
@@ -3270,7 +3270,7 @@ RANGED,shotpistol_shield_p1_m1,native_burst,,,yes
 RANGED,shotpistol_shield_p1_m1,charge_release,,,yes
 RANGED,shotpistol_shield_p1_m1,ads,,,no
 RANGED,shotpistol_shield_p1_m1,mode_transition,,,no
-RANGED,shotpistol_shield_p1_m1,special,,,no
+RANGED,shotpistol_shield_p1_m1,special,test_native_ranged143.lua,shotpistol_shield_p1_m1__responsive_special_hold_sweep,no
 RANGED,shotpistol_shield_p1_m1,resource_depletion,test_native_ranged143.lua,shotpistol_shield_p1_m1__responsive_resource_depletion,no
 RANGED,shotpistol_shield_p1_m1,reload,test_native_ranged143.lua,shotpistol_shield_p1_m1__responsive_reload_lifecycle,no
 RANGED,shotpistol_shield_p1_m1,vent,,,yes

@@ -1059,6 +1059,9 @@ local function candidate(s, id, a, def, opts)
             or (s.ally_danger and near.high >= 2 and near.total >= 4)
             or (near.boss > 0 and near.high >= 1 and tough <= .55) then
             reason, score = "syringe-danger-window", 101 + near.high
+        elseif s.syringe_offense18 and (near.boss>0 or near.high>=2
+            or near.unstaggered>=4 or s.weapon_slot=="slot_secondary" and mid.shooters>=3) then
+            reason, score = "syringe-capped-offensive-effect", 72 + math.min(near.high,4)
         end
     elseif def.kind == "item_stimm" then
         if (s.ally_danger and num(s.allies_near,0) >= 1 and near.high >= 1)

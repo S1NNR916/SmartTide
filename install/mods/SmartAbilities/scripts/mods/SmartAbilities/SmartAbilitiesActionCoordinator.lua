@@ -495,6 +495,9 @@ function M.install(mod, h)
                 if cast_buff then
                     active = true -- Native shield / stance still running after the cast animation.
                 end
+                if d.kind=="item_inject" and call(ext(ctx.unit,"buff_system"),"has_keyword","syringe")==true then
+                    active=true
+                end
                 -- NEXT26: deployed Nuncio uses an externally controlled aura,
                 -- not ability_template_tweak_data.buff_to_add. Avoid replacing
                 -- an already useful local aura. This is not native start proof:
@@ -2862,6 +2865,21 @@ function M.install(mod, h)
         if used then tx._sa_syringe_used18=true end
         return used
     end
+    local function syringe_offense18(s,ctx)
+        local id="broker_ability_syringe"
+        local ability=s.abilities[id]
+        if not ability or ability.ready~=true or ability.active~=false
+            or not Resource142.capped_combat_window(ability,s,id) then return false end
+        local talent=ext(ctx.unit,"talent_system")
+        for name,data in pairs(TalentSettings26 and TalentSettings26.broker_stimm or {}) do
+            local stats=data.buff_data and data.buff_data.stat_buffs
+            if stats and ((stats.power_level_modifier or 0)>0 or (stats.attack_speed or 0)>0) then
+                local tier=call(talent,"buff_template_tier",name)
+                if finite(tier) and tier>0 then return true end
+            end
+        end
+        return false
+    end
     local function throw_observation18(tx,ctx,ws,fixed)
         if not tx.def.throwable or not own_weapon(ws,tx.def) or not finite(fixed)
             or not finite(tx.throw_release_fixed25) or not finite(ws.action_start_t)
@@ -3562,6 +3580,7 @@ function M.install(mod, h)
         ordinary_native_started24 = ordinary_native_started24,
         quick_flash18 = quick_flash18,
         syringe_use_observed18 = syringe_use_observed18,
+        syringe_offense18 = syringe_offense18,
         throw_observation18 = throw_observation18,
         resource_spent18 = resource_spent18,
         settle_before_yield18 = settle_before_yield18,
@@ -3874,6 +3893,9 @@ function M.install(mod, h)
             if #s.enemies == 0 then parse_helpers18.sa_reason("no-visible-tactical-enemies") end
             mod._sa_economy142_state=Resource142.observe(mod._sa_economy142_state,
                 s,now,#s.enemies>0)
+            if #s.enemies>0 and base_opts.smart_ability_proactive142~=false then
+                s.syringe_offense18=parse_helpers18.syringe_offense18(s,ctx)
+            end
             local default_plans, rejected = P.candidates(s, base_opts)
             if bridge_detail24 then
                 for id,why in pairs(rejected or {}) do parse_helpers18.bridge_save24(s,tostring(why),id) end

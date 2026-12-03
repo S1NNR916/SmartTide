@@ -1376,7 +1376,8 @@ local function run_responsive_case(tpl,name,scenario)
     step_mode(phys);local pending=trigger.pending
     if pending and not p then p=pending end
     if not event then for j=count+1,#f.started do local a=f.started[j];if a.action==expected then event=a;break end end end
-    if p and event and p.native_seen and p.native_start_t==event.t and p.action_name==event.action and p.before_action_component146==f.wa then seen=true end
+    if p and event and p.native_seen and p.native_start_t==event.t and p.native_context146==event.context
+       and p.action_name==event.action and p.before_action_component146==f.wa then seen=true end
     if event and seen and f.shots()>initial then f:set_ray(false);break end
    end
    if not (event and seen and f.shots()>initial) then return nil,'missing native emission or exact ACK: '..tostring(expected) end
