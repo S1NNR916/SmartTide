@@ -278,10 +278,13 @@ return function(shared)
                     end
 
                     local consumed_special = next_special
-                    if features and features.direct and next_special and features.special_variant and not special_toggle then
-                        -- Conservative look-ahead: assume a powered/revved damage profile may be consumed
-                        -- by this hit. Runtime replanning immediately corrects weapons that retain charge.
-                        consumed_special = false
+                    if features and features.direct and next_special and not special_toggle then
+                        if ctx.persistent_mode_after_action18 then
+                            consumed_special=ctx.persistent_mode_after_action18(target,features.special_variant)
+                        else
+                            -- Other powered variants may be consumed on contact.
+                            consumed_special=not features.special_variant
+                        end
                     end
                     if preferred and (special_setup or special_toggle)
                         and type(target.total_time)=='number' and target.total_time<math.huge then

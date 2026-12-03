@@ -7,13 +7,13 @@ Branch `smartfamily-143-b18`. `MODE=DEVELOPMENT`, `VALIDATION_AUTHORIZED=NO`, st
 - F/G continues reading the exact native action after acknowledgement and retains its scheduled native finish. Paid Punk Rage and observed fresh Veteran Volley Fire or Infiltrate effects can settle while the buff continues. Active Veteran effects guard against redundant automatic casts. Exact Quick Flash and equipped grenade release witnesses require actual native dispatch and a corresponding cost. Genuine physical input and defensive priority still use the shared arbiter.
 - Ranged target comparison uses weapon mode, armor, native damage and a bounded existing shortlist. It preserves urgent threat tiers and recognizes a verified zero-damage incumbent. Zone choice uses native time to first or next shot, spread and reachable geometry. An acknowledged automatic action can keep firing through small changes while the current ray remains a safe hostile path.
 - Shotgun selection compares the ordinary and exact alternate native shell, resource and native load time. The cleaving alternative uses the native horizontal envelope for at most three already admitted targets. The native pellet minimum floors power after predicted contact. The geometric estimate awaits comparison with actual pellet contacts and native stagger or burns.
-- Transonic weighs the current encounter against both native transition times and useful time in the active Zealot effect. Arc Maul rereads the live charge before deactivation and applies existing quiet and capacity rules. The shared combo planner samples current native attack timing with each selected action's handling template. For both Zealot post-dash variants, supported combo edges retain an in-flight action's scale and remove its expiring buff contribution only for subsequent action starts. Melee retains a valid reachable incumbent over a marginal alternative.
+- Transonic weighs the current encounter against both native transition times and useful time in the active Zealot effect. Arc Maul rereads the live charge before deactivation and applies existing quiet and capacity rules. Crowbar and Saw keep their native manual-toggle state through powered sweeps, with a final live reread before automatic activation. The shared planner samples timing with each selected action's handling template. Both Zealot post-dash variants retain the scale of started actions and apply expiry at later action starts on supported edges. Melee retains a valid reachable incumbent over a marginal alternative.
 - Dual Shivs uses the actual parser and both marks' native throw. Projectile acknowledgement requires the exact action context, generation, charge decrement and shooting-status evidence. Camera restoration stays within the current player, weapon and simulation. The client attack report RPC lacks the action identity needed to recover an unmatched exact local contact. Such reports remain outside learning samples.
 - Pooled aim and AoE scratch entries release their target references after use. The shotgun scene stores at most three scalar observations and clears on aim suspension and mission boundaries. The native source, prior defense settlement, equipment handoff and manual mission-object handling remain covered by their existing independent requirements.
 
 ## Pending implementation and acceptance
 
-- Broader native attack-mode value, powered special persistence beyond Transonic and Arc Maul, shotgun burn or stagger value, and F/G effect valuation across all applicable families remain partial. Candidate timing around Zealot buff expiry still needs comparative native execution before, across and after the boundary. All 71 templates and both Shivs marks still need comparative native evidence. The supplied RuntimeFix2 sample identifies only that earlier build. [Runtime observations](evidence_b18/B18_4_RUNTIME_OBSERVATIONS.md)
+- Broader native attack-mode value, persistence for other powered special families, shotgun burn or stagger value, and F/G effect valuation across all applicable families remain partial. Candidate timing around Zealot buff expiry still needs comparative native execution before, across and after the boundary. All 71 templates and both Shivs marks still need comparative native evidence. The supplied RuntimeFix2 sample identifies only that earlier build. [Runtime observations](evidence_b18/B18_4_RUNTIME_OBSERVATIONS.md)
 - The 56-position F/G inventory still has unresolved shared routes. Four Staff equipment overrides have controlled native-wield fixtures awaiting execution. Adaptive Staff and twelve LMB conflicts remain regression scope. Two ranged camera cases, one automatic high-value special, eight finish, nine dodge and twelve manual-object requirements await exact applicable evidence. Remaining implementations and fixture gaps are tracked independently. [Scope](CURRENT_SCOPE_143.json)
 - Ten ranged fields remain unresolved. The Gauntlet fixture now covers its ADS-only projectile transition and exact return to hip. A separate pinned-source proof candidate exists for auto and burst. The shield Shotpistol special fixture covers native light push with stamina and heavy sweep. These additions await execution. Gauntlet physical ADS still prevents rear steering. Needle Pistol mode fields lack resolved player-slot applicability.
 - The approximately 55-minute heap assertion remains unverified for the current bytes. The latest RuntimeFix2 log ends after approximately 26 minutes with Lua accounting at 755.6 MiB and admission paused. The prior memory evidence, current ownership corrections and future long-session evidence are tracked separately.
@@ -21,7 +21,7 @@ Branch `smartfamily-143-b18`. `MODE=DEVELOPMENT`, `VALIDATION_AUTHORIZED=NO`, st
 
 ## Production diff against the prior B18 checkpoint
 
-The production diff contains 21 files, 757 additions and 180 removals. Runner, harness, evidence, inventory and documentation use separate Git diffs.
+The production diff contains 23 files, 792 additions and 185 removals. Runner, harness, evidence, inventory and documentation use separate Git diffs.
 
 | Production file | Added | Removed |
 | --- | ---: | ---: |
@@ -38,11 +38,13 @@ The production diff contains 21 files, 757 additions and 180 removals. Runner, h
 | SmartAoEValue.lua | 41 | 26 |
 | SmartFireCycle.lua | 2 | 2 |
 | SmartMeleeActivationPolicy.lua | 25 | 24 |
-| SmartMeleeAttackExecutor.lua | 7 | 2 |
-| SmartMeleeCombatPlanner.lua | 18 | 4 |
-| SmartMeleeDecisionEngine.lua | 37 | 14 |
+| SmartMeleeAttackExecutor.lua | 12 | 2 |
+| SmartMeleeChainSearch.lua | 7 | 4 |
+| SmartMeleeCombatPlanner.lua | 21 | 4 |
+| SmartMeleeDecisionEngine.lua | 40 | 15 |
 | SmartMeleeDualShivsThrow.lua | 63 | 21 |
 | SmartMeleeNativeActionGraph.lua | 158 | 8 |
 | SmartMeleePlanLifecycle.lua | 5 | 1 |
 | SmartMeleeRangedUtility.lua | 10 | 2 |
 | SmartMeleeSpecialResourcePolicy.lua | 11 | 2 |
+| SmartMeleeSpecialSemantics.lua | 17 | 0 |

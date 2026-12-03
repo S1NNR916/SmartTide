@@ -1049,7 +1049,9 @@ function Engine.choose(actions, root, ctx, api)
                                 api.safe(edge,action,pred.features,ctx,state.elapsed,pred,end_t) then
                                 expanded=expanded+1
                                 local next_state={node=edge.action_name,elapsed=end_t,
-                                    powered=state.powered and not pred.features.special_variant,
+                                    powered=state.powered and (ctx.persistent_mode_after_action18
+                                        and ctx.persistent_mode_after_action18(action,pred.features.special_variant)
+                                        or not ctx.persistent_mode_after_action18 and not pred.features.special_variant),
                                     spent=(state.spent or 0)+(edge._sms_special_lane and 1 or 0),
                                     control=state.control+number(pred.control,0),
                                     primary_damage=number(state.primary_damage,0),

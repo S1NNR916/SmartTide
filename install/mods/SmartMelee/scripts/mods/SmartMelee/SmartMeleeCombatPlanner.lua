@@ -559,6 +559,9 @@ return function(shared)
             end
         end
         ctx.weapon_template=ws.template
+        if mod._sms.native_manual_special_off18(ws.template,ctx.template_name) then
+            ctx.persistent_mode_after_action18=mod._sms.persistent_mode_after_action18
+        end
         if mod._sms.economy19 then
             local pc=_local_player_ctx_raw();local u=pc and pc.unit
             local be=u and ScriptUnit.has_extension(u,"buff_system")

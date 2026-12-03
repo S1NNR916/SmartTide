@@ -973,6 +973,11 @@ return function(shared)
             mod._smart_melee_plan_cache_key=nil
             return false
         end
+        if special_behavior=="activation" and plan.context.persistent_mode_after_action18
+            and (not ws.slot_component or ws.slot_component.special_active~=false) then
+            mod._smart_melee_plan_cache_key=nil
+            return false
+        end
         -- No automatic start/continuation based on the wide preview sensor or a
         -- stale plan. Physical LMB uses the same canonical native executor below.
         if auto23 then

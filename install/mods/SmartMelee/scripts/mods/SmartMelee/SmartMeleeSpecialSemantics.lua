@@ -3,6 +3,20 @@
 return function(shared)
     local _ENV = shared
     if setfenv then setfenv(1, shared) end
+    function mod._sms.native_manual_special_off18(template,name)
+        local tweak=template and template.weapon_special_tweak_data
+        return (name=="crowbar_p1_m1" or name=="saw_p1_m1")
+            and template and template.weapon_special_class=="WeaponSpecialActivateToggle"
+            and tweak and type(tweak.set_inactive_func)=="function"
+    end
+
+    function mod._sms.persistent_mode_after_action18(action,special_variant)
+        -- Native ActivateToggle has no sweep-finish or damage-window cost.
+        -- The Crowbar and Saw accept an off write only with manual_toggle.
+        if action.kind~="sweep" then return not special_variant end
+        return not (action.toggle_special_off_during_sweep or action.activate_special_during_sweep)
+    end
+
     function mod._sms.special_behavior(edge, action, actions, ctx)
         if not edge or (edge.kind ~= "special" and edge.kind ~= "special_hold") then return nil end
         if type(action) ~= "table" then return "unknown" end
@@ -21,6 +35,9 @@ return function(shared)
         end
         local desc = mod._sms.action_descriptor(action, edge.action_name)
         local kind = string.lower(tostring(action.kind or ""))
+        if ctx and ctx.persistent_mode_after_action18 and native_class=="toggle" then
+            return ctx.runtime_special_active and "utility" or "activation"
+        end
 
         -- Transonic's stance toggle animation is named `attack_special_parry`/`parry_finished`.
         -- Weapon semantics must win over animation vocabulary or the actual stance edge is discarded.
