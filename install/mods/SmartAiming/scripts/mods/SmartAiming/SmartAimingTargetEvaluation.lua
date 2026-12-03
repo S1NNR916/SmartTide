@@ -1463,7 +1463,7 @@ return function(shared)
             if shared._staff_commitment then commitment,commitment_weapon=shared._staff_commitment(player_unit) end
             if commitment_weapon~=wp.template_name then commitment=nil end
             best=mod._target_utility.choose({candidates=admitted_targets,best=best,weapon=wp,
-                old=mod._target,now=shared._now(),aim_speed=speed,
+                old=mod._target,now=shared._now(),aim_speed=speed,player=player_unit,native_damage_profile=DamageProfile,
                 enabled=use_smart102 and _safe_setting('global_ttk_optimizer',true)==true,
                 commitment=commitment,ballistics=mod._smart_ballistics,
                 effectiveness=service and service.effectiveness,probability=service and service.probability,

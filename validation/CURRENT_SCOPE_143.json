@@ -5,7 +5,7 @@
       {"id": 1, "requirement": "Complete native melee profiles", "implementation": "PARTIAL", "acceptance": "NOT_ATTEMPTED", "remaining": "71 player item and registry identities match. Reconcile all specialized per-action profiles and live slot evidence."},
       {"id": 2, "requirement": "Complete melee combo quality", "implementation": "PARTIAL", "acceptance": "NOT_ATTEMPTED", "remaining": "Retain the native bounded search and contact-limited state. Complete action-family comparisons for all 71 marks."},
       {"id": 3, "requirement": "Complete native ranged profiles", "implementation": "PARTIAL", "acceptance": "NOT_ATTEMPTED", "remaining": "65 registry marks accounted for. Resolve Needle Pistol M3, the Laspistol P1 M2 UI alias and the remaining native mode fields."},
-      {"id": 4, "requirement": "Smart weapon-aware target priorities", "implementation": "PARTIAL", "acceptance": "NOT_ATTEMPTED", "remaining": "Keep weapon- and armor-aware urgency. Complete specialized native attack-mode suitability."},
+      {"id": 4, "requirement": "Smart weapon-aware target priorities", "implementation": "PARTIAL", "acceptance": "NOT_ATTEMPTED", "remaining": "Bounded challengers use native armor and falloff when available. Immediate-contact precedence needs a native next-shot observation and available ammunition. Complete specialized mode suitability."},
       {"id": 5, "requirement": "Better melee target acquisition", "implementation": "PARTIAL", "acceptance": "NOT_ATTEMPTED", "remaining": "Committed native turns retain the matching target. Complete coverage of reachable alternative sweep paths."},
       {"id": 6, "requirement": "Weakspot and spread-aware aiming", "implementation": "IMPLEMENTED_AWAITING_VALIDATION", "acceptance": "NOT_ATTEMPTED", "remaining": "Observe live zone, first-shot, sustained spread and cadence comparisons."},
       {"id": 7, "requirement": "Native full-auto continuity", "implementation": "IMPLEMENTED_AWAITING_VALIDATION", "acceptance": "NOT_ATTEMPTED", "remaining": "Observe the exact native same-generation hold and safe target handoff."},
@@ -105,7 +105,7 @@
     "acceptance": "NOT_ATTEMPTED"
   },
   "b18_4_quality": {
-    "weapon_aware_target_priority": ["ordinary_armor_mismatch_vs_useful_target", "immediate_threat_and_safe_tier_preserved"],
+    "weapon_aware_target_priority": ["ordinary_armor_mismatch_vs_useful_target", "immediate_threat_and_safe_tier_preserved", "native_falloff_and_empty_magazine_contact_deadline"],
     "native_attack_mode_suitability": ["native_ordinary_alternate_charged_and_specialized_mode_value"],
     "weakspot_versus_torso": ["accurate_visible_weakspot", "body_wins_under_spread_armor_or_movement"],
     "first_shot_versus_sustained_spread": ["native_shot_boundary_with_current_mode_and_hit_probability"],

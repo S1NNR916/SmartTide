@@ -31,18 +31,61 @@ local function armor_scalar(source,armor)
     local value=type(attack)=='table' and attack[armor]
     return finite(value)
 end
-local function suitability(wp,p)
+local empty={}
+local function native_armor_context(c,wp)
+    local dp=wp.priority_damage_profile18
+    local rules=c.native_damage_profile
+    if not rules or type(dp)~='table' or not c.player then return end
+    local weapon=ScriptUnit.has_extension(c.player,'weapon_system')
+    if not weapon then return end
+    local live=weapon:damage_profile_lerp_values(dp.name)
+    local target=rules.target_settings(dp,1)
+    if type(live)~='table' or not target then return end
+    -- Match the native first-hit target settings without writing into its
+    -- shared lerp-values record. One snapshot serves the bounded shortlist.
+    local targets=live.targets
+    local values=setmetatable({current_target_settings_lerp_values=targets
+        and (targets[1] or targets.default_target) or empty},{__index=live})
+    local near,far=rules.ranges(dp,values)
+    local charge=wp.mode and wp.mode.charged and finite(wp.charge_level146) or nil
+    return {dp=dp,rules=rules,target=target,values=values,near=finite(near),far=finite(far),
+        charge=charge and charge>=0 and charge<=1 and charge or nil,armor={}}
+end
+local function native_armor_values(context,armor)
+    local calculate=context.rules.armor_damage_modifier
+    local ok,near=pcall(calculate,'attack',context.dp,context.target,context.values,armor,false,0,false,context.charge)
+    local good,far=pcall(calculate,'attack',context.dp,context.target,context.values,armor,false,1,false,context.charge)
+    return ok and good and finite(near) and finite(far) and {near=near,far=far} or false
+end
+local function suitability(wp,p,context)
     local dp=wp.priority_damage_profile18
     if type(dp)~='table' or not p.armor_type then return 1 end
-    local target=dp.targets and dp.targets[1] or dp.default_target
-    local ranged=target and target.armor_damage_modifier_ranged or dp.armor_damage_modifier_ranged
-    local near=type(ranged)=='table' and armor_scalar(ranged.near,p.armor_type)
-    local far=type(ranged)=='table' and armor_scalar(ranged.far,p.armor_type)
-    local range=dp.ranges and dp.ranges.max
     local distance=finite(p.distance)
+    if context and distance then
+        local armor=p.armor_type
+        local values=context.armor[armor]
+        if values==nil then values=native_armor_values(context,armor);context.armor[armor]=values end
+        if values then
+            local fraction=0
+            if context.near and context.far then
+                if distance>=context.far then fraction=1
+                elseif distance>context.near then fraction=(distance-context.near)/(context.far-context.near) end
+            end
+            return math.max(.06,math.min(2,values.near+(values.far-values.near)*fraction))
+        end
+    end
+    local targets=type(dp.targets)=='table' and dp.targets
+    local target=targets and (targets[1] or targets.default_target) or dp.default_target
+    local ranged=target and target.armor_damage_modifier_ranged
+    ranged=type(ranged)=='table' and ranged or empty
+    local fallback=type(dp.armor_damage_modifier_ranged)=='table' and dp.armor_damage_modifier_ranged or empty
+    local near=armor_scalar(ranged.near,p.armor_type) or armor_scalar(fallback.near,p.armor_type)
+    local far=armor_scalar(ranged.far,p.armor_type) or armor_scalar(fallback.far,p.armor_type)
+    local range=type(dp.ranges)=='table' and dp.ranges
+    local start,finish=range and finite(range.min),range and finite(range.max)
     local value
-    if near and far and distance and type(range)=='table' and finite(range[2]) and range[2]>0 then
-        local fraction=math.min(1,math.max(0,distance/range[2]))
+    if near and far and distance and start and finish and finish>start then
+        local fraction=math.min(1,math.max(0,(distance-start)/(finish-start)))
         value=near+(far-near)*fraction
     else
         value=armor_scalar(target and target.armor_damage_modifier,p.armor_type)
@@ -90,6 +133,12 @@ local function evaluate(c,p,wp,sampled_hp)
         -- Empty clips and active reload are paid by the existing native resource
         -- projection; a spent reserve cannot be hidden by a threat bonus.
         local cost=estimate.ttk+slew+switch
+        local first_hit=slew+(b.startup or 0)+switch
+        local magazine=resource and finite(resource.magazine)
+        if magazine==0 then
+            local initial=finite(resource.first_reload_time) or finite(resource.reload_time)
+            first_hit=initial and first_hit+math.max(0,initial) or nil
+        end
         local weight=1+math.max(0,math.min(100,finite(p.priority102) or 0))/25
         local deadline=false
         local rec=c.threats and c.threats[p.unit]
@@ -101,8 +150,10 @@ local function evaluate(c,p,wp,sampled_hp)
         if rec and rec.unit==p.unit and age and age>=0 and age<=.25 and tti
             and rec.committed==true and rec.intersects==true and rec.target_me==true
             and rec.timing_confidence=='exact' and rec.safety_veto_proven==true
+            and resource and (resource.no_ammo_cost or (magazine and magazine>=1))
+            and wp.mode and wp.mode.next_shot_observed==true and first_hit
             and not b.conditional_shell and p.point_group=='center' and damage>=hp*1.05 and b.hit_chance>=.80 then
-            deadline=slew+(b.startup or 0)+switch+.12<tti-age
+            deadline=first_hit+.12<tti-age
         end
         local expected_shots=finite(estimate.expected_shots)
         local shots_to_kill=finite(estimate.shots_to_kill)
@@ -117,7 +168,7 @@ local function evaluate(c,p,wp,sampled_hp)
         return {point=p,utility=weight*(estimate.kill_probability or 1)*efficiency/math.max(.06,cost+.075),cost=cost,
             useful_damage=hp,overkill=overkill,expected_shots=expected_shots,
             kill_probability=estimate.kill_probability,
-            first_hit=slew+(b.startup or 0)+switch,deadline=deadline,
+            first_hit=first_hit,deadline=deadline,
             shots=estimate.shots_to_kill,probability=not b.conditional_shell and b.hit_chance or nil,
             conditional_shell=b.conditional_shell==true}
     end
@@ -168,13 +219,15 @@ function M.choose(c)
     local first,second,first_value,second_value
     local sampled_health={}
     if slots>0 then
+        local known,native_armor=pcall(native_armor_context,c,wp)
+        if not known then native_armor=nil end
         for _,p in ipairs(c.candidates) do
             if not included[p.unit] and same_tier(p,best) then
                 local hp=finite(c.health(p.unit))
                 sampled_health[p.unit]=hp
                 local weight=1+math.max(0,math.min(100,finite(p.priority102) or 0))/25
                 local slew=math.max(0,finite(p.error) or 0)*180/math.pi/math.max(1,finite(c.aim_speed) or 25)
-                local value=hp and hp>0 and suitability(wp,p)*weight/(hp*(1+slew)) or nil
+                local value=hp and hp>0 and suitability(wp,p,native_armor)*weight/(hp*(1+slew)) or nil
                 if value then
                 -- Distinct units only, even when discovery yields two points
                 -- on the same enemy. Preserve score tie-breaking and order.
