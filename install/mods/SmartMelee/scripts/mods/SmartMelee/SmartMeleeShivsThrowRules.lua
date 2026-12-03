@@ -13,7 +13,6 @@ M.MAX_DEG = 10
 M.KEEP_DEG = 5
 M.MAX_RAD = math.rad(M.MAX_DEG)
 M.KEEP_RAD = math.rad(M.KEEP_DEG)
-M.FIRE_TIME = 0.2
 M.MIN_DISTANCE = 3.25
 M.MAX_DISTANCE = 19
 M.COOLDOWN = 1.25
@@ -92,13 +91,6 @@ function M.priority(tags, distance, angle, active_daemonhost)
         + ((tags.captain or tags.cultist_captain) and 105 or 0)
         + (tags.ogryn and 69 or 0)
     return score + (active_daemonhost and 350 or 0) - distance * 0.75 - math.deg(angle) * 0.55
-end
-
-function M.release_after(fire_time, time_scale)
-    local ft = finite(fire_time) and fire_time or M.FIRE_TIME
-    local scale = finite(time_scale) and clamp(time_scale, 0.25, 3) or 1
-    -- Conservative: ACK is only observed after native start, not at its exact timestamp.
-    return clamp(ft / scale + 0.055, 0.12, 0.86)
 end
 
 function M.look_moved(v, name)

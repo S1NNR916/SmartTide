@@ -814,8 +814,8 @@ function M.install(mod, h)
             local return_action=ws.template and ws.template.actions and ws.template.actions.action_wield
             s.weapon_return_time=return_action and n(return_action.total_time,0) or 0
             if aa.psyker_throwing_knives and not s.weapon_busy and not mod._sa_tx
-                and s.smart_melee_lmb and melee and melee.assail_alternative then
-                s.assail_melee_alternative=melee.assail_alternative(ws,ctx,t)
+                and s.smart_melee_lmb and melee and melee.reachable_melee_finish then
+                s.assail_melee_alternative=melee.reachable_melee_finish(ws,ctx,t)
             elseif aa.psyker_throwing_knives and s.weapon_slot=="slot_secondary" and not s.weapon_busy
                 and s.ranged_clip_known and s.ranged_clip>0 and not mod._sa_tx then
                 local aiming=module("SmartAiming")

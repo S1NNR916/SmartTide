@@ -9,7 +9,7 @@ return function(shared)
     assert(type(Rules) == "table" and type(Rules.camera_policy) == "function", "Shivs throw rules unavailable")
     local FixedFrame=require("scripts/utilities/fixed_frame")
     local CFG_SHIVS = {
-        SCAN = 0.13, MAX_ENEMIES = 88, MAX_LOS_PROBES = 2,
+        SCAN = 0.13, MAX_ENEMIES = 88,
         AIM_TIMEOUT = 0.24, READY_TIMEOUT = 0.24, ACK_TIMEOUT = 0.30,
         MAX_TX_TIME = 1.10, RECENT_LOOK = 0.10, ERROR_RETRY = 1.2,
     }
@@ -187,6 +187,21 @@ return function(shared)
     local function project(eye, point)
         return Rules.bearing(point.x - eye.x, point.y - eye.y, point.z - eye.z)
     end
+    local function yield_to_melee(ctx, ws, now, action, target)
+        local sms=mod._sms
+        local finish=sms and sms.reachable_melee_finish and sms.reachable_melee_finish(ws,ctx,now)
+        if not finish or finish.unit~=target or sms.target_health(target)~=finish.health then return false end
+        local ext=ScriptUnit.has_extension(ctx.unit,"weapon_system")
+        if not ext or type(ext._weapon_tweak_template)~="function" then return false end
+        local settings=ext:_weapon_tweak_template("weapon_handling",action.weapon_handling_template)
+        local scale=type(settings)=="table" and settings.time_scale
+        local fire=action.fire_time
+        -- Both native throw routes have no action-time stat modifiers. A
+        -- lethal in-reach swing arriving before launch saves the resource.
+        return type(scale)=="number" and scale>0 and scale<math.huge
+            and type(fire)=="number" and fire>=0 and fire<math.huge
+            and finish.time<=fire/scale
+    end
     local function score_target(unit, eye, yaw, pitch, charges)
         if not HEALTH_ALIVE[unit] then return nil end
         local ok_b, breed, name, tags = pcall(_breed, unit)
@@ -210,7 +225,7 @@ return function(shared)
             active_daemonhost = awake == true,
         }
     end
-    local function select_target(ctx, ws, charges, eye, yaw, pitch)
+    local function select_target(charges, eye, yaw, pitch)
         local ext = Managers.state and Managers.state.extension
         local side_sys = ext and ext:system("side_system")
         local side = side_sys and side_sys:get_side_from_name(side_sys:get_default_player_side_name())
@@ -273,6 +288,10 @@ return function(shared)
                     if not action or not Rules.spend_allowed(charges, tx.tags, tx.distance, tx.active_daemonhost)
                         or (tx.active_daemonhost and not (dh and dh.attackable(tx.target))) then
                         mod._shivs_cancel("charge-lost", false, now)
+                        return false
+                    end
+                    if (physical_lmb or physical_lmb_hold) and yield_to_melee(ctx,ws,now,action,tx.target) then
+                        mod._shivs_cancel("reachable-melee-finish", false, now)
                         return false
                     end
                     local eye=select(1,_camera(ctx))
@@ -355,8 +374,9 @@ return function(shared)
         local eye, fwd, rot = _camera(ctx)
         if not eye or not fwd or not rot then return false end
         local cy, cp = Quaternion.yaw(rot), Quaternion.pitch(rot)
-        local ok, picked = pcall(select_target, ctx, ws, charges, eye, cy, cp)
+        local ok, picked = pcall(select_target, charges, eye, cy, cp)
         if not ok or not picked then return false end
+        if (physical_lmb or physical_lmb_hold) and yield_to_melee(ctx,ws,now,action,picked.unit) then return false end
         mod._shivs_tx = {
             stage = "requested", began_t = now, seq = look_seq(),
             player_unit = ctx.unit, weapon = ws.template_name, target = picked.unit,

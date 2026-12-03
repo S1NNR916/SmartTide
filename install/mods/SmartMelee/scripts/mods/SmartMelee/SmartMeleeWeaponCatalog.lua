@@ -168,6 +168,7 @@ return function(shared)
         local result={actions={},root=root,max_reach=0,source_action=ws.action_name,
             source_start_t=ws.action_start_t,source_context_id=ws.action_context_id146}
         local clock_ctx={root_action=root,root_elapsed=(elapsed or 0)*scale,time_scale27=scale}
+        local by_action={}
         local overflow=false
         local function collect(normal_only)
           for i=1,#graph do
@@ -195,12 +196,25 @@ return function(shared)
                     local cost=mod._sms.edge_time(edge,action,clock_ctx,0)
                     if type(reach)=='number' and reach==reach and reach>0 and reach<math.huge
                         and type(cost)=='number' and cost==cost and cost>=0 and cost<math.huge then
-                        if #result.actions>=4 then overflow=true;return end
-                        result.actions[#result.actions+1]={action=action,action_name=edge.action_name,
-                            kind=edge.kind,edge=edge,reach=reach,remaining=cost,parser_key=key,
-                            continuation_only22=not normal}
-                        result.max_reach=math.max(result.max_reach,reach)
-                        if not result.first or cost<result.first.remaining then result.first=result.actions[#result.actions] end
+                        -- Several native input paths can reach the same
+                        -- sweep. Keep its cheapest legal lane without using
+                        -- a second slot in the bounded geometry frontier.
+                        local id=tostring(edge.kind)..":"..edge.action_name
+                        local index=by_action[id]
+                        local previous=index and result.actions[index]
+                        if not index then
+                            if #result.actions>=4 then overflow=true;return end
+                            index=#result.actions+1
+                            by_action[id]=index
+                        end
+                        if not previous or cost<previous.remaining then
+                            local candidate={action=action,action_name=edge.action_name,
+                                kind=edge.kind,edge=edge,reach=reach,remaining=cost,parser_key=key,
+                                continuation_only22=not normal}
+                            result.actions[index]=candidate
+                            result.max_reach=math.max(result.max_reach,reach)
+                            if not result.first or cost<result.first.remaining then result.first=candidate end
+                        end
                     end
                 end
             end

@@ -285,12 +285,13 @@ return function(shared)
         return plan,reason
     end
 
-    function mod._sms.assail_alternative(ws,ctx,now)
+    function mod._sms.reachable_melee_finish(ws,ctx,now)
         local plan=mod._smart_melee_plan
         local status=plan and plan.context and plan.context.status
         local forecast=plan and plan.decision_engine
         local at=mod._smart_melee_plan_cached_at135
         if not (status and status.source_generation22 and status.geometry22=='A'
+            and plan.first and (plan.first.kind=='light' or plan.first.kind=='heavy')
             and forecast and forecast.target_ttk_lethal and forecast.target_ttk_kill_step==1
             and forecast.first_prediction and forecast.first_prediction.exact==true
             and type(at)=='number' and now>=at and now-at<=.12
