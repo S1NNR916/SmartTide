@@ -17,6 +17,21 @@ return function(shared)
         return not (action.toggle_special_off_during_sweep or action.activate_special_during_sweep)
     end
 
+    function mod._sms.native_contact_activations(template,slot,buffs)
+        if not template or not slot then return end
+        local class=template.weapon_special_class
+        if class=="WeaponSpecialShovels" then return 1 end
+        if class~="WeaponSpecialDeactivateAfterNumActivations" or not buffs then return end
+        local tweak=template.weapon_special_tweak_data
+        local base=tweak and tweak.num_activations
+        local used=slot.num_special_charges
+        local extra=buffs.weapon_special_max_activations
+        if type(base)=="number" and type(used)=="number" and type(extra)=="number" then
+            local remaining=base+extra-used
+            if remaining==remaining and remaining<math.huge then return math.max(0,remaining) end
+        end
+    end
+
     function mod._sms.special_behavior(edge, action, actions, ctx)
         if not edge or (edge.kind ~= "special" and edge.kind ~= "special_hold") then return nil end
         if type(action) ~= "table" then return "unknown" end

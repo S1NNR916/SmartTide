@@ -817,7 +817,8 @@ function Engine.choose(actions, root, ctx, api)
     if time_scale<=0 then time_scale=1 end
     time_scale=max(.1,time_scale)
     local beam={{node=root,powered=root_powered,elapsed=0,control=0,
-        damage={},path={},exact=0,score=-math.huge,prev_hit_delay=0}}
+        damage={},path={},exact=0,score=-math.huge,prev_hit_delay=0,
+        special_contacts=ctx.special_contact_activations}}
     local best=nil
     local considered19={}
     local expanded=0
@@ -975,7 +976,8 @@ function Engine.choose(actions, root, ctx, api)
                             earliest=Engine.earliest_impact_step_next8(edge,action,ctx,actions,#state.path,earliest)
                         end
                         if earliest<=3 and state.elapsed+earliest<=horizon+0.001 then
-                        local powered=edge._sms_forces_special_active==true or state.powered
+                        local powered=edge._sms_forces_special_active==true
+                            or state.powered and (state.special_contacts==nil or state.special_contacts>0)
                         -- The same attack at 500 HP and at residual 50 HP
                         -- has different effective-damage/TTK breakpoints.
                         local key
@@ -1048,10 +1050,14 @@ function Engine.choose(actions, root, ctx, api)
                             if step>0 and step<=3 and end_t<=horizon+0.001 and
                                 api.safe(edge,action,pred.features,ctx,state.elapsed,pred,end_t) then
                                 expanded=expanded+1
+                                local contacts=state.special_contacts
+                                if contacts and action.kind=="sweep" then contacts=max(0,contacts-1) end
                                 local next_state={node=edge.action_name,elapsed=end_t,
-                                    powered=state.powered and (ctx.persistent_mode_after_action18
+                                    special_contacts=contacts,
+                                    powered=state.powered and (contacts~=nil and contacts>0
+                                        or contacts==nil and (ctx.persistent_mode_after_action18
                                         and ctx.persistent_mode_after_action18(action,pred.features.special_variant)
-                                        or not ctx.persistent_mode_after_action18 and not pred.features.special_variant),
+                                        or not ctx.persistent_mode_after_action18 and not pred.features.special_variant)),
                                     spent=(state.spent or 0)+(edge._sms_special_lane and 1 or 0),
                                     control=state.control+number(pred.control,0),
                                     primary_damage=number(state.primary_damage,0),

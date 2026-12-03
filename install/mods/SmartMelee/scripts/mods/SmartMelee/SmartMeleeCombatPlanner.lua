@@ -562,10 +562,17 @@ return function(shared)
         if mod._sms.native_manual_special_off18(ws.template,ctx.template_name) then
             ctx.persistent_mode_after_action18=mod._sms.persistent_mode_after_action18
         end
-        if mod._sms.economy19 then
+        local contact_class=ws.template.weapon_special_class
+        if mod._sms.economy19 or runtime_special_active and contact_class=="WeaponSpecialDeactivateAfterNumActivations" then
             local pc=_local_player_ctx_raw();local u=pc and pc.unit
             local be=u and ScriptUnit.has_extension(u,"buff_system")
-            ctx.power_live_stacks19=mod._sms.economy19.live_stacks(be)
+            if mod._sms.economy19 then ctx.power_live_stacks19=mod._sms.economy19.live_stacks(be) end
+            if runtime_special_active and contact_class=="WeaponSpecialDeactivateAfterNumActivations" and be then
+                ctx.special_contact_activations=mod._sms.native_contact_activations(ws.template,ws.slot_component,be:stat_buffs())
+            end
+        end
+        if runtime_special_active and contact_class=="WeaponSpecialShovels" then
+            ctx.special_contact_activations=mod._sms.native_contact_activations(ws.template,ws.slot_component)
         end
         ctx.runtime_special_active_start_t = ws.slot_component and tonumber(ws.slot_component.special_active_start_t) or nil
         ctx.runtime_special_active_time_domain21='fixed'
