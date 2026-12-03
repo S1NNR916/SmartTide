@@ -34,7 +34,7 @@
     "gauntlet_native_auto_and_burst_proof": {"state": "IMPLEMENTED_NOT_EXECUTED", "scope": "Added a narrow pinned-source proof candidate for ordinary ADS projectile cadence. Both matrix rows remain NOT_VERIFIED pending execution."},
     "gauntlet_mode_transition_fixture": {"state": "IMPLEMENTED_NOT_EXECUTED", "scope": "Observe rejected hip projectile admission, physical native ADS, correlated projectile dispatch, unzoom terminal and returned hip state under the existing case identity."},
     "shotpistol_shield_special_fixture": {"state": "IMPLEMENTED_NOT_EXECUTED", "scope": "Use the existing held-special fixture for the actual light push with native stamina and heavy sweep window, both linked to the shield windup and terminal."},
-    "focused_memory_ownership": {"state": "IMPLEMENTED_NOT_EXECUTED", "scope": "Release pooled target references after each completed aim scan. Bound the shotgun snapshot to three targets and retire it at aim and gameplay boundaries. Long-session heap ownership remains open."}
+    "focused_memory_ownership": {"state": "IMPLEMENTED_NOT_EXECUTED", "scope": "Release pooled target references after each aim scan. Bound the shotgun snapshot to three targets. Retire cached ranged weapon profiles at frame, player, aim and gameplay boundaries. Long-session heap ownership remains open."}
   },
   "canonical": [
     {

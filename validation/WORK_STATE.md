@@ -9,7 +9,7 @@ Branch `smartfamily-143-b18`. `MODE=DEVELOPMENT`, `VALIDATION_AUTHORIZED=NO`, st
 - Shotgun selection compares the ordinary and exact alternate native shell, resource and native load time. The cleaving alternative uses the native horizontal envelope for at most three already admitted targets. The native pellet minimum floors power after predicted contact. The geometric estimate awaits comparison with actual pellet contacts and native stagger or burns.
 - Transonic weighs the current encounter against both native transition times and useful time in the active Zealot effect. Arc Maul rereads the live charge before deactivation and applies existing quiet and capacity rules. Crowbar and Saw keep their native manual-toggle state through powered sweeps, with a final live reread before automatic activation. The shared planner samples timing with each selected action's handling template. Both Zealot post-dash variants retain the scale of started actions and apply expiry at later action starts on supported edges. Melee retains a valid reachable incumbent over a marginal alternative.
 - Dual Shivs uses the actual parser and both marks' native throw. Projectile acknowledgement requires the exact action context, generation, charge decrement and shooting-status evidence. Camera restoration stays within the current player, weapon and simulation. The client attack report RPC lacks the action identity needed to recover an unmatched exact local contact. Such reports remain outside learning samples.
-- Pooled aim and AoE scratch entries release their target references after use. The shotgun scene stores at most three scalar observations and clears on aim suspension and mission boundaries. The native source, prior defense settlement, equipment handoff and manual mission-object handling remain covered by their existing independent requirements.
+- Pooled aim and AoE scratch entries release their target references after use. The shotgun scene stores at most three scalar observations. The ranged damage memo releases profiles on frame or player change and clears at aim suspension and mission boundaries. The native source, prior defense settlement, equipment handoff and manual mission-object handling remain covered by their existing independent requirements.
 
 ## Pending implementation and acceptance
 
@@ -21,15 +21,15 @@ Branch `smartfamily-143-b18`. `MODE=DEVELOPMENT`, `VALIDATION_AUTHORIZED=NO`, st
 
 ## Production diff against the prior B18 checkpoint
 
-The production diff contains 23 files, 792 additions and 185 removals. Runner, harness, evidence, inventory and documentation use separate Git diffs.
+The production diff contains 23 files, 818 additions and 197 removals. Runner, harness, evidence, inventory and documentation use separate Git diffs.
 
 | Production file | Added | Removed |
 | --- | ---: | ---: |
 | SmartAbilitiesActionCoordinator.lua | 140 | 38 |
 | SmartAbilitiesPolicy.lua | 36 | 3 |
 | SmartAimingConfigurationAndContext.lua | 3 | 0 |
-| SmartAimingDamageAndWeakspots.lua | 10 | 3 |
-| SmartAimingRuntimeAndLifecycle.lua | 72 | 10 |
+| SmartAimingDamageAndWeakspots.lua | 29 | 15 |
+| SmartAimingRuntimeAndLifecycle.lua | 79 | 10 |
 | SmartAimingSpread.lua | 8 | 0 |
 | SmartAimingTargetEvaluation.lua | 48 | 3 |
 | SmartAimingTargetUtility.lua | 49 | 12 |

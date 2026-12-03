@@ -120,11 +120,17 @@ return function(shared)
         }
     end
 
+    local function clear_target_snapshots18()
+        mod._shotgun_scene18=nil;mod._aoe116_items=nil;mod._aoe116_pool=nil
+        mod._damage_cache=nil
+        mod._v45_footprint_until=nil;mod._v45_footprint_rays=nil
+    end
+
     function _reset_runtime()
         if mod._recoil73 then mod._recoil73:reset() end
         if mod._projectile_intercept then mod._projectile_intercept:reset() end
         mod._ranged_point_memory25=nil;mod._ranged_point_signature25=nil
-        mod._shotgun_scene18=nil;mod._aoe116_items=nil;mod._aoe116_pool=nil
+        clear_target_snapshots18()
         if mod._growth15 then mod._growth15:reset("runtime-reset") end
         mod._aim_observation13=nil
         mod._shot_auto_authorization13=nil
@@ -390,6 +396,7 @@ return function(shared)
         if mod._recoil73 then mod._recoil73:reset() end
         mod._ranged_point_memory25=nil;mod._ranged_point_signature25=nil
         mod._shotgun_scene18=nil
+        mod._damage_cache=nil
         mod._aim_observation13=nil
         if mod._tracking_runtime_services then mod._tracking_runtime_services:reset() end
         if mod._spread57 then mod._spread57.cache=nil end
@@ -1234,7 +1241,7 @@ return function(shared)
     end)
 
     mod:hook_safe(CLASS.StateGameplay, "on_exit", function()
-        mod._shotgun_scene18=nil;mod._aoe116_items=nil;mod._aoe116_pool=nil
+        clear_target_snapshots18()
         if mod._ranged_lifecycle146 then mod._ranged_lifecycle146:cancel() end
         if mod._wield_guard85 then mod._wield_guard85:reset() end
         if mod._semi55 then mod._semi55:reset() end
@@ -1337,7 +1344,7 @@ return function(shared)
     end
 
     function mod.on_unload(exit_game)
-        mod._shotgun_scene18=nil;mod._aoe116_items=nil;mod._aoe116_pool=nil
+        clear_target_snapshots18()
         if mod._recoil73 then mod._recoil73:reset() end
         mod._disconnect_dot_reports()
         if mod._ranged_lifecycle146 then mod._ranged_lifecycle146:shutdown(exit_game==true) end

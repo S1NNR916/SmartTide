@@ -665,10 +665,16 @@ return function(shared)
     function _damage_cache_estimate(player_unit, target_unit, breed, candidate, wp)
         local now = _now()
         local cache = mod._damage_cache
-        if type(cache) ~= "table" then
-            cache = {}
+        if not cache or not cache.entries then
+            cache = {entries={},count=0}
             mod._damage_cache = cache
-            mod._damage_cache_count = 0
+        end
+        -- Estimates can only be reused in their sampled frame and player.
+        -- Release the prior profiles when that ownership changes.
+        if now~=cache.at or player_unit~=cache.player then
+            if table.clear then table.clear(cache.entries)
+            else for key in pairs(cache.entries) do cache.entries[key]=nil end end
+            cache.at,cache.player,cache.count=now,player_unit,0
         end
         local key = table.concat({
             tostring(target_unit), tostring(candidate.hit_zone), tostring(candidate.armor_type),
@@ -677,15 +683,16 @@ return function(shared)
             tostring(wp and wp.calibration13 and wp.calibration13.identity22 or '?'),
             tostring(wp and wp.calibration13 and wp.calibration13.buffs22 or '?'),
         }, "|")
-        local entry = cache[key]
-        if entry and entry.weapon146==wp and now==entry.t then
+        local entry = cache.entries[key]
+        candidate.damage_source_profile22=nil
+        candidate.native_zero_damage18=nil
+        candidate.shell_coverage=nil
+        if entry and entry.weapon146==wp and entry.target==target_unit then
             candidate.damage_source_profile22=entry.profile22
             candidate.shell_coverage=entry.coverage146
             return entry.damage
         end
         local damage
-        candidate.damage_source_profile22=nil
-        candidate.native_zero_damage18=nil
         if wp and wp.pellet then
             if mod._v45_pellet_damage then
                 damage = mod._v45_pellet_damage(player_unit,target_unit,breed,candidate,wp)
@@ -694,13 +701,13 @@ return function(shared)
             damage = _estimate_noncrit_damage(player_unit,target_unit,breed,candidate,wp)
         end
         if damage then
-            cache[key] = { t = now, damage = damage, profile22 = candidate.damage_source_profile22, weapon146=wp, coverage146=candidate.shell_coverage }
-            mod._damage_cache_count = (mod._damage_cache_count or 0) + (entry and 0 or 1)
-            if (mod._damage_cache_count or 0) > 96 then
-                -- Short TTL means a full flush is cheaper and safer than maintaining LRU state.
-                mod._damage_cache = { [key] = { t = now, damage = damage, profile22 = candidate.damage_source_profile22, weapon146=wp, coverage146=candidate.shell_coverage } }
-                mod._damage_cache_count = 1
+            if not entry and cache.count>=96 then
+                cache.entries={}
+                cache.count=0
             end
+            cache.entries[key]={target=target_unit,damage=damage,profile22=candidate.damage_source_profile22,
+                weapon146=wp,coverage146=candidate.shell_coverage}
+            if not entry then cache.count=cache.count+1 end
         end
         return damage
     end
