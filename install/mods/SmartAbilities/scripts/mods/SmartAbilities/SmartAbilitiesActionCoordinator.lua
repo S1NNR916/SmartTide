@@ -342,7 +342,10 @@ function M.install(mod, h)
         end
         return false
     end
-    local function defense()
+    local function defense(t)
+        if mod._survival_input_due14617 then
+            return mod._pending_push~=nil or mod._survival_input_due14617(t or h.now())
+        end
         return mod._dodge_request or mod._slide_request or mod._parry_request
             or mod._auto_push_request or mod._ranged_push_request or mod._voltaic_request
             or mod._auto_block_required or mod._pending_push ~= nil
@@ -548,7 +551,9 @@ function M.install(mod, h)
             and tx.def.class == "psyker" and tx.def.slot == "grenade_ability"
             and tx.def.throwable ~= true
         if manual or (edge and not cofire) then mod._sa_manual_t = t end
-        return manual, edge, yes("action_one_hold"), yes("action_two_hold"),
+        local block=mod._physical_rmb_held
+        if mod._physical_rmb_t~=t or type(block)~="boolean" then block=yes("action_two_hold") end
+        return manual, edge, yes("action_one_hold"), block,
             yes("wield_previous") or yes("quick_wield")
     end
     local function base_snapshot(ctx, ws, t, manual, edge, attack, block)
@@ -568,7 +573,7 @@ function M.install(mod, h)
             normal_state = state_name == "walking" or state_name == "sprinting",
             native_lunge = state_name == "lunging",
             health = health, toughness = tough, ui = mod._sg_ui_guard_blocked == true,
-            busy = busy(), defense = defense(), manual = manual or edge,
+            busy = busy(), defense = defense(t), manual = manual or edge,
             structural_manual = manual, attack_edge = edge,
             quiet = mod._sa_manual_t and math.max(0, t - mod._sa_manual_t) or 999, attack_hold = attack, block_hold = block,
             smart_melee_lmb = ws.melee == true and attack == true and block ~= true
@@ -589,6 +594,9 @@ function M.install(mod, h)
             tti = math.huge, backoff = mod._sa_backoff,
         }
         local melee=mod._sms
+        if block and ws.slot=="slot_secondary" and not ws.melee then
+            s.ranged_aim_held=native_component_field(comp(ctx.unit,"alternate_fire"),"is_active")==true
+        end
         if not mod._sa_tx and ctx.archetype=="zealot" and ws.melee and melee
             and melee.native_melee_timing18 and melee.charge_phase139 and mod._smart_melee_charge_lock then
             local _,_,remaining=melee.native_melee_timing18()
@@ -731,6 +739,14 @@ function M.install(mod, h)
         end
         local te, be = ext(ctx.unit, "talent_system"), ext(ctx.unit, "buff_system")
         for i = 1, #rule_names do s.rules[rule_names[i]] = call(te, "has_special_rule", rule_names[i]) == true end
+        if needs_admission24 and s.class=="veteran" and s.ranged_clip_known and s.ranged_clip==0
+            and s.weapon_slot=="slot_secondary" and not s.weapon_busy and mod.smart_api
+            and (aa.veteran_combat_ability_stance or aa.veteran_combat_ability_stance_improved)
+            and call(te,"has_special_rule","veteran_combat_ability_reloads_secondary_weapon")==true then
+            local ammo=call(mod.smart_api,"forecast_ammo52",ctx.unit,false)
+            s.veteran_native_reload_available=ammo and ammo.slot=="slot_secondary"
+                and ammo.clip==s.ranged_clip and finite(ammo.reserve) and ammo.reserve>0
+        end
         local profile = call(ctx.player, "profile")
         local talents = profile and profile.talents or {}
         local function learned(name)
@@ -4357,7 +4373,13 @@ function M.install(mod, h)
             end
             o.opportunity = s.valid and (not tx.target or target_present(s, tx.target) ~= nil
                 or tx.def.throwable and parse_helpers18.grenade_continuation_anchor18(tx,ws,fixed_now)~=nil)
-            if tx.def.kind=="item_brain" then
+            if tx.def.kind=="ranged_stance" and tx.phase=="press" then
+                if tx.def.class=="veteran" then
+                    o.opportunity=P.veteran_stance_window14614(s,tx.capped_stance)~=nil
+                else
+                    o.opportunity=P.nonveteran_stance_window14614(tx.def,s,tx.capped_stance)~=nil
+                end
+            elseif tx.def.kind=="item_brain" then
                 local e=tx.target and target_present(s,tx.target,true)
                 if (tx.phase=="press" or tx.phase=="item-wield")
                     and tx.manual_wielded~=true then

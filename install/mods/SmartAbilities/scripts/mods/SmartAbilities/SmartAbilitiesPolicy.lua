@@ -325,7 +325,7 @@ function M.veteran_stance_window14614(s,charge_pressure)
         return nil,"stance-weapon-action-busy"
     end
     if s.ranged_clip_known~=true or not finite(s.ranged_clip)
-        or s.ranged_clip<=0 then return nil,"stance-no-verified-ammo" end
+        or s.ranged_clip<=0 and s.veteran_native_reload_available~=true then return nil,"stance-no-verified-ammo" end
     local count_high,count_total,score=0,0,0
     local sniper_targeted=false
     -- Match the REAL producer bound: the coordinator can supply up to 36
@@ -434,9 +434,8 @@ end
 -- shoot the local player or a teammate is a verified single-target Rock crisis.
 -- This function only changes resource valuation BEFORE native first-contact
 -- trajectory/LOS/owner checks. It does not send G or assert a hit.
-function M.urgent_last_rock14614(def,e,s)
-    if type(def)~="table" or def.kind~="rock" or
-        type(e)~="table" or type(s)~="table" or
+local function urgent_sniper(e,s)
+    if type(e)~="table" or type(s)~="table" or
         e.sniper~=true or not usable(e) or e.controlled==true or
         e.distance<3 or e.distance>45 or
         not finite(s.now) or not finite(e.native_sample_t14614) or
@@ -446,6 +445,16 @@ function M.urgent_last_rock14614(def,e,s)
             or e.native_sniper_phase14613=="FIRING_CONFIRMED")
         and (e.native_target_role14613=="LOCAL_CONFIRMED"
             or e.native_target_role14613=="ALLY_CONFIRMED")
+end
+
+function M.urgent_last_rock14614(def,e,s)
+    return type(def)=="table" and def.kind=="rock" and urgent_sniper(e,s)
+end
+
+local function spend_final_precision(def,e,group,s)
+    if urgent_sniper(e,s) or e.special and s.ally_danger and (group and group.high>=2) then return true end
+    return def.kind=="item_missile" and (e.monster and boss_open(e)
+        or group and group.high>=2 and group.unstaggered>=3 and (group.hard>=1 or s.ally_danger))
 end
 
 -- HOTFIX146_14 cross-class native G: both Hive Scum quick Flash and
@@ -722,9 +731,11 @@ local function candidate(s, id, a, def, opts)
     if not manual_g65 and a.active ~= false then return nil, "active-or-unknown" end
     if a.native_item_ok == false then return nil, "native-item-mismatch" end
     if opts[def.setting] == false then return nil, "setting-off" end
-    -- Physical RMB block always owns control. This was not explicit for the
-    -- native quick-flash G and non-throwable F on the five balanced classes.
-    if opportunity54(def) and s.block_hold then return nil, "manual-block-held" end
+    -- Ranged stance F can share native alternate fire when the current F
+    -- route explicitly admits it. Unknown RMB roles retain manual priority.
+    local aimed_stance=def.kind=="ranged_stance" and s.ranged_aim_held==true
+        and s.native_start_allowed and s.native_start_allowed[id]==true
+    if opportunity54(def) and s.block_hold and not aimed_stance then return nil, "manual-block-held" end
     if (s.backoff and s.backoff[id] or 0) > s.now then return nil, "backoff" end
     local em=opts.smart_emergency_defense~=false and s.emergency58 or nil
     local rescue=em and em.valid and em.rank>=1
@@ -1151,6 +1162,9 @@ local function candidate(s, id, a, def, opts)
                     target={unit=e.unit,enemy=e,value=M.brain_score135(e)}
                 end
             else
+                local reserve=opts.smart_ability_reserve_last~=false
+                if reserve and not finite(a.charges) then return nil,"single-target-ammo-unknown" end
+                local last=reserve and a.charges<=1
                 for i=1,#(s.enemies or {}) do
                     local e=s.enemies[i]
                     if usable(e) and e.dot>=math.max((turn_for_penance and .18 or .987),
@@ -1161,12 +1175,13 @@ local function candidate(s, id, a, def, opts)
                             +(e.mauler and 23 or 0)+(e.reaper and 23 or 0)
                             +(e.monster and 45 or 0)+(e.special and 20 or 0)
                             +(e.elite and 12 or 0)-e.distance*.13
-                        if def.kind=="item_missile" and i<=24 then
-                            local g=M.cluster(s,e,3.2)
+                        local g=i<=24 and (def.kind=="item_missile" or last and s.ally_danger)
+                            and M.cluster(s,e,3.2)
+                        if def.kind=="item_missile" and g then
                             priority=priority+math.min(35,(g.high or 0)*5+
                                 (g.crusher or 0)*4+(g.total or 0)*1.4)
                         end
-                        if not target or priority>target.value then
+                        if (not last or spend_final_precision(def,e,g,s)) and (not target or priority>target.value) then
                             target={unit=e.unit,enemy=e,value=priority}
                         end
                     end
@@ -1460,15 +1475,6 @@ local function candidate(s, id, a, def, opts)
         reason,score=Resource142.proactive(def,a,s,economic_near,economic_mid,id)
     end
     if not reason then return nil, "no-useful-opportunity" end
-    -- Regenerating / finite single-projectile Blitz must not spend the last charge
-    -- on an ordinary elite when survival or a mission-critical target may follow.
-    if (def.kind == "item_quick" or def.kind == "item_missile")
-        and opts.smart_ability_reserve_last ~= false then
-        if not finite(a.charges) then return nil, "single-target-ammo-unknown" end
-        local crisis = s.ally_danger and near.high >= 2 or near.boss >= 1
-            or hp <= .30 and near.high >= 2
-        if a.charges <= 1 and not crisis then return nil, "save-last-single-target-blitz" end
-    end
     local focus_id, focus_bonus, confirmable = penance_candidate(s, id, def, opts, target)
     -- The 10-second Chordclaw window requires an identified elite target;
     -- ordinary auto-Claw attempts must not be reported as penance evidence.
@@ -1508,6 +1514,7 @@ local function candidate(s, id, a, def, opts)
             and target.enemy ~= nil and target.enemy.monster == true
             and opts.smart_claw_boss_dps ~= false,
         pool = a.pool, created = s.now, signature = s.signature,
+        capped_stance = def.kind=="ranged_stance" and capped_window==true,
         penance_id = focus_id, penance_confirmable = confirmable,
         beast_rescue = target and target.beast_rescue or false,
         survival_claw96 = target and target.survival96 == true or false,
@@ -1717,6 +1724,7 @@ function M.begin(plan, s)
                 or plan.def.kind == "item_chain" or plan.def.kind == "item_missile" or plan.def.kind == "item_inject") and 6.0 or 3.5),
         charges_before = plan.charges_before, resource_before = plan.resource_before,
         pool = plan.pool, reason = plan.reason, penance_id = plan.penance_id,
+        capped_stance = plan.capped_stance,
         penance_progress_id = plan.penance_progress_id,
         beast_rescue = plan.beast_rescue == true,
         boss_burst86 = plan.boss_burst86 == true,
@@ -2055,12 +2063,13 @@ local function step(tx, o)
             and o.assail_charges < tx.assail_previous_charges
         local action = M.assail_native_shot24(tx,o)
         if action then tx.assail_shot_confirmed145=true end
+        if spent then tx.assail_shot_cost_observed=true end
         -- Keep the per-shot fire acknowledgement across the native idle gap.
         -- action_rapid_left chains at .9 although its total_time is .8; checking
         -- only the currently visible action loses the acknowledgement at idle.
-        if tx.assail_shot_confirmed145 then
-            tx.action_observed = tx.action_observed or action
-            tx.resource_observed = tx.resource_observed or spent
+        if tx.assail_shot_confirmed145 and tx.assail_shot_cost_observed then
+            tx.action_observed=true
+            tx.resource_observed=true
             local repeat_safe = o.opportunity and o.geometry_ok and o.assail_safe
                 and o.assail_aim_ready ~= false
                 and o.release_safe and o.now - tx.assail_last_shot >= .20
@@ -2075,6 +2084,7 @@ local function step(tx, o)
                     tx.assail_previous_charges=o.assail_charges
                     tx.assail_last_shot=o.now
                     tx.assail_shot_confirmed145=false
+                    tx.assail_shot_cost_observed=false
                     tx.phase_t=o.now
                 end
                 if o.now-tx.assail_last_shot > (o.assail_repeat_timeout or 1.5) then
@@ -2083,7 +2093,8 @@ local function step(tx, o)
                 return out
             end
             if tx.assail_shots >= tx.assail_burst or not o.opportunity or not o.geometry_ok
-                or not o.assail_safe or not o.release_safe or o.assail_charges<(tx.assail_reserve==false and 1 or 2) then
+                or not o.assail_safe or not o.release_safe or not finite(o.assail_charges)
+                or o.assail_charges<(tx.assail_reserve==false and 1 or 2) then
                 return done(tx,"assail-rapid-confirmed",true)
             end
             if o.now - tx.assail_last_shot > (o.assail_repeat_timeout or 1.5) then
