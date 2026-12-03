@@ -556,8 +556,11 @@ function M.install(mod, h)
         if manual or (edge and not cofire) then mod._sa_manual_t = t end
         local block=mod._physical_rmb_held
         if mod._physical_rmb_t~=t or type(block)~="boolean" then block=yes("action_two_hold") end
+        local equipment_cancel=manual and (yes("wield_previous") or yes("quick_wield") or yes("wield_next")
+            or yes("wield_1") or yes("wield_2") or yes("wield_3") or yes("wield_4") or yes("wield_5")
+            or yes("wield_extra") or yes("wield_3_gamepad") or yes("wield_scroll_up") or yes("wield_scroll_down"))
         return manual, edge, yes("action_one_hold"), block,
-            yes("wield_previous") or yes("quick_wield")
+            equipment_cancel
     end
     local function base_snapshot(ctx, ws, t, manual, edge, attack, block)
         local aa, names, ae = abilities(ctx)
