@@ -235,6 +235,13 @@ function M.assail(s,strategy,preferred,last_shard,following)
                 if needed<=possible then v=v+threat(e)/(1+seconds) end
                 local useful=priority and first_value>=.35 or group_value>0
                     or first_value>=.8 and (pressured or e.elite)
+                local alternative=s.assail_ranged_alternative
+                if group_value==0 and alternative and alternative.unit==e.unit
+                    and finite(alternative.damage) and alternative.damage>0
+                    and finite(alternative.interval) and alternative.interval>0 then
+                    local rounds=math.ceil(hp/alternative.damage-1e-9)
+                    if rounds<=alternative.rounds and rounds*alternative.interval<=seconds then useful=false end
+                end
                 if useful and can_spend_last and (not score or v>score) then
                     best,score=e,v
                     detail={damage=d,shards=needed,available=possible,cost=mode.cost,

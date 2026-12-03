@@ -801,6 +801,22 @@ function M.install(mod, h)
         if s.class == "psyker" and option("smart_psyker_g",true) then
             local return_action=ws.template and ws.template.actions and ws.template.actions.action_wield
             s.weapon_return_time=return_action and n(return_action.total_time,0) or 0
+            if aa.psyker_throwing_knives and s.weapon_slot=="slot_secondary" and not s.weapon_busy
+                and s.ranged_clip_known and s.ranged_clip>0 and not mod._sa_tx then
+                local aiming=module("SmartAiming")
+                local read_hint=aiming and aiming.smartdefense_enemy_hint
+                if type(read_hint)=="function" and call(aiming,"is_enabled")==true then
+                    local ok,hint=pcall(read_hint,ctx,ws,nil,t)
+                    local age=ok and hint and finite(hint.normal_at135) and t-hint.normal_at135
+                    if age and age>=0 and age<=.12 and hint.normal_template_ref137==ws.template
+                        and hint.normal_unit135==ctx.unit and hint.normal_context137==ws.action_context_id146
+                        and hint.normal_start137==ws.action_start_t and hint.normal_fire_action137
+                        and hint.normal_fire_action137.ammunition_usage==1 then
+                        s.assail_ranged_alternative={unit=hint.unit,damage=hint.native_damage22,
+                            interval=hint.normal_shot_interval137,rounds=s.ranged_clip}
+                    end
+                end
+            end
             s.psyker=Psyker.native_snapshot(ctx.unit,WT,we,ext,comp,function(a,b)
                 local pw=world()
                 if not pw then return false end

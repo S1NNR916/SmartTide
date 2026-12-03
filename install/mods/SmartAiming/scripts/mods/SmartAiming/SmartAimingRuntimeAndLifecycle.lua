@@ -1197,6 +1197,9 @@ return function(shared)
             -- estimates only; SmartDefense treats missing data fail-closed for special-shell use.
             normal_template135=target.normal_template135,normal_unit135=target.normal_unit135,
             normal_at135=target.normal_at135,
+            normal_template_ref137=target.normal_template_ref137,normal_context137=target.normal_context137,
+            normal_start137=target.normal_start137,normal_fire_action137=target.normal_fire_action137,
+            normal_shot_interval137=target.normal_shot_interval137,native_damage22=target.native_damage22,
             special_value137=special_value137(target,breed,ctx,ws,loader,now),
             target_health = tonumber(target.target_health),
             damage_estimate = tonumber(target.damage_estimate),

@@ -125,7 +125,7 @@ local function ammo_state(player)
     return {clip = clip, reserve = reserve, total = clip + reserve,
         wielded = inventory and inventory.wielded_slot == "slot_secondary" or false,
         player_unit = unit, action = action, context = action and action.action_context_id,
-        weapon = action and action.template_name}
+        action_start = action and action.start_t, weapon = action and action.template_name}
 end
 local function stat_snapshot(player)
     local stats = Managers and Managers.stats
@@ -285,11 +285,15 @@ local function settle_shot(stats,ammo,t)
         stop_assistance("equipment_changed")
         return
     end
+    if ammo and pending.native_context and (ammo.context~=pending.native_context or ammo.action_start~=pending.native_start) then
+        stop_assistance("native_action_changed")
+        return
+    end
     if stats and ammo then
         local fired=stats.fired-pending.fired
         local missed=stats.missed-pending.missed
         local spent=pending.total-ammo.total
-        if pending.observed and fired==1 and (missed==0 or missed==1) and spent==1
+        if pending.native_context and fired==1 and (missed==0 or missed==1) and spent==1
             and stats.remaining==ammo.total and stats.native_accuracy==math.floor(stats.current_accuracy+.5) then
             run.waiting=nil
             return
@@ -357,8 +361,13 @@ function API.primary_settling(unit,t)
     return pending and pending.token.ammo.player_unit==unit and API.primary_pending(pending.token,t)
 end
 
-function API.primary_observed(offer)
-    if run.waiting and run.waiting.token==offer then run.waiting.observed=true end
+function API.primary_observed(offer, action, context, start)
+    local pending=run.waiting
+    if pending and pending.token==offer and pending.action==action and type(context)=="number"
+        and context~=offer.ammo.context and type(start)=="number" and start>=0 and start<math.huge then
+        pending.native_context=context
+        pending.native_start=start
+    end
 end
 
 function API.update(dt)

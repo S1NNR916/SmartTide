@@ -684,7 +684,9 @@ return function(shared)
             if not p or not p.target or not p.weapon then return end
             if p.penance_offer then
                 local accuracy=veteran_accuracy18()
-                if accuracy and accuracy.primary_observed then accuracy.primary_observed(p.penance_offer) end
+                if accuracy and accuracy.primary_observed then
+                    accuracy.primary_observed(p.penance_offer,p.before_action_component146,p.native_context146,p.native_start_t)
+                end
             end
             local core=get_mod('SmartCombatCore')
             local learning=core and (core.smart_api and core.smart_api:learning())
