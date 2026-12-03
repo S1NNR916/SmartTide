@@ -315,7 +315,7 @@ function API.primary_offer(unit,profile,action,context,t)
     local offer=run.offer
     local mode=profile and profile.mode
     local native=profile and profile.damage_action
-    if not mode or mode.family~="hitscan" or mode.cadence~="single" or mode.native_lifecycle
+    if not mode or mode.family~="hitscan" or mode.cadence~="single" or mode.charged
         or mode.configuration_unobserved146 or profile.special_active==true
         or not native or native.kind~="shoot_hit_scan" or native.ammunition_usage~=1
         or type(native.fire_configuration)~="table" or native.fire_configurations
