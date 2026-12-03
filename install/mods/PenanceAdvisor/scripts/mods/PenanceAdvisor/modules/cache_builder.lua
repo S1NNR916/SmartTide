@@ -89,6 +89,7 @@ mod.cache_builder.rebuild = function (player, options)
 		progress_fraction_by_id = {},
 		progress_value_by_id = {},
 		progress_target_by_id = {},
+		compound_talent_routes_by_id = {},
 		rationale_by_id = {},
 		completed_by_id = {},
 		completion_status_by_id = {},
@@ -115,6 +116,7 @@ mod.cache_builder.rebuild = function (player, options)
 	runtime.definitions = definitions
 
 	local reward_profile_cache = reward_profile_cache_bucket(definitions)
+	local compound = mod.applicability and mod.applicability.unfinished_compound_talent_routes
 
 	for id, definition in pairs(definitions) do
 		local is_incomplete
@@ -158,6 +160,9 @@ mod.cache_builder.rebuild = function (player, options)
 			runtime.progress_fraction_by_id[id] = progress_fraction
 			runtime.progress_value_by_id[id] = progress_value
 			runtime.progress_target_by_id[id] = progress_target
+			if compound then
+				runtime.compound_talent_routes_by_id[id] = compound(definition, player, simulate_new_account)
+			end
 			runtime.rationale_by_id[id] = mod.ranking.rationale(profile.reward_group, profile.has_reward, progress_fraction)
 		end
 	end

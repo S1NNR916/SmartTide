@@ -173,6 +173,7 @@ function API.objectives(runtime, archetype, app, weapon_items, available_items)
             local wp = app.weapon_pattern_for_definition and app.weapon_pattern_for_definition(definition)
             local priority = math.max(0, tonumber(runtime.priority_score_by_id and runtime.priority_score_by_id[id]) or 0)
             local progress = math.max(0, math.min(1, tonumber(runtime.progress_fraction_by_id and runtime.progress_fraction_by_id[id]) or 0))
+            local routes = own and runtime.compound_talent_routes_by_id and runtime.compound_talent_routes_by_id[id]
             -- Remaining completion time is only a proxy. It is never claimed to
             -- be a real-time estimate derived from game telemetry.
             local effort = math.max(0.06, 1 - progress)
@@ -194,14 +195,18 @@ function API.objectives(runtime, archetype, app, weapon_items, available_items)
                 stats.mapped = stats.mapped + 1
                 list[#list + 1] = {id = id, kind = "accuracy_empty",
                     is_class = true, priority = priority, effort = effort, progress = progress}
+            elseif routes and #routes > 0 then
+                stats.mapped = stats.mapped + 1
+                list[#list + 1] = {id = id, kind = "compound_talent", routes = routes,
+                    is_class = true, priority = priority, effort = effort, progress = progress}
             elseif own and #valid_nodes > 0 then
                 stats.mapped = stats.mapped + 1
                 list[#list + 1] = { id = id, kind = "talent", any_of = valid_nodes,
                     weapon_pattern = wp, is_class = true, priority = priority, effort = effort, progress = progress }
             elseif own then
                 stats.unmapped = stats.unmapped + 1
-                if app.setup_requirement_for_definition and
-                    app.setup_requirement_for_definition(definition, archetype) == "unmapped" then
+                local setup = app.setup_requirement_for_definition and app.setup_requirement_for_definition(definition, archetype)
+                if setup == "unmapped" or setup == "compound_talent" then
                     stats.unknown_setup_penances = stats.unknown_setup_penances + 1
                 end
             end
@@ -491,6 +496,18 @@ local function selected_talents(selected, nodes)
     return result
 end
 
+local function matched_components(objective, talents)
+    local matched = 0
+    for _, route in ipairs(objective.routes) do
+        local all_selected = true
+        for _, name in ipairs(route.talents) do
+            if not talents[name] then all_selected = false; break end
+        end
+        if all_selected then matched = matched + 1 end
+    end
+    return matched
+end
+
 function API.score_objectives(objectives, talents, weapon_items, include_fulfilled)
     -- One achievement may have several legal routes. Score its strongest
     -- applicable route once, using the current unfinished progress.
@@ -519,6 +536,8 @@ function API.score_objectives(objectives, talents, weapon_items, include_fulfill
             matched = matched or talents.psyker_grenade_throwing_knives == true
         elseif objective.kind == "headshot_serial" then
             matched = talents.psyker_brain_burst_improved == true
+        elseif objective.kind == "compound_talent" then
+            matched = matched_components(objective, talents) > 0
         else
             for _, name in ipairs(objective.any_of or {}) do
                 if talents[name] == true then matched = true; break end
@@ -590,6 +609,9 @@ local support_talent_by_objective = {
 local function penance_support(objectives,talents)
     local support=chordclaw_penance_charges(objectives,talents)
     for _,objective in ipairs(objectives) do
+        if objective.kind == "compound_talent" then
+            support = support + matched_components(objective, talents)
+        end
         local talent=support_talent_by_objective[objective.id]
         if talent and talents[talent] then
             for _,required in ipairs(objective.any_of or {}) do
@@ -664,7 +686,7 @@ local MAX_NEW_STATES_PER_ROUND = 280
 local function search_tree(nodes, objectives, archetype, traits, categories, budget, equipment, options, inherited)
     local function rating(state) return score_state(state,objectives,nodes,equipment,inherited) end
     local by_widget, by_talent = node_index(nodes)
-    local goals = {}
+    local goals, compound_goals = {}, {}
     for _, objective in ipairs(objectives) do
         for _, name in ipairs(objective.any_of or {}) do
             for _, node in ipairs(by_talent[name] or {}) do
@@ -673,6 +695,12 @@ local function search_tree(nodes, objectives, archetype, traits, categories, bud
         end
         for _,node in ipairs(by_talent[support_talent_by_objective[objective.id]] or {}) do
             goals[node.widget_name]=node
+        end
+        for _, route in ipairs(objective.routes or {}) do
+            if #route.talents > 1 then compound_goals[#compound_goals + 1] = route end
+            for _, talent in ipairs(route.talents) do
+                for _, node in ipairs(by_talent[talent] or {}) do goals[node.widget_name] = node end
+            end
         end
     end
     -- With this particular unfinished penance, make both charge-increasing
@@ -699,6 +727,23 @@ local function search_tree(nodes, objectives, archetype, traits, categories, bud
         route_calls=route_calls+1
         if options and options.yield_per_point and route_calls%24==0 then coroutine.yield() end
     end
+    local function compound_build(state, route)
+        for _, talent in ipairs(route.talents) do
+            if not state.talents[talent] and not (inherited and inherited[talent]) then
+                local best_path, best_cost
+                for _, node in ipairs(by_talent[talent] or {}) do
+                    if route_calls >= MAX_ROUTE_CALLS_PER_TREE then break end
+                    route_tick()
+                    local path, cost = cheapest_path(node, by_widget, state, categories, budget)
+                    if path and (not best_cost or cost < best_cost) then best_path, best_cost = path, cost end
+                end
+                if not best_path then return nil end
+                state = apply_path(state, best_path, archetype, traits, categories, budget, by_widget)
+                if not state then return nil end
+            end
+        end
+        return state
+    end
     for round = 1, math.min(MAX_SEARCH_ROUNDS, #ordered_goals) do
         if route_calls >= MAX_ROUTE_CALLS_PER_TREE then break end
         local candidates, unique = {}, {}
@@ -707,21 +752,29 @@ local function search_tree(nodes, objectives, archetype, traits, categories, bud
             if is_better(current_score, best_score) then
                 best, best_score = state, current_score
             end
+            local function consider(next_state)
+                if next_state and next_state.spent > state.spent then
+                    local key = fingerprint(next_state)
+                    if not unique[key] then
+                        unique[key] = true
+                        next_state.rating = rating(next_state)
+                        candidates[#candidates + 1] = next_state
+                    end
+                end
+            end
+            -- Compare a complete legal compound route before the beam can
+            -- discard the first half for making no immediate progress.
+            for _, route in ipairs(compound_goals) do
+                if route_calls >= MAX_ROUTE_CALLS_PER_TREE or #candidates >= MAX_NEW_STATES_PER_ROUND then break end
+                consider(compound_build(state, route))
+            end
             for _, node in ipairs(ordered_goals) do
                 if route_calls >= MAX_ROUTE_CALLS_PER_TREE or #candidates >= MAX_NEW_STATES_PER_ROUND then break end
                 if not state.selected[node.widget_name] then
                     route_tick()
                     local path, cost = cheapest_path(node, by_widget, state, categories, budget)
                     if path and cost and state.spent + cost <= budget then
-                        local next_state = apply_path(state, path, archetype, traits, categories, budget, by_widget)
-                        if next_state and next_state.spent > state.spent then
-                            local key = fingerprint(next_state)
-                            if not unique[key] then
-                                unique[key] = true
-                                next_state.rating = rating(next_state)
-                                candidates[#candidates + 1] = next_state
-                            end
-                        end
+                        consider(apply_path(state, path, archetype, traits, categories, budget, by_widget))
                     end
                 end
             end

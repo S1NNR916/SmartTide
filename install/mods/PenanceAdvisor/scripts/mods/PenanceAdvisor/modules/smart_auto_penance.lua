@@ -204,6 +204,7 @@ API.capture_attempt = function(id)
         mission = data.mission_key, character = data.character_id,
         progress_value = r.progress_value_by_id and r.progress_value_by_id[id],
         progress_fraction = r.progress_fraction_by_id and r.progress_fraction_by_id[id],
+        progress_target = r.progress_target_by_id and r.progress_target_by_id[id],
     }
 end
 
@@ -216,6 +217,36 @@ API.note_attempt = function(id,before)
     return true
 end
 
+local effect_by_attempt = {
+    adamant_enemies_killed_during_stance = {"adamant_hunt_stance"},
+    broker_attacks_dodged_in_focus_mode = {"broker_focus_stance", "broker_focus_stance_improved"},
+    broker_enemies_killed_with_focus_mode = {"broker_focus_stance", "broker_focus_stance_improved"},
+    broker_deal_damage_in_punk_rage = {"broker_punk_rage_stance"},
+    broker_stay_in_punk_rage = {"broker_punk_rage_stance"},
+    ogryn_kills_during_barrage_threshold = {"ogryn_ranged_stance"},
+    psyker_kills_during_overcharge_stance = {"psyker_overcharge_stance"},
+}
+
+local function attempt_effect_active(id)
+    local templates = effect_by_attempt[id]
+    if not templates and id ~= "broker_buff_allies_chem_field" then return false end
+    local player = local_player()
+    local unit = player and player.player_unit
+    if not unit or not ALIVE or not ALIVE[unit] then return false end
+    if templates then
+        local buff = ScriptUnit.has_extension(unit, "buff_system")
+        for _, name in ipairs(templates) do
+            if buff and buff:has_buff_using_buff_template(name) then return true end
+        end
+        return false
+    end
+    -- Native Stimm Field pauses its own cooldown while the owned proximity
+    -- job exists. Ally duration is recorded when recipients leave the buff.
+    local ability = ScriptUnit.has_extension(unit, "ability_system")
+    return ability and ability:ability_name("combat_ability") == "broker_ability_stimm_field"
+        and ability:is_ability_resource_regen_paused("combat_ability") == true
+end
+
 local function process_attempts(t)
     local r = data.runtime
     if not r then return end
@@ -225,19 +256,17 @@ local function process_attempts(t)
             local completed=r.completed_by_id[id]
             local fraction = r.progress_fraction_by_id and r.progress_fraction_by_id[id]
             local value = r.progress_value_by_id and r.progress_value_by_id[id]
-            local comparable=type(value)=="number" and type(attempt.progress_value)=="number"
+            local target = r.progress_target_by_id and r.progress_target_by_id[id]
+            local same_target=type(target)=="number" and target>0 and target==attempt.progress_target
+            local comparable=same_target and type(value)=="number" and type(attempt.progress_value)=="number"
+            local comparable_fraction=same_target and type(fraction)=="number" and type(attempt.progress_fraction)=="number"
             local advanced=comparable and value>attempt.progress_value
-                or type(fraction)=="number" and type(attempt.progress_fraction)=="number"
-                    and fraction>attempt.progress_fraction
+                or comparable_fraction and fraction>attempt.progress_fraction
             local waiting_for_effect=false
-            if not completed and not advanced and id=="broker_stay_in_punk_rage" then
-                local player=local_player()
-                local unit=player and player.player_unit
-                local buff=unit and ALIVE and ALIVE[unit] and ScriptUnit.has_extension(unit,"buff_system")
-                waiting_for_effect=buff and buff:has_buff_using_buff_template("broker_punk_rage_stance")==true
+            if not completed and not advanced then
+                waiting_for_effect=attempt_effect_active(id)
                 if waiting_for_effect then attempt.last_active_scan=data.last_scan_t end
-                -- The stat event is emitted on native buff stop. Give the
-                -- next progress refresh time to carry that event.
+                -- Allow a fresh read of native events emitted on effect exit.
                 waiting_for_effect=waiting_for_effect or attempt.last_active_scan
                     and data.last_scan_t-attempt.last_active_scan<=SCAN_INTERVAL
             end
@@ -245,7 +274,7 @@ local function process_attempts(t)
                 data.suspended_by_mission[id] = nil
                 data.retry_after[id] = nil
                 data.unsuccessful_attempts[id] = nil
-            elseif not waiting_for_effect then
+            elseif not waiting_for_effect and completed == false and (comparable or comparable_fraction) then
                 -- Native effect windows and remote receipts can outlast the
                 -- initial sample. Bound repeat spending without treating
                 -- an unchanged or missing counter as a failed achievement.

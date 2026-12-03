@@ -555,8 +555,8 @@ local function cryptic_stat_done(definition, player, stat_name)
 		return Managers.stats:read_user_stat(player_id, stat_name)
 	end)
 
-	if not ok or not value then
-		return false
+	if not ok or type(value) ~= "number" or value ~= value or math.abs(value) == math.huge then
+		return nil
 	end
 
 	if stat.increasing then
@@ -582,28 +582,6 @@ local CRYPTIC_ABILITY_TALENT_ID_BY_NODE_ID = {
 	cryptic_precision_stance = "precision_stance",
 }
 
-local function talent_cryptic_combo_relevant(definition, active_talents, player)
-	local keystone_talent_id = definition.id and CRYPTIC_COMBO_KEYSTONE_TALENT_ID_BY_DEFINITION_ID[definition.id]
-
-	if not keystone_talent_id or not player then
-		return nil
-	end
-
-	if not active_talents[CRYPTIC_KEYSTONE_NODE_ID_BY_TALENT_ID[keystone_talent_id]] then
-		return false
-	end
-
-	for ability_node_id, ability_talent_id in pairs(CRYPTIC_ABILITY_TALENT_ID_BY_NODE_ID) do
-		if active_talents[ability_node_id] then
-			local stat_name = string.format("cryptic_completed_missions_using_%s_and_%s", keystone_talent_id, ability_talent_id)
-
-			return cryptic_stat_done(definition, player, stat_name) == false
-		end
-	end
-
-	return false
-end
-
 local CRYPTIC_ALL_MAIN_TALENT_STAT_SUFFIX_BY_NODE_ID = {
 	cryptic_discharge = "discharge",
 	cryptic_precision_stance = "precision_stance",
@@ -619,23 +597,34 @@ local CRYPTIC_ALL_MAIN_TALENT_STAT_SUFFIX_BY_NODE_ID = {
 	cryptic_aura_weapon_improved = "weapon_improved_aura",
 }
 
-local function talent_cryptic_all_main_relevant(definition, active_talents, player)
-	if not player or (definition.id ~= "cryptic_complete_mission_with_all_main_talents") then
-		return nil
-	end
+local function has_cryptic_mission_routes(id)
+	return id == "cryptic_complete_mission_with_all_main_talents"
+		or CRYPTIC_COMBO_KEYSTONE_TALENT_ID_BY_DEFINITION_ID[id] ~= nil
+end
 
-	for node_id, talent_id in pairs(CRYPTIC_ALL_MAIN_TALENT_STAT_SUFFIX_BY_NODE_ID) do
-		if active_talents[node_id] then
-			local stat_name = "cryptic_completed_missions_using_" .. talent_id
-
-			if cryptic_stat_done(definition, player, stat_name) == false then
-				return true
+local function cryptic_mission_routes(definition, player, assumed_incomplete, active_talents)
+	if not player or not has_cryptic_mission_routes(definition.id) then return nil end
+	local routes = {}
+	local keystone = CRYPTIC_COMBO_KEYSTONE_TALENT_ID_BY_DEFINITION_ID[definition.id]
+	local keystone_node = CRYPTIC_KEYSTONE_NODE_ID_BY_TALENT_ID[keystone]
+	if active_talents and keystone_node and not active_talents[keystone_node] then return routes end
+	local candidates = keystone and CRYPTIC_ABILITY_TALENT_ID_BY_NODE_ID
+		or CRYPTIC_ALL_MAIN_TALENT_STAT_SUFFIX_BY_NODE_ID
+	for node, suffix in pairs(candidates) do
+		if not active_talents or active_talents[node] then
+			local tail = keystone and keystone .. "_and_" .. suffix or suffix
+			local stat = "cryptic_completed_missions_using_" .. tail
+			if definition.stats and definition.stats[stat]
+				and (assumed_incomplete or cryptic_stat_done(definition, player, stat) == false) then
+				routes[#routes + 1] = {stat = stat, talents = keystone_node and {node, keystone_node} or {node}}
 			end
 		end
 	end
-
-	return false
+	table.sort(routes, function(a, b) return a.stat < b.stat end)
+	return routes
 end
+
+mod.applicability.unfinished_compound_talent_routes = cryptic_mission_routes
 
 local CRYPTIC_MULTI_STAT_GATING_NODE_ID_BY_DEFINITION_ID = {
 	cryptic_medicae_saves = "cryptic_servo_skull_improved",
@@ -782,6 +771,7 @@ mod.applicability.setup_requirement_for_definition = function (definition, arche
     local pattern = weapon_pattern_for_definition(definition)
     if pattern then return "weapon" end
     if archetype_for_definition(definition) ~= archetype_name then return nil end
+    if archetype_name == "cryptic" and has_cryptic_mission_routes(id) then return "compound_talent" end
     if talent_node_id_for_definition(definition, archetype_name) or
         (id and CRYPTIC_ANY_OF_NODE_IDS_BY_DEFINITION_ID[id]) then
         return "talent"
@@ -1380,11 +1370,9 @@ local talent_relevant = true
 				talent_relevant = either_or_relevant
 			else
 
-local cryptic_relevant = talent_cryptic_combo_relevant(definition, active_talents, player)
-
-				if cryptic_relevant == nil then
-					cryptic_relevant = talent_cryptic_all_main_relevant(definition, active_talents, player)
-				end
+				local routes = cryptic_mission_routes(definition, player, false, active_talents)
+				local cryptic_relevant
+				if routes then cryptic_relevant = #routes > 0 end
 
 				if cryptic_relevant == nil then
 					cryptic_relevant = talent_cryptic_single_gate_multi_stat_relevant(definition, active_talents, player)
