@@ -20,7 +20,12 @@ return function(shared)
     function mod._sms.native_contact_activations(template,slot,buffs)
         if not template or not slot then return end
         local class=template.weapon_special_class
-        if class=="WeaponSpecialShovels" then return 1 end
+        -- These native classes switch off after a qualifying hit within
+        -- the projected sweep. The cooldown charge buys a new activation.
+        if class=="WeaponSpecialShovels" or class=="WeaponSpecialWarpChargedAttacks"
+            or class=="WeaponSpecialExplodeOnImpact" or class=="WeaponSpecialExplodeOnImpactCooldown" then
+            return 1
+        end
         local tweak=template.weapon_special_tweak_data
         if class=="WeaponSpecialHitCharges" then
             local charge=slot.num_special_charges

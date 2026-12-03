@@ -563,17 +563,18 @@ return function(shared)
             ctx.persistent_mode_after_action18=mod._sms.persistent_mode_after_action18
         end
         local contact_class=ws.template.weapon_special_class
+        local buffs
         if mod._sms.economy19 or runtime_special_active and contact_class=="WeaponSpecialDeactivateAfterNumActivations" then
             local pc=_local_player_ctx_raw();local u=pc and pc.unit
             local be=u and ScriptUnit.has_extension(u,"buff_system")
             if mod._sms.economy19 then ctx.power_live_stacks19=mod._sms.economy19.live_stacks(be) end
             if runtime_special_active and contact_class=="WeaponSpecialDeactivateAfterNumActivations" and be then
-                ctx.special_contact_activations=mod._sms.native_contact_activations(ws.template,ws.slot_component,be:stat_buffs())
+                buffs=be:stat_buffs()
             end
         end
-        if runtime_special_active and (contact_class=="WeaponSpecialShovels" or contact_class=="WeaponSpecialHitCharges") then
+        if runtime_special_active then
             ctx.special_contact_activations,ctx.special_contact_shout=
-                mod._sms.native_contact_activations(ws.template,ws.slot_component)
+                mod._sms.native_contact_activations(ws.template,ws.slot_component,buffs)
         end
         ctx.runtime_special_active_start_t = ws.slot_component and tonumber(ws.slot_component.special_active_start_t) or nil
         ctx.runtime_special_active_time_domain21='fixed'
@@ -584,8 +585,10 @@ return function(shared)
         local duration=tweak and tweak.active_duration
         if ctx.special_contact_activations and type(duration)=="number" and duration>0 and duration<math.huge
             and type(ctx.runtime_special_active_age21)=="number" then
-            ctx.special_contact_duration=duration
             ctx.special_contact_expiry=math.max(0,duration-ctx.runtime_special_active_age21)
+            if contact_class=="WeaponSpecialDeactivateAfterNumActivations" then
+                ctx.special_contact_duration=duration
+            end
         end
         local root_settings = actions[action_name]
         ctx.special_lane_committed = type(root_settings) == "table"

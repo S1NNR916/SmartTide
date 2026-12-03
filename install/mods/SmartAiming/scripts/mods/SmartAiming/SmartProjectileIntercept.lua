@@ -93,11 +93,13 @@ function M.swept_clear146(world,from,to,radius,filter,target,owner,belongs,colli
     if #hits>=32 then return false,'sweep_budget_saturated' end
     local selected,obstruction=math.huge,math.huge
     for i=1,#hits do
-        local hit=hits[i];local actor=hit and (hit.actor or hit[4])
-        local d=hit and tonumber(hit.distance or hit[2])
+        local hit=hits[i]
+        if type(hit)~='table' then return false,'sweep_unknown_hit' end
+        local actor=hit.actor or hit[4]
+        local d=hit.distance or hit[2]
         if not actor or not finite(d) or d<0 then return false,'sweep_unknown_hit' end
         local good,unit=pcall(Actor.unit,actor)
-        if not good then return false,'sweep_unknown_actor' end
+        if not good or not unit then return false,'sweep_unknown_actor' end
         if unit~=owner then
             if belongs(unit,target) then selected=math.min(selected,d)
             else obstruction=math.min(obstruction,d) end
@@ -367,13 +369,14 @@ function M.install(shared)
         local pw=shared._physics_world()
         local delta=aim-origin
         local distance=Vector3.length(delta)
-        if not pw or distance<.01 then return false end
+        if not pw or not finite(distance) or distance<.01 then return false end
         local ok,hit,_,_,_,actor=pcall(PhysicsWorld.raycast,pw,origin,delta/distance,distance,
             'closest','collision_filter',filter,'types','both')
         if not ok then return false end
-        if not hit then return true end
+        if hit==nil or hit==false then return true end
+        if hit~=true or not actor then return false end
         local valid,u=pcall(Actor.unit,actor)
-        return valid and shared._hit_belongs_to_target(u,target)==true
+        return valid and u~=nil and shared._hit_belongs_to_target(u,target)==true
     end
     local function clear_forecast(f,target,filter,radius)
         local function segment(from,to)
