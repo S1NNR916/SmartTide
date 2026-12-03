@@ -283,7 +283,7 @@ return function(shared)
         return math.max(1.0, threshold)
     end
 
-    function shared._volley_weakspot_opportunity66(player, wp, safety)
+    function shared._volley_weakspot_opportunity66(player, wp, safety, breed)
         if not wp.native_state or not wp.native_state.ads or wp.zone_firing19
             or (safety and ((tonumber(safety.threat_tier146) or 0)>=2
                 or safety.disabler or safety.rescue_focus or safety.safe_burster97
@@ -293,11 +293,14 @@ return function(shared)
         if not api or type(api.runtime_target_active)~='function'
             or (advisor.is_enabled and not advisor:is_enabled()) then return false end
         local buffs=ScriptUnit.has_extension(player,'buff_system')
-        if not buffs or type(buffs.has_buff_using_buff_template)~='function'
-            or not buffs:has_buff_using_buff_template('veteran_combat_ability_stance_master') then
+        if not buffs or type(buffs.has_buff_using_buff_template)~='function' then return false end
+        if not buffs:has_buff_using_buff_template('veteran_combat_ability_stance_master')
+            and not buffs:has_buff_using_buff_template('veteran_combat_ability_stance_master_increased_duration') then
             return false
         end
         return api.runtime_target_active('veteran_2_weakspot_hits_during_volley_fire_alternate_fire')==true
+            or breed and breed.volley_fire_target==true
+                and api.runtime_target_active('veteran_2_elite_weakspot_kills_during_volley_fire_alternate_fire')==true
     end
 
     function _select_live_damage_destination(player_unit, target_unit, breed, candidates, wp, old, safety)
@@ -433,7 +436,7 @@ return function(shared)
             and not (mod._headshots_for_weapon and mod._headshots_for_weapon(wp)) then
             local ok, preferred,processed=pcall(mod._smart_ttk_planner.choose,
                 evaluated,best,wp,old,service,mod._smart_ballistics,shared._now(),
-                shared._volley_weakspot_opportunity66(player_unit,wp,safety))
+                shared._volley_weakspot_opportunity66(player_unit,wp,safety,breed))
             processed19=ok and processed==true
             if ok and preferred then
                 best=preferred

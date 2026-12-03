@@ -1150,15 +1150,21 @@ local function existing_plan_score(profile, preset, runtime, layout, specializat
     return result
 end
 
--- Pure comparison of a proposed loadout with the ACTUAL saved one. Strict
--- priority: actionable class penances > offense > survival. The category-only
--- curio policy is evaluated separately and cannot justify fewer class goals.
+-- Compare against the actual saved loadout. Small progress-driven score
+-- changes alone do not justify rewriting a useful managed preset.
 local function should_accept_candidate(existing, candidate, has_curio_changes, managed_version, has_signature)
+    local practical_gain=(candidate.practical or 100*(candidate.count or 0))
+        -(existing.practical or 100*(existing.count or 0))
+    if practical_gain>=12 then return true end
+    if practical_gain<0 then return false end
     if (candidate.count or 0) ~= (existing.count or 0) then
         return (candidate.count or 0) > (existing.count or 0)
     end
     if has_curio_changes then return true end
     local combat_gain = (candidate.combat or 0) - (existing.combat or 0)
+    if combat_gain>=-MEANINGFUL_COMBAT_GAIN and (candidate.penance_support or 0)>(existing.penance_support or 0) then
+        return true
+    end
     if combat_gain < -0.01 then return false end
     if combat_gain > MEANINGFUL_COMBAT_GAIN then return true end
     local survival_gain = (candidate.survival or 0) - (existing.survival or 0)
@@ -1240,16 +1246,15 @@ local function build_proposal(profile, managed_id, preset, runtime, key)
                 {yield_per_point = true, available_items = transient.inventory})
             tried = tried + 1
             if selected then
-                -- Equipment must matter in FINAL damage/CC assessment,
-                -- not only the shortlist order. Never add penance priority
-                -- weight to combat: first criterion is a SEPARATE class count.
+                -- Equipment contributes to final damage and control scoring.
                 local weapon_meta = planner.equipment_score(items, profile)
                 local rating = {
                     count = result.class_actionable_penances or 0,
+                    practical = result.practical_objective_score,
+                    penance_support = result.penance_support,
                     time = result.completion_time_proxy or 0,
                     reward = result.penance_priority_total or 0,
-                    -- A bounded quality tie-break avoids selecting a worse copy
-                    -- of the exact same weapon/mark. Never override class count.
+                    -- A bounded quality tie-break distinguishes weapon copies.
                     combat = (result.combat_score or 0) + (weapon_meta.offense or 0) +
                         math.min(15, (tonumber(first and first.quality) or 0) / 2000) +
                         math.min(15, (tonumber(second and second.quality) or 0) / 2000),

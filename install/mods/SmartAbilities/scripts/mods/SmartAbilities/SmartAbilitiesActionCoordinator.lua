@@ -1529,7 +1529,7 @@ function M.install(mod, h)
                 class = snapshot.class, expires = snapshot.now + 1.5, ids = {} }
             for id, link in pairs(P.penance_links or {}) do
                 if link.class == snapshot.class and not link.unsupported then
-                    local valid, open = pcall(penance.runtime_target_active, id)
+                    local valid, open = pcall(penance.runtime_attempt_available or penance.runtime_target_active,id)
                     if valid and open == true then cache.ids[id] = true end
                 end
             end
@@ -2910,12 +2910,12 @@ function M.install(mod, h)
         if tx.resource_observed then bump("native_resource_change_observed") end
         -- Only count concrete burst/impact attempts. A stance activation is
         -- not proof of the kills/weakspots that the achievement actually needs.
-        if tx.penance_id and tx.penance_confirmable and
-            (tx.action_observed or tx.resource_observed) then
+        local objective=tx.penance_progress_id or tx.penance_confirmable and tx.penance_id
+        if objective and tx.action_observed and out.completed then
             local advisor = get_mod("PenanceAdvisor")
             local penance = advisor and advisor.smart_auto_penance
             if penance and type(penance.note_attempt) == "function" then
-                pcall(penance.note_attempt, tx.penance_id)
+                pcall(penance.note_attempt,objective,tx.penance_progress_before)
             end
         end
         mod._sa_last = { id = tx.id, reason = out.why, at = now, action_observed = tx.action_observed,
@@ -3917,6 +3917,15 @@ function M.install(mod, h)
                     and not (requested_view and not use_view and not native_direct_geometry)
                     and geometry_good then
                     tx = P.begin(plan, plan_snapshot)
+                    local progress_id=tx.penance_progress_id or tx.penance_id
+                    if progress_id then
+                        local advisor=get_mod("PenanceAdvisor")
+                        local penance=advisor and advisor.smart_auto_penance
+                        if penance and type(penance.capture_attempt)=="function" then
+                            local ok,before=pcall(penance.capture_attempt,progress_id)
+                            if ok then tx.penance_progress_before=before end
+                        end
+                    end
                     local reach143=parse_helpers18.ability_reach143(tx.id)
                     if reach143 then reach143.requests=reach143.requests+1 end
                     if grenade_view66 or (plan.def.throwable==true

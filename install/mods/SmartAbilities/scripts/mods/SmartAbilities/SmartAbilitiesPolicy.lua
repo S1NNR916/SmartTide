@@ -198,28 +198,36 @@ M.legacy = {
 -- A link is a preference for an already-safe, valuable action, NOT an assurance of success.
 -- "unsupported" entries document requirements we intentionally do NOT auto-perform.
 M.penance_links = {
-    veteran_voice_of_command_toughness_given = {class="veteran", abilities={"veteran_combat_ability_shout"}, bonus=38},
+    veteran_voice_of_command_toughness_given = {class="veteran", abilities={"veteran_combat_ability_shout"}, bonus=38, minimum_allies=1},
     veteran_2_weakspot_hits_during_volley_fire_alternate_fire = {class="veteran", abilities={"veteran_combat_ability_stance", "veteran_combat_ability_stance_improved"}, bonus=27},
     veteran_2_elite_weakspot_kills_during_volley_fire_alternate_fire = {class="veteran", abilities={"veteran_combat_ability_stance", "veteran_combat_ability_stance_improved"}, bonus=30},
     veteran_infiltrate_supress = {class="veteran", abilities={"veteran_combat_ability_stealth"}, bonus=23},
-    zealot_team_toughness_restored_with_chorus = {class="zealot", abilities={"zealot_relic"}, bonus=48},
+    zealot_team_toughness_restored_with_chorus = {class="zealot", abilities={"zealot_relic"}, bonus=48, minimum_allies=1},
     zealot_elite_or_special_kills_during_fanatic_rage = {class="zealot", abilities={"zealot_targeted_dash", "zealot_targeted_dash_improved", "zealot_targeted_dash_improved_double"}, bonus=24},
     psyker_damage_blocked_with_shield = {class="psyker", abilities={"psyker_force_field", "psyker_force_field_improved", "psyker_force_field_dome"}, bonus=43},
     psyker_kills_during_overcharge_stance = {class="psyker", abilities={"psyker_overcharge_stance"}, bonus=24},
-    psyker_elite_or_special_kills_with_assail = {class="psyker", abilities={"psyker_throwing_knives"}, bonus=24},
+    psyker_elite_or_special_kills_with_assail = {class="psyker", abilities={"psyker_throwing_knives"}, bonus=24, priority_target=true},
     psyker_threshold_kills_reached_with_grenade_chain = {class="psyker", abilities={"psyker_chain_lightning"}, bonus=27},
     ogryn_2_bull_rushed_100_enemies = {class="ogryn", abilities={"ogryn_charge", "ogryn_charge_increased_distance", "ogryn_charge_cooldown_reduction", "ogryn_charge_damage", "ogryn_charge_bleed"}, bonus=25},
-    ogryn_2_bull_rushed_70_within_25_seconds = {class="ogryn", abilities={"ogryn_charge", "ogryn_charge_increased_distance", "ogryn_charge_cooldown_reduction", "ogryn_charge_damage", "ogryn_charge_bleed"}, bonus=34, minimum_front=8},
+    ogryn_2_bull_rushed_70_within_25_seconds = {class="ogryn", abilities={"ogryn_charge", "ogryn_charge_increased_distance", "ogryn_charge_cooldown_reduction", "ogryn_charge_damage", "ogryn_charge_bleed"}, bonus=34, minimum_anchor_distance=8},
     ogryn_2_bull_rushed_4_ogryns = {class="ogryn", abilities={"ogryn_charge", "ogryn_charge_increased_distance", "ogryn_charge_cooldown_reduction", "ogryn_charge_damage", "ogryn_charge_bleed"}, bonus=31, minimum_ogryns=4},
     ogryn_taunt_shout_hit = {class="ogryn", abilities={"ogryn_taunt_shout"}, bonus=33},
     ogryn_kills_during_barrage_threshold = {class="ogryn", abilities={"ogryn_ranged_stance"}, bonus=28},
     ogryn_grenade_frag_group_of_enemies = {class="ogryn", abilities={"ogryn_grenade_frag"}, bonus=35, minimum_cluster=7},
     ogryn_grenade_rock_elites_or_specialists = {class="ogryn", abilities={"ogryn_grenade_friend_rock"}, bonus=32},
     adamant_cluster_of_enemies_killed_with_grenade = {class="adamant", abilities={"adamant_grenade", "adamant_grenade_improved"}, bonus=110, minimum_cluster=3, confirmable=true},
+    adamant_enemies_killed_during_stance = {class="adamant", abilities={"adamant_stance"}, bonus=30},
+    adamant_enemies_staggered_during_charge = {class="adamant", abilities={"adamant_charge"}, bonus=31, minimum_priority_targets=1},
     broker_enemies_killed_with_focus_mode = {class="broker", abilities={"broker_ability_focus", "broker_ability_focus_improved"}, bonus=31},
     broker_attacks_dodged_in_focus_mode = {class="broker", abilities={"broker_ability_focus", "broker_ability_focus_improved"}, bonus=25},
     broker_enemies_hit_by_flash_grenade_1 = {class="broker", abilities={"broker_flash_grenade", "broker_flash_grenade_improved"}, bonus=43, minimum_cluster=5},
     broker_enemies_hit_by_flash_grenade_2 = {class="broker", abilities={"broker_flash_grenade", "broker_flash_grenade_improved"}, bonus=44, minimum_cluster=7},
+    broker_deal_damage_in_punk_rage = {class="broker", abilities={"broker_ability_punk_rage"}, bonus=30},
+    broker_stay_in_punk_rage = {class="broker", abilities={"broker_ability_punk_rage"}, bonus=28},
+    broker_deploy_stimm_field = {class="broker", abilities={"broker_ability_stimm_field"}, bonus=25},
+    broker_buff_allies_chem_field = {class="broker", abilities={"broker_ability_stimm_field"}, bonus=29, minimum_allies=1},
+    broker_enemies_killed_by_missile_launcher_1 = {class="broker", abilities={"broker_missile_launcher"}, bonus=30, priority_target=true, allows_boss=true},
+    broker_enemies_killed_by_missile_launcher_2 = {class="broker", abilities={"broker_missile_launcher"}, bonus=30, priority_target=true, allows_boss=true},
     cryptic_chordclaw_kills_combo = {class="cryptic", abilities={"cryptic_chordclaw"}, bonus=115, minimum_elites=1, confirmable=true},
     cryptic_force_field_ranged_attacks_protection = {class="cryptic", abilities={"cryptic_force_field"}, bonus=38, minimum_shooters=2},
     cryptic_weapon_malfunction_on_elite_ranged = {class="cryptic", abilities={"arc_grenade"}, bonus=95, minimum_ranged_elites=1, confirmable=true},
@@ -240,16 +248,20 @@ local function penance_candidate(s, id, def, opts, target)
             for i=1,#rule.abilities do if rule.abilities[i] == id then matching=true; break end end
             if matching then
                 local group = target and target.group
+                local enemy = target and target.enemy
                 local pass = (not rule.strategy or (target and target.strategy == rule.strategy))
+                    and (not rule.minimum_allies or (s.allies_near or 0)>=rule.minimum_allies)
+                    and (not rule.minimum_priority_targets or (group and group.high-group.boss>=rule.minimum_priority_targets))
+                    and (not rule.priority_target or (enemy and (enemy.elite or enemy.special or rule.allows_boss and enemy.monster)))
                     and (not rule.minimum_cluster or (group and group.total >= rule.minimum_cluster))
                     and (not rule.minimum_ranged_elites or (group and group.ranged_elites >= rule.minimum_ranged_elites))
                     and (not rule.minimum_elites or (group and group.elite >= rule.minimum_elites))
                     and (not rule.minimum_shooters or (group and group.shooters >= rule.minimum_shooters)
                         or ((M.count(s,22,-1).shooters or 0) >= rule.minimum_shooters))
-                    and (not rule.minimum_front or (M.count(s,14,
-                        opts.smart_penance_camera_aim == true and .45 or .98).total >= rule.minimum_front))
+                    and (not rule.minimum_anchor_distance
+                        or (target and target.enemy and target.enemy.distance>=rule.minimum_anchor_distance))
                     and (not rule.minimum_ogryns or (target and target.group and target.group.ogryns >= rule.minimum_ogryns))
-                if pass and rule.bonus > bonus then
+                if pass and (rule.bonus>bonus or rule.bonus==bonus and best and penance_id<best) then
                     best,bonus,confirmable=penance_id,rule.bonus,rule.confirmable==true
                 end
             end
@@ -1604,21 +1616,33 @@ end
 -- and resource gates in the coordinator. Other penances retain default-first.
 function M.merge_default_with_penances(default_plans, penance_plans, open_ids, ally_emergency)
     local result, defaults, urgent = {}, {}, {}
+    local matched=false
     for _,plan in ipairs(default_plans or {}) do defaults[plan.id]=plan end
     for _,plan in ipairs(penance_plans or {}) do
-        if plan.penance_confirmable == true and type(plan.penance_id)=="string"
+        if type(plan.penance_id)=="string"
             and type(open_ids)=="table" and open_ids[plan.penance_id]==true
-            and plan.def and plan.target
-            and (not defaults[plan.id] or defaults[plan.id].target~=plan.target
-                or defaults[plan.id].strategy~=plan.strategy) then
-            local short_window = not ally_emergency and
-                (plan.penance_id=="cryptic_chordclaw_kills_combo"
-                    or plan.penance_id=="adamant_cluster_of_enemies_killed_with_grenade")
-            if short_window then urgent[#urgent+1]=plan
-            else result[#result+1]=plan end
+            and plan.def then
+            local default=defaults[plan.id]
+            if default and default.target==plan.target and default.strategy==plan.strategy then
+                default.penance_progress_id=plan.penance_id
+                matched=true
+            elseif plan.penance_confirmable and plan.target then
+                local short_window = not ally_emergency and
+                    (plan.penance_id=="cryptic_chordclaw_kills_combo"
+                        or plan.penance_id=="adamant_cluster_of_enemies_killed_with_grenade")
+                if short_window then urgent[#urgent+1]=plan
+                else result[#result+1]=plan end
+            end
         end
     end
     table.sort(urgent, function(a,b) return a.score==b.score and a.id<b.id or a.score>b.score end)
+    if matched and not ally_emergency then
+        table.sort(default_plans,function(a,b)
+            local av=(a._learning_rank or a.score)+(a.penance_progress_id and 12 or 0)
+            local bv=(b._learning_rank or b.score)+(b.penance_progress_id and 12 or 0)
+            return av==bv and a.id<b.id or av>bv
+        end)
+    end
     local final={}
     for _,plan in ipairs(urgent) do final[#final+1]=plan end
     for _,plan in ipairs(default_plans or {}) do final[#final+1]=plan end
@@ -1693,6 +1717,7 @@ function M.begin(plan, s)
                 or plan.def.kind == "item_chain" or plan.def.kind == "item_missile" or plan.def.kind == "item_inject") and 6.0 or 3.5),
         charges_before = plan.charges_before, resource_before = plan.resource_before,
         pool = plan.pool, reason = plan.reason, penance_id = plan.penance_id,
+        penance_progress_id = plan.penance_progress_id,
         beast_rescue = plan.beast_rescue == true,
         boss_burst86 = plan.boss_burst86 == true,
         survival_claw96 = plan.survival_claw96 == true,

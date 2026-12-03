@@ -14,7 +14,7 @@ local refresh_mortis31,detach_mortis31
 local data = {
     character_id = nil, mission_key = nil, runtime = nil,
     last_scan_t = -10000, force_refresh = true,
-    pending_attempts = {}, suspended_by_mission = {}, retry_after = {},
+    pending_attempts = {}, suspended_by_mission = {}, retry_after = {}, unsuccessful_attempts = {},
     live_targets = 0, last_error = nil,
 }
 
@@ -94,6 +94,7 @@ local function clear_runtime()
     data.pending_attempts = {}
     data.suspended_by_mission = {}
     data.retry_after = {}
+    data.unsuccessful_attempts = {}
     data.force_refresh = true
 end
 
@@ -175,14 +176,43 @@ API.runtime_target_active = function(id)
         and now() >= (data.retry_after[id] or 0)
 end
 
-API.note_attempt = function(id)
-    if not API.runtime_target_active(id) or data.pending_attempts[id] then return false end
+API.runtime_attempt_available = function(id)
+    if data.pending_attempts[id] and id~="cryptic_chordclaw_kills_combo"
+        or not API.runtime_target_active(id) then return false end
+    local def=data.runtime.definitions[id]
+    if def.type=="direct_unlock" then return id=="veteran_2_unbounced_grenade_kills" end
+    local stats=Managers and Managers.stats
+    local stat=stats and stats._definitions and stats._definitions[def.stat_name]
+    local player=local_player()
+    local user_id=player and player:local_player_id()
+    local user=stats and stats._users and stats._users[user_id]
+    if not stat or not user or not user.config or not stats._session_config then return false end
+    if not stat.include_condition then return true end
+    local config=setmetatable({}, {__index=function(_,key)
+        local value=user.config[key]
+        if value~=nil then return value end
+        return stats._session_config[key]
+    end})
+    local ok,allowed=pcall(stat.include_condition,stat,config)
+    return ok and allowed==true
+end
+
+API.capture_attempt = function(id)
+    if not API.runtime_attempt_available(id) then return end
     local r = data.runtime
-    data.pending_attempts[id] = {
-        at = now(),
+    return {
+        mission = data.mission_key, character = data.character_id,
         progress_value = r.progress_value_by_id and r.progress_value_by_id[id],
         progress_fraction = r.progress_fraction_by_id and r.progress_fraction_by_id[id],
     }
+end
+
+API.note_attempt = function(id,before)
+    if data.pending_attempts[id] or not API.runtime_attempt_available(id) then return false end
+    local attempt=before or API.capture_attempt(id)
+    if not attempt or attempt.mission~=data.mission_key or attempt.character~=data.character_id then return false end
+    attempt.at=now()
+    data.pending_attempts[id]=attempt
     return true
 end
 
@@ -191,29 +221,29 @@ local function process_attempts(t)
     if not r then return end
     for id, attempt in pairs(data.pending_attempts) do
         if t - (attempt.at or t) >= ATTEMPT_VERIFY_DELAY then
-            local player = local_player()
-            local am = Managers and Managers.achievements
-            local ok, completed = player and am and
-                pcall(am.achievement_completed, am, player, id)
+            local completed=r.completed_by_id[id]
             local fraction = r.progress_fraction_by_id and r.progress_fraction_by_id[id]
             local value = r.progress_value_by_id and r.progress_value_by_id[id]
-            local advanced = (tonumber(fraction) and tonumber(attempt.progress_fraction)
-                    and tonumber(fraction) > tonumber(attempt.progress_fraction))
-                or (tonumber(value) and tonumber(attempt.progress_value)
-                    and tonumber(value) > tonumber(attempt.progress_value))
-            -- If the server still has not confirmed progress, never keep
-            -- spending limited resources on the same unverified opportunity.
+            local comparable=type(value)=="number" and type(attempt.progress_value)=="number"
+            local advanced=comparable and value>attempt.progress_value
+                or type(fraction)=="number" and type(attempt.progress_fraction)=="number"
+                    and fraction>attempt.progress_fraction
             if completed == true or advanced then
                 data.suspended_by_mission[id] = nil
                 data.retry_after[id] = nil
-            elseif id == "cryptic_chordclaw_kills_combo"
-                or id == "adamant_cluster_of_enemies_killed_with_grenade" then
-                -- Kill-window progress may be server-deferred. An unverified
-                -- cast is UNKNOWN, not proof that all other opportunities in
-                -- this mission should be suppressed. Bound retries instead.
-                data.retry_after[id] = t + (id == "cryptic_chordclaw_kills_combo" and 4 or 8)
+                data.unsuccessful_attempts[id] = nil
             else
-                data.suspended_by_mission[id] = data.mission_key
+                -- Native effect windows and remote receipts can outlast the
+                -- initial sample. Bound repeat spending without treating
+                -- an unchanged or missing counter as a failed achievement.
+                local previous=data.unsuccessful_attempts[id]
+                local retries=previous and previous.count or 0
+                if previous and comparable and type(previous.value)=="number" and value>previous.value then
+                    retries=0
+                end
+                data.unsuccessful_attempts[id]={count=math.min(4,retries+1),value=value}
+                local delay=id=="cryptic_chordclaw_kills_combo" and 4 or 8
+                data.retry_after[id]=t+delay*2^math.min(3,retries)
             end
             data.pending_attempts[id] = nil
         end

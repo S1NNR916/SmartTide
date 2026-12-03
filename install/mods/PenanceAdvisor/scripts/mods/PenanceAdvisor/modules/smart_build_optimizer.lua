@@ -164,7 +164,7 @@ function API.objectives(runtime, archetype, app, weapon_items, available_items)
         },
     }
     for id, definition in pairs(runtime.definitions or {}) do
-        if type(definition) == "table" and runtime.completed_by_id[id] ~= true
+        if type(definition) == "table" and runtime.completed_by_id[id] == false
             and runtime.is_blocked_by_id[id] ~= true then
             local own = app.archetype_for_definition and app.archetype_for_definition(definition) == archetype
             if own then stats.class_penances = stats.class_penances + 1 end
@@ -203,7 +203,7 @@ function API.objectives(runtime, archetype, app, weapon_items, available_items)
             elseif own and #valid_nodes > 0 then
                 stats.mapped = stats.mapped + 1
                 list[#list + 1] = { id = id, kind = "talent", any_of = valid_nodes,
-                    is_class = true, priority = priority, effort = effort, progress = progress }
+                    weapon_pattern = wp, is_class = true, priority = priority, effort = effort, progress = progress }
             elseif own then
                 stats.unmapped = stats.unmapped + 1
                 if app.setup_requirement_for_definition and
@@ -498,9 +498,8 @@ local function selected_talents(selected, nodes)
 end
 
 function API.score_objectives(objectives, talents, weapon_items, include_fulfilled)
-    -- HOTFIX40: unique, actionable, UNCOMPLETED CLASS penances are the first
-    -- objective. A single ID can have more than one recognized route; never
-    -- count it twice. Weapon-only/general penances are reported separately.
+    -- One achievement may have several legal routes. Score its strongest
+    -- applicable route once, using the current unfinished progress.
     local hits = {}
     for _, objective in ipairs(objectives or {}) do
         local matched = false
@@ -530,6 +529,12 @@ function API.score_objectives(objectives, talents, weapon_items, include_fulfill
             for _, name in ipairs(objective.any_of or {}) do
                 if talents[name] == true then matched = true; break end
             end
+            if matched and objective.weapon_pattern then
+                matched=false
+                for _,item in pairs(weapon_items or {}) do
+                    if weapon_matches(item,objective.weapon_pattern) then matched=true;break end
+                end
+            end
         end
         if matched then
             local id = tostring(objective.id or "unknown:" .. tostring(_))
@@ -543,7 +548,7 @@ function API.score_objectives(objectives, talents, weapon_items, include_fulfill
             end
         end
     end
-    local count, other_count, time_proxy, reward = 0, 0, 0, 0
+    local count, other_count, time_proxy, reward, practical = 0, 0, 0, 0, 0
     local fulfilled
     if include_fulfilled~=false then fulfilled={} end
     for id, item in pairs(hits) do
@@ -551,13 +556,14 @@ function API.score_objectives(objectives, talents, weapon_items, include_fulfill
             count = count + 1
             time_proxy = time_proxy + item.effort
             reward = reward + item.priority
+            practical=practical+100+math.floor(125*(1-math.min(1,math.max(0,item.effort)))+.5)
         else
             other_count = other_count + 1
         end
         if fulfilled then fulfilled[#fulfilled + 1] = id end
     end
     if fulfilled then table.sort(fulfilled);for i=#fulfilled,51,-1 do fulfilled[i]=nil end end
-    return count + other_count, time_proxy, reward, fulfilled, other_count, count
+    return count + other_count, time_proxy, reward, fulfilled, other_count, count, practical
 end
 
 -- Only the unfinished Chordclaw combo penance benefits from prioritizing
@@ -580,20 +586,40 @@ local function chordclaw_penance_charges(objectives, talents)
     return charges
 end
 
--- Objective count is lexicographically dominant: four feasible penances ALWAYS
--- outrank one, however much marginal damage the single-penance build has.
--- The time score is a rough progress-based tie-break, not an objective ETA.
+local support_talent_by_objective = {
+    ogryn_2_bull_rushed_70_within_25_seconds="ogryn_longer_charge",
+    veteran_2_weakspot_hits_during_volley_fire_alternate_fire="veteran_combat_ability_outlined_kills_extends_duration",
+    veteran_2_elite_weakspot_kills_during_volley_fire_alternate_fire="veteran_combat_ability_outlined_kills_extends_duration",
+    zealot_elite_or_special_kills_during_fanatic_rage="zealot_fotf_refund_cooldown",
+}
+
+local function penance_support(objectives,talents)
+    local support=chordclaw_penance_charges(objectives,talents)
+    for _,objective in ipairs(objectives) do
+        local talent=support_talent_by_objective[objective.id]
+        if talent and talents[talent] then
+            for _,required in ipairs(objective.any_of or {}) do
+                if talents[required] then support=support+1;break end
+            end
+        end
+    end
+    return support
+end
+
 local function score_state(state, objectives, nodes, equipment, inherited)
     local talents = selected_talents(state.selected, nodes)
     for name,enabled in pairs(inherited or {}) do if enabled then talents[name]=true end end
-    local _, time_proxy, reward, _, extra, class_count = API.score_objectives(objectives, talents, equipment, false)
-    return {count = class_count, time = time_proxy, reward = reward,
+    local _, time_proxy, reward, _, extra, class_count, practical = API.score_objectives(objectives, talents, equipment, false)
+    return {count = class_count, practical = practical, time = time_proxy, reward = reward,
         combat = state.combat, survival = state.survival or 0, extra_count = extra,
-        penance_support = chordclaw_penance_charges(objectives, talents)}
+        penance_support = penance_support(objectives, talents)}
 end
 
 local function is_better(a, b)
     if not b then return true end
+    local practical_a=a.practical or 100*(a.count or 0)
+    local practical_b=b.practical or 100*(b.count or 0)
+    if practical_a~=practical_b then return practical_a>practical_b end
     if (a.count or 0) ~= (b.count or 0) then return (a.count or 0) > (b.count or 0) end
     -- Penance-specific enabler wins ONLY when class-penance coverage is tied.
     -- Completed penances and unrelated builds always have support score zero.
@@ -650,6 +676,9 @@ local function search_tree(nodes, objectives, archetype, traits, categories, bud
             for _, node in ipairs(by_talent[name] or {}) do
                 goals[node.widget_name] = node
             end
+        end
+        for _,node in ipairs(by_talent[support_talent_by_objective[objective.id]] or {}) do
+            goals[node.widget_name]=node
         end
     end
     -- With this particular unfinished penance, make both charge-increasing
@@ -715,11 +744,15 @@ local function search_tree(nodes, objectives, archetype, traits, categories, bud
         local diverse, keep = {}, {}
         for _, item in ipairs(candidates) do
             local signature = fingerprint(item)
-            local first = item.history[1] and item.history[1].talent or "base"
-            if not diverse[first] or #states < math.floor(MAX_GOAL_SEARCH_STATES / 2) then
+            local branches={}
+            for _,selected in pairs(item.groups) do branches[#branches+1]=selected end
+            table.sort(branches)
+            local branch=table.concat(branches,"|")
+            if branch=="" then branch=item.history[1] and item.history[1].talent or "base" end
+            if not diverse[branch] or #states < math.floor(MAX_GOAL_SEARCH_STATES / 2) then
                 if not keep[signature] then
                     states[#states + 1] = item
-                    diverse[first] = true
+                    diverse[branch] = true
                     keep[signature] = true
                 end
             end
@@ -874,7 +907,7 @@ function API.plan(profile, runtime, weapon_items, layout, specialization, app, p
         for _, node in ipairs(specialization.nodes or {}) do combined[#combined + 1] = node end
     end
     local chosen_talents = selected_talents(selected, combined)
-    local total_count, time_proxy, reward, fulfilled, extra_count, class_count = API.score_objectives(objectives,
+    local total_count, time_proxy, reward, fulfilled, extra_count, class_count, practical = API.score_objectives(objectives,
         chosen_talents, weapon_items)
     local chordclaw_charges = chordclaw_penance_charges(objectives, chosen_talents)
     local combat = main.combat
@@ -889,11 +922,13 @@ function API.plan(profile, runtime, weapon_items, layout, specialization, app, p
         unknown_setup_penances = mapping.unknown_setup_penances,
         simultaneously_actionable_penances = total_count,
         class_actionable_penances = class_count,
+        practical_objective_score = practical,
         completion_time_proxy = time_proxy, penance_priority_total = reward,
         combat_score = combat, survival_score = main.survival or 0,
         weapon_meta_version = META and META.version or "unavailable",
         other_actionable_penances = extra_count,
         chordclaw_penance_charges = chordclaw_charges,
+        penance_support = penance_support(objectives, chosen_talents),
         enabled_penances = fulfilled,
         archetype = archetype,
     }
@@ -991,7 +1026,7 @@ function API.evaluate_selection(profile, runtime, equipment, layout, specializat
     end
     local selected = type(selection) == "table" and selection or {}
     local talent_set = selected_talents(selected, combined)
-    local _, time_proxy, reward, _, extra, class_count = API.score_objectives(
+    local _, time_proxy, reward, _, extra, class_count, practical = API.score_objectives(
         objectives, talent_set, equipment, false)
     local combat, survival = 0, 0
     for _, node in ipairs(layout and layout.nodes or {}) do
@@ -1002,9 +1037,9 @@ function API.evaluate_selection(profile, runtime, equipment, layout, specializat
         end
     end
     local meta = API.equipment_score(equipment, profile)
-    return {count = class_count or 0, combat = combat + (meta.offense or 0),
+    return {count = class_count or 0, practical = practical, combat = combat + (meta.offense or 0),
         survival = survival + (meta.survival or 0), extra_count = extra or 0,
-        penance_support = chordclaw_penance_charges(objectives, talent_set),
+        penance_support = penance_support(objectives, talent_set),
         time = time_proxy, reward = reward}
 end
 
