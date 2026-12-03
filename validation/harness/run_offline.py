@@ -11,7 +11,6 @@ import sys
 import zipfile
 
 HERE=Path(__file__).resolve().parent
-NATIVE_HASH='ea7fcdff8082f81cc37c15f997b288d35fb3d80c10ec0882581ea950662b10ef'
 LONG='real_planner_long_fixed_timeline'
 RANGED='ranged_special_runtime_value'
 STATUS={'PASS','FAIL','ERROR','NOT RUN','NOT_VERIFIED','NOT_APPLICABLE'}
