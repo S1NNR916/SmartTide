@@ -1,6 +1,13 @@
 # Smart Family B18-4 work state
 
-Branch `smartfamily-143-b18`. `MODE=DEVELOPMENT`, `VALIDATION_AUTHORIZED=NO`, status `DEVELOPMENT_CANDIDATE`. B18-4 continues from `4eeacf010e902835f6d8e8c06d8ae5c3342fd0b3`. The pinned B17 acceptance baseline is `59ef25b6c27cf2a7cad1c232b21328eb749165e7`. [Policy](../AGENTS.md) · [Scope and per-group status](CURRENT_SCOPE_143.json)
+Branch `smartfamily-143-b18`. `MODE=DEVELOPMENT`, `VALIDATION_AUTHORIZED=NO`, status `DEVELOPMENT_CANDIDATE`. The resumed production checkpoint is `d0b6ad06` and includes `016bc00a`, `28c78e52`, `69361814` and `8dcae770` from the continuation of `6f4e93b9`. The pinned B17 acceptance baseline is `59ef25b6c27cf2a7cad1c232b21328eb749165e7`. [Policy](../AGENTS.md) · [Scope and per-group status](CURRENT_SCOPE_143.json)
+
+## Resumed work
+
+- Regenerating F preserves bounded ready time between combat encounters and pauses accumulation during travel. Capped Adamant and Ogryn charges can use smaller verified groups. Assail can spend a quickly regenerating final shard on a verified one-shard special or sniper opportunity. Native admission, ownership and aim still gate use.
+- Veteran accuracy offers the existing ResponsiveTrigger a single hit-scan request with ordinary auto-fire enabled. Ordinary responsive fire waits for the admitted shot's stat and ammunition receipt. The managed preset, separate opt-in and finale arming govern assistance.
+- Penance attempts use native inclusion, a pre-action progress sample and a bounded retry delay after observed completion. Ogryn's charge-distance objective uses a distance opportunity. Managed talent plans weigh confirmed unfinished progress and actual support talents. SmartAiming uses the native Volley Fire breed condition for its weakspot kill preference.
+- SmartMatchmaking retains confirmed ordinals before chat publication and retries from the current snapshot. The native weapon registry comparison found 71 melee and 65 ranged marks matching the historical identities. Slot and mechanism gaps remain open, including Needle Pistol M3 equipment identity. Confirmed contact-limited melee specials carry their native remaining activation count into combo valuation.
 
 ## Production implementation
 
