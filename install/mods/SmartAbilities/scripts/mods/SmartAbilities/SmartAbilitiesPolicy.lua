@@ -1066,8 +1066,8 @@ local function candidate(s, id, a, def, opts)
         local last_shard = reserve and a.charges<=1
         local emergency_last = last_shard and panic and tti>=1.30 and hp<=.35
         if last_shard and not emergency_last and (not s.psyker or not Resource142
-            or not Resource142.regenerates_within
-            or not Resource142.regenerates_within(a,6)) then return nil,"assail-save-last-charge" end
+            or not Resource142.replenishes_after_use
+            or not Resource142.replenishes_after_use(a,6)) then return nil,"assail-save-last-charge" end
         if not finite(s.peril) or (not s.psyker and s.peril > .78) then return nil, "assail-peril-unsafe" end
         if type(s.tti) ~= "number" or s.tti ~= s.tti or s.tti < .75
             or s.block_hold or s.attack_hold then

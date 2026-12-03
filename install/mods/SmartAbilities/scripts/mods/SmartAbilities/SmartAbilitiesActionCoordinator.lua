@@ -426,17 +426,19 @@ function M.install(mod, h)
 
     local function ability_regen18(extension,equipped,pool,stats)
         local native=equipped and equipped[pool]
-        if not native or native.only_uses_charges or not stats
-            or call(extension,"is_ability_resource_regen_paused",pool)~=false then return nil end
+        if not native or native.only_uses_charges or not stats then return nil end
+        local paused=call(extension,"is_ability_resource_regen_paused",pool)
+        if type(paused)~="boolean" then return nil end
         local percent=native.resource_regen_percent_per_second or 0
         local base=native.resource_regen_per_second or 0
         if not finite(percent) or not finite(base) then return nil end
-        local maximum=percent~=0 and call(extension,"max_ability_resource",pool) or 0
+        local maximum=call(extension,"max_ability_resource",pool)
         local drain=call(extension,"get_ability_resource_cost_per_second",pool)
         if not finite(maximum) or not finite(drain) then return nil end
+        local natural=not paused and base+percent*maximum or 0
         local flat=stats[pool.."_resource_flat_regen"] or 0
         local factor=stats[pool.."_resource_regen_modifier"] or 1
-        if finite(flat) and finite(factor) then return (base+percent*maximum+flat)*factor-drain end
+        if finite(flat) and finite(factor) then return (natural+flat)*factor-drain,maximum end
     end
 
     local function abilities(ctx)
@@ -494,6 +496,8 @@ function M.install(mod, h)
                 -- to share the ability ID or to live in WeaponTemplates directly.
                 local native_item = native and (native.inventory_item_reference or native.inventory_item_name)
                 local native_item_ok = not d.native_item or native_item == d.native_item
+                local regen,max_resource
+                if type(pool)=="string" then regen,max_resource=ability_regen18(ae,equipped,pool,stats) end
                 result[id] = {
                     slot = slot, active = active, native_item_ok = native_item_ok,
                     native_active24 = native_active24, native_slot24 = native_slot24,
@@ -513,7 +517,7 @@ function M.install(mod, h)
                     max_charges = resource52("max_ability_charges", pool),
                     resource = resource52("remaining_ability_resource", pool), pool = pool,
                     cooldown = native and native.cooldown,
-                    regen_per_second = type(pool)=="string" and ability_regen18(ae,equipped,pool,stats) or nil,
+                    regen_per_second = regen, max_resource = max_resource,
                     resource_cost = call(ae,"get_ability_resource_cost_per_use",slot),
                     range = native_range(ctx, d.kind, native, d), assessment_radius = 3.0,
                 }
@@ -3029,7 +3033,6 @@ function M.install(mod, h)
         mod._sa_emergency_history58=nil
         mod._sa_emergency_log58=nil
         mod._sa_economy142_state=nil
-        mod._sa142_last_combat_t=nil
         mod._sa142_stats={}
         view_release(nil,h.now())
         claw142_release("mission-reset",h.now())
@@ -3195,7 +3198,6 @@ function M.install(mod, h)
             end
         end
         mod._sa_economy142_state=nil
-        mod._sa142_last_combat_t=nil
         mod._sa_emergency_history58=nil
         claw_trace:flush(h.now(),"context-lost")
         mod._sa_claw_local_unit=local_claw_unit
@@ -3727,18 +3729,14 @@ function M.install(mod, h)
                 if why == "invalid-context" then
                     parse_helpers18.sa_reason("native-vitals:" .. tostring(s.sensor_failure or "unknown"))
                 end
-                local recent_combat=now-(mod._sa142_last_combat_t or -100)<2
-                mod._sa_economy142_state=Resource142.observe(mod._sa_economy142_state,
-                    s,now,s.valid and not s.ui and (recent_combat or s.tti<3))
+                mod._sa_economy142_state=Resource142.observe(mod._sa_economy142_state,s,now,false)
                 if claw_equipped then parse_helpers18.claw_note(why, now) end
                 return false
             end
             if not has_ready then
                 -- Sample the already-read unavailable state so the economy
                 -- cannot carry stale readiness across an observed cooldown.
-                local recent_combat=now-(mod._sa142_last_combat_t or -100)<2
-                mod._sa_economy142_state=Resource142.observe(mod._sa_economy142_state,
-                    s,now,recent_combat or s.tti<3)
+                mod._sa_economy142_state=Resource142.observe(mod._sa_economy142_state,s,now,false)
                 parse_helpers18.sa_reason("no-ready-native-ability")
                 parse_helpers18.bridge_save24(s,"no-ready-native-ability")
                 if claw_equipped then parse_helpers18.claw_note("native-not-ready",now) end
@@ -3765,7 +3763,6 @@ function M.install(mod, h)
             -- snapshot. Penance-specific pre-aggro targets are acquired only
             -- into their own temporary snapshot, never into the combat one.
             gather(ctx, s, pw, base_opts)
-            if #s.enemies>0 then mod._sa142_last_combat_t=now end
             -- Boss-only shorter polling interval while native F is ready.
             -- The full, expensive candidate and physics checks stay unchanged.
             if BossBurst86.fast_scan(s, base_opts) then
@@ -4461,8 +4458,12 @@ function M.install(mod, h)
                         bump('assail_native_followup_retargets')
                     end
                 end
-                o.opportunity=s.valid and P.assail_live_target(s,tx.strategy,tx.target,
-                    tx.assail_autotarget,tx.assail_last_value and (tx.assail_shots or 0)==0) ~= nil
+                local last_shard_value=tx.assail_last_value and (tx.assail_shots or 0)==0
+                local live_pool=s.abilities[tx.id]
+                local renewable=not last_shard_value or (live_pool and finite(live_pool.charges)
+                    and (live_pool.charges>1 or Resource142.replenishes_after_use(live_pool,6)))
+                o.opportunity=s.valid and renewable and P.assail_live_target(s,tx.strategy,tx.target,
+                    tx.assail_autotarget,last_shard_value) ~= nil
             end
             local virtual
             if tx._aim_stage == "ready" and tx.phase == "press"

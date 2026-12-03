@@ -9,7 +9,12 @@ local function regenerates(ability)
     return ability and finite(ability.regen_per_second) and ability.regen_per_second>0
 end
 local function full_regenerating(ability)
-    return regenerates(ability) and finite(ability.charges) and finite(ability.max_charges)
+    if not regenerates(ability) then return false end
+    if finite(ability.max_resource) then
+        return ability.max_resource>0 and finite(ability.resource)
+            and ability.resource>=ability.max_resource-.000001
+    end
+    return finite(ability.charges) and finite(ability.max_charges)
         and ability.max_charges>0 and ability.charges>=ability.max_charges
 end
 local function seconds_per_use(ability)
@@ -23,9 +28,13 @@ function M.capped_combat_window(ability,snapshot,id)
         and num(snapshot.ready_in_combat and snapshot.ready_in_combat[id],0)
             >=math.min(6,math.max(2,seconds_per_use(ability)*.08))
 end
-function M.regenerates_within(ability, seconds)
-    return regenerates(ability) and finite(ability.resource_cost) and ability.resource_cost>0
-        and seconds_per_use(ability)<=seconds
+function M.replenishes_after_use(ability, seconds)
+    if not regenerates(ability) or not finite(ability.resource_cost) or ability.resource_cost<=0
+        or not finite(ability.resource) or ability.resource<ability.resource_cost
+        or not finite(ability.max_resource) or ability.max_resource<ability.resource_cost then return false end
+    local after_use=ability.resource-ability.resource_cost
+    local missing=math.max(0,ability.resource_cost-after_use)
+    return missing/ability.regen_per_second<=seconds
 end
 function M.observe(state, snapshot, now, engaged)
     state=state or {}
@@ -53,17 +62,25 @@ function M.observe(state, snapshot, now, engaged)
         local elapsed=math.max(0,math.min(.55,now-num(r.last_t,now)))
         r.last_t=now
         local ready=a and a.ready==true and a.active==false
-        if not ready or r.charges and finite(a.charges) and a.charges<r.charges then
+        local admitted=not (snapshot.native_start_allowed and snapshot.native_start_allowed[id]==false)
+            and (not snapshot.weapon_busy or snapshot.ability_parallel and snapshot.ability_parallel[id]==true)
+        local in_combat=engaged and admitted
+        local renewing=regenerates(a)
+        local spent=r.charges and finite(a.charges) and a.charges<r.charges
+            or r.resource and finite(a.resource) and a.resource<r.resource-.000001
+        if not ready or spent then
             r.combat_ready_s=0
-        elseif r.ready and r.engaged and engaged then
+        elseif r.ready and r.engaged and in_combat then
             -- Carry unused opportunities between encounters. Charge only the
-            -- interval bracketed by ready combat samples, never idle travel.
-            r.combat_ready_s=math.min(60,r.combat_ready_s+elapsed)
+            -- interval bracketed by ready, admitted combat samples.
             r.ready_combat_total=r.ready_combat_total+elapsed
+            if r.renewing and renewing then r.combat_ready_s=math.min(60,r.combat_ready_s+elapsed) end
         end
         r.ready=ready
-        r.engaged=engaged
+        r.engaged=in_combat
+        r.renewing=renewing
         r.charges=a and finite(a.charges) and a.charges or nil
+        r.resource=a and finite(a.resource) and a.resource or nil
         snapshot.ready_in_combat[id]=r.combat_ready_s
     end
     return state
