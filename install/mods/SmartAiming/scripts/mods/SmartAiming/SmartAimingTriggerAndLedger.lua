@@ -532,11 +532,14 @@ return function(shared)
                 accuracy=veteran_accuracy18()
                 penance_offer=pending.penance_offer
                 active=accuracy and accuracy.primary_pending(penance_offer,t)
-            elseif not configured_auto and not pending and not legacy and not manual then
+            elseif not pending and not legacy and not mod._fire_release_pending and not manual then
                 accuracy=veteran_accuracy18()
-                if accuracy and accuracy.primary_offer then
+                if accuracy and accuracy.primary_settling and accuracy.primary_settling(unit,t) then
+                    -- Keep this owner idle until the native shot and stat receipt converge.
+                    active=false
+                elseif accuracy and accuracy.primary_offer then
                     penance_offer=accuracy.primary_offer(unit,profile,wa,action_context,t)
-                    active=penance_offer~=nil
+                    active=active or penance_offer~=nil
                 end
             end
             local ns=profile and profile.native_state

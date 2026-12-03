@@ -158,7 +158,7 @@ local function stat_snapshot(player)
     if not fired or not missed or not remaining or fired < MIN_SHOTS or
         missed < 0 or missed > fired or remaining < 0 then return nil end
     return {fired = fired, missed = missed, remaining = remaining, native_accuracy = accuracy,
-        hit = fired - missed, current_accuracy = 100 * (fired - missed) / fired}
+        hit = fired - missed, current_accuracy = 100 * (1 - missed / fired)}
 end
 
 -- Public deterministic calculation used by the offline regression tests.
@@ -218,7 +218,9 @@ local function near_final_extraction(player)
     return false, nil, has_escape_objective
 end
 local function in_controlled_loadout()
-    return mod.smart_auto_penance and
+    local builder=mod.smart_penance_preset_builder
+    return builder and builder.is_runtime_active and builder.is_runtime_active()==true
+        and mod.smart_auto_penance and
         mod.smart_auto_penance.is_runtime_active and
         mod.smart_auto_penance.is_runtime_active() == true
 end
@@ -345,7 +347,8 @@ local function settle_shot(stats,ammo,t)
         local fired=stats.fired-pending.fired
         local missed=stats.missed-pending.missed
         local spent=pending.total-ammo.total
-        if pending.observed and fired==1 and (missed==0 or missed==1) and spent==1 and stats.remaining==ammo.total then
+        if pending.observed and fired==1 and (missed==0 or missed==1) and spent==1
+            and stats.remaining==ammo.total and stats.native_accuracy==math.floor(stats.current_accuracy+.5) then
             run.waiting=nil
             return
         end
@@ -397,6 +400,11 @@ function API.primary_pending(offer,t)
         and t>=pending.started and t-pending.started<=MAX_UNCONFIRMED
 end
 
+function API.primary_settling(unit,t)
+    local pending=run.waiting
+    return pending and pending.token.ammo.player_unit==unit and API.primary_pending(pending.token,t)
+end
+
 function API.primary_observed(offer)
     if run.waiting and run.waiting.token==offer then run.waiting.observed=true end
 end
@@ -434,7 +442,7 @@ function API.update(dt)
     -- The penance reads remaining_secondary_ammo from the native stat; never
     -- assume it agrees with the weapon component after pickups/recovery.
     -- If they diverge, the safe response is to make NO automated shot.
-    if stats.remaining ~= remaining then
+    if stats.remaining ~= remaining or stats.native_accuracy~=math.floor(stats.current_accuracy+.5) then
         run.last = nil
         return
     end
