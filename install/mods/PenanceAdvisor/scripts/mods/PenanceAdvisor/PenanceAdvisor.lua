@@ -139,8 +139,8 @@ mod:hook_safe(CLASS.PenanceOverviewView, "destroy", function (self)
 	self._penance_advisor = nil
 end)
 
--- Veteran accuracy guidance is read-only in the default-combat profile.
--- Never synthesize extra shots/reloads to empty ammo for a penance.
+-- Veteran accuracy guidance is advisory unless active assistance is enabled.
+-- SmartAiming owns any optional native single-shot input.
 
 function mod.veteran_accuracy_arm_finale()
     if mod.veteran_accuracy_finish then

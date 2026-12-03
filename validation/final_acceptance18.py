@@ -28,6 +28,7 @@ def required_witnesses(scope, melee_matrix):
         "defense_offense": tuple(quality["defense_offense_cooperation"]["required"])
             + tuple(quality["useful_native_attack_availability"]["required"]),
         "manual_melee": tuple(quality["manual_melee_mission_objects"]["required"]),
+        "veteran_accuracy": tuple(data["b18_veteran_accuracy"]),
     }
 
 

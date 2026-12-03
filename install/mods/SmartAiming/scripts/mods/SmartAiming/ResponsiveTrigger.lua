@@ -331,6 +331,7 @@ function M.new(api)
                     and native_clock(c.action_start_t) and c.action_start_t or nil,
                 native_component=c.action_name==c.profile.damage_action_name and native or nil,
                 native_shots_in_generation=0,awaiting_start146=true}
+            if api.admit_request and api.admit_request(p,c)~=true then return true end
             self.pending=p;self.handler=input.handler
             -- Press edges are emitted once. Holds continue below; the engine
             -- alone schedules the burst/automatic shots.

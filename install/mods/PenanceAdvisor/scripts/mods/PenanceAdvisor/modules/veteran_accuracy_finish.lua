@@ -1,7 +1,6 @@
 -- Darktide Modpack v4.7.4: conservative, per-character finalization helper for
 -- Veteran's Make Every Shot Count. No equip/crafting/backend writes.
--- Ammo count has no arbitrary cap; the full-empty accuracy projection gates each shot.
--- Only the actual local player can be controlled. Unknown state => no action.
+-- Active assistance offers single-shot permission to the existing SmartAiming trigger.
 local mod = get_mod("PenanceAdvisor")
 local Ammo = require("scripts/utilities/ammo")
 local Danger = require("scripts/utilities/danger")
@@ -17,7 +16,6 @@ local NEAR_END_METERS = 12
 local READ_INTERVAL = 0.25
 local MIN_SHOT_GAP = 0.34
 local MAX_UNCONFIRMED = 1.40
-local MAX_RELOAD_TIME = 5.5
 
 local memory = mod:persistent_table("veteran_accuracy_finish_v473", {})
 memory.completed_characters = memory.completed_characters or {}
@@ -25,7 +23,7 @@ local run = {
     character_id = nil, session = nil, mission_serial = 0,
     in_mission = false, notified = false, manual_arm = false,
     waiting = nil, last_action_at = -100, next_read_at = 0,
-    stopped = false, last = nil, current_player = nil, user_override_until = 0,
+    stopped = false, last = nil, offer = nil,
 }
 
 local function elapsed_now()
@@ -68,6 +66,10 @@ local function game_is_hub()
     if not game_mode then return true end
     return safe_call(game_mode, "is_social_hub") == true or
         safe_call(game_mode, "is_prologue_hub") == true
+end
+local function mission_session()
+    local state=Managers and Managers.state
+    return state and state.game_mode
 end
 local function belongs_to_veteran(player)
     local profile = safe_call(player, "profile")
@@ -119,9 +121,11 @@ local function ammo_state(player)
         type(clip) ~= "number" or type(reserve) ~= "number" or
         type(max_clip) ~= "number" or max_clip <= 0 then return nil end
     if clip < 0 or reserve < 0 then return nil end
+    local action=safe_call(ext,"read_component","weapon_action")
     return {clip = clip, reserve = reserve, total = clip + reserve,
         wielded = inventory and inventory.wielded_slot == "slot_secondary" or false,
-        player_unit = unit}
+        player_unit = unit, action = action, context = action and action.action_context_id,
+        weapon = action and action.template_name}
 end
 local function action_ready(player)
     if not ScriptUnit or type(ScriptUnit.has_extension) ~= "function" then return false end
@@ -150,9 +154,10 @@ local function stat_snapshot(player)
         return ok and type(value) == "number" and value or nil
     end
     local fired, missed, remaining = read("shots_fired"), read("shots_missed"), read("remaining_secondary_ammo")
+    local accuracy=read("accuracy")
     if not fired or not missed or not remaining or fired < MIN_SHOTS or
         missed < 0 or missed > fired or remaining < 0 then return nil end
-    return {fired = fired, missed = missed, remaining = remaining,
+    return {fired = fired, missed = missed, remaining = remaining, native_accuracy = accuracy,
         hit = fired - missed, current_accuracy = 100 * (fired - missed) / fired}
 end
 
@@ -234,11 +239,11 @@ local function reset_mission_state(cid, session)
     run.notified = false
     run.manual_arm = false
     run.waiting = nil
+    run.offer = nil
     run.stopped = false
     run.last = nil
     run.last_action_at = -100
     run.next_read_at = 0
-    run.user_override_until = 0
 end
 local function private_notice(projection, remaining)
     if run.notified then return end
@@ -247,7 +252,7 @@ local function private_notice(projection, remaining)
     if remaining == 0 then
         msg = string.format("Pokuty/Veteran: brak amunicji, celność %.1f%%. Ukończ misję bez odzyskania nabojów; zaliczenie potwierdza gra.", projection.predicted_accuracy)
     else
-        msg = string.format("Pokuty/Veteran: możesz wystrzelać %d pozostałych nabojów; nawet przy pudłach celność szac. %.1f%% (minimum %d%%, cel 92%%). Zaliczenie tylko po wygranej.",
+        msg = string.format("Pokuty/Veteran: zostało %d nabojów. Bez dalszych trafień szacowana celność to %.1f%% (margines %d%%, cel 92%%). Zaliczenie tylko po wygranej.",
             remaining, projection.predicted_accuracy, MIN_SAFE_ACCURACY)
     end
     -- mod:echo is only local client chat; NEVER send through the player chat API.
@@ -310,8 +315,9 @@ end
 
 function API.arm_finale()
     local player, cid = ready_context()
-    if not player or run.stopped then return end
-    local session = Managers.state and Managers.state.game_session
+    if not player then return end
+    local session=mission_session()
+    if not session then return end
     if run.character_id ~= cid or not run.in_mission or run.session ~= session then
         reset_mission_state(cid, session)
     end
@@ -322,32 +328,106 @@ function API.arm_finale()
     -- and gameplay safety gates still apply; it cannot force a shot by itself.
 end
 
+local function stop_assistance(reason)
+    run.waiting=nil
+    run.offer=nil
+    run.stopped=reason
+end
+
+local function settle_shot(stats,ammo,t)
+    local pending=run.waiting
+    if not pending then return end
+    if ammo and (not ammo.wielded or ammo.action~=pending.action or ammo.weapon~=pending.weapon) then
+        stop_assistance("equipment_changed")
+        return
+    end
+    if stats and ammo then
+        local fired=stats.fired-pending.fired
+        local missed=stats.missed-pending.missed
+        local spent=pending.total-ammo.total
+        if pending.observed and fired==1 and (missed==0 or missed==1) and spent==1 and stats.remaining==ammo.total then
+            run.waiting=nil
+            return
+        end
+        if fired<0 or fired>1 or missed<0 or missed>1 or spent<0 or spent>1 then
+            stop_assistance("native_counters_disagree")
+            return
+        end
+    end
+    if t-pending.started>MAX_UNCONFIRMED then stop_assistance("native_shot_unconfirmed") end
+end
+
+function API.offer_ready(unit,t)
+    local offer=run.offer
+    return mod:is_enabled() and option("smart_auto_penance_mode",false)
+        and option("veteran_accuracy_finish_enabled",true) and option("veteran_accuracy_active_assist",false)
+        and offer and not run.waiting and not run.stopped and run.session==mission_session()
+        and unit==offer.ammo.player_unit and t>=offer.at and t-offer.at<=READ_INTERVAL+.05
+end
+
+function API.primary_offer(unit,profile,action,context,t)
+    if not API.offer_ready(unit,t) then return end
+    local offer=run.offer
+    local mode=profile and profile.mode
+    local native=profile and profile.damage_action
+    if not mode or mode.family~="hitscan" or mode.cadence~="single" or mode.native_lifecycle
+        or mode.configuration_unobserved146 or profile.special_active==true
+        or not native or native.kind~="shoot_hit_scan" or native.ammunition_usage~=1
+        or type(native.fire_configuration)~="table" or native.fire_configurations
+        or not profile.resources or profile.resources.magazine~=offer.ammo.clip
+        or offer.ammo.action~=action or type(context)~="number" or context~=offer.ammo.context
+        or profile.template_name~=offer.ammo.weapon then return end
+    return offer
+end
+
+function API.primary_requested(offer,t)
+    if not offer or offer~=run.offer or not API.offer_ready(offer.ammo.player_unit,t) then return end
+    run.offer=nil
+    run.last_action_at=t
+    run.waiting={token=offer,started=t,action=offer.ammo.action,weapon=offer.ammo.weapon,
+        fired=offer.stats.fired,missed=offer.stats.missed,total=offer.ammo.total}
+    return true
+end
+
+function API.primary_pending(offer,t)
+    local pending=run.waiting
+    return mod:is_enabled() and option("smart_auto_penance_mode",false)
+        and option("veteran_accuracy_finish_enabled",true) and option("veteran_accuracy_active_assist",false)
+        and pending and pending.token==offer and not run.stopped and run.session==mission_session()
+        and t>=pending.started and t-pending.started<=MAX_UNCONFIRMED
+end
+
+function API.primary_observed(offer)
+    if run.waiting and run.waiting.token==offer then run.waiting.observed=true end
+end
+
 function API.update(dt)
     if game_is_hub() then
         run.in_mission = false
         run.waiting = nil
         run.manual_arm = false
-        run.current_player = nil
+        run.offer = nil
         return
     end
     local t = elapsed_now()
     if t < run.next_read_at then return end
     run.next_read_at = t + READ_INTERVAL
+    run.offer=nil
     local player, cid = ready_context()
     if not player then
         run.waiting = nil
-        run.current_player = nil
         return
     end
-    local session = Managers.state and Managers.state.game_session
+    local session=mission_session()
+    if not session then return end
     if not run.in_mission or run.character_id ~= cid or run.session ~= session then
         reset_mission_state(cid, session)
     end
-    if run.stopped then return end
     local stats = stat_snapshot(player)
     local ammo = ammo_state(player)
+    if not option("veteran_accuracy_active_assist",false) then run.waiting=nil end
+    settle_shot(stats,ammo,t)
     if not stats or not ammo then
-        run.waiting = nil
         return
     end
     local remaining = ammo.total
@@ -355,7 +435,6 @@ function API.update(dt)
     -- assume it agrees with the weapon component after pickups/recovery.
     -- If they diverge, the safe response is to make NO automated shot.
     if stats.remaining ~= remaining then
-        run.waiting = nil
         run.last = nil
         return
     end
@@ -363,28 +442,23 @@ function API.update(dt)
     run.last = {stats = stats, ammo = ammo, projection = prediction, at = t}
     if not prediction then return end
     local near_exit, _, escape_active = near_final_extraction(player)
-    local nearby = near_exit or (run.manual_arm and escape_active)
-    if not nearby then
-        run.waiting = nil
-        return
+    if (near_exit or run.manual_arm and escape_active) and (remaining==0 or prediction.safe) then
+        if remaining>0 or stats.native_accuracy and stats.native_accuracy>=REQUIRED_ACCURACY then
+            private_notice(prediction, remaining)
+        end
     end
-    if not prediction.safe then
-        run.waiting = nil
-        return
+    if remaining==0 and not run.waiting and not run.stopped and option("veteran_accuracy_active_assist",false) then
+        stop_assistance("native_zero_ammo")
     end
-    private_notice(prediction, remaining)
-    if remaining == 0 then
-        run.waiting = nil
-        return
+    -- Require enough margin for this shot. Treating every remaining round as
+    -- a miss would suppress legitimate progression during ordinary combat.
+    local next_shot=API.projection(stats.fired,stats.missed,1)
+    run.last.next_shot=next_shot
+    if option("veteran_accuracy_active_assist",false) and (not escape_active or run.manual_arm)
+        and not run.waiting and not run.stopped and t-run.last_action_at>=MIN_SHOT_GAP
+        and ammo.wielded and ammo.clip>0 and next_shot and next_shot.safe then
+        run.offer=run.last
     end
-    if not ammo.wielded then
-        run.waiting = nil -- never fire a melee weapon after switching slots
-        return
-    end
-    -- Read-only advice. Never spend ammo or inject an attack/reload to chase
-    -- a penance; preserving full combat effectiveness has priority.
-    run.waiting = nil
-
 end
 
 local function check_local_input(service, action)

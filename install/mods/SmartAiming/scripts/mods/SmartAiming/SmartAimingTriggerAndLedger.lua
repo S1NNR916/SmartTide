@@ -480,6 +480,10 @@ return function(shared)
     function mod._trigger49_selected(unit)
         return mod._trigger64_mode(unit,false)=="responsive"
     end
+    local function veteran_accuracy18()
+        local advisor=get_mod('PenanceAdvisor')
+        return advisor and advisor.veteran_accuracy_finish
+    end
     mod._trigger49 = mod._trigger49_policy.new({
         require_request_provenance146=true,
         context=function(input)
@@ -522,6 +526,19 @@ return function(shared)
             local action_used=Component146.read_field146(wa,'used_input')
             local native_ok,native_now=pcall(FixedFrame.get_latest_fixed_time)
             local pending=mod._trigger49 and mod._trigger49.pending
+            local configured_auto=_safe_setting('auto_fire',true)==true
+            local penance_offer,accuracy
+            if pending and pending.penance_offer then
+                accuracy=veteran_accuracy18()
+                penance_offer=pending.penance_offer
+                active=accuracy and accuracy.primary_pending(penance_offer,t)
+            elseif not configured_auto and not pending and not legacy and not manual then
+                accuracy=veteran_accuracy18()
+                if accuracy and accuracy.primary_offer then
+                    penance_offer=accuracy.primary_offer(unit,profile,wa,action_context,t)
+                    active=penance_offer~=nil
+                end
+            end
             local ns=profile and profile.native_state
             local ads_root143=ns and ns.ads==true and ns.action
                 and (ns.action.kind=='aim' or action_name=='none')
@@ -563,7 +580,7 @@ return function(shared)
                 and (raw_press or raw_hold or raw_release)
                 and press==raw_press and hold==raw_hold and release==raw_release
             local initial143=not pending and primary_exact143
-            local conflict143=observed_hold and primary_exact143
+            local conflict143=observed_hold and primary_exact143 and not penance_offer
             local native_single_ready,native_start_raw
             if not observed_hold and ready and active and (not manual or initial143) and profile and profile.mode
                 and mod._trigger49_policy.supports(profile) then
@@ -578,7 +595,7 @@ return function(shared)
                 input.primary_press143,input.primary_hold143,input.primary_release143=press,hold,release
                 manual=false
             end
-            local controller=mod._trigger64_router:route(_safe_setting("auto_fire",true)==true,
+            local controller=mod._trigger64_router:route(configured_auto or penance_offer~=nil,
                 profile,false)
             if legacy and not legacy.objective and controller=="responsive" then
                 _stop_fire_simulation();mod._fire_observation=nil
@@ -587,7 +604,7 @@ return function(shared)
             return {native_now=native_ok and native_now or nil,now=t,player=unit,handler=self,manual=manual,primary_conflict143=conflict143==true,
                 primary_initial143=conflict143==true and initial143==true and native_single_ready==true,
                 ads_root143=ads_root143==true,
-                active=active,router=controller,
+                active=active,router=controller,penance_offer=penance_offer,penance_accuracy=accuracy,
                 profile=profile,weapon=weapon or Component146.read_field146(wa,'template_name'),
                 ready=ready,reason=reason,
                 native_single_ready=native_single_ready,
@@ -607,6 +624,14 @@ return function(shared)
                 objective_owned=(legacy and legacy.objective==true)
                     or (mod._growth15 and mod._growth15.state and mod._growth15.state.group~=nil)}
         end,
+        admit_request=function(p,c)
+            if not c.penance_offer then return true end
+            if c.native_start_raw~='action_one_pressed' or not c.penance_accuracy.primary_requested(c.penance_offer,c.now) then
+                return false
+            end
+            p.penance_offer=c.penance_offer
+            return true
+        end,
         request_sent=function()
             mod._stats.enemy_fires=(mod._stats.enemy_fires or 0)+1
             _fire_note('responsive_requested146')
@@ -618,9 +643,15 @@ return function(shared)
             local pos,fwd=_hook_camera(nil,c.handler._player,c.player,mod._smart_targeting_ext)
             local unit,reason,zone,range,armor,hit,name = _direct_enemy19(c.player,c.profile,pos,fwd,'responsive')
             if not unit then return nil,reason end
+            if c.penance_offer then
+                local breed=_breed(unit)
+                if not breed or breed.breed_type~='minion' or not mod._spread57 then
+                    return nil,'veteran_accuracy_unconfirmed_target'
+                end
+            end
             -- Only synthetic auto-trigger fire is gated. Physical LMB, melee,
             -- objectives and uninspectable weapon families retain native input.
-            if mod._spread57 and _safe_setting('smart_spread_gate56',true) then
+            if mod._spread57 and (c.penance_offer or _safe_setting('smart_spread_gate56',true)) then
                 local ok,allowed,why=pcall(mod._spread57.allows,mod._spread57,{
                     fresh=true,player=c.player,target=unit,profile=c.profile,position=pos,
                     direction=fwd,distance=range,zone=zone,now=c.now,
@@ -634,6 +665,7 @@ return function(shared)
                     force_head=mod._headshots_for_weapon and mod._headshots_for_weapon(c.profile)==true,
                 })
                 if ok and not allowed then return nil,why or 'spread_wait' end
+                if not ok and c.penance_offer then return nil,'veteran_accuracy_spread_unavailable' end
                 if not ok and not mod._spread57_error then
                     mod._spread57_error=true
                     mod:warning('SMARTSPREAD57 fallback to native trigger: %s',tostring(allowed))
@@ -645,6 +677,10 @@ return function(shared)
             -- Confirmed weapon-shot timestamp/ammo usage. This is not proof of
             -- a hit; the global outcome correlator awaits a native attack report.
             if not p or not p.target or not p.weapon then return end
+            if p.penance_offer then
+                local accuracy=veteran_accuracy18()
+                if accuracy and accuracy.primary_observed then accuracy.primary_observed(p.penance_offer) end
+            end
             local core=get_mod('SmartCombatCore')
             local learning=core and (core.smart_api and core.smart_api:learning())
             if learning and type(learning.aim_shot)=='function' then
@@ -890,7 +926,10 @@ return function(shared)
             return
         end
         if _semi55_tick(self,cache,service,index) then return end
-        if mod._trigger49 and (mod._trigger49.pending or _safe_setting("auto_fire",true)==true) then
+        local accuracy=veteran_accuracy18()
+        local assist=accuracy and accuracy.offer_ready and self and self._player
+            and accuracy.offer_ready(self._player.player_unit,_now())
+        if mod._trigger49 and (mod._trigger49.pending or _safe_setting("auto_fire",true)==true or assist) then
             if trigger_tick146(self,cache,service,index) then return end
         end
         if not mod._fire_ticket and not mod._fire_release_pending and not mod._fire_observation then return end

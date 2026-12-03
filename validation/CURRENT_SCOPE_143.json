@@ -9,12 +9,20 @@
     "defense_and_offense": {"state": "PARTIAL", "scope": "Exercise the remaining finish and dodge ownership boundaries, useful offensive availability, Staff, camera and manual-object fallback."},
     "penance_builds": {"state": "PARTIAL", "scope": "Review practical legal managed build selection and retain owned preset and explicit activation authority."},
     "active_penance_progression": {"state": "PARTIAL", "scope": "Resolve objective applicability, remaining progress, opportunities, attempted actions and native outcome across F/G, melee, ranged and other existing owners."},
-    "veteran_accuracy_assistance": {"state": "ADVISORY_ONLY_AT_CHECKPOINT", "scope": "Separate opt-in, actual native stat and ammo consistency, legitimate existing firing path, exact ownership and native whole-mission completion."},
+    "veteran_accuracy_assistance": {"state": "PARTIAL", "scope": "Advisory default with separate opt-in for supported native single hitscan through ResponsiveTrigger. Admission verifies active preset, counter margin, current secondary generation and a fresh hostile ray. One shot must settle before another. Finale arming and zero-ammo stop are implemented. Existing reload ownership applies. Other firing families and native acceptance remain open."},
     "smartmatchmaking_routes": {"state": "PARTIAL", "scope": "Reconcile native mission and variant identities, numbered routes, Dark Communion, Spillway, transient missing stages and hotjoin. Preserve actual route semantics and local chat."},
     "smartrecoil_presentation": {"state": "PENDING_REVIEW", "scope": "Review supported camera presentation, source recoil and spread, projectile direction, manual input and genuine warning effects."},
     "runtime_memory_and_acceptance": {"state": "PARTIAL", "scope": "Retain existing repairs and final acceptance infrastructure. LuaJIT, native lifecycle, long-session memory and nineteen gate positions await authorization."},
     "dead_code_cleanup": {"state": "PENDING_FUNCTIONAL_COMPLETION", "scope": "Review proven unused production and validation dependencies separately after functional implementation."}
   },
+  "b18_veteran_accuracy": [
+    "veteran_accuracy_applicability_advisory_and_opt_in",
+    "veteran_accuracy_native_shot_miss_and_ammo_correlation",
+    "veteran_accuracy_useful_combat_and_armed_finale",
+    "veteran_accuracy_native_reload_equipment_and_manual_priority",
+    "veteran_accuracy_defense_cancel_and_zero_ammo_stop",
+    "veteran_accuracy_whole_mission_native_confirmation"
+  ],
   "b18_4_quality": {
     "weapon_aware_target_priority": ["ordinary_armor_mismatch_vs_useful_target", "immediate_threat_and_safe_tier_preserved"],
     "native_attack_mode_suitability": ["native_ordinary_alternate_charged_and_specialized_mode_value"],

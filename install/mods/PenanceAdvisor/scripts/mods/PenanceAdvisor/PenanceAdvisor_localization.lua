@@ -20,13 +20,18 @@ return {
     },
     veteran_accuracy_finish_enabled = {en = "Veteran: finish 90%% accuracy / zero ammo", pl = "Veteran: finalizacja pokuty 90%% celności / zero amunicji"},
     veteran_accuracy_finish_enabled_description = {
-        en = "Read the game's own shot/miss counters during missions. Notify once (local-only) when spending the remaining ammo would retain >=91%% estimated accuracy (92%% preferred). Only for an unfinished Veteran penance on the current combat loadout and Heresy+. Advisory ONLY: never fires or reloads.",
-        pl = "Czyta natywne liczniki strzałów i pudeł. Jednorazowa prywatna informacja, gdy pozbycie się amunicji pozostawi >=91%% prognozowanej celności (zalecane 92%%). Dla nieukonczonej pokuty Weterana na aktualnym secie i Heresy+. Tylko wskazowki: nie strzela i nie przeladowuje automatycznie.",
+        en = "Track native shot and miss counters for the unfinished Veteran penance on a managed Pokuty loadout, Heresy or higher. Show a local extraction reminder. Active assistance is a separate opt-in.",
+        pl = "Śledzi natywne liczniki strzałów i pudeł dla nieukończonej pokuty Weterana na zarządzanym zestawie Pokuty od poziomu Heresy. Wyświetla lokalne przypomnienie przy ekstrakcji. Aktywna pomoc wymaga osobnego włączenia.",
     },
-    veteran_accuracy_arm_finale = {en = "Show Veteran accuracy extraction reminder", pl = "Przypomnienie pokuty celności Veterana"},
+    veteran_accuracy_active_assist = {en = "Veteran accuracy: assist with single shots", pl = "Celność Weterana: pomoc przy pojedynczych strzałach"},
+    veteran_accuracy_active_assist_description = {
+        en = "Off by default. SmartAiming may fire one supported single hitscan shot at the hostile on your current line of sight when the native stats agree and one miss still leaves an accuracy margin. At extraction, use the finale keybind to continue this assistance. Reload and weapon choice stay with the player and existing controls.",
+        pl = "Domyślnie wyłączone. SmartAiming może oddać jeden obsługiwany strzał trafiający natychmiast we wroga na bieżącej linii celowania, jeśli natywne liczniki są zgodne, a jedno pudło zachowa zapas celności. Przy ekstrakcji użyj skrótu finałowego, aby kontynuować pomoc. Przeładowanie i wybór broni pozostają pod kontrolą gracza i istniejących mechanizmów.",
+    },
+    veteran_accuracy_arm_finale = {en = "Arm Veteran accuracy finale", pl = "Uzbrój finał pokuty celności Weterana"},
     veteran_accuracy_arm_finale_description = {
-        en = "Optional shortcut if the game has no valid extraction objective unit. Only enables an additional local advice notification for this mission. Never injects shots or changes weapons.",
-        pl = "Opcjonalny skrót, gdy gra nie udostępnia celu ekstrakcji. Dopuszcza dodatkowy komunikat doradczy tylko w tej misji. Nie strzela automatycznie ani nie zmienia broni.",
+        en = "During a native escape objective, enable the finale reminder and continue active assistance if that option is enabled. Shooting still requires a verified useful in-game target.",
+        pl = "Podczas natywnego celu ucieczki włącza przypomnienie finałowe i kontynuuje aktywną pomoc, jeśli została włączona. Do strzału nadal potrzebny jest potwierdzony cel w grze.",
     },
 
 	smart_auto_penance_mode = {

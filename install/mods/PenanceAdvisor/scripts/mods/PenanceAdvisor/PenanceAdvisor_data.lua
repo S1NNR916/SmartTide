@@ -45,6 +45,12 @@ return {
                 tooltip = "veteran_accuracy_finish_enabled_description",
                 sub_widgets = {
                     {
+                        setting_id = "veteran_accuracy_active_assist",
+                        type = "checkbox",
+                        default_value = false,
+                        tooltip = "veteran_accuracy_active_assist_description",
+                    },
+                    {
                         setting_id = "veteran_accuracy_arm_finale",
                         type = "keybind",
                         default_value = {},

@@ -249,7 +249,7 @@ def run_full(args, baseline, candidate, native, temp, out):
     required = ranged.inventory(HERE / "REMAINING_MATRIX_SCOPE_143.csv")
     proofs = json.loads((HERE / "proof17/NATIVE_BRANCH_ABSENCE_143.json").read_text())
     ranged.run(required, isolated, native, out / "ranged", args.jobs, repo=REPO, native_ref=PIN, prior_proofs=proofs)
-    results.update(witness_rows(witnesses, ("melee_quality", "defense_offense", "manual_melee", "decision_quality"),
+    results.update(witness_rows(witnesses, ("melee_quality", "defense_offense", "manual_melee", "decision_quality", "veteran_accuracy"),
                                 manifest, candidate_meta, out / "native_witnesses"))
     write_json(stage_report, {**candidate_meta, "cases": results})
     paired.benchmark(install, native, meta, out / "benchmarks", 140)
