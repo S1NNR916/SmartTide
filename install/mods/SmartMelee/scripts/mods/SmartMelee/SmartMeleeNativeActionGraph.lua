@@ -37,8 +37,13 @@ return function(shared)
     local fixed_ok18, fixed_frame18=pcall(require,"scripts/utilities/fixed_frame")
     local handling_ok18, handling_settings18=pcall(require,
         "scripts/settings/equipment/weapon_templates/weapon_tweak_template_settings")
-    local zealot_speed_templates18={"zealot_combat_ability_attack_speed_increase",
-        "zealot_combat_ability_attack_speed_increased_duration"}
+    local speed_effect_stats18={
+        zealot_combat_ability_attack_speed_increase='attack_speed',
+        zealot_combat_ability_attack_speed_increased_duration='attack_speed',
+        adamant_forceful_offensive_duration='attack_speed',
+        broker_punk_rage_stance='melee_attack_speed',
+        ogryn_charge_speed_on_lunge='melee_attack_speed',
+    }
     local function positive18(n)
         return type(n)=='number' and n>0 and n<math.huge
     end
@@ -47,26 +52,58 @@ return function(shared)
         local buff=ScriptUnit.has_extension(unit,"buff_system")
         return weapon,buff,buff and buff:stat_buffs()
     end
-    local function buff_ends18(buff,name)
-        local instance=buff._stacking_buffs and buff._stacking_buffs[name]
-        if not instance then return end
-        local start,duration=instance:start_time(),instance:duration()
-        if type(start)~='number' or not positive18(duration) then return end
+    local function buff_ends18(instance,name,stat,now)
         local template=instance._template
-        local delta=template and template.stat_buffs and template.stat_buffs.attack_speed
-        -- Both pinned Zealot variants contribute a flat additive stat. Only
-        -- project removal when that contribution can be isolated on this instance.
+        local start,duration,buffs
+        if name=='ogryn_charge_speed_on_lunge' then
+            -- Bull Rush has a persistent proc instance, even between charges.
+            if not instance:_can_add_stat_and_keywords(now) then return end
+            start,duration=instance:active_start_time(),instance:_active_duration()
+            buffs=template.proc_stat_buffs
+        else
+            start,duration=instance:start_time(),instance:duration()
+            buffs=template.stat_buffs
+        end
+        if type(start)~='number' or not positive18(duration) or now<start or now>start+duration then return end
+        local delta=buffs and buffs[stat]
+        -- Only project a removable additive stat. Punk Rage also supplies
+        -- unrelated conditional rending and interpolated FOV effects.
         local override=instance._template_override_data
-        if positive18(delta) and not (override and override.stat_buffs)
-            and not (template.stat_buff_multiplier or template.stat_buff_multipliers
-                or template.conditional_stat_buffs_func or template.conditional_stat_buffs_funcs
-                or template.conditional_stat_buffs or template.lerped_stat_buffs
-                or template.conditional_lerped_stat_buffs) then
+        if positive18(delta) and not (override and (override.stat_buffs or override.proc_stat_buffs
+                or override.conditional_stat_buffs or override.lerped_stat_buffs
+                or override.conditional_lerped_stat_buffs))
+            and not (template.stat_buff_multiplier or (template.stat_buff_multipliers and template.stat_buff_multipliers[stat])
+                or (template.conditional_stat_buffs and template.conditional_stat_buffs[stat])
+                or (template.lerped_stat_buffs and template.lerped_stat_buffs[stat])
+                or (template.conditional_lerped_stat_buffs and template.conditional_lerped_stat_buffs[stat])) then
             delta=delta*instance:stat_buff_stacking_count()
         else
             delta=nil
         end
-        return start,start+duration,delta
+        return start+duration,delta
+    end
+    local function earlier_effect_end18(a,b)
+        return a.expires<b.expires
+    end
+    local function speed_effects18(buff,stats,now)
+        local changes,expires
+        for _,instance in ipairs(buff:buffs()) do
+            local template=instance._template
+            local name=template and template.name
+            local stat=speed_effect_stats18[name]
+            if stat and type(stats[stat])=='number' then
+                local ends,delta=buff_ends18(instance,name,stat,now)
+                if ends then
+                    expires=math.min(expires or ends,ends)
+                    if positive18(delta) then
+                        changes=changes or {}
+                        changes[#changes+1]={at=ends-now,expires=ends,stat=stat,delta=delta}
+                    end
+                end
+            end
+        end
+        if changes and #changes>1 then table.sort(changes,earlier_effect_end18) end
+        return changes,expires
     end
     local function projected_handling18(view)
         return view.handling
@@ -93,26 +130,19 @@ return function(shared)
         if not ok or not weapon or not buff or type(stats)~='table'
             or not weapon._action_handler or type(weapon._action_handler._calculate_time_scale)~='function' then return end
         local expires,remaining,changes
-        if fixed_ok18 and positive18(stats.attack_speed) then
+        if fixed_ok18 and (positive18(stats.attack_speed) or positive18(stats.melee_attack_speed)) then
             local sampled,now=pcall(fixed_frame18.get_latest_fixed_time)
             if sampled and type(now)=='number' then
-                for _,name in ipairs(zealot_speed_templates18) do
-                    local known,start,ends,delta=pcall(buff_ends18,buff,name)
-                    if known and start and now>=start and ends>=now then
-                        expires=math.min(expires or ends,ends)
-                        if positive18(delta) then
-                            changes=changes or {}
-                            changes[#changes+1]={at=ends-now,expires=ends,delta=delta}
-                        end
-                    end
-                end
+                local known,sampled_changes,sampled_end=pcall(speed_effects18,buff,stats,now)
+                changes=known and sampled_changes or nil
+                expires=known and sampled_end or nil
                 remaining=expires and expires-now
             end
         end
         local key=table.concat({tostring(stats.attack_speed),tostring(stats.melee_attack_speed),
             tostring(stats.charge_up_time),tostring(stats.wield_speed),tostring(expires)},':')
         if changes then
-            for _,change in ipairs(changes) do key=key..':'..change.expires..':'..change.delta end
+            for _,change in ipairs(changes) do key=key..':'..change.stat..':'..change.expires..':'..change.delta end
         end
         local timing=handling_ok18 and {weapon=weapon,calculate=weapon._action_handler._calculate_time_scale,
             stats=stats,changes=changes,changed_stats=changes and setmetatable({},{__index=stats}),
@@ -126,22 +156,27 @@ return function(shared)
         local samples=ctx.action_scales18
         local timing=ctx.timing_handler18
         if not timing then return samples and samples[action] or fallback end
-        local stats,mask=timing.stats,0
+        local stats=timing.stats
         if start_after and timing.changes and start_after>(ctx.speed_remaining18 or 0) then
-            local attack_speed=stats.attack_speed
+            local attack_speed,melee_attack_speed=stats.attack_speed,stats.melee_attack_speed
+            local expired_count=0
             for index,change in ipairs(timing.changes) do
-                if start_after>change.at+.000001 then
+                if start_after<=change.at+.000001 then break end
+                if change.stat=='attack_speed' then
                     attack_speed=attack_speed-change.delta
-                    mask=mask+(index==1 and 1 or 2)
+                else
+                    melee_attack_speed=melee_attack_speed-change.delta
                 end
+                expired_count=index
             end
-            if mask~=0 then
+            if expired_count>0 then
                 local expired=ctx.expired_scales18
                 if not expired then expired={};ctx.expired_scales18=expired end
-                samples=expired[mask]
-                if not samples then samples={};expired[mask]=samples end
+                samples=expired[expired_count]
+                if not samples then samples={};expired[expired_count]=samples end
                 stats=timing.changed_stats
                 stats.attack_speed=attack_speed
+                stats.melee_attack_speed=melee_attack_speed
             end
         end
         if samples and samples[action] then return samples[action] end
