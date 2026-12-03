@@ -207,13 +207,26 @@ local function in_controlled_loadout()
         mod.smart_auto_penance.is_runtime_active and
         mod.smart_auto_penance.is_runtime_active() == true
 end
+local function native_whole_mission(player)
+    local stats=Managers and Managers.stats
+    local definition=stats and stats._definitions and stats._definitions.whole_mission_won
+    local user_id=safe_call(player,"local_player_id")
+    local user=stats and stats._users and stats._users[user_id]
+    local team_triggers=stats and stats._team and stats._team.triggers
+    if not definition or not user or not team_triggers then return false end
+    for _,trigger in ipairs(team_triggers.mission_won or {}) do
+        if trigger.stat==definition and trigger.user==user then return true end
+    end
+    return false
+end
 local function ready_context()
     if not option("smart_auto_penance_mode", false) or
         not option("veteran_accuracy_finish_enabled", true) or game_is_hub() then return nil end
     local player = own_player()
     if not player or not player.player_unit or not in_controlled_loadout() then return nil end
     local cid = belongs_to_veteran(player)
-    if not cid or completed(player, cid) ~= false or not valid_difficulty() then return nil end
+    if not cid or completed(player, cid) ~= false or not valid_difficulty()
+        or not native_whole_mission(player) then return nil end
     return player, cid
 end
 local function reset_mission_state(cid, session)
@@ -267,7 +280,8 @@ end
 local function settle_shot(stats,ammo,t)
     local pending=run.waiting
     if not pending then return end
-    if ammo and (not ammo.wielded or ammo.action~=pending.action or ammo.weapon~=pending.weapon) then
+    if ammo and (ammo.player_unit~=pending.token.ammo.player_unit or not ammo.wielded
+        or ammo.action~=pending.action or ammo.weapon~=pending.weapon) then
         stop_assistance("equipment_changed")
         return
     end
@@ -315,7 +329,7 @@ function API.primary_requested(offer,t)
     if not offer or offer~=run.offer or not API.offer_ready(offer.ammo.player_unit,t) then return end
     run.offer=nil
     run.last_action_at=t
-    run.waiting={token=offer,started=t,action=offer.ammo.action,weapon=offer.ammo.weapon,
+    run.waiting={kind="shoot",token=offer,started=t,action=offer.ammo.action,weapon=offer.ammo.weapon,
         fired=offer.stats.fired,missed=offer.stats.missed,total=offer.ammo.total}
     return true
 end

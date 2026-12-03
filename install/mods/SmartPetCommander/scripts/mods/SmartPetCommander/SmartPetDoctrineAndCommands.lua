@@ -366,7 +366,8 @@ return function(shared)
         local ok_max, max_clip = pcall(mod._AUTO_F_AMMO.max_ammo_in_clips, weapon)
         clip = ok_clip and tonumber(clip) or 0
         max_clip = ok_max and tonumber(max_clip) or 0
-        local reserve = tonumber(weapon.current_ammunition_reserve) or tonumber(weapon.ammunition_reserve) or 0
+        local ok_reserve, reserve=pcall(mod._AUTO_F_AMMO.current_ammo_in_reserve,weapon)
+        reserve=ok_reserve and tonumber(reserve) or 0
         return max_clip > 0 and (clip > 0 or reserve > 0)
     end
 
@@ -815,12 +816,14 @@ return function(shared)
     		or ((summary.offense_elites or 0) >= 2 and (summary.offense_near or 0) >= 3)
     		or ((summary.offense_elites or 0) >= 1 and (summary.offense_near or 0) >= 6)
     	local offense_candidate = emitter and _opt("auto_f_offensive", true) and (aoe_worth or legacy_offense)
-    	local offense_surplus = offense_candidate and has_offensive_surplus
+    	local offense_full = offense_candidate and not has_offensive_surplus
+            and mod._v45_policy.capped_discharge(ae,ctx.unit,charges,summary)
+    	local offense_surplus = offense_candidate and (has_offensive_surplus or offense_full)
     	local aoe_last_resort = offense_candidate and aoe_worth and mod._v45_policy.emergency(player_state, summary)
-    	if offense_candidate and not has_offensive_surplus and not aoe_last_resort then
+    	if offense_candidate and not offense_surplus and not aoe_last_resort then
     		mod._skill_stat_rate_bump("voltaic_no_surplus", mt, 1.0)
     		mod._skill_stat_rate_bump("voltaic_reserve_held", mt, 1.0)
-    		mod._v45_note("F_HOLD", "reserve: native-up-to-3-spend requires 4+ live charges for offense", 5)
+    		mod._v45_note("F_HOLD", "reserve: no spare charge or full regenerating combat window", 5)
     	end
     	local offense_safe = (offense_surplus or aoe_last_resort) and not critical_rec
     		and not (summary.dodge_direct and summary.dodge_direct.committed)
@@ -836,7 +839,7 @@ return function(shared)
 
     	-- Dynamic reserve: if any hard disabler is active nearby, lower-priority casts preserve
     	-- emergency capacity even on extra-charge builds. True committed rescue/reload collapse
-    	-- may spend it. Base 3-charge builds naturally hold the whole stack for routine use.
+    	-- may spend it, as may a proved offense window on a full regenerating pool.
     	local dynamic_reserve = strict_reserve
     	local reserve_needed = dynamic_reserve and (summary.active_disablers or 0) > 0
     	local required_reserve = reserve_needed and math.min(3, maxc) or 1
@@ -871,7 +874,8 @@ return function(shared)
     	-- All automatic routine casts preserve a full charge, including ordinary
     	-- reload/ranged pressure. Only genuinely failing defenses may spend the reserve.
     	local last_resort = critical or mod._v45_policy.emergency(player_state, summary)
-    	if not mod._v45_policy.f_allowed(charges, last_resort) then
+        local spend_full = offense_full and reason:find('offense-',1,true)==1
+    	if not mod._v45_policy.f_allowed(charges, last_resort or spend_full) then
     		mod._v45_note("F_HOLD", "manual-reserve reason=" .. tostring(reason), 2)
     		return false
     	end

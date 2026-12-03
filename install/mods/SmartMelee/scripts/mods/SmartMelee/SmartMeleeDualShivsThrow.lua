@@ -170,14 +170,19 @@ return function(shared)
         end)
         return ok and result or nil
     end
-    local function clear_los(pw, eye, point)
+    local function clear_los(pw, eye, point, target)
         if not pw then return false end
         local delta = point - eye
         local dist = Vector3.length(delta)
-        if dist < 0.05 then return false end
-        local ok, hit = pcall(PhysicsWorld.raycast, pw, eye, delta / dist, dist,
-            "closest", "types", "statics", "collision_filter", "filter_player_character_shooting_raycast_statics")
-        return ok and not hit
+        if dist < 0.25 then return false end
+        local direction=delta/dist
+        -- Both marks use this native projectile filter and a .2 m forward
+        -- spawn offset. This confirms a clear direct path to the live body.
+        local ok,hit,_position,_distance,_normal,actor=pcall(PhysicsWorld.raycast,pw,eye+direction*.2,direction,dist,
+            "closest","types","both","collision_filter","filter_player_character_shooting_projectile")
+        if not ok or not hit or not actor then return false end
+        local identified,unit=pcall(Actor.unit,actor)
+        return identified and unit==target
     end
     local function project(eye, point)
         return Rules.bearing(point.x - eye.x, point.y - eye.y, point.z - eye.z)
@@ -224,8 +229,8 @@ return function(shared)
         end
         local pw = physics_world()
         if not pw then return nil end
-        if first and clear_los(pw, eye, first.point) then return first end
-        if second and clear_los(pw, eye, second.point) then return second end
+        if first and clear_los(pw,eye,first.point,first.unit) then return first end
+        if second and clear_los(pw,eye,second.point,second.unit) then return second end
         return nil
     end
     local function can_start(now, ctx, ws)
@@ -268,6 +273,18 @@ return function(shared)
                     if not action or not Rules.spend_allowed(charges, tx.tags, tx.distance, tx.active_daemonhost)
                         or (tx.active_daemonhost and not (dh and dh.attackable(tx.target))) then
                         mod._shivs_cancel("charge-lost", false, now)
+                        return false
+                    end
+                    local eye=select(1,_camera(ctx))
+                    local point=enemy_body(tx.target)
+                    if not eye or not point or not clear_los(physics_world(),eye,point,tx.target) then
+                        mod._shivs_cancel("throw-path-changed",false,now)
+                        return false
+                    end
+                    local yaw,pitch,distance=project(eye,point)
+                    if not yaw or not Rules.spend_allowed(charges,tx.tags,distance,tx.active_daemonhost)
+                        or Rules.angle(tx.yaw,tx.pitch,yaw,pitch)>math.rad(2) then
+                        mod._shivs_cancel("throw-target-moved",false,now)
                         return false
                     end
                     local fixed=FixedFrame.get_latest_fixed_time()
@@ -391,7 +408,7 @@ return function(shared)
             end
             local eye = select(1, _camera(ctx))
             local point = enemy_body(tx.target)
-            if not eye or not point or not clear_los(physics_world(), eye, point) then
+            if not eye or not point or not clear_los(physics_world(),eye,point,tx.target) then
                 mod._shivs_cancel("snap-los", false, now)
                 return
             end

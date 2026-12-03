@@ -40,6 +40,26 @@ function M.f_allowed(charges, emergency)
     local spend,remaining=M.f_cost(charges)
     return spend>=1 and (remaining>=M.config.reserve_f or emergency==true),spend,remaining
 end
+function M.capped_discharge(ae,unit,charges,summary)
+    if not ae or not unit or number(charges,0)<3 or number(summary and summary.active_disablers,0)>0 then return false end
+    local ok,allowed=pcall(function()
+        local pool=ae:get_target_ability_resource_pool('combat_ability')
+        local equipped=ae:equipped_abilities()
+        local def=equipped and equipped.combat_ability
+        if type(pool)~='string' or not def or def.ability_group~='cryptic_discharge'
+            or def.only_uses_charges or charges~=ae:max_ability_charges(pool)
+            or ae:is_ability_resource_regen_paused(pool)~=false then return false end
+        local buff=ScriptUnit.has_extension(unit,'buff_system')
+        local stats=buff and buff:stat_buffs()
+        local drain=number(ae:get_ability_resource_cost_per_second(pool),nil)
+        local rate=number(def.resource_regen_per_second,nil)
+        if not stats or not drain or not rate then return false end
+        local flat=number(stats[pool..'_resource_flat_regen'],0)
+        local factor=number(stats[pool..'_resource_regen_modifier'],1)
+        return (rate+flat)*factor>drain
+    end)
+    return ok and allowed==true
+end
 function M.skull_allowed(charges, rescue)
     charges=math.floor(math.max(0,number(charges,0))+0.000001)
     return charges>=1 and (rescue==true or charges-1>=M.config.reserve_skull)
@@ -257,7 +277,8 @@ function M.install(mod,deps)
             local emergency=(reason=='committed-disabler' and critical and critical.committed
                 and critical.target_me and critical.hard_disabler and (critical.distance or math.huge)<=radius)
                 or M.emergency(state,summary)
-            if not M.f_allowed(charges,emergency) then
+            local full_offense=reason:find('offense-',1,true)==1 and M.capped_discharge(ae,ctx.unit,charges,summary)
+            if not M.f_allowed(charges,emergency or full_offense) then
                 mod._v45_note('F_HOLD','reserve-revalidated reason='..tostring(reason)..' charges='..tostring(charges),1)
                 return false
             end

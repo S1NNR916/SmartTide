@@ -450,14 +450,18 @@ end
 -- Read-only native cadence. The selected action's live tweak table is required
 -- when it differs from the running action (ADS/brace/idle/special).
 function M.live_description(action,rate,weapon,wa,unit,clock,selected_name)
-    local current=weapon and weapon._action_handler
-    current=current and current._registered_components
+    local handler=weapon and weapon._action_handler
+    local current=handler and handler._registered_components
     current=current and current.weapon_action and current.weapon_action.running_action
     local active=current and current._action_settings==action
+    local handling
     if action and action.weapon_handling_template and weapon
         and type(weapon._weapon_tweak_template)=='function' then
         local ok,t=pcall(weapon._weapon_tweak_template,weapon,'weapon_handling',action.weapon_handling_template)
-        if ok and type(t)=='table' and type(t.fire_rate)=='table' then rate=t.fire_rate end
+        if ok and type(t)=='table' then
+            handling=t
+            if type(t.fire_rate)=='table' then rate=t.fire_rate end
+        end
     end
     local described=action
     local config_index
@@ -476,16 +480,26 @@ function M.live_description(action,rate,weapon,wa,unit,clock,selected_name)
     end
     local mode=M.describe(described,rate)
     mode.configuration_index146=config_index
+    local chain_scale=active and tonumber(native_field146(wa,'time_scale')) or nil
+    if not active and handling and handler and type(handler._calculate_time_scale)=='function'
+        and (mode.cadence=='single' or mode.cadence=='burst') then
+        local ok,scale=pcall(function()
+            -- The native calculator uses the live handling template. Only
+            -- consult it when it is also the selected action's template.
+            if weapon:weapon_handling_template()==handling then return handler:_calculate_time_scale(action) end
+        end)
+        if ok and finite(scale) then chain_scale=scale end
+    end
+    if not finite(chain_scale) then chain_scale=nil end
 
     -- Semi-auto cadence is a legal self-chain, not the automatic fire interval.
     -- Never cross ADS/brace or a conditional state by guessing another action.
     if not mode.shot_interval and mode.cadence=='single' and selected_name then
         local earliest=M.self_chain_time146(action,selected_name,true)
         if earliest then
-            local scale=active and wa and tonumber(wa.time_scale) or 1
-            if not finite(scale) then scale=1 end
+            local scale=chain_scale or 1
             mode.shot_interval=earliest/scale
-            mode.timing_confidence=active and 'native-self-chain-live-scale' or 'native-self-chain-unscaled'
+            mode.timing_confidence=chain_scale and 'native-self-chain-live-scale' or 'native-self-chain-unscaled'
         end
     end
     local interval=type(rate)=='table' and rate.auto_fire_time
@@ -518,8 +532,7 @@ function M.live_description(action,rate,weapon,wa,unit,clock,selected_name)
     if mode.cadence=='burst' and selected_name and finite(mode.shot_interval) then
         local earliest=M.self_chain_time146(action,selected_name,true)
         if earliest then
-            local scale=active and wa and tonumber(wa.time_scale) or 1
-            if not finite(scale) then scale=1 end
+            local scale=chain_scale or 1
             mode.burst_size=mode.max_shots
             -- Self-chain is start-to-start. The same first-shot startup is
             -- present on both sides and must not be paid again per burst.

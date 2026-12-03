@@ -399,11 +399,21 @@ local function stage_prepare(state,mode,label)
     local gm=field(state,"game_mode")
     if not mission_manager or not spawner or not gm then return end
     local mission=native_name(call(mission_manager,"mission_name"))
-    if mission~=U and st.mission~=U and st.mission~=mission then return end
     if mission==U and st.mission~=U then return end
-    if st.mission_manager and st.mission_manager~=mission_manager then return end
-    if st.spawner and st.spawner~=spawner then return end
-    if st.gm and st.gm~=gm then return end
+    local replaced=mission~=U and st.mission~=U and mission~=st.mission
+        or st.mission_manager and st.mission_manager~=mission_manager
+        or st.spawner and st.spawner~=spawner or st.gm and st.gm~=gm
+    if replaced then
+        -- Reconnect can replace the native managers underneath a Run. Wait
+        -- for the replacement's own sync and exact Run mission identity.
+        local running_mission=native_name(field(field(st.instance,"_shared_state"),"mission_name"))
+        if mission==U or running_mission~=mission or call(spawner,"fully_hot_join_synced")~=true then return end
+        local instance=st.instance
+        stage_clear(instance,"NATIVE_CONTEXT_REPLACED")
+        stage_enter(instance,mode,mission,"NATIVE_CONTEXT_REATTACH")
+        st=stage_session
+        st.dirty=false
+    end
     st.mission=mission; st.mission_manager=mission_manager; st.spawner=spawner; st.gm=gm
     -- Native server readiness or client completion, not the matchmaking attempt flag.
     if call(spawner,"fully_hot_join_synced")~=true then
