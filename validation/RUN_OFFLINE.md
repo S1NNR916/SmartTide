@@ -1,31 +1,20 @@
-# Smart Family offline runner
+# External current-only acceptance
 
-From the repository, `python3 validation/validate.py` prints help. `--help` and `--list` inspect registered selections without compiling, materializing a baseline or running cases.
+The independent reviewer runs this workflow after explicit user authorization. The private B18 acceptance ZIP contains the installed dependency, current production, pinned native source, current case mappings and existing fixture code. Its candidate identity is `validation/candidate_identity.json`. GitHub, B17 and 142 are optional historical references for this workflow.
 
-```sh
-python3 validation/validate.py --list
-python3 validation/validate.py --list --mode targeted --scenario fg18_native_overhand_camera_cancel
-python3 validation/validate.py --list --mode matrix --template forcestaff_p2_m1 --mechanism side_rear
-```
+Use Linux or WSL with Python 3.11 or newer, `cc` and `liblua5.4.so.0`, and an actual LuaJIT 2.1 executable. Lua 5.4 supplies the controlled C fixture launcher. LuaJIT 2.1 separately compiles the installed production Lua sources and inspects every prototype for the 55-upvalue limit. The current-only runner invokes neither the game nor the installed DLL.
 
-Filter types combine with AND. Repeated values of the same type combine with OR. Use exact native template names. Scenario and suite filters accept globs.
-
-After explicit user authorization, use `--authorize-validation` with a focused `--mode` of `smoke`, `targeted`, `regression`, `matrix` or `benchmark`. Use `--authorize-final-validation --mode full` after separate final-validation authorization. A CLI flag records an execution choice and does not grant authorization.
+After extracting the handoff ZIP, invoke the included runner against the same preserved ZIP. Keep the extracted working copy and evidence directory separate from the input archive.
 
 ```sh
-python3 validation/validate.py --authorize-validation --mode targeted --scenario fg18_native_overhand_camera_cancel
-python3 validation/validate.py --authorize-validation --mode regression --suite staff_override18.lua --template forcestaff_p2_m1
-python3 validation/validate.py --authorize-final-validation --mode full \
-  --candidate .local/b18-local/install --luajit /path/to/luajit \
-  --native-witnesses /path/to/witnesses.json
+python3 SmartTide-smartfamily-143-b18-CURRENT_ACCEPTANCE/validation/current_acceptance18.py \
+  --archive /path/to/SmartTide-smartfamily-143-b18-CURRENT_ACCEPTANCE.zip \
+  --out /path/to/b18-evidence --luajit /path/to/luajit \
+  --authorize-external-validation
 ```
 
-For authorized full B18 acceptance, assemble a fresh private install from the exact selected Git candidate and the pinned local Simple Assets input. The finalizer records the dependency fingerprint and includes its installed bytes in candidate identity; the owned-source diff reports it separately. Keep the assembled install and any resulting artifacts containing Simple Assets private. [Assembly](../README.md#private-b18-install-with-simple-assets)
+The default `--stage all` records structural preflight, compile-only results, direct fixtures, ranged execution, SmartMatchmaking, determinism and gated performance. `--stage direct --case-limit N` checkpoints up to N remaining direct cases. `--stage ranged`, `--stage supplemental` and `--stage performance` resume those stages. `--stage report` reads checkpoint evidence without running validation. Keep the same archive, toolchain and output directory for an exact resume. Changed bytes require a new evidence directory. Verified receipts bind each completed checkpoint to its raw logs and process exit. Timeouts and incomplete stage directories retain their evidence for the next run.
 
-Full mode prepares a temporary exact candidate and compiles every installed mod Lua file with actual LuaJIT. It records the prototype count and maximum upvalues per file and requires at most 55 upvalues per function. LuaJIT must pass before any subsequent full-mode stage runs. After this prerequisite, full mode reads DMF, runtime and memory evidence, runs paired functional and matrix suites, and collects melee quality, defense/offense, manual-object and B18-4 decision witnesses. It then runs the existing benchmark, profiling, determinism and SmartMatchmaking protocols. Lua 5.4 remains the controlled harness runtime.
+The runner exits `0` when the recorded current offline criteria are ready for user LIVE acceptance, `1` for an actual offline failure and `2` for a held, prerequisite-blocked or incomplete acceptance. CLI and operational errors also report a nonzero exit with a diagnostic. Check `summary.json` for the disposition and `CURRENT_CANDIDATE_GATE.csv` for evidence by criterion. Controlled evidence, actual native and LIVE observations, and unauthenticated native absence remain distinct. The historical paired runner and nineteen-position gate remain in the repository as provenance.
 
-The optional native witness file uses the exact candidate `source_sha256` and `harness_sha256` and a `cases` mapping keyed by the tracked requirement IDs. Each observation records `status`, the relative `path` to the raw evidence, its `sha256` and a short `observation` describing the native behavior observed. All-template melee uses `<template>__combo_route_quality` and `<template>__automatic_special_value`. Those cases and the decision-quality cases also require `comparison.condition` and at least two `comparison.options` with distinct `route` and `evidence_marker` values. Each option records `admission` and `observed_effect`, and the corresponding marker must occur in the raw evidence. The Veteran accuracy group requires separate native receipts for firing, ammo and whole-mission completion. [Current scope](CURRENT_SCOPE_143.json) · [LIVE acceptance](LIVE_TEST_PLAN.md)
-
-If the LuaJIT prerequisite fails, full mode marks subsequent witness stages `NOT_ATTEMPTED` and exits with the compile log. Independent authorized modes remain available and retain their own evidence. Missing required native evidence or an open gate position makes full mode exit nonzero. It writes the two delivery archives only after all nineteen gate positions and the additional acceptance requirements pass.
-
-Use `--candidate`, `--baseline`, `--native` and `--out` for explicit roots. Authorized paired execution can materialize pinned B17 from Git if a baseline directory is omitted. Use `--launcher` for a supplied Lua 5.4 harness launcher. Archived reports and scoped B18 evidence remain in Git. [Development policy](../AGENTS.md) · [Current evidence](STATUS.md)
+`--native-witnesses /path/to/witnesses.json` accepts separate operator-observed evidence with exact `source_sha256` and `harness_sha256` and a `cases` mapping keyed by requirement ID. Each entry supplies `status`, evidence `path`, its `sha256` and an `observation`. Comparative cases also supply `comparison.condition` and two or more distinct `comparison.options` with `route`, `evidence_marker`, `admission` and `observed_effect`. [Current scope](CURRENT_SCOPE_143.json) · [LIVE acceptance](LIVE_TEST_PLAN.md)

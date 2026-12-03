@@ -1,6 +1,6 @@
 # Pending LIVE acceptance
 
-Execute only after explicit user authorization and record the actual tested Git commit, installed bytes, game version and hardware. Keep current engine observations separate from mock, offline and historical results.
+The external reviewer executes this plan after explicit user authorization and records the candidate commit, installed bytes, game version and hardware. Keep current engine observations separate from controlled offline and historical results. The private acceptance ZIP supplies the complete install.
 
 - For Information Overload, record the private assembly with Simple Assets 2.0.1 loading first. Check Polish UI, report UI removal, local Havoc slideshow and map switching, and native image fallback on missing or disabled Simple Assets. Observe ordinary and Mortis scoreboards before the first attack, native waves, death/spectating, final results and durable history across restart. Check reset/restore descriptions, confirmation, command help and empty result against the separate Mortis history using disposable acceptance data. Observe continued settings and filter behavior. [Private assembly](../README.md#private-b18-install-with-simple-assets)
 - Confirm SmartAbilities installs through DMF and records its startup marker. Verify actual standalone LuaJIT constraints and the loader's BOM, filesystem, argument, return and error behavior under their applicable later acceptance.

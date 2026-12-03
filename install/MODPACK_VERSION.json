@@ -52,6 +52,8 @@
     "SmartAbilities",
     "SmartAiming"
   ],
+  "validation_execution_owner": "EXTERNAL",
+  "validation_status": "NOT_ATTEMPTED",
   "active_mods": 52,
   "mod_entries": 54,
   "physical_mod_folders": 55,

@@ -22,9 +22,11 @@
 
 ## Execution authorization
 
-DEVELOPMENT is the default.
-
-FINAL_VALIDATION and RELEASE require separate explicit user authorization.
+DEVELOPMENT is the default. `VALIDATION_EXECUTION_OWNER=EXTERNAL`,
+`VALIDATION_AUTHORIZED_IN_CODEX=NO`, `AUTOMATIC_VALIDATION=DISABLED`,
+`HISTORICAL_BASELINE_REQUIRED=NO`. External execution and RELEASE each require
+separate explicit user authorization. The current-only external entry point is
+`validation/current_acceptance18.py` on a complete private acceptance input.
 
 No older prompt, runner default, checklist, cleanup task, checkpoint or completion criterion implicitly authorizes validation.
 
@@ -35,7 +37,7 @@ No older prompt, runner default, checklist, cleanup task, checkpoint or completi
 - Correct demonstrated runtime and functional defects.
 - Perform authorized cleanup.
 - Inspect actual source diffs and dependencies.
-- Record new acceptance requirements without executing them.
+- Record new acceptance requirements for independent external execution.
 - Save and push incremental implementation checkpoints.
 
 Do not automatically execute harness, smoke, targeted or regression tests, syntax checks, compiler checks, matrices, benchmarks, profiling, determinism, SmartMatchmaking regression, native-proof revalidation, release-gate evaluation, full manifest verification or delivery archive generation.
@@ -46,7 +48,14 @@ BATCH_CHECK is not a mandatory development phase.
 
 Read-only source inspection, focused dependency analysis, Git diff inspection, patch integration and ordinary Git operations remain permitted.
 
-If executable diagnosis is indispensable, record the exact blocker and required authorization. Continue independent implementation.
+If executable diagnosis is indispensable, record the exact observation needed from the external reviewer. Continue independent implementation.
+
+When explicitly authorized, private acceptance input packaging may assemble the
+exact current install, pinned local dependencies, native source and validation
+infrastructure. Compute component/file hashes, manifests, fingerprints and
+archive membership/CRC without executing the packaged code or acceptance
+criteria. Keep acceptance evidence and any restricted dependency private.
+That archive is a development input for validation. It carries no release approval.
 
 Do not use diagnostic wording to bypass validation restrictions.
 
@@ -58,11 +67,15 @@ Use IMPLEMENTATION_BLOCKED only for specifically identified unresolved implement
 
 Never represent unverified checkpoints as tested or approved.
 
-### FINAL_VALIDATION
+### EXTERNAL CURRENT-ONLY VALIDATION
 
-Execute only after explicit user authorization.
+The external reviewer executes this workflow after explicit authorization. Codex prepares the input and receives the evidence.
 
-Freeze the actual candidate and use isolated candidate/direct-parent snapshots with one common final harness.
+Freeze the exact privately assembled candidate. Use its embedded native tree,
+fixtures and case mappings. The external reviewer uses no historical installer,
+old validation ZIP, GitHub access or manual dependency assembly. Preserve the
+historical paired gate as historical accounting. Applicability, absence and native
+provenance require separate evidence. Use `NOT_EVALUATED_NO_BASELINE` for paired-only comparisons.
 
 Required order:
 
@@ -73,11 +86,11 @@ Required order:
 5. Execute runtime, native API, callback and lifecycle acceptance.
 6. Execute applicable memory ownership, cache, queue, scheduling and pressure-protection acceptance.
 7. Execute complete functional acceptance, weapon matrices and combat regression.
-8. Execute 340 direct benchmark measurements and required profiling.
+8. Execute 170 current direct measurements, 20 equal-work measurements and 12 profiling runs.
 9. Execute seven determinism variants.
 10. Execute SmartMatchmaking regression and historical replays.
-11. Verify final identities, manifests, integrity and the nineteen-position release gate.
-12. Generate complete final reports and delivery artifacts.
+11. Verify exact identities, manifests and current-only acceptance accounting.
+12. Return reports and raw exit receipts with evidence outside the candidate.
 
 Lua 5.4 is supplementary, not a substitute for LuaJIT.
 
@@ -89,7 +102,7 @@ Stop dependent acceptance when prerequisites fail.
 
 Preserve actual evidence and return to DEVELOPMENT for corrections.
 
-Another full validation requires explicit authorization.
+Another full external validation requires explicit authorization and a fresh evidence directory for changed bytes. Resume completed exact-candidate checkpoints by verified case, toolchain, exit code and log hashes.
 
 LIVE and long-session memory acceptance remain separate from offline execution.
 

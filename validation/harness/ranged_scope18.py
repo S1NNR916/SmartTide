@@ -72,12 +72,13 @@ def inventory(path):
                 if row["scope"] == "RANGED" and row["resolved"] == "False"]
 
 
-def run(required, root, native, out, jobs, *, repo, native_ref, prior_proofs=None, verify_proofs=True):
+def run(required, root, native, out, jobs, *, repo, native_ref, prior_proofs=None, verify_proofs=True,
+        harness_sha256=None):
     if not required or len(set(required)) != len(required):
         raise ValueError("Empty or duplicate required ranged field")
     (out / "logs").mkdir(parents=True, exist_ok=False)
     cases = {key: execution_case(*key) for key in required}
-    run_meta = metadata(root, identity(), strict=False)
+    run_meta = metadata(root, harness_sha256 or identity(), strict=False)
     proofs = {}
     proof_rows = []
     if verify_proofs:

@@ -1,6 +1,6 @@
 # SmartTide · Smart Family 1.4.3
 
-B18-4 is a development candidate on `smartfamily-143-b18`. The pinned B17 acceptance baseline is `59ef25b6c27cf2a7cad1c232b21328eb749165e7`. The Git commit identifies the current production bytes. B18-4 validation awaits authorization.
+B18 is a development candidate on `smartfamily-143-b18`. The Git commit identifies the tracked code. The private acceptance input records the assembled source, harness, native tree and dependency identities. The independent reviewer uses only the current candidate.
 
 - `install/` contains the production modpack.
 - `validation/` contains the canonical harness, requirement inventory and saved evidence.
@@ -18,4 +18,4 @@ python3 validation/assemble_local18.py \
 
 Use a fresh destination for each assembled checkpoint. The assembly checks the archive SHA-256 `c8187626c421737d30575786220b7e0874fafd7e0052bfdeb91ed6827279dae2`, copies all 40 official files into `mods/SimpleAssets/`, and inserts the load-order entry before `InformationOverload`. The Git source tree has 52 active mods and 55 physical folders including base, DMF and inactive AuspexHelper. The private assembly records its actual active mod, physical folder and Lua counts. Keep the official archive and local assembly private. The tracked checkout uses the native gallery image fallback when Simple Assets is unavailable.
 
-The final runner records paired offline evidence and additional native observations for the exact candidate. Successful final acceptance is required for delivery archives. [Development policy](AGENTS.md) · [Current checkpoint](validation/WORK_STATE.md) · [Offline runner](validation/RUN_OFFLINE.md) · [Evidence status](validation/STATUS.md)
+The private acceptance ZIP already includes Simple Assets, the complete installation, pinned native source and the standalone current-only runner. The external reviewer can use it without GitHub access after downloading the ZIP. [Development policy](AGENTS.md) · [Current checkpoint](validation/WORK_STATE.md) · [External runner](validation/RUN_OFFLINE.md) · [Evidence status](validation/STATUS.md)
