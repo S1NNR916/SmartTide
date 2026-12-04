@@ -504,11 +504,11 @@ function M.install(s)
         if other_urgent(rec, now, e.tti or 0) then return false end
         if not e.stagger_observed then event(e, "BURSTER_RESULT_UNKNOWN", "push-contact-unobserved-escape-still-required") end
         event(e, "BURSTER_ESCAPE_REQUIRED", "push-does-not-neutralize-explosion")
-        local ds = s._dodge_state(ctx)
-        if e.escape_requests > 0 and ds.dodging then
-            event(e, "BURSTER_NATIVE_DODGE_STARTED", "native-movement-component-after-request")
-            return true
+        if mod._sd_dodge_acknowledged18 and mod._sd_dodge_acknowledged18(e.last_dodge_request,now) then
+            event(e, "BURSTER_NATIVE_DODGE_STARTED", "native-dodge-state-for-own-escape-request")
         end
+        local ds = s._dodge_state(ctx)
+        if ds.dodging or ds.sliding then return true end
         if e.escape_requests >= 2 then return false end
         local out = escape(ctx, rec, now)
         local request_rec = rec
@@ -522,9 +522,10 @@ function M.install(s)
             request_rec.tti_seen_t, request_rec.tti_domain = c.gameplay, "gameplay"
             request_rec.timing_source = "native-stagger-end-gameplay"
         end
-        if out and s._request_dodge(ctx, request_rec, request_rec.tti) then
-            if not e.last_dodge_request or e.last_dodge_request ~= mod._dodge_request_t then
-                e.escape_requests = e.escape_requests + 1; e.last_dodge_request = mod._dodge_request_t
+        if out and s._request_dodge(ctx, request_rec, request_rec.tti) and mod._sd_dodge_receipt18 then
+            local sequence=mod._sd_dodge_receipt18.sequence
+            if e.last_dodge_request~=sequence then
+                e.escape_requests = e.escape_requests + 1; e.last_dodge_request = sequence
             end
             event(e, "BURSTER_ESCAPE_REQUESTED", "existing-native-dodge-owner")
             return true

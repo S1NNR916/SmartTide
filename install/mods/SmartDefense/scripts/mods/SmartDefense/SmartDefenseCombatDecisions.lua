@@ -2565,6 +2565,16 @@ parts[6] = function(shared)
         receipt.edge_fixed,receipt.previous_entered=fixed,state.entered_t
     end
 
+    function mod._sd_dodge_acknowledged18(sequence,now)
+        local last=mod._sd_last_dodge18
+        local clock=mod.smart_time
+        return sequence~=nil and last and last.sequence==sequence
+            and now>=last.at and now-last.at<=CFG.DODGE_HARD_REQUEST_TTL
+            and last.epoch==(mod._intent_epoch or 0)
+            and (not clock or last.generation==clock:generation()
+                and last.simulation==clock:simulation_generation())
+    end
+
     function mod._sd_observe_dodge_motion18(now,ctx)
         local receipt=ctx and dodge_receipt_current18(ctx)
         if not receipt or not receipt.edge_fixed then return false end
@@ -2577,6 +2587,8 @@ parts[6] = function(shared)
             or not state or state.state_name~='dodging' or type(state.entered_t)~='number'
             or not (state.entered_t>=receipt.edge_fixed and state.entered_t<math.huge)
             or state.entered_t==receipt.previous_entered then return false end
+        mod._sd_last_dodge18={sequence=receipt.sequence,at=now,epoch=receipt.epoch,
+            generation=receipt.generation,simulation=receipt.simulation}
         mod._sd_settle_dodge_cooldown141(now,true)
         if mod._sd_ragers[mod._dodge_request_name] and mod._dodge_request_unit then
             mod._rager_last_dodge_unit=mod._dodge_request_unit
@@ -2989,7 +3001,9 @@ parts[6] = function(shared)
         mod._dodge_request_t = now
         local clock=mod.smart_time
         local attack=reservation_identity139(rec)
-        mod._sd_dodge_receipt18={unit=ctx.unit,at=now,epoch=mod._intent_epoch or 0,threat=attack,
+        mod._sd_dodge_sequence18=(mod._sd_dodge_sequence18 or 0)+1
+        mod._sd_dodge_receipt18={sequence=mod._sd_dodge_sequence18,unit=ctx.unit,at=now,
+            epoch=mod._intent_epoch or 0,threat=attack,
             generation=clock and clock:generation(),simulation=clock and clock:simulation_generation()}
         mod._dodge_impact_deadline14615 = now + remaining_tti
         mod._dodge_manual_axes14615 = not planned_axes and manual_axes or nil
@@ -3989,14 +4003,17 @@ parts[14] = function(shared)
             end
         end
         if watch.fallback_dodge_requested then
-            -- Do not treat a synthetic dodge REQUEST as a successful movement state.
-            -- Keep trying to hold RMB until native dodge/slide is actually observed.
-            local ds = _dodge_state(ctx)
-            if ds and (ds.dodging or ds.sliding) then
+            if mod._sd_dodge_acknowledged18(watch.fallback_dodge_sequence18,t) then
                 mod._sd_bump("block_native_dodge_confirmed")
                 mod._sg_flight_event("AUTO BLOCK failover dodge native movement ACK")
                 _sd_cancel_watch146(t,'native-dodge-takeover')
                 return true
+            end
+            local pending=mod._sd_dodge_receipt18
+            if not pending or pending.sequence~=watch.fallback_dodge_sequence18
+                or not mod._sd_dodge_request_current18(ctx) then
+                watch.fallback_dodge_requested=false
+                watch.fallback_dodge_sequence18=nil
             end
         end
         local block_state146=mod._sd_native_block_state146(ws,watch)
@@ -4088,10 +4105,11 @@ parts[14] = function(shared)
                     local rec=time_policy and time_policy.block_fallback_choice14615(
                         mod._threat_ranked,watch.rec,t,CFG.BLOCK_ACK_DODGE_TTI)
                     if rec and mod._sd_live_local_attack146(rec,t)
-                        and _request_dodge(ctx,rec,CFG.BLOCK_ACK_DODGE_TTI) then
+                        and _request_dodge(ctx,rec,CFG.BLOCK_ACK_DODGE_TTI) and mod._sd_dodge_receipt18 then
                         mod._sd_bump("block_native_dodge_fallback")
                         mod._sg_flight_event("AUTO BLOCK missing ACK: emergency native dodge requested, native confirmation pending")
                         watch.fallback_dodge_requested = true
+                        watch.fallback_dodge_sequence18=mod._sd_dodge_receipt18.sequence
                         return true
                     end
                 end

@@ -154,7 +154,7 @@ return function(shared)
         mod._auto_block_required=false;mod._auto_block_active=false
         mod._sd_block_watch=nil;mod._pending_block_unit=nil;mod._pending_block_owner18=nil;mod._pending_push=nil
         mod._dodge_request=false;mod._slide_request=false;mod._parry_request=false
-        mod._sd_dodge_receipt18=nil
+        mod._sd_dodge_receipt18,mod._sd_last_dodge18=nil,nil
         mod._auto_push_request=false;mod._ranged_push_request=false;mod._voltaic_request=false
         mod._ranged_push_unit,mod._ranged_push_context25,mod._ranged_push_observation25=nil,nil,nil
         mod._dodge_move_override=nil;mod._dodge_force_move=false
@@ -202,7 +202,7 @@ return function(shared)
         mod._parry_request_t = 0
         mod._parry_next_t = 0
         mod._dodge_request = false
-        mod._sd_dodge_receipt18=nil
+        mod._sd_dodge_receipt18,mod._sd_last_dodge18=nil,nil
         mod._dodge_request_t = 0
         mod._dodge_impact_deadline14615 = nil
         mod._dodge_manual_axes14615 = nil
