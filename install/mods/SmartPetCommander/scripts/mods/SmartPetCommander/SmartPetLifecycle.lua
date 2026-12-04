@@ -261,7 +261,10 @@ return function(shared)
     end
 
     mod.update = function(dt)
-        if _now()==nil then return end -- unavailable shared main clock cannot advance tickets
+        if _now()==nil then
+            mod._reset_decoder_context()
+            return
+        end
     	mod._n_update = (mod._n_update or 0) + 1
     	_think()
     	mod._flame_debug_tick()
@@ -284,6 +287,7 @@ return function(shared)
     mod.on_game_state_changed = function(status, state_name)
     	if state_name == "StateGameplay" then mod._order_reset(); if mod._v45_reset then mod._v45_reset() end end
     	if state_name == "StateGameplay" and status == "enter" then
+            mod._reset_decoder_context()
             mod._pet_damage44=nil
             mod._pet61_in_gameplay=true
             if mod._pet_dps97 then mod._pet_dps97:reset(_main_now()) end
@@ -393,17 +397,7 @@ return function(shared)
     		mod._seen_scan_t = -100
     		mod._seen_scan_cursor = 1
     		mod._skull_state = nil
-    		mod._auto_hack_next_scan_t = -100
-    		mod._auto_hack_last_request_t = -100
-    		mod._auto_hack_pending_until = 0
-    		mod._auto_hack_target = nil
-    		mod._auto_hack_force_target = nil
-    		mod._auto_hack_force_until = 0
-    		mod._auto_hack_force_reason = nil
-    		mod._auto_hack_was_hacking = false
-    		mod._auto_hack_last_announced_target = nil
-    		mod._auto_hack_manual_block_target = nil
-    		mod._auto_hack_manual_block_until = 0
+            mod._reset_decoder_context()
     		mod._panic_latch = false
     		mod._panic_until = 0
     		mod._disabler_scan_t = -100
@@ -472,6 +466,7 @@ return function(shared)
     mod.on_disabled = function()
     	mod._order_reset(); if mod._v45_reset then mod._v45_reset() end
     	mod._auto_hack_log_summary("mod-disabled")
+        mod._reset_decoder_context()
     	mod._auto_doctrine_clear_highlights()
     	_clear_outlines()
     	mod._dog_close = false
@@ -558,6 +553,7 @@ return function(shared)
     	mod._order_reset(); if mod._v45_reset then mod._v45_reset() end
     	-- Quit-game can bypass the normal gameplay-exit callback; keep the objective trace.
     	mod._auto_hack_log_summary("mod-unload")
+        mod._reset_decoder_context()
     	mod._skill_stats_log("mod-unload")
     	mod._auto_doctrine_clear_highlights()
     	_clear_outlines()

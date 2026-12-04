@@ -518,7 +518,6 @@ return function(shared)
     mod._seen_scan_t = -100
     mod._seen_scan_cursor = 1
     mod._skull_state = nil
-    mod._auto_hack_next_scan_t = -100
     mod._auto_hack_last_request_t = -100
     mod._auto_hack_pending_until = 0
     mod._auto_hack_target = nil
@@ -618,6 +617,7 @@ return function(shared)
     -- revokes their ownership before an old hold/order can be reused.
     function _pet_clock_reset_next21(t)
         if mod._order_reset then mod._order_reset() end
+        if mod._reset_decoder_context then mod._reset_decoder_context() end
         if mod._v45_reset then mod._v45_reset() end
         if mod._pet_rescue_reset then mod._pet_rescue_reset() end
         if mod._pet_response73 then mod._pet_response73:reset() end
@@ -627,7 +627,7 @@ return function(shared)
             '_flame_auto_target','_flame_auto_point','_flame_preaim_target','_flame_preaim_point',
             '_heal_wield_t','_heal_wield_last','_heal_aligned_since','_heal_aligned_last',
             '_heal_aligned_ally','_flame_aligned_since','_skill_trace_tx','_skill_orphan_wield_t',
-            '_dodge_move_override','_pet_order_sample','_auto_hack_target','_auto_hack_force_target',
+            '_dodge_move_override','_pet_order_sample',
             '_auto_doctrine_no_need_since','_current_target'}) do mod[key]=nil end
         for _,key in ipairs({'_auto_f_request','_dodge_request','_slide_request','_suppress_hold',
             '_auto_doctrine_owned','_panic_latch'}) do mod[key]=false end
@@ -637,7 +637,7 @@ return function(shared)
             '_auto_f_next_t','_auto_f_lock_until','_auto_doctrine_lock_until',
             '_auto_doctrine_pending_owned_until','_auto_doctrine_stop_retry_until',
             '_dodge_next_t','_dodge_move_until','_slide_next_t','_slide_hold_until',
-            '_auto_hack_pending_until','_auto_hack_force_until','_panic_until',
+            '_panic_until',
             '_last_order_t','_order_key_t','_next_update_t','_next_think_t'}) do mod[key]=0 end
         mod._last_manual_t=t -- retain a conservative manual quiet period
         -- NEXT24: detonation is another Pet-owned main-clock transaction.
@@ -647,7 +647,7 @@ return function(shared)
         mod._threat_ranked={};mod._threat_summary={};mod._threat_last_scan_t=-100
         mod._threat_force_scan=true;mod._auto_f_motion=setmetatable({},{__mode='k'})
         mod._threat_event_hint=setmetatable({},{__mode='k'})
-        mod._seen_scan_t=-100;mod._auto_hack_next_scan_t=-100;mod._flame_scan_t=-100
+        mod._seen_scan_t=-100;mod._flame_scan_t=-100
         mod._disabler_scan_t=-100;mod._dh_scan_t=-100;mod._rescue_scan_t=-100
         if mod._heal_clear_view_restore then mod._heal_clear_view_restore() end
         if mod._flame_clear_view_restore then mod._flame_clear_view_restore() end

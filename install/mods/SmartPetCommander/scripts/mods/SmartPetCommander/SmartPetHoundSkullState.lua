@@ -74,6 +74,7 @@ return function(shared)
 
     function _ctx()
     	local ok, ctx, why = pcall(_ctx_body)
+        mod._sync_decoder_context(ok and ctx or nil)
     	if ok then
     		if ctx then mod._ctx_why=nil else mod._ctx_why=why or "unknown" end
             if mod._pet61_in_gameplay then
@@ -143,6 +144,22 @@ return function(shared)
     local function invalidate_decoder_scan()
         next_scan_time=nil
     end
+    function mod._reset_decoder_context()
+        scan_epoch,scan_owner,last_scan_time=nil,nil,nil
+        invalidate_decoder_scan()
+        mod._auto_hack_last_request_t=-100
+        mod._auto_hack_pending_until,mod._auto_hack_force_until,mod._auto_hack_manual_block_until=0,0,0
+        mod._auto_hack_target,mod._auto_hack_force_target,mod._auto_hack_force_reason=nil,nil,nil
+        mod._auto_hack_last_announced_target,mod._auto_hack_manual_block_target=nil,nil
+        mod._auto_hack_was_hacking=false
+    end
+    function mod._sync_decoder_context(ctx)
+        local owner=ctx and ctx.kind==KIND_SKULL and ctx.unit or nil
+        local epoch=owner and Managers.state and Managers.state.extension or nil
+        if scan_owner==owner and scan_epoch==epoch then return end
+        mod._reset_decoder_context()
+        if epoch then scan_epoch,scan_owner=epoch,owner end
+    end
     if type(mod.hook_require)=="function" and type(mod.hook_safe)=="function" then
         mod:hook_require("scripts/extension_systems/decoder_device/decoder_device_extension",function(D)
             for _,name in ipairs({"enable_unit","place_unit","start_decode","decode_interrupt","finished","hot_join_sync","extensions_ready"}) do
@@ -168,7 +185,9 @@ return function(shared)
     function mod._auto_hack_decoder_valid(unit, decoder_extension, allow_active_minigame)
     	mod._auto_hack_stat_bump("decoder_checked")
     	if not unit or not ALIVE[unit] then return false, "unit-dead" end
-    	if not decoder_extension then return false, "no-decoder-extension" end
+    	if not decoder_extension or ScriptUnit.has_extension(unit, "decoder_device_system") ~= decoder_extension then
+            return false, "no-decoder-extension"
+        end
 
     	local ok_enabled, enabled = pcall(decoder_extension.unit_is_enabled, decoder_extension)
     	local ok_placed, placed = pcall(decoder_extension.is_placed, decoder_extension)
@@ -401,10 +420,7 @@ return function(shared)
     		return false
     	end
 
-        local em=Managers.state and Managers.state.extension
-        if scan_epoch~=em or scan_owner~=ctx.unit or not last_scan_time or now<last_scan_time then
-            scan_epoch,scan_owner=em,ctx.unit;next_scan_time=nil
-        end
+        if last_scan_time and now<last_scan_time then invalidate_decoder_scan() end
         last_scan_time=now
         if not forced and next_scan_time and now<next_scan_time then
             return (mod._auto_hack_pending_until or 0)>now
@@ -413,7 +429,6 @@ return function(shared)
         -- Disabled/unplaced decoders rarely change without a lifecycle event.
         -- Retain a bounded fallback for hot join/engine events not exposed here.
         next_scan_time=now+(target and CFG.AUTO_HACK_SCAN_INTERVAL or 1.0)
-        mod._auto_hack_next_scan_t=next_scan_time
     	if target and mod._auto_hack_last_announced_target ~= target then
     		mod._auto_hack_last_announced_target = target
     		mod:info("Data Interrogator: eligible decoder found (forced=%s)", tostring(forced == true))
@@ -441,7 +456,8 @@ return function(shared)
     -- a second before the player pressed E. Cancel only our own companion-hack SmartTag for
     -- the exact decoder and briefly suppress re-tagging. This never touches a teammate's tag.
     function mod.release_data_interrogator_hack_for_player(target_unit)
-    	if not target_unit then
+    	if not target_unit or not ALIVE[target_unit]
+            or not ScriptUnit.has_extension(target_unit, "decoder_device_system") then
     		return false
     	end
 
@@ -493,7 +509,7 @@ return function(shared)
     		mod._auto_hack_force_until = 0
     		mod._auto_hack_force_reason = nil
     	end
-    	mod._auto_hack_next_scan_t = _now() or -100
+        invalidate_decoder_scan()
     	mod:info("Data Interrogator: player took over decoder; released own Servo-Skull hack tag")
     	return true
     end
@@ -519,7 +535,7 @@ return function(shared)
     	mod._auto_hack_force_target = target_unit
     	mod._auto_hack_force_until = _main_now() + CFG.AUTO_HACK_FORCE_TTL
     	mod._auto_hack_force_reason = reason or "external"
-    	mod._auto_hack_next_scan_t = -100
+        invalidate_decoder_scan()
 
     	local t = _now()
     	if not t then
