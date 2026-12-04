@@ -956,7 +956,11 @@ return function(shared)
     function _inject_fire(self, cache, service, index)
         if not self or not self._player then return end
         local player, unit = shared._direct_local_context()
-        if not player or self._player ~= player then return end
+        if not player then
+            if NativeLifecycle146.drain then NativeLifecycle146:drain_tick(self,cache,service,index) end
+            return
+        end
+        if self._player ~= player then return end
         local puzzle39=type(get_mod)=="function" and get_mod("SmartPuzzleSolver")
         if puzzle39 and puzzle39.owns_input39 and puzzle39.owns_input39(self,service) then return end
 
@@ -1122,7 +1126,8 @@ return function(shared)
             end
             ticket.native_action14615=profile.damage_action_name
             mod._fire_observation = { player_unit=unit, template_name=ticket.template_name, objective=ticket.objective,
-                target_unit=target.unit, target_hp=hp, damage=damage, profile=profile,
+                target_unit=target.unit, target_hp=hp, damage=damage, mode=mod._fire_cycle.observed_mode18(profile.mode),
+                epoch=mod._targeting_context_epoch18 or 0,slot=slot,action_name=profile.damage_action_name,
                 target_distance=target.distance, aim_zone=target.kind == 'weakspot' and 'weakspot' or target.point_group,
                 aim_hit_zone=actual_zone, aim_armor=shot_armor,
                 before=_shot_snapshot(unit), deadline=t + CFG.FIRE_OBSERVE_TIME, ticket=ticket }

@@ -543,8 +543,12 @@ function M.new_lifecycle(shared,cache_value)
     function s:shutdown(exit_game)
         local p=self.pending or self.drain
         self:cancel()
-        local _, unit = shared._direct_local_context()
-        if p and unit == p.unit and not p.released and not exit_game then
+        local unit
+        if p and not p.released and not exit_game then
+            local _, current = shared._direct_local_context()
+            unit = current
+        end
+        if p and unit == p.unit then
             p.abort=nil
             self.drain=p;saved.drain=p
             if type(mod.hook_enable)=='function' then mod:hook_enable('HumanInputHandler','_parse_input') end
@@ -874,15 +878,16 @@ function M.new_lifecycle(shared,cache_value)
             and shared._target_alive(target.unit,false) and shared._fire_alignment then
             local pos,fwd=shared._hook_camera(nil,handler._player,unit)
             if pos and fwd then
-                local yes,aligned=pcall(shared._fire_alignment,target,pos,fwd)
+                local profile=shared._weapon_aim_profile(unit)
+                local yes,aligned=pcall(shared._fire_alignment,target,pos,fwd,profile)
                 geometry=yes and aligned==true
                 if geometry and shared._direct_enemy19 then
-                    local good,hostile=pcall(shared._direct_enemy19,unit,shared._weapon_aim_profile(unit),pos,fwd,'charge')
+                    local good,hostile=pcall(shared._direct_enemy19,unit,profile,pos,fwd,'charge')
                     geometry=good and hostile==target.unit
                 else geometry=false end
                 if geometry and mod._spread57 and shared._safe_setting('smart_spread_gate56',true) then
                     local good,admit=pcall(mod._spread57.allows,mod._spread57,{fresh=true,
-                        player=unit,target=target.unit,profile=shared._weapon_aim_profile(unit),
+                        player=unit,target=target.unit,profile=profile,
                         position=pos,direction=fwd,distance=target.distance,zone=target.hit_zone,
                         now=t,requested=target,force_head=target.force_headshot==true,
                         imminent=shared._dot_fire_decision146 and select(2,shared._dot_fire_decision146(target.unit,target.distance)) or false})

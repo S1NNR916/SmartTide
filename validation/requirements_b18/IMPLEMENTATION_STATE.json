@@ -3,8 +3,8 @@
   "branch": "smartfamily-143-b18",
   "imported_specification": "B18_CONSOLIDATED_V1",
   "audited_checkpoint": "0412-02",
-  "reconciled_head": "20c5f076bc5f2fcddb9697f66707abb3f97da32e",
-  "remote_head": "20c5f076bc5f2fcddb9697f66707abb3f97da32e",
+  "reconciled_head": "ec6e52c5f871b5e43af5d36d8b113799589fc084",
+  "remote_head": "ec6e52c5f871b5e43af5d36d8b113799589fc084",
   "state": "DEVELOPMENT_CANDIDATE",
   "environment": {
     "luajit": "UNAVAILABLE_REPORTED_BY_USER",
@@ -58,9 +58,9 @@
       "push_verified": false,
       "acceptance": "NOT_ATTEMPTED",
       "current_checkpoint": {
-        "source": "SmartStaffController.lua:observe_marker17/_staff_blast_marker17/visible_group; SmartPlasmaController.lua:tick; SmartAimingConfigurationAndContext.lua:_retire_targeting_context",
-        "implemented": "Tie specialized input owners, marker and gas cone/group state to current targeting and current native weapon action. Retire on owner loss, marker finish, reset and equipment transition.",
-        "pending": "Generic typed native shot observations, remaining ranged root lifetimes and ability readbacks."
+        "source": "SmartFireCycle.lua:current_observation; SmartAimingTrackingAndFire.lua:_observe_shot; SmartAimingNativeInput.lua:shutdown; SmartAimingNativeTelemetry.lua:_native_shot_context13",
+        "implemented": "Gate native observers on the current owner, slot and exact registration. Retain mode scalars and reacquire native components only for the observed action generation. Drop lost charge teardown and share callback-local profile.",
+        "pending": "Remaining dependent F/G effect, field and skull observation retirement and source reconciliation."
       },
       "completed_checkpoints": [
         {
@@ -97,6 +97,13 @@
           "source": "SmartAimingRuntimeAndLifecycle.lua:_clear_target_snapshots18/special_value137; SmartProjectileIntercept.lua:_projectile_aim_point; SmartWeaponAdmission.lua:admit",
           "implemented": "Tie geometry, shell value and admission reuse to current owner, action and configuration. Store forecast coordinates as scalars. Clear mode data on owner retirement and equipment transitions.",
           "pending": "Staff position-finder, gas/native-typed observations, ranged observation ownership and remaining ability readbacks."
+        },
+        {
+          "commit": "ec6e52c5f871b5e43af5d36d8b113799589fc084",
+          "push_verified": true,
+          "source": "SmartStaffController.lua:observe_marker17/_staff_blast_marker17/visible_group; SmartPlasmaController.lua:tick; SmartAimingConfigurationAndContext.lua:_retire_targeting_context",
+          "implemented": "Tie specialized input owners, marker and gas cone/group state to current targeting and current native weapon action. Retire on owner loss, marker finish, reset and equipment transition.",
+          "pending": "Generic typed native shot observations, remaining ranged root lifetimes and ability readbacks."
         }
       ]
     },
@@ -1036,7 +1043,7 @@
   "current_work": {
     "batch": "DEV_01",
     "unit": "C02-CONTEXT",
-    "next_step": "Bound generic ranged observation and cleanup to the exact registered native owner before reviewing ability readbacks."
+    "next_step": "Reconcile current F/G effect and resource observation with the existing coordinator and Pet context lifetimes."
   },
   "release_approved": false,
   "bootstrap": {

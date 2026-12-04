@@ -417,6 +417,11 @@ function M.burst_pending(mode,component,current_action,accepted_action)
     if state==nil or state=='shot' then return false end
     return count<maximum
 end
+function M.observed_mode18(mode)
+    if not mode then return nil end
+    return {family=mode.family,cadence=mode.cadence,pellet_action=mode.pellet_action,
+        prediction=mode.prediction,max_shots=mode.max_shots}
+end
 -- Self-chain can be a single native edge or an array. An array is safe
 -- for timing only when EVERY alternative selects the same action and has no
 -- condition/state gate. Mixed branches must be resolved by ActionHandler,
@@ -900,22 +905,40 @@ function M.install(mod,api)
     end
     mod._sync_dot_reports(api.now(),true)
 
-    mod:hook_safe('ActionShoot','_prepare_shooting',function(self)
+    local function current_observation(action)
         local p=mod._fire_observation
-        if self._unit_data_extension and self._unit_data_extension.is_resimulating then return end
-        if not p or self._player_unit~=p.player_unit then return end
+        if not p or action._player_unit~=p.player_unit then return end
+        local _,unit,targeting,world=api.context()
+        if not world or unit~=p.player_unit or action._physics_world~=world
+            or action._smart_targeting_extension~=targeting or p.epoch~=(mod._targeting_context_epoch18 or 0)
+            or mod._fire_observation~=p then return end
+        local weapon=ScriptUnit.has_extension(unit,'weapon_system')
+        local handler=weapon and weapon._action_handler
+        local registered=handler and handler._registered_components
+        local lane=registered and registered.weapon_action
+        if not lane or lane.running_action~=action or lane.component~=action._weapon_action_component
+            or lane.component.template_name~=p.template_name or lane.component.current_action_name~=p.action_name then return end
+        local data=ScriptUnit.has_extension(unit,'unit_data_system')
+        if not data or data~=action._unit_data_extension or data.is_resimulating then return end
+        local inventory=action._inventory_component
+        if not inventory or inventory.wielded_slot~=p.slot then return end
+        return p,lane.component
+    end
+    mod:hook_safe('ActionShoot','_prepare_shooting',function(self)
+        local p,wa=current_observation(self)
+        if not p then return end
         local ok,rate=pcall(self._fire_rate_settings,self)
         local special=self._inventory_slot_component and self._inventory_slot_component.special_active
-        p.live_mode=M.describe(M.effective_action(self._action_settings,special),ok and rate or nil)
-        p.native_action=self._action_component
+        p.live_mode=M.observed_mode18(M.describe(M.effective_action(self._action_settings,special),ok and rate or nil))
+        p.native_context=native_field146(wa,'action_context_id')
+        p.native_start=native_field146(wa,'start_t')
         p.native_action_settings=self._action_settings
     end)
     mod:hook_safe('ActionShootPellets','_process_hits',function(self)
-        local p=mod._fire_observation
-        if self._unit_data_extension and self._unit_data_extension.is_resimulating then return end
-        if not p or p.objective or self._player_unit~=p.player_unit then return end
-        local profile=p.profile
-        if not profile or not profile.mode or not profile.mode.pellet_action then return end
+        local p,wa=current_observation(self)
+        if not p or p.objective or not p.mode or not p.mode.pellet_action
+            or p.native_context==nil or p.native_context~=native_field146(wa,'action_context_id')
+            or p.native_start~=native_field146(wa,'start_t') then return end
         local damage=self._damage_per_unit and self._damage_per_unit[p.target_unit]
         local hits=self._num_hits_per_unit and self._num_hits_per_unit[p.target_unit]
         p.salvo_complete=true;p.salvo_damage=tonumber(damage);p.salvo_hits=tonumber(hits) or 0
@@ -924,7 +947,7 @@ function M.install(mod,api)
         if api.now() >= (mod._v45_next_salvo_log or 0) then
             mod._v45_next_salvo_log=api.now()+2
             mod:info('SMARTFIRE 4.5.45 salvo family=%s pellets_on_target=%d client_damage=%s hp_before=%s server_confirmed=false',
-                tostring(profile.mode.family),p.salvo_hits,tostring(p.salvo_damage),tostring(p.target_hp))
+                tostring(p.mode.family),p.salvo_hits,tostring(p.salvo_damage),tostring(p.target_hp))
         end
     end)
 end

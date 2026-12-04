@@ -332,7 +332,7 @@ return function(shared)
         return player, unit, ext, physics
     end
 
-    function _retire_targeting_context()
+    function _retire_targeting_context(owner_lost)
         local retired = mod._smart_targeting_ext ~= nil
         mod._smart_targeting_ext = nil
         mod._cached_player_unit = nil
@@ -340,6 +340,11 @@ return function(shared)
         mod._frame_enemy_active, mod._frame_objective_active = nil, nil
         if retired then
             mod._targeting_context_epoch18 = (mod._targeting_context_epoch18 or 0) + 1
+            mod._target=nil
+            mod._fire_ticket=nil;mod._fire_observation=nil;mod._fire_release_pending=nil
+            mod._shot_auto_authorization13=nil;mod._zone_shot19=nil
+            if mod._trigger49 then mod._trigger49:cancel('targeting_owner_retired') end
+            if owner_lost and mod._ranged_lifecycle146 then mod._ranged_lifecycle146:shutdown(true) end
             if shared._clear_target_snapshots18 then shared._clear_target_snapshots18() end
             if shared._reset_specialized_fire_owners18 then shared._reset_specialized_fire_owners18() end
         end
@@ -348,7 +353,7 @@ return function(shared)
     local function remember_targeting_context(player, unit, ext)
         if mod._smart_targeting_ext ~= ext or mod._cached_player_unit ~= unit
             or mod._cached_player ~= player then
-            _retire_targeting_context()
+            _retire_targeting_context(true)
             mod._smart_targeting_ext = ext
             mod._cached_player_unit = unit
             mod._cached_player = player
@@ -380,7 +385,7 @@ return function(shared)
 
         local owner, current_unit, registered = registered_targeting_context()
         if not registered then
-            _retire_targeting_context()
+            _retire_targeting_context(true)
             return false
         end
         if registered ~= ext or current_unit ~= unit or owner ~= player then return false end
@@ -392,7 +397,7 @@ return function(shared)
     function _direct_local_context()
         local player, unit, ext, physics = registered_targeting_context()
         if not ext then
-            _retire_targeting_context()
+            _retire_targeting_context(true)
             return
         end
         if mod:is_enabled() then remember_targeting_context(player, unit, ext) end
@@ -406,7 +411,7 @@ return function(shared)
             and player == mod._cached_player then
             return player, unit, ext, physics
         end
-        _retire_targeting_context()
+        _retire_targeting_context(true)
     end
 
 

@@ -75,8 +75,9 @@ return function(shared)
     end
     function mod._native_shot_context13(action,domain,fire_config,actual_charge22)
         if not mod:is_enabled() then return nil end
-        local unit=action._player_unit
-        if not unit or not mod._cached_player or mod._cached_player.player_unit~=unit then return nil end
+        local player,unit,targeting,world=shared._direct_local_context()
+        if not world or action._player_unit~=unit or action._physics_world~=world
+            or action._smart_targeting_extension~=targeting then return nil end
         local t=now()
         local target=mod._target
         local wp=shared._weapon_aim_profile(unit)
@@ -94,7 +95,7 @@ return function(shared)
             safe(FixedFrame.get_latest_fixed_time),action._action_component,
             NativeInput.read_field146(native,'action_context_id'))
         local auto=origin=='auto_trigger' or origin=='auto_legacy' or origin=='auto_charge_native'
-        local pos,fwd=shared._hook_camera(nil,mod._cached_player,unit)
+        local pos,fwd=shared._hook_camera(nil,player,unit)
         local current,zone,dist
         if target and not target.objective and pos and fwd and shared._health_alive(target.unit) then
             -- Match the same current native/manual range used by acquisition.

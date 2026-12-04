@@ -559,6 +559,13 @@ return function(shared)
     function _observe_shot(t, service)
         local pending = mod._fire_observation
         if not pending then return end
+        local _,unit=shared._direct_local_context()
+        local inv=unit and _read_component(unit,'inventory')
+        if unit~=pending.player_unit or pending.epoch~=(mod._targeting_context_epoch18 or 0)
+            or mod._fire_observation~=pending or not inv or inv.wielded_slot~=pending.slot then
+            mod._fire_observation=nil
+            return
+        end
         if not _target_alive(pending.target_unit,pending.objective) then
             _stop_fire_simulation();mod._fire_observation=nil
             _fire_note('target_dead146');return
@@ -582,7 +589,7 @@ return function(shared)
         local shot = type(current.fire_t) == "number" and type(before.fire_t) == "number" and current.fire_t > before.fire_t
         local spent = type(current.ammo_t) == "number" and type(before.ammo_t) == "number" and current.ammo_t > before.ammo_t
         local decreased = type(current.ammo) == "number" and type(before.ammo) == "number" and current.ammo < before.ammo
-        local mode=pending.live_mode or (pending.profile and pending.profile.mode)
+        local mode=pending.live_mode or pending.mode
         if mode and mode.pellet_action and not pending.salvo_complete and t<pending.deadline then
             return -- a salvo may span several fixed frames
         end
@@ -602,7 +609,7 @@ return function(shared)
             if smart_learning and (smart_learning.smart_api and smart_learning.smart_api:learning()) and not pending.objective then
                 (smart_learning.smart_api and smart_learning.smart_api:learning()).aim_shot(pending.target_unit, pending.template_name,
                     pending.target_distance, pending.aim_hit_zone or pending.aim_zone,
-                    pending.aim_armor, pending.profile and pending.profile.mode and pending.profile.mode.family)
+                    pending.aim_armor, pending.mode and pending.mode.family)
             end
             local predicted_lethal = false
             if not pending.objective then
@@ -617,7 +624,9 @@ return function(shared)
             end
             local ok, wt = pcall(WeaponTemplate.current_weapon_template, wa)
             local action = ok and wt and wt.actions and wt.actions[wa.current_action_name]
-            local burst_pending=mod._fire_cycle.burst_pending(mode,pending.native_action,
+            local native_action=pending.native_context~=nil and wa.action_context_id==pending.native_context
+                and wa.start_t==pending.native_start and _read_component(unit,'action_shoot')
+            local burst_pending=mod._fire_cycle.burst_pending(mode,native_action,
                 action,pending.native_action_settings)
             local keep_continuous = not pending.objective and not predicted_lethal
                 and mod._fire_ticket == pending.ticket and _target_alive(pending.target_unit,pending.objective)

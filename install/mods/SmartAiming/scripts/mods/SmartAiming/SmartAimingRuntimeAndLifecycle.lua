@@ -1034,7 +1034,7 @@ return function(shared)
     end)
 
     mod:hook_safe("HumanInputHandler", "_parse_input", _inject_fire)
-    mod._fire_cycle.install(mod,{now=_now,note=_fire_note})
+    mod._fire_cycle.install(mod,{now=_now,note=_fire_note,context=_direct_local_context})
 
     -- Read-only cooperation surface for SmartDefense shotgun-special policy.
     -- It exposes only the already selected live enemy; SmartDefense cannot make SmartAiming
@@ -1273,7 +1273,7 @@ return function(shared)
     end)
 
     mod:hook_safe(CLASS.StateGameplay, "on_enter", function()
-        if mod._ranged_lifecycle146 then mod._ranged_lifecycle146:cancel() end
+        if mod._ranged_lifecycle146 then mod._ranged_lifecycle146:shutdown(true) end
         if mod._semi55 then mod._semi55:reset() end
         if mod._wield_guard85 then mod._wield_guard85:reset() end
         mod._trigger49_stop()
@@ -1286,7 +1286,7 @@ return function(shared)
 
     mod:hook_safe(CLASS.StateGameplay, "on_exit", function()
         shared._clear_target_snapshots18()
-        if mod._ranged_lifecycle146 then mod._ranged_lifecycle146:cancel() end
+        if mod._ranged_lifecycle146 then mod._ranged_lifecycle146:shutdown(true) end
         if mod._wield_guard85 then mod._wield_guard85:reset() end
         if mod._semi55 then mod._semi55:reset() end
         -- Clear HUD evidence at mission exit, preventing a stale dead-state cap.
