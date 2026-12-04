@@ -155,6 +155,7 @@ return function(shared)
         mod._sd_block_watch=nil;mod._pending_block_unit=nil;mod._pending_block_owner18=nil;mod._pending_push=nil
         mod._dodge_request=false;mod._slide_request=false;mod._parry_request=false
         mod._auto_push_request=false;mod._ranged_push_request=false;mod._voltaic_request=false
+        mod._ranged_push_unit,mod._ranged_push_context25,mod._ranged_push_observation25=nil,nil,nil
         mod._dodge_move_override=nil;mod._dodge_force_move=false
         mod._block_hold_until=0;mod._block_rearm_after=0;mod._input_veto_until=0
         mod._dodge_next_t=0;mod._parry_next_t=0;mod._dodge_get_injected_until=0
@@ -300,6 +301,7 @@ return function(shared)
         mod._ranged_push_request_t = 0
         mod._ranged_push_unit = nil
         mod._ranged_push_next_t = 0
+        mod._ranged_push_context25,mod._ranged_push_observation25=nil,nil
         mod._shotgun_special_request = false
         mod._shotgun_special_request_t = 0
         mod._shotgun_special_tx135=nil

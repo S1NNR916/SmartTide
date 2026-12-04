@@ -217,7 +217,7 @@ return function(shared)
             else mod._auto_push_request=false;mod._auto_push_unit=nil end
         end
         if mod._ranged_push_request and mod._ranged_push_unit and owned_live23(mod._ranged_push_unit,now)==false then
-            mod._ranged_push_request=false; mod._ranged_push_unit=nil
+            _cancel_ranged_push25(now,ownership_clock23.ctx)
         end
         -- Do not retain scratchpad/extension references for former owners.
         for owner,memo in pairs(ownership_memo23) do

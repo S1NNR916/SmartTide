@@ -260,8 +260,8 @@ return function(shared)
         end
 
         -- Intelligent Chat/UI Guard: while gameplay input is owned by chat/menu/overlay/focus loss,
-        -- do not become an autopilot. Only preserve a real melee block when Threat Engine proves
-        -- the current hit is blockable and the normal action chain can enter block in time.
+        -- Only arm a real melee block when Threat Engine proves the current hit is blockable
+        -- and the normal action chain can enter block in time. Stop pending ranged offense.
         if mod._sg_ui_guard_active() then
             local chat_melee = mod._summary and mod._summary.melee or nil
             local chat_plan = chat_melee and mod._sd_high_confidence_auto_block(ctx, ws, chat_melee)
@@ -281,7 +281,7 @@ return function(shared)
             mod._dodge_request = false
             mod._slide_request = false
             _clear_auto_push()
-            mod._ranged_push_request = false
+            _cancel_ranged_push25(t,ctx,ws)
             mod._shotgun_special_request = false
             mod._shotgun_special_unit = nil
             mod._shotgun_special_action = nil

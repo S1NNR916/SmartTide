@@ -136,7 +136,11 @@ return function(shared)
             mod._parry_request = false
             mod._dodge_request = false
             mod._slide_request = false
-            mod._ranged_push_request = false
+            if _cancel_ranged_push25 then
+                _cancel_ranged_push25(_now())
+            else
+                mod._ranged_push_request,mod._ranged_push_unit,mod._ranged_push_context25=false,nil,nil
+            end
             mod._auto_push_request = false
             mod._pending_push = nil
             mod._dodge_move_override = nil

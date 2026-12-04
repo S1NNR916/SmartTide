@@ -72,10 +72,22 @@ return function(shared)
         if not ok or settings ~= request.route.start_settings or not lane.component
             or lane.component.start_t ~= ws.action_start_t
             or lane.component.action_context_id~=ws.action_context_id146 then return nil end
-        return request, ext
+        return request, ext, ws
     end
     function mod._ranged_push_owned25(now)
         return ranged_push_owned25(now) ~= nil
+    end
+    local function retire_ranged_push25()
+        mod._ranged_push_request,mod._ranged_push_unit,mod._ranged_push_context25=false,nil,nil
+    end
+    function _cancel_ranged_push25(now,ctx,ws)
+        local owned,_,current=ranged_push_owned25(now,ctx,ws)
+        if not owned then retire_ranged_push25();return nil end
+        -- Releasing this HOLD can execute the native heavy branch. Keep the
+        -- observed owner until native unwield or a competing owner ends it.
+        owned.stage="cancel"
+        owned.native_context25,owned.native_start_t25=current.action_context_id146,current.action_start_t
+        return owned
     end
     function _ranged_push_input_due25(now)
         local request=mod._ranged_push_request and mod._ranged_push_context25
@@ -394,9 +406,12 @@ return function(shared)
 
         -- During Chat/UI Guard, ordinary input has already been neutralized in InputService._get.
         -- A transaction that had already committed to AutoUseHPStimm above is allowed to finish;
-        -- otherwise exactly one SmartGuard behaviour remains legal here: proven melee BLOCK.
+        -- preserve proven melee BLOCK and retain an owned special hold until
+        -- native cancellation is permitted outside the UI guard.
         if mod._sg_ui_guard_active() then
-            mod._ranged_push_request, mod._ranged_push_unit, mod._ranged_push_context25 = false, nil, nil
+            if _cancel_ranged_push25(now,ctx,ws) and lookup.weapon_extra_hold then
+                _cache_set(input_cache,lookup,"weapon_extra_hold",index,true)
+            end
             if ws.melee and mod._auto_block_required then
                 if _cache_set(input_cache, lookup, "action_two_hold", index, true) then
                     _mark_injection("chat-block")
@@ -1085,7 +1100,7 @@ return function(shared)
                 or physical_rmb_pressed or physical_special or physical_special_hold
                 or _cache_get(input_cache, lookup, "grenade_ability_hold", index) == true
                 or _cache_get(input_cache, lookup, "combat_ability_hold", index) == true
-                or (mod._dodge_request and _dodge_request_window14615(now))
+            local dodge_due25=mod._dodge_request and _dodge_request_window14615(now)
             -- NEXT25 CORE-B: the existing writer revalidates the exact request,
             -- current native branch and remaining threat clock. A new physical
             -- intent, weapon change, recovery or resimulation cannot replay it.
@@ -1098,7 +1113,7 @@ return function(shared)
                 and request.stage ~= "cancel"
                 and left and (ranged_push_source_current25(request,ws) or request.stage=="hold"
                     and ranged_push_owned25(now,ctx,ws)~=nil)
-                and not manual_handoff25
+                and not manual_handoff25 and not dodge_due25
             -- Cheap ownership/freshness vetoes precede native calls and rays.
             local timing = valid and _ranged_push_timing(ctx, ws, request)
             valid = valid and timing and request.action == timing.action_name
@@ -1116,38 +1131,35 @@ return function(shared)
                 mod._sd_trace23("NATIVE_DEFENSE_STARTED", rec, "PUSH", "native-special-windup-observed",
                     { core_input = "ACCEPTED" })
             end
-            if valid and lookup[timing.raw_input] then
-                local written = _cache_set(input_cache, lookup, timing.raw_input, index, timing.raw_value)
-                if written then
-                    _mark_injection(timing.release and "ranged-special-release" or
-                        (timing.route and timing.route.kind == "windup" and "ranged-special-hold") or "ranged-push")
-                    if timing.route and timing.route.kind == "windup" and not timing.release then
-                        if request.stage ~= "hold" then
-                            request.stage, request.hold_fixed_t = "hold", timing.fixed_t
-                            request.hold_main_t, request.hold_budget = now, timing.hold_budget
-                            request.hold_written25 = true
-                            mod._sd_trace23("INPUT_ACCEPTED", rec, "PUSH", "native-special-hold-input-accepted")
-                        end
-                        return
+            local written=valid and lookup[timing.raw_input]
+                and _cache_set(input_cache,lookup,timing.raw_input,index,timing.raw_value)
+            if written then
+                _mark_injection(timing.release and "ranged-special-release" or
+                    (timing.route and timing.route.kind == "windup" and "ranged-special-hold") or "ranged-push")
+                if timing.route and timing.route.kind == "windup" and not timing.release then
+                    if request.stage ~= "hold" then
+                        request.stage, request.hold_fixed_t = "hold", timing.fixed_t
+                        request.hold_main_t, request.hold_budget = now, timing.hold_budget
+                        request.hold_written25 = true
+                        mod._sd_trace23("INPUT_ACCEPTED", rec, "PUSH", "native-special-hold-input-accepted")
                     end
-                    local decision25 = mod._sd_trace23("INPUT_ACCEPTED", rec, "PUSH", timing.release and
-                        "native-special-light-release-accepted" or "native-ranged-push-input-accepted")
-                    if rec.family=="burster" and mod._sd_burster_push_input27 then
-                        mod._sd_burster_push_input27(ctx,ws,rec,now,timing)
-                    end
-                    -- The recorder is opt-in; no extra native polling when disabled.
-                    if decision25 then
-                        request.at, request.input_fixed_t, request.unit = now, timing.fixed_t or
-                            (mod._sms.action_timing and mod._sms.action_timing.fixed_time(ws)), rec.unit
-                        request.input_context25,request.input_raw25=ws.action_context_id146,timing.raw_input
-                        if type(request.input_fixed_t) == "number" then mod._ranged_push_observation25 = request end
-                    end
+                    return
                 end
-                mod._ranged_push_request = false
-                mod._ranged_push_unit = nil
-                mod._ranged_push_context25 = nil
+                local decision25 = mod._sd_trace23("INPUT_ACCEPTED", rec, "PUSH", timing.release and
+                    "native-special-light-release-accepted" or "native-ranged-push-input-accepted")
+                if rec.family=="burster" and mod._sd_burster_push_input27 then
+                    mod._sd_burster_push_input27(ctx,ws,rec,now,timing)
+                end
+                -- The recorder is opt-in; no extra native polling when disabled.
+                if decision25 then
+                    request.at, request.input_fixed_t, request.unit = now, timing.fixed_t or
+                        (mod._sms.action_timing and mod._sms.action_timing.fixed_time(ws)), rec.unit
+                    request.input_context25,request.input_raw25=ws.action_context_id146,timing.raw_input
+                    if type(request.input_fixed_t) == "number" then mod._ranged_push_observation25 = request end
+                end
+                retire_ranged_push25()
                 return
-            elseif not valid then
+            else
                 local owned, owned_ext = ranged_push_owned25(now, ctx, ws)
                 local native = owned and mod._sms and mod._sms.action_timing
                 local fixed = native and native.fixed_time(ws)
@@ -1162,39 +1174,44 @@ return function(shared)
                     if request.stage ~= "cancel" then
                         request.stage = "cancel"
                         request.native_start_t25 = ws.action_start_t
+                        request.native_context25 = ws.action_context_id146
                         mod._sd_trace23("UNKNOWN", rec, "PUSH", "own-windup-needs-native-cancel")
                     end
                     local held = _cache_set(input_cache, lookup, "weapon_extra_hold", index, true)
-                    local melee = owned_ext._weapons and owned_ext._weapons.slot_primary
-                    local template = melee and melee.weapon_template
-                    local has_melee = false
-                    for _, keyword in ipairs(template and template.keywords or {}) do
-                        if keyword == "melee" then has_melee = true; break end
+                    -- Automated dodge may cancel the native action. Let its
+                    -- existing movement writer run while the old HOLD settles.
+                    if not dodge_due25 then
+                        local melee = owned_ext._weapons and owned_ext._weapons.slot_primary
+                        local template = melee and melee.weapon_template
+                        local has_melee = false
+                        for _, keyword in ipairs(template and template.keywords or {}) do
+                            if keyword == "melee" then has_melee = true; break end
+                        end
+                        local cancel = ws.template.actions and ws.template.actions.action_unwield
+                        if held and has_melee and cancel and cancel.kind == "unwield" and lookup.wield_1
+                            and (not request.cancel_input_t25 or now - request.cancel_input_t25 >= CFG.RANGED_PUSH_REQUEST_TTL)
+                            and native.native_admission146(ws, ctx, "wield", "action_unwield", fixed, "wield_1") == true
+                            and _cache_set(input_cache, lookup, "wield_1", index, true) then
+                            request.cancel_input_t25 = now
+                            _mark_injection("ranged-special-native-cancel")
+                            mod._sd_trace23("INPUT_ACCEPTED", rec, "PUSH", "native-wield-cancel-requested")
+                        end
+                        return
                     end
-                    local cancel = ws.template.actions and ws.template.actions.action_unwield
-                    if held and has_melee and cancel and cancel.kind == "unwield" and lookup.wield_1
-                        and (not request.cancel_input_t25 or now - request.cancel_input_t25 >= CFG.RANGED_PUSH_REQUEST_TTL)
-                        and native.native_admission146(ws, ctx, "wield", "action_unwield", fixed, "wield_1") == true
-                        and _cache_set(input_cache, lookup, "wield_1", index, true) then
-                        request.cancel_input_t25 = now
-                        _mark_injection("ranged-special-native-cancel")
-                        mod._sd_trace23("INPUT_ACCEPTED", rec, "PUSH", "native-wield-cancel-requested")
+                else
+                    if request and (request.stage == "hold" or request.stage == "cancel") then
+                        -- Manual/Defense/context handoff is not a native cancel ACK.
+                        local observed_cancel = request.stage == "cancel" and request.cancel_input_t25
+                            and ws.action_name == "action_unwield" and ws.template == request.template
+                            and weapon_ext and weapon_ext._action_handler == request.handler
+                        mod._sd_trace23("UNKNOWN", rec, "PUSH", observed_cancel and
+                            "native-unwield-cancel-observed" or "owned-special-handoff-without-cancel-proof")
                     end
-                    return
-                elseif request and (request.stage == "hold" or request.stage == "cancel") then
-                    -- Manual/Defense/context handoff is not a native cancel ACK.
-                    local observed_cancel = request.stage == "cancel" and request.cancel_input_t25
-                        and ws.action_name == "action_unwield" and ws.template == request.template
-                        and weapon_ext and weapon_ext._action_handler == request.handler
-                    mod._sd_trace23("UNKNOWN", rec, "PUSH", observed_cancel and
-                        "native-unwield-cancel-observed" or "owned-special-handoff-without-cancel-proof")
+                    retire_ranged_push25()
                 end
-                mod._ranged_push_request = false
-                mod._ranged_push_unit = nil
-                mod._ranged_push_context25 = nil
             end
         elseif mod._ranged_push_request then
-            mod._ranged_push_request, mod._ranged_push_unit, mod._ranged_push_context25 = false, nil, nil
+            retire_ranged_push25()
         end
 
         -- Real user push intent is defined narrowly: the user themselves physically holds RMB
