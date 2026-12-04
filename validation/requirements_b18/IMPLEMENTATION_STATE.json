@@ -3,8 +3,8 @@
   "branch": "smartfamily-143-b18",
   "imported_specification": "B18_CONSOLIDATED_V1",
   "audited_checkpoint": "0412-02",
-  "reconciled_head": "11084524aaa505c9265db9f2108cbc0cdc9eaf9c",
-  "remote_head": "11084524aaa505c9265db9f2108cbc0cdc9eaf9c",
+  "reconciled_head": "5a43d05d166cc9d43035a074e327c8f1a8096ecc",
+  "remote_head": "5a43d05d166cc9d43035a074e327c8f1a8096ecc",
   "state": "DEVELOPMENT_CANDIDATE",
   "environment": {
     "luajit": "UNAVAILABLE_REPORTED_BY_USER",
@@ -75,7 +75,17 @@
           "implemented": "Sample physical controls before writes, retire on actual Blitz takeover or exact native scope end, carry the admitted aim hold through unrelated physical inputs and restore only through the confirmed old equipment generation.",
           "pending": "Puzzle matching-serial cancellation and P2M3 native special terminal accounting. Reconcile remaining shared Psyker aim paths."
         }
-      ]
+      ],
+      "runtime_followup": {
+        "record_id": "B18-HOTFIX1-LIVE-20261204-150926",
+        "actions": "incidents/P0-B18-CONTEXT-REGRESSION-01/FOLLOWUP_RUNTIME_ACTIONS.md",
+        "evidence": "incidents/P0-B18-CONTEXT-REGRESSION-01/FOLLOWUP_RUNTIME_EVIDENCE.json",
+        "items": [
+          "RUN-1204-ARC-MAUL",
+          "RUN-1204-FG",
+          "RUN-1204-MELEE-ATTRIBUTION"
+        ]
+      }
     },
     "C02-CONTEXT": {
       "state": "IMPLEMENTED_AWAITING_EXTERNAL_VALIDATION",
@@ -182,9 +192,26 @@
           "id": "P0-B18-CONTEXT-REGRESSION-01",
           "record": "incidents/P0-B18-CONTEXT-REGRESSION-01/INCIDENT_RECORD.json",
           "status": "INTEGRATED_IMPLEMENTED_AWAITING_EXTERNAL_VALIDATION",
-          "acceptance": "NOT_ATTEMPTED"
+          "acceptance": "NOT_ATTEMPTED",
+          "commit": "5a43d05d166cc9d43035a074e327c8f1a8096ecc",
+          "push_verified": true
         }
-      ]
+      ],
+      "runtime_followup_disposition": {
+        "RUN-1204-CONTEXT": "Exact eight-file HOTFIX1 is integrated. Preserve the registered targeting owner, captured initialization physics and guarded generations.",
+        "RUN-1204-MELEE-ATTRIBUTION": "Context and targeting-epoch portions are integrated. The independent exact action/contact bridge and witnesses remain with the linked melee and acceptance units.",
+        "RUN-1204-CALLBACKS": "Native shutdown warnings remain historical evidence under group 45. Mod ownership is unproven and no specific production unregistration is supported."
+      },
+      "runtime_followup": {
+        "record_id": "B18-HOTFIX1-LIVE-20261204-150926",
+        "actions": "incidents/P0-B18-CONTEXT-REGRESSION-01/FOLLOWUP_RUNTIME_ACTIONS.md",
+        "evidence": "incidents/P0-B18-CONTEXT-REGRESSION-01/FOLLOWUP_RUNTIME_EVIDENCE.json",
+        "items": [
+          "RUN-1204-CONTEXT",
+          "RUN-1204-MELEE-ATTRIBUTION",
+          "RUN-1204-CALLBACKS"
+        ]
+      }
     },
     "F04-DISCHARGE": {
       "state": "PENDING_LATEST_SOURCE_RECONCILIATION",
@@ -205,7 +232,15 @@
       "source_evidence": [],
       "commit": null,
       "push_verified": false,
-      "acceptance": "NOT_ATTEMPTED"
+      "acceptance": "NOT_ATTEMPTED",
+      "runtime_followup": {
+        "record_id": "B18-HOTFIX1-LIVE-20261204-150926",
+        "actions": "incidents/P0-B18-CONTEXT-REGRESSION-01/FOLLOWUP_RUNTIME_ACTIONS.md",
+        "evidence": "incidents/P0-B18-CONTEXT-REGRESSION-01/FOLLOWUP_RUNTIME_EVIDENCE.json",
+        "items": [
+          "RUN-1204-ARC-MAUL"
+        ]
+      }
     },
     "M01-SHIELD": {
       "state": "PENDING_LATEST_SOURCE_RECONCILIATION",
@@ -254,14 +289,31 @@
       "source_evidence": [],
       "commit": null,
       "push_verified": false,
-      "acceptance": "NOT_ATTEMPTED"
+      "acceptance": "NOT_ATTEMPTED",
+      "runtime_followup": {
+        "record_id": "B18-HOTFIX1-LIVE-20261204-150926",
+        "actions": "incidents/P0-B18-CONTEXT-REGRESSION-01/FOLLOWUP_RUNTIME_ACTIONS.md",
+        "evidence": "incidents/P0-B18-CONTEXT-REGRESSION-01/FOLLOWUP_RUNTIME_EVIDENCE.json",
+        "items": [
+          "RUN-1204-DUAL-PISTOLS"
+        ]
+      }
     },
     "R01-CONTACT": {
       "state": "PENDING_LATEST_SOURCE_RECONCILIATION",
       "source_evidence": [],
       "commit": null,
       "push_verified": false,
-      "acceptance": "NOT_ATTEMPTED"
+      "acceptance": "NOT_ATTEMPTED",
+      "runtime_followup": {
+        "record_id": "B18-HOTFIX1-LIVE-20261204-150926",
+        "actions": "incidents/P0-B18-CONTEXT-REGRESSION-01/FOLLOWUP_RUNTIME_ACTIONS.md",
+        "evidence": "incidents/P0-B18-CONTEXT-REGRESSION-01/FOLLOWUP_RUNTIME_EVIDENCE.json",
+        "items": [
+          "RUN-1204-DUAL-PISTOLS",
+          "RUN-1204-ARC-RIFLE"
+        ]
+      }
     },
     "F02-ASSAIL": {
       "state": "PENDING_LATEST_SOURCE_RECONCILIATION",
@@ -275,7 +327,16 @@
       "source_evidence": [],
       "commit": null,
       "push_verified": false,
-      "acceptance": "NOT_ATTEMPTED"
+      "acceptance": "NOT_ATTEMPTED",
+      "runtime_followup": {
+        "record_id": "B18-HOTFIX1-LIVE-20261204-150926",
+        "actions": "incidents/P0-B18-CONTEXT-REGRESSION-01/FOLLOWUP_RUNTIME_ACTIONS.md",
+        "evidence": "incidents/P0-B18-CONTEXT-REGRESSION-01/FOLLOWUP_RUNTIME_EVIDENCE.json",
+        "items": [
+          "RUN-1204-FG",
+          "RUN-1204-PET"
+        ]
+      }
     },
     "F04-WHISTLE": {
       "state": "PENDING_LATEST_SOURCE_RECONCILIATION",
@@ -289,35 +350,76 @@
       "source_evidence": [],
       "commit": null,
       "push_verified": false,
-      "acceptance": "NOT_ATTEMPTED"
+      "acceptance": "NOT_ATTEMPTED",
+      "runtime_followup": {
+        "record_id": "B18-HOTFIX1-LIVE-20261204-150926",
+        "actions": "incidents/P0-B18-CONTEXT-REGRESSION-01/FOLLOWUP_RUNTIME_ACTIONS.md",
+        "evidence": "incidents/P0-B18-CONTEXT-REGRESSION-01/FOLLOWUP_RUNTIME_EVIDENCE.json",
+        "items": [
+          "RUN-1204-PET"
+        ]
+      }
     },
     "N01-PENANCE": {
       "state": "PENDING_LATEST_SOURCE_RECONCILIATION",
       "source_evidence": [],
       "commit": null,
       "push_verified": false,
-      "acceptance": "NOT_ATTEMPTED"
+      "acceptance": "NOT_ATTEMPTED",
+      "runtime_followup": {
+        "record_id": "B18-HOTFIX1-LIVE-20261204-150926",
+        "actions": "incidents/P0-B18-CONTEXT-REGRESSION-01/FOLLOWUP_RUNTIME_ACTIONS.md",
+        "evidence": "incidents/P0-B18-CONTEXT-REGRESSION-01/FOLLOWUP_RUNTIME_EVIDENCE.json",
+        "items": [
+          "RUN-1204-FG",
+          "RUN-1204-PET"
+        ]
+      }
     },
     "S02-CATALOG-IMPORT": {
       "state": "PENDING_LATEST_SOURCE_RECONCILIATION",
       "source_evidence": [],
       "commit": null,
       "push_verified": false,
-      "acceptance": "NOT_ATTEMPTED"
+      "acceptance": "NOT_ATTEMPTED",
+      "runtime_followup": {
+        "record_id": "B18-HOTFIX1-LIVE-20261204-150926",
+        "actions": "incidents/P0-B18-CONTEXT-REGRESSION-01/FOLLOWUP_RUNTIME_ACTIONS.md",
+        "evidence": "incidents/P0-B18-CONTEXT-REGRESSION-01/FOLLOWUP_RUNTIME_EVIDENCE.json",
+        "items": [
+          "RUN-1204-MEMORY"
+        ]
+      }
     },
     "S02-MATERIAL-CACHE": {
       "state": "PENDING_LATEST_SOURCE_RECONCILIATION",
       "source_evidence": [],
       "commit": null,
       "push_verified": false,
-      "acceptance": "NOT_ATTEMPTED"
+      "acceptance": "NOT_ATTEMPTED",
+      "runtime_followup": {
+        "record_id": "B18-HOTFIX1-LIVE-20261204-150926",
+        "actions": "incidents/P0-B18-CONTEXT-REGRESSION-01/FOLLOWUP_RUNTIME_ACTIONS.md",
+        "evidence": "incidents/P0-B18-CONTEXT-REGRESSION-01/FOLLOWUP_RUNTIME_EVIDENCE.json",
+        "items": [
+          "RUN-1204-MEMORY"
+        ]
+      }
     },
     "S03-BUDGET": {
       "state": "PENDING_LATEST_SOURCE_RECONCILIATION",
       "source_evidence": [],
       "commit": null,
       "push_verified": false,
-      "acceptance": "NOT_ATTEMPTED"
+      "acceptance": "NOT_ATTEMPTED",
+      "runtime_followup": {
+        "record_id": "B18-HOTFIX1-LIVE-20261204-150926",
+        "actions": "incidents/P0-B18-CONTEXT-REGRESSION-01/FOLLOWUP_RUNTIME_ACTIONS.md",
+        "evidence": "incidents/P0-B18-CONTEXT-REGRESSION-01/FOLLOWUP_RUNTIME_EVIDENCE.json",
+        "items": [
+          "RUN-1204-MEMORY"
+        ]
+      }
     },
     "S04-PROD": {
       "state": "PENDING_LATEST_SOURCE_RECONCILIATION",
@@ -352,7 +454,15 @@
       "source_evidence": [],
       "commit": null,
       "push_verified": false,
-      "acceptance": "NOT_ATTEMPTED"
+      "acceptance": "NOT_ATTEMPTED",
+      "runtime_followup": {
+        "record_id": "B18-HOTFIX1-LIVE-20261204-150926",
+        "actions": "incidents/P0-B18-CONTEXT-REGRESSION-01/FOLLOWUP_RUNTIME_ACTIONS.md",
+        "evidence": "incidents/P0-B18-CONTEXT-REGRESSION-01/FOLLOWUP_RUNTIME_EVIDENCE.json",
+        "items": [
+          "RUN-1204-MELEE-ATTRIBUTION"
+        ]
+      }
     },
     "S04-VALID": {
       "state": "PENDING_LATEST_SOURCE_RECONCILIATION",
@@ -373,7 +483,15 @@
       "source_evidence": [],
       "commit": null,
       "push_verified": false,
-      "acceptance": "NOT_ATTEMPTED"
+      "acceptance": "NOT_ATTEMPTED",
+      "runtime_followup": {
+        "record_id": "B18-HOTFIX1-LIVE-20261204-150926",
+        "actions": "incidents/P0-B18-CONTEXT-REGRESSION-01/FOLLOWUP_RUNTIME_ACTIONS.md",
+        "evidence": "incidents/P0-B18-CONTEXT-REGRESSION-01/FOLLOWUP_RUNTIME_EVIDENCE.json",
+        "items": [
+          "RUN-1204-FG"
+        ]
+      }
     },
     "N02-ACCURACY": {
       "state": "PENDING_LATEST_SOURCE_RECONCILIATION",
@@ -407,21 +525,46 @@
       "source_evidence": [],
       "commit": null,
       "push_verified": false,
-      "acceptance": "NOT_ATTEMPTED"
+      "acceptance": "NOT_ATTEMPTED",
+      "runtime_followup": {
+        "record_id": "B18-HOTFIX1-LIVE-20261204-150926",
+        "actions": "incidents/P0-B18-CONTEXT-REGRESSION-01/FOLLOWUP_RUNTIME_ACTIONS.md",
+        "evidence": "incidents/P0-B18-CONTEXT-REGRESSION-01/FOLLOWUP_RUNTIME_EVIDENCE.json",
+        "items": [
+          "RUN-1204-MELEE-ATTRIBUTION"
+        ]
+      }
     },
     "MELEE01-CONTACT-FORECAST": {
       "state": "PENDING_LATEST_SOURCE_RECONCILIATION",
       "source_evidence": [],
       "commit": null,
       "push_verified": false,
-      "acceptance": "NOT_ATTEMPTED"
+      "acceptance": "NOT_ATTEMPTED",
+      "runtime_followup": {
+        "record_id": "B18-HOTFIX1-LIVE-20261204-150926",
+        "actions": "incidents/P0-B18-CONTEXT-REGRESSION-01/FOLLOWUP_RUNTIME_ACTIONS.md",
+        "evidence": "incidents/P0-B18-CONTEXT-REGRESSION-01/FOLLOWUP_RUNTIME_EVIDENCE.json",
+        "items": [
+          "RUN-1204-MELEE-ATTRIBUTION"
+        ]
+      }
     },
     "MELEE01-SNAPSHOT": {
       "state": "PENDING_LATEST_SOURCE_RECONCILIATION",
       "source_evidence": [],
       "commit": null,
       "push_verified": false,
-      "acceptance": "NOT_ATTEMPTED"
+      "acceptance": "NOT_ATTEMPTED",
+      "runtime_followup": {
+        "record_id": "B18-HOTFIX1-LIVE-20261204-150926",
+        "actions": "incidents/P0-B18-CONTEXT-REGRESSION-01/FOLLOWUP_RUNTIME_ACTIONS.md",
+        "evidence": "incidents/P0-B18-CONTEXT-REGRESSION-01/FOLLOWUP_RUNTIME_EVIDENCE.json",
+        "items": [
+          "RUN-1204-ARC-MAUL",
+          "RUN-1204-MELEE-ATTRIBUTION"
+        ]
+      }
     },
     "MELEE01-ORDERED-BRANCH": {
       "state": "PENDING_LATEST_SOURCE_RECONCILIATION",
@@ -505,7 +648,15 @@
       "source_evidence": [],
       "commit": null,
       "push_verified": false,
-      "acceptance": "NOT_ATTEMPTED"
+      "acceptance": "NOT_ATTEMPTED",
+      "runtime_followup": {
+        "record_id": "B18-HOTFIX1-LIVE-20261204-150926",
+        "actions": "incidents/P0-B18-CONTEXT-REGRESSION-01/FOLLOWUP_RUNTIME_ACTIONS.md",
+        "evidence": "incidents/P0-B18-CONTEXT-REGRESSION-01/FOLLOWUP_RUNTIME_EVIDENCE.json",
+        "items": [
+          "RUN-1204-ARC-MAUL"
+        ]
+      }
     },
     "MELEE04-ACCEPTANCE": {
       "state": "PENDING_LATEST_SOURCE_RECONCILIATION",
@@ -519,21 +670,47 @@
       "source_evidence": [],
       "commit": null,
       "push_verified": false,
-      "acceptance": "NOT_ATTEMPTED"
+      "acceptance": "NOT_ATTEMPTED",
+      "runtime_followup": {
+        "record_id": "B18-HOTFIX1-LIVE-20261204-150926",
+        "actions": "incidents/P0-B18-CONTEXT-REGRESSION-01/FOLLOWUP_RUNTIME_ACTIONS.md",
+        "evidence": "incidents/P0-B18-CONTEXT-REGRESSION-01/FOLLOWUP_RUNTIME_EVIDENCE.json",
+        "items": [
+          "RUN-1204-DUAL-PISTOLS",
+          "RUN-1204-ARC-RIFLE"
+        ]
+      }
     },
     "R01-HITSCAN-GEOMETRY": {
       "state": "PENDING_LATEST_SOURCE_RECONCILIATION",
       "source_evidence": [],
       "commit": null,
       "push_verified": false,
-      "acceptance": "NOT_ATTEMPTED"
+      "acceptance": "NOT_ATTEMPTED",
+      "runtime_followup": {
+        "record_id": "B18-HOTFIX1-LIVE-20261204-150926",
+        "actions": "incidents/P0-B18-CONTEXT-REGRESSION-01/FOLLOWUP_RUNTIME_ACTIONS.md",
+        "evidence": "incidents/P0-B18-CONTEXT-REGRESSION-01/FOLLOWUP_RUNTIME_EVIDENCE.json",
+        "items": [
+          "RUN-1204-DUAL-PISTOLS",
+          "RUN-1204-ARC-RIFLE"
+        ]
+      }
     },
     "R01-ARC-VALUE": {
       "state": "PENDING_LATEST_SOURCE_RECONCILIATION",
       "source_evidence": [],
       "commit": null,
       "push_verified": false,
-      "acceptance": "NOT_ATTEMPTED"
+      "acceptance": "NOT_ATTEMPTED",
+      "runtime_followup": {
+        "record_id": "B18-HOTFIX1-LIVE-20261204-150926",
+        "actions": "incidents/P0-B18-CONTEXT-REGRESSION-01/FOLLOWUP_RUNTIME_ACTIONS.md",
+        "evidence": "incidents/P0-B18-CONTEXT-REGRESSION-01/FOLLOWUP_RUNTIME_EVIDENCE.json",
+        "items": [
+          "RUN-1204-ARC-RIFLE"
+        ]
+      }
     },
     "R01-BOLT-VALUE": {
       "state": "PENDING_LATEST_SOURCE_RECONCILIATION",
@@ -582,7 +759,15 @@
       "source_evidence": [],
       "commit": null,
       "push_verified": false,
-      "acceptance": "NOT_ATTEMPTED"
+      "acceptance": "NOT_ATTEMPTED",
+      "runtime_followup": {
+        "record_id": "B18-HOTFIX1-LIVE-20261204-150926",
+        "actions": "incidents/P0-B18-CONTEXT-REGRESSION-01/FOLLOWUP_RUNTIME_ACTIONS.md",
+        "evidence": "incidents/P0-B18-CONTEXT-REGRESSION-01/FOLLOWUP_RUNTIME_EVIDENCE.json",
+        "items": [
+          "RUN-1204-PET"
+        ]
+      }
     },
     "A06-RECEIPTS": {
       "state": "PENDING_LATEST_SOURCE_RECONCILIATION",
@@ -603,14 +788,30 @@
       "source_evidence": [],
       "commit": null,
       "push_verified": false,
-      "acceptance": "NOT_ATTEMPTED"
+      "acceptance": "NOT_ATTEMPTED",
+      "runtime_followup": {
+        "record_id": "B18-HOTFIX1-LIVE-20261204-150926",
+        "actions": "incidents/P0-B18-CONTEXT-REGRESSION-01/FOLLOWUP_RUNTIME_ACTIONS.md",
+        "evidence": "incidents/P0-B18-CONTEXT-REGRESSION-01/FOLLOWUP_RUNTIME_EVIDENCE.json",
+        "items": [
+          "RUN-1204-MEMORY"
+        ]
+      }
     },
     "A09-REPORT-WITNESSES": {
       "state": "PENDING_LATEST_SOURCE_RECONCILIATION",
       "source_evidence": [],
       "commit": null,
       "push_verified": false,
-      "acceptance": "NOT_ATTEMPTED"
+      "acceptance": "NOT_ATTEMPTED",
+      "runtime_followup": {
+        "record_id": "B18-HOTFIX1-LIVE-20261204-150926",
+        "actions": "incidents/P0-B18-CONTEXT-REGRESSION-01/FOLLOWUP_RUNTIME_ACTIONS.md",
+        "evidence": "incidents/P0-B18-CONTEXT-REGRESSION-01/FOLLOWUP_RUNTIME_EVIDENCE.json",
+        "items": [
+          "RUN-1204-MELEE-ATTRIBUTION"
+        ]
+      }
     },
     "A10-FIXTURE-RECONCILE": {
       "state": "PENDING_LATEST_SOURCE_RECONCILIATION",

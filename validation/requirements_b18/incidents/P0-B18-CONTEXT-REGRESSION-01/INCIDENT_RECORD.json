@@ -18,8 +18,8 @@
   "local_hotfix_source_sha256": "5187893194e4b70b155271c11fc9038353393290b5f38751c3c0ad6a1caab0a7",
   "functional_patch_sha256": "56d7f66cf711bc1af57b4b5e291696fb04fc10443cfc19dc1a44455b593fe6c9",
   "runtime_evidence": "RUNTIME_EVIDENCE.json",
-  "actual_merged_commit": null,
-  "actual_remote_push_verified": false,
+  "actual_merged_commit": "5a43d05d166cc9d43035a074e327c8f1a8096ecc",
+  "actual_remote_push_verified": true,
   "formal_executable_acceptance": "NOT_ATTEMPTED",
   "original_runtime_predicate": "UNKNOWN_IN_ORIGINAL_LOG",
   "later_sample": "legacy_physics=different",
@@ -104,5 +104,95 @@
       "after_blob": "5437e717c9cea95195f283c899f699ae78268857"
     }
   ],
-  "historical_recovery_boundary": "The recorded Psykhanium session belongs to the supplied historical HOTFIX1 identity. It neither identifies the exact original rejection nor establishes acceptance for the repository candidate."
+  "historical_recovery_boundary": "The recorded Psykhanium session belongs to the supplied historical HOTFIX1 identity. It neither identifies the exact original rejection nor establishes acceptance for the repository candidate.",
+  "runtime_followup": {
+    "record_id": "B18-HOTFIX1-LIVE-20261204-150926",
+    "summary": "FOLLOWUP_RUNTIME_ACTIONS.md",
+    "evidence": "FOLLOWUP_RUNTIME_EVIDENCE.json",
+    "log_sha256": "05f94de82599ff0106fed507bc4e07229646c5ef1eb9a6a7e4cff3cc4c1cd40d",
+    "historical_observed_scope": "Four normal combat-session summaries including Mortis; separate from formal acceptance.",
+    "raw_log_commit_authorized": false,
+    "disposition": "IMPORTED_HISTORICAL_OBSERVATIONS_CURRENT_ACCEPTANCE_NOT_ATTEMPTED",
+    "affected_units": {
+      "C02-CONTEXT": [
+        "RUN-1204-CONTEXT",
+        "RUN-1204-MELEE-ATTRIBUTION",
+        "RUN-1204-CALLBACKS"
+      ],
+      "M01-POWER": [
+        "RUN-1204-ARC-MAUL"
+      ],
+      "MELEE01-SNAPSHOT": [
+        "RUN-1204-ARC-MAUL",
+        "RUN-1204-MELEE-ATTRIBUTION"
+      ],
+      "MELEE04-SHOUT-PROJECTION": [
+        "RUN-1204-ARC-MAUL"
+      ],
+      "C01-HOLD": [
+        "RUN-1204-ARC-MAUL",
+        "RUN-1204-FG",
+        "RUN-1204-MELEE-ATTRIBUTION"
+      ],
+      "R01-NATIVE-RECEIPT": [
+        "RUN-1204-DUAL-PISTOLS",
+        "RUN-1204-ARC-RIFLE"
+      ],
+      "R01-HITSCAN-GEOMETRY": [
+        "RUN-1204-DUAL-PISTOLS",
+        "RUN-1204-ARC-RIFLE"
+      ],
+      "R01-CHEM": [
+        "RUN-1204-DUAL-PISTOLS"
+      ],
+      "R01-CONTACT": [
+        "RUN-1204-DUAL-PISTOLS",
+        "RUN-1204-ARC-RIFLE"
+      ],
+      "R01-ARC-VALUE": [
+        "RUN-1204-ARC-RIFLE"
+      ],
+      "F03-SETTLE": [
+        "RUN-1204-FG",
+        "RUN-1204-PET"
+      ],
+      "N01-PENANCE": [
+        "RUN-1204-FG",
+        "RUN-1204-PET"
+      ],
+      "F01-ECONOMY": [
+        "RUN-1204-FG"
+      ],
+      "MELEE01-STICKY-ADMISSION": [
+        "RUN-1204-MELEE-ATTRIBUTION"
+      ],
+      "MELEE01-CONTACT-FORECAST": [
+        "RUN-1204-MELEE-ATTRIBUTION"
+      ],
+      "A05-MATRIX": [
+        "RUN-1204-MELEE-ATTRIBUTION"
+      ],
+      "A09-REPORT-WITNESSES": [
+        "RUN-1204-MELEE-ATTRIBUTION"
+      ],
+      "F04-BASE-SKULL": [
+        "RUN-1204-PET"
+      ],
+      "FG01-SKULL-ORDER": [
+        "RUN-1204-PET"
+      ],
+      "S02-CATALOG-IMPORT": [
+        "RUN-1204-MEMORY"
+      ],
+      "S02-MATERIAL-CACHE": [
+        "RUN-1204-MEMORY"
+      ],
+      "S03-BUDGET": [
+        "RUN-1204-MEMORY"
+      ],
+      "A08-PERF": [
+        "RUN-1204-MEMORY"
+      ]
+    }
+  }
 }

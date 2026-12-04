@@ -15,7 +15,14 @@
           46
         ],
         "implementation": "INTEGRATED_IMPLEMENTED_AWAITING_EXTERNAL_VALIDATION",
-        "acceptance": "NOT_ATTEMPTED"
+        "acceptance": "NOT_ATTEMPTED",
+        "runtime_followup": {
+          "record_id": "B18-HOTFIX1-LIVE-20261204-150926",
+          "actions": "requirements_b18/incidents/P0-B18-CONTEXT-REGRESSION-01/FOLLOWUP_RUNTIME_ACTIONS.md",
+          "evidence": "requirements_b18/incidents/P0-B18-CONTEXT-REGRESSION-01/FOLLOWUP_RUNTIME_EVIDENCE.json",
+          "linked_units": 23,
+          "formal_acceptance": "NOT_ATTEMPTED"
+        }
       }
     ],
     "reconciled_starting_head": "f4d835a691fd1af0cab84dc1f881fe127236c8c5",

@@ -1,0 +1,827 @@
+{
+  "schema": "B18_HISTORICAL_RUNTIME_FOLLOWUP_V1",
+  "record_id": "B18-HOTFIX1-LIVE-20261204-150926",
+  "source_marker": "5187893194e4b70b155271c11fc9038353393290b5f38751c3c0ad6a1caab0a7",
+  "hotfix_archive_sha256": "5a4b42cab056d12747b59f69281c944c3146c7d1161bbaab14336b307d345997",
+  "log": {
+    "filename": "console-2026-12-04-15.09.26-454b1285-0835-4426-946f-c88e80782dae.log",
+    "packet_path": "private_evidence/console-2026-12-04-15.09.26-454b1285-0835-4426-946f-c88e80782dae.log",
+    "sha256": "05f94de82599ff0106fed507bc4e07229646c5ef1eb9a6a7e4cff3cc4c1cd40d",
+    "bytes": 3653337,
+    "lines": 20578,
+    "timestamps": "UTC",
+    "start": "15:09:26.237",
+    "last_timestamp": "16:33:37.316",
+    "log_end_present": true,
+    "raw_private_input_not_for_git": true
+  },
+  "user_feedback": {
+    "original_pl": "ju\u017c jest lepiej, ale np arc maul ca\u0142y czas \u0142aduje przy kazdym ataku speciala zamiast zachowa\u0107; dual pistole s\u0142aby range; arc rifle s\u0142aby range; i og\u00f3lnie przeanalizuj szczeg\u00f3\u0142owy log. og\u00f3lnie aim spoko, lepszy jest; i f/g jeszcze nie najlepsze ale chyba tego nie wprowadza\u0142 codex jeszcze",
+    "interpretation": "User reports improved aiming and remaining weapon/ability behavior; not a controlled range or native lifecycle measurement."
+  },
+  "sessions": [
+    {
+      "session": "cm_archives",
+      "melee_identity": "dual_shivs_p1_m1",
+      "ranged_family_or_identity": "autopistol",
+      "summary_lines": {
+        "trigger": 7084,
+        "context": 7094,
+        "capture": 7116,
+        "ray": 7097,
+        "weapon": 6987,
+        "planner": 6978,
+        "damage": 6979
+      },
+      "shot_observed": 1866,
+      "native_melee_starts": 259,
+      "auto_melee_starts": 73,
+      "melee_plans": 961,
+      "local_melee_damage_reports": 169,
+      "matched_auto_reports": 0,
+      "real_auto_melee_samples": 0,
+      "capture_accept": 367907,
+      "direct_ok": 2073158,
+      "physics_mismatch": 0,
+      "world_mismatch": 0,
+      "registration_mismatch": 0,
+      "ext_player_mismatch": 0,
+      "ray_api_error": 0,
+      "legacy_physics": "different"
+    },
+    {
+      "session": "fm_cargo",
+      "melee_identity": "saw_p1_m1",
+      "ranged_family_or_identity": "bolt_pistol",
+      "summary_lines": {
+        "trigger": 11709,
+        "context": 11719,
+        "capture": 11741,
+        "ray": 11722,
+        "weapon": 11605,
+        "planner": 11596,
+        "damage": 11597
+      },
+      "shot_observed": 583,
+      "native_melee_starts": 66,
+      "auto_melee_starts": 17,
+      "melee_plans": 269,
+      "local_melee_damage_reports": 32,
+      "matched_auto_reports": 0,
+      "real_auto_melee_samples": 0,
+      "capture_accept": 372908,
+      "direct_ok": 2191973,
+      "physics_mismatch": 0,
+      "world_mismatch": 0,
+      "registration_mismatch": 0,
+      "ext_player_mismatch": 0,
+      "ray_api_error": 0,
+      "legacy_physics": "different"
+    },
+    {
+      "session": "mortis_session_1",
+      "melee_identity": "crowbar_p1_m1",
+      "ranged_family_or_identity": "dual_stubpistols_p1_m1",
+      "summary_lines": {
+        "trigger": 16510,
+        "context": 16520,
+        "capture": 16542,
+        "ray": 16523,
+        "weapon": 16420,
+        "planner": 16411,
+        "damage": 16412
+      },
+      "shot_observed": 511,
+      "native_melee_starts": 24,
+      "auto_melee_starts": 3,
+      "melee_plans": 55,
+      "local_melee_damage_reports": 8,
+      "matched_auto_reports": 0,
+      "real_auto_melee_samples": 0,
+      "capture_accept": 284523,
+      "direct_ok": 1607963,
+      "physics_mismatch": 0,
+      "world_mismatch": 0,
+      "registration_mismatch": 0,
+      "ext_player_mismatch": 0,
+      "ray_api_error": 0,
+      "legacy_physics": "different"
+    },
+    {
+      "session": "mortis_session_2",
+      "melee_identity": "powermaul_p3_m1",
+      "ranged_family_or_identity": "arc_rifle_p1_m1",
+      "summary_lines": {
+        "trigger": 20426,
+        "context": 20436,
+        "capture": 20457,
+        "ray": 20439,
+        "weapon": 20355,
+        "planner": 20345,
+        "damage": 20346
+      },
+      "shot_observed": 111,
+      "native_melee_starts": 33,
+      "auto_melee_starts": 20,
+      "melee_plans": 207,
+      "local_melee_damage_reports": 25,
+      "matched_auto_reports": 0,
+      "real_auto_melee_samples": 0,
+      "capture_accept": 102974,
+      "direct_ok": 503860,
+      "physics_mismatch": 0,
+      "world_mismatch": 0,
+      "registration_mismatch": 0,
+      "ext_player_mismatch": 0,
+      "ray_api_error": 0,
+      "legacy_physics": "different"
+    }
+  ],
+  "totals_four_combat_exit_summaries": {
+    "shot_observed": 3071,
+    "native_melee_starts": 382,
+    "auto_melee_starts": 113,
+    "melee_plans": 1492,
+    "local_melee_damage_reports": 234,
+    "matched_auto_reports": 0,
+    "real_auto_melee_samples": 0,
+    "capture_accept": 1128312,
+    "direct_ok": 6376954,
+    "physics_mismatch": 0,
+    "world_mismatch": 0,
+    "registration_mismatch": 0,
+    "ext_player_mismatch": 0,
+    "ray_api_error": 0
+  },
+  "fg_controller_outcomes": {
+    "broker_ability_syringe": {
+      "completed": 7,
+      "not_completed": 21,
+      "outcome_lines": [
+        4145,
+        4331,
+        4542,
+        4688,
+        4942,
+        5159,
+        5424,
+        5553,
+        5785,
+        5961,
+        6149,
+        6482,
+        6755,
+        9090,
+        9387,
+        9637,
+        9656,
+        10204,
+        10456,
+        10665,
+        10794,
+        11045,
+        14666,
+        14866,
+        15127,
+        15392,
+        15584,
+        16080
+      ]
+    },
+    "broker_ability_punk_rage": {
+      "completed": 22,
+      "not_completed": 0,
+      "outcome_lines": [
+        4150,
+        4324,
+        4479,
+        4613,
+        4674,
+        4823,
+        4938,
+        5140,
+        5315,
+        5374,
+        5472,
+        5779,
+        5887,
+        6005,
+        6092,
+        6170,
+        6247,
+        6355,
+        6404,
+        6478,
+        6621,
+        6750
+      ]
+    },
+    "broker_flash_grenade_improved": {
+      "completed": 25,
+      "not_completed": 16,
+      "outcome_lines": [
+        4715,
+        4739,
+        4753,
+        4874,
+        4947,
+        4973,
+        5110,
+        5190,
+        5218,
+        6020,
+        6101,
+        6175,
+        6206,
+        6319,
+        6348,
+        9141,
+        9204,
+        9403,
+        9453,
+        9633,
+        9648,
+        9667,
+        9919,
+        10261,
+        10284,
+        10324,
+        10356,
+        10391,
+        10447,
+        10509,
+        10829,
+        10986,
+        14888,
+        15225,
+        15249,
+        15266,
+        15402,
+        15468,
+        15595,
+        15608,
+        15665
+      ]
+    },
+    "broker_ability_focus_improved": {
+      "completed": 30,
+      "not_completed": 0,
+      "outcome_lines": [
+        9042,
+        9152,
+        9370,
+        9537,
+        9677,
+        9847,
+        9995,
+        10129,
+        10214,
+        10349,
+        10461,
+        10581,
+        10730,
+        10872,
+        10960,
+        11071,
+        11292,
+        11405,
+        14553,
+        14754,
+        14905,
+        15003,
+        15139,
+        15312,
+        15412,
+        15576,
+        15741,
+        15950,
+        16070,
+        16196
+      ]
+    },
+    "cryptic_chordclaw": {
+      "completed": 4,
+      "not_completed": 4,
+      "outcome_lines": [
+        19553,
+        19741,
+        19774,
+        19820,
+        19846,
+        19883,
+        20047,
+        20144
+      ]
+    }
+  },
+  "fg_false_reasons": {
+    "item-equip-unconfirmed": 2,
+    "manual-takeover": 34,
+    "preempted": 2,
+    "context-or-build-changed": 1,
+    "transaction-generation-changed24": 1,
+    "claw38-native-aim-preempted": 1
+  },
+  "memory57_samples": [
+    {
+      "line": 1581,
+      "utc": "15:09:45.240",
+      "lua_mib": 167.0,
+      "admission": "OPEN"
+    },
+    {
+      "line": 2121,
+      "utc": "15:10:45.440",
+      "lua_mib": 178.0,
+      "admission": "OPEN"
+    },
+    {
+      "line": 3264,
+      "utc": "15:11:46.111",
+      "lua_mib": 223.8,
+      "admission": "OPEN"
+    },
+    {
+      "line": 7517,
+      "utc": "15:37:33.841",
+      "lua_mib": 255.7,
+      "admission": "OPEN"
+    },
+    {
+      "line": 8378,
+      "utc": "15:38:34.066",
+      "lua_mib": 288.7,
+      "admission": "OPEN"
+    },
+    {
+      "line": 12159,
+      "utc": "16:02:24.750",
+      "lua_mib": 313.1,
+      "admission": "OPEN"
+    },
+    {
+      "line": 13056,
+      "utc": "16:03:24.825",
+      "lua_mib": 435.2,
+      "admission": "OPEN"
+    },
+    {
+      "line": 13404,
+      "utc": "16:04:25.052",
+      "lua_mib": 392.2,
+      "admission": "OPEN"
+    },
+    {
+      "line": 16946,
+      "utc": "16:23:54.305",
+      "lua_mib": 358.7,
+      "admission": "OPEN"
+    },
+    {
+      "line": 18189,
+      "utc": "16:24:54.463",
+      "lua_mib": 439.2,
+      "admission": "OPEN"
+    },
+    {
+      "line": 18342,
+      "utc": "16:25:09.817",
+      "lua_mib": 725.4,
+      "admission": "PAUSED"
+    },
+    {
+      "line": 18585,
+      "utc": "16:26:10.618",
+      "lua_mib": 374.4,
+      "admission": "PAUSED"
+    },
+    {
+      "line": 18756,
+      "utc": "16:27:10.297",
+      "lua_mib": 515.6,
+      "admission": "PAUSED"
+    }
+  ],
+  "full_gc_logged": {
+    "count": 87,
+    "sum_ms": 30621,
+    "max_ms": 506
+  },
+  "source_anchors": {
+    "SmartMeleeArcModeEconomyNext19.lua": {
+      "path": "install/mods/SmartMelee/scripts/mods/SmartMelee/SmartMeleeArcModeEconomyNext19.lua",
+      "sha256": "2ce39a52bf31bcce4c9b6018ff7fbf1d62706f58e96f2f588abcfeec3f4b56f0"
+    },
+    "SmartMeleeSpecialResourcePolicy.lua": {
+      "path": "install/mods/SmartMelee/scripts/mods/SmartMelee/SmartMeleeSpecialResourcePolicy.lua",
+      "sha256": "a07222a7ce7114263716a0ad56f3b12d821cbe92e48dab12baae8dbca8bbc406"
+    },
+    "SmartMeleeAttackExecutor.lua": {
+      "path": "install/mods/SmartMelee/scripts/mods/SmartMelee/SmartMeleeAttackExecutor.lua",
+      "sha256": "9c2ab3061158691863aaca31a8bb6a7b7c971b560bb72691de1c23837ca7555f"
+    },
+    "SmartMeleeChainSearch.lua": {
+      "path": "install/mods/SmartMelee/scripts/mods/SmartMelee/SmartMeleeChainSearch.lua",
+      "sha256": "2d6f6f8b998875526ef82531b857f9ab58b13fd70165954012ff7e84faf882f4"
+    },
+    "SmartMeleeChargeAndExecutionState.lua": {
+      "path": "install/mods/SmartMelee/scripts/mods/SmartMelee/SmartMeleeChargeAndExecutionState.lua",
+      "sha256": "8d6c1488f293cbf9aa116ea13b1e83c7e4c2a825b3452b8577003209c81e6aa0"
+    },
+    "SmartAimingSpread.lua": {
+      "path": "install/mods/SmartAiming/scripts/mods/SmartAiming/SmartAimingSpread.lua",
+      "sha256": "712499e8d4b888a566f17d728c45ea490a6dbd98d3decc0adfb2f0d5f5ca59cc"
+    },
+    "powermaul_p3_m1.lua": {
+      "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/power_mauls/powermaul_p3_m1.lua",
+      "sha256": "3ca1c402f365150697225fa80c61d1b44ba23ab0c687821ee3a0742b8aea0e70"
+    },
+    "weapon_special_hit_charges.lua": {
+      "path": "native_source/Darktide-Source-Code-1.13.4/scripts/extension_systems/weapon/special_classes/weapon_special_hit_charges.lua",
+      "sha256": "229241b9ee797a70517e3d7cafa5a47401361a3ef780bb6e18e3fa8e83a1aec2"
+    },
+    "dual_stubpistols_p1_m1.lua": {
+      "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/dual_stub_pistols/dual_stubpistols_p1_m1.lua",
+      "sha256": "4d60d32e0abe30b766040e4d19abf21cb0caf4c4eb2cade20a152de9068aeef5"
+    },
+    "arc_rifle_p1_m1.lua": {
+      "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/arc_rifle/arc_rifle_p1_m1.lua",
+      "sha256": "6907015f260c587c5a6533f26eca656407edcc3fee6c1124b868591ecba4a688"
+    },
+    "game_mode_survival.lua": {
+      "path": "native_source/Darktide-Source-Code-1.13.4/scripts/managers/game_mode/game_modes/game_mode_survival.lua",
+      "sha256": "af03dce2cee75f0f8497ae407bbf1e5edc22699a042d45596a5f20ecf583d240"
+    },
+    "lobby_view.lua": {
+      "path": "native_source/Darktide-Source-Code-1.13.4/scripts/ui/views/lobby_view/lobby_view.lua",
+      "sha256": "636c6821c0d46109d59b3f293f9c0913a25f31e3956c0fd98a74fc4a81bbefe4"
+    }
+  },
+  "existing_unit_additions": [
+    {
+      "id": "RUN-1204-CONTEXT",
+      "units": [
+        "C02-CONTEXT"
+      ],
+      "status": "HISTORICAL_RECOVERY_CORROBORATED",
+      "evidence_lines": [
+        874,
+        7094,
+        7116,
+        11719,
+        11741,
+        16520,
+        16542,
+        20436,
+        20457
+      ],
+      "required": "Integrate or retain all HOTFIX1 contracts; keep current-owner resolver and diagnostics. Do not reopen unrelated completed context work. Preserve working aim and actual stale-object rejection.",
+      "batches": {
+        "C02-CONTEXT": "DEV_01"
+      }
+    },
+    {
+      "id": "RUN-1204-ARC-MAUL",
+      "units": [
+        "M01-POWER",
+        "MELEE01-SNAPSHOT",
+        "MELEE04-SHOUT-PROJECTION",
+        "C01-HOLD"
+      ],
+      "status": "OBSERVED_STATE_TRANSITION_CAUSE_UNRESOLVED",
+      "evidence_lines": [
+        19763,
+        19855,
+        19858,
+        19890,
+        19915,
+        20219,
+        20222,
+        20344
+      ],
+      "required": "Complete the existing powered-state and action-start snapshot obligations; maintain legal persistent active mode across targets and ordinary attacks; trace actual inactive reason, manual toggle, unwield, prior depletion and synthetic deactivation; use existing quiet economy only when native-source conditions and safe non-combat state justify it. Never fake or replenish native charges.",
+      "batches": {
+        "M01-POWER": "DEV_07",
+        "MELEE01-SNAPSHOT": "DEV_23",
+        "MELEE04-SHOUT-PROJECTION": "DEV_35",
+        "C01-HOLD": "DEV_02"
+      }
+    },
+    {
+      "id": "RUN-1204-DUAL-PISTOLS",
+      "units": [
+        "R01-NATIVE-RECEIPT",
+        "R01-HITSCAN-GEOMETRY",
+        "R01-CHEM",
+        "R01-CONTACT"
+      ],
+      "status": "USER_REPORTED_EFFECTIVE_RANGE_LIMIT_SPREAD_WAIT_CORROBORATED",
+      "evidence_lines": [
+        16510,
+        16528,
+        16529,
+        16531,
+        16532,
+        16533,
+        16534,
+        16535
+      ],
+      "required": "Use actual hip/zoomed/twirl left-right selected configuration, native dispersion/reach and contact obligations. Inspect exact spread admission reason before changing it; retain geometry and safety, no global range/threshold changes or native damage modifications.",
+      "batches": {
+        "R01-NATIVE-RECEIPT": "DEV_17",
+        "R01-HITSCAN-GEOMETRY": "DEV_25",
+        "R01-CHEM": "DEV_26",
+        "R01-CONTACT": "DEV_27"
+      }
+    },
+    {
+      "id": "RUN-1204-ARC-RIFLE",
+      "units": [
+        "R01-NATIVE-RECEIPT",
+        "R01-HITSCAN-GEOMETRY",
+        "R01-CONTACT",
+        "R01-ARC-VALUE"
+      ],
+      "status": "USER_REPORTED_EFFECTIVE_RANGE_LIMIT_CAUSE_UNRESOLVED",
+      "evidence_lines": [
+        20426,
+        20444,
+        20445,
+        20447,
+        20448,
+        20449,
+        20450
+      ],
+      "required": "Resolve current hip/braced profile, native contact geometry, actual range admission and separate chain-value forecasts within existing unit contracts; preserve direct-target and safety behavior. No unsupported extension of native range or invented chain contacts.",
+      "batches": {
+        "R01-NATIVE-RECEIPT": "DEV_17",
+        "R01-HITSCAN-GEOMETRY": "DEV_25",
+        "R01-CONTACT": "DEV_27",
+        "R01-ARC-VALUE": "DEV_41"
+      }
+    },
+    {
+      "id": "RUN-1204-FG",
+      "units": [
+        "C01-HOLD",
+        "F03-SETTLE",
+        "N01-PENANCE",
+        "F01-ECONOMY"
+      ],
+      "status": "CONTROLLER_SETTLEMENT_GAPS_OBSERVED",
+      "evidence_lines": [
+        11646,
+        20377,
+        20389,
+        4145,
+        4150,
+        4324,
+        4331,
+        4479,
+        4542,
+        4613,
+        4674,
+        4688,
+        4715,
+        4739,
+        4753,
+        4823,
+        4874,
+        4938,
+        4942,
+        4947,
+        4973,
+        5110,
+        5140,
+        5159,
+        5190,
+        5218,
+        5315,
+        5374,
+        5424,
+        5472,
+        5553,
+        5779,
+        5785,
+        5887,
+        5961,
+        6005,
+        6020,
+        6092,
+        6101,
+        6149,
+        6170,
+        6175,
+        6206,
+        6247,
+        6319,
+        6348,
+        6355,
+        6404,
+        6478,
+        6482,
+        6621,
+        6750,
+        6755,
+        9042,
+        9090,
+        9141,
+        9152,
+        9204,
+        9370,
+        9387,
+        9403,
+        9453,
+        9537,
+        9633,
+        9637,
+        9648,
+        9656,
+        9667,
+        9677,
+        9847,
+        9919,
+        9995,
+        10129,
+        10204,
+        10214,
+        10261,
+        10284,
+        10324,
+        10349,
+        10356,
+        10391,
+        10447,
+        10456,
+        10461,
+        10509,
+        10581,
+        10665,
+        10730,
+        10794,
+        10829,
+        10872,
+        10960,
+        10986,
+        11045,
+        11071,
+        11292,
+        11405,
+        14553,
+        14666,
+        14754,
+        14866,
+        14888,
+        14905,
+        15003,
+        15127,
+        15139,
+        15225,
+        15249,
+        15266,
+        15312,
+        15392,
+        15402,
+        15412,
+        15468,
+        15576,
+        15584,
+        15595,
+        15608,
+        15665,
+        15741,
+        15950,
+        16070,
+        16080,
+        16196,
+        19553,
+        19741,
+        19774,
+        19820,
+        19846,
+        19883,
+        20047,
+        20144
+      ],
+      "required": "Implement existing exact route-specific native start/effect/payment/terminal and real physical takeover contracts, including syringe, improved flash grenade and Chordclaw. Do not relax legitimate manual or defense priority. Keep regenerative/finite resources distinct. Controller completed is not native effect proof.",
+      "batches": {
+        "C01-HOLD": "DEV_02",
+        "F03-SETTLE": "DEV_19",
+        "N01-PENANCE": "DEV_19",
+        "F01-ECONOMY": "DEV_40"
+      }
+    },
+    {
+      "id": "RUN-1204-MELEE-ATTRIBUTION",
+      "units": [
+        "C01-HOLD",
+        "C02-CONTEXT",
+        "MELEE01-STICKY-ADMISSION",
+        "MELEE01-CONTACT-FORECAST",
+        "MELEE01-SNAPSHOT",
+        "A05-MATRIX",
+        "A09-REPORT-WITNESSES"
+      ],
+      "status": "EXACT_ATTRIBUTION_MISSING_IN_LIVE_SUMMARIES",
+      "evidence_lines": [
+        6978,
+        6979,
+        6981,
+        6982,
+        11596,
+        11597,
+        11599,
+        11600,
+        16411,
+        16412,
+        16414,
+        16415,
+        20345,
+        20346,
+        20348
+      ],
+      "required": "Repair existing exact local contact receipt/correlation path under the shared contracts; preserve parser/owner/epoch/generation and native contact provenance; never convert unmatched reports into auto hits by timing alone. Add field-specific evidence requirements to existing acceptance infrastructure.",
+      "batches": {
+        "C01-HOLD": "DEV_02",
+        "C02-CONTEXT": "DEV_01",
+        "MELEE01-STICKY-ADMISSION": "DEV_05",
+        "MELEE01-CONTACT-FORECAST": "DEV_22",
+        "MELEE01-SNAPSHOT": "DEV_23",
+        "A05-MATRIX": "DEV_51",
+        "A09-REPORT-WITNESSES": "DEV_59"
+      }
+    },
+    {
+      "id": "RUN-1204-PET",
+      "units": [
+        "F04-BASE-SKULL",
+        "FG01-SKULL-ORDER",
+        "F03-SETTLE",
+        "N01-PENANCE"
+      ],
+      "status": "INCOMPLETE_COMMAND_RECEIPTS",
+      "evidence_lines": [
+        20394
+      ],
+      "required": "Apply existing exact delegated command, release, ownership, replacement/late-response and settlement contracts; preserve UNKNOWN when native effect cannot be correlated.",
+      "batches": {
+        "F04-BASE-SKULL": "DEV_15",
+        "FG01-SKULL-ORDER": "DEV_15",
+        "F03-SETTLE": "DEV_19",
+        "N01-PENANCE": "DEV_19"
+      }
+    },
+    {
+      "id": "RUN-1204-MEMORY",
+      "units": [
+        "S02-CATALOG-IMPORT",
+        "S02-MATERIAL-CACHE",
+        "S03-BUDGET",
+        "A08-PERF"
+      ],
+      "status": "HIGH_MEMORY_SAMPLE_AND_GC_STALLS_OBSERVED_OWNER_UNPROVEN",
+      "evidence_lines": [
+        1581,
+        2121,
+        3264,
+        7517,
+        8378,
+        12159,
+        13056,
+        13404,
+        16946,
+        18189,
+        18342,
+        18585,
+        18756,
+        19900
+      ],
+      "required": "Complete known bounded retention/cancellation and shared budget fixes; preserve Memory57 guard, no forced GC or heap-limit increase; retain unproven historical allocation ownership and independent performance evidence boundary.",
+      "batches": {
+        "S02-CATALOG-IMPORT": "DEV_16",
+        "S02-MATERIAL-CACHE": "DEV_20",
+        "S03-BUDGET": "DEV_21",
+        "A08-PERF": "DEV_55"
+      }
+    },
+    {
+      "id": "RUN-1204-CALLBACKS",
+      "units": [
+        "C02-CONTEXT"
+      ],
+      "status": "NATIVE_CALLBACK_WARNINGS_OWNER_NOT_PROVEN",
+      "evidence_lines": [
+        20466,
+        20467,
+        20468,
+        20469
+      ],
+      "required": "Record under original requirement 45. Only inspect current affected lifecycle/hook path where demonstrated; exact event names occur in pinned native sources but are not literal registrations in installed Lua. No blind unregistration of native callbacks, no arbitrary patch to frozen mods, no broad new audit.",
+      "batches": {
+        "C02-CONTEXT": "DEV_01"
+      }
+    }
+  ],
+  "formal_acceptance": "NOT_ATTEMPTED",
+  "identity_boundary": "Runtime marker matches HOTFIX1 archive canonical fingerprint. It is not a fresh byte-by-byte installation attestation or proof of any newer Git checkout. Counts are observed telemetry, not unique actions or formal acceptance. No current remote inspected."
+}

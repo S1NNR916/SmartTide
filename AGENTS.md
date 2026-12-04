@@ -26,6 +26,11 @@
   C01-HOLD ownership. The fresh physics accessor is a diagnostic sample only.
   Keep historical runtime observations tied to their reported candidate;
   exclude private raw logs, incoming ZIPs and patch reference trees from Git.
+  For each unit with a `runtime_followup` entry in `IMPLEMENTATION_STATE.json`,
+  read the linked `FOLLOWUP_RUNTIME_ACTIONS.md` and item IDs in
+  `FOLLOWUP_RUNTIME_EVIDENCE.json` before editing that unit. Treat their
+  source anchors as additive to its canonical contract and reconcile only
+  residual work in previously completed units.
 - Continue the first eligible unfinished batch in `IMPLEMENTATION_BATCHES.json`.
   Follow its dependencies and exact unit contracts, including additive changes.
   Implement coupled interfaces and consumers as one change. Reuse shared
