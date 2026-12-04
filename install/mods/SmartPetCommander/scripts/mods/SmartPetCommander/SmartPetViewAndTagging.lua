@@ -378,26 +378,21 @@ return function(shared)
     		mod._pending_order = nil
     		return out
     	end
+        local t0 = _now()
+        local player, player_unit, targeting, manager, generation = _pet_targeting_context()
     	local pending = mod._pending_order
+        if not t0 or not targeting or not pending then return func(self, action_name) end
     	mod._pending_order = nil
     	mod._pending_stale = 0
-    	if _main_now() > pending.expire_t or not HEALTH_ALIVE[pending.unit] then
-    		local t0 = _now()
-    		if t0 then
-    			_dbg(t0, "pending order dropped (expired or target died before the input poll)")
-    		end
+    	if t0 > pending.expire_t or not HEALTH_ALIVE[pending.unit] then
+            _dbg(t0, "pending order dropped (expired or target died before the input poll)")
     		return func(self, action_name)
     	end
-    	local player = Managers.player:local_player_safe(1)
-    	local player_unit = player and player.player_unit
-    	if not player_unit or not ALIVE[player_unit] then
-    		return func(self, action_name)
-    	end
-    	local sts = Managers.state.extension:system("smart_tag_system")
+    	local sts = manager:system("smart_tag_system")
     	if not sts then
     		return func(self, action_name)
     	end
-    	local td = mod._targeting_ext and mod._targeting_ext._targeting_data
+    	local td = targeting._targeting_data
     	local saved_aim = td and td.unit
     	if td then
     		td.unit = pending.unit
@@ -408,13 +403,18 @@ return function(shared)
     		_autotag_note_automatic_order(pending.unit)
     	end
     	local ok, err = pcall(sts.set_contextual_unit_tag, sts, player_unit, pending.unit, true)
+        local t = _now()
+        local live_player, _, live_targeting, live_manager, live_generation = _pet_targeting_context()
+        if live_player ~= player or live_targeting ~= targeting or live_manager ~= manager then
+            return func(self, action_name)
+        end
+    	if td and live_targeting._targeting_data == td and td.unit == pending.unit then
+    		td.unit = saved_aim
+    	end
+        if not t or live_generation ~= generation then return func(self, action_name) end
     	if not ok and pending.source == "auto" then
     		_autotag_forget_automatic_order(pending.unit)
     	end
-    	if td then
-    		td.unit = saved_aim
-    	end
-    	local t = _now()
     	if ok then
             if pending.source == 'auto' and mod._pet_native_order_sent then
                 local context = _ctx()
@@ -492,6 +492,8 @@ return function(shared)
     end
 
     mod:hook_safe(CLASS.SmartTagSystem, "update", function(self)
+        local _, _, _, manager = _pet_targeting_context()
+        if not manager or manager:system("smart_tag_system") ~= self then return end
     	_think()
     	local debug_on = mod:get("debug_enabled")
     	if not mod._await_confirm and not debug_on then
@@ -527,12 +529,13 @@ return function(shared)
     	return tf and tf.target_unit_1 == ally or false
     end
 
-    function _heal_game_lock(ude, ally)
+    function _heal_game_lock(ude, ally, unit)
     	local ok, locked = pcall(_heal_lock_body, ude, ally)
     	if ok then
     		return locked
     	end
-    	local ext = mod._targeting_ext
+    	local _, current, ext = _pet_targeting_context()
+        if current ~= unit then return false end
     	local td = ext and ext._targeting_data
     	return td and td.unit == ally or false
     end
@@ -681,7 +684,7 @@ return function(shared)
     	-- Priority can pick an ally the game's own targeting cannot lock (through a wall,
     	-- or too far for the reticle). Without this the revive would stall on them forever,
     	-- so after a moment that candidate is parked and the next one gets its turn.
-    	local locked = _heal_game_lock(ude, best)
+    	local locked = _heal_game_lock(ude, best, unit)
     	if best ~= mod._heal_lock_ally then
     		mod._heal_lock_ally = best
     		mod._heal_lock_since = t

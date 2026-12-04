@@ -122,6 +122,7 @@ return function(shared)
     	if not t then
     		return
     	end
+        _pet_targeting_context()
     	if t - mod._last_think_t < 0.1 then
     		return
     	end
@@ -379,10 +380,6 @@ return function(shared)
     	return func(self, tag_id, target_unit, optional_override_tag_name)
     end)
 
-    mod:hook_safe(CLASS.PlayerUnitSmartTargetingExtension, "targeting_data", function(self)
-    	mod._targeting_ext = self
-    end)
-
     function _read_real_input(input_service, action_name)
     	local action_rule = input_service._actions and input_service._actions[action_name]
     	if not action_rule then
@@ -464,7 +461,7 @@ return function(shared)
         local puzzle39=type(get_mod)=="function" and get_mod("SmartPuzzleSolver")
         if puzzle39 and puzzle39.owns_input39 and puzzle39.owns_input39(self,input_service) then return end
         local context = _ctx()
-        if not context or not self._player or self._player.player_unit ~= context.unit then return end
+        if not context or self._player ~= context.player then return end
     	local lookup = self._action_lookup
     	if not lookup then return end
     	local input_now = _main_now()

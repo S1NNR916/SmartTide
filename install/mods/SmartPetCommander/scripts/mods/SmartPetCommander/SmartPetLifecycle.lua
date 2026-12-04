@@ -25,6 +25,8 @@ return function(shared)
     local _think = shared._think
     local mod = shared.mod
     mod:hook_safe("DefaultPlayerOrientation", "pre_update", function(self, main_t, main_dt)
+        local player, _, targeting = _pet_targeting_context()
+        if not player or self._player ~= player or self._smart_targeting_extension ~= targeting then return end
     	mod._flame_restore_view(self)
     	mod._heal_restore_view(self)
     	local launch_on = mod:get("heal_auto_launch")
@@ -285,9 +287,8 @@ return function(shared)
     end
 
     mod.on_game_state_changed = function(status, state_name)
-    	if state_name == "StateGameplay" then mod._order_reset(); if mod._v45_reset then mod._v45_reset() end end
     	if state_name == "StateGameplay" and status == "enter" then
-            mod._reset_decoder_context()
+            _pet_clock_reset_next21(_main_now())
             mod._pet_damage44=nil
             mod._pet61_in_gameplay=true
             if mod._pet_dps97 then mod._pet_dps97:reset(_main_now()) end
@@ -330,7 +331,6 @@ return function(shared)
     		mod._last_manual_t = -1000
     		mod._pending_order = nil
     		mod._await_confirm = nil
-    		mod._targeting_ext = nil
     		mod._known_tags = {}
     		mod._pending_stale = 0
     		mod._launch_heal = nil
@@ -397,7 +397,6 @@ return function(shared)
     		mod._seen_scan_t = -100
     		mod._seen_scan_cursor = 1
     		mod._skull_state = nil
-            mod._reset_decoder_context()
     		mod._panic_latch = false
     		mod._panic_until = 0
     		mod._disabler_scan_t = -100
@@ -460,13 +459,13 @@ return function(shared)
     		mod._last_slow_t = -100
     		mod._last_slow_msg = nil
     		mod._last_hb_t = nil
+            _pet_clock_reset_next21(_main_now())
     	end
     end
 
     mod.on_disabled = function()
-    	mod._order_reset(); if mod._v45_reset then mod._v45_reset() end
     	mod._auto_hack_log_summary("mod-disabled")
-        mod._reset_decoder_context()
+        _pet_clock_reset_next21(_main_now())
     	mod._auto_doctrine_clear_highlights()
     	_clear_outlines()
     	mod._dog_close = false
@@ -550,10 +549,9 @@ return function(shared)
     end
 
     mod.on_unload = function()
-    	mod._order_reset(); if mod._v45_reset then mod._v45_reset() end
     	-- Quit-game can bypass the normal gameplay-exit callback; keep the objective trace.
     	mod._auto_hack_log_summary("mod-unload")
-        mod._reset_decoder_context()
+        _pet_clock_reset_next21(_main_now())
     	mod._skill_stats_log("mod-unload")
     	mod._auto_doctrine_clear_highlights()
     	_clear_outlines()

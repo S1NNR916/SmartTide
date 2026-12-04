@@ -370,7 +370,6 @@ return function(shared)
     mod._last_dbg_msg = nil
     mod._pending_order = nil
     mod._await_confirm = nil
-    mod._targeting_ext = nil
     mod._known_tags = mod._known_tags or {}
     mod._ctx_why = nil
     mod._pending_stale = 0
@@ -615,7 +614,13 @@ return function(shared)
 
     -- NEXT21: all Pet control tickets stay on main, but an epoch change
     -- revokes their ownership before an old hold/order can be reused.
+    local pet_owner_refs = setmetatable({}, {__mode="v"})
+    local pet_has_context = false
+    local pet_context_generation = 0
     function _pet_clock_reset_next21(t)
+        pet_has_context = false
+        pet_context_generation = pet_context_generation + 1
+        pet_owner_refs.targeting, pet_owner_refs.manager, pet_owner_refs.session = nil, nil, nil
         if mod._order_reset then mod._order_reset() end
         if mod._reset_decoder_context then mod._reset_decoder_context() end
         if mod._v45_reset then mod._v45_reset() end
@@ -625,10 +630,12 @@ return function(shared)
             '_det_stage','_det_close_unit','_det_cluster_dog',
             '_heal_auto_stage','_heal_auto_target','_base_skill_auto_stage','_flame_auto_stage',
             '_flame_auto_target','_flame_auto_point','_flame_preaim_target','_flame_preaim_point',
+            '_flame_scan_target','_flame_scan_point','_flame_scan_mode','_flame_scan_cluster','_flame_scan_high',
             '_heal_wield_t','_heal_wield_last','_heal_aligned_since','_heal_aligned_last',
             '_heal_aligned_ally','_flame_aligned_since','_skill_trace_tx','_skill_orphan_wield_t',
             '_dodge_move_override','_pet_order_sample',
-            '_auto_doctrine_no_need_since','_current_target'}) do mod[key]=nil end
+            '_auto_doctrine_no_need_since','_current_target','_manual_target','_heal_lock_ally',
+            '_heal_lock_since'}) do mod[key]=nil end
         for _,key in ipairs({'_auto_f_request','_dodge_request','_slide_request','_suppress_hold',
             '_auto_doctrine_owned','_panic_latch'}) do mod[key]=false end
         for _,key in ipairs({'_heal_auto_hold_until','_heal_auto_next_t','_base_skill_auto_next_t',
@@ -640,6 +647,10 @@ return function(shared)
             '_panic_until',
             '_last_order_t','_order_key_t','_next_update_t','_next_think_t'}) do mod[key]=0 end
         mod._last_manual_t=t -- retain a conservative manual quiet period
+        mod._pending_stale=0
+        mod._known_tags={}
+        mod._autotag_auto_order_tags={}
+        mod._pet_failed_targets=setmetatable({}, {__mode='k'})
         -- NEXT24: detonation is another Pet-owned main-clock transaction.
         -- Revoke its old hold/dwell and cluster cache with the other tickets.
         mod._det_last_t=-100;mod._det_cluster_t=-100
@@ -651,13 +662,43 @@ return function(shared)
         mod._disabler_scan_t=-100;mod._dh_scan_t=-100;mod._rescue_scan_t=-100
         if mod._heal_clear_view_restore then mod._heal_clear_view_restore() end
         if mod._flame_clear_view_restore then mod._flame_clear_view_restore() end
+        if mod._flame_clear_restore_context then mod._flame_clear_restore_context() end
     end
+
+    function _pet_targeting_context()
+        local state=Managers and Managers.state
+        local manager=state and state.extension
+        local session=state and state.game_session
+        local players=Managers and Managers.player
+        local player=players and players:local_player_safe(1)
+        local unit=player and player.player_unit
+        local ext=unit and ALIVE[unit] and ScriptUnit.has_extension(unit,"smart_targeting_system")
+        local wm=Managers and Managers.world
+        local world=wm and wm:has_world("level_world") and wm:world("level_world")
+        if not mod:is_enabled() or not manager or not ext or player.__deleted or player.remote
+            or ext._player~=player or ext._unit~=unit or not world or ext._world~=world
+            or not ext._physics_world or ext._physics_world~=World.physics_world(world) then
+            if pet_has_context then _pet_clock_reset_next21(mod._pet_clock_main_next21 or 0) end
+            return
+        end
+        if pet_has_context and (pet_owner_refs.targeting~=ext or pet_owner_refs.manager~=manager
+            or pet_owner_refs.session~=session) then
+            _pet_clock_reset_next21(mod._pet_clock_main_next21 or 0)
+        end
+        pet_has_context = true
+        pet_owner_refs.targeting, pet_owner_refs.manager, pet_owner_refs.session = ext, manager, session
+        return player,unit,ext,manager,pet_context_generation
+    end
+
     function _time_main()
         local core=type(get_mod)=='function' and get_mod('SmartCombatCore')
         local clock=core and core.smart_time
         local t
-        if clock then t=clock:now('main') else t=Managers.time:time("main") end
-        if type(t)~='number' or t~=t or t<0 or t==math.huge then return nil end
+        if clock then t=clock:now('main') elseif Managers.time then t=Managers.time:time("main") end
+        if type(t)~='number' or t~=t or t<0 or t==math.huge then
+            if pet_has_context then _pet_clock_reset_next21(mod._pet_clock_main_next21 or 0) end
+            return nil
+        end
         local generation=clock and clock:generation() or nil
         local prior=mod._pet_clock_main_next21
         local previous_generation=mod._pet_clock_generation_next21

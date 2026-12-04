@@ -31,13 +31,9 @@ return function(shared)
     end
 
     function _ctx_body()
-    	local player = Managers.player and Managers.player:local_player_safe(1)
-    	if not player then
-    		return nil, "no local player"
-    	end
-    	local unit = player.player_unit
-    	if not unit or not ALIVE[unit] then
-    		return nil, "player unit dead/missing"
+    	local player, unit = _pet_targeting_context()
+    	if not unit then
+    		return nil, "no registered local companion owner"
     	end
     	local profile = player:profile()
     	local arch = profile and profile.archetype and profile.archetype.name

@@ -3,8 +3,8 @@
   "branch": "smartfamily-143-b18",
   "imported_specification": "B18_CONSOLIDATED_V1",
   "audited_checkpoint": "0412-02",
-  "reconciled_head": "f168d93a206d83123a3cc15577ee7a2a2708696b",
-  "remote_head": "f168d93a206d83123a3cc15577ee7a2a2708696b",
+  "reconciled_head": "494bf3eba6faed5d94a47fb21e9e2eede1ae7ba2",
+  "remote_head": "494bf3eba6faed5d94a47fb21e9e2eede1ae7ba2",
   "state": "DEVELOPMENT_CANDIDATE",
   "environment": {
     "luajit": "UNAVAILABLE_REPORTED_BY_USER",
@@ -58,9 +58,9 @@
       "push_verified": false,
       "acceptance": "NOT_ATTEMPTED",
       "current_checkpoint": {
-        "source": "SmartPetHoundSkullState.lua:invalidate_decoder_scan/_reset_decoder_context/_auto_hack_decoder_valid; SmartPetLifecycle.lua:gameplay and mod lifecycle",
-        "implemented": "Reset the private scan deadline and decoder command state on owner, manager, clock and gameplay lifecycle changes. Read the current registered decoder extension.",
-        "pending": "Pet targeting mutation and feedback ownership, bounded geometry and observer retirement, other dependent current-context reads."
+        "source": "SmartPetConfigAndContext.lua:_pet_targeting_context/_pet_clock_reset_next21; SmartPetViewAndTagging.lua:_order_legacy_get",
+        "implemented": "Reacquire current targeting before Pet tag mutation and restoration. Retire queued, force, restoration, feedback, decoder and debug context state; ignore retired responses.",
+        "pending": "Bounded Aiming geometry/observation retirement, Staff marker/gas context and dependent ability observations."
       },
       "completed_checkpoints": [
         {
@@ -76,6 +76,13 @@
           "source": "SmartAimingConfigurationAndContext.lua:_weapon_aim_profile; SmartAimingTriggerAndLedger.lua:_inject_fire/_trigger64_mode/_fire_alignment",
           "implemented": "Sample the current owner and wielded slot; use one fresh profile for fixed input routing and downstream fire alignment. Remove the cross-callback dynamic profile cache.",
           "pending": "Bounded geometry and observation cache retirement, dependent owners and Pet decoder teardown."
+        },
+        {
+          "commit": "494bf3eba6faed5d94a47fb21e9e2eede1ae7ba2",
+          "push_verified": true,
+          "source": "SmartPetHoundSkullState.lua:invalidate_decoder_scan/_reset_decoder_context/_auto_hack_decoder_valid; SmartPetLifecycle.lua:gameplay and mod lifecycle",
+          "implemented": "Reset the private scan deadline and decoder command state on owner, manager, clock and gameplay lifecycle changes. Read the current registered decoder extension.",
+          "pending": "Pet targeting mutation and feedback ownership, bounded geometry and observer retirement, other dependent current-context reads."
         }
       ]
     },
@@ -1015,7 +1022,7 @@
   "current_work": {
     "batch": "DEV_01",
     "unit": "C02-CONTEXT",
-    "next_step": "Acquire Pet targeting per callback and retire pending orders, feedback and restoration with the Pet owner."
+    "next_step": "Retire mode geometry and specialized Aiming observers with exact live owner and equipment identity."
   },
   "release_approved": false,
   "bootstrap": {
