@@ -584,7 +584,8 @@ return function(shared)
             and timing21.fixed_since21(ws,ctx.runtime_special_active_start_t,now,ws.clock_generation) or nil
         local tweak=ws.template.weapon_special_tweak_data
         local duration=tweak and tweak.active_duration
-        if ctx.special_contact_activations and type(duration)=="number" and duration>0 and duration<math.huge
+        if (ctx.special_contact_activations or contact_class=="WeaponSpecialBlockCharges" and runtime_special_active)
+            and type(duration)=="number" and duration>0 and duration<math.huge
             and type(ctx.runtime_special_active_age21)=="number" then
             ctx.special_contact_expiry=math.max(0,duration-ctx.runtime_special_active_age21)
             if contact_class=="WeaponSpecialDeactivateAfterNumActivations" then
@@ -606,14 +607,14 @@ return function(shared)
         local transonic = mod._sms.is_transonic_mode_template(ctx)
         -- Transonic stance is not inventory special_active. Its actual L/H action graph is the state.
         local scoring_special_active = not transonic and runtime_special_active
-        local special_state = mod._sms.runtime_special_state(ws,runtime_special_active)
+        local special_state = mod._sms.runtime_special_state(ws,true)
         ctx.special_charges = special_state.charges
         ctx.special_max_charges = special_state.max_charges
         ctx.special_charge_required = special_state.required
         ctx.special_charge_gated = special_state.charge_gated
         ctx.special_ready = special_state.ready
+        ctx.powered_resource146=special_state.resource
         if runtime_special_active then
-            ctx.powered_resource146=special_state.resource
             ctx.powered_resource_unknown146=mod._sms.is_arc_maul_template(ctx) and not special_state.resource
         end
         if mod._sms.is_crusher135 and mod._sms.is_crusher135(ws) then

@@ -1258,9 +1258,16 @@ return function(shared)
                         -- repay the entire activation + native parser hold cost.
                         -- This is a planning estimate, NOT runtime admission.
                         local preparation=0
+                        local resource=ctx.powered_resource146
+                        local balance=resource and resource.balance
                         for j=1,#path do
                             local part=path[j]
                             local source_action=actions[part.from]
+                            if resource and resource.class=="WeaponSpecialBlockCharges" then
+                                balance=mod._sms.project_special_balance146(resource,balance,actions[part.to],
+                                    ctx.runtime_special_active)
+                                if balance==nil then break end
+                            end
                             local from_window=type(part.native_link)=='table'
                                 and mod._sms.action_timing
                                 and mod._sms.action_timing.chain_time
@@ -1277,7 +1284,8 @@ return function(shared)
                         -- A slow special is not worth losing a safe one-shot
                         -- Light. Penalize risk before the first hit; keep
                         -- offense out of emergency-defense windows.
-                        if cost<math.max(.1,(tonumber(ctx.imminent_tti) or 9)-.3) then
+                        if (not resource or balance~=nil)
+                            and cost<math.max(.1,(tonumber(ctx.imminent_tti) or 9)-.3) then
                             local adjusted=value/(1+cost)
                             if adjusted>math.max(0,nvalue)*1.10+0.5 and adjusted>score then
                                 best={path=path,goal=name,action=action,

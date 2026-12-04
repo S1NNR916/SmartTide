@@ -4,14 +4,15 @@ return function(shared)
     local _ENV = shared
     if setfenv then setfenv(1, shared) end
     function mod._sms.project_special_balance146(resource,balance,action,powered)
-        if not powered or resource.class~="WeaponSpecialHitCharges" then return balance end
-        -- Engine expands only a positively forecast contact. Arc Maul charges
-        -- a qualifying sweep once, while the powered shout has its own cost.
+        -- Native shout spends at dispatch. A shield block can replenish the
+        -- actual slot, but no predicted block or passive tick buys an input.
         local debit=0
-        if action.kind=="sweep" then
+        if action.kind=="sweep" and powered and resource.sweep_debit then
             debit=resource.sweep_debit
         elseif action.kind=="weapon_shout" then
-            debit=resource.shout_debit+(action.ignore_activation_charges and 0 or resource.activation_debit)
+            local activation=action.ignore_activation_charges and 0 or resource.activation_debit
+            if resource.class=="WeaponSpecialBlockCharges" and balance<activation then return end
+            debit=activation+(powered and resource.shout_debit or 0)
         end
         return math.max(0,balance-debit)
     end

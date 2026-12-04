@@ -256,15 +256,21 @@ return function(shared)
             ready = required < math.huge and charges ~= nil and charges < math.huge and charges >= required
         end
         local resource
-        if project and template and template.name=="powermaul_p3_m1" and template.weapon_special_class=="WeaponSpecialHitCharges"
-            and charge_gated and charges and charges>=0 and max_charges and charges<=max_charges then
-            local sweep=tweak.num_charges_to_consume_on_sweep
-            local shout=tweak.num_charges_to_consume_on_special_active_shout
-            if type(sweep)=="number" and sweep>0 and sweep<math.huge
-                and type(shout)=="number" and shout>=0 and shout<math.huge then
-                resource={class=template.weapon_special_class,balance=charges,minimum=sweep,
-                    sweep_debit=sweep,shout_debit=shout,
-                    activation_debit=tweak.num_charges_to_consume_on_activation or 0}
+        if project and template and slot and charge_gated and charges and charges>=0
+            and max_charges and max_charges<math.huge and charges<=max_charges then
+            local class=template.weapon_special_class
+            if class=="WeaponSpecialHitCharges" and template.name=="powermaul_p3_m1" and slot.special_active==true then
+                local sweep=tweak.num_charges_to_consume_on_sweep
+                local shout=tweak.num_charges_to_consume_on_special_active_shout
+                if type(sweep)=="number" and sweep>0 and sweep<math.huge
+                    and type(shout)=="number" and shout>=0 and shout<math.huge then
+                    resource={class=class,balance=charges,active_minimum=sweep,
+                        sweep_debit=sweep,shout_debit=shout,
+                        activation_debit=tweak.num_charges_to_consume_on_activation or 0}
+                end
+            elseif class=="WeaponSpecialBlockCharges" and required<math.huge
+                and (template.name=="powermaul_shield_p1_m1" or template.name=="powermaul_shield_p1_m2") then
+                resource={class=class,balance=charges,activation_debit=required}
             end
         end
         return {
