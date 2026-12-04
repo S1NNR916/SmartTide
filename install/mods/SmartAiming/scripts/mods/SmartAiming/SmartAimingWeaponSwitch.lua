@@ -1,6 +1,6 @@
 -- HOTFIX85: physical/native weapon selection always beats every synthetic trigger.
--- Read ONLY HumanInputHandler's already-parsed wield cache. Never query/consume
--- ephemeral InputService actions and NEVER rewrite a wield action or physical LMB.
+-- Physical selection comes from the parsed wield cache. Ongoing transitions
+-- come from the local native action. Neither path writes wield or physical LMB.
 local M = {}
 local INPUTS = {
     'quick_wield', 'wield_scroll_down', 'wield_scroll_up',
@@ -15,6 +15,12 @@ local function native_pressed(cache, lookup, index, name)
     local values = i and cache and cache[i]
     return values ~= nil and values[index] == true
 end
+local function native_transition(action)
+    if not action or not action.slot_name or action.slot_name=='none'
+        or type(action.action_context_id)~='number' then return false end
+    local name=action.current_action_name
+    return name=='action_wield' or name=='action_unwield' or name=='action_unwield_to_previous'
+end
 function M.new()
     local s = {
         unit=nil, pending=false, from_slot=nil, until_t=0, deadline=0,
@@ -27,7 +33,8 @@ function M.new()
         self.physical_name=nil
         self.handoff_slot=nil;self.native_wield=false
     end
-    function s:active(t, unit)
+    function s:active(t, unit, action)
+        if unit and native_transition(action) then return true end
         if type(t)~='number' or unit~=self.unit then return false end
         return ((self.physical_name~=nil or self.native_wield) and self.last_t~=nil and t>=self.last_t
             and t-self.last_t<0.10) or (self.pending and t<self.deadline) or t<self.until_t
@@ -70,15 +77,16 @@ function M.new()
             self.pending=false
             self.expired=self.expired+1
         end
+        local wielding=native_transition(weapon_action)
+        local native_started=wielding and not self.native_wield
+            and not self.pending and not self.handoff_slot and not name and t>=self.until_t
         if self.handoff_slot then
-            local wielding=slot==self.handoff_slot and weapon_action
-                and weapon_action.slot_name==slot and weapon_action.current_action_name=='action_wield'
             if not wielding and (self.native_wield or slot~=self.handoff_slot or t>=self.until_t) then
                 self.handoff_slot=nil
             end
-            self.native_wield=wielding==true
         end
-        return self:active(t,unit),name,fresh_edge
+        self.native_wield=wielding
+        return self:active(t,unit),name,fresh_edge,native_started
     end
     return s
 end

@@ -928,7 +928,7 @@ return function(shared)
         local inv=_read_component(unit,'inventory')
         local slot=inv and inv.wielded_slot
         local wa=_read_component(unit,'weapon_action')
-        local blocked,_,fresh=guard:observe(cache,self._action_lookup,index,unit,slot,_now(),wa)
+        local blocked,physical,fresh,native_started=guard:observe(cache,self._action_lookup,index,unit,slot,_now(),wa)
         if not blocked then return false end
 
         -- Cancel ALL synthetic trigger owners before the native parser receives
@@ -937,7 +937,7 @@ return function(shared)
         if trigger then trigger:cancel('manual_weapon_switch85') end
         if NativeLifecycle146 then
             NativeLifecycle146:drop_drain_for_manual_wield()
-            NativeLifecycle146:manual_handoff(self,cache,service,index)
+            if physical then NativeLifecycle146:manual_handoff(self,cache,service,index) end
             NativeLifecycle146:cancel()
         end
         mod._fire_ticket=nil
@@ -948,10 +948,10 @@ return function(shared)
         -- Physical wield already owns this fresh cache. NativeLifecycle may
         -- retain an exact charge hold for its admitted wield chain above.
         -- A pending ticket alone cannot authorize an LMB release here.
-        if fresh then
+        if fresh or native_started then
             staff69:manual_weapon_switch()
             plasma114:manual_weapon_switch()
-            _fire_note('manual_weapon_switch85')
+            _fire_note(fresh and 'manual_weapon_switch85' or 'native_weapon_switch')
         end
         return true
     end

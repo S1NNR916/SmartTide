@@ -503,10 +503,10 @@ return function(shared)
             stats.reject_no_unit = stats.reject_no_unit + 1
             _suspend_aim(o); return
         end
-        -- The input hook observes the physical edge and its native slot
-        -- readback. Orientation must yield on that same equipment handoff.
+        -- Yield to physical selection and native equipment changes observed
+        -- between fixed input callbacks, including post-ability return.
         local wield_guard=mod._wield_guard85
-        if wield_guard and wield_guard:active(t,unit) then
+        if wield_guard and wield_guard:active(t,unit,_read_component(unit,'weapon_action')) then
             if not mod._aim_wield_paused18 then
                 mod._aim_wield_paused18=true
                 mod._rear360_resume_identity146=nil
