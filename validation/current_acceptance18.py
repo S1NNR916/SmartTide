@@ -460,11 +460,12 @@ def report(out,v,cases,identity,scope):
             status='NOT_VERIFIED';raw='';evidence='';reason='No authenticated current proof or mapped execution';suite='';scenario=''
             if cur:
                 suite,scenario=case;raw=cur['status'];status=raw if raw!='NOT_APPLICABLE' else 'NOT_VERIFIED';evidence='direct/'+cur['stdout'];reason='Existing field-to-fixture mapping; fresh controlled result, not live proof'
-                if x['requires_native_absence_proof']=='yes':status='NOT_VERIFIED';reason='Native absence requires authenticated proof'
             elif case:status='NOT_ATTEMPTED';suite,scenario=case;reason='Mapped direct case not yet executed'
-            if r and (not cur or status!='PASS'):
+            if not cur and r and (not case or (r['suite'], r['scenario_id']) == case):
                 suite,scenario=r['suite'],r['scenario_id'];raw=r['raw_status'];status=r['status'];evidence='ranged/'+r['evidence'] if r['evidence'] else '';reason=r['detail']
                 if status=='NOT_APPLICABLE':status='NOT_VERIFIED'
+            if x['requires_native_absence_proof']=='yes' and status not in ('FAIL','ERROR'):
+                status='NOT_VERIFIED';reason='Native absence requires authenticated proof'
             rr.append(dict(template=key[0],matrix_field=key[1],suite=suite,scenario_id=scenario,status=status,raw_status=raw,evidence=evidence,reason=reason))
         write_rows(out/f'CURRENT_{name}_MATRIX.csv',rr);matrices[name]=dict(collections.Counter(r['status'] for r in rr))
     # Extract actual exact native-shot markers. Historical 2286 rows remain a reference, never fresh evidence.

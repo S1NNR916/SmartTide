@@ -108,6 +108,9 @@ Stop dependent acceptance when prerequisites fail.
 Preserve actual evidence and return to DEVELOPMENT for corrections.
 
 Another full external validation requires explicit authorization and a fresh evidence directory for changed bytes. Resume completed exact-candidate checkpoints by verified case, toolchain, exit code and log hashes.
+The current-only ranged stage may reuse direct results for the same suite and
+scenario when they share the full execution identity. Preserve the verified
+raw logs and the per-case receipt when resuming an interrupted ranged stage.
 
 LIVE and long-session memory acceptance remain separate from offline execution.
 
