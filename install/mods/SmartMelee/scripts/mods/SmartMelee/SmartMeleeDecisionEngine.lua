@@ -815,6 +815,8 @@ function Engine.choose(actions, root, ctx, api)
     local root_powered=ctx.runtime_special_active == true
     local power_resource=ctx.powered_resource146
     local active_minimum=power_resource and power_resource.active_minimum
+    local heat_resource=power_resource and power_resource.heat_rate and power_resource
+    local hard_lockout=heat_resource and heat_resource.lockout_enabled and not heat_resource.soft_lockout
     local time_scale=number(ctx.time_scale27,1)
     if time_scale<=0 then time_scale=1 end
     time_scale=max(.1,time_scale)
@@ -979,9 +981,14 @@ function Engine.choose(actions, root, ctx, api)
                             earliest=Engine.earliest_impact_step_next8(edge,action,ctx,actions,#state.path,earliest)
                         end
                         if earliest<=3 and state.elapsed+earliest<=horizon+0.001 then
+                        local heat_before_start=heat_resource and state.special_balance+heat_resource.heat_rate*
+                            max(0,earliest-number(action.damage_window_start,0)/impact_scale)
                         local powered=edge._sms_forces_special_active==true
                             or state.powered and (state.special_contacts==nil or state.special_contacts>0)
                                 and (not active_minimum or state.special_balance>=active_minimum)
+                                and (not heat_resource or (heat_resource.heat_state~="lockout"
+                                    and heat_resource.heat_state~="exploding"
+                                    and (not hard_lockout or heat_before_start<1)))
                                 and (not state.special_expiry or state.elapsed+earliest<state.special_expiry)
                         -- The same attack at 500 HP and at residual 50 HP
                         -- has different effective-damage/TTK breakpoints.
@@ -1040,7 +1047,7 @@ function Engine.choose(actions, root, ctx, api)
                             else stats.fallback=stats.fallback+1 end
                         end
                         local projected_balance=state.special_balance
-                        if power_resource and api.project_special_balance146 then
+                        if power_resource and not heat_resource and api.project_special_balance146 then
                             projected_balance=api.project_special_balance146(power_resource,projected_balance,action,powered)
                         end
                         if pred and pred~=false and pred.exact and (not power_resource or projected_balance~=nil)
@@ -1061,12 +1068,18 @@ function Engine.choose(actions, root, ctx, api)
                                 expanded=expanded+1
                                 local contacts=state.special_contacts
                                 local expiry=state.special_expiry
+                                if heat_resource and api.project_special_balance146 then
+                                    projected_balance=api.project_special_balance146(heat_resource,projected_balance,
+                                        action,powered,step)
+                                end
                                 if powered and contacts and action.kind=="sweep" then
                                     contacts=max(0,contacts-1)
                                     if ctx.special_contact_duration then expiry=end_t+ctx.special_contact_duration end
                                 end
                                 local retains_power
-                                if power_resource then
+                                if heat_resource then
+                                    retains_power=powered and (not hard_lockout or projected_balance<1)
+                                elseif power_resource then
                                     retains_power=not active_minimum or projected_balance>=active_minimum
                                 elseif contacts~=nil then
                                     retains_power=contacts>0

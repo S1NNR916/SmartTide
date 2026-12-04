@@ -3,8 +3,8 @@
   "branch": "smartfamily-143-b18",
   "imported_specification": "B18_CONSOLIDATED_V1",
   "audited_checkpoint": "0412-02",
-  "reconciled_head": "e25eb6163c4d0af93317345898d941b64523d993",
-  "remote_head": "e25eb6163c4d0af93317345898d941b64523d993",
+  "reconciled_head": "e3b4ead718d1200cc519182af363359441359c28",
+  "remote_head": "e3b4ead718d1200cc519182af363359441359c28",
   "state": "DEVELOPMENT_CANDIDATE",
   "environment": {
     "luajit": "UNAVAILABLE_REPORTED_BY_USER",
@@ -302,8 +302,8 @@
     "M01-SHIELD": {
       "state": "IMPLEMENTED_AWAITING_EXTERNAL_VALIDATION",
       "source_evidence": [],
-      "commit": null,
-      "push_verified": false,
+      "commit": "e3b4ead718d1200cc519182af363359441359c28",
+      "push_verified": true,
       "acceptance": "NOT_ATTEMPTED",
       "current_checkpoint": {
         "source": "SmartMeleeSpecialSemantics.lua:runtime_special_state; project_special_balance146; Engine.choose; native_chain_tactical candidate",
@@ -312,11 +312,16 @@
       "acceptance_pending": "External source-specific block/passive accumulation, shout start versus dispatch, actual payment and separate effect."
     },
     "M01-HEAT": {
-      "state": "PENDING_LATEST_SOURCE_RECONCILIATION",
+      "state": "IMPLEMENTED_AWAITING_EXTERNAL_VALIDATION",
       "source_evidence": [],
       "commit": null,
       "push_verified": false,
-      "acceptance": "NOT_ATTEMPTED"
+      "acceptance": "NOT_ATTEMPTED",
+      "current_checkpoint": {
+        "source": "SmartMeleeSpecialSemantics.lua:charging_projection146; project_special_balance146; Engine.choose; PlanLifecycle cache identity",
+        "implemented": "Seed the four current WeaponSpecialCharging marks from the native slot heat, active state, resolved charge template, charge level and live buffs. Forecast overtime only while active and a distinct sweep-start increment. Respect soft lockout and stop projecting powered continuations across hard lockout or unknown resource input."
+      },
+      "acceptance_pending": "External per-mark heat, template transitions, soft and hard lockout, native deactivation and actual continuation witnesses."
     },
     "M01-COOLDOWN": {
       "state": "PENDING_LATEST_SOURCE_RECONCILIATION",
@@ -967,11 +972,11 @@
       "members": [
         "M01-SHIELD"
       ],
-      "commit": null,
-      "push_verified": false
+      "commit": "e3b4ead718d1200cc519182af363359441359c28",
+      "push_verified": true
     },
     "DEV_09": {
-      "state": "PENDING",
+      "state": "IMPLEMENTED_AWAITING_EXTERNAL_VALIDATION",
       "members": [
         "M01-HEAT"
       ],
@@ -1405,9 +1410,9 @@
     "DEFERRED_BY_USER"
   ],
   "current_work": {
-    "batch": "DEV_09",
-    "unit": "M01-HEAT",
-    "next_step": "Reconcile four WeaponSpecialCharging marks against current active heat and charge templates and add their native projection."
+    "batch": "DEV_10",
+    "unit": "M01-COOLDOWN",
+    "next_step": "Reconcile the native cooldown charge lane, exact activation debit and readback against its Power Sword and impact-class contracts."
   },
   "release_approved": false,
   "bootstrap": {

@@ -615,7 +615,8 @@ return function(shared)
         ctx.special_ready = special_state.ready
         ctx.powered_resource146=special_state.resource
         if runtime_special_active then
-            ctx.powered_resource_unknown146=mod._sms.is_arc_maul_template(ctx) and not special_state.resource
+            ctx.powered_resource_unknown146=(mod._sms.is_arc_maul_template(ctx) or contact_class=="WeaponSpecialCharging")
+                and not special_state.resource
         end
         if mod._sms.is_crusher135 and mod._sms.is_crusher135(ws) then
             local current=actions[action_name]

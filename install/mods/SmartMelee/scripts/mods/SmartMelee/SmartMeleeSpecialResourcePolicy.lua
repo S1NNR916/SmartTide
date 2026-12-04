@@ -3,7 +3,13 @@
 return function(shared)
     local _ENV = shared
     if setfenv then setfenv(1, shared) end
-    function mod._sms.project_special_balance146(resource,balance,action,powered)
+    function mod._sms.project_special_balance146(resource,balance,action,powered,elapsed)
+        if resource.heat_rate then
+            if not powered or resource.heat_state=="lockout" or resource.heat_state=="exploding" then return balance end
+            local sweep_heat=action.kind=="sweep" and balance<1 and resource.heat_state~="soft_lockout"
+                and resource.sweep_heat or 0
+            return math.min(1,balance+resource.heat_rate*elapsed+sweep_heat)
+        end
         -- Native shout spends at dispatch. A shield block can replenish the
         -- actual slot, but no predicted block or passive tick buys an input.
         local debit=0

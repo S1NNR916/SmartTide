@@ -235,6 +235,43 @@ return function(shared)
             or (action.kind ~= "block" and action.kind ~= "push")
     end
 
+    local function charging_projection146(ws,slot)
+        local owner=_local_player_ctx_raw()
+        local unit=owner and owner.unit
+        if not unit then return end
+        local ok,result=pcall(function()
+            local weapon=ScriptUnit.has_extension(unit,"weapon_system")
+            local ude=ScriptUnit.has_extension(unit,"unit_data_system")
+            local buff=ScriptUnit.has_extension(unit,"buff_system")
+            if not weapon or not ude or not buff or weapon._unit_data_extension~=ude
+                or ws.action~=ude:read_component("weapon_action") or slot~=ude:read_component(ws.slot) then return end
+            local charge=weapon:charge_template()
+            local heat=charge and charge.overheat_overtime
+            local component=ude:read_component("action_module_charge")
+            local stats=buff:stat_buffs()
+            local level=component and component.charge_level
+            local percentage=slot.overheat_current_percentage
+            local state=slot.overheat_state
+            local function observed(number)
+                return type(number)=="number" and number>=0 and number<math.huge
+            end
+            if not heat or not stats or not observed(level) or not observed(percentage) or percentage>1
+                or not observed(heat.overheat_percent) or not observed(heat.full_charge_overheat_percent)
+                or not observed(heat.charge_duration) or heat.charge_duration==0
+                or not observed(stats.overheat_amount) or not observed(stats.overheat_immediate_amount)
+                or not observed(stats.overheat_over_time_amount) or type(state)~="string" then return end
+            local full=level>=1
+            local rising=full and heat.full_charge_overheat_percent or heat.overheat_percent/heat.charge_duration
+            return {class="WeaponSpecialCharging",balance=percentage,heat_state=state,
+                heat_rate=rising*stats.overheat_amount*stats.overheat_over_time_amount,
+                sweep_heat=heat.overheat_percent*stats.overheat_amount*stats.overheat_immediate_amount
+                    *(heat.use_charge and level or 1),
+                soft_lockout=buff:has_keyword("use_overheat_soft_lockout"),
+                lockout_enabled=ws.template.overheat_configuration.lockout_enabled==true}
+        end)
+        if ok then return result end
+    end
+
     function mod._sms.runtime_special_state(ws,project)
         local slot = ws and ws.slot_component or nil
         local template = ws and ws.template or nil
@@ -256,7 +293,10 @@ return function(shared)
             ready = required < math.huge and charges ~= nil and charges < math.huge and charges >= required
         end
         local resource
-        if project and template and slot and charge_gated and charges and charges>=0
+        if project and template and template.weapon_special_class=="WeaponSpecialCharging"
+            and slot and slot.special_active==true then
+            resource=charging_projection146(ws,slot)
+        elseif project and template and slot and charge_gated and charges and charges>=0
             and max_charges and max_charges<math.huge and charges<=max_charges then
             local class=template.weapon_special_class
             if class=="WeaponSpecialHitCharges" and template.name=="powermaul_p3_m1" and slot.special_active==true then
@@ -280,6 +320,8 @@ return function(shared)
             charge_gated = charge_gated,
             ready = ready,
             resource=resource,
+            heat_state=template and slot and template.weapon_special_class=="WeaponSpecialCharging"
+                and slot.overheat_state or nil,
         }
     end
 
