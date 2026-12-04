@@ -49,7 +49,7 @@ function M.new()
         if not a then a={native=0,proven=0,unknown=0,hits=0,kills=0,damage=0,targets=0};self.by_id[id]=a end
         return a
     end
-    function s:open(id,now,owner,context)
+    function s:open(id,now,owner)
         if type(id)~='string' or not finite(now) or owner==nil then return false end
         self:expire(now)
         if #self.pending>=12 then table.remove(self.pending,1);self.stats.unknown=self.stats.unknown+1 end
@@ -59,7 +59,7 @@ function M.new()
         local ttl=id=='cryptic_chordclaw' and 2.7 or 7.0
         self.pending[#self.pending+1]={id=id,t=now,until_t=now+ttl,owner=owner,
             native=true,verified=false,targets=setmetatable({}, {__mode='k'}),
-            killed_targets=setmetatable({}, {__mode='k'}),context=context}
+            killed_targets=setmetatable({}, {__mode='k'})}
         return true
     end
     function s:hit(profile,target,attacker,damage,result,now,details,report44)

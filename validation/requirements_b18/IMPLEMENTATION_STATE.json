@@ -3,8 +3,8 @@
   "branch": "smartfamily-143-b18",
   "imported_specification": "B18_CONSOLIDATED_V1",
   "audited_checkpoint": "0412-02",
-  "reconciled_head": "ec6e52c5f871b5e43af5d36d8b113799589fc084",
-  "remote_head": "ec6e52c5f871b5e43af5d36d8b113799589fc084",
+  "reconciled_head": "ecb2ca27a45db52254f4b884536a79ef9618d154",
+  "remote_head": "ecb2ca27a45db52254f4b884536a79ef9618d154",
   "state": "DEVELOPMENT_CANDIDATE",
   "environment": {
     "luajit": "UNAVAILABLE_REPORTED_BY_USER",
@@ -58,9 +58,9 @@
       "push_verified": false,
       "acceptance": "NOT_ATTEMPTED",
       "current_checkpoint": {
-        "source": "SmartFireCycle.lua:current_observation; SmartAimingTrackingAndFire.lua:_observe_shot; SmartAimingNativeInput.lua:shutdown; SmartAimingNativeTelemetry.lua:_native_shot_context13",
-        "implemented": "Gate native observers on the current owner, slot and exact registration. Retain mode scalars and reacquire native components only for the observed action generation. Drop lost charge teardown and share callback-local profile.",
-        "pending": "Remaining dependent F/G effect, field and skull observation retirement and source reconciliation."
+        "source": "SmartAbilitiesActionCoordinator.lua:_sa_current_owner18/_sa_reset/_sa_context_lost; SmartAbilitiesEffect.lua:open/hit",
+        "implemented": "Require current registered F/G owner, world and ability extension for input, camera, attack and effect reads. Scope effect windows to a scalar epoch and retire them through the coordinator.",
+        "pending": "Reconcile dual-fire configuration sourcing and remaining bounded companion native reads before closing DEV_01."
       },
       "completed_checkpoints": [
         {
@@ -104,6 +104,13 @@
           "source": "SmartStaffController.lua:observe_marker17/_staff_blast_marker17/visible_group; SmartPlasmaController.lua:tick; SmartAimingConfigurationAndContext.lua:_retire_targeting_context",
           "implemented": "Tie specialized input owners, marker and gas cone/group state to current targeting and current native weapon action. Retire on owner loss, marker finish, reset and equipment transition.",
           "pending": "Generic typed native shot observations, remaining ranged root lifetimes and ability readbacks."
+        },
+        {
+          "commit": "ecb2ca27a45db52254f4b884536a79ef9618d154",
+          "push_verified": true,
+          "source": "SmartFireCycle.lua:current_observation; SmartAimingTrackingAndFire.lua:_observe_shot; SmartAimingNativeInput.lua:shutdown; SmartAimingNativeTelemetry.lua:_native_shot_context13",
+          "implemented": "Gate native observers on the current owner, slot and exact registration. Retain mode scalars and reacquire native components only for the observed action generation. Drop lost charge teardown and share callback-local profile.",
+          "pending": "Remaining dependent F/G effect, field and skull observation retirement and source reconciliation."
         }
       ]
     },
@@ -1043,7 +1050,7 @@
   "current_work": {
     "batch": "DEV_01",
     "unit": "C02-CONTEXT",
-    "next_step": "Reconcile current F/G effect and resource observation with the existing coordinator and Pet context lifetimes."
+    "next_step": "Reconcile dual-fire live selection with the exact native slot and action object. Confirm remaining companion readback lifetimes."
   },
   "release_approved": false,
   "bootstrap": {

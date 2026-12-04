@@ -55,6 +55,15 @@ function M.install(mod, h)
     local Effect73=mod:io_dofile('SmartAbilities/scripts/mods/SmartAbilities/SmartAbilitiesEffect')
     assert(Effect73 and type(Effect73.new)=='function','SmartAbilities Effect73 unavailable')
     mod._sa_effect73=Effect73.new()
+    local observer_owner=setmetatable({},{__mode='v'})
+    local observer_bound=false
+    local observer_epoch=0
+    local function retire_observer_owner()
+        observer_owner.targeting,observer_owner.ability=nil,nil
+        observer_owner.extensions,observer_owner.session=nil,nil
+        observer_bound=false
+        observer_epoch=observer_epoch+1
+    end
     -- Local, bounded NATIVE evidence trail for F/G across all classes.
     -- No player/unit identifiers, target locations or whitelist values.
     -- Only record a transaction phase transition; no per-frame trace.
@@ -192,16 +201,16 @@ function M.install(mod, h)
     end
     function mod._sa_effect73_report(profile,victim,attacker,damage,result,report44)
         local effect=mod._sa_effect73
-        if not effect then return end
+        if not attacker or not effect or #effect.pending==0 or not mod._sa_current_owner18(attacker) then return end
         local at=report44 and report44.t or h.now()
-        local _,id,_,local_profile24=effect:hit(profile,victim,attacker,damage,result,at,bridge_detail24,report44)
+        local _,id,_,local_profile24=effect:hit(profile,victim,observer_epoch,damage,result,at,bridge_detail24,report44)
         if local_profile24 then
             bridge_emit146("LOCAL_PROFILE_OBSERVED",{id=id},at,local_profile24)
         end
     end
     function mod._sa_io_ability_effect(facts)
         local feature=get_mod("SmartAbilities")
-        if feature and feature:is_enabled() and facts.effect=="pbb_ammo"
+        if feature and feature:is_enabled() and facts.effect=="pbb_ammo" and mod._sa_current_owner18()
             and mod._sa_effect73:observe_pbb_ammo(facts.amount) then
             bridge_emit146("REGENERATION_OBSERVED",{id="ogryn_ranged_stance"},h.now())
         end
@@ -310,6 +319,35 @@ function M.install(mod, h)
         if call(wm, "has_world", "level_world") ~= true then return nil end
         local w = call(wm, "world", "level_world")
         return w and World.physics_world(w) or nil
+    end
+    function mod._sa_current_owner18(expected_unit,bind)
+        local players=Managers and Managers.player
+        local player=players and players:local_player_safe(1)
+        local unit=player and player.player_unit
+        local targeting=unit and ALIVE[unit] and ext(unit,'smart_targeting_system')
+        local ability=targeting and ext(unit,'ability_system')
+        local state=Managers and Managers.state
+        local extensions=state and state.extension
+        local session=state and state.game_session
+        local wm=Managers and Managers.world
+        local w=wm and wm:has_world('level_world') and wm:world('level_world')
+        if mod._active~=true or not ability or not extensions or player.__deleted or player.remote
+            or targeting._player~=player or targeting._unit~=unit or not w or targeting._world~=w
+            or not targeting._physics_world or targeting._physics_world~=World.physics_world(w) then
+            if observer_bound then mod._sa_context_lost() end
+            return nil
+        end
+        if observer_bound and (observer_owner.targeting~=targeting or observer_owner.ability~=ability
+            or observer_owner.extensions~=extensions or observer_owner.session~=session) then
+            mod._sa_context_lost()
+        end
+        if expected_unit and expected_unit~=unit then return nil end
+        if bind then
+            observer_bound=true
+            observer_owner.targeting,observer_owner.ability=targeting,ability
+            observer_owner.extensions,observer_owner.session=extensions,session
+        end
+        return player,targeting
     end
     local function los(pw, a, b)
         if not pw or not a or not b then return false end
@@ -2514,6 +2552,10 @@ function M.install(mod, h)
     end
 
     mod:hook_safe("DefaultPlayerOrientation", "pre_update", function(self)
+        if mod._sa_assail_focus or mod._sa_claw_focus or mod._sa_view then
+            local player,targeting=mod._sa_current_owner18()
+            if not player or not self or self._player~=player or self._smart_targeting_extension~=targeting then return end
+        end
         if mod._sa_assail_focus then
             local ok,err=pcall(assail_focus_update,self and self._orientation,h.now())
             if not ok then
@@ -2955,8 +2997,8 @@ function M.install(mod, h)
     end
     local function effect73_open(tx,now)
         if not tx or tx._effect73_opened or not tx.id or not tx.unit
-            or tx.action_observed ~= true then return end
-        tx._effect73_opened=mod._sa_effect73:open(tx.id,now,tx.unit,tx._smart_learning_context)
+            or tx.action_observed ~= true or not mod._sa_current_owner18(tx.unit) or mod._sa_tx~=tx then return end
+        tx._effect73_opened=mod._sa_effect73:open(tx.id,now,observer_epoch)
     end
     local function finish(tx, out, now)
         -- INPUT / native start / server-specific damage / recovery are
@@ -3170,13 +3212,14 @@ function M.install(mod, h)
         mod._sa_tx = nil
     end
     function mod._sa_reset()
+        retire_observer_owner()
         bridge_saved24={}
         if mod._sa_effect73 then mod._sa_effect73:reset() end
         mod._sa_emergency_history58=nil
         mod._sa_emergency_log58=nil
         mod._sa_economy142_state=nil
         mod._sa142_stats={}
-        view_release(nil,h.now())
+        mod._sa_view=nil
         claw142_release("mission-reset",h.now())
         mod._sa_boss_reserved_now = false
         claw_trace:flush(h.now(),"mission-reset")
@@ -3318,6 +3361,7 @@ function M.install(mod, h)
             reasons = mod._sa_reasons, reliability71 = retry71:summary() }
     end
     function mod._sa_context_lost(local_claw_unit)
+        retire_observer_owner()
         bridge_saved24={}
         if mod._sa_tx and mod.smart_api then
             mod.smart_api:ability_finish(mod._sa_tx,{why="context-lost24",completed=false})
@@ -3349,6 +3393,8 @@ function M.install(mod, h)
         mod._sa_backoff = {}
         retry71 = Retry71.new()
         mod._sa_assail_focus=nil
+        mod._sa_last_threat_timing146=nil
+        mod._sa_claw_chain_until=nil
         mod._sa_manual_t = h.now()
         mod._sa_penance_cache = nil
     end
@@ -3642,6 +3688,7 @@ function M.install(mod, h)
     }
 
     function mod._sa_parse_input(cache, lookup, index, now, ctx, ws)
+        if not ctx or not mod._sa_current_owner18(ctx.unit,true) then return false end
         capture_look(cache,lookup,index,now)
         -- READ ONLY capture: native input and weapon actions, even if the normal
         -- F/G scheduler is throttled or disabled. No damage/charge manipulation.
@@ -4769,7 +4816,8 @@ function M.install(mod, h)
             or not option("smart_claw_telemetry",true)
             or report.result~="damaged" and report.result~="died" then return end
         local profile_name=report.profile
-        if type(profile_name)=="string" and profile_name:sub(1,10)=="chordclaw_" then
+        if type(profile_name)=="string" and profile_name:sub(1,10)=="chordclaw_"
+            and mod._sa_current_owner18(report.attacker) then
             claw_trace:hit(h.now(),report.victim,profile_name,report.damage,report.weakspot,report.critical)
             local v=mod._sa_claw_focus
             local phase=Claw142.hit_phase(v,report.victim,report.damage)
