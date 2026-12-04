@@ -2805,7 +2805,7 @@ function M.install(mod, h)
                     look_seq=mod._sa_look_seq,limit=math.acos(math.min(1,math.max(.987,n(s.smart_g_fov_dot,.987))))}
             end
         end
-        return {fixed_t=fixed_t, ordinary=ordinary,
+        local stamp={fixed_t=fixed_t, ordinary=ordinary,
             start_t=native_component_field(component,"start_t"),
             context=native_component_field(component,"action_context_id"),
             template=ordinary and a and a.native_template24 or nil,
@@ -2814,6 +2814,13 @@ function M.install(mod, h)
             grenade_look_seq=tx.def.throwable and mod._sa_look_seq or nil,
             knife_slot=quick and shooting and ws.slot or nil,
             knife_weapon=quick and shooting and ws.template or nil,knife_aim=knife_aim}
+        if tx.def.kind=="item_shield" then
+            local weapon=ext(ctx.unit,"weapon_system")
+            stamp.handler=weapon and weapon._action_handler
+            stamp.component=component
+            stamp.source_weapon=ws.template
+        end
+        return stamp
     end
     local function ordinary_native_started24(tx,a,fixed_t)
         local before=tx._sa_native_stamp24
@@ -3402,18 +3409,51 @@ function M.install(mod, h)
     end
     local function fresh_shield_action18(tx,ws,fixed,action_name)
         local before=tx._sa_native_stamp24
-        return tx.def.kind=="item_shield" and tx._sa_input_issued==true and before~=nil
-            and ws.slot=="slot_combat_ability" and own_weapon(ws,tx.def)
-            and ws.action_name==action_name and finite(fixed)
-            and finite(ws.action_start_t) and finite(ws.action_context_id146)
-            and finite(before.fixed_t) and ws.action_start_t>=before.fixed_t-.000001
-            and ws.action_start_t<=fixed+.000001 and ws.action_context_id146~=before.context
+        if tx.def.kind~="item_shield" or tx._sa_input_issued~=true or not before
+            or ws.slot~="slot_combat_ability" or not own_weapon(ws,tx.def) or ws.action_name~=action_name
+            or not finite(fixed) or not finite(before.fixed_t) or not finite(before.context)
+            or not finite(ws.action_start_t) or ws.action_start_t<before.fixed_t-.000001
+            or ws.action_start_t>fixed+.000001 then return false end
+        local weapon=ext(tx.unit,"weapon_system")
+        local component=comp(tx.unit,"weapon_action")
+        local contexts=NetworkConstants and NetworkConstants.action_context_id
+        if not weapon or not before.handler or weapon._action_handler~=before.handler
+            or not component or component~=before.component or not contexts
+            or native_component_field(component,"slot_name")~=ws.slot
+            or native_component_field(component,"template_name")~=ws.template.name
+            or native_component_field(component,"current_action_name")~=action_name
+            or native_component_field(component,"action_context_id")~=ws.action_context_id146
+            or native_component_field(component,"start_t")~=ws.action_start_t then return false end
+        local previous=native_component_field(component,"previous_action_name")
+        local transition=native_component_field(component,"transition_type")
+        local raw=native_component_field(component,"used_input")
+        if action_name=="action_wield" then
+            -- The F edge starts the previous weapon's unwield before the
+            -- shield template starts its own weapon_action generation.
+            local actions=before.source_weapon and before.source_weapon.actions
+            local unwield=actions and actions[previous]
+            local target_slot=native_component_field(comp(tx.unit,"action_unwield"),"slot_to_wield")
+            if not unwield or unwield.kind~="unwield" or target_slot~=ws.slot
+                or transition~="on_slot_wielded" or raw~="NO_RAW_INPUT"
+                or ws.action_context_id146~=math.index_wrapper(before.context+2,contexts.max) then return false end
+            before.wield_context,before.wield_start=ws.action_context_id146,ws.action_start_t
+            return true
+        end
+        return previous=="action_wield" and transition=="chain"
+            and (raw=="NO_RAW_INPUT" or raw=="combat_ability_hold")
+            and before.wield_context~=nil and ws.action_start_t>=before.wield_start
+            and ws.action_context_id146==math.index_wrapper(before.wield_context+1,contexts.max)
     end
     local function shield_aim_owned18(tx,ws,fixed)
+        if ws.action_name=="action_wield" then
+            return false,fresh_shield_action18(tx,ws,fixed,"action_wield")
+        end
         if not fresh_shield_action18(tx,ws,fixed,"action_aim_force_field") then return false end
         local current=tx._sa_shield_aim18
         if current then return current.start==ws.action_start_t and current.context==ws.action_context_id146 end
-        tx._sa_shield_aim18={start=ws.action_start_t,context=ws.action_context_id146}
+        local before=tx._sa_native_stamp24
+        tx._sa_shield_aim18={start=ws.action_start_t,context=ws.action_context_id146,
+            handler=before.handler,component=before.component,template=ws.template}
         return true
     end
     local function shield_placement18(tx,s,ctx,ws,fixed)
@@ -3433,14 +3473,20 @@ function M.install(mod, h)
     local function shield_release_observed18(tx,ctx,ws,fixed,resource_spent)
         local release=tx._sa_shield_release18
         if not release then return false end
-        local current=ws.slot=="slot_combat_ability" and own_weapon(ws,tx.def)
+        local weapon=ext(ctx.unit,"weapon_system")
+        local component=comp(ctx.unit,"weapon_action")
+        local contexts=NetworkConstants and NetworkConstants.action_context_id
+        if not weapon or weapon._action_handler~=release.handler
+            or component~=release.component or not contexts then return false end
+        local current=ws.slot=="slot_combat_ability" and ws.template==release.template
             and ws.action_name=="action_place_force_field" and finite(fixed) and finite(ws.action_start_t)
-            and finite(ws.action_context_id146) and ws.action_start_t>=release.fixed-.000001
-            and ws.action_start_t<=fixed+.000001 and ws.action_context_id146~=release.context
+            and ws.action_start_t>=release.fixed-.000001 and ws.action_start_t<=fixed+.000001
+            and ws.action_context_id146==math.index_wrapper(release.context+1,contexts.max)
+            and native_component_field(component,"previous_action_name")=="action_aim_force_field"
+            and native_component_field(component,"used_input")=="combat_ability_hold"
         if current then
             tx._sa_shield_place_seen18=true
-            local weapon=ext(ctx.unit,"weapon_system")
-            local handler=weapon and weapon._action_handler
+            local handler=weapon._action_handler
             local data=handler and handler._registered_components and handler._registered_components.weapon_action
             local action=data and data.running_action
             if action and action._player_unit==ctx.unit and action._weapon_template==ws.template
@@ -3820,6 +3866,7 @@ function M.install(mod, h)
         s.physical_weapon_cancel16=physical_cancel16==true
         s.physical_primary25=physical_primary25
         s.physical_f25=physical_f25
+        if tx and tx.def.kind=="item_shield" and physical_f25 then s.manual=true end
         if tx and not tx._sa_cancel25 and (physical_cancel16 or s.manual or s.ui or s.defense or s.busy
             or tx.input_epoch24~=nil and tx.input_epoch24~=(mod._intent_epoch or 0)) then
             local settled=parse_helpers18.settle_before_yield18(tx,s,ctx,ws)
@@ -4395,8 +4442,15 @@ function M.install(mod, h)
             and "action_aim" or "action_aim_underhand")
             and grenade_aim_owned
             and finite(aim_required) and elapsed >= aim_required
-        local shield_aim_owned = tx.def.kind=="item_shield"
-            and parse_helpers18.shield_aim_owned18(tx,ws,fixed_now)
+        local shield_aim_owned
+        if tx.def.kind=="item_shield" and tx.phase=="item-wield" and own then
+            local shield_equip_owned
+            shield_aim_owned,shield_equip_owned=parse_helpers18.shield_aim_owned18(tx,ws,fixed_now)
+            if not shield_aim_owned and not shield_equip_owned then
+                finish(tx,{why="native-shield-aim-owner-changed18",restore=false,completed=false},now)
+                return false
+            end
+        end
         local missile_stage=tx.def.kind=="item_missile" and parse_helpers18.missile_stage18(tx,ctx,ws,fixed_now)
         local fresh_throw,throw_released18=parse_helpers18.throw_observation18(tx,ctx,ws,fixed_now)
         if tx.def.throwable then

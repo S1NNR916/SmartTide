@@ -176,7 +176,10 @@ function M.bind(d)
             if shield_release18 then
                 local aim=tx._sa_shield_aim18
                 local placement=comp(ctx.unit,"action_place")
-                exact=aim~=nil and native_component_field(component25,"current_action_name")=="action_aim_force_field"
+                exact=aim~=nil and weapon25 and weapon25._action_handler==aim.handler
+                    and component25==aim.component and ws.template==aim.template and not s.physical_f25
+                    and native_component_field(component25,"slot_name")=="slot_combat_ability"
+                    and native_component_field(component25,"current_action_name")=="action_aim_force_field"
                     and native_component_field(component25,"start_t")==aim.start
                     and native_component_field(component25,"action_context_id")==aim.context
                     and native_component_field(placement,"aiming_place")==true
@@ -246,7 +249,9 @@ function M.bind(d)
             tx.resource_before=committed_resource
         end
         if shield_release18 then
-            tx._sa_shield_release18={fixed=commit_fixed24,context=tx._sa_shield_aim18.context}
+            local aim=tx._sa_shield_aim18
+            tx._sa_shield_release18={fixed=commit_fixed24,context=aim.context,
+                handler=aim.handler,component=aim.component,template=aim.template}
         end
         if tx.def.kind=="item_missile" then
             if item_input25=="shoot_charge" then

@@ -3,8 +3,8 @@
   "branch": "smartfamily-143-b18",
   "imported_specification": "B18_CONSOLIDATED_V1",
   "audited_checkpoint": "0412-02",
-  "reconciled_head": "b3f7a4ffea2b7ee4768397954998886167dd992c",
-  "remote_head": "b3f7a4ffea2b7ee4768397954998886167dd992c",
+  "reconciled_head": "f3b8e770795f9a689d23818e6bb372c47e3db572",
+  "remote_head": "f3b8e770795f9a689d23818e6bb372c47e3db572",
   "state": "DEVELOPMENT_CANDIDATE",
   "environment": {
     "luajit": "UNAVAILABLE_REPORTED_BY_USER",
@@ -13,7 +13,7 @@
   },
   "units": {
     "C01-HOLD": {
-      "state": "IN_PROGRESS",
+      "state": "IMPLEMENTED_AWAITING_EXTERNAL_VALIDATION",
       "source_evidence": [
         {
           "commit": "2ac40ecf",
@@ -35,9 +35,8 @@
       "push_verified": false,
       "acceptance": "NOT_ATTEMPTED",
       "current_checkpoint": {
-        "source": "SmartCombatInputAndLifecycle_02.lua:settle_forced_ranged_push25; native lasgun_p2_m3.lua and ActionHandler",
-        "implemented": "Recognize a native action_end slash from the exact observed P2M3 windup by its previous action, immediate context successor and NO_RAW_INPUT. Retire the old HOLD before parser early returns and record only the native action start, without cancel, contact or resource credit.",
-        "pending": "Reconcile the remaining exact Psyker ability-item aim ownership paths. Preserve the linked Arc Maul mode and melee contact work in their existing units."
+        "source": "SmartAbilitiesActionCoordinator.lua:fresh_shield_action18/shield_aim_owned18/grenade_cancel25/shield_release_observed18; SmartAbilitiesInputRuntime.lua native release commit",
+        "implemented": "Bind the automatic Psyker shield to the captured weapon handler and component, its native equip and immediate normal aim, and the next matching release action. Yield to physical F and retire replaced owners. Existing ranged and Pet obligations are covered by prior checkpoints."
       },
       "completed_checkpoints": [
         {
@@ -81,6 +80,13 @@
           "source": "SmartPuzzleSolver/InputOwner.lua:pre/fixed; ServoAdapter.lua:manual/cancel_sent",
           "implemented": "Tie Puzzle cancellation to the matching live Servo and puzzle serials. Distinguish real RMB from locally emitted cancel input.",
           "pending": "P2M3 native special terminal accounting and remaining shared Psyker aim proof."
+        },
+        {
+          "commit": "f3b8e770795f9a689d23818e6bb372c47e3db572",
+          "push_verified": true,
+          "source": "SmartCombatInputAndLifecycle_02.lua:settle_forced_ranged_push25; native lasgun_p2_m3.lua and ActionHandler",
+          "implemented": "Recognize a native action_end slash from the exact observed P2M3 windup by its previous action, immediate context successor and NO_RAW_INPUT. Retire the old HOLD before parser early returns and record only the native action start, without cancel, contact or resource credit.",
+          "pending": "Reconcile the remaining exact Psyker ability-item aim ownership paths. Preserve the linked Arc Maul mode and melee contact work in their existing units."
         }
       ],
       "runtime_followup": {
@@ -92,6 +98,12 @@
           "RUN-1204-FG",
           "RUN-1204-MELEE-ATTRIBUTION"
         ]
+      },
+      "acceptance_pending": "External exact native cancellation, single release, replacement, physical input and terminal witnesses. Arc Maul mode persistence, F/G payment and melee contact attribution remain with their linked units.",
+      "runtime_followup_disposition": {
+        "RUN-1204-ARC-MAUL": "Covered current input-ownership and exact native cancel HOLD. Live resource transitions and mode economy remain with M01-POWER and the linked snapshot/shout units.",
+        "RUN-1204-FG": "Closed the exact synthetic hold and manual takeover portion. Per-ability effects and payment continue with F03-SETTLE and the linked economy and penance units.",
+        "RUN-1204-MELEE-ATTRIBUTION": "Cancellation ownership is covered in C01. The exact native-contact bridge and acceptance witnesses remain with the linked melee and acceptance units."
       }
     },
     "C02-CONTEXT": {
@@ -840,7 +852,7 @@
       "push_verified": true
     },
     "DEV_02": {
-      "state": "IN_PROGRESS",
+      "state": "IMPLEMENTED_AWAITING_EXTERNAL_VALIDATION",
       "members": [
         "C01-HOLD"
       ],
@@ -1330,9 +1342,9 @@
     "DEFERRED_BY_USER"
   ],
   "current_work": {
-    "batch": "DEV_02",
-    "unit": "C01-HOLD",
-    "next_step": "Reconcile the remaining exact Psyker ability-item aim ownership paths against the pinned native action graphs."
+    "batch": "DEV_03",
+    "unit": "F04-DISCHARGE",
+    "next_step": "Reconcile the exact native Discharge emitter, acknowledgement and pending command gates against current source."
   },
   "release_approved": false,
   "bootstrap": {
