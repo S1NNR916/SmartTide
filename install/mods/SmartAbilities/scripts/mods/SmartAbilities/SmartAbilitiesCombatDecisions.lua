@@ -9,15 +9,12 @@ parts[7] = function(shared)
         local ae = ScriptUnit.has_extension(ctx.unit, "ability_system")
         if not ae then return nil end
         local ok_n, name = pcall(ae.ability_name, ae, "combat_ability")
-        if not ok_n or not name then return nil end
-        local lower = tostring(name):lower()
-        local explicit = lower == "cryptic_discharge" or lower == "cryptic_discharge_base"
-        if not explicit and not (lower:find("cryptic", 1, true) and (lower:find("discharge", 1, true) or lower:find("voltaic", 1, true))) then
+        if not ok_n or (name~="cryptic_discharge" and name~="cryptic_discharge_base") then
             return nil
         end
         local ok_c, can = pcall(ae.can_use_ability, ae, "combat_ability")
         local ok_ch, charges = pcall(ae.remaining_ability_charges, ae, "combat_ability")
-        local emitter = lower ~= "cryptic_discharge_base" and not lower:find("base", 1, true)
+        local emitter = name=="cryptic_discharge"
         local available = ok_ch and type(charges)=="number" and charges==charges and charges or 0
         local spend = math.max(0, math.min(3, math.floor(available)))
         local radius = mod._v47_f_api.effect_forecast(ctx.unit, emitter, spend)
@@ -67,20 +64,20 @@ parts[7] = function(shared)
 
     mod._v47_f_api = mod:io_dofile("SmartCombatCore/scripts/mods/SmartCombatCore/SmartCombatDischargeGate")
     mod._v47_f_gate = mod._v47_f_api.new(function(event,p,detail)
-        mod:info("SMARTF47 %s id=%s reason=%s charges_before=%s age_source=%s detail=%s",
-            tostring(event),tostring(p.id),tostring(p.token and p.token.reason),tostring(p.before),
-            tostring(p.t),tostring(detail))
+        mod:info("SMARTF47 %s id=%s ability=%s reason=%s charges_before=%s cost=%s debit=%s payment=%s terminal=%s detail=%s",
+            tostring(event),tostring(p.id),tostring(p.id_name),tostring(p.token and p.token.reason),tostring(p.before),
+            tostring(p.native_cost),tostring(p.observed_debit),tostring(p.payment),tostring(p.terminal),tostring(detail))
     end)
     function mod._v47_f_token(reason,rec)
         return {kind=rec and "defense" or "routine",reason=reason,unit=rec and rec.unit,
             episode=rec and rec._v47_attack_episode}
     end
     function mod._v47_f_observe(ctx,now)
-        local vs=_voltaic_state(ctx)
-        if not vs then return end
         local pending=mod._v47_f_gate.pending
+        if not pending and not mod._v47_f_gate.running then return end
+        local vs=ctx and pending and _voltaic_state(ctx)
         local valid
-        if pending then
+        if vs then
             local token=pending.token
             if token.kind=="defense" then
                 local rec=token.unit and mod._threat_cache[token.unit]
@@ -98,7 +95,7 @@ parts[7] = function(shared)
                 if not token.units or next(token.units)==nil then valid=true end
             end
         end
-        mod._v47_f_gate:observe(now,vs.charges,valid)
+        mod._v47_f_gate:observe(now,ctx and ctx.unit,mod.smart_time,mod._intent_epoch or 0,valid)
     end
 
     function _request_voltaic(ctx, rec)
@@ -108,7 +105,7 @@ parts[7] = function(shared)
         if not vs or not vs.ready or not rec or not rec.distance or rec.distance > vs.radius then return false end
         if mod._voltaic_request then return false end
         local token=mod._v47_f_token("defense-"..tostring(rec.family),rec)
-        if not mod._v47_f_gate:allow(_now(),vs.charges,token) then return false end
+        if not mod._v47_f_gate:allow(_now(),token) then return false end
         mod._v47_f_request_unit=rec.unit
         mod._v45_external_f_reason = nil -- only a successful internal rescue can take ownership
         mod._voltaic_request = true

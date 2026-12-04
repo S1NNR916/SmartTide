@@ -32,6 +32,7 @@ return function(shared)
     local _teammate_within = shared._teammate_within
     local _wielded_slot_body = shared._wielded_slot_body
     local mod = shared.mod
+    local wield_inputs = require("scripts/settings/player_character/player_character_constants").wield_inputs
     -- HOTFIX138: Pet writes the same canonical native axes only when Core's
     -- SmartDefense owner is not active. No second competing dodge vector.
     mod._pet_dodge_axes138 = mod:io_dofile("SmartCombatCore/scripts/mods/SmartCombatCore/SmartCombatDodgeAxes")
@@ -482,6 +483,22 @@ return function(shared)
         if not context or self._player ~= context.player then return end
     	local lookup = self._action_lookup
     	if not lookup then return end
+        local discharge_gate=mod._v47_fallback_gate
+        if discharge_gate.pending or discharge_gate.running then
+            local cached=mod._input_cache_get(input_cache,lookup,"combat_ability_pressed",index)==true
+            local raw
+            if cached and input_service then raw=_read_real_input(input_service,"combat_ability_pressed") end
+            local manual=mod._input_cache_get(input_cache,lookup,"grenade_ability_pressed",index)==true
+                or mod._input_cache_get(input_cache,lookup,"interact_pressed",index)==true
+            for _,entry in ipairs(wield_inputs) do
+                if entry.input~="combat_ability_pressed" and entry.input~="grenade_ability_pressed"
+                    and mod._input_cache_get(input_cache,lookup,entry.input,index)==true then
+                    manual=true
+                    break
+                end
+            end
+            mod._v47_f_fallback_input(_main_now(),context.unit,input_service,raw,cached,manual)
+        end
         local physical
         if mod._order_cancel or mod._flame_auto_stage or mod._heal_auto_stage or mod._flame_restore_pending then
             physical=mod._order_physical_sample(input_service,input_cache,lookup,index)

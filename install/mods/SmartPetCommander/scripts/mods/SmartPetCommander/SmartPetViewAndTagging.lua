@@ -85,8 +85,13 @@ return function(shared)
     	-- Smart Auto-F uses the same normal input path as a real Voltaic Expander/Emitter
     	-- press. The live input is read first, so a physical F always wins and cancels the
     	-- synthetic request instead of producing a duplicate edge.
-    	if action_name == "combat_ability_pressed" and mod._auto_f_request then
+    	if action_name == "combat_ability_pressed" and (mod._auto_f_request or mod._v47_fallback_gate.pending) then
     		local real = _read_real_input(self, action_name)
+            local c = _ctx()
+            if mod._v47_fallback_gate.pending then
+                mod._v47_f_fallback_input(_main_now(),c and c.unit,self,real)
+            end
+            if not mod._auto_f_request then return func(self,action_name) end
     		if real == nil then
     			mod._auto_f_cancel(CFG.AUTO_F_RETRY)
     			return func(self, action_name)
@@ -96,12 +101,11 @@ return function(shared)
     			mod._auto_f_next_t = _main_now() + CFG.AUTO_F_POST_FIRE_LOCK
     			return real
     		end
-    		local c = _ctx()
     		if not c or not mod._v45_fallback_allowed(mod._auto_f_last_reason, c.unit) then
     			mod._auto_f_cancel(CFG.AUTO_F_RETRY)
     			return func(self, action_name)
     		end
-            mod._v47_fallback_emitted(mod._auto_f_last_reason)
+            mod._v47_fallback_emitted(mod._auto_f_last_reason,self)
     		mod._auto_f_request = false
     		mod._auto_f_request_t = 0
     		mod._auto_f_next_t = _main_now() + CFG.AUTO_F_POST_FIRE_LOCK

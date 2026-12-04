@@ -139,18 +139,19 @@ end
 function M.install(mod,deps)
     mod._v45_policy=M
     local core = get_mod("SmartCombatCore")
+    local fallback_epoch=0
     mod._v45_discharge_forecast = core._v47_f_api.effect_forecast
-    mod._v47_fallback_api=mod:io_dofile("SmartPetCommander/scripts/mods/SmartPetCommander/SmartPetDischargeGate")
-    mod._v47_fallback_gate=mod._v47_fallback_api.new(function(event,p,detail)
-        mod:info('SmartPetF47 %s id=%s reason=%s charges_before=%s detail=%s',tostring(event),
-            tostring(p.id),tostring(p.token and p.token.reason),tostring(p.before),tostring(detail))
+    mod._v47_fallback_gate=core._v47_f_api.new(function(event,p,detail)
+        mod:info('SmartPetF47 %s id=%s ability=%s reason=%s charges_before=%s cost=%s debit=%s payment=%s terminal=%s detail=%s',
+            tostring(event),tostring(p.id),tostring(p.id_name),tostring(p.token and p.token.reason),tostring(p.before),
+            tostring(p.native_cost),tostring(p.observed_debit),tostring(p.payment),tostring(p.terminal),tostring(detail))
     end)
     function mod._v45_reset()
+        fallback_epoch=fallback_epoch+1
         if mod._v47_fallback_gate then mod._v47_fallback_gate:reset() end
         mod._v47_fallback_prepared=nil
         mod._v47_f_prepared=nil
         mod._v45_pending_f=nil
-        mod._v45_last_f=nil
         mod._v45_cast_id=0
         mod._v45_log_times={}
     end
@@ -234,26 +235,40 @@ function M.install(mod,deps)
         if type(reason)=='string' and (reason:sub(1,9)=='doctrine:' or reason:sub(1,14)=='doctrine-stop:') then
             return true
         end
-        if not mod._v45_f_final_allowed(reason,player_unit) then
-            mod._v47_fallback_gate:observe(deps.now(),nil,false)
+        local gate=mod._v47_fallback_gate
+        local now=deps.now()
+        local useful=mod._v45_f_final_allowed(reason,player_unit)
+        gate:observe(now,player_unit,core.smart_time,fallback_epoch,useful)
+        if not useful then
             return false
         end
-        local p=mod._v47_f_prepared
-        if not p then return false end
         local token={kind='routine',reason=reason}
-        if not mod._v47_fallback_gate:allow(deps.now(),p.charges,token) then return false end
-        mod._v47_fallback_prepared={charges=p.charges,token=token}
+        local stamp=gate:allow(now,token) and core._v47_f_api.capture(player_unit,core.smart_time,fallback_epoch)
+        if not stamp then return false end
+        mod._v47_fallback_prepared={stamp=stamp,token=token}
         return true
     end
-    function mod._v47_fallback_emitted(reason)
+    function mod._v47_fallback_emitted(reason,service)
         if type(reason)=='string' and (reason:sub(1,9)=='doctrine:' or reason:sub(1,14)=='doctrine-stop:') then return end
         local p=mod._v47_fallback_prepared
         if p then
-            mod._v47_fallback_gate:emitted(deps.now(),p.charges,p.token)
-            local ctx=deps.ctx()
-            if ctx then mod._v47_f_note_emitted(ctx.unit) end
+            p.stamp.legacy_service=service
+            local ticket=mod._v47_fallback_gate:emitted(deps.now(),p.stamp,p.token)
+            mod._v47_f_note_emitted(p.stamp.unit,ticket)
         end
         mod._v47_fallback_prepared=nil
+    end
+    function mod._v47_f_fallback_input(now,unit,service,raw,cached,manual)
+        local gate=mod._v47_fallback_gate
+        local pending=gate.pending
+        local fallback=not mod._smartdefense_active()
+        if pending and fallback and (manual or raw==true or cached==true
+            and (not pending.legacy_service or pending.legacy_service~=service
+                or pending.fixed~=core.smart_time:now("fixed"))) then
+            gate:takeover(now,manual and "manual-handoff" or "unowned-F")
+            fallback_epoch=fallback_epoch+1
+        end
+        gate:observe(now,fallback and unit or nil,core.smart_time,fallback_epoch)
     end
     function mod._v45_f_final_allowed(reason,player_unit)
         if not VALID_F_REASON[reason] then return false end
@@ -316,30 +331,36 @@ function M.install(mod,deps)
         if not ok then mod._v45_note('F_HOLD','final-validation-error',2) end
         return ok and allowed==true
     end
-    function mod._v47_f_note_emitted(player_unit)
+    function mod._v47_f_note_emitted(player_unit,ticket)
         local prepared=mod._v47_f_prepared
-        if prepared and prepared.unit==player_unit and deps.now()-prepared.t<=0.25 then
-            mod._v45_last_f=prepared
+        if prepared and prepared.unit==player_unit and ticket and deps.now()-prepared.t<=0.25 then
+            ticket.pet_forecast=prepared
         end
         mod._v47_f_prepared=nil
     end
     -- Actual action acceptance is observable locally. Server-only AoE hits are not:
     -- logs deliberately say forecast rather than claiming confirmed target damage.
-    mod:hook_safe('ActionCrypticDischarge','start',function(self)
-        local ctx=deps.ctx()
-        if not ctx or self._player_unit~=ctx.unit then return end
-        local t=deps.now()
-        if not mod._smartdefense_active() then
-            mod._v47_fallback_gate:ack(t,'ActionCrypticDischarge.start; local-acceptance-not-server-hits')
-        end
-        local p=mod._v45_last_f
-        if not p or p.unit~=ctx.unit or t-p.t>0.60 then return end
+    function mod._v47_f_note_accepted(ticket)
+        local p=ticket.pet_forecast
+        ticket.pet_forecast=nil
+        if not p then return end
         mod._v45_cast_id=(mod._v45_cast_id or 0)+1
         local f=p.forecast
         mod._v45_note('F_ACCEPTED',string.format('id=%d reason=%s native_cost=%s charges_before=%s reserve_planned=%s held=%s crisis=%s forecast_sphere=%d engaged=%d visible_near=%d elite=%d special=%d boss=%d horde=%d breeds=[%s] actual_hits=server-only',
-            mod._v45_cast_id,p.reason,tostring(self._ability_cost_at_start),tostring(p.charges),tostring(p.reserve),
+            mod._v45_cast_id,p.reason,tostring(ticket.native_cost),tostring(p.charges),tostring(p.reserve),
             p.ranged and 'ranged' or 'melee',tostring(p.emergency),f.candidates,f.engaged,f.near,f.elite,f.special,f.boss,f.horde,M.breed_text(f)))
-        mod._v45_last_f=nil
+    end
+    mod:hook_safe('ActionCrypticDischarge','start',function(self,settings,t,_scale,params)
+        local ctx=deps.ctx()
+        if not ctx or self._player_unit~=ctx.unit or mod._smartdefense_active() then return end
+        local ticket=mod._v47_fallback_gate:ack(deps.now(),ctx.unit,core.smart_time,fallback_epoch,self,settings,t,params)
+        if ticket then mod._v47_f_note_accepted(ticket) end
+    end)
+    mod:hook_safe('ActionCrypticDischarge','finish',function(self,reason,_data,t,_elapsed,settings)
+        local ctx=deps.ctx()
+        if ctx and self._player_unit==ctx.unit then
+            mod._v47_fallback_gate:finish(ctx.unit,core.smart_time,fallback_epoch,self,settings,t,reason)
+        end
     end)
     mod._v45_note('BUILD','package=4.5.47 F-gate=ack+current-reason F-reserve=1 skull-reserve=1 medicae-helper-radius=15m')
 end

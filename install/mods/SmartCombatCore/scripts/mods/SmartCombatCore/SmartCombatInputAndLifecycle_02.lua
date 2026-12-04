@@ -191,6 +191,10 @@ return function(shared)
         local lookup = self._action_lookup
         settlement.lookup=lookup
         if not lookup then clear_physical133(); return end
+        if mod._v47_f_gate.pending and _cache_get(input_cache,lookup,"combat_ability_pressed",index)==true
+            and mod._smart_feature_enabled("SmartDefense") then
+            mod._v47_f_gate:takeover(now)
+        end
         local raw_rmb135=_cache_get(input_cache,lookup,'action_two_hold',index)
         local raw_lmb135=_cache_get(input_cache,lookup,'action_one_pressed',index)
         local raw_lmb_hold135=_cache_get(input_cache,lookup,'action_one_hold',index)
@@ -1590,6 +1594,20 @@ return function(shared)
                     and not mod._v47_window.deps.stunned(rec.unit)
                     and rec.tti and rec.tti<=CFG.DISABLER_DODGE_TTI
                     and now-(rec.last_seen_t or -100)<=0.10 or false
+                if allowed then
+                    local safety=mod.daemonhost_policy
+                    allowed=safety and not safety.sleeping_near(fresh_ctx.unit,vs.radius+1) or false
+                    if allowed then
+                        for unit, threat in pairs(mod._threat_cache) do
+                            if threat.family=="burster" and HEALTH_ALIVE[unit]
+                                and (threat.distance or math.huge)<=vs.radius
+                                and now-(threat.last_seen_t or -100)<=0.10 then
+                                allowed=false
+                                break
+                            end
+                        end
+                    end
+                end
             end
             local token=mod._v47_f_token(reason,not external_reason and rec or nil)
             if allowed and external_reason then
@@ -1602,12 +1620,13 @@ return function(shared)
                 end
                 if next(token.units)==nil then allowed=false end
             end
-            if allowed then allowed=mod._v47_f_gate:allow(now,vs.charges,token) end
-            if allowed and _cache_set(input_cache,lookup,"combat_ability_pressed",index,true) then
-                mod._v47_f_gate:emitted(now,vs.charges,token)
+            local stamp=allowed and mod._v47_f_gate:allow(now,token)
+                and mod._v47_f_api.capture(fresh_ctx.unit,mod.smart_time,mod._intent_epoch or 0)
+            if stamp and _cache_set(input_cache,lookup,"combat_ability_pressed",index,true) then
+                local ticket=mod._v47_f_gate:emitted(now,stamp,token)
                 if external_reason then
                     local ss=get_mod("SmartPetCommander")
-                    if ss and ss._v47_f_note_emitted then ss._v47_f_note_emitted(self._player.player_unit) end
+                    if ss and ss._v47_f_note_emitted then ss._v47_f_note_emitted(fresh_ctx.unit,ticket) end
                 end
                 _mark_injection("Voltaic-F")
                 mod._v44_last_ability_request_source="SmartDefense-Voltaic"

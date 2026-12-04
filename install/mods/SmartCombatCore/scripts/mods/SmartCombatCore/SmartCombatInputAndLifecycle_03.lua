@@ -11,8 +11,8 @@ return function(shared)
         if not mod._smart_feature_enabled("SmartMelee") then mod._smart_feature_disabled("SmartMelee") end
         local ctx = _scan(t, false)
         mod._v47_release_stale_ownership(t)
+        mod._v47_f_observe(mod._smart_feature_enabled("SmartDefense") and ctx or nil,t)
         if ctx then
-            mod._v47_f_observe(ctx,t)
             mod._sg_block_timing_tick(t, ctx)
             mod._sg_flight_tick(t, ctx)
             mod._sd_status_tick(t, ctx)
@@ -102,10 +102,18 @@ return function(shared)
         if not ok then mod:warning('SMARTPROJECTILE73 net observer unavailable: %s',tostring(why)) end
     end
 
-    mod:hook_safe("ActionCrypticDischarge","start",function(self)
+    mod:hook_safe("ActionCrypticDischarge","start",function(self,settings,t,_scale,params)
+        local ctx=_local_player_ctx()
+        if mod._active and mod._smart_feature_enabled("SmartDefense") and ctx and self._player_unit==ctx.unit then
+            local ticket=mod._v47_f_gate:ack(_now(),ctx.unit,mod.smart_time,mod._intent_epoch or 0,self,settings,t,params)
+            local pet=ticket and ticket.pet_forecast and get_mod("SmartPetCommander")
+            if pet and pet._v47_f_note_accepted then pet._v47_f_note_accepted(ticket) end
+        end
+    end)
+    mod:hook_safe("ActionCrypticDischarge","finish",function(self,reason,_data,t,_elapsed,settings)
         local ctx=_local_player_ctx()
         if mod._active and ctx and self._player_unit==ctx.unit then
-            mod._v47_f_gate:ack(_now(),"ActionCrypticDischarge.start; local-acceptance-not-server-hits")
+            mod._v47_f_gate:finish(ctx.unit,mod.smart_time,mod._intent_epoch or 0,self,settings,t,reason)
         end
     end)
 

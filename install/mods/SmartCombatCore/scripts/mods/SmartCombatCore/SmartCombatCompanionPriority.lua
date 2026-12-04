@@ -85,7 +85,7 @@ return function(shared)
         end
         local vs = _voltaic_state(ctx)
         if not vs or not vs.ready then return false end
-        if not mod._v47_f_gate:allow(t,vs.charges,mod._v47_f_token(reason)) then return false,"F-await-ack-or-settle" end
+        if not mod._v47_f_gate:allow(t,mod._v47_f_token(reason)) then return false,"F-await-ack-or-settle" end
         mod._v47_f_request_unit=nil
         mod._voltaic_request = true
         mod._voltaic_request_t = t

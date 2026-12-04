@@ -3,8 +3,8 @@
   "branch": "smartfamily-143-b18",
   "imported_specification": "B18_CONSOLIDATED_V1",
   "audited_checkpoint": "0412-02",
-  "reconciled_head": "adfe59e566a5ec8d89e36e638ca4f1b269c5a1c8",
-  "remote_head": "adfe59e566a5ec8d89e36e638ca4f1b269c5a1c8",
+  "reconciled_head": "205f782a7dc9422eab893548c627d675d48f249b",
+  "remote_head": "205f782a7dc9422eab893548c627d675d48f249b",
   "state": "DEVELOPMENT_CANDIDATE",
   "environment": {
     "luajit": "UNAVAILABLE_REPORTED_BY_USER",
@@ -235,16 +235,25 @@
       }
     },
     "F04-DISCHARGE": {
-      "state": "IN_PROGRESS",
+      "state": "IMPLEMENTED_AWAITING_EXTERNAL_VALIDATION",
       "source_evidence": [],
       "commit": null,
       "push_verified": false,
       "acceptance": "NOT_ATTEMPTED",
       "current_checkpoint": {
-        "source": "SmartCombatDischargeGate.lua:effect_forecast; _voltaic_state; SmartPetMeleePolicy.lua:_v45_f_final_allowed; SmartPetDoctrineAndCommands.lua:_auto_f_tick",
-        "implemented": "Use the live native always-full keyword and the pinned base/Emitter radii for Discharge planning, hazard veto and final admission. Keep actual charge cost and emergency reserve independent.",
-        "pending": "Bind Core and SmartPet fallback Discharge emitters and native start/finish observers to exactly the admitted ability, pool, handler, context and physical input generation."
-      }
+        "source": "SmartCombatDischargeGate.lua:capture/ack/finish/observe; Core parse_input140 and native Discharge hooks; SmartPetMeleePolicy.lua delegated fallback",
+        "implemented": "Both existing input owners share the exact emitted Discharge receipt contract. Current local registration, ability and pool, handler, clock and exact native action constrain the input, start, debit and finish. Real F or replacement retires unresolved input; charge changes never acknowledge it. Pending tickets do not retry on time alone."
+      },
+      "completed_checkpoints": [
+        {
+          "commit": "205f782a7dc9422eab893548c627d675d48f249b",
+          "push_verified": true,
+          "source": "SmartCombatDischargeGate.lua:effect_forecast; _voltaic_state; SmartPetMeleePolicy.lua:_v45_f_final_allowed; SmartPetDoctrineAndCommands.lua:_auto_f_tick",
+          "implemented": "Use the live native always-full keyword and the pinned base/Emitter radii for Discharge planning, hazard veto and final admission. Keep actual charge cost and emergency reserve independent.",
+          "pending": "Bind Core and SmartPet fallback Discharge emitters and native start/finish observers to exactly the admitted ability, pool, handler, context and physical input generation."
+        }
+      ],
+      "acceptance_pending": "Both native identities, talent-adjusted forecast and nonpayment, same-frame physical overlap, replacement, independent start/debit/end, and external server-effect witnesses."
     },
     "F04-DOCTRINE": {
       "state": "PENDING_LATEST_SOURCE_RECONCILIATION",
@@ -865,7 +874,7 @@
       "push_verified": true
     },
     "DEV_03": {
-      "state": "IN_PROGRESS",
+      "state": "IMPLEMENTED_AWAITING_EXTERNAL_VALIDATION",
       "members": [
         "F04-DISCHARGE"
       ],
@@ -1347,9 +1356,9 @@
     "DEFERRED_BY_USER"
   ],
   "current_work": {
-    "batch": "DEV_03",
-    "unit": "F04-DISCHARGE",
-    "next_step": "Bind Core and SmartPet fallback Discharge emitters and native start/finish observers to exactly the admitted ability, pool, handler, context and physical input generation."
+    "batch": "DEV_04",
+    "unit": "F04-DOCTRINE",
+    "next_step": "Reconcile the existing Precision Stance native start, cost, active interval and stop observations against the canonical unit."
   },
   "release_approved": false,
   "bootstrap": {
