@@ -369,13 +369,12 @@ function M.new(shared,cache_value)
         return old_action~=wanted
     end
     function self:tick(handler,cache,service,index)
-        if not handler or handler._player~=mod._cached_player or
-            not shared._player_is_local_human(handler._player) then
+        local player,unit=shared._direct_local_context()
+        if not handler or not player or handler._player~=player then
             if self.unit then reset(true) end
             self.unit=nil;self.weapon=nil
             return false
         end
-        local unit=handler._player.player_unit
         local wa=read(unit,'weapon_action')
         local weapon=wa and tostring(wa.template_name or '') or ''
         if not Policy.supported(weapon) then

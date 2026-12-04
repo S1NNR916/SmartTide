@@ -341,6 +341,7 @@ return function(shared)
         if retired then
             mod._targeting_context_epoch18 = (mod._targeting_context_epoch18 or 0) + 1
             if shared._clear_target_snapshots18 then shared._clear_target_snapshots18() end
+            if shared._reset_specialized_fire_owners18 then shared._reset_specialized_fire_owners18() end
         end
     end
 

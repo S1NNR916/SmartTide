@@ -119,6 +119,7 @@ function M.new(shared, cache_value)
         soul_reads=0,soul_cache_hits=0,soul_unknown=0}
     self.handler25=nil;self.native_handler25=nil
     self.last_main25=nil;self.last_fixed25=nil
+    local marker17
     -- Weak unit keys: cached snapshots cannot retain despawned enemy units.
     self.soul_unit_cache=setmetatable({},{__mode='k'})
     if staff_debug_enabled() then
@@ -143,6 +144,7 @@ function M.new(shared, cache_value)
         self.hybrid_ack_at=nil;self.hybrid_ack_generation=nil
     end
     local function reset(keep_cooldown)
+        marker17=nil
         self.owner=false;self.manual=false;self.fired=false
         self.last_native_plan28=nil
         self.charge_forecast_receipt14=nil
@@ -150,7 +152,9 @@ function M.new(shared, cache_value)
         self.secondary_receipt15=nil
         self.charge_start=nil;self.began_at=nil;self.burst_at=nil;self.channel_started=nil
         self.goal=nil;self.stream_seconds=nil;self.scan_target=nil
-        self.scan_pos=nil;self.scan_heading=nil;self.confirmed=false
+        self.scan_pos=nil;self.scan_heading=nil;self.scan_origin28=nil;self.confirmed=false
+        self.scan_epoch18=nil;self.scan_context18=nil;self.scan_start18=nil;self.scan_action18=nil
+        self.scan_inferno_summary=nil
         -- Preserve rotating scan positions through soft charge/shot resets.
         -- Otherwise frequent weapon actions repeatedly starve list entries
         -- beyond the first bounded scan window.
@@ -355,7 +359,7 @@ function M.new(shared, cache_value)
     end
     -- Bounded and rate-limited collateral scan; only visible hostile units count.
     -- A wall never supplies an extra cluster credit for a secondary attack.
-    local function visible_group(player,target,s,origin,fwd,footprint,group_radius,group_limit,group_reach)
+    local function visible_group(player,target,s,origin,fwd,footprint,group_radius,group_limit,group_reach,wa)
         if group_limit and group_limit<=1 then return 1 end
         -- A multi-target *proxy* (AoE116) is NOT a verified flame cluster.
         -- Previously we returned it before checking any live members/LOS,
@@ -364,6 +368,10 @@ function M.new(shared, cache_value)
         -- bounded native enemy-side/LOS scan to earn cluster credit.
         self.last_aoe_proxy146=target and target.aoe116 and target.aoe116.targets or nil
         local t=now()
+        local context=NativeFields146.read_field146(wa,'action_context_id')
+        local start=NativeFields146.read_field146(wa,'start_t')
+        local action=NativeFields146.read_field146(wa,'current_action_name')
+        local epoch=mod._targeting_context_epoch18 or 0
         -- A lock on the same unit does not mean the same cone: camera rotation
         -- or a charging horde can change the verified collateral count in one
         -- frame. Cache only while orientation and anchor are near the snapshot.
@@ -395,6 +403,9 @@ function M.new(shared, cache_value)
             end
         end
         if self.scan_target==target.unit and self.name==s.name
+            and clock146(context) and (clock146(start) or action=='none' and start==-math.huge)
+            and self.scan_epoch18==epoch
+            and self.scan_context18==context and self.scan_start18==start and self.scan_action18==action
             and t<self.next_scan and stable_anchor and stable_heading and stable_origin
             and self.scan_reach28==self.scan_inferno_reach
             and self.scan_cone28==self.scan_inferno_cone
@@ -526,6 +537,7 @@ function M.new(shared, cache_value)
             end
         end
         self.scan_target=target.unit;self.scan_count=group
+        self.scan_epoch18=epoch;self.scan_context18=context;self.scan_start18=start;self.scan_action18=action
         self.scan_inferno_summary=soul_summary
         self.spread_candidates=group_candidates
         self.spread_candidate_at=t
@@ -722,7 +734,7 @@ function M.new(shared, cache_value)
                 -- Missing native geometry is no extra contact evidence.
                 if not footprint then limit=1 end
             end
-            pack.cluster=visible_group(player,target,s,origin,fwd,footprint,radius,limit,reach)
+            pack.cluster=visible_group(player,target,s,origin,fwd,footprint,radius,limit,reach,wa)
             if s.name=='inferno' then
                 pack.inferno_group_summary=self.scan_inferno_summary
             end
@@ -1023,6 +1035,10 @@ function M.new(shared, cache_value)
     end
     -- Generic LMB and staff-specific LMB use this same production gate.
     function self:primary_permit(unit,wa)
+        local _,current=shared._direct_local_context()
+        if not current or current~=unit or read(unit,'weapon_action')~=wa then
+            return false,'native_staff_context_unavailable'
+        end
         local s=wa and Policy.model(wa.template_name)
         if not s then return false,'unsupported_staff' end
         local ext=ScriptUnit.has_extension(unit,'weapon_system')
@@ -1034,23 +1050,31 @@ function M.new(shared, cache_value)
     -- a fresh observation from that exact native charge generation. A miss can
     -- still produce a native endpoint; the existing target-distance gate and
     -- visibility checks remain authoritative. Never use a reset vector.
-    local marker17
-    local function marker_identity17(unit,wa)
+    local function marker_identity17(wa)
         if not wa or wa.template_name~='forcestaff_p1_m1' or wa.current_action_name~='action_charge' then return nil end
         local context=NativeFields146.read_field146(wa,'action_context_id')
         local start=NativeFields146.read_field146(wa,'start_t')
         if not clock146(context) or not clock146(start) then return nil end
         return context,start
     end
-    local function observe_marker17(action,dt,t)
-        local unit=action and action._player_unit
+    local function marker_action17(unit,world)
+        local weapon=ScriptUnit.has_extension(unit,'weapon_system')
+        local handler=weapon and weapon._action_handler
+        local registered=handler and handler._registered_components
+        local lane=registered and registered.weapon_action
+        local action=lane and lane.running_action
         local settings=action and action._action_settings
-        local player=mod._cached_player
-        if not unit or not player or player.player_unit~=unit
-            or not settings or settings.position_finder_module_class_name~='ballistic_raycast_position_finder' then return end
+        if action and action._player_unit==unit and action._physics_world==world and settings
+            and settings.position_finder_module_class_name=='ballistic_raycast_position_finder' then
+            return action
+        end
+    end
+    local function observe_marker17(action,dt,t)
+        local _,unit,_,world=shared._direct_local_context()
+        if not world or not action or marker_action17(unit,world)~=action then return end
         marker17=nil
         local wa=read(unit,'weapon_action')
-        local context,start=marker_identity17(unit,wa)
+        local context,start=marker_identity17(wa)
         if not context or not clock146(t) or t<start then return end
         local component=read(unit,'action_module_position_finder')
         local module=action._position_finder_module
@@ -1061,20 +1085,32 @@ function M.new(shared, cache_value)
             if not clock146(n) or n<=0.000001 then return nil end
             return Vector3Box(position)
         end)
-        if ok and box then marker17={unit=unit,context=context,start=start,t=t,box=box} end
+        if ok and box then
+            marker17={epoch=mod._targeting_context_epoch18 or 0,context=context,start=start,t=t,box=box}
+        end
     end
     if type(mod.hook_safe)=='function' then
         mod:hook_safe('ActionOverloadChargePositionFinder','fixed_update',observe_marker17)
+        mod:hook_safe('ActionOverloadChargePositionFinder','finish',function(action)
+            if not marker17 then return end
+            local _,unit,_,world=shared._direct_local_context()
+            if world and marker_action17(unit,world)==action then marker17=nil end
+        end)
     end
     function shared._staff_blast_marker17(unit)
+        local _,current,_,world=shared._direct_local_context()
+        if not world or current~=unit then return nil end
+        local action=marker_action17(unit,world)
+        if not action then return nil end
         local wa=read(unit,'weapon_action')
-        local context,start=marker_identity17(unit,wa)
+        local context,start=marker_identity17(wa)
         local component=read(unit,'action_module_position_finder')
-        if not context or not component then return nil end
+        if not context or not component or not action._position_finder_module
+            or action._position_finder_module._position_finder_component~=component then return nil end
         local position=NativeFields146.read_field146(component,'position')
         local t=native_time146()
         local r=marker17
-        if not r or r.unit~=unit or r.context~=context or r.start~=start
+        if not r or r.epoch~=(mod._targeting_context_epoch18 or 0) or r.context~=context or r.start~=start
             or not clock146(t) or t<r.t or t-r.t>0.05 then return nil end
         local ok,gap=pcall(function()return Vector3.length(position-r.box:unbox())end)
         if ok and clock146(gap) and gap<0.00001 then return position end
@@ -1361,6 +1397,8 @@ function M.new(shared, cache_value)
     end
     function self:prediction_delay(unit)
         if self.player~=unit or not self.owner or not self.goal then return 0 end
+        local _,current=shared._direct_local_context()
+        if not current or current~=unit or not self.owner then return 0 end
         local wa=read(unit,'weapon_action')
         local s=wa and Policy.model(wa.template_name)
         if not s or wa.current_action_name~=s.charge_action then return 0 end
@@ -1377,7 +1415,8 @@ function M.new(shared, cache_value)
         return math.max(0,self.goal-level)*duration*multiplier
     end
     function self:commitment(unit)
-        if not self.owner or self.player~=unit or not self.charge_target
+        local _,current=shared._direct_local_context()
+        if not current or current~=unit or not self.owner or self.player~=unit or not self.charge_target
             or not alive(self.charge_target,false) then return nil end
         local wa=read(unit,'weapon_action')
         local s=wa and Policy.model(wa.template_name)
@@ -1421,12 +1460,11 @@ function M.new(shared, cache_value)
         return false
     end
     function self:tick(handler,cache,service,index,read_input)
-        if not handler or not handler._player or handler._player~=mod._cached_player
-            or not shared._player_is_local_human(handler._player) then
+        local player,unit=shared._direct_local_context()
+        if not handler or not player or handler._player~=player then
             if self.player or self.cool_goal then self:reset_runtime() end
             return false
         end
-        local unit=handler._player.player_unit
         local wa=read(unit,'weapon_action')
         local name=wa and tostring(wa.template_name or '') or ''
         local s=Policy.model(name)
@@ -1763,6 +1801,10 @@ function M.new(shared, cache_value)
         if s.name=='inferno' and d.inferno_strategy=='LPM_SPREAD'
             and self.primary_ack>self.spread_last_ack and not charged_owner
             and self.scan_target==d.target_unit
+            and self.scan_epoch18==(mod._targeting_context_epoch18 or 0)
+            and self.scan_context18==NativeFields146.read_field146(wa,'action_context_id')
+            and self.scan_start18==NativeFields146.read_field146(wa,'start_t')
+            and self.scan_action18==action
             and self.spread_candidates and t-self.spread_candidate_at<=0.25 then
             self.spread_last_ack=self.primary_ack
             local chosen=Policy.inferno_spread_next146(self.spread_candidates,
