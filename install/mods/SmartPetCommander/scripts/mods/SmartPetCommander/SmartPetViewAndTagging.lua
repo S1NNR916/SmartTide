@@ -147,6 +147,10 @@ return function(shared)
     			_heal_auto_cancel(0, true)
     			return real
     		end
+            if not mod._order_note_start18('heal') then
+                _heal_auto_cancel(CFG.HEAL_AUTO_RETRY,true)
+                return func(self,action_name)
+            end
     		mod._heal_auto_stage = "hold"
     		mod._heal_auto_hold_until = _main_now() + CFG.HEAL_AUTO_HOLD_TIMEOUT
     		mod._skill_trace_phase("heal", "HOLD", "press-consumed/waiting-target-lock",
@@ -166,7 +170,12 @@ return function(shared)
     			_heal_auto_cancel(0, true)
     			return real
     		end
+            if not mod._order_aim_is_current18('heal',true) then
+                _heal_auto_cancel(CFG.HEAL_AUTO_RETRY,true)
+                return func(self,action_name)
+            end
             if mod._launch_heal then
+                if not mod._order_aim_is_current18('heal') then return true end
                 local ok_release, ready = pcall(mod._order_heal_release_ready)
                 if not ok_release or not ready then
                     mod._skill_trace_end("heal","CANCEL","release-target-no-longer-valid")
@@ -179,6 +188,7 @@ return function(shared)
     				mod._heal_arm_view_restore(CFG.HEAL_VIEW_RESTORE_DELAY)
     			end
     			mod._launch_heal = nil
+                mod._order_forget_aim18('heal')
     			mod._heal_auto_stage = nil
     			mod._heal_auto_started_t = 0
     			mod._heal_auto_hold_until = 0
@@ -210,15 +220,8 @@ return function(shared)
     			return func(self, action_name)
     		end
     		if real then
-    			if mod._flame_input_lock then
-    				-- During the committed cast AI owns LMB/RMB; ignore physical Primary Action
-    				-- so it cannot fight the selected Purgator fire mode. Synthetic mode-toggle
-    				-- edges below are still allowed.
-    				real = false
-    			else
     				mod._flame_auto_mode = nil
     				return real
-    			end
     		end
     		local current = mod._flame_current_type(mod._flame_auto_skull)
     		local mt = _main_now()
@@ -232,16 +235,6 @@ return function(shared)
     			end
     			return true
     		end
-    	end
-
-    	-- Compatibility fallback for patches that poll combat actions directly through
-    	-- InputService._get instead of the fixed-frame cache. Once Purgator is confirmed
-    	-- wielded, physical LMB/RMB are suppressed for the short committed transaction.
-    	if mod._flame_input_lock and mod._flame_auto_stage == "hold"
-    		and (action_name == "action_one_pressed" or action_name == "action_one_hold"
-    			or action_name == "action_two_pressed" or action_name == "action_two_hold"
-    			or action_name == "action_two_release" or action_name == "action_two_released") then
-    		return false
     	end
 
     	-- FULL AUTO Purgator/flamethrower skull. Real input wins exactly like the
@@ -261,6 +254,10 @@ return function(shared)
     			_flame_auto_cancel(0, true)
     			return real
     		end
+            if not mod._order_note_start18('flame') then
+                _flame_auto_cancel(CFG.FLAME_AUTO_RETRY,true)
+                return func(self,action_name)
+            end
     		mod._flame_auto_stage = "hold"
     		local now_hold = _main_now()
     		local commit_deadline = (mod._flame_commit_deadline or 0) > now_hold
@@ -286,7 +283,12 @@ return function(shared)
     			_flame_auto_cancel(0, true)
     			return real
     		end
+            if not mod._order_aim_is_current18('flame',true) then
+                _flame_auto_cancel(CFG.FLAME_AUTO_RETRY,true)
+                return func(self,action_name)
+            end
     		if mod._launch_flame then
+                if not mod._order_aim_is_current18('flame') then return true end
     			if not mod._flame_smart59_final_allowed() then
     				_flame_fail_current(CFG.FLAME_AUTO_RETRY, CFG.FLAME_FAILED_TARGET_SKIP, "shared-reserve-final-check")
     				return true -- native RMB cancellation wrapper owns the hold, never release-to-cast
@@ -316,6 +318,7 @@ return function(shared)
 
     	if action_name == "grenade_ability_hold" and mod:get("heal_block_second")
     		and mod._skull_state ~= nil and mod._skull_state == STATES.inject_ally then
+            if _read_real_input(self,action_name)==true then return true end
     		mod._launch_heal = nil
     		local t0 = _now()
     		if t0 then

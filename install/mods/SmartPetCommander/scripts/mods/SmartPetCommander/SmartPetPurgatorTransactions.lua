@@ -30,7 +30,6 @@ return function(shared)
     function mod.smartdefense_preempt_skill(reason)
     	if mod._flame_auto_stage then
     		mod._skill_trace_end("flame", "CANCEL", "smartdefense-preempt", tostring(reason or "-"))
-    		mod._flame_schedule_restore()
     		_flame_auto_cancel(0.25)
     		return true
     	end
@@ -714,7 +713,6 @@ return function(shared)
     	if ctx.kind ~= KIND_SKULL or not feature_enabled then
     		if mod._flame_auto_stage then
     			mod._skill_trace_end("flame", "CANCEL", "context-or-feature-disabled")
-    			_flame_schedule_restore()
     			_flame_auto_cancel(0)
     		elseif mod._flame_preaim_target then
     			_flame_auto_cancel(0)
@@ -725,7 +723,6 @@ return function(shared)
     	if mod._heal_auto_stage then
     		if mod._flame_auto_stage then
     			mod._skill_trace_end("flame", "CANCEL", "medicae-precedence")
-    			_flame_schedule_restore()
     			_flame_auto_cancel(0.25)
     		elseif mod._flame_preaim_target then
     			_flame_auto_cancel(0)

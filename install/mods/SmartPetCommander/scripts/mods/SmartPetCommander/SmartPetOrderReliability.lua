@@ -110,14 +110,22 @@ function M.install(mod, deps)
         return ok and value or nil
     end
     local function snapshot()
-        local p = Managers.player and Managers.player:local_player_safe(1)
-        local unit = p and p.player_unit
-        if not unit or not ALIVE[unit] then return nil end
+        local _,unit,_,_,epoch = deps.context()
+        local fixed=deps.fixed()
+        if not unit or not finite(fixed) then return nil end
         local ude = ScriptUnit.has_extension(unit, "unit_data_system")
         local inv, ga = component(ude, "inventory"), component(ude, "grenade_ability_action")
         local wa = component(ude, "weapon_action")
+        local ability=ScriptUnit.has_extension(unit,'ability_system')
+        local handler=ability and ability._action_handler
+        local weapon=ScriptUnit.has_extension(unit,'weapon_system')
+        if not ga or not inv or not handler then return nil end
         return {unit=unit, slot=inv and inv.wielded_slot, native=ga and ga.current_action_name,
-            weapon=wa and wa.current_action_name, valid=ga ~= nil and inv ~= nil}
+            weapon=wa and wa.current_action_name, component=ga, ability=ability, handler=handler,
+            template=ga.template_name, context=ga.action_context_id, start=ga.start_t, input=ga.used_input,
+            previous=ga.previous_action_name, weapon_component=wa, weapon_extension=weapon,
+            weapon_context=wa and wa.action_context_id, weapon_start=wa and wa.start_t,
+            fixed=fixed, epoch=epoch}
     end
     local function raw(service, name)
         if not service then return nil end
@@ -125,39 +133,81 @@ function M.install(mod, deps)
         return ok and v == true or false
     end
 
+    local primary={'action_one_pressed','action_one_hold','action_one_release','action_one_released',
+        'action_two_pressed','action_two_hold','action_two_release','action_two_released'}
+    local blitz={'grenade_ability_pressed','grenade_ability_hold','grenade_ability_release'}
+    local other={'combat_ability_pressed','combat_ability_hold','combat_ability_release',
+        'weapon_reload_pressed','weapon_reload_hold','interact_pressed','interact_hold','dodge'}
+    local wield={'wield_1','wield_2','wield_3','wield_3_gamepad','wield_4','wield_5',
+        'quick_wield','wield_next','wield_previous','wield_scroll_up','wield_scroll_down'}
+    function mod._order_physical_sample(service,cache,lookup,index)
+        local function any(keys,use_cache)
+            for _,key in ipairs(keys) do
+                if raw(service,key) or (use_cache and cache and lookup and lookup[key]
+                    and mod._input_cache_get(cache,lookup,key,index)==true) then return true end
+            end
+            return false
+        end
+        return {blitz=any(blitz,false),manual=any(primary,false) or any(other,true),wield=any(wield,true)}
+    end
+
+    function mod._order_note_start18(kind)
+        local s=snapshot()
+        if not s or s.template~='cryptic_servo_skull_order' or s.native=='action_aim'
+            or s.native=='action_companion_start_ability' or not finite(s.context) then return false end
+        s.kind=kind
+        mod._order_aim18=s
+        return true
+    end
+
+    local function matching_aim(tx,s)
+        if not tx or not s or s.unit~=tx.unit or s.epoch~=tx.epoch or s.handler~=tx.handler
+            or s.component~=tx.component or s.template~=tx.template or s.native~='action_aim'
+            or not finite(s.start) or not finite(s.context) or s.start<tx.fixed or s.fixed<s.start
+            or s.input~='grenade_ability_pressed' or s.context==tx.context then return false end
+        if not tx.aim_context then tx.aim_context=s.context;tx.aim_start=s.start;tx.aim_slot=s.slot end
+        return s.context==tx.aim_context and s.start==tx.aim_start and s.slot==tx.aim_slot
+    end
+
+    function mod._order_aim_is_current18(kind,waiting)
+        local tx,s=mod._order_aim18,snapshot()
+        if not tx or tx.kind~=kind then return false end
+        if matching_aim(tx,s) then return true end
+        return waiting and s and not tx.aim_context and s.epoch==tx.epoch and s.handler==tx.handler
+            and s.component==tx.component and s.template==tx.template and s.context==tx.context
+            and s.native==tx.native and s.fixed>=tx.fixed and s.fixed-tx.fixed<=.22
+    end
+
+    function mod._order_forget_aim18(kind)
+        if mod._order_aim18 and mod._order_aim18.kind==kind then mod._order_aim18=nil end
+    end
+
     function mod._order_cancel_begin(kind)
         if mod._order_cancel then return end -- never reset an in-flight deadline
-        local s = snapshot()
-        if not s then return end
-        if s.native == "action_companion_start_ability" then
-            note("already-native-committed", "kind=" .. tostring(kind))
-            return -- an accepted order cannot be undone by a client mod
-        end
-        mod._order_cancel = {kind=kind, unit=s.unit, started=now(), deadline=now()+0.80,
-            seen_aim=s.native == "action_aim",
-            return_slot=(kind == "flame" and mod._flame_restore_slot or mod._order_start_slot) == "slot_secondary" and "wield_2" or "wield_1"}
+        local tx=mod._order_aim18
+        mod._order_aim18=nil
+        if not tx or tx.kind~=kind or not matching_aim(tx,snapshot()) then return end
+        tx.started=now();tx.deadline=tx.started+.80
+        local previous=kind=='flame' and mod._flame_restore_slot or mod._order_start_slot
+        if previous=='slot_primary' or previous=='slot_secondary' then tx.return_slot=previous end
+        mod._order_cancel=tx
         if mod._flame_clear_restore_context then mod._flame_clear_restore_context() end
         note("cancel-request", "kind=" .. tostring(kind) .. " input=hold+native-RMB-cancel")
     end
 
-    function mod._order_abort_values(service)
+    function mod._order_abort_values(service,physical)
         local tx = mod._order_cancel
         if not tx then return nil end
         local t, s = now(), snapshot()
-        if not s or s.unit ~= tx.unit then
+        if not s or s.unit~=tx.unit or s.epoch~=tx.epoch or s.handler~=tx.handler or s.component~=tx.component then
             mod._order_cancel = nil
             return nil
         end
         -- Genuine Blitz input transfers ownership back to the player. Do not cancel
         -- their new cast and do not synthesize a release of their held key.
-        local manual_takeover=raw(service,"grenade_ability_hold") or raw(service,"grenade_ability_pressed")
-        if not manual_takeover then
-            for _,key in ipairs({"wield_1","wield_2","wield_3","wield_3_gamepad","wield_4","wield_5",
-                "quick_wield","wield_scroll_up","wield_scroll_down","action_one_pressed"}) do
-                if raw(service,key) then manual_takeover=true;break end
-            end
-        end
-        if manual_takeover then
+        physical=physical or mod._order_physical_sample(service)
+        if physical.manual or physical.wield then tx.manual_handoff=true end
+        if physical.blitz then
             mod._order_cancel = nil
             note("cancel-player-takeover", "kind=" .. tostring(tx.kind))
             return nil
@@ -167,51 +217,67 @@ function M.install(mod, deps)
             note("cancel-too-late-native-committed", "kind=" .. tostring(tx.kind))
             return nil
         end
-        if s.native == "action_aim" then tx.seen_aim=true end
-        if s.valid and (tx.seen_aim or t-tx.started >= 0.30) and s.native ~= "action_aim"
-            and (s.slot ~= "slot_grenade_ability" or s.weapon == "action_cancel"
-                or s.weapon == "action_unwield_to_previous") then
+        if not matching_aim(tx,s) then
             mod._order_cancel = nil
-            note("cancel-confirmed", "kind=" .. tostring(tx.kind))
+            if not tx.manual_handoff and tx.return_slot and s.slot==tx.aim_slot
+                and s.slot=='slot_grenade_ability' and s.template==tx.template and s.native=='none'
+                and s.previous=='action_aim' and s.context==tx.aim_context and s.start==tx.aim_start
+                and s.weapon_component and s.weapon_extension then
+                mod._order_restore18=s
+                mod._flame_restore_slot=tx.return_slot
+                mod._flame_restore_pending=true
+                mod._flame_restore_attempts=0
+                mod._flame_restore_next_t=t
+                mod._flame_restore_deadline=t+deps.restore_deadline
+            end
+            note("cancel-owner-ended", "kind=" .. tostring(tx.kind))
             return nil
         end
-        if t >= tx.deadline then
-            -- Finite fail-safe, not an immortal synthetic key: relinquish all inputs
-            -- and suspend further auto-orders for this gameplay session. A server/mod
-            -- refusing BOTH native cancel and native weapon selection needs a live log.
-            mod._order_cancel = nil
+        if t>=tx.deadline and not tx.unconfirmed then
+            tx.unconfirmed=true
             mod._order_faulted = true
             note("cancel-unconfirmed-auto-orders-suspended", "use-manual-RMB-or-weapon-selection")
-            return nil
         end
-        local values = {grenade_ability_hold=true, grenade_ability_pressed=false,
-            action_two_pressed=true, action_two_hold=true,
-            action_one_pressed=false, action_one_hold=false,
-            action_two_release=false, action_two_released=false}
-        if t-tx.started >= 0.15 and s.slot == "slot_grenade_ability" then values[tx.return_slot] = true end
+        local values={grenade_ability_hold=true}
+        if not physical.manual and not physical.wield and type(s.ability.action_input_is_currently_valid)=='function' then
+            local ok,allowed=pcall(s.ability.action_input_is_currently_valid,s.ability,
+                'grenade_ability_action','block_cancel','action_two_pressed',s.fixed)
+            if ok and allowed==true then values.action_two_pressed=true end
+        end
         return values
     end
 
-    function mod._order_apply_abort_cache(cache, lookup, index, service)
+    function mod._order_restore_allowed18(input)
+        local owner=mod._order_restore18
+        local s=owner and snapshot()
+        if not s or s.unit~=owner.unit or s.epoch~=owner.epoch or s.handler~=owner.handler or s.slot~=owner.slot
+            or s.context~=owner.context or s.start~=owner.start or s.native~=owner.native
+            or s.weapon_extension~=owner.weapon_extension or s.weapon_component~=owner.weapon_component
+            or s.weapon~=owner.weapon
+            or s.weapon_context~=owner.weapon_context or s.weapon_start~=owner.weapon_start then return false end
+        local ok,allowed=pcall(s.weapon_extension.action_input_is_currently_valid,s.weapon_extension,
+            'weapon_action','wield',input,s.fixed)
+        return ok and allowed==true
+    end
+
+    function mod._order_apply_abort_cache(cache, lookup, index, service, physical)
         if service and service.type ~= nil and service.type ~= "Ingame" then return false end
-        local values = mod._order_abort_values(service)
+        local values = mod._order_abort_values(service,physical)
         if not values then return false end
-        local manual_wield = false
-        for _, key in ipairs({"wield_1","wield_2","wield_3","wield_3_gamepad","wield_4","wield_5",
-            "quick_wield","wield_scroll_up","wield_scroll_down"}) do
-            if raw(service,key) then manual_wield=true; break end
-        end
         for name,value in pairs(values) do
-            if not (manual_wield and (name == "wield_1" or name == "wield_2")) then
-                mod._input_cache_set(cache,lookup,name,index,value)
-            end
+            mod._input_cache_set(cache,lookup,name,index,value)
         end
         return true
     end
 
     function mod._order_wrap_get(func, service, action)
         if service.type ~= nil and service.type ~= "Ingame" then return func(service,action) end
-        local values = mod._order_abort_values(service)
+        local physical
+        if mod._order_cancel or mod._flame_auto_stage or mod._heal_auto_stage then
+            physical=mod._order_physical_sample(service)
+            mod._order_preempt_physical18(physical)
+        end
+        local values = mod._order_abort_values(service,physical)
         if values and values[action] ~= nil then
             if (action == "wield_1" or action == "wield_2") then
                 -- Let the fixed-cache path resolve competing manual weapon choices.
@@ -229,7 +295,7 @@ function M.install(mod, deps)
         local value = mod._order_legacy_get(func,service,action)
         -- Legacy code can discover a timeout while reading HOLD. Apply cancel in
         -- THIS same query, before its false return could become an aim_released edge.
-        values = mod._order_abort_values(service)
+        values = mod._order_abort_values(service,physical)
         if values and values[action] ~= nil and action ~= "wield_1" and action ~= "wield_2" then
             return values[action]
         end
@@ -266,6 +332,7 @@ function M.install(mod, deps)
 
     function mod._order_reset()
         mod._order_cancel,mod._order_faulted=nil,nil
+        mod._order_aim18=nil
         mod._order_start_slot,mod._order_aim_error_t,mod._order_build_logged_unit=nil,nil,nil
     end
     note("BUILD", "package=4.5.46 atomic-press-hold=true cancel=native-RMB position=ballistic-ground+2 heal-lock=bounded-reacquire flame-attribution=exact-profile")

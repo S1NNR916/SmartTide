@@ -260,6 +260,7 @@ return function(shared)
 
     function _heal_auto_cancel(retry_delay, native_finished_or_manual)
     	if mod._heal_auto_stage == "hold" and not native_finished_or_manual then mod._order_cancel_begin("heal") end
+        mod._order_forget_aim18('heal')
     	if mod._heal_view_saved_yaw ~= nil then
     		mod._heal_arm_view_restore(CFG.HEAL_VIEW_RESTORE_DELAY)
     	end
@@ -519,6 +520,7 @@ return function(shared)
     -- before the Blitz press, decide ONE restore target, and at most send two normal wield
     -- inputs. No inventory component is written by the mod.
     function mod._flame_clear_restore_context()
+        mod._order_restore18=nil
     	mod._flame_prev_slot = nil
     	mod._flame_restore_slot = nil
     	mod._flame_restore_pending = false
@@ -551,15 +553,6 @@ return function(shared)
     	-- Purgator should normally start from a weapon. If another slot is somehow active,
     	-- primary melee is the deterministic safe fallback rather than a swap ping-pong.
     	mod._flame_restore_slot = "slot_primary"
-    end
-
-    function mod._flame_schedule_restore()
-    	local slot = mod._flame_restore_slot
-    	if slot ~= "slot_primary" and slot ~= "slot_secondary" then return end
-    	mod._flame_restore_pending = true
-    	mod._flame_restore_attempts = 0
-    	mod._flame_restore_next_t = _main_now()
-    	mod._flame_restore_deadline = _main_now() + CFG.FLAME_RESTORE_DEADLINE
     end
 
     -- V4.5 Medicae uses commit-only "tiny transaction" view ownership. The camera moves
@@ -649,6 +642,7 @@ return function(shared)
 
     function _flame_auto_cancel(retry_delay, native_finished_or_manual)
     	if mod._flame_auto_stage == "hold" and not native_finished_or_manual then mod._order_cancel_begin("flame") end
+        mod._order_forget_aim18('flame')
     	if mod._flame_view_saved_yaw ~= nil then
     		mod._flame_arm_view_restore(CFG.FLAME_VIEW_RESTORE_DELAY)
     	end
@@ -688,7 +682,6 @@ return function(shared)
     	if target and HEALTH_ALIVE[target] and (skip_delay or 0) > 0 then
     		mod._flame_skip[target] = _main_now() + skip_delay
     	end
-    	mod._flame_schedule_restore()
     	_flame_auto_cancel(retry_delay)
     end
 

@@ -418,8 +418,26 @@ return function(shared)
     mod._v45_policy = mod:io_dofile("SmartPetCommander/scripts/mods/SmartPetCommander/SmartPetMeleePolicy")
     mod._v45_policy.install(mod, {now=_main_now, game_now=_now, ctx=_ctx, status=PlayerUnitStatus})
     mod._order_reliability = mod:io_dofile("SmartPetCommander/scripts/mods/SmartPetCommander/SmartPetOrderReliability")
+    local OrderFixedFrame=require('scripts/utilities/fixed_frame')
     mod._order_reliability.install(mod, {now=_main_now, real_input=_read_real_input,
+        context=_pet_targeting_context,fixed=OrderFixedFrame.get_latest_fixed_time,
+        restore_deadline=CFG.FLAME_RESTORE_DEADLINE,
         ballistic=require("scripts/extension_systems/weapon/actions/utilities/ballistic_raycast")})
+    function mod._order_preempt_physical18(physical)
+        if not (physical.blitz or physical.manual or physical.wield) then return end
+        if mod._flame_auto_stage then
+            mod._skill_trace_end('flame','CANCEL','physical-input')
+            _flame_auto_cancel(0.35,physical.blitz)
+            mod._flame_clear_view_restore()
+        end
+        if mod._heal_auto_stage then
+            mod._skill_trace_end('heal','CANCEL','physical-input')
+            _heal_auto_cancel(0.35,physical.blitz)
+            mod._heal_clear_view_restore()
+        end
+        mod._flame_clear_restore_context()
+        if physical.blitz then mod._order_aim18=nil end
+    end
 
     -- V4.5.4: prove manual camera takeover from real look actions.  The old code compared
     -- orientation values after a programmatic snap; Darktide itself may settle those values
@@ -464,34 +482,19 @@ return function(shared)
         if not context or self._player ~= context.player then return end
     	local lookup = self._action_lookup
     	if not lookup then return end
+        local physical
+        if mod._order_cancel or mod._flame_auto_stage or mod._heal_auto_stage or mod._flame_restore_pending then
+            physical=mod._order_physical_sample(input_service,input_cache,lookup,index)
+            mod._order_preempt_physical18(physical)
+        end
     	local input_now = _main_now()
     	mod._capture_physical_look(input_cache, lookup, index, input_now)
-    	if mod._order_apply_abort_cache(input_cache, lookup, index, input_service) then return end
-
-    	-- Explicit player wield/swap input always wins over an automatic Purgator transaction.
-    	-- This is deliberately broader than LMB/RMB ownership: SmartDefense/SmartPet may protect a
-    	-- combat action, but neither mod is allowed to imprison the player in a weapon/Blitz.
-    	local manual_wield = false
-    	local wield_names = { "wield_1", "wield_2", "wield_3", "wield_3_gamepad", "wield_4", "wield_5", "quick_wield", "wield_scroll_up", "wield_scroll_down" }
-    	for i = 1, #wield_names do
-    		local name = wield_names[i]
-    		if lookup[name] and mod._input_cache_get(input_cache, lookup, name, index) then
-    			manual_wield = true
-    			break
-    		end
-    	end
-    	if manual_wield then
-    		if mod._flame_auto_stage then
-    			mod._skill_trace_end("flame", "CANCEL", "manual-wield")
-    			_flame_auto_cancel(0.35)
-    		end
-    		if mod._flame_restore_pending then mod._flame_clear_restore_context() end
-            if mod._order_apply_abort_cache(input_cache,lookup,index,input_service) then return end
-    	end
+    	if mod._order_apply_abort_cache(input_cache,lookup,index,input_service,physical) then return end
+        if physical and (physical.blitz or physical.manual or physical.wield) then return end
 
     	-- Finite normal-input restore after a failed/preempted Purgator cast. Never queue,
     	-- never alternate slots, and never exceed the two-attempt/deadline transaction.
-    	if mod._flame_restore_pending and not manual_wield then
+    	if mod._flame_restore_pending then
     		local player = Managers.player and Managers.player:local_player_safe(1)
     		local unit = player and player.player_unit
     		local current = unit and _wielded_slot_body(unit) or nil
@@ -515,22 +518,12 @@ return function(shared)
     				if clip <= 0 or reloading then mod._flame_restore_slot = "slot_primary" end
     			end
     			local input_name = mod._flame_restore_slot == "slot_secondary" and "wield_2" or "wield_1"
-    			if lookup[input_name] and mod._input_cache_set(input_cache, lookup, input_name, index, true) then
+                if not mod._order_restore_allowed18(input_name) then
+                    mod._flame_clear_restore_context()
+                elseif lookup[input_name] and mod._input_cache_set(input_cache, lookup, input_name, index, true) then
     				mod._flame_restore_attempts = (mod._flame_restore_attempts or 0) + 1
     				mod._flame_restore_next_t = input_now + CFG.FLAME_RESTORE_RETRY
     			end
-    		end
-    	end
-
-    	-- Once Purgator is actually wielded, automation owns only its short LMB/RMB skill
-    	-- transaction until release/fail. Camera/look always remains physical-player owned.
-    	-- Suppress PHYSICAL primary/secondary combat actions first; the smart-mode synthetic
-    	-- Primary Action edge is injected later in this same hook and therefore still works.
-    	if mod._flame_input_lock and mod._flame_auto_stage == "hold" then
-    		local lock_names = { "action_one_pressed", "action_one_hold", "action_two_pressed", "action_two_hold", "action_two_release", "action_two_released" }
-    		for i = 1, #lock_names do
-    			local name = lock_names[i]
-    			if lookup[name] then mod._input_cache_set(input_cache, lookup, name, index, false) end
     		end
     	end
 
@@ -618,7 +611,7 @@ return function(shared)
     	if mod._flame_auto_stage == "hold" and _opt("flame_smart_mode", true)
     		and mod._flame_auto_mode and lookup.action_one_pressed then
     		local current_input = mod._input_cache_get(input_cache, lookup, "action_one_pressed", index)
-    		if current_input and not mod._flame_input_lock then
+    		if current_input then
     			mod._flame_auto_mode = nil
     		else
     			local current_mode = mod._flame_current_type(mod._flame_auto_skull)
