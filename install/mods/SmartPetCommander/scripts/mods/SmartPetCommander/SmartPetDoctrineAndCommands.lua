@@ -302,8 +302,199 @@ return function(shared)
         return false
     end
 
+    local function doctrine_scope(unit)
+        if not unit then return end
+        local ae=ScriptUnit.has_extension(unit,"ability_system")
+        local weapon=ScriptUnit.has_extension(unit,"weapon_system")
+        local secondary=weapon and weapon._weapons and weapon._weapons.slot_secondary
+        local handler=ae and ae._is_local_unit and ae._unit==unit and ae._action_handler
+        local lane=handler and handler._registered_components and handler._registered_components.combat_ability_action
+        local data=ae and ae._abilities and ae._abilities.combat_ability_action
+        local ability=data and data.ability
+        local state=Managers.state
+        local world=Managers.world
+        local session=state and state.game_session
+        if not lane or not lane.component or not ability or ability.name~=mod._AUTO_DOCTRINE_ABILITY
+            or lane.component.template_name~=ability.ability_template or not secondary or not session
+            or not world or not world:is_world_enabled("level_world")
+            or ae._world~=world:world("level_world") or weapon._world~=ae._world then return end
+        local pool=ae:get_target_ability_resource_pool("combat_ability")
+        return ae,handler,lane,data,weapon,secondary,pool,session
+    end
+
+    local function doctrine_live(receipt,unit)
+        local core=get_mod("SmartCombatCore")
+        local clock=core and core.smart_time
+        if not receipt or receipt.unit~=unit or not clock
+            or clock:generation()~=receipt.generation or clock:simulation_generation()~=receipt.simulation then return end
+        local ae,handler,lane,data,weapon,secondary,pool,session=doctrine_scope(unit)
+        if not lane or ae~=receipt.extension or handler~=receipt.handler or lane.component~=receipt.component
+            or data.ability~=receipt.ability or weapon~=receipt.weapon or secondary~=receipt.secondary
+            or pool~=receipt.pool or session~=receipt.session then return end
+        return lane
+    end
+
+    function mod._auto_doctrine_reset_receipts()
+        mod._auto_doctrine_pending=nil
+        mod._auto_doctrine_staged=nil
+        mod._auto_doctrine_receipt=nil
+        mod._auto_doctrine_stopping=nil
+        mod._auto_doctrine_owned=false
+        mod._auto_doctrine_owned_since=0
+        mod._auto_doctrine_no_need_since=nil
+    end
+
+    function mod._auto_doctrine_refresh(unit,now)
+        if not mod:is_enabled() or not _opt("auto_doctrine_enabled",true) then
+            mod._auto_doctrine_reset_receipts()
+            return false
+        end
+        local stopping=mod._auto_doctrine_stopping
+        if stopping then
+            local lane=doctrine_live(stopping,unit)
+            local buff=unit and ScriptUnit.has_extension(unit,"buff_system")
+            if not lane or lane.component.action_context_id~=stopping.context or buff~=stopping.buff
+                or now>stopping.expires or stopping.active_component.active then
+                mod._auto_doctrine_stopping=nil
+            elseif stopping.terminal and not buff:has_running_buff_with_index(stopping.buff_index,stopping.component_index) then
+                mod._auto_doctrine_stopping=nil
+                mod._skill_stat_bump("doctrine_auto_ended")
+            end
+        end
+        local pending=mod._auto_doctrine_pending
+        if pending then
+            local lane=doctrine_live(pending,unit)
+            if not lane or lane.component.action_context_id~=pending.context
+                or now<pending.emitted or now>pending.expires
+                or not pending.stop and _wielded_slot_body(unit)~="slot_secondary" then
+                mod._auto_doctrine_pending=nil
+            end
+        end
+        local receipt=mod._auto_doctrine_receipt
+        if not receipt then return false end
+        local lane=doctrine_live(receipt,unit)
+        local buff=unit and ScriptUnit.has_extension(unit,"buff_system")
+        local invalid=not lane or lane.component.action_context_id~=receipt.context
+            or buff~=receipt.buff or not receipt.active_component.active
+        if invalid or (now>receipt.expires or mod._auto_doctrine_owned)
+            and not buff:has_running_buff_with_index(receipt.buff_index,receipt.component_index) then
+            if mod._auto_doctrine_owned then mod._skill_stat_bump("doctrine_auto_ended") end
+            mod._auto_doctrine_reset_receipts()
+            mod._auto_doctrine_stop_retry_until=0
+            mod._auto_doctrine_clear_highlights()
+            return false
+        end
+        if not mod._auto_doctrine_owned and buff:has_running_buff_with_index(receipt.buff_index,receipt.component_index) then
+            mod._auto_doctrine_owned=true
+            mod._auto_doctrine_owned_since=receipt.observed
+            mod._skill_stat_bump("doctrine_owned_confirmed")
+        end
+        return mod._auto_doctrine_owned
+    end
+
+    function mod._auto_doctrine_prepare_input(unit,stop)
+        local now=_main_now()
+        local owned=mod._auto_doctrine_refresh(unit,now)
+        if not mod:is_enabled() or not _opt("auto_doctrine_enabled",true) or mod._auto_doctrine_pending
+            or mod._auto_doctrine_stopping
+            or (stop and not owned) or (not stop and (owned or _wielded_slot_body(unit)~="slot_secondary")) then return end
+        local ae,handler,lane,data,weapon,secondary,pool,session=doctrine_scope(unit)
+        if not lane or lane.running_action or lane.component.current_action_name~="none"
+            or type(pool)~="string" then return end
+        local active=ae._ability_components.combat_ability
+        local template=data.ability_template
+        local step=session.fixed_time_step
+        local core=get_mod("SmartCombatCore")
+        local clock=core and core.smart_time
+        local fixed=clock and clock:now("fixed")
+        if not active or active.active~=stop or not fixed or not step
+            or ae:action_input_is_currently_valid("combat_ability_action","stance_pressed","combat_ability_pressed",fixed)~=true then return end
+        return {unit=unit,extension=ae,handler=handler,component=lane.component,ability=data.ability,
+            weapon=weapon,secondary=secondary,pool=pool,session=session,active_component=active,
+            context=lane.component.action_context_id,fixed=fixed,
+            latest_start=fixed+template.action_inputs.stance_pressed.buffer_time+2*step,
+            settings=template.actions.action_stance_change,stop=stop,
+            generation=clock:generation(),simulation=clock:simulation_generation(),
+            balance=ae:remaining_ability_resource(pool)}
+    end
+
+    function mod._auto_doctrine_input_emitted(stamp,service)
+        local now=_main_now()
+        stamp.emitted,stamp.expires=now,now+CFG.AUTO_DOCTRINE_START_CONFIRM
+        stamp.legacy_service=service
+        mod._auto_doctrine_pending=stamp
+    end
+
+    function mod._auto_doctrine_physical_input(service,raw,cached)
+        local pending=mod._auto_doctrine_pending
+        if not pending and not mod._auto_doctrine_receipt then return end
+        local core=get_mod("SmartCombatCore")
+        local clock=core and core.smart_time
+        local own_legacy=pending and service and pending.legacy_service==service
+            and clock and pending.fixed==clock:now("fixed")
+        if raw==true or cached==true and not own_legacy then
+            mod._auto_doctrine_reset_receipts()
+        end
+    end
+
+    mod:hook_safe("ActionPrecisionStanceToggle","start",function(action,settings,t,_scale,params)
+        local ctx=shared._ctx()
+        if not ctx or action._player_unit~=ctx.unit then return end
+        local stamp=mod._auto_doctrine_pending
+        local lane=doctrine_live(stamp,ctx.unit)
+        local contexts=NetworkConstants and NetworkConstants.action_context_id
+        mod._auto_doctrine_pending=nil
+        if not lane or not contexts or lane.running_action~=action or settings~=stamp.settings
+            or action._ability_extension~=stamp.extension or action._ability~=stamp.ability
+            or action._combat_ability_component~=stamp.active_component
+            or lane.component.current_action_name~="action_stance_change"
+            or lane.component.action_context_id~=math.index_wrapper(stamp.context+1,contexts.max)
+            or not params or params.used_input~="combat_ability_pressed" or lane.component.used_input~="combat_ability_pressed"
+            or lane.component.start_t~=t or t<stamp.fixed-.000001 or t>stamp.latest_start+.000001
+            or stamp.active_component.active==stamp.stop then
+            mod._auto_doctrine_reset_receipts()
+            return
+        end
+        stamp.context=lane.component.action_context_id
+        stamp.observed=_main_now()
+        stamp.native_start=t
+        stamp.legacy_service=nil
+        if stamp.stop then
+            local owned=mod._auto_doctrine_receipt
+            mod._auto_doctrine_reset_receipts()
+            if owned and owned.buff then
+                stamp.buff,stamp.buff_index,stamp.component_index=owned.buff,owned.buff_index,owned.component_index
+                mod._auto_doctrine_stopping=stamp
+            end
+            mod._skill_stat_bump("doctrine_native_stop")
+            return
+        end
+        stamp.buff=action._buff_extension
+        stamp.buff_index=action._precision_stance_buff_local_index
+        stamp.component_index=action._precision_stance_buff_component_index
+        if stamp.buff and stamp.buff_index and stamp.component_index then
+            mod._auto_doctrine_receipt=stamp
+            mod:info("SMARTDOCTRINE native-start context=%s pool=%s cost=%s observed_debit=%s",
+                tostring(stamp.context),stamp.pool,tostring(action._ability_cost_at_start),
+                tostring(math.max(0,stamp.balance-stamp.extension:remaining_ability_resource(stamp.pool))))
+            mod._auto_doctrine_refresh(ctx.unit,stamp.observed)
+        end
+    end)
+    mod:hook_safe("ActionPrecisionStanceToggle","finish",function(action,reason,_data,t,_elapsed,settings)
+        local receipt=mod._auto_doctrine_stopping or mod._auto_doctrine_receipt
+        if not receipt or action._player_unit~=receipt.unit then return end
+        local lane=doctrine_live(receipt,receipt.unit)
+        if lane and lane.running_action==action and settings==receipt.settings
+            and lane.component.action_context_id==receipt.context
+            and lane.component.start_t==receipt.native_start and t>=receipt.native_start then
+            receipt.terminal=reason or "UNKNOWN"
+        end
+    end)
+
     function mod._auto_doctrine_request_stop(reason)
-        if not mod._auto_doctrine_owned then return false end
+        local ctx=shared._ctx()
+        if not ctx or not mod._auto_doctrine_refresh(ctx.unit,_main_now())
+            or mod._auto_doctrine_pending then return false end
         local mt = _main_now()
         -- The post-start lock prevents immediately starting ANOTHER stance. It must never
         -- suppress a legitimate stop of the stance we already own (no ammo, melee pressure,
@@ -455,6 +646,7 @@ return function(shared)
 
     function mod._auto_doctrine_tick(t, ctx, summary, ae, can_use, charges, ability_input_valid, sd_active)
         if not _opt("auto_doctrine_enabled", true) then
+            mod._auto_doctrine_reset_receipts()
             if next(mod._auto_doctrine_highlighted or {}) then mod._auto_doctrine_clear_highlights() end
             return false
         end
@@ -462,19 +654,12 @@ return function(shared)
         mod._skill_stat_rate_bump("doctrine_considered", mt, 0.5)
         local active = mod._auto_doctrine_active(ctx)
         if not active and not mod._auto_doctrine_owned and next(mod._auto_doctrine_highlighted or {})
-            and mt > (mod._auto_doctrine_pending_owned_until or 0) then
+            and not mod._auto_doctrine_pending then
             mod._auto_doctrine_clear_highlights()
         end
         if active then
             mod._skill_stat_rate_bump("doctrine_active", mt, 0.5)
-            if not mod._auto_doctrine_owned and mt <= (mod._auto_doctrine_pending_owned_until or 0) then
-                mod._auto_doctrine_owned = true
-                mod._auto_doctrine_owned_since = mt
-                mod._auto_doctrine_no_need_since = nil
-                mod._skill_stat_bump("doctrine_owned_confirmed")
-            end
-            -- Never auto-toggle a manually started stance. Only a stance confirmed immediately
-            -- after OUR own start request can be automatically ended.
+            -- Only a native buff tied to the exact synthetic edge can be automatically ended.
             if mod._auto_doctrine_owned then
                 local state = mod._auto_f_player_state(ctx)
                 local stop, stop_reason = mod._auto_doctrine_stop_need(ctx, summary, state)
@@ -497,17 +682,8 @@ return function(shared)
                 end
             end
             return false
-        elseif mod._auto_doctrine_owned then
-            -- Active buff disappeared: ownership ends and the post-stance reload logic in
-            -- SmartDefense may independently use the remaining reload-speed tail.
-            mod._auto_doctrine_owned = false
-            mod._auto_doctrine_owned_since = 0
-            mod._auto_doctrine_stop_retry_until = 0
-            mod._auto_doctrine_pending_owned_until = 0
-            mod._auto_doctrine_no_need_since = nil
-            mod._auto_doctrine_clear_highlights()
-            mod._skill_stat_bump("doctrine_auto_ended")
         end
+        if mod._auto_doctrine_pending or mod._auto_doctrine_stopping then return false end
         if mt < (mod._auto_doctrine_lock_until or 0) then
             mod._skill_stat_rate_bump("doctrine_lock", mt, 0.5)
             return false
@@ -589,7 +765,6 @@ return function(shared)
                 mod._skill_stat_bump("doctrine_requested")
                 mod._auto_doctrine_lock_until = mt + CFG.AUTO_DOCTRINE_POST_LOCK
                 mod._auto_doctrine_last_reason = reason
-                mod._auto_doctrine_pending_owned_until = mt + CFG.AUTO_DOCTRINE_START_CONFIRM
                 mod._auto_doctrine_mark_highlights(reason_enemy, reason)
                 _dbg(t, "Auto-Doctrines -> SmartDefense: %s charges=%.1f", tostring(reason), tonumber(charges) or 0)
             else
@@ -603,7 +778,6 @@ return function(shared)
         mod._auto_f_request_t = mt
         mod._auto_f_last_reason = "doctrine:" .. tostring(reason)
         mod._auto_doctrine_last_reason = reason
-        mod._auto_doctrine_pending_owned_until = mt + CFG.AUTO_DOCTRINE_START_CONFIRM
         mod._auto_doctrine_lock_until = mt + CFG.AUTO_DOCTRINE_POST_LOCK
         mod._auto_doctrine_mark_highlights(reason_enemy, reason)
         _dbg(t, "Auto-Doctrines F: %s charges=%.1f", tostring(reason), tonumber(charges) or 0)
@@ -611,6 +785,9 @@ return function(shared)
     end
 
     function mod._auto_f_tick(t, ctx)
+        if mod._auto_doctrine_pending or mod._auto_doctrine_receipt or mod._auto_doctrine_stopping then
+            mod._auto_doctrine_refresh(ctx.unit,_main_now())
+        end
     	-- SmartDefense owns the actual local-player dodge/slide/F input edges, but SmartPet still
     	-- owns the mature decision policy for Skitarii F value (reload collapse, ranged crisis,
     	-- Captain shield exploit, charge reserve). With SmartDefense active we run the same

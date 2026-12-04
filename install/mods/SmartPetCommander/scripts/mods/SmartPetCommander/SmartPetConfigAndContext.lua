@@ -473,7 +473,6 @@ return function(shared)
     mod._auto_f_last_reason = nil
     mod._auto_doctrine_lock_until = 0
     mod._auto_doctrine_last_reason = nil
-    mod._auto_doctrine_pending_owned_until = 0
     mod._auto_doctrine_owned = false
     mod._auto_doctrine_owned_since = 0
     mod._auto_doctrine_stop_retry_until = 0
@@ -624,6 +623,7 @@ return function(shared)
         if mod._order_reset then mod._order_reset() end
         if mod._reset_decoder_context then mod._reset_decoder_context() end
         if mod._v45_reset then mod._v45_reset() end
+        if mod._auto_doctrine_reset_receipts then mod._auto_doctrine_reset_receipts() end
         if mod._pet_rescue_reset then mod._pet_rescue_reset() end
         if mod._pet_response73 then mod._pet_response73:reset() end
         for _,key in ipairs({'_pending_order','_await_confirm','_launch_heal','_launch_flame',
@@ -642,7 +642,7 @@ return function(shared)
             '_det_hold_until','_det_close_since','_det_cluster_n',
             '_skull_skill_preempt_until','_flame_auto_hold_until','_flame_auto_next_t',
             '_auto_f_next_t','_auto_f_lock_until','_auto_doctrine_lock_until',
-            '_auto_doctrine_pending_owned_until','_auto_doctrine_stop_retry_until',
+            '_auto_doctrine_stop_retry_until',
             '_dodge_next_t','_dodge_move_until','_slide_next_t','_slide_hold_until',
             '_panic_until',
             '_last_order_t','_order_key_t','_next_update_t','_next_think_t'}) do mod[key]=0 end

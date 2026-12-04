@@ -499,6 +499,11 @@ return function(shared)
             end
             mod._v47_f_fallback_input(_main_now(),context.unit,input_service,raw,cached,manual)
         end
+        if (mod._auto_doctrine_pending or mod._auto_doctrine_receipt) and not mod._smartdefense_active()
+            and mod._input_cache_get(input_cache,lookup,"combat_ability_pressed",index)==true then
+            local raw=input_service and _read_real_input(input_service,"combat_ability_pressed")
+            mod._auto_doctrine_physical_input(input_service,raw,true)
+        end
         local physical
         if mod._order_cancel or mod._flame_auto_stage or mod._heal_auto_stage or mod._flame_restore_pending then
             physical=mod._order_physical_sample(input_service,input_cache,lookup,index)
@@ -551,7 +556,7 @@ return function(shared)
     			mod._auto_f_request = false
     			mod._auto_f_request_t = 0
     			mod._auto_f_next_t = _main_now() + CFG.AUTO_F_POST_FIRE_LOCK
-    		elseif mod._v45_fallback_allowed(mod._auto_f_last_reason, self._player.player_unit)
+    		elseif current==false and mod._v45_fallback_allowed(mod._auto_f_last_reason, self._player.player_unit)
                 and mod._input_cache_set(input_cache, lookup, "combat_ability_pressed", index, true) then
                 mod._v47_fallback_emitted(mod._auto_f_last_reason)
     			mod._auto_f_request = false

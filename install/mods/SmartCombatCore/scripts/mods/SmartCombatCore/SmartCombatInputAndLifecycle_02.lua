@@ -195,6 +195,14 @@ return function(shared)
             and mod._smart_feature_enabled("SmartDefense") then
             mod._v47_f_gate:takeover(now)
         end
+        if _cache_get(input_cache,lookup,"combat_ability_pressed",index)==true
+            and mod._smart_feature_enabled("SmartDefense") then
+            local pet=get_mod("SmartPetCommander")
+            if pet and pet._auto_doctrine_physical_input then
+                pet._auto_doctrine_physical_input(input_service,true,true)
+            end
+            mod._doctrine_request,mod._doctrine_stop_request=false,false
+        end
         local raw_rmb135=_cache_get(input_cache,lookup,'action_two_hold',index)
         local raw_lmb135=_cache_get(input_cache,lookup,'action_one_pressed',index)
         local raw_lmb_hold135=_cache_get(input_cache,lookup,'action_one_hold',index)
@@ -1637,26 +1645,21 @@ return function(shared)
             mod._v47_f_request_unit=nil
         end
 
-        if mod._doctrine_stop_request and lookup.combat_ability_pressed then
-            if now - (mod._doctrine_stop_request_t or 0) <= CFG.DOCTRINE_REQUEST_TTL then
-                if _cache_set(input_cache, lookup, "combat_ability_pressed", index, true) then
-                    _mark_injection("Doctrine-F-off")
-                    mod._v44_last_ability_request_source = "SmartDefense-Doctrine-Stop"
+        if mod._doctrine_stop_request or mod._doctrine_request then
+            local stop=mod._doctrine_stop_request==true
+            local requested_at=stop and mod._doctrine_stop_request_t or mod._doctrine_request_t
+            local pet=get_mod("SmartPetCommander")
+            if mod._smart_feature_enabled("SmartDefense") and pet and pet._auto_doctrine_prepare_input
+                and requested_at and now>=requested_at and now-requested_at<=CFG.DOCTRINE_REQUEST_TTL
+                and _cache_get(input_cache,lookup,"combat_ability_pressed",index)==false then
+                local receipt=pet._auto_doctrine_prepare_input(ctx.unit,stop)
+                if receipt and _cache_set(input_cache,lookup,"combat_ability_pressed",index,true) then
+                    pet._auto_doctrine_input_emitted(receipt)
+                    _mark_injection(stop and "Doctrine-F-off" or "Doctrine-F")
+                    mod._v44_last_ability_request_source=stop and "SmartDefense-Doctrine-Stop" or "SmartDefense-Doctrine"
                 end
             end
-            mod._doctrine_stop_request = false
-        end
-
-        if mod._doctrine_request and lookup.combat_ability_pressed then
-            if now - (mod._doctrine_request_t or 0) <= CFG.DOCTRINE_REQUEST_TTL then
-                -- Physical F already present in the cache wins naturally; setting true again
-                -- is idempotent and never creates a second edge.
-                if _cache_set(input_cache, lookup, "combat_ability_pressed", index, true) then
-                    _mark_injection("Doctrine-F")
-                    mod._v44_last_ability_request_source = "SmartDefense-Doctrine"
-                end
-            end
-            mod._doctrine_request = false
+            mod._doctrine_request,mod._doctrine_stop_request=false,false
         end
     end
     -- Single hook, single final settlement on every normal return. A remote

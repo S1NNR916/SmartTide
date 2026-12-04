@@ -851,7 +851,7 @@ return function(shared)
     		or (tonumber(flame_high) or 0) >= CFG.AUTO_DOCTRINE_PURGATOR_HIGH_COUNT
     		or ((tonumber(flame_high) or 0) >= 1 and (tonumber(flame_cluster) or 0) >= CFG.AUTO_DOCTRINE_PURGATOR_MIXED_CLUSTER)
     	if doctrine_active then
-    		if not mod._auto_doctrine_owned then
+    		if not mod._auto_doctrine_refresh(ctx.unit,mt) then
     			mod._skill_stat_rate_bump("flame_doctrine_wait", mt, 0.5)
     			mod._flame_preaim_target = nil
     			mod._flame_preaim_point = nil

@@ -133,6 +133,8 @@ return function(shared)
         if not ctx then return false end
         local ds = _doctrine_state(ctx)
         if not ds or not ds.active then return false end
+        local pet=get_mod("SmartPetCommander")
+        if not pet or not pet._auto_doctrine_refresh or not pet._auto_doctrine_refresh(ctx.unit,t) then return false end
         mod._doctrine_stop_request = true
         mod._doctrine_stop_request_t = t
         mod._sd_bump("doctrine_stop_requests")

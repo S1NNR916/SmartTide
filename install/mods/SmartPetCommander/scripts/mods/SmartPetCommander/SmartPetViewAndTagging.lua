@@ -85,9 +85,11 @@ return function(shared)
     	-- Smart Auto-F uses the same normal input path as a real Voltaic Expander/Emitter
     	-- press. The live input is read first, so a physical F always wins and cancels the
     	-- synthetic request instead of producing a duplicate edge.
-    	if action_name == "combat_ability_pressed" and (mod._auto_f_request or mod._v47_fallback_gate.pending) then
+    	if action_name == "combat_ability_pressed" and (mod._auto_f_request or mod._v47_fallback_gate.pending
+            or mod._auto_doctrine_pending or mod._auto_doctrine_receipt) then
     		local real = _read_real_input(self, action_name)
             local c = _ctx()
+            if real==true then mod._auto_doctrine_physical_input(self,real) end
             if mod._v47_fallback_gate.pending then
                 mod._v47_f_fallback_input(_main_now(),c and c.unit,self,real)
             end

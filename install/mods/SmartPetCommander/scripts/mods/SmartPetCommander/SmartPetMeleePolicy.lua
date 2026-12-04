@@ -230,10 +230,11 @@ function M.install(mod,deps)
         return true
     end
     function mod._v45_fallback_allowed(reason,player_unit)
-        -- The shared legacy F queue also carries ACD start/stop. Its behavior is
-        -- intentionally outside the new Voltaic reserve policy.
-        if type(reason)=='string' and (reason:sub(1,9)=='doctrine:' or reason:sub(1,14)=='doctrine-stop:') then
-            return true
+        -- Doctrine has the same physical F arbitration and its own native toggle.
+        local stop=type(reason)=="string" and reason:sub(1,14)=="doctrine-stop:"
+        if stop or type(reason)=="string" and reason:sub(1,9)=="doctrine:" then
+            mod._auto_doctrine_staged=mod._auto_doctrine_prepare_input(player_unit,stop)
+            return mod._auto_doctrine_staged~=nil
         end
         local gate=mod._v47_fallback_gate
         local now=deps.now()
@@ -249,7 +250,12 @@ function M.install(mod,deps)
         return true
     end
     function mod._v47_fallback_emitted(reason,service)
-        if type(reason)=='string' and (reason:sub(1,9)=='doctrine:' or reason:sub(1,14)=='doctrine-stop:') then return end
+        if type(reason)=='string' and (reason:sub(1,9)=='doctrine:' or reason:sub(1,14)=='doctrine-stop:') then
+            local stamp=mod._auto_doctrine_staged
+            mod._auto_doctrine_staged=nil
+            if stamp then mod._auto_doctrine_input_emitted(stamp,service) end
+            return
+        end
         local p=mod._v47_fallback_prepared
         if p then
             p.stamp.legacy_service=service
