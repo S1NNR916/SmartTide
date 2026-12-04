@@ -1,0 +1,385 @@
+{
+  "unit_id": "MELEE01-CONTACT-FORECAST",
+  "canonical_class": "PRODUCTION",
+  "canonical_priority": "P1",
+  "batch_id": "DEV_22",
+  "original_requirement_ids": [
+    1,
+    2,
+    5,
+    9,
+    10,
+    12,
+    21,
+    22,
+    23,
+    24,
+    44,
+    47
+  ],
+  "dependencies_original_union": [
+    "M01-POWER",
+    "MELEE01-STICKY-ADMISSION",
+    "S03-BUDGET"
+  ],
+  "depends_on_batches": [
+    "DEV_05",
+    "DEV_07",
+    "DEV_21"
+  ],
+  "internal_dependency_members": [],
+  "external_evidence_dependencies": [],
+  "binding_resolution_notes": [],
+  "implementation_checklist_deduplicated": [
+    "In estimate_action_damage factor the existing scalar native DamageCalculation path so a selected profile and its actual damage type/power/target index can be evaluated without mutating action or native state. Read 3rd/4th abort returns as well as ordinary/special; use native _damage_profile and _process_hit selection semantics, not \"always use abort\". Sticky profile selection is exactly (snapshot active and action.hit_stickyness_settings_special_active) or action.hit_stickyness_settings. No sticky if absent, no aborted contact, or disallowed actor/zone/armor/nonobjective prop. For source-proven forced abort tag + known eligible first contact, represent conditional sticky opportunity; other uncertain hit-mass/armor collision paths retain conservative nonsticky estimate with explicit unknown. Never infer actual hit from forecast.",
+    "Represent ordinary initial/abort impact separately from bounded delayed native sticky instances. Use duration * 0.9 / (instances or 1) and native fixed-step schedule, last_damage_profile or damage_profile; damage.damage_type; DEFAULT_POWER_LEVEL (PowerLevelSettings.default_power_level), target_index=1, same charge and actual target. No use of action.power_level for sticky ticks. Forecast crit, weakspot and applicable native buffs conservatively; do not assume server-only buff callbacks or guaranteed dodge-exit damage. Respect extra_duration, minimum dead-target fraction and native interruption. No credit to additional targets after a predicted abort unless separate native sweeps actually support it.",
+    "Extend decision_native_damage cache inputs or keep separate bounded per-decision profile bucket keyed by actual profile, damage type, phase, target, armor, zone, charge, power and existing context. Do not alias sticky and initial damage. Limit optional queries with current cooperative budget, preserve first-hit available fallback, no extra native objects retained.",
+    "Engine.project: keep first impact/first_prediction141/verified lethal-before-hit based on initial phase only. Add separate ordered delayed impact forecast and conservative chain-lock interval from eligible predicted sticky start. Engine.choose: schedule delayed damage and kill time at their own offsets (truncate at horizon/earlier death or interruption); do not add every tick to first-contact damage, and do not treat stick duration as new first-impact delay. combo_edge_time18 and fallback edge_time must not schedule offensive continuation inside predicted sticky lock; preserve source chain_time, time-scale, inclusive overlap and actual-live checks. Different branches remain separate cache keys.",
+    "Reuse same phased estimate in activation_breakpoint_probe/marginal, entries_frontier_snapshot, attack_utility and chain_tactical_candidate146/search for normal vs powered value, cost and timing. For this batch, either compute phase-aware value under budget or label unknown; never fabricate immediate lethal or make normal path appear free when it has native normal sticky. Do not change actual damage, inputs, buffs or resources. Coordinate shared projected resource transition with MELEE01-SNAPSHOT rather than charging per tick.",
+    "Extend existing contact event forecast for Force Sword light/heavy sticky tables (3 instances, native normal and last profiles and dodge damage). Apply actual abort override ordinary damage on initial contact, qualifying snapshot and breed/actor/hit-zone/armor conditions, then native SweepStickyness tick schedule and extra recovery. Preserve no-stick branches (unpowered, no abort, disallowed zone, invalid actor/prop); do not award future ticks after target death, interruption or dodge. Use scalar snapshots, no retained native actors.",
+    "Engine.project uses existing damage estimator with exact selected damage profile/power and conditional timing; pass scalar staged outcomes and native lock time to Engine.choose; compare same frontier in direct_primer_special_marginal and direct special comparator. Keep bounded work under S03-BUDGET."
+  ],
+  "defining_contract": {
+    "source": "BATCH_MELEE_01_IMPLEMENTATION_UNITS.json",
+    "contract": {
+      "unit_id": "MELEE01-CONTACT-FORECAST",
+      "priority": "P1",
+      "change_class": "production",
+      "disposition": "CONFIRMED_PRODUCTION_CHANGE_REQUIRED",
+      "original_requirement_ids": [
+        1,
+        2,
+        5,
+        9,
+        10,
+        12,
+        22,
+        47
+      ],
+      "affected_identities": [
+        "chainsword_2h_p1_m1",
+        "chainsword_2h_p1_m2",
+        "chainsword_p1_m1",
+        "chainsword_p1_m2",
+        "chainaxe_p1_m1",
+        "chainaxe_p1_m2",
+        "combataxe_p3_m2",
+        "combataxe_p3_m3"
+      ],
+      "dependencies": [
+        "MELEE01-STICKY-ADMISSION",
+        "M01-POWER",
+        "S03-BUDGET"
+      ],
+      "defect": "estimate_action_damage captures only first two returns of Action.damage_template and Engine.project schedules only initial impact (or separate sweep window end). Actual abort-specific profiles and selected sticky follow-up damage and time are absent from scoring; normal vs powered and combo comparisons can omit both native damage and commitment. Native sticky tick count is not one sweep per tick; contact and timing are conditional.",
+      "production_or_acceptance_files": [
+        {
+          "path": "install/mods/SmartMelee/scripts/mods/SmartMelee/SmartMeleeSpecialSemantics.lua",
+          "functions_and_lines": "estimate_action_damage:354-499 (453-497 profile loop)"
+        },
+        {
+          "path": "install/mods/SmartMelee/scripts/mods/SmartMelee/SmartMeleeNativeDamageCache.lua",
+          "functions_and_lines": "decision_native_damage:113+; per-action/target scalar cache and memo"
+        },
+        {
+          "path": "install/mods/SmartMelee/scripts/mods/SmartMelee/SmartMeleeDecisionEngine.lua",
+          "functions_and_lines": "Engine.project:304-397; Engine.choose:772+ (975-1085, damage and kill time update after 1085)"
+        },
+        {
+          "path": "install/mods/SmartMelee/scripts/mods/SmartMelee/SmartMeleeNativeActionGraph.lua",
+          "functions_and_lines": "edge_time:190-211; combo_edge_time18:254-288; entries_frontier_snapshot:713-745"
+        },
+        {
+          "path": "install/mods/SmartMelee/scripts/mods/SmartMelee/SmartMeleeActivationPolicy.lua",
+          "functions_and_lines": "best_breakpoint_action:22-36; activation_breakpoint_probe:39-80; activation_marginal:190-314"
+        },
+        {
+          "path": "install/mods/SmartMelee/scripts/mods/SmartMelee/SmartMeleeThreatContext.lua",
+          "functions_and_lines": "attack_utility:505+"
+        },
+        {
+          "path": "install/mods/SmartMelee/scripts/mods/SmartMelee/SmartMeleeChainSearch.lua",
+          "functions_and_lines": "search:158-318"
+        },
+        {
+          "path": "install/mods/SmartMelee/scripts/mods/SmartMelee/SmartMeleeNativeChainRouting.lua",
+          "functions_and_lines": "chain_tactical_candidate146:1192-1289"
+        }
+      ],
+      "native_references": [
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/utilities/action/action.lua",
+          "functions_and_lines": "damage_template:61-85 (four return values)"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/extension_systems/weapon/actions/action_sweep.lua",
+          "functions_and_lines": "start:240-278; allow_chain_actions:464-476; _start_hit_stickyness:584-644; _can_start_stickyness:666-713; _update_hit_stickyness:720-870; _process_sweep_results:1091-1133; _process_hit:1319-1408; _damage_profile:1730-1737"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/utilities/action/sweep_stickyness.lua",
+          "functions_and_lines": "num_damage_instances_this_frame:41-78; unit_which_aborted_sweep:80-91"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/utilities/weapon_tweaks.lua",
+          "functions_and_lines": "create_new:5-28; extract_weapon_tweaks:30-50"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/chain_swords_2h/chainsword_2h_p1_m1.lua",
+          "functions_and_lines": "see individual mark record and action/condition/sticky source ranges in batch delta"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/chain_swords_2h/chainsword_2h_p1_m2.lua",
+          "functions_and_lines": "see individual mark record and action/condition/sticky source ranges in batch delta"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/chain_swords/chainsword_p1_m1.lua",
+          "functions_and_lines": "see individual mark record and action/condition/sticky source ranges in batch delta"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/chain_swords/chainsword_p1_m2.lua",
+          "functions_and_lines": "see individual mark record and action/condition/sticky source ranges in batch delta"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/chain_axes/chainaxe_p1_m1.lua",
+          "functions_and_lines": "see individual mark record and action/condition/sticky source ranges in batch delta"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/chain_axes/chainaxe_p1_m2.lua",
+          "functions_and_lines": "see individual mark record and action/condition/sticky source ranges in batch delta"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/combat_axes/combataxe_p3_m2.lua",
+          "functions_and_lines": "see individual mark record and action/condition/sticky source ranges in batch delta"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/combat_axes/combataxe_p3_m3.lua",
+          "functions_and_lines": "see individual mark record and action/condition/sticky source ranges in batch delta"
+        }
+      ],
+      "existing_state": "Existing immutable decision ctx.native_inputs50, native damage estimator/cache, weapon action settings, native damage profiles, geometry/target zone and armor; Engine.project first-hit estimate, beam damage and elapsed, impact delay, special_contacts, native combo timing. No hit receipt in forecast.",
+      "required_edits": [
+        "In estimate_action_damage factor the existing scalar native DamageCalculation path so a selected profile and its actual damage type/power/target index can be evaluated without mutating action or native state. Read 3rd/4th abort returns as well as ordinary/special; use native _damage_profile and _process_hit selection semantics, not \"always use abort\". Sticky profile selection is exactly (snapshot active and action.hit_stickyness_settings_special_active) or action.hit_stickyness_settings. No sticky if absent, no aborted contact, or disallowed actor/zone/armor/nonobjective prop. For source-proven forced abort tag + known eligible first contact, represent conditional sticky opportunity; other uncertain hit-mass/armor collision paths retain conservative nonsticky estimate with explicit unknown. Never infer actual hit from forecast.",
+        "Represent ordinary initial/abort impact separately from bounded delayed native sticky instances. Use duration * 0.9 / (instances or 1) and native fixed-step schedule, last_damage_profile or damage_profile; damage.damage_type; DEFAULT_POWER_LEVEL (PowerLevelSettings.default_power_level), target_index=1, same charge and actual target. No use of action.power_level for sticky ticks. Forecast crit, weakspot and applicable native buffs conservatively; do not assume server-only buff callbacks or guaranteed dodge-exit damage. Respect extra_duration, minimum dead-target fraction and native interruption. No credit to additional targets after a predicted abort unless separate native sweeps actually support it.",
+        "Extend decision_native_damage cache inputs or keep separate bounded per-decision profile bucket keyed by actual profile, damage type, phase, target, armor, zone, charge, power and existing context. Do not alias sticky and initial damage. Limit optional queries with current cooperative budget, preserve first-hit available fallback, no extra native objects retained.",
+        "Engine.project: keep first impact/first_prediction141/verified lethal-before-hit based on initial phase only. Add separate ordered delayed impact forecast and conservative chain-lock interval from eligible predicted sticky start. Engine.choose: schedule delayed damage and kill time at their own offsets (truncate at horizon/earlier death or interruption); do not add every tick to first-contact damage, and do not treat stick duration as new first-impact delay. combo_edge_time18 and fallback edge_time must not schedule offensive continuation inside predicted sticky lock; preserve source chain_time, time-scale, inclusive overlap and actual-live checks. Different branches remain separate cache keys.",
+        "Reuse same phased estimate in activation_breakpoint_probe/marginal, entries_frontier_snapshot, attack_utility and chain_tactical_candidate146/search for normal vs powered value, cost and timing. For this batch, either compute phase-aware value under budget or label unknown; never fabricate immediate lethal or make normal path appear free when it has native normal sticky. Do not change actual damage, inputs, buffs or resources. Coordinate shared projected resource transition with MELEE01-SNAPSHOT rather than charging per tick."
+      ],
+      "invariants": [
+        "First contact, conditional delayed forecast and native hit evidence remain distinct.",
+        "No speculative future tick is a confirmed hit or before-impact lethal guarantee.",
+        "Unknown native abort/effect becomes conservative estimate, not mandatory new activation.",
+        "Current defense, geometry, time/target identity and optional budget remain intact."
+      ],
+      "development_completion": [
+        "All eight marks use action-specific native sticky tables and abort variants; no universal timing or tick count.",
+        "Normal sticky vs powered sticky are distinct where applicable; one shared evaluator across six chain and two folding marks.",
+        "Delayed damage/cost contributes only within projected native window and correct target.",
+        "No added unbounded loops/caches, no candidate execution."
+      ],
+      "future_acceptance": [
+        "Compare no-abort, forced-abort eligible target, forbidden armor/zone/shield/nonobjective prop; initial-vs-abort profile where supplied; sticky tick count and final profile timing, early death and actual interruption.",
+        "For 2h M1 left heavy active abort uses heavy_chainsword_active_abort_2h, not regular active profile. For 2h M2 push-follow use actual inline profile and normal .55/2 schedule; not its generic light table.",
+        "Native live actual hit/collision, per-hit timestamps and damage, server effects only if observable; controlled evidence cannot prove real engine outcomes.",
+        "Fresh equivalent work, 3 ms shared budget evidence; no new performance claim."
+      ],
+      "latest_source_precheck": "Inspect latest actual committed/pushed and uncommitted repository state and cited functions before edit; preserve newer equivalent fix. 0412-02 is evidence, not reset target. No execution or validation. After each coherent production change update CURRENT_SCOPE_143.json and WORK_STATE.md, commit and immediately push smartfamily-143-b18. Keep acceptance infrastructure separate. Preserve AGENTS.md workflow.",
+      "remaining_source_investigation": []
+    }
+  },
+  "additive_contracts": [
+    {
+      "source": "BATCH_MELEE_02_IMPLEMENTATION_UNITS.json",
+      "contract": {
+        "existing_unit_id": "MELEE01-CONTACT-FORECAST",
+        "additional_identities": [
+          "crowbar_p1_m1"
+        ],
+        "precise_delta": "Crowbar light/heavy rip instances 1 at .9*.315=.2835 / .9*.55=.495 after sticky start; native fixed clock, default power, selected native charge/profile, conditional dodge exit and .05 stamina. Use actual hit_stickyness_settings even though special sweep has base damage_profile and separate action predicate; pushfollow_special does not have sticky. Native abort, active-at-start, actor/zone eligibility and alive exit required; no invented damage."
+      }
+    },
+    {
+      "source": "BATCH_MELEE_03_IMPLEMENTATION_UNITS.json",
+      "contract": {
+        "existing_unit_id": "MELEE01-CONTACT-FORECAST",
+        "additional_identities": [
+          "forcesword_p1_m1",
+          "forcesword_p1_m2"
+        ],
+        "precise_delta": [
+          "Extend existing contact event forecast for Force Sword light/heavy sticky tables (3 instances, native normal and last profiles and dodge damage). Apply actual abort override ordinary damage on initial contact, qualifying snapshot and breed/actor/hit-zone/armor conditions, then native SweepStickyness tick schedule and extra recovery. Preserve no-stick branches (unpowered, no abort, disallowed zone, invalid actor/prop); do not award future ticks after target death, interruption or dodge. Use scalar snapshots, no retained native actors."
+        ],
+        "production_or_acceptance_files": [
+          {
+            "path": "install/mods/SmartMelee/scripts/mods/SmartMelee/SmartMeleeSpecialSemantics.lua",
+            "functions_and_lines": "estimate_action_damage:354-492; action_features:128-208"
+          },
+          {
+            "path": "install/mods/SmartMelee/scripts/mods/SmartMelee/SmartMeleeDecisionEngine.lua",
+            "functions_and_lines": "project:304-398; choose:772+"
+          },
+          {
+            "path": "install/mods/SmartMelee/scripts/mods/SmartMelee/SmartMeleeChargeAndExecutionState.lua",
+            "functions_and_lines": "decision_recovery:41-63"
+          }
+        ],
+        "native_references": [
+          {
+            "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/force_swords/forcesword_p1_m1.lua",
+            "functions_and_lines": "light/heavy sticky103-200 and powered sweep fields"
+          },
+          {
+            "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/force_swords/forcesword_p1_m2.lua",
+            "functions_and_lines": "light/heavy sticky103-200 and powered sweep fields"
+          },
+          {
+            "path": "native_source/Darktide-Source-Code-1.13.4/scripts/extension_systems/weapon/actions/action_sweep.lua",
+            "functions_and_lines": "start:207-274; finish:403-432; allow_chain_actions:464-475; _process_hit:1330-1443; damage-window exit:932-940"
+          },
+          {
+            "path": "native_source/Darktide-Source-Code-1.13.4/scripts/utilities/action/sweep_stickyness.lua",
+            "functions_and_lines": "num_damage_instances_this_frame and sticky lifetime functions"
+          }
+        ],
+        "original_requirement_ids": [
+          1,
+          2,
+          5,
+          9,
+          10,
+          12,
+          22,
+          47
+        ],
+        "caller_changes": [
+          "Extend existing contact event forecast for Force Sword light/heavy sticky tables (3 instances, native normal and last profiles and dodge damage). Apply actual abort override ordinary damage on initial contact, qualifying snapshot and breed/actor/hit-zone/armor conditions, then native SweepStickyness tick schedule and extra recovery. Preserve no-stick branches (unpowered, no abort, disallowed zone, invalid actor/prop); do not award future ticks after target death, interruption or dodge. Use scalar snapshots, no retained native actors."
+        ],
+        "state_transition_invariants": [
+          "Expected contact is not hit ACK; preserve same target/actor generation and critical budget."
+        ],
+        "development_completion_criteria": "Latest branch implements the listed delta in the existing unit; source identity, state transitions and callers agree; no executable validation performed in development.",
+        "future_independent_acceptance": [
+          "Exact native abort vs non-abort damage profile and three scheduled contact instances; light vs heavy recovery, final and dodge profiles; fail closed on missing actor, no hit fabrication."
+        ],
+        "latest_source_precheck": "Read the actual current branch and uncommitted changes for the cited functions before edit; preserve newer equivalent fixes."
+      }
+    },
+    {
+      "source": "BATCH_MELEE_04_IMPLEMENTATION_UNITS.json",
+      "contract": {
+        "existing_unit_id": "MELEE01-CONTACT-FORECAST",
+        "additional_identities": [
+          "powermaul_p1_m1",
+          "powermaul_p1_m2",
+          "powermaul_p2_m1",
+          "saw_p1_m1"
+        ],
+        "precise_delta": [
+          "Extend existing bounded contact forecast to P1 initial power30 profile plus five native conditional sticky tick instances and per-tick power_maul_sticky_tick; use actual native settings/scale and tick order, distinguish first contact and actual chain-unlock time. Model shield exclusion, abort, alive/target continuation, no guaranteed five hits.",
+          "Saw adds one rip instance using normal/AP sticky table at actual snapshot; observed live coating determines native proc at event time (not only profile snapshot). Preserve sticky dodge cost and early break.",
+          "P2 has four transient activate_special_during_sweep actions; no sticky assumption. Native primer target buff only on actual living server on_hit with live active slot; value observed electrocuted versus not, separate certain profile damage from estimated control, do not fabricate randomized interval hits."
+        ],
+        "production_or_acceptance_files": [
+          {
+            "path": "install/mods/SmartMelee/scripts/mods/SmartMelee/SmartMeleeWeaponCatalog.lua",
+            "functions_and_lines": "legal_root_probe_next22:146-234; chain_entries:268-285; profile_features:307-335"
+          },
+          {
+            "path": "install/mods/SmartMelee/scripts/mods/SmartMelee/SmartMeleeNativeActionGraph.lua",
+            "functions_and_lines": "combo_edge_time18:254-298; decision_edges:392-521; normal_moveset_entries:586-652; moveset_signature / runtime_moveset_signature:653-712"
+          },
+          {
+            "path": "install/mods/SmartMelee/scripts/mods/SmartMelee/SmartMeleeActionTiming.lua",
+            "functions_and_lines": "native_root_windup146:419-442; native_root_edges146:446-499; native_admission146:500-556; native_condition146:622-628"
+          },
+          {
+            "path": "install/mods/SmartMelee/scripts/mods/SmartMelee/SmartMeleeCombatPlanner.lua",
+            "functions_and_lines": "decision_plan:78-220; build_plan:509-756"
+          },
+          {
+            "path": "install/mods/SmartMelee/scripts/mods/SmartMelee/SmartMeleeDecisionEngine.lua",
+            "functions_and_lines": "measure_target:188-303; project:304-398; eligible:399-405; choose:772-1399"
+          },
+          {
+            "path": "install/mods/SmartMelee/scripts/mods/SmartMelee/SmartMeleeSpecialSemantics.lua",
+            "functions_and_lines": "special_behavior:51-125; action_features:128-208; estimate_action_damage:354+"
+          },
+          {
+            "path": "install/mods/SmartMelee/scripts/mods/SmartMelee/SmartMeleeSpecialResourcePolicy.lua",
+            "functions_and_lines": "direct_primer_special_marginal:52-116"
+          },
+          {
+            "path": "install/mods/SmartMelee/scripts/mods/SmartMelee/SmartMeleeActivationPolicy.lua",
+            "functions_and_lines": "activation_marginal:190-315"
+          }
+        ],
+        "native_references": [
+          {
+            "path": "native_source/Darktide-Source-Code-1.13.4/scripts/extension_systems/weapon/actions/action_sweep.lua",
+            "functions_and_lines": "start:258-273; finish:403-430; allow_chain_actions:464-476; _start_hit_stickyness:584-640; _can_start_stickyness:666-714; _update_hit_stickyness:720-877; _exit_damage_window:932-946; _process_hit:1121-1127,1330-1397"
+          },
+          {
+            "path": "native_source/Darktide-Source-Code-1.13.4/scripts/utilities/action/sweep_stickyness.lua",
+            "functions_and_lines": "num_damage_instances_this_frame:41-77"
+          },
+          {
+            "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/buff/weapon_buff_templates.lua",
+            "functions_and_lines": "P2 shock and primer:619-792; power_maul_sticky_tick:793-814; Saw coating callbacks:1867-1951"
+          },
+          {
+            "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/power_mauls/powermaul_p1_m1.lua",
+            "functions_and_lines": "mark-specific exact native actions/callbacks in inventory record"
+          },
+          {
+            "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/power_mauls/powermaul_p1_m2.lua",
+            "functions_and_lines": "mark-specific exact native actions/callbacks in inventory record"
+          },
+          {
+            "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/power_mauls/powermaul_p2_m1.lua",
+            "functions_and_lines": "mark-specific exact native actions/callbacks in inventory record"
+          },
+          {
+            "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/saws/saw_p1_m1.lua",
+            "functions_and_lines": "mark-specific exact native actions/callbacks in inventory record"
+          }
+        ],
+        "original_requirement_ids": [
+          1,
+          2,
+          5,
+          9,
+          10,
+          12,
+          21,
+          22,
+          23,
+          24,
+          44,
+          47
+        ],
+        "dependencies_to_preserve_or_add": [
+          "MELEE01-STICKY-ADMISSION",
+          "M01-POWER",
+          "S03-BUDGET"
+        ],
+        "caller_changes": [
+          "Engine.project uses existing damage estimator with exact selected damage profile/power and conditional timing; pass scalar staged outcomes and native lock time to Engine.choose; compare same frontier in direct_primer_special_marginal and direct special comparator. Keep bounded work under S03-BUDGET."
+        ],
+        "state_transition_invariants": [
+          "No predicted tick is receipt; no overkill beyond living target or invented buff stacks; first contact remains separate; no bypass of existing safe admission."
+        ],
+        "development_completion_criteria": [
+          "All three actual native effect families represented individually with correct time and profile; ordinary vs special compares effective damage/control and real occupancy; native fallback preserved on unknown."
+        ],
+        "future_independent_acceptance": [
+          "P1 five potential ticks, interruption/early death; Saw rip both modes, crit and no shield proc; P2 exact four actions and basic/extra observed buff; external native hit evidence."
+        ],
+        "latest_source_precheck": "Before editing, compare the cited functions in latest actual smartfamily-143-b18 working tree and commits; retain already-correct newer work. Do not reset to 0412-02. Production edits and acceptance edits separate. No validation execution.",
+        "executable_validation_authorized": false,
+        "remaining_source_investigation": []
+      }
+    }
+  ],
+  "latest_state": "PENDING_LATEST_SOURCE_RECONCILIATION",
+  "validation_status": "NOT_ATTEMPTED",
+  "do_not_execute_validation": true
+}

@@ -1,0 +1,1332 @@
+{
+  "schema_version": 1,
+  "batch_id": "MELEE_03",
+  "mode": "FOCUSED_STATIC_SOURCE_AUDIT",
+  "branch": "smartfamily-143-b18",
+  "checkpoint": "0412-02",
+  "archive_sha256": "22a8dfc0f35ae99295d2bf9e3ca8f6f84207a9c8f2153ba16aeb09725739934e",
+  "canonical_production_sha256_from_final_queue": "ef2ae1a193d43c48b8bbca940a179e027a05eb92ba25c9ccc00487b783785356",
+  "canonical_hash_recomputed_for_batch": false,
+  "production_modified": false,
+  "candidate_code_executed": false,
+  "executable_validation_executed": false,
+  "github_accessed": false,
+  "historical_baseline_used": false,
+  "release_approved": false,
+  "assigned_scope": "Original MELEE SOURCE_INVESTIGATION_INCOMPLETE positions 31-45 inclusive, original CSV order before batch deltas; excludes MELEE_01 and MELEE_02.",
+  "counts": {
+    "assigned": 15,
+    "inspected": 15,
+    "resolved": 15,
+    "unresolved": 0,
+    "confirmed_production_change_required": 13,
+    "implemented_awaiting_validation": 2,
+    "acceptance_positions": 390,
+    "mapped_acceptance_positions": 382,
+    "native_absence_positions": 8,
+    "unmapped_acceptance_positions": 0,
+    "production_units": 3,
+    "acceptance_units": 1,
+    "extensions_to_existing_units": 8
+  },
+  "original_denominators": {
+    "inventory": 199,
+    "original_requirements": 50,
+    "melee_marks": 71,
+    "melee_matrix": 1846,
+    "ranged_marks": 65,
+    "ranged_matrix": 1560,
+    "historical_fire_observations": 2286,
+    "historical_full_fg": 56,
+    "historical_required_offline_gates": 19,
+    "smm_cases": 81,
+    "smm_replays": 40,
+    "direct_measurements": 170,
+    "equal_work": 20,
+    "profiling": 12,
+    "determinism": 7
+  },
+  "merge_rule": "Append three independent production units and one acceptance unit. Merge eight existing_unit_extensions into matching exact original/batch unit IDs; do not create duplicate units or replace existing behavior. Preserve all other work, current source precheck, P0 first, CURRENT_SCOPE_143.json and WORK_STATE.md then commit and immediate push after each coherent production change, AGENTS.md permanent rule, separate acceptance commits, no validation, authorized final private packaging only.",
+  "work_units": [
+    {
+      "unit_id": "MELEE03-FORCE-PUSH",
+      "priority": "P2",
+      "change_class": "PRODUCTION_IMPLEMENTATION",
+      "disposition": "CONFIRMED_PRODUCTION_CHANGE_REQUIRED",
+      "original_requirement_ids": [
+        1,
+        2,
+        5,
+        9,
+        21,
+        22,
+        23,
+        24,
+        44,
+        47
+      ],
+      "affected_identities": [
+        "forcesword_p1_m1",
+        "forcesword_p1_m2",
+        "forcesword_p1_m3"
+      ],
+      "dependencies": [
+        "C01-HOLD",
+        "C02-CONTEXT",
+        "MELEE02-PARRY-PERIL",
+        "MELEE01-ORDERED-BRANCH"
+      ],
+      "defect": "The native Force Sword push follow-up is target_finder -> conditional action_end -> damage_target, not a sweep. Current follow_reachable always requires verified sweep reach; decision_edges exposes only the first link and existing scalar damage_target support does not connect it. This excludes useful native control from the existing push-follow comparison and execution path.",
+      "production_or_acceptance_files": [
+        {
+          "path": "install/mods/SmartMelee/scripts/mods/SmartMelee/SmartMeleeNativeActionGraph.lua",
+          "functions_and_lines": "decision_edges:479-482 and frontier:713-768"
+        },
+        {
+          "path": "install/mods/SmartMelee/scripts/mods/SmartMelee/SmartMeleeDecisionEngine.lua",
+          "functions_and_lines": "project:304-398; eligible:399-405; choose:772+"
+        },
+        {
+          "path": "install/mods/SmartMelee/scripts/mods/SmartMelee/SmartMeleePlanLifecycle.lua",
+          "functions_and_lines": "follow_reachable:307-324"
+        },
+        {
+          "path": "install/mods/SmartMelee/scripts/mods/SmartMelee/SmartMeleeNativeChainRouting.lua",
+          "functions_and_lines": "native_route_search146:343-438; sweep_target146:533-545"
+        },
+        {
+          "path": "install/mods/SmartMelee/scripts/mods/SmartMelee/SmartMeleeAttackExecutor.lua",
+          "functions_and_lines": "_smart_melee_apply_input:474+; push follow branch1317-1328"
+        },
+        {
+          "path": "install/mods/SmartMelee/scripts/mods/SmartMelee/SmartMeleeSpecialSemantics.lua",
+          "functions_and_lines": "estimate_action_damage:354-492"
+        },
+        {
+          "path": "install/mods/SmartMelee/scripts/mods/SmartMelee/SmartMeleeActionTiming.lua",
+          "functions_and_lines": "native_admission146:500-556"
+        }
+      ],
+      "native_references": [
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/forcesword_melee_action_input_setup.lua",
+          "functions_and_lines": "action_inputs:9-187; action_input_hierarchy:192-280"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/extension_systems/weapon/actions/action_activate_special.lua",
+          "functions_and_lines": "start:23-37; fixed_update:39-63"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/extension_systems/weapon/special_classes/weapon_special_warp_charged_attacks.lua",
+          "functions_and_lines": "fixed_update:26-28; on_special_activation:30-36; process_hit:50-69; on_exit_damage_window:75-77"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/extension_systems/weapon/special_classes/weapon_special_deactivate_after_num_activations.lua",
+          "functions_and_lines": "fixed_update:25-27; on_special_activation:29-35; process_hit:53-57; on_exit_damage_window:63-76"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/utilities/warp_charge.lua",
+          "functions_and_lines": "increase_immediate:58-92"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/utilities/shared_overheat_and_warp_charge_functions.lua",
+          "functions_and_lines": "add_immediate:5-16"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_handling_templates/weapon_charge_templates.lua",
+          "functions_and_lines": "forcesword_p1_m1_weapon_special_hit, charge_single_target, fling, push:269-288"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/extension_systems/weapon/actions/action_weapon_base.lua",
+          "functions_and_lines": "start:46-83; _setup_charge_template:274-280; _pay_warp_charge_cost_immediate:294-309"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/extension_systems/weapon/actions/action_target_finder.lua",
+          "functions_and_lines": "init:9-25; start:27-42; fixed_update:44-46; finish:48-59"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/extension_systems/weapon/actions/modules/smart_target_targeting_action_module.lua",
+          "functions_and_lines": "start:27-40; fixed_update:42-81; finish:83-91"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/smart_targeting_templates.lua",
+          "functions_and_lines": "force_sword_single_target:330-352"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/extension_systems/weapon/actions/action_damage_target.lua",
+          "functions_and_lines": "start:32-55; fixed_update:57-90; _consume_charge_level:92-103; _deal_damage:105-165; finish:167-182"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/force_swords/settings_templates/force_sword_damage_profile_templates.lua",
+          "functions_and_lines": "force_sword_push_followup_fling:1223-1258"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_action_handler_data.lua",
+          "functions_and_lines": "_weapon_special_active_cooldown:190-205; activate_special:332-334"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/extension_systems/weapon/actions/action_sweep.lua",
+          "functions_and_lines": "_can_start_stickyness:666-719; _update_hit_stickyness:720-870"
+        }
+      ],
+      "existing_state": [
+        "Current weapon/action generation and target status, raw LMB/RMB owner, native target module component, existing special/ordinary parser and geometry gates; existing scalar damage_target calculator."
+      ],
+      "required_edits": [
+        "Recognize exactly action.kind==target_finder with its actual allowed_chain_actions.fling_target pointing to kind==damage_target AND conditional_state_to_action_input.action_end input_name==fling_target, only in current native graph. Model a composite forecast under the existing push_follow_up edge (actual first action remains finder); carry separate phase timing and control value from the terminal profile, not sweep damage/reach. No automatic expansion to arbitrary damage_target actions.",
+        "In decision_edges and Engine.project/choose, preserve .1 native link and .15 finder window, actual fixed/stop/chain terminal, damage target .4 action and own next node; compute bounded native impact with actual armor profile and zero HP attack. No artificial separate fling press, fake target lock or kill. If no comparable native geometry/control evidence, exclude discretionary route rather than claiming success.",
+        "In follow_reachable dispatch by exact action kind: retain existing sweep path unchanged; for target_finder read current local smart_targeting extension via C02 owner-safe acquisition, current target/pose, live native targeting template and range. Pre-admission for selected same target uses native targeting evidence and currently valid LOS/range; native component may only become authoritative after finder starts. Missing/stale evidence cannot grant reach. Never call sweep reach for target_finder.",
+        "In _smart_melee_apply_input use existing push-follow owner and existing LMB hold native admission, with current physical RMB/push ownership and Peril check from extended MELEE02-PARRY-PERIL before optional finder entry. Track observed finder action/handler/context/slot/clock generation, target_unit_1 after native update, and conditional native fling transition. Keep native input hierarchy, do not synthesize fling_target, direct component writes or release extra key. Revalidate exact context and protect manual or defensive interruption; retire on real native terminal, stun, equipment, owner change, no extra hold.",
+        "Only use existing native scalar cost/effect forecast and receipt owner. ActionDamageTarget pays on real deal_damage event, incl early terminal if owed. Do not claim server damage or actual control from predicted target, and do not clear paid state at a target change."
+      ],
+      "caller_changes": [
+        "Recognize exactly action.kind==target_finder with its actual allowed_chain_actions.fling_target pointing to kind==damage_target AND conditional_state_to_action_input.action_end input_name==fling_target, only in current native graph. Model a composite forecast under the existing push_follow_up edge (actual first action remains finder); carry separate phase timing and control value from the terminal profile, not sweep damage/reach. No automatic expansion to arbitrary damage_target actions.",
+        "In decision_edges and Engine.project/choose, preserve .1 native link and .15 finder window, actual fixed/stop/chain terminal, damage target .4 action and own next node; compute bounded native impact with actual armor profile and zero HP attack. No artificial separate fling press, fake target lock or kill. If no comparable native geometry/control evidence, exclude discretionary route rather than claiming success.",
+        "In follow_reachable dispatch by exact action kind: retain existing sweep path unchanged; for target_finder read current local smart_targeting extension via C02 owner-safe acquisition, current target/pose, live native targeting template and range. Pre-admission for selected same target uses native targeting evidence and currently valid LOS/range; native component may only become authoritative after finder starts. Missing/stale evidence cannot grant reach. Never call sweep reach for target_finder.",
+        "In _smart_melee_apply_input use existing push-follow owner and existing LMB hold native admission, with current physical RMB/push ownership and Peril check from extended MELEE02-PARRY-PERIL before optional finder entry. Track observed finder action/handler/context/slot/clock generation, target_unit_1 after native update, and conditional native fling transition. Keep native input hierarchy, do not synthesize fling_target, direct component writes or release extra key. Revalidate exact context and protect manual or defensive interruption; retire on real native terminal, stun, equipment, owner change, no extra hold.",
+        "Only use existing native scalar cost/effect forecast and receipt owner. ActionDamageTarget pays on real deal_damage event, incl early terminal if owed. Do not claim server damage or actual control from predicted target, and do not clear paid state at a target change."
+      ],
+      "state_transition_invariants": [
+        "No competing input owner, manual priority, native control/target selection not overridden, no predicted hit/Peril credit as actual; ordinary push and sweep follow unaffected.",
+        "Native target lock and terminal must share actual action/context; no stale native object retained."
+      ],
+      "invariants": [
+        "No competing input owner, manual priority, native control/target selection not overridden, no predicted hit/Peril credit as actual; ordinary push and sweep follow unaffected.",
+        "Native target lock and terminal must share actual action/context; no stale native object retained."
+      ],
+      "development_completion": [
+        "Existing push-follow code selects legal finder route for actual supported control alternative, no sweep-only reject; exact native phase ownership and paid route gating; no fabricated terminal."
+      ],
+      "development_completion_criteria": [
+        "Existing push-follow code selects legal finder route for actual supported control alternative, no sweep-only reject; exact native phase ownership and paid route gating; no fabricated terminal."
+      ],
+      "future_acceptance": [
+        "Run future exact native parser/handler + ActionTargetFinder and ActionDamageTarget phases on all three marks; positive and no target, different target, range, hold release, stun and equipment, native .04 cost and terminal; compare ordinary push/sweep, zero attack and armor impact; actual live control and native resource evidence."
+      ],
+      "future_independent_acceptance": [
+        "Run future exact native parser/handler + ActionTargetFinder and ActionDamageTarget phases on all three marks; positive and no target, different target, range, hold release, stun and equipment, native .04 cost and terminal; compare ordinary push/sweep, zero attack and armor impact; actual live control and native resource evidence."
+      ],
+      "latest_source_precheck": "Read latest branch, actual working tree and cited functions before applying; retain newer equivalent changes; use 0412-02 line spans as evidence, not a reset target.",
+      "remaining_source_investigation": [],
+      "executable_validation_authorized": false
+    },
+    {
+      "unit_id": "MELEE03-IMPACT-EFFECT",
+      "priority": "P2",
+      "change_class": "PRODUCTION_IMPLEMENTATION",
+      "disposition": "CONFIRMED_PRODUCTION_CHANGE_REQUIRED",
+      "original_requirement_ids": [
+        1,
+        2,
+        5,
+        9,
+        10,
+        12,
+        47
+      ],
+      "affected_identities": [
+        "ogryn_powermaul_p1_m1"
+      ],
+      "dependencies": [
+        "M01-POWER",
+        "M01-COOLDOWN",
+        "MELEE01-SNAPSHOT",
+        "MELEE01-ORDERED-BRANCH",
+        "C02-CONTEXT",
+        "S03-BUDGET"
+      ],
+      "defect": "Native ExplodeOnImpactCooldown class triggers a conditional first-hit explosion (and optional one additional armored/super_armor explosion); existing action_features calls Action.explosion_template only on actions and never resolves class-level tweak, so native explosion value and its once-per-activation state are absent from actual special comparison.",
+      "production_or_acceptance_files": [
+        {
+          "path": "install/mods/SmartMelee/scripts/mods/SmartMelee/SmartMeleeSpecialSemantics.lua",
+          "functions_and_lines": "action_features:128-208; estimate_action_damage:354-492; native_contact_activations:20-49"
+        },
+        {
+          "path": "install/mods/SmartMelee/scripts/mods/SmartMelee/SmartMeleeActivationPolicy.lua",
+          "functions_and_lines": "activation_marginal:190-233"
+        },
+        {
+          "path": "install/mods/SmartMelee/scripts/mods/SmartMelee/SmartMeleeCombatPlanner.lua",
+          "functions_and_lines": "build_plan:565-625"
+        },
+        {
+          "path": "install/mods/SmartMelee/scripts/mods/SmartMelee/SmartMeleeDecisionEngine.lua",
+          "functions_and_lines": "project:304-398; choose:772-1095"
+        }
+      ],
+      "native_references": [
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/extension_systems/weapon/special_classes/weapon_special_explode_on_impact_cooldown.lua",
+          "functions_and_lines": "UPDATE_WHEN_UNWIELDED:14; init:18-40; fixed_update:46-62; process_hit:69-104; on_special_activation:110-120; on_sweep_action_finish:130-136; on_exit_damage_window:138-144"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/damage/explosion_templates/player_weapon_explosion_templates.lua",
+          "functions_and_lines": "ogryn_powermaul_activated_impact:176-220"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/buff/weapon_traits_buff_templates/base_weapon_trait_buff_templates.lua",
+          "functions_and_lines": "extra armor explosion keyword:1209"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/utilities/action/action.lua",
+          "functions_and_lines": "Action.explosion_template:137-199 (does not resolve class tweak)"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/ogryn_power_mauls/ogryn_powermaul_p1_m1.lua",
+          "functions_and_lines": "activation1708-1832; item tweak2115-2116; class2413-2426"
+        }
+      ],
+      "existing_state": [
+        "Existing exact charge gate and projected active state; current action/slot, observed buffs, same bounded target frontier; class flags num_hit_enemies, extra_explosion_triggered and next_charge_recovery_time are native-owned."
+      ],
+      "required_edits": [
+        "Resolve actual class and action_settings.weapon_special_tweak_data or live weapon class tweak, use native explosion_template including item-resolved effective radii/close/outer profile and native static power. Do not mutate or call native Explosion.create_explosion. In action_features retain immutable action-only feature cache; do not cache target/buff-dependent explosion or infer a constant +AoE bonus.",
+        "In Engine.project and choose, use projected first qualifying living enemy contact and native count1; conditional additional armored/super_armor contact only with current exact keyword and unused extra flag. Keep bounded conservative source-backed exposure and use native scalar DamageCalculation for known eligible close/outer targets only; native hit location/obstruction and actual explosion receipt remain later evidence. Unknown target coverage = unknown, not guaranteed target damage. Do not award extra explosion for every armored contact or after first native activation ends.",
+        "Share activation/exit/expiry and recovery state with existing M01-COOLDOWN and MELEE01-SNAPSHOT; select actual activation node and combo root through MELEE01-ORDERED-BRANCH. In activation_marginal compare same target frontier and horizon including real activation cost .75/.85 chain and cooldown opportunity, not fixed generic bonus. Current actual admission remains charge gate; do not turn off current mode on target replacement or use Crusher/Thunderhammer-specific disorientation path."
+      ],
+      "caller_changes": [
+        "Resolve actual class and action_settings.weapon_special_tweak_data or live weapon class tweak, use native explosion_template including item-resolved effective radii/close/outer profile and native static power. Do not mutate or call native Explosion.create_explosion. In action_features retain immutable action-only feature cache; do not cache target/buff-dependent explosion or infer a constant +AoE bonus.",
+        "In Engine.project and choose, use projected first qualifying living enemy contact and native count1; conditional additional armored/super_armor contact only with current exact keyword and unused extra flag. Keep bounded conservative source-backed exposure and use native scalar DamageCalculation for known eligible close/outer targets only; native hit location/obstruction and actual explosion receipt remain later evidence. Unknown target coverage = unknown, not guaranteed target damage. Do not award extra explosion for every armored contact or after first native activation ends.",
+        "Share activation/exit/expiry and recovery state with existing M01-COOLDOWN and MELEE01-SNAPSHOT; select actual activation node and combo root through MELEE01-ORDERED-BRANCH. In activation_marginal compare same target frontier and horizon including real activation cost .75/.85 chain and cooldown opportunity, not fixed generic bonus. Current actual admission remains charge gate; do not turn off current mode on target replacement or use Crusher/Thunderhammer-specific disorientation path."
+      ],
+      "state_transition_invariants": [
+        "One paid activation, one ordinary first-contact effect, at most one qualifying extra; miss cannot spend contact or guarantee explosion; no simulation native mutators, no live resource forgery; preserve same shared 3ms budget."
+      ],
+      "invariants": [
+        "One paid activation, one ordinary first-contact effect, at most one qualifying extra; miss cannot spend contact or guarantee explosion; no simulation native mutators, no live resource forgery; preserve same shared 3ms budget."
+      ],
+      "development_completion": [
+        "Class-specific effect participates in comparable ordinary vs powered option using exact native effect and conservative target evidence; distinct native resource/effect/terminal; no duplicate cooldown owner."
+      ],
+      "development_completion_criteria": [
+        "Class-specific effect participates in comparable ordinary vs powered option using exact native effect and conservative target evidence; distinct native resource/effect/terminal; no duplicate cooldown owner."
+      ],
+      "future_acceptance": [
+        "Future controlled class callback first hit, subsequent armored hit and keyword, nonliving hit, no hit, effect once and actual terminal/expiry; native near/far/blocked geometry, source-resolved effective radii and profile, actual observed explosion, live context and no false damage."
+      ],
+      "future_independent_acceptance": [
+        "Future controlled class callback first hit, subsequent armored hit and keyword, nonliving hit, no hit, effect once and actual terminal/expiry; native near/far/blocked geometry, source-resolved effective radii and profile, actual observed explosion, live context and no false damage."
+      ],
+      "latest_source_precheck": "Read latest branch, actual working tree and cited functions before applying; retain newer equivalent changes; use 0412-02 line spans as evidence, not a reset target.",
+      "remaining_source_investigation": [],
+      "executable_validation_authorized": false
+    },
+    {
+      "unit_id": "MELEE03-UNMETERED-LANE",
+      "priority": "P2",
+      "change_class": "PRODUCTION_IMPLEMENTATION",
+      "disposition": "CONFIRMED_PRODUCTION_CHANGE_REQUIRED",
+      "original_requirement_ids": [
+        1,
+        2,
+        5,
+        9,
+        10,
+        12,
+        21,
+        22,
+        24,
+        47
+      ],
+      "affected_identities": [
+        "ogryn_hammer_2h_p1_m1"
+      ],
+      "dependencies": [
+        "M01-POWER",
+        "M01-COOLDOWN",
+        "MELEE01-ORDERED-BRANCH",
+        "C01-HOLD",
+        "S03-BUDGET"
+      ],
+      "defect": "The alternate Hammer special L/H input lane has no charge class, yet numeric default zero slot charges are treated as finite special budget. Native special lights are ordinary sweeps, but decision_edges forces powered state for both. Chain-only special windup2 is not recognized as committed. Built-in native windup power stack timing is not represented by the generic fixed-sweep charge scalar or the Crunch buff rule.",
+      "production_or_acceptance_files": [
+        {
+          "path": "install/mods/SmartMelee/scripts/mods/SmartMelee/SmartMeleeNativeActionGraph.lua",
+          "functions_and_lines": "decision_edges:454-471"
+        },
+        {
+          "path": "install/mods/SmartMelee/scripts/mods/SmartMelee/SmartMeleeSpecialSemantics.lua",
+          "functions_and_lines": "runtime_special_state:249-276"
+        },
+        {
+          "path": "install/mods/SmartMelee/scripts/mods/SmartMelee/SmartMeleeCombatPlanner.lua",
+          "functions_and_lines": "decision_plan:113-129; build_plan:594-625"
+        },
+        {
+          "path": "install/mods/SmartMelee/scripts/mods/SmartMelee/SmartMeleeDecisionEngine.lua",
+          "functions_and_lines": "eligible:399-405; choose:943-946,979-982,1040-1067"
+        },
+        {
+          "path": "install/mods/SmartMelee/scripts/mods/SmartMelee/SmartMeleeSpecialResourcePolicy.lua",
+          "functions_and_lines": "preferred_special_attack_edge:120-268"
+        },
+        {
+          "path": "install/mods/SmartMelee/scripts/mods/SmartMelee/SmartMeleeAttackExecutor.lua",
+          "functions_and_lines": "_smart_melee_apply_input:474+; alternate input1032-1150"
+        },
+        {
+          "path": "install/mods/SmartMelee/scripts/mods/SmartMelee/SmartMeleeChargeAndExecutionState.lua",
+          "functions_and_lines": "decision_charge_variants:6-39; adaptive_charge_hold:350-381"
+        },
+        {
+          "path": "install/mods/SmartMelee/scripts/mods/SmartMelee/SmartMeleeWeaponExceptions.lua",
+          "functions_and_lines": "classify:8-38"
+        },
+        {
+          "path": "install/mods/SmartMelee/scripts/mods/SmartMelee/SmartMeleeChargeAndBuffs.lua",
+          "functions_and_lines": "defs:5-9; buff_stacks:34-66"
+        }
+      ],
+      "native_references": [
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/player_character/player_character_constants.lua",
+          "functions_and_lines": "inventory slot default special_active=false and charges/max=0:108-122"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/extension_systems/weapon/actions/action_windup.lua",
+          "functions_and_lines": "start:17-46; fixed_update:49-65; _latest_chain_time:66-86; finish:93+"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/buff/weapon_buff_templates.lua",
+          "functions_and_lines": "windup_increases_power_default_four_steps_parent/child:2115-2166"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/ogryn_hammers_2h/ogryn_hammer_2h_p1_m1.lua",
+          "functions_and_lines": "custom inputs170-239; hierarchy271-294; actual special windups1308-1358,1436-1489; sweeps1359-1435,1490-1566; equip buff1977-1981"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/extension_systems/weapon/actions/action_sweep.lua",
+          "functions_and_lines": "start:207-274; finish:403-432; allow_chain_actions:464-475; _process_hit:1330-1443; damage-window exit:932-940"
+        }
+      ],
+      "existing_state": [
+        "Existing _sms_special_lane represents input protocol, _sms_forces_special_active used by beam, ctx.special_lane_budget/committed/ready and existing native resource model; existing windup buff scalar read and plan hold options."
+      ],
+      "required_edits": [
+        "Separate the lane input identity from its cost/effect. Keep _sms_special_lane for weapon_extra ownership. Derive powered flag from actual windup or terminal sweep native activation fields/current snapshot, not alternate lane name; special light1/light4 must remain ordinary. For native unmetered lane (no metered class/tweak and exact native special graph), do not divide slot default zero by synthetic required1 or increment projected charge spend. Bound by ordinary horizon/beam and real native action constraints, preserve actual P3 finite budget/reserve/cooldown and all other metered classes.",
+        "In build_plan and preferred_special_attack_edge detect an already entered special windup by exact live current action, handler used raw and native L/H special links; chain-only windup2 is valid only when actual observed from legal chain. Never independently start nil start_input from idle. Carry committed owner across frame, preserve same handler/slot/context and existing manual/defense cancellation. Keep actual raw extra_hold press/release, .35 and 1.6 parser thresholds plus .8 native chain time; recheck live native chain/admission. For light do not synthesize special_active; heavy activates only native sweep start and clears at terminal.",
+        "Use existing decision_charge_variants and adaptive hold machinery, not a parallel charge controller. For exact template on_equip windup_increases_power_default_four_steps_parent, resolve child and actual native proc timing from selected windup._latest_chain_time (actual largest chain_time, input-specific), default .25 interval or proc_time_interval. Preserve fixed scalar charge=1 when action.use_charge absent, but include bounded alternate legal holds at supported buff-step boundaries when native child and item-wield evidence exist. Account stack_offset=-1 and max4, +.1 melee_power_level_modifier per effective stack; do not add predicted stacks over current observed stat buffs. Reuse scalar copy and existing native damage calculation input. Read exact native child in charge_and_buffs rather than matching Crunch token on any Ogryn; no arbitrary threshold. Native on_sweep_finish, non-valid action and wield clear child; missing/unknown buffs or budget fall back to baseline, never fabricate damage."
+      ],
+      "caller_changes": [
+        "Separate the lane input identity from its cost/effect. Keep _sms_special_lane for weapon_extra ownership. Derive powered flag from actual windup or terminal sweep native activation fields/current snapshot, not alternate lane name; special light1/light4 must remain ordinary. For native unmetered lane (no metered class/tweak and exact native special graph), do not divide slot default zero by synthetic required1 or increment projected charge spend. Bound by ordinary horizon/beam and real native action constraints, preserve actual P3 finite budget/reserve/cooldown and all other metered classes.",
+        "In build_plan and preferred_special_attack_edge detect an already entered special windup by exact live current action, handler used raw and native L/H special links; chain-only windup2 is valid only when actual observed from legal chain. Never independently start nil start_input from idle. Carry committed owner across frame, preserve same handler/slot/context and existing manual/defense cancellation. Keep actual raw extra_hold press/release, .35 and 1.6 parser thresholds plus .8 native chain time; recheck live native chain/admission. For light do not synthesize special_active; heavy activates only native sweep start and clears at terminal.",
+        "Use existing decision_charge_variants and adaptive hold machinery, not a parallel charge controller. For exact template on_equip windup_increases_power_default_four_steps_parent, resolve child and actual native proc timing from selected windup._latest_chain_time (actual largest chain_time, input-specific), default .25 interval or proc_time_interval. Preserve fixed scalar charge=1 when action.use_charge absent, but include bounded alternate legal holds at supported buff-step boundaries when native child and item-wield evidence exist. Account stack_offset=-1 and max4, +.1 melee_power_level_modifier per effective stack; do not add predicted stacks over current observed stat buffs. Reuse scalar copy and existing native damage calculation input. Read exact native child in charge_and_buffs rather than matching Crunch token on any Ogryn; no arbitrary threshold. Native on_sweep_finish, non-valid action and wield clear child; missing/unknown buffs or budget fall back to baseline, never fabricate damage."
+      ],
+      "state_transition_invariants": [
+        "Only native input lane and current handler; no fake charge debit, no permanent powered light, no special branch name heuristic granting legality.",
+        "Predicted buff steps do not mutate buffs and are not confirmed effects; manual and defense always preserve ownership; same cooperative budget."
+      ],
+      "invariants": [
+        "Only native input lane and current handler; no fake charge debit, no permanent powered light, no special branch name heuristic granting legality.",
+        "Predicted buff steps do not mutate buffs and are not confirmed effects; manual and defense always preserve ownership; same cooperative budget."
+      ],
+      "development_completion": [
+        "Both native special L/H pairs available at slot zero where lawful; exact second windup commitment; correct light vs heavy transient flag; bounded native power steps without modifying current valid PowerSword reserve."
+      ],
+      "development_completion_criteria": [
+        "Both native special L/H pairs available at slot zero where lawful; exact second windup commitment; correct light vs heavy transient flag; bounded native power steps without modifying current valid PowerSword reserve."
+      ],
+      "future_acceptance": [
+        "Both opening/second windups, light1/light4 vs heavy1/2, manual/synthetic hold, cancellation/auto-complete, zero charge/no gate, actual ActionSweep activation and terminal; native buff step timing and clearing, normal alternative, current live stats; retain finite PowerSword empty-charge rejection."
+      ],
+      "future_independent_acceptance": [
+        "Both opening/second windups, light1/light4 vs heavy1/2, manual/synthetic hold, cancellation/auto-complete, zero charge/no gate, actual ActionSweep activation and terminal; native buff step timing and clearing, normal alternative, current live stats; retain finite PowerSword empty-charge rejection."
+      ],
+      "latest_source_precheck": "Read latest branch, actual working tree and cited functions before applying; retain newer equivalent changes; use 0412-02 line spans as evidence, not a reset target.",
+      "remaining_source_investigation": [],
+      "executable_validation_authorized": false
+    },
+    {
+      "unit_id": "MELEE03-ACCEPTANCE",
+      "priority": "P7",
+      "change_class": "ACCEPTANCE_INFRASTRUCTURE",
+      "disposition": "ACCEPTANCE_INFRASTRUCTURE_CHANGE_REQUIRED",
+      "original_requirement_ids": [
+        1,
+        2,
+        5,
+        9,
+        10,
+        12,
+        21,
+        22,
+        23,
+        24,
+        42,
+        44,
+        47,
+        50
+      ],
+      "affected_identities": [
+        "forcesword_p1_m1",
+        "forcesword_p1_m2",
+        "forcesword_p1_m3",
+        "ogryn_club_p1_m1",
+        "ogryn_club_p1_m2",
+        "ogryn_club_p1_m3",
+        "ogryn_club_p2_m1",
+        "ogryn_club_p2_m2",
+        "ogryn_club_p2_m3",
+        "ogryn_powermaul_p1_m1",
+        "ogryn_powermaul_slabshield_p1_m1",
+        "ogryn_powermaul_slabshield_p1_m2",
+        "ogryn_hammer_2h_p1_m1",
+        "ogryn_pickaxe_2h_p1_m1",
+        "ogryn_pickaxe_2h_p1_m2"
+      ],
+      "dependencies": [
+        "A02-FIRE",
+        "A04-JIT",
+        "A05-MATRIX",
+        "MELEE01-ACCEPTANCE",
+        "MELEE02-ACCEPTANCE",
+        "MELEE03-FORCE-PUSH",
+        "MELEE03-IMPACT-EFFECT",
+        "MELEE03-UNMETERED-LANE"
+      ],
+      "defect": "Current matrix maps 382/390 positions to existing exact IDs, eight powered_lane fields are native-absence proof. Existing registered generic push-follow/special fixtures do not by themselves prove the new exact force-target, fold, impact, unmetered, direct and guard semantics; physical-only transient Hammer branch is not production comparator evidence.",
+      "production_or_acceptance_files": [
+        {
+          "path": "validation/CURRENT_MATRIX_CASES_143.csv",
+          "functions_and_lines": "all 390 positions for assigned identities; keep existing field/case IDs"
+        },
+        {
+          "path": "validation/harness/test143.lua",
+          "functions_and_lines": "native_axe_pipeline:972+; native binding1209; special branch1930-2007; push/continuation2267+; matrix cases3105-3118"
+        },
+        {
+          "path": "validation/current_acceptance18.py",
+          "functions_and_lines": "main and report; exact field receipt and native absence under A05-MATRIX"
+        },
+        {
+          "path": "validation/harness/direct.py",
+          "functions_and_lines": "existing direct registration and case execution"
+        }
+      ],
+      "native_references": [
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/force_swords/forcesword_p1_m1.lua",
+          "functions_and_lines": "native template contract and precise powered-lane presence/absence"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/force_swords/forcesword_p1_m2.lua",
+          "functions_and_lines": "native template contract and precise powered-lane presence/absence"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/force_swords/forcesword_p1_m3.lua",
+          "functions_and_lines": "native template contract and precise powered-lane presence/absence"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/ogryn_clubs/ogryn_club_p1_m1.lua",
+          "functions_and_lines": "native template contract and precise powered-lane presence/absence"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/ogryn_clubs/ogryn_club_p1_m2.lua",
+          "functions_and_lines": "native template contract and precise powered-lane presence/absence"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/ogryn_clubs/ogryn_club_p1_m3.lua",
+          "functions_and_lines": "native template contract and precise powered-lane presence/absence"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/ogryn_clubs/ogryn_club_p2_m1.lua",
+          "functions_and_lines": "native template contract and precise powered-lane presence/absence"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/ogryn_clubs/ogryn_club_p2_m2.lua",
+          "functions_and_lines": "native template contract and precise powered-lane presence/absence"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/ogryn_clubs/ogryn_club_p2_m3.lua",
+          "functions_and_lines": "native template contract and precise powered-lane presence/absence"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/ogryn_power_mauls/ogryn_powermaul_p1_m1.lua",
+          "functions_and_lines": "native template contract and precise powered-lane presence/absence"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/ogryn_powermaul_slabshield/ogryn_powermaul_slabshield_p1_m1.lua",
+          "functions_and_lines": "native template contract and precise powered-lane presence/absence"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/ogryn_powermaul_slabshield/ogryn_powermaul_slabshield_p1_m2.lua",
+          "functions_and_lines": "native template contract and precise powered-lane presence/absence"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/ogryn_hammers_2h/ogryn_hammer_2h_p1_m1.lua",
+          "functions_and_lines": "native template contract and precise powered-lane presence/absence"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/ogryn_pickaxes_2h/ogryn_pickaxe_2h_p1_m1.lua",
+          "functions_and_lines": "native template contract and precise powered-lane presence/absence"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/ogryn_pickaxes_2h/ogryn_pickaxe_2h_p1_m2.lua",
+          "functions_and_lines": "native template contract and precise powered-lane presence/absence"
+        }
+      ],
+      "existing_state": [
+        "Existing 26 fields per mark, existing raw current-only receipts and native absence witnesses; native_axe_pipeline registered matrix family and direct runner; no second framework."
+      ],
+      "required_edits": [
+        "Extend existing test143.lua native_axe_pipeline/real_matrix_* branches rather than create independent harness. Force Sword push-followup: bind actual ActionTargetFinder + target module + ActionDamageTarget, exact action_end conditional link and target component, native cost/debit/terminal; require no fake sweep marker, distinguish physical vs actual automatic owner. M1/M2 sticky/abort final and terminal, M3 exit count and extra talent; current live Peril proof separate.",
+        "Fold Shovels: prove active/normal exact nodes and hit-exit/empty miss, .62 post-toggle, native retained state on wield, M3 native player push only. Direct shovel/slaps/pickaxes: actual production option vs ordinary, correct sweep, subsequent exact chain, no forced fake charge; item proc is controlled vs actual native/server observation separate. Ogryn Maul: both activation nodes and native class effect/debit/exit, effective geometry and extra keyword. Hammer: keep physical transient existing test and add actual planner/owned release, both L/H routes including nil-start second node, actual native buff steps. Slabshield: keep actual physical guard, explicit hold/release, correct slot/effect and ordinary routes.",
+        "For eight absence rows (club p1m1, p2m1/2/3, both slab shields, both pickaxes), under A05 authenticate current native action tables and class/conditional links as no offensive powered L/H lane. Do not treat temporary shield special_active or weapon_special=true proc as powered attack. Preserve all 390 field positions; one generic PASS cannot satisfy different exact field proofs. Do not claim native/live hit, state, compiler or performance PASS from controlled fixture.",
+        "Follow current-only A04 LuaJIT real prerequisite and A05 exact-field receipt design; all execution deferred to independent authorized acceptance. Retain all original 19 gates, full matrices and original IDs; no old PASS transfer."
+      ],
+      "caller_changes": [
+        "Extend existing test143.lua native_axe_pipeline/real_matrix_* branches rather than create independent harness. Force Sword push-followup: bind actual ActionTargetFinder + target module + ActionDamageTarget, exact action_end conditional link and target component, native cost/debit/terminal; require no fake sweep marker, distinguish physical vs actual automatic owner. M1/M2 sticky/abort final and terminal, M3 exit count and extra talent; current live Peril proof separate.",
+        "Fold Shovels: prove active/normal exact nodes and hit-exit/empty miss, .62 post-toggle, native retained state on wield, M3 native player push only. Direct shovel/slaps/pickaxes: actual production option vs ordinary, correct sweep, subsequent exact chain, no forced fake charge; item proc is controlled vs actual native/server observation separate. Ogryn Maul: both activation nodes and native class effect/debit/exit, effective geometry and extra keyword. Hammer: keep physical transient existing test and add actual planner/owned release, both L/H routes including nil-start second node, actual native buff steps. Slabshield: keep actual physical guard, explicit hold/release, correct slot/effect and ordinary routes.",
+        "For eight absence rows (club p1m1, p2m1/2/3, both slab shields, both pickaxes), under A05 authenticate current native action tables and class/conditional links as no offensive powered L/H lane. Do not treat temporary shield special_active or weapon_special=true proc as powered attack. Preserve all 390 field positions; one generic PASS cannot satisfy different exact field proofs. Do not claim native/live hit, state, compiler or performance PASS from controlled fixture.",
+        "Follow current-only A04 LuaJIT real prerequisite and A05 exact-field receipt design; all execution deferred to independent authorized acceptance. Retain all original 19 gates, full matrices and original IDs; no old PASS transfer."
+      ],
+      "state_transition_invariants": [
+        "No denominator changes; absence is authenticated separate disposition; no unrelated cases replaced, no executable validation now."
+      ],
+      "invariants": [
+        "No denominator changes; absence is authenticated separate disposition; no unrelated cases replaced, no executable validation now."
+      ],
+      "development_completion": [
+        "Each of 390 fields has original mapped receipt route or authenticated absence route; existing assertions preserved, specialized additions prove exact native/production behavior."
+      ],
+      "development_completion_criteria": [
+        "Each of 390 fields has original mapped receipt route or authenticated absence route; existing assertions preserved, specialized additions prove exact native/production behavior."
+      ],
+      "future_acceptance": [
+        "Run only after authorized final packaging and true LuaJIT 2.1 prerequisite; fresh independent raw receipt per field, live-game native effect and lifecycle; preserve all historical gate statuses and 3ms/long-run evidence."
+      ],
+      "future_independent_acceptance": [
+        "Run only after authorized final packaging and true LuaJIT 2.1 prerequisite; fresh independent raw receipt per field, live-game native effect and lifecycle; preserve all historical gate statuses and 3ms/long-run evidence."
+      ],
+      "latest_source_precheck": "Read latest branch, actual working tree and cited functions before applying; retain newer equivalent changes; use 0412-02 line spans as evidence, not a reset target.",
+      "remaining_source_investigation": [],
+      "executable_validation_authorized": false
+    }
+  ],
+  "existing_unit_extensions": [
+    {
+      "existing_unit_id": "MELEE01-STICKY-ADMISSION",
+      "additional_identities": [
+        "forcesword_p1_m1",
+        "forcesword_p1_m2"
+      ],
+      "precise_delta": [
+        "Extend existing live ActionSweep.allow_chain_actions gate to both Force Sword sticky settings. The slot may be false after the initial live hit, but the committed action snapshot and is_sticky still govern chain admission. Native allow_chain_actions owns readiness; exact native block/dodge and manual interruption remain possible only where native permits. Do not equate slot false, nominal last overlap or expired clock with sticky terminal."
+      ],
+      "production_or_acceptance_files": [
+        {
+          "path": "install/mods/SmartMelee/scripts/mods/SmartMelee/SmartMeleeActionTiming.lua",
+          "functions_and_lines": "native_admission146:500-556; departure_ready:263-286"
+        },
+        {
+          "path": "install/mods/SmartMelee/scripts/mods/SmartMelee/SmartMeleeAttackExecutor.lua",
+          "functions_and_lines": "_smart_melee_apply_input:474+; special and normal continuation writers"
+        }
+      ],
+      "native_references": [
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/extension_systems/weapon/actions/action_sweep.lua",
+          "functions_and_lines": "_can_start_stickyness:666-719; _update_hit_stickyness:720-870"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/extension_systems/weapon/actions/action_sweep.lua",
+          "functions_and_lines": "start:207-274; finish:403-432; allow_chain_actions:464-475; _process_hit:1330-1443; damage-window exit:932-940"
+        }
+      ],
+      "original_requirement_ids": [
+        2,
+        9,
+        21,
+        22,
+        23,
+        24,
+        44
+      ],
+      "caller_changes": [
+        "Extend existing live ActionSweep.allow_chain_actions gate to both Force Sword sticky settings. The slot may be false after the initial live hit, but the committed action snapshot and is_sticky still govern chain admission. Native allow_chain_actions owns readiness; exact native block/dodge and manual interruption remain possible only where native permits. Do not equate slot false, nominal last overlap or expired clock with sticky terminal."
+      ],
+      "state_transition_invariants": [
+        "No new input writer; current exact action and native running object only; preserve defense and physical input."
+      ],
+      "development_completion_criteria": "Latest branch implements the listed delta in the existing unit; source identity, state transitions and callers agree; no executable validation performed in development.",
+      "future_independent_acceptance": [
+        "Actual sticky state after active slot retires, action context and native allow_chain_actions false/true, same-frame release and legal dodge, actor death and interruption; no unintended normal or special chain."
+      ],
+      "latest_source_precheck": "Read the actual current branch and uncommitted changes for the cited functions before edit; preserve newer equivalent fixes."
+    },
+    {
+      "existing_unit_id": "MELEE01-CONTACT-FORECAST",
+      "additional_identities": [
+        "forcesword_p1_m1",
+        "forcesword_p1_m2"
+      ],
+      "precise_delta": [
+        "Extend existing contact event forecast for Force Sword light/heavy sticky tables (3 instances, native normal and last profiles and dodge damage). Apply actual abort override ordinary damage on initial contact, qualifying snapshot and breed/actor/hit-zone/armor conditions, then native SweepStickyness tick schedule and extra recovery. Preserve no-stick branches (unpowered, no abort, disallowed zone, invalid actor/prop); do not award future ticks after target death, interruption or dodge. Use scalar snapshots, no retained native actors."
+      ],
+      "production_or_acceptance_files": [
+        {
+          "path": "install/mods/SmartMelee/scripts/mods/SmartMelee/SmartMeleeSpecialSemantics.lua",
+          "functions_and_lines": "estimate_action_damage:354-492; action_features:128-208"
+        },
+        {
+          "path": "install/mods/SmartMelee/scripts/mods/SmartMelee/SmartMeleeDecisionEngine.lua",
+          "functions_and_lines": "project:304-398; choose:772+"
+        },
+        {
+          "path": "install/mods/SmartMelee/scripts/mods/SmartMelee/SmartMeleeChargeAndExecutionState.lua",
+          "functions_and_lines": "decision_recovery:41-63"
+        }
+      ],
+      "native_references": [
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/force_swords/forcesword_p1_m1.lua",
+          "functions_and_lines": "light/heavy sticky103-200 and powered sweep fields"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/force_swords/forcesword_p1_m2.lua",
+          "functions_and_lines": "light/heavy sticky103-200 and powered sweep fields"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/extension_systems/weapon/actions/action_sweep.lua",
+          "functions_and_lines": "start:207-274; finish:403-432; allow_chain_actions:464-475; _process_hit:1330-1443; damage-window exit:932-940"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/utilities/action/sweep_stickyness.lua",
+          "functions_and_lines": "num_damage_instances_this_frame and sticky lifetime functions"
+        }
+      ],
+      "original_requirement_ids": [
+        1,
+        2,
+        5,
+        9,
+        10,
+        12,
+        22,
+        47
+      ],
+      "caller_changes": [
+        "Extend existing contact event forecast for Force Sword light/heavy sticky tables (3 instances, native normal and last profiles and dodge damage). Apply actual abort override ordinary damage on initial contact, qualifying snapshot and breed/actor/hit-zone/armor conditions, then native SweepStickyness tick schedule and extra recovery. Preserve no-stick branches (unpowered, no abort, disallowed zone, invalid actor/prop); do not award future ticks after target death, interruption or dodge. Use scalar snapshots, no retained native actors."
+      ],
+      "state_transition_invariants": [
+        "Expected contact is not hit ACK; preserve same target/actor generation and critical budget."
+      ],
+      "development_completion_criteria": "Latest branch implements the listed delta in the existing unit; source identity, state transitions and callers agree; no executable validation performed in development.",
+      "future_independent_acceptance": [
+        "Exact native abort vs non-abort damage profile and three scheduled contact instances; light vs heavy recovery, final and dodge profiles; fail closed on missing actor, no hit fabrication."
+      ],
+      "latest_source_precheck": "Read the actual current branch and uncommitted changes for the cited functions before edit; preserve newer equivalent fixes."
+    },
+    {
+      "existing_unit_id": "MELEE01-SNAPSHOT",
+      "additional_identities": [
+        "forcesword_p1_m1",
+        "forcesword_p1_m2",
+        "forcesword_p1_m3",
+        "ogryn_club_p1_m2",
+        "ogryn_club_p1_m3",
+        "ogryn_powermaul_p1_m1"
+      ],
+      "precise_delta": [
+        "Separate slot flag, immutable committed sweep special_active_at_start, and per-class projected event state. For WarpChargedAttacks, qualifying pre-hit alive breed/hazard contact retires live mode at process_hit; initial sticky profile and sticky continuation remain snapshot-powered. For DeactivateAfterNumActivations M3, use native count plus extra stat, refresh at live hit and debit/refresh at damage-window exit if num_hit_enemies>0 or aborted while active. For Shovels, debit only exit with num_hit_enemies>0, no expiry invented, manual_toggle/max_activations only clear the custom flag; miss and equipment transitions preserve fold where native does. Ogryn impact cooldown clears on hit-containing exit/finish, native fixed_update skips expiry while count>0; projected class hit/extra flags reset on activation, not on target change. Evaluate expiry at action start, not only predicted impact. Preserve known original Arc, heat and other class semantics."
+      ],
+      "production_or_acceptance_files": [
+        {
+          "path": "install/mods/SmartMelee/scripts/mods/SmartMelee/SmartMeleeSpecialSemantics.lua",
+          "functions_and_lines": "native_contact_activations:20-49; runtime_special_state:249-276"
+        },
+        {
+          "path": "install/mods/SmartMelee/scripts/mods/SmartMelee/SmartMeleeCombatPlanner.lua",
+          "functions_and_lines": "build_plan:565-596"
+        },
+        {
+          "path": "install/mods/SmartMelee/scripts/mods/SmartMelee/SmartMeleeDecisionEngine.lua",
+          "functions_and_lines": "choose:979-982,1040-1095"
+        }
+      ],
+      "native_references": [
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/extension_systems/weapon/special_classes/weapon_special_warp_charged_attacks.lua",
+          "functions_and_lines": "fixed_update:26-28; on_special_activation:30-36; process_hit:50-69; on_exit_damage_window:75-77"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/extension_systems/weapon/special_classes/weapon_special_deactivate_after_num_activations.lua",
+          "functions_and_lines": "fixed_update:25-27; on_special_activation:29-35; process_hit:53-57; on_exit_damage_window:63-76"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/extension_systems/weapon/special_classes/weapon_special_shovels.lua",
+          "functions_and_lines": "fixed_update:29-49; process_hit:67-88; on_exit_damage_window:94-107"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/extension_systems/weapon/actions/action_toggle_weapon_special.lua",
+          "functions_and_lines": "native toggle start/fixed_update; use actual flag and native activation/deactivation times"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/extension_systems/weapon/player_unit_weapon_extension.lua",
+          "functions_and_lines": "set_wielded_weapon_weapon_special_active:1149-1245"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/extension_systems/weapon/special_classes/weapon_special_explode_on_impact_cooldown.lua",
+          "functions_and_lines": "UPDATE_WHEN_UNWIELDED:14; init:18-40; fixed_update:46-62; process_hit:69-104; on_special_activation:110-120; on_sweep_action_finish:130-136; on_exit_damage_window:138-144"
+        }
+      ],
+      "original_requirement_ids": [
+        1,
+        2,
+        9,
+        10,
+        12
+      ],
+      "caller_changes": [
+        "Separate slot flag, immutable committed sweep special_active_at_start, and per-class projected event state. For WarpChargedAttacks, qualifying pre-hit alive breed/hazard contact retires live mode at process_hit; initial sticky profile and sticky continuation remain snapshot-powered. For DeactivateAfterNumActivations M3, use native count plus extra stat, refresh at live hit and debit/refresh at damage-window exit if num_hit_enemies>0 or aborted while active. For Shovels, debit only exit with num_hit_enemies>0, no expiry invented, manual_toggle/max_activations only clear the custom flag; miss and equipment transitions preserve fold where native does. Ogryn impact cooldown clears on hit-containing exit/finish, native fixed_update skips expiry while count>0; projected class hit/extra flags reset on activation, not on target change. Evaluate expiry at action start, not only predicted impact. Preserve known original Arc, heat and other class semantics."
+      ],
+      "state_transition_invariants": [
+        "Only source-derived projected state; actual spend/readback from native; no source mutation or target-driven reset."
+      ],
+      "development_completion_criteria": "Latest branch implements the listed delta in the existing unit; source identity, state transitions and callers agree; no executable validation performed in development.",
+      "future_independent_acceptance": [
+        "Actual miss, abort without enemy vs enemy hit, 3s expiry crossing start/hit/exit, M3 extra activation talent and refresh, shovel fold re-equip, Ogryn powermaul hit and cooldown, no false debit on target swap."
+      ],
+      "latest_source_precheck": "Read the actual current branch and uncommitted changes for the cited functions before edit; preserve newer equivalent fixes."
+    },
+    {
+      "existing_unit_id": "MELEE01-ORDERED-BRANCH",
+      "additional_identities": [
+        "forcesword_p1_m1",
+        "forcesword_p1_m2",
+        "forcesword_p1_m3",
+        "ogryn_club_p1_m2",
+        "ogryn_club_p1_m3",
+        "ogryn_powermaul_p1_m1",
+        "ogryn_hammer_2h_p1_m1",
+        "ogryn_pickaxe_2h_p1_m1",
+        "ogryn_pickaxe_2h_p1_m2"
+      ],
+      "precise_delta": [
+        "Extend projected condition evaluator in decision_edges/reachable_frontier_snapshot/Engine.choose with the exact native first-valid ordered array and start-priority rules for these marks, without invoking mutable native callbacks on invented state. ForceSword first windup requires last_sweep_action_t+.6<=prospective fixed time; finish callbacks of first windup/left light write their own start_t, not finish time. FS M1 and both pickaxes allow slide root only from proven current sliding (unknown future slide cannot grant it). Shovels: class-specific active-first fold L/H and inverse ordinary guards, exact action_special_activate node and .62 next edge, not generic permanent mode. Ogryn Powermaul: compare ordinary root with actual selected left/right activation node, then combo windup .85, activation .75 and corresponding projected slot. Hammer: keep exact chain-only second special windup and input-lane identity; no direct idle admission of nil start_input. In activation_marginal, after frontier starts at activated_action (or native post-terminal idle only when no chain and actual total elapsed), not current_action; use activation delay and actual action context, before/after budget and legality. Do not compare two abstract profiles for same unreachable root."
+      ],
+      "production_or_acceptance_files": [
+        {
+          "path": "install/mods/SmartMelee/scripts/mods/SmartMelee/SmartMeleeNativeActionGraph.lua",
+          "functions_and_lines": "decision_edges:392-521; reachable_frontier_snapshot:713-768"
+        },
+        {
+          "path": "install/mods/SmartMelee/scripts/mods/SmartMelee/SmartMeleeActivationPolicy.lua",
+          "functions_and_lines": "activation_marginal:190-233"
+        },
+        {
+          "path": "install/mods/SmartMelee/scripts/mods/SmartMelee/SmartMeleeCombatPlanner.lua",
+          "functions_and_lines": "decision_plan:173-220; build_plan:594-596"
+        },
+        {
+          "path": "install/mods/SmartMelee/scripts/mods/SmartMelee/SmartMeleeDecisionEngine.lua",
+          "functions_and_lines": "choose:772+"
+        },
+        {
+          "path": "install/mods/SmartMelee/scripts/mods/SmartMelee/SmartMeleeWeaponCatalog.lua",
+          "functions_and_lines": "weapon_special_effect_score:418-434; action_special_effect_score:396-416"
+        }
+      ],
+      "native_references": [
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/force_swords/forcesword_p1_m1.lua",
+          "functions_and_lines": "individual conditional/ordered native actions as detailed in inventory"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/force_swords/forcesword_p1_m2.lua",
+          "functions_and_lines": "individual conditional/ordered native actions as detailed in inventory"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/force_swords/forcesword_p1_m3.lua",
+          "functions_and_lines": "individual conditional/ordered native actions as detailed in inventory"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/ogryn_clubs/ogryn_club_p1_m2.lua",
+          "functions_and_lines": "individual conditional/ordered native actions as detailed in inventory"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/ogryn_clubs/ogryn_club_p1_m3.lua",
+          "functions_and_lines": "individual conditional/ordered native actions as detailed in inventory"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/ogryn_power_mauls/ogryn_powermaul_p1_m1.lua",
+          "functions_and_lines": "individual conditional/ordered native actions as detailed in inventory"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/ogryn_hammers_2h/ogryn_hammer_2h_p1_m1.lua",
+          "functions_and_lines": "individual conditional/ordered native actions as detailed in inventory"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/ogryn_pickaxes_2h/ogryn_pickaxe_2h_p1_m1.lua",
+          "functions_and_lines": "individual conditional/ordered native actions as detailed in inventory"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/ogryn_pickaxes_2h/ogryn_pickaxe_2h_p1_m2.lua",
+          "functions_and_lines": "individual conditional/ordered native actions as detailed in inventory"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/utilities/action/action_handler.lua",
+          "functions_and_lines": "_validate_action:697+; _validate_chain_action:846+; _valid_action_from_action_input:910+; _get_next_action:994+; action_input_is_currently_valid:1105+"
+        }
+      ],
+      "original_requirement_ids": [
+        1,
+        2,
+        5,
+        9,
+        10,
+        12
+      ],
+      "caller_changes": [
+        "Extend projected condition evaluator in decision_edges/reachable_frontier_snapshot/Engine.choose with the exact native first-valid ordered array and start-priority rules for these marks, without invoking mutable native callbacks on invented state. ForceSword first windup requires last_sweep_action_t+.6<=prospective fixed time; finish callbacks of first windup/left light write their own start_t, not finish time. FS M1 and both pickaxes allow slide root only from proven current sliding (unknown future slide cannot grant it). Shovels: class-specific active-first fold L/H and inverse ordinary guards, exact action_special_activate node and .62 next edge, not generic permanent mode. Ogryn Powermaul: compare ordinary root with actual selected left/right activation node, then combo windup .85, activation .75 and corresponding projected slot. Hammer: keep exact chain-only second special windup and input-lane identity; no direct idle admission of nil start_input. In activation_marginal, after frontier starts at activated_action (or native post-terminal idle only when no chain and actual total elapsed), not current_action; use activation delay and actual action context, before/after budget and legality. Do not compare two abstract profiles for same unreachable root."
+      ],
+      "state_transition_invariants": [
+        "Use scalar copied state, no mutation of native action tables; final live native admission mandatory; no template-wide blanket override."
+      ],
+      "development_completion_criteria": "Latest branch implements the listed delta in the existing unit; source identity, state transitions and callers agree; no executable validation performed in development.",
+      "future_independent_acceptance": [
+        "Ordered branch conflict where first valid native candidate differs from best heuristic, exact ordinary and active root times; no projected unconditional slide; both activation-node variants, native light/heavy transitions and exact manual/native rejections."
+      ],
+      "latest_source_precheck": "Read the actual current branch and uncommitted changes for the cited functions before edit; preserve newer equivalent fixes."
+    },
+    {
+      "existing_unit_id": "MELEE02-PARRY-PERIL",
+      "additional_identities": [
+        "forcesword_p1_m1",
+        "forcesword_p1_m2",
+        "forcesword_p1_m3"
+      ],
+      "precise_delta": [
+        "Reuse the native immediate-cost evaluator from the existing Psyker parry unit as read-only scalar policy for melee offensive activation and paid target fling. Resolve prospective action.charge_template via the current weapon extension _weapon_tweak_template(\"charge\", name), as SmartStaffController.charge_template:199-205 does; use resolved numbers and current owner generation, no raw unresolved lerp. WarpCharge.increase_immediate uses warp_charge_amount*warp_charge_immediate_amount, actual use_charge and psychic_fortress. Do not impose global 90%/95% threshold or claim below-full clamped first payment is immediate explosion. In SmartMeleeActivationPolicy.activation_marginal reject unknown/unsafe discretionary activation (normal option remains), in SmartMeleeSpecialInputTransactions.special_input recheck before first paid activation input (including all existing callers); no effect of this policy on physical press, ordinary guard or emergency dodge. For fling use the same evaluator with charge_level=1 and actual .04 template, recheck before optional finder entry; no payment on finder/ordinary push; if native later target acquisition already commits automatic fling, do not spoof/cancel the native terminal. If resource changed during an owned continuation, only native allowed interrupt may be used, preserve actual already owed cost."
+      ],
+      "production_or_acceptance_files": [
+        {
+          "path": "install/mods/SmartMelee/scripts/mods/SmartMelee/SmartMeleePlanLifecycle.lua",
+          "functions_and_lines": "follow_reachable:307-324"
+        },
+        {
+          "path": "install/mods/SmartMelee/scripts/mods/SmartMelee/SmartMeleeNativeChainRouting.lua",
+          "functions_and_lines": "native_parser_step146:33-134; native_route_search146:343-438; sweep_target146:533-545; chain_tactical_candidate146:1192-1280"
+        },
+        {
+          "path": "install/mods/SmartMelee/scripts/mods/SmartMelee/SmartMeleeSpecialInputTransactions.lua",
+          "functions_and_lines": "special_native_admission146:165-238; special_input:274-437"
+        },
+        {
+          "path": "install/mods/SmartMelee/scripts/mods/SmartMelee/SmartMeleeActivationPolicy.lua",
+          "functions_and_lines": "activation_marginal:190-233; activation_breakpoint_probe and remaining marginal policy:233-325"
+        },
+        {
+          "path": "install/mods/SmartAiming/scripts/mods/SmartAiming/SmartStaffController.lua",
+          "functions_and_lines": "charge_template:199-205; permit:959+ (existing read-only resolved-charge idiom)"
+        },
+        {
+          "path": "install/mods/SmartCombatCore/scripts/mods/SmartCombatCore/SmartCombatContextProvider.lua",
+          "functions_and_lines": "api:peril:180+ (read-only context)"
+        },
+        {
+          "path": "install/mods/SmartMelee/scripts/mods/SmartMelee/SmartMeleeAttackExecutor.lua",
+          "functions_and_lines": "_smart_melee_apply_input:474+; push continuation1317-1328"
+        }
+      ],
+      "native_references": [
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/utilities/warp_charge.lua",
+          "functions_and_lines": "increase_immediate:58-92"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/utilities/shared_overheat_and_warp_charge_functions.lua",
+          "functions_and_lines": "add_immediate:5-16"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_handling_templates/weapon_charge_templates.lua",
+          "functions_and_lines": "forcesword_p1_m1_weapon_special_hit, charge_single_target, fling, push:269-288"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/extension_systems/weapon/actions/action_weapon_base.lua",
+          "functions_and_lines": "start:46-83; _setup_charge_template:274-280; _pay_warp_charge_cost_immediate:294-309"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/extension_systems/weapon/actions/action_target_finder.lua",
+          "functions_and_lines": "init:9-25; start:27-42; fixed_update:44-46; finish:48-59"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/extension_systems/weapon/actions/modules/smart_target_targeting_action_module.lua",
+          "functions_and_lines": "start:27-40; fixed_update:42-81; finish:83-91"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/smart_targeting_templates.lua",
+          "functions_and_lines": "force_sword_single_target:330-352"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/extension_systems/weapon/actions/action_damage_target.lua",
+          "functions_and_lines": "start:32-55; fixed_update:57-90; _consume_charge_level:92-103; _deal_damage:105-165; finish:167-182"
+        }
+      ],
+      "original_requirement_ids": [
+        9,
+        21,
+        22,
+        23,
+        24,
+        44
+      ],
+      "caller_changes": [
+        "Reuse the native immediate-cost evaluator from the existing Psyker parry unit as read-only scalar policy for melee offensive activation and paid target fling. Resolve prospective action.charge_template via the current weapon extension _weapon_tweak_template(\"charge\", name), as SmartStaffController.charge_template:199-205 does; use resolved numbers and current owner generation, no raw unresolved lerp. WarpCharge.increase_immediate uses warp_charge_amount*warp_charge_immediate_amount, actual use_charge and psychic_fortress. Do not impose global 90%/95% threshold or claim below-full clamped first payment is immediate explosion. In SmartMeleeActivationPolicy.activation_marginal reject unknown/unsafe discretionary activation (normal option remains), in SmartMeleeSpecialInputTransactions.special_input recheck before first paid activation input (including all existing callers); no effect of this policy on physical press, ordinary guard or emergency dodge. For fling use the same evaluator with charge_level=1 and actual .04 template, recheck before optional finder entry; no payment on finder/ordinary push; if native later target acquisition already commits automatic fling, do not spoof/cancel the native terminal. If resource changed during an owned continuation, only native allowed interrupt may be used, preserve actual already owed cost."
+      ],
+      "state_transition_invariants": [
+        "No native writes, no competing input owner; forecast != confirmed debit; physical special and critical protection untouched; optional action unknown cost is not admitted."
+      ],
+      "development_completion_criteria": "Latest branch implements the listed delta in the existing unit; source identity, state transitions and callers agree; no executable validation performed in development.",
+      "future_independent_acceptance": [
+        "Peril just below/full; exact item-resolved 0..0.5 activation cost, zero cost, current buffs and psychic_fortress, native activation and interruption; same-context .04 fling payment only after actual target damage call, wrong/no target and early terminal. Existing parry emergency fallback unchanged."
+      ],
+      "latest_source_precheck": "Read the actual current branch and uncommitted changes for the cited functions before edit; preserve newer equivalent fixes."
+    },
+    {
+      "existing_unit_id": "MELEE02-DIRECT-COMPARISON",
+      "additional_identities": [
+        "ogryn_club_p1_m1",
+        "ogryn_club_p2_m1",
+        "ogryn_club_p2_m2",
+        "ogryn_club_p2_m3",
+        "ogryn_pickaxe_2h_p1_m1",
+        "ogryn_pickaxe_2h_p1_m2"
+      ],
+      "precise_delta": [
+        "Extend exact direct sweep alternatives to action_special_uppercut (M1 shovel), action_weapon_special and action_weapon_special_2 (three clubs), and action_special (two pickaxes). Preserve native action start/chain and same-geometry current target, armor, action-specific timing, and current normal L/H competitor. For clubs, second slap is chain-only; activation_cooldown on sweep is not a resource debit or native kind gate. Use actual ogryn_club_special profile, including super_armor no_damage and impact, no arbitrary offensive utility floor. Carry exact subsequent native node: M1 actual normal windup, M2/M3 distinct punch roots/profiles. Pickaxes: project bounded same-target subsequent benefit from native on_hit weapon_special/item-match equipped proc, +0.1 damage_taken_modifier for 5s, max1 this proc. Preserve existing other modifier and observed buffs, no multiplicative/double count or predicted server hit. Reacquire actual geometry before any follow-up, particularly pull. Do not inject a new raw input or native buff, never treat a pure push as direct sweep."
+      ],
+      "production_or_acceptance_files": [
+        {
+          "path": "install/mods/SmartMelee/scripts/mods/SmartMelee/SmartMeleeDecisionEngine.lua",
+          "functions_and_lines": "eligible:399-405; project:304-398; choose:772+"
+        },
+        {
+          "path": "install/mods/SmartMelee/scripts/mods/SmartMelee/SmartMeleeActionTiming.lua",
+          "functions_and_lines": "native_root_edges146:446-499; native_admission146:500-556"
+        },
+        {
+          "path": "install/mods/SmartMelee/scripts/mods/SmartMelee/SmartMeleeCombatPlanner.lua",
+          "functions_and_lines": "decision_plan:173-220"
+        },
+        {
+          "path": "install/mods/SmartMelee/scripts/mods/SmartMelee/SmartMeleeSpecialSemantics.lua",
+          "functions_and_lines": "estimate_action_damage:354-492; action_features:128-208"
+        },
+        {
+          "path": "install/mods/SmartMelee/scripts/mods/SmartMelee/SmartMeleeSpecialInputTransactions.lua",
+          "functions_and_lines": "special_input:274-437"
+        }
+      ],
+      "native_references": [
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/ogryn_clubs/ogryn_club_p1_m1.lua",
+          "functions_and_lines": "direct special exact actions and next nodes in individual record"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/ogryn_clubs/ogryn_club_p2_m1.lua",
+          "functions_and_lines": "direct special exact actions and next nodes in individual record"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/ogryn_clubs/ogryn_club_p2_m2.lua",
+          "functions_and_lines": "direct special exact actions and next nodes in individual record"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/ogryn_clubs/ogryn_club_p2_m3.lua",
+          "functions_and_lines": "direct special exact actions and next nodes in individual record"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/ogryn_pickaxes_2h/ogryn_pickaxe_2h_p1_m1.lua",
+          "functions_and_lines": "direct special exact actions and next nodes in individual record"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/ogryn_pickaxes_2h/ogryn_pickaxe_2h_p1_m2.lua",
+          "functions_and_lines": "direct special exact actions and next nodes in individual record"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/ogryn_pickaxes_2h/settings_templates/ogryn_pickaxe_damage_profile_templates.lua",
+          "functions_and_lines": "ogryn_pickaxe_blunt:769+; special_pull:945+"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/buff/weapon_buff_templates.lua",
+          "functions_and_lines": "increase_damage_taken:315-324; ogryn_pick_axe_weapon_special_debuff:815-830"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/buff/helper_functions/check_proc_functions.lua",
+          "functions_and_lines": "on_melee_weapon_special_hit:384+"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/buff/buff_utils.lua",
+          "functions_and_lines": "add_debuff_on_hit_proc:81-90"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/utilities/attack/damage_calculation.lua",
+          "functions_and_lines": "damage_taken_modifier and melee combination:591-610"
+        }
+      ],
+      "original_requirement_ids": [
+        1,
+        2,
+        5,
+        9,
+        21,
+        22,
+        23,
+        24,
+        47
+      ],
+      "caller_changes": [
+        "Extend exact direct sweep alternatives to action_special_uppercut (M1 shovel), action_weapon_special and action_weapon_special_2 (three clubs), and action_special (two pickaxes). Preserve native action start/chain and same-geometry current target, armor, action-specific timing, and current normal L/H competitor. For clubs, second slap is chain-only; activation_cooldown on sweep is not a resource debit or native kind gate. Use actual ogryn_club_special profile, including super_armor no_damage and impact, no arbitrary offensive utility floor. Carry exact subsequent native node: M1 actual normal windup, M2/M3 distinct punch roots/profiles. Pickaxes: project bounded same-target subsequent benefit from native on_hit weapon_special/item-match equipped proc, +0.1 damage_taken_modifier for 5s, max1 this proc. Preserve existing other modifier and observed buffs, no multiplicative/double count or predicted server hit. Reacquire actual geometry before any follow-up, particularly pull. Do not inject a new raw input or native buff, never treat a pure push as direct sweep."
+      ],
+      "state_transition_invariants": [
+        "Existing direct input owner and native gate only; no artificial cooldown, damage, stagger or debuff receipts; no global utility toggle expansion."
+      ],
+      "development_completion_criteria": "Latest branch implements the listed delta in the existing unit; source identity, state transitions and callers agree; no executable validation performed in development.",
+      "future_independent_acceptance": [
+        "Equal-work exact ordinary vs direct special on same targets; all native first/second special actions, no illegal chain-only idle action; real armor/impact and item-match debuff/expiry, no-hit and no double credit, exact physical priority/terminal."
+      ],
+      "latest_source_precheck": "Read the actual current branch and uncommitted changes for the cited functions before edit; preserve newer equivalent fixes."
+    },
+    {
+      "existing_unit_id": "M01-COOLDOWN",
+      "additional_identities": [
+        "ogryn_powermaul_p1_m1"
+      ],
+      "precise_delta": [
+        "Share the existing finite-charge state and recovery projection with ExplodeOnImpactCooldown only where class contracts coincide: live gate, activation debit1, duration4 and cooldown6, recovery t+duration+cooldown and unwield updates. Do not project refill as actual spend authorization. Separate PowerSword lane activation/debit from Ogryn Maul normal L/H after activation; use exact class effect callback/terminal (MELEE03-IMPACT-EFFECT). No extra timer or reset on target change."
+      ],
+      "production_or_acceptance_files": [
+        {
+          "path": "install/mods/SmartMelee/scripts/mods/SmartMelee/SmartMeleeSpecialSemantics.lua",
+          "functions_and_lines": "runtime_special_state:249-276; native_contact_activations:20-49"
+        },
+        {
+          "path": "install/mods/SmartMelee/scripts/mods/SmartMelee/SmartMeleeCombatPlanner.lua",
+          "functions_and_lines": "build_plan:565-625"
+        },
+        {
+          "path": "install/mods/SmartMelee/scripts/mods/SmartMelee/SmartMeleeDecisionEngine.lua",
+          "functions_and_lines": "choose:979-1095"
+        }
+      ],
+      "native_references": [
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/extension_systems/weapon/special_classes/weapon_special_explode_on_impact_cooldown.lua",
+          "functions_and_lines": "UPDATE_WHEN_UNWIELDED:14; init:18-40; fixed_update:46-62; process_hit:69-104; on_special_activation:110-120; on_sweep_action_finish:130-136; on_exit_damage_window:138-144"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/ogryn_power_mauls/ogryn_powermaul_p1_m1.lua",
+          "functions_and_lines": "activation1708-1832; tweak2413-2426"
+        }
+      ],
+      "original_requirement_ids": [
+        1,
+        2,
+        9,
+        10,
+        12
+      ],
+      "caller_changes": [
+        "Share the existing finite-charge state and recovery projection with ExplodeOnImpactCooldown only where class contracts coincide: live gate, activation debit1, duration4 and cooldown6, recovery t+duration+cooldown and unwield updates. Do not project refill as actual spend authorization. Separate PowerSword lane activation/debit from Ogryn Maul normal L/H after activation; use exact class effect callback/terminal (MELEE03-IMPACT-EFFECT). No extra timer or reset on target change."
+      ],
+      "state_transition_invariants": [
+        "Projected recovery separate from live slot; existing class-specific state owner; exact activation and terminal."
+      ],
+      "development_completion_criteria": "Latest branch implements the listed delta in the existing unit; source identity, state transitions and callers agree; no executable validation performed in development.",
+      "future_independent_acceptance": [
+        "Native charge before/after activation .75, empty rejection, miss or hit/expiry, unwield/re-equip and native observed refill; retain PowerSword finite reserve tests."
+      ],
+      "latest_source_precheck": "Read the actual current branch and uncommitted changes for the cited functions before edit; preserve newer equivalent fixes."
+    },
+    {
+      "existing_unit_id": "M01-POWER",
+      "additional_identities": [
+        "forcesword_p1_m1",
+        "forcesword_p1_m2",
+        "forcesword_p1_m3",
+        "ogryn_club_p1_m2",
+        "ogryn_club_p1_m3",
+        "ogryn_powermaul_p1_m1",
+        "ogryn_hammer_2h_p1_m1"
+      ],
+      "precise_delta": [
+        "Register these source-proven additional class-specific gaps under the existing shared umbrella, implemented via MELEE01-SNAPSHOT, MELEE01-ORDERED-BRANCH, M01-COOLDOWN extension, MELEE03-IMPACT-EFFECT and MELEE03-UNMETERED-LANE. Do not add a competing generic resource planner. Retain the five original specialized units and their original 11 powered-mark applicability; these are additional verified contracts, not replacement of previously completed work."
+      ],
+      "production_or_acceptance_files": [
+        {
+          "path": "install/mods/SmartMelee/scripts/mods/SmartMelee/SmartMeleeNativeActionGraph.lua",
+          "functions_and_lines": "decision_edges:392-521; reachable_frontier_snapshot:713-768"
+        },
+        {
+          "path": "install/mods/SmartMelee/scripts/mods/SmartMelee/SmartMeleeActionTiming.lua",
+          "functions_and_lines": "native_root_edges146:446-499; native_admission146:500-556"
+        },
+        {
+          "path": "install/mods/SmartMelee/scripts/mods/SmartMelee/SmartMeleeCombatPlanner.lua",
+          "functions_and_lines": "decision_plan:78-220; build_plan:509-756"
+        },
+        {
+          "path": "install/mods/SmartMelee/scripts/mods/SmartMelee/SmartMeleeDecisionEngine.lua",
+          "functions_and_lines": "project:304-398; eligible:399-405; choose:772-1399"
+        },
+        {
+          "path": "install/mods/SmartMelee/scripts/mods/SmartMelee/SmartMeleeSpecialSemantics.lua",
+          "functions_and_lines": "special_behavior:51-125; action_features:128-208; runtime_special_state:249-276; estimate_action_damage:354-492"
+        },
+        {
+          "path": "install/mods/SmartMelee/scripts/mods/SmartMelee/SmartMeleeAttackExecutor.lua",
+          "functions_and_lines": "_smart_melee_apply_input:474+; special and L/H input:1032-1150; push continuation:1317-1328"
+        },
+        {
+          "path": "install/mods/SmartMelee/scripts/mods/SmartMelee/SmartMeleeTrigger.lua",
+          "functions_and_lines": "T:_request:381-409 physical takeover"
+        }
+      ],
+      "native_references": [
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/force_swords/forcesword_p1_m1.lua",
+          "functions_and_lines": "exact native class and activation/terminal in corresponding record"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/force_swords/forcesword_p1_m2.lua",
+          "functions_and_lines": "exact native class and activation/terminal in corresponding record"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/force_swords/forcesword_p1_m3.lua",
+          "functions_and_lines": "exact native class and activation/terminal in corresponding record"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/ogryn_clubs/ogryn_club_p1_m2.lua",
+          "functions_and_lines": "exact native class and activation/terminal in corresponding record"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/ogryn_clubs/ogryn_club_p1_m3.lua",
+          "functions_and_lines": "exact native class and activation/terminal in corresponding record"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/ogryn_power_mauls/ogryn_powermaul_p1_m1.lua",
+          "functions_and_lines": "exact native class and activation/terminal in corresponding record"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/ogryn_hammers_2h/ogryn_hammer_2h_p1_m1.lua",
+          "functions_and_lines": "exact native class and activation/terminal in corresponding record"
+        }
+      ],
+      "original_requirement_ids": [
+        1,
+        2,
+        9,
+        10,
+        12
+      ],
+      "caller_changes": [
+        "Register these source-proven additional class-specific gaps under the existing shared umbrella, implemented via MELEE01-SNAPSHOT, MELEE01-ORDERED-BRANCH, M01-COOLDOWN extension, MELEE03-IMPACT-EFFECT and MELEE03-UNMETERED-LANE. Do not add a competing generic resource planner. Retain the five original specialized units and their original 11 powered-mark applicability; these are additional verified contracts, not replacement of previously completed work."
+      ],
+      "state_transition_invariants": [
+        "One projected state owner; exact native admission and real resource state."
+      ],
+      "development_completion_criteria": "Latest branch implements the listed delta in the existing unit; source identity, state transitions and callers agree; no executable validation performed in development.",
+      "future_independent_acceptance": [
+        "Cross-class regression: Force Sword/charge count, folded mode, finite impact charge, unmetered hammer, existing Arc, PowerSword, Force Greatsword, shield and Thunderhammer; no common fake counter."
+      ],
+      "latest_source_precheck": "Read the actual current branch and uncommitted changes for the cited functions before edit; preserve newer equivalent fixes."
+    }
+  ],
+  "closed_source_investigation_omissions": [
+    {
+      "category": "MELEE",
+      "identity": "forcesword_p1_m1",
+      "status": "CONFIRMED_PRODUCTION_CHANGE_REQUIRED",
+      "uninspected": ""
+    },
+    {
+      "category": "MELEE",
+      "identity": "forcesword_p1_m2",
+      "status": "CONFIRMED_PRODUCTION_CHANGE_REQUIRED",
+      "uninspected": ""
+    },
+    {
+      "category": "MELEE",
+      "identity": "forcesword_p1_m3",
+      "status": "CONFIRMED_PRODUCTION_CHANGE_REQUIRED",
+      "uninspected": ""
+    },
+    {
+      "category": "MELEE",
+      "identity": "ogryn_club_p1_m1",
+      "status": "CONFIRMED_PRODUCTION_CHANGE_REQUIRED",
+      "uninspected": ""
+    },
+    {
+      "category": "MELEE",
+      "identity": "ogryn_club_p1_m2",
+      "status": "CONFIRMED_PRODUCTION_CHANGE_REQUIRED",
+      "uninspected": ""
+    },
+    {
+      "category": "MELEE",
+      "identity": "ogryn_club_p1_m3",
+      "status": "CONFIRMED_PRODUCTION_CHANGE_REQUIRED",
+      "uninspected": ""
+    },
+    {
+      "category": "MELEE",
+      "identity": "ogryn_club_p2_m1",
+      "status": "CONFIRMED_PRODUCTION_CHANGE_REQUIRED",
+      "uninspected": ""
+    },
+    {
+      "category": "MELEE",
+      "identity": "ogryn_club_p2_m2",
+      "status": "CONFIRMED_PRODUCTION_CHANGE_REQUIRED",
+      "uninspected": ""
+    },
+    {
+      "category": "MELEE",
+      "identity": "ogryn_club_p2_m3",
+      "status": "CONFIRMED_PRODUCTION_CHANGE_REQUIRED",
+      "uninspected": ""
+    },
+    {
+      "category": "MELEE",
+      "identity": "ogryn_powermaul_p1_m1",
+      "status": "CONFIRMED_PRODUCTION_CHANGE_REQUIRED",
+      "uninspected": ""
+    },
+    {
+      "category": "MELEE",
+      "identity": "ogryn_powermaul_slabshield_p1_m1",
+      "status": "IMPLEMENTED_AWAITING_VALIDATION",
+      "uninspected": ""
+    },
+    {
+      "category": "MELEE",
+      "identity": "ogryn_powermaul_slabshield_p1_m2",
+      "status": "IMPLEMENTED_AWAITING_VALIDATION",
+      "uninspected": ""
+    },
+    {
+      "category": "MELEE",
+      "identity": "ogryn_hammer_2h_p1_m1",
+      "status": "CONFIRMED_PRODUCTION_CHANGE_REQUIRED",
+      "uninspected": ""
+    },
+    {
+      "category": "MELEE",
+      "identity": "ogryn_pickaxe_2h_p1_m1",
+      "status": "CONFIRMED_PRODUCTION_CHANGE_REQUIRED",
+      "uninspected": ""
+    },
+    {
+      "category": "MELEE",
+      "identity": "ogryn_pickaxe_2h_p1_m2",
+      "status": "CONFIRMED_PRODUCTION_CHANGE_REQUIRED",
+      "uninspected": ""
+    }
+  ],
+  "review_only_identities": [
+    "ogryn_powermaul_slabshield_p1_m1",
+    "ogryn_powermaul_slabshield_p1_m2"
+  ],
+  "unresolved_source_investigation": []
+}

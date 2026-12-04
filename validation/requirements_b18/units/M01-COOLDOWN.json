@@ -1,0 +1,278 @@
+{
+  "unit_id": "M01-COOLDOWN",
+  "canonical_class": "PRODUCTION",
+  "canonical_priority": "P1",
+  "batch_id": "DEV_10",
+  "original_requirement_ids": [
+    1,
+    2,
+    5,
+    9,
+    10,
+    12,
+    21,
+    22,
+    23,
+    24,
+    44,
+    47
+  ],
+  "dependencies_original_union": [
+    "C01-HOLD",
+    "C02-CONTEXT",
+    "M01-POWER"
+  ],
+  "depends_on_batches": [
+    "DEV_01",
+    "DEV_02",
+    "DEV_07"
+  ],
+  "internal_dependency_members": [],
+  "external_evidence_dependencies": [],
+  "binding_resolution_notes": [],
+  "implementation_checklist_deduplicated": [
+    "Read max/num_special_charges and native tweak active_duration/cooldown; debit exactly num_charges_to_consume_on_activation. Recovery timer is t+cooldown+active_duration and updates while unwielded. Do not grant a projected charge if actual timer unavailable. Retain native keep_special_active_on_sweep_chain_from_windup and activation conditions.",
+    "Seed live state in runtime_special_state/build_plan; update copied projected branch at the corresponding native event in Engine.choose. Preserve legal native graph and actual executor. Retire on real generation change, never target change.",
+    "Use existing planner and special semantics only; do not add a competing trigger.",
+    "Share the existing finite-charge state and recovery projection with ExplodeOnImpactCooldown only where class contracts coincide: live gate, activation debit1, duration4 and cooldown6, recovery t+duration+cooldown and unwield updates. Do not project refill as actual spend authorization. Separate PowerSword lane activation/debit from Ogryn Maul normal L/H after activation; use exact class effect callback/terminal (MELEE03-IMPACT-EFFECT). No extra timer or reset on target change.",
+    "Use existing build_plan/activation_marginal resource opportunity and exact ACK; future projected refill remains hypothetical until native readback, no new input path."
+  ],
+  "defining_contract": {
+    "source": "SMARTTIDE_B18_FINAL_IMPLEMENTATION_WORK_QUEUE.json",
+    "contract": {
+      "unit_id": "M01-COOLDOWN",
+      "priority": "P1",
+      "change_class": "production",
+      "disposition": "CONFIRMED_PRODUCTION_CHANGE_REQUIRED",
+      "original_requirement_ids": [
+        1,
+        2,
+        9,
+        10,
+        12
+      ],
+      "latest_source_precheck": "Read actual latest committed/pushed and uncommitted source, AGENTS.md, CURRENT_SCOPE_143.json and WORK_STATE.md; inspect these exact functions and retain any newer equivalent fix. Do not reset to 0412-02. If resolved, record evidence and skip redundant edit.",
+      "defect": "WeaponSpecialCooldownCharges projected state does not follow native across-action transition; powersword_p3_m1",
+      "production_or_acceptance_files": [
+        {
+          "path": "install/mods/SmartMelee/scripts/mods/SmartMelee/SmartMeleeSpecialSemantics.lua",
+          "functions_and_lines": "native_contact_activations:6-49; runtime_special_state:249-275"
+        },
+        {
+          "path": "install/mods/SmartMelee/scripts/mods/SmartMelee/SmartMeleeCombatPlanner.lua",
+          "functions_and_lines": "build_plan:563-650"
+        },
+        {
+          "path": "install/mods/SmartMelee/scripts/mods/SmartMelee/SmartMeleeDecisionEngine.lua",
+          "functions_and_lines": "Engine.choose:815-821,980-982,1054-1064"
+        }
+      ],
+      "native_references": [
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/extension_systems/weapon/special_classes/weapon_special_cooldown_charges.lua",
+          "functions_and_lines": "6,35-63; UPDATE_WHEN_UNWIELDED and activation debit"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/power_swords/powersword_p3_m1.lua",
+          "functions_and_lines": "actual activation, conditional chains and tweak_data in per-mark inventory"
+        }
+      ],
+      "existing_state": "Existing live slot special state, native counter/expiry, beam branch contacts, active variant, projected action times.",
+      "required_changes": [
+        "Read max/num_special_charges and native tweak active_duration/cooldown; debit exactly num_charges_to_consume_on_activation. Recovery timer is t+cooldown+active_duration and updates while unwielded. Do not grant a projected charge if actual timer unavailable. Retain native keep_special_active_on_sweep_chain_from_windup and activation conditions.",
+        "Seed live state in runtime_special_state/build_plan; update copied projected branch at the corresponding native event in Engine.choose. Preserve legal native graph and actual executor. Retire on real generation change, never target change."
+      ],
+      "caller_changes": "Use existing planner and special semantics only; do not add a competing trigger.",
+      "state_transition_invariants": [
+        "Only real native read grants spend permission.",
+        "No invented universal threshold or timer.",
+        "Keep other classes, defense and native cancel unchanged."
+      ],
+      "expected_behavior": "Read max/num_special_charges and native tweak active_duration/cooldown; debit exactly num_charges_to_consume_on_activation. Recovery timer is t+cooldown+active_duration and updates while unwielded. Do not grant a projected charge if actual timer unavailable. Retain native keep_special_active_on_sweep_chain_from_windup and activation conditions.",
+      "existing_behavior_to_preserve": "Arc Maul, Transonic and current native legal branch/executor, defensive arbitration.",
+      "regression_risks": "Overstating predicted resources, wrong active deactivation/clock, conflating hit and sweep start.",
+      "development_completion_criteria": "Read max/num_special_charges and native tweak active_duration/cooldown; debit exactly num_charges_to_consume_on_activation. Recovery timer is t+cooldown+active_duration and updates while unwielded. Do not grant a projected charge if actual timer unavailable. Retain native keep_special_active_on_sweep_chain_from_windup and activation conditions.",
+      "future_independent_acceptance": "Exact same mark, native active state, special admission, attack/abort/block/kill/heat/expiry, target replacement, actual spend and terminal; independent later acceptance.",
+      "depends_on": [
+        "M01-POWER",
+        "C01-HOLD",
+        "C02-CONTEXT"
+      ],
+      "executable_validation_authorized": false,
+      "order": 8
+    }
+  },
+  "additive_contracts": [
+    {
+      "source": "BATCH_MELEE_03_IMPLEMENTATION_UNITS.json",
+      "contract": {
+        "existing_unit_id": "M01-COOLDOWN",
+        "additional_identities": [
+          "ogryn_powermaul_p1_m1"
+        ],
+        "precise_delta": [
+          "Share the existing finite-charge state and recovery projection with ExplodeOnImpactCooldown only where class contracts coincide: live gate, activation debit1, duration4 and cooldown6, recovery t+duration+cooldown and unwield updates. Do not project refill as actual spend authorization. Separate PowerSword lane activation/debit from Ogryn Maul normal L/H after activation; use exact class effect callback/terminal (MELEE03-IMPACT-EFFECT). No extra timer or reset on target change."
+        ],
+        "production_or_acceptance_files": [
+          {
+            "path": "install/mods/SmartMelee/scripts/mods/SmartMelee/SmartMeleeSpecialSemantics.lua",
+            "functions_and_lines": "runtime_special_state:249-276; native_contact_activations:20-49"
+          },
+          {
+            "path": "install/mods/SmartMelee/scripts/mods/SmartMelee/SmartMeleeCombatPlanner.lua",
+            "functions_and_lines": "build_plan:565-625"
+          },
+          {
+            "path": "install/mods/SmartMelee/scripts/mods/SmartMelee/SmartMeleeDecisionEngine.lua",
+            "functions_and_lines": "choose:979-1095"
+          }
+        ],
+        "native_references": [
+          {
+            "path": "native_source/Darktide-Source-Code-1.13.4/scripts/extension_systems/weapon/special_classes/weapon_special_explode_on_impact_cooldown.lua",
+            "functions_and_lines": "UPDATE_WHEN_UNWIELDED:14; init:18-40; fixed_update:46-62; process_hit:69-104; on_special_activation:110-120; on_sweep_action_finish:130-136; on_exit_damage_window:138-144"
+          },
+          {
+            "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/ogryn_power_mauls/ogryn_powermaul_p1_m1.lua",
+            "functions_and_lines": "activation1708-1832; tweak2413-2426"
+          }
+        ],
+        "original_requirement_ids": [
+          1,
+          2,
+          9,
+          10,
+          12
+        ],
+        "caller_changes": [
+          "Share the existing finite-charge state and recovery projection with ExplodeOnImpactCooldown only where class contracts coincide: live gate, activation debit1, duration4 and cooldown6, recovery t+duration+cooldown and unwield updates. Do not project refill as actual spend authorization. Separate PowerSword lane activation/debit from Ogryn Maul normal L/H after activation; use exact class effect callback/terminal (MELEE03-IMPACT-EFFECT). No extra timer or reset on target change."
+        ],
+        "state_transition_invariants": [
+          "Projected recovery separate from live slot; existing class-specific state owner; exact activation and terminal."
+        ],
+        "development_completion_criteria": "Latest branch implements the listed delta in the existing unit; source identity, state transitions and callers agree; no executable validation performed in development.",
+        "future_independent_acceptance": [
+          "Native charge before/after activation .75, empty rejection, miss or hit/expiry, unwield/re-equip and native observed refill; retain PowerSword finite reserve tests."
+        ],
+        "latest_source_precheck": "Read the actual current branch and uncommitted changes for the cited functions before edit; preserve newer equivalent fixes."
+      }
+    },
+    {
+      "source": "BATCH_MELEE_04_IMPLEMENTATION_UNITS.json",
+      "contract": {
+        "existing_unit_id": "M01-COOLDOWN",
+        "additional_identities": [
+          "powermaul_2h_p1_m2"
+        ],
+        "precise_delta": [
+          "Existing Crusher exact source is stronger than generic activation. Preserve is_crusher135, crusher_special_ready135 and special_post_policy518-525. Native one charge and cost1, refill schedule t+active_duration4+cooldown8, actual live fixed_update readback even unwielded. Do not implement countdown as proof of regained charge. Distinguish forecasted availability from actual charge admission; activation spends once, miss/expired effect does not refund."
+        ],
+        "production_or_acceptance_files": [
+          {
+            "path": "install/mods/SmartMelee/scripts/mods/SmartMelee/SmartMeleeSpecialSemantics.lua",
+            "functions_and_lines": "native_manual_special_off18 / persistent_mode_after_action18:6-18; native_contact_activations:20-49; runtime_special_state:249-276"
+          },
+          {
+            "path": "install/mods/SmartMelee/scripts/mods/SmartMelee/SmartMeleeCombatPlanner.lua",
+            "functions_and_lines": "build_plan:517-621; decision_plan:114"
+          },
+          {
+            "path": "install/mods/SmartMelee/scripts/mods/SmartMelee/SmartMeleeDecisionEngine.lua",
+            "functions_and_lines": "choose:975-989,1043-1076"
+          },
+          {
+            "path": "install/mods/SmartMelee/scripts/mods/SmartMelee/SmartMeleeActivationPolicy.lua",
+            "functions_and_lines": "activation_marginal:190-315"
+          },
+          {
+            "path": "install/mods/SmartMelee/scripts/mods/SmartMelee/SmartMeleeSpecialPostState.lua",
+            "functions_and_lines": "note_special_injected:71-175; special_post_policy:360-560"
+          },
+          {
+            "path": "install/mods/SmartMelee/scripts/mods/SmartMelee/SmartMeleeSpecialPostState.lua",
+            "functions_and_lines": "is_crusher135:24-27; crusher_special_ready135:55-70; exact ACK:518-525"
+          },
+          {
+            "path": "install/mods/SmartMelee/scripts/mods/SmartMelee/SmartMeleeSpecialInputTransactions.lua",
+            "functions_and_lines": "crusher preflight:274-291"
+          }
+        ],
+        "native_references": [
+          {
+            "path": "native_source/Darktide-Source-Code-1.13.4/scripts/extension_systems/weapon/special_classes/weapon_special_explode_on_impact.lua",
+            "functions_and_lines": "fixed_update:40-44; process_hit:51-87; on_special_activation:93-100; on_sweep_action_finish / on_exit_damage_window:110-124"
+          },
+          {
+            "path": "native_source/Darktide-Source-Code-1.13.4/scripts/extension_systems/weapon/special_classes/weapon_special_explode_on_impact_cooldown.lua",
+            "functions_and_lines": "init:18-40; fixed_update:46-62; process_hit:69-104; on_special_activation:110-120; on_sweep_action_finish / on_exit_damage_window:130-144"
+          },
+          {
+            "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/damage/explosion_templates/player_weapon_explosion_templates.lua",
+            "functions_and_lines": "human_powermaul_activated_impact:221-265; human_heavy_powermaul_activated_impact:266-310; human_powermaul_activated_impact_m2:311-355"
+          },
+          {
+            "path": "native_source/Darktide-Source-Code-1.13.4/scripts/extension_systems/weapon/actions/action_activate_special.lua",
+            "functions_and_lines": "fixed_update:39-62"
+          },
+          {
+            "path": "native_source/Darktide-Source-Code-1.13.4/scripts/utilities/weapon_special.lua",
+            "functions_and_lines": "update_active:7-27"
+          },
+          {
+            "path": "native_source/Darktide-Source-Code-1.13.4/scripts/extension_systems/weapon/player_unit_weapon_extension.lua",
+            "functions_and_lines": "set_wielded_weapon_weapon_special_active:1149-1246"
+          },
+          {
+            "path": "native_source/Darktide-Source-Code-1.13.4/scripts/utilities/action/action_handler.lua",
+            "functions_and_lines": "native special_active_at_start:324-326"
+          },
+          {
+            "path": "native_source/Darktide-Source-Code-1.13.4/scripts/extension_systems/weapon/actions/action_sweep.lua",
+            "functions_and_lines": "start:258-273; finish:403-430; _exit_damage_window:932-946; snapshot-dependent hit profiles:1318-1344"
+          },
+          {
+            "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/power_mauls_2h/powermaul_2h_p1_m2.lua",
+            "functions_and_lines": "mark-specific exact native actions/callbacks in inventory record"
+          }
+        ],
+        "original_requirement_ids": [
+          1,
+          2,
+          5,
+          9,
+          10,
+          12,
+          21,
+          22,
+          23,
+          24,
+          44,
+          47
+        ],
+        "dependencies_to_preserve_or_add": [
+          "M01-POWER",
+          "C01-HOLD",
+          "C02-CONTEXT"
+        ],
+        "caller_changes": [
+          "Use existing build_plan/activation_marginal resource opportunity and exact ACK; future projected refill remains hypothetical until native readback, no new input path."
+        ],
+        "state_transition_invariants": [
+          "No activation if active, wrong context, manual RMB, or missing actual charge; no double debit or early refund; native owner remains sole counter."
+        ],
+        "development_completion_criteria": [
+          "One native cooldown state per actual slot, not generic timer; previous Ogryn Power Maul extension retained."
+        ],
+        "future_independent_acceptance": [
+          "One->zero actual activation, missed effect/expire, no refund, exact re-wield and native refill timing, same action/context."
+        ],
+        "latest_source_precheck": "Before editing, compare the cited functions in latest actual smartfamily-143-b18 working tree and commits; retain already-correct newer work. Do not reset to 0412-02. Production edits and acceptance edits separate. No validation execution.",
+        "executable_validation_authorized": false,
+        "remaining_source_investigation": []
+      }
+    }
+  ],
+  "latest_state": "PENDING_LATEST_SOURCE_RECONCILIATION",
+  "validation_status": "NOT_ATTEMPTED",
+  "do_not_execute_validation": true
+}

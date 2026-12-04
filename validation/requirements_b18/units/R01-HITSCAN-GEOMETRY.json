@@ -1,0 +1,935 @@
+{
+  "unit_id": "R01-HITSCAN-GEOMETRY",
+  "canonical_class": "PRODUCTION",
+  "canonical_priority": "P1",
+  "batch_id": "DEV_25",
+  "original_requirement_ids": [
+    3,
+    4,
+    6,
+    7,
+    8,
+    27,
+    44,
+    47
+  ],
+  "dependencies_original_union": [
+    "C02-CONTEXT",
+    "R01-NATIVE-RECEIPT",
+    "S03-BUDGET"
+  ],
+  "depends_on_batches": [
+    "DEV_01",
+    "DEV_17",
+    "DEV_21"
+  ],
+  "internal_dependency_members": [],
+  "external_evidence_dependencies": [],
+  "binding_resolution_notes": [],
+  "implementation_checklist_deduplicated": [
+    "Extend _shot_first_hit with optional exact current shot profile/config argument for weapon fire callers. If no collision_tests, keep native default both ray. If configured, validate finite range and exact supported test/against/filter/radius values; call read-only HitScan.raycast and HitScan.sphere_sweep exactly according to live config (local rewind=0); merge local result tuples and order by finite hit distance, fail closed on invalid/missing result. Handle named or tuple fields like native hit_scan.lua. Do not call process_hits or attack APIs, never cache native hits across callbacks.",
+    "Reuse existing actor/health/hostility/shield classification and first-surface acceptance after merging. Unknown/static blockers remain blockers. On equal distance prefer conservative blocker; do not claim exact server hit or bypass cover based on penetration forecast. Limit native calls to configured finite list (these eight have exactly two). Retire stale world via C02.",
+    "Propagate exact profile through ranged direct admission, ranged candidate ray/LOS, ranged spread adapter and current center check. Leave generic melee/manual mission-object/solid-wall ray behavior unchanged unless that caller explicitly asks for a real ranged fire configuration. Native reach clamp and primary target safety are mandatory; extra AoE work is optional.",
+    "Pass live profile at _direct_enemy19 line 299; _evaluate_enemy/forced-head candidate calls at 931,1101 and downstream LOS; spread guard at DamageAndWeakspots line736 and SpreadAdapter line160; current center and refresh callers retain same verified owner. Unknown active config fails closed for automated shooting. Corruptor/manual-object generic ray remains as its own existing path.",
+    "Extend parent exact native hitscan profile mapping to assigned marks, hip/ADS and twirl selected index. Dual Stub ordinary .055 vs special .1; preserve actual native profile for Lasguns/Galvanic and default ray where no radius is declared. Do not invent a radius from weapon name.",
+    "Use current validated native collision contract with native static vs dynamic geometry and appropriate filters; keep scalar estimates and exact target/zone evaluation separate.",
+    "Pass current mode-specific armor/spread/damage profile into _estimate_noncrit_damage and target comparison. No generic sphere replacement for gas, projectile, explosion, chain or manual surface path.",
+    "Current target evaluation, selected/urgent candidate refresh, trigger admission and manual/native current geometry read all call the existing corrected path.",
+    "Extend parent optional exact selected fire_config argument at all current fire callers (not melee/manual mission-object). For each of these seven marks use actual current config collision_tests, finite native range and configured static ray/dynamic sphere radius. P2 hip (all marks) retains native default combined ray; P2 M1 no penetration. Use existing native read-only ray/sphere APIs at local rewind0 with exact filters, merge/order by finite distance, conservatively block ties, preserve native shield/first surface/hostility safety and current world validity. No process_hits, no damage invocation, no cross-callback native hit storage.",
+    "In SmartAoEValue.native_profile and choose, extend existing native penetration branch only for resolved P2M2/M3 scan.damage.penetration and actual collision contract. Depth .75 applies to native ObjectPenetration exit, not an enemy count. For ADS use .05 width; hip default ray cannot be converted into a guessed sphere: any additional opportunity requires same verified scalar aligned native surfaces, otherwise keep first contact only. Use existing known armor stop/hitmass guards and native target_index_increase as forecast input, never as guaranteed contact. Compare bounded optional native direct/penetration effect with ordinary current best, not by P2 name.",
+    "For plasma retain existing native light/charged impact/armor-conditional geometry but distinguish selected action and actual current zone/arming/armor/exit. For Phosphor share geometry but effect contract belongs to R03-PHOSPHOR-VALUE. Preserve existing Bolt/Arc/R02 geometry work, optional S03 budget, no forced penetration through unverified static cover.",
+    "_weapon_aim_profile / SmartFireCycle.live_description supply current exact config; _fire_alignment and direct ordinary admission, ranged candidate ray/LOS, center/zone/spread callers pass explicit config; optional AoE group consumes only current-generation verified surfaces.",
+    "R03-PLASMA-PLAN and R03-PHOSPHOR-VALUE use shared forecast, no independent geometry cache.",
+    {
+      "function": "_shot_first_hit / _weapon_aim_profile",
+      "edit": "Use parent selected native collision-test contract from exact active/prospective configuration. Preserve static ray separately from actual dynamic sphere; use native filters and tuple semantics, merge earliest admissible contact without assuming wide ray is same native result. M2 must change radius when actual mode changes. Do not cache native hit actor past context retirement."
+    },
+    {
+      "function": "_select_live_damage_destination",
+      "edit": "Consume only native-geometry-backed candidate validity and correct current armor/zone. If safe selected geometry cannot be established, leave uncertain; never widen target selection from weapon name."
+    },
+    "Use parent geometry resolver in existing aim and fire readiness, not a new ray owner."
+  ],
+  "defining_contract": {
+    "source": "BATCH_RANGED_01_IMPLEMENTATION_UNITS.json",
+    "contract": {
+      "unit_id": "R01-HITSCAN-GEOMETRY",
+      "operation": "ADD_COHERENT_IMPLEMENTATION_UNIT",
+      "priority": "P2",
+      "change_class": "PRODUCTION",
+      "disposition": "CONFIRMED_PRODUCTION_CHANGE_REQUIRED",
+      "original_requirement_ids": [
+        "03",
+        "04",
+        "06",
+        "07",
+        "08",
+        "21",
+        "24",
+        "27",
+        "44"
+      ],
+      "assigned_identities": [
+        "arc_rifle_p1_m1",
+        "autogun_p3_m1",
+        "autogun_p3_m2",
+        "autogun_p3_m3",
+        "bolter_p1_m1",
+        "bolter_p1_m2",
+        "boltpistol_p1_m1",
+        "boltpistol_p1_m2"
+      ],
+      "latest_source_precheck": "Read latest actual smartfamily-143-b18 source and working tree for the exact owning functions below. The 0412-02 archive is an evidence checkpoint, never a reset target. Preserve newer correct implementation. No executable validation.",
+      "defect": "SmartAimingWeaponAndVisibility._shot_first_hit always invokes a generic HitScan.raycast both/filter at 674-675. Eight assigned templates use native separate statics ray + dynamics sphere queries. Native ActionShootHitScan._shoot merges/sorts configured collision results. A generic center ray can omit an earlier native sphere actor; direct targeting/weakspot/safety can disagree with native first surface. Default-ray seven assigned marks do not need a different geometry path.",
+      "production_or_acceptance_files": [
+        {
+          "path": "install/mods/SmartAiming/scripts/mods/SmartAiming/SmartAimingWeaponAndVisibility.lua",
+          "functions_and_lines": "_shot_first_hit, _ray_first_hit, _target_los_admission146, _current_center_first_hits 664-934"
+        },
+        {
+          "path": "install/mods/SmartAiming/scripts/mods/SmartAiming/SmartAimingTriggerAndLedger.lua",
+          "functions_and_lines": "_direct_enemy19, _direct_trigger_candidate19 265-365"
+        },
+        {
+          "path": "install/mods/SmartAiming/scripts/mods/SmartAiming/SmartAimingTargetEvaluation.lua",
+          "functions_and_lines": "_final_damage_candidates, mod._evaluate_forced_head, _evaluate_enemy 114-262, 927-1036, 1083-1661"
+        },
+        {
+          "path": "install/mods/SmartAiming/scripts/mods/SmartAiming/SmartAimingDamageAndWeakspots.lua",
+          "functions_and_lines": "native spread/headshot guard ray consumer source _shot_first_hit call at 736"
+        },
+        {
+          "path": "install/mods/SmartAiming/scripts/mods/SmartAiming/SmartAimingSpreadAdapter.lua",
+          "functions_and_lines": "family_info and ray adapter 115-164"
+        }
+      ],
+      "native_contract_references": [
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/extension_systems/weapon/actions/action_shoot_hit_scan.lua",
+          "functions_and_lines": "_shoot 145-200"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/utilities/attack/hit_scan.lua",
+          "functions_and_lines": "raycast, sphere_sweep, process_hits tuple 27-53, 94-114"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/arc_rifle/settings_templates/arc_rifle_hitscan_templates.lua",
+          "functions_and_lines": "hitscan_templates.arc_rifle_p1_m1_hitscan [10, 30]"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/autoguns/settings_templates/autogun_hitscan_templates.lua",
+          "functions_and_lines": "hitscan_templates.autogun_p3_m1_bullet [93, 113]"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/autoguns/settings_templates/autogun_hitscan_templates.lua",
+          "functions_and_lines": "hitscan_templates.autogun_p3_m2_bullet [114, 134]"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/autoguns/settings_templates/autogun_hitscan_templates.lua",
+          "functions_and_lines": "hitscan_templates.autogun_p3_m3_bullet [135, 155]"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/bolters/settings_templates/bolter_hitscan_templates.lua",
+          "functions_and_lines": "hitscan_templates.default_bolter_boltshell [11, 41]"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/bolters/settings_templates/bolter_hitscan_templates.lua",
+          "functions_and_lines": "hitscan_templates.bolter_m2_boltshell [42, 72]"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/bolt_pistols/settings_templates/boltpistol_hitscan_templates.lua",
+          "functions_and_lines": "hitscan_templates.default_boltpistol_hitscan [11, 41]"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/bolt_pistols/settings_templates/boltpistol_hitscan_templates.lua",
+          "functions_and_lines": "hitscan_templates.boltpistol_m2_hitscan [42, 72]"
+        }
+      ],
+      "existing_state": "Current profile.mode.configuration.hit_scan_template, native collision_tests list, existing _physics_world authoritative acquisition (C02), existing hit tuple/zone/blocker classification and target admission.",
+      "required_changes": [
+        "Extend _shot_first_hit with optional exact current shot profile/config argument for weapon fire callers. If no collision_tests, keep native default both ray. If configured, validate finite range and exact supported test/against/filter/radius values; call read-only HitScan.raycast and HitScan.sphere_sweep exactly according to live config (local rewind=0); merge local result tuples and order by finite hit distance, fail closed on invalid/missing result. Handle named or tuple fields like native hit_scan.lua. Do not call process_hits or attack APIs, never cache native hits across callbacks.",
+        "Reuse existing actor/health/hostility/shield classification and first-surface acceptance after merging. Unknown/static blockers remain blockers. On equal distance prefer conservative blocker; do not claim exact server hit or bypass cover based on penetration forecast. Limit native calls to configured finite list (these eight have exactly two). Retire stale world via C02.",
+        "Propagate exact profile through ranged direct admission, ranged candidate ray/LOS, ranged spread adapter and current center check. Leave generic melee/manual mission-object/solid-wall ray behavior unchanged unless that caller explicitly asks for a real ranged fire configuration. Native reach clamp and primary target safety are mandatory; extra AoE work is optional."
+      ],
+      "caller_changes": [
+        "Pass live profile at _direct_enemy19 line 299; _evaluate_enemy/forced-head candidate calls at 931,1101 and downstream LOS; spread guard at DamageAndWeakspots line736 and SpreadAdapter line160; current center and refresh callers retain same verified owner. Unknown active config fails closed for automated shooting. Corruptor/manual-object generic ray remains as its own existing path."
+      ],
+      "state_transition_invariants": [
+        "Native configured first-surface forecast is read-only and uses current generation; static walls, shield/first dynamic blocker cannot be ignored. No cross-world cached native actor. No speculative multi-target result from a geometry query."
+      ],
+      "expected_behavior": "Eight assigned split-query configurations use actual selected native collision geometry on all relevant ranged admission/aim paths; default marks still use old exact ray.",
+      "existing_behavior_to_preserve": [
+        "Default-ray P1/P2/Autopistol paths; rear preview requires front admission; manual mission objects, projectile interception, current native range and weakspot priority."
+      ],
+      "regression_risks": [
+        "No native side effects; no ray count explosion; do not conflate sphere position with certified weakspot without zone proof."
+      ],
+      "development_completion_criteria": [
+        "Eight assigned split-query configurations use actual selected native collision geometry on all relevant ranged admission/aim paths; default marks still use old exact ray."
+      ],
+      "future_independent_acceptance": [
+        "Static wall nearer than dynamic sphere, off-center first actor, friendly/hostile/shield actor, initial overlap, malformed/native nil tuples, current/retired world, distinct P3 radii and Arc/Bolt .1, unchanged default-ray marks; actual game result not inferred."
+      ],
+      "depends_on": [
+        "C02-CONTEXT"
+      ],
+      "preserve_parent_unit": null
+    }
+  },
+  "additive_contracts": [
+    {
+      "source": "BATCH_RANGED_02_IMPLEMENTATION_UNITS.json",
+      "contract": {
+        "unit_id": "R01-HITSCAN-GEOMETRY",
+        "operation": "EXTEND_EXISTING",
+        "priority": "P1",
+        "change_class": "PRODUCTION",
+        "disposition": "CONFIRMED_PRODUCTION_CHANGE_REQUIRED",
+        "original_requirement_ids": [
+          3,
+          4,
+          6,
+          7,
+          8,
+          27,
+          44,
+          47
+        ],
+        "assigned_identities": [
+          "dual_autopistols_p1_m1",
+          "dual_stubpistols_p1_m1",
+          "galvanic_rifle_p1_m1",
+          "lasgun_p1_m1",
+          "lasgun_p1_m2",
+          "lasgun_p1_m3",
+          "lasgun_p2_m1",
+          "lasgun_p2_m2"
+        ],
+        "latest_source_precheck": "Read latest branch, working tree and exact named functions; retain newer fixes. 0412-02 is evidence, not a reset target. Apply only still-missing delta. No candidate execution.",
+        "defect": "Existing _shot_first_hit uses generic ray path while native mark-specific hitscan profiles include different sphere radii/configurations; RANGED_01 fixes this same owner. Here Dual Stubpistol special/ordinary differ and Lasgun/Galvanic templates must resolve current native collision settings, not a family-wide constant.",
+        "production_or_acceptance_files": [
+          {
+            "path": "install/mods/SmartAiming/scripts/mods/SmartAiming/SmartFireCycle.lua",
+            "functions_and_lines": "native_state 126-154; resolve 156-264; active_configuration146 296-307; configuration_identity29 314-332; describe 333-375; live_description 452-581; resources 585-648; install 903-912"
+          },
+          {
+            "path": "install/mods/SmartAiming/scripts/mods/SmartAiming/SmartAimingConfigurationAndContext.lua",
+            "functions_and_lines": "_capture_smart_targeting / _direct_local_context / _stock_targeting_context 316-376; _action_damage_profiles 638-650; _weapon_aim_profile 760-1000"
+          },
+          {
+            "path": "install/mods/SmartAiming/scripts/mods/SmartAiming/SmartAimingTargetEvaluation.lua",
+            "functions_and_lines": "target/zone and ray evaluation 931,1101"
+          },
+          {
+            "path": "install/mods/SmartAiming/scripts/mods/SmartAiming/SmartAimingTargetSelection.lua",
+            "functions_and_lines": "_choose_candidate 700-794,1348+"
+          },
+          {
+            "path": "install/mods/SmartAiming/scripts/mods/SmartAiming/SmartAimingWeaponAndVisibility.lua",
+            "functions_and_lines": "_physics_world 522-538; _shot_first_hit 664-705"
+          }
+        ],
+        "native_contract_references": [
+          {
+            "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/dual_autopistols/dual_autopistols_p1_m1.lua",
+            "lines": "1-end",
+            "contract": "Exact checkpoint template; individual action ranges and semantic analysis in this record."
+          },
+          {
+            "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/dual_stub_pistols/dual_stubpistols_p1_m1.lua",
+            "lines": "1-end",
+            "contract": "Exact checkpoint template; individual action ranges and semantic analysis in this record."
+          },
+          {
+            "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/galvanic_rifle/galvanic_rifle_p1_m1.lua",
+            "lines": "1-end",
+            "contract": "Exact checkpoint template; individual action ranges and semantic analysis in this record."
+          },
+          {
+            "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/lasguns/lasgun_p1_m1.lua",
+            "lines": "1-end",
+            "contract": "Exact checkpoint template; individual action ranges and semantic analysis in this record."
+          },
+          {
+            "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/lasguns/lasgun_p1_m2.lua",
+            "lines": "1-end",
+            "contract": "Exact checkpoint template; individual action ranges and semantic analysis in this record."
+          },
+          {
+            "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/lasguns/lasgun_p1_m3.lua",
+            "lines": "1-end",
+            "contract": "Exact checkpoint template; individual action ranges and semantic analysis in this record."
+          },
+          {
+            "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/lasguns/lasgun_p2_m1.lua",
+            "lines": "1-end",
+            "contract": "Exact checkpoint template; individual action ranges and semantic analysis in this record."
+          },
+          {
+            "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/lasguns/lasgun_p2_m2.lua",
+            "lines": "1-end",
+            "contract": "Exact checkpoint template; individual action ranges and semantic analysis in this record."
+          },
+          {
+            "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/dual_autopistols/settings_templates/dual_autopistol_hitscan_templates.lua",
+            "lines": "10-27",
+            "contract": "default_dual_autopistol_bullet, range 100, default_dual_autopistol_assault; inherited alternate profile exists but use actual current configuration."
+          },
+          {
+            "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/dual_stub_pistols/settings_templates/dual_stub_pistols_hitscan_templates.lua",
+            "lines": "8-59",
+            "contract": "Ordinary .055 and special .1 native radius; exact selected configuration matters."
+          },
+          {
+            "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/galvanic_rifle/settings_templates/galvanic_rifle_hitscan_templates.lua",
+            "lines": "1-end",
+            "contract": "Native exact hitscan profile, including collision radius."
+          },
+          {
+            "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/lasguns/settings_templates/lasgun_hitscan_templates.lua",
+            "lines": "17-79",
+            "contract": "Per-mark native beam hit geometry and profiles."
+          },
+          {
+            "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/lasguns/settings_templates/lasgun_hitscan_templates.lua",
+            "lines": "17-79",
+            "contract": "Per-mark native beam hit geometry and profiles."
+          },
+          {
+            "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/lasguns/settings_templates/lasgun_hitscan_templates.lua",
+            "lines": "17-79",
+            "contract": "Per-mark native beam hit geometry and profiles."
+          },
+          {
+            "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/lasguns/settings_templates/lasgun_hitscan_templates.lua",
+            "lines": "1-end",
+            "contract": "Use actual per-mark collision profile and current damage configuration."
+          },
+          {
+            "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/lasguns/settings_templates/lasgun_hitscan_templates.lua",
+            "lines": "1-end",
+            "contract": "Use actual per-mark collision profile and current damage configuration."
+          }
+        ],
+        "existing_state": [
+          "Current validated fire configuration, exact profile, target zone, physics world and actor-to-unit mapping. Existing RANGED_01 geometry adapter and C02 retirement."
+        ],
+        "required_changes": [
+          "Extend parent exact native hitscan profile mapping to assigned marks, hip/ADS and twirl selected index. Dual Stub ordinary .055 vs special .1; preserve actual native profile for Lasguns/Galvanic and default ray where no radius is declared. Do not invent a radius from weapon name.",
+          "Use current validated native collision contract with native static vs dynamic geometry and appropriate filters; keep scalar estimates and exact target/zone evaluation separate.",
+          "Pass current mode-specific armor/spread/damage profile into _estimate_noncrit_damage and target comparison. No generic sphere replacement for gas, projectile, explosion, chain or manual surface path."
+        ],
+        "caller_changes": [
+          "Current target evaluation, selected/urgent candidate refresh, trigger admission and manual/native current geometry read all call the existing corrected path."
+        ],
+        "state_transition_invariants": [
+          "Current local world/handler/profile generation proven; unknown/malformed native config fails closed for automated firing, no invalid actor use.",
+          "Weakspot selection never claims actual hit; blocked/uncertain geometry stays conservative."
+        ],
+        "expected_behavior": [
+          "Current native collision contract selected for each supported hitscan mark and exact mode. No unsupported generalization."
+        ],
+        "existing_behavior_to_preserve": [
+          "RANGED_01 geometry implementation, existing native weakspot/spread logic, native manual mission objects, normal auto continuation."
+        ],
+        "regression_risks": [
+          "Using ordinary radius for twirl, static ray replaced indiscriminately, duplicate expensive geometry, stale profile after ADS/equipment change."
+        ],
+        "development_completion_criteria": [
+          "Current native collision contract selected for each supported hitscan mark and exact mode. No unsupported generalization."
+        ],
+        "future_independent_acceptance": [
+          "Exact fixtures and live independent geometry evidence for near grazing obstruction, armor/zone, ADS config, both hands, twirl ordinary/special radius and current owner invalidation."
+        ],
+        "depends_on": [
+          "C02-CONTEXT",
+          "S03-BUDGET"
+        ],
+        "preserve_parent_unit": true,
+        "executable_validation_authorized": false,
+        "remaining_source_investigation": [],
+        "existing_unit_id": "R01-HITSCAN-GEOMETRY",
+        "additional_identities": [
+          "dual_autopistols_p1_m1",
+          "dual_stubpistols_p1_m1",
+          "galvanic_rifle_p1_m1",
+          "lasgun_p1_m1",
+          "lasgun_p1_m2",
+          "lasgun_p1_m3",
+          "lasgun_p2_m1",
+          "lasgun_p2_m2"
+        ],
+        "precise_delta": [
+          "Extend parent exact native hitscan profile mapping to assigned marks, hip/ADS and twirl selected index. Dual Stub ordinary .055 vs special .1; preserve actual native profile for Lasguns/Galvanic and default ray where no radius is declared. Do not invent a radius from weapon name.",
+          "Use current validated native collision contract with native static vs dynamic geometry and appropriate filters; keep scalar estimates and exact target/zone evaluation separate.",
+          "Pass current mode-specific armor/spread/damage profile into _estimate_noncrit_damage and target comparison. No generic sphere replacement for gas, projectile, explosion, chain or manual surface path."
+        ],
+        "native_references": [
+          {
+            "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/dual_autopistols/dual_autopistols_p1_m1.lua",
+            "lines": "1-end",
+            "contract": "Exact checkpoint template; individual action ranges and semantic analysis in this record."
+          },
+          {
+            "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/dual_stub_pistols/dual_stubpistols_p1_m1.lua",
+            "lines": "1-end",
+            "contract": "Exact checkpoint template; individual action ranges and semantic analysis in this record."
+          },
+          {
+            "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/galvanic_rifle/galvanic_rifle_p1_m1.lua",
+            "lines": "1-end",
+            "contract": "Exact checkpoint template; individual action ranges and semantic analysis in this record."
+          },
+          {
+            "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/lasguns/lasgun_p1_m1.lua",
+            "lines": "1-end",
+            "contract": "Exact checkpoint template; individual action ranges and semantic analysis in this record."
+          },
+          {
+            "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/lasguns/lasgun_p1_m2.lua",
+            "lines": "1-end",
+            "contract": "Exact checkpoint template; individual action ranges and semantic analysis in this record."
+          },
+          {
+            "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/lasguns/lasgun_p1_m3.lua",
+            "lines": "1-end",
+            "contract": "Exact checkpoint template; individual action ranges and semantic analysis in this record."
+          },
+          {
+            "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/lasguns/lasgun_p2_m1.lua",
+            "lines": "1-end",
+            "contract": "Exact checkpoint template; individual action ranges and semantic analysis in this record."
+          },
+          {
+            "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/lasguns/lasgun_p2_m2.lua",
+            "lines": "1-end",
+            "contract": "Exact checkpoint template; individual action ranges and semantic analysis in this record."
+          },
+          {
+            "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/dual_autopistols/settings_templates/dual_autopistol_hitscan_templates.lua",
+            "lines": "10-27",
+            "contract": "default_dual_autopistol_bullet, range 100, default_dual_autopistol_assault; inherited alternate profile exists but use actual current configuration."
+          },
+          {
+            "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/dual_stub_pistols/settings_templates/dual_stub_pistols_hitscan_templates.lua",
+            "lines": "8-59",
+            "contract": "Ordinary .055 and special .1 native radius; exact selected configuration matters."
+          },
+          {
+            "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/galvanic_rifle/settings_templates/galvanic_rifle_hitscan_templates.lua",
+            "lines": "1-end",
+            "contract": "Native exact hitscan profile, including collision radius."
+          },
+          {
+            "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/lasguns/settings_templates/lasgun_hitscan_templates.lua",
+            "lines": "17-79",
+            "contract": "Per-mark native beam hit geometry and profiles."
+          },
+          {
+            "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/lasguns/settings_templates/lasgun_hitscan_templates.lua",
+            "lines": "17-79",
+            "contract": "Per-mark native beam hit geometry and profiles."
+          },
+          {
+            "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/lasguns/settings_templates/lasgun_hitscan_templates.lua",
+            "lines": "17-79",
+            "contract": "Per-mark native beam hit geometry and profiles."
+          },
+          {
+            "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/lasguns/settings_templates/lasgun_hitscan_templates.lua",
+            "lines": "1-end",
+            "contract": "Use actual per-mark collision profile and current damage configuration."
+          },
+          {
+            "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/lasguns/settings_templates/lasgun_hitscan_templates.lua",
+            "lines": "1-end",
+            "contract": "Use actual per-mark collision profile and current damage configuration."
+          }
+        ],
+        "dependencies_to_preserve_or_add": [
+          "C02-CONTEXT",
+          "S03-BUDGET"
+        ],
+        "parent_source": "BATCH_RANGED_01_IMPLEMENTATION_UNITS.json",
+        "parent_original_requirement_ids": [
+          "03",
+          "04",
+          "06",
+          "07",
+          "08",
+          "21",
+          "24",
+          "27",
+          "44"
+        ]
+      }
+    },
+    {
+      "source": "BATCH_RANGED_03_IMPLEMENTATION_UNITS.json",
+      "contract": {
+        "unit_id": "R01-HITSCAN-GEOMETRY",
+        "operation": "EXTEND_EXISTING",
+        "priority": "P1",
+        "priority_contract": {
+          "parent_versions": [
+            {
+              "source": "BATCH_RANGED_01_IMPLEMENTATION_UNITS.json",
+              "priority": "P2",
+              "dependencies": [
+                "C02-CONTEXT"
+              ]
+            },
+            {
+              "source": "BATCH_RANGED_02_IMPLEMENTATION_UNITS.json",
+              "priority": "P1",
+              "dependencies": [
+                "C02-CONTEXT",
+                "S03-BUDGET"
+              ]
+            }
+          ],
+          "change_to_parent_priority_authorized": false,
+          "batch_priority_reason": "Keep earlier and original queue priority/dependencies. This is additive scope, not a reschedule; where earlier extensions differ retain the stronger safety/prerequisite ordering. No silent override."
+        },
+        "change_class": "PRODUCTION",
+        "disposition": "CONFIRMED_PRODUCTION_CHANGE_REQUIRED",
+        "original_requirement_ids": [
+          3,
+          4,
+          6,
+          7,
+          8,
+          27,
+          44,
+          47
+        ],
+        "assigned_identities": [
+          "lasgun_p2_m3",
+          "ogryn_heavystubber_p2_m1",
+          "ogryn_heavystubber_p2_m2",
+          "ogryn_heavystubber_p2_m3",
+          "phosphor_pistol_p1_m1",
+          "plasmagun_p1_m1",
+          "plasmagun_p1_m2"
+        ],
+        "latest_source_precheck": "Read actual latest branch, working tree and all parent changes for this exact ID before editing. The cited 0412-02 source is evidence, not a reset target. If already fixed, preserve and record rather than duplicate. No executable validation.",
+        "defect": "Native selected hitscan geometries are not the checkpoint plain ray-only _shot_first_hit. P2M3=.05 dynamic sphere, Stubber P2 ADS=.05 (hip default), Phosphor=.075, plasma=.1. P2M2 and M3 inherited native .75 penetration and index step3 are not represented in AoE native_profile. Current plasma group proxy is not a native hit replay and should not become an unsafe admission override.",
+        "production_or_acceptance_files": [
+          {
+            "path": "install/mods/SmartAiming/scripts/mods/SmartAiming/SmartAimingWeaponAndVisibility.lua",
+            "functions_and_lines": "_physics_world 522-538; _shot_first_hit 664-705"
+          },
+          {
+            "path": "install/mods/SmartAiming/scripts/mods/SmartAiming/SmartWeaponProfiles.lua",
+            "functions_and_lines": "damage_profile 11-26; weapon scoring 84-167,210-239"
+          },
+          {
+            "path": "install/mods/SmartAiming/scripts/mods/SmartAiming/SmartAimingTargetEvaluation.lua",
+            "functions_and_lines": "target/zone and ray evaluation 931,1101"
+          },
+          {
+            "path": "install/mods/SmartAiming/scripts/mods/SmartAiming/SmartAimingTargetSelection.lua",
+            "functions_and_lines": "_choose_candidate 700-794,1348+"
+          },
+          {
+            "path": "install/mods/SmartAiming/scripts/mods/SmartAiming/SmartFireCycle.lua",
+            "functions_and_lines": "native_state 126-154; resolve 156-264; active_configuration146 296-307; configuration_identity29 314-332; describe 333-375; live_description 452-581; resources 585-649; native_dot_snapshot146 709-776; observe 778-813; decision 814-861; install shared_report 862-902 and native preparation 903-912"
+          },
+          {
+            "path": "install/mods/SmartAiming/scripts/mods/SmartAiming/SmartAoEValue.lua",
+            "functions_and_lines": "native_profile 33-93; profile 127-151; factor_for 211-272; choose 273-405"
+          },
+          {
+            "path": "install/mods/SmartAiming/scripts/mods/SmartAiming/SmartAimingTargetEvaluation.lua",
+            "functions_and_lines": "native AoE profile 1128-1137; pooled first-surface entries 1405-1444; damage forecasts and choose 1530-1559"
+          },
+          {
+            "path": "install/mods/SmartAiming/scripts/mods/SmartAiming/SmartPlasmaController.lua",
+            "functions_and_lines": "reset/cancel_vent 50-70; native_valid/template_charge/costs 84-117; current_heat/ammo_available/guard_attack 118-143; plasma_m2_group/target_context 144-205; native_plan28 207-278; new_action_observed 358-370; tick 371-699 (secondary ACK 417-429, manual/defense gates 438-505, primary ACK 526-550, vent 560-584, brace 596-638, admission 655-699)"
+          }
+        ],
+        "native_contract_references": [
+          {
+            "path": "native_source/Darktide-Source-Code-1.13.4/scripts/extension_systems/weapon/actions/action_shoot_hit_scan.lua",
+            "lines": "145-237",
+            "contract": "Selected fire_config, default combined ray or configured ordered static/dynamic casts, native process_hits and resulting shot identity."
+          },
+          {
+            "path": "native_source/Darktide-Source-Code-1.13.4/scripts/utilities/attack/hit_scan.lua",
+            "lines": "40-76,177-305",
+            "contract": "Native read-only ray and sphere helpers, hit-mass/armor stops, armor explosion, object penetration and exit effects; do not invoke process_hits for a forecast."
+          },
+          {
+            "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/lasguns/settings_templates/lasgun_hitscan_templates.lua",
+            "lines": "126-207",
+            "contract": "P2M3 charged beam explicit sphere .05; P3 M1/M2/M3 three distinct default/light/heavy single configuration beam profiles."
+          },
+          {
+            "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/ogryn_heavystubbers/settings_templates/ogryn_heavystubber_hitscan_templates.lua",
+            "lines": "10-70",
+            "contract": "P1 three profiles; P2 braced clones add sphere .05; P2M2 and inherited M3 retain .75 object penetration and index step 3."
+          },
+          {
+            "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/phosphor_pistol/settings_templates/phosphor_pistol_hitscan_templates.lua",
+            "lines": "11-35",
+            "contract": "Actual M1 hitscan radius .075, on-minion-hit once-only explosion, arming distance zero."
+          },
+          {
+            "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/plasma_rifles/settings_templates/plasma_rifle_hitscan_templates.lua",
+            "lines": "77-212",
+            "contract": "M1 light superarmor and exit effect versus demolition direct/exit; M2 light/charged armor tables and respective radii, 1.25/2 penetration, step 2."
+          },
+          {
+            "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/ogryn_heavystubbers/settings_templates/ogryn_heavystubber_damage_profile_templates.lua",
+            "lines": "28-288,497-834",
+            "contract": "Distinct six armor/falloff/attack and impact tables; do not reuse P1 or P2 mark damage from the other."
+          },
+          {
+            "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/plasma_rifles/settings_templates/plasma_rifle_damage_profile_templates.lua",
+            "lines": "117-320,518-997",
+            "contract": "M1 quick and heavy versus M2 distinct native direct/charge and explosion profiles."
+          }
+        ],
+        "existing_state": [
+          "Current wp.mode selected fire_config/hitscan; _shot_first_hit and _physics_world; first-hit target candidate and native armor/hitmass; SmartAoEValue native_profile/choose, pooled same-frame scalar candidate frontier."
+        ],
+        "required_changes": [
+          "Extend parent optional exact selected fire_config argument at all current fire callers (not melee/manual mission-object). For each of these seven marks use actual current config collision_tests, finite native range and configured static ray/dynamic sphere radius. P2 hip (all marks) retains native default combined ray; P2 M1 no penetration. Use existing native read-only ray/sphere APIs at local rewind0 with exact filters, merge/order by finite distance, conservatively block ties, preserve native shield/first surface/hostility safety and current world validity. No process_hits, no damage invocation, no cross-callback native hit storage.",
+          "In SmartAoEValue.native_profile and choose, extend existing native penetration branch only for resolved P2M2/M3 scan.damage.penetration and actual collision contract. Depth .75 applies to native ObjectPenetration exit, not an enemy count. For ADS use .05 width; hip default ray cannot be converted into a guessed sphere: any additional opportunity requires same verified scalar aligned native surfaces, otherwise keep first contact only. Use existing known armor stop/hitmass guards and native target_index_increase as forecast input, never as guaranteed contact. Compare bounded optional native direct/penetration effect with ordinary current best, not by P2 name.",
+          "For plasma retain existing native light/charged impact/armor-conditional geometry but distinguish selected action and actual current zone/arming/armor/exit. For Phosphor share geometry but effect contract belongs to R03-PHOSPHOR-VALUE. Preserve existing Bolt/Arc/R02 geometry work, optional S03 budget, no forced penetration through unverified static cover."
+        ],
+        "caller_changes": [
+          "_weapon_aim_profile / SmartFireCycle.live_description supply current exact config; _fire_alignment and direct ordinary admission, ranged candidate ray/LOS, center/zone/spread callers pass explicit config; optional AoE group consumes only current-generation verified surfaces.",
+          "R03-PLASMA-PLAN and R03-PHOSPHOR-VALUE use shared forecast, no independent geometry cache."
+        ],
+        "state_transition_invariants": [
+          "Exact template/action/selected configuration/current local world; no default ray substituted for required sphere; no fake sphere on default hip; blocker safety remains mandatory; optional multi-target estimate never a hit receipt."
+        ],
+        "expected_behavior": [
+          "Each exact mode has correct local native collision contract; P2M2/M3 source-backed penetration opportunities considered with no unsafe admission and no fabricated damage."
+        ],
+        "existing_behavior_to_preserve": [
+          "Native range, weakspot/torso comparisons, manual priority, earlier R01/R02 geometry parent, existing plasma conditional behavior and current safety gates."
+        ],
+        "regression_risks": [
+          "False admission at blocked cover, stale world, using P2 ADS sphere in hip, overestimating penetration/armor exit, double casts without budget."
+        ],
+        "development_completion_criteria": [
+          "Each exact mode has correct local native collision contract; P2M2/M3 source-backed penetration opportunities considered with no unsafe admission and no fabricated damage."
+        ],
+        "future_independent_acceptance": [
+          "Later direct/ADS geometry with exact selected config and blockers/shields/ties, P2 hip vs ADS, P2M2/M3 .75 exit with valid/invalid continuation and armor stop, M1 no penetration, Phosphor and plasma sphere. Require actual independent native/live evidence separately."
+        ],
+        "depends_on": [
+          "C02-CONTEXT",
+          "S03-BUDGET",
+          "R01-NATIVE-RECEIPT"
+        ],
+        "preserve_parent_unit": true,
+        "executable_validation_authorized": false,
+        "remaining_source_investigation": [],
+        "existing_unit_id": "R01-HITSCAN-GEOMETRY",
+        "additional_identities": [
+          "lasgun_p2_m3",
+          "ogryn_heavystubber_p2_m1",
+          "ogryn_heavystubber_p2_m2",
+          "ogryn_heavystubber_p2_m3",
+          "phosphor_pistol_p1_m1",
+          "plasmagun_p1_m1",
+          "plasmagun_p1_m2"
+        ],
+        "precise_delta": [
+          "Extend parent optional exact selected fire_config argument at all current fire callers (not melee/manual mission-object). For each of these seven marks use actual current config collision_tests, finite native range and configured static ray/dynamic sphere radius. P2 hip (all marks) retains native default combined ray; P2 M1 no penetration. Use existing native read-only ray/sphere APIs at local rewind0 with exact filters, merge/order by finite distance, conservatively block ties, preserve native shield/first surface/hostility safety and current world validity. No process_hits, no damage invocation, no cross-callback native hit storage.",
+          "In SmartAoEValue.native_profile and choose, extend existing native penetration branch only for resolved P2M2/M3 scan.damage.penetration and actual collision contract. Depth .75 applies to native ObjectPenetration exit, not an enemy count. For ADS use .05 width; hip default ray cannot be converted into a guessed sphere: any additional opportunity requires same verified scalar aligned native surfaces, otherwise keep first contact only. Use existing known armor stop/hitmass guards and native target_index_increase as forecast input, never as guaranteed contact. Compare bounded optional native direct/penetration effect with ordinary current best, not by P2 name.",
+          "For plasma retain existing native light/charged impact/armor-conditional geometry but distinguish selected action and actual current zone/arming/armor/exit. For Phosphor share geometry but effect contract belongs to R03-PHOSPHOR-VALUE. Preserve existing Bolt/Arc/R02 geometry work, optional S03 budget, no forced penetration through unverified static cover."
+        ],
+        "native_references": [
+          {
+            "path": "native_source/Darktide-Source-Code-1.13.4/scripts/extension_systems/weapon/actions/action_shoot_hit_scan.lua",
+            "lines": "145-237",
+            "contract": "Selected fire_config, default combined ray or configured ordered static/dynamic casts, native process_hits and resulting shot identity."
+          },
+          {
+            "path": "native_source/Darktide-Source-Code-1.13.4/scripts/utilities/attack/hit_scan.lua",
+            "lines": "40-76,177-305",
+            "contract": "Native read-only ray and sphere helpers, hit-mass/armor stops, armor explosion, object penetration and exit effects; do not invoke process_hits for a forecast."
+          },
+          {
+            "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/lasguns/settings_templates/lasgun_hitscan_templates.lua",
+            "lines": "126-207",
+            "contract": "P2M3 charged beam explicit sphere .05; P3 M1/M2/M3 three distinct default/light/heavy single configuration beam profiles."
+          },
+          {
+            "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/ogryn_heavystubbers/settings_templates/ogryn_heavystubber_hitscan_templates.lua",
+            "lines": "10-70",
+            "contract": "P1 three profiles; P2 braced clones add sphere .05; P2M2 and inherited M3 retain .75 object penetration and index step 3."
+          },
+          {
+            "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/phosphor_pistol/settings_templates/phosphor_pistol_hitscan_templates.lua",
+            "lines": "11-35",
+            "contract": "Actual M1 hitscan radius .075, on-minion-hit once-only explosion, arming distance zero."
+          },
+          {
+            "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/plasma_rifles/settings_templates/plasma_rifle_hitscan_templates.lua",
+            "lines": "77-212",
+            "contract": "M1 light superarmor and exit effect versus demolition direct/exit; M2 light/charged armor tables and respective radii, 1.25/2 penetration, step 2."
+          },
+          {
+            "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/ogryn_heavystubbers/settings_templates/ogryn_heavystubber_damage_profile_templates.lua",
+            "lines": "28-288,497-834",
+            "contract": "Distinct six armor/falloff/attack and impact tables; do not reuse P1 or P2 mark damage from the other."
+          },
+          {
+            "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/plasma_rifles/settings_templates/plasma_rifle_damage_profile_templates.lua",
+            "lines": "117-320,518-997",
+            "contract": "M1 quick and heavy versus M2 distinct native direct/charge and explosion profiles."
+          }
+        ],
+        "dependencies_to_preserve_or_add": [
+          "C02-CONTEXT",
+          "S03-BUDGET",
+          "R01-NATIVE-RECEIPT"
+        ],
+        "parent_source": [
+          {
+            "file": "BATCH_RANGED_01_IMPLEMENTATION_UNITS.json",
+            "unit_id": "R01-HITSCAN-GEOMETRY",
+            "priority": "P2",
+            "operation": "ADD_COHERENT_IMPLEMENTATION_UNIT",
+            "original_requirement_ids": [
+              "03",
+              "04",
+              "06",
+              "07",
+              "08",
+              "21",
+              "24",
+              "27",
+              "44"
+            ]
+          },
+          {
+            "file": "BATCH_RANGED_02_IMPLEMENTATION_UNITS.json",
+            "unit_id": "R01-HITSCAN-GEOMETRY",
+            "priority": "P1",
+            "operation": "EXTEND_EXISTING",
+            "original_requirement_ids": [
+              3,
+              4,
+              6,
+              7,
+              8,
+              27,
+              44,
+              47
+            ]
+          }
+        ],
+        "parent_original_requirement_ids": [
+          "03",
+          "04",
+          "06",
+          "07",
+          "08",
+          "21",
+          "24",
+          "27",
+          27,
+          3,
+          4,
+          44,
+          "44",
+          47,
+          6,
+          7,
+          8
+        ],
+        "parent_merge": "Union scopes, references, required changes, invariants, dependencies and later acceptance. Retain all parent instructions, including other marks. Do not replace parent record or priority."
+      }
+    },
+    {
+      "source": "BATCH_RANGED_04_IMPLEMENTATION_UNITS.json",
+      "contract": {
+        "unit_id": "R01-HITSCAN-GEOMETRY",
+        "operation": "EXTEND_EXISTING_UNIT",
+        "priority": "P2",
+        "priority_contract": {
+          "original_priority": "P2",
+          "prior_priority_history": [
+            {
+              "batch": "RANGED_01",
+              "priority": "P2"
+            },
+            {
+              "batch": "RANGED_02",
+              "priority": "P1"
+            },
+            {
+              "batch": "RANGED_03",
+              "priority": "P1"
+            }
+          ],
+          "decision": "Preserve parent priority and all additive dependencies. Do not overwrite any earlier differing priority; original priority retained here. New work ordered after actual declared dependencies; no additional priority promotion."
+        },
+        "change_class": "PRODUCTION",
+        "disposition": "CONFIRMED_PRODUCTION_CHANGE_REQUIRED",
+        "original_requirement_ids": [
+          3,
+          4,
+          6,
+          7,
+          44,
+          47
+        ],
+        "assigned_identities": [
+          "ogryn_thumper_p1_m3",
+          "stubrevolver_p1_m1",
+          "stubrevolver_p1_m2"
+        ],
+        "latest_source_precheck": "Read latest branch, committed/pushed/uncommitted state, cited functions and all parent deltas first. If already satisfied, record source evidence and do not duplicate; 0412-02 is not a reset target.",
+        "defect": "The native selected M3 Thumper dynamic sphere .25, M1 Stub .1, M2 hip .1/ADS .05 are not equivalent to current ordinary ray-only first-hit. Parent geometry correction already owns this.",
+        "production_or_acceptance_files": [
+          {
+            "path": "install/mods/SmartAiming/scripts/mods/SmartAiming/SmartAimingWeaponAndVisibility.lua",
+            "function": "_shot_first_hit",
+            "lines": [
+              664,
+              821
+            ]
+          },
+          {
+            "path": "install/mods/SmartAiming/scripts/mods/SmartAiming/SmartAimingConfigurationAndContext.lua",
+            "function": "_weapon_aim_profile",
+            "lines": [
+              760,
+              984
+            ]
+          },
+          {
+            "path": "install/mods/SmartAiming/scripts/mods/SmartAiming/SmartAimingTargetEvaluation.lua",
+            "function": "_select_live_damage_destination",
+            "lines": [
+              306,
+              581
+            ]
+          },
+          {
+            "path": "install/mods/SmartAiming/scripts/mods/SmartAiming/SmartAimingDamageAndWeakspots.lua",
+            "function": "_estimate_noncrit_damage",
+            "lines": [
+              242,
+              305
+            ]
+          }
+        ],
+        "native_contract_references": [
+          {
+            "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/thumpers/settings_templates/thumper_hitscan_templates.lua",
+            "function": "M3 BFG native collision",
+            "lines": [
+              1,
+              35
+            ]
+          },
+          {
+            "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/stub_pistols/settings_templates/stub_pistol_hitscan_templates.lua",
+            "function": "actual mark-specific collision tests",
+            "lines": [
+              10,
+              72
+            ]
+          },
+          {
+            "path": "native_source/Darktide-Source-Code-1.13.4/scripts/extension_systems/weapon/actions/action_shoot_hit_scan.lua",
+            "function": "native hitscan action",
+            "lines": [
+              1,
+              292
+            ]
+          }
+        ],
+        "existing_state": "Retain the existing state structures in the cited functions and parent unit(s); add only the identity-scoped fields specified in required_changes.",
+        "required_changes": [
+          {
+            "function": "_shot_first_hit / _weapon_aim_profile",
+            "edit": "Use parent selected native collision-test contract from exact active/prospective configuration. Preserve static ray separately from actual dynamic sphere; use native filters and tuple semantics, merge earliest admissible contact without assuming wide ray is same native result. M2 must change radius when actual mode changes. Do not cache native hit actor past context retirement."
+          },
+          {
+            "function": "_select_live_damage_destination",
+            "edit": "Consume only native-geometry-backed candidate validity and correct current armor/zone. If safe selected geometry cannot be established, leave uncertain; never widen target selection from weapon name."
+          }
+        ],
+        "caller_changes": [
+          "Use parent geometry resolver in existing aim and fire readiness, not a new ray owner."
+        ],
+        "state_transition_invariants": [
+          "Static obstruction remains authoritative; selected mode and world generation match; no stale target credit."
+        ],
+        "expected_behavior": [
+          "Exact M3/M1/M2 native scan geometry reaches existing consumers with correct mode; no new native controller."
+        ],
+        "existing_behavior_to_preserve": [
+          "Existing ordinary ray, projectile/Staff handling, weakspot and safety priorities."
+        ],
+        "regression_risks": [
+          "Unsafe widened dynamic ray; stale hit; mistaking M1/M2 hip/ADS geometries."
+        ],
+        "development_completion_criteria": [
+          "Exact M3/M1/M2 native scan geometry reaches existing consumers with correct mode; no new native controller."
+        ],
+        "future_independent_acceptance": [
+          "Static obstruction, dynamic sphere edge, hip/ADS transition, physical and target switch, no stale world."
+        ],
+        "depends_on": [
+          "C02-CONTEXT",
+          "S03-BUDGET",
+          "R01-NATIVE-RECEIPT"
+        ],
+        "dependency_additions": [],
+        "preserve_parent_unit": true,
+        "executable_validation_authorized": false,
+        "remaining_source_investigation": [],
+        "existing_unit_id": "R01-HITSCAN-GEOMETRY",
+        "parent_sources": [
+          {
+            "source": "RANGED_01",
+            "priority": "P2",
+            "depends_on": [
+              "C02-CONTEXT"
+            ]
+          },
+          {
+            "source": "RANGED_02",
+            "priority": "P1",
+            "depends_on": [
+              "C02-CONTEXT",
+              "S03-BUDGET"
+            ]
+          },
+          {
+            "source": "RANGED_03",
+            "priority": "P1",
+            "depends_on": [
+              "C02-CONTEXT",
+              "S03-BUDGET",
+              "R01-NATIVE-RECEIPT"
+            ]
+          }
+        ],
+        "precise_delta": [
+          {
+            "function": "_shot_first_hit / _weapon_aim_profile",
+            "edit": "Use parent selected native collision-test contract from exact active/prospective configuration. Preserve static ray separately from actual dynamic sphere; use native filters and tuple semantics, merge earliest admissible contact without assuming wide ray is same native result. M2 must change radius when actual mode changes. Do not cache native hit actor past context retirement."
+          },
+          {
+            "function": "_select_live_damage_destination",
+            "edit": "Consume only native-geometry-backed candidate validity and correct current armor/zone. If safe selected geometry cannot be established, leave uncertain; never widen target selection from weapon name."
+          }
+        ]
+      }
+    }
+  ],
+  "latest_state": "PENDING_LATEST_SOURCE_RECONCILIATION",
+  "validation_status": "NOT_ATTEMPTED",
+  "do_not_execute_validation": true
+}

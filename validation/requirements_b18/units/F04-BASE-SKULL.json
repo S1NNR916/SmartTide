@@ -1,0 +1,324 @@
+{
+  "unit_id": "F04-BASE-SKULL",
+  "canonical_class": "PRODUCTION",
+  "canonical_priority": "P1",
+  "batch_id": "DEV_15",
+  "original_requirement_ids": [
+    14,
+    17,
+    20,
+    29,
+    30
+  ],
+  "dependencies_original_union": [
+    "C01-HOLD",
+    "C02-CONTEXT",
+    "FG01-SKULL-ORDER"
+  ],
+  "depends_on_batches": [
+    "DEV_01",
+    "DEV_02",
+    "DEV_03",
+    "DEV_04"
+  ],
+  "internal_dependency_members": [
+    "FG01-SKULL-ORDER"
+  ],
+  "external_evidence_dependencies": [],
+  "binding_resolution_notes": [
+    "Internal cyclic dependency is implemented as a single coupled batch; use batch steps, not recursive unit scheduling."
+  ],
+  "implementation_checklist_deduplicated": [
+    "Preserve one emitted G edge after manual false input and native readiness; replace delivery-only terminal with separate pending native receipt bound to exact unit/ability/template/pool/generation.",
+    "Correlate actual companion start action and matching consumed charge/buff onset; observe terminal or cancellation. Keep native effect separate. Retire pending at manual/context/companion loss and prevent duplicate automatic request on unconfirmed edge. Use native cooldown pause/ready as authoritative.",
+    "Existing base skill and SmartDefense skill preempt/commit bridge. No new writer.",
+    "Keep original base one-edge native receipt and cooldown-pause behavior. Share only scalar owner/generation/debit/free/terminal observation helpers with FG01-SKULL-ORDER. Do not merge base and upgraded identities, do not make tag/companion finish a new SmartAbilities owner.",
+    "Existing SmartPet input and _think owners only.",
+    "Reuse exact FG01-SKULL-ORDER generation and receipt fields in base/upgrade common command paths. Hacking costs zero G per native settings; improved shooting can debit combat ability percentage, distinct from Medicae/Purgator G. Do not equate any current target or emitted tag with actual effect. Keep existing base and upgraded admission differences."
+  ],
+  "defining_contract": {
+    "source": "SMARTTIDE_B18_FINAL_IMPLEMENTATION_WORK_QUEUE.json",
+    "contract": {
+      "unit_id": "F04-BASE-SKULL",
+      "priority": "P1",
+      "change_class": "production",
+      "disposition": "CONFIRMED_PRODUCTION_CHANGE_REQUIRED",
+      "original_requirement_ids": [
+        14,
+        17,
+        20,
+        29
+      ],
+      "latest_source_precheck": "Read actual latest committed/pushed and uncommitted source, AGENTS.md, CURRENT_SCOPE_143.json and WORK_STATE.md; inspect these exact functions and retain any newer equivalent fix. Do not reset to 0412-02. If resolved, record evidence and skip redundant edit.",
+      "defect": "Base skull _auto_base_skill_tick stages press; SmartPetViewAndTagging marks DELIVERED then clears stage immediately, so no current native activation/payment/terminal ticket exists for the one-frame order. Delivery is not native completion.",
+      "production_or_acceptance_files": [
+        {
+          "path": "install/mods/SmartPetCommander/scripts/mods/SmartPetCommander/SmartPetMedicaeTransactions.lua",
+          "functions_and_lines": "_auto_base_skill_tick:170-259; _base_skill_auto_cancel:140+"
+        },
+        {
+          "path": "install/mods/SmartPetCommander/scripts/mods/SmartPetCommander/SmartPetViewAndTagging.lua",
+          "functions_and_lines": "base press:113-132"
+        },
+        {
+          "path": "install/mods/SmartPetCommander/scripts/mods/SmartPetCommander/SmartPetOrderReliability.lua",
+          "functions_and_lines": "existing cancel/retire:128-184,268"
+        },
+        {
+          "path": "install/mods/SmartPetCommander/scripts/mods/SmartPetCommander/SmartPetLifecycle.lua",
+          "functions_and_lines": "base cleanup:345,485"
+        }
+      ],
+      "native_references": [
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/ability/ability_templates/cryptic_servo_skull_order_base.lua",
+          "functions_and_lines": "action_companion_start_ability:27-39"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/extension_systems/ability/actions/action_companion_start_ability.lua",
+          "functions_and_lines": "native action start/finish"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/utilities/companion/companion_servo_skull_ability.lua",
+          "functions_and_lines": "start_order_ability_base:17-36"
+        }
+      ],
+      "existing_state": "_base_skill_auto_stage, started_t, last_target, existing skill trace and preempt gate.",
+      "required_changes": [
+        "Preserve one emitted G edge after manual false input and native readiness; replace delivery-only terminal with separate pending native receipt bound to exact unit/ability/template/pool/generation.",
+        "Correlate actual companion start action and matching consumed charge/buff onset; observe terminal or cancellation. Keep native effect separate. Retire pending at manual/context/companion loss and prevent duplicate automatic request on unconfirmed edge. Use native cooldown pause/ready as authoritative."
+      ],
+      "caller_changes": "Existing base skill and SmartDefense skill preempt/commit bridge. No new writer.",
+      "state_transition_invariants": [
+        "No synthetic retry on timer alone.",
+        "No competing owner.",
+        "Manual G untouched."
+      ],
+      "expected_behavior": "Base skull delivery, actual cast, cost and effect are separately recorded, exact terminal/cancel retained.",
+      "existing_behavior_to_preserve": "Stable worthy target, native ready, SmartDefense gate and reserve.",
+      "regression_risks": "Mistaking initial delivery for effect, suppressing manual G, duplicating charge.",
+      "development_completion_criteria": "Base skull delivery, actual cast, cost and effect are separately recorded, exact terminal/cancel retained.",
+      "future_independent_acceptance": "Base ability exact start/payment, buff, companion replacement, manual/defense cancel, no native acceptance.",
+      "depends_on": [
+        "C01-HOLD",
+        "C02-CONTEXT"
+      ],
+      "executable_validation_authorized": false,
+      "order": 17
+    }
+  },
+  "additive_contracts": [
+    {
+      "source": "BATCH_FG_01_IMPLEMENTATION_UNITS.json",
+      "contract": {
+        "unit_id": "F04-BASE-SKULL",
+        "title": "Reuse delegated receipt contract without changing native base identity",
+        "operation": "EXTEND",
+        "priority": "P1",
+        "priority_note": "Retain original parent priority and existing dependencies. No silent override of earlier extensions.",
+        "change_class": "production",
+        "parent_change_class": "production",
+        "original_requirement_ids": [
+          14,
+          17,
+          20,
+          29
+        ],
+        "assigned_identities": [
+          "cryptic_servo_skull_order"
+        ],
+        "prior_ranged_extensions": [],
+        "latest_source_precheck": "Read current branch/worktree and cited functions before edit; retain already-completed fixes and all parent/additive contracts. No reset to 0412-02.",
+        "defect": "The upgraded finite G route shares command observation concerns, not the base G action or regeneration.",
+        "production_or_acceptance_files": [
+          {
+            "path": "install/mods/SmartPetCommander/scripts/mods/SmartPetCommander/SmartPetPhysicalInput.lua",
+            "lines": "120-205,267-354,386-436,487-532,621-643",
+            "function_or_definition": "_think, manual verdict/target, physical sampling, manual wield cancellation"
+          },
+          {
+            "path": "install/mods/SmartPetCommander/scripts/mods/SmartPetCommander/SmartPetViewAndTagging.lua",
+            "lines": "135-201,206-315,458-518,540-809,846-992",
+            "function_or_definition": "input hook hold/release, tag confirmation, heal/flame aim"
+          },
+          {
+            "path": "install/mods/SmartPetCommander/scripts/mods/SmartPetCommander/SmartPetMedicaeTransactions.lua",
+            "lines": "261-282,335-520,521-682",
+            "function_or_definition": "_heal_auto_cancel, _heal_auto_candidate, _auto_heal_tick, camera restoration, _flame_auto_cancel"
+          },
+          {
+            "path": "install/mods/SmartPetCommander/scripts/mods/SmartPetCommander/SmartPetPurgatorTransactions.lua",
+            "lines": "94-134,391-425,663-710,711-998",
+            "function_or_definition": "mode, final reserve, shortlist, aim, _auto_flame_tick"
+          },
+          {
+            "path": "install/mods/SmartPetCommander/scripts/mods/SmartPetCommander/SmartPetHoundSkullState.lua",
+            "lines": "270-410,465-499",
+            "function_or_definition": "_auto_hack_existing_status, _auto_hack_send, _auto_hack_tick, player override"
+          },
+          {
+            "path": "install/mods/SmartPetCommander/scripts/mods/SmartPetCommander/SmartPetOrdersAndDetonation.lua",
+            "lines": "48-100,176-248",
+            "function_or_definition": "_refresh_build_profile, _auto_tick"
+          },
+          {
+            "path": "install/mods/SmartPetCommander/scripts/mods/SmartPetCommander/SmartPetOrderReliability.lua",
+            "lines": "128-238",
+            "function_or_definition": "native cancel hold, cancel generation, release readiness"
+          },
+          {
+            "path": "install/mods/SmartPetCommander/scripts/mods/SmartPetCommander/SmartPetLifecycle.lua",
+            "lines": "27-49,212-263,284-405,472-557",
+            "function_or_definition": "camera callbacks, damage observer, game state/disable/unload"
+          },
+          {
+            "path": "install/mods/SmartPetCommander/scripts/mods/SmartPetCommander/SmartPetConfigAndContext.lua",
+            "lines": "34-42,379-453,520-530,619-646,687-744,881-934",
+            "function_or_definition": "penance predicate, retained state, clock reset, tag correlation, skill traces"
+          }
+        ],
+        "native_references": [
+          {
+            "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/ability/player_abilities/abilities/cryptic_abilities.lua",
+            "lines": "15-69",
+            "function_or_definition": "finite assigned order vs regenerating base route"
+          },
+          {
+            "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/ability/archetype_talents/talents/cryptic_talents.lua",
+            "lines": "650-779",
+            "function_or_definition": "inactive improved base, flame/inject selected ability modifiers"
+          },
+          {
+            "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/ability/ability_templates/cryptic_servo_skull_order.lua",
+            "lines": "11-95",
+            "function_or_definition": "G aim, release action, RMB cancel, LMB aim mode"
+          },
+          {
+            "path": "native_source/Darktide-Source-Code-1.13.4/scripts/utilities/companion/companion_servo_skull_ability.lua",
+            "lines": "39-93,144-173,198-227,229-303,305-421,423-490,492-581",
+            "function_or_definition": "start_order_ability, validators, mode toggle, start/finish flame, inject, hack, shooting"
+          },
+          {
+            "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/smart_tag/double_tag/cryptic_double_tag_templates.lua",
+            "lines": "30-55,102-129",
+            "function_or_definition": "native tag callback dispatch"
+          },
+          {
+            "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/breed/breed_actions/companion/companion_servo_skull_actions.lua",
+            "lines": "65-115",
+            "function_or_definition": "flame, inject_ally, hack_decode native BT action callbacks"
+          },
+          {
+            "path": "native_source/Darktide-Source-Code-1.13.4/scripts/extension_systems/behavior/nodes/actions/bt_inject_syringe.lua",
+            "lines": "150-225",
+            "function_or_definition": "leave(success), _apply_syringe, _revive_ally_if_needed"
+          },
+          {
+            "path": "native_source/Darktide-Source-Code-1.13.4/scripts/extension_systems/behavior/nodes/actions/bt_hack_decode_action.lua",
+            "lines": "105-175",
+            "function_or_definition": "native minigame completion and leave"
+          },
+          {
+            "path": "native_source/Darktide-Source-Code-1.13.4/scripts/extension_systems/behavior/nodes/actions/bt_shoot_flames_action.lua",
+            "lines": "79-94,200-218",
+            "function_or_definition": "native action-enter and unique-minion-hit stat"
+          },
+          {
+            "path": "native_source/Darktide-Source-Code-1.13.4/scripts/managers/stats/stat_definitions.lua",
+            "lines": "7489-7582",
+            "function_or_definition": "exact Medicae states, mission flags, expedition and unique-hit counter"
+          }
+        ],
+        "existing_state": "Use exact existing state and fields described in required_changes and record native contracts; proposed scalar receipt fields are additions to the current transaction owner, not native APIs.",
+        "required_changes": [
+          "Keep original base one-edge native receipt and cooldown-pause behavior. Share only scalar owner/generation/debit/free/terminal observation helpers with FG01-SKULL-ORDER. Do not merge base and upgraded identities, do not make tag/companion finish a new SmartAbilities owner."
+        ],
+        "caller_changes": [
+          "Existing SmartPet input and _think owners only."
+        ],
+        "state_transition_invariants": [
+          "No cross-identity or cross-pool receipt reuse."
+        ],
+        "expected_behavior": "Base and upgraded independent native contracts use one observation mechanism.",
+        "existing_behavior_to_preserve": [
+          "All base, Doctrine, Discharge and Whistle prior fixes."
+        ],
+        "regression_risks": [
+          "Confusing base regeneration with finite G or command mode."
+        ],
+        "development_completion_criteria": [
+          "Exact identity and owner recorded."
+        ],
+        "future_independent_acceptance": [
+          "Native base vs upgraded isolation and manual takeover."
+        ],
+        "depends_on": [
+          "C01-HOLD",
+          "C02-CONTEXT"
+        ],
+        "merge_rule": "Add only scoped deltas. Preserve prior implementations and acceptance inventory; no executable validation."
+      }
+    },
+    {
+      "source": "BATCH_PENANCES_01_IMPLEMENTATION_UNITS.json",
+      "contract": {
+        "extends_unit_id": "F04-BASE-SKULL",
+        "unit_id": "F04-BASE-SKULL",
+        "priority": "P1",
+        "change_type": "PRODUCTION",
+        "operation": "ADDITIVE_EXTENSION",
+        "original_requirement_ids": [
+          29,
+          30
+        ],
+        "parent_contract_sources": [
+          {
+            "file": "SMARTTIDE_B18_FINAL_IMPLEMENTATION_WORK_QUEUE.json",
+            "section": "work_units",
+            "priority": "P1"
+          },
+          {
+            "file": "BATCH_FG_01_IMPLEMENTATION_UNITS.json",
+            "section": "existing_unit_extensions",
+            "priority": "P1"
+          }
+        ],
+        "production_functions": [
+          "install/mods/SmartPetCommander/scripts/mods/SmartPetCommander/SmartPetHoundSkullState.lua:274-438,443-588",
+          "install/mods/SmartPetCommander/scripts/mods/SmartPetCommander/SmartPetCompanionFeedback.lua:83-125,159-302",
+          "install/mods/SmartPetCommander/scripts/mods/SmartPetCommander/SmartPetViewAndTagging.lua:370-517"
+        ],
+        "native_contract": [
+          "native_source/Darktide-Source-Code-1.13.4/scripts/utilities/companion/companion_servo_skull_ability.lua:305-435,492-581",
+          "native_source/Darktide-Source-Code-1.13.4/scripts/settings/smart_tag/double_tag/cryptic_double_tag_templates.lua:12-139"
+        ],
+        "root_cause": "Existing feedback accepts target equality as response; G and contextual double-tag have different native states, resource pools and terminals.",
+        "required_changes": [
+          "Reuse exact FG01-SKULL-ORDER generation and receipt fields in base/upgrade common command paths. Hacking costs zero G per native settings; improved shooting can debit combat ability percentage, distinct from Medicae/Purgator G. Do not equate any current target or emitted tag with actual effect. Keep existing base and upgraded admission differences."
+        ],
+        "state_transition_invariants": [
+          "No shared command name creates shared resource debit. Native action, actual pool, effect and terminal separate."
+        ],
+        "additional_dependencies": [
+          "FG01-SKULL-ORDER"
+        ],
+        "dependencies_rule": "Preserve all existing parent dependencies and priorities. Check latest branch/local changes before applying each edit.",
+        "preserve": [
+          "Base skull and manual/dog owners unchanged except verified identity retirement."
+        ],
+        "regression_risks": [
+          "Mixing base G, improved G and double-tag results."
+        ],
+        "development_completion_criteria": [
+          "Existing feedback handles exact mode and generation; no competing observer."
+        ],
+        "future_external_acceptance": [
+          "Base/upgraded, ordinary shooting vs improved tagging, zero-cost hacking, independent pool debit, rejected tag and actual native outcome."
+        ]
+      }
+    }
+  ],
+  "latest_state": "PENDING_LATEST_SOURCE_RECONCILIATION",
+  "validation_status": "NOT_ATTEMPTED",
+  "do_not_execute_validation": true
+}

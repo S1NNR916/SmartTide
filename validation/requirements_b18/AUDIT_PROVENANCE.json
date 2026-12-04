@@ -1,0 +1,3285 @@
+{
+  "schema": "B18_PROVENANCE_V1",
+  "user_input_zip_sha256": "125923ff67eadea2d589dcfe1654546290c55fab8fedc0370d125d388fdc96f7",
+  "audited_archive": "SmartTide-smartfamily-143-b18-0412-02.zip",
+  "archive_sha256": "22a8dfc0f35ae99295d2bf9e3ca8f6f84207a9c8f2153ba16aeb09725739934e",
+  "canonical_production_sha256": "ef2ae1a193d43c48b8bbca940a179e027a05eb92ba25c9ccc00487b783785356",
+  "raw_install_sha256": "ac645129a31e7e4148c6cd97cd0e98228a1d0be4a01eae5106f59c1772eacf2d",
+  "native_component_order_manifest_sha256": "9099a94a27b56a348fbac4c7e70ed88d83edda6f1743e1ea1d630819a5b05855",
+  "native_file_byte_comparison": {
+    "archive_sha256": "ea7fcdff8082f81cc37c15f997b288d35fb3d80c10ec0882581ea950662b10ef",
+    "embedded_files": 10556,
+    "original_files": 10556,
+    "missing_in_original": [],
+    "extra_in_original": [],
+    "different": [],
+    "all_bytes_equal": true
+  },
+  "input_artifact_hashes": {
+    "BATCH_FG_01_FINDINGS.md": "f29981e7cc69ebcce9692e32315330bee58647ea51dbe95ffcc84f86884cf2f2",
+    "BATCH_FG_01_IMPLEMENTATION_UNITS.json": "340f4db1224efadb4862ad91b6737981f097774223cbe0a7ad44bb63a1e04945",
+    "BATCH_FG_01_INVENTORY_DELTA.json": "f3f5c1a539369df71c013dedd699dce61f8fbee3616b7a0d94c9f468064b4c33",
+    "BATCH_FG_02_FINDINGS.md": "d4b2116c1b425d1ebf0c97ee69209ebd0d279e58e7313501b9d673d6247bf48d",
+    "BATCH_FG_02_IMPLEMENTATION_UNITS.json": "7b7a3d051e0c511362b8e359ac8d9165f25f59fee943b79a7d77ad81edaa3b98",
+    "BATCH_FG_02_INVENTORY_DELTA.json": "18bab07c7bade60277f12eeab8b4d799d865d9138082db48d8b48b07d0c9c0e0",
+    "BATCH_MELEE_01_FINDINGS.md": "b41e4af33b0c8b1e501a4395bec0158eafc38a411b558e48e396deb245107a98",
+    "BATCH_MELEE_01_INVENTORY_DELTA.json": "8ef3be439a40d1ff0e52ac583b9b1d15e6673394a2c308d207b242b1bcc03e20",
+    "BATCH_MELEE_02_FINDINGS.md": "f5d639bd5ae55d60b0c853e85d3a711b7d6468bc1b8c4926e282893edbba319a",
+    "BATCH_MELEE_02_IMPLEMENTATION_UNITS.json": "4fcb3f75b421657eb05bcdedbf5d333edc1c7fa3c8d5ef19a01d2b966e806860",
+    "BATCH_MELEE_02_INVENTORY_DELTA.json": "96fab1cad569c782f1f92945b798419fc2a66b1bfa74f74d270c5a1ea21ffbdd",
+    "BATCH_MELEE_03_FINDINGS.md": "489997b6fa17da3f612549cad4d4415bd91ef7d7de55d9c48a8c48b026fb95dc",
+    "BATCH_MELEE_03_IMPLEMENTATION_UNITS.json": "f094597f7ae040d8a9002980f1d7adf9a79feb93062413eedd1f4ebfc904a065",
+    "BATCH_MELEE_03_INVENTORY_DELTA.json": "73867f9e31fd3299924efd772b2d9900a1173879c098595111f3a0f9f83cb5bc",
+    "BATCH_MELEE_04_FINDINGS.md": "2d0effbff5ed4816c5af5f09c36834d00c8b831d1bbe302190527967bfdf1682",
+    "BATCH_MELEE_04_IMPLEMENTATION_UNITS.json": "e015569f397d8d00872c23fecde65595841005d775ecbffcbdfb630e9c509258",
+    "BATCH_MELEE_04_INVENTORY_DELTA.json": "91fb0b64a3a78c01fc918e2e28e4bd3ced76cfbc3278e6e7aa00b3a6155795a7",
+    "BATCH_PENANCES_01_FINDINGS.md": "8d4d1d158905118e47d44c7abf3d01fa8cd5786141ee530486d9fd9d779c2592",
+    "BATCH_PENANCES_01_IMPLEMENTATION_UNITS.json": "0178292c69b5c66a6d78dc7aabc9cc56cef83d86705a5537eaa72c4d3fc90101",
+    "BATCH_PENANCES_01_INVENTORY_DELTA.json": "9f3c2b246fb2b6ab7e2a52fee92cff91fe77c2fbac0ae2909c27294718326d64",
+    "BATCH_RANGED_01_FINDINGS.md": "4046872fec5a1760b49616c8d4657df27f641044bc2b4ea72faf19b9847978b6",
+    "BATCH_RANGED_01_IMPLEMENTATION_UNITS.json": "1e3a4a71e8917c0cad53a4b0a9c434e112bc5e3d725fd5155322fb17ed95e9a6",
+    "BATCH_RANGED_02_FINDINGS.md": "0fa3e1469307fb3e7fd5253994a1cb3506a87b7722d9784c5607a36d96f6ca91",
+    "BATCH_RANGED_02_IMPLEMENTATION_UNITS.json": "b7af77abe2903334adc5cc22658f45d24148378ee54bae817541a11384b0f7de",
+    "BATCH_RANGED_02_INVENTORY_DELTA.json": "7a69534223be1a9d29316c8d88019ca7f1f6452aef748d63c4bc73b2a4dafaa4",
+    "BATCH_RANGED_03_FINDINGS.md": "50354bbec07bc385989ced40ff98a13fb785f3eacf39aeb6385b0ccd8b747a3d",
+    "BATCH_RANGED_03_IMPLEMENTATION_UNITS.json": "8cdb4de88b6d7ea4a1ae0e87097a6946dc3179bdc62f8ce774fa61e542d6dcdf",
+    "BATCH_RANGED_03_INVENTORY_DELTA.json": "f3a6f622be1c327703165de455407488288ab0bc7d6d3ffa3c1954b8f57b5d4c",
+    "BATCH_RANGED_04_FINDINGS.md": "060f5b7990726d9930f574d357c384f946cfebd257059b39c4a24be5080bad65",
+    "BATCH_RANGED_04_IMPLEMENTATION_UNITS.json": "0c822bccb1f4fad8ed0de53b0c8a77966c35035206a57f2aef7c14014c73f6f7",
+    "BATCH_RANGED_04_INVENTORY_DELTA.json": "b5ec372e0a53aafecddf7f90949c82b2c4b8f490dc52305e6b6c01089bb75666",
+    "SMARTTIDE_B18_0412_02_DEEP_IMPLEMENTATION_AUDIT.md": "b18ebe10f7db1ac05e2a9e1ab1d0275da7508de37ca133ceee15f439b79b93c1",
+    "SMARTTIDE_B18_0412_02_INDEPENDENT_IMPLEMENTATION_AUDIT.md": "48824d79ac707b2612fa3934cd1b14a7d858577de2bf79ec7d43c8355c8f2d09",
+    "SMARTTIDE_B18_0412_02_WEAPON_ABILITY_INVENTORY.csv": "023a57384b91269f254fc26161165e3f21f6f9ce32649514ac5d7fe792db2259",
+    "SMARTTIDE_B18_CODEX_CONTINUATION.md": "ac850a986260a0ef018ddcfc997c47878281cc78f67603e30e25eeb59b5fa5de",
+    "SMARTTIDE_B18_CODEX_FINAL_CONTINUATION.md": "fad15e86e0279a02c179fc8a3ea120d407d99b5f805df71abc8af18a3b06c915",
+    "SMARTTIDE_B18_FINAL_CODEX_CONTINUATION.md": "d6dceecbecb742cf4f2026e500f46ca2325af59970f8f285f423ae0a025dd71c",
+    "SMARTTIDE_B18_FINAL_IMPLEMENTATION_WORK_QUEUE.json": "abb17a96ff4b7b74f3f4f9c5d4997369e5d27113d7335178671fe97c48725ec8",
+    "SMARTTIDE_B18_FINAL_STATIC_AUDIT.md": "87eb8533092d62b70a8b60d88ce3b92e3f891d6d2d180909eecb4363e6605d6e",
+    "SMARTTIDE_B18_FINAL_WEAPON_ABILITY_INVENTORY.csv": "5ff649b631fbad09b2ea9f8359014fee3b5f3041c5f8e9a97a0d93ecd2d65942",
+    "SMARTTIDE_B18_IMPLEMENTATION_WORK_QUEUE.json": "f33ec74947e15f18f0c2a3315012e0a4fb3fcbbedf60ac48ea7802a3d09a79df",
+    "BATCH_MELEE_01_IMPLEMENTATION_UNITS.json": "685799728beb0a3f46b41b75c9dfb065b3effabbb9afc8d9635cca859b6b6ad9",
+    "BATCH_RANGED_01_INVENTORY_DELTA.json": "b7b02c39643eae8eb2a225ac3caf26bcf5e3979af911d61b609fadc3a84fe417"
+  },
+  "input_hash_checks": [
+    {
+      "audit": "BATCH_RANGED_03_IMPLEMENTATION_UNITS.json",
+      "file": "SMARTTIDE_B18_FINAL_WEAPON_ABILITY_INVENTORY.csv",
+      "expected": "5ff649b631fbad09b2ea9f8359014fee3b5f3041c5f8e9a97a0d93ecd2d65942",
+      "actual": "5ff649b631fbad09b2ea9f8359014fee3b5f3041c5f8e9a97a0d93ecd2d65942",
+      "matches": true
+    },
+    {
+      "audit": "BATCH_RANGED_03_IMPLEMENTATION_UNITS.json",
+      "file": "SMARTTIDE_B18_FINAL_IMPLEMENTATION_WORK_QUEUE.json",
+      "expected": "abb17a96ff4b7b74f3f4f9c5d4997369e5d27113d7335178671fe97c48725ec8",
+      "actual": "abb17a96ff4b7b74f3f4f9c5d4997369e5d27113d7335178671fe97c48725ec8",
+      "matches": true
+    },
+    {
+      "audit": "BATCH_RANGED_03_IMPLEMENTATION_UNITS.json",
+      "file": "SMARTTIDE_B18_FINAL_STATIC_AUDIT.md",
+      "expected": "87eb8533092d62b70a8b60d88ce3b92e3f891d6d2d180909eecb4363e6605d6e",
+      "actual": "87eb8533092d62b70a8b60d88ce3b92e3f891d6d2d180909eecb4363e6605d6e",
+      "matches": true
+    },
+    {
+      "audit": "BATCH_RANGED_03_IMPLEMENTATION_UNITS.json",
+      "file": "BATCH_RANGED_01_IMPLEMENTATION_UNITS.json",
+      "expected": "1e3a4a71e8917c0cad53a4b0a9c434e112bc5e3d725fd5155322fb17ed95e9a6",
+      "actual": "1e3a4a71e8917c0cad53a4b0a9c434e112bc5e3d725fd5155322fb17ed95e9a6",
+      "matches": true
+    },
+    {
+      "audit": "BATCH_RANGED_03_IMPLEMENTATION_UNITS.json",
+      "file": "BATCH_RANGED_02_IMPLEMENTATION_UNITS.json",
+      "expected": "b7af77abe2903334adc5cc22658f45d24148378ee54bae817541a11384b0f7de",
+      "actual": "b7af77abe2903334adc5cc22658f45d24148378ee54bae817541a11384b0f7de",
+      "matches": true
+    },
+    {
+      "audit": "BATCH_RANGED_03_IMPLEMENTATION_UNITS.json",
+      "file": "BATCH_RANGED_01_INVENTORY_DELTA.json",
+      "expected": "b7b02c39643eae8eb2a225ac3caf26bcf5e3979af911d61b609fadc3a84fe417",
+      "actual": "b7b02c39643eae8eb2a225ac3caf26bcf5e3979af911d61b609fadc3a84fe417",
+      "matches": true
+    },
+    {
+      "audit": "BATCH_RANGED_03_IMPLEMENTATION_UNITS.json",
+      "file": "BATCH_RANGED_02_INVENTORY_DELTA.json",
+      "expected": "7a69534223be1a9d29316c8d88019ca7f1f6452aef748d63c4bc73b2a4dafaa4",
+      "actual": "7a69534223be1a9d29316c8d88019ca7f1f6452aef748d63c4bc73b2a4dafaa4",
+      "matches": true
+    },
+    {
+      "audit": "BATCH_RANGED_03_INVENTORY_DELTA.json",
+      "file": "SMARTTIDE_B18_FINAL_WEAPON_ABILITY_INVENTORY.csv",
+      "expected": "5ff649b631fbad09b2ea9f8359014fee3b5f3041c5f8e9a97a0d93ecd2d65942",
+      "actual": "5ff649b631fbad09b2ea9f8359014fee3b5f3041c5f8e9a97a0d93ecd2d65942",
+      "matches": true
+    },
+    {
+      "audit": "BATCH_RANGED_03_INVENTORY_DELTA.json",
+      "file": "SMARTTIDE_B18_FINAL_IMPLEMENTATION_WORK_QUEUE.json",
+      "expected": "abb17a96ff4b7b74f3f4f9c5d4997369e5d27113d7335178671fe97c48725ec8",
+      "actual": "abb17a96ff4b7b74f3f4f9c5d4997369e5d27113d7335178671fe97c48725ec8",
+      "matches": true
+    },
+    {
+      "audit": "BATCH_RANGED_03_INVENTORY_DELTA.json",
+      "file": "SMARTTIDE_B18_FINAL_STATIC_AUDIT.md",
+      "expected": "87eb8533092d62b70a8b60d88ce3b92e3f891d6d2d180909eecb4363e6605d6e",
+      "actual": "87eb8533092d62b70a8b60d88ce3b92e3f891d6d2d180909eecb4363e6605d6e",
+      "matches": true
+    },
+    {
+      "audit": "BATCH_RANGED_03_INVENTORY_DELTA.json",
+      "file": "BATCH_RANGED_01_IMPLEMENTATION_UNITS.json",
+      "expected": "1e3a4a71e8917c0cad53a4b0a9c434e112bc5e3d725fd5155322fb17ed95e9a6",
+      "actual": "1e3a4a71e8917c0cad53a4b0a9c434e112bc5e3d725fd5155322fb17ed95e9a6",
+      "matches": true
+    },
+    {
+      "audit": "BATCH_RANGED_03_INVENTORY_DELTA.json",
+      "file": "BATCH_RANGED_02_IMPLEMENTATION_UNITS.json",
+      "expected": "b7af77abe2903334adc5cc22658f45d24148378ee54bae817541a11384b0f7de",
+      "actual": "b7af77abe2903334adc5cc22658f45d24148378ee54bae817541a11384b0f7de",
+      "matches": true
+    },
+    {
+      "audit": "BATCH_RANGED_03_INVENTORY_DELTA.json",
+      "file": "BATCH_RANGED_01_INVENTORY_DELTA.json",
+      "expected": "b7b02c39643eae8eb2a225ac3caf26bcf5e3979af911d61b609fadc3a84fe417",
+      "actual": "b7b02c39643eae8eb2a225ac3caf26bcf5e3979af911d61b609fadc3a84fe417",
+      "matches": true
+    },
+    {
+      "audit": "BATCH_RANGED_03_INVENTORY_DELTA.json",
+      "file": "BATCH_RANGED_02_INVENTORY_DELTA.json",
+      "expected": "7a69534223be1a9d29316c8d88019ca7f1f6452aef748d63c4bc73b2a4dafaa4",
+      "actual": "7a69534223be1a9d29316c8d88019ca7f1f6452aef748d63c4bc73b2a4dafaa4",
+      "matches": true
+    },
+    {
+      "audit": "BATCH_RANGED_04_IMPLEMENTATION_UNITS.json",
+      "file": "SMARTTIDE_B18_FINAL_WEAPON_ABILITY_INVENTORY.csv",
+      "expected": "5ff649b631fbad09b2ea9f8359014fee3b5f3041c5f8e9a97a0d93ecd2d65942",
+      "actual": "5ff649b631fbad09b2ea9f8359014fee3b5f3041c5f8e9a97a0d93ecd2d65942",
+      "matches": true
+    },
+    {
+      "audit": "BATCH_RANGED_04_IMPLEMENTATION_UNITS.json",
+      "file": "SMARTTIDE_B18_FINAL_IMPLEMENTATION_WORK_QUEUE.json",
+      "expected": "abb17a96ff4b7b74f3f4f9c5d4997369e5d27113d7335178671fe97c48725ec8",
+      "actual": "abb17a96ff4b7b74f3f4f9c5d4997369e5d27113d7335178671fe97c48725ec8",
+      "matches": true
+    },
+    {
+      "audit": "BATCH_RANGED_04_IMPLEMENTATION_UNITS.json",
+      "file": "SMARTTIDE_B18_FINAL_STATIC_AUDIT.md",
+      "expected": "87eb8533092d62b70a8b60d88ce3b92e3f891d6d2d180909eecb4363e6605d6e",
+      "actual": "87eb8533092d62b70a8b60d88ce3b92e3f891d6d2d180909eecb4363e6605d6e",
+      "matches": true
+    },
+    {
+      "audit": "BATCH_RANGED_04_IMPLEMENTATION_UNITS.json",
+      "file": "BATCH_RANGED_01_IMPLEMENTATION_UNITS.json",
+      "expected": "1e3a4a71e8917c0cad53a4b0a9c434e112bc5e3d725fd5155322fb17ed95e9a6",
+      "actual": "1e3a4a71e8917c0cad53a4b0a9c434e112bc5e3d725fd5155322fb17ed95e9a6",
+      "matches": true
+    },
+    {
+      "audit": "BATCH_RANGED_04_IMPLEMENTATION_UNITS.json",
+      "file": "BATCH_RANGED_01_INVENTORY_DELTA.json",
+      "expected": "b7b02c39643eae8eb2a225ac3caf26bcf5e3979af911d61b609fadc3a84fe417",
+      "actual": "b7b02c39643eae8eb2a225ac3caf26bcf5e3979af911d61b609fadc3a84fe417",
+      "matches": true
+    },
+    {
+      "audit": "BATCH_RANGED_04_IMPLEMENTATION_UNITS.json",
+      "file": "BATCH_RANGED_02_IMPLEMENTATION_UNITS.json",
+      "expected": "b7af77abe2903334adc5cc22658f45d24148378ee54bae817541a11384b0f7de",
+      "actual": "b7af77abe2903334adc5cc22658f45d24148378ee54bae817541a11384b0f7de",
+      "matches": true
+    },
+    {
+      "audit": "BATCH_RANGED_04_IMPLEMENTATION_UNITS.json",
+      "file": "BATCH_RANGED_02_INVENTORY_DELTA.json",
+      "expected": "7a69534223be1a9d29316c8d88019ca7f1f6452aef748d63c4bc73b2a4dafaa4",
+      "actual": "7a69534223be1a9d29316c8d88019ca7f1f6452aef748d63c4bc73b2a4dafaa4",
+      "matches": true
+    },
+    {
+      "audit": "BATCH_RANGED_04_IMPLEMENTATION_UNITS.json",
+      "file": "BATCH_RANGED_03_IMPLEMENTATION_UNITS.json",
+      "expected": "8cdb4de88b6d7ea4a1ae0e87097a6946dc3179bdc62f8ce774fa61e542d6dcdf",
+      "actual": "8cdb4de88b6d7ea4a1ae0e87097a6946dc3179bdc62f8ce774fa61e542d6dcdf",
+      "matches": true
+    },
+    {
+      "audit": "BATCH_RANGED_04_IMPLEMENTATION_UNITS.json",
+      "file": "BATCH_RANGED_03_INVENTORY_DELTA.json",
+      "expected": "f3a6f622be1c327703165de455407488288ab0bc7d6d3ffa3c1954b8f57b5d4c",
+      "actual": "f3a6f622be1c327703165de455407488288ab0bc7d6d3ffa3c1954b8f57b5d4c",
+      "matches": true
+    },
+    {
+      "audit": "BATCH_RANGED_04_INVENTORY_DELTA.json",
+      "file": "SMARTTIDE_B18_FINAL_WEAPON_ABILITY_INVENTORY.csv",
+      "expected": "5ff649b631fbad09b2ea9f8359014fee3b5f3041c5f8e9a97a0d93ecd2d65942",
+      "actual": "5ff649b631fbad09b2ea9f8359014fee3b5f3041c5f8e9a97a0d93ecd2d65942",
+      "matches": true
+    },
+    {
+      "audit": "BATCH_RANGED_04_INVENTORY_DELTA.json",
+      "file": "SMARTTIDE_B18_FINAL_IMPLEMENTATION_WORK_QUEUE.json",
+      "expected": "abb17a96ff4b7b74f3f4f9c5d4997369e5d27113d7335178671fe97c48725ec8",
+      "actual": "abb17a96ff4b7b74f3f4f9c5d4997369e5d27113d7335178671fe97c48725ec8",
+      "matches": true
+    },
+    {
+      "audit": "BATCH_RANGED_04_INVENTORY_DELTA.json",
+      "file": "SMARTTIDE_B18_FINAL_STATIC_AUDIT.md",
+      "expected": "87eb8533092d62b70a8b60d88ce3b92e3f891d6d2d180909eecb4363e6605d6e",
+      "actual": "87eb8533092d62b70a8b60d88ce3b92e3f891d6d2d180909eecb4363e6605d6e",
+      "matches": true
+    },
+    {
+      "audit": "BATCH_RANGED_04_INVENTORY_DELTA.json",
+      "file": "BATCH_RANGED_01_IMPLEMENTATION_UNITS.json",
+      "expected": "1e3a4a71e8917c0cad53a4b0a9c434e112bc5e3d725fd5155322fb17ed95e9a6",
+      "actual": "1e3a4a71e8917c0cad53a4b0a9c434e112bc5e3d725fd5155322fb17ed95e9a6",
+      "matches": true
+    },
+    {
+      "audit": "BATCH_RANGED_04_INVENTORY_DELTA.json",
+      "file": "BATCH_RANGED_01_INVENTORY_DELTA.json",
+      "expected": "b7b02c39643eae8eb2a225ac3caf26bcf5e3979af911d61b609fadc3a84fe417",
+      "actual": "b7b02c39643eae8eb2a225ac3caf26bcf5e3979af911d61b609fadc3a84fe417",
+      "matches": true
+    },
+    {
+      "audit": "BATCH_RANGED_04_INVENTORY_DELTA.json",
+      "file": "BATCH_RANGED_02_IMPLEMENTATION_UNITS.json",
+      "expected": "b7af77abe2903334adc5cc22658f45d24148378ee54bae817541a11384b0f7de",
+      "actual": "b7af77abe2903334adc5cc22658f45d24148378ee54bae817541a11384b0f7de",
+      "matches": true
+    },
+    {
+      "audit": "BATCH_RANGED_04_INVENTORY_DELTA.json",
+      "file": "BATCH_RANGED_02_INVENTORY_DELTA.json",
+      "expected": "7a69534223be1a9d29316c8d88019ca7f1f6452aef748d63c4bc73b2a4dafaa4",
+      "actual": "7a69534223be1a9d29316c8d88019ca7f1f6452aef748d63c4bc73b2a4dafaa4",
+      "matches": true
+    },
+    {
+      "audit": "BATCH_RANGED_04_INVENTORY_DELTA.json",
+      "file": "BATCH_RANGED_03_IMPLEMENTATION_UNITS.json",
+      "expected": "8cdb4de88b6d7ea4a1ae0e87097a6946dc3179bdc62f8ce774fa61e542d6dcdf",
+      "actual": "8cdb4de88b6d7ea4a1ae0e87097a6946dc3179bdc62f8ce774fa61e542d6dcdf",
+      "matches": true
+    },
+    {
+      "audit": "BATCH_RANGED_04_INVENTORY_DELTA.json",
+      "file": "BATCH_RANGED_03_INVENTORY_DELTA.json",
+      "expected": "f3a6f622be1c327703165de455407488288ab0bc7d6d3ffa3c1954b8f57b5d4c",
+      "actual": "f3a6f622be1c327703165de455407488288ab0bc7d6d3ffa3c1954b8f57b5d4c",
+      "matches": true
+    },
+    {
+      "audit": "BATCH_FG_01_IMPLEMENTATION_UNITS.json",
+      "file": "SMARTTIDE_B18_FINAL_STATIC_AUDIT.md",
+      "expected": "87eb8533092d62b70a8b60d88ce3b92e3f891d6d2d180909eecb4363e6605d6e",
+      "actual": "87eb8533092d62b70a8b60d88ce3b92e3f891d6d2d180909eecb4363e6605d6e",
+      "matches": true
+    },
+    {
+      "audit": "BATCH_FG_01_IMPLEMENTATION_UNITS.json",
+      "file": "SMARTTIDE_B18_FINAL_WEAPON_ABILITY_INVENTORY.csv",
+      "expected": "5ff649b631fbad09b2ea9f8359014fee3b5f3041c5f8e9a97a0d93ecd2d65942",
+      "actual": "5ff649b631fbad09b2ea9f8359014fee3b5f3041c5f8e9a97a0d93ecd2d65942",
+      "matches": true
+    },
+    {
+      "audit": "BATCH_FG_01_IMPLEMENTATION_UNITS.json",
+      "file": "SMARTTIDE_B18_FINAL_IMPLEMENTATION_WORK_QUEUE.json",
+      "expected": "abb17a96ff4b7b74f3f4f9c5d4997369e5d27113d7335178671fe97c48725ec8",
+      "actual": "abb17a96ff4b7b74f3f4f9c5d4997369e5d27113d7335178671fe97c48725ec8",
+      "matches": true
+    },
+    {
+      "audit": "BATCH_FG_01_IMPLEMENTATION_UNITS.json",
+      "file": "BATCH_RANGED_01_IMPLEMENTATION_UNITS.json",
+      "expected": "1e3a4a71e8917c0cad53a4b0a9c434e112bc5e3d725fd5155322fb17ed95e9a6",
+      "actual": "1e3a4a71e8917c0cad53a4b0a9c434e112bc5e3d725fd5155322fb17ed95e9a6",
+      "matches": true
+    },
+    {
+      "audit": "BATCH_FG_01_IMPLEMENTATION_UNITS.json",
+      "file": "BATCH_RANGED_02_IMPLEMENTATION_UNITS.json",
+      "expected": "b7af77abe2903334adc5cc22658f45d24148378ee54bae817541a11384b0f7de",
+      "actual": "b7af77abe2903334adc5cc22658f45d24148378ee54bae817541a11384b0f7de",
+      "matches": true
+    },
+    {
+      "audit": "BATCH_FG_01_IMPLEMENTATION_UNITS.json",
+      "file": "BATCH_RANGED_03_IMPLEMENTATION_UNITS.json",
+      "expected": "8cdb4de88b6d7ea4a1ae0e87097a6946dc3179bdc62f8ce774fa61e542d6dcdf",
+      "actual": "8cdb4de88b6d7ea4a1ae0e87097a6946dc3179bdc62f8ce774fa61e542d6dcdf",
+      "matches": true
+    },
+    {
+      "audit": "BATCH_FG_01_IMPLEMENTATION_UNITS.json",
+      "file": "BATCH_RANGED_04_IMPLEMENTATION_UNITS.json",
+      "expected": "0c822bccb1f4fad8ed0de53b0c8a77966c35035206a57f2aef7c14014c73f6f7",
+      "actual": "0c822bccb1f4fad8ed0de53b0c8a77966c35035206a57f2aef7c14014c73f6f7",
+      "matches": true
+    },
+    {
+      "audit": "BATCH_FG_01_INVENTORY_DELTA.json",
+      "file": "SMARTTIDE_B18_FINAL_STATIC_AUDIT.md",
+      "expected": "87eb8533092d62b70a8b60d88ce3b92e3f891d6d2d180909eecb4363e6605d6e",
+      "actual": "87eb8533092d62b70a8b60d88ce3b92e3f891d6d2d180909eecb4363e6605d6e",
+      "matches": true
+    },
+    {
+      "audit": "BATCH_FG_01_INVENTORY_DELTA.json",
+      "file": "SMARTTIDE_B18_FINAL_WEAPON_ABILITY_INVENTORY.csv",
+      "expected": "5ff649b631fbad09b2ea9f8359014fee3b5f3041c5f8e9a97a0d93ecd2d65942",
+      "actual": "5ff649b631fbad09b2ea9f8359014fee3b5f3041c5f8e9a97a0d93ecd2d65942",
+      "matches": true
+    },
+    {
+      "audit": "BATCH_FG_01_INVENTORY_DELTA.json",
+      "file": "SMARTTIDE_B18_FINAL_IMPLEMENTATION_WORK_QUEUE.json",
+      "expected": "abb17a96ff4b7b74f3f4f9c5d4997369e5d27113d7335178671fe97c48725ec8",
+      "actual": "abb17a96ff4b7b74f3f4f9c5d4997369e5d27113d7335178671fe97c48725ec8",
+      "matches": true
+    },
+    {
+      "audit": "BATCH_FG_01_INVENTORY_DELTA.json",
+      "file": "BATCH_RANGED_01_IMPLEMENTATION_UNITS.json",
+      "expected": "1e3a4a71e8917c0cad53a4b0a9c434e112bc5e3d725fd5155322fb17ed95e9a6",
+      "actual": "1e3a4a71e8917c0cad53a4b0a9c434e112bc5e3d725fd5155322fb17ed95e9a6",
+      "matches": true
+    },
+    {
+      "audit": "BATCH_FG_01_INVENTORY_DELTA.json",
+      "file": "BATCH_RANGED_02_IMPLEMENTATION_UNITS.json",
+      "expected": "b7af77abe2903334adc5cc22658f45d24148378ee54bae817541a11384b0f7de",
+      "actual": "b7af77abe2903334adc5cc22658f45d24148378ee54bae817541a11384b0f7de",
+      "matches": true
+    },
+    {
+      "audit": "BATCH_FG_01_INVENTORY_DELTA.json",
+      "file": "BATCH_RANGED_03_IMPLEMENTATION_UNITS.json",
+      "expected": "8cdb4de88b6d7ea4a1ae0e87097a6946dc3179bdc62f8ce774fa61e542d6dcdf",
+      "actual": "8cdb4de88b6d7ea4a1ae0e87097a6946dc3179bdc62f8ce774fa61e542d6dcdf",
+      "matches": true
+    },
+    {
+      "audit": "BATCH_FG_01_INVENTORY_DELTA.json",
+      "file": "BATCH_RANGED_04_IMPLEMENTATION_UNITS.json",
+      "expected": "0c822bccb1f4fad8ed0de53b0c8a77966c35035206a57f2aef7c14014c73f6f7",
+      "actual": "0c822bccb1f4fad8ed0de53b0c8a77966c35035206a57f2aef7c14014c73f6f7",
+      "matches": true
+    },
+    {
+      "audit": "BATCH_FG_02_IMPLEMENTATION_UNITS.json",
+      "file": "SMARTTIDE_B18_FINAL_IMPLEMENTATION_WORK_QUEUE.json",
+      "expected": "abb17a96ff4b7b74f3f4f9c5d4997369e5d27113d7335178671fe97c48725ec8",
+      "actual": "abb17a96ff4b7b74f3f4f9c5d4997369e5d27113d7335178671fe97c48725ec8",
+      "matches": true
+    },
+    {
+      "audit": "BATCH_FG_02_IMPLEMENTATION_UNITS.json",
+      "file": "SMARTTIDE_B18_FINAL_WEAPON_ABILITY_INVENTORY.csv",
+      "expected": "5ff649b631fbad09b2ea9f8359014fee3b5f3041c5f8e9a97a0d93ecd2d65942",
+      "actual": "5ff649b631fbad09b2ea9f8359014fee3b5f3041c5f8e9a97a0d93ecd2d65942",
+      "matches": true
+    },
+    {
+      "audit": "BATCH_FG_02_IMPLEMENTATION_UNITS.json",
+      "file": "SMARTTIDE_B18_FINAL_STATIC_AUDIT.md",
+      "expected": "87eb8533092d62b70a8b60d88ce3b92e3f891d6d2d180909eecb4363e6605d6e",
+      "actual": "87eb8533092d62b70a8b60d88ce3b92e3f891d6d2d180909eecb4363e6605d6e",
+      "matches": true
+    },
+    {
+      "audit": "BATCH_FG_02_IMPLEMENTATION_UNITS.json",
+      "file": "BATCH_RANGED_01_IMPLEMENTATION_UNITS.json",
+      "expected": "1e3a4a71e8917c0cad53a4b0a9c434e112bc5e3d725fd5155322fb17ed95e9a6",
+      "actual": "1e3a4a71e8917c0cad53a4b0a9c434e112bc5e3d725fd5155322fb17ed95e9a6",
+      "matches": true
+    },
+    {
+      "audit": "BATCH_FG_02_IMPLEMENTATION_UNITS.json",
+      "file": "BATCH_RANGED_02_IMPLEMENTATION_UNITS.json",
+      "expected": "b7af77abe2903334adc5cc22658f45d24148378ee54bae817541a11384b0f7de",
+      "actual": "b7af77abe2903334adc5cc22658f45d24148378ee54bae817541a11384b0f7de",
+      "matches": true
+    },
+    {
+      "audit": "BATCH_FG_02_IMPLEMENTATION_UNITS.json",
+      "file": "BATCH_RANGED_03_IMPLEMENTATION_UNITS.json",
+      "expected": "8cdb4de88b6d7ea4a1ae0e87097a6946dc3179bdc62f8ce774fa61e542d6dcdf",
+      "actual": "8cdb4de88b6d7ea4a1ae0e87097a6946dc3179bdc62f8ce774fa61e542d6dcdf",
+      "matches": true
+    },
+    {
+      "audit": "BATCH_FG_02_IMPLEMENTATION_UNITS.json",
+      "file": "BATCH_RANGED_04_IMPLEMENTATION_UNITS.json",
+      "expected": "0c822bccb1f4fad8ed0de53b0c8a77966c35035206a57f2aef7c14014c73f6f7",
+      "actual": "0c822bccb1f4fad8ed0de53b0c8a77966c35035206a57f2aef7c14014c73f6f7",
+      "matches": true
+    },
+    {
+      "audit": "BATCH_FG_02_IMPLEMENTATION_UNITS.json",
+      "file": "BATCH_FG_01_IMPLEMENTATION_UNITS.json",
+      "expected": "340f4db1224efadb4862ad91b6737981f097774223cbe0a7ad44bb63a1e04945",
+      "actual": "340f4db1224efadb4862ad91b6737981f097774223cbe0a7ad44bb63a1e04945",
+      "matches": true
+    },
+    {
+      "audit": "BATCH_FG_02_INVENTORY_DELTA.json",
+      "file": "SMARTTIDE_B18_FINAL_IMPLEMENTATION_WORK_QUEUE.json",
+      "expected": "abb17a96ff4b7b74f3f4f9c5d4997369e5d27113d7335178671fe97c48725ec8",
+      "actual": "abb17a96ff4b7b74f3f4f9c5d4997369e5d27113d7335178671fe97c48725ec8",
+      "matches": true
+    },
+    {
+      "audit": "BATCH_FG_02_INVENTORY_DELTA.json",
+      "file": "SMARTTIDE_B18_FINAL_WEAPON_ABILITY_INVENTORY.csv",
+      "expected": "5ff649b631fbad09b2ea9f8359014fee3b5f3041c5f8e9a97a0d93ecd2d65942",
+      "actual": "5ff649b631fbad09b2ea9f8359014fee3b5f3041c5f8e9a97a0d93ecd2d65942",
+      "matches": true
+    },
+    {
+      "audit": "BATCH_FG_02_INVENTORY_DELTA.json",
+      "file": "SMARTTIDE_B18_FINAL_STATIC_AUDIT.md",
+      "expected": "87eb8533092d62b70a8b60d88ce3b92e3f891d6d2d180909eecb4363e6605d6e",
+      "actual": "87eb8533092d62b70a8b60d88ce3b92e3f891d6d2d180909eecb4363e6605d6e",
+      "matches": true
+    },
+    {
+      "audit": "BATCH_FG_02_INVENTORY_DELTA.json",
+      "file": "BATCH_RANGED_01_IMPLEMENTATION_UNITS.json",
+      "expected": "1e3a4a71e8917c0cad53a4b0a9c434e112bc5e3d725fd5155322fb17ed95e9a6",
+      "actual": "1e3a4a71e8917c0cad53a4b0a9c434e112bc5e3d725fd5155322fb17ed95e9a6",
+      "matches": true
+    },
+    {
+      "audit": "BATCH_FG_02_INVENTORY_DELTA.json",
+      "file": "BATCH_RANGED_02_IMPLEMENTATION_UNITS.json",
+      "expected": "b7af77abe2903334adc5cc22658f45d24148378ee54bae817541a11384b0f7de",
+      "actual": "b7af77abe2903334adc5cc22658f45d24148378ee54bae817541a11384b0f7de",
+      "matches": true
+    },
+    {
+      "audit": "BATCH_FG_02_INVENTORY_DELTA.json",
+      "file": "BATCH_RANGED_03_IMPLEMENTATION_UNITS.json",
+      "expected": "8cdb4de88b6d7ea4a1ae0e87097a6946dc3179bdc62f8ce774fa61e542d6dcdf",
+      "actual": "8cdb4de88b6d7ea4a1ae0e87097a6946dc3179bdc62f8ce774fa61e542d6dcdf",
+      "matches": true
+    },
+    {
+      "audit": "BATCH_FG_02_INVENTORY_DELTA.json",
+      "file": "BATCH_RANGED_04_IMPLEMENTATION_UNITS.json",
+      "expected": "0c822bccb1f4fad8ed0de53b0c8a77966c35035206a57f2aef7c14014c73f6f7",
+      "actual": "0c822bccb1f4fad8ed0de53b0c8a77966c35035206a57f2aef7c14014c73f6f7",
+      "matches": true
+    },
+    {
+      "audit": "BATCH_FG_02_INVENTORY_DELTA.json",
+      "file": "BATCH_FG_01_IMPLEMENTATION_UNITS.json",
+      "expected": "340f4db1224efadb4862ad91b6737981f097774223cbe0a7ad44bb63a1e04945",
+      "actual": "340f4db1224efadb4862ad91b6737981f097774223cbe0a7ad44bb63a1e04945",
+      "matches": true
+    },
+    {
+      "audit": "BATCH_PENANCES_01_IMPLEMENTATION_UNITS.json",
+      "file": "SMARTTIDE_B18_FINAL_STATIC_AUDIT.md",
+      "expected": "87eb8533092d62b70a8b60d88ce3b92e3f891d6d2d180909eecb4363e6605d6e",
+      "actual": "87eb8533092d62b70a8b60d88ce3b92e3f891d6d2d180909eecb4363e6605d6e",
+      "matches": true
+    },
+    {
+      "audit": "BATCH_PENANCES_01_IMPLEMENTATION_UNITS.json",
+      "file": "SMARTTIDE_B18_FINAL_WEAPON_ABILITY_INVENTORY.csv",
+      "expected": "5ff649b631fbad09b2ea9f8359014fee3b5f3041c5f8e9a97a0d93ecd2d65942",
+      "actual": "5ff649b631fbad09b2ea9f8359014fee3b5f3041c5f8e9a97a0d93ecd2d65942",
+      "matches": true
+    },
+    {
+      "audit": "BATCH_PENANCES_01_IMPLEMENTATION_UNITS.json",
+      "file": "SMARTTIDE_B18_FINAL_IMPLEMENTATION_WORK_QUEUE.json",
+      "expected": "abb17a96ff4b7b74f3f4f9c5d4997369e5d27113d7335178671fe97c48725ec8",
+      "actual": "abb17a96ff4b7b74f3f4f9c5d4997369e5d27113d7335178671fe97c48725ec8",
+      "matches": true
+    },
+    {
+      "audit": "BATCH_PENANCES_01_IMPLEMENTATION_UNITS.json",
+      "file": "BATCH_FG_01_IMPLEMENTATION_UNITS.json",
+      "expected": "340f4db1224efadb4862ad91b6737981f097774223cbe0a7ad44bb63a1e04945",
+      "actual": "340f4db1224efadb4862ad91b6737981f097774223cbe0a7ad44bb63a1e04945",
+      "matches": true
+    },
+    {
+      "audit": "BATCH_PENANCES_01_IMPLEMENTATION_UNITS.json",
+      "file": "BATCH_FG_02_IMPLEMENTATION_UNITS.json",
+      "expected": "7b7a3d051e0c511362b8e359ac8d9165f25f59fee943b79a7d77ad81edaa3b98",
+      "actual": "7b7a3d051e0c511362b8e359ac8d9165f25f59fee943b79a7d77ad81edaa3b98",
+      "matches": true
+    },
+    {
+      "audit": "BATCH_PENANCES_01_IMPLEMENTATION_UNITS.json",
+      "file": "BATCH_MELEE_01_IMPLEMENTATION_UNITS.json",
+      "expected": "685799728beb0a3f46b41b75c9dfb065b3effabbb9afc8d9635cca859b6b6ad9",
+      "actual": "685799728beb0a3f46b41b75c9dfb065b3effabbb9afc8d9635cca859b6b6ad9",
+      "matches": true
+    },
+    {
+      "audit": "BATCH_PENANCES_01_IMPLEMENTATION_UNITS.json",
+      "file": "BATCH_MELEE_02_IMPLEMENTATION_UNITS.json",
+      "expected": "4fcb3f75b421657eb05bcdedbf5d333edc1c7fa3c8d5ef19a01d2b966e806860",
+      "actual": "4fcb3f75b421657eb05bcdedbf5d333edc1c7fa3c8d5ef19a01d2b966e806860",
+      "matches": true
+    },
+    {
+      "audit": "BATCH_PENANCES_01_IMPLEMENTATION_UNITS.json",
+      "file": "BATCH_MELEE_03_IMPLEMENTATION_UNITS.json",
+      "expected": "f094597f7ae040d8a9002980f1d7adf9a79feb93062413eedd1f4ebfc904a065",
+      "actual": "f094597f7ae040d8a9002980f1d7adf9a79feb93062413eedd1f4ebfc904a065",
+      "matches": true
+    },
+    {
+      "audit": "BATCH_PENANCES_01_IMPLEMENTATION_UNITS.json",
+      "file": "BATCH_MELEE_04_IMPLEMENTATION_UNITS.json",
+      "expected": "e015569f397d8d00872c23fecde65595841005d775ecbffcbdfb630e9c509258",
+      "actual": "e015569f397d8d00872c23fecde65595841005d775ecbffcbdfb630e9c509258",
+      "matches": true
+    },
+    {
+      "audit": "BATCH_PENANCES_01_IMPLEMENTATION_UNITS.json",
+      "file": "BATCH_RANGED_01_IMPLEMENTATION_UNITS.json",
+      "expected": "1e3a4a71e8917c0cad53a4b0a9c434e112bc5e3d725fd5155322fb17ed95e9a6",
+      "actual": "1e3a4a71e8917c0cad53a4b0a9c434e112bc5e3d725fd5155322fb17ed95e9a6",
+      "matches": true
+    },
+    {
+      "audit": "BATCH_PENANCES_01_IMPLEMENTATION_UNITS.json",
+      "file": "BATCH_RANGED_02_IMPLEMENTATION_UNITS.json",
+      "expected": "b7af77abe2903334adc5cc22658f45d24148378ee54bae817541a11384b0f7de",
+      "actual": "b7af77abe2903334adc5cc22658f45d24148378ee54bae817541a11384b0f7de",
+      "matches": true
+    },
+    {
+      "audit": "BATCH_PENANCES_01_IMPLEMENTATION_UNITS.json",
+      "file": "BATCH_RANGED_03_IMPLEMENTATION_UNITS.json",
+      "expected": "8cdb4de88b6d7ea4a1ae0e87097a6946dc3179bdc62f8ce774fa61e542d6dcdf",
+      "actual": "8cdb4de88b6d7ea4a1ae0e87097a6946dc3179bdc62f8ce774fa61e542d6dcdf",
+      "matches": true
+    },
+    {
+      "audit": "BATCH_PENANCES_01_IMPLEMENTATION_UNITS.json",
+      "file": "BATCH_RANGED_04_IMPLEMENTATION_UNITS.json",
+      "expected": "0c822bccb1f4fad8ed0de53b0c8a77966c35035206a57f2aef7c14014c73f6f7",
+      "actual": "0c822bccb1f4fad8ed0de53b0c8a77966c35035206a57f2aef7c14014c73f6f7",
+      "matches": true
+    },
+    {
+      "audit": "BATCH_PENANCES_01_IMPLEMENTATION_UNITS.json",
+      "file": "BATCH_RANGED_01_INVENTORY_DELTA.json",
+      "expected": "b7b02c39643eae8eb2a225ac3caf26bcf5e3979af911d61b609fadc3a84fe417",
+      "actual": "b7b02c39643eae8eb2a225ac3caf26bcf5e3979af911d61b609fadc3a84fe417",
+      "matches": true
+    },
+    {
+      "audit": "BATCH_PENANCES_01_IMPLEMENTATION_UNITS.json",
+      "file": "BATCH_RANGED_02_INVENTORY_DELTA.json",
+      "expected": "7a69534223be1a9d29316c8d88019ca7f1f6452aef748d63c4bc73b2a4dafaa4",
+      "actual": "7a69534223be1a9d29316c8d88019ca7f1f6452aef748d63c4bc73b2a4dafaa4",
+      "matches": true
+    },
+    {
+      "audit": "BATCH_PENANCES_01_IMPLEMENTATION_UNITS.json",
+      "file": "BATCH_RANGED_03_INVENTORY_DELTA.json",
+      "expected": "f3a6f622be1c327703165de455407488288ab0bc7d6d3ffa3c1954b8f57b5d4c",
+      "actual": "f3a6f622be1c327703165de455407488288ab0bc7d6d3ffa3c1954b8f57b5d4c",
+      "matches": true
+    },
+    {
+      "audit": "BATCH_PENANCES_01_IMPLEMENTATION_UNITS.json",
+      "file": "BATCH_RANGED_04_INVENTORY_DELTA.json",
+      "expected": "b5ec372e0a53aafecddf7f90949c82b2c4b8f490dc52305e6b6c01089bb75666",
+      "actual": "b5ec372e0a53aafecddf7f90949c82b2c4b8f490dc52305e6b6c01089bb75666",
+      "matches": true
+    },
+    {
+      "audit": "BATCH_PENANCES_01_INVENTORY_DELTA.json",
+      "file": "SMARTTIDE_B18_FINAL_STATIC_AUDIT.md",
+      "expected": "87eb8533092d62b70a8b60d88ce3b92e3f891d6d2d180909eecb4363e6605d6e",
+      "actual": "87eb8533092d62b70a8b60d88ce3b92e3f891d6d2d180909eecb4363e6605d6e",
+      "matches": true
+    },
+    {
+      "audit": "BATCH_PENANCES_01_INVENTORY_DELTA.json",
+      "file": "SMARTTIDE_B18_FINAL_WEAPON_ABILITY_INVENTORY.csv",
+      "expected": "5ff649b631fbad09b2ea9f8359014fee3b5f3041c5f8e9a97a0d93ecd2d65942",
+      "actual": "5ff649b631fbad09b2ea9f8359014fee3b5f3041c5f8e9a97a0d93ecd2d65942",
+      "matches": true
+    },
+    {
+      "audit": "BATCH_PENANCES_01_INVENTORY_DELTA.json",
+      "file": "SMARTTIDE_B18_FINAL_IMPLEMENTATION_WORK_QUEUE.json",
+      "expected": "abb17a96ff4b7b74f3f4f9c5d4997369e5d27113d7335178671fe97c48725ec8",
+      "actual": "abb17a96ff4b7b74f3f4f9c5d4997369e5d27113d7335178671fe97c48725ec8",
+      "matches": true
+    },
+    {
+      "audit": "BATCH_PENANCES_01_INVENTORY_DELTA.json",
+      "file": "BATCH_FG_01_IMPLEMENTATION_UNITS.json",
+      "expected": "340f4db1224efadb4862ad91b6737981f097774223cbe0a7ad44bb63a1e04945",
+      "actual": "340f4db1224efadb4862ad91b6737981f097774223cbe0a7ad44bb63a1e04945",
+      "matches": true
+    },
+    {
+      "audit": "BATCH_PENANCES_01_INVENTORY_DELTA.json",
+      "file": "BATCH_FG_02_IMPLEMENTATION_UNITS.json",
+      "expected": "7b7a3d051e0c511362b8e359ac8d9165f25f59fee943b79a7d77ad81edaa3b98",
+      "actual": "7b7a3d051e0c511362b8e359ac8d9165f25f59fee943b79a7d77ad81edaa3b98",
+      "matches": true
+    },
+    {
+      "audit": "BATCH_PENANCES_01_INVENTORY_DELTA.json",
+      "file": "BATCH_MELEE_01_IMPLEMENTATION_UNITS.json",
+      "expected": "685799728beb0a3f46b41b75c9dfb065b3effabbb9afc8d9635cca859b6b6ad9",
+      "actual": "685799728beb0a3f46b41b75c9dfb065b3effabbb9afc8d9635cca859b6b6ad9",
+      "matches": true
+    },
+    {
+      "audit": "BATCH_PENANCES_01_INVENTORY_DELTA.json",
+      "file": "BATCH_MELEE_02_IMPLEMENTATION_UNITS.json",
+      "expected": "4fcb3f75b421657eb05bcdedbf5d333edc1c7fa3c8d5ef19a01d2b966e806860",
+      "actual": "4fcb3f75b421657eb05bcdedbf5d333edc1c7fa3c8d5ef19a01d2b966e806860",
+      "matches": true
+    },
+    {
+      "audit": "BATCH_PENANCES_01_INVENTORY_DELTA.json",
+      "file": "BATCH_MELEE_03_IMPLEMENTATION_UNITS.json",
+      "expected": "f094597f7ae040d8a9002980f1d7adf9a79feb93062413eedd1f4ebfc904a065",
+      "actual": "f094597f7ae040d8a9002980f1d7adf9a79feb93062413eedd1f4ebfc904a065",
+      "matches": true
+    },
+    {
+      "audit": "BATCH_PENANCES_01_INVENTORY_DELTA.json",
+      "file": "BATCH_MELEE_04_IMPLEMENTATION_UNITS.json",
+      "expected": "e015569f397d8d00872c23fecde65595841005d775ecbffcbdfb630e9c509258",
+      "actual": "e015569f397d8d00872c23fecde65595841005d775ecbffcbdfb630e9c509258",
+      "matches": true
+    },
+    {
+      "audit": "BATCH_PENANCES_01_INVENTORY_DELTA.json",
+      "file": "BATCH_RANGED_01_IMPLEMENTATION_UNITS.json",
+      "expected": "1e3a4a71e8917c0cad53a4b0a9c434e112bc5e3d725fd5155322fb17ed95e9a6",
+      "actual": "1e3a4a71e8917c0cad53a4b0a9c434e112bc5e3d725fd5155322fb17ed95e9a6",
+      "matches": true
+    },
+    {
+      "audit": "BATCH_PENANCES_01_INVENTORY_DELTA.json",
+      "file": "BATCH_RANGED_02_IMPLEMENTATION_UNITS.json",
+      "expected": "b7af77abe2903334adc5cc22658f45d24148378ee54bae817541a11384b0f7de",
+      "actual": "b7af77abe2903334adc5cc22658f45d24148378ee54bae817541a11384b0f7de",
+      "matches": true
+    },
+    {
+      "audit": "BATCH_PENANCES_01_INVENTORY_DELTA.json",
+      "file": "BATCH_RANGED_03_IMPLEMENTATION_UNITS.json",
+      "expected": "8cdb4de88b6d7ea4a1ae0e87097a6946dc3179bdc62f8ce774fa61e542d6dcdf",
+      "actual": "8cdb4de88b6d7ea4a1ae0e87097a6946dc3179bdc62f8ce774fa61e542d6dcdf",
+      "matches": true
+    },
+    {
+      "audit": "BATCH_PENANCES_01_INVENTORY_DELTA.json",
+      "file": "BATCH_RANGED_04_IMPLEMENTATION_UNITS.json",
+      "expected": "0c822bccb1f4fad8ed0de53b0c8a77966c35035206a57f2aef7c14014c73f6f7",
+      "actual": "0c822bccb1f4fad8ed0de53b0c8a77966c35035206a57f2aef7c14014c73f6f7",
+      "matches": true
+    },
+    {
+      "audit": "BATCH_PENANCES_01_INVENTORY_DELTA.json",
+      "file": "BATCH_RANGED_01_INVENTORY_DELTA.json",
+      "expected": "b7b02c39643eae8eb2a225ac3caf26bcf5e3979af911d61b609fadc3a84fe417",
+      "actual": "b7b02c39643eae8eb2a225ac3caf26bcf5e3979af911d61b609fadc3a84fe417",
+      "matches": true
+    },
+    {
+      "audit": "BATCH_PENANCES_01_INVENTORY_DELTA.json",
+      "file": "BATCH_RANGED_02_INVENTORY_DELTA.json",
+      "expected": "7a69534223be1a9d29316c8d88019ca7f1f6452aef748d63c4bc73b2a4dafaa4",
+      "actual": "7a69534223be1a9d29316c8d88019ca7f1f6452aef748d63c4bc73b2a4dafaa4",
+      "matches": true
+    },
+    {
+      "audit": "BATCH_PENANCES_01_INVENTORY_DELTA.json",
+      "file": "BATCH_RANGED_03_INVENTORY_DELTA.json",
+      "expected": "f3a6f622be1c327703165de455407488288ab0bc7d6d3ffa3c1954b8f57b5d4c",
+      "actual": "f3a6f622be1c327703165de455407488288ab0bc7d6d3ffa3c1954b8f57b5d4c",
+      "matches": true
+    },
+    {
+      "audit": "BATCH_PENANCES_01_INVENTORY_DELTA.json",
+      "file": "BATCH_RANGED_04_INVENTORY_DELTA.json",
+      "expected": "b5ec372e0a53aafecddf7f90949c82b2c4b8f490dc52305e6b6c01089bb75666",
+      "actual": "b5ec372e0a53aafecddf7f90949c82b2c4b8f490dc52305e6b6c01089bb75666",
+      "matches": true
+    }
+  ],
+  "source_hash_checks": [
+    {
+      "path": "install/mods/PenanceAdvisor/scripts/mods/PenanceAdvisor/modules/veteran_accuracy_finish.lua",
+      "expected": "f0ceab9daa685976d8334c0e9b0ae701d86792dbc73f12a2f5c895332ba95860",
+      "actual": "f0ceab9daa685976d8334c0e9b0ae701d86792dbc73f12a2f5c895332ba95860",
+      "matches": true,
+      "first_audit": "BATCH_RANGED_01_INVENTORY_DELTA.json"
+    },
+    {
+      "path": "install/mods/SmartAiming/scripts/mods/SmartAiming/ResponsiveTrigger.lua",
+      "expected": "0e40e13f1f89db711f5df51054453fcb7ad90aa9c66656d4b2833961905eaa3d",
+      "actual": "0e40e13f1f89db711f5df51054453fcb7ad90aa9c66656d4b2833961905eaa3d",
+      "matches": true,
+      "first_audit": "BATCH_RANGED_01_INVENTORY_DELTA.json"
+    },
+    {
+      "path": "install/mods/SmartAiming/scripts/mods/SmartAiming/SmartAimingConfigurationAndContext.lua",
+      "expected": "d419034bae07c6e8b727e978c734e856b5479a3a3af7c621cc124d62ffadb66c",
+      "actual": "d419034bae07c6e8b727e978c734e856b5479a3a3af7c621cc124d62ffadb66c",
+      "matches": true,
+      "first_audit": "BATCH_RANGED_01_INVENTORY_DELTA.json"
+    },
+    {
+      "path": "install/mods/SmartAiming/scripts/mods/SmartAiming/SmartAimingDamageAndWeakspots.lua",
+      "expected": "040a511822e19ba8501fa82e9d2d56e7259f57ebabe022c9a699c9e575c2aeb6",
+      "actual": "040a511822e19ba8501fa82e9d2d56e7259f57ebabe022c9a699c9e575c2aeb6",
+      "matches": true,
+      "first_audit": "BATCH_RANGED_01_INVENTORY_DELTA.json"
+    },
+    {
+      "path": "install/mods/SmartAiming/scripts/mods/SmartAiming/SmartAimingNativeInput.lua",
+      "expected": "b6f96d9a2d0e57c5bd887efd9e15e514db9878b33d75b5de94d44ea974a7a22c",
+      "actual": "b6f96d9a2d0e57c5bd887efd9e15e514db9878b33d75b5de94d44ea974a7a22c",
+      "matches": true,
+      "first_audit": "BATCH_RANGED_01_INVENTORY_DELTA.json"
+    },
+    {
+      "path": "install/mods/SmartAiming/scripts/mods/SmartAiming/SmartAimingRuntimeAndLifecycle.lua",
+      "expected": "e989114d1ab0ee62eff1bc2e26cae87b3a951f887985d6b0e2e8809a51ea722c",
+      "actual": "e989114d1ab0ee62eff1bc2e26cae87b3a951f887985d6b0e2e8809a51ea722c",
+      "matches": true,
+      "first_audit": "BATCH_RANGED_01_INVENTORY_DELTA.json"
+    },
+    {
+      "path": "install/mods/SmartAiming/scripts/mods/SmartAiming/SmartAimingSpreadAdapter.lua",
+      "expected": "2f2c5bbf9dad3819697b16a913d55060a85705eb908901f1298b3ae159128b96",
+      "actual": "2f2c5bbf9dad3819697b16a913d55060a85705eb908901f1298b3ae159128b96",
+      "matches": true,
+      "first_audit": "BATCH_RANGED_01_INVENTORY_DELTA.json"
+    },
+    {
+      "path": "install/mods/SmartAiming/scripts/mods/SmartAiming/SmartAimingTargetEvaluation.lua",
+      "expected": "5b66a6487c57506057dfb8e45630cfd7018283e939b3c446abdf6c3deb4844e1",
+      "actual": "5b66a6487c57506057dfb8e45630cfd7018283e939b3c446abdf6c3deb4844e1",
+      "matches": true,
+      "first_audit": "BATCH_RANGED_01_INVENTORY_DELTA.json"
+    },
+    {
+      "path": "install/mods/SmartAiming/scripts/mods/SmartAiming/SmartAimingTargetSelection.lua",
+      "expected": "d47d837648a77ca1a52fd3b477c2b3b22f061fa41cd2b91ec0d801ab045f7154",
+      "actual": "d47d837648a77ca1a52fd3b477c2b3b22f061fa41cd2b91ec0d801ab045f7154",
+      "matches": true,
+      "first_audit": "BATCH_RANGED_01_INVENTORY_DELTA.json"
+    },
+    {
+      "path": "install/mods/SmartAiming/scripts/mods/SmartAiming/SmartAimingTargetUtility.lua",
+      "expected": "5947e7304f96d48f8c70b68d941962674dd25250d52938c7661bdff53ef663c0",
+      "actual": "5947e7304f96d48f8c70b68d941962674dd25250d52938c7661bdff53ef663c0",
+      "matches": true,
+      "first_audit": "BATCH_RANGED_01_INVENTORY_DELTA.json"
+    },
+    {
+      "path": "install/mods/SmartAiming/scripts/mods/SmartAiming/SmartAimingTrackingAndFire.lua",
+      "expected": "48563caa6a9e5627bb5d8f10a22bd8ba751ad47744b36ab3be61aa658415c09c",
+      "actual": "48563caa6a9e5627bb5d8f10a22bd8ba751ad47744b36ab3be61aa658415c09c",
+      "matches": true,
+      "first_audit": "BATCH_RANGED_01_INVENTORY_DELTA.json"
+    },
+    {
+      "path": "install/mods/SmartAiming/scripts/mods/SmartAiming/SmartAimingTriggerAndLedger.lua",
+      "expected": "8e7f5c8566f7a2186810bb32672aeda95b423277ef33e9f38ae57f6c13a13c55",
+      "actual": "8e7f5c8566f7a2186810bb32672aeda95b423277ef33e9f38ae57f6c13a13c55",
+      "matches": true,
+      "first_audit": "BATCH_RANGED_01_INVENTORY_DELTA.json"
+    },
+    {
+      "path": "install/mods/SmartAiming/scripts/mods/SmartAiming/SmartAimingWeaponAndVisibility.lua",
+      "expected": "3fa897c8987d2f37eac30daee54a5f71ecd0bf6f6d1886d3a4e06735d7e4c856",
+      "actual": "3fa897c8987d2f37eac30daee54a5f71ecd0bf6f6d1886d3a4e06735d7e4c856",
+      "matches": true,
+      "first_audit": "BATCH_RANGED_01_INVENTORY_DELTA.json"
+    },
+    {
+      "path": "install/mods/SmartAiming/scripts/mods/SmartAiming/SmartAimingWeaponSwitch.lua",
+      "expected": "79c73105002c944aff42a31c5d163aa1db5547a618e64ed2c75ec7cb8805737f",
+      "actual": "79c73105002c944aff42a31c5d163aa1db5547a618e64ed2c75ec7cb8805737f",
+      "matches": true,
+      "first_audit": "BATCH_RANGED_01_INVENTORY_DELTA.json"
+    },
+    {
+      "path": "install/mods/SmartAiming/scripts/mods/SmartAiming/SmartAimingZonePolicy.lua",
+      "expected": "860e011cbc514dcc86d3a1aaeecb512df5fc0110aa44bf9ec0d1f90f69ff56e0",
+      "actual": "860e011cbc514dcc86d3a1aaeecb512df5fc0110aa44bf9ec0d1f90f69ff56e0",
+      "matches": true,
+      "first_audit": "BATCH_RANGED_01_INVENTORY_DELTA.json"
+    },
+    {
+      "path": "install/mods/SmartAiming/scripts/mods/SmartAiming/SmartAoEValue.lua",
+      "expected": "7ec72a6df0c4b7ceb2d0e81f484f84f33876c343969f16100c7fedaf4128569c",
+      "actual": "7ec72a6df0c4b7ceb2d0e81f484f84f33876c343969f16100c7fedaf4128569c",
+      "matches": true,
+      "first_audit": "BATCH_RANGED_01_INVENTORY_DELTA.json"
+    },
+    {
+      "path": "install/mods/SmartAiming/scripts/mods/SmartAiming/SmartFireCycle.lua",
+      "expected": "3f4fbf9473f02c8c6babf0ac23bef5d13f2420417d0e3d43522e7fdaa1b36da1",
+      "actual": "3f4fbf9473f02c8c6babf0ac23bef5d13f2420417d0e3d43522e7fdaa1b36da1",
+      "matches": true,
+      "first_audit": "BATCH_RANGED_01_INVENTORY_DELTA.json"
+    },
+    {
+      "path": "install/mods/SmartAiming/scripts/mods/SmartAiming/SmartWeaponProfiles.lua",
+      "expected": "83dfb992c3337031602e444861567590fe56f3f7349f5ea4b1645769a2c3541a",
+      "actual": "83dfb992c3337031602e444861567590fe56f3f7349f5ea4b1645769a2c3541a",
+      "matches": true,
+      "first_audit": "BATCH_RANGED_01_INVENTORY_DELTA.json"
+    },
+    {
+      "path": "install/mods/SmartCombatCore/scripts/mods/SmartCombatCore/SmartCombatFeatureBridge.lua",
+      "expected": "201f41756452ca34f4cf8e9102f0c3465d236dbca0bdc707b090995d3ee75b96",
+      "actual": "201f41756452ca34f4cf8e9102f0c3465d236dbca0bdc707b090995d3ee75b96",
+      "matches": true,
+      "first_audit": "BATCH_RANGED_01_INVENTORY_DELTA.json"
+    },
+    {
+      "path": "install/mods/SmartCombatCore/scripts/mods/SmartCombatCore/SmartCombatInputAndLifecycle_01.lua",
+      "expected": "57d2abd88200f9308b359805e9472db26d0919e147e8bee53cb9aa3435a73716",
+      "actual": "57d2abd88200f9308b359805e9472db26d0919e147e8bee53cb9aa3435a73716",
+      "matches": true,
+      "first_audit": "BATCH_RANGED_01_INVENTORY_DELTA.json"
+    },
+    {
+      "path": "install/mods/SmartCombatCore/scripts/mods/SmartCombatCore/SmartCombatInputAndLifecycle_02.lua",
+      "expected": "c3acef350cf1fbb6df39b943f8499209b31e585620a937e13c0ea3b801e06d8d",
+      "actual": "c3acef350cf1fbb6df39b943f8499209b31e585620a937e13c0ea3b801e06d8d",
+      "matches": true,
+      "first_audit": "BATCH_RANGED_01_INVENTORY_DELTA.json"
+    },
+    {
+      "path": "install/mods/SmartCombatCore/scripts/mods/SmartCombatCore/SmartCombatPerformanceBudget.lua",
+      "expected": "1fc26803815eb840113bfbf125bd78044b309e800dca0743c82ee96c1a916fc4",
+      "actual": "1fc26803815eb840113bfbf125bd78044b309e800dca0743c82ee96c1a916fc4",
+      "matches": true,
+      "first_audit": "BATCH_RANGED_01_INVENTORY_DELTA.json"
+    },
+    {
+      "path": "install/mods/SmartCombatCore/scripts/mods/SmartCombatCore/SmartWeaponMissionHooks.lua",
+      "expected": "2398c77c30b4dd8e1756452c64bee6f3cb083c75a4c69005de0eddac98029331",
+      "actual": "2398c77c30b4dd8e1756452c64bee6f3cb083c75a4c69005de0eddac98029331",
+      "matches": true,
+      "first_audit": "BATCH_RANGED_01_INVENTORY_DELTA.json"
+    },
+    {
+      "path": "install/mods/SmartDefense/scripts/mods/SmartDefense/SmartDefenseCombatDecisions.lua",
+      "expected": "7d1e496720ca4879024ffbe6c423a08abf4b48b7b4ee249b77150942676720ed",
+      "actual": "7d1e496720ca4879024ffbe6c423a08abf4b48b7b4ee249b77150942676720ed",
+      "matches": true,
+      "first_audit": "BATCH_RANGED_01_INVENTORY_DELTA.json"
+    },
+    {
+      "path": "native_source/Darktide-Source-Code-1.13.4/scripts/extension_systems/smart_targeting/player_unit_smart_targeting_extension.lua",
+      "expected": "1622d16ac477aeb3358a0907d33ff770259cbb0938fb1937a51e62b761db4258",
+      "actual": "1622d16ac477aeb3358a0907d33ff770259cbb0938fb1937a51e62b761db4258",
+      "matches": true,
+      "first_audit": "BATCH_RANGED_01_INVENTORY_DELTA.json"
+    },
+    {
+      "path": "native_source/Darktide-Source-Code-1.13.4/scripts/extension_systems/weapon/actions/action_reload_state.lua",
+      "expected": "8dd97f92beadfbf1b919c38b63fa066f55f04b372e47ff3191d60ac931a0f455",
+      "actual": "8dd97f92beadfbf1b919c38b63fa066f55f04b372e47ff3191d60ac931a0f455",
+      "matches": true,
+      "first_audit": "BATCH_RANGED_01_INVENTORY_DELTA.json"
+    },
+    {
+      "path": "native_source/Darktide-Source-Code-1.13.4/scripts/extension_systems/weapon/actions/action_shoot.lua",
+      "expected": "079465269ad3014b8fb25174b0c3b75de52523a17c08ed302fdccfb66206b4f7",
+      "actual": "079465269ad3014b8fb25174b0c3b75de52523a17c08ed302fdccfb66206b4f7",
+      "matches": true,
+      "first_audit": "BATCH_RANGED_01_INVENTORY_DELTA.json"
+    },
+    {
+      "path": "native_source/Darktide-Source-Code-1.13.4/scripts/extension_systems/weapon/actions/action_shoot_hit_scan.lua",
+      "expected": "7242ee454037ec7f36d2cbb54b504533471e0fc2d6fc6bf2fcc36673894df8dc",
+      "actual": "7242ee454037ec7f36d2cbb54b504533471e0fc2d6fc6bf2fcc36673894df8dc",
+      "matches": true,
+      "first_audit": "BATCH_RANGED_01_INVENTORY_DELTA.json"
+    },
+    {
+      "path": "native_source/Darktide-Source-Code-1.13.4/scripts/extension_systems/weapon/actions/action_sweep.lua",
+      "expected": "fdee9f67df8de257c0662913d26c2abbc362e5268791ea061ae7717b808b8be7",
+      "actual": "fdee9f67df8de257c0662913d26c2abbc362e5268791ea061ae7717b808b8be7",
+      "matches": true,
+      "first_audit": "BATCH_RANGED_01_INVENTORY_DELTA.json"
+    },
+    {
+      "path": "native_source/Darktide-Source-Code-1.13.4/scripts/extension_systems/weapon/actions/utilities/chain_lightning_action.lua",
+      "expected": "7106e44401b919639eba07522f57894ff29de4e91041f5fc0cc566059efa4f23",
+      "actual": "7106e44401b919639eba07522f57894ff29de4e91041f5fc0cc566059efa4f23",
+      "matches": true,
+      "first_audit": "BATCH_RANGED_01_INVENTORY_DELTA.json"
+    },
+    {
+      "path": "native_source/Darktide-Source-Code-1.13.4/scripts/foundation/managers/world/world_manager.lua",
+      "expected": "0bc687cee7966b43e950959c18f6f8bd8fa88d9f0ba3042c707e9c2f0b43c93a",
+      "actual": "0bc687cee7966b43e950959c18f6f8bd8fa88d9f0ba3042c707e9c2f0b43c93a",
+      "matches": true,
+      "first_audit": "BATCH_RANGED_01_INVENTORY_DELTA.json"
+    },
+    {
+      "path": "native_source/Darktide-Source-Code-1.13.4/scripts/managers/stats/stat_definitions.lua",
+      "expected": "ad839224bf8b7c946f6647a9a2d0927e39daf388ced8ea9f0601c70205d1b50b",
+      "actual": "ad839224bf8b7c946f6647a9a2d0927e39daf388ced8ea9f0601c70205d1b50b",
+      "matches": true,
+      "first_audit": "BATCH_RANGED_01_INVENTORY_DELTA.json"
+    },
+    {
+      "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/reload_templates/arc_rifle_reload_template.lua",
+      "expected": "797dbad4074df63a42cb2997eef82962a43c2b5ac6dcb9f92ed51df615d81c7a",
+      "actual": "797dbad4074df63a42cb2997eef82962a43c2b5ac6dcb9f92ed51df615d81c7a",
+      "matches": true,
+      "first_audit": "BATCH_RANGED_01_INVENTORY_DELTA.json"
+    },
+    {
+      "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/reload_templates/autogun_ak_reload_template.lua",
+      "expected": "afeb16ab4cccb53b36ee82392ba7ee071b2caa7fa2de7ba3b4d8ce540018783d",
+      "actual": "afeb16ab4cccb53b36ee82392ba7ee071b2caa7fa2de7ba3b4d8ce540018783d",
+      "matches": true,
+      "first_audit": "BATCH_RANGED_01_INVENTORY_DELTA.json"
+    },
+    {
+      "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/reload_templates/autogun_reload_template.lua",
+      "expected": "ce3e99cbe011f0eef04af74c61fca1da49c02b32e5d4964cd5dec1466b96e79a",
+      "actual": "ce3e99cbe011f0eef04af74c61fca1da49c02b32e5d4964cd5dec1466b96e79a",
+      "matches": true,
+      "first_audit": "BATCH_RANGED_01_INVENTORY_DELTA.json"
+    },
+    {
+      "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/reload_templates/autopistol_reload_template.lua",
+      "expected": "58798f5a323c74bcc80591e2cfefec99c763061a3191c841d95892a587dd64a0",
+      "actual": "58798f5a323c74bcc80591e2cfefec99c763061a3191c841d95892a587dd64a0",
+      "matches": true,
+      "first_audit": "BATCH_RANGED_01_INVENTORY_DELTA.json"
+    },
+    {
+      "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/reload_templates/bolter_reload_template.lua",
+      "expected": "184a5b1dd38ef120b99710dbf06f3264543062cc9d881d336de18704bca4ae86",
+      "actual": "184a5b1dd38ef120b99710dbf06f3264543062cc9d881d336de18704bca4ae86",
+      "matches": true,
+      "first_audit": "BATCH_RANGED_01_INVENTORY_DELTA.json"
+    },
+    {
+      "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/reload_templates/boltpistol_reload_template.lua",
+      "expected": "790ac91c0e199e0c9ddd2f3dab4aa69e7d289e1380a46a0ad6c6c3bb94033651",
+      "actual": "790ac91c0e199e0c9ddd2f3dab4aa69e7d289e1380a46a0ad6c6c3bb94033651",
+      "matches": true,
+      "first_audit": "BATCH_RANGED_01_INVENTORY_DELTA.json"
+    },
+    {
+      "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_handling_templates/weapon_chain_lightning_templates.lua",
+      "expected": "ed1b8b03572782d570cf56a87c3cc87cb77e431708f3d663e4f85d2201ce4b3a",
+      "actual": "ed1b8b03572782d570cf56a87c3cc87cb77e431708f3d663e4f85d2201ce4b3a",
+      "matches": true,
+      "first_audit": "BATCH_RANGED_01_INVENTORY_DELTA.json"
+    },
+    {
+      "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_handling_templates/weapon_handling_templates.lua",
+      "expected": "fb765b8205548fd7f5ea793e44b2e094e822e8ffa68e301c669f3d4c1b0de48f",
+      "actual": "fb765b8205548fd7f5ea793e44b2e094e822e8ffa68e301c669f3d4c1b0de48f",
+      "matches": true,
+      "first_audit": "BATCH_RANGED_01_INVENTORY_DELTA.json"
+    },
+    {
+      "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/arc_rifle/arc_rifle_p1_m1.lua",
+      "expected": "6907015f260c587c5a6533f26eca656407edcc3fee6c1124b868591ecba4a688",
+      "actual": "6907015f260c587c5a6533f26eca656407edcc3fee6c1124b868591ecba4a688",
+      "matches": true,
+      "first_audit": "BATCH_RANGED_01_INVENTORY_DELTA.json"
+    },
+    {
+      "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/arc_rifle/settings_templates/arc_rifle_damage_profile_templates.lua",
+      "expected": "ab58d89385bf5ad63b7e453db4161c509a261285073d1d4d67f4eccd06565476",
+      "actual": "ab58d89385bf5ad63b7e453db4161c509a261285073d1d4d67f4eccd06565476",
+      "matches": true,
+      "first_audit": "BATCH_RANGED_01_INVENTORY_DELTA.json"
+    },
+    {
+      "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/arc_rifle/settings_templates/arc_rifle_hitscan_templates.lua",
+      "expected": "2d374ff622076c966afade63801af9e5adb2fff2c45e2d17d991f23f433f1b54",
+      "actual": "2d374ff622076c966afade63801af9e5adb2fff2c45e2d17d991f23f433f1b54",
+      "matches": true,
+      "first_audit": "BATCH_RANGED_01_INVENTORY_DELTA.json"
+    },
+    {
+      "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/autoguns/autogun_p1_m1.lua",
+      "expected": "25a511c76cc6a47422a27fdfe863353680c207fb4d390591d2e652cb786e8b49",
+      "actual": "25a511c76cc6a47422a27fdfe863353680c207fb4d390591d2e652cb786e8b49",
+      "matches": true,
+      "first_audit": "BATCH_RANGED_01_INVENTORY_DELTA.json"
+    },
+    {
+      "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/autoguns/autogun_p1_m2.lua",
+      "expected": "9d5764194e1d3a4b0414c8c42ab7857e2aa2460083ecf62a379031176de989af",
+      "actual": "9d5764194e1d3a4b0414c8c42ab7857e2aa2460083ecf62a379031176de989af",
+      "matches": true,
+      "first_audit": "BATCH_RANGED_01_INVENTORY_DELTA.json"
+    },
+    {
+      "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/autoguns/autogun_p1_m3.lua",
+      "expected": "e4b87500f8e3783a910990d8cc1b838e52f28080afc09aa7f8f39cd099ae5560",
+      "actual": "e4b87500f8e3783a910990d8cc1b838e52f28080afc09aa7f8f39cd099ae5560",
+      "matches": true,
+      "first_audit": "BATCH_RANGED_01_INVENTORY_DELTA.json"
+    },
+    {
+      "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/autoguns/autogun_p2_m1.lua",
+      "expected": "6c72589939a8e7985b50fb04eb39feaa08f576d396fb5a7ddc69bbccd13c5e02",
+      "actual": "6c72589939a8e7985b50fb04eb39feaa08f576d396fb5a7ddc69bbccd13c5e02",
+      "matches": true,
+      "first_audit": "BATCH_RANGED_01_INVENTORY_DELTA.json"
+    },
+    {
+      "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/autoguns/autogun_p2_m2.lua",
+      "expected": "123c066d8f38fc3a5e08e5d6bde4a10f5ca7be09ec953cd9bc6cf08b789c286c",
+      "actual": "123c066d8f38fc3a5e08e5d6bde4a10f5ca7be09ec953cd9bc6cf08b789c286c",
+      "matches": true,
+      "first_audit": "BATCH_RANGED_01_INVENTORY_DELTA.json"
+    },
+    {
+      "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/autoguns/autogun_p2_m3.lua",
+      "expected": "33e6c2b48eecae3eeaabf4e609bf4acc44e060e4f53f8019f34d6b4c91f9c092",
+      "actual": "33e6c2b48eecae3eeaabf4e609bf4acc44e060e4f53f8019f34d6b4c91f9c092",
+      "matches": true,
+      "first_audit": "BATCH_RANGED_01_INVENTORY_DELTA.json"
+    },
+    {
+      "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/autoguns/autogun_p3_m1.lua",
+      "expected": "979b25edd06bab01df66e0f57eaea71e9ede4326fb8db329ffbf7f3cc20f7c37",
+      "actual": "979b25edd06bab01df66e0f57eaea71e9ede4326fb8db329ffbf7f3cc20f7c37",
+      "matches": true,
+      "first_audit": "BATCH_RANGED_01_INVENTORY_DELTA.json"
+    },
+    {
+      "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/autoguns/autogun_p3_m2.lua",
+      "expected": "495b1a14f73770911c7a622179655b9bd769410158d8fa4e88fd5f967d43722a",
+      "actual": "495b1a14f73770911c7a622179655b9bd769410158d8fa4e88fd5f967d43722a",
+      "matches": true,
+      "first_audit": "BATCH_RANGED_01_INVENTORY_DELTA.json"
+    },
+    {
+      "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/autoguns/autogun_p3_m3.lua",
+      "expected": "a9b5461fcadd3e0bd4a767a0d636defa8facab34b92685caff45e4b19914b976",
+      "actual": "a9b5461fcadd3e0bd4a767a0d636defa8facab34b92685caff45e4b19914b976",
+      "matches": true,
+      "first_audit": "BATCH_RANGED_01_INVENTORY_DELTA.json"
+    },
+    {
+      "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/autoguns/settings_templates/autogun_damage_profile_templates.lua",
+      "expected": "3eabaaf3c6f3825a27bb1bfff76d2f75c0bdb1959f96751733c6dc4f1bb242cf",
+      "actual": "3eabaaf3c6f3825a27bb1bfff76d2f75c0bdb1959f96751733c6dc4f1bb242cf",
+      "matches": true,
+      "first_audit": "BATCH_RANGED_01_INVENTORY_DELTA.json"
+    },
+    {
+      "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/autoguns/settings_templates/autogun_hitscan_templates.lua",
+      "expected": "e3711ba8e7eefbc663d1f9f7101e2bd8035785a91c65056bbc74058b1fa97b2a",
+      "actual": "e3711ba8e7eefbc663d1f9f7101e2bd8035785a91c65056bbc74058b1fa97b2a",
+      "matches": true,
+      "first_audit": "BATCH_RANGED_01_INVENTORY_DELTA.json"
+    },
+    {
+      "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/autopistols/autopistol_p1_m1.lua",
+      "expected": "09c9a4c2f790c3fee8a69514cfd57577f856bbe8ab2415405b64b4340382f1af",
+      "actual": "09c9a4c2f790c3fee8a69514cfd57577f856bbe8ab2415405b64b4340382f1af",
+      "matches": true,
+      "first_audit": "BATCH_RANGED_01_INVENTORY_DELTA.json"
+    },
+    {
+      "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/autopistols/settings_templates/autopistol_damage_profile_templates.lua",
+      "expected": "d944d2ba0577e60db0907d8c4b547615c40cb662206fa1f88345f321e8c531ec",
+      "actual": "d944d2ba0577e60db0907d8c4b547615c40cb662206fa1f88345f321e8c531ec",
+      "matches": true,
+      "first_audit": "BATCH_RANGED_01_INVENTORY_DELTA.json"
+    },
+    {
+      "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/autopistols/settings_templates/autopistol_hitscan_templates.lua",
+      "expected": "f6421fd7ab0cc53421a9b00ae7de96800c73462d1ddf81d6ec6da5b048aadedc",
+      "actual": "f6421fd7ab0cc53421a9b00ae7de96800c73462d1ddf81d6ec6da5b048aadedc",
+      "matches": true,
+      "first_audit": "BATCH_RANGED_01_INVENTORY_DELTA.json"
+    },
+    {
+      "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/base_template_settings.lua",
+      "expected": "971db808135ac83fd81e36f5c7f91dd4f04215404343b40b1dd0ab05d8caf89f",
+      "actual": "971db808135ac83fd81e36f5c7f91dd4f04215404343b40b1dd0ab05d8caf89f",
+      "matches": true,
+      "first_audit": "BATCH_RANGED_01_INVENTORY_DELTA.json"
+    },
+    {
+      "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/bolt_pistols/boltpistol_p1_m1.lua",
+      "expected": "7614cf5206d0b639cd1b9a188b5ea1bb10918c977a0a6905fc5860f68d854060",
+      "actual": "7614cf5206d0b639cd1b9a188b5ea1bb10918c977a0a6905fc5860f68d854060",
+      "matches": true,
+      "first_audit": "BATCH_RANGED_01_INVENTORY_DELTA.json"
+    },
+    {
+      "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/bolt_pistols/boltpistol_p1_m2.lua",
+      "expected": "ec8b40da388e70a86b62350879d9509f233d3af82401d3263caffb0f1cbaa1a6",
+      "actual": "ec8b40da388e70a86b62350879d9509f233d3af82401d3263caffb0f1cbaa1a6",
+      "matches": true,
+      "first_audit": "BATCH_RANGED_01_INVENTORY_DELTA.json"
+    },
+    {
+      "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/bolt_pistols/settings_templates/boltpistol_damage_profile_templates.lua",
+      "expected": "4507932727c591bf98928679f202dad54eb40f21daba129e8b7c36db9f7f7340",
+      "actual": "4507932727c591bf98928679f202dad54eb40f21daba129e8b7c36db9f7f7340",
+      "matches": true,
+      "first_audit": "BATCH_RANGED_01_INVENTORY_DELTA.json"
+    },
+    {
+      "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/bolt_pistols/settings_templates/boltpistol_hitscan_templates.lua",
+      "expected": "f75375d15aa6899adf2f0b59f5158629f71e1dbf2afd761fbe9603ce09aeae0a",
+      "actual": "f75375d15aa6899adf2f0b59f5158629f71e1dbf2afd761fbe9603ce09aeae0a",
+      "matches": true,
+      "first_audit": "BATCH_RANGED_01_INVENTORY_DELTA.json"
+    },
+    {
+      "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/bolters/bolter_p1_m1.lua",
+      "expected": "3fe99c314dc8105678ce36be60bddb1bab6a7d7cba832023b68ddaa66f37eaf5",
+      "actual": "3fe99c314dc8105678ce36be60bddb1bab6a7d7cba832023b68ddaa66f37eaf5",
+      "matches": true,
+      "first_audit": "BATCH_RANGED_01_INVENTORY_DELTA.json"
+    },
+    {
+      "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/bolters/bolter_p1_m2.lua",
+      "expected": "0a6faa9468229827be9e45646b76604d2b86670778b985968376a1b5f0d10f0f",
+      "actual": "0a6faa9468229827be9e45646b76604d2b86670778b985968376a1b5f0d10f0f",
+      "matches": true,
+      "first_audit": "BATCH_RANGED_01_INVENTORY_DELTA.json"
+    },
+    {
+      "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/bolters/settings_templates/bolter_damage_profile_templates.lua",
+      "expected": "be56818cde575f6a46baa2981615444f5c8c319212ce3779d1c5081fa57c19b0",
+      "actual": "be56818cde575f6a46baa2981615444f5c8c319212ce3779d1c5081fa57c19b0",
+      "matches": true,
+      "first_audit": "BATCH_RANGED_01_INVENTORY_DELTA.json"
+    },
+    {
+      "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/bolters/settings_templates/bolter_hitscan_templates.lua",
+      "expected": "67e7bd9ed7407e52095889b6ef130a8d97002eb97c17fe18583009b0ff8fafb7",
+      "actual": "67e7bd9ed7407e52095889b6ef130a8d97002eb97c17fe18583009b0ff8fafb7",
+      "matches": true,
+      "first_audit": "BATCH_RANGED_01_INVENTORY_DELTA.json"
+    },
+    {
+      "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/shotguns/settings_templates/shotgun_damage_profile_templates.lua",
+      "expected": "b475e9ad0f7f96b1972d4d3e0fdbe8d67fe4c656004b0a49b5dc722648b4a255",
+      "actual": "b475e9ad0f7f96b1972d4d3e0fdbe8d67fe4c656004b0a49b5dc722648b4a255",
+      "matches": true,
+      "first_audit": "BATCH_RANGED_01_INVENTORY_DELTA.json"
+    },
+    {
+      "path": "native_source/Darktide-Source-Code-1.13.4/scripts/utilities/action/action_handler.lua",
+      "expected": "8ecb2ff88c784e4988f08b5a85bfb9b818b5b1dd92cf64b0a0c869340f033813",
+      "actual": "8ecb2ff88c784e4988f08b5a85bfb9b818b5b1dd92cf64b0a0c869340f033813",
+      "matches": true,
+      "first_audit": "BATCH_RANGED_01_INVENTORY_DELTA.json"
+    },
+    {
+      "path": "native_source/Darktide-Source-Code-1.13.4/scripts/utilities/action/action_input_hierarchy.lua",
+      "expected": "7c69ba230f74dc1afa6648c2b1ed860fa82efb5513ea0250c04e5c958d31aec3",
+      "actual": "7c69ba230f74dc1afa6648c2b1ed860fa82efb5513ea0250c04e5c958d31aec3",
+      "matches": true,
+      "first_audit": "BATCH_RANGED_01_INVENTORY_DELTA.json"
+    },
+    {
+      "path": "native_source/Darktide-Source-Code-1.13.4/scripts/utilities/action/chain_lightning.lua",
+      "expected": "d38e2ce2ea8850f32d4dd07a934a5637f852338ca320d73933abe7fc6ee7164e",
+      "actual": "d38e2ce2ea8850f32d4dd07a934a5637f852338ca320d73933abe7fc6ee7164e",
+      "matches": true,
+      "first_audit": "BATCH_RANGED_01_INVENTORY_DELTA.json"
+    },
+    {
+      "path": "native_source/Darktide-Source-Code-1.13.4/scripts/utilities/action/ranged_action.lua",
+      "expected": "2e5762c7d46613bb0523a285bc409cf6cba52401a10a5a11935aa40ef0b5f74b",
+      "actual": "2e5762c7d46613bb0523a285bc409cf6cba52401a10a5a11935aa40ef0b5f74b",
+      "matches": true,
+      "first_audit": "BATCH_RANGED_01_INVENTORY_DELTA.json"
+    },
+    {
+      "path": "native_source/Darktide-Source-Code-1.13.4/scripts/utilities/attack/hit_mass.lua",
+      "expected": "a869678a65b25b9fdb3600c6746100523420e1f2a077cff936c83c567cd5b951",
+      "actual": "a869678a65b25b9fdb3600c6746100523420e1f2a077cff936c83c567cd5b951",
+      "matches": true,
+      "first_audit": "BATCH_RANGED_01_INVENTORY_DELTA.json"
+    },
+    {
+      "path": "native_source/Darktide-Source-Code-1.13.4/scripts/utilities/attack/hit_scan.lua",
+      "expected": "1855f5d376e9dd93680ba7c74fb06d2a1820f9656f9b3c9408a52d1faa51b583",
+      "actual": "1855f5d376e9dd93680ba7c74fb06d2a1820f9656f9b3c9408a52d1faa51b583",
+      "matches": true,
+      "first_audit": "BATCH_RANGED_01_INVENTORY_DELTA.json"
+    },
+    {
+      "path": "validation/CURRENT_MATRIX_CASES_143.csv",
+      "expected": "3a8878c5d183789f4f0675acbc79ee6291e3795edc5412253ac9e8f42a0a3f23",
+      "actual": "3a8878c5d183789f4f0675acbc79ee6291e3795edc5412253ac9e8f42a0a3f23",
+      "matches": true,
+      "first_audit": "BATCH_RANGED_01_INVENTORY_DELTA.json"
+    },
+    {
+      "path": "validation/NATIVE_FIRE_MODE_MATRIX_143.csv",
+      "expected": "7bd76d9c8b02946bc1c9ac41d1570ce5816c763717e4f9956e9829c0448d03e2",
+      "actual": "7bd76d9c8b02946bc1c9ac41d1570ce5816c763717e4f9956e9829c0448d03e2",
+      "matches": true,
+      "first_audit": "BATCH_RANGED_01_INVENTORY_DELTA.json"
+    },
+    {
+      "path": "validation/current_acceptance18.py",
+      "expected": "580f3822dd382a4a2b2bf1e4893853e558118402b7943bdfd673571c781ed191",
+      "actual": "580f3822dd382a4a2b2bf1e4893853e558118402b7943bdfd673571c781ed191",
+      "matches": true,
+      "first_audit": "BATCH_RANGED_01_INVENTORY_DELTA.json"
+    },
+    {
+      "path": "validation/evidence_b18/EXTRA_INVENTORY_143.json",
+      "expected": "efebe5318389a96beb4acbb1d741e313a6e6453fe4ba8d1de133206a1e1c1906",
+      "actual": "efebe5318389a96beb4acbb1d741e313a6e6453fe4ba8d1de133206a1e1c1906",
+      "matches": true,
+      "first_audit": "BATCH_RANGED_01_INVENTORY_DELTA.json"
+    },
+    {
+      "path": "validation/harness/B16_EXPECTED_CASES_143.json",
+      "expected": "615a82f9d61b45ecf5797e1a1cd52b9f185aa9223fce33c9f169a43f674f5f4c",
+      "actual": "615a82f9d61b45ecf5797e1a1cd52b9f185aa9223fce33c9f169a43f674f5f4c",
+      "matches": true,
+      "first_audit": "BATCH_RANGED_01_INVENTORY_DELTA.json"
+    },
+    {
+      "path": "validation/harness/direct.py",
+      "expected": "5d1ac16612ee213d7ccfe783d5e441c34471bcf21e309edcef2524faed64d979",
+      "actual": "5d1ac16612ee213d7ccfe783d5e441c34471bcf21e309edcef2524faed64d979",
+      "matches": true,
+      "first_audit": "BATCH_RANGED_01_INVENTORY_DELTA.json"
+    },
+    {
+      "path": "validation/harness/ranged_scope18.py",
+      "expected": "c16e8c056fc530068a8881f767f9b27622b8a74aabbb78b0f1e47ee6853e662d",
+      "actual": "c16e8c056fc530068a8881f767f9b27622b8a74aabbb78b0f1e47ee6853e662d",
+      "matches": true,
+      "first_audit": "BATCH_RANGED_01_INVENTORY_DELTA.json"
+    },
+    {
+      "path": "validation/harness/test_native_ranged143.lua",
+      "expected": "43b12c52758c3f813683412b1cab01bacd5ff7c39526b0a945c7669d94e5b907",
+      "actual": "43b12c52758c3f813683412b1cab01bacd5ff7c39526b0a945c7669d94e5b907",
+      "matches": true,
+      "first_audit": "BATCH_RANGED_01_INVENTORY_DELTA.json"
+    },
+    {
+      "path": "install/mods/SmartAbilities/scripts/mods/SmartAbilities/SmartAbilitiesActionCoordinator.lua",
+      "expected": "5ed4c9e5dec238d19b7c449006ff3987609f897a3fa592364be2ce4e29411517",
+      "actual": "5ed4c9e5dec238d19b7c449006ff3987609f897a3fa592364be2ce4e29411517",
+      "matches": true,
+      "first_audit": "BATCH_RANGED_02_INVENTORY_DELTA.json"
+    },
+    {
+      "path": "install/mods/SmartAbilities/scripts/mods/SmartAbilities/SmartAbilitiesPolicy.lua",
+      "expected": "a9cb61bf5adf3101edbe489b4f91af518cfc051d392ea00be1cd6b7213f88b61",
+      "actual": "a9cb61bf5adf3101edbe489b4f91af518cfc051d392ea00be1cd6b7213f88b61",
+      "matches": true,
+      "first_audit": "BATCH_RANGED_02_INVENTORY_DELTA.json"
+    },
+    {
+      "path": "install/mods/SmartAiming/scripts/mods/SmartAiming/SmartStaffController.lua",
+      "expected": "397e53cdb2833085d2cf0dd176099039b4b731b485de7b6cdeb12867e3beded8",
+      "actual": "397e53cdb2833085d2cf0dd176099039b4b731b485de7b6cdeb12867e3beded8",
+      "matches": true,
+      "first_audit": "BATCH_RANGED_02_INVENTORY_DELTA.json"
+    },
+    {
+      "path": "install/mods/SmartAiming/scripts/mods/SmartAiming/SmartStaffPolicy.lua",
+      "expected": "42fd741dc143635bc21b815e04c87343e45a902da9a4c1f77295cc5a924de095",
+      "actual": "42fd741dc143635bc21b815e04c87343e45a902da9a4c1f77295cc5a924de095",
+      "matches": true,
+      "first_audit": "BATCH_RANGED_02_INVENTORY_DELTA.json"
+    },
+    {
+      "path": "install/mods/SmartMelee/scripts/mods/SmartMelee/SmartMeleeTrigger.lua",
+      "expected": "17aeef64efb4b2a1304c7c24f2712fce9a636d6490d7c762ec01273edb76fc19",
+      "actual": "17aeef64efb4b2a1304c7c24f2712fce9a636d6490d7c762ec01273edb76fc19",
+      "matches": true,
+      "first_audit": "BATCH_RANGED_02_INVENTORY_DELTA.json"
+    },
+    {
+      "path": "native_source/Darktide-Source-Code-1.13.4/scripts/extension_systems/weapon/actions/action_chain_lightning.lua",
+      "expected": "8311e5aae9cf6d247d696275bd309f0ad9754904473e6f1bce3b5a87aa9f0077",
+      "actual": "8311e5aae9cf6d247d696275bd309f0ad9754904473e6f1bce3b5a87aa9f0077",
+      "matches": true,
+      "first_audit": "BATCH_RANGED_02_INVENTORY_DELTA.json"
+    },
+    {
+      "path": "native_source/Darktide-Source-Code-1.13.4/scripts/extension_systems/weapon/actions/action_charge_ammo.lua",
+      "expected": "cfd4c18be5c6afa9b7179096a597b35fa038839ab935517c22644e6323a17206",
+      "actual": "cfd4c18be5c6afa9b7179096a597b35fa038839ab935517c22644e6323a17206",
+      "matches": true,
+      "first_audit": "BATCH_RANGED_02_INVENTORY_DELTA.json"
+    },
+    {
+      "path": "native_source/Darktide-Source-Code-1.13.4/scripts/extension_systems/weapon/actions/action_flamer_gas.lua",
+      "expected": "5dbd07c407f7922a7d2e480c86b2df3806969c3086b72607853778645da560e0",
+      "actual": "5dbd07c407f7922a7d2e480c86b2df3806969c3086b72607853778645da560e0",
+      "matches": true,
+      "first_audit": "BATCH_RANGED_02_INVENTORY_DELTA.json"
+    },
+    {
+      "path": "native_source/Darktide-Source-Code-1.13.4/scripts/extension_systems/weapon/actions/action_flamer_gas_burst.lua",
+      "expected": "7488f699ed2d68070503376f2ed224a9562e41cac951ae25a45afaab41772dca",
+      "actual": "7488f699ed2d68070503376f2ed224a9562e41cac951ae25a45afaab41772dca",
+      "matches": true,
+      "first_audit": "BATCH_RANGED_02_INVENTORY_DELTA.json"
+    },
+    {
+      "path": "native_source/Darktide-Source-Code-1.13.4/scripts/extension_systems/weapon/actions/action_melee_explosive.lua",
+      "expected": "7c4764f2cc137654b4630d1a782fdd1d24b43ab8900d47eab8076da0151d9046",
+      "actual": "7c4764f2cc137654b4630d1a782fdd1d24b43ab8900d47eab8076da0151d9046",
+      "matches": true,
+      "first_audit": "BATCH_RANGED_02_INVENTORY_DELTA.json"
+    },
+    {
+      "path": "native_source/Darktide-Source-Code-1.13.4/scripts/extension_systems/weapon/actions/action_push.lua",
+      "expected": "14b9f03555b2718ee22ee4f1f7d490c529413beca128709bbf7cd4e8958b0513",
+      "actual": "14b9f03555b2718ee22ee4f1f7d490c529413beca128709bbf7cd4e8958b0513",
+      "matches": true,
+      "first_audit": "BATCH_RANGED_02_INVENTORY_DELTA.json"
+    },
+    {
+      "path": "native_source/Darktide-Source-Code-1.13.4/scripts/extension_systems/weapon/actions/action_shoot_projectile.lua",
+      "expected": "34cc4485e869485eb11d169f45525cb2ef03f440963baa7eb15d84308a8d7df2",
+      "actual": "34cc4485e869485eb11d169f45525cb2ef03f440963baa7eb15d84308a8d7df2",
+      "matches": true,
+      "first_audit": "BATCH_RANGED_02_INVENTORY_DELTA.json"
+    },
+    {
+      "path": "native_source/Darktide-Source-Code-1.13.4/scripts/extension_systems/weapon/actions/action_spawn_projectile.lua",
+      "expected": "45b7d7a96f20db0c58cb6fb570a8bd70b83b1d6592886a24225e36eeb27943b1",
+      "actual": "45b7d7a96f20db0c58cb6fb570a8bd70b83b1d6592886a24225e36eeb27943b1",
+      "matches": true,
+      "first_audit": "BATCH_RANGED_02_INVENTORY_DELTA.json"
+    },
+    {
+      "path": "native_source/Darktide-Source-Code-1.13.4/scripts/extension_systems/weapon/actions/action_trigger_explosion.lua",
+      "expected": "265daad6623603268beaf014c960ca4f96edd67d3552d6b9ef6f0abdaa5437e7",
+      "actual": "265daad6623603268beaf014c960ca4f96edd67d3552d6b9ef6f0abdaa5437e7",
+      "matches": true,
+      "first_audit": "BATCH_RANGED_02_INVENTORY_DELTA.json"
+    },
+    {
+      "path": "native_source/Darktide-Source-Code-1.13.4/scripts/extension_systems/weapon/actions/action_weapon_shout.lua",
+      "expected": "8e04a295a8811145696389142a96eb1526b6d48942c49a04c112ceac5c0de117",
+      "actual": "8e04a295a8811145696389142a96eb1526b6d48942c49a04c112ceac5c0de117",
+      "matches": true,
+      "first_audit": "BATCH_RANGED_02_INVENTORY_DELTA.json"
+    },
+    {
+      "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/ability/player_abilities/abilities/broker_abilities.lua",
+      "expected": "c8141bd2ab9ee7589e48d5118d5993f2c5845a732477e1236e633fab0a0204af",
+      "actual": "c8141bd2ab9ee7589e48d5118d5993f2c5845a732477e1236e633fab0a0204af",
+      "matches": true,
+      "first_audit": "BATCH_RANGED_02_INVENTORY_DELTA.json"
+    },
+    {
+      "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_handling_templates/weapon_charge_templates.lua",
+      "expected": "781af55855ec0b9e0483dd2bee266c3c03856c9708daac3067835db5b9c57055",
+      "actual": "781af55855ec0b9e0483dd2bee266c3c03856c9708daac3067835db5b9c57055",
+      "matches": true,
+      "first_audit": "BATCH_RANGED_02_INVENTORY_DELTA.json"
+    },
+    {
+      "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/dual_autopistols/dual_autopistols_p1_m1.lua",
+      "expected": "ba8c40838b67e6ac8e62583aa0ca6cdf8897be9b63e06024f89a899f03d02ad8",
+      "actual": "ba8c40838b67e6ac8e62583aa0ca6cdf8897be9b63e06024f89a899f03d02ad8",
+      "matches": true,
+      "first_audit": "BATCH_RANGED_02_INVENTORY_DELTA.json"
+    },
+    {
+      "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/dual_autopistols/settings_templates/dual_autopistol_damage_profile_templates.lua",
+      "expected": "9f2a1d3d7abe95ab1f0fb08cccba4b86d2d67b6bc1d2291dff51b27fc4a6d2f5",
+      "actual": "9f2a1d3d7abe95ab1f0fb08cccba4b86d2d67b6bc1d2291dff51b27fc4a6d2f5",
+      "matches": true,
+      "first_audit": "BATCH_RANGED_02_INVENTORY_DELTA.json"
+    },
+    {
+      "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/dual_autopistols/settings_templates/dual_autopistol_hitscan_templates.lua",
+      "expected": "29025fea1bd8ae5c7e631a9fe798c6a47fbaff437a33abade9aee880554f792b",
+      "actual": "29025fea1bd8ae5c7e631a9fe798c6a47fbaff437a33abade9aee880554f792b",
+      "matches": true,
+      "first_audit": "BATCH_RANGED_02_INVENTORY_DELTA.json"
+    },
+    {
+      "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/dual_stub_pistols/dual_stubpistols_p1_m1.lua",
+      "expected": "4d60d32e0abe30b766040e4d19abf21cb0caf4c4eb2cade20a152de9068aeef5",
+      "actual": "4d60d32e0abe30b766040e4d19abf21cb0caf4c4eb2cade20a152de9068aeef5",
+      "matches": true,
+      "first_audit": "BATCH_RANGED_02_INVENTORY_DELTA.json"
+    },
+    {
+      "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/dual_stub_pistols/settings_templates/dual_stub_pistols_damage_profile_templates.lua",
+      "expected": "64d489a05aaaf402ccf2ec7803eb1b92e72753cd413cd0c2ae119a4a2d494548",
+      "actual": "64d489a05aaaf402ccf2ec7803eb1b92e72753cd413cd0c2ae119a4a2d494548",
+      "matches": true,
+      "first_audit": "BATCH_RANGED_02_INVENTORY_DELTA.json"
+    },
+    {
+      "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/dual_stub_pistols/settings_templates/dual_stub_pistols_hitscan_templates.lua",
+      "expected": "1a5efe301b28425e93598fe487b42e3a12a82bec3ba73bfda1da4cdc7ff949a0",
+      "actual": "1a5efe301b28425e93598fe487b42e3a12a82bec3ba73bfda1da4cdc7ff949a0",
+      "matches": true,
+      "first_audit": "BATCH_RANGED_02_INVENTORY_DELTA.json"
+    },
+    {
+      "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/flamers/flamer_p1_m1.lua",
+      "expected": "48dcfd2a0619aab9d0ca2b0fcd148b33991b86abb0fa13704b96fe4776d3a58d",
+      "actual": "48dcfd2a0619aab9d0ca2b0fcd148b33991b86abb0fa13704b96fe4776d3a58d",
+      "matches": true,
+      "first_audit": "BATCH_RANGED_02_INVENTORY_DELTA.json"
+    },
+    {
+      "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/force_staffs/forcestaff_p1_m1.lua",
+      "expected": "900e15f99ffbb9af2213d13897d7644381eb2f10820ba69344079f5656e89bb9",
+      "actual": "900e15f99ffbb9af2213d13897d7644381eb2f10820ba69344079f5656e89bb9",
+      "matches": true,
+      "first_audit": "BATCH_RANGED_02_INVENTORY_DELTA.json"
+    },
+    {
+      "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/force_staffs/forcestaff_p2_m1.lua",
+      "expected": "4b43568b5ccc15e7b4dd84571cb81a3e8b9d9465ee9faa281e804f8286312af2",
+      "actual": "4b43568b5ccc15e7b4dd84571cb81a3e8b9d9465ee9faa281e804f8286312af2",
+      "matches": true,
+      "first_audit": "BATCH_RANGED_02_INVENTORY_DELTA.json"
+    },
+    {
+      "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/force_staffs/forcestaff_p3_m1.lua",
+      "expected": "f9c086594d6f86db779c999384bbe23632d04d9f5b2f745b3868d43d8d30812e",
+      "actual": "f9c086594d6f86db779c999384bbe23632d04d9f5b2f745b3868d43d8d30812e",
+      "matches": true,
+      "first_audit": "BATCH_RANGED_02_INVENTORY_DELTA.json"
+    },
+    {
+      "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/force_staffs/forcestaff_p4_m1.lua",
+      "expected": "8d878ceece82ecc03ad8a09d4b6f239f6fc19ec54aaa242148a7e5758ced3781",
+      "actual": "8d878ceece82ecc03ad8a09d4b6f239f6fc19ec54aaa242148a7e5758ced3781",
+      "matches": true,
+      "first_audit": "BATCH_RANGED_02_INVENTORY_DELTA.json"
+    },
+    {
+      "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/galvanic_rifle/galvanic_rifle_p1_m1.lua",
+      "expected": "1b1dd8cf8b0498f87524be6dc8b7faf300be51ac0db362504507f2d784116094",
+      "actual": "1b1dd8cf8b0498f87524be6dc8b7faf300be51ac0db362504507f2d784116094",
+      "matches": true,
+      "first_audit": "BATCH_RANGED_02_INVENTORY_DELTA.json"
+    },
+    {
+      "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/galvanic_rifle/settings_templates/galvanic_rifle_damage_profile_templates.lua",
+      "expected": "a669087302c213badc9825264fceea33d72e140adf5abe4970497a1dbe7afd17",
+      "actual": "a669087302c213badc9825264fceea33d72e140adf5abe4970497a1dbe7afd17",
+      "matches": true,
+      "first_audit": "BATCH_RANGED_02_INVENTORY_DELTA.json"
+    },
+    {
+      "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/galvanic_rifle/settings_templates/galvanic_rifle_hitscan_templates.lua",
+      "expected": "99902cae63076121b281a589dccac729158539e10064c360b0a91ce02f2e1634",
+      "actual": "99902cae63076121b281a589dccac729158539e10064c360b0a91ce02f2e1634",
+      "matches": true,
+      "first_audit": "BATCH_RANGED_02_INVENTORY_DELTA.json"
+    },
+    {
+      "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/grenadier_gauntlets/ogryn_gauntlet_p1_m1.lua",
+      "expected": "3ea449a17e2c30abe1d2ec4ea6df944ba51eae14f6b313e7b649cae455a05121",
+      "actual": "3ea449a17e2c30abe1d2ec4ea6df944ba51eae14f6b313e7b649cae455a05121",
+      "matches": true,
+      "first_audit": "BATCH_RANGED_02_INVENTORY_DELTA.json"
+    },
+    {
+      "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/lasguns/lasgun_p1_m1.lua",
+      "expected": "098e420d50dd66f2d776592550841b403226a6d504aeeda5160b0b1f8e1688a8",
+      "actual": "098e420d50dd66f2d776592550841b403226a6d504aeeda5160b0b1f8e1688a8",
+      "matches": true,
+      "first_audit": "BATCH_RANGED_02_INVENTORY_DELTA.json"
+    },
+    {
+      "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/lasguns/lasgun_p1_m2.lua",
+      "expected": "9da106d208b0663961a0f3865c9de4faa42f7ad2ee63cfe13912073b9949e0ef",
+      "actual": "9da106d208b0663961a0f3865c9de4faa42f7ad2ee63cfe13912073b9949e0ef",
+      "matches": true,
+      "first_audit": "BATCH_RANGED_02_INVENTORY_DELTA.json"
+    },
+    {
+      "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/lasguns/lasgun_p1_m3.lua",
+      "expected": "a183682475263bd8fd590b3ddcff88c43cdd4031fd2640ad3bfee5f4eadbb623",
+      "actual": "a183682475263bd8fd590b3ddcff88c43cdd4031fd2640ad3bfee5f4eadbb623",
+      "matches": true,
+      "first_audit": "BATCH_RANGED_02_INVENTORY_DELTA.json"
+    },
+    {
+      "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/lasguns/lasgun_p2_m1.lua",
+      "expected": "238e74eb1e2383da6a1e075e3d8a95653c0a00be1197dbadb4f3a003a700eeea",
+      "actual": "238e74eb1e2383da6a1e075e3d8a95653c0a00be1197dbadb4f3a003a700eeea",
+      "matches": true,
+      "first_audit": "BATCH_RANGED_02_INVENTORY_DELTA.json"
+    },
+    {
+      "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/lasguns/lasgun_p2_m2.lua",
+      "expected": "bf0d1fa730fe6d8de1b10d71cdcddc6d124faa0185d794324a688b63fa507bd6",
+      "actual": "bf0d1fa730fe6d8de1b10d71cdcddc6d124faa0185d794324a688b63fa507bd6",
+      "matches": true,
+      "first_audit": "BATCH_RANGED_02_INVENTORY_DELTA.json"
+    },
+    {
+      "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/lasguns/settings_templates/lasgun_damage_profile_templates.lua",
+      "expected": "aeca0495d84f0148a6453008812b4c94e54c998b57fbdd24f311fb471c303d9b",
+      "actual": "aeca0495d84f0148a6453008812b4c94e54c998b57fbdd24f311fb471c303d9b",
+      "matches": true,
+      "first_audit": "BATCH_RANGED_02_INVENTORY_DELTA.json"
+    },
+    {
+      "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/lasguns/settings_templates/lasgun_hitscan_templates.lua",
+      "expected": "76a3cb52136c6bb92cdf128d70e2c31bc0b62f1d3c16a46aeb00ad7228a982c5",
+      "actual": "76a3cb52136c6bb92cdf128d70e2c31bc0b62f1d3c16a46aeb00ad7228a982c5",
+      "matches": true,
+      "first_audit": "BATCH_RANGED_02_INVENTORY_DELTA.json"
+    },
+    {
+      "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/missile_launchers/missile_launcher.lua",
+      "expected": "2b7bd3cabbf850be6399f9cb2459c78cef10b14784c2557e97899b71138c1e9d",
+      "actual": "2b7bd3cabbf850be6399f9cb2459c78cef10b14784c2557e97899b71138c1e9d",
+      "matches": true,
+      "first_audit": "BATCH_RANGED_02_INVENTORY_DELTA.json"
+    },
+    {
+      "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/weapon_templates.lua",
+      "expected": "5694a180ae752a777368cbed441a1dd76fc457a4bfbe8cc1c0e3a760d08f0feb",
+      "actual": "5694a180ae752a777368cbed441a1dd76fc457a4bfbe8cc1c0e3a760d08f0feb",
+      "matches": true,
+      "first_audit": "BATCH_RANGED_02_INVENTORY_DELTA.json"
+    },
+    {
+      "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/projectile/flamer_gas_templates.lua",
+      "expected": "945229fe2c2f0ab64d47822620d77afac246b9ec65575d2399cd9cb69cfb8aa9",
+      "actual": "945229fe2c2f0ab64d47822620d77afac246b9ec65575d2399cd9cb69cfb8aa9",
+      "matches": true,
+      "first_audit": "BATCH_RANGED_02_INVENTORY_DELTA.json"
+    },
+    {
+      "path": "validation/NON_SECONDARY_SLOT_PROOF_143.json",
+      "expected": "3708fa09c7f567a178743e41ad48975196ffbfb43231825478a170f90dbd5996",
+      "actual": "3708fa09c7f567a178743e41ad48975196ffbfb43231825478a170f90dbd5996",
+      "matches": true,
+      "first_audit": "BATCH_RANGED_02_INVENTORY_DELTA.json"
+    },
+    {
+      "path": "validation/RELEASE_GATE_143.csv",
+      "expected": "38f204c55dc891eb25a41c3cde5592a4f8ad32eea519452e2e8d0a63fb744629",
+      "actual": "38f204c55dc891eb25a41c3cde5592a4f8ad32eea519452e2e8d0a63fb744629",
+      "matches": true,
+      "first_audit": "BATCH_RANGED_02_INVENTORY_DELTA.json"
+    },
+    {
+      "path": "validation/evidence_b18/PENDING_SCOPE_143.json",
+      "expected": "f17fdbc6bd252b1ce5bf100d9dba334829e15e6a34b111e7b07cd5a4ebc6a941",
+      "actual": "f17fdbc6bd252b1ce5bf100d9dba334829e15e6a34b111e7b07cd5a4ebc6a941",
+      "matches": true,
+      "first_audit": "BATCH_RANGED_02_INVENTORY_DELTA.json"
+    },
+    {
+      "path": "validation/harness/native_projection/specialized/test_native_ranged143.lua",
+      "expected": "dadb364742da6e9c70fbe218993a4a6425b9dcde16e933c41c995b2f9054c317",
+      "actual": "dadb364742da6e9c70fbe218993a4a6425b9dcde16e933c41c995b2f9054c317",
+      "matches": true,
+      "first_audit": "BATCH_RANGED_02_INVENTORY_DELTA.json"
+    },
+    {
+      "path": "validation/harness/staff_override18.lua",
+      "expected": "160adc663801d6d7ea5672808e5d7df17f0c39aab5d6f83709e32d2cc9aaafc1",
+      "actual": "160adc663801d6d7ea5672808e5d7df17f0c39aab5d6f83709e32d2cc9aaafc1",
+      "matches": true,
+      "first_audit": "BATCH_RANGED_02_INVENTORY_DELTA.json"
+    },
+    {
+      "path": "validation/harness/test_fg16.lua",
+      "expected": "6fda874645aeba0d5c9ce8c162b45fd09af2898c3363454ca2aedf0087b5c812",
+      "actual": "6fda874645aeba0d5c9ce8c162b45fd09af2898c3363454ca2aedf0087b5c812",
+      "matches": true,
+      "first_audit": "BATCH_RANGED_02_INVENTORY_DELTA.json"
+    },
+    {
+      "path": "install/mods/SmartAiming/scripts/mods/SmartAiming/SmartHeatPolicy.lua",
+      "expected": "3e103221bb807e4175e772616531349d8ec51bbda1b0d83c0f6c8e98e32e711b",
+      "actual": "3e103221bb807e4175e772616531349d8ec51bbda1b0d83c0f6c8e98e32e711b",
+      "matches": true,
+      "first_audit": "BATCH_RANGED_03_INVENTORY_DELTA.json"
+    },
+    {
+      "path": "install/mods/SmartAiming/scripts/mods/SmartAiming/SmartPlasmaController.lua",
+      "expected": "c4b8ad38519ea4593a9304dbe2e69db2755a512632e51b817d6369b3a441833b",
+      "actual": "c4b8ad38519ea4593a9304dbe2e69db2755a512632e51b817d6369b3a441833b",
+      "matches": true,
+      "first_audit": "BATCH_RANGED_03_INVENTORY_DELTA.json"
+    },
+    {
+      "path": "install/mods/SmartOverloads/scripts/mods/SmartOverloads/SmartOverloads.lua",
+      "expected": "bdb4fbd4e6a987b24bab4198ab255bd75cff90f4d26762d970e8598c81039658",
+      "actual": "bdb4fbd4e6a987b24bab4198ab255bd75cff90f4d26762d970e8598c81039658",
+      "matches": true,
+      "first_audit": "BATCH_RANGED_03_INVENTORY_DELTA.json"
+    },
+    {
+      "path": "native_source/Darktide-Source-Code-1.13.4/scripts/extension_systems/weapon/actions/action_charge.lua",
+      "expected": "d80dcd51ae746685f50d3c920f5915dbf7ba52be61c7b582f228cfd979de467a",
+      "actual": "d80dcd51ae746685f50d3c920f5915dbf7ba52be61c7b582f228cfd979de467a",
+      "matches": true,
+      "first_audit": "BATCH_RANGED_03_INVENTORY_DELTA.json"
+    },
+    {
+      "path": "native_source/Darktide-Source-Code-1.13.4/scripts/extension_systems/weapon/actions/action_overload_charge.lua",
+      "expected": "5089122d76b0dc965edee3ed63c55dea13628158ef5dc267ed82626ee801d255",
+      "actual": "5089122d76b0dc965edee3ed63c55dea13628158ef5dc267ed82626ee801d255",
+      "matches": true,
+      "first_audit": "BATCH_RANGED_03_INVENTORY_DELTA.json"
+    },
+    {
+      "path": "native_source/Darktide-Source-Code-1.13.4/scripts/extension_systems/weapon/actions/action_vent_overheat.lua",
+      "expected": "0ffc6b76c99b9e5ffcac130be6573fdec22c778e68138c6cdd34f12744e003a3",
+      "actual": "0ffc6b76c99b9e5ffcac130be6573fdec22c778e68138c6cdd34f12744e003a3",
+      "matches": true,
+      "first_audit": "BATCH_RANGED_03_INVENTORY_DELTA.json"
+    },
+    {
+      "path": "native_source/Darktide-Source-Code-1.13.4/scripts/extension_systems/weapon/actions/modules/charge_action_module.lua",
+      "expected": "5b52ee91566fffe6093f95d63f065767a6d7c2a7eaf1f587f340f54ac855cc5f",
+      "actual": "5b52ee91566fffe6093f95d63f065767a6d7c2a7eaf1f587f340f54ac855cc5f",
+      "matches": true,
+      "first_audit": "BATCH_RANGED_03_INVENTORY_DELTA.json"
+    },
+    {
+      "path": "native_source/Darktide-Source-Code-1.13.4/scripts/extension_systems/weapon/actions/modules/overheat_action_module.lua",
+      "expected": "30438ca68e7d750c7f131a55407ef1331ad064db1aad9d7ae2d97c862c59d0ec",
+      "actual": "30438ca68e7d750c7f131a55407ef1331ad064db1aad9d7ae2d97c862c59d0ec",
+      "matches": true,
+      "first_audit": "BATCH_RANGED_03_INVENTORY_DELTA.json"
+    },
+    {
+      "path": "native_source/Darktide-Source-Code-1.13.4/scripts/extension_systems/weapon/actions/utilities/action_utility.lua",
+      "expected": "d4275a73cbc66937f58a7f96fb0e75fa0c4150b49b8f7cee8e02526e871a54c3",
+      "actual": "d4275a73cbc66937f58a7f96fb0e75fa0c4150b49b8f7cee8e02526e871a54c3",
+      "matches": true,
+      "first_audit": "BATCH_RANGED_03_INVENTORY_DELTA.json"
+    },
+    {
+      "path": "native_source/Darktide-Source-Code-1.13.4/scripts/extension_systems/weapon/utilities/reload_states.lua",
+      "expected": "b26cfb8c6ac6c2ea8b2dd2cf81ffa9aa53d1c6241f299b396bc398a314a843fa",
+      "actual": "b26cfb8c6ac6c2ea8b2dd2cf81ffa9aa53d1c6241f299b396bc398a314a843fa",
+      "matches": true,
+      "first_audit": "BATCH_RANGED_03_INVENTORY_DELTA.json"
+    },
+    {
+      "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/buff/archetype_buff_templates/veteran_buff_templates.lua",
+      "expected": "09fddc8a751e4aaeeb48d67162c9cbda5db7b5d1e5c5389cbf72593147c4ed25",
+      "actual": "09fddc8a751e4aaeeb48d67162c9cbda5db7b5d1e5c5389cbf72593147c4ed25",
+      "matches": true,
+      "first_audit": "BATCH_RANGED_03_INVENTORY_DELTA.json"
+    },
+    {
+      "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/buff/weapon_buff_templates.lua",
+      "expected": "deea6baa9c848def306ebe5ba96a523f3bb2e9cdb7f2fa432a7f8964a059ac0c",
+      "actual": "deea6baa9c848def306ebe5ba96a523f3bb2e9cdb7f2fa432a7f8964a059ac0c",
+      "matches": true,
+      "first_audit": "BATCH_RANGED_03_INVENTORY_DELTA.json"
+    },
+    {
+      "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/damage/damage_profiles/common_damage_profile_templates.lua",
+      "expected": "440c1c6035e9e40f4a9fb5951b2810466ee71457e2c32043037020015038cc45",
+      "actual": "440c1c6035e9e40f4a9fb5951b2810466ee71457e2c32043037020015038cc45",
+      "matches": true,
+      "first_audit": "BATCH_RANGED_03_INVENTORY_DELTA.json"
+    },
+    {
+      "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/reload_templates/heavy_stubber_reload_template.lua",
+      "expected": "cf9a92d526d21db64f7b7c7f31751bfeba47de9e69186eb5aec0171a26eda1fe",
+      "actual": "cf9a92d526d21db64f7b7c7f31751bfeba47de9e69186eb5aec0171a26eda1fe",
+      "matches": true,
+      "first_audit": "BATCH_RANGED_03_INVENTORY_DELTA.json"
+    },
+    {
+      "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/reload_templates/heavy_stubber_twin_linked_reload_template.lua",
+      "expected": "6793aa5e87de195adbcd153225db8af1daeeec303a058a3053bf24a439936827",
+      "actual": "6793aa5e87de195adbcd153225db8af1daeeec303a058a3053bf24a439936827",
+      "matches": true,
+      "first_audit": "BATCH_RANGED_03_INVENTORY_DELTA.json"
+    },
+    {
+      "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/reload_templates/lasgun_elysian_reload_template.lua",
+      "expected": "e2a332db5064dad78cdb7eece5d9f2f224ffe154f5ac21f47cd5e1b9500a7ce9",
+      "actual": "e2a332db5064dad78cdb7eece5d9f2f224ffe154f5ac21f47cd5e1b9500a7ce9",
+      "matches": true,
+      "first_audit": "BATCH_RANGED_03_INVENTORY_DELTA.json"
+    },
+    {
+      "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/reload_templates/lasgun_p2_reload_template.lua",
+      "expected": "17677a2a2a7e9401fee493b7809210b786a4ad8ba86798c7e16886e32ce81001",
+      "actual": "17677a2a2a7e9401fee493b7809210b786a4ad8ba86798c7e16886e32ce81001",
+      "matches": true,
+      "first_audit": "BATCH_RANGED_03_INVENTORY_DELTA.json"
+    },
+    {
+      "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/reload_templates/laspistol_reload_template.lua",
+      "expected": "36c4adc7ed446a6296353fe77fc7f60b5b9c6cdcb558b3b48dc952a2399daa34",
+      "actual": "36c4adc7ed446a6296353fe77fc7f60b5b9c6cdcb558b3b48dc952a2399daa34",
+      "matches": true,
+      "first_audit": "BATCH_RANGED_03_INVENTORY_DELTA.json"
+    },
+    {
+      "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/reload_templates/phosphor_pistol_reload_template.lua",
+      "expected": "cdef3f49c652e69255278086484ba65e0bca73fd81b6be703846a86d713ceb98",
+      "actual": "cdef3f49c652e69255278086484ba65e0bca73fd81b6be703846a86d713ceb98",
+      "matches": true,
+      "first_audit": "BATCH_RANGED_03_INVENTORY_DELTA.json"
+    },
+    {
+      "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/reload_templates/plasma_rifle_reload_template.lua",
+      "expected": "5c76865c4d0581e6b6f9d7ef65a04698bda5c3c0b767e4c06cc89b4871b19998",
+      "actual": "5c76865c4d0581e6b6f9d7ef65a04698bda5c3c0b767e4c06cc89b4871b19998",
+      "matches": true,
+      "first_audit": "BATCH_RANGED_03_INVENTORY_DELTA.json"
+    },
+    {
+      "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/lasguns/lasgun_p2_m3.lua",
+      "expected": "dc679620b56bb38fd1bdba500a4365d8ce5f5375a978dcc1cd35ad2d58a4dcd7",
+      "actual": "dc679620b56bb38fd1bdba500a4365d8ce5f5375a978dcc1cd35ad2d58a4dcd7",
+      "matches": true,
+      "first_audit": "BATCH_RANGED_03_INVENTORY_DELTA.json"
+    },
+    {
+      "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/lasguns/lasgun_p3_m1.lua",
+      "expected": "b2d3197608ac00092adbf67953456ab18f5d3eea272e3aa4e4826e949f15846d",
+      "actual": "b2d3197608ac00092adbf67953456ab18f5d3eea272e3aa4e4826e949f15846d",
+      "matches": true,
+      "first_audit": "BATCH_RANGED_03_INVENTORY_DELTA.json"
+    },
+    {
+      "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/lasguns/lasgun_p3_m2.lua",
+      "expected": "b4431ff49ae099e04ed60464923b78abfb9b668631f418a060a08d9f018f587f",
+      "actual": "b4431ff49ae099e04ed60464923b78abfb9b668631f418a060a08d9f018f587f",
+      "matches": true,
+      "first_audit": "BATCH_RANGED_03_INVENTORY_DELTA.json"
+    },
+    {
+      "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/lasguns/lasgun_p3_m3.lua",
+      "expected": "262d6c76895d0e7a7382ef241e52056e01cb65a1cb06f48bc13cced46049c262",
+      "actual": "262d6c76895d0e7a7382ef241e52056e01cb65a1cb06f48bc13cced46049c262",
+      "matches": true,
+      "first_audit": "BATCH_RANGED_03_INVENTORY_DELTA.json"
+    },
+    {
+      "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/laspistols/laspistol_p1_m1.lua",
+      "expected": "1e2817cdeb0e2a410f6465b6915f1230b4ad3c47e49d00802512b6d3c15fc701",
+      "actual": "1e2817cdeb0e2a410f6465b6915f1230b4ad3c47e49d00802512b6d3c15fc701",
+      "matches": true,
+      "first_audit": "BATCH_RANGED_03_INVENTORY_DELTA.json"
+    },
+    {
+      "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/laspistols/laspistol_p1_m3.lua",
+      "expected": "82739e1acc5a1d095195db1e59a34cffb2bf2b214def71cfc938d2be6abf44c2",
+      "actual": "82739e1acc5a1d095195db1e59a34cffb2bf2b214def71cfc938d2be6abf44c2",
+      "matches": true,
+      "first_audit": "BATCH_RANGED_03_INVENTORY_DELTA.json"
+    },
+    {
+      "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/laspistols/settings_templates/laspistol_damage_profile_templates.lua",
+      "expected": "3e382d8f9d3f547d194e39967c6ab0f876f8fd23b38f6cbec2b38c69f2cdb288",
+      "actual": "3e382d8f9d3f547d194e39967c6ab0f876f8fd23b38f6cbec2b38c69f2cdb288",
+      "matches": true,
+      "first_audit": "BATCH_RANGED_03_INVENTORY_DELTA.json"
+    },
+    {
+      "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/laspistols/settings_templates/laspistol_hitscan_templates.lua",
+      "expected": "4f2dd10ad00d5779ba980f621cc479002b7f7d0f2eee9bff112d0bd75b3353f8",
+      "actual": "4f2dd10ad00d5779ba980f621cc479002b7f7d0f2eee9bff112d0bd75b3353f8",
+      "matches": true,
+      "first_audit": "BATCH_RANGED_03_INVENTORY_DELTA.json"
+    },
+    {
+      "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/ogryn_heavystubbers/ogryn_heavystubber_p1_m1.lua",
+      "expected": "10f83efae8c092df7a1d2349688bb0e0ac540f938dd33c2eea6332e98fa547c3",
+      "actual": "10f83efae8c092df7a1d2349688bb0e0ac540f938dd33c2eea6332e98fa547c3",
+      "matches": true,
+      "first_audit": "BATCH_RANGED_03_INVENTORY_DELTA.json"
+    },
+    {
+      "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/ogryn_heavystubbers/ogryn_heavystubber_p1_m2.lua",
+      "expected": "1706358ed91ed302ece70ace9c01bfb76d5585150908f47f6042f9181a653124",
+      "actual": "1706358ed91ed302ece70ace9c01bfb76d5585150908f47f6042f9181a653124",
+      "matches": true,
+      "first_audit": "BATCH_RANGED_03_INVENTORY_DELTA.json"
+    },
+    {
+      "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/ogryn_heavystubbers/ogryn_heavystubber_p1_m3.lua",
+      "expected": "081780659be43e2bb38d29c1b71e5d4ca46719503c3dcf7d3f84e737ea4d4f40",
+      "actual": "081780659be43e2bb38d29c1b71e5d4ca46719503c3dcf7d3f84e737ea4d4f40",
+      "matches": true,
+      "first_audit": "BATCH_RANGED_03_INVENTORY_DELTA.json"
+    },
+    {
+      "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/ogryn_heavystubbers/ogryn_heavystubber_p2_m1.lua",
+      "expected": "2d04af1bf5f18e73ce75874890e9fafa5e2fa349529436a02f2d38d0a5682aee",
+      "actual": "2d04af1bf5f18e73ce75874890e9fafa5e2fa349529436a02f2d38d0a5682aee",
+      "matches": true,
+      "first_audit": "BATCH_RANGED_03_INVENTORY_DELTA.json"
+    },
+    {
+      "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/ogryn_heavystubbers/ogryn_heavystubber_p2_m2.lua",
+      "expected": "1e6dd9b942fd2ceb078e8f64165b112d54820f3268a0e8971b4f8a146c01f66a",
+      "actual": "1e6dd9b942fd2ceb078e8f64165b112d54820f3268a0e8971b4f8a146c01f66a",
+      "matches": true,
+      "first_audit": "BATCH_RANGED_03_INVENTORY_DELTA.json"
+    },
+    {
+      "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/ogryn_heavystubbers/ogryn_heavystubber_p2_m3.lua",
+      "expected": "6f7a6f47159d837abec44822dcb1db3269033f45758a3f882cd90719821a0059",
+      "actual": "6f7a6f47159d837abec44822dcb1db3269033f45758a3f882cd90719821a0059",
+      "matches": true,
+      "first_audit": "BATCH_RANGED_03_INVENTORY_DELTA.json"
+    },
+    {
+      "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/ogryn_heavystubbers/settings_templates/ogryn_heavystubber_damage_profile_templates.lua",
+      "expected": "3567df0f36a51bda7b5cd8fea4976921e85537c1317486c6b011b4c32dc25ef4",
+      "actual": "3567df0f36a51bda7b5cd8fea4976921e85537c1317486c6b011b4c32dc25ef4",
+      "matches": true,
+      "first_audit": "BATCH_RANGED_03_INVENTORY_DELTA.json"
+    },
+    {
+      "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/ogryn_heavystubbers/settings_templates/ogryn_heavystubber_hitscan_templates.lua",
+      "expected": "2e37c5b6fb4f4c365b0b2fc539ff39f2b81d52a346a15050f60eeee62c58a92e",
+      "actual": "2e37c5b6fb4f4c365b0b2fc539ff39f2b81d52a346a15050f60eeee62c58a92e",
+      "matches": true,
+      "first_audit": "BATCH_RANGED_03_INVENTORY_DELTA.json"
+    },
+    {
+      "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/phosphor_pistol/phosphor_pistol_p1_m1.lua",
+      "expected": "70d33521299893b14e309e81634b5f0b4e1cbc8b79e9231d4e00015ea2243fca",
+      "actual": "70d33521299893b14e309e81634b5f0b4e1cbc8b79e9231d4e00015ea2243fca",
+      "matches": true,
+      "first_audit": "BATCH_RANGED_03_INVENTORY_DELTA.json"
+    },
+    {
+      "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/phosphor_pistol/settings_templates/phosphor_pistol_damage_profile_templates.lua",
+      "expected": "74c555453d5b83eea3764924bfe58e67224d34916aa5345ce354b80977700902",
+      "actual": "74c555453d5b83eea3764924bfe58e67224d34916aa5345ce354b80977700902",
+      "matches": true,
+      "first_audit": "BATCH_RANGED_03_INVENTORY_DELTA.json"
+    },
+    {
+      "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/phosphor_pistol/settings_templates/phosphor_pistol_explosion_templates.lua",
+      "expected": "c8a8f9ba41e8a964dc3ecb31122a3757265f83df9ebb4d3e5c7a1ca53de03522",
+      "actual": "c8a8f9ba41e8a964dc3ecb31122a3757265f83df9ebb4d3e5c7a1ca53de03522",
+      "matches": true,
+      "first_audit": "BATCH_RANGED_03_INVENTORY_DELTA.json"
+    },
+    {
+      "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/phosphor_pistol/settings_templates/phosphor_pistol_hitscan_templates.lua",
+      "expected": "1826809e3802acd7c43f563cfef432d2224668e16c8ee92db95d7e5c4eed7fd7",
+      "actual": "1826809e3802acd7c43f563cfef432d2224668e16c8ee92db95d7e5c4eed7fd7",
+      "matches": true,
+      "first_audit": "BATCH_RANGED_03_INVENTORY_DELTA.json"
+    },
+    {
+      "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/plasma_rifles/plasmagun_p1_m1.lua",
+      "expected": "9c6228f38456f515a5e39870379813c82f4686e461d52dc09cc02d349a44a918",
+      "actual": "9c6228f38456f515a5e39870379813c82f4686e461d52dc09cc02d349a44a918",
+      "matches": true,
+      "first_audit": "BATCH_RANGED_03_INVENTORY_DELTA.json"
+    },
+    {
+      "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/plasma_rifles/plasmagun_p1_m2.lua",
+      "expected": "029f3de1872b7f927bf1ec39d6763de1e17cee79c3f1ccf881ef1d5b71707579",
+      "actual": "029f3de1872b7f927bf1ec39d6763de1e17cee79c3f1ccf881ef1d5b71707579",
+      "matches": true,
+      "first_audit": "BATCH_RANGED_03_INVENTORY_DELTA.json"
+    },
+    {
+      "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/plasma_rifles/settings_templates/plasma_rifle_damage_profile_templates.lua",
+      "expected": "a0a5c00eb949c98a397d1d1b9ff120b2033c017b4bc89db3d8de8d9087dd2eb6",
+      "actual": "a0a5c00eb949c98a397d1d1b9ff120b2033c017b4bc89db3d8de8d9087dd2eb6",
+      "matches": true,
+      "first_audit": "BATCH_RANGED_03_INVENTORY_DELTA.json"
+    },
+    {
+      "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/plasma_rifles/settings_templates/plasma_rifle_explosion_templates.lua",
+      "expected": "2a8d146ab6339fd4bbbc05beb7deaeaf0b3bc8cfbade5cefff92f119c5d81093",
+      "actual": "2a8d146ab6339fd4bbbc05beb7deaeaf0b3bc8cfbade5cefff92f119c5d81093",
+      "matches": true,
+      "first_audit": "BATCH_RANGED_03_INVENTORY_DELTA.json"
+    },
+    {
+      "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/plasma_rifles/settings_templates/plasma_rifle_hitscan_templates.lua",
+      "expected": "4249be69ca295805acac0ffd85c6578d349aff5bf70ee77a6fd91266f04b3741",
+      "actual": "4249be69ca295805acac0ffd85c6578d349aff5bf70ee77a6fd91266f04b3741",
+      "matches": true,
+      "first_audit": "BATCH_RANGED_03_INVENTORY_DELTA.json"
+    },
+    {
+      "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/thumpers/settings_templates/thumper_damage_profile_templates.lua",
+      "expected": "0ac420da1792bf038e2ea4656f740398b111962a9accca2a6c9cf09face6a92d",
+      "actual": "0ac420da1792bf038e2ea4656f740398b111962a9accca2a6c9cf09face6a92d",
+      "matches": true,
+      "first_audit": "BATCH_RANGED_03_INVENTORY_DELTA.json"
+    },
+    {
+      "path": "native_source/Darktide-Source-Code-1.13.4/scripts/utilities/overheat.lua",
+      "expected": "d1ae9bcc7a948ee5d8806ad4bda638554378feaec0605011c8c22cbcb921d418",
+      "actual": "d1ae9bcc7a948ee5d8806ad4bda638554378feaec0605011c8c22cbcb921d418",
+      "matches": true,
+      "first_audit": "BATCH_RANGED_03_INVENTORY_DELTA.json"
+    },
+    {
+      "path": "native_source/Darktide-Source-Code-1.13.4/scripts/utilities/shared_overheat_and_warp_charge_functions.lua",
+      "expected": "01abab597c8c6d088757d6650037259e9494c3a539337793b9825e6a63644fc6",
+      "actual": "01abab597c8c6d088757d6650037259e9494c3a539337793b9825e6a63644fc6",
+      "matches": true,
+      "first_audit": "BATCH_RANGED_03_INVENTORY_DELTA.json"
+    },
+    {
+      "path": "validation/CURRENT_SCOPE_143.json",
+      "expected": "aa0984738d06b9d42c4c5b682bb12f0d313ee440a8823f912987339a1fd92515",
+      "actual": "aa0984738d06b9d42c4c5b682bb12f0d313ee440a8823f912987339a1fd92515",
+      "matches": true,
+      "first_audit": "BATCH_RANGED_03_INVENTORY_DELTA.json"
+    },
+    {
+      "path": "validation/final_acceptance18.py",
+      "expected": "6f6021bc476880759cdaa65cd2bf050755447d5e2a4be77ca6b52b6fe1e40c13",
+      "actual": "6f6021bc476880759cdaa65cd2bf050755447d5e2a4be77ca6b52b6fe1e40c13",
+      "matches": true,
+      "first_audit": "BATCH_RANGED_03_INVENTORY_DELTA.json"
+    },
+    {
+      "path": "validation/harness/test_production143.lua",
+      "expected": "e9a7c55ebe62b14f82a532478a8a27a048cfd034bb579112776a9bac80f1a0fe",
+      "actual": "e9a7c55ebe62b14f82a532478a8a27a048cfd034bb579112776a9bac80f1a0fe",
+      "matches": true,
+      "first_audit": "BATCH_RANGED_03_INVENTORY_DELTA.json"
+    },
+    {
+      "path": "install/mods/SmartAiming/scripts/mods/SmartAiming/SmartProjectileIntercept.lua",
+      "expected": "7f8d901a1730df4eca1b24a010429f3559d2befb2f209a5b7572ee6b1e5f6daa",
+      "actual": "7f8d901a1730df4eca1b24a010429f3559d2befb2f209a5b7572ee6b1e5f6daa",
+      "matches": true,
+      "first_audit": "BATCH_RANGED_04_IMPLEMENTATION_UNITS.json"
+    },
+    {
+      "path": "install/mods/SmartAiming/scripts/mods/SmartAiming/SmartShotgunValue.lua",
+      "expected": "3c912c46b9c96c424eec499084489ed400bb4f5de415ab8393e0d1cf10bb0e2e",
+      "actual": "3c912c46b9c96c424eec499084489ed400bb4f5de415ab8393e0d1cf10bb0e2e",
+      "matches": true,
+      "first_audit": "BATCH_RANGED_04_IMPLEMENTATION_UNITS.json"
+    },
+    {
+      "path": "install/mods/SmartCombatCore/scripts/mods/SmartCombatCore/SmartCombatInputAndLifecycle_03.lua",
+      "expected": "068d5f86ef31893e4360e228e8cf40d9e6f9351014c499c1bb08bfb72dcb0586",
+      "actual": "068d5f86ef31893e4360e228e8cf40d9e6f9351014c499c1bb08bfb72dcb0586",
+      "matches": true,
+      "first_audit": "BATCH_RANGED_04_IMPLEMENTATION_UNITS.json"
+    },
+    {
+      "path": "install/mods/SmartCombatCore/scripts/mods/SmartCombatCore/SmartCombatInputArbitration.lua",
+      "expected": "3cab88a24e7c3749f6405fde645500c0ef33f30a96a5ce60a3cae66b4cb24a07",
+      "actual": "3cab88a24e7c3749f6405fde645500c0ef33f30a96a5ce60a3cae66b4cb24a07",
+      "matches": true,
+      "first_audit": "BATCH_RANGED_04_IMPLEMENTATION_UNITS.json"
+    },
+    {
+      "path": "install/mods/SmartCombatCore/scripts/mods/SmartCombatCore/SmartDamageEvidence44.lua",
+      "expected": "02e5bbaacba4d91aef2e7c35a47eb3dbd671511cdbed64c740afc4f45909ed82",
+      "actual": "02e5bbaacba4d91aef2e7c35a47eb3dbd671511cdbed64c740afc4f45909ed82",
+      "matches": true,
+      "first_audit": "BATCH_RANGED_04_IMPLEMENTATION_UNITS.json"
+    },
+    {
+      "path": "install/mods/SmartMelee/scripts/mods/SmartMelee/SmartMeleeRangedUtility.lua",
+      "expected": "b20b34e7b2a028a8993f089fbc6027eadc69fbf4b581909050fb9860aa654e5b",
+      "actual": "b20b34e7b2a028a8993f089fbc6027eadc69fbf4b581909050fb9860aa654e5b",
+      "matches": true,
+      "first_audit": "BATCH_RANGED_04_IMPLEMENTATION_UNITS.json"
+    },
+    {
+      "path": "native_source/Darktide-Source-Code-1.13.4/scripts/extension_systems/weapon/actions/action_ranged_load_special.lua",
+      "expected": "245c800d2c19fb20061c3bc0ca82aba3d0e978f5774588430bf09a178b459e06",
+      "actual": "245c800d2c19fb20061c3bc0ca82aba3d0e978f5774588430bf09a178b459e06",
+      "matches": true,
+      "first_audit": "BATCH_RANGED_04_IMPLEMENTATION_UNITS.json"
+    },
+    {
+      "path": "native_source/Darktide-Source-Code-1.13.4/scripts/extension_systems/weapon/actions/action_shoot_pellets.lua",
+      "expected": "73abc81d40689abd6941dbc94371e1a7d0ec683ecb92821e97dccb5c15d4a272",
+      "actual": "73abc81d40689abd6941dbc94371e1a7d0ec683ecb92821e97dccb5c15d4a272",
+      "matches": true,
+      "first_audit": "BATCH_RANGED_04_IMPLEMENTATION_UNITS.json"
+    },
+    {
+      "path": "native_source/Darktide-Source-Code-1.13.4/scripts/extension_systems/weapon/actions/action_toggle_weapon_special.lua",
+      "expected": "636b1fd76f3d6ee979a71f9eef97027306add526942f1cfc562d48fb31c36258",
+      "actual": "636b1fd76f3d6ee979a71f9eef97027306add526942f1cfc562d48fb31c36258",
+      "matches": true,
+      "first_audit": "BATCH_RANGED_04_IMPLEMENTATION_UNITS.json"
+    },
+    {
+      "path": "native_source/Darktide-Source-Code-1.13.4/scripts/extension_systems/weapon/special_classes/weapon_special_activate_toggle.lua",
+      "expected": "e792eac9d82ce406b00732d8827f5176f2258f6dcca4859e19bbc1f62784b1d5",
+      "actual": "e792eac9d82ce406b00732d8827f5176f2258f6dcca4859e19bbc1f62784b1d5",
+      "matches": true,
+      "first_audit": "BATCH_RANGED_04_IMPLEMENTATION_UNITS.json"
+    },
+    {
+      "path": "native_source/Darktide-Source-Code-1.13.4/scripts/extension_systems/weapon/special_classes/weapon_special_fake_separate_ammo_pool.lua",
+      "expected": "d43975b0d57512e0c9ad620515c00e3f4940794180e1ff38cf6f97a98b6c1fe9",
+      "actual": "d43975b0d57512e0c9ad620515c00e3f4940794180e1ff38cf6f97a98b6c1fe9",
+      "matches": true,
+      "first_audit": "BATCH_RANGED_04_IMPLEMENTATION_UNITS.json"
+    },
+    {
+      "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/archetype/archetypes/broker_archetype.lua",
+      "expected": "d644c0f955454fc051c95baed793efdcc8f4ea0e98a2acf5feda2fde95d559ab",
+      "actual": "d644c0f955454fc051c95baed793efdcc8f4ea0e98a2acf5feda2fde95d559ab",
+      "matches": true,
+      "first_audit": "BATCH_RANGED_04_IMPLEMENTATION_UNITS.json"
+    },
+    {
+      "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/buff/broker_buff_utils.lua",
+      "expected": "5438e9a6775cdac58d4dda139cbfc005da62abf1d2b72946a0266883c55019b8",
+      "actual": "5438e9a6775cdac58d4dda139cbfc005da62abf1d2b72946a0266883c55019b8",
+      "matches": true,
+      "first_audit": "BATCH_RANGED_04_IMPLEMENTATION_UNITS.json"
+    },
+    {
+      "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/damage/explosion_templates/player_weapon_explosion_templates.lua",
+      "expected": "ade0e020760627e72d833ad1dd0c9ff4ff19354f212101e11da9a57779dd2fbf",
+      "actual": "ade0e020760627e72d833ad1dd0c9ff4ff19354f212101e11da9a57779dd2fbf",
+      "matches": true,
+      "first_audit": "BATCH_RANGED_04_IMPLEMENTATION_UNITS.json"
+    },
+    {
+      "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_action_handler_data.lua",
+      "expected": "a234d85fcd0810b64a6ebfac6d8097c7d7e0f806aa1641aaf42008417884cf03",
+      "actual": "a234d85fcd0810b64a6ebfac6d8097c7d7e0f806aa1641aaf42008417884cf03",
+      "matches": true,
+      "first_audit": "BATCH_RANGED_04_IMPLEMENTATION_UNITS.json"
+    },
+    {
+      "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/needlepistols/needlepistol_p1_m1.lua",
+      "expected": "3dd8828378aeab56578632358e911851b84a3c65ece04d63cf3a11c57e21b53f",
+      "actual": "3dd8828378aeab56578632358e911851b84a3c65ece04d63cf3a11c57e21b53f",
+      "matches": true,
+      "first_audit": "BATCH_RANGED_04_IMPLEMENTATION_UNITS.json"
+    },
+    {
+      "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/needlepistols/needlepistol_p1_m2.lua",
+      "expected": "60fed53b25d0cdb3e4b47ef16a9a332f998cac57e000f317512e0933fecdced7",
+      "actual": "60fed53b25d0cdb3e4b47ef16a9a332f998cac57e000f317512e0933fecdced7",
+      "matches": true,
+      "first_audit": "BATCH_RANGED_04_IMPLEMENTATION_UNITS.json"
+    },
+    {
+      "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/needlepistols/needlepistol_p1_m3.lua",
+      "expected": "159ad09c85a82e820bea04135ca9537ac81df7782f72df604e539c8866399deb",
+      "actual": "159ad09c85a82e820bea04135ca9537ac81df7782f72df604e539c8866399deb",
+      "matches": true,
+      "first_audit": "BATCH_RANGED_04_IMPLEMENTATION_UNITS.json"
+    },
+    {
+      "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/needlepistols/settings_templates/needlepistol_damage_profile_templates.lua",
+      "expected": "49668016cb89bc8874b115ba8e6ce995e61df1c14bfbd867c137eb1968942adb",
+      "actual": "49668016cb89bc8874b115ba8e6ce995e61df1c14bfbd867c137eb1968942adb",
+      "matches": true,
+      "first_audit": "BATCH_RANGED_04_IMPLEMENTATION_UNITS.json"
+    },
+    {
+      "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/needlepistols/settings_templates/needlepistol_hitscan_templates.lua",
+      "expected": "7d595dea539b398227b3cf861af867f09a666c5303b39eda70c91ff53bbe4e01",
+      "actual": "7d595dea539b398227b3cf861af867f09a666c5303b39eda70c91ff53bbe4e01",
+      "matches": true,
+      "first_audit": "BATCH_RANGED_04_IMPLEMENTATION_UNITS.json"
+    },
+    {
+      "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/ripperguns/ogryn_rippergun_p1_m1.lua",
+      "expected": "a85098f8a2296a6dd70e3daa523ef9bd4d79c191a9d6d76bd877476b2b2d1c08",
+      "actual": "a85098f8a2296a6dd70e3daa523ef9bd4d79c191a9d6d76bd877476b2b2d1c08",
+      "matches": true,
+      "first_audit": "BATCH_RANGED_04_IMPLEMENTATION_UNITS.json"
+    },
+    {
+      "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/ripperguns/ogryn_rippergun_p1_m2.lua",
+      "expected": "c7f689fd745ddc765d0bdb8bd6cee18714c92672367aedaa1ff6defa6aba3d19",
+      "actual": "c7f689fd745ddc765d0bdb8bd6cee18714c92672367aedaa1ff6defa6aba3d19",
+      "matches": true,
+      "first_audit": "BATCH_RANGED_04_IMPLEMENTATION_UNITS.json"
+    },
+    {
+      "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/ripperguns/ogryn_rippergun_p1_m3.lua",
+      "expected": "8f0e226f613a49ea400f06c3b61103da9f87a2bb666eb7c00d16b4158a27cb2b",
+      "actual": "8f0e226f613a49ea400f06c3b61103da9f87a2bb666eb7c00d16b4158a27cb2b",
+      "matches": true,
+      "first_audit": "BATCH_RANGED_04_IMPLEMENTATION_UNITS.json"
+    },
+    {
+      "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/ripperguns/settings_templates/rippergun_damage_profile_templates.lua",
+      "expected": "bcc17eecda909dec2476e365a65dfa32ad803cfa6be98623b5d5d28857ebc336",
+      "actual": "bcc17eecda909dec2476e365a65dfa32ad803cfa6be98623b5d5d28857ebc336",
+      "matches": true,
+      "first_audit": "BATCH_RANGED_04_IMPLEMENTATION_UNITS.json"
+    },
+    {
+      "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/ripperguns/settings_templates/rippergun_shotshell_templates.lua",
+      "expected": "8559f9aeedb3da1e2feb0943dd711af3de0606580f1ba83602ed85a0fca1dc17",
+      "actual": "8559f9aeedb3da1e2feb0943dd711af3de0606580f1ba83602ed85a0fca1dc17",
+      "matches": true,
+      "first_audit": "BATCH_RANGED_04_IMPLEMENTATION_UNITS.json"
+    },
+    {
+      "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/shotguns/settings_templates/shotgun_shotshell_templates.lua",
+      "expected": "0c33f9a1c4b29ff9b03519674cb0c935f3ab588fe894c2cfe8650f3f204f91a5",
+      "actual": "0c33f9a1c4b29ff9b03519674cb0c935f3ab588fe894c2cfe8650f3f204f91a5",
+      "matches": true,
+      "first_audit": "BATCH_RANGED_04_IMPLEMENTATION_UNITS.json"
+    },
+    {
+      "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/shotguns/shotgun_p1_m1.lua",
+      "expected": "f1921a3f13b4a8f23252bc93152962b3375ad901b5722da227b39cd544eb7fbd",
+      "actual": "f1921a3f13b4a8f23252bc93152962b3375ad901b5722da227b39cd544eb7fbd",
+      "matches": true,
+      "first_audit": "BATCH_RANGED_04_IMPLEMENTATION_UNITS.json"
+    },
+    {
+      "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/shotguns/shotgun_p1_m2.lua",
+      "expected": "3f3fada7465653f51479609eecbb8da8d9aff647f213d0b7e934b745ae9ddc0c",
+      "actual": "3f3fada7465653f51479609eecbb8da8d9aff647f213d0b7e934b745ae9ddc0c",
+      "matches": true,
+      "first_audit": "BATCH_RANGED_04_IMPLEMENTATION_UNITS.json"
+    },
+    {
+      "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/shotguns/shotgun_p1_m3.lua",
+      "expected": "4a51298e21714d6839659568870411d6abe4e0aab05bbe83665e85b010203a74",
+      "actual": "4a51298e21714d6839659568870411d6abe4e0aab05bbe83665e85b010203a74",
+      "matches": true,
+      "first_audit": "BATCH_RANGED_04_IMPLEMENTATION_UNITS.json"
+    },
+    {
+      "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/shotguns/shotgun_p2_m1.lua",
+      "expected": "8baf2833ae97792296f41f3892d3d2e9a82e66a4da17f0c524e9e4a03580ffb1",
+      "actual": "8baf2833ae97792296f41f3892d3d2e9a82e66a4da17f0c524e9e4a03580ffb1",
+      "matches": true,
+      "first_audit": "BATCH_RANGED_04_IMPLEMENTATION_UNITS.json"
+    },
+    {
+      "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/shotguns/shotgun_p2_m3.lua",
+      "expected": "aeeffdd406445b3cd9e24fb3660a4159a032e568bd105711393e0027202261e8",
+      "actual": "aeeffdd406445b3cd9e24fb3660a4159a032e568bd105711393e0027202261e8",
+      "matches": true,
+      "first_audit": "BATCH_RANGED_04_IMPLEMENTATION_UNITS.json"
+    },
+    {
+      "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/shotguns/shotgun_p3_m1.lua",
+      "expected": "a95ad93c6f9c8f30e2a13692491264bbe83ad98dbac9a3aac9cc1e0b1324e5ea",
+      "actual": "a95ad93c6f9c8f30e2a13692491264bbe83ad98dbac9a3aac9cc1e0b1324e5ea",
+      "matches": true,
+      "first_audit": "BATCH_RANGED_04_IMPLEMENTATION_UNITS.json"
+    },
+    {
+      "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/shotguns/shotgun_p4_m1.lua",
+      "expected": "0cd71f222f98148e12e1cac2146d331ccab0e680a895c97b852670bcb50103cc",
+      "actual": "0cd71f222f98148e12e1cac2146d331ccab0e680a895c97b852670bcb50103cc",
+      "matches": true,
+      "first_audit": "BATCH_RANGED_04_IMPLEMENTATION_UNITS.json"
+    },
+    {
+      "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/shotguns/shotgun_p4_m2.lua",
+      "expected": "2ca4d236cf2b4e9ba0da2303fdb48314254f02355f461424d1dda8969e7f8376",
+      "actual": "2ca4d236cf2b4e9ba0da2303fdb48314254f02355f461424d1dda8969e7f8376",
+      "matches": true,
+      "first_audit": "BATCH_RANGED_04_IMPLEMENTATION_UNITS.json"
+    },
+    {
+      "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/shotpistol_shield/shotpistol_shield_p1_m1.lua",
+      "expected": "63f49900cbc2b8cb9ae0141d7ad389bb9375e0222909b9afbd50f1a52bbfbdb0",
+      "actual": "63f49900cbc2b8cb9ae0141d7ad389bb9375e0222909b9afbd50f1a52bbfbdb0",
+      "matches": true,
+      "first_audit": "BATCH_RANGED_04_IMPLEMENTATION_UNITS.json"
+    },
+    {
+      "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/stub_pistols/settings_templates/stub_pistol_damage_profile_templates.lua",
+      "expected": "ad387ead2ea2e97c2d5e433b532ab159ec3df59ee2f2f986eecbf5fe64e3db02",
+      "actual": "ad387ead2ea2e97c2d5e433b532ab159ec3df59ee2f2f986eecbf5fe64e3db02",
+      "matches": true,
+      "first_audit": "BATCH_RANGED_04_IMPLEMENTATION_UNITS.json"
+    },
+    {
+      "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/stub_pistols/settings_templates/stub_pistol_hitscan_templates.lua",
+      "expected": "c4a162b26349f898f93a3627ea10e7e7070ea0265c6e81a6faec26642c07d977",
+      "actual": "c4a162b26349f898f93a3627ea10e7e7070ea0265c6e81a6faec26642c07d977",
+      "matches": true,
+      "first_audit": "BATCH_RANGED_04_IMPLEMENTATION_UNITS.json"
+    },
+    {
+      "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/stub_pistols/stubrevolver_p1_m1.lua",
+      "expected": "830752907c452b87bb1d9d51bfb9da63648d9dc813deebc1d21841f62d160f72",
+      "actual": "830752907c452b87bb1d9d51bfb9da63648d9dc813deebc1d21841f62d160f72",
+      "matches": true,
+      "first_audit": "BATCH_RANGED_04_IMPLEMENTATION_UNITS.json"
+    },
+    {
+      "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/stub_pistols/stubrevolver_p1_m2.lua",
+      "expected": "61c3bd9320d4084833150e4cb84828d05e4e92dbd768d32011c74e3857ad1c79",
+      "actual": "61c3bd9320d4084833150e4cb84828d05e4e92dbd768d32011c74e3857ad1c79",
+      "matches": true,
+      "first_audit": "BATCH_RANGED_04_IMPLEMENTATION_UNITS.json"
+    },
+    {
+      "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/thumpers/ogryn_thumper_p1_m1.lua",
+      "expected": "f2f058e81ab3a54571036018ba850fdc36bfc6987b5c12a592f14d18d1b376b5",
+      "actual": "f2f058e81ab3a54571036018ba850fdc36bfc6987b5c12a592f14d18d1b376b5",
+      "matches": true,
+      "first_audit": "BATCH_RANGED_04_IMPLEMENTATION_UNITS.json"
+    },
+    {
+      "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/thumpers/ogryn_thumper_p1_m2.lua",
+      "expected": "a5f9e344f635ed6c4dcc2e80f3910092dedc5a64e378ee4dcfc405b603ff9139",
+      "actual": "a5f9e344f635ed6c4dcc2e80f3910092dedc5a64e378ee4dcfc405b603ff9139",
+      "matches": true,
+      "first_audit": "BATCH_RANGED_04_IMPLEMENTATION_UNITS.json"
+    },
+    {
+      "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/thumpers/ogryn_thumper_p1_m3.lua",
+      "expected": "75cd7f7b0afc9d4b30c49365a4cb440dd3674d78eeb1d4979133d7393837e0d6",
+      "actual": "75cd7f7b0afc9d4b30c49365a4cb440dd3674d78eeb1d4979133d7393837e0d6",
+      "matches": true,
+      "first_audit": "BATCH_RANGED_04_IMPLEMENTATION_UNITS.json"
+    },
+    {
+      "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/thumpers/settings_templates/thumper_hitscan_templates.lua",
+      "expected": "f90c33574697a26ede0e44a6cf96de52afc23cf2708627cad2c71c51cd7402fe",
+      "actual": "f90c33574697a26ede0e44a6cf96de52afc23cf2708627cad2c71c51cd7402fe",
+      "matches": true,
+      "first_audit": "BATCH_RANGED_04_IMPLEMENTATION_UNITS.json"
+    },
+    {
+      "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/thumpers/settings_templates/thumper_shotshell_templates.lua",
+      "expected": "8686f2e49a96ebbda7e57ddbe100c230ba56668cb0e57ee35b7d4d7b0f5275d7",
+      "actual": "8686f2e49a96ebbda7e57ddbe100c230ba56668cb0e57ee35b7d4d7b0f5275d7",
+      "matches": true,
+      "first_audit": "BATCH_RANGED_04_IMPLEMENTATION_UNITS.json"
+    },
+    {
+      "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/projectile/player_projectile_templates.lua",
+      "expected": "b79be7cae9786c4abc986da835519b7ddd6e3b3ba717725c73e9b0f525b75f7b",
+      "actual": "b79be7cae9786c4abc986da835519b7ddd6e3b3ba717725c73e9b0f525b75f7b",
+      "matches": true,
+      "first_audit": "BATCH_RANGED_04_IMPLEMENTATION_UNITS.json"
+    },
+    {
+      "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/projectile/shotshell_templates.lua",
+      "expected": "57b4d0a72d2a6e4993b467eaa408ff467a8d25ff94535af76cd0a583c88467a8",
+      "actual": "57b4d0a72d2a6e4993b467eaa408ff467a8d25ff94535af76cd0a583c88467a8",
+      "matches": true,
+      "first_audit": "BATCH_RANGED_04_IMPLEMENTATION_UNITS.json"
+    },
+    {
+      "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/sound/player_character_sound_event_aliases.lua",
+      "expected": "4993054913b51be3b3c51c30f00f5bdc940bb43f346835f3f67b9954e1f1c00f",
+      "actual": "4993054913b51be3b3c51c30f00f5bdc940bb43f346835f3f67b9954e1f1c00f",
+      "matches": true,
+      "first_audit": "BATCH_RANGED_04_IMPLEMENTATION_UNITS.json"
+    },
+    {
+      "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/ui/ui_weapon_pattern_settings.lua",
+      "expected": "fa2c9819c5e30a130e15ae13bd5d3f8c4bcd682c62778687432fd245b0e5cc97",
+      "actual": "fa2c9819c5e30a130e15ae13bd5d3f8c4bcd682c62778687432fd245b0e5cc97",
+      "matches": true,
+      "first_audit": "BATCH_RANGED_04_IMPLEMENTATION_UNITS.json"
+    },
+    {
+      "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/weapon_unlock/weapon_unlock_settings_broker.lua",
+      "expected": "bf06dd7a379111d29a04fd02769a77eb6debf9a604f6f639daa57e9f48dce7d4",
+      "actual": "bf06dd7a379111d29a04fd02769a77eb6debf9a604f6f639daa57e9f48dce7d4",
+      "matches": true,
+      "first_audit": "BATCH_RANGED_04_IMPLEMENTATION_UNITS.json"
+    },
+    {
+      "path": "native_source/Darktide-Source-Code-1.13.4/scripts/extension_systems/ability/player_unit_ability_extension.lua",
+      "expected": "b8e6b79cab0165579754770781167ff8cf360965e2aabc12e6447bfca14fb7ff",
+      "actual": "b8e6b79cab0165579754770781167ff8cf360965e2aabc12e6447bfca14fb7ff",
+      "matches": true,
+      "first_audit": "BATCH_FG_01_IMPLEMENTATION_UNITS.json"
+    },
+    {
+      "path": "native_source/Darktide-Source-Code-1.13.4/scripts/extension_systems/weapon/actions/action_ability_base.lua",
+      "expected": "c3845388c71193691f85700d8b59046123991e199845f8b667c88b13deeca43c",
+      "actual": "c3845388c71193691f85700d8b59046123991e199845f8b667c88b13deeca43c",
+      "matches": true,
+      "first_audit": "BATCH_FG_01_IMPLEMENTATION_UNITS.json"
+    },
+    {
+      "path": "native_source/Darktide-Source-Code-1.13.4/scripts/extension_systems/buff/buff_extension_base.lua",
+      "expected": "28fd555e2f925f7e0c40094aaa35833ce62a89464cd3c8364eaf170afae2f97f",
+      "actual": "28fd555e2f925f7e0c40094aaa35833ce62a89464cd3c8364eaf170afae2f97f",
+      "matches": true,
+      "first_audit": "BATCH_FG_01_IMPLEMENTATION_UNITS.json"
+    },
+    {
+      "path": "native_source/Darktide-Source-Code-1.13.4/scripts/extension_systems/buff/buffs/buff.lua",
+      "expected": "82be01da1a30fadc245375bf7ef422824d4a57ad4c0b44c0820f89458e646ee3",
+      "actual": "82be01da1a30fadc245375bf7ef422824d4a57ad4c0b44c0820f89458e646ee3",
+      "matches": true,
+      "first_audit": "BATCH_FG_01_IMPLEMENTATION_UNITS.json"
+    },
+    {
+      "path": "native_source/Darktide-Source-Code-1.13.4/scripts/extension_systems/ability/actions/action_stance_change.lua",
+      "expected": "007fca60af8784d56d583a648d585ec0a316ee57b224618b85ba0a295c3f7142",
+      "actual": "007fca60af8784d56d583a648d585ec0a316ee57b224618b85ba0a295c3f7142",
+      "matches": true,
+      "first_audit": "BATCH_FG_01_IMPLEMENTATION_UNITS.json"
+    },
+    {
+      "path": "install/mods/SmartAbilities/scripts/mods/SmartAbilities/SmartAbilitiesInputRuntime.lua",
+      "expected": "3a882031e58bd686031c09ce10437334d78a98e9a1cfd6068e89ad426052ba56",
+      "actual": "3a882031e58bd686031c09ce10437334d78a98e9a1cfd6068e89ad426052ba56",
+      "matches": true,
+      "first_audit": "BATCH_FG_01_IMPLEMENTATION_UNITS.json"
+    },
+    {
+      "path": "install/mods/SmartAbilities/scripts/mods/SmartAbilities/SmartAbilitiesResource.lua",
+      "expected": "8912299c153efbe517b19f125c6cf12da3812aca86f6cd779428d5d519b3688a",
+      "actual": "8912299c153efbe517b19f125c6cf12da3812aca86f6cd779428d5d519b3688a",
+      "matches": true,
+      "first_audit": "BATCH_FG_01_IMPLEMENTATION_UNITS.json"
+    },
+    {
+      "path": "install/mods/SmartAbilities/scripts/mods/SmartAbilities/SmartAbilitiesEffect.lua",
+      "expected": "78d52036456a2c7dc7b12179e6d9c1ddbff75d863f89511e46d9f63aa9f8c877",
+      "actual": "78d52036456a2c7dc7b12179e6d9c1ddbff75d863f89511e46d9f63aa9f8c877",
+      "matches": true,
+      "first_audit": "BATCH_FG_01_IMPLEMENTATION_UNITS.json"
+    },
+    {
+      "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/ability/player_abilities/abilities/cryptic_abilities.lua",
+      "expected": "2b51e2ddc3ac59765ac4644387bf91c90d08fe176e09e1a2674dcba9065033c4",
+      "actual": "2b51e2ddc3ac59765ac4644387bf91c90d08fe176e09e1a2674dcba9065033c4",
+      "matches": true,
+      "first_audit": "BATCH_FG_01_IMPLEMENTATION_UNITS.json"
+    },
+    {
+      "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/ability/archetype_talents/talents/cryptic_talents.lua",
+      "expected": "ab6f14ac95f75237d4cccf6dfd1ff0ee5b99dac73567202a09a81972a4338be8",
+      "actual": "ab6f14ac95f75237d4cccf6dfd1ff0ee5b99dac73567202a09a81972a4338be8",
+      "matches": true,
+      "first_audit": "BATCH_FG_01_IMPLEMENTATION_UNITS.json"
+    },
+    {
+      "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/ability/ability_templates/cryptic_force_field.lua",
+      "expected": "fffe1d5219d5ab52f3cacf2ee44416b3cc6a8f72137810d2ada96dc058753cc0",
+      "actual": "fffe1d5219d5ab52f3cacf2ee44416b3cc6a8f72137810d2ada96dc058753cc0",
+      "matches": true,
+      "first_audit": "BATCH_FG_01_IMPLEMENTATION_UNITS.json"
+    },
+    {
+      "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/talent/talent_settings_cryptic.lua",
+      "expected": "231fce8f6e310b55b0961f2d94738a9be931e25f79b184a85099867b74ab460b",
+      "actual": "231fce8f6e310b55b0961f2d94738a9be931e25f79b184a85099867b74ab460b",
+      "matches": true,
+      "first_audit": "BATCH_FG_01_IMPLEMENTATION_UNITS.json"
+    },
+    {
+      "path": "native_source/Darktide-Source-Code-1.13.4/scripts/extension_systems/ability/actions/action_activate_force_shield.lua",
+      "expected": "c523a64fbadabd8e186c8316d63f5a8bb411786b4e2d2c8d4f5b90739c029005",
+      "actual": "c523a64fbadabd8e186c8316d63f5a8bb411786b4e2d2c8d4f5b90739c029005",
+      "matches": true,
+      "first_audit": "BATCH_FG_01_IMPLEMENTATION_UNITS.json"
+    },
+    {
+      "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/buff/archetype_buff_templates/cryptic_buff_templates.lua",
+      "expected": "a2d7a4c6b2d4761f5b7b245f4bf104db6d2cbc816a0cb5d49149aa162041431c",
+      "actual": "a2d7a4c6b2d4761f5b7b245f4bf104db6d2cbc816a0cb5d49149aa162041431c",
+      "matches": true,
+      "first_audit": "BATCH_FG_01_IMPLEMENTATION_UNITS.json"
+    },
+    {
+      "path": "native_source/Darktide-Source-Code-1.13.4/scripts/extension_systems/health/cryptic_personal_force_field_unit_health_extension.lua",
+      "expected": "81d2df3a7f6befbdc5fe8b8a962139bf20362c7139521f6f23ea926c7b3330e1",
+      "actual": "81d2df3a7f6befbdc5fe8b8a962139bf20362c7139521f6f23ea926c7b3330e1",
+      "matches": true,
+      "first_audit": "BATCH_FG_01_IMPLEMENTATION_UNITS.json"
+    },
+    {
+      "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/combat_abilities/psyker_force_field.lua",
+      "expected": "e231f81d21cacf60f1539052a23a183b0793a89831f8214d86be72ec9e3d6860",
+      "actual": "e231f81d21cacf60f1539052a23a183b0793a89831f8214d86be72ec9e3d6860",
+      "matches": true,
+      "first_audit": "BATCH_FG_01_IMPLEMENTATION_UNITS.json"
+    },
+    {
+      "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/weapon_template_generators/force_field_weapon_template_generator.lua",
+      "expected": "81cf11261126e693c96a92bcc93e18d3a47f92b211708ae1645f81d273235cd7",
+      "actual": "81cf11261126e693c96a92bcc93e18d3a47f92b211708ae1645f81d273235cd7",
+      "matches": true,
+      "first_audit": "BATCH_FG_01_IMPLEMENTATION_UNITS.json"
+    },
+    {
+      "path": "native_source/Darktide-Source-Code-1.13.4/scripts/extension_systems/weapon/actions/action_place_force_field.lua",
+      "expected": "61e1d518b2a055c7ec5b5b822710fc892fa5d50cc846de5b2c011e4c99457de9",
+      "actual": "61e1d518b2a055c7ec5b5b822710fc892fa5d50cc846de5b2c011e4c99457de9",
+      "matches": true,
+      "first_audit": "BATCH_FG_01_IMPLEMENTATION_UNITS.json"
+    },
+    {
+      "path": "native_source/Darktide-Source-Code-1.13.4/scripts/extension_systems/force_field/force_field_system.lua",
+      "expected": "fba87cf5682f63fa4d92b8409644c741d33748cf813a4df278e4cfc63c2a9254",
+      "actual": "fba87cf5682f63fa4d92b8409644c741d33748cf813a4df278e4cfc63c2a9254",
+      "matches": true,
+      "first_audit": "BATCH_FG_01_IMPLEMENTATION_UNITS.json"
+    },
+    {
+      "path": "native_source/Darktide-Source-Code-1.13.4/scripts/extension_systems/force_field/psyker_force_field_unit_extension.lua",
+      "expected": "23be78c975f06ede0d189cfcc6f4808dfa6e5a845fcb464b04021c9d720ac4e5",
+      "actual": "23be78c975f06ede0d189cfcc6f4808dfa6e5a845fcb464b04021c9d720ac4e5",
+      "matches": true,
+      "first_audit": "BATCH_FG_01_IMPLEMENTATION_UNITS.json"
+    },
+    {
+      "path": "native_source/Darktide-Source-Code-1.13.4/scripts/extension_systems/health/psyker_force_field_unit_health_extension.lua",
+      "expected": "1ad6b6ac341016061fa360210e43b0aadd90e4c6fc61081f8bdb281405b837e0",
+      "actual": "1ad6b6ac341016061fa360210e43b0aadd90e4c6fc61081f8bdb281405b837e0",
+      "matches": true,
+      "first_audit": "BATCH_FG_01_IMPLEMENTATION_UNITS.json"
+    },
+    {
+      "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/talent/talent_settings_psyker.lua",
+      "expected": "f332750cdacc031c808b2b0e5e4d7f468f0dcc4a35ca8531b3337fc7d727aded",
+      "actual": "f332750cdacc031c808b2b0e5e4d7f468f0dcc4a35ca8531b3337fc7d727aded",
+      "matches": true,
+      "first_audit": "BATCH_FG_01_IMPLEMENTATION_UNITS.json"
+    },
+    {
+      "path": "native_source/Darktide-Source-Code-1.13.4/scripts/extension_systems/ability/actions/action_veteran_combat_ability.lua",
+      "expected": "d3c8e7cb58f82f066f0bcb82a7c20c5315413d8cdb888c24ff5c13bdf4e91c29",
+      "actual": "d3c8e7cb58f82f066f0bcb82a7c20c5315413d8cdb888c24ff5c13bdf4e91c29",
+      "matches": true,
+      "first_audit": "BATCH_FG_01_IMPLEMENTATION_UNITS.json"
+    },
+    {
+      "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/ability/ability_templates/cryptic_servo_skull_order.lua",
+      "expected": "46c22d3c9213ca5f98f3ccfdaf423c23a9d91fd426b6dd7d03d8791a892f6327",
+      "actual": "46c22d3c9213ca5f98f3ccfdaf423c23a9d91fd426b6dd7d03d8791a892f6327",
+      "matches": true,
+      "first_audit": "BATCH_FG_01_IMPLEMENTATION_UNITS.json"
+    },
+    {
+      "path": "native_source/Darktide-Source-Code-1.13.4/scripts/utilities/companion/companion_servo_skull_ability.lua",
+      "expected": "5ce2cc2ece4bf8581b36aa1a8a2d8e6b4246a5756e9fe670b3dffdfb91bfdd5b",
+      "actual": "5ce2cc2ece4bf8581b36aa1a8a2d8e6b4246a5756e9fe670b3dffdfb91bfdd5b",
+      "matches": true,
+      "first_audit": "BATCH_FG_01_IMPLEMENTATION_UNITS.json"
+    },
+    {
+      "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/smart_tag/double_tag/cryptic_double_tag_templates.lua",
+      "expected": "6c26465d7235c6046bd9a3a5894f5f3d1342d7d26b83eb209d1e362d1ebf0982",
+      "actual": "6c26465d7235c6046bd9a3a5894f5f3d1342d7d26b83eb209d1e362d1ebf0982",
+      "matches": true,
+      "first_audit": "BATCH_FG_01_IMPLEMENTATION_UNITS.json"
+    },
+    {
+      "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/breed/breed_actions/companion/companion_servo_skull_actions.lua",
+      "expected": "1e5ae4696918ede0645a6c5a0bbbd1e76733b47fa7d644e28add475f808f1cbb",
+      "actual": "1e5ae4696918ede0645a6c5a0bbbd1e76733b47fa7d644e28add475f808f1cbb",
+      "matches": true,
+      "first_audit": "BATCH_FG_01_IMPLEMENTATION_UNITS.json"
+    },
+    {
+      "path": "native_source/Darktide-Source-Code-1.13.4/scripts/extension_systems/behavior/nodes/actions/bt_inject_syringe.lua",
+      "expected": "e20908546e2e6077be2a3342aa5894d89b59ea81c3a5df51a42ba464b0f5c46a",
+      "actual": "e20908546e2e6077be2a3342aa5894d89b59ea81c3a5df51a42ba464b0f5c46a",
+      "matches": true,
+      "first_audit": "BATCH_FG_01_IMPLEMENTATION_UNITS.json"
+    },
+    {
+      "path": "native_source/Darktide-Source-Code-1.13.4/scripts/extension_systems/behavior/nodes/actions/bt_hack_decode_action.lua",
+      "expected": "336281be614e6d1a666611d1e77cdd4e4858a742fb4f3a86aba1cd9496256339",
+      "actual": "336281be614e6d1a666611d1e77cdd4e4858a742fb4f3a86aba1cd9496256339",
+      "matches": true,
+      "first_audit": "BATCH_FG_01_IMPLEMENTATION_UNITS.json"
+    },
+    {
+      "path": "native_source/Darktide-Source-Code-1.13.4/scripts/extension_systems/behavior/nodes/actions/bt_shoot_flames_action.lua",
+      "expected": "9351b37f5b17840a7a664b00402d6ef1d05f9b782c3e60e2f1536382ca8cc3de",
+      "actual": "9351b37f5b17840a7a664b00402d6ef1d05f9b782c3e60e2f1536382ca8cc3de",
+      "matches": true,
+      "first_audit": "BATCH_FG_01_IMPLEMENTATION_UNITS.json"
+    },
+    {
+      "path": "install/mods/SmartPetCommander/scripts/mods/SmartPetCommander/SmartPetPhysicalInput.lua",
+      "expected": "f8eef3e7e1b1f265fcd5fe7f376a2af764a2d75863e10d94aff30ab236f9bf14",
+      "actual": "f8eef3e7e1b1f265fcd5fe7f376a2af764a2d75863e10d94aff30ab236f9bf14",
+      "matches": true,
+      "first_audit": "BATCH_FG_01_IMPLEMENTATION_UNITS.json"
+    },
+    {
+      "path": "install/mods/SmartPetCommander/scripts/mods/SmartPetCommander/SmartPetViewAndTagging.lua",
+      "expected": "4e6cc42f5352ee0278dddb8ad5b37d54c73436e0bef4d2d1efd941a5bd128e0b",
+      "actual": "4e6cc42f5352ee0278dddb8ad5b37d54c73436e0bef4d2d1efd941a5bd128e0b",
+      "matches": true,
+      "first_audit": "BATCH_FG_01_IMPLEMENTATION_UNITS.json"
+    },
+    {
+      "path": "install/mods/SmartPetCommander/scripts/mods/SmartPetCommander/SmartPetMedicaeTransactions.lua",
+      "expected": "7cdde19f602ccb655e9c4af4c7b64dfb516fd227d8f4a723ce98b2418501a8fa",
+      "actual": "7cdde19f602ccb655e9c4af4c7b64dfb516fd227d8f4a723ce98b2418501a8fa",
+      "matches": true,
+      "first_audit": "BATCH_FG_01_IMPLEMENTATION_UNITS.json"
+    },
+    {
+      "path": "install/mods/SmartPetCommander/scripts/mods/SmartPetCommander/SmartPetPurgatorTransactions.lua",
+      "expected": "0fe90de5ff5ad1dd663f615a24d34bc6c254335a1e718bb1dcf9707d0521c81f",
+      "actual": "0fe90de5ff5ad1dd663f615a24d34bc6c254335a1e718bb1dcf9707d0521c81f",
+      "matches": true,
+      "first_audit": "BATCH_FG_01_IMPLEMENTATION_UNITS.json"
+    },
+    {
+      "path": "install/mods/SmartPetCommander/scripts/mods/SmartPetCommander/SmartPetHoundSkullState.lua",
+      "expected": "cfbc907acb3f5bcda71a0022ccdf351f632ea4346b379fdb4f2f8985f78c8db1",
+      "actual": "cfbc907acb3f5bcda71a0022ccdf351f632ea4346b379fdb4f2f8985f78c8db1",
+      "matches": true,
+      "first_audit": "BATCH_FG_01_IMPLEMENTATION_UNITS.json"
+    },
+    {
+      "path": "install/mods/SmartPetCommander/scripts/mods/SmartPetCommander/SmartPetOrdersAndDetonation.lua",
+      "expected": "5c64e839f49d7bac6093768ba347ffe11b7ea586331a0e972242263f0ca32a3e",
+      "actual": "5c64e839f49d7bac6093768ba347ffe11b7ea586331a0e972242263f0ca32a3e",
+      "matches": true,
+      "first_audit": "BATCH_FG_01_IMPLEMENTATION_UNITS.json"
+    },
+    {
+      "path": "install/mods/SmartPetCommander/scripts/mods/SmartPetCommander/SmartPetOrderReliability.lua",
+      "expected": "15ee7d16c3e4edfe433d4a7b2b3dd7416805fea2f3e2630de9b86c4923f3d3e3",
+      "actual": "15ee7d16c3e4edfe433d4a7b2b3dd7416805fea2f3e2630de9b86c4923f3d3e3",
+      "matches": true,
+      "first_audit": "BATCH_FG_01_IMPLEMENTATION_UNITS.json"
+    },
+    {
+      "path": "install/mods/SmartPetCommander/scripts/mods/SmartPetCommander/SmartPetLifecycle.lua",
+      "expected": "5530e60f97fc898fa9a427bb83ce311b9d41226e70166eda9d39ccfa335f9e43",
+      "actual": "5530e60f97fc898fa9a427bb83ce311b9d41226e70166eda9d39ccfa335f9e43",
+      "matches": true,
+      "first_audit": "BATCH_FG_01_IMPLEMENTATION_UNITS.json"
+    },
+    {
+      "path": "install/mods/SmartPetCommander/scripts/mods/SmartPetCommander/SmartPetConfigAndContext.lua",
+      "expected": "d87bf2aa4a542f5fb05af8b60fb5a4386bdca8aef0577b6c2ae018900d481545",
+      "actual": "d87bf2aa4a542f5fb05af8b60fb5a4386bdca8aef0577b6c2ae018900d481545",
+      "matches": true,
+      "first_audit": "BATCH_FG_01_IMPLEMENTATION_UNITS.json"
+    },
+    {
+      "path": "install/mods/PenanceAdvisor/scripts/mods/PenanceAdvisor/modules/smart_auto_penance.lua",
+      "expected": "18f5c9c3d1e07e0dcc2ae3826092ab6ca28f9ca5ea6786f8ec5afdb2d5eb7ef7",
+      "actual": "18f5c9c3d1e07e0dcc2ae3826092ab6ca28f9ca5ea6786f8ec5afdb2d5eb7ef7",
+      "matches": true,
+      "first_audit": "BATCH_FG_01_IMPLEMENTATION_UNITS.json"
+    },
+    {
+      "path": "install/mods/PenanceAdvisor/scripts/mods/PenanceAdvisor/modules/applicability.lua",
+      "expected": "40c3449bc7bb581086bd601cc8f52ed37737e2366532e77dac1473613f661090",
+      "actual": "40c3449bc7bb581086bd601cc8f52ed37737e2366532e77dac1473613f661090",
+      "matches": true,
+      "first_audit": "BATCH_FG_01_IMPLEMENTATION_UNITS.json"
+    },
+    {
+      "path": "validation/FG_LIFECYCLE_143.csv",
+      "expected": "dbb0c85fb46c71125cb9e89e9daf7041d0b2da1bc29bbacb28f57629400b6a53",
+      "actual": "dbb0c85fb46c71125cb9e89e9daf7041d0b2da1bc29bbacb28f57629400b6a53",
+      "matches": true,
+      "first_audit": "BATCH_FG_01_IMPLEMENTATION_UNITS.json"
+    },
+    {
+      "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/ability/player_abilities/abilities/veteran_abilities.lua",
+      "expected": "d03f2e226d982cf3d94829a3529fca96a2383b07ee0551eaaf0a5bc8f140aa94",
+      "actual": "d03f2e226d982cf3d94829a3529fca96a2383b07ee0551eaaf0a5bc8f140aa94",
+      "matches": true,
+      "first_audit": "BATCH_FG_01_IMPLEMENTATION_UNITS.json"
+    },
+    {
+      "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/ability/archetype_talents/talents/veteran_talents.lua",
+      "expected": "9639b400cae6fd622fd7845dc58ac69f6aee6dad1c807ae957df84b5bb40a152",
+      "actual": "9639b400cae6fd622fd7845dc58ac69f6aee6dad1c807ae957df84b5bb40a152",
+      "matches": true,
+      "first_audit": "BATCH_FG_01_IMPLEMENTATION_UNITS.json"
+    },
+    {
+      "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/ability/ability_templates/veteran_combat_ability.lua",
+      "expected": "236c56bbb8ffa2fbf5261367ea0cbb4d37720baabf38e488dc3f195fcab759ea",
+      "actual": "236c56bbb8ffa2fbf5261367ea0cbb4d37720baabf38e488dc3f195fcab759ea",
+      "matches": true,
+      "first_audit": "BATCH_FG_01_IMPLEMENTATION_UNITS.json"
+    },
+    {
+      "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/talent/talent_settings_veteran.lua",
+      "expected": "689ea3f1e6f90a3fbc44aaf848c316efea96648ea57bc9a9a2bf9d7d742a7568",
+      "actual": "689ea3f1e6f90a3fbc44aaf848c316efea96648ea57bc9a9a2bf9d7d742a7568",
+      "matches": true,
+      "first_audit": "BATCH_FG_01_IMPLEMENTATION_UNITS.json"
+    },
+    {
+      "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/ability/ability_templates/veteran_stealth_combat_ability.lua",
+      "expected": "97dae9f15f1766c1915f4e85ccfca633efca2bbd33e5a28fbfde6442bd3b8b9c",
+      "actual": "97dae9f15f1766c1915f4e85ccfca633efca2bbd33e5a28fbfde6442bd3b8b9c",
+      "matches": true,
+      "first_audit": "BATCH_FG_01_IMPLEMENTATION_UNITS.json"
+    },
+    {
+      "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/ability/player_abilities/abilities/zealot_abilities.lua",
+      "expected": "ef5e95ca1435c89850188b856f4457c347cfd222ceb829a733aebdda1da6a6b8",
+      "actual": "ef5e95ca1435c89850188b856f4457c347cfd222ceb829a733aebdda1da6a6b8",
+      "matches": true,
+      "first_audit": "BATCH_FG_01_IMPLEMENTATION_UNITS.json"
+    },
+    {
+      "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/ability/archetype_talents/talents/zealot_talents.lua",
+      "expected": "3396e92746db8a363347f86894e87b7b9b74d964e41df1097910d31810988195",
+      "actual": "3396e92746db8a363347f86894e87b7b9b74d964e41df1097910d31810988195",
+      "matches": true,
+      "first_audit": "BATCH_FG_01_IMPLEMENTATION_UNITS.json"
+    },
+    {
+      "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/ability/ability_templates/zealot_invisibility.lua",
+      "expected": "18f0c321a11f66d3f16dadefd6611d645a5917869ba7c58e703816a6becdbe2a",
+      "actual": "18f0c321a11f66d3f16dadefd6611d645a5917869ba7c58e703816a6becdbe2a",
+      "matches": true,
+      "first_audit": "BATCH_FG_01_IMPLEMENTATION_UNITS.json"
+    },
+    {
+      "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/buff/archetype_buff_templates/zealot_buff_templates.lua",
+      "expected": "4e856b8ae7d3121fe53ba96de3b9d72b1ab64118e7dd646df0ba9e1cc5b12f61",
+      "actual": "4e856b8ae7d3121fe53ba96de3b9d72b1ab64118e7dd646df0ba9e1cc5b12f61",
+      "matches": true,
+      "first_audit": "BATCH_FG_01_IMPLEMENTATION_UNITS.json"
+    },
+    {
+      "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/talent/talent_settings_zealot.lua",
+      "expected": "69927aece161d9804c5fd27a1ecc370663fca71f5f6357fd8c38ca0dbd8599ee",
+      "actual": "69927aece161d9804c5fd27a1ecc370663fca71f5f6357fd8c38ca0dbd8599ee",
+      "matches": true,
+      "first_audit": "BATCH_FG_01_IMPLEMENTATION_UNITS.json"
+    },
+    {
+      "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/ability/player_abilities/abilities/psyker_abilities.lua",
+      "expected": "37d7b5a55795eb13401496d9918fbdef053abd2b9688e7e38aba3f06b44f8b41",
+      "actual": "37d7b5a55795eb13401496d9918fbdef053abd2b9688e7e38aba3f06b44f8b41",
+      "matches": true,
+      "first_audit": "BATCH_FG_01_IMPLEMENTATION_UNITS.json"
+    },
+    {
+      "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/ability/archetype_talents/talents/psyker_talents.lua",
+      "expected": "30579fbf2807c1e3ca9bb6fff71aaa11b16c304776d388dde9398d58d7e87cca",
+      "actual": "30579fbf2807c1e3ca9bb6fff71aaa11b16c304776d388dde9398d58d7e87cca",
+      "matches": true,
+      "first_audit": "BATCH_FG_01_IMPLEMENTATION_UNITS.json"
+    },
+    {
+      "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/ability/ability_templates/psyker_overcharge_stance.lua",
+      "expected": "3920a16d26f682a977a59c24605792f0b43254182d420392819947b31e53f821",
+      "actual": "3920a16d26f682a977a59c24605792f0b43254182d420392819947b31e53f821",
+      "matches": true,
+      "first_audit": "BATCH_FG_01_IMPLEMENTATION_UNITS.json"
+    },
+    {
+      "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/buff/archetype_buff_templates/psyker_buff_templates.lua",
+      "expected": "401cc7761d1aa3693f211c1b7c1bd30a84cdbbe78ffadf1d8f3e8f3975e925f1",
+      "actual": "401cc7761d1aa3693f211c1b7c1bd30a84cdbbe78ffadf1d8f3e8f3975e925f1",
+      "matches": true,
+      "first_audit": "BATCH_FG_01_IMPLEMENTATION_UNITS.json"
+    },
+    {
+      "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/combat_abilities/psyker_force_field_dome.lua",
+      "expected": "e9d65236b3a065bf2f0e99f1c489c56e24c62c5311f23ab08833387353050eda",
+      "actual": "e9d65236b3a065bf2f0e99f1c489c56e24c62c5311f23ab08833387353050eda",
+      "matches": true,
+      "first_audit": "BATCH_FG_01_IMPLEMENTATION_UNITS.json"
+    },
+    {
+      "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/ability/player_abilities/abilities/ogryn_abilities.lua",
+      "expected": "fc228bbd2f5b800d051e5f315c3af3122c7d1cd9b1b75d85dea3c072d87845cc",
+      "actual": "fc228bbd2f5b800d051e5f315c3af3122c7d1cd9b1b75d85dea3c072d87845cc",
+      "matches": true,
+      "first_audit": "BATCH_FG_01_IMPLEMENTATION_UNITS.json"
+    },
+    {
+      "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/ability/archetype_talents/talents/ogryn_talents.lua",
+      "expected": "55d14253a43538c42dd18e8b91a34128018ed65c33e3a47de2a9586b7b387415",
+      "actual": "55d14253a43538c42dd18e8b91a34128018ed65c33e3a47de2a9586b7b387415",
+      "matches": true,
+      "first_audit": "BATCH_FG_01_IMPLEMENTATION_UNITS.json"
+    },
+    {
+      "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/ability/ability_templates/ogryn_gunlugger_stance.lua",
+      "expected": "007b077857245f4ecd767319559bc3914d7d86dd6a8ff9f1872435526b997415",
+      "actual": "007b077857245f4ecd767319559bc3914d7d86dd6a8ff9f1872435526b997415",
+      "matches": true,
+      "first_audit": "BATCH_FG_01_IMPLEMENTATION_UNITS.json"
+    },
+    {
+      "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/buff/archetype_buff_templates/ogryn_buff_templates.lua",
+      "expected": "1bae197e4b5e56bd69f02a9f4bd5d261363597ae3f595d4628360100d95a1529",
+      "actual": "1bae197e4b5e56bd69f02a9f4bd5d261363597ae3f595d4628360100d95a1529",
+      "matches": true,
+      "first_audit": "BATCH_FG_01_IMPLEMENTATION_UNITS.json"
+    },
+    {
+      "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/talent/talent_settings_ogryn.lua",
+      "expected": "0eafb91f368370bbba0889b9102c9b4874f5571fc1be147c0ffb76a995d94205",
+      "actual": "0eafb91f368370bbba0889b9102c9b4874f5571fc1be147c0ffb76a995d94205",
+      "matches": true,
+      "first_audit": "BATCH_FG_01_IMPLEMENTATION_UNITS.json"
+    },
+    {
+      "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/ability/archetype_talents/talents/broker_talents.lua",
+      "expected": "984fa9c5dbcf47626fa3b35f776005ede4cd47486f57d5f5b435861b41909b38",
+      "actual": "984fa9c5dbcf47626fa3b35f776005ede4cd47486f57d5f5b435861b41909b38",
+      "matches": true,
+      "first_audit": "BATCH_FG_01_IMPLEMENTATION_UNITS.json"
+    },
+    {
+      "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/ability/ability_templates/broker_focus.lua",
+      "expected": "48e1564949710d69e1d02e6f1989d2d4e930db8e962b48ce50004f9e84d9221a",
+      "actual": "48e1564949710d69e1d02e6f1989d2d4e930db8e962b48ce50004f9e84d9221a",
+      "matches": true,
+      "first_audit": "BATCH_FG_01_IMPLEMENTATION_UNITS.json"
+    },
+    {
+      "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/buff/archetype_buff_templates/broker_buff_templates.lua",
+      "expected": "a7f5fdd6b7d0c03588990e74cbd96fd2f6cc5cebd81c9fe5e561a0c03822017b",
+      "actual": "a7f5fdd6b7d0c03588990e74cbd96fd2f6cc5cebd81c9fe5e561a0c03822017b",
+      "matches": true,
+      "first_audit": "BATCH_FG_01_IMPLEMENTATION_UNITS.json"
+    },
+    {
+      "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/talent/talent_settings_broker.lua",
+      "expected": "851f6f9a3161d22a18044825133e084829c969c0b423565798b34ad0d5fb99a6",
+      "actual": "851f6f9a3161d22a18044825133e084829c969c0b423565798b34ad0d5fb99a6",
+      "matches": true,
+      "first_audit": "BATCH_FG_01_IMPLEMENTATION_UNITS.json"
+    },
+    {
+      "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/ability/ability_templates/broker_punk_rage.lua",
+      "expected": "97fe3eed4aa90afabc5cb4b1d3a0b9df9b2ee4a011b67f9f7811d1e831f54b10",
+      "actual": "97fe3eed4aa90afabc5cb4b1d3a0b9df9b2ee4a011b67f9f7811d1e831f54b10",
+      "matches": true,
+      "first_audit": "BATCH_FG_01_IMPLEMENTATION_UNITS.json"
+    },
+    {
+      "path": "native_source/Darktide-Source-Code-1.13.4/scripts/managers/achievements/achievement_definitions.lua",
+      "expected": "e597c9fc3f143a6182c04d9ec2c07bc987ac53deb638f42140570662a278cdfe",
+      "actual": "e597c9fc3f143a6182c04d9ec2c07bc987ac53deb638f42140570662a278cdfe",
+      "matches": true,
+      "first_audit": "BATCH_FG_01_IMPLEMENTATION_UNITS.json"
+    },
+    {
+      "path": "install/mods/PenanceAdvisor/scripts/mods/PenanceAdvisor/modules/smart_build_optimizer.lua",
+      "expected": "d968919cecb90daf5755e7358cc2f1a2157377cc03e87f0da8f453a8db626b30",
+      "actual": "d968919cecb90daf5755e7358cc2f1a2157377cc03e87f0da8f453a8db626b30",
+      "matches": true,
+      "first_audit": "BATCH_FG_02_IMPLEMENTATION_UNITS.json"
+    },
+    {
+      "path": "install/mods/SmartAbilities/scripts/mods/SmartAbilities/SmartAbilitiesAoE.lua",
+      "expected": "54dfed19c8522f665f32318287fb7c17657d53b22e8484ced376db1f061db8bc",
+      "actual": "54dfed19c8522f665f32318287fb7c17657d53b22e8484ced376db1f061db8bc",
+      "matches": true,
+      "first_audit": "BATCH_FG_02_IMPLEMENTATION_UNITS.json"
+    },
+    {
+      "path": "install/mods/SmartAbilities/scripts/mods/SmartAbilities/SmartAbilitiesPenanceBallistics.lua",
+      "expected": "02e0956210bdc3c638b584a477b84b7da13974cef1840470d32341e13a5b62a1",
+      "actual": "02e0956210bdc3c638b584a477b84b7da13974cef1840470d32341e13a5b62a1",
+      "matches": true,
+      "first_audit": "BATCH_FG_02_IMPLEMENTATION_UNITS.json"
+    },
+    {
+      "path": "native_source/Darktide-Source-Code-1.13.4/scripts/extension_systems/liquid_area/liquid_area_extension.lua",
+      "expected": "beeeb32b08b23250808ae1f90ead92e32893d3722c1a5495a4eb6ffa7905210a",
+      "actual": "beeeb32b08b23250808ae1f90ead92e32893d3722c1a5495a4eb6ffa7905210a",
+      "matches": true,
+      "first_audit": "BATCH_FG_02_IMPLEMENTATION_UNITS.json"
+    },
+    {
+      "path": "native_source/Darktide-Source-Code-1.13.4/scripts/extension_systems/projectile_damage/projectile_damage_extension.lua",
+      "expected": "8a167808e125a3d40a4c4e23aae678be8e642126308ea6794e3eb7a4323094e5",
+      "actual": "8a167808e125a3d40a4c4e23aae678be8e642126308ea6794e3eb7a4323094e5",
+      "matches": true,
+      "first_audit": "BATCH_FG_02_IMPLEMENTATION_UNITS.json"
+    },
+    {
+      "path": "native_source/Darktide-Source-Code-1.13.4/scripts/extension_systems/proximity/side_relation_gameplay_logic/proximity_shock_mine.lua",
+      "expected": "26bdc34c7421f5921c880ada97aeb8872afa071028e91051a600ec29acc1d82f",
+      "actual": "26bdc34c7421f5921c880ada97aeb8872afa071028e91051a600ec29acc1d82f",
+      "matches": true,
+      "first_audit": "BATCH_FG_02_IMPLEMENTATION_UNITS.json"
+    },
+    {
+      "path": "native_source/Darktide-Source-Code-1.13.4/scripts/extension_systems/smoke_fog/smoke_fog_extension.lua",
+      "expected": "b0ddab5a3d009e754f437d35d59c18b6f3240f7a9d4d147fbda6755b333dd4a2",
+      "actual": "b0ddab5a3d009e754f437d35d59c18b6f3240f7a9d4d147fbda6755b333dd4a2",
+      "matches": true,
+      "first_audit": "BATCH_FG_02_IMPLEMENTATION_UNITS.json"
+    },
+    {
+      "path": "native_source/Darktide-Source-Code-1.13.4/scripts/extension_systems/weapon/actions/action_aim_projectile.lua",
+      "expected": "ec9f6a1e46f44b69404500fc346a0ee3baa793430d819cbf8fb29628b5f51d60",
+      "actual": "ec9f6a1e46f44b69404500fc346a0ee3baa793430d819cbf8fb29628b5f51d60",
+      "matches": true,
+      "first_audit": "BATCH_FG_02_IMPLEMENTATION_UNITS.json"
+    },
+    {
+      "path": "native_source/Darktide-Source-Code-1.13.4/scripts/extension_systems/weapon/actions/action_throw_grenade.lua",
+      "expected": "1680c8325017f22c404b7bfddcd6a008e26a7464d36c88ea43c7d66b39d5f266",
+      "actual": "1680c8325017f22c404b7bfddcd6a008e26a7464d36c88ea43c7d66b39d5f266",
+      "matches": true,
+      "first_audit": "BATCH_FG_02_IMPLEMENTATION_UNITS.json"
+    },
+    {
+      "path": "native_source/Darktide-Source-Code-1.13.4/scripts/extension_systems/weapon/actions/action_weapon_base.lua",
+      "expected": "5c4ed203e3d1a910d1fb1eef629211e68ec3464c71d7e368aab7b5c180efa85d",
+      "actual": "5c4ed203e3d1a910d1fb1eef629211e68ec3464c71d7e368aab7b5c180efa85d",
+      "matches": true,
+      "first_audit": "BATCH_FG_02_IMPLEMENTATION_UNITS.json"
+    },
+    {
+      "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/ability/archetype_talents/talents/adamant_talents.lua",
+      "expected": "31c014d2ab60956b0c830b144a823be81b377f7c000d1f9efe3c101a592efc55",
+      "actual": "31c014d2ab60956b0c830b144a823be81b377f7c000d1f9efe3c101a592efc55",
+      "matches": true,
+      "first_audit": "BATCH_FG_02_IMPLEMENTATION_UNITS.json"
+    },
+    {
+      "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/ability/player_abilities/abilities/adamant_abilities.lua",
+      "expected": "15963eab95d75edf83db5e4e1107a95f273f6d7cbac7db5c8ce463a49fc1b6cb",
+      "actual": "15963eab95d75edf83db5e4e1107a95f273f6d7cbac7db5c8ce463a49fc1b6cb",
+      "matches": true,
+      "first_audit": "BATCH_FG_02_IMPLEMENTATION_UNITS.json"
+    },
+    {
+      "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/ability/player_abilities/player_abilities.lua",
+      "expected": "4e29f25ea10aa83b5c6e0c5dd2cc05a46769478276d144f1a5c80a9d7c1d20e4",
+      "actual": "4e29f25ea10aa83b5c6e0c5dd2cc05a46769478276d144f1a5c80a9d7c1d20e4",
+      "matches": true,
+      "first_audit": "BATCH_FG_02_IMPLEMENTATION_UNITS.json"
+    },
+    {
+      "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/buff/archetype_buff_templates/adamant_buff_templates.lua",
+      "expected": "60125e9440e62aa88994ef1e051160bd9a7b1b7269ed9620bea564113c346782",
+      "actual": "60125e9440e62aa88994ef1e051160bd9a7b1b7269ed9620bea564113c346782",
+      "matches": true,
+      "first_audit": "BATCH_FG_02_IMPLEMENTATION_UNITS.json"
+    },
+    {
+      "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/damage/explosion_templates/player_grenade_explosion_templates.lua",
+      "expected": "c06303de15741c0c2b6bc3cd68e624895790194c7ba0b06124f03addee6907d6",
+      "actual": "c06303de15741c0c2b6bc3cd68e624895790194c7ba0b06124f03addee6907d6",
+      "matches": true,
+      "first_audit": "BATCH_FG_02_IMPLEMENTATION_UNITS.json"
+    },
+    {
+      "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/grenades/adamant_grenade.lua",
+      "expected": "ace4729483b00af07790ec36c7b6ae2d1b555fd6e806ebed4e26fad736c0e99e",
+      "actual": "ace4729483b00af07790ec36c7b6ae2d1b555fd6e806ebed4e26fad736c0e99e",
+      "matches": true,
+      "first_audit": "BATCH_FG_02_IMPLEMENTATION_UNITS.json"
+    },
+    {
+      "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/grenades/arc_grenade.lua",
+      "expected": "1e646200638df31c3604d8c326a275c75798331b51608d3f579cc767705cf553",
+      "actual": "1e646200638df31c3604d8c326a275c75798331b51608d3f579cc767705cf553",
+      "matches": true,
+      "first_audit": "BATCH_FG_02_IMPLEMENTATION_UNITS.json"
+    },
+    {
+      "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/grenades/fire_grenade.lua",
+      "expected": "60ebbea9a6cb97e82edd7ac886b5a257f5e239c33a1e9c5b525ce065ba41decb",
+      "actual": "60ebbea9a6cb97e82edd7ac886b5a257f5e239c33a1e9c5b525ce065ba41decb",
+      "matches": true,
+      "first_audit": "BATCH_FG_02_IMPLEMENTATION_UNITS.json"
+    },
+    {
+      "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/grenades/frag_grenade.lua",
+      "expected": "ffb1d9ac3ee988a6cdcdcf4bcab86d4b1838e43b57d87220adf1fa137aaf3ced",
+      "actual": "ffb1d9ac3ee988a6cdcdcf4bcab86d4b1838e43b57d87220adf1fa137aaf3ced",
+      "matches": true,
+      "first_audit": "BATCH_FG_02_IMPLEMENTATION_UNITS.json"
+    },
+    {
+      "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/grenades/krak_grenade.lua",
+      "expected": "9fd5e672ac8a6d8d722e8e00921662812c821d3da7b7335733627368859a8531",
+      "actual": "9fd5e672ac8a6d8d722e8e00921662812c821d3da7b7335733627368859a8531",
+      "matches": true,
+      "first_audit": "BATCH_FG_02_IMPLEMENTATION_UNITS.json"
+    },
+    {
+      "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/grenades/ogryn_grenade_box.lua",
+      "expected": "3eda9aaac9f3d9641da0e5470e841f1efc3fb1aaf4b8d944ccaa53332466fb56",
+      "actual": "3eda9aaac9f3d9641da0e5470e841f1efc3fb1aaf4b8d944ccaa53332466fb56",
+      "matches": true,
+      "first_audit": "BATCH_FG_02_IMPLEMENTATION_UNITS.json"
+    },
+    {
+      "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/grenades/ogryn_grenade_box_cluster.lua",
+      "expected": "d74abbe381b4a4a3dec4ee8ba6a2ce47cadb5454ba3f3bba15fdd3679f86daaf",
+      "actual": "d74abbe381b4a4a3dec4ee8ba6a2ce47cadb5454ba3f3bba15fdd3679f86daaf",
+      "matches": true,
+      "first_audit": "BATCH_FG_02_IMPLEMENTATION_UNITS.json"
+    },
+    {
+      "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/grenades/ogryn_grenade_frag.lua",
+      "expected": "25584403fada9540ce050ba41fb921e11ef167f4fcd2ec31b334de3d98b6b299",
+      "actual": "25584403fada9540ce050ba41fb921e11ef167f4fcd2ec31b334de3d98b6b299",
+      "matches": true,
+      "first_audit": "BATCH_FG_02_IMPLEMENTATION_UNITS.json"
+    },
+    {
+      "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/grenades/ogryn_grenade_friend_rock.lua",
+      "expected": "7da74bc08e4f13b1725e50e8d2fe11816456cf1e018b67827664a6f64dbeed16",
+      "actual": "7da74bc08e4f13b1725e50e8d2fe11816456cf1e018b67827664a6f64dbeed16",
+      "matches": true,
+      "first_audit": "BATCH_FG_02_IMPLEMENTATION_UNITS.json"
+    },
+    {
+      "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/grenades/shock_grenade.lua",
+      "expected": "bf0c845ce2d9f26ee77dd650f1d7c2dd4b38b2f074ccfa92dff9f881d58f0fab",
+      "actual": "bf0c845ce2d9f26ee77dd650f1d7c2dd4b38b2f074ccfa92dff9f881d58f0fab",
+      "matches": true,
+      "first_audit": "BATCH_FG_02_IMPLEMENTATION_UNITS.json"
+    },
+    {
+      "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/grenades/shock_mine.lua",
+      "expected": "419010ecf4d1f41fad32e9ebd24e9181820f46b19260836e06de16ec0e72bd3e",
+      "actual": "419010ecf4d1f41fad32e9ebd24e9181820f46b19260836e06de16ec0e72bd3e",
+      "matches": true,
+      "first_audit": "BATCH_FG_02_IMPLEMENTATION_UNITS.json"
+    },
+    {
+      "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/grenades/smoke_grenade.lua",
+      "expected": "29b335b27a8589ccff51eb1da67b68c97c58fc062ead8a602dec929bb4dbc0ef",
+      "actual": "29b335b27a8589ccff51eb1da67b68c97c58fc062ead8a602dec929bb4dbc0ef",
+      "matches": true,
+      "first_audit": "BATCH_FG_02_IMPLEMENTATION_UNITS.json"
+    },
+    {
+      "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/grenades/tox_grenade.lua",
+      "expected": "28678e88e6ef868a7f4a94fadd19a027937bf986c0034a7be86d65f63480962f",
+      "actual": "28678e88e6ef868a7f4a94fadd19a027937bf986c0034a7be86d65f63480962f",
+      "matches": true,
+      "first_audit": "BATCH_FG_02_IMPLEMENTATION_UNITS.json"
+    },
+    {
+      "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/weapon_template_generators/grenade_handleless_weapon_template_generator.lua",
+      "expected": "fa9f873a9079edb2d0558d0be3fa0e4e6a6a3b840551b04fe568c784ddd635bc",
+      "actual": "fa9f873a9079edb2d0558d0be3fa0e4e6a6a3b840551b04fe568c784ddd635bc",
+      "matches": true,
+      "first_audit": "BATCH_FG_02_IMPLEMENTATION_UNITS.json"
+    },
+    {
+      "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/weapon_template_generators/grenade_weapon_template_generator.lua",
+      "expected": "6d3a3b4ce5d4cf417d183dfcf72c7272ae102c87d476c2b8c05982136cc8e38d",
+      "actual": "6d3a3b4ce5d4cf417d183dfcf72c7272ae102c87d476c2b8c05982136cc8e38d",
+      "matches": true,
+      "first_audit": "BATCH_FG_02_IMPLEMENTATION_UNITS.json"
+    },
+    {
+      "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/weapon_template_generators/mine_weapon_template_generator.lua",
+      "expected": "475882bbfbabe2b8d69b87af8682d49a533c76bafdea56b31399e133ff985d39",
+      "actual": "475882bbfbabe2b8d69b87af8682d49a533c76bafdea56b31399e133ff985d39",
+      "matches": true,
+      "first_audit": "BATCH_FG_02_IMPLEMENTATION_UNITS.json"
+    },
+    {
+      "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/fx/effect_templates/arc_chain_lightning_source/arc_grenade_chain_lightning_source.lua",
+      "expected": "09549223759a5c758da5ce700b86840042849808e9cacb4367d041954efde69b",
+      "actual": "09549223759a5c758da5ce700b86840042849808e9cacb4367d041954efde69b",
+      "matches": true,
+      "first_audit": "BATCH_FG_02_IMPLEMENTATION_UNITS.json"
+    },
+    {
+      "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/liquid_area/liquid_area_templates/player_liquid_area_templates.lua",
+      "expected": "56803d86814b9d0acabe27c34eed315bda1c07fcf55affa572ed731b6bc7f0b7",
+      "actual": "56803d86814b9d0acabe27c34eed315bda1c07fcf55affa572ed731b6bc7f0b7",
+      "matches": true,
+      "first_audit": "BATCH_FG_02_IMPLEMENTATION_UNITS.json"
+    },
+    {
+      "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/talent/talent_settings_adamant.lua",
+      "expected": "64c3ee944eb151f794f991dadf2ba1ba55d8d4675bde6d616d475ae602420611",
+      "actual": "64c3ee944eb151f794f991dadf2ba1ba55d8d4675bde6d616d475ae602420611",
+      "matches": true,
+      "first_audit": "BATCH_FG_02_IMPLEMENTATION_UNITS.json"
+    },
+    {
+      "path": "native_source/Darktide-Source-Code-1.13.4/scripts/utilities/warp_charge.lua",
+      "expected": "ac53a24303fc73a00a5e9c796e693f72c2f377e3c51d2e251df7729607f25890",
+      "actual": "ac53a24303fc73a00a5e9c796e693f72c2f377e3c51d2e251df7729607f25890",
+      "matches": true,
+      "first_audit": "BATCH_PENANCES_01_IMPLEMENTATION_UNITS.json"
+    },
+    {
+      "path": "native_source/Darktide-Source-Code-1.13.4/scripts/managers/companion/companion_interactions_manager.lua",
+      "expected": "71fc4b5d3ee9e909daa4e9252692ff2fd94b09fd0db90d9e04e3a6aa07b81c7d",
+      "actual": "71fc4b5d3ee9e909daa4e9252692ff2fd94b09fd0db90d9e04e3a6aa07b81c7d",
+      "matches": true,
+      "first_audit": "BATCH_PENANCES_01_IMPLEMENTATION_UNITS.json"
+    },
+    {
+      "path": "native_source/Darktide-Source-Code-1.13.4/scripts/utilities/attack/attack.lua",
+      "expected": "5d7d5a0e5d793b982300a8a726157b1a238ea3402f9de8ebf9ed7518e9a076df",
+      "actual": "5d7d5a0e5d793b982300a8a726157b1a238ea3402f9de8ebf9ed7518e9a076df",
+      "matches": true,
+      "first_audit": "BATCH_PENANCES_01_IMPLEMENTATION_UNITS.json"
+    },
+    {
+      "path": "native_source/Darktide-Source-Code-1.13.4/scripts/ui/views/penance_overview_view/penance_overview_view_settings.lua",
+      "expected": "e5f7cc6444262e7ed82080fff26183b6ea23dde9ed6d7445f563a15904573a2c",
+      "actual": "e5f7cc6444262e7ed82080fff26183b6ea23dde9ed6d7445f563a15904573a2c",
+      "matches": true,
+      "first_audit": "BATCH_PENANCES_01_IMPLEMENTATION_UNITS.json"
+    },
+    {
+      "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/achievements/achievement_class_groups.lua",
+      "expected": "f514cdde736ceaff8ce5df3473c3fb57f165d3d45cfccd8c07651c52fa87c08a",
+      "actual": "f514cdde736ceaff8ce5df3473c3fb57f165d3d45cfccd8c07651c52fa87c08a",
+      "matches": true,
+      "first_audit": "BATCH_PENANCES_01_IMPLEMENTATION_UNITS.json"
+    },
+    {
+      "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/achievements/steam_platform_achievements.lua",
+      "expected": "0637f3a53e0d2d85584071ec48356340d32f6fe61fd82f74e93ddfba26043f01",
+      "actual": "0637f3a53e0d2d85584071ec48356340d32f6fe61fd82f74e93ddfba26043f01",
+      "matches": true,
+      "first_audit": "BATCH_PENANCES_01_IMPLEMENTATION_UNITS.json"
+    },
+    {
+      "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/fx/effect_templates/arc_chain_lightning_source/arc_chain_lightning_source_utils.lua",
+      "expected": "a837ba624327df0b859f2769146daca3804e58321e02b1db7b5e8b058cea4dd4",
+      "actual": "a837ba624327df0b859f2769146daca3804e58321e02b1db7b5e8b058cea4dd4",
+      "matches": true,
+      "first_audit": "BATCH_PENANCES_01_IMPLEMENTATION_UNITS.json"
+    },
+    {
+      "path": "native_source/Darktide-Source-Code-1.13.4/scripts/extension_systems/weapon/weapon_system.lua",
+      "expected": "3ae54bf4a6cf3eec50a248ffe105f0731715bd625f48e64320cf1a4c3a2e8ba9",
+      "actual": "3ae54bf4a6cf3eec50a248ffe105f0731715bd625f48e64320cf1a4c3a2e8ba9",
+      "matches": true,
+      "first_audit": "BATCH_PENANCES_01_IMPLEMENTATION_UNITS.json"
+    },
+    {
+      "path": "native_source/Darktide-Source-Code-1.13.4/scripts/extension_systems/ability/utilities/shout_ability.lua",
+      "expected": "f806555d33c0a037de02ac99ee6a38cc414e33129e9d603836807d38f2c42edd",
+      "actual": "f806555d33c0a037de02ac99ee6a38cc414e33129e9d603836807d38f2c42edd",
+      "matches": true,
+      "first_audit": "BATCH_PENANCES_01_IMPLEMENTATION_UNITS.json"
+    },
+    {
+      "path": "native_source/Darktide-Source-Code-1.13.4/scripts/extension_systems/character_state_machine/character_states/player_character_state_lunging.lua",
+      "expected": "9ac30f79c4a12645fbcc585e6d54b04035acffc5595666863c461e1f43eebdaa",
+      "actual": "9ac30f79c4a12645fbcc585e6d54b04035acffc5595666863c461e1f43eebdaa",
+      "matches": true,
+      "first_audit": "BATCH_PENANCES_01_IMPLEMENTATION_UNITS.json"
+    },
+    {
+      "path": "native_source/Darktide-Source-Code-1.13.4/scripts/extension_systems/character_state_machine/character_states/utilities/dodge.lua",
+      "expected": "a5b21fb4bc1dc76db5815f43f3fd285b80c759cdf0c8a7f8e28cff1d4eb9c792",
+      "actual": "a5b21fb4bc1dc76db5815f43f3fd285b80c759cdf0c8a7f8e28cff1d4eb9c792",
+      "matches": true,
+      "first_audit": "BATCH_PENANCES_01_IMPLEMENTATION_UNITS.json"
+    },
+    {
+      "path": "native_source/Darktide-Source-Code-1.13.4/scripts/extension_systems/behavior/nodes/actions/bt_companion_target_pounced_action.lua",
+      "expected": "c6ba43b01695908a2edfbdc2deb3ce9ff37d8fa16f9d59644f34cfa51345e18c",
+      "actual": "c6ba43b01695908a2edfbdc2deb3ce9ff37d8fa16f9d59644f34cfa51345e18c",
+      "matches": true,
+      "first_audit": "BATCH_PENANCES_01_IMPLEMENTATION_UNITS.json"
+    },
+    {
+      "path": "native_source/Darktide-Source-Code-1.13.4/scripts/extension_systems/behavior/nodes/actions/bt_companion_pounce_and_escape_action.lua",
+      "expected": "abf8783cf085c296ec2541e5f17421de138148fc2f01a612211278a8f178e121",
+      "actual": "abf8783cf085c296ec2541e5f17421de138148fc2f01a612211278a8f178e121",
+      "matches": true,
+      "first_audit": "BATCH_PENANCES_01_IMPLEMENTATION_UNITS.json"
+    },
+    {
+      "path": "native_source/Darktide-Source-Code-1.13.4/scripts/extension_systems/weapon/actions/action_zealot_channel.lua",
+      "expected": "ffeae526276cf6bc2955dc049d1b70ffd20e20d664964bc07f8dc744b356289d",
+      "actual": "ffeae526276cf6bc2955dc049d1b70ffd20e20d664964bc07f8dc744b356289d",
+      "matches": true,
+      "first_audit": "BATCH_PENANCES_01_IMPLEMENTATION_UNITS.json"
+    },
+    {
+      "path": "native_source/Darktide-Source-Code-1.13.4/scripts/extension_systems/interaction/interactions/assist_base_interaction.lua",
+      "expected": "a41ce6305dc9bc24d34d6232ed6237af67f967660b97a2da8a30f4afd49267ae",
+      "actual": "a41ce6305dc9bc24d34d6232ed6237af67f967660b97a2da8a30f4afd49267ae",
+      "matches": true,
+      "first_audit": "BATCH_PENANCES_01_IMPLEMENTATION_UNITS.json"
+    },
+    {
+      "path": "native_source/Darktide-Source-Code-1.13.4/scripts/extension_systems/proximity/side_relation_gameplay_logic/proximity_broker_stimm_field.lua",
+      "expected": "6912b110470fe1e63b9c4e6b0555079b4d7fbf587f647295d774c2261155b809",
+      "actual": "6912b110470fe1e63b9c4e6b0555079b4d7fbf587f647295d774c2261155b809",
+      "matches": true,
+      "first_audit": "BATCH_PENANCES_01_IMPLEMENTATION_UNITS.json"
+    },
+    {
+      "path": "native_source/Darktide-Source-Code-1.13.4/scripts/extension_systems/proximity/side_relation_gameplay_logic/proximity_area_buff_drone.lua",
+      "expected": "68012552c33b8302bac5ecd2512be36bb4a74e42f691ad92fcd0e7660a389059",
+      "actual": "68012552c33b8302bac5ecd2512be36bb4a74e42f691ad92fcd0e7660a389059",
+      "matches": true,
+      "first_audit": "BATCH_PENANCES_01_IMPLEMENTATION_UNITS.json"
+    },
+    {
+      "path": "install/mods/PenanceAdvisor/scripts/mods/PenanceAdvisor/modules/smart_penance_dynamic_build28.lua",
+      "expected": "ed86047a450e2df66b67aa1adc741f12f0792442daf5cd9aa355a761b707e68c",
+      "actual": "ed86047a450e2df66b67aa1adc741f12f0792442daf5cd9aa355a761b707e68c",
+      "matches": true,
+      "first_audit": "BATCH_PENANCES_01_IMPLEMENTATION_UNITS.json"
+    },
+    {
+      "path": "install/mods/PenanceAdvisor/scripts/mods/PenanceAdvisor/modules/smart_penance_preset_builder.lua",
+      "expected": "323a20282c223d545ff7277905ba7c156df2c840d27ca3fccfe6b9a13bd9b53c",
+      "actual": "323a20282c223d545ff7277905ba7c156df2c840d27ca3fccfe6b9a13bd9b53c",
+      "matches": true,
+      "first_audit": "BATCH_PENANCES_01_IMPLEMENTATION_UNITS.json"
+    },
+    {
+      "path": "install/mods/SmartPetCommander/scripts/mods/SmartPetCommander/SmartPetCompanionFeedback.lua",
+      "expected": "a67ccffcb266107f842f469116234139e693a3aa9a920540667fec5d5f8f9d65",
+      "actual": "a67ccffcb266107f842f469116234139e693a3aa9a920540667fec5d5f8f9d65",
+      "matches": true,
+      "first_audit": "BATCH_PENANCES_01_IMPLEMENTATION_UNITS.json"
+    },
+    {
+      "path": "install/mods/SmartPuzzleSolver/scripts/mods/SmartPuzzleSolver/SmartPuzzleSolver.lua",
+      "expected": "d9470068f4dff813446deed82435b97309d3b18553ae787e48d53f338097a3c9",
+      "actual": "d9470068f4dff813446deed82435b97309d3b18553ae787e48d53f338097a3c9",
+      "matches": true,
+      "first_audit": "BATCH_PENANCES_01_IMPLEMENTATION_UNITS.json"
+    },
+    {
+      "path": "install/mods/SmartPuzzleSolver/scripts/mods/SmartPuzzleSolver/ServoAdapter.lua",
+      "expected": "b6c27b7155b07bd84af258a3747fb0e61affd449d2dd2e06f5165f00a3b6b837",
+      "actual": "b6c27b7155b07bd84af258a3747fb0e61affd449d2dd2e06f5165f00a3b6b837",
+      "matches": true,
+      "first_audit": "BATCH_PENANCES_01_IMPLEMENTATION_UNITS.json"
+    },
+    {
+      "path": "install/mods/SmartPuzzleSolver/scripts/mods/SmartPuzzleSolver/InputOwner.lua",
+      "expected": "af2c4287ea2f533357a29792f38a1628c584849cb764d6e789a53570067b75e6",
+      "actual": "af2c4287ea2f533357a29792f38a1628c584849cb764d6e789a53570067b75e6",
+      "matches": true,
+      "first_audit": "BATCH_PENANCES_01_IMPLEMENTATION_UNITS.json"
+    },
+    {
+      "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/smart_tag/double_tag/cryptic_double_tag_settings.lua",
+      "expected": "f8c9028f5c6d66dfeb1acef098871a390d3e5fead0f9f405d77a5a861e139b49",
+      "actual": "f8c9028f5c6d66dfeb1acef098871a390d3e5fead0f9f405d77a5a861e139b49",
+      "matches": true,
+      "first_audit": "BATCH_PENANCES_01_IMPLEMENTATION_UNITS.json"
+    },
+    {
+      "path": "native_source/Darktide-Source-Code-1.13.4/scripts/extension_systems/smart_tag/smart_tag_system.lua",
+      "expected": "4e3d18313b5ddae0f895f3c24daf0b4b61962889d1acd409cbf1c0665bd3d9a8",
+      "actual": "4e3d18313b5ddae0f895f3c24daf0b4b61962889d1acd409cbf1c0665bd3d9a8",
+      "matches": true,
+      "first_audit": "BATCH_PENANCES_01_IMPLEMENTATION_UNITS.json"
+    },
+    {
+      "path": "native_source/Darktide-Source-Code-1.13.4/scripts/extension_systems/smart_tag/smart_tag.lua",
+      "expected": "09f75f71e45a90a3a75b7ab2c34cafa109e197f98991559af6484a5f2d324aa0",
+      "actual": "09f75f71e45a90a3a75b7ab2c34cafa109e197f98991559af6484a5f2d324aa0",
+      "matches": true,
+      "first_audit": "BATCH_PENANCES_01_IMPLEMENTATION_UNITS.json"
+    },
+    {
+      "path": "native_source/Darktide-Source-Code-1.13.4/scripts/extension_systems/smart_tag/smart_tag_extension.lua",
+      "expected": "2abd2db57f19068d6f73d096dcf5fea936c071421b3214d0a84e79b1b5c86dda",
+      "actual": "2abd2db57f19068d6f73d096dcf5fea936c071421b3214d0a84e79b1b5c86dda",
+      "matches": true,
+      "first_audit": "BATCH_PENANCES_01_IMPLEMENTATION_UNITS.json"
+    },
+    {
+      "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/companion/companion_servo_skull_settings.lua",
+      "expected": "d44a92cffb945f67926ce6ad25d8e12d90a3bb654d91adb964abbc1ccc8ece3c",
+      "actual": "d44a92cffb945f67926ce6ad25d8e12d90a3bb654d91adb964abbc1ccc8ece3c",
+      "matches": true,
+      "first_audit": "BATCH_PENANCES_01_IMPLEMENTATION_UNITS.json"
+    },
+    {
+      "path": "native_source/Darktide-Source-Code-1.13.4/scripts/extension_systems/perception/target_selection_templates/companion_servo_skull_target_selection_template.lua",
+      "expected": "1e15e62da604870679f1800162585cbad59333707c90e2c75e8a0142c3add6c9",
+      "actual": "1e15e62da604870679f1800162585cbad59333707c90e2c75e8a0142c3add6c9",
+      "matches": true,
+      "first_audit": "BATCH_PENANCES_01_IMPLEMENTATION_UNITS.json"
+    },
+    {
+      "path": "native_source/Darktide-Source-Code-1.13.4/scripts/extension_systems/behavior/trees/companion/companion_servo_skull_behavior_tree.lua",
+      "expected": "2191b3216794ff094a93aa49416fa998deb25060dcb46161f66c4a1a2572bfef",
+      "actual": "2191b3216794ff094a93aa49416fa998deb25060dcb46161f66c4a1a2572bfef",
+      "matches": true,
+      "first_audit": "BATCH_PENANCES_01_IMPLEMENTATION_UNITS.json"
+    },
+    {
+      "path": "native_source/Darktide-Source-Code-1.13.4/scripts/extension_systems/behavior/nodes/generated/bt_companion_servo_skull_selector_node.lua",
+      "expected": "ba50f843c165f43454589d1bae9a055586e8344e79e23ec3c3622196f701c1a3",
+      "actual": "ba50f843c165f43454589d1bae9a055586e8344e79e23ec3c3622196f701c1a3",
+      "matches": true,
+      "first_audit": "BATCH_PENANCES_01_IMPLEMENTATION_UNITS.json"
+    }
+  ],
+  "recovered_missing_batch_files": [
+    "BATCH_MELEE_01_IMPLEMENTATION_UNITS.json",
+    "BATCH_RANGED_01_INVENTORY_DELTA.json"
+  ],
+  "archive_in_input_bundle": false,
+  "recovered_original_candidate_for_audit": true,
+  "historical_raw_evidence_sha256": "875653c75e891d2e74054424cb5c719dd4d03f602371b01ccee9d7fdee01067d",
+  "source_assertions_individually_reaudited": false,
+  "github_accessed": false,
+  "candidate_code_executed": false,
+  "validation_executed": false,
+  "audit_scope": "Static source infrastructure audit, exact inventory reconciliation, additive source contract consolidation; no full re-audit of every earlier production finding or individual assertion."
+}

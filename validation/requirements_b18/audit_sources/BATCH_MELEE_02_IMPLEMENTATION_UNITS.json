@@ -1,0 +1,944 @@
+{
+  "schema_version": 2,
+  "batch_id": "MELEE_02",
+  "mode": "FOCUSED_STATIC_SOURCE_AUDIT",
+  "branch": "smartfamily-143-b18",
+  "checkpoint": "0412-02",
+  "archive_sha256": "22a8dfc0f35ae99295d2bf9e3ca8f6f84207a9c8f2153ba16aeb09725739934e",
+  "canonical_production_sha256_from_final_queue": "ef2ae1a193d43c48b8bbca940a179e027a05eb92ba25c9ccc00487b783785356",
+  "canonical_hash_recomputed_for_batch": false,
+  "production_modified": false,
+  "candidate_code_executed": false,
+  "executable_validation_executed": false,
+  "github_accessed": false,
+  "historical_baseline_used": false,
+  "release_approved": false,
+  "assigned_scope": "Original MELEE SOURCE_INVESTIGATION_INCOMPLETE records 16-30 inclusive in unmodified FINAL CSV order; MELEE_01 excluded",
+  "counts": {
+    "assigned": 15,
+    "inspected": 15,
+    "resolved": 15,
+    "unresolved": 0,
+    "confirmed_production_change_required": 12,
+    "implemented_awaiting_validation": 3,
+    "acceptance_positions": 390,
+    "mapped_acceptance_positions": 376,
+    "native_absence_positions": 14,
+    "unmapped_acceptance_positions": 0,
+    "production_units": 4,
+    "acceptance_units": 1,
+    "extensions_to_existing_units": 4
+  },
+  "merge_rule": "Merge only these 15 keys by category+identity, preserving original CSV order and all existing acceptance fields/history. Close corresponding exact source_investigation_omissions entries. Do not replace MELEE_01 or any other batch. Apply existing_unit_extensions as amendments to existing MELEE01 units, not duplicate jobs. Preserve original 199 inventory / 50 groups / all denominators.",
+  "work_units": [
+    {
+      "unit_id": "MELEE02-PARRY-PERIL",
+      "priority": "P0",
+      "change_class": "PRODUCTION",
+      "disposition": "CONFIRMED_PRODUCTION_CHANGE_REQUIRED",
+      "original_requirement_ids": [
+        9,
+        21,
+        22,
+        23,
+        24,
+        44
+      ],
+      "affected_identities": [
+        "combatsword_p3_m1",
+        "combatsword_p3_m2",
+        "combatsword_p3_m3"
+      ],
+      "dependencies": [
+        "C01-HOLD",
+        "C02-CONTEXT"
+      ],
+      "defect": "Native class-dependent parry has a real successful-block finish Peril debit. _can_parry selects actual legal class action but no resource or overload gate. At observed current_percentage >= 1, positive cost, and no prevent_explosion/psychic_fortress, native SharedFunctions.add_immediate can set exploding. This is a deterministic source condition, not evidence that a specific live parry caused Perils.",
+      "production_or_acceptance_files": [
+        {
+          "path": "install/mods/SmartDefense/scripts/mods/SmartDefense/SmartDefenseCombatDecisions.lua",
+          "function": "_parry_chain_plan / _can_parry / _sd_trace_parry23",
+          "lines": "734-785,1509-1565,1642-1667"
+        },
+        {
+          "path": "install/mods/SmartCombatCore/scripts/mods/SmartCombatCore/SmartCombatInputArbitration.lua",
+          "function": "existing parry selection and fallback block/dodge",
+          "lines": "413-437,745-782"
+        },
+        {
+          "path": "install/mods/SmartCombatCore/scripts/mods/SmartCombatCore/SmartCombatInputAndLifecycle_02.lua",
+          "function": "parse_input140, _parry_request branch",
+          "lines": "1270-1301"
+        },
+        {
+          "path": "install/mods/SmartCombatCore/scripts/mods/SmartCombatCore/SmartCombatContextProvider.lua",
+          "function": "api:peril",
+          "lines": "175-195"
+        }
+      ],
+      "native_references": [
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_handling_templates/weapon_charge_templates.lua",
+          "function": "combatsword_p3_parry_psyker_charge",
+          "lines": "415-418"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/extension_systems/weapon/actions/action_weapon_base.lua",
+          "function": "start / _setup_charge_template / _pay_warp_charge_cost_immediate",
+          "lines": "73-89,274-280,294-310"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/utilities/warp_charge.lua",
+          "function": "increase_immediate / check_new_state",
+          "lines": "26-49,58-92"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/utilities/shared_overheat_and_warp_charge_functions.lua",
+          "function": "add_immediate",
+          "lines": "5-16"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/extension_systems/weapon/actions/action_block.lua",
+          "function": "ActionBlock.start / running_action_state / finish",
+          "lines": "21-49,73-109"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/utilities/attack/attack.lua",
+          "function": "Attack.execute, successful block state",
+          "lines": "480-493"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/utilities/attack/block.lua",
+          "function": "start_block_action / attempt_block_break",
+          "lines": "17-82,130-234"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/utilities/minion_attack.lua",
+          "function": "blocked-on-minions flag",
+          "lines": "1178-1195"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/combat_swords/combatsword_p3_m1.lua",
+          "function": "action_parry_special_psyker / action_attack_special_riposte_psyker",
+          "lines": "1061-1124,1180-1235"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/combat_swords/combatsword_p3_m2.lua",
+          "function": "action_parry_special_psyker / action_attack_special_riposte_psyker",
+          "lines": "881-944,1000-1055"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/combat_swords/combatsword_p3_m3.lua",
+          "function": "action_parry_special_psyker / action_attack_special_riposte_psyker",
+          "lines": "887-950,1007-1062"
+        }
+      ],
+      "existing_state": [
+        "ws.template.actions selected parry settings",
+        "_parry_request, _parry_target146, _parry_template146, _parry_request_t",
+        "native unit_data warp_charge current_percentage/state; current buff stat_buffs; psychic_fortress",
+        "native charge template, successful block has_blocked; native parser input",
+        "existing _block_plan and dodge selection"
+      ],
+      "required_edits": [
+        "In SmartDefense _parry_chain_plan keep native class-aware admission and return selected settings. For selected parry with charge_template=combatsword_p3_parry_psyker_charge, calculate resource safety from CURRENT local unit and native charge settings (.04, use_charge=false); read live finite warp_charge.current_percentage/state and buff stats warp_charge_amount*warp_charge_immediate_amount, and psychic_fortress (or native delay_explosion_to_finish if actually declared; these marks do not declare it). Derive exactly native immediate overload condition current>=1 AND current+cost>1 without prevention. No invented 90%/95% threshold; below 100% a clamped first payment is not by itself explosion proof.",
+        "In _can_parry before returning admitted optional parry, compare that unsafe or unknown cost with current lawful protective alternative. For available ordinary _block_plan/_can_block_threat or existing dodge response, prefer that protection rather than costly special. No universal rejection of emergency protection or of a free/non-Psyker route. If no comparable protection exists, preserve existing defensive decision, explicitly distinguish emergency residual risk from safe automatic spending. Do not create another input owner; do not cancel a successful native parry to avoid cost because ActionBlock.finish pays on any finish after has_blocked.",
+        "Use the same resource decision at Core parse_input140 _parry_request revalidation (1270-1301). Recompute current native selected plan and live Peril/stat/buff proof; on newly unsafe optional request, retire pending special and preserve/run existing proven guard/dodge fallback in that frame. Do not merely clear _auto_block_required or return before fallback. Physical weapon_extra_pressed stays untouched. Preserve exact threat, template, action, epoch and deadline checks.",
+        "Apply only to class-gated charge route; no edit to native parry, no synthetic resource writes or invented payment receipts. Keep existing block and native riposte after actual has_blocked, distinguish admission from settlement. If resource data unavailable, treat as unknown, prefer equally lawful protection if possible; no fake zero cost."
+      ],
+      "invariants": [
+        "No additional special press or parry input",
+        "Manual input untouched; no universal cooldown",
+        "Native has_blocked and host finish own debit; native receipt not inferred from forecast",
+        "No loss of existing guard/dodge protection on optional rejection",
+        "No claim that 96% + .04 explodes; actual immediate gate is current>=1 and positive overflow"
+      ],
+      "development_completion": [
+        "Psyker optional parry at full positive-cost unprotected Peril chooses lawful safer response; non-Psyker or actual zero/prevented cost follows existing parry",
+        "Final writer revalidates same resource contract and preserves protection",
+        "No second owner, no forced cancellation of admitted native block"
+      ],
+      "future_acceptance": [
+        "All three exact class branches, low/full Peril, positive/zero cost, psychic_fortress, no block vs blocked, interruption and native finish, alternative guard/dodge and no feasible alternative, manual input. Native/host resource settlement separately witnessed; no current PASS."
+      ],
+      "latest_source_precheck": "Read latest branch, staged and unstaged work for these exact functions. Retain any newer equivalent fix. Do not reset to 0412-02. After each coherent production change update CURRENT_SCOPE_143.json and WORK_STATE.md, commit and immediately push smartfamily-143-b18 before next; preserve AGENTS.md rule. No validation; acceptance infrastructure in separate commits.",
+      "remaining_source_investigation": []
+    },
+    {
+      "unit_id": "MELEE02-DIRECT-COMPARISON",
+      "priority": "P2",
+      "change_class": "PRODUCTION",
+      "disposition": "CONFIRMED_PRODUCTION_CHANGE_REQUIRED",
+      "original_requirement_ids": [
+        1,
+        2,
+        5,
+        9,
+        21,
+        22,
+        23,
+        24,
+        47
+      ],
+      "affected_identities": [
+        "ogryn_combatblade_p1_m1",
+        "ogryn_combatblade_p1_m2",
+        "ogryn_combatblade_p1_m3",
+        "combatknife_p1_m1",
+        "combatknife_p1_m2",
+        "combatsword_p2_m1",
+        "combatsword_p2_m2",
+        "combatsword_p2_m3"
+      ],
+      "dependencies": [
+        "C01-HOLD",
+        "C02-CONTEXT",
+        "MELEE01-ORDERED-BRANCH",
+        "S03-BUDGET"
+      ],
+      "defect": "Engine.eligible excludes kind=special even for genuine direct damaging sweep; exact root and future sequence exclude eight assigned native specials. Fallback search and chain_tactical_candidate146 are real but terminal/static utility, not exact first contact plus native continuation. Ogryn blade wield lacks special_action despite idle direct special start_input. Root adapter only restores observed windup, not direct special. The gap is comparison/admission representation, not absent native execution.",
+      "production_or_acceptance_files": [
+        {
+          "path": "install/mods/SmartMelee/scripts/mods/SmartMelee/SmartMeleeWeaponCatalog.lua",
+          "function": "legal_root_probe_next22 / profile_features",
+          "lines": "146-234,307-340"
+        },
+        {
+          "path": "install/mods/SmartMelee/scripts/mods/SmartMelee/SmartMeleeNativeActionGraph.lua",
+          "function": "decision_edges / combo_edge_time18",
+          "lines": "254-300,392-516"
+        },
+        {
+          "path": "install/mods/SmartMelee/scripts/mods/SmartMelee/SmartMeleeActionTiming.lua",
+          "function": "native_root_windup146 / native_root_edges146 / native_admission146 / native_condition146",
+          "lines": "419-556,622-628"
+        },
+        {
+          "path": "install/mods/SmartMelee/scripts/mods/SmartMelee/SmartMeleeCombatPlanner.lua",
+          "function": "decision_plan / build_plan",
+          "lines": "78-221,279-333,509-756"
+        },
+        {
+          "path": "install/mods/SmartMelee/scripts/mods/SmartMelee/SmartMeleeDecisionEngine.lua",
+          "function": "measure_target / Engine.project / eligible / root_jobs35 / Engine.choose",
+          "lines": "187-406,622-670,772-1420"
+        },
+        {
+          "path": "install/mods/SmartMelee/scripts/mods/SmartMelee/SmartMeleeSpecialSemantics.lua",
+          "function": "special_behavior / action_features / estimate_action_damage",
+          "lines": "6-125,128-180,354-470"
+        },
+        {
+          "path": "install/mods/SmartMelee/scripts/mods/SmartMelee/SmartMeleePlanLifecycle.lua",
+          "function": "update_plan",
+          "lines": "30-323"
+        },
+        {
+          "path": "install/mods/SmartMelee/scripts/mods/SmartMelee/SmartMeleeAttackExecutor.lua",
+          "function": "_smart_melee_apply_input",
+          "lines": "474-1395"
+        },
+        {
+          "path": "install/mods/SmartMelee/scripts/mods/SmartMelee/SmartMeleeTrigger.lua",
+          "function": "native guard and windup ownership",
+          "lines": "550-608"
+        },
+        {
+          "path": "install/mods/SmartMelee/scripts/mods/SmartMelee/SmartMeleeWeaponExceptions.lua",
+          "function": "native_special_class146",
+          "lines": "46-74"
+        },
+        {
+          "path": "install/mods/SmartMelee/scripts/mods/SmartMelee/SmartMeleeChainSearch.lua",
+          "function": "preferred_special_edge / search",
+          "lines": "6-125,158-360"
+        },
+        {
+          "path": "install/mods/SmartMelee/scripts/mods/SmartMelee/SmartMeleeNativeChainRouting.lua",
+          "function": "native_route_search146 / chain_tactical_candidate146",
+          "lines": "343-419,1192-1290"
+        },
+        {
+          "path": "install/mods/SmartMelee/scripts/mods/SmartMelee/SmartMeleeSpecialInputTransactions.lua",
+          "function": "special_input",
+          "lines": "274-515"
+        },
+        {
+          "path": "install/mods/SmartMelee/scripts/mods/SmartMelee/SmartMeleeSpecialPostState.lua",
+          "function": "note_special_injected / direct_post146 / special_post_policy",
+          "lines": "71-119,182-276,360-374"
+        },
+        {
+          "path": "install/mods/SmartMelee/scripts/mods/SmartMelee/SmartMeleeNativeActionGraph.lua",
+          "function": "direct_special_penalty",
+          "lines": "6-35"
+        }
+      ],
+      "native_references": [
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/combat_blades/ogryn_combatblade_p1_m1.lua",
+          "function": "action_special_uppercut",
+          "lines": "985-1064"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/combat_blades/ogryn_combatblade_p1_m2.lua",
+          "function": "action_special_uppercut",
+          "lines": "1018-1098"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/combat_blades/ogryn_combatblade_p1_m3.lua",
+          "function": "action_special_uppercut",
+          "lines": "974-1054"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/combat_knives/combatknife_p1_m1.lua",
+          "function": "action_special_jab / action_melee_start_left_jab_combo / action_left_heavy_jab_combo",
+          "lines": "881-1074"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/combat_knives/combatknife_p1_m2.lua",
+          "function": "action_special_jab / action_melee_start_left_jab_combo / action_left_heavy_jab_combo",
+          "lines": "957-1149"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/combat_swords/combatsword_p2_m1.lua",
+          "function": "action_attack_special / action_melee_start_special / action_attack_special_2",
+          "lines": "952-1176"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/combat_swords/combatsword_p2_m2.lua",
+          "function": "action_attack_special / action_melee_start_special / action_attack_special_2",
+          "lines": "948-1172"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/combat_swords/combatsword_p2_m3.lua",
+          "function": "action_attack_special / action_melee_start_special / action_attack_special_2",
+          "lines": "1023-1248"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/combat_blades/settings_templates/combat_blade_damage_profile_templates.lua",
+          "function": "special_uppercut_plus",
+          "lines": "1160-1269"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/combat_knives/settings_templates/combat_knife_damage_profile_templates.lua",
+          "function": "jab_special",
+          "lines": "542-638"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/combat_swords/settings_templates/combatsword_damage_profile_templates.lua",
+          "function": "light_combatsword_p2_special / light_combatsword_p2_special_followup",
+          "lines": "906-995,379-456"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/utilities/action/action_handler.lua",
+          "function": "_valid_action_from_action_input / _validate_chain_action",
+          "lines": "846-934"
+        }
+      ],
+      "existing_state": [
+        "Engine root_jobs35 / path / projected health and contact probabilities",
+        "decision_edges topology, chain entries, _sms_special_behavior",
+        "existing ctx.status.action_geometry22, native_reach, current target/epoch and plan budget",
+        "native exact selected branch; _smart_melee_direct_pending146 / _smart_melee_direct_recovery146"
+      ],
+      "required_edits": [
+        "Extend existing SmartMeleeDecisionEngine eligible and root_jobs35 narrowly for source-proven direct special (edge.kind==special, actual action.kind==sweep, native_special_class146==direct and special_behavior==direct). Exclude block/parry, toggle, special-windup, projectile, utility and unknown. Check suppression, force-normal, resource/commitment and safety, not new broad admission. Label the copied edge _sms_special_behavior=direct, use source entry and actual native parser raw key. Root fairness still evaluates ordinary L/H before discretionary duplicate variants.",
+        "In SmartMeleeActionTiming.native_root_edges146 and SmartMeleeCombatPlanner.decision_plan include idle direct special only if actual current handler has no running action, action_input_is_currently_valid AND _valid_action_from_action_input resolve exact sweep for special_action. This is necessary for blade templates whose action_wield omits special but idle base action exposes it. Do not invent a wield link; while wielding, only actual running native chain is legal. Use existing native_admission146 at input boundary for exact action. For later chain use projected source key, ordered native alternatives and actual start/chain deadlines, not live validator for fictional future.",
+        "Extend existing legal_root_probe_next22/decision_plan root geometry to validate exact direct sweep for same target and native profile/envelope; do not widen ordinary reach or create a separate target selector. Use Engine.project native scalar damage and existing action_features/attack_utility/safety with direct_special_penalty constraints. Preserve weak/control-only penalty; if body damage is zero and impact uncertain, do not claim kill or guaranteed stagger. Allow demonstrated native impact/control to enter comparable bounded utility, not an unconditional HP bonus.",
+        "After selected direct sweep use Engine.choose existing path health/time update and decision_edges actual continuation. For knife jab, score jab first contact and both release alternatives at actual timing (same heavy-profile action, distinct input/timing); for P2 overhead score first hit then L special_2 or H ordinary; for each blade uppercut use its actual return. Account for final sweep overlap floor and native time scaling; avoid counting terminal utility without initial contact or counting first hit twice. Do not claim a predicted hit is confirmed. Rebuild on actual new action generation.",
+        "In build_plan keep fallback search and native_chain_tactical_candidate146 only for genuinely unrepresented routes or when exact native evidence unavailable. Do not let terminal-only heuristic override a fully compared direct sequence or issue duplicate special. _smart_melee_apply_input routes selected direct to existing special_input and note_special_injected/direct_post146. Revalidate exact action/start/context/raw and current manual/guard owner; no extra synthetic LMB or direct native call. Preserve current direct recovery and no repeated pending special."
+      ],
+      "invariants": [
+        "One writer, one selected legal branch, exact native start/terminal; no independent direct-special scheduler",
+        "No guard/parry/toggle auto-off introduced; no default pressure/spam threshold",
+        "Same target, health, pose, current simulation/epoch and bounded shared budget",
+        "Native damage and impact estimates separate from hit receipt; no hit invented",
+        "No release before final overlap or admission on replaced context"
+      ],
+      "development_completion": [
+        "All eight direct specials enter exact comparable path when natively admitted; blade idle and wield distinguished; first and continuation contacts compare to ordinary routes under same budget",
+        "Existing weak direct special rejection and ordinary native paths remain",
+        "Native executor uses existing direct transaction and parser; no extra owner or duplicate special request"
+      ],
+      "future_acceptance": [
+        "Each of eight marks: low-value normal wins; useful direct high-value case and exact native parser start; occlusion, guard, manual, no premature chain, terminal; blade idle and per-mark push; knife L vs H same profile; P2 two contacts and exact next input. Future controlled and live evidence as appropriate."
+      ],
+      "latest_source_precheck": "Read latest branch, staged and unstaged work for these exact functions. Retain any newer equivalent fix. Do not reset to 0412-02. After each coherent production change update CURRENT_SCOPE_143.json and WORK_STATE.md, commit and immediately push smartfamily-143-b18 before next; preserve AGENTS.md rule. No validation; acceptance infrastructure in separate commits.",
+      "remaining_source_investigation": []
+    },
+    {
+      "unit_id": "MELEE02-HIT-MASS",
+      "priority": "P2",
+      "change_class": "PRODUCTION",
+      "disposition": "CONFIRMED_PRODUCTION_CHANGE_REQUIRED",
+      "original_requirement_ids": [
+        1,
+        2,
+        5,
+        9,
+        47
+      ],
+      "affected_identities": [
+        "combatsword_p2_m1",
+        "combatsword_p2_m2",
+        "combatsword_p2_m3"
+      ],
+      "dependencies": [
+        "MELEE02-DIRECT-COMPARISON",
+        "S03-BUDGET"
+      ],
+      "defect": "Native ActionSweep applies action_armor_hit_mass_mod per hit using resolved armor. Engine.measure_target scales secondary geometric probability by profile cleave only and Engine.project independently scores up to three victims; no action_armor_hit_mass_mod consumer exists in SmartMelee production. Thus two same-profile native actions with different armor mass modifiers are not compared on correct carry-through; a real remaining modeling gap, not evidence of actual extra hits.",
+      "production_or_acceptance_files": [
+        {
+          "path": "install/mods/SmartMelee/scripts/mods/SmartMelee/SmartMeleeDecisionEngine.lua",
+          "function": "measure_target / Engine.project",
+          "lines": "187-395"
+        },
+        {
+          "path": "install/mods/SmartMelee/scripts/mods/SmartMelee/SmartMeleeSpecialSemantics.lua",
+          "function": "action_features / estimate_action_damage",
+          "lines": "128-180,354-470"
+        },
+        {
+          "path": "install/mods/SmartMelee/scripts/mods/SmartMelee/SmartMeleeNativeDamageCache.lua",
+          "function": "decision_native_damage",
+          "lines": "113-240"
+        },
+        {
+          "path": "install/mods/SmartMelee/scripts/mods/SmartMelee/SmartMeleeCombatPlanner.lua",
+          "function": "decision_plan / api.project",
+          "lines": "78-221,279-333"
+        },
+        {
+          "path": "install/mods/SmartMelee/scripts/mods/SmartMelee/SmartMeleeTargetGeometry.lua",
+          "function": "ordered target geometry / secondary candidates",
+          "lines": "69-170,234-324"
+        }
+      ],
+      "native_references": [
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/extension_systems/weapon/actions/action_sweep.lua",
+          "function": "ActionSweep._calculate_max_hit_mass / _current_max_hit_mass / _process_hit",
+          "lines": "328-357,1318-1324,1350-1397"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/utilities/attack/hit_mass.lua",
+          "function": "target_hit_mass",
+          "lines": "12-59"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/utilities/attack/damage_profile.lua",
+          "function": "max_hit_mass",
+          "lines": "25-79"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/combat_swords/combatsword_p2_m1.lua",
+          "function": "action_armor_hit_mass_mod",
+          "lines": "290-293,515-518,1168-1170"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/combat_swords/combatsword_p2_m2.lua",
+          "function": "action_armor_hit_mass_mod",
+          "lines": "512-515,740-743,1164-1166"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/combat_swords/combatsword_p2_m3.lua",
+          "function": "action_armor_hit_mass_mod",
+          "lines": "964-967,1240-1242"
+        }
+      ],
+      "existing_state": [
+        "existing ctx.native_inputs50 per-decision target snapshot; selected action/charge/power/crit, armor/zone",
+        "Engine.project target_damage, target_variance_next18, original indices and scene cache",
+        "native DamageProfile.max_hit_mass, HitMass.target_hit_mass and armor abort"
+      ],
+      "required_edits": [
+        "Use existing native action damage/profile selection and source-backed scalar state; add per-action/target mass projection inside existing Engine.project via decision_plan API, not global cache. Native ActionSweep._calculate_max_hit_mass uses max(DamageProfile.max_hit_mass attack, impact), lerp, power, charge, buffs and crit/infinite-cleave gates; preserve semantics. Read actual target_hit_mass and resolved armor for same known zone and weakspot hypothesis; multiply by action.action_armor_hit_mass_mod[armor] or 1. Use only currently valid unit/extension snapshot and finite values; known native infinite cleave is distinct from missing.",
+        "For ordered/known possible contact sequence, accumulate consumed mass. Current hit remains included when threshold crossed; stop subsequent projected contacts when accumulated >= native max OR armor/breed abort applies, independent of mass. Apply native abort profile selection from existing contact-forecast correction if available. Preserve native damage target indices, distinct body/head hypotheses and conservative estimates where actual overlap order unknown. If order/zone/crit cannot be established, retain bounded uncertainty, no artificial extra hit or unconditional drop based on distance order. Do not confuse mass multiplier with damage multiplier.",
+        "For P2 M1 use actual action_left_light .25 armored/.1 super and action_right_light .5/.1; M2 action_right_light .5/.1, action_left_light_2 .25/.1; M3 action_right_light_2 .25/.1. All three special_2 .75 super only. Derive fields from action object, not weapon table of constants; no global armor override. Keep same native reach/LOS and existing duplicate-unit exclusion.",
+        "Ensure memo key includes selected action and resolved charge/zone/armor/buff snapshot; bounded optional budget, conservative existing fallback on absent mass evidence. Do not call native Attack.execute or retain live references across callbacks."
+      ],
+      "invariants": [
+        "No multiplier applied to HP damage directly",
+        "No guaranteed cleave through armor, shields, or unobserved hit order",
+        "Current victim can take hit even if it terminates chain; only subsequent victims excluded",
+        "Preserve actual native source profile and target index; no synthetic hit evidence"
+      ],
+      "development_completion": [
+        "Different mass factors can affect ranked carry-through for otherwise identical native profiles when current valid snapshot supports that conclusion",
+        "Unknown actual contacts remain forecasts and existing defense geometry remains authoritative",
+        "No duplicate native model or unbounded extra ray/target scans"
+      ],
+      "future_acceptance": [
+        "Per mark controlled scalar mass fixtures around threshold, same-profile action differences, super armor .75 followup, armor abort separate, weakspot/crit and no-known-order/unknown data; later native ordered contacts and damage receipts."
+      ],
+      "latest_source_precheck": "Read latest branch, staged and unstaged work for these exact functions. Retain any newer equivalent fix. Do not reset to 0412-02. After each coherent production change update CURRENT_SCOPE_143.json and WORK_STATE.md, commit and immediately push smartfamily-143-b18 before next; preserve AGENTS.md rule. No validation; acceptance infrastructure in separate commits.",
+      "remaining_source_investigation": []
+    },
+    {
+      "unit_id": "MELEE02-CROWBAR-MODE",
+      "priority": "P2",
+      "change_class": "PRODUCTION",
+      "disposition": "CONFIRMED_PRODUCTION_CHANGE_REQUIRED",
+      "original_requirement_ids": [
+        1,
+        2,
+        9,
+        10,
+        12,
+        21,
+        22,
+        24,
+        47
+      ],
+      "affected_identities": [
+        "crowbar_p1_m1"
+      ],
+      "dependencies": [
+        "MELEE01-STICKY-ADMISSION",
+        "MELEE01-CONTACT-FORECAST",
+        "MELEE01-SNAPSHOT",
+        "MELEE01-ORDERED-BRANCH",
+        "S03-BUDGET"
+      ],
+      "defect": "Crowbar has two persistent modes with generated different actions, not a one-shot damage profile switch. Current activation_marginal compares same source frontier false/true, ignores actual toggle node and inherited conditional priority; active persistent toggle returns utility. Missing source-backed two-direction marginal and exact post-toggle graph, in addition to prior shared sticky gaps.",
+      "production_or_acceptance_files": [
+        {
+          "path": "install/mods/SmartMelee/scripts/mods/SmartMelee/SmartMeleeActivationPolicy.lua",
+          "function": "activation_breakpoint_probe / activation_marginal",
+          "lines": "41-86,190-267"
+        },
+        {
+          "path": "install/mods/SmartMelee/scripts/mods/SmartMelee/SmartMeleeNativeActionGraph.lua",
+          "function": "normal_moveset_entries / entries_frontier_snapshot / reachable_frontier_snapshot",
+          "lines": "586-641,713-769"
+        },
+        {
+          "path": "install/mods/SmartMelee/scripts/mods/SmartMelee/SmartMeleeSpecialPostState.lua",
+          "function": "note_special_injected / special_post_policy",
+          "lines": "119-180,360-501"
+        },
+        {
+          "path": "install/mods/SmartMelee/scripts/mods/SmartMelee/SmartMeleeChainSearch.lua",
+          "function": "preferred_special_edge / search",
+          "lines": "6-125,158-360"
+        },
+        {
+          "path": "install/mods/SmartMelee/scripts/mods/SmartMelee/SmartMeleeWeaponCatalog.lua",
+          "function": "legal_root_probe_next22 / profile_features",
+          "lines": "146-234,307-340"
+        },
+        {
+          "path": "install/mods/SmartMelee/scripts/mods/SmartMelee/SmartMeleeNativeActionGraph.lua",
+          "function": "decision_edges / combo_edge_time18",
+          "lines": "254-300,392-516"
+        },
+        {
+          "path": "install/mods/SmartMelee/scripts/mods/SmartMelee/SmartMeleeActionTiming.lua",
+          "function": "native_root_windup146 / native_root_edges146 / native_admission146 / native_condition146",
+          "lines": "419-556,622-628"
+        },
+        {
+          "path": "install/mods/SmartMelee/scripts/mods/SmartMelee/SmartMeleeCombatPlanner.lua",
+          "function": "decision_plan / build_plan",
+          "lines": "78-221,279-333,509-756"
+        },
+        {
+          "path": "install/mods/SmartMelee/scripts/mods/SmartMelee/SmartMeleeDecisionEngine.lua",
+          "function": "measure_target / Engine.project / eligible / root_jobs35 / Engine.choose",
+          "lines": "187-406,622-670,772-1420"
+        },
+        {
+          "path": "install/mods/SmartMelee/scripts/mods/SmartMelee/SmartMeleeSpecialSemantics.lua",
+          "function": "special_behavior / action_features / estimate_action_damage",
+          "lines": "6-125,128-180,354-470"
+        },
+        {
+          "path": "install/mods/SmartMelee/scripts/mods/SmartMelee/SmartMeleePlanLifecycle.lua",
+          "function": "update_plan",
+          "lines": "30-323"
+        },
+        {
+          "path": "install/mods/SmartMelee/scripts/mods/SmartMelee/SmartMeleeAttackExecutor.lua",
+          "function": "_smart_melee_apply_input",
+          "lines": "474-1395"
+        },
+        {
+          "path": "install/mods/SmartMelee/scripts/mods/SmartMelee/SmartMeleeTrigger.lua",
+          "function": "native guard and windup ownership",
+          "lines": "550-608"
+        }
+      ],
+      "native_references": [
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/crowbars/crowbar_p1_m1.lua",
+          "function": "BASE_ACTIONS / BASE_ALLOWED_CHAIN_ACTIONS / generated actions",
+          "lines": "95-176,177-1076,1079-1535,1586-1650,1806-1808,1832-1841"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/crowbars/settings_templates/crowbar_damage_profile_templates.lua",
+          "function": "light/heavy special and sticky overrides",
+          "lines": "545-780"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/extension_systems/weapon/actions/action_toggle_weapon_special.lua",
+          "function": "ActionToggleWeaponSpecial.start/fixed_update",
+          "lines": "15-66"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/extension_systems/weapon/special_classes/weapon_special_activate_toggle.lua",
+          "function": "set_active / set_inactive / process_hit",
+          "lines": "51-100"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/extension_systems/weapon/actions/action_sweep.lua",
+          "function": "ActionSweep.allow_chain_actions / _can_start_stickyness / _update_hit_stickyness / _process_hit",
+          "lines": "464-476,666-716,720-877,1122-1125,1330-1397"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/utilities/action/sweep_stickyness.lua",
+          "function": "num_damage_instances_this_frame",
+          "lines": "41-77"
+        }
+      ],
+      "existing_state": [
+        "native slot special_active and special_active_at_start",
+        "activation_cache keyed by root/activation, reachable_frontier_snapshot, existing stance/mode transaction",
+        "actual generated from-activate action links and inherited predicates",
+        "native manual_toggle, no debit counter"
+      ],
+      "required_edits": [
+        "Extend existing MELEE01-ORDERED-BRANCH implementation to Crowbar: in normal_moveset_entries, entries_frontier_snapshot, reachable_frontier_snapshot and Engine.choose resolve first-valid native ordered alternatives against projected flag; current root actual priority resolver, future guarded links evaluate slot-special predicate from projected scalars. Mode-dependent source conditions cannot be bypassed by selecting unconditional shadowed normal edge. Preserve native link times and final overlap, idle base vs chain-only generated actions. Never execute arbitrary future callbacks on live data.",
+        "In special_behavior/ preferred_special_edge narrowly recognize Crowbar both directions using native toggle and native flag, not animation text. Use activation_marginal and activation_breakpoint_probe with actual current mode and target alternate mode; compare no-toggle from current node versus toggle from actual selected action_special_activate_1 or 2, using its .5 follow-up and corresponding from-activate generated actions with their actual power. Apply native toggle activation 0 / deactivation .1 and time_scale/chain admission, not universal activation delay. Mode value includes sticky conditional follow-up and commitment via previous shared contact-forecast unit, not assumed all hits sticky.",
+        "Preserve existing safety and hysteresis for optional activation/mode changes; only choose a switch for current proven useful opportunity, including ordinary mode when its route materially wins. Never turn off merely because target changes, quiet travel, kill or weapon switch; native set_inactive_func only recognizes manual_toggle, synthetic real native special input invokes that reason if valid. No charge debit for this class. Keep exact normal path if evidence unknown or budget exhausted.",
+        "In note_special_injected/special_post_policy correlate mode_toggle to same native toggle action, action start/context/generation/template/slot and required observed flag transition from pre_active to intended opposite mode. For Crowbar, do not accept unrelated graph/hash change or time as native ACK. Continuation after native flag transition follows its actual from-activate action graph; use existing special_input and _smart_melee_apply_input; cancel only existing pending owner on manual/context/defense invalidation. Do not auto-toggle twice or re-energize on target change."
+      ],
+      "invariants": [
+        "Native mode survives hit/abort/target switch; only actual native toggle changes flag",
+        "No charge debit or reset invented; snapshot-at-start separate from live flag",
+        "Sticky native hold/abort gates reused; no unconditional wait if no sticky",
+        "Both alternate mode graphs and generated 550/600 overrides respected; one owner",
+        "No fake native action or condition"
+      ],
+      "development_completion": [
+        "Both directions evaluated with actual generated continuation; branch projection filters native ordered alternatives from real mode",
+        "Explicit worthwhile return to blunt is possible, no gratuitous off/retoggle",
+        "Exact native slot flip and native action context required; no acceptance via graph alone"
+      ],
+      "future_acceptance": [
+        "Native ordered clone links, toggle1/2 active/inactive, from-activate L/H power, pushfollow branches, no-change on target switch, blocked/abort/no-sticky, single rip damage/terminal and dodge escape, low-value no-toggle and high-value bidirectional choice."
+      ],
+      "latest_source_precheck": "Read latest branch, staged and unstaged work for these exact functions. Retain any newer equivalent fix. Do not reset to 0412-02. After each coherent production change update CURRENT_SCOPE_143.json and WORK_STATE.md, commit and immediately push smartfamily-143-b18 before next; preserve AGENTS.md rule. No validation; acceptance infrastructure in separate commits.",
+      "remaining_source_investigation": []
+    },
+    {
+      "unit_id": "MELEE02-ACCEPTANCE",
+      "priority": "P7",
+      "change_class": "ACCEPTANCE_INFRASTRUCTURE",
+      "disposition": "ACCEPTANCE_INFRASTRUCTURE_CHANGE_REQUIRED",
+      "original_requirement_ids": [
+        1,
+        2,
+        9,
+        10,
+        21,
+        22,
+        24,
+        42,
+        44,
+        47,
+        50
+      ],
+      "affected_identities": [
+        "crowbar_p1_m1",
+        "ogryn_combatblade_p1_m1",
+        "ogryn_combatblade_p1_m2",
+        "ogryn_combatblade_p1_m3",
+        "combatknife_p1_m1",
+        "combatknife_p1_m2",
+        "combatsword_p1_m1",
+        "combatsword_p1_m2",
+        "combatsword_p1_m3",
+        "combatsword_p2_m1",
+        "combatsword_p2_m2",
+        "combatsword_p2_m3",
+        "combatsword_p3_m1",
+        "combatsword_p3_m2",
+        "combatsword_p3_m3"
+      ],
+      "dependencies": [
+        "MELEE02-PARRY-PERIL",
+        "MELEE02-DIRECT-COMPARISON",
+        "MELEE02-HIT-MASS",
+        "MELEE02-CROWBAR-MODE",
+        "MELEE01-ORDERED-BRANCH",
+        "MELEE01-ACCEPTANCE",
+        "A05-MATRIX",
+        "A04-JIT"
+      ],
+      "defect": "All 390 matrix positions already mapped or explicitly absence-tagged: 376 mapped and 14 native-absence powered_lane. Native special_activation fixture manual direct branch (test143.lua:2090-2147) observes no-hit sweep terminal or special block start/end, not automatic comparative choice or successful parry riposte. Generic planned special branch after 2170 requires special_active==true, which is not the native contract for direct sweep or parry. Crowbar powered_lane requires flag and native sweep but does not prove ordered clone mode, sticky or actual return. Exact receipt/absence ingestion remains A05-MATRIX.",
+      "production_or_acceptance_files": [
+        {
+          "path": "validation/harness/test143.lua",
+          "function": "native_axe_pipeline: special activation/direct block/direct sweep/powered followup",
+          "lines": "972-1209,1930-2260,3104-3119"
+        },
+        {
+          "path": "validation/harness/test_production143.lua",
+          "function": "native_matrix_melee camera/target branches",
+          "lines": "1103-1115"
+        },
+        {
+          "path": "validation/current_acceptance18.py",
+          "function": "report matrix field accounting",
+          "lines": "456-470,592-593"
+        },
+        {
+          "path": "validation/CURRENT_MATRIX_CASES_143.csv",
+          "function": "existing 26 fields per mark",
+          "lines": "all assigned rows"
+        }
+      ],
+      "native_references": [
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/foundation/utilities/table.lua",
+          "function": "_table_clone / table.clone",
+          "lines": "39-54"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/base_template_settings.lua",
+          "function": "generate_action_overrides / generate_wield_chain_actions",
+          "lines": "323-376"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/base_template_settings.lua",
+          "function": "actions.action_unwield and standard actions",
+          "lines": "110-133,161-320"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/default_melee_action_input_setup.lua",
+          "function": "action_inputs and hierarchy",
+          "lines": "5-235"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/utilities/action/action_handler.lua",
+          "function": "_finish_action; _check_chain_actions; _validate_chain_action; _valid_action_from_action_input; action_input_is_currently_valid",
+          "lines": "214-247,762-934,994-1002,1105-1138"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/utilities/weapon_tweaks.lua",
+          "function": "create_new / extract_weapon_tweaks",
+          "lines": "5-49"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/damage/damage_profile_templates.lua",
+          "function": "WeaponTweaks.extract_weapon_tweaks / name stamping",
+          "lines": "33-83"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/extension_systems/weapon/actions/action_block.lua",
+          "function": "ActionBlock.start / running_action_state / finish",
+          "lines": "21-49,73-109"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/utilities/attack/attack.lua",
+          "function": "Attack.execute, successful block state",
+          "lines": "480-493"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/utilities/attack/block.lua",
+          "function": "start_block_action / attempt_block_break",
+          "lines": "17-82,130-234"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/utilities/minion_attack.lua",
+          "function": "blocked-on-minions flag",
+          "lines": "1178-1195"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/extension_systems/weapon/actions/action_sweep.lua",
+          "function": "ActionSweep.allow_chain_actions / _can_start_stickyness / _update_hit_stickyness / _process_hit",
+          "lines": "464-476,666-716,720-877,1122-1125,1330-1397"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/utilities/action/sweep_stickyness.lua",
+          "function": "num_damage_instances_this_frame",
+          "lines": "41-77"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/extension_systems/weapon/actions/action_sweep.lua",
+          "function": "ActionSweep._calculate_max_hit_mass / _current_max_hit_mass / _process_hit",
+          "lines": "328-357,1318-1324,1350-1397"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/utilities/attack/hit_mass.lua",
+          "function": "target_hit_mass",
+          "lines": "12-59"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/utilities/attack/damage_profile.lua",
+          "function": "max_hit_mass",
+          "lines": "25-79"
+        }
+      ],
+      "existing_state": [
+        "native_actions.starts/finishes/sweep_terminals; started; context/start/raw; block.is_blocking/has_blocked",
+        "current matrix fields and absence tags; exact candidate source/harness identity",
+        "controlled native Lua no-hit vs live native effect proof"
+      ],
+      "required_edits": [
+        "Keep 390 assigned positions, 1846 overall melee, 1560 ranged, all other historical denominator and gate definitions. Extend same test143 native_axe_pipeline special_activation to distinguish planner-selected direct and physical direct paths before generic special_active requirement. Both must show one correct native start/context/raw, exact terminal, actual special flag unchanged, and no duplicate owner. Add high/low comparative and exact continuation assertions in existing fixture branches for eight direct routes; do not turn manual special into automatic selection PASS.",
+        "For all six parry marks use actual native block/riposte callback path. Assert has_blocked event from correct native block generation, parser automatic parry, right class riposte and native end; no has_blocked -> no riposte; manual priority/cancel. P3 actual native host payment and full-Peril alternative tested separately; if real host/effect not modeled, NOT_VERIFIED with scope rather than invented hit/stat. Preserve no-hit direct block terminal result but do not use it as full riposte proof.",
+        "Crowbar fixture covers native two directions, exact native flag flip/start/context, mode-dependent clone link and .5 timing; sticky admission/contact/exit separately in existing MELEE01 adapter. Do not demand a consumable decrement. Add P2 action mass controlled scalar/native profile cases per exact field and use existing shared native hit witnesses for actual collision. Ordinary continuous/hold_release/guard/target cases stay in place.",
+        "Authenticate 14 powered_lane native absences: no persistent powered special class/activation or powered L/H lane in 3 blades, 2 knives, 9 swords; class-gated parry/riposte and Peril cost is not persistent powered mode. Do not mark special_activation absent. Crowbar powered_lane applicable. A05-MATRIX exact-field evaluator must preserve native absence provenance and not substitute generic PASS or inferred absence. Keep 376 mapped positions; no historical gate changes or new framework."
+      ],
+      "invariants": [
+        "Existing case IDs and 26 fields per mark retained",
+        "No controlled no-hit proof promoted to actual live damage or comparative merit",
+        "Native absence is authenticated per exact candidate, not an ignored row",
+        "No execution during development; current candidate receipts only"
+      ],
+      "development_completion": [
+        "Exact assigned coverage, direct/parry/activation field contracts and native absence accounting are encoded; no weakened assertions",
+        "All future test registration and result intake use existing harness/report only"
+      ],
+      "future_acceptance": [
+        "Separately authorized exact-candidate LuaJIT2.1, controlled fixtures, native/live effect, timing and memory witnesses; no test execution in this batch."
+      ],
+      "latest_source_precheck": "Read latest branch, staged and unstaged work for these exact functions. Retain any newer equivalent fix. Do not reset to 0412-02. After each coherent production change update CURRENT_SCOPE_143.json and WORK_STATE.md, commit and immediately push smartfamily-143-b18 before next; preserve AGENTS.md rule. No validation; acceptance infrastructure in separate commits.",
+      "remaining_source_investigation": []
+    }
+  ],
+  "existing_unit_extensions": [
+    {
+      "existing_unit_id": "MELEE01-STICKY-ADMISSION",
+      "additional_identities": [
+        "crowbar_p1_m1"
+      ],
+      "precise_delta": "Crowbar 95-176 sets disallow_chain_actions=true in both sticky profiles; apply same native allow_chain_actions/is_sticky check. Native dodge remains allowed, so do not forbid emergency dodge."
+    },
+    {
+      "existing_unit_id": "MELEE01-CONTACT-FORECAST",
+      "additional_identities": [
+        "crowbar_p1_m1"
+      ],
+      "precise_delta": "Crowbar light/heavy rip instances 1 at .9*.315=.2835 / .9*.55=.495 after sticky start; native fixed clock, default power, selected native charge/profile, conditional dodge exit and .05 stamina. Use actual hit_stickyness_settings even though special sweep has base damage_profile and separate action predicate; pushfollow_special does not have sticky. Native abort, active-at-start, actor/zone eligibility and alive exit required; no invented damage."
+    },
+    {
+      "existing_unit_id": "MELEE01-SNAPSHOT",
+      "additional_identities": [
+        "crowbar_p1_m1"
+      ],
+      "precise_delta": "Reuse separate native special_active_at_start snapshot for sweep/abort/sticky selection. No activation-count debit or automatic expiry for Crowbar; class custom set_inactive only on manual_toggle. Do not transplant one-hit class behavior."
+    },
+    {
+      "existing_unit_id": "MELEE01-ORDERED-BRANCH",
+      "additional_identities": [
+        "crowbar_p1_m1",
+        "combatsword_p3_m1",
+        "combatsword_p3_m2",
+        "combatsword_p3_m3"
+      ],
+      "precise_delta": "Crowbar generated branch arrays and actual toggle nodes as above. P3 each action_melee_start_left callback reads last_sweep_action_t + .5 <= native t; both first windup and first light finish stamp their own start_t, even on interruption, and native validates candidate before finishing previous action (ActionHandler 214-247,762-845). Where bounded lookahead actually revisits left root, carry the current observed weapon-extension scalar and projected start/finish callback stamp; validate at projected candidate t before applying source finish stamp. Never invoke finish callbacks on live state or create global cooldown. For P3 M1 return from L4, M2 no ordinary L3 return to left (L3 -> right), M3 L3 return to left, push and parry exits per template. Existing live root check already present; no claim that current real ordinary chains violate .5. If future path cannot reach gate within horizon, no added delay. Exact live admission remains authoritative."
+    }
+  ],
+  "closed_source_investigation_omissions": [
+    {
+      "category": "MELEE",
+      "identity": "crowbar_p1_m1",
+      "status": "SOURCE_INVESTIGATION_INCOMPLETE",
+      "uninspected": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/crowbars/crowbar_p1_m1.lua; exact conditional callbacks, inherited/rewritten input and chain tables and generated BaseTemplateSettings routes were not exhaustively individually adjudicated. Retained shared native planner support is not a mark-level completion proof. Relevant generated/clone sites are enumerated in closure_generated_semantics_map; source map is not their semantic adjudication."
+    },
+    {
+      "category": "MELEE",
+      "identity": "ogryn_combatblade_p1_m1",
+      "status": "SOURCE_INVESTIGATION_INCOMPLETE",
+      "uninspected": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/combat_blades/ogryn_combatblade_p1_m1.lua; exact conditional callbacks, inherited/rewritten input and chain tables and generated BaseTemplateSettings routes were not exhaustively individually adjudicated. Retained shared native planner support is not a mark-level completion proof. Relevant generated/clone sites are enumerated in closure_generated_semantics_map; source map is not their semantic adjudication."
+    },
+    {
+      "category": "MELEE",
+      "identity": "ogryn_combatblade_p1_m2",
+      "status": "SOURCE_INVESTIGATION_INCOMPLETE",
+      "uninspected": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/combat_blades/ogryn_combatblade_p1_m2.lua; exact conditional callbacks, inherited/rewritten input and chain tables and generated BaseTemplateSettings routes were not exhaustively individually adjudicated. Retained shared native planner support is not a mark-level completion proof. Relevant generated/clone sites are enumerated in closure_generated_semantics_map; source map is not their semantic adjudication."
+    },
+    {
+      "category": "MELEE",
+      "identity": "ogryn_combatblade_p1_m3",
+      "status": "SOURCE_INVESTIGATION_INCOMPLETE",
+      "uninspected": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/combat_blades/ogryn_combatblade_p1_m3.lua; exact conditional callbacks, inherited/rewritten input and chain tables and generated BaseTemplateSettings routes were not exhaustively individually adjudicated. Retained shared native planner support is not a mark-level completion proof. Relevant generated/clone sites are enumerated in closure_generated_semantics_map; source map is not their semantic adjudication."
+    },
+    {
+      "category": "MELEE",
+      "identity": "combatknife_p1_m1",
+      "status": "SOURCE_INVESTIGATION_INCOMPLETE",
+      "uninspected": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/combat_knives/combatknife_p1_m1.lua; exact conditional callbacks, inherited/rewritten input and chain tables and generated BaseTemplateSettings routes were not exhaustively individually adjudicated. Retained shared native planner support is not a mark-level completion proof. Relevant generated/clone sites are enumerated in closure_generated_semantics_map; source map is not their semantic adjudication."
+    },
+    {
+      "category": "MELEE",
+      "identity": "combatknife_p1_m2",
+      "status": "SOURCE_INVESTIGATION_INCOMPLETE",
+      "uninspected": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/combat_knives/combatknife_p1_m2.lua; exact conditional callbacks, inherited/rewritten input and chain tables and generated BaseTemplateSettings routes were not exhaustively individually adjudicated. Retained shared native planner support is not a mark-level completion proof. Relevant generated/clone sites are enumerated in closure_generated_semantics_map; source map is not their semantic adjudication."
+    },
+    {
+      "category": "MELEE",
+      "identity": "combatsword_p1_m1",
+      "status": "SOURCE_INVESTIGATION_INCOMPLETE",
+      "uninspected": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/combat_swords/combatsword_p1_m1.lua; exact conditional callbacks, inherited/rewritten input and chain tables and generated BaseTemplateSettings routes were not exhaustively individually adjudicated. Retained shared native planner support is not a mark-level completion proof. Relevant generated/clone sites are enumerated in closure_generated_semantics_map; source map is not their semantic adjudication."
+    },
+    {
+      "category": "MELEE",
+      "identity": "combatsword_p1_m2",
+      "status": "SOURCE_INVESTIGATION_INCOMPLETE",
+      "uninspected": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/combat_swords/combatsword_p1_m2.lua; exact conditional callbacks, inherited/rewritten input and chain tables and generated BaseTemplateSettings routes were not exhaustively individually adjudicated. Retained shared native planner support is not a mark-level completion proof. Relevant generated/clone sites are enumerated in closure_generated_semantics_map; source map is not their semantic adjudication."
+    },
+    {
+      "category": "MELEE",
+      "identity": "combatsword_p1_m3",
+      "status": "SOURCE_INVESTIGATION_INCOMPLETE",
+      "uninspected": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/combat_swords/combatsword_p1_m3.lua; exact conditional callbacks, inherited/rewritten input and chain tables and generated BaseTemplateSettings routes were not exhaustively individually adjudicated. Retained shared native planner support is not a mark-level completion proof. Relevant generated/clone sites are enumerated in closure_generated_semantics_map; source map is not their semantic adjudication."
+    },
+    {
+      "category": "MELEE",
+      "identity": "combatsword_p2_m1",
+      "status": "SOURCE_INVESTIGATION_INCOMPLETE",
+      "uninspected": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/combat_swords/combatsword_p2_m1.lua; exact conditional callbacks, inherited/rewritten input and chain tables and generated BaseTemplateSettings routes were not exhaustively individually adjudicated. Retained shared native planner support is not a mark-level completion proof. Relevant generated/clone sites are enumerated in closure_generated_semantics_map; source map is not their semantic adjudication."
+    },
+    {
+      "category": "MELEE",
+      "identity": "combatsword_p2_m2",
+      "status": "SOURCE_INVESTIGATION_INCOMPLETE",
+      "uninspected": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/combat_swords/combatsword_p2_m2.lua; exact conditional callbacks, inherited/rewritten input and chain tables and generated BaseTemplateSettings routes were not exhaustively individually adjudicated. Retained shared native planner support is not a mark-level completion proof. Relevant generated/clone sites are enumerated in closure_generated_semantics_map; source map is not their semantic adjudication."
+    },
+    {
+      "category": "MELEE",
+      "identity": "combatsword_p2_m3",
+      "status": "SOURCE_INVESTIGATION_INCOMPLETE",
+      "uninspected": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/combat_swords/combatsword_p2_m3.lua; exact conditional callbacks, inherited/rewritten input and chain tables and generated BaseTemplateSettings routes were not exhaustively individually adjudicated. Retained shared native planner support is not a mark-level completion proof. Relevant generated/clone sites are enumerated in closure_generated_semantics_map; source map is not their semantic adjudication."
+    },
+    {
+      "category": "MELEE",
+      "identity": "combatsword_p3_m1",
+      "status": "SOURCE_INVESTIGATION_INCOMPLETE",
+      "uninspected": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/combat_swords/combatsword_p3_m1.lua; exact conditional callbacks, inherited/rewritten input and chain tables and generated BaseTemplateSettings routes were not exhaustively individually adjudicated. Retained shared native planner support is not a mark-level completion proof. Relevant generated/clone sites are enumerated in closure_generated_semantics_map; source map is not their semantic adjudication."
+    },
+    {
+      "category": "MELEE",
+      "identity": "combatsword_p3_m2",
+      "status": "SOURCE_INVESTIGATION_INCOMPLETE",
+      "uninspected": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/combat_swords/combatsword_p3_m2.lua; exact conditional callbacks, inherited/rewritten input and chain tables and generated BaseTemplateSettings routes were not exhaustively individually adjudicated. Retained shared native planner support is not a mark-level completion proof. Relevant generated/clone sites are enumerated in closure_generated_semantics_map; source map is not their semantic adjudication."
+    },
+    {
+      "category": "MELEE",
+      "identity": "combatsword_p3_m3",
+      "status": "SOURCE_INVESTIGATION_INCOMPLETE",
+      "uninspected": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/combat_swords/combatsword_p3_m3.lua; exact conditional callbacks, inherited/rewritten input and chain tables and generated BaseTemplateSettings routes were not exhaustively individually adjudicated. Retained shared native planner support is not a mark-level completion proof. Relevant generated/clone sites are enumerated in closure_generated_semantics_map; source map is not their semantic adjudication."
+    }
+  ],
+  "review_only_identities": [
+    "combatsword_p1_m1",
+    "combatsword_p1_m2",
+    "combatsword_p1_m3"
+  ],
+  "unresolved_source_investigation": []
+}

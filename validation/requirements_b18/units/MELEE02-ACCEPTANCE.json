@@ -1,0 +1,272 @@
+{
+  "unit_id": "MELEE02-ACCEPTANCE",
+  "canonical_class": "ACCEPTANCE_INFRASTRUCTURE",
+  "canonical_priority": "P7",
+  "batch_id": "DEV_56",
+  "original_requirement_ids": [
+    1,
+    2,
+    9,
+    10,
+    21,
+    22,
+    24,
+    42,
+    44,
+    47,
+    50
+  ],
+  "dependencies_original_union": [
+    "A04-JIT",
+    "A05-MATRIX",
+    "MELEE01-ACCEPTANCE",
+    "MELEE01-ORDERED-BRANCH",
+    "MELEE02-CROWBAR-MODE",
+    "MELEE02-DIRECT-COMPARISON",
+    "MELEE02-HIT-MASS",
+    "MELEE02-PARRY-PERIL"
+  ],
+  "depends_on_batches": [
+    "DEV_01",
+    "DEV_02",
+    "DEV_03",
+    "DEV_04",
+    "DEV_05",
+    "DEV_06",
+    "DEV_07",
+    "DEV_08",
+    "DEV_09",
+    "DEV_10",
+    "DEV_11",
+    "DEV_12",
+    "DEV_13",
+    "DEV_14",
+    "DEV_15",
+    "DEV_16",
+    "DEV_17",
+    "DEV_18",
+    "DEV_19",
+    "DEV_20",
+    "DEV_21",
+    "DEV_22",
+    "DEV_23",
+    "DEV_24",
+    "DEV_25",
+    "DEV_26",
+    "DEV_27",
+    "DEV_28",
+    "DEV_29",
+    "DEV_30",
+    "DEV_31",
+    "DEV_32",
+    "DEV_33",
+    "DEV_34",
+    "DEV_35",
+    "DEV_36",
+    "DEV_37",
+    "DEV_38",
+    "DEV_39",
+    "DEV_40",
+    "DEV_41",
+    "DEV_42",
+    "DEV_43",
+    "DEV_44",
+    "DEV_45",
+    "DEV_47",
+    "DEV_51",
+    "DEV_53"
+  ],
+  "internal_dependency_members": [],
+  "external_evidence_dependencies": [],
+  "binding_resolution_notes": [],
+  "implementation_checklist_deduplicated": [
+    "Keep 390 assigned positions, 1846 overall melee, 1560 ranged, all other historical denominator and gate definitions. Extend same test143 native_axe_pipeline special_activation to distinguish planner-selected direct and physical direct paths before generic special_active requirement. Both must show one correct native start/context/raw, exact terminal, actual special flag unchanged, and no duplicate owner. Add high/low comparative and exact continuation assertions in existing fixture branches for eight direct routes; do not turn manual special into automatic selection PASS.",
+    "For all six parry marks use actual native block/riposte callback path. Assert has_blocked event from correct native block generation, parser automatic parry, right class riposte and native end; no has_blocked -> no riposte; manual priority/cancel. P3 actual native host payment and full-Peril alternative tested separately; if real host/effect not modeled, NOT_VERIFIED with scope rather than invented hit/stat. Preserve no-hit direct block terminal result but do not use it as full riposte proof.",
+    "Crowbar fixture covers native two directions, exact native flag flip/start/context, mode-dependent clone link and .5 timing; sticky admission/contact/exit separately in existing MELEE01 adapter. Do not demand a consumable decrement. Add P2 action mass controlled scalar/native profile cases per exact field and use existing shared native hit witnesses for actual collision. Ordinary continuous/hold_release/guard/target cases stay in place.",
+    "Authenticate 14 powered_lane native absences: no persistent powered special class/activation or powered L/H lane in 3 blades, 2 knives, 9 swords; class-gated parry/riposte and Peril cost is not persistent powered mode. Do not mark special_activation absent. Crowbar powered_lane applicable. A05-MATRIX exact-field evaluator must preserve native absence provenance and not substitute generic PASS or inferred absence. Keep 376 mapped positions; no historical gate changes or new framework."
+  ],
+  "defining_contract": {
+    "source": "BATCH_MELEE_02_IMPLEMENTATION_UNITS.json",
+    "contract": {
+      "unit_id": "MELEE02-ACCEPTANCE",
+      "priority": "P7",
+      "change_class": "ACCEPTANCE_INFRASTRUCTURE",
+      "disposition": "ACCEPTANCE_INFRASTRUCTURE_CHANGE_REQUIRED",
+      "original_requirement_ids": [
+        1,
+        2,
+        9,
+        10,
+        21,
+        22,
+        24,
+        42,
+        44,
+        47,
+        50
+      ],
+      "affected_identities": [
+        "crowbar_p1_m1",
+        "ogryn_combatblade_p1_m1",
+        "ogryn_combatblade_p1_m2",
+        "ogryn_combatblade_p1_m3",
+        "combatknife_p1_m1",
+        "combatknife_p1_m2",
+        "combatsword_p1_m1",
+        "combatsword_p1_m2",
+        "combatsword_p1_m3",
+        "combatsword_p2_m1",
+        "combatsword_p2_m2",
+        "combatsword_p2_m3",
+        "combatsword_p3_m1",
+        "combatsword_p3_m2",
+        "combatsword_p3_m3"
+      ],
+      "dependencies": [
+        "MELEE02-PARRY-PERIL",
+        "MELEE02-DIRECT-COMPARISON",
+        "MELEE02-HIT-MASS",
+        "MELEE02-CROWBAR-MODE",
+        "MELEE01-ORDERED-BRANCH",
+        "MELEE01-ACCEPTANCE",
+        "A05-MATRIX",
+        "A04-JIT"
+      ],
+      "defect": "All 390 matrix positions already mapped or explicitly absence-tagged: 376 mapped and 14 native-absence powered_lane. Native special_activation fixture manual direct branch (test143.lua:2090-2147) observes no-hit sweep terminal or special block start/end, not automatic comparative choice or successful parry riposte. Generic planned special branch after 2170 requires special_active==true, which is not the native contract for direct sweep or parry. Crowbar powered_lane requires flag and native sweep but does not prove ordered clone mode, sticky or actual return. Exact receipt/absence ingestion remains A05-MATRIX.",
+      "production_or_acceptance_files": [
+        {
+          "path": "validation/harness/test143.lua",
+          "function": "native_axe_pipeline: special activation/direct block/direct sweep/powered followup",
+          "lines": "972-1209,1930-2260,3104-3119"
+        },
+        {
+          "path": "validation/harness/test_production143.lua",
+          "function": "native_matrix_melee camera/target branches",
+          "lines": "1103-1115"
+        },
+        {
+          "path": "validation/current_acceptance18.py",
+          "function": "report matrix field accounting",
+          "lines": "456-470,592-593"
+        },
+        {
+          "path": "validation/CURRENT_MATRIX_CASES_143.csv",
+          "function": "existing 26 fields per mark",
+          "lines": "all assigned rows"
+        }
+      ],
+      "native_references": [
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/foundation/utilities/table.lua",
+          "function": "_table_clone / table.clone",
+          "lines": "39-54"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/base_template_settings.lua",
+          "function": "generate_action_overrides / generate_wield_chain_actions",
+          "lines": "323-376"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/base_template_settings.lua",
+          "function": "actions.action_unwield and standard actions",
+          "lines": "110-133,161-320"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/default_melee_action_input_setup.lua",
+          "function": "action_inputs and hierarchy",
+          "lines": "5-235"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/utilities/action/action_handler.lua",
+          "function": "_finish_action; _check_chain_actions; _validate_chain_action; _valid_action_from_action_input; action_input_is_currently_valid",
+          "lines": "214-247,762-934,994-1002,1105-1138"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/utilities/weapon_tweaks.lua",
+          "function": "create_new / extract_weapon_tweaks",
+          "lines": "5-49"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/damage/damage_profile_templates.lua",
+          "function": "WeaponTweaks.extract_weapon_tweaks / name stamping",
+          "lines": "33-83"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/extension_systems/weapon/actions/action_block.lua",
+          "function": "ActionBlock.start / running_action_state / finish",
+          "lines": "21-49,73-109"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/utilities/attack/attack.lua",
+          "function": "Attack.execute, successful block state",
+          "lines": "480-493"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/utilities/attack/block.lua",
+          "function": "start_block_action / attempt_block_break",
+          "lines": "17-82,130-234"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/utilities/minion_attack.lua",
+          "function": "blocked-on-minions flag",
+          "lines": "1178-1195"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/extension_systems/weapon/actions/action_sweep.lua",
+          "function": "ActionSweep.allow_chain_actions / _can_start_stickyness / _update_hit_stickyness / _process_hit",
+          "lines": "464-476,666-716,720-877,1122-1125,1330-1397"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/utilities/action/sweep_stickyness.lua",
+          "function": "num_damage_instances_this_frame",
+          "lines": "41-77"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/extension_systems/weapon/actions/action_sweep.lua",
+          "function": "ActionSweep._calculate_max_hit_mass / _current_max_hit_mass / _process_hit",
+          "lines": "328-357,1318-1324,1350-1397"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/utilities/attack/hit_mass.lua",
+          "function": "target_hit_mass",
+          "lines": "12-59"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/utilities/attack/damage_profile.lua",
+          "function": "max_hit_mass",
+          "lines": "25-79"
+        }
+      ],
+      "existing_state": [
+        "native_actions.starts/finishes/sweep_terminals; started; context/start/raw; block.is_blocking/has_blocked",
+        "current matrix fields and absence tags; exact candidate source/harness identity",
+        "controlled native Lua no-hit vs live native effect proof"
+      ],
+      "required_edits": [
+        "Keep 390 assigned positions, 1846 overall melee, 1560 ranged, all other historical denominator and gate definitions. Extend same test143 native_axe_pipeline special_activation to distinguish planner-selected direct and physical direct paths before generic special_active requirement. Both must show one correct native start/context/raw, exact terminal, actual special flag unchanged, and no duplicate owner. Add high/low comparative and exact continuation assertions in existing fixture branches for eight direct routes; do not turn manual special into automatic selection PASS.",
+        "For all six parry marks use actual native block/riposte callback path. Assert has_blocked event from correct native block generation, parser automatic parry, right class riposte and native end; no has_blocked -> no riposte; manual priority/cancel. P3 actual native host payment and full-Peril alternative tested separately; if real host/effect not modeled, NOT_VERIFIED with scope rather than invented hit/stat. Preserve no-hit direct block terminal result but do not use it as full riposte proof.",
+        "Crowbar fixture covers native two directions, exact native flag flip/start/context, mode-dependent clone link and .5 timing; sticky admission/contact/exit separately in existing MELEE01 adapter. Do not demand a consumable decrement. Add P2 action mass controlled scalar/native profile cases per exact field and use existing shared native hit witnesses for actual collision. Ordinary continuous/hold_release/guard/target cases stay in place.",
+        "Authenticate 14 powered_lane native absences: no persistent powered special class/activation or powered L/H lane in 3 blades, 2 knives, 9 swords; class-gated parry/riposte and Peril cost is not persistent powered mode. Do not mark special_activation absent. Crowbar powered_lane applicable. A05-MATRIX exact-field evaluator must preserve native absence provenance and not substitute generic PASS or inferred absence. Keep 376 mapped positions; no historical gate changes or new framework."
+      ],
+      "invariants": [
+        "Existing case IDs and 26 fields per mark retained",
+        "No controlled no-hit proof promoted to actual live damage or comparative merit",
+        "Native absence is authenticated per exact candidate, not an ignored row",
+        "No execution during development; current candidate receipts only"
+      ],
+      "development_completion": [
+        "Exact assigned coverage, direct/parry/activation field contracts and native absence accounting are encoded; no weakened assertions",
+        "All future test registration and result intake use existing harness/report only"
+      ],
+      "future_acceptance": [
+        "Separately authorized exact-candidate LuaJIT2.1, controlled fixtures, native/live effect, timing and memory witnesses; no test execution in this batch."
+      ],
+      "latest_source_precheck": "Read latest branch, staged and unstaged work for these exact functions. Retain any newer equivalent fix. Do not reset to 0412-02. After each coherent production change update CURRENT_SCOPE_143.json and WORK_STATE.md, commit and immediately push smartfamily-143-b18 before next; preserve AGENTS.md rule. No validation; acceptance infrastructure in separate commits.",
+      "remaining_source_investigation": []
+    }
+  },
+  "additive_contracts": [],
+  "latest_state": "PENDING_LATEST_SOURCE_RECONCILIATION",
+  "validation_status": "NOT_ATTEMPTED",
+  "do_not_execute_validation": true
+}

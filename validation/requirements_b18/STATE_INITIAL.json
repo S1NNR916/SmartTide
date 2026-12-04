@@ -1,0 +1,958 @@
+{
+  "schema": "B18_IMPLEMENTATION_STATE_V1",
+  "branch": "smartfamily-143-b18",
+  "imported_specification": "B18_CONSOLIDATED_V1",
+  "audited_checkpoint": "0412-02",
+  "reconciled_head": null,
+  "remote_head": null,
+  "state": "BOOTSTRAP_REQUIRED",
+  "environment": {
+    "luajit": "UNAVAILABLE_REPORTED_BY_USER",
+    "executable_validation_authorized": false,
+    "toolchain_install_authorized": false
+  },
+  "units": {
+    "C01-HOLD": {
+      "state": "PENDING_LATEST_SOURCE_RECONCILIATION",
+      "source_evidence": [],
+      "commit": null,
+      "push_verified": false,
+      "acceptance": "NOT_ATTEMPTED"
+    },
+    "C02-CONTEXT": {
+      "state": "PENDING_LATEST_SOURCE_RECONCILIATION",
+      "source_evidence": [],
+      "commit": null,
+      "push_verified": false,
+      "acceptance": "NOT_ATTEMPTED"
+    },
+    "F04-DISCHARGE": {
+      "state": "PENDING_LATEST_SOURCE_RECONCILIATION",
+      "source_evidence": [],
+      "commit": null,
+      "push_verified": false,
+      "acceptance": "NOT_ATTEMPTED"
+    },
+    "F04-DOCTRINE": {
+      "state": "PENDING_LATEST_SOURCE_RECONCILIATION",
+      "source_evidence": [],
+      "commit": null,
+      "push_verified": false,
+      "acceptance": "NOT_ATTEMPTED"
+    },
+    "M01-POWER": {
+      "state": "PENDING_LATEST_SOURCE_RECONCILIATION",
+      "source_evidence": [],
+      "commit": null,
+      "push_verified": false,
+      "acceptance": "NOT_ATTEMPTED"
+    },
+    "M01-SHIELD": {
+      "state": "PENDING_LATEST_SOURCE_RECONCILIATION",
+      "source_evidence": [],
+      "commit": null,
+      "push_verified": false,
+      "acceptance": "NOT_ATTEMPTED"
+    },
+    "M01-HEAT": {
+      "state": "PENDING_LATEST_SOURCE_RECONCILIATION",
+      "source_evidence": [],
+      "commit": null,
+      "push_verified": false,
+      "acceptance": "NOT_ATTEMPTED"
+    },
+    "M01-COOLDOWN": {
+      "state": "PENDING_LATEST_SOURCE_RECONCILIATION",
+      "source_evidence": [],
+      "commit": null,
+      "push_verified": false,
+      "acceptance": "NOT_ATTEMPTED"
+    },
+    "M01-WAVE": {
+      "state": "PENDING_LATEST_SOURCE_RECONCILIATION",
+      "source_evidence": [],
+      "commit": null,
+      "push_verified": false,
+      "acceptance": "NOT_ATTEMPTED"
+    },
+    "M01-HAMMER": {
+      "state": "PENDING_LATEST_SOURCE_RECONCILIATION",
+      "source_evidence": [],
+      "commit": null,
+      "push_verified": false,
+      "acceptance": "NOT_ATTEMPTED"
+    },
+    "M02-SHIVS": {
+      "state": "PENDING_LATEST_SOURCE_RECONCILIATION",
+      "source_evidence": [],
+      "commit": null,
+      "push_verified": false,
+      "acceptance": "NOT_ATTEMPTED"
+    },
+    "R01-CHEM": {
+      "state": "PENDING_LATEST_SOURCE_RECONCILIATION",
+      "source_evidence": [],
+      "commit": null,
+      "push_verified": false,
+      "acceptance": "NOT_ATTEMPTED"
+    },
+    "R01-CONTACT": {
+      "state": "PENDING_LATEST_SOURCE_RECONCILIATION",
+      "source_evidence": [],
+      "commit": null,
+      "push_verified": false,
+      "acceptance": "NOT_ATTEMPTED"
+    },
+    "F02-ASSAIL": {
+      "state": "PENDING_LATEST_SOURCE_RECONCILIATION",
+      "source_evidence": [],
+      "commit": null,
+      "push_verified": false,
+      "acceptance": "NOT_ATTEMPTED"
+    },
+    "F03-SETTLE": {
+      "state": "PENDING_LATEST_SOURCE_RECONCILIATION",
+      "source_evidence": [],
+      "commit": null,
+      "push_verified": false,
+      "acceptance": "NOT_ATTEMPTED"
+    },
+    "F04-WHISTLE": {
+      "state": "PENDING_LATEST_SOURCE_RECONCILIATION",
+      "source_evidence": [],
+      "commit": null,
+      "push_verified": false,
+      "acceptance": "NOT_ATTEMPTED"
+    },
+    "F04-BASE-SKULL": {
+      "state": "PENDING_LATEST_SOURCE_RECONCILIATION",
+      "source_evidence": [],
+      "commit": null,
+      "push_verified": false,
+      "acceptance": "NOT_ATTEMPTED"
+    },
+    "N01-PENANCE": {
+      "state": "PENDING_LATEST_SOURCE_RECONCILIATION",
+      "source_evidence": [],
+      "commit": null,
+      "push_verified": false,
+      "acceptance": "NOT_ATTEMPTED"
+    },
+    "S02-CATALOG-IMPORT": {
+      "state": "PENDING_LATEST_SOURCE_RECONCILIATION",
+      "source_evidence": [],
+      "commit": null,
+      "push_verified": false,
+      "acceptance": "NOT_ATTEMPTED"
+    },
+    "S02-MATERIAL-CACHE": {
+      "state": "PENDING_LATEST_SOURCE_RECONCILIATION",
+      "source_evidence": [],
+      "commit": null,
+      "push_verified": false,
+      "acceptance": "NOT_ATTEMPTED"
+    },
+    "S03-BUDGET": {
+      "state": "PENDING_LATEST_SOURCE_RECONCILIATION",
+      "source_evidence": [],
+      "commit": null,
+      "push_verified": false,
+      "acceptance": "NOT_ATTEMPTED"
+    },
+    "S04-PROD": {
+      "state": "PENDING_LATEST_SOURCE_RECONCILIATION",
+      "source_evidence": [],
+      "commit": null,
+      "push_verified": false,
+      "acceptance": "NOT_ATTEMPTED"
+    },
+    "A02-FIRE": {
+      "state": "PENDING_LATEST_SOURCE_RECONCILIATION",
+      "source_evidence": [],
+      "commit": null,
+      "push_verified": false,
+      "acceptance": "NOT_ATTEMPTED"
+    },
+    "A04-JIT": {
+      "state": "PENDING_LATEST_SOURCE_RECONCILIATION",
+      "source_evidence": [],
+      "commit": null,
+      "push_verified": false,
+      "acceptance": "NOT_ATTEMPTED"
+    },
+    "A03-FG": {
+      "state": "PENDING_LATEST_SOURCE_RECONCILIATION",
+      "source_evidence": [],
+      "commit": null,
+      "push_verified": false,
+      "acceptance": "NOT_ATTEMPTED"
+    },
+    "A05-MATRIX": {
+      "state": "PENDING_LATEST_SOURCE_RECONCILIATION",
+      "source_evidence": [],
+      "commit": null,
+      "push_verified": false,
+      "acceptance": "NOT_ATTEMPTED"
+    },
+    "S04-VALID": {
+      "state": "PENDING_LATEST_SOURCE_RECONCILIATION",
+      "source_evidence": [],
+      "commit": null,
+      "push_verified": false,
+      "acceptance": "NOT_ATTEMPTED"
+    },
+    "R02-STAFF": {
+      "state": "PENDING_LATEST_SOURCE_RECONCILIATION",
+      "source_evidence": [],
+      "commit": null,
+      "push_verified": false,
+      "acceptance": "NOT_ATTEMPTED"
+    },
+    "F01-ECONOMY": {
+      "state": "PENDING_LATEST_SOURCE_RECONCILIATION",
+      "source_evidence": [],
+      "commit": null,
+      "push_verified": false,
+      "acceptance": "NOT_ATTEMPTED"
+    },
+    "N02-ACCURACY": {
+      "state": "PENDING_LATEST_SOURCE_RECONCILIATION",
+      "source_evidence": [],
+      "commit": null,
+      "push_verified": false,
+      "acceptance": "NOT_ATTEMPTED"
+    },
+    "S01-COMPILER": {
+      "state": "EXTERNAL_EVIDENCE_PENDING",
+      "source_evidence": [],
+      "commit": null,
+      "push_verified": false,
+      "acceptance": "NOT_ATTEMPTED"
+    },
+    "A01-IDENTITY": {
+      "state": "PENDING_LATEST_SOURCE_RECONCILIATION",
+      "source_evidence": [],
+      "commit": null,
+      "push_verified": false,
+      "acceptance": "NOT_ATTEMPTED"
+    },
+    "MELEE01-STICKY-ADMISSION": {
+      "state": "PENDING_LATEST_SOURCE_RECONCILIATION",
+      "source_evidence": [],
+      "commit": null,
+      "push_verified": false,
+      "acceptance": "NOT_ATTEMPTED"
+    },
+    "MELEE01-CONTACT-FORECAST": {
+      "state": "PENDING_LATEST_SOURCE_RECONCILIATION",
+      "source_evidence": [],
+      "commit": null,
+      "push_verified": false,
+      "acceptance": "NOT_ATTEMPTED"
+    },
+    "MELEE01-SNAPSHOT": {
+      "state": "PENDING_LATEST_SOURCE_RECONCILIATION",
+      "source_evidence": [],
+      "commit": null,
+      "push_verified": false,
+      "acceptance": "NOT_ATTEMPTED"
+    },
+    "MELEE01-ORDERED-BRANCH": {
+      "state": "PENDING_LATEST_SOURCE_RECONCILIATION",
+      "source_evidence": [],
+      "commit": null,
+      "push_verified": false,
+      "acceptance": "NOT_ATTEMPTED"
+    },
+    "MELEE01-ACCEPTANCE": {
+      "state": "PENDING_LATEST_SOURCE_RECONCILIATION",
+      "source_evidence": [],
+      "commit": null,
+      "push_verified": false,
+      "acceptance": "NOT_ATTEMPTED"
+    },
+    "MELEE02-PARRY-PERIL": {
+      "state": "PENDING_LATEST_SOURCE_RECONCILIATION",
+      "source_evidence": [],
+      "commit": null,
+      "push_verified": false,
+      "acceptance": "NOT_ATTEMPTED"
+    },
+    "MELEE02-DIRECT-COMPARISON": {
+      "state": "PENDING_LATEST_SOURCE_RECONCILIATION",
+      "source_evidence": [],
+      "commit": null,
+      "push_verified": false,
+      "acceptance": "NOT_ATTEMPTED"
+    },
+    "MELEE02-HIT-MASS": {
+      "state": "PENDING_LATEST_SOURCE_RECONCILIATION",
+      "source_evidence": [],
+      "commit": null,
+      "push_verified": false,
+      "acceptance": "NOT_ATTEMPTED"
+    },
+    "MELEE02-CROWBAR-MODE": {
+      "state": "PENDING_LATEST_SOURCE_RECONCILIATION",
+      "source_evidence": [],
+      "commit": null,
+      "push_verified": false,
+      "acceptance": "NOT_ATTEMPTED"
+    },
+    "MELEE02-ACCEPTANCE": {
+      "state": "PENDING_LATEST_SOURCE_RECONCILIATION",
+      "source_evidence": [],
+      "commit": null,
+      "push_verified": false,
+      "acceptance": "NOT_ATTEMPTED"
+    },
+    "MELEE03-FORCE-PUSH": {
+      "state": "PENDING_LATEST_SOURCE_RECONCILIATION",
+      "source_evidence": [],
+      "commit": null,
+      "push_verified": false,
+      "acceptance": "NOT_ATTEMPTED"
+    },
+    "MELEE03-IMPACT-EFFECT": {
+      "state": "PENDING_LATEST_SOURCE_RECONCILIATION",
+      "source_evidence": [],
+      "commit": null,
+      "push_verified": false,
+      "acceptance": "NOT_ATTEMPTED"
+    },
+    "MELEE03-UNMETERED-LANE": {
+      "state": "PENDING_LATEST_SOURCE_RECONCILIATION",
+      "source_evidence": [],
+      "commit": null,
+      "push_verified": false,
+      "acceptance": "NOT_ATTEMPTED"
+    },
+    "MELEE03-ACCEPTANCE": {
+      "state": "PENDING_LATEST_SOURCE_RECONCILIATION",
+      "source_evidence": [],
+      "commit": null,
+      "push_verified": false,
+      "acceptance": "NOT_ATTEMPTED"
+    },
+    "MELEE04-SHOUT-PROJECTION": {
+      "state": "PENDING_LATEST_SOURCE_RECONCILIATION",
+      "source_evidence": [],
+      "commit": null,
+      "push_verified": false,
+      "acceptance": "NOT_ATTEMPTED"
+    },
+    "MELEE04-ACCEPTANCE": {
+      "state": "PENDING_LATEST_SOURCE_RECONCILIATION",
+      "source_evidence": [],
+      "commit": null,
+      "push_verified": false,
+      "acceptance": "NOT_ATTEMPTED"
+    },
+    "R01-NATIVE-RECEIPT": {
+      "state": "PENDING_LATEST_SOURCE_RECONCILIATION",
+      "source_evidence": [],
+      "commit": null,
+      "push_verified": false,
+      "acceptance": "NOT_ATTEMPTED"
+    },
+    "R01-HITSCAN-GEOMETRY": {
+      "state": "PENDING_LATEST_SOURCE_RECONCILIATION",
+      "source_evidence": [],
+      "commit": null,
+      "push_verified": false,
+      "acceptance": "NOT_ATTEMPTED"
+    },
+    "R01-ARC-VALUE": {
+      "state": "PENDING_LATEST_SOURCE_RECONCILIATION",
+      "source_evidence": [],
+      "commit": null,
+      "push_verified": false,
+      "acceptance": "NOT_ATTEMPTED"
+    },
+    "R01-BOLT-VALUE": {
+      "state": "PENDING_LATEST_SOURCE_RECONCILIATION",
+      "source_evidence": [],
+      "commit": null,
+      "push_verified": false,
+      "acceptance": "NOT_ATTEMPTED"
+    },
+    "R02-FLAME-VALUE": {
+      "state": "PENDING_LATEST_SOURCE_RECONCILIATION",
+      "source_evidence": [],
+      "commit": null,
+      "push_verified": false,
+      "acceptance": "NOT_ATTEMPTED"
+    },
+    "R03-PHOSPHOR-VALUE": {
+      "state": "PENDING_LATEST_SOURCE_RECONCILIATION",
+      "source_evidence": [],
+      "commit": null,
+      "push_verified": false,
+      "acceptance": "NOT_ATTEMPTED"
+    },
+    "R03-PLASMA-PLAN": {
+      "state": "PENDING_LATEST_SOURCE_RECONCILIATION",
+      "source_evidence": [],
+      "commit": null,
+      "push_verified": false,
+      "acceptance": "NOT_ATTEMPTED"
+    },
+    "R04-SHELL-STATE": {
+      "state": "PENDING_LATEST_SOURCE_RECONCILIATION",
+      "source_evidence": [],
+      "commit": null,
+      "push_verified": false,
+      "acceptance": "NOT_ATTEMPTED"
+    },
+    "R04-THUMPER-VALUE": {
+      "state": "PENDING_LATEST_SOURCE_RECONCILIATION",
+      "source_evidence": [],
+      "commit": null,
+      "push_verified": false,
+      "acceptance": "NOT_ATTEMPTED"
+    },
+    "FG01-SKULL-ORDER": {
+      "state": "PENDING_LATEST_SOURCE_RECONCILIATION",
+      "source_evidence": [],
+      "commit": null,
+      "push_verified": false,
+      "acceptance": "NOT_ATTEMPTED"
+    },
+    "A06-RECEIPTS": {
+      "state": "PENDING_LATEST_SOURCE_RECONCILIATION",
+      "source_evidence": [],
+      "commit": null,
+      "push_verified": false,
+      "acceptance": "NOT_ATTEMPTED"
+    },
+    "A07-SMM": {
+      "state": "PENDING_LATEST_SOURCE_RECONCILIATION",
+      "source_evidence": [],
+      "commit": null,
+      "push_verified": false,
+      "acceptance": "NOT_ATTEMPTED"
+    },
+    "A08-PERF": {
+      "state": "PENDING_LATEST_SOURCE_RECONCILIATION",
+      "source_evidence": [],
+      "commit": null,
+      "push_verified": false,
+      "acceptance": "NOT_ATTEMPTED"
+    },
+    "A09-REPORT-WITNESSES": {
+      "state": "PENDING_LATEST_SOURCE_RECONCILIATION",
+      "source_evidence": [],
+      "commit": null,
+      "push_verified": false,
+      "acceptance": "NOT_ATTEMPTED"
+    },
+    "A10-FIXTURE-RECONCILE": {
+      "state": "PENDING_LATEST_SOURCE_RECONCILIATION",
+      "source_evidence": [],
+      "commit": null,
+      "push_verified": false,
+      "acceptance": "NOT_ATTEMPTED"
+    }
+  },
+  "batches": {
+    "DEV_01": {
+      "state": "PENDING",
+      "members": [
+        "C02-CONTEXT"
+      ],
+      "commit": null,
+      "push_verified": false
+    },
+    "DEV_02": {
+      "state": "PENDING",
+      "members": [
+        "C01-HOLD"
+      ],
+      "commit": null,
+      "push_verified": false
+    },
+    "DEV_03": {
+      "state": "PENDING",
+      "members": [
+        "F04-DISCHARGE"
+      ],
+      "commit": null,
+      "push_verified": false
+    },
+    "DEV_04": {
+      "state": "PENDING",
+      "members": [
+        "F04-DOCTRINE"
+      ],
+      "commit": null,
+      "push_verified": false
+    },
+    "DEV_05": {
+      "state": "PENDING",
+      "members": [
+        "MELEE01-STICKY-ADMISSION"
+      ],
+      "commit": null,
+      "push_verified": false
+    },
+    "DEV_06": {
+      "state": "PENDING",
+      "members": [
+        "MELEE02-PARRY-PERIL"
+      ],
+      "commit": null,
+      "push_verified": false
+    },
+    "DEV_07": {
+      "state": "PENDING",
+      "members": [
+        "M01-POWER"
+      ],
+      "commit": null,
+      "push_verified": false
+    },
+    "DEV_08": {
+      "state": "PENDING",
+      "members": [
+        "M01-SHIELD"
+      ],
+      "commit": null,
+      "push_verified": false
+    },
+    "DEV_09": {
+      "state": "PENDING",
+      "members": [
+        "M01-HEAT"
+      ],
+      "commit": null,
+      "push_verified": false
+    },
+    "DEV_10": {
+      "state": "PENDING",
+      "members": [
+        "M01-COOLDOWN"
+      ],
+      "commit": null,
+      "push_verified": false
+    },
+    "DEV_11": {
+      "state": "PENDING",
+      "members": [
+        "M01-WAVE"
+      ],
+      "commit": null,
+      "push_verified": false
+    },
+    "DEV_12": {
+      "state": "PENDING",
+      "members": [
+        "M01-HAMMER"
+      ],
+      "commit": null,
+      "push_verified": false
+    },
+    "DEV_13": {
+      "state": "PENDING",
+      "members": [
+        "M02-SHIVS"
+      ],
+      "commit": null,
+      "push_verified": false
+    },
+    "DEV_14": {
+      "state": "PENDING",
+      "members": [
+        "F04-WHISTLE"
+      ],
+      "commit": null,
+      "push_verified": false
+    },
+    "DEV_15": {
+      "state": "PENDING",
+      "members": [
+        "F04-BASE-SKULL",
+        "FG01-SKULL-ORDER"
+      ],
+      "commit": null,
+      "push_verified": false
+    },
+    "DEV_16": {
+      "state": "PENDING",
+      "members": [
+        "S02-CATALOG-IMPORT"
+      ],
+      "commit": null,
+      "push_verified": false
+    },
+    "DEV_17": {
+      "state": "PENDING",
+      "members": [
+        "R01-NATIVE-RECEIPT"
+      ],
+      "commit": null,
+      "push_verified": false
+    },
+    "DEV_18": {
+      "state": "PENDING",
+      "members": [
+        "F02-ASSAIL"
+      ],
+      "commit": null,
+      "push_verified": false
+    },
+    "DEV_19": {
+      "state": "PENDING",
+      "members": [
+        "F03-SETTLE",
+        "N01-PENANCE"
+      ],
+      "commit": null,
+      "push_verified": false
+    },
+    "DEV_20": {
+      "state": "PENDING",
+      "members": [
+        "S02-MATERIAL-CACHE"
+      ],
+      "commit": null,
+      "push_verified": false
+    },
+    "DEV_21": {
+      "state": "PENDING",
+      "members": [
+        "S03-BUDGET"
+      ],
+      "commit": null,
+      "push_verified": false
+    },
+    "DEV_22": {
+      "state": "PENDING",
+      "members": [
+        "MELEE01-CONTACT-FORECAST"
+      ],
+      "commit": null,
+      "push_verified": false
+    },
+    "DEV_23": {
+      "state": "PENDING",
+      "members": [
+        "MELEE01-SNAPSHOT"
+      ],
+      "commit": null,
+      "push_verified": false
+    },
+    "DEV_24": {
+      "state": "PENDING",
+      "members": [
+        "MELEE01-ORDERED-BRANCH"
+      ],
+      "commit": null,
+      "push_verified": false
+    },
+    "DEV_25": {
+      "state": "PENDING",
+      "members": [
+        "R01-HITSCAN-GEOMETRY"
+      ],
+      "commit": null,
+      "push_verified": false
+    },
+    "DEV_26": {
+      "state": "PENDING",
+      "members": [
+        "R01-CHEM"
+      ],
+      "commit": null,
+      "push_verified": false
+    },
+    "DEV_27": {
+      "state": "PENDING",
+      "members": [
+        "R01-CONTACT"
+      ],
+      "commit": null,
+      "push_verified": false
+    },
+    "DEV_28": {
+      "state": "PENDING",
+      "members": [
+        "R02-STAFF"
+      ],
+      "commit": null,
+      "push_verified": false
+    },
+    "DEV_29": {
+      "state": "PENDING",
+      "members": [
+        "MELEE02-DIRECT-COMPARISON"
+      ],
+      "commit": null,
+      "push_verified": false
+    },
+    "DEV_30": {
+      "state": "PENDING",
+      "members": [
+        "MELEE02-CROWBAR-MODE"
+      ],
+      "commit": null,
+      "push_verified": false
+    },
+    "DEV_31": {
+      "state": "PENDING",
+      "members": [
+        "MELEE02-HIT-MASS"
+      ],
+      "commit": null,
+      "push_verified": false
+    },
+    "DEV_32": {
+      "state": "PENDING",
+      "members": [
+        "MELEE03-FORCE-PUSH"
+      ],
+      "commit": null,
+      "push_verified": false
+    },
+    "DEV_33": {
+      "state": "PENDING",
+      "members": [
+        "MELEE03-IMPACT-EFFECT"
+      ],
+      "commit": null,
+      "push_verified": false
+    },
+    "DEV_34": {
+      "state": "PENDING",
+      "members": [
+        "MELEE03-UNMETERED-LANE"
+      ],
+      "commit": null,
+      "push_verified": false
+    },
+    "DEV_35": {
+      "state": "PENDING",
+      "members": [
+        "MELEE04-SHOUT-PROJECTION"
+      ],
+      "commit": null,
+      "push_verified": false
+    },
+    "DEV_36": {
+      "state": "PENDING",
+      "members": [
+        "R02-FLAME-VALUE"
+      ],
+      "commit": null,
+      "push_verified": false
+    },
+    "DEV_37": {
+      "state": "PENDING",
+      "members": [
+        "R03-PHOSPHOR-VALUE"
+      ],
+      "commit": null,
+      "push_verified": false
+    },
+    "DEV_38": {
+      "state": "PENDING",
+      "members": [
+        "R03-PLASMA-PLAN"
+      ],
+      "commit": null,
+      "push_verified": false
+    },
+    "DEV_39": {
+      "state": "PENDING",
+      "members": [
+        "R04-SHELL-STATE"
+      ],
+      "commit": null,
+      "push_verified": false
+    },
+    "DEV_40": {
+      "state": "PENDING",
+      "members": [
+        "F01-ECONOMY"
+      ],
+      "commit": null,
+      "push_verified": false
+    },
+    "DEV_41": {
+      "state": "PENDING",
+      "members": [
+        "R01-ARC-VALUE"
+      ],
+      "commit": null,
+      "push_verified": false
+    },
+    "DEV_42": {
+      "state": "PENDING",
+      "members": [
+        "R01-BOLT-VALUE"
+      ],
+      "commit": null,
+      "push_verified": false
+    },
+    "DEV_43": {
+      "state": "PENDING",
+      "members": [
+        "N02-ACCURACY"
+      ],
+      "commit": null,
+      "push_verified": false
+    },
+    "DEV_44": {
+      "state": "PENDING",
+      "members": [
+        "R04-THUMPER-VALUE"
+      ],
+      "commit": null,
+      "push_verified": false
+    },
+    "DEV_45": {
+      "state": "PENDING",
+      "members": [
+        "S04-PROD"
+      ],
+      "commit": null,
+      "push_verified": false
+    },
+    "DEV_46": {
+      "state": "PENDING",
+      "members": [
+        "A06-RECEIPTS"
+      ],
+      "commit": null,
+      "push_verified": false
+    },
+    "DEV_47": {
+      "state": "PENDING",
+      "members": [
+        "A04-JIT"
+      ],
+      "commit": null,
+      "push_verified": false
+    },
+    "DEV_48": {
+      "state": "PENDING",
+      "members": [
+        "A02-FIRE"
+      ],
+      "commit": null,
+      "push_verified": false
+    },
+    "DEV_49": {
+      "state": "PENDING",
+      "members": [
+        "A10-FIXTURE-RECONCILE"
+      ],
+      "commit": null,
+      "push_verified": false
+    },
+    "DEV_50": {
+      "state": "PENDING",
+      "members": [
+        "A03-FG"
+      ],
+      "commit": null,
+      "push_verified": false
+    },
+    "DEV_51": {
+      "state": "PENDING",
+      "members": [
+        "A05-MATRIX"
+      ],
+      "commit": null,
+      "push_verified": false
+    },
+    "DEV_52": {
+      "state": "PENDING",
+      "members": [
+        "S04-VALID"
+      ],
+      "commit": null,
+      "push_verified": false
+    },
+    "DEV_53": {
+      "state": "PENDING",
+      "members": [
+        "MELEE01-ACCEPTANCE"
+      ],
+      "commit": null,
+      "push_verified": false
+    },
+    "DEV_54": {
+      "state": "PENDING",
+      "members": [
+        "A07-SMM"
+      ],
+      "commit": null,
+      "push_verified": false
+    },
+    "DEV_55": {
+      "state": "PENDING",
+      "members": [
+        "A08-PERF"
+      ],
+      "commit": null,
+      "push_verified": false
+    },
+    "DEV_56": {
+      "state": "PENDING",
+      "members": [
+        "MELEE02-ACCEPTANCE"
+      ],
+      "commit": null,
+      "push_verified": false
+    },
+    "DEV_57": {
+      "state": "PENDING",
+      "members": [
+        "MELEE03-ACCEPTANCE"
+      ],
+      "commit": null,
+      "push_verified": false
+    },
+    "DEV_58": {
+      "state": "PENDING",
+      "members": [
+        "MELEE04-ACCEPTANCE"
+      ],
+      "commit": null,
+      "push_verified": false
+    },
+    "DEV_59": {
+      "state": "PENDING",
+      "members": [
+        "A09-REPORT-WITNESSES"
+      ],
+      "commit": null,
+      "push_verified": false
+    },
+    "DEV_60": {
+      "state": "PENDING",
+      "members": [
+        "A01-IDENTITY"
+      ],
+      "commit": null,
+      "push_verified": false
+    }
+  },
+  "deferred_source_work": "DEFERRED_PENANCES.json",
+  "external_evidence": "EXTERNAL_BLOCKERS.md",
+  "allowed_completion_states": [
+    "IMPLEMENTED_AWAITING_EXTERNAL_VALIDATION",
+    "ALREADY_IMPLEMENTED_SOURCE_RECONCILED",
+    "REVIEWED_NO_CHANGE_SOURCE_RECONCILED"
+  ],
+  "blocked_states": [
+    "BLOCKED_ENVIRONMENT",
+    "BLOCKED_DEPENDENCY",
+    "BLOCKED_SOURCE_CONFLICT",
+    "BLOCKED_PUSH",
+    "EXTERNAL_EVIDENCE_PENDING",
+    "DEFERRED_BY_USER"
+  ],
+  "current_work": null,
+  "release_approved": false
+}

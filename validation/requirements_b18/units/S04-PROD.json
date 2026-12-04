@@ -1,0 +1,240 @@
+{
+  "unit_id": "S04-PROD",
+  "canonical_class": "PRODUCTION",
+  "canonical_priority": "P4",
+  "batch_id": "DEV_45",
+  "original_requirement_ids": [
+    48
+  ],
+  "dependencies_original_union": [
+    "N01-PENANCE"
+  ],
+  "depends_on_batches": [
+    "DEV_19"
+  ],
+  "internal_dependency_members": [],
+  "external_evidence_dependencies": [],
+  "binding_resolution_notes": [],
+  "implementation_checklist_deduplicated": [
+    "Recheck actual latest entire lexical scope and kept fixtures; remove only these two whole unused local definitions if still unreferenced.",
+    "Keep public/injected/hook/string-dispatched exports and live assail_soft local. No deletion quota.",
+    "Remove only confirmed lexical definitions listed in confirmed_additional_lexical_candidates, alongside the two original PenanceAdvisor locals. Verify latest tree and keep all public exports, hooks, callbacks, dynamic registrations, live helpers and historical evidence. No quota.",
+    "No caller changes for confirmed lexical locals."
+  ],
+  "defining_contract": {
+    "source": "SMARTTIDE_B18_FINAL_IMPLEMENTATION_WORK_QUEUE.json",
+    "contract": {
+      "unit_id": "S04-PROD",
+      "priority": "P4",
+      "change_class": "production",
+      "disposition": "CONFIRMED_PRODUCTION_CHANGE_REQUIRED",
+      "original_requirement_ids": [
+        48
+      ],
+      "latest_source_precheck": "Read actual latest committed/pushed and uncommitted source, AGENTS.md, CURRENT_SCOPE_143.json and WORK_STATE.md; inspect these exact functions and retain any newer equivalent fix. Do not reset to 0412-02. If resolved, record evidence and skip redundant edit.",
+      "defect": "Two lexical locals in preset builder have no reference beyond definition. Other apparent unused public exports or native callbacks are not proven dead.",
+      "production_or_acceptance_files": [
+        {
+          "path": "install/mods/PenanceAdvisor/scripts/mods/PenanceAdvisor/modules/smart_penance_preset_builder.lua",
+          "functions_and_lines": "remembered_managed_id:232-250; definition_contains:1480-1484"
+        }
+      ],
+      "native_references": [],
+      "existing_state": "Lexical local functions, managed_setting_key, remember_managed_id and active preset persistence.",
+      "required_changes": [
+        "Recheck actual latest entire lexical scope and kept fixtures; remove only these two whole unused local definitions if still unreferenced.",
+        "Keep public/injected/hook/string-dispatched exports and live assail_soft local. No deletion quota.",
+        "Remove only confirmed lexical definitions listed in confirmed_additional_lexical_candidates, alongside the two original PenanceAdvisor locals. Verify latest tree and keep all public exports, hooks, callbacks, dynamic registrations, live helpers and historical evidence. No quota."
+      ],
+      "caller_changes": "No caller changes for confirmed lexical locals.",
+      "state_transition_invariants": [
+        "No native behavior or exported compatibility change."
+      ],
+      "expected_behavior": "Exactly proven dead definitions removed; no other code removed without dependency proof.",
+      "existing_behavior_to_preserve": "Preset persistence/readback and all existing functions with actual references.",
+      "regression_risks": "Deleting bootstrap or externally called interface based on name count.",
+      "development_completion_criteria": "Exactly proven dead definitions removed; no other code removed without dependency proof.",
+      "future_independent_acceptance": "Managed preset exact readback and native selection behavior; no change in kept registrations.",
+      "depends_on": [
+        "N01-PENANCE"
+      ],
+      "executable_validation_authorized": false,
+      "order": 22,
+      "previous_disposition": "CONFIRMED_IMPLEMENTATION_GAP",
+      "confirmed_additional_lexical_candidates": [
+        {
+          "path": "install/mods/BetterInventory/scripts/mods/BetterInventory/BetterInventory_godroll_lifecycle.lua",
+          "name": "safe_get",
+          "start": 241,
+          "end": 245,
+          "reference_hits": [
+            [
+              "install/mods/BetterInventory/scripts/mods/BetterInventory/BetterInventory_godroll_lifecycle.lua",
+              241
+            ]
+          ],
+          "status": "CONFIRMED_PRODUCTION_CHANGE_REQUIRED",
+          "removal": "Remove only lexical definition inclusive start/end; preserve adjacent live functions and shared callees."
+        },
+        {
+          "path": "install/mods/BetterInventory/scripts/mods/BetterInventory/BetterInventory_godroll_lifecycle.lua",
+          "name": "auto_replace_slot",
+          "start": 1042,
+          "end": 1152,
+          "reference_hits": [
+            [
+              "install/mods/BetterInventory/scripts/mods/BetterInventory/BetterInventory_godroll_lifecycle.lua",
+              1042
+            ]
+          ],
+          "status": "CONFIRMED_PRODUCTION_CHANGE_REQUIRED",
+          "removal": "Remove only lexical definition inclusive start/end; preserve adjacent live functions and shared callees."
+        },
+        {
+          "path": "install/mods/BetterInventory/scripts/mods/BetterInventory/BetterInventory_godroll_lifecycle.lua",
+          "name": "extraction_result",
+          "start": 1603,
+          "end": 1619,
+          "reference_hits": [
+            [
+              "install/mods/BetterInventory/scripts/mods/BetterInventory/BetterInventory_godroll_lifecycle.lua",
+              1603
+            ]
+          ],
+          "status": "CONFIRMED_PRODUCTION_CHANGE_REQUIRED",
+          "removal": "Remove only lexical definition inclusive start/end; preserve adjacent live functions and shared callees."
+        },
+        {
+          "path": "install/mods/BetterInventory/scripts/mods/BetterInventory/BetterInventory_godroll_lifecycle.lua",
+          "name": "claim_mastery_if_needed",
+          "start": 1621,
+          "end": 1628,
+          "reference_hits": [
+            [
+              "install/mods/BetterInventory/scripts/mods/BetterInventory/BetterInventory_godroll_lifecycle.lua",
+              1621
+            ]
+          ],
+          "status": "CONFIRMED_PRODUCTION_CHANGE_REQUIRED",
+          "removal": "Remove only lexical definition inclusive start/end; preserve adjacent live functions and shared callees."
+        },
+        {
+          "path": "install/mods/BetterInventory/scripts/mods/BetterInventory/BetterInventory_godroll_lifecycle.lua",
+          "name": "item_cost_for_operation",
+          "start": 1770,
+          "end": 1785,
+          "reference_hits": [
+            [
+              "install/mods/BetterInventory/scripts/mods/BetterInventory/BetterInventory_godroll_lifecycle.lua",
+              1770
+            ]
+          ],
+          "status": "CONFIRMED_PRODUCTION_CHANGE_REQUIRED",
+          "removal": "Remove only lexical definition inclusive start/end; preserve adjacent live functions and shared callees."
+        },
+        {
+          "path": "install/mods/BetterInventory/scripts/mods/BetterInventory/BetterInventory_godroll_lifecycle.lua",
+          "name": "general_trait_plan",
+          "start": 2208,
+          "end": 2234,
+          "reference_hits": [
+            [
+              "install/mods/BetterInventory/scripts/mods/BetterInventory/BetterInventory_godroll_lifecycle.lua",
+              2208
+            ]
+          ],
+          "status": "CONFIRMED_PRODUCTION_CHANGE_REQUIRED",
+          "removal": "Remove only lexical definition inclusive start/end; preserve adjacent live functions and shared callees."
+        },
+        {
+          "path": "install/mods/BetterInventory/scripts/mods/BetterInventory/BetterInventory_godroll_lifecycle.lua",
+          "name": "best_strict_family_godroll",
+          "start": 2981,
+          "end": 2989,
+          "reference_hits": [
+            [
+              "install/mods/BetterInventory/scripts/mods/BetterInventory/BetterInventory_godroll_lifecycle.lua",
+              2981
+            ]
+          ],
+          "status": "CONFIRMED_PRODUCTION_CHANGE_REQUIRED",
+          "removal": "Remove only lexical definition inclusive start/end; preserve adjacent live functions and shared callees."
+        },
+        {
+          "path": "install/mods/BetterInventory/scripts/mods/BetterInventory/auto_crafter/darktide/panel.lua",
+          "name": "offer_label",
+          "start": 357,
+          "end": 359,
+          "reference_hits": [
+            [
+              "install/mods/BetterInventory/scripts/mods/BetterInventory/auto_crafter/darktide/panel.lua",
+              357
+            ]
+          ],
+          "status": "CONFIRMED_PRODUCTION_CHANGE_REQUIRED",
+          "removal": "Remove only lexical definition inclusive start/end; preserve adjacent live functions and shared callees."
+        },
+        {
+          "path": "install/mods/BetterInventory/scripts/mods/BetterInventory/auto_crafter/darktide/panel.lua",
+          "name": "offer_detail",
+          "start": 403,
+          "end": 409,
+          "reference_hits": [
+            [
+              "install/mods/BetterInventory/scripts/mods/BetterInventory/auto_crafter/darktide/panel.lua",
+              403
+            ]
+          ],
+          "status": "CONFIRMED_PRODUCTION_CHANGE_REQUIRED",
+          "removal": "Remove only lexical definition inclusive start/end; preserve adjacent live functions and shared callees."
+        },
+        {
+          "path": "install/mods/SmartGraphics/scripts/mods/SmartGraphics/SmartGraphics_graphics.lua",
+          "name": "auto_hub",
+          "start": 1583,
+          "end": 1632,
+          "reference_hits": [
+            [
+              "install/mods/SmartGraphics/scripts/mods/SmartGraphics/SmartGraphics_graphics.lua",
+              1583
+            ]
+          ],
+          "status": "CONFIRMED_PRODUCTION_CHANGE_REQUIRED",
+          "removal": "Remove only lexical definition inclusive start/end; preserve adjacent live functions and shared callees."
+        },
+        {
+          "path": "install/mods/SmartGraphics/scripts/mods/SmartGraphics/SmartGraphics_learning.lua",
+          "name": "write_model",
+          "start": 878,
+          "end": 971,
+          "reference_hits": [
+            [
+              "install/mods/SmartGraphics/scripts/mods/SmartGraphics/SmartGraphics_learning.lua",
+              878
+            ]
+          ],
+          "status": "CONFIRMED_PRODUCTION_CHANGE_REQUIRED",
+          "removal": "Remove only lexical definition inclusive start/end; preserve adjacent live functions and shared callees."
+        },
+        {
+          "path": "install/mods/SmartOverloads/scripts/mods/SmartOverloads/SmartOverloads.lua",
+          "name": "sprint_blocks_fire",
+          "start": 1454,
+          "end": 1473,
+          "reference_hits": [
+            [
+              "install/mods/SmartOverloads/scripts/mods/SmartOverloads/SmartOverloads.lua",
+              1454
+            ]
+          ],
+          "status": "CONFIRMED_PRODUCTION_CHANGE_REQUIRED",
+          "removal": "Remove only lexical definition inclusive start/end; preserve adjacent live functions and shared callees."
+        }
+      ]
+    }
+  },
+  "additive_contracts": [],
+  "latest_state": "PENDING_LATEST_SOURCE_RECONCILIATION",
+  "validation_status": "NOT_ATTEMPTED",
+  "do_not_execute_validation": true
+}

@@ -1,0 +1,1591 @@
+{
+  "schema_version": 1,
+  "checkpoint": "0412-02",
+  "branch": "smartfamily-143-b18",
+  "build": "R9_SMM_143_FIX_B18",
+  "archive_sha256": "22a8dfc0f35ae99295d2bf9e3ca8f6f84207a9c8f2153ba16aeb09725739934e",
+  "canonical_production_sha256": "ef2ae1a193d43c48b8bbca940a179e027a05eb92ba25c9ccc00487b783785356",
+  "harness_sha256": "107c2950e6be607f44795a1c557b543c2236d98e95521d50f77fc8d01d84a5ea",
+  "mode": "DEEP_STATIC_IMPLEMENTATION_AUDIT",
+  "production_modification_authorized": false,
+  "executable_validation_authorized": false,
+  "historical_baseline_required": false,
+  "github_access_required": false,
+  "release_approved": false,
+  "workflow_for_codex": "Recover latest committed/pushed/uncommitted branch changes, then check every unit on latest source. After EVERY coherent production change update CURRENT_SCOPE_143.json and WORK_STATE.md, commit and immediately push before next change; record permanent rule in AGENTS.md. Keep validation infrastructure separate coherent commits. No executable validation before/after commit/push. Final private packaging only under previously authorized exception. No B19.",
+  "work_units": [
+    {
+      "unit_id": "C01-HOLD",
+      "priority": "P0",
+      "change_class": "production",
+      "disposition": "CONFIRMED_IMPLEMENTATION_GAP",
+      "original_requirement_ids": [
+        21,
+        22,
+        23,
+        24,
+        27,
+        44,
+        45
+      ],
+      "latest_source_precheck": "Read actual latest committed/pushed and uncommitted source, AGENTS.md, CURRENT_SCOPE_143.json and WORK_STATE.md; inspect these exact functions and retain any newer equivalent fix. Do not reset to 0412-02. If resolved, record evidence and skip redundant edit.",
+      "defect": "Physical hard override advances the offensive intent epoch and deletes a committed ranged-special request; the next hard-override timeout return also bypasses the existing cancel hold. False weapon_extra_hold is a legal offensive release of the native shield-pistol windup.",
+      "production_or_acceptance_files": [
+        {
+          "path": "install/mods/SmartCombatCore/scripts/mods/SmartCombatCore/SmartCombatInputAndLifecycle_01.lua",
+          "functions_and_lines": "_is_hard_user_override; _advance_intent_epoch:5-35+"
+        },
+        {
+          "path": "install/mods/SmartCombatCore/scripts/mods/SmartCombatCore/SmartCombatInputAndLifecycle_02.lua",
+          "functions_and_lines": "ranged_push_owned25; _cancel_ranged_push25:40-90; parse_input140:439-489,1113-1200"
+        },
+        {
+          "path": "install/mods/SmartDefense/scripts/mods/SmartDefense/SmartDefenseCombatDecisions.lua",
+          "functions_and_lines": "_ranged_special_timing25:1853-1958; dodge:2535-2615"
+        },
+        {
+          "path": "install/mods/SmartCombatCore/scripts/mods/SmartCombatCore/SmartCombatInputArbitration.lua",
+          "functions_and_lines": "_sms_defense_native_started146:33-109"
+        }
+      ],
+      "native_references": [
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/shotpistol_shield/shotpistol_shield_p1_m1.lua",
+          "functions_and_lines": "188-213,1008-1025: false-HOLD native light/heavy chains"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/utilities/action/action_handler.lua",
+          "functions_and_lines": "215-247,266-316: raw input, action context, generation, terminal"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/extension_systems/character_state_machine/character_states/player_character_state_dodging.lua",
+          "functions_and_lines": "native dodge state"
+        }
+      ],
+      "existing_state": "Existing request stage hold/cancel, native handler/template/slot/local unit, action start/context/raw input, clock generation, simulation, intent epoch, hard override deadline; existing parser cache and physical-special sample.",
+      "required_changes": [
+        "Before changing epoch, capture whether ranged_push_owned25 proves the active exact windup. Distinguish an uncommitted request from an owned native hold.",
+        "Retire uncommitted request immediately; for committed cancellation preserve only its exact cancel-stage ownership across the intent-epoch change. The old epoch is not valid by itself: rebind the same checked native generation to the new epoch or use the existing cancel-state predicate with a separately verified cancellation generation.",
+        "Apply the already-owned true HOLD on the physical early-return branch AND subsequent hard-override-window early return when native windup is still the exact owner and physical special has not taken ownership. Do not replay/consume reload, interact, ability, movement or real physical special. Do not inject a competing automatic wield on the manual branch.",
+        "Retire immediately on actual action/context/start/slot/handler/world replacement, native cancellation/terminal, or real physical special takeover. Maintain native-admitted cancellation/wield only on existing automatic cancellation path."
+      ],
+      "caller_changes": "Use the existing Core parser writer in parse_input140; callers of _cancel_ranged_push25 remain on the existing transaction. Do not create another input owner; keep Defense and Aiming reading current cancellation state.",
+      "state_transition_invariants": [
+        "No false hold from cancellation becomes an unintended bash.",
+        "Real user input passes unchanged except retention of the already-owned special hold.",
+        "Only the exact native generation can retain the cancel lease; no renewal from stale request.",
+        "Guard/dodge/manual equipment remain authoritative."
+      ],
+      "expected_behavior": "All hard early returns preserve existing proven cancel hold until actual terminal/ownership invalidation; no duplicate owner. Record current exact source transitions, not a PASS.",
+      "existing_behavior_to_preserve": "Existing expiry/UI/preflight cancellation, automatic dodge, final overlap, physical special, guard, return-to-weapon, native movement and camera veto.",
+      "regression_risks": "Over-retaining through true physical special or new action; manual reload/interact denied by artificial wield; stale epoch blocks real cancel; unconfirmed dodge mistaken for confirmation.",
+      "development_completion_criteria": "All hard early returns preserve existing proven cancel hold until actual terminal/ownership invalidation; no duplicate owner. Record current exact source transitions, not a PASS.",
+      "future_independent_acceptance": "Both shield-pistol bash variants, other exact HOLD routes, rejected/same-frame manual reload/interact/F/G/equipment, actual physical special, dodge/guard and normal release; native raw HOLD/context/start and terminal.",
+      "depends_on": [],
+      "executable_validation_authorized": false,
+      "order": 1
+    },
+    {
+      "unit_id": "C02-CONTEXT",
+      "priority": "P0",
+      "change_class": "production",
+      "disposition": "CONFIRMED_IMPLEMENTATION_GAP",
+      "original_requirement_ids": [
+        27,
+        44,
+        45,
+        46
+      ],
+      "latest_source_precheck": "Read actual latest committed/pushed and uncommitted source, AGENTS.md, CURRENT_SCOPE_143.json and WORK_STATE.md; inspect these exact functions and retain any newer equivalent fix. Do not reset to 0412-02. If resolved, record evidence and skip redundant edit.",
+      "defect": "Aiming cache checks cached extension._unit against cached unit, not current registration or world. Camera, target, ADS and ray readers cross callbacks. Gameplay exit clears roots but disable/unload/general reset do not.",
+      "production_or_acceptance_files": [
+        {
+          "path": "install/mods/SmartAiming/scripts/mods/SmartAiming/SmartAimingConfigurationAndContext.lua",
+          "functions_and_lines": "_capture_smart_targeting, _direct_local_context, _stock_targeting_context:316-376; _hook_context:466+; _hook_camera:495-530"
+        },
+        {
+          "path": "install/mods/SmartAiming/scripts/mods/SmartAiming/SmartAimingWeaponAndVisibility.lua",
+          "functions_and_lines": "ADS native component:273,291; _physics_world:522-531; surface/rays:542-576,623-638,667-705"
+        },
+        {
+          "path": "install/mods/SmartAiming/scripts/mods/SmartAiming/SmartAimingTargetEvaluation.lua",
+          "functions_and_lines": "_stock_target_unit:583-603"
+        },
+        {
+          "path": "install/mods/SmartAiming/scripts/mods/SmartAiming/SmartAimingRuntimeAndLifecycle.lua",
+          "functions_and_lines": "_reset_runtime:129-185; hooks:203-209; gameplay exit:1272-1338; disable/unload:1365-1387"
+        },
+        {
+          "path": "install/mods/SmartMelee/scripts/mods/SmartMelee/SmartMeleeTrigger.lua",
+          "functions_and_lines": "manual surface callback:498-499"
+        },
+        {
+          "path": "install/mods/SmartAiming/scripts/mods/SmartAiming/SmartAimingNativeInput.lua",
+          "functions_and_lines": "camera consumer:866"
+        },
+        {
+          "path": "install/mods/SmartAiming/scripts/mods/SmartAiming/SmartAimingTriggerAndLedger.lua",
+          "functions_and_lines": "camera consumers:684,1072"
+        },
+        {
+          "path": "install/mods/SmartAiming/scripts/mods/SmartAiming/SmartStaffController.lua",
+          "functions_and_lines": "context consumers:1325,1666"
+        },
+        {
+          "path": "install/mods/SmartAiming/scripts/mods/SmartAiming/SmartPlasmaController.lua",
+          "functions_and_lines": "context consumer:173"
+        },
+        {
+          "path": "install/mods/SmartAiming/scripts/mods/SmartAiming/SmartAimingDamageAndWeakspots.lua",
+          "functions_and_lines": "camera:723"
+        },
+        {
+          "path": "install/mods/SmartAiming/scripts/mods/SmartAiming/SmartAimingNativeTelemetry.lua",
+          "functions_and_lines": "camera:97"
+        }
+      ],
+      "native_references": [
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/extension_systems/smart_targeting/player_unit_smart_targeting_extension.lua",
+          "functions_and_lines": "13-49,66-105: init-owned physics/raycast/components"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/foundation/managers/world/world_manager.lua",
+          "functions_and_lines": "69-106: world release and removal"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/game_states/game/state_gameplay.lua",
+          "functions_and_lines": "79-88: native substate deletion"
+        }
+      ],
+      "existing_state": "Cached targeting extension/unit/third local owner reference in existing capture/reset functions, current local player, current ScriptUnit registration, level_world, component/raycast owner, current hook unit; existing release and reset guards.",
+      "required_changes": [
+        "Make _direct_local_context and _stock_targeting_context share a current-owner check: actual current local player/unit, current smart_targeting_system registration, live world/generation, and the same native extension. Obtain native PhysicsWorld only from a currently registered world/extension.",
+        "Do not prefer a self-consistent stale cache before current registration in _hook_context, _hook_camera or _physics_world. Recheck all raw cached extension consumers before native access; fail closed if owner cannot be established.",
+        "Keep the valid stock fixed-update fallback in Psykhanium when global ALIVE is late: prove the hook/registration and current world, not a blanket ALIVE veto.",
+        "Centralize retirement of all three cached ownership roots on owner loss, disable, unload, reset, reconnect and relevant world replacement. Exact release/settlement may run before teardown only while its owner is current. Do not touch retired handles during cleanup."
+      ],
+      "caller_changes": "Aiming camera/input/ADS/Staff/Plasma/manual-object consumers and Melee surface bridge call the same verified current context; no cross-world cached native userdata use. Native hook data valid only in its current callback unless reacquired.",
+      "state_transition_invariants": [
+        "Current owner identity and world proof before dereference.",
+        "Drop old native owner together; no cached owner resurrected by an old callback.",
+        "Manual current input remains legal; no arbitrary ALIVE gate.",
+        "pcall is not native lifetime protection."
+      ],
+      "expected_behavior": "Every cache acquisition, use and retirement named in this unit is reconciled; stale cached extension no longer bypasses current registration/world; no teardown native calls without proof.",
+      "existing_behavior_to_preserve": "Exact trigger release, Staff/Plasma recovery, equipment handoff, current stock targeting and native manual mission-object handling.",
+      "regression_risks": "Too-early invalidation breaks Psykhanium or native active release; checking a retired native object to decide if retired; on-exit hook ordering.",
+      "development_completion_criteria": "Every cache acquisition, use and retirement named in this unit is reconciled; stale cached extension no longer bypasses current registration/world; no teardown native calls without proof.",
+      "future_independent_acceptance": "Late registration, replaced unit/world/system, spectator, mission/hub/reconnect, enable/disable/reload, current valid Psykhanium, manual surface/ranged/Staff/Plasma, same-generation normal rays and no retired calls.",
+      "depends_on": [],
+      "executable_validation_authorized": false,
+      "order": 2
+    },
+    {
+      "unit_id": "A02-FIRE",
+      "priority": "P0-ACCEPTANCE",
+      "change_class": "validation",
+      "disposition": "CONFIRMED_ACCEPTANCE_DEFECT",
+      "original_requirement_ids": [
+        3,
+        7,
+        50
+      ],
+      "latest_source_precheck": "Read actual latest committed/pushed and uncommitted source, AGENTS.md, CURRENT_SCOPE_143.json and WORK_STATE.md; inspect these exact functions and retain any newer equivalent fix. Do not reset to 0412-02. If resolved, record evidence and skip redundant edit.",
+      "defect": "Report maps 2286 historical positions to 804 keys and can reuse one fresh marker repeatedly; max historical multiplicity 20. First match/parser does not prove every distinct occurrence.",
+      "production_or_acceptance_files": [
+        {
+          "path": "validation/current_acceptance18.py",
+          "functions_and_lines": "report:471-491,573-595"
+        },
+        {
+          "path": "validation/NATIVE_FIRE_MODE_MATRIX_143.csv",
+          "functions_and_lines": "all 2286 historical positions"
+        },
+        {
+          "path": "validation/harness/test_native_ranged143.lua",
+          "functions_and_lines": "native shot marker generation"
+        },
+        {
+          "path": "validation/harness/ranged_scope18.py",
+          "functions_and_lines": "normalized receipt consumption"
+        }
+      ],
+      "native_references": [],
+      "existing_state": "Raw current stdout, exact case/source/harness/execution identity, historical scenario/template/action/index/config/family/cadence/special key; raw start/context/terminal and occurrence evidence.",
+      "required_changes": [
+        "Preserve all 2286 historical rows. Parse every applicable actual marker occurrence, validate its required native fields and start/context/terminal semantics. Group by same historical semantic key and consume distinct fresh observations, not set membership.",
+        "Define fresh receipt identity from exact candidate/harness/run/suite/scenario/raw output digest and marker ordinal, plus logical native action/shot occurrence evidence. Deduplicate copied/resumed raw receipts; do not invent repeated auto shot identity if native sequence absent.",
+        "Historical timestamps/context IDs are not required to equal fresh run. Preserve multiplicity, raw markers, unmatched reasons, invalid/failed statuses, no reuse."
+      ],
+      "caller_changes": "report and direct/resumed ranged adapters share same receipt consumption contract; A05 exact field evaluator reuses this raw identity.",
+      "state_transition_invariants": [
+        "One verified occurrence credits one applicable position.",
+        "Wrong context, missing terminal or duplicate raw evidence cannot inflate count.",
+        "Historical denominator unchanged."
+      ],
+      "expected_behavior": "Example 1 marker vs 6 required positions counts 1; full independent six count six. All 2286 dispositions preserved.",
+      "existing_behavior_to_preserve": "Existing native fixture IDs, historical reference positions, raw log and resume exact identity.",
+      "regression_risks": "Over-dedup distinct valid repeated shots or accept same copied receipt twice; conflating mode names with observations.",
+      "development_completion_criteria": "Example 1 marker vs 6 required positions counts 1; full independent six count six. All 2286 dispositions preserved.",
+      "future_independent_acceptance": "Authorized exact-current acceptance of distinct repeated native observations, including duplicate/invalid/partial receipts and current native absence.",
+      "depends_on": [],
+      "executable_validation_authorized": false,
+      "order": 3
+    },
+    {
+      "unit_id": "A04-JIT",
+      "priority": "P0-ACCEPTANCE",
+      "change_class": "validation",
+      "disposition": "CONFIRMED_ACCEPTANCE_DEFECT",
+      "original_requirement_ids": [
+        42,
+        43,
+        50
+      ],
+      "latest_source_precheck": "Read actual latest committed/pushed and uncommitted source, AGENTS.md, CURRENT_SCOPE_143.json and WORK_STATE.md; inspect these exact functions and retain any newer equivalent fix. Do not reset to 0412-02. If resolved, record evidence and skip redundant edit.",
+      "defect": "Lua 5.4 syntax_ok alone admits direct/ranged/supplemental after missing/failed real LuaJIT. Performance gate has stricter prerequisite.",
+      "production_or_acceptance_files": [
+        {
+          "path": "validation/current_acceptance18.py",
+          "functions_and_lines": "main:265-337"
+        },
+        {
+          "path": "validation/final_acceptance18.py",
+          "functions_and_lines": "compile_luajit:35-66"
+        },
+        {
+          "path": "validation/harness/run_offline.py",
+          "functions_and_lines": "invoke:48-55"
+        },
+        {
+          "path": "AGENTS.md",
+          "functions_and_lines": "actual prerequisite order"
+        }
+      ],
+      "native_references": [],
+      "existing_state": "Actual LuaJIT 2.1 version, compile receipt for current source, 55-upvalue ceiling; Lua 5.4 supplemental syntax result.",
+      "required_changes": [
+        "Require actual verified LuaJIT 2.1 version and current compile PASS before dependent execution (including direct, ranged, supplemental, determinism and performance as applicable). Preserve Lua 5.4 separately; never use its PASS to substitute.",
+        "Record absent/wrong version/failure/blocked precisely; no stale compile receipt from other bytes or unverified executable. In report/resume bind exact candidate/toolchain identity."
+      ],
+      "caller_changes": "Current main stage guards and existing compile_luajit; keep existing runner and prerequisite ordering, not a second framework.",
+      "state_transition_invariants": [
+        "No dependent acceptance before required real toolchain PASS.",
+        "Separate toolchain receipts."
+      ],
+      "expected_behavior": "All dependent guards check required real version and compile receipt; reporting remains available when blocked.",
+      "existing_behavior_to_preserve": "55-upvalue check, real LuaJIT requirement, supplemental Lua 5.4.",
+      "regression_risks": "Deadlock report-only or independent evidence reading; accidentally allowing Lua 5.4 fallback for required stage.",
+      "development_completion_criteria": "All dependent guards check required real version and compile receipt; reporting remains available when blocked.",
+      "future_independent_acceptance": "Later authorized missing/wrong/fail/PASS real toolchain cases, nested prototypes and loader; none executed now.",
+      "depends_on": [],
+      "executable_validation_authorized": false,
+      "order": 4
+    },
+    {
+      "unit_id": "M01-POWER",
+      "priority": "P1",
+      "change_class": "production",
+      "disposition": "CONFIRMED_IMPLEMENTATION_GAP",
+      "original_requirement_ids": [
+        1,
+        2,
+        9,
+        10,
+        11,
+        12
+      ],
+      "latest_source_precheck": "Read actual latest committed/pushed and uncommitted source, AGENTS.md, CURRENT_SCOPE_143.json and WORK_STATE.md; inspect these exact functions and retain any newer equivalent fix. Do not reset to 0412-02. If resolved, record evidence and skip redundant edit.",
+      "defect": "The beam has a real native graph and contact counts, but nil count leaves some powered states effectively unconstrained in later modeled actions. The contact-only branch cannot encode class-specific block/kill/heat/abort transitions. Four charging marks, not only two 2h marks; three explicit explosive classes, not five.",
+      "production_or_acceptance_files": [
+        {
+          "path": "install/mods/SmartMelee/scripts/mods/SmartMelee/SmartMeleeSpecialSemantics.lua",
+          "functions_and_lines": "native_contact_activations:6-49; special_behavior:51-125; runtime_special_state:249-275"
+        },
+        {
+          "path": "install/mods/SmartMelee/scripts/mods/SmartMelee/SmartMeleeCombatPlanner.lua",
+          "functions_and_lines": "build_plan:509-756; state creation:563-650"
+        },
+        {
+          "path": "install/mods/SmartMelee/scripts/mods/SmartMelee/SmartMeleeDecisionEngine.lua",
+          "functions_and_lines": "Engine.choose:772+; 815-821,980-982,1054-1064"
+        },
+        {
+          "path": "install/mods/SmartMelee/scripts/mods/SmartMelee/SmartMeleeSpecialResourcePolicy.lua",
+          "functions_and_lines": "existing admission/resource policy"
+        },
+        {
+          "path": "install/mods/SmartMelee/scripts/mods/SmartMelee/SmartMeleeWeaponCatalog.lua",
+          "functions_and_lines": "legal_root_probe_next22:146+"
+        },
+        {
+          "path": "install/mods/SmartMelee/scripts/mods/SmartMelee/SmartMeleePlanLifecycle.lua",
+          "functions_and_lines": "planner call:196-197; follow-up:307-323"
+        }
+      ],
+      "native_references": [
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/extension_systems/weapon/special_classes/weapon_special_block_charges.lua",
+          "functions_and_lines": "30-82: blocked_attack/passive resource; actual charge source"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/extension_systems/weapon/special_classes/weapon_special_charging.lua",
+          "functions_and_lines": "23-83: Overheat charge, action continuation and lockout"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/extension_systems/weapon/special_classes/weapon_special_kill_count_charges.lua",
+          "functions_and_lines": "33-57,78-136: kill/decay, qualifying breed; exact active state"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/extension_systems/weapon/special_classes/weapon_special_cooldown_charges.lua",
+          "functions_and_lines": "10-63: native activation and recharge"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/extension_systems/weapon/special_classes/weapon_special_self_disorientation.lua",
+          "functions_and_lines": "42-94: hit/abort and condition-dependent disorientation"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/extension_systems/weapon/special_classes/weapon_special_deactivate_after_num_activations.lua",
+          "functions_and_lines": "damage-window exit, including qualifying abort"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/extension_systems/weapon/special_classes/weapon_special_hit_charges.lua",
+          "functions_and_lines": "actual per-hit and passive charge"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/extension_systems/weapon/special_classes/weapon_special_warp_charged_attacks.lua",
+          "functions_and_lines": "native charged consumption"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/extension_systems/weapon/special_classes/weapon_special_explode_on_impact.lua",
+          "functions_and_lines": "native impact deactivation"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/extension_systems/weapon/special_classes/weapon_special_explode_on_impact_cooldown.lua",
+          "functions_and_lines": "native impact and cooldown"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/power_mauls/powermaul_p3_m1.lua",
+          "functions_and_lines": "2155,2219-2220: sweep/shout cost"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/power_maul_shields/powermaul_shield_p1_m1.lua",
+          "functions_and_lines": "1345+: block charge and native activation cost"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/power_maul_shields/powermaul_shield_p1_m2.lua",
+          "functions_and_lines": "1554+: block charge"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/force_swords_2h/forcesword_2h_p1_m1.lua",
+          "functions_and_lines": "2384-2420: live kill-count wave activation"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/extension_systems/weapon/actions/action_activate_special.lua",
+          "functions_and_lines": "60: native clear on activation"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/extension_systems/weapon/actions/action_weapon_shout.lua",
+          "functions_and_lines": "139-157: native activation debit"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/transonic_sword_transonic_knife/transonic_sword_transonic_knife_p1_m1.lua",
+          "functions_and_lines": "3160: toggle"
+        }
+      ],
+      "existing_state": "Existing native graph, planner candidate/beam state, slot_special active/count/required/max/expiry, current variant, existing spent and contact count, exact native input/handler ownership. CSV provides exact per-mark action branches and native special classes.",
+      "required_changes": [
+        "Extend current projected state with only native-derived class-specific values; distinguish active effect, activation payment, per-contact payment, predicted acquisition, expiry, heat and persistent toggle. Do not implement 71 duplicate planners.",
+        "Use class-specific transition on exact graph edge: Arc sweep/shout balance already present; shield activation/shout debit from real block/passive balance; Force Greatsword wave primer, actual kill-count requirement/clear, native active/expiry and exact discharge; charging 2h and p2 Power Swords use actual Overheat, charge time, legal discharge and cooldown/lockout; preserve existing p3 cooldown charge gate; thunderhammer disorientation on qualifying contact or abort, not unconditional 1-hit timeout.",
+        "For deactivate-after-N, honor native damage-window consumption/refresh including the actual abort path. Forecast possible future acquisition separately from confirmed spendable balance; only current native receipt authorizes later dispatch.",
+        "Keep persistent Transonic/crowbar/saw state on target change. Do not assign a special class to templates without one; use direct native action semantics where available."
+      ],
+      "caller_changes": "Catalog -> legal geometry frontier -> PlanLifecycle -> build_plan -> Engine.choose -> existing charge/execution/parser. Feed selected native transition and current authoritative resource through existing admission and continuation; re-read actual balance before next input.",
+      "state_transition_invariants": [
+        "Projected event is never a real hit/kill/block receipt.",
+        "Charge, clear, debit, expiration and abort follow selected native action and class.",
+        "Native persistent mode survives target replacement.",
+        "No automatic spend from unobserved acquired resource."
+      ],
+      "expected_behavior": "Route-specific projections cover the identified classes/marks; evidence of shared identical paths used once; all remaining unproved routes stay explicitly bounded in the ledger.",
+      "existing_behavior_to_preserve": "Arc verified sweep/shout; Transonic legal mode graph; legal Light/Heavy continuation, exact target/camera/guard owner; native activation gates; existing bounded beam.",
+      "regression_risks": "Reset persistent mode, fabricate future charge, price non-consuming attacks as consuming or miss abort, universal damage multiplier, unbounded combinatorics.",
+      "development_completion_criteria": "Route-specific projections cover the identified classes/marks; evidence of shared identical paths used once; all remaining unproved routes stay explicitly bounded in the ledger.",
+      "future_independent_acceptance": "71 marks, 1846 positions, class-specific activation/expiry/debit/charge/abort, shield partial charge, wave and charge cancel, Arc exhaustion, new target and native defense handoff; compare equal legal work.",
+      "depends_on": [
+        "C01-HOLD",
+        "C02-CONTEXT"
+      ],
+      "executable_validation_authorized": false,
+      "order": 5
+    },
+    {
+      "unit_id": "M02-SHIVS",
+      "priority": "P1",
+      "change_class": "production",
+      "disposition": "CONFIRMED_IMPLEMENTATION_GAP",
+      "original_requirement_ids": [
+        2,
+        9,
+        13
+      ],
+      "latest_source_precheck": "Read actual latest committed/pushed and uncommitted source, AGENTS.md, CURRENT_SCOPE_143.json and WORK_STATE.md; inspect these exact functions and retain any newer equivalent fix. Do not reset to 0412-02. If resolved, record evidence and skip redundant edit.",
+      "defect": "Dual Shivs yield_to_melee only recognizes reachable one-hit lethal Light/Heavy during physical primary. A timely high-value nonlethal sweep or legal continuation is not compared with throw cost.",
+      "production_or_acceptance_files": [
+        {
+          "path": "install/mods/SmartMelee/scripts/mods/SmartMelee/SmartMeleeDualShivsThrow.lua",
+          "functions_and_lines": "clear_los/yield_to_melee:173-204,286-302,369-390"
+        },
+        {
+          "path": "install/mods/SmartMelee/scripts/mods/SmartMelee/SmartMeleePlanLifecycle.lua",
+          "functions_and_lines": "reachable_melee_finish:288-305"
+        },
+        {
+          "path": "install/mods/SmartMelee/scripts/mods/SmartMelee/SmartMeleeCombatPlanner.lua",
+          "functions_and_lines": "build_plan:509-756"
+        },
+        {
+          "path": "install/mods/SmartCombatCore/scripts/mods/SmartCombatCore/SmartDamageEvidence44.lua",
+          "functions_and_lines": "install_hooks: native local/RPC observations"
+        }
+      ],
+      "native_references": [
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/dual_shivs/dual_shivs_p1_m1.lua",
+          "functions_and_lines": "1483+: KillCountCharges, projectile graph"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/dual_shivs/dual_shivs_p1_m2.lua",
+          "functions_and_lines": "1562+: KillCountCharges, projectile graph"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/extension_systems/weapon/actions/action_shoot_projectile.lua",
+          "functions_and_lines": "native projectile dispatch"
+        }
+      ],
+      "existing_state": "Current melee plan, exact unit/health/pose/generation, native slot action, throw charge, first contact, timed lease, known damage/control/flight.",
+      "required_changes": [
+        "Expose an existing-plan scalar for fresh native first contact timing, expected damage/control/cleave and next legal continuation; preserve exact lethal helper for existing users.",
+        "Compare the same target snapshot and time window against the native throw startup/flight and real cost. Nonlethal does not mean automatically better; prefer the native legal alternative only where its supported comparison wins.",
+        "Keep LOS, current charge, manual primary, action generation and post-commit recheck; no credit for unmatched client reports."
+      ],
+      "caller_changes": "yield_to_melee consumes new scalar result from PlanLifecycle, not a new planner or input writer; retain other callers of reachable_melee_finish.",
+      "state_transition_invariants": [
+        "Both marks use same native-based comparison.",
+        "Projected contact is not observed damage.",
+        "Fresh target and native action identity at commitment."
+      ],
+      "expected_behavior": "Both marks compare a supported nonlethal/continuation alternative with exact current throw before commitment.",
+      "existing_behavior_to_preserve": "Lethal one-hit alternative, scarce throw charge, priority ranged threat, manual and actual first contact.",
+      "regression_risks": "Speculative nonlethal estimate suppresses legitimate throw or grants fabricated RPC hit.",
+      "development_completion_criteria": "Both marks compare a supported nonlethal/continuation alternative with exact current throw before commitment.",
+      "future_independent_acceptance": "Native exact lethal/nonlethal/persistent charge/blocked path and manual handoff; no fabricated hit.",
+      "depends_on": [
+        "M01-POWER"
+      ],
+      "executable_validation_authorized": false,
+      "order": 6
+    },
+    {
+      "unit_id": "R01-CHEM",
+      "priority": "P2",
+      "change_class": "production",
+      "disposition": "CONFIRMED_IMPLEMENTATION_GAP",
+      "original_requirement_ids": [
+        3,
+        4,
+        8,
+        31
+      ],
+      "latest_source_precheck": "Read actual latest committed/pushed and uncommitted source, AGENTS.md, CURRENT_SCOPE_143.json and WORK_STATE.md; inspect these exact functions and retain any newer equivalent fix. Do not reset to 0412-02. If resolved, record evidence and skip redundant edit.",
+      "defect": "special_value137 requires shell-specific fields and ranged_load_special; Needle chemical switching has distinct fire_special_configuration. Existing effective_action reads active configuration, but there is no corresponding proactive ordinary vs chemical-mode comparison. Dual Stubpistol single-selected multi-config resource is another exact profile boundary.",
+      "production_or_acceptance_files": [
+        {
+          "path": "install/mods/SmartAiming/scripts/mods/SmartAiming/SmartAimingRuntimeAndLifecycle.lua",
+          "functions_and_lines": "special_value137:1114-1184"
+        },
+        {
+          "path": "install/mods/SmartAiming/scripts/mods/SmartAiming/SmartFireCycle.lua",
+          "functions_and_lines": "effective_action:266-292; fire-family/cadence:266-376,424-500; resources:583-605"
+        },
+        {
+          "path": "install/mods/SmartAiming/scripts/mods/SmartAiming/SmartWeaponProfiles.lua",
+          "functions_and_lines": "native profile:84-167,210-239"
+        },
+        {
+          "path": "install/mods/SmartAiming/scripts/mods/SmartAiming/SmartAimingTargetSelection.lua",
+          "functions_and_lines": "_choose_candidate:700-794; challengers:1348+"
+        },
+        {
+          "path": "install/mods/SmartAiming/scripts/mods/SmartAiming/SmartAimingTriggerAndLedger.lua",
+          "functions_and_lines": "native start/receipt:69-84"
+        }
+      ],
+      "native_references": [
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/needlepistols/needlepistol_p1_m1.lua",
+          "functions_and_lines": "271-283,357-369,519-550,862: cycle chem, actual selected profile"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/needlepistols/needlepistol_p1_m2.lua",
+          "functions_and_lines": "native action_cycle_chem and fire_special_configuration"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/needlepistols/needlepistol_p1_m3.lua",
+          "functions_and_lines": "native template only; item assignment unresolved"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/dual_stub_pistols/dual_stubpistols_p1_m1.lua",
+          "functions_and_lines": "645-898: twirl and native special hitscan, single-selected multi-fire"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/extension_systems/weapon/actions/action_shoot_hit_scan.lua",
+          "functions_and_lines": "native selected fire configuration"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/extension_systems/weapon/actions/action_shoot.lua",
+          "functions_and_lines": "native shot and resource"
+        }
+      ],
+      "existing_state": "Existing shell estimator, effective action/config, target/profile, live same weapon/action receipt, ammo resources, native toggle state; current fire_configuration arrays.",
+      "required_changes": [
+        "Retain the shell comparison unchanged for verified shell loaders. Add a distinct chemical-mode comparison only from native selected damage/effect, timing and live current mode; do not model as an extra shell pool. Compare with current normal round and honor exact action generation and switch.",
+        "For Dual Stubpistol single-selected arrays, inspect actual selected index and ammo debit from native action. Resolve resources only when exact selected configuration and usage are established. Do not turn unknown multiple arrays into a guessed sum or allow automatic Veteran spend without exact proof.",
+        "Preserve known ordinary and active alternative mode paths. Needle M3 and UI Laspistol P1 M2 remain externally unresolved for backend assignment; no invented mapping."
+      ],
+      "caller_changes": "Use existing Aiming decision and Core admitted special writer; no second special owner; update SmartFireCycle resource/profile consumers when native selected config is exact.",
+      "state_transition_invariants": [
+        "Same template/config/action and actual pool.",
+        "Utility toggle never treated as attack.",
+        "No assumed poison ticks or backend item identities."
+      ],
+      "expected_behavior": "Supported chem modes and exact selected multi-config resource get explicit current profile/decision; ambiguous configurations remain excluded.",
+      "existing_behavior_to_preserve": "Five alternate-shell mark paths and their actual pools, weakspot/spread/falloff, native cadence and full-auto.",
+      "regression_risks": "False damage credit, unnecessary mode toggle, wrong pool, breaking native automatic continuity.",
+      "development_completion_criteria": "Supported chem modes and exact selected multi-config resource get explicit current profile/decision; ambiguous configurations remain excluded.",
+      "future_independent_acceptance": "M1/M2 current mode, current target effect and actual native config switch, exact ammo/receipt, Dual Stubpistol selected and alternate profiles; independent backend evidence for unresolved M3/UI alias.",
+      "depends_on": [
+        "C01-HOLD",
+        "C02-CONTEXT"
+      ],
+      "executable_validation_authorized": false,
+      "order": 7
+    },
+    {
+      "unit_id": "R01-CONTACT",
+      "priority": "P2",
+      "change_class": "production",
+      "disposition": "CONFIRMED_IMPLEMENTATION_GAP",
+      "original_requirement_ids": [
+        3,
+        4,
+        8,
+        23,
+        24
+      ],
+      "latest_source_precheck": "Read actual latest committed/pushed and uncommitted source, AGENTS.md, CURRENT_SCOPE_143.json and WORK_STATE.md; inspect these exact functions and retain any newer equivalent fix. Do not reset to 0412-02. If resolved, record evidence and skip redundant edit.",
+      "defect": "Existing ranged-special valuation is shell-only while native non-shell contact specials are admitted defensively. Gauntlet exact windup->melee_explosive is a demonstrated offensive comparison omission; other contact candidates require exact native damage/effect and legal branch, not merely a special name.",
+      "production_or_acceptance_files": [
+        {
+          "path": "install/mods/SmartAiming/scripts/mods/SmartAiming/SmartAimingRuntimeAndLifecycle.lua",
+          "functions_and_lines": "special_value137:1114-1184"
+        },
+        {
+          "path": "install/mods/SmartDefense/scripts/mods/SmartDefense/SmartDefenseCombatDecisions.lua",
+          "functions_and_lines": "_ranged_special_timing25:1853-1958; selection:3411-3490"
+        },
+        {
+          "path": "install/mods/SmartCombatCore/scripts/mods/SmartCombatCore/SmartCombatInputAndLifecycle_02.lua",
+          "functions_and_lines": "ranged special writer:1113-1200"
+        },
+        {
+          "path": "install/mods/SmartAiming/scripts/mods/SmartAiming/SmartFireCycle.lua",
+          "functions_and_lines": "native mode/profile:266-376,424-500"
+        },
+        {
+          "path": "install/mods/SmartAiming/scripts/mods/SmartAiming/SmartAimingTargetSelection.lua",
+          "functions_and_lines": "_choose_candidate:700-794"
+        }
+      ],
+      "native_references": [
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/grenadier_gauntlets/ogryn_gauntlet_p1_m1.lua",
+          "functions_and_lines": "native action_start_special -> action_execute_special, melee_explosive"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/shotpistol_shield/shotpistol_shield_p1_m1.lua",
+          "functions_and_lines": "native bash light/heavy"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/extension_systems/weapon/actions/action_shoot_projectile.lua",
+          "functions_and_lines": "native ordinary dispatch"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/extension_systems/weapon/actions/action_melee_explosive.lua",
+          "functions_and_lines": "native contact/effect"
+        }
+      ],
+      "existing_state": "Existing exact defensive timing and contact feasibility, ordinary ranged profile, native action/effect/impact, loaded state, selected target/time window. CSV enumerates candidate branches individually.",
+      "required_changes": [
+        "First implement source-proven Gauntlet ordinary projectile vs actual damaging special contact; use native action duration, armor/effect, reach and real payment.",
+        "Review each CSV contact candidate by action/effect. Add ordinary-vs-special scoring only for demonstrated offensive branch, including legitimate bayonet/whip/bash/damaging variants; a pure push remains defense unless native useful effect specifically supports the comparison. Flashlights and utility toggles not offensive defects.",
+        "Reuse current Core exact special request/hold/release and Defense protection admission; do not bypass native timing, unsafe close contact or hard disabler priority."
+      ],
+      "caller_changes": "Aiming comparison obtains native route timing and geometry from existing owning helpers; Core writer remains sole input owner. No duplicate contact path.",
+      "state_transition_invariants": [
+        "Actual selected legal route and target.",
+        "Contact forecast vs dispatch distinguished.",
+        "No weaker defense or synthetic release."
+      ],
+      "expected_behavior": "Exact Gauntlet comparison implemented and every candidate marked supported/no offensive gap/unresolved by actual source; do not manufacture 31 separate defects.",
+      "existing_behavior_to_preserve": "Shell loader, full-auto, ordinary profile, shield-pistol cancellation, defensive push and no unnecessary utility toggles.",
+      "regression_risks": "Treating every contact route as damage, competing writers, spending wrong ammo, overpricing stagger or explosion.",
+      "development_completion_criteria": "Exact Gauntlet comparison implemented and every candidate marked supported/no offensive gap/unresolved by actual source; do not manufacture 31 separate defects.",
+      "future_independent_acceptance": "Native ordinary vs special for actual template/config/target, admitted effect and resource, contact geometry, blockers, loaded/empty, close safety.",
+      "depends_on": [
+        "C01-HOLD",
+        "C02-CONTEXT",
+        "R01-CHEM"
+      ],
+      "executable_validation_authorized": false,
+      "order": 8
+    },
+    {
+      "unit_id": "R02-STAFF",
+      "priority": "P2",
+      "change_class": "review",
+      "disposition": "REVIEW_ONLY_NO_NEW_DEFECT_ESTABLISHED",
+      "original_requirement_ids": [
+        23,
+        24,
+        26,
+        27
+      ],
+      "latest_source_precheck": "Read actual latest committed/pushed and uncommitted source, AGENTS.md, CURRENT_SCOPE_143.json and WORK_STATE.md; inspect these exact functions and retain any newer equivalent fix. Do not reset to 0412-02. If resolved, record evidence and skip redundant edit.",
+      "defect": "No new definite missing adaptive route established. Native option planner, charge fraction, Peril and primary recovery are present; fallback reconciliation remains conditional rather than a blanket rewrite.",
+      "production_or_acceptance_files": [
+        {
+          "path": "install/mods/SmartAiming/scripts/mods/SmartAiming/SmartStaffController.lua",
+          "functions_and_lines": "tick:1214-1300,1321-1349,1423+,2177-2220; reset_runtime:2438-2450"
+        },
+        {
+          "path": "install/mods/SmartAiming/scripts/mods/SmartAiming/SmartStaffPolicy.lua",
+          "functions_and_lines": "can_finish_now:543-545; native forecast:597-672; plan_native28:772-851"
+        }
+      ],
+      "native_references": [
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/force_staffs/forcestaff_p1_m1.lua",
+          "functions_and_lines": "native area/charge graph"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/force_staffs/forcestaff_p2_m1.lua",
+          "functions_and_lines": "native flame stream graph"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/force_staffs/forcestaff_p3_m1.lua",
+          "functions_and_lines": "native chain-lightning graph"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/force_staffs/forcestaff_p4_m1.lua",
+          "functions_and_lines": "native charged projectile graph"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/extension_systems/weapon/actions/action_charge.lua",
+          "functions_and_lines": "native charge timing"
+        }
+      ],
+      "existing_state": "Current native fraction, minimum, remaining charge, action-specific samples, Peril, primary and alternate native option; controller owner and recovery.",
+      "required_changes": [
+        "Check four variants against inventory and live source option selection. Only change an actual native legal option missed by current planner or fallback with sufficient native damage/cost evidence.",
+        "Preserve existing fallback when evidence absent; never replace with universal fraction/threshold; keep pending vs active ownership and manual recovery."
+      ],
+      "caller_changes": "Existing controller tick and plan_native28 only; no new scheduler.",
+      "state_transition_invariants": [
+        "No speculative release, valid Peril admission, exact current action."
+      ],
+      "expected_behavior": "Review and skip if no source-proven omission remains; any actual fix is exact variant-specific and documented.",
+      "existing_behavior_to_preserve": "Current adaptive Staff implementation and four override fixture corrections.",
+      "regression_risks": "Unnecessary reimplementation or universal threshold; confusion between no receipt and native refusal.",
+      "development_completion_criteria": "Review and skip if no source-proven omission remains; any actual fix is exact variant-specific and documented.",
+      "future_independent_acceptance": "Four Staffs, native primary/partial/full/stream options, safe Peril, geometry, manual and defensive ownership, charge cancellation and terminal.",
+      "depends_on": [
+        "C02-CONTEXT"
+      ],
+      "executable_validation_authorized": false,
+      "order": 9
+    },
+    {
+      "unit_id": "F02-ASSAIL",
+      "priority": "P2",
+      "change_class": "production",
+      "disposition": "CONFIRMED_IMPLEMENTATION_GAP",
+      "original_requirement_ids": [
+        15,
+        17,
+        18,
+        19,
+        20,
+        47
+      ],
+      "latest_source_precheck": "Read actual latest committed/pushed and uncommitted source, AGENTS.md, CURRENT_SCOPE_143.json and WORK_STATE.md; inspect these exact functions and retain any newer equivalent fix. Do not reset to 0412-02. If resolved, record evidence and skip redundant edit.",
+      "defect": "assail_secondary chooses nearest legal unit then tests only its LOS; blocked nearest hides visible alternatives. assail_followup computes reserve-adjusted available but calls M.assail without it, so completion and score can credit unaffordable shards.",
+      "production_or_acceptance_files": [
+        {
+          "path": "install/mods/SmartAbilities/scripts/mods/SmartAbilities/SmartPsykerPlanner.lua",
+          "functions_and_lines": "assail_capacity:162-170; assail_secondary:171-189; M.assail:190-259; M.assail_followup:260-271; native_snapshot:487+,537-582"
+        },
+        {
+          "path": "install/mods/SmartAbilities/scripts/mods/SmartAbilities/SmartAbilitiesPolicy.lua",
+          "functions_and_lines": "assail_live_target:555-600; candidate:1099-1153; followup/step:1830-1843,2072-2149"
+        },
+        {
+          "path": "install/mods/SmartAbilities/scripts/mods/SmartAbilities/SmartAbilitiesActionCoordinator.lua",
+          "functions_and_lines": "chain LOS:820-851,1544-1563; followup:4593-4629,4679-4682"
+        }
+      ],
+      "native_references": [
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/grenades/psyker_throwing_knives.lua",
+          "functions_and_lines": "rapid/aimed native projectile, charge and targeting"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/extension_systems/locomotion/utilities/true_flight_functions/true_flight_throwing_knives.lua",
+          "functions_and_lines": "79-131,173-205: native radius/angle/distance/already hit/owner and server retarget"
+        }
+      ],
+      "existing_state": "M.assail_capacity(s,mode,pool), current pool and native Peril, s.enemies, mode.search_radius, model.assail_cleave, model.chain_los, available/possible/needed, score/detail, existing 8 first-target cap.",
+      "required_changes": [
+        "Add a proposed optional final parameter max_available to M.assail (existing callers remain compatible). After assail_capacity and before any possible/completion/score calculation, clamp by finite nonnegative integer cap. Pass reserve-adjusted available from M.assail_followup into M.assail; propagate actual feasible detail.available into followup result where consumers use a firing budget.",
+        "Build bounded secondary shortlist from same live snapshot, same native eligibility, controlled exclusion, finite coordinates, radius, hit-mass/armor constraints. Try next eligible visible candidate after occluded nearest within existing cooperative cap; source-backed angle/distance only when available. Credit at most conservative one secondary, never claim actual server retarget.",
+        "Share neighbor enumeration for rapid and aimed only within same snapshot; retain distinct native damage, Peril, range, speed, cadence and LOS validity. S03 integrates the common budget."
+      ],
+      "caller_changes": "Initial assail_live_target and rapid/aimed calls keep optional parameter absent. Followup passes its reduced capacity; coordinator revalidates exact camera, native paid shard and resource before release. Inspect every detail.available/needed consumer before edit.",
+      "state_transition_invariants": [
+        "Reserve-adjusted capacity bounds every follow-up scoring path.",
+        "No overcap Peril or speculative shard release.",
+        "Secondary estimate is not confirmed hit; exact native shard payment required."
+      ],
+      "expected_behavior": "Blocked-nearest path can reach another bounded visible candidate; no follow-up score uses more available shards than reserve and time permit.",
+      "existing_behavior_to_preserve": "Current last-shard policy, native hit mass/armor, ranged/melee alternatives, rapid vs aimed, actual native release ownership.",
+      "regression_risks": "Extra LOS cost/starvation, overstated server contact, stale snapshot, changing native Peril veto.",
+      "development_completion_criteria": "Blocked-nearest path can reach another bounded visible candidate; no follow-up score uses more available shards than reserve and time permit.",
+      "future_independent_acceptance": "Blocked nearest and visible alternate, no visible candidate, hit-mass and armor, talents rapid/aimed, reserve 1 and insufficient budget, exact native release/debit and actual server hit as separate evidence.",
+      "depends_on": [
+        "C02-CONTEXT"
+      ],
+      "executable_validation_authorized": false,
+      "order": 10
+    },
+    {
+      "unit_id": "F03-SETTLE",
+      "priority": "P2",
+      "change_class": "production",
+      "disposition": "CONFIRMED_IMPLEMENTATION_GAP",
+      "original_requirement_ids": [
+        14,
+        19,
+        20,
+        29
+      ],
+      "latest_source_precheck": "Read actual latest committed/pushed and uncommitted source, AGENTS.md, CURRENT_SCOPE_143.json and WORK_STATE.md; inspect these exact functions and retain any newer equivalent fix. Do not reset to 0412-02. If resolved, record evidence and skip redundant edit.",
+      "defect": "Generic observe can complete a nonordinary route from action observation plus delay. Channel (including chain) and missile success branches may not prove actual native terminal and matching resource. Existing ordinary, shield, throws, drone, Stimm, quick-flash and syringe have stronger dedicated witnesses; do not generalize defect to all variants.",
+      "production_or_acceptance_files": [
+        {
+          "path": "install/mods/SmartAbilities/scripts/mods/SmartAbilities/SmartAbilitiesActionCoordinator.lua",
+          "functions_and_lines": "capture_native24:2743+; ordinary_native_started24:2774-2816; quick_flash18:2828-2845; resource_spent18:2847-2851; deployment_observed18:2852-2884; syringe:2885-2905; throw:2920-2940; settle_before_yield18:2942-2955; shield_release_observed18:3385-3402; action_observed:4419-4468"
+        },
+        {
+          "path": "install/mods/SmartAbilities/scripts/mods/SmartAbilities/SmartAbilitiesPolicy.lua",
+          "functions_and_lines": "done/success:1823-1849; settle_native_activation18:1852-1865; step:2185-2266,2284-2344"
+        },
+        {
+          "path": "install/mods/SmartAbilities/scripts/mods/SmartAbilities/SmartAbilitiesInputRuntime.lua",
+          "functions_and_lines": "bind:36-231"
+        }
+      ],
+      "native_references": [
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/utilities/action/action_handler.lua",
+          "functions_and_lines": "215-247,266-316: native action identity/start and terminal"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/extension_systems/weapon/actions/action_spawn_projectile.lua",
+          "functions_and_lines": "native dispatch and cost"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/extension_systems/weapon/actions/action_place_deployable.lua",
+          "functions_and_lines": "native placement and cost"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/extension_systems/weapon/actions/action_use_syringe.lua",
+          "functions_and_lines": "_did_use"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/buff/archetype_buff_templates/broker_buff_templates.lua",
+          "functions_and_lines": "570-754: Punk Rage start and exit"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/managers/stats/stat_definitions.lua",
+          "functions_and_lines": "7172-7205: separate duration/exit and damage"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/grenades/psyker_smite.lua",
+          "functions_and_lines": "Brain Burst native lock/charge"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/grenades/psyker_chain_lightning.lua",
+          "functions_and_lines": "native stream action"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/missile_launchers/missile_launcher.lua",
+          "functions_and_lines": "native backblast/projectile"
+        }
+      ],
+      "existing_state": "Existing tx.def, native start/terminal, handler/item/slot, context/raw input and pool, tx.action_observed, native item fire, native effect state, committed anchor, cancellation and return.",
+      "required_changes": [
+        "Map each route family to its actual terminal, not a generic delay: finite throw real dispatch plus same committed pool debit; deployment real placement plus own debit; syringe running._did_use and pool; quick flash exact current weapon/shot clock/count and pool; shield existing placement plus pool; preserve these stronger current paths.",
+        "For item_relic/brain/chain and claw, inspect actual native channel/action and resource contract. Split started, effect/dispatch, paid, native terminal and cancelled. A release request, animation name or timeout is not native success. A channel can be validly interrupted without success; record native start/continuation and real end, with native Peril or resource where applicable.",
+        "Missile success requires actual own projectile dispatch and native same-pool debit; preserve backblast/geometry/release. Ensure action-only observe branch cannot complete a route requiring stronger evidence. For ordinary F preserve exact fresh action, native terminal OR qualifying buff start and matching pool, but actual effect/exit/progress separate.",
+        "For every success branch in Policy.step, demand route-specific witness. Do not blanket require a charge debit for native Peril-only routes; read their actual settlement. Keep committed grenade anchor and valid cancellation."
+      ],
+      "caller_changes": "Coordinator builds exact native witness in its existing snapshot; Policy.step/done consume it; InputRuntime keeps current writer, cancellation and return. Audit all callers of done and settle_native_activation18 by family.",
+      "state_transition_invariants": [
+        "Admission, continuation, interruption, native settlement, return all refer to same action/slot/pool generation.",
+        "No name-only successful cast.",
+        "Effect/terminal/progress are separate.",
+        "Physical handoff remains authoritative."
+      ],
+      "expected_behavior": "Specific weak branches removed; each applicable route uses exact native contract or explicit unresolved evidence. No reimplementation of already correct dedicated witnesses.",
+      "existing_behavior_to_preserve": "Native grenade aim/release, shield/dedicated deployables and quick-blitz, native cancel and previous-weapon return, all live safety gates.",
+      "regression_risks": "Weakening existing receipt paths, treating partial channel as successful terminal, requiring impossible debit on Peril, breaking manual return.",
+      "development_completion_criteria": "Specific weak branches removed; each applicable route uses exact native contract or explicit unresolved evidence. No reimplementation of already correct dedicated witnesses.",
+      "future_independent_acceptance": "All 56 historical full-route cases and six delegated proof routes; wrong pool/phase/context, equip-only, interrupted, native dispatch/placement/charge, ordinary buffs and Punk Rage exit. Native effect/live progress separately.",
+      "depends_on": [
+        "C01-HOLD",
+        "C02-CONTEXT",
+        "F02-ASSAIL"
+      ],
+      "executable_validation_authorized": false,
+      "order": 11
+    },
+    {
+      "unit_id": "F01-ECONOMY",
+      "priority": "P3",
+      "change_class": "production",
+      "disposition": "PARTIALLY_SUPPORTED_FAMILY_SPECIFIC",
+      "original_requirement_ids": [
+        14,
+        15,
+        16,
+        17,
+        18,
+        29
+      ],
+      "latest_source_precheck": "Read actual latest committed/pushed and uncommitted source, AGENTS.md, CURRENT_SCOPE_143.json and WORK_STATE.md; inspect these exact functions and retain any newer equivalent fix. Do not reset to 0412-02. If resolved, record evidence and skip redundant edit.",
+      "defect": "Several policies already model active and regenerating pools; source does not prove a global overconservation rate. Some opportunity comparisons remain static instead of binding eligible equipped weapon/ally and current remaining buff/effect window; treat as family-specific improvement, not missing all economy.",
+      "production_or_acceptance_files": [
+        {
+          "path": "install/mods/SmartAbilities/scripts/mods/SmartAbilities/SmartAbilitiesResource.lua",
+          "functions_and_lines": "observe:8-51,62-108; renewable_throw_payment:116-179; priority_bonus:211-234"
+        },
+        {
+          "path": "install/mods/SmartAbilities/scripts/mods/SmartAbilities/SmartAbilitiesPolicy.lua",
+          "functions_and_lines": "veteran_stance_window14614:319-369; nonveteran_stance_window14614:370-409; candidate:1038-1098,1231-1356,1402-1509"
+        },
+        {
+          "path": "install/mods/SmartAbilities/scripts/mods/SmartAbilities/SmartAbilitiesActionCoordinator.lua",
+          "functions_and_lines": "pool:441-454,542-552; syringe_offense18:2906-2919"
+        }
+      ],
+      "native_references": [
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/ability/player_abilities/player_abilities.lua",
+          "functions_and_lines": "native identity/slot/resource definitions"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/ability/player_abilities/abilities/broker_abilities.lua",
+          "functions_and_lines": "native cooldown/charge/tweak definitions"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/ability/archetype_talents/talents/broker_talents.lua",
+          "functions_and_lines": "273-300: Punk Rage modifiers"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/buff/archetype_buff_templates/broker_buff_templates.lua",
+          "functions_and_lines": "570-754: native active and exit state"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/ability/player_abilities/abilities/psyker_abilities.lua",
+          "functions_and_lines": "native shield and Scrier variants"
+        }
+      ],
+      "existing_state": "Existing Resource.observe, native charges/max/regen/pause/modifier, actual buff windows, target/ally and native weapon profile; live pool ownership and actual settlement.",
+      "required_changes": [
+        "Use per-identity native definition fields from CSV; distinguish cap pressure, observed regeneration/paused cooldown, finite G, replenishing G/talent payment, Scrier native vent and syringe effect.",
+        "Complete actual eligible attack/buff-window comparison for source-proven ranged stance, stealth, rage and other affected families; no universal cooldown or static damage multiplier. Use actual current equipped/return/reload and valid native buff remaining time where supplied.",
+        "For G preserve exact blast/recipient geometry, native effect and reserve rules. Change only specific source-proven omission; reserve pricing must be backed by observed regeneration/talent, not an assumed cooldown."
+      ],
+      "caller_changes": "Policy.candidate and Resource helpers; no new owner, use F03 settlement witness for actual activation/consumption and F02 Assail followup.",
+      "state_transition_invariants": [
+        "Forecast benefit not actual effect.",
+        "One actual native pool and native regeneration mechanism per identity.",
+        "Native manual/safety veto unchanged."
+      ],
+      "expected_behavior": "Concrete remaining source-proven effect/economy omissions corrected or marked unproved; all family-specific current choices documented in scope, no fabricated tactical rate.",
+      "existing_behavior_to_preserve": "Current stance ADS/secondary reload, shield wall vs dome, Syringe/Scrier, friend rock, last shard, direct effects and existing native limits.",
+      "regression_risks": "Over-spending scarce G, static thresholds replacing native cooldown, double-count buff, valuing unobserved talent.",
+      "development_completion_criteria": "Concrete remaining source-proven effect/economy omissions corrected or marked unproved; all family-specific current choices documented in scope, no fabricated tactical rate.",
+      "future_independent_acceptance": "Two fights and quiet interval, cap/paused regen, talent on/off, exact cooldown and resource, actual stance weapon/buff and return, scarce vs renewable G.",
+      "depends_on": [
+        "F02-ASSAIL",
+        "F03-SETTLE"
+      ],
+      "executable_validation_authorized": false,
+      "order": 12
+    },
+    {
+      "unit_id": "N01-PENANCE",
+      "priority": "P3",
+      "change_class": "production",
+      "disposition": "CONFIRMED_IMPLEMENTATION_GAP",
+      "original_requirement_ids": [
+        28,
+        29,
+        30
+      ],
+      "latest_source_precheck": "Read actual latest committed/pushed and uncommitted source, AGENTS.md, CURRENT_SCOPE_143.json and WORK_STATE.md; inspect these exact functions and retain any newer equivalent fix. Do not reset to 0412-02. If resolved, record evidence and skip redundant edit.",
+      "defect": "Native build optimization and several progress rules exist. Companion objectives lack direct connection from the existing penance predicate to the exact native order/receipt paths. The Flamethrower stat name says kills but native trigger is unique minion hit; do not implement a kill counter from its name.",
+      "production_or_acceptance_files": [
+        {
+          "path": "install/mods/PenanceAdvisor/scripts/mods/PenanceAdvisor/modules/applicability.lua",
+          "functions_and_lines": "shield_damage_talents:530-560; cryptic_mission_routes:615-670; compute_for_mission:1187-1295; flame talent:461"
+        },
+        {
+          "path": "install/mods/PenanceAdvisor/scripts/mods/PenanceAdvisor/modules/smart_build_optimizer.lua",
+          "functions_and_lines": "search_tree:689-780"
+        },
+        {
+          "path": "install/mods/PenanceAdvisor/scripts/mods/PenanceAdvisor/modules/smart_penance_dynamic_build28.lua",
+          "functions_and_lines": "managed preset:338-404,453-519"
+        },
+        {
+          "path": "install/mods/PenanceAdvisor/scripts/mods/PenanceAdvisor/modules/smart_auto_penance.lua",
+          "functions_and_lines": "pending/progress:200-303,409-503"
+        },
+        {
+          "path": "install/mods/SmartAbilities/scripts/mods/SmartAbilities/SmartAbilitiesPolicy.lua",
+          "functions_and_lines": "penance_links:200-239"
+        },
+        {
+          "path": "install/mods/SmartPetCommander/scripts/mods/SmartPetCommander/SmartPetConfigAndContext.lua",
+          "functions_and_lines": "_penance_target_active:34+"
+        },
+        {
+          "path": "install/mods/SmartPetCommander/scripts/mods/SmartPetCommander/SmartPetHoundSkullState.lua",
+          "functions_and_lines": "_auto_hack_find_target:217; _auto_hack_send:289; _auto_hack_tick:377; request_data_interrogator_hack:505"
+        },
+        {
+          "path": "install/mods/SmartPetCommander/scripts/mods/SmartPetCommander/SmartPetMedicaeTransactions.lua",
+          "functions_and_lines": "_heal_auto_candidate:335; _auto_heal_tick:401; cancel:261"
+        },
+        {
+          "path": "install/mods/SmartPetCommander/scripts/mods/SmartPetCommander/SmartPetPurgatorTransactions.lua",
+          "functions_and_lines": "_flame_pick_candidate_body:427; _flame_pick_candidate:663; _auto_flame_tick:711"
+        },
+        {
+          "path": "install/mods/SmartPetCommander/scripts/mods/SmartPetCommander/SmartPetDoctrineAndCommands.lua",
+          "functions_and_lines": "_auto_f_tick:613+"
+        }
+      ],
+      "native_references": [
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/managers/stats/stat_definitions.lua",
+          "functions_and_lines": "7489-7608: Medicae states, mission/Expedition hack, flame start and unique hit, weapon malfunction; 7172-7205 Punk Rage"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/managers/achievements/achievement_definitions.lua",
+          "functions_and_lines": "2261: flame native stat and achievement"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/extension_systems/behavior/nodes/actions/bt_inject_syringe.lua",
+          "functions_and_lines": "211: native ally help hook"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/extension_systems/behavior/nodes/actions/bt_hack_decode_action.lua",
+          "functions_and_lines": "137,152: native completed hook"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/extension_systems/behavior/nodes/actions/bt_shoot_flames_action.lua",
+          "functions_and_lines": "21,90,212-213: unique hit per actual action"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/breed/breed_actions/companion/companion_servo_skull_actions.lua",
+          "functions_and_lines": "86-87: flame start/unique hit hooks"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/buff/archetype_buff_templates/cryptic_buff_templates.lua",
+          "functions_and_lines": "803,1355: elite ranged weapon malfunction hook"
+        }
+      ],
+      "existing_state": "Current native applicability/managed opt-in, exact native progress snapshots, pending attempts, existing SmartPet order owners, mission/mode, native ally character state, current companion identity.",
+      "required_changes": [
+        "Connect existing penance predicate only to native eligible objective: exact hacking stat names cm_habs/cm_raid/lm_cooling/op_train and expedition; use actual native completed hook with current mission/mode/player, not generic hack request or scanner.",
+        "Medicae help must match native hogtied/knocked_down/netted at native help event; keep separate existing heal policy and no unsafe action.",
+        "Flamethrower per native flame start clears counter and unique_minion_hit increments; use exact native observed progress and current action identity, not kill count or forecast target count. Native elite-ranged malfunction hook distinct from a generic attack.",
+        "Connect to Advisor pending/progress readback without fabricating stat writes. Exact talent applicability from native definition and actual build. Preserve shield identities and Punk Rage exit. Do not make all six delegated identities new automation work: only supported objective gaps."
+      ],
+      "caller_changes": "Advisor applicability/search/managed preset -> current SmartPet hack/Medicae/Purgator/F owners -> native event/progress -> smart_auto_penance settlement; existing SmartAbilities penance links for F/G.",
+      "state_transition_invariants": [
+        "Only eligible current player/mission/mode/talent and native event.",
+        "No simulated stat increments.",
+        "No retry before native effect/progress settles.",
+        "Manual companion ownership preserved."
+      ],
+      "expected_behavior": "Exact supported native objective families integrated into current controllers with explicit event and readback boundary; unresolved native progress stays unverified.",
+      "existing_behavior_to_preserve": "Native managed preset validation/readback, current shield/Punk Rage/Stimm and Volley Fire rules, current SmartPet safe orders.",
+      "regression_risks": "Treating an order as completed, wrong mission or stat, confusing flame hit vs kill, unsafe companion choice, new competing controller.",
+      "development_completion_criteria": "Exact supported native objective families integrated into current controllers with explicit event and readback boundary; unresolved native progress stays unverified.",
+      "future_independent_acceptance": "Eligible/ineligible mission/mode and talent, exact ally states, native unique hit and reset, actual hacking completion, malfunction, wrong owner, native progress and managed opt-out.",
+      "depends_on": [
+        "F03-SETTLE"
+      ],
+      "executable_validation_authorized": false,
+      "order": 13
+    },
+    {
+      "unit_id": "N02-ACCURACY",
+      "priority": "P3",
+      "change_class": "production",
+      "disposition": "CONDITIONAL_NATIVE_EVIDENCE_BOUNDARY",
+      "original_requirement_ids": [
+        31
+      ],
+      "latest_source_precheck": "Read actual latest committed/pushed and uncommitted source, AGENTS.md, CURRENT_SCOPE_143.json and WORK_STATE.md; inspect these exact functions and retain any newer equivalent fix. Do not reset to 0412-02. If resolved, record evidence and skip redundant edit.",
+      "defect": "Existing exact single hitscan/one-shell/finite hitscan burst/one-round auto path is intentional. Charged, explosive, alternate/unobserved/multiple config and unsupported pellet-burst modes remain excluded. Additional modes only with exact native ammo and attack cardinality.",
+      "production_or_acceptance_files": [
+        {
+          "path": "install/mods/PenanceAdvisor/scripts/mods/PenanceAdvisor/modules/veteran_accuracy_finish.lua",
+          "functions_and_lines": "primary_offer:205-232,282-371; settle_shot:374-405; whole mission/opt-in:417-467"
+        },
+        {
+          "path": "install/mods/SmartAiming/scripts/mods/SmartAiming/ResponsiveTrigger.lua",
+          "functions_and_lines": "native request/stop:140-162,221-312"
+        },
+        {
+          "path": "install/mods/SmartAiming/scripts/mods/SmartAiming/SmartFireCycle.lua",
+          "functions_and_lines": "native config/resources:266-376,583-605"
+        }
+      ],
+      "native_references": [
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/managers/stats/stat_definitions.lua",
+          "functions_and_lines": "4412-4433: whole_mission_won, difficulty 4, native accuracy and remaining_secondary_ammo=0"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/extension_systems/weapon/actions/action_shoot.lua",
+          "functions_and_lines": "native attack/shot and ammo"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/extension_systems/weapon/actions/action_shoot_pellets.lua",
+          "functions_and_lines": "shell/attack boundary, multi-frame pellet processing"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/extension_systems/weapon/actions/action_shoot_hit_scan.lua",
+          "functions_and_lines": "native fire identity"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/extension_systems/weapon/actions/action_shoot_projectile.lua",
+          "functions_and_lines": "projectile dispatch vs damage receipt"
+        }
+      ],
+      "existing_state": "Opt-in, mission start-to-finish, current native accuracy margin, ammo deltas, fired/missed stats, exact weapon/action/start/context, ResponsiveTrigger writer.",
+      "required_changes": [
+        "Preserve default advisory and one intended trigger. Admit a pellet burst only if each native shell debit and native attack/accuracy settlement is provably correlated in one generation; calculate worst-case full burst, include interrupted/partial terminal.",
+        "For selected/alternating configurations, resolve exact native configuration and debit/accuracy observations before admission. Do not admit explosive/charged/projectile or unknown modes without the same proof; no fabricated server hit or damage-based accuracy.",
+        "On inconsistent/late native readback or terminal loss stop and stay advisory; native stat and successful whole-mission completion sole achievement source."
+      ],
+      "caller_changes": "Use existing primary_offer/settle_shot and ResponsiveTrigger; update SmartFireCycle only for exact selected config already covered in R01-CHEM.",
+      "state_transition_invariants": [
+        "Explicit opt-in, whole mission, native accuracy threshold and zero ammo, difficulty, success.",
+        "One request before settlement, exact native ammo and accuracy.",
+        "No new writer or fabricated hit."
+      ],
+      "expected_behavior": "Only demonstrably correlatable new mode added; exclusions with missing native contract remain explicitly unresolved, not forced complete.",
+      "existing_behavior_to_preserve": "Supported single/shell/hitscan burst/one-round auto, exact finale/late join/guard gates.",
+      "regression_risks": "Counting pellets as triggers, crediting predicted hit, wrong pool, automatic spending with uncertain config.",
+      "development_completion_criteria": "Only demonstrably correlatable new mode added; exclusions with missing native contract remain explicitly unresolved, not forced complete.",
+      "future_independent_acceptance": "Whole mission win/loss, late join, native accuracy and ammo margin, exact burst/shell terminal/stop, opt-in and one trigger; current native stat.",
+      "depends_on": [
+        "R01-CHEM",
+        "F03-SETTLE"
+      ],
+      "executable_validation_authorized": false,
+      "order": 14
+    },
+    {
+      "unit_id": "S03-BUDGET",
+      "priority": "P3",
+      "change_class": "production",
+      "disposition": "CONFIRMED_IMPLEMENTATION_GAP",
+      "original_requirement_ids": [
+        2,
+        4,
+        17,
+        26,
+        47
+      ],
+      "latest_source_precheck": "Read actual latest committed/pushed and uncommitted source, AGENTS.md, CURRENT_SCOPE_143.json and WORK_STATE.md; inspect these exact functions and retain any newer equivalent fix. Do not reset to 0412-02. If resolved, record evidence and skip redundant edit.",
+      "defect": "Core optional owner resets frame budget and caps at 1 ms; melee creates independent 3 ms plan deadline and Assail rapid/aimed repeat enemy neighbor work. No shared measured 3 ms owner yet.",
+      "production_or_acceptance_files": [
+        {
+          "path": "install/mods/SmartCombatCore/scripts/mods/SmartCombatCore/SmartCombatPerformanceBudget.lua",
+          "functions_and_lines": "new, tick:56-76; begin_optional/finish_optional:77-108; queue:18-54,138"
+        },
+        {
+          "path": "install/mods/SmartCombatCore/scripts/mods/SmartCombatCore/SmartCombatRuntimeServices.lua",
+          "functions_and_lines": "budget tick:98"
+        },
+        {
+          "path": "install/mods/SmartCombatCore/scripts/mods/SmartCombatCore/SmartCombatFeatureBridge.lua",
+          "functions_and_lines": "context begin_frame/event drain:272-288"
+        },
+        {
+          "path": "install/mods/SmartMelee/scripts/mods/SmartMelee/SmartMeleeCombatPlanner.lua",
+          "functions_and_lines": "plan_budget45:67-95; build_plan:744-756"
+        },
+        {
+          "path": "install/mods/SmartMelee/scripts/mods/SmartMelee/SmartMeleePlanLifecycle.lua",
+          "functions_and_lines": "build_plan call:196-197"
+        },
+        {
+          "path": "install/mods/SmartAbilities/scripts/mods/SmartAbilities/SmartPsykerPlanner.lua",
+          "functions_and_lines": "assail_secondary/assail:171-250"
+        },
+        {
+          "path": "install/mods/SmartAbilities/scripts/mods/SmartAbilities/SmartAbilitiesPolicy.lua",
+          "functions_and_lines": "rapid/aimed:1119-1120"
+        },
+        {
+          "path": "install/mods/SmartAiming/scripts/mods/SmartAiming/SmartAimingTargetSelection.lua",
+          "functions_and_lines": "_choose_candidate:700-794; challenger refresh:1119+"
+        },
+        {
+          "path": "install/mods/SmartDefense/scripts/mods/SmartDefense/SmartDefenseCombatDecisions.lua",
+          "functions_and_lines": "critical threat and optional continuation decision"
+        }
+      ],
+      "native_references": [],
+      "existing_state": "Existing os.clock CPU token, frame_serial/frame_spent, pressure tier, queued optional jobs, current context frame snapshot; independent melee plan budget and bounded Assail checks.",
+      "required_changes": [
+        "Use existing Core cooperative owner with same simulation/update identity; establish shared remaining time for optional work instead of a fresh 3 ms window per module. Preserve 3 ms shared objective and existing 1 ms optional cap where appropriate; avoid double counting nested scopes.",
+        "Pass current stop/token into melee optional frontier/search and Assail bounded shortlist/mode comparisons; share neighbor enumeration only in current same snapshot. Aiming optional challenger/value/geometry and Defense optional nonurgent extra evaluation use same remaining budget when they compete.",
+        "Critical input, manual, emergency defense, native settlement/release and mandatory revalidation never starved; current best safe partial result or known existing fallback if optional cap expires. If no valid snapshot, fail closed for offense only.",
+        "Retire shared snapshots on unit/world/action/weapon/clock/context change; do not retain native handles across boundary. Bound queue and preserve existing cancellation."
+      ],
+      "caller_changes": "RuntimeServices -> existing PerformanceBudget, FeatureBridge context frame, module optional work via existing budget API or focused extension; no competing scheduler.",
+      "state_transition_invariants": [
+        "Only optional work deferred.",
+        "Single budget owner; no stale snapshot; no duplicate CPU charge.",
+        "No claim of measured compliance."
+      ],
+      "expected_behavior": "Shared source-level optional deadline and bounded work, documented owners and fallback. Measurement remains external.",
+      "existing_behavior_to_preserve": "Emergency/manual/settlement, existing pressure fallback and queue caps, per-mode native damage/cost.",
+      "regression_risks": "Starving protection, repeated frames resetting same window, nested double count, overcaching native context.",
+      "development_completion_criteria": "Shared source-level optional deadline and bounded work, documented owners and fallback. Measurement remains external.",
+      "future_independent_acceptance": "170 direct benchmark measurements, 20 equal-work, 12 profiles, seven determinism variants; mean/tail, rays/allocs, dense and normal, no defense starvation.",
+      "depends_on": [
+        "C02-CONTEXT",
+        "M01-POWER",
+        "F02-ASSAIL"
+      ],
+      "executable_validation_authorized": false,
+      "order": 15
+    },
+    {
+      "unit_id": "S01-COMPILER",
+      "priority": "P4",
+      "change_class": "review",
+      "disposition": "REQUIRES_EXTERNAL_EVIDENCE",
+      "original_requirement_ids": [
+        42,
+        43,
+        45
+      ],
+      "latest_source_precheck": "Read actual latest committed/pushed and uncommitted source, AGENTS.md, CURRENT_SCOPE_143.json and WORK_STATE.md; inspect these exact functions and retain any newer equivalent fix. Do not reset to 0412-02. If resolved, record evidence and skip redundant edit.",
+      "defect": "Source partition and loader corrections are present. Static reading cannot establish compiled LuaJIT prototype headroom or real native loader behavior.",
+      "production_or_acceptance_files": [
+        {
+          "path": "install/mods/SmartAbilities/scripts/mods/SmartAbilities/SmartAbilitiesActionCoordinator.lua",
+          "functions_and_lines": "partitioned helper table:3585-3626"
+        },
+        {
+          "path": "install/mods/dmf/scripts/mods/dmf/modules/core/io.lua",
+          "functions_and_lines": "11-12,65-103: BOM/raw read/compile/runtime contract"
+        },
+        {
+          "path": "install/mods/AutoTitleContinue/scripts/mods/AutoTitleContinue/AutoTitleContinue.lua",
+          "functions_and_lines": "10-42: native splash ownership"
+        },
+        {
+          "path": "install/mods/SmartCombatCore/scripts/mods/SmartCombatCore/SmartCombatInputAndLifecycle_03.lua",
+          "functions_and_lines": "442-468: disable/unload"
+        },
+        {
+          "path": "validation/final_acceptance18.py",
+          "functions_and_lines": "compile_luajit:35-66"
+        }
+      ],
+      "native_references": [
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/game_states/game/state_splash.lua",
+          "functions_and_lines": "native splash lifecycle"
+        }
+      ],
+      "existing_state": "Existing coordinator partition, loader safe/unsafe modes and callbacks.",
+      "required_changes": [
+        "Preserve existing partition/loader. Only split new closures if static capture evidence warrants; do not run compiler in development. Record external exact-current prerequisite."
+      ],
+      "caller_changes": "Existing loader and module partition, no speculative global redesign.",
+      "state_transition_invariants": [
+        "No executable validation in development."
+      ],
+      "expected_behavior": "No unsupported completeness claim; preserve existing correction, track exact-current compile proof.",
+      "existing_behavior_to_preserve": "BOM, errors, safe/unsafe args/returns, splash exact ownership.",
+      "regression_risks": "Unnecessary partition or callback removal.",
+      "development_completion_criteria": "No unsupported completeness claim; preserve existing correction, track exact-current compile proof.",
+      "future_independent_acceptance": "Real LuaJIT 2.1, 55-upvalue ceiling and loader lifecycle; separately authorized.",
+      "depends_on": [
+        "C02-CONTEXT"
+      ],
+      "executable_validation_authorized": false,
+      "order": 16
+    },
+    {
+      "unit_id": "S04-PROD",
+      "priority": "P4",
+      "change_class": "production",
+      "disposition": "CONFIRMED_IMPLEMENTATION_GAP",
+      "original_requirement_ids": [
+        48
+      ],
+      "latest_source_precheck": "Read actual latest committed/pushed and uncommitted source, AGENTS.md, CURRENT_SCOPE_143.json and WORK_STATE.md; inspect these exact functions and retain any newer equivalent fix. Do not reset to 0412-02. If resolved, record evidence and skip redundant edit.",
+      "defect": "Two lexical locals in preset builder have no reference beyond definition. Other apparent unused public exports or native callbacks are not proven dead.",
+      "production_or_acceptance_files": [
+        {
+          "path": "install/mods/PenanceAdvisor/scripts/mods/PenanceAdvisor/modules/smart_penance_preset_builder.lua",
+          "functions_and_lines": "remembered_managed_id:232-250; definition_contains:1480-1484"
+        }
+      ],
+      "native_references": [],
+      "existing_state": "Lexical local functions, managed_setting_key, remember_managed_id and active preset persistence.",
+      "required_changes": [
+        "Recheck actual latest entire lexical scope and kept fixtures; remove only these two whole unused local definitions if still unreferenced.",
+        "Keep public/injected/hook/string-dispatched exports and live assail_soft local. No deletion quota."
+      ],
+      "caller_changes": "No caller changes for confirmed lexical locals.",
+      "state_transition_invariants": [
+        "No native behavior or exported compatibility change."
+      ],
+      "expected_behavior": "Exactly proven dead definitions removed; no other code removed without dependency proof.",
+      "existing_behavior_to_preserve": "Preset persistence/readback and all existing functions with actual references.",
+      "regression_risks": "Deleting bootstrap or externally called interface based on name count.",
+      "development_completion_criteria": "Exactly proven dead definitions removed; no other code removed without dependency proof.",
+      "future_independent_acceptance": "Managed preset exact readback and native selection behavior; no change in kept registrations.",
+      "depends_on": [
+        "N01-PENANCE"
+      ],
+      "executable_validation_authorized": false,
+      "order": 17
+    },
+    {
+      "unit_id": "A03-FG",
+      "priority": "P4",
+      "change_class": "validation",
+      "disposition": "CONFIRMED_ACCEPTANCE_DEFECT",
+      "original_requirement_ids": [
+        14,
+        19,
+        20,
+        29,
+        50
+      ],
+      "latest_source_precheck": "Read actual latest committed/pushed and uncommitted source, AGENTS.md, CURRENT_SCOPE_143.json and WORK_STATE.md; inspect these exact functions and retain any newer equivalent fix. Do not reset to 0412-02. If resolved, record evidence and skip redundant edit.",
+      "defect": "All 56 expected route IDs constructed, exact cases registered only for Adamant Stance and Zealot Knives. Six delegated active and inactive placeholder must be separate, four legacy input-contract rows not full-route.",
+      "production_or_acceptance_files": [
+        {
+          "path": "validation/current_acceptance18.py",
+          "functions_and_lines": "report:492-498,552,596"
+        },
+        {
+          "path": "validation/harness/direct.py",
+          "functions_and_lines": "inventory:41-72"
+        },
+        {
+          "path": "validation/harness/test_fg16.lua",
+          "functions_and_lines": "16,119,237+: route adapters/fixtures"
+        },
+        {
+          "path": "validation/evidence_b18/PENDING_SCOPE_143.json",
+          "functions_and_lines": "56 exact historical rows"
+        },
+        {
+          "path": "validation/FG_LIFECYCLE_143.csv",
+          "functions_and_lines": "historical full route and contract positions"
+        }
+      ],
+      "native_references": [],
+      "existing_state": "Existing direct inventory, case IDs, shared native route adapters, historical lifecycle rows and current registered cases.",
+      "required_changes": [
+        "For each of 54 missing exact full-route IDs, register existing genuinely equivalent full route via exact receipt or extend current fixture family adapter. No renamed partial fixture can fill missing route.",
+        "Require native admission/start/continuation, exact own release/terminal/cancellation and real resource/effect boundary per F03 and native definition. Preserve both currently registered full-route fixtures.",
+        "Add six delegated routes with actual existing owner; keep inactive placeholder and four contract rows separately; preserve original denominator 56."
+      ],
+      "caller_changes": "direct.inventory and existing test_fg16/related fixture families, current report and native witness intake.",
+      "state_transition_invariants": [
+        "Actual reachable full-route fixture or explicit exact proof.",
+        "No missing route labeled PASS.",
+        "Historical 56 unchanged; six additional separate."
+      ],
+      "expected_behavior": "Every required position has exact reachable case or explicit current native proof/evidence boundary; report preserves each status.",
+      "existing_behavior_to_preserve": "Existing native fixture assertions, all 56 IDs and four contract rows; no second harness.",
+      "regression_risks": "Coverage by action name only, duplicate registration, treating delegated path as SmartAbilities.",
+      "development_completion_criteria": "Every required position has exact reachable case or explicit current native proof/evidence boundary; report preserves each status.",
+      "future_independent_acceptance": "Authorized current exact candidate full-route run, actual native/live event where controlled fixture cannot prove effect.",
+      "depends_on": [
+        "F03-SETTLE",
+        "N01-PENANCE",
+        "A02-FIRE",
+        "A04-JIT"
+      ],
+      "executable_validation_authorized": false,
+      "order": 18
+    },
+    {
+      "unit_id": "A05-MATRIX",
+      "priority": "P4",
+      "change_class": "validation",
+      "disposition": "CONFIRMED_ACCEPTANCE_DEFECT",
+      "original_requirement_ids": [
+        3,
+        8,
+        12,
+        42,
+        44,
+        46,
+        47,
+        50
+      ],
+      "latest_source_precheck": "Read actual latest committed/pushed and uncommitted source, AGENTS.md, CURRENT_SCOPE_143.json and WORK_STATE.md; inspect these exact functions and retain any newer equivalent fix. Do not reset to 0412-02. If resolved, record evidence and skip redundant edit.",
+      "defect": "Matrix mapping bypasses field-specific normalized checks when direct PASS exists; native absence forced NOT_VERIFIED; 110 ranged positions without map/proof. Additional report gaps: historical applicable coverage uses all() without explicit expected-key cardinality; benchmark direct+equal are summed; native/live/IO provenance status cannot reflect complete authenticated witnesses.",
+      "production_or_acceptance_files": [
+        {
+          "path": "validation/current_acceptance18.py",
+          "functions_and_lines": "main:263-264,316-325; report:456-470,575-612"
+        },
+        {
+          "path": "validation/harness/ranged_scope18.py",
+          "functions_and_lines": "run:75-103,117-138"
+        },
+        {
+          "path": "validation/final_acceptance18.py",
+          "functions_and_lines": "witness_rows:105-145"
+        },
+        {
+          "path": "validation/CURRENT_MATRIX_CASES_143.csv",
+          "functions_and_lines": "1846 melee,1560 ranged"
+        },
+        {
+          "path": "validation/RELEASE_GATE_143.csv",
+          "functions_and_lines": "19 historical required gate definitions"
+        }
+      ],
+      "native_references": [],
+      "existing_state": "Exact candidate/receipt identity, normalized/direct raw results, matrix field scenario and absence flag, historical gate dictionary, current bench/equal/profile/SMM inventories, authenticated witness.",
+      "required_changes": [
+        "Unify exact field-specific direct/resumed normalization; direct PASS cannot bypass ADS/nonroot/special evidence. Preserve Gauntlet ADS example and all original positions.",
+        "Add current-only native absence and provenance intake from independently authenticated exact-source/native proof. Native absence occupies its own disposition, not a fabricated controlled PASS. Unresolved item identities remain unresolved; fill 110 unmapped ranged rows only with correct evidence/case.",
+        "Enforce exact expected historical applicable key set before all(); missing entries cannot vacuously satisfy coverage. Independently validate 170 benchmark and 20 equal-work identities/counts and reject duplicates/substitution; retain 12 profiles and seven variants.",
+        "Allow authenticated complete native/live/memory and IO/SA/provenance witnesses to be represented accurately without treating hashes as provenance or readiness as release. Interpret all unresolved ledger states deliberately, not just literal PARTIAL; do not silently relabel external blockers or suppress their evidence.",
+        "Keep historical-only comparison definitions NOT_EVALUATED_NO_BASELINE and raw evidence; exact candidate gates only."
+      ],
+      "caller_changes": "Existing report, current_ranged_executor, ranged_scope18 evaluator, witness_rows and exact current preflight; share A02 distinct observation identity.",
+      "state_transition_invariants": [
+        "Exact field evidence and cardinality, not generic PASS.",
+        "Missing/invalid/failed/current-only/absence distinct.",
+        "No Git/historical baseline.",
+        "No release approval."
+      ],
+      "expected_behavior": "Every row has exact field disposition, proof provenance, expected inventory keys and independent counts; report can represent complete authentic external evidence without inventing it.",
+      "existing_behavior_to_preserve": "All 19 historical definitions; 1846/1560,2286 fire,56 routes,81 SMM incl40,170/20/12/7, native and memory.",
+      "regression_risks": "Vacuous PASS or duplicated benchmark; witness ingestion promoting self-authored proof; overwriting old evidence.",
+      "development_completion_criteria": "Every row has exact field disposition, proof provenance, expected inventory keys and independent counts; report can represent complete authentic external evidence without inventing it.",
+      "future_independent_acceptance": "Independent exact-current runs and authentication; adversarial direct PASS with missing ADS marker, duplicate/absent benchmark, incomplete scope and native absence, actual live/memory/IO witnesses.",
+      "depends_on": [
+        "A02-FIRE",
+        "A04-JIT",
+        "A03-FG"
+      ],
+      "executable_validation_authorized": false,
+      "order": 19
+    },
+    {
+      "unit_id": "S04-VALID",
+      "priority": "P4",
+      "change_class": "validation",
+      "disposition": "CONFIRMED_DEAD_BINDINGS",
+      "original_requirement_ids": [
+        49
+      ],
+      "latest_source_precheck": "Read actual latest committed/pushed and uncommitted source, AGENTS.md, CURRENT_SCOPE_143.json and WORK_STATE.md; inspect these exact functions and retain any newer equivalent fix. Do not reset to 0412-02. If resolved, record evidence and skip redundant edit.",
+      "defect": "Three unused lexical fixture bindings; one wraps a bootstrap with side effects.",
+      "production_or_acceptance_files": [
+        {
+          "path": "validation/harness/test141.lua",
+          "functions_and_lines": "old_script:517"
+        },
+        {
+          "path": "validation/harness/test143.lua",
+          "functions_and_lines": "old_script:1100"
+        },
+        {
+          "path": "validation/harness/test_production143.lua",
+          "functions_and_lines": "harness:4"
+        }
+      ],
+      "native_references": [],
+      "existing_state": "Existing ScriptUnit fixture override and native_bootstrap call.",
+      "required_changes": [
+        "Remove only unused old_script bindings, preserve actual overrides. Remove unused harness binding while preserving native_bootstrap.lua invocation and order. Recheck latest lexical references before edit."
+      ],
+      "caller_changes": "No registration or behavior changes.",
+      "state_transition_invariants": [
+        "Every kept fixture ID, assertion, bootstrap side effect preserved."
+      ],
+      "expected_behavior": "Only unused bindings removed, no behavior changes.",
+      "existing_behavior_to_preserve": "Native setup, case inventory, all historical evidence.",
+      "regression_risks": "Deleting actual initialization or assertions.",
+      "development_completion_criteria": "Only unused bindings removed, no behavior changes.",
+      "future_independent_acceptance": "Later exact current fixture inventory and run, no weakening.",
+      "depends_on": [
+        "A03-FG"
+      ],
+      "executable_validation_authorized": false,
+      "order": 20
+    },
+    {
+      "unit_id": "A01-IDENTITY",
+      "priority": "P5",
+      "change_class": "packaging",
+      "disposition": "CONFIRMED_PACKAGING_DRIFT",
+      "original_requirement_ids": [
+        50
+      ],
+      "latest_source_precheck": "Read actual latest committed/pushed and uncommitted source, AGENTS.md, CURRENT_SCOPE_143.json and WORK_STATE.md; inspect these exact functions and retain any newer equivalent fix. Do not reset to 0412-02. If resolved, record evidence and skip redundant edit.",
+      "defect": "Computed source, harness and raw install differ from tracked declared fingerprints; 11 manifest entries stale. Native and dependency inventory are separate. Final authorized private packaging only.",
+      "production_or_acceptance_files": [
+        {
+          "path": "validation/candidate_identity.json",
+          "functions_and_lines": "tracked metadata"
+        },
+        {
+          "path": "install/MODPACK_VERSION.json",
+          "functions_and_lines": "tracked identity"
+        },
+        {
+          "path": "install/chatgpt-readme-first/MANIFEST_SHA256.txt",
+          "functions_and_lines": "11 stale entries in this checkpoint"
+        },
+        {
+          "path": "validation/package_current18.py",
+          "functions_and_lines": "stage_checkpoint/finalize:27-111,134-148"
+        },
+        {
+          "path": "validation/current_acceptance18.py",
+          "functions_and_lines": "preflight:213-242"
+        }
+      ],
+      "native_references": [],
+      "existing_state": "Exact frozen final checkout, source marker exclusion, raw install tree, native manifest and harness identities, complete private dependencies.",
+      "required_changes": [
+        "At final previously authorized private packaging only, use existing packager against actual final checkout; update manifest/version/source marker/harness/native references together. No new competing release archive inside branch; no historical PASS transfer.",
+        "Independently read final bytes/hashes and required dependencies, Simple Assets DLL and load order. Do not invoke executable acceptance or approval."
+      ],
+      "caller_changes": "Existing current-only packager and private artifact handoff.",
+      "state_transition_invariants": [
+        "Final frozen identity binds all exact bytes.",
+        "No code/manifest revert to stale declared hash.",
+        "No executable validation, no release approval."
+      ],
+      "expected_behavior": "One complete private B18 package of current source, fresh identities, no release approval.",
+      "existing_behavior_to_preserve": "Complete installation, dependencies, native source, independent acceptance infrastructure, original SA DLL and Information Overload.",
+      "regression_risks": "Packaging wrong checkout or stale manifest; transferring old PASS.",
+      "development_completion_criteria": "One complete private B18 package of current source, fresh identities, no release approval.",
+      "future_independent_acceptance": "Independent exact-byte preflight and later separately authorized acceptance.",
+      "depends_on": [
+        "A05-MATRIX",
+        "S04-VALID",
+        "S04-PROD",
+        "S03-BUDGET"
+      ],
+      "executable_validation_authorized": false,
+      "order": 21
+    }
+  ],
+  "external_evidence_boundaries": [
+    {
+      "id": "C03-SHUTDOWN",
+      "requirements": [
+        44,
+        45,
+        46
+      ],
+      "status": "REQUIRES_EXTERNAL_EVIDENCE",
+      "reason": "RuntimeFix2 log/dump is not an input of this second audit. First audit records teardown access violation; cannot independently authenticate the log or attribute crash. Need actual matching console, dump, binary revision/symbols and controlled same-build shutdown evidence."
+    },
+    {
+      "id": "HEAP-OWNER",
+      "requirements": [
+        46,
+        47
+      ],
+      "status": "REQUIRES_EXTERNAL_EVIDENCE",
+      "reason": "55 minute ~1 GiB historical reservation is not retaining-owner evidence. C02 bounded retention is real but no monotonic leak proved. Need exact candidate long session and allocation-owner evidence, no forced GC/heap ceiling."
+    },
+    {
+      "id": "NATIVE-ITEMS",
+      "requirements": [
+        3,
+        8,
+        31,
+        50
+      ],
+      "status": "REQUIRES_EXTERNAL_EVIDENCE",
+      "reason": "Needle Pistol M3 native template but no authoritative obtainable backend item mapping; Laspistol P1 M2 UI alias needs actual item.weapon_template. Missile Launcher Blitz non-secondary slot preserved."
+    },
+    {
+      "id": "MISSION-ORDER",
+      "requirements": [
+        34,
+        35
+      ],
+      "status": "EXTERNALLY_BLOCKED",
+      "reason": "Dark Communion and Spillway complete authoritative order and terminal route unavailable. Keep unknown ordinals/totals; no invented sequence."
+    },
+    {
+      "id": "CURRENT-RUNTIME",
+      "requirements": [
+        42,
+        43,
+        44,
+        45,
+        46,
+        47,
+        50
+      ],
+      "status": "NOT_ATTEMPTED",
+      "reason": "No executable validation authorized; real LuaJIT 2.1, native/live game, performance, memory and exact private package required later."
+    }
+  ]
+}

@@ -1,0 +1,225 @@
+{
+  "unit_id": "MELEE02-HIT-MASS",
+  "canonical_class": "PRODUCTION",
+  "canonical_priority": "P2",
+  "batch_id": "DEV_31",
+  "original_requirement_ids": [
+    1,
+    2,
+    5,
+    9,
+    10,
+    12,
+    21,
+    22,
+    23,
+    24,
+    44,
+    47
+  ],
+  "dependencies_original_union": [
+    "MELEE02-CROWBAR-MODE",
+    "MELEE02-DIRECT-COMPARISON",
+    "S03-BUDGET"
+  ],
+  "depends_on_batches": [
+    "DEV_21",
+    "DEV_29",
+    "DEV_30"
+  ],
+  "internal_dependency_members": [],
+  "external_evidence_dependencies": [],
+  "binding_resolution_notes": [],
+  "implementation_checklist_deduplicated": [
+    "Use existing native action damage/profile selection and source-backed scalar state; add per-action/target mass projection inside existing Engine.project via decision_plan API, not global cache. Native ActionSweep._calculate_max_hit_mass uses max(DamageProfile.max_hit_mass attack, impact), lerp, power, charge, buffs and crit/infinite-cleave gates; preserve semantics. Read actual target_hit_mass and resolved armor for same known zone and weakspot hypothesis; multiply by action.action_armor_hit_mass_mod[armor] or 1. Use only currently valid unit/extension snapshot and finite values; known native infinite cleave is distinct from missing.",
+    "For ordered/known possible contact sequence, accumulate consumed mass. Current hit remains included when threshold crossed; stop subsequent projected contacts when accumulated >= native max OR armor/breed abort applies, independent of mass. Apply native abort profile selection from existing contact-forecast correction if available. Preserve native damage target indices, distinct body/head hypotheses and conservative estimates where actual overlap order unknown. If order/zone/crit cannot be established, retain bounded uncertainty, no artificial extra hit or unconditional drop based on distance order. Do not confuse mass multiplier with damage multiplier.",
+    "For P2 M1 use actual action_left_light .25 armored/.1 super and action_right_light .5/.1; M2 action_right_light .5/.1, action_left_light_2 .25/.1; M3 action_right_light_2 .25/.1. All three special_2 .75 super only. Derive fields from action object, not weapon table of constants; no global armor override. Keep same native reach/LOS and existing duplicate-unit exclusion.",
+    "Ensure memo key includes selected action and resolved charge/zone/armor/buff snapshot; bounded optional budget, conservative existing fallback on absent mass evidence. Do not call native Attack.execute or retain live references across callbacks.",
+    "Existing per-target frontier calls shared native hit mass evaluator with exact selected action and armor, projected remaining mass in order; mode comparison uses same evaluator."
+  ],
+  "defining_contract": {
+    "source": "BATCH_MELEE_02_IMPLEMENTATION_UNITS.json",
+    "contract": {
+      "unit_id": "MELEE02-HIT-MASS",
+      "priority": "P2",
+      "change_class": "PRODUCTION",
+      "disposition": "CONFIRMED_PRODUCTION_CHANGE_REQUIRED",
+      "original_requirement_ids": [
+        1,
+        2,
+        5,
+        9,
+        47
+      ],
+      "affected_identities": [
+        "combatsword_p2_m1",
+        "combatsword_p2_m2",
+        "combatsword_p2_m3"
+      ],
+      "dependencies": [
+        "MELEE02-DIRECT-COMPARISON",
+        "S03-BUDGET"
+      ],
+      "defect": "Native ActionSweep applies action_armor_hit_mass_mod per hit using resolved armor. Engine.measure_target scales secondary geometric probability by profile cleave only and Engine.project independently scores up to three victims; no action_armor_hit_mass_mod consumer exists in SmartMelee production. Thus two same-profile native actions with different armor mass modifiers are not compared on correct carry-through; a real remaining modeling gap, not evidence of actual extra hits.",
+      "production_or_acceptance_files": [
+        {
+          "path": "install/mods/SmartMelee/scripts/mods/SmartMelee/SmartMeleeDecisionEngine.lua",
+          "function": "measure_target / Engine.project",
+          "lines": "187-395"
+        },
+        {
+          "path": "install/mods/SmartMelee/scripts/mods/SmartMelee/SmartMeleeSpecialSemantics.lua",
+          "function": "action_features / estimate_action_damage",
+          "lines": "128-180,354-470"
+        },
+        {
+          "path": "install/mods/SmartMelee/scripts/mods/SmartMelee/SmartMeleeNativeDamageCache.lua",
+          "function": "decision_native_damage",
+          "lines": "113-240"
+        },
+        {
+          "path": "install/mods/SmartMelee/scripts/mods/SmartMelee/SmartMeleeCombatPlanner.lua",
+          "function": "decision_plan / api.project",
+          "lines": "78-221,279-333"
+        },
+        {
+          "path": "install/mods/SmartMelee/scripts/mods/SmartMelee/SmartMeleeTargetGeometry.lua",
+          "function": "ordered target geometry / secondary candidates",
+          "lines": "69-170,234-324"
+        }
+      ],
+      "native_references": [
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/extension_systems/weapon/actions/action_sweep.lua",
+          "function": "ActionSweep._calculate_max_hit_mass / _current_max_hit_mass / _process_hit",
+          "lines": "328-357,1318-1324,1350-1397"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/utilities/attack/hit_mass.lua",
+          "function": "target_hit_mass",
+          "lines": "12-59"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/utilities/attack/damage_profile.lua",
+          "function": "max_hit_mass",
+          "lines": "25-79"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/combat_swords/combatsword_p2_m1.lua",
+          "function": "action_armor_hit_mass_mod",
+          "lines": "290-293,515-518,1168-1170"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/combat_swords/combatsword_p2_m2.lua",
+          "function": "action_armor_hit_mass_mod",
+          "lines": "512-515,740-743,1164-1166"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/combat_swords/combatsword_p2_m3.lua",
+          "function": "action_armor_hit_mass_mod",
+          "lines": "964-967,1240-1242"
+        }
+      ],
+      "existing_state": [
+        "existing ctx.native_inputs50 per-decision target snapshot; selected action/charge/power/crit, armor/zone",
+        "Engine.project target_damage, target_variance_next18, original indices and scene cache",
+        "native DamageProfile.max_hit_mass, HitMass.target_hit_mass and armor abort"
+      ],
+      "required_edits": [
+        "Use existing native action damage/profile selection and source-backed scalar state; add per-action/target mass projection inside existing Engine.project via decision_plan API, not global cache. Native ActionSweep._calculate_max_hit_mass uses max(DamageProfile.max_hit_mass attack, impact), lerp, power, charge, buffs and crit/infinite-cleave gates; preserve semantics. Read actual target_hit_mass and resolved armor for same known zone and weakspot hypothesis; multiply by action.action_armor_hit_mass_mod[armor] or 1. Use only currently valid unit/extension snapshot and finite values; known native infinite cleave is distinct from missing.",
+        "For ordered/known possible contact sequence, accumulate consumed mass. Current hit remains included when threshold crossed; stop subsequent projected contacts when accumulated >= native max OR armor/breed abort applies, independent of mass. Apply native abort profile selection from existing contact-forecast correction if available. Preserve native damage target indices, distinct body/head hypotheses and conservative estimates where actual overlap order unknown. If order/zone/crit cannot be established, retain bounded uncertainty, no artificial extra hit or unconditional drop based on distance order. Do not confuse mass multiplier with damage multiplier.",
+        "For P2 M1 use actual action_left_light .25 armored/.1 super and action_right_light .5/.1; M2 action_right_light .5/.1, action_left_light_2 .25/.1; M3 action_right_light_2 .25/.1. All three special_2 .75 super only. Derive fields from action object, not weapon table of constants; no global armor override. Keep same native reach/LOS and existing duplicate-unit exclusion.",
+        "Ensure memo key includes selected action and resolved charge/zone/armor/buff snapshot; bounded optional budget, conservative existing fallback on absent mass evidence. Do not call native Attack.execute or retain live references across callbacks."
+      ],
+      "invariants": [
+        "No multiplier applied to HP damage directly",
+        "No guaranteed cleave through armor, shields, or unobserved hit order",
+        "Current victim can take hit even if it terminates chain; only subsequent victims excluded",
+        "Preserve actual native source profile and target index; no synthetic hit evidence"
+      ],
+      "development_completion": [
+        "Different mass factors can affect ranked carry-through for otherwise identical native profiles when current valid snapshot supports that conclusion",
+        "Unknown actual contacts remain forecasts and existing defense geometry remains authoritative",
+        "No duplicate native model or unbounded extra ray/target scans"
+      ],
+      "future_acceptance": [
+        "Per mark controlled scalar mass fixtures around threshold, same-profile action differences, super armor .75 followup, armor abort separate, weakspot/crit and no-known-order/unknown data; later native ordered contacts and damage receipts."
+      ],
+      "latest_source_precheck": "Read latest branch, staged and unstaged work for these exact functions. Retain any newer equivalent fix. Do not reset to 0412-02. After each coherent production change update CURRENT_SCOPE_143.json and WORK_STATE.md, commit and immediately push smartfamily-143-b18 before next; preserve AGENTS.md rule. No validation; acceptance infrastructure in separate commits.",
+      "remaining_source_investigation": []
+    }
+  },
+  "additive_contracts": [
+    {
+      "source": "BATCH_MELEE_04_IMPLEMENTATION_UNITS.json",
+      "contract": {
+        "existing_unit_id": "MELEE02-HIT-MASS",
+        "additional_identities": [
+          "transonic_sword_transonic_knife_p1_m1"
+        ],
+        "precise_delta": [
+          "Use existing action-specific hit mass correction from MELEE02. Paired Transonic contains 20 action_armor_hit_mass_mod tables across ordinary/active/transition/wield/pushfollow sweeps at lines508,576,713,780,860,927,1007,1126,1206,1296,1356,1447,1676,1759,1837,1927,2160,2219,2379,2436. Native ActionSweep._process_hit multiplies each actual target mass by action-specific armor modifier before accumulating; no family-wide scalar or mode label substituted. The per-action maps are in delta. Preserve native armor, weakspot, crit and abort gates."
+        ],
+        "production_or_acceptance_files": [
+          {
+            "path": "install/mods/SmartMelee/scripts/mods/SmartMelee/SmartMeleeDecisionEngine.lua",
+            "functions_and_lines": "measure_target:188-303; project:304-398"
+          },
+          {
+            "path": "install/mods/SmartMelee/scripts/mods/SmartMelee/SmartMeleeSpecialSemantics.lua",
+            "functions_and_lines": "action_features:128-208; estimate_action_damage:354+"
+          }
+        ],
+        "native_references": [
+          {
+            "path": "native_source/Darktide-Source-Code-1.13.4/scripts/extension_systems/weapon/actions/action_sweep.lua",
+            "functions_and_lines": "_calculate_max_hit_mass:328-357; _current_max_hit_mass:1318-1324; _process_hit:1330-1397"
+          },
+          {
+            "path": "native_source/Darktide-Source-Code-1.13.4/scripts/utilities/attack/hit_mass.lua",
+            "functions_and_lines": "target_hit_mass:12-59"
+          },
+          {
+            "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/transonic_sword_transonic_knife/transonic_sword_transonic_knife_p1_m1.lua",
+            "functions_and_lines": "mark-specific exact native actions/callbacks in inventory record"
+          }
+        ],
+        "original_requirement_ids": [
+          1,
+          2,
+          5,
+          9,
+          10,
+          12,
+          21,
+          22,
+          23,
+          24,
+          44,
+          47
+        ],
+        "dependencies_to_preserve_or_add": [
+          "MELEE02-CROWBAR-MODE"
+        ],
+        "caller_changes": [
+          "Existing per-target frontier calls shared native hit mass evaluator with exact selected action and armor, projected remaining mass in order; mode comparison uses same evaluator."
+        ],
+        "state_transition_invariants": [
+          "Do not award uncertain later cleave; actual hit order and mode-specific table retained, no duplicate target credit, no synthetic native hit."
+        ],
+        "development_completion_criteria": [
+          "All 20 native maps accounted for through shared existing extension; unlisted armor modifier defaults to native 1."
+        ],
+        "future_independent_acceptance": [
+          "Compare ordinary/active/transition sweeps against mixed armor cohorts, actual hit ordering and mass exhaustion, crit/weakspot evidence; preserve bounded geometry."
+        ],
+        "latest_source_precheck": "Before editing, compare the cited functions in latest actual smartfamily-143-b18 working tree and commits; retain already-correct newer work. Do not reset to 0412-02. Production edits and acceptance edits separate. No validation execution.",
+        "executable_validation_authorized": false,
+        "remaining_source_investigation": []
+      }
+    }
+  ],
+  "latest_state": "PENDING_LATEST_SOURCE_RECONCILIATION",
+  "validation_status": "NOT_ATTEMPTED",
+  "do_not_execute_validation": true
+}

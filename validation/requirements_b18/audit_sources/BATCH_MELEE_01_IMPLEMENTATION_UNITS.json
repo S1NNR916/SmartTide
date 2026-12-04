@@ -1,0 +1,750 @@
+{
+  "schema_version": "MELEE_01-1.0",
+  "batch_id": "MELEE_01",
+  "mode": "FOCUSED_STATIC_SOURCE_AUDIT",
+  "branch": "smartfamily-143-b18",
+  "checkpoint": "0412-02",
+  "archive_sha256": "22a8dfc0f35ae99295d2bf9e3ca8f6f84207a9c8f2153ba16aeb09725739934e",
+  "canonical_production_sha256_from_final_queue": "ef2ae1a193d43c48b8bbca940a179e027a05eb92ba25c9ccc00487b783785356",
+  "canonical_hash_recomputed_for_batch": false,
+  "counts": {
+    "assigned": 15,
+    "inspected": 15,
+    "resolved": 15,
+    "unresolved": 0,
+    "confirmed_production_change_required": 8,
+    "implemented_awaiting_validation": 7,
+    "acceptance_positions": 390,
+    "mapped_acceptance_positions": 383,
+    "native_absence_positions": 7,
+    "production_units": 4,
+    "acceptance_units": 1
+  },
+  "production_modified": false,
+  "candidate_code_executed": false,
+  "executable_validation_executed": false,
+  "github_accessed": false,
+  "historical_baseline_used": false,
+  "release_approved": false,
+  "assigned_scope": "First 15 MELEE records with closure_status SOURCE_INVESTIGATION_INCOMPLETE in final inventory CSV order; matched category + identity to source_investigation_omissions.",
+  "merge_rule": "Append or integrate only these five units if still needed on latest branch; retain existing units and dependencies. Separate production vs acceptance commits. Do not run any validation.",
+  "work_units": [
+    {
+      "unit_id": "MELEE01-STICKY-ADMISSION",
+      "priority": "P0",
+      "change_class": "production",
+      "disposition": "CONFIRMED_PRODUCTION_CHANGE_REQUIRED",
+      "original_requirement_ids": [
+        2,
+        9,
+        21,
+        22,
+        23,
+        24,
+        44
+      ],
+      "affected_identities": [
+        "chainsword_2h_p1_m1",
+        "chainsword_2h_p1_m2",
+        "chainsword_p1_m1",
+        "chainsword_p1_m2",
+        "chainaxe_p1_m1",
+        "chainaxe_p1_m2",
+        "combataxe_p3_m2",
+        "combataxe_p3_m3"
+      ],
+      "dependencies": [
+        "C01-HOLD",
+        "C02-CONTEXT"
+      ],
+      "defect": "ActionHandler.action_input_is_currently_valid validates chain link and action condition, but not running_action:allow_chain_actions. SmartMelee native_admission146 repeats the same validation, and departure_ready accepts after_damage_window. Native ActionSweep ends damage window at sticky start and refuses chain actions while is_sticky and disallow_chain_actions. All referenced sticky tables of the eight assigned marks set that flag. Thus a source-admissible optional synthetic attack can be ranked/emitted while actual native chain start is blocked; this is a missing admission witness, not evidence of an actual unintended attack or guard failure.",
+      "production_or_acceptance_files": [
+        {
+          "path": "install/mods/SmartMelee/scripts/mods/SmartMelee/SmartMeleeActionTiming.lua",
+          "functions_and_lines": "departure_ready:263-289; sweep_state143:397-414; native_admission146:500-555"
+        },
+        {
+          "path": "install/mods/SmartMelee/scripts/mods/SmartMelee/SmartMeleeAttackExecutor.lua",
+          "functions_and_lines": "_sms_attack_admitted_next3:404-438; optional departure and route begin:813-855; final native departure:963+"
+        },
+        {
+          "path": "install/mods/SmartMelee/scripts/mods/SmartMelee/SmartMeleeNativeChainRouting.lua",
+          "functions_and_lines": "native_route_search146:343-430; native step live admission:1027-1028"
+        },
+        {
+          "path": "install/mods/SmartMelee/scripts/mods/SmartMelee/SmartMeleeSpecialInputTransactions.lua",
+          "functions_and_lines": "special_native_admission146:165-242; follow-up native admission:531-535"
+        }
+      ],
+      "native_references": [
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/utilities/action/action_handler.lua",
+          "functions_and_lines": "_check_new_actions:979-1003; _update_stop_input:1005+; action_input_is_currently_valid:1105-1139"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/extension_systems/weapon/actions/action_sweep.lua",
+          "functions_and_lines": "allow_chain_actions:464-476; _start_hit_stickyness:584-644; _update_hit_stickyness:720-870"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/chain_swords_2h/chainsword_2h_p1_m1.lua",
+          "functions_and_lines": "see individual mark record and action/condition/sticky source ranges in batch delta"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/chain_swords_2h/chainsword_2h_p1_m2.lua",
+          "functions_and_lines": "see individual mark record and action/condition/sticky source ranges in batch delta"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/chain_swords/chainsword_p1_m1.lua",
+          "functions_and_lines": "see individual mark record and action/condition/sticky source ranges in batch delta"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/chain_swords/chainsword_p1_m2.lua",
+          "functions_and_lines": "see individual mark record and action/condition/sticky source ranges in batch delta"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/chain_axes/chainaxe_p1_m1.lua",
+          "functions_and_lines": "see individual mark record and action/condition/sticky source ranges in batch delta"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/chain_axes/chainaxe_p1_m2.lua",
+          "functions_and_lines": "see individual mark record and action/condition/sticky source ranges in batch delta"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/combat_axes/combataxe_p3_m2.lua",
+          "functions_and_lines": "see individual mark record and action/condition/sticky source ranges in batch delta"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/combat_axes/combataxe_p3_m3.lua",
+          "functions_and_lines": "see individual mark record and action/condition/sticky source ranges in batch delta"
+        }
+      ],
+      "existing_state": "Existing ws.action, ws.action_name, ws.action_start_t, ws.action_context_id146, ws.template; ActionHandler registered weapon_action lane/running_action; action_sweep component sweep_state and is_sticky; existing owned input, charge lock, native-chain transaction and shared writer.",
+      "required_edits": [
+        "Extend the existing observation in sweep_state143 (or its existing lane identity acquisition shared with native_admission146) to read is_sticky and running:allow_chain_actions() ONLY for matching current lane/component/template/name/start/context. Return UNKNOWN on mismatch, do not store the running action or native extension in a cross-frame cache. Keep sweep_state143 first return compatible with existing callers.",
+        "At actual emission of an expected synthetic chain action from a running sweep, require native allow_chain_actions as well as native_admission146 ordered action identity. For current-frame expected sweep links, make native_admission146 distinguish chain lock from missing condition; keep future-time probes such as ActionTiming:238 as forecasts, not assertions about future live lock. Do not equate after_damage_window with sticky exit. An explicit false must defer optional offense. UNKNOWN must not grant fresh optional chain; retain current committed ownership and normal retirement path.",
+        "Apply the same current check at AttackExecutor ordinary L/H departure and optional/native-chain start, NativeChainRouting actual step, and SpecialInputTransactions actual expected chained start; use existing admission/settlement return path and re-evaluate after native sticky retirement. Do not suppress raw manual inputs, existing hold release/rollback, stop_input cancellation, guard/dodge, equipment or F/G. Never force exit sticky or synthesize a physical release."
+      ],
+      "invariants": [
+        "Native phase and chain permission are separate from final overlap and defense safety.",
+        "No synthetic expected offensive chain is credited as admitted while native lock is false.",
+        "Do not retain a stale action component or native actor.",
+        "Actual native interruption and ownership release remain authoritative."
+      ],
+      "development_completion": [
+        "Every actual synthetic chain writer cited uses matching native current permission in addition to original branch and input gates.",
+        "Existing ordinary nonsticky paths have no new wait beyond existing checks; no changes to native tables.",
+        "No new independent parser or input owner."
+      ],
+      "future_acceptance": [
+        "Each affected mark: sticky after_damage_window with false native chain permission, no fresh synthetic start; same-generation actual sticky end enables legal chain; terminal, physical input and emergency defense unchanged.",
+        "Early target death, dodge/jump/stealth where native permits, weapon/equipment generation change, stale owner, missing context; distinguish no-hit from actual abort.",
+        "Controlled native ActionSweep allow_chain_actions and real live contact witnesses."
+      ],
+      "latest_source_precheck": "Inspect latest actual committed/pushed and uncommitted repository state and cited functions before edit; preserve newer equivalent fix. 0412-02 is evidence, not reset target. No execution or validation. After each coherent production change update CURRENT_SCOPE_143.json and WORK_STATE.md, commit and immediately push smartfamily-143-b18. Keep acceptance infrastructure separate. Preserve AGENTS.md workflow.",
+      "remaining_source_investigation": []
+    },
+    {
+      "unit_id": "MELEE01-CONTACT-FORECAST",
+      "priority": "P1",
+      "change_class": "production",
+      "disposition": "CONFIRMED_PRODUCTION_CHANGE_REQUIRED",
+      "original_requirement_ids": [
+        1,
+        2,
+        5,
+        9,
+        10,
+        12,
+        22,
+        47
+      ],
+      "affected_identities": [
+        "chainsword_2h_p1_m1",
+        "chainsword_2h_p1_m2",
+        "chainsword_p1_m1",
+        "chainsword_p1_m2",
+        "chainaxe_p1_m1",
+        "chainaxe_p1_m2",
+        "combataxe_p3_m2",
+        "combataxe_p3_m3"
+      ],
+      "dependencies": [
+        "MELEE01-STICKY-ADMISSION",
+        "M01-POWER",
+        "S03-BUDGET"
+      ],
+      "defect": "estimate_action_damage captures only first two returns of Action.damage_template and Engine.project schedules only initial impact (or separate sweep window end). Actual abort-specific profiles and selected sticky follow-up damage and time are absent from scoring; normal vs powered and combo comparisons can omit both native damage and commitment. Native sticky tick count is not one sweep per tick; contact and timing are conditional.",
+      "production_or_acceptance_files": [
+        {
+          "path": "install/mods/SmartMelee/scripts/mods/SmartMelee/SmartMeleeSpecialSemantics.lua",
+          "functions_and_lines": "estimate_action_damage:354-499 (453-497 profile loop)"
+        },
+        {
+          "path": "install/mods/SmartMelee/scripts/mods/SmartMelee/SmartMeleeNativeDamageCache.lua",
+          "functions_and_lines": "decision_native_damage:113+; per-action/target scalar cache and memo"
+        },
+        {
+          "path": "install/mods/SmartMelee/scripts/mods/SmartMelee/SmartMeleeDecisionEngine.lua",
+          "functions_and_lines": "Engine.project:304-397; Engine.choose:772+ (975-1085, damage and kill time update after 1085)"
+        },
+        {
+          "path": "install/mods/SmartMelee/scripts/mods/SmartMelee/SmartMeleeNativeActionGraph.lua",
+          "functions_and_lines": "edge_time:190-211; combo_edge_time18:254-288; entries_frontier_snapshot:713-745"
+        },
+        {
+          "path": "install/mods/SmartMelee/scripts/mods/SmartMelee/SmartMeleeActivationPolicy.lua",
+          "functions_and_lines": "best_breakpoint_action:22-36; activation_breakpoint_probe:39-80; activation_marginal:190-314"
+        },
+        {
+          "path": "install/mods/SmartMelee/scripts/mods/SmartMelee/SmartMeleeThreatContext.lua",
+          "functions_and_lines": "attack_utility:505+"
+        },
+        {
+          "path": "install/mods/SmartMelee/scripts/mods/SmartMelee/SmartMeleeChainSearch.lua",
+          "functions_and_lines": "search:158-318"
+        },
+        {
+          "path": "install/mods/SmartMelee/scripts/mods/SmartMelee/SmartMeleeNativeChainRouting.lua",
+          "functions_and_lines": "chain_tactical_candidate146:1192-1289"
+        }
+      ],
+      "native_references": [
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/utilities/action/action.lua",
+          "functions_and_lines": "damage_template:61-85 (four return values)"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/extension_systems/weapon/actions/action_sweep.lua",
+          "functions_and_lines": "start:240-278; allow_chain_actions:464-476; _start_hit_stickyness:584-644; _can_start_stickyness:666-713; _update_hit_stickyness:720-870; _process_sweep_results:1091-1133; _process_hit:1319-1408; _damage_profile:1730-1737"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/utilities/action/sweep_stickyness.lua",
+          "functions_and_lines": "num_damage_instances_this_frame:41-78; unit_which_aborted_sweep:80-91"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/utilities/weapon_tweaks.lua",
+          "functions_and_lines": "create_new:5-28; extract_weapon_tweaks:30-50"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/chain_swords_2h/chainsword_2h_p1_m1.lua",
+          "functions_and_lines": "see individual mark record and action/condition/sticky source ranges in batch delta"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/chain_swords_2h/chainsword_2h_p1_m2.lua",
+          "functions_and_lines": "see individual mark record and action/condition/sticky source ranges in batch delta"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/chain_swords/chainsword_p1_m1.lua",
+          "functions_and_lines": "see individual mark record and action/condition/sticky source ranges in batch delta"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/chain_swords/chainsword_p1_m2.lua",
+          "functions_and_lines": "see individual mark record and action/condition/sticky source ranges in batch delta"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/chain_axes/chainaxe_p1_m1.lua",
+          "functions_and_lines": "see individual mark record and action/condition/sticky source ranges in batch delta"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/chain_axes/chainaxe_p1_m2.lua",
+          "functions_and_lines": "see individual mark record and action/condition/sticky source ranges in batch delta"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/combat_axes/combataxe_p3_m2.lua",
+          "functions_and_lines": "see individual mark record and action/condition/sticky source ranges in batch delta"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/combat_axes/combataxe_p3_m3.lua",
+          "functions_and_lines": "see individual mark record and action/condition/sticky source ranges in batch delta"
+        }
+      ],
+      "existing_state": "Existing immutable decision ctx.native_inputs50, native damage estimator/cache, weapon action settings, native damage profiles, geometry/target zone and armor; Engine.project first-hit estimate, beam damage and elapsed, impact delay, special_contacts, native combo timing. No hit receipt in forecast.",
+      "required_edits": [
+        "In estimate_action_damage factor the existing scalar native DamageCalculation path so a selected profile and its actual damage type/power/target index can be evaluated without mutating action or native state. Read 3rd/4th abort returns as well as ordinary/special; use native _damage_profile and _process_hit selection semantics, not \"always use abort\". Sticky profile selection is exactly (snapshot active and action.hit_stickyness_settings_special_active) or action.hit_stickyness_settings. No sticky if absent, no aborted contact, or disallowed actor/zone/armor/nonobjective prop. For source-proven forced abort tag + known eligible first contact, represent conditional sticky opportunity; other uncertain hit-mass/armor collision paths retain conservative nonsticky estimate with explicit unknown. Never infer actual hit from forecast.",
+        "Represent ordinary initial/abort impact separately from bounded delayed native sticky instances. Use duration * 0.9 / (instances or 1) and native fixed-step schedule, last_damage_profile or damage_profile; damage.damage_type; DEFAULT_POWER_LEVEL (PowerLevelSettings.default_power_level), target_index=1, same charge and actual target. No use of action.power_level for sticky ticks. Forecast crit, weakspot and applicable native buffs conservatively; do not assume server-only buff callbacks or guaranteed dodge-exit damage. Respect extra_duration, minimum dead-target fraction and native interruption. No credit to additional targets after a predicted abort unless separate native sweeps actually support it.",
+        "Extend decision_native_damage cache inputs or keep separate bounded per-decision profile bucket keyed by actual profile, damage type, phase, target, armor, zone, charge, power and existing context. Do not alias sticky and initial damage. Limit optional queries with current cooperative budget, preserve first-hit available fallback, no extra native objects retained.",
+        "Engine.project: keep first impact/first_prediction141/verified lethal-before-hit based on initial phase only. Add separate ordered delayed impact forecast and conservative chain-lock interval from eligible predicted sticky start. Engine.choose: schedule delayed damage and kill time at their own offsets (truncate at horizon/earlier death or interruption); do not add every tick to first-contact damage, and do not treat stick duration as new first-impact delay. combo_edge_time18 and fallback edge_time must not schedule offensive continuation inside predicted sticky lock; preserve source chain_time, time-scale, inclusive overlap and actual-live checks. Different branches remain separate cache keys.",
+        "Reuse same phased estimate in activation_breakpoint_probe/marginal, entries_frontier_snapshot, attack_utility and chain_tactical_candidate146/search for normal vs powered value, cost and timing. For this batch, either compute phase-aware value under budget or label unknown; never fabricate immediate lethal or make normal path appear free when it has native normal sticky. Do not change actual damage, inputs, buffs or resources. Coordinate shared projected resource transition with MELEE01-SNAPSHOT rather than charging per tick."
+      ],
+      "invariants": [
+        "First contact, conditional delayed forecast and native hit evidence remain distinct.",
+        "No speculative future tick is a confirmed hit or before-impact lethal guarantee.",
+        "Unknown native abort/effect becomes conservative estimate, not mandatory new activation.",
+        "Current defense, geometry, time/target identity and optional budget remain intact."
+      ],
+      "development_completion": [
+        "All eight marks use action-specific native sticky tables and abort variants; no universal timing or tick count.",
+        "Normal sticky vs powered sticky are distinct where applicable; one shared evaluator across six chain and two folding marks.",
+        "Delayed damage/cost contributes only within projected native window and correct target.",
+        "No added unbounded loops/caches, no candidate execution."
+      ],
+      "future_acceptance": [
+        "Compare no-abort, forced-abort eligible target, forbidden armor/zone/shield/nonobjective prop; initial-vs-abort profile where supplied; sticky tick count and final profile timing, early death and actual interruption.",
+        "For 2h M1 left heavy active abort uses heavy_chainsword_active_abort_2h, not regular active profile. For 2h M2 push-follow use actual inline profile and normal .55/2 schedule; not its generic light table.",
+        "Native live actual hit/collision, per-hit timestamps and damage, server effects only if observable; controlled evidence cannot prove real engine outcomes.",
+        "Fresh equivalent work, 3 ms shared budget evidence; no new performance claim."
+      ],
+      "latest_source_precheck": "Inspect latest actual committed/pushed and uncommitted repository state and cited functions before edit; preserve newer equivalent fix. 0412-02 is evidence, not reset target. No execution or validation. After each coherent production change update CURRENT_SCOPE_143.json and WORK_STATE.md, commit and immediately push smartfamily-143-b18. Keep acceptance infrastructure separate. Preserve AGENTS.md workflow.",
+      "remaining_source_investigation": []
+    },
+    {
+      "unit_id": "MELEE01-SNAPSHOT",
+      "priority": "P1",
+      "change_class": "production",
+      "disposition": "CONFIRMED_PRODUCTION_CHANGE_REQUIRED",
+      "original_requirement_ids": [
+        1,
+        2,
+        9,
+        10,
+        12
+      ],
+      "affected_identities": [
+        "chainsword_2h_p1_m1",
+        "chainsword_2h_p1_m2",
+        "chainsword_p1_m1",
+        "chainsword_p1_m2",
+        "chainaxe_p1_m1",
+        "chainaxe_p1_m2"
+      ],
+      "dependencies": [
+        "M01-POWER",
+        "MELEE01-CONTACT-FORECAST"
+      ],
+      "defect": "Engine.choose:979-982 checks special_expiry at projected first impact; actual ActionHandler captures slot special_active at sweep start, ActionSweep uses special_active_at_start for damage/abort/sticky, while WeaponSpecialDeactivateAfterNumActivations debits live slot on damage-window exit (if num_hit_enemies>0 or aborted). An active sweep started just before expiry can still be powered at contact after expiry. Forecast also refreshes expiry and decrements at first impact rather than native window exit; active snapshot and live slot state are distinct. Target change is not a native reset.",
+      "production_or_acceptance_files": [
+        {
+          "path": "install/mods/SmartMelee/scripts/mods/SmartMelee/SmartMeleeSpecialSemantics.lua",
+          "functions_and_lines": "native_contact_activations:20-49; runtime_special_state:249-275"
+        },
+        {
+          "path": "install/mods/SmartMelee/scripts/mods/SmartMelee/SmartMeleeCombatPlanner.lua",
+          "functions_and_lines": "build_plan:509-756, contact state 563-590"
+        },
+        {
+          "path": "install/mods/SmartMelee/scripts/mods/SmartMelee/SmartMeleeNativeActionGraph.lua",
+          "functions_and_lines": "combo_edge_time18:254-288"
+        },
+        {
+          "path": "install/mods/SmartMelee/scripts/mods/SmartMelee/SmartMeleeDecisionEngine.lua",
+          "functions_and_lines": "Engine.choose:815-821,950-982,1054-1080"
+        },
+        {
+          "path": "install/mods/SmartMelee/scripts/mods/SmartMelee/SmartMeleeChainSearch.lua",
+          "functions_and_lines": "search:158-318; stateful special fallback"
+        }
+      ],
+      "native_references": [
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/utilities/action/action_handler.lua",
+          "functions_and_lines": "start action slot snapshot:316-326"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/extension_systems/weapon/actions/action_sweep.lua",
+          "functions_and_lines": "start:240-278; finish:400-441; _start_hit_stickyness:584-644; _process_hit:1319-1408"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/extension_systems/weapon/special_classes/weapon_special_deactivate_after_num_activations.lua",
+          "functions_and_lines": "fixed_update:25-27; process_hit:53-57; on_exit_damage_window:63-77"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/utilities/weapon_special.lua",
+          "functions_and_lines": "update_active:7-29"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/extension_systems/weapon/player_unit_weapon_extension.lua",
+          "functions_and_lines": "set_wielded_weapon_weapon_special_active:1149-1241"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/chain_swords_2h/chainsword_2h_p1_m1.lua",
+          "functions_and_lines": "see individual mark record and action/condition/sticky source ranges in batch delta"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/chain_swords_2h/chainsword_2h_p1_m2.lua",
+          "functions_and_lines": "see individual mark record and action/condition/sticky source ranges in batch delta"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/chain_swords/chainsword_p1_m1.lua",
+          "functions_and_lines": "see individual mark record and action/condition/sticky source ranges in batch delta"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/chain_swords/chainsword_p1_m2.lua",
+          "functions_and_lines": "see individual mark record and action/condition/sticky source ranges in batch delta"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/chain_axes/chainaxe_p1_m1.lua",
+          "functions_and_lines": "see individual mark record and action/condition/sticky source ranges in batch delta"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/chain_axes/chainaxe_p1_m2.lua",
+          "functions_and_lines": "see individual mark record and action/condition/sticky source ranges in batch delta"
+        }
+      ],
+      "existing_state": "ctx.special_contact_activations, special_contact_expiry, special_contact_duration, runtime_special_active_age21, state.powered/special_contacts/special_expiry, actual native slot and action component; base + native buff extra - used. Native 4s expiry and per-mark action trigger as source.",
+      "required_edits": [
+        "Extend combo_edge_time18 to expose projected sweep start and intermediate windup request timestamps in addition to current return values; keep old callers and actual fixed clock identity. Do not derive start from clamped impact step. For these six marks select current sweep power from live slot at projected sweep start; same-generation live current sweep uses observed action.special_active_at_start when available. At exact ambiguous tick boundary use conservative outcome, final native receipt wins.",
+        "Keep separate projected live slot active/count/expiry from captured sweep powered flag. Native refresh on live-hit callback when target_is_alive, and debit once on actual/projected exit with native predicate; for sticky exit this is sticky start, not last tick. If slot expired before exit, do not spend a fictitious live charge; if miss with no abort, keep current balance (subject to expiry). Keep existing conservative branch when collision outcome unknown; do not treat predicted contact as observed.",
+        "Use projected native exit and refresh timestamps and known buff extra; never reset activation because target changed. Do not re-enable a live slot merely because captured current sweep remains powered. Update fallback search for the same forecast contract, avoid divergent expiry math."
+      ],
+      "invariants": [
+        "One slot debit per qualifying native damage-window exit, never per sticky tick.",
+        "Action snapshot power persists for this action even after slot state changes; actual slot state remains authoritative for next action.",
+        "Keep on sprint/stun/vault, normal unwield semantics; no target-driven reset."
+      ],
+      "development_completion": [
+        "Explicit active-at-start and live slot forecast fields (names chosen in existing Engine state, not native APIs).",
+        "Expiry evaluated at start, resource state settled at source-backed exit; actual native inputs still revalidated.",
+        "No duplicate resource controller, preserve existing Arc/power families."
+      ],
+      "future_acceptance": [
+        "Sweep begins before 4s expiry and contacts after; begins after expiry; threshold exact tick; extra activation buff, miss, aborted contact, sticky damage after slot deactivation, genuine switch and target replacement.",
+        "Observe exact start/context, slot counter and active_at_start independently, no invented hit evidence."
+      ],
+      "latest_source_precheck": "Inspect latest actual committed/pushed and uncommitted repository state and cited functions before edit; preserve newer equivalent fix. 0412-02 is evidence, not reset target. No execution or validation. After each coherent production change update CURRENT_SCOPE_143.json and WORK_STATE.md, commit and immediately push smartfamily-143-b18. Keep acceptance infrastructure separate. Preserve AGENTS.md workflow.",
+      "remaining_source_investigation": []
+    },
+    {
+      "unit_id": "MELEE01-ORDERED-BRANCH",
+      "priority": "P1",
+      "change_class": "production",
+      "disposition": "CONFIRMED_PRODUCTION_CHANGE_REQUIRED",
+      "original_requirement_ids": [
+        1,
+        2,
+        5,
+        9,
+        10,
+        12
+      ],
+      "affected_identities": [
+        "chainaxe_p1_m1",
+        "combataxe_p3_m2",
+        "combataxe_p3_m3"
+      ],
+      "dependencies": [
+        "MELEE01-SNAPSHOT",
+        "MELEE01-CONTACT-FORECAST"
+      ],
+      "defect": "decision_edges enumerates ordered chain-array alternatives; decision_plan root checks live condition and exact native idle branch, but Engine.choose future nodes do not apply projected native condition or first-valid alternative. normal_moveset_entries/entries_frontier_snapshot and activation_breakpoint_probe use same reachable graph for inactive/active. Chainaxe M1 native special windup priority 2 vs 1 and special heavy route; folding axes priority-2 windup/sweeps require slot.special_active. An inactive hypothetical node can score special-only sweep base damage_profile and an active node can score shadowed unconditional ordinary branch. Final native admission rejects mismatch; forecast/activation choice is the defect, not permission to override native.",
+      "production_or_acceptance_files": [
+        {
+          "path": "install/mods/SmartMelee/scripts/mods/SmartMelee/SmartMeleeNativeActionGraph.lua",
+          "functions_and_lines": "decision_edges:392-515; normal_moveset_entries:586-653; entries_frontier_snapshot:713-745; reachable_frontier_snapshot:748+"
+        },
+        {
+          "path": "install/mods/SmartMelee/scripts/mods/SmartMelee/SmartMeleeCombatPlanner.lua",
+          "functions_and_lines": "decision_plan live root condition wrapper:174-205; build_plan:563-650"
+        },
+        {
+          "path": "install/mods/SmartMelee/scripts/mods/SmartMelee/SmartMeleeDecisionEngine.lua",
+          "functions_and_lines": "eligible:399-406; root_jobs35:622+; Engine.choose:914-982,1054-1080"
+        },
+        {
+          "path": "install/mods/SmartMelee/scripts/mods/SmartMelee/SmartMeleeActionTiming.lua",
+          "functions_and_lines": "native_root_windup146:418-444; native_root_edges146:446-499; native_admission146:500-555; native_condition146:622-628"
+        },
+        {
+          "path": "install/mods/SmartMelee/scripts/mods/SmartMelee/SmartMeleeActivationPolicy.lua",
+          "functions_and_lines": "activation_breakpoint_probe:39-80; activation_marginal:190-314"
+        },
+        {
+          "path": "install/mods/SmartMelee/scripts/mods/SmartMelee/SmartMeleeChainSearch.lua",
+          "functions_and_lines": "search:158-318"
+        },
+        {
+          "path": "install/mods/SmartMelee/scripts/mods/SmartMelee/SmartMeleeNativeChainRouting.lua",
+          "functions_and_lines": "native_route_search146:343-430; chain_tactical_candidate146:1192-1289"
+        }
+      ],
+      "native_references": [
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/utilities/action/action_handler.lua",
+          "functions_and_lines": "_validate_chain_action:846-859; _validate_single_chain_action:861-908; _valid_action_from_action_input:910-931"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/chain_axes/chainaxe_p1_m1.lua",
+          "functions_and_lines": "action_wield:183-217; special windup:218-283 (280-282 condition); action_heavy_special:284-373; ordinary windup:374-438; action_right_heavy:821-919"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/combat_axes/combataxe_p3_m2.lua",
+          "functions_and_lines": "action_wield:149-187; special windup:188-250; special L/H:251-439; action_special_activate:1361-1389; class callback:1408-1423"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/combat_axes/combataxe_p3_m3.lua",
+          "functions_and_lines": "same special windup/L/H definitions 188-439; action_special_activate:1365-1393; class callback:1412-1427"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/extension_systems/weapon/special_classes/weapon_special_shovels.lua",
+          "functions_and_lines": "on_exit_damage_window:85-101"
+        }
+      ],
+      "existing_state": "Graph entries retain source action, start_action, start_entry, entry and chain key; existing graph cache stores topology witnesses. Beam special_contacts, powered, expiry, predicted timing. Native ordered array and action_priority. Distinct chainaxe special windup selection vs shovel windup AND sweep conditions.",
+      "required_edits": [
+        "Keep immutable graph cache topology only. At each hypothetical expansion resolve the relevant actual native link array in order using projected source action start, time scale, raw key, chain_time/chain_until, known running-state requirement and the exact supported scalar conditions for these three templates. A first valid alternative shadows later siblings; idle uses action_priority. Do not blindly choose first listed regardless of window. Do not execute arbitrary native Lua against fabricated/mutated live components. Unsupported conditions remain unknown, not false completion.",
+        "Use existing native live resolver at first executable step (including running action branch at emission); when evaluating a future chain time, use scalar projection without claiming live admission. Chainaxe M1 special_active required only on special windup; action_heavy_special itself has no such callback, so preserve legal heavy name after expiry between windup and sweep, but use actual start snapshot for powered profile. Shovels require active at both special windup and actual special L/H start. After hit, next ordered start falls back to native normal branch unless reactivated; a miss preserves folded state. Do not impose chainaxe condition on its ordinary next sweeps.",
+        "Modify Engine.choose candidate filtering after projected start times computed, and state passed to fallback search/native_route_search. Preserve root geometry and commitment. For bounded route search, include known projected state in existing visited key only where relevant and never schedule a later invalid condition; preserve final native verification at each emitted step.",
+        "For activation_marginal and activation_breakpoint_probe construct before/after state-aware reachable frontier using same geometry, actual post-activation action root (native direct link where present, or native idle root after toggle terminal), time cost and activation event. Do not reuse inactive graph entries as powered choices. Keep topology cache reusable; frontier cache and breakpoint probe cache must distinguish relevant projected state/timing and graph witness. No synthetic toggle if already active. For folding axes only native max_activations or manual_toggle deactivates; preserve across other reason/target changes."
+      ],
+      "invariants": [
+        "No inactive folded sweep forecast; no shadowed active root scored as selectable.",
+        "Chainaxe selected special windup remains distinct from later sweep snapshot.",
+        "Native actual ordered condition/identity checks remain final, no competing owner.",
+        "Existing timestamp-conditioned roots retain live native gate; no universal condition interpreter."
+      ],
+      "development_completion": [
+        "Both shovel marks compare actual active special L/H vs ordinary reachable L/H, and branch after debit/miss correctly.",
+        "Chainaxe M1 ordered/priority branch represented, exact special windup condition only.",
+        "No change to ordinary axes or native tables required; preserve existing safety."
+      ],
+      "future_acceptance": [
+        "Three exact marks: active and inactive idle/wield/running-sweep roots; first/second alternative at actual window; toggle cancellation, miss, hit/debit and return normal; expiry between chainaxe windup and sweep; shovel native explicit manual off and unwind reasons.",
+        "No special damage in inactive folded branch, no false native completion; all assertions use current exact identity and native terminal."
+      ],
+      "latest_source_precheck": "Inspect latest actual committed/pushed and uncommitted repository state and cited functions before edit; preserve newer equivalent fix. 0412-02 is evidence, not reset target. No execution or validation. After each coherent production change update CURRENT_SCOPE_143.json and WORK_STATE.md, commit and immediately push smartfamily-143-b18. Keep acceptance infrastructure separate. Preserve AGENTS.md workflow.",
+      "remaining_source_investigation": []
+    },
+    {
+      "unit_id": "MELEE01-ACCEPTANCE",
+      "priority": "P4",
+      "change_class": "validation",
+      "disposition": "ACCEPTANCE_INFRASTRUCTURE_CHANGE_REQUIRED",
+      "original_requirement_ids": [
+        1,
+        2,
+        9,
+        10,
+        12,
+        21,
+        22,
+        23,
+        24,
+        44,
+        47,
+        50
+      ],
+      "affected_identities": [
+        "chainsword_2h_p1_m1",
+        "chainsword_2h_p1_m2",
+        "chainsword_p1_m1",
+        "chainsword_p1_m2",
+        "chainaxe_p1_m1",
+        "chainaxe_p1_m2",
+        "combataxe_p1_m1",
+        "combataxe_p1_m2",
+        "combataxe_p1_m3",
+        "combataxe_p2_m1",
+        "combataxe_p2_m2",
+        "combataxe_p2_m3",
+        "combataxe_p3_m1",
+        "combataxe_p3_m2",
+        "combataxe_p3_m3"
+      ],
+      "dependencies": [
+        "MELEE01-STICKY-ADMISSION",
+        "MELEE01-CONTACT-FORECAST",
+        "MELEE01-SNAPSHOT",
+        "MELEE01-ORDERED-BRANCH",
+        "A05-MATRIX",
+        "A04-JIT"
+      ],
+      "defect": "All 390 original positions have mapped cases or native absence tags (383 mapped, 7 powered_lane absence). Current shared harness registers branches but controlled ordinary/activation/terminal proof does not by itself establish delayed sticky geometry/hits, projected branch correctness, native admission lock or each direct-special sequence. Add field-specific evidence to existing fixtures; retain historical denominators and direct absence proof.",
+      "production_or_acceptance_files": [
+        {
+          "path": "validation/harness/test143.lua",
+          "functions_and_lines": "bind_melee_native_actions:547+; native_axe_pipeline:972+; special cases:1930-2266; light/heavy:2839+; transitions:2884+; per-mark registrations:3104-3119"
+        },
+        {
+          "path": "validation/CURRENT_MATRIX_CASES_143.csv",
+          "functions_and_lines": "existing 26 positions per mark; preserve all 1846 melee positions"
+        },
+        {
+          "path": "validation/current_acceptance18.py",
+          "functions_and_lines": "existing report field proof 456-470,575-612; integrate with A05-MATRIX"
+        }
+      ],
+      "native_references": [
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/extension_systems/weapon/actions/action_sweep.lua",
+          "functions_and_lines": "allow_chain_actions, _can_start_stickyness, _start_hit_stickyness, _update_hit_stickyness; real collision remains external"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/utilities/action/action_handler.lua",
+          "functions_and_lines": "actual start, ordered link and terminal"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/combat_axes/settings_templates/combat_axe_damage_profile_templates.lua",
+          "functions_and_lines": "direct special and folded damage-profile definitions/overrides"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/chain_swords_2h/chainsword_2h_p1_m1.lua",
+          "functions_and_lines": "see individual mark record and action/condition/sticky source ranges in batch delta"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/chain_swords_2h/chainsword_2h_p1_m2.lua",
+          "functions_and_lines": "see individual mark record and action/condition/sticky source ranges in batch delta"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/chain_swords/chainsword_p1_m1.lua",
+          "functions_and_lines": "see individual mark record and action/condition/sticky source ranges in batch delta"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/chain_swords/chainsword_p1_m2.lua",
+          "functions_and_lines": "see individual mark record and action/condition/sticky source ranges in batch delta"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/chain_axes/chainaxe_p1_m1.lua",
+          "functions_and_lines": "see individual mark record and action/condition/sticky source ranges in batch delta"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/chain_axes/chainaxe_p1_m2.lua",
+          "functions_and_lines": "see individual mark record and action/condition/sticky source ranges in batch delta"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/combat_axes/combataxe_p1_m1.lua",
+          "functions_and_lines": "see individual mark record and action/condition/sticky source ranges in batch delta"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/combat_axes/combataxe_p1_m2.lua",
+          "functions_and_lines": "see individual mark record and action/condition/sticky source ranges in batch delta"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/combat_axes/combataxe_p1_m3.lua",
+          "functions_and_lines": "see individual mark record and action/condition/sticky source ranges in batch delta"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/combat_axes/combataxe_p2_m1.lua",
+          "functions_and_lines": "see individual mark record and action/condition/sticky source ranges in batch delta"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/combat_axes/combataxe_p2_m2.lua",
+          "functions_and_lines": "see individual mark record and action/condition/sticky source ranges in batch delta"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/combat_axes/combataxe_p2_m3.lua",
+          "functions_and_lines": "see individual mark record and action/condition/sticky source ranges in batch delta"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/combat_axes/combataxe_p3_m1.lua",
+          "functions_and_lines": "see individual mark record and action/condition/sticky source ranges in batch delta"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/combat_axes/combataxe_p3_m2.lua",
+          "functions_and_lines": "see individual mark record and action/condition/sticky source ranges in batch delta"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/combat_axes/combataxe_p3_m3.lua",
+          "functions_and_lines": "see individual mark record and action/condition/sticky source ranges in batch delta"
+        }
+      ],
+      "existing_state": "native_axe_pipeline, native_actions.starts/finishes, exact action context/start/raw, controlled engine geometry boundaries, per-mark matrix registrations, existing native special fixture family and native absence gate.",
+      "required_edits": [
+        "Extend the existing native_axe_pipeline branch fixtures (not a second harness) with mark-specific source actions and acceptance assertions listed per inventory delta. A manual native special route can prove native admission but must not claim automatic ranking; keep low/high value planner checks distinct.",
+        "Use controlled abort/phase input to the actual bound native owner and explicit expected phase/profile/timing; no fabricated live collision, no synthetic server hit receipts. Verify initial vs delayed forecast and stale owner rejection separately from actual native tick/terminal.",
+        "For seven direct-only axes prove native absence of persistent powered_lane from template/class and reachable actions, not a missing implementation or PASS from a direct attack; authenticated absence through existing A05-MATRIX. Compare ordinary vs special, actual selected name and raw; repeated p1m3/p2/p3m1 direct continuations and native parser reset boundaries.",
+        "Keep all exact historical field IDs and 19 gates, add supplemental cases only as extra current proof; do not change denominator. Preserve existing assertions, no execution during development."
+      ],
+      "invariants": [
+        "390 assigned original positions, 383 mapped, 7 native absence tags; no global denominator changes.",
+        "No generic PASS promoted to mark-specific sticky, branch, resource, effect, or powered-lane proof.",
+        "No historical result transferred to new candidate."
+      ],
+      "development_completion": [
+        "Existing harness registration and field-specific receipt mapping written for all mark-specific scenarios; no test execution.",
+        "Exact source-native absence intake and correct evidence scope."
+      ],
+      "future_acceptance": [
+        "Run later only after explicit authorization and A04-JIT prerequisites, actual LuaJIT 2.1, exact candidate receipts.",
+        "Native/live real damage, interruption, fixed phase and owner observations; measure performance separately."
+      ],
+      "latest_source_precheck": "Inspect latest actual committed/pushed and uncommitted repository state and cited functions before edit; preserve newer equivalent fix. 0412-02 is evidence, not reset target. No execution or validation. After each coherent production change update CURRENT_SCOPE_143.json and WORK_STATE.md, commit and immediately push smartfamily-143-b18. Keep acceptance infrastructure separate. Preserve AGENTS.md workflow.",
+      "remaining_source_investigation": []
+    }
+  ],
+  "closed_source_investigation_omissions": [
+    {
+      "category": "MELEE",
+      "identity": "chainsword_2h_p1_m1",
+      "status": "CONFIRMED_PRODUCTION_CHANGE_REQUIRED"
+    },
+    {
+      "category": "MELEE",
+      "identity": "chainsword_2h_p1_m2",
+      "status": "CONFIRMED_PRODUCTION_CHANGE_REQUIRED"
+    },
+    {
+      "category": "MELEE",
+      "identity": "chainsword_p1_m1",
+      "status": "CONFIRMED_PRODUCTION_CHANGE_REQUIRED"
+    },
+    {
+      "category": "MELEE",
+      "identity": "chainsword_p1_m2",
+      "status": "CONFIRMED_PRODUCTION_CHANGE_REQUIRED"
+    },
+    {
+      "category": "MELEE",
+      "identity": "chainaxe_p1_m1",
+      "status": "CONFIRMED_PRODUCTION_CHANGE_REQUIRED"
+    },
+    {
+      "category": "MELEE",
+      "identity": "chainaxe_p1_m2",
+      "status": "CONFIRMED_PRODUCTION_CHANGE_REQUIRED"
+    },
+    {
+      "category": "MELEE",
+      "identity": "combataxe_p1_m1",
+      "status": "IMPLEMENTED_AWAITING_VALIDATION"
+    },
+    {
+      "category": "MELEE",
+      "identity": "combataxe_p1_m2",
+      "status": "IMPLEMENTED_AWAITING_VALIDATION"
+    },
+    {
+      "category": "MELEE",
+      "identity": "combataxe_p1_m3",
+      "status": "IMPLEMENTED_AWAITING_VALIDATION"
+    },
+    {
+      "category": "MELEE",
+      "identity": "combataxe_p2_m1",
+      "status": "IMPLEMENTED_AWAITING_VALIDATION"
+    },
+    {
+      "category": "MELEE",
+      "identity": "combataxe_p2_m2",
+      "status": "IMPLEMENTED_AWAITING_VALIDATION"
+    },
+    {
+      "category": "MELEE",
+      "identity": "combataxe_p2_m3",
+      "status": "IMPLEMENTED_AWAITING_VALIDATION"
+    },
+    {
+      "category": "MELEE",
+      "identity": "combataxe_p3_m1",
+      "status": "IMPLEMENTED_AWAITING_VALIDATION"
+    },
+    {
+      "category": "MELEE",
+      "identity": "combataxe_p3_m2",
+      "status": "CONFIRMED_PRODUCTION_CHANGE_REQUIRED"
+    },
+    {
+      "category": "MELEE",
+      "identity": "combataxe_p3_m3",
+      "status": "CONFIRMED_PRODUCTION_CHANGE_REQUIRED"
+    }
+  ],
+  "review_only_identities": [
+    "combataxe_p1_m1",
+    "combataxe_p1_m2",
+    "combataxe_p1_m3",
+    "combataxe_p2_m1",
+    "combataxe_p2_m2",
+    "combataxe_p2_m3",
+    "combataxe_p3_m1"
+  ],
+  "unresolved_source_investigation": []
+}

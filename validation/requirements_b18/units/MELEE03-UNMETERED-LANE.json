@@ -1,0 +1,172 @@
+{
+  "unit_id": "MELEE03-UNMETERED-LANE",
+  "canonical_class": "PRODUCTION",
+  "canonical_priority": "P2",
+  "batch_id": "DEV_34",
+  "original_requirement_ids": [
+    1,
+    2,
+    5,
+    9,
+    10,
+    12,
+    21,
+    22,
+    24,
+    47
+  ],
+  "dependencies_original_union": [
+    "C01-HOLD",
+    "M01-COOLDOWN",
+    "M01-POWER",
+    "MELEE01-ORDERED-BRANCH",
+    "S03-BUDGET"
+  ],
+  "depends_on_batches": [
+    "DEV_02",
+    "DEV_07",
+    "DEV_10",
+    "DEV_21",
+    "DEV_24"
+  ],
+  "internal_dependency_members": [],
+  "external_evidence_dependencies": [],
+  "binding_resolution_notes": [],
+  "implementation_checklist_deduplicated": [
+    "Separate the lane input identity from its cost/effect. Keep _sms_special_lane for weapon_extra ownership. Derive powered flag from actual windup or terminal sweep native activation fields/current snapshot, not alternate lane name; special light1/light4 must remain ordinary. For native unmetered lane (no metered class/tweak and exact native special graph), do not divide slot default zero by synthetic required1 or increment projected charge spend. Bound by ordinary horizon/beam and real native action constraints, preserve actual P3 finite budget/reserve/cooldown and all other metered classes.",
+    "In build_plan and preferred_special_attack_edge detect an already entered special windup by exact live current action, handler used raw and native L/H special links; chain-only windup2 is valid only when actual observed from legal chain. Never independently start nil start_input from idle. Carry committed owner across frame, preserve same handler/slot/context and existing manual/defense cancellation. Keep actual raw extra_hold press/release, .35 and 1.6 parser thresholds plus .8 native chain time; recheck live native chain/admission. For light do not synthesize special_active; heavy activates only native sweep start and clears at terminal.",
+    "Use existing decision_charge_variants and adaptive hold machinery, not a parallel charge controller. For exact template on_equip windup_increases_power_default_four_steps_parent, resolve child and actual native proc timing from selected windup._latest_chain_time (actual largest chain_time, input-specific), default .25 interval or proc_time_interval. Preserve fixed scalar charge=1 when action.use_charge absent, but include bounded alternate legal holds at supported buff-step boundaries when native child and item-wield evidence exist. Account stack_offset=-1 and max4, +.1 melee_power_level_modifier per effective stack; do not add predicted stacks over current observed stat buffs. Reuse scalar copy and existing native damage calculation input. Read exact native child in charge_and_buffs rather than matching Crunch token on any Ogryn; no arbitrary threshold. Native on_sweep_finish, non-valid action and wield clear child; missing/unknown buffs or budget fall back to baseline, never fabricate damage."
+  ],
+  "defining_contract": {
+    "source": "BATCH_MELEE_03_IMPLEMENTATION_UNITS.json",
+    "contract": {
+      "unit_id": "MELEE03-UNMETERED-LANE",
+      "priority": "P2",
+      "change_class": "PRODUCTION_IMPLEMENTATION",
+      "disposition": "CONFIRMED_PRODUCTION_CHANGE_REQUIRED",
+      "original_requirement_ids": [
+        1,
+        2,
+        5,
+        9,
+        10,
+        12,
+        21,
+        22,
+        24,
+        47
+      ],
+      "affected_identities": [
+        "ogryn_hammer_2h_p1_m1"
+      ],
+      "dependencies": [
+        "M01-POWER",
+        "M01-COOLDOWN",
+        "MELEE01-ORDERED-BRANCH",
+        "C01-HOLD",
+        "S03-BUDGET"
+      ],
+      "defect": "The alternate Hammer special L/H input lane has no charge class, yet numeric default zero slot charges are treated as finite special budget. Native special lights are ordinary sweeps, but decision_edges forces powered state for both. Chain-only special windup2 is not recognized as committed. Built-in native windup power stack timing is not represented by the generic fixed-sweep charge scalar or the Crunch buff rule.",
+      "production_or_acceptance_files": [
+        {
+          "path": "install/mods/SmartMelee/scripts/mods/SmartMelee/SmartMeleeNativeActionGraph.lua",
+          "functions_and_lines": "decision_edges:454-471"
+        },
+        {
+          "path": "install/mods/SmartMelee/scripts/mods/SmartMelee/SmartMeleeSpecialSemantics.lua",
+          "functions_and_lines": "runtime_special_state:249-276"
+        },
+        {
+          "path": "install/mods/SmartMelee/scripts/mods/SmartMelee/SmartMeleeCombatPlanner.lua",
+          "functions_and_lines": "decision_plan:113-129; build_plan:594-625"
+        },
+        {
+          "path": "install/mods/SmartMelee/scripts/mods/SmartMelee/SmartMeleeDecisionEngine.lua",
+          "functions_and_lines": "eligible:399-405; choose:943-946,979-982,1040-1067"
+        },
+        {
+          "path": "install/mods/SmartMelee/scripts/mods/SmartMelee/SmartMeleeSpecialResourcePolicy.lua",
+          "functions_and_lines": "preferred_special_attack_edge:120-268"
+        },
+        {
+          "path": "install/mods/SmartMelee/scripts/mods/SmartMelee/SmartMeleeAttackExecutor.lua",
+          "functions_and_lines": "_smart_melee_apply_input:474+; alternate input1032-1150"
+        },
+        {
+          "path": "install/mods/SmartMelee/scripts/mods/SmartMelee/SmartMeleeChargeAndExecutionState.lua",
+          "functions_and_lines": "decision_charge_variants:6-39; adaptive_charge_hold:350-381"
+        },
+        {
+          "path": "install/mods/SmartMelee/scripts/mods/SmartMelee/SmartMeleeWeaponExceptions.lua",
+          "functions_and_lines": "classify:8-38"
+        },
+        {
+          "path": "install/mods/SmartMelee/scripts/mods/SmartMelee/SmartMeleeChargeAndBuffs.lua",
+          "functions_and_lines": "defs:5-9; buff_stacks:34-66"
+        }
+      ],
+      "native_references": [
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/player_character/player_character_constants.lua",
+          "functions_and_lines": "inventory slot default special_active=false and charges/max=0:108-122"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/extension_systems/weapon/actions/action_windup.lua",
+          "functions_and_lines": "start:17-46; fixed_update:49-65; _latest_chain_time:66-86; finish:93+"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/buff/weapon_buff_templates.lua",
+          "functions_and_lines": "windup_increases_power_default_four_steps_parent/child:2115-2166"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/ogryn_hammers_2h/ogryn_hammer_2h_p1_m1.lua",
+          "functions_and_lines": "custom inputs170-239; hierarchy271-294; actual special windups1308-1358,1436-1489; sweeps1359-1435,1490-1566; equip buff1977-1981"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/extension_systems/weapon/actions/action_sweep.lua",
+          "functions_and_lines": "start:207-274; finish:403-432; allow_chain_actions:464-475; _process_hit:1330-1443; damage-window exit:932-940"
+        }
+      ],
+      "existing_state": [
+        "Existing _sms_special_lane represents input protocol, _sms_forces_special_active used by beam, ctx.special_lane_budget/committed/ready and existing native resource model; existing windup buff scalar read and plan hold options."
+      ],
+      "required_edits": [
+        "Separate the lane input identity from its cost/effect. Keep _sms_special_lane for weapon_extra ownership. Derive powered flag from actual windup or terminal sweep native activation fields/current snapshot, not alternate lane name; special light1/light4 must remain ordinary. For native unmetered lane (no metered class/tweak and exact native special graph), do not divide slot default zero by synthetic required1 or increment projected charge spend. Bound by ordinary horizon/beam and real native action constraints, preserve actual P3 finite budget/reserve/cooldown and all other metered classes.",
+        "In build_plan and preferred_special_attack_edge detect an already entered special windup by exact live current action, handler used raw and native L/H special links; chain-only windup2 is valid only when actual observed from legal chain. Never independently start nil start_input from idle. Carry committed owner across frame, preserve same handler/slot/context and existing manual/defense cancellation. Keep actual raw extra_hold press/release, .35 and 1.6 parser thresholds plus .8 native chain time; recheck live native chain/admission. For light do not synthesize special_active; heavy activates only native sweep start and clears at terminal.",
+        "Use existing decision_charge_variants and adaptive hold machinery, not a parallel charge controller. For exact template on_equip windup_increases_power_default_four_steps_parent, resolve child and actual native proc timing from selected windup._latest_chain_time (actual largest chain_time, input-specific), default .25 interval or proc_time_interval. Preserve fixed scalar charge=1 when action.use_charge absent, but include bounded alternate legal holds at supported buff-step boundaries when native child and item-wield evidence exist. Account stack_offset=-1 and max4, +.1 melee_power_level_modifier per effective stack; do not add predicted stacks over current observed stat buffs. Reuse scalar copy and existing native damage calculation input. Read exact native child in charge_and_buffs rather than matching Crunch token on any Ogryn; no arbitrary threshold. Native on_sweep_finish, non-valid action and wield clear child; missing/unknown buffs or budget fall back to baseline, never fabricate damage."
+      ],
+      "caller_changes": [
+        "Separate the lane input identity from its cost/effect. Keep _sms_special_lane for weapon_extra ownership. Derive powered flag from actual windup or terminal sweep native activation fields/current snapshot, not alternate lane name; special light1/light4 must remain ordinary. For native unmetered lane (no metered class/tweak and exact native special graph), do not divide slot default zero by synthetic required1 or increment projected charge spend. Bound by ordinary horizon/beam and real native action constraints, preserve actual P3 finite budget/reserve/cooldown and all other metered classes.",
+        "In build_plan and preferred_special_attack_edge detect an already entered special windup by exact live current action, handler used raw and native L/H special links; chain-only windup2 is valid only when actual observed from legal chain. Never independently start nil start_input from idle. Carry committed owner across frame, preserve same handler/slot/context and existing manual/defense cancellation. Keep actual raw extra_hold press/release, .35 and 1.6 parser thresholds plus .8 native chain time; recheck live native chain/admission. For light do not synthesize special_active; heavy activates only native sweep start and clears at terminal.",
+        "Use existing decision_charge_variants and adaptive hold machinery, not a parallel charge controller. For exact template on_equip windup_increases_power_default_four_steps_parent, resolve child and actual native proc timing from selected windup._latest_chain_time (actual largest chain_time, input-specific), default .25 interval or proc_time_interval. Preserve fixed scalar charge=1 when action.use_charge absent, but include bounded alternate legal holds at supported buff-step boundaries when native child and item-wield evidence exist. Account stack_offset=-1 and max4, +.1 melee_power_level_modifier per effective stack; do not add predicted stacks over current observed stat buffs. Reuse scalar copy and existing native damage calculation input. Read exact native child in charge_and_buffs rather than matching Crunch token on any Ogryn; no arbitrary threshold. Native on_sweep_finish, non-valid action and wield clear child; missing/unknown buffs or budget fall back to baseline, never fabricate damage."
+      ],
+      "state_transition_invariants": [
+        "Only native input lane and current handler; no fake charge debit, no permanent powered light, no special branch name heuristic granting legality.",
+        "Predicted buff steps do not mutate buffs and are not confirmed effects; manual and defense always preserve ownership; same cooperative budget."
+      ],
+      "invariants": [
+        "Only native input lane and current handler; no fake charge debit, no permanent powered light, no special branch name heuristic granting legality.",
+        "Predicted buff steps do not mutate buffs and are not confirmed effects; manual and defense always preserve ownership; same cooperative budget."
+      ],
+      "development_completion": [
+        "Both native special L/H pairs available at slot zero where lawful; exact second windup commitment; correct light vs heavy transient flag; bounded native power steps without modifying current valid PowerSword reserve."
+      ],
+      "development_completion_criteria": [
+        "Both native special L/H pairs available at slot zero where lawful; exact second windup commitment; correct light vs heavy transient flag; bounded native power steps without modifying current valid PowerSword reserve."
+      ],
+      "future_acceptance": [
+        "Both opening/second windups, light1/light4 vs heavy1/2, manual/synthetic hold, cancellation/auto-complete, zero charge/no gate, actual ActionSweep activation and terminal; native buff step timing and clearing, normal alternative, current live stats; retain finite PowerSword empty-charge rejection."
+      ],
+      "future_independent_acceptance": [
+        "Both opening/second windups, light1/light4 vs heavy1/2, manual/synthetic hold, cancellation/auto-complete, zero charge/no gate, actual ActionSweep activation and terminal; native buff step timing and clearing, normal alternative, current live stats; retain finite PowerSword empty-charge rejection."
+      ],
+      "latest_source_precheck": "Read latest branch, actual working tree and cited functions before applying; retain newer equivalent changes; use 0412-02 line spans as evidence, not a reset target.",
+      "remaining_source_investigation": [],
+      "executable_validation_authorized": false
+    }
+  },
+  "additive_contracts": [],
+  "latest_state": "PENDING_LATEST_SOURCE_RECONCILIATION",
+  "validation_status": "NOT_ATTEMPTED",
+  "do_not_execute_validation": true
+}

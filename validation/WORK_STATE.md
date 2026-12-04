@@ -2,6 +2,11 @@
 
 Branch `smartfamily-143-b18`. `MODE=DEVELOPMENT`, `VALIDATION_EXECUTION_OWNER=EXTERNAL`, `VALIDATION_AUTHORIZED_IN_CODEX=NO`, `AUTOMATIC_VALIDATION=DISABLED`, status `DEVELOPMENT_CANDIDATE`. The private package identifies the current Git commit, install, harness and native source. The historical B17 pin `59ef25b6c27cf2a7cad1c232b21328eb749165e7` remains provenance. [Policy](../AGENTS.md) · [Scope](CURRENT_SCOPE_143.json)
 
+## Consolidated handoff
+
+- The bootstrap starts from the actual private branch at `f4d835a691fd1af0cab84dc1f881fe127236c8c5`. Local and remote matched with a clean worktree before import. The handoff ZIP's CRC and listed file hashes matched. Existing commits, dependency files and native source are preserved. No executable validation was performed.
+- `DEV_01` starts with `C02-CONTEXT`. Native equipment handoff and specialized-controller retirement already exist. The cached targeting extension, current-world resolution, profile lifetimes and dependent owners still need reconciliation. `C01-HOLD` retains the earlier automatic cancel changes and has an open physical-override path. [Batch plan](requirements_b18/IMPLEMENTATION_BATCHES.json) · [Mutable state](requirements_b18/IMPLEMENTATION_STATE.json)
+
 ## Information Overload and the private Git checkout
 
 - Phase A replaces the former 149-file tree with the 331-file Information Overload 1.1.2 CUSTOM_LOCAL_MORTIS REV2 input, SHA-256 `2a1224c2ed14411767b185666980a0a3712b14c2d9d40edca4c47bc325fe5364`. The 168 Havoc JPEGs and the 21-map manifest use the supplied bytes. The exact existing `smart_damage_report_adapter44` hands off shared reports to current SmartCombatCore and retains the standalone fallback.

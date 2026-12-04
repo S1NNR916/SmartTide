@@ -1,5 +1,60 @@
 # Smart Family development instructions
 
+## B18 authoritative development workflow
+
+- Work on the private `smartfamily-143-b18` branch. The canonical specification
+  is in `validation/requirements_b18/`. Read `MASTER_REQUIREMENTS.md`,
+  `IMPLEMENTATION_GUIDE.md`, `REQUIREMENTS_50.json`,
+  `IMPLEMENTATION_WORK_QUEUE.json`, `IMPLEMENTATION_BATCHES.json`,
+  `ACCEPTANCE_REQUIREMENTS.md`, `EXTERNAL_BLOCKERS.md` and `DEFERRED_PENANCES.json`
+  as relevant. The exact contract for a unit is `units/<ID>.json`. Interpret
+  historical `audit_sources/` as provenance. Current user instructions, binding
+  resolution notes and actual source govern implementation.
+- At startup or resume inspect the branch, configured private remote, actual
+  local and remote HEAD, upstream and uncommitted changes. Read
+  `validation/WORK_STATE.md`, `validation/CURRENT_SCOPE_143.json` and
+  `validation/requirements_b18/IMPLEMENTATION_STATE.json`. Preserve newer and
+  interrupted work. The 0412-02 audit is a reference. Avoid destructive clean,
+  reset, force push or indiscriminate stash.
+- If the consolidated handoff has yet to be imported, complete the documentation
+  bootstrap first. Check the input ZIP structurally, reconcile the specification
+  against the current source, initialize the mutable ledger from
+  `STATE_INITIAL.json` only if absent, and commit and push the import separately.
+- Continue the first eligible unfinished batch in `IMPLEMENTATION_BATCHES.json`.
+  Follow its dependencies and exact unit contracts, including additive changes.
+  Implement coupled interfaces and consumers as one change. Reuse shared
+  owners, observers, receipt ledgers and schedulers. Check current source before
+  edits and record precise evidence for equivalent work already implemented.
+  Continue across batches without routine confirmation.
+- After each coherent production change, update `IMPLEMENTATION_STATE.json`,
+  the affected original groups in `validation/CURRENT_SCOPE_143.json`, and
+  `validation/WORK_STATE.md`. Commit and push immediately to the existing branch
+  before starting the next change. Verify the actual remote ref. Record an
+  interrupted unit as in progress with its next step and preserve genuine
+  blockers. Keep acceptance infrastructure and packaging separate from production.
+- Preserve the 50 original groups, 199 inventory identities and all original
+  acceptance denominators. Source evidence and structural checks carry no
+  executable acceptance result. Further broad Smart Penances source work is
+  deferred. Implement confirmed contracts, retain the 117 indexed unresolved
+  records and broader deferred objective scope, and keep unsupported behavior
+  conservative. The Psyker shield-damage penance applies to base Wall and Dome.
+  Preserve the improved Wall's ordinary behavior.
+- Work in DEVELOPMENT. LuaJIT is unavailable in this environment. Toolchain
+  installation, candidate execution, tests, syntax checks, compilation, harness
+  execution, benchmarks, profiling, determinism and in-game acceptance are
+  prohibited. This applies before and after each commit, push and packaging step.
+  Inspect hook and CI contracts statically. Surface any unavoidable execution
+  conflict and preserve security controls. External acceptance owns actual LuaJIT
+  2.1, live engine and long-session evidence.
+- Create the final private ZIP only when all eligible confirmed implementation
+  and acceptance infrastructure units are complete. Include the complete install,
+  native source, validation infrastructure and consolidated specification with
+  current fingerprints and manifests. Verify the exact archive contents, hashes
+  and CRC structurally. Preserve the authorized Simple Assets bytes and frozen
+  Information Overload. Report the resulting archive identity and deferred or
+  external scope. The next acceptance run needs no earlier release or Git.
+  Keep B18 and require explicit user approval for release.
+
 ## Repository and scope
 
 - install/: production modpack.
@@ -38,15 +93,8 @@ No older prompt, runner default, checklist, cleanup task, checkpoint or completi
 - Perform authorized cleanup.
 - Inspect actual source diffs and dependencies.
 - Record new acceptance requirements for independent external execution.
-- After each coherent production change, update its original requirement rows in
-  `validation/CURRENT_SCOPE_143.json` and record the checkpoint in
-  `validation/WORK_STATE.md`. Commit the complete change and push it immediately
-  to `smartfamily-143-b18` before starting the next implementation change.
 - Keep unrelated acceptance infrastructure and confirmed dead-code removals in
-  separate coherent commits. Follow the user's remaining implementation order
-  and correct confirmed critical production defects as soon as they are found.
-- Keep Git hooks and any repository automation that would execute validation
-  out of the development commit and push path. Validation remains external.
+  separate coherent commits.
 
 Do not automatically execute harness, smoke, targeted or regression tests, syntax checks, compiler checks, matrices, benchmarks, profiling, determinism, SmartMatchmaking regression, native-proof revalidation, release-gate evaluation, full manifest verification or delivery archive generation.
 

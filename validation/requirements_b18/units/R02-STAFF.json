@@ -1,0 +1,354 @@
+{
+  "unit_id": "R02-STAFF",
+  "canonical_class": "PRODUCTION",
+  "canonical_priority": "P2",
+  "batch_id": "DEV_28",
+  "original_requirement_ids": [
+    3,
+    4,
+    7,
+    8,
+    23,
+    24,
+    26,
+    27,
+    44,
+    47,
+    50
+  ],
+  "dependencies_original_union": [
+    "C01-HOLD",
+    "C02-CONTEXT",
+    "R01-NATIVE-RECEIPT",
+    "S03-BUDGET"
+  ],
+  "depends_on_batches": [
+    "DEV_01",
+    "DEV_02",
+    "DEV_17",
+    "DEV_21"
+  ],
+  "internal_dependency_members": [],
+  "external_evidence_dependencies": [],
+  "binding_resolution_notes": [
+    "Original review classification superseded by later confirmed implementation-ready extensions; preserve working specialist behavior and unresolved boundaries."
+  ],
+  "implementation_checklist_deduplicated": [
+    "Retain implemented four-Staff adaptive charge, primary recovery and manual/defense handoff. No new source-proven production defect in this audit; no broad charge rewrite.",
+    "Existing controller tick and plan_native28 only; no new scheduler.",
+    "In SmartFireCycle.native_state/describe separate immediate primary with charge_template used solely for Peril from actual charge action, charged release action and native channel. Preserve native current graph and current charged projectile/explosion distinction. Inferno immediate primary is one native gas burst, not charge input.",
+    "In native_plan28 1211-1216 and 1263-1307 use the already calculated attainable legal minimum (and current measured fraction) as candidate when meaningful and below current sample .35. Bound options with existing plan_native28 772-877 (currently compares first three); if necessary replace redundant middle sample or explicitly share optional budget, do not append an unreachable fourth candidate. No universal new fraction.",
+    "Change tick lower-goal eligibility at 2105 to same legal/native forecast floor, not hardcoded .35, only when current legal timing, committed goal and native cost/effect forecast allow. Preserve can_finish_now and actual min hold.",
+    "P1 Voidblast: use actual live marker and current valid geometry, preserve position-finder gate. P2 Inferno: evaluate lower charge only if native sustained window and per-pulse Peril/ramp/actual effect justify it. P3 Electrokinetic: native .6 stop/one-jump model, below .35 only if actual native time/scale allows. P4 Voidstrike: preserve correctly defaulted missing chain_time (zero), native projectile fire delay and current safety/tactical minimum.",
+    "Keep cost guard and native quelling/manual charge recovery unchanged. R01-NATIVE-RECEIPT consumes typed release/payment/effect; no start-ACK treated as attack landed.",
+    "SmartStaffPolicy.plan_native28 sees bounded legal candidate set, SmartStaffController.tick preserves exact current owner and release gate, _weapon_aim_profile and _staff_damage_forecast28 use current native mode; existing specialized fixture adapter exercises actual options."
+  ],
+  "defining_contract": {
+    "source": "SMARTTIDE_B18_FINAL_IMPLEMENTATION_WORK_QUEUE.json",
+    "contract": {
+      "unit_id": "R02-STAFF",
+      "priority": "P2",
+      "change_class": "review",
+      "disposition": "REVIEWED_NO_CHANGE",
+      "original_requirement_ids": [
+        23,
+        24,
+        26,
+        27
+      ],
+      "latest_source_precheck": "Read actual latest committed/pushed and uncommitted source, AGENTS.md, CURRENT_SCOPE_143.json and WORK_STATE.md; inspect these exact functions and retain any newer equivalent fix. Do not reset to 0412-02. If resolved, record evidence and skip redundant edit.",
+      "defect": "No new definite missing adaptive route established. Native option planner, charge fraction, Peril and primary recovery are present; fallback reconciliation remains conditional rather than a blanket rewrite.",
+      "production_or_acceptance_files": [
+        {
+          "path": "install/mods/SmartAiming/scripts/mods/SmartAiming/SmartStaffController.lua",
+          "functions_and_lines": "tick:1214-1300,1321-1349,1423+,2177-2220; reset_runtime:2438-2450"
+        },
+        {
+          "path": "install/mods/SmartAiming/scripts/mods/SmartAiming/SmartStaffPolicy.lua",
+          "functions_and_lines": "can_finish_now:543-545; native forecast:597-672; plan_native28:772-851"
+        }
+      ],
+      "native_references": [
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/force_staffs/forcestaff_p1_m1.lua",
+          "functions_and_lines": "native area/charge graph"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/force_staffs/forcestaff_p2_m1.lua",
+          "functions_and_lines": "native flame stream graph"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/force_staffs/forcestaff_p3_m1.lua",
+          "functions_and_lines": "native chain-lightning graph"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/force_staffs/forcestaff_p4_m1.lua",
+          "functions_and_lines": "native charged projectile graph"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/extension_systems/weapon/actions/action_charge.lua",
+          "functions_and_lines": "native charge timing"
+        }
+      ],
+      "existing_state": "Current native fraction, minimum, remaining charge, action-specific samples, Peril, primary and alternate native option; controller owner and recovery.",
+      "required_changes": [
+        "Retain implemented four-Staff adaptive charge, primary recovery and manual/defense handoff. No new source-proven production defect in this audit; no broad charge rewrite."
+      ],
+      "caller_changes": "Existing controller tick and plan_native28 only; no new scheduler.",
+      "state_transition_invariants": [
+        "No speculative release, valid Peril admission, exact current action."
+      ],
+      "expected_behavior": "Review and skip if no source-proven omission remains; any actual fix is exact variant-specific and documented.",
+      "existing_behavior_to_preserve": "Current adaptive Staff implementation and four override fixture corrections.",
+      "regression_risks": "Unnecessary reimplementation or universal threshold; confusion between no receipt and native refusal.",
+      "development_completion_criteria": "Review and skip if no source-proven omission remains; any actual fix is exact variant-specific and documented.",
+      "future_independent_acceptance": "Four Staffs, native primary/partial/full/stream options, safe Peril, geometry, manual and defensive ownership, charge cancellation and terminal.",
+      "depends_on": [
+        "C02-CONTEXT"
+      ],
+      "executable_validation_authorized": false,
+      "order": 28,
+      "previous_disposition": "REVIEW_ONLY_NO_NEW_DEFECT_ESTABLISHED"
+    }
+  },
+  "additive_contracts": [
+    {
+      "source": "BATCH_RANGED_02_IMPLEMENTATION_UNITS.json",
+      "contract": {
+        "unit_id": "R02-STAFF",
+        "operation": "EXTEND_EXISTING",
+        "priority": "P2",
+        "change_class": "PRODUCTION",
+        "disposition": "CONFIRMED_PRODUCTION_CHANGE_REQUIRED",
+        "original_requirement_ids": [
+          3,
+          4,
+          7,
+          8,
+          23,
+          24,
+          26,
+          27,
+          44,
+          47,
+          50
+        ],
+        "assigned_identities": [
+          "forcestaff_p1_m1",
+          "forcestaff_p2_m1",
+          "forcestaff_p3_m1",
+          "forcestaff_p4_m1"
+        ],
+        "latest_source_precheck": "Read latest branch, working tree and exact named functions; retain newer fixes. 0412-02 is evidence, not a reset target. Apply only still-missing delta. No candidate execution.",
+        "defect": "The existing four native adaptive planners are real. SmartFireCycle.describe/native_state use charge_template as a charge-family signal, misclassifying immediate Inferno primary (and obscuring projectile/explosion/channel distinction). SmartStaffController.native_plan28 computes legal minimum then samples .35/.65/1 only; tick lower-goal .35 blocks some lower legal candidates. This is a narrow source omission, not absence of adaptive Staff support.",
+        "production_or_acceptance_files": [
+          {
+            "path": "install/mods/SmartAiming/scripts/mods/SmartAiming/SmartFireCycle.lua",
+            "functions_and_lines": "native_state 126-154; resolve 156-264; active_configuration146 296-307; configuration_identity29 314-332; describe 333-375; live_description 452-581; resources 585-648; install 903-912"
+          },
+          {
+            "path": "install/mods/SmartAiming/scripts/mods/SmartAiming/SmartStaffController.lua",
+            "functions_and_lines": "native_plan28 1107-1315; manual_charge_handoff 1321-1361; tick 1423-2437; primary root acknowledgment 1467-1522; lower goal 2105; marker read 1038-1106"
+          },
+          {
+            "path": "install/mods/SmartAiming/scripts/mods/SmartAiming/SmartStaffPolicy.lua",
+            "functions_and_lines": "can_finish_now 543-545; runtime_budget 602-672; resource_admission 690-709; native_chain_time30 760-771; plan_native28 772-877"
+          },
+          {
+            "path": "install/mods/SmartAiming/scripts/mods/SmartAiming/SmartAoEValue.lua",
+            "functions_and_lines": "staff_secondary_geometry 98-126; profile 127-151"
+          },
+          {
+            "path": "install/mods/SmartAiming/scripts/mods/SmartAiming/SmartAimingDamageAndWeakspots.lua",
+            "functions_and_lines": "_estimate_noncrit_damage 242-371; _staff_effect_forecast28 376-424; _staff_damage_forecast28 428-469"
+          }
+        ],
+        "native_contract_references": [
+          {
+            "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/force_staffs/forcestaff_p1_m1.lua",
+            "lines": "1-end",
+            "contract": "Exact checkpoint template; individual action ranges and semantic analysis in this record."
+          },
+          {
+            "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/force_staffs/forcestaff_p2_m1.lua",
+            "lines": "1-end",
+            "contract": "Exact checkpoint template; individual action ranges and semantic analysis in this record."
+          },
+          {
+            "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/force_staffs/forcestaff_p3_m1.lua",
+            "lines": "1-end",
+            "contract": "Exact checkpoint template; individual action ranges and semantic analysis in this record."
+          },
+          {
+            "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/force_staffs/forcestaff_p4_m1.lua",
+            "lines": "1-end",
+            "contract": "Exact checkpoint template; individual action ranges and semantic analysis in this record."
+          },
+          {
+            "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_handling_templates/weapon_charge_templates.lua",
+            "lines": "155-268",
+            "contract": "Four distinct warp cost and charge ranges; actual buff-adjusted native duration and attack-specific cost are required."
+          },
+          {
+            "path": "native_source/Darktide-Source-Code-1.13.4/scripts/extension_systems/weapon/actions/action_spawn_projectile.lua",
+            "lines": "165-315,441-492+",
+            "contract": "Native projectile dispatch and payment; native authoritative projectile/hit is distinct from a local action ACK."
+          },
+          {
+            "path": "native_source/Darktide-Source-Code-1.13.4/scripts/extension_systems/weapon/actions/action_trigger_explosion.lua",
+            "lines": "21-58",
+            "contract": "ActionExplosion.start pays and clears charge, server _explode uses live position, finish clears position; no invented local damage receipt."
+          },
+          {
+            "path": "native_source/Darktide-Source-Code-1.13.4/scripts/extension_systems/weapon/actions/action_chain_lightning.lua",
+            "lines": "103-132,203-259,320-348,390-431,494-538",
+            "contract": "Native chain root and stop/finish; damage resolved on authoritative path, not one bullet per frame."
+          },
+          {
+            "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/projectile/flamer_gas_templates.lua",
+            "lines": "6-35",
+            "contract": "Burst and auto gas templates; registered gas effects, size and burn contract."
+          },
+          {
+            "path": "native_source/Darktide-Source-Code-1.13.4/scripts/extension_systems/weapon/actions/action_flamer_gas_burst.lua",
+            "lines": "43-123,219-328,331+",
+            "contract": "Immediate burst emission, cone contacts and damage; native charge template may represent warp payment only."
+          },
+          {
+            "path": "native_source/Darktide-Source-Code-1.13.4/scripts/extension_systems/weapon/actions/action_flamer_gas.lua",
+            "lines": "51-119,119-248,272-394,396-449",
+            "contract": "Sustained gas pulse and separate damage update, ramps, contact threshold and server effect; no hit per ammo inference."
+          }
+        ],
+        "existing_state": [
+          "native_plan28 native duration/chain/hold floor, actual measured fraction and committed goal, native damage and resource forecast, policy plan_native28 bounded options, live marker and stream/channel model."
+        ],
+        "required_changes": [
+          "In SmartFireCycle.native_state/describe separate immediate primary with charge_template used solely for Peril from actual charge action, charged release action and native channel. Preserve native current graph and current charged projectile/explosion distinction. Inferno immediate primary is one native gas burst, not charge input.",
+          "In native_plan28 1211-1216 and 1263-1307 use the already calculated attainable legal minimum (and current measured fraction) as candidate when meaningful and below current sample .35. Bound options with existing plan_native28 772-877 (currently compares first three); if necessary replace redundant middle sample or explicitly share optional budget, do not append an unreachable fourth candidate. No universal new fraction.",
+          "Change tick lower-goal eligibility at 2105 to same legal/native forecast floor, not hardcoded .35, only when current legal timing, committed goal and native cost/effect forecast allow. Preserve can_finish_now and actual min hold.",
+          "P1 Voidblast: use actual live marker and current valid geometry, preserve position-finder gate. P2 Inferno: evaluate lower charge only if native sustained window and per-pulse Peril/ramp/actual effect justify it. P3 Electrokinetic: native .6 stop/one-jump model, below .35 only if actual native time/scale allows. P4 Voidstrike: preserve correctly defaulted missing chain_time (zero), native projectile fire delay and current safety/tactical minimum.",
+          "Keep cost guard and native quelling/manual charge recovery unchanged. R01-NATIVE-RECEIPT consumes typed release/payment/effect; no start-ACK treated as attack landed."
+        ],
+        "caller_changes": [
+          "SmartStaffPolicy.plan_native28 sees bounded legal candidate set, SmartStaffController.tick preserves exact current owner and release gate, _weapon_aim_profile and _staff_damage_forecast28 use current native mode; existing specialized fixture adapter exercises actual options."
+        ],
+        "state_transition_invariants": [
+          "No weakening native Peril safety, no fixed global charge threshold, no fabricated marker or effect. Native min hold, current observed fraction and current owner always win over forecast.",
+          "No starvation of safety/manual/critical work from optional extra option; after release actual terminal not assumed from decision."
+        ],
+        "expected_behavior": [
+          "Each of four marks retains its correct native specialist path. Immediate mode and charged release accurately distinguished. Legal useful lower candidate considered within budget and exact safe current native conditions."
+        ],
+        "existing_behavior_to_preserve": [
+          "All existing adaptive/primary/secondary comparison, native cost/buff modifiers, manual charge handoff, vent/recovery, actual native marker, native Inferno stack and chain jump models."
+        ],
+        "regression_risks": [
+          "Replacing the working planner, universal low threshold, too-short Inferno channel, stale position-finder, treating channel as auto bullets, introducing fourth ignored option."
+        ],
+        "development_completion_criteria": [
+          "Each of four marks retains its correct native specialist path. Immediate mode and charged release accurately distinguished. Legal useful lower candidate considered within budget and exact safe current native conditions."
+        ],
+        "future_independent_acceptance": [
+          "Later current tests for low/full/primary choices, Inferno burst vs stream, Voidblast missing/live marker and explosion, Electrokinetic actual channel and stop, Voidstrike legal early release with live cost. Manual/defense/equipment/Peril recovery and no false effect."
+        ],
+        "depends_on": [
+          "C02-CONTEXT",
+          "R01-NATIVE-RECEIPT",
+          "C01-HOLD",
+          "S03-BUDGET"
+        ],
+        "preserve_parent_unit": true,
+        "executable_validation_authorized": false,
+        "remaining_source_investigation": [],
+        "existing_unit_id": "R02-STAFF",
+        "additional_identities": [
+          "forcestaff_p1_m1",
+          "forcestaff_p2_m1",
+          "forcestaff_p3_m1",
+          "forcestaff_p4_m1"
+        ],
+        "precise_delta": [
+          "In SmartFireCycle.native_state/describe separate immediate primary with charge_template used solely for Peril from actual charge action, charged release action and native channel. Preserve native current graph and current charged projectile/explosion distinction. Inferno immediate primary is one native gas burst, not charge input.",
+          "In native_plan28 1211-1216 and 1263-1307 use the already calculated attainable legal minimum (and current measured fraction) as candidate when meaningful and below current sample .35. Bound options with existing plan_native28 772-877 (currently compares first three); if necessary replace redundant middle sample or explicitly share optional budget, do not append an unreachable fourth candidate. No universal new fraction.",
+          "Change tick lower-goal eligibility at 2105 to same legal/native forecast floor, not hardcoded .35, only when current legal timing, committed goal and native cost/effect forecast allow. Preserve can_finish_now and actual min hold.",
+          "P1 Voidblast: use actual live marker and current valid geometry, preserve position-finder gate. P2 Inferno: evaluate lower charge only if native sustained window and per-pulse Peril/ramp/actual effect justify it. P3 Electrokinetic: native .6 stop/one-jump model, below .35 only if actual native time/scale allows. P4 Voidstrike: preserve correctly defaulted missing chain_time (zero), native projectile fire delay and current safety/tactical minimum.",
+          "Keep cost guard and native quelling/manual charge recovery unchanged. R01-NATIVE-RECEIPT consumes typed release/payment/effect; no start-ACK treated as attack landed."
+        ],
+        "native_references": [
+          {
+            "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/force_staffs/forcestaff_p1_m1.lua",
+            "lines": "1-end",
+            "contract": "Exact checkpoint template; individual action ranges and semantic analysis in this record."
+          },
+          {
+            "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/force_staffs/forcestaff_p2_m1.lua",
+            "lines": "1-end",
+            "contract": "Exact checkpoint template; individual action ranges and semantic analysis in this record."
+          },
+          {
+            "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/force_staffs/forcestaff_p3_m1.lua",
+            "lines": "1-end",
+            "contract": "Exact checkpoint template; individual action ranges and semantic analysis in this record."
+          },
+          {
+            "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/force_staffs/forcestaff_p4_m1.lua",
+            "lines": "1-end",
+            "contract": "Exact checkpoint template; individual action ranges and semantic analysis in this record."
+          },
+          {
+            "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_handling_templates/weapon_charge_templates.lua",
+            "lines": "155-268",
+            "contract": "Four distinct warp cost and charge ranges; actual buff-adjusted native duration and attack-specific cost are required."
+          },
+          {
+            "path": "native_source/Darktide-Source-Code-1.13.4/scripts/extension_systems/weapon/actions/action_spawn_projectile.lua",
+            "lines": "165-315,441-492+",
+            "contract": "Native projectile dispatch and payment; native authoritative projectile/hit is distinct from a local action ACK."
+          },
+          {
+            "path": "native_source/Darktide-Source-Code-1.13.4/scripts/extension_systems/weapon/actions/action_trigger_explosion.lua",
+            "lines": "21-58",
+            "contract": "ActionExplosion.start pays and clears charge, server _explode uses live position, finish clears position; no invented local damage receipt."
+          },
+          {
+            "path": "native_source/Darktide-Source-Code-1.13.4/scripts/extension_systems/weapon/actions/action_chain_lightning.lua",
+            "lines": "103-132,203-259,320-348,390-431,494-538",
+            "contract": "Native chain root and stop/finish; damage resolved on authoritative path, not one bullet per frame."
+          },
+          {
+            "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/projectile/flamer_gas_templates.lua",
+            "lines": "6-35",
+            "contract": "Burst and auto gas templates; registered gas effects, size and burn contract."
+          },
+          {
+            "path": "native_source/Darktide-Source-Code-1.13.4/scripts/extension_systems/weapon/actions/action_flamer_gas_burst.lua",
+            "lines": "43-123,219-328,331+",
+            "contract": "Immediate burst emission, cone contacts and damage; native charge template may represent warp payment only."
+          },
+          {
+            "path": "native_source/Darktide-Source-Code-1.13.4/scripts/extension_systems/weapon/actions/action_flamer_gas.lua",
+            "lines": "51-119,119-248,272-394,396-449",
+            "contract": "Sustained gas pulse and separate damage update, ramps, contact threshold and server effect; no hit per ammo inference."
+          }
+        ],
+        "dependencies_to_preserve_or_add": [
+          "C02-CONTEXT",
+          "R01-NATIVE-RECEIPT",
+          "C01-HOLD",
+          "S03-BUDGET"
+        ],
+        "parent_source": "SMARTTIDE_B18_FINAL_IMPLEMENTATION_WORK_QUEUE.json",
+        "parent_original_requirement_ids": [
+          23,
+          24,
+          26,
+          27
+        ]
+      }
+    }
+  ],
+  "latest_state": "PENDING_LATEST_SOURCE_RECONCILIATION",
+  "validation_status": "NOT_ATTEMPTED",
+  "do_not_execute_validation": true
+}

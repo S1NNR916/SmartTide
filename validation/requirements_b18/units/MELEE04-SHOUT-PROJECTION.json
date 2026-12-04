@@ -1,0 +1,167 @@
+{
+  "unit_id": "MELEE04-SHOUT-PROJECTION",
+  "canonical_class": "PRODUCTION",
+  "canonical_priority": "P2",
+  "batch_id": "DEV_35",
+  "original_requirement_ids": [
+    1,
+    2,
+    5,
+    9,
+    10,
+    12,
+    21,
+    22,
+    23,
+    24,
+    44,
+    47
+  ],
+  "dependencies_original_union": [
+    "C02-CONTEXT",
+    "MELEE01-ORDERED-BRANCH",
+    "MELEE01-SNAPSHOT",
+    "S03-BUDGET"
+  ],
+  "depends_on_batches": [
+    "DEV_01",
+    "DEV_21",
+    "DEV_23",
+    "DEV_24"
+  ],
+  "internal_dependency_members": [],
+  "external_evidence_dependencies": [],
+  "binding_resolution_notes": [],
+  "implementation_checklist_deduplicated": [
+    "Add a narrow weapon_shout branch inside existing projection for exact native action and resolved current shout template. Use range/dot and squared close test from actual ActionWeaponShout._collect_targets, not swept hitbox/cleave/reticle; broadphase stepping and current visible living cohort remain uncertain estimates, never server hit proof. Use native torso and attack_type already implemented; preserve safety visibility vetoes and actual target deduplication. No global cache.",
+    "Use actual shout_at_time and native travel speed range/(shout_time or total_time)*4 for conservative per-target estimated delivery; keep separate action dispatch for spend and action chain clock/block_duration, no generic .3 hit delay. Native per-target dropoff uses target_index for lerp but Attack.execute omits target_index, preserve that actual distinction; if current effective template or geometry is not available, return conservative existing non-exact result rather than fabricated reach/damage.",
+    "Do not project chain-link damage solely from declared chain_damage_settings in shout action; native ActionWeaponShout does not run ActionSweep chain setup. Keep actual supported chain valuation for sweeps and actual native observed effect receipts. Reuse snapshot and ordered branch extensions for charge/spend; do not change Arc activation reserve.",
+    "Engine.project passes action-specific timing/effect through existing api.safe and Engine.choose; measure_target or narrow per-kind branch uses native shout parameters, existing damage helper receives correct target/index/dropoff. Build_plan only provides current scalar context from valid current owner; use existing budget. No new executor."
+  ],
+  "defining_contract": {
+    "source": "BATCH_MELEE_04_IMPLEMENTATION_UNITS.json",
+    "contract": {
+      "unit_id": "MELEE04-SHOUT-PROJECTION",
+      "priority": "P2",
+      "change_class": "PRODUCTION",
+      "disposition": "CONFIRMED_PRODUCTION_CHANGE_REQUIRED",
+      "original_requirement_ids": [
+        1,
+        2,
+        5,
+        9,
+        10,
+        12,
+        21,
+        22,
+        23,
+        24,
+        44,
+        47
+      ],
+      "affected_identities": [
+        "powermaul_p3_m1"
+      ],
+      "dependencies": [
+        "MELEE01-ORDERED-BRANCH",
+        "MELEE01-SNAPSHOT",
+        "S03-BUDGET",
+        "C02-CONTEXT"
+      ],
+      "defect": "Native Arc weapon_shout dispatch/geometry differs from sweep; Engine.project and measure_target use ordinary action reach, trajectory, cleave and generic damage timing despite estimate_action_damage already having correct shout attack_type/torso/index0. Native ActionWeaponShout.start/collect/update and action settings establish actual dispatch .1, cone and distance-travel effect, block and charge semantics. ActionSweep chain-lightning path is not a proof of extra shout links.",
+      "production_or_acceptance_files": [
+        {
+          "path": "install/mods/SmartMelee/scripts/mods/SmartMelee/SmartMeleeWeaponCatalog.lua",
+          "functions_and_lines": "action_reach:114-130; profile_features:307-335"
+        },
+        {
+          "path": "install/mods/SmartMelee/scripts/mods/SmartMelee/SmartMeleeSpecialSemantics.lua",
+          "functions_and_lines": "action_features:128-208; estimate_action_damage:354-424"
+        },
+        {
+          "path": "install/mods/SmartMelee/scripts/mods/SmartMelee/SmartMeleeDecisionEngine.lua",
+          "functions_and_lines": "measure_target:188-303; project:304-398; choose:975-1076"
+        },
+        {
+          "path": "install/mods/SmartMelee/scripts/mods/SmartMelee/SmartMeleeCombatPlanner.lua",
+          "functions_and_lines": "decision_plan:78-220; build_plan:509-756"
+        }
+      ],
+      "native_references": [
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/extension_systems/weapon/special_classes/weapon_special_hit_charges.lua",
+          "functions_and_lines": "fixed_update:27-44; on_sweep_action_finish:57-72; on_weapon_shout_action_finish:73-82; process_hit:83-104; on_exit_damage_window:109-123"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/extension_systems/weapon/actions/action_weapon_shout.lua",
+          "functions_and_lines": "init:15-45; start:46-70; fixed_update:71-97; finish:98-120; _start_shout:121-162; _update_shout:163-199; _collect_targets:200-281"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_handling_templates/weapon_shout_templates.lua",
+          "functions_and_lines": "powermaul_p3_pushfollow:30-41"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/extension_systems/weapon/actions/action_sweep.lua",
+          "functions_and_lines": "chain setup:111-119; actual chain guard:1456+"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/extension_systems/weapon/special_classes/weapon_special_activate_toggle.lua",
+          "functions_and_lines": "fixed_update:29-50; activation/deactivation and sweep callbacks:51-102"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/extension_systems/weapon/actions/action_toggle_weapon_special.lua",
+          "functions_and_lines": "start:18-38; fixed_update:40-52; finish:54-62"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/extension_systems/weapon/actions/action_toggle_weapon_special_with_block.lua",
+          "functions_and_lines": "start / fixed_update / finish:16-46"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/utilities/weapon_special.lua",
+          "functions_and_lines": "update_active:7-27"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/extension_systems/weapon/player_unit_weapon_extension.lua",
+          "functions_and_lines": "set_wielded_weapon_weapon_special_active:1149-1246"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/utilities/action/action_handler.lua",
+          "functions_and_lines": "native special_active_at_start:324-326"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/extension_systems/weapon/actions/action_sweep.lua",
+          "functions_and_lines": "start:258-273; finish:403-430; _exit_damage_window:932-946; snapshot-dependent hit profiles:1318-1344"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/power_mauls/powermaul_p3_m1.lua",
+          "functions_and_lines": "mark-specific native definition and action index in corresponding record"
+        }
+      ],
+      "existing_state": "Existing ctx.weapon_template, native_inputs50, bounded ctx.targets, action_features and native damage cache, special_contact_shout, Arc resource owner and current native graph.",
+      "required_edits": [
+        "Add a narrow weapon_shout branch inside existing projection for exact native action and resolved current shout template. Use range/dot and squared close test from actual ActionWeaponShout._collect_targets, not swept hitbox/cleave/reticle; broadphase stepping and current visible living cohort remain uncertain estimates, never server hit proof. Use native torso and attack_type already implemented; preserve safety visibility vetoes and actual target deduplication. No global cache.",
+        "Use actual shout_at_time and native travel speed range/(shout_time or total_time)*4 for conservative per-target estimated delivery; keep separate action dispatch for spend and action chain clock/block_duration, no generic .3 hit delay. Native per-target dropoff uses target_index for lerp but Attack.execute omits target_index, preserve that actual distinction; if current effective template or geometry is not available, return conservative existing non-exact result rather than fabricated reach/damage.",
+        "Do not project chain-link damage solely from declared chain_damage_settings in shout action; native ActionWeaponShout does not run ActionSweep chain setup. Keep actual supported chain valuation for sweeps and actual native observed effect receipts. Reuse snapshot and ordered branch extensions for charge/spend; do not change Arc activation reserve."
+      ],
+      "caller_changes": [
+        "Engine.project passes action-specific timing/effect through existing api.safe and Engine.choose; measure_target or narrow per-kind branch uses native shout parameters, existing damage helper receives correct target/index/dropoff. Build_plan only provides current scalar context from valid current owner; use existing budget. No new executor."
+      ],
+      "state_transition_invariants": [
+        "One native dispatch, one five-charge debit on actual dispatch even if no target; no pre-dispatch debit, no repeated charge spend; no synthetic hit claim, no chain links inferred; native block/defense and input owner unchanged."
+      ],
+      "development_completion_criteria": [
+        "Existing weapon_shout candidate uses native route geometry and timing with exact current template; ordinary pushfollow comparator remains native ordered; no extra query scheduler or speculative world reference."
+      ],
+      "future_independent_acceptance": [
+        "Native effective range and angle boundary, actual close threshold, empty/occupied and interrupt-before-.1, target-specific travel/dropoff, debit/terminal, exact block and manual handoff; sweep-chain effect separate."
+      ],
+      "latest_source_precheck": "Before editing, compare the cited functions in latest actual smartfamily-143-b18 working tree and commits; retain already-correct newer work. Do not reset to 0412-02. Production edits and acceptance edits separate. No validation execution.",
+      "remaining_source_investigation": [],
+      "executable_validation_authorized": false
+    }
+  },
+  "additive_contracts": [],
+  "latest_state": "PENDING_LATEST_SOURCE_RECONCILIATION",
+  "validation_status": "NOT_ATTEMPTED",
+  "do_not_execute_validation": true
+}

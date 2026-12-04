@@ -1,0 +1,80 @@
+{
+  "required_count": 12,
+  "required": [
+    {
+      "original_region": "defense_key",
+      "candidate_existing_runner_case": "bench_full_update_plan",
+      "status": "REQUIRE_EXACT_REGION_ASSERTION_OR_NEW_REGISTRATION"
+    },
+    {
+      "original_region": "state_key",
+      "candidate_existing_runner_case": "bench_full_update_plan",
+      "status": "REQUIRE_EXACT_REGION_ASSERTION_OR_NEW_REGISTRATION"
+    },
+    {
+      "original_region": "geometry_rebind",
+      "candidate_existing_runner_case": "bench_full_update_plan",
+      "status": "REQUIRE_EXACT_REGION_ASSERTION_OR_NEW_REGISTRATION"
+    },
+    {
+      "original_region": "positive_cache",
+      "candidate_existing_runner_case": "bench_positive_plan_cache",
+      "status": "REQUIRE_EXACT_REGION_ASSERTION_OR_NEW_REGISTRATION"
+    },
+    {
+      "original_region": "negative_cache",
+      "candidate_existing_runner_case": "bench_no_plan_cache",
+      "status": "REQUIRE_EXACT_REGION_ASSERTION_OR_NEW_REGISTRATION"
+    },
+    {
+      "original_region": "existing_commitment",
+      "candidate_existing_runner_case": "bench_existing_commitment",
+      "status": "REQUIRE_EXACT_REGION_ASSERTION_OR_NEW_REGISTRATION"
+    },
+    {
+      "original_region": "guard_active",
+      "candidate_existing_runner_case": "bench_guard_active",
+      "status": "REQUIRE_EXACT_REGION_ASSERTION_OR_NEW_REGISTRATION"
+    },
+    {
+      "original_region": "reservation",
+      "candidate_existing_runner_case": "reservation",
+      "status": "REQUIRE_EXACT_REGION_ASSERTION_OR_NEW_REGISTRATION"
+    },
+    {
+      "original_region": "optional_special_comparison",
+      "candidate_existing_runner_case": "bench_optional_special_comparison",
+      "status": "REQUIRE_EXACT_REGION_ASSERTION_OR_NEW_REGISTRATION"
+    },
+    {
+      "original_region": "full_update_plan",
+      "candidate_existing_runner_case": "bench_full_update_plan",
+      "status": "REQUIRE_EXACT_REGION_ASSERTION_OR_NEW_REGISTRATION"
+    },
+    {
+      "original_region": "full_build_plan",
+      "candidate_existing_runner_case": "bench_full_build_plan",
+      "status": "REQUIRE_EXACT_REGION_ASSERTION_OR_NEW_REGISTRATION"
+    },
+    {
+      "original_region": "fg_input_callback",
+      "candidate_existing_runner_case": "fg_input_callback",
+      "status": "REQUIRE_EXACT_REGION_ASSERTION_OR_NEW_REGISTRATION"
+    }
+  ],
+  "actual_checkpoint_runner_cases": [
+    "bench_full_update_plan",
+    "bench_full_build_plan",
+    "bench_full_special_build_plan",
+    "bench_native_decision_plan",
+    "bench_positive_plan_cache",
+    "bench_no_plan_cache",
+    "bench_optional_special_comparison",
+    "bench_existing_commitment",
+    "bench_guard_active",
+    "bench_guard_terminal",
+    "reservation",
+    "fg_input_callback"
+  ],
+  "rule": "Candidate mapping is a proposed source-backed starting point, not verified region proof. Require exact region identity, actual measured work and receipt. Preserve other existing runs separately."
+}

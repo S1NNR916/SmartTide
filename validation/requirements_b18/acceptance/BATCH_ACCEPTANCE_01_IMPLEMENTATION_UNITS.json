@@ -1,0 +1,456 @@
+{
+  "batch": "ACCEPTANCE_01",
+  "mode": "STATIC_ONLY",
+  "new_units": [
+    {
+      "unit_id": "A06-RECEIPTS",
+      "title": "Authenticated exact execution receipts, resumption and determinism",
+      "priority": "P0-ACCEPTANCE",
+      "change_class": "validation",
+      "disposition": "ACCEPTANCE_INFRASTRUCTURE_CHANGE_REQUIRED",
+      "original_requirement_ids": [
+        42,
+        49,
+        50
+      ],
+      "depends_on": [],
+      "production_or_acceptance_files": [
+        "validation/current_acceptance18.py:85-120,125-196,198-214,299-315,354-373,394-414",
+        "validation/harness/direct.py:41-98",
+        "validation/harness/paired_b18.py:29-36"
+      ],
+      "defect": "Stored status/detail can be trusted after byte hashes without reparsing exact raw evidence; incomplete reference/ambiguous invocation can affect determinism.",
+      "required_changes": [
+        "Implement shared exact expected invocation manifest and durable atomic per-case result using existing helpers. Identity includes archive/source/raw install/harness/native/runner/toolchain/version/config/seed/env/args/run epoch/suite/scenario. Preserve raw receipts and prior attempts.",
+        "Reparse exact unique raw markers in verified_direct, verify_case_row, benchmark_rows and verified_stage. Reject duplicate/unknown marker, mismatched key, exit/timeout contradiction and stale identity. Use existing direct parser, not a second inconsistent parser. Retain the current complete-checkpoint fix.",
+        "When reusing direct evidence in ranged scope preserve original occurrence ID; never mint a second occurrence. Resume only unfinished exact current invocations. Report-only does not execute.",
+        "Freeze seven original determinism variants via existing planner, exact args/env/order/seed, complete isolated reference and completion/exit/750-frame/48-transition evidence where required; compare normalized exact ledgers only after both complete."
+      ],
+      "caller_changes": [
+        "Integrate with the existing current_acceptance18.py and existing actual helper/fixture owners; do not add a competing runner."
+      ],
+      "state_transition_invariants": [
+        "No executable validation during development. Existing correct source, identities, native semantics and original inventories preserved. No fabricated PASS."
+      ],
+      "development_completion_criteria": [
+        "Shared schema and parser cover direct, ranged, supplemental, benchmark and profile evidence; atomic result, exact invocation and terminal checks exist. Current reports cannot promote partial logs or forged stored status."
+      ],
+      "future_independent_acceptance": [
+        "External negative cases: missing receipt, truncated log, duplicate marker, mismatched scenario, stale candidate/harness/toolchain, wrong args/env, timeout/exit mismatch, incomplete isolated reference, evidence copy, genuine functional FAIL preserved. Seven complete exact variants."
+      ],
+      "executable_validation_authorized": false
+    },
+    {
+      "unit_id": "A07-SMM",
+      "title": "Exact SMM and replay evidence",
+      "priority": "P4",
+      "change_class": "validation",
+      "disposition": "ACCEPTANCE_INFRASTRUCTURE_CHANGE_REQUIRED",
+      "original_requirement_ids": [
+        32,
+        33,
+        34,
+        35,
+        36,
+        37,
+        50
+      ],
+      "depends_on": [
+        "A06-RECEIPTS"
+      ],
+      "production_or_acceptance_files": [
+        "validation/current_acceptance18.py:378-391,564",
+        "validation/harness/test_smm143.lua:64-69,204-258,418-429",
+        "validation/SMM_STAGE_TEST_SUMMARY_143.csv"
+      ],
+      "defect": "SMM marker aggregation can accept duplicate keys; historical fixture expectation changes require exact versioned source reconciliation.",
+      "required_changes": [
+        "Require exact unique 81 original SMM IDs, including exact 40 replay subset; verify actual marker, scenario identity, invocation, raw trace and exit. Reject duplicate/extra/malformed/missing evidence.",
+        "Use historical_evidence/HISTORICAL_FAILURES.json for exact ten failures. Preserve current native group reset fixture and versioned overlap/ordinal handling when correct. Reconcile only actual latest source gaps. Never rewrite historical raw traces or invent route. Preserve ?/? when unknown."
+      ],
+      "caller_changes": [
+        "Integrate with the existing current_acceptance18.py and existing actual helper/fixture owners; do not add a competing runner."
+      ],
+      "state_transition_invariants": [
+        "No executable validation during development. Existing correct source, identities, native semantics and original inventories preserved. No fabricated PASS."
+      ],
+      "development_completion_criteria": [
+        "81/40 exact identity accounting and native reset/unknown route expectations retained; every historical failure linked to a current source obligation, not a claimed rerun."
+      ],
+      "future_independent_acceptance": [
+        "81 actual current cases, 40 replays; duplicate/unknown marker negative, native reset, reconnect, overlap, unknown route, genuine external route witness."
+      ],
+      "executable_validation_authorized": false
+    },
+    {
+      "unit_id": "A08-PERF",
+      "title": "Exact measured work and profiler-region obligations",
+      "priority": "P4",
+      "change_class": "validation",
+      "disposition": "ACCEPTANCE_INFRASTRUCTURE_CHANGE_REQUIRED",
+      "original_requirement_ids": [
+        46,
+        47,
+        50
+      ],
+      "depends_on": [
+        "A06-RECEIPTS",
+        "A04-JIT",
+        "S03-BUDGET"
+      ],
+      "production_or_acceptance_files": [
+        "validation/current_acceptance18.py:337-339,416-444,508-520,564-603",
+        "validation/harness/benchmark_scopes143.lua:1-25,68,88,103,115",
+        "validation/harness/run_hot_path_profile143.py:11-73",
+        "validation/harness/profile_hot_paths143.lua:3-25,35-70",
+        "validation/harness/benchmark_inventory143.json"
+      ],
+      "defect": "Count-only aggregation and mismatched profiler run names do not prove all required actual work or exact 12 named profiling obligations.",
+      "required_changes": [
+        "Use original 34 categories x five current rounds and four equal-work cases x five. Verify each unique exact category/round/config and actual fixture work counters, raw parsed timing, max_call_ms/over3_ms; reject zero/missing work and duplicated rows. Do not equate simulated clock with measured CPU/wall time.",
+        "Use PROFILE_OBLIGATIONS.json to require distinct named region evidence for all 12 obligations. Proposed candidate case mapping is not proof; register exact missing regions in existing profiler where necessary. Keep additional existing runs supplemental.",
+        "Require actual external JIT and complete applicable current prerequisite evidence for final performance acceptance; missing tools do not block development. Preserve real equal-work comparison, mandatory protection/settlement, one shared 3 ms budget, memory retention and live-owner boundary."
+      ],
+      "caller_changes": [
+        "Integrate with the existing current_acceptance18.py and existing actual helper/fixture owners; do not add a competing runner."
+      ],
+      "state_transition_invariants": [
+        "No executable validation during development. Existing correct source, identities, native semantics and original inventories preserved. No fabricated PASS."
+      ],
+      "development_completion_criteria": [
+        "Exact required plan and parsed actual measurement schema, region-level assertions and prerequisite handling implemented; all original denominators retained."
+      ],
+      "future_independent_acceptance": [
+        "170 unique valid direct measurements, 20 equal-work, 12 named regions, actual shared-work/tail/over-budget measures; extended native/live heap evidence. No historical baseline."
+      ],
+      "executable_validation_authorized": false
+    },
+    {
+      "unit_id": "A09-REPORT-WITNESSES",
+      "title": "Honest current gate and authenticated native/live obligations",
+      "priority": "P4",
+      "change_class": "validation",
+      "disposition": "ACCEPTANCE_INFRASTRUCTURE_CHANGE_REQUIRED",
+      "original_requirement_ids": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18,
+        19,
+        20,
+        21,
+        22,
+        23,
+        24,
+        25,
+        26,
+        27,
+        28,
+        29,
+        30,
+        31,
+        32,
+        33,
+        34,
+        35,
+        36,
+        37,
+        38,
+        39,
+        40,
+        41,
+        42,
+        43,
+        44,
+        45,
+        46,
+        47,
+        48,
+        49,
+        50
+      ],
+      "depends_on": [
+        "A06-RECEIPTS",
+        "A02-FIRE",
+        "A03-FG",
+        "A04-JIT",
+        "A05-MATRIX",
+        "A07-SMM",
+        "A08-PERF",
+        "MELEE01-ACCEPTANCE",
+        "MELEE02-ACCEPTANCE",
+        "MELEE03-ACCEPTANCE",
+        "MELEE04-ACCEPTANCE"
+      ],
+      "production_or_acceptance_files": [
+        "validation/current_acceptance18.py:446-612",
+        "validation/harness/final_acceptance18.py:11-32,86-98,105-145",
+        "validation/RELEASE_GATE_143.csv",
+        "validation/CURRENT_SCOPE_143.json"
+      ],
+      "defect": "Generic/partial subsets and PARTIAL-only completion test can misstate acceptance; native provenance, live receipts and source completion are separate.",
+      "required_changes": [
+        "Preserve original 19 required gates, three optional definitions, original statuses/provenance; evaluate current independent evidence and historical comparison separately. Use GATE_CASE_INDEX.json and complete coverage ledger, include new required cases. All current registered required cases, not only pending canonical/FG subset, must be accounted. Preserve three comparison-only NOT_EVALUATED_NO_BASELINE; independent current determinism and benchmarks distinct.",
+        "Validate exact 50 requirements, 199 inventory rows, all unit/extension states, explicit deferred penances and external evidence. Report known-work completion, original implementation closure, offline acceptance, native/live/heap, package and release separately. Never let deferred or blocked become complete.",
+        "Verify exact 219 witness obligations with group, candidate/source/harness/native engine/session, actual raw evidence and required fact/independent reviewer disposition. A hash or self-reported status alone is not semantic proof. Preserve unknown attribution, controlled vs native separation and no real live run in Codex.",
+        "Use status semantics and current-only exit rules in ACCEPTANCE_REQUIREMENTS.md; report-only never executes. Do not require B17 or Git. No release without user approval."
+      ],
+      "caller_changes": [
+        "Integrate with the existing current_acceptance18.py and existing actual helper/fixture owners; do not add a competing runner."
+      ],
+      "state_transition_invariants": [
+        "No executable validation during development. Existing correct source, identities, native semantics and original inventories preserved. No fabricated PASS."
+      ],
+      "development_completion_criteria": [
+        "Exact denominator and key-set aggregation; missing required proof never PASS; readiness distinctions and non-success incomplete/failed exit status."
+      ],
+      "future_independent_acceptance": [
+        "External negative cases for stale/missing/duplicate/mismatched receipts, partial inventories, unsupported absence, deferred implementation and no JIT. Current complete controlled candidate can be ready for user/native acceptance, not released."
+      ],
+      "executable_validation_authorized": false
+    },
+    {
+      "unit_id": "A10-FIXTURE-RECONCILE",
+      "title": "Historical failure source reconciliation without rerun",
+      "priority": "P0-ACCEPTANCE",
+      "change_class": "validation",
+      "disposition": "ACCEPTANCE_INFRASTRUCTURE_CHANGE_REQUIRED",
+      "original_requirement_ids": [
+        21,
+        24,
+        26,
+        27,
+        42,
+        49,
+        50
+      ],
+      "depends_on": [
+        "A06-RECEIPTS",
+        "C01-HOLD",
+        "C02-CONTEXT",
+        "R01-NATIVE-RECEIPT",
+        "R02-STAFF"
+      ],
+      "production_or_acceptance_files": [
+        "validation/harness/test_fg16.lua:237-247,365-367",
+        "validation/harness/staff_equipment18.lua:89-97",
+        "validation/harness/test141.lua:991",
+        "validation/harness/test143.lua:3288",
+        "validation/harness/test_production143.lua",
+        "validation/harness/camera_generation18.lua"
+      ],
+      "defect": "14 historical fixture errors have source corrections in 0412-02; eight functional assertion failures still require exact current source disposition and external verification.",
+      "required_changes": [
+        "Read exact 22 historical failure entries, keep real fixture dependencies already present, preserve actual production assertion and corrected Staff acyclic/shallow snapshot. Inspect latest source before changes; no dummy PASS.",
+        "For eight historical assertion failures use actual current production/native ownership path and existing corrected shared units, reconcile fixture if wrong only with source proof. Do not fix by merely weakening expectations. Record each historical identity and source disposition (resolved in source/remaining change/insufficient evidence), never claim rerun."
+      ],
+      "caller_changes": [
+        "Integrate with the existing current_acceptance18.py and existing actual helper/fixture owners; do not add a competing runner."
+      ],
+      "state_transition_invariants": [
+        "No executable validation during development. Existing correct source, identities, native semantics and original inventories preserved. No fabricated PASS."
+      ],
+      "development_completion_criteria": [
+        "All 22 historical IDs accounted; existing corrections preserved; actual remaining fixture changes made; no false runtime claim."
+      ],
+      "future_independent_acceptance": [
+        "Independent current exact scenarios for all historical failure IDs and relevant new negative cases."
+      ],
+      "executable_validation_authorized": false
+    }
+  ],
+  "extensions": [
+    {
+      "extends_unit_id": "A02-FIRE",
+      "change_class": "validation",
+      "original_requirement_ids": [
+        3,
+        7,
+        8,
+        31,
+        50
+      ],
+      "additional_dependencies": [
+        "A06-RECEIPTS",
+        "R01-NATIVE-RECEIPT"
+      ],
+      "production_or_acceptance_files": [
+        "validation/current_acceptance18.py:471-491",
+        "validation/NATIVE_FIRE_MODE_MATRIX_143.csv",
+        "validation/harness/test_native_ranged143.lua"
+      ],
+      "required_changes": [
+        "Preserve all 2286 historical ordinals, 804 original key groups; parse all intended distinct current marker occurrences with exact authenticated current selected config/action/suite/generation and terminal; per group consume each occurrence once; copied direct receipt is same occurrence. Changed config needs exact source-supported crosswalk. Keep historical marker role separate, no generic repeated receipt or fake native stat."
+      ],
+      "development_completion_criteria": [
+        "Every original ordinal accounted with distinct verified current proof or explicit missing/blocked."
+      ],
+      "future_independent_acceptance": [
+        "External duplicate, partial, wrong-config, repeated marker, copied direct receipt, actual native stat separate."
+      ],
+      "executable_validation_authorized": false
+    },
+    {
+      "extends_unit_id": "A05-MATRIX",
+      "change_class": "validation",
+      "original_requirement_ids": [
+        1,
+        3,
+        7,
+        8,
+        9,
+        10,
+        14,
+        24,
+        26,
+        27,
+        50
+      ],
+      "additional_dependencies": [
+        "A06-RECEIPTS"
+      ],
+      "production_or_acceptance_files": [
+        "validation/current_acceptance18.py:446-470",
+        "validation/harness/ranged_scope18.py:125-132",
+        "validation/harness/release_gate143.py:210-250,269-607",
+        "validation/CURRENT_MATRIX_CASES_143.csv"
+      ],
+      "required_changes": [
+        "Use exact coverage ledger fields and all prior unit mappings; direct generic PASS never bypasses specialized ADS/special proof. Per-field explicit assertion receipts, distinct domain+ordinal+template+field+case+config. Preserve actual existing fixture coverage and add exact missing registration/assertion.",
+        "278 originally absence-tagged rows are proof obligations, not authenticated absence; 110 unmapped untagged ranged fields retained. Reuse existing native graph verifier with independent pinned native manifest and source identity, no Git; require actual generated/inherited graph absence evidence. Needle M3 and UI alias unavailable not absence."
+      ],
+      "development_completion_criteria": [
+        "All 3406 exact fields, each proof/missing status and applicable evidence boundary; independent proof ingestion, no raw N/A PASS."
+      ],
+      "future_independent_acceptance": [
+        "External field-specific proof, wrong/missing ADS or selected special, rejected fake absence, distinct field receipts."
+      ],
+      "executable_validation_authorized": false
+    },
+    {
+      "extends_unit_id": "A03-FG",
+      "change_class": "validation",
+      "original_requirement_ids": [
+        14,
+        19,
+        20,
+        29,
+        30,
+        50
+      ],
+      "additional_dependencies": [
+        "A06-RECEIPTS"
+      ],
+      "production_or_acceptance_files": [
+        "validation/current_acceptance18.py:493-506",
+        "validation/harness/direct.py:41-72",
+        "validation/harness/test_fg16.lua",
+        "validation/FG_LIFECYCLE_143.csv"
+      ],
+      "required_changes": [
+        "Register exact missing 54 historical routes (2 already registered); preserve all 56, six active delegated, one inactive, four separate input contracts. Use route-specific admission/effect/payment/terminal/cancel and ownership receipts from batch units, controlled vs actual server effect evidence separate. Correct base/dome-only shield penance eligibility without changing improved-wall activation."
+      ],
+      "development_completion_criteria": [
+        "Every original identity has exact case/phase proof obligations and registration or explicit external/absence boundary; no collapse of delegated/contract rows into 56."
+      ],
+      "future_independent_acceptance": [
+        "Exact current F/G controlled paths, live native/server effect and stat proof separately."
+      ],
+      "executable_validation_authorized": false
+    },
+    {
+      "extends_unit_id": "A01-IDENTITY",
+      "change_class": "validation",
+      "original_requirement_ids": [
+        50
+      ],
+      "additional_dependencies": [
+        "A09-REPORT-WITNESSES",
+        "A10-FIXTURE-RECONCILE"
+      ],
+      "production_or_acceptance_files": [
+        "validation/package_current18.py:23-114",
+        "validation/current_acceptance18.py:48-80,198-250"
+      ],
+      "required_changes": [
+        "Use PINNED_COMPONENTS.json exact SimpleAssets 40 original hashes and IO checkpoint hashes; compare complete actual local install including inactive folders, DLL and load order. Retain licensed bytes only in authorized private delivery.",
+        "Refresh current final tracked identity/manifests, canonical marker, harness and native identities without self-reference, exact actual checkout and immutable archive receipt; no code execution or dependency tool installs. Ensure all data used in acceptance fingerprinted; new docs themselves not runtime proof. Complete ZIP even with declared JIT/live/deferred boundaries; readiness distinct from release."
+      ],
+      "development_completion_criteria": [
+        "Complete current private package inventory/CRC/hash, exact source and current metadata, no stale/missing/extra hashes, all acceptance sources and state included."
+      ],
+      "future_independent_acceptance": [
+        "Independent package and actual external acceptance later."
+      ],
+      "executable_validation_authorized": false
+    },
+    {
+      "extends_unit_id": "A04-JIT",
+      "change_class": "validation",
+      "original_requirement_ids": [
+        42,
+        43,
+        45,
+        50
+      ],
+      "additional_dependencies": [
+        "A06-RECEIPTS"
+      ],
+      "production_or_acceptance_files": [
+        "validation/current_acceptance18.py:251-339",
+        "validation/harness/final_acceptance18.py:35-83"
+      ],
+      "required_changes": [
+        "Do not execute or install LuaJIT in development; user reports unavailable. Actual external LuaJIT 2.1 full per-file/prototype coverage, project target <=55 upvalues and exit receipt distinct from Lua54. On later authorized external preflight unavailable -> BLOCKED_LUAJIT_UNAVAILABLE; no final dependent PASS. Optional separately authorized provisional Lua54 evidence explicitly nonfinal."
+      ],
+      "development_completion_criteria": [
+        "External runner requires actual JIT proof for required dependent stages; no development or structural ZIP dependency on tool availability."
+      ],
+      "future_independent_acceptance": [
+        "External actual LuaJIT2.1; missing/wrong version, partial coverage, failed compilation and explicit provisional path."
+      ],
+      "executable_validation_authorized": false
+    },
+    {
+      "extends_unit_id": "S04-VALID",
+      "change_class": "validation",
+      "original_requirement_ids": [
+        49,
+        50
+      ],
+      "additional_dependencies": [
+        "A06-RECEIPTS"
+      ],
+      "production_or_acceptance_files": [
+        "validation/validate.py:208-265,268-342",
+        "validation/current_acceptance18.py:10-16,73-80,198-214",
+        "validation/harness/paired_b18.py:29-36"
+      ],
+      "required_changes": [
+        "Preserve historical comparison-only code when still used; current-only entrypoint independent of Git or baseline. Fingerprint actual runner/helpers/consumed specs (including new coverage data if used), exclude mutable logs/status and self-reference. Remove only proven unused code, not meaningful assertions, registrations or historical lineage."
+      ],
+      "development_completion_criteria": [
+        "One current-only runner and exact fingerprint inputs, no competing pipeline, historical denominator preservation."
+      ],
+      "future_independent_acceptance": [
+        "Independent later current-only authorized run, no historical Git or baseline."
+      ],
+      "executable_validation_authorized": false
+    }
+  ],
+  "execution": "NOT_ATTEMPTED"
+}

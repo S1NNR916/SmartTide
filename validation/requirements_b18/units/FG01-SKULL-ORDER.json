@@ -1,0 +1,289 @@
+{
+  "unit_id": "FG01-SKULL-ORDER",
+  "canonical_class": "PRODUCTION",
+  "canonical_priority": "P1",
+  "batch_id": "DEV_15",
+  "original_requirement_ids": [
+    14,
+    17,
+    19,
+    20,
+    29,
+    30,
+    44,
+    45
+  ],
+  "dependencies_original_union": [
+    "C01-HOLD",
+    "C02-CONTEXT",
+    "F04-BASE-SKULL",
+    "F04-DISCHARGE",
+    "F04-DOCTRINE"
+  ],
+  "depends_on_batches": [
+    "DEV_01",
+    "DEV_02",
+    "DEV_03",
+    "DEV_04"
+  ],
+  "internal_dependency_members": [
+    "F04-BASE-SKULL"
+  ],
+  "external_evidence_dependencies": [],
+  "binding_resolution_notes": [
+    "PENANCES_01 closes named FG01 static replacement/late-response omission; client causality can remain UNKNOWN. Runtime not verified.",
+    "Internal cyclic dependency is implemented as a single coupled batch; use batch steps, not recursive unit scheduling."
+  ],
+  "implementation_checklist_deduplicated": [
+    "Extend existing G transaction in SmartPetMedicaeTransactions._auto_heal_tick and SmartPetPurgatorTransactions._auto_flame_tick at press admission; capture current exact owner/skull/mode/ability/pool/template, generation, scalar target or boxed ground and pre-edge debit/expected native free condition. In SmartPetViewAndTagging:138-201,251-315 keep input writer and native cancel, stamp actual owned G edge and release, retire hold immediately but move only scalar receipt to bounded post-release observation. Do not keep stage active or steal camera while waiting.",
+    "Use existing _think current skull state/sample and current native action components to join exact start_order_ability/native action, actual target or ground mode, companion state, paid G/free branch. Preserve existing exact validator and reserve; native no-charge flame still requires native validator nominal charge. On inject terminal use actual native success/refund/qualifying help event; on flame terminal follow native mode/finish but effect/hits separate. In client paths without correlatable native server completion record UNKNOWN and do not claim effect.",
+    "In _process_own_tags:458-492 capture new exact own tag template/id and target under the currently emitted command generation; old ordinary tag, other player, manual replacement cannot satisfy. In _auto_hack_send/_auto_hack_tick:289-410 separate request, exact native tag/state, minigame completion or authenticated native stat and cancellation; no G debit for hack. Native improved shooting tag can consume combat resource, not G; do not require debit for ordinary free tag. Preserve current manual override and other-player reservation.",
+    "Reuse current lifecycle/clock/context retirement in SmartPetConfigAndContext, SmartPetLifecycle, SmartPetPhysicalInput and OrderReliability; invalidate pending receipts on local/skull/ability/mission replacement, manual cancel, death, disable/unload. Do not allow late state or tag to close retired transaction. Dedup per command and native event; no additional input writer or duplicate native damage hook.",
+    "Connect N01 exact predicate only to native eligible objective; never increase unsafe flame pack requirement or let objective block ordinary useful cast. Record actual native stat readback, not command names. Keep confirmed base/discharge/Doctrine/Whistle contracts separate.",
+    "Existing _think and ViewAndTagging hook -> post-release observation in same SmartPet runtime; HoundSkullState native tag owner; current damage/event/stat consumers reused. Do not route through SmartAbilities.",
+    "Extend existing auto-hack pending/force and existing companion feedback with a single bounded serial scoped to player unit, exact companion, current system/session, target unit + registered object/level ID, tag template, baseline tag IDs and actually observed tag ID. Do not retain native object beyond its generation. Snapshot baseline before existing native call; host can synchronously create tag before return. Successful call is REQUESTED only. Existing same-owner tag is OBSERVED_MANUAL_OR_PREEXISTING, not owned auto, unless exact prior automatic serial proves identity. A native same-target reply without request nonce is ambiguous; no success or cancellation ownership from coincidence.",
+    "In _auto_hack_send/_auto_hack_tick require current decoder validity, exact context, current registered tag and companion native state + hacking_unit_id matching target level ID. Do not renew pending from unrelated hacking, forced request or generic target. Keep pending until exact reservation/operation retires, rejected/timeout -> UNKNOWN with bounded per-current-context fence (not a new request); native tag may retry. Reconcile native tag group replacement after creation; separate old and new serials, never clear replacement from old callback. Do not overwrite another live manual/teammate reservation or force new request through current manual suppression.",
+    "request_data_interrogator_hack and prefer_servo_hack_for_data_interrogator must bind exact requester/target/serial; reject invalid target/no clock/no companion, unrelated busy request or retired context, not return true for generic active hack. Return accepted-for-observation only, retain old boolean compatibility and optional serial for new bridge. Release only matching auto reservation/request; validate exact tag ID, tagger and live native cancellation contract. Do not use direct RPC to bypass is_cancelable=false. Native tag removal != hacking stop. Clear matching force/pending individually only after evidence; if not safely cancelable observe and retire as UNKNOWN.",
+    "SmartPetViewAndTagging and CompanionFeedback: capture pre-call target/template/registered tag and per-owner generation; create evidence independent of debug. Separate native reservation from active hack, native buff/target effect, actual terminal. Same-target repeated response or autonomous target match cannot prove command. Late callback must not renew old owner, mutate new serial, re-trigger, restore old camera or report progress. Preserve ordinary dog feedback and bounded dedup.",
+    "Update actual puzzle bridge SmartPuzzleSolver:14-31 / ServoAdapter.step, stop, manual, observe_completion, cancel_ready/cancel_sent / InputOwner to carry matching serial, distinguish reservation, exact native active decoder, completion observed (cause unknown), and local handoff timeout. Existing manual fallback remains; a manual or noncancelable tag must not be retired by automatic release. Current 1.5 s fence is local uncertainty timeout, not native completion.",
+    "Retire only current-owned serial on native target/companion removal, player death/respawn, mission/world/session/clock replacement, disable/unload. Keep bounded unknown tombstone only within valid current session; no replay of stale callbacks or native calls on invalid objects. Preserve manual requests, actual emergency cancellation and native effect readback."
+  ],
+  "defining_contract": {
+    "source": "BATCH_FG_01_IMPLEMENTATION_UNITS.json",
+    "contract": {
+      "unit_id": "FG01-SKULL-ORDER",
+      "title": "Upgraded Servo Skull command/effect/terminal receipt",
+      "operation": "ADD",
+      "priority": "P1",
+      "priority_note": "P1 after ownership repairs because delegated finite-resource receipts are independent and must precede penance/acceptance.",
+      "change_class": "production",
+      "parent_change_class": null,
+      "original_requirement_ids": [
+        14,
+        17,
+        19,
+        20,
+        29
+      ],
+      "assigned_identities": [
+        "cryptic_servo_skull_order"
+      ],
+      "prior_ranged_extensions": [],
+      "latest_source_precheck": "Read current branch/worktree and cited functions before edit; retain already-completed fixes and all parent/additive contracts. No reset to 0412-02.",
+      "defect": "SmartPetViewAndTagging clears heal/flame stage/target at G false hold; own tag acknowledgment can match a pre-existing/manual target tag; native hacking state is start not completion. No persistent exact observation linking post-release command to payment, actual companion result and retirement.",
+      "production_or_acceptance_files": [
+        {
+          "path": "install/mods/SmartPetCommander/scripts/mods/SmartPetCommander/SmartPetPhysicalInput.lua",
+          "lines": "120-205,267-354,386-436,487-532,621-643",
+          "function_or_definition": "_think, manual verdict/target, physical sampling, manual wield cancellation"
+        },
+        {
+          "path": "install/mods/SmartPetCommander/scripts/mods/SmartPetCommander/SmartPetViewAndTagging.lua",
+          "lines": "135-201,206-315,458-518,540-809,846-992",
+          "function_or_definition": "input hook hold/release, tag confirmation, heal/flame aim"
+        },
+        {
+          "path": "install/mods/SmartPetCommander/scripts/mods/SmartPetCommander/SmartPetMedicaeTransactions.lua",
+          "lines": "261-282,335-520,521-682",
+          "function_or_definition": "_heal_auto_cancel, _heal_auto_candidate, _auto_heal_tick, camera restoration, _flame_auto_cancel"
+        },
+        {
+          "path": "install/mods/SmartPetCommander/scripts/mods/SmartPetCommander/SmartPetPurgatorTransactions.lua",
+          "lines": "94-134,391-425,663-710,711-998",
+          "function_or_definition": "mode, final reserve, shortlist, aim, _auto_flame_tick"
+        },
+        {
+          "path": "install/mods/SmartPetCommander/scripts/mods/SmartPetCommander/SmartPetHoundSkullState.lua",
+          "lines": "270-410,465-499",
+          "function_or_definition": "_auto_hack_existing_status, _auto_hack_send, _auto_hack_tick, player override"
+        },
+        {
+          "path": "install/mods/SmartPetCommander/scripts/mods/SmartPetCommander/SmartPetOrdersAndDetonation.lua",
+          "lines": "48-100,176-248",
+          "function_or_definition": "_refresh_build_profile, _auto_tick"
+        },
+        {
+          "path": "install/mods/SmartPetCommander/scripts/mods/SmartPetCommander/SmartPetOrderReliability.lua",
+          "lines": "128-238",
+          "function_or_definition": "native cancel hold, cancel generation, release readiness"
+        },
+        {
+          "path": "install/mods/SmartPetCommander/scripts/mods/SmartPetCommander/SmartPetLifecycle.lua",
+          "lines": "27-49,212-263,284-405,472-557",
+          "function_or_definition": "camera callbacks, damage observer, game state/disable/unload"
+        },
+        {
+          "path": "install/mods/SmartPetCommander/scripts/mods/SmartPetCommander/SmartPetConfigAndContext.lua",
+          "lines": "34-42,379-453,520-530,619-646,687-744,881-934",
+          "function_or_definition": "penance predicate, retained state, clock reset, tag correlation, skill traces"
+        }
+      ],
+      "native_references": [
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/ability/player_abilities/abilities/cryptic_abilities.lua",
+          "lines": "15-69",
+          "function_or_definition": "finite assigned order vs regenerating base route"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/ability/archetype_talents/talents/cryptic_talents.lua",
+          "lines": "650-779",
+          "function_or_definition": "inactive improved base, flame/inject selected ability modifiers"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/ability/ability_templates/cryptic_servo_skull_order.lua",
+          "lines": "11-95",
+          "function_or_definition": "G aim, release action, RMB cancel, LMB aim mode"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/utilities/companion/companion_servo_skull_ability.lua",
+          "lines": "39-93,144-173,198-227,229-303,305-421,423-490,492-581",
+          "function_or_definition": "start_order_ability, validators, mode toggle, start/finish flame, inject, hack, shooting"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/smart_tag/double_tag/cryptic_double_tag_templates.lua",
+          "lines": "30-55,102-129",
+          "function_or_definition": "native tag callback dispatch"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/breed/breed_actions/companion/companion_servo_skull_actions.lua",
+          "lines": "65-115",
+          "function_or_definition": "flame, inject_ally, hack_decode native BT action callbacks"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/extension_systems/behavior/nodes/actions/bt_inject_syringe.lua",
+          "lines": "150-225",
+          "function_or_definition": "leave(success), _apply_syringe, _revive_ally_if_needed"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/extension_systems/behavior/nodes/actions/bt_hack_decode_action.lua",
+          "lines": "105-175",
+          "function_or_definition": "native minigame completion and leave"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/extension_systems/behavior/nodes/actions/bt_shoot_flames_action.lua",
+          "lines": "79-94,200-218",
+          "function_or_definition": "native action-enter and unique-minion-hit stat"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/managers/stats/stat_definitions.lua",
+          "lines": "7489-7582",
+          "function_or_definition": "exact Medicae states, mission flags, expedition and unique-hit counter"
+        }
+      ],
+      "existing_state": "Use exact existing state and fields described in required_changes and record native contracts; proposed scalar receipt fields are additions to the current transaction owner, not native APIs.",
+      "required_changes": [
+        "Extend existing G transaction in SmartPetMedicaeTransactions._auto_heal_tick and SmartPetPurgatorTransactions._auto_flame_tick at press admission; capture current exact owner/skull/mode/ability/pool/template, generation, scalar target or boxed ground and pre-edge debit/expected native free condition. In SmartPetViewAndTagging:138-201,251-315 keep input writer and native cancel, stamp actual owned G edge and release, retire hold immediately but move only scalar receipt to bounded post-release observation. Do not keep stage active or steal camera while waiting.",
+        "Use existing _think current skull state/sample and current native action components to join exact start_order_ability/native action, actual target or ground mode, companion state, paid G/free branch. Preserve existing exact validator and reserve; native no-charge flame still requires native validator nominal charge. On inject terminal use actual native success/refund/qualifying help event; on flame terminal follow native mode/finish but effect/hits separate. In client paths without correlatable native server completion record UNKNOWN and do not claim effect.",
+        "In _process_own_tags:458-492 capture new exact own tag template/id and target under the currently emitted command generation; old ordinary tag, other player, manual replacement cannot satisfy. In _auto_hack_send/_auto_hack_tick:289-410 separate request, exact native tag/state, minigame completion or authenticated native stat and cancellation; no G debit for hack. Native improved shooting tag can consume combat resource, not G; do not require debit for ordinary free tag. Preserve current manual override and other-player reservation.",
+        "Reuse current lifecycle/clock/context retirement in SmartPetConfigAndContext, SmartPetLifecycle, SmartPetPhysicalInput and OrderReliability; invalidate pending receipts on local/skull/ability/mission replacement, manual cancel, death, disable/unload. Do not allow late state or tag to close retired transaction. Dedup per command and native event; no additional input writer or duplicate native damage hook.",
+        "Connect N01 exact predicate only to native eligible objective; never increase unsafe flame pack requirement or let objective block ordinary useful cast. Record actual native stat readback, not command names. Keep confirmed base/discharge/Doctrine/Whistle contracts separate."
+      ],
+      "caller_changes": [
+        "Existing _think and ViewAndTagging hook -> post-release observation in same SmartPet runtime; HoundSkullState native tag owner; current damage/event/stat consumers reused. Do not route through SmartAbilities."
+      ],
+      "state_transition_invariants": [
+        "One command generation, one owner, one matching payment/free contract; request vs accepted tag vs native effect vs terminal distinct; manual G/LMB/RMB and emergency protection unchanged; no success on release or return to following alone."
+      ],
+      "expected_behavior": "Finite G Medicae/Purgator and separate shooting/hacking routes report honest admission/effect/terminal; native refunds and unavailable server receipts are not misattributed.",
+      "existing_behavior_to_preserve": [
+        "Existing heal/ground/mode validators, native cancel hold wrapper, native reserve, manual tag/skill priority, existing Auto-Doctrine/Voltaic coordination, existing hack reservation and teammate protection."
+      ],
+      "regression_risks": [
+        "Post-release observer blocks a legal rescue, old tag misattributed, stale companion references, duplicate payment, wrong G vs combat pool, client guesses server completion."
+      ],
+      "development_completion_criteria": [
+        "Explicit per-mode receipt transitions in current owner, bounded lifetime/retirement, exact command IDs and no phantom completion; confirmed changes independent of remaining detailed branch audit."
+      ],
+      "future_independent_acceptance": [
+        "Separate delegated case: exact finite G identity vs base/inactive, both talent routes and priority, legal G hold/release and native RMB cancel, physical G and mode LMB takeover, own charge/free branch, exact companion and target/position, Medicae success/failure/refund, flame cone/circle actual start and unique hits/terminal, tag ordinary/improved combat resource, hack exact interactee completion/cancel/replacement, manual/other-player tag cannot confirm, late context/owner invalidation. Do not add to 56 historical."
+      ],
+      "depends_on": [
+        "F04-BASE-SKULL",
+        "F04-DISCHARGE",
+        "F04-DOCTRINE",
+        "C01-HOLD",
+        "C02-CONTEXT"
+      ],
+      "merge_rule": "Add only scoped deltas. Preserve prior implementations and acceptance inventory; no executable validation."
+    }
+  },
+  "additive_contracts": [
+    {
+      "source": "BATCH_PENANCES_01_IMPLEMENTATION_UNITS.json",
+      "contract": {
+        "extends_unit_id": "FG01-SKULL-ORDER",
+        "unit_id": "FG01-SKULL-ORDER",
+        "priority": "P1",
+        "change_type": "PRODUCTION",
+        "operation": "ADDITIVE_EXTENSION",
+        "original_requirement_ids": [
+          29,
+          30,
+          44,
+          45
+        ],
+        "parent_contract_sources": [
+          {
+            "file": "BATCH_FG_01_IMPLEMENTATION_UNITS.json",
+            "section": "work_units",
+            "priority": "P1"
+          }
+        ],
+        "production_functions": [
+          "install/mods/SmartPetCommander/scripts/mods/SmartPetCommander/SmartPetHoundSkullState.lua:143-157,168-207,217-438,443-588 (_auto_hack_send, _auto_hack_tick, request_data_interrogator_hack, prefer_servo_hack_for_data_interrogator, puzzle_handoff_status39, puzzle_decoder_observation42, release_puzzle_handoff39)",
+          "install/mods/SmartPetCommander/scripts/mods/SmartPetCommander/SmartPetViewAndTagging.lua:370-517",
+          "install/mods/SmartPetCommander/scripts/mods/SmartPetCommander/SmartPetCompanionFeedback.lua:83-125,159-302",
+          "install/mods/SmartPetCommander/scripts/mods/SmartPetCommander/SmartPetPhysicalInput.lua:120-205,326-384,487-643",
+          "install/mods/SmartPetCommander/scripts/mods/SmartPetCommander/SmartPetLifecycle.lua:284-564",
+          "install/mods/SmartPuzzleSolver/scripts/mods/SmartPuzzleSolver/SmartPuzzleSolver.lua:14-31",
+          "install/mods/SmartPuzzleSolver/scripts/mods/SmartPuzzleSolver/ServoAdapter.lua:3-89",
+          "install/mods/SmartPuzzleSolver/scripts/mods/SmartPuzzleSolver/InputOwner.lua:121-144,205-225"
+        ],
+        "native_contract": [
+          "native_source/Darktide-Source-Code-1.13.4/scripts/settings/smart_tag/double_tag/cryptic_double_tag_templates.lua:12-139",
+          "native_source/Darktide-Source-Code-1.13.4/scripts/settings/smart_tag/double_tag/cryptic_double_tag_settings.lua:4-37",
+          "native_source/Darktide-Source-Code-1.13.4/scripts/extension_systems/smart_tag/smart_tag_system.lua:199-302,323-377,526-701,739-917",
+          "native_source/Darktide-Source-Code-1.13.4/scripts/utilities/companion/companion_servo_skull_ability.lua:423-615",
+          "native_source/Darktide-Source-Code-1.13.4/scripts/extension_systems/behavior/nodes/actions/bt_hack_decode_action.lua:10-205",
+          "native_source/Darktide-Source-Code-1.13.4/scripts/extension_systems/perception/target_selection_templates/companion_servo_skull_target_selection_template.lua:55-141"
+        ],
+        "root_cause": "Native server tag start/update may reject, retry or replace after local request; stop callbacks are no-ops. Current auto-hack adopts existing own manual tags, pcall nil marks acceptance, any hacking state renews lease, release clears unrelated pending and cancels same-target manual tag, forced external request replaces target without serial, replicated target ACK can be autonomous, and local deadline cannot prove old native request terminal.",
+        "required_changes": [
+          "Extend existing auto-hack pending/force and existing companion feedback with a single bounded serial scoped to player unit, exact companion, current system/session, target unit + registered object/level ID, tag template, baseline tag IDs and actually observed tag ID. Do not retain native object beyond its generation. Snapshot baseline before existing native call; host can synchronously create tag before return. Successful call is REQUESTED only. Existing same-owner tag is OBSERVED_MANUAL_OR_PREEXISTING, not owned auto, unless exact prior automatic serial proves identity. A native same-target reply without request nonce is ambiguous; no success or cancellation ownership from coincidence.",
+          "In _auto_hack_send/_auto_hack_tick require current decoder validity, exact context, current registered tag and companion native state + hacking_unit_id matching target level ID. Do not renew pending from unrelated hacking, forced request or generic target. Keep pending until exact reservation/operation retires, rejected/timeout -> UNKNOWN with bounded per-current-context fence (not a new request); native tag may retry. Reconcile native tag group replacement after creation; separate old and new serials, never clear replacement from old callback. Do not overwrite another live manual/teammate reservation or force new request through current manual suppression.",
+          "request_data_interrogator_hack and prefer_servo_hack_for_data_interrogator must bind exact requester/target/serial; reject invalid target/no clock/no companion, unrelated busy request or retired context, not return true for generic active hack. Return accepted-for-observation only, retain old boolean compatibility and optional serial for new bridge. Release only matching auto reservation/request; validate exact tag ID, tagger and live native cancellation contract. Do not use direct RPC to bypass is_cancelable=false. Native tag removal != hacking stop. Clear matching force/pending individually only after evidence; if not safely cancelable observe and retire as UNKNOWN.",
+          "SmartPetViewAndTagging and CompanionFeedback: capture pre-call target/template/registered tag and per-owner generation; create evidence independent of debug. Separate native reservation from active hack, native buff/target effect, actual terminal. Same-target repeated response or autonomous target match cannot prove command. Late callback must not renew old owner, mutate new serial, re-trigger, restore old camera or report progress. Preserve ordinary dog feedback and bounded dedup.",
+          "Update actual puzzle bridge SmartPuzzleSolver:14-31 / ServoAdapter.step, stop, manual, observe_completion, cancel_ready/cancel_sent / InputOwner to carry matching serial, distinguish reservation, exact native active decoder, completion observed (cause unknown), and local handoff timeout. Existing manual fallback remains; a manual or noncancelable tag must not be retired by automatic release. Current 1.5 s fence is local uncertainty timeout, not native completion.",
+          "Retire only current-owned serial on native target/companion removal, player death/respawn, mission/world/session/clock replacement, disable/unload. Keep bounded unknown tombstone only within valid current session; no replay of stale callbacks or native calls on invalid objects. Preserve manual requests, actual emergency cancellation and native effect readback."
+        ],
+        "state_transition_invariants": [
+          "No tag/predicted contact == objective completion.",
+          "One native request owner and separate reservation/active/effect/terminal facts.",
+          "Same-target repeated commands and replacement are separate local ownership generations; no cross-generation cancellation.",
+          "Late ambiguous RPC cannot prove request ownership; fail closed."
+        ],
+        "additional_dependencies": [
+          "C02-CONTEXT",
+          "C01-HOLD",
+          "F04-BASE-SKULL"
+        ],
+        "dependencies_rule": "Preserve all existing parent dependencies and priorities. Check latest branch/local changes before applying each edit.",
+        "preserve": [
+          "Existing native Medicae/Purgator, native retry and cancellation semantics; no second companion controller, no direct native state writes."
+        ],
+        "regression_risks": [
+          "Canceling manual tags, false ACK from autonomous target, double requests, prematurely freeing old serial, dead native object access."
+        ],
+        "development_completion_criteria": [
+          "All named FG01 omission branches have exact generation/target/tag checks and explicit ambiguous result. Puzzle adapter preserves observed completion without claiming its cause."
+        ],
+        "future_external_acceptance": [
+          "Exact host synchronous and remote late response; same/different target; manual preexisting tag; rejected then native retry; group replacement; noncancelable tag; manual/death/respawn/mission/disable/unload; exact native decoder id, completion hook and stat readback. Proposed delegated fixtures in A03-FG."
+        ]
+      }
+    }
+  ],
+  "latest_state": "PENDING_LATEST_SOURCE_RECONCILIATION",
+  "validation_status": "NOT_ATTEMPTED",
+  "do_not_execute_validation": true
+}

@@ -1,0 +1,297 @@
+{
+  "unit_id": "R04-SHELL-STATE",
+  "canonical_class": "PRODUCTION",
+  "canonical_priority": "P2",
+  "batch_id": "DEV_39",
+  "original_requirement_ids": [
+    3,
+    4,
+    7,
+    8,
+    19,
+    20,
+    23,
+    24,
+    27,
+    47
+  ],
+  "dependencies_original_union": [
+    "C01-HOLD",
+    "C02-CONTEXT",
+    "R01-NATIVE-RECEIPT",
+    "S03-BUDGET"
+  ],
+  "depends_on_batches": [
+    "DEV_01",
+    "DEV_02",
+    "DEV_17",
+    "DEV_21"
+  ],
+  "internal_dependency_members": [],
+  "external_evidence_dependencies": [],
+  "binding_resolution_notes": [],
+  "implementation_checklist_deduplicated": [
+    {
+      "function": "SmartFireCycle.effective_action and _weapon_aim_profile",
+      "edit": "Add explicit prospective vs observed active configuration descriptor for native activate_special_on_required_ammo actions. Read the correct current nominal ammo pool before start; if nominal requirement met project special shell, if native allow_shots_with_less_than_required_ammo and positive but insufficient project ordinary fallback, if zero no shot. Never set native special flag. After start use actual selected slot mode and current action generation, verify actual selected shell through existing receipt. Keep native actual spend independent of nominal threshold and pellet count."
+    },
+    {
+      "function": "SmartMeleeRangedUtility._sd_shotgun_special_loader / _sd_shotgun_special_candidate / _sd_request_shotgun_special",
+      "edit": "For exact native ranged_load_special, apply same native admission contract as weapon_action_handler_data 338-374: limited pool uses positive num_special_charges, otherwise reserve >= actual cost; do not assume reload is possible with full clip transfer because native admission occurs before start. Revalidate at Core commit. Carry native type, pre-start clip/reserve/charges, native loader identity and request scope. No loader for P2 automatic special or P3 flashlight."
+    },
+    {
+      "function": "_sd_shotgun_injected135 / _sd_shotgun_observe135",
+      "edit": "Extend current tx fields with pre/post native pool snapshots and observed start, actual has_refilled_ammunition, same-generation active flag, exact native terminal/cancel. P1 reserve cost and full-clip transfer, P4 separate one charge activation debit are distinct. Native finish may refill, so inspect actual mutation before retirement even if action has just ended. If canceled pre-refill with no activation, retire after verified native terminal; unknown does not permanently block later valid requests, but never retry during unresolved native owner. Manual adoption remains manual, not automatic acknowledgment."
+    },
+    {
+      "function": "SmartAimingRuntimeAndLifecycle.special_value137 / smartdefense_enemy_hint",
+      "edit": "Keep P1 cleave/slug/burn algorithms. Add typed P4 M1 stun opportunity from exact shell impact buff, active effect snapshot and control eligibility; bounded estimate, no assumed random tick or stun for immune/invalid target. P4 M2 rending uses exact 8s native buff and compatible subsequent damage opportunity; no fabricated immediate DPS or effect credit. Compare one special plus native load time/limited resource to ordinary on same current validated target/frontier. Preserve normal one-shot preference except actual supported independent control/group gain. Current exact loader route required; no synthetic ADS release."
+    },
+    {
+      "function": "SmartShotgunValue / native shell profile consumers",
+      "edit": "Pass actual/prospective shell and selected action, resource and mode generation in existing cache key. Invalidate on native mode/slot/reload/target-context changes, not persistent native special reset. Preserve per-shell armor thresholds and pellet spread. P3/P4 fixed native shot clock remains native admission; no universal hardcoded interval."
+    },
+    "Core existing loader commit calls existing candidate and injected135; new scalars on existing tx only. Existing SmartFireCycle/SmartShotgunValue/TargetEvaluation receive mode descriptor. R01-NATIVE-RECEIPT supplies actual shell and dispatch; C01 supplies held bash ownership."
+  ],
+  "defining_contract": {
+    "source": "BATCH_RANGED_04_IMPLEMENTATION_UNITS.json",
+    "contract": {
+      "unit_id": "R04-SHELL-STATE",
+      "operation": "ADD_NEW_UNIT",
+      "priority": "P2",
+      "priority_contract": {
+        "original_priority": "P2",
+        "prior_priority_history": [],
+        "decision": "New bounded production unit; dependency ordering first."
+      },
+      "change_class": "PRODUCTION",
+      "disposition": "CONFIRMED_PRODUCTION_CHANGE_REQUIRED",
+      "original_requirement_ids": [
+        3,
+        4,
+        7,
+        8,
+        19,
+        20,
+        23,
+        24,
+        27,
+        47
+      ],
+      "assigned_identities": [
+        "shotgun_p1_m1",
+        "shotgun_p1_m2",
+        "shotgun_p1_m3",
+        "shotgun_p2_m1",
+        "shotgun_p2_m3",
+        "shotgun_p4_m1",
+        "shotgun_p4_m2"
+      ],
+      "latest_source_precheck": "Read latest branch, committed/pushed/uncommitted state, cited functions and all parent deltas first. If already satisfied, record source evidence and do not duplicate; 0412-02 is not a reset target.",
+      "defect": "P2 alternate is selected at native shot start based on nominal ammo, unlike P1 loader or P4 finite charge. Current effective_action only reads already-active state; P2 prospective mode can be wrong. P1/P4 existing loader does not explicitly check native reserve or special pool before candidate and unknown tx can remain latched without exact cancellation retirement; P4 same direct/cleave/burn comparison omits its stun/rending effects and actual charge spend.",
+      "production_or_acceptance_files": [
+        {
+          "path": "install/mods/SmartMelee/scripts/mods/SmartMelee/SmartMeleeRangedUtility.lua",
+          "function": "_sd_shotgun_observe135, _sd_shotgun_injected135, _sd_shotgun_special_loader",
+          "lines": [
+            29,
+            104
+          ]
+        },
+        {
+          "path": "install/mods/SmartMelee/scripts/mods/SmartMelee/SmartMeleeRangedUtility.lua",
+          "function": "_sd_shotgun_special_candidate, _sd_request_shotgun_special",
+          "lines": [
+            126,
+            199
+          ]
+        },
+        {
+          "path": "install/mods/SmartAiming/scripts/mods/SmartAiming/SmartAimingRuntimeAndLifecycle.lua",
+          "function": "special_burn_tick, cleaving_value18, special_value137, smartdefense_enemy_hint",
+          "lines": [
+            1039,
+            1212
+          ]
+        },
+        {
+          "path": "install/mods/SmartCombatCore/scripts/mods/SmartCombatCore/SmartCombatInputAndLifecycle_02.lua",
+          "function": "existing exact loader request commit/revalidation",
+          "lines": [
+            998,
+            1050
+          ]
+        },
+        {
+          "path": "install/mods/SmartCombatCore/scripts/mods/SmartCombatCore/SmartCombatInputArbitration.lua",
+          "function": "existing shotgun special request path",
+          "lines": [
+            332,
+            351
+          ]
+        },
+        {
+          "path": "install/mods/SmartCombatCore/scripts/mods/SmartCombatCore/SmartCombatInputAndLifecycle_03.lua",
+          "function": "existing request/transaction teardown",
+          "lines": [
+            300,
+            315
+          ]
+        },
+        {
+          "path": "install/mods/SmartAiming/scripts/mods/SmartAiming/SmartShotgunValue.lua",
+          "function": "evaluate / cached aim",
+          "lines": [
+            1,
+            142
+          ]
+        },
+        {
+          "path": "install/mods/SmartAiming/scripts/mods/SmartAiming/SmartFireCycle.lua",
+          "function": "effective_action",
+          "lines": [
+            266,
+            293
+          ]
+        },
+        {
+          "path": "install/mods/SmartAiming/scripts/mods/SmartAiming/SmartFireCycle.lua",
+          "function": "resources",
+          "lines": [
+            585,
+            648
+          ]
+        },
+        {
+          "path": "install/mods/SmartAiming/scripts/mods/SmartAiming/SmartAimingConfigurationAndContext.lua",
+          "function": "_weapon_aim_profile",
+          "lines": [
+            760,
+            984
+          ]
+        },
+        {
+          "path": "install/mods/SmartAiming/scripts/mods/SmartAiming/SmartAoEValue.lua",
+          "function": "native shell profile",
+          "lines": [
+            33,
+            49
+          ]
+        }
+      ],
+      "native_contract_references": [
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/extension_systems/weapon/actions/action_shoot.lua",
+          "function": "native activation on required ammo",
+          "lines": [
+            186,
+            192
+          ]
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/extension_systems/weapon/actions/action_shoot_pellets.lua",
+          "function": "_next_fire_state and selected shell",
+          "lines": [
+            824,
+            915
+          ]
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/extension_systems/weapon/actions/action_ranged_load_special.lua",
+          "function": "real loader mutation and finish",
+          "lines": [
+            1,
+            114
+          ]
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_action_handler_data.lua",
+          "function": "native limited-special-pool vs reserve admission",
+          "lines": [
+            338,
+            374
+          ]
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/extension_systems/weapon/special_classes/weapon_special_fake_separate_ammo_pool.lua",
+          "function": "activation debit",
+          "lines": [
+            1,
+            72
+          ]
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/buff/weapon_buff_templates.lua",
+          "function": "stun/rending separate buff callbacks",
+          "lines": [
+            892,
+            956
+          ]
+        }
+      ],
+      "existing_state": "Retain the existing state structures in the cited functions and parent unit(s); add only the identity-scoped fields specified in required_changes.",
+      "required_changes": [
+        {
+          "function": "SmartFireCycle.effective_action and _weapon_aim_profile",
+          "edit": "Add explicit prospective vs observed active configuration descriptor for native activate_special_on_required_ammo actions. Read the correct current nominal ammo pool before start; if nominal requirement met project special shell, if native allow_shots_with_less_than_required_ammo and positive but insufficient project ordinary fallback, if zero no shot. Never set native special flag. After start use actual selected slot mode and current action generation, verify actual selected shell through existing receipt. Keep native actual spend independent of nominal threshold and pellet count."
+        },
+        {
+          "function": "SmartMeleeRangedUtility._sd_shotgun_special_loader / _sd_shotgun_special_candidate / _sd_request_shotgun_special",
+          "edit": "For exact native ranged_load_special, apply same native admission contract as weapon_action_handler_data 338-374: limited pool uses positive num_special_charges, otherwise reserve >= actual cost; do not assume reload is possible with full clip transfer because native admission occurs before start. Revalidate at Core commit. Carry native type, pre-start clip/reserve/charges, native loader identity and request scope. No loader for P2 automatic special or P3 flashlight."
+        },
+        {
+          "function": "_sd_shotgun_injected135 / _sd_shotgun_observe135",
+          "edit": "Extend current tx fields with pre/post native pool snapshots and observed start, actual has_refilled_ammunition, same-generation active flag, exact native terminal/cancel. P1 reserve cost and full-clip transfer, P4 separate one charge activation debit are distinct. Native finish may refill, so inspect actual mutation before retirement even if action has just ended. If canceled pre-refill with no activation, retire after verified native terminal; unknown does not permanently block later valid requests, but never retry during unresolved native owner. Manual adoption remains manual, not automatic acknowledgment."
+        },
+        {
+          "function": "SmartAimingRuntimeAndLifecycle.special_value137 / smartdefense_enemy_hint",
+          "edit": "Keep P1 cleave/slug/burn algorithms. Add typed P4 M1 stun opportunity from exact shell impact buff, active effect snapshot and control eligibility; bounded estimate, no assumed random tick or stun for immune/invalid target. P4 M2 rending uses exact 8s native buff and compatible subsequent damage opportunity; no fabricated immediate DPS or effect credit. Compare one special plus native load time/limited resource to ordinary on same current validated target/frontier. Preserve normal one-shot preference except actual supported independent control/group gain. Current exact loader route required; no synthetic ADS release."
+        },
+        {
+          "function": "SmartShotgunValue / native shell profile consumers",
+          "edit": "Pass actual/prospective shell and selected action, resource and mode generation in existing cache key. Invalidate on native mode/slot/reload/target-context changes, not persistent native special reset. Preserve per-shell armor thresholds and pellet spread. P3/P4 fixed native shot clock remains native admission; no universal hardcoded interval."
+        }
+      ],
+      "caller_changes": [
+        "Core existing loader commit calls existing candidate and injected135; new scalars on existing tx only. Existing SmartFireCycle/SmartShotgunValue/TargetEvaluation receive mode descriptor. R01-NATIVE-RECEIPT supplies actual shell and dispatch; C01 supplies held bash ownership."
+      ],
+      "state_transition_invariants": [
+        "P2 double = single emission and actual native cost; P1 loaded state exact reserve/refill; P4 charges spend once on activation, ordinary cost separately; persistence obeys native class; no new hook, no native write; no wrong-mode proof."
+      ],
+      "expected_behavior": [
+        "Existing mode/loader owners reflect native P1/P2/P4 distinctions; no new controller. Typed P4 forecast never replaces actual server effect."
+      ],
+      "existing_behavior_to_preserve": [
+        "P1 existing correct cleave/slug/burn, P3 utility, native reload/clock, all manual and defensive ownership."
+      ],
+      "regression_risks": [
+        "Premature load ACK, duplicate charge spend, retry on unknown, stale loaded mode, overvaluing P4 control/rending, wrong P2 one-round fallback."
+      ],
+      "development_completion_criteria": [
+        "Existing mode/loader owners reflect native P1/P2/P4 distinctions; no new controller. Typed P4 forecast never replaces actual server effect."
+      ],
+      "future_independent_acceptance": [
+        "P1 full/partial clip reserve zero/one, cancel before/after refill; P2 both marks 2/1/0 and modifiers, one attack vs two ammo, held bash; P4 six/one/zero, pickup, retained mode, stun vs rending, exact pool and actual server effect; P3 flashlight untouched."
+      ],
+      "depends_on": [
+        "C01-HOLD",
+        "C02-CONTEXT",
+        "R01-NATIVE-RECEIPT",
+        "S03-BUDGET"
+      ],
+      "dependency_additions": [
+        "C01-HOLD",
+        "C02-CONTEXT",
+        "R01-NATIVE-RECEIPT",
+        "S03-BUDGET"
+      ],
+      "preserve_parent_unit": false,
+      "executable_validation_authorized": false,
+      "remaining_source_investigation": []
+    }
+  },
+  "additive_contracts": [],
+  "latest_state": "PENDING_LATEST_SOURCE_RECONCILIATION",
+  "validation_status": "NOT_ATTEMPTED",
+  "do_not_execute_validation": true
+}

@@ -1,0 +1,104 @@
+{
+  "unit_id": "M01-SHIELD",
+  "canonical_class": "PRODUCTION",
+  "canonical_priority": "P1",
+  "batch_id": "DEV_08",
+  "original_requirement_ids": [
+    1,
+    2,
+    9,
+    10,
+    12
+  ],
+  "dependencies_original_union": [
+    "C01-HOLD",
+    "C02-CONTEXT",
+    "M01-POWER"
+  ],
+  "depends_on_batches": [
+    "DEV_01",
+    "DEV_02",
+    "DEV_07"
+  ],
+  "internal_dependency_members": [],
+  "external_evidence_dependencies": [],
+  "binding_resolution_notes": [],
+  "implementation_checklist_deduplicated": [
+    "Native shout debit in action_weapon_shout.lua:139-157. Maintain projected available native block charges and active/expiry across selected actions. Only actual native block/passive read grants usable charge; no debit on ordinary sweep. For powered shout apply the action cost/ignore_activation_charges, then active depletion/retirement as native class dictates.",
+    "Seed live state in runtime_special_state/build_plan; update copied projected branch at the corresponding native event in Engine.choose. Preserve legal native graph and actual executor. Retire on real generation change, never target change.",
+    "Use existing planner and special semantics only; do not add a competing trigger."
+  ],
+  "defining_contract": {
+    "source": "SMARTTIDE_B18_FINAL_IMPLEMENTATION_WORK_QUEUE.json",
+    "contract": {
+      "unit_id": "M01-SHIELD",
+      "priority": "P1",
+      "change_class": "production",
+      "disposition": "CONFIRMED_PRODUCTION_CHANGE_REQUIRED",
+      "original_requirement_ids": [
+        1,
+        2,
+        9,
+        10,
+        12
+      ],
+      "latest_source_precheck": "Read actual latest committed/pushed and uncommitted source, AGENTS.md, CURRENT_SCOPE_143.json and WORK_STATE.md; inspect these exact functions and retain any newer equivalent fix. Do not reset to 0412-02. If resolved, record evidence and skip redundant edit.",
+      "defect": "WeaponSpecialBlockCharges projected state does not follow native across-action transition; powermaul_shield_p1_m1, powermaul_shield_p1_m2",
+      "production_or_acceptance_files": [
+        {
+          "path": "install/mods/SmartMelee/scripts/mods/SmartMelee/SmartMeleeSpecialSemantics.lua",
+          "functions_and_lines": "native_contact_activations:6-49; runtime_special_state:249-275"
+        },
+        {
+          "path": "install/mods/SmartMelee/scripts/mods/SmartMelee/SmartMeleeCombatPlanner.lua",
+          "functions_and_lines": "build_plan:563-650"
+        },
+        {
+          "path": "install/mods/SmartMelee/scripts/mods/SmartMelee/SmartMeleeDecisionEngine.lua",
+          "functions_and_lines": "Engine.choose:815-821,980-982,1054-1064"
+        }
+      ],
+      "native_references": [
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/extension_systems/weapon/special_classes/weapon_special_block_charges.lua",
+          "functions_and_lines": "30-82; blocked_attack/passive acquisition"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/power_maul_shields/powermaul_shield_p1_m1.lua",
+          "functions_and_lines": "actual activation, conditional chains and tweak_data in per-mark inventory"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/power_maul_shields/powermaul_shield_p1_m2.lua",
+          "functions_and_lines": "actual activation, conditional chains and tweak_data in per-mark inventory"
+        }
+      ],
+      "existing_state": "Existing live slot special state, native counter/expiry, beam branch contacts, active variant, projected action times.",
+      "required_changes": [
+        "Native shout debit in action_weapon_shout.lua:139-157. Maintain projected available native block charges and active/expiry across selected actions. Only actual native block/passive read grants usable charge; no debit on ordinary sweep. For powered shout apply the action cost/ignore_activation_charges, then active depletion/retirement as native class dictates.",
+        "Seed live state in runtime_special_state/build_plan; update copied projected branch at the corresponding native event in Engine.choose. Preserve legal native graph and actual executor. Retire on real generation change, never target change."
+      ],
+      "caller_changes": "Use existing planner and special semantics only; do not add a competing trigger.",
+      "state_transition_invariants": [
+        "Only real native read grants spend permission.",
+        "No invented universal threshold or timer.",
+        "Keep other classes, defense and native cancel unchanged."
+      ],
+      "expected_behavior": "Native shout debit in action_weapon_shout.lua:139-157. Maintain projected available native block charges and active/expiry across selected actions. Only actual native block/passive read grants usable charge; no debit on ordinary sweep. For powered shout apply the action cost/ignore_activation_charges, then active depletion/retirement as native class dictates.",
+      "existing_behavior_to_preserve": "Arc Maul, Transonic and current native legal branch/executor, defensive arbitration.",
+      "regression_risks": "Overstating predicted resources, wrong active deactivation/clock, conflating hit and sweep start.",
+      "development_completion_criteria": "Native shout debit in action_weapon_shout.lua:139-157. Maintain projected available native block charges and active/expiry across selected actions. Only actual native block/passive read grants usable charge; no debit on ordinary sweep. For powered shout apply the action cost/ignore_activation_charges, then active depletion/retirement as native class dictates.",
+      "future_independent_acceptance": "Exact same mark, native active state, special admission, attack/abort/block/kill/heat/expiry, target replacement, actual spend and terminal; independent later acceptance.",
+      "depends_on": [
+        "M01-POWER",
+        "C01-HOLD",
+        "C02-CONTEXT"
+      ],
+      "executable_validation_authorized": false,
+      "order": 6
+    }
+  },
+  "additive_contracts": [],
+  "latest_state": "PENDING_LATEST_SOURCE_RECONCILIATION",
+  "validation_status": "NOT_ATTEMPTED",
+  "do_not_execute_validation": true
+}

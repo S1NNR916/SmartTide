@@ -1,0 +1,410 @@
+{
+  "unit_id": "MELEE01-ORDERED-BRANCH",
+  "canonical_class": "PRODUCTION",
+  "canonical_priority": "P1",
+  "batch_id": "DEV_24",
+  "original_requirement_ids": [
+    1,
+    2,
+    5,
+    9,
+    10,
+    12,
+    21,
+    22,
+    23,
+    24,
+    44,
+    47
+  ],
+  "dependencies_original_union": [
+    "MELEE01-CONTACT-FORECAST",
+    "MELEE01-SNAPSHOT",
+    "S03-BUDGET"
+  ],
+  "depends_on_batches": [
+    "DEV_21",
+    "DEV_22",
+    "DEV_23"
+  ],
+  "internal_dependency_members": [],
+  "external_evidence_dependencies": [],
+  "binding_resolution_notes": [],
+  "implementation_checklist_deduplicated": [
+    "Keep immutable graph cache topology only. At each hypothetical expansion resolve the relevant actual native link array in order using projected source action start, time scale, raw key, chain_time/chain_until, known running-state requirement and the exact supported scalar conditions for these three templates. A first valid alternative shadows later siblings; idle uses action_priority. Do not blindly choose first listed regardless of window. Do not execute arbitrary native Lua against fabricated/mutated live components. Unsupported conditions remain unknown, not false completion.",
+    "Use existing native live resolver at first executable step (including running action branch at emission); when evaluating a future chain time, use scalar projection without claiming live admission. Chainaxe M1 special_active required only on special windup; action_heavy_special itself has no such callback, so preserve legal heavy name after expiry between windup and sweep, but use actual start snapshot for powered profile. Shovels require active at both special windup and actual special L/H start. After hit, next ordered start falls back to native normal branch unless reactivated; a miss preserves folded state. Do not impose chainaxe condition on its ordinary next sweeps.",
+    "Modify Engine.choose candidate filtering after projected start times computed, and state passed to fallback search/native_route_search. Preserve root geometry and commitment. For bounded route search, include known projected state in existing visited key only where relevant and never schedule a later invalid condition; preserve final native verification at each emitted step.",
+    "For activation_marginal and activation_breakpoint_probe construct before/after state-aware reachable frontier using same geometry, actual post-activation action root (native direct link where present, or native idle root after toggle terminal), time cost and activation event. Do not reuse inactive graph entries as powered choices. Keep topology cache reusable; frontier cache and breakpoint probe cache must distinguish relevant projected state/timing and graph witness. No synthetic toggle if already active. For folding axes only native max_activations or manual_toggle deactivates; preserve across other reason/target changes.",
+    "Extend projected condition evaluator in decision_edges/reachable_frontier_snapshot/Engine.choose with the exact native first-valid ordered array and start-priority rules for these marks, without invoking mutable native callbacks on invented state. ForceSword first windup requires last_sweep_action_t+.6<=prospective fixed time; finish callbacks of first windup/left light write their own start_t, not finish time. FS M1 and both pickaxes allow slide root only from proven current sliding (unknown future slide cannot grant it). Shovels: class-specific active-first fold L/H and inverse ordinary guards, exact action_special_activate node and .62 next edge, not generic permanent mode. Ogryn Powermaul: compare ordinary root with actual selected left/right activation node, then combo windup .85, activation .75 and corresponding projected slot. Hammer: keep exact chain-only second special windup and input-lane identity; no direct idle admission of nil start_input. In activation_marginal, after frontier starts at activated_action (or native post-terminal idle only when no chain and actual total elapsed), not current_action; use activation delay and actual action context, before/after budget and legality. Do not compare two abstract profiles for same unreachable root.",
+    "decision_edges/normal_moveset_entries/entries_frontier_snapshot retain predicate/ordered group; decision_plan API edges and Engine.choose resolve projected groups at branch time; final native_admission146 validates exact legal edge. All root/frontier callers use same representation; no duplicate graph."
+  ],
+  "defining_contract": {
+    "source": "BATCH_MELEE_01_IMPLEMENTATION_UNITS.json",
+    "contract": {
+      "unit_id": "MELEE01-ORDERED-BRANCH",
+      "priority": "P1",
+      "change_class": "production",
+      "disposition": "CONFIRMED_PRODUCTION_CHANGE_REQUIRED",
+      "original_requirement_ids": [
+        1,
+        2,
+        5,
+        9,
+        10,
+        12
+      ],
+      "affected_identities": [
+        "chainaxe_p1_m1",
+        "combataxe_p3_m2",
+        "combataxe_p3_m3"
+      ],
+      "dependencies": [
+        "MELEE01-SNAPSHOT",
+        "MELEE01-CONTACT-FORECAST"
+      ],
+      "defect": "decision_edges enumerates ordered chain-array alternatives; decision_plan root checks live condition and exact native idle branch, but Engine.choose future nodes do not apply projected native condition or first-valid alternative. normal_moveset_entries/entries_frontier_snapshot and activation_breakpoint_probe use same reachable graph for inactive/active. Chainaxe M1 native special windup priority 2 vs 1 and special heavy route; folding axes priority-2 windup/sweeps require slot.special_active. An inactive hypothetical node can score special-only sweep base damage_profile and an active node can score shadowed unconditional ordinary branch. Final native admission rejects mismatch; forecast/activation choice is the defect, not permission to override native.",
+      "production_or_acceptance_files": [
+        {
+          "path": "install/mods/SmartMelee/scripts/mods/SmartMelee/SmartMeleeNativeActionGraph.lua",
+          "functions_and_lines": "decision_edges:392-515; normal_moveset_entries:586-653; entries_frontier_snapshot:713-745; reachable_frontier_snapshot:748+"
+        },
+        {
+          "path": "install/mods/SmartMelee/scripts/mods/SmartMelee/SmartMeleeCombatPlanner.lua",
+          "functions_and_lines": "decision_plan live root condition wrapper:174-205; build_plan:563-650"
+        },
+        {
+          "path": "install/mods/SmartMelee/scripts/mods/SmartMelee/SmartMeleeDecisionEngine.lua",
+          "functions_and_lines": "eligible:399-406; root_jobs35:622+; Engine.choose:914-982,1054-1080"
+        },
+        {
+          "path": "install/mods/SmartMelee/scripts/mods/SmartMelee/SmartMeleeActionTiming.lua",
+          "functions_and_lines": "native_root_windup146:418-444; native_root_edges146:446-499; native_admission146:500-555; native_condition146:622-628"
+        },
+        {
+          "path": "install/mods/SmartMelee/scripts/mods/SmartMelee/SmartMeleeActivationPolicy.lua",
+          "functions_and_lines": "activation_breakpoint_probe:39-80; activation_marginal:190-314"
+        },
+        {
+          "path": "install/mods/SmartMelee/scripts/mods/SmartMelee/SmartMeleeChainSearch.lua",
+          "functions_and_lines": "search:158-318"
+        },
+        {
+          "path": "install/mods/SmartMelee/scripts/mods/SmartMelee/SmartMeleeNativeChainRouting.lua",
+          "functions_and_lines": "native_route_search146:343-430; chain_tactical_candidate146:1192-1289"
+        }
+      ],
+      "native_references": [
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/utilities/action/action_handler.lua",
+          "functions_and_lines": "_validate_chain_action:846-859; _validate_single_chain_action:861-908; _valid_action_from_action_input:910-931"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/chain_axes/chainaxe_p1_m1.lua",
+          "functions_and_lines": "action_wield:183-217; special windup:218-283 (280-282 condition); action_heavy_special:284-373; ordinary windup:374-438; action_right_heavy:821-919"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/combat_axes/combataxe_p3_m2.lua",
+          "functions_and_lines": "action_wield:149-187; special windup:188-250; special L/H:251-439; action_special_activate:1361-1389; class callback:1408-1423"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/combat_axes/combataxe_p3_m3.lua",
+          "functions_and_lines": "same special windup/L/H definitions 188-439; action_special_activate:1365-1393; class callback:1412-1427"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/extension_systems/weapon/special_classes/weapon_special_shovels.lua",
+          "functions_and_lines": "on_exit_damage_window:85-101"
+        }
+      ],
+      "existing_state": "Graph entries retain source action, start_action, start_entry, entry and chain key; existing graph cache stores topology witnesses. Beam special_contacts, powered, expiry, predicted timing. Native ordered array and action_priority. Distinct chainaxe special windup selection vs shovel windup AND sweep conditions.",
+      "required_edits": [
+        "Keep immutable graph cache topology only. At each hypothetical expansion resolve the relevant actual native link array in order using projected source action start, time scale, raw key, chain_time/chain_until, known running-state requirement and the exact supported scalar conditions for these three templates. A first valid alternative shadows later siblings; idle uses action_priority. Do not blindly choose first listed regardless of window. Do not execute arbitrary native Lua against fabricated/mutated live components. Unsupported conditions remain unknown, not false completion.",
+        "Use existing native live resolver at first executable step (including running action branch at emission); when evaluating a future chain time, use scalar projection without claiming live admission. Chainaxe M1 special_active required only on special windup; action_heavy_special itself has no such callback, so preserve legal heavy name after expiry between windup and sweep, but use actual start snapshot for powered profile. Shovels require active at both special windup and actual special L/H start. After hit, next ordered start falls back to native normal branch unless reactivated; a miss preserves folded state. Do not impose chainaxe condition on its ordinary next sweeps.",
+        "Modify Engine.choose candidate filtering after projected start times computed, and state passed to fallback search/native_route_search. Preserve root geometry and commitment. For bounded route search, include known projected state in existing visited key only where relevant and never schedule a later invalid condition; preserve final native verification at each emitted step.",
+        "For activation_marginal and activation_breakpoint_probe construct before/after state-aware reachable frontier using same geometry, actual post-activation action root (native direct link where present, or native idle root after toggle terminal), time cost and activation event. Do not reuse inactive graph entries as powered choices. Keep topology cache reusable; frontier cache and breakpoint probe cache must distinguish relevant projected state/timing and graph witness. No synthetic toggle if already active. For folding axes only native max_activations or manual_toggle deactivates; preserve across other reason/target changes."
+      ],
+      "invariants": [
+        "No inactive folded sweep forecast; no shadowed active root scored as selectable.",
+        "Chainaxe selected special windup remains distinct from later sweep snapshot.",
+        "Native actual ordered condition/identity checks remain final, no competing owner.",
+        "Existing timestamp-conditioned roots retain live native gate; no universal condition interpreter."
+      ],
+      "development_completion": [
+        "Both shovel marks compare actual active special L/H vs ordinary reachable L/H, and branch after debit/miss correctly.",
+        "Chainaxe M1 ordered/priority branch represented, exact special windup condition only.",
+        "No change to ordinary axes or native tables required; preserve existing safety."
+      ],
+      "future_acceptance": [
+        "Three exact marks: active and inactive idle/wield/running-sweep roots; first/second alternative at actual window; toggle cancellation, miss, hit/debit and return normal; expiry between chainaxe windup and sweep; shovel native explicit manual off and unwind reasons.",
+        "No special damage in inactive folded branch, no false native completion; all assertions use current exact identity and native terminal."
+      ],
+      "latest_source_precheck": "Inspect latest actual committed/pushed and uncommitted repository state and cited functions before edit; preserve newer equivalent fix. 0412-02 is evidence, not reset target. No execution or validation. After each coherent production change update CURRENT_SCOPE_143.json and WORK_STATE.md, commit and immediately push smartfamily-143-b18. Keep acceptance infrastructure separate. Preserve AGENTS.md workflow.",
+      "remaining_source_investigation": []
+    }
+  },
+  "additive_contracts": [
+    {
+      "source": "BATCH_MELEE_02_IMPLEMENTATION_UNITS.json",
+      "contract": {
+        "existing_unit_id": "MELEE01-ORDERED-BRANCH",
+        "additional_identities": [
+          "crowbar_p1_m1",
+          "combatsword_p3_m1",
+          "combatsword_p3_m2",
+          "combatsword_p3_m3"
+        ],
+        "precise_delta": "Crowbar generated branch arrays and actual toggle nodes as above. P3 each action_melee_start_left callback reads last_sweep_action_t + .5 <= native t; both first windup and first light finish stamp their own start_t, even on interruption, and native validates candidate before finishing previous action (ActionHandler 214-247,762-845). Where bounded lookahead actually revisits left root, carry the current observed weapon-extension scalar and projected start/finish callback stamp; validate at projected candidate t before applying source finish stamp. Never invoke finish callbacks on live state or create global cooldown. For P3 M1 return from L4, M2 no ordinary L3 return to left (L3 -> right), M3 L3 return to left, push and parry exits per template. Existing live root check already present; no claim that current real ordinary chains violate .5. If future path cannot reach gate within horizon, no added delay. Exact live admission remains authoritative."
+      }
+    },
+    {
+      "source": "BATCH_MELEE_03_IMPLEMENTATION_UNITS.json",
+      "contract": {
+        "existing_unit_id": "MELEE01-ORDERED-BRANCH",
+        "additional_identities": [
+          "forcesword_p1_m1",
+          "forcesword_p1_m2",
+          "forcesword_p1_m3",
+          "ogryn_club_p1_m2",
+          "ogryn_club_p1_m3",
+          "ogryn_powermaul_p1_m1",
+          "ogryn_hammer_2h_p1_m1",
+          "ogryn_pickaxe_2h_p1_m1",
+          "ogryn_pickaxe_2h_p1_m2"
+        ],
+        "precise_delta": [
+          "Extend projected condition evaluator in decision_edges/reachable_frontier_snapshot/Engine.choose with the exact native first-valid ordered array and start-priority rules for these marks, without invoking mutable native callbacks on invented state. ForceSword first windup requires last_sweep_action_t+.6<=prospective fixed time; finish callbacks of first windup/left light write their own start_t, not finish time. FS M1 and both pickaxes allow slide root only from proven current sliding (unknown future slide cannot grant it). Shovels: class-specific active-first fold L/H and inverse ordinary guards, exact action_special_activate node and .62 next edge, not generic permanent mode. Ogryn Powermaul: compare ordinary root with actual selected left/right activation node, then combo windup .85, activation .75 and corresponding projected slot. Hammer: keep exact chain-only second special windup and input-lane identity; no direct idle admission of nil start_input. In activation_marginal, after frontier starts at activated_action (or native post-terminal idle only when no chain and actual total elapsed), not current_action; use activation delay and actual action context, before/after budget and legality. Do not compare two abstract profiles for same unreachable root."
+        ],
+        "production_or_acceptance_files": [
+          {
+            "path": "install/mods/SmartMelee/scripts/mods/SmartMelee/SmartMeleeNativeActionGraph.lua",
+            "functions_and_lines": "decision_edges:392-521; reachable_frontier_snapshot:713-768"
+          },
+          {
+            "path": "install/mods/SmartMelee/scripts/mods/SmartMelee/SmartMeleeActivationPolicy.lua",
+            "functions_and_lines": "activation_marginal:190-233"
+          },
+          {
+            "path": "install/mods/SmartMelee/scripts/mods/SmartMelee/SmartMeleeCombatPlanner.lua",
+            "functions_and_lines": "decision_plan:173-220; build_plan:594-596"
+          },
+          {
+            "path": "install/mods/SmartMelee/scripts/mods/SmartMelee/SmartMeleeDecisionEngine.lua",
+            "functions_and_lines": "choose:772+"
+          },
+          {
+            "path": "install/mods/SmartMelee/scripts/mods/SmartMelee/SmartMeleeWeaponCatalog.lua",
+            "functions_and_lines": "weapon_special_effect_score:418-434; action_special_effect_score:396-416"
+          }
+        ],
+        "native_references": [
+          {
+            "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/force_swords/forcesword_p1_m1.lua",
+            "functions_and_lines": "individual conditional/ordered native actions as detailed in inventory"
+          },
+          {
+            "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/force_swords/forcesword_p1_m2.lua",
+            "functions_and_lines": "individual conditional/ordered native actions as detailed in inventory"
+          },
+          {
+            "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/force_swords/forcesword_p1_m3.lua",
+            "functions_and_lines": "individual conditional/ordered native actions as detailed in inventory"
+          },
+          {
+            "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/ogryn_clubs/ogryn_club_p1_m2.lua",
+            "functions_and_lines": "individual conditional/ordered native actions as detailed in inventory"
+          },
+          {
+            "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/ogryn_clubs/ogryn_club_p1_m3.lua",
+            "functions_and_lines": "individual conditional/ordered native actions as detailed in inventory"
+          },
+          {
+            "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/ogryn_power_mauls/ogryn_powermaul_p1_m1.lua",
+            "functions_and_lines": "individual conditional/ordered native actions as detailed in inventory"
+          },
+          {
+            "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/ogryn_hammers_2h/ogryn_hammer_2h_p1_m1.lua",
+            "functions_and_lines": "individual conditional/ordered native actions as detailed in inventory"
+          },
+          {
+            "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/ogryn_pickaxes_2h/ogryn_pickaxe_2h_p1_m1.lua",
+            "functions_and_lines": "individual conditional/ordered native actions as detailed in inventory"
+          },
+          {
+            "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/ogryn_pickaxes_2h/ogryn_pickaxe_2h_p1_m2.lua",
+            "functions_and_lines": "individual conditional/ordered native actions as detailed in inventory"
+          },
+          {
+            "path": "native_source/Darktide-Source-Code-1.13.4/scripts/utilities/action/action_handler.lua",
+            "functions_and_lines": "_validate_action:697+; _validate_chain_action:846+; _valid_action_from_action_input:910+; _get_next_action:994+; action_input_is_currently_valid:1105+"
+          }
+        ],
+        "original_requirement_ids": [
+          1,
+          2,
+          5,
+          9,
+          10,
+          12
+        ],
+        "caller_changes": [
+          "Extend projected condition evaluator in decision_edges/reachable_frontier_snapshot/Engine.choose with the exact native first-valid ordered array and start-priority rules for these marks, without invoking mutable native callbacks on invented state. ForceSword first windup requires last_sweep_action_t+.6<=prospective fixed time; finish callbacks of first windup/left light write their own start_t, not finish time. FS M1 and both pickaxes allow slide root only from proven current sliding (unknown future slide cannot grant it). Shovels: class-specific active-first fold L/H and inverse ordinary guards, exact action_special_activate node and .62 next edge, not generic permanent mode. Ogryn Powermaul: compare ordinary root with actual selected left/right activation node, then combo windup .85, activation .75 and corresponding projected slot. Hammer: keep exact chain-only second special windup and input-lane identity; no direct idle admission of nil start_input. In activation_marginal, after frontier starts at activated_action (or native post-terminal idle only when no chain and actual total elapsed), not current_action; use activation delay and actual action context, before/after budget and legality. Do not compare two abstract profiles for same unreachable root."
+        ],
+        "state_transition_invariants": [
+          "Use scalar copied state, no mutation of native action tables; final live native admission mandatory; no template-wide blanket override."
+        ],
+        "development_completion_criteria": "Latest branch implements the listed delta in the existing unit; source identity, state transitions and callers agree; no executable validation performed in development.",
+        "future_independent_acceptance": [
+          "Ordered branch conflict where first valid native candidate differs from best heuristic, exact ordinary and active root times; no projected unconditional slide; both activation-node variants, native light/heavy transitions and exact manual/native rejections."
+        ],
+        "latest_source_precheck": "Read the actual current branch and uncommitted changes for the cited functions before edit; preserve newer equivalent fixes."
+      }
+    },
+    {
+      "source": "BATCH_MELEE_04_IMPLEMENTATION_UNITS.json",
+      "contract": {
+        "existing_unit_id": "MELEE01-ORDERED-BRANCH",
+        "additional_identities": [
+          "ogryn_pickaxe_2h_p1_m3",
+          "powermaul_2h_p1_m2",
+          "powermaul_p1_m1",
+          "powermaul_p1_m2",
+          "powermaul_p2_m1",
+          "powermaul_p3_m1",
+          "saw_p1_m1",
+          "transonic_sword_transonic_knife_p1_m1"
+        ],
+        "precise_delta": [
+          "Keep native ordered alternatives in decision_edges grouped by raw action input and intermediate windup. Native idle chooses highest valid priority; chain chooses first valid, not score-max over impossible siblings. In future roots only project source-supported predicates from current bounded state; do not call live native callbacks with fabricated ScriptUnit components. Live native admission remains authoritative.",
+          "Pickaxe M3 and Crusher M2 slide priority2 iff native movement_state_component.method==sliding, ordinary priority1 fallback. Unknown future movement => do not promise slide route.",
+          "P1/P2 Shock and Saw return-left gate last_sweep_action_t+.55, updated from native action start in finish callbacks; combined Transonic ordinary/wield/active gate .5. Project prior action start timestamps only for those callbacks. No universal cooldown.",
+          "Arc push_follow_up selects powered weapon_shout first iff projected mode active, otherwise ordinary sweep. Native charge cost and live slot validity are separate.",
+          "Combined Transonic: wield first active windup then ordinary fallback; neutral priority2 conditional active vs priority1 normal; preserve conditional deactivate/activate chains, explicit transition L/H and raw cancel/hold. Never enumerate both modes as simultaneously legal; mode-specific frontier/cache keyed by actual slot and graph generation."
+        ],
+        "production_or_acceptance_files": [
+          {
+            "path": "install/mods/SmartMelee/scripts/mods/SmartMelee/SmartMeleeWeaponCatalog.lua",
+            "functions_and_lines": "legal_root_probe_next22:146-234; chain_entries:268-285; profile_features:307-335"
+          },
+          {
+            "path": "install/mods/SmartMelee/scripts/mods/SmartMelee/SmartMeleeNativeActionGraph.lua",
+            "functions_and_lines": "combo_edge_time18:254-298; decision_edges:392-521; normal_moveset_entries:586-652; moveset_signature / runtime_moveset_signature:653-712"
+          },
+          {
+            "path": "install/mods/SmartMelee/scripts/mods/SmartMelee/SmartMeleeActionTiming.lua",
+            "functions_and_lines": "native_root_windup146:419-442; native_root_edges146:446-499; native_admission146:500-556; native_condition146:622-628"
+          },
+          {
+            "path": "install/mods/SmartMelee/scripts/mods/SmartMelee/SmartMeleeCombatPlanner.lua",
+            "functions_and_lines": "decision_plan:78-220; build_plan:509-756"
+          },
+          {
+            "path": "install/mods/SmartMelee/scripts/mods/SmartMelee/SmartMeleeDecisionEngine.lua",
+            "functions_and_lines": "measure_target:188-303; project:304-398; eligible:399-405; choose:772-1399"
+          },
+          {
+            "path": "install/mods/SmartMelee/scripts/mods/SmartMelee/SmartMeleeActivationPolicy.lua",
+            "functions_and_lines": "transonic_alternate_entries:316-334; transonic_runtime_mode:336-346; transonic_desired_mode:348-362; transonic_edge_matches_transition:364-378; mode_switch_context_bonus:380-449"
+          },
+          {
+            "path": "install/mods/SmartMelee/scripts/mods/SmartMelee/SmartMeleeNativeActionGraph.lua",
+            "functions_and_lines": "normal_moveset_entries:586-652; runtime_moveset_signature:666-712; entries_frontier_snapshot:713-747"
+          }
+        ],
+        "native_references": [
+          {
+            "path": "native_source/Darktide-Source-Code-1.13.4/scripts/foundation/utilities/table.lua",
+            "functions_and_lines": "_table_clone:38-54; table.add_missing:263+; table.clone later fallback/override:1663+"
+          },
+          {
+            "path": "native_source/Darktide-Source-Code-1.13.4/scripts/utilities/action/action_input_hierarchy.lua",
+            "functions_and_lines": "update_hierarchy_entry:5-26"
+          },
+          {
+            "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/base_template_settings.lua",
+            "functions_and_lines": "generate_unwield_action:110-133; standard native actions:161-320; generate_action_overrides:323-339; generate_wield_chain_actions:341-376; effective generate_inspect_action:401-422; generate_inspect_3p_action:424-459"
+          },
+          {
+            "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/default_melee_action_input_setup.lua",
+            "functions_and_lines": "action_inputs and hierarchy:5-245"
+          },
+          {
+            "path": "native_source/Darktide-Source-Code-1.13.4/scripts/utilities/action/action_handler.lua",
+            "functions_and_lines": "_finish_action:214-247; native start and snapshot:266-326; _check_chain_actions:762-845; _validate_chain_action / _validate_single_chain_action:846-909; _valid_action_from_action_input:910-934; _check_new_actions:976-1002"
+          },
+          {
+            "path": "native_source/Darktide-Source-Code-1.13.4/scripts/extension_systems/weapon/actions/action_weapon_shout.lua",
+            "functions_and_lines": "start and actual dispatch:46-97,121-162"
+          },
+          {
+            "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/ogryn_pickaxes_2h/ogryn_pickaxe_2h_p1_m3.lua",
+            "functions_and_lines": "mark-specific exact native actions/callbacks in inventory record"
+          },
+          {
+            "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/power_mauls_2h/powermaul_2h_p1_m2.lua",
+            "functions_and_lines": "mark-specific exact native actions/callbacks in inventory record"
+          },
+          {
+            "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/power_mauls/powermaul_p1_m1.lua",
+            "functions_and_lines": "mark-specific exact native actions/callbacks in inventory record"
+          },
+          {
+            "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/power_mauls/powermaul_p1_m2.lua",
+            "functions_and_lines": "mark-specific exact native actions/callbacks in inventory record"
+          },
+          {
+            "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/power_mauls/powermaul_p2_m1.lua",
+            "functions_and_lines": "mark-specific exact native actions/callbacks in inventory record"
+          },
+          {
+            "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/power_mauls/powermaul_p3_m1.lua",
+            "functions_and_lines": "mark-specific exact native actions/callbacks in inventory record"
+          },
+          {
+            "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/saws/saw_p1_m1.lua",
+            "functions_and_lines": "mark-specific exact native actions/callbacks in inventory record"
+          },
+          {
+            "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/transonic_sword_transonic_knife/transonic_sword_transonic_knife_p1_m1.lua",
+            "functions_and_lines": "mark-specific exact native actions/callbacks in inventory record"
+          }
+        ],
+        "original_requirement_ids": [
+          1,
+          2,
+          5,
+          9,
+          10,
+          12,
+          21,
+          22,
+          23,
+          24,
+          44,
+          47
+        ],
+        "dependencies_to_preserve_or_add": [
+          "MELEE01-SNAPSHOT",
+          "MELEE01-CONTACT-FORECAST",
+          "S03-BUDGET"
+        ],
+        "caller_changes": [
+          "decision_edges/normal_moveset_entries/entries_frontier_snapshot retain predicate/ordered group; decision_plan API edges and Engine.choose resolve projected groups at branch time; final native_admission146 validates exact legal edge. All root/frontier callers use same representation; no duplicate graph."
+        ],
+        "state_transition_invariants": [
+          "No invented future movement or buff evidence; exact native priority and first-valid; no side effects on native conditions; when unresolved, conservative stop/replan; maintain shared budget."
+        ],
+        "development_completion_criteria": [
+          "Every named mark retains individual graph and native timing; paired stance graph no mixed-mode suffix inference."
+        ],
+        "future_independent_acceptance": [
+          "Slide true/false, .55/.5 callback boundary with native timestamps, active/inactive pushfollow and paired wield mode, interrupted conditional transition and real final gate."
+        ],
+        "latest_source_precheck": "Before editing, compare the cited functions in latest actual smartfamily-143-b18 working tree and commits; retain already-correct newer work. Do not reset to 0412-02. Production edits and acceptance edits separate. No validation execution.",
+        "executable_validation_authorized": false,
+        "remaining_source_investigation": []
+      }
+    }
+  ],
+  "latest_state": "PENDING_LATEST_SOURCE_RECONCILIATION",
+  "validation_status": "NOT_ATTEMPTED",
+  "do_not_execute_validation": true
+}

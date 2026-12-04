@@ -1,0 +1,161 @@
+{
+  "unit_id": "R03-PHOSPHOR-VALUE",
+  "canonical_class": "PRODUCTION",
+  "canonical_priority": "P2",
+  "batch_id": "DEV_37",
+  "original_requirement_ids": [
+    3,
+    4,
+    6,
+    8,
+    44,
+    47
+  ],
+  "dependencies_original_union": [
+    "C02-CONTEXT",
+    "R01-HITSCAN-GEOMETRY",
+    "R01-NATIVE-RECEIPT",
+    "S03-BUDGET"
+  ],
+  "depends_on_batches": [
+    "DEV_01",
+    "DEV_17",
+    "DEV_21",
+    "DEV_25"
+  ],
+  "internal_dependency_members": [],
+  "external_evidence_dependencies": [],
+  "binding_resolution_notes": [],
+  "implementation_checklist_deduplicated": [
+    "Add a typed native inherent-effect profile to existing SmartAoEValue.native_profile/profile when exact selected Phosphor hitscan template exposes real minion-hit explosion, explode_once, arming distance and native backblast buff. Use actual native radius and target filters, compare actual direct hit value separately. In factor_for/choose represent zero-attack impact/control and bounded conditional buff opportunity, not other.dmg*factor as direct damage on neighbors. Exclude forbidden or urgent displacement; no claim that geometry is authoritative server effect. Preserve existing native first-surface gate and use parent budget.",
+    "Use actual native on-equip proc conditions and current observable target buffs when available: only wielded matching item, damaging ranged hit, one-stack burn and rending refresh. Backblast can apply burn through its own native effect, not rending by inference. Price one prospective burn interval conservatively and control only where native source and current eligibility support it; do not award 20/.55 ticks. Preserve current SmartFireCycle.native_dot_snapshot146/new_dot_guard146 and actual confirmed report guard; no second hook. Any prospective effect remains unobserved, never fabricated progress or damage.",
+    "Carry current exact profile/effect metadata through existing target evaluation, compare weakspot/torso using actual native damage profile (including ignore_hitzone_multiplier and finesse) and conditionally useful impact/burn versus current direct best. Separate immediate priority damage from future effect, do not wait on unconfirmed burn. No R01-CHEM mode switching or projectile marking inferred.",
+    "SmartAimingTargetEvaluation existing candidate pool/choose passes typed effect inputs (scalar current, no additional native object retention); existing dot report and shared first-hit used unchanged.",
+    "R01-CONTACT handles actual pistol whip; no buff-on-ranged-hit credit for sweep."
+  ],
+  "defining_contract": {
+    "source": "BATCH_RANGED_03_IMPLEMENTATION_UNITS.json",
+    "contract": {
+      "unit_id": "R03-PHOSPHOR-VALUE",
+      "operation": "ADD",
+      "priority": "P2",
+      "priority_contract": {
+        "parent_versions": [],
+        "change_to_parent_priority_authorized": false,
+        "batch_priority_reason": "Keep earlier and original queue priority/dependencies. This is additive scope, not a reschedule; where earlier extensions differ retain the stronger safety/prerequisite ordering. No silent override."
+      },
+      "change_class": "PRODUCTION",
+      "disposition": "CONFIRMED_PRODUCTION_CHANGE_REQUIRED",
+      "original_requirement_ids": [
+        3,
+        4,
+        6,
+        8,
+        44,
+        47
+      ],
+      "assigned_identities": [
+        "phosphor_pistol_p1_m1"
+      ],
+      "latest_source_precheck": "Read actual latest branch, working tree and all parent changes for this exact ID before editing. The cited 0412-02 source is evidence, not a reset target. If already fixed, preserve and record rather than duplicate. No executable validation.",
+      "defect": "Current SmartAoEValue.native_profile 33-93 handles pellets and plasma but no inherent Phosphor profile, despite actual native hitscan on-minion-hit once-only backblast and typed burn/rending. Existing dot guard only reacts after confirmed buff report; it does not value legal initial control/effect opportunity. Backblast is zero attack, and treating it as direct shot AoE damage would be incorrect.",
+      "production_or_acceptance_files": [
+        {
+          "path": "install/mods/SmartAiming/scripts/mods/SmartAiming/SmartAoEValue.lua",
+          "functions_and_lines": "native_profile 33-93; profile 127-151; factor_for 211-272; choose 273-405"
+        },
+        {
+          "path": "install/mods/SmartAiming/scripts/mods/SmartAiming/SmartAimingTargetEvaluation.lua",
+          "functions_and_lines": "native AoE profile 1128-1137; pooled first-surface entries 1405-1444; damage forecasts and choose 1530-1559"
+        },
+        {
+          "path": "install/mods/SmartAiming/scripts/mods/SmartAiming/SmartFireCycle.lua",
+          "functions_and_lines": "native_state 126-154; resolve 156-264; active_configuration146 296-307; configuration_identity29 314-332; describe 333-375; live_description 452-581; resources 585-649; native_dot_snapshot146 709-776; observe 778-813; decision 814-861; install shared_report 862-902 and native preparation 903-912"
+        },
+        {
+          "path": "install/mods/SmartAiming/scripts/mods/SmartAiming/SmartAimingDamageAndWeakspots.lua",
+          "functions_and_lines": "_estimate_noncrit_damage 242-371; _damage_cache_estimate 665-714"
+        },
+        {
+          "path": "install/mods/SmartAiming/scripts/mods/SmartAiming/SmartAimingTargetSelection.lua",
+          "functions_and_lines": "_choose_candidate 700-794,1348+"
+        }
+      ],
+      "native_contract_references": [
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/phosphor_pistol/settings_templates/phosphor_pistol_hitscan_templates.lua",
+          "lines": "11-35",
+          "contract": "Actual M1 hitscan radius .075, on-minion-hit once-only explosion, arming distance zero."
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/phosphor_pistol/settings_templates/phosphor_pistol_damage_profile_templates.lua",
+          "lines": "45-205",
+          "contract": "Direct attack, armor/falloff and hitzone flags distinct from backblast zero attack, impact 1."
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/phosphor_pistol/settings_templates/phosphor_pistol_explosion_templates.lua",
+          "lines": "12-35",
+          "contract": "Native backblast radius, on-hit phosphor_burn, suppression; not direct shot damage applied to all neighbors."
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/buff/weapon_buff_templates.lua",
+          "lines": "2398-2472",
+          "contract": "Wielded item-matched damaging ranged hit procs burn and rending; one-stack interval burn .55 and hit-mass modifiers; authoritative effect."
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/extension_systems/weapon/actions/action_shoot_hit_scan.lua",
+          "lines": "145-237",
+          "contract": "Selected fire_config, default combined ray or configured ordered static/dynamic casts, native process_hits and resulting shot identity."
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/utilities/attack/hit_scan.lua",
+          "lines": "40-76,177-305",
+          "contract": "Native read-only ray and sphere helpers, hit-mass/armor stops, armor explosion, object penetration and exit effects; do not invoke process_hits for a forecast."
+        }
+      ],
+      "existing_state": [
+        "Current selected wp.mode/hit_scan_template and buff identity, existing dot guard bounded records/one-tick decision, verified target frontier and current armor/health; no new native buff ledger."
+      ],
+      "required_changes": [
+        "Add a typed native inherent-effect profile to existing SmartAoEValue.native_profile/profile when exact selected Phosphor hitscan template exposes real minion-hit explosion, explode_once, arming distance and native backblast buff. Use actual native radius and target filters, compare actual direct hit value separately. In factor_for/choose represent zero-attack impact/control and bounded conditional buff opportunity, not other.dmg*factor as direct damage on neighbors. Exclude forbidden or urgent displacement; no claim that geometry is authoritative server effect. Preserve existing native first-surface gate and use parent budget.",
+        "Use actual native on-equip proc conditions and current observable target buffs when available: only wielded matching item, damaging ranged hit, one-stack burn and rending refresh. Backblast can apply burn through its own native effect, not rending by inference. Price one prospective burn interval conservatively and control only where native source and current eligibility support it; do not award 20/.55 ticks. Preserve current SmartFireCycle.native_dot_snapshot146/new_dot_guard146 and actual confirmed report guard; no second hook. Any prospective effect remains unobserved, never fabricated progress or damage.",
+        "Carry current exact profile/effect metadata through existing target evaluation, compare weakspot/torso using actual native damage profile (including ignore_hitzone_multiplier and finesse) and conditionally useful impact/burn versus current direct best. Separate immediate priority damage from future effect, do not wait on unconfirmed burn. No R01-CHEM mode switching or projectile marking inferred."
+      ],
+      "caller_changes": [
+        "SmartAimingTargetEvaluation existing candidate pool/choose passes typed effect inputs (scalar current, no additional native object retention); existing dot report and shared first-hit used unchanged.",
+        "R01-CONTACT handles actual pistol whip; no buff-on-ranged-hit credit for sweep."
+      ],
+      "state_transition_invariants": [
+        "One emitted attack separate from native direct/impact/buff effect; no fake secondary direct damage, hit or guaranteed tick; exact active profile; urgency and safety override optional forecast."
+      ],
+      "expected_behavior": [
+        "Current native Phosphor direct and inherent control/effect opportunity compared within existing scorer; prospective effect clearly distinct from observed native report; correct current dot path retained."
+      ],
+      "existing_behavior_to_preserve": [
+        "Current dot guard observed-report and age/generation controls, native source item matching, manual single-shot/ADS and existing reload, no extra writer."
+      ],
+      "regression_risks": [
+        "Overcrediting one-stack duration, treating zero-attack blast as direct shot damage, attributing another item buff, unnecessary target switching, duplicate event hook."
+      ],
+      "development_completion_criteria": [
+        "Current native Phosphor direct and inherent control/effect opportunity compared within existing scorer; prospective effect clearly distinct from observed native report; correct current dot path retained."
+      ],
+      "future_independent_acceptance": [
+        "Later source exact first-hit/explosion once, zero attack and impact, eligible/ineligible item matching and damaging ranged result, one-stack refresh/removal, active rending, confirmed native observed tick vs unknown, urgent enemy/no displacement, no secondary hit from emission."
+      ],
+      "depends_on": [
+        "R01-NATIVE-RECEIPT",
+        "R01-HITSCAN-GEOMETRY",
+        "C02-CONTEXT",
+        "S03-BUDGET"
+      ],
+      "preserve_parent_unit": false,
+      "executable_validation_authorized": false,
+      "remaining_source_investigation": []
+    }
+  },
+  "additive_contracts": [],
+  "latest_state": "PENDING_LATEST_SOURCE_RECONCILIATION",
+  "validation_status": "NOT_ATTEMPTED",
+  "do_not_execute_validation": true
+}

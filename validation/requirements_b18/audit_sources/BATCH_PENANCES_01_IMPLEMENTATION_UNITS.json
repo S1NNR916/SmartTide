@@ -1,0 +1,1824 @@
+{
+  "schema_version": "PENANCES_01-static-additive-v1",
+  "batch_id": "PENANCES_01",
+  "mode": "FOCUSED_STATIC_SOURCE_AUDIT",
+  "branch": "smartfamily-143-b18",
+  "checkpoint": "0412-02",
+  "archive_sha256": "22a8dfc0f35ae99295d2bf9e3ca8f6f84207a9c8f2153ba16aeb09725739934e",
+  "canonical_production_sha256_from_final_queue": "ef2ae1a193d43c48b8bbca940a179e027a05eb92ba25c9ccc00487b783785356",
+  "canonical_hash_recomputed_for_batch": false,
+  "production_modified": false,
+  "production_modification_authorized": false,
+  "candidate_code_executed": false,
+  "executable_validation_authorized": false,
+  "executable_validation_executed": false,
+  "historical_baseline_used": false,
+  "github_accessed": false,
+  "release_approved": false,
+  "original_denominators": {
+    "inventory": 199,
+    "requirements": 50,
+    "melee": 71,
+    "melee_matrix": 1846,
+    "ranged": 65,
+    "ranged_matrix": 1560,
+    "historical_fire": 2286,
+    "historical_fg": 56,
+    "delegated_active": 6,
+    "inactive": 1,
+    "fg_input_contract": 4,
+    "historical_gates": 19,
+    "smm_cases": 81,
+    "smm_replays": 40,
+    "benchmarks": 170,
+    "equal_work": 20,
+    "profiling": 12,
+    "determinism": 7
+  },
+  "input_artifact_hashes": {
+    "SMARTTIDE_B18_FINAL_STATIC_AUDIT.md": "87eb8533092d62b70a8b60d88ce3b92e3f891d6d2d180909eecb4363e6605d6e",
+    "SMARTTIDE_B18_FINAL_WEAPON_ABILITY_INVENTORY.csv": "5ff649b631fbad09b2ea9f8359014fee3b5f3041c5f8e9a97a0d93ecd2d65942",
+    "SMARTTIDE_B18_FINAL_IMPLEMENTATION_WORK_QUEUE.json": "abb17a96ff4b7b74f3f4f9c5d4997369e5d27113d7335178671fe97c48725ec8",
+    "BATCH_FG_01_IMPLEMENTATION_UNITS.json": "340f4db1224efadb4862ad91b6737981f097774223cbe0a7ad44bb63a1e04945",
+    "BATCH_FG_02_IMPLEMENTATION_UNITS.json": "7b7a3d051e0c511362b8e359ac8d9165f25f59fee943b79a7d77ad81edaa3b98",
+    "BATCH_MELEE_01_IMPLEMENTATION_UNITS.json": "685799728beb0a3f46b41b75c9dfb065b3effabbb9afc8d9635cca859b6b6ad9",
+    "BATCH_MELEE_02_IMPLEMENTATION_UNITS.json": "4fcb3f75b421657eb05bcdedbf5d333edc1c7fa3c8d5ef19a01d2b966e806860",
+    "BATCH_MELEE_03_IMPLEMENTATION_UNITS.json": "f094597f7ae040d8a9002980f1d7adf9a79feb93062413eedd1f4ebfc904a065",
+    "BATCH_MELEE_04_IMPLEMENTATION_UNITS.json": "e015569f397d8d00872c23fecde65595841005d775ecbffcbdfb630e9c509258",
+    "BATCH_RANGED_01_IMPLEMENTATION_UNITS.json": "1e3a4a71e8917c0cad53a4b0a9c434e112bc5e3d725fd5155322fb17ed95e9a6",
+    "BATCH_RANGED_02_IMPLEMENTATION_UNITS.json": "b7af77abe2903334adc5cc22658f45d24148378ee54bae817541a11384b0f7de",
+    "BATCH_RANGED_03_IMPLEMENTATION_UNITS.json": "8cdb4de88b6d7ea4a1ae0e87097a6946dc3179bdc62f8ce774fa61e542d6dcdf",
+    "BATCH_RANGED_04_IMPLEMENTATION_UNITS.json": "0c822bccb1f4fad8ed0de53b0c8a77966c35035206a57f2aef7c14014c73f6f7",
+    "BATCH_RANGED_01_INVENTORY_DELTA.json": "b7b02c39643eae8eb2a225ac3caf26bcf5e3979af911d61b609fadc3a84fe417",
+    "BATCH_RANGED_02_INVENTORY_DELTA.json": "7a69534223be1a9d29316c8d88019ca7f1f6452aef748d63c4bc73b2a4dafaa4",
+    "BATCH_RANGED_03_INVENTORY_DELTA.json": "f3a6f622be1c327703165de455407488288ab0bc7d6d3ffa3c1954b8f57b5d4c",
+    "BATCH_RANGED_04_INVENTORY_DELTA.json": "b5ec372e0a53aafecddf7f90949c82b2c4b8f490dc52305e6b6c01089bb75666"
+  },
+  "counts": {
+    "requirements_assigned": 4,
+    "requirements_inspected": 4,
+    "requirements_resolved": 0,
+    "requirements_unresolved": 4,
+    "delegated_assigned": 1,
+    "delegated_inspected": 1,
+    "delegated_resolved": 1,
+    "delegated_unresolved": 0,
+    "objective_declarations_indexed": 160,
+    "objective_dispositions": {
+      "SOURCE_INVESTIGATION_INCOMPLETE": 117,
+      "CONFIRMED_PRODUCTION_CHANGE_REQUIRED": 34,
+      "REVIEWED_NO_CHANGE": 5,
+      "IMPLEMENTED_AWAITING_VALIDATION": 4
+    },
+    "ranged_identities_accounted": 65,
+    "native_action_entries_indexed": 282,
+    "source_files_byte_verified": 149,
+    "source_provenance_entries": 151,
+    "new_production_units": 0,
+    "existing_production_extensions": 9,
+    "acceptance_extensions": 3
+  },
+  "audit_complete": false,
+  "work_units": [],
+  "existing_unit_extensions": [
+    {
+      "extends_unit_id": "FG01-SKULL-ORDER",
+      "unit_id": "FG01-SKULL-ORDER",
+      "priority": "P1",
+      "change_type": "PRODUCTION",
+      "operation": "ADDITIVE_EXTENSION",
+      "original_requirement_ids": [
+        29,
+        30,
+        44,
+        45
+      ],
+      "parent_contract_sources": [
+        {
+          "file": "BATCH_FG_01_IMPLEMENTATION_UNITS.json",
+          "section": "work_units",
+          "priority": "P1"
+        }
+      ],
+      "production_functions": [
+        "install/mods/SmartPetCommander/scripts/mods/SmartPetCommander/SmartPetHoundSkullState.lua:143-157,168-207,217-438,443-588 (_auto_hack_send, _auto_hack_tick, request_data_interrogator_hack, prefer_servo_hack_for_data_interrogator, puzzle_handoff_status39, puzzle_decoder_observation42, release_puzzle_handoff39)",
+        "install/mods/SmartPetCommander/scripts/mods/SmartPetCommander/SmartPetViewAndTagging.lua:370-517",
+        "install/mods/SmartPetCommander/scripts/mods/SmartPetCommander/SmartPetCompanionFeedback.lua:83-125,159-302",
+        "install/mods/SmartPetCommander/scripts/mods/SmartPetCommander/SmartPetPhysicalInput.lua:120-205,326-384,487-643",
+        "install/mods/SmartPetCommander/scripts/mods/SmartPetCommander/SmartPetLifecycle.lua:284-564",
+        "install/mods/SmartPuzzleSolver/scripts/mods/SmartPuzzleSolver/SmartPuzzleSolver.lua:14-31",
+        "install/mods/SmartPuzzleSolver/scripts/mods/SmartPuzzleSolver/ServoAdapter.lua:3-89",
+        "install/mods/SmartPuzzleSolver/scripts/mods/SmartPuzzleSolver/InputOwner.lua:121-144,205-225"
+      ],
+      "native_contract": [
+        "native_source/Darktide-Source-Code-1.13.4/scripts/settings/smart_tag/double_tag/cryptic_double_tag_templates.lua:12-139",
+        "native_source/Darktide-Source-Code-1.13.4/scripts/settings/smart_tag/double_tag/cryptic_double_tag_settings.lua:4-37",
+        "native_source/Darktide-Source-Code-1.13.4/scripts/extension_systems/smart_tag/smart_tag_system.lua:199-302,323-377,526-701,739-917",
+        "native_source/Darktide-Source-Code-1.13.4/scripts/utilities/companion/companion_servo_skull_ability.lua:423-615",
+        "native_source/Darktide-Source-Code-1.13.4/scripts/extension_systems/behavior/nodes/actions/bt_hack_decode_action.lua:10-205",
+        "native_source/Darktide-Source-Code-1.13.4/scripts/extension_systems/perception/target_selection_templates/companion_servo_skull_target_selection_template.lua:55-141"
+      ],
+      "root_cause": "Native server tag start/update may reject, retry or replace after local request; stop callbacks are no-ops. Current auto-hack adopts existing own manual tags, pcall nil marks acceptance, any hacking state renews lease, release clears unrelated pending and cancels same-target manual tag, forced external request replaces target without serial, replicated target ACK can be autonomous, and local deadline cannot prove old native request terminal.",
+      "required_changes": [
+        "Extend existing auto-hack pending/force and existing companion feedback with a single bounded serial scoped to player unit, exact companion, current system/session, target unit + registered object/level ID, tag template, baseline tag IDs and actually observed tag ID. Do not retain native object beyond its generation. Snapshot baseline before existing native call; host can synchronously create tag before return. Successful call is REQUESTED only. Existing same-owner tag is OBSERVED_MANUAL_OR_PREEXISTING, not owned auto, unless exact prior automatic serial proves identity. A native same-target reply without request nonce is ambiguous; no success or cancellation ownership from coincidence.",
+        "In _auto_hack_send/_auto_hack_tick require current decoder validity, exact context, current registered tag and companion native state + hacking_unit_id matching target level ID. Do not renew pending from unrelated hacking, forced request or generic target. Keep pending until exact reservation/operation retires, rejected/timeout -> UNKNOWN with bounded per-current-context fence (not a new request); native tag may retry. Reconcile native tag group replacement after creation; separate old and new serials, never clear replacement from old callback. Do not overwrite another live manual/teammate reservation or force new request through current manual suppression.",
+        "request_data_interrogator_hack and prefer_servo_hack_for_data_interrogator must bind exact requester/target/serial; reject invalid target/no clock/no companion, unrelated busy request or retired context, not return true for generic active hack. Return accepted-for-observation only, retain old boolean compatibility and optional serial for new bridge. Release only matching auto reservation/request; validate exact tag ID, tagger and live native cancellation contract. Do not use direct RPC to bypass is_cancelable=false. Native tag removal != hacking stop. Clear matching force/pending individually only after evidence; if not safely cancelable observe and retire as UNKNOWN.",
+        "SmartPetViewAndTagging and CompanionFeedback: capture pre-call target/template/registered tag and per-owner generation; create evidence independent of debug. Separate native reservation from active hack, native buff/target effect, actual terminal. Same-target repeated response or autonomous target match cannot prove command. Late callback must not renew old owner, mutate new serial, re-trigger, restore old camera or report progress. Preserve ordinary dog feedback and bounded dedup.",
+        "Update actual puzzle bridge SmartPuzzleSolver:14-31 / ServoAdapter.step, stop, manual, observe_completion, cancel_ready/cancel_sent / InputOwner to carry matching serial, distinguish reservation, exact native active decoder, completion observed (cause unknown), and local handoff timeout. Existing manual fallback remains; a manual or noncancelable tag must not be retired by automatic release. Current 1.5 s fence is local uncertainty timeout, not native completion.",
+        "Retire only current-owned serial on native target/companion removal, player death/respawn, mission/world/session/clock replacement, disable/unload. Keep bounded unknown tombstone only within valid current session; no replay of stale callbacks or native calls on invalid objects. Preserve manual requests, actual emergency cancellation and native effect readback."
+      ],
+      "state_transition_invariants": [
+        "No tag/predicted contact == objective completion.",
+        "One native request owner and separate reservation/active/effect/terminal facts.",
+        "Same-target repeated commands and replacement are separate local ownership generations; no cross-generation cancellation.",
+        "Late ambiguous RPC cannot prove request ownership; fail closed."
+      ],
+      "additional_dependencies": [
+        "C02-CONTEXT",
+        "C01-HOLD",
+        "F04-BASE-SKULL"
+      ],
+      "dependencies_rule": "Preserve all existing parent dependencies and priorities. Check latest branch/local changes before applying each edit.",
+      "preserve": [
+        "Existing native Medicae/Purgator, native retry and cancellation semantics; no second companion controller, no direct native state writes."
+      ],
+      "regression_risks": [
+        "Canceling manual tags, false ACK from autonomous target, double requests, prematurely freeing old serial, dead native object access."
+      ],
+      "development_completion_criteria": [
+        "All named FG01 omission branches have exact generation/target/tag checks and explicit ambiguous result. Puzzle adapter preserves observed completion without claiming its cause."
+      ],
+      "future_external_acceptance": [
+        "Exact host synchronous and remote late response; same/different target; manual preexisting tag; rejected then native retry; group replacement; noncancelable tag; manual/death/respawn/mission/disable/unload; exact native decoder id, completion hook and stat readback. Proposed delegated fixtures in A03-FG."
+      ]
+    },
+    {
+      "extends_unit_id": "F04-BASE-SKULL",
+      "unit_id": "F04-BASE-SKULL",
+      "priority": "P1",
+      "change_type": "PRODUCTION",
+      "operation": "ADDITIVE_EXTENSION",
+      "original_requirement_ids": [
+        29,
+        30
+      ],
+      "parent_contract_sources": [
+        {
+          "file": "SMARTTIDE_B18_FINAL_IMPLEMENTATION_WORK_QUEUE.json",
+          "section": "work_units",
+          "priority": "P1"
+        },
+        {
+          "file": "BATCH_FG_01_IMPLEMENTATION_UNITS.json",
+          "section": "existing_unit_extensions",
+          "priority": "P1"
+        }
+      ],
+      "production_functions": [
+        "install/mods/SmartPetCommander/scripts/mods/SmartPetCommander/SmartPetHoundSkullState.lua:274-438,443-588",
+        "install/mods/SmartPetCommander/scripts/mods/SmartPetCommander/SmartPetCompanionFeedback.lua:83-125,159-302",
+        "install/mods/SmartPetCommander/scripts/mods/SmartPetCommander/SmartPetViewAndTagging.lua:370-517"
+      ],
+      "native_contract": [
+        "native_source/Darktide-Source-Code-1.13.4/scripts/utilities/companion/companion_servo_skull_ability.lua:305-435,492-581",
+        "native_source/Darktide-Source-Code-1.13.4/scripts/settings/smart_tag/double_tag/cryptic_double_tag_templates.lua:12-139"
+      ],
+      "root_cause": "Existing feedback accepts target equality as response; G and contextual double-tag have different native states, resource pools and terminals.",
+      "required_changes": [
+        "Reuse exact FG01-SKULL-ORDER generation and receipt fields in base/upgrade common command paths. Hacking costs zero G per native settings; improved shooting can debit combat ability percentage, distinct from Medicae/Purgator G. Do not equate any current target or emitted tag with actual effect. Keep existing base and upgraded admission differences."
+      ],
+      "state_transition_invariants": [
+        "No shared command name creates shared resource debit. Native action, actual pool, effect and terminal separate."
+      ],
+      "additional_dependencies": [
+        "FG01-SKULL-ORDER"
+      ],
+      "dependencies_rule": "Preserve all existing parent dependencies and priorities. Check latest branch/local changes before applying each edit.",
+      "preserve": [
+        "Base skull and manual/dog owners unchanged except verified identity retirement."
+      ],
+      "regression_risks": [
+        "Mixing base G, improved G and double-tag results."
+      ],
+      "development_completion_criteria": [
+        "Existing feedback handles exact mode and generation; no competing observer."
+      ],
+      "future_external_acceptance": [
+        "Base/upgraded, ordinary shooting vs improved tagging, zero-cost hacking, independent pool debit, rejected tag and actual native outcome."
+      ]
+    },
+    {
+      "extends_unit_id": "C01-HOLD",
+      "unit_id": "C01-HOLD",
+      "priority": "P0",
+      "change_type": "PRODUCTION",
+      "operation": "ADDITIVE_EXTENSION",
+      "original_requirement_ids": [
+        21,
+        24,
+        27,
+        29,
+        30
+      ],
+      "parent_contract_sources": [
+        {
+          "file": "SMARTTIDE_B18_FINAL_IMPLEMENTATION_WORK_QUEUE.json",
+          "section": "work_units",
+          "priority": "P0"
+        },
+        {
+          "file": "BATCH_FG_01_IMPLEMENTATION_UNITS.json",
+          "section": "existing_unit_extensions",
+          "priority": "P0"
+        },
+        {
+          "file": "BATCH_FG_02_IMPLEMENTATION_UNITS.json",
+          "section": "existing_unit_extensions",
+          "priority": "P0"
+        },
+        {
+          "file": "BATCH_RANGED_01_IMPLEMENTATION_UNITS.json",
+          "section": "existing_unit_extensions",
+          "priority": "P0"
+        },
+        {
+          "file": "BATCH_RANGED_02_IMPLEMENTATION_UNITS.json",
+          "section": "existing_unit_extensions",
+          "priority": "P0"
+        },
+        {
+          "file": "BATCH_RANGED_03_IMPLEMENTATION_UNITS.json",
+          "section": "existing_unit_extensions",
+          "priority": "P0"
+        },
+        {
+          "file": "BATCH_RANGED_04_IMPLEMENTATION_UNITS.json",
+          "section": "existing_unit_extensions",
+          "priority": "P0"
+        }
+      ],
+      "production_functions": [
+        "install/mods/SmartPetCommander/scripts/mods/SmartPetCommander/SmartPetPhysicalInput.lua:487-643",
+        "install/mods/SmartPetCommander/scripts/mods/SmartPetCommander/SmartPetOrderReliability.lua:128-238,267-270",
+        "install/mods/SmartPuzzleSolver/scripts/mods/SmartPuzzleSolver/InputOwner.lua:205-225"
+      ],
+      "native_contract": [
+        "native_source/Darktide-Source-Code-1.13.4/scripts/utilities/companion/companion_servo_skull_ability.lua:39-94,229-421",
+        "native_source/Darktide-Source-Code-1.13.4/scripts/extension_systems/smart_tag/smart_tag_system.lua:323-377"
+      ],
+      "root_cause": "Restore uses slot/time not exact generation, flame lock clears physical primary/secondary before mode toggle sample, physical F branch retires local request without exact native cancel terminal.",
+      "required_changes": [
+        "Sample all physical LMB/RMB/F/G/wield before existing cache edits; carry real input untouched to native owner. Reuse order cancellation hold/abort functions and parent C01 invariants. Bind restore to exact admitted old equip/command generation, current physical ownership and actual native interruption; no synthetic restore if manual/native transition won. Same-frame physical input aborts local auto intent without stealing held native cancel route. Puzzle manual cancellation affects only matching serial."
+      ],
+      "state_transition_invariants": [
+        "No manufactured false hold/release, no manual input replay, no stale restore."
+      ],
+      "additional_dependencies": [
+        "C02-CONTEXT"
+      ],
+      "dependencies_rule": "Preserve all existing parent dependencies and priorities. Check latest branch/local changes before applying each edit.",
+      "preserve": [
+        "Parent shield/ranged/ability C01 protections and existing manual native control."
+      ],
+      "regression_risks": [
+        "Unexpected G release, manual flame toggle masked, stale weapon restore."
+      ],
+      "development_completion_criteria": [
+        "Raw physical sample remains available and exact current generation retires."
+      ],
+      "future_external_acceptance": [
+        "Same-frame held G/F/LMB/RMB/wield, manual companion command during flame lock, rejected wield/return, matching cancel and no accidental throw."
+      ]
+    },
+    {
+      "extends_unit_id": "C02-CONTEXT",
+      "unit_id": "C02-CONTEXT",
+      "priority": "P0",
+      "change_type": "PRODUCTION",
+      "operation": "ADDITIVE_EXTENSION",
+      "original_requirement_ids": [
+        27,
+        44,
+        45,
+        46
+      ],
+      "parent_contract_sources": [
+        {
+          "file": "SMARTTIDE_B18_FINAL_IMPLEMENTATION_WORK_QUEUE.json",
+          "section": "work_units",
+          "priority": "P0"
+        },
+        {
+          "file": "BATCH_FG_01_IMPLEMENTATION_UNITS.json",
+          "section": "existing_unit_extensions",
+          "priority": "P0"
+        },
+        {
+          "file": "BATCH_FG_02_IMPLEMENTATION_UNITS.json",
+          "section": "existing_unit_extensions",
+          "priority": "P0"
+        },
+        {
+          "file": "BATCH_RANGED_01_IMPLEMENTATION_UNITS.json",
+          "section": "existing_unit_extensions",
+          "priority": "P0"
+        },
+        {
+          "file": "BATCH_RANGED_02_IMPLEMENTATION_UNITS.json",
+          "section": "existing_unit_extensions",
+          "priority": "P0"
+        },
+        {
+          "file": "BATCH_RANGED_03_IMPLEMENTATION_UNITS.json",
+          "section": "existing_unit_extensions",
+          "priority": "P0"
+        },
+        {
+          "file": "BATCH_RANGED_04_IMPLEMENTATION_UNITS.json",
+          "section": "existing_unit_extensions",
+          "priority": "P0"
+        }
+      ],
+      "production_functions": [
+        "install/mods/SmartPetCommander/scripts/mods/SmartPetCommander/SmartPetPhysicalInput.lua:120-205,382-384",
+        "install/mods/SmartPetCommander/scripts/mods/SmartPetCommander/SmartPetConfigAndContext.lua:619-650,687-744",
+        "install/mods/SmartPetCommander/scripts/mods/SmartPetCommander/SmartPetHoundSkullState.lua:143-157,377-438",
+        "install/mods/SmartPetCommander/scripts/mods/SmartPetCommander/SmartPetLifecycle.lua:284-564",
+        "install/mods/SmartPetCommander/scripts/mods/SmartPetCommander/SmartPetViewAndTagging.lua:370-517"
+      ],
+      "native_contract": [
+        "native_source/Darktide-Source-Code-1.13.4/scripts/extension_systems/smart_tag/smart_tag_system.lua:199-225,591-654",
+        "native_source/Darktide-Source-Code-1.13.4/scripts/utilities/companion/companion_servo_skull_ability.lua:583-615"
+      ],
+      "root_cause": "No-context early return and partial clock/disable/unload reset leave auto hack, cached targeting extension, private scan and feedback roots reachable after owner changes.",
+      "required_changes": [
+        "Use existing context retirement path before early return and on death/respawn, clock or session change, disable/unload. Clear cached targeting reference, pending/force/restore/feedback, debug await and per-context fences together after lawful owned cancel while valid. Invoke invalidate_decoder_scan to invalidate private local deadline, not just mirror field. Reacquire current registered targeting extension before temporary data mutation and restoration; no stale extension or dead-unit native call. Late retired responses are no-op."
+      ],
+      "state_transition_invariants": [
+        "Exact current owner and native lifetime before any dereference; no native pcall as lifetime proof."
+      ],
+      "additional_dependencies": [],
+      "dependencies_rule": "Preserve all existing parent dependencies and priorities. Check latest branch/local changes before applying each edit.",
+      "preserve": [
+        "Parent C02 SmartAiming lifetime retirement and other module safety contracts."
+      ],
+      "regression_risks": [
+        "Stale targeting object, retained old unit, old callback mutating replacement."
+      ],
+      "development_completion_criteria": [
+        "Every named exit path retires same local graph and scan generation; current valid context still functions."
+      ],
+      "future_external_acceptance": [
+        "Missing/replaced extension, death/respawn, reconnect, context change, disable/unload/re-enable, late callback; independent retention observation."
+      ]
+    },
+    {
+      "extends_unit_id": "N01-PENANCE",
+      "unit_id": "N01-PENANCE",
+      "priority": "P3",
+      "change_type": "PRODUCTION",
+      "operation": "ADDITIVE_EXTENSION",
+      "original_requirement_ids": [
+        28,
+        29,
+        30
+      ],
+      "parent_contract_sources": [
+        {
+          "file": "SMARTTIDE_B18_FINAL_IMPLEMENTATION_WORK_QUEUE.json",
+          "section": "work_units",
+          "priority": "P3"
+        },
+        {
+          "file": "BATCH_FG_01_IMPLEMENTATION_UNITS.json",
+          "section": "existing_unit_extensions",
+          "priority": "P3"
+        },
+        {
+          "file": "BATCH_FG_02_IMPLEMENTATION_UNITS.json",
+          "section": "existing_unit_extensions",
+          "priority": "P3"
+        }
+      ],
+      "production_functions": [
+        "install/mods/PenanceAdvisor/scripts/mods/PenanceAdvisor/modules/applicability.lua:396-465,530-683,720-799,1036-1041",
+        "install/mods/PenanceAdvisor/scripts/mods/PenanceAdvisor/modules/smart_build_optimizer.lua:148-238,297-360,409-490,511-583,689-780",
+        "install/mods/PenanceAdvisor/scripts/mods/PenanceAdvisor/modules/smart_penance_dynamic_build28.lua:338-404,410-496,509-618",
+        "install/mods/PenanceAdvisor/scripts/mods/PenanceAdvisor/modules/smart_auto_penance.lua:73-155,162-218,220-313,620-648",
+        "install/mods/SmartAbilities/scripts/mods/SmartAbilities/SmartAbilitiesPolicy.lua:200-310,1386-1423",
+        "install/mods/SmartAbilities/scripts/mods/SmartAbilities/SmartAbilitiesActionCoordinator.lua:1580-1665,3076-3077,4087-4088",
+        "install/mods/SmartAiming/scripts/mods/SmartAiming/SmartAimingTargetEvaluation.lua:293-303",
+        "install/mods/SmartPetCommander/scripts/mods/SmartPetCommander/SmartPetConfigAndContext.lua:34-42"
+      ],
+      "native_contract": [
+        "native_source/Darktide-Source-Code-1.13.4/scripts/managers/achievements/achievement_definitions.lua:2198-2650",
+        "native_source/Darktide-Source-Code-1.13.4/scripts/managers/stats/stat_definitions.lua:7489-7835,7870-8033",
+        "native_source/Darktide-Source-Code-1.13.4/scripts/extension_systems/behavior/nodes/actions/bt_hack_decode_action.lua:70-205",
+        "native_source/Darktide-Source-Code-1.13.4/scripts/extension_systems/behavior/nodes/actions/bt_inject_syringe.lua:194-224",
+        "native_source/Darktide-Source-Code-1.13.4/scripts/extension_systems/behavior/nodes/actions/bt_shoot_flames_action.lua:80-91,212-215",
+        "native_source/Darktide-Source-Code-1.13.4/scripts/extension_systems/health/psyker_force_field_unit_health_extension.lua:100-107"
+      ],
+      "root_cause": "Single stat_name attempt gate rejects multi_stat, actual included unfinished components not bound to active mission/target; compound build optimizer lacks Medicae/hack node route if no loc variable; generic aggregate progress/backoff and any active buff can be attributed to unrelated manual/previous native activity; Chordclaw pending exception inconsistent with note_attempt. Earlier FG01 improved-wall recommendation contradicts exact native stat allowlist.",
+      "required_changes": [
+        "In applicability and objectives map Medicae/hack component flags to the existing improved skull talent path, require actual eligible unfinished component and mission/mode. Use existing compound routes and objective score once; preserve native tree dependencies/mutual exclusivity/point budget and managed preset readback, not a second solver. Keep mastery outside class preset and passive mission flags as build-only, no forced casts. Do not remove base-wall/dome only exclusion; explicitly withdraw only FG01 addition of psyker_force_field_improved to this objective.",
+        "In current_context and runtime_target_active check fresh actual mission/character/native context at use time, not only delayed update. runtime_attempt_available must evaluate actual unfinished component with native per-stat include_condition + current build/equipment + exact opportunity owner. Direct unlock stays native achievement readback and separate route. Handle missing stats/config as unknown, no retry backoff. For multi-stat choose exact component(s) by state/mission, not generic aggregate flag.",
+        "capture_attempt stores component baseline/target, objective key, actual player/mission/build and relevant existing action/companion serial. note_attempt only accepts an exact admitted receipt from current owner; do not capture at completion if missing pre-admission baseline. Chordclaw bounded multiple distinct casts in native 10s window, no second request before previous input terminal. Existing pending attempt map remains sole owner; store per-current-generation evidence inside it, not parallel ledger.",
+        "attempt_effect_active and process_attempts use exact admitted effect/companion identity and active window, not any buff or same ability type. Distinguish OBJECTIVE_ADVANCED_OBSERVED (native stat change) from ATTRIBUTED_ATTEMPT_EFFECT only with causal proof. Native manual/teammate changes can update display and objective eligibility but cannot mark automatic transaction success or clear causal retry state. Native effect exit and delayed readback remain separate; no counter change while unavailable/retired/unknown -> no penalty. Bound old generations and retire on mission/owner changes.",
+        "Connect existing policy links to actual native qualifying effects: add exact Zealot stealth ability identities and actual elite/special active window; maintain exact base/dome shield links; Cryptic personal field count ranged hook, malfunction requires actual grant/passive and ranged elite, arc jumps/electrocution native events, one/multi-charge actual debit, precision stance ranged weakspot kills. Keep FG01/02 individually verified grenade and stance contracts, including delayed fields and direct unlock. Use existing SmartPet G/tag owners for Medicae/hacking/flame; _penance_target_active alone is not proof of eligibility. Use only actual native supported routes, no automatic movement/interaction expansion.",
+        "Remaining 117 indexed objective records are NOT blanket implementation instructions; retain explicit per-record source omissions and no unsupported active policy. Keep existing native progress readers/managed preset safety, Mortis paths and ordinary play."
+      ],
+      "state_transition_invariants": [
+        "Native stats/achievement only authoritative.",
+        "No synthetic progress; no forecast or action-name receipt.",
+        "Current mission/build and exact component; mandatory route separated from optional utility.",
+        "Preserve manual build and legal native preset application/rollback."
+      ],
+      "additional_dependencies": [
+        "FG01-SKULL-ORDER",
+        "F03-SETTLE",
+        "F04-DISCHARGE",
+        "F04-DOCTRINE",
+        "F04-BASE-SKULL",
+        "R01-NATIVE-RECEIPT"
+      ],
+      "dependencies_rule": "Preserve all existing parent dependencies and priorities. Check latest branch/local changes before applying each edit.",
+      "preserve": [
+        "Existing bounded optimizer, Fanatic Rage supporting talent, base/dome shield filter, existing accepted native F/G rules, Mortis and managed builds."
+      ],
+      "regression_risks": [
+        "Counting manual stats as automation, impossible objective preset, casting improved wall for uncounted stat, consuming resources on unavailable progress, duplicate Chordclaw requests."
+      ],
+      "development_completion_criteria": [
+        "Exact multi-component eligibility/readback and shared receipt gate; objective-specific confirmed links and passive no-change preserved. This unit is not complete closure of remaining native objective inventory."
+      ],
+      "future_external_acceptance": [
+        "Separate native component before/after; wrong mission/target/talent, manual vs auto, unavailable stat, delayed effect, genuine observed progress vs attribution, legal and incompatible build routes, user-managed preset and failed save/readback."
+      ]
+    },
+    {
+      "extends_unit_id": "F03-SETTLE",
+      "unit_id": "F03-SETTLE",
+      "priority": "P2",
+      "change_type": "PRODUCTION",
+      "operation": "ADDITIVE_EXTENSION",
+      "original_requirement_ids": [
+        14,
+        20,
+        29,
+        30
+      ],
+      "parent_contract_sources": [
+        {
+          "file": "SMARTTIDE_B18_FINAL_IMPLEMENTATION_WORK_QUEUE.json",
+          "section": "work_units",
+          "priority": "P2"
+        },
+        {
+          "file": "BATCH_FG_01_IMPLEMENTATION_UNITS.json",
+          "section": "existing_unit_extensions",
+          "priority": "P2"
+        },
+        {
+          "file": "BATCH_FG_02_IMPLEMENTATION_UNITS.json",
+          "section": "existing_unit_extensions",
+          "priority": "P2"
+        },
+        {
+          "file": "BATCH_RANGED_02_IMPLEMENTATION_UNITS.json",
+          "section": "existing_unit_extensions",
+          "priority": "P2"
+        }
+      ],
+      "production_functions": [
+        "install/mods/SmartAbilities/scripts/mods/SmartAbilities/SmartAbilitiesActionCoordinator.lua:3076-3077,4087-4088",
+        "install/mods/PenanceAdvisor/scripts/mods/PenanceAdvisor/modules/smart_auto_penance.lua:200-218,249-313"
+      ],
+      "native_contract": [
+        "native_source/Darktide-Source-Code-1.13.4/scripts/managers/stats/stat_definitions.lua:7489-7835"
+      ],
+      "root_cause": "Attempt baseline and note call do not carry the full native effect/terminal receipt; generic aggregate progress may be mistaken for owned cast outcome.",
+      "required_changes": [
+        "Pass exact existing F/G transaction identity, ability/slot/action/context, admission, resource and effect/terminal evidence into Advisor capture/note; retain pre-admission baseline. Separate native action settlement from native stat progress/causal attribution; preserve earlier dedicated F03 paths. No extra owner or duplicate input."
+      ],
+      "state_transition_invariants": [
+        "Native activation terminal and objective progress are distinct; manual progress cannot prove owned transaction."
+      ],
+      "additional_dependencies": [
+        "N01-PENANCE"
+      ],
+      "dependencies_rule": "Preserve all existing parent dependencies and priorities. Check latest branch/local changes before applying each edit.",
+      "preserve": [
+        "FG01/02 resource/effect and cancellation contracts."
+      ],
+      "regression_risks": [
+        "Deadlocked attempt due to delayed stats, duplicate note, false success."
+      ],
+      "development_completion_criteria": [
+        "Exactly one attempt tied to each admitted eligible receipt, distinct native outcome."
+      ],
+      "future_external_acceptance": [
+        "Wrong effect, same pool from manual, native terminal without progress, delayed stat, failed admission."
+      ]
+    },
+    {
+      "extends_unit_id": "N02-ACCURACY",
+      "unit_id": "N02-ACCURACY",
+      "priority": "P3",
+      "change_type": "PRODUCTION",
+      "operation": "ADDITIVE_EXTENSION",
+      "original_requirement_ids": [
+        31
+      ],
+      "parent_contract_sources": [
+        {
+          "file": "SMARTTIDE_B18_FINAL_IMPLEMENTATION_WORK_QUEUE.json",
+          "section": "work_units",
+          "priority": "P3"
+        },
+        {
+          "file": "BATCH_RANGED_01_IMPLEMENTATION_UNITS.json",
+          "section": "existing_unit_extensions",
+          "priority": "P4"
+        },
+        {
+          "file": "BATCH_RANGED_02_IMPLEMENTATION_UNITS.json",
+          "section": "existing_unit_extensions",
+          "priority": "P3"
+        },
+        {
+          "file": "BATCH_RANGED_03_IMPLEMENTATION_UNITS.json",
+          "section": "existing_unit_extensions",
+          "priority": "P3"
+        },
+        {
+          "file": "BATCH_RANGED_04_IMPLEMENTATION_UNITS.json",
+          "section": "existing_unit_extensions",
+          "priority": "P3"
+        }
+      ],
+      "production_functions": [
+        "install/mods/PenanceAdvisor/scripts/mods/PenanceAdvisor/modules/veteran_accuracy_finish.lua:106-161,212-233,261-314,316-382,397-467",
+        "install/mods/SmartAiming/scripts/mods/SmartAiming/ResponsiveTrigger.lua:140-162,221-312",
+        "install/mods/SmartAiming/scripts/mods/SmartAiming/SmartAimingTriggerAndLedger.lua:507-575,619-780",
+        "install/mods/SmartAiming/scripts/mods/SmartAiming/SmartFireCycle.lua:296-314,424-500"
+      ],
+      "native_contract": [
+        "native_source/Darktide-Source-Code-1.13.4/scripts/managers/achievements/achievement_definitions.lua:2716-2730",
+        "native_source/Darktide-Source-Code-1.13.4/scripts/managers/stats/stat_definitions.lua:269-328,1636-1650,3974-3997,4412-4434",
+        "native_source/Darktide-Source-Code-1.13.4/scripts/extension_systems/weapon/actions/action_shoot.lua:244-374,481-565,653-714,1168-1178",
+        "native_source/Darktide-Source-Code-1.13.4/scripts/extension_systems/weapon/actions/action_shoot_hit_scan.lua:229-235",
+        "native_source/Darktide-Source-Code-1.13.4/scripts/extension_systems/weapon/actions/action_shoot_pellets.lua:151-242,730-743,824-859",
+        "native_source/Darktide-Source-Code-1.13.4/scripts/extension_systems/weapon/actions/action_shoot_projectile.lua:28-75"
+      ],
+      "root_cause": "settle_shot requires ammo spent == rounds == native concluded attacks, which is not universal; primary_observed action context is weaker than a concluded event, optout/invalid ready context can drop pending before native terminal. Native remaining_secondary_ammo only records ammo-consumed hook, not every live reload/transfer/pickup.",
+      "required_changes": [
+        "Extend existing run.waiting/token to use R01-NATIVE-RECEIPT with owner/session/handler/template/slot/action generation, exact selected configuration and ordered emission/concluded attack/debit evidence; keep one owned request and writer. Distinguish expected max concluded attacks, actual concluded events, actual positive or proven zero ammo debit and live clip+reserve. Compute safety from bounded worst-case additional concluded attacks, not ammo units alone. Reserve full finite burst; no guessed attack count for partial shell, charge or unbounded continuation. Keep current conservative forecast as fallback only when source guarantees safe bound, otherwise no offer.",
+        "primary_offer/ResponsiveTrigger: retain current conditional single hitscan and single shell, native finite hitscan burst and proven one-round auto stop. Permit non-unit nominal ammo and multi-config only when actual selected config/debit/conclusion and terminal verified. Single shell pellet frames count once; finite pellet burst only with exact completed per-shell receipts and full worst-case admission. Native automatic stop requires real minimum hold/first delay/interval/terminal; Lasgun P3 hip forced continuation cannot be admitted as one-round request. Do not broadly enable charged/alternate/special modes; use existing controller and only exact positive debit + direct native conclusion. Maintain projectile/gas/delegated Peril/G exclusions and external M3 mapping. Preserve prior per-mark restrictions.",
+        "settle_shot: validate distinct native concluded event count and hit_minion/miss against read-only native stat deltas; compare sum of actual debit to live total change accounting for transfer/pickup/zero-cost; require native remaining stat matches zero at finale and live total zero, not just default/old zero. Uncorrelated concurrent manual/fire/reload/ammo changes -> UNKNOWN, no second auto request. No inferred hit from target or damage. A native free attack may increment fired with no ammo hook; do not treat as spent or deliberately use to farm accuracy.",
+        "On optout, death, equipment/manual/defense/mission replacement stop emitting immediately but retire pending only through current exact native terminal or explicit UNKNOWN fence, no rearm in same active generation. Keep native physical control and charge cancel ownership. Whole-mission joined_at <=0.2 and difficulty>=4, native won, final native max>=90 and remaining stat zero; no success from local projection."
+      ],
+      "state_transition_invariants": [
+        "One owned request until native settlement. Attack count != emission count != pellet count != ammo debit.",
+        "Manual/automatic distinction and current native owner; no fabricated hit.",
+        "Only actual live Veteran secondary eligible item and mode.",
+        "No universal ammo/charge/hold assumptions."
+      ],
+      "additional_dependencies": [
+        "R01-NATIVE-RECEIPT",
+        "C01-HOLD",
+        "C02-CONTEXT"
+      ],
+      "dependencies_rule": "Preserve all existing parent dependencies and priorities. Check latest branch/local changes before applying each edit.",
+      "preserve": [
+        "Existing opt-in/default advisory, extraction safety, native whole-mission requirement, current legal routes, all prior RANGED constraints."
+      ],
+      "regression_risks": [
+        "Overfiring auto, counting partial shell/chain effects, losing last shot after optout, zero-cost mismatch or stale ammo stat, premature admission."
+      ],
+      "development_completion_criteria": [
+        "Shared event/debit model implemented with exact generation and conservative exclusions; exhaustive selected configuration audit still incomplete, do not treat indexed actions as fully proven eligibility."
+      ],
+      "future_external_acceptance": [
+        "Single and multi-cost hitscan, finite burst and interrupted burst, multi-frame shell, double-shell ammo cost, actual free/critical modifiers, selected config, charge, reload/transfer/manual, native auto forced minhold, missing/late receipt, whole win/failure/late join/difficulty and native zero ammo, opt-in."
+      ]
+    },
+    {
+      "extends_unit_id": "R01-NATIVE-RECEIPT",
+      "unit_id": "R01-NATIVE-RECEIPT",
+      "priority": "P1",
+      "change_type": "PRODUCTION",
+      "operation": "ADDITIVE_EXTENSION",
+      "original_requirement_ids": [
+        3,
+        7,
+        31
+      ],
+      "parent_contract_sources": [
+        {
+          "file": "BATCH_FG_01_IMPLEMENTATION_UNITS.json",
+          "section": "existing_unit_extensions",
+          "priority": "P1"
+        },
+        {
+          "file": "BATCH_FG_02_IMPLEMENTATION_UNITS.json",
+          "section": "existing_unit_extensions",
+          "priority": "P1"
+        },
+        {
+          "file": "BATCH_RANGED_01_IMPLEMENTATION_UNITS.json",
+          "section": "work_units",
+          "priority": "P1"
+        },
+        {
+          "file": "BATCH_RANGED_02_IMPLEMENTATION_UNITS.json",
+          "section": "existing_unit_extensions",
+          "priority": "P1"
+        },
+        {
+          "file": "BATCH_RANGED_03_IMPLEMENTATION_UNITS.json",
+          "section": "existing_unit_extensions",
+          "priority": "P1"
+        },
+        {
+          "file": "BATCH_RANGED_04_IMPLEMENTATION_UNITS.json",
+          "section": "existing_unit_extensions",
+          "priority": "P1"
+        }
+      ],
+      "production_functions": [
+        "install/mods/SmartAiming/scripts/mods/SmartAiming/SmartAimingTriggerAndLedger.lua:507-575,619-780",
+        "install/mods/SmartAiming/scripts/mods/SmartAiming/ResponsiveTrigger.lua:140-162,221-312",
+        "install/mods/SmartAiming/scripts/mods/SmartAiming/SmartFireCycle.lua:296-314"
+      ],
+      "native_contract": [
+        "native_source/Darktide-Source-Code-1.13.4/scripts/extension_systems/weapon/actions/action_shoot.lua:244-374,481-565,1168-1178",
+        "native_source/Darktide-Source-Code-1.13.4/scripts/extension_systems/weapon/actions/action_shoot_pellets.lua:151-242,730-743",
+        "native_source/Darktide-Source-Code-1.13.4/scripts/managers/stats/stat_definitions.lua:269-328,3974-3997"
+      ],
+      "root_cause": "Nominal resource costs and native shot start/dispatch do not necessarily equal concluded attack or actual debit. Ammo hook does not contain action generation.",
+      "required_changes": [
+        "Extend existing shared observation contract to retain ordered native emission identity, selected configuration, conclusion occurrence and actual debit independently; consume only matching current owner/generation, distinguish resimulation and actual native event, no repeated polling marker reuse. Correlate native conclusion and debit with existing hook/receipt owner; if unavailable keep unknown, not another parallel hook/ledger. N02 consumes the same receipt and read-only native stat deltas."
+      ],
+      "state_transition_invariants": [
+        "No duplicate observation or synthetic stat. Native event may have zero cost; delayed result not guessed."
+      ],
+      "additional_dependencies": [],
+      "dependencies_rule": "Preserve all existing parent dependencies and priorities. Check latest branch/local changes before applying each edit.",
+      "preserve": [
+        "All RANGED_01-04 receipt and specialist contracts."
+      ],
+      "regression_risks": [
+        "Receipt double use, resim duplicate, one-shot/multi-pellet mismatch."
+      ],
+      "development_completion_criteria": [
+        "One exact event/debit pairing or unknown with no false proof."
+      ],
+      "future_external_acceptance": [
+        "Distinct concluded events, shell frames, charge costs, zero-cost proc, resim/reload/manual mismatch; A02 distinct ordinals."
+      ]
+    },
+    {
+      "extends_unit_id": "S03-BUDGET",
+      "unit_id": "S03-BUDGET",
+      "priority": "P3",
+      "change_type": "PRODUCTION",
+      "operation": "ADDITIVE_EXTENSION",
+      "original_requirement_ids": [
+        30,
+        31,
+        47
+      ],
+      "parent_contract_sources": [
+        {
+          "file": "SMARTTIDE_B18_FINAL_IMPLEMENTATION_WORK_QUEUE.json",
+          "section": "work_units",
+          "priority": "P3"
+        },
+        {
+          "file": "BATCH_FG_01_IMPLEMENTATION_UNITS.json",
+          "section": "existing_unit_extensions",
+          "priority": "P3"
+        },
+        {
+          "file": "BATCH_FG_02_IMPLEMENTATION_UNITS.json",
+          "section": "existing_unit_extensions",
+          "priority": "P3"
+        },
+        {
+          "file": "BATCH_RANGED_01_IMPLEMENTATION_UNITS.json",
+          "section": "existing_unit_extensions",
+          "priority": "P6"
+        },
+        {
+          "file": "BATCH_RANGED_02_IMPLEMENTATION_UNITS.json",
+          "section": "existing_unit_extensions",
+          "priority": "P3"
+        },
+        {
+          "file": "BATCH_RANGED_03_IMPLEMENTATION_UNITS.json",
+          "section": "existing_unit_extensions",
+          "priority": "P3"
+        },
+        {
+          "file": "BATCH_RANGED_04_IMPLEMENTATION_UNITS.json",
+          "section": "existing_unit_extensions",
+          "priority": "P3"
+        }
+      ],
+      "production_functions": [
+        "install/mods/SmartPetCommander/scripts/mods/SmartPetCommander/SmartPetHoundSkullState.lua:143-157,217-272,377-438",
+        "install/mods/PenanceAdvisor/scripts/mods/PenanceAdvisor/modules/smart_auto_penance.lua:101-155,270-313"
+      ],
+      "native_contract": [],
+      "root_cause": "Private scan deadline can survive mirror reset; component-aware progress needs bounded shared work, not new polling loop.",
+      "required_changes": [
+        "Invalidate actual private scan on context retirement; use existing bounded snapshot and shared optional budget for eligible component/opportunity lookups. Keep current refresh cadence, no additional global scan or stat write. Critical native input, effect terminal and retirement not starved."
+      ],
+      "state_transition_invariants": [
+        "Existing 3 ms shared objective, no claim of measured compliance."
+      ],
+      "additional_dependencies": [
+        "C02-CONTEXT"
+      ],
+      "dependencies_rule": "Preserve all existing parent dependencies and priorities. Check latest branch/local changes before applying each edit.",
+      "preserve": [
+        "Existing scan bounds and manual/emergency processing."
+      ],
+      "regression_risks": [
+        "Repeated expensive eligibility scans or stale snapshot."
+      ],
+      "development_completion_criteria": [
+        "No extra scheduler; bounded per-current-context work."
+      ],
+      "future_external_acceptance": [
+        "Equal-work and tail profiles under existing S03 acceptance."
+      ]
+    },
+    {
+      "extends_unit_id": "A03-FG",
+      "unit_id": "A03-FG",
+      "priority": "P4",
+      "change_type": "ACCEPTANCE_INFRASTRUCTURE",
+      "operation": "ADDITIVE_EXTENSION",
+      "original_requirement_ids": [
+        29,
+        30,
+        50
+      ],
+      "parent_contract_sources": [
+        {
+          "file": "SMARTTIDE_B18_FINAL_IMPLEMENTATION_WORK_QUEUE.json",
+          "section": "work_units",
+          "priority": "P4"
+        },
+        {
+          "file": "BATCH_FG_01_IMPLEMENTATION_UNITS.json",
+          "section": "existing_unit_extensions",
+          "priority": "P4"
+        },
+        {
+          "file": "BATCH_FG_02_IMPLEMENTATION_UNITS.json",
+          "section": "existing_unit_extensions",
+          "priority": "P4"
+        },
+        {
+          "file": "BATCH_RANGED_02_IMPLEMENTATION_UNITS.json",
+          "section": "existing_unit_extensions",
+          "priority": "P4"
+        }
+      ],
+      "production_functions": [
+        "validation/harness/direct.py:41-72",
+        "validation/harness/test_fg16.lua:66,163-185,237-276",
+        "validation/FG_LIFECYCLE_143.csv"
+      ],
+      "native_contract": [],
+      "root_cause": "Delegated skull is not historical full-route; exact command/replacement/effect/terminal cases missing from current inventory.",
+      "required_changes": [
+        "Extend existing harness registration (proposed exact delegated scenario IDs: fg18_delegated_cryptic_skull_replacement_late, fg18_delegated_cryptic_skull_manual_cancel, fg18_delegated_cryptic_skull_native_hack_terminal, fg18_delegated_cryptic_skull_medicae_flame_progress). Use existing native owner/fixture adapters and exact state assertions from FG01-SKULL-ORDER. Do not count as extra historical full route; retain all 56 + four contract rows + six delegated + inactive."
+      ],
+      "state_transition_invariants": [
+        "Separate command reservation, native admission, effect, stat and terminal."
+      ],
+      "additional_dependencies": [
+        "FG01-SKULL-ORDER",
+        "N01-PENANCE"
+      ],
+      "dependencies_rule": "Preserve all existing parent dependencies and priorities. Check latest branch/local changes before applying each edit.",
+      "preserve": [
+        "Historical denominators and existing registered fixtures."
+      ],
+      "regression_risks": [
+        "Counting generic F/G PASS as delegated proof."
+      ],
+      "development_completion_criteria": [
+        "Exact new delegated scenarios registered in existing runner, assertions fail closed."
+      ],
+      "future_external_acceptance": [
+        "Independent raw current-candidate native/live witness for ambiguous client attribution."
+      ]
+    },
+    {
+      "extends_unit_id": "A05-MATRIX",
+      "unit_id": "A05-MATRIX",
+      "priority": "P4",
+      "change_type": "ACCEPTANCE_INFRASTRUCTURE",
+      "operation": "ADDITIVE_EXTENSION",
+      "original_requirement_ids": [
+        28,
+        29,
+        30,
+        31,
+        50
+      ],
+      "parent_contract_sources": [
+        {
+          "file": "SMARTTIDE_B18_FINAL_IMPLEMENTATION_WORK_QUEUE.json",
+          "section": "work_units",
+          "priority": "P4"
+        },
+        {
+          "file": "BATCH_FG_01_IMPLEMENTATION_UNITS.json",
+          "section": "existing_unit_extensions",
+          "priority": "P4"
+        },
+        {
+          "file": "BATCH_FG_02_IMPLEMENTATION_UNITS.json",
+          "section": "existing_unit_extensions",
+          "priority": "P4"
+        },
+        {
+          "file": "BATCH_RANGED_01_IMPLEMENTATION_UNITS.json",
+          "section": "existing_unit_extensions",
+          "priority": "P7"
+        },
+        {
+          "file": "BATCH_RANGED_02_IMPLEMENTATION_UNITS.json",
+          "section": "existing_unit_extensions",
+          "priority": "P4"
+        },
+        {
+          "file": "BATCH_RANGED_03_IMPLEMENTATION_UNITS.json",
+          "section": "existing_unit_extensions",
+          "priority": "P4"
+        },
+        {
+          "file": "BATCH_RANGED_04_IMPLEMENTATION_UNITS.json",
+          "section": "existing_unit_extensions",
+          "priority": "P4"
+        }
+      ],
+      "production_functions": [
+        "validation/harness/direct.py:41-72",
+        "validation/harness/test_fg16.lua:163-185,237-276",
+        "validation/harness/B16_EXPECTED_CASES_143.json",
+        "validation/evidence_b18/EXTRA_INVENTORY_143.json"
+      ],
+      "native_contract": [],
+      "root_cause": "Existing general case registration does not establish exact penance build, component, progress or accuracy-conclusion proofs.",
+      "required_changes": [
+        "Add exact existing-framework cases (proposed IDs penance28_multistat_legal_build, penance29_exact_native_effect_progress, penance30_skull_mission_components, penance31_native_accuracy_conclusion_debit, penance31_native_accuracy_terminal_fence). Require current exact build/context, per-component native include/readback, native receipt identity, no manual attribution; use each prior ranged matrix/historical row identity unchanged and field-specific assertion, no new matrix denominator. Preserve existing projection calculation tests if present, but not a proof of native stats."
+      ],
+      "state_transition_invariants": [
+        "No runtime PASS from static fixture registration; no extra framework."
+      ],
+      "additional_dependencies": [
+        "N01-PENANCE",
+        "N02-ACCURACY",
+        "R01-NATIVE-RECEIPT"
+      ],
+      "dependencies_rule": "Preserve all existing parent dependencies and priorities. Check latest branch/local changes before applying each edit.",
+      "preserve": [
+        "All existing gates, counts and case IDs."
+      ],
+      "regression_risks": [
+        "Generic PASS over multiple unrelated fields; reusing evidence."
+      ],
+      "development_completion_criteria": [
+        "Explicit exact registered scenarios and assertion-to-receipt mapping. Broader unresolved objective mappings remain explicit omissions."
+      ],
+      "future_external_acceptance": [
+        "Independent exact candidate execution only after authorization; native/live stat witness."
+      ]
+    },
+    {
+      "extends_unit_id": "A02-FIRE",
+      "unit_id": "A02-FIRE",
+      "priority": "P0-ACCEPTANCE",
+      "change_type": "ACCEPTANCE_INFRASTRUCTURE",
+      "operation": "ADDITIVE_EXTENSION",
+      "original_requirement_ids": [
+        31,
+        50
+      ],
+      "parent_contract_sources": [
+        {
+          "file": "SMARTTIDE_B18_FINAL_IMPLEMENTATION_WORK_QUEUE.json",
+          "section": "work_units",
+          "priority": "P0-ACCEPTANCE"
+        },
+        {
+          "file": "BATCH_RANGED_01_IMPLEMENTATION_UNITS.json",
+          "section": "existing_unit_extensions",
+          "priority": "P7"
+        },
+        {
+          "file": "BATCH_RANGED_02_IMPLEMENTATION_UNITS.json",
+          "section": "existing_unit_extensions",
+          "priority": "P0-ACCEPTANCE"
+        },
+        {
+          "file": "BATCH_RANGED_03_IMPLEMENTATION_UNITS.json",
+          "section": "existing_unit_extensions",
+          "priority": "P0-ACCEPTANCE"
+        },
+        {
+          "file": "BATCH_RANGED_04_IMPLEMENTATION_UNITS.json",
+          "section": "existing_unit_extensions",
+          "priority": "P0-ACCEPTANCE"
+        }
+      ],
+      "production_functions": [
+        "validation/current_acceptance18.py:471-491,573-595",
+        "validation/NATIVE_FIRE_MODE_MATRIX_143.csv"
+      ],
+      "native_contract": [],
+      "root_cause": "Historical position matching can reuse current marker; native concluded attack and ammo debit are not generic shot observations.",
+      "required_changes": [
+        "Retain 2286 historical ordinals, exact current scenario/template/action/configuration/sequence grouping and distinct authenticated marker occurrence; for N02 require per-event conclusion/debit fields and independently correlated stat delta. Never infer native hit from a historical or predicted receipt. Keep all earlier RANGED extensions unchanged."
+      ],
+      "state_transition_invariants": [
+        "Every evidence occurrence consumed at most once for corresponding exact historical position; no extra denominator."
+      ],
+      "additional_dependencies": [
+        "R01-NATIVE-RECEIPT"
+      ],
+      "dependencies_rule": "Preserve all existing parent dependencies and priorities. Check latest branch/local changes before applying each edit.",
+      "preserve": [
+        "A02 parent priority, raw evidence and historical counts."
+      ],
+      "regression_risks": [
+        "Double-credit, incorrect field proof."
+      ],
+      "development_completion_criteria": [
+        "Distinct receipt mapping and field validation."
+      ],
+      "future_external_acceptance": [
+        "Current independent evidence only; replay/duplicate rejection."
+      ]
+    }
+  ],
+  "merge_rule": "Add these changes to exact existing unit IDs. Preserve all earlier contracts and extensions; do not reset branch to audited ZIP. Priorities follow FINAL parent (or initial RANGED/FG defining unit); any earlier inconsistent extension priority is not overwritten. Narrowly supersede FG01 improved-wall penance eligibility suggestion only. No competing controller, observation hook, input writer, resource ledger or budget.",
+  "review_only_corrections": [
+    {
+      "unit_id": "N01-PENANCE",
+      "identity": "psyker_damage_blocked_with_shield",
+      "decision": "Native health extension explicitly accepts base wall and dome only; do not add improved wall to objective. Preserve all separate placement/terminal fixes."
+    }
+  ],
+  "closed_source_investigation_omissions": [
+    {
+      "identity": "cryptic_servo_skull_order",
+      "scope": "FG01 named replacement and late-response branches",
+      "unit_id": "FG01-SKULL-ORDER",
+      "runtime_status": "NOT_ATTEMPTED"
+    }
+  ],
+  "unresolved_source_investigation": [
+    "Complete general/non-class/generated native objective scope reconciliation and individual mandatory/optional talent/effect/active-owner routes for unresolved objective records.",
+    "Complete exact selected native configurations, generated/inherited modes, weapon-specific min-hold and eligibility paths for N02; action inventory is not final eligibility proof.",
+    "Complete registered scenario/field assertions for objective records without mapping; later complete acceptance batch."
+  ],
+  "requirements": [
+    {
+      "id": 28,
+      "requirement": "Smart Penances talent-tree quality",
+      "checkpoint_ledger_implementation": "PARTIAL",
+      "closure_status": "CONFIRMED_PRODUCTION_CHANGE_REQUIRED",
+      "linked_units": [
+        "N01-PENANCE"
+      ],
+      "acceptance": "NOT_ATTEMPTED",
+      "retained_source_basis": "PenanceAdvisor modules/applicability.lua:cryptic_mission_routes/shield_damage_talents and modules/smart_build_optimizer.lua:search_tree",
+      "original_ledger_remaining": "Cryptic mission goals use the live unfinished native component flags. The bounded tree search scores each achievement once. Shield-damage applicability follows the native base Wall and Dome. Fanatic Rage ranks the critical-hit stack talent. Other objective and dependency coverage remains open.",
+      "source_investigation_omission": "Broader native objective/active owner mapping remains incomplete; N01-PENANCE contains source-proven changes only.",
+      "source_investigation_status": "SOURCE_INVESTIGATION_INCOMPLETE",
+      "production_changes_confirmed": true,
+      "reason": "Concrete corrections specified; broader objective-specific semantic closure remains incomplete."
+    },
+    {
+      "id": 29,
+      "requirement": "Active F/G penance progression",
+      "checkpoint_ledger_implementation": "PARTIAL",
+      "closure_status": "CONFIRMED_PRODUCTION_CHANGE_REQUIRED",
+      "linked_units": [
+        "F04-DISCHARGE",
+        "F04-DOCTRINE",
+        "F03-SETTLE",
+        "F04-WHISTLE",
+        "F04-BASE-SKULL",
+        "N01-PENANCE",
+        "A03-FG",
+        "F01-ECONOMY"
+      ],
+      "acceptance": "NOT_ATTEMPTED",
+      "retained_source_basis": "PenanceAdvisor modules/smart_auto_penance.lua:attempt_effect_active/shield_damage_pending and SmartAbilitiesPolicy.lua:penance_links",
+      "original_ledger_remaining": "Native stance, owned Telekine shield and Stimm Field windows defer retry while their progress settles. Unavailable counters do not increase retry backoff. The Fanatic Rage keystone no longer influences dash selection. Extend exact contracts to the remaining F/G objectives.",
+      "source_investigation_omission": "Broader native objective/active owner mapping remains incomplete; N01-PENANCE contains source-proven changes only.",
+      "source_investigation_status": "SOURCE_INVESTIGATION_INCOMPLETE",
+      "production_changes_confirmed": true,
+      "reason": "Concrete corrections specified; broader objective-specific semantic closure remains incomplete."
+    },
+    {
+      "id": 30,
+      "requirement": "Other active penance progression",
+      "checkpoint_ledger_implementation": "PARTIAL",
+      "closure_status": "CONFIRMED_PRODUCTION_CHANGE_REQUIRED",
+      "linked_units": [
+        "N01-PENANCE"
+      ],
+      "acceptance": "NOT_ATTEMPTED",
+      "retained_source_basis": "PenanceAdvisor modules/applicability.lua and modules/smart_penance_dynamic_build28.lua",
+      "original_ledger_remaining": "Supported Volley Fire preferences are in place. Complete other melee, ranged, pet and mission interaction objective contracts.",
+      "source_investigation_omission": "Broader native objective/active owner mapping remains incomplete; N01-PENANCE contains source-proven changes only.",
+      "source_investigation_status": "SOURCE_INVESTIGATION_INCOMPLETE",
+      "production_changes_confirmed": true,
+      "reason": "Concrete corrections specified; broader objective-specific semantic closure remains incomplete."
+    },
+    {
+      "id": 31,
+      "requirement": "Veteran Make Every Shot Count",
+      "checkpoint_ledger_implementation": "PARTIAL",
+      "closure_status": "SOURCE_INVESTIGATION_INCOMPLETE",
+      "linked_units": [
+        "R01-CHEM",
+        "N02-ACCURACY"
+      ],
+      "acceptance": "NOT_ATTEMPTED",
+      "retained_source_basis": "PenanceAdvisor modules/veteran_accuracy_finish.lua:primary_offer/settle_shot and ResponsiveTrigger.lua:tick",
+      "original_ledger_remaining": "One-round hitscan and one-shell routes now share exact settlement with finite single-configuration hitscan bursts and one-round automatic hitscan with a proven native stop route. Additional pellet burst and multi-configuration receipts need separately supported accounting. Projectile paths without an exact accuracy receipt remain unavailable.",
+      "source_investigation_omission": "N02-ACCURACY: exact excluded-mode ammo/hit correlation not fully traced; preserve supported opt-in modes.",
+      "source_investigation_status": "SOURCE_INVESTIGATION_INCOMPLETE",
+      "production_changes_confirmed": true,
+      "reason": "Native statistic contract and shared settlement adjudicated; exhaustive selected configuration eligibility and inherited/conditional branches not fully closed."
+    }
+  ],
+  "source_file_sha256": {
+    "native_source/Darktide-Source-Code-1.13.4/scripts/managers/achievements/achievement_definitions.lua": {
+      "sha256": "e597c9fc3f143a6182c04d9ec2c07bc987ac53deb638f42140570662a278cdfe",
+      "archive_member": "SmartTide-smartfamily-143-b18/native_source/Darktide-Source-Code-1.13.4/scripts/managers/achievements/achievement_definitions.lua",
+      "bytes": 203248
+    },
+    "native_source/Darktide-Source-Code-1.13.4/scripts/managers/stats/stat_definitions.lua": {
+      "sha256": "ad839224bf8b7c946f6647a9a2d0927e39daf388ced8ea9f0601c70205d1b50b",
+      "archive_member": "SmartTide-smartfamily-143-b18/native_source/Darktide-Source-Code-1.13.4/scripts/managers/stats/stat_definitions.lua",
+      "bytes": 222227
+    },
+    "native_source/Darktide-Source-Code-1.13.4/scripts/utilities/warp_charge.lua": {
+      "sha256": "ac53a24303fc73a00a5e9c796e693f72c2f377e3c51d2e251df7729607f25890",
+      "archive_member": "SmartTide-smartfamily-143-b18/native_source/Darktide-Source-Code-1.13.4/scripts/utilities/warp_charge.lua",
+      "bytes": 17675
+    },
+    "native_source/Darktide-Source-Code-1.13.4/scripts/managers/companion/companion_interactions_manager.lua": {
+      "sha256": "71fc4b5d3ee9e909daa4e9252692ff2fd94b09fd0db90d9e04e3a6aa07b81c7d",
+      "archive_member": "SmartTide-smartfamily-143-b18/native_source/Darktide-Source-Code-1.13.4/scripts/managers/companion/companion_interactions_manager.lua",
+      "bytes": 13678
+    },
+    "native_source/Darktide-Source-Code-1.13.4/scripts/utilities/attack/attack.lua": {
+      "sha256": "5d7d5a0e5d793b982300a8a726157b1a238ea3402f9de8ebf9ed7518e9a076df",
+      "archive_member": "SmartTide-smartfamily-143-b18/native_source/Darktide-Source-Code-1.13.4/scripts/utilities/attack/attack.lua",
+      "bytes": 54705
+    },
+    "native_source/Darktide-Source-Code-1.13.4/scripts/utilities/attack/hit_scan.lua": {
+      "sha256": "1855f5d376e9dd93680ba7c74fb06d2a1820f9656f9b3c9408a52d1faa51b583",
+      "archive_member": "SmartTide-smartfamily-143-b18/native_source/Darktide-Source-Code-1.13.4/scripts/utilities/attack/hit_scan.lua",
+      "bytes": 19582
+    },
+    "native_source/Darktide-Source-Code-1.13.4/scripts/ui/views/penance_overview_view/penance_overview_view_settings.lua": {
+      "sha256": "e5f7cc6444262e7ed82080fff26183b6ea23dde9ed6d7445f563a15904573a2c",
+      "archive_member": "SmartTide-smartfamily-143-b18/native_source/Darktide-Source-Code-1.13.4/scripts/ui/views/penance_overview_view/penance_overview_view_settings.lua",
+      "bytes": 8341
+    },
+    "native_source/Darktide-Source-Code-1.13.4/scripts/settings/buff/weapon_buff_templates.lua": {
+      "sha256": "deea6baa9c848def306ebe5ba96a523f3bb2e9cdb7f2fa432a7f8964a059ac0c",
+      "archive_member": "SmartTide-smartfamily-143-b18/native_source/Darktide-Source-Code-1.13.4/scripts/settings/buff/weapon_buff_templates.lua",
+      "bytes": 105418
+    },
+    "native_source/Darktide-Source-Code-1.13.4/scripts/settings/buff/broker_buff_utils.lua": {
+      "sha256": "5438e9a6775cdac58d4dda139cbfc005da62abf1d2b72946a0266883c55019b8",
+      "archive_member": "SmartTide-smartfamily-143-b18/native_source/Darktide-Source-Code-1.13.4/scripts/settings/buff/broker_buff_utils.lua",
+      "bytes": 7213
+    },
+    "native_source/Darktide-Source-Code-1.13.4/scripts/settings/achievements/achievement_class_groups.lua": {
+      "sha256": "f514cdde736ceaff8ce5df3473c3fb57f165d3d45cfccd8c07651c52fa87c08a",
+      "archive_member": "SmartTide-smartfamily-143-b18/native_source/Darktide-Source-Code-1.13.4/scripts/settings/achievements/achievement_class_groups.lua",
+      "bytes": 13553
+    },
+    "native_source/Darktide-Source-Code-1.13.4/scripts/settings/achievements/steam_platform_achievements.lua": {
+      "sha256": "0637f3a53e0d2d85584071ec48356340d32f6fe61fd82f74e93ddfba26043f01",
+      "archive_member": "SmartTide-smartfamily-143-b18/native_source/Darktide-Source-Code-1.13.4/scripts/settings/achievements/steam_platform_achievements.lua",
+      "bytes": 3274
+    },
+    "native_source/Darktide-Source-Code-1.13.4/scripts/settings/buff/archetype_buff_templates/veteran_buff_templates.lua": {
+      "sha256": "09fddc8a751e4aaeeb48d67162c9cbda5db7b5d1e5c5389cbf72593147c4ed25",
+      "archive_member": "SmartTide-smartfamily-143-b18/native_source/Darktide-Source-Code-1.13.4/scripts/settings/buff/archetype_buff_templates/veteran_buff_templates.lua",
+      "bytes": 126488
+    },
+    "native_source/Darktide-Source-Code-1.13.4/scripts/settings/buff/archetype_buff_templates/broker_buff_templates.lua": {
+      "sha256": "a7f5fdd6b7d0c03588990e74cbd96fd2f6cc5cebd81c9fe5e561a0c03822017b",
+      "archive_member": "SmartTide-smartfamily-143-b18/native_source/Darktide-Source-Code-1.13.4/scripts/settings/buff/archetype_buff_templates/broker_buff_templates.lua",
+      "bytes": 168145
+    },
+    "native_source/Darktide-Source-Code-1.13.4/scripts/settings/buff/archetype_buff_templates/adamant_buff_templates.lua": {
+      "sha256": "60125e9440e62aa88994ef1e051160bd9a7b1b7269ed9620bea564113c346782",
+      "archive_member": "SmartTide-smartfamily-143-b18/native_source/Darktide-Source-Code-1.13.4/scripts/settings/buff/archetype_buff_templates/adamant_buff_templates.lua",
+      "bytes": 134589
+    },
+    "native_source/Darktide-Source-Code-1.13.4/scripts/settings/buff/archetype_buff_templates/zealot_buff_templates.lua": {
+      "sha256": "4e856b8ae7d3121fe53ba96de3b9d72b1ab64118e7dd646df0ba9e1cc5b12f61",
+      "archive_member": "SmartTide-smartfamily-143-b18/native_source/Darktide-Source-Code-1.13.4/scripts/settings/buff/archetype_buff_templates/zealot_buff_templates.lua",
+      "bytes": 187550
+    },
+    "native_source/Darktide-Source-Code-1.13.4/scripts/settings/buff/archetype_buff_templates/cryptic_buff_templates.lua": {
+      "sha256": "a2d7a4c6b2d4761f5b7b245f4bf104db6d2cbc816a0cb5d49149aa162041431c",
+      "archive_member": "SmartTide-smartfamily-143-b18/native_source/Darktide-Source-Code-1.13.4/scripts/settings/buff/archetype_buff_templates/cryptic_buff_templates.lua",
+      "bytes": 159469
+    },
+    "native_source/Darktide-Source-Code-1.13.4/scripts/settings/buff/archetype_buff_templates/psyker_buff_templates.lua": {
+      "sha256": "401cc7761d1aa3693f211c1b7c1bd30a84cdbbe78ffadf1d8f3e8f3975e925f1",
+      "archive_member": "SmartTide-smartfamily-143-b18/native_source/Darktide-Source-Code-1.13.4/scripts/settings/buff/archetype_buff_templates/psyker_buff_templates.lua",
+      "bytes": 143454
+    },
+    "native_source/Darktide-Source-Code-1.13.4/scripts/settings/buff/archetype_buff_templates/ogryn_buff_templates.lua": {
+      "sha256": "1bae197e4b5e56bd69f02a9f4bd5d261363597ae3f595d4628360100d95a1529",
+      "archive_member": "SmartTide-smartfamily-143-b18/native_source/Darktide-Source-Code-1.13.4/scripts/settings/buff/archetype_buff_templates/ogryn_buff_templates.lua",
+      "bytes": 135041
+    },
+    "native_source/Darktide-Source-Code-1.13.4/scripts/settings/fx/effect_templates/arc_chain_lightning_source/arc_chain_lightning_source_utils.lua": {
+      "sha256": "a837ba624327df0b859f2769146daca3804e58321e02b1db7b5e8b058cea4dd4",
+      "archive_member": "SmartTide-smartfamily-143-b18/native_source/Darktide-Source-Code-1.13.4/scripts/settings/fx/effect_templates/arc_chain_lightning_source/arc_chain_lightning_source_utils.lua",
+      "bytes": 11024
+    },
+    "native_source/Darktide-Source-Code-1.13.4/scripts/extension_systems/liquid_area/liquid_area_extension.lua": {
+      "sha256": "beeeb32b08b23250808ae1f90ead92e32893d3722c1a5495a4eb6ffa7905210a",
+      "archive_member": "SmartTide-smartfamily-143-b18/native_source/Darktide-Source-Code-1.13.4/scripts/extension_systems/liquid_area/liquid_area_extension.lua",
+      "bytes": 33691
+    },
+    "native_source/Darktide-Source-Code-1.13.4/scripts/extension_systems/weapon/weapon_system.lua": {
+      "sha256": "3ae54bf4a6cf3eec50a248ffe105f0731715bd625f48e64320cf1a4c3a2e8ba9",
+      "archive_member": "SmartTide-smartfamily-143-b18/native_source/Darktide-Source-Code-1.13.4/scripts/extension_systems/weapon/weapon_system.lua",
+      "bytes": 20461
+    },
+    "native_source/Darktide-Source-Code-1.13.4/scripts/extension_systems/buff/buff_extension_base.lua": {
+      "sha256": "28fd555e2f925f7e0c40094aaa35833ce62a89464cd3c8364eaf170afae2f97f",
+      "archive_member": "SmartTide-smartfamily-143-b18/native_source/Darktide-Source-Code-1.13.4/scripts/extension_systems/buff/buff_extension_base.lua",
+      "bytes": 47484
+    },
+    "native_source/Darktide-Source-Code-1.13.4/scripts/extension_systems/projectile_damage/projectile_damage_extension.lua": {
+      "sha256": "8a167808e125a3d40a4c4e23aae678be8e642126308ea6794e3eb7a4323094e5",
+      "archive_member": "SmartTide-smartfamily-143-b18/native_source/Darktide-Source-Code-1.13.4/scripts/extension_systems/projectile_damage/projectile_damage_extension.lua",
+      "bytes": 41086
+    },
+    "native_source/Darktide-Source-Code-1.13.4/scripts/extension_systems/smoke_fog/smoke_fog_extension.lua": {
+      "sha256": "b0ddab5a3d009e754f437d35d59c18b6f3240f7a9d4d147fbda6755b333dd4a2",
+      "archive_member": "SmartTide-smartfamily-143-b18/native_source/Darktide-Source-Code-1.13.4/scripts/extension_systems/smoke_fog/smoke_fog_extension.lua",
+      "bytes": 7264
+    },
+    "native_source/Darktide-Source-Code-1.13.4/scripts/extension_systems/ability/player_unit_ability_extension.lua": {
+      "sha256": "b8e6b79cab0165579754770781167ff8cf360965e2aabc12e6447bfca14fb7ff",
+      "archive_member": "SmartTide-smartfamily-143-b18/native_source/Darktide-Source-Code-1.13.4/scripts/extension_systems/ability/player_unit_ability_extension.lua",
+      "bytes": 66299
+    },
+    "native_source/Darktide-Source-Code-1.13.4/scripts/extension_systems/health/psyker_force_field_unit_health_extension.lua": {
+      "sha256": "1ad6b6ac341016061fa360210e43b0aadd90e4c6fc61081f8bdb281405b837e0",
+      "archive_member": "SmartTide-smartfamily-143-b18/native_source/Darktide-Source-Code-1.13.4/scripts/extension_systems/health/psyker_force_field_unit_health_extension.lua",
+      "bytes": 6883
+    },
+    "native_source/Darktide-Source-Code-1.13.4/scripts/extension_systems/health/cryptic_personal_force_field_unit_health_extension.lua": {
+      "sha256": "81d2df3a7f6befbdc5fe8b8a962139bf20362c7139521f6f23ea926c7b3330e1",
+      "archive_member": "SmartTide-smartfamily-143-b18/native_source/Darktide-Source-Code-1.13.4/scripts/extension_systems/health/cryptic_personal_force_field_unit_health_extension.lua",
+      "bytes": 11228
+    },
+    "native_source/Darktide-Source-Code-1.13.4/scripts/extension_systems/ability/actions/action_veteran_combat_ability.lua": {
+      "sha256": "d3c8e7cb58f82f066f0bcb82a7c20c5315413d8cdb888c24ff5c13bdf4e91c29",
+      "archive_member": "SmartTide-smartfamily-143-b18/native_source/Darktide-Source-Code-1.13.4/scripts/extension_systems/ability/actions/action_veteran_combat_ability.lua",
+      "bytes": 9087
+    },
+    "native_source/Darktide-Source-Code-1.13.4/scripts/extension_systems/ability/utilities/shout_ability.lua": {
+      "sha256": "f806555d33c0a037de02ac99ee6a38cc414e33129e9d603836807d38f2c42edd",
+      "archive_member": "SmartTide-smartfamily-143-b18/native_source/Darktide-Source-Code-1.13.4/scripts/extension_systems/ability/utilities/shout_ability.lua",
+      "bytes": 12723
+    },
+    "native_source/Darktide-Source-Code-1.13.4/scripts/extension_systems/character_state_machine/character_states/player_character_state_lunging.lua": {
+      "sha256": "9ac30f79c4a12645fbcc585e6d54b04035acffc5595666863c461e1f43eebdaa",
+      "archive_member": "SmartTide-smartfamily-143-b18/native_source/Darktide-Source-Code-1.13.4/scripts/extension_systems/character_state_machine/character_states/player_character_state_lunging.lua",
+      "bytes": 36848
+    },
+    "native_source/Darktide-Source-Code-1.13.4/scripts/extension_systems/character_state_machine/character_states/utilities/dodge.lua": {
+      "sha256": "a5b21fb4bc1dc76db5815f43f3fd285b80c759cdf0c8a7f8e28cff1d4eb9c792",
+      "archive_member": "SmartTide-smartfamily-143-b18/native_source/Darktide-Source-Code-1.13.4/scripts/extension_systems/character_state_machine/character_states/utilities/dodge.lua",
+      "bytes": 10914
+    },
+    "native_source/Darktide-Source-Code-1.13.4/scripts/extension_systems/behavior/nodes/actions/bt_companion_target_pounced_action.lua": {
+      "sha256": "c6ba43b01695908a2edfbdc2deb3ce9ff37d8fa16f9d59644f34cfa51345e18c",
+      "archive_member": "SmartTide-smartfamily-143-b18/native_source/Darktide-Source-Code-1.13.4/scripts/extension_systems/behavior/nodes/actions/bt_companion_target_pounced_action.lua",
+      "bytes": 11408
+    },
+    "native_source/Darktide-Source-Code-1.13.4/scripts/extension_systems/behavior/nodes/actions/bt_inject_syringe.lua": {
+      "sha256": "e20908546e2e6077be2a3342aa5894d89b59ea81c3a5df51a42ba464b0f5c46a",
+      "archive_member": "SmartTide-smartfamily-143-b18/native_source/Darktide-Source-Code-1.13.4/scripts/extension_systems/behavior/nodes/actions/bt_inject_syringe.lua",
+      "bytes": 9134
+    },
+    "native_source/Darktide-Source-Code-1.13.4/scripts/extension_systems/behavior/nodes/actions/bt_companion_pounce_and_escape_action.lua": {
+      "sha256": "abf8783cf085c296ec2541e5f17421de138148fc2f01a612211278a8f178e121",
+      "archive_member": "SmartTide-smartfamily-143-b18/native_source/Darktide-Source-Code-1.13.4/scripts/extension_systems/behavior/nodes/actions/bt_companion_pounce_and_escape_action.lua",
+      "bytes": 21512
+    },
+    "native_source/Darktide-Source-Code-1.13.4/scripts/extension_systems/behavior/nodes/actions/bt_hack_decode_action.lua": {
+      "sha256": "336281be614e6d1a666611d1e77cdd4e4858a742fb4f3a86aba1cd9496256339",
+      "archive_member": "SmartTide-smartfamily-143-b18/native_source/Darktide-Source-Code-1.13.4/scripts/extension_systems/behavior/nodes/actions/bt_hack_decode_action.lua",
+      "bytes": 8783
+    },
+    "native_source/Darktide-Source-Code-1.13.4/scripts/extension_systems/weapon/actions/action_shoot_hit_scan.lua": {
+      "sha256": "7242ee454037ec7f36d2cbb54b504533471e0fc2d6fc6bf2fcc36673894df8dc",
+      "archive_member": "SmartTide-smartfamily-143-b18/native_source/Darktide-Source-Code-1.13.4/scripts/extension_systems/weapon/actions/action_shoot_hit_scan.lua",
+      "bytes": 12319
+    },
+    "native_source/Darktide-Source-Code-1.13.4/scripts/extension_systems/weapon/actions/action_zealot_channel.lua": {
+      "sha256": "ffeae526276cf6bc2955dc049d1b70ffd20e20d664964bc07f8dc744b356289d",
+      "archive_member": "SmartTide-smartfamily-143-b18/native_source/Darktide-Source-Code-1.13.4/scripts/extension_systems/weapon/actions/action_zealot_channel.lua",
+      "bytes": 18972
+    },
+    "native_source/Darktide-Source-Code-1.13.4/scripts/extension_systems/weapon/actions/action_shoot.lua": {
+      "sha256": "079465269ad3014b8fb25174b0c3b75de52523a17c08ed302fdccfb66206b4f7",
+      "archive_member": "SmartTide-smartfamily-143-b18/native_source/Darktide-Source-Code-1.13.4/scripts/extension_systems/weapon/actions/action_shoot.lua",
+      "bytes": 53120
+    },
+    "native_source/Darktide-Source-Code-1.13.4/scripts/extension_systems/weapon/actions/action_sweep.lua": {
+      "sha256": "fdee9f67df8de257c0662913d26c2abbc362e5268791ea061ae7717b808b8be7",
+      "archive_member": "SmartTide-smartfamily-143-b18/native_source/Darktide-Source-Code-1.13.4/scripts/extension_systems/weapon/actions/action_sweep.lua",
+      "bytes": 76009
+    },
+    "native_source/Darktide-Source-Code-1.13.4/scripts/extension_systems/weapon/actions/utilities/chain_lightning_action.lua": {
+      "sha256": "7106e44401b919639eba07522f57894ff29de4e91041f5fc0cc566059efa4f23",
+      "archive_member": "SmartTide-smartfamily-143-b18/native_source/Darktide-Source-Code-1.13.4/scripts/extension_systems/weapon/actions/utilities/chain_lightning_action.lua",
+      "bytes": 14089
+    },
+    "native_source/Darktide-Source-Code-1.13.4/scripts/extension_systems/interaction/interactions/assist_base_interaction.lua": {
+      "sha256": "a41ce6305dc9bc24d34d6232ed6237af67f967660b97a2da8a30f4afd49267ae",
+      "archive_member": "SmartTide-smartfamily-143-b18/native_source/Darktide-Source-Code-1.13.4/scripts/extension_systems/interaction/interactions/assist_base_interaction.lua",
+      "bytes": 2148
+    },
+    "native_source/Darktide-Source-Code-1.13.4/scripts/extension_systems/proximity/side_relation_gameplay_logic/proximity_broker_stimm_field.lua": {
+      "sha256": "6912b110470fe1e63b9c4e6b0555079b4d7fbf587f647295d774c2261155b809",
+      "archive_member": "SmartTide-smartfamily-143-b18/native_source/Darktide-Source-Code-1.13.4/scripts/extension_systems/proximity/side_relation_gameplay_logic/proximity_broker_stimm_field.lua",
+      "bytes": 13355
+    },
+    "native_source/Darktide-Source-Code-1.13.4/scripts/extension_systems/proximity/side_relation_gameplay_logic/proximity_area_buff_drone.lua": {
+      "sha256": "68012552c33b8302bac5ecd2512be36bb4a74e42f691ad92fcd0e7660a389059",
+      "archive_member": "SmartTide-smartfamily-143-b18/native_source/Darktide-Source-Code-1.13.4/scripts/extension_systems/proximity/side_relation_gameplay_logic/proximity_area_buff_drone.lua",
+      "bytes": 13123
+    },
+    "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/arc_rifle/arc_rifle_p1_m1.lua": {
+      "sha256": "6907015f260c587c5a6533f26eca656407edcc3fee6c1124b868591ecba4a688",
+      "archive_member": "SmartTide-smartfamily-143-b18/native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/arc_rifle/arc_rifle_p1_m1.lua",
+      "bytes": 27247
+    },
+    "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/autoguns/autogun_p1_m1.lua": {
+      "sha256": "25a511c76cc6a47422a27fdfe863353680c207fb4d390591d2e652cb786e8b49",
+      "archive_member": "SmartTide-smartfamily-143-b18/native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/autoguns/autogun_p1_m1.lua",
+      "bytes": 24589
+    },
+    "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/autoguns/autogun_p1_m2.lua": {
+      "sha256": "9d5764194e1d3a4b0414c8c42ab7857e2aa2460083ecf62a379031176de989af",
+      "archive_member": "SmartTide-smartfamily-143-b18/native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/autoguns/autogun_p1_m2.lua",
+      "bytes": 24441
+    },
+    "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/autoguns/autogun_p1_m3.lua": {
+      "sha256": "e4b87500f8e3783a910990d8cc1b838e52f28080afc09aa7f8f39cd099ae5560",
+      "archive_member": "SmartTide-smartfamily-143-b18/native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/autoguns/autogun_p1_m3.lua",
+      "bytes": 24449
+    },
+    "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/autoguns/autogun_p2_m1.lua": {
+      "sha256": "6c72589939a8e7985b50fb04eb39feaa08f576d396fb5a7ddc69bbccd13c5e02",
+      "archive_member": "SmartTide-smartfamily-143-b18/native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/autoguns/autogun_p2_m1.lua",
+      "bytes": 22991
+    },
+    "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/autoguns/autogun_p2_m2.lua": {
+      "sha256": "123c066d8f38fc3a5e08e5d6bde4a10f5ca7be09ec953cd9bc6cf08b789c286c",
+      "archive_member": "SmartTide-smartfamily-143-b18/native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/autoguns/autogun_p2_m2.lua",
+      "bytes": 24003
+    },
+    "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/autoguns/autogun_p2_m3.lua": {
+      "sha256": "33e6c2b48eecae3eeaabf4e609bf4acc44e060e4f53f8019f34d6b4c91f9c092",
+      "archive_member": "SmartTide-smartfamily-143-b18/native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/autoguns/autogun_p2_m3.lua",
+      "bytes": 23073
+    },
+    "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/autoguns/autogun_p3_m1.lua": {
+      "sha256": "979b25edd06bab01df66e0f57eaea71e9ede4326fb8db329ffbf7f3cc20f7c37",
+      "archive_member": "SmartTide-smartfamily-143-b18/native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/autoguns/autogun_p3_m1.lua",
+      "bytes": 29639
+    },
+    "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/autoguns/autogun_p3_m2.lua": {
+      "sha256": "495b1a14f73770911c7a622179655b9bd769410158d8fa4e88fd5f967d43722a",
+      "archive_member": "SmartTide-smartfamily-143-b18/native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/autoguns/autogun_p3_m2.lua",
+      "bytes": 31135
+    },
+    "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/autoguns/autogun_p3_m3.lua": {
+      "sha256": "a9b5461fcadd3e0bd4a767a0d636defa8facab34b92685caff45e4b19914b976",
+      "archive_member": "SmartTide-smartfamily-143-b18/native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/autoguns/autogun_p3_m3.lua",
+      "bytes": 29878
+    },
+    "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/autopistols/autopistol_p1_m1.lua": {
+      "sha256": "09c9a4c2f790c3fee8a69514cfd57577f856bbe8ab2415405b64b4340382f1af",
+      "archive_member": "SmartTide-smartfamily-143-b18/native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/autopistols/autopistol_p1_m1.lua",
+      "bytes": 20229
+    },
+    "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/bolters/bolter_p1_m1.lua": {
+      "sha256": "3fe99c314dc8105678ce36be60bddb1bab6a7d7cba832023b68ddaa66f37eaf5",
+      "archive_member": "SmartTide-smartfamily-143-b18/native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/bolters/bolter_p1_m1.lua",
+      "bytes": 21337
+    },
+    "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/bolters/bolter_p1_m2.lua": {
+      "sha256": "0a6faa9468229827be9e45646b76604d2b86670778b985968376a1b5f0d10f0f",
+      "archive_member": "SmartTide-smartfamily-143-b18/native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/bolters/bolter_p1_m2.lua",
+      "bytes": 21141
+    },
+    "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/bolt_pistols/boltpistol_p1_m1.lua": {
+      "sha256": "7614cf5206d0b639cd1b9a188b5ea1bb10918c977a0a6905fc5860f68d854060",
+      "archive_member": "SmartTide-smartfamily-143-b18/native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/bolt_pistols/boltpistol_p1_m1.lua",
+      "bytes": 21887
+    },
+    "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/bolt_pistols/boltpistol_p1_m2.lua": {
+      "sha256": "ec8b40da388e70a86b62350879d9509f233d3af82401d3263caffb0f1cbaa1a6",
+      "archive_member": "SmartTide-smartfamily-143-b18/native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/bolt_pistols/boltpistol_p1_m2.lua",
+      "bytes": 21888
+    },
+    "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/dual_autopistols/dual_autopistols_p1_m1.lua": {
+      "sha256": "ba8c40838b67e6ac8e62583aa0ca6cdf8897be9b63e06024f89a899f03d02ad8",
+      "archive_member": "SmartTide-smartfamily-143-b18/native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/dual_autopistols/dual_autopistols_p1_m1.lua",
+      "bytes": 21263
+    },
+    "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/missile_launchers/missile_launcher.lua": {
+      "sha256": "2b7bd3cabbf850be6399f9cb2459c78cef10b14784c2557e97899b71138c1e9d",
+      "archive_member": "SmartTide-smartfamily-143-b18/native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/missile_launchers/missile_launcher.lua",
+      "bytes": 16099
+    },
+    "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/dual_stub_pistols/dual_stubpistols_p1_m1.lua": {
+      "sha256": "4d60d32e0abe30b766040e4d19abf21cb0caf4c4eb2cade20a152de9068aeef5",
+      "archive_member": "SmartTide-smartfamily-143-b18/native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/dual_stub_pistols/dual_stubpistols_p1_m1.lua",
+      "bytes": 31599
+    },
+    "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/flamers/flamer_p1_m1.lua": {
+      "sha256": "48dcfd2a0619aab9d0ca2b0fcd148b33991b86abb0fa13704b96fe4776d3a58d",
+      "archive_member": "SmartTide-smartfamily-143-b18/native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/flamers/flamer_p1_m1.lua",
+      "bytes": 22414
+    },
+    "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/force_staffs/forcestaff_p1_m1.lua": {
+      "sha256": "900e15f99ffbb9af2213d13897d7644381eb2f10820ba69344079f5656e89bb9",
+      "archive_member": "SmartTide-smartfamily-143-b18/native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/force_staffs/forcestaff_p1_m1.lua",
+      "bytes": 29232
+    },
+    "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/force_staffs/forcestaff_p2_m1.lua": {
+      "sha256": "4b43568b5ccc15e7b4dd84571cb81a3e8b9d9465ee9faa281e804f8286312af2",
+      "archive_member": "SmartTide-smartfamily-143-b18/native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/force_staffs/forcestaff_p2_m1.lua",
+      "bytes": 31028
+    },
+    "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/force_staffs/forcestaff_p3_m1.lua": {
+      "sha256": "f9c086594d6f86db779c999384bbe23632d04d9f5b2f745b3868d43d8d30812e",
+      "archive_member": "SmartTide-smartfamily-143-b18/native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/force_staffs/forcestaff_p3_m1.lua",
+      "bytes": 32232
+    },
+    "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/force_staffs/forcestaff_p4_m1.lua": {
+      "sha256": "8d878ceece82ecc03ad8a09d4b6f239f6fc19ec54aaa242148a7e5758ced3781",
+      "archive_member": "SmartTide-smartfamily-143-b18/native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/force_staffs/forcestaff_p4_m1.lua",
+      "bytes": 28832
+    },
+    "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/galvanic_rifle/galvanic_rifle_p1_m1.lua": {
+      "sha256": "1b1dd8cf8b0498f87524be6dc8b7faf300be51ac0db362504507f2d784116094",
+      "archive_member": "SmartTide-smartfamily-143-b18/native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/galvanic_rifle/galvanic_rifle_p1_m1.lua",
+      "bytes": 26057
+    },
+    "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/grenadier_gauntlets/ogryn_gauntlet_p1_m1.lua": {
+      "sha256": "3ea449a17e2c30abe1d2ec4ea6df944ba51eae14f6b313e7b649cae455a05121",
+      "archive_member": "SmartTide-smartfamily-143-b18/native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/grenadier_gauntlets/ogryn_gauntlet_p1_m1.lua",
+      "bytes": 37925
+    },
+    "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/lasguns/lasgun_p1_m1.lua": {
+      "sha256": "098e420d50dd66f2d776592550841b403226a6d504aeeda5160b0b1f8e1688a8",
+      "archive_member": "SmartTide-smartfamily-143-b18/native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/lasguns/lasgun_p1_m1.lua",
+      "bytes": 22063
+    },
+    "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/lasguns/lasgun_p1_m2.lua": {
+      "sha256": "9da106d208b0663961a0f3865c9de4faa42f7ad2ee63cfe13912073b9949e0ef",
+      "archive_member": "SmartTide-smartfamily-143-b18/native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/lasguns/lasgun_p1_m2.lua",
+      "bytes": 21446
+    },
+    "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/lasguns/lasgun_p1_m3.lua": {
+      "sha256": "a183682475263bd8fd590b3ddcff88c43cdd4031fd2640ad3bfee5f4eadbb623",
+      "archive_member": "SmartTide-smartfamily-143-b18/native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/lasguns/lasgun_p1_m3.lua",
+      "bytes": 21420
+    },
+    "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/lasguns/lasgun_p2_m1.lua": {
+      "sha256": "238e74eb1e2383da6a1e075e3d8a95653c0a00be1197dbadb4f3a003a700eeea",
+      "archive_member": "SmartTide-smartfamily-143-b18/native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/lasguns/lasgun_p2_m1.lua",
+      "bytes": 34515
+    },
+    "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/lasguns/lasgun_p2_m2.lua": {
+      "sha256": "bf0d1fa730fe6d8de1b10d71cdcddc6d124faa0185d794324a688b63fa507bd6",
+      "archive_member": "SmartTide-smartfamily-143-b18/native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/lasguns/lasgun_p2_m2.lua",
+      "bytes": 34357
+    },
+    "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/lasguns/lasgun_p2_m3.lua": {
+      "sha256": "dc679620b56bb38fd1bdba500a4365d8ce5f5375a978dcc1cd35ad2d58a4dcd7",
+      "archive_member": "SmartTide-smartfamily-143-b18/native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/lasguns/lasgun_p2_m3.lua",
+      "bytes": 32282
+    },
+    "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/lasguns/lasgun_p3_m1.lua": {
+      "sha256": "b2d3197608ac00092adbf67953456ab18f5d3eea272e3aa4e4826e949f15846d",
+      "archive_member": "SmartTide-smartfamily-143-b18/native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/lasguns/lasgun_p3_m1.lua",
+      "bytes": 20345
+    },
+    "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/lasguns/lasgun_p3_m2.lua": {
+      "sha256": "b4431ff49ae099e04ed60464923b78abfb9b668631f418a060a08d9f018f587f",
+      "archive_member": "SmartTide-smartfamily-143-b18/native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/lasguns/lasgun_p3_m2.lua",
+      "bytes": 20509
+    },
+    "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/lasguns/lasgun_p3_m3.lua": {
+      "sha256": "262d6c76895d0e7a7382ef241e52056e01cb65a1cb06f48bc13cced46049c262",
+      "archive_member": "SmartTide-smartfamily-143-b18/native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/lasguns/lasgun_p3_m3.lua",
+      "bytes": 20235
+    },
+    "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/laspistols/laspistol_p1_m1.lua": {
+      "sha256": "1e2817cdeb0e2a410f6465b6915f1230b4ad3c47e49d00802512b6d3c15fc701",
+      "archive_member": "SmartTide-smartfamily-143-b18/native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/laspistols/laspistol_p1_m1.lua",
+      "bytes": 23551
+    },
+    "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/laspistols/laspistol_p1_m3.lua": {
+      "sha256": "82739e1acc5a1d095195db1e59a34cffb2bf2b214def71cfc938d2be6abf44c2",
+      "archive_member": "SmartTide-smartfamily-143-b18/native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/laspistols/laspistol_p1_m3.lua",
+      "bytes": 23818
+    },
+    "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/ogryn_heavystubbers/ogryn_heavystubber_p1_m1.lua": {
+      "sha256": "10f83efae8c092df7a1d2349688bb0e0ac540f938dd33c2eea6332e98fa547c3",
+      "archive_member": "SmartTide-smartfamily-143-b18/native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/ogryn_heavystubbers/ogryn_heavystubber_p1_m1.lua",
+      "bytes": 22931
+    },
+    "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/ogryn_heavystubbers/ogryn_heavystubber_p1_m2.lua": {
+      "sha256": "1706358ed91ed302ece70ace9c01bfb76d5585150908f47f6042f9181a653124",
+      "archive_member": "SmartTide-smartfamily-143-b18/native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/ogryn_heavystubbers/ogryn_heavystubber_p1_m2.lua",
+      "bytes": 22944
+    },
+    "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/ogryn_heavystubbers/ogryn_heavystubber_p1_m3.lua": {
+      "sha256": "081780659be43e2bb38d29c1b71e5d4ca46719503c3dcf7d3f84e737ea4d4f40",
+      "archive_member": "SmartTide-smartfamily-143-b18/native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/ogryn_heavystubbers/ogryn_heavystubber_p1_m3.lua",
+      "bytes": 23652
+    },
+    "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/ogryn_heavystubbers/ogryn_heavystubber_p2_m1.lua": {
+      "sha256": "2d04af1bf5f18e73ce75874890e9fafa5e2fa349529436a02f2d38d0a5682aee",
+      "archive_member": "SmartTide-smartfamily-143-b18/native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/ogryn_heavystubbers/ogryn_heavystubber_p2_m1.lua",
+      "bytes": 21763
+    },
+    "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/ogryn_heavystubbers/ogryn_heavystubber_p2_m2.lua": {
+      "sha256": "1e6dd9b942fd2ceb078e8f64165b112d54820f3268a0e8971b4f8a146c01f66a",
+      "archive_member": "SmartTide-smartfamily-143-b18/native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/ogryn_heavystubbers/ogryn_heavystubber_p2_m2.lua",
+      "bytes": 22319
+    },
+    "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/ogryn_heavystubbers/ogryn_heavystubber_p2_m3.lua": {
+      "sha256": "6f7a6f47159d837abec44822dcb1db3269033f45758a3f882cd90719821a0059",
+      "archive_member": "SmartTide-smartfamily-143-b18/native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/ogryn_heavystubbers/ogryn_heavystubber_p2_m3.lua",
+      "bytes": 22318
+    },
+    "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/phosphor_pistol/phosphor_pistol_p1_m1.lua": {
+      "sha256": "70d33521299893b14e309e81634b5f0b4e1cbc8b79e9231d4e00015ea2243fca",
+      "archive_member": "SmartTide-smartfamily-143-b18/native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/phosphor_pistol/phosphor_pistol_p1_m1.lua",
+      "bytes": 30312
+    },
+    "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/plasma_rifles/plasmagun_p1_m1.lua": {
+      "sha256": "9c6228f38456f515a5e39870379813c82f4686e461d52dc09cc02d349a44a918",
+      "archive_member": "SmartTide-smartfamily-143-b18/native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/plasma_rifles/plasmagun_p1_m1.lua",
+      "bytes": 24700
+    },
+    "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/plasma_rifles/plasmagun_p1_m2.lua": {
+      "sha256": "029f3de1872b7f927bf1ec39d6763de1e17cee79c3f1ccf881ef1d5b71707579",
+      "archive_member": "SmartTide-smartfamily-143-b18/native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/plasma_rifles/plasmagun_p1_m2.lua",
+      "bytes": 24705
+    },
+    "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/ripperguns/ogryn_rippergun_p1_m1.lua": {
+      "sha256": "a85098f8a2296a6dd70e3daa523ef9bd4d79c191a9d6d76bd877476b2b2d1c08",
+      "archive_member": "SmartTide-smartfamily-143-b18/native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/ripperguns/ogryn_rippergun_p1_m1.lua",
+      "bytes": 24190
+    },
+    "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/ripperguns/ogryn_rippergun_p1_m2.lua": {
+      "sha256": "c7f689fd745ddc765d0bdb8bd6cee18714c92672367aedaa1ff6defa6aba3d19",
+      "archive_member": "SmartTide-smartfamily-143-b18/native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/ripperguns/ogryn_rippergun_p1_m2.lua",
+      "bytes": 23568
+    },
+    "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/ripperguns/ogryn_rippergun_p1_m3.lua": {
+      "sha256": "8f0e226f613a49ea400f06c3b61103da9f87a2bb666eb7c00d16b4158a27cb2b",
+      "archive_member": "SmartTide-smartfamily-143-b18/native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/ripperguns/ogryn_rippergun_p1_m3.lua",
+      "bytes": 23391
+    },
+    "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/thumpers/ogryn_thumper_p1_m1.lua": {
+      "sha256": "f2f058e81ab3a54571036018ba850fdc36bfc6987b5c12a592f14d18d1b376b5",
+      "archive_member": "SmartTide-smartfamily-143-b18/native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/thumpers/ogryn_thumper_p1_m1.lua",
+      "bytes": 21861
+    },
+    "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/thumpers/ogryn_thumper_p1_m2.lua": {
+      "sha256": "a5f9e344f635ed6c4dcc2e80f3910092dedc5a64e378ee4dcfc405b603ff9139",
+      "archive_member": "SmartTide-smartfamily-143-b18/native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/thumpers/ogryn_thumper_p1_m2.lua",
+      "bytes": 22619
+    },
+    "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/thumpers/ogryn_thumper_p1_m3.lua": {
+      "sha256": "75cd7f7b0afc9d4b30c49365a4cb440dd3674d78eeb1d4979133d7393837e0d6",
+      "archive_member": "SmartTide-smartfamily-143-b18/native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/thumpers/ogryn_thumper_p1_m3.lua",
+      "bytes": 21839
+    },
+    "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/shotguns/shotgun_p1_m1.lua": {
+      "sha256": "f1921a3f13b4a8f23252bc93152962b3375ad901b5722da227b39cd544eb7fbd",
+      "archive_member": "SmartTide-smartfamily-143-b18/native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/shotguns/shotgun_p1_m1.lua",
+      "bytes": 27259
+    },
+    "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/shotguns/shotgun_p1_m2.lua": {
+      "sha256": "3f3fada7465653f51479609eecbb8da8d9aff647f213d0b7e934b745ae9ddc0c",
+      "archive_member": "SmartTide-smartfamily-143-b18/native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/shotguns/shotgun_p1_m2.lua",
+      "bytes": 27877
+    },
+    "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/shotguns/shotgun_p1_m3.lua": {
+      "sha256": "4a51298e21714d6839659568870411d6abe4e0aab05bbe83665e85b010203a74",
+      "archive_member": "SmartTide-smartfamily-143-b18/native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/shotguns/shotgun_p1_m3.lua",
+      "bytes": 28395
+    },
+    "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/shotguns/shotgun_p2_m1.lua": {
+      "sha256": "8baf2833ae97792296f41f3892d3d2e9a82e66a4da17f0c524e9e4a03580ffb1",
+      "archive_member": "SmartTide-smartfamily-143-b18/native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/shotguns/shotgun_p2_m1.lua",
+      "bytes": 29666
+    },
+    "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/shotguns/shotgun_p2_m3.lua": {
+      "sha256": "aeeffdd406445b3cd9e24fb3660a4159a032e568bd105711393e0027202261e8",
+      "archive_member": "SmartTide-smartfamily-143-b18/native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/shotguns/shotgun_p2_m3.lua",
+      "bytes": 29599
+    },
+    "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/shotguns/shotgun_p3_m1.lua": {
+      "sha256": "a95ad93c6f9c8f30e2a13692491264bbe83ad98dbac9a3aac9cc1e0b1324e5ea",
+      "archive_member": "SmartTide-smartfamily-143-b18/native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/shotguns/shotgun_p3_m1.lua",
+      "bytes": 28980
+    },
+    "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/shotguns/shotgun_p4_m1.lua": {
+      "sha256": "0cd71f222f98148e12e1cac2146d331ccab0e680a895c97b852670bcb50103cc",
+      "archive_member": "SmartTide-smartfamily-143-b18/native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/shotguns/shotgun_p4_m1.lua",
+      "bytes": 31687
+    },
+    "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/shotguns/shotgun_p4_m2.lua": {
+      "sha256": "2ca4d236cf2b4e9ba0da2303fdb48314254f02355f461424d1dda8969e7f8376",
+      "archive_member": "SmartTide-smartfamily-143-b18/native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/shotguns/shotgun_p4_m2.lua",
+      "bytes": 31029
+    },
+    "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/shotpistol_shield/shotpistol_shield_p1_m1.lua": {
+      "sha256": "63f49900cbc2b8cb9ae0141d7ad389bb9375e0222909b9afbd50f1a52bbfbdb0",
+      "archive_member": "SmartTide-smartfamily-143-b18/native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/shotpistol_shield/shotpistol_shield_p1_m1.lua",
+      "bytes": 42454
+    },
+    "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/stub_pistols/stubrevolver_p1_m1.lua": {
+      "sha256": "830752907c452b87bb1d9d51bfb9da63648d9dc813deebc1d21841f62d160f72",
+      "archive_member": "SmartTide-smartfamily-143-b18/native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/stub_pistols/stubrevolver_p1_m1.lua",
+      "bytes": 26050
+    },
+    "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/stub_pistols/stubrevolver_p1_m2.lua": {
+      "sha256": "61c3bd9320d4084833150e4cb84828d05e4e92dbd768d32011c74e3857ad1c79",
+      "archive_member": "SmartTide-smartfamily-143-b18/native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/stub_pistols/stubrevolver_p1_m2.lua",
+      "bytes": 23516
+    },
+    "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/needlepistols/needlepistol_p1_m1.lua": {
+      "sha256": "3dd8828378aeab56578632358e911851b84a3c65ece04d63cf3a11c57e21b53f",
+      "archive_member": "SmartTide-smartfamily-143-b18/native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/needlepistols/needlepistol_p1_m1.lua",
+      "bytes": 22428
+    },
+    "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/needlepistols/needlepistol_p1_m2.lua": {
+      "sha256": "60fed53b25d0cdb3e4b47ef16a9a332f998cac57e000f317512e0933fecdced7",
+      "archive_member": "SmartTide-smartfamily-143-b18/native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/needlepistols/needlepistol_p1_m2.lua",
+      "bytes": 22343
+    },
+    "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/needlepistols/needlepistol_p1_m3.lua": {
+      "sha256": "159ad09c85a82e820bea04135ca9537ac81df7782f72df604e539c8866399deb",
+      "archive_member": "SmartTide-smartfamily-143-b18/native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/needlepistols/needlepistol_p1_m3.lua",
+      "bytes": 21660
+    },
+    "install/mods/PenanceAdvisor/scripts/mods/PenanceAdvisor/modules/applicability.lua": {
+      "sha256": "40c3449bc7bb581086bd601cc8f52ed37737e2366532e77dac1473613f661090",
+      "archive_member": "SmartTide-smartfamily-143-b18/install/mods/PenanceAdvisor/scripts/mods/PenanceAdvisor/modules/applicability.lua",
+      "bytes": 46323
+    },
+    "install/mods/PenanceAdvisor/scripts/mods/PenanceAdvisor/modules/smart_build_optimizer.lua": {
+      "sha256": "d968919cecb90daf5755e7358cc2f1a2157377cc03e87f0da8f453a8db626b30",
+      "archive_member": "SmartTide-smartfamily-143-b18/install/mods/PenanceAdvisor/scripts/mods/PenanceAdvisor/modules/smart_build_optimizer.lua",
+      "bytes": 59023
+    },
+    "install/mods/PenanceAdvisor/scripts/mods/PenanceAdvisor/modules/smart_penance_dynamic_build28.lua": {
+      "sha256": "ed86047a450e2df66b67aa1adc741f12f0792442daf5cd9aa355a761b707e68c",
+      "archive_member": "SmartTide-smartfamily-143-b18/install/mods/PenanceAdvisor/scripts/mods/PenanceAdvisor/modules/smart_penance_dynamic_build28.lua",
+      "bytes": 34512
+    },
+    "install/mods/PenanceAdvisor/scripts/mods/PenanceAdvisor/modules/smart_auto_penance.lua": {
+      "sha256": "18f5c9c3d1e07e0dcc2ae3826092ab6ca28f9ca5ea6786f8ec5afdb2d5eb7ef7",
+      "archive_member": "SmartTide-smartfamily-143-b18/install/mods/PenanceAdvisor/scripts/mods/PenanceAdvisor/modules/smart_auto_penance.lua",
+      "bytes": 34444
+    },
+    "install/mods/PenanceAdvisor/scripts/mods/PenanceAdvisor/modules/smart_penance_preset_builder.lua": {
+      "sha256": "323a20282c223d545ff7277905ba7c156df2c840d27ca3fccfe6b9a13bd9b53c",
+      "archive_member": "SmartTide-smartfamily-143-b18/install/mods/PenanceAdvisor/scripts/mods/PenanceAdvisor/modules/smart_penance_preset_builder.lua",
+      "bytes": 94945
+    },
+    "install/mods/PenanceAdvisor/scripts/mods/PenanceAdvisor/modules/veteran_accuracy_finish.lua": {
+      "sha256": "f0ceab9daa685976d8334c0e9b0ae701d86792dbc73f12a2f5c895332ba95860",
+      "archive_member": "SmartTide-smartfamily-143-b18/install/mods/PenanceAdvisor/scripts/mods/PenanceAdvisor/modules/veteran_accuracy_finish.lua",
+      "bytes": 22670
+    },
+    "install/mods/SmartPetCommander/scripts/mods/SmartPetCommander/SmartPetHoundSkullState.lua": {
+      "sha256": "cfbc907acb3f5bcda71a0022ccdf351f632ea4346b379fdb4f2f8985f78c8db1",
+      "archive_member": "SmartTide-smartfamily-143-b18/install/mods/SmartPetCommander/scripts/mods/SmartPetCommander/SmartPetHoundSkullState.lua",
+      "bytes": 42475
+    },
+    "install/mods/SmartPetCommander/scripts/mods/SmartPetCommander/SmartPetPhysicalInput.lua": {
+      "sha256": "f8eef3e7e1b1f265fcd5fe7f376a2af764a2d75863e10d94aff30ab236f9bf14",
+      "archive_member": "SmartTide-smartfamily-143-b18/install/mods/SmartPetCommander/scripts/mods/SmartPetCommander/SmartPetPhysicalInput.lua",
+      "bytes": 30509
+    },
+    "install/mods/SmartPetCommander/scripts/mods/SmartPetCommander/SmartPetLifecycle.lua": {
+      "sha256": "5530e60f97fc898fa9a427bb83ce311b9d41226e70166eda9d39ccfa335f9e43",
+      "archive_member": "SmartTide-smartfamily-143-b18/install/mods/SmartPetCommander/scripts/mods/SmartPetCommander/SmartPetLifecycle.lua",
+      "bytes": 23585
+    },
+    "install/mods/SmartPetCommander/scripts/mods/SmartPetCommander/SmartPetOrderReliability.lua": {
+      "sha256": "15ee7d16c3e4edfe433d4a7b2b3dd7416805fea2f3e2630de9b86c4923f3d3e3",
+      "archive_member": "SmartTide-smartfamily-143-b18/install/mods/SmartPetCommander/scripts/mods/SmartPetCommander/SmartPetOrderReliability.lua",
+      "bytes": 13565
+    },
+    "install/mods/SmartPetCommander/scripts/mods/SmartPetCommander/SmartPetViewAndTagging.lua": {
+      "sha256": "4e6cc42f5352ee0278dddb8ad5b37d54c73436e0bef4d2d1efd941a5bd128e0b",
+      "archive_member": "SmartTide-smartfamily-143-b18/install/mods/SmartPetCommander/scripts/mods/SmartPetCommander/SmartPetViewAndTagging.lua",
+      "bytes": 47258
+    },
+    "install/mods/SmartPetCommander/scripts/mods/SmartPetCommander/SmartPetCompanionFeedback.lua": {
+      "sha256": "a67ccffcb266107f842f469116234139e693a3aa9a920540667fec5d5f8f9d65",
+      "archive_member": "SmartTide-smartfamily-143-b18/install/mods/SmartPetCommander/scripts/mods/SmartPetCommander/SmartPetCompanionFeedback.lua",
+      "bytes": 17381
+    },
+    "install/mods/SmartPetCommander/scripts/mods/SmartPetCommander/SmartPetConfigAndContext.lua": {
+      "sha256": "d87bf2aa4a542f5fb05af8b60fb5a4386bdca8aef0577b6c2ae018900d481545",
+      "archive_member": "SmartTide-smartfamily-143-b18/install/mods/SmartPetCommander/scripts/mods/SmartPetCommander/SmartPetConfigAndContext.lua",
+      "bytes": 50084
+    },
+    "install/mods/SmartAbilities/scripts/mods/SmartAbilities/SmartAbilitiesPolicy.lua": {
+      "sha256": "a9cb61bf5adf3101edbe489b4f91af518cfc051d392ea00be1cd6b7213f88b61",
+      "archive_member": "SmartTide-smartfamily-143-b18/install/mods/SmartAbilities/scripts/mods/SmartAbilities/SmartAbilitiesPolicy.lua",
+      "bytes": 141825
+    },
+    "install/mods/SmartAbilities/scripts/mods/SmartAbilities/SmartAbilitiesActionCoordinator.lua": {
+      "sha256": "5ed4c9e5dec238d19b7c449006ff3987609f897a3fa592364be2ce4e29411517",
+      "archive_member": "SmartTide-smartfamily-143-b18/install/mods/SmartAbilities/scripts/mods/SmartAbilities/SmartAbilitiesActionCoordinator.lua",
+      "bytes": 282711
+    },
+    "install/mods/SmartAiming/scripts/mods/SmartAiming/ResponsiveTrigger.lua": {
+      "sha256": "0e40e13f1f89db711f5df51054453fcb7ad90aa9c66656d4b2833961905eaa3d",
+      "archive_member": "SmartTide-smartfamily-143-b18/install/mods/SmartAiming/scripts/mods/SmartAiming/ResponsiveTrigger.lua",
+      "bytes": 23498
+    },
+    "install/mods/SmartAiming/scripts/mods/SmartAiming/SmartFireCycle.lua": {
+      "sha256": "3f4fbf9473f02c8c6babf0ac23bef5d13f2420417d0e3d43522e7fdaa1b36da1",
+      "archive_member": "SmartTide-smartfamily-143-b18/install/mods/SmartAiming/scripts/mods/SmartAiming/SmartFireCycle.lua",
+      "bytes": 53149
+    },
+    "install/mods/SmartAiming/scripts/mods/SmartAiming/SmartAimingTriggerAndLedger.lua": {
+      "sha256": "8e7f5c8566f7a2186810bb32672aeda95b423277ef33e9f38ae57f6c13a13c55",
+      "archive_member": "SmartTide-smartfamily-143-b18/install/mods/SmartAiming/scripts/mods/SmartAiming/SmartAimingTriggerAndLedger.lua",
+      "bytes": 72196
+    },
+    "install/mods/SmartAiming/scripts/mods/SmartAiming/SmartAimingTargetEvaluation.lua": {
+      "sha256": "5b66a6487c57506057dfb8e45630cfd7018283e939b3c446abdf6c3deb4844e1",
+      "archive_member": "SmartTide-smartfamily-143-b18/install/mods/SmartAiming/scripts/mods/SmartAiming/SmartAimingTargetEvaluation.lua",
+      "bytes": 101600
+    },
+    "install/mods/SmartPuzzleSolver/scripts/mods/SmartPuzzleSolver/SmartPuzzleSolver.lua": {
+      "sha256": "d9470068f4dff813446deed82435b97309d3b18553ae787e48d53f338097a3c9",
+      "archive_member": "SmartTide-smartfamily-143-b18/install/mods/SmartPuzzleSolver/scripts/mods/SmartPuzzleSolver/SmartPuzzleSolver.lua",
+      "bytes": 29089
+    },
+    "install/mods/SmartPuzzleSolver/scripts/mods/SmartPuzzleSolver/ServoAdapter.lua": {
+      "sha256": "b6c27b7155b07bd84af258a3747fb0e61affd449d2dd2e06f5165f00a3b6b837",
+      "archive_member": "SmartTide-smartfamily-143-b18/install/mods/SmartPuzzleSolver/scripts/mods/SmartPuzzleSolver/ServoAdapter.lua",
+      "bytes": 4401
+    },
+    "install/mods/SmartPuzzleSolver/scripts/mods/SmartPuzzleSolver/InputOwner.lua": {
+      "sha256": "af2c4287ea2f533357a29792f38a1628c584849cb764d6e789a53570067b75e6",
+      "archive_member": "SmartTide-smartfamily-143-b18/install/mods/SmartPuzzleSolver/scripts/mods/SmartPuzzleSolver/InputOwner.lua",
+      "bytes": 12349
+    },
+    "native_source/Darktide-Source-Code-1.13.4/scripts/settings/smart_tag/double_tag/cryptic_double_tag_templates.lua": {
+      "sha256": "6c26465d7235c6046bd9a3a5894f5f3d1342d7d26b83eb209d1e362d1ebf0982",
+      "archive_member": "SmartTide-smartfamily-143-b18/native_source/Darktide-Source-Code-1.13.4/scripts/settings/smart_tag/double_tag/cryptic_double_tag_templates.lua",
+      "bytes": 5259
+    },
+    "native_source/Darktide-Source-Code-1.13.4/scripts/settings/smart_tag/double_tag/cryptic_double_tag_settings.lua": {
+      "sha256": "f8c9028f5c6d66dfeb1acef098871a390d3e5fead0f9f405d77a5a861e139b49",
+      "archive_member": "SmartTide-smartfamily-143-b18/native_source/Darktide-Source-Code-1.13.4/scripts/settings/smart_tag/double_tag/cryptic_double_tag_settings.lua",
+      "bytes": 1120
+    },
+    "native_source/Darktide-Source-Code-1.13.4/scripts/extension_systems/smart_tag/smart_tag_system.lua": {
+      "sha256": "4e3d18313b5ddae0f895f3c24daf0b4b61962889d1acd409cbf1c0665bd3d9a8",
+      "archive_member": "SmartTide-smartfamily-143-b18/native_source/Darktide-Source-Code-1.13.4/scripts/extension_systems/smart_tag/smart_tag_system.lua",
+      "bytes": 30187
+    },
+    "native_source/Darktide-Source-Code-1.13.4/scripts/extension_systems/smart_tag/smart_tag.lua": {
+      "sha256": "09f75f71e45a90a3a75b7ab2c34cafa109e197f98991559af6484a5f2d324aa0",
+      "archive_member": "SmartTide-smartfamily-143-b18/native_source/Darktide-Source-Code-1.13.4/scripts/extension_systems/smart_tag/smart_tag.lua",
+      "bytes": 5279
+    },
+    "native_source/Darktide-Source-Code-1.13.4/scripts/extension_systems/smart_tag/smart_tag_extension.lua": {
+      "sha256": "2abd2db57f19068d6f73d096dcf5fea936c071421b3214d0a84e79b1b5c86dda",
+      "archive_member": "SmartTide-smartfamily-143-b18/native_source/Darktide-Source-Code-1.13.4/scripts/extension_systems/smart_tag/smart_tag_extension.lua",
+      "bytes": 10992
+    },
+    "native_source/Darktide-Source-Code-1.13.4/scripts/utilities/companion/companion_servo_skull_ability.lua": {
+      "sha256": "5ce2cc2ece4bf8581b36aa1a8a2d8e6b4246a5756e9fe670b3dffdfb91bfdd5b",
+      "archive_member": "SmartTide-smartfamily-143-b18/native_source/Darktide-Source-Code-1.13.4/scripts/utilities/companion/companion_servo_skull_ability.lua",
+      "bytes": 24676
+    },
+    "native_source/Darktide-Source-Code-1.13.4/scripts/settings/companion/companion_servo_skull_settings.lua": {
+      "sha256": "d44a92cffb945f67926ce6ad25d8e12d90a3bb654d91adb964abbc1ccc8ece3c",
+      "archive_member": "SmartTide-smartfamily-143-b18/native_source/Darktide-Source-Code-1.13.4/scripts/settings/companion/companion_servo_skull_settings.lua",
+      "bytes": 2369
+    },
+    "native_source/Darktide-Source-Code-1.13.4/scripts/extension_systems/perception/target_selection_templates/companion_servo_skull_target_selection_template.lua": {
+      "sha256": "1e15e62da604870679f1800162585cbad59333707c90e2c75e8a0142c3add6c9",
+      "archive_member": "SmartTide-smartfamily-143-b18/native_source/Darktide-Source-Code-1.13.4/scripts/extension_systems/perception/target_selection_templates/companion_servo_skull_target_selection_template.lua",
+      "bytes": 11239
+    },
+    "native_source/Darktide-Source-Code-1.13.4/scripts/extension_systems/behavior/trees/companion/companion_servo_skull_behavior_tree.lua": {
+      "sha256": "2191b3216794ff094a93aa49416fa998deb25060dcb46161f66c4a1a2572bfef",
+      "archive_member": "SmartTide-smartfamily-143-b18/native_source/Darktide-Source-Code-1.13.4/scripts/extension_systems/behavior/trees/companion/companion_servo_skull_behavior_tree.lua",
+      "bytes": 1629
+    },
+    "native_source/Darktide-Source-Code-1.13.4/scripts/extension_systems/behavior/nodes/generated/bt_companion_servo_skull_selector_node.lua": {
+      "sha256": "ba50f843c165f43454589d1bae9a055586e8344e79e23ec3c3622196f701c1a3",
+      "archive_member": "SmartTide-smartfamily-143-b18/native_source/Darktide-Source-Code-1.13.4/scripts/extension_systems/behavior/nodes/generated/bt_companion_servo_skull_selector_node.lua",
+      "bytes": 3200
+    },
+    "native_source/Darktide-Source-Code-1.13.4/scripts/extension_systems/behavior/nodes/actions/bt_shoot_flames_action.lua": {
+      "sha256": "9351b37f5b17840a7a664b00402d6ef1d05f9b782c3e60e2f1536382ca8cc3de",
+      "archive_member": "SmartTide-smartfamily-143-b18/native_source/Darktide-Source-Code-1.13.4/scripts/extension_systems/behavior/nodes/actions/bt_shoot_flames_action.lua",
+      "bytes": 19031
+    },
+    "native_source/Darktide-Source-Code-1.13.4/scripts/extension_systems/weapon/actions/action_shoot_pellets.lua": {
+      "sha256": "73abc81d40689abd6941dbc94371e1a7d0ec683ecb92821e97dccb5c15d4a272",
+      "archive_member": "SmartTide-smartfamily-143-b18/native_source/Darktide-Source-Code-1.13.4/scripts/extension_systems/weapon/actions/action_shoot_pellets.lua",
+      "bytes": 37396
+    },
+    "native_source/Darktide-Source-Code-1.13.4/scripts/extension_systems/weapon/actions/action_shoot_projectile.lua": {
+      "sha256": "34cc4485e869485eb11d169f45525cb2ef03f440963baa7eb15d84308a8d7df2",
+      "archive_member": "SmartTide-smartfamily-143-b18/native_source/Darktide-Source-Code-1.13.4/scripts/extension_systems/weapon/actions/action_shoot_projectile.lua",
+      "bytes": 4166
+    },
+    "validation/harness/direct.py": {
+      "sha256": "5d1ac16612ee213d7ccfe783d5e441c34471bcf21e309edcef2524faed64d979",
+      "archive_member": "SmartTide-smartfamily-143-b18/validation/harness/direct.py",
+      "bytes": 6243
+    },
+    "validation/harness/test_fg16.lua": {
+      "sha256": "6fda874645aeba0d5c9ce8c162b45fd09af2898c3363454ca2aedf0087b5c812",
+      "archive_member": "SmartTide-smartfamily-143-b18/validation/harness/test_fg16.lua",
+      "bytes": 28969
+    },
+    "validation/harness/B16_EXPECTED_CASES_143.json": {
+      "sha256": "615a82f9d61b45ecf5797e1a1cd52b9f185aa9223fce33c9f169a43f674f5f4c",
+      "archive_member": "SmartTide-smartfamily-143-b18/validation/harness/B16_EXPECTED_CASES_143.json",
+      "bytes": 423075
+    },
+    "validation/evidence_b18/EXTRA_INVENTORY_143.json": {
+      "sha256": "efebe5318389a96beb4acbb1d741e313a6e6453fe4ba8d1de133206a1e1c1906",
+      "archive_member": "SmartTide-smartfamily-143-b18/validation/evidence_b18/EXTRA_INVENTORY_143.json",
+      "bytes": 2999
+    },
+    "validation/FG_LIFECYCLE_143.csv": {
+      "sha256": "dbb0c85fb46c71125cb9e89e9daf7041d0b2da1bc29bbacb28f57629400b6a53",
+      "archive_member": "SmartTide-smartfamily-143-b18/validation/FG_LIFECYCLE_143.csv",
+      "bytes": 19555
+    },
+    "validation/CURRENT_SCOPE_143.json": {
+      "sha256": "aa0984738d06b9d42c4c5b682bb12f0d313ee440a8823f912987339a1fd92515",
+      "archive_member": "SmartTide-smartfamily-143-b18/validation/CURRENT_SCOPE_143.json",
+      "bytes": 60684
+    },
+    "validation/current_acceptance18.py": {
+      "sha256": "580f3822dd382a4a2b2bf1e4893853e558118402b7943bdfd673571c781ed191",
+      "archive_member": "SmartTide-smartfamily-143-b18/validation/current_acceptance18.py",
+      "bytes": 54419
+    },
+    "validation/NATIVE_FIRE_MODE_MATRIX_143.csv": {
+      "sha256": "7bd76d9c8b02946bc1c9ac41d1570ce5816c763717e4f9956e9829c0448d03e2",
+      "archive_member": "SmartTide-smartfamily-143-b18/validation/NATIVE_FIRE_MODE_MATRIX_143.csv",
+      "bytes": 993812
+    }
+  },
+  "workflow": "Check current branch/local state before each correction. After each coherent production change update CURRENT_SCOPE_143.json and WORK_STATE.md, commit and immediately push to smartfamily-143-b18. Keep acceptance infrastructure separate; no executable validation, no B19, no release, preserve authorized final private packaging exception and complete installation requirements."
+}

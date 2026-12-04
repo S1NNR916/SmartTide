@@ -1,4 +1,12 @@
 {
+  "consolidated_implementation": {
+    "requirements": "requirements_b18/REQUIREMENTS_50.json",
+    "inventory": "requirements_b18/WEAPON_ABILITY_INVENTORY.csv",
+    "current_state": "requirements_b18/IMPLEMENTATION_STATE.json",
+    "schedule": "requirements_b18/IMPLEMENTATION_BATCHES.json",
+    "reconciled_starting_head": "f4d835a691fd1af0cab84dc1f881fe127236c8c5",
+    "acceptance": "NOT_ATTEMPTED"
+  },
   "b18_information_overload": {
     "implementation": "IMPLEMENTED_AWAITING_VALIDATION",
     "acceptance": "NOT_ATTEMPTED",

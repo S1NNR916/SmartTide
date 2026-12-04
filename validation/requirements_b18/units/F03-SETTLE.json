@@ -1,0 +1,801 @@
+{
+  "unit_id": "F03-SETTLE",
+  "canonical_class": "PRODUCTION",
+  "canonical_priority": "P2",
+  "batch_id": "DEV_19",
+  "original_requirement_ids": [
+    14,
+    19,
+    20,
+    24,
+    27,
+    29,
+    30,
+    50
+  ],
+  "dependencies_original_union": [
+    "C01-HOLD",
+    "C02-CONTEXT",
+    "F02-ASSAIL",
+    "N01-PENANCE",
+    "R01-NATIVE-RECEIPT"
+  ],
+  "depends_on_batches": [
+    "DEV_01",
+    "DEV_02",
+    "DEV_03",
+    "DEV_04",
+    "DEV_14",
+    "DEV_15",
+    "DEV_17",
+    "DEV_18"
+  ],
+  "internal_dependency_members": [
+    "N01-PENANCE"
+  ],
+  "external_evidence_dependencies": [],
+  "binding_resolution_notes": [
+    "PENANCES_01 narrow supersession: psyker_damage_blocked_with_shield counts base wall and dome only; do not add improved wall to this objective. Preserve all independent improved-wall activation/effect fixes.",
+    "Internal cyclic dependency is implemented as a single coupled batch; use batch steps, not recursive unit scheduling."
+  ],
+  "implementation_checklist_deduplicated": [
+    "Map each route family to its actual terminal, not a generic delay: finite throw real dispatch plus same committed pool debit; deployment real placement plus own debit; syringe running._did_use and pool; quick flash exact current weapon/shot clock/count and pool; shield existing placement plus pool; preserve these stronger current paths.",
+    "For item_relic/brain/chain and claw, inspect actual native channel/action and resource contract. Split started, effect/dispatch, paid, native terminal and cancelled. A release request, animation name or timeout is not native success. A channel can be validly interrupted without success; record native start/continuation and real end, with native Peril or resource where applicable.",
+    "Missile success requires actual own projectile dispatch and native same-pool debit; preserve backblast/geometry/release. Ensure action-only observe branch cannot complete a route requiring stronger evidence. For ordinary F preserve exact fresh action, native terminal OR qualifying buff start and matching pool, but actual effect/exit/progress separate.",
+    "For every success branch in Policy.step, demand route-specific witness. Do not blanket require a charge debit for native Peril-only routes; read their actual settlement. Keep committed grenade anchor and valid cancellation.",
+    "For Claw, use existing ClawState.activation_observed27, extend exact route receipt (not ordinary action stamp). For Relic, Brain, Smite and Missile keep native start, live effect, actual terminal and own cost separately; avoid blanket conversion of stronger throw/shield/deployment/quick paths.",
+    "Smite channel stop branch at Policy:2185-2229 must not report completed on first stream observation; add existing transaction phase waiting for actual native end without another hold/release. Missile must not report projectile-confirmed from backblast plus action name without exact dispatch and its same-pool payment.",
+    "Coordinator builds exact native witness in its existing snapshot; Policy.step/done consume it; InputRuntime keeps current writer, cancellation and return. Audit all callers of done and settle_native_activation18 by family.",
+    "Retain exact native missile_stage18 charge -> backblast -> actual projectile action observation. Bind all stages and observed grenade_ability debit to same transaction and native action generation. Require actual payment before successful paid completion unless exact native no-spend mechanic is independently supported.",
+    "In Policy.step missile branch do not finish from blast+fire alone; keep native terminal and return separately observed. Treat charge abort, committed blast, native launch, spend and native unwield/return as different phases. On disagreement hold unresolved rather than replaying or claiming cancellation.",
+    "Use existing F/G writer and exact cancellation; no new SmartAiming secondary handler. Preserve native uninterruptible blast/launch and physical takeover.",
+    "Coordinator observations and resource_spent18 supply same-pool proof to existing Policy.step. A03-FG adds exact full missile route and cancellation/payment assertions.",
+    "At capture_native24 (2743-2773), bind scalar owner/unit signature, handler lane, native template + ordered legal action/input, context/start, fixed clock and actual committed pool/charge/resource baseline; record before-buff instance IDs from current buff extension. Extend abilities (458-557)/active_cast_buff18 (420-439) to return exact selected buff name + current instance ID/start/duration from native buffs() when stacking helper is insufficient; only current owner. Keep Boolean active for compatibility. No cached native object, no invented native APIs.",
+    "ordinary_native_started24 (2774-2816): retain generation/time checks and real action context. Separate started, payment point, qualifying applied, native action terminal; use exact action settings kind + selected template/talent, not elapsed animation or any nearby buff. Cryptic activate_force_shield requires fresh owned field/buff; Zealot/Ogryn finish-paid may observe application before payment, then join actual native finish cost. Veteran proc master or invis, Scrier, Focus and Rage match actual selected buff instance. Native free_ability_use or applicable exact native zero cost must be witnessed, never assume every debit is nonzero. Any unrelated pool change alone insufficient; latch only same-generation native payment evidence. Preserve dedicated stronger existing throw/quick/syringe/drone/stimm and all prior Smite/Missile requirements.",
+    "For Psyker item: fresh_shield_action18/shield_aim_owned18/shield_placement18 (3355-3384) keep native aim/can_place/geometry. InputRuntime:147-205,236-246 stamp exact owned normal release including current position/rotation and slot/template/handler/aim start/context; retain committed aim owner. shield_release_observed18:3385-3403 require actual _placed_unit or exact correlated current owner new native entity/proc PLUS same committed pool debit/free native contract. Do not count place action plus generic spend, old overlapping field, manual instant placement, or delay. Use native force_field_system current registration only; scalar identity if stable. Track native unwield/previous-slot terminal separately. Preserve generated instant branch as manual unless exact owner established.",
+    "In _sa_parse_input:4419-4479, set route-specific applied/dispatch/terminal/paid facts; no generic ordinary terminal as effect. Feed same witness through settle_before_yield18:2940-2954 and Policy.settle_native_activation18:1860-1866. In Policy.step:2246-2266 set needs_receipt for shield; never complete from generic elapsed time. Close local input transaction when exact applied/dispatch + matching payment proved; separate effect lifecycle (bounded scalar observation per active ID/owner, not input hold) for expiration/interruption/native effect. Timeout means UNKNOWN, not success or automatic retry before native admission known.",
+    "In finish (2961-3025) retain transaction finish/reach metrics and learning distinction; emit separate application/payment/terminal/canceled/unknown facts, do not convert active effect into hit/penance. _sa_reset (3172-3201) retires observation roots and generations; late effects cannot revive old ticket. No new competing coordinator.",
+    "Core parse_input140 existing dispatch unchanged. SmartAbilitiesInputRuntime owns writes; Policy candidate/step and Coordinator early-yield and normal parse consume same receipt. Advisor/Effect existing consumers receive only qualified scalar facts; no new damage/shot observer.",
+    "At exact final release, verify selected native item/pool and exact admitted aim. Capture release-specific baseline and action-context linkage separately from G/equip baseline. Preserve same active anchor and actual native action_input_is_currently_valid; never allow a duplicate release edge.",
+    "Extend existing throw_observation18 with separate admission, local dispatch and terminal observations. Keep exact native expected throw action/context and running object checks; store scalar receipt while live. If the running object disappears before a sample, record terminal from the existing action observation boundary before retirement (ActionHandler._finish_action / stop_action path); extend existing observer where necessary, not a second hook. If exact native transition unavailable, leave unknown.",
+    "Observe actual consume_ability_usage_cost in the same local native dispatch/ability pool with actual return and pre/post state when available; distinguish zero-cost free_ability_use from rejection, independent restore/regen from payment, and extra child dispatch from extra cost. Never infer payment from any earlier decrease or another pool. Keep actual server projectile identity/effect separate from local _spawn_at_time clearing.",
+    "Restrict throwable path in resource_spent18, owned_observation18, settle_native_activation18, settle_before_yield18, P.step wait-throw/return-native and finish to exact linked receipts. Latch admission, release, emitted, paid/free, terminal, cancelled/unknown separately. Do not equate timeouts, animation name or local dispatch with complete effect or terminal. On manual takeover retire input now, retain only bounded passive scalar receipt if context remains valid; no restore against replacement.",
+    "Open effect73 window for confirmed local dispatch only, not action start. Keep its bounded LOCAL_ONLY semantics and native stat readback; use actual separate deployment/fog/area/child or effect evidence when native observation is available. If absent record UNKNOWN rather than fabricate server proof. No guessed TTL extension or target native handle retention.",
+    "InputRuntime -> coordinator observation -> existing P.step and finish/bridge; ordinary and dedicated non-throwable paths unchanged; coordinate C01 hold before retirement; use shared R01 receipt vocabulary only, not shooting_status for G.",
+    "Pass exact existing F/G transaction identity, ability/slot/action/context, admission, resource and effect/terminal evidence into Advisor capture/note; retain pre-admission baseline. Separate native action settlement from native stat progress/causal attribution; preserve earlier dedicated F03 paths. No extra owner or duplicate input."
+  ],
+  "defining_contract": {
+    "source": "SMARTTIDE_B18_FINAL_IMPLEMENTATION_WORK_QUEUE.json",
+    "contract": {
+      "unit_id": "F03-SETTLE",
+      "priority": "P2",
+      "change_class": "production",
+      "disposition": "CONFIRMED_PRODUCTION_CHANGE_REQUIRED",
+      "original_requirement_ids": [
+        14,
+        19,
+        20,
+        29
+      ],
+      "latest_source_precheck": "Read actual latest committed/pushed and uncommitted source, AGENTS.md, CURRENT_SCOPE_143.json and WORK_STATE.md; inspect these exact functions and retain any newer equivalent fix. Do not reset to 0412-02. If resolved, record evidence and skip redundant edit.",
+      "defect": "Generic observe can complete a nonordinary route from action observation plus delay. Channel (including chain) and missile success branches may not prove actual native terminal and matching resource. Existing ordinary, shield, throws, drone, Stimm, quick-flash and syringe have stronger dedicated witnesses; do not generalize defect to all variants.",
+      "production_or_acceptance_files": [
+        {
+          "path": "install/mods/SmartAbilities/scripts/mods/SmartAbilities/SmartAbilitiesActionCoordinator.lua",
+          "functions_and_lines": "capture_native24:2743+; ordinary_native_started24:2774-2816; quick_flash18:2828-2845; resource_spent18:2847-2851; deployment_observed18:2852-2884; syringe:2885-2905; throw:2920-2940; settle_before_yield18:2942-2955; shield_release_observed18:3385-3402; action_observed:4419-4468"
+        },
+        {
+          "path": "install/mods/SmartAbilities/scripts/mods/SmartAbilities/SmartAbilitiesPolicy.lua",
+          "functions_and_lines": "done/success:1823-1849; settle_native_activation18:1852-1865; step:2185-2266,2284-2344"
+        },
+        {
+          "path": "install/mods/SmartAbilities/scripts/mods/SmartAbilities/SmartAbilitiesInputRuntime.lua",
+          "functions_and_lines": "bind:36-231"
+        }
+      ],
+      "native_references": [
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/utilities/action/action_handler.lua",
+          "functions_and_lines": "215-247,266-316: native action identity/start and terminal"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/extension_systems/weapon/actions/action_spawn_projectile.lua",
+          "functions_and_lines": "native dispatch and cost"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/extension_systems/weapon/actions/action_place_deployable.lua",
+          "functions_and_lines": "native placement and cost"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/extension_systems/weapon/actions/action_use_syringe.lua",
+          "functions_and_lines": "_did_use"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/buff/archetype_buff_templates/broker_buff_templates.lua",
+          "functions_and_lines": "570-754: Punk Rage start and exit"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/managers/stats/stat_definitions.lua",
+          "functions_and_lines": "7172-7205: separate duration/exit and damage"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/grenades/psyker_smite.lua",
+          "functions_and_lines": "Brain Burst native lock/charge"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/grenades/psyker_chain_lightning.lua",
+          "functions_and_lines": "native stream action"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/missile_launchers/missile_launcher.lua",
+          "functions_and_lines": "native backblast/projectile"
+        }
+      ],
+      "existing_state": "Existing tx.def, native start/terminal, handler/item/slot, context/raw input and pool, tx.action_observed, native item fire, native effect state, committed anchor, cancellation and return.",
+      "required_changes": [
+        "Map each route family to its actual terminal, not a generic delay: finite throw real dispatch plus same committed pool debit; deployment real placement plus own debit; syringe running._did_use and pool; quick flash exact current weapon/shot clock/count and pool; shield existing placement plus pool; preserve these stronger current paths.",
+        "For item_relic/brain/chain and claw, inspect actual native channel/action and resource contract. Split started, effect/dispatch, paid, native terminal and cancelled. A release request, animation name or timeout is not native success. A channel can be validly interrupted without success; record native start/continuation and real end, with native Peril or resource where applicable.",
+        "Missile success requires actual own projectile dispatch and native same-pool debit; preserve backblast/geometry/release. Ensure action-only observe branch cannot complete a route requiring stronger evidence. For ordinary F preserve exact fresh action, native terminal OR qualifying buff start and matching pool, but actual effect/exit/progress separate.",
+        "For every success branch in Policy.step, demand route-specific witness. Do not blanket require a charge debit for native Peril-only routes; read their actual settlement. Keep committed grenade anchor and valid cancellation.",
+        "For Claw, use existing ClawState.activation_observed27, extend exact route receipt (not ordinary action stamp). For Relic, Brain, Smite and Missile keep native start, live effect, actual terminal and own cost separately; avoid blanket conversion of stronger throw/shield/deployment/quick paths.",
+        "Smite channel stop branch at Policy:2185-2229 must not report completed on first stream observation; add existing transaction phase waiting for actual native end without another hold/release. Missile must not report projectile-confirmed from backblast plus action name without exact dispatch and its same-pool payment."
+      ],
+      "caller_changes": "Coordinator builds exact native witness in its existing snapshot; Policy.step/done consume it; InputRuntime keeps current writer, cancellation and return. Audit all callers of done and settle_native_activation18 by family.",
+      "state_transition_invariants": [
+        "Admission, continuation, interruption, native settlement, return all refer to same action/slot/pool generation.",
+        "No name-only successful cast.",
+        "Effect/terminal/progress are separate.",
+        "Physical handoff remains authoritative."
+      ],
+      "expected_behavior": "Specific weak branches removed; each applicable route uses exact native contract or explicit unresolved evidence. No reimplementation of already correct dedicated witnesses.",
+      "existing_behavior_to_preserve": "Native grenade aim/release, shield/dedicated deployables and quick-blitz, native cancel and previous-weapon return, all live safety gates.",
+      "regression_risks": "Weakening existing receipt paths, treating partial channel as successful terminal, requiring impossible debit on Peril, breaking manual return.",
+      "development_completion_criteria": "Specific weak branches removed; each applicable route uses exact native contract or explicit unresolved evidence. No reimplementation of already correct dedicated witnesses.",
+      "future_independent_acceptance": "All 56 historical full-route cases and six delegated proof routes; wrong pool/phase/context, equip-only, interrupted, native dispatch/placement/charge, ordinary buffs and Punk Rage exit. Native effect/live progress separately.",
+      "depends_on": [
+        "C01-HOLD",
+        "C02-CONTEXT",
+        "F02-ASSAIL"
+      ],
+      "executable_validation_authorized": false,
+      "order": 15,
+      "previous_disposition": "CONFIRMED_IMPLEMENTATION_GAP"
+    }
+  },
+  "additive_contracts": [
+    {
+      "source": "BATCH_RANGED_02_IMPLEMENTATION_UNITS.json",
+      "contract": {
+        "unit_id": "F03-SETTLE",
+        "operation": "EXTEND_EXISTING",
+        "priority": "P2",
+        "change_class": "PRODUCTION",
+        "disposition": "CONFIRMED_PRODUCTION_CHANGE_REQUIRED",
+        "original_requirement_ids": [
+          14,
+          19,
+          20,
+          24,
+          27,
+          29,
+          50
+        ],
+        "assigned_identities": [
+          "missile_launcher"
+        ],
+        "latest_source_precheck": "Read latest branch, working tree and exact named functions; retain newer fixes. 0412-02 is evidence, not a reset target. Apply only still-missing delta. No candidate execution.",
+        "defect": "SmartAbilitiesPolicy.step 2208-2223 completes missile item route using missile_blast_seen and item_fire_observed before requiring same-pool resource_spent. Native backblast is not launch and exact launch is not necessarily same-pool debit/terminal.",
+        "production_or_acceptance_files": [
+          {
+            "path": "install/mods/SmartAbilities/scripts/mods/SmartAbilities/SmartAbilitiesPolicy.lua",
+            "functions_and_lines": "item missile policy 1155+; step 2208-2223"
+          },
+          {
+            "path": "install/mods/SmartAbilities/scripts/mods/SmartAbilities/SmartAbilitiesActionCoordinator.lua",
+            "functions_and_lines": "resource_spent18 2847-2851; missile_stage18 3404-3428; observation 4398,4420-4454,4490-4515"
+          }
+        ],
+        "native_contract_references": [
+          {
+            "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/missile_launchers/missile_launcher.lua",
+            "lines": "1-end",
+            "contract": "Exact checkpoint template; individual action ranges and semantic analysis in this record."
+          },
+          {
+            "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/ability/player_abilities/abilities/broker_abilities.lua",
+            "lines": "255+",
+            "contract": "broker_missile_launcher grenade ability definition and charge ownership."
+          },
+          {
+            "path": "native_source/Darktide-Source-Code-1.13.4/scripts/extension_systems/weapon/actions/action_shoot_projectile.lua",
+            "lines": "28-75",
+            "contract": "Projectile dispatch, not hit result."
+          },
+          {
+            "path": "native_source/Darktide-Source-Code-1.13.4/scripts/extension_systems/weapon/actions/action_weapon_shout.lua",
+            "lines": "46-97,121+",
+            "contract": "Native backblast effect is its own action, not launch."
+          },
+          {
+            "path": "native_source/Darktide-Source-Code-1.13.4/scripts/extension_systems/weapon/actions/action_shoot.lua",
+            "lines": "233-354,481-565,1168-1229",
+            "contract": "Native fixed update selects config before dispatch; _prepare_shooting is not dispatch; index advances; ammo debit can be zero or modified, and valid shot_result drives stats. Grenade ability uses distinct pool."
+          }
+        ],
+        "existing_state": [
+          "Existing item_missile transaction, selected ability/slot/pool, charge/blast stage, item_fire_observed and resource_spent18, cancellation and return."
+        ],
+        "required_changes": [
+          "Retain exact native missile_stage18 charge -> backblast -> actual projectile action observation. Bind all stages and observed grenade_ability debit to same transaction and native action generation. Require actual payment before successful paid completion unless exact native no-spend mechanic is independently supported.",
+          "In Policy.step missile branch do not finish from blast+fire alone; keep native terminal and return separately observed. Treat charge abort, committed blast, native launch, spend and native unwield/return as different phases. On disagreement hold unresolved rather than replaying or claiming cancellation.",
+          "Use existing F/G writer and exact cancellation; no new SmartAiming secondary handler. Preserve native uninterruptible blast/launch and physical takeover."
+        ],
+        "caller_changes": [
+          "Coordinator observations and resource_spent18 supply same-pool proof to existing Policy.step. A03-FG adds exact full missile route and cancellation/payment assertions."
+        ],
+        "state_transition_invariants": [
+          "Correct ability identity and same grenade pool, exact owned action/context; no duplicate cast or payment; backblast not launch, launch not hit, return not spend."
+        ],
+        "expected_behavior": [
+          "Exact missile F/G native activation, charge/blast/launch and same-pool payment, native terminal/return; no action-only success."
+        ],
+        "existing_behavior_to_preserve": [
+          "Existing item missile target, charge/brace, native backblast/launch detection, safety and equipment return."
+        ],
+        "regression_risks": [
+          "False success before debit, double spend/trigger, treating backblast as cancelable before native chain when committed, ordinary secondary pool confusion."
+        ],
+        "development_completion_criteria": [
+          "Exact missile F/G native activation, charge/blast/launch and same-pool payment, native terminal/return; no action-only success."
+        ],
+        "future_independent_acceptance": [
+          "Later exact direct/brace, abort before commitment, actual committed blast/launch, missing/wrong pool debit, native interruption and return, current exact ability full route."
+        ],
+        "depends_on": [
+          "C01-HOLD",
+          "C02-CONTEXT",
+          "F02-ASSAIL"
+        ],
+        "preserve_parent_unit": true,
+        "executable_validation_authorized": false,
+        "remaining_source_investigation": [],
+        "existing_unit_id": "F03-SETTLE",
+        "additional_identities": [
+          "missile_launcher"
+        ],
+        "precise_delta": [
+          "Retain exact native missile_stage18 charge -> backblast -> actual projectile action observation. Bind all stages and observed grenade_ability debit to same transaction and native action generation. Require actual payment before successful paid completion unless exact native no-spend mechanic is independently supported.",
+          "In Policy.step missile branch do not finish from blast+fire alone; keep native terminal and return separately observed. Treat charge abort, committed blast, native launch, spend and native unwield/return as different phases. On disagreement hold unresolved rather than replaying or claiming cancellation.",
+          "Use existing F/G writer and exact cancellation; no new SmartAiming secondary handler. Preserve native uninterruptible blast/launch and physical takeover."
+        ],
+        "native_references": [
+          {
+            "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/missile_launchers/missile_launcher.lua",
+            "lines": "1-end",
+            "contract": "Exact checkpoint template; individual action ranges and semantic analysis in this record."
+          },
+          {
+            "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/ability/player_abilities/abilities/broker_abilities.lua",
+            "lines": "255+",
+            "contract": "broker_missile_launcher grenade ability definition and charge ownership."
+          },
+          {
+            "path": "native_source/Darktide-Source-Code-1.13.4/scripts/extension_systems/weapon/actions/action_shoot_projectile.lua",
+            "lines": "28-75",
+            "contract": "Projectile dispatch, not hit result."
+          },
+          {
+            "path": "native_source/Darktide-Source-Code-1.13.4/scripts/extension_systems/weapon/actions/action_weapon_shout.lua",
+            "lines": "46-97,121+",
+            "contract": "Native backblast effect is its own action, not launch."
+          },
+          {
+            "path": "native_source/Darktide-Source-Code-1.13.4/scripts/extension_systems/weapon/actions/action_shoot.lua",
+            "lines": "233-354,481-565,1168-1229",
+            "contract": "Native fixed update selects config before dispatch; _prepare_shooting is not dispatch; index advances; ammo debit can be zero or modified, and valid shot_result drives stats. Grenade ability uses distinct pool."
+          }
+        ],
+        "dependencies_to_preserve_or_add": [
+          "C01-HOLD",
+          "C02-CONTEXT",
+          "F02-ASSAIL"
+        ],
+        "parent_source": "SMARTTIDE_B18_FINAL_IMPLEMENTATION_WORK_QUEUE.json",
+        "parent_original_requirement_ids": [
+          14,
+          19,
+          20,
+          29
+        ]
+      }
+    },
+    {
+      "source": "BATCH_FG_01_IMPLEMENTATION_UNITS.json",
+      "contract": {
+        "unit_id": "F03-SETTLE",
+        "title": "Exact ordinary buff and native field placement settlement",
+        "operation": "EXTEND",
+        "priority": "P2",
+        "priority_note": "Retain original parent priority and existing dependencies. No silent override of earlier extensions.",
+        "change_class": "production",
+        "parent_change_class": "production",
+        "original_requirement_ids": [
+          14,
+          19,
+          20,
+          29
+        ],
+        "assigned_identities": [
+          "cryptic_force_field",
+          "veteran_combat_ability_stance",
+          "veteran_combat_ability_stance_improved",
+          "veteran_combat_ability_stealth",
+          "zealot_invisibility",
+          "zealot_invisibility_improved",
+          "psyker_overcharge_stance",
+          "psyker_force_field",
+          "psyker_force_field_improved",
+          "psyker_force_field_dome",
+          "ogryn_ranged_stance",
+          "broker_ability_focus",
+          "broker_ability_focus_improved",
+          "broker_ability_punk_rage"
+        ],
+        "prior_ranged_extensions": [
+          {
+            "batch": "RANGED_02",
+            "priority": "P2",
+            "artifact": "BATCH_RANGED_02_IMPLEMENTATION_UNITS.json"
+          }
+        ],
+        "latest_source_precheck": "Read current branch/worktree and cited functions before edit; retain already-completed fixes and all parent/additive contracts. No reset to 0412-02.",
+        "defect": "At-start/finish ordinary routes share a coarse terminal OR applied predicate; field excluded from applied; nonstacking buff_start_time cannot recover external field onset; shield _placed_unit without debit or action+debit without spawn; ordinary/placement settlement not consistently represented in early yield. Native effect duration is not animation duration. Historical Punk Rage symptom is not causal proof.",
+        "production_or_acceptance_files": [
+          {
+            "path": "install/mods/SmartCombatCore/scripts/mods/SmartCombatCore/SmartCombatInputAndLifecycle_02.lua",
+            "lines": "124-158,346-350",
+            "function_or_definition": "parse_input140, dispatch _sa_parse_input"
+          },
+          {
+            "path": "install/mods/SmartAbilities/scripts/mods/SmartAbilities/SmartAbilitiesActionCoordinator.lua",
+            "lines": "416-455,458-557",
+            "function_or_definition": "active_cast_buff18, ability_regen18, abilities"
+          },
+          {
+            "path": "install/mods/SmartAbilities/scripts/mods/SmartAbilities/SmartAbilitiesActionCoordinator.lua",
+            "lines": "600-795,893-956",
+            "function_or_definition": "base_snapshot, gather; native start/parallel, weapons, threat sampling"
+          },
+          {
+            "path": "install/mods/SmartAbilities/scripts/mods/SmartAbilities/SmartAbilitiesPolicy.lua",
+            "lines": "744-819,1512-1568,1622-1640,1735-1760",
+            "function_or_definition": "candidate, candidates, activation_input24"
+          },
+          {
+            "path": "install/mods/SmartAbilities/scripts/mods/SmartAbilities/SmartAbilitiesInputRuntime.lua",
+            "lines": "28-144,170-205,231-260",
+            "function_or_definition": "M.bind returned input writer, stage validation, committed input/pool stamp"
+          },
+          {
+            "path": "install/mods/SmartAbilities/scripts/mods/SmartAbilities/SmartAbilitiesActionCoordinator.lua",
+            "lines": "2743-2816,2847-2851,2940-2954,2961-3025",
+            "function_or_definition": "capture_native24, ordinary_native_started24, resource_spent18, settle_before_yield18, finish"
+          },
+          {
+            "path": "install/mods/SmartAbilities/scripts/mods/SmartAbilities/SmartAbilitiesPolicy.lua",
+            "lines": "1845-1878,2244-2266",
+            "function_or_definition": "done, owned_observation18, settle_native_activation18, step observe"
+          },
+          {
+            "path": "install/mods/SmartAbilities/scripts/mods/SmartAbilities/SmartAbilitiesActionCoordinator.lua",
+            "lines": "3172-3201,3644-3690,4419-4479,4512-4582",
+            "function_or_definition": "_sa_reset, _sa_parse_input and route observations"
+          },
+          {
+            "path": "install/mods/SmartAbilities/scripts/mods/SmartAbilities/SmartAbilitiesResource.lua",
+            "lines": "8-61,62-109,114-176,177-194",
+            "function_or_definition": "renewal, scrier_start_peril, observe, assess, proactive"
+          },
+          {
+            "path": "install/mods/SmartAbilities/scripts/mods/SmartAbilities/SmartAbilitiesEffect.lua",
+            "lines": "36-65,128-148",
+            "function_or_definition": "supported/new/open/expire/summary; separate tactical evidence"
+          },
+          {
+            "path": "install/mods/SmartAbilities/scripts/mods/SmartAbilities/SmartAbilitiesPolicy.lua",
+            "lines": "698-742,1981-1994,2244-2266",
+            "function_or_definition": "dome_live_opportunity135, wall_opportunity, item-wield, observe"
+          },
+          {
+            "path": "install/mods/SmartAbilities/scripts/mods/SmartAbilities/SmartAbilitiesActionCoordinator.lua",
+            "lines": "3355-3403,3431-3515,4340-4343,4427-4468,4572-4582",
+            "function_or_definition": "fresh_shield_action18, shield_aim_owned18, shield_placement18, shield_release_observed18, grenade_cancel25, parse"
+          },
+          {
+            "path": "install/mods/SmartAbilities/scripts/mods/SmartAbilities/SmartAbilitiesInputRuntime.lua",
+            "lines": "147-205,236-246",
+            "function_or_definition": "exact aim release, commit stamp"
+          }
+        ],
+        "native_references": [
+          {
+            "path": "native_source/Darktide-Source-Code-1.13.4/scripts/extension_systems/ability/player_unit_ability_extension.lua",
+            "lines": "615-679,771-905,1035-1124,1209-1262,1367-1445,1605-1625",
+            "function_or_definition": "can_use_ability, _update_ability_resources, consume_ability_resource, pause/resume, get_target_ability_resource_pool, native cost and consumption proc"
+          },
+          {
+            "path": "native_source/Darktide-Source-Code-1.13.4/scripts/utilities/action/action_handler.lua",
+            "lines": "215-247,266-316,697-709,762-905,910-973,1105-1122",
+            "function_or_definition": "finish/start action, used_input/context, ordered chain validity"
+          },
+          {
+            "path": "native_source/Darktide-Source-Code-1.13.4/scripts/extension_systems/weapon/actions/action_ability_base.lua",
+            "lines": "25-65",
+            "function_or_definition": "ActionAbilityBase.start/finish; pay at start or finish; cooldown pause"
+          },
+          {
+            "path": "native_source/Darktide-Source-Code-1.13.4/scripts/extension_systems/buff/buff_extension_base.lua",
+            "lines": "434-488,605-621,764-794,938-940",
+            "function_or_definition": "_add_buff, buff_start_time, has_buff_using_buff_template, buffs"
+          },
+          {
+            "path": "native_source/Darktide-Source-Code-1.13.4/scripts/extension_systems/buff/buffs/buff.lua",
+            "lines": "366-370,518-537,615-622",
+            "function_or_definition": "instance_id, duration, start_time"
+          },
+          {
+            "path": "native_source/Darktide-Source-Code-1.13.4/scripts/extension_systems/ability/actions/action_stance_change.lua",
+            "lines": "36-206",
+            "function_or_definition": "start/finish, native wield, buff, reload, refill, vent, action blocks"
+          },
+          {
+            "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/ability/player_abilities/abilities/cryptic_abilities.lua",
+            "lines": "169-194",
+            "function_or_definition": "cryptic_force_field"
+          },
+          {
+            "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/ability/archetype_talents/talents/cryptic_talents.lua",
+            "lines": "780-805",
+            "function_or_definition": "cryptic_grenade_ability_force_field"
+          },
+          {
+            "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/ability/ability_templates/cryptic_force_field.lua",
+            "lines": "8-55",
+            "function_or_definition": "aim_pressed / action_activate / action_activate_increased_duration"
+          },
+          {
+            "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/talent/talent_settings_cryptic.lua",
+            "lines": "164-184",
+            "function_or_definition": "force_field"
+          },
+          {
+            "path": "native_source/Darktide-Source-Code-1.13.4/scripts/extension_systems/ability/actions/action_activate_force_shield.lua",
+            "lines": "25-141",
+            "function_or_definition": "_consume_ability_usage_cost, start, fixed_update, finish"
+          },
+          {
+            "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/buff/archetype_buff_templates/cryptic_buff_templates.lua",
+            "lines": "1251-1301",
+            "function_or_definition": "cryptic_grenade_ability_force_field_active and extra charges"
+          },
+          {
+            "path": "native_source/Darktide-Source-Code-1.13.4/scripts/extension_systems/health/cryptic_personal_force_field_unit_health_extension.lua",
+            "lines": "60-162",
+            "function_or_definition": "damage, send_stat_data, kill and conditional arc generation"
+          },
+          {
+            "path": "native_source/Darktide-Source-Code-1.13.4/scripts/managers/stats/stat_definitions.lua",
+            "lines": "7734-7752",
+            "function_or_definition": "cryptic_force_field_ranged_attacks_blocked"
+          },
+          {
+            "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/combat_abilities/psyker_force_field.lua",
+            "lines": "3-9",
+            "function_or_definition": "generator wall, rotation allowed"
+          },
+          {
+            "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/weapon_template_generators/force_field_weapon_template_generator.lua",
+            "lines": "9-121,122-206,207-301",
+            "function_or_definition": "ordered aim, rotation, cancel, place, cloned instant place, unwield"
+          },
+          {
+            "path": "native_source/Darktide-Source-Code-1.13.4/scripts/extension_systems/weapon/actions/action_place_force_field.lua",
+            "lines": "10-88",
+            "function_or_definition": "_calculate_placement_data, _place_unit, finish"
+          },
+          {
+            "path": "native_source/Darktide-Source-Code-1.13.4/scripts/extension_systems/force_field/force_field_system.lua",
+            "lines": "88-143",
+            "function_or_definition": "on_remove_extension, get_extensions_by_owner_unit"
+          },
+          {
+            "path": "native_source/Darktide-Source-Code-1.13.4/scripts/extension_systems/force_field/psyker_force_field_unit_extension.lua",
+            "lines": "29-143,187-209,318-334,362-450",
+            "function_or_definition": "init shape/duration/owner, lifetime, remaining_life, enter/exit/death"
+          },
+          {
+            "path": "native_source/Darktide-Source-Code-1.13.4/scripts/extension_systems/health/psyker_force_field_unit_health_extension.lua",
+            "lines": "90-110",
+            "function_or_definition": "send_stat_data"
+          },
+          {
+            "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/talent/talent_settings_psyker.lua",
+            "lines": "267-281",
+            "function_or_definition": "protectorate wall/sphere duration/cost/health"
+          },
+          {
+            "path": "native_source/Darktide-Source-Code-1.13.4/scripts/managers/stats/stat_definitions.lua",
+            "lines": "5900-5930",
+            "function_or_definition": "Psyker shield damage statistic"
+          }
+        ],
+        "existing_state": "Use exact existing state and fields described in required_changes and record native contracts; proposed scalar receipt fields are additions to the current transaction owner, not native APIs.",
+        "required_changes": [
+          "At capture_native24 (2743-2773), bind scalar owner/unit signature, handler lane, native template + ordered legal action/input, context/start, fixed clock and actual committed pool/charge/resource baseline; record before-buff instance IDs from current buff extension. Extend abilities (458-557)/active_cast_buff18 (420-439) to return exact selected buff name + current instance ID/start/duration from native buffs() when stacking helper is insufficient; only current owner. Keep Boolean active for compatibility. No cached native object, no invented native APIs.",
+          "ordinary_native_started24 (2774-2816): retain generation/time checks and real action context. Separate started, payment point, qualifying applied, native action terminal; use exact action settings kind + selected template/talent, not elapsed animation or any nearby buff. Cryptic activate_force_shield requires fresh owned field/buff; Zealot/Ogryn finish-paid may observe application before payment, then join actual native finish cost. Veteran proc master or invis, Scrier, Focus and Rage match actual selected buff instance. Native free_ability_use or applicable exact native zero cost must be witnessed, never assume every debit is nonzero. Any unrelated pool change alone insufficient; latch only same-generation native payment evidence. Preserve dedicated stronger existing throw/quick/syringe/drone/stimm and all prior Smite/Missile requirements.",
+          "For Psyker item: fresh_shield_action18/shield_aim_owned18/shield_placement18 (3355-3384) keep native aim/can_place/geometry. InputRuntime:147-205,236-246 stamp exact owned normal release including current position/rotation and slot/template/handler/aim start/context; retain committed aim owner. shield_release_observed18:3385-3403 require actual _placed_unit or exact correlated current owner new native entity/proc PLUS same committed pool debit/free native contract. Do not count place action plus generic spend, old overlapping field, manual instant placement, or delay. Use native force_field_system current registration only; scalar identity if stable. Track native unwield/previous-slot terminal separately. Preserve generated instant branch as manual unless exact owner established.",
+          "In _sa_parse_input:4419-4479, set route-specific applied/dispatch/terminal/paid facts; no generic ordinary terminal as effect. Feed same witness through settle_before_yield18:2940-2954 and Policy.settle_native_activation18:1860-1866. In Policy.step:2246-2266 set needs_receipt for shield; never complete from generic elapsed time. Close local input transaction when exact applied/dispatch + matching payment proved; separate effect lifecycle (bounded scalar observation per active ID/owner, not input hold) for expiration/interruption/native effect. Timeout means UNKNOWN, not success or automatic retry before native admission known.",
+          "In finish (2961-3025) retain transaction finish/reach metrics and learning distinction; emit separate application/payment/terminal/canceled/unknown facts, do not convert active effect into hit/penance. _sa_reset (3172-3201) retires observation roots and generations; late effects cannot revive old ticket. No new competing coordinator."
+        ],
+        "caller_changes": [
+          "Core parse_input140 existing dispatch unchanged. SmartAbilitiesInputRuntime owns writes; Policy candidate/step and Coordinator early-yield and normal parse consume same receipt. Advisor/Effect existing consumers receive only qualified scalar facts; no new damage/shot observer."
+        ],
+        "state_transition_invariants": [
+          "Requested != admitted != applied/placed != paid != action terminal != effect expiration/hit/progress. Exact owner, generation, pool, action/template/input and effect identity must match. Physical inputs and emergency protection never blocked by observer. No implicit successful cast on false HOLD, time, generic spend or old buff."
+        ],
+        "expected_behavior": "Accepted short/long ordinary abilities settle once at real application/payment; placement settles only actual owned spawn/payment; active windows can continue after input ownership released; native exit and result remain distinct.",
+        "existing_behavior_to_preserve": [
+          "Existing native preflight, active suppression, exact shield aim and cancellation, manual F/G, stronger dedicated route witnesses, RANGED missile/Smite additions and existing bridge telemetry."
+        ],
+        "regression_risks": [
+          "Nonstacking effect missed, stack refresh mistaken for new application, double payment, timeout triggers duplicate, server-only entity unavailable on client, blocking defense waiting for effect."
+        ],
+        "development_completion_criteria": [
+          "One common route-specific witness used by both normal and early-yield paths; every assigned historical route explicit start/pay/effect contract; no stale references or repeated synthetic input."
+        ],
+        "future_independent_acceptance": [
+          "All 14 historical exact cases in delta; real short zero/.1s action, long field 8/12s, wrong/old buff and manual overlap, payment at both points and exact free path, native placement and interrupted return; same-build server effect separately."
+        ],
+        "depends_on": [
+          "C01-HOLD",
+          "C02-CONTEXT",
+          "F02-ASSAIL"
+        ],
+        "merge_rule": "Add only scoped deltas. Preserve prior implementations and acceptance inventory; no executable validation."
+      }
+    },
+    {
+      "source": "BATCH_FG_02_IMPLEMENTATION_UNITS.json",
+      "contract": {
+        "unit_id": "F03-SETTLE",
+        "title": "FG_02 throwable dispatch/payment/terminal extension",
+        "operation": "EXTEND",
+        "priority": "P2",
+        "priority_note": "Parent priority unchanged; additive FG_02 scope only. F01 economy is now concrete production guidance rather than a review-only parent finding.",
+        "change_class": "production",
+        "parent_change_class": "production",
+        "original_requirement_ids": [
+          14,
+          19,
+          20,
+          29
+        ],
+        "assigned_identities": [
+          "arc_grenade",
+          "adamant_grenade",
+          "adamant_grenade_improved",
+          "adamant_shock_mine",
+          "veteran_frag_grenade",
+          "veteran_smoke_grenade",
+          "veteran_krak_grenade",
+          "zealot_shock_grenade",
+          "zealot_fire_grenade",
+          "ogryn_grenade_box",
+          "ogryn_grenade_box_cluster",
+          "ogryn_grenade_frag",
+          "ogryn_grenade_friend_rock",
+          "broker_tox_grenade"
+        ],
+        "prior_extensions": [
+          {
+            "file": "BATCH_RANGED_02_IMPLEMENTATION_UNITS.json",
+            "unit_id": "F03-SETTLE",
+            "operation": "EXTEND_EXISTING",
+            "priority": "P2",
+            "sha256": "b7af77abe2903334adc5cc22658f45d24148378ee54bae817541a11384b0f7de"
+          },
+          {
+            "file": "BATCH_FG_01_IMPLEMENTATION_UNITS.json",
+            "unit_id": "F03-SETTLE",
+            "operation": "EXTEND",
+            "priority": "P2",
+            "sha256": "340f4db1224efadb4862ad91b6737981f097774223cbe0a7ad44bb63a1e04945"
+          }
+        ],
+        "latest_source_precheck": "Read actual latest committed, pushed and uncommitted B18 source and these exact parent functions; retain newer equivalent corrections. No reset to 0412-02.",
+        "defect": "InputRuntime stores charge/resource baseline on the G activation edge (236-243); release branch (261-264) stamps only fixed time. resource_spent18 compares any lower value in the same pool, while P.step latches it from any non-press phase (1913-1919). A matching throw marker plus such an earlier debit is sufficient for settle_native_activation18 (1860-1866). There is no exact release-payment attribution, legal free-use receipt, or durable terminal receipt if the running object disappears before the sample. settle_before_yield18 can mark completed on local dispatch before native action terminal. The wait-throw/return-native branches (2324-2343) can mislabel real emission as unconfirmed if sample is missed; timeout is not terminal. Do not equate server success with local discharge.",
+        "production_or_acceptance_files": [
+          {
+            "path": "install/mods/SmartAbilities/scripts/mods/SmartAbilities/SmartAbilitiesInputRuntime.lua",
+            "lines": "101-141,230-270",
+            "function_or_definition": "bind native aim and release, edge baseline"
+          },
+          {
+            "path": "install/mods/SmartAbilities/scripts/mods/SmartAbilities/SmartAbilitiesActionCoordinator.lua",
+            "lines": "2847-2851,2921-3023,4316-4384,4419-4518",
+            "function_or_definition": "resource_spent18; throw_observation18; settle_before_yield18; effect73_open; finish; _sa_parse_input"
+          },
+          {
+            "path": "install/mods/SmartAbilities/scripts/mods/SmartAbilities/SmartAbilitiesPolicy.lua",
+            "lines": "1845-1925,2284-2368",
+            "function_or_definition": "done; owned_observation18; settle_native_activation18; step"
+          },
+          {
+            "path": "install/mods/SmartAbilities/scripts/mods/SmartAbilities/SmartAbilitiesEffect.lua",
+            "lines": "1-156",
+            "function_or_definition": "existing local effect ledger"
+          }
+        ],
+        "native_references": [
+          {
+            "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/ability/player_abilities/player_abilities.lua",
+            "lines": "1-34",
+            "function_or_definition": "ability registration / resource normalization"
+          },
+          {
+            "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/weapon_templates.lua",
+            "lines": "377-395",
+            "function_or_definition": "native grenade template registry"
+          },
+          {
+            "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/base_template_settings.lua",
+            "lines": "11-20,110-135,323-377",
+            "function_or_definition": "_can_wield_grenade_slot; generate_unwield_action; generate_action_overrides; generate_wield_chain_actions"
+          },
+          {
+            "path": "native_source/Darktide-Source-Code-1.13.4/scripts/utilities/action/action_handler.lua",
+            "lines": "214-247,266-316,547-590,697-761,846-909,1004-1048,1105-1135",
+            "function_or_definition": "ActionHandler._finish_action; start_action; stop_action; _validate_action; _validate_chain_action; _update_stop_input; action_input_is_currently_valid"
+          },
+          {
+            "path": "native_source/Darktide-Source-Code-1.13.4/scripts/extension_systems/weapon/actions/action_throw_grenade.lua",
+            "lines": "30-71,73-164,166-182",
+            "function_or_definition": "start; fixed_update; _spawn_projectile; finish"
+          },
+          {
+            "path": "native_source/Darktide-Source-Code-1.13.4/scripts/extension_systems/weapon/actions/action_weapon_base.lua",
+            "lines": "81-85",
+            "function_or_definition": "ActionWeaponBase.start consumption condition"
+          },
+          {
+            "path": "native_source/Darktide-Source-Code-1.13.4/scripts/extension_systems/weapon/actions/action_aim_projectile.lua",
+            "lines": "20-94",
+            "function_or_definition": "ActionAimProjectile.start / fixed_update / finish"
+          },
+          {
+            "path": "native_source/Darktide-Source-Code-1.13.4/scripts/extension_systems/ability/player_unit_ability_extension.lua",
+            "lines": "912-1084",
+            "function_or_definition": "consume_ability_usage_cost; consume_ability_charge; consume_ability_resource"
+          },
+          {
+            "path": "native_source/Darktide-Source-Code-1.13.4/scripts/extension_systems/projectile_damage/projectile_damage_extension.lua",
+            "lines": "149-432,433-733,736-806,879-945",
+            "function_or_definition": "fixed_update; post_update; on_impact; _spawn_cluster; _handle_explosion_achivements; _record_impact_concluded_stats"
+          },
+          {
+            "path": "native_source/Darktide-Source-Code-1.13.4/scripts/extension_systems/weapon/actions/utilities/action_utility.lua",
+            "lines": "52-88",
+            "function_or_definition": "ActionUtility.projectile_template; ability_item"
+          }
+        ],
+        "existing_state": [
+          "tx resource baseline, selected ability/slot, native aim/release stamp, action_observed, _sa_throw_release_observed25, resource_spent latch, phase/return fields, current effect73 window"
+        ],
+        "required_changes": [
+          "At exact final release, verify selected native item/pool and exact admitted aim. Capture release-specific baseline and action-context linkage separately from G/equip baseline. Preserve same active anchor and actual native action_input_is_currently_valid; never allow a duplicate release edge.",
+          "Extend existing throw_observation18 with separate admission, local dispatch and terminal observations. Keep exact native expected throw action/context and running object checks; store scalar receipt while live. If the running object disappears before a sample, record terminal from the existing action observation boundary before retirement (ActionHandler._finish_action / stop_action path); extend existing observer where necessary, not a second hook. If exact native transition unavailable, leave unknown.",
+          "Observe actual consume_ability_usage_cost in the same local native dispatch/ability pool with actual return and pre/post state when available; distinguish zero-cost free_ability_use from rejection, independent restore/regen from payment, and extra child dispatch from extra cost. Never infer payment from any earlier decrease or another pool. Keep actual server projectile identity/effect separate from local _spawn_at_time clearing.",
+          "Restrict throwable path in resource_spent18, owned_observation18, settle_native_activation18, settle_before_yield18, P.step wait-throw/return-native and finish to exact linked receipts. Latch admission, release, emitted, paid/free, terminal, cancelled/unknown separately. Do not equate timeouts, animation name or local dispatch with complete effect or terminal. On manual takeover retire input now, retain only bounded passive scalar receipt if context remains valid; no restore against replacement.",
+          "Open effect73 window for confirmed local dispatch only, not action start. Keep its bounded LOCAL_ONLY semantics and native stat readback; use actual separate deployment/fog/area/child or effect evidence when native observation is available. If absent record UNKNOWN rather than fabricate server proof. No guessed TTL extension or target native handle retention."
+        ],
+        "caller_changes": [
+          "InputRuntime -> coordinator observation -> existing P.step and finish/bridge; ordinary and dedicated non-throwable paths unchanged; coordinate C01 hold before retirement; use shared R01 receipt vocabulary only, not shooting_status for G."
+        ],
+        "state_transition_invariants": [
+          "Same generation and selected pool, one dispatch root and one payment event, actual free use separate; terminal and effects separate; no receipt reuse, no fake progress; cancellation before vs after dispatch distinguished."
+        ],
+        "expected_behavior": "Exact native local admission, dispatch, cost and terminal can be settled without claiming server outcome; unknown remains explicit.",
+        "existing_behavior_to_preserve": [
+          "FG01 dedicated buff and shield settlement, Assail, Missile Launcher, ordinary F, manual throw and native return; no new hooks/ledgers."
+        ],
+        "regression_risks": [
+          "False failure from same-frame refund, double charge for extra projectile, false completion after earlier unrelated debit, retaining stale action."
+        ],
+        "development_completion_criteria": [
+          "All 14 item routes use same corrected exact native throwable settlement with per-family effect requirements; no generic debit/name-only terminal; all negative outcomes explicit."
+        ],
+        "future_independent_acceptance": [
+          "Same-pool unrelated debit, free-use, extra projectile, same-frame replenish, rejected release, pre/post dispatch cancel, late native terminal, unknown server field, repeated input, exact current generation."
+        ],
+        "depends_on": [
+          "C01-HOLD",
+          "C02-CONTEXT",
+          "F02-ASSAIL",
+          "R01-NATIVE-RECEIPT"
+        ],
+        "merge_rule": "Add these changes to existing parent and all prior batch extensions; do not replace prior contracts or remove dependencies. Use actual existing input/observation/economy owners. No executable validation."
+      }
+    },
+    {
+      "source": "BATCH_PENANCES_01_IMPLEMENTATION_UNITS.json",
+      "contract": {
+        "extends_unit_id": "F03-SETTLE",
+        "unit_id": "F03-SETTLE",
+        "priority": "P2",
+        "change_type": "PRODUCTION",
+        "operation": "ADDITIVE_EXTENSION",
+        "original_requirement_ids": [
+          14,
+          20,
+          29,
+          30
+        ],
+        "parent_contract_sources": [
+          {
+            "file": "SMARTTIDE_B18_FINAL_IMPLEMENTATION_WORK_QUEUE.json",
+            "section": "work_units",
+            "priority": "P2"
+          },
+          {
+            "file": "BATCH_FG_01_IMPLEMENTATION_UNITS.json",
+            "section": "existing_unit_extensions",
+            "priority": "P2"
+          },
+          {
+            "file": "BATCH_FG_02_IMPLEMENTATION_UNITS.json",
+            "section": "existing_unit_extensions",
+            "priority": "P2"
+          },
+          {
+            "file": "BATCH_RANGED_02_IMPLEMENTATION_UNITS.json",
+            "section": "existing_unit_extensions",
+            "priority": "P2"
+          }
+        ],
+        "production_functions": [
+          "install/mods/SmartAbilities/scripts/mods/SmartAbilities/SmartAbilitiesActionCoordinator.lua:3076-3077,4087-4088",
+          "install/mods/PenanceAdvisor/scripts/mods/PenanceAdvisor/modules/smart_auto_penance.lua:200-218,249-313"
+        ],
+        "native_contract": [
+          "native_source/Darktide-Source-Code-1.13.4/scripts/managers/stats/stat_definitions.lua:7489-7835"
+        ],
+        "root_cause": "Attempt baseline and note call do not carry the full native effect/terminal receipt; generic aggregate progress may be mistaken for owned cast outcome.",
+        "required_changes": [
+          "Pass exact existing F/G transaction identity, ability/slot/action/context, admission, resource and effect/terminal evidence into Advisor capture/note; retain pre-admission baseline. Separate native action settlement from native stat progress/causal attribution; preserve earlier dedicated F03 paths. No extra owner or duplicate input."
+        ],
+        "state_transition_invariants": [
+          "Native activation terminal and objective progress are distinct; manual progress cannot prove owned transaction."
+        ],
+        "additional_dependencies": [
+          "N01-PENANCE"
+        ],
+        "dependencies_rule": "Preserve all existing parent dependencies and priorities. Check latest branch/local changes before applying each edit.",
+        "preserve": [
+          "FG01/02 resource/effect and cancellation contracts."
+        ],
+        "regression_risks": [
+          "Deadlocked attempt due to delayed stats, duplicate note, false success."
+        ],
+        "development_completion_criteria": [
+          "Exactly one attempt tied to each admitted eligible receipt, distinct native outcome."
+        ],
+        "future_external_acceptance": [
+          "Wrong effect, same pool from manual, native terminal without progress, delayed stat, failed admission."
+        ]
+      }
+    }
+  ],
+  "latest_state": "PENDING_LATEST_SOURCE_RECONCILIATION",
+  "validation_status": "NOT_ATTEMPTED",
+  "do_not_execute_validation": true
+}

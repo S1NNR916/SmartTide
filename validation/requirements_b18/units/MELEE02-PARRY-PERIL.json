@@ -1,0 +1,270 @@
+{
+  "unit_id": "MELEE02-PARRY-PERIL",
+  "canonical_class": "PRODUCTION",
+  "canonical_priority": "P0",
+  "batch_id": "DEV_06",
+  "original_requirement_ids": [
+    9,
+    21,
+    22,
+    23,
+    24,
+    44
+  ],
+  "dependencies_original_union": [
+    "C01-HOLD",
+    "C02-CONTEXT"
+  ],
+  "depends_on_batches": [
+    "DEV_01",
+    "DEV_02"
+  ],
+  "internal_dependency_members": [],
+  "external_evidence_dependencies": [],
+  "binding_resolution_notes": [],
+  "implementation_checklist_deduplicated": [
+    "In SmartDefense _parry_chain_plan keep native class-aware admission and return selected settings. For selected parry with charge_template=combatsword_p3_parry_psyker_charge, calculate resource safety from CURRENT local unit and native charge settings (.04, use_charge=false); read live finite warp_charge.current_percentage/state and buff stats warp_charge_amount*warp_charge_immediate_amount, and psychic_fortress (or native delay_explosion_to_finish if actually declared; these marks do not declare it). Derive exactly native immediate overload condition current>=1 AND current+cost>1 without prevention. No invented 90%/95% threshold; below 100% a clamped first payment is not by itself explosion proof.",
+    "In _can_parry before returning admitted optional parry, compare that unsafe or unknown cost with current lawful protective alternative. For available ordinary _block_plan/_can_block_threat or existing dodge response, prefer that protection rather than costly special. No universal rejection of emergency protection or of a free/non-Psyker route. If no comparable protection exists, preserve existing defensive decision, explicitly distinguish emergency residual risk from safe automatic spending. Do not create another input owner; do not cancel a successful native parry to avoid cost because ActionBlock.finish pays on any finish after has_blocked.",
+    "Use the same resource decision at Core parse_input140 _parry_request revalidation (1270-1301). Recompute current native selected plan and live Peril/stat/buff proof; on newly unsafe optional request, retire pending special and preserve/run existing proven guard/dodge fallback in that frame. Do not merely clear _auto_block_required or return before fallback. Physical weapon_extra_pressed stays untouched. Preserve exact threat, template, action, epoch and deadline checks.",
+    "Apply only to class-gated charge route; no edit to native parry, no synthetic resource writes or invented payment receipts. Keep existing block and native riposte after actual has_blocked, distinguish admission from settlement. If resource data unavailable, treat as unknown, prefer equally lawful protection if possible; no fake zero cost.",
+    "Reuse the native immediate-cost evaluator from the existing Psyker parry unit as read-only scalar policy for melee offensive activation and paid target fling. Resolve prospective action.charge_template via the current weapon extension _weapon_tweak_template(\"charge\", name), as SmartStaffController.charge_template:199-205 does; use resolved numbers and current owner generation, no raw unresolved lerp. WarpCharge.increase_immediate uses warp_charge_amount*warp_charge_immediate_amount, actual use_charge and psychic_fortress. Do not impose global 90%/95% threshold or claim below-full clamped first payment is immediate explosion. In SmartMeleeActivationPolicy.activation_marginal reject unknown/unsafe discretionary activation (normal option remains), in SmartMeleeSpecialInputTransactions.special_input recheck before first paid activation input (including all existing callers); no effect of this policy on physical press, ordinary guard or emergency dodge. For fling use the same evaluator with charge_level=1 and actual .04 template, recheck before optional finder entry; no payment on finder/ordinary push; if native later target acquisition already commits automatic fling, do not spoof/cancel the native terminal. If resource changed during an owned continuation, only native allowed interrupt may be used, preserve actual already owed cost."
+  ],
+  "defining_contract": {
+    "source": "BATCH_MELEE_02_IMPLEMENTATION_UNITS.json",
+    "contract": {
+      "unit_id": "MELEE02-PARRY-PERIL",
+      "priority": "P0",
+      "change_class": "PRODUCTION",
+      "disposition": "CONFIRMED_PRODUCTION_CHANGE_REQUIRED",
+      "original_requirement_ids": [
+        9,
+        21,
+        22,
+        23,
+        24,
+        44
+      ],
+      "affected_identities": [
+        "combatsword_p3_m1",
+        "combatsword_p3_m2",
+        "combatsword_p3_m3"
+      ],
+      "dependencies": [
+        "C01-HOLD",
+        "C02-CONTEXT"
+      ],
+      "defect": "Native class-dependent parry has a real successful-block finish Peril debit. _can_parry selects actual legal class action but no resource or overload gate. At observed current_percentage >= 1, positive cost, and no prevent_explosion/psychic_fortress, native SharedFunctions.add_immediate can set exploding. This is a deterministic source condition, not evidence that a specific live parry caused Perils.",
+      "production_or_acceptance_files": [
+        {
+          "path": "install/mods/SmartDefense/scripts/mods/SmartDefense/SmartDefenseCombatDecisions.lua",
+          "function": "_parry_chain_plan / _can_parry / _sd_trace_parry23",
+          "lines": "734-785,1509-1565,1642-1667"
+        },
+        {
+          "path": "install/mods/SmartCombatCore/scripts/mods/SmartCombatCore/SmartCombatInputArbitration.lua",
+          "function": "existing parry selection and fallback block/dodge",
+          "lines": "413-437,745-782"
+        },
+        {
+          "path": "install/mods/SmartCombatCore/scripts/mods/SmartCombatCore/SmartCombatInputAndLifecycle_02.lua",
+          "function": "parse_input140, _parry_request branch",
+          "lines": "1270-1301"
+        },
+        {
+          "path": "install/mods/SmartCombatCore/scripts/mods/SmartCombatCore/SmartCombatContextProvider.lua",
+          "function": "api:peril",
+          "lines": "175-195"
+        }
+      ],
+      "native_references": [
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_handling_templates/weapon_charge_templates.lua",
+          "function": "combatsword_p3_parry_psyker_charge",
+          "lines": "415-418"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/extension_systems/weapon/actions/action_weapon_base.lua",
+          "function": "start / _setup_charge_template / _pay_warp_charge_cost_immediate",
+          "lines": "73-89,274-280,294-310"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/utilities/warp_charge.lua",
+          "function": "increase_immediate / check_new_state",
+          "lines": "26-49,58-92"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/utilities/shared_overheat_and_warp_charge_functions.lua",
+          "function": "add_immediate",
+          "lines": "5-16"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/extension_systems/weapon/actions/action_block.lua",
+          "function": "ActionBlock.start / running_action_state / finish",
+          "lines": "21-49,73-109"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/utilities/attack/attack.lua",
+          "function": "Attack.execute, successful block state",
+          "lines": "480-493"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/utilities/attack/block.lua",
+          "function": "start_block_action / attempt_block_break",
+          "lines": "17-82,130-234"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/utilities/minion_attack.lua",
+          "function": "blocked-on-minions flag",
+          "lines": "1178-1195"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/combat_swords/combatsword_p3_m1.lua",
+          "function": "action_parry_special_psyker / action_attack_special_riposte_psyker",
+          "lines": "1061-1124,1180-1235"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/combat_swords/combatsword_p3_m2.lua",
+          "function": "action_parry_special_psyker / action_attack_special_riposte_psyker",
+          "lines": "881-944,1000-1055"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/combat_swords/combatsword_p3_m3.lua",
+          "function": "action_parry_special_psyker / action_attack_special_riposte_psyker",
+          "lines": "887-950,1007-1062"
+        }
+      ],
+      "existing_state": [
+        "ws.template.actions selected parry settings",
+        "_parry_request, _parry_target146, _parry_template146, _parry_request_t",
+        "native unit_data warp_charge current_percentage/state; current buff stat_buffs; psychic_fortress",
+        "native charge template, successful block has_blocked; native parser input",
+        "existing _block_plan and dodge selection"
+      ],
+      "required_edits": [
+        "In SmartDefense _parry_chain_plan keep native class-aware admission and return selected settings. For selected parry with charge_template=combatsword_p3_parry_psyker_charge, calculate resource safety from CURRENT local unit and native charge settings (.04, use_charge=false); read live finite warp_charge.current_percentage/state and buff stats warp_charge_amount*warp_charge_immediate_amount, and psychic_fortress (or native delay_explosion_to_finish if actually declared; these marks do not declare it). Derive exactly native immediate overload condition current>=1 AND current+cost>1 without prevention. No invented 90%/95% threshold; below 100% a clamped first payment is not by itself explosion proof.",
+        "In _can_parry before returning admitted optional parry, compare that unsafe or unknown cost with current lawful protective alternative. For available ordinary _block_plan/_can_block_threat or existing dodge response, prefer that protection rather than costly special. No universal rejection of emergency protection or of a free/non-Psyker route. If no comparable protection exists, preserve existing defensive decision, explicitly distinguish emergency residual risk from safe automatic spending. Do not create another input owner; do not cancel a successful native parry to avoid cost because ActionBlock.finish pays on any finish after has_blocked.",
+        "Use the same resource decision at Core parse_input140 _parry_request revalidation (1270-1301). Recompute current native selected plan and live Peril/stat/buff proof; on newly unsafe optional request, retire pending special and preserve/run existing proven guard/dodge fallback in that frame. Do not merely clear _auto_block_required or return before fallback. Physical weapon_extra_pressed stays untouched. Preserve exact threat, template, action, epoch and deadline checks.",
+        "Apply only to class-gated charge route; no edit to native parry, no synthetic resource writes or invented payment receipts. Keep existing block and native riposte after actual has_blocked, distinguish admission from settlement. If resource data unavailable, treat as unknown, prefer equally lawful protection if possible; no fake zero cost."
+      ],
+      "invariants": [
+        "No additional special press or parry input",
+        "Manual input untouched; no universal cooldown",
+        "Native has_blocked and host finish own debit; native receipt not inferred from forecast",
+        "No loss of existing guard/dodge protection on optional rejection",
+        "No claim that 96% + .04 explodes; actual immediate gate is current>=1 and positive overflow"
+      ],
+      "development_completion": [
+        "Psyker optional parry at full positive-cost unprotected Peril chooses lawful safer response; non-Psyker or actual zero/prevented cost follows existing parry",
+        "Final writer revalidates same resource contract and preserves protection",
+        "No second owner, no forced cancellation of admitted native block"
+      ],
+      "future_acceptance": [
+        "All three exact class branches, low/full Peril, positive/zero cost, psychic_fortress, no block vs blocked, interruption and native finish, alternative guard/dodge and no feasible alternative, manual input. Native/host resource settlement separately witnessed; no current PASS."
+      ],
+      "latest_source_precheck": "Read latest branch, staged and unstaged work for these exact functions. Retain any newer equivalent fix. Do not reset to 0412-02. After each coherent production change update CURRENT_SCOPE_143.json and WORK_STATE.md, commit and immediately push smartfamily-143-b18 before next; preserve AGENTS.md rule. No validation; acceptance infrastructure in separate commits.",
+      "remaining_source_investigation": []
+    }
+  },
+  "additive_contracts": [
+    {
+      "source": "BATCH_MELEE_03_IMPLEMENTATION_UNITS.json",
+      "contract": {
+        "existing_unit_id": "MELEE02-PARRY-PERIL",
+        "additional_identities": [
+          "forcesword_p1_m1",
+          "forcesword_p1_m2",
+          "forcesword_p1_m3"
+        ],
+        "precise_delta": [
+          "Reuse the native immediate-cost evaluator from the existing Psyker parry unit as read-only scalar policy for melee offensive activation and paid target fling. Resolve prospective action.charge_template via the current weapon extension _weapon_tweak_template(\"charge\", name), as SmartStaffController.charge_template:199-205 does; use resolved numbers and current owner generation, no raw unresolved lerp. WarpCharge.increase_immediate uses warp_charge_amount*warp_charge_immediate_amount, actual use_charge and psychic_fortress. Do not impose global 90%/95% threshold or claim below-full clamped first payment is immediate explosion. In SmartMeleeActivationPolicy.activation_marginal reject unknown/unsafe discretionary activation (normal option remains), in SmartMeleeSpecialInputTransactions.special_input recheck before first paid activation input (including all existing callers); no effect of this policy on physical press, ordinary guard or emergency dodge. For fling use the same evaluator with charge_level=1 and actual .04 template, recheck before optional finder entry; no payment on finder/ordinary push; if native later target acquisition already commits automatic fling, do not spoof/cancel the native terminal. If resource changed during an owned continuation, only native allowed interrupt may be used, preserve actual already owed cost."
+        ],
+        "production_or_acceptance_files": [
+          {
+            "path": "install/mods/SmartMelee/scripts/mods/SmartMelee/SmartMeleePlanLifecycle.lua",
+            "functions_and_lines": "follow_reachable:307-324"
+          },
+          {
+            "path": "install/mods/SmartMelee/scripts/mods/SmartMelee/SmartMeleeNativeChainRouting.lua",
+            "functions_and_lines": "native_parser_step146:33-134; native_route_search146:343-438; sweep_target146:533-545; chain_tactical_candidate146:1192-1280"
+          },
+          {
+            "path": "install/mods/SmartMelee/scripts/mods/SmartMelee/SmartMeleeSpecialInputTransactions.lua",
+            "functions_and_lines": "special_native_admission146:165-238; special_input:274-437"
+          },
+          {
+            "path": "install/mods/SmartMelee/scripts/mods/SmartMelee/SmartMeleeActivationPolicy.lua",
+            "functions_and_lines": "activation_marginal:190-233; activation_breakpoint_probe and remaining marginal policy:233-325"
+          },
+          {
+            "path": "install/mods/SmartAiming/scripts/mods/SmartAiming/SmartStaffController.lua",
+            "functions_and_lines": "charge_template:199-205; permit:959+ (existing read-only resolved-charge idiom)"
+          },
+          {
+            "path": "install/mods/SmartCombatCore/scripts/mods/SmartCombatCore/SmartCombatContextProvider.lua",
+            "functions_and_lines": "api:peril:180+ (read-only context)"
+          },
+          {
+            "path": "install/mods/SmartMelee/scripts/mods/SmartMelee/SmartMeleeAttackExecutor.lua",
+            "functions_and_lines": "_smart_melee_apply_input:474+; push continuation1317-1328"
+          }
+        ],
+        "native_references": [
+          {
+            "path": "native_source/Darktide-Source-Code-1.13.4/scripts/utilities/warp_charge.lua",
+            "functions_and_lines": "increase_immediate:58-92"
+          },
+          {
+            "path": "native_source/Darktide-Source-Code-1.13.4/scripts/utilities/shared_overheat_and_warp_charge_functions.lua",
+            "functions_and_lines": "add_immediate:5-16"
+          },
+          {
+            "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_handling_templates/weapon_charge_templates.lua",
+            "functions_and_lines": "forcesword_p1_m1_weapon_special_hit, charge_single_target, fling, push:269-288"
+          },
+          {
+            "path": "native_source/Darktide-Source-Code-1.13.4/scripts/extension_systems/weapon/actions/action_weapon_base.lua",
+            "functions_and_lines": "start:46-83; _setup_charge_template:274-280; _pay_warp_charge_cost_immediate:294-309"
+          },
+          {
+            "path": "native_source/Darktide-Source-Code-1.13.4/scripts/extension_systems/weapon/actions/action_target_finder.lua",
+            "functions_and_lines": "init:9-25; start:27-42; fixed_update:44-46; finish:48-59"
+          },
+          {
+            "path": "native_source/Darktide-Source-Code-1.13.4/scripts/extension_systems/weapon/actions/modules/smart_target_targeting_action_module.lua",
+            "functions_and_lines": "start:27-40; fixed_update:42-81; finish:83-91"
+          },
+          {
+            "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/smart_targeting_templates.lua",
+            "functions_and_lines": "force_sword_single_target:330-352"
+          },
+          {
+            "path": "native_source/Darktide-Source-Code-1.13.4/scripts/extension_systems/weapon/actions/action_damage_target.lua",
+            "functions_and_lines": "start:32-55; fixed_update:57-90; _consume_charge_level:92-103; _deal_damage:105-165; finish:167-182"
+          }
+        ],
+        "original_requirement_ids": [
+          9,
+          21,
+          22,
+          23,
+          24,
+          44
+        ],
+        "caller_changes": [
+          "Reuse the native immediate-cost evaluator from the existing Psyker parry unit as read-only scalar policy for melee offensive activation and paid target fling. Resolve prospective action.charge_template via the current weapon extension _weapon_tweak_template(\"charge\", name), as SmartStaffController.charge_template:199-205 does; use resolved numbers and current owner generation, no raw unresolved lerp. WarpCharge.increase_immediate uses warp_charge_amount*warp_charge_immediate_amount, actual use_charge and psychic_fortress. Do not impose global 90%/95% threshold or claim below-full clamped first payment is immediate explosion. In SmartMeleeActivationPolicy.activation_marginal reject unknown/unsafe discretionary activation (normal option remains), in SmartMeleeSpecialInputTransactions.special_input recheck before first paid activation input (including all existing callers); no effect of this policy on physical press, ordinary guard or emergency dodge. For fling use the same evaluator with charge_level=1 and actual .04 template, recheck before optional finder entry; no payment on finder/ordinary push; if native later target acquisition already commits automatic fling, do not spoof/cancel the native terminal. If resource changed during an owned continuation, only native allowed interrupt may be used, preserve actual already owed cost."
+        ],
+        "state_transition_invariants": [
+          "No native writes, no competing input owner; forecast != confirmed debit; physical special and critical protection untouched; optional action unknown cost is not admitted."
+        ],
+        "development_completion_criteria": "Latest branch implements the listed delta in the existing unit; source identity, state transitions and callers agree; no executable validation performed in development.",
+        "future_independent_acceptance": [
+          "Peril just below/full; exact item-resolved 0..0.5 activation cost, zero cost, current buffs and psychic_fortress, native activation and interruption; same-context .04 fling payment only after actual target damage call, wrong/no target and early terminal. Existing parry emergency fallback unchanged."
+        ],
+        "latest_source_precheck": "Read the actual current branch and uncommitted changes for the cited functions before edit; preserve newer equivalent fixes."
+      }
+    }
+  ],
+  "latest_state": "PENDING_LATEST_SOURCE_RECONCILIATION",
+  "validation_status": "NOT_ATTEMPTED",
+  "do_not_execute_validation": true
+}

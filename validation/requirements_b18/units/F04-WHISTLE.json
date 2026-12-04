@@ -1,0 +1,105 @@
+{
+  "unit_id": "F04-WHISTLE",
+  "canonical_class": "PRODUCTION",
+  "canonical_priority": "P1",
+  "batch_id": "DEV_14",
+  "original_requirement_ids": [
+    14,
+    17,
+    19,
+    20,
+    24,
+    29
+  ],
+  "dependencies_original_union": [
+    "C01-HOLD",
+    "C02-CONTEXT"
+  ],
+  "depends_on_batches": [
+    "DEV_01",
+    "DEV_02"
+  ],
+  "internal_dependency_members": [],
+  "external_evidence_dependencies": [],
+  "binding_resolution_notes": [],
+  "implementation_checklist_deduplicated": [
+    "Retain admitted current dog/target/context and exact grenade_ability identity/charges at press. Actual native aim action generation and legal chain must precede owned release; current physical G remains authoritative.",
+    "Do not clear ownership at false HOLD alone. Separate press, native aim, one release, waiting native order, matching same pool debit/terminal, cancelled/unconfirmed. Never retransmit due to elapsed time only when native state unresolved.",
+    "Abort on context/companion/ability/manual/defense replacement without converting stale owned HOLD into unintended order; use native cancel/retirement path already available and current writer. Notification must distinguish request/acceptance; native server effect remains unverified.",
+    "Existing SmartPet input hook and _detonate_body, no SmartAbilities owner."
+  ],
+  "defining_contract": {
+    "source": "SMARTTIDE_B18_FINAL_IMPLEMENTATION_WORK_QUEUE.json",
+    "contract": {
+      "unit_id": "F04-WHISTLE",
+      "priority": "P1",
+      "change_class": "production",
+      "disposition": "CONFIRMED_PRODUCTION_CHANGE_REQUIRED",
+      "original_requirement_ids": [
+        14,
+        17,
+        19,
+        20,
+        24,
+        29
+      ],
+      "latest_source_precheck": "Read actual latest committed/pushed and uncommitted source, AGENTS.md, CURRENT_SCOPE_143.json and WORK_STATE.md; inspect these exact functions and retain any newer equivalent fix. Do not reset to 0412-02. If resolved, record evidence and skip redundant edit.",
+      "defect": "Adamant whistle _detonate_body creates stage press after dwell; input hook clears stage on time-based HOLD release with no exact native aim/release, matching pool debit or terminal. A notification of request can be mistaken for accepted effect; subsequent time-only request does not prove prior settlement.",
+      "production_or_acceptance_files": [
+        {
+          "path": "install/mods/SmartPetCommander/scripts/mods/SmartPetCommander/SmartPetOrdersAndDetonation.lua",
+          "functions_and_lines": "_detonate_body:686-785"
+        },
+        {
+          "path": "install/mods/SmartPetCommander/scripts/mods/SmartPetCommander/SmartPetViewAndTagging.lua",
+          "functions_and_lines": "grenade_ability_pressed/hold det_stage:344-369"
+        },
+        {
+          "path": "install/mods/SmartPetCommander/scripts/mods/SmartPetCommander/SmartPetConfigAndContext.lua",
+          "functions_and_lines": "existing det state and reset"
+        },
+        {
+          "path": "install/mods/SmartPetCommander/scripts/mods/SmartPetCommander/SmartPetLifecycle.lua",
+          "functions_and_lines": "existing det cleanup"
+        }
+      ],
+      "native_references": [
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/ability/ability_templates/adamant_whistle.lua",
+          "functions_and_lines": "action_aim:38-51; action_order_companion:52-60"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/extension_systems/ability/actions/action_order_companion.lua",
+          "functions_and_lines": "native trigger_time and actual companion command; server effect"
+        }
+      ],
+      "existing_state": "_det_stage, _det_hold_until, _det_last_t, _det_close_unit, target dwell and native charges; current synthetic hook.",
+      "required_changes": [
+        "Retain admitted current dog/target/context and exact grenade_ability identity/charges at press. Actual native aim action generation and legal chain must precede owned release; current physical G remains authoritative.",
+        "Do not clear ownership at false HOLD alone. Separate press, native aim, one release, waiting native order, matching same pool debit/terminal, cancelled/unconfirmed. Never retransmit due to elapsed time only when native state unresolved.",
+        "Abort on context/companion/ability/manual/defense replacement without converting stale owned HOLD into unintended order; use native cancel/retirement path already available and current writer. Notification must distinguish request/acceptance; native server effect remains unverified."
+      ],
+      "caller_changes": "Existing SmartPet input hook and _detonate_body, no SmartAbilities owner.",
+      "state_transition_invariants": [
+        "No fabricated companion hit or detonation.",
+        "Reserve retained.",
+        "Actual native G edge and pool settlement belong to same cast."
+      ],
+      "expected_behavior": "Whistle terminal is source-correlated and cancellation cannot produce extra release; routine cooldown not a completion receipt.",
+      "existing_behavior_to_preserve": "Current rescue/boss opt-in, reserve, native target dwell, daemonhost veto and manual input.",
+      "regression_risks": "Cancel becoming unintended release; stale companion target; duplicate spend.",
+      "development_completion_criteria": "Whistle terminal is source-correlated and cancellation cannot produce extra release; routine cooldown not a completion receipt.",
+      "future_independent_acceptance": "Wrong context/dog/ability, manual G, rejected aim, native legal release, exact pool debit, native order terminal, actual server effect independently.",
+      "depends_on": [
+        "C01-HOLD",
+        "C02-CONTEXT"
+      ],
+      "executable_validation_authorized": false,
+      "order": 16
+    }
+  },
+  "additive_contracts": [],
+  "latest_state": "PENDING_LATEST_SOURCE_RECONCILIATION",
+  "validation_status": "NOT_ATTEMPTED",
+  "do_not_execute_validation": true
+}

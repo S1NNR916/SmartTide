@@ -1,0 +1,417 @@
+{
+  "unit_id": "MELEE01-SNAPSHOT",
+  "canonical_class": "PRODUCTION",
+  "canonical_priority": "P1",
+  "batch_id": "DEV_23",
+  "original_requirement_ids": [
+    1,
+    2,
+    5,
+    9,
+    10,
+    12,
+    21,
+    22,
+    23,
+    24,
+    44,
+    47
+  ],
+  "dependencies_original_union": [
+    "M01-POWER",
+    "MELEE01-CONTACT-FORECAST"
+  ],
+  "depends_on_batches": [
+    "DEV_07",
+    "DEV_22"
+  ],
+  "internal_dependency_members": [],
+  "external_evidence_dependencies": [],
+  "binding_resolution_notes": [],
+  "implementation_checklist_deduplicated": [
+    "Extend combo_edge_time18 to expose projected sweep start and intermediate windup request timestamps in addition to current return values; keep old callers and actual fixed clock identity. Do not derive start from clamped impact step. For these six marks select current sweep power from live slot at projected sweep start; same-generation live current sweep uses observed action.special_active_at_start when available. At exact ambiguous tick boundary use conservative outcome, final native receipt wins.",
+    "Keep separate projected live slot active/count/expiry from captured sweep powered flag. Native refresh on live-hit callback when target_is_alive, and debit once on actual/projected exit with native predicate; for sticky exit this is sticky start, not last tick. If slot expired before exit, do not spend a fictitious live charge; if miss with no abort, keep current balance (subject to expiry). Keep existing conservative branch when collision outcome unknown; do not treat predicted contact as observed.",
+    "Use projected native exit and refresh timestamps and known buff extra; never reset activation because target changed. Do not re-enable a live slot merely because captured current sweep remains powered. Update fallback search for the same forecast contract, avoid divergent expiry math.",
+    "Separate slot flag, immutable committed sweep special_active_at_start, and per-class projected event state. For WarpChargedAttacks, qualifying pre-hit alive breed/hazard contact retires live mode at process_hit; initial sticky profile and sticky continuation remain snapshot-powered. For DeactivateAfterNumActivations M3, use native count plus extra stat, refresh at live hit and debit/refresh at damage-window exit if num_hit_enemies>0 or aborted while active. For Shovels, debit only exit with num_hit_enemies>0, no expiry invented, manual_toggle/max_activations only clear the custom flag; miss and equipment transitions preserve fold where native does. Ogryn impact cooldown clears on hit-containing exit/finish, native fixed_update skips expiry while count>0; projected class hit/extra flags reset on activation, not on target change. Evaluate expiry at action start, not only predicted impact. Preserve known original Arc, heat and other class semantics.",
+    "build_plan supplies exact current native state and per-class scalar contract; decision_plan forwards it unchanged; Engine.choose uses action-specific start/terminal timing, not a generic decrement at first impact. Preserve receipt and live executor gate in SpecialPostState."
+  ],
+  "defining_contract": {
+    "source": "BATCH_MELEE_01_IMPLEMENTATION_UNITS.json",
+    "contract": {
+      "unit_id": "MELEE01-SNAPSHOT",
+      "priority": "P1",
+      "change_class": "production",
+      "disposition": "CONFIRMED_PRODUCTION_CHANGE_REQUIRED",
+      "original_requirement_ids": [
+        1,
+        2,
+        9,
+        10,
+        12
+      ],
+      "affected_identities": [
+        "chainsword_2h_p1_m1",
+        "chainsword_2h_p1_m2",
+        "chainsword_p1_m1",
+        "chainsword_p1_m2",
+        "chainaxe_p1_m1",
+        "chainaxe_p1_m2"
+      ],
+      "dependencies": [
+        "M01-POWER",
+        "MELEE01-CONTACT-FORECAST"
+      ],
+      "defect": "Engine.choose:979-982 checks special_expiry at projected first impact; actual ActionHandler captures slot special_active at sweep start, ActionSweep uses special_active_at_start for damage/abort/sticky, while WeaponSpecialDeactivateAfterNumActivations debits live slot on damage-window exit (if num_hit_enemies>0 or aborted). An active sweep started just before expiry can still be powered at contact after expiry. Forecast also refreshes expiry and decrements at first impact rather than native window exit; active snapshot and live slot state are distinct. Target change is not a native reset.",
+      "production_or_acceptance_files": [
+        {
+          "path": "install/mods/SmartMelee/scripts/mods/SmartMelee/SmartMeleeSpecialSemantics.lua",
+          "functions_and_lines": "native_contact_activations:20-49; runtime_special_state:249-275"
+        },
+        {
+          "path": "install/mods/SmartMelee/scripts/mods/SmartMelee/SmartMeleeCombatPlanner.lua",
+          "functions_and_lines": "build_plan:509-756, contact state 563-590"
+        },
+        {
+          "path": "install/mods/SmartMelee/scripts/mods/SmartMelee/SmartMeleeNativeActionGraph.lua",
+          "functions_and_lines": "combo_edge_time18:254-288"
+        },
+        {
+          "path": "install/mods/SmartMelee/scripts/mods/SmartMelee/SmartMeleeDecisionEngine.lua",
+          "functions_and_lines": "Engine.choose:815-821,950-982,1054-1080"
+        },
+        {
+          "path": "install/mods/SmartMelee/scripts/mods/SmartMelee/SmartMeleeChainSearch.lua",
+          "functions_and_lines": "search:158-318; stateful special fallback"
+        }
+      ],
+      "native_references": [
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/utilities/action/action_handler.lua",
+          "functions_and_lines": "start action slot snapshot:316-326"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/extension_systems/weapon/actions/action_sweep.lua",
+          "functions_and_lines": "start:240-278; finish:400-441; _start_hit_stickyness:584-644; _process_hit:1319-1408"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/extension_systems/weapon/special_classes/weapon_special_deactivate_after_num_activations.lua",
+          "functions_and_lines": "fixed_update:25-27; process_hit:53-57; on_exit_damage_window:63-77"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/utilities/weapon_special.lua",
+          "functions_and_lines": "update_active:7-29"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/extension_systems/weapon/player_unit_weapon_extension.lua",
+          "functions_and_lines": "set_wielded_weapon_weapon_special_active:1149-1241"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/chain_swords_2h/chainsword_2h_p1_m1.lua",
+          "functions_and_lines": "see individual mark record and action/condition/sticky source ranges in batch delta"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/chain_swords_2h/chainsword_2h_p1_m2.lua",
+          "functions_and_lines": "see individual mark record and action/condition/sticky source ranges in batch delta"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/chain_swords/chainsword_p1_m1.lua",
+          "functions_and_lines": "see individual mark record and action/condition/sticky source ranges in batch delta"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/chain_swords/chainsword_p1_m2.lua",
+          "functions_and_lines": "see individual mark record and action/condition/sticky source ranges in batch delta"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/chain_axes/chainaxe_p1_m1.lua",
+          "functions_and_lines": "see individual mark record and action/condition/sticky source ranges in batch delta"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/chain_axes/chainaxe_p1_m2.lua",
+          "functions_and_lines": "see individual mark record and action/condition/sticky source ranges in batch delta"
+        }
+      ],
+      "existing_state": "ctx.special_contact_activations, special_contact_expiry, special_contact_duration, runtime_special_active_age21, state.powered/special_contacts/special_expiry, actual native slot and action component; base + native buff extra - used. Native 4s expiry and per-mark action trigger as source.",
+      "required_edits": [
+        "Extend combo_edge_time18 to expose projected sweep start and intermediate windup request timestamps in addition to current return values; keep old callers and actual fixed clock identity. Do not derive start from clamped impact step. For these six marks select current sweep power from live slot at projected sweep start; same-generation live current sweep uses observed action.special_active_at_start when available. At exact ambiguous tick boundary use conservative outcome, final native receipt wins.",
+        "Keep separate projected live slot active/count/expiry from captured sweep powered flag. Native refresh on live-hit callback when target_is_alive, and debit once on actual/projected exit with native predicate; for sticky exit this is sticky start, not last tick. If slot expired before exit, do not spend a fictitious live charge; if miss with no abort, keep current balance (subject to expiry). Keep existing conservative branch when collision outcome unknown; do not treat predicted contact as observed.",
+        "Use projected native exit and refresh timestamps and known buff extra; never reset activation because target changed. Do not re-enable a live slot merely because captured current sweep remains powered. Update fallback search for the same forecast contract, avoid divergent expiry math."
+      ],
+      "invariants": [
+        "One slot debit per qualifying native damage-window exit, never per sticky tick.",
+        "Action snapshot power persists for this action even after slot state changes; actual slot state remains authoritative for next action.",
+        "Keep on sprint/stun/vault, normal unwield semantics; no target-driven reset."
+      ],
+      "development_completion": [
+        "Explicit active-at-start and live slot forecast fields (names chosen in existing Engine state, not native APIs).",
+        "Expiry evaluated at start, resource state settled at source-backed exit; actual native inputs still revalidated.",
+        "No duplicate resource controller, preserve existing Arc/power families."
+      ],
+      "future_acceptance": [
+        "Sweep begins before 4s expiry and contacts after; begins after expiry; threshold exact tick; extra activation buff, miss, aborted contact, sticky damage after slot deactivation, genuine switch and target replacement.",
+        "Observe exact start/context, slot counter and active_at_start independently, no invented hit evidence."
+      ],
+      "latest_source_precheck": "Inspect latest actual committed/pushed and uncommitted repository state and cited functions before edit; preserve newer equivalent fix. 0412-02 is evidence, not reset target. No execution or validation. After each coherent production change update CURRENT_SCOPE_143.json and WORK_STATE.md, commit and immediately push smartfamily-143-b18. Keep acceptance infrastructure separate. Preserve AGENTS.md workflow.",
+      "remaining_source_investigation": []
+    }
+  },
+  "additive_contracts": [
+    {
+      "source": "BATCH_MELEE_02_IMPLEMENTATION_UNITS.json",
+      "contract": {
+        "existing_unit_id": "MELEE01-SNAPSHOT",
+        "additional_identities": [
+          "crowbar_p1_m1"
+        ],
+        "precise_delta": "Reuse separate native special_active_at_start snapshot for sweep/abort/sticky selection. No activation-count debit or automatic expiry for Crowbar; class custom set_inactive only on manual_toggle. Do not transplant one-hit class behavior."
+      }
+    },
+    {
+      "source": "BATCH_MELEE_03_IMPLEMENTATION_UNITS.json",
+      "contract": {
+        "existing_unit_id": "MELEE01-SNAPSHOT",
+        "additional_identities": [
+          "forcesword_p1_m1",
+          "forcesword_p1_m2",
+          "forcesword_p1_m3",
+          "ogryn_club_p1_m2",
+          "ogryn_club_p1_m3",
+          "ogryn_powermaul_p1_m1"
+        ],
+        "precise_delta": [
+          "Separate slot flag, immutable committed sweep special_active_at_start, and per-class projected event state. For WarpChargedAttacks, qualifying pre-hit alive breed/hazard contact retires live mode at process_hit; initial sticky profile and sticky continuation remain snapshot-powered. For DeactivateAfterNumActivations M3, use native count plus extra stat, refresh at live hit and debit/refresh at damage-window exit if num_hit_enemies>0 or aborted while active. For Shovels, debit only exit with num_hit_enemies>0, no expiry invented, manual_toggle/max_activations only clear the custom flag; miss and equipment transitions preserve fold where native does. Ogryn impact cooldown clears on hit-containing exit/finish, native fixed_update skips expiry while count>0; projected class hit/extra flags reset on activation, not on target change. Evaluate expiry at action start, not only predicted impact. Preserve known original Arc, heat and other class semantics."
+        ],
+        "production_or_acceptance_files": [
+          {
+            "path": "install/mods/SmartMelee/scripts/mods/SmartMelee/SmartMeleeSpecialSemantics.lua",
+            "functions_and_lines": "native_contact_activations:20-49; runtime_special_state:249-276"
+          },
+          {
+            "path": "install/mods/SmartMelee/scripts/mods/SmartMelee/SmartMeleeCombatPlanner.lua",
+            "functions_and_lines": "build_plan:565-596"
+          },
+          {
+            "path": "install/mods/SmartMelee/scripts/mods/SmartMelee/SmartMeleeDecisionEngine.lua",
+            "functions_and_lines": "choose:979-982,1040-1095"
+          }
+        ],
+        "native_references": [
+          {
+            "path": "native_source/Darktide-Source-Code-1.13.4/scripts/extension_systems/weapon/special_classes/weapon_special_warp_charged_attacks.lua",
+            "functions_and_lines": "fixed_update:26-28; on_special_activation:30-36; process_hit:50-69; on_exit_damage_window:75-77"
+          },
+          {
+            "path": "native_source/Darktide-Source-Code-1.13.4/scripts/extension_systems/weapon/special_classes/weapon_special_deactivate_after_num_activations.lua",
+            "functions_and_lines": "fixed_update:25-27; on_special_activation:29-35; process_hit:53-57; on_exit_damage_window:63-76"
+          },
+          {
+            "path": "native_source/Darktide-Source-Code-1.13.4/scripts/extension_systems/weapon/special_classes/weapon_special_shovels.lua",
+            "functions_and_lines": "fixed_update:29-49; process_hit:67-88; on_exit_damage_window:94-107"
+          },
+          {
+            "path": "native_source/Darktide-Source-Code-1.13.4/scripts/extension_systems/weapon/actions/action_toggle_weapon_special.lua",
+            "functions_and_lines": "native toggle start/fixed_update; use actual flag and native activation/deactivation times"
+          },
+          {
+            "path": "native_source/Darktide-Source-Code-1.13.4/scripts/extension_systems/weapon/player_unit_weapon_extension.lua",
+            "functions_and_lines": "set_wielded_weapon_weapon_special_active:1149-1245"
+          },
+          {
+            "path": "native_source/Darktide-Source-Code-1.13.4/scripts/extension_systems/weapon/special_classes/weapon_special_explode_on_impact_cooldown.lua",
+            "functions_and_lines": "UPDATE_WHEN_UNWIELDED:14; init:18-40; fixed_update:46-62; process_hit:69-104; on_special_activation:110-120; on_sweep_action_finish:130-136; on_exit_damage_window:138-144"
+          }
+        ],
+        "original_requirement_ids": [
+          1,
+          2,
+          9,
+          10,
+          12
+        ],
+        "caller_changes": [
+          "Separate slot flag, immutable committed sweep special_active_at_start, and per-class projected event state. For WarpChargedAttacks, qualifying pre-hit alive breed/hazard contact retires live mode at process_hit; initial sticky profile and sticky continuation remain snapshot-powered. For DeactivateAfterNumActivations M3, use native count plus extra stat, refresh at live hit and debit/refresh at damage-window exit if num_hit_enemies>0 or aborted while active. For Shovels, debit only exit with num_hit_enemies>0, no expiry invented, manual_toggle/max_activations only clear the custom flag; miss and equipment transitions preserve fold where native does. Ogryn impact cooldown clears on hit-containing exit/finish, native fixed_update skips expiry while count>0; projected class hit/extra flags reset on activation, not on target change. Evaluate expiry at action start, not only predicted impact. Preserve known original Arc, heat and other class semantics."
+        ],
+        "state_transition_invariants": [
+          "Only source-derived projected state; actual spend/readback from native; no source mutation or target-driven reset."
+        ],
+        "development_completion_criteria": "Latest branch implements the listed delta in the existing unit; source identity, state transitions and callers agree; no executable validation performed in development.",
+        "future_independent_acceptance": [
+          "Actual miss, abort without enemy vs enemy hit, 3s expiry crossing start/hit/exit, M3 extra activation talent and refresh, shovel fold re-equip, Ogryn powermaul hit and cooldown, no false debit on target swap."
+        ],
+        "latest_source_precheck": "Read the actual current branch and uncommitted changes for the cited functions before edit; preserve newer equivalent fixes."
+      }
+    },
+    {
+      "source": "BATCH_MELEE_04_IMPLEMENTATION_UNITS.json",
+      "contract": {
+        "existing_unit_id": "MELEE01-SNAPSHOT",
+        "additional_identities": [
+          "powermaul_2h_p1_m1",
+          "powermaul_2h_p1_m2",
+          "powermaul_p2_m1",
+          "powermaul_p3_m1",
+          "powersword_p1_m1",
+          "powersword_p1_m2"
+        ],
+        "precise_delta": [
+          "Keep two distinct quantities in existing beam state: projected live slot special_active and action-start snapshot of damage variant. Determine future action-start from actual chain/scale, not state.elapsed+impact. Use fixed-clock native special_active_start_t and observed charge/activation count; current build_plan has expiry only when contact count present, and choose979-982 checks at impact. Retain prior batch state transition additions.",
+          "PowerSword M1/M2: class process_hit refreshes only living contact, on_exit_damage_window increments on hit OR aborted and refreshes expiry if slot live; expiry can occur after action start but before impact. Keep base+actual buff-used. Do not credit counter or refresh before actual terminal in forecast.",
+          "Powermaul2h M1/M2: powered sweep damage uses snapshot; class process_hit checks live active, explosion only qualifying hit, activation retires with actual hit count at window exit/finish. M2 activation debit and refill handled by existing cooldown owner, separate from hit effect.",
+          "P2 shock has transient native activate_special_during_sweep, active at start and cleared at finish; preserve per-action special profile and live target primer, no persistent resource.",
+          "Arc preserves floor(charge/5), threshold and existing cost flag. Separate active sweep debit (hit count>0 at native damage-window exit) from shout debit at native _start_shout even no target; no debit before real dispatch in execution; speculative miss/abort branch never authorizes another powered contact."
+        ],
+        "production_or_acceptance_files": [
+          {
+            "path": "install/mods/SmartMelee/scripts/mods/SmartMelee/SmartMeleeSpecialSemantics.lua",
+            "functions_and_lines": "native_manual_special_off18 / persistent_mode_after_action18:6-18; native_contact_activations:20-49; runtime_special_state:249-276"
+          },
+          {
+            "path": "install/mods/SmartMelee/scripts/mods/SmartMelee/SmartMeleeCombatPlanner.lua",
+            "functions_and_lines": "build_plan:517-621; decision_plan:114"
+          },
+          {
+            "path": "install/mods/SmartMelee/scripts/mods/SmartMelee/SmartMeleeDecisionEngine.lua",
+            "functions_and_lines": "choose:975-989,1043-1076"
+          },
+          {
+            "path": "install/mods/SmartMelee/scripts/mods/SmartMelee/SmartMeleeActivationPolicy.lua",
+            "functions_and_lines": "activation_marginal:190-315"
+          },
+          {
+            "path": "install/mods/SmartMelee/scripts/mods/SmartMelee/SmartMeleeSpecialPostState.lua",
+            "functions_and_lines": "note_special_injected:71-175; special_post_policy:360-560"
+          },
+          {
+            "path": "install/mods/SmartMelee/scripts/mods/SmartMelee/SmartMeleeNativeActionGraph.lua",
+            "functions_and_lines": "combo_edge_time18:254-298"
+          }
+        ],
+        "native_references": [
+          {
+            "path": "native_source/Darktide-Source-Code-1.13.4/scripts/utilities/weapon_special.lua",
+            "functions_and_lines": "update_active:7-27"
+          },
+          {
+            "path": "native_source/Darktide-Source-Code-1.13.4/scripts/extension_systems/weapon/player_unit_weapon_extension.lua",
+            "functions_and_lines": "set_wielded_weapon_weapon_special_active:1149-1246"
+          },
+          {
+            "path": "native_source/Darktide-Source-Code-1.13.4/scripts/utilities/action/action_handler.lua",
+            "functions_and_lines": "native special_active_at_start:324-326"
+          },
+          {
+            "path": "native_source/Darktide-Source-Code-1.13.4/scripts/extension_systems/weapon/actions/action_sweep.lua",
+            "functions_and_lines": "start:258-273; finish:403-430; _exit_damage_window:932-946; snapshot-dependent hit profiles:1318-1344"
+          },
+          {
+            "path": "native_source/Darktide-Source-Code-1.13.4/scripts/extension_systems/weapon/special_classes/weapon_special_explode_on_impact.lua",
+            "functions_and_lines": "fixed_update:40-44; process_hit:51-87; on_special_activation:93-100; on_sweep_action_finish / on_exit_damage_window:110-124"
+          },
+          {
+            "path": "native_source/Darktide-Source-Code-1.13.4/scripts/extension_systems/weapon/special_classes/weapon_special_explode_on_impact_cooldown.lua",
+            "functions_and_lines": "init:18-40; fixed_update:46-62; process_hit:69-104; on_special_activation:110-120; on_sweep_action_finish / on_exit_damage_window:130-144"
+          },
+          {
+            "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/damage/explosion_templates/player_weapon_explosion_templates.lua",
+            "functions_and_lines": "human_powermaul_activated_impact:221-265; human_heavy_powermaul_activated_impact:266-310; human_powermaul_activated_impact_m2:311-355"
+          },
+          {
+            "path": "native_source/Darktide-Source-Code-1.13.4/scripts/extension_systems/weapon/actions/action_activate_special.lua",
+            "functions_and_lines": "fixed_update:39-62"
+          },
+          {
+            "path": "native_source/Darktide-Source-Code-1.13.4/scripts/extension_systems/weapon/special_classes/weapon_special_deactivate_after_num_activations.lua",
+            "functions_and_lines": "fixed_update:25-28; process_hit:53-57; on_exit_damage_window:63-76"
+          },
+          {
+            "path": "native_source/Darktide-Source-Code-1.13.4/scripts/extension_systems/weapon/special_classes/weapon_special_hit_charges.lua",
+            "functions_and_lines": "fixed_update:27-44; on_sweep_action_finish:57-72; on_weapon_shout_action_finish:73-82; process_hit:83-104; on_exit_damage_window:109-123"
+          },
+          {
+            "path": "native_source/Darktide-Source-Code-1.13.4/scripts/extension_systems/weapon/actions/action_weapon_shout.lua",
+            "functions_and_lines": "init:15-45; start:46-70; fixed_update:71-97; finish:98-120; _start_shout:121-162; _update_shout:163-199; _collect_targets:200-281"
+          },
+          {
+            "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_handling_templates/weapon_shout_templates.lua",
+            "functions_and_lines": "powermaul_p3_pushfollow:30-41"
+          },
+          {
+            "path": "native_source/Darktide-Source-Code-1.13.4/scripts/extension_systems/weapon/actions/action_sweep.lua",
+            "functions_and_lines": "chain setup:111-119; actual chain guard:1456+"
+          },
+          {
+            "path": "native_source/Darktide-Source-Code-1.13.4/scripts/extension_systems/weapon/special_classes/weapon_special_activate_toggle.lua",
+            "functions_and_lines": "fixed_update:29-50; activation/deactivation and sweep callbacks:51-102"
+          },
+          {
+            "path": "native_source/Darktide-Source-Code-1.13.4/scripts/extension_systems/weapon/actions/action_toggle_weapon_special.lua",
+            "functions_and_lines": "start:18-38; fixed_update:40-52; finish:54-62"
+          },
+          {
+            "path": "native_source/Darktide-Source-Code-1.13.4/scripts/extension_systems/weapon/actions/action_toggle_weapon_special_with_block.lua",
+            "functions_and_lines": "start / fixed_update / finish:16-46"
+          },
+          {
+            "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/power_mauls_2h/powermaul_2h_p1_m1.lua",
+            "functions_and_lines": "mark-specific exact native actions/callbacks in inventory record"
+          },
+          {
+            "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/power_mauls_2h/powermaul_2h_p1_m2.lua",
+            "functions_and_lines": "mark-specific exact native actions/callbacks in inventory record"
+          },
+          {
+            "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/power_mauls/powermaul_p2_m1.lua",
+            "functions_and_lines": "mark-specific exact native actions/callbacks in inventory record"
+          },
+          {
+            "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/power_mauls/powermaul_p3_m1.lua",
+            "functions_and_lines": "mark-specific exact native actions/callbacks in inventory record"
+          },
+          {
+            "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/power_swords/powersword_p1_m1.lua",
+            "functions_and_lines": "mark-specific exact native actions/callbacks in inventory record"
+          },
+          {
+            "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/power_swords/powersword_p1_m2.lua",
+            "functions_and_lines": "mark-specific exact native actions/callbacks in inventory record"
+          }
+        ],
+        "original_requirement_ids": [
+          1,
+          2,
+          5,
+          9,
+          10,
+          12,
+          21,
+          22,
+          23,
+          24,
+          44,
+          47
+        ],
+        "dependencies_to_preserve_or_add": [
+          "M01-POWER",
+          "MELEE01-CONTACT-FORECAST"
+        ],
+        "caller_changes": [
+          "build_plan supplies exact current native state and per-class scalar contract; decision_plan forwards it unchanged; Engine.choose uses action-specific start/terminal timing, not a generic decrement at first impact. Preserve receipt and live executor gate in SpecialPostState."
+        ],
+        "state_transition_invariants": [
+          "Action snapshot is not live slot proof; forecasts never mutate native slot or receipt; stale/unknown generation fails closed; no target-based reset; same finite capacity, native debit and actual missed/aborted semantics."
+        ],
+        "development_completion_criteria": [
+          "Both PowerSword variants, both mauls, P2 direct transient and Arc mapped to their actual callback transitions; no separate resource planner."
+        ],
+        "future_independent_acceptance": [
+          "Start-before-expiry/impact-after-expiry; live flag difference, aborted/missed/hit, real multi-count buff, Arc empty shout, exact resource/terminal and manual/guard transitions."
+        ],
+        "latest_source_precheck": "Before editing, compare the cited functions in latest actual smartfamily-143-b18 working tree and commits; retain already-correct newer work. Do not reset to 0412-02. Production edits and acceptance edits separate. No validation execution.",
+        "executable_validation_authorized": false,
+        "remaining_source_investigation": []
+      }
+    }
+  ],
+  "latest_state": "PENDING_LATEST_SOURCE_RECONCILIATION",
+  "validation_status": "NOT_ATTEMPTED",
+  "do_not_execute_validation": true
+}

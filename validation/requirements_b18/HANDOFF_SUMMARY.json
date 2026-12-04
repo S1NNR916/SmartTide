@@ -1,0 +1,80 @@
+{
+  "schema": "B18_HANDOFF_SUMMARY_V1",
+  "original_requirements": 50,
+  "inventory_records": 199,
+  "inventory_dispositions": {
+    "CONFIRMED_PRODUCTION_CHANGE_REQUIRED": 162,
+    "IMPLEMENTED_AWAITING_VALIDATION": 15,
+    "EXTERNALLY_BLOCKED": 1,
+    "ACCEPTANCE_INFRASTRUCTURE_CHANGE_REQUIRED": 20,
+    "REVIEWED_NO_CHANGE": 1
+  },
+  "unit_count": 63,
+  "unit_class_counts": {
+    "PRODUCTION": 47,
+    "ACCEPTANCE_INFRASTRUCTURE": 14,
+    "EXTERNAL_EVIDENCE_ONLY": 1,
+    "PACKAGING": 1
+  },
+  "batches": 60,
+  "batch_phase_counts": {
+    "PRODUCTION": 45,
+    "ACCEPTANCE_INFRASTRUCTURE": 14,
+    "FINAL_PRIVATE_PACKAGING": 1
+  },
+  "coupled_groups": [
+    [
+      "F03-SETTLE",
+      "N01-PENANCE"
+    ],
+    [
+      "F04-BASE-SKULL",
+      "FG01-SKULL-ORDER"
+    ]
+  ],
+  "dependency_graph_acyclic": true,
+  "coverage_rows": 10205,
+  "coverage_domains": {
+    "MELEE_MATRIX": 1846,
+    "RANGED_MATRIX": 1560,
+    "HISTORICAL_FIRE": 2286,
+    "FG_HISTORICAL": 56,
+    "FG_INPUT_CONTRACT": 4,
+    "FG_DELEGATED": 6,
+    "FG_INACTIVE": 1,
+    "DIRECT_REGISTRY": 3536,
+    "SMM": 81,
+    "BENCHMARK": 170,
+    "EQUAL_WORK": 20,
+    "PROFILING": 12,
+    "DETERMINISM": 7,
+    "HISTORICAL_GATE": 19,
+    "HISTORICAL_OPTIONAL_GATE": 3,
+    "NATIVE_LIVE_WITNESS": 219,
+    "PENDING_CANONICAL": 32,
+    "PENDING_RANGED": 142,
+    "PENDING_STAFF": 21,
+    "PENDING_CAMERA": 6,
+    "PENDING_FINISH": 9,
+    "PENDING_DODGE": 9,
+    "PENANCE_OBJECTIVE_SUPPLEMENTAL": 160
+  },
+  "historical_gates": 19,
+  "source_checks": 362,
+  "input_checks": 96,
+  "recovered_files": [
+    "BATCH_MELEE_01_IMPLEMENTATION_UNITS.json",
+    "BATCH_RANGED_01_INVENTORY_DELTA.json"
+  ],
+  "deferred_indexed_penances": 117,
+  "luaJIT_available": false,
+  "validation_executed": false,
+  "github_accessed": false,
+  "release_approved": false,
+  "limitations": [
+    "Not an independently executed acceptance; no individual existing assertion semantic certification for every coverage row.",
+    "Current GitHub source not available; latest reconciliation required.",
+    "Further penance source audit deferred; original requirements remain.",
+    "External native/live/backend/mission/heap/actual LuaJIT evidence remains pending."
+  ]
+}

@@ -1,0 +1,2770 @@
+{
+  "schema_version": "B18_FOCUSED_BATCH_V1",
+  "batch_id": "FG_02",
+  "mode": "FOCUSED_STATIC_SOURCE_AUDIT",
+  "branch": "smartfamily-143-b18",
+  "checkpoint": "0412-02",
+  "archive_sha256": "22a8dfc0f35ae99295d2bf9e3ca8f6f84207a9c8f2153ba16aeb09725739934e",
+  "canonical_production_sha256_from_final_queue": "ef2ae1a193d43c48b8bbca940a179e027a05eb92ba25c9ccc00487b783785356",
+  "canonical_hash_recomputed_for_batch": false,
+  "production_modification_authorized": false,
+  "executable_validation_authorized": false,
+  "production_modified": false,
+  "candidate_code_executed": false,
+  "executable_validation_executed": false,
+  "github_accessed": false,
+  "historical_baseline_used": false,
+  "release_approved": false,
+  "assigned_scope": [
+    "arc_grenade",
+    "adamant_grenade",
+    "adamant_grenade_improved",
+    "adamant_shock_mine",
+    "veteran_frag_grenade",
+    "veteran_smoke_grenade",
+    "veteran_krak_grenade",
+    "zealot_shock_grenade",
+    "zealot_fire_grenade",
+    "ogryn_grenade_box",
+    "ogryn_grenade_box_cluster",
+    "ogryn_grenade_frag",
+    "ogryn_grenade_friend_rock",
+    "broker_tox_grenade"
+  ],
+  "counts": {
+    "assigned": 14,
+    "inspected": 14,
+    "resolved": 14,
+    "unresolved_source_investigation": 0,
+    "confirmed_production_change_records": 14,
+    "historical_full_routes": 14,
+    "delegated_active_routes": 0,
+    "exact_historical_registrations_present": 0,
+    "exact_historical_registrations_missing": 14,
+    "external_identity_blockers": 0,
+    "runtime_pass_claimed": 0,
+    "new_production_units": 0,
+    "production_unit_extensions": 5,
+    "acceptance_unit_extensions": 2,
+    "review_only_compatibility_extensions": 2
+  },
+  "original_denominators": {
+    "inventory": 199,
+    "original_requirements": 50,
+    "melee_marks": 71,
+    "melee_matrix": 1846,
+    "ranged_marks": 65,
+    "ranged_matrix": 1560,
+    "historical_fire_observations": 2286,
+    "historical_full_fg": 56,
+    "historical_required_offline_gates": 19,
+    "smm_cases": 81,
+    "smm_replays": 40,
+    "direct_measurements": 170,
+    "equal_work": 20,
+    "profiling": 12,
+    "determinism": 7,
+    "total_inventory_positions": 199,
+    "original_requirement_groups": 50,
+    "active_delegated_fg": 6,
+    "inactive_fg": 1,
+    "historical_input_contract_rows": 4,
+    "historical_acceptance_gate_definitions": 19
+  },
+  "input_artifact_hashes": {
+    "SMARTTIDE_B18_FINAL_IMPLEMENTATION_WORK_QUEUE.json": "abb17a96ff4b7b74f3f4f9c5d4997369e5d27113d7335178671fe97c48725ec8",
+    "SMARTTIDE_B18_FINAL_WEAPON_ABILITY_INVENTORY.csv": "5ff649b631fbad09b2ea9f8359014fee3b5f3041c5f8e9a97a0d93ecd2d65942",
+    "SMARTTIDE_B18_FINAL_STATIC_AUDIT.md": "87eb8533092d62b70a8b60d88ce3b92e3f891d6d2d180909eecb4363e6605d6e",
+    "BATCH_RANGED_01_IMPLEMENTATION_UNITS.json": "1e3a4a71e8917c0cad53a4b0a9c434e112bc5e3d725fd5155322fb17ed95e9a6",
+    "BATCH_RANGED_02_IMPLEMENTATION_UNITS.json": "b7af77abe2903334adc5cc22658f45d24148378ee54bae817541a11384b0f7de",
+    "BATCH_RANGED_03_IMPLEMENTATION_UNITS.json": "8cdb4de88b6d7ea4a1ae0e87097a6946dc3179bdc62f8ce774fa61e542d6dcdf",
+    "BATCH_RANGED_04_IMPLEMENTATION_UNITS.json": "0c822bccb1f4fad8ed0de53b0c8a77966c35035206a57f2aef7c14014c73f6f7",
+    "BATCH_FG_01_IMPLEMENTATION_UNITS.json": "340f4db1224efadb4862ad91b6737981f097774223cbe0a7ad44bb63a1e04945"
+  },
+  "archive_member_source_bytes_verified": 75,
+  "archive_member_verification": [
+    {
+      "path": "install/mods/PenanceAdvisor/scripts/mods/PenanceAdvisor/modules/applicability.lua",
+      "archive_member": "SmartTide-smartfamily-143-b18/install/mods/PenanceAdvisor/scripts/mods/PenanceAdvisor/modules/applicability.lua",
+      "sha256": "40c3449bc7bb581086bd601cc8f52ed37737e2366532e77dac1473613f661090",
+      "matches_archive_bytes": true
+    },
+    {
+      "path": "install/mods/PenanceAdvisor/scripts/mods/PenanceAdvisor/modules/smart_auto_penance.lua",
+      "archive_member": "SmartTide-smartfamily-143-b18/install/mods/PenanceAdvisor/scripts/mods/PenanceAdvisor/modules/smart_auto_penance.lua",
+      "sha256": "18f5c9c3d1e07e0dcc2ae3826092ab6ca28f9ca5ea6786f8ec5afdb2d5eb7ef7",
+      "matches_archive_bytes": true
+    },
+    {
+      "path": "install/mods/PenanceAdvisor/scripts/mods/PenanceAdvisor/modules/smart_build_optimizer.lua",
+      "archive_member": "SmartTide-smartfamily-143-b18/install/mods/PenanceAdvisor/scripts/mods/PenanceAdvisor/modules/smart_build_optimizer.lua",
+      "sha256": "d968919cecb90daf5755e7358cc2f1a2157377cc03e87f0da8f453a8db626b30",
+      "matches_archive_bytes": true
+    },
+    {
+      "path": "install/mods/SmartAbilities/scripts/mods/SmartAbilities/SmartAbilitiesActionCoordinator.lua",
+      "archive_member": "SmartTide-smartfamily-143-b18/install/mods/SmartAbilities/scripts/mods/SmartAbilities/SmartAbilitiesActionCoordinator.lua",
+      "sha256": "5ed4c9e5dec238d19b7c449006ff3987609f897a3fa592364be2ce4e29411517",
+      "matches_archive_bytes": true
+    },
+    {
+      "path": "install/mods/SmartAbilities/scripts/mods/SmartAbilities/SmartAbilitiesAoE.lua",
+      "archive_member": "SmartTide-smartfamily-143-b18/install/mods/SmartAbilities/scripts/mods/SmartAbilities/SmartAbilitiesAoE.lua",
+      "sha256": "54dfed19c8522f665f32318287fb7c17657d53b22e8484ced376db1f061db8bc",
+      "matches_archive_bytes": true
+    },
+    {
+      "path": "install/mods/SmartAbilities/scripts/mods/SmartAbilities/SmartAbilitiesEffect.lua",
+      "archive_member": "SmartTide-smartfamily-143-b18/install/mods/SmartAbilities/scripts/mods/SmartAbilities/SmartAbilitiesEffect.lua",
+      "sha256": "78d52036456a2c7dc7b12179e6d9c1ddbff75d863f89511e46d9f63aa9f8c877",
+      "matches_archive_bytes": true
+    },
+    {
+      "path": "install/mods/SmartAbilities/scripts/mods/SmartAbilities/SmartAbilitiesInputRuntime.lua",
+      "archive_member": "SmartTide-smartfamily-143-b18/install/mods/SmartAbilities/scripts/mods/SmartAbilities/SmartAbilitiesInputRuntime.lua",
+      "sha256": "3a882031e58bd686031c09ce10437334d78a98e9a1cfd6068e89ad426052ba56",
+      "matches_archive_bytes": true
+    },
+    {
+      "path": "install/mods/SmartAbilities/scripts/mods/SmartAbilities/SmartAbilitiesPenanceBallistics.lua",
+      "archive_member": "SmartTide-smartfamily-143-b18/install/mods/SmartAbilities/scripts/mods/SmartAbilities/SmartAbilitiesPenanceBallistics.lua",
+      "sha256": "02e0956210bdc3c638b584a477b84b7da13974cef1840470d32341e13a5b62a1",
+      "matches_archive_bytes": true
+    },
+    {
+      "path": "install/mods/SmartAbilities/scripts/mods/SmartAbilities/SmartAbilitiesPolicy.lua",
+      "archive_member": "SmartTide-smartfamily-143-b18/install/mods/SmartAbilities/scripts/mods/SmartAbilities/SmartAbilitiesPolicy.lua",
+      "sha256": "a9cb61bf5adf3101edbe489b4f91af518cfc051d392ea00be1cd6b7213f88b61",
+      "matches_archive_bytes": true
+    },
+    {
+      "path": "install/mods/SmartAbilities/scripts/mods/SmartAbilities/SmartAbilitiesResource.lua",
+      "archive_member": "SmartTide-smartfamily-143-b18/install/mods/SmartAbilities/scripts/mods/SmartAbilities/SmartAbilitiesResource.lua",
+      "sha256": "8912299c153efbe517b19f125c6cf12da3812aca86f6cd779428d5d519b3688a",
+      "matches_archive_bytes": true
+    },
+    {
+      "path": "install/mods/SmartCombatCore/scripts/mods/SmartCombatCore/SmartCombatInputAndLifecycle_02.lua",
+      "archive_member": "SmartTide-smartfamily-143-b18/install/mods/SmartCombatCore/scripts/mods/SmartCombatCore/SmartCombatInputAndLifecycle_02.lua",
+      "sha256": "c3acef350cf1fbb6df39b943f8499209b31e585620a937e13c0ea3b801e06d8d",
+      "matches_archive_bytes": true
+    },
+    {
+      "path": "install/mods/SmartCombatCore/scripts/mods/SmartCombatCore/SmartCombatPerformanceBudget.lua",
+      "archive_member": "SmartTide-smartfamily-143-b18/install/mods/SmartCombatCore/scripts/mods/SmartCombatCore/SmartCombatPerformanceBudget.lua",
+      "sha256": "1fc26803815eb840113bfbf125bd78044b309e800dca0743c82ee96c1a916fc4",
+      "matches_archive_bytes": true
+    },
+    {
+      "path": "native_source/Darktide-Source-Code-1.13.4/scripts/extension_systems/ability/player_unit_ability_extension.lua",
+      "archive_member": "SmartTide-smartfamily-143-b18/native_source/Darktide-Source-Code-1.13.4/scripts/extension_systems/ability/player_unit_ability_extension.lua",
+      "sha256": "b8e6b79cab0165579754770781167ff8cf360965e2aabc12e6447bfca14fb7ff",
+      "matches_archive_bytes": true
+    },
+    {
+      "path": "native_source/Darktide-Source-Code-1.13.4/scripts/extension_systems/liquid_area/liquid_area_extension.lua",
+      "archive_member": "SmartTide-smartfamily-143-b18/native_source/Darktide-Source-Code-1.13.4/scripts/extension_systems/liquid_area/liquid_area_extension.lua",
+      "sha256": "beeeb32b08b23250808ae1f90ead92e32893d3722c1a5495a4eb6ffa7905210a",
+      "matches_archive_bytes": true
+    },
+    {
+      "path": "native_source/Darktide-Source-Code-1.13.4/scripts/extension_systems/projectile_damage/projectile_damage_extension.lua",
+      "archive_member": "SmartTide-smartfamily-143-b18/native_source/Darktide-Source-Code-1.13.4/scripts/extension_systems/projectile_damage/projectile_damage_extension.lua",
+      "sha256": "8a167808e125a3d40a4c4e23aae678be8e642126308ea6794e3eb7a4323094e5",
+      "matches_archive_bytes": true
+    },
+    {
+      "path": "native_source/Darktide-Source-Code-1.13.4/scripts/extension_systems/proximity/side_relation_gameplay_logic/proximity_shock_mine.lua",
+      "archive_member": "SmartTide-smartfamily-143-b18/native_source/Darktide-Source-Code-1.13.4/scripts/extension_systems/proximity/side_relation_gameplay_logic/proximity_shock_mine.lua",
+      "sha256": "26bdc34c7421f5921c880ada97aeb8872afa071028e91051a600ec29acc1d82f",
+      "matches_archive_bytes": true
+    },
+    {
+      "path": "native_source/Darktide-Source-Code-1.13.4/scripts/extension_systems/smoke_fog/smoke_fog_extension.lua",
+      "archive_member": "SmartTide-smartfamily-143-b18/native_source/Darktide-Source-Code-1.13.4/scripts/extension_systems/smoke_fog/smoke_fog_extension.lua",
+      "sha256": "b0ddab5a3d009e754f437d35d59c18b6f3240f7a9d4d147fbda6755b333dd4a2",
+      "matches_archive_bytes": true
+    },
+    {
+      "path": "native_source/Darktide-Source-Code-1.13.4/scripts/extension_systems/weapon/actions/action_aim_projectile.lua",
+      "archive_member": "SmartTide-smartfamily-143-b18/native_source/Darktide-Source-Code-1.13.4/scripts/extension_systems/weapon/actions/action_aim_projectile.lua",
+      "sha256": "ec9f6a1e46f44b69404500fc346a0ee3baa793430d819cbf8fb29628b5f51d60",
+      "matches_archive_bytes": true
+    },
+    {
+      "path": "native_source/Darktide-Source-Code-1.13.4/scripts/extension_systems/weapon/actions/action_throw_grenade.lua",
+      "archive_member": "SmartTide-smartfamily-143-b18/native_source/Darktide-Source-Code-1.13.4/scripts/extension_systems/weapon/actions/action_throw_grenade.lua",
+      "sha256": "1680c8325017f22c404b7bfddcd6a008e26a7464d36c88ea43c7d66b39d5f266",
+      "matches_archive_bytes": true
+    },
+    {
+      "path": "native_source/Darktide-Source-Code-1.13.4/scripts/extension_systems/weapon/actions/action_weapon_base.lua",
+      "archive_member": "SmartTide-smartfamily-143-b18/native_source/Darktide-Source-Code-1.13.4/scripts/extension_systems/weapon/actions/action_weapon_base.lua",
+      "sha256": "5c4ed203e3d1a910d1fb1eef629211e68ec3464c71d7e368aab7b5c180efa85d",
+      "matches_archive_bytes": true
+    },
+    {
+      "path": "native_source/Darktide-Source-Code-1.13.4/scripts/extension_systems/weapon/actions/utilities/action_utility.lua",
+      "archive_member": "SmartTide-smartfamily-143-b18/native_source/Darktide-Source-Code-1.13.4/scripts/extension_systems/weapon/actions/utilities/action_utility.lua",
+      "sha256": "d4275a73cbc66937f58a7f96fb0e75fa0c4150b49b8f7cee8e02526e871a54c3",
+      "matches_archive_bytes": true
+    },
+    {
+      "path": "native_source/Darktide-Source-Code-1.13.4/scripts/managers/achievements/achievement_definitions.lua",
+      "archive_member": "SmartTide-smartfamily-143-b18/native_source/Darktide-Source-Code-1.13.4/scripts/managers/achievements/achievement_definitions.lua",
+      "sha256": "e597c9fc3f143a6182c04d9ec2c07bc987ac53deb638f42140570662a278cdfe",
+      "matches_archive_bytes": true
+    },
+    {
+      "path": "native_source/Darktide-Source-Code-1.13.4/scripts/managers/stats/stat_definitions.lua",
+      "archive_member": "SmartTide-smartfamily-143-b18/native_source/Darktide-Source-Code-1.13.4/scripts/managers/stats/stat_definitions.lua",
+      "sha256": "ad839224bf8b7c946f6647a9a2d0927e39daf388ced8ea9f0601c70205d1b50b",
+      "matches_archive_bytes": true
+    },
+    {
+      "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/ability/archetype_talents/talents/adamant_talents.lua",
+      "archive_member": "SmartTide-smartfamily-143-b18/native_source/Darktide-Source-Code-1.13.4/scripts/settings/ability/archetype_talents/talents/adamant_talents.lua",
+      "sha256": "31c014d2ab60956b0c830b144a823be81b377f7c000d1f9efe3c101a592efc55",
+      "matches_archive_bytes": true
+    },
+    {
+      "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/ability/archetype_talents/talents/broker_talents.lua",
+      "archive_member": "SmartTide-smartfamily-143-b18/native_source/Darktide-Source-Code-1.13.4/scripts/settings/ability/archetype_talents/talents/broker_talents.lua",
+      "sha256": "984fa9c5dbcf47626fa3b35f776005ede4cd47486f57d5f5b435861b41909b38",
+      "matches_archive_bytes": true
+    },
+    {
+      "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/ability/archetype_talents/talents/cryptic_talents.lua",
+      "archive_member": "SmartTide-smartfamily-143-b18/native_source/Darktide-Source-Code-1.13.4/scripts/settings/ability/archetype_talents/talents/cryptic_talents.lua",
+      "sha256": "ab6f14ac95f75237d4cccf6dfd1ff0ee5b99dac73567202a09a81972a4338be8",
+      "matches_archive_bytes": true
+    },
+    {
+      "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/ability/archetype_talents/talents/ogryn_talents.lua",
+      "archive_member": "SmartTide-smartfamily-143-b18/native_source/Darktide-Source-Code-1.13.4/scripts/settings/ability/archetype_talents/talents/ogryn_talents.lua",
+      "sha256": "55d14253a43538c42dd18e8b91a34128018ed65c33e3a47de2a9586b7b387415",
+      "matches_archive_bytes": true
+    },
+    {
+      "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/ability/player_abilities/abilities/adamant_abilities.lua",
+      "archive_member": "SmartTide-smartfamily-143-b18/native_source/Darktide-Source-Code-1.13.4/scripts/settings/ability/player_abilities/abilities/adamant_abilities.lua",
+      "sha256": "15963eab95d75edf83db5e4e1107a95f273f6d7cbac7db5c8ce463a49fc1b6cb",
+      "matches_archive_bytes": true
+    },
+    {
+      "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/ability/player_abilities/abilities/broker_abilities.lua",
+      "archive_member": "SmartTide-smartfamily-143-b18/native_source/Darktide-Source-Code-1.13.4/scripts/settings/ability/player_abilities/abilities/broker_abilities.lua",
+      "sha256": "c8141bd2ab9ee7589e48d5118d5993f2c5845a732477e1236e633fab0a0204af",
+      "matches_archive_bytes": true
+    },
+    {
+      "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/ability/player_abilities/abilities/cryptic_abilities.lua",
+      "archive_member": "SmartTide-smartfamily-143-b18/native_source/Darktide-Source-Code-1.13.4/scripts/settings/ability/player_abilities/abilities/cryptic_abilities.lua",
+      "sha256": "2b51e2ddc3ac59765ac4644387bf91c90d08fe176e09e1a2674dcba9065033c4",
+      "matches_archive_bytes": true
+    },
+    {
+      "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/ability/player_abilities/abilities/ogryn_abilities.lua",
+      "archive_member": "SmartTide-smartfamily-143-b18/native_source/Darktide-Source-Code-1.13.4/scripts/settings/ability/player_abilities/abilities/ogryn_abilities.lua",
+      "sha256": "fc228bbd2f5b800d051e5f315c3af3122c7d1cd9b1b75d85dea3c072d87845cc",
+      "matches_archive_bytes": true
+    },
+    {
+      "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/ability/player_abilities/abilities/veteran_abilities.lua",
+      "archive_member": "SmartTide-smartfamily-143-b18/native_source/Darktide-Source-Code-1.13.4/scripts/settings/ability/player_abilities/abilities/veteran_abilities.lua",
+      "sha256": "d03f2e226d982cf3d94829a3529fca96a2383b07ee0551eaaf0a5bc8f140aa94",
+      "matches_archive_bytes": true
+    },
+    {
+      "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/ability/player_abilities/abilities/zealot_abilities.lua",
+      "archive_member": "SmartTide-smartfamily-143-b18/native_source/Darktide-Source-Code-1.13.4/scripts/settings/ability/player_abilities/abilities/zealot_abilities.lua",
+      "sha256": "ef5e95ca1435c89850188b856f4457c347cfd222ceb829a733aebdda1da6a6b8",
+      "matches_archive_bytes": true
+    },
+    {
+      "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/ability/player_abilities/player_abilities.lua",
+      "archive_member": "SmartTide-smartfamily-143-b18/native_source/Darktide-Source-Code-1.13.4/scripts/settings/ability/player_abilities/player_abilities.lua",
+      "sha256": "4e29f25ea10aa83b5c6e0c5dd2cc05a46769478276d144f1a5c80a9d7c1d20e4",
+      "matches_archive_bytes": true
+    },
+    {
+      "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/buff/archetype_buff_templates/adamant_buff_templates.lua",
+      "archive_member": "SmartTide-smartfamily-143-b18/native_source/Darktide-Source-Code-1.13.4/scripts/settings/buff/archetype_buff_templates/adamant_buff_templates.lua",
+      "sha256": "60125e9440e62aa88994ef1e051160bd9a7b1b7269ed9620bea564113c346782",
+      "matches_archive_bytes": true
+    },
+    {
+      "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/buff/archetype_buff_templates/cryptic_buff_templates.lua",
+      "archive_member": "SmartTide-smartfamily-143-b18/native_source/Darktide-Source-Code-1.13.4/scripts/settings/buff/archetype_buff_templates/cryptic_buff_templates.lua",
+      "sha256": "a2d7a4c6b2d4761f5b7b245f4bf104db6d2cbc816a0cb5d49149aa162041431c",
+      "matches_archive_bytes": true
+    },
+    {
+      "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/buff/archetype_buff_templates/ogryn_buff_templates.lua",
+      "archive_member": "SmartTide-smartfamily-143-b18/native_source/Darktide-Source-Code-1.13.4/scripts/settings/buff/archetype_buff_templates/ogryn_buff_templates.lua",
+      "sha256": "1bae197e4b5e56bd69f02a9f4bd5d261363597ae3f595d4628360100d95a1529",
+      "matches_archive_bytes": true
+    },
+    {
+      "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/buff/archetype_buff_templates/veteran_buff_templates.lua",
+      "archive_member": "SmartTide-smartfamily-143-b18/native_source/Darktide-Source-Code-1.13.4/scripts/settings/buff/archetype_buff_templates/veteran_buff_templates.lua",
+      "sha256": "09fddc8a751e4aaeeb48d67162c9cbda5db7b5d1e5c5389cbf72593147c4ed25",
+      "matches_archive_bytes": true
+    },
+    {
+      "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/buff/archetype_buff_templates/zealot_buff_templates.lua",
+      "archive_member": "SmartTide-smartfamily-143-b18/native_source/Darktide-Source-Code-1.13.4/scripts/settings/buff/archetype_buff_templates/zealot_buff_templates.lua",
+      "sha256": "4e856b8ae7d3121fe53ba96de3b9d72b1ab64118e7dd646df0ba9e1cc5b12f61",
+      "matches_archive_bytes": true
+    },
+    {
+      "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/buff/weapon_buff_templates.lua",
+      "archive_member": "SmartTide-smartfamily-143-b18/native_source/Darktide-Source-Code-1.13.4/scripts/settings/buff/weapon_buff_templates.lua",
+      "sha256": "deea6baa9c848def306ebe5ba96a523f3bb2e9cdb7f2fa432a7f8964a059ac0c",
+      "matches_archive_bytes": true
+    },
+    {
+      "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/damage/explosion_templates/player_grenade_explosion_templates.lua",
+      "archive_member": "SmartTide-smartfamily-143-b18/native_source/Darktide-Source-Code-1.13.4/scripts/settings/damage/explosion_templates/player_grenade_explosion_templates.lua",
+      "sha256": "c06303de15741c0c2b6bc3cd68e624895790194c7ba0b06124f03addee6907d6",
+      "matches_archive_bytes": true
+    },
+    {
+      "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/base_template_settings.lua",
+      "archive_member": "SmartTide-smartfamily-143-b18/native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/base_template_settings.lua",
+      "sha256": "971db808135ac83fd81e36f5c7f91dd4f04215404343b40b1dd0ab05d8caf89f",
+      "matches_archive_bytes": true
+    },
+    {
+      "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/grenades/adamant_grenade.lua",
+      "archive_member": "SmartTide-smartfamily-143-b18/native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/grenades/adamant_grenade.lua",
+      "sha256": "ace4729483b00af07790ec36c7b6ae2d1b555fd6e806ebed4e26fad736c0e99e",
+      "matches_archive_bytes": true
+    },
+    {
+      "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/grenades/arc_grenade.lua",
+      "archive_member": "SmartTide-smartfamily-143-b18/native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/grenades/arc_grenade.lua",
+      "sha256": "1e646200638df31c3604d8c326a275c75798331b51608d3f579cc767705cf553",
+      "matches_archive_bytes": true
+    },
+    {
+      "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/grenades/fire_grenade.lua",
+      "archive_member": "SmartTide-smartfamily-143-b18/native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/grenades/fire_grenade.lua",
+      "sha256": "60ebbea9a6cb97e82edd7ac886b5a257f5e239c33a1e9c5b525ce065ba41decb",
+      "matches_archive_bytes": true
+    },
+    {
+      "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/grenades/frag_grenade.lua",
+      "archive_member": "SmartTide-smartfamily-143-b18/native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/grenades/frag_grenade.lua",
+      "sha256": "ffb1d9ac3ee988a6cdcdcf4bcab86d4b1838e43b57d87220adf1fa137aaf3ced",
+      "matches_archive_bytes": true
+    },
+    {
+      "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/grenades/krak_grenade.lua",
+      "archive_member": "SmartTide-smartfamily-143-b18/native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/grenades/krak_grenade.lua",
+      "sha256": "9fd5e672ac8a6d8d722e8e00921662812c821d3da7b7335733627368859a8531",
+      "matches_archive_bytes": true
+    },
+    {
+      "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/grenades/ogryn_grenade_box.lua",
+      "archive_member": "SmartTide-smartfamily-143-b18/native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/grenades/ogryn_grenade_box.lua",
+      "sha256": "3eda9aaac9f3d9641da0e5470e841f1efc3fb1aaf4b8d944ccaa53332466fb56",
+      "matches_archive_bytes": true
+    },
+    {
+      "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/grenades/ogryn_grenade_box_cluster.lua",
+      "archive_member": "SmartTide-smartfamily-143-b18/native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/grenades/ogryn_grenade_box_cluster.lua",
+      "sha256": "d74abbe381b4a4a3dec4ee8ba6a2ce47cadb5454ba3f3bba15fdd3679f86daaf",
+      "matches_archive_bytes": true
+    },
+    {
+      "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/grenades/ogryn_grenade_frag.lua",
+      "archive_member": "SmartTide-smartfamily-143-b18/native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/grenades/ogryn_grenade_frag.lua",
+      "sha256": "25584403fada9540ce050ba41fb921e11ef167f4fcd2ec31b334de3d98b6b299",
+      "matches_archive_bytes": true
+    },
+    {
+      "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/grenades/ogryn_grenade_friend_rock.lua",
+      "archive_member": "SmartTide-smartfamily-143-b18/native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/grenades/ogryn_grenade_friend_rock.lua",
+      "sha256": "7da74bc08e4f13b1725e50e8d2fe11816456cf1e018b67827664a6f64dbeed16",
+      "matches_archive_bytes": true
+    },
+    {
+      "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/grenades/shock_grenade.lua",
+      "archive_member": "SmartTide-smartfamily-143-b18/native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/grenades/shock_grenade.lua",
+      "sha256": "bf0c845ce2d9f26ee77dd650f1d7c2dd4b38b2f074ccfa92dff9f881d58f0fab",
+      "matches_archive_bytes": true
+    },
+    {
+      "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/grenades/shock_mine.lua",
+      "archive_member": "SmartTide-smartfamily-143-b18/native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/grenades/shock_mine.lua",
+      "sha256": "419010ecf4d1f41fad32e9ebd24e9181820f46b19260836e06de16ec0e72bd3e",
+      "matches_archive_bytes": true
+    },
+    {
+      "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/grenades/smoke_grenade.lua",
+      "archive_member": "SmartTide-smartfamily-143-b18/native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/grenades/smoke_grenade.lua",
+      "sha256": "29b335b27a8589ccff51eb1da67b68c97c58fc062ead8a602dec929bb4dbc0ef",
+      "matches_archive_bytes": true
+    },
+    {
+      "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/grenades/tox_grenade.lua",
+      "archive_member": "SmartTide-smartfamily-143-b18/native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/grenades/tox_grenade.lua",
+      "sha256": "28678e88e6ef868a7f4a94fadd19a027937bf986c0034a7be86d65f63480962f",
+      "matches_archive_bytes": true
+    },
+    {
+      "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/weapon_template_generators/grenade_handleless_weapon_template_generator.lua",
+      "archive_member": "SmartTide-smartfamily-143-b18/native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/weapon_template_generators/grenade_handleless_weapon_template_generator.lua",
+      "sha256": "fa9f873a9079edb2d0558d0be3fa0e4e6a6a3b840551b04fe568c784ddd635bc",
+      "matches_archive_bytes": true
+    },
+    {
+      "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/weapon_template_generators/grenade_weapon_template_generator.lua",
+      "archive_member": "SmartTide-smartfamily-143-b18/native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/weapon_template_generators/grenade_weapon_template_generator.lua",
+      "sha256": "6d3a3b4ce5d4cf417d183dfcf72c7272ae102c87d476c2b8c05982136cc8e38d",
+      "matches_archive_bytes": true
+    },
+    {
+      "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/weapon_template_generators/mine_weapon_template_generator.lua",
+      "archive_member": "SmartTide-smartfamily-143-b18/native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/weapon_template_generators/mine_weapon_template_generator.lua",
+      "sha256": "475882bbfbabe2b8d69b87af8682d49a533c76bafdea56b31399e133ff985d39",
+      "matches_archive_bytes": true
+    },
+    {
+      "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/weapon_templates.lua",
+      "archive_member": "SmartTide-smartfamily-143-b18/native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/weapon_templates.lua",
+      "sha256": "5694a180ae752a777368cbed441a1dd76fc457a4bfbe8cc1c0e3a760d08f0feb",
+      "matches_archive_bytes": true
+    },
+    {
+      "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/fx/effect_templates/arc_chain_lightning_source/arc_grenade_chain_lightning_source.lua",
+      "archive_member": "SmartTide-smartfamily-143-b18/native_source/Darktide-Source-Code-1.13.4/scripts/settings/fx/effect_templates/arc_chain_lightning_source/arc_grenade_chain_lightning_source.lua",
+      "sha256": "09549223759a5c758da5ce700b86840042849808e9cacb4367d041954efde69b",
+      "matches_archive_bytes": true
+    },
+    {
+      "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/liquid_area/liquid_area_templates/player_liquid_area_templates.lua",
+      "archive_member": "SmartTide-smartfamily-143-b18/native_source/Darktide-Source-Code-1.13.4/scripts/settings/liquid_area/liquid_area_templates/player_liquid_area_templates.lua",
+      "sha256": "56803d86814b9d0acabe27c34eed315bda1c07fcf55affa572ed731b6bc7f0b7",
+      "matches_archive_bytes": true
+    },
+    {
+      "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/projectile/player_projectile_templates.lua",
+      "archive_member": "SmartTide-smartfamily-143-b18/native_source/Darktide-Source-Code-1.13.4/scripts/settings/projectile/player_projectile_templates.lua",
+      "sha256": "b79be7cae9786c4abc986da835519b7ddd6e3b3ba717725c73e9b0f525b75f7b",
+      "matches_archive_bytes": true
+    },
+    {
+      "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/talent/talent_settings_adamant.lua",
+      "archive_member": "SmartTide-smartfamily-143-b18/native_source/Darktide-Source-Code-1.13.4/scripts/settings/talent/talent_settings_adamant.lua",
+      "sha256": "64c3ee944eb151f794f991dadf2ba1ba55d8d4675bde6d616d475ae602420611",
+      "matches_archive_bytes": true
+    },
+    {
+      "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/talent/talent_settings_broker.lua",
+      "archive_member": "SmartTide-smartfamily-143-b18/native_source/Darktide-Source-Code-1.13.4/scripts/settings/talent/talent_settings_broker.lua",
+      "sha256": "851f6f9a3161d22a18044825133e084829c969c0b423565798b34ad0d5fb99a6",
+      "matches_archive_bytes": true
+    },
+    {
+      "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/talent/talent_settings_cryptic.lua",
+      "archive_member": "SmartTide-smartfamily-143-b18/native_source/Darktide-Source-Code-1.13.4/scripts/settings/talent/talent_settings_cryptic.lua",
+      "sha256": "231fce8f6e310b55b0961f2d94738a9be931e25f79b184a85099867b74ab460b",
+      "matches_archive_bytes": true
+    },
+    {
+      "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/talent/talent_settings_veteran.lua",
+      "archive_member": "SmartTide-smartfamily-143-b18/native_source/Darktide-Source-Code-1.13.4/scripts/settings/talent/talent_settings_veteran.lua",
+      "sha256": "689ea3f1e6f90a3fbc44aaf848c316efea96648ea57bc9a9a2bf9d7d742a7568",
+      "matches_archive_bytes": true
+    },
+    {
+      "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/talent/talent_settings_zealot.lua",
+      "archive_member": "SmartTide-smartfamily-143-b18/native_source/Darktide-Source-Code-1.13.4/scripts/settings/talent/talent_settings_zealot.lua",
+      "sha256": "69927aece161d9804c5fd27a1ecc370663fca71f5f6357fd8c38ca0dbd8599ee",
+      "matches_archive_bytes": true
+    },
+    {
+      "path": "native_source/Darktide-Source-Code-1.13.4/scripts/utilities/action/action_handler.lua",
+      "archive_member": "SmartTide-smartfamily-143-b18/native_source/Darktide-Source-Code-1.13.4/scripts/utilities/action/action_handler.lua",
+      "sha256": "8ecb2ff88c784e4988f08b5a85bfb9b818b5b1dd92cf64b0a0c869340f033813",
+      "matches_archive_bytes": true
+    },
+    {
+      "path": "validation/FG_LIFECYCLE_143.csv",
+      "archive_member": "SmartTide-smartfamily-143-b18/validation/FG_LIFECYCLE_143.csv",
+      "sha256": "dbb0c85fb46c71125cb9e89e9daf7041d0b2da1bc29bbacb28f57629400b6a53",
+      "matches_archive_bytes": true
+    },
+    {
+      "path": "validation/current_acceptance18.py",
+      "archive_member": "SmartTide-smartfamily-143-b18/validation/current_acceptance18.py",
+      "sha256": "580f3822dd382a4a2b2bf1e4893853e558118402b7943bdfd673571c781ed191",
+      "matches_archive_bytes": true
+    },
+    {
+      "path": "validation/evidence_b18/EXTRA_INVENTORY_143.json",
+      "archive_member": "SmartTide-smartfamily-143-b18/validation/evidence_b18/EXTRA_INVENTORY_143.json",
+      "sha256": "efebe5318389a96beb4acbb1d741e313a6e6453fe4ba8d1de133206a1e1c1906",
+      "matches_archive_bytes": true
+    },
+    {
+      "path": "validation/evidence_b18/PENDING_SCOPE_143.json",
+      "archive_member": "SmartTide-smartfamily-143-b18/validation/evidence_b18/PENDING_SCOPE_143.json",
+      "sha256": "f17fdbc6bd252b1ce5bf100d9dba334829e15e6a34b111e7b07cd5a4ebc6a941",
+      "matches_archive_bytes": true
+    },
+    {
+      "path": "validation/harness/B16_EXPECTED_CASES_143.json",
+      "archive_member": "SmartTide-smartfamily-143-b18/validation/harness/B16_EXPECTED_CASES_143.json",
+      "sha256": "615a82f9d61b45ecf5797e1a1cd52b9f185aa9223fce33c9f169a43f674f5f4c",
+      "matches_archive_bytes": true
+    },
+    {
+      "path": "validation/harness/direct.py",
+      "archive_member": "SmartTide-smartfamily-143-b18/validation/harness/direct.py",
+      "sha256": "5d1ac16612ee213d7ccfe783d5e441c34471bcf21e309edcef2524faed64d979",
+      "matches_archive_bytes": true
+    },
+    {
+      "path": "validation/harness/test_fg16.lua",
+      "archive_member": "SmartTide-smartfamily-143-b18/validation/harness/test_fg16.lua",
+      "sha256": "6fda874645aeba0d5c9ce8c162b45fd09af2898c3363454ca2aedf0087b5c812",
+      "matches_archive_bytes": true
+    }
+  ],
+  "audit_limitations": [
+    "Static source inspection of supplied 0412-02 only; no candidate execution, LuaJIT, tests, performance or live native results. Canonical production hash inherited from FINAL queue, not recomputed. Source-file provenance verifies exact cited bytes, not Git ancestry.",
+    "Exact native server outcome, actual talent/buff at runtime, external native stat/live observations, current compiled LuaJIT and measured performance remain external evidence. Scope closure refers to assigned source omissions and known source contracts, not actual runtime behavior.",
+    "Krak native direct-unlock eligibility corrected in guidance; current automated no-impact solver remains conservatively excluded because native 3s plus lag horizon exceeds current proven bound. No claim of actual airburst or geometry success.",
+    "FG_01 delegated cryptic_servo_skull_order remains SOURCE_INVESTIGATION_INCOMPLETE; this batch does not reopen it or other historical routes. F02-ASSAIL and FG01-only new units unchanged. No production modification or new standalone unit."
+  ],
+  "combined_fg01_fg02_accounting": {
+    "historical_identities_assigned": 28,
+    "delegated_identities_assigned": 1,
+    "total_assigned": 29,
+    "resolved_source_investigation": 28,
+    "unresolved_source_investigation": 1,
+    "unresolved_identity": "cryptic_servo_skull_order",
+    "historical_full_route_registrations_missing": 28,
+    "runtime_pass": 0
+  },
+  "merge_rule": "Apply these 14 deltas only by original exact identity. Retain all other records, requirements, denominators, prior units and earlier extensions. Never reset source to 0412-02 or replace historical evidence. No validation authorized.",
+  "work_units": [],
+  "existing_unit_extensions": [
+    {
+      "unit_id": "C01-HOLD",
+      "title": "FG_02 exact throwable cancellation ownership",
+      "operation": "EXTEND",
+      "priority": "P0",
+      "priority_note": "Parent priority unchanged; additive FG_02 scope only. F01 economy is now concrete production guidance rather than a review-only parent finding.",
+      "change_class": "production",
+      "parent_change_class": "production",
+      "original_requirement_ids": [
+        21,
+        22,
+        23,
+        24,
+        27,
+        44,
+        45
+      ],
+      "assigned_identities": [
+        "arc_grenade",
+        "adamant_grenade",
+        "adamant_grenade_improved",
+        "adamant_shock_mine",
+        "veteran_frag_grenade",
+        "veteran_smoke_grenade",
+        "veteran_krak_grenade",
+        "zealot_shock_grenade",
+        "zealot_fire_grenade",
+        "ogryn_grenade_box",
+        "ogryn_grenade_box_cluster",
+        "ogryn_grenade_frag",
+        "ogryn_grenade_friend_rock",
+        "broker_tox_grenade"
+      ],
+      "prior_extensions": [
+        {
+          "file": "BATCH_RANGED_01_IMPLEMENTATION_UNITS.json",
+          "unit_id": "C01-HOLD",
+          "operation": "EXTEND_EXISTING_UNIT",
+          "priority": "P0",
+          "sha256": "1e3a4a71e8917c0cad53a4b0a9c434e112bc5e3d725fd5155322fb17ed95e9a6"
+        },
+        {
+          "file": "BATCH_RANGED_02_IMPLEMENTATION_UNITS.json",
+          "unit_id": "C01-HOLD",
+          "operation": "EXTEND_EXISTING",
+          "priority": "P0",
+          "sha256": "b7af77abe2903334adc5cc22658f45d24148378ee54bae817541a11384b0f7de"
+        },
+        {
+          "file": "BATCH_RANGED_03_IMPLEMENTATION_UNITS.json",
+          "unit_id": "C01-HOLD",
+          "operation": "EXTEND_EXISTING",
+          "priority": "P0",
+          "sha256": "8cdb4de88b6d7ea4a1ae0e87097a6946dc3179bdc62f8ce774fa61e542d6dcdf"
+        },
+        {
+          "file": "BATCH_RANGED_04_IMPLEMENTATION_UNITS.json",
+          "unit_id": "C01-HOLD",
+          "operation": "EXTEND_EXISTING_UNIT",
+          "priority": "P0",
+          "sha256": "0c822bccb1f4fad8ed0de53b0c8a77966c35035206a57f2aef7c14014c73f6f7"
+        },
+        {
+          "file": "BATCH_FG_01_IMPLEMENTATION_UNITS.json",
+          "unit_id": "C01-HOLD",
+          "operation": "EXTEND",
+          "priority": "P0",
+          "sha256": "340f4db1224efadb4862ad91b6737981f097774223cbe0a7ad44bb63a1e04945"
+        }
+      ],
+      "latest_source_precheck": "Read actual latest committed, pushed and uncommitted B18 source and these exact parent functions; retain newer equivalent corrections. No reset to 0412-02.",
+      "defect": "grenade_cancel25 retains exact native overhand HOLD and requests block_cancel in permitted paths, including physical previous/quick wield and a narrow dodge handoff. Its new-pending guard rejects many manual/defense/epoch-change cases while Policy.step done clears owned hold flags. A still-live exact overhand aim can interpret false HOLD as legal release rather than cancellation. Existing pending generation comparison (3507-3510) is limited to shields or physical cancel: an ordinary synthetic cancel can continue against same-named replacement aim. InputRuntime release exactness bypass for manual_wielded must not borrow a physical generation without an explicit valid adoption. Preserve existing physical control, do not keep an old HOLD into a new native owner; underhand false RMB is stop, not the LMB release edge.",
+      "production_or_acceptance_files": [
+        {
+          "path": "install/mods/SmartAbilities/scripts/mods/SmartAbilities/SmartAbilitiesActionCoordinator.lua",
+          "lines": "3431-3582",
+          "function_or_definition": "grenade_cancel25"
+        },
+        {
+          "path": "install/mods/SmartAbilities/scripts/mods/SmartAbilities/SmartAbilitiesPolicy.lua",
+          "lines": "2284-2368",
+          "function_or_definition": "step / done"
+        },
+        {
+          "path": "install/mods/SmartAbilities/scripts/mods/SmartAbilities/SmartAbilitiesInputRuntime.lua",
+          "lines": "62-141,230-270",
+          "function_or_definition": "bind native release/cancel"
+        },
+        {
+          "path": "install/mods/SmartAbilities/scripts/mods/SmartAbilities/SmartAbilitiesActionCoordinator.lua",
+          "lines": "3767-3777,3839-3842,4316-4384,4696",
+          "function_or_definition": "manual and defense early exits; _sa_parse_input"
+        },
+        {
+          "path": "install/mods/SmartCombatCore/scripts/mods/SmartCombatCore/SmartCombatInputAndLifecycle_02.lua",
+          "lines": "346-350",
+          "function_or_definition": "existing input integration"
+        }
+      ],
+      "native_references": [
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/ability/player_abilities/player_abilities.lua",
+          "lines": "1-34",
+          "function_or_definition": "ability registration / resource normalization"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/weapon_templates.lua",
+          "lines": "377-395",
+          "function_or_definition": "native grenade template registry"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/base_template_settings.lua",
+          "lines": "11-20,110-135,323-377",
+          "function_or_definition": "_can_wield_grenade_slot; generate_unwield_action; generate_action_overrides; generate_wield_chain_actions"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/utilities/action/action_handler.lua",
+          "lines": "214-247,266-316,547-590,697-761,846-909,1004-1048,1105-1135",
+          "function_or_definition": "ActionHandler._finish_action; start_action; stop_action; _validate_action; _validate_chain_action; _update_stop_input; action_input_is_currently_valid"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/extension_systems/weapon/actions/action_throw_grenade.lua",
+          "lines": "30-71,73-164,166-182",
+          "function_or_definition": "start; fixed_update; _spawn_projectile; finish"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/extension_systems/weapon/actions/action_weapon_base.lua",
+          "lines": "81-85",
+          "function_or_definition": "ActionWeaponBase.start consumption condition"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/extension_systems/weapon/actions/action_aim_projectile.lua",
+          "lines": "20-94",
+          "function_or_definition": "ActionAimProjectile.start / fixed_update / finish"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/extension_systems/ability/player_unit_ability_extension.lua",
+          "lines": "912-1084",
+          "function_or_definition": "consume_ability_usage_cost; consume_ability_charge; consume_ability_resource"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/extension_systems/projectile_damage/projectile_damage_extension.lua",
+          "lines": "149-432,433-733,736-806,879-945",
+          "function_or_definition": "fixed_update; post_update; on_impact; _spawn_cluster; _handle_explosion_achivements; _record_impact_concluded_stats"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/extension_systems/weapon/actions/utilities/action_utility.lua",
+          "lines": "52-88",
+          "function_or_definition": "ActionUtility.projectile_template; ability_item"
+        }
+      ],
+      "existing_state": [
+        "tx.throw_mode, tx.throw_release_fixed25, aim action_start_t/context, epoch, existing grenade cancel pending/restore state; physical block/attack and wield inputs"
+      ],
+      "required_changes": [
+        "Capture the exact currently owned native aim generation before advancing intent/epoch or clearing tx; retain only the necessary existing synthetic overhand cancellation hold through same-generation native stop/retirement. Reuse grenade_cancel25, not a separate writer.",
+        "In grenade_cancel25 apply the existing pending generation equality guard to all ordinary throwables too, not only shield/physical cases. Fail closed if exact native owner no longer matches. Distinguish underhand RMB stop from overhand false HOLD release.",
+        "In _sa_parse_input and Policy.step route live owned overhand cancellation before generic done/clearing in defense/manual/UI/physical takeover branches where still valid; deliver actual physical commands unchanged, do not block genuine player release or native interruption. For manual_wielded require explicit current-owner adoption before using automatic release predicate.",
+        "Retire uncommitted request immediately if no matching live owned aim. Cancel pending on actual generation/slot/context replacement; do not extend stale hold or restore wrong previous owner."
+      ],
+      "caller_changes": [
+        "Existing Core integration and coordinator -> InputRuntime; P.step must not unconditionally drop live owned hold before native cancel arbitration."
+      ],
+      "state_transition_invariants": [
+        "One writer; manual priority; no false HOLD release from abort; exact current owner only; never retain hold through invalid world or another generation."
+      ],
+      "expected_behavior": "Cancelled pre-dispatch synthetic throw produces no accidental native emission; legitimate physical release/wield proceeds.",
+      "existing_behavior_to_preserve": [
+        "Current guard/dodge/emergency protections, over/underhand edges and native return path."
+      ],
+      "regression_risks": [
+        "Suppressing a real physical release, carrying hold into replacement aim, accidental extra throw."
+      ],
+      "development_completion_criteria": [
+        "All same-owner and replacement-owner early exits route through exact existing cancellation owner; no new writer; preserve prior shield-pistol and melee contracts."
+      ],
+      "future_independent_acceptance": [
+        "Rejected admission, reload/interact/defense/previous and quick wield, death/disable, replacement same name, underhand stop, physical LMB/RMB/G overlap; raw held input and native terminal must agree."
+      ],
+      "depends_on": [
+        "C02-CONTEXT"
+      ],
+      "merge_rule": "Add these changes to existing parent and all prior batch extensions; do not replace prior contracts or remove dependencies. Use actual existing input/observation/economy owners. No executable validation."
+    },
+    {
+      "unit_id": "F03-SETTLE",
+      "title": "FG_02 throwable dispatch/payment/terminal extension",
+      "operation": "EXTEND",
+      "priority": "P2",
+      "priority_note": "Parent priority unchanged; additive FG_02 scope only. F01 economy is now concrete production guidance rather than a review-only parent finding.",
+      "change_class": "production",
+      "parent_change_class": "production",
+      "original_requirement_ids": [
+        14,
+        19,
+        20,
+        29
+      ],
+      "assigned_identities": [
+        "arc_grenade",
+        "adamant_grenade",
+        "adamant_grenade_improved",
+        "adamant_shock_mine",
+        "veteran_frag_grenade",
+        "veteran_smoke_grenade",
+        "veteran_krak_grenade",
+        "zealot_shock_grenade",
+        "zealot_fire_grenade",
+        "ogryn_grenade_box",
+        "ogryn_grenade_box_cluster",
+        "ogryn_grenade_frag",
+        "ogryn_grenade_friend_rock",
+        "broker_tox_grenade"
+      ],
+      "prior_extensions": [
+        {
+          "file": "BATCH_RANGED_02_IMPLEMENTATION_UNITS.json",
+          "unit_id": "F03-SETTLE",
+          "operation": "EXTEND_EXISTING",
+          "priority": "P2",
+          "sha256": "b7af77abe2903334adc5cc22658f45d24148378ee54bae817541a11384b0f7de"
+        },
+        {
+          "file": "BATCH_FG_01_IMPLEMENTATION_UNITS.json",
+          "unit_id": "F03-SETTLE",
+          "operation": "EXTEND",
+          "priority": "P2",
+          "sha256": "340f4db1224efadb4862ad91b6737981f097774223cbe0a7ad44bb63a1e04945"
+        }
+      ],
+      "latest_source_precheck": "Read actual latest committed, pushed and uncommitted B18 source and these exact parent functions; retain newer equivalent corrections. No reset to 0412-02.",
+      "defect": "InputRuntime stores charge/resource baseline on the G activation edge (236-243); release branch (261-264) stamps only fixed time. resource_spent18 compares any lower value in the same pool, while P.step latches it from any non-press phase (1913-1919). A matching throw marker plus such an earlier debit is sufficient for settle_native_activation18 (1860-1866). There is no exact release-payment attribution, legal free-use receipt, or durable terminal receipt if the running object disappears before the sample. settle_before_yield18 can mark completed on local dispatch before native action terminal. The wait-throw/return-native branches (2324-2343) can mislabel real emission as unconfirmed if sample is missed; timeout is not terminal. Do not equate server success with local discharge.",
+      "production_or_acceptance_files": [
+        {
+          "path": "install/mods/SmartAbilities/scripts/mods/SmartAbilities/SmartAbilitiesInputRuntime.lua",
+          "lines": "101-141,230-270",
+          "function_or_definition": "bind native aim and release, edge baseline"
+        },
+        {
+          "path": "install/mods/SmartAbilities/scripts/mods/SmartAbilities/SmartAbilitiesActionCoordinator.lua",
+          "lines": "2847-2851,2921-3023,4316-4384,4419-4518",
+          "function_or_definition": "resource_spent18; throw_observation18; settle_before_yield18; effect73_open; finish; _sa_parse_input"
+        },
+        {
+          "path": "install/mods/SmartAbilities/scripts/mods/SmartAbilities/SmartAbilitiesPolicy.lua",
+          "lines": "1845-1925,2284-2368",
+          "function_or_definition": "done; owned_observation18; settle_native_activation18; step"
+        },
+        {
+          "path": "install/mods/SmartAbilities/scripts/mods/SmartAbilities/SmartAbilitiesEffect.lua",
+          "lines": "1-156",
+          "function_or_definition": "existing local effect ledger"
+        }
+      ],
+      "native_references": [
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/ability/player_abilities/player_abilities.lua",
+          "lines": "1-34",
+          "function_or_definition": "ability registration / resource normalization"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/weapon_templates.lua",
+          "lines": "377-395",
+          "function_or_definition": "native grenade template registry"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/base_template_settings.lua",
+          "lines": "11-20,110-135,323-377",
+          "function_or_definition": "_can_wield_grenade_slot; generate_unwield_action; generate_action_overrides; generate_wield_chain_actions"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/utilities/action/action_handler.lua",
+          "lines": "214-247,266-316,547-590,697-761,846-909,1004-1048,1105-1135",
+          "function_or_definition": "ActionHandler._finish_action; start_action; stop_action; _validate_action; _validate_chain_action; _update_stop_input; action_input_is_currently_valid"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/extension_systems/weapon/actions/action_throw_grenade.lua",
+          "lines": "30-71,73-164,166-182",
+          "function_or_definition": "start; fixed_update; _spawn_projectile; finish"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/extension_systems/weapon/actions/action_weapon_base.lua",
+          "lines": "81-85",
+          "function_or_definition": "ActionWeaponBase.start consumption condition"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/extension_systems/weapon/actions/action_aim_projectile.lua",
+          "lines": "20-94",
+          "function_or_definition": "ActionAimProjectile.start / fixed_update / finish"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/extension_systems/ability/player_unit_ability_extension.lua",
+          "lines": "912-1084",
+          "function_or_definition": "consume_ability_usage_cost; consume_ability_charge; consume_ability_resource"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/extension_systems/projectile_damage/projectile_damage_extension.lua",
+          "lines": "149-432,433-733,736-806,879-945",
+          "function_or_definition": "fixed_update; post_update; on_impact; _spawn_cluster; _handle_explosion_achivements; _record_impact_concluded_stats"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/extension_systems/weapon/actions/utilities/action_utility.lua",
+          "lines": "52-88",
+          "function_or_definition": "ActionUtility.projectile_template; ability_item"
+        }
+      ],
+      "existing_state": [
+        "tx resource baseline, selected ability/slot, native aim/release stamp, action_observed, _sa_throw_release_observed25, resource_spent latch, phase/return fields, current effect73 window"
+      ],
+      "required_changes": [
+        "At exact final release, verify selected native item/pool and exact admitted aim. Capture release-specific baseline and action-context linkage separately from G/equip baseline. Preserve same active anchor and actual native action_input_is_currently_valid; never allow a duplicate release edge.",
+        "Extend existing throw_observation18 with separate admission, local dispatch and terminal observations. Keep exact native expected throw action/context and running object checks; store scalar receipt while live. If the running object disappears before a sample, record terminal from the existing action observation boundary before retirement (ActionHandler._finish_action / stop_action path); extend existing observer where necessary, not a second hook. If exact native transition unavailable, leave unknown.",
+        "Observe actual consume_ability_usage_cost in the same local native dispatch/ability pool with actual return and pre/post state when available; distinguish zero-cost free_ability_use from rejection, independent restore/regen from payment, and extra child dispatch from extra cost. Never infer payment from any earlier decrease or another pool. Keep actual server projectile identity/effect separate from local _spawn_at_time clearing.",
+        "Restrict throwable path in resource_spent18, owned_observation18, settle_native_activation18, settle_before_yield18, P.step wait-throw/return-native and finish to exact linked receipts. Latch admission, release, emitted, paid/free, terminal, cancelled/unknown separately. Do not equate timeouts, animation name or local dispatch with complete effect or terminal. On manual takeover retire input now, retain only bounded passive scalar receipt if context remains valid; no restore against replacement.",
+        "Open effect73 window for confirmed local dispatch only, not action start. Keep its bounded LOCAL_ONLY semantics and native stat readback; use actual separate deployment/fog/area/child or effect evidence when native observation is available. If absent record UNKNOWN rather than fabricate server proof. No guessed TTL extension or target native handle retention."
+      ],
+      "caller_changes": [
+        "InputRuntime -> coordinator observation -> existing P.step and finish/bridge; ordinary and dedicated non-throwable paths unchanged; coordinate C01 hold before retirement; use shared R01 receipt vocabulary only, not shooting_status for G."
+      ],
+      "state_transition_invariants": [
+        "Same generation and selected pool, one dispatch root and one payment event, actual free use separate; terminal and effects separate; no receipt reuse, no fake progress; cancellation before vs after dispatch distinguished."
+      ],
+      "expected_behavior": "Exact native local admission, dispatch, cost and terminal can be settled without claiming server outcome; unknown remains explicit.",
+      "existing_behavior_to_preserve": [
+        "FG01 dedicated buff and shield settlement, Assail, Missile Launcher, ordinary F, manual throw and native return; no new hooks/ledgers."
+      ],
+      "regression_risks": [
+        "False failure from same-frame refund, double charge for extra projectile, false completion after earlier unrelated debit, retaining stale action."
+      ],
+      "development_completion_criteria": [
+        "All 14 item routes use same corrected exact native throwable settlement with per-family effect requirements; no generic debit/name-only terminal; all negative outcomes explicit."
+      ],
+      "future_independent_acceptance": [
+        "Same-pool unrelated debit, free-use, extra projectile, same-frame replenish, rejected release, pre/post dispatch cancel, late native terminal, unknown server field, repeated input, exact current generation."
+      ],
+      "depends_on": [
+        "C01-HOLD",
+        "C02-CONTEXT",
+        "F02-ASSAIL",
+        "R01-NATIVE-RECEIPT"
+      ],
+      "merge_rule": "Add these changes to existing parent and all prior batch extensions; do not replace prior contracts or remove dependencies. Use actual existing input/observation/economy owners. No executable validation."
+    },
+    {
+      "unit_id": "F01-ECONOMY",
+      "title": "FG_02 selected native effect and replenishment value",
+      "operation": "EXTEND",
+      "priority": "P3",
+      "priority_note": "Parent priority unchanged; additive FG_02 scope only. F01 economy is now concrete production guidance rather than a review-only parent finding.",
+      "change_class": "production",
+      "parent_change_class": "review",
+      "original_requirement_ids": [
+        14,
+        15,
+        16,
+        17,
+        18,
+        29
+      ],
+      "assigned_identities": [
+        "arc_grenade",
+        "adamant_grenade",
+        "adamant_grenade_improved",
+        "adamant_shock_mine",
+        "veteran_frag_grenade",
+        "veteran_smoke_grenade",
+        "veteran_krak_grenade",
+        "zealot_shock_grenade",
+        "zealot_fire_grenade",
+        "ogryn_grenade_box",
+        "ogryn_grenade_box_cluster",
+        "ogryn_grenade_frag",
+        "ogryn_grenade_friend_rock",
+        "broker_tox_grenade"
+      ],
+      "prior_extensions": [
+        {
+          "file": "BATCH_FG_01_IMPLEMENTATION_UNITS.json",
+          "unit_id": "F01-ECONOMY",
+          "operation": "EXTEND",
+          "priority": "P3",
+          "sha256": "340f4db1224efadb4862ad91b6737981f097774223cbe0a7ad44bb63a1e04945"
+        }
+      ],
+      "latest_source_precheck": "Read actual latest committed, pushed and uncommitted B18 source and these exact parent functions; retain newer equivalent corrections. No reset to 0412-02.",
+      "defect": "Shared generic grenade candidate and fixed group footprint do not account for actual conditional area/direct/utility effect or selected native replenishment; see individual records.",
+      "production_or_acceptance_files": [
+        {
+          "path": "install/mods/SmartAbilities/scripts/mods/SmartAbilities/SmartAbilitiesActionCoordinator.lua",
+          "lines": "441-558,1214-1240,1268-1449,2697-2742",
+          "function_or_definition": "ability_regen18; abilities; throw_template; projectile; continue_grenade18"
+        },
+        {
+          "path": "install/mods/SmartAbilities/scripts/mods/SmartAbilities/SmartAbilitiesPolicy.lua",
+          "lines": "20-91,744-815,1364-1510",
+          "function_or_definition": "impact_worthy54; boss_grenade_worthy66; direct_impact_worthy14614; candidate"
+        },
+        {
+          "path": "install/mods/SmartAbilities/scripts/mods/SmartAbilities/SmartAbilitiesAoE.lua",
+          "lines": "11-76",
+          "function_or_definition": "eligible; impact_value; anchors"
+        },
+        {
+          "path": "install/mods/SmartAbilities/scripts/mods/SmartAbilities/SmartAbilitiesResource.lua",
+          "lines": "8-55,62-109,211-235",
+          "function_or_definition": "regenerates; renewable_throw_payment; observe; priority_bonus"
+        },
+        {
+          "path": "install/mods/SmartAbilities/scripts/mods/SmartAbilities/SmartAbilitiesPenanceBallistics.lua",
+          "lines": "11-42",
+          "function_or_definition": "free_flight"
+        }
+      ],
+      "native_references": [
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/ability/player_abilities/abilities/cryptic_abilities.lua",
+          "lines": "195-208",
+          "function_or_definition": "arc_grenade"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/grenades/arc_grenade.lua",
+          "lines": "1-13",
+          "function_or_definition": "arc_grenade generated template and overrides"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/weapon_template_generators/grenade_weapon_template_generator.lua",
+          "lines": "8-269,271-433",
+          "function_or_definition": "generate_base_template: action_inputs, hierarchy, wield/aim/throw/stop/unwield"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/projectile/player_projectile_templates.lua",
+          "lines": "1278-1305",
+          "function_or_definition": "arc_grenade projectile definition"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/talent/talent_settings_cryptic.lua",
+          "lines": "185-193",
+          "function_or_definition": "arc_grenade settings"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/ability/archetype_talents/talents/cryptic_talents.lua",
+          "lines": "920-1013",
+          "function_or_definition": "base, malfunction and brittleness talents"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/damage/explosion_templates/player_grenade_explosion_templates.lua",
+          "lines": "482-605",
+          "function_or_definition": "arc targeted_template_effect start/hit/target callbacks"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/fx/effect_templates/arc_chain_lightning_source/arc_grenade_chain_lightning_source.lua",
+          "lines": "44-206",
+          "function_or_definition": "_on_chain_node_add_func; _init_chain; effect start/update/stop"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/buff/weapon_buff_templates.lua",
+          "lines": "2685-2733",
+          "function_or_definition": "arc_grenade_spread_target; arc_grenade_electrocution"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/buff/archetype_buff_templates/cryptic_buff_templates.lua",
+          "lines": "1302-1364",
+          "function_or_definition": "capacitance, malfunction and extra arcs"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/managers/stats/stat_definitions.lua",
+          "lines": "7596-7608",
+          "function_or_definition": "cryptic_weapon_malfunction_applied_on_elite_ranged"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/managers/achievements/achievement_definitions.lua",
+          "lines": "2284-2296",
+          "function_or_definition": "cryptic_weapon_malfunction_on_elite_ranged"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/ability/player_abilities/abilities/adamant_abilities.lua",
+          "lines": "93-104",
+          "function_or_definition": "adamant_grenade"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/grenades/adamant_grenade.lua",
+          "lines": "1-11",
+          "function_or_definition": "adamant_grenade generated template and overrides"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/projectile/player_projectile_templates.lua",
+          "lines": "1053-1082",
+          "function_or_definition": "adamant_grenade projectile definition"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/talent/talent_settings_adamant.lua",
+          "lines": "95-100,197-204",
+          "function_or_definition": "improved charges and replenish"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/ability/archetype_talents/talents/adamant_talents.lua",
+          "lines": "377-436,437-468,795-835",
+          "function_or_definition": "base/improved; damage/radius; disable-companion replenishment"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/buff/archetype_buff_templates/adamant_buff_templates.lua",
+          "lines": "385-423,2155-2252",
+          "function_or_definition": "cluster tracker / timed replenishment"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/damage/explosion_templates/player_grenade_explosion_templates.lua",
+          "lines": "377-400",
+          "function_or_definition": "adamant explosion"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/managers/stats/stat_definitions.lua",
+          "lines": "6711-6722",
+          "function_or_definition": "cluster objective"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/ability/player_abilities/abilities/adamant_abilities.lua",
+          "lines": "105-116",
+          "function_or_definition": "adamant_grenade_improved"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/ability/archetype_talents/talents/adamant_talents.lua",
+          "lines": "403-468,795-835",
+          "function_or_definition": "improved ability/passive and modifiers"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/ability/player_abilities/abilities/adamant_abilities.lua",
+          "lines": "135-146",
+          "function_or_definition": "adamant_shock_mine"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/grenades/shock_mine.lua",
+          "lines": "1-12",
+          "function_or_definition": "shock_mine generated template and overrides"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/weapon_template_generators/mine_weapon_template_generator.lua",
+          "lines": "8-269,271-433",
+          "function_or_definition": "generate_base_template: action_inputs, hierarchy, wield/aim/throw/stop/unwield"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/projectile/player_projectile_templates.lua",
+          "lines": "1083-1148",
+          "function_or_definition": "shock_mine projectile definition"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/talent/talent_settings_adamant.lua",
+          "lines": "84-87,197-204",
+          "function_or_definition": "mine radius/duration and refill"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/ability/archetype_talents/talents/adamant_talents.lua",
+          "lines": "469-500,795-835",
+          "function_or_definition": "mine selection and replenishment"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/buff/archetype_buff_templates/adamant_buff_templates.lua",
+          "lines": "2155-2252",
+          "function_or_definition": "adamant_grenade_replenishment"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/extension_systems/proximity/side_relation_gameplay_logic/proximity_shock_mine.lua",
+          "lines": "20-223",
+          "function_or_definition": "ProximityShockMine.init/update/_apply_buffs/_handle_end_of_lifetime_triggers/start_job/is_job_completed/cancel_job"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/buff/weapon_buff_templates.lua",
+          "lines": "475-537",
+          "function_or_definition": "shock_mine_interval start/interval/stop"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/managers/stats/stat_definitions.lua",
+          "lines": "6683-6697",
+          "function_or_definition": "adamant_time_enemies_electrocuted_by_shockmine"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/ability/player_abilities/abilities/veteran_abilities.lua",
+          "lines": "27-38",
+          "function_or_definition": "veteran_frag_grenade"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/grenades/frag_grenade.lua",
+          "lines": "1-10",
+          "function_or_definition": "frag_grenade generated template and overrides"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/projectile/player_projectile_templates.lua",
+          "lines": "258-285",
+          "function_or_definition": "frag_grenade projectile definition"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/talent/talent_settings_veteran.lua",
+          "lines": "9-11,140-147",
+          "function_or_definition": "grenade capacity/replenish times"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/buff/archetype_buff_templates/veteran_buff_templates.lua",
+          "lines": "1812-1935,2055-2110",
+          "function_or_definition": "timed and conditional restoration"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/damage/explosion_templates/player_grenade_explosion_templates.lua",
+          "lines": "25-44",
+          "function_or_definition": "frag_grenade explosion"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/extension_systems/projectile_damage/projectile_damage_extension.lua",
+          "lines": "904-922",
+          "function_or_definition": "_handle_explosion_achivements"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/managers/achievements/achievement_definitions.lua",
+          "lines": "2671-2676",
+          "function_or_definition": "unbounced achievement"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/ability/player_abilities/abilities/veteran_abilities.lua",
+          "lines": "39-50",
+          "function_or_definition": "veteran_smoke_grenade"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/grenades/smoke_grenade.lua",
+          "lines": "1-22",
+          "function_or_definition": "smoke_grenade generated template and overrides"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/projectile/player_projectile_templates.lua",
+          "lines": "734-776",
+          "function_or_definition": "smoke_grenade projectile definition"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/talent/talent_settings_veteran.lua",
+          "lines": "140-147",
+          "function_or_definition": "Krak timed replenish"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/damage/explosion_templates/player_grenade_explosion_templates.lua",
+          "lines": "258-281",
+          "function_or_definition": "smoke_grenade explosion"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/extension_systems/smoke_fog/smoke_fog_extension.lua",
+          "lines": "12-110,112-226",
+          "function_or_definition": "SmokeFogExtension.init/destroy/is_unit_inside/on_unit_enter/on_unit_exit/on_unit_engulfed_by_fog"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/managers/stats/stat_definitions.lua",
+          "lines": "4586-4599",
+          "function_or_definition": "veteran_smoke_grenade_engulfed"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/ability/player_abilities/abilities/veteran_abilities.lua",
+          "lines": "51-62",
+          "function_or_definition": "veteran_krak_grenade"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/grenades/krak_grenade.lua",
+          "lines": "1-10",
+          "function_or_definition": "krak_grenade generated template and overrides"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/weapon_template_generators/grenade_handleless_weapon_template_generator.lua",
+          "lines": "8-269,271-433",
+          "function_or_definition": "generate_base_template: action_inputs, hierarchy, wield/aim/throw/stop/unwield"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/projectile/player_projectile_templates.lua",
+          "lines": "348-412",
+          "function_or_definition": "krak_grenade projectile definition"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/damage/explosion_templates/player_grenade_explosion_templates.lua",
+          "lines": "225-244",
+          "function_or_definition": "Krak explosion / armor and boss modifier"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/extension_systems/projectile_damage/projectile_damage_extension.lua",
+          "lines": "433-733,904-922",
+          "function_or_definition": "on_impact sticky/impact fuse; direct unbounced unlock"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/managers/stats/stat_definitions.lua",
+          "lines": "4563-4585",
+          "function_or_definition": "veteran_krak_grenade_kills"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/ability/player_abilities/abilities/zealot_abilities.lua",
+          "lines": "94-105",
+          "function_or_definition": "zealot_shock_grenade"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/grenades/shock_grenade.lua",
+          "lines": "1-10",
+          "function_or_definition": "shock_grenade generated template and overrides"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/projectile/player_projectile_templates.lua",
+          "lines": "413-440",
+          "function_or_definition": "shock_grenade projectile definition"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/talent/talent_settings_zealot.lua",
+          "lines": "319-322,452-455",
+          "function_or_definition": "native grenade settings"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/damage/explosion_templates/player_grenade_explosion_templates.lua",
+          "lines": "66-90",
+          "function_or_definition": "shock_grenade explosion and on_hit buff"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/buff/weapon_buff_templates.lua",
+          "lines": "413-474",
+          "function_or_definition": "shock_grenade_interval"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/managers/stats/stat_definitions.lua",
+          "lines": "4844-4865",
+          "function_or_definition": "max_zealot_2_stagger_sniper_with_grenade_distance"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/managers/achievements/achievement_definitions.lua",
+          "lines": "2738-2746",
+          "function_or_definition": "zealot distance achievement"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/ability/player_abilities/abilities/zealot_abilities.lua",
+          "lines": "106-117",
+          "function_or_definition": "zealot_fire_grenade"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/grenades/fire_grenade.lua",
+          "lines": "1-22",
+          "function_or_definition": "fire_grenade generated template and overrides"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/projectile/player_projectile_templates.lua",
+          "lines": "286-314",
+          "function_or_definition": "fire_grenade projectile definition"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/damage/explosion_templates/player_grenade_explosion_templates.lua",
+          "lines": "102-122",
+          "function_or_definition": "fire_grenade initial explosion"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/liquid_area/liquid_area_templates/player_liquid_area_templates.lua",
+          "lines": "5-22",
+          "function_or_definition": "fire_grenade liquid area"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/extension_systems/liquid_area/liquid_area_extension.lua",
+          "lines": "900-939",
+          "function_or_definition": "actual liquid entering buff and stat observation"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/buff/archetype_buff_templates/zealot_buff_templates.lua",
+          "lines": "1390-1439",
+          "function_or_definition": "grenade trigger / zealot_enemies_engulfed_by_flames"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/managers/stats/stat_definitions.lua",
+          "lines": "5223-5237",
+          "function_or_definition": "zealot_kills_with_fire_grenade"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/managers/achievements/achievement_definitions.lua",
+          "lines": "749-759",
+          "function_or_definition": "fire grenade achievement"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/ability/player_abilities/abilities/ogryn_abilities.lua",
+          "lines": "140-151",
+          "function_or_definition": "ogryn_grenade_box"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/grenades/ogryn_grenade_box.lua",
+          "lines": "1-18",
+          "function_or_definition": "ogryn_grenade_box generated template and overrides"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/projectile/player_projectile_templates.lua",
+          "lines": "470-498,1043",
+          "function_or_definition": "ogryn_grenade_box projectile definition"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/projectile/player_projectile_templates.lua",
+          "lines": "973-1043",
+          "function_or_definition": "ogryn_grenade_box_cluster projectile definition"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/extension_systems/projectile_damage/projectile_damage_extension.lua",
+          "lines": "665-733,736-806,924-945",
+          "function_or_definition": "actual cluster impact and child spawning; root stats"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/buff/archetype_buff_templates/ogryn_buff_templates.lua",
+          "lines": "3150-3175",
+          "function_or_definition": "cluster count modifiers"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/managers/stats/stat_definitions.lua",
+          "lines": "6096-6120,6522-6573",
+          "function_or_definition": "box streak/corruptor"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/managers/achievements/achievement_definitions.lua",
+          "lines": "1188-1206",
+          "function_or_definition": "box streak objective"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/managers/achievements/achievement_definitions.lua",
+          "lines": "2913-2919",
+          "function_or_definition": "ogryn_2_killed_corruptor_with_grenade_impact"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/ability/player_abilities/abilities/ogryn_abilities.lua",
+          "lines": "152-163",
+          "function_or_definition": "ogryn_grenade_box_cluster"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/grenades/ogryn_grenade_box_cluster.lua",
+          "lines": "1-18",
+          "function_or_definition": "ogryn_grenade_box_cluster generated template and overrides"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/projectile/player_projectile_templates.lua",
+          "lines": "441-469",
+          "function_or_definition": "ogryn_grenade_box_cluster_grenade child"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/damage/explosion_templates/player_grenade_explosion_templates.lua",
+          "lines": "336-359",
+          "function_or_definition": "cluster child explosion"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/ability/player_abilities/abilities/ogryn_abilities.lua",
+          "lines": "128-139",
+          "function_or_definition": "ogryn_grenade_frag"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/grenades/ogryn_grenade_frag.lua",
+          "lines": "1-17",
+          "function_or_definition": "ogryn_grenade_frag generated template and overrides"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/projectile/player_projectile_templates.lua",
+          "lines": "144-174",
+          "function_or_definition": "ogryn_grenade_frag projectile definition"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/damage/explosion_templates/player_grenade_explosion_templates.lua",
+          "lines": "291-315",
+          "function_or_definition": "ogryn_grenade_frag native explosion"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/buff/archetype_buff_templates/ogryn_buff_templates.lua",
+          "lines": "1265-1300",
+          "function_or_definition": "on_grenade_thrown and ogyrn kill-window buff"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/managers/stats/stat_definitions.lua",
+          "lines": "6311-6325",
+          "function_or_definition": "ogryn_grenade_frag_group_of_enemies_killed"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/managers/achievements/achievement_definitions.lua",
+          "lines": "1230-1241",
+          "function_or_definition": "ogryn_grenade_frag_group_of_enemies"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/ability/player_abilities/abilities/ogryn_abilities.lua",
+          "lines": "164-177",
+          "function_or_definition": "ogryn_grenade_friend_rock"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/grenades/ogryn_grenade_friend_rock.lua",
+          "lines": "1-20",
+          "function_or_definition": "ogryn_grenade_friend_rock generated template and overrides"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/projectile/player_projectile_templates.lua",
+          "lines": "499-528",
+          "function_or_definition": "ogryn_grenade_friend_rock projectile definition"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/managers/stats/stat_definitions.lua",
+          "lines": "6288-6310",
+          "function_or_definition": "ogryn_grenade_rock_elites_or_specialists"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/extension_systems/projectile_damage/projectile_damage_extension.lua",
+          "lines": "433-733,924-945",
+          "function_or_definition": "direct impact and concluded projectile stats"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/ability/archetype_talents/talents/ogryn_talents.lua",
+          "lines": "219-246,1931-1954",
+          "function_or_definition": "ogryn_grenade_friend_rock and replenish-on-miss talent"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/buff/archetype_buff_templates/ogryn_buff_templates.lua",
+          "lines": "1173-1263,2632-2681",
+          "function_or_definition": "HUD charge indicator versus actual projectile-finished restore proc"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/ability/player_abilities/abilities/broker_abilities.lua",
+          "lines": "243-254",
+          "function_or_definition": "broker_tox_grenade"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/grenades/tox_grenade.lua",
+          "lines": "1-27",
+          "function_or_definition": "tox_grenade generated template and overrides"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/projectile/player_projectile_templates.lua",
+          "lines": "315-347",
+          "function_or_definition": "tox_grenade projectile definition"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/talent/talent_settings_broker.lua",
+          "lines": "198-201",
+          "function_or_definition": "tox grenade charge and stack settings"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/ability/archetype_talents/talents/broker_talents.lua",
+          "lines": "668-703",
+          "function_or_definition": "broker_blitz_tox_grenade"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/damage/explosion_templates/player_grenade_explosion_templates.lua",
+          "lines": "160-186",
+          "function_or_definition": "broker_tox_grenade explosion"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/liquid_area/liquid_area_templates/player_liquid_area_templates.lua",
+          "lines": "23-41",
+          "function_or_definition": "broker_tox_grenade liquid area"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/buff/weapon_buff_templates.lua",
+          "lines": "1524-1571",
+          "function_or_definition": "broker_tox_grenade_in_liquid_buff; hit_mass_reduction_debuff"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/extension_systems/liquid_area/liquid_area_extension.lua",
+          "lines": "907-939",
+          "function_or_definition": "liquid entering buff stat"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/managers/stats/stat_definitions.lua",
+          "lines": "7114-7132",
+          "function_or_definition": "broker_enemies_affected_by_chem_bomb"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/managers/achievements/achievement_definitions.lua",
+          "lines": "1842-1869",
+          "function_or_definition": "chem bomb achievements 1/2"
+        }
+      ],
+      "existing_state": [
+        "Existing ability record selected ID, native template, max/remaining charge/resource, stats/rules, snapshot group, candidate/strategy, Resource.observe history, admitted anchor."
+      ],
+      "required_changes": [
+        "In abilities resolve exact selected native projectile using existing native template/ActionUtility contract. Carry scalar profile based on actual root, enabled conditional effect, native effect/area parameters, live owner buff/stat and resource mode. Unknown disables additional value, not mandatory safety. Do not assume identical ability name and projectile.",
+        "Thread same profile through candidate, M.impact_worthy54/boss_grenade_worthy66/direct_impact_worthy14614, projectile final group evaluation and continue_grenade18; use current native effect family rather than fixed generic radius. Keep existing conservative geometry/FOV/rescue/forbidden gates and retained target/anchor. No exact server target/damage forecast.",
+        "Extend existing AoE value/anchors and candidate only for eligible native area families. Plain box and Rock are direct-only unless exact enabled conditional cluster branch; cluster value only when actually native-enabled. Separate arc initial root/capped chain, native mine job, smoke fog, fire and tox persistent fields, Krak sticky vs actual fuse, ordinary frag and large frag. No blanket threshold or generic group credit. Use known current area/control/coverage if observable, unknown otherwise.",
+        "In ability_regen18 and Resource.observe distinguish actual native continuous pool (Rock) from charge-only timed talent callbacks (Veteran/Adamant); use exact selected live active buff/timer only when observable. Never count unrelated capacitance, random kill proc or future refund as guaranteed grenade replenishment. Keep measured native pause/modifiers/current max, finite reserves and existing direct urgent checks. Restrict Rock-specific renewable exception to exact native friend rock.",
+        "For Krak native no-impact eligibility distinguish source 2+1s plus native lag versus existing 2.5s forecast bound; retain conservative unsupported auto airburst route until exact full-horizon evidence, not global cap change. Preserve supported Frag and sniper strategy.",
+        "Individual required edits are normative scoped extensions in INVENTORY_DELTA.records; all 14 use existing shared owner, not one controller per family."
+      ],
+      "caller_changes": [
+        "Current policy candidate -> existing AoE/planner -> projectile and continue_grenade18; Resource current snapshot; N01 objective bonus uses actual qualifying native effect, not generic type."
+      ],
+      "state_transition_invariants": [
+        "No additional unsafe admission; no imaginary area or credit; no guessed regen; preserve finite scarce reserves and real renewable capacity; no manual camera takeover."
+      ],
+      "expected_behavior": "Actual selected native effect and resource policy drive ordinary opportunity comparison and exact final validation.",
+      "existing_behavior_to_preserve": [
+        "Current exact native action graph, retained anchor/retry and safety/manual gates; existing Rock direct and urgent threat logic; prior FG01 economics."
+      ],
+      "regression_risks": [
+        "Overestimating persistent/child effect, unverified native effect footprint, excessive rays or treating future random refill as certain."
+      ],
+      "development_completion_criteria": [
+        "Every record-specific edit implemented against one existing evaluator; root/direct/conditional/area values distinct; no universal cooldown or threat count; unknown safe."
+      ],
+      "future_independent_acceptance": [
+        "Actual selected talent on/off, finite vs timed vs continuous native refill, pause, capped pool, conditional cluster, direct ground rejection, persistent field overlap, native effects and ordinary vs special cases; measured performance later."
+      ],
+      "depends_on": [
+        "F02-ASSAIL",
+        "F03-SETTLE"
+      ],
+      "merge_rule": "Add these changes to existing parent and all prior batch extensions; do not replace prior contracts or remove dependencies. Use actual existing input/observation/economy owners. No executable validation."
+    },
+    {
+      "unit_id": "N01-PENANCE",
+      "title": "FG_02 exact native objective eligibility and readback",
+      "operation": "EXTEND",
+      "priority": "P3",
+      "priority_note": "Parent priority unchanged; additive FG_02 scope only. F01 economy is now concrete production guidance rather than a review-only parent finding.",
+      "change_class": "production",
+      "parent_change_class": "production",
+      "original_requirement_ids": [
+        28,
+        29,
+        30
+      ],
+      "assigned_identities": [
+        "arc_grenade",
+        "adamant_grenade",
+        "adamant_grenade_improved",
+        "adamant_shock_mine",
+        "veteran_frag_grenade",
+        "veteran_smoke_grenade",
+        "veteran_krak_grenade",
+        "zealot_shock_grenade",
+        "zealot_fire_grenade",
+        "ogryn_grenade_box",
+        "ogryn_grenade_box_cluster",
+        "ogryn_grenade_frag",
+        "ogryn_grenade_friend_rock",
+        "broker_tox_grenade"
+      ],
+      "prior_extensions": [
+        {
+          "file": "BATCH_FG_01_IMPLEMENTATION_UNITS.json",
+          "unit_id": "N01-PENANCE",
+          "operation": "EXTEND",
+          "priority": "P3",
+          "sha256": "340f4db1224efadb4862ad91b6737981f097774223cbe0a7ad44bb63a1e04945"
+        }
+      ],
+      "latest_source_precheck": "Read actual latest committed, pushed and uncommitted B18 source and these exact parent functions; retain newer equivalent corrections. No reset to 0412-02.",
+      "defect": "Current links omit specific native grenade objectives or use base talent/incorrect Blitz eligibility; generic contact/payment cannot establish native progress.",
+      "production_or_acceptance_files": [
+        {
+          "path": "install/mods/SmartAbilities/scripts/mods/SmartAbilities/SmartAbilitiesPolicy.lua",
+          "lines": "200-270,672-707,1384-1436",
+          "function_or_definition": "penance_links; penance_candidate; candidate objective branches"
+        },
+        {
+          "path": "install/mods/SmartAbilities/scripts/mods/SmartAbilities/SmartAbilitiesActionCoordinator.lua",
+          "lines": "1229-1240,1338-1363,1622-1665,3295-3354,3982-3999",
+          "function_or_definition": "special_fuse; projectile; active objective selection; context; penance snapshot"
+        },
+        {
+          "path": "install/mods/PenanceAdvisor/scripts/mods/PenanceAdvisor/modules/applicability.lua",
+          "lines": "397-425,472-512,650-707,766-787",
+          "function_or_definition": "native setup and any-of mappings"
+        },
+        {
+          "path": "install/mods/PenanceAdvisor/scripts/mods/PenanceAdvisor/modules/smart_build_optimizer.lua",
+          "lines": "145-162,689-780",
+          "function_or_definition": "native exclusions; search_tree"
+        },
+        {
+          "path": "install/mods/PenanceAdvisor/scripts/mods/PenanceAdvisor/modules/smart_auto_penance.lua",
+          "lines": "200-303,409-503",
+          "function_or_definition": "API.capture_attempt; API.note_attempt; attempt_effect_active; process_attempts; progress readback"
+        }
+      ],
+      "native_references": [
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/buff/archetype_buff_templates/cryptic_buff_templates.lua",
+          "lines": "1302-1364",
+          "function_or_definition": "capacitance, malfunction and extra arcs"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/managers/stats/stat_definitions.lua",
+          "lines": "7596-7608",
+          "function_or_definition": "cryptic_weapon_malfunction_applied_on_elite_ranged"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/managers/achievements/achievement_definitions.lua",
+          "lines": "2284-2296",
+          "function_or_definition": "cryptic_weapon_malfunction_on_elite_ranged"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/buff/archetype_buff_templates/adamant_buff_templates.lua",
+          "lines": "385-423,2155-2252",
+          "function_or_definition": "cluster tracker / timed replenishment"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/managers/stats/stat_definitions.lua",
+          "lines": "6711-6722",
+          "function_or_definition": "cluster objective"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/buff/archetype_buff_templates/adamant_buff_templates.lua",
+          "lines": "2155-2252",
+          "function_or_definition": "adamant_grenade_replenishment"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/managers/stats/stat_definitions.lua",
+          "lines": "6683-6697",
+          "function_or_definition": "adamant_time_enemies_electrocuted_by_shockmine"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/buff/archetype_buff_templates/veteran_buff_templates.lua",
+          "lines": "1812-1935,2055-2110",
+          "function_or_definition": "timed and conditional restoration"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/extension_systems/projectile_damage/projectile_damage_extension.lua",
+          "lines": "904-922",
+          "function_or_definition": "_handle_explosion_achivements"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/managers/achievements/achievement_definitions.lua",
+          "lines": "2671-2676",
+          "function_or_definition": "unbounced achievement"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/extension_systems/smoke_fog/smoke_fog_extension.lua",
+          "lines": "12-110,112-226",
+          "function_or_definition": "SmokeFogExtension.init/destroy/is_unit_inside/on_unit_enter/on_unit_exit/on_unit_engulfed_by_fog"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/managers/stats/stat_definitions.lua",
+          "lines": "4586-4599",
+          "function_or_definition": "veteran_smoke_grenade_engulfed"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/extension_systems/projectile_damage/projectile_damage_extension.lua",
+          "lines": "433-733,904-922",
+          "function_or_definition": "on_impact sticky/impact fuse; direct unbounced unlock"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/managers/stats/stat_definitions.lua",
+          "lines": "4563-4585",
+          "function_or_definition": "veteran_krak_grenade_kills"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/managers/stats/stat_definitions.lua",
+          "lines": "4844-4865",
+          "function_or_definition": "max_zealot_2_stagger_sniper_with_grenade_distance"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/managers/achievements/achievement_definitions.lua",
+          "lines": "2738-2746",
+          "function_or_definition": "zealot distance achievement"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/extension_systems/liquid_area/liquid_area_extension.lua",
+          "lines": "900-939",
+          "function_or_definition": "actual liquid entering buff and stat observation"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/buff/archetype_buff_templates/zealot_buff_templates.lua",
+          "lines": "1390-1439",
+          "function_or_definition": "grenade trigger / zealot_enemies_engulfed_by_flames"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/managers/stats/stat_definitions.lua",
+          "lines": "5223-5237",
+          "function_or_definition": "zealot_kills_with_fire_grenade"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/managers/achievements/achievement_definitions.lua",
+          "lines": "749-759",
+          "function_or_definition": "fire grenade achievement"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/extension_systems/projectile_damage/projectile_damage_extension.lua",
+          "lines": "665-733,736-806,924-945",
+          "function_or_definition": "actual cluster impact and child spawning; root stats"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/buff/archetype_buff_templates/ogryn_buff_templates.lua",
+          "lines": "3150-3175",
+          "function_or_definition": "cluster count modifiers"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/managers/stats/stat_definitions.lua",
+          "lines": "6096-6120,6522-6573",
+          "function_or_definition": "box streak/corruptor"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/managers/achievements/achievement_definitions.lua",
+          "lines": "1188-1206",
+          "function_or_definition": "box streak objective"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/managers/achievements/achievement_definitions.lua",
+          "lines": "2913-2919",
+          "function_or_definition": "ogryn_2_killed_corruptor_with_grenade_impact"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/buff/archetype_buff_templates/ogryn_buff_templates.lua",
+          "lines": "1265-1300",
+          "function_or_definition": "on_grenade_thrown and ogyrn kill-window buff"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/managers/stats/stat_definitions.lua",
+          "lines": "6311-6325",
+          "function_or_definition": "ogryn_grenade_frag_group_of_enemies_killed"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/managers/achievements/achievement_definitions.lua",
+          "lines": "1230-1241",
+          "function_or_definition": "ogryn_grenade_frag_group_of_enemies"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/managers/stats/stat_definitions.lua",
+          "lines": "6288-6310",
+          "function_or_definition": "ogryn_grenade_rock_elites_or_specialists"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/extension_systems/projectile_damage/projectile_damage_extension.lua",
+          "lines": "433-733,924-945",
+          "function_or_definition": "direct impact and concluded projectile stats"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/buff/archetype_buff_templates/ogryn_buff_templates.lua",
+          "lines": "1173-1263,2632-2681",
+          "function_or_definition": "HUD charge indicator versus actual projectile-finished restore proc"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/extension_systems/liquid_area/liquid_area_extension.lua",
+          "lines": "907-939",
+          "function_or_definition": "liquid entering buff stat"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/managers/stats/stat_definitions.lua",
+          "lines": "7114-7132",
+          "function_or_definition": "broker_enemies_affected_by_chem_bomb"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/managers/achievements/achievement_definitions.lua",
+          "lines": "1842-1869",
+          "function_or_definition": "chem bomb achievements 1/2"
+        }
+      ],
+      "existing_state": [
+        "M.penance_links, opts.penance_ids, native talent applicability/optimizer, attempt baseline and progress readback, existing effect-active suppression."
+      ],
+      "required_changes": [
+        "Apply all per-record exact objective predicates from inventory delta, not generic grenade kind. Arc malfunction requires actual relevant passive (or independent discharge owner), Adamant cluster requires actual tracker, mine duration requires native buff stop, smoke uses native engulfed counter, Krak actual armor-breed kills, Fire native unique engulfed targets, box root streak/corruptor and Rock actual kill, large Frag native 25-death window, Tox actual area entry.",
+        "In applicability and smart_build_optimizer correct Veteran unbounced native eligibility: exclude Smoke, not Krak; retain native setup scope, direct unlock. Keep Krak automated unbounced geometry unsupported unless exact full-horizon native contract can be witnessed. Do not grant unrelated active-build or talent score merely by selected generic ID.",
+        "Add missing exact achievement/stat IDs only from actual native definitions and correct live talent/mission/difficulty predicates. Existing direct/field or group policy supplies opportunity, not completion. Preserve existing qualifying thresholds and native stat definition. Link to existing F03 exact transaction attempt, capture current progress baseline and matching selected ability/owner.",
+        "In existing smart_auto_penance process_attempts and effect-active path distinguish delayed native stat result from local dispatch/terminal. Observe actual stat/achievement and retain bounded pending attempt only while relevant; timeout/unknown does not increment progress or authorize duplicate speculative retry. No artificial stat, no competing progress writer."
+      ],
+      "caller_changes": [
+        "Existing applicability/optimizer -> native current objective selection -> P.penance_links/candidate -> current attempt/readback owner; F03 receipt is attempt, not native achievement."
+      ],
+      "state_transition_invariants": [
+        "Actual native stat/achievement only; correct owner/mission/talent/difficulty; no duplicate progress for child projectiles, no generic cast success; no new build mutation."
+      ],
+      "expected_behavior": "Exact qualifying objective can guide legal useful grenade use with correct source eligibility and delayed progress accounting.",
+      "existing_behavior_to_preserve": [
+        "Existing managed preset, opt-in and native stats; prior FG01 and delegated companion objective rules."
+      ],
+      "regression_risks": [
+        "Wrong achievement ID, synthetic counts, overconservative blocking legitimate ordinary use, indefinite pending attempt."
+      ],
+      "development_completion_criteria": [
+        "All assigned native applicable objective links and setup corrections source-supported; unknown effects remain not verified; no repeated intent while current native pending result valid."
+      ],
+      "future_independent_acceptance": [
+        "Native objective progress before/after, wrong talent/class/difficulty/mode, direct unlock vs incremental stat, negative/retry/timeout, multiple child events and unique target semantics."
+      ],
+      "depends_on": [
+        "F03-SETTLE",
+        "F04-DISCHARGE",
+        "F04-DOCTRINE",
+        "F04-WHISTLE",
+        "F04-BASE-SKULL",
+        "FG01-SKULL-ORDER"
+      ],
+      "merge_rule": "Add these changes to existing parent and all prior batch extensions; do not replace prior contracts or remove dependencies. Use actual existing input/observation/economy owners. No executable validation."
+    },
+    {
+      "unit_id": "S03-BUDGET",
+      "title": "FG_02 optional native family forecast work",
+      "operation": "EXTEND",
+      "priority": "P3",
+      "priority_note": "Parent priority unchanged; additive FG_02 scope only. F01 economy is now concrete production guidance rather than a review-only parent finding.",
+      "change_class": "production",
+      "parent_change_class": "production",
+      "original_requirement_ids": [
+        2,
+        4,
+        17,
+        26,
+        47
+      ],
+      "assigned_identities": [
+        "arc_grenade",
+        "adamant_grenade",
+        "adamant_grenade_improved",
+        "adamant_shock_mine",
+        "veteran_frag_grenade",
+        "veteran_smoke_grenade",
+        "veteran_krak_grenade",
+        "zealot_shock_grenade",
+        "zealot_fire_grenade",
+        "ogryn_grenade_box",
+        "ogryn_grenade_box_cluster",
+        "ogryn_grenade_frag",
+        "ogryn_grenade_friend_rock",
+        "broker_tox_grenade"
+      ],
+      "prior_extensions": [
+        {
+          "file": "BATCH_RANGED_01_IMPLEMENTATION_UNITS.json",
+          "unit_id": "S03-BUDGET",
+          "operation": "EXTEND_EXISTING_UNIT",
+          "priority": "P6",
+          "sha256": "1e3a4a71e8917c0cad53a4b0a9c434e112bc5e3d725fd5155322fb17ed95e9a6"
+        },
+        {
+          "file": "BATCH_RANGED_02_IMPLEMENTATION_UNITS.json",
+          "unit_id": "S03-BUDGET",
+          "operation": "EXTEND_EXISTING",
+          "priority": "P3",
+          "sha256": "b7af77abe2903334adc5cc22658f45d24148378ee54bae817541a11384b0f7de"
+        },
+        {
+          "file": "BATCH_RANGED_03_IMPLEMENTATION_UNITS.json",
+          "unit_id": "S03-BUDGET",
+          "operation": "EXTEND_EXISTING",
+          "priority": "P3",
+          "sha256": "8cdb4de88b6d7ea4a1ae0e87097a6946dc3179bdc62f8ce774fa61e542d6dcdf"
+        },
+        {
+          "file": "BATCH_RANGED_04_IMPLEMENTATION_UNITS.json",
+          "unit_id": "S03-BUDGET",
+          "operation": "EXTEND_EXISTING_UNIT",
+          "priority": "P3",
+          "sha256": "0c822bccb1f4fad8ed0de53b0c8a77966c35035206a57f2aef7c14014c73f6f7"
+        },
+        {
+          "file": "BATCH_FG_01_IMPLEMENTATION_UNITS.json",
+          "unit_id": "S03-BUDGET",
+          "operation": "EXTEND",
+          "priority": "P3",
+          "sha256": "340f4db1224efadb4862ad91b6737981f097774223cbe0a7ad44bb63a1e04945"
+        }
+      ],
+      "latest_source_precheck": "Read actual latest committed, pushed and uncommitted B18 source and these exact parent functions; retain newer equivalent corrections. No reset to 0412-02.",
+      "defect": "Coordinator gather and candidate calls are repeated for default and penance snapshots; continue_grenade18 has bounded probes. Reuse existing Core cooperative budget for optional family value and repeated scans only, with distinct validity/FOV filtering. Mandatory native release/cancel/terminal and emergency/manual protection never gated by optional budget. Recheck exact live context and release geometry; no measured performance claim.",
+      "production_or_acceptance_files": [
+        {
+          "path": "install/mods/SmartAbilities/scripts/mods/SmartAbilities/SmartAbilitiesActionCoordinator.lua",
+          "lines": "893-1012,1268-1449,2697-2742,3982-3999",
+          "function_or_definition": "gather; projectile; continue_grenade18; optional penance snapshot"
+        },
+        {
+          "path": "install/mods/SmartAbilities/scripts/mods/SmartAbilities/SmartAbilitiesPolicy.lua",
+          "lines": "1364-1510",
+          "function_or_definition": "candidate"
+        },
+        {
+          "path": "install/mods/SmartAbilities/scripts/mods/SmartAbilities/SmartAbilitiesAoE.lua",
+          "lines": "11-76",
+          "function_or_definition": "anchors and value"
+        },
+        {
+          "path": "install/mods/SmartCombatCore/scripts/mods/SmartCombatCore/SmartCombatPerformanceBudget.lua",
+          "lines": "18-54,56-110,138",
+          "function_or_definition": "existing optional cooperative budget"
+        }
+      ],
+      "native_references": [],
+      "existing_state": [
+        "Current frame/snapshot and existing optional budget/deadline, bounded anchor/trajectory candidates."
+      ],
+      "required_changes": [
+        "Use existing cooperative budget for added optional per-family candidate work and repeated default/penance geometry; reuse valid scalar group/profile evidence only with matching context/FOV/selection. Preserve bounded native collision sampling; do not silently reduce coverage of mandatory release/cancel checks.",
+        "If budget exhausted, skip optional new decision or fallback to already verified ordinary decision, not a forced release. No independent scheduler or performance target change."
+      ],
+      "caller_changes": [
+        "Coordinator gather -> Policy.candidate -> existing Core begin_optional/finish_optional; existing mandatory path unaffected."
+      ],
+      "state_transition_invariants": [
+        "Critical native input/receipt/defense never starved; no stale snapshot; no measured compliance claim."
+      ],
+      "expected_behavior": "Bound optional added work using shared budget.",
+      "existing_behavior_to_preserve": [
+        "Existing 3ms objective and all other budget parents."
+      ],
+      "regression_risks": [
+        "Starvation, stale geometry, duplicate native scans."
+      ],
+      "development_completion_criteria": [
+        "No second budget; optional paths share owner and preserve native release checks."
+      ],
+      "future_independent_acceptance": [
+        "Future equivalent-work, dense scenes, rays, tail cost and emergency/manual acceptance using existing 170/20/12 evidence."
+      ],
+      "depends_on": [
+        "C02-CONTEXT",
+        "M01-POWER",
+        "F02-ASSAIL"
+      ],
+      "merge_rule": "Add these changes to existing parent and all prior batch extensions; do not replace prior contracts or remove dependencies. Use actual existing input/observation/economy owners. No executable validation."
+    },
+    {
+      "unit_id": "C02-CONTEXT",
+      "title": "FG_02 lifecycle compatibility constraint",
+      "operation": "EXTEND",
+      "priority": "P0",
+      "priority_note": "Parent priority unchanged; additive FG_02 scope only. F01 economy is now concrete production guidance rather than a review-only parent finding.",
+      "change_class": "REVIEW_ONLY",
+      "parent_change_class": "production",
+      "original_requirement_ids": [
+        27,
+        44,
+        45,
+        46
+      ],
+      "assigned_identities": [
+        "arc_grenade",
+        "adamant_grenade",
+        "adamant_grenade_improved",
+        "adamant_shock_mine",
+        "veteran_frag_grenade",
+        "veteran_smoke_grenade",
+        "veteran_krak_grenade",
+        "zealot_shock_grenade",
+        "zealot_fire_grenade",
+        "ogryn_grenade_box",
+        "ogryn_grenade_box_cluster",
+        "ogryn_grenade_frag",
+        "ogryn_grenade_friend_rock",
+        "broker_tox_grenade"
+      ],
+      "prior_extensions": [
+        {
+          "file": "BATCH_RANGED_01_IMPLEMENTATION_UNITS.json",
+          "unit_id": "C02-CONTEXT",
+          "operation": "EXTEND_EXISTING_UNIT",
+          "priority": "P0",
+          "sha256": "1e3a4a71e8917c0cad53a4b0a9c434e112bc5e3d725fd5155322fb17ed95e9a6"
+        },
+        {
+          "file": "BATCH_RANGED_02_IMPLEMENTATION_UNITS.json",
+          "unit_id": "C02-CONTEXT",
+          "operation": "EXTEND_EXISTING",
+          "priority": "P0",
+          "sha256": "b7af77abe2903334adc5cc22658f45d24148378ee54bae817541a11384b0f7de"
+        },
+        {
+          "file": "BATCH_RANGED_03_IMPLEMENTATION_UNITS.json",
+          "unit_id": "C02-CONTEXT",
+          "operation": "EXTEND_EXISTING",
+          "priority": "P0",
+          "sha256": "8cdb4de88b6d7ea4a1ae0e87097a6946dc3179bdc62f8ce774fa61e542d6dcdf"
+        },
+        {
+          "file": "BATCH_RANGED_04_IMPLEMENTATION_UNITS.json",
+          "unit_id": "C02-CONTEXT",
+          "operation": "EXTEND_EXISTING_UNIT",
+          "priority": "P0",
+          "sha256": "0c822bccb1f4fad8ed0de53b0c8a77966c35035206a57f2aef7c14014c73f6f7"
+        },
+        {
+          "file": "BATCH_FG_01_IMPLEMENTATION_UNITS.json",
+          "unit_id": "C02-CONTEXT",
+          "operation": "EXTEND",
+          "priority": "P0",
+          "sha256": "340f4db1224efadb4862ad91b6737981f097774223cbe0a7ad44bb63a1e04945"
+        }
+      ],
+      "latest_source_precheck": "Read actual latest committed, pushed and uncommitted B18 source and these exact parent functions; retain newer equivalent corrections. No reset to 0412-02.",
+      "defect": "No new independent context defect isolated; new throwable receipt and area observations must honor existing native owner lifetime.",
+      "production_or_acceptance_files": [
+        {
+          "path": "install/mods/SmartAbilities/scripts/mods/SmartAbilities/SmartAbilitiesActionCoordinator.lua",
+          "lines": "308-321,3320-3354,3644-3685",
+          "function_or_definition": "world; _sa_context_lost; _sa_parse_input"
+        },
+        {
+          "path": "install/mods/SmartAbilities/scripts/mods/SmartAbilities/SmartAbilitiesEffect.lua",
+          "lines": "1-156",
+          "function_or_definition": "bounded effect ledger"
+        }
+      ],
+      "native_references": [
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/ability/player_abilities/player_abilities.lua",
+          "lines": "1-34",
+          "function_or_definition": "ability registration / resource normalization"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/weapon_templates.lua",
+          "lines": "377-395",
+          "function_or_definition": "native grenade template registry"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/base_template_settings.lua",
+          "lines": "11-20,110-135,323-377",
+          "function_or_definition": "_can_wield_grenade_slot; generate_unwield_action; generate_action_overrides; generate_wield_chain_actions"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/utilities/action/action_handler.lua",
+          "lines": "214-247,266-316,547-590,697-761,846-909,1004-1048,1105-1135",
+          "function_or_definition": "ActionHandler._finish_action; start_action; stop_action; _validate_action; _validate_chain_action; _update_stop_input; action_input_is_currently_valid"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/extension_systems/weapon/actions/action_throw_grenade.lua",
+          "lines": "30-71,73-164,166-182",
+          "function_or_definition": "start; fixed_update; _spawn_projectile; finish"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/extension_systems/weapon/actions/action_weapon_base.lua",
+          "lines": "81-85",
+          "function_or_definition": "ActionWeaponBase.start consumption condition"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/extension_systems/weapon/actions/action_aim_projectile.lua",
+          "lines": "20-94",
+          "function_or_definition": "ActionAimProjectile.start / fixed_update / finish"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/extension_systems/ability/player_unit_ability_extension.lua",
+          "lines": "912-1084",
+          "function_or_definition": "consume_ability_usage_cost; consume_ability_charge; consume_ability_resource"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/extension_systems/projectile_damage/projectile_damage_extension.lua",
+          "lines": "149-432,433-733,736-806,879-945",
+          "function_or_definition": "fixed_update; post_update; on_impact; _spawn_cluster; _handle_explosion_achivements; _record_impact_concluded_stats"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/extension_systems/weapon/actions/utilities/action_utility.lua",
+          "lines": "52-88",
+          "function_or_definition": "ActionUtility.projectile_template; ability_item"
+        }
+      ],
+      "existing_state": [
+        "Current world/clock/simulation, context reset, existing effect windows and tx."
+      ],
+      "required_changes": [
+        "Retain only bounded scalar native observation identity and effect readback scoped to current owner; use existing context reset/disable/unload cleanup and immediate world acquisition. No cross-callback Actor/World/extension retention. Retire on death/respawn, owner/item/world replacement."
+      ],
+      "caller_changes": [
+        "F03 observation and F01 optional scalar profiles use existing lifecycle boundaries."
+      ],
+      "state_transition_invariants": [
+        "No native call after context retirement; no new global/native cache."
+      ],
+      "expected_behavior": "Prior C02 contract stays intact.",
+      "existing_behavior_to_preserve": [
+        "All prior C02 fixes and lifecycle teardown."
+      ],
+      "regression_risks": [
+        "Native stale reference or resurrected receipt."
+      ],
+      "development_completion_criteria": [
+        "New fields have explicit retirement; no new native cache or writer."
+      ],
+      "future_independent_acceptance": [
+        "World replacement, disable, unload, respawn, late callback and valid reentry."
+      ],
+      "depends_on": [],
+      "merge_rule": "Add these changes to existing parent and all prior batch extensions; do not replace prior contracts or remove dependencies. Use actual existing input/observation/economy owners. No executable validation."
+    },
+    {
+      "unit_id": "R01-NATIVE-RECEIPT",
+      "title": "FG_02 compatibility with exact ranged receipt owner",
+      "operation": "EXTEND",
+      "priority": "P1",
+      "priority_note": "Parent priority unchanged; additive FG_02 scope only. F01 economy is now concrete production guidance rather than a review-only parent finding.",
+      "change_class": "REVIEW_ONLY",
+      "parent_change_class": "PRODUCTION",
+      "original_requirement_ids": [
+        "03",
+        "07",
+        "21",
+        "22",
+        "23",
+        "24",
+        "27",
+        "31",
+        "45",
+        "50"
+      ],
+      "assigned_identities": [
+        "arc_grenade",
+        "adamant_grenade",
+        "adamant_grenade_improved",
+        "adamant_shock_mine",
+        "veteran_frag_grenade",
+        "veteran_smoke_grenade",
+        "veteran_krak_grenade",
+        "zealot_shock_grenade",
+        "zealot_fire_grenade",
+        "ogryn_grenade_box",
+        "ogryn_grenade_box_cluster",
+        "ogryn_grenade_frag",
+        "ogryn_grenade_friend_rock",
+        "broker_tox_grenade"
+      ],
+      "prior_extensions": [
+        {
+          "file": "BATCH_RANGED_01_IMPLEMENTATION_UNITS.json",
+          "unit_id": "R01-NATIVE-RECEIPT",
+          "operation": "ADD_COHERENT_IMPLEMENTATION_UNIT",
+          "priority": "P1",
+          "sha256": "1e3a4a71e8917c0cad53a4b0a9c434e112bc5e3d725fd5155322fb17ed95e9a6"
+        },
+        {
+          "file": "BATCH_RANGED_02_IMPLEMENTATION_UNITS.json",
+          "unit_id": "R01-NATIVE-RECEIPT",
+          "operation": "EXTEND_EXISTING",
+          "priority": "P1",
+          "sha256": "b7af77abe2903334adc5cc22658f45d24148378ee54bae817541a11384b0f7de"
+        },
+        {
+          "file": "BATCH_RANGED_03_IMPLEMENTATION_UNITS.json",
+          "unit_id": "R01-NATIVE-RECEIPT",
+          "operation": "EXTEND_EXISTING",
+          "priority": "P1",
+          "sha256": "8cdb4de88b6d7ea4a1ae0e87097a6946dc3179bdc62f8ce774fa61e542d6dcdf"
+        },
+        {
+          "file": "BATCH_RANGED_04_IMPLEMENTATION_UNITS.json",
+          "unit_id": "R01-NATIVE-RECEIPT",
+          "operation": "EXTEND_EXISTING_UNIT",
+          "priority": "P1",
+          "sha256": "0c822bccb1f4fad8ed0de53b0c8a77966c35035206a57f2aef7c14014c73f6f7"
+        },
+        {
+          "file": "BATCH_FG_01_IMPLEMENTATION_UNITS.json",
+          "unit_id": "R01-NATIVE-RECEIPT",
+          "operation": "EXTEND",
+          "priority": "P1",
+          "sha256": "340f4db1224efadb4862ad91b6737981f097774223cbe0a7ad44bb63a1e04945"
+        }
+      ],
+      "latest_source_precheck": "Read actual latest committed, pushed and uncommitted B18 source and these exact parent functions; retain newer equivalent corrections. No reset to 0412-02.",
+      "defect": "Review-only boundary: grenade dispatch must not be conflated with ordinary ranged shooting statistics or create duplicate observers.",
+      "production_or_acceptance_files": [
+        {
+          "path": "install/mods/SmartAbilities/scripts/mods/SmartAbilities/SmartAbilitiesActionCoordinator.lua",
+          "lines": "2921-2954,4419-4518",
+          "function_or_definition": "throw_observation18 and current receipt intake"
+        },
+        {
+          "path": "install/mods/SmartAbilities/scripts/mods/SmartAbilities/SmartAbilitiesInputRuntime.lua",
+          "lines": "230-270",
+          "function_or_definition": "release edge"
+        }
+      ],
+      "native_references": [
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/ability/player_abilities/player_abilities.lua",
+          "lines": "1-34",
+          "function_or_definition": "ability registration / resource normalization"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/weapon_templates.lua",
+          "lines": "377-395",
+          "function_or_definition": "native grenade template registry"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/base_template_settings.lua",
+          "lines": "11-20,110-135,323-377",
+          "function_or_definition": "_can_wield_grenade_slot; generate_unwield_action; generate_action_overrides; generate_wield_chain_actions"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/utilities/action/action_handler.lua",
+          "lines": "214-247,266-316,547-590,697-761,846-909,1004-1048,1105-1135",
+          "function_or_definition": "ActionHandler._finish_action; start_action; stop_action; _validate_action; _validate_chain_action; _update_stop_input; action_input_is_currently_valid"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/extension_systems/weapon/actions/action_throw_grenade.lua",
+          "lines": "30-71,73-164,166-182",
+          "function_or_definition": "start; fixed_update; _spawn_projectile; finish"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/extension_systems/weapon/actions/action_weapon_base.lua",
+          "lines": "81-85",
+          "function_or_definition": "ActionWeaponBase.start consumption condition"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/extension_systems/weapon/actions/action_aim_projectile.lua",
+          "lines": "20-94",
+          "function_or_definition": "ActionAimProjectile.start / fixed_update / finish"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/extension_systems/ability/player_unit_ability_extension.lua",
+          "lines": "912-1084",
+          "function_or_definition": "consume_ability_usage_cost; consume_ability_charge; consume_ability_resource"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/extension_systems/projectile_damage/projectile_damage_extension.lua",
+          "lines": "149-432,433-733,736-806,879-945",
+          "function_or_definition": "fixed_update; post_update; on_impact; _spawn_cluster; _handle_explosion_achivements; _record_impact_concluded_stats"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/extension_systems/weapon/actions/utilities/action_utility.lua",
+          "lines": "52-88",
+          "function_or_definition": "ActionUtility.projectile_template; ability_item"
+        }
+      ],
+      "existing_state": [
+        "Existing ranged exact native receipt parent and existing SmartAbilities G transaction."
+      ],
+      "required_changes": [
+        "Do not add G to ordinary ammo or shot-cardinality ledger. Reuse native action/owner identity contract and existing observation boundary where applicable; F03 owns exact G debit/dispatch/terminal, existing native stats owns effects. Extra grenade/child effects are not additional ordinary shots."
+      ],
+      "caller_changes": [
+        "Shared observer if required by F03, not second hook; preserve SmartAbilities release writer."
+      ],
+      "state_transition_invariants": [
+        "Distinct resource pools, generation and receipt domains; no cross-credit."
+      ],
+      "expected_behavior": "Existing ranged receipts remain unchanged, G uses exact owned route.",
+      "existing_behavior_to_preserve": [
+        "All RANGED_01-04 contracts, no new input writer."
+      ],
+      "regression_risks": [
+        "Cross-credit, duplicate native hook."
+      ],
+      "development_completion_criteria": [
+        "No ordinary ammo assumption or generic receipt reuse in G routes."
+      ],
+      "future_independent_acceptance": [
+        "G while ordinary weapon is active, physical/manual handoff, no false ranged shot."
+      ],
+      "depends_on": [
+        "C02-CONTEXT",
+        "C01-HOLD"
+      ],
+      "merge_rule": "Add these changes to existing parent and all prior batch extensions; do not replace prior contracts or remove dependencies. Use actual existing input/observation/economy owners. No executable validation."
+    },
+    {
+      "unit_id": "A03-FG",
+      "title": "FG_02 fourteen exact missing historical full-route registrations",
+      "operation": "EXTEND",
+      "priority": "P4",
+      "priority_note": "Parent priority unchanged; additive FG_02 scope only. F01 economy is now concrete production guidance rather than a review-only parent finding.",
+      "change_class": "validation",
+      "parent_change_class": "validation",
+      "original_requirement_ids": [
+        14,
+        19,
+        20,
+        29,
+        50
+      ],
+      "assigned_identities": [
+        "arc_grenade",
+        "adamant_grenade",
+        "adamant_grenade_improved",
+        "adamant_shock_mine",
+        "veteran_frag_grenade",
+        "veteran_smoke_grenade",
+        "veteran_krak_grenade",
+        "zealot_shock_grenade",
+        "zealot_fire_grenade",
+        "ogryn_grenade_box",
+        "ogryn_grenade_box_cluster",
+        "ogryn_grenade_frag",
+        "ogryn_grenade_friend_rock",
+        "broker_tox_grenade"
+      ],
+      "prior_extensions": [
+        {
+          "file": "BATCH_RANGED_02_IMPLEMENTATION_UNITS.json",
+          "unit_id": "A03-FG",
+          "operation": "EXTEND_EXISTING",
+          "priority": "P4",
+          "sha256": "b7af77abe2903334adc5cc22658f45d24148378ee54bae817541a11384b0f7de"
+        },
+        {
+          "file": "BATCH_FG_01_IMPLEMENTATION_UNITS.json",
+          "unit_id": "A03-FG",
+          "operation": "EXTEND",
+          "priority": "P4",
+          "sha256": "340f4db1224efadb4862ad91b6737981f097774223cbe0a7ad44bb63a1e04945"
+        }
+      ],
+      "latest_source_precheck": "Read actual latest committed, pushed and uncommitted B18 source and these exact parent functions; retain newer equivalent corrections. No reset to 0412-02.",
+      "defect": "All 14 exact historical fg18_full_* keys absent in current direct inventory; generic cancel/admitted-location cases are not full routes.",
+      "production_or_acceptance_files": [
+        {
+          "path": "validation/FG_LIFECYCLE_143.csv",
+          "lines": "1-61",
+          "function_or_definition": "56 historical route records plus 4 separate input contracts"
+        },
+        {
+          "path": "validation/evidence_b18/PENDING_SCOPE_143.json",
+          "lines": "all",
+          "function_or_definition": "fg original 56"
+        },
+        {
+          "path": "validation/harness/direct.py",
+          "lines": "41-73",
+          "function_or_definition": "inventory"
+        },
+        {
+          "path": "validation/harness/B16_EXPECTED_CASES_143.json",
+          "lines": "all",
+          "function_or_definition": "core/controllers/added registration"
+        },
+        {
+          "path": "validation/evidence_b18/EXTRA_INVENTORY_143.json",
+          "lines": "all",
+          "function_or_definition": "extra registration"
+        },
+        {
+          "path": "validation/harness/test_fg16.lua",
+          "lines": "237-261,335-451",
+          "function_or_definition": "fg18_grenade_admitted_location; exact production cancel adapter; fg18_native_overhand_camera_cancel; fg16 cancel scenarios"
+        },
+        {
+          "path": "validation/current_acceptance18.py",
+          "lines": "492-498,552,596",
+          "function_or_definition": "report exact fg18_full key; historical separate contract inventory"
+        }
+      ],
+      "native_references": [
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/ability/player_abilities/player_abilities.lua",
+          "lines": "1-34",
+          "function_or_definition": "ability registration / resource normalization"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/weapon_templates.lua",
+          "lines": "377-395",
+          "function_or_definition": "native grenade template registry"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/base_template_settings.lua",
+          "lines": "11-20,110-135,323-377",
+          "function_or_definition": "_can_wield_grenade_slot; generate_unwield_action; generate_action_overrides; generate_wield_chain_actions"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/utilities/action/action_handler.lua",
+          "lines": "214-247,266-316,547-590,697-761,846-909,1004-1048,1105-1135",
+          "function_or_definition": "ActionHandler._finish_action; start_action; stop_action; _validate_action; _validate_chain_action; _update_stop_input; action_input_is_currently_valid"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/extension_systems/weapon/actions/action_throw_grenade.lua",
+          "lines": "30-71,73-164,166-182",
+          "function_or_definition": "start; fixed_update; _spawn_projectile; finish"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/extension_systems/weapon/actions/action_weapon_base.lua",
+          "lines": "81-85",
+          "function_or_definition": "ActionWeaponBase.start consumption condition"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/extension_systems/weapon/actions/action_aim_projectile.lua",
+          "lines": "20-94",
+          "function_or_definition": "ActionAimProjectile.start / fixed_update / finish"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/extension_systems/ability/player_unit_ability_extension.lua",
+          "lines": "912-1084",
+          "function_or_definition": "consume_ability_usage_cost; consume_ability_charge; consume_ability_resource"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/extension_systems/projectile_damage/projectile_damage_extension.lua",
+          "lines": "149-432,433-733,736-806,879-945",
+          "function_or_definition": "fixed_update; post_update; on_impact; _spawn_cluster; _handle_explosion_achivements; _record_impact_concluded_stats"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/extension_systems/weapon/actions/utilities/action_utility.lua",
+          "lines": "52-88",
+          "function_or_definition": "ActionUtility.projectile_template; ability_item"
+        }
+      ],
+      "existing_state": [
+        "Existing direct.py inventory, B16/extra registration lists, test_fg16 native fixture adapters, current_acceptance18 report keys."
+      ],
+      "required_changes": [
+        "Register each exact scenario ID in existing direct inventory and actual test_fg16.lua dispatcher; reuse shared native throw adapter and existing admitted-location/cancel scenarios but extend with exact per-record assertions and fresh raw evidence. Use actual selected native identity even when item/template shared.",
+        "Each exact case must exercise preflight, actual native admission, retained location/target, actual one release, exact pool payment/free, native local dispatch, effect-specific evidence/unknown, camera settlement, physical previous-weapon cancel and terminal. Include distinct negative assertions (wrong generation, predispatch cancel, wrong pool, no false progress, duplicate release, late receipt).",
+        "Update current report to consume exact current authenticated phase evidence and case result, never generic partial fixture PASS. Keep native/server-only evidence separate with NOT_VERIFIED if unavailable. Preserve existing 56 denominator, 4 separate input contracts, 6 delegated and inactive separately. No historical PASS reuse."
+      ],
+      "caller_changes": [
+        "Existing harness and current report only; no new suite/framework. A05 exact-field intake consumes raw route receipts."
+      ],
+      "state_transition_invariants": [
+        "Each unique route ID and phase evidence; no fixture duplication as proof; no denominator expansion; no runtime validation executed."
+      ],
+      "expected_behavior": "14 additional exact historical route registrations and field assertions, independently verifiable later.",
+      "existing_behavior_to_preserve": [
+        "All prior A03 FG01 and delegated cases, historical definitions."
+      ],
+      "regression_risks": [
+        "Generic fixture renamed full route, incorrectly passing missing server effect, losing original rows."
+      ],
+      "development_completion_criteria": [
+        "All 14 exact keys reachable with complete native route assertions and exact evidence schema; no false PASS."
+      ],
+      "future_independent_acceptance": [
+        "Future authorized exact-candidate native/live witness per phase, negative cases; exact selected talent and actual native outcome for each variant."
+      ],
+      "depends_on": [
+        "F03-SETTLE",
+        "N01-PENANCE",
+        "A02-FIRE",
+        "A04-JIT",
+        "F04-DISCHARGE",
+        "F04-DOCTRINE",
+        "F04-WHISTLE",
+        "F04-BASE-SKULL",
+        "FG01-SKULL-ORDER"
+      ],
+      "merge_rule": "Add these changes to existing parent and all prior batch extensions; do not replace prior contracts or remove dependencies. Use actual existing input/observation/economy owners. No executable validation."
+    },
+    {
+      "unit_id": "A05-MATRIX",
+      "title": "FG_02 exact route phase proof intake",
+      "operation": "EXTEND",
+      "priority": "P4",
+      "priority_note": "Parent priority unchanged; additive FG_02 scope only. F01 economy is now concrete production guidance rather than a review-only parent finding.",
+      "change_class": "validation",
+      "parent_change_class": "validation",
+      "original_requirement_ids": [
+        3,
+        8,
+        12,
+        42,
+        44,
+        46,
+        47,
+        50
+      ],
+      "assigned_identities": [
+        "arc_grenade",
+        "adamant_grenade",
+        "adamant_grenade_improved",
+        "adamant_shock_mine",
+        "veteran_frag_grenade",
+        "veteran_smoke_grenade",
+        "veteran_krak_grenade",
+        "zealot_shock_grenade",
+        "zealot_fire_grenade",
+        "ogryn_grenade_box",
+        "ogryn_grenade_box_cluster",
+        "ogryn_grenade_frag",
+        "ogryn_grenade_friend_rock",
+        "broker_tox_grenade"
+      ],
+      "prior_extensions": [
+        {
+          "file": "BATCH_RANGED_01_IMPLEMENTATION_UNITS.json",
+          "unit_id": "A05-MATRIX",
+          "operation": "EXTEND_EXISTING_UNIT",
+          "priority": "P7",
+          "sha256": "1e3a4a71e8917c0cad53a4b0a9c434e112bc5e3d725fd5155322fb17ed95e9a6"
+        },
+        {
+          "file": "BATCH_RANGED_02_IMPLEMENTATION_UNITS.json",
+          "unit_id": "A05-MATRIX",
+          "operation": "EXTEND_EXISTING",
+          "priority": "P4",
+          "sha256": "b7af77abe2903334adc5cc22658f45d24148378ee54bae817541a11384b0f7de"
+        },
+        {
+          "file": "BATCH_RANGED_03_IMPLEMENTATION_UNITS.json",
+          "unit_id": "A05-MATRIX",
+          "operation": "EXTEND_EXISTING",
+          "priority": "P4",
+          "sha256": "8cdb4de88b6d7ea4a1ae0e87097a6946dc3179bdc62f8ce774fa61e542d6dcdf"
+        },
+        {
+          "file": "BATCH_RANGED_04_IMPLEMENTATION_UNITS.json",
+          "unit_id": "A05-MATRIX",
+          "operation": "EXTEND_EXISTING_UNIT",
+          "priority": "P4",
+          "sha256": "0c822bccb1f4fad8ed0de53b0c8a77966c35035206a57f2aef7c14014c73f6f7"
+        },
+        {
+          "file": "BATCH_FG_01_IMPLEMENTATION_UNITS.json",
+          "unit_id": "A05-MATRIX",
+          "operation": "EXTEND",
+          "priority": "P4",
+          "sha256": "340f4db1224efadb4862ad91b6737981f097774223cbe0a7ad44bb63a1e04945"
+        }
+      ],
+      "latest_source_precheck": "Read actual latest committed, pushed and uncommitted B18 source and these exact parent functions; retain newer equivalent corrections. No reset to 0412-02.",
+      "defect": "Do not count a registered scenario or local throw as proof of all original FG lifecycle columns; no new ranged/melee matrix rows.",
+      "production_or_acceptance_files": [
+        {
+          "path": "validation/FG_LIFECYCLE_143.csv",
+          "lines": "1-61",
+          "function_or_definition": "56 historical route records plus 4 separate input contracts"
+        },
+        {
+          "path": "validation/evidence_b18/PENDING_SCOPE_143.json",
+          "lines": "all",
+          "function_or_definition": "fg original 56"
+        },
+        {
+          "path": "validation/harness/direct.py",
+          "lines": "41-73",
+          "function_or_definition": "inventory"
+        },
+        {
+          "path": "validation/harness/B16_EXPECTED_CASES_143.json",
+          "lines": "all",
+          "function_or_definition": "core/controllers/added registration"
+        },
+        {
+          "path": "validation/evidence_b18/EXTRA_INVENTORY_143.json",
+          "lines": "all",
+          "function_or_definition": "extra registration"
+        },
+        {
+          "path": "validation/harness/test_fg16.lua",
+          "lines": "237-261,335-451",
+          "function_or_definition": "fg18_grenade_admitted_location; exact production cancel adapter; fg18_native_overhand_camera_cancel; fg16 cancel scenarios"
+        },
+        {
+          "path": "validation/current_acceptance18.py",
+          "lines": "492-498,552,596",
+          "function_or_definition": "report exact fg18_full key; historical separate contract inventory"
+        }
+      ],
+      "native_references": [],
+      "existing_state": [
+        "Existing current acceptance raw receipts, exact case identity, historical FG lifecycle CSV columns."
+      ],
+      "required_changes": [
+        "Apply existing exact-field authenticated evidence evaluator to FG route phases; admission, release, payment, effect and terminal have distinct identities and provenance. Preserve all original columns and append exact route evidence in existing framework without changing original denominators.",
+        "Missing registration/assertion, incomplete native proof and external live server result stay distinct. Keep raw current identity, action context, native selected ID, source/hash, occurrence; no transfer of old PASS."
+      ],
+      "caller_changes": [
+        "A03 exact route case -> current_acceptance18 report and existing witness intake."
+      ],
+      "state_transition_invariants": [
+        "No generic PASS, no fabricated native absence, no adding 14 to ranged/melee denominator."
+      ],
+      "expected_behavior": "Exact native route phase accounting with unknown retained.",
+      "existing_behavior_to_preserve": [
+        "All prior A02/A05 range, melee, absence and gate contracts."
+      ],
+      "regression_risks": [
+        "False complete row from partial proof, denominator corruption."
+      ],
+      "development_completion_criteria": [
+        "14 rows mapped exactly, original four contract rows separate, no changes to historical matrix counts."
+      ],
+      "future_independent_acceptance": [
+        "Future raw authenticated exact current case, missing/duplicate/wrong phase receipts and current native evidence."
+      ],
+      "depends_on": [
+        "A02-FIRE",
+        "A04-JIT",
+        "A03-FG",
+        "R01-CONTACT",
+        "R01-NATIVE-RECEIPT",
+        "R01-HITSCAN-GEOMETRY",
+        "R02-STAFF",
+        "R03-PLASMA-PLAN",
+        "R03-PHOSPHOR-VALUE",
+        "R01-CHEM",
+        "R04-SHELL-STATE",
+        "R04-THUMPER-VALUE"
+      ],
+      "merge_rule": "Add these changes to existing parent and all prior batch extensions; do not replace prior contracts or remove dependencies. Use actual existing input/observation/economy owners. No executable validation."
+    }
+  ],
+  "closed_source_investigation_omissions": [
+    {
+      "identity": "arc_grenade",
+      "original_omission": {
+        "category": "FG_HISTORICAL",
+        "identity": "arc_grenade",
+        "status": "SOURCE_INVESTIGATION_INCOMPLETE",
+        "uninspected": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/ability/player_abilities/abilities/cryptic_abilities.lua; native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/grenades/arc_grenade.lua; native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/weapon_template_generators/grenade_weapon_template_generator.lua (generated base actions; not executed); every inherited talent-specific effect callback, alternative resource configuration and matching production scoring branch was not individually closed. Settlement-specific disposition only; see separate source omission ledger."
+      },
+      "new_status": "CONFIRMED_PRODUCTION_CHANGE_REQUIRED"
+    },
+    {
+      "identity": "adamant_grenade",
+      "original_omission": {
+        "category": "FG_HISTORICAL",
+        "identity": "adamant_grenade",
+        "status": "SOURCE_INVESTIGATION_INCOMPLETE",
+        "uninspected": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/ability/player_abilities/abilities/adamant_abilities.lua; native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/grenades/adamant_grenade.lua; native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/weapon_template_generators/grenade_weapon_template_generator.lua (generated base actions; not executed); every inherited talent-specific effect callback, alternative resource configuration and matching production scoring branch was not individually closed. Settlement-specific disposition only; see separate source omission ledger."
+      },
+      "new_status": "CONFIRMED_PRODUCTION_CHANGE_REQUIRED"
+    },
+    {
+      "identity": "adamant_grenade_improved",
+      "original_omission": {
+        "category": "FG_HISTORICAL",
+        "identity": "adamant_grenade_improved",
+        "status": "SOURCE_INVESTIGATION_INCOMPLETE",
+        "uninspected": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/ability/player_abilities/abilities/adamant_abilities.lua; native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/grenades/adamant_grenade.lua; native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/weapon_template_generators/grenade_weapon_template_generator.lua (generated base actions; not executed); every inherited talent-specific effect callback, alternative resource configuration and matching production scoring branch was not individually closed. Settlement-specific disposition only; see separate source omission ledger."
+      },
+      "new_status": "CONFIRMED_PRODUCTION_CHANGE_REQUIRED"
+    },
+    {
+      "identity": "adamant_shock_mine",
+      "original_omission": {
+        "category": "FG_HISTORICAL",
+        "identity": "adamant_shock_mine",
+        "status": "SOURCE_INVESTIGATION_INCOMPLETE",
+        "uninspected": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/ability/player_abilities/abilities/adamant_abilities.lua; native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/grenades/shock_mine.lua; native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/weapon_template_generators/mine_weapon_template_generator.lua (generated base actions; not executed); every inherited talent-specific effect callback, alternative resource configuration and matching production scoring branch was not individually closed. Settlement-specific disposition only; see separate source omission ledger."
+      },
+      "new_status": "CONFIRMED_PRODUCTION_CHANGE_REQUIRED"
+    },
+    {
+      "identity": "veteran_frag_grenade",
+      "original_omission": {
+        "category": "FG_HISTORICAL",
+        "identity": "veteran_frag_grenade",
+        "status": "SOURCE_INVESTIGATION_INCOMPLETE",
+        "uninspected": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/ability/player_abilities/abilities/veteran_abilities.lua; native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/grenades/frag_grenade.lua; native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/weapon_template_generators/grenade_weapon_template_generator.lua (generated base actions; not executed); every inherited talent-specific effect callback, alternative resource configuration and matching production scoring branch was not individually closed. Settlement-specific disposition only; see separate source omission ledger."
+      },
+      "new_status": "CONFIRMED_PRODUCTION_CHANGE_REQUIRED"
+    },
+    {
+      "identity": "veteran_smoke_grenade",
+      "original_omission": {
+        "category": "FG_HISTORICAL",
+        "identity": "veteran_smoke_grenade",
+        "status": "SOURCE_INVESTIGATION_INCOMPLETE",
+        "uninspected": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/ability/player_abilities/abilities/veteran_abilities.lua; native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/grenades/smoke_grenade.lua; native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/weapon_template_generators/grenade_weapon_template_generator.lua (generated base actions; not executed); every inherited talent-specific effect callback, alternative resource configuration and matching production scoring branch was not individually closed. Settlement-specific disposition only; see separate source omission ledger."
+      },
+      "new_status": "CONFIRMED_PRODUCTION_CHANGE_REQUIRED"
+    },
+    {
+      "identity": "veteran_krak_grenade",
+      "original_omission": {
+        "category": "FG_HISTORICAL",
+        "identity": "veteran_krak_grenade",
+        "status": "SOURCE_INVESTIGATION_INCOMPLETE",
+        "uninspected": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/ability/player_abilities/abilities/veteran_abilities.lua; native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/grenades/krak_grenade.lua; native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/weapon_template_generators/grenade_handleless_weapon_template_generator.lua (generated base actions; not executed); every inherited talent-specific effect callback, alternative resource configuration and matching production scoring branch was not individually closed. Settlement-specific disposition only; see separate source omission ledger."
+      },
+      "new_status": "CONFIRMED_PRODUCTION_CHANGE_REQUIRED"
+    },
+    {
+      "identity": "zealot_shock_grenade",
+      "original_omission": {
+        "category": "FG_HISTORICAL",
+        "identity": "zealot_shock_grenade",
+        "status": "SOURCE_INVESTIGATION_INCOMPLETE",
+        "uninspected": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/ability/player_abilities/abilities/zealot_abilities.lua; native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/grenades/shock_grenade.lua; native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/weapon_template_generators/grenade_handleless_weapon_template_generator.lua (generated base actions; not executed); every inherited talent-specific effect callback, alternative resource configuration and matching production scoring branch was not individually closed. Settlement-specific disposition only; see separate source omission ledger."
+      },
+      "new_status": "CONFIRMED_PRODUCTION_CHANGE_REQUIRED"
+    },
+    {
+      "identity": "zealot_fire_grenade",
+      "original_omission": {
+        "category": "FG_HISTORICAL",
+        "identity": "zealot_fire_grenade",
+        "status": "SOURCE_INVESTIGATION_INCOMPLETE",
+        "uninspected": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/ability/player_abilities/abilities/zealot_abilities.lua; native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/grenades/fire_grenade.lua; native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/weapon_template_generators/grenade_weapon_template_generator.lua (generated base actions; not executed); every inherited talent-specific effect callback, alternative resource configuration and matching production scoring branch was not individually closed. Settlement-specific disposition only; see separate source omission ledger."
+      },
+      "new_status": "CONFIRMED_PRODUCTION_CHANGE_REQUIRED"
+    },
+    {
+      "identity": "ogryn_grenade_box",
+      "original_omission": {
+        "category": "FG_HISTORICAL",
+        "identity": "ogryn_grenade_box",
+        "status": "SOURCE_INVESTIGATION_INCOMPLETE",
+        "uninspected": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/ability/player_abilities/abilities/ogryn_abilities.lua; native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/grenades/ogryn_grenade_box.lua; native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/weapon_template_generators/grenade_weapon_template_generator.lua (generated base actions; not executed); every inherited talent-specific effect callback, alternative resource configuration and matching production scoring branch was not individually closed. Settlement-specific disposition only; see separate source omission ledger."
+      },
+      "new_status": "CONFIRMED_PRODUCTION_CHANGE_REQUIRED"
+    },
+    {
+      "identity": "ogryn_grenade_box_cluster",
+      "original_omission": {
+        "category": "FG_HISTORICAL",
+        "identity": "ogryn_grenade_box_cluster",
+        "status": "SOURCE_INVESTIGATION_INCOMPLETE",
+        "uninspected": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/ability/player_abilities/abilities/ogryn_abilities.lua; native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/grenades/ogryn_grenade_box_cluster.lua; native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/weapon_template_generators/grenade_weapon_template_generator.lua (generated base actions; not executed); every inherited talent-specific effect callback, alternative resource configuration and matching production scoring branch was not individually closed. Settlement-specific disposition only; see separate source omission ledger."
+      },
+      "new_status": "CONFIRMED_PRODUCTION_CHANGE_REQUIRED"
+    },
+    {
+      "identity": "ogryn_grenade_frag",
+      "original_omission": {
+        "category": "FG_HISTORICAL",
+        "identity": "ogryn_grenade_frag",
+        "status": "SOURCE_INVESTIGATION_INCOMPLETE",
+        "uninspected": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/ability/player_abilities/abilities/ogryn_abilities.lua; native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/grenades/ogryn_grenade_frag.lua; native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/weapon_template_generators/grenade_weapon_template_generator.lua (generated base actions; not executed); every inherited talent-specific effect callback, alternative resource configuration and matching production scoring branch was not individually closed. Settlement-specific disposition only; see separate source omission ledger."
+      },
+      "new_status": "CONFIRMED_PRODUCTION_CHANGE_REQUIRED"
+    },
+    {
+      "identity": "ogryn_grenade_friend_rock",
+      "original_omission": {
+        "category": "FG_HISTORICAL",
+        "identity": "ogryn_grenade_friend_rock",
+        "status": "SOURCE_INVESTIGATION_INCOMPLETE",
+        "uninspected": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/ability/player_abilities/abilities/ogryn_abilities.lua; native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/grenades/ogryn_grenade_friend_rock.lua; native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/weapon_template_generators/grenade_weapon_template_generator.lua (generated base actions; not executed); every inherited talent-specific effect callback, alternative resource configuration and matching production scoring branch was not individually closed. Settlement-specific disposition only; see separate source omission ledger."
+      },
+      "new_status": "CONFIRMED_PRODUCTION_CHANGE_REQUIRED"
+    },
+    {
+      "identity": "broker_tox_grenade",
+      "original_omission": {
+        "category": "FG_HISTORICAL",
+        "identity": "broker_tox_grenade",
+        "status": "SOURCE_INVESTIGATION_INCOMPLETE",
+        "uninspected": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/ability/player_abilities/abilities/broker_abilities.lua; native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/grenades/tox_grenade.lua; native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/weapon_template_generators/grenade_weapon_template_generator.lua (generated base actions; not executed); every inherited talent-specific effect callback, alternative resource configuration and matching production scoring branch was not individually closed. Settlement-specific disposition only; see separate source omission ledger."
+      },
+      "new_status": "CONFIRMED_PRODUCTION_CHANGE_REQUIRED"
+    }
+  ],
+  "unresolved_source_investigation": [],
+  "untouched_parent_units": [
+    "F02-ASSAIL",
+    "FG01-SKULL-ORDER",
+    "F04-BASE-SKULL",
+    "F04-WHISTLE",
+    "F04-DISCHARGE",
+    "F04-DOCTRINE"
+  ],
+  "workflow": "Latest actual B18 state first. P0 production corrections first. After each coherent production change update CURRENT_SCOPE_143.json and WORK_STATE.md, commit and immediately push to smartfamily-143-b18 before next change. Preserve AGENTS.md rule. Separate acceptance infrastructure commits. No executable validation before or after commits/push. Existing final authorized private packaging exception only, no release approval or B19."
+}

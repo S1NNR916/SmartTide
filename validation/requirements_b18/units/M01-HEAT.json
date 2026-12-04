@@ -1,0 +1,112 @@
+{
+  "unit_id": "M01-HEAT",
+  "canonical_class": "PRODUCTION",
+  "canonical_priority": "P1",
+  "batch_id": "DEV_09",
+  "original_requirement_ids": [
+    1,
+    2,
+    9,
+    10,
+    12
+  ],
+  "dependencies_original_union": [
+    "C01-HOLD",
+    "C02-CONTEXT",
+    "M01-POWER"
+  ],
+  "depends_on_batches": [
+    "DEV_01",
+    "DEV_02",
+    "DEV_07"
+  ],
+  "internal_dependency_members": [],
+  "external_evidence_dependencies": [],
+  "binding_resolution_notes": [],
+  "implementation_checklist_deduplicated": [
+    "Use observed inventory overheat_state, charge_level and current charge_template; project overtime only while active and immediate increase at sweep start using actual Overheat rules. Soft lockout keyword differs from hard lockout; do not model as contact debit. Deactivation changes charge_template_name to none. If native rate not resolved, disallow speculative later powered branch, not legal current action.",
+    "Seed live state in runtime_special_state/build_plan; update copied projected branch at the corresponding native event in Engine.choose. Preserve legal native graph and actual executor. Retire on real generation change, never target change.",
+    "Use existing planner and special semantics only; do not add a competing trigger."
+  ],
+  "defining_contract": {
+    "source": "SMARTTIDE_B18_FINAL_IMPLEMENTATION_WORK_QUEUE.json",
+    "contract": {
+      "unit_id": "M01-HEAT",
+      "priority": "P1",
+      "change_class": "production",
+      "disposition": "CONFIRMED_PRODUCTION_CHANGE_REQUIRED",
+      "original_requirement_ids": [
+        1,
+        2,
+        9,
+        10,
+        12
+      ],
+      "latest_source_precheck": "Read actual latest committed/pushed and uncommitted source, AGENTS.md, CURRENT_SCOPE_143.json and WORK_STATE.md; inspect these exact functions and retain any newer equivalent fix. Do not reset to 0412-02. If resolved, record evidence and skip redundant edit.",
+      "defect": "WeaponSpecialCharging projected state does not follow native across-action transition; powersword_2h_p1_m1, powersword_2h_p1_m2, powersword_p2_m1, powersword_p2_m2",
+      "production_or_acceptance_files": [
+        {
+          "path": "install/mods/SmartMelee/scripts/mods/SmartMelee/SmartMeleeSpecialSemantics.lua",
+          "functions_and_lines": "native_contact_activations:6-49; runtime_special_state:249-275"
+        },
+        {
+          "path": "install/mods/SmartMelee/scripts/mods/SmartMelee/SmartMeleeCombatPlanner.lua",
+          "functions_and_lines": "build_plan:563-650"
+        },
+        {
+          "path": "install/mods/SmartMelee/scripts/mods/SmartMelee/SmartMeleeDecisionEngine.lua",
+          "functions_and_lines": "Engine.choose:815-821,980-982,1054-1064"
+        }
+      ],
+      "native_references": [
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/extension_systems/weapon/special_classes/weapon_special_charging.lua",
+          "functions_and_lines": "26-92; fixed_update, activation/deactivation and on_sweep_action_start"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/power_swords_2h/powersword_2h_p1_m1.lua",
+          "functions_and_lines": "actual activation, conditional chains and tweak_data in per-mark inventory"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/power_swords_2h/powersword_2h_p1_m2.lua",
+          "functions_and_lines": "actual activation, conditional chains and tweak_data in per-mark inventory"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/power_swords/powersword_p2_m1.lua",
+          "functions_and_lines": "actual activation, conditional chains and tweak_data in per-mark inventory"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/power_swords/powersword_p2_m2.lua",
+          "functions_and_lines": "actual activation, conditional chains and tweak_data in per-mark inventory"
+        }
+      ],
+      "existing_state": "Existing live slot special state, native counter/expiry, beam branch contacts, active variant, projected action times.",
+      "required_changes": [
+        "Use observed inventory overheat_state, charge_level and current charge_template; project overtime only while active and immediate increase at sweep start using actual Overheat rules. Soft lockout keyword differs from hard lockout; do not model as contact debit. Deactivation changes charge_template_name to none. If native rate not resolved, disallow speculative later powered branch, not legal current action.",
+        "Seed live state in runtime_special_state/build_plan; update copied projected branch at the corresponding native event in Engine.choose. Preserve legal native graph and actual executor. Retire on real generation change, never target change."
+      ],
+      "caller_changes": "Use existing planner and special semantics only; do not add a competing trigger.",
+      "state_transition_invariants": [
+        "Only real native read grants spend permission.",
+        "No invented universal threshold or timer.",
+        "Keep other classes, defense and native cancel unchanged."
+      ],
+      "expected_behavior": "Use observed inventory overheat_state, charge_level and current charge_template; project overtime only while active and immediate increase at sweep start using actual Overheat rules. Soft lockout keyword differs from hard lockout; do not model as contact debit. Deactivation changes charge_template_name to none. If native rate not resolved, disallow speculative later powered branch, not legal current action.",
+      "existing_behavior_to_preserve": "Arc Maul, Transonic and current native legal branch/executor, defensive arbitration.",
+      "regression_risks": "Overstating predicted resources, wrong active deactivation/clock, conflating hit and sweep start.",
+      "development_completion_criteria": "Use observed inventory overheat_state, charge_level and current charge_template; project overtime only while active and immediate increase at sweep start using actual Overheat rules. Soft lockout keyword differs from hard lockout; do not model as contact debit. Deactivation changes charge_template_name to none. If native rate not resolved, disallow speculative later powered branch, not legal current action.",
+      "future_independent_acceptance": "Exact same mark, native active state, special admission, attack/abort/block/kill/heat/expiry, target replacement, actual spend and terminal; independent later acceptance.",
+      "depends_on": [
+        "M01-POWER",
+        "C01-HOLD",
+        "C02-CONTEXT"
+      ],
+      "executable_validation_authorized": false,
+      "order": 7
+    }
+  },
+  "additive_contracts": [],
+  "latest_state": "PENDING_LATEST_SOURCE_RECONCILIATION",
+  "validation_status": "NOT_ATTEMPTED",
+  "do_not_execute_validation": true
+}
