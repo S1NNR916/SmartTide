@@ -2357,7 +2357,21 @@ function M.step(tx,o)
     end
     tx.held_inputs145=tx.held_inputs145 or {}
     if out.done then
-        for key in pairs(tx.held_inputs145) do out.inputs[key]=false end
+        for key in pairs(tx.held_inputs145) do
+            local aim=key=="action_one_hold" and tx.def.throwable and tx.throw_mode=="overhand"
+                and tx.throw_release_fixed25==nil and tx._sa_grenade_aim18
+            local shield=key=="combat_ability_hold" and tx.def.kind=="item_shield"
+                and tx._sa_shield_release18==nil and tx._sa_shield_aim18
+            local context=aim and aim.aim_context or shield and shield.context
+            local start=aim and aim.aim_start or shield and shield.start
+            if context~=nil and context==o.native_action_context_id and start==o.native_action_start_t then
+                -- The existing native cancel writer alone can settle a
+                -- same-generation positive HOLD that would otherwise fire.
+                out.inputs[key]=nil
+            else
+                out.inputs[key]=false
+            end
+        end
         tx.held_inputs145={}
     else
         for key,value in pairs(out.inputs or {}) do

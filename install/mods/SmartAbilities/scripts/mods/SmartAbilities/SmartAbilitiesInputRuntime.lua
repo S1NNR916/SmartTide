@@ -119,9 +119,10 @@ function M.bind(d)
             local current_template25=native_component_field(component25,"template_name")
             local weapon25=ext(ctx.unit,"weapon_system")
             local exact=true
-            if grenade_release25 and not tx.manual_wielded then
+            if grenade_release25 then
                 local aim=tx._sa_grenade_aim18
-                exact=aim~=nil and aim.aim_context~=nil
+                exact=aim~=nil and aim.aim_context~=nil and aim.component==component25
+                    and weapon25 and weapon25._action_handler==aim.handler
                     and native_component_field(component25,"action_context_id")==aim.aim_context
                     and native_component_field(component25,"start_t")==aim.aim_start
             end
@@ -218,7 +219,10 @@ function M.bind(d)
                 and tx.clock_generation24~=commit_clock24:generation())
             or (tx.simulation_generation24~=nil and commit_clock24
                 and tx.simulation_generation24~=commit_clock24:simulation_generation()) then
-            finish(tx,{why="commit-context-changed24",restore=false},now)
+            local changed={why="commit-context-changed24",restore=false,completed=false}
+            local retained=grenade_cancel25(tx,changed,s,ctx,ws,cache,lookup,index,now,attack,block)
+            if retained~=nil then return retained end
+            finish(tx,changed,now)
             return false
         end
         local committed,commit_reason=Input144.commit(staged,cache,lookup,index,
@@ -256,7 +260,9 @@ function M.bind(d)
                 bridge_emit146("G_EQUIP_ACCEPTED",tx,now)
             end
             if grenade_phase25=="wield" and grenade_input25 and finite(ws.action_context_id146) then
-                tx._sa_grenade_aim18={fixed=commit_fixed24,context=ws.action_context_id146}
+                local weapon=ext(ctx.unit,'weapon_system')
+                tx._sa_grenade_aim18={fixed=commit_fixed24,context=ws.action_context_id146,raw=grenade_raw25,
+                    component=comp(ctx.unit,'weapon_action'),handler=weapon and weapon._action_handler}
             end
             if grenade_release25 then
                 tx.throw_release_fixed25=commit_fixed24

@@ -3,8 +3,8 @@
   "branch": "smartfamily-143-b18",
   "imported_specification": "B18_CONSOLIDATED_V1",
   "audited_checkpoint": "0412-02",
-  "reconciled_head": "e0cfe084bc376af1fb69a0734a7284e7b12c2ed9",
-  "remote_head": "e0cfe084bc376af1fb69a0734a7284e7b12c2ed9",
+  "reconciled_head": "c97e675c3bc13398e3b3314000be31ec3dd0cfd5",
+  "remote_head": "c97e675c3bc13398e3b3314000be31ec3dd0cfd5",
   "state": "DEVELOPMENT_CANDIDATE",
   "environment": {
     "luajit": "UNAVAILABLE_REPORTED_BY_USER",
@@ -35,9 +35,9 @@
       "push_verified": false,
       "acceptance": "NOT_ATTEMPTED",
       "current_checkpoint": {
-        "source": "SmartPlasmaController.lua:native_request18/tick",
-        "implemented": "Observe exact automatic brace ownership before maintaining RMB or requesting a charged shot. Bind charged and quick shot requests to native input, slot, handler and action identity. Keep physical brace assistance separate.",
-        "pending": "F/G overhand and SmartPet cancellation and restoration. Reconcile P2M3 native special terminal accounting."
+        "source": "SmartAbilitiesActionCoordinator.lua:grenade_cancel25/grenade_aim_owned18/_sa_parse_input; SmartAbilitiesInputRuntime.lua; SmartAbilitiesPolicy.lua:step",
+        "implemented": "Route exact owned overhand/shield aim into the existing native cancel path before generic cleanup. Preserve physical commands and use the exact adopted or emitted native aim receipt for release.",
+        "pending": "SmartPet order cancellation and restoration. Reconcile P2M3 native special terminal accounting and remaining shared aim paths."
       },
       "completed_checkpoints": [
         {
@@ -53,6 +53,13 @@
           "source": "SmartAimingNativeInput.lua:same_charge143/observe_charge/drain_tick/finish; SmartAimingTriggerAndLedger.lua:_manual_weapon_switch85",
           "implemented": "Retain the exact charge through nonfiring input handoff and native interruption. Preserve partial-magazine/reload admission. No reload replay or synthetic cancel release. Distinguish a native shot during cancellation.",
           "pending": "Plasma brace receipt, F/G overhand and SmartPet cancellation and restoration. Reconcile P2M3 native special terminal accounting."
+        },
+        {
+          "commit": "c97e675c3bc13398e3b3314000be31ec3dd0cfd5",
+          "push_verified": true,
+          "source": "SmartPlasmaController.lua:native_request18/tick",
+          "implemented": "Observe exact automatic brace ownership before maintaining RMB or requesting a charged shot. Bind charged and quick shot requests to native input, slot, handler and action identity. Keep physical brace assistance separate.",
+          "pending": "F/G overhand and SmartPet cancellation and restoration. Reconcile P2M3 native special terminal accounting."
         }
       ]
     },
@@ -1093,7 +1100,7 @@
   "current_work": {
     "batch": "DEV_02",
     "unit": "C01-HOLD",
-    "next_step": "Carry exact overhand grenade or shield cancellation through the existing ability writer before generic transaction cleanup."
+    "next_step": "Preserve the exact SmartPet native aim cancellation and let manual or replacement equipment ownership retire any automatic restoration."
   },
   "release_approved": false,
   "bootstrap": {
