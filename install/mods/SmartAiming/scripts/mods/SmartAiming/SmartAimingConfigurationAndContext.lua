@@ -313,8 +313,44 @@ return function(shared)
         return not player.remote and human
     end
 
+    local function registered_targeting_context()
+        local pm = Managers and Managers.player
+        local player = pm and pm:local_player_safe(1)
+        local unit = player and player.player_unit
+        if not unit or player.__deleted or not _player_is_local_human(player) then return end
+
+        -- ScriptUnit.has_extension is the current registration. ALIVE can lag
+        -- behind the registered local targeting extension in Psykhanium.
+        local ext = ScriptUnit.has_extension(unit, "smart_targeting_system")
+        if not ext or ext._unit ~= unit or ext._player ~= player then return end
+
+        local wm = Managers.world
+        local world = wm and wm:has_world("level_world") and wm:world("level_world")
+        if not world or ext._world ~= world then return end
+        local physics = World.physics_world(world)
+        if not physics or ext._physics_world ~= physics then return end
+        return player, unit, ext, physics
+    end
+
+    function _retire_targeting_context()
+        mod._smart_targeting_ext = nil
+        mod._cached_player_unit = nil
+        mod._cached_player = nil
+        mod._frame_enemy_active, mod._frame_objective_active = nil, nil
+    end
+
+    local function remember_targeting_context(player, unit, ext)
+        if mod._smart_targeting_ext ~= ext or mod._cached_player_unit ~= unit
+            or mod._cached_player ~= player then
+            _retire_targeting_context()
+            mod._smart_targeting_ext = ext
+            mod._cached_player_unit = unit
+            mod._cached_player = player
+        end
+    end
+
     function _capture_smart_targeting(ext, unit_arg)
-        if not ext then return false end
+        if not ext or not mod:is_enabled() then return false end
         local stats = mod._stats
         if stats then stats.capture_seen = (stats.capture_seen or 0) + 1 end
 
@@ -330,49 +366,41 @@ return function(shared)
             return false
         end
 
-        -- The stock extension is authoritative for its own local unit.  Do NOT gate this
-        -- capture on the global ALIVE table: Psykhanium telemetry proved that ALIVE[unit]
-        -- can stay false while PlayerUnitSmartTargetingExtension.fixed_update is actively
-        -- running for that same local unit.  The fixed_update unit argument / ext._unit is
-        -- therefore a stronger runtime proof of validity here.
         local unit = unit_arg or ext._unit
         if unit == nil then
             if stats then stats.capture_reject_no_unit = (stats.capture_reject_no_unit or 0) + 1 end
             return false
         end
 
-        mod._smart_targeting_ext = ext
-        mod._cached_player_unit = unit
-        mod._cached_player = player
+        local owner, current_unit, registered = registered_targeting_context()
+        if not registered then
+            _retire_targeting_context()
+            return false
+        end
+        if registered ~= ext or current_unit ~= unit or owner ~= player then return false end
+        remember_targeting_context(owner, unit, ext)
         if stats then stats.capture_accept = (stats.capture_accept or 0) + 1 end
         return true
     end
 
     function _direct_local_context()
-        -- Safe gameplay fallback.  We validate by the presence of the unit's stock
-        -- smart-targeting extension rather than the global ALIVE table; the latter is not
-        -- authoritative for the Psykhanium local player in Patch 1.13.
-        local pm = Managers.player
-        local player = pm and pm:local_player_safe(1) or nil
-        local unit = player and player.player_unit or nil
-        if unit == nil then return nil, nil, nil end
-
-        local ok_ext, ext = pcall(ScriptUnit.has_extension, unit, "smart_targeting_system")
-        if not ok_ext or not ext then return nil, nil, nil end
-
-        mod._smart_targeting_ext = ext
-        mod._cached_player_unit = unit
-        mod._cached_player = player
-        return player, unit, ext
+        local player, unit, ext, physics = registered_targeting_context()
+        if not ext then
+            _retire_targeting_context()
+            return
+        end
+        if mod:is_enabled() then remember_targeting_context(player, unit, ext) end
+        return player, unit, ext, physics
     end
 
     function _stock_targeting_context()
-        local ext = mod._smart_targeting_ext
-        local unit = mod._cached_player_unit
-        if ext and unit ~= nil and ext._unit == unit and (ext._is_local_unit == true or _player_is_local_human(ext._player)) then
-            return mod._cached_player or ext._player, unit, ext
+        if not mod._smart_targeting_ext then return end
+        local player, unit, ext, physics = registered_targeting_context()
+        if ext == mod._smart_targeting_ext and unit == mod._cached_player_unit
+            and player == mod._cached_player then
+            return player, unit, ext, physics
         end
-        return nil, nil, nil
+        _retire_targeting_context()
     end
 
 
@@ -460,23 +488,20 @@ return function(shared)
     end
 
     function _hook_context(self)
+        if not self then return nil, nil, "none", nil end
         -- V0.1.9: the authoritative path is the stock local smart-targeting extension that
         -- is demonstrably executing fixed_update.  This avoids the false ALIVE[unit] gate
         -- seen in Psykhanium (26k+ local extension callbacks, all previously rejected).
         local player, unit, ext = _stock_targeting_context()
-        if unit then return player, unit, "stock-smart-targeting", ext end
+        if unit and self._player == player and self._smart_targeting_extension == ext then
+            return player, unit, "stock-smart-targeting", ext
+        end
 
         -- Gameplay manager path remains a fallback, but it is validated structurally by
         -- smart_targeting_system rather than ALIVE[unit].
         player, unit, ext = _direct_local_context()
-        if unit then return player, unit, "manager-safe-direct", ext end
-
-        -- Zero-manager fallback for unusual transitions.
-        local op = self and self._player or nil
-        local ou = _player_unit(op)
-        if ou then
-            local oext = ScriptUnit.has_extension(ou, "smart_targeting_system")
-            return op, ou, "orientation-player", oext
+        if unit and self._player == player and self._smart_targeting_extension == ext then
+            return player, unit, "manager-safe-direct", ext
         end
 
         return nil, nil, "none", nil
@@ -495,8 +520,12 @@ return function(shared)
     function _hook_camera(self, player, player_unit, targeting_ext)
         -- Use the exact ray Darktide smart-targeting uses: first-person position plus
         -- weapon recoil and sway. This avoids a second, subtly different camera model.
-        local ext = targeting_ext or mod._smart_targeting_ext
-        if ext and ext._unit == player_unit and type(ext._targeting_parameters) == "function" then
+        local owner, unit, ext = _direct_local_context()
+        if not ext or owner ~= player or unit ~= player_unit or (targeting_ext and targeting_ext ~= ext)
+            or (self and (self._player ~= owner or self._smart_targeting_extension ~= ext)) then
+            return nil, nil, "none"
+        end
+        if type(ext._targeting_parameters) == "function" then
             local ok, pos, fwd = pcall(ext._targeting_parameters, ext)
             if ok and _vector3_magnitude(pos) ~= nil
                 and (_vector3_magnitude(fwd) or 0) > 0.0001 then

@@ -4,6 +4,7 @@ Branch `smartfamily-143-b18`. `MODE=DEVELOPMENT`, `VALIDATION_EXECUTION_OWNER=EX
 
 ## Consolidated handoff
 
+- `DEV_01 / C02-CONTEXT` is in progress. Aiming camera, stock targets, ADS, manual-object geometry and PhysicsWorld queries now require the current local player, the registered targeting extension and the current level world. Disable, unload, reset and owner loss retire all three cached ownership references. Legacy fire release and charged-input teardown check the live owner before native access. Source work remains for live mode snapshots, dependent lifetimes and decoder retirement. The bootstrap was pushed and verified at `bcd5456cb4b54deb493dbc95f5f872c01f140d98`.
 - The bootstrap starts from the actual private branch at `f4d835a691fd1af0cab84dc1f881fe127236c8c5`. Local and remote matched with a clean worktree before import. The handoff ZIP's CRC and listed file hashes matched. Existing commits, dependency files and native source are preserved. No executable validation was performed.
 - `DEV_01` starts with `C02-CONTEXT`. Native equipment handoff and specialized-controller retirement already exist. The cached targeting extension, current-world resolution, profile lifetimes and dependent owners still need reconciliation. `C01-HOLD` retains the earlier automatic cancel changes and has an open physical-override path. [Batch plan](requirements_b18/IMPLEMENTATION_BATCHES.json) · [Mutable state](requirements_b18/IMPLEMENTATION_STATE.json)
 

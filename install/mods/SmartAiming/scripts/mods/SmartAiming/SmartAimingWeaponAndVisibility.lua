@@ -19,7 +19,6 @@ return function(shared)
             local ok, player = pcall(pm.local_player_safe, pm, 1)
             if ok and player and not player.__deleted then return player end
         end
-        return mod._cached_player and not mod._cached_player.__deleted and mod._cached_player or nil
     end
 
     -- Stable closure: no new callback allocation in the 60-Hz aim loop.
@@ -254,8 +253,9 @@ return function(shared)
         return ok and value == true, ok and type(value)=="boolean"
     end
 
-    function _safe_alternate_fire_active(ude)
-        local component = ude:read_component("alternate_fire")
+    local function current_alternate_fire_active()
+        local _, unit = _direct_local_context()
+        local component = unit and _read_component(unit, "alternate_fire")
         return component ~= nil and component.is_active == true
     end
 
@@ -270,10 +270,7 @@ return function(shared)
         if mode~=1 then return false end
         local service=_input_service()
         if _input_bool(service,"action_two_hold") or _input_bool(service,"action_two_pressed") then return true end
-        local ext=mod._smart_targeting_ext
-        local ude=ext and ext._unit_data_extension
-        local ok,active=pcall(function() return ude and _safe_alternate_fire_active(ude) end)
-        return ok and active==true
+        return current_alternate_fire_active()
     end
     function _activation_ok(objective)
         -- One cached decision per render frame, not one counter per candidate/ray.
@@ -288,11 +285,8 @@ return function(shared)
             local ads = _input_bool(service, "action_two_hold") or _input_bool(service, "action_two_pressed")
             local firing = _input_bool(service, "action_one_hold") or _input_bool(service, "action_one_pressed")
             -- Toggle-ADS is an actual weapon state even when RMB is no longer held.
-            local ext = mod._smart_targeting_ext
-            local ude = ext and ext._unit_data_extension
-            if not ads and ude then
-                local ok, active = pcall(_safe_alternate_fire_active, ude)
-                ads = ok and active == true
+            if not ads then
+                ads = current_alternate_fire_active()
             end
             if ads then mod._stats.activation_ads = mod._stats.activation_ads + 1 end
             if firing then mod._stats.activation_firing = mod._stats.activation_firing + 1 end
@@ -520,14 +514,8 @@ return function(shared)
     end
 
     function _physics_world()
-        local ext = mod._smart_targeting_ext
-        if ext and ext._unit == mod._cached_player_unit and ext._physics_world then
-            return ext._physics_world
-        end
-        local wm = Managers.world
-        if not wm or not wm:has_world("level_world") then return nil end
-        local world = wm:world("level_world")
-        return world and World.physics_world(world) or nil
+        local _, _, _, physics = _direct_local_context()
+        return physics
     end
 
     function _hit_belongs_to_target(hit_unit, target_unit)
@@ -540,11 +528,12 @@ return function(shared)
     end
 
     function mod.smartmelee_manual_surface18(player)
-        if not mod:is_enabled() or player~=mod._cached_player_unit or not ALIVE[player] then return 'unknown' end
+        if not mod:is_enabled() then return 'unknown' end
+        local _, unit, _, world = _direct_local_context()
+        if not world or player ~= unit then return 'unknown' end
         local data=ScriptUnit.has_extension(player,'unit_data_system')
         local fp=data and data:read_component('first_person')
-        local world=_physics_world()
-        if not world or not fp or not fp.position or not fp.rotation then return 'unknown' end
+        if not fp or not fp.position or not fp.rotation then return 'unknown' end
         -- One short reticle query for unowned physical input. The sweep's
         -- collision filter excludes unrelated sensors. This query cannot
         -- certify a melee contact or authorize an attack against an object.

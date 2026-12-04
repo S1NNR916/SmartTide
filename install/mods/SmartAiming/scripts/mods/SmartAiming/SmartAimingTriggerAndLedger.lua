@@ -67,10 +67,11 @@ return function(shared)
         if clock and type(clock.generation)=='function' and type(clock.simulation_generation)=='function' then return clock end
     end
     function shared._legacy_release_owned18(receipt,handler)
-        local player=handler and handler._player
         if not receipt or not receipt.component or receipt.handler~=handler
-            or not player or player~=mod._cached_player or player.player_unit~=receipt.player
-            or not _health_alive(receipt.player) then return false end
+            or not handler then return false end
+        local player, unit = shared._direct_local_context()
+        if not player or handler._player ~= player or unit ~= receipt.player
+            or not _health_alive(unit) then return false end
         local clock=legacy_control_clock18()
         if clock~=receipt.clock or (clock and (clock:generation()~=receipt.epoch
             or clock:simulation_generation()~=receipt.simulation)) then return false end
@@ -681,7 +682,7 @@ return function(shared)
         alive=_health_alive,
         cancelled=function() mod._shot_auto_authorization13=nil end,
         target=function(c)
-            local pos,fwd=_hook_camera(nil,c.handler._player,c.player,mod._smart_targeting_ext)
+            local pos,fwd=_hook_camera(nil,c.handler._player,c.player)
             local unit,reason,zone,range,armor,hit,name = _direct_enemy19(c.player,c.profile,pos,fwd,'responsive')
             if not unit then return nil,reason end
             if c.penance_offer then
@@ -1069,7 +1070,7 @@ return function(shared)
         mod._frame_input = saved_input
         mod._frame_enemy_active, mod._frame_objective_active = nil, nil
         if not active then stop("activation"); return end
-        local pos, fwd = _hook_camera(nil, self._player, unit, mod._smart_targeting_ext)
+        local pos, fwd = _hook_camera(nil, self._player, unit)
         if not pos or not fwd then stop("camera"); return end
         local aligned, alignment_reason, actual_zone = _fire_alignment(target, pos, fwd)
         if not aligned then stop(alignment_reason); return end

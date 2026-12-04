@@ -1322,7 +1322,7 @@ function M.new(shared, cache_value)
         local ext=ScriptUnit.has_extension(unit,'weapon_system')
         local wt=ext and ext.weapon_template and ext:weapon_template()
         if not wt or type(wt.actions)~='table' then return false,'weapon_template_unavailable' end
-        local origin,fwd=shared._hook_camera(nil,handler._player,unit,mod._smart_targeting_ext)
+        local origin,fwd=shared._hook_camera(nil,handler._player,unit)
         if not origin or not fwd then return false,'camera_unavailable' end
         self.current_inferno_weapon_cap=s.name=='inferno' and inferno_weapon_stack_cap146(ext) or nil
         local warp=read(unit,'warp_charge')
@@ -1663,7 +1663,7 @@ function M.new(shared, cache_value)
         local secondary_enabled=auto_enabled and
             settings('smart_staff68_auto_secondary',true)==true
         if manual_rmb then cancel_cooling() end
-        local origin,fwd=shared._hook_camera(nil,handler._player,unit,mod._smart_targeting_ext)
+        local origin,fwd=shared._hook_camera(nil,handler._player,unit)
         if not origin or not fwd then
             reset(true);return in_charge or in_firing or manual_rmb
         end

@@ -720,7 +720,7 @@ return function(shared)
         local cycle=mod._fire_cycle
         if (mod._v45_footprint_rays or 0)+cycle.FOOTPRINT_RAYS>cycle.FOOTPRINT_BUDGET then return nil end
         local point=candidate.point_box and candidate.point_box:unbox() or candidate.point
-        local pos=_hook_camera(nil,mod._cached_player,player,mod._smart_targeting_ext)
+        local pos=_hook_camera(nil,mod._cached_player,player)
         if not point or not pos or not wp.mode or not wp.mode.shotshell then return nil end
         local diff=point-pos;local dist=Vector3.length(diff)
         if dist<0.1 then return nil end

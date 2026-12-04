@@ -156,6 +156,7 @@ return function(shared)
         mod._melee_motion_next21=nil
         mod._aim_clock_last_t_next21=nil
         _stop_fire_simulation()
+        _retire_targeting_context()
         mod._fire_observation, mod._fire_release_pending = nil, nil
         mod._sticky_unit, mod._sticky_age = nil, 0
         mod._rear360_occlusion_hold146=nil
@@ -1104,7 +1105,7 @@ return function(shared)
         if #normal_items~=1 then return nil end
         for i=2,#scene.items do add(scene.items[i]) end
         if #normal_items<2 then return nil end
-        local origin=_hook_camera(nil,mod._cached_player,ctx.unit,mod._smart_targeting_ext)
+        local origin=_hook_camera(nil,mod._cached_player,ctx.unit)
         if not origin then return nil end
         local _,_,_,base_effect=aoe.choose(normal_items,target.unit,origin,base_geometry,true)
         local _,_,covered,alt_effect=aoe.choose(special_items,target.unit,origin,alt_geometry,true)
@@ -1330,9 +1331,7 @@ return function(shared)
         end
         mod._target = nil
         mod._ranged_point_memory25=nil;mod._ranged_point_signature25=nil
-        mod._smart_targeting_ext = nil
-        mod._cached_player_unit = nil
-        mod._cached_player = nil
+        _retire_targeting_context()
         mod._frame_input = nil
         mod._frame_enemy_active, mod._frame_objective_active = nil, nil
     end)
@@ -1384,6 +1383,7 @@ return function(shared)
         mod._aim_intra_capped81=false
         mod._trigger49_stop()
         _stop_fire_simulation()
+        _retire_targeting_context()
     end
 
     mod:command('smartaim_profile80_status',

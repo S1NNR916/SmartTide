@@ -543,7 +543,8 @@ function M.new_lifecycle(shared,cache_value)
     function s:shutdown(exit_game)
         local p=self.pending or self.drain
         self:cancel()
-        if p and not p.released and not exit_game then
+        local _, unit = shared._direct_local_context()
+        if p and unit == p.unit and not p.released and not exit_game then
             p.abort=nil
             self.drain=p;saved.drain=p
             if type(mod.hook_enable)=='function' then mod:hook_enable('HumanInputHandler','_parse_input') end
@@ -553,6 +554,16 @@ function M.new_lifecycle(shared,cache_value)
         local p=self.drain
         if not p then return false end
         if not handler or not handler._player or not shared._player_is_local_human(handler._player) then return false end
+        local owner, unit = shared._direct_local_context()
+        if owner and handler._player ~= owner then return false end
+        if not owner or unit ~= p.unit then
+            self.drain=nil;saved.drain=nil
+            note('teardown_owner_changed')
+            if not mod:is_enabled() and type(mod.hook_disable)=='function' then
+                mod:hook_disable('HumanInputHandler','_parse_input')
+            end
+            return true
+        end
         -- Defensive secondary gate: a native wield always invalidates an older
         -- teardown, even when some future caller invokes drain_tick directly.
         -- No physical or synthetic weapon selection cache entry is rewritten.
@@ -567,7 +578,7 @@ function M.new_lifecycle(shared,cache_value)
                 return false
             end
         end
-        local data=ScriptUnit.has_extension(handler._player.player_unit,'unit_data_system')
+        local data=ScriptUnit.has_extension(unit,'unit_data_system')
         if data and type(shared._safe_extension_resimulating)=='function' then
             local ok,resim=pcall(shared._safe_extension_resimulating,data)
             if not ok or resim then return false end
@@ -580,8 +591,6 @@ function M.new_lifecycle(shared,cache_value)
             end
             return true
         end
-        if not handler._player or handler._player.player_unit~=p.unit
-            or not shared._player_is_local_human(handler._player) then return finish('teardown_owner_changed') end
         local inv=shared._read_component(p.unit,'inventory')
         local wa=shared._read_component(p.unit,'weapon_action')
         local ext=ScriptUnit.has_extension(p.unit,'weapon_system')
@@ -863,7 +872,7 @@ function M.new_lifecycle(shared,cache_value)
         local geometry=false
         if target and target.unit and not target.objective and not target.smart_melee
             and shared._target_alive(target.unit,false) and shared._fire_alignment then
-            local pos,fwd=shared._hook_camera(nil,handler._player,unit,mod._smart_targeting_ext)
+            local pos,fwd=shared._hook_camera(nil,handler._player,unit)
             if pos and fwd then
                 local yes,aligned=pcall(shared._fire_alignment,target,pos,fwd)
                 geometry=yes and aligned==true

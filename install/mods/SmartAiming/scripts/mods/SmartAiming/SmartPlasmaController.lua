@@ -170,7 +170,7 @@ function M.new(shared,cache_value)
             visible=false,aligned=false}
         if not target or not target.unit or target.objective or target.smart_melee or
             not shared._target_alive(target.unit,false) then return c end
-        local origin,forward=shared._hook_camera(nil,player,unit,mod._smart_targeting_ext)
+        local origin,forward=shared._hook_camera(nil,player,unit)
         if not origin or not forward then return c end
         -- Same central first-hit/weakspot policy as every other native SmartAim
         -- shot. A wall or barely visible silhouette is not enough.

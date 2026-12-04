@@ -94,7 +94,7 @@ return function(shared)
             safe(FixedFrame.get_latest_fixed_time),action._action_component,
             NativeInput.read_field146(native,'action_context_id'))
         local auto=origin=='auto_trigger' or origin=='auto_legacy' or origin=='auto_charge_native'
-        local pos,fwd=shared._hook_camera(nil,mod._cached_player,unit,mod._smart_targeting_ext)
+        local pos,fwd=shared._hook_camera(nil,mod._cached_player,unit)
         local current,zone,dist
         if target and not target.objective and pos and fwd and shared._health_alive(target.unit) then
             -- Match the same current native/manual range used by acquisition.

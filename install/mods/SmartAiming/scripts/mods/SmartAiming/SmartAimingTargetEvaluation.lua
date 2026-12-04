@@ -580,9 +580,8 @@ return function(shared)
     end
 
     function _stock_target_unit()
-        local ext = mod._smart_targeting_ext
-        local local_unit = mod._cached_player_unit
-        if not ext or local_unit == nil or ext._unit ~= local_unit then return nil, nil end
+        local _, _, ext = _direct_local_context()
+        if not ext then return nil, nil end
         local td = ext._targeting_data
         local unit = td and td.unit
         if not _health_alive(unit) then

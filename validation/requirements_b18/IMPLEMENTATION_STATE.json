@@ -3,8 +3,8 @@
   "branch": "smartfamily-143-b18",
   "imported_specification": "B18_CONSOLIDATED_V1",
   "audited_checkpoint": "0412-02",
-  "reconciled_head": "f4d835a691fd1af0cab84dc1f881fe127236c8c5",
-  "remote_head": "f4d835a691fd1af0cab84dc1f881fe127236c8c5",
+  "reconciled_head": "bcd5456cb4b54deb493dbc95f5f872c01f140d98",
+  "remote_head": "bcd5456cb4b54deb493dbc95f5f872c01f140d98",
   "state": "DEVELOPMENT_CANDIDATE",
   "environment": {
     "luajit": "UNAVAILABLE_REPORTED_BY_USER",
@@ -36,7 +36,7 @@
       "acceptance": "NOT_ATTEMPTED"
     },
     "C02-CONTEXT": {
-      "state": "PENDING_LATEST_SOURCE_RECONCILIATION",
+      "state": "IN_PROGRESS",
       "source_evidence": [
         {
           "commit": "f4d835a691fd1af0cab84dc1f881fe127236c8c5",
@@ -56,7 +56,12 @@
       ],
       "commit": null,
       "push_verified": false,
-      "acceptance": "NOT_ATTEMPTED"
+      "acceptance": "NOT_ATTEMPTED",
+      "current_checkpoint": {
+        "source": "SmartAimingConfigurationAndContext.lua:registered_targeting_context/_retire_targeting_context; SmartAimingNativeInput.lua:shutdown/drain_tick",
+        "implemented": "Current local player, targeting registration and level PhysicsWorld gate Aiming camera, ADS, stock target and manual surface reads. Context roots retire together and native release checks the live owner.",
+        "pending": "Fresh ranged profile and geometry snapshots, dependent native readers and decoder retirement."
+      }
     },
     "F04-DISCHARGE": {
       "state": "PENDING_LATEST_SOURCE_RECONCILIATION",
@@ -494,7 +499,7 @@
   },
   "batches": {
     "DEV_01": {
-      "state": "PENDING",
+      "state": "IN_PROGRESS",
       "members": [
         "C02-CONTEXT"
       ],
@@ -994,7 +999,7 @@
   "current_work": {
     "batch": "DEV_01",
     "unit": "C02-CONTEXT",
-    "next_step": "Verify the current registered local targeting owner, bind physics to the live world and route lifecycle teardown through the existing owner reset."
+    "next_step": "Remove cross-callback live ranged route and profile reuse. Reconcile dependent target and native controller retirement."
   },
   "release_approved": false,
   "bootstrap": {
@@ -1010,6 +1015,7 @@
       0,
       0
     ],
-    "automatic_validation_on_git_path": "NO_ACTIVE_REPO_HOOKS_OR_TRACKED_ACTIONS"
+    "automatic_validation_on_git_path": "NO_ACTIVE_REPO_HOOKS_OR_TRACKED_ACTIONS",
+    "pushed_commit": "bcd5456cb4b54deb493dbc95f5f872c01f140d98"
   }
 }
