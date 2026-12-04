@@ -3,8 +3,8 @@
   "branch": "smartfamily-143-b18",
   "imported_specification": "B18_CONSOLIDATED_V1",
   "audited_checkpoint": "0412-02",
-  "reconciled_head": "bf09e7b8f3f550766099311f065104fd3299a585",
-  "remote_head": "bf09e7b8f3f550766099311f065104fd3299a585",
+  "reconciled_head": "86ab2c866e337b6e05854aa6b4564d901d137b8a",
+  "remote_head": "86ab2c866e337b6e05854aa6b4564d901d137b8a",
   "state": "DEVELOPMENT_CANDIDATE",
   "environment": {
     "luajit": "UNAVAILABLE_REPORTED_BY_USER",
@@ -35,9 +35,9 @@
       "push_verified": false,
       "acceptance": "NOT_ATTEMPTED",
       "current_checkpoint": {
-        "source": "SmartPetOrderReliability.lua:matching_aim/_order_abort_values/_order_restore_allowed18; SmartPetPhysicalInput.lua; SmartPetViewAndTagging.lua",
-        "implemented": "Sample physical controls before writes, retire on actual Blitz takeover or exact native scope end, carry the admitted aim hold through unrelated physical inputs and restore only through the confirmed old equipment generation.",
-        "pending": "Puzzle matching-serial cancellation and P2M3 native special terminal accounting. Reconcile remaining shared Psyker aim paths."
+        "source": "SmartPuzzleSolver/InputOwner.lua:pre/fixed; ServoAdapter.lua:manual/cancel_sent",
+        "implemented": "Tie Puzzle cancellation to the matching live Servo and puzzle serials. Distinguish real RMB from locally emitted cancel input.",
+        "pending": "P2M3 native special terminal accounting and remaining shared Psyker aim proof."
       },
       "completed_checkpoints": [
         {
@@ -67,6 +67,13 @@
           "source": "SmartAbilitiesActionCoordinator.lua:grenade_cancel25/grenade_aim_owned18/_sa_parse_input; SmartAbilitiesInputRuntime.lua; SmartAbilitiesPolicy.lua:step",
           "implemented": "Route exact owned overhand/shield aim into the existing native cancel path before generic cleanup. Preserve physical commands and use the exact adopted or emitted native aim receipt for release.",
           "pending": "SmartPet order cancellation and restoration. Reconcile P2M3 native special terminal accounting and remaining shared aim paths."
+        },
+        {
+          "commit": "86ab2c866e337b6e05854aa6b4564d901d137b8a",
+          "push_verified": true,
+          "source": "SmartPetOrderReliability.lua:matching_aim/_order_abort_values/_order_restore_allowed18; SmartPetPhysicalInput.lua; SmartPetViewAndTagging.lua",
+          "implemented": "Sample physical controls before writes, retire on actual Blitz takeover or exact native scope end, carry the admitted aim hold through unrelated physical inputs and restore only through the confirmed old equipment generation.",
+          "pending": "Puzzle matching-serial cancellation and P2M3 native special terminal accounting. Reconcile remaining shared Psyker aim paths."
         }
       ]
     },
@@ -1107,7 +1114,7 @@
   "current_work": {
     "batch": "DEV_02",
     "unit": "C01-HOLD",
-    "next_step": "Reconcile Puzzle manual cancellation against the matching native serial and distinguish P2M3 native forced contact from cancellation."
+    "next_step": "Distinguish P2M3 native forced contact from cancellation and reconcile the remaining Psyker aim paths."
   },
   "release_approved": false,
   "bootstrap": {

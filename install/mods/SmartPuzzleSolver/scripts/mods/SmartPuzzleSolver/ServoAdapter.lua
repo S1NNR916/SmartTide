@@ -2,7 +2,7 @@
 local S={}
 function S.new(api,suspended)
     suspended=suspended or setmetatable({}, {__mode="k"})
-    local self={attempts=0,accepted=0,tag_confirmed=0,cancel_requests=0,fallbacks=0}
+    local self={attempts=0,accepted=0,tag_confirmed=0,cancel_requests=0,fallbacks=0,serial=0}
     local function pending(phase) return phase=="AWAIT_TAG" or phase=="TAG_CONFIRMED" or phase=="CANCEL_SENT" end
     function self:stop(handoff,reason)
         if self.target and pending(self.phase) then
@@ -19,14 +19,17 @@ function S.new(api,suspended)
             end
         end
         self.target=nil;self.owner=nil;self.phase=nil;self.deadline=nil
+        self.serial=self.serial+1
     end
-    function self:manual()
-        if self.phase=="COMPLETE_OBSERVED" then return end
+    function self:manual(target,owner,serial)
+        if self.target~=target or self.owner~=owner or self.serial~=serial
+            or self.phase=="COMPLETE_OBSERVED" then return false end
         if self.target and pending(self.phase) then
             suspended[self.target]=self.owner
             api.release(self.target,self.owner)
         end
         self.phase="MANUAL"
+        return true
     end
     function self:observe_completion(target,owner)
         if not target or self.target~=target or self.owner~=owner then return false end
@@ -76,8 +79,10 @@ function S.new(api,suspended)
     function self:cancel_ready(target,owner)
         return self.target==target and self.owner==owner and self.phase=="TAG_CONFIRMED" and api.own_tag(target,owner)==true
     end
-    function self:cancel_sent(t)
+    function self:cancel_sent(t,serial)
+        if self.serial~=serial or self.phase~="TAG_CONFIRMED" then return false end
         self.phase="CANCEL_SENT";self.deadline=t+1.5;self.cancel_requests=self.cancel_requests+1
+        return true
     end
     function self:check_cancel_timeout(t)
         if self.phase=="CANCEL_SENT" and t>=self.deadline then

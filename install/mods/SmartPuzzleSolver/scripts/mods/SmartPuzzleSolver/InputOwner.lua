@@ -2,9 +2,9 @@
 -- No direct writes to HumanInputHandler caches, RPCs, minigame state, clocks or outcomes.
 local I={}
 local axes={"move_forward","move_backward","move_left","move_right"}
-local holds={"action_one_hold","interact_hold","jump_held","action_two_hold","sprinting","combat_ability_hold","grenade_ability_hold"}
+local holds={"action_one_hold","interact_hold","jump_held","action_two_hold","sprinting","combat_ability_hold","grenade_ability_hold","action_two_pressed"}
 function I.new(A,session,servo,api)
-    local self={scope=nil,values={},overrides={},frames=0,reads=0,context_calls=0,failures=0}
+    local self={scope=nil,values={},overrides={},frames=0,reads=0,context_calls=0,failures=0,entry_serial=0}
     local function clear(t) for k in pairs(t) do t[k]=nil end end
     self.gate_counts_r8={}
     function self:gate_r8(reason,kind,event)
@@ -15,6 +15,11 @@ function I.new(A,session,servo,api)
             if api.observe_gate then api.observe_gate(reason,kind,event,session.s,self.gate_counts_r8) end
         end
     end
+    function self:retire_cancel_serial(m)
+        if self.entry~=m then return end
+        self.entry_serial=self.entry_serial+1
+        self.synthetic_cancel=nil
+    end
     function self:stop(reason)
         -- Missing reason is diagnostic UNKNOWN, never evidence of a native handoff.
         if reason==nil then reason="UNKNOWN_STOP" end
@@ -24,6 +29,7 @@ function I.new(A,session,servo,api)
         if self.entry or session.s then
             gate_ok,gate_error=pcall(self.gate_r8,self,reason,kind,"END")
         end
+        self:retire_cancel_serial(self.entry)
         self.scope=nil;self.native_scope136=nil;self.native_handler136=nil;clear(self.values);clear(self.overrides);self.entry=nil;self.owner=nil;self.cs=nil
         self.ready=nil;self.synthetic_cancel=nil;self.axis_receipt51=nil;self.time=nil;self.frame=nil
         session:stop(reason);servo:stop(handoff,reason)
@@ -125,18 +131,23 @@ function I.new(A,session,servo,api)
         if type(locked)~="table" or next(locked)~=nil then
             self:gate_r8("UI_LOCK",kind)
             if session.s then session.s.manual=true end
-            servo:manual()
+            servo:manual(m._minigame_unit,u,servo.serial)
+            self.synthetic_cancel=nil
             self.ready=nil
             return run_native_guarded(func,h,service,dt,t,frame,service,yaw,pitch,roll)
         end
         clear(self.values);clear(self.overrides)
-        local manual=sample(service,locked) or (not self.synthetic_cancel and physical_cancel(h))
+        local receipt=self.synthetic_cancel
+        local same_cancel=receipt and receipt.handler==h and receipt.service==service
+            and receipt.entry==m and receipt.owner==u and receipt.serial==self.entry_serial
+            and receipt.servo_serial==servo.serial
+        local manual=sample(service,locked) or (not same_cancel and physical_cancel(h))
         self.synthetic_cancel=nil
         local allow=self.ready==true and not manual
         -- Initial interact hold belongs to entering the puzzle. Wait for release.
         if not self.ready and not manual then self.ready=true end
         local veto=manual and self.ready==true
-        if veto then servo:manual() end
+        if veto then servo:manual(m._minigame_unit,u,servo.serial) end
         local servo_wait=false
         if allow and session.s and kind=="decode_symbols" and api.servo_enabled() and not (session.s and (session.s.manual or session.s.pending or session.s.move_pending)) and not m:is_completed() then
             servo:check_cancel_timeout(t)
@@ -213,16 +224,25 @@ function I.new(A,session,servo,api)
             if api.is_local(h) then self:stop("CONTEXT_EXIT") end
             return func(h,dt,t,service,ui_action)
         end
+        local target=m._minigame_unit
+        local serial,entry_serial=servo.serial,self.entry_serial
+        local record=session.s
         if type(locked)~="table" or next(locked)~=nil or (session.s and session.s.manual) then
-            servo:manual();if session.s then session.s.manual=true end
+            if servo:manual(target,u,serial) and record and session.s==record then record.manual=true end
             return func(h,dt,t,service,ui_action)
         end
-        if not servo:cancel_ready(m._minigame_unit,u) then return func(h,dt,t,service,ui_action) end
+        if not servo:cancel_ready(target,u) then return func(h,dt,t,service,ui_action) end
         clear(self.values);clear(self.overrides)
-        if sample(service,locked) then servo:manual();if session.s then session.s.manual=true end;clear(self.values);return func(h,dt,t,service,ui_action) end
+        local manual=sample(service,locked)
+        if self.entry_serial~=entry_serial or self.entry~=m or self.owner~=u or servo.serial~=serial or manual then
+            if manual and self.entry_serial==entry_serial and servo:manual(target,u,serial)
+                and record and session.s==record then record.manual=true end
+            clear(self.values)
+            return func(h,dt,t,service,ui_action)
+        end
+        if not servo:cancel_sent(t,serial) then clear(self.values);return func(h,dt,t,service,ui_action) end
         self.overrides.action_two_pressed=true
-        self.synthetic_cancel=true
-        servo:cancel_sent(t)
+        self.synthetic_cancel={handler=h,service=service,entry=m,owner=u,serial=entry_serial,servo_serial=serial}
         return run_scoped(func,h,service,dt,t,service,ui_action)
     end
     return self
