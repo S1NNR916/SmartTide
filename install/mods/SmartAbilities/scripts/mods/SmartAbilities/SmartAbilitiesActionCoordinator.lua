@@ -3370,10 +3370,15 @@ function M.install(mod, h)
         if not shield_aim_owned18(tx,ws,fixed) then return false end
         local placement=comp(ctx.unit,"action_place")
         local position=native_component_field(placement,"position")
-        return native_component_field(placement,"aiming_place")==true
+        local valid=native_component_field(placement,"aiming_place")==true
             and native_component_field(placement,"can_place")==true
             and position~=nil and finite(position.x) and finite(position.y) and finite(position.z)
             and not forbidden_near(s,xyz(position),15)
+        if not valid or tx.def.weapon~="psyker_force_field" then return valid end
+        -- The native aim component supplies the current plane, including rotation.
+        -- A plane between the owner and the shooters is a placement opportunity.
+        local rotation=native_component_field(placement,"rotation")
+        return rotation~=nil and P.wall_opportunity(s,tx.capped_shield,position,Quaternion.forward(rotation))~=nil
     end
     local function shield_release_observed18(tx,ctx,ws,fixed,resource_spent)
         local release=tx._sa_shield_release18
@@ -4562,11 +4567,16 @@ function M.install(mod, h)
                     o.opportunity=false
                 end
             end
-            if tx.def.kind=="item_shield" and tx.phase=="item-wield" then
-                o.opportunity=shield_aim_owned or P.dome_live_opportunity135(s)
-                o.item_aim_ready=shield_aim_owned and parse_helpers18.shield_placement18(tx,s,ctx,ws,fixed_now)
+            if tx.def.kind=="item_shield" and (tx.phase=="press" or tx.phase=="item-wield") then
+                if tx.def.weapon=="psyker_force_field" then
+                    o.opportunity=P.wall_opportunity(s,tx.capped_shield)~=nil
+                elseif tx.phase=="item-wield" then
+                    o.opportunity=P.dome_live_opportunity135(s)
+                end
+                o.item_aim_ready=o.opportunity and shield_aim_owned
+                    and parse_helpers18.shield_placement18(tx,s,ctx,ws,fixed_now)
                     and next_native_input("place_force_field","combat_ability_hold")==true
-                if not o.opportunity then parse_helpers18.sa_reason("dome-pressure-passed135",tx.id) end
+                if not o.opportunity then parse_helpers18.sa_reason("shield-pressure-passed135",tx.id) end
             end
             if tx.target and (tx.def.throwable or tx.def.quick or tx.def.kind=="claw"
                 or tx.def.kind=="target_dash" or tx.def.kind=="item_brain"

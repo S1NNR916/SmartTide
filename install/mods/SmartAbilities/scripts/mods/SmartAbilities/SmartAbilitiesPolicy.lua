@@ -203,8 +203,7 @@ M.penance_links = {
     veteran_2_elite_weakspot_kills_during_volley_fire_alternate_fire = {class="veteran", abilities={"veteran_combat_ability_stance", "veteran_combat_ability_stance_improved"}, bonus=30},
     veteran_infiltrate_supress = {class="veteran", abilities={"veteran_combat_ability_stealth"}, bonus=23},
     zealot_team_toughness_restored_with_chorus = {class="zealot", abilities={"zealot_relic"}, bonus=48, minimum_allies=1},
-    zealot_elite_or_special_kills_during_fanatic_rage = {class="zealot", abilities={"zealot_targeted_dash", "zealot_targeted_dash_improved", "zealot_targeted_dash_improved_double"}, bonus=24},
-    psyker_damage_blocked_with_shield = {class="psyker", abilities={"psyker_force_field", "psyker_force_field_improved", "psyker_force_field_dome"}, bonus=43},
+    psyker_damage_blocked_with_shield = {class="psyker", abilities={"psyker_force_field", "psyker_force_field_dome"}, bonus=43},
     psyker_kills_during_overcharge_stance = {class="psyker", abilities={"psyker_overcharge_stance"}, bonus=24},
     psyker_elite_or_special_kills_with_assail = {class="psyker", abilities={"psyker_throwing_knives"}, bonus=24, priority_target=true},
     psyker_threshold_kills_reached_with_grenade_chain = {class="psyker", abilities={"psyker_chain_lightning"}, bonus=27},
@@ -716,6 +715,32 @@ function M.dome_live_opportunity135(s)
     return ranged or (melee and (panic or tough<.82 or allies>=1 or s.ally_danger)) or rescue or false
 end
 
+function M.wall_opportunity(s, capped, placement, normal)
+    if not s or s.valid~=true then return nil end
+    local side
+    if placement then
+        local origin=s.self_pos
+        if not origin or not finite(normal and normal.x) or not finite(normal.y) then return nil end
+        side=(origin.x-placement.x)*normal.x+(origin.y-placement.y)*normal.y
+        if not finite(side) or side==0 then return nil end
+    end
+    local shooters, hostile=0,0
+    for _,enemy in ipairs(s.enemies or {}) do
+        if usable(enemy) and not enemy.controlled and enemy.distance<=22 and enemy.dot>=.78
+            and (not side or finite(enemy.x) and finite(enemy.y)
+                and side*((enemy.x-placement.x)*normal.x+(enemy.y-placement.y)*normal.y)<0) then
+            hostile=hostile+1
+            if enemy.ranged then shooters=shooters+1 end
+        end
+    end
+    local tough=num(s.toughness,1)
+    local allies=num(s.allies_near,0)
+    if shooters>=2 and (capped or allies>=1 or tough<.90)
+        or shooters>=1 and hostile>=2 and (s.ally_danger or tough<.55) then
+        return "psyker-wall-forward-pressure",94+shooters
+    end
+end
+
 local function candidate(s, id, a, def, opts)
     local penance_focus = penance_focus_wanted(def, id, opts)
     local turn_for_penance = penance_camera_wanted(def, id, opts)
@@ -1032,6 +1057,8 @@ local function candidate(s, id, a, def, opts)
             if ud and ud.status == "cooldown" and panic
                 and hp <= .38 and tough <= .35 then score = score + 16 end
         end
+    elseif def.kind == "item_shield" and def.weapon == "psyker_force_field" then
+        reason,score=M.wall_opportunity(s,capped_window)
     elseif def.kind == "item_shield" then
         -- Use the team dome for verified pressure, not just distant shooters:
         -- close crushers/bosses or a collapsing team also justify it. Avoid
@@ -1487,7 +1514,7 @@ local function candidate(s, id, a, def, opts)
         target=rescue_target;reason="beast-rescue";score=2000+rescue_target.value
     end
     if not reason and Resource142 and opts.smart_ability_proactive142~=false
-        and def.kind~="ranged_stance" then
+        and def.kind~="ranged_stance" and def.weapon~="psyker_force_field" then
         reason,score=Resource142.proactive(def,a,s,economic_near,economic_mid,id)
     end
     if not reason then return nil, "no-useful-opportunity" end
@@ -1531,6 +1558,7 @@ local function candidate(s, id, a, def, opts)
             and opts.smart_claw_boss_dps ~= false,
         pool = a.pool, created = s.now, signature = s.signature,
         capped_stance = def.kind=="ranged_stance" and capped_window==true,
+        capped_shield = def.kind=="item_shield" and capped_window==true,
         penance_id = focus_id, penance_confirmable = confirmable,
         beast_rescue = target and target.beast_rescue or false,
         survival_claw96 = target and target.survival96 == true or false,
@@ -1741,6 +1769,7 @@ function M.begin(plan, s)
         charges_before = plan.charges_before, resource_before = plan.resource_before,
         pool = plan.pool, reason = plan.reason, penance_id = plan.penance_id,
         capped_stance = plan.capped_stance,
+        capped_shield = plan.capped_shield,
         penance_progress_id = plan.penance_progress_id,
         beast_rescue = plan.beast_rescue == true,
         boss_burst86 = plan.boss_burst86 == true,
@@ -1951,7 +1980,7 @@ local function step(tx, o)
             return out
         elseif tx.def.kind == "item_shield" then
             if o.opportunity == false and o.now-tx.phase_t >= .25 then
-                -- A temporary native wield never licenses an obsolete dome.
+                -- A temporary native wield never licenses an obsolete placement.
                 -- Restore only a mod-owned slot; no physical input is stolen.
                 return done(tx, "shield-no-longer-useful135", true)
             end

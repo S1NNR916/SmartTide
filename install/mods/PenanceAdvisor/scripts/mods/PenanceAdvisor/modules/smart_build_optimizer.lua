@@ -538,6 +538,9 @@ function API.score_objectives(objectives, talents, weapon_items, include_fulfill
             matched = talents.psyker_brain_burst_improved == true
         elseif objective.kind == "compound_talent" then
             matched = matched_components(objective, talents) > 0
+        elseif objective.id == "psyker_damage_blocked_with_shield" then
+            local eligible = mod.applicability and mod.applicability.shield_damage_talents
+            matched = eligible and eligible(talents)
         else
             for _, name in ipairs(objective.any_of or {}) do
                 if talents[name] == true then matched = true; break end
@@ -603,7 +606,7 @@ local support_talent_by_objective = {
     ogryn_2_bull_rushed_70_within_25_seconds="ogryn_longer_charge",
     veteran_2_weakspot_hits_during_volley_fire_alternate_fire="veteran_combat_ability_outlined_kills_extends_duration",
     veteran_2_elite_weakspot_kills_during_volley_fire_alternate_fire="veteran_combat_ability_outlined_kills_extends_duration",
-    zealot_elite_or_special_kills_during_fanatic_rage="zealot_fotf_refund_cooldown",
+    zealot_elite_or_special_kills_during_fanatic_rage="zealot_fanatic_rage_stacks_on_crit",
 }
 
 local function penance_support(objectives,talents)

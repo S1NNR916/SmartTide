@@ -227,12 +227,32 @@ local effect_by_attempt = {
     psyker_kills_during_overcharge_stance = {"psyker_overcharge_stance"},
 }
 
+local function shield_damage_pending(unit)
+    local ability=ScriptUnit.has_extension(unit,"ability_system")
+    local combat=ability and ability._equipped_abilities and ability._equipped_abilities.combat_ability
+    local equipped=combat and combat.name
+    if equipped~="psyker_force_field" and equipped~="psyker_force_field_dome" then return false end
+    local extension=Managers and Managers.state and Managers.state.extension
+    local system=extension and extension:system("force_field_system")
+    if not system then return false end
+    for _,field in ipairs(system:get_extensions_by_owner_unit(unit)) do
+        if field.owner_unit==unit and field._shape_override=="none"
+            and field._sphere_shield==(equipped=="psyker_force_field_dome")
+            and field.is_expired==false and field:remaining_duration()>0 then
+            -- The native health extension publishes this shield's damage on exit.
+            return true
+        end
+    end
+    return false
+end
+
 local function attempt_effect_active(id)
     local templates = effect_by_attempt[id]
-    if not templates and id ~= "broker_buff_allies_chem_field" then return false end
+    if not templates and id ~= "broker_buff_allies_chem_field" and id ~= "psyker_damage_blocked_with_shield" then return false end
     local player = local_player()
     local unit = player and player.player_unit
     if not unit or not ALIVE or not ALIVE[unit] then return false end
+    if id == "psyker_damage_blocked_with_shield" then return shield_damage_pending(unit) end
     if templates then
         local buff = ScriptUnit.has_extension(unit, "buff_system")
         for _, name in ipairs(templates) do

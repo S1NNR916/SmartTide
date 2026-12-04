@@ -527,7 +527,17 @@ local TALENT_EITHER_OR_EXCLUDED_NODE_IDS_BY_DEFINITION_ID = {
 	ogryn_2_hard_2 = OGRYN_BLITZ_EXCLUDES_BIG_BOX_OF_HURT,
 }
 
+function mod.applicability.shield_damage_talents(talents)
+	-- The native shield health stat accepts base wall and dome. The extra-charge
+	-- talent selects the improved wall, which the native stat omits.
+	return talents.psyker_combat_ability_force_field == true
+		and (talents.psyker_sphere_shield == true or not talents.psyker_shield_extra_charge)
+end
+
 local function talent_either_or_relevant_for_definition(definition, active_talents)
+	if definition.id == "psyker_damage_blocked_with_shield" and active_talents then
+		return mod.applicability.shield_damage_talents(active_talents)
+	end
 	local excluded_node_ids = definition.id and TALENT_EITHER_OR_EXCLUDED_NODE_IDS_BY_DEFINITION_ID[definition.id]
 
 	if not excluded_node_ids or not active_talents then
