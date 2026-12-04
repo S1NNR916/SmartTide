@@ -138,6 +138,8 @@ function M.breed_text(f)
 end
 function M.install(mod,deps)
     mod._v45_policy=M
+    local core = get_mod("SmartCombatCore")
+    mod._v45_discharge_forecast = core._v47_f_api.effect_forecast
     mod._v47_fallback_api=mod:io_dofile("SmartPetCommander/scripts/mods/SmartPetCommander/SmartPetDischargeGate")
     mod._v47_fallback_gate=mod._v47_fallback_api.new(function(event,p,detail)
         mod:info('SmartPetF47 %s id=%s reason=%s charges_before=%s detail=%s',tostring(event),
@@ -265,7 +267,7 @@ function M.install(mod,deps)
             if name~='cryptic_discharge' and name~='cryptic_discharge_base' then return false end
             local charges=ae:remaining_ability_charges('combat_ability')
             local spend=M.f_cost(charges)
-            local radius=name=='cryptic_discharge' and 12 or (spend>=3 and 12 or spend==2 and 9 or 6)
+            local radius=mod._v45_discharge_forecast(ctx.unit,name=='cryptic_discharge',spend)
             local f=mod._v45_forecast(ctx,radius,true)
             local summary=mod._threat_summary or {}
             local core=get_mod("SmartCombatCore")

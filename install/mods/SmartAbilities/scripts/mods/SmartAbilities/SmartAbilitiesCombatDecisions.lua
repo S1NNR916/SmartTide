@@ -18,13 +18,16 @@ parts[7] = function(shared)
         local ok_c, can = pcall(ae.can_use_ability, ae, "combat_ability")
         local ok_ch, charges = pcall(ae.remaining_ability_charges, ae, "combat_ability")
         local emitter = lower ~= "cryptic_discharge_base" and not lower:find("base", 1, true)
+        local available = ok_ch and type(charges)=="number" and charges==charges and charges or 0
+        local spend = math.max(0, math.min(3, math.floor(available)))
+        local radius = mod._v47_f_api.effect_forecast(ctx.unit, emitter, spend)
         return {
             extension = ae,
             name = name,
             emitter = emitter,
-            radius = emitter and CFG.VOLTAIC_EMITTER_RADIUS or CFG.VOLTAIC_BASE_RADIUS,
-            ready = ok_c and can == true and ok_ch and (charges or 0) >= 1,
-            charges = ok_ch and charges or 0,
+            radius = radius,
+            ready = ok_c and can == true and available >= 1,
+            charges = available,
         }
     end
 

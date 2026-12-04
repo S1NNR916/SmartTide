@@ -3,8 +3,8 @@
   "branch": "smartfamily-143-b18",
   "imported_specification": "B18_CONSOLIDATED_V1",
   "audited_checkpoint": "0412-02",
-  "reconciled_head": "f3b8e770795f9a689d23818e6bb372c47e3db572",
-  "remote_head": "f3b8e770795f9a689d23818e6bb372c47e3db572",
+  "reconciled_head": "adfe59e566a5ec8d89e36e638ca4f1b269c5a1c8",
+  "remote_head": "adfe59e566a5ec8d89e36e638ca4f1b269c5a1c8",
   "state": "DEVELOPMENT_CANDIDATE",
   "environment": {
     "luajit": "UNAVAILABLE_REPORTED_BY_USER",
@@ -31,8 +31,8 @@
           "disposition": "Hard physical override and its timeout still bypass settled hold. The additive owners need adjudication after DEV_01."
         }
       ],
-      "commit": null,
-      "push_verified": false,
+      "commit": "adfe59e566a5ec8d89e36e638ca4f1b269c5a1c8",
+      "push_verified": true,
       "acceptance": "NOT_ATTEMPTED",
       "current_checkpoint": {
         "source": "SmartAbilitiesActionCoordinator.lua:fresh_shield_action18/shield_aim_owned18/grenade_cancel25/shield_release_observed18; SmartAbilitiesInputRuntime.lua native release commit",
@@ -235,11 +235,16 @@
       }
     },
     "F04-DISCHARGE": {
-      "state": "PENDING_LATEST_SOURCE_RECONCILIATION",
+      "state": "IN_PROGRESS",
       "source_evidence": [],
       "commit": null,
       "push_verified": false,
-      "acceptance": "NOT_ATTEMPTED"
+      "acceptance": "NOT_ATTEMPTED",
+      "current_checkpoint": {
+        "source": "SmartCombatDischargeGate.lua:effect_forecast; _voltaic_state; SmartPetMeleePolicy.lua:_v45_f_final_allowed; SmartPetDoctrineAndCommands.lua:_auto_f_tick",
+        "implemented": "Use the live native always-full keyword and the pinned base/Emitter radii for Discharge planning, hazard veto and final admission. Keep actual charge cost and emergency reserve independent.",
+        "pending": "Bind Core and SmartPet fallback Discharge emitters and native start/finish observers to exactly the admitted ability, pool, handler, context and physical input generation."
+      }
     },
     "F04-DOCTRINE": {
       "state": "PENDING_LATEST_SOURCE_RECONCILIATION",
@@ -856,11 +861,11 @@
       "members": [
         "C01-HOLD"
       ],
-      "commit": null,
-      "push_verified": false
+      "commit": "adfe59e566a5ec8d89e36e638ca4f1b269c5a1c8",
+      "push_verified": true
     },
     "DEV_03": {
-      "state": "PENDING",
+      "state": "IN_PROGRESS",
       "members": [
         "F04-DISCHARGE"
       ],
@@ -1344,7 +1349,7 @@
   "current_work": {
     "batch": "DEV_03",
     "unit": "F04-DISCHARGE",
-    "next_step": "Reconcile the exact native Discharge emitter, acknowledgement and pending command gates against current source."
+    "next_step": "Bind Core and SmartPet fallback Discharge emitters and native start/finish observers to exactly the admitted ability, pool, handler, context and physical input generation."
   },
   "release_approved": false,
   "bootstrap": {

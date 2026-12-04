@@ -2,6 +2,16 @@
 -- Each injection waits for native action/charge evidence; elapsed time alone
 -- is never permission to retransmit an unconfirmed press into the same fight.
 local M={ACK_TIMEOUT=1.5,MIN_GAP=1.25,ROUTINE_SETTLE=3.0}
+local DISCHARGE_RADIUS = { 6, 9, 12 }
+
+-- Native ActionCrypticDischarge uses the paid charges for resource accounting
+-- and the keyword-adjusted count for the explosion and talent effects.
+function M.effect_forecast(unit, emitter, spend)
+    local buff = ScriptUnit.has_extension(unit, "buff_system")
+    local count = buff and buff:has_keyword("cryptic_discharge_ability_always_full_charges_bonus") and 3 or spend
+    return emitter and DISCHARGE_RADIUS[3] or DISCHARGE_RADIUS[count] or DISCHARGE_RADIUS[1]
+end
+
 function M.new(note)
     local self={serial=0,pending=nil,last=nil,note=note or function() end}
     function self:reset()

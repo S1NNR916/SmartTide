@@ -734,7 +734,7 @@ return function(shared)
     	-- arbitrary smaller spend. A life-saving Hound/Trapper/reload-collapse cast still
     	-- fires immediately at 1 charge. Ranged Emitter control waits for >=2 because the
     	-- 30 m Weapon Malfunction itself requires at least two charges.
-    	local blast_radius = emitter and 12 or (spend >= 3 and 12 or spend == 2 and 9 or 6)
+    	local blast_radius = mod._v45_discharge_forecast(ctx.unit, emitter, spend)
     	local core=get_mod("SmartCombatCore")
         local dh=core and core.daemonhost_policy
         local blocked_by_daemonhost = not dh or dh.sleeping_near(ctx.unit,blast_radius+1)
