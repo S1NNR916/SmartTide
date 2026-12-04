@@ -230,6 +230,8 @@ function M.new(legacy)
         -- Every policy input participates in invalidation. Approximate distance
         -- reuse can cross a hard native range or pellet/footprint breakpoint.
         if cache and cache.template==weapon.template_name and cache.mode_key==weapon.mode_key
+            and cache.epoch==weapon.owner_epoch18 and cache.context==weapon.action_context18
+            and cache.start==weapon.action_start18 and cache.configuration_index==mode.configuration_index146
             and cache.head==head and cache.armor==armor
             and finite(d) and (cache.distance==d or (cache.distance_independent and d>0
                 and (not cache.hard_range or d<=cache.hard_range)))
@@ -271,6 +273,7 @@ function M.new(legacy)
         props.spread_yaw_rad=c.spread_yaw_rad;props.spread_pitch_rad=c.spread_pitch_rad
         local prior=legacy and legacy.evaluate
         local allow,reason,details=M.evaluate(props,prior)
+        props.mode=nil
         if key and finite(d) then
             local dp=damage_profile(mode)
             -- Precision hitscan with no spread/falloff model has a constant
@@ -282,6 +285,8 @@ function M.new(legacy)
                 and details and (details.base_reason=='precision_hitscan' or not prior)
             local record=cache or {}
             record.template=weapon.template_name;record.mode_key=weapon.mode_key
+            record.epoch=weapon.owner_epoch18;record.context=weapon.action_context18
+            record.start=weapon.action_start18;record.configuration_index=mode.configuration_index146
             record.head=head;record.armor=armor;record.distance=d;record.time=now
             record.distance_independent=constant_distance
             record.hard_range=details and details.native_range

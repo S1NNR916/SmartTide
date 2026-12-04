@@ -3,8 +3,8 @@
   "branch": "smartfamily-143-b18",
   "imported_specification": "B18_CONSOLIDATED_V1",
   "audited_checkpoint": "0412-02",
-  "reconciled_head": "494bf3eba6faed5d94a47fb21e9e2eede1ae7ba2",
-  "remote_head": "494bf3eba6faed5d94a47fb21e9e2eede1ae7ba2",
+  "reconciled_head": "3c7e4592ea0da5d5eb8fca08ba0fbe9f6bb336bb",
+  "remote_head": "3c7e4592ea0da5d5eb8fca08ba0fbe9f6bb336bb",
   "state": "DEVELOPMENT_CANDIDATE",
   "environment": {
     "luajit": "UNAVAILABLE_REPORTED_BY_USER",
@@ -58,9 +58,9 @@
       "push_verified": false,
       "acceptance": "NOT_ATTEMPTED",
       "current_checkpoint": {
-        "source": "SmartPetConfigAndContext.lua:_pet_targeting_context/_pet_clock_reset_next21; SmartPetViewAndTagging.lua:_order_legacy_get",
-        "implemented": "Reacquire current targeting before Pet tag mutation and restoration. Retire queued, force, restoration, feedback, decoder and debug context state; ignore retired responses.",
-        "pending": "Bounded Aiming geometry/observation retirement, Staff marker/gas context and dependent ability observations."
+        "source": "SmartAimingRuntimeAndLifecycle.lua:_clear_target_snapshots18/special_value137; SmartProjectileIntercept.lua:_projectile_aim_point; SmartWeaponAdmission.lua:admit",
+        "implemented": "Tie geometry, shell value and admission reuse to current owner, action and configuration. Store forecast coordinates as scalars. Clear mode data on owner retirement and equipment transitions.",
+        "pending": "Staff position-finder, gas/native-typed observations, ranged observation ownership and remaining ability readbacks."
       },
       "completed_checkpoints": [
         {
@@ -83,6 +83,13 @@
           "source": "SmartPetHoundSkullState.lua:invalidate_decoder_scan/_reset_decoder_context/_auto_hack_decoder_valid; SmartPetLifecycle.lua:gameplay and mod lifecycle",
           "implemented": "Reset the private scan deadline and decoder command state on owner, manager, clock and gameplay lifecycle changes. Read the current registered decoder extension.",
           "pending": "Pet targeting mutation and feedback ownership, bounded geometry and observer retirement, other dependent current-context reads."
+        },
+        {
+          "commit": "3c7e4592ea0da5d5eb8fca08ba0fbe9f6bb336bb",
+          "push_verified": true,
+          "source": "SmartPetConfigAndContext.lua:_pet_targeting_context/_pet_clock_reset_next21; SmartPetViewAndTagging.lua:_order_legacy_get",
+          "implemented": "Reacquire current targeting before Pet tag mutation and restoration. Retire queued, force, restoration, feedback, decoder and debug context state; ignore retired responses.",
+          "pending": "Bounded Aiming geometry/observation retirement, Staff marker/gas context and dependent ability observations."
         }
       ]
     },
@@ -1022,7 +1029,7 @@
   "current_work": {
     "batch": "DEV_01",
     "unit": "C02-CONTEXT",
-    "next_step": "Retire mode geometry and specialized Aiming observers with exact live owner and equipment identity."
+    "next_step": "Bind specialized Staff/Plasma observations to the registered native action and retire their private marker state."
   },
   "release_approved": false,
   "bootstrap": {

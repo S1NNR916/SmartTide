@@ -1075,7 +1075,8 @@ return function(shared)
         if scene and #others>0 then
             for _,entry in ipairs(others) do scene[#scene+1]=entry end
             mod._shotgun_scene18={items=scene,at=shared._now(),player=player,
-                template=wp.normal_template_ref137,context=wp.normal_context137}
+                template=wp.normal_template_ref137,context=wp.normal_context137,start=wp.normal_start137,
+                epoch=wp.owner_epoch18,mode=wp.mode_key,configuration=wp.mode.configuration_index146}
         end
     end
 

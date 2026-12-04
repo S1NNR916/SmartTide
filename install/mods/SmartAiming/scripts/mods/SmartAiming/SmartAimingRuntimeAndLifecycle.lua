@@ -120,18 +120,20 @@ return function(shared)
         }
     end
 
-    local function clear_target_snapshots18()
+    function shared._clear_target_snapshots18()
         mod._shotgun_scene18=nil;mod._aoe116_items=nil;mod._aoe116_pool=nil
         mod._damage_cache=nil
         mod._v45_footprint_until=nil;mod._v45_footprint_rays=nil
+        if mod._target then mod._target.special_value137=nil end
+        if mod._shotgun61 then mod._shotgun61.cache=nil end
+        if mod._projectile_intercept then mod._projectile_intercept:reset() end
     end
 
     function _reset_runtime()
         if shared._reset_specialized_fire_owners18 then shared._reset_specialized_fire_owners18() end
         if mod._recoil73 then mod._recoil73:reset() end
-        if mod._projectile_intercept then mod._projectile_intercept:reset() end
         mod._ranged_point_memory25=nil;mod._ranged_point_signature25=nil
-        clear_target_snapshots18()
+        shared._clear_target_snapshots18()
         if mod._growth15 then mod._growth15:reset("runtime-reset") end
         mod._aim_observation13=nil
         mod._shot_auto_authorization13=nil
@@ -141,7 +143,6 @@ return function(shared)
         if mod._shotgun61 then mod._shotgun61:reset() end
         if mod._weaponprofiles62 then mod._weaponprofiles62:reset() end
         if mod._weaponprofiles63 then mod._weaponprofiles63:reset() end
-        mod._admission63_spread_cache=nil
         mod._spread61_legacy_error=nil
         if mod._headshots then mod._headshots:reset();mod._headshots.stats={} end
         mod._fire_ledger = mod._fire_cycle.new()
@@ -1065,11 +1066,13 @@ return function(shared)
             {template_name=ws.template_name,attack_type='buff',damage_action={power_level=power,damage_type='burning'}})
         if positive137(damage) then return damage,.8 end
     end
-    local function cleaving_value18(target,ctx,ws,action,effective,normal_shell,shell,now)
+    local function cleaving_value18(target,ctx,ws,profile,action,effective,normal_shell,shell,now)
         local scene=mod._shotgun_scene18
         local impact=shell.damage.impact
         if impact.damage_profile.name~='shotgun_cleaving_special' or not scene or scene.player~=ctx.unit
             or scene.template~=ws.template or scene.context~=ws.action_context_id146
+            or scene.start~=ws.action_start_t or scene.epoch~=profile.owner_epoch18
+            or scene.mode~=profile.mode_key or scene.configuration~=profile.mode.configuration_index146
             or now<scene.at or now-scene.at>.10 then return nil end
         local normal_impact=normal_shell.damage and normal_shell.damage.impact
         if not normal_impact or type(normal_impact.damage_profile)~='table' or #normal_impact~=0 then return nil end
@@ -1132,6 +1135,9 @@ return function(shared)
             or not impact or type(impact.damage_profile)~='table'
             or type(impact.damage_type or cfg.damage_type)~='string'
             or #impact~=0 or loader.kind~='ranged_load_special' or not positive137(loader.total_time) then return nil end
+        local profile=_weapon_aim_profile(ctx.unit)
+        if not profile.normal_shell135 or profile.damage_action~=action
+            or profile.normal_context137~=ws.action_context_id146 or profile.normal_start137~=ws.action_start_t then return nil end
         local normal=math.max(target.native_damage22,positive137(target.damage_estimate) and target.damage_estimate or 0)
         local hp=_current_health(target.unit)
         if not positive137(hp) or hp~=target.target_health then return nil end
@@ -1146,7 +1152,10 @@ return function(shared)
         local cached=target.special_value137
         if cached and cached.source_at==target.normal_at135 and cached.loader==loader
             and cached.hp==hp and cached.normal==normal and cached.at137==now
-            and cached.scale137==scale and cached.fire_scale137==fire_scale then return cached end
+            and cached.scale137==scale and cached.fire_scale137==fire_scale
+            and cached.epoch==profile.owner_epoch18 and cached.context==profile.action_context18
+            and cached.start==profile.action_start18 and cached.mode==profile.mode_key
+            and cached.configuration==profile.mode.configuration_index146 then return cached end
         local chain=mod._fire_cycle.self_chain_time146(action,target.normal_fire_name137,true)
         if not positive137(scale) or not positive137(fire_scale) or not positive137(chain) then return nil end
         -- Keep the actual native shot power source. ActionShootPellets uses
@@ -1176,16 +1185,20 @@ return function(shared)
             special=mod._v45_pellet_damage(ctx.unit,target.unit,breed,candidate,special_wp)
         end
         if not positive137(special) then return nil end
-        local normal_group,special_group=cleaving_value18(target,ctx,ws,action,effective,cfg.shotshell,shell,now)
+        local normal_group,special_group=cleaving_value18(target,ctx,ws,profile,action,effective,cfg.shotshell,shell,now)
         local burn,delay=special_burn_tick(target,breed,ctx,ws,shell,impact,candidate.shell_coverage)
         local value={source_at=target.normal_at135,loader=loader,hp=hp,normal=normal,special=special,
             interval=math.min(target.normal_shot_interval137,chain/fire_scale),load_time=loader.total_time/scale,
             at137=now,scale137=scale,fire_scale137=fire_scale,shell=shell,
+            epoch=profile.owner_epoch18,context=profile.action_context18,start=profile.action_start18,
+            mode=profile.mode_key,configuration=profile.mode.configuration_index146,
             normal_group=normal_group,special_group=special_group,burn=burn,burn_delay=delay}
         target.special_value137=value
         return value
     end
     function mod.smartdefense_enemy_hint(ctx,ws,loader,now)
+        local _,unit=_direct_local_context()
+        if not unit or not ctx or ctx.unit~=unit then return nil end
         local target = mod._target
         if not target or target.objective or not target.unit or not _health_alive(target.unit) then return nil end
         local breed, name, tags = _breed(target.unit)
@@ -1272,7 +1285,7 @@ return function(shared)
     end)
 
     mod:hook_safe(CLASS.StateGameplay, "on_exit", function()
-        clear_target_snapshots18()
+        shared._clear_target_snapshots18()
         if mod._ranged_lifecycle146 then mod._ranged_lifecycle146:cancel() end
         if mod._wield_guard85 then mod._wield_guard85:reset() end
         if mod._semi55 then mod._semi55:reset() end
@@ -1374,7 +1387,7 @@ return function(shared)
     end
 
     function mod.on_unload(exit_game)
-        clear_target_snapshots18()
+        shared._clear_target_snapshots18()
         if shared._reset_specialized_fire_owners18 then shared._reset_specialized_fire_owners18() end
         if mod._recoil73 then mod._recoil73:reset() end
         mod._disconnect_dot_reports()

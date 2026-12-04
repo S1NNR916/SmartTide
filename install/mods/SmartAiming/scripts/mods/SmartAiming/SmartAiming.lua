@@ -131,19 +131,15 @@ function shared._weapon_admission63(player,wp,target,stage)
     local spread=mod._penance_spread
     if (family=='hitscan' or family=='chain' or family=='single-shell')
         and spread and type(spread.current_spread_axes)=='function' and player then
-        -- Share one native sensor sample across root candidates within the same
-        -- render frame. Never cache through a shot/ADS change beyond 15ms.
-        local now=shared._now and shared._now() or 0
-        local cache=mod._admission63_spread_cache
-        if cache and cache.player==player and cache.mode==wp.mode_key
-            and now>=cache.at and now-cache.at<=.015 then
-            yaw,pitch=cache.yaw,cache.pitch
-        else
+        -- Candidates within this profile's callback share one native sample.
+        local sample=wp.admission_spread_axes18
+        if not sample then
             local ok,y,pt=pcall(spread.current_spread_axes,spread,player,wp)
-            if ok and type(y)=='number' and type(pt)=='number' then yaw,pitch=y,pt end
-            mod._admission63_spread_cache={player=player,mode=wp.mode_key,
-                at=now,yaw=yaw,pitch=pitch}
+            sample={}
+            if ok and type(y)=='number' and type(pt)=='number' then sample.yaw,sample.pitch=y,pt end
+            wp.admission_spread_axes18=sample
         end
+        yaw,pitch=sample.yaw,sample.pitch
     end
     local forced=mod._headshots_for_weapon and mod._headshots_for_weapon(wp)==true
     local health=shared._current_health and shared._current_health(target.unit)

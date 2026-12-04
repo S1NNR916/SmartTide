@@ -112,6 +112,8 @@ function M.new()
         local radius=tonumber(c.body_radius)
         local old_damage=tonumber(c.target.damage_estimate)
         if old and old.unit==c.target.unit and old.key==key and old.mode==mode
+            and old.epoch==c.weapon.owner_epoch18 and old.context==c.weapon.action_context18
+            and old.start==c.weapon.action_start18
             and old.shell==shell and old.special==special
             and old.armor==c.armor and old.health==c.health
             and old.damage==old_damage and old.radius==radius
@@ -126,6 +128,8 @@ function M.new()
         -- instances, players or decisions. Avoid two ephemeral tables per miss.
         local record=old or {}
         record.unit=c.target.unit;record.key=key;record.mode=mode
+        record.epoch=c.weapon.owner_epoch18;record.context=c.weapon.action_context18
+        record.start=c.weapon.action_start18
         record.distance=d or 0;record.shell=shell;record.special=special
         record.armor=c.armor;record.health=c.health;record.damage=old_damage
         record.radius=radius;record.disabler=disabler;record.rescue=rescue

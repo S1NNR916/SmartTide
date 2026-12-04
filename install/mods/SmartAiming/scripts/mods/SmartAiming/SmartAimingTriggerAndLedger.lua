@@ -926,6 +926,7 @@ return function(shared)
         -- retain an exact charge hold for its admitted wield chain above.
         -- A pending ticket alone cannot authorize an LMB release here.
         if fresh or native_started then
+            if shared._clear_target_snapshots18 then shared._clear_target_snapshots18() end
             staff69:manual_weapon_switch()
             plasma114:manual_weapon_switch()
             _fire_note(fresh and 'manual_weapon_switch85' or 'native_weapon_switch')

@@ -333,10 +333,15 @@ return function(shared)
     end
 
     function _retire_targeting_context()
+        local retired = mod._smart_targeting_ext ~= nil
         mod._smart_targeting_ext = nil
         mod._cached_player_unit = nil
         mod._cached_player = nil
         mod._frame_enemy_active, mod._frame_objective_active = nil, nil
+        if retired then
+            mod._targeting_context_epoch18 = (mod._targeting_context_epoch18 or 0) + 1
+            if shared._clear_target_snapshots18 then shared._clear_target_snapshots18() end
+        end
     end
 
     local function remember_targeting_context(player, unit, ext)
@@ -790,6 +795,7 @@ return function(shared)
         local out={known=false,pellet=false,no_finesse=false,template_name="-",damage_types={},attack_type="ranged"}
         local _, current = _direct_local_context()
         if not unit or unit ~= current then return out end
+        out.owner_epoch18=mod._targeting_context_epoch18 or 0
         local ok,wa,wt,slot,rate,we=pcall(function()
             local ude=ScriptUnit.has_extension(unit,"unit_data_system")
             if not ude then return end
@@ -802,6 +808,8 @@ return function(shared)
             return wa,WeaponTemplate.current_weapon_template(wa),slot,handling and handling.fire_rate,we
         end)
         if not ok or not wa or type(wt)~="table" then return out end
+        out.action_context18=wa.action_context_id
+        out.action_start18=wa.start_t
         out.template_name=tostring(wa.template_name or "-")
         out.safe_max_native_range63=_weapon_max_direct_reach63(wt)
         out.acquisition_native_range29=out.safe_max_native_range63

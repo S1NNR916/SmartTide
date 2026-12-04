@@ -365,11 +365,10 @@ function M.install(shared)
         local ok,v=pcall(ext.current_velocity,ext)
         return ok and vector(v) and v or nil
     end
-    local function clear_path(origin,aim,target,filter)
-        local pw=shared._physics_world()
+    local function clear_path(pw,origin,aim,target,filter)
         local delta=aim-origin
         local distance=Vector3.length(delta)
-        if not pw or not finite(distance) or distance<.01 then return false end
+        if not finite(distance) or distance<.01 then return false end
         local ok,hit,_,_,_,actor=pcall(PhysicsWorld.raycast,pw,origin,delta/distance,distance,
             'closest','collision_filter',filter,'types','both')
         if not ok then return false end
@@ -379,10 +378,11 @@ function M.install(shared)
         return valid and u~=nil and shared._hit_belongs_to_target(u,target)==true
     end
     local function clear_forecast(f,target,filter,radius)
+        local _,owner,_,world=shared._direct_local_context()
+        if not world then return false end
         local function segment(from,to)
-            if not clear_path(from,to,target,filter) then return false end
-            local owner=mod._cached_player and mod._cached_player.player_unit
-            local clear,why=M.swept_clear146(shared._physics_world(),from,to,radius,filter,target,owner,shared._hit_belongs_to_target,
+            if not clear_path(world,from,to,target,filter) then return false end
+            local clear,why=M.swept_clear146(world,from,to,radius,filter,target,owner,shared._hit_belongs_to_target,
                 f.native_path31 and 'both' or nil)
             f.collision_scope146=why
             -- Older offline fixtures have no sweep API. Mark that provenance;
@@ -417,8 +417,10 @@ function M.install(shared)
         if not target or target.smart_melee or target.objective then return nil end
         target.projectile_prediction_reason=nil
         target.projectile_forecast146=nil
-        local player=mod._cached_player and mod._cached_player.player_unit
-        local w=profile or (player and shared._weapon_aim_profile(player))
+        local _,player=shared._direct_local_context()
+        if not player then return nil,nil,true end
+        local w=profile or shared._weapon_aim_profile(player)
+        if w.owner_epoch18~=(mod._targeting_context_epoch18 or 0) then return nil,nil,true end
         local action=w and w.damage_action
         local name=w and w.template_name or ''
         if not action or not w.mode or w.mode.family~='projectile' then tracker:reset();return nil end
@@ -546,6 +548,8 @@ function M.install(shared)
         elseif not lifetime or lifetime<=0 then lifetime=3 end
         local cached=tracker.cache
         if cached and cached.unit==target.unit and cached.key==key and cached.t==t
+            and cached.epoch==w.owner_epoch18 and cached.context==w.action_context18
+            and cached.start==w.action_start18 and cached.configuration==w.mode.configuration_index146
             and cached.action==action and cached.params==params and cached.filter==integrator.collision_filter
             and cached.x==origin.x and cached.y==origin.y and cached.z==origin.z
             and cached.px==p.x and cached.py==p.y and cached.pz==p.z
@@ -566,7 +570,7 @@ function M.install(shared)
             if clear then
                 target.projectile_prediction_reason=forecast.source
                 target.projectile_forecast146=forecast
-                return cached.point,forecast,true
+                return Vector3(forecast.aim_x,forecast.aim_y,forecast.aim_z),forecast,true
             end
             return veto('obstructed')
         end
@@ -596,13 +600,15 @@ function M.install(shared)
         result.unit=target.unit;result.weapon=key;result.at=t
         result.angle=math.atan(result.radius/math.max(.1,Vector3.length(aim-origin)))
         tracker.cache={unit=target.unit,key=key,t=t,action=action,params=params,
+            epoch=w.owner_epoch18,context=w.action_context18,start=w.action_start18,
+            configuration=w.mode.configuration_index146,
             filter=integrator.collision_filter,delay=delay,speed=params.initial_speed,
             gravity=integrator.gravity,drag=integrator.drag_coefficient,lifetime=lifetime,radius=integrator.radius,
             air_density=integrator.air_density,mass=integrator.mass,native_dt=native_budget and native_budget.dt,
             inherit_owner=inherit_owner,
             x=origin.x,y=origin.y,z=origin.z,px=p.x,py=p.y,pz=p.z,
             vx=v.x,vy=v.y,vz=v.z,ox=vx,oy=vy,oz=vz,
-            sx=spawn.x,sy=spawn.y,sz=spawn.z,point=aim,forecast=result}
+            sx=spawn.x,sy=spawn.y,sz=spawn.z,forecast=result}
         target.projectile_prediction_reason=result.source
         result.aim_x,result.aim_y,result.aim_z=aim.x,aim.y,aim.z
         target.projectile_forecast146=result
