@@ -973,6 +973,17 @@ return function(shared)
         if out.special_active and out.damage_action~=action then
             out.mode=mod._fire_cycle.special_description66_1(out.damage_action,out.mode)
         end
+        local resource_action=out.damage_action
+        if resource_action and resource_action.fire_configurations and out.mode.configuration_index146 then
+            local configuration=mod._fire_cycle.active_configuration146(resource_action,out.mode.configuration_index146)
+            if configuration then
+                local selected={}
+                for key,value in pairs(resource_action) do selected[key]=value end
+                selected.fire_configuration=configuration
+                selected.fire_configurations=nil
+                out.damage_action=selected
+            end
+        end
         local resources_ok,resources=pcall(function()
             local buffs=ScriptUnit.has_extension(unit,'buff_system')
             local context={}
@@ -990,7 +1001,7 @@ return function(shared)
                 context.reload_elapsed=math.max(0,fixed-wa.start_t)
                 context.reload_scale=wa.time_scale
             end
-            return mod._fire_cycle.resources(out.damage_action,wt,slot,Ammo,buffs,context)
+            return mod._fire_cycle.resources(resource_action,wt,slot,Ammo,buffs,context)
         end)
         if resources_ok then
             out.resources=resources

@@ -3,8 +3,8 @@
   "branch": "smartfamily-143-b18",
   "imported_specification": "B18_CONSOLIDATED_V1",
   "audited_checkpoint": "0412-02",
-  "reconciled_head": "950c8aebe3ea098861b3cfac11755db19c94bf6f",
-  "remote_head": "950c8aebe3ea098861b3cfac11755db19c94bf6f",
+  "reconciled_head": "12be292fa82e119e21bb44f35bee69a8a1efb0ab",
+  "remote_head": "12be292fa82e119e21bb44f35bee69a8a1efb0ab",
   "state": "DEVELOPMENT_CANDIDATE",
   "environment": {
     "luajit": "UNAVAILABLE_REPORTED_BY_USER",
@@ -36,7 +36,7 @@
       "acceptance": "NOT_ATTEMPTED"
     },
     "C02-CONTEXT": {
-      "state": "IN_PROGRESS",
+      "state": "IMPLEMENTED_AWAITING_EXTERNAL_VALIDATION",
       "source_evidence": [
         {
           "commit": "f4d835a691fd1af0cab84dc1f881fe127236c8c5",
@@ -58,9 +58,8 @@
       "push_verified": false,
       "acceptance": "NOT_ATTEMPTED",
       "current_checkpoint": {
-        "source": "SmartPetHoundSkullState.lua:_skull_go_field_body/_ff_blocked_body",
-        "implemented": "Read only the currently registered Servo-Skull network object and force-field extension.",
-        "pending": "Dual-fire live configuration sourcing."
+        "source": "SmartFireCycle.lua:live_fire_configuration18; SmartAimingConfigurationAndContext.lua:_weapon_aim_profile; pinned ActionShoot.init/start/fixed_update",
+        "implemented": "Tie dual-fire selection to the current native weapon action and slot object. Forecast damage with the selected configuration and preserve the resource model across the native action cycle."
       },
       "completed_checkpoints": [
         {
@@ -125,8 +124,17 @@
           "source": "SmartStaffController.lua:marker_position17; pinned PlayerUnitDataExtension and ActionOverloadChargePositionFinder",
           "implemented": "Compare the active finder against its native registered write proxy and sample the matching read proxy for Voidblast marker position.",
           "pending": "Dual-fire live configuration sourcing and remaining bounded companion reads."
+        },
+        {
+          "commit": "12be292fa82e119e21bb44f35bee69a8a1efb0ab",
+          "push_verified": true,
+          "source": "SmartPetHoundSkullState.lua:_skull_go_field_body/_ff_blocked_body",
+          "implemented": "Read only the currently registered Servo-Skull network object and force-field extension.",
+          "pending": "Dual-fire live configuration sourcing."
         }
-      ]
+      ],
+      "reconciled_no_change": "SmartDefenseCombatDecisions.lua:_geometry_clear already acquires the current world and discards PhysicsWorld within the callback. Missile budgeting keeps the existing exact pool owner in SmartAbilities. No new F/G effect or contact evidence is claimed.",
+      "acceptance_pending": "Independent current-candidate cases must cover exact registration transitions and both dual configurations. Ranged fixture doubles need native owner and component registrations consistent with the production reads."
     },
     "F04-DISCHARGE": {
       "state": "PENDING_LATEST_SOURCE_RECONCILIATION",
@@ -564,7 +572,7 @@
   },
   "batches": {
     "DEV_01": {
-      "state": "IN_PROGRESS",
+      "state": "IMPLEMENTED_AWAITING_EXTERNAL_VALIDATION",
       "members": [
         "C02-CONTEXT"
       ],
@@ -1062,9 +1070,9 @@
     "DEFERRED_BY_USER"
   ],
   "current_work": {
-    "batch": "DEV_01",
-    "unit": "C02-CONTEXT",
-    "next_step": "Acquire dual-fire configuration from the currently wielded weapon and selected native action."
+    "batch": "DEV_02",
+    "unit": "C01-HOLD",
+    "next_step": "Review hard physical overrides and continuing cancellation against the exact currently owned native hold and existing cancellation routes."
   },
   "release_approved": false,
   "bootstrap": {

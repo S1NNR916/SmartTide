@@ -392,7 +392,7 @@ function M.special_description66_1(action,timing)
     local mode=M.describe(described)
     for _,key in ipairs({"cadence","native_lifecycle","max_shots","shot_interval","first_shot_delay",
         "timing_confidence","next_shot_observed","burst_size","burst_extra","transition_wait",
-        "charge_timing_confidence"}) do
+        "charge_timing_confidence","configuration_source18"}) do
         mode[key]=timing[key]
     end
     mode.configuration_index146=index and selected_index or nil
@@ -454,6 +454,37 @@ function M.self_chain_time146(action, selected_name, positive_only)
 end
 -- Read-only native cadence. The selected action's live tweak table is required
 -- when it differs from the running action (ADS/brace/idle/special).
+local function live_fire_configuration18(action,weapon,wa,unit,selected_name,running)
+    local data=unit and ScriptUnit.has_extension(unit,'unit_data_system')
+    if not data or not weapon or ScriptUnit.has_extension(unit,'weapon_system')~=weapon
+        or weapon._unit_data_extension~=data or data:read_component('weapon_action')~=wa then return nil end
+    local inventory=data:read_component('inventory')
+    local slot=inventory and inventory.wielded_slot
+    local equipped=slot and weapon._weapons and weapon._weapons[slot]
+    local template=equipped and equipped.weapon_template
+    if not template or template.name~=native_field146(wa,'template_name')
+        or slot~=native_field146(wa,'slot_name') or not template.actions
+        or template.actions[selected_name]~=action or not equipped.actions then return nil end
+
+    local object=equipped.actions[selected_name]
+    local is_running=native_field146(wa,'current_action_name')==selected_name
+    if is_running and (not object or object~=running) then return nil end
+    if not object then
+        -- These native hitscan actions use ActionShoot.init, which sets the
+        -- shared configuration index before the new action starts.
+        if action.kind=='shoot_hit_scan' then return 1,'native-action-init' end
+        return nil
+    end
+    if object._action_settings~=action or object._player_unit~=unit
+        or object._base_fire_configurations~=action.fire_configurations
+        or object._action_component~=data:write_component('action_shoot') then return nil end
+    local index=native_field146(data:read_component('action_shoot'),'current_fire_config')
+    if not finite(index) or index~=math.floor(index) then return nil end
+    if is_running then return index,'native-running-action' end
+    -- ActionShoot.start clamps the same component when it reuses an action.
+    return math.max(1,math.min(index,#action.fire_configurations)),'native-action-start-clamp'
+end
+
 function M.live_description(action,rate,weapon,wa,unit,clock,selected_name)
     local handler=weapon and weapon._action_handler
     local current=handler and handler._registered_components
@@ -469,12 +500,10 @@ function M.live_description(action,rate,weapon,wa,unit,clock,selected_name)
         end
     end
     local described=action
-    local config_index
+    local config_index,config_source
     if action and action.fire_configurations and not action.fire_configuration then
-        local ok,index=pcall(function()
-            return ScriptUnit.has_extension(unit,'unit_data_system'):read_component('action_shoot').current_fire_config
-        end)
-        local config,selected=M.active_configuration146(action,ok and index or nil)
+        local index,source=live_fire_configuration18(action,weapon,wa,unit,selected_name,current)
+        local config,selected=M.active_configuration146(action,index)
         if not config then
             return {family='unknown',cadence='single',configuration={},configuration_unobserved146=true}
         end
@@ -482,9 +511,11 @@ function M.live_description(action,rate,weapon,wa,unit,clock,selected_name)
         for k,v in pairs(action) do described[k]=v end
         described.fire_configuration=config;described.fire_configurations=nil
         config_index=selected
+        config_source=source
     end
     local mode=M.describe(described,rate)
     mode.configuration_index146=config_index
+    mode.configuration_source18=config_source
     local chain_scale=active and tonumber(native_field146(wa,'time_scale')) or nil
     if not active and handling and handler and type(handler._calculate_time_scale)=='function'
         and (mode.cadence=='single' or mode.cadence=='burst') then
