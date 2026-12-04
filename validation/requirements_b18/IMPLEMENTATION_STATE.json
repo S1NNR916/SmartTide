@@ -3,8 +3,8 @@
   "branch": "smartfamily-143-b18",
   "imported_specification": "B18_CONSOLIDATED_V1",
   "audited_checkpoint": "0412-02",
-  "reconciled_head": "63840f32062492e00062091a2a9b3acc40b3aec1",
-  "remote_head": "63840f32062492e00062091a2a9b3acc40b3aec1",
+  "reconciled_head": "01015b090bd5012c3839396c21e86c14b43233a6",
+  "remote_head": "01015b090bd5012c3839396c21e86c14b43233a6",
   "state": "DEVELOPMENT_CANDIDATE",
   "environment": {
     "luajit": "UNAVAILABLE_REPORTED_BY_USER",
@@ -35,10 +35,19 @@
       "push_verified": false,
       "acceptance": "NOT_ATTEMPTED",
       "current_checkpoint": {
-        "source": "SmartCombatInputAndLifecycle_02.lua:ranged_push_owned25/_cancel_ranged_push25/parse_input140",
-        "implemented": "Preserve exactly admitted native Extra windup cancellation across hard physical takeover, its quiet window and unrelated physical LMB/RMB or ability inputs. Retire on real Extra takeover or native owner change.",
-        "pending": "Generic LMB charge drain, Plasma brace receipt, F/G overhand and SmartPet cancellation and restoration."
-      }
+        "source": "SmartAimingNativeInput.lua:same_charge143/observe_charge/drain_tick/finish; SmartAimingTriggerAndLedger.lua:_manual_weapon_switch85",
+        "implemented": "Retain the exact charge through nonfiring input handoff and native interruption. Preserve partial-magazine/reload admission. No reload replay or synthetic cancel release. Distinguish a native shot during cancellation.",
+        "pending": "Plasma brace receipt, F/G overhand and SmartPet cancellation and restoration. Reconcile P2M3 native special terminal accounting."
+      },
+      "completed_checkpoints": [
+        {
+          "commit": "01015b090bd5012c3839396c21e86c14b43233a6",
+          "push_verified": true,
+          "source": "SmartCombatInputAndLifecycle_02.lua:ranged_push_owned25/_cancel_ranged_push25/parse_input140",
+          "implemented": "Preserve exactly admitted native Extra windup cancellation across hard physical takeover, its quiet window and unrelated physical LMB/RMB or ability inputs. Retire on real Extra takeover or native owner change.",
+          "pending": "Generic LMB charge drain, Plasma brace receipt, F/G overhand and SmartPet cancellation and restoration."
+        }
+      ]
     },
     "C02-CONTEXT": {
       "state": "IMPLEMENTED_AWAITING_EXTERNAL_VALIDATION",
@@ -1077,7 +1086,7 @@
   "current_work": {
     "batch": "DEV_02",
     "unit": "C01-HOLD",
-    "next_step": "Keep the same native LMB charge cancellation owner through input delivery until the nonfiring interruption or native terminal is observed."
+    "next_step": "Tie automatic Plasma brace ownership and charged shot handoff to exact requested and acknowledged native generations."
   },
   "release_approved": false,
   "bootstrap": {

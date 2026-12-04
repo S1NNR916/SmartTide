@@ -512,8 +512,14 @@ end
 -- Adapter called from the existing fixed-step input hook, after the existing
 -- staff/plasma controllers and before generic fire. It never writes ADS keys.
 local function same_charge143(p,wa,ext)
+    local handler=ext and ext._action_handler
+    local lanes=handler and handler._registered_components
+    local lane=lanes and lanes.weapon_action
+    local running=lane and lane.running_action
     return p and p.charge_context143~=nil and wa==p.charge_component143
         and ext==p.ext and ext._action_handler==p.native_handler25
+        and running and running._action_settings==p.route.charge
+        and running._player_unit==p.unit and running._physics_world==ext._physics_world
         and wa.template_name==p.weapon and wa.current_action_name==p.route.charge_name
         and native_field146(wa,'start_t')==p.charge_start143
         and native_field146(wa,'action_context_id')==p.charge_context143
@@ -527,134 +533,140 @@ function M.new_lifecycle(shared,cache_value)
     local s={pending=nil,reload=nil,retry_at=0,stats={},drain=saved.drain,
         last_main25=nil,last_fixed25=nil}
     local function note(key) s.stats[key]=(s.stats[key] or 0)+1 end
+    local function observe_charge(p,wa,ext,unit,alternate,fixed)
+        if not p or not wa or p.released then return false end
+        local context=native_field146(wa,'action_context_id')
+        local start=native_field146(wa,'start_t')
+        if p.charge_context143==nil and p.unit==unit and p.ext==ext
+            and p.weapon==wa.template_name and p.alternate==alternate
+            and wa.current_action_name==p.route.charge_name and valid_resource(fixed)
+            and valid_resource(start) and start>=p.request_fixed143 and start<=fixed
+            and context~=nil and context~=p.before_context143
+            and native_field146(wa,'used_input')==p.route.start_raw then
+            p.charge_context143=context;p.charge_start143=start;p.charge_component143=wa
+            if same_charge143(p,wa,ext) then
+                note('charge_native_ack143')
+            else
+                p.charge_context143=nil;p.charge_start143=nil;p.charge_component143=nil
+            end
+        end
+        return same_charge143(p,wa,ext)
+    end
+    local function retain_drain(self,p)
+        p.abort=nil
+        self.drain=p;saved.drain=p
+        if type(mod.hook_enable)=='function' then mod:hook_enable('HumanInputHandler','_parse_input') end
+    end
     function s:cancel(abort)
-        if abort and self.pending then
+        if abort and self.pending and not self.pending.released and self.pending.charge_context143~=nil then
             local p=self.pending
-            if p.abort then p.queued_cancel_raw=p.abort() end
-            p.abort=nil;self.drain=p;saved.drain=p
-            if type(mod.hook_enable)=='function' then mod:hook_enable('HumanInputHandler','_parse_input') end
+            retain_drain(self,p)
         end
         self.pending=nil;self.reload=nil;self.retry_at=0
         mod._shot_auto_authorization13=nil
     end
-    -- Use the SAME fixed-step input owner for one cleanup frame. DMF has no
-    -- ephemeral hold input: reload alone loses to release-first hierarchies.
-    -- Carry a teardown descriptor across DMF reload, never a held input.
+    -- Retain the exact charge descriptor until a later native frame observes
+    -- the interruption. Never queue a reload outside the fixed input owner.
     function s:shutdown(exit_game)
         local p=self.pending or self.drain
         self:cancel()
         local unit
         if p and not p.released and not exit_game then
-            local _, current = shared._direct_local_context()
-            unit = current
+            local player,current=shared._direct_local_context()
+            if player and current==p.unit and p.handler and p.handler._player==player then
+                local wa=shared._read_component(current,'weapon_action')
+                local ads=shared._read_component(current,'alternate_fire')
+                local ext=ScriptUnit.has_extension(current,'weapon_system')
+                if observe_charge(p,wa,ext,current,ads and ads.is_active==true or false,Fixed.get_latest_fixed_time()) then
+                    unit=current
+                end
+            end
         end
         if p and unit == p.unit then
-            p.abort=nil
-            self.drain=p;saved.drain=p
-            if type(mod.hook_enable)=='function' then mod:hook_enable('HumanInputHandler','_parse_input') end
+            retain_drain(self,p)
         else self.drain=nil;saved.drain=nil end
     end
-    function s:drain_tick(handler,cache,service,index)
+    function s:drain_tick(handler,cache,service,index,physical_wield)
         local p=self.drain
         if not p then return false end
         if not handler or not handler._player or not shared._player_is_local_human(handler._player) then return false end
-        local owner, unit = shared._direct_local_context()
-        if owner and handler._player ~= owner then return false end
-        if not owner or unit ~= p.unit then
-            self.drain=nil;saved.drain=nil
-            note('teardown_owner_changed')
-            if not mod:is_enabled() and type(mod.hook_disable)=='function' then
-                mod:hook_disable('HumanInputHandler','_parse_input')
-            end
-            return true
-        end
-        -- Defensive secondary gate: a native wield always invalidates an older
-        -- teardown, even when some future caller invokes drain_tick directly.
-        -- No physical or synthetic weapon selection cache entry is rewritten.
-        local manual_wield={
-            'wield_1','wield_2','wield_3','wield_3_gamepad','wield_4','wield_5',
-            'quick_wield','wield_scroll_up','wield_scroll_down',
-        }
-        for i=1,#manual_wield do
-            local name=manual_wield[i]
-            if cache_value(handler,cache,index,name) or shared._input_bool(service,name) then
-                self:drop_drain_for_manual_wield()
-                return false
-            end
-        end
-        local data=ScriptUnit.has_extension(unit,'unit_data_system')
-        if data and type(shared._safe_extension_resimulating)=='function' then
-            local ok,resim=pcall(shared._safe_extension_resimulating,data)
-            if not ok or resim then return false end
-        end
-        self.drain=nil;saved.drain=nil
         local function finish(reason)
+            self.drain=nil;saved.drain=nil
             note(reason)
             if not mod:is_enabled() and type(mod.hook_disable)=='function' then
                 mod:hook_disable('HumanInputHandler','_parse_input')
             end
             return true
         end
+        local owner, unit, _, world = shared._direct_local_context()
+        if owner and handler._player ~= owner then return false end
+        if not owner or unit ~= p.unit or handler~=p.handler then return finish('teardown_owner_changed') end
+        local data=ScriptUnit.has_extension(unit,'unit_data_system')
+        if data and type(shared._safe_extension_resimulating)=='function' then
+            local ok,resim=pcall(shared._safe_extension_resimulating,data)
+            if not ok or resim then return false end
+        end
         local inv=shared._read_component(p.unit,'inventory')
         local wa=shared._read_component(p.unit,'weapon_action')
         local ext=ScriptUnit.has_extension(p.unit,'weapon_system')
         if not inv or inv.wielded_slot~='slot_secondary' or not wa or wa.template_name~=p.weapon
-            or ext~=p.ext then return finish('teardown_weapon_changed') end
+            or not ext or ext~=p.ext or ext._physics_world~=world then return finish('teardown_weapon_changed') end
         local wt=ext:weapon_template()
         local action=wt and wt.actions and wt.actions[wa.current_action_name]
-        if not action or action.kind~='charge_ammo' or not same_charge143(p,wa,ext) then return finish('teardown_already_finished') end
-        local manual=cache_value(handler,cache,index,'action_one_pressed')
-            or cache_value(handler,cache,index,'action_one_hold')
-            or shared._input_bool(service,'action_one_pressed') or shared._input_bool(service,'action_one_hold')
-        for _,key in ipairs(shared.FIRE_MANUAL_ACTIONS or {}) do
-            manual=manual or (key~=p.queued_cancel_raw and cache_value(handler,cache,index,key))
-                or shared._input_bool(service,key)
+        local fixed=Fixed.get_latest_fixed_time()
+        if not valid_resource(fixed) or fixed<p.charge_start143
+            or p.cancel_fixed and fixed<p.cancel_fixed then return finish('teardown_clock_changed') end
+        if not action or action.kind~='charge_ammo' or not same_charge143(p,wa,ext) then
+            local observed=wa.current_action_name=='none' and native_field146(wa,'previous_action_name') or wa.current_action_name
+            local started=native_field146(wa,'start_t')
+            if observed==p.route.shot_name and valid_resource(started) and started>p.charge_start143
+                and started<=fixed and native_field146(wa,'action_context_id')~=p.charge_context143 then
+                return finish('teardown_native_shot_observed')
+            end
+            return finish('teardown_native_owner_ended')
         end
-        if manual then return finish('teardown_manual_takeover') end
-        local valid=M.live_validator(wt,wa,ext,p.unit,Fixed.get_latest_fixed_time())
-        local route=M.reload_route(wt,wa.current_action_name,valid)
-        local _,hv=cache_value(handler,cache,index,'action_one_hold')
-        local _,reload=cache_value(handler,cache,index,route and route.raw)
-        if not route or not hv or not reload then return finish('teardown_cancel_unavailable') end
-        -- Hold only in this cancellation frame so native release cannot win;
-        -- reload replaces the charge. Subsequent frames are purely native.
-        hv[index]=true;reload[index]=true
-        return finish('teardown_cancel_emitted')
-    end
-    function s:drop_drain_for_manual_wield()
-        -- A manual wield invalidates an older deferred charge teardown. Never
-        -- replay that old reload/hold after the player selects another slot.
-        self.drain=nil
-        saved.drain=nil
-        note('teardown_manual_wield_priority146')
-    end
-    function s:manual_handoff(handler,cache,service,index)
-        local p=self.pending
-        if not p or not handler or handler._player~=mod._cached_player
-            or handler._player.player_unit~=p.unit then return false end
         if shared._input_bool(service,'action_one_pressed') or shared._input_bool(service,'action_one_hold')
-            or cache_value(handler,cache,index,'action_one_pressed')
-            or cache_value(handler,cache,index,'action_one_hold') then return false end
-        local wa=shared._read_component(p.unit,'weapon_action')
-        local ext=ScriptUnit.has_extension(p.unit,'weapon_system')
-        if not wa or wa.template_name~=p.weapon or ext~=p.ext then return false end
-        local wt=ext:weapon_template()
-        local action=wt and wt.actions and wt.actions[wa.current_action_name]
-        if not action or action.kind~='charge_ammo' or not same_charge143(p,wa,ext) then return false end
-        local valid=M.live_validator(wt,wa,ext,p.unit,Fixed.get_latest_fixed_time())
+            or shared._input_bool(service,'action_one_release') or cache_value(handler,cache,index,'action_one_pressed')
+            or cache_value(handler,cache,index,'action_one_hold') or cache_value(handler,cache,index,'action_one_release') then
+            return finish('teardown_manual_takeover')
+        end
+        local manual=physical_wield==true or cache_value(handler,cache,index,'dodge')
+            or cache_value(handler,cache,index,'jump') or cache_value(handler,cache,index,'sprint')
+        for _,key in ipairs(shared.FIRE_MANUAL_ACTIONS or {}) do
+            manual=manual or cache_value(handler,cache,index,key) or shared._input_bool(service,key)
+        end
         local _,hv=cache_value(handler,cache,index,'action_one_hold')
-        if not hv then return false end
-        for _,raw in ipairs(shared.FIRE_MANUAL_ACTIONS or {}) do
-            if cache_value(handler,cache,index,raw) or shared._input_bool(service,raw) then
-                for key in pairs(action.allowed_chain_actions or {}) do
-                    if raw_step(wt,key,{[raw]=true},true)==raw and admitted(valid,key,raw) then
-                        hv[index]=true -- one final hold lets the player's native input win over release
-                        self:cancel();note('charge_manual_handoff');return true
-                    end
-                end
+        if not hv then return finish('teardown_cancel_unavailable') end
+        if manual then p.physical_cancel=true end
+        if not p.physical_cancel and not p.cancel_fixed and shared._fire_input_allowed(service) then
+            local valid=M.live_validator(wt,wa,ext,p.unit,fixed)
+            local route=M.reload_route(wt,wa.current_action_name,valid)
+            local _,reload=cache_value(handler,cache,index,route and route.raw)
+            if not route or not reload then return finish('teardown_cancel_unavailable') end
+            reload[index]=true
+            p.cancel_fixed=fixed
+            note('teardown_cancel_emitted')
+        end
+        -- Keep only the already owned HOLD until the active charge changes.
+        -- A physical command and the one native reload are never replayed.
+        hv[index]=true
+        return true
+    end
+    function s:manual_handoff(handler,cache,service,index,physical_wield)
+        local p=self.pending
+        if p then
+            local player,unit=shared._direct_local_context()
+            if player and unit==p.unit and handler==p.handler and handler._player==player then
+                local wa=shared._read_component(unit,'weapon_action')
+                local alternate=shared._read_component(unit,'alternate_fire')
+                local ext=ScriptUnit.has_extension(unit,'weapon_system')
+                observe_charge(p,wa,ext,unit,alternate and alternate.is_active==true or false,Fixed.get_latest_fixed_time())
+                self:cancel(not p.released)
+            else
+                self:cancel()
             end
         end
-        return false
+        return self:drain_tick(handler,cache,service,index,physical_wield)
     end
     function s:tick(handler,cache,service,index)
         if self:drain_tick(handler,cache,service,index) then return true end
@@ -678,6 +690,7 @@ function M.new_lifecycle(shared,cache_value)
         local t=shared._now()
         if type(t)~='number' or t~=t or t==math.huge or t==-math.huge then
             self:cancel(true)
+            self:drain_tick(handler,cache,service,index)
             note('invalid_native_clock')
             return owned
         end
@@ -705,19 +718,7 @@ function M.new_lifecycle(shared,cache_value)
         end
         local pending=self.pending
         if pending and not pending.released and current and current.kind=='charge_ammo' then
-            local start=native_field146(wa,'start_t')
-            local context=native_field146(wa,'action_context_id')
-            if pending.charge_context143==nil and pending.unit==unit and pending.ext==ext
-                and pending.weapon==wa.template_name and pending.alternate==alternate
-                and wa.current_action_name==pending.route.charge_name
-                and valid_resource(start) and start>=pending.request_fixed143 and start<=fixed25
-                and context~=nil and context~=pending.before_context143
-                and native_field146(wa,'used_input')==pending.route.start_raw then
-                pending.charge_context143=context;pending.charge_start143=start
-                pending.charge_component143=wa
-                note('charge_native_ack143')
-            end
-            if not same_charge143(pending,wa,ext) then
+            if not observe_charge(pending,wa,ext,unit,alternate,fixed25) then
                 self:cancel();note('charge_identity_changed143');return true
             end
         end
@@ -772,6 +773,7 @@ function M.new_lifecycle(shared,cache_value)
         if (ok and clip~=nil and not valid_resource(clip))
             or (reserve~=nil and not valid_resource(reserve)) then
             self:cancel(true)
+            self:drain_tick(handler,cache,service,index)
             note('invalid_native_ammunition')
             return owned
         end
@@ -792,19 +794,9 @@ function M.new_lifecycle(shared,cache_value)
             return true -- exactly one reload press; wait for native acknowledgement
         end
         local function cancel_charge(reason)
-            -- Releasing this weapon is a shot. A confirmed nonfiring reload
-            -- chain takes precedence; never synthesize a release to abort it.
-            local same_weapon=pending and pending.unit==unit and pending.weapon==wa.template_name and pending.ext==ext
-            local cancel=same_weapon and same_charge143(pending,wa,ext) and pv and hv and rv
-                and M.reload_route(wt,wa.current_action_name,valid)
-            if pending and current and current.kind=='charge_ammo' and cancel and emit(cancel.raw) then
-                -- Suppress release-before-reload for ONE exact owned cleanup frame.
-                if competing then settle_primary143(false,true,false) else hv[index]=true end
-                self.reload={unit=unit,weapon=wa.template_name,ext=ext,deadline=t+1,observed=false}
-                note('charge_cancel_reload')
-            end
-            if not cancel then note('charge_cancel_unavailable') end
-            self.pending=nil;mod._shot_auto_authorization13=nil;note(reason)
+            self:cancel(same_charge143(pending,wa,ext))
+            if self.drain then self:drain_tick(handler,cache,service,index) end
+            note(reason)
         end
         if pending and (pending.unit~=unit or pending.weapon~=wa.template_name or pending.ext~=ext
             or pending.alternate~=alternate) then cancel_charge('charge_mode_changed');return true end
@@ -821,7 +813,13 @@ function M.new_lifecycle(shared,cache_value)
         end
         if pending and current and current.kind~='charge_ammo'
             and wa.current_action_name~=pending.source then
-            self.pending=nil;note('charge_interrupted');return true
+            local start=native_field146(wa,'start_t')
+            local forced=not pending.released and pending.charge_context143~=nil
+                and wa.current_action_name==pending.route.shot_name
+                and valid_resource(start) and start>pending.charge_start143 and start<=fixed25
+                and native_field146(wa,'previous_action_name')==pending.route.charge_name
+                and native_field146(wa,'action_context_id')~=pending.charge_context143
+            self:cancel();note(forced and 'charge_native_forced_shot' or 'charge_interrupted');return true
         end
         -- After the native release has been emitted, it belongs to the weapon
         -- action. A later retarget, reload scan or automatic safety cancellation
@@ -929,31 +927,6 @@ function M.new_lifecycle(shared,cache_value)
                 route=route,source=wa.current_action_name,
                 request_fixed143=fixed25,before_context143=native_field146(wa,'action_context_id'),
                 deadline=t+math.min(3,math.max(0.3,charge_total or 3))}
-            local expected_weapon=wa.template_name
-            self.pending.abort=function()
-                local current_service=shared._input_service()
-                if not shared._fire_input_allowed(current_service) then return end
-                if shared._input_bool(current_service,'action_one_pressed') or shared._input_bool(current_service,'action_one_hold') then return end
-                for _,key in ipairs(shared.FIRE_MANUAL_ACTIONS or {}) do
-                    if shared._input_bool(current_service,key) then return end
-                end
-                local observed=shared._read_component(unit,'weapon_action')
-                local inventory=shared._read_component(unit,'inventory')
-                if not observed or observed.template_name~=expected_weapon or not inventory
-                    or inventory.wielded_slot~='slot_secondary'
-                    or ScriptUnit.has_extension(unit,'weapon_system')~=ext
-                    or not same_charge143(self.pending,observed,ext)
-                    or not wt.actions[observed.current_action_name]
-                    or wt.actions[observed.current_action_name].kind~='charge_ammo' then return end
-                local fresh_valid=M.live_validator(wt,observed,ext,unit,Fixed.get_latest_fixed_time())
-                local rr=M.reload_route(wt,observed.current_action_name,fresh_valid)
-                if not rr then return end
-                for i,key in ipairs(handler._ephemeral_actions or {}) do
-                    if key==rr.raw and handler._ephemeral_action_cache then
-                        handler._ephemeral_action_cache[i]=true;return rr.raw
-                    end
-                end
-            end
             note('charge_start');return true
         end
         if not current or not same_charge143(pending,wa,ext) then return true end

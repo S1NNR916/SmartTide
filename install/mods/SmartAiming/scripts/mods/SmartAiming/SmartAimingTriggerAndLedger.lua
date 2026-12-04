@@ -913,9 +913,13 @@ return function(shared)
         local trigger=mod._trigger49
         if trigger then trigger:cancel('manual_weapon_switch85') end
         if NativeLifecycle146 then
-            NativeLifecycle146:drop_drain_for_manual_wield()
-            if physical then NativeLifecycle146:manual_handoff(self,cache,service,index) end
-            NativeLifecycle146:cancel()
+            if native_started then
+                NativeLifecycle146:shutdown(true)
+            elseif physical or NativeLifecycle146.drain then
+                NativeLifecycle146:manual_handoff(self,cache,service,index,physical)
+            else
+                NativeLifecycle146:cancel()
+            end
         end
         mod._fire_ticket=nil
         mod._fire_observation=nil
@@ -969,6 +973,7 @@ return function(shared)
         -- the physical slot request is examined in this same fixed frame.
         if _manual_weapon_switch85(self,cache,service,index) then return end
         if NativeLifecycle146:drain_tick(self,cache,service,index) then return end
+        if not mod:is_enabled() then return end
         -- Plasma and staff each own their native conditional charge/shot
         -- sequence. Neither can race the generic legacy trigger.
         if _staff69_tick(self,cache,service,index) then return end
