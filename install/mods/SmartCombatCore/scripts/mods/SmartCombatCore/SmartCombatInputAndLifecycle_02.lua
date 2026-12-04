@@ -41,21 +41,24 @@ return function(shared)
         return ws.action_name==request.source_action and ws.action_start_t==request.source_start_t
             and ws.action_context_id146==request.source_context
     end
-    local function ranged_push_owned25(now, ctx, ws)
+    local function ranged_push_owned25(now, ctx, ws, input_handler)
         local request = mod._ranged_push_context25
         if not mod._ranged_push_request or not request or request.hold_written25 ~= true
             or (request.stage ~= "hold" and request.stage ~= "cancel")
             or not finite_ranged_time25(now)
             or not finite_ranged_time25(request.hold_main_t) or now < request.hold_main_t
             or not finite_ranged_time25(request.hold_fixed_t)
+            or (input_handler and request.input_handler25~=input_handler)
             or not request.route or request.route.kind ~= "windup" then return nil end
         ctx = ctx or _local_player_ctx()
         ws = ws or (ctx and _weapon_state(ctx))
         local ext = ctx and ScriptUnit.has_extension(ctx.unit, "weapon_system")
+        local wm=Managers.world
+        local world=wm and wm:has_world('level_world') and wm:world('level_world')
         local clock = mod.smart_time
         if not ctx or not ws or not ws.ranged or request.player ~= ctx.unit or request.template ~= ws.template
             or request.slot ~= ws.slot or request.epoch ~= (mod._intent_epoch or 0)
-            or not ext or request.handler ~= ext._action_handler
+            or not ext or request.handler ~= ext._action_handler or not world or ext._world~=world
             or (clock and (request.generation ~= clock:generation()
                 or request.simulation ~= clock:simulation_generation()))
             or ws.action_name ~= request.route.start_action
@@ -69,7 +72,9 @@ return function(shared)
         local running = lane and lane.running_action
         local ok, settings
         if running then ok, settings = pcall(running.action_settings, running) end
-        if not ok or settings ~= request.route.start_settings or not lane.component
+        if not ok or settings ~= request.route.start_settings or running._world~=world
+            or running._player_unit~=ctx.unit or not lane.component
+            or lane.component.current_action_name~=ws.action_name or lane.component.slot_name~=ws.slot
             or lane.component.start_t ~= ws.action_start_t
             or lane.component.action_context_id~=ws.action_context_id146 then return nil end
         return request, ext, ws
@@ -80,14 +85,22 @@ return function(shared)
     local function retire_ranged_push25()
         mod._ranged_push_request,mod._ranged_push_unit,mod._ranged_push_context25=false,nil,nil
     end
-    function _cancel_ranged_push25(now,ctx,ws)
-        local owned,_,current=ranged_push_owned25(now,ctx,ws)
+    function _cancel_ranged_push25(now,ctx,ws,input_handler)
+        local owned,_,current=ranged_push_owned25(now,ctx,ws,input_handler)
         if not owned then retire_ranged_push25();return nil end
         -- Releasing this HOLD can execute the native heavy branch. Keep the
         -- observed owner until native unwield or a competing owner ends it.
         owned.stage="cancel"
         owned.native_context25,owned.native_start_t25=current.action_context_id146,current.action_start_t
         return owned
+    end
+    local function preserve_manual_cancel25(now,ctx,ws,handler,cache,lookup,index,physical_extra)
+        if physical_extra then
+            retire_ranged_push25()
+            return false
+        end
+        if not _cancel_ranged_push25(now,ctx,ws,handler) or not lookup.weapon_extra_hold then return false end
+        return _cache_set(cache,lookup,'weapon_extra_hold',index,true)
     end
     function _ranged_push_input_due25(now)
         local request=mod._ranged_push_request and mod._ranged_push_context25
@@ -126,8 +139,8 @@ return function(shared)
         local trigger23=mod._melee_trigger23
         -- Ignore remote handlers before clearing local permission.
         local trigger_local23=_local_player_ctx_raw()
-        if not trigger_local23 then clear_physical133(); return end
-        if self._player and self._player.player_unit~=trigger_local23.unit then return end
+        if not trigger_local23 then retire_ranged_push25();clear_physical133();return end
+        if self._player~=trigger_local23.player then return end
         if trigger23 then
             trigger23:begin_frame(self,input_cache,index)
             settlement.frame=trigger23.frame139
@@ -161,6 +174,7 @@ return function(shared)
         local raw_rmb_pressed138=physical_edge138(input_cache,lookup,index,'action_two_pressed')
         local raw_special138=physical_edge138(input_cache,lookup,index,'weapon_extra_pressed')
         local raw_special_hold138=physical_edge138(input_cache,lookup,index,'weapon_extra_hold')
+        local physical_extra25=raw_special138==true or raw_special_hold138==true or raw_special_release138==true
         local raw_hard138=manual_trigger_override23(input_cache,lookup,index)
         -- Native _parse_input refreshes the cache before this hook. The Core
         -- UI guard may have synthesized RMB upstream in InputService._get.
@@ -256,7 +270,7 @@ return function(shared)
         end
 
         local ctx = _local_player_ctx()
-        if not ctx then clear_physical133(); return end
+        if not ctx then retire_ranged_push25();clear_physical133();return end
         if self._player and self._player.player_unit ~= ctx.unit then return end
         if mod._shivs_note_physical_look then
             mod._shivs_note_physical_look(input_cache, lookup, index, now)
@@ -274,6 +288,7 @@ return function(shared)
         _scan(now, false)
         local ws = _weapon_state(ctx)
         if not ws or ws.slot==nil or ws.slot=='none' then
+            retire_ranged_push25()
             if mod._smart_melee_charge_lock or mod._smart_melee_request21
                 or mod._smart_melee_chain_tx146 or mod._smart_melee_special_post
                 or mod._sms_input_claim_next6 then
@@ -409,9 +424,7 @@ return function(shared)
         -- preserve proven melee BLOCK and retain an owned special hold until
         -- native cancellation is permitted outside the UI guard.
         if mod._sg_ui_guard_active() then
-            if _cancel_ranged_push25(now,ctx,ws) and lookup.weapon_extra_hold then
-                _cache_set(input_cache,lookup,"weapon_extra_hold",index,true)
-            end
+            preserve_manual_cancel25(now,ctx,ws,self,input_cache,lookup,index,false)
             if ws.melee and mod._auto_block_required then
                 if _cache_set(input_cache, lookup, "action_two_hold", index, true) then
                     _mark_injection("chat-block")
@@ -443,6 +456,7 @@ return function(shared)
         local physical_dodge = cached_dodge and not own_get_dodge
         if physical_dodge then mod._sd_bump("manual_dodge_seen") end
         if hard_override or physical_dodge then
+            local cancelling25=not physical_extra25 and _cancel_ranged_push25(now,ctx,ws,self)
             if mod._shivs_cancel then mod._shivs_cancel("manual-override", true, now) end
             _advance_intent_epoch(hard_name or "manual-dodge")
             mod._hard_override_until = now + 0.12
@@ -456,9 +470,12 @@ return function(shared)
             end
             mod._parry_request = false
             _clear_auto_push()
-            mod._ranged_push_request = false
-            mod._ranged_push_unit = nil
-            mod._ranged_push_context25 = nil
+            if cancelling25 and mod._ranged_push_context25==cancelling25 then
+                cancelling25.epoch=mod._intent_epoch or 0
+                preserve_manual_cancel25(now,ctx,ws,self,input_cache,lookup,index,false)
+            else
+                retire_ranged_push25()
+            end
             mod._shotgun_special_request = false
             mod._shotgun_special_unit = nil
             mod._shotgun_special_action = nil
@@ -483,7 +500,16 @@ return function(shared)
             _cancel_pending(hard_name or "manual-dodge")
             return
         end
-        if now < (mod._hard_override_until or 0) then return end
+        if now < (mod._hard_override_until or 0) then
+            preserve_manual_cancel25(now,ctx,ws,self,input_cache,lookup,index,physical_extra25)
+            return
+        end
+        if mod._ranged_push_request and (physical_extra25 or physical_lmb or physical_lmb_hold
+            or physical_rmb or physical_rmb_pressed
+            or _cache_get(input_cache,lookup,'grenade_ability_hold',index)==true
+            or _cache_get(input_cache,lookup,'combat_ability_hold',index)==true) then
+            if preserve_manual_cancel25(now,ctx,ws,self,input_cache,lookup,index,physical_extra25) then return end
+        end
 
         -- Native movement can already have acknowledged the previous dodge.
         -- Settle its request before the melee owner checks for defense input.
@@ -1107,12 +1133,13 @@ return function(shared)
             local valid = within_ttl
                 and request and request.player == ctx.unit and request.template == ws.template
                 and request.slot == ws.slot and request.epoch == (mod._intent_epoch or 0)
+                and (not request.hold_written25 or request.input_handler25 == self)
                 and weapon_ext and request.handler == weapon_ext._action_handler
                 and (not clock or (request.generation == clock:generation()
                     and request.simulation == clock:simulation_generation()))
                 and request.stage ~= "cancel"
                 and left and (ranged_push_source_current25(request,ws) or request.stage=="hold"
-                    and ranged_push_owned25(now,ctx,ws)~=nil)
+                    and ranged_push_owned25(now,ctx,ws,self)~=nil)
                 and not manual_handoff25 and not dodge_due25
             -- Cheap ownership/freshness vetoes precede native calls and rays.
             local timing = valid and _ranged_push_timing(ctx, ws, request)
@@ -1141,6 +1168,7 @@ return function(shared)
                         request.stage, request.hold_fixed_t = "hold", timing.fixed_t
                         request.hold_main_t, request.hold_budget = now, timing.hold_budget
                         request.hold_written25 = true
+                        request.input_handler25 = self
                         mod._sd_trace23("INPUT_ACCEPTED", rec, "PUSH", "native-special-hold-input-accepted")
                     end
                     return
@@ -1160,10 +1188,10 @@ return function(shared)
                 retire_ranged_push25()
                 return
             else
-                local owned, owned_ext = ranged_push_owned25(now, ctx, ws)
+                local owned, owned_ext = ranged_push_owned25(now, ctx, ws, self)
                 local native = owned and mod._sms and mod._sms.action_timing
                 local fixed = native and native.fixed_time(ws)
-                if owned and not manual_handoff25 and lookup.weapon_extra_hold
+                if owned and not physical_extra25 and lookup.weapon_extra_hold
                     and finite_ranged_time25(fixed) and fixed >= ws.action_start_t
                     and (not clock or (request.generation == clock:generation()
                         and request.simulation == clock:simulation_generation())) then
@@ -1180,6 +1208,7 @@ return function(shared)
                     local held = _cache_set(input_cache, lookup, "weapon_extra_hold", index, true)
                     -- Automated dodge may cancel the native action. Let its
                     -- existing movement writer run while the old HOLD settles.
+                    if manual_handoff25 then return end
                     if not dodge_due25 then
                         local melee = owned_ext._weapons and owned_ext._weapons.slot_primary
                         local template = melee and melee.weapon_template
