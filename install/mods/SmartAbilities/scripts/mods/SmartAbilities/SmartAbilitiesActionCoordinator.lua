@@ -526,6 +526,7 @@ function M.install(mod, h)
                 end
                 local regen,max_resource
                 if type(pool)=="string" then regen,max_resource=ability_regen18(ae,equipped,pool,stats) end
+                local resource_cost=call(ae,"get_ability_resource_cost_per_use",slot)
                 result[id] = {
                     slot = slot, active = active, native_item_ok = native_item_ok,
                     stance_vent = stance_vent,
@@ -547,7 +548,8 @@ function M.install(mod, h)
                     resource = resource52("remaining_ability_resource", pool), pool = pool,
                     cooldown = native and native.cooldown,
                     regen_per_second = regen, max_resource = max_resource,
-                    resource_cost = call(ae,"get_ability_resource_cost_per_use",slot),
+                    resource_cost = resource_cost,
+                    resource_payment = Resource142.renewable_throw_payment(id,native,slot,pool,stats,resource_cost),
                     range = native_range(ctx, d.kind, native, d), assessment_radius = 3.0,
                 }
             end

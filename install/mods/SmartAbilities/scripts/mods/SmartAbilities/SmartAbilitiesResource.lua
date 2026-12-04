@@ -28,11 +28,25 @@ function M.capped_combat_window(ability,snapshot,id)
         and num(snapshot.ready_in_combat and snapshot.ready_in_combat[id],0)
             >=math.min(6,math.max(2,seconds_per_use(ability)*.08))
 end
+function M.renewable_throw_payment(id,native,slot,pool,stats,charge_cost)
+    if id~="psyker_throwing_knives" and id~="ogryn_grenade_friend_rock" then return nil end
+    if not native or native.usage_cost_type~="charges" or slot~=pool or not stats
+        or not finite(charge_cost) or charge_cost<=0 then return false end
+    -- Both native releases pay one charge through ActionSpawnProjectile.
+    -- Native consumption applies a separate pair of modifiers on the pool.
+    local flat=stats[pool.."_resource_flat_consumed"] or 0
+    local factor=stats[pool.."_resource_consumed_modifier"] or 1
+    if not finite(flat) or not finite(factor) then return false end
+    return math.max(0,(charge_cost+flat)*factor)
+end
 local function seconds_to_charge_after_use(ability)
     if not regenerates(ability) or not finite(ability.resource_cost) or ability.resource_cost<=0
         or not finite(ability.resource) or ability.resource<ability.resource_cost
         or not finite(ability.max_resource) or ability.max_resource<ability.resource_cost then return nil end
-    local after_use=ability.resource-ability.resource_cost
+    local payment=ability.resource_payment
+    if payment==nil then payment=ability.resource_cost end
+    if not finite(payment) or payment<0 then return nil end
+    local after_use=math.max(0,math.min(ability.max_resource,ability.resource-payment))
     local missing=math.max(0,ability.resource_cost-after_use)
     return missing/ability.regen_per_second
 end
