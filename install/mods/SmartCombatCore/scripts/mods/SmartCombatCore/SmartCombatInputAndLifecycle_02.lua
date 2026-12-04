@@ -37,6 +37,10 @@ return function(shared)
     local function finite_ranged_time25(value)
         return type(value) == "number" and value == value and value > -math.huge and value < math.huge
     end
+    local function ranged_push_source_current25(request,ws)
+        return ws.action_name==request.source_action and ws.action_start_t==request.source_start_t
+            and ws.action_context_id146==request.source_context
+    end
     local function ranged_push_owned25(now, ctx, ws)
         local request = mod._ranged_push_context25
         if not mod._ranged_push_request or not request or request.hold_written25 ~= true
@@ -56,6 +60,9 @@ return function(shared)
                 or request.simulation ~= clock:simulation_generation()))
             or ws.action_name ~= request.route.start_action
             or not finite_ranged_time25(ws.action_start_t) or ws.action_start_t < request.hold_fixed_t
+            or ws.action_used_input146~=request.route.raw_input
+            or not finite_ranged_time25(ws.action_context_id146) or ws.action_context_id146==request.source_context
+            or (request.native_context25 and request.native_context25~=ws.action_context_id146)
             or (request.native_start_t25 and request.native_start_t25 ~= ws.action_start_t) then return nil end
         local lane = ext._action_handler._registered_components
         lane = lane and lane.weapon_action
@@ -63,11 +70,32 @@ return function(shared)
         local ok, settings
         if running then ok, settings = pcall(running.action_settings, running) end
         if not ok or settings ~= request.route.start_settings or not lane.component
-            or lane.component.start_t ~= ws.action_start_t then return nil end
+            or lane.component.start_t ~= ws.action_start_t
+            or lane.component.action_context_id~=ws.action_context_id146 then return nil end
         return request, ext
     end
     function mod._ranged_push_owned25(now)
         return ranged_push_owned25(now) ~= nil
+    end
+    function _ranged_push_input_due25(now)
+        local request=mod._ranged_push_request and mod._ranged_push_context25
+        if not request then return false end
+        local at=mod._ranged_push_request_t
+        local rec=mod._threat_cache[mod._ranged_push_unit]
+        if request.stage=="cancel" or not finite_ranged_time25(at) or now<at
+            or now-at>CFG.RANGED_PUSH_REQUEST_TTL or not _ranged_push_attack_current25(request,rec,now) then
+            return mod._ranged_push_owned25(now)
+        end
+        local ctx=_local_player_ctx()
+        local ws=ctx and _weapon_state(ctx)
+        local ext=ctx and ScriptUnit.has_extension(ctx.unit,"weapon_system")
+        local clock=mod.smart_time
+        return ws and ws.ranged and ctx.unit==request.player and ws.template==request.template
+            and ws.slot==request.slot and ext and ext._action_handler==request.handler
+            and request.epoch==(mod._intent_epoch or 0)
+            and (not clock or request.generation==clock:generation()
+                and request.simulation==clock:simulation_generation())
+            and (ranged_push_source_current25(request,ws) or ranged_push_owned25(now,ctx,ws)~=nil)
     end
     local function physical_edge138(cache,lookup,index,a,b)
         local av=lookup[a] and _cache_get(cache,lookup,a,index)
@@ -1014,17 +1042,21 @@ return function(shared)
             local clock25 = mod.smart_time
             local age25 = now - observed25.at
             local ext25 = ScriptUnit.has_extension(ctx.unit, "weapon_system")
+            local threat25 = mod._threat_cache[observed25.unit]
             local same25 = age25 >= 0 and age25 <= CFG.RANGED_PUSH_REQUEST_TTL
                 and observed25.player == ctx.unit and observed25.template == ws.template
                 and observed25.slot == ws.slot and observed25.epoch == (mod._intent_epoch or 0)
                 and ext25 and observed25.handler == ext25._action_handler
+                and _ranged_push_attack_matches25(observed25,threat25)
                 and not physical_lmb and not physical_lmb_hold and not physical_rmb
                 and not physical_rmb_pressed and not physical_special and not physical_special_hold
                 and (not clock25 or (observed25.generation == clock25:generation()
                     and observed25.simulation == clock25:simulation_generation()))
             if same25 and ws.action_name == observed25.action and type(ws.action_start_t) == "number"
-                and ws.action_start_t >= observed25.input_fixed_t then
-                local threat25 = mod._threat_cache[observed25.unit]
+                and ws.action_start_t >= observed25.input_fixed_t
+                and finite_ranged_time25(ws.action_context_id146)
+                and ws.action_context_id146~=observed25.input_context25
+                and ws.action_used_input146==observed25.input_raw25 then
                 mod._sd_trace23("NATIVE_DEFENSE_STARTED", threat25, "PUSH", "native-ranged-special-action-observed",
                     { core_input = "ACCEPTED" })
                 mod._ranged_push_observation25 = nil
@@ -1040,7 +1072,7 @@ return function(shared)
             local age = now - (mod._ranged_push_request_t or 0)
             local rec = mod._ranged_push_unit and mod._threat_cache[mod._ranged_push_unit] or nil
             local request = mod._ranged_push_context25
-            local left = rec and _remaining_defense_tti14617(rec, now)
+            local left = _ranged_push_attack_current25(request,rec,now)
             local clock = mod.smart_time
             local weapon_ext = ScriptUnit.has_extension(ctx.unit, "weapon_system")
             local hold_age = request and request.hold_main_t and now - request.hold_main_t
@@ -1064,7 +1096,8 @@ return function(shared)
                 and (not clock or (request.generation == clock:generation()
                     and request.simulation == clock:simulation_generation()))
                 and request.stage ~= "cancel"
-                and rec and HEALTH_ALIVE[rec.unit] and rec.committed and left
+                and left and (ranged_push_source_current25(request,ws) or request.stage=="hold"
+                    and ranged_push_owned25(now,ctx,ws)~=nil)
                 and not manual_handoff25
             -- Cheap ownership/freshness vetoes precede native calls and rays.
             local timing = valid and _ranged_push_timing(ctx, ws, request)
@@ -1079,12 +1112,11 @@ return function(shared)
             if valid and timing.native_started and not request.native_started then
                 request.native_started = true
                 request.native_start_t25 = ws.action_start_t
+                request.native_context25 = ws.action_context_id146
                 mod._sd_trace23("NATIVE_DEFENSE_STARTED", rec, "PUSH", "native-special-windup-observed",
                     { core_input = "ACCEPTED" })
             end
-            if valid and timing.completed then
-                mod._ranged_push_request, mod._ranged_push_unit, mod._ranged_push_context25 = false, nil, nil
-            elseif valid and lookup[timing.raw_input] then
+            if valid and lookup[timing.raw_input] then
                 local written = _cache_set(input_cache, lookup, timing.raw_input, index, timing.raw_value)
                 if written then
                     _mark_injection(timing.release and "ranged-special-release" or
@@ -1107,6 +1139,7 @@ return function(shared)
                     if decision25 then
                         request.at, request.input_fixed_t, request.unit = now, timing.fixed_t or
                             (mod._sms.action_timing and mod._sms.action_timing.fixed_time(ws)), rec.unit
+                        request.input_context25,request.input_raw25=ws.action_context_id146,timing.raw_input
                         if type(request.input_fixed_t) == "number" then mod._ranged_push_observation25 = request end
                     end
                 end

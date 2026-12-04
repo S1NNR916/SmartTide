@@ -1863,10 +1863,7 @@ parts[4] = function(shared)
                         if type(start_t) == "number" and request.hold_fixed_t
                             and fixed >= start_t and type(window) == "number" and window > 0
                             and hold_age and hold_age >= 0 and hold_age <= window then
-                            if ws.action_name == route.contact_action and start_t >= request.hold_fixed_t then
-                                result.native_started, result.completed = true, true
-                                allowed = true
-                            elseif ws.action_name == route.start_action and start_t >= request.hold_fixed_t then
+                            if ws.action_name == route.start_action and start_t >= request.hold_fixed_t then
                                 result.native_started = true
                                 local ready, wait = native.native_chain_window146(ws, route.follow_entry,
                                     route.follow_raw_input, fixed - start_t)
@@ -3404,28 +3401,6 @@ parts[14] = function(shared)
         return false
     end
 
-    function _request_ranged_push(ctx, ws, rec)
-        -- A new scan must not replace the same observed HOLD/cancel owner.
-        if mod._ranged_push_owned25 and mod._ranged_push_owned25(_now()) then return false end
-        local ok, timing = _ranged_push_worthwhile(ctx, ws, rec)
-        if not ok then return false end
-        mod._ranged_push_request = true
-        mod._ranged_push_request_t = _now()
-        mod._sd_bump("ranged_push_requests")
-        mod._ranged_push_unit = rec.unit
-        local clock = mod.smart_time
-        local weapon_ext = ScriptUnit.has_extension(ctx.unit, "weapon_system")
-        mod._ranged_push_context25 = { player = ctx.unit, template = ws.template, slot = ws.slot,
-            epoch = mod._intent_epoch or 0, action = timing and timing.action_name,
-            route = timing and timing.route, source_action = ws.action_name, source_start_t = ws.action_start_t,
-            handler = weapon_ext and weapon_ext._action_handler,
-            generation = clock and clock:generation(), simulation = clock and clock:simulation_generation() }
-        mod._ranged_push_next_t = _now() + CFG.RANGED_PUSH_POST_LOCK
-        mod._sd_trace23('DEFENSE_PLANNED',rec,'PUSH','native-ranged-push-window',{core_input='NOT_REQUESTED'})
-        _dbg("ranged emergency push for %s TTI=%.2f", tostring(rec.name), rec.tti or -1)
-        return true
-    end
-
     function _melee_pressure(ctx, ws, now)
         local count, blockable = 0, 0
         local earliest, earliest_plan, latest_tti,earliest_tti = nil, nil, 0,math.huge
@@ -3527,6 +3502,48 @@ parts[14] = function(shared)
         local sp=type(rec.scratchpad)=='table' and rec.scratchpad or nil
         return (old.generation~=nil and old.generation==attack_generation139(rec,sp))
             or (old.episode~=nil and old.episode==rec._v47_attack_episode)
+    end
+
+    function _ranged_push_attack_matches25(request,rec)
+        return request and same_attack141(request.threat,rec)
+    end
+
+    function _ranged_push_attack_current25(request,rec,now)
+        if not rec or rec.committed~=true or rec.intersects~=true
+            or not HEALTH_ALIVE[rec.unit] or not _ranged_push_attack_matches25(request,rec) then return nil end
+        local left=_remaining_defense_tti14617(rec,now)
+        if type(left)=="number" and left>0 and left<math.huge then return left end
+    end
+
+    function _request_ranged_push(ctx, ws, rec)
+        local now=_now()
+        -- A new scan must not replace the same observed HOLD/cancel owner.
+        if mod._ranged_push_owned25 and mod._ranged_push_owned25(now) then return false end
+        local ok,timing=_ranged_push_worthwhile(ctx,ws,rec)
+        if not ok then return false end
+        local request={threat=reservation_identity139(rec)}
+        if not _ranged_push_attack_current25(request,rec,now) then return false end
+        local clock=mod.smart_time
+        local weapon_ext=ScriptUnit.has_extension(ctx.unit,"weapon_system")
+        if not weapon_ext or not weapon_ext._action_handler or type(ws.action_context_id146)~="number" then
+            return false
+        end
+        request.player,request.template,request.slot=ctx.unit,ws.template,ws.slot
+        request.action,request.route=timing.action_name,timing.route
+        request.source_action,request.source_start_t=ws.action_name,ws.action_start_t
+        request.source_context=ws.action_context_id146
+        request.handler,request.epoch=weapon_ext._action_handler,mod._intent_epoch or 0
+        request.generation=clock and clock:generation()
+        request.simulation=clock and clock:simulation_generation()
+        mod._ranged_push_request=true
+        mod._ranged_push_request_t=now
+        mod._ranged_push_unit=rec.unit
+        mod._ranged_push_context25=request
+        mod._ranged_push_next_t=now+CFG.RANGED_PUSH_POST_LOCK
+        mod._sd_bump("ranged_push_requests")
+        mod._sd_trace23('DEFENSE_PLANNED',rec,'PUSH','native-ranged-push-window',{core_input='NOT_REQUESTED'})
+        _dbg("ranged emergency push for %s TTI=%.2f",tostring(rec.name),rec.tti or -1)
+        return true
     end
 
     function mod._sd_expire_reservation_r7(now,ctx,ws)
