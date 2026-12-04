@@ -1344,35 +1344,44 @@ return function(shared)
         -- action_parry_special and only when the current action can chain special_action.
         if mod._parry_request then
             local threat=mod._summary and mod._summary.melee
-            local fresh=threat and threat.unit==mod._parry_target146 and threat.alive~=false
+            local source=mod._parry_source146
+            local scratchpad=threat and threat.scratchpad
+            local left=threat and _remaining_defense_tti14617(threat,now)
+            local fresh=source and threat and threat.unit==mod._parry_target146 and threat.alive~=false
                 and threat.committed==true and threat.intersects==true and threat.target_me==true
-                and type(threat.tti)=='number' and threat.tti>0
+                and source.attack==threat.action and source.attack_start==(threat.action_start_t or threat.started_t)
+                and source.event==(type(scratchpad)=='table' and scratchpad.attack_event or nil)
+                and source.deadline==(type(scratchpad)=='table' and scratchpad.attack_duration or nil)
+                and source.index==(type(scratchpad)=='table' and scratchpad.attack_index or nil)
+                and left and left>0
                 and (threat.last_seen_t==nil or (now>=threat.last_seen_t and now-threat.last_seen_t<=0.20))
-            local same_weapon=ws and ws.melee and ws.template==mod._parry_template146
-            local ready=false
-            if fresh and same_weapon and type(_parry_chain_plan)=='function' then
+            local same_weapon=source and ws.melee and ws.template==mod._parry_template146
+                and source.unit==ctx.unit and source.epoch==(mod._intent_epoch or 0)
+                and source.clock==ws.clock_generation and source.simulation==ws.action_simulation_generation
+                and source.action==ws.action_name and source.start==ws.action_start_t and source.context==ws.action_context_id146
+            local issued=false
+            if fresh and same_weapon and not physical_extra25
+                and now>=(mod._parry_request_t or 0) and now-(mod._parry_request_t or 0)<=0.16
+                and _cache_get(input_cache,lookup,'weapon_extra_pressed',index)==false then
                 local ok,plan=pcall(_parry_chain_plan,ws,now)
-                ready=ok and plan~=nil and type(plan.wait)=='number'
+                if ok and plan and plan.action_name==source.parry and type(plan.wait)=='number'
                     and plan.wait<=_fixed_step()*0.75+0.005
-            end
-            -- Re-check live threat AND current native parry route at the input
-            -- boundary. A stale scan, weapon change or manual epoch cannot emit
-            -- a special merely because an earlier arbitration requested it.
-            if ready and now>=(mod._parry_request_t or 0)
-                and now-(mod._parry_request_t or 0)<=0.16 and lookup.weapon_extra_pressed then
-                local physical_special=_cache_get(input_cache,lookup,'weapon_extra_pressed',index)
-                if not physical_special and _cache_set(input_cache,lookup,'weapon_extra_pressed',index,true) then
-                    _mark_injection('parry')
+                    and not _parry_peril_alternative146(ctx,ws,threat,now,plan) then
+                    issued=_cache_set(input_cache,lookup,'weapon_extra_pressed',index,true)==true
+                    if issued and plan.peril_residual then
+                        mod._sd_trace23('INPUT_ACCEPTED',threat,'PARRY','emergency-parry-peril-residual')
+                    end
                 end
-                mod._auto_block_required=false
-                mod._parry_request=false
-                mod._parry_target146=nil
-                mod._parry_template146=nil
-                return
             end
             mod._parry_request=false
             mod._parry_target146=nil
             mod._parry_template146=nil
+            mod._parry_source146=nil
+            if issued then
+                _mark_injection('parry')
+                mod._auto_block_required=false
+                return
+            end
         end
 
         -- AUTO_BLOCK ownership: never stack onto the user's manual RMB and never release their

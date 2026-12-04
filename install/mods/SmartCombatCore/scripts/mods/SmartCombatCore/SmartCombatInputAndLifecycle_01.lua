@@ -47,6 +47,7 @@ return function(shared)
         mod._parry_request=false
         mod._parry_target146=nil
         mod._parry_template146=nil
+        mod._parry_source146=nil
         mod._smart_melee_last_intent=nil
         mod._smart_melee_pending_intents_next14=nil
         mod._smart_melee_pending_max_next14=0

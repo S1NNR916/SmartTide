@@ -1639,6 +1639,32 @@ parts[4] = function(shared)
         return finish_reject(reason or "policy_unknown")
     end
 
+    function _parry_peril_alternative146(ctx,ws,rec,now,plan)
+        if plan.settings.charge_template~='combatsword_p3_parry_psyker_charge' then return end
+        local timing=mod._sms and mod._sms.action_timing
+        local safe,reason
+        if timing and timing.immediate_peril146 then
+            safe,reason=timing.immediate_peril146(ws,ctx,plan.settings,1)
+        end
+        if safe==true then return end
+        local guard=_opt('auto_block',true) and mod._sd_high_confidence_auto_block(ctx,ws,rec)
+            and _block_plan(ctx,ws,rec,now)
+        if guard and guard.ready and not guard.too_late
+            and (mod._auto_block_active or now>=(mod._block_rearm_after or 0)
+                and mod._sd_heuristic_block_gate_open(rec,now)) then
+            mod._auto_block_required=true
+            mod._block_reason=rec
+            _arm_block_hold(now,rec,false,_remaining_defense_tti14617(rec,now))
+            mod._sd_trace23('DEFENSE_PLANNED',rec,'BLOCK',reason or 'parry-peril-unknown')
+            return 'block'
+        end
+        if _request_dodge(ctx,rec) then
+            mod._sd_trace23('DEFENSE_PLANNED',rec,'DODGE',reason or 'parry-peril-unknown')
+            return 'dodge'
+        end
+        plan.peril_residual=true
+    end
+
     function _can_parry(ctx, ws, rec)
         local now = _now()
         local policy146=mod.smart_tactics141
@@ -1663,7 +1689,25 @@ parts[4] = function(shared)
         local lead = _reaction_lead(rec)
         if plan.wait > _fixed_step() * 0.75 + 0.005 then return false end
         local left=_remaining_defense_tti14617(rec,now)
-        return left~=nil and left>plan.wait and left<=math.max(CFG.MELEE_PARRY_TTI,lead+0.04),plan
+        if not left or left<=plan.wait or left>math.max(CFG.MELEE_PARRY_TTI,lead+0.04) then return false end
+        local alternative=_parry_peril_alternative146(ctx,ws,rec,now,plan)
+        return alternative==nil,plan,alternative
+    end
+
+    function _prepare_parry_request146(ctx,ws,rec,now,plan)
+        local threat=rec.scratchpad
+        mod._parry_source146={unit=ctx.unit,epoch=mod._intent_epoch or 0,action=ws.action_name,
+            start=ws.action_start_t,context=ws.action_context_id146,parry=plan.action_name,
+            clock=ws.clock_generation,simulation=ws.action_simulation_generation,
+            attack=rec.action,attack_start=rec.action_start_t or rec.started_t,
+            event=type(threat)=='table' and threat.attack_event or nil,
+            deadline=type(threat)=='table' and threat.attack_duration or nil,
+            index=type(threat)=='table' and threat.attack_index or nil}
+        mod._parry_request=true
+        mod._parry_target146,mod._parry_template146=rec.unit,ws.template
+        mod._parry_request_t,mod._parry_next_t=now,now+0.35
+        mod._sd_trace23('DEFENSE_PLANNED',rec,'PARRY',plan.peril_residual
+            and 'emergency-parry-peril-residual' or 'native-parry-route-admitted')
     end
 
     function _push_chain_plan(ws, now)
@@ -3633,7 +3677,7 @@ parts[14] = function(shared)
         end
         if mod._parry_request==true and type(mod._parry_request_t)=="number"
             and now-mod._parry_request_t>0.16 then
-            mod._parry_request=false;mod._parry_target146=nil;mod._parry_template146=nil
+            mod._parry_request=false;mod._parry_target146=nil;mod._parry_template146=nil;mod._parry_source146=nil
         end
     end
 

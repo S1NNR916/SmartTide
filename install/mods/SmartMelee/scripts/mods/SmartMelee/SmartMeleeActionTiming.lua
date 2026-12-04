@@ -433,6 +433,53 @@ function M.offensive_departure143(ws,ctx,action,entry,elapsed,used_input,fixed_s
     return (not ws.action or allow_chain==true)
         and M.departure_ready(action,entry,elapsed,ws.time_scale,used_input,fixed_step,state)
 end
+
+-- Mirrors the scalar part of WarpCharge.increase_immediate for the native
+-- weapon action's resolved charge template. The game still owns the debit.
+function M.immediate_peril146(ws,ctx,action,charge_level)
+    if not action or not ws or not ws.template then return nil,'peril-action-unknown' end
+    local template_name=action.charge_template or ws.template.charge_template or ws.template.special_charge_template
+    if not template_name or template_name=='none' then return true,'no-warp-charge' end
+    local unit=ctx and ctx.unit
+    if not unit then return nil,'peril-owner-unknown' end
+    local ok,safe,reason=pcall(function()
+        local weapon=ScriptUnit.has_extension(unit,'weapon_system')
+        local ude=ScriptUnit.has_extension(unit,'unit_data_system')
+        local slot=weapon and weapon._weapons and weapon._weapons[ws.slot]
+        if not ude or not slot or slot.weapon_template~=ws.template or weapon._unit_data_extension~=ude
+            or ws.action~=ude:read_component('weapon_action') then return nil,'peril-owner-unknown' end
+        local charge=weapon:_weapon_tweak_template('charge',template_name)
+        local percent=charge and finite(charge.warp_charge_percent or 0)
+        if not percent or percent<0 then return nil,'peril-charge-unknown' end
+        if percent==0 then return true,'no-immediate-warp-charge' end
+        local warp=ude:read_component('warp_charge')
+        local current=warp and finite(warp.current_percentage)
+        local buffs=ScriptUnit.has_extension(unit,'buff_system')
+        local stats=buffs and buffs:stat_buffs()
+        local amount=stats and finite(stats.warp_charge_amount)
+        local immediate=stats and finite(stats.warp_charge_immediate_amount)
+        local level=1
+        if charge.use_charge then level=finite(charge_level) end
+        if not current or current<0 or type(warp.state)~='string' or not amount or not immediate or not level
+            or amount<0 or immediate<0 or level<0 then return nil,'peril-state-unknown' end
+        if warp.state=='exploding' then return false,'native-peril-exploding' end
+        local total_cost=percent*amount*immediate*level
+        if charge.psyker_smite then
+            local smite=finite(stats.psyker_smite_cost_multiplier)
+            local smite_amount=finite(stats.warp_charge_amount_smite)
+            if not smite or not smite_amount then return nil,'peril-charge-unknown' end
+            total_cost=total_cost*smite*smite_amount
+        end
+        if not finite(total_cost) then return nil,'peril-charge-unknown' end
+        if action.delay_explosion_to_finish or buffs:has_keyword('psychic_fortress') then
+            return true,'immediate-peril-prevented'
+        end
+        if current>=1 and current+total_cost>1 then return false,'native-full-peril-overflow' end
+        return true,'native-immediate-peril-safe'
+    end)
+    if not ok then return nil,'peril-read-unavailable' end
+    return safe,reason
+end
 -- Resolve exactly the root windup that the live ActionHandler would accept.
 -- This is an observation-only snapshot: no simulated input, action start or cache.
 -- The branch is deliberately unavailable when current native state is missing.

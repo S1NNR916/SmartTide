@@ -410,13 +410,14 @@ return function(shared)
                 end
                 if legal and response=='DEFEND_CANDIDATE' and not block_hold_active
                     and (mod._summary.melee_count or 0)==1 and not (top.tags and top.tags.witch)
-                    and _can_parry and _can_parry(ctx,ws,top) then
-                    _arm_input_veto(t,math.min(0.30,top_tti+0.06),top)
-                    mod._parry_request=true
-                    mod._parry_target146,mod._parry_template146=top.unit,ws.template
-                    mod._parry_request_t,mod._parry_next_t=t,t+0.35
-                    if mod._sd_trace23 then mod._sd_trace23('DEFENSE_PLANNED',top,'PARRY','native-parry-route-admitted') end
-                    return
+                    and _can_parry then
+                    local parry,plan,alternative=_can_parry(ctx,ws,top)
+                    if alternative then return end
+                    if parry then
+                        _arm_input_veto(t,math.min(0.30,top_tti+0.06),top)
+                        _prepare_parry_request146(ctx,ws,top,t,plan)
+                        return
+                    end
                 end
                 if legal and response=='DEFEND_CANDIDATE' then
                     mod._auto_block_required=true
@@ -742,15 +743,14 @@ return function(shared)
             -- Single, well-measured non-horde swing: use a real weapon parry when the CURRENT
             -- template exposes it and timing is provably ready. Veto LMB for the tiny critical
             -- window so the parry edge cannot lose to a queued attack.
-            if count <= 1 and not (melee.tags and melee.tags.witch) and _can_parry(ctx, ws, melee) then
-                _arm_input_veto(t, math.max(0.14, math.min(CFG.CRITICAL_INPUT_VETO_TTI, melee_tti + 0.08)))
-                mod._parry_request = true
-                mod._parry_target146 = melee.unit
-                mod._parry_template146 = ws.template
-                mod._parry_request_t = t
-                mod._parry_next_t = t + 0.35
-                if mod._sd_trace23 then mod._sd_trace23('DEFENSE_PLANNED',melee,'PARRY','native-parry-route-admitted') end
-                return
+            if count <= 1 and not (melee.tags and melee.tags.witch) then
+                local parry,plan,alternative=_can_parry(ctx,ws,melee)
+                if alternative then return end
+                if parry then
+                    _arm_input_veto(t, math.max(0.14, math.min(CFG.CRITICAL_INPUT_VETO_TTI, melee_tti + 0.08)))
+                    _prepare_parry_request146(ctx,ws,melee,t,plan)
+                    return
+                end
             end
 
             mod._sd_bump("melee_windows")

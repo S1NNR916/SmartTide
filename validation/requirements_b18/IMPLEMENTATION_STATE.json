@@ -3,8 +3,8 @@
   "branch": "smartfamily-143-b18",
   "imported_specification": "B18_CONSOLIDATED_V1",
   "audited_checkpoint": "0412-02",
-  "reconciled_head": "119c8bd5cf02b697bae3912967997b0ddba401c6",
-  "remote_head": "119c8bd5cf02b697bae3912967997b0ddba401c6",
+  "reconciled_head": "b8da82f58173b10b411fd34ca60045fc2d9362ab",
+  "remote_head": "b8da82f58173b10b411fd34ca60045fc2d9362ab",
   "state": "DEVELOPMENT_CANDIDATE",
   "environment": {
     "luajit": "UNAVAILABLE_REPORTED_BY_USER",
@@ -563,8 +563,8 @@
     "MELEE01-STICKY-ADMISSION": {
       "state": "IMPLEMENTED_AWAITING_EXTERNAL_VALIDATION",
       "source_evidence": [],
-      "commit": null,
-      "push_verified": false,
+      "commit": "b8da82f58173b10b411fd34ca60045fc2d9362ab",
+      "push_verified": true,
       "acceptance": "NOT_ATTEMPTED",
       "runtime_followup": {
         "record_id": "B18-HOTFIX1-LIVE-20261204-150926",
@@ -629,11 +629,16 @@
       "acceptance": "NOT_ATTEMPTED"
     },
     "MELEE02-PARRY-PERIL": {
-      "state": "PENDING_LATEST_SOURCE_RECONCILIATION",
+      "state": "IN_PROGRESS",
       "source_evidence": [],
       "commit": null,
       "push_verified": false,
-      "acceptance": "NOT_ATTEMPTED"
+      "acceptance": "NOT_ATTEMPTED",
+      "current_checkpoint": {
+        "source": "SmartMeleeActionTiming.lua:immediate_peril146; SmartDefenseCombatDecisions.lua:_parry_peril_alternative146; parse_input140",
+        "implemented": "Read live resolved Psyker parry cost and native immediate Peril rule at planning and write. Prefer exact lawful guard or dodge when Peril risk is known or unknown, retain an explicit emergency choice if no alternative is admitted, and bind the parser write to the exact threat and native source.",
+        "pending": "Apply the same native immediate-cost decision to optional paid special activation and the exact Force Sword finder leading to automatic fling."
+      }
     },
     "MELEE02-DIRECT-COMPARISON": {
       "state": "PENDING_LATEST_SOURCE_RECONCILIATION",
@@ -907,11 +912,11 @@
       "members": [
         "MELEE01-STICKY-ADMISSION"
       ],
-      "commit": null,
-      "push_verified": false
+      "commit": "b8da82f58173b10b411fd34ca60045fc2d9362ab",
+      "push_verified": true
     },
     "DEV_06": {
-      "state": "PENDING",
+      "state": "IN_PROGRESS",
       "members": [
         "MELEE02-PARRY-PERIL"
       ],
@@ -1371,7 +1376,7 @@
   "current_work": {
     "batch": "DEV_06",
     "unit": "MELEE02-PARRY-PERIL",
-    "next_step": "Reconcile empirical crusher parry safety, native guard receipts, peril and emergency fallback against the unit contract."
+    "next_step": "Apply the same native immediate-cost decision to optional paid special activation and the exact Force Sword finder leading to automatic fling."
   },
   "release_approved": false,
   "bootstrap": {
