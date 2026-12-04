@@ -185,6 +185,7 @@ return function(shared)
         local age=now-(mod._dodge_request_t or 0)
         local impact=mod._dodge_impact_deadline14615
         return age>=0 and age<=_dodge_request_ttl() and (not impact or now<impact)
+            and mod._sd_dodge_request_current18()
     end
 
     function _dodge_edge_active(now)
@@ -303,7 +304,9 @@ return function(shared)
                 local ctx=_local_player_ctx()
                 local ude=ctx and _unit_data(ctx.unit)
                 local sprint=ude and ude:read_component('sprint_character_state')
-                if sprint and (sprint.is_sprinting or sprint.is_sprint_jumping) then return real end
+                local movement=ude and ude:read_component('movement_state')
+                if not movement or movement.is_dodging or movement.method=='sliding'
+                    or sprint and (sprint.is_sprinting or sprint.is_sprint_jumping) then return real end
                 -- An emergency retry must include a genuine released-input
                 -- interval before its new edge; otherwise the engine may still
                 -- see a continuously held dodge rather than a new press.
@@ -316,6 +319,8 @@ return function(shared)
                 -- injection path, producing the observed `pulses=0`.
                 mod._dodge_get_injected_until = now + math.max(0.050, _fixed_step() * 3.0)
                 if _dodge_edge_active(now) then
+                    mod._sd_note_dodge_input18(ctx)
+                    if not mod._sd_dodge_request_current18(ctx) then return real end
                     mod._dodge_get_pulses_request = (mod._dodge_get_pulses_request or 0) + 1
                     mod._sd_bump("dodge_get_pulses")
                     if not mod._dodge_get_logged then

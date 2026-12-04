@@ -2495,6 +2495,7 @@ parts[6] = function(shared)
     -- A provisional cooldown belongs to the request that set it. A later
     -- independent deadline must survive expiry or cancellation of that request.
     function mod._sd_settle_dodge_cooldown141(now,confirmed)
+        mod._sd_dodge_receipt18=nil
         local owner=mod._sd_dodge_cooldown141
         if not owner then return end
         mod._sd_dodge_cooldown141=nil
@@ -2503,15 +2504,44 @@ parts[6] = function(shared)
         end
     end
 
-    function mod._sd_observe_dodge_motion18(now,ctx,state)
-        if not mod._dodge_request then return false end
-        if state then
-            if not state.dodging and not state.sliding then return false end
-        else
-            local data=ctx and _unit_data(ctx.unit)
-            local movement=data and data:read_component('movement_state')
-            if not movement or (movement.is_dodging~=true and movement.method~='sliding') then return false end
-        end
+    local function dodge_receipt_current18(ctx)
+        local receipt=mod._sd_dodge_receipt18
+        local clock=mod.smart_time
+        if mod._dodge_request and receipt and receipt.at==mod._dodge_request_t
+            and receipt.epoch==(mod._intent_epoch or 0) and (not ctx or receipt.unit==ctx.unit)
+            and (not clock or receipt.generation==clock:generation()
+                and receipt.simulation==clock:simulation_generation()) then return receipt end
+    end
+
+    function mod._sd_dodge_request_current18(ctx)
+        return dodge_receipt_current18(ctx)~=nil
+    end
+
+    function mod._sd_note_dodge_input18(ctx)
+        local receipt=ctx and dodge_receipt_current18(ctx)
+        if not receipt or receipt.edge_fixed then return end
+        local clock=mod.smart_time
+        local fixed=clock and clock:now('fixed')
+        if type(fixed)~='number' or not (fixed>=0 and fixed<math.huge)
+            or dodge_receipt_current18(ctx)~=receipt then return end
+        local data=_unit_data(ctx.unit)
+        local state=data and data:read_component('character_state')
+        if not state or state.state_name=='dodging' or type(state.entered_t)~='number' then return end
+        receipt.edge_fixed,receipt.previous_entered=fixed,state.entered_t
+    end
+
+    function mod._sd_observe_dodge_motion18(now,ctx)
+        local receipt=ctx and dodge_receipt_current18(ctx)
+        if not receipt or not receipt.edge_fixed then return false end
+        local data=_unit_data(ctx.unit)
+        local movement=data and data:read_component('movement_state')
+        local state=data and data:read_component('character_state')
+        -- Native vaults, slides and lunges also set is_dodging. A defensive
+        -- dodge requires a new native dodge state after our emitted edge.
+        if not movement or movement.method~='dodging' or movement.is_dodging~=true
+            or not state or state.state_name~='dodging' or type(state.entered_t)~='number'
+            or not (state.entered_t>=receipt.edge_fixed and state.entered_t<math.huge)
+            or state.entered_t==receipt.previous_entered then return false end
         mod._sd_settle_dodge_cooldown141(now,true)
         if mod._sd_ragers[mod._dodge_request_name] and mod._dodge_request_unit then
             mod._rager_last_dodge_unit=mod._dodge_request_unit
@@ -2524,7 +2554,7 @@ parts[6] = function(shared)
         mod._sd_bump('dodge_confirmed')
         if not mod._dodge_confirm_logged then
             mod._dodge_confirm_logged=true
-            mod:info('dodge state confirmed by movement_state')
+            mod:info('dodge confirmed by fresh native dodging state')
         end
         return true
     end
@@ -2586,7 +2616,7 @@ parts[6] = function(shared)
         if mod._dodge_request then
             local pending_age = now - (mod._dodge_request_t or 0)
             local pending_ttl = mod._dodge_request_hard and CFG.DODGE_HARD_REQUEST_TTL or CFG.DODGE_REQUEST_TTL
-            if pending_age >= 0 and pending_age <= pending_ttl
+            if dodge_receipt_current18(ctx) and pending_age >= 0 and pending_age <= pending_ttl
                 and (not mod._dodge_impact_deadline14615 or now<mod._dodge_impact_deadline14615) then
                 -- A pending pulse belongs to one native threat. An unrelated threat must
                 -- not claim that pulse as its own requested/confirmed dodge. Keep the
@@ -2649,13 +2679,14 @@ parts[6] = function(shared)
             end
             -- A UI/consumable owner may have skipped the parser's terminal branch. Retire
             -- this expired ticket once instead of blocking all future requests forever.
-            local pending_state = _dodge_state(ctx)
-            mod._sd_bump((pending_state.dodging or pending_state.sliding) and "dodge_confirmed" or "dodge_expired")
-            mod._sd_settle_dodge_cooldown141(now,pending_state.dodging or pending_state.sliding)
-            mod._dodge_request,mod._dodge_request_hard=false,false
-            mod._dodge_request_native_start146=nil
-            mod._dodge_move_override,mod._dodge_force_move=nil,false
-            mod._dodge_move_until,mod._dodge_get_injected_until=0,-100
+            if not mod._sd_observe_dodge_motion18(now,ctx) then
+                mod._sd_bump('dodge_expired')
+                mod._sd_settle_dodge_cooldown141(now,false)
+                mod._dodge_request,mod._dodge_request_hard=false,false
+                mod._dodge_request_native_start146=nil
+                mod._dodge_move_override,mod._dodge_force_move=nil,false
+                mod._dodge_move_until,mod._dodge_get_injected_until=0,-100
+            end
         end
         -- Source-verified attacks are not automatically threats to the local
         -- player. Never spend a native dodge on an off-target swing or a melee
@@ -2926,6 +2957,9 @@ parts[6] = function(shared)
             or rec.family == "sniper" or rec.family == "shield_blast97"
         mod._dodge_request = true
         mod._dodge_request_t = now
+        local clock=mod.smart_time
+        mod._sd_dodge_receipt18={unit=ctx.unit,at=now,epoch=mod._intent_epoch or 0,
+            generation=clock and clock:generation(),simulation=clock and clock:simulation_generation()}
         mod._dodge_impact_deadline14615 = now + remaining_tti
         mod._dodge_manual_axes14615 = not planned_axes and manual_axes or nil
         -- Generation is local to the observed enemy action. An equal name on

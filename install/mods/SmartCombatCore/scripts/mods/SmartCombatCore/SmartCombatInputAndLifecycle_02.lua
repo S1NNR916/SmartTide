@@ -1425,7 +1425,9 @@ return function(shared)
 
         if mod._dodge_request then
             local ds = _dodge_state(ctx)
-            if mod._sd_observe_dodge_motion18(now,ctx,ds) then
+            if mod._sd_observe_dodge_motion18(now,ctx) then
+                if own_get_dodge then _cache_set(input_cache,lookup,'dodge',index,false) end
+            elseif ds.dodging or ds.sliding then
                 if own_get_dodge then _cache_set(input_cache,lookup,'dodge',index,false) end
             elseif _dodge_request_window14615(now) and lookup.dodge
                 and (not mod._dodge_manual_axes14615
@@ -1459,10 +1461,15 @@ return function(shared)
                     _cache_set(input_cache,lookup,"dodge",index,false)
                 elseif _dodge_edge_active(now) then
                     if _cache_set(input_cache, lookup, "dodge", index, true) then
-                        mod._dodge_pulses = (mod._dodge_pulses or 0) + 1
-                        mod._dodge_cache_pulses_request = (mod._dodge_cache_pulses_request or 0) + 1
-                        mod._sd_bump("dodge_cache_pulses")
-                        _mark_injection("dodge")
+                        mod._sd_note_dodge_input18(ctx)
+                        if mod._sd_dodge_request_current18(ctx) then
+                            mod._dodge_pulses = (mod._dodge_pulses or 0) + 1
+                            mod._dodge_cache_pulses_request = (mod._dodge_cache_pulses_request or 0) + 1
+                            mod._sd_bump("dodge_cache_pulses")
+                            _mark_injection("dodge")
+                        else
+                            _cache_set(input_cache,lookup,"dodge",index,false)
+                        end
                     end
                 else
                     _cache_set(input_cache,lookup,"dodge",index,false)

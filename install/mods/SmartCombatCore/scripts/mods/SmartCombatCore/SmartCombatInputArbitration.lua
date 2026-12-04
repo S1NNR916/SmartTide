@@ -131,10 +131,8 @@ return function(shared)
         return flag==true and type(at)=='number' and now>=at and now-at<=ttl
     end
     function mod._survival_input_due14617(now)
-        local dodge_ttl=mod._dodge_request_hard and CFG.DODGE_HARD_REQUEST_TTL or CFG.DODGE_REQUEST_TTL
         return (mod._auto_block_required and now<(mod._block_hold_until or 0))
-            or (live_request(mod._dodge_request,mod._dodge_request_t,dodge_ttl,now)
-                and now<(mod._dodge_impact_deadline14615 or math.huge))
+            or (mod._dodge_request==true and _dodge_request_window14615(now))
             or (live_request(mod._slide_request,mod._slide_request_t,CFG.DODGE_REQUEST_TTL,now)
                 and now<(mod._slide_hold_until or 0))
             or live_request(mod._parry_request,mod._parry_request_t,.16,now)
