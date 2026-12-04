@@ -58,6 +58,7 @@ function M.new(shared,cache_value)
     end
     local function reset(clear_timer)
         self.owns_brace=false;self.started=0;self.goal=.87;self.manual_rmb=false
+        self.brace_receipt18=nil
         self.last_native_plan28=nil
         self.primary_pending=nil;self.secondary_pending=nil
         self.primary_receipt143=nil
@@ -355,6 +356,22 @@ function M.new(shared,cache_value)
         return type(value)=='number' and value==value
             and value~=math.huge and value~=-math.huge and value or nil
     end
+    local function target_id18(unit)
+        local state=Managers and Managers.state
+        local spawner=state and state.unit_spawner
+        return spawner and unit and spawner:game_object_id(unit) or nil
+    end
+    local function native_request18(wa,ext,handler,fixed,action,raw,target)
+        local context=NativeInput.read_field146(wa,'action_context_id')
+        local start=NativeInput.read_field146(wa,'start_t')
+        local slot=ext and NativeInput.read_field146(ext._inventory_component,'wielded_slot')
+        if not ext or not ext._action_handler or slot~='slot_secondary' or not target
+            or context==nil or (start~=-math.huge and not finite_clock25(start)) then return nil end
+        return {component=wa,extension=ext,native_handler=ext._action_handler,handler=handler,
+            player=handler._player.player_unit,slot=slot,weapon=wa.template_name,action=action,raw=raw,
+            before_context=context,before_start=start,before_action=wa.current_action_name,
+            fixed=fixed,target=target,target_id=target_id18(target),epoch=mod._targeting_context_epoch18 or 0}
+    end
     local function new_action_observed(wa,action,wanted,clock,old_action,old_clock,pending,fixed,limit)
         if not finite_clock25(clock) or not finite_clock25(pending) or not finite_clock25(fixed)
             or fixed<pending or clock<pending or clock>fixed+0.00001
@@ -414,18 +431,14 @@ function M.new(shared,cache_value)
         -- The braced shot can already be native when held physical RMB
         -- becomes a manual override of subsequent automation.
         local secondary=self.secondary_pending and self.secondary_receipt18
-        if secondary and secondary.component==wa and secondary.handler==native_handler
-            and action=='action_shoot_charged' and finite_clock25(action_start)
+        if secondary and NativeInput.primary_root_ack143(secondary,wa,ext,handler,fixed)
             and math.abs(action_start-secondary.fixed)<0.00001
-            and action_start<=fixed+0.00001
             and NativeInput.read_field146(wa,'previous_action_name')=='action_charge'
-            and NativeInput.read_field146(wa,'used_input')=='action_one_pressed' then
-            local context=NativeInput.read_field146(wa,'action_context_id')
-            if context~=nil and secondary.context~=nil and context~=secondary.context then
-                self.charged_ack=self.charged_ack+1
-                self.secondary_pending=nil;self.secondary_receipt18=nil
-                log('ACK','native_charged_shot',nil)
-            end
+            and secondary.epoch==(mod._targeting_context_epoch18 or 0) then
+            self.charged_ack=self.charged_ack+1
+            self.secondary_pending=nil;self.secondary_receipt18=nil
+            self.brace_receipt18=nil
+            log('ACK','native_charged_shot',nil)
         end
         local auto_on=setting('auto_fire',true)==true
             and setting('smart_plasma114_combat',true)==true
@@ -444,7 +457,30 @@ function M.new(shared,cache_value)
             physical(service,'grenade_ability_pressed')
         local cached_lmb,press_cache=cache_value(handler,cache,index,'action_one_pressed')
         local cached_rmb,brace_cache=cache_value(handler,cache,index,'action_two_hold')
+        local brace_input=physical_rmb or cached_rmb or cache_value(handler,cache,index,'action_two_pressed')
         local cached_extra=cache_value(handler,cache,index,'weapon_extra_hold')
+        local brace=self.brace_receipt18
+        self.owns_brace=false
+        local brace_rejected=false
+        if brace then
+            local context=NativeInput.read_field146(wa,'action_context_id')
+            local target=mod._target and mod._target.unit
+            if brace_input or not NativeInput.primary_receipt_same143(brace,wa,ext,handler)
+                or brace.epoch~=(mod._targeting_context_epoch18 or 0) or brace.target~=target
+                or brace.target_id~=target_id18(target) or not shared._target_alive(target,false) then
+                self.brace_receipt18=nil;brace=nil;brace_rejected=true
+            elseif not brace.root_context and NativeInput.primary_root_ack143(brace,wa,ext,handler,fixed) then
+                brace.root_context=context;brace.root_start=action_start
+            end
+            if brace and brace.root_context then
+                self.owns_brace=action==brace.action and context==brace.root_context
+                    and action_start==brace.root_start and NativeInput.read_field146(wa,'used_input')==brace.raw
+                if not self.owns_brace then self.brace_receipt18=nil;brace=nil;brace_rejected=true end
+            elseif brace and (t>brace.deadline or action~=brace.before_action or context~=brace.before_context
+                or NativeInput.read_field146(wa,'start_t')~=brace.before_start) then
+                self.brace_receipt18=nil;brace=nil;brace_rejected=true
+            end
+        end
         -- Physical RMB chooses this native secondary mode. Its narrowly scoped
         -- LMB assistance neither owns nor releases RMB, including toggle_ads.
         local rmb_assist=auto_on and physical_rmb and action=='action_charge'
@@ -454,7 +490,7 @@ function M.new(shared,cache_value)
         self.manual_rmb=rmb_assist==true
         local cached_hold=cache_value(handler,cache,index,'action_one_hold')
         local hard_manual=physical_extra or physical_other
-            or ((physical_rmb or cached_rmb) and not rmb_assist)
+            or (brace_input and not rmb_assist)
             or (cached_extra and not self.vent_goal)
         local competing143
         local continuation143
@@ -485,7 +521,7 @@ function M.new(shared,cache_value)
             end
         end
         if auto_on and physical_lmb and not hard_manual and not physical_rmb and not cached_rmb
-            and action=='none' and not self.owns_brace and not self.vent_goal
+            and action=='none' and not self.brace_receipt18 and not self.vent_goal
             and not self.primary_pending and not self.secondary_pending and not self.unconfirmed48
             and NativeInput and NativeInput.primary_conflict143 then
             competing143=NativeInput.primary_conflict143(shared,cache_value,handler,cache,service,index)
@@ -497,7 +533,7 @@ function M.new(shared,cache_value)
                 self.manual=self.manual+1
                 log('MANUAL','physical_or_other_owner',heat)
             else log('VETO','focus_ui_defense_or_view',heat) end
-            if self.owns_brace or self.vent_goal or self.manual_rmb
+            if self.brace_receipt18 or self.vent_goal or self.manual_rmb
                 or self.secondary_pending or self.primary_pending then
                 reset(false)
             end
@@ -516,11 +552,25 @@ function M.new(shared,cache_value)
             self.unconfirmed48={action=action,start=action_start}
             self.secondary_pending=nil;self.secondary_lock=t+2;self.next_at=t+.25
             self.secondary_receipt18=nil
+            self.brace_receipt18=nil;self.owns_brace=false
             log('NO_ACK','charged_shot_timeout',nil)
         end
         if not auto_on then
-            if self.owns_brace or self.vent_goal or self.primary_pending or self.secondary_pending then reset(false) end
+            if self.brace_receipt18 or self.vent_goal or self.primary_pending or self.secondary_pending then reset(false) end
             return false
+        end
+        if brace_rejected and not rmb_assist then
+            self.secondary_lock=t+1.3
+            return true
+        end
+        if brace and not brace.root_context then
+            if native_valid(ext,'brace',brace.raw,brace.action) then
+                brace_cache[index]=true
+            else
+                self.brace_receipt18=nil
+                self.secondary_lock=t+1.3
+            end
+            return true
         end
         if self.primary_pending then
             local receipt=self.primary_receipt143
@@ -550,7 +600,10 @@ function M.new(shared,cache_value)
         end
         -- An accepted input is not an observed native action. Never replace
         -- its receipt with a new request while it is unresolved.
-        if self.primary_pending or self.secondary_pending then return true end
+        if self.primary_pending or self.secondary_pending then
+            if self.secondary_pending and self.owns_brace then brace_cache[index]=true end
+            return true
+        end
         local unresolved=self.unconfirmed48
         if unresolved then
             if unresolved.action==action and unresolved.start==action_start then return true end
@@ -616,20 +669,21 @@ function M.new(shared,cache_value)
                 self.charged_aborted=self.charged_aborted+1
                 if not rmb_assist then self.secondary_lock=t+2.1;self.next_at=t+.35 end
                 log('CANCEL',not ctx.live and 'target_not_verified' or why,heat)
+                self.brace_receipt18=nil
                 self.owns_brace=false
                 return true -- RMB released, never fake a charged shot
             end
             if not rmb_assist then brace_cache[index]=true end
             if fraction>=self.goal and (rmb_assist and manual_charged_valid(unit,wt,wa,ext)
                 or not rmb_assist and native_valid(ext,'shoot_braced','action_one_pressed','action_shoot_charged')) then
+                local request=native_request18(wa,ext,handler,fixed,'action_shoot_charged','action_one_pressed',mod._target and mod._target.unit)
+                if not request then return true end
                 if mod._trigger49 and mod._trigger49.pending and mod._trigger49_stop then mod._trigger49_stop() end
                 mod._fire_ticket=nil
                 press_cache[index]=true
                 self.charged_in=self.charged_in+1
                 self.secondary_pending=t
-                self.secondary_receipt18={component=wa,handler=native_handler,fixed=fixed,
-                    context=NativeInput.read_field146(wa,'action_context_id')}
-                self.owns_brace=false
+                self.secondary_receipt18=request
                 self.next_at=t+.95
                 log('INPUT',rmb_assist and 'manual_rmb_shoot_braced' or 'native_braced_fire',heat,string.format('fraction=%.2f',fraction))
             else
@@ -639,9 +693,6 @@ function M.new(shared,cache_value)
         end
         if action=='action_charge_direct' or action=='action_shoot'
             or action=='action_shoot_charged' then return true end
-        if self.owns_brace then
-            self.owns_brace=false;self.secondary_lock=t+1.3
-        end
         if t<self.next_at then return true end
         local plan28=native_plan28(unit,wt,ext,slot,ctx)
         if plan28 then
@@ -664,12 +715,16 @@ function M.new(shared,cache_value)
             local safe,reason=guard_attack(unit,heat,s_cost,2.3)
             if safe and native_valid(ext,'brace','action_two_hold','action_charge') then
                 if competing143 then return true end
+                local request=native_request18(wa,ext,handler,fixed,'action_charge','action_two_hold',mod._target and mod._target.unit)
+                if not request then return true end
                 if mod._trigger49 and mod._trigger49.pending and mod._trigger49_stop then
                     mod._trigger49_stop()
                 end
                 if mod._fire_ticket then mod._fire_ticket=nil end
                 brace_cache[index]=true
-                self.owns_brace=true;self.goal=plan28 and plan28.mode=='secondary' and plan28.fraction or .87;self.started=t
+                request.deadline=t+.30
+                self.brace_receipt18=request
+                self.goal=plan28 and plan28.mode=='secondary' and plan28.fraction or .87;self.started=t
                 log('CHARGE','valuable_heavy_target',heat,why)
                 return true
             end
@@ -684,12 +739,16 @@ function M.new(shared,cache_value)
                     and NativeInput.primary_conflict143(shared,cache_value,handler,cache,service,index,true))
                 local receipt143=root_sample143 and NativeInput.admit_primary_root143(root_sample143,wa,ext,handler,fixed,'action_charge_direct',mod._target and mod._target.unit)
                 if competing143 and not receipt143 then return true end
+                if not receipt143 then
+                    receipt143=native_request18(wa,ext,handler,fixed,'action_charge_direct','action_one_pressed',mod._target and mod._target.unit)
+                    if not receipt143 then return true end
+                    press_cache[index]=true
+                end
                 self.primary_receipt143=receipt143
                 if mod._trigger49 and mod._trigger49.pending and mod._trigger49_stop then
                     mod._trigger49_stop()
                 end
                 if mod._fire_ticket then mod._fire_ticket=nil end
-                if not receipt143 then press_cache[index]=true end
                 self.primary_in=self.primary_in+1;self.primary_pending=t
                 self.primary_fixed25=fixed
                 self.primary_pre_action=action;self.primary_pre_start=action_start
