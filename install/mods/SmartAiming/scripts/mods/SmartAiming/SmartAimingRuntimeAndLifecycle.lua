@@ -201,8 +201,8 @@ return function(shared)
 
     -- Capture Darktide's authoritative local smart-targeting extension.  It already owns
     -- the exact local player unit, first-person component, recoil/sway ray and stock target.
-    mod:hook_safe(CLASS.PlayerUnitSmartTargetingExtension, "init", function(self, extension_init_context, unit, extension_init_data)
-        _capture_smart_targeting(self, unit)
+    mod:hook_safe(CLASS.PlayerUnitSmartTargetingExtension, "extensions_ready", function(self)
+        _capture_smart_targeting(self, self._unit)
     end)
     mod:hook_safe(CLASS.PlayerUnitSmartTargetingExtension, "fixed_update", function(self, unit, dt, t, fixed_frame)
         _capture_smart_targeting(self, unit)
@@ -250,6 +250,16 @@ return function(shared)
     function _log_runtime_diagnostics(label)
         local stats, reasons = mod._stats, mod._stats.ray_reasons
         local cs, cams = stats.context_sources, stats.camera_sources
+        mod:info("SMARTAIM CONTEXT P0 [%s] direct_ok=%d fallback_ok=%d connection_gate=%d no_manager=%d no_player=%d player_mismatch=%d no_unit=%d dead_unit=%d no_health=%d weapon_not_ready=%d no_system=%d no_ext=%d registration_mismatch=%d ext_not_local=%d ext_player_mismatch=%d ext_unit_mismatch=%d no_world=%d world_mismatch=%d no_physics=%d physics_mismatch=%d retired_object=%d retirements=%d orientation_player_mismatch=%d orientation_ext_mismatch=%d legacy_physics=%s",
+            label, stats.direct_ok or 0, stats.fallback_ok or 0, stats.connection_gate or 0,
+            stats.no_manager or 0, stats.no_player or 0, stats.player_mismatch or 0,
+            stats.no_unit or 0, stats.dead_unit or 0, stats.no_health or 0, stats.weapon_not_ready or 0, stats.no_system or 0,
+            stats.no_ext or 0, stats.registration_mismatch or 0, stats.ext_not_local or 0,
+            stats.ext_player_mismatch or 0, stats.ext_unit_mismatch or 0,
+            stats.no_world or 0, stats.world_mismatch or 0, stats.no_physics or 0,
+            stats.physics_mismatch or 0, stats.retired_object or 0, stats.retirements or 0,
+            stats.orientation_player_mismatch or 0, stats.orientation_ext_mismatch or 0,
+            stats.legacy_physics or "unsampled")
         mod:info("SMARTAIM PIPELINE [%s] version=0.1.31 hook_calls=%d ranged_frames=%d melee_counter_frames=%d melee_counter_assist=%d reject_orientation=%d reject_unit=%d reject_ranged=%d reject_camera=%d activation=%d/%d ads=%d firing=%d stock_context=%d stock_camera=%d relation_candidates=%d broadphase_candidates=%d stock_targets=%d point_rays=%d sd_pauses=%d",
             label, stats.hook_calls, stats.ranged_frames, stats.melee_counter_frames or 0, stats.melee_counter_assist_frames or 0,
             stats.reject_no_orientation, stats.reject_no_unit, stats.reject_not_ranged, stats.reject_camera,

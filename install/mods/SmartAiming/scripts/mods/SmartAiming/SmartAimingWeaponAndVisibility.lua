@@ -19,6 +19,8 @@ return function(shared)
             local ok, player = pcall(pm.local_player_safe, pm, 1)
             if ok and player and not player.__deleted then return player end
         end
+        local player = _direct_local_context()
+        return player
     end
 
     -- Stable closure: no new callback allocation in the 60-Hz aim loop.
@@ -969,6 +971,8 @@ return function(shared)
     function mod.smartdefense_melee_target_status(now)
         local s = mod._melee_target_status
         if type(s) ~= "table" then return nil end
+        local _, current = _direct_local_context()
+        if not current or mod._melee_target_status ~= s then return nil end
         local t = tonumber(now) or _now()
         local sampled_at=tonumber(s.t)
         if not sampled_at or t<sampled_at or t-sampled_at>0.18 then return nil end

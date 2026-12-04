@@ -20,6 +20,12 @@
   bootstrap first. Check the input ZIP structurally, reconcile the specification
   against the current source, initialize the mutable ledger from
   `STATE_INITIAL.json` only if absent, and commit and push the import separately.
+- For the B18 targeting-context recovery, use the canonical incident record at
+  `validation/requirements_b18/incidents/P0-B18-CONTEXT-REGRESSION-01/INCIDENT_RECORD.json`.
+  Preserve native registration, shared initialization physics and exact
+  C01-HOLD ownership. The fresh physics accessor is a diagnostic sample only.
+  Keep historical runtime observations tied to their reported candidate;
+  exclude private raw logs, incoming ZIPs and patch reference trees from Git.
 - Continue the first eligible unfinished batch in `IMPLEMENTATION_BATCHES.json`.
   Follow its dependencies and exact unit contracts, including additive changes.
   Implement coupled interfaces and consumers as one change. Reuse shared

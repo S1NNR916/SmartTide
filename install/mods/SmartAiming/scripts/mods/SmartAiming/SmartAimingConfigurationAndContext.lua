@@ -4,7 +4,7 @@ return function(shared)
     local _ENV = shared
     if setfenv then setfenv(1, shared) end
     -- SmartCombatCore is a required module for all Smart* feature controllers.
-    assert(get_mod("SmartCombatCore"), "SmartAiming requires enabled SmartCombatCore")
+    local core18 = assert(get_mod("SmartCombatCore"), "SmartAiming requires enabled SmartCombatCore")
     -- Modpack 4.5.44 / SmartAiming 0.1.26: lifecycle cache and order-abort coordination; aim strength unchanged.
     -- Modpack 4.5.27 / SmartAiming 0.1.25: v4.5.26 aim/target behavior preserved; package tag advanced for v4.5.27 special-activation diagnostics.
     mod = get_mod("SmartAiming")
@@ -302,7 +302,7 @@ return function(shared)
     end
 
     function _player_is_local_human(player)
-        if not player then return false end
+        if not player or player.__deleted then return false end
         local human = true
         if type(player.is_human_controlled) == "function" then
             local ok, value = pcall(player.is_human_controlled, player)
@@ -313,23 +313,8 @@ return function(shared)
         return not player.remote and human
     end
 
-    local function registered_targeting_context()
-        local pm = Managers and Managers.player
-        local player = pm and pm:local_player_safe(1)
-        local unit = player and player.player_unit
-        if not unit or player.__deleted or not _player_is_local_human(player) then return end
-
-        -- ScriptUnit.has_extension is the current registration. ALIVE can lag
-        -- behind the registered local targeting extension in Psykhanium.
-        local ext = ScriptUnit.has_extension(unit, "smart_targeting_system")
-        if not ext or ext._unit ~= unit or ext._player ~= player then return end
-
-        local wm = Managers.world
-        local world = wm and wm:has_world("level_world") and wm:world("level_world")
-        if not world or ext._world ~= world then return end
-        local physics = World.physics_world(world)
-        if not physics or ext._physics_world ~= physics then return end
-        return player, unit, ext, physics
+    local function registered_targeting_context(hint)
+        return core18._registered_targeting_context18(hint or mod._cached_player, mod._stats)
     end
 
     function _retire_targeting_context(owner_lost)
@@ -339,6 +324,17 @@ return function(shared)
         mod._cached_player = nil
         mod._frame_enemy_active, mod._frame_objective_active = nil, nil
         if retired then
+            local stats = mod._stats
+            if stats then stats.retirements = (stats.retirements or 0) + 1 end
+            mod._melee_candidates_next22, mod._melee_target_status = nil, nil
+            mod._melee_cached_target, mod._melee_cached_context_next22 = nil, nil
+            mod._melee_cached_key, mod._melee_cached_at14615, mod._melee_next_scan_t = nil, nil, 0
+            mod._melee_reticle_target, mod._melee_reticle_zone, mod._melee_reticle_checked = nil, nil, nil
+            mod._melee_aim_point19, mod._melee_close360_identity14624 = nil, nil
+            mod._melee_aim_action19, mod._melee_aim_next19, mod._melee_aim_hp_next11 = nil, nil, nil
+            mod._sticky_unit, mod._sticky_age, mod._target_sticky_until = nil, 0, 0
+            mod._last_final_yaw, mod._last_final_pitch = nil, nil
+            mod._next_scan_t = 0
             mod._targeting_context_epoch18 = (mod._targeting_context_epoch18 or 0) + 1
             mod._target=nil
             mod._fire_ticket=nil;mod._fire_observation=nil;mod._fire_release_pending=nil
@@ -365,6 +361,10 @@ return function(shared)
         local stats = mod._stats
         if stats then stats.capture_seen = (stats.capture_seen or 0) + 1 end
 
+        if ext.__deleted then
+            if stats then stats.retired_object = (stats.retired_object or 0) + 1 end
+            return false
+        end
         local player = ext._player
         local by_flag = ext._is_local_unit == true
         local by_player = _player_is_local_human(player)
@@ -383,37 +383,66 @@ return function(shared)
             return false
         end
 
-        local owner, current_unit, registered = registered_targeting_context()
+        local owner, current_unit, registered, _, reason = registered_targeting_context(player)
         if not registered then
+            if reason == "dead_unit" and stats then
+                stats.capture_reject_dead = (stats.capture_reject_dead or 0) + 1
+            end
             _retire_targeting_context(true)
             return false
         end
-        if registered ~= ext or current_unit ~= unit or owner ~= player then return false end
-        remember_targeting_context(owner, unit, ext)
+        -- A late callback must not restore its extension or evict the current one.
+        remember_targeting_context(owner, current_unit, registered)
+        if owner ~= player then
+            if stats then stats.player_mismatch = (stats.player_mismatch or 0) + 1 end
+            return false
+        end
+        if current_unit ~= unit then
+            if stats then stats.ext_unit_mismatch = (stats.ext_unit_mismatch or 0) + 1 end
+            return false
+        end
+        if registered ~= ext then
+            if stats then stats.registration_mismatch = (stats.registration_mismatch or 0) + 1 end
+            return false
+        end
         if stats then stats.capture_accept = (stats.capture_accept or 0) + 1 end
         return true
     end
 
-    function _direct_local_context()
-        local player, unit, ext, physics = registered_targeting_context()
+    local function current_targeting_context(hint)
+        local player, unit, ext, physics, route = registered_targeting_context(hint)
         if not ext then
             _retire_targeting_context(true)
             return
         end
         if mod:is_enabled() then remember_targeting_context(player, unit, ext) end
+        return player, unit, ext, physics, route
+    end
+
+    function _direct_local_context()
+        local player, unit, ext, physics = current_targeting_context()
         return player, unit, ext, physics
     end
 
-    function _stock_targeting_context()
-        if not mod._smart_targeting_ext then return end
-        local player, unit, ext, physics = registered_targeting_context()
-        if ext == mod._smart_targeting_ext and unit == mod._cached_player_unit
-            and player == mod._cached_player then
-            return player, unit, ext, physics
+    function _stock_targeting_context(orientation)
+        local cached = mod._smart_targeting_ext
+        local player, unit, ext, physics, route = current_targeting_context(orientation and orientation._player)
+        if not ext then return end
+        if orientation then
+            local stats = mod._stats
+            if orientation._player ~= player then
+                if stats then stats.orientation_player_mismatch = (stats.orientation_player_mismatch or 0) + 1 end
+                return
+            end
+            if orientation._smart_targeting_extension ~= ext then
+                if stats then stats.orientation_ext_mismatch = (stats.orientation_ext_mismatch or 0) + 1 end
+                return
+            end
         end
-        _retire_targeting_context(true)
+        local source = cached == ext and "stock-smart-targeting"
+            or route == "fallback_ok" and "orientation-player" or "manager-safe-direct"
+        return player, unit, ext, physics, source
     end
-
 
     function _is_training_mode()
         local state = Managers.state
@@ -500,21 +529,10 @@ return function(shared)
 
     function _hook_context(self)
         if not self then return nil, nil, "none", nil end
-        -- V0.1.9: the authoritative path is the stock local smart-targeting extension that
-        -- is demonstrably executing fixed_update.  This avoids the false ALIVE[unit] gate
-        -- seen in Psykhanium (26k+ local extension callbacks, all previously rejected).
-        local player, unit, ext = _stock_targeting_context()
-        if unit and self._player == player and self._smart_targeting_extension == ext then
-            return player, unit, "stock-smart-targeting", ext
+        local player, unit, ext, _, source = _stock_targeting_context(self)
+        if ext then
+            return player, unit, source, ext
         end
-
-        -- Gameplay manager path remains a fallback, but it is validated structurally by
-        -- smart_targeting_system rather than ALIVE[unit].
-        player, unit, ext = _direct_local_context()
-        if unit and self._player == player and self._smart_targeting_extension == ext then
-            return player, unit, "manager-safe-direct", ext
-        end
-
         return nil, nil, "none", nil
     end
 

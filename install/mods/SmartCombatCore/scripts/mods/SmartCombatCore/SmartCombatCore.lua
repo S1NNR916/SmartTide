@@ -375,7 +375,9 @@ mod.on_all_mods_loaded = function(...)
             local mgr = Managers and Managers.player
             if not mgr or type(mgr.local_player_safe) ~= "function" then return nil end
             local ok, player = pcall(mgr.local_player_safe, mgr, 1)
-            return ok and player and player.player_unit or nil
+            if ok and player and not player.__deleted and not player.remote then return player.player_unit end
+            local _, unit = mod._registered_targeting_context18()
+            return unit
         end
         local function enabled()
             local feature = get_mod("SmartMelee")

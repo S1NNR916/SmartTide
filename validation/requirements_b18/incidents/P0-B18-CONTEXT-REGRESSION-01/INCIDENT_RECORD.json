@@ -1,0 +1,108 @@
+{
+  "schema": "B18_INCIDENT_INTEGRATION_RECORD_V1",
+  "incident_id": "P0-B18-CONTEXT-REGRESSION-01",
+  "parent_batch": "DEV_01",
+  "parent_unit": "C02-CONTEXT",
+  "affected_requirements": [
+    27,
+    44,
+    45,
+    46
+  ],
+  "status": "INTEGRATED_IMPLEMENTED_AWAITING_EXTERNAL_VALIDATION",
+  "target_branch": "smartfamily-143-b18",
+  "historical_parent_checkpoint": "0412-1455",
+  "historical_parent_archive_sha256": "a4cf334f4cac63ff527f9d4b18f993ca06f22399f6e8f339cc39b092ab9948e4",
+  "historical_parent_source_sha256": "246cfc87e694c0c00577f536c476d65277cd22f2b9c6ffc9ebbe43d502926688",
+  "local_hotfix_archive_sha256": "5a4b42cab056d12747b59f69281c944c3146c7d1161bbaab14336b307d345997",
+  "local_hotfix_source_sha256": "5187893194e4b70b155271c11fc9038353393290b5f38751c3c0ad6a1caab0a7",
+  "functional_patch_sha256": "56d7f66cf711bc1af57b4b5e291696fb04fc10443cfc19dc1a44455b593fe6c9",
+  "runtime_evidence": "RUNTIME_EVIDENCE.json",
+  "actual_merged_commit": null,
+  "actual_remote_push_verified": false,
+  "formal_executable_acceptance": "NOT_ATTEMPTED",
+  "original_runtime_predicate": "UNKNOWN_IN_ORIGINAL_LOG",
+  "later_sample": "legacy_physics=different",
+  "historical_current_work": {
+    "batch": "DEV_02",
+    "unit": "C01-HOLD",
+    "next_step": "Distinguish P2M3 native forced contact from cancellation and reconcile the remaining Psyker aim paths."
+  },
+  "current_work_authority": "Actual latest checkout and existing mutable progress records.",
+  "integration_mode": "EXACT_SUPPLIED_PATCH_ON_EIGHT_VERIFIED_PREIMAGES",
+  "preserve_all_original_requirements": true,
+  "preserve_existing_unit_and_batch_counts": true,
+  "resume_all_eligible_batches": true,
+  "no_executable_validation": true,
+  "new_general_implementation_unit": false,
+  "integration_base_commit": "11084524aaa505c9265db9f2108cbc0cdc9eaf9c",
+  "continuation_packet_sha256": "3db7d755a51fd242ff131245fa9733ebc1148ceadc10747045c0236a0e85ec20",
+  "historical_hotfix_overlay_sha256": "bb4634822b5c21d49b38217247e933756b70bc289801be704a51e1d9af061a94",
+  "functional_files": [
+    {
+      "path": "install/mods/SmartAbilities/scripts/mods/SmartAbilities/SmartAbilitiesActionCoordinator.lua",
+      "hunks": 1,
+      "before_sha256": "24853889213eebefa524872410e25626e8110b83ec547a87c4c1bea46a8bbe6d",
+      "after_sha256": "4acffcd943cefcd75fa4b1675147979a498fd780af16e00d5f0f804dfb0666b1",
+      "before_blob": "568ffdc52992cf68a984cb4698bb2e07f438e5f2",
+      "after_blob": "b6347bee7d2ec9f3134d5ce94a7d0eeddf472c1b"
+    },
+    {
+      "path": "install/mods/SmartAiming/scripts/mods/SmartAiming/SmartAimingConfigurationAndContext.lua",
+      "hunks": 7,
+      "before_sha256": "4c22720ddf4d8ba4c44e5e8bdd4fa6f666fc56747e6e05c80d16a12a51d8ef88",
+      "after_sha256": "f2ce750938e0b3add151aebcda4c001de7f81ba2862a91fcef47fde426b4cf43",
+      "before_blob": "5ec649c21524b9cde44d17a9d67954ed32e5105f",
+      "after_blob": "12be20f58d32374d993784e468bb029ac6e212e0"
+    },
+    {
+      "path": "install/mods/SmartAiming/scripts/mods/SmartAiming/SmartAimingMeleeTrigger.lua",
+      "hunks": 4,
+      "before_sha256": "0913bd967606d2021d1545fd00bbd1704e7283f53ba657d60c996deb0ecd3b71",
+      "after_sha256": "a9ad98320f65e1d4d8d74cc40cc7c866275bea4ceba7cb1004a9c99a8c164802",
+      "before_blob": "21524b12c6ebc6dce0aa0a6927785bb76744a008",
+      "after_blob": "eac37d1c169eb89eb3f3682c69205bbb45f02051"
+    },
+    {
+      "path": "install/mods/SmartAiming/scripts/mods/SmartAiming/SmartAimingRuntimeAndLifecycle.lua",
+      "hunks": 2,
+      "before_sha256": "fb2719997e43762a36c1f3250dd6998fc7ed77dda34a12d8da49035ce5643946",
+      "after_sha256": "382338902bbb7cd036ec2c69612654f632c2ae1d77f7f406fc138ad914800fec",
+      "before_blob": "d8528cf5f0f7ef810e6e9eb73cc65f530d0f6d9e",
+      "after_blob": "f9c3b706fc4c831832dc2cd19097f5b337be6900"
+    },
+    {
+      "path": "install/mods/SmartAiming/scripts/mods/SmartAiming/SmartAimingWeaponAndVisibility.lua",
+      "hunks": 2,
+      "before_sha256": "619a1dc70cc924febb944d5a02bb8ba666b7105bac8105fd6c543a2fc6637842",
+      "after_sha256": "e744255717d3043e2460ac9f28ac45195976a12581755daee49c2f7bd06862da",
+      "before_blob": "d26208262942d5ad887304523b1eae5916d8b9d7",
+      "after_blob": "00355c5881d30e7aa8ef9601a480a99d529128e0"
+    },
+    {
+      "path": "install/mods/SmartCombatCore/scripts/mods/SmartCombatCore/SmartCombatCore.lua",
+      "hunks": 1,
+      "before_sha256": "94d1de4783d158131874830e08a168175ec488ebaeebcfc6817911344b3067ad",
+      "after_sha256": "1d7491ce7fdf45ce14fd2887d82249193a6d0cc65b45a5a7021707bc4a935798",
+      "before_blob": "c65ad7c9993acdab2efaf5bc77d72ebbc8c4ea22",
+      "after_blob": "d4595a5ed79548dbf6c4ac120c7207d4547d817d"
+    },
+    {
+      "path": "install/mods/SmartCombatCore/scripts/mods/SmartCombatCore/SmartCombatThreatConfig_03.lua",
+      "hunks": 1,
+      "before_sha256": "17f338c89be9111522b2a2a58fb3aa171c1831ce3e34f0422da174232a73a8ad",
+      "after_sha256": "54bf88e11bb5fb7dc57bb4edd05908200ea8933a31987d80a9fc98b3ed6ab71d",
+      "before_blob": "1a924b4c1d2c5d241db8b0c9660c58bb27f25b44",
+      "after_blob": "b63af92e6341c6baa7eb18d67c365dfe5c61c989"
+    },
+    {
+      "path": "install/mods/SmartPetCommander/scripts/mods/SmartPetCommander/SmartPetConfigAndContext.lua",
+      "hunks": 2,
+      "before_sha256": "a4eca35e45094a82178de84dbb039859713467f4c59cf69047a94cca88e14ed5",
+      "after_sha256": "1ff2cf0dfcde7c01920bc87a5aa681a5ca562bfd33a7a7470c4528a30e4583ad",
+      "before_blob": "34f73b6c60760e78874c5f61c95dfdd0de2d864c",
+      "after_blob": "5437e717c9cea95195f283c899f699ae78268857"
+    }
+  ],
+  "historical_recovery_boundary": "The recorded Psykhanium session belongs to the supplied historical HOTFIX1 identity. It neither identifies the exact original rejection nor establishes acceptance for the repository candidate."
+}

@@ -321,19 +321,12 @@ function M.install(mod, h)
         return w and World.physics_world(w) or nil
     end
     function mod._sa_current_owner18(expected_unit,bind)
-        local players=Managers and Managers.player
-        local player=players and players:local_player_safe(1)
-        local unit=player and player.player_unit
-        local targeting=unit and ALIVE[unit] and ext(unit,'smart_targeting_system')
-        local ability=targeting and ext(unit,'ability_system')
+        local player, unit, targeting = mod._registered_targeting_context18()
+        local ability = targeting and ext(unit, 'ability_system')
         local state=Managers and Managers.state
         local extensions=state and state.extension
         local session=state and state.game_session
-        local wm=Managers and Managers.world
-        local w=wm and wm:has_world('level_world') and wm:world('level_world')
-        if mod._active~=true or not ability or not extensions or player.__deleted or player.remote
-            or targeting._player~=player or targeting._unit~=unit or not w or targeting._world~=w
-            or not targeting._physics_world or targeting._physics_world~=World.physics_world(w) then
+        if mod._active~=true or not ability then
             if observer_bound then mod._sa_context_lost() end
             return nil
         end

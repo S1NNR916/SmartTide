@@ -4,6 +4,20 @@
     "inventory": "requirements_b18/WEAPON_ABILITY_INVENTORY.csv",
     "current_state": "requirements_b18/IMPLEMENTATION_STATE.json",
     "schedule": "requirements_b18/IMPLEMENTATION_BATCHES.json",
+    "incident_records": [
+      {
+        "id": "P0-B18-CONTEXT-REGRESSION-01",
+        "record": "requirements_b18/incidents/P0-B18-CONTEXT-REGRESSION-01/INCIDENT_RECORD.json",
+        "requirement_groups": [
+          27,
+          44,
+          45,
+          46
+        ],
+        "implementation": "INTEGRATED_IMPLEMENTED_AWAITING_EXTERNAL_VALIDATION",
+        "acceptance": "NOT_ATTEMPTED"
+      }
+    ],
     "reconciled_starting_head": "f4d835a691fd1af0cab84dc1f881fe127236c8c5",
     "acceptance": "NOT_ATTEMPTED"
   },

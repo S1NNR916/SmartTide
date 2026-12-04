@@ -87,6 +87,7 @@ return function(shared)
                 end
                 status.t=now;status.time_domain='main';status.los22='FIRST_SURFACE'
                 status.action=ws.action_name;status.stage='smart-solver'
+                status.targeting_epoch18 = mod._targeting_context_epoch18 or 0
                 status.template22=ws.template;status.epoch22=snapshot.epoch
                 status.clock_generation22=generation;status.source_generation22=snapshot.generation
                 local root=shared._unit_pos and shared._unit_pos(status.unit)
@@ -106,6 +107,10 @@ return function(shared)
             or snapshot.slot~=ws.slot or snapshot.source_action~=ws.action_name
             or snapshot.source_start_t~=ws.action_start_t
             or snapshot.source_context_id~=ws.action_context_id146 then return nil,'stale-sensor-context' end
+        local _, current = shared._direct_local_context()
+        if current ~= player or mod._melee_candidates_next22 ~= snapshot then
+            return nil, 'stale-targeting-owner'
+        end
         local core=get_mod('SmartCombatCore')
         local clock=core and core.smart_time
         local generation=clock and clock:generation() or ws.clock_generation
@@ -114,6 +119,10 @@ return function(shared)
         return snapshot
     end
     function mod.smartmelee_geometry_next22(player,status,action,template,pos,fwd,allow_turn)
+        if status and status.targeting_epoch18 ~= nil
+            and status.targeting_epoch18 ~= (mod._targeting_context_epoch18 or 0) then
+            return nil, 'stale-targeting-owner'
+        end
         if not status or not status.unit or status.first_surface22~=true or not status.point_box
             or not shared._health_alive(status.unit) or status.hard_wall
             or status.structural_los=='HARD_BLOCKED' then return nil,'unverified-first-surface' end
@@ -170,6 +179,11 @@ return function(shared)
     end
     local function trigger_geometry23(player,status,pos,fwd,reach,fov,now,allow_cone,action,template,defensive_burster)
         if not mod:is_enabled() or not status or not status.unit or not pos or not fwd then return nil,'sensor-unavailable' end
+        local _, current = shared._direct_local_context()
+        if not current or current ~= player or (status.targeting_epoch18 ~= nil
+            and status.targeting_epoch18 ~= (mod._targeting_context_epoch18 or 0)) then
+            return nil, 'stale-targeting-owner'
+        end
         -- Physical mouse movement yields the CAMERA only, not melee hit detection.
         if shared._companion_owns_view() then return nil,'companion-owner' end
         local unit=status.unit

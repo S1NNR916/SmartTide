@@ -4,7 +4,7 @@ return function(shared)
     local _ENV = shared
     if setfenv then setfenv(1, shared) end
     -- SmartCombatCore is a required module for all Smart* feature controllers.
-    assert(get_mod("SmartCombatCore"), "SmartPetCommander requires enabled SmartCombatCore")
+    local core18 = assert(get_mod("SmartCombatCore"), "SmartPetCommander requires enabled SmartCombatCore")
     -- Modpack 4.5.46: Medicae native-lock recovery and corrected Purgator observation.
     -- Melee AoE policy, independent reserves and final native validation are unchanged.
     mod = get_mod("SmartPetCommander")
@@ -669,15 +669,8 @@ return function(shared)
         local state=Managers and Managers.state
         local manager=state and state.extension
         local session=state and state.game_session
-        local players=Managers and Managers.player
-        local player=players and players:local_player_safe(1)
-        local unit=player and player.player_unit
-        local ext=unit and ALIVE[unit] and ScriptUnit.has_extension(unit,"smart_targeting_system")
-        local wm=Managers and Managers.world
-        local world=wm and wm:has_world("level_world") and wm:world("level_world")
-        if not mod:is_enabled() or not manager or not ext or player.__deleted or player.remote
-            or ext._player~=player or ext._unit~=unit or not world or ext._world~=world
-            or not ext._physics_world or ext._physics_world~=World.physics_world(world) then
+        local player, unit, ext = core18._registered_targeting_context18()
+        if not mod:is_enabled() or not ext then
             if pet_has_context then _pet_clock_reset_next21(mod._pet_clock_main_next21 or 0) end
             return
         end

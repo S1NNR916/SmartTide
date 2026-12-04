@@ -3,8 +3,8 @@
   "branch": "smartfamily-143-b18",
   "imported_specification": "B18_CONSOLIDATED_V1",
   "audited_checkpoint": "0412-02",
-  "reconciled_head": "86ab2c866e337b6e05854aa6b4564d901d137b8a",
-  "remote_head": "86ab2c866e337b6e05854aa6b4564d901d137b8a",
+  "reconciled_head": "11084524aaa505c9265db9f2108cbc0cdc9eaf9c",
+  "remote_head": "11084524aaa505c9265db9f2108cbc0cdc9eaf9c",
   "state": "DEVELOPMENT_CANDIDATE",
   "environment": {
     "luajit": "UNAVAILABLE_REPORTED_BY_USER",
@@ -176,7 +176,15 @@
         }
       ],
       "reconciled_no_change": "SmartDefenseCombatDecisions.lua:_geometry_clear already acquires the current world and discards PhysicsWorld within the callback. Missile budgeting keeps the existing exact pool owner in SmartAbilities. No new F/G effect or contact evidence is claimed.",
-      "acceptance_pending": "Independent current-candidate cases must cover exact registration transitions and both dual configurations. Ranged fixture doubles need native owner and component registrations consistent with the production reads."
+      "acceptance_pending": "Independent current-candidate cases must cover exact registration transitions and both dual configurations. Ranged fixture doubles need native owner and component registrations consistent with the production reads.",
+      "incidents": [
+        {
+          "id": "P0-B18-CONTEXT-REGRESSION-01",
+          "record": "incidents/P0-B18-CONTEXT-REGRESSION-01/INCIDENT_RECORD.json",
+          "status": "INTEGRATED_IMPLEMENTED_AWAITING_EXTERNAL_VALIDATION",
+          "acceptance": "NOT_ATTEMPTED"
+        }
+      ]
     },
     "F04-DISCHARGE": {
       "state": "PENDING_LATEST_SOURCE_RECONCILIATION",

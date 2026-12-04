@@ -75,12 +75,120 @@ return function(shared)
         tg_shooting_range = true,
     }
 
+    -- Callback hints are Lua player objects. A hint can locate a player when the
+    -- connection client is absent, but cannot establish unit or world ownership.
+    local function registered_local_hint(pm, player)
+        return player and not player.__deleted and not player.remote
+            and player:is_human_controlled() and player:local_player_id() == 1
+            and pm:player(player:peer_id(), 1) == player
+    end
+
+    local function targeting_reject(stats, reason)
+        if stats then stats[reason] = (stats[reason] or 0) + 1 end
+        return nil, nil, nil, nil, reason
+    end
+
+    function mod._registered_targeting_context18(hint, stats)
+        local pm = Managers and Managers.player
+        if not pm or pm.__deleted then return targeting_reject(stats, "no_manager") end
+        local state = Managers.state
+        local manager = state and state.extension
+        if not manager or manager.__deleted then return targeting_reject(stats, "no_system") end
+        local system = manager:system("smart_targeting_system")
+        if not system or system.__deleted then return targeting_reject(stats, "no_system") end
+
+        local wm = Managers.world
+        local world = wm and not wm.__deleted and wm:is_world_enabled("level_world") and wm:world("level_world")
+        local gameplay = pm:game_state_context()
+        if not world or not system._world or not gameplay or not gameplay.world then
+            return targeting_reject(stats, "no_world")
+        end
+        if system._world ~= world or gameplay.world ~= world then
+            return targeting_reject(stats, "world_mismatch")
+        end
+
+        local connection = Managers.connection
+        local connected = connection and not connection.__deleted and connection:is_initialized()
+        local player
+        if connected then
+            -- Same peer/slot lookup as local_player_safe once the client is initialized.
+            player = pm:local_player(1)
+        else
+            if stats then stats.connection_gate = (stats.connection_gate or 0) + 1 end
+            if registered_local_hint(pm, hint) then
+                player = hint
+            else
+                -- Cold discovery when the caller has no current callback hint.
+                -- human_players returns the existing player roster without allocating.
+                for _, other in pairs(pm:human_players()) do
+                    if registered_local_hint(pm, other) then
+                        if player then return targeting_reject(stats, "player_mismatch") end
+                        player = other
+                    end
+                end
+            end
+        end
+        if not player then return targeting_reject(stats, "no_player") end
+        if player.__deleted then return targeting_reject(stats, "retired_object") end
+        if player.remote or not player:is_human_controlled() then
+            return targeting_reject(stats, "player_mismatch")
+        end
+        local unit = player.player_unit
+        if not unit then return targeting_reject(stats, "no_unit") end
+        local spawn = state.player_unit_spawn
+        if not spawn or spawn.__deleted or spawn:owner(unit) ~= player then
+            return targeting_reject(stats, "player_mismatch")
+        end
+        local ext = ScriptUnit.has_extension(unit, "smart_targeting_system")
+        if not ext then return targeting_reject(stats, "no_ext") end
+        if ext.__deleted then return targeting_reject(stats, "retired_object") end
+        if system:unit_to_extension_map()[unit] ~= ext then
+            return targeting_reject(stats, "registration_mismatch")
+        end
+        if ext._player ~= player then return targeting_reject(stats, "ext_player_mismatch") end
+        if ext._unit ~= unit then return targeting_reject(stats, "ext_unit_mismatch") end
+        if ext._is_local_unit ~= true then return targeting_reject(stats, "ext_not_local") end
+        local weapon = ScriptUnit.has_extension(unit, "weapon_system")
+        if not weapon or weapon.__deleted or ext._weapon_extension ~= weapon then
+            return targeting_reject(stats, "weapon_not_ready")
+        end
+        if not player:unit_is_alive() then return targeting_reject(stats, "dead_unit") end
+        local health = ScriptUnit.has_extension(unit, "health_system")
+        if not health or health.__deleted then return targeting_reject(stats, "no_health") end
+        if not health:is_alive() then return targeting_reject(stats, "dead_unit") end
+        if not ext._world then return targeting_reject(stats, "no_world") end
+        if ext._world ~= world then return targeting_reject(stats, "world_mismatch") end
+        -- Both fields originate in the same gameplay extension creation context.
+        local physics = system._physics_world
+        if not physics or not ext._physics_world or not gameplay.physics_world then
+            return targeting_reject(stats, "no_physics")
+        end
+        if ext._physics_world ~= physics or gameplay.physics_world ~= physics then
+            return targeting_reject(stats, "physics_mismatch")
+        end
+        local route = connected and "direct_ok" or "fallback_ok"
+        if stats then
+            stats[route] = (stats[route] or 0) + 1
+            -- One read per stats interval on a proven live world. Observe the old
+            -- predicate without using the extra native handle for a ray or a gate.
+            if not stats.legacy_physics then
+                local sample = World.physics_world(world)
+                stats.legacy_physics = not sample and "absent" or sample == physics and "equal" or "different"
+            end
+        end
+        return player, unit, ext, physics, route
+    end
+
     function _local_player_ctx_raw()
         local pm = Managers.player
-        local player = pm and pm:local_player_safe(1)
-        if not player then return nil end
-        local unit = player.player_unit
-        if not unit or not ALIVE[unit] then return nil end
+        local player = pm and not pm.__deleted and pm:local_player_safe(1)
+        local unit = player and not player.__deleted and not player.remote and player.player_unit
+        -- Keep the established defensive path, including modes without targeting.
+        -- Recover a missing owner/liveness cache only with full native ownership.
+        if not unit or not ALIVE or not ALIVE[unit] then
+            player, unit = mod._registered_targeting_context18(player)
+            if not unit then return nil end
+        end
         local profile = player:profile()
         local archetype = profile and profile.archetype and profile.archetype.name
         return { player = player, unit = unit, archetype = archetype }
