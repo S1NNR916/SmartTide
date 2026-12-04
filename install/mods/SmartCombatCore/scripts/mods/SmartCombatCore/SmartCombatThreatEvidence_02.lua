@@ -13,6 +13,9 @@ return function(shared)
         if not _opt("smart_melee_aggressive_v49",true) then return false,"disabled_setting","aggressive-disabled" end
         if mod._physical_rmb_held==true then return false,"manual_block","physical-rmb" end
         if mod._physical_rmb_held~=false then return false,"inactive_mode","physical-unknown" end
+        local sampled=mod._physical_rmb_t
+        if type(t)~='number' or type(sampled)~='number' or not (sampled<=t
+            and t-sampled<=CFG.MELEE_COUNTER_BLOCK_INPUT_TTL) then return false,"inactive_mode","physical-stale" end
         if type(mod._smart_feature_enabled)=='function' and not mod._smart_feature_enabled("SmartMelee") then
             return false,"inactive_mode","feature-disabled" end
         if type(t)=='number' and t<(mod._hard_override_until or 0) then return false,"inactive_mode","hard-manual-override" end

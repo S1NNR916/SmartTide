@@ -293,11 +293,11 @@ parts[2] = function(shared)
         return "heuristic"
     end
 
-    function _fixed_step()
+    function _fixed_step(native_only)
         local gs = Managers.state and Managers.state.game_session
         local step = gs and gs.fixed_time_step
-        if type(step) ~= "number" or step <= 0 or step > 0.2 then return 1 / 30 end
-        return step
+        if type(step)=="number" and step>0 and step<=0.2 then return step end
+        if not native_only then return 1 / 30 end
     end
 
     -- -------------------------------------------------------------------------
@@ -881,7 +881,7 @@ parts[2] = function(shared)
             tostring(reason or "mission-exit"), tostring(mod._smart_setting_get("smart_melee_aggressive_v49") ~= false),
             tonumber(st.melee49_finish_sweep) or 0, tonumber(st.melee49_confirmed_stagger_clear) or 0,
             tonumber(st.melee49_guard_release) or 0)
-        local finish_reasons={"disabled_setting","inactive_mode","manual_block","no_melee","no_threat",
+        local finish_reasons={"disabled_setting","inactive_mode","manual_block","no_melee","no_threat","defense_owned",
             "native_action_unknown","damage_window_unknown","window_ended","window_too_long","geometry",
             "other_threat","other_threat_unknown","hard_threat","blockability","not_soft","chain_wait_unknown",
             "timing_unknown","timing_budget","policy_unknown"}
@@ -1578,6 +1578,11 @@ parts[4] = function(shared)
         if mod._physical_rmb_held==true then return finish_reject("manual_block") end
         if not ctx or not ctx.unit or not ws or not ws.melee then return finish_reject("no_melee") end
         if not rec then return finish_reject("no_threat") end
+        if rec.target_me~=true or not mod._sd_live_local_attack146(rec,t) then return finish_reject("no_threat") end
+        if (mod._survival_input_due14617 and mod._survival_input_due14617(t))
+            or (mod._pending_block_unit and t<(mod._pending_block_until or 0)) then
+            return finish_reject("defense_owned")
+        end
         local action=_current_action_settings(ws)
         if not action or action.kind~="sweep" then return finish_reject("native_action_unknown") end
         local enabled,mode_reason,detail
@@ -1592,8 +1597,11 @@ parts[4] = function(shared)
         if not finish_finite(elapsed) or elapsed<0 or not finish_finite(scale) or scale<=0
             or not finish_finite(window_start) or not finish_finite(window_end) or window_end<window_start
             or not finish_finite(offset) then return finish_reject("damage_window_unknown") end
-        -- ActionSweep._is_within_damage_window: offset is scaled template time.
-        local finish=(window_end-elapsed-offset)/scale
+        -- ActionSweep._update_sweep runs the final overlap on the first frame
+        -- after the nominal window. Reserve that frame before budgeting guard.
+        local step=_fixed_step(true)
+        if not finish_finite(step) or step<=0 then return finish_reject("damage_window_unknown") end
+        local finish=(window_end-elapsed-offset)/scale+step
         if finish<=0 then return finish_reject("window_ended") end
         if finish>0.16 then return finish_reject("window_too_long") end
         if rec.hard_disabler then return finish_reject("hard_threat") end
@@ -1616,7 +1624,8 @@ parts[4] = function(shared)
         local threats=mod.smart_api and mod.smart_api:threats()
         if type(threats)~="table" then return finish_reject("other_threat_unknown") end
         for _,threat in ipairs(threats) do
-            if threat~=rec and threat.target_me==true and threat.committed and threat.intersects
+            if type(threat)~="table" then return finish_reject("other_threat_unknown") end
+            if threat~=rec and threat.target_me~=false and threat.committed==true and threat.intersects~=false
                 and threat.alive~=false and
                 (not (mod.smart_tactics141 and mod.smart_tactics141.current_threat146)
                     or mod.smart_tactics141.current_threat146(threat,t)) then
