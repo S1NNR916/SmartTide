@@ -813,12 +813,14 @@ function Engine.choose(actions, root, ctx, api)
         keys54={}
     end
     local root_powered=ctx.runtime_special_active == true
+    local power_resource=ctx.powered_resource146
     local time_scale=number(ctx.time_scale27,1)
     if time_scale<=0 then time_scale=1 end
     time_scale=max(.1,time_scale)
     local beam={{node=root,powered=root_powered,elapsed=0,control=0,
         damage={},path={},exact=0,score=-math.huge,prev_hit_delay=0,
-        special_contacts=ctx.special_contact_activations,special_expiry=ctx.special_contact_expiry}}
+        special_contacts=ctx.special_contact_activations,special_expiry=ctx.special_contact_expiry,
+        special_balance=power_resource and power_resource.balance}}
     local best=nil
     local considered19={}
     local expanded=0
@@ -978,6 +980,7 @@ function Engine.choose(actions, root, ctx, api)
                         if earliest<=3 and state.elapsed+earliest<=horizon+0.001 then
                         local powered=edge._sms_forces_special_active==true
                             or state.powered and (state.special_contacts==nil or state.special_contacts>0)
+                                and (not power_resource or state.special_balance>=power_resource.minimum)
                                 and (not state.special_expiry or state.elapsed+earliest<state.special_expiry)
                         -- The same attack at 500 HP and at residual 50 HP
                         -- has different effective-damage/TTK breakpoints.
@@ -1053,17 +1056,28 @@ function Engine.choose(actions, root, ctx, api)
                                 expanded=expanded+1
                                 local contacts=state.special_contacts
                                 local expiry=state.special_expiry
-                                if powered and contacts and (action.kind=="sweep"
-                                    or action.kind=="weapon_shout" and ctx.special_contact_shout) then
+                                local balance=state.special_balance
+                                if power_resource and api.project_special_balance146 then
+                                    balance=api.project_special_balance146(power_resource,balance,action,powered)
+                                end
+                                if powered and contacts and action.kind=="sweep" then
                                     contacts=max(0,contacts-1)
                                     if ctx.special_contact_duration then expiry=end_t+ctx.special_contact_duration end
                                 end
+                                local retains_power
+                                if power_resource then
+                                    retains_power=balance>=power_resource.minimum
+                                elseif contacts~=nil then
+                                    retains_power=contacts>0
+                                elseif ctx.persistent_mode_after_action18 then
+                                    retains_power=ctx.persistent_mode_after_action18(action,pred.features.special_variant)
+                                else
+                                    retains_power=not pred.features.special_variant
+                                end
                                 local next_state={node=edge.action_name,elapsed=end_t,
                                     special_contacts=contacts,special_expiry=expiry,
-                                    powered=state.powered and (contacts~=nil and contacts>0
-                                        or contacts==nil and (ctx.persistent_mode_after_action18
-                                        and ctx.persistent_mode_after_action18(action,pred.features.special_variant)
-                                        or not ctx.persistent_mode_after_action18 and not pred.features.special_variant)),
+                                    special_balance=balance,
+                                    powered=state.powered and retains_power and not ctx.powered_resource_unknown146,
                                     spent=(state.spent or 0)+(edge._sms_special_lane and 1 or 0),
                                     control=state.control+number(pred.control,0),
                                     primary_damage=number(state.primary_damage,0),

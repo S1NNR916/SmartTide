@@ -27,17 +27,6 @@ return function(shared)
             return 1
         end
         local tweak=template.weapon_special_tweak_data
-        if class=="WeaponSpecialHitCharges" then
-            local charge=slot.num_special_charges
-            local sweep=tweak and tweak.num_charges_to_consume_on_sweep
-            if type(charge)=="number" and charge>=0 and charge<math.huge
-                and type(sweep)=="number" and sweep>0 and sweep<math.huge then
-                -- Arc Maul debits once at the end of a damaging sweep.
-                -- Its powered shout has its own debit in ActionWeaponShout.
-                return math.floor(charge/sweep),tweak.num_charges_to_consume_on_special_active_shout==sweep
-            end
-            return
-        end
         if class~="WeaponSpecialDeactivateAfterNumActivations" or not buffs then return end
         local base=tweak and tweak.num_activations
         local used=slot.num_special_charges
@@ -246,7 +235,7 @@ return function(shared)
             or (action.kind ~= "block" and action.kind ~= "push")
     end
 
-    function mod._sms.runtime_special_state(ws)
+    function mod._sms.runtime_special_state(ws,project)
         local slot = ws and ws.slot_component or nil
         local template = ws and ws.template or nil
         local tweak = template and template.weapon_special_tweak_data or nil
@@ -266,12 +255,25 @@ return function(shared)
         if charge_gated then
             ready = required < math.huge and charges ~= nil and charges < math.huge and charges >= required
         end
+        local resource
+        if project and template and template.name=="powermaul_p3_m1" and template.weapon_special_class=="WeaponSpecialHitCharges"
+            and charge_gated and charges and charges>=0 and max_charges and charges<=max_charges then
+            local sweep=tweak.num_charges_to_consume_on_sweep
+            local shout=tweak.num_charges_to_consume_on_special_active_shout
+            if type(sweep)=="number" and sweep>0 and sweep<math.huge
+                and type(shout)=="number" and shout>=0 and shout<math.huge then
+                resource={class=template.weapon_special_class,balance=charges,minimum=sweep,
+                    sweep_debit=sweep,shout_debit=shout,
+                    activation_debit=tweak.num_charges_to_consume_on_activation or 0}
+            end
+        end
         return {
             charges = charges,
             max_charges = max_charges,
             required = required,
             charge_gated = charge_gated,
             ready = ready,
+            resource=resource,
         }
     end
 

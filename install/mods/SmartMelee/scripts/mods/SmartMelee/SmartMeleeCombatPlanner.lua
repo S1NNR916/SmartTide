@@ -262,6 +262,7 @@ return function(shared)
                 api.resource_admit19=mod._sms.economy19.admit
             end
         end
+        if ctx.powered_resource146 then api.project_special_balance146=mod._sms.project_special_balance146 end
         local impact17=mod.smart_learning and mod.smart_learning.impact
         local sample17=impact17 and (tonumber(ctx.now) or 0)>=(mod._impact_melee_next17 or -100)
         if sample17 then mod._impact_melee_next17=(tonumber(ctx.now) or 0)+(ctx.combo27 and 4 or 1) end
@@ -573,7 +574,7 @@ return function(shared)
             end
         end
         if runtime_special_active then
-            ctx.special_contact_activations,ctx.special_contact_shout=
+            ctx.special_contact_activations=
                 mod._sms.native_contact_activations(ws.template,ws.slot_component,buffs)
         end
         ctx.runtime_special_active_start_t = ws.slot_component and tonumber(ws.slot_component.special_active_start_t) or nil
@@ -605,12 +606,16 @@ return function(shared)
         local transonic = mod._sms.is_transonic_mode_template(ctx)
         -- Transonic stance is not inventory special_active. Its actual L/H action graph is the state.
         local scoring_special_active = not transonic and runtime_special_active
-        local special_state = mod._sms.runtime_special_state(ws)
+        local special_state = mod._sms.runtime_special_state(ws,runtime_special_active)
         ctx.special_charges = special_state.charges
         ctx.special_max_charges = special_state.max_charges
         ctx.special_charge_required = special_state.required
         ctx.special_charge_gated = special_state.charge_gated
         ctx.special_ready = special_state.ready
+        if runtime_special_active then
+            ctx.powered_resource146=special_state.resource
+            ctx.powered_resource_unknown146=mod._sms.is_arc_maul_template(ctx) and not special_state.resource
+        end
         if mod._sms.is_crusher135 and mod._sms.is_crusher135(ws) then
             local current=actions[action_name]
             local kind=current and current.kind

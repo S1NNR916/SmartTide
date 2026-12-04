@@ -3,6 +3,18 @@
 return function(shared)
     local _ENV = shared
     if setfenv then setfenv(1, shared) end
+    function mod._sms.project_special_balance146(resource,balance,action,powered)
+        if not powered or resource.class~="WeaponSpecialHitCharges" then return balance end
+        -- Engine expands only a positively forecast contact. Arc Maul charges
+        -- a qualifying sweep once, while the powered shout has its own cost.
+        local debit=0
+        if action.kind=="sweep" then
+            debit=resource.sweep_debit
+        elseif action.kind=="weapon_shout" then
+            debit=resource.shout_debit+(action.ignore_activation_charges and 0 or resource.activation_debit)
+        end
+        return math.max(0,balance-debit)
+    end
     function mod._sms.arc_activation_charge_policy(ctx, marginal)
         if not mod._sms.is_arc_maul_template(ctx) then return true, 0, 0, false end
         -- Refuse unknown/nonfinite charges, disabled special slots and an

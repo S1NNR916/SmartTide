@@ -119,6 +119,7 @@ return function(shared)
             tostring(mod._intent_epoch or 0),
             tostring(mortis_revision30),
             tostring(stance_state),
+            tostring(ws and ws.slot_component and ws.slot_component.special_active_start_t or '-'),
             -- NEXT29: the existing graph witness also checks in-place native
             -- chain timing and downstream links. Its component identity changes
             -- on invalidation even when action names/stance remain identical.

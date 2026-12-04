@@ -3,8 +3,8 @@
   "branch": "smartfamily-143-b18",
   "imported_specification": "B18_CONSOLIDATED_V1",
   "audited_checkpoint": "0412-02",
-  "reconciled_head": "d1aa3026cf381a1a9e85e6ec4fac4d20ea48738d",
-  "remote_head": "d1aa3026cf381a1a9e85e6ec4fac4d20ea48738d",
+  "reconciled_head": "1e9b5ddf1738e2eac55740e9e041ad3a69eb0511",
+  "remote_head": "1e9b5ddf1738e2eac55740e9e041ad3a69eb0511",
   "state": "DEVELOPMENT_CANDIDATE",
   "environment": {
     "luajit": "UNAVAILABLE_REPORTED_BY_USER",
@@ -268,7 +268,7 @@
       "acceptance_pending": "External rejected requests and manual F overlap, both emitters, exact indexed buff and depletion, ranged slot change, stop and lifecycle receipts."
     },
     "M01-POWER": {
-      "state": "IN_PROGRESS",
+      "state": "IMPLEMENTED_AWAITING_EXTERNAL_VALIDATION",
       "source_evidence": [],
       "commit": null,
       "push_verified": false,
@@ -282,13 +282,22 @@
         ]
       },
       "current_checkpoint": {
-        "source": "SmartMeleeSpecialInputTransactions.lua:special_input; SmartMeleeSpecialResourcePolicy.lua:arc_should_deactivate; SmartMeleeNativeChainRouting.lua; SmartMeleeSpecialPostState.lua:special_post_policy",
-        "implemented": "Reject stale activation edges when Arc Maul is already powered. Only the dedicated, live quiet recheck can request automatic off, keyed by native mode start, slot and current owner. Generic routes cannot toggle the mode. Re-arm follows exact native off acknowledgement; sampled unknown transitions remain unknown.",
-        "pending": "Complete the shared projected powered-resource state from catalog and planner through Engine.choose. Retain the five specialized class units and the later committed snapshot and shout contracts."
+        "source": "SmartMeleeSpecialSemantics.lua:runtime_special_state; SmartMeleeSpecialResourcePolicy.lua:project_special_balance146; SmartMeleeCombatPlanner.lua and SmartMeleeDecisionEngine.lua",
+        "implemented": "Carry a source-backed projected powered balance in each existing beam branch, independent of actual slot charges. Arc seeds it from the live slot, projects qualifying sweep and powered-shout costs separately, and does not project another powered continuation from unknown balance. The plan cache also distinguishes native mode starts."
       },
       "runtime_followup_disposition": {
         "RUN-1204-ARC-MAUL": "Confirmed stale-intent and quiet-window input paths are guarded. The historical reason for inactive/32 remains unknown. Actual qualifying contact and shout settlement remain with MELEE01-SNAPSHOT and MELEE04-SHOUT-PROJECTION."
-      }
+      },
+      "completed_checkpoints": [
+        {
+          "commit": "1e9b5ddf1738e2eac55740e9e041ad3a69eb0511",
+          "push_verified": true,
+          "source": "SmartMeleeSpecialInputTransactions.lua:special_input; SmartMeleeSpecialResourcePolicy.lua:arc_should_deactivate; SmartMeleeNativeChainRouting.lua; SmartMeleeSpecialPostState.lua:special_post_policy",
+          "implemented": "Reject stale activation edges when Arc Maul is already powered. Only the dedicated, live quiet recheck can request automatic off, keyed by native mode start, slot and current owner. Generic routes cannot toggle the mode. Re-arm follows exact native off acknowledgement; sampled unknown transitions remain unknown.",
+          "pending": "Complete the shared projected powered-resource state from catalog and planner through Engine.choose. Retain the five specialized class units and the later committed snapshot and shout contracts."
+        }
+      ],
+      "acceptance_pending": "External projected-versus-native resource and persistent mode witnesses. Native behavior of the five specialized models and the linked action-start, contact and shout work remain assigned to their original units."
     },
     "M01-SHIELD": {
       "state": "PENDING_LATEST_SOURCE_RECONCILIATION",
@@ -941,7 +950,7 @@
       "push_verified": true
     },
     "DEV_07": {
-      "state": "IN_PROGRESS",
+      "state": "IMPLEMENTED_AWAITING_EXTERNAL_VALIDATION",
       "members": [
         "M01-POWER"
       ],
@@ -1391,9 +1400,9 @@
     "DEFERRED_BY_USER"
   ],
   "current_work": {
-    "batch": "DEV_07",
-    "unit": "M01-POWER",
-    "next_step": "Complete the shared projected powered-resource state from catalog and planner through Engine.choose. Retain the five specialized class units and the later committed snapshot and shout contracts."
+    "batch": "DEV_08",
+    "unit": "M01-SHIELD",
+    "next_step": "Reconcile shield-maul native block-charge acquisition, powered shout spending and retirement in the shared projection."
   },
   "release_approved": false,
   "bootstrap": {
