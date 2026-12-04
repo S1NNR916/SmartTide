@@ -56,6 +56,8 @@ def inventory(history):
     cases.append(Case(INTEGRATED, "melee_full_native_camera_weapon_switch"))
     cases.append(Case(INTEGRATED, "melee_full_native_camera_defense_owner"))
     cases.append(Case(INTEGRATED, "ranged_full_native_camera_weapon_switch"))
+    cases.append(Case(RESPONSIVE, "ogryn_gauntlet_p1_m1__responsive_special_lifecycle", "controllers"))
+    cases.append(Case(RESPONSIVE, "ogryn_gauntlet_p1_m1__responsive_resource_depletion", "controllers"))
     cases.append(Case(RESPONSIVE, "shotpistol_shield_p1_m1__responsive_special_hold_sweep", "controllers"))
     cases.append(Case("test_fg16.lua", "fg18_knife_native_release_tracking"))
     cases.append(Case("test_fg16.lua", "fg18_full_zealot_grenade_ability_zealot_throwing_knives"))
@@ -71,11 +73,15 @@ def inventory(history):
     return cases
 
 
+def log_stem(case):
+    return case.suite.removesuffix(".lua").replace("/", "_") + "__" + case.scenario
+
+
 def execute(root, native, case, out, meta):
     started = time.monotonic()
     rc, stdout, stderr = runner.invoke(root, native, case.suite, *case.args, timeout=120,
                                       extra={"SF_NATIVE_AUDIT": "1"})
-    stem = case.suite.removesuffix(".lua").replace("/", "_") + "__" + case.scenario
+    stem = log_stem(case)
     logs = {}
     for kind, body in (("stdout", stdout), ("stderr", stderr)):
         path = out / "logs" / f"{stem}.{kind}.txt"

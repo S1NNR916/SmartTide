@@ -73,10 +73,10 @@ def inventory(path):
 
 
 def run(required, root, native, out, jobs, *, repo, native_ref, prior_proofs=None, verify_proofs=True,
-        harness_sha256=None):
+        harness_sha256=None, execute_case=None):
     if not required or len(set(required)) != len(required):
         raise ValueError("Empty or duplicate required ranged field")
-    (out / "logs").mkdir(parents=True, exist_ok=False)
+    (out / "logs").mkdir(parents=True, exist_ok=execute_case is not None)
     cases = {key: execution_case(*key) for key in required}
     run_meta = metadata(root, harness_sha256 or identity(), strict=False)
     proofs = {}
@@ -105,7 +105,10 @@ def run(required, root, native, out, jobs, *, repo, native_ref, prior_proofs=Non
         runner.csv_write(out / "NATIVE_BRANCH_SCOPE_143.csv", proof_rows, list(proof_rows[0]))
 
     def run_case(case):
-        return execute(root, native, Case(*case), out, run_meta)
+        selected_case = Case(*case)
+        if execute_case is not None:
+            return execute_case(selected_case)
+        return execute(root, native, selected_case, out, run_meta)
 
     selected = sorted({case for key, case in cases.items() if case and key not in proofs})
     with concurrent.futures.ThreadPoolExecutor(max_workers=jobs) as executor:

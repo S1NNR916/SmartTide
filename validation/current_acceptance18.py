@@ -135,6 +135,66 @@ def benchmark_rows(out, filename, checkpoint):
             raise ValueError('Benchmark result contradicts process exit')
     return result
 
+def verify_case_row(directory, row, case_key, metadata):
+    if (row['suite'], row['scenario_id']) != case_key or any(row[key] != value for key, value in metadata.items()):
+        raise ValueError(f'Case checkpoint identity differs: {case_key}')
+    if int(row['returncode']) != 0 and row['status'] != 'ERROR':
+        raise ValueError(f'Case result contradicts process exit: {case_key}')
+    for kind in ('stdout', 'stderr'):
+        log = (directory / row[kind]).resolve()
+        if not log.is_relative_to(directory.resolve()) or digest(log) != row[kind + '_sha256']:
+            raise ValueError(f'Case checkpoint log differs: {case_key}')
+
+def verified_direct(directory, cases, checkpoint):
+    records = rows(directory / 'TEST_SUMMARY_143.csv')
+    manifest = directory / 'RUN_METADATA_143.json'
+    fields = ('build', 'source_sha256', 'harness_sha256')
+    expected = dict(role=ROLE, **{key: checkpoint[key] for key in fields},
+                    expected_executions=len(cases), execution_identity=checkpoint)
+    metadata = read(manifest) if manifest.is_file() else dict(**expected, run_id=uuid.uuid4().hex)
+    if any(metadata.get(key) != value for key, value in expected.items()):
+        raise ValueError('Direct result checkpoint metadata differs')
+    by_case = {(row['suite'], row['scenario_id']): row for row in records}
+    if (records and not manifest.is_file()) or len(by_case) != len(records) or not by_case.keys() <= {case.key for case in cases}:
+        raise ValueError('Direct result checkpoint inventory differs')
+    identity = {key: metadata[key] for key in (*fields, 'role', 'run_id')}
+    for key, row in by_case.items():
+        verify_case_row(directory, row, key, identity)
+    return metadata, by_case
+
+def current_ranged_executor(direct, root, native, out, checkpoint, direct_records):
+    directory = out / 'ranged'
+    metadata = dict(role=ROLE, **{key: checkpoint[key] for key in ('build', 'source_sha256', 'harness_sha256')})
+    receipts = directory / 'cases'
+    receipts.mkdir(parents=True, exist_ok=True)
+
+    def execute(case):
+        path = receipts / (sha('\0'.join(case.key).encode()) + '.json')
+        if path.is_file():
+            receipt = read(path)
+            if receipt['identity'] != checkpoint:
+                raise ValueError('Ranged case belongs to another execution identity')
+            row = receipt['row']
+            verify_case_row(directory, row, case.key, metadata)
+            return row
+        prior = direct_records.get(case.key)
+        if prior:
+            row = dict(prior)
+            for kind in ('stdout', 'stderr'):
+                source = out / 'direct' / prior[kind]
+                destination = directory / 'logs' / source.name
+                archive_incomplete(destination)
+                shutil.copyfile(source, destination)
+                row[kind] = destination.relative_to(directory).as_posix()
+        else:
+            for kind in ('stdout', 'stderr'):
+                archive_incomplete(directory / 'logs' / f'{direct.log_stem(case)}.{kind}.txt')
+            row = direct.execute(root, native, case, directory, metadata)
+        put(path, dict(identity=checkpoint, origin='direct' if prior else 'ranged', row=row))
+        return row
+
+    return execute
+
 def main():
     ap=argparse.ArgumentParser(description=__doc__)
     ap.add_argument('--archive',required=True,type=Path);ap.add_argument('--out',required=True,type=Path);ap.add_argument('--work',type=Path)
@@ -238,20 +298,8 @@ def main():
         print('PREFLIGHT',identity['package_status'],'LuaJIT',jit_status,'Lua54',syntax_ok,'direct',len(case_inventory),flush=True)
         if syntax_ok and a.stage in ('all','direct'):
             location=out/'direct';location.mkdir(exist_ok=True);(location/'logs').mkdir(exist_ok=True)
-            csvpath=location/'TEST_SUMMARY_143.csv';mp=location/'RUN_METADATA_143.json';prev=rows(csvpath)
-            required_meta=dict(role=ROLE,**meta,expected_executions=len(case_inventory),execution_identity=checkpoint)
-            rm=read(mp) if mp.exists() else dict(**required_meta,run_id=uuid.uuid4().hex)
-            for k,value in required_meta.items():
-                if rm[k]!=value:raise ValueError('Direct resume metadata mismatch: '+k)
-            done={(r['suite'],r['scenario_id']):r for r in prev}
-            allowed_cases={c.key for c in case_inventory}
-            if len(done)!=len(prev):raise ValueError('Duplicate direct checkpoint')
-            for k,r in done.items():
-                if k not in allowed_cases or any(r[x]!=rm[x] for x in ('role','build','source_sha256','harness_sha256','run_id')):raise ValueError('Invalid checkpoint identity')
-                if int(r['returncode'])!=0 and r['status']!='ERROR':raise ValueError('Direct result contradicts process exit')
-                for kind in ('stdout','stderr'):
-                    f=(location/r[kind]).resolve();
-                    if not f.is_relative_to(location.resolve()) or digest(f)!=r[kind+'_sha256']:raise ValueError('Invalid checkpoint log')
+            csvpath=location/'TEST_SUMMARY_143.csv';mp=location/'RUN_METADATA_143.json'
+            rm,done=verified_direct(location,case_inventory,checkpoint)
             # Prioritize the existing smoke, F/G, loader/lifecycle and recent focused cases.
             # No case removed. All remaining cases use direct.execute unmodified.
             priority=lambda c: (0 if c.suite in ('test_fg16.lua','staff_override18.lua','camera_generation18.lua') or any(k in c.scenario.lower() for k in ('dmf','heap','memory','loader','manual_object','gauntlet','assail')) else 1)
@@ -268,19 +316,21 @@ def main():
         if syntax_ok and a.stage in ('all','ranged'):
             location=out/'ranged'
             if not verified_stage(location,checkpoint):
-                archive_incomplete(location)
+                _,done=verified_direct(out/'direct',case_inventory,checkpoint)
+                execute_case=current_ranged_executor(direct,root,native,out,checkpoint,done)
                 required_ranged=[(r['template'],r['matrix_field']) for r in rows(v/'REMAINING_MATRIX_SCOPE_143.csv') if r['scope']=='RANGED']
                 # Explicit execution-only: the embedded native tree is not a trusted Git proof.
                 ranged.run(required_ranged,root,native,location,a.jobs,repo=p,native_ref=None,
-                           verify_proofs=False,harness_sha256=harness)
+                           verify_proofs=False,harness_sha256=harness,execute_case=execute_case)
                 put(location/'execution_receipt.json',dict(identity=checkpoint,returncode=0,files=stage_files(location)))
         if syntax_ok and a.stage in ('all','supplemental'):
             location=out/'supplemental'
             location.mkdir(exist_ok=True)
             supplemental_checkpointed(root,native,runner,meta,checkpoint,location)
         if a.stage in ('all','performance'):
-            dr=rows(out/'direct/TEST_SUMMARY_143.csv')
-            smm=rows(out/'supplemental/SMM_STAGE_TEST_SUMMARY_143.csv')
+            _,checked=verified_direct(out/'direct',case_inventory,checkpoint)
+            dr=list(checked.values())
+            smm=verified_smm_rows(out/'supplemental',checkpoint)
             det=determinism_raw_accounting(out,identity)
             applicable_failures=any(row['status'] in ('FAIL','ERROR') for row in dr+smm+det)
             # Timing an incomplete install is not acceptance. Don't run expensive dependent stages after real errors.
@@ -322,15 +372,15 @@ def determinism_raw_accounting(out,identity):
     write_rows(out/'DETERMINISM_CHECKPOINT_ACCOUNTING.csv',result)
     return result
 
-def supplemental_checkpointed(root,native,runner,meta,checkpoint,out):
-    directory=out/meta['build'];directory.mkdir(exist_ok=True);smm_path=out/'SMM_STAGE_TEST_SUMMARY_143.csv'
-    trace_path=runner.HERE/'smm_trace143.lua'
-    smm_args=['test_smm143.lua',trace_path.name]
-    smm=execution_checkpoint(directory,'smm',checkpoint,smm_args,{})
-    if not smm or smm['returncode'] in (124,127):
-        rc,stdout,stderr=runner.invoke(root,native,'test_smm143.lua',str(trace_path),timeout=120)
-        save_checkpoint(directory,'smm',checkpoint,smm_args,{},rc,stdout,stderr)
-        smm=execution_checkpoint(directory,'smm',checkpoint,smm_args,{})
+SMM_ARGS = ('test_smm143.lua', 'smm_trace143.lua')
+
+
+def verified_smm_rows(out, checkpoint):
+    directory = out / checkpoint['build']
+    smm = execution_checkpoint(directory, 'smm', checkpoint, SMM_ARGS, {})
+    if not smm:
+        return []
+    meta = {key: checkpoint[key] for key in ('build', 'source_sha256', 'harness_sha256')}
     log=directory/'smm.stdout.txt';rr=[]
     rc=smm['returncode']
     for line in log.read_text(encoding='utf-8').splitlines():
@@ -338,8 +388,18 @@ def supplemental_checkpointed(root,native,runner,meta,checkpoint,out):
             _,case,status,detail=line.split('|',3)
             rr.append(dict(role=ROLE,**meta,scenario_id=case,status='ERROR' if rc else status,detail=detail,
                 returncode=rc,evidence=log.relative_to(out).as_posix(),stdout_sha256=smm['stdout_sha256']))
+    return rr
+
+
+def supplemental_checkpointed(root,native,runner,meta,checkpoint,out):
+    directory=out/meta['build'];directory.mkdir(exist_ok=True)
+    smm=execution_checkpoint(directory,'smm',checkpoint,SMM_ARGS,{})
+    if not smm or smm['returncode'] in (124,127):
+        rc,stdout,stderr=runner.invoke(root,native,SMM_ARGS[0],str(runner.HERE/SMM_ARGS[1]),timeout=120)
+        save_checkpoint(directory,'smm',checkpoint,SMM_ARGS,{},rc,stdout,stderr)
+    rr = verified_smm_rows(out, checkpoint)
     if not rr:raise RuntimeError('No SmartMatchmaking results; see the native fixture exit receipt')
-    write_rows(smm_path,rr)
+    write_rows(out/'SMM_STAGE_TEST_SUMMARY_143.csv',rr)
     cases=[c for c,k in runner.list_cases(root,native,'test143.lua',120) if k=='TEST'];others=[c for c in cases if c!=runner.LONG]
     variants=[('isolated_1',(runner.LONG,),False),('isolated_2',(runner.LONG,),False),('isolated_trace',(runner.LONG,),True),('long_first',('__order__',runner.LONG,runner.RANGED),False),('after_ranged',('__order__',runner.RANGED,runner.LONG),False),('after_all',('__order__',*others,runner.LONG),False),('reversed',('__order__',*reversed(cases)),False)]
     for name,args,trace in variants:
@@ -385,23 +445,10 @@ def benchmark(root,native,runner,paired,meta,checkpoint,out):
 
 def report(out,v,cases,identity,scope):
     checkpoint=identity['execution_checkpoint']
-    direct_rows=rows(out/'direct/TEST_SUMMARY_143.csv')
-    by={(r['suite'],r['scenario_id']):r for r in direct_rows}
+    _,by=verified_direct(out/'direct',cases,checkpoint)
+    direct_rows=list(by.values())
     ranged_rows=rows(out/'ranged/RANGED_SCOPE_143.csv') if verified_stage(out/'ranged',checkpoint) else []
     rmap={(r['template'],r['field']):r for r in ranged_rows}
-    if direct_rows:
-        direct_meta=read(out/'direct/RUN_METADATA_143.json')
-        if direct_meta.get('execution_identity')!=checkpoint or len(by)!=len(direct_rows) or not by.keys()<={c.key for c in cases}:
-            raise ValueError('Direct result inventory or identity differs')
-        for row in direct_rows:
-            if any(row[key]!=direct_meta[key] for key in ('role','build','source_sha256','harness_sha256','run_id')):
-                raise ValueError('Direct result belongs to a different run')
-            if int(row['returncode'])!=0 and row['status']!='ERROR':
-                raise ValueError('Direct result contradicts process exit')
-            for kind in ('stdout','stderr'):
-                path=(out/'direct'/row[kind]).resolve()
-                if not path.is_relative_to(out/'direct') or digest(path)!=row[kind+'_sha256']:
-                    raise ValueError('Direct result log differs')
     current_fields=rows(v/'CURRENT_MATRIX_CASES_143.csv')
     matrices={}
     for name in ('MELEE','RANGED'):
@@ -451,7 +498,7 @@ def report(out,v,cases,identity,scope):
     dr=collections.Counter(r['status'] for r in direct_rows);dr['NOT_ATTEMPTED']=len(cases)-len(direct_rows)
     unresolved=[dict(suite=c.suite,scenario_id=c.scenario,group=c.group,status=by.get(c.key,{}).get('status','NOT_ATTEMPTED')) for c in cases]
     write_rows(out/'CURRENT_CASE_ACCOUNTING.csv',unresolved)
-    smm=rows(out/'supplemental/SMM_STAGE_TEST_SUMMARY_143.csv') if execution_checkpoint(out/'supplemental'/identity['build'],'smm',checkpoint) else []
+    smm=verified_smm_rows(out/'supplemental',checkpoint)
     det=determinism_raw_accounting(out,identity)
     bench=benchmark_rows(out/'benchmarks','DIRECT_BENCHMARK_MEASUREMENTS_143.csv',checkpoint)
     eq=benchmark_rows(out/'benchmarks','CONTROLLED_EQUAL_WORK_143.csv',checkpoint)

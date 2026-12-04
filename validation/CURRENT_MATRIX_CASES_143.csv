@@ -2430,8 +2430,8 @@ RANGED,ogryn_gauntlet_p1_m1,native_burst,,,no
 RANGED,ogryn_gauntlet_p1_m1,charge_release,,,yes
 RANGED,ogryn_gauntlet_p1_m1,ads,test_native_ranged143.lua,ogryn_gauntlet_p1_m1__responsive_initial_conflict,no
 RANGED,ogryn_gauntlet_p1_m1,mode_transition,test_native_ranged143.lua,ogryn_gauntlet_p1_m1__responsive_mode_transition,no
-RANGED,ogryn_gauntlet_p1_m1,special,,,no
-RANGED,ogryn_gauntlet_p1_m1,resource_depletion,,,no
+RANGED,ogryn_gauntlet_p1_m1,special,test_native_ranged143.lua,ogryn_gauntlet_p1_m1__responsive_special_lifecycle,no
+RANGED,ogryn_gauntlet_p1_m1,resource_depletion,test_native_ranged143.lua,ogryn_gauntlet_p1_m1__responsive_resource_depletion,no
 RANGED,ogryn_gauntlet_p1_m1,reload,,,no
 RANGED,ogryn_gauntlet_p1_m1,vent,,,yes
 RANGED,ogryn_gauntlet_p1_m1,routing,test_native_ranged143.lua,ogryn_gauntlet_p1_m1__responsive_initial_conflict,no

@@ -347,7 +347,8 @@ local function controller_fixture(template,name,scope,archetype_name)
    setmetatable({ActionBase=base},{__index=_G}))
   Spawn._consume_ability_usage_cost=base._consume_ability_usage_cost
  end
- local native_special_scope=scope=='special_lifecycle'
+ local gauntlet_special=scope=='special_lifecycle' and name=='ogryn_gauntlet_p1_m1'
+ local native_special_scope=scope=='special_lifecycle' and not gauntlet_special
  local push_dispatches,push_dispatch_t=0,nil
  local shield_bash=scope=='special_hold_sweep' and name=='shotpistol_shield_p1_m1'
  local push_scope=shield_bash or native_special_scope and (name=='flamer_p1_m1' or name:match('^laspistol_p1_m[13]$'))
@@ -422,8 +423,9 @@ local function controller_fixture(template,name,scope,archetype_name)
  local Aim={super={start=noop}};local Unaim={super={start=noop}}
  extract('scripts/extension_systems/weapon/actions/action_aim.lua','ActionAim',{'start','running_action_state'},setmetatable({ActionAim=Aim,AlternateFire=AlternateFire},{__index=_G}))
  extract('scripts/extension_systems/weapon/actions/action_unaim.lua','ActionUnaim',{'start'},setmetatable({ActionUnaim=Unaim,AlternateFire=AlternateFire},{__index=_G}))
- local special_sweep_scope=scope=='special_sweep' or scope=='special_hold_sweep'
+ local special_sweep_scope=scope=='special_sweep' or scope=='special_hold_sweep' or gauntlet_special
  local sweep_windows={}
+ local gauntlet_contact,gauntlet_hit,gauntlet_dispatch,gauntlet_penalty
  if special_sweep_scope then
   local Windup={super={start=noop,finish=noop}}
   extract('scripts/extension_systems/weapon/actions/action_windup.lua','ActionWindup',{'start','fixed_update','finish','_latest_chain_time'},setmetatable({ActionWindup=Windup,PROC_INTERVAL_DEFAULT=.25,proc_events=deps['scripts/settings/buff/buff_settings'].proc_events},{__index=_G}))
@@ -438,13 +440,47 @@ local function controller_fixture(template,name,scope,archetype_name)
   end
   Sweep.fixed_update=function(self,dt,t,elapsed)
    local within,_,before=Window._is_within_damage_window(self,elapsed,self._action_settings,wa.time_scale)
-   if within then self._window_seen=true;self._action_sweep_component.sweep_state='during_damage_window' end
+   if within then
+    self._window_seen=true;self._action_sweep_component.sweep_state='during_damage_window'
+    if gauntlet_contact and not gauntlet_hit and self._action_settings.kind=='melee_explosive' then
+     self:_process_hit(t,target,nil,{},self._action_settings)
+    end
+   end
    if self._window_seen and not within and not before and not self._window_complete then
     Window._exit_damage_window(self,t,0,false);self._window_complete=true;self._action_sweep_component.sweep_state='after_damage_window'
     sweep_windows[wa.action_context_id]={start=wa.start_t,t=t,action=wa.current_action_name}
    end
   end
   Sweep.finish=noop;native_objects.sweep=Sweep
+  if gauntlet_special then
+   -- The controlled boundary determines whether the sweep aborts on contact.
+   -- The native special code owns the delay, dispatch call and ammunition.
+   Sweep._process_hit=function(_,at,unit)
+    assert(unit==target and not gauntlet_hit)
+    gauntlet_hit={time=at,context=wa.action_context_id,aborted=gauntlet_contact=='abort'}
+    return gauntlet_hit.aborted,false
+   end
+   local Explosive=setmetatable({super=Sweep},{__index=Sweep})
+   local definition=assert(template.actions.action_execute_special)
+   local power=nreq('scripts/settings/damage/power_level_settings').default_power_level
+   local function record_explosion(_,_,_,_,owner,explosion,level,_,kind,_,_,_,origin_slot)
+    assert(not gauntlet_dispatch and owner==player and origin_slot=='slot_secondary'
+     and explosion==definition.explosion_template and level==power and kind=='explosion')
+    gauntlet_dispatch={time=t,context=wa.action_context_id}
+   end
+   extract('scripts/extension_systems/weapon/actions/action_melee_explosive.lua','ActionMeleeExplosive',
+    {'start','fixed_update','finish','_process_hit','_explode'},setmetatable({
+     ActionMeleeExplosive=Explosive,Ammo=Ammo,ActionUtility=au,DEFAULT_POWER_LEVEL=power,
+     Explosion={create_explosion=record_explosion},AttackSettings={attack_types={explosion='explosion'}},
+     Quaternion={look=function(direction)return direction end},
+    },{__index=_G}))
+   Explosive._find_explosion_position_and_direction=function()return {},{}end
+   buff.add_internally_controlled_buff=function(_,name,at)
+    assert(name==definition.exploding_movement_speed_buff and not gauntlet_penalty)
+    gauntlet_penalty=at
+   end
+   native_objects.melee_explosive=Explosive
+  end
  end
  if native_special_scope then
   local Toggle={super={start=noop,finish=noop}}
@@ -502,6 +538,7 @@ local function controller_fixture(template,name,scope,archetype_name)
    o._visual_loadout_extension=visual
    o._action_reload_component=components.action_reload
    if special_sweep_scope then o._action_sweep_component={};o._weapon={};o._first_person_component={position={},rotation={}} end
+   if gauntlet_special and a.kind=='melee_explosive' then o._is_server=true;o._player=player_obj end
    o._block_component=components.block
    if push_scope and a.kind=='push' then
     o._action_push_component={}
@@ -721,6 +758,10 @@ local function controller_fixture(template,name,scope,archetype_name)
  f.knife=knife_receipt
  f.stance=stance_receipt
  function f:sweep_observations()return sweep_windows end
+ if gauntlet_special then
+  function f:gauntlet_contact(contact)gauntlet_contact=contact end
+  function f:gauntlet_observations()return gauntlet_hit,gauntlet_dispatch,gauntlet_penalty end
+ end
  function f:special_observations()return special_activations,special_deactivations,pellet_frames end
  function f:push_observations()
   return push_dispatches,stamina.current_fraction,components.warp_charge.current_percentage,
@@ -1350,6 +1391,79 @@ local function source_ranged_lifecycle(f,tpl,trigger,scenario,push_action)
 end
 
 local function run_responsive_case(tpl,name,scenario)
+ if scenario=='special_lifecycle' and name=='ogryn_gauntlet_p1_m1' then
+  local routes={
+   {label='loaded_abort',clip=1,contact='abort',dispatch=true},
+   {label='empty_abort',clip=0,contact='abort'},
+   {label='loaded_non_abort',clip=1,contact='continue'},
+   {label='loaded_miss',clip=1},
+  }
+  local windup=assert(tpl.actions.action_start_special)
+  local special=assert(tpl.actions.action_execute_special)
+  local chain=assert(windup.allowed_chain_actions.special_action_execute)
+  assert(chain.action_name=='action_execute_special' and special.kind=='melee_explosive')
+  local receipts={}
+  for _,route in ipairs(routes)do
+   local f=controller_fixture(tpl,name,scenario);local trigger=f:ledger()
+   f:initialize_ammo(route.clip,0,40)
+   f:gauntlet_contact(route.contact)
+   f:set_ray(false)
+   local quiet=true
+   local function tick(raw)
+    local _,result=f:full_tick(raw)
+    quiet=quiet and not result.action_one_pressed and not result.action_one_hold and not result.action_one_release
+    return result
+   end
+   local legal=f.ext:action_input_is_currently_valid('weapon_action',windup.start_input,'weapon_extra_pressed',f.now())
+   local pressed=tick({weapon_extra_pressed=true,weapon_extra_hold=true})
+   local first=f.started[1]
+   if not legal or not pressed.weapon_extra_pressed or not pressed.weapon_extra_hold or not first
+    or first.action~='action_start_special' or first.raw~='weapon_extra_pressed' then
+    return false,route.label..': native special windup missing'
+   end
+   local ready=false
+   for _=1,150 do
+    if f.ext:action_input_is_currently_valid('weapon_action','special_action_execute','weapon_extra_hold',f.now()) then
+     ready=true;break
+    end
+    tick({weapon_extra_hold=true})
+   end
+   if not ready then return false,route.label..': native special release unavailable' end
+   local released=tick({})
+   local second=f.started[2]
+   if released.weapon_extra_hold or not second or second.action~=chain.action_name
+    or second.raw~='weapon_extra_hold' or second.context==first.context then
+    return false,route.label..': native release did not advance to the explosive sweep'
+   end
+   for _=1,200 do
+    tick({})
+    if f.wa.current_action_name=='none' and not trigger.pending then break end
+   end
+   local windup_end,terminal=f.finished[1],f.finished[2]
+   local window=f:sweep_observations()[second.context]
+   local contact,dispatch,penalty=f:gauntlet_observations()
+   local matching_contact=route.contact==nil and contact==nil or route.contact~=nil and contact and contact.context==second.context
+    and contact.aborted==(route.contact=='abort') and contact.time>=second.t and window and contact.time<window.t
+   local explosion=route.dispatch==true
+   local exact_dispatch=explosion and dispatch and contact and dispatch.context==second.context
+    and dispatch.time>contact.time+special.explosion_delay and terminal and dispatch.time<=terminal.t
+    and penalty==dispatch.time and f.slot.last_ammunition_usage==dispatch.time
+    or not explosion and dispatch==nil and penalty==nil
+   local ammo=f.Ammo.current_ammo_in_clips(f.slot)
+   if not quiet or #f.started~=2 or #f.finished~=2 or f.shots()~=0 or trigger.pending
+    or f.wa.current_action_name~='none' or not windup_end or windup_end.context~=first.context
+    or windup_end.reason~='new_interrupting_action' or windup_end.t~=second.t
+    or not terminal or terminal.context~=second.context or terminal.start~=second.t or terminal.reason~='action_complete'
+    or not window or window.start~=second.t or not matching_contact or not exact_dispatch
+    or ammo~=route.clip-(explosion and special.ammunition_usage or 0) then
+    return false,route.label..': native special contact, dispatch, cost or terminal did not settle'
+   end
+   receipts[#receipts+1]=route.label..'='..first.context..'->'..second.context
+    ..',clip='..route.clip..'->'..ammo..',dispatch='..tostring(dispatch and dispatch.time)
+  end
+  return true,'native_special=action_execute_special; '..table.concat(receipts,'; ')
+   ..'; terminal=action_complete; scope=CONTROLLED_NATIVE_LUA_CONTACT_BOUNDARY; damage=UNOBSERVED'
+ end
  local f=controller_fixture(tpl,name,scenario);local trigger=f:ledger()
  if scenario=='special_lifecycle' and tpl.actions.action_psyker_push then
   local ordinary,ordinary_detail=source_ranged_lifecycle(f,tpl,trigger,scenario)
@@ -1882,6 +1996,10 @@ local function load_template(name,entry,scope)
  end
  local template=assert(load(full:sub(1,stop-1)..suffix..'\nreturn weapon_template','@'..entry.source,'t',setmetatable({require=nreq},{__index=_G})))()
  template.name=name
+ if name=='ogryn_gauntlet_p1_m1' and (scope=='special_lifecycle' or arg[5]=='responsive_special_lifecycle') then
+  local explosions=nreq('scripts/settings/equipment/weapon_templates/grenadier_gauntlets/settings_templates/grenadier_gauntlet_explosion_templates')
+  template.actions.action_execute_special.explosion_template=assert(explosions.base_templates.special_gauntlet_grenade)
+ end
  local ads_settings=full:match('weapon_template%.alternate_fire_settings = (%b{})')
  if ads_settings then template.alternate_fire_settings=assert(load('return '..ads_settings,'@native-alternate-fire-settings','t',setmetatable({math=math,ProjectileTemplates=deps['scripts/settings/projectile/projectile_templates']},{__index=_G})))() end
  -- The prefix ends before animation metadata; recover these exact native
