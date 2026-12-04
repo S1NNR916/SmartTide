@@ -38,7 +38,15 @@ No older prompt, runner default, checklist, cleanup task, checkpoint or completi
 - Perform authorized cleanup.
 - Inspect actual source diffs and dependencies.
 - Record new acceptance requirements for independent external execution.
-- Save and push incremental implementation checkpoints.
+- After each coherent production change, update its original requirement rows in
+  `validation/CURRENT_SCOPE_143.json` and record the checkpoint in
+  `validation/WORK_STATE.md`. Commit the complete change and push it immediately
+  to `smartfamily-143-b18` before starting the next implementation change.
+- Keep unrelated acceptance infrastructure and confirmed dead-code removals in
+  separate coherent commits. Follow the user's remaining implementation order
+  and correct confirmed critical production defects as soon as they are found.
+- Keep Git hooks and any repository automation that would execute validation
+  out of the development commit and push path. Validation remains external.
 
 Do not automatically execute harness, smoke, targeted or regression tests, syntax checks, compiler checks, matrices, benchmarks, profiling, determinism, SmartMatchmaking regression, native-proof revalidation, release-gate evaluation, full manifest verification or delivery archive generation.
 
