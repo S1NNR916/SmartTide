@@ -365,6 +365,25 @@ return function(shared)
             return false
         end
         local template_name = tostring(ws and (ws.template_name or (ws.template and (ws.template.name or ws.template.weapon_template))) or "")
+        local arc_slot=template_name=="powermaul_p3_m1" and ws.slot_component
+        if arc_slot and type(arc_slot.special_active)=="boolean" then
+            local sample=mod._smart_melee_arc_observed146
+            if not sample or sample.clock~=ws.clock_generation or sample.simulation~=ws.action_simulation_generation
+                or sample.slot~=ws.slot then
+                sample={clock=ws.clock_generation,simulation=ws.action_simulation_generation,
+                    slot=ws.slot,active=arc_slot.special_active}
+                mod._smart_melee_arc_observed146=sample
+            elseif sample.active~=arc_slot.special_active then
+                mod:info("SMARTMELEE ARC mode previous=%s active=%s charges=%s action=%s context=%s mode_start=%s reason=UNKNOWN",
+                    tostring(sample.active),tostring(arc_slot.special_active),tostring(arc_slot.num_special_charges),
+                    tostring(ws.action_name),tostring(ws.action_context_id146),tostring(arc_slot.special_active_start_t))
+                sample.active=arc_slot.special_active
+                mod._smart_melee_arc_quiet146=nil
+            end
+        else
+            mod._smart_melee_arc_observed146=nil
+            mod._smart_melee_arc_quiet146=nil
+        end
         if mod._smart_melee_force_normal_attack
             and mod._smart_melee_force_normal_template ~= nil
             and mod._smart_melee_force_normal_template ~= template_name then
@@ -524,6 +543,11 @@ return function(shared)
                 and ws.action_start_t==tx.native_fixed_start21
                 and ws.action_context_id146==tx.native_context135
         end
+        if template_name=="powermaul_p3_m1" and tx.native_kind146=="toggle_special" then
+            useful_state=useful_state and native_action_running and ws.action
+                and ws.action_start_t==tx.native_fixed_start21 and ws.action_context_id146==tx.native_context135
+                and ws.action.special_active_at_start==tx.pre_active
+        end
         if useful_state and tx.native_seen146 then
             if template_name:find('powermaul',1,true) then
                 mod._shockmaul61=mod._shockmaul61 or {auto_inject=0,native_ack=0,unconfirmed=0}
@@ -532,6 +556,11 @@ return function(shared)
             mod:info("SMARTMELEE SPECIAL ack template=%s behavior=%s action=%s active=%s charges=%s moveset_changed=%s",
                 template_name, tostring(tx.behavior), tostring(tx.special_action or "-"), tostring(active),
                 tostring(charges or "-"), tostring(moveset_count > 0 and moveset ~= tx.pre_moveset))
+            if template_name=="powermaul_p3_m1" and tx.behavior=="deactivation" then
+                mod._smart_melee_arc_cooldown_t=now+CFG.SMART_MELEE_ARC_REACTIVATION_AFTER_OFF
+                mod:info("SMARTMELEE ARC owned-off native_reason=manual_toggle action=%s context=%s charges=%s",
+                    tostring(ws.action_name),tostring(ws.action_context_id146),tostring(charges))
+            end
             -- Preserve an independently observed post-effect transaction.
             -- Its next stages require an actual, fresh native sweep and a
             -- subsequent native transition, not another planned input.

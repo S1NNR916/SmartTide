@@ -3,8 +3,8 @@
   "branch": "smartfamily-143-b18",
   "imported_specification": "B18_CONSOLIDATED_V1",
   "audited_checkpoint": "0412-02",
-  "reconciled_head": "0e8cd64991594c3b97de425d28f904873b20e719",
-  "remote_head": "0e8cd64991594c3b97de425d28f904873b20e719",
+  "reconciled_head": "d1aa3026cf381a1a9e85e6ec4fac4d20ea48738d",
+  "remote_head": "d1aa3026cf381a1a9e85e6ec4fac4d20ea48738d",
   "state": "DEVELOPMENT_CANDIDATE",
   "environment": {
     "luajit": "UNAVAILABLE_REPORTED_BY_USER",
@@ -268,7 +268,7 @@
       "acceptance_pending": "External rejected requests and manual F overlap, both emitters, exact indexed buff and depletion, ranged slot change, stop and lifecycle receipts."
     },
     "M01-POWER": {
-      "state": "PENDING_LATEST_SOURCE_RECONCILIATION",
+      "state": "IN_PROGRESS",
       "source_evidence": [],
       "commit": null,
       "push_verified": false,
@@ -280,6 +280,14 @@
         "items": [
           "RUN-1204-ARC-MAUL"
         ]
+      },
+      "current_checkpoint": {
+        "source": "SmartMeleeSpecialInputTransactions.lua:special_input; SmartMeleeSpecialResourcePolicy.lua:arc_should_deactivate; SmartMeleeNativeChainRouting.lua; SmartMeleeSpecialPostState.lua:special_post_policy",
+        "implemented": "Reject stale activation edges when Arc Maul is already powered. Only the dedicated, live quiet recheck can request automatic off, keyed by native mode start, slot and current owner. Generic routes cannot toggle the mode. Re-arm follows exact native off acknowledgement; sampled unknown transitions remain unknown.",
+        "pending": "Complete the shared projected powered-resource state from catalog and planner through Engine.choose. Retain the five specialized class units and the later committed snapshot and shout contracts."
+      },
+      "runtime_followup_disposition": {
+        "RUN-1204-ARC-MAUL": "Confirmed stale-intent and quiet-window input paths are guarded. The historical reason for inactive/32 remains unknown. Actual qualifying contact and shout settlement remain with MELEE01-SNAPSHOT and MELEE04-SHOUT-PROJECTION."
       }
     },
     "M01-SHIELD": {
@@ -631,8 +639,8 @@
     "MELEE02-PARRY-PERIL": {
       "state": "IMPLEMENTED_AWAITING_EXTERNAL_VALIDATION",
       "source_evidence": [],
-      "commit": null,
-      "push_verified": false,
+      "commit": "d1aa3026cf381a1a9e85e6ec4fac4d20ea48738d",
+      "push_verified": true,
       "acceptance": "NOT_ATTEMPTED",
       "current_checkpoint": {
         "source": "SmartMeleeActionTiming.lua:immediate_peril146/optional_fling_peril146; activation_marginal, special_input and follow_reachable",
@@ -929,11 +937,11 @@
       "members": [
         "MELEE02-PARRY-PERIL"
       ],
-      "commit": null,
-      "push_verified": false
+      "commit": "d1aa3026cf381a1a9e85e6ec4fac4d20ea48738d",
+      "push_verified": true
     },
     "DEV_07": {
-      "state": "PENDING",
+      "state": "IN_PROGRESS",
       "members": [
         "M01-POWER"
       ],
@@ -1385,7 +1393,7 @@
   "current_work": {
     "batch": "DEV_07",
     "unit": "M01-POWER",
-    "next_step": "Reconcile charged-mode economy and Arc Maul persistent mode against current source and linked runtime evidence."
+    "next_step": "Complete the shared projected powered-resource state from catalog and planner through Engine.choose. Retain the five specialized class units and the later committed snapshot and shout contracts."
   },
   "release_approved": false,
   "bootstrap": {

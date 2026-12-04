@@ -973,11 +973,6 @@ return function(shared)
         local edge_action = edge and actions[edge.action_name] or nil
         local special_behavior = (edge.kind == "special" or edge.kind == "special_hold")
             and (edge._sms_special_behavior or mod._sms.special_behavior(edge, edge_action, actions, plan.context)) or nil
-        if special_behavior=="deactivation" and mod._sms.is_arc_maul_template(plan.context)
-            and not mod._sms.arc_should_deactivate(plan.context,now,ws) then
-            mod._smart_melee_plan_cache_key=nil
-            return false
-        end
         if special_behavior=="activation" and plan.context.persistent_mode_after_action18
             and (not ws.slot_component or ws.slot_component.special_active~=false) then
             mod._smart_melee_plan_cache_key=nil
@@ -1054,7 +1049,7 @@ return function(shared)
             and tonumber(status.distance)>mod._sms.aim_distance(aim_action)+.05 then return false end
         if not current then
             if edge.kind == "special" or edge.kind == "special_hold" then
-                return mod._sms.special_input(input_cache, lookup, index, now, edge, ws)
+                return mod._sms.special_input(input_cache, lookup, index, now, edge, ws, plan.context)
             end
             if (edge.kind == "light" or edge.kind == "heavy") and now >= (mod._smart_melee_attack_next_t or 0) then
                 local start_key=edge.start_chain_key or (edge._sms_special_lane and 'start_attack_special' or 'start_attack')
@@ -1293,7 +1288,7 @@ return function(shared)
                 local ready = entry and mod._sms.special_chain_ready(ws, edge, wait)
                 if ready then
                     edge._sms_runtime_wait = wait
-                    return mod._sms.special_input(input_cache, lookup, index, now, edge, ws)
+                    return mod._sms.special_input(input_cache, lookup, index, now, edge, ws, plan.context)
                 end
             end
             return false
@@ -1311,7 +1306,7 @@ return function(shared)
                 local ready = entry and mod._sms.special_chain_ready(ws, edge, wait)
                 if ready then
                     edge._sms_runtime_wait = wait
-                    return mod._sms.special_input(input_cache, lookup, index, now, edge, ws)
+                    return mod._sms.special_input(input_cache, lookup, index, now, edge, ws, plan.context)
                 end
             end
             -- For L/H after a reset, release the one short block pulse. The native action parser
@@ -1338,7 +1333,7 @@ return function(shared)
             local ready = entry and mod._sms.special_chain_ready(ws, edge, wait)
             if ready then
                 edge._sms_runtime_wait = wait
-                return mod._sms.special_input(input_cache, lookup, index, now, edge, ws)
+                return mod._sms.special_input(input_cache, lookup, index, now, edge, ws, plan.context)
             end
             return false
         end

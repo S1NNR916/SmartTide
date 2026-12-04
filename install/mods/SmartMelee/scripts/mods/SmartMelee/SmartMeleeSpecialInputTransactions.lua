@@ -271,7 +271,7 @@ return function(shared)
         return mod._sms.special_native_admission146(ws,probe,lookup)
     end
 
-    function mod._sms.special_input(input_cache, lookup, index, now, edge, ws)
+    function mod._sms.special_input(input_cache, lookup, index, now, edge, ws, plan_context)
         local behavior=edge and edge._sms_special_behavior
         if behavior=='activation' and mod._sms.crusher_special_ready135
             and not mod._sms.crusher_special_ready135(ws) then return false end
@@ -350,6 +350,15 @@ return function(shared)
         if not same_owned_hold and mod._sms.special_pending136 and mod._sms.special_pending136() then return false end
         local actions=ws and ws.template and ws.template.actions
         local action=edge and actions and actions[edge.action_name]
+        if ws and ws.template_name=="powermaul_p3_m1" and action and action.kind=="toggle_special" then
+            local slot=ws.slot_component
+            local wanted=behavior=='deactivation'
+            if not slot or slot.special_active~=wanted
+                or not wanted and behavior~='activation'
+                or wanted and (not plan_context or not mod._sms.arc_should_deactivate(plan_context,now,ws)) then
+                return false
+            end
+        end
         if not same_owned_hold and action and action.charge_template
             and (behavior=='activation' or action.kind=='activate_special') then
             local timing=mod._sms.action_timing
@@ -512,11 +521,7 @@ return function(shared)
             end
             mod._smart_melee_special_next_t = now + CFG.SMART_MELEE_SOLVER_SPECIAL_REARM
             if mode_switch then mod._smart_melee_mode_switch_next_t = now + CFG.SMART_MELEE_SOLVER_MODE_SWITCH_REARM end
-            if edge._sms_special_behavior == "activation" and ws and tostring(ws.template_name or ""):find("powermaul_p3", 1, true) then
-                mod._smart_melee_arc_activated_t = now
-            elseif edge._sms_special_behavior == "deactivation" then
-                mod._smart_melee_arc_cooldown_t = now + CFG.SMART_MELEE_ARC_REACTIVATION_AFTER_OFF
-            elseif edge._sms_special_behavior == "direct" and ws
+            if edge._sms_special_behavior == "direct" and ws
                 and (tostring(ws.template_name or ""):find("powermaul_p1", 1, true)
                     or tostring(ws.template_name or ""):find("powermaul_p2", 1, true)) then
                 mod._smart_melee_shock_next_t = now + CFG.SMART_MELEE_SHOCK_SPECIAL_REARM

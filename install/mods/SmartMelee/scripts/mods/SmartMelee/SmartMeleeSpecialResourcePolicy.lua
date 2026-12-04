@@ -269,30 +269,49 @@ return function(shared)
     end
 
     -- NEXT19: the Arc Maul is a persistent, multi-target combat mode.
-    -- Its native source consumes one batch per POWERED SWEEP and regenerates only
+    -- Its native source consumes one batch per qualifying powered sweep and regenerates only
     -- while inactive. An isolated target dropping out of reach is never enough
     -- reason to toggle off and then spend another 1.3s activating it again.
     local ArcModeNext19=mod:io_dofile("SmartMelee/scripts/mods/SmartMelee/SmartMeleeArcModeEconomyNext19")
     mod._sms.arc_mode_next19=ArcModeNext19
     function mod._sms.arc_should_deactivate(ctx,at,ws)
         if not mod._sms.is_arc_maul_template(ctx) or ctx.runtime_special_active ~= true then
-            mod._smart_melee_arc_clear_since_t = nil
+            mod._smart_melee_arc_quiet146=nil
             return false, "inactive"
         end
-        if ws then
-            if ws.template~=ctx.weapon_template then return false,"changed-template" end
-            local live=mod._sms.runtime_special_state(ws)
-            if not ws.slot_component or ws.slot_component.special_active~=true then return false,"inactive" end
-            if not live.charges or live.charges~=live.charges or math.abs(live.charges)==math.huge then
-                return false,"unknown-live-charge"
-            end
-            ctx=setmetatable({special_charges=live.charges},{__index=ctx})
+        local pctx = _local_player_ctx_raw and _local_player_ctx_raw() or nil
+        local player = pctx and pctx.unit
+        ws=ws or (pctx and _weapon_state(pctx))
+        local slot=ws and ws.slot_component
+        if not player or not ws or ws.template~=ctx.weapon_template or not slot or slot.special_active~=true then
+            mod._smart_melee_arc_quiet146=nil
+            return false,"arc-mode-owner-unavailable"
+        end
+        if ws.action_name~="none" or mod._physical_lmb_held==true or mod._physical_rmb_held==true
+            or mod._auto_block_required or mod._dodge_request then
+            mod._smart_melee_arc_quiet146=nil
+            return false,"native-combat-or-manual-input"
+        end
+        local mode_start=tonumber(slot.special_active_start_t)
+        local charges=slot.num_special_charges
+        local timing=mod._sms.action_timing
+        local active_age=timing and timing.fixed_since21(ws,mode_start,nil,ws.clock_generation)
+        if not mode_start or not active_age or type(charges)~='number'
+            or charges~=charges or charges<0 or charges==math.huge then
+            mod._smart_melee_arc_quiet146=nil
+            return false,"native-mode-start-unavailable"
+        end
+        local scope=mod._smart_melee_arc_quiet146
+        if not scope or scope.unit~=player or scope.template~=ws.template or scope.slot~=ws.slot
+            or scope.start~=mode_start or scope.clock~=ws.clock_generation
+            or scope.simulation~=ws.action_simulation_generation or scope.epoch~=(mod._intent_epoch or 0) then
+            scope={unit=player,template=ws.template,slot=ws.slot,start=mode_start,
+                clock=ws.clock_generation,simulation=ws.action_simulation_generation,epoch=mod._intent_epoch or 0}
+            mod._smart_melee_arc_quiet146=scope
         end
         local now = at or tonumber(ctx.now) or _now()
         local core = get_mod and get_mod("SmartCombatCore") or nil
         local cache = core and core._threat_cache or nil
-        local pctx = _local_player_ctx_raw and _local_player_ctx_raw() or nil
-        local player = pctx and pctx.unit or nil
         -- Core._scan writes last_seen_t and _last_scan_t in MAIN time.
         -- NEXT19's gameplay read silently discarded fresh records after an
         -- epoch offset. Keep sensor freshness in the producer's actual domain.
@@ -304,16 +323,17 @@ return function(shared)
             or now - last_scan > 1.0 then
             sensor_now = nil
         end
+        local live=setmetatable({special_charges=charges,
+            runtime_special_active_age21=active_age},{__index=ctx})
         local should, reason, quiet_since, detail = ArcModeNext19.should_deactivate(
-            ctx, now, cache, player, mod._smart_melee_arc_clear_since_t,
-            mod._smart_melee_arc_activated_t, sensor_now)
-        mod._smart_melee_arc_clear_since_t=quiet_since
+            live, now, cache, player, scope.since,nil,sensor_now)
+        scope.since=quiet_since
         if should then
-            local key=tostring(ctx.template_name).."|"..tostring(ctx.special_charges)
+            local key=tostring(ctx.template_name).."|"..tostring(live.special_charges)
             if mod._smart_melee_arc_off_next19_log ~= key then
                 mod._smart_melee_arc_off_next19_log=key
                 mod:info("SMARTMELEE ARC_NEXT19 OFF_ALLOWED template=%s charge=%s quiet=%.2f threshold=%.2f powered_swings=%s source=NATIVE_1.13.4_LIVE_UNVERIFIED",
-                    tostring(ctx.template_name),tostring(ctx.special_charges),
+                    tostring(ctx.template_name),tostring(live.special_charges),
                     tonumber(detail and detail.quiet_for) or 0,
                     tonumber(detail and detail.needed) or 0,
                     tostring(detail and detail.swings))

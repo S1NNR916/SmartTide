@@ -33,6 +33,9 @@ return function(shared)
     local function native_parser_step146(template,actions,from,key,link,lookup)
         if type(link)~='table' or type(link.action_name)~='string'
             or type(actions[link.action_name])~='table' then return nil end
+        if template.name=='powermaul_p3_m1' and actions[link.action_name].kind=='toggle_special' then
+            return nil
+        end
         local definition=template.action_inputs and template.action_inputs[key]
         local seq=type(definition)=='table' and definition.input_sequence or nil
         local observed_settings21
