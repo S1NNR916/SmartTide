@@ -235,7 +235,7 @@ function M.finish_chain_wait137(ws,entry,ctx,key,expected,finish,observed,fixed_
     -- a chain which will only become legal after the current action ends.
     local ending=finite(ws.action.end_t)
     if ws.action.is_infinite_duration~=true and (not ending or fixed+wait>=ending) then return nil end
-    local valid=M.native_admission146(ws,ctx,key,expected,fixed+wait,raw)
+    local valid=M.native_admission146(ws,ctx,key,expected,fixed+wait,raw,true)
     if valid~=true then return nil end
     return wait
 end
@@ -392,26 +392,46 @@ local function native_context146(player_ctx,ws)
     end
     return ext,handler,params
 end
--- Read the existing native sweep component in the current ActionHandler lane.
--- No additional observer, no mutation and no reuse across native generations.
+local function sweep_sample143(ws,unit,ext,lane)
+    local running=lane and lane.running_action
+    if type(running)~='table' or not lane.component
+        or rawget(running,'_player_unit')~=unit or rawget(running,'_weapon_extension')~=ext
+        or rawget(running,'_weapon_template')~=ws.template then return end
+    local good,state,sticky=pcall(function()
+        local ude=ScriptUnit.has_extension(unit,'unit_data_system')
+        -- Native read and write proxies share the data but are different objects.
+        local component=lane.component
+        if not ude or ude~=ext._unit_data_extension or ws.action~=ude:read_component('weapon_action')
+            or component~=ude:write_component('weapon_action')
+            or rawget(running,'_weapon_action_component')~=component
+            or component.slot_name~=ws.slot or component.current_action_name~=ws.action_name
+            or component.start_t~=ws.action_start_t or component.action_context_id~=ws.action_context_id146
+            or not ws.template.actions or rawget(running,'_action_settings')~=ws.template.actions[ws.action_name] then return end
+        local sweep=rawget(running,'_action_sweep_component')
+        if not sweep or sweep~=ude:write_component('action_sweep') then return end
+        return sweep.sweep_state,sweep.is_sticky
+    end)
+    if not good or state==nil then return end
+    local ok,allowed=pcall(running.allow_chain_actions,running)
+    if ok and type(allowed)=='boolean' then return state,sticky,allowed end
+    return state,sticky
+end
+
+-- This callback-local sample never retains native components or actions.
 function M.sweep_state143(ws,player_ctx)
-    if not ws or not ws.action or not ws.template or not player_ctx or not player_ctx.unit then return nil end
+    if not ws or not ws.action or not ws.template or not player_ctx or not player_ctx.unit then return end
     local ok,ext=pcall(ScriptUnit.has_extension,player_ctx.unit,'weapon_system')
-    if not ok or type(ext)~='table' then return nil end
+    if not ok or type(ext)~='table' then return end
     local handler=rawget(ext,'_action_handler')
     local registered=type(handler)=='table' and rawget(handler,'_registered_components')
-    local lane=registered and registered.weapon_action
-    local running=lane and lane.running_action
-    if type(running)~='table' or not lane.component then return nil end
-    local good,state=pcall(function()
-        local component=lane.component
-        if component~=ws.action or component.current_action_name~=ws.action_name
-            or component.start_t~=ws.action_start_t or component.action_context_id~=ws.action_context_id146
-            or rawget(running,'_weapon_template')~=ws.template then return nil end
-        local sweep=rawget(running,'_action_sweep_component')
-        return sweep and sweep.sweep_state
-    end)
-    return good and state or nil
+    return sweep_sample143(ws,player_ctx.unit,ext,registered and registered.weapon_action)
+end
+
+function M.offensive_departure143(ws,ctx,action,entry,elapsed,used_input,fixed_step)
+    if type(action)~='table' or action.kind~='sweep' then return true end
+    local state,_,allow_chain=M.sweep_state143(ws,ctx)
+    return (not ws.action or allow_chain==true)
+        and M.departure_ready(action,entry,elapsed,ws.time_scale,used_input,fixed_step,state)
 end
 -- Resolve exactly the root windup that the live ActionHandler would accept.
 -- This is an observation-only snapshot: no simulated input, action start or cache.
@@ -497,22 +517,32 @@ function M.native_root_edges146(actions,root,ws,player_ctx,fixed_t,edges_fn)
     end
     return filtered
 end
-function M.native_admission146(ws,player_ctx,key,expected,fixed_t,parser_raw)
+function M.native_admission146(ws,player_ctx,key,expected,fixed_t,parser_raw,forecast)
     local ext,handler,params=native_context146(player_ctx,ws)
     if not ext or type(ext.action_input_is_currently_valid)~='function' then
         return nil,'native-validator-unavailable'
     end
     local t=finite(fixed_t)
     if not t then return false,'native-clock-unavailable' end
+    local registered=type(handler)=='table' and rawget(handler,'_registered_components')
+    local lane=registered and registered.weapon_action
+    local running=lane and lane.running_action
+    local actions=ws.template and ws.template.actions
+    local current=actions and actions[ws.action_name]
+    local destination=actions and actions[expected]
+    if not forecast and ws.action and ws.melee and current and current.kind=='sweep'
+        and expected and key~='wield' and key~='block' and key~='dodge'
+        and (not destination or destination.kind~='block') then
+        local _,sticky,allow_chain=sweep_sample143(ws,player_ctx.unit,ext,lane)
+        if allow_chain==false then return false,sticky and 'native-sweep-sticky' or 'native-sweep-chain-locked' end
+        if allow_chain~=true then return nil,'native-sweep-chain-unobservable' end
+    end
     local used=parser_raw or M.parser_raw(ws.template,key,player_ctx)
     local ok,allowed=pcall(ext.action_input_is_currently_valid,ext,'weapon_action',key,used,t)
     if not ok or type(allowed)~='boolean' then return false,'native-validation-error' end
     if not allowed then return false,'native-input-rejected' end
     -- An input can select the FIRST valid alternative, not the planner's arbitrary
     -- preferred member. Verify selected identity when native internals are available.
-    local registered=type(handler)=='table' and rawget(handler,'_registered_components')
-    local lane=registered and registered.weapon_action
-    local running=lane and lane.running_action
     if expected and not running then
         if not lane or not params or type(handler._valid_action_from_action_input)~='function' then
             return nil,'native-base-unobservable'

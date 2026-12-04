@@ -777,9 +777,8 @@ return function(shared)
         local timing=mod._sms.action_timing
         local action=ws.template.actions[tx.goal]
         local elapsed=timing and timing.native_elapsed21 and timing.native_elapsed21(ws,now)
-        if not action or action.kind~='sweep' or not elapsed or not timing.departure_ready
-            or not timing.departure_ready(action,nil,elapsed,ws.time_scale,nil,_fixed_step(),
-                timing.sweep_state143 and timing.sweep_state143(ws,ctx)) then return false end
+        if not action or action.kind~='sweep' or not elapsed or not timing.offensive_departure143
+            or not timing.offensive_departure143(ws,ctx,action,nil,elapsed,nil,_fixed_step()) then return false end
         local probe=mod._sms.legal_root_probe_next22 and mod._sms.legal_root_probe_next22(ws,ctx,now)
         local fixed=timing.fixed_time(ws,now)
         local distance=tonumber(status.distance)
@@ -1024,15 +1023,17 @@ return function(shared)
             trace_native_chain146('INPUT_REQUESTED',tx,ws,now,step,
                 'parser-backed request; cache write not yet attempted')
         end
-        local live_admission=timing and timing.native_admission146
-            and timing.native_admission146(ws,_local_player_ctx_raw(),
+        local live_admission,admission_reason
+        if timing.native_admission146 then
+            live_admission,admission_reason=timing.native_admission146(ws,_local_player_ctx_raw(),
                 step.key,step.to,fixed_t,step.raw)
+        end
         if live_admission~=true then -- NEXT5: no writer without positive ActionHandler admission
             tx.native_denied=(tx.native_denied or 0)+1
             if tx.next4_last_denied_step~=tx.step then
                 tx.next4_last_denied_step=tx.step
                 trace_native_chain146('INPUT_REJECTED',tx,ws,now,step,
-                    'ActionHandler false or native validation unavailable')
+                    admission_reason or 'ActionHandler false or native validation unavailable')
             end
             return false
         end

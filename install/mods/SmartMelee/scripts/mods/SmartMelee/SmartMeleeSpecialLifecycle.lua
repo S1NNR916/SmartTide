@@ -85,13 +85,26 @@ return function(shared)
             lifecycle_stat146('direct_owner_cancel')
             return
         end
-        if now>=tx.expires_at then
+        local same_action=ws.action_name==tx.action_name
+            and ws.action_start_t==tx.native_action_start
+            and ws.action_context_id146==tx.native_context146
+        local timing=mod._sms.action_timing
+        if same_action and ws.action and timing and timing.sweep_state143 then
+            local state,_,allow_chain=timing.sweep_state143(ws,_local_player_ctx_raw())
+            if state=='after_damage_window' and not tx.window_seen_at then
+                tx.window_seen_at=now
+                lifecycle_stat146('direct_damage_window_observed')
+            end
+            if allow_chain~=true then
+                tx.awaiting_native_chain146=true
+                return true
+            end
+        end
+        if now>=tx.expires_at and (same_action or not tx.awaiting_native_chain146) then
             mod._smart_melee_direct_recovery146=nil
             lifecycle_stat146('direct_recovery_timeout')
             return
         end
-        local same_action=ws.action_name==tx.action_name
-            and ws.action_start_t==tx.native_action_start
         if not tx.window_seen_at then
             -- Shock/Power Maul direct specials have their own native-start
             -- watcher. Keep observing until the actual source damage window;
@@ -103,7 +116,6 @@ return function(shared)
             end
             local scale=lifecycle_finite146(ws.time_scale) or 1
             if scale<=0 then scale=1 end
-            local timing=mod._sms.action_timing
             local elapsed=timing and timing.native_elapsed21 and timing.native_elapsed21(ws,now)
             if elapsed==nil and ws.action==nil and tx.native_start_at then elapsed=now-tx.native_start_at end
             if elapsed and tx.native_window_end

@@ -262,7 +262,7 @@ return function(shared)
             mod._smart_melee_direct_recovery146={
                 template_name=ws.template_name,slot=ws.slot,
                 epoch=mod._intent_epoch or 0,action_name=tx.action_name,
-                native_action_start=ws.action_start_t,window_seen_at=now,
+                native_action_start=ws.action_start_t,native_context146=ws.action_context_id146,window_seen_at=now,
                 expires_at=now+2.2,
             }
         else
@@ -315,6 +315,7 @@ return function(shared)
                 mod._smart_melee_direct_recovery146={
                     template_name=tn,slot=tx.slot146,epoch=mod._intent_epoch or 0,
                     action_name=tx.action_name,native_action_start=ws.action_start_t,
+                    native_context146=ws.action_context_id146,
                     native_start_at=now,native_window_end=native_window,
                     expires_at=now+2.2,
                 }

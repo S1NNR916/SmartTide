@@ -810,14 +810,21 @@ return function(shared)
         local recovering=mod._smart_melee_direct_recovery146
         if recovering and ws.action_name==recovering.action_name
             and ws.action_start_t==recovering.native_action_start
+            and ws.action_context_id146==recovering.native_context146
             and recovering.template_name==ws.template_name
-            and recovering.epoch==(mod._intent_epoch or 0)
-            and (not recovering.window_seen_at or not current or not timing or not timing.departure_ready
+            and recovering.epoch==(mod._intent_epoch or 0) then
+            local sweep_state,allow_chain
+            if ws.action and timing and timing.sweep_state143 then
+                local state,_,allowed=timing.sweep_state143(ws,ctx)
+                sweep_state,allow_chain=state,allowed
+                if current and current.kind=='sweep' and allow_chain~=true then return false end
+            end
+            if not recovering.window_seen_at or not current or not timing or not timing.departure_ready
                 or not timing.departure_ready(current,nil,
-                    timing.real_elapsed(ws,_sd_weapon_action_elapsed(ws,now)),ws.time_scale,nil,_fixed_step(),
-                    timing.sweep_state143 and timing.sweep_state143(ws,ctx))) then
-            _smart_melee_suppress_lmb(input_cache, lookup, index)
-            return false
+                    timing.real_elapsed(ws,_sd_weapon_action_elapsed(ws,now)),ws.time_scale,nil,_fixed_step(),sweep_state) then
+                _smart_melee_suppress_lmb(input_cache, lookup, index)
+                return false
+            end
         end
         -- Optional route/reset/special inputs share the same damage-window
         -- boundary as normal L/H. Their native early links may be legal even
@@ -826,10 +833,9 @@ return function(shared)
         local optional=plan and plan.chain_route146 or departure
             and departure.kind~='light' and departure.kind~='heavy'
             and departure.kind~='push_follow_up'
-        if optional and current and current.kind=='sweep' and timing and timing.departure_ready
-            and not timing.departure_ready(current,nil,
-                timing.real_elapsed(ws,_sd_weapon_action_elapsed(ws,now)),ws.time_scale,nil,_fixed_step(),
-                timing.sweep_state143 and timing.sweep_state143(ws,ctx)) then
+        if optional and current and current.kind=='sweep' and timing and timing.offensive_departure143
+            and not timing.offensive_departure143(ws,ctx,current,nil,
+                timing.real_elapsed(ws,_sd_weapon_action_elapsed(ws,now)),nil,_fixed_step()) then
             return false
         end
         -- New tactical chain goal must be proven in the CURRENT source root,
@@ -954,13 +960,12 @@ return function(shared)
             edge=plan.first
             locked=mod._smart_melee_charge_lock
         end
-        if current and timing and timing.departure_ready
+        if current and timing and timing.offensive_departure143
             and (edge.kind=='light' or edge.kind=='heavy' or edge.kind=='push_follow_up')
-            and not timing.departure_ready(current,edge.start_entry or edge.entry,
+            and not timing.offensive_departure143(ws,ctx,current,edge.start_entry or edge.entry,
                 timing.real_elapsed and timing.real_elapsed(ws,_sd_weapon_action_elapsed(ws,now))
-                    or _sd_weapon_action_elapsed(ws,now),ws.time_scale,
-                timing.parser_raw(ws.template,edge.start_chain_key or edge.chain_key or edge.kind),_fixed_step(),
-                timing.sweep_state143 and timing.sweep_state143(ws,ctx)) then
+                    or _sd_weapon_action_elapsed(ws,now),
+                timing.parser_raw(ws.template,edge.start_chain_key or edge.chain_key or edge.kind),_fixed_step()) then
             return true -- wait without issuing an early offensive chain input
         end
         local actions = ws.template and ws.template.actions or {}

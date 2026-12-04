@@ -3,8 +3,8 @@
   "branch": "smartfamily-143-b18",
   "imported_specification": "B18_CONSOLIDATED_V1",
   "audited_checkpoint": "0412-02",
-  "reconciled_head": "8113706112486e8b3654bb5bc0181c8b2a293212",
-  "remote_head": "8113706112486e8b3654bb5bc0181c8b2a293212",
+  "reconciled_head": "119c8bd5cf02b697bae3912967997b0ddba401c6",
+  "remote_head": "119c8bd5cf02b697bae3912967997b0ddba401c6",
   "state": "DEVELOPMENT_CANDIDATE",
   "environment": {
     "luajit": "UNAVAILABLE_REPORTED_BY_USER",
@@ -258,8 +258,8 @@
     "F04-DOCTRINE": {
       "state": "IMPLEMENTED_AWAITING_EXTERNAL_VALIDATION",
       "source_evidence": [],
-      "commit": null,
-      "push_verified": false,
+      "commit": "119c8bd5cf02b697bae3912967997b0ddba401c6",
+      "push_verified": true,
       "acceptance": "NOT_ATTEMPTED",
       "current_checkpoint": {
         "source": "SmartPetDoctrineAndCommands.lua:doctrine_scope/_auto_doctrine_prepare_input/_auto_doctrine_refresh and Precision Stance native callbacks; Core parser and Pet fallback actual emitters",
@@ -561,7 +561,7 @@
       "acceptance": "NOT_ATTEMPTED"
     },
     "MELEE01-STICKY-ADMISSION": {
-      "state": "PENDING_LATEST_SOURCE_RECONCILIATION",
+      "state": "IMPLEMENTED_AWAITING_EXTERNAL_VALIDATION",
       "source_evidence": [],
       "commit": null,
       "push_verified": false,
@@ -573,7 +573,15 @@
         "items": [
           "RUN-1204-MELEE-ATTRIBUTION"
         ]
-      }
+      },
+      "current_checkpoint": {
+        "source": "SmartMeleeActionTiming.lua:sweep_sample143/offensive_departure143/native_admission146; SmartMeleeAttackExecutor.lua; SmartMeleeNativeChainRouting.lua; SmartMeleeSpecialLifecycle.lua",
+        "implemented": "Read matched native sweep phase, stickiness and chain permission through the registered read/write components. Defer optional normal, route and special offense until the current action allows it. Preserve forced/native and manual paths, and observe direct shock recovery through native action or sticky retirement."
+      },
+      "runtime_followup_disposition": {
+        "RUN-1204-MELEE-ATTRIBUTION": "Sticky admission and exact recovery preserve the live action generation. Missing exact contact receipts remain with MELEE01-CONTACT-FORECAST and MELEE01-SNAPSHOT. No damage attribution guard was relaxed."
+      },
+      "acceptance_pending": "External per-mark sticky phases, native retirement, handoff, current-frame versus forecast, and exact generation witnesses."
     },
     "MELEE01-CONTACT-FORECAST": {
       "state": "PENDING_LATEST_SOURCE_RECONCILIATION",
@@ -891,11 +899,11 @@
       "members": [
         "F04-DOCTRINE"
       ],
-      "commit": null,
-      "push_verified": false
+      "commit": "119c8bd5cf02b697bae3912967997b0ddba401c6",
+      "push_verified": true
     },
     "DEV_05": {
-      "state": "PENDING",
+      "state": "IMPLEMENTED_AWAITING_EXTERNAL_VALIDATION",
       "members": [
         "MELEE01-STICKY-ADMISSION"
       ],
@@ -1361,9 +1369,9 @@
     "DEFERRED_BY_USER"
   ],
   "current_work": {
-    "batch": "DEV_05",
-    "unit": "MELEE01-STICKY-ADMISSION",
-    "next_step": "Reconcile ordered melee candidate admission and sticky identity against the original and linked runtime contracts."
+    "batch": "DEV_06",
+    "unit": "MELEE02-PARRY-PERIL",
+    "next_step": "Reconcile empirical crusher parry safety, native guard receipts, peril and emergency fallback against the unit contract."
   },
   "release_approved": false,
   "bootstrap": {
