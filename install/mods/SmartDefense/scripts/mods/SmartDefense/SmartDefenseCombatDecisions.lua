@@ -1,5 +1,34 @@
 -- Generated physical feature source; original execution order is in SmartCombatCore.
 local parts = {}
+local function attack_generation139(rec,sp)
+    return rec.action_start_t or rec.started_t or (sp and sp.start_time)
+end
+local function reservation_identity139(rec)
+    if not rec then return nil end
+    local sp=type(rec.scratchpad)=='table' and rec.scratchpad or nil
+    return {unit=rec.unit,action=rec.action,generation=attack_generation139(rec,sp),
+        episode=rec._v47_attack_episode,event=sp and sp.attack_event,index=sp and sp.attack_index}
+end
+local function field_changed139(old,current)
+    return old~=nil and current~=nil and old~=current
+end
+local function reservation_changed139(old,rec)
+    if not old or not rec then return false end
+    local sp=type(rec.scratchpad)=='table' and rec.scratchpad or nil
+    -- Moving impact estimates are not new native attacks.
+    return old.unit~=rec.unit or field_changed139(old.action,rec.action)
+        or field_changed139(old.generation,attack_generation139(rec,sp))
+        or field_changed139(old.episode,rec._v47_attack_episode)
+        or field_changed139(old.event,sp and sp.attack_event)
+        or field_changed139(old.index,sp and sp.attack_index)
+end
+local function same_attack141(old,rec)
+    if not old or not rec or reservation_changed139(old,rec) then return false end
+    local sp=type(rec.scratchpad)=='table' and rec.scratchpad or nil
+    return (old.generation~=nil and old.generation==attack_generation139(rec,sp))
+        or (old.episode~=nil and old.episode==rec._v47_attack_episode)
+end
+
 -- Original SmartMain pieces 76,77,78,79,80,81,82,83,84,85,86,87,88,89,90,91,92,93,94,95,96,97,98,99,100,101,102,103,104,105,106,107,108,109,110,111,112,113,114,115,116,117,118
 parts[2] = function(shared)
     local _ENV = shared
@@ -2514,7 +2543,13 @@ parts[6] = function(shared)
     end
 
     function mod._sd_dodge_request_current18(ctx)
-        return dodge_receipt_current18(ctx)~=nil
+        local receipt=dodge_receipt_current18(ctx)
+        if not receipt then return false end
+        local attack=receipt.threat
+        if attack and HEALTH_ALIVE[attack.unit]==false then return false end
+        local rec=attack and mod._threat_cache and mod._threat_cache[attack.unit]
+        return not rec or (rec.alive~=false and rec.committed~=false and rec.intersects~=false
+            and not reservation_changed139(attack,rec))
     end
 
     function mod._sd_note_dodge_input18(ctx)
@@ -2616,17 +2651,12 @@ parts[6] = function(shared)
         if mod._dodge_request then
             local pending_age = now - (mod._dodge_request_t or 0)
             local pending_ttl = mod._dodge_request_hard and CFG.DODGE_HARD_REQUEST_TTL or CFG.DODGE_REQUEST_TTL
-            if dodge_receipt_current18(ctx) and pending_age >= 0 and pending_age <= pending_ttl
+            if mod._sd_dodge_request_current18(ctx) and pending_age >= 0 and pending_age <= pending_ttl
                 and (not mod._dodge_impact_deadline14615 or now<mod._dodge_impact_deadline14615) then
                 -- A pending pulse belongs to one native threat. An unrelated threat must
                 -- not claim that pulse as its own requested/confirmed dodge. Keep the
                 -- original transaction intact: the fixed-frame parser will close it.
-                local request_generation=mod._dodge_request_native_start146
-                local candidate_generation=tonumber(rec.action_start_t or rec.started_t)
-                if rec.unit ~= mod._dodge_request_unit
-                    or tostring(rec.action or "") ~= tostring(mod._dodge_request_action or "")
-                    or (request_generation~=nil and candidate_generation~=nil
-                        and candidate_generation>request_generation+0.000001) then
+                if not same_attack141(mod._sd_dodge_receipt18.threat,rec) then
                     mod._sd_bump("dodge_pending_different_threat146")
                     return mod._sd_dodge_no_request26(rec,'pending_other','pending-different-threat146',now,true)
                 end
@@ -2958,13 +2988,14 @@ parts[6] = function(shared)
         mod._dodge_request = true
         mod._dodge_request_t = now
         local clock=mod.smart_time
-        mod._sd_dodge_receipt18={unit=ctx.unit,at=now,epoch=mod._intent_epoch or 0,
+        local attack=reservation_identity139(rec)
+        mod._sd_dodge_receipt18={unit=ctx.unit,at=now,epoch=mod._intent_epoch or 0,threat=attack,
             generation=clock and clock:generation(),simulation=clock and clock:simulation_generation()}
         mod._dodge_impact_deadline14615 = now + remaining_tti
         mod._dodge_manual_axes14615 = not planned_axes and manual_axes or nil
         -- Generation is local to the observed enemy action. An equal name on
         -- the same unit does not merge two independently started attacks.
-        local attack_generation=tonumber(rec.action_start_t or rec.started_t)
+        local attack_generation=tonumber(attack.generation)
         mod._dodge_request_native_start146=attack_generation and
             attack_generation==attack_generation and attack_generation or nil
         mod._dodge_request_hard = hard
@@ -3506,36 +3537,6 @@ parts[14] = function(shared)
         mod._pending_block_owner18=nil
         mod._pending_block_until = 0
         preserve_unowned_veto134();mod._v47_pending_veto134=0;sync_veto134()
-    end
-
-    local function attack_generation139(rec,sp)
-        return rec.action_start_t or rec.started_t or (sp and sp.start_time)
-    end
-    local function reservation_identity139(rec)
-        if not rec then return nil end
-        local sp=type(rec.scratchpad)=='table' and rec.scratchpad or nil
-        return {unit=rec.unit,action=rec.action,generation=attack_generation139(rec,sp),
-            episode=rec._v47_attack_episode,event=sp and sp.attack_event,index=sp and sp.attack_index}
-    end
-    local function field_changed139(old,current)
-        return old~=nil and current~=nil and old~=current
-    end
-    local function reservation_changed139(old,rec)
-        if not old or not rec then return false end
-        local sp=type(rec.scratchpad)=='table' and rec.scratchpad or nil
-        -- Predicted impact is intentionally excluded. Native attack_timing
-        -- can move while start_time and the attack event/index stay the same.
-        return old.unit~=rec.unit or field_changed139(old.action,rec.action)
-            or field_changed139(old.generation,attack_generation139(rec,sp))
-            or field_changed139(old.episode,rec._v47_attack_episode)
-            or field_changed139(old.event,sp and sp.attack_event)
-            or field_changed139(old.index,sp and sp.attack_index)
-    end
-    local function same_attack141(old,rec)
-        if not old or not rec or reservation_changed139(old,rec) then return false end
-        local sp=type(rec.scratchpad)=='table' and rec.scratchpad or nil
-        return (old.generation~=nil and old.generation==attack_generation139(rec,sp))
-            or (old.episode~=nil and old.episode==rec._v47_attack_episode)
     end
 
     function _ranged_push_attack_matches25(request,rec)
