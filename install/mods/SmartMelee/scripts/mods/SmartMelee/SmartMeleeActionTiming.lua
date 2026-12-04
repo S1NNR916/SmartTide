@@ -438,7 +438,7 @@ end
 -- weapon action's resolved charge template. The game still owns the debit.
 function M.immediate_peril146(ws,ctx,action,charge_level)
     if not action or not ws or not ws.template then return nil,'peril-action-unknown' end
-    local template_name=action.charge_template or ws.template.charge_template or ws.template.special_charge_template
+    local template_name=action.charge_template
     if not template_name or template_name=='none' then return true,'no-warp-charge' end
     local unit=ctx and ctx.unit
     if not unit then return nil,'peril-owner-unknown' end
@@ -479,6 +479,20 @@ function M.immediate_peril146(ws,ctx,action,charge_level)
     end)
     if not ok then return nil,'peril-read-unavailable' end
     return safe,reason
+end
+
+function M.optional_fling_peril146(ws,ctx,action)
+    if not action or action.kind~='target_finder' then return true end
+    local automatic=action.conditional_state_to_action_input
+    local on_end=automatic and automatic.action_end
+    if not on_end or on_end.input_name~='fling_target' then return true end
+    local link=action.allowed_chain_actions and action.allowed_chain_actions.fling_target
+    local actions=ws.template and ws.template.actions
+    local fling=link and actions and actions[link.action_name]
+    if not fling or fling.kind~='damage_target' or fling.charge_template~='forcesword_p1_m1_fling' then
+        return nil,'peril-fling-route-unknown'
+    end
+    return M.immediate_peril146(ws,ctx,fling,1)
 end
 -- Resolve exactly the root windup that the live ActionHandler would accept.
 -- This is an observation-only snapshot: no simulated input, action start or cache.
@@ -577,6 +591,10 @@ function M.native_admission146(ws,player_ctx,key,expected,fixed_t,parser_raw,for
     local actions=ws.template and ws.template.actions
     local current=actions and actions[ws.action_name]
     local destination=actions and actions[expected]
+    if not forecast and ws.melee and destination and destination.kind=='target_finder' then
+        local safe,reason=M.optional_fling_peril146(ws,player_ctx,destination)
+        if safe~=true then return safe,reason end
+    end
     if not forecast and ws.action and ws.melee and current and current.kind=='sweep'
         and expected and key~='wield' and key~='block' and key~='dodge'
         and (not destination or destination.kind~='block') then

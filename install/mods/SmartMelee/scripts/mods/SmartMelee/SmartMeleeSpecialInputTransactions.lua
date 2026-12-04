@@ -348,6 +348,20 @@ return function(shared)
             and mod._smart_melee_special_hold_action==edge.action_name
             and mod._sms.owns_special_hold146(ws)
         if not same_owned_hold and mod._sms.special_pending136 and mod._sms.special_pending136() then return false end
+        local actions=ws and ws.template and ws.template.actions
+        local action=edge and actions and actions[edge.action_name]
+        if not same_owned_hold and action and action.charge_template
+            and (behavior=='activation' or action.kind=='activate_special') then
+            local timing=mod._sms.action_timing
+            local safe,reason
+            if timing and timing.immediate_peril146 then
+                safe,reason=timing.immediate_peril146(ws,_local_player_ctx_raw(),action,1)
+            end
+            if safe~=true then
+                mod._smart_melee_special_admission146=reason or 'peril-owner-unknown'
+                return false
+            end
+        end
         -- Apply the new strict action-graph gate to DIRECT sweeps and held
         -- specials. Activation/toggle families retain their existing separate
         -- native slot/ACK arbitration: changing those here would block legal

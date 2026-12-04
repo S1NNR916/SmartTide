@@ -195,6 +195,21 @@ return function(shared)
         local cache_key = tostring(current_action)..'\0'..tostring(activated_action)
         if cache and cache[cache_key] then return cache[cache_key] end
 
+        local activation=actions and actions[activated_action]
+        if activation and activation.charge_template then
+            local owner=_local_player_ctx_raw()
+            local ws=owner and _weapon_state(owner)
+            local timing=mod._sms.action_timing
+            local safe,reason
+            if timing and timing.immediate_peril146 and ws and ws.template and ws.template.actions==actions then
+                safe,reason=timing.immediate_peril146(ws,owner,activation,1)
+            end
+            if safe~=true then
+                local refused={useful=false,score=0,reason=reason or 'peril-owner-unknown'}
+                if cache then cache[cache_key]=refused end
+                return refused
+            end
+        end
         -- FGS wave value is native activation value, not powered swing damage.
         -- Avoid evaluating the normal frontier and exact breakpoints for an
         -- already-certified wave. Keep the powered frontier to preserve the

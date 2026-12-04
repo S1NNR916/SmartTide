@@ -3,8 +3,8 @@
   "branch": "smartfamily-143-b18",
   "imported_specification": "B18_CONSOLIDATED_V1",
   "audited_checkpoint": "0412-02",
-  "reconciled_head": "b8da82f58173b10b411fd34ca60045fc2d9362ab",
-  "remote_head": "b8da82f58173b10b411fd34ca60045fc2d9362ab",
+  "reconciled_head": "0e8cd64991594c3b97de425d28f904873b20e719",
+  "remote_head": "0e8cd64991594c3b97de425d28f904873b20e719",
   "state": "DEVELOPMENT_CANDIDATE",
   "environment": {
     "luajit": "UNAVAILABLE_REPORTED_BY_USER",
@@ -629,16 +629,25 @@
       "acceptance": "NOT_ATTEMPTED"
     },
     "MELEE02-PARRY-PERIL": {
-      "state": "IN_PROGRESS",
+      "state": "IMPLEMENTED_AWAITING_EXTERNAL_VALIDATION",
       "source_evidence": [],
       "commit": null,
       "push_verified": false,
       "acceptance": "NOT_ATTEMPTED",
       "current_checkpoint": {
-        "source": "SmartMeleeActionTiming.lua:immediate_peril146; SmartDefenseCombatDecisions.lua:_parry_peril_alternative146; parse_input140",
-        "implemented": "Read live resolved Psyker parry cost and native immediate Peril rule at planning and write. Prefer exact lawful guard or dodge when Peril risk is known or unknown, retain an explicit emergency choice if no alternative is admitted, and bind the parser write to the exact threat and native source.",
-        "pending": "Apply the same native immediate-cost decision to optional paid special activation and the exact Force Sword finder leading to automatic fling."
-      }
+        "source": "SmartMeleeActionTiming.lua:immediate_peril146/optional_fling_peril146; activation_marginal, special_input and follow_reachable",
+        "implemented": "Price optional paid activation and Force Sword finder entry with the same current item-resolved Peril evaluator, including the actual one-level fling cost. Unknown or unsafe optional input yields. Existing physical input, ordinary push and an already admitted engine fling retain their native behavior."
+      },
+      "completed_checkpoints": [
+        {
+          "commit": "0e8cd64991594c3b97de425d28f904873b20e719",
+          "push_verified": true,
+          "source": "SmartMeleeActionTiming.lua:immediate_peril146; SmartDefenseCombatDecisions.lua:_parry_peril_alternative146; parse_input140",
+          "implemented": "Read live resolved Psyker parry cost and native immediate Peril rule at planning and write. Prefer exact lawful guard or dodge when Peril risk is known or unknown, retain an explicit emergency choice if no alternative is admitted, and bind the parser write to the exact threat and native source.",
+          "pending": "Apply the same native immediate-cost decision to optional paid special activation and the exact Force Sword finder leading to automatic fling."
+        }
+      ],
+      "acceptance_pending": "External actual class-dependent parry and defensive alternatives, resolved attack cost, manual priority, native charged-hit and fling damage-gated debit. The independent finder geometry and contact unit remains planned."
     },
     "MELEE02-DIRECT-COMPARISON": {
       "state": "PENDING_LATEST_SOURCE_RECONCILIATION",
@@ -916,7 +925,7 @@
       "push_verified": true
     },
     "DEV_06": {
-      "state": "IN_PROGRESS",
+      "state": "IMPLEMENTED_AWAITING_EXTERNAL_VALIDATION",
       "members": [
         "MELEE02-PARRY-PERIL"
       ],
@@ -1374,9 +1383,9 @@
     "DEFERRED_BY_USER"
   ],
   "current_work": {
-    "batch": "DEV_06",
-    "unit": "MELEE02-PARRY-PERIL",
-    "next_step": "Apply the same native immediate-cost decision to optional paid special activation and the exact Force Sword finder leading to automatic fling."
+    "batch": "DEV_07",
+    "unit": "M01-POWER",
+    "next_step": "Reconcile charged-mode economy and Arc Maul persistent mode against current source and linked runtime evidence."
   },
   "release_approved": false,
   "bootstrap": {

@@ -306,20 +306,25 @@ return function(shared)
 
     function mod._sms.follow_reachable(ws, action_name, now)
         if not ws or type(action_name) ~= "string" then return false, "no-action" end
+        local actions = ws.template and ws.template.actions
+        local action = actions and actions[action_name]
+        if type(action) ~= "table" then return false, "unknown-action" end
+        if action.kind=='target_finder' then
+            local timing=mod._sms.action_timing
+            if not timing or not timing.optional_fling_peril146 then return false,'native-peril-unavailable' end
+            local safe,why=timing.optional_fling_peril146(ws,_local_player_ctx_raw(),action)
+            if safe~=true then return false,why end
+        end
         local status, reason = mod._sms.status(now,ws)
         if reason == "unavailable" then return false, reason end
         if not status or not status.unit then return false, reason or "no-target" end
         if status.source_generation22 then
             local proof=status.action_geometry22 and status.action_geometry22[action_name]
             if not proof then
-                local action=ws.template and ws.template.actions and ws.template.actions[action_name]
                 local bound,why=mod._sms.bind_primary_action_next22(status,ws,_local_player_ctx_raw(),now,action,action_name)
                 if not bound or bound.geometry22~='A' then return false,why or 'no-current-native-overlap' end
             elseif proof.class~='A' then return false,'no-current-native-overlap' end
         elseif status.action and status.action ~= action_name then return false, "action-lag" end
-        local actions = ws.template and ws.template.actions or nil
-        local action = actions and actions[action_name] or nil
-        if type(action) ~= "table" then return false, "unknown-action" end
         return mod._sms.sweep_target146(ws,action,status)
     end
 
