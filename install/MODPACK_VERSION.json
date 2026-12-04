@@ -63,7 +63,7 @@
   "verification_scope": "Private B18 acceptance input with complete tracked install and pinned Simple Assets.",
   "release_gate": "EXTERNAL_ACCEPTANCE_PENDING",
   "release_pass": false,
-  "source_sha256": "f3e9d11cb518f6a5c6c93ed660aaae2ac2491bee1147c5bb62d148e8e6b63cbf",
+  "source_sha256": "f90f2e94201f51a15bdd39747b62a0f5b490bff35f156aaeb857b3eae334705b",
   "source_identity_scope": "Canonical install/mods bytes with BetterInventory marker line 2 excluded.",
   "metadata_only_modules": [
     "BetterInventory"
@@ -79,8 +79,8 @@
   "parent_source_sha256": "8a013dd81c97e1242b9990436fc251076641a55968c91c08dff700e6cc495bd0",
   "comparison_scope": "CURRENT_CANDIDATE_ONLY",
   "parent_commit": "59ef25b6c27cf2a7cad1c232b21328eb749165e7",
-  "candidate_commit": "47e26475ab5cf7fcebeb5d7ac78616b67ad7c059",
+  "candidate_commit": "e38f8d5070a3b247d78d2f3a222b47f6ad519412",
   "candidate_commit_scope": "SOURCE_BEFORE_IDENTITY_COMMIT",
-  "harness_sha256": "44143aedbb32215a8ade9aa9fe1361253cb0d8fe5920a35c2b50229fcf1d5bb1",
+  "harness_sha256": "db46a37b83eb699a3a2842e31e62dc1f0fcd3c298e9f5a6f534dc82679214dac",
   "native_tree_manifest_sha256": "9099a94a27b56a348fbac4c7e70ed88d83edda6f1743e1ea1d630819a5b05855"
 }
