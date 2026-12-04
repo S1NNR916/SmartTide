@@ -139,7 +139,9 @@ return function(shared)
                 or target.tracking_only146==true or not target.rear_front_validated_at146)
     end
 
-    function _fire_alignment(target, pos, fwd)
+    function _fire_alignment(target, pos, fwd, snapshot)
+        local _,player=shared._direct_local_context()
+        if not player then return false,'native_targeting_unavailable' end
         -- A structurally visible but native-unverified actor is a tracking aid,
         -- never a fire permit (including predicted projectile trajectories).
         if target and target.tracking_only146 then return false,'native-target-unverified146' end
@@ -147,8 +149,7 @@ return function(shared)
         if _rear_front_pending143(target) then return false,'rear_front_handoff_pending143' end
         local alignment_profile146,alignment_plan146
         if not target.objective and shared._range_plan146 then
-            local player=mod._cached_player and mod._cached_player.player_unit
-            local profile=player and _weapon_aim_profile(player)
+            local profile=snapshot or _weapon_aim_profile(player)
             if not profile or profile.template_name~=target.template_name then return false,'range_mode_changed' end
             if profile.mode and profile.mode.configuration_unobserved146 then return false,'active_configuration_unobserved146' end
             alignment_profile146=profile
@@ -185,8 +186,7 @@ return function(shared)
         local exact, _, actual_position, actual_zone = _current_center_first_hits(pos, fwd, target.unit, max_dist)
         if not exact then return false, "los" end
         if target.objective then
-            local player=mod._cached_player and mod._cached_player.player_unit
-            local profile=player and _weapon_aim_profile(player)
+            local profile=snapshot or _weapon_aim_profile(player)
             if not profile then return false,'OBJECT_DAMAGE_UNVERIFIED' end
             if profile.template_name=='forcestaff_p2_m1' then
                 local distance
@@ -213,8 +213,7 @@ return function(shared)
         end
         if not target.objective then
             local breed = _breed(target.unit)
-            local player=mod._cached_player and mod._cached_player.player_unit
-            local wp=alignment_profile146 or _weapon_aim_profile(player)
+            local wp=alignment_profile146 or snapshot or _weapon_aim_profile(player)
             if mod._headshots_for_weapon and mod._headshots_for_weapon(wp) then
                 local allowed,reason=mod._headshot_fire_allowed(wp,breed,actual_zone)
                 if not allowed then return false, reason, actual_zone end
@@ -353,8 +352,8 @@ return function(shared)
             end
             return unit,nil,zone,range,_armor_type(unit,breed,zone,"ranged"),hit,name
     end
-    function _direct_trigger_candidate19(player_unit,pos,fwd,stage)
-        local wp=_weapon_aim_profile(player_unit)
+    function _direct_trigger_candidate19(player_unit,pos,fwd,stage,profile)
+        local wp=profile or _weapon_aim_profile(player_unit)
         local unit,reason,zone,range,armor,hit,name=_direct_enemy19(player_unit,wp,pos,fwd,stage)
         if not unit then return nil,reason end
         return {unit=unit,point_box=Vector3Box(hit),hit_zone=zone,hit_zone_lock=zone,
@@ -382,7 +381,7 @@ return function(shared)
             tostring(t<(mod._release_until or 0)),tostring(_safe_setting('auto_fire',false)))
     end
 
-    function _maybe_auto_fire(target, cam_pos, cam_fwd, t, player_unit)
+    function _maybe_auto_fire(target, cam_pos, cam_fwd, t, player_unit, profile)
         if not target then return end
         if target.tracking_only146 then
             _fire_note('structural-clear-fire-unverified146')
@@ -391,15 +390,13 @@ return function(shared)
         -- HOTFIX85: once the user requests a weapon change, the render-frame
         -- target may not create fresh synthetic trigger tickets during handoff.
         if mod._wield_guard85 and mod._wield_guard85:active(t,player_unit) then return end
-        if not target.objective and mod._trigger49_selected and mod._trigger49_selected(player_unit) then return end
         -- UNKNOWN is not a synonym for SINGLE. During wield/ADS/reload or
         -- an unverified action graph, do not let legacy fabricate fire tickets.
         if not target.objective and not target.corruptor then
-            local profile=_weapon_aim_profile(player_unit)
-            if not profile or not profile.damage_action_name or not profile.mode
-                or profile.mode.family=='unknown'
-                or profile.mode.configuration_unobserved146 then
-                _fire_note('native_cadence_unverified146')
+            profile=profile or _weapon_aim_profile(player_unit)
+            local route=mod._trigger64_mode(player_unit,false,profile)
+            if route~='legacy' then
+                if route=='off' then _fire_note('native_cadence_unverified146') end
                 return
             end
         end
@@ -424,7 +421,7 @@ return function(shared)
         end
         local ready, reason, template_name = _fire_ready(player_unit)
         if not ready then _fire_note(reason); return end
-        local aligned, alignment_reason = _fire_alignment(target, cam_pos, cam_fwd)
+        local aligned, alignment_reason = _fire_alignment(target, cam_pos, cam_fwd, profile)
         if not aligned then
             _fire_note(alignment_reason)
             if target.objective then mod._stats.objective_fire_veto = mod._stats.objective_fire_veto + 1 end
@@ -434,7 +431,6 @@ return function(shared)
         -- target economy and forced-head rules as aim and direct/responsive paths.
         if not target.objective and not target.corruptor
             and shared._weapon_admission63 and _safe_setting('smart_native_weapon_profiles62',true) then
-            local profile=_weapon_aim_profile(player_unit)
             local allowed,why=shared._weapon_admission63(player_unit,profile,target,'legacy')
             if not allowed then _fire_note('native_weapon63');return end
         end
@@ -443,7 +439,6 @@ return function(shared)
         -- Physical LMB, F/G and objectives are not gated by this addition.
         if not target.objective and not target.corruptor and mod._spread57
             and _safe_setting('smart_spread_gate56',true) then
-            local profile=_weapon_aim_profile(player_unit)
             local breed,_,tags=_breed(target.unit)
             local ok,allowed,why=pcall(mod._spread57.allows,mod._spread57,{
                 fresh=true,player=player_unit,target=target.unit,profile=profile,
@@ -480,30 +475,10 @@ return function(shared)
     mod._trigger49_policy = mod:io_dofile("SmartAiming/scripts/mods/SmartAiming/ResponsiveTrigger")
     local Router64 = mod:io_dofile("SmartAiming/scripts/mods/SmartAiming/SmartTriggerRouter")
     mod._trigger64_router = Router64.new(mod._trigger49_policy.supports)
-    function mod._trigger49_profile(unit)
-        local wa=_read_component(unit,"weapon_action")
-        local slot=_read_component(unit,"slot_secondary")
-        local key=wa and table.concat({tostring(wa.template_name),tostring(wa.current_action_name),tostring(slot and slot.special_active)},"|")
-        -- A transitional UNKNOWN profile must be re-read next fixed step;
-        -- otherwise the previous 50ms cache can unnecessarily stall ADS fire.
-        local previous=mod._trigger49_cached_profile
-        local uncertain=previous and previous.mode and
-            (previous.mode.configuration_unobserved146 or previous.mode.family=='unknown')
-        if mod._trigger49_profile_unit~=unit or mod._trigger49_key~=key
-            or uncertain or _now()>=(mod._trigger49_profile_t or 0) then
-            mod._trigger49_profile_unit=unit
-            mod._trigger49_key=key;mod._trigger49_profile_t=_now()+0.05
-            mod._trigger49_cached_profile=_weapon_aim_profile(unit)
-        end
-        return mod._trigger49_cached_profile
-    end
-    function mod._trigger64_mode(unit,objective)
+    function mod._trigger64_mode(unit,objective,profile)
         if _safe_setting("auto_fire",true)~=true then return "off" end
         if objective==true then return "legacy" end
-        return mod._trigger64_router:route(true,mod._trigger49_profile(unit),false)
-    end
-    function mod._trigger49_selected(unit)
-        return mod._trigger64_mode(unit,false)=="responsive"
+        return mod._trigger64_router:route(true,profile or _weapon_aim_profile(unit),false)
     end
     local function veteran_accuracy18()
         local advisor=get_mod('PenanceAdvisor')
@@ -544,6 +519,7 @@ return function(shared)
             mod._frame_input=saved;mod._frame_enemy_active=nil;mod._frame_objective_active=nil
             local legacy=mod._fire_ticket or mod._fire_observation
             local profile=_weapon_aim_profile(unit)
+            input.live_profile=profile
             local wa=_read_component(unit,'weapon_action')
             local action_name=Component146.read_field146(wa,'current_action_name')
             local action_start=Component146.read_field146(wa,'start_t')
@@ -765,14 +741,13 @@ return function(shared)
         end,
     })
     function mod._trigger49_stop()
-        mod._trigger49_profile_unit=nil;mod._trigger49_cached_profile=nil
-        mod._trigger49_key=nil;mod._trigger49_profile_t=nil
         if not mod._trigger49 then return end
         local pending=mod._trigger49.pending
         mod._trigger49:cancel("lifecycle",function(handler)
-            local player=handler._player
             if not pending or not pending.native_seen or pending.native_context146==nil
-                or not player or player~=mod._cached_player or player.player_unit~=pending.player then return end
+                or not handler then return end
+            local player, unit = shared._direct_local_context()
+            if not player or handler._player~=player or unit~=pending.player then return end
             local wa=_read_component(pending.player,'weapon_action')
             if not wa or wa~=pending.before_action_component146
                 or Component146.read_field146(wa,'template_name')~=pending.weapon
@@ -803,14 +778,15 @@ return function(shared)
             s.cancel_disabled_or_legacy_mode or 0)
         mod:info('SMARTAUTO143_BOUNDARY [%s] single_terminal_mode_boundary=%d evidence=NATIVE_COUNTER_ONLY',
             tostring(reason),s.single_terminal_mode_boundary143 or 0)
-        local player=mod._cached_player and mod._cached_player.player_unit
-        local routed=player and mod._trigger64_mode(player,false) or "unavailable"
+        local _,player=shared._direct_local_context()
+        local profile=player and _weapon_aim_profile(player)
+        local routed=profile and mod._trigger64_mode(player,false,profile) or "unavailable"
         mod:info("SMARTTRIGGER64 [%s] auto_fire=%s native_router=%s responsive_internal=ON legacy_fallback=ON old_responsive_setting=ignored manual_LMB=untouched",
             tostring(reason),tostring(_safe_setting("auto_fire",true)),tostring(routed))
         staff69:summary(reason)
         if plasma114 then plasma114:summary(reason) end
         if reason=="exit" and _safe_setting("force_headshots",false)==true then
-            local wp=player and mod._trigger49_profile(player)
+            local wp=profile
             local strategy=mod._headshot_policy.strategy(wp)
             mod:info("SMARTHEAD64 [exit] selected_strategy=%s forced_for_weapon=%s real_weapon_mode=%s pellets_or_slug_not_forced=true",
                 tostring(strategy),tostring(wp and mod._headshots_for_weapon(wp)==true),
@@ -883,7 +859,7 @@ return function(shared)
             if _cache_value(self,cache,index,name) or _input_bool(service,name) then busy=true;break end
         end
         local ready,reason,weapon=_fire_ready(unit)
-        local profile=mod._trigger49_profile(unit)
+        local profile=_weapon_aim_profile(unit)
         local native=false
         if not press and ready and not busy and mod._semi55_policy.supports(profile) then
             native=_native_pressed_ready55(unit)==true
@@ -958,8 +934,9 @@ return function(shared)
     end
 
     local function trigger_tick146(self,cache,service,index)
+        local input={handler=self,cache=cache,service=service,index=index}
         local ok,owned=xpcall(function()
-            return mod._trigger49:tick({handler=self,cache=cache,service=service,index=index})
+            return mod._trigger49:tick(input)
         end,function(err)
             return debug and debug.traceback and debug.traceback(tostring(err),2) or tostring(err)
         end)
@@ -973,9 +950,12 @@ return function(shared)
             return true -- no competing fallback on a partial input frame
         end
         mod._trigger49_error=nil
-        return owned
+        return owned,input.live_profile
     end
     function _inject_fire(self, cache, service, index)
+        if not self or not self._player then return end
+        local player, unit = shared._direct_local_context()
+        if not player or self._player ~= player then return end
         local puzzle39=type(get_mod)=="function" and get_mod("SmartPuzzleSolver")
         if puzzle39 and puzzle39.owns_input39 and puzzle39.owns_input39(self,service) then return end
 
@@ -988,8 +968,12 @@ return function(shared)
         -- sequence. Neither can race the generic legacy trigger.
         if _staff69_tick(self,cache,service,index) then return end
         if plasma114:tick(self,cache,service,index) then return end
-        if mod._trigger49 and mod._trigger49.pending then
-            if trigger_tick146(self,cache,service,index) then return end
+        local responsive_attempted=mod._trigger49 and mod._trigger49.pending~=nil
+        local profile
+        if responsive_attempted then
+            local owned
+            owned,profile=trigger_tick146(self,cache,service,index)
+            if owned then return end
         end
         if NativeLifecycle146:tick(self,cache,service,index) then
             mod._fire_ticket=nil;mod._fire_release_pending=nil
@@ -997,16 +981,15 @@ return function(shared)
         end
         if _semi55_tick(self,cache,service,index) then return end
         local accuracy=veteran_accuracy18()
-        local assist=accuracy and accuracy.offer_ready and self and self._player
-            and accuracy.offer_ready(self._player.player_unit,_now())
-        if mod._trigger49 and (mod._trigger49.pending or _safe_setting("auto_fire",true)==true or assist) then
-            if trigger_tick146(self,cache,service,index) then return end
+        local assist=accuracy and accuracy.offer_ready and accuracy.offer_ready(unit,_now())
+        if not responsive_attempted and mod._trigger49 and (_safe_setting("auto_fire",true)==true or assist) then
+            local owned
+            owned,profile=trigger_tick146(self,cache,service,index)
+            if owned then return end
         end
         if not mod._fire_ticket and not mod._fire_release_pending and not mod._fire_observation then return end
         -- This callback runs AFTER vanilla get_with_filters filled this fixed frame.
         -- Do not touch any other player, orientation value, weapon state, or network RPC.
-        if not self or not self._player or self._player ~= mod._cached_player
-            or not _player_is_local_human(self._player) then return end
         local t = _now()
         _observe_shot(t, service)
         local previous20=mod._fire_observation
@@ -1049,7 +1032,6 @@ return function(shared)
         -- Manual camera release is not physical LMB. Preserve the real
         -- defense/companion veto, verified again on the fixed input frame.
         if _smartdefense_busy(t) or _companion_owns_view() then stop("defense"); return end
-        local unit = self._player.player_unit
         if ticket.committed and receipt then
             local owned=shared._legacy_release_owned18(receipt,self)
             if receipt.context~=nil and not owned then stop('legacy_native_owner_changed'); return end
@@ -1072,11 +1054,11 @@ return function(shared)
         if not active then stop("activation"); return end
         local pos, fwd = _hook_camera(nil, self._player, unit)
         if not pos or not fwd then stop("camera"); return end
-        local aligned, alignment_reason, actual_zone = _fire_alignment(target, pos, fwd)
+        profile=profile or _weapon_aim_profile(unit)
+        local aligned, alignment_reason, actual_zone = _fire_alignment(target, pos, fwd, profile)
         if not aligned then stop(alignment_reason); return end
         if not target.objective and not target.corruptor and mod._spread57
             and _safe_setting('smart_spread_gate56',true) then
-            local profile=_weapon_aim_profile(unit)
             local ok,allowed=pcall(mod._spread57.allows,mod._spread57,{fresh=true,
                 player=unit,target=target.unit,profile=profile,position=pos,direction=fwd,
                 distance=target.distance,zone=actual_zone or target.hit_zone,now=t,requested=target,
@@ -1087,17 +1069,17 @@ return function(shared)
             local p = mod._fire_observation
             local breed = _breed(target.unit)
             p.target_hp = _current_health(target.unit)
-            p.profile=_weapon_aim_profile(unit)
             p.damage = _damage_cache_estimate(unit,target.unit,breed,
                 {hit_zone=actual_zone,armor_type=_armor_type(target.unit,breed,actual_zone,"ranged"),distance=target.distance},
-                p.profile)
+                profile)
             p.refresh_damage = false
         end
         if not ticket.committed then
-            local profile=_weapon_aim_profile(unit)
-            if not profile then stop('legacy_native_profile_unavailable'); return end
             local raw
             if not ticket.objective and not ticket.corruptor then
+                if mod._trigger64_mode(unit,false,profile)~='legacy' then
+                    stop('legacy_native_profile_unavailable'); return
+                end
                 local can_start
                 if profile and profile.damage_action_name then
                     can_start,raw=_native_pressed_ready55(unit,profile)
@@ -1135,7 +1117,7 @@ return function(shared)
                 shot_armor=_armor_type(target.unit,breed,actual_zone,"ranged")
                 local candidate = {hit_zone=actual_zone, armor_type=shot_armor,
                     distance=target.distance}
-                damage = _damage_cache_estimate(unit,target.unit,breed,candidate,_weapon_aim_profile(unit))
+                damage = _damage_cache_estimate(unit,target.unit,breed,candidate,profile)
             end
             ticket.native_action14615=profile.damage_action_name
             mod._fire_observation = { player_unit=unit, template_name=ticket.template_name, objective=ticket.objective,

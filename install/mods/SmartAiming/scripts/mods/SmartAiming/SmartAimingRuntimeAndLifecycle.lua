@@ -876,10 +876,11 @@ return function(shared)
                 _stop_fire_simulation()
             end
             local direct,reason
-            local controller=mod._trigger64_mode and mod._trigger64_mode(unit,false) or 'off'
+            local profile=trigger_active19 and _weapon_aim_profile(unit)
+            local controller=profile and mod._trigger64_mode(unit,false,profile) or 'off'
             if trigger_active19 and controller=='legacy' then
                 if t >= (mod._next_scan_t or 0) then
-                    direct,reason=shared._direct_trigger_candidate19(unit,cam_pos,cam_fwd,'manual_release')
+                    direct,reason=shared._direct_trigger_candidate19(unit,cam_pos,cam_fwd,'manual_release',profile)
                     mod._target=direct
                     mod._next_scan_t=t+0.025
                 else
@@ -889,7 +890,7 @@ return function(shared)
                 if direct then
                     -- _maybe_auto_fire/_inject_fire still verify current LOS,
                     -- admission, cooldown, ammo, physical input and defense.
-                    _maybe_auto_fire(direct,cam_pos,cam_fwd,t,unit)
+                    _maybe_auto_fire(direct,cam_pos,cam_fwd,t,unit,profile)
                 else
                     _stop_fire_simulation()
                 end

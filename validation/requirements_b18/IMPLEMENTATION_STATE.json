@@ -3,8 +3,8 @@
   "branch": "smartfamily-143-b18",
   "imported_specification": "B18_CONSOLIDATED_V1",
   "audited_checkpoint": "0412-02",
-  "reconciled_head": "bcd5456cb4b54deb493dbc95f5f872c01f140d98",
-  "remote_head": "bcd5456cb4b54deb493dbc95f5f872c01f140d98",
+  "reconciled_head": "ec5a8f00cdfa59db413b14fe22e82b66e05b41fb",
+  "remote_head": "ec5a8f00cdfa59db413b14fe22e82b66e05b41fb",
   "state": "DEVELOPMENT_CANDIDATE",
   "environment": {
     "luajit": "UNAVAILABLE_REPORTED_BY_USER",
@@ -58,10 +58,19 @@
       "push_verified": false,
       "acceptance": "NOT_ATTEMPTED",
       "current_checkpoint": {
-        "source": "SmartAimingConfigurationAndContext.lua:registered_targeting_context/_retire_targeting_context; SmartAimingNativeInput.lua:shutdown/drain_tick",
-        "implemented": "Current local player, targeting registration and level PhysicsWorld gate Aiming camera, ADS, stock target and manual surface reads. Context roots retire together and native release checks the live owner.",
-        "pending": "Fresh ranged profile and geometry snapshots, dependent native readers and decoder retirement."
-      }
+        "source": "SmartAimingConfigurationAndContext.lua:_weapon_aim_profile; SmartAimingTriggerAndLedger.lua:_inject_fire/_trigger64_mode/_fire_alignment",
+        "implemented": "Sample the current owner and wielded slot; use one fresh profile for fixed input routing and downstream fire alignment. Remove the cross-callback dynamic profile cache.",
+        "pending": "Bounded geometry and observation cache retirement, dependent owners and Pet decoder teardown."
+      },
+      "completed_checkpoints": [
+        {
+          "commit": "ec5a8f00cdfa59db413b14fe22e82b66e05b41fb",
+          "push_verified": true,
+          "source": "SmartAimingConfigurationAndContext.lua:registered_targeting_context/_retire_targeting_context; SmartAimingNativeInput.lua:shutdown/drain_tick",
+          "implemented": "Current local player, targeting registration and level PhysicsWorld gate Aiming camera, ADS, stock target and manual surface reads. Context roots retire together and native release checks the live owner.",
+          "pending": "Fresh ranged profile and geometry snapshots, dependent native readers and decoder retirement."
+        }
+      ]
     },
     "F04-DISCHARGE": {
       "state": "PENDING_LATEST_SOURCE_RECONCILIATION",
@@ -999,7 +1008,7 @@
   "current_work": {
     "batch": "DEV_01",
     "unit": "C02-CONTEXT",
-    "next_step": "Remove cross-callback live ranged route and profile reuse. Reconcile dependent target and native controller retirement."
+    "next_step": "Retire mode geometry and specialized observers with exact ownership and review Pet decoder context."
   },
   "release_approved": false,
   "bootstrap": {

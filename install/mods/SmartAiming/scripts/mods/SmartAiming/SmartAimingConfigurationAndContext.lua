@@ -788,10 +788,13 @@ return function(shared)
     end
     function _weapon_aim_profile(unit)
         local out={known=false,pellet=false,no_finesse=false,template_name="-",damage_types={},attack_type="ranged"}
-        if not unit then return out end
+        local _, current = _direct_local_context()
+        if not unit or unit ~= current then return out end
         local ok,wa,wt,slot,rate,we=pcall(function()
             local ude=ScriptUnit.has_extension(unit,"unit_data_system")
             if not ude then return end
+            local inv=ude:read_component("inventory")
+            if not inv or inv.wielded_slot~="slot_secondary" then return end
             local wa=ude:read_component("weapon_action")
             local slot=ude:read_component("slot_secondary")
             local we=ScriptUnit.has_extension(unit,"weapon_system")
