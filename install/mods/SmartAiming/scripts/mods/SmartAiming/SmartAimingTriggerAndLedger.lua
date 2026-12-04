@@ -61,6 +61,28 @@ return function(shared)
     -- HOTFIX14: one legal-shot decision for camera assist and BOTH native auto-
     -- trigger paths. Never independently infer shotgun readiness from clip>0.
     local FixedFrame = require('scripts/utilities/fixed_frame')
+    local function legacy_control_clock18()
+        local core=get_mod('SmartCombatCore')
+        local clock=core and core.smart_time
+        if clock and type(clock.generation)=='function' and type(clock.simulation_generation)=='function' then return clock end
+    end
+    function shared._legacy_release_owned18(receipt,handler)
+        local player=handler and handler._player
+        if not receipt or not receipt.component or receipt.handler~=handler
+            or not player or player~=mod._cached_player or player.player_unit~=receipt.player
+            or not _health_alive(receipt.player) then return false end
+        local clock=legacy_control_clock18()
+        if clock~=receipt.clock or (clock and (clock:generation()~=receipt.epoch
+            or clock:simulation_generation()~=receipt.simulation)) then return false end
+        local wa=_read_component(receipt.player,'weapon_action')
+        local ext=ScriptUnit.has_extension(receipt.player,'weapon_system')
+        local ok,fixed=pcall(FixedFrame.get_latest_fixed_time)
+        if not ok or not ext or not Component146.primary_root_ack143(receipt,wa,ext,handler,fixed) then return false end
+        local context=Component146.read_field146(wa,'action_context_id')
+        local start=Component146.read_field146(wa,'start_t')
+        if receipt.context==nil then receipt.context,receipt.start=context,start end
+        return receipt.context==context and receipt.start==start
+    end
     local FireGate = mod:io_dofile('SmartAiming/scripts/mods/SmartAiming/SmartAimingFireGate')
     assert(FireGate and type(FireGate.new)=='function','SmartAimingFireGate missing')
     local fire_eligibility = FireGate.new({
@@ -765,7 +787,7 @@ return function(shared)
         end)
     end
     -- Forward-declared: exit/mission summary runs in this earlier lexical scope.
-    local staff69
+    local staff69, plasma114
     function mod._trigger49_log(reason)
         local s=mod._trigger49 and mod._trigger49.stats or {}
         mod:info("SMARTTRIGGER49 [%s] enabled=%s starts=%d shot_observed=%d hold_frames=%d switches=%d release_frames=%d ray_lost=%d manual=%d safety=%d unconfirmed=%d prediction_wait=OFF steering_cooldown=independent native_cadence=unchanged",
@@ -888,7 +910,11 @@ return function(shared)
         'SmartAiming/scripts/mods/SmartAiming/SmartPlasmaController')
     assert(type(PlasmaController114)=='table' and type(PlasmaController114.new)=='function',
         'SmartPlasmaController missing')
-    local plasma114=PlasmaController114.new(shared,_cache_value)
+    plasma114=PlasmaController114.new(shared,_cache_value)
+    function shared._reset_specialized_fire_owners18()
+        staff69:reset_runtime()
+        plasma114:reset_runtime()
+    end
     local function _staff69_tick(self,cache,service,index)
         return staff69:tick(self,cache,service,index)
     end
@@ -992,23 +1018,19 @@ return function(shared)
         local _, release_values = _cache_value(self, cache, index, "action_one_release")
         local manual = press or hold or _input_bool(service, "action_one_pressed") or _input_bool(service, "action_one_hold")
         local ticket = mod._fire_ticket
+        local receipt=mod._fire_release_pending
         local function stop(reason)
             if ticket and reason then _fire_note(reason) end
-            -- End only our own held trigger. Physical LMB always remains untouched.
-            if ticket and ticket.committed and not manual and _fire_input_allowed(service) then
-                if hold_values then hold_values[index]=false end
-                if press_values then press_values[index]=false end
-                if release_values then release_values[index]=true;_fire_note("released") end
-                mod._shot_auto_authorization13=nil
-            end
             mod._fire_ticket = nil
+            mod._shot_auto_authorization13=nil
             if reason == "target_not_alive" or reason == "objective_unavailable" then
                 -- Native shot observers already collected available evidence above.
                 -- A dead target's acknowledgement window must not delay its successor.
                 mod._fire_observation=nil
             end
-            if mod._fire_release_pending == self then
-                if release_values and not manual and _fire_input_allowed(service) then
+            if receipt then
+                if receipt.handler==self and release_values and not manual and _fire_input_allowed(service)
+                    and shared._legacy_release_owned18(receipt,self) then
                     release_values[index] = true
                     _fire_note("released")
                 end
@@ -1027,6 +1049,10 @@ return function(shared)
         -- defense/companion veto, verified again on the fixed input frame.
         if _smartdefense_busy(t) or _companion_owns_view() then stop("defense"); return end
         local unit = self._player.player_unit
+        if ticket.committed and receipt then
+            local owned=shared._legacy_release_owned18(receipt,self)
+            if receipt.context~=nil and not owned then stop('legacy_native_owner_changed'); return end
+        end
         if not _target_alive(ticket.unit,ticket.objective) then stop(ticket.objective and "objective_unavailable" or "target_not_alive");return end
         local target = mod._target
         if unit ~= ticket.player_unit or not target or target.unit ~= ticket.unit or target.objective ~= ticket.objective then stop("no_target"); return end
@@ -1068,6 +1094,7 @@ return function(shared)
         end
         if not ticket.committed then
             local profile=_weapon_aim_profile(unit)
+            if not profile then stop('legacy_native_profile_unavailable'); return end
             local raw
             if not ticket.objective and not ticket.corruptor then
                 local can_start
@@ -1075,6 +1102,23 @@ return function(shared)
                     can_start,raw=_native_pressed_ready55(unit,profile)
                 end
                 if not can_start then stop('legacy_native_route_unavailable');return end
+            end
+            local wa=_read_component(unit,'weapon_action')
+            local ext=ScriptUnit.has_extension(unit,'weapon_system')
+            local inventory=_read_component(unit,'inventory')
+            local ok,fixed=pcall(FixedFrame.get_latest_fixed_time)
+            local context=Component146.read_field146(wa,'action_context_id')
+            local start=Component146.read_field146(wa,'start_t')
+            local slot=Component146.read_field146(inventory,'wielded_slot')
+            if ok and type(fixed)=='number' and fixed==fixed and fixed>=0 and fixed<math.huge
+                and context~=nil and type(start)=='number' and slot
+                and ext and ext._action_handler and profile.damage_action_name then
+                local clock=legacy_control_clock18()
+                mod._fire_release_pending={handler=self,player=unit,component=wa,extension=ext,
+                    native_handler=ext._action_handler,slot=slot,weapon=ticket.template_name,
+                    before_context=context,before_start=start,fixed=fixed,
+                    clock=clock,epoch=clock and clock:generation(),simulation=clock and clock:simulation_generation(),
+                    action=profile.damage_action_name,raw=raw or 'action_one_pressed'}
             end
             if raw~='action_one_hold' then press_values[index]=true end
             ticket.committed = true
@@ -1116,7 +1160,6 @@ return function(shared)
                 target=target.unit,zone=actual_zone,t=t,origin='auto_legacy',
                 action=ticket.native_action14615}
         end
-        mod._fire_release_pending = self
         _fire_note("hold_frames")
     end
 

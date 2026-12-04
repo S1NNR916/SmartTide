@@ -714,6 +714,11 @@ function M.new(shared,cache_value)
     function self:manual_weapon_switch()
         reset(false)
     end
+    function self:reset_runtime()
+        reset(true)
+        self.unit=nil;self.weapon=nil;self.handler25=nil;self.native_handler25=nil
+        self.last_main25=nil;self.last_fixed25=nil;self.last_log={}
+    end
     function self:summary(reason)
         if not DEBUG115 then return end
         mod:info('SMARTPLASMA114 [%s] quick_input=%d quick_ack=%d quick_no_ack=%d '

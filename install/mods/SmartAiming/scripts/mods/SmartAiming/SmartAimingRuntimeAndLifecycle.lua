@@ -127,6 +127,7 @@ return function(shared)
     end
 
     function _reset_runtime()
+        if shared._reset_specialized_fire_owners18 then shared._reset_specialized_fire_owners18() end
         if mod._recoil73 then mod._recoil73:reset() end
         if mod._projectile_intercept then mod._projectile_intercept:reset() end
         mod._ranged_point_memory25=nil;mod._ranged_point_signature25=nil
@@ -1277,6 +1278,7 @@ return function(shared)
         mod._team_death_fov:reset()
         if mod._spectators80 then mod._spectators80:reset() end
         mod._trigger49_log("exit")
+        if shared._reset_specialized_fire_owners18 then shared._reset_specialized_fire_owners18() end
         mod._trigger49_stop()
         _stop_fire_simulation()
         if _safe_setting("mission_summary", true) then
@@ -1373,6 +1375,7 @@ return function(shared)
 
     function mod.on_unload(exit_game)
         clear_target_snapshots18()
+        if shared._reset_specialized_fire_owners18 then shared._reset_specialized_fire_owners18() end
         if mod._recoil73 then mod._recoil73:reset() end
         mod._disconnect_dot_reports()
         if mod._ranged_lifecycle146 then mod._ranged_lifecycle146:shutdown(exit_game==true) end

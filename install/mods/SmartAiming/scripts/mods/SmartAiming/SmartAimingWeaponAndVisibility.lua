@@ -939,6 +939,11 @@ return function(shared)
         if sd and sd._active ~= false and (sd._sa_tx or sd._sa_restore) then return true end
         if not _safe_setting("pause_for_smartdefense", true) then return false end
         if not sd or sd._active == false or (sd.is_enabled and not sd:is_enabled()) then return false end
+        if type(sd._survival_input_due14617)=="function" then
+            -- Core owns the deadlines and the admitted ranged-special hold.
+            -- Use its current input decision for both camera and auto-fire.
+            return sd._survival_input_due14617(t) or t < (tonumber(sd._input_veto_until) or 0)
+        end
         -- A stale flag is not an indefinite camera veto. Match the Core
         -- source request TTLs (0.26 normal / 0.62 hard dodge), and require a
         -- real current timestamp; input arbitration remains authoritative.

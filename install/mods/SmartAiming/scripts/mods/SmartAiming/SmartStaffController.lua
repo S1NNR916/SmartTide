@@ -1423,7 +1423,8 @@ function M.new(shared, cache_value)
     function self:tick(handler,cache,service,index,read_input)
         if not handler or not handler._player or handler._player~=mod._cached_player
             or not shared._player_is_local_human(handler._player) then
-            self.player=nil;reset();return false
+            if self.player or self.cool_goal then self:reset_runtime() end
+            return false
         end
         local unit=handler._player.player_unit
         local wa=read(unit,'weapon_action')
@@ -1438,7 +1439,7 @@ function M.new(shared, cache_value)
         self.name=s.name
         local t=now()
         if self.player~=unit then
-            reset();self.player=unit;self.next_at=t
+            cancel_cooling();reset();self.player=unit;self.next_at=t
         end
         local fixed25=native_time146()
         local ext25=ScriptUnit.has_extension(unit,'weapon_system')
@@ -2439,6 +2440,13 @@ function M.new(shared, cache_value)
         if self.owner then self.interrupted=self.interrupted+1 end
         reset(true)
         clear_equipment_context()
+    end
+
+    function self:reset_runtime()
+        cancel_cooling()
+        reset()
+        self.player=nil;self.name=nil;self.last_main25=nil;self.last_fixed25=nil
+        self.log_times={}
     end
 
     function self:summary(reason)

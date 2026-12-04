@@ -654,12 +654,19 @@ return function(shared)
     -- supplied by the same local handler only when no real/other-mod primary input exists.
     function _stop_fire_simulation()
         mod._fire_ticket = nil
-        local handler = mod._fire_release_pending
+        local receipt = mod._fire_release_pending
+        mod._fire_release_pending = nil
+        if receipt then mod._shot_auto_authorization13=nil end
+        local handler=receipt and receipt.handler
         if not handler then return end
         -- On disable/unload our hook may not run again. Queue only a release edge in
         -- the existing local ephemeral buffer, never a press/hold and never over LMB.
         local service = _input_service()
-        if not _input_bool(service, "action_one_hold") and not _input_bool(service, "action_one_pressed")
+        if not shared._fire_input_allowed(service) or not shared._physical_hold then return end
+        local hold,hold_known=shared._physical_hold(service,"action_one_hold")
+        local press,press_known=shared._physical_hold(service,"action_one_pressed")
+        if hold_known and press_known and not hold and not press
+            and shared._legacy_release_owned18 and shared._legacy_release_owned18(receipt,handler)
             and handler._ephemeral_actions and handler._ephemeral_action_cache then
             for i, name in ipairs(handler._ephemeral_actions) do
                 if name == "action_one_release" then
@@ -669,7 +676,6 @@ return function(shared)
                 end
             end
         end
-        mod._fire_release_pending = nil
     end
 
 
