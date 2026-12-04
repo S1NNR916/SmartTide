@@ -3,8 +3,8 @@
   "branch": "smartfamily-143-b18",
   "imported_specification": "B18_CONSOLIDATED_V1",
   "audited_checkpoint": "0412-02",
-  "reconciled_head": "4267c55af1035a898bdb5d98c42eeba84b6acc28",
-  "remote_head": "4267c55af1035a898bdb5d98c42eeba84b6acc28",
+  "reconciled_head": "950c8aebe3ea098861b3cfac11755db19c94bf6f",
+  "remote_head": "950c8aebe3ea098861b3cfac11755db19c94bf6f",
   "state": "DEVELOPMENT_CANDIDATE",
   "environment": {
     "luajit": "UNAVAILABLE_REPORTED_BY_USER",
@@ -58,9 +58,9 @@
       "push_verified": false,
       "acceptance": "NOT_ATTEMPTED",
       "current_checkpoint": {
-        "source": "SmartStaffController.lua:marker_position17; pinned PlayerUnitDataExtension and ActionOverloadChargePositionFinder",
-        "implemented": "Compare the active finder against its native registered write proxy and sample the matching read proxy for Voidblast marker position.",
-        "pending": "Dual-fire live configuration sourcing and remaining bounded companion reads."
+        "source": "SmartPetHoundSkullState.lua:_skull_go_field_body/_ff_blocked_body",
+        "implemented": "Read only the currently registered Servo-Skull network object and force-field extension.",
+        "pending": "Dual-fire live configuration sourcing."
       },
       "completed_checkpoints": [
         {
@@ -118,6 +118,13 @@
           "source": "SmartAbilitiesActionCoordinator.lua:_sa_current_owner18/_sa_reset/_sa_context_lost; SmartAbilitiesEffect.lua:open/hit",
           "implemented": "Require current registered F/G owner, world and ability extension for input, camera, attack and effect reads. Scope effect windows to a scalar epoch and retire them through the coordinator.",
           "pending": "Reconcile dual-fire configuration sourcing and remaining bounded companion native reads before closing DEV_01."
+        },
+        {
+          "commit": "950c8aebe3ea098861b3cfac11755db19c94bf6f",
+          "push_verified": true,
+          "source": "SmartStaffController.lua:marker_position17; pinned PlayerUnitDataExtension and ActionOverloadChargePositionFinder",
+          "implemented": "Compare the active finder against its native registered write proxy and sample the matching read proxy for Voidblast marker position.",
+          "pending": "Dual-fire live configuration sourcing and remaining bounded companion reads."
         }
       ]
     },
@@ -1057,7 +1064,7 @@
   "current_work": {
     "batch": "DEV_01",
     "unit": "C02-CONTEXT",
-    "next_step": "Reconcile dual-fire live selection with the exact native slot and action object. Confirm remaining companion readback lifetimes."
+    "next_step": "Acquire dual-fire configuration from the currently wielded weapon and selected native action."
   },
   "release_approved": false,
   "bootstrap": {

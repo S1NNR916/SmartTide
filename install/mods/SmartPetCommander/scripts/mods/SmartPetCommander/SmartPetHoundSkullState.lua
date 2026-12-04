@@ -672,11 +672,15 @@ return function(shared)
     	if not ALIVE[skull_unit] then
     		return nil
     	end
-    	local gs = Managers.state.game_session:game_session()
-    	local goid = Managers.state.unit_spawner:game_object_id(skull_unit)
-    	if not gs or not goid or not GameSession.game_object_exists(gs, goid) then
+        local state=Managers.state
+        local session=state and state.game_session
+        local spawner=state and state.unit_spawner
+        local gs=session and session:game_session()
+        local goid=gs and spawner and spawner:game_object_id(skull_unit)
+    	if not goid or spawner:unit(goid)~=skull_unit or not GameSession.game_object_exists(gs, goid) then
     		return nil
     	end
+        if GameSession.has_game_object_field and not GameSession.has_game_object_field(gs,goid,field) then return nil end
     	return GameSession.game_object_field(gs, goid, field)
     end
 
@@ -708,7 +712,8 @@ return function(shared)
     	local dir = diff / len
     	local steps = math.clamp(math.ceil(len / 0.5), 2, 120)
     	for unit, ext in pairs(map) do
-    		if ALIVE[unit] and ext.is_unit_colliding then
+    		if ALIVE[unit] and ScriptUnit.has_extension(unit,'force_field_system')==ext
+                and ext.is_unit_colliding then
     			local inside_from = ext:is_unit_colliding(from, 0.3, true) and true or false
     			local inside_to = ext:is_unit_colliding(to, 0.3, true) and true or false
     			if inside_from or inside_to then
