@@ -4032,7 +4032,7 @@ parts[14] = function(shared)
         if block_state146=='START_CONFIRMED' and not watch.confirmed
             and mod._sms_defense_native_started146 then
             watch.confirmed=true -- transient flag for the synchronous callback
-            synthetic_correlated146=mod._sms_defense_native_started146(t,ws,watch)==true
+            synthetic_correlated146=mod._sms_defense_native_started146(t,ctx,ws,watch)==true
             watch.confirmed=false
             if not synthetic_correlated146 then
                 block_state146='START_UNVERIFIED'

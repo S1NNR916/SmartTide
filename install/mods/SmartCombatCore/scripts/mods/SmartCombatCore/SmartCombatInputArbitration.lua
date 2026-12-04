@@ -30,7 +30,7 @@ return function(shared)
             effect_observed=false,stage='BLOCK_SELECTED',source='CURRENT_NATIVE_BLOCK_PLAN_NOT_EFFECT'
         } or nil
     end
-    function mod._sms_defense_input_requested146(now,ws)
+    function mod._sms_defense_input_requested146(now,ctx,ws)
         local w=mod._sms_native_block_witness146
         local watch=mod._sd_block_watch
         if not w or w.selected~=true or w.owner_epoch~=(mod._intent_epoch or 0)
@@ -44,10 +44,13 @@ return function(shared)
                 and watch.request_id146==w.request_id146
         end
         -- Core passes the native snapshot used at the cache write boundary.
-        local at_write=ws
-        local pre_id,pre_start=native_generation146(at_write)
-        if (pre_id==nil and pre_start==nil)
-            or at_write.action_name=='action_block' then
+        local pre_id,pre_start=native_generation146(ws)
+        local clock=mod.smart_time
+        local fixed=clock and witness_time146(clock:now('fixed'))
+        local ext=ctx and ScriptUnit.has_extension(ctx.unit,'weapon_system')
+        if not fixed or not ext or not ext._action_handler or pre_id==nil
+            or ws.action_name=='action_block' or w~=mod._sms_native_block_witness146
+            or watch~=mod._sd_block_watch then
             return false
         end
         mod._sms_block_request_seq146=(mod._sms_block_request_seq146 or 0)+1
@@ -55,22 +58,24 @@ return function(shared)
         w.requested=true
         w.requested_at=now
         w.request_id146=seq
-        w.input_pre_action146=at_write.action_name
+        w.input_pre_action146=ws.action_name
         w.input_pre_native_id146=pre_id
         w.input_pre_native_start146=pre_start
+        w.input_player146,w.input_handler146=ctx.unit,ext._action_handler
+        w.input_fixed146,w.input_generation146,w.input_simulation146=fixed,clock:generation(),clock:simulation_generation()
         w.native_started=false
         w.provenance_verified146=false
         w.stage='BLOCK_REQUESTED'
         watch.request_id146=seq
         watch.input_committed_at146=now
-        watch.input_pre_action146=at_write.action_name
+        watch.input_pre_action146=ws.action_name
         watch.input_pre_native_id146=pre_id
         watch.input_pre_native_start146=pre_start
         watch.native_observed_after_request146=false
         if mod._sd_trace23 then mod._sd_trace23('INPUT_ACCEPTED',watch.rec,'BLOCK','core-cache-write-correlated') end
         return true
     end
-    function mod._sms_defense_native_started146(now,ws,watch)
+    function mod._sms_defense_native_started146(now,ctx,ws,watch)
         local w=mod._sms_native_block_witness146
         if not w or w.requested~=true or w.selected~=true
             or not witness_time146(w.request_id146)
@@ -85,27 +90,20 @@ return function(shared)
             or not witness_time146(now) or now<w.requested_at
             or now-w.requested_at>0.35 or now<w.at then return false end
         local current_id,current_start=native_generation146(ws)
-        local old_id=w.input_pre_native_id146
-        local old_start=w.input_pre_native_start146
-        local changed=false
-        local reason='NATIVE_GENERATION_UNKNOWN'
-        if current_id~=nil and old_id~=nil then
-            -- Source 1.13.4: action_context_id advances in ActionHandler
-            -- at each action start. Do not use main-clock chronology here.
-            changed=current_id~=old_id
-            reason=changed and 'NATIVE_ACTION_CONTEXT_CHANGED' or 'OLD_ACTION_CONTEXT'
-            if changed and current_start~=nil and old_start~=nil
-                and current_start<=old_start+0.000001 then
-                changed=false;reason='STALE_NATIVE_START_CLOCK'
-            end
-        elseif current_start~=nil and old_start~=nil then
-            -- Backward-compatible but stricter native-domain fallback:
-            -- both are from the SAME component; no comparison to requested_at.
-            changed=current_start>old_start+0.000001
-            reason=changed and 'FRESH_NATIVE_START_CLOCK' or 'OLD_NATIVE_START_CLOCK'
-        end
-        if not changed then
-            w.native_start_unverified_reason146=reason
+        local ext=ctx and ctx.unit==w.input_player146 and ScriptUnit.has_extension(ctx.unit,'weapon_system')
+        local clock=mod.smart_time
+        local handler=ext and ext._action_handler
+        local lane=handler and handler._registered_components and handler._registered_components.weapon_action
+        local component=lane and lane.component
+        if current_id==nil or current_id==w.input_pre_native_id146 or not current_start
+            or not witness_time146(w.input_fixed146)
+            or current_start<w.input_fixed146 or ws.action_used_input146~='action_two_hold'
+            or not handler or handler~=w.input_handler146 or not component
+            or component.current_action_name~=ws.action_name or component.action_context_id~=current_id
+            or component.start_t~=current_start or component.used_input~=ws.action_used_input146
+            or not clock or clock:generation()~=w.input_generation146
+            or clock:simulation_generation()~=w.input_simulation146 then
+            w.native_start_unverified_reason146='NATIVE_GUARD_INPUT_OR_CONTEXT_MISMATCH'
             return false
         end
         if not w.native_started and mod.info then
@@ -117,7 +115,7 @@ return function(shared)
         w.native_action_context_id146=current_id
         w.native_started_observed_at146=now
         w.provenance_verified146=true
-        w.provenance_reason146=reason
+        w.provenance_reason146='NATIVE_BLOCK_HOLD_AND_CONTEXT_MATCH'
         w.stage='NATIVE_BLOCK_STARTED'
         watch.native_observed_after_request146=true
         local policy=mod.smart_survival14608

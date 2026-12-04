@@ -418,7 +418,7 @@ return function(shared)
                     local watch=mod._sd_block_watch
                     if watch and not watch.sent_t then
                         watch.sent_t=now
-                        mod._sms_defense_input_requested146(now,ws)
+                        mod._sms_defense_input_requested146(now,ctx,ws)
                     end
                 end
                 if not mod._auto_block_active and lookup.action_two_pressed then
@@ -1317,7 +1317,7 @@ return function(shared)
                     local watch=mod._sd_block_watch
                     if watch and not watch.sent_t then
                         watch.sent_t=now
-                        mod._sms_defense_input_requested146(now,ws)
+                        mod._sms_defense_input_requested146(now,ctx,ws)
                     end
                 end
                 if not mod._auto_block_active and lookup.action_two_pressed then
