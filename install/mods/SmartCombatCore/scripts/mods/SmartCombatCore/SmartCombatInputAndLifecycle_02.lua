@@ -41,7 +41,7 @@ return function(shared)
         return ws.action_name==request.source_action and ws.action_start_t==request.source_start_t
             and ws.action_context_id146==request.source_context
     end
-    local function ranged_push_owned25(now, ctx, ws, input_handler)
+    local function ranged_push_scope25(now, ctx, ws, input_handler)
         local request = mod._ranged_push_context25
         if not mod._ranged_push_request or not request or request.hold_written25 ~= true
             or (request.stage ~= "hold" and request.stage ~= "cancel")
@@ -60,30 +60,63 @@ return function(shared)
             or request.slot ~= ws.slot or request.epoch ~= (mod._intent_epoch or 0)
             or not ext or request.handler ~= ext._action_handler or not world or ext._world~=world
             or (clock and (request.generation ~= clock:generation()
-                or request.simulation ~= clock:simulation_generation()))
-            or ws.action_name ~= request.route.start_action
-            or not finite_ranged_time25(ws.action_start_t) or ws.action_start_t < request.hold_fixed_t
-            or ws.action_used_input146~=request.route.raw_input
-            or not finite_ranged_time25(ws.action_context_id146) or ws.action_context_id146==request.source_context
-            or (request.native_context25 and request.native_context25~=ws.action_context_id146)
-            or (request.native_start_t25 and request.native_start_t25 ~= ws.action_start_t) then return nil end
+                or request.simulation ~= clock:simulation_generation())) then return nil end
+        return request, ext, ws, world
+    end
+    local function ranged_push_running25(ext, ws, world, settings)
         local lane = ext._action_handler._registered_components
         lane = lane and lane.weapon_action
         local running = lane and lane.running_action
-        local ok, settings
-        if running then ok, settings = pcall(running.action_settings, running) end
-        if not ok or settings ~= request.route.start_settings or running._world~=world
-            or running._player_unit~=ctx.unit or not lane.component
-            or lane.component.current_action_name~=ws.action_name or lane.component.slot_name~=ws.slot
-            or lane.component.start_t ~= ws.action_start_t
-            or lane.component.action_context_id~=ws.action_context_id146 then return nil end
-        return request, ext, ws
+        local ok, active_settings
+        if running then ok, active_settings = pcall(running.action_settings, running) end
+        local component = lane and lane.component
+        if ok and active_settings == settings and running._world == world and component
+            and component.current_action_name == ws.action_name and component.slot_name == ws.slot
+            and component.start_t == ws.action_start_t and component.action_context_id == ws.action_context_id146 then
+            return component, running._player_unit
+        end
+    end
+    local function ranged_push_owned25(now, ctx, ws, input_handler)
+        local request, ext, current, world = ranged_push_scope25(now, ctx, ws, input_handler)
+        if not request or current.action_name ~= request.route.start_action
+            or not finite_ranged_time25(current.action_start_t) or current.action_start_t < request.hold_fixed_t
+            or current.action_used_input146~=request.route.raw_input
+            or not finite_ranged_time25(current.action_context_id146) or current.action_context_id146==request.source_context
+            or (request.native_context25 and request.native_context25~=current.action_context_id146)
+            or (request.native_start_t25 and request.native_start_t25 ~= current.action_start_t) then return nil end
+        local component, unit = ranged_push_running25(ext, current, world, request.route.start_settings)
+        if not component or unit ~= request.player then return nil end
+        return request, ext, current
     end
     function mod._ranged_push_owned25(now)
         return ranged_push_owned25(now) ~= nil
     end
     local function retire_ranged_push25()
         mod._ranged_push_request,mod._ranged_push_unit,mod._ranged_push_context25=false,nil,nil
+    end
+    local function settle_forced_ranged_push25(now, ctx, ws, input_handler)
+        if ws.template_name ~= "lasgun_p2_m3" or ws.action_name ~= "action_slash"
+            or ws.action_used_input146 ~= "NO_RAW_INPUT" then return end
+        local request, ext, _, world = ranged_push_scope25(now, ctx, ws, input_handler)
+        if not request or not finite_ranged_time25(request.native_context25)
+            or not finite_ranged_time25(request.native_start_t25)
+            or not finite_ranged_time25(ws.action_start_t) or ws.action_start_t < request.native_start_t25 then return end
+        local start = request.route.start_settings
+        local on_end = start and start.conditional_state_to_action_input
+        on_end = on_end and on_end.action_end
+        local chain = on_end and start.allowed_chain_actions and start.allowed_chain_actions[on_end.input_name]
+        local contact = chain and chain.action_name == ws.action_name and ws.template.actions[chain.action_name]
+        local context_range = NetworkConstants and NetworkConstants.action_context_id
+        if not contact or not context_range
+            or ws.action_context_id146 ~= math.index_wrapper(request.native_context25 + 1, context_range.max) then return end
+        local component, unit = ranged_push_running25(ext, ws, world, contact)
+        if not component or unit ~= ctx.unit or component.transition_type ~= "chain"
+            or component.previous_action_name ~= request.route.start_action then return end
+        -- Native action_end can start the slash with no release input. Record the
+        -- action start only, before any manual or defensive branch retires the hold.
+        local threat = mod._threat_cache[mod._ranged_push_unit]
+        mod._sd_trace23("NATIVE_DEFENSE_STARTED", threat, "PUSH", "native-special-forced-contact-action-started")
+        retire_ranged_push25()
     end
     function _cancel_ranged_push25(now,ctx,ws,input_handler)
         local owned,_,current=ranged_push_owned25(now,ctx,ws,input_handler)
@@ -300,6 +333,7 @@ return function(shared)
             return
         end
         settlement.ctx,settlement.ws=ctx,ws
+        if mod._ranged_push_request then settle_forced_ranged_push25(now,ctx,ws,self) end
         if mod._sd_shotgun_observe135 then mod._sd_shotgun_observe135(ctx,ws,now,physical_special or physical_special_hold) end
         if mod._sms.special_pending136 and mod._sms.special_pending136() then
             if raw_rmb135~=false or physical_special or physical_special_hold or not physical_known133

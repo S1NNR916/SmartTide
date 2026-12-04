@@ -3,8 +3,8 @@
   "branch": "smartfamily-143-b18",
   "imported_specification": "B18_CONSOLIDATED_V1",
   "audited_checkpoint": "0412-02",
-  "reconciled_head": "5a43d05d166cc9d43035a074e327c8f1a8096ecc",
-  "remote_head": "5a43d05d166cc9d43035a074e327c8f1a8096ecc",
+  "reconciled_head": "b3f7a4ffea2b7ee4768397954998886167dd992c",
+  "remote_head": "b3f7a4ffea2b7ee4768397954998886167dd992c",
   "state": "DEVELOPMENT_CANDIDATE",
   "environment": {
     "luajit": "UNAVAILABLE_REPORTED_BY_USER",
@@ -35,9 +35,9 @@
       "push_verified": false,
       "acceptance": "NOT_ATTEMPTED",
       "current_checkpoint": {
-        "source": "SmartPuzzleSolver/InputOwner.lua:pre/fixed; ServoAdapter.lua:manual/cancel_sent",
-        "implemented": "Tie Puzzle cancellation to the matching live Servo and puzzle serials. Distinguish real RMB from locally emitted cancel input.",
-        "pending": "P2M3 native special terminal accounting and remaining shared Psyker aim proof."
+        "source": "SmartCombatInputAndLifecycle_02.lua:settle_forced_ranged_push25; native lasgun_p2_m3.lua and ActionHandler",
+        "implemented": "Recognize a native action_end slash from the exact observed P2M3 windup by its previous action, immediate context successor and NO_RAW_INPUT. Retire the old HOLD before parser early returns and record only the native action start, without cancel, contact or resource credit.",
+        "pending": "Reconcile the remaining exact Psyker ability-item aim ownership paths. Preserve the linked Arc Maul mode and melee contact work in their existing units."
       },
       "completed_checkpoints": [
         {
@@ -74,6 +74,13 @@
           "source": "SmartPetOrderReliability.lua:matching_aim/_order_abort_values/_order_restore_allowed18; SmartPetPhysicalInput.lua; SmartPetViewAndTagging.lua",
           "implemented": "Sample physical controls before writes, retire on actual Blitz takeover or exact native scope end, carry the admitted aim hold through unrelated physical inputs and restore only through the confirmed old equipment generation.",
           "pending": "Puzzle matching-serial cancellation and P2M3 native special terminal accounting. Reconcile remaining shared Psyker aim paths."
+        },
+        {
+          "commit": "11084524aaa505c9265db9f2108cbc0cdc9eaf9c",
+          "push_verified": true,
+          "source": "SmartPuzzleSolver/InputOwner.lua:pre/fixed; ServoAdapter.lua:manual/cancel_sent",
+          "implemented": "Tie Puzzle cancellation to the matching live Servo and puzzle serials. Distinguish real RMB from locally emitted cancel input.",
+          "pending": "P2M3 native special terminal accounting and remaining shared Psyker aim proof."
         }
       ],
       "runtime_followup": {
@@ -210,7 +217,9 @@
           "RUN-1204-CONTEXT",
           "RUN-1204-MELEE-ATTRIBUTION",
           "RUN-1204-CALLBACKS"
-        ]
+        ],
+        "import_commit": "b3f7a4ffea2b7ee4768397954998886167dd992c",
+        "push_verified": true
       }
     },
     "F04-DISCHARGE": {
@@ -1323,7 +1332,7 @@
   "current_work": {
     "batch": "DEV_02",
     "unit": "C01-HOLD",
-    "next_step": "Distinguish P2M3 native forced contact from cancellation and reconcile the remaining Psyker aim paths."
+    "next_step": "Reconcile the remaining exact Psyker ability-item aim ownership paths against the pinned native action graphs."
   },
   "release_approved": false,
   "bootstrap": {
