@@ -3,8 +3,8 @@
   "branch": "smartfamily-143-b18",
   "imported_specification": "B18_CONSOLIDATED_V1",
   "audited_checkpoint": "0412-02",
-  "reconciled_head": "ecb2ca27a45db52254f4b884536a79ef9618d154",
-  "remote_head": "ecb2ca27a45db52254f4b884536a79ef9618d154",
+  "reconciled_head": "4267c55af1035a898bdb5d98c42eeba84b6acc28",
+  "remote_head": "4267c55af1035a898bdb5d98c42eeba84b6acc28",
   "state": "DEVELOPMENT_CANDIDATE",
   "environment": {
     "luajit": "UNAVAILABLE_REPORTED_BY_USER",
@@ -58,9 +58,9 @@
       "push_verified": false,
       "acceptance": "NOT_ATTEMPTED",
       "current_checkpoint": {
-        "source": "SmartAbilitiesActionCoordinator.lua:_sa_current_owner18/_sa_reset/_sa_context_lost; SmartAbilitiesEffect.lua:open/hit",
-        "implemented": "Require current registered F/G owner, world and ability extension for input, camera, attack and effect reads. Scope effect windows to a scalar epoch and retire them through the coordinator.",
-        "pending": "Reconcile dual-fire configuration sourcing and remaining bounded companion native reads before closing DEV_01."
+        "source": "SmartStaffController.lua:marker_position17; pinned PlayerUnitDataExtension and ActionOverloadChargePositionFinder",
+        "implemented": "Compare the active finder against its native registered write proxy and sample the matching read proxy for Voidblast marker position.",
+        "pending": "Dual-fire live configuration sourcing and remaining bounded companion reads."
       },
       "completed_checkpoints": [
         {
@@ -111,6 +111,13 @@
           "source": "SmartFireCycle.lua:current_observation; SmartAimingTrackingAndFire.lua:_observe_shot; SmartAimingNativeInput.lua:shutdown; SmartAimingNativeTelemetry.lua:_native_shot_context13",
           "implemented": "Gate native observers on the current owner, slot and exact registration. Retain mode scalars and reacquire native components only for the observed action generation. Drop lost charge teardown and share callback-local profile.",
           "pending": "Remaining dependent F/G effect, field and skull observation retirement and source reconciliation."
+        },
+        {
+          "commit": "4267c55af1035a898bdb5d98c42eeba84b6acc28",
+          "push_verified": true,
+          "source": "SmartAbilitiesActionCoordinator.lua:_sa_current_owner18/_sa_reset/_sa_context_lost; SmartAbilitiesEffect.lua:open/hit",
+          "implemented": "Require current registered F/G owner, world and ability extension for input, camera, attack and effect reads. Scope effect windows to a scalar epoch and retire them through the coordinator.",
+          "pending": "Reconcile dual-fire configuration sourcing and remaining bounded companion native reads before closing DEV_01."
         }
       ]
     },

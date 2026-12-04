@@ -1069,6 +1069,13 @@ function M.new(shared, cache_value)
             return action
         end
     end
+    local function marker_position17(unit,action)
+        local data=ScriptUnit.has_extension(unit,'unit_data_system')
+        local finder=action._position_finder_module
+        if not data or data~=action._unit_data_extension or not finder
+            or finder._position_finder_component~=data:write_component('action_module_position_finder') then return nil end
+        return NativeFields146.read_field146(data:read_component('action_module_position_finder'),'position')
+    end
     local function observe_marker17(action,dt,t)
         local _,unit,_,world=shared._direct_local_context()
         if not world or not action or marker_action17(unit,world)~=action then return end
@@ -1076,10 +1083,8 @@ function M.new(shared, cache_value)
         local wa=read(unit,'weapon_action')
         local context,start=marker_identity17(wa)
         if not context or not clock146(t) or t<start then return end
-        local component=read(unit,'action_module_position_finder')
-        local module=action._position_finder_module
-        if not module or module._position_finder_component~=component then return end
-        local position=NativeFields146.read_field146(component,'position')
+        local position=marker_position17(unit,action)
+        if not position then return end
         local ok,box=pcall(function()
             local n=Vector3.length(position)
             if not clock146(n) or n<=0.000001 then return nil end
@@ -1104,10 +1109,9 @@ function M.new(shared, cache_value)
         if not action then return nil end
         local wa=read(unit,'weapon_action')
         local context,start=marker_identity17(wa)
-        local component=read(unit,'action_module_position_finder')
-        if not context or not component or not action._position_finder_module
-            or action._position_finder_module._position_finder_component~=component then return nil end
-        local position=NativeFields146.read_field146(component,'position')
+        if not context then return nil end
+        local position=marker_position17(unit,action)
+        if not position then return nil end
         local t=native_time146()
         local r=marker17
         if not r or r.epoch~=(mod._targeting_context_epoch18 or 0) or r.context~=context or r.start~=start
