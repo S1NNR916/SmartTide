@@ -818,6 +818,7 @@ function Engine.choose(actions, root, ctx, api)
     local heat_resource=power_resource and power_resource.heat_rate and power_resource
     local cooldown_resource=power_resource and power_resource.cooldown and power_resource
     local wave_resource=api.project_wave146 and power_resource
+    local hammer=api.project_hammer146 and ctx.hammer146
     local hard_lockout=heat_resource and heat_resource.lockout_enabled and not heat_resource.soft_lockout
     local time_scale=number(ctx.time_scale27,1)
     if time_scale<=0 then time_scale=1 end
@@ -1008,6 +1009,15 @@ function Engine.choose(actions, root, ctx, api)
                         end
                         -- The wave is dispatched by a proc. It is not powered L/H damage.
                         if wave_resource then powered=false end
+                        if hammer and powered then
+                            if #state.path==0 and number(hammer.finish_hits,0)>0 then
+                                -- A non-aborting native character hit still spends on departure.
+                                powered=false
+                            elseif hammer.expires then
+                                powered=state.elapsed+max(0,earliest-number(action.damage_window_start,0)/impact_scale)
+                                    <hammer.expires
+                            end
+                        end
                         -- The same attack at 500 HP and at residual 50 HP
                         -- has different effective-damage/TTK breakpoints.
                         local key
@@ -1080,6 +1090,9 @@ function Engine.choose(actions, root, ctx, api)
                                 if #state.path>0 then step=max(0.055,step-state.prev_hit_delay) end
                                 step=Engine.earliest_impact_step_next8(edge,action,ctx,actions,#state.path,step)
                             end
+                            if state.hammer_contact then
+                                step=max(step,state.hammer_contact.delay+impact_delay/impact_scale)
+                            end
                             local end_t=state.elapsed+step
                             if step>0 and step<=3 and end_t<=horizon+0.001 and
                                 api.safe(edge,action,pred.features,ctx,state.elapsed,pred,end_t) then
@@ -1094,8 +1107,18 @@ function Engine.choose(actions, root, ctx, api)
                                     contacts=max(0,contacts-1)
                                     if ctx.special_contact_duration then expiry=end_t+ctx.special_contact_duration end
                                 end
-                                local retains_power,wave_armed,wave_dispatch
-                                if wave_resource then
+                                local retains_power,wave_armed,wave_dispatch,hammer_contact
+                                if hammer then
+                                    if powered and action.kind=="sweep" then
+                                        hammer_contact=api.project_hammer146(hammer,action,pred.target_damage or {pred.expected},
+                                            ctx.hammer_targets146,end_t)
+                                    end
+                                    -- Advance only the state common to the contact cases.
+                                    -- The miss may retain power, but cannot buy another projected powered hit.
+                                    retains_power=powered and hammer.expires and end_t<hammer.expires
+                                        and (not hammer_contact or hammer_contact.nonabort_retains
+                                            and not hammer_contact.can_disorient)
+                                elseif wave_resource then
                                     local start_at=end_t-max(0,impact_delay/impact_scale)
                                     projected_balance,wave_armed,wave_dispatch=api.project_wave146(wave_resource,
                                         state,action,start_at,end_t)
@@ -1121,6 +1144,8 @@ function Engine.choose(actions, root, ctx, api)
                                     special_contacts=contacts,special_expiry=expiry,
                                     special_balance=projected_balance,
                                     special_recovery=projected_recovery,
+                                    hammer_contact=hammer_contact,
+                                    first_hammer_contact=state.first_hammer_contact or hammer_contact,
                                     wave_armed=wave_armed,
                                     wave_dispatch=state.wave_dispatch or (wave_dispatch and #state.path+1),
                                     powered=retains_power and (state.powered or cooldown_resource and powered)
@@ -1194,7 +1219,7 @@ function Engine.choose(actions, root, ctx, api)
                                 end
                                 local raw=sum_capped(next_state.damage,health)
                                 local recovery=type(api.recovery)=="function" and
-                                    number(api.recovery(action,edge,ctx),0.12) or 0.12
+                                    number(api.recovery(action,edge,ctx,hammer_contact),0.12) or 0.12
                                 local duration=max(0.15,end_t+max(0,recovery))
                                 local dps=raw/duration
                                 local control_score=min(1.5,next_state.control*0.15)/duration
@@ -1484,6 +1509,7 @@ function Engine.choose(actions, root, ctx, api)
         powered_heavy_action=powered_heavy_name,
         wave_dispatch_forecast146=best.wave_dispatch,
         wave_kill_value146=best.wave_kill_value,
+        hammer_contact_forecast146=best.first_hammer_contact,
         objective=best.objective or 'dps',
         expected_dps=best.expected_dps,utility_score=best.utility_score,
         expected_damage=sum_capped(best.damage,health),estimated_duration=best.elapsed,

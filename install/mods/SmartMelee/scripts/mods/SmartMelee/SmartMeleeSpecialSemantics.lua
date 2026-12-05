@@ -313,6 +313,13 @@ return function(shared)
         return math.max(resource.default_kill_charges,amount)
     end
 
+    function mod._sms.hammer_contact_target146(unit)
+        if not unit or not ALIVE[unit] or not HEALTH_ALIVE[unit] then return end
+        local breed=_breed(unit)
+        return {character=Breed.is_character(breed) or Breed.count_as_character(breed),
+            tags=breed and breed.tags, hazard=not not ScriptUnit.has_extension(unit,"hazard_prop_system")}
+    end
+
     local function wave_projection146(ws,slot,template,charges)
         local tweak=template.weapon_special_tweak_data
         if type(tweak)~="table" then return end
@@ -364,6 +371,31 @@ return function(shared)
             decay=decay,decay_interval=interval,decay_debit=debit,
             kill_charges=tweak.breed_tag_charges or default_wave_kill_charges146,
             default_kill_charges=tweak.default_num_charges_to_add or 1}
+    end
+
+    local function hammer_projection146(ws,slot,tweak)
+        if type(tweak)~="table" then return end
+        local duration,extra=tweak.active_duration,tweak.special_active_hit_extra_time
+        if not (type(duration)=="number" and duration>0 and duration<math.huge
+            and type(extra)=="number" and extra>=0 and extra<math.huge) then return end
+        local fixed,started=ws.action_now_t,slot.special_active_start_t
+        local expires
+        if slot.special_active==true and type(started)=="number" and started>=0
+            and type(fixed)=="number" and fixed>=started and fixed<math.huge then
+            expires=math.max(0,started+duration-fixed)
+        end
+        local finish_hits
+        local action=ws.template.actions and ws.template.actions[ws.action_name]
+        if slot.special_active==true and action and action.kind=="sweep" then
+            local owner=_local_player_ctx_raw()
+            local timing=mod._sms.action_timing
+            if owner and timing and timing.sweep_state143 then
+                local _,_,_,hits=timing.sweep_state143(ws,owner)
+                finish_hits=hits
+            end
+        end
+        return {expires=expires,extra=extra,finish_hits=finish_hits,disorientation=tweak.disorientation_type,
+            only_abort=tweak.only_deactive_on_abort==true}
     end
 
     function mod._sms.runtime_special_state(ws,project)
@@ -423,6 +455,9 @@ return function(shared)
             charge_gated = charge_gated,
             ready = ready,
             resource=resource,
+            hammer=project and slot and template and template.weapon_special_class=="WeaponSpecialSelfDisorientation"
+                and (template.name=="thunderhammer_2h_p1_m1" or template.name=="thunderhammer_2h_p1_m2")
+                and hammer_projection146(ws,slot,tweak) or nil,
             heat_state=template and slot and template.weapon_special_class=="WeaponSpecialCharging"
                 and slot.overheat_state or nil,
         }

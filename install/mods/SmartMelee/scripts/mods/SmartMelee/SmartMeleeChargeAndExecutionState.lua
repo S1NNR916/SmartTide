@@ -43,13 +43,14 @@ return function(shared)
         return out
     end
 
-    function mod._sms.decision_recovery(action,edge,ctx)
+    function mod._sms.decision_recovery(action,edge,ctx,hammer_contact)
         local scale=tonumber(ctx and ctx.time_scale27) or 1
         if scale~=scale or scale<=0 or scale==math.huge then scale=1 end
         scale=math.max(.1,scale)
         local hit=math.max(0,tonumber(action.damage_window_start) or 0.12)
         local shortest=tonumber(action.total_time)
         if not shortest or shortest==math.huge then shortest=0.65 end
+        local native_finish=shortest
         for _,chain_key in ipairs({"start_attack","start_attack_special","block"}) do
             local entries=mod._sms.chain_entries(action,chain_key)
             for i=1,#entries do
@@ -62,7 +63,14 @@ return function(shared)
                 end
             end
         end
-        return math.min(0.9,math.max(0.055,(shortest-hit)/scale))
+        local ordinary=math.min(0.9,math.max(0.055,(shortest-hit)/scale))
+        if not hammer_contact then return ordinary end
+        -- Native hit time extends end_t. A legal early chain can skip that
+        -- remaining animation, but still has to wait for the self-stun.
+        if shortest==native_finish then
+            ordinary=math.max(ordinary,(native_finish-hit)/scale+hammer_contact.extension)
+        end
+        return math.max(ordinary,hammer_contact.delay)
     end
 
     function mod._sms.decision_calibration(action_name,shape,zone,distance,target,ctx)

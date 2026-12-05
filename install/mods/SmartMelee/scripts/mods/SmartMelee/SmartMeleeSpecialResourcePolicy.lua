@@ -3,6 +3,7 @@
 return function(shared)
     local _ENV = shared
     if setfenv then setfenv(1, shared) end
+    local disorientation=require("scripts/settings/damage/disorientation_settings").disorientation_templates
     function mod._sms.cooldown_activation146(resource,balance,elapsed,reserve)
         if balance<resource.activation_debit+(reserve or 0) then return end
         return balance-resource.activation_debit,elapsed+resource.active_duration+resource.cooldown
@@ -64,6 +65,38 @@ return function(shared)
         local armed=state.wave_armed and start_at<resource.expires
         local dispatch=armed and action.kind=="sweep"
         return mod._sms.wave_balance_at146(resource,end_at),armed and not dispatch and end_at<resource.expires,dispatch
+    end
+
+    function mod._sms.project_hammer146(resource,action,damage,targets,impact_t)
+        local contacts,finish_hits,abort_possible,forced_abort,unknown_target=0,false,false,false,false
+        local forced_tags=action.force_abort_breed_tags_special_active or action.force_abort_breed_tags
+        for i,amount in pairs(damage) do
+            local facts=targets[i]
+            if amount>0 then
+                contacts=contacts+1
+                if facts then
+                    finish_hits=finish_hits or facts.character
+                    if not facts.hazard then
+                        abort_possible=true
+                        for _,tag in ipairs(forced_tags or {}) do
+                            if facts.tags and facts.tags[tag] then forced_abort=true;break end
+                        end
+                    end
+                else unknown_target=true end
+            end
+        end
+        local template=disorientation[action.disorientation_type or resource.disorientation]
+        local can_disorient=abort_possible and (not resource.expires or impact_t<resource.expires)
+        local stun=can_disorient and template and template.stun
+        -- Armor, hit mass and the native headshot override can change a sweep
+        -- abort. Keep the two contact cases and the miss available for readback.
+        local delay=stun and tonumber(stun.action_delay) or 0
+        local extension=contacts*resource.extra
+        local active=resource.expires and impact_t<resource.expires or false
+        return {miss_retains=active,
+            nonabort_retains=active and resource.only_abort and not finish_hits and not unknown_target,
+            can_disorient=can_disorient,source_forced_abort=forced_abort,
+            delay=delay,extension=extension}
     end
     function mod._sms.arc_activation_charge_policy(ctx, marginal)
         if not mod._sms.is_arc_maul_template(ctx) then return true, 0, 0, false end

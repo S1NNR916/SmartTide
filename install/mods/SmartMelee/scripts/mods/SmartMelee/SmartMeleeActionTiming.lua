@@ -397,7 +397,7 @@ local function sweep_sample143(ws,unit,ext,lane)
     if type(running)~='table' or not lane.component
         or rawget(running,'_player_unit')~=unit or rawget(running,'_weapon_extension')~=ext
         or rawget(running,'_weapon_template')~=ws.template then return end
-    local good,state,sticky=pcall(function()
+    local good,state,sticky,num_hit_enemies=pcall(function()
         local ude=ScriptUnit.has_extension(unit,'unit_data_system')
         -- Native read and write proxies share the data but are different objects.
         local component=lane.component
@@ -409,12 +409,12 @@ local function sweep_sample143(ws,unit,ext,lane)
             or not ws.template.actions or rawget(running,'_action_settings')~=ws.template.actions[ws.action_name] then return end
         local sweep=rawget(running,'_action_sweep_component')
         if not sweep or sweep~=ude:write_component('action_sweep') then return end
-        return sweep.sweep_state,sweep.is_sticky
+        return sweep.sweep_state,sweep.is_sticky,rawget(running,'_num_hit_enemies')
     end)
     if not good or state==nil then return end
     local ok,allowed=pcall(running.allow_chain_actions,running)
-    if ok and type(allowed)=='boolean' then return state,sticky,allowed end
-    return state,sticky
+    if not ok or type(allowed)~='boolean' then allowed=nil end
+    return state,sticky,allowed,finite(num_hit_enemies)
 end
 
 -- This callback-local sample never retains native components or actions.

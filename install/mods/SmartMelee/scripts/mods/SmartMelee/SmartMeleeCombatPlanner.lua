@@ -120,6 +120,13 @@ return function(shared)
             end
             ctx.wave_kill_values146=values
         end
+        if ctx.hammer146 then
+            local facts={}
+            for i,target in ipairs(ctx.targets or {}) do
+                facts[i]=mod._sms.hammer_contact_target146(target.unit)
+            end
+            ctx.hammer_targets146=facts
+        end
         -- Never let look-ahead treat a finite powered reserve as free infinite DPS.
         -- This is a RESOURCE rule, not an attack-choice whitelist.
         local charges = tonumber(ctx.special_charges)
@@ -275,6 +282,7 @@ return function(shared)
             api.project_cooldown146=mod._sms.project_cooldown146
         end
         if ctx.wave_kill_values146 then api.project_wave146=mod._sms.project_wave146 end
+        if ctx.hammer_targets146 then api.project_hammer146=mod._sms.project_hammer146 end
         local impact17=mod.smart_learning and mod.smart_learning.impact
         local sample17=impact17 and (tonumber(ctx.now) or 0)>=(mod._impact_melee_next17 or -100)
         if sample17 then mod._impact_melee_next17=(tonumber(ctx.now) or 0)+(ctx.combo27 and 4 or 1) end
@@ -621,6 +629,7 @@ return function(shared)
         -- Transonic stance is not inventory special_active. Its actual L/H action graph is the state.
         local scoring_special_active = not transonic and runtime_special_active
         local special_state = mod._sms.runtime_special_state(ws,true)
+        ctx.hammer146=special_state.hammer
         ctx.special_charges = special_state.charges
         ctx.special_max_charges = special_state.max_charges
         ctx.special_charge_required = special_state.required
