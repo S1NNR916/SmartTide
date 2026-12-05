@@ -683,18 +683,266 @@ return function(shared)
     	return mod._det_cluster_n
     end
 
+    local whistle_slot,whistle_lane="grenade_ability","grenade_ability_action"
+    local whistle_press,whistle_hold="grenade_ability_pressed","grenade_ability_hold"
+
+    local function whistle_number(value)
+        return type(value)=="number" and value>=0 and value<math.huge
+    end
+
+    local function whistle_native(unit)
+        local core=get_mod("SmartCombatCore")
+        if not unit or not core or not core._registered_targeting_context18 then return end
+        local _,registered=core._registered_targeting_context18()
+        if registered~=unit then return end
+        local clock=core and core.smart_time
+        local fixed=clock and clock:now("fixed")
+        local wm=Managers.world
+        local session=Managers.state and Managers.state.game_session
+        local ae=ScriptUnit.has_extension(unit,"ability_system")
+        if not (ae and ae._is_local_unit==true and ae._unit==unit and not ae.__deleted and session
+            and wm and wm:is_world_enabled("level_world") and ae._world==wm:world("level_world")
+            and whistle_number(fixed) and whistle_number(session.fixed_time_step) and session.fixed_time_step>0) then return end
+        local handler=ae._action_handler
+        local lane=handler and handler._registered_components and handler._registered_components[whistle_lane]
+        local data=ae._abilities and ae._abilities[whistle_lane]
+        local ability=data and data.ability
+        local template=data and data.ability_template
+        if not (lane and lane.component and lane.component.template_name=="adamant_whistle"
+            and ability and ability.name=="adamant_whistle" and ability.ability_template=="adamant_whistle"
+            and ability.usage_cost_type=="charges"
+            and template and template.actions and template.action_inputs) then return end
+        local pool=ae:get_target_ability_resource_pool(whistle_slot)
+        if type(pool)~="string" or not ae._ability_components or not ae._ability_components[pool] then return end
+        return ae,handler,lane,ability,pool,template,session,fixed,clock
+    end
+
+    local function whistle_current(tx)
+        local ae,handler,lane,ability,pool,template,session,fixed,clock=whistle_native(tx.unit)
+        if ae~=tx.extension or not lane or handler~=tx.handler or lane.component~=tx.component
+            or ability~=tx.ability or pool~=tx.pool or template~=tx.template or session~=tx.session
+            or ae._ability_components[pool]~=tx.pool_component
+            or clock:generation()~=tx.generation or clock:simulation_generation()~=tx.simulation then return end
+        return lane,fixed
+    end
+
+    local function whistle_aim(tx,lane)
+        local component=lane.component
+        local running=lane.running_action
+        return running and running._ability_extension==tx.extension and running._ability==tx.ability
+            and running:action_settings()==tx.aim and component.current_action_name=="action_aim"
+            and component.used_input==whistle_press and component.action_context_id==tx.aim_context
+            and whistle_number(component.start_t) and component.start_t>=tx.press_fixed
+            and component.start_t<=tx.aim_deadline
+    end
+
+    local function whistle_retire(tx,state,reason,payment)
+        if mod._det_stage~=tx then return end
+        mod._det_stage=nil
+        mod._det_last_receipt146={state=state,reason=reason,payment=payment or "UNKNOWN",effect="SERVER_UNVERIFIED"}
+        _dbg(mod._pet_clock_main_next21 or 0,"whistle %s: %s (%s)",state,tostring(reason),payment or "UNKNOWN")
+    end
+
+    local function whistle_cancel(tx,lane,fixed,reason)
+        if lane and tx.emitted and whistle_aim(tx,lane) then
+            tx.handler:stop_action(whistle_lane,"interrupted",nil,fixed)
+        end
+        whistle_retire(tx,"CANCELLED",reason)
+    end
+
+    function mod._det_reset146()
+        local tx=mod._det_stage
+        if not tx then return end
+        local lane,fixed
+        if tx.extension then lane,fixed=whistle_current(tx) end
+        whistle_cancel(tx,lane,fixed,"context-reset")
+    end
+
+    local function whistle_opportunity(tx,t)
+        if not _opt("dog_det_enabled",false) or not ALIVE[tx.dog] or not HEALTH_ALIVE[tx.target] then return false end
+        local spawner=ScriptUnit.has_extension(tx.unit,"companion_spawner_system")
+        local dogs=spawner and spawner:companion_units()
+        local target_id=_skull_go_field(tx.dog,"target_unit_id")
+        if not dogs or dogs[1]~=tx.dog or not target_id or target_id==NetworkConstants.invalid_game_object_id
+            or Managers.state.unit_spawner:unit(target_id)~=tx.target then return false end
+        local rescue=tx.reason=="rescue" and _rescue_units(t,{unit=tx.unit,companion=tx.dog,kind=KIND_DOG})
+        if _det_target_info(tx.target,rescue)~=tx.reason then return false end
+        local core=get_mod("SmartCombatCore")
+        local dh=core and core.daemonhost_policy
+        if not dh or dh.sleeping_near(tx.dog,DET_RADIUS+3.0) or mod._dodge_request or mod._slide_request
+            or mod._order_cancel or mod._flame_auto_stage or mod._heal_auto_stage or mod._base_skill_auto_stage
+            or core._auto_block_required or core._pending_push or core._parry_request
+            or (core._input_veto_until or 0)>t then return false end
+        local dog_pos,target_pos=mod._unit_root_position(tx.dog),mod._unit_root_position(tx.target)
+        return dog_pos and target_pos and Vector3.distance(dog_pos,target_pos)<=DET_RADIUS
+    end
+
+    local function whistle_begin(tx,t)
+        local ae,handler,lane,ability,pool,template,session,fixed,clock=whistle_native(tx.unit)
+        if not ae or lane.running_action or lane.component.current_action_name~="none" then return false end
+        local component=lane.component
+        local aim,order=template.actions.action_aim,template.actions.action_order_companion
+        local press,release=template.action_inputs.aim_pressed,template.action_inputs.aim_released
+        local chain=aim and aim.allowed_chain_actions and aim.allowed_chain_actions.aim_released
+        local charges=ae:remaining_ability_charges(whistle_slot)
+        local balance=ae:remaining_ability_resource(pool)
+        local maximum=NetworkConstants and NetworkConstants.action_context_id and NetworkConstants.action_context_id.max
+        if not (aim and aim.kind=="shout_aim" and whistle_number(aim.minimum_hold_time)
+            and chain and chain.action_name=="action_order_companion" and order and order.kind=="order_companion"
+            and press and whistle_number(press.buffer_time) and release and whistle_number(release.buffer_time)
+            and whistle_number(maximum) and maximum>0 and whistle_number(component.action_context_id)
+            and whistle_number(balance) and whistle_number(charges) and charges>=1
+            and (tx.reason=="rescue" or tx.reason=="boss" or charges>(_opt("dog_det_keep_charges",0) or 0))
+            and ((tx.reason~="generic" and tx.reason~="high") or charges>=ae:max_ability_charges(whistle_slot))
+            and ae:action_input_is_currently_valid(whistle_lane,"aim_pressed",whistle_press,fixed)==true
+            and whistle_opportunity(tx,t)) then return false end
+        tx.extension,tx.handler,tx.component,tx.ability=ae,handler,component,ability
+        tx.pool,tx.template,tx.session,tx.aim,tx.order=pool,template,session,aim,order
+        tx.pool_component=ae._ability_components[pool]
+        tx.generation,tx.simulation=clock:generation(),clock:simulation_generation()
+        tx.press_fixed,tx.balance,tx.charges=fixed,balance,charges
+        tx.initial_context=component.action_context_id
+        tx.aim_context=math.index_wrapper(tx.initial_context+1,maximum)
+        tx.order_context=math.index_wrapper(tx.aim_context+1,maximum)
+        tx.aim_deadline=fixed+press.buffer_time+session.fixed_time_step*2
+        tx.release_window=release.buffer_time+session.fixed_time_step*2
+        tx.phase="WAIT_AIM"
+        return true
+    end
+
+    function mod._det_input146(service,action,t,real,other_real)
+        local tx=mod._det_stage
+        if not tx or (tx.service and tx.service~=service) then return end
+        if other_real==true or real==true then
+            if tx.phase~="ORDER" then whistle_retire(tx,"CANCELLED","physical-G") end
+            return
+        end
+        if tx.phase=="REQUEST" or tx.phase=="ARMED" then
+            if real==false and other_real==false and whistle_begin(tx,t) then
+                tx.service=service
+                if action==whistle_press then tx.emitted=true
+                else tx.phase="ARMED" end
+                return true
+            end
+            return
+        end
+        local lane,fixed=whistle_current(tx)
+        if not lane then return end
+        if action~=whistle_hold or tx.phase=="ORDER" then return end
+        if tx.phase=="CANCEL" then
+            if whistle_aim(tx,lane) then return true end
+            return
+        end
+        if tx.phase=="WAIT_AIM" then
+            if whistle_aim(tx,lane) then
+                tx.phase=tx.cancel_requested and "CANCEL" or "AIM"
+                if tx.phase=="CANCEL" then return true end
+            elseif lane.component.action_context_id==tx.initial_context and fixed<=tx.aim_deadline then return true
+            else return end
+        end
+        if tx.phase=="RELEASE" then
+            if whistle_aim(tx,lane) then return fixed~=tx.release_fixed end
+            return
+        end
+        if tx.phase=="AIM" and whistle_aim(tx,lane) then
+            if real~=false or other_real~=false or not whistle_opportunity(tx,t)
+                or tx.extension:remaining_ability_charges(whistle_slot)~=tx.charges then
+                tx.phase="CANCEL"
+                return true
+            end
+            if fixed>=lane.component.start_t+tx.aim.minimum_hold_time
+                and tx.extension:action_input_is_currently_valid(whistle_lane,"aim_released",whistle_hold,fixed)==true then
+                tx.phase,tx.release_fixed="RELEASE",fixed
+                tx.release_deadline=fixed+tx.release_window
+                return false
+            end
+            return true
+        end
+    end
+
+    mod:hook_safe("ActionOrderCompanion","start",function(action,settings,t,_scale,params)
+        local tx=mod._det_stage
+        if not tx or tx.phase~="RELEASE" or tx.order~=settings then return end
+        local lane=whistle_current(tx)
+        if not (lane and lane.running_action==action and action._ability_extension==tx.extension
+            and action._ability==tx.ability and action._companion_unit==tx.dog
+            and lane.component.previous_action_name=="action_aim" and lane.component.current_action_name=="action_order_companion"
+            and lane.component.action_context_id==tx.order_context and lane.component.start_t==t
+            and params and params.used_input==whistle_hold and lane.component.used_input==whistle_hold
+            and t>=tx.release_fixed and t<=tx.release_deadline) then return end
+        tx.phase,tx.order_start="ORDER",t
+    end)
+
+    mod:hook("ActionOrderCompanion","finish",function(func,action,reason,data,t,elapsed,settings,...)
+        local tx=mod._det_stage
+        local lane=tx and tx.phase=="ORDER" and settings==tx.order and whistle_current(tx)
+        if not (lane and lane.running_action==action and action._companion_unit==tx.dog
+            and lane.component.action_context_id==tx.order_context and lane.component.start_t==tx.order_start) then
+            return func(action,reason,data,t,elapsed,settings,...)
+        end
+        local before=tx.extension:remaining_ability_resource(tx.pool)
+        local cost=tx.extension:get_ability_resource_cost_per_charge(whistle_slot)
+        local buff=action._buff_extension
+        local stats=buff and buff:stat_buffs()
+        local scale=stats and (stats[tx.pool.."_resource_consumed_modifier"] or 1)
+        local flat=stats and (stats[tx.pool.."_resource_flat_consumed"] or 0)
+        local free=buff and buff:has_keyword("free_ability_use")
+        local result=func(action,reason,data,t,elapsed,settings,...)
+        local after=tx.extension:remaining_ability_resource(tx.pool)
+        local count=action._remaining_ability_charges_before_use_at_finish
+        local requested=action._ability_cost_at_finish
+        local precision=NetworkConstants.ability_resource_precision
+        local expected=whistle_number(before) and whistle_number(cost) and whistle_number(count)
+            and whistle_number(requested) and scale and flat and math.min(before,(math.min(count,requested)*cost+flat)*scale)
+        local paid=not free and whistle_number(after) and expected and expected>0
+            and whistle_number(precision) and precision>0 and math.abs(before-after-expected)<=1/precision
+        whistle_retire(tx,"TERMINAL",reason,paid and "MATCHING_POOL_DEBIT" or "UNKNOWN")
+        if paid and reason=="action_complete" and _opt("dog_det_notify",true) then
+            mod:info(mod:localize("smartpet_det_fired"))
+        end
+        return result
+    end)
+
     function _detonate_body(t, ctx)
-    	if not _opt("dog_det_enabled", false) then
-    		return
-    	end
-    	if mod._det_stage then
-    		-- A synthesized press the input poll never consumed (menu opened, state change)
-    		-- must not jam auto-detonation forever.
-    		if t - mod._det_last_t > DET_COOLDOWN then
-    			mod._det_stage = nil
-    		end
-    		return
-    	end
+        local tx=mod._det_stage
+        if tx then
+            if tx.phase=="REQUEST" or tx.phase=="ARMED" then
+                if t>tx.requested+.24 or not whistle_opportunity(tx,t) then
+                    whistle_retire(tx,"CANCELLED","request-not-emitted")
+                end
+                return
+            end
+            local lane,fixed=whistle_current(tx)
+            if not lane then
+                whistle_retire(tx,"UNCONFIRMED","native-owner-changed")
+            elseif tx.phase=="ORDER" then
+                if lane.component.action_context_id~=tx.order_context or lane.component.start_t~=tx.order_start
+                    or not lane.running_action then whistle_retire(tx,"UNCONFIRMED","missing-native-terminal") end
+            elseif tx.phase=="CANCEL" or tx.cancel_requested
+                or not ctx or ctx.companion~=tx.dog or not whistle_opportunity(tx,t) then
+                if tx.phase=="WAIT_AIM" and not whistle_aim(tx,lane)
+                    and lane.component.action_context_id==tx.initial_context and fixed<=tx.aim_deadline then
+                    -- The pressed pattern can still start a native aim. Keep
+                    -- protection until it is observed or the input buffer expires.
+                    tx.cancel_requested=true
+                else
+                    whistle_cancel(tx,lane,fixed,"opportunity-retired")
+                end
+            elseif tx.phase=="RELEASE" and fixed>tx.release_deadline and whistle_aim(tx,lane) then
+                whistle_cancel(tx,lane,fixed,"native-order-not-started")
+            elseif tx.phase=="WAIT_AIM" and fixed>tx.aim_deadline and not whistle_aim(tx,lane) then
+                if lane.component.action_context_id~=tx.initial_context then
+                    whistle_retire(tx,"UNCONFIRMED","different-native-action")
+                elseif not tx.unconfirmed then
+                    tx.unconfirmed=true
+                    _dbg(t,"whistle UNCONFIRMED: no aim receipt; waiting for current opportunity to end")
+                end
+            elseif (tx.phase=="AIM" or tx.phase=="RELEASE") and not whistle_aim(tx,lane) then
+                whistle_retire(tx,"UNCONFIRMED","native-transition-did-not-match")
+            end
+            return
+        end
+        if not ctx or ctx.kind~=KIND_DOG or not _opt("dog_det_enabled", false) then return end
     	if t - mod._det_last_t < DET_COOLDOWN then
     		return
     	end
@@ -774,13 +1022,9 @@ return function(shared)
     	if t - mod._det_close_since < DET_DWELL then
     		return
     	end
-    	mod._det_stage = "press"
-    	mod._det_hold_until = 0
+        mod._det_stage={phase="REQUEST",unit=ctx.unit,dog=dog,target=tgt,reason=reason,requested=t}
     	mod._det_last_t = t
     	mod._det_close_unit = nil
-    	if _opt("dog_det_notify", true) then
-    		mod:info(mod:localize("smartpet_det_fired") .. " (" .. tostring(_breed_name(tgt)) .. ")")
-    	end
     	_dbg(t, "auto-detonate requested (%s): close replicated target=%s; native effect unconfirmed", tostring(reason), tostring(_breed_name(tgt)))
     end
 

@@ -3,8 +3,8 @@
   "branch": "smartfamily-143-b18",
   "imported_specification": "B18_CONSOLIDATED_V1",
   "audited_checkpoint": "0412-02",
-  "reconciled_head": "a726bfd0b1d4b25c58e5d321122e66c75057385c",
-  "remote_head": "a726bfd0b1d4b25c58e5d321122e66c75057385c",
+  "reconciled_head": "752a3496339a7e16858986d866c74019b2b0934d",
+  "remote_head": "752a3496339a7e16858986d866c74019b2b0934d",
   "state": "DEVELOPMENT_CANDIDATE",
   "environment": {
     "luajit": "UNAVAILABLE_REPORTED_BY_USER",
@@ -362,8 +362,8 @@
     "M02-SHIVS": {
       "state": "IMPLEMENTED_AWAITING_EXTERNAL_VALIDATION",
       "source_evidence": [],
-      "commit": null,
-      "push_verified": false,
+      "commit": "752a3496339a7e16858986d866c74019b2b0934d",
+      "push_verified": true,
       "acceptance": "NOT_ATTEMPTED",
       "current_checkpoint": {
         "source": "SmartMeleePlanLifecycle.lua:melee_contact_value146; SmartMeleeDualShivsThrow.lua:yield_to_melee; SmartMeleeDecisionEngine.lua:choose; SmartMeleeSpecialSemantics.lua:estimate_action_damage",
@@ -426,11 +426,16 @@
       }
     },
     "F04-WHISTLE": {
-      "state": "PENDING_LATEST_SOURCE_RECONCILIATION",
+      "state": "IMPLEMENTED_AWAITING_EXTERNAL_VALIDATION",
       "source_evidence": [],
       "commit": null,
       "push_verified": false,
-      "acceptance": "NOT_ATTEMPTED"
+      "acceptance": "NOT_ATTEMPTED",
+      "current_checkpoint": {
+        "source": "SmartPetOrdersAndDetonation.lua:whistle_begin, _det_input146 and ActionOrderCompanion lifecycle; SmartPetViewAndTagging.lua:_order_legacy_get; SmartPetConfigAndContext.lua:_pet_clock_reset_next21",
+        "implemented": "The existing Pet owner binds synthetic G to the current registered whistle, companion, target, handler and resource pool. The exact native aim precedes the one legal release. Physical G wins, and an owned aim is cancelled without issuing a new release. The native order start, matching scoped debit at finish and terminal are distinct. A rejected or ambiguous press cannot retry from elapsed time alone. The acceptance message requires a complete native order and matching debit."
+      },
+      "acceptance_pending": "External native aim/release, rejected lease, manual G, context replacement, same-pool debit and action finish, with independent server-effect evidence."
     },
     "F04-BASE-SKULL": {
       "state": "PENDING_LATEST_SOURCE_RECONCILIATION",
@@ -1032,11 +1037,11 @@
       "members": [
         "M02-SHIVS"
       ],
-      "commit": null,
-      "push_verified": false
+      "commit": "752a3496339a7e16858986d866c74019b2b0934d",
+      "push_verified": true
     },
     "DEV_14": {
-      "state": "PENDING",
+      "state": "IMPLEMENTED_AWAITING_EXTERNAL_VALIDATION",
       "members": [
         "F04-WHISTLE"
       ],
@@ -1430,9 +1435,9 @@
     "DEFERRED_BY_USER"
   ],
   "current_work": {
-    "batch": "DEV_14",
-    "unit": "F04-WHISTLE",
-    "next_step": "Read exact Companion Whistle contract and current ownership, permanent charge and native tag invocation/refetch paths."
+    "batch": "DEV_15",
+    "unit": "F04-BASE-SKULL",
+    "next_step": "Read both coupled F04-BASE-SKULL and FG01-SKULL-ORDER canonical/additive contracts and their linked REV2 skull evidence, then implement the matching local order receipts together."
   },
   "release_approved": false,
   "bootstrap": {

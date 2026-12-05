@@ -507,10 +507,10 @@ local localization = {
 		en = "Reserve for ordinary targets and opted-in captains. Default 1. Confirmed boss targets and exact teammate-rescue targets may use the last available charge. Ordinary specials/elites also require full native charges and a worthwhile nearby cluster. 0 permits ordinary use without a reserve. Auto-Detonation remains off by default.",
 	},
 	dog_det_notify = {
-		en = "- chat message on auto-detonation",
+		en = "- local message for a confirmed whistle order",
 	},
 	dog_det_notify_desc = {
-		en = "Locally announces when the mod fires the Detonation, so a sudden bang is never a mystery.",
+		en = "Reports when the native whistle order finishes and its ability charge is confirmed.",
 	},
 	group_daemonhost = {
 		en = "Daemonhost protection",
@@ -940,7 +940,7 @@ local localization = {
 		en = "DAEMONHOST PROTECTION: OFF",
 	},
 	smartpet_det_fired = {
-		en = "MASTIFF: auto-Detonation requested",
+		en = "MASTIFF: whistle order completed and ability charge confirmed",
 	},
 	smartpet_lock_cleared = {
 		en = "MASTIFF: manual target lock released",
@@ -1116,8 +1116,8 @@ local _jpl_pl = {
 	["dog_det_enabled_desc"] = "Domyślnie wyłączone. Po włączeniu prosi o Detonation przy właściwym Blitz, dostępnym ładunku i utrzymanym bliskim celu psa. Boss oraz dokładny cel ratowania sojusznika mogą zużyć ostatni ładunek; zwykłe cele i kapitanowie zachowują ustawioną rezerwę. Wysłanie klawisza nie potwierdza efektu na serwerze.",
 	["dog_det_keep_charges"] = "- zachowaj ładunki Blitz w rezerwie",
 	["dog_det_keep_charges_desc"] = "Rezerwa dla zwykłych celów i osobno włączonych kapitanów. Domyślnie 1. Boss oraz dokładny cel ratowania sojusznika mogą użyć ostatniego ładunku. Zwykłe cele wymagają także pełnej liczby natywnych ładunków i odpowiedniej grupy wrogów. 0 znosi rezerwę dla zwykłych celów; nie włącza automatycznego G.",
-	["dog_det_notify"] = "- komunikat czatu po auto-detonacji",
-	["dog_det_notify_desc"] = "Włącza lub wyłącza lokalny komunikat czatu związany z opcją „- komunikat czatu po auto-detonacji”.",
+	["dog_det_notify"] = "- lokalny komunikat po potwierdzonym rozkazie gwizdka",
+	["dog_det_notify_desc"] = "Powiadamia, gdy gra zakończy rozkaz gwizdka i potwierdzi zużycie ładunku umiejętności.",
 	["dog_dist_bomber"] = "- zasięg polowania na Bombera (m)",
 	["dog_dist_bomber_desc"] = "Ustawia dystans używany przez opcję „- zasięg polowania na Bombera (m)”. Wartość podawana jest w metrach.",
 	["dog_dist_burster_forbidden"] = "- zakazany promień (m)",
@@ -1326,7 +1326,7 @@ local _jpl_pl = {
 	["smartpet_close_na"] = "Tryb walki bliskiej dotyczy tylko Cyber-Mastiffa Arbites",
 	["smartpet_close_off"] = "MASTIFF: tryb walki bliskiej WYŁ.",
 	["smartpet_close_on"] = "MASTIFF: tryb walki bliskiej WŁ. (ograniczenie do promienia walki bliskiej)",
-	["smartpet_det_fired"] = "MASTIFF: zgłoszono auto-Detonation",
+	["smartpet_det_fired"] = "MASTIFF: rozkaz gwizdka zakończony, zużycie ładunku potwierdzone",
 	["smartpet_dh_off"] = "OCHRONA PRZED DAEMONHOSTEM: WYŁ.",
 	["smartpet_dh_on"] = "OCHRONA PRZED DAEMONHOSTEM: WŁ.",
 	["smartpet_lock_cleared"] = "MASTIFF: zwolniono ręczną blokadę celu",

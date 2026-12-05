@@ -547,7 +547,6 @@ return function(shared)
     mod._pet_feedback_counters = {}
     mod._pet_order_serial = 0
     mod._det_stage = nil
-    mod._det_hold_until = 0
     mod._det_last_t = -100
     mod._det_close_unit = nil
     mod._det_close_since = 0
@@ -617,6 +616,7 @@ return function(shared)
     local pet_has_context = false
     local pet_context_generation = 0
     function _pet_clock_reset_next21(t)
+        if mod._det_reset146 then mod._det_reset146() end
         pet_has_context = false
         pet_context_generation = pet_context_generation + 1
         pet_owner_refs.targeting, pet_owner_refs.manager, pet_owner_refs.session = nil, nil, nil
@@ -639,7 +639,7 @@ return function(shared)
         for _,key in ipairs({'_auto_f_request','_dodge_request','_slide_request','_suppress_hold',
             '_auto_doctrine_owned','_panic_latch'}) do mod[key]=false end
         for _,key in ipairs({'_heal_auto_hold_until','_heal_auto_next_t','_base_skill_auto_next_t',
-            '_det_hold_until','_det_close_since','_det_cluster_n',
+            '_det_close_since','_det_cluster_n',
             '_skull_skill_preempt_until','_flame_auto_hold_until','_flame_auto_next_t',
             '_auto_f_next_t','_auto_f_lock_until','_auto_doctrine_lock_until',
             '_auto_doctrine_stop_retry_until',

@@ -142,6 +142,7 @@ return function(shared)
     	end
     	local ctx = _ctx()
     	if not ctx then
+            if mod._det_stage then _detonate_tick(t,nil) end
     		mod._skull_state = nil
     		mod._companion_kind = nil
     		if mod._build_profile_unit ~= nil then
@@ -220,7 +221,7 @@ return function(shared)
     	end
     	-- Independent of auto-attack: detonating over a boss the dog reached via a MANUAL
     	-- order is just as valuable, so the opt-in auto-detonate runs on its own switch.
-    	if ctx.kind == KIND_DOG then
+    	if ctx.kind == KIND_DOG or mod._det_stage then
     		_detonate_tick(t, ctx)
     	end
     end

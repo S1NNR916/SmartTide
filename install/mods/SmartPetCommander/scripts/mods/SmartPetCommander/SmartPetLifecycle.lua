@@ -414,7 +414,6 @@ return function(shared)
             if mod._pet_response73 then mod._pet_response73:reset() end
             mod._pet_order_serial = 0
     		mod._det_stage = nil
-    		mod._det_hold_until = 0
     		mod._det_last_t = -100
     		mod._det_close_unit = nil
     		mod._det_close_since = 0

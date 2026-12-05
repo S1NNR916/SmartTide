@@ -346,36 +346,15 @@ return function(shared)
     		mod._suppress_hold = true
     		return false
     	end
-    	-- Synthesized Detonation press: one frame of grenade_ability_pressed=true, a short
-    	-- forced hold, then the genuine released state chains the game's own aim_released →
-    	-- action_order_companion (the actual explosion fires 0.3 s in, server-side). A real
-    	-- key press from the player always wins and cancels the synthetic one.
-    	if action_name == "grenade_ability_pressed" and mod._det_stage == "press" then
-    		local real = _read_real_input(self, action_name)
-    		if real == nil then
-    			mod._det_stage = nil
-    			return func(self, action_name)
-    		end
-    		if real then
-    			mod._det_stage = nil
-    			return real
-    		end
-    		mod._det_stage = "hold"
-    		mod._det_hold_until = _main_now() + 0.15
-    		return true
-    	end
-    	if action_name == "grenade_ability_hold" and mod._det_stage == "hold" then
-    		local real = _read_real_input(self, action_name)
-    		if real then
-    			mod._det_stage = nil
-    			return real
-    		end
-    		if _main_now() < mod._det_hold_until then
-    			return true
-    		end
-    		mod._det_stage = nil
-    		return false
-    	end
+        if mod._det_stage and (action_name=="grenade_ability_pressed" or action_name=="grenade_ability_hold") then
+            local real=_read_real_input(self,action_name)
+            local other=action_name=="grenade_ability_pressed" and "grenade_ability_hold" or "grenade_ability_pressed"
+            local other_real=_read_real_input(self,other)
+            local sample=mod._det_input146(self,action_name,_main_now(),real,other_real)
+            if sample~=nil then return sample end
+            if real~=nil then return real end
+            return func(self,action_name)
+        end
     	if action_name ~= "smart_tag" or not mod._pending_order then
     		return func(self, action_name)
     	end
