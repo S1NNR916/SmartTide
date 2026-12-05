@@ -196,6 +196,25 @@ return function(shared)
         if cache and cache[cache_key] then return cache[cache_key] end
 
         local activation=actions and actions[activated_action]
+        local resource=ctx and ctx.powered_resource146
+        local impact_cooldown
+        if resource and resource.class=="WeaponSpecialExplodeOnImpactCooldown" then
+            local trigger=activation and activation.kind=="activate_special" and activation.activation_time
+            local scale=number146(ctx.time_scale27,1)
+            if type(trigger)=="number" and trigger>=0 and trigger<math.huge and scale>0
+                and not ctx.runtime_special_active and ctx.special_ready==true then
+                local at=trigger/scale
+                local balance,recovery=mod._sms.cooldown_activation146(resource,resource.balance,at)
+                if balance~=nil then
+                    impact_cooldown={balance=balance,recovery=recovery,expires=at+resource.active_duration}
+                end
+            end
+            if not impact_cooldown then
+                local refused={useful=false,score=0,reason="impact-cooldown-activation-unavailable"}
+                if cache then cache[cache_key]=refused end
+                return refused
+            end
+        end
         if activation and activation.charge_template then
             local owner=_local_player_ctx_raw()
             local ws=owner and _weapon_state(owner)
@@ -230,7 +249,7 @@ return function(shared)
         local m = {
             useful = false, score = 0, breakpoint_gain = 0, aoe_gain = 0, control_gain = 0,
             armor_gain = 0, safety_gain = 0, future_gain = 0, static_gain = 0,
-            before = before, after = after,
+            before = before, after = after, impact_cooldown146=impact_cooldown,
         }
         local extra_targets = math.max(0, number146(ctx and ctx.cluster,0) - 1)
         local pressure = ctx and (ctx.incoming_horde or number146(ctx.melee_pressure,0)>=2)

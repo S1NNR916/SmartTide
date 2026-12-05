@@ -65,23 +65,25 @@ end
 function M.timing(state,edge,action,ctx)
     local scale=max(.1,n(ctx.time_scale27,1))
     local hold=max(0,n(edge._sms_wait27,n(edge._sms_charge_hold,0)))
-    local action_start
+    local action_start,windup_start
     if edge.start_action then
         local gate=chain(edge.start_entry,state.used_input,n(edge.prep_time,0))/scale
-        local windup_start=max(state.elapsed,state.start_at+gate)
+        windup_start=max(state.elapsed,state.start_at+gate)
         action_start=windup_start+hold
     else
         action_start=max(state.elapsed,state.start_at+hold)
     end
     local impact=action_start+max(.01,n(action.damage_window_start,.15)/scale)
-    return impact,action_start
+    return impact,action_start,windup_start
 end
 local function eligible(edge,ctx,state)
     if edge.kind~='light' and edge.kind~='heavy' then return false end
     if edge._sms_special_lane then
-        if ctx.suppress_special or ctx.force_normal_attack or ctx.special_lane_spend_ok==false then return false end
-        if state.spent>=n(ctx.special_lane_budget,0) then return false end
-        if ctx.special_ready==false and not (ctx.special_lane_committed and #state.path==0) then return false end
+        if ctx.suppress_special or ctx.force_normal_attack then return false end
+        if #state.path==0 or state.special_balance==nil then
+            if ctx.special_lane_spend_ok==false or state.spent>=n(ctx.special_lane_budget,0) then return false end
+            if ctx.special_ready==false and not (ctx.special_lane_committed and #state.path==0) then return false end
+        end
     end
     return true
 end
@@ -263,21 +265,24 @@ function M.choose(actions,root,ctx,api)
     api._sms_shape_cache_next15={}
     local memo={}
     local edge_cache, variant_cache={},{}
+    local resource=api.project_cooldown146 and ctx.powered_resource146
     local root_state={node=root,start_at=-max(0,n(ctx.root_real_elapsed27,0)),elapsed=0,
+        powered=ctx.runtime_special_active==true,special_balance=resource and resource.balance,
+        special_recovery=resource and resource.recovery,
         used_input=ctx.root_used_input27,path={},damage={},spent=0,control=0,score=0}
     local beam={root_state};local completed={};local partial={}
-    local function project(edge,scene,order,focus,scene_key)
+    local function project(edge,scene,order,focus,scene_key,powered)
         -- Never reuse primary-target forecasts for a different enemy. A
         -- secondary target has its own native armor, hit zone and geometry.
         local k=key(edge)..'|focus:'..tostring(focus or 1)
             ..'|order:'..(order and table.concat(order,',') or '1')
             ..'|scene:'..tostring(scene_key or (n(scene and scene.target_health,nil) or '?'))
+            ..'|powered:'..tostring(powered)
         local p=memo[k]
         if p~=nil then return p~=false and p or nil end
         if stopped45() or stats.evaluated>=projection_limit then stats.budget27=true;return nil end
         stats.evaluated=stats.evaluated+1
-        p=api.project(actions[edge.action_name],edge.action_name,edge._sms_special_lane==true,
-            scene or ctx,edge)
+        p=api.project(actions[edge.action_name],edge.action_name,powered,scene or ctx,edge)
         if p and p.exact and order then
             -- Native target_damage is indexed relative to scene.targets;
             -- replay it into the original group's stable target indexes.
@@ -355,15 +360,29 @@ function M.choose(actions,root,ctx,api)
                             local paid=ctx.special_lane_committed and ((#state.path==0 and e._sms_special_lane)
                                 or (state.path[1] and state.path[1]._sms_special_lane)) and 1 or 0
                             e._sms_projected_spend19=max(0,spent-paid)
-                            local impact,start_at=M.timing(state,e,actions[e.action_name],ctx)
+                            local action=actions[e.action_name]
+                            local impact,start_at,windup_start=M.timing(state,e,action,ctx)
                             -- Bound safety by the full predicted time, including actual charge wait.
                             local safe=impact+.08<n(ctx.imminent_tti,math.huge)
                             if impact<=horizon+.001 and safe then
-                                local p=project(e,scene,order,focus,scene_key)
+                                local balance,recovery,powered
+                                if resource then
+                                    local windup=actions[e.start_action]
+                                    local activation_at=windup and windup.activate_special_during_windup
+                                        and windup_start or start_at
+                                    local root_settings=#state.path==0 and ctx.cooldown_root_settings146 or nil
+                                    balance,recovery,powered=api.project_cooldown146(resource,state,action,
+                                        windup,activation_at,root_settings,ctx.special_reserve18)
+                                else
+                                    powered=e._sms_special_lane==true
+                                end
+                                local p=(not resource or balance~=nil) and project(e,scene,order,focus,scene_key,powered)
                                 e._sms_impact27=impact
-                                if p and (not api.safe or api.safe(e,actions[e.action_name],p.features,scene,state.elapsed)) then
+                                if p and (not api.safe or api.safe(e,action,p.features,scene,state.elapsed)) then
                                     stats.expanded=stats.expanded+1;level_expanded=level_expanded+1;advanced=true
                                     local s={node=e.action_name,start_at=start_at,elapsed=impact,
+                                        special_balance=balance,special_recovery=recovery,
+                                        powered=powered and not action.activate_special_during_sweep,
                                         used_input=e.chain_key,spent=spent,path={},damage=copy(state.damage),
                                         damage_variance_next18=copy(state.damage_variance_next18 or {}),
                                         kill_times_next10=copy(state.kill_times_next10 or {}),
@@ -410,6 +429,10 @@ function M.choose(actions,root,ctx,api)
                                                 ..'|'..math.floor(s.elapsed*5+.5)
                                                 ..'|'..math.floor(min(1,hp_ratio)*8+.5)
                                                 ..'|sec:'..math.floor(secondary/25+.5)
+                                            if resource then
+                                                b=b..'|'..s.special_balance..'|'..math.floor((s.special_recovery or -1)*20)
+                                                    ..'|'..tostring(s.powered)
+                                            end
                                             local prior=pool_best[b]
                                             if not prior or better(s,prior) then pool_best[b]=s end
                                         end

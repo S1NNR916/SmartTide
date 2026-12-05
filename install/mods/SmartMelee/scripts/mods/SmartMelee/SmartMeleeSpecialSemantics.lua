@@ -272,6 +272,34 @@ return function(shared)
         if ok then return result end
     end
 
+    local function cooldown_projection146(ws,slot,template,charges,maximum,cost)
+        local tweak=template.weapon_special_tweak_data
+        local cooldown,duration=tweak.cooldown,tweak.active_duration
+        if type(cooldown)~="number" or not (cooldown>0 and cooldown<math.huge)
+            or type(duration)~="number" or not (duration>0 and duration<math.huge)
+            or cost<=0 or cost>maximum then return end
+        local owner=_local_player_ctx_raw()
+        local unit=owner and owner.unit
+        local weapon=unit and ScriptUnit.has_extension(unit,"weapon_system")
+        local equipped=weapon and weapon._weapons and weapon._weapons[ws.slot]
+        local implementation=equipped and equipped.weapon_special_implementation
+        local ude=unit and ScriptUnit.has_extension(unit,"unit_data_system")
+        local registered=ude and implementation and equipped.weapon_template==template
+            and weapon._unit_data_extension==ude and implementation._weapon_extension==weapon
+            and slot==ude:read_component(ws.slot) and ws.action==ude:read_component("weapon_action")
+            and implementation._inventory_slot_component==ude:write_component(ws.slot)
+        local fixed=ws.action_now_t
+        local recovery=registered and implementation._next_charge_recovery_time
+        if type(fixed)=="number" and fixed>=0 and fixed<math.huge
+            and type(recovery)=="number" and recovery>=0 and recovery<math.huge then
+            recovery=math.max(0,recovery-fixed)
+        else
+            recovery=nil
+        end
+        return {class=template.weapon_special_class,balance=charges,maximum=maximum,
+            activation_debit=cost,cooldown=cooldown,recovery=recovery,active_duration=duration}
+    end
+
     function mod._sms.runtime_special_state(ws,project)
         local slot = ws and ws.slot_component or nil
         local template = ws and ws.template or nil
@@ -311,6 +339,12 @@ return function(shared)
             elseif class=="WeaponSpecialBlockCharges" and required<math.huge
                 and (template.name=="powermaul_shield_p1_m1" or template.name=="powermaul_shield_p1_m2") then
                 resource={class=class,balance=charges,activation_debit=required}
+            elseif class=="WeaponSpecialCooldownCharges" and template.name=="powersword_p3_m1"
+                or class=="WeaponSpecialExplodeOnImpactCooldown"
+                    and (template.name=="ogryn_powermaul_p1_m1" or template.name=="powermaul_2h_p1_m2") then
+                if max_charges==tonumber(slot.max_num_special_charges) then
+                    resource=cooldown_projection146(ws,slot,template,charges,max_charges,required)
+                end
             end
         end
         return {

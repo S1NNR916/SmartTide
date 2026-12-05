@@ -816,6 +816,7 @@ function Engine.choose(actions, root, ctx, api)
     local power_resource=ctx.powered_resource146
     local active_minimum=power_resource and power_resource.active_minimum
     local heat_resource=power_resource and power_resource.heat_rate and power_resource
+    local cooldown_resource=power_resource and power_resource.cooldown and power_resource
     local hard_lockout=heat_resource and heat_resource.lockout_enabled and not heat_resource.soft_lockout
     local time_scale=number(ctx.time_scale27,1)
     if time_scale<=0 then time_scale=1 end
@@ -823,7 +824,8 @@ function Engine.choose(actions, root, ctx, api)
     local beam={{node=root,powered=root_powered,elapsed=0,control=0,
         damage={},path={},exact=0,score=-math.huge,prev_hit_delay=0,
         special_contacts=ctx.special_contact_activations,special_expiry=ctx.special_contact_expiry,
-        special_balance=power_resource and power_resource.balance}}
+        special_balance=power_resource and power_resource.balance,
+        special_recovery=cooldown_resource and cooldown_resource.recovery}}
     local best=nil
     local considered19={}
     local expanded=0
@@ -990,6 +992,18 @@ function Engine.choose(actions, root, ctx, api)
                                     and heat_resource.heat_state~="exploding"
                                     and (not hard_lockout or heat_before_start<1)))
                                 and (not state.special_expiry or state.elapsed+earliest<state.special_expiry)
+                        local projected_balance=state.special_balance
+                        local projected_recovery=state.special_recovery
+                        if cooldown_resource and api.project_cooldown146 then
+                            local start_at=state.elapsed+max(0,earliest-number(action.damage_window_start,0)/impact_scale)
+                            local root=#state.path==0 and ctx.cooldown_root_settings146 or nil
+                            projected_balance,projected_recovery,powered=api.project_cooldown146(cooldown_resource,state,
+                                action,actions[edge.start_action],start_at,root)
+                            if cooldown_resource.class=="WeaponSpecialExplodeOnImpactCooldown" then
+                                powered=powered and (not state.special_contacts or state.special_contacts>0)
+                                    and (not state.special_expiry or state.elapsed+earliest<state.special_expiry)
+                            end
+                        end
                         -- The same attack at 500 HP and at residual 50 HP
                         -- has different effective-damage/TTK breakpoints.
                         local key
@@ -1046,8 +1060,7 @@ function Engine.choose(actions, root, ctx, api)
                             if pred and pred.exact then stats.native=stats.native+1
                             else stats.fallback=stats.fallback+1 end
                         end
-                        local projected_balance=state.special_balance
-                        if power_resource and not heat_resource and api.project_special_balance146 then
+                        if power_resource and not heat_resource and not cooldown_resource and api.project_special_balance146 then
                             projected_balance=api.project_special_balance146(power_resource,projected_balance,action,powered)
                         end
                         if pred and pred~=false and pred.exact and (not power_resource or projected_balance~=nil)
@@ -1079,6 +1092,12 @@ function Engine.choose(actions, root, ctx, api)
                                 local retains_power
                                 if heat_resource then
                                     retains_power=powered and (not hard_lockout or projected_balance<1)
+                                elseif cooldown_resource then
+                                    if cooldown_resource.class=="WeaponSpecialCooldownCharges" then
+                                        retains_power=powered and not action.activate_special_during_sweep
+                                    else
+                                        retains_power=powered and (contacts==nil or contacts>0)
+                                    end
                                 elseif power_resource then
                                     retains_power=not active_minimum or projected_balance>=active_minimum
                                 elseif contacts~=nil then
@@ -1091,7 +1110,9 @@ function Engine.choose(actions, root, ctx, api)
                                 local next_state={node=edge.action_name,elapsed=end_t,
                                     special_contacts=contacts,special_expiry=expiry,
                                     special_balance=projected_balance,
-                                    powered=state.powered and retains_power and not ctx.powered_resource_unknown146,
+                                    special_recovery=projected_recovery,
+                                    powered=retains_power and (state.powered or cooldown_resource and powered)
+                                        and not ctx.powered_resource_unknown146,
                                     spent=(state.spent or 0)+(edge._sms_special_lane and 1 or 0),
                                     control=state.control+number(pred.control,0),
                                     primary_damage=number(state.primary_damage,0),

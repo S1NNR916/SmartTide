@@ -290,6 +290,9 @@ return function(shared)
                         and type(target.total_time)=='number' and target.total_time<math.huge then
                         step_time=math.max(step_time,target.total_time/ctx.time_scale27)
                     end
+                    if special_setup and marginal and marginal.impact_cooldown146 then
+                        consumed_special=step_time<marginal.impact_cooldown146.expires
+                    end
                     local future, tail, future_aim = 0, {}, nil
                     if elapsed + step_time < CFG.SMART_MELEE_SOLVER_HORIZON then
                         future, tail, future_aim = mod._sms.search(actions, edge.action_name, consumed_special,

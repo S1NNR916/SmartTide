@@ -3,8 +3,8 @@
   "branch": "smartfamily-143-b18",
   "imported_specification": "B18_CONSOLIDATED_V1",
   "audited_checkpoint": "0412-02",
-  "reconciled_head": "e3b4ead718d1200cc519182af363359441359c28",
-  "remote_head": "e3b4ead718d1200cc519182af363359441359c28",
+  "reconciled_head": "2560f8a307f04856c7c4f7f9b1033b0ba18d238b",
+  "remote_head": "2560f8a307f04856c7c4f7f9b1033b0ba18d238b",
   "state": "DEVELOPMENT_CANDIDATE",
   "environment": {
     "luajit": "UNAVAILABLE_REPORTED_BY_USER",
@@ -314,8 +314,8 @@
     "M01-HEAT": {
       "state": "IMPLEMENTED_AWAITING_EXTERNAL_VALIDATION",
       "source_evidence": [],
-      "commit": null,
-      "push_verified": false,
+      "commit": "2560f8a307f04856c7c4f7f9b1033b0ba18d238b",
+      "push_verified": true,
       "acceptance": "NOT_ATTEMPTED",
       "current_checkpoint": {
         "source": "SmartMeleeSpecialSemantics.lua:charging_projection146; project_special_balance146; Engine.choose; PlanLifecycle cache identity",
@@ -324,11 +324,16 @@
       "acceptance_pending": "External per-mark heat, template transitions, soft and hard lockout, native deactivation and actual continuation witnesses."
     },
     "M01-COOLDOWN": {
-      "state": "PENDING_LATEST_SOURCE_RECONCILIATION",
+      "state": "IMPLEMENTED_AWAITING_EXTERNAL_VALIDATION",
       "source_evidence": [],
       "commit": null,
       "push_verified": false,
-      "acceptance": "NOT_ATTEMPTED"
+      "acceptance": "NOT_ATTEMPTED",
+      "current_checkpoint": {
+        "source": "SmartMeleeSpecialSemantics.lua:cooldown_projection146; SmartMeleeSpecialResourcePolicy.lua:project_cooldown146; SmartMeleePowerSwordCombo.lua:choose; SmartMeleeDecisionEngine.lua:choose; SmartMeleeActivationPolicy.lua:activation_marginal",
+        "implemented": "Power Sword P3 M1 carries observed slot balance, capacity and registered native recovery deadline through the specialized and generic planners. Projected windup and sweep starts consume the native debit once for a continuous powered lane. The native transition controls active-state carry. Ogryn Power Maul and Crusher P1 M2 share the native relative recovery clock but use their own separately paid activation and ordinary L/H impacts. Only current native charges can admit a real activation."
+      },
+      "acceptance_pending": "External cooldown readback across marks, transitions and unwield, actual captured native payment, contact and exact terminal. Keep impact effects in MELEE03-IMPACT-EFFECT."
     },
     "M01-WAVE": {
       "state": "PENDING_LATEST_SOURCE_RECONCILIATION",
@@ -980,11 +985,11 @@
       "members": [
         "M01-HEAT"
       ],
-      "commit": null,
-      "push_verified": false
+      "commit": "2560f8a307f04856c7c4f7f9b1033b0ba18d238b",
+      "push_verified": true
     },
     "DEV_10": {
-      "state": "PENDING",
+      "state": "IMPLEMENTED_AWAITING_EXTERNAL_VALIDATION",
       "members": [
         "M01-COOLDOWN"
       ],
@@ -1410,9 +1415,9 @@
     "DEFERRED_BY_USER"
   ],
   "current_work": {
-    "batch": "DEV_10",
-    "unit": "M01-COOLDOWN",
-    "next_step": "Reconcile the native cooldown charge lane, exact activation debit and readback against its Power Sword and impact-class contracts."
+    "batch": "DEV_11",
+    "unit": "M01-WAVE",
+    "next_step": "Reconcile exact Force Greatsword charge clearing and timed wave projection with the native kill-count classes and existing Peril/admission owners."
   },
   "release_approved": false,
   "bootstrap": {

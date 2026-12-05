@@ -3,6 +3,35 @@
 return function(shared)
     local _ENV = shared
     if setfenv then setfenv(1, shared) end
+    function mod._sms.cooldown_activation146(resource,balance,elapsed,reserve)
+        if balance<resource.activation_debit+(reserve or 0) then return end
+        return balance-resource.activation_debit,elapsed+resource.active_duration+resource.cooldown
+    end
+
+    function mod._sms.project_cooldown146(resource,state,action,windup,elapsed,root,reserve)
+        local balance,recovery=state.special_balance,state.special_recovery
+        -- Refill is a hypothesis only after a projected departure. The first
+        -- edge still starts from the actual current slot count.
+        if #state.path>0 and resource.recovery and recovery and elapsed>=recovery and balance<resource.maximum then
+            local recovered=math.min(resource.maximum-balance,1+math.floor((elapsed-recovery)/resource.cooldown))
+            balance=balance+recovered
+            recovery=recovery+recovered*resource.cooldown
+        end
+        local active=state.powered and (not state.special_expiry or elapsed<state.special_expiry)
+        if root and resource.class=="WeaponSpecialCooldownCharges" then
+            if root.activate_special_during_sweep or root.activate_special_during_windup
+                and (not root.keep_special_active_on_sweep_chain_from_windup or (windup or action).kind~="sweep") then
+                active=false
+            end
+        end
+        if resource.class=="WeaponSpecialCooldownCharges" and not active
+            and (action.activate_special_during_sweep or windup and windup.activate_special_during_windup) then
+            balance,recovery=mod._sms.cooldown_activation146(resource,balance,elapsed,reserve)
+            active=balance~=nil
+        end
+        return balance,recovery,active
+    end
+
     function mod._sms.project_special_balance146(resource,balance,action,powered,elapsed)
         if resource.heat_rate then
             if not powered or resource.heat_state=="lockout" or resource.heat_state=="exploding" then return balance end

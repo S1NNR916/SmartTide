@@ -68,7 +68,10 @@ end
 function M.admit(state,ctx,baseline)
     local spent=M.new_spends(state,ctx)
     if spent<=0 then return true,'normal-or-paid' end
-    if spent*max(1,n(ctx.special_charge_required,1))>n(ctx.special_charges,0) then return false,'charges' end
+    local first=state.path and state.path[1]
+    local live_spends=state.special_balance==nil and spent
+        or (first and first._sms_special_lane and not ctx.special_lane_committed and 1 or 0)
+    if live_spends*max(1,n(ctx.special_charge_required,1))>n(ctx.special_charges,0) then return false,'charges' end
     if not baseline or n(baseline.score,0)<=0 then return false,'no-normal-comparison' end
     local threshold=M.threshold(ctx)
     local gain=n(state.score,0)/baseline.score-1

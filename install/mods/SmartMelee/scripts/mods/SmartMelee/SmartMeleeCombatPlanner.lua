@@ -263,6 +263,9 @@ return function(shared)
             end
         end
         if ctx.powered_resource146 then api.project_special_balance146=mod._sms.project_special_balance146 end
+        if ctx.powered_resource146 and ctx.powered_resource146.cooldown then
+            api.project_cooldown146=mod._sms.project_cooldown146
+        end
         local impact17=mod.smart_learning and mod.smart_learning.impact
         local sample17=impact17 and (tonumber(ctx.now) or 0)>=(mod._impact_melee_next17 or -100)
         if sample17 then mod._impact_melee_next17=(tonumber(ctx.now) or 0)+(ctx.combo27 and 4 or 1) end
@@ -593,6 +596,7 @@ return function(shared)
             end
         end
         local root_settings = actions[action_name]
+        ctx.cooldown_root_settings146=ws.action_name==action_name and root_settings or nil
         ctx.special_lane_committed = type(root_settings) == "table"
             and (root_settings.activate_special_during_windup == true
                 or tostring(root_settings.start_input or "") == "start_attack_special") or false
