@@ -3,6 +3,7 @@
 return function(shared)
     local _ENV = shared
     if setfenv then setfenv(1, shared) end
+    local lifecycle_finite146 = mod._sms._lifecycle_finite146
     -- A cached single-target score cannot remain valid after a second target
     -- is wounded, killed, or leaves the known native scene. This is a bounded
     -- O(2) recheck using the already selected secondary units, not a new
@@ -304,6 +305,43 @@ return function(shared)
             and type(time)=='number' and time>0 and time<math.huge then
             return {unit=status.unit,health=hp,time=time}
         end
+    end
+
+    function mod._sms.melee_contact_value146(ws,ctx,now,target,window)
+        local plan=mod._smart_melee_plan
+        local status=plan and plan.context and plan.context.status
+        local result=plan and plan.decision_engine
+        local first=result and result.first_prediction
+        local at=mod._smart_melee_plan_cached_at135
+        if not (status and status.unit==target and status.source_generation22 and status.geometry22=="A"
+            and plan.first and (plan.first.kind=="light" or plan.first.kind=="heavy")
+            and first and first.exact and (not first.projected_target or first.projected_target==target)
+            and lifecycle_finite146(at) and now>=at and now-at<=.12
+            and mod._sms.primary_context_valid_next22(status,ws,ctx,now)
+            and plan.context.shivs_simulation146==ws.action_simulation_generation
+            and mod._sms.cached_scene_valid_next15(plan)) then return end
+        local hp=mod._smart_melee_plan_hp50
+        local impact=result.first_impact_t141
+        if not (lifecycle_finite146(hp) and hp>0 and mod._sms.target_health(target)==hp
+            and lifecycle_finite146(impact) and impact>0 and impact<=window) then return end
+        local damage=first.target_damage
+        local primary=damage and damage[1]
+        if not lifecycle_finite146(primary) or primary<=0 then return end
+        local collateral=math.max(0,(first.expected or primary)-primary)
+        local control=first.control or 0
+        local second=result.second_prediction146
+        local second_t=result.second_impact146
+        local second_damage=second and second.target_damage and second.target_damage[1]
+        local continuation=second and second.exact and second.projected_target==target
+            and lifecycle_finite146(second_t) and second_t>=impact and second_t<=window
+            and lifecycle_finite146(second_damage) and second_damage>0
+        if continuation then
+            primary=primary+second_damage
+            collateral=collateral+math.max(0,(second.expected or second_damage)-second_damage)
+            control=math.max(control,second.control or 0)
+        end
+        return {health=hp,time=impact,damage=math.min(hp,primary),collateral=collateral,control=control,
+            cleave=first.cleave,continuation=continuation==true,armor=status.armor_type}
     end
 
     function mod._sms.follow_reachable(ws, action_name, now)

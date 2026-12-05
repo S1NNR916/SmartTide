@@ -8,6 +8,7 @@ return function(shared)
     local Rules = mod:io_dofile("SmartMelee/scripts/mods/SmartMelee/SmartMeleeShivsThrowRules")
     assert(type(Rules) == "table" and type(Rules.camera_policy) == "function", "Shivs throw rules unavailable")
     local FixedFrame=require("scripts/utilities/fixed_frame")
+    local HitZone=require("scripts/utilities/attack/hit_zone")
     local CFG_SHIVS = {
         SCAN = 0.13, MAX_ENEMIES = 88,
         AIM_TIMEOUT = 0.24, READY_TIMEOUT = 0.24, ACK_TIMEOUT = 0.30,
@@ -38,7 +39,7 @@ return function(shared)
             or not tweak or tonumber(tweak.num_charges_to_consume_on_activation) ~= 1 then return nil end
         local ok, count = pcall(function() return ws.slot_component.num_special_charges end)
         if not ok or type(count) ~= "number" or count~=count or count < 1 or count==math.huge then return nil end
-        return action, count
+        return action, count, tweak.num_charges_to_consume_on_activation
     end
     local function safe_chain(ws, now)
         if not ws or ws.action_name == "action_special_throw" then return false end
@@ -178,29 +179,54 @@ return function(shared)
         local direction=delta/dist
         -- Both marks use this native projectile filter and a .2 m forward
         -- spawn offset. This confirms a clear direct path to the live body.
-        local ok,hit,_position,_distance,_normal,actor=pcall(PhysicsWorld.raycast,pw,eye+direction*.2,direction,dist,
+        local ok,hit,_position,distance,_normal,actor=pcall(PhysicsWorld.raycast,pw,eye+direction*.2,direction,dist,
             "closest","types","both","collision_filter","filter_player_character_shooting_projectile")
         if not ok or not hit or not actor then return false end
         local identified,unit=pcall(Actor.unit,actor)
-        return identified and unit==target
+        if not identified or unit~=target then return false end
+        local has_zone,zone=pcall(HitZone.get_name,target,actor)
+        return true,has_zone and zone or nil,distance
     end
     local function project(eye, point)
         return Rules.bearing(point.x - eye.x, point.y - eye.y, point.z - eye.z)
     end
-    local function yield_to_melee(ctx, ws, now, action, target)
+    local function yield_to_melee(ctx,ws,now,action,target,zone,flight_distance,charges,cost,tags)
         local sms=mod._sms
-        local finish=sms and sms.reachable_melee_finish and sms.reachable_melee_finish(ws,ctx,now)
-        if not finish or finish.unit~=target or sms.target_health(target)~=finish.health then return false end
         local ext=ScriptUnit.has_extension(ctx.unit,"weapon_system")
         if not ext or type(ext._weapon_tweak_template)~="function" then return false end
         local settings=ext:_weapon_tweak_template("weapon_handling",action.weapon_handling_template)
         local scale=type(settings)=="table" and settings.time_scale
         local fire=action.fire_time
-        -- Both native throw routes have no action-time stat modifiers. A
-        -- lethal in-reach swing arriving before launch saves the resource.
-        return type(scale)=="number" and scale>0 and scale<math.huge
-            and type(fire)=="number" and fire>=0 and fire<math.huge
-            and finish.time<=fire/scale
+        if not (type(scale)=="number" and scale>0 and scale<math.huge
+            and type(fire)=="number" and fire>=0 and fire<math.huge) then return false end
+        local launch=fire/scale
+        local finish=sms.reachable_melee_finish(ws,ctx,now)
+        if finish and finish.unit==target and sms.target_health(target)==finish.health
+            and finish.time<=launch then return true end
+        local locomotion=action.projectile_template and action.projectile_template.locomotion_template
+        local spawn=locomotion and locomotion.spawn_projectile_parameters
+        local speed=spawn and spawn.initial_speed
+        if not (type(speed)=="number" and speed>0 and speed<math.huge and type(zone)=="string"
+            and type(flight_distance)=="number" and flight_distance>=0 and flight_distance<math.huge) then return false end
+        -- Use the direct flight at native launch speed as the early comparison
+        -- window. Do not assume a hit, favorable drag or enemy movement.
+        local window=launch+flight_distance/speed
+        local melee=sms.melee_contact_value146(ws,ctx,now,target,window)
+        if not melee or not melee.armor then return false end
+        local hp=melee.health
+        local damage=sms.estimate_action_damage(action,false,{
+            status={unit=target,distance=flight_distance+.2},hit_zone=zone,armor_type=melee.armor,
+        },{shivs_impact146=true})
+        if type(damage)~="number" or damage~=damage or damage<0 or damage>=math.huge then return false end
+        local impact=math.min(hp,damage)
+        if damage>=hp then return melee.damage>=hp end
+        if tags.disabler or tags.monster or tags.captain or tags.witch or tags.daemonhost then
+            return impact>0 and melee.damage>=impact
+        end
+        local group=melee.cleave and melee.cleave>0 and math.min(melee.collateral*.25,hp*.12) or 0
+        local control=melee.control*hp*.03
+        local saved=math.min(.06,.08*cost/charges)*impact
+        return melee.damage>=impact*.8 and melee.damage+group+control+saved>=impact
     end
     local function score_target(unit, eye, yaw, pitch, charges)
         if not HEALTH_ALIVE[unit] then return nil end
@@ -244,17 +270,25 @@ return function(shared)
         end
         local pw = physics_world()
         if not pw then return nil end
-        if first and clear_los(pw,eye,first.point,first.unit) then return first end
-        if second and clear_los(pw,eye,second.point,second.unit) then return second end
+        for i=1,2 do
+            local picked=i==1 and first or second
+            if picked then
+                local clear,zone,flight_distance=clear_los(pw,eye,picked.point,picked.unit)
+                if clear then
+                    picked.impact_zone,picked.flight_distance=zone,flight_distance
+                    return picked
+                end
+            end
+        end
         return nil
     end
     local function can_start(now, ctx, ws)
         if not ctx or not ctx.unit or not ws or ws.clock_generation==nil or ws.action_simulation_generation==nil
             or not enabled() or busy() or now < (mod._shivs_next_t or 0)
             or now - (mod._shivs_last_look_t or -100) <= CFG_SHIVS.RECENT_LOOK then return nil end
-        local action, charges = native(ws)
+        local action, charges, cost = native(ws)
         if not action or not safe_chain(ws, now) then return nil end
-        return action, charges
+        return action, charges, cost
     end
     local function suppress_lmb(cache, lookup, index)
         if lookup.action_one_pressed then _cache_set(cache, lookup, "action_one_pressed", index, false) end
@@ -273,6 +307,10 @@ return function(shared)
         end
         if tx then
             if tx.stage == "requested" or tx.stage == "aimed" then
+                if ws.action_context_id146~=tx.source_context or ws.action_start_t~=tx.source_start then
+                    mod._shivs_cancel("native-source-changed",false,now)
+                    return false
+                end
                 if now > tx.began_t + CFG_SHIVS.AIM_TIMEOUT then
                     mod._shivs_cancel("aim-timeout", false, now)
                     return false
@@ -282,7 +320,7 @@ return function(shared)
                         mod._shivs_cancel("chain-or-target-lost", false, now)
                         return false
                     end
-                    local action, charges = native(ws)
+                    local action, charges, cost = native(ws)
                     local core=get_mod("SmartCombatCore")
                     local dh=core and core.daemonhost_policy
                     if not action or not Rules.spend_allowed(charges, tx.tags, tx.distance, tx.active_daemonhost)
@@ -290,14 +328,17 @@ return function(shared)
                         mod._shivs_cancel("charge-lost", false, now)
                         return false
                     end
-                    if (physical_lmb or physical_lmb_hold) and yield_to_melee(ctx,ws,now,action,tx.target) then
-                        mod._shivs_cancel("reachable-melee-finish", false, now)
-                        return false
-                    end
                     local eye=select(1,_camera(ctx))
                     local point=enemy_body(tx.target)
-                    if not eye or not point or not clear_los(physics_world(),eye,point,tx.target) then
+                    local clear,zone,flight_distance
+                    if eye and point then clear,zone,flight_distance=clear_los(physics_world(),eye,point,tx.target) end
+                    if not clear then
                         mod._shivs_cancel("throw-path-changed",false,now)
+                        return false
+                    end
+                    if (physical_lmb or physical_lmb_hold)
+                        and yield_to_melee(ctx,ws,now,action,tx.target,zone,flight_distance,charges,cost,tx.tags) then
+                        mod._shivs_cancel("reachable-melee-value",false,now)
                         return false
                     end
                     local yaw,pitch,distance=project(eye,point)
@@ -322,6 +363,7 @@ return function(shared)
                     if lookup.weapon_extra_hold then _cache_set(cache, lookup, "weapon_extra_hold", index, false) end
                     suppress_lmb(cache, lookup, index)
                     tx.fixed_press,tx.before_context,tx.shots_before,tx.charges_before=fixed,ws.action_context_id146,shots,charges
+                    tx.charge_cost=cost
                     tx.stage, tx.injected_t = "await_ack", now
                     _mark_injection("smart-melee-dual-shivs-throw")
                     mod:info("SMARTMELEE SHIVS throw requested weapon=%s angle=%.2f restore=%s charges=%d",
@@ -334,7 +376,7 @@ return function(shared)
             end
             if tx.stage == "await_ack" then
                 local charges=ws.slot_component and ws.slot_component.num_special_charges
-                if throw_context(tx,ws) and type(charges)=="number" and charges<tx.charges_before then
+                if throw_context(tx,ws) and charges==tx.charges_before-tx.charge_cost then
                     tx.stage, tx.ack_t = "await_fire", now
                     tx.throw_context,tx.throw_start=ws.action_context_id146,ws.action_start_t
                 elseif now > tx.injected_t + CFG_SHIVS.ACK_TIMEOUT then
@@ -368,7 +410,7 @@ return function(shared)
         if not lookup.weapon_extra_pressed or not cache[lookup.weapon_extra_pressed]
             or cache[lookup.weapon_extra_pressed][index] == nil
             or physical_rmb or physical_special or physical_special_hold then return false end
-        local action, charges = can_start(now, ctx, ws)
+        local action, charges, cost = can_start(now, ctx, ws)
         if not action or now < (mod._shivs_next_scan_t or 0) then return false end
         mod._shivs_next_scan_t = now + CFG_SHIVS.SCAN
         local eye, fwd, rot = _camera(ctx)
@@ -376,11 +418,13 @@ return function(shared)
         local cy, cp = Quaternion.yaw(rot), Quaternion.pitch(rot)
         local ok, picked = pcall(select_target, charges, eye, cy, cp)
         if not ok or not picked then return false end
-        if (physical_lmb or physical_lmb_hold) and yield_to_melee(ctx,ws,now,action,picked.unit) then return false end
+        if (physical_lmb or physical_lmb_hold) and yield_to_melee(ctx,ws,now,action,picked.unit,
+            picked.impact_zone,picked.flight_distance,charges,cost,picked.tags) then return false end
         mod._shivs_tx = {
             stage = "requested", began_t = now, seq = look_seq(),
             player_unit = ctx.unit, weapon = ws.template_name, target = picked.unit,
             template=ws.template,clock=ws.clock_generation,simulation=ws.action_simulation_generation,
+            source_context=ws.action_context_id146,source_start=ws.action_start_t,
             epoch=mod._intent_epoch or 0,active_daemonhost=picked.active_daemonhost,
             yaw = picked.yaw, pitch = picked.pitch, angle = picked.angle,
             distance = picked.distance, restore = picked.restore,
@@ -422,6 +466,7 @@ return function(shared)
         end
         if tx.stage == "requested" then
             if now > tx.began_t + CFG_SHIVS.AIM_TIMEOUT or not safe_chain(ws, now)
+                or ws.action_context_id146~=tx.source_context or ws.action_start_t~=tx.source_start
                 or not HEALTH_ALIVE[tx.target] or now - (mod._shivs_last_look_t or -100) <= CFG_SHIVS.RECENT_LOOK then
                 mod._shivs_cancel("snap-no-longer-safe", false, now)
                 return

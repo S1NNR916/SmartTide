@@ -3,8 +3,8 @@
   "branch": "smartfamily-143-b18",
   "imported_specification": "B18_CONSOLIDATED_V1",
   "audited_checkpoint": "0412-02",
-  "reconciled_head": "03a922789c51cc3e04ea7f037ff40977ee4d7ffe",
-  "remote_head": "03a922789c51cc3e04ea7f037ff40977ee4d7ffe",
+  "reconciled_head": "a726bfd0b1d4b25c58e5d321122e66c75057385c",
+  "remote_head": "a726bfd0b1d4b25c58e5d321122e66c75057385c",
   "state": "DEVELOPMENT_CANDIDATE",
   "environment": {
     "luajit": "UNAVAILABLE_REPORTED_BY_USER",
@@ -350,8 +350,8 @@
     "M01-HAMMER": {
       "state": "IMPLEMENTED_AWAITING_EXTERNAL_VALIDATION",
       "source_evidence": [],
-      "commit": null,
-      "push_verified": false,
+      "commit": "a726bfd0b1d4b25c58e5d321122e66c75057385c",
+      "push_verified": true,
       "acceptance": "NOT_ATTEMPTED",
       "current_checkpoint": {
         "source": "SmartMeleeActionTiming.lua:sweep_state143; SmartMeleeSpecialSemantics.lua:hammer_projection146; SmartMeleeSpecialResourcePolicy.lua:project_hammer146; SmartMeleeDecisionEngine.lua:choose; SmartMeleeChargeAndExecutionState.lua:decision_recovery",
@@ -360,11 +360,16 @@
       "acceptance_pending": "External per-mark native expiry, miss, non-abort character finish, conditional penetration abort, hazard exclusion, disorientation and native end-time witnesses."
     },
     "M02-SHIVS": {
-      "state": "PENDING_LATEST_SOURCE_RECONCILIATION",
+      "state": "IMPLEMENTED_AWAITING_EXTERNAL_VALIDATION",
       "source_evidence": [],
       "commit": null,
       "push_verified": false,
-      "acceptance": "NOT_ATTEMPTED"
+      "acceptance": "NOT_ATTEMPTED",
+      "current_checkpoint": {
+        "source": "SmartMeleePlanLifecycle.lua:melee_contact_value146; SmartMeleeDualShivsThrow.lua:yield_to_melee; SmartMeleeDecisionEngine.lua:choose; SmartMeleeSpecialSemantics.lua:estimate_action_damage",
+        "implemented": "Both Dual Shivs marks prefer supported fresh melee value on the identical live target when physical primary is held. The selected plan supplies first contact and one supported same-target continuation within the native launch and early flight window. Existing melee lethal-before-launch stays independent. The throw comparison uses the observed direct ray zone, native single-impact profile and live charge cost. The exact same source action and native debit are rechecked through the existing throw owner."
+      },
+      "acceptance_pending": "External native nonlethal and continuation comparisons, charge and projectile receipts, LOS change, physical takeover and weapon generation. Launch receipt never credits unmatched damage reports; witness infrastructure remains A09-REPORT-WITNESSES."
     },
     "R01-CHEM": {
       "state": "PENDING_LATEST_SOURCE_RECONCILIATION",
@@ -1019,11 +1024,11 @@
       "members": [
         "M01-HAMMER"
       ],
-      "commit": null,
-      "push_verified": false
+      "commit": "a726bfd0b1d4b25c58e5d321122e66c75057385c",
+      "push_verified": true
     },
     "DEV_13": {
-      "state": "PENDING",
+      "state": "IMPLEMENTED_AWAITING_EXTERNAL_VALIDATION",
       "members": [
         "M02-SHIVS"
       ],
@@ -1425,9 +1430,9 @@
     "DEFERRED_BY_USER"
   ],
   "current_work": {
-    "batch": "DEV_13",
-    "unit": "M02-SHIVS",
-    "next_step": "Read exact dual shiv equipped marks, native charge/throw requirements and delegated receipt owner before making changes."
+    "batch": "DEV_14",
+    "unit": "F04-WHISTLE",
+    "next_step": "Read exact Companion Whistle contract and current ownership, permanent charge and native tag invocation/refetch paths."
   },
   "release_approved": false,
   "bootstrap": {

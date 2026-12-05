@@ -537,6 +537,7 @@ return function(shared)
         if not action_name then return nil,'native-root-unavailable' end
         local runtime_special_active = ws.slot_component and ws.slot_component.special_active == true or false
         local ctx = mod._sms.context(status,now,defense)
+        ctx.shivs_simulation146=ws.action_simulation_generation
         ctx._planner_budget45=budget45
         -- Native block witness is keyed to the very same equipped weapon.
         -- Switching slots or templates invalidates the planner preference.

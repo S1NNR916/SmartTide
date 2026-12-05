@@ -819,6 +819,7 @@ function Engine.choose(actions, root, ctx, api)
     local cooldown_resource=power_resource and power_resource.cooldown and power_resource
     local wave_resource=api.project_wave146 and power_resource
     local hammer=api.project_hammer146 and ctx.hammer146
+    local shivs=ctx.template_name=="dual_shivs_p1_m1" or ctx.template_name=="dual_shivs_p1_m2"
     local hard_lockout=heat_resource and heat_resource.lockout_enabled and not heat_resource.soft_lockout
     local time_scale=number(ctx.time_scale27,1)
     if time_scale<=0 then time_scale=1 end
@@ -1162,6 +1163,13 @@ function Engine.choose(actions, root, ctx, api)
                                     action_scale18=impact_scale,
                                     first_impact_t141=state.first_impact_t141 or end_t,
                                     first_prediction141=state.first_prediction141 or pred}
+                                if shivs and #state.path==1 then
+                                    next_state.second_impact146=end_t
+                                    next_state.second_prediction146=pred
+                                else
+                                    next_state.second_impact146=state.second_impact146
+                                    next_state.second_prediction146=state.second_prediction146
+                                end
                                 local td=pred.target_damage or {pred.expected}
                                 for target_index,amount in pairs(td) do
                                     if type(target_index)=="number" then
@@ -1517,6 +1525,7 @@ function Engine.choose(actions, root, ctx, api)
         aim_action_name=first.action_name,first_prediction=best.first_prediction141,
         stats=stats,engine=Engine.VERSION,
         first_impact_t141=best.first_impact_t141,
+        second_impact146=best.second_impact146,second_prediction146=best.second_prediction146,
         outcome_reason141=best.outcome_reason141 or 'baseline',
         precontact_risk146=best.precontact_risk146 or 'none',
         first_hit_preflight146=best.first_hit_preflight146 or 'GEOMETRY_ONLY'},stats

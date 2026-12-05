@@ -4,6 +4,7 @@ return function(shared)
     local _ENV = shared
     if setfenv then setfenv(1, shared) end
     local Breed = require("scripts/utilities/breed")
+    local projectile_power=require("scripts/settings/damage/power_level_settings").default_power_level
     function mod._sms.native_manual_special_off18(template,name)
         local tweak=template and template.weapon_special_tweak_data
         return (name=="crowbar_p1_m1" or name=="saw_p1_m1")
@@ -564,9 +565,13 @@ return function(shared)
         local native_target31=action.kind=="damage_target"
         local native_shout31=action.kind=="weapon_shout"
         local native_push31=action.kind=="push"
+        local projectile=opts.shivs_impact146 and action.kind=="weapon_throw" and action.projectile_template
+        local impact=projectile and projectile.damage and projectile.damage.impact
+        if opts.shivs_impact146 and not (impact and impact.delete_on_impact==true and impact.damage_profile and impact.damage_type
+            and not impact.speed_to_charge_settings and not action.use_charge) then return nil end
         local native_non_sweep31=native_target31 or native_shout31 or native_push31
         local attack_type=AttackSettings.attack_types.melee
-        if native_target31 then attack_type=AttackSettings.attack_types.ranged
+        if native_target31 or impact then attack_type=AttackSettings.attack_types.ranged
         elseif native_push31 then attack_type=AttackSettings.attack_types.push
         elseif native_shout31 then
             attack_type=action.attack_type
@@ -585,7 +590,7 @@ return function(shared)
             else zone='center_mass' end
         elseif native_shout31 or native_push31 then zone='torso' end
         if type(zone)~='string' or string.find(zone,'shield',1,true) then return nil end
-        if native_non_sweep31 then
+        if native_non_sweep31 or impact then
             local ok,value=pcall(Armor.armor_type,target_unit,target_breed,zone,attack_type)
             if not ok or value==nil then return nil end
             armor_type=value
@@ -625,7 +630,12 @@ return function(shared)
         -- initialize charge_level=1 and only read the component for use_charge.
         -- This is a native constant for both Light and Heavy, not a claim that
         -- the hold is complete. Timing and auto_completed stay independent.
-        if (action.kind=="sweep" and not action.use_charge)
+        if impact then
+            local limits=NetworkConstants and NetworkConstants.weapon_charge_level
+            local modifier=attacker_stats and attacker_stats.charge_level_modifier or 1
+            if not limits then return nil end
+            charge_level=math.clamp(modifier,limits.min,limits.max)
+        elseif (action.kind=="sweep" and not action.use_charge)
             or (native_target31 and not action.use_charge_level) then
             charge_level=1
         elseif native_shout31 or native_push31 then
@@ -636,20 +646,30 @@ return function(shared)
         elseif charge_level ~= nil then
             charge_level = math.max(0.05, math.min(1, charge_level))
         end
+        local owner_breed,owner_unit,owner_buffs
+        local attacking_unit=player_unit
+        if impact then
+            -- The projectile has no character component. The live player is
+            -- its owner, while the actual projectile identity is not yet known.
+            owner_breed,owner_unit,owner_buffs=attacker_breed,player_unit,attacker_buffs
+            attacking_unit,attacker_breed,attacker_buffs,attacker_stats=nil,nil,nil,nil
+        end
         local auto_completed = opts.auto_completed_action == true
-        if native_non_sweep31 then auto_completed=nil end
+        if native_non_sweep31 or impact then auto_completed=nil end
         local ok_count, count = pcall(mod._sms_Action.num_damage_templates, action)
         count = ok_count and math.max(1, math.min(6, tonumber(count) or 1)) or 1
         local total, accounted = 0, 0
         for i=1,count do
             local ok_p, normal, special = pcall(mod._sms_Action.damage_template, action, i)
             if ok_p then
-                local profile = special_active and (special or (i==1 and named_special) or normal) or (normal or special)
-                local dtype = mod._sms._damage_type_for(action, profile, special_active == true,i)
+                local profile = impact and impact.damage_profile
+                    or (special_active and (special or (i==1 and named_special) or normal) or (normal or special))
+                local dtype = impact and impact.damage_type or mod._sms._damage_type_for(action,profile,special_active==true,i)
                 if type(profile) == "table" and dtype then
                     local ok_target, target_settings = pcall(DamageProfile.target_settings, profile, target_index)
                     local ok_lerp, lerps = pcall(DamageProfile.lerp_values, profile, player_unit, target_index)
                     local ok_power, power_level = pcall(mod._sms_Action.power_level, action, i)
+                    if impact then ok_power,power_level=true,projectile_power end
                     if ok_target and target_settings and ok_lerp and type(lerps)=="table"
                         and ok_power and tonumber(power_level) then
                         local drop_lerps31=lerps
@@ -663,13 +683,13 @@ return function(shared)
                         if not ok_drop then dropoff = false end
                         local ok_damage, dmg = pcall(DamageCalculation.calculate,
                             profile, dtype, target_settings, lerps, zone,
-                            power_level, charge_level, target_breed, nil, attacker_breed,
+                            power_level, charge_level, target_breed, owner_breed, attacker_breed,
                             false, hit_weakspot, false, false, false, dropoff,
                             attack_type, attacker_stats, target_stats,
                             attacker_buffs, target_buffs, false,
                             health_ext, toughness_ext, armor_type,
                             stagger, 0, false, distance, target_unit,
-                            auto_completed, 0, 0, player_unit, nil, nil, target_index)
+                            auto_completed, 0, 0, attacking_unit, owner_unit, owner_buffs, target_index)
                         dmg = ok_damage and tonumber(dmg) or nil
                         if dmg and dmg>=0 then
                             -- 'separate' sweep process mode can produce multiple impacts.
