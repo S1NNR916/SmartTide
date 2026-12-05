@@ -108,6 +108,9 @@ return function(shared)
         if name~='forcesword_2h_p1_m1' and name~='forcesword_2h_p1_m2' then return nil end
         local template=ctx.weapon_template
         if type(template)~="table" then return nil end
+        local resource=ctx.powered_resource146
+        if not resource or resource.class~="WeaponSpecialKillCountCharges" or not resource.clear_on_activation
+            or ctx.runtime_special_active or type(activation.charge_template)~="string" then return nil end
         local tweak=template.weapon_special_tweak_data
         local wave=type(tweak)=='table' and tweak.slash_settings or nil
         local thresholds=type(tweak)=='table' and tweak.thresholds or nil
@@ -133,8 +136,7 @@ return function(shared)
             end
         end
         if low~=0 or not middle or not high or middle<=low or high<=middle then return nil end
-        local charges=number146(ctx.special_charges,-1)
-        if charges<1 or charges>number146(tweak.max_charges,high) then return nil end
+        if resource.balance<1 or resource.balance>number146(tweak.max_charges,high) then return nil end
         -- Native readiness/defense admission is required even for a direct
         -- activation_marginal() caller outside the preferred-edge root.
         if ctx.special_ready==false or ctx.suppress_special or ctx.force_normal_attack
@@ -144,7 +146,12 @@ return function(shared)
         local tti=number146(ctx.imminent_tti,math.huge)
         -- Conservative upper estimate: activation windup, proc start and a
         -- reaction margin. A known earlier impact belongs to Defense, not FGS.
-        if tti<=activation_delay+start_delay+0.15 then return nil end
+        local scale=number146(ctx.time_scale27,1)
+        if scale<=0 then return nil end
+        local active_from=activation_delay/scale
+        local charges=mod._sms.wave_balance_at146(resource,active_from)
+        if charges<1 then return nil end
+        if tti<=active_from+start_delay+0.15 then return nil end
         local targets=ctx.targets
         if type(targets)~='table' then return nil end
         -- Exactly the source slash dot_check is authoritative. A nearby side
@@ -183,6 +190,7 @@ return function(shared)
         end
         return {tier=tier,targets=eligible,charges=charges,
             score=math.min(8,3.3+eligible*0.7+(tier=='high' and 1.2 or tier=='middle' and 0.7 or 0)),
+            projected_balance=0,active_from=active_from,expires=active_from+resource.active_duration,
             reason='SOURCE_1_13_4_ACTIVATION_WIND_SLASH',
             effect='UNKNOWN_SERVER_SIDE'}
     end
@@ -233,9 +241,15 @@ return function(shared)
         -- Avoid evaluating the normal frontier and exact breakpoints for an
         -- already-certified wave. Keep the powered frontier to preserve the
         -- follow-up aim action returned by preferred_special_edge().
-        local wave_fast146=mod._sms.force_greatsword_wave146(ctx,actions and actions[activated_action])
-        if wave_fast146 then
-            local after=mod._sms.reachable_frontier_snapshot(actions,current_action,true,ctx)
+        local template=ctx and ctx.weapon_template
+        if template and template.weapon_special_class=="WeaponSpecialKillCountCharges" then
+            local wave_fast146=mod._sms.force_greatsword_wave146(ctx,activation)
+            if not wave_fast146 then
+                local refused={useful=false,score=0,reason="wave-opportunity-unavailable"}
+                if cache then cache[cache_key]=refused end
+                return refused
+            end
+            local after=mod._sms.reachable_frontier_snapshot(actions,current_action,false,ctx)
             local fast={useful=true,score=wave_fast146.score,breakpoint_gain=0,
                 aoe_gain=0,control_gain=0,armor_gain=0,safety_gain=0,
                 future_gain=0,static_gain=0,after=after,
@@ -331,17 +345,6 @@ return function(shared)
             local sustained=probe and tonumber(probe.normal_hits) and probe.normal_hits>=3
                 and tonumber(probe.powered_hits) and probe.powered_hits<probe.normal_hits
             if not sustained then m.useful=false;m.score=0;m.force_sword_trash_veto146=true end
-        end
-        -- Reconsider this special AFTER the generic single-target veto: the
-        -- actual native wave is on activation and therefore absent from
-        -- ordinary L/H damage-frontier comparisons. No priority is awarded
-        -- for a scene count alone or for unseen/out-of-arc targets.
-        local wave146=mod._sms.force_greatsword_wave146(ctx,actions and actions[activated_action])
-        if wave146 then
-            m.useful=true
-            m.score=math.max(number146(m.score,0),wave146.score)
-            m.force_sword_trash_veto146=nil
-            m.force_greatsword_wave146=wave146
         end
         if cache then cache[cache_key] = m end
         return m

@@ -51,6 +51,20 @@ return function(shared)
         end
         return math.max(0,balance-debit)
     end
+
+    function mod._sms.wave_balance_at146(resource,elapsed)
+        if resource.decay and elapsed>=resource.decay then
+            local ticks=1+math.floor((elapsed-resource.decay)/resource.decay_interval)
+            return math.max(0,resource.balance-ticks*resource.decay_debit)
+        end
+        return resource.balance
+    end
+
+    function mod._sms.project_wave146(resource,state,action,start_at,end_at)
+        local armed=state.wave_armed and start_at<resource.expires
+        local dispatch=armed and action.kind=="sweep"
+        return mod._sms.wave_balance_at146(resource,end_at),armed and not dispatch and end_at<resource.expires,dispatch
+    end
     function mod._sms.arc_activation_charge_policy(ctx, marginal)
         if not mod._sms.is_arc_maul_template(ctx) then return true, 0, 0, false end
         -- Refuse unknown/nonfinite charges, disabled special slots and an

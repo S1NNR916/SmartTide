@@ -112,6 +112,14 @@ return function(shared)
         -- bounded forward candidate snapshot was already built this decision.
         ctx.targets = ctx.targets or mod._sms.decision_targets(ctx.status)
         ctx.runtime_special_active = runtime_powered == true
+        local wave=ctx.powered_resource146
+        if wave and wave.class=="WeaponSpecialKillCountCharges" then
+            local values={}
+            for i,target in ipairs(ctx.targets or {}) do
+                values[i]=mod._sms.wave_kill_value146(wave,target.unit)
+            end
+            ctx.wave_kill_values146=values
+        end
         -- Never let look-ahead treat a finite powered reserve as free infinite DPS.
         -- This is a RESOURCE rule, not an attack-choice whitelist.
         local charges = tonumber(ctx.special_charges)
@@ -266,6 +274,7 @@ return function(shared)
         if ctx.powered_resource146 and ctx.powered_resource146.cooldown then
             api.project_cooldown146=mod._sms.project_cooldown146
         end
+        if ctx.wave_kill_values146 then api.project_wave146=mod._sms.project_wave146 end
         local impact17=mod.smart_learning and mod.smart_learning.impact
         local sample17=impact17 and (tonumber(ctx.now) or 0)>=(mod._impact_melee_next17 or -100)
         if sample17 then mod._impact_melee_next17=(tonumber(ctx.now) or 0)+(ctx.combo27 and 4 or 1) end

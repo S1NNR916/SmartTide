@@ -817,6 +817,7 @@ function Engine.choose(actions, root, ctx, api)
     local active_minimum=power_resource and power_resource.active_minimum
     local heat_resource=power_resource and power_resource.heat_rate and power_resource
     local cooldown_resource=power_resource and power_resource.cooldown and power_resource
+    local wave_resource=api.project_wave146 and power_resource
     local hard_lockout=heat_resource and heat_resource.lockout_enabled and not heat_resource.soft_lockout
     local time_scale=number(ctx.time_scale27,1)
     if time_scale<=0 then time_scale=1 end
@@ -825,6 +826,7 @@ function Engine.choose(actions, root, ctx, api)
         damage={},path={},exact=0,score=-math.huge,prev_hit_delay=0,
         special_contacts=ctx.special_contact_activations,special_expiry=ctx.special_contact_expiry,
         special_balance=power_resource and power_resource.balance,
+        wave_armed=wave_resource and wave_resource.armed~=nil,
         special_recovery=cooldown_resource and cooldown_resource.recovery}}
     local best=nil
     local considered19={}
@@ -1004,6 +1006,8 @@ function Engine.choose(actions, root, ctx, api)
                                     and (not state.special_expiry or state.elapsed+earliest<state.special_expiry)
                             end
                         end
+                        -- The wave is dispatched by a proc. It is not powered L/H damage.
+                        if wave_resource then powered=false end
                         -- The same attack at 500 HP and at residual 50 HP
                         -- has different effective-damage/TTK breakpoints.
                         local key
@@ -1060,7 +1064,8 @@ function Engine.choose(actions, root, ctx, api)
                             if pred and pred.exact then stats.native=stats.native+1
                             else stats.fallback=stats.fallback+1 end
                         end
-                        if power_resource and not heat_resource and not cooldown_resource and api.project_special_balance146 then
+                        if power_resource and not heat_resource and not cooldown_resource
+                            and not wave_resource and api.project_special_balance146 then
                             projected_balance=api.project_special_balance146(power_resource,projected_balance,action,powered)
                         end
                         if pred and pred~=false and pred.exact and (not power_resource or projected_balance~=nil)
@@ -1089,8 +1094,13 @@ function Engine.choose(actions, root, ctx, api)
                                     contacts=max(0,contacts-1)
                                     if ctx.special_contact_duration then expiry=end_t+ctx.special_contact_duration end
                                 end
-                                local retains_power
-                                if heat_resource then
+                                local retains_power,wave_armed,wave_dispatch
+                                if wave_resource then
+                                    local start_at=end_t-max(0,impact_delay/impact_scale)
+                                    projected_balance,wave_armed,wave_dispatch=api.project_wave146(wave_resource,
+                                        state,action,start_at,end_t)
+                                    retains_power=wave_armed
+                                elseif heat_resource then
                                     retains_power=powered and (not hard_lockout or projected_balance<1)
                                 elseif cooldown_resource then
                                     if cooldown_resource.class=="WeaponSpecialCooldownCharges" then
@@ -1111,6 +1121,8 @@ function Engine.choose(actions, root, ctx, api)
                                     special_contacts=contacts,special_expiry=expiry,
                                     special_balance=projected_balance,
                                     special_recovery=projected_recovery,
+                                    wave_armed=wave_armed,
+                                    wave_dispatch=state.wave_dispatch or (wave_dispatch and #state.path+1),
                                     powered=retains_power and (state.powered or cooldown_resource and powered)
                                         and not ctx.powered_resource_unknown146,
                                     spent=(state.spent or 0)+(edge._sms_special_lane and 1 or 0),
@@ -1228,6 +1240,15 @@ function Engine.choose(actions, root, ctx, api)
                                 end
                                 if type(api.resource_cost19)=='function' then
                                     next_state.score=next_state.score*(1-clamp(api.resource_cost19(next_state,ctx),0,.5))
+                                end
+                                if wave_resource then
+                                    local opportunity=0
+                                    for target_index in pairs(next_state.kill_times_next10) do
+                                        opportunity=opportunity+(ctx.wave_kill_values146[target_index] or 0)
+                                    end
+                                    next_state.wave_kill_value=min(opportunity,wave_resource.maximum-projected_balance)
+                                    -- Rank a close resource opportunity without adding to the projected balance.
+                                    next_state.score=next_state.score*(1+.02*next_state.wave_kill_value/wave_resource.maximum)
                                 end
                                 -- A verified *reticle zone* is not a confirmed hit,
                                 -- but it is stronger preflight than an empty ray.
@@ -1461,6 +1482,8 @@ function Engine.choose(actions, root, ctx, api)
             or (best.outcome_path65==false and 'unavailable' or nil),
         powered_step=powered_step,powered_heavy_step=powered_heavy_step,
         powered_heavy_action=powered_heavy_name,
+        wave_dispatch_forecast146=best.wave_dispatch,
+        wave_kill_value146=best.wave_kill_value,
         objective=best.objective or 'dps',
         expected_dps=best.expected_dps,utility_score=best.utility_score,
         expected_damage=sum_capped(best.damage,health),estimated_duration=best.elapsed,

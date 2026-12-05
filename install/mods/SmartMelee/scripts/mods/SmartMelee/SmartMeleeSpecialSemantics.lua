@@ -3,6 +3,7 @@
 return function(shared)
     local _ENV = shared
     if setfenv then setfenv(1, shared) end
+    local Breed = require("scripts/utilities/breed")
     function mod._sms.native_manual_special_off18(template,name)
         local tweak=template and template.weapon_special_tweak_data
         return (name=="crowbar_p1_m1" or name=="saw_p1_m1")
@@ -300,6 +301,71 @@ return function(shared)
             activation_debit=cost,cooldown=cooldown,recovery=recovery,active_duration=duration}
     end
 
+    local default_wave_kill_charges146={captain=10,elite=2,monster=10,ogryn=2,special=2}
+
+    function mod._sms.wave_kill_value146(resource,unit)
+        local breed=_breed(unit)
+        if not Breed.is_character(breed) then return 0 end
+        local amount=0
+        for tag,value in pairs(resource.kill_charges) do
+            if breed.tags and breed.tags[tag] then amount=amount+value end
+        end
+        return math.max(resource.default_kill_charges,amount)
+    end
+
+    local function wave_projection146(ws,slot,template,charges)
+        local tweak=template.weapon_special_tweak_data
+        if type(tweak)~="table" then return end
+        local duration,interval,debit,maximum=tweak.active_duration,tweak.charge_remove_time,
+            tweak.num_charges_to_remove,tweak.max_charges
+        if not (type(duration)=="number" and duration>0 and duration<math.huge
+            and type(interval)=="number" and interval>0 and interval<math.huge
+            and type(debit)=="number" and debit>0 and debit<math.huge
+            and type(maximum)=="number" and maximum>0 and maximum<math.huge
+            and type(charges)=="number" and charges>=0 and charges<=maximum
+            and tweak.clear_charges_on_activation==true) then return end
+        local now,remove_at=ws.action_now_t,slot.special_charge_remove_at_t
+        local decay=type(now)=="number" and now>=0 and now<math.huge
+            and type(remove_at)=="number" and remove_at>=0 and remove_at<math.huge
+            and math.max(0,remove_at-now) or nil
+        local activated_at=slot.special_active_start_t
+        local expires
+        if slot.special_active==true and type(activated_at)=="number" and activated_at>=0
+            and type(now)=="number" and now>=activated_at and now<math.huge then
+            expires=math.max(0,activated_at+duration-now)
+        end
+        local owner=expires and expires>0 and _local_player_ctx_raw()
+        local buff=owner and owner.unit and ScriptUnit.has_extension(owner.unit,"buff_system")
+        local buffs=buff and buff.buffs and buff:buffs()
+        local levels=tweak.slash_settings and tweak.slash_settings.levels
+        local armed
+        if buffs and levels then
+            for i=1,#buffs do
+                local instance=buffs[i]
+                local native=instance:template()
+                for tier,settings in pairs(levels) do
+                    if native.name==settings.buff_to_add then
+                        local context=instance:template_context()
+                        local started=instance:start_time()
+                        local window=native.active_duration
+                        if context.item_slot_name==ws.slot and type(started)=="number" and started>=activated_at
+                            and type(window)=="number" and started+window>now then
+                            armed=tier
+                            expires=math.min(expires,started+window-now)
+                        end
+                        break
+                    end
+                end
+                if armed then break end
+            end
+        end
+        return {class=template.weapon_special_class,balance=charges,maximum=maximum,
+            clear_on_activation=true,active_duration=duration,armed=armed,expires=expires,
+            decay=decay,decay_interval=interval,decay_debit=debit,
+            kill_charges=tweak.breed_tag_charges or default_wave_kill_charges146,
+            default_kill_charges=tweak.default_num_charges_to_add or 1}
+    end
+
     function mod._sms.runtime_special_state(ws,project)
         local slot = ws and ws.slot_component or nil
         local template = ws and ws.template or nil
@@ -324,6 +390,9 @@ return function(shared)
         if project and template and template.weapon_special_class=="WeaponSpecialCharging"
             and slot and slot.special_active==true then
             resource=charging_projection146(ws,slot)
+        elseif project and slot and template and template.weapon_special_class=="WeaponSpecialKillCountCharges"
+            and (template.name=="forcesword_2h_p1_m1" or template.name=="forcesword_2h_p1_m2") then
+            resource=wave_projection146(ws,slot,template,charges)
         elseif project and template and slot and charge_gated and charges and charges>=0
             and max_charges and max_charges<math.huge and charges<=max_charges then
             local class=template.weapon_special_class

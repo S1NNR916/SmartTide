@@ -3,8 +3,8 @@
   "branch": "smartfamily-143-b18",
   "imported_specification": "B18_CONSOLIDATED_V1",
   "audited_checkpoint": "0412-02",
-  "reconciled_head": "2560f8a307f04856c7c4f7f9b1033b0ba18d238b",
-  "remote_head": "2560f8a307f04856c7c4f7f9b1033b0ba18d238b",
+  "reconciled_head": "7fc634399e8eebe4173a1e0b31423211232f96b0",
+  "remote_head": "7fc634399e8eebe4173a1e0b31423211232f96b0",
   "state": "DEVELOPMENT_CANDIDATE",
   "environment": {
     "luajit": "UNAVAILABLE_REPORTED_BY_USER",
@@ -326,8 +326,8 @@
     "M01-COOLDOWN": {
       "state": "IMPLEMENTED_AWAITING_EXTERNAL_VALIDATION",
       "source_evidence": [],
-      "commit": null,
-      "push_verified": false,
+      "commit": "7fc634399e8eebe4173a1e0b31423211232f96b0",
+      "push_verified": true,
       "acceptance": "NOT_ATTEMPTED",
       "current_checkpoint": {
         "source": "SmartMeleeSpecialSemantics.lua:cooldown_projection146; SmartMeleeSpecialResourcePolicy.lua:project_cooldown146; SmartMeleePowerSwordCombo.lua:choose; SmartMeleeDecisionEngine.lua:choose; SmartMeleeActivationPolicy.lua:activation_marginal",
@@ -336,11 +336,16 @@
       "acceptance_pending": "External cooldown readback across marks, transitions and unwield, actual captured native payment, contact and exact terminal. Keep impact effects in MELEE03-IMPACT-EFFECT."
     },
     "M01-WAVE": {
-      "state": "PENDING_LATEST_SOURCE_RECONCILIATION",
+      "state": "IMPLEMENTED_AWAITING_EXTERNAL_VALIDATION",
       "source_evidence": [],
       "commit": null,
       "push_verified": false,
-      "acceptance": "NOT_ATTEMPTED"
+      "acceptance": "NOT_ATTEMPTED",
+      "current_checkpoint": {
+        "source": "SmartMeleeSpecialSemantics.lua:wave_projection146; SmartMeleeSpecialResourcePolicy.lua:project_wave146; SmartMeleeActivationPolicy.lua:force_greatsword_wave146; SmartMeleeSpecialInputTransactions.lua:special_input; SmartMeleeDecisionEngine.lua:choose",
+        "implemented": "Both Force Greatsword marks seed current kill charges, fixed decay, configured clear at activation and own native primer buff expiry. The beam projects sweep-trigger dispatch independently of ordinary sword damage, respects expiry, and values predicted kills without credit to its charge balance. Activation uses the observed count, tier at projected trigger, native Peril, and the same count read back before writing input."
+      },
+      "acceptance_pending": "External native distinct primer/dispatch or active expiry, mark-specific geometry, Peril and actual qualifying kill or debit receipts. No server wave effect inferred."
     },
     "M01-HAMMER": {
       "state": "PENDING_LATEST_SOURCE_RECONCILIATION",
@@ -993,11 +998,11 @@
       "members": [
         "M01-COOLDOWN"
       ],
-      "commit": null,
-      "push_verified": false
+      "commit": "7fc634399e8eebe4173a1e0b31423211232f96b0",
+      "push_verified": true
     },
     "DEV_11": {
-      "state": "PENDING",
+      "state": "IMPLEMENTED_AWAITING_EXTERNAL_VALIDATION",
       "members": [
         "M01-WAVE"
       ],
@@ -1415,9 +1420,9 @@
     "DEFERRED_BY_USER"
   ],
   "current_work": {
-    "batch": "DEV_11",
-    "unit": "M01-WAVE",
-    "next_step": "Reconcile exact Force Greatsword charge clearing and timed wave projection with the native kill-count classes and existing Peril/admission owners."
+    "batch": "DEV_12",
+    "unit": "M01-HAMMER",
+    "next_step": "Read both Thunder Hammer marks and exact native powered continuation, hit-qualified or timed retirement, and required additive differences."
   },
   "release_approved": false,
   "bootstrap": {

@@ -350,6 +350,17 @@ return function(shared)
         if not same_owned_hold and mod._sms.special_pending136 and mod._sms.special_pending136() then return false end
         local actions=ws and ws.template and ws.template.actions
         local action=edge and actions and actions[edge.action_name]
+        if action and action.kind=="activate_special"
+            and ws.template.weapon_special_class=="WeaponSpecialKillCountCharges" then
+            local slot=ws.slot_component
+            local resource=plan_context and plan_context.powered_resource146
+            if not (resource and resource.class=="WeaponSpecialKillCountCharges"
+                and slot and slot.special_active==false and resource.balance>=1
+                and slot.num_special_charges==resource.balance) then
+                mod._smart_melee_plan_cache_key=nil
+                return false
+            end
+        end
         if ws and ws.template_name=="powermaul_p3_m1" and action and action.kind=="toggle_special" then
             local slot=ws.slot_component
             local wanted=behavior=='deactivation'
