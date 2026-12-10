@@ -2276,7 +2276,8 @@ local function child_observer12(mod)
         local r=tx and tx._sa_settlement19
         if not r or r.rejected or handler~=r.refs.handler then return end
         local prayer=r.kind=="dauntless_prayer"
-        if prayer and r.return_started then return end
+        local holy=r.ability_id=="dauntless_holy_grenade"
+        if (prayer or holy) and r.return_started then return end
         local lane=r.refs.lane
         local action=lane and lane.running_action
         local o,declared,after_finish,precast
@@ -2318,6 +2319,12 @@ local function child_observer12(mod)
         if not declared or objects~=o.equipped.actions or o.template.actions[name]~=settings then return end
         local inventory=o.data:read_component("inventory")
         local slot=inventory.previously_wielded_weapon_slot
+        local holy_from_slot
+        if holy then
+            holy_from_slot=tx.native_slot24 or "slot_"..tx.def.slot
+            if (holy_from_slot~="slot_combat_ability" and holy_from_slot~="slot_grenade_ability")
+                or inventory.wielded_slot~=holy_from_slot then return end
+        end
         local weapon=o.weapon._weapons[slot]
         local context=next_context(o.read.action_context_id)
         if not weapon or not context or (slot~="slot_primary" and slot~="slot_secondary") then return end
@@ -2329,7 +2336,7 @@ local function child_observer12(mod)
         if not session or not finite(now) then return end
         return {parent=r,serial=tx._sa144_txid,created=now,expires=now+5,slot=slot,context=context,start=t,
             clock=tx.clock_generation24,simulation=tx.simulation_generation24,
-            after_finish55=after_finish==true,precast55=precast==true,
+            after_finish55=after_finish==true,precast55=precast==true,holy_from_slot=holy_from_slot,
             refs=setmetatable({owner=tx.unit,player=o.player,session=session,spawner=Managers.state.unit_spawner,
                 data=o.data,read=o.read,write=o.write,handler=handler,lane=lane,weapon=o.weapon,
                 previous_weapon=weapon,objects=objects,settings=settings},{__mode="v"})}
@@ -2357,7 +2364,7 @@ local function child_observer12(mod)
             and finite(r.terminal_fixed) and r.terminal_fixed<=rec.start
         if not (chained or finished or rec.precast55) then return end
         local retained=put12(state.returns,action,rec)
-        if r.kind=="dauntless_prayer" and not retained then return end
+        if (r.kind=="dauntless_prayer" or rec.holy_from_slot) and not retained then return end
         r.return_started=true
         if rec.precast55 then
             -- A native return without a cast is terminal but never paid or
@@ -2366,10 +2373,20 @@ local function child_observer12(mod)
             r.terminal_reason="native_return_without_cast";r.native_running=false
         end
     end
-    function state.before_return(action)
+    function state.before_return(action,time_in_action)
         local rec=state.returns[action]
         if not rec then return end
         if not valid_return(rec,action) then state.returns[action]=nil;return end
+        if rec.holy_from_slot then
+            local inv=rec.refs.data:read_component("inventory")
+            if not inv or inv.wielded_slot~=rec.holy_from_slot then state.returns[action]=nil;return end
+            local total=action._action_settings.total_time
+            local component=action._weapon_action_component
+            if component~=rec.refs.read and component~=rec.refs.write then return end
+            local scale=component.time_scale
+            if not finite(total) or not finite(scale) or scale<=0
+                or not finite(time_in_action) or time_in_action<total/scale then return end
+        end
         return rec
     end
     function state.after_return(action,rec,t)
@@ -4174,7 +4191,10 @@ function M.install(mod)
                 or not ability or ability:equipped_ability_name(tx.def.slot)~=tx.id
                 or ability:get_target_ability_resource_pool(tx.def.slot)~=tx.pool then return end
         end
-        if r.terminal and r.kind=="throw_grenade" and r.return_started==true and r.throw_previous_slot48 then
+        -- Holy requires the exact native fixed-update transition from its
+        -- selected slot. Seeing the old weapon again may be a manual swap.
+        if r.terminal and r.kind=="throw_grenade" and r.ability_id~="dauntless_holy_grenade"
+            and r.return_started==true and r.throw_previous_slot48 then
             local inv=r.refs.data:read_component("inventory")
             local prev=r.refs.throw_previous_weapon48
             if prev and inv.wielded_slot==r.throw_previous_slot48
@@ -4590,9 +4610,9 @@ function M.install(mod)
         if r then r.cost_scope=nil end
         return result
     end)
-    mod:hook("ActionUnwieldToPrevious","fixed_update",function(func,action,dt,t,...)
-        local rec=guarded(children12.before_return,action)
-        local result=func(action,dt,t,...)
+    mod:hook("ActionUnwieldToPrevious","fixed_update",function(func,action,dt,t,time_in_action,...)
+        local rec=guarded(children12.before_return,action,time_in_action)
+        local result=func(action,dt,t,time_in_action,...)
         if rec then guarded(children12.after_return,action,rec,t) end
         return result
     end)

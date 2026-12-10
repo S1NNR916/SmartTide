@@ -161,7 +161,7 @@
   {
     "group": "M114-03-DAUNTLESS",
     "status": "PARTIAL_SOURCE",
-    "remaining": "6 dynamic definitions; two partial Prayer/Holy production routes; 0/6 complete. Four pending routes. See validation/requirements_b18/IMPLEMENTATION_STATE.json. OFFLINE47 shared grenade/camera corrections only; Holy parent, exact slot/variants and shared Faith closure pending."
+    "remaining": "Six native ability definitions. Prayer and Holy Grenade remain partial, four routes pending and 0/6 parents complete. Location-only Holy fire placement exists. Holy return now requires the exact native timed transition from either supported ability slot. Remaining work includes pre-cast cancellation, complete effect variants, remote witness, shared Faith and the four remaining routes."
   },
   {
     "group": "M114-02-BALANCE",
@@ -251,7 +251,7 @@
   {
     "group": "OFFLINE37-HOLY-FIRE-OPPORTUNITY",
     "status": "PARTIAL_SOURCE",
-    "remaining": "No independent area-only target route; client invocation not proof of host projectile, native event receipt remains authoritative; complete actual current variant/cancellation and effect lifecycle."
+    "remaining": "Location-only placement from a live teammate and verified hostile fire is already implemented. Exact timed native return is now qualified. Full cancellation, shared resource and variant-specific host effect settlement remain pending."
   },
   {
     "group": "OFFLINE37-TALENT-STALE-CHOICE",
@@ -331,7 +331,7 @@
   {
     "group": "OFFLINE38-HOLY-PARENT",
     "status": "PARTIAL_SOURCE",
-    "remaining": "Existing qualifying fire at a hostile anchor is eligible even when group staggered; exact native liquid observer retained. Area-only no-enemy targeting, actual host projectile/effect variants, failed/cancelled lifecycle and all-slot return still require implementation/evidence."
+    "remaining": "Location-only placement from a live teammate and verified hostile fire is already implemented. Exact timed native return is now qualified. Full cancellation, shared resource and variant-specific host effect settlement remain pending."
   },
   {
     "group": "OFFLINE38-PROACTIVE-CONTINUOUS-G",
@@ -365,7 +365,7 @@
   {
     "group": "OFFLINE44-HOLY-FIRE-ANCHOR",
     "status": "IMPLEMENTED_AWAITING_EXTERNAL_VALIDATION",
-    "remaining": "Existing qualifying fire at a hostile anchor is eligible even when group staggered; exact native liquid observer retained. Area-only no-enemy targeting, actual host projectile/effect variants, failed/cancelled lifecycle and all-slot return still require implementation/evidence.",
+    "remaining": "Location-only placement from a live teammate and verified hostile fire is already implemented. Exact timed native return is now qualified. Full cancellation, shared resource and variant-specific host effect settlement remain pending.",
     "executable_acceptance": "NOT_ATTEMPTED"
   },
   {

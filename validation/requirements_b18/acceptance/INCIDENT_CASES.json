@@ -2241,6 +2241,11 @@
         "requirement": "Exact active Prayer slot/action/generation checked before qualification; wrong slot, stale owner or interrupted context not credited.",
         "executable_acceptance": "NOT_ATTEMPTED",
         "evidence": "PENDING_INDEPENDENT_CURRENT_BUILD_AND_INSTALLED_BYTES"
+      },
+      {
+        "id": "B18-HOLY-EXACT-NATIVE-RETURN",
+        "expected": "With Holy Grenade selected in either legal ability slot, qualify the exact native return action instance, origin slot and time-scaled switch tick. Only that fixed update reaching the original weapon qualifies return. A manual switch to the same previous weapon or an interrupted return does not release the paid-return cooldown. A route without an attributed cast or payment cannot settle paid return.",
+        "executable_status": "NOT_ATTEMPTED"
       }
     ],
     "P0-B18-NATIVE-STARTUP-BACKEND-REGRESSION-09": [

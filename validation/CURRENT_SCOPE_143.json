@@ -1972,6 +1972,11 @@
       "unit": "R01-CONTACT",
       "scope": "Exact delayed paid or zero-debit slot settlement. Common context and equivalent route comparisons remain open.",
       "external_acceptance": "NOT_ATTEMPTED"
+    },
+    "holy_return": {
+      "source_status": "PARTIAL_SOURCE",
+      "scope": "Exact native Holy Grenade return in either supported slot. Manual return does not count as settlement.",
+      "external_acceptance": "NOT_ATTEMPTED"
     }
   },
   "b18_3_quality": {

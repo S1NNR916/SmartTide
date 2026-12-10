@@ -2,7 +2,7 @@
   "schema": "B18_IMPLEMENTATION_STATE_V1",
   "branch": "smartfamily-143-b18",
   "imported_specification": "B18_CONSOLIDATED_V1",
-  "remote_head": "2810c2cfe153abe13f4611d873a7cf8bd94aad64",
+  "remote_head": "a732d11fc89514caa95a86f01da76c95c35196f8",
   "state": "DEVELOPMENT_CANDIDATE",
   "environment": {
     "luajit": "UNAVAILABLE_REPORTED_BY_USER",
@@ -2470,6 +2470,14 @@
       "source": "BetterInventory_godroll_lifecycle.lua:qualified_native_marks/qualified_marks61/plan_owned_family52; BetterInventory_godroll_store.lua:projected_item36",
       "implemented": "Qualify all relevant free-assignment families using native resolved reward identity, level and current unlock state. Distinguish known incompatible stat schemas from missing proof. Reuse the planner once with blocked edges removed when the cheapest full plan has no legal continuation.",
       "remaining": "Full generic A360/B60/B200 migration/settlement, cycles without a safe first move, complete global offer economics and residual paid-lane reconciliation.",
+      "external_acceptance": "NOT_ATTEMPTED"
+    },
+    "holy_return_progress": {
+      "status": "PARTIAL_SOURCE",
+      "source": "SmartAbilitiesNativeSettlement19.lua:select_return/before_return/read",
+      "implemented": "Exact scheduled native return must begin on the selected Holy ability slot and reach the original weapon on its qualified fixed update. Manual same-slot observation is not a paid-return receipt.",
+      "remaining": "Full pre-cast cancellation, shared Faith and variant-specific effect settlement.",
+      "acceptance": "validation/requirements_b18/acceptance/INCIDENT_CASES.json#B18-HOLY-EXACT-NATIVE-RETURN",
       "external_acceptance": "NOT_ATTEMPTED"
     }
   },
