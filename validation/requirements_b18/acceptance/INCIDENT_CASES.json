@@ -5715,6 +5715,13 @@
         "executable_acceptance": "NOT_ATTEMPTED",
         "runtime_confirmation": "PENDING"
       }
+    ],
+    "R01-CONTACT": [
+      {
+        "id": "B18-DEV27-GAUNTLET-CLAMPED-DELAYED-DEBIT",
+        "expected": "After an exact owned contact schedules the native delayed effect, compare the pre/post clip and usage timestamp at execution on the same slot. Full debit remains paid. An empty clip with a newly written usage timestamp settles zero debit. A reused timestamp with no change, slot replacement or unmatched inventory response remains unqualified. A scheduled effect interrupted before execution remains separate.",
+        "executable_status": "NOT_ATTEMPTED"
+      }
     ]
   }
 }

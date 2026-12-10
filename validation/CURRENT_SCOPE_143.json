@@ -1966,6 +1966,12 @@
       "source_status": "SOURCE_IMPLEMENTED",
       "scope": "Exact current popup scope and native grid row for mouse or gamepad choice confirmation.",
       "external_acceptance": "NOT_ATTEMPTED"
+    },
+    "gauntlet_delayed_debit": {
+      "source_status": "PARTIAL_SOURCE",
+      "unit": "R01-CONTACT",
+      "scope": "Exact delayed paid or zero-debit slot settlement. Common context and equivalent route comparisons remain open.",
+      "external_acceptance": "NOT_ATTEMPTED"
     }
   },
   "b18_3_quality": {

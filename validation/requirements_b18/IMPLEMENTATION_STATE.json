@@ -2,7 +2,7 @@
   "schema": "B18_IMPLEMENTATION_STATE_V1",
   "branch": "smartfamily-143-b18",
   "imported_specification": "B18_CONSOLIDATED_V1",
-  "remote_head": "13550cd8795c9ca8c7ae32c4ab378f581bdae9cb",
+  "remote_head": "2810c2cfe153abe13f4611d873a7cf8bd94aad64",
   "state": "DEVELOPMENT_CANDIDATE",
   "environment": {
     "luajit": "UNAVAILABLE_REPORTED_BY_USER",
@@ -174,7 +174,15 @@
         ],
         "formal_acceptance": "NOT_ATTEMPTED",
         "remaining": "Prior exact ordinal and acceptance records preserved. DEV27 5/29 (8,9,15,19,23); Gauntlet common root, equivalent ordinary/special effects and conditional resource settlement/per-mark integration remain open.; OFFLINE58 prioritized dodge liveness; no new DEV27 original closure.",
-        "acceptance": "validation/requirements_b18/acceptance/R01_CONTACT_OFFLINE56_ORDINAL15_23.json"
+        "acceptance": "validation/requirements_b18/acceptance/R01_CONTACT_OFFLINE56_ORDINAL15_23.json",
+        "gauntlet_delayed_debit": {
+          "status": "PARTIAL_SOURCE",
+          "ordinal": 12,
+          "source": "SmartCombatInputAndLifecycle_02.lua:gauntlet_receipt50.explode_before/explode_after/finish",
+          "implemented": "Qualify the native clamped ammo debit on the exact delayed execution slot. Separate confirmed zero-debit terminals from paid or ambiguous terminals.",
+          "remaining": "Common reachable ADS/Extra context, comparable direct and conditional effect value, broader equipment transitions and external acceptance.",
+          "acceptance": "validation/requirements_b18/acceptance/INCIDENT_CASES.json#B18-DEV27-GAUNTLET-CLAMPED-DELAYED-DEBIT"
+        }
       },
       "preparatory_source": {
         "state": "DEPENDENCY_ELIGIBLE_WITH_PREPARATORY_SOURCE",

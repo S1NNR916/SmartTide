@@ -262,9 +262,11 @@ return function(shared)
             local r=current50(action)
             if not r or not r.scheduled or r.executed or action._exploding_time~=r.scheduled
                 or not finite_ranged_time25(t) or t<=r.scheduled then return end
-            local before=Ammo50.current_ammo_in_clips(action._inventory_slot_component)
+            local slot=action._inventory_slot_component
+            if not slot then return end
+            local before=Ammo50.current_ammo_in_clips(slot)
             if not finite_ranged_time25(before) or before<0 then return end
-            return {r=r,before=before}
+            return {r=r,slot=slot,before=before,previous_usage_t=slot.last_ammunition_usage}
         end
         function gauntlet_receipt50.explode_after(action,scope,t)
             local r=scope and scope.r
@@ -272,12 +274,20 @@ return function(shared)
             r.executed=true;count50("effect_executed_local")
             if action._is_server==true then count50("effect_host_dispatch_returned") end
             local slot=action._inventory_slot_component
+            if slot~=scope.slot then count50("debit_unqualified");return end
             local after=Ammo50.current_ammo_in_clips(slot)
             local usage=action._action_settings.ammunition_usage
-            if finite_ranged_time25(after) and finite_ranged_time25(usage) and usage>0
-                and scope.before>=usage and scope.before-after==usage and slot.last_ammunition_usage==t then
-                r.debit=usage;count50("debit_confirmed");count50("rounds_debited",usage)
-            else count50("debit_unqualified") end
+            if not finite_ranged_time25(after) or not finite_ranged_time25(usage) or usage<=0 then
+                count50("debit_unqualified");return
+            end
+            -- The native effect can execute after the clip changes. Native
+            -- consumes only what remains, clamped to zero, on this exact slot.
+            local debit=math.min(scope.before,usage)
+            if after~=scope.before-debit or slot.last_ammunition_usage~=t
+                or debit==0 and scope.previous_usage_t==t then count50("debit_unqualified");return end
+            r.debit=debit
+            if debit>0 then count50("debit_confirmed");count50("rounds_debited",debit)
+            else count50("zero_debit_confirmed") end
         end
         function gauntlet_receipt50.finish(action,r,reason)
             if not r or current50(action)~=r then return end
@@ -286,8 +296,9 @@ return function(shared)
             if reason=="action_complete" then count50("natural_terminal")
             else count50("other_terminal") end
             if r.scheduled and not r.executed then count50("scheduled_without_execution")
-            elseif r.executed and not r.debit then count50("executed_without_exact_debit")
-            elseif r.executed and r.debit then count50("executed_paid_terminal")
+            elseif r.executed and r.debit==nil then count50("executed_without_exact_debit")
+            elseif r.executed and r.debit==0 then count50("executed_zero_debit_terminal")
+            elseif r.executed then count50("executed_paid_terminal")
             elseif r.contacts==0 then count50("no_contact_terminal")
             else count50("contact_without_scheduled_effect_terminal") end
         end

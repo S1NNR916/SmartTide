@@ -69,7 +69,7 @@
   "verification_scope": "Private B18 OFFLINE66 PARTIAL_SOURCE wallet, penance, managed build and progression integration; static structural verification only; native 1.14.1 preserved",
   "release_gate": "OFFLINE_DEVELOPMENT",
   "release_pass": false,
-  "source_sha256": "90ef01ac0172fd307c6f83e0c34663f0ead292c6276f52bdde81aac6e0d7209e",
+  "source_sha256": "486d387f856687009337bc1294995d6154c23aa089b54aaa30ce90ce2021bac1",
   "source_identity_scope": "Canonical install/mods bytes with BetterInventory marker line 2 excluded.",
   "metadata_only_modules": [],
   "component_version_scope": "Historical component versions. Current offline changes are identified by source SHA-256.",
@@ -85,7 +85,7 @@
   "parent_commit": "59ef25b6c27cf2a7cad1c232b21328eb749165e7",
   "candidate_commit": null,
   "candidate_commit_scope": "GIT_CANDIDATE_BY_SOURCE_SHA256",
-  "harness_sha256": "a42452bcbd7966d51c429786d6c3924269d06fc79d175a92743570f5fa60d6a6",
+  "harness_sha256": "0047f5a73deecd3a9dc21e3337c0dece5a731e770963dcbae71e6c2f807f3d36",
   "native_tree_manifest_sha256": "059fd5a8be45b555e49feb153ad93e51482216ba23d37c56884f6a9971c101e0",
   "offline_checkpoint": "OFFLINE-69",
   "source_lineage": {
