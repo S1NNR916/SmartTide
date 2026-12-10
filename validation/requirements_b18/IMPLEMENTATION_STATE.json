@@ -2,7 +2,7 @@
   "schema": "B18_IMPLEMENTATION_STATE_V1",
   "branch": "smartfamily-143-b18",
   "imported_specification": "B18_CONSOLIDATED_V1",
-  "remote_head": "7eefb56d4f65ac5ae9ab856cd653a5ff9f7b0ff1",
+  "remote_head": "13550cd8795c9ca8c7ae32c4ab378f581bdae9cb",
   "state": "DEVELOPMENT_CANDIDATE",
   "environment": {
     "luajit": "UNAVAILABLE_REPORTED_BY_USER",
@@ -2453,7 +2453,8 @@
       "implemented": "Allow a native-available uncapped stat or iconic root with multiple selected tiers to use the existing one-tier native right click after qualified descendant refunds. The retained root tier is included in connectivity and group calculations and excluded from its own global spending gate.",
       "acceptance": "validation/migration_114/MIGRATION_ACCEPTANCE_MATRIX.json#M114-01C-TALENT-UNCAPPED-ROOT",
       "external_acceptance": "NOT_ATTEMPTED",
-      "remaining_source": "Custom multi-tier descendants, choice-dependent exclusive swaps, specialization and restore."
+      "remaining_source": "Custom multi-tier descendants, choice-dependent exclusive swaps, specialization and restore.",
+      "live_choice_grid": "SOURCE_IMPLEMENTED: require the exact popup owner, active preset, settled native grid and current callback row before passing a choice to native confirmation."
     },
     "suspended_next_step": "Use the exact remaining migration groups in validation/migration_114/MIGRATION_WORK_QUEUE.json.",
     "progression_work": {

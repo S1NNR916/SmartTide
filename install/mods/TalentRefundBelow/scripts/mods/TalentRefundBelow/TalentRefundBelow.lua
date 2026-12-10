@@ -4,11 +4,12 @@ local mod = get_mod("TalentRefundBelow")
 -- An unsupported selection entry is not an empty talent. Native clicks remain authoritative.
 local click_checks = setmetatable({}, {__mode = "k"})
 local warned = setmetatable({}, {__mode = "k"})
+local choice_popup = setmetatable({}, {__mode = "k"})
 local function finite_integer(v)
     return type(v) == "number" and v == v and v >= 0 and v < math.huge and v % 1 == 0
 end
 local function retire(tree)
-    if tree then click_checks[tree] = nil; warned[tree] = nil end
+    if tree then click_checks[tree] = nil; warned[tree] = nil; choice_popup[tree] = nil end
 end
 local function _click_mode_passes(key, tree, widget, snapshot)
     local mode = mod:get(key)
@@ -385,9 +386,27 @@ mod:hook(CLASS.TalentBuilderView, "_on_node_widget_left_pressed", function(func,
 end)
 -- The popup's disabled field is a presentation-time snapshot. Native left
 -- admission accepts any available choice, not necessarily this choice.
+mod:hook_safe(CLASS.TalentBuilderView, "_show_node_choice_popup", function(self, widget)
+    if self._pending_choice_widget==widget and self._choice_grid then
+        choice_popup[self]={node=widget,grid=self._choice_grid,layout=self._active_layout,
+            player=self._preview_player,selection=self._node_widget_tiers,preset=self._active_profile_preset_id}
+    else
+        choice_popup[self]=nil
+    end
+end)
 mod:hook(CLASS.TalentBuilderView, "_on_node_choice_confirmed", function(func,self,widget,element,...)
     local pending=self._pending_choice_widget
-    if pending and type(element)=="table" and not element.disabled then
+    if pending then
+        local popup=choice_popup[self]
+        local grid=self._choice_grid
+        if not popup or grid~=popup.grid or pending~=popup.node or self._active_layout~=popup.layout
+            or self._preview_player~=popup.player or self._node_widget_tiers~=popup.selection
+            or self._active_profile_preset_id~=popup.preset or grid._present_grid_layout
+            or type(grid.widgets)~="function" or type(widget)~="table" or type(widget.content)~="table"
+            or type(element)~="table" or widget.content.element~=element then return end
+        local widgets=grid:widgets()
+        if type(widgets)~="table" or not table.contains(widgets,widget) then return end
+        if element.disabled then return func(self,widget,element,...) end
         local node=pending.content and pending.content.node_data
         local index=element.choice_index
         local valid=type(node)=="table" and type(node.choices)=="table"
@@ -401,6 +420,7 @@ mod:hook(CLASS.TalentBuilderView, "_on_node_choice_confirmed", function(func,sel
 end)
 mod:hook_safe(CLASS.TalentBuilderView, "on_exit", retire)
 mod:hook_safe(CLASS.TalentBuilderView, "event_on_profile_preset_changed", retire)
+mod:hook_safe(CLASS.TalentBuilderView, "_close_choice_window", function(self) choice_popup[self]=nil end)
 mod:hook_safe("NodeBuilderViewBase", "_destroy_node_widget", retire)
 mod:hook_safe("NodeBuilderViewBase", "_activate_layout_by_name", retire)
 mod.on_disabled = function() click_checks = setmetatable({}, {__mode = "k"}); warned = setmetatable({}, {__mode = "k"}) end

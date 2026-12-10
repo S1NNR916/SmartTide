@@ -75,7 +75,7 @@
   {
     "group": "M114-01C-TALENT",
     "source_status": "PARTIAL_SOURCE",
-    "remaining": "Custom multi-tier descendants, choice-dependent exclusive swaps, specialization/restore and other native consumers remain open.",
+    "remaining": "Exact current popup grid callbacks and qualified uncapped stat/iconic root decrement are source implemented. Choice-dependent exclusive swap, unsupported descendant selection, specialization/restore and independent external witnesses remain pending.",
     "required_external_evidence": "Actual native hook installation, live exact owner/arguments/return and runtime effects where relevant; no claimed outcome.",
     "executable_acceptance": "NOT_ATTEMPTED"
   },
@@ -84,6 +84,12 @@
     "source_status": "SOURCE_IMPLEMENTED",
     "required_external_evidence": "With custom dependent removal enabled, right click a native-available stat/iconic node at tier 2 of 3. Refund only selected one-tier descendants that would lose their sole qualifying route, then let native input take exactly one root tier. A descendant with an alternative qualifying parent must stay. If the remaining tier loses a spending gate or native admission is locked, preserve the native click without custom descendant refunds.",
     "executable_acceptance": "NOT_ATTEMPTED"
+  },
+  {
+    "group": "M114-01C-TALENT-LIVE-CHOICE-GRID",
+    "source_status": "SOURCE_IMPLEMENTED",
+    "executable_acceptance": "NOT_ATTEMPTED",
+    "required_external_evidence": "Reopen the same choice node or switch active presets while a grid presentation is pending. A callback from an old row, replaced preset or replaced layout does not select or close the new popup. A valid enabled choice from the current mouse or gamepad grid is forwarded exactly once with the same choice. A newly occupied target slot keeps its native availability gate."
   },
   {
     "group": "M114-01C-SMARTTAG",

@@ -76,7 +76,7 @@
   {
     "group": "M114-01C-TALENT",
     "status": "PARTIAL_SOURCE",
-    "remaining": "Stat/iconic root decrement now covers native-available uncapped roots with at least two selected tiers and qualified one-tier descendant removal. Custom multi-tier descendant removal, choice-dependent exclusive swaps, specialization/restore, frozen InformationOverload build_copy, remaining consumers and external validation are pending. Existing popup, loadout_vault and PenanceAdvisor contracts remain tracked."
+    "remaining": "Exact current popup grid callbacks and qualified uncapped stat/iconic root decrement are source implemented. Choice-dependent exclusive swap, unsupported descendant selection, specialization/restore and independent external witnesses remain pending."
   },
   {
     "group": "M114-01C-SMARTTAG",

@@ -1961,6 +1961,11 @@
       "scope": "Native mark reward catalogue completeness, qualified all-family free scan and one bounded alternate assignment after a blocked cycle.",
       "acceptance": "validation/requirements_b18/acceptance/INVENTORY_AND_RUNTIME_CASES.json",
       "external_acceptance": "NOT_ATTEMPTED"
+    },
+    "talent_live_choice_grid": {
+      "source_status": "SOURCE_IMPLEMENTED",
+      "scope": "Exact current popup scope and native grid row for mouse or gamepad choice confirmation.",
+      "external_acceptance": "NOT_ATTEMPTED"
     }
   },
   "b18_3_quality": {
