@@ -4,7 +4,7 @@
   "imported_specification": "B18_CONSOLIDATED_V1",
   "audited_checkpoint": "0412-02",
   "reconciled_head": "836583edbbae1f9214dfe350efe72955df6a86a8",
-  "remote_head": "d601216ed47631002eada0977440b81efb3c460c",
+  "remote_head": "db0ac51775430e9dc5a0a2284effd2746a03ac2b",
   "git_resumption": {
     "archive_checkpoint": "OFFLINE-69",
     "import_receipt": "docs/archive/OFFLINE69_IMPORT.md",
@@ -12385,6 +12385,15 @@
       "acceptance": "validation/requirements_b18/acceptance/B18_REPLACEMENT_REFERENCE_CASES.json",
       "external_acceptance": "NOT_ATTEMPTED",
       "remaining_source": "Full generic cross-Mk A360/B60/B200 replacement and release of the old weapon into qualified claim/XP settlement across all supported combinations."
+    },
+    "talent_migration_progress": {
+      "group": "M114-01C-TALENT",
+      "status": "SOURCE_IMPLEMENTED",
+      "source": "install/mods/TalentRefundBelow/scripts/mods/TalentRefundBelow/TalentRefundBelow.lua:validate_plan/preflight",
+      "implemented": "Allow a native-available uncapped stat or iconic root with multiple selected tiers to use the existing one-tier native right click after qualified descendant refunds. The retained root tier is included in connectivity and group calculations and excluded from its own global spending gate.",
+      "acceptance": "validation/migration_114/MIGRATION_ACCEPTANCE_MATRIX.json#M114-01C-TALENT-UNCAPPED-ROOT",
+      "external_acceptance": "NOT_ATTEMPTED",
+      "remaining_source": "Custom multi-tier descendants, choice-dependent exclusive swaps, specialization and restore."
     },
     "suspended_next_step": "M114-01B/C: finish semantic review of indexed installed Lua, prioritize exact multi-tag action ownership, TalentRefundBelow choice and multi-tier paths, native gas/beam/current staff contracts, all remaining resource and registry consumers. Then finish M114-02 per-family and stat producer contracts; continue M114-03 and eligible original DEV26/27/29 only after relevant compatibility is reconciled."
   },

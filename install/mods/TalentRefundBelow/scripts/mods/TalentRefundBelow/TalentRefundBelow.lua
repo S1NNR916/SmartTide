@@ -209,7 +209,7 @@ end
 
 local function validate_plan(tree, a, root, removed, added, root_native)
     local tiers, reachable, total, groups = projected(a, removed, added)
-    local _, before, old_total = projected(a, {})
+    local _, _, old_total = projected(a, {})
     if total > old_total + a.available then return nil end
     local ns = CLASS.NodeBuilderViewBase and CLASS.NodeBuilderViewBase.NODE_STATUS
     if type(ns) ~= "table" or ns.locked == nil then return nil end
@@ -219,10 +219,11 @@ local function validate_plan(tree, a, root, removed, added, root_native)
         if removed[k] then
             local multi_root=root_native and n==root and type(removed[k])=="number" and removed[k]>0
             if n.type=="start" or (not multi_root and a.tiers[k]~=1)
-                or (multi_root and (a.maximum[k]~=a.tiers[k] or removed[k]~=a.tiers[k]-1))
+                or (multi_root and removed[k]~=a.tiers[k]-1)
                 or tree:_can_remove_point_in_node(n)~=true then return nil end
             local status=tree:_node_availability_status(n,true)
-            if status==nil or status==ns.locked or multi_root and status~=ns.capped then return nil end
+            if status==nil or status==ns.locked
+                or multi_root and status~=ns.capped and status~=ns.available then return nil end
             count=count+1
         end
         if tiers[k] > 0 and n.type ~= "start" then
@@ -252,7 +253,8 @@ local function validate_plan(tree, a, root, removed, added, root_native)
         local r = root.requirements
         if r.min_points_spent then
             local group = r.min_points_spent_in_group
-            local points = group and group ~= "" and (groups[group] or 0) + (root.group_name == group and root.cost or 0) or total
+            local points = group and group ~= "" and (groups[group] or 0) + (root.group_name == group and root.cost or 0)
+                or total - tiers[root.widget_name] * root.cost
             if points < r.min_points_spent then return nil end
         end
         local status = tree:_node_availability_status(root, true)
@@ -274,10 +276,9 @@ local function validate_plan(tree, a, root, removed, added, root_native)
         if not found then return nil end
         done[found.widget_name] = true; plan[#plan + 1] = found
     end
-    -- Each supported removal is a fully selected one-tier node; native
-    -- _node_availability_status returns capped before other prerequisites.
-    -- Uncapped selected nodes have additional native eligibility predicates
-    -- that this projection cannot safely re-evaluate after mutation.
+    -- Custom descendant removals remain fully selected one-tier nodes. An
+    -- uncapped stat/iconic root still uses the native right-click path. Its
+    -- retained tier is reachable and meets the projected spending gates above.
     for _, n in ipairs(plan) do
         if a.maximum[n.widget_name]~=1 and not (root_native and n==root and type(removed[n.widget_name])=="number" and removed[n.widget_name]>0) then return nil end
     end
@@ -329,8 +330,9 @@ local function preflight(tree, widget, left)
         if tier<1 then return nil end
         full = _click_mode_passes("remove_dependents", tree, widget, a)
         if tier>1 then
-            -- Native capped stat/iconic removal is one tier, not a whole node.
-            if not full or a.maximum[node.widget_name]~=tier or (node.type~="stat" and node.type~="iconic") then return nil end
+            -- Native right click removes one tier, including an uncapped
+            -- selected stat/iconic node that still qualifies as available.
+            if not full or (node.type~="stat" and node.type~="iconic") then return nil end
             root_remaining=tier-1
         end
         root = node

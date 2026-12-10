@@ -478,7 +478,7 @@
   {
     "group": "M114-01C-TALENT",
     "status": "PARTIAL_SOURCE",
-    "remaining": "OFFLINE37 exact current popup recheck, capped stat/iconic one-tier projection; loadout_vault LV3 tier/choice and native promise receipt corrected. Uncapped/multi-tier descendants, choice-dependent exclusive swaps, full specialization/restore and other consumers pending. OFFLINE45 PenanceAdvisor typed selection, service character_id, semantic identity and application lifecycle corrected; other consumers, frozen InformationOverload build_copy, multi-tier popup descendants and independent runtime remain pending."
+    "remaining": "Stat/iconic root decrement now covers native-available uncapped roots with at least two selected tiers and qualified one-tier descendant removal. Custom multi-tier descendant removal, choice-dependent exclusive swaps, specialization/restore, frozen InformationOverload build_copy, remaining consumers and external validation are pending. Existing popup, loadout_vault and PenanceAdvisor contracts remain tracked."
   },
   {
     "group": "M114-01C-SMARTTAG",

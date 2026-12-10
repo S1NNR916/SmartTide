@@ -1951,6 +1951,11 @@
       "acceptance": "validation/requirements_b18/acceptance/B18_REPLACEMENT_REFERENCE_CASES.json",
       "external_acceptance": "NOT_ATTEMPTED"
     },
+    "talent_uncapped_root_refund": {
+      "source_status": "SOURCE_IMPLEMENTED",
+      "scope": "Native-available uncapped stat/iconic roots with multiple selected tiers. Qualified one-tier descendant refund followed by the ordinary native one-tier root decrement.",
+      "external_acceptance": "NOT_ATTEMPTED"
+    },
     "offline_current_work": "Obtain exact installed candidate marker and runtime evidence; complete native throwable routes including alternate slots, quick variants and actual terminal/return receipts, contextual limited ally-exposure barrel policy and persistent fire/ledge risk, then DEV27 Gauntlet comparator and all remaining obligations, Dauntless parents/shared Faith and eligible M114 work. Preserve independent progress and prior fixes.",
     "offline_batch_status": "DEV_26_IMPLEMENTED_AWAITING_EXTERNAL_VALIDATION; DEV_28_IMPLEMENTED_AWAITING_EXTERNAL_VALIDATION; DEV_27_DEPENDENCY_ELIGIBLE_PREPARATORY_SOURCE",
     "offline09_runtime_evidence": {
