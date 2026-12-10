@@ -3,8 +3,16 @@
   "branch": "smartfamily-143-b18",
   "imported_specification": "B18_CONSOLIDATED_V1",
   "audited_checkpoint": "0412-02",
-  "reconciled_head": "752a3496339a7e16858986d866c74019b2b0934d",
-  "remote_head": "752a3496339a7e16858986d866c74019b2b0934d",
+  "reconciled_head": "836583edbbae1f9214dfe350efe72955df6a86a8",
+  "remote_head": "d601216ed47631002eada0977440b81efb3c460c",
+  "git_resumption": {
+    "archive_checkpoint": "OFFLINE-69",
+    "import_receipt": "docs/archive/OFFLINE69_IMPORT.md",
+    "baseline_commit": "836583edbbae1f9214dfe350efe72955df6a86a8",
+    "cleanup_commit": "d601216ed47631002eada0977440b81efb3c460c",
+    "remote_head_scope": "LAST_VERIFIED_BEFORE_FUNCTIONAL_COMMIT",
+    "historical_missing_push_receipts": "NOT_VERIFIED"
+  },
   "state": "DEVELOPMENT_CANDIDATE",
   "environment": {
     "luajit": "UNAVAILABLE_REPORTED_BY_USER",
@@ -12369,7 +12377,15 @@
   "current_work": {
     "batch": "DEV_27",
     "unit": "R01-CONTACT",
-    "next_step": "Complete remaining OFFLINE69 source obligations in validation/migration_114/OFFLINE69_SOURCE_CONTRACTS.json and advance independent original DEV27/HOTFIX14/Novitiate/migration dependencies.",
+    "next_step": "Complete remaining A360/B60/B200 end-to-end admission and settlement through the existing BetterInventory owner. Independently advance DEV27 Gauntlet common-context and settlement work, and eligible HOTFIX14, Novitiate and migration dependencies.",
+    "replacement_reference_progress": {
+      "status": "SOURCE_IMPLEMENTED",
+      "source": "install/mods/BetterInventory/scripts/mods/BetterInventory/BetterInventory_godroll_lifecycle.lua:Lifecycle.migrate_ordinary32",
+      "implemented": "Initialize the missing canonical loadout for an exact alias-only saved weapon slot in the selected owner's menu context and require the complete planned preset and vault reference set before equipment or saved-reference writes. Read back the same owner through the existing save path before retirement.",
+      "acceptance": "validation/requirements_b18/acceptance/B18_REPLACEMENT_REFERENCE_CASES.json",
+      "external_acceptance": "NOT_ATTEMPTED",
+      "remaining_source": "Full generic cross-Mk A360/B60/B200 replacement and release of the old weapon into qualified claim/XP settlement across all supported combinations."
+    },
     "suspended_next_step": "M114-01B/C: finish semantic review of indexed installed Lua, prioritize exact multi-tag action ownership, TalentRefundBelow choice and multi-tier paths, native gas/beam/current staff contracts, all remaining resource and registry consumers. Then finish M114-02 per-family and stat producer contracts; continue M114-03 and eligible original DEV26/27/29 only after relevant compatibility is reconciled."
   },
   "release_approved": false,
@@ -12393,7 +12409,7 @@
     "checkpoint": "OFFLINE-69",
     "base_commit": "d3735ed6e2f81ebae0a294d9c8e1455c772a3431",
     "base_archive_sha256": "dbacf5b19fa8e696b6fc30d5c6f6277ec198dcc8b345c59162ea689a12f6460d",
-    "synchronization": "OFFLINE_PENDING_CODEX_MERGE",
+    "synchronization": "IMPORTED_AND_PUSH_VERIFIED",
     "executable_acceptance": "NOT_ATTEMPTED",
     "completed_units": 30,
     "completed_batches": 28,

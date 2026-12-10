@@ -1945,6 +1945,12 @@
     "ranged_primary_ownership": "IMPLEMENTED_NOT_EXECUTED",
     "melee_finish_guard_preference": "IMPLEMENTED_NOT_EXECUTED",
     "release_cleanup": "PENDING_FUNCTIONAL_COMPLETION",
+    "replacement_reference_migration": {
+      "source_status": "SOURCE_IMPLEMENTED",
+      "scope": "Menu-owned canonical and alternate preset slot migration, with complete planned preset and vault reference revalidation before writes.",
+      "acceptance": "validation/requirements_b18/acceptance/B18_REPLACEMENT_REFERENCE_CASES.json",
+      "external_acceptance": "NOT_ATTEMPTED"
+    },
     "offline_current_work": "Obtain exact installed candidate marker and runtime evidence; complete native throwable routes including alternate slots, quick variants and actual terminal/return receipts, contextual limited ally-exposure barrel policy and persistent fire/ledge risk, then DEV27 Gauntlet comparator and all remaining obligations, Dauntless parents/shared Faith and eligible M114 work. Preserve independent progress and prior fixes.",
     "offline_batch_status": "DEV_26_IMPLEMENTED_AWAITING_EXTERNAL_VALIDATION; DEV_28_IMPLEMENTED_AWAITING_EXTERNAL_VALIDATION; DEV_27_DEPENDENCY_ELIGIBLE_PREPARATORY_SOURCE",
     "offline09_runtime_evidence": {

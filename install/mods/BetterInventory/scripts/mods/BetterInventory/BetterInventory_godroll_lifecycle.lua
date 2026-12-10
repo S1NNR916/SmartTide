@@ -5158,16 +5158,22 @@ function Lifecycle.migrate_ordinary32(mod, token, curio_store, audit_only, plann
         if type(data)~="table" then return false,nil,"OWNER_DATA_MISSING" end
         if type(data.favorite_items)~="table" then return false,nil,"FAVORITE_SCHEMA_MISSING" end
         if data.profile_presets~=nil and type(data.profile_presets)~="table" then return false,nil,"PRESET_SCHEMA_INVALID" end
+        local planned_presets={}
+        for _,ref in ipairs(plan.presets) do planned_presets[tostring(ref.id)]=ref end
         local by_id={}
         for key,preset in pairs(data.profile_presets or {}) do
             if type(preset)=="table" then
                 local id=tostring(preset_id_of(preset,key))
                 if by_id[id] then return false,nil,"DUPLICATE_PRESET_ID" end
                 by_id[id]=preset
-                if written then
-                    for _,field in ipairs(curio_fields) do
-                        for _,v in pairs(type(preset[field])=="table" and preset[field] or {}) do
-                            if value_id(v)==plan.old then return false,nil,"OLD_PRESET_REFERENCE" end
+                local ref=planned_presets[id]
+                for _,field in ipairs(curio_fields) do
+                    for slot,value in pairs(type(preset[field])=="table" and preset[field] or {}) do
+                        if value_id(value)==plan.old then
+                            if written then return false,nil,"OLD_PRESET_REFERENCE" end
+                            if not ref or ref.slot~=slot or not (ref[field] or field=="loadout" and ref.loadout_item_ids) then
+                                return false,nil,"UNPLANNED_PRESET_REFERENCE"
+                            end
                         end
                     end
                 end
@@ -5177,6 +5183,9 @@ function Lifecycle.migrate_ordinary32(mod, token, curio_store, audit_only, plann
             local preset=by_id[tostring(ref.id)]
             if not preset then return false,nil,"PLANNED_PRESET_MISSING" end
             if has_other_slot(preset,plan.new,ref.slot) then return false,nil,"REPLACEMENT_SLOT_CONFLICT" end
+            if (ref.loadout or ref.loadout_item_ids) and preset.loadout~=nil and type(preset.loadout)~="table" then
+                return false,nil,"PRESET_CANONICAL_SCHEMA_INVALID"
+            end
             for _,field in ipairs(curio_fields) do
                 if ref[field] or (field=="loadout" and ref.loadout_item_ids) then
                     local id=value_id(preset[field] and preset[field][ref.slot])
@@ -5187,12 +5196,21 @@ function Lifecycle.migrate_ordinary32(mod, token, curio_store, audit_only, plann
         end
         local vault=data.loadout_vault
         if vault~=nil and (type(vault)~="table" or type(vault.entries)~="table") then return false,nil,"VAULT_SCHEMA_UNKNOWN" end
+        local planned_vault={}
+        for _,ref in ipairs(plan.vault or {}) do
+            if planned_vault[ref.id] then return false,nil,"VAULT_SLOT_CONFLICT" end
+            planned_vault[ref.id]=ref.slot
+        end
         local vault_by_id={}
         for _,backup in pairs(vault and vault.entries or {}) do
             if type(backup)~="table" or backup.id==nil or type(backup.slots)~="table" or vault_by_id[tostring(backup.id)] then return false,nil,"VAULT_SCHEMA_UNKNOWN" end
-            vault_by_id[tostring(backup.id)]=backup
-            if written then
-                for _,value in pairs(backup.slots) do if value_id(value)==plan.old then return false,nil,"OLD_VAULT_REFERENCE" end end
+            local id=tostring(backup.id)
+            vault_by_id[id]=backup
+            for slot,value in pairs(backup.slots) do
+                if value_id(value)==plan.old then
+                    if written then return false,nil,"OLD_VAULT_REFERENCE" end
+                    if planned_vault[id]~=slot then return false,nil,"UNPLANNED_VAULT_REFERENCE" end
+                end
             end
         end
         for _,ref in ipairs(plan.vault or {}) do
@@ -5374,6 +5392,7 @@ function Lifecycle.migrate_ordinary32(mod, token, curio_store, audit_only, plann
                 local before=entries and entries[plan.old]
                 if not current() or not p then blocked68('REPLACEMENT_OWNER_CONTEXT_CHANGED68');return nil end
                 if not entries or not pair_ok(before,keeper,weapon,curio,plan) then blocked68('REPLACEMENT_FRESH_PAIR_UNVERIFIED68');return nil end
+                if not saved_refs(plan,character_data(),false) then blocked68('REPLACEMENT_SAVED_REFERENCES_CHANGED');return nil end
                 if not plan.canonical43 and (plan.active or #plan.presets>0 or plan.reservation) and
                     (not preserves(before.item.perks,keeper.item.perks) or not preserves(before.item.traits,keeper.item.traits)) then blocked68('REPLACEMENT_REQUIRED_TRAIT_READBACK_CHANGED68');return nil end
                 if not plan.active then return result end
@@ -5415,7 +5434,12 @@ function Lifecycle.migrate_ordinary32(mod, token, curio_store, audit_only, plann
                         -- Native ProfileUtils is implicit-local-player only. The exact owner
                         -- row was validated by saved_refs; persist via the same SaveManager
                         -- and independent disk/cloud readback below.
-                        if not current() or type(preset.loadout)~="table" then return "PRESET_WRITE_UNAVAILABLE" end
+                        if not current() then return "PRESET_WRITE_UNAVAILABLE" end
+                        -- The native setter initializes a missing canonical loadout. In menu
+                        -- mode it cannot address the selected owner, so initialize that exact
+                        -- preset only after proving its existing alternate-slot reference.
+                        if preset.loadout==nil and ref.loadout_item_ids then preset.loadout={} end
+                        if type(preset.loadout)~="table" then return "PRESET_WRITE_UNAVAILABLE" end
                         preset.loadout[ref.slot]=plan.new
                     else
                         if type(ProfileUtils.save_item_id_for_profile_preset)~="function" then return "PRESET_WRITE_UNAVAILABLE" end
