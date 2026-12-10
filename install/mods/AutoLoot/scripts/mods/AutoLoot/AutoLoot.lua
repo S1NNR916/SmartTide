@@ -1,265 +1,157 @@
 local mod = get_mod("AutoLoot")
-
 local Ammo = require("scripts/utilities/ammo")
 
-local pickup = false
-local pickup_target_unit = nil
-local pickup_action_name = "interact_pressed"
-local pickup_hold_required = false
-local cooldown = 0.0
-local proximity_target_unit = nil
-local proximity_target_node = 0
-local proximity_action_name = "interact_pressed"
-local proximity_hold_required = false
-local proximity_candidate_is_360 = false
-local proximity_armed_until = 0
-local local_used_deployed_ammo = setmetatable({}, { __mode = "k" })
-local local_deployed_ammo_inflight = nil
-local forced_deployed_ammo_until = setmetatable({}, { __mode = "k" })
-local last_deployed_ammo_note_unit = nil
-local last_deployed_ammo_note_reason = nil
-local last_deployed_ammo_note_t = -100
-local next_near_deployed_ammo_scan_t = 0
-local last_near_deployed_ammo_note_t = -100
-
--- V4.3.43: authoritative AutoLoot path.
---
--- The V4.3.41 test proved that fixed-frame input injection can drive the local interactor,
--- but that same test used a client-only 360-degree target. Darktide's InteractorExtension
--- independently chooses the interaction target on client and server from the first-person
--- look direction. A target invented only by the client therefore cannot be authoritative:
--- the client can predict START while the dedicated server selects no target at all.
---
--- V4.3.42 then tried to inject before parsing through InputService._get. Runtime logging
--- proved that seam is not used by this HumanInputHandler path in the current build: requests
--- were queued but never CAPTURED. V4.3.43 uses the same fixed-frame input_cache seam already
--- used successfully by SmartDefense and SmartPetCommander, but ONLY for a target that
--- vanilla InteractorExtension selected itself. That makes client/server target selection
--- reproducible and keeps the synthetic E inside Darktide's normal fixed-frame input stream.
-local auto_request_target_unit = nil
-local auto_request_target_node = 0
-local auto_request_action_name = "interact_pressed"
-local auto_request_hold_required = false
-local auto_request_proximity = false
-local auto_request_expires_t = 0
-local auto_request_press_delivered = false
-local auto_request_delivery_t = 0
-local auto_request_id = 0
-local next_auto_request_id = 0
--- Native owner/extension witness. An expired local prediction is not a
--- negative authority acknowledgement; retain an exact-target fence.
-local request_owner51,request_ext51,active_owner51,active_ext51
-local fenced51=setmetatable({}, {__mode="k"})
-local scene51,owner51
+-- OFFLINE41: one existing native-selection/input owner, no pickup clock.
+-- A delivered edge is fenced by actual local fixed-frame/extension/context evidence.
+-- No client target replacement (including nil), camera adjustment or native state write.
+local S = { next_id=0, fences=setmetatable({}, {__mode="k"}),
+    handoff=setmetatable({}, {__mode="k"}), used=setmetatable({}, {__mode="k"}) }
+local local_used_deployed_ammo = S.used
+local last_deployed_ammo_note_unit, last_deployed_ammo_note_reason
+local last_deployed_ammo_note_t, next_near_deployed_ammo_scan_t, last_near_deployed_ammo_note_t = -100, 0, -100
 local function local_unit51()
     local pm=Managers and Managers.player
     local p=pm and pm.local_player_safe and pm:local_player_safe(1)
-    return p and p.player_unit,p
+    local u=p and p.player_unit
+    if not u or not ALIVE or not ALIVE[u] then return nil end
+    return u,p
 end
 local function witness51(unit)
-    return unit and ALIVE[unit] and ScriptUnit.has_extension(unit,"interactee_system") or nil
+    return unit and ALIVE and ALIVE[unit] and ScriptUnit.has_extension(unit,"interactee_system") or nil
 end
-local function fence51(unit,ext,owner,reason)
-    if unit and ext and owner then fenced51[unit]={ext=ext,owner=owner,reason=reason} end
+local function finite41(v)
+    return type(v)=="number" and v==v and v>-math.huge and v<math.huge
 end
-local function eligible51(unit,owner,ext)
-    if not owner or not ext then return false end
-    local previous=fenced51[unit]
-    if previous and previous.ext==ext then return false end
-    if previous then fenced51[unit]=nil end
-    if type(ext.can_interact)~="function" then return false end
-    local ok,ready=pcall(ext.can_interact,ext,owner)
-    return ok and ready==true
+local function native_node41(v)
+    return finite41(v) and v>=0 and v%1==0
 end
-
--- V4.3.39: once Darktide accepts an AutoLoot interaction, keep a transaction-local
--- snapshot independent of HudElementInteraction. The HUD presentation can disappear or
--- refresh while a hold interaction is still active; dropping `pickup` there used to make
--- InteractorExtension see interact_hold=false and cancel the interaction before success.
-local active_auto_target_unit = nil
-local active_auto_target_node = 0
-local active_auto_hold_required = false
-local active_auto_action_name = "interact_pressed"
-local active_auto_interaction_type = nil
-local active_auto_started_t = 0
-local active_auto_proximity = false
-local active_auto_hold_logged = false
-local active_auto_authority_deadline_t = 0
-local active_auto_local_start_request_id = 0
-
--- Authority-safe interaction profile.
--- V4.3.43 deliberately does NOT invent client-only 360 targets. AutoLoot only acts on a
--- vanilla-selected eligible target, so the dedicated server can select the same object.
-local INTERACT_COOLDOWN = 0.55
-local AUTO_REQUEST_TTL = 0.90
-local AUTO_HOLD_REQUEST_TTL = 2.00
-local AUTO_DELIVERY_ACCEPT_WINDOW = 0.30
-local AUTO_AUTHORITY_CONFIRM_GRACE = 1.25
-local AUTO_AUTHORITY_CONFIRM_HOLD_GRACE = 1.75
-local PROXIMITY_ARM_TTL = 0.25
-
 local function main_time()
-    local time_manager = Managers.time
-    if time_manager and time_manager.time then
-        local ok, t = pcall(time_manager.time, time_manager, "main")
-        if ok and type(t) == "number" then
-            return t
-        end
-    end
-
-    return 0
+    local tm=Managers and Managers.time
+    if not tm or not tm.time then return nil end
+    local ok,t=pcall(tm.time,tm,"main")
+    return ok and finite41(t) and t or nil
 end
-
-local function derived_hold_action(action_name)
-    if not action_name or action_name == "interact_pressed" then
-        return "interact_hold"
-    end
-    if action_name:sub(-8) == "_pressed" then
-        return action_name:sub(1, -9) .. "_hold"
-    end
-    return "interact_hold"
-end
-
-local function clear_auto_request()
-    request_owner51,request_ext51=nil,nil
-    auto_request_target_unit = nil
-    auto_request_target_node = 0
-    auto_request_action_name = "interact_pressed"
-    auto_request_hold_required = false
-    auto_request_proximity = false
-    auto_request_expires_t = 0
-    auto_request_press_delivered = false
-    auto_request_delivery_t = 0
-    auto_request_id = 0
-end
-
 local function input_cache_get(cache, lookup, name, index)
-    local idx = lookup and lookup[name]
-    local slot = idx and cache and cache[idx]
-    return slot and slot[index]
+    local idx=lookup and lookup[name]
+    local slot=idx and cache and cache[idx]
+    if slot then return slot[index] end
 end
-
 local function input_cache_set(cache, lookup, name, index, value)
-    local idx = lookup and lookup[name]
-    local slot = idx and cache and cache[idx]
-    if slot then
-        slot[index] = value
-        return true
-    end
-    return false
-end
-
-local function fresh_deployed_ammo_forced(unit)
-    local until_t = unit and forced_deployed_ammo_until[unit] or nil
-    return until_t ~= nil and main_time() <= until_t
-end
-
-local function external_interaction_owner_active(target_unit)
-    -- SmartDefense AutoUseHPStimm always owns/suppresses interact while its syringe
-    -- transaction is committed. A V4.4 crate-deploy transaction normally owns interact too,
-    -- except for the exact freshly deployed Ammo Crate handed off to AutoLoot: allowing that
-    -- one refill through during the post-placement tail is what makes self-refill immediate.
-    local ok, smart_defense = pcall(get_mod, "SmartCombatCore")
-    if not ok or not smart_defense then return false end
-    if smart_defense._med_tx ~= nil then return true end
-    if smart_defense._v44_transaction_active then
-        local ok_b, busy = pcall(smart_defense._v44_transaction_active)
-        if ok_b and busy and not fresh_deployed_ammo_forced(target_unit) then return true end
-    end
-    return false
-end
-
-local function local_interactor_target()
-    local player_manager = Managers.player
-    local player = player_manager and player_manager:local_player_safe(1)
-    local player_unit = player and player.player_unit
-    if not player_unit or not ALIVE[player_unit] then
-        return nil, 0
-    end
-
-    local interactor = ScriptUnit.has_extension(player_unit, "interactor_system")
-    if not interactor then
-        return nil, 0
-    end
-
-    local unit = interactor:target_unit()
-    local component = interactor._interaction_component
-    local node = component and component.target_actor_node_index or 0
-    return unit, node
-end
-
-local function arm_proximity_candidate(unit, node, interactee_extension, is_360)
-    if not unit or not interactee_extension then
-        return
-    end
-    proximity_target_unit = unit
-    proximity_target_node = node or 0
-    proximity_action_name = interactee_extension:interaction_input() or "interact_pressed"
-    proximity_hold_required = interactee_extension:hold_required() == true
-    proximity_candidate_is_360 = is_360 == true
-    proximity_armed_until = main_time() + PROXIMITY_ARM_TTL
-end
-
-local function current_auto_candidate()
-    local now = main_time()
-    if proximity_target_unit and ALIVE[proximity_target_unit] and now <= (proximity_armed_until or 0) then
-        return proximity_target_unit, proximity_target_node, proximity_action_name, proximity_hold_required, proximity_candidate_is_360
-    end
-    if pickup and pickup_target_unit and ALIVE[pickup_target_unit] then
-        return pickup_target_unit, 0, pickup_action_name, pickup_hold_required, false
-    end
-    return nil
-end
-
-local function queue_interaction_request(target_unit, target_node, action_name, hold_required, is_proximity)
-    if not target_unit or not ALIVE[target_unit] or cooldown > 0 or active_auto_target_unit then
-        return false
-    end
-
-    local now = main_time()
-    local owner=local_unit51()
-    local ext=witness51(target_unit)
-    if not eligible51(target_unit,owner,ext) then return false end
-    if auto_request_target_unit and auto_request_press_delivered then
-        return false
-    end
-    clear_auto_request()
-    next_auto_request_id = next_auto_request_id + 1
-    auto_request_id = next_auto_request_id
-    request_owner51,request_ext51=owner,ext
-    auto_request_target_unit = target_unit
-    auto_request_target_node = target_node or 0
-    auto_request_action_name = action_name or "interact_pressed"
-    auto_request_hold_required = hold_required == true
-    auto_request_proximity = is_proximity == true
-    auto_request_expires_t = now + (hold_required and AUTO_HOLD_REQUEST_TTL or AUTO_REQUEST_TTL)
-    auto_request_press_delivered = false
-    auto_request_delivery_t = 0
-    cooldown = INTERACT_COOLDOWN
-
-    mod:info(
-        "AutoLoot fixed input queued: id=%s unit=%s node=%s action=%s hold=%s proximity=%s",
-        tostring(auto_request_id), tostring(target_unit), tostring(target_node or 0),
-        tostring(auto_request_action_name), tostring(auto_request_hold_required),
-        tostring(auto_request_proximity)
-    )
+    local idx=lookup and lookup[name]
+    local slot=idx and cache and cache[idx]
+    if not slot then return false end
+    slot[index]=value
     return true
 end
-
-local function clear_active_auto_interaction()
-    active_owner51,active_ext51=nil,nil
-    active_auto_target_unit = nil
-    active_auto_target_node = 0
-    active_auto_hold_required = false
-    active_auto_action_name = "interact_pressed"
-    active_auto_interaction_type = nil
-    active_auto_started_t = 0
-    active_auto_proximity = false
-    active_auto_hold_logged = false
-    active_auto_authority_deadline_t = 0
-    active_auto_local_start_request_id = 0
+local function fence51(tx,reason)
+    if not tx or not tx.unit or not tx.ext or not tx.ctx then return end
+    local previous=S.fences[tx.unit]
+    -- An old callback cannot replace a newer transaction witness.
+    if previous and previous.ext==tx.ext and previous.ctx==tx.ctx and previous.id>tx.id then return end
+    tx.reason=reason
+    S.fences[tx.unit]=tx
 end
-
+local function retire41(reason)
+    fence51(S.pending,reason)
+    fence51(S.active,reason)
+    S.pending,S.active,S.selection,S.fixed=nil,nil,nil,nil
+end
+local function context41()
+    local owner,player=local_unit51()
+    local st=Managers and Managers.state
+    local gs=st and st.game_session
+    local spawner=st and st.unit_spawner
+    local mission=st and st.mission
+    local interactor=owner and ScriptUnit.has_extension(owner,"interactor_system")
+    local handler=player and player.input_handler
+    local human=interactor and interactor._input_extension and interactor._input_extension._human_unit_input
+    if not owner or not player or not interactor or not handler or not human or human._input_handler~=handler
+        or not mission or not gs or not spawner
+        or not gs.game_session or not gs.is_server or not spawner.is_hot_join_sync_complete then
+        retire41("CONTEXT_UNAVAILABLE")
+        return nil
+    end
+    local session=gs:game_session()
+    -- Native UnitSpawnerManager.init sets the hot-join flag only for an
+    -- existing network session. Local authoritative games have no such flag.
+    if spawner._game_session_manager~=gs or spawner._game_session~=session
+        or (session~=nil and spawner:is_hot_join_sync_complete()~=true)
+        or (session==nil and (gs:is_server()~=true or spawner._is_server~=true)) then
+        retire41("SESSION_UNAVAILABLE");return nil
+    end
+    local c=S.ctx
+    if not c or c.owner~=owner or c.player~=player or c.interactor~=interactor or c.mission~=mission
+        or c.gs~=gs or c.spawner~=spawner or c.session~=session or c.handler~=handler then
+        retire41("CONTEXT_REPLACED")
+        if c and (c.mission~=mission or c.spawner~=spawner or c.gs~=gs or c.session~=session) then
+            S.fences=setmetatable({}, {__mode="k"})
+            S.handoff=setmetatable({}, {__mode="k"})
+            -- Keep the weak table identity used by the existing ammo policy.
+            for k in pairs(S.used) do S.used[k]=nil end
+        end
+        c={owner=owner,player=player,interactor=interactor,mission=mission,gs=gs,spawner=spawner,session=session,handler=handler}
+        S.ctx=c
+    end
+    return c
+end
+local function local_interactor_target()
+    local owner=local_unit51()
+    local interactor=owner and ScriptUnit.has_extension(owner,"interactor_system")
+    local component=interactor and interactor._interaction_component
+    if not component then return nil,nil end
+    return component.target_unit,component.target_actor_node_index,interactor,component
+end
+local function same41(tx,c,component)
+    return tx and c and tx.ctx==c and component and tx.unit==component.target_unit
+        and tx.node==component.target_actor_node_index and tx.kind==component.type
+        and witness51(tx.unit)==tx.ext
+end
+local function fenced41(unit,ext,c)
+    local f=S.fences[unit]
+    if not f then return false end
+    if f.ext~=ext or f.ctx.owner~=c.owner then S.fences[unit]=nil;return false end
+    return true
+end
+local function fresh_deployed_ammo_forced(unit,core,c)
+    local h=unit and S.handoff[unit]
+    -- Exact current placement transaction, not a time window or general bypass.
+    return h~=nil and h.ctx==c and h.ext==witness51(unit) and h.tx==core._v44_tx and h.tx~=nil
+end
+local function external_interaction_owner_active(unit,c,handler,service)
+    local core=get_mod("SmartCombatCore")
+    if not core or not core.is_enabled or not core:is_enabled() or not core._startup_provider39
+        or not core._startup_provider39() or type(core._v44_transaction_active)~="function" then return true end
+    if core._sg_ui_guard_blocked==true then return true,nil,"UI_OWNER" end
+    local ui=Managers and Managers.ui
+    if not ui or not ui.using_input or ui:using_input() then return true,nil,"UI_OWNER" end
+    if core._med_tx~=nil then return true,nil,"MEDICAL_OWNER" end
+    local ok,busy=pcall(core._v44_transaction_active)
+    if not ok or type(busy)~="boolean" or (busy and not fresh_deployed_ammo_forced(unit,core,c)) then return true end
+    local puzzle=get_mod("SmartPuzzleSolver")
+    if puzzle then
+        if not puzzle.is_enabled then return true end
+        if puzzle:is_enabled() then
+            if type(puzzle.owns_input39)~="function" then return true end
+            local okp,owned=pcall(puzzle.owns_input39,handler,service)
+            if not okp or owned~=false then return true end
+        end
+    end
+    return false,core
+end
+local function action_unlocked41(service,action)
+    -- Mirrors InputService.get_with_filters alias matching without sampling input again.
+    local ui=Managers and Managers.ui
+    local locked=ui and ui.inputs_in_use and ui:inputs_in_use()
+    local rule=service and service._actions and service._actions[action]
+    if type(locked)~="table" or type(rule)~="table" or type(service._aliases)~="table" then return false end
+    local aliases=service._aliases[rule.key_alias]
+    if aliases==nil then return true end
+    if type(aliases)~="table" then return false end
+    for name in pairs(locked) do
+        for _,alias in ipairs(aliases) do if name==alias then return false end end
+    end
+    return true
+end
 -- V4.3.45 simple ammo policy.
 --
 -- The decision is based on TOTAL ranged ammo currently missing (reserve + loaded clip):
@@ -278,18 +170,12 @@ local STIMM_PICKUP_TYPES = {
     syringe_speed_boost_pocketable = true,
     syringe_ability_boost_pocketable = true,
     syringe_corruption_pocketable = true,
-    syringe_broker_pocketable = true,
 }
 
 local LARGE_POCKETABLE_TYPES = {
     ammo_cache_pocketable = true,
     medical_crate_pocketable = true,
 }
-
-local function is_ammo_pickup(hud_description)
-    return hud_description == "loc_pickup_consumable_large_clip_01"
-        or hud_description == "loc_pickup_consumable_small_clip_01"
-end
 
 local function ammo_missing_threshold(pickup_id)
     if pickup_id == "loc_pickup_consumable_large_clip_01" or pickup_id == "large_clip" then
@@ -303,7 +189,8 @@ end
 
 local function shared_api52()
     local core=type(get_mod)=='function' and get_mod('SmartCombatCore')
-    return core and (not core.is_enabled or core:is_enabled()) and core.smart_api or nil
+    return core and core.is_enabled and core:is_enabled() and core._startup_provider39
+        and core._startup_provider39() and core.smart_api or nil
 end
 local function players52(api)
     if api and api.forecast_players52 then return api:forecast_players52() end
@@ -363,7 +250,7 @@ end
 
 local function slot_is_empty(player_unit, slot_name)
     local visual_loadout_extension = player_unit and ScriptUnit.has_extension(player_unit, "visual_loadout_system")
-    if not visual_loadout_extension then return false end
+    if not visual_loadout_extension or not visual_loadout_extension.weapon_template_from_slot then return false end
     return visual_loadout_extension:weapon_template_from_slot(slot_name) == nil
 end
 
@@ -387,7 +274,8 @@ local function should_use_deployed_ammo(player_unit, unit)
     if not state then return false, source=="NOT_APPLICABLE" and "no_ammunition_weapon" or "no_ranged_ammo_state" end
     if state.reserve_room <= 0 then return false, "reserve_full" end
     local charges = deployed_ammo_charges(unit)
-    if charges ~= nil and charges <= 0 then return false, "empty_crate" end
+    if not finite41(charges) or charges%1~=0 then return false, "unknown_crate_charges" end
+    if charges <= 0 then return false, "empty_crate" end
     -- Even when SmartDefense just placed the crate, do not spend a team charge
     -- merely because a handoff is fresh: the player's >=65% shortage remains
     -- mandatory. The handoff only gives this exact eligible crate priority.
@@ -399,6 +287,7 @@ end
 
 local function note_deployed_ammo(unit, reason)
     local now = main_time()
+    if now==nil then return end
     if unit == last_deployed_ammo_note_unit and reason == last_deployed_ammo_note_reason
         and now - last_deployed_ammo_note_t < 8.0 then return end
     last_deployed_ammo_note_unit = unit
@@ -412,40 +301,19 @@ end
 -- SmartDefense calls this only for the exact new ammo crate it just confirmed as placed.
 -- It does not interact directly; AutoLoot still uses the normal authority-confirmed E path.
 function mod.prioritize_deployed_ammo(unit, seconds)
-    if unit and ALIVE[unit]
-        and Unit.has_data(unit, "pickup_type")
-        and Unit.get_data(unit, "pickup_type") == "ammo_cache_deployable" then
-        local player = Managers.player and Managers.player:local_player_safe(1)
-        local player_unit = player and player.player_unit
-        -- Report an accepted handoff to SmartDefense ONLY if an automatic refill
-        -- is currently legitimate. Do not claim success for a disabled toggle,
-        -- an empty/full weapon or a team-only crate deployment.
-        local eligible, reason = should_use_deployed_ammo(player_unit, unit)
-        if not eligible then
-            note_deployed_ammo(unit, reason)
-            return false
-        end
-        forced_deployed_ammo_until[unit] = main_time() + math.max(12.0, tonumber(seconds) or 7.0)
-        -- Do not let an unrelated post-interaction debounce delay the crate we just placed.
-        cooldown = 0
-        if auto_request_target_unit and auto_request_target_unit ~= unit and not active_auto_target_unit
-            and not auto_request_press_delivered then
-            clear_auto_request()
-        end
-        -- Best case: the placement view still has the new crate as vanilla's exact target.
-        -- Arm it immediately instead of waiting for the next HUD/proximity pass.
-        local current_unit, current_node = local_interactor_target()
-        if current_unit == unit then
-            local ie = ScriptUnit.has_extension(unit, "interactee_system")
-            if ie then
-                arm_proximity_candidate(unit, current_node, ie, false)
-            end
-        end
-        mod:info("AutoLoot prioritized eligible newly deployed ammo cache: unit=%s shortage>=65%%; vanilla target=%s; one auto-use max",
-            tostring(unit), tostring(current_unit == unit))
-        return true
-    end
-    return false
+    local c=context41()
+    local core=get_mod("SmartCombatCore")
+    local tx=core and core._v44_tx
+    local ext=witness51(unit)
+    if not mod:is_enabled() or not c or not core or not core.is_enabled or not core:is_enabled()
+        or not core._startup_provider39 or not core._startup_provider39() or not tx or not ext or not Unit.has_data(unit,"pickup_type")
+        or Unit.get_data(unit,"pickup_type")~="ammo_cache_deployable" then return false end
+    local eligible,reason=should_use_deployed_ammo(c.owner,unit)
+    if not eligible then note_deployed_ammo(unit,reason);return false end
+    S.handoff[unit]={ctx=c,ext=ext,tx=tx}
+    -- No cooldown reset, no target substitution. The next valid parser opportunity uses
+    -- the original selected unit/node and the same exact native category policy.
+    return true
 end
 
 -- Public read-only cooperation API used by SmartDefense 4.4 and the teammate ammo ping.
@@ -460,7 +328,7 @@ function mod.would_pickup_ammo(player_unit, pickup_id)
 end
 
 function mod.smart_action_busy()
-    return active_auto_target_unit ~= nil or auto_request_target_unit ~= nil or pickup == true
+    return S.pending~=nil or S.active~=nil
 end
 
 -- V4.4 critical-teammate ammo ping. This is deliberately informational only:
@@ -487,7 +355,9 @@ local function native_ping_unit(player_unit, target_unit)
     local ext_mgr = Managers.state and Managers.state.extension
     local smart_tag_system = ext_mgr and ext_mgr:system("smart_tag_system") or nil
     if not smart_tag_system or not smart_tag_system.set_contextual_unit_tag then return false end
-    if not ScriptUnit.has_extension(target_unit, "smart_tag_system") then return false end
+    local compat=get_mod("DT13Compat")
+    if not compat or not compat.smarttag_context_admit35
+        or not compat.smarttag_context_admit35(player_unit,target_unit,smart_tag_system,false) then return false end
     local ok, result = pcall(smart_tag_system.set_contextual_unit_tag, smart_tag_system, player_unit, target_unit, false)
     return ok and result ~= false
 end
@@ -578,7 +448,7 @@ local function teammate_ammo_ping_tick(now_t, player_unit, lp)
     if best_unit and best_player and native_ping_unit(player_unit, best_unit) then
         ammo_unit_pinged[best_unit] = true
         teammate_last_ammo_ping[best_player] = now_t
-        mod:info("AutoLoot team ammo ping: critical teammate near %s", tostring(Unit.get_data(best_unit, "pickup_type")))
+        mod:info("AutoLoot team ammo ping requested: critical teammate near %s", tostring(Unit.get_data(best_unit, "pickup_type")))
     end
 end
 
@@ -619,585 +489,367 @@ local function nearby_deployed_ammo_diagnostic(now_t)
 end
 
 local function should_pickup_grenade(player_unit)
-    local current_charges, max_charges
-    local shared = shared_api52()
-    if shared and shared.forecast_ability52 then
-        current_charges = shared:forecast_ability52(player_unit, "remaining_ability_charges", "grenade_ability")
-        max_charges = shared:forecast_ability52(player_unit, "max_ability_charges", "grenade_ability")
-    else
-        local ability_extension = ScriptUnit.has_extension(player_unit, "ability_system")
-        if not ability_extension then return false end
-        current_charges = ability_extension:remaining_ability_charges("grenade_ability")
-        max_charges = ability_extension:max_ability_charges("grenade_ability")
-    end
-
-    if current_charges == nil or max_charges == nil or max_charges <= 0 then
-        return false
-    end
-
-    return current_charges < max_charges
+    local a=ScriptUnit.has_extension(player_unit,"ability_system")
+    if not a or not a.ability_is_equipped or not a.equipped_ability_name or not a.uses_ability_charges
+        or not a.remaining_ability_charges or not a.max_ability_charges then return false end
+    local slot="grenade_ability"
+    local equipped=a:ability_is_equipped(slot)
+    local name=a:equipped_ability_name(slot)
+    if type(equipped)~="table" or type(name)~="string" or equipped.name~=name
+        or a:uses_ability_charges(slot)~=true then return false end
+    local current,maximum=a:remaining_ability_charges(slot),a:max_ability_charges(slot)
+    return native_node41(current) and native_node41(maximum) and maximum>0 and current<maximum
+    -- Disabled ability and talent restrictions are additionally checked by native
+    -- interactor:can_interact -> GrenadeInteraction.interactor_condition_func.
 end
-
-local function starts_with(value, prefix)
-    return type(value) == "string" and value:find(prefix, 1, true) == 1
+local FREE_EXPEDITION={expedition_currency_small_tier_1="expeditions_currency",expedition_currency_small_tier_2="expeditions_currency",
+    expedition_loot_small_tier_1="expeditions_loot",expedition_loot_small_tier_2="expeditions_loot",
+    expedition_loot_small_tier_3="expeditions_loot",expedition_loot_player_drop="expeditions_loot"}
+local MATERIALS={small_metal=true,large_metal=true,small_platinum=true,large_platinum=true}
+local function known_free41(unit,ptype,kind)
+    local mechanism=Managers and Managers.mechanism
+    local name=mechanism and mechanism.mechanism_name and mechanism:mechanism_name()
+    if type(name)~="string" or name=="" then return false end
+    local manager=Managers.state and Managers.state.game_mode
+    local gm=manager and manager.game_mode and manager:game_mode()
+    local mode=gm and gm.name and gm:name()
+    if type(mode)~="string" or mode=="" then return false end
+    if name~="expedition" and mode~="expedition" then return true end
+    if name~="expedition" or mode~="expedition" then return false end
+    if not gm or not gm.is_store_product or not gm.get_active_safe_zone_section or not gm.in_safe_zone
+        or not gm._store_handler or not gm._generation_handler then return false end
+    if gm:is_store_product(unit)~=false then return false end
+    local section=gm:get_active_safe_zone_section()
+    local safe=gm:in_safe_zone()
+    -- Native selection can be refreshed after the input parser. Inside a store
+    -- or an unqualified transition, do not risk an E intended for a free object
+    -- being consumed by a paid target. Outside that zone, distinguish identities.
+    if safe~=false then return false end
+    -- A false store lookup can precede registration RPCs. Inside an active/unknown
+    -- store context, an identity offered by that section is not proven free.
+    if section then
+        local products=section.store_info and section.store_info.pickups
+        if type(products)~="table" then return false end
+        if products[kind]==nil and (not ptype or products[ptype]==nil) then return true end
+        -- Sold identity is not proof of a paid instance. The host can establish
+        -- a complete stocked map; on clients only a positive non-store origin
+        -- is sufficient, since registration RPCs may still be missing.
+        if gm._store_handler._is_server==true and section.store_stocked==true then return true end
+        local origin=Unit.has_data(unit,"pickup_spawner_unit") and Unit.get_data(unit,"pickup_spawner_unit") or nil
+        if not origin and Unit.level(unit) then origin=unit end
+        if not origin or not ALIVE[origin] or type(section.store_units)~="table" then return false end
+        for _,store_unit in ipairs(section.store_units) do
+            if not ALIVE[store_unit] or store_unit==origin or store_unit==unit then return false end
+        end
+        return Unit.level(origin)~=nil
+    end
+    -- No current section and positively resumed gameplay: native store lookup has
+    -- no active purchase map. Unknown safe-zone state is not free evidence.
+    return safe==false
 end
-
-local function proximity_candidate_enabled(unit, interactee_extension, player_unit)
-    if not unit or not ALIVE[unit] or not interactee_extension then return false end
-
-    local interaction_type = interactee_extension:interaction_type()
-    local pickup_type = Unit.has_data(unit, "pickup_type") and Unit.get_data(unit, "pickup_type") or nil
-
-    if interaction_type == "chest" then
-        return mod:get("open_chests") == true
+local function proximity_candidate_enabled(unit,ext,owner)
+    if not owner or not unit or witness51(unit)~=ext then return false end
+    local kind=ext:interaction_type()
+    local ptype=Unit.has_data(unit,"pickup_type") and Unit.get_data(unit,"pickup_type") or nil
+    if not known_free41(unit,ptype,kind) then return false end
+    if kind=="chest" then
+        return mod:get("open_chests")==true and ScriptUnit.has_extension(unit,"chest_system")~=nil
     end
-    if interaction_type == "forge_material" then
-        return mod:get("pickup_materials") == true
+    if kind=="forge_material" then return MATERIALS[ptype]==true and mod:get("pickup_materials")==true end
+    if ptype and FREE_EXPEDITION[ptype]==kind then return mod:get("pickup_expedition_materials")==true end
+    if kind=="grenade" and ptype=="small_grenade" then
+        return mod:get("pickup_grenades")==true and should_pickup_grenade(owner)
     end
-    if interaction_type == "expeditions_currency" or interaction_type == "expeditions_loot" then
-        return mod:get("pickup_expedition_materials") == true
+    if kind=="pocketable" and STIMM_PICKUP_TYPES[ptype] then
+        return mod:get("pickup_stimms")==true and slot_is_empty(owner,"slot_pocketable_small")
     end
-
-    -- Pocketables are now eligible for the same authority-safe "vanilla selected target"
-    -- path as materials/chests. This does NOT restore client-only 360 target replacement.
-    if pickup_type and STIMM_PICKUP_TYPES[pickup_type] then
-        return mod:get("pickup_stimms") == true and slot_is_empty(player_unit, "slot_pocketable_small")
+    if kind=="pocketable" and LARGE_POCKETABLE_TYPES[ptype] then
+        return mod:get("pickup_crates")==true and slot_is_empty(owner,"slot_pocketable")
     end
-    if pickup_type and LARGE_POCKETABLE_TYPES[pickup_type] then
-        return mod:get("pickup_crates") == true and slot_is_empty(player_unit, "slot_pocketable")
-    end
-
-    if pickup_type == "ammo_cache_deployable" then
-        local eligible, reason = should_use_deployed_ammo(player_unit, unit)
-        note_deployed_ammo(unit, reason)
+    if kind=="ammunition" and ptype=="ammo_cache_deployable" then
+        local eligible,reason=should_use_deployed_ammo(owner,unit)
+        note_deployed_ammo(unit,reason)
         return eligible
     end
-
-    -- Loose ammo clips use the exact live pickup amount + Havoc modifier.
-    if interaction_type == "ammunition" or pickup_type == "small_clip" or pickup_type == "large_clip" then
-        return mod:get("pickup_ammo") == true
-            and (pickup_type == "small_clip" or pickup_type == "large_clip")
-            and should_pickup_ammo_for_player(player_unit, pickup_type)
+    if kind=="ammunition" and (ptype=="small_clip" or ptype=="large_clip") then
+        return mod:get("pickup_ammo")==true and should_pickup_ammo_for_player(owner,ptype)
     end
-
-    -- Expedition small loot/currency/player-drops may expose pickup_type before (or instead
-    -- of) the expedition interaction type. Heavy luggables are intentionally excluded.
-    if mod:get("pickup_expedition_materials") == true and type(pickup_type) == "string" then
-        if pickup_type == "expedition_loot_player_drop"
-            or starts_with(pickup_type, "expedition_loot_small_")
-            or starts_with(pickup_type, "expedition_currency_") then
-            return true
-        end
-    end
-
     return false
 end
-
-mod:hook("InteractorExtension", "_find_interaction_object", function(func, self, interactor_unit)
-    -- Remote interactor scans must not clear or arm the local transaction.
-    if interactor_unit~=local_unit51() then return func(self,interactor_unit) end
-    proximity_target_unit = nil
-    proximity_target_node = 0
-    proximity_action_name = "interact_pressed"
-    proximity_hold_required = false
-    proximity_candidate_is_360 = false
-
-    local target_unit, target_node, focus_unit, focus_node = func(self, interactor_unit)
-
-    -- If vanilla already selected an AutoLoot-eligible target (for example a chest the
-    -- player is looking at), arm it directly from the interactee. Do not wait for the HUD.
-    if target_unit then
-        local interactee_extension = ScriptUnit.has_extension(target_unit, "interactee_system")
-        if interactee_extension and proximity_candidate_enabled(target_unit, interactee_extension, interactor_unit) then
-            arm_proximity_candidate(target_unit, target_node, interactee_extension, false)
+local function arm_proximity_candidate(unit,node,ext,c)
+    if not c or not unit or not native_node41(node) or not ext or witness51(unit)~=ext
+        or not proximity_candidate_enabled(unit,ext,c.owner) then return end
+    S.selection={ctx=c,unit=unit,node=node,ext=ext,kind=ext:interaction_type()}
+end
+local function eligible51(tx,c,component)
+    if not same41(tx,c,component) or component.state~="waiting_to_interact"
+        or fenced41(tx.unit,tx.ext,c) or not proximity_candidate_enabled(tx.unit,tx.ext,c.owner) then return false end
+    local e=tx.ext
+    if e:is_electrified()~=false or e:ui_interaction() or e:infinite_interaction() then return false end
+    local i=c.interactor
+    if i:can_interact(tx.unit,tx.kind)~=true then return false end
+    local interaction=i:interaction(tx.kind)
+    -- Native class input, not translated HUD description or a guessed override.
+    if not interaction or interaction:interaction_input()~="interact_pressed" or e:interaction_input()~="interact_pressed" then return false end
+    local hold=e:hold_required()
+    if type(hold)~="boolean" then return false end
+    tx.hold=hold
+    return true
+end
+local function current_auto_candidate(c)
+    local component=c.interactor._interaction_component
+    local s=S.selection
+    if same41(s,c,component) and component.state=="waiting_to_interact" then return s,component end
+end
+local function queue_interaction_request(candidate,c,handler,frame)
+    if S.pending or S.active then return nil end
+    S.next_id=S.next_id+1
+    local tx={id=S.next_id,ctx=c,unit=candidate.unit,node=candidate.node,ext=candidate.ext,
+        kind=candidate.kind,hold=candidate.hold,handler=handler,frame=frame,automatic=true}
+    S.pending=tx
+    return tx
+end
+-- Preserve the exact four-return native selection contract including nil and zero.
+local function observe_selection41(func,self,unit,...)
+    local target,node,focus,focus_node=func(self,unit,...)
+    if unit==local_unit51() then
+        local c=context41()
+        if c and c.interactor==self then
+            local previous=S.selection
+            if previous and previous.unit~=target then
+                local f=S.fences[previous.unit]
+                if f and f.ctx==c and f.host_correlated and f.automatic and f.started
+                    and (f.native_result=="stopped_holding" or f.native_result=="interaction_cancelled") then
+                    S.fences[previous.unit]=nil
+                end
+            end
+            S.selection=nil
+            if target then arm_proximity_candidate(target,node,witness51(target),c) end
         end
-        return target_unit, target_node, focus_unit, focus_node
     end
-
-    -- IMPORTANT: do NOT invent a 360-degree target here.
-    --
-    -- InteractorExtension.fixed_update runs on both the local client and the authoritative
-    -- dedicated server. For human players both sides call their own _find_interaction_object()
-    -- using first-person position/rotation. A client-only proximity target therefore diverges
-    -- from the server target and can never complete reliably. V4.3.41's false local START and
-    -- later manual-E completion are exactly that failure mode.
-    --
-    -- We intentionally leave vanilla's nil target unchanged. AutoLoot will arm as soon as the
-    -- same chest/material becomes a normal Darktide interaction target (the forgiving vanilla
-    -- near-line-of-sight cone still applies). This is the network-safe boundary: no key press is
-    -- required, but target identity remains identical on client and server.
-    return target_unit, target_node, focus_unit, focus_node
+    return target,node,focus,focus_node
+end
+mod:hook("InteractorExtension","_find_interaction_object",observe_selection41)
+mod:hook("InteractorExtension","_find_interaction_object_3p",observe_selection41)
+-- A HUD presentation is only supplementary: it must match the current native
+-- selection and actual component, never supply a wildcard actor node.
+local function arm_pickup(data)
+    local c=context41()
+    local component=c and c.interactor._interaction_component
+    if not component or component.state~="waiting_to_interact" or c.interactor._show_interaction_ui~=true
+        or data.interactor_extension~=c.interactor or data.interactee_unit~=component.target_unit
+        or data.interactee_extension~=witness51(component.target_unit) then return end
+    -- Only a native component can supply the actual actor node. A focus-only HUD
+    -- prompt or stale presentation never supplies a candidate.
+    if not current_auto_candidate(c) then
+        arm_proximity_candidate(component.target_unit,component.target_actor_node_index,data.interactee_extension,c)
+    end
+end
+mod:hook_safe("HudElementInteraction","update",function(self)
+    local data=self._active_presentation_data
+    if data then arm_pickup(data) end
 end)
 
--- V4.3.43 fixed-frame network input.
---
--- HumanInputHandler._parse_input has just populated the per-fixed-frame input cache when a
--- hook_safe callback runs. This is the same seam used by the pack's working SmartDefense and
--- SmartPetCommander automation. The cache is subsequently consumed by the player input
--- extension/prediction path. Crucially, V4.3.43 only injects when local InteractorExtension's
--- target is the exact vanilla-selected unit/node captured in the request; there is no client-
--- only 360 target anymore, so the dedicated server can resolve the same target from the same
--- first-person state.
-mod:hook_safe("HumanInputHandler", "_parse_input", function(self, input_cache, input_service, index)
-        local puzzle39=type(get_mod)=="function" and get_mod("SmartPuzzleSolver")
-        if puzzle39 and puzzle39.owns_input39 and puzzle39.owns_input39(self,input_service) then return end
-    local local_unit,player=local_unit51()
-    if not local_unit or self._player~=player then return end
-    local lookup = self._action_lookup
-    if not lookup then
+mod:hook_safe("HumanInputHandler","_parse_input",function(self,cache,service,index)
+    local c=context41()
+    if not c or self~=c.handler or self._player~=c.player or self._input_cache~=cache
+        or not native_node41(self._frame) or self._frame==0 or not native_node41(index) or index==0
+        or not self._buffer_index or self:_buffer_index(self._frame)~=index then return end
+    local component=c.interactor._interaction_component
+    local ud=c.interactor._unit_data_extension
+    if not component or not ud or ud.is_resimulating~=false then return end
+    local lookup=self._action_lookup
+    if not lookup then return end
+    local press,hold=input_cache_get(cache,lookup,"interact_pressed",index),input_cache_get(cache,lookup,"interact_hold",index)
+    if press==true or hold==true then
+        -- Manual E wins and may own a later same-target receipt. Never reattribute it.
+        local f=component.target_unit and S.fences[component.target_unit]
+        if f and f.ctx==c then f.automatic=false end
+        if S.pending then S.pending.automatic=false;fence51(S.pending,"MANUAL_TAKEOVER") end
+        if S.active then S.active.automatic=false;fence51(S.active,"MANUAL_TAKEOVER") end
+        S.pending,S.active=nil,nil
         return
     end
-
-    local now = main_time()
-    local target_unit = auto_request_target_unit
-
-    if external_interaction_owner_active(target_unit) then
+    local active=S.active
+    if active and (not same41(active,c,component) or component.state~="is_interacting") then
+        fence51(active,"LOCAL_TERMINAL_UNKNOWN");S.active=nil;active=nil
+    end
+    if S.pending then return end -- one edge, until native frame consumes or retires it
+    local candidate=not active and current_auto_candidate(c) or nil
+    local tx=active or candidate
+    if not tx then return end
+    local blocked,core,block_reason=external_interaction_owner_active(tx.unit,c,self,service)
+    if blocked or press~=false or hold~=false or not action_unlocked41(service,"interact_pressed") then
+        local reason=block_reason or (blocked and "OTHER_NATIVE_OWNER" or "UI_OR_INPUT_LOCK")
+        if S.last_admission65~=reason then
+            S.last_admission65=reason;mod:info("AutoLoot65 admission=%s",reason)
+        end
+        if active then fence51(active,"OWNER_OR_UI_YIELD");S.active=nil end
         return
     end
-
-    -- Keep a hold-required AutoLoot transaction alive on the fixed-frame input path until
-    -- InteracteeExtension.stopped() confirms the terminal result.
-    if active_auto_target_unit and (active_owner51~=local_unit or witness51(active_auto_target_unit)~=active_ext51) then
-        fence51(active_auto_target_unit,active_ext51,active_owner51,"CONTEXT_CHANGED")
-        clear_active_auto_interaction();local_deployed_ammo_inflight=nil
-    end
-    if active_auto_target_unit and active_auto_hold_required then
-        local hold_action = derived_hold_action(active_auto_action_name)
-        if hold_action and lookup[hold_action] then
-            input_cache_set(input_cache, lookup, hold_action, index, true)
-            if not active_auto_hold_logged then
-                active_auto_hold_logged = true
-                mod:info(
-                    "AutoLoot fixed hold active: unit=%s node=%s action=%s",
-                    tostring(active_auto_target_unit), tostring(active_auto_target_node), tostring(hold_action)
-                )
+    -- Reload/ADS are not interaction owners. The native interactor and
+    -- filtered E input decide whether an interaction starts; its own action
+    -- consequences (including native reload cancellation) are untouched.
+    local api=core.smart_api
+    if active then
+        -- The native duration/continuation remains authoritative; no elapsed-time cap.
+        if active.hold and active.ext:hold_required()==true then
+            if action_unlocked41(service,"interact_hold") then
+                input_cache_set(cache,lookup,"interact_hold",index,true)
+            else
+                fence51(active,"UI_HOLD_YIELD");S.active=nil
             end
         end
-    end
-
-    if not target_unit or active_auto_target_unit or now > (auto_request_expires_t or 0) then
         return
     end
-    if not ALIVE[target_unit] or request_owner51~=local_unit or witness51(target_unit)~=request_ext51 then
-        if auto_request_press_delivered then fence51(target_unit,request_ext51,request_owner51,"DELIVERED_CONTEXT_CHANGED") end
-        clear_auto_request()
-        return
-    end
-
-    -- Authority-safety gate: only press E if the live vanilla interactor still owns EXACTLY
-    -- the requested target. This prevents pressing E on a door/revive/objective that replaced
-    -- the loot target between scan and fixed frame.
-    local current_target, current_node = local_interactor_target()
-    if current_target ~= target_unit then
-        return
-    end
-    if (auto_request_target_node or 0) > 0 and current_node ~= auto_request_target_node then
-        return
-    end
-
-    local press_action = auto_request_action_name or "interact_pressed"
-    if not auto_request_press_delivered and not eligible51(target_unit,request_owner51,request_ext51) then
-        clear_auto_request();return
-    end
-    if not lookup[press_action] then
-        mod:info(
-            "AutoLoot fixed input missing action in cache: id=%s action=%s",
-            tostring(auto_request_id), tostring(press_action)
-        )
-        clear_auto_request()
-        return
-    end
-
-    if not auto_request_press_delivered then
-        -- Physical E (or a higher-priority mod) wins. Do not claim its later START as ours.
-        if input_cache_get(input_cache, lookup, press_action, index) then
-            mod:info(
-                "AutoLoot fixed input yielded to player: id=%s unit=%s node=%s action=%s",
-                tostring(auto_request_id), tostring(target_unit), tostring(current_node), tostring(press_action)
-            )
-            clear_auto_request()
-            cooldown = math.max(cooldown, 0.15)
-            return
-        end
-
-        local hold_action = auto_request_hold_required and derived_hold_action(press_action) or nil
-        if hold_action and lookup[hold_action] and input_cache_get(input_cache, lookup, hold_action, index) then
-            mod:info(
-                "AutoLoot fixed input yielded to player hold: id=%s unit=%s node=%s action=%s",
-                tostring(auto_request_id), tostring(target_unit), tostring(current_node), tostring(hold_action)
-            )
-            clear_auto_request()
-            cooldown = math.max(cooldown, 0.15)
-            return
-        end
-
-        if input_cache_set(input_cache, lookup, press_action, index, true) then
-            auto_request_press_delivered = true
-            auto_request_delivery_t = now
-            if hold_action and lookup[hold_action] then
-                input_cache_set(input_cache, lookup, hold_action, index, true)
-            end
-            mod:info(
-                "AutoLoot fixed input DELIVERED: id=%s unit=%s node=%s action=%s hold=%s proximity=%s",
-                tostring(auto_request_id), tostring(target_unit), tostring(current_node), tostring(press_action),
-                tostring(auto_request_hold_required), tostring(auto_request_proximity)
-            )
+    if not candidate or not eligible51(candidate,c,component) then
+        if S.last_admission65~="NATIVE_INTERACTION_NOT_ADMITTED" then
+            S.last_admission65="NATIVE_INTERACTION_NOT_ADMITTED"
+            mod:info("AutoLoot65 admission=NATIVE_INTERACTION_NOT_ADMITTED")
         end
         return
     end
-
-    -- While a hold-required request is waiting for interaction:start(), keep only the held
-    -- state asserted; never repeat the one-frame pressed edge inside the same request.
-    if auto_request_hold_required then
-        local hold_action = derived_hold_action(press_action)
-        if hold_action and lookup[hold_action] then
-            input_cache_set(input_cache, lookup, hold_action, index, true)
-        end
+    if candidate.hold and not action_unlocked41(service,"interact_hold") then return end
+    local request=queue_interaction_request(candidate,c,self,self._frame)
+    if request and input_cache_set(cache,lookup,"interact_pressed",index,true) then
+        request.cache_index=index
+        if request.hold then input_cache_set(cache,lookup,"interact_hold",index,true) end
+        local ud=ScriptUnit.has_extension(c.owner,"unit_data_system")
+        local af_ok,af=pcall(function() return ud and ud:read_component("alternate_fire") end)
+        if not af_ok then af=nil end
+        local reload_ok,reload65,why65=pcall(function()
+            if api and api.reload_protection19 then return api:reload_protection19(c.owner,cache,lookup,index) end
+        end)
+        if not reload_ok then reload65=nil;why65="diagnostic_unavailable" end
+        S.last_admission65=nil
+        mod:info("AutoLoot65 admission=NATIVE_E_ADMITTED ads=%s reload=%s reload_evidence=%s",tostring(af and af.is_active==true),tostring(reload65),tostring(why65))
+        mod:info("AutoLoot41 DELIVERED id=%s frame=%s unit=%s node=%s type=%s",tostring(request.id),tostring(request.frame),tostring(request.unit),tostring(request.node),request.kind)
+    else
+        S.pending=nil
     end
 end)
 
-
--- This is a LOCAL prediction boundary, not an authority confirmation. V4.3.41 called it
--- "accepted", which was misleading: the latest test produced this callback immediately,
--- but the forge material remained until the player pressed E 3.5 s later. Authority-like
--- confirmation is the matching InteracteeExtension.stopped() callback below.
-mod:hook_safe("InteractorExtension", "_start_interaction_timer", function(self, t)
-    local interaction_component = self._interaction_component
-    local target_unit = interaction_component and interaction_component.target_unit
-    if not target_unit then
-        return
-    end
-
-    local now = main_time()
-
-    local delivery_age = now - (auto_request_delivery_t or 0)
-    local auto_owned = auto_request_target_unit == target_unit
-        and self._unit==request_owner51 and self._unit==local_unit51()
-        and witness51(target_unit)==request_ext51
-        and ((auto_request_target_node or 0)==0 or interaction_component.target_actor_node_index==auto_request_target_node)
-        and auto_request_press_delivered
-        and now <= (auto_request_expires_t or 0)
-        and delivery_age >= 0
-        and delivery_age <= AUTO_DELIVERY_ACCEPT_WINDOW
-    if not auto_owned then
-        return
-    end
-
-    -- Count only an AutoLoot-owned successful refill against this crate's automatic allowance.
-    -- Manual uses remain entirely the player's decision and do not consume the one AutoLoot use.
-    local local_player = Managers.player and Managers.player:local_player_safe(1)
-    local local_unit = local_player and local_player.player_unit
-    if local_unit and self._unit == local_unit and ALIVE[target_unit]
-        and Unit.has_data(target_unit, "pickup_type")
-        and Unit.get_data(target_unit, "pickup_type") == "ammo_cache_deployable" then
-        local_deployed_ammo_inflight = target_unit
-    end
-
-    local accepted_request_id = auto_request_id
-
-    local interactee_extension = ScriptUnit.has_extension(target_unit, "interactee_system")
-    local hold_required = auto_request_hold_required
-    local interaction_input = auto_request_action_name
-    local interaction_type = nil
-    local duration = nil
-
-    if interactee_extension then
-        local ok_hold, live_hold = pcall(interactee_extension.hold_required, interactee_extension)
-        if ok_hold then hold_required = live_hold == true end
-
-        local ok_input, live_input = pcall(interactee_extension.interaction_input, interactee_extension)
-        if ok_input and live_input then interaction_input = live_input end
-
-        local ok_type, live_type = pcall(interactee_extension.interaction_type, interactee_extension)
-        if ok_type then interaction_type = live_type end
-
-        local ok_duration, live_duration = pcall(interactee_extension.interaction_length, interactee_extension)
-        if ok_duration then duration = live_duration end
-    end
-
-    active_owner51,active_ext51=request_owner51,request_ext51
-    active_auto_target_unit = target_unit
-    active_auto_target_node = interaction_component.target_actor_node_index or 0
-    active_auto_hold_required = hold_required == true
-    active_auto_action_name = interaction_input or "interact_pressed"
-    active_auto_interaction_type = interaction_type
-    active_auto_started_t = main_time()
-    active_auto_proximity = auto_request_proximity == true
-    active_auto_hold_logged = false
-    active_auto_local_start_request_id = accepted_request_id
-    local expected_duration = tonumber(duration) or 0
-    active_auto_authority_deadline_t = active_auto_started_t + expected_duration
-        + (active_auto_hold_required and AUTO_AUTHORITY_CONFIRM_HOLD_GRACE or AUTO_AUTHORITY_CONFIRM_GRACE)
-
-    mod:info(
-        "AutoLoot LOCAL START predicted: id=%s unit=%s node=%s type=%s input=%s hold=%s duration=%s proximity=%s delivery_age=%.3f",
-        tostring(accepted_request_id),
-        tostring(target_unit),
-        tostring(active_auto_target_node),
-        tostring(active_auto_interaction_type or "-"),
-        tostring(active_auto_action_name),
-        tostring(active_auto_hold_required),
-        tostring(duration or "-"),
-        tostring(active_auto_proximity),
-        delivery_age
-    )
-
-    -- Ownership is now represented by active_auto_*; remove the one-shot request so a
-    -- later physical E cannot be misclassified as the same AutoLoot transaction.
-    clear_auto_request()
-end)
-
--- InteracteeExtension.stopped is our strongest client-side confirmation that the interaction
--- completed through the game's interaction path. For instant forge materials it should
--- arrive quickly after the synthetic parser edge; a multi-second delay is treated as a
--- unknown authority path; wait for a native terminal observation or manual input.
-mod:hook_safe("InteracteeExtension", "stopped", function(self, result, interactor_unit)
-    local old=fenced51[self._unit]
-    if old and old.ext==self and old.owner==interactor_unit then
-        -- Explicit late terminal observation is the only way to release an
-        -- unresolved request on the same physical extension. Success stays
-        -- fenced; a genuine negative result may be re-evaluated natively.
-        if result=="success" then old.reason="SUCCESS" elseif old.reason~="SUCCESS" and (result=="stopped_holding" or result=="interaction_cancelled") then fenced51[self._unit]=nil end
-    end
-    if not active_auto_target_unit or self._unit~=active_auto_target_unit
-        or active_ext51~=self or active_owner51~=interactor_unit then return end
-    if local_deployed_ammo_inflight and self._unit == local_deployed_ammo_inflight then
-        if result == "success" then
-            local_used_deployed_ammo[self._unit] = true
-            forced_deployed_ammo_until[self._unit] = nil
+-- Native fixed_update defines the consumed frame. Do not equate render/HUD time
+-- or the parser ring index with a network acknowledgement. Return arity preserved.
+local function pack41(...) return {n=select("#",...),...} end
+mod:hook("InteractorExtension","fixed_update",function(func,self,unit,dt,t,frame,context)
+    local c=unit==local_unit51() and context41() or nil
+    if not c or c.interactor~=self then return func(self,unit,dt,t,frame,context) end
+    local resim=self._unit_data_extension and self._unit_data_extension.is_resimulating
+    local token={ctx=c,frame=frame,resim=resim~=false}
+    S.fixed=token
+    local result=pack41(func(self,unit,dt,t,frame,context))
+    if S.fixed==token then S.fixed=nil end
+    if S.ctx==c and not token.resim then
+        local pending=S.pending
+        if pending and pending.ctx==c and finite41(frame) and frame>=pending.frame then
+            fence51(pending,"DELIVERED_NO_QUALIFIED_START");S.pending=nil
         end
-        mod:info("AutoLoot DEPLOYED AMMO auto-use outcome=%s counted_one_use=%s unit=%s",
-            tostring(result), tostring(result == "success"), tostring(self._unit))
-        local_deployed_ammo_inflight = nil
+        local active=S.active
+        local component=self._interaction_component
+        if active and active.ctx==c and (not same41(active,c,component) or component.state~="is_interacting") then
+            fence51(active,"LOCAL_TERMINAL_UNKNOWN");S.active=nil
+        end
     end
-
-    if not active_auto_target_unit or self._unit ~= active_auto_target_unit then
-        return
-    end
-
-    local elapsed = math.max(0, main_time() - (active_auto_started_t or 0))
-    mod:info(
-        "AutoLoot AUTHORITY END: unit=%s node=%s type=%s result=%s elapsed=%.3f hold=%s proximity=%s",
-        tostring(active_auto_target_unit),
-        tostring(active_auto_target_node),
-        tostring(active_auto_interaction_type or "-"),
-        tostring(result),
-        elapsed,
-        tostring(active_auto_hold_required),
-        tostring(active_auto_proximity)
-    )
-
-    -- Small post-stop debounce prevents a still-visible network object from being
-    -- immediately re-pressed in the same visual frame; the game remains authoritative.
-    cooldown = math.max(cooldown, result == "success" and 0.10 or 0.20)
-    if result=="success" then fence51(self._unit,self,interactor_unit,"SUCCESS")
-    elseif result~="stopped_holding" and result~="interaction_cancelled" then
-        fence51(self._unit,self,interactor_unit,"TERMINAL_UNKNOWN")
-    end
-    clear_active_auto_interaction()
-    clear_auto_request()
+    return unpack(result,1,result.n)
 end)
-
+mod:hook_safe("InteractorExtension","_start_interaction_timer",function(self,t)
+    local tx,token=S.pending,S.fixed
+    local c=S.ctx
+    local component=self._interaction_component
+    local human=self._input_extension and self._input_extension._human_unit_input
+    if not tx or not token or not c or token.resim or token.ctx~=c or self~=c.interactor
+        or not human or human._input_handler~=tx.handler or human._frame~=token.frame
+        or token.frame~=tx.frame or tx.handler:_buffer_index(token.frame)~=tx.cache_index
+        or input_cache_get(tx.handler._input_cache,tx.handler._action_lookup,"interact_pressed",tx.cache_index)~=true
+        or not same41(tx,c,component) then return end
+    S.pending=nil;S.active=tx;tx.started=true
+    mod:info("AutoLoot41 LOCAL_START id=%s frame=%s unit=%s node=%s",tostring(tx.id),tostring(tx.frame),tostring(tx.unit),tostring(tx.node))
+end)
+local function observe_terminal41(ext,owner,result,origin)
+    local c=S.ctx
+    local unit=ext and ext._unit
+    if not c or not unit or not owner or owner~=c.owner then return end
+    local tx=S.active
+    if not tx or tx.unit~=unit or tx.ext~=ext or tx.ctx~=c then
+        tx=S.fences[unit]
+        if not tx or tx.ext~=ext or tx.ctx~=c then return end
+    end
+    -- Native RPC contains no AutoLoot nonce. Record exact owner/object result,
+    -- not guaranteed attribution after manual takeover or ambiguous prediction.
+    if origin=="LOCAL_CANCEL" then
+        fence51(tx,"LOCAL_CANCEL_UNKNOWN")
+    else
+        if tx.authority_observed then return end
+        tx.authority_observed=true
+        tx.native_result=result
+        tx.host_correlated=origin=="HOST_NATIVE_STOP" and S.active==tx and S.fixed~=nil and S.fixed.ctx==c
+        fence51(tx,result=="success" and "NATIVE_SUCCESS" or "NATIVE_TERMINAL")
+        if tx.started and tx.automatic and result=="success" and ALIVE[unit]
+            and Unit.has_data(unit,"pickup_type") and Unit.get_data(unit,"pickup_type")=="ammo_cache_deployable" then
+            S.used[unit]=true;S.handoff[unit]=nil
+        end
+        mod:info("AutoLoot41 NATIVE_TERMINAL id=%s origin=%s result=%s auto_start=%s",tostring(tx.id),origin,tostring(result),tostring(tx.started==true and tx.automatic==true))
+    end
+    if S.active==tx then S.active=nil end
+    if S.pending==tx then S.pending=nil end
+    -- Only a correlated host negative plus native departure permits another edge
+    -- on this same extension. A client RPC has no request nonce; retain its fence.
+    -- A different eligible object is never delayed by this fence.
+end
+mod:hook_safe("InteracteeExtension","stopped",function(self,result,owner)
+    if self._is_server==true then observe_terminal41(self,owner,result,"HOST_NATIVE_STOP") end
+end)
+mod:hook("InteracteeSystem","rpc_interaction_stopped",function(func,self,channel,unit_id,is_level_unit,owner_id,result_id)
+    local c=context41()
+    local manager=Managers.state and Managers.state.extension
+    if not c or self._is_server~=false or not manager or not manager.system
+        or manager:system("interactee_system")~=self then
+        return func(self,channel,unit_id,is_level_unit,owner_id,result_id)
+    end
+    local spawner=c.spawner
+    local unit=spawner:unit(unit_id,is_level_unit)
+    local owner=spawner and owner_id~=-1 and spawner:unit(owner_id) or nil
+    local ext=unit and self._unit_to_extension_map and self._unit_to_extension_map[unit]
+    local result_name=NetworkLookup and NetworkLookup.interaction_result and NetworkLookup.interaction_result[result_id]
+    local result=pack41(func(self,channel,unit_id,is_level_unit,owner_id,result_id))
+    if c and S.ctx==c and ext and result_name then observe_terminal41(ext,owner,result_name,"SERVER_RPC") end
+    return unpack(result,1,result.n)
+end)
+mod:hook("InteractorExtension","cancel_interaction",function(func,self,t)
+    local c=S.ctx
+    local tx=S.active
+    local qualified=c and self==c.interactor and self._is_server==false
+        and same41(tx,c,self._interaction_component) and self:is_interacting()==true
+    local result=pack41(func(self,t))
+    if qualified and S.ctx==c and S.active==tx and self:is_interacting()==false then
+        observe_terminal41(tx.ext,c.owner,"interaction_cancelled","LOCAL_CANCEL")
+    end
+    return unpack(result,1,result.n)
+end)
+-- Piggyback on the existing informational scan cadence; only our own exact
+-- bookkeeping is inspected, never another world scan or an admission delay.
+local function prune41()
+    local cursor=S.prune_cursor
+    if cursor and S.fences[cursor]==nil then cursor=nil end
+    for _=1,32 do
+        local unit,f=next(S.fences,cursor)
+        if not unit then cursor=nil;break end
+        if witness51(unit)~=f.ext then
+            S.fences[unit]=nil;S.handoff[unit]=nil;cursor=nil
+        else cursor=unit end
+    end
+    S.prune_cursor=cursor
+end
 function mod.update(dt)
-    local current_scene=Managers and Managers.state and Managers.state.mission
-    local current_owner,player=local_unit51()
-    if scene51 and not current_scene then
-        if auto_request_press_delivered then fence51(auto_request_target_unit,request_ext51,request_owner51,"SCENE_UNKNOWN") end
-        fence51(active_auto_target_unit,active_ext51,active_owner51,"SCENE_UNKNOWN")
-        clear_auto_request();clear_active_auto_interaction();local_deployed_ammo_inflight=nil
-        return
-    end
-    if scene51~=current_scene then
-        scene51=current_scene;fenced51=setmetatable({}, {__mode="k"})
-        clear_auto_request();clear_active_auto_interaction();local_deployed_ammo_inflight=nil
-        proximity_target_unit=nil;pickup_target_unit=nil;pickup=false
-    elseif owner51~=current_owner then
-        if auto_request_press_delivered then fence51(auto_request_target_unit,request_ext51,request_owner51,"OWNER_CHANGED") end
-        fence51(active_auto_target_unit,active_ext51,active_owner51,"OWNER_CHANGED")
-        clear_auto_request();clear_active_auto_interaction();local_deployed_ammo_inflight=nil
-    end
-    owner51=current_owner
-    if not current_owner then return end
-    if cooldown > 0 then
-        cooldown = math.max(0, cooldown - dt)
-    end
-
-    local now = main_time()
-    teammate_ammo_ping_tick(now,current_owner,player)
-    nearby_deployed_ammo_diagnostic(now)
-
-    -- A local predicted START without a timely server/interactee completion is not success.
-    -- Clear synthetic ownership and fence the ambiguous result. This is the exact case seen in the v4.3.41
-    -- test where forge_material LOCAL START happened at 05:42:24 but the item stayed until
-    -- the player's manual E at 05:42:27.
-    if active_auto_target_unit and active_auto_authority_deadline_t > 0
-        and now > active_auto_authority_deadline_t then
-        mod:info(
-            "AutoLoot NO AUTHORITY CONFIRM: id=%s unit=%s node=%s type=%s age=%.3f; fenced until terminal native observation",
-            tostring(active_auto_local_start_request_id), tostring(active_auto_target_unit),
-            tostring(active_auto_target_node), tostring(active_auto_interaction_type or "-"),
-            math.max(0, now - (active_auto_started_t or now))
-        )
-        fence51(active_auto_target_unit,active_ext51,active_owner51,"AUTHORITY_UNKNOWN")
-        local_deployed_ammo_inflight=nil
-        clear_active_auto_interaction()
-        clear_auto_request()
-        cooldown = math.min(cooldown, 0.10)
-    end
-
-    -- A request that never became a local interaction must not stay armed forever. If the
-    -- original parser captured our edge but no local START followed, report it explicitly.
-    if auto_request_target_unit and not active_auto_target_unit and now > (auto_request_expires_t or 0) then
-        if auto_request_press_delivered then
-            mod:info(
-                "AutoLoot fixed input expired without LOCAL START: id=%s unit=%s node=%s action=%s age=%.3f",
-                tostring(auto_request_id), tostring(auto_request_target_unit), tostring(auto_request_target_node),
-                tostring(auto_request_action_name), math.max(0, now - (auto_request_delivery_t or now))
-            )
-            fence51(auto_request_target_unit,request_ext51,request_owner51,"DELIVERED_NO_START")
-        end
-        clear_auto_request()
-    end
-
-    local target_unit, target_node, action_name, hold_required, is_proximity = current_auto_candidate()
-    if target_unit and not active_auto_target_unit and cooldown <= 0 then
-        -- Do not hammer the same target while an unexpired request is already in flight.
-        if not auto_request_target_unit or now > (auto_request_expires_t or 0) or auto_request_target_unit ~= target_unit then
-            queue_interaction_request(target_unit, target_node, action_name, hold_required, is_proximity)
-        end
+    local c=context41()
+    if not c then return end
+    local now=main_time()
+    if now~=nil then
+        if now>=next_near_deployed_ammo_scan_t then prune41() end
+        teammate_ammo_ping_tick(now,c.owner,c.player)
+        nearby_deployed_ammo_diagnostic(now)
     end
 end
-
-mod.on_disabled=function()
-    if auto_request_press_delivered then fence51(auto_request_target_unit,request_ext51,request_owner51,"DISABLED") end
-    fence51(active_auto_target_unit,active_ext51,active_owner51,"DISABLED")
-    clear_auto_request();clear_active_auto_interaction();local_deployed_ammo_inflight=nil
-    proximity_target_unit=nil;pickup_target_unit=nil;pickup=false
-end
-
-local function arm_pickup(active_presentation_data)
-    local interactee_extension = active_presentation_data and active_presentation_data.interactee_extension
-    if not interactee_extension then
-        return
-    end
-
-    pickup = true
-    pickup_target_unit = active_presentation_data.interactee_unit
-    pickup_action_name = interactee_extension:interaction_input() or "interact_pressed"
-    pickup_hold_required = interactee_extension:hold_required() == true
-end
-
-mod:hook_safe("HudElementInteraction", "update", function(self)
-    -- Stale-interaction protection: every HUD update starts from OFF.
-    pickup = false
-    pickup_target_unit = nil
-    pickup_action_name = "interact_pressed"
-    pickup_hold_required = false
-
-    local active_presentation_data = self._active_presentation_data
-    if not active_presentation_data then
-        return
-    end
-
-    local interactor_extension = active_presentation_data.interactor_extension
-    if not interactor_extension then
-        return
-    end
-
-    local hud_description = interactor_extension:hud_description()
-    local interactee_unit = active_presentation_data.interactee_unit
-    local pickup_type = interactee_unit and Unit.has_data(interactee_unit, "pickup_type")
-        and Unit.get_data(interactee_unit, "pickup_type") or nil
-
-    local player = Managers.player:local_player(1)
-    local player_unit = player and player.player_unit
-
-    -- Type-aware fallback first: these items are reliable even if a particular localization
-    -- key changes or the HUD description is absent for one frame.
-    if player_unit and pickup_type and STIMM_PICKUP_TYPES[pickup_type]
-        and mod:get("pickup_stimms") and slot_is_empty(player_unit, "slot_pocketable_small") then
-        arm_pickup(active_presentation_data)
-        return
-    end
-    if player_unit and pickup_type and LARGE_POCKETABLE_TYPES[pickup_type]
-        and mod:get("pickup_crates") and slot_is_empty(player_unit, "slot_pocketable") then
-        arm_pickup(active_presentation_data)
-        return
-    end
-    if player_unit and pickup_type == "ammo_cache_deployable"
-        and should_use_deployed_ammo(player_unit, interactee_unit) then
-        arm_pickup(active_presentation_data)
-        return
-    end
-
-    if not hud_description then return end
-
-    -- Chests: automatically open while the chest is the normal OR bounded proximity target.
-    if mod:get("open_chests") and hud_description == "loc_chest" then
-        arm_pickup(active_presentation_data)
-        return
-    end
-
-    -- Standard crafting materials: always collect while targeted/in vanilla range.
-    if mod:get("pickup_materials")
-        and (hud_description == "loc_pickup_small_metal"
-            or hud_description == "loc_pickup_large_metal"
-            or hud_description == "loc_pickup_small_platinum"
-            or hud_description == "loc_pickup_large_platinum") then
-        arm_pickup(active_presentation_data)
-        return
-    end
-
-    -- Expedition materials / loot: always collect while targeted/in vanilla range.
-    if mod:get("pickup_expedition_materials")
-        and (hud_description:find("loc_expeditions_pickup_loot_quality_", 1, true)
-            or hud_description:find("loc_expeditions_pickup_currency_quality_", 1, true)
-            or hud_description == "loc_expeditions_pickup_loot_player_drop") then
-        arm_pickup(active_presentation_data)
-        return
-    end
-
-    if not player_unit then return end
-
-    local visual_loadout_extension = ScriptUnit.extension(player_unit, "visual_loadout_system")
-
-    local pocketable_template = visual_loadout_extension:weapon_template_from_slot("slot_pocketable")
-    local stimm_template = visual_loadout_extension:weapon_template_from_slot("slot_pocketable_small")
-
-    -- Localization fallback for medical / ammo crate: pick up only when the large pocketable slot is empty.
-    if mod:get("pickup_crates")
-        and not pocketable_template
-        and (hud_description == "loc_pickup_pocketable_medical_crate_01"
-            or hud_description == "loc_pickup_pocketable_ammo_crate_01") then
-        arm_pickup(active_presentation_data)
-        return
-    end
-
-    -- Stimms: pick up only when the small pocketable slot is empty.
-    if mod:get("pickup_stimms")
-        and not stimm_template
-        and (hud_description == "loc_pickup_pocketable_01"
-            or hud_description == "loc_pickup_syringe_pocketable_02"
-            or hud_description == "loc_pickup_syringe_pocketable_03"
-            or hud_description == "loc_pickup_syringe_pocketable_04") then
-        arm_pickup(active_presentation_data)
-        return
-    end
-
-    -- Loose ammo: small >=20% missing (19% grace), large >=40% missing (39% grace); no waste veto.
-    if mod:get("pickup_ammo") and is_ammo_pickup(hud_description) then
-        if should_pickup_ammo_for_player(player_unit, hud_description) then
-            arm_pickup(active_presentation_data)
-            return
-        end
-    end
-
-    -- Grenades: pick up whenever the current grenade/blitz charge count is below max.
-    if mod:get("pickup_grenades")
-        and (hud_description == "loc_pickup_consumable_small_grenade_01"
-            or hud_description == "loc_pickup_consumable_large_grenade_01")
-        and should_pickup_grenade(player_unit) then
-        arm_pickup(active_presentation_data)
-        return
-    end
-end)
+mod.on_disabled=function() retire41("DISABLED") end
+mod.on_unload=function() retire41("UNLOAD") end

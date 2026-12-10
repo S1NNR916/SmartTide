@@ -61,7 +61,29 @@ mod:io_dofile("PenanceAdvisor/scripts/mods/PenanceAdvisor/modules/hud_tactical_o
 
 mod.favorites_cap.apply()
 
+local Achievements66=require("scripts/managers/achievements/achievements_manager")
+for _,method in ipairs({"_unlock_achievement","_backend_achievement_progress"}) do
+    if type(Achievements66[method])=="function" then
+        mod:hook_safe(Achievements66,method,function(manager)
+            if Managers and manager==Managers.achievements then mod.cache_builder.note_change66() end
+        end)
+    end
+end
+
 function mod.on_all_mods_loaded()
+    -- OFFLINE67 explicitly supersedes the inherited prepare-only/weapon-freeze
+    -- defaults. Run once; later user opt-outs remain authoritative.
+    if mod:get("_penance_maintenance_policy67")~=1 then
+        local mode=mod:get("penance_build_mode")
+        if mode==nil or mode=="AUTO_PREPARE" then
+            mode="AUTO_MAINTAIN"
+            mod:set("penance_build_mode",mode)
+        end
+        if mode=="AUTO_MAINTAIN" or mode=="AUTO_SWITCH_MANAGED" or mode=="AUTO_ADAPT_ACTIVE" then
+            mod:set("penance_allow_weapon_changes",true)
+        end
+        mod:set("_penance_maintenance_policy67",1)
+    end
 	mod:info(
 		"Loaded v%s",
 		mod.version
@@ -84,6 +106,7 @@ function mod.update(dt)
 end
 
 function mod.on_setting_changed(setting_id)
+    mod.cache_builder.note_change66()
 	if setting_id == "smart_auto_penance_mode" or setting_id == "penance_build_mode"
         or setting_id == "penance_allow_weapon_changes" then
 		if mod.smart_auto_penance and mod.smart_auto_penance.on_option_changed then

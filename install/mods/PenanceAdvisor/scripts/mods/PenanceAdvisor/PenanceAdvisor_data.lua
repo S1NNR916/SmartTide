@@ -17,11 +17,11 @@ return {
             {
                 setting_id = "penance_build_mode",
                 type = "dropdown",
-                default_value = "AUTO_PREPARE",
+                default_value = "AUTO_MAINTAIN",
                 tooltip = "penance_build_mode_description",
                 options = {
                     {text = "penance_mode_manual", value = "MANUAL"},
-                    {text = "penance_mode_prepare", value = "AUTO_PREPARE"},
+                    {text = "penance_mode_maintain", value = "AUTO_MAINTAIN"},
                     {text = "penance_mode_switch", value = "AUTO_SWITCH_MANAGED"},
                     {text = "penance_mode_adapt", value = "AUTO_ADAPT_ACTIVE"},
                 },
@@ -35,7 +35,7 @@ return {
             {
                 setting_id = "penance_allow_weapon_changes",
                 type = "checkbox",
-                default_value = false,
+                default_value = true,
                 tooltip = "penance_allow_weapon_changes_description",
             },
             {

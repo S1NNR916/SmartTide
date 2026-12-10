@@ -48,6 +48,10 @@ mod:hook_safe("StateTitle", "update", cleanup_previous_splash)
 
 
 local function ready(view, input_service)
+    local native_mod_manager=Managers and Managers.mod
+    local framework=get_mod("DMF")
+    if not native_mod_manager or native_mod_manager._state~="done"
+        or not framework or framework.all_mods_were_loaded~=true then return false end
     if view.__deleted or view.closing_view or view._continue_input_name ~= "title_screen_start"
         or not view._world_spawner or type(view._continue) ~= "function" then return false end
     if not input_service or input_service:is_null_service() then return false end

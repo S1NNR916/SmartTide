@@ -1,0 +1,49 @@
+{
+  "checkpoint": "OFFLINE-65",
+  "status": "PARTIAL_SOURCE",
+  "native_version": "1.14.1",
+  "source_sha256": "f5cf57b5aec1ad9009be25499c6f85f1579dd2d1ca72962958b673db9107a229",
+  "executable_acceptance": "NOT_ATTEMPTED",
+  "release_approved": false,
+  "functional_files": 19,
+  "hunks": 68,
+  "added_lines": 622,
+  "removed_lines": 107,
+  "primary_contracts": {
+    "AUTOLOOT": "SCOPED_SOURCE_IMPLEMENTED",
+    "SYRINGE": "SCOPED_HELD_ADS_RELOAD_SOURCE_IMPLEMENTED",
+    "DECODE_SEARCH": "SUPPORTED_LOCAL_INPUT_ACK_RECOVERY_SOURCE_IMPLEMENTED; UNKNOWN_CLIENT_ACK_HELD",
+    "FOCUS": "DIRECT_FOCUS_VETO_REMOVAL_SOURCE_IMPLEMENTED",
+    "MASTERY_REPORT": "DEFERRED_NATIVE_PROMISE_SOURCE_IMPLEMENTED; GENUINE_ERRORS_REMAIN",
+    "A": "PARTIAL_SOURCE_H40_AUTHORIZED_REBIND_AND_DONOR_SOURCE_FIXED",
+    "B": "SUPPORTED_ACKNOWLEDGED_SETTLEMENT_PRESERVED; PARTIAL_SOURCE_UNKNOWN_RECEIPTS",
+    "C": "PARTIAL_SOURCE_BOUNDED_DONOR_ECONOMICS_AND_OWNED_WAVE",
+    "D": "SUPPORTED_STABLE_ID_RARITY_RECOVERY_AND_BOUNDED_OWNER_YIELD; PARTIAL_SOURCE_ALL_CONTEXT_LIVENESS"
+  },
+  "closed_source_obligations": [
+    "Scoped native AutoLoot E admission with ADS/reload, genuine UI/external owner retained.",
+    "Exact Syringe prior held ranged ADS exception and requested/active reload fence before input/return.",
+    "DecodeSearch exact local native owner/seed/generation, release, input consumption/action/stage/mistakes, bounded qualified recovery.",
+    "Remove direct focus-only vetoes; central focus generation invalidates stale physical cache.",
+    "Native report earned-claim callers receive bounded pending promises until exact family/XP settlement under existing arbiter and journal.",
+    "Authorized H40 mark rebind via MK36 durable receipt and fresh gear/target/trait readback.",
+    "Actual donor source Mk rather than projected Mk; bounded qualified donor release preparation ranking and scoped current-wave owned Power path.",
+    "Curio competing-owner yield retains bounded due credit; actual write remains protected."
+  ],
+  "remaining": [
+    "Requested new log not available in active files or file search; all stated new runtime observations and identities are user-reported, not independently verified.",
+    "Syringe genuine native incompatibility remains; resource consumption/return requires external observation. Prior held ADS only, not a fresh attack edge.",
+    "DecodeSearch consumed client confirmation without authoritative native result remains ACK_UNKNOWN; no blind retry.",
+    "Focus continuity depends on engine updates and native input processing; full physical input transitions and indirect module interactions unverified.",
+    "Native claim wait has bounded 120-second timeout; real backend failure, changed context, ambiguous dispatched intent remain error/hold. Full native session-report ordering not externally exercised.",
+    "A: multi-hop cycles with sole source keeper, full A360/B60/B200 all-reference path and unsupported locks/external customization not closed.",
+    "B: unknown native purchase/extraction ACK without attributable exact gear/XP and inherited ambiguous receipts remain fenced.",
+    "C: bounded qualified donor ordering not complete global economic optimality, generic multi-hop or all legacy paid lane reconciliation. Exact owner hub required.",
+    "D: actual incompatible mutations and historical ambiguous exact intents remain blocked; no all-context starvation guarantee. Native same-ID path preserved.",
+    "Original DEV27 5/29, historical 27/60, Novitiate 0/6 unchanged; no new original obligation closed."
+  ],
+  "acceptance_cases_inherited": 61,
+  "acceptance_cases_added": 18,
+  "runtime_evidence": "validation/migration_114/OFFLINE65_RUNTIME_EVIDENCE.json",
+  "native_delta_reconciliation": "PRESERVED"
+}

@@ -68,3 +68,10 @@ Read `A02-FIRE.json` for every exact file/function/native reference, original pa
 - acceptance/ACCEPTANCE_AUDIT.md
 
 Use the latest source; line ranges are from 0412-02. Preserve actual current code that already satisfies these obligations. Do not execute validation.
+
+
+## OFFLINE-22 additive current feedback (not a new canonical checklist or dependency)
+
+- K CLOSE_RANGE_360_THREAT_PRIORITY: PARTIAL_SOURCE. See `validation/requirements_b18/incidents/B18-OFFLINE22-LOCAL-THREATS-ALLY-PROTECTION-TRUSTED-RESCUE-20261207/INCIDENT_RECORD.json` and `validation/requirements_b18/incidents/B18-OFFLINE22-LOCAL-THREATS-ALLY-PROTECTION-TRUSTED-RESCUE-20261207/PROTECTION_RESCUE_ACCEPTANCE_CASES.json`. Existing shared S03 deadline, native owner and independent future acceptance remain binding.
+- L INCAPACITATED_ALLY_PROTECTION: PARTIAL_SOURCE. See `validation/requirements_b18/incidents/B18-OFFLINE22-LOCAL-THREATS-ALLY-PROTECTION-TRUSTED-RESCUE-20261207/INCIDENT_RECORD.json` and `validation/requirements_b18/incidents/B18-OFFLINE22-LOCAL-THREATS-ALLY-PROTECTION-TRUSTED-RESCUE-20261207/PROTECTION_RESCUE_ACCEPTANCE_CASES.json`. Existing shared S03 deadline, native owner and independent future acceptance remain binding.
+- M PREEMPTIVE_STANDING_ALLY_PROTECTION: PARTIAL_SOURCE. See `validation/requirements_b18/incidents/B18-OFFLINE22-LOCAL-THREATS-ALLY-PROTECTION-TRUSTED-RESCUE-20261207/INCIDENT_RECORD.json` and `validation/requirements_b18/incidents/B18-OFFLINE22-LOCAL-THREATS-ALLY-PROTECTION-TRUSTED-RESCUE-20261207/PROTECTION_RESCUE_ACCEPTANCE_CASES.json`. Existing shared S03 deadline, native owner and independent future acceptance remain binding.

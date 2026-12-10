@@ -4,9 +4,11 @@
 local Promise=require('scripts/foundation/utilities/promise')
 local Mastery=require('scripts/utilities/mastery')
 local Items=require('scripts/utilities/items')
+local MasterItems=require('scripts/backend/master_items')
 local Global=get_mod('BetterInventory'):io_dofile('BetterInventory/scripts/mods/BetterInventory/BetterInventory_mastery_global146')
 local Reserve146=get_mod('BetterInventory'):io_dofile('BetterInventory/scripts/mods/BetterInventory/BetterInventory_resource_reserve124')
 local Farm={}
+local Safety37=get_mod("BetterInventory"):io_dofile("BetterInventory/scripts/mods/BetterInventory/BetterInventory_cleanup_safety28")
 local MIN_EXTRACTION_RARITY=3 -- native backend: "Weapon must be above rarity 2"
 local function extract_eligible(rarity, native_minimum)
     local value=tonumber(rarity)
@@ -335,6 +337,11 @@ function Farm.run(mod,token,deps)
         local pattern=entry.item.parent_pattern
         local mstate=book.mastery_h40[pattern] or {}
         book.mastery_h40[pattern]=mstate
+        local provisional, provisional_reason
+        if type(deps.provisional_profile43)=='function' then provisional, provisional_reason=deps.provisional_profile43(entry) end
+        if provisional and not mstate.allocation_intent then
+            skip(provisional_reason or 'H40_DAUNTLESS_PROFILE_PROVISIONAL');return Promise.resolved(false)
+        end
         -- For families without a configured H40 pair there is NOTHING to
         -- look up during the priority phase. They must still be handled in
         -- the later completion phase, even with no equipped weapon.
@@ -421,6 +428,7 @@ function Farm.run(mod,token,deps)
                     end
                 end
                 if mstate.allocation_blocked then skip('old_allocation_blocked');return false end
+                if provisional then skip(provisional_reason or 'H40_DAUNTLESS_PROFILE_PROVISIONAL');return false end
                 local op,reason=deps.mastery_policy.next_allocation(
                     catalog.blessings,targets.traits or {},costs,points,mode)
                 if not op then
@@ -484,19 +492,262 @@ function Farm.run(mod,token,deps)
             return false
         end)
     end
-    local function purchase_one_fodder(entry,mastery,accepted_quote)
+    local function route64(q,row,plan)
+        local o=q and q.offer
+        local identity=o and o.native_identity64
+        if type(identity)~='table' or identity.owner~=q.owner60 or identity.currency~='credits'
+            or identity.offer~=o.offer_id or identity.price~=o.price_amount then return nil end
+        return {schema64=1,phase='SELECTED',save_account=deps.owner,owner=q.owner60,family=row.pattern,
+            wave=plan.current_stage,target=plan.target,required_xp=row.missing_xp,store=q.source_kind,
+            offer=o.offer_id,currency=o.price_type,price=o.price_amount,identity=table.clone(identity),
+            expiry=q.source_expiry_ms or false,global_expiry=q.global_valid_until60,master=o.master_id,
+            mark=o.weapon_template,rarity=o.rarity,expertise=o.expertise_level,base_level=o.base_item_level,
+            preparation={credits=q.cost.credits-o.price_amount,plasteel=q.cost.plasteel,diamantine=q.cost.diamantine},
+            expected_xp=q.expected_xp,policy=row.policy}
+    end
+    local function same_route64(a,b)
+        if type(a)~='table' or type(b)~='table' then return false end
+        local x,y=table.clone(a),table.clone(b)
+        -- The bounded global evidence horizon is refreshed, not a native offer identity.
+        x.global_expiry=nil;y.global_expiry=nil
+        return table.equals(x,y)
+    end
+    local function clear_selection64(pattern,why)
+        return record_economic(pattern,{selected_route64=false,next_context60=false,next_offer60=false,
+            next_gear60=false,deferred_reason=why})
+    end
+    local function selected64()
+        local keys={}
+        for pattern,row in pairs(book.mastery_wait146) do
+            if type(row)=='table' and row.account_id==deps.owner and type(row.selected_route64)=='table' then
+                keys[#keys+1]=pattern
+            end
+        end
+        table.sort(keys)
+        local pattern=keys[1]
+        return pattern,pattern and book.mastery_wait146[pattern].selected_route64
+    end
+    local function settle_fodder64(pattern,mstate)
+        local r=mstate.fodder_intent
+        local owner=tostring(deps.current_character_id() or '')
+        local function hold(why)
+            log125('MASTERY_FODDER64 family='..pattern..' phase='..tostring(type(r)=='table' and r.status)..' blocker='..why)
+            if type(r)=='table' and r.last_blocker64~=why then r.last_blocker64=why;deps.persist() end
+            return why
+        end
+        if type(r)~='table' or r.schema64~=1 or r.save_account~=deps.owner or r.family~=pattern
+            or type(r.owner)~='string' or type(r.route)~='table' or r.route.owner~=r.owner
+            or r.route.family~=pattern or type(r.route.identity)~='table' then
+            return Promise.resolved(hold('LEGACY_OR_UNKNOWN_FODDER_RECEIPT_NO_REPLAY64'))
+        end
+        if r.owner~=owner or not current() or not deps.backend:active_fodder_context64(owner) then
+            return Promise.resolved(hold('EXACT_FODDER_OWNER_CONTEXT_REQUIRED64'))
+        end
+        local function durable(status)
+            r.status=status;r.last_blocker64=nil
+            return deps.persist()
+        end
+        if r.status=='purchase_preflight' then
+            -- No dispatch was authorized by the backend admission callback.
+            -- Keep the exact selection, return to its qualified global scan.
+            local row=book.mastery_wait146[pattern]
+            if type(row)~='table' or not same_route64(row.selected_route64,r.route) then
+                return Promise.resolved(hold('QUEUED_FODDER_SELECTION_UNKNOWN64'))
+            end
+            mstate.fodder_intent=nil;mstate.fodder_blocked=nil
+            if not deps.persist() then mstate.fodder_intent=r;return Promise.resolved(hold('QUEUED_FODDER_PERSIST_UNKNOWN64')) end
+            return Promise.resolved('QUEUED_FODDER_REPLAN64')
+        end
+        local id=r.id
+        if type(id)~='string' or id=='' then return Promise.resolved(hold('PURCHASE_ACK_ID_UNKNOWN_NO_REPLAY64')) end
+        local rules,why=deps.backend:mastery_sacrifice_rules()
+        if not rules then return Promise.resolved(hold('NATIVE_RULES_UNKNOWN64:'..tostring(why))) end
+        local function read_gear()
+            return deps.backend:read_fodder_gear64(owner)
+        end
+        local function read_mastery()
+            return deps.backend:read_mastery_claim63(pattern)
+        end
+        local function actual_item(raw)
+            if type(raw)~='table' or tostring(raw.characterId or raw.character_id or '')~=owner then return nil end
+            local ok,item=pcall(MasterItems.get_item_instance,raw,id)
+            if not ok or not item or item.parent_pattern~=pattern or item.name~=r.route.master
+                or (item.weapon_template or item.weapon_progression_template)~=r.route.mark
+                or Safety37.protected_item37(item) then return nil end
+            local rarity=tonumber(item.rarity)
+            local exp_ok,exp,verified=pcall(Items.expertise_level,item,true)
+            if not rarity or rarity~=math.floor(rarity) or rarity<1 or rarity>5 or not exp_ok or verified~=true
+                or type(exp)~='number' or exp<rules.min_expertise then return nil end
+            return item,rarity,exp
+        end
+        local function safe_snapshot(state,item,rarity)
+            local f=state and state.by_id and state.by_id[id]
+            return f and f.character_id==owner and f.item and f.item.parent_pattern==pattern
+                and f.item.name==item.name and tonumber(f.rarity or f.item.rarity)==rarity
+                and f.equipped==false and f.saved_loadout==false and f.presets_verified==true
+                and f.favorite_verified==true and f.favorite==false and f.verdict_verified==true
+                and f.donor==false and f.pending_replacement==false and f.strict_godroll==false
+                and f.alternative_godroll==false and f.projected_godroll==false and f.locked~=true
+                and f.ordinary60==true and (state.preset_gaps or 0)==0
+                and type(state.canonical_ids60)=='table' and not state.canonical_ids60[id]
+        end
+        local function finish_claim64()
+            -- Acknowledged extraction is never replayed. First confirm exact
+            -- gear absence, then actual XP; claim only the live earned state.
+            return read_gear():next(function(raw)
+                if not current() or raw[id]~=nil then return hold('EXACT_GEAR_ABSENCE_UNCONFIRMED64') end
+                if type(r.baseline_xp)~='number' or type(r.xp)~='number' or r.xp<=0 or r.xp>=math.huge then
+                    return hold('EXTRACTION_ACK_XP_UNKNOWN_NO_REPLAY64')
+                end
+                if not durable('gear_absence_confirmed') then return hold('GEAR_ABSENCE_RECEIPT_PERSIST_FAILED64') end
+                return read_mastery():next(function(actual)
+                    local xp=actual and actual.current_xp
+                    if not current() or type(xp)~='number' or xp<r.baseline_xp+r.xp then return hold('ACTUAL_XP_READBACK_PENDING64') end
+                    r.xp_after=xp
+                    if not durable('xp_confirmed') then return hold('XP_RECEIPT_PERSIST_FAILED64') end
+                    return deps.backend:claim_mastery_levels(actual,0):next(function()
+                        return read_mastery():next(function(confirmed)
+                            local after=confirmed and confirmed.current_xp
+                            local claim,claim_why=Global.claim_pending63(confirmed)
+                            local step=Global.analyze(confirmed,r.target)
+                            if not current() or type(after)~='number' or after<xp or claim or claim_why
+                                or not step or type(step.current_cap)~='number' then return hold('EARNED_REWARD_OR_POWER_CAP_PENDING64') end
+                            r.claimed_level=confirmed.claimed_level;r.power_cap=step.current_cap;r.xp_after=after
+                            if not durable('cap_confirmed') then return hold('CAP_RECEIPT_PERSIST_FAILED64') end
+                            return read_gear():next(function(final)
+                                if not current() or final[id]~=nil then return hold('FINAL_GEAR_ABSENCE_UNCONFIRMED64') end
+                                local settled=table.clone(r);settled.status='settled'
+                                mstate.fodder_last64=settled;mstate.fodder_intent=nil;mstate.fodder_blocked=nil
+                                local saved=record_economic(pattern,{deferred_reason='EXACT_GEAR_XP_REWARDS_CAP_SETTLED64',
+                                    current_power_cap=step.current_cap,current_mastery_level=confirmed.mastery_level,
+                                    last_confirmed_xp=after,last_confirmed_xp_delta=after-r.baseline_xp,
+                                    last_confirmed_sacrifice_gear_id=id,pending_transaction=false})
+                                if not saved then mstate.fodder_intent=r;return hold('FINAL_RECEIPT_PERSIST_FAILED64') end
+                                account_masteries[pattern]=confirmed
+                                result.fodder=result.fodder+1
+                                result.more_work=true;result.global_progress=1
+                                deps.refresh_after_mutation()
+                                log125('MASTERY_FODDER64 family='..pattern..' ACTUAL_SETTLEMENT=GEAR_ABSENCE_XP_REWARD_CAP_CONFIRMED cap='..step.current_cap)
+                                return 'mastery_xp_confirmed'
+                            end)
+                        end)
+                    end)
+                end)
+            end):catch(function() return hold('EXTRACTION_OR_CLAIM_READBACK_PENDING64') end)
+        end
+        if r.status=='extract_awaited' then
+            return read_gear():next(function(raw)
+                -- No native ACK means absence alone cannot attribute an XP gain.
+                return hold(raw[id] and 'EXTRACTION_DISPATCH_UNCERTAIN_NO_REPLAY64' or 'EXTRACTION_ABSENT_ACK_UNKNOWN_NO_REPLAY64')
+            end):catch(function()return hold('EXTRACTION_READBACK_UNKNOWN64')end)
+        end
+        if r.status=='extract_acknowledged' or r.status=='gear_absence_confirmed' or r.status=='xp_confirmed' or r.status=='cap_confirmed' then
+            return finish_claim64()
+        end
+        if r.status~='purchased' and r.status~='purchase_confirmed' and r.status~='upgrade_awaited' and r.status~='rarity_verified' then
+            return Promise.resolved(hold('FODDER_PHASE_UNKNOWN_NO_REPLAY64'))
+        end
+        local function continue64()
+            return snapshot():next(function(state)
+                return read_gear():next(function(raw)
+                    local item,rarity,exp=actual_item(raw[id])
+                    if not current() or not item or not safe_snapshot(state,item,rarity)
+                        or Safety37.protected_reason(mod,owner,id,raw[id],false,nil,nil) then return hold('FODDER_OWNERSHIP_OR_REFERENCE_UNVERIFIED64') end
+                    if r.status=='purchased' then
+                        r.purchase_rarity=rarity;r.purchase_expertise=exp
+                        if not durable('purchase_confirmed') then return hold('PURCHASE_READBACK_PERSIST_FAILED64') end
+                    elseif r.status=='upgrade_awaited' then
+                        if rarity~=r.rarity_before+1 or exp~=r.purchase_expertise then return hold('RARITY_DISPATCH_UNCERTAIN_NO_REPLAY64') end
+                        r.rarity_after=rarity
+                        if not durable('rarity_verified') then return hold('RARITY_READBACK_PERSIST_FAILED64') end
+                    elseif exp~=r.purchase_expertise or (r.rarity_after or r.purchase_rarity)~=rarity then
+                        return hold('FODDER_IDENTITY_CHANGED64')
+                    end
+                    -- Recovery of the spent item is independent of store reads,
+                    -- but additional preparation/extraction must still serve the frontier.
+                    local service=Managers and Managers.data_service and Managers.data_service.mastery
+                    return mod.progression_mastery_tracks68():next(function(tracks)
+                        return read_mastery():next(function(actual)
+                            if not current() or type(tracks)~='table' or not actual then return hold('FODDER_TRACK_READ_UNKNOWN64') end
+                            tracks[pattern]=actual
+                            local live=Global.plan(tracks,nil,nil,state,owner)
+                            if not live then return hold('FODDER_GLOBAL_WAVE_UNKNOWN64') end
+                            if #live.claims>0 then
+                                local earned=live.claims[1]
+                                return deps.backend:claim_mastery_levels(tracks[earned.pattern],0):next(function()
+                                    result.more_work=true;result.global_progress=1
+                                    return 'FODDER_EARNED_REWARD_SETTLED_REPLAN64'
+                                end)
+                            end
+                            local row
+                            for _,candidate in ipairs(live.candidates) do if candidate.pattern==pattern then row=candidate;break end end
+                            if not row then
+                                if live.coverage~='OWNED_CANONICAL_VERIFIED' then return hold('FODDER_GLOBAL_COVERAGE_UNKNOWN64') end
+                                -- Exact item remains owned; no uncertain write and no useful XP obligation.
+                                -- Do not classify it as sacrificed or purchase it again on this selection.
+                                local retained=table.clone(r);retained.status='retained_no_current_xp'
+                                mstate.fodder_last64=retained;mstate.fodder_intent=nil;mstate.fodder_blocked=nil
+                                if not deps.persist() then mstate.fodder_intent=r;return hold('FODDER_RETENTION_PERSIST_FAILED64') end
+                                return 'FODDER_RETAINED_NO_CURRENT_XP64'
+                            end
+                            r.target=live.target;r.wave=live.current_stage;r.required_xp=row.missing_xp
+                            local floor=Reserve146.floor(row.policy)
+                            if not floor or not deps.progression_current60() then return hold('FODDER_MUTATION_CONTEXT_DEFERRED64') end
+                            if rarity<rules.min_rarity then
+                                if remaining<2 then return hold('FODDER_PREPARATION_BUDGET64') end
+                                local cost=deps.backend:mastery_rarity_path_quote(id,rules.min_rarity)
+                                if not cost then return hold('FODDER_NATIVE_PREPARATION_QUOTE_UNKNOWN64') end
+                                return deps.owner_wallets62(state):next(function(wallets)
+                                    local wallet=wallets and wallets[owner]
+                                    if not deps.policy.reserve(wallet,cost,floor) then return hold('FODDER_PREPARATION_RESERVE64') end
+                                    if not current() or not deps.progression_current60() then return hold('FODDER_PREPARATION_CONTEXT_CHANGED64') end
+                                    r.rarity_before=rarity;r.rarity_after=nil
+                                    if not durable('upgrade_awaited') then return hold('FODDER_PREPARATION_INTENT_PERSIST_FAILED64') end
+                                    return deps.backend:upgrade_weapon_rarity(id):next(function()
+                                        remaining=remaining-1;result.writes=result.writes+1
+                                        deps.refresh_after_mutation()
+                                        return continue64()
+                                    end):catch(function()return hold('FODDER_PREPARATION_AMBIGUOUS64')end)
+                                end)
+                            end
+                            local expected=Economy.estimate_xp(rules,exp,true)
+                            if not expected or expected<=0 or row.missing_xp<=0 then return hold('FODDER_XP_ELIGIBILITY_UNKNOWN64') end
+                            if not current() or not deps.progression_current60() then return hold('FODDER_EXTRACTION_CONTEXT_CHANGED64') end
+                            r.baseline_xp=actual.current_xp;r.expected_xp=expected
+                            if not durable('extract_awaited') then return hold('FODDER_EXTRACTION_INTENT_PERSIST_FAILED64') end
+                            return deps.backend:extract_weapon_mastery(pattern,{id}):next(function(response)
+                                local xp=extracted(response,id)
+                                if not xp then return hold('FODDER_EXTRACTION_ACK_UNCONFIRMED64') end
+                                r.xp=xp
+                                if not durable('extract_acknowledged') then return hold('FODDER_EXTRACTION_ACK_PERSIST_FAILED64') end
+                                remaining=remaining-1;result.writes=result.writes+1
+                                deps.refresh_after_mutation()
+                                return finish_claim64()
+                            end):catch(function()return hold('FODDER_EXTRACTION_AMBIGUOUS64')end)
+                        end)
+                    end)
+                end)
+            end):catch(function()return hold('FODDER_PREPARATION_OR_READBACK_FAILED64')end)
+        end
+        return continue64()
+    end
+    local function purchase_one_fodder(entry,mastery,accepted_quote,selected)
+        -- Paid XP is authorized only by the global wave/priority owner.
+        if deps.fodder_only~=true then return Promise.resolved('global_progression_authority_required60') end
+        -- Mastery XP is independent of unapproved perk/blessing targets.
         local pattern=entry.item.parent_pattern
         if deps.fodder_only==true then
             if type(accepted_quote)~='table' or accepted_quote.economic_verified~=true
-                or not accepted_quote.offer or accepted_quote.offer.parent_pattern~=pattern then
-                return Promise.resolved('WAIT_FOR_BETTER_OFFER')
+                or not accepted_quote.offer or accepted_quote.offer.parent_pattern~=pattern
+                or accepted_quote.offer.ordinary_verified60~=true or accepted_quote.owner60~=entry.character_id then
+                return Promise.resolved('NO_AFFORDABLE_VERIFIED_OFFER59')
             end
-            if type(deps.final_phase_current)~='function' or deps.final_phase_current()~=true then
+            if type(deps.progression_current60)~='function' or deps.progression_current60()~=true then
                 return Promise.resolved('normal_priority_or_final_barrier_revoked')
             end
         end
         local current_char=tostring(deps.current_character_id() or '')
-        if entry.character_id~=current_char then return Promise.resolved('other_character') end
+        if entry.character_id~=current_char or not deps.backend:active_fodder_context64(current_char) then return Promise.resolved('exact_native_owner_context_required64') end
         local mstate=book.mastery_h40[pattern] or {}
         book.mastery_h40[pattern]=mstate
         if mstate.fodder_intent or mstate.fodder_blocked then return Promise.resolved('previous_fodder_needs_reconciliation') end
@@ -505,7 +756,7 @@ function Farm.run(mod,token,deps)
                or probe.crafting_access.unlocked~=true then return 'crafting_unavailable' end
             local rules, rules_error=deps.backend:mastery_sacrifice_rules()
             if not rules then return 'native_mastery_rules_'..tostring(rules_error) end
-            local step,step_status=Global.analyze(mastery)
+            local step,step_status=Global.analyze(mastery,accepted_quote and accepted_quote.wave_target60)
             local finance_policy = deps.fodder_only==true and step and Global.reserve_policy(step) or 'RESERVE_STANDARD'
             local reserve_floor = finance_policy and Reserve146.floor(finance_policy)
             if not reserve_floor then return 'mastery_reserve_policy_unverified' end
@@ -535,13 +786,19 @@ function Farm.run(mod,token,deps)
                     if accepted_quote and candidate.source_kind==accepted_quote.source_kind
                         and tostring(candidate.offer.offer_id)==tostring(accepted_quote.offer.offer_id)
                         and candidate.offer.price_amount==accepted_quote.offer.price_amount
+                        and type(candidate.offer.native_identity64)=='table'
+                        and table.equals(candidate.offer.native_identity64,selected.identity)
                         and candidate.source_expiry_ms==accepted_quote.source_expiry_ms
-                        and candidate.expected_xp==accepted_quote.expected_xp then
+                        and candidate.expected_xp==accepted_quote.expected_xp
+                        and candidate.cost.credits==accepted_quote.cost.credits
+                        and candidate.cost.plasteel==accepted_quote.cost.plasteel
+                        and candidate.cost.diamantine==accepted_quote.cost.diamantine then
                         plan=candidate;break
                     end
                 end
                 if not plan then return 'selected_economic_quote_changed' end
                 local desired=plan.offer
+                if Safety37.protected_mark37(desired.weapon_template) then return 'new_or_unknown_mark_fodder_hold37' end
                 local predicted_rarity=tonumber(desired.rarity) or 1
                 local predicted_upgrades=math.max(0,rules.min_rarity-predicted_rarity)
                 if remaining < predicted_upgrades+3 then return 'mastery_budget_for_verified_upgrades' end
@@ -554,7 +811,7 @@ function Farm.run(mod,token,deps)
                     tostring(pattern),rules.min_rarity,tostring(desired.offer_id),desired.price_amount,
                     plan.expected_xp,plan.effective_xp,plan.cost.credits,plan.cost.plasteel,
                     plan.cost.diamantine,tostring(plan.estimate)))
-                log125(string.format('event=SOURCE_DECISION source=%s confidence=%s cost_per_1000_xp=%0.2f/%0.2f/%0.2f expiry_ms=%s reason=PARETO_BETTER_CONFIRMED',
+                log125(string.format('event=SOURCE_DECISION source=%s confidence=%s cost_per_1000_xp=%0.2f/%0.2f/%0.2f expiry_ms=%s reason=CURRENT_VERIFIED_MILESTONE_QUOTE59',
                     tostring(plan.source_kind),tostring(plan.source_confidence),
                     plan.cost_per_1000.credits,plan.cost_per_1000.plasteel,
                     plan.cost_per_1000.diamantine,tostring(plan.source_expiry_ms)))
@@ -564,342 +821,328 @@ function Farm.run(mod,token,deps)
                 return deps.call_method(store,store[store_method],true):next(function(raw)
                     local offer=raw_offer_matching(raw,desired,deps.backend:server_now_ms(),plan.source_expiry_ms,
                         plan.source_kind=="brunt")
-                    if not offer or not current() then return 'offer_changed' end
+                    if not offer or not current() or not table.equals(deps.backend:offer_identity64(offer) or {},selected.identity)
+                        or type(offer.is_valid_at)~='function' or not offer:is_valid_at(deps.backend:server_now_ms()) then return 'offer_changed' end
+                    if deps.fodder_only==true and (type(deps.ordinary_offer60)~='function'
+                        or deps.ordinary_offer60(entry,offer)~=true) then return 'ordinary_offer_identity_changed60' end
+                    local description=offer.description
+                    local choices=type(description)=='table' and (description.lootChoices or description.loot_choices)
+                    if choices~=nil and (type(choices)~='table' or #choices~=1) then return 'fodder_identity_unknown37' end
+                    local choice=choices and choices[1]
+                    local master_id=type(choice)=='table' and (choice.masterId or choice.master_id or choice.id or choice.name) or choice
+                    master_id=master_id or (type(description)=='table' and (description.masterId or description.master_id))
+                    if type(master_id)~='string' or master_id~=desired.master_id then return 'fodder_identity_unknown37' end
+                    local resolved,item=pcall(MasterItems.get_item,master_id)
+                    local mark=resolved and item and (item.weapon_progression_template or item.weapon_template)
+                    if mark~=desired.weapon_template or not resolved or not item or Safety37.protected_item37(item) then
+                        return 'new_or_unknown_mark_fodder_hold37'
+                    end
                     -- A higher-priority normal intent can arrive while the
                     -- fresh store GET is in flight. Stop BEFORE persisting a
                     -- new Mastery purchase intent or dispatching a POST.
-                    if deps.fodder_only==true and (type(deps.final_phase_current)~='function'
-                        or deps.final_phase_current()~=true) then
-                        return 'normal_work_arrived_before_mastery_post'
+                    if deps.fodder_only==true and (type(deps.progression_current60)~='function'
+                        or deps.progression_current60()~=true or not accepted_quote
+                        or type(accepted_quote.global_valid_until60)~='number'
+                        or type(deps.backend:server_now_ms())~='number'
+                        or accepted_quote.global_valid_until60<=deps.backend:server_now_ms()+5000) then
+                        return 'normal_work_or_global_scan_expired_before_mastery_post60'
                     end
-                    mstate.fodder_intent={offer=tostring(desired.offer_id),
-                        store=plan.source_kind,quoted_price=desired.price_amount,
-                        expires_at_ms=plan.source_expiry_ms,status='purchase_awaited'}
-                    if not deps.persist() then return 'ledger_unavailable' end
-                    return deps.backend:purchase_offer(offer,{
-                        operation='MASTERY_FODDER_PURCHASE',stage=step and step.stage or nil,
-                        reserve_policy=finance_policy,character_id=current_char,
-                        parent_pattern=pattern,source_kind=plan.source_kind,
-                        purchase_reason=step and step.stage or 'MASTERY_FODDER',
-                    }):next(function(purchased)
-                        local id=new_fodder_id(purchased)
-                        if not id then
-                            mstate.fodder_blocked=true;deps.persist()
-                            return 'purchase_unconfirmed'
-                        end
-                        mstate.fodder_intent.id=id
-                        mstate.fodder_intent.status='purchased'
-                        if not deps.persist() then mstate.fodder_blocked=true;return 'ledger_unavailable' end
-                        -- Confirm the purchase, then upgrade ONLY this newly purchased
-                        -- expendable item with native recipe costs and persistent intent.
-                        -- Never touch pre-existing, favorite, equipped or preset gear.
-                        local function fail_fodder(reason)
-                            mstate.fodder_blocked=true
-                            mstate.fodder_intent.status='blocked_'..tostring(reason)
-                            deps.persist()
-                            return reason
-                        end
-                        local function authoritative_fodder(state)
-                            local fodder=state and state.by_id and state.by_id[id]
-                            if not fodder or fodder.character_id~=entry.character_id
-                              or not fodder.item or fodder.item.parent_pattern~=pattern
-                              or fodder.equipped~=false or fodder.saved_loadout~=false
-                              or fodder.presets_verified~=true or fodder.favorite_verified~=true
-                              or fodder.favorite~=false or fodder.verdict_verified~=true
-                              or fodder.donor~=false or fodder.pending_replacement~=false
-                              or fodder.strict_godroll~=false or fodder.alternative_godroll~=false
-                              or fodder.projected_godroll~=false
-                              or (state.preset_gaps or 0)>0 then return nil end
-                            local rarity=tonumber(fodder.rarity or fodder.item.rarity)
-                            if not rarity or rarity~=math.floor(rarity) then return nil end
-                            -- Native extractor requires valid Expertise as well as rarity.
-                            local exp_ok,exp,verified=pcall(Items.expertise_level,fodder.item,true)
-                            if not exp_ok or verified~=true or not tonumber(exp)
-                               or tonumber(exp)<rules.min_expertise then return nil end
-                            return rarity
-                        end
-                        local continue_fodder
-                        continue_fodder=function(state)
-                            local rarity=authoritative_fodder(state)
-                            if not rarity then return fail_fodder('fodder_not_authoritative') end
-                            if not current() then return fail_fodder('context_changed') end
-                            if not extract_eligible(rarity,rules.min_rarity) then
-                                if rarity>=rules.min_rarity or rarity<0 then
-                                    return fail_fodder('rarity_invalid')
-                                end
-                                if remaining < (rules.min_rarity-rarity)+2 then
-                                    return fail_fodder('mastery_budget_exhausted')
-                                end
-                                -- Refresh the backend's authoritative raw gear before
-                                -- quoting the *entire remaining* rarity path.
-                                return deps.backend:probe_snapshot():next(function(fresh_probe)
-                                    if not fresh_probe or fresh_probe.character_id~=current_char then
-                                        return fail_fodder('crafting_character_changed')
-                                    end
-                                    local cost,why=deps.backend:mastery_rarity_path_quote(id,rules.min_rarity)
-                                    if not cost then return fail_fodder(why or 'native_upgrade_path_unavailable') end
-                                    return deps.combined_wallets():next(function(wallet)
-                                    if not deps.policy.reserve(wallet,cost,reserve_floor) then
-                                        return fail_fodder('remaining_path_reserve_protected')
-                                    end
-                                    if not current() then return fail_fodder('context_changed') end
-                                    mstate.fodder_intent.status='upgrade_awaited'
-                                    mstate.fodder_intent.rarity_before=rarity
-                                    if not deps.persist() then return fail_fodder('ledger_unavailable') end
-                                    return deps.backend:upgrade_weapon_rarity(id):next(function()
-                                        -- Never infer upgrade success from a resolved native Promise.
-                                        return snapshot():next(function(updated)
-                                            local confirmed=authoritative_fodder(updated)
-                                            if not confirmed or confirmed<=rarity then
-                                                return fail_fodder('rarity_upgrade_unconfirmed')
-                                            end
-                                            remaining=remaining-1;result.writes=result.writes+1
-                                            mstate.fodder_intent.status='rarity_verified'
-                                            mstate.fodder_intent.rarity_after=confirmed
-                                            if not deps.persist() then return fail_fodder('ledger_unavailable') end
-                                            return continue_fodder(updated)
-                                        end)
-                                    end):catch(function()
-                                        return fail_fodder('rarity_upgrade_ambiguous')
-                                    end)
-                                    end):catch(function()
-                                        return fail_fodder('wallet_read_unavailable')
-                                    end)
-                                end):catch(function()
-                                    return fail_fodder('native_path_preflight_unavailable')
-                                end)
-                            end
-                            if remaining<2 then return fail_fodder('mastery_extract_claim_budget') end
-                            -- Refresh backend raw inventory immediately before its
-                            -- final extraction gate; an earlier upgrade invalidated it.
-                            return deps.backend:probe_snapshot():next(function(final_probe)
-                            if not final_probe or final_probe.character_id~=current_char then
-                                return fail_fodder('final_raw_gear_refresh_invalid')
-                            end
-                            local latest=final_probe.gear and final_probe.gear.items
-                            local found=false
-                            for _,known in ipairs(latest or {}) do
-                                if known.gear_id==id and known.parent_pattern==pattern
-                                   and known.available==true and tonumber(known.rarity)
-                                   and known.rarity>=rules.min_rarity and tonumber(known.expertise_level)
-                                   and known.expertise_level>=rules.min_expertise then found=true;break end
-                            end
-                            if not found then return fail_fodder('final_native_sacrifice_preflight_failed') end
-                            mstate.fodder_intent.status='extract_awaited'
-                            if not deps.persist() then return fail_fodder('ledger_unavailable') end
-                            return deps.backend:extract_weapon_mastery(pattern,{id}):next(function(response)
-                                local xp=extracted(response,id)
-                                if not xp then return fail_fodder('extract_unconfirmed_or_rejected') end
-                                remaining=remaining-1;result.writes=result.writes+1;result.fodder=result.fodder+1
-                                mstate.fodder_intent.status='claim_awaited'
-                                mstate.fodder_intent.xp=xp
-                                if not deps.persist() then return fail_fodder('ledger_unavailable') end
-                                return deps.backend:claim_mastery_levels(mastery,xp):next(function()
-                                    -- A resolved POST is NOT an XP receipt.  A fresh
-                                    -- authoritative Mastery read must confirm the gain.
-                                    return deps.backend:get_mastery_by_pattern(pattern):next(function(confirmed)
-                                        local before=tonumber(mastery.current_xp)
-                                        local after=tonumber(confirmed and confirmed.current_xp)
-                                        if not before or not after or after<=before then
-                                            return fail_fodder('mastery_xp_not_authoritatively_confirmed')
-                                        end
-                                        -- This readback is the only source for the next stage.
-                                        account_masteries[pattern]=confirmed
-                                        local latest_stage=Global.analyze(confirmed)
-                                        log125(string.format('event=XP_READBACK pattern=%s gained=%.1f stage_after=%s cap_after=%s native_verified=true',
-                                            tostring(pattern),after-before,tostring(latest_stage and latest_stage.stage or 'UNKNOWN'),
-                                            tostring(latest_stage and latest_stage.current_cap or 'UNKNOWN')))
-                                        remaining=remaining-1;result.writes=result.writes+1
-                                        mstate.fodder_intent=nil
-                                        local saved=record_economic(pattern,{
-                                            deferred_reason='XP_READBACK_CONFIRMED',
-                                            current_power_cap=latest_stage and latest_stage.current_cap,
-                                            next_required_power_cap=latest_stage and latest_stage.required_cap,
-                                            current_mastery_level=confirmed and confirmed.mastery_level,
-                                            last_confirmed_xp=after,
-                                            last_confirmed_xp_delta=after-before,
-                                            last_confirmed_sacrifice_gear_id=id,
-                                            last_completed_normal_cycle=deps.normal_cycle_id,
-                                            pending_transaction=false,
-                                        })
-                                        if not saved or not deps.persist() then return 'ledger_post_claim_unavailable' end
-                                        log(mod,string.format('SMARTMASTERY123 event=CONFIRMED pattern=%s gained_xp=%.1f native_min=%d',
-                                            tostring(pattern),after-before,rules.min_rarity))
-                                        return 'mastery_xp_confirmed'
-                                    end)
-                                end):catch(function()
-                                    return fail_fodder('claim_or_maturity_ambiguous')
-                                end)
-                            end):catch(function()
-                                return fail_fodder('extract_ambiguous')
-                            end)
-                            end):catch(function()
-                                return fail_fodder('final_native_gear_refresh_unavailable')
-                            end)
-                        end
-                        remaining=remaining-1;result.writes=result.writes+1
-                        return snapshot():next(function(state)
-                            return continue_fodder(state)
+                    local function dispatch61(exact_offer,scan)
+                        if not current() or not deps.progression_current60() then return 'PROGRESSION_CONTEXT_CHANGED61' end
+                        local current_row=book.mastery_wait146[pattern]
+                        if type(current_row)~='table' or not same_route64(current_row.selected_route64,selected) then return 'SELECTED_FODDER_ROUTE_CHANGED64' end
+                        local intent={schema64=1,save_account=deps.owner,owner=current_char,family=pattern,
+                            route=table.clone(selected),wave=selected.wave,target=selected.target,required_xp=missing_xp,
+                            status='purchase_preflight',offer=tostring(desired.offer_id),store=plan.source_kind,
+                            quoted_price=desired.price_amount,expires_at_ms=plan.source_expiry_ms or false}
+                        mstate.fodder_intent=intent
+                        if not deps.persist() then return 'FODDER_PURCHASE_PREINTENT_PERSIST_FAILED64' end
+                        return deps.backend:purchase_offer(exact_offer,{
+                            operation='MASTERY_FODDER_PURCHASE',stage=step.stage,reserve_policy=finance_policy,
+                            character_id=current_char,parent_pattern=pattern,source_kind=plan.source_kind,
+                            purchase_reason=step.stage,identity64=selected.identity,
+                            admit64=function(identity,wallet_sequence)
+                                local now=deps.backend:server_now_ms()
+                                if not current() or not deps.progression_current60() or type(now)~='number'
+                                    or scan.valid_until60<=now+5000 or (selected.expiry and selected.expiry<=now+5000)
+                                    or (identity.valid_to and identity.valid_to<=now+5000)
+                                    or not table.equals(identity,selected.identity) then return false end
+                                intent.status='purchase_awaited';intent.wallet_sequence=wallet_sequence or false
+                                -- Atomic ledger transfer: no second autonomous purchaser.
+                                current_row.selected_route64=false;current_row.next_context60=false
+                                current_row.next_offer60=false;current_row.next_gear60=false
+                                return deps.persist()
+                            end,
+                        }):next(function(purchased)
+                            local id=new_fodder_id(purchased)
+                            if not id then mstate.fodder_blocked=true;deps.persist();return 'PURCHASE_ACK_ID_UNKNOWN_NO_REPLAY64' end
+                            intent.id=id;intent.native_transaction=purchased.transaction_id or false;intent.status='purchased'
+                            if not deps.persist() then return 'FODDER_PURCHASE_ACK_PERSIST_FAILED64' end
+                            remaining=remaining-1;result.writes=result.writes+1
+                            deps.refresh_after_mutation()
+                            return settle_fodder64(pattern,mstate)
                         end):catch(function()
-                            return fail_fodder('fresh_fodder_snapshot_failed')
+                            -- Preserve the exact phase. Never collapse a queued
+                            -- preflight or an uncertain POST into a retryable purchase.
+                            mstate.fodder_blocked=intent.status~='purchase_preflight' or nil
+                            deps.persist();return 'FODDER_PURCHASE_OR_SETTLEMENT_PENDING64'
                         end)
-                    end):catch(function()
-                        mstate.fodder_blocked=true;deps.persist();return 'purchase_ambiguous'
+                    end
+                    local service=Managers and Managers.data_service and Managers.data_service.mastery
+                    return snapshot():next(function(fresh_state)
+                        return mod.progression_mastery_tracks68():next(function(tracks)
+                            local fresh_plan=Global.plan(tracks,nil,nil,fresh_state,current_char)
+                            if not fresh_plan or fresh_plan.target~=accepted_quote.wave_target60 or #fresh_plan.claims>0 then return 'GLOBAL_WAVE_CHANGED61' end
+                            local row
+                            for _,r in ipairs(fresh_plan.candidates) do if r.pattern==pattern then row=r;break end end
+                            if not row or row.missing_xp~=missing_xp then return 'GLOBAL_MASTERY_XP_CHANGED61' end
+                            local marks,mark_reason
+                            if type(deps.qualified_marks61)=='function' then marks,mark_reason=deps.qualified_marks61(fresh_plan,fresh_state,tracks) end
+                            local function owned_quote(e,k,r,n,x)
+                                if type(deps.owned_quote61)~='function' then return nil,'OWNED_QUOTE_UNKNOWN61' end
+                                return deps.owned_quote61(e,k,r,n,x,probe.crafting_costs and probe.crafting_costs.weapon)
+                            end
+                            if type(deps.owner_wallets62)~='function' then return 'OWNER_WALLETS_UNVERIFIED62' end
+                            return deps.owner_wallets62(fresh_state):next(function(owner_wallets)
+                            local owned,tier,why=Global.owned_priority60(fresh_plan,fresh_state,rules,Economy.estimate_xp,owned_quote,Economy,nil,reserve_floor,marks,owner_wallets)
+                            if owned or why or not marks then return why or mark_reason or 'HIGHER_OWNED_PRIORITY_ARRIVED61' end
+                            return deps.global_scan60(fresh_plan,fresh_state,deps.backend,owner_wallets):next(function(scan)
+                                if not scan or scan.complete~=true or scan.replacement_available60 or not current()
+                                    or not deps.progression_current60() or scan.valid_until60<=deps.backend:server_now_ms()+5000 then return 'HIGHER_TIER_OR_SCAN_CHANGED61' end
+                                -- The exact offer was freshly read before this final account scan; never use it beyond its native expiry.
+                                local now=deps.backend:server_now_ms()
+                                if not now or plan.source_expiry_ms and plan.source_expiry_ms<=now+5000 then return 'OFFER_EXPIRED61' end
+                                -- Re-read the exact native offer after the global priority scan.
+                                return deps.call_method(store,store[store_method],true):next(function(latest)
+                                    local live=raw_offer_matching(latest,desired,deps.backend:server_now_ms(),plan.source_expiry_ms,plan.source_kind=='brunt')
+                                    if not live or not current() or not table.equals(deps.backend:offer_identity64(live) or {},selected.identity)
+                                        or type(live.is_valid_at)~='function' or not live:is_valid_at(deps.backend:server_now_ms())
+                                        or deps.ordinary_offer60(entry,live)~=true then return 'SELECTED_NATIVE_OFFER_CHANGED64' end
+                                    return dispatch61(live,scan)
+                                end)
+                            end)
+                            end)
+                        end)
                     end)
                 end)
             end)
         end):catch(function() return 'probe_unavailable' end)
     end
-    local function global_fodder_cycle(families)
-        local step_count=0
-        local deferred_patterns={}
-        local function next_fodder()
-            -- Do not interrupt an in-flight POST. This check is on the next
-            -- purchase boundary, after the previous intent settled/read back.
-            if type(deps.final_phase_current)~='function'
-                or deps.final_phase_current()~=true then
-                result.reason='normal_priority_or_final_barrier_revoked'
-                result.deferred=result.deferred+1
-                return Promise.resolved()
-            end
-            if not current() or remaining<3 then
-                result.batch_exhausted=remaining<3
-                return Promise.resolved()
-            end
-            local plan,reason=Global.plan(account_masteries,families,function(entry)
-                return deps.has_blessing_profile(entry)==true or entry.equipped==true
+    local function global_fodder_cycle()
+        local function defer(reason,plan,pattern,priority,replacement,coverage)
+            result.deferred=result.deferred+1;result.reason=reason
+            result.next_stage=plan and plan.current_stage or 'UNKNOWN'
+            log125(string.format('ACTIVE_WAVE=%s MASTERY_FAMILY=%s GLOBAL_SCAN_COVERAGE=%s REMAINING_USEFUL_XP=UNKNOWN ACQUISITION_PRIORITY=%s GODROLL_REPLACEMENT_AVAILABLE=%s SELECTED_ECONOMIC_ROUTE=DEFERRED ESTIMATED_TOTAL_COST=UNKNOWN ACTUAL_SETTLEMENT=NONE REMAINING_BLOCKER=%s',
+                result.next_stage,tostring(pattern or '-'),tostring(coverage or 'INCOMPLETE'),tostring(priority or '-'),tostring(replacement or 'UNKNOWN'),tostring(reason)))
+            return result
+        end
+        local service=Managers and Managers.data_service and Managers.data_service.mastery
+        if not current() or type(deps.progression_current60)~='function' or not deps.progression_current60()
+            or not service or type(service.get_all_masteries)~='function' then
+            return Promise.resolved(defer('progression_context_unavailable60'))
+        end
+        local current_char=tostring(deps.current_character_id() or '')
+        local pending={}
+        for pattern,mstate in pairs(book.mastery_h40) do
+            if type(mstate)=='table' and (mstate.fodder_intent or mstate.fodder_blocked) then pending[#pending+1]=pattern end
+        end
+        table.sort(pending)
+        if #pending>0 then
+            local pattern=pending[1];local mstate=book.mastery_h40[pattern]
+            return settle_fodder64(pattern,mstate):next(function(status)
+                if status=='mastery_xp_confirmed' or status=='FODDER_EARNED_REWARD_SETTLED_REPLAN64' or status=='FODDER_RETAINED_NO_CURRENT_XP64' then
+                    result.more_work=true;result.global_progress=1;result.reason=status;return result
+                end
+                return defer(status,nil,pattern,4)
             end)
-            if not plan then
-                skip(reason or 'global_plan_unavailable')
-                result.deferred=result.deferred+1
-                return Promise.resolved()
-            end
-            if step_count==0 then
-                log125(string.format('event=GLOBAL_PLAN tracks=%d ready=%d deferred=%d complete=%d stage=%s',
-                    plan.total,#plan.candidates,#plan.deferred,plan.complete,plan.current_stage))
-                for _,row in ipairs(plan.deferred) do
-                    log125(string.format('event=GLOBAL_DEFER pattern=%s stage=%s reason=%s',
-                        tostring(row.pattern),tostring(row.stage),tostring(row.reason)))
+        end
+        local selected_pattern,prior_selection=selected64()
+        if deps.selected_only64 and not prior_selection then return Promise.resolved(defer('NO_SELECTED_FODDER_ROUTE64')) end
+        return snapshot():next(function(state)
+            return mod.progression_mastery_tracks68():next(function(tracks)
+                local plan,reason=Global.plan(tracks,nil,nil,state,current_char)
+                if not plan then
+                    local no_pending=not prior_selection and not deps.selected_only64
+                    for _,s in pairs(book.mastery_h40) do
+                        if type(s)~='table' or s.claim_intent60 or s.fodder_intent or s.fodder_blocked
+                            or s.allocation_intent or s.allocation_blocked then no_pending=false;break end
+                    end
+                    for _,s in pairs(book.mastery_wait146) do
+                        if type(s)~='table' or type(s.selected_route62)=='table' or type(s.selected_route64)=='table' then no_pending=false;break end
+                    end
+                    local fallback=no_pending and Global.plan(tracks,nil,nil,state,current_char,'POWER_ONLY67')
+                    result.partial_power_admission67=fallback~=nil and fallback~=false and current() and deps.progression_current60()
+                    return defer(reason)
                 end
-            end
-            -- One bounded current-character store snapshot and one wallet
-            -- snapshot to compare REAL native quote/XP across families. Never
-            -- assume a low-level character is cheaper without a live offer.
-            local current_char=tostring(deps.current_character_id() or '')
-            return deps.backend:probe_snapshot():next(function(probe)
-                if not probe or tostring(probe.character_id or '')~=current_char then
-                    skip('economic_probe_unavailable');return
+                account_masteries=tracks
+                result.next_stage=plan.current_stage
+                if prior_selection and prior_selection.wave~=plan.current_stage then
+                    if not clear_selection64(selected_pattern,'SELECTED_FODDER_WAVE_CHANGED64') then return defer('SELECTED_FODDER_PERSIST_FAILED64',plan) end
+                    return defer('SELECTED_FODDER_WAVE_CHANGED_REPLAN64',plan,selected_pattern,4)
                 end
-                local rules=deps.backend:mastery_sacrifice_rules()
-                if type(rules)~='table' then skip('native_sacrifice_rules_unavailable');return end
-                return deps.combined_wallets():next(function(wallet)
-                    local quotes={}
-                    local any_verified=0
-                    local now=deps.backend:server_now_ms()
-                    for _,row in ipairs(plan.candidates) do
-                        if row.entry and tostring(row.entry.character_id or '')==current_char
-                            and not deferred_patterns[row.pattern] then
+                -- A pending reward intent is reconciled from live claimed_level only.
+                for pattern,mstate in pairs(book.mastery_h40) do
+                    if type(mstate)~='table' then return defer('mastery_ledger_unknown60',plan,pattern) end
+                    if mstate.claim_intent60 then
+                        if type(mstate.claim_intent60)~='table' or type(mstate.claim_intent60.index)~='number' then return defer('claim_intent_unknown60',plan,pattern) end
+                        return deps.backend:read_mastery_claim63(pattern):next(function(actual)
+                            local post=actual and Global.analyze(actual,plan.target)
+                            if not current() or not Global.claim_confirmed63(actual,mstate.claim_intent60) or not post or post.status=='AWAIT_NATIVE_CLAIM' then
+                                return defer('claim_intent_unresolved60',plan,pattern)
+                            end
+                            mstate.claim_intent60=nil
+                            if not deps.persist() then return defer('claim_ledger_unavailable60',plan,pattern) end
+                            result.more_work=true
+                            return defer('claim_intent_reconciled_replan63',plan,pattern)
+                        end):catch(function() return defer('claim_intent_read_unavailable63',plan,pattern) end)
+                    end
+                    if mstate.fodder_intent or mstate.fodder_blocked or mstate.allocation_intent or mstate.allocation_blocked then
+                        return defer('account_mastery_intent_unresolved60',plan,pattern)
+                    end
+                end
+                if #plan.claims>0 then
+                    local row=plan.claims[1];local mastery=tracks[row.pattern]
+                    local claim=row.claim63
+                    if type(claim)~='table' or type(claim.index)~='number' then
+                        return defer('native_earned_claim_unverified60',plan,row.pattern)
+                    end
+                    local mstate=book.mastery_h40[row.pattern] or {};book.mastery_h40[row.pattern]=mstate
+                    if mstate.fodder_intent or mstate.fodder_blocked or not deps.progression_current60() then return defer('pending_native_intent60',plan,row.pattern) end
+                    mstate.claim_intent60={index=claim.index,kind=claim.kind,reward=claim.reward,stage=plan.current_stage,owner=current_char}
+                    if not deps.persist() then return defer('claim_ledger_unavailable60',plan,row.pattern) end
+                    return deps.backend:claim_mastery_reward60(mastery,claim.index):next(function()
+                        return deps.backend:read_mastery_claim63(row.pattern):next(function(actual)
+                            local post=actual and Global.analyze(actual,plan.target)
+                            if not Global.claim_confirmed63(actual,claim) or not post or post.status=='AWAIT_NATIVE_CLAIM' then
+                                return defer('claim_readback_unconfirmed60',plan,row.pattern)
+                            end
+                            mstate.claim_intent60=nil
+                            if not deps.persist() then return defer('claim_ledger_unavailable60',plan,row.pattern) end
+                            result.writes=result.writes+1;result.more_work=true
+                            log125('ACTIVE_WAVE='..plan.current_stage..' MASTERY_FAMILY='..row.pattern..' CURRENT_CAP='..tostring(post.current_cap)..' REMAINING_USEFUL_XP='..tostring(post.missing_xp)..' ACQUISITION_PRIORITY=CLAIM_EARNED ACTUAL_SETTLEMENT=CLAIMED_READBACK REMAINING_BLOCKER=NONE')
+                            return result
+                        end)
+                    end):catch(function() return defer('claim_ambiguous60',plan,row.pattern) end)
+                end
+                if #plan.candidates==0 then
+                    if prior_selection and plan.current_stage=='COMPLETE' and not clear_selection64(selected_pattern,'MILESTONE_ALREADY_SETTLED64') then
+                        return defer('SELECTED_FODDER_PERSIST_FAILED64',plan)
+                    end
+                    return defer(plan.current_stage=='COMPLETE' and 'all_owned_wave_obligations_complete60' or 'power_or_native_wave_obligations_deferred60',plan,nil,nil,nil,plan.coverage)
+                end
+                if type(deps.global_scan60)~='function' then return defer('global_store_scan_unavailable60',plan) end
+                return deps.backend:probe_snapshot():next(function(probe)
+                    if not probe or tostring(probe.character_id)~=current_char then return defer('economic_probe_unavailable60',plan) end
+                    local rules=deps.backend:mastery_sacrifice_rules()
+                    if type(rules)~='table' then return defer('native_sacrifice_rules_unavailable60',plan) end
+                    local wallet_scan=type(deps.owner_wallets62)=='function' and deps.owner_wallets62(state) or Promise.resolved(nil)
+                    return wallet_scan:next(function(owner_wallets62)
+                    if type(owner_wallets62)~='table' then return defer('OWNER_WALLETS_UNVERIFIED62',plan) end
+                    local function quote(e,keeper,row,native,xp)
+                        if type(deps.owned_quote61)~='function' then return nil,'OWNED_QUOTE_UNAVAILABLE61' end
+                        return deps.owned_quote61(e,keeper,row,native,xp,probe.crafting_costs and probe.crafting_costs.weapon)
+                    end
+                    local marks,mark_reason
+                    if type(deps.qualified_marks61)=='function' then marks,mark_reason=deps.qualified_marks61(plan,state,tracks) end
+                    local reserve=Reserve146.floor(plan.target=='MASTERY_LEVEL_20' and 'RESERVE_STANDARD' or 'RESERVE_MASTERY_POWER_CAP')
+                    local owned,tier,why=Global.owned_priority60(plan,state,rules,Economy.estimate_xp,quote,Economy,nil,reserve,marks,owner_wallets62)
+                    if not owned and not marks then why=mark_reason or 'MARK_ASSIGNMENT_COVERAGE_UNKNOWN61' end
+                    if owned then
+                        if prior_selection and not clear_selection64(selected_pattern,'HIGHER_OWNED_PRIORITY_REPLAN64') then return defer('SELECTED_FODDER_PERSIST_FAILED64',plan) end
+                        local pattern=owned.item.parent_pattern
+                        if not record_economic(pattern,{stage=plan.current_stage,next_context60=owned.character_id,
+                            next_gear60=owned.gear_id,acquisition_priority60=tier,deferred_reason=why}) then return defer('progression_ledger_unavailable60',plan) end
+                        if type(deps.execute_owned61)~='function' then return defer('OWNED_EXECUTION_UNAVAILABLE61',plan,pattern,tier) end
+                        return deps.execute_owned61(owned,tier):next(function(execution)
+                            if execution and execution.progress then
+                                if not record_economic(pattern,{next_context60=false,next_gear60=false,deferred_reason=execution.reason}) then return defer('progression_ledger_unavailable60',plan) end
+                                result.writes=result.writes+1;result.more_work=true;result.global_progress=1
+                                return result
+                            end
+                            return defer(execution and execution.reason or why,plan,pattern,tier,'UNKNOWN',plan.coverage)
+                        end)
+                    elseif why then return defer(why,plan,nil,1,'UNKNOWN',plan.coverage) end
+                    return deps.global_scan60(plan,state,deps.backend,owner_wallets62):next(function(scan)
+                        if type(scan)~='table' then return defer('global_store_coverage_incomplete60',plan) end
+                        if scan.replacement_available60==true then
+                            if prior_selection and not clear_selection64(selected_pattern,'HIGHER_GODROLL_REPLACEMENT_REPLAN64') then return defer('SELECTED_FODDER_PERSIST_FAILED64',plan) end
+                            local r=scan.replacement60
+                            if not r or not r.pattern or type(deps.execute_replacement61)~='function' then return defer('GODROLL_EXECUTION_UNAVAILABLE61',plan,nil,3,'YES','VERIFIED') end
+                            if not record_economic(r.pattern,{stage=plan.current_stage,next_context60=r.character_id,
+                                next_offer60=r.offer_id,next_gear60=r.ordinary,acquisition_priority60=3,
+                                selected_route62={owner=r.character_id,offer=r.offer_id,store=r.candidate.store_kind,catalogue=r.candidate.store_catalogue,
+                                    obsolete=r.ordinary,scope=r.scope,wave=plan.current_stage,preparation=r.quote.cost,phase='SELECTED',expiry=r.boundary,
+                                    price=r.price,currency=r.currency,transaction=r.candidate._native_transaction_fingerprint,rotation=r.rotation_boundary63},
+                                deferred_reason='godroll_replacement_priority60'}) then return defer('progression_ledger_unavailable60',plan) end
+                            return deps.execute_replacement61(r):next(function(execution)
+                                if execution and execution.progress then
+                                    if not record_economic(r.pattern,{next_context60=false,next_offer60=false,next_gear60=false,selected_route62=false,deferred_reason=execution.reason}) then return defer('progression_ledger_unavailable60',plan) end
+                                    result.writes=result.writes+1;result.more_work=true;result.global_progress=1
+                                    return result
+                                end
+                                return defer(execution and execution.reason or 'GODROLL_EXECUTION_UNVERIFIED61',plan,r.pattern,3,'YES','VERIFIED')
+                            end)
+                        end
+                        if scan.complete~=true then return defer(scan.reason or 'global_store_coverage_incomplete60',plan) end
+                        local quotes={}
+                        for _,row in ipairs(plan.candidates) do
                             local floor=row.policy and Reserve146.floor(row.policy)
                             if floor then
-                                local verified,reasons=Economy.quote_sources({
-                                    {kind='hourly',store=probe.periodic_store},
-                                    {kind='brunt',store=probe.store},
-                                },row.pattern,rules,wallet,floor,
-                                    probe.crafting_costs and probe.crafting_costs.weapon,
-                                    row.missing_xp,now)
-                                local old=book.mastery_wait146[row.pattern]
-                                local previous=type(old)=='table' and old.stage==row.stage
-                                    and old.last_offer_observation or nil
-                                local chosen,why=Economy.decide_patience(verified,previous,{
-                                    allow_single_stage_closing=true,required_xp=row.missing_xp,
-                                })
-                                if chosen then quotes[row.pattern]=chosen end
-                                any_verified=any_verified+#verified
-                                local observed=Economy.new_observation(verified,row.pattern,current_char,row.stage)
-                                -- Remember a verified price baseline across runs,
-                                -- but NEVER reuse its expired offer for a purchase.
-                                if observed and (not previous
-                                    or Economy.pareto_better(observed,previous)) then
-                                    previous=observed
+                                local verified,reasons={},{}
+                                for _,source in ipairs(scan.sources or {}) do
+                                    local wallet=owner_wallets62[source.owner60]
+                                    if type(wallet)=='table' then
+                                        local offers,why=Economy.quote_sources({source},row.pattern,rules,wallet,floor,
+                                            probe.crafting_costs and probe.crafting_costs.weapon,row.missing_xp,deps.backend:server_now_ms())
+                                        for _,q in ipairs(offers) do verified[#verified+1]=q end
+                                        for _,reason in ipairs(why) do reasons[#reasons+1]=reason end
+                                    else reasons[#reasons+1]='owner_wallet_unverified64' end
                                 end
-                                if not record_economic(row.pattern,{
-                                    stage=row.stage,current_mastery_level=row.current_level,
-                                    current_power_cap=row.current_cap,
-                                    next_required_power_cap=row.required_cap,
-                                    required_xp=row.missing_xp,last_confirmed_xp=row.current_xp,
-                                    last_offer_observation=previous,
-                                    last_valid_offer_expiry=observed and observed.source_expiry_ms,
-                                    last_offer_evaluation=chosen and 'PARETO_BETTER_CONFIRMED' or why,
-                                    deferred_reason=chosen and false or 'WAIT_FOR_BETTER_OFFER',
-                                    last_completed_normal_cycle=deps.normal_cycle_id,
-                                }) then
-                                    skip('mastery_economic_ledger_unavailable');return
+                                local q,why=Economy.decide_patience(verified,nil,{required_xp=row.missing_xp,owner_wallets62=owner_wallets62,reserve=floor})
+                                if q then q.wave_target60=plan.target;q.global_valid_until60=scan.valid_until60;quotes[row.pattern]=q end
+                                local previous=book.mastery_wait146[row.pattern]
+                                if previous and type(previous.selected_route62)=='table' then
+                                    return defer('SELECTED_TIER3_REPLAN_REQUIRED64',plan,row.pattern,3,'UNKNOWN','VERIFIED')
                                 end
-                                if not chosen then
-                                    log125(string.format('event=WAIT_FOR_BETTER_OFFER pattern=%s stage=%s verified_offers=%d reason=%s excluded=%s',
-                                        tostring(row.pattern),tostring(row.stage),#verified,tostring(why),
-                                        table.concat(reasons,';')))
+                                if not record_economic(row.pattern,{stage=row.stage,required_xp=row.missing_xp,last_confirmed_xp=row.current_xp,
+                                    acquisition_priority60=4,deferred_reason=q and false or table.concat(reasons,';'),last_offer_evaluation=why}) then
+                                    return defer('progression_ledger_unavailable60',plan,row.pattern)
                                 end
                             end
                         end
-                    end
-                    local ranked=Global.sort_economic(plan.candidates,quotes)
-                    local candidate
-                    for _,row in ipairs(ranked) do
-                        if quotes[row.pattern] and not deferred_patterns[row.pattern] then
-                            candidate=row;break
+                        local chosen
+                        for _,row in ipairs(Global.sort_economic(plan.candidates,quotes)) do if quotes[row.pattern] then chosen=row;break end end
+                        if not chosen then
+                            -- Unknown quotes are not proof that the old offer vanished.
+                            return defer('NO_AFFORDABLE_VERIFIED_OFFER60',plan,nil,4,'NO','VERIFIED')
                         end
-                    end
-                    if not candidate then
-                        skip('WAIT_FOR_BETTER_OFFER')
-                        result.deferred=result.deferred+#plan.deferred+1
-                        result.wait_for_better_offer=true
-                        result.reason='WAIT_FOR_BETTER_OFFER'
-                        log125('event=WAIT_FOR_BETTER_OFFER stage='..plan.current_stage..' verified_quotes='..tostring(any_verified)..' purchases=0')
-                        return
-                    end
-                    local active_quote=quotes[candidate.pattern]
-                    log125(string.format('event=ECONOMIC_SELECTION pattern=%s stage=%s score=%.5f useful_xp=%.1f cost=%d/%d/%d character=%s other_characters=UNVERIFIED',
-                        candidate.pattern,candidate.stage,active_quote.score,
-                        active_quote.effective_xp,active_quote.cost.credits,
-                        active_quote.cost.plasteel,active_quote.cost.diamantine,current_char))
-                    -- Re-evaluate live store and wallet inside purchase_one_fodder.
-                    -- The ranking is advisory; native transaction gate is final.
-                    local mastery=account_masteries[candidate.pattern]
-                    return purchase_one_fodder(candidate.entry,mastery,active_quote):next(function(status)
-                        if status=='mastery_xp_confirmed' then
-                            step_count=step_count+1
-                            result.global_progress=step_count
-                            if current() then return next_fodder() end
-                            result.batch_exhausted=true
-                            result.more_work=true
-                        else
-                            deferred_patterns[candidate.pattern]=true
-                            skip('global_'..tostring(status))
-                            result.deferred=result.deferred+1
-                            return next_fodder()
+                        local q=quotes[chosen.pattern];local cost=q.milestone_cost60
+                        local route=route64(q,chosen,plan)
+                        if not route then return defer('NATIVE_SELECTED_FODDER_IDENTITY_UNKNOWN64',plan,chosen.pattern,4) end
+                        if prior_selection and (selected_pattern~=chosen.pattern or not same_route64(prior_selection,route)) then
+                            if not clear_selection64(selected_pattern,'SELECTED_FODDER_WINNER_CHANGED64') then return defer('SELECTED_FODDER_PERSIST_FAILED64',plan) end
+                            return defer('SELECTED_FODDER_WINNER_CHANGED_REPLAN64',plan,selected_pattern,4)
                         end
+                        if not record_economic(chosen.pattern,{stage=plan.current_stage,next_context60=route.owner,next_offer60=route.offer,
+                            next_gear60=false,acquisition_priority60=4,selected_route64=route,deferred_reason='exact_selected_fodder64'}) then
+                            return defer('progression_ledger_unavailable60',plan,chosen.pattern)
+                        end
+                        log125(string.format('ACTIVE_WAVE=%s MASTERY_FAMILY=%s GLOBAL_SCAN_COVERAGE=VERIFIED REMAINING_USEFUL_XP=%.1f ACQUISITION_PRIORITY=4 GODROLL_REPLACEMENT_AVAILABLE=NO SELECTED_ECONOMIC_ROUTE=%s ESTIMATED_TOTAL_COST=%d/%d/%d ACTUAL_SETTLEMENT=AWAITED REMAINING_BLOCKER=NONE higher_tiers=NO_QUALIFIED_CANDIDATE_IN_OBSERVED_SCAN bounded=%s complete_combination=%s',
+                            plan.current_stage,chosen.pattern,chosen.missing_xp,q.source_kind,cost.credits,cost.plasteel,cost.diamantine,tostring(q.search_truncated60),tostring(q.plan_complete60)))
+                        if q.owner60~=current_char then return defer('QUALIFIED_EXACT_FODDER_OWNER_CONTEXT_REQUIRED64',plan,chosen.pattern,4,'NO','VERIFIED') end
+                        local entry={character_id=current_char,item={parent_pattern=chosen.pattern},archetype=state.owner_archetypes60 and state.owner_archetypes60[current_char]}
+                        return purchase_one_fodder(entry,tracks[chosen.pattern],q,route):next(function(status)
+                            log125('ACTIVE_WAVE='..plan.current_stage..' MASTERY_FAMILY='..chosen.pattern..' ACTUAL_SETTLEMENT='..tostring(status))
+                            if status=='mastery_xp_confirmed' then result.more_work=true;result.global_progress=1;return result end
+                            return defer(status,plan,chosen.pattern,4,'NO','VERIFIED')
+                        end)
+                    end)
                     end)
                 end)
-            end):catch(function(error)
-                skip('global_economic_preflight_failed')
-                result.deferred=result.deferred+1
             end)
-        end
-        return next_fodder():next(function()
-            local latest=Global.plan(account_masteries,families,function(entry)
-                return deps.has_blessing_profile(entry)==true or entry.equipped==true
-            end)
-            result.more_work=result.more_work or (result.batch_exhausted==true and
-                latest and #latest.candidates>0 and step_count>0) or false
-            result.next_stage=latest and latest.current_stage or 'UNKNOWN'
-            result.global_complete=latest and latest.complete or 0
-            log125(string.format('event=GLOBAL_SUMMARY writes=%d sacrifices=%d confirmed_cycles=%d deferred=%d next_stage=%s batch_exhausted=%s more_work=%s',
-                result.writes,result.fodder,step_count,result.deferred,tostring(result.next_stage),
-                tostring(result.batch_exhausted==true),tostring(result.more_work==true)))
-            return result
-        end)
+        end):catch(function() return defer('global_progression_preflight_failed60') end)
     end
+    if deps.fodder_only==true then return global_fodder_cycle() end
     return list_families():next(function(families)
         if type(families)~='table' then
             log125('event=STOP reason=account_snapshot_incomplete')
@@ -908,7 +1151,6 @@ function Farm.run(mod,token,deps)
         scanned=#families
         log125(string.format('event=START families=%d budget=%d ordering=needed_then_all scheduling=fast126 fodder_only=%s',
             scanned,remaining,tostring(deps.fodder_only==true)))
-        if deps.fodder_only==true then return global_fodder_cycle(families) end
         return deps.backend:get_mastery_trait_costs():next(function(costs)
             if not costs or type(costs.tier_costs)~='table' or next(costs.tier_costs)==nil
                 or type(costs.tier_thresholds)~='table' or next(costs.tier_thresholds)==nil then

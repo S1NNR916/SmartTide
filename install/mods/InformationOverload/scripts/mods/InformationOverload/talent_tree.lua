@@ -45,7 +45,7 @@ function T.load(name,which)
  local layout=type(path)=="string"and game(path)
  local settings=game("scripts/ui/views/talent_builder_view/talent_builder_view_settings");local by_type=settings and settings.settings_by_node_type
  if layout and type(layout.nodes)=="table"and type(by_type)=="table"then
-  local cls=type(arch.archetype_name)=="string"and Localize(arch.archetype_name)
+  local cls=name=="dauntless" and PL.novitiate_name() or type(arch.archetype_name)=="string"and Localize(arch.archetype_name)
   tree={name=name,key=key,which=which,arch=arch,class=valid(cls)and cls or Overview.class_names[name]or name,nodes={},by_name={}}
   for _,n in ipairs(layout.nodes)do
    local s=by_type[n.type]or by_type.default or {};local size=type(s.size)=="table"and s.size[1]or 80

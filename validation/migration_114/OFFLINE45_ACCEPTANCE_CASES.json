@@ -1,0 +1,58 @@
+[
+  {
+    "id": "OFFLINE45-001",
+    "area": "H40 broker exact applicability",
+    "requirement": "Broker exact live catalogue eligibility required for autogun_p3_m3 read-only classification; pattern sibling alone insufficient.",
+    "executable_acceptance": "NOT_ATTEMPTED",
+    "evidence": "PENDING_INDEPENDENT_CURRENT_BUILD_AND_INSTALLED_BYTES"
+  },
+  {
+    "id": "OFFLINE45-002",
+    "area": "H40 hold",
+    "requirement": "No paid operation or invented preference from provisional mark.",
+    "executable_acceptance": "NOT_ATTEMPTED",
+    "evidence": "PENDING_INDEPENDENT_CURRENT_BUILD_AND_INSTALLED_BYTES"
+  },
+  {
+    "id": "OFFLINE45-003",
+    "area": "H40 prior Dauntless",
+    "requirement": "All 47 existing read-only profiles and diagnostic reasons unchanged.",
+    "executable_acceptance": "NOT_ATTEMPTED",
+    "evidence": "PENDING_INDEPENDENT_CURRENT_BUILD_AND_INSTALLED_BYTES"
+  },
+  {
+    "id": "OFFLINE45-004",
+    "area": "M1 conditional",
+    "requirement": "Qualified surviving direct hit then one lethal tick may estimate bounded native close explosion; never assert actual death effect.",
+    "executable_acceptance": "NOT_ATTEMPTED",
+    "evidence": "PENDING_INDEPENDENT_CURRENT_BUILD_AND_INSTALLED_BYTES"
+  },
+  {
+    "id": "OFFLINE45-005",
+    "area": "M2 conditional",
+    "requirement": "Qualified gas primer forecasts one exact toxin stack tick on known empty recipient only; no direct explosion damage credited.",
+    "executable_acceptance": "NOT_ATTEMPTED",
+    "evidence": "PENDING_INDEPENDENT_CURRENT_BUILD_AND_INSTALLED_BYTES"
+  },
+  {
+    "id": "OFFLINE45-006",
+    "area": "Unknown effect",
+    "requirement": "Unqualified target, cover, native registry, buff, geometry, time or budget does not create positive effect estimate.",
+    "executable_acceptance": "NOT_ATTEMPTED",
+    "evidence": "PENDING_INDEPENDENT_CURRENT_BUILD_AND_INSTALLED_BYTES"
+  },
+  {
+    "id": "OFFLINE45-007",
+    "area": "Mode comparison",
+    "requirement": "Exact native config, native transition time, resource cost and current admission retained; no second writer or forced target transition.",
+    "executable_acceptance": "NOT_ATTEMPTED",
+    "evidence": "PENDING_INDEPENDENT_CURRENT_BUILD_AND_INSTALLED_BYTES"
+  },
+  {
+    "id": "OFFLINE45-008",
+    "area": "Actual effect receipt",
+    "requirement": "Existing independently observed native effect remains distinct from estimated value.",
+    "executable_acceptance": "NOT_ATTEMPTED",
+    "evidence": "PENDING_INDEPENDENT_CURRENT_BUILD_AND_INSTALLED_BYTES"
+  }
+]

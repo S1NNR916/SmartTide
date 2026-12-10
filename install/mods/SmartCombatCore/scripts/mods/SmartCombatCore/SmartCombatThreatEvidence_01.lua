@@ -217,8 +217,10 @@ return function(shared)
             return false
         end
 
-        local imminent = d <= CFG.MELEE_FALLBACK_TRIGGER_DISTANCE
-            or (d <= CFG.MELEE_FALLBACK_FAST_DISTANCE and v >= CFG.MELEE_FALLBACK_MIN_CLOSING)
+        local attack_hint20=a:find("melee",1,true) or a:find("attack",1,true)
+        local approaching20=v>=CFG.MELEE_FALLBACK_MIN_CLOSING
+        local imminent = (d <= CFG.MELEE_FALLBACK_TRIGGER_DISTANCE and (attack_hint20 or approaching20))
+            or (d <= CFG.MELEE_FALLBACK_FAST_DISTANCE and approaching20)
         gate.last_distance = d
         if not imminent or gate.inside then return false end
 

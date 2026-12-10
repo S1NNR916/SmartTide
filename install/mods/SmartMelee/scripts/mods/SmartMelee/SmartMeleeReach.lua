@@ -53,8 +53,11 @@ function M.new(load_data, sweep_settings, clock)
         end
     end
     function s:action(action,template)
-        if type(action)~='table' or action.kind~='sweep' then return nil,'not-melee-sweep' end
+        if type(action)~='table' then return nil,'not-melee-sweep' end
         template=template or self.owners[action] or {}
+        local gauntlet=template.name=='ogryn_gauntlet_p1_m1' and template.actions
+            and template.actions.action_execute_special==action and action.kind=='melee_explosive'
+        if action.kind~='sweep' and not gauntlet then return nil,'not-melee-sweep' end
         local box=action.weapon_box or template.weapon_box
         local radius=action.use_sphere_sweep==true and tonumber(action.sphere_radius) or nil
         local width=(tonumber(action.width_mod) or 1)*(tonumber(scale.sweep_width_mod) or 1)

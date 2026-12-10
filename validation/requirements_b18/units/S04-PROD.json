@@ -234,7 +234,104 @@
     }
   },
   "additive_contracts": [],
-  "latest_state": "PENDING_LATEST_SOURCE_RECONCILIATION",
+  "latest_state": "IMPLEMENTED_AWAITING_EXTERNAL_VALIDATION",
   "validation_status": "NOT_ATTEMPTED",
-  "do_not_execute_validation": true
+  "do_not_execute_validation": true,
+  "offline69_source_evidence": [
+    {
+      "path": "install/mods/BetterInventory/scripts/mods/BetterInventory/BetterInventory_godroll_lifecycle.lua",
+      "name": "safe_get",
+      "disposition": "REMOVED_PROVEN_UNREFERENCED_LEXICAL_LOCAL",
+      "lexical_references_before": 1,
+      "lines_removed": 5
+    },
+    {
+      "path": "install/mods/BetterInventory/scripts/mods/BetterInventory/BetterInventory_godroll_lifecycle.lua",
+      "name": "auto_replace_slot",
+      "disposition": "REMOVED_PROVEN_UNREFERENCED_LEXICAL_LOCAL",
+      "lexical_references_before": 1,
+      "lines_removed": 111
+    },
+    {
+      "path": "install/mods/BetterInventory/scripts/mods/BetterInventory/BetterInventory_godroll_lifecycle.lua",
+      "name": "extraction_result",
+      "disposition": "REMOVED_PROVEN_UNREFERENCED_LEXICAL_LOCAL",
+      "lexical_references_before": 1,
+      "lines_removed": 17
+    },
+    {
+      "path": "install/mods/BetterInventory/scripts/mods/BetterInventory/BetterInventory_godroll_lifecycle.lua",
+      "name": "claim_mastery_if_needed",
+      "disposition": "LIVE_RETAINED",
+      "lexical_references": 6
+    },
+    {
+      "path": "install/mods/BetterInventory/scripts/mods/BetterInventory/BetterInventory_godroll_lifecycle.lua",
+      "name": "item_cost_for_operation",
+      "disposition": "REMOVED_PROVEN_UNREFERENCED_LEXICAL_LOCAL",
+      "lexical_references_before": 1,
+      "lines_removed": 16
+    },
+    {
+      "path": "install/mods/BetterInventory/scripts/mods/BetterInventory/BetterInventory_godroll_lifecycle.lua",
+      "name": "general_trait_plan",
+      "disposition": "REMOVED_PROVEN_UNREFERENCED_LEXICAL_LOCAL",
+      "lexical_references_before": 1,
+      "lines_removed": 27
+    },
+    {
+      "path": "install/mods/BetterInventory/scripts/mods/BetterInventory/BetterInventory_godroll_lifecycle.lua",
+      "name": "best_strict_family_godroll",
+      "disposition": "REMOVED_PROVEN_UNREFERENCED_LEXICAL_LOCAL",
+      "lexical_references_before": 1,
+      "lines_removed": 9
+    },
+    {
+      "path": "install/mods/BetterInventory/scripts/mods/BetterInventory/auto_crafter/darktide/panel.lua",
+      "name": "offer_label",
+      "disposition": "REMOVED_PROVEN_UNREFERENCED_LEXICAL_LOCAL",
+      "lexical_references_before": 1,
+      "lines_removed": 3
+    },
+    {
+      "path": "install/mods/BetterInventory/scripts/mods/BetterInventory/auto_crafter/darktide/panel.lua",
+      "name": "offer_detail",
+      "disposition": "REMOVED_PROVEN_UNREFERENCED_LEXICAL_LOCAL",
+      "lexical_references_before": 1,
+      "lines_removed": 7
+    },
+    {
+      "path": "install/mods/SmartGraphics/scripts/mods/SmartGraphics/SmartGraphics_graphics.lua",
+      "name": "auto_hub",
+      "disposition": "REMOVED_PROVEN_UNREFERENCED_LEXICAL_LOCAL",
+      "lexical_references_before": 1,
+      "lines_removed": 50
+    },
+    {
+      "path": "install/mods/SmartGraphics/scripts/mods/SmartGraphics/SmartGraphics_learning.lua",
+      "name": "write_model",
+      "disposition": "REMOVED_PROVEN_UNREFERENCED_LEXICAL_LOCAL",
+      "lexical_references_before": 1,
+      "lines_removed": 94
+    },
+    {
+      "path": "install/mods/SmartOverloads/scripts/mods/SmartOverloads/SmartOverloads.lua",
+      "name": "sprint_blocks_fire",
+      "disposition": "REMOVED_PROVEN_UNREFERENCED_LEXICAL_LOCAL",
+      "lexical_references_before": 1,
+      "lines_removed": 20
+    },
+    {
+      "path": "install/mods/PenanceAdvisor/scripts/mods/PenanceAdvisor/modules/smart_penance_preset_builder.lua",
+      "name": "remembered_managed_id",
+      "disposition": "REMOVED_PROVEN_UNREFERENCED_LEXICAL_LOCAL",
+      "lexical_references_before": 1
+    },
+    {
+      "path": "install/mods/PenanceAdvisor/scripts/mods/PenanceAdvisor/modules/smart_penance_preset_builder.lua",
+      "name": "definition_contains",
+      "disposition": "REMOVED_PROVEN_UNREFERENCED_LEXICAL_LOCAL",
+      "lexical_references_before": 1
+    }
+  ]
 }

@@ -114,6 +114,12 @@ template.on_enter = function(widget, marker)
     style.icon.size[1], style.icon.size[2] = icon_size, icon_size
     set_rgb(style.icon.color, rgb)
     set_rgb(style.label.text_color, rgb)
+    local trusted=data.trusted_rescue22==true
+    local font=trusted and 26 or 17
+    local label_width,label_height=trusted and 429 or 286,trusted and 66 or 44
+    style.label.font_size,style.label_shadow.font_size=font,font
+    style.label.size[1],style.label.size[2]=label_width,label_height
+    style.label_shadow.size[1],style.label_shadow.size[2]=label_width,label_height
     style.label.offset[2] = size * 0.5 + 4
     style.label_shadow.offset[2] = size * 0.5 + 5
 

@@ -1,0 +1,208 @@
+{
+  "incident_id": "B18-OFFLINE22-LOCAL-THREATS-ALLY-PROTECTION-TRUSTED-RESCUE-20261207",
+  "formal_acceptance": "NOT_ATTEMPTED",
+  "execution_authorized": false,
+  "original_denominators_unchanged": true,
+  "existing_owner_units": [
+    "A01-IDENTITY",
+    "A02-FIRE",
+    "A08-PERF",
+    "C02-CONTEXT",
+    "R01-CONTACT",
+    "R01-HITSCAN-GEOMETRY"
+  ],
+  "cases": [
+    {
+      "id": "K-01",
+      "definition": "Close verified rear threat displaces ordinary distant target during automatic ranged fire.",
+      "status": "NOT_ATTEMPTED",
+      "evidence": "Actual native owner, selected action/target/victim, FOV/geometry, raw input/camera/charge/reload and final native admission as applicable; distinguish forecast from actual receipt. No fabricated evidence."
+    },
+    {
+      "id": "K-02",
+      "definition": "Authorized aim assistance can rotate toward a close threat during physical fire hold, without overwriting physical input.",
+      "status": "NOT_ATTEMPTED",
+      "evidence": "Actual native owner, selected action/target/victim, FOV/geometry, raw input/camera/charge/reload and final native admission as applicable; distinguish forecast from actual receipt. No fabricated evidence."
+    },
+    {
+      "id": "K-03",
+      "definition": "Fresh close local danger can defeat ordinary sticky target persistence and incompatible unconditional distant-priority exceptions.",
+      "status": "NOT_ATTEMPTED",
+      "evidence": "Actual native owner, selected action/target/victim, FOV/geometry, raw input/camera/charge/reload and final native admission as applicable; distinguish forecast from actual receipt. No fabricated evidence."
+    },
+    {
+      "id": "K-04",
+      "definition": "Genuine manual camera takeover, explicit release and existing rear360 permission restrictions remain effective.",
+      "status": "NOT_ATTEMPTED",
+      "evidence": "Actual native owner, selected action/target/victim, FOV/geometry, raw input/camera/charge/reload and final native admission as applicable; distinguish forecast from actual receipt. No fabricated evidence."
+    },
+    {
+      "id": "K-05",
+      "definition": "Tracking-only nearby target does not inherit automatic fire permission.",
+      "status": "NOT_ATTEMPTED",
+      "evidence": "Actual native owner, selected action/target/victim, FOV/geometry, raw input/camera/charge/reload and final native admission as applicable; distinguish forecast from actual receipt. No fabricated evidence."
+    },
+    {
+      "id": "K-06",
+      "definition": "Fresh native first-hit and alignment remain required after rotation.",
+      "status": "NOT_ATTEMPTED",
+      "evidence": "Actual native owner, selected action/target/victim, FOV/geometry, raw input/camera/charge/reload and final native admission as applicable; distinguish forecast from actual receipt. No fabricated evidence."
+    },
+    {
+      "id": "K-07",
+      "definition": "Protected reload is not cancelled by ordinary automatic close-threat offense; necessary defense remains available.",
+      "status": "NOT_ATTEMPTED",
+      "evidence": "Actual native owner, selected action/target/victim, FOV/geometry, raw input/camera/charge/reload and final native admission as applicable; distinguish forecast from actual receipt. No fabricated evidence."
+    },
+    {
+      "id": "K-08",
+      "definition": "Resolved close threat retires cleanly and does not create repeated front/rear target oscillation.",
+      "status": "NOT_ATTEMPTED",
+      "evidence": "Actual native owner, selected action/target/victim, FOV/geometry, raw input/camera/charge/reload and final native admission as applicable; distinguish forecast from actual receipt. No fabricated evidence."
+    },
+    {
+      "id": "L-01",
+      "definition": "Enemy attacking a visible knocked-down teammate gains protective priority.",
+      "status": "NOT_ATTEMPTED",
+      "evidence": "Actual native owner, selected action/target/victim, FOV/geometry, raw input/camera/charge/reload and final native admission as applicable; distinguish forecast from actual receipt. No fabricated evidence."
+    },
+    {
+      "id": "L-02",
+      "definition": "Enemy threatening a visible netted teammate gains protective priority.",
+      "status": "NOT_ATTEMPTED",
+      "evidence": "Actual native owner, selected action/target/victim, FOV/geometry, raw input/camera/charge/reload and final native admission as applicable; distinguish forecast from actual receipt. No fabricated evidence."
+    },
+    {
+      "id": "L-03",
+      "definition": "Actual current close local rear threat retains higher priority.",
+      "status": "NOT_ATTEMPTED",
+      "evidence": "Actual native owner, selected action/target/victim, FOV/geometry, raw input/camera/charge/reload and final native admission as applicable; distinguish forecast from actual receipt. No fabricated evidence."
+    },
+    {
+      "id": "L-04",
+      "definition": "An unrelated enemy near a downed teammate is not falsely classified as a confirmed attacker.",
+      "status": "NOT_ATTEMPTED",
+      "evidence": "Actual native owner, selected action/target/victim, FOV/geometry, raw input/camera/charge/reload and final native admission as applicable; distinguish forecast from actual receipt. No fabricated evidence."
+    },
+    {
+      "id": "L-05",
+      "definition": "Non-whitelisted valid teammates receive ordinary combat rescue protection.",
+      "status": "NOT_ATTEMPTED",
+      "evidence": "Actual native owner, selected action/target/victim, FOV/geometry, raw input/camera/charge/reload and final native admission as applicable; distinguish forecast from actual receipt. No fabricated evidence."
+    },
+    {
+      "id": "L-06",
+      "definition": "Current FOV, visibility, friendly-fire safety and native first-hit admission remain mandatory.",
+      "status": "NOT_ATTEMPTED",
+      "evidence": "Actual native owner, selected action/target/victim, FOV/geometry, raw input/camera/charge/reload and final native admission as applicable; distinguish forecast from actual receipt. No fabricated evidence."
+    },
+    {
+      "id": "L-07",
+      "definition": "Recovery, death, invalid victim or resolved attacker retires protection.",
+      "status": "NOT_ATTEMPTED",
+      "evidence": "Actual native owner, selected action/target/victim, FOV/geometry, raw input/camera/charge/reload and final native admission as applicable; distinguish forecast from actual receipt. No fabricated evidence."
+    },
+    {
+      "id": "L-08",
+      "definition": "Existing specialized Beast of Nurgle consumed-ally rescue semantics remain intact.",
+      "status": "NOT_ATTEMPTED",
+      "evidence": "Actual native owner, selected action/target/victim, FOV/geometry, raw input/camera/charge/reload and final native admission as applicable; distinguish forecast from actual receipt. No fabricated evidence."
+    },
+    {
+      "id": "M-01",
+      "definition": "Current native committed melee attack against a standing visible teammate gains preemptive priority.",
+      "status": "NOT_ATTEMPTED",
+      "evidence": "Actual native owner, selected action/target/victim, FOV/geometry, raw input/camera/charge/reload and final native admission as applicable; distinguish forecast from actual receipt. No fabricated evidence."
+    },
+    {
+      "id": "M-02",
+      "definition": "Current native ranged aiming or firing against a standing visible teammate gains preemptive priority.",
+      "status": "NOT_ATTEMPTED",
+      "evidence": "Actual native owner, selected action/target/victim, FOV/geometry, raw input/camera/charge/reload and final native admission as applicable; distinguish forecast from actual receipt. No fabricated evidence."
+    },
+    {
+      "id": "M-03",
+      "definition": "Current verified disabler attack against a standing visible teammate can gain useful protection priority.",
+      "status": "NOT_ATTEMPTED",
+      "evidence": "Actual native owner, selected action/target/victim, FOV/geometry, raw input/camera/charge/reload and final native admission as applicable; distinguish forecast from actual receipt. No fabricated evidence."
+    },
+    {
+      "id": "M-04",
+      "definition": "No prior health loss is required when actual current imminent threat is established.",
+      "status": "NOT_ATTEMPTED",
+      "evidence": "Actual native owner, selected action/target/victim, FOV/geometry, raw input/camera/charge/reload and final native admission as applicable; distinguish forecast from actual receipt. No fabricated evidence."
+    },
+    {
+      "id": "M-05",
+      "definition": "Unknown victim or unknown attack phase does not become fabricated confirmed imminent damage.",
+      "status": "NOT_ATTEMPTED",
+      "evidence": "Actual native owner, selected action/target/victim, FOV/geometry, raw input/camera/charge/reload and final native admission as applicable; distinguish forecast from actual receipt. No fabricated evidence."
+    },
+    {
+      "id": "M-06",
+      "definition": "Immediate local danger and incapacitated ally priority remain correctly distinguished.",
+      "status": "NOT_ATTEMPTED",
+      "evidence": "Actual native owner, selected action/target/victim, FOV/geometry, raw input/camera/charge/reload and final native admission as applicable; distinguish forecast from actual receipt. No fabricated evidence."
+    },
+    {
+      "id": "M-07",
+      "definition": "No prohibited automatic equipment switch, reload interruption or stale native action is introduced.",
+      "status": "NOT_ATTEMPTED",
+      "evidence": "Actual native owner, selected action/target/victim, FOV/geometry, raw input/camera/charge/reload and final native admission as applicable; distinguish forecast from actual receipt. No fabricated evidence."
+    },
+    {
+      "id": "M-08",
+      "definition": "Retargeted, ended or invalid native attack retires standing-ally protection.",
+      "status": "NOT_ATTEMPTED",
+      "evidence": "Actual native owner, selected action/target/victim, FOV/geometry, raw input/camera/charge/reload and final native admission as applicable; distinguish forecast from actual receipt. No fabricated evidence."
+    },
+    {
+      "id": "N-01",
+      "definition": "Trusted rescue destination marker changes from 42 to 63.",
+      "status": "NOT_ATTEMPTED",
+      "evidence": "Actual in-game visual, verified human whitelist verdict, current target/status/route generation and GUI owner lifecycle, ordinary-marker and Prophet coexistence regression checks. No fabricated evidence."
+    },
+    {
+      "id": "N-02",
+      "definition": "Trusted rescue path marker changes from 28 to 42.",
+      "status": "NOT_ATTEMPTED",
+      "evidence": "Actual in-game visual, verified human whitelist verdict, current target/status/route generation and GUI owner lifecycle, ordinary-marker and Prophet coexistence regression checks. No fabricated evidence."
+    },
+    {
+      "id": "N-03",
+      "definition": "Trusted rescue world label and shadow change from 17 to 26 without clipping.",
+      "status": "NOT_ATTEMPTED",
+      "evidence": "Actual in-game visual, verified human whitelist verdict, current target/status/route generation and GUI owner lifecycle, ordinary-marker and Prophet coexistence regression checks. No fabricated evidence."
+    },
+    {
+      "id": "N-04",
+      "definition": "Green URATUJ appears using Prophet-compatible centered HUD style and position.",
+      "status": "NOT_ATTEMPTED",
+      "evidence": "Actual in-game visual, verified human whitelist verdict, current target/status/route generation and GUI owner lifecycle, ordinary-marker and Prophet coexistence regression checks. No fabricated evidence."
+    },
+    {
+      "id": "N-05",
+      "definition": "Simultaneous Prophet warning and URATUJ remain readable without overlap.",
+      "status": "NOT_ATTEMPTED",
+      "evidence": "Actual in-game visual, verified human whitelist verdict, current target/status/route generation and GUI owner lifecycle, ordinary-marker and Prophet coexistence regression checks. No fabricated evidence."
+    },
+    {
+      "id": "N-06",
+      "definition": "Non-whitelisted humans, bots and unknown trust states receive no enhanced trusted rescue visuals.",
+      "status": "NOT_ATTEMPTED",
+      "evidence": "Actual in-game visual, verified human whitelist verdict, current target/status/route generation and GUI owner lifecycle, ordinary-marker and Prophet coexistence regression checks. No fabricated evidence."
+    },
+    {
+      "id": "N-07",
+      "definition": "Recovery, whitelist removal, context retirement and disable remove all associated enhanced visuals.",
+      "status": "NOT_ATTEMPTED",
+      "evidence": "Actual in-game visual, verified human whitelist verdict, current target/status/route generation and GUI owner lifecycle, ordinary-marker and Prophet coexistence regression checks. No fabricated evidence."
+    },
+    {
+      "id": "N-08",
+      "definition": "Ordinary SafeRoute markers, pathfinding limits, native route safety and nonautomated movement remain unchanged.",
+      "status": "NOT_ATTEMPTED",
+      "evidence": "Actual in-game visual, verified human whitelist verdict, current target/status/route generation and GUI owner lifecycle, ordinary-marker and Prophet coexistence regression checks. No fabricated evidence."
+    }
+  ]
+}

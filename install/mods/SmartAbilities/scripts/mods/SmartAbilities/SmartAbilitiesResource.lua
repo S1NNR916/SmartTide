@@ -17,38 +17,156 @@ local function full_regenerating(ability)
     return finite(ability.charges) and finite(ability.max_charges)
         and ability.max_charges>0 and ability.charges>=ability.max_charges
 end
-local function seconds_per_use(ability)
-    if regenerates(ability) and finite(ability.resource_cost) and ability.resource_cost>0 then
-        return ability.resource_cost/ability.regen_per_second
+-- 1.14.1 passive cost is discrete, separate from continuous native regen.
+-- This is a read-only conditional estimate; never reserve or debit live Faith.
+function M.passive_corruption51(unit,ability,settings)
+    local unknown={state='UNKNOWN'}
+    local ok,result=pcall(function()
+        local buff=unit and ScriptUnit.has_extension(unit,'buff_system')
+        local data=unit and ScriptUnit.has_extension(unit,'unit_data_system')
+        if not buff or not data or data.is_resimulating or not ability
+            or ScriptUnit.has_extension(unit,'ability_system')~=ability
+            or type(buff.has_buff_using_buff_template)~='function' then return unknown end
+        local active=buff:has_buff_using_buff_template('dauntless_passive_corruption_heal_on_interval')
+        if active==false then return {state='INACTIVE',conditional_drain=0} end
+        if active~=true then return unknown end
+        local config=settings and settings.dauntless and settings.dauntless.dauntless_passive_corruption_heal_on_interval
+        local health=ScriptUnit.has_extension(unit,'health_system')
+        local heal_type=require('scripts/settings/damage/damage_settings').heal_types.buff_corruption_healing
+        if not config or not health or not heal_type or type(health.can_heal_some_amount)~='function'
+            or type(health.max_wounds)~='function' or not finite(config.corruption_heal_per_wound)
+            or config.corruption_heal_per_wound<=0 or not finite(config.interval) or config.interval<=0
+            or not finite(config.ability_resource_cost_per_heal) or config.ability_resource_cost_per_heal<0 then return unknown end
+        local wounds=health:max_wounds()
+        if not finite(wounds) or wounds<=0 then return unknown end
+        local amount=config.corruption_heal_per_wound*wounds
+        if not finite(amount) then return unknown end
+        local eligible=health:can_heal_some_amount(amount,heal_type,true)
+        if eligible==false then return {state='CURRENT_WOUND_INELIGIBLE',conditional_drain=0,eligible=false} end
+        if eligible~=true or type(ability.has_enough_ability_resource)~='function' then return unknown end
+        local affordable,cost=ability:has_enough_ability_resource('combat_ability',config.ability_resource_cost_per_heal)
+        if type(affordable)~='boolean' or not finite(cost) or cost<0 then return unknown end
+        -- can_heal_some_amount checks damage/wounds, not all blocking buffs.
+        -- The native callback may pay even when actual healing returns zero.
+        return {state=affordable and 'ELIGIBLE_FUNDED' or 'ELIGIBLE_WAITING_FUNDS',
+            eligible=true,affordable=affordable,target_cost=cost,amount=amount,
+            conditional_drain=cost/config.interval,interval=config.interval,
+            healing_blocked=buff:has_keyword('prevent_all_healing') or buff:has_keyword('prevent_healing_corruption')}
+    end)
+    return ok and result or unknown
+end
+local function forecast_regen51(ability)
+    if not regenerates(ability) then return nil end
+    local passive=ability.passive_corruption51
+    if passive then
+        if not finite(passive.conditional_drain) then return nil end
+        local forecast=ability.regen_per_second-passive.conditional_drain
+        -- Average conditional cost, not a promise of the next native tick.
+        return forecast>0 and forecast or nil
     end
-    return num(ability.cooldown,40)
+    return ability.regen_per_second
+end
+local function seconds_per_use(ability)
+    local forecast=forecast_regen51(ability)
+    if forecast and finite(ability.resource_cost) and ability.resource_cost>0 then
+        return ability.resource_cost/forecast
+    end
+    if regenerates(ability) and ability.passive_corruption51 then return nil end
+    return ability and finite(ability.cooldown) and ability.cooldown>0 and ability.cooldown or nil
+end
+-- Read-only healing variant opportunity from the exact native Prayer tracker.
+-- The newest ring entry suffices to establish some recent damage; neither the
+-- heal amount nor a revival is predicted as an outcome. No independent scan.
+function M.prayer_healing_opportunity38(owner,recipient,params,tracker,t)
+    if not owner or not recipient or not params or not finite(t) then return nil end
+    local function ext(u,id) return ScriptUnit.has_extension(u,id) end
+    local rb=ext(recipient,"buff_system")
+    local data=ext(recipient,"unit_data_system")
+    if not rb or rb._is_server~=true or not data or data.is_resimulating
+        or type(rb.has_buff_using_buff_template)~="function" or type(rb.buffs)~="function"
+        or type(rb.has_keyword)~="function" or type(data.read_component)~="function" then return nil end
+    -- A capped foreign-owner healing buff refreshes its original context;
+    -- our tracker is not a valid opportunity witness for that foreign cast.
+    if rb:has_buff_using_buff_template("dauntless_ability_prayer_healing")==true then
+        local buffs=rb:buffs()
+        if type(buffs)~="table" then return nil end
+        for i=1,#buffs do
+            local buff=buffs[i]
+            if buff:template_name()=="dauntless_ability_prayer_healing" and buff:owner_unit()~=owner then return nil end
+        end
+    end
+    local cs=data:read_component("character_state")
+    local status=require("scripts/utilities/attack/player_unit_status")
+    if cs and status.is_knocked_down(cs) then
+        local age=finite(cs.entered_t) and t-cs.entered_t
+        if finite(age) and age>=0 and finite(params.revive_window) and age<=params.revive_window
+            and ext(recipient,"fx_system") and ext(owner,"fx_system") then return "REVIVE_WINDOW" end
+        return nil
+    end
+    local health=ext(recipient,"health_system")
+    if not health or not cs or type(health.damage_taken)~="function" or type(health.permanent_damage_taken)~="function"
+        or rb:has_keyword("prevent_all_healing")~=false
+        or rb:has_keyword("prevent_healing_health")~=false then return nil end
+    local damage,permanent=health:damage_taken(),health:permanent_damage_taken()
+    if not finite(damage) or not finite(permanent) or damage<=permanent
+        or not finite(params.damage_percentage) or params.damage_percentage<=0
+        or not finite(params.damage_window) or params.damage_window<=0 then return nil end
+    local b=type(tracker)=="table" and type(tracker.damage_buffers_by_unit)=="table" and tracker.damage_buffers_by_unit[recipient]
+    if not b or not finite(b.size) or b.size<1 or b.size>128 or b.size%1~=0
+        or not finite(b.head) or b.head<1 or b.head>128 or b.head%1~=0
+        or not finite(b.total) or b.total<=0 or type(b.times)~="table" or type(b.amounts)~="table" then return nil end
+    local last=(b.head-2)%128+1
+    local when,amount=b.times[last],b.amounts[last]
+    if finite(when) and when<=t and t-when<=params.damage_window and finite(amount) and amount>0 then
+        -- The Prayer variant is ordinary healing, not the wound-clamped passive.
+        -- 1.14.1 eligibility is only an opportunity, never a heal receipt.
+        local kind=require("scripts/settings/damage/damage_settings").heal_types.buff
+        local possible=amount*math.min(1,params.damage_percentage)
+        if not kind or not finite(possible) or possible<=0 or type(health.can_heal_some_amount)~="function" then return nil end
+        local ok,eligible=pcall(health.can_heal_some_amount,health,possible,kind,false)
+        if ok and eligible==true then return "RECENT_HEALABLE_DAMAGE" end
+    end
+end
+function M.prayer_healing_tracker38(owner)
+    local buff=owner and ScriptUnit.has_extension(owner,"buff_system")
+    local talent=owner and ScriptUnit.has_extension(owner,"talent_system")
+    local rule=require("scripts/settings/ability/special_rules_settings").special_rules.dauntless_prayer_healing
+    if not buff or buff._is_server~=true or type(buff.buffs)~="function" or not talent
+        or type(talent.has_special_rule)~="function" or not rule or talent:has_special_rule(rule)~=true then return nil end
+    local buffs=buff:buffs()
+    if type(buffs)~="table" then return nil end
+    for i=1,#buffs do
+        local b=buffs[i]
+        if b:template_name()=="dauntless_ability_prayer_healing_tracker" then return b:template_data() end
+    end
+    -- Native revive does not require the damage tracker.
+    return false
 end
 function M.capped_combat_window(ability,snapshot,id)
-    return full_regenerating(ability)
-        and num(snapshot.ready_in_combat and snapshot.ready_in_combat[id],0)
-            >=math.min(6,math.max(2,seconds_per_use(ability)*.08))
+    -- Cap pressure ranks an already useful opportunity; no compulsory dwell.
+    return full_regenerating(ability) and ability.ready==true and ability.active==false
 end
 function M.renewable_throw_payment(id,native,slot,pool,stats,charge_cost)
     if id~="psyker_throwing_knives" and id~="ogryn_grenade_friend_rock" then return nil end
-    if not native or native.usage_cost_type~="charges" or slot~=pool or not stats
+    if not native or (native.usage_cost_type or "charges")~="charges" or slot~=pool or not stats
         or not finite(charge_cost) or charge_cost<=0 then return false end
-    -- Both native releases pay one charge through ActionSpawnProjectile.
-    -- Native consumption applies a separate pair of modifiers on the pool.
-    local flat=stats[pool.."_resource_flat_consumed"] or 0
-    local factor=stats[pool.."_resource_consumed_modifier"] or 1
-    if not finite(flat) or not finite(factor) then return false end
-    return math.max(0,(charge_cost+flat)*factor)
+    -- In 1.14 consume_ability_charge and consume_ability_charge_percentage
+    -- call consume_ability_resource with ignore_stat_buffs=true. The charge
+    -- accessor already supplies the native cost; do not apply pool modifiers.
+    return charge_cost
 end
 local function seconds_to_charge_after_use(ability)
     if not regenerates(ability) or not finite(ability.resource_cost) or ability.resource_cost<=0
-        or not finite(ability.resource) or ability.resource<ability.resource_cost
+        or not finite(ability.resource) or ability.resource<0
         or not finite(ability.max_resource) or ability.max_resource<ability.resource_cost then return nil end
     local payment=ability.resource_payment
     if payment==nil then payment=ability.resource_cost end
-    if not finite(payment) or payment<0 then return nil end
+    if not finite(payment) or payment<0 or ability.resource<payment then return nil end
     local after_use=math.max(0,math.min(ability.max_resource,ability.resource-payment))
     local missing=math.max(0,ability.resource_cost-after_use)
-    return missing/ability.regen_per_second
+    if missing==0 then return 0 end
+    local forecast=forecast_regen51(ability)
+    return forecast and missing/forecast or nil
 end
 function M.replenishes_after_use(ability, seconds)
     local remaining=seconds_to_charge_after_use(ability)
@@ -112,7 +230,8 @@ end
 -- production selector (reach/cone/corridor/boss reserve) and never receive a
 -- targetless fallback. G remains governed by finite-ammo/peril policy.
 function M.assess(def, ability, s, near, mid, id)
-    if type(def)~="table" or def.slot~="combat_ability" or type(ability)~="table" or type(s)~="table" then
+    if type(def)~="table" or type(ability)~="table" or type(s)~="table"
+        or (def.slot~="combat_ability" and not (def.slot=="grenade_ability" and ability.resource_kind38=="resource")) then
         return {decision="SAVE",reason="non-regenerating-policy"}
     end
     near=near or {};mid=mid or {}
@@ -120,7 +239,7 @@ function M.assess(def, ability, s, near, mid, id)
     local high=num(near.high,0);local total=num(near.unstaggered,num(near.total,0))
     local distant=num(mid.unstaggered,num(mid.total,0));local mh=num(mid.high,0)
     local allies=num(s.allies_near,0);local kind=def.kind
-    local target_bound=kind=="claw" or kind=="charge" or kind=="target_dash" or kind=="ogryn_charge"
+    local target_bound=def.throwable==true or kind=="claw" or kind=="charge" or kind=="target_dash" or kind=="ogryn_charge"
     local value=0;local eligible=false
     if kind=="claw" then
         value=high*8+total*2;eligible=high>=1 or total>=3
@@ -159,28 +278,43 @@ function M.assess(def, ability, s, near, mid, id)
     elseif kind=="drone" then
         value=high*7+total*1.5+math.min(allies,3)*4
         eligible=(allies>=1 and (high>=1 or total>=4)) or high>=2 and total>=3
+    elseif kind=="dauntless_prayer" then
+        -- Advisory economy only: do not open a second utility route. The
+        -- existing Prayer candidate remains responsible for native recipients.
+        target_bound=true
+        value=high*4+total*2+(ability.prayer_ally_pressure33==true and 12 or 0)
+        eligible=ability.prayer_healing_opportunity38=="REVIVE_WINDOW"
+            or ability.prayer_healing_opportunity38=="RECENT_HEALABLE_DAMAGE"
+            or ability.prayer_ally_pressure33==true
     end
     local cooldown=seconds_per_use(ability)
     local renewable=regenerates(ability)
-    local wait_cost=renewable and math.min(14,age*20/math.max(10,cooldown)) or 0
+    local wait_cost=renewable and finite(cooldown) and cooldown>0 and math.min(14,age*20/cooldown) or 0
     local cap_cost=full_regenerating(ability) and 5 or 0
     local threshold=16
     local safe=num(s.tti,999)>num(def.budget,1)+.25
+    local protected=s.reloading==true or s.reload_protected19==true
+    local manual=s.manual==true or s.ui==true
     local use=renewable and ability.ready==true and ability.active==false and safe and eligible
-        and age>=math.min(6,math.max(2,cooldown*.08)) and value+wait_cost+cap_cost>=threshold
-    return {decision=use and "USE_NOW" or "SAVE",reason=not safe and "defense-budget"
-        or not eligible and "no-kind-value" or use and "valuable-regenerating-window" or "reserve-value",
+        and not protected and not manual and s.defense~=true and s.busy~=true
+        and value+wait_cost+cap_cost>=threshold
+    local reason=protected and "PROTECTED_RELOAD" or manual and "MANUAL_OWNER"
+        or ability.active==true and "NATIVE_EFFECT_ALREADY_ACTIVE"
+        or ability.active~=false and "UNKNOWN_NATIVE_EVIDENCE"
+        or ability.ready~=true and "NATIVE_RESTRICTION"
+        or not safe and "NATIVE_RESTRICTION"
+        or not eligible and "NO_CURRENT_BENEFIT"
+        or use and (cap_cost>0 and "RESOURCE_CAP_WASTE" or "USEFUL_OPPORTUNITY")
+        or "NO_CURRENT_BENEFIT"
+    return {decision=use and "USE_NOW" or "SAVE",reason=reason,
         value=value,wait_cost=wait_cost,cap_cost=cap_cost,threshold=threshold,
         cooldown=cooldown,charges=ability.charges,max_charges=ability.max_charges,
         target_bound=target_bound,age=age}
 end
 function M.proactive(def, ability, s, near, mid, id)
-    -- Historical API is an opportunity predicate; candidate() owns readiness.
-    -- Keep assess() strict for consumers needing a complete USE/SAVE decision.
-    local opportunity={}
-    for k,v in pairs(ability or {}) do opportunity[k]=v end
-    opportunity.ready=true;opportunity.active=false
-    local a=M.assess(def,opportunity,s,near,mid,id)
+    -- Use actual snapshot readiness and lifetime. The existing candidate
+    -- still owns geometry, manual intent and final native admission.
+    local a=M.assess(def,ability,s,near,mid,id)
     if a.decision~="USE_NOW" or a.target_bound then return nil end
     return "ready-time-opportunity142",60+a.value+a.wait_cost+a.cap_cost
 end
@@ -215,12 +349,19 @@ function M.priority_bonus(plan,s)
     local max_charges=a and num(a.max_charges,nil)
     local charges=a and num(a.charges,nil)
     local age=num(s and s.ready_in_combat and s.ready_in_combat[plan.id],0)
+    if def.dynamic_slot and a and a.resource_kind33=="resource" and a.pool=="combat_ability" then
+        return full_regenerating(a) and 8 or 0
+    end
     if def.slot=="combat_ability" then
         local waiting=regenerates(a) and math.min(22,age*.4) or 0
         if full_regenerating(a) then
             waiting=waiting+(max_charges and max_charges>1 and 18 or 8)
         end
         return waiting+M.mortis_priority31(plan,s)
+    end
+    if def.slot=="grenade_ability" and a and a.resource_kind38=="resource" then
+        -- This is a ranking adjustment only. No targetless use, no future credit.
+        return (full_regenerating(a) and 8 or 0)+M.mortis_priority31(plan,s)
     end
     if def.slot=="grenade_ability" and charges and max_charges and max_charges>=1 then
         -- In a genuinely good G opportunity, choose finite resources carefully.
@@ -231,6 +372,69 @@ function M.priority_bonus(plan,s)
     return M.mortis_priority31(plan,s)
 end
 function M.cap_pressure(a,age)
-    return full_regenerating(a) and num(age,0)>=5
+    return full_regenerating(a) and a.ready==true and a.active==false
+end
+-- One advisory Focus deferral, owned by the existing F/G scheduler. The
+-- native admission and payment remain in the coordinator/settlement owner.
+function M.focus_wait_owner11(record,s)
+    if not record or not s or s.weapon_slot~="slot_secondary" or not record.refs
+        or not record.refs.unit or not record.refs.equipment then return false end
+    local affinity=s.automation_slot12 and s.automation_slot12[record.id]
+    if not affinity or affinity.allowed~=true then return false end
+    local a=s.abilities and s.abilities[record.id]
+    return record.refs.unit==s.unit and record.refs.equipment==s.focus_equipment11
+        and record.signature==s.signature and record.epoch==s.input_epoch
+        and record.clock==s.clock_generation and record.simulation==s.simulation_generation
+        and a and a.ready==true and a.active==false and a.focus_refill11==true
+end
+function M.focus_timing11(previous,s,plan)
+    if s.focus_reload11 or s.reloading or s.reload_protected19 then
+        return true,nil,"focus-reload-deferred19"
+    end
+    local id=plan.id
+    local a=s.abilities and s.abilities[id]
+    local affinity=s.automation_slot12 and s.automation_slot12[id]
+    if s.weapon_slot~="slot_secondary" or not affinity or affinity.allowed~=true then
+        return false,nil,"focus-slot-retired12"
+    end
+    if not a or a.ready~=true or a.active~=false or a.focus_refill11~=true
+        or not s.focus_ammo_known11 or not s.focus_equipment11 then
+        return false,nil,"focus-immediate-native-timing-unknown11"
+    end
+    if s.ally_danger or (s.emergency58 and (s.emergency58.rank or 0)>0)
+        or (s.health or 0)<=.55 or (s.toughness or 0)<=.55 or plan.penance_id
+        or plan.emergency58 or plan.beast_rescue then
+        return false,nil,"focus-immediate-urgent11"
+    end
+    local f=s.focus_timing11
+    if not f or not finite(f.cost) or f.cost<=0 or not finite(f.interval) or f.interval<=0
+        or not finite(f.activation_time) or f.activation_time<=0
+        or not finite(s.ranged_clip) or not finite(s.now) or not finite(s.weapon_native_context_id)
+        or not finite(s.weapon_native_start_t) or not s.native_start_allowed
+        or s.native_start_allowed[id]~=true then
+        return false,nil,"focus-immediate-native-timing-unknown11"
+    end
+    local emissions=math.floor(s.ranged_clip/f.cost)
+    if emissions<=1 then return false,nil,"focus-one-emission-boundary11" end
+    local wait=(emissions-1)*f.interval
+    -- Defer only an imminent boundary whose forecast is shorter than the
+    -- selected native stance activation itself. Never wait out a large clip.
+    if not finite(wait) or wait<=0 or wait>f.activation_time or (s.tti or 0)<=wait+f.activation_time then
+        return false,nil,"focus-immediate-boundary-not-imminent11"
+    end
+    if M.focus_wait_owner11(previous,s) and previous.id==id then
+        -- A changed action/target invalidates the forecast, not the original
+        -- deadline. No repeated postponement on each shot or new frame.
+        if previous.action~=s.weapon_native_context_id or previous.started~=s.weapon_native_start_t
+            or previous.refs.target~=f.target or s.now>=previous.deadline then
+            return false,previous,"focus-wait-retired-or-expired11"
+        end
+        return true,previous,"focus-intentionally-deferred11"
+    end
+    local r={id=id,signature=s.signature,epoch=s.input_epoch,clock=s.clock_generation,
+        simulation=s.simulation_generation,action=s.weapon_native_context_id,started=s.weapon_native_start_t,
+        created=s.now,deadline=s.now+wait,
+        refs=setmetatable({unit=s.unit,equipment=s.focus_equipment11,target=f.target},{__mode="v"})}
+    return true,r,"focus-intentionally-deferred11"
 end
 return M

@@ -1,0 +1,45 @@
+[
+  {
+    "id": "OFFLINE57-IO-NOVITIATE-PRESENTATION",
+    "status": "TARGETED_SOURCE_IMPLEMENTED_AWAITING_EXTERNAL_ACCEPTANCE",
+    "production_paths": [
+      "install/mods/InformationOverload/scripts/mods/InformationOverload/build_copy.lua",
+      "install/mods/InformationOverload/scripts/mods/InformationOverload/dashboard_navigation.lua",
+      "install/mods/InformationOverload/scripts/mods/InformationOverload/information_overload.lua",
+      "install/mods/InformationOverload/scripts/mods/InformationOverload/io_data_missions.lua",
+      "install/mods/InformationOverload/scripts/mods/InformationOverload/io_overview.lua",
+      "install/mods/InformationOverload/scripts/mods/InformationOverload/io_page_records.lua",
+      "install/mods/InformationOverload/scripts/mods/InformationOverload/io_page_trends.lua",
+      "install/mods/InformationOverload/scripts/mods/InformationOverload/locale_pl.lua",
+      "install/mods/InformationOverload/scripts/mods/InformationOverload/operative_roster.lua",
+      "install/mods/InformationOverload/scripts/mods/InformationOverload/records.lua",
+      "install/mods/InformationOverload/scripts/mods/InformationOverload/talent_tree.lua"
+    ],
+    "source_change": "Exact internal dauntless ID preserved; public EN/PL class labels and existing UI enumerations reconciled.",
+    "remaining": "InformationOverload: positive native class identity now presented with public name in selected native UI paths. data_storage.class_folder is a physical storage key, not a UI label, deliberately unchanged to avoid splitting historical records. Other-mod import admission and collectors remain frozen; no import, migration or historical data rewrite. Existing unknown legacy records are not relabeled without identity. Runtime language/init and UI acceptance pending.",
+    "executable_acceptance": "NOT_ATTEMPTED"
+  },
+  {
+    "id": "OFFLINE57-DODGE-TERRAIN-ADMISSION",
+    "status": "TARGETED_SOURCE_CORRECTED_AWAITING_EXTERNAL_RUNTIME_CONFIRMATION",
+    "production_paths": [
+      "install/mods/SmartAiming/scripts/mods/SmartAiming/SmartAimingRuntimeAndLifecycle.lua",
+      "install/mods/SmartCombatCore/scripts/mods/SmartCombatCore/SmartCombatInputAndLifecycle_01.lua",
+      "install/mods/SmartCombatCore/scripts/mods/SmartCombatCore/SmartCombatInputAndLifecycle_02.lua",
+      "install/mods/SmartDefense/scripts/mods/SmartDefense/SmartDefenseCombatDecisions.lua"
+    ],
+    "source_change": "Current native distance, floor and connected path proof plus commit revalidation; suppress automated orientation while exact owned dodge is pending or confirmed.",
+    "remaining": "User reports one automatic dodge on Hive Scum caused a fall into an abyss. No current console log, exact weapon/buffs, geometry, physical movement or native entry witness. The fixed 2.25 m probe, permissive nearby/low nav projection and camera changes during native dodge are source-confirmed hazards, not proof of this incident chain. Conservative terrain admission may reject valid player-only/dynamic surfaces; no claim to prevent every fall or to preserve all previous automatic dodge opportunities. Manual dodge remains native; user steering and changing world geometry remain outside the checked snapshot. Shared path helper also tightens existing escape/slide path admission. Requires independent current runtime evidence.",
+    "executable_acceptance": "NOT_ATTEMPTED"
+  },
+  {
+    "id": "OFFLINE57-DUAL-SHIVS-SPECIAL-OWNERSHIP",
+    "status": "PARTIAL_SOURCE_CORRECTED_AWAITING_EXTERNAL_RUNTIME_CONFIRMATION",
+    "production_paths": [
+      "install/mods/SmartMelee/scripts/mods/SmartMelee/SmartMeleeDualShivsThrow.lua"
+    ],
+    "source_change": "Current native special admission, explicit manual primary protection, bounded restore and paid native action ownership.",
+    "remaining": "User reports dual shivs still perform very poorly; no new log, exact mark, combo/action trace or observed expected-versus-actual result. Scoped native special admission and manual-primary/restore/owner correction only. No full ordinary combo, damage or weapon-family certification. Need actual game trace for unresolved behavior.",
+    "executable_acceptance": "NOT_ATTEMPTED"
+  }
+]

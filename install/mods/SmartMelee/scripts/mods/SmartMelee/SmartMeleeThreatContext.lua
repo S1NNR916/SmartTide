@@ -499,10 +499,18 @@ return function(shared)
             overkill = math.max(0, raw - hp)
             hits = math.max(1, math.ceil(hp / raw - 1e-9))
         end
-        return { raw = raw, useful = useful, overkill = overkill, hits = hits, health = hp, exact = exact }
+        local phase_unknown,phase_reason=mod._sms.phase_comparison_unknown22(action,special_active,ctx)
+        -- Initial-only lethal evidence stays valid; a multi-hit breakpoint
+        -- cannot be promoted from an unresolved delayed native phase.
+        if phase_unknown and hits~=1 then hits=nil end
+        return { raw = raw, useful = useful, overkill = overkill, hits = hits, health = hp, exact = exact,
+            phase_unknown22=phase_unknown,phase_reason22=phase_reason }
     end
 
     function mod._sms.attack_utility(action, special_active, ctx)
+        if type(action)~='table' or type(ctx)~='table' then
+            return -math.huge,mod._sms.action_features(nil,false,nil),nil
+        end
         local cache = ctx and ctx.utility_cache or nil
         local state_key = special_active == true and "powered" or "normal"
         local cached = cache and action and cache[action] and cache[action][state_key] or nil

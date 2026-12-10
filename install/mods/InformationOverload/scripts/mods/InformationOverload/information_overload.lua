@@ -34,6 +34,7 @@ local function localized(key)
 end
 local fallback_class_name=Records.class_name
 Records.class_name=function(id)
+    if id == "dauntless" then return PL.novitiate_name() end
     local label = localized("loc_class_"..tostring(id).."_name") or fallback_class_name(id)
     return PL.label(label)
 end
@@ -853,7 +854,7 @@ do
     local ARMOURS = { unarmored = PL["Unarmoured"], armored = PL["Flak"], resistant = PL["Unyielding"], disgustingly_resilient = PL["Infested"],
         super_armor = PL["Carapace"], berserker = PL["Maniac"], unknown = PL["Unknown"] }
     -- as the pages name them (io_overview's class_names)
-    local CLASSES = { veteran = PL["Veteran"], zealot = PL["Zealot"], psyker = PL["Psyker"], ogryn = PL["Ogryn"], adamant = PL["Arbitrator"], broker = PL["Hive Scum"], cryptic = PL["Skitarius"] }
+    local CLASSES = { veteran = PL["Veteran"], zealot = PL["Zealot"], psyker = PL["Psyker"], ogryn = PL["Ogryn"], adamant = PL["Arbitrator"], broker = PL["Hive Scum"], cryptic = PL["Skitarius"], dauntless = PL.novitiate_name() }
     -- who another player is outside the game, which no other mod is given
     local PRIVATE = { steam_id = true, steam_name = true, account_id = true, account = true, friend_name = true }
     local function scrub(v) if type(v) ~= "table" then return end

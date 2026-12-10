@@ -45,10 +45,12 @@ return function(mod,api,C,deps)
             local previous = scope
             local ok,s=contained(tag,pcall(before,action,...))
             scope = ok and s or previous
-            local result = {func(action, ...)}
-            if after then contained(tag,pcall(after,action,scope,...)) end
+            local function pack(...) return {n=select("#",...),...} end
+            local result = pack(pcall(func,action,...))
+            if result[1] and after then contained(tag,pcall(after,action,scope,...)) end
             scope = previous
-            return unpack(result)
+            if not result[1] then error(result[2],0) end
+            return unpack(result,2,result.n)
         end)
     end
     scoped_hook("ActionShootHitScan", "_shoot", function(action) return new_attack(action, "ranged") end,
@@ -116,10 +118,11 @@ return function(mod,api,C,deps)
 
         return id
     end
-    scoped_hook("ActionShootProjectile", "_shoot", function(action, position, rotation, power, charge, t, fire_config)
-        return launch_projectile(action,fire_config and fire_config.projectile)
-    end, function(action, id, position, rotation, power, charge, t)
-        local a=id and C.attacks[id]
+    scoped_hook("ActionShootProjectile", "_shoot", function(action, dt, t, position, rotation, power, charge, fire_config)
+        local compat=get_mod("DT13Compat")
+        local shot=compat and type(compat.shot_arguments6)=="function"
+            and compat.shot_arguments6("ActionShootProjectile",action,dt,t,position,rotation,power,charge,fire_config)
+        if shot then return launch_projectile(action,shot.config.projectile) end
     end)
     local ActionUtility=require("scripts/extension_systems/weapon/actions/utilities/action_utility")
     scoped_hook("ActionThrowGrenade","_spawn_projectile",function(action)

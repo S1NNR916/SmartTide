@@ -188,6 +188,18 @@ function M.install(core,hook_owner)
         local k=identify(a._weapon,a._wielded_slot)
         return k and {key=k,action=action_name(a,a._action_settings),origin=origin(a),focus_category=focus(),t=clock(),slot=a._wielded_slot} or nil
     end
+    function api:observe_native_emission(action,receipt)
+        if not metrics.run or not hook_owner:is_enabled() or not valid_action(action) then return end
+        local key=identify(action._weapon,receipt.slot)
+        if not key then return end
+        local metric=receipt.origin=='native_handoff' and 'exact_handoff_emissions' or 'exact_owned_emissions'
+        metrics:count(key,metric)
+        if receipt.ammo_debit~=nil then
+            metrics:count(key,'exact_ammo_payment_events')
+            metrics:count(key,'exact_ammo_debit',receipt.ammo_debit)
+        end
+        if receipt.native_stat then metrics:count(key,'exact_native_stat_events') end
+    end
     local function emit_profiles(key,ps,t,action,from,focus_cat)
         for p in pairs(ps) do
             recent_profiles[p]=recent_profiles[p] or {}
@@ -506,7 +518,15 @@ function M.install(core,hook_owner)
         hook(cls,'_shoot',function(func,a,...)
             local args=pack(...);local c=safely(certificate,a)
             if not c then return func(a,unpack(args,1,args.n)) end
-            local cfg=args[6];local begin=true
+            local compat=get_mod('DT13Compat')
+            local shot=kind~='channel' and compat and type(compat.shot_arguments6)=='function'
+                and safely(compat.shot_arguments6,cls,a,unpack(args,1,args.n)) or nil
+            if kind~='channel' and not shot then
+                if shells[a] then shells[a]=nil end
+                safely(metrics.count,metrics,c.key,'ranged_outcome_unknown')
+                return func(a,unpack(args,1,args.n))
+            end
+            local cfg=shot and shot.config;local begin=true
             if kind=='pellet' then
                 local cp=a._action_shoot_pellets_component
                 begin=cp and cp.num_pellets_fired==0 and shells[a]==nil
@@ -532,11 +552,18 @@ function M.install(core,hook_owner)
         end,false)
     end
     shooting('ActionShootHitScan','hitscan');shooting('ActionShootProjectile','projectile');shooting('ActionShootPellets','pellet')
-    shooting('ActionFlamerGas','channel');shooting('ActionFlamerGasBurst','channel')
+    shooting('ActionShootFlamerGas','channel');shooting('ActionShootFlamerGasBurst','channel')
     hook('ActionShootPellets','_process_hits',function(func,a,...)
         local c=shells[a]
         if not c then return func(a,...) end
-        local args=pack(...);local prev=active_emission;active_emission=c
+        local args=pack(...);local prev=active_emission
+        local compat=get_mod('DT13Compat')
+        if not compat or type(compat.pellet_completion6)~='function'
+            or not safely(compat.pellet_completion6,a,unpack(args,1,args.n)) then
+            shells[a]=nil;safely(metrics.count,metrics,c.key,'ranged_outcome_unknown')
+            return func(a,unpack(args,1,args.n))
+        end
+        active_emission=c
         local ret=pack(pcall(func,a,unpack(args,1,args.n)));active_emission=prev;shells[a]=nil
         if ret[1] then
             safely(metrics.count,metrics,c.key,'ranged_contact_complete')
@@ -548,10 +575,10 @@ function M.install(core,hook_owner)
     hook('ActionShootPellets','server_correction_occurred',function(a)
         if shells[a] then safely(metrics.count,metrics,shells[a].key,'ranged_outcome_unknown');shells[a]=nil end
     end,true)
-    hook('ActionShoot','_spend_ammunition',function(func,a,dt,t,charge,cfg)
+    hook('ActionShoot','_spend_ammunition',function(func,a,dt,t,charge,cfg,...)
         local c=safely(certificate,a)
         local before=c and call(a,'_current_ammo',cfg)
-        local ret=pack(func(a,dt,t,charge,cfg))
+        local ret=pack(func(a,dt,t,charge,cfg,...))
         if c then
             local after=call(a,'_current_ammo',cfg)
             if finite(before) and finite(after) and after<=before then safely(metrics.count,metrics,c.key,'ammo_spent',before-after) end

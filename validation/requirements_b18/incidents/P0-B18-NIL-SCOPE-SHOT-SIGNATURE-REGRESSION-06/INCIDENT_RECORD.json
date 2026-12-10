@@ -1,0 +1,337 @@
+{
+  "schema": "B18_OFFLINE_INCIDENT_V1",
+  "incident_id": "P0-B18-NIL-SCOPE-SHOT-SIGNATURE-REGRESSION-06",
+  "hotfix": "HOTFIX6",
+  "parent_batch": null,
+  "parent_unit": null,
+  "related_units": [
+    "F03-SETTLE",
+    "N01-PENANCE",
+    "R01-NATIVE-RECEIPT",
+    "R01-HITSCAN-GEOMETRY"
+  ],
+  "related_requirement_groups": [],
+  "initial_disposition": "SOURCE_CORRECTION_REQUIRED",
+  "status": "SOURCE_CORRECTED_AWAITING_EXTERNAL_RUNTIME_CONFIRMATION",
+  "affected_checkpoint": "OFFLINE-26",
+  "affected_archive_sha256": "08a205f02d18d427d7c2f355f272ed44e528d34a074582181cd37528ce9961b6",
+  "affected_source_sha256": "025592a2bca404c37b02cec91519403301611e40e4a7343618702d71df7c5002",
+  "corrected_checkpoint": "OFFLINE-27",
+  "corrected_source_sha256": "365ac9f6cd39fe7aebf83b1a6a438a12e83c4262a99169654fb321366bc3fed9",
+  "original_offline_base": "SmartTide-smartfamily-143-b18-0512-2.zip",
+  "original_offline_base_archive_sha256": "dbacf5b19fa8e696b6fc30d5c6f6277ec198dcc8b345c59162ea689a12f6460d",
+  "original_offline_base_commit": "d3735ed6e2f81ebae0a294d9c8e1455c772a3431",
+  "runtime_evidence": {
+    "filename": "console-2026-12-07-14.56.59-050e1ff2-6af2-4361-b9d2-d29a637f3025.log",
+    "sha256": "880459ce78219c5bcc9f23ad9ca2bd03ef4615b44b724890486c8af3ebf4106c",
+    "bytes": 8096697,
+    "lines": 31225,
+    "session_guid": "050e1ff2-6af2-4361-b9d2-d29a637f3025",
+    "game_version": "1.14.0-b837429",
+    "content_revision": 143251,
+    "branch": "rel_patch_114x_external",
+    "utc_start": "14:56:59.833",
+    "utc_end": "14:59:20.510",
+    "elapsed_seconds": 140.677,
+    "runtime_reported_checkpoint": "OFFLINE-26",
+    "runtime_source_marker_sha256": "025592a2bca404c37b02cec91519403301611e40e4a7343618702d71df7c5002",
+    "runtime_marker_line": 1182,
+    "installed_full_bytes": "NOT_INDEPENDENTLY_MEASURED",
+    "shooting_range_entry_line": 5300,
+    "quit_game_observed": true,
+    "fatal_crash_established": false,
+    "proc_events_direct_callback_failures": 315,
+    "duplicate_DMF_error_lines": 315,
+    "first_error_line": 5402,
+    "last_error_line": 31015,
+    "first_error_utc": "14:58:41.044",
+    "last_error_utc": "14:59:10.887",
+    "corruptor_stack_references": 50,
+    "corruptor_distinct_action_time_combinations": 10,
+    "corruptor_first_reference_line": 11796,
+    "hotfix5_unit_tag_id_occurrences": 0,
+    "hotfix5_registration_line": 1600,
+    "hotfix5_registration_summary_line": 1607,
+    "hook_registration": {
+      "requested": 38,
+      "registered": 20,
+      "deferred": 12,
+      "unconfirmed": 5,
+      "unsupported": 1,
+      "failed": 0,
+      "observed": 0
+    },
+    "memory_samples_mib": [
+      185.7,
+      367.1
+    ],
+    "memory_admission": "OPEN",
+    "soft_limit_mib": 704,
+    "resume_mib": 640,
+    "full_gc_entries": 8,
+    "native_talent_layout_mismatch_count": 12,
+    "raw_log_distributed": false
+  },
+  "confirmed_source_defects": [
+    {
+      "id": "H6-A",
+      "file": "SmartAbilitiesNativeSettlement19.lua",
+      "expression": "event==proc_events.on_hit",
+      "error": "attempt to index global 'proc_events' (a nil value)",
+      "local_scope": "child_observer12",
+      "failing_scope": "M.install",
+      "introduced": "Historical comparison supplied: present in OFFLINE17-26, absent outer expression in OFFLINE16. Not introduced in OFFLINE26."
+    },
+    {
+      "id": "H6-B",
+      "file": "SmartAimingCorruptor.lua",
+      "expression": "Quaternion.forward(rot)",
+      "error": "bad argument #1 to 'forward' (Vector4 expected, got number)",
+      "runtime_observation": {
+        "weapon": "boltpistol_p1_m2",
+        "pos_as_dt": 0.019230769230769232,
+        "rot_as_t": 11.230769230769232,
+        "power": 500,
+        "charge": 1,
+        "actual_position": "Vector3",
+        "actual_rotation": "Vector4"
+      }
+    },
+    {
+      "id": "H6-C",
+      "description": "Legacy positional shot configuration/time consumers; see call-site audit."
+    },
+    {
+      "id": "H6-D",
+      "description": "Focused lexical scope, module initialization, callback type and lifetime review; see audit."
+    }
+  ],
+  "correction": [
+    "Lexical child event predicate with authoritative native enum; no global creation.",
+    "Shared DT13Compat read-only decoder, validated current config/vector/time, original native arguments and exact native call count preserved.",
+    "Direct related shot observers and receipt guards corrected, frozen InformationOverload unchanged."
+  ],
+  "production_changes": [
+    {
+      "path": "install/mods/DT13Compat/scripts/mods/DT13Compat/DT13Compat.lua",
+      "before_sha256": "37b5d4ef23a4cacb7f3f4809f73f9eaf1e5ec2f7847d3fca282dd4c18ca10c97",
+      "after_sha256": "96a0de304c42cb9426f2816d8354557d7ac3216fb8427844a7f917354afe06e9",
+      "before_bytes": 18183,
+      "after_bytes": 21759,
+      "change": "modified",
+      "category": "production",
+      "functions": [
+        "shot_arguments6",
+        "pellet_completion6",
+        "shot_config6",
+        "shot_vector6",
+        "shot_config_read6"
+      ]
+    },
+    {
+      "path": "install/mods/SmartAbilities/scripts/mods/SmartAbilities/SmartAbilitiesNativeSettlement19.lua",
+      "before_sha256": "9c26c3b78d748c06af106e7255b9eb518bff35aa3983b0c148764604a50149ab",
+      "after_sha256": "5af492e2a3e57c021a7667e97bd032af9c67b631257448cb8c64ec78912ea776",
+      "before_bytes": 205935,
+      "after_bytes": 207714,
+      "change": "modified",
+      "category": "production",
+      "functions": [
+        "child_observer12.wants_queued_proc6",
+        "child_observer12.queued_proc",
+        "child_observer12.install_discharge",
+        "child_observer12.install_veteran",
+        "M.install.add_proc_event",
+        "M.install.ActionShootProjectile._shoot",
+        "M.install.missile_spend"
+      ]
+    },
+    {
+      "path": "install/mods/SmartAiming/scripts/mods/SmartAiming/SmartAimingCorruptor.lua",
+      "before_sha256": "60c90d72510bed7311440c944409fefa041357a83e2ef74809ee32e9c31a3d92",
+      "after_sha256": "8ef562ae8d8b63be5ebfc6be0943b2d8116aefaa1e5a8d1a0cdbd25f48c8839c",
+      "before_bytes": 14138,
+      "after_bytes": 15321,
+      "change": "modified",
+      "category": "production",
+      "functions": [
+        "G.before_shot",
+        "G.after_shot",
+        "ActionShootHitScan/ActionShootPellets/ActionShootProjectile._shoot"
+      ]
+    },
+    {
+      "path": "install/mods/SmartAiming/scripts/mods/SmartAiming/SmartFireCycle.lua",
+      "before_sha256": "7479e73389f61c46aa6bbe084d98fdb07d2f90f6c10a680fa8482ee4f7d63429",
+      "after_sha256": "4966f5b8b8444f2a050b29549642405d9d2d3dfca03902ab2c95485f0cb87632",
+      "before_bytes": 98760,
+      "after_bytes": 99590,
+      "change": "modified",
+      "category": "production",
+      "functions": [
+        "install_action_shoot_receipts.observe_fixed",
+        "observe_spend",
+        "observe_conclusion",
+        "pellet completion observer",
+        "current_observation"
+      ]
+    },
+    {
+      "path": "install/mods/SmartCombatCore/scripts/mods/SmartCombatCore/SmartCombatNativeShotHooks.lua",
+      "before_sha256": "85a404e040c93729e5f8ed8aebf276c4582a8d3a2a060f2d3a8d24bb90d372e0",
+      "after_sha256": "42db1cff843b6256372c81f9ba33818edd51e2a774e442b755398e7e325d1e25",
+      "before_bytes": 11099,
+      "after_bytes": 11789,
+      "change": "modified",
+      "category": "production",
+      "functions": [
+        "install.decode6",
+        "install.start",
+        "ActionShootHitScan._shoot",
+        "ActionShootPellets._shoot",
+        "ActionShootProjectile._shoot",
+        "ActionShootPellets._process_hits",
+        "local_action",
+        "start",
+        "pellet completion"
+      ]
+    },
+    {
+      "path": "install/mods/SmartCombatCore/scripts/mods/SmartCombatCore/SmartWeaponMissionHooks.lua",
+      "before_sha256": "bedf4d0cf5f7ccaa5c513bcca6d76bbc222a797b0fde34c276f82a54bcbbb06d",
+      "after_sha256": "361f4927ffee62b26055eca36c8047a277e3ade4e52915ee0537c0968a2eac09",
+      "before_bytes": 38863,
+      "after_bytes": 39709,
+      "change": "modified",
+      "category": "production",
+      "functions": [
+        "install.shooting",
+        "ActionShootPellets._process_hits",
+        "ActionShoot._spend_ammunition"
+      ]
+    }
+  ],
+  "native_source_refs": [
+    "scripts/settings/buff/buff_settings.lua",
+    "scripts/extension_systems/weapon/actions/action_shoot.lua",
+    "scripts/extension_systems/weapon/actions/action_shoot_hit_scan.lua",
+    "scripts/extension_systems/weapon/actions/action_shoot_pellets.lua",
+    "scripts/extension_systems/weapon/actions/action_shoot_projectile.lua"
+  ],
+  "future_acceptance": "validation/requirements_b18/incidents/P0-B18-NIL-SCOPE-SHOT-SIGNATURE-REGRESSION-06/HOTFIX6_ACCEPTANCE_CASES.json",
+  "remaining_uncertainty": [
+    "No independent OFFLINE27 execution.",
+    "Complete 1.14 native source unavailable; only hitscan shifted layout observed; projectile/pellets shape-qualified if encountered, not confirmed.",
+    "InformationOverload projectile legacy config remains frozen pending evidence.",
+    "No complete mission, global nil-free, measured performance, LuaJIT or full 1.14 compatibility assertion."
+  ],
+  "formal_executable_acceptance": "NOT_ATTEMPTED",
+  "runtime_confirmation": "PENDING",
+  "synchronization": "OFFLINE_PENDING_CODEX_MERGE",
+  "release_approved": false,
+  "call_sites": [
+    {
+      "file": "SmartAbilitiesNativeSettlement19.lua",
+      "scope": "M.install PlayerUnitBuffExtension.add_proc_event",
+      "disposition": "SOURCE_CORRECTED",
+      "correction": "Out-of-scope global proc_events removed; child_observer12.wants_queued_proc6 closes over required module enum and state; queued_proc retains native params identity and Flash-pending branch."
+    },
+    {
+      "file": "DT13Compat.lua",
+      "scope": "shot_arguments6 / pellet_completion6",
+      "disposition": "SOURCE_CORRECTED",
+      "correction": "Finite times, native Vector3/Quaternion.is_valid, class-selected actual config field, guarded native component/list checks; scalar bounded diagnostics. Unknown does not publish observation. Shifted pellet/projectile shape qualified, not observed in 1.14 log."
+    },
+    {
+      "file": "SmartAimingCorruptor.lua",
+      "scope": "G.before_shot / G.after_shot / three _shoot registrations",
+      "disposition": "SOURCE_CORRECTED",
+      "correction": "Validated actual shot vector/quaternion; current registered local context and resimulation; generic mission-object native ray retained; UNKNOWN no shot-away. Full original varargs and pack/unpack, exactly once."
+    },
+    {
+      "file": "SmartCombatNativeShotHooks.lua",
+      "scope": "ActionShootHitScan._shoot",
+      "disposition": "SOURCE_CORRECTED",
+      "correction": "Decoder config/charge, context-local observation and exception-safe restoration; original varargs unchanged."
+    },
+    {
+      "file": "SmartCombatNativeShotHooks.lua",
+      "scope": "ActionShootPellets._shoot / _process_hits",
+      "disposition": "SOURCE_CORRECTED",
+      "correction": "Validated config and shell callback, single shell lifecycle, unknown retires without confirmed complete; no observed 1.14 pellet signature."
+    },
+    {
+      "file": "SmartCombatNativeShotHooks.lua",
+      "scope": "ActionShootProjectile._shoot",
+      "disposition": "SOURCE_CORRECTED",
+      "correction": "Validated config/charge; native launch remains separate from outcome; no observed 1.14 projectile signature."
+    },
+    {
+      "file": "SmartAbilitiesNativeSettlement19.lua",
+      "scope": "M.install ActionShootProjectile._shoot and missile spend",
+      "disposition": "SOURCE_CORRECTED",
+      "correction": "Decoder supplies actual t and config, exact current tx and native readback, original varargs/errors/returns."
+    },
+    {
+      "file": "SmartAbilitiesNativeSettlement19.lua",
+      "scope": "child_observer12.install_veteran generic _shoot",
+      "disposition": "COMPATIBLE_EXISTING_SOURCE",
+      "correction": "No positional geometry dependency; preserve existing observer and improve exceptional scope restoration/multiple returns."
+    },
+    {
+      "file": "SmartWeaponMissionHooks.lua",
+      "scope": "shooting: hitscan/pellets/projectile and pellet completion",
+      "disposition": "SOURCE_CORRECTED",
+      "correction": "Remove args[6] legacy configuration assumption; preserve metrics/receipt identity and UNKNOWN outcomes; original native forwarding."
+    },
+    {
+      "file": "SmartWeaponMissionHooks.lua",
+      "scope": "shooting: ActionFlamerGas/ActionFlamerGasBurst",
+      "disposition": "NOT_AFFECTED_ARGUMENT_INDEPENDENT",
+      "correction": "Do not reinterpret channel emission as hitscan/projectile layout; original args retained; existing selected action profile metrics."
+    },
+    {
+      "file": "SmartFireCycle.lua",
+      "scope": "install_action_shoot_receipts fixed_update, _spend_ammunition, _handle_shot_concluded_stats, _process_hits",
+      "disposition": "SOURCE_CORRECTED",
+      "correction": "Keep separate known callback layouts; preserve full varargs/return arity and exception scope; guard absent shot result/pellet maps and validate completion config before receipt."
+    },
+    {
+      "file": "SmartFireCycle.lua",
+      "scope": "five _prepare_shooting registrations / observe_preparation",
+      "disposition": "NOT_AFFECTED_ARGUMENT_INDEPENDENT",
+      "correction": "Uses actual self/current native owner; no old positional shot config."
+    },
+    {
+      "file": "InformationOverload/collector_attacks.lua",
+      "scope": "ActionShootHitScan._shoot",
+      "disposition": "NOT_AFFECTED_ARGUMENT_INDEPENDENT",
+      "correction": "Uses self only for attack context. Frozen bytes unchanged."
+    },
+    {
+      "file": "InformationOverload/collector_attacks.lua",
+      "scope": "ActionShootProjectile._shoot",
+      "disposition": "EXTERNAL_EVIDENCE_PENDING",
+      "correction": "Legacy positional fire_config (sixth after self). No actual projectile signature observation; retain all 331 frozen files. If shifted projectile callback is independently observed, minimal explicitly approved dependency exception is required; no global native argument rewrite."
+    }
+  ],
+  "source_checklist": {
+    "H6-01": "IMPLEMENTED_AWAITING_EXTERNAL_VALIDATION",
+    "H6-02": "IMPLEMENTED_AWAITING_EXTERNAL_VALIDATION",
+    "H6-03": "IMPLEMENTED_AWAITING_EXTERNAL_VALIDATION",
+    "H6-04": "IMPLEMENTED_AWAITING_EXTERNAL_VALIDATION",
+    "H6-05": "IMPLEMENTED_AWAITING_EXTERNAL_VALIDATION",
+    "H6-06": "IMPLEMENTED_AWAITING_EXTERNAL_VALIDATION",
+    "H6-07": "IMPLEMENTED_AWAITING_EXTERNAL_VALIDATION",
+    "H6-08": "IMPLEMENTED_AWAITING_EXTERNAL_VALIDATION",
+    "H6-09": "IMPLEMENTED_AWAITING_EXTERNAL_VALIDATION",
+    "H6-10": "IMPLEMENTED_AWAITING_EXTERNAL_VALIDATION"
+  },
+  "supplemental_definitions": 12,
+  "source_audit": "validation/requirements_b18/incidents/P0-B18-NIL-SCOPE-SHOT-SIGNATURE-REGRESSION-06/SOURCE_CALLBACK_AUDIT.md",
+  "next_work": {
+    "batch": "DEV_25",
+    "unit": "R01-HITSCAN-GEOMETRY",
+    "next_step": "Continue DEV_25 R01-HITSCAN-GEOMETRY, specifically ordinals 10, 11, 12. Ordinal 10 - SmartAoEValue.native_profile and choose still lack P2M2/M3 conditional downstream native penetration value from same-ray aligned ordered surfaces, selected hitmass/armor stop and actual ObjectPenetration exit. Actual selected collision/first-contact transport is implemented. No unverified second contact credited by this new source. Required next change: extend the existing optional group evaluation with per-anchor decision-local current selected-ray contact evidence and native armor/hitmass/exit checks; keep first contact only when evidence unavailable. Ordinal 11 - Plasma existing selected light/charged profile and armor-conditional scoring preserved; corrected native first-contact geometry applies when exact current config exists. Existing SmartAoEValue plasma line forecast still uses geometric candidate alignment rather than exact same-ray ordered surface witnesses for downstream arming/exit; reconcile in same optional group owner. Full plasma and phosphor value belong to DEV38/37; do not claim a static exit. Ordinal 12 - SmartFireCycle.live_description and _weapon_aim_profile provide exact selected config. Direct/current zone/center/spread paths transport it. Optional AoE group still requires exact per-anchor current-generation downstream contact evidence (ordinal 10/11), no persistent native hit cache. Then DEV_26 R01-CHEM and subsequent dependency-eligible batches. HOTFIX6 independent runtime confirmation pending; no executable acceptance authorized."
+  }
+}

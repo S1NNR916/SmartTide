@@ -18,7 +18,8 @@ function M.pitch_reachable(target_pitch,min_pitch,max_pitch,tolerance)
     local high=finite(max_pitch) and max_pitch or pi*.499
     if low>=high then return false end
     local tol=finite(tolerance) and math.max(0,math.min(.1,tolerance)) or .045
-    return target_pitch>=low-tol and target_pitch<=high+tol
+    local target=signed(target_pitch)
+    return target>=low-tol and target<=high+tol
 end
 function M.step(yaw,pitch,target_yaw,target_pitch,dt,previous_speed,urgent,min_pitch,max_pitch)
     if not (finite(yaw) and finite(pitch) and finite(target_yaw)
@@ -36,7 +37,8 @@ function M.step(yaw,pitch,target_yaw,target_pitch,dt,previous_speed,urgent,min_p
     if low>=high then return nil,nil,nil,false,'INVALID_PITCH_CAP' end
     -- Unreachable pitch is clamped BEFORE alignment comparison. Previously
     -- auto-G timed out forever on a target above/below the native pitch cap.
-    local legal_pitch=math.max(low,math.min(high,target_pitch))
+    local legal_pitch=math.max(low,math.min(high,signed(target_pitch)))
+    pitch=signed(pitch)
     local dy=signed(target_yaw-yaw)
     local dp=legal_pitch-pitch
     -- Bound the COMBINED yaw+pitch angular displacement, not each axis
@@ -49,6 +51,6 @@ function M.step(yaw,pitch,target_yaw,target_pitch,dt,previous_speed,urgent,min_p
     local npitch=math.max(low,math.min(high,pitch+sp))
     local ready=math.abs(signed(target_yaw-nyaw))<=.045
         and math.abs(legal_pitch-npitch)<=.045
-    return nyaw,npitch,speed,ready,'VALID_STEP'
+    return nyaw,npitch%(2*pi),speed,ready,'VALID_STEP'
 end
 return M

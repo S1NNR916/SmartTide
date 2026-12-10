@@ -241,7 +241,8 @@ local function measure_target(action, action_name, powered, ctx, api, target, in
     end
     local charge = edge and edge._sms_charge_level
     local auto = edge and edge._sms_auto_completed
-    local opts = {target_index=index, charge_level=charge, auto_completed_action=auto, edge=edge}
+    local native_index=primary and edge and edge._sms_committed_target_index25 or index
+    local opts = {target_index=native_index, charge_level=charge, auto_completed_action=auto, edge=edge}
     local body = api.damage(action, powered, "torso", target, opts)
     body = number(body, nil)
     -- A missing native body calculation is UNKNOWN, not evidence that only
@@ -302,7 +303,8 @@ local function measure_target(action, action_name, powered, ctx, api, target, in
 end
 
 function Engine.project(action, action_name, powered, ctx, api, edge)
-    if type(action) ~= "table" then return nil end
+    if type(action) ~= "table" or type(action_name)~="string" or type(ctx)~="table"
+        or type(api)~="table" or type(api.features)~="function" then return nil end
     local f = api.features(action, powered, ctx.armor_type)
     if not f or f.direct ~= true then return nil end
     -- The generic action_reach() falls back to a tuning constant. ONLY the
@@ -341,6 +343,30 @@ function Engine.project(action, action_name, powered, ctx, api, edge)
     if not p.exact then return {action=action_name, shape=shape, exact=false,
         relative=number(f.attack, 0), expected=nil, control=0, confidence=p.reason,
         head_probability=p.head_p, features=f} end
+    local sticky22,sticky_status22
+    if api.sticky_contact22 then
+        local descriptor,reason=api.sticky_contact22(action,powered,ctx,primary_target)
+        sticky_status22=reason
+        if descriptor then
+            local opts={target_index=1,charge_level=edge and edge._sms_charge_level,edge=edge,contact_phase22='sticky'}
+            local normal=0
+            if descriptor.count>1 then normal=number(api.damage(action,powered,descriptor.zone,primary_target,opts),nil) end
+            opts.contact_phase22='sticky_last'
+            local last=number(api.damage(action,powered,descriptor.zone,primary_target,opts),nil)
+            if normal and last then
+                local events={}
+                for i=1,descriptor.count do
+                    events[i]={offset=descriptor.offsets[i],damage=(i==descriptor.count and last or normal)*clamp(number(p.sight_p,0),0,1)}
+                end
+                descriptor.events=events;sticky22=descriptor
+            else
+                -- Eligibility and lock remain meaningful when optional HP
+                -- calculations expire; no zero-valued invented damage.
+                descriptor.events={};sticky22=descriptor
+                sticky_status22='OPTIONAL_PHASE_SCALAR_UNKNOWN'
+            end
+        end
+    end
     local contributions = {p.expected}
     local variances_next18 = {p.variance_next18 or 0}
     local sum, evaluated_targets = p.expected, 1
@@ -351,7 +377,9 @@ function Engine.project(action, action_name, powered, ctx, api, edge)
     -- for the TTK planner while explicitly zeroing duplicate victims.
     local primary_unit=primary_target and primary_target.unit
     local secondary_unit=nil
-    if type(targets) == "table" then
+    local forced_abort22=api.forced_primary_abort22 and api.forced_primary_abort22(action,powered,primary_target,ctx)
+    if type(targets) == "table" and not sticky22 and not forced_abort22
+        and not (edge and edge._sms_committed_target_index25) then
         for i=2,min(#targets, 3) do
             local t = targets[i]
             local u = t and t.unit
@@ -383,7 +411,8 @@ function Engine.project(action, action_name, powered, ctx, api, edge)
         impact_delay=number(action.damage_window_end,impact_delay)
     end
     return {action=action_name, shape=shape, expected=sum, primary=p.expected,
-        impact_delay=impact_delay,
+        impact_delay=impact_delay, sticky_contact22=sticky22, sticky_status22=sticky_status22,
+        forced_abort22=forced_abort22==true,
         target_damage=contributions, target_variance_next18=variances_next18,
         relative=nil, head_probability=p.head_p,
         exact=true, control=control, impact=number(f.impact,0),
@@ -416,6 +445,205 @@ local function caps_copy(t)
     for k,v in pairs(t) do o[k]=v end
     return o
 end
+-- A projected ActionSweep owns only its own delayed events. The native
+-- finish callback stops stickyness when another action interrupts it.
+-- Keep terminal and continuing alternatives separate; a pending event is
+-- never added twice or credited after the chosen native interruption.
+function Engine.sticky_credit23(state, pending, cutoff, health, horizon)
+    local out=caps_copy(state)
+    out.damage=caps_copy(state.damage)
+    out.kill_times_next10=caps_copy(state.kill_times_next10 or {})
+    out.sticky_pending23=nil
+    local idx=pending.target
+    local hp=number(health[idx],math.huge)
+    local amount=number(out.damage[idx],0)
+    local last_kill=out.kill_times_next10[idx]
+    local credited=false
+    for _,event in ipairs(pending.events) do
+        local at=pending.contact+event.offset
+        -- At an equal-time chain boundary native update order is not a
+        -- proven hit. Credit only strictly earlier fixed-step buckets.
+        if at>=cutoff or at>=pending.native_end or at>horizon or amount>=hp then break end
+        amount=min(hp,amount+event.damage);credited=true
+        if amount>=hp then last_kill=at;break end
+    end
+    out.damage[idx]=amount
+    out.kill_times_next10[idx]=last_kill
+    out.primary_damage=number(out.damage[1],0)
+    if credited and out.outcome_path65~=nil then out.outcome_path65=false end
+    if idx==1 and last_kill and hp<math.huge and amount>=hp and not out.first_lethal_t then
+        out.first_lethal_t=last_kill;out.first_lethal_step=#state.path
+    end
+    return out
+end
+
+-- Pure conditional scalar timeline shared by the sequence and one-edge
+-- frontier. ActionSweep._start_hit_stickyness extends end_t only to duration,
+-- not duration+extra. Natural expiry, target death and interruption are
+-- different terminal conditions; no hypothetical dodge damage is credited.
+function Engine.contact_timeline23(action,pred,contact,scale,health,horizon,state,exact_start)
+    local impact=number(pred.impact_delay,nil)
+    local total=number(action.total_time,nil)
+    if not impact or not total or total<=0 or total==math.huge or scale<=0 then return nil end
+    local start=number(exact_start,contact-impact/scale)
+    local native_end=max(contact,start+total/scale)
+    local sticky=pred.sticky_contact22
+    if not sticky then return {native_end=native_end,release=contact,score_state=state,start=start} end
+    native_end=max(native_end,contact+sticky.duration)
+    local pending={events=sticky.events,target=pred.sticky_target22 or 1,contact=contact,native_end=native_end}
+    local scored=Engine.sticky_credit23(state,pending,native_end,health,horizon)
+    -- ALIVE and HEALTH_ALIVE are different native witnesses. A projected HP
+    -- death clips value, but cannot prove immediate actor retirement. Use the
+    -- uninterrupted lock envelope; expose the conditional dead-actor exit.
+    local death=scored.kill_times_next10[pending.target]
+    local lock=sticky.duration+sticky.extra
+    local dead_exit=death and contact+math.ceil(max(sticky.dead_minimum,death-contact)/sticky.step)*sticky.step+sticky.step
+    local release=min(native_end,contact+math.ceil(lock/sticky.step)*sticky.step+sticky.step)
+    return {native_end=native_end,release=release,score_state=scored,start=start,
+        pending=not sticky.lock and pending or nil,locked=sticky.lock==true,
+        conditional_dead_exit23=dead_exit and min(native_end,dead_exit) or nil}
+end
+
+-- Compare a single complete native route using exactly the same projected
+-- contact and delayed-event timeline as choose(). Initial and delayed damage
+-- remain separate, and a projected kill never becomes a native hit receipt.
+-- Forecast ONLY the already running, owner-verified sweep. No initial hit
+-- is replayed after its native window or once the selected victim was hit.
+-- The captured power selects phases; future actions read the live slot.
+function Engine.committed_forecast25(actions,ctx,api)
+    local s,slot=ctx.committed_sweep23,ctx.contact_slot24
+    if not s or not slot or not slot.committed or slot.committed_action~=ctx.root_action
+        or slot.committed_start~=s.relative_start or not ctx.fixed_identity25
+        or not s.native_end or not s.relative_start or not ctx.targets or not ctx.targets[1]
+        or not ctx.status or ctx.targets[1].unit~=ctx.status.unit or api.stop45 and api.stop45() then return nil end
+    local action=actions[s.action]
+    local scale,dt=ctx.time_scale27,ctx.fixed_step27
+    if not action or action.kind~='sweep' or not dt or not scale or scale<=0 then return nil end
+    local target=ctx.targets[1]
+    local out={events={},native_end=s.native_end,powered=s.powered}
+    if s.sticky then
+        -- This is a captured native sticky victim/zone, not a new reticle
+        -- abort forecast. Its past contact and past ticks are not credited.
+        local settings=api.sticky_settings25 and api.sticky_settings25(action,s.powered)
+        if not settings or not settings.damage or not s.sticky_match or not s.sticky_zone
+            or not s.sticky_start or s.sticky_start>0 or not s.charge then return nil end
+        local duration=number(settings.duration,nil)
+        local count=number(settings.damage.instances,1)
+        if not duration or duration<=0 or count<1 or count>16 or count%1~=0 then return nil end
+        local extra=number(settings.extra_duration,0)
+        out.lock_until=settings.disallow_chain_actions and math.min(s.native_end,s.sticky_start+duration+extra+dt) or nil
+        local scalar={}
+        for i=1,count do
+            if api.stop45 and api.stop45() then return nil end
+            local nominal=duration*.9/count*i
+            local k=math.max(0,math.ceil((nominal-.00005)/dt)-1)
+            local lo=math.floor(k*dt*10000+.5)/10000
+            local hi=math.floor(math.min(duration,(k+1)*dt)*10000+.5)/10000
+            if nominal>hi then k=k+1;lo=hi;hi=math.floor(math.min(duration,(k+1)*dt)*10000+.5)/10000 end
+            local at=s.sticky_start+k*dt
+            if lo<nominal and nominal<=hi and at>1e-7 and at<s.native_end then
+                local phase=i==count and 'sticky_last' or 'sticky'
+                local amount=scalar[phase]
+                if amount==nil then
+                    amount=api.damage(action,s.powered,s.sticky_zone,target,{target_index=1,
+                        charge_level=s.charge,contact_phase22=phase})
+                    if not number(amount,nil) then return nil end
+                    scalar[phase]=amount
+                end
+                out.events[#out.events+1]={at=at,damage=math.max(0,amount)}
+            end
+        end
+        return out
+    end
+    if s.stage~='before_damage_window' and s.stage~='during_damage_window' then return nil end
+    -- Native _process_hit uses the current _target_index + 1. This is
+    -- conditional remaining contact, not a replay of earlier victims.
+    if not number(s.hits,nil) or s.hits<0 or not number(s.target_index,nil) or s.target_index<0
+        or s.target_index%1~=0 or not s.target_not_hit or s.all_aborted~=false or not s.charge then return nil end
+    local enter,exit=api.contact_window25(action,s.relative_start,scale,ctx)
+    if not enter or not exit then return nil end
+    local edge={action_name=s.action,_sms_charge_level=s.charge,
+        _sms_committed_target_index25=s.target_index+1}
+    local pred=Engine.project(action,s.action,s.powered,ctx,api,edge)
+    if not pred or not pred.exact or api.stop45 and api.stop45() then return nil end
+    local contact=api.fixed_tick25(s.relative_start+(number(pred.impact_delay,action.damage_window_start)
+        -(action.action_time_offset or 0))/scale,dt,false)
+    contact=math.max(dt,enter,contact)
+    if contact>exit or contact>=s.native_end then return nil end
+    local amount=number(pred.target_damage and pred.target_damage[1],0)
+    if amount<=0 then return nil end
+    out.events[1]={at=contact,damage=amount}
+    out.contact=contact
+    out.slot_after=api.contact_slot_hit24(slot,action,s.powered,ctx,pred,s.relative_start,contact,scale)
+    local sticky=pred.sticky_contact22
+    if sticky then
+        out.native_end=math.max(out.native_end,contact+sticky.duration)
+        out.lock_until=sticky.lock and math.min(out.native_end,contact+sticky.duration+sticky.extra+dt) or nil
+        for _,event in ipairs(sticky.events) do
+            out.events[#out.events+1]={at=contact+event.offset,damage=event.damage}
+        end
+    end
+    return out
+end
+
+function Engine.committed_credit25(state,forecast,cutoff,health,horizon)
+    if not forecast or not number(cutoff,nil) or cutoff<=0 then return state end
+    -- An ambiguous hypothetical lock cannot authorize a future action or
+    -- pay a special. Preserve the existing admitted continuation as UNKNOWN.
+    if forecast.contact and forecast.contact<cutoff and forecast.lock_until and cutoff<forecast.lock_until then return state end
+    local out=caps_copy(state)
+    out.damage=caps_copy(state.damage)
+    out.kill_times_next10=caps_copy(state.kill_times_next10 or {})
+    if forecast.contact and forecast.contact<cutoff and forecast.slot_after then out.contact_slot24=forecast.slot_after end
+    local hp=number(health[1],math.huge)
+    local amount=number(out.damage[1],0)
+    for _,event in ipairs(forecast.events) do
+        if event.at>=cutoff or event.at>=forecast.native_end or event.at>horizon or amount>=hp then break end
+        if event.at>0 then
+            amount=min(hp,amount+event.damage)
+            if amount>=hp then out.kill_times_next10[1]=event.at;out.first_lethal_t=event.at;out.first_lethal_step=0;break end
+        end
+    end
+    out.damage[1]=amount;out.primary_damage=amount;out.committed_credit25=amount>number(state.damage[1],0)
+    -- Existing outcome model only describes newly selected route damage.
+    if amount>number(state.damage[1],0) then out.outcome_path65=false end
+    return out
+end
+
+function Engine.phase_route_value23(action,pred,contact,scale,health,horizon)
+    if type(action)~='table' or type(pred)~='table' or not pred.exact
+        or type(health)~='table' or #health==0 or type(horizon)~='number'
+        or type(contact)~="number" or not number(contact,nil) or contact<0 or contact>horizon
+        or type(scale)~="number" or not number(scale,nil) or scale<=0 then return nil end
+    local reason=pred.sticky_status22
+    if pred.sticky_contact22 then
+        if (reason~='CONDITIONAL_FORCED_ABORT' and reason~='CONDITIONAL_ARMOR_ABORT')
+            or type(pred.sticky_contact22)~='table' or type(pred.sticky_contact22.events)~='table'
+            or #pred.sticky_contact22.events~=pred.sticky_contact22.count then return nil end
+    elseif reason and reason~='NO_STICKY' and reason~='PROP_DISALLOWED'
+        and reason~='ZONE_DISALLOWED' and reason~='ARMOR_DISALLOWED'
+        and reason~='CONTACT_DISALLOWED' then return nil end
+    local state={damage={},kill_times_next10={},path={true}}
+    local initial=0
+    for i,hp in ipairs(health) do
+        if not number(hp,nil) or hp<=0 then return nil end
+        local amount=min(hp,max(0,number(pred.target_damage and pred.target_damage[i],0)))
+        state.damage[i]=amount;initial=initial+amount
+        if amount>=hp then state.kill_times_next10[i]=contact end
+    end
+    local timeline=Engine.contact_timeline23(action,pred,contact,scale,health,horizon,state)
+    if not timeline then return nil end
+    local result=timeline.score_state
+    local useful=0
+    for i,hp in ipairs(health) do useful=useful+min(hp,number(result.damage[i],0)) end
+    local duration=max(.15,timeline.native_end)
+    return {initial=initial,delayed=max(0,useful-initial),useful=useful,
+        contact=contact,native_end=timeline.native_end,lock_until=timeline.release,
+        conditional_dead_exit23=timeline.conditional_dead_exit23,
+        projected_lethal=result.kill_times_next10[1],phase=reason,
+        value=useful/duration,duration=duration,conditional=pred.sticky_contact22~=nil}
+end
+
 -- A first native damage WINDOW is a timeline forecast, not a confirmed hit.
 -- Use it only as a bounded ranking guard against a known incoming action.
 -- Eligibility, reach, first-contact and input remain with the native executor.
@@ -771,7 +999,8 @@ end
 
 function Engine.choose(actions, root, ctx, api)
     if type(actions)~="table" or type(actions[root])~="table" or
-        type(ctx)~="table" or type(api)~="table" then return nil end
+        type(ctx)~="table" or type(api)~="table" or type(api.edges)~='function'
+        or type(api.time)~='function' or type(api.project)~='function' or type(api.safe)~='function' then return nil end
     local depth_limit=clamp(api.depth or 5,1,6)
     local beam_width=clamp(api.width or 7,2,12)
     -- Crowd branches contend for the same native scalar budget. Keep three
@@ -827,6 +1056,7 @@ function Engine.choose(actions, root, ctx, api)
     local beam={{node=root,powered=root_powered,elapsed=0,control=0,
         damage={},path={},exact=0,score=-math.huge,prev_hit_delay=0,
         special_contacts=ctx.special_contact_activations,special_expiry=ctx.special_contact_expiry,
+        contact_slot24=ctx.contact_slot24,
         special_balance=power_resource and power_resource.balance,
         wave_armed=wave_resource and wave_resource.armed~=nil,
         special_recovery=cooldown_resource and cooldown_resource.recovery}}
@@ -848,7 +1078,11 @@ function Engine.choose(actions, root, ctx, api)
     local scene_memo38=api.scene_next18 and api.immutable_scene38==true and {} or nil
     local root_scene51={}
     if type(ctx.targets)=="table" and #ctx.targets>0 then
-        for i=1,#ctx.targets do health[i]=number(ctx.targets[i].hp,math.huge) end
+        for i=1,#ctx.targets do
+            local row=ctx.targets[i]
+            if type(row)~='table' then return nil end
+            health[i]=number(row.hp,math.huge)
+        end
     else health[1]=number(ctx.target_health,math.huge) end
     local probability65=api.sequence_distribution65==true and not ctx.combo27
         and not ctx.resource_projection19 and #(ctx.targets or {})==1
@@ -893,7 +1127,7 @@ function Engine.choose(actions, root, ctx, api)
         local pool={}
         for _,state in ipairs(beam) do
             if expanded>=max_expanded or stats.evaluation_budget_hit_next15 or stopped45() then break end
-            if #state.path<depth_limit and not Engine.scene_cleared_next12(state,ctx,health) then
+            if #state.path<depth_limit and not state.sticky_terminal22 and not Engine.scene_cleared_next12(state,ctx,health) then
             -- One immutable scene order per beam state. It depends on this
             -- state's already-projected damage, not on each candidate edge.
             -- Reusing it within a decision avoids allocating the same focus
@@ -922,7 +1156,7 @@ function Engine.choose(actions, root, ctx, api)
             -- Never expand a forecast-dead primary toward a rear or hidden
             -- enemy when the current sensor cannot prove a legal next target.
             if projection_ctx then
-            local edges=edges_read(actions,state.node)
+            local edges=(#state.path==0 and api.root_edges or edges_read)(actions,state.node)
             local root_jobs=#state.path==0 and Engine.root_jobs35(edges,actions,ctx,api,state,variants_read) or nil
             if root_jobs then edges=root_jobs end
             for i=1,#(edges or {}) do
@@ -957,8 +1191,50 @@ function Engine.choose(actions, root, ctx, api)
                                 +(edge._sms_special_lane and 1 or 0)-paid)
                         end
                         local action=actions[edge.action_name]
-                        local base_step,impact_scale
-                        if api.combo_time18 then base_step,impact_scale=api.combo_time18(edge,action,ctx,state) end
+                        -- Each successor has its own interruption boundary;
+                        -- do not mutate the shared source state or its scene.
+                        local state,projection_ctx,focus,order,scene_key=state,projection_ctx,focus,order,scene_key
+                        local base_step,impact_scale,interrupt_at23,sweep_start23,windup_request23,contact_tick25,arrival_slot27
+                        if state.sticky_action_end22 then
+                            if api.post_sticky_time22 then
+                                base_step,impact_scale,interrupt_at23,sweep_start23,contact_tick25,arrival_slot27=api.post_sticky_time22(edge,action,ctx,state)
+                                if edge.start_action then windup_request23=interrupt_at23 end
+                            end
+                            if not base_step then base_step=math.huge;impact_scale=1 end
+                            if state.sticky_pending23 and interrupt_at23 then
+                                state=Engine.sticky_credit23(state,state.sticky_pending23,interrupt_at23,health,horizon)
+                                if type(api.scene_next18)=='function' then
+                                    projection_ctx,order,focus,scene_key=api.scene_next18(ctx,state,health,true)
+                                else
+                                    projection_ctx,focus,order=phase_scene(ctx,state,health)
+                                end
+                                if not projection_ctx or Engine.scene_cleared_next12(state,ctx,health) then base_step=math.huge end
+                            end
+                        elseif api.combo_time18 then
+                            base_step,impact_scale,sweep_start23,windup_request23,contact_tick25,arrival_slot27=api.combo_time18(edge,action,ctx,state)
+                        end
+                        if #state.path==0 and ctx.committed_forecast25 and sweep_start23~=nil then
+                            local credited=Engine.committed_credit25(state,ctx.committed_forecast25,
+                                interrupt_at23 or windup_request23 or sweep_start23,health,horizon)
+                            if credited~=state then
+                                state=credited
+                                if api.combo_time18 then
+                                    local new_step,new_scale,new_start,new_windup,new_contact,fresh=api.combo_time18(edge,action,ctx,state)
+                                    if new_step~=base_step or new_scale~=impact_scale or new_start~=sweep_start23
+                                        or new_windup~=windup_request23 or new_contact~=contact_tick25 then
+                                        base_step=math.huge
+                                    else arrival_slot27=fresh end
+                                end
+                                if state.committed_credit25 and number(state.damage[1],0)>=number(health[1],math.huge) then
+                                    -- A current predicted kill is not actual target retirement.
+                                    -- Do not promote a different victim for this first input.
+                                    projection_ctx=nil
+                                elseif type(api.scene_next18)=='function' then
+                                    projection_ctx,order,focus,scene_key=api.scene_next18(ctx,state,health,true)
+                                else projection_ctx,focus,order=phase_scene(ctx,state,health) end
+                                if not projection_ctx or Engine.scene_cleared_next12(state,ctx,health) then base_step=math.huge;impact_scale=impact_scale or 1 end
+                            end
+                        end
                         local native_clock_plan=base_step~=nil
                         -- NEXT29: native timing supplies a lower bound before
                         -- costly damage/geometry projection. A later separate
@@ -982,35 +1258,54 @@ function Engine.choose(actions, root, ctx, api)
                             end
                         end
                         local earliest=base_step
-                        if not native_clock_plan then
+                        if not native_clock_plan and (state.contact_slot24 or ctx.ordered_native27) and #state.path>0 then
+                            -- Unknown projected departure cannot purchase another
+                            -- modeled resource event. The actual legal root remains
+                            -- eligible for the existing conservative fallback.
+                            earliest=math.huge
+                        elseif not native_clock_plan then
                             if #state.path>0 then earliest=max(0.055,earliest-state.prev_hit_delay) end
                             earliest=Engine.earliest_impact_step_next8(edge,action,ctx,actions,#state.path,earliest)
                         end
                         if earliest<=3 and state.elapsed+earliest<=horizon+0.001 then
                         local heat_before_start=heat_resource and state.special_balance+heat_resource.heat_rate*
                             max(0,earliest-number(action.damage_window_start,0)/impact_scale)
+                        -- A native captured sweep may remain powered at contact after
+                        -- expiry. Only exact start timestamps extend this forecast;
+                        -- legacy timing without a verified start stays conservative.
+                        local expiry_sample23=sweep_start23 or (state.elapsed+earliest)
                         local powered=edge._sms_forces_special_active==true
                             or state.powered and (state.special_contacts==nil or state.special_contacts>0)
                                 and (not active_minimum or state.special_balance>=active_minimum)
                                 and (not heat_resource or (heat_resource.heat_state~="lockout"
                                     and heat_resource.heat_state~="exploding"
                                     and (not hard_lockout or heat_before_start<1)))
-                                and (not state.special_expiry or state.elapsed+earliest<state.special_expiry)
+                                and (not state.special_expiry or expiry_sample23<state.special_expiry)
                         local projected_balance=state.special_balance
                         local projected_recovery=state.special_recovery
-                        if cooldown_resource and api.project_cooldown146 then
-                            local start_at=state.elapsed+max(0,earliest-number(action.damage_window_start,0)/impact_scale)
+                        local slot24=arrival_slot27 or (state.contact_slot24 and api.contact_slot_at24 and
+                            api.contact_slot_at24(state.contact_slot24,sweep_start23,windup_request23 or sweep_start23))
+                        if cooldown_resource and not slot24 and api.project_cooldown146 then
+                            local start_at=sweep_start23 or state.elapsed+max(0,earliest-number(action.damage_window_start,0)/impact_scale)
                             local root=#state.path==0 and ctx.cooldown_root_settings146 or nil
                             projected_balance,projected_recovery,powered=api.project_cooldown146(cooldown_resource,state,
                                 action,actions[edge.start_action],start_at,root)
                             if cooldown_resource.class=="WeaponSpecialExplodeOnImpactCooldown" then
                                 powered=powered and (not state.special_contacts or state.special_contacts>0)
-                                    and (not state.special_expiry or state.elapsed+earliest<state.special_expiry)
+                                    and (not state.special_expiry or expiry_sample23<state.special_expiry)
+                            end
+                        end
+                        if slot24 and api.contact_slot_power24 then
+                            -- Only the already-running sweep was valued with its
+                            -- immutable capture above. This is a NEW sweep start.
+                            powered=api.contact_slot_power24(slot24)
+                            if slot24.class=='impact_cooldown' then
+                                projected_balance=slot24.balance;projected_recovery=slot24.recovery
                             end
                         end
                         -- The wave is dispatched by a proc. It is not powered L/H damage.
                         if wave_resource then powered=false end
-                        if hammer and powered then
+                        if hammer and powered and not slot24 then
                             if #state.path==0 and number(hammer.finish_hits,0)>0 then
                                 -- A non-aborting native character hit still spends on departure.
                                 powered=false
@@ -1029,7 +1324,7 @@ function Engine.choose(actions, root, ctx, api)
                             key=k[index]
                             if not key then key=variant_key(edge,powered);k[index]=key end
                         else key=variant_key(edge,powered) end
-                        local scene_id=scene_memo38 and (#state.path==0 and root_scene51 or projection_ctx) or (scene_key or focus or false)
+                        local scene_id=scene_memo38 and (#state.path==0 and not state.committed_credit25 and root_scene51 or projection_ctx) or (scene_key or focus or false)
                         local scene_memos=memo[scene_id]
                         if not scene_memos then scene_memos={};memo[scene_id]=scene_memos end
                         local reserve_scene=reserve_limited35[scene_id]
@@ -1043,6 +1338,9 @@ function Engine.choose(actions, root, ctx, api)
                             stats.reserve_reconsidered35=(stats.reserve_reconsidered35 or 0)+1
                         end
                         local pred=scene_memos[key]
+                        if slot24 and not slot24.known and slot24.live then pred=false end
+                        if ctx.ordered_native27 and #state.path>0 and ctx.contact_slot24
+                            and (not slot24 or not slot24.known) then pred=false end
                         if pred==nil then
                             -- A source-backed foreground retarget in THIS
                             -- branch no longer needs the forecast-dead primary's
@@ -1068,7 +1366,9 @@ function Engine.choose(actions, root, ctx, api)
                                 end
                                 pred.target_damage=remapped
                                 pred.target_variance_next18=variances
-                                pred.projected_target=projection_ctx.targets[1].unit
+                                local primary=projection_ctx.targets and projection_ctx.targets[1]
+                                pred.projected_target=primary and primary.unit or nil
+                                if pred.sticky_contact22 then pred.sticky_target22=order[1] or 1 end
                             end
                             scene_memos[key]=pred
                             stats.evaluated=stats.evaluated+1
@@ -1084,7 +1384,19 @@ function Engine.choose(actions, root, ctx, api)
                             (not edge._sms_special_lane or (state.spent or 0) < number(ctx.special_lane_budget,16)) then
                             local step=base_step
                             local impact_delay=number(pred.impact_delay,number(action.damage_window_start,.15))
-                            step=step+max(0,impact_delay-number(action.damage_window_start,impact_delay))/impact_scale
+                            local actual_contact25
+                            if slot24 and sweep_start23 and api.contact_window25 and api.fixed_tick25 then
+                                local enter,exit=api.contact_window25(action,sweep_start23,impact_scale,ctx)
+                                if enter and exit then
+                                    local fixed_contact=api.fixed_tick25(sweep_start23+(impact_delay-(action.action_time_offset or 0))/impact_scale,ctx.fixed_step27,false)
+                                    if fixed_contact==nil then step=math.huge
+                                    else
+                                        actual_contact25=math.max(enter,fixed_contact,contact_tick25 or enter)
+                                        if actual_contact25>exit then actual_contact25=nil;step=math.huge
+                                        else step=math.max(.000001,actual_contact25-state.elapsed) end
+                                    end
+                                else step=math.huge end
+                            else step=step+max(0,impact_delay-number(action.damage_window_start,impact_delay))/impact_scale end
                             -- Native chain_time is measured from action start, while our
                             -- accumulated time ends at each preceding impact.
                             if not native_clock_plan then
@@ -1104,11 +1416,23 @@ function Engine.choose(actions, root, ctx, api)
                                     projected_balance=api.project_special_balance146(heat_resource,projected_balance,
                                         action,powered,step)
                                 end
-                                if powered and contacts and action.kind=="sweep" then
-                                    contacts=max(0,contacts-1)
-                                    if ctx.special_contact_duration then expiry=end_t+ctx.special_contact_duration end
+                                local expired_at_contact23=expiry and end_t>=expiry
+                                if not slot24 and powered and contacts and action.kind=="sweep" then
+                                    if not expired_at_contact23 then
+                                        contacts=max(0,contacts-1)
+                                        if ctx.special_contact_duration then expiry=end_t+ctx.special_contact_duration end
+                                    else
+                                        -- Captured power can survive expiry, but no
+                                        -- fictitious live slot debit or refresh.
+                                        contacts=0
+                                    end
                                 end
                                 local retains_power,wave_armed,wave_dispatch,hammer_contact
+                                if slot24 and api.contact_slot_hit24 then
+                                    local actual_contact=actual_contact25
+                                    slot24=api.contact_slot_hit24(slot24,action,powered,projection_ctx,pred,
+                                        sweep_start23,actual_contact,impact_scale)
+                                end
                                 if hammer then
                                     if powered and action.kind=="sweep" then
                                         hammer_contact=api.project_hammer146(hammer,action,pred.target_damage or {pred.expected},
@@ -1141,7 +1465,17 @@ function Engine.choose(actions, root, ctx, api)
                                 else
                                     retains_power=not pred.features.special_variant
                                 end
+                                if slot24 then
+                                    contacts=slot24.remaining;expiry=slot24.expiry
+                                    retains_power=api.contact_slot_power24(slot24)
+                                    if slot24.class=='impact_cooldown' then
+                                        projected_balance=slot24.balance;projected_recovery=slot24.recovery
+                                    end
+                                end
                                 local next_state={node=edge.action_name,elapsed=end_t,
+                                    contact_slot24=slot24,
+                                    sweep_start23=sweep_start23,windup_request23=windup_request23,
+                                    captured_powered23=powered==true,
                                     special_contacts=contacts,special_expiry=expiry,
                                     special_balance=projected_balance,
                                     special_recovery=projected_recovery,
@@ -1150,7 +1484,8 @@ function Engine.choose(actions, root, ctx, api)
                                     wave_armed=wave_armed,
                                     wave_dispatch=state.wave_dispatch or (wave_dispatch and #state.path+1),
                                     powered=retains_power and (state.powered or cooldown_resource and powered)
-                                        and not ctx.powered_resource_unknown146,
+                                        and not ctx.powered_resource_unknown146
+                                        and not (expired_at_contact23 and not cooldown_resource and not slot24),
                                     spent=(state.spent or 0)+(edge._sms_special_lane and 1 or 0),
                                     control=state.control+number(pred.control,0),
                                     primary_damage=number(state.primary_damage,0),
@@ -1163,6 +1498,10 @@ function Engine.choose(actions, root, ctx, api)
                                     action_scale18=impact_scale,
                                     first_impact_t141=state.first_impact_t141 or end_t,
                                     first_prediction141=state.first_prediction141 or pred}
+                                if slot24 then next_state.powered=api.contact_slot_power24(slot24) end
+                                if ctx.ordered_native27 and action.kind~='sweep' and api.route_input28 then
+                                    api.route_input28(next_state,ctx,edge)
+                                end
                                 if shivs and #state.path==1 then
                                     next_state.second_impact146=end_t
                                     next_state.second_prediction146=pred
@@ -1218,17 +1557,53 @@ function Engine.choose(actions, root, ctx, api)
                                 end
                                 for j=1,#state.path do next_state.path[j]=state.path[j] end
                                 next_state.path[#next_state.path+1]=edge
+                                local sticky=pred.sticky_contact22
+                                local timeline=Engine.contact_timeline23(action,pred,end_t,impact_scale,health,horizon,next_state,sweep_start23)
+                                local continuing23
+                                local scoring_end22=end_t
+                                if sticky and timeline then
+                                    local end_native=timeline.native_end
+                                    local release=timeline.release
+                                    -- A lockless source stays at its initial contact for
+                                    -- expansion. Its terminal sibling gets the full
+                                    -- uninterrupted forecast; a later chain only receives
+                                    -- events strictly preceding that native input boundary.
+                                    if timeline.pending and end_t<end_native then
+                                        continuing23=caps_copy(next_state)
+                                        continuing23.sticky_pending23=timeline.pending
+                                        continuing23.sticky_action_start22=timeline.start
+                                        continuing23.sticky_action_end22=end_native
+                                        continuing23.sticky_lock_until22=end_t
+                                    end
+                                    next_state=timeline.score_state
+                                    next_state.sticky_lock_until22=release
+                                    next_state.sticky_terminal22=not timeline.locked or release>=end_native
+                                    if not next_state.sticky_terminal22 then
+                                        next_state.sticky_action_start22=timeline.start
+                                        next_state.sticky_action_end22=end_native
+                                    end
+                                    scoring_end22=math.max(end_t,release)
+                                    next_state.elapsed=scoring_end22
+                                elseif sticky then
+                                    -- Missing native duration cannot authorize a follow-up.
+                                    next_state.sticky_terminal22=true
+                                    next_state.sticky_timing_unknown23=true
+                                end
                                 next_state.primary_damage=number(next_state.damage[1],0)
                                 if not next_state.first_lethal_t and number(health[1],math.huge)<math.huge
                                     and next_state.primary_damage>=health[1]
                                     and (not next_state.outcome_path65 or next_state.outcome_path65.complete) then
-                                    next_state.first_lethal_t=end_t
+                                    next_state.first_lethal_t=next_state.kill_times_next10[1] or end_t
                                     next_state.first_lethal_step=#next_state.path
                                 end
                                 local raw=sum_capped(next_state.damage,health)
                                 local recovery=type(api.recovery)=="function" and
                                     number(api.recovery(action,edge,ctx,hammer_contact),0.12) or 0.12
-                                local duration=max(0.15,end_t+max(0,recovery))
+                                -- Terminal recovery uses the selected action's actual
+                                -- end_t envelope. Do not add a generic recovery a
+                                -- second time after the native sticky extension.
+                                local duration=max(0.15,scoring_end22+max(0,recovery))
+                                if timeline and not hammer_contact then duration=max(.15,timeline.native_end) end
                                 local dps=raw/duration
                                 local control_score=min(1.5,next_state.control*0.15)/duration
                                 next_state.projected_duration=duration
@@ -1317,7 +1692,17 @@ function Engine.choose(actions, root, ctx, api)
                                     end
                                 end
                                 considered19[#considered19+1]=next_state
-                                pool[#pool+1]=next_state
+                                if continuing23 then
+                                    -- Share scalar ranking only, not terminal damage or
+                                    -- lethal state. The continuing branch is expanded
+                                    -- under the same beam, deadline and native caps.
+                                    continuing23.score=next_state.score
+                                    continuing23.projected_duration=next_state.projected_duration
+                                    continuing23.first_hit_preflight146=next_state.first_hit_preflight146
+                                    pool[#pool+1]=continuing23
+                                else
+                                    pool[#pool+1]=next_state
+                                end
                                 if not best or next_state.score>best.score then best=next_state end
                             end
                         end

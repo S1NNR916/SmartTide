@@ -959,13 +959,13 @@ return {
 								setting_id = "automatic_curio_consecrate_transcendent",
 								tooltip = "automatic_curio_consecrate_transcendent_tooltip",
 								type = "checkbox",
-								default_value = false,
+								default_value = true,
 							},
                             {
                                 setting_id = "automatic_curio_complete_final_t4",
                                 tooltip = "automatic_curio_complete_final_t4_tooltip",
                                 type = "checkbox",
-                                default_value = true,
+                                default_value = false,
                             },
 							{
 								setting_id = "automatic_curio_favorite_purchased_curios",
@@ -985,8 +985,8 @@ return {
 										sub_widgets = {
 											{ setting_id = "bi_material_priority46", type = "dropdown", default_value = "diamantine_first", options = {{text="bi_diamantine_first46",value="diamantine_first"},{text="bi_plasteel_first46",value="plasteel_first"}}, tooltip="bi_material_priority46_tooltip" },
                                             { setting_id = "automatic_curio_godroll_cleanup_weaker_copies", tooltip = "automatic_curio_godroll_cleanup_weaker_copies_tooltip", type = "checkbox", default_value = true },
-                                            { setting_id = "automatic_non_godroll_migration32", tooltip = "automatic_non_godroll_migration32_tooltip", type = "checkbox", default_value = false },
-                                            { setting_id = "automatic_curio_allow_manual_preset_migration31", tooltip = "automatic_curio_allow_manual_preset_migration31_tooltip", type = "checkbox", default_value = false },
+                                            { setting_id = "automatic_non_godroll_migration32", tooltip = "automatic_non_godroll_migration32_tooltip", type = "checkbox", default_value = true },
+                                            { setting_id = "automatic_curio_allow_manual_preset_migration31", tooltip = "automatic_curio_allow_manual_preset_migration31_tooltip", type = "checkbox", default_value = true },
 											{ setting_id = "automatic_curio_godroll_auto_equip_better_non_godroll", tooltip = "automatic_curio_godroll_auto_equip_better_non_godroll_tooltip", type = "checkbox", default_value = true },
 											{ setting_id = "automatic_curio_godroll_auto_empower", tooltip = "automatic_curio_godroll_auto_empower_tooltip", type = "checkbox", default_value = true },
                                             { setting_id = "h40_auto_craft117_enabled", tooltip = "h40_auto_craft117_enabled_tooltip", type = "checkbox", default_value = true },

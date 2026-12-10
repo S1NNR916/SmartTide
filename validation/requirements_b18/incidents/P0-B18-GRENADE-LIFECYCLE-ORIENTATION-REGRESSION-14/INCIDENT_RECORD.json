@@ -1,0 +1,542 @@
+{
+  "group": "P0-B18-GRENADE-LIFECYCLE-ORIENTATION-REGRESSION-14",
+  "status": "PARTIAL_SOURCE_CORRECTED_AWAITING_EXTERNAL_RUNTIME_CONFIRMATION",
+  "record": "validation/requirements_b18/incidents/P0-B18-GRENADE-LIFECYCLE-ORIENTATION-REGRESSION-14/INCIDENT_RECORD.json",
+  "source_contracts": "validation/migration_114/OFFLINE47_SOURCE_CONTRACTS.json",
+  "report": "validation/migration_114/OFFLINE47_HOTFIX14_SOURCE_EVIDENCE.md",
+  "acceptance": "validation/requirements_b18/incidents/P0-B18-GRENADE-LIFECYCLE-ORIENTATION-REGRESSION-14/HOTFIX14_ACCEPTANCE_CASES.json",
+  "functional_lua_files": 14,
+  "scoped_source_corrections": 4,
+  "new_cases": 30,
+  "remaining": "Holy owned sticky cleanse actual host permanent-damage delta now observed separately from predicted effects; alternate-slot cancellation/return, full recipient attribution including Condemning causal damage and full route compatibility remain incomplete. Other standard, handleless, mine, Assail, missile and pocketable routes remain partial or pending. Persistent fire and other parent contracts unchanged. No new runtime log.",
+  "executable_acceptance": "NOT_ATTEMPTED",
+  "runtime_confirmation": "PENDING",
+  "runtime_evidence": "validation/migration_114/OFFLINE47_RUNTIME_EVIDENCE.json",
+  "route_review": "validation/migration_114/OFFLINE47_GRENADE_ROUTE_REVIEW.json",
+  "changes": [
+    {
+      "path": "install/mods/SmartAbilities/scripts/mods/SmartAbilities/SmartAbilitiesActionCoordinator.lua",
+      "before_sha256": "3606db999c3bd62eb8127067eac429b6eef8da38388b1ccc40e40dc75f87db41",
+      "before_bytes": 334725,
+      "after_sha256": "04252ffb4dafb56b2e5b3e54567569fb0a95b3bbd0f0af693091ac34a8688d1f",
+      "after_bytes": 339578,
+      "change": "modified",
+      "category": "production",
+      "description": "Physical raw look sampling without filtered automation callbacks; bounded reason-specific input/preemption diagnostics; qualified shared throwable anchor re-evaluation; preserve unknown release legality; finite and same-context camera restoration with cancellation/ownership guards."
+    },
+    {
+      "path": "install/mods/SmartAbilities/scripts/mods/SmartAbilities/SmartAbilitiesAoE.lua",
+      "before_sha256": "c27051749b783bbef03020cf93aed2af1c55a57c3af0e0c58e1a7b7f6ea171a1",
+      "before_bytes": 5063,
+      "after_sha256": "536afe1a7d106658e65abc53135d598898ce6d09c63d470c4bbaedf6b4f0f4bc",
+      "after_bytes": 5079,
+      "change": "modified",
+      "category": "production",
+      "description": "Include Holy Grenade in existing qualified alternative-anchor path; no area-only parent closure."
+    },
+    {
+      "path": "install/mods/SmartAbilities/scripts/mods/SmartAbilities/SmartAbilitiesGrenadeTurn14621.lua",
+      "before_sha256": "496ebd5e7bebab5391c46b4c45697b17ea1bedf5116c9f696df9fea490874ab4",
+      "before_bytes": 2631,
+      "after_sha256": "e1ffb489e0233ffa7682127f41b459192d2e0f62faefaae52e3dbffa759ad6a6",
+      "after_bytes": 2696,
+      "change": "modified",
+      "category": "production",
+      "description": "Use signed pitch delta for native wrapped orientation; return wrapped pitch with native limits, no global slowdown."
+    },
+    {
+      "path": "install/mods/SmartAbilities/scripts/mods/SmartAbilities/SmartAbilitiesPenanceView.lua",
+      "before_sha256": "af93ed2ab67ff63c92e3c687a513ff7d64b534ed6fd7269689e54a79d41af64c",
+      "before_bytes": 4595,
+      "after_sha256": "532fd3bbabc3bd4fd2da84b061754b6ce80f11bb3ed8936b5ba5e9577c0e1434",
+      "after_bytes": 4500,
+      "change": "modified",
+      "category": "production",
+      "description": "Periodic pitch comparison and finite guarded look sampling."
+    },
+    {
+      "path": "install/mods/SmartAbilities/scripts/mods/SmartAbilities/SmartAbilitiesPolicy.lua",
+      "before_sha256": "35b004c4e8d33029d00e9fad2d8b1a5564fbebfc35d976d42953aa45fc73b630",
+      "before_bytes": 164157,
+      "after_sha256": "902d882709f4b36b1cfdeff8d9e171fd8be66d5c620688f7a218b56a4f8f71a2",
+      "after_bytes": 164181,
+      "change": "modified",
+      "category": "production",
+      "description": "Require positive native release legality, preserve hold while readiness unknown, distinguish defensive window and native geometry veto."
+    },
+    {
+      "path": "install/mods/SmartAiming/scripts/mods/SmartAiming/SmartAimingDestructibles.lua",
+      "before_sha256": "5db4a8f54882f2d95e49f706e4da72181460bf441e7facbec6b1dbb85b7a3cdd",
+      "before_bytes": 20745,
+      "after_sha256": "2901de633f131f9dcceb320350cdbe26f3e296f0064a2ac7c38c060915282fd2",
+      "after_bytes": 25587,
+      "change": "modified",
+      "category": "production",
+      "description": "Use current native HazardProp registry, native idle/content/explosion identities, bounded candidate lookup, exact gameplay priority types, native center/radius and conservative self/ally exposure. Nearby but outside modeled explosive effect is not blanket veto; direct exposure held. Fire uses conservative buffer."
+    },
+    {
+      "path": "install/mods/SmartAiming/scripts/mods/SmartAiming/SmartAimingRuntimeAndLifecycle.lua",
+      "before_sha256": "82901a98bee448b2b45902fe487ff6bea8ad7d025f8cd4cd78f6dc0c57085513",
+      "before_bytes": 120195,
+      "after_sha256": "deecac6ab084e97eb0c5e5baee47e52dd6c10f991ea6dea3aa2f71a555e737f2",
+      "after_bytes": 120371,
+      "change": "modified",
+      "category": "production",
+      "description": "Check existing ability camera ownership before rear/close camera operations and suspend aim."
+    },
+    {
+      "path": "install/mods/SmartAiming/scripts/mods/SmartAiming/SmartAimingTrackingAndFire.lua",
+      "before_sha256": "e07e7ecd559606e24621d8a5301fba6f09e8e3ee55b5f651299a4e553879891a",
+      "before_bytes": 42865,
+      "after_sha256": "0143e6fd8b07350dfe0d285131349b6074173f068455bb0c8079d172beead76f",
+      "after_bytes": 44240,
+      "change": "modified",
+      "category": "production",
+      "description": "Reject non-finite inputs, vectors, angles, bounds and output; bounded anomaly diagnostic, preserve native pitch wrapping and response."
+    },
+    {
+      "path": "install/mods/SmartAiming/scripts/mods/SmartAiming/SmartAimingTriggerAndLedger.lua",
+      "before_sha256": "9ac87dae660ae1583ec3cf56eca2eb392f2c9dd1a2f52185a4138ac807e3b07d",
+      "before_bytes": 85763,
+      "after_sha256": "10f62504e3b626235ef1239217d8da389f215bca022c89002ded562b03991325",
+      "after_bytes": 86156,
+      "change": "modified",
+      "category": "production",
+      "description": "Retire existing automatic fire tickets during exact Core throwable lease; observe existing shot, do not synthesize unrelated release or alter physical input."
+    },
+    {
+      "path": "install/mods/SmartAiming/scripts/mods/SmartAiming/SmartAimingWeaponAndVisibility.lua",
+      "before_sha256": "e36fef6006590e6da069dc67668ccc8787d6a823ecf9b650efb296fa09637309",
+      "before_bytes": 81338,
+      "after_sha256": "12f90c4095f030689fd25da2e3d00ba10b9e24224c5a48aa24acd5e7b1a12592",
+      "after_bytes": 81507,
+      "change": "modified",
+      "category": "production",
+      "description": "Resolve actual Core ability ownership rather than settings mod; yield camera to active owner."
+    },
+    {
+      "path": "install/mods/SmartAiming/scripts/mods/SmartAiming/SmartAiming_data.lua",
+      "before_sha256": "d49cfe25586f1606f373cdceed50191545bb28d5dea445d7c7c87fd9664c400a",
+      "before_bytes": 16024,
+      "after_sha256": "929725b59f10d840b8325272b5602098592bb1cd638af6dfd1fc86b6e53bb417",
+      "after_bytes": 16023,
+      "change": "modified",
+      "category": "production",
+      "description": "Enable barrel feature for new defaults."
+    },
+    {
+      "path": "install/mods/SmartAiming/scripts/mods/SmartAiming/SmartAiming_localization.lua",
+      "before_sha256": "57b19c03437f042ca46a4f98c1230ff62097e524e9734a4b75af011c39c4ad61",
+      "before_bytes": 33341,
+      "after_sha256": "0bcdc2d55744a008dc76b11c3d21de6a15ac34889266f5813248f2e391bfd73c",
+      "after_bytes": 33373,
+      "change": "modified",
+      "category": "production",
+      "description": "Update English and Polish descriptions of the barrel feature."
+    },
+    {
+      "path": "install/mods/SmartAiming/scripts/mods/SmartAiming/SmartDestructiblePolicy.lua",
+      "before_sha256": "bcf2ebcba96757e92407365d46487c6edb27e11ce6802d4298635fb3bda898bb",
+      "before_bytes": 5847,
+      "after_sha256": "74888e870fc1846b9dbfbce5bff448ea92a7d8287f0dd42376aad978e001670c",
+      "after_bytes": 5846,
+      "change": "modified",
+      "category": "production",
+      "description": "Enable default barrel setting without altering persisted explicit choice."
+    },
+    {
+      "path": "install/mods/SmartCombatCore/scripts/mods/SmartCombatCore/SmartCombatMeleeContractsNext6.lua",
+      "before_sha256": "67d6b08b419c2709c53dc40493bc02319f8ca6270cdd8ad24708675ebd0a6ec1",
+      "before_bytes": 20045,
+      "after_sha256": "7679868b875460117859a6cad88e4e6d34cda9d6021bf34d05402ceb5e32536e",
+      "after_bytes": 20282,
+      "change": "modified",
+      "category": "production",
+      "description": "Avoid internal synthetic sprint-exit intent during active throwable; preserve physical override."
+    }
+  ],
+  "offline48_followup": {
+    "checkpoint": "OFFLINE-48",
+    "group": "P0-B18-GRENADE-LIFECYCLE-ORIENTATION-REGRESSION-14",
+    "status": "PARTIAL_SOURCE_CORRECTED_AWAITING_EXTERNAL_RUNTIME_CONFIRMATION",
+    "record": "validation/requirements_b18/incidents/P0-B18-GRENADE-LIFECYCLE-ORIENTATION-REGRESSION-14/INCIDENT_RECORD.json",
+    "source_contracts": "validation/migration_114/OFFLINE48_SOURCE_CONTRACTS.json",
+    "report": "validation/migration_114/OFFLINE48_HOTFIX14_SOURCE_EVIDENCE.md",
+    "route_review": "validation/migration_114/OFFLINE48_GRENADE_ROUTE_REVIEW.json",
+    "acceptance": "validation/requirements_b18/incidents/P0-B18-GRENADE-LIFECYCLE-ORIENTATION-REGRESSION-14/HOTFIX14_OFFLINE48_ACCEPTANCE_CASES.json",
+    "functional_lua_files": 6,
+    "new_cases": 18,
+    "remaining": "HOTFIX14 remains partial: no full throwable route certification, Holy Grenade area-only/alternate-slot/effect closure, other throwable/pocketable routes, general ally damage estimation and persistent fire exposure/escape are unresolved. New direct-exposure admission is narrowly bounded to native invulnerability or qualified per-hit cap and predicted connected game platform; not observed outcomes. DEV27, Novitiate parents, other runtime compatibility issues and exact current native build remain pending. No new runtime log.",
+    "executable_acceptance": "NOT_ATTEMPTED",
+    "runtime_confirmation": "PENDING",
+    "changes": [
+      {
+        "path": "install/mods/SmartAbilities/scripts/mods/SmartAbilities/SmartAbilitiesActionCoordinator.lua",
+        "before_sha256": "04252ffb4dafb56b2e5b3e54567569fb0a95b3bbd0f0af693091ac34a8688d1f",
+        "before_bytes": 339578,
+        "after_sha256": "23118cf28686e7ea5566284b4d7815cf7b022c725c21d40f68ab71ff4953309d",
+        "after_bytes": 339769,
+        "change": "modified",
+        "category": "production",
+        "description": "Exact throwable equipped slot/template identity; quick flash native action descriptor and actual activation input identity."
+      },
+      {
+        "path": "install/mods/SmartAbilities/scripts/mods/SmartAbilities/SmartAbilitiesInputRuntime.lua",
+        "before_sha256": "4bde0936d7c0d71ac7056ebf8d77b9a2ace13259191223a06be79ff7d6a1fcb7",
+        "before_bytes": 29311,
+        "after_sha256": "87a307a20e715b9e9d5189132f0b05e7e40df13cac2219c91911c78b3082d479",
+        "after_bytes": 29904,
+        "change": "modified",
+        "category": "production",
+        "description": "Revalidate equipped ability, slot, inventory, pool and native admission at aim/release commit."
+      },
+      {
+        "path": "install/mods/SmartAbilities/scripts/mods/SmartAbilities/SmartAbilitiesNativeSettlement19.lua",
+        "before_sha256": "4a09da4a22e0a31b4c42b2a9afffd5c46307efdc53842cfbd95632278ddd833b",
+        "before_bytes": 244154,
+        "after_sha256": "a2f8e70ffe08c4339abaaa5c3a535a37da2883afdf8cbef36e79a52428a996bc",
+        "after_bytes": 245228,
+        "change": "modified",
+        "category": "production",
+        "description": "Qualified quick native action origin/type, throwable owner pool, terminal and exact previous-slot return receipts; no fabricated completion."
+      },
+      {
+        "path": "install/mods/SmartAbilities/scripts/mods/SmartAbilities/SmartAbilitiesPolicy.lua",
+        "before_sha256": "902d882709f4b36b1cfdeff8d9e171fd8be66d5c620688f7a218b56a4f8f71a2",
+        "before_bytes": 164181,
+        "after_sha256": "842957912603d93c432e6d664a4863ba9e16012bb1562df664583f4ff8cbd8ba",
+        "after_bytes": 165120,
+        "change": "modified",
+        "category": "production",
+        "description": "Bound readiness/settlement waiting, no speculative weapon restore after release, and retain native lifecycle while awaiting observed return."
+      },
+      {
+        "path": "install/mods/SmartAiming/scripts/mods/SmartAiming/SmartAimingDestructibles.lua",
+        "before_sha256": "2901de633f131f9dcceb320350cdbe26f3e296f0064a2ac7c38c060915282fd2",
+        "before_bytes": 25587,
+        "after_sha256": "84b26c3814c313b456e39a26b8bdf20db47a7ec3c1006b189e15f778b11229fe",
+        "after_bytes": 32775,
+        "change": "modified",
+        "category": "production",
+        "description": "Native static cover, narrow predicted limited explosive exposure for known protected health and eligible game movement on a qualified platform; fire remains conservative."
+      },
+      {
+        "path": "install/mods/SmartAiming/scripts/mods/SmartAiming/SmartAiming_localization.lua",
+        "before_sha256": "0bcdc2d55744a008dc76b11c3d21de6a15ac34889266f5813248f2e391bfd73c",
+        "before_bytes": 33373,
+        "after_sha256": "60f9fed8e735ba3d6548c2c731f94b683b1271f226f86df9c6e96cef46d49fcb",
+        "after_bytes": 33461,
+        "change": "modified",
+        "category": "production",
+        "description": "EN/PL description reflects native cover, limited protected exposure and conservative fire policy."
+      }
+    ]
+  },
+  "offline49_increment": {
+    "checkpoint": "OFFLINE-49",
+    "group": "P0-B18-GRENADE-LIFECYCLE-ORIENTATION-REGRESSION-14",
+    "status": "PARTIAL_SOURCE_CORRECTED_AWAITING_EXTERNAL_RUNTIME_CONFIRMATION",
+    "record": "validation/requirements_b18/incidents/P0-B18-GRENADE-LIFECYCLE-ORIENTATION-REGRESSION-14/INCIDENT_RECORD.json",
+    "source_contracts": "validation/migration_114/OFFLINE49_SOURCE_CONTRACTS.json",
+    "report": "validation/migration_114/OFFLINE49_HOTFIX14_SOURCE_EVIDENCE.md",
+    "route_review": "validation/migration_114/OFFLINE49_GRENADE_ROUTE_REVIEW.json",
+    "acceptance": "validation/requirements_b18/incidents/P0-B18-GRENADE-LIFECYCLE-ORIENTATION-REGRESSION-14/HOTFIX14_OFFLINE49_ACCEPTANCE_CASES.json",
+    "functional_lua_files": 16,
+    "new_cases": 14,
+    "direct_local_lifecycle_source_implemented": 3,
+    "fully_certified_routes": 0,
+    "remaining": "Finish exact Gauntlet conditional explosion value, actual schedule/debit/contact/terminal receipt and ordinary projectile full effect comparison, then remaining DEV27 marks in original dependency order; finish Holy current-view external and remaining area/variant/both-slot routes, Prayer and four pending parents independently. HOTFIX14 remaining standard/mine/handleless and other routes, persistent fire spread/escape and broader limited exposure remain open. No unrelated external blocker prerequisite.",
+    "executable_acceptance": "NOT_ATTEMPTED",
+    "runtime_confirmation": "PENDING",
+    "changes": [
+      {
+        "path": "install/mods/SmartAbilities/scripts/mods/SmartAbilities/SmartAbilitiesActionCoordinator.lua",
+        "before_sha256": "23118cf28686e7ea5566284b4d7815cf7b022c725c21d40f68ab71ff4953309d",
+        "after_sha256": "12f09ef97a7a6af8f3c6a817d80c72cb634c82890affdc254afb4da95061c110",
+        "before_bytes": 339769,
+        "after_bytes": 341630,
+        "change": "modified",
+        "category": "production",
+        "description": "Quick knives/native flash ownership; current-view Holy area-only teammate/fire witness, native first-contact geometry and repeat admission."
+      },
+      {
+        "path": "install/mods/SmartAbilities/scripts/mods/SmartAbilities/SmartAbilitiesNativeSettlement19.lua",
+        "before_sha256": "a2f8e70ffe08c4339abaaa5c3a535a37da2883afdf8cbef36e79a52428a996bc",
+        "after_sha256": "44eb42550a55b4c97365329653b6170edec4607bd57026f82f771ba72e22c3c7",
+        "before_bytes": 245228,
+        "after_bytes": 248083,
+        "change": "modified",
+        "category": "production",
+        "description": "Exact charge callback, qualified free use, local emission, exact host child/dispatch, native retained/handoff terminal without speculative weapon restore."
+      },
+      {
+        "path": "install/mods/SmartAbilities/scripts/mods/SmartAbilities/SmartAbilitiesPolicy.lua",
+        "before_sha256": "842957912603d93c432e6d664a4863ba9e16012bb1562df664583f4ff8cbd8ba",
+        "after_sha256": "1afc4d44241b3492fc03af76b8c93901539385c2668f6924911aaad2894a5b33",
+        "before_bytes": 165120,
+        "after_bytes": 165755,
+        "change": "modified",
+        "category": "production",
+        "description": "Quick unconfirmed no speculative restore; typed Holy area-only opportunity and live recipient identity."
+      },
+      {
+        "path": "install/mods/SmartAiming/scripts/mods/SmartAiming/SmartAimingConfigurationAndContext.lua",
+        "before_sha256": "602da547e2f27be3aeb1fd4c599aa444aecbefec49a2284de7e46f696c3547ae",
+        "after_sha256": "02453aeec984a2bc04b31536e500eddc82e09196405834ee29ea89a62a3ffb9d",
+        "before_bytes": 59250,
+        "after_bytes": 59681,
+        "change": "modified",
+        "category": "production",
+        "description": "Exact current Gauntlet ADS projectile context witness separate from shell comparison."
+      },
+      {
+        "path": "install/mods/SmartAiming/scripts/mods/SmartAiming/SmartAimingDestructibles.lua",
+        "before_sha256": "84b26c3814c313b456e39a26b8bdf20db47a7ec3c1006b189e15f778b11229fe",
+        "after_sha256": "23e70d74ba88335c5e9181d71b8948d206645bd554cf32f2d7f3d616fc42a5a3",
+        "before_bytes": 32775,
+        "after_bytes": 35644,
+        "change": "modified",
+        "category": "production",
+        "description": "Read-only native damage estimate for ordinary low exposure, neutral and current visible stats, qualified floor/health reserve; no mutating damage-taken calculation or fire certainty."
+      },
+      {
+        "path": "install/mods/SmartAiming/scripts/mods/SmartAiming/SmartAimingMeleeTrigger.lua",
+        "before_sha256": "a9ad98320f65e1d4d8d74cc40cc7c866275bea4ceba7cb1004a9c99a8c164802",
+        "after_sha256": "936524943fb368b826b83b854d0841ccbe1f9618a347ee986e62c510b47698e0",
+        "before_bytes": 17264,
+        "after_bytes": 17551,
+        "change": "modified",
+        "category": "production",
+        "description": "Exact Gauntlet inherited melee-explosive sweep geometry; no other secondary-melee broadening."
+      },
+      {
+        "path": "install/mods/SmartAiming/scripts/mods/SmartAiming/SmartAimingNativeInput.lua",
+        "before_sha256": "c6313341643acd817dcf4b0a47c7546bea9435d7492d8ca00d15591210842260",
+        "after_sha256": "9669cd143240f45ff1db609d3293e2c191fffdebebf1074f5a5adf48c31c15b2",
+        "before_bytes": 60138,
+        "after_bytes": 62331,
+        "change": "modified",
+        "category": "production",
+        "description": "Exact Gauntlet Extra press/hold/release descriptor and forced native transition metadata."
+      },
+      {
+        "path": "install/mods/SmartAiming/scripts/mods/SmartAiming/SmartAimingRuntimeAndLifecycle.lua",
+        "before_sha256": "deecac6ab084e97eb0c5e5baee47e52dd6c10f991ea6dea3aa2f71a555e737f2",
+        "after_sha256": "9963365036a8e562c604cf99dd650518fc52b87eb8ebf11d5188772f287d742a",
+        "before_bytes": 120371,
+        "after_bytes": 120425,
+        "change": "modified",
+        "category": "production",
+        "description": "Publish typed contact normal witness through existing hint."
+      },
+      {
+        "path": "install/mods/SmartAiming/scripts/mods/SmartAiming/SmartAimingTargetEvaluation.lua",
+        "before_sha256": "db43c7736087b4e83e1fc84d617fe10c1264ded51e8be3af56402089a1aae56b",
+        "after_sha256": "4093b617eee54aee2cbb47f82214a3a0fa69ff4e30373abdb156ea60686bfb5c",
+        "before_bytes": 117988,
+        "after_bytes": 118428,
+        "change": "modified",
+        "category": "production",
+        "description": "Same-target scalar normal estimate with exact action, context, armor and timestamp."
+      },
+      {
+        "path": "install/mods/SmartAiming/scripts/mods/SmartAiming/SmartAiming_localization.lua",
+        "before_sha256": "60f9fed8e735ba3d6548c2c731f94b683b1271f226f86df9c6e96cef46d49fcb",
+        "after_sha256": "db980fbdfc5007d8485e6ac0971a36477773f913229199f936e4b14f9cc73715",
+        "before_bytes": 33461,
+        "after_bytes": 33464,
+        "change": "modified",
+        "category": "production",
+        "description": "EN/PL limited predicted exposure description, conservative fire retained."
+      },
+      {
+        "path": "install/mods/SmartCombatCore/scripts/mods/SmartCombatCore/SmartCombatAbilityCompatibility.lua",
+        "before_sha256": "a297ad833c4c96a4b14829df9d7ff64b53a5001bf78bcfdc9de85c0e2eb59dc2",
+        "after_sha256": "fea06e6ca3a7364fec076e4af3a38ee8e678c14e37bf6e291dc53413028bacfc",
+        "before_bytes": 21216,
+        "after_bytes": 24426,
+        "change": "modified",
+        "category": "production",
+        "description": "Exact native quick branch, equipped type/slot/reference, start or chain, projectile/action identity."
+      },
+      {
+        "path": "install/mods/SmartCombatCore/scripts/mods/SmartCombatCore/SmartCombatInputAndLifecycle_02.lua",
+        "before_sha256": "99f1a1cca6d9c118dbd72891102bbed28f88b3d3ad39a9f72d6874b978ec6441",
+        "after_sha256": "b297b61628356a376a76ade1087be693d426268a0090466e60fa678c27d55119",
+        "before_bytes": 109594,
+        "after_bytes": 111753,
+        "change": "modified",
+        "category": "production",
+        "description": "Existing input owner executes Extra press/hold/release, rechecks comparison and ownership; separate start/cancel counters, no fabricated damage."
+      },
+      {
+        "path": "install/mods/SmartCombatCore/scripts/mods/SmartCombatCore/SmartCombatInputArbitration.lua",
+        "before_sha256": "8dc840ffd1237c20431fcb713b5ae029621ef7c73287491bfefdd90be98a57bd",
+        "after_sha256": "8bce102d4dfd585b75b4a1a873bbb5e2ff58163b946b84733866a4be6d05cdc9",
+        "before_bytes": 50675,
+        "after_bytes": 50772,
+        "change": "modified",
+        "category": "production",
+        "description": "Consume contact opportunity only through existing Defense/Core decision path."
+      },
+      {
+        "path": "install/mods/SmartDefense/scripts/mods/SmartDefense/SmartDefenseCombatDecisions.lua",
+        "before_sha256": "57e32676ba79c87541b6516f427cd0a17c543f1b136d6c81c1e988cb269bc918",
+        "after_sha256": "67204e3c7e3ee41d9563c9b2b4a80737f02d4ff0915c6344f98471615497e843",
+        "before_bytes": 260729,
+        "after_bytes": 268284,
+        "change": "modified",
+        "category": "production",
+        "description": "Optional same-target ordinary/direct-contact comparator, separate offensive request scope, native readiness, geometry and timing with defense priority."
+      },
+      {
+        "path": "install/mods/SmartMelee/scripts/mods/SmartMelee/SmartMeleeReach.lua",
+        "before_sha256": "f849bf139653cc15b9ef8392d10560e2ef433b335ecbd05c346a2a0b0b557662",
+        "after_sha256": "e3f1e964062bd6532ba0da60358cc9f659b81e05a62db4f6a3e8df3cd52e126a",
+        "before_bytes": 10374,
+        "after_bytes": 10618,
+        "change": "modified",
+        "category": "production",
+        "description": "Exact Gauntlet native inherited sweep reach only."
+      },
+      {
+        "path": "install/mods/SmartMelee/scripts/mods/SmartMelee/SmartMeleeSpecialSemantics.lua",
+        "before_sha256": "3e59fe8731a02e3675de575ddeba98bbd54c8ccf61abc2bc72bfe91422058e39",
+        "after_sha256": "bcff83aee99db669bf164f8217bca6c7b56b8b9f26fbb39e013ef01e2fd42428",
+        "before_bytes": 83868,
+        "after_bytes": 84166,
+        "change": "modified",
+        "category": "production",
+        "description": "Exact Gauntlet direct contact damage estimate/armor via existing native sweep calculation; conditional blast unpriced."
+      }
+    ]
+  },
+  "offline50_increment": {
+    "checkpoint": "OFFLINE-50",
+    "group": "P0-B18-GRENADE-LIFECYCLE-ORIENTATION-REGRESSION-14",
+    "status": "PARTIAL_SOURCE_CORRECTED_AWAITING_EXTERNAL_RUNTIME_CONFIRMATION",
+    "record": "validation/requirements_b18/incidents/P0-B18-GRENADE-LIFECYCLE-ORIENTATION-REGRESSION-14/INCIDENT_RECORD.json",
+    "source_contracts": "validation/migration_114/OFFLINE50_SOURCE_CONTRACTS.json",
+    "report": "validation/migration_114/OFFLINE50_HOTFIX14_SOURCE_EVIDENCE.md",
+    "route_review": "validation/migration_114/OFFLINE50_GRENADE_ROUTE_REVIEW.json",
+    "acceptance": "validation/requirements_b18/incidents/P0-B18-GRENADE-LIFECYCLE-ORIENTATION-REGRESSION-14/HOTFIX14_OFFLINE50_ACCEPTANCE_CASES.json",
+    "functional_lua_files": 5,
+    "new_cases": 13,
+    "total_hotfix14_cases": 75,
+    "direct_local_lifecycle_source_implemented": 3,
+    "fully_certified_routes": 0,
+    "remaining": "Complete Gauntlet ordinary-versus-contact comparison including native conditional explosion value, timing, stagger and exact payment; extend DEV27 to remaining original ordered marks. Ordinal 19 owned-action observation source implemented, not externally accepted. Holy full alternate aim, both-slot return/cancellation, explosion variant and actual recipient outcomes; remaining standard/handleless/mine, missile, Assail and pocketable routes; complete Prayer and individual remaining Dauntless parents independently. Persistent fire spread/escape still open. No unrelated external blocker prerequisite.",
+    "executable_acceptance": "NOT_ATTEMPTED",
+    "runtime_confirmation": "PENDING",
+    "changes": [
+      {
+        "path": "install/mods/SmartAbilities/scripts/mods/SmartAbilities/SmartAbilitiesNativeSettlement19.lua",
+        "before_sha256": "44eb42550a55b4c97365329653b6170edec4607bd57026f82f771ba72e22c3c7",
+        "after_sha256": "373ab5ed3d731add5a59102b61ac1e8e3f77381ee8de8ddbbb276f380e80a334",
+        "before_bytes": 248083,
+        "after_bytes": 255701,
+        "change": "modified",
+        "category": "production",
+        "description": "Exact conventional native thrown charge payment; require Holy three-value resource callback; exact scoped host projectile child versus client dispatch; separate Holy fog identity, actual recipient buff instances and terminal, no outcome assumption."
+      },
+      {
+        "path": "install/mods/SmartAiming/scripts/mods/SmartAiming/SmartAimingDestructibles.lua",
+        "before_sha256": "23e70d74ba88335c5e9181d71b8948d206645bd554cf32f2d7f3d616fc42a5a3",
+        "after_sha256": "bb74742c6bd6032d3e93af011d68b0a4135368add77511b6c3dc7eddf6336bbb",
+        "before_bytes": 35644,
+        "after_bytes": 36390,
+        "change": "modified",
+        "category": "production",
+        "description": "Replace multiple-recipient count veto with summed conservative per-recipient fractional health budget, retaining all prior individual and persistent fire safeguards."
+      },
+      {
+        "path": "install/mods/SmartCombatCore/scripts/mods/SmartCombatCore/SmartCombatInputAndLifecycle_02.lua",
+        "before_sha256": "b297b61628356a376a76ade1087be693d426268a0090466e60fa678c27d55119",
+        "after_sha256": "90e1b28f762f9c82d38328d765af51e2ccc6062422b7f5e8e1196cc6fe987d6b",
+        "before_bytes": 111753,
+        "after_bytes": 122293,
+        "change": "modified",
+        "category": "production",
+        "description": "Exact owned Gauntlet native action, contact callbacks, schedule/reschedule, actual effect dispatch, clip debit, terminal and stale retirement observation; no new input writer or damage assertion."
+      },
+      {
+        "path": "install/mods/SmartCombatCore/scripts/mods/SmartCombatCore/SmartCombatInputAndLifecycle_03.lua",
+        "before_sha256": "0cc5d64fb18f43b89dfe79491c1e5f3f0267bf0dc3d0debeef06bf7c23d87a89",
+        "after_sha256": "9d9144576332e88c92d6b8aafd617762a10b2daf9d44bb001e4576206d79d437",
+        "before_bytes": 26390,
+        "after_bytes": 26462,
+        "change": "modified",
+        "category": "production",
+        "description": "Retire Gauntlet observer through existing lifecycle resets."
+      },
+      {
+        "path": "install/mods/SmartDefense/scripts/mods/SmartDefense/SmartDefenseCombatDecisions.lua",
+        "before_sha256": "67204e3c7e3ee41d9563c9b2b4a80737f02d4ff0915c6344f98471615497e843",
+        "after_sha256": "c387d2dd6b1dc727e7e26f8017c75067a6b6e4561e2882e641b706088e288250",
+        "before_bytes": 268284,
+        "after_bytes": 268660,
+        "change": "modified",
+        "category": "production",
+        "description": "Bounded mission summary of qualified Gauntlet receipts, independent of predicted damage."
+      }
+    ]
+  },
+  "offline52_increment": {
+    "checkpoint": "OFFLINE-52",
+    "status": "PARTIAL_SOURCE_CORRECTED",
+    "record": "validation/migration_114/OFFLINE52_HOTFIX14_SOURCE_EVIDENCE.md",
+    "source_contracts": "validation/migration_114/OFFLINE52_SOURCE_CONTRACTS.json",
+    "route_review": "validation/migration_114/OFFLINE52_GRENADE_ROUTE_REVIEW.json",
+    "acceptance": "validation/requirements_b18/incidents/P0-B18-GRENADE-LIFECYCLE-ORIENTATION-REGRESSION-14/HOTFIX14_OFFLINE52_ACCEPTANCE_CASES.json",
+    "source_changes": 4,
+    "acceptance_cases": 12,
+    "total_hotfix14_cases": 87,
+    "runtime_confirmation": "PENDING",
+    "executable_acceptance": "NOT_ATTEMPTED",
+    "remaining": "Holy G concurrent active F narrow path and area alternate aim implemented; full alternate-slot lifecycle, cancellation and exact return, Condemning per-recipient causal effect/healing outcomes remain incomplete. Other standard, handleless, mine, Assail, missile and pocketable routes remain partial or pending. Persistent fire and other parent contracts unchanged. No new runtime log."
+  },
+  "offline53_increment": {
+    "checkpoint": "OFFLINE-53",
+    "status": "PARTIAL_SOURCE_CORRECTED",
+    "record": "validation/migration_114/OFFLINE53_HOTFIX14_SOURCE_EVIDENCE.md",
+    "source_contracts": "validation/migration_114/OFFLINE53_SOURCE_CONTRACTS.json",
+    "route_review": "validation/migration_114/OFFLINE53_GRENADE_ROUTE_REVIEW.json",
+    "acceptance": "validation/requirements_b18/incidents/P0-B18-GRENADE-LIFECYCLE-ORIENTATION-REGRESSION-14/HOTFIX14_OFFLINE53_ACCEPTANCE_CASES.json",
+    "source_changes": 2,
+    "acceptance_cases": 10,
+    "total_hotfix14_cases": 97,
+    "runtime_confirmation": "PENDING",
+    "executable_acceptance": "NOT_ATTEMPTED",
+    "remaining": "Holy owned sticky cleanse actual host permanent-damage delta now observed separately from predicted effects; alternate-slot cancellation/return, full recipient attribution including Condemning causal damage and full route compatibility remain incomplete. Other standard, handleless, mine, Assail, missile and pocketable routes remain partial or pending. Persistent fire and other parent contracts unchanged. No new runtime log."
+  },
+  "offline55_increment": {
+    "checkpoint": "OFFLINE-55",
+    "status": "PARTIAL_SOURCE_CORRECTED",
+    "record": "validation/migration_114/OFFLINE55_HOTFIX14_SOURCE_EVIDENCE.md",
+    "source_contracts": "validation/migration_114/OFFLINE55_SOURCE_CONTRACTS.json",
+    "route_review": "validation/migration_114/OFFLINE55_GRENADE_ROUTE_REVIEW.json",
+    "source_changes": 1,
+    "scoped_contracts": 3,
+    "acceptance": "validation/requirements_b18/incidents/P0-B18-GRENADE-LIFECYCLE-ORIENTATION-REGRESSION-14/HOTFIX14_OFFLINE55_ACCEPTANCE_CASES.json",
+    "acceptance_cases": 10,
+    "total_hotfix14_cases": 107,
+    "runtime_confirmation": "PENDING",
+    "executable_acceptance": "NOT_ATTEMPTED",
+    "remaining": "HOTFIX14 22 entries/groups: 3 direct local implementations preserved, 15 partial, 4 remaining. Holy Condemning close stat and outcome observation implemented; outer mapping is not supported by an exact native consumer. Holy both-slot cancellation/return and complete variants remain open. No new runtime log or route closure. Prayer exact recipient-owned Empowering queue and observed stagger, plus exact automatic return after native completion or no-cast termination, implemented. Full variant/refresh, remote effect authority and both-slot lifecycle certification remain incomplete. Whip/Banner/Buff Drone/Syringe, shared Faith and persistent-fire integration remain open."
+  },
+  "offline56_increment": {
+    "checkpoint": "OFFLINE-56",
+    "status": "PARTIAL_SOURCE_CORRECTED",
+    "record": "validation/migration_114/OFFLINE56_HOTFIX14_SOURCE_EVIDENCE.md",
+    "source_contracts": "validation/migration_114/OFFLINE56_SOURCE_CONTRACTS.json",
+    "route_review": "validation/migration_114/OFFLINE56_GRENADE_ROUTE_REVIEW.json",
+    "source_changes": 4,
+    "scoped_contracts": 1,
+    "acceptance": "validation/requirements_b18/incidents/P0-B18-GRENADE-LIFECYCLE-ORIENTATION-REGRESSION-14/HOTFIX14_OFFLINE56_ACCEPTANCE_CASES.json",
+    "acceptance_cases": 6,
+    "total_hotfix14_cases": 113,
+    "runtime_confirmation": "PENDING",
+    "executable_acceptance": "NOT_ATTEMPTED",
+    "remaining": "HOTFIX14 unchanged 22 entries/groups: 3 direct local implementations, 15 partial, 4 remaining. Holy both-slot cancellation/return and complete variants remain open; no new grenade route closure. No new runtime log. Prayer exact host-owned new buff and cap refresh observations implemented. Foreign refresh distinguished, local replicated readback separately qualified. Non-host remote recipient instance/owner/outcome is unavailable in native husk interface; authoritative host witness required. Full parent remains incomplete: full both-slot lifecycle and variant outcome coverage, shared Faith and other parents pending. Persistent fire unchanged."
+  }
+}

@@ -128,9 +128,22 @@ return function(shared)
         end
         local per_unit=cache.values[unit]
         if not per_unit then per_unit=setmetatable({},weak_keys146);cache.values[unit]=per_unit end
-        local scalar_action,native_charge31=scalar_owner30(cache,action,powered)
+        local scalar_action,native_charge31
+        if action.kind=='sweep' then
+            -- Exact action identity preserves abort tags/profile/type, sticky
+            -- settings and per-target type tables. Never alias different routes.
+            scalar_action=action
+            if not action.use_charge then native_charge31=1 end
+        else scalar_action,native_charge31=scalar_owner30(cache,action,powered) end
         local bucket=per_unit[scalar_action]
         if not bucket then bucket={};per_unit[scalar_action]=bucket end
+        local phase22=opts.contact_phase22
+        if phase22 then
+            if phase22~='sticky' and phase22~='sticky_last' then return nil end
+            local phase_bucket=bucket[phase22]
+            if not phase_bucket then phase_bucket={};bucket[phase22]=phase_bucket end
+            bucket=phase_bucket
+        end
         -- Hypothetical remaining HP belongs to the plan's score, never to
         -- the native damage query or its cache identity. Keep the observed
         -- target-health witness across successive simulated combo hits.

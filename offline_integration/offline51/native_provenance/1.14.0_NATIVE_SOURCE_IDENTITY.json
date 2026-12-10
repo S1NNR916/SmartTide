@@ -1,0 +1,18 @@
+{
+  "active_path": "native_source/Darktide-Source-Code-1.14.0",
+  "archive_sha256": "e0cfa0c8d7ac355f863cc574e64f6a11f060c4c86e7973d4c608bf93b0b57bdc",
+  "files": 11268,
+  "old_files": 10556,
+  "old_manifest_sha256": "9099a94a27b56a348fbac4c7e70ed88d83edda6f1743e1ea1d630819a5b05855",
+  "historical_baseline": "SmartTide-smartfamily-143-b18-OFFLINE-30.zip",
+  "delta": {
+    "IDENTICAL": 9248,
+    "MODIFIED": 1280,
+    "ADDED": 740,
+    "REMOVED": 28
+  },
+  "manifest_sha256": "84dd59cf11b7a752a4a890b2af02f5e269777841a2348256232dae2617bd088d",
+  "manifest_path": "validation/CURRENT_NATIVE_FILES_SHA256.txt",
+  "reference_only": true,
+  "full_archive_authoritative": true
+}

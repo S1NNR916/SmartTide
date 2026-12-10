@@ -49,45 +49,37 @@ local function native_profile(wp)
                 or 'native-current-shotshell-footprint'}
     end
     local name=tostring(wp.template_name or '')
-    if name:find('^plasmagun_') then
-        if mode.family~='hitscan' then return nil end
-        local scan=impact_of(mode)
-        local damage=scan and scan.damage
-        local penetration=damage and damage.penetration
-        local impact=damage and damage.impact
-        local explosion=impact and impact.explosion_template
-        -- An armor-specific explosion does NOT prove an unconditional splash.
-        -- Use source-declared minimum radius only when the impact really
-        -- exposes an explosion for this exact active action and mode.
-        if type(explosion)=='table' then
-            local radius=tonumber(explosion.min_radius) or tonumber(explosion.radius)
-            if finite(radius) and radius>0 and radius<=12 then
-                return {kind='circle',radius=radius,minimum=2,limit=12,
-                    evidence='native-hitscan-impact-explosion-min-radius'}
+    local p2=name=='ogryn_heavystubber_p2_m2' or name=='ogryn_heavystubber_p2_m3'
+    local plasma=name=='plasmagun_p1_m1' or name=='plasmagun_p1_m2'
+    local phosphor=name=='phosphor_pistol_p1_m1'
+    if p2 or plasma or phosphor then
+        local cfg=wp.native_collision_config28
+        local scan=type(cfg)=='table' and cfg.hit_scan_template
+        local d=type(scan)=='table' and scan.damage
+        local pen=type(d)=='table' and d.penetration
+        local impact=type(d)=='table' and d.impact
+        if mode.family~='hitscan' or wp.native_collision_kind28~='shoot_hit_scan'
+            or impact_of(mode)~=scan or type(impact)~='table' or type(impact.damage_profile)~='table'
+            or not finite(scan.range) or scan.range<=0 then return nil end
+        if p2 and (type(pen)~='table' or pen.depth~=.75 or pen.target_index_increase~=3) then return nil end
+        if plasma and (type(pen)~='table' or not finite(pen.depth) or pen.depth<=0) then return nil end
+        local width
+        if scan.collision_tests~=nil then
+            if type(scan.collision_tests)~='table' then return nil end
+            for _,test in ipairs(scan.collision_tests) do
+                if type(test)=='table' and test.test=='sphere' and test.against=='dynamics'
+                    and finite(test.radius) and test.radius>0 then width=test.radius end
             end
+            if not width then return nil end
         end
-        local depth=penetration and tonumber(penetration.depth)
-        local width=0
-        for _,test in ipairs(scan and scan.collision_tests or {}) do
-            local rad=tonumber(test.radius)
-            if test.against=='dynamics' and finite(rad) then width=max(width,rad) end
-        end
-        if finite(depth) and depth>0 and width>0 then
-            if type(impact)=='table' and type(impact.armor_explosion)=='table' then
-                return {kind='plasma-conditional',reach=finite(scan.range) and scan.range or 100,
-                    width=width,depth=depth,armor_explosions=impact.armor_explosion,
-                    arming_distance=tonumber(damage.explosion_arming_distance),
-                    native_target_index_step=tonumber(penetration.target_index_increase),
-                    minimum=2,limit=12,
-                    evidence='native-armor-conditional-explosion-and-penetration'}
-            end
-            return {kind='line',reach=finite(scan.range) and scan.range or 100,
-                width=width,depth=depth,
-                native_target_index_step=tonumber(penetration.target_index_increase),
-                minimum=2,limit=12,
-                evidence='native-hitscan-penetration-and-dynamic-sphere-collision'}
-        end
-        return nil
+        -- Phosphor effect evaluation belongs to DEV37. Transport its actual
+        -- geometry, but never award guessed splash or a new autonomous shot.
+        return {kind=plasma and 'plasma-conditional' or 'line',native_contacts29=true,
+            effect_deferred29=phosphor,reach=scan.range,width=width,
+            depth=type(pen)=='table' and pen.depth or nil,
+            native_target_index_step=type(pen)=='table' and pen.target_index_increase or nil,
+            minimum=2,limit=8,configuration=cfg,
+            evidence='native-current-selected-contact-forecast29'}
     end
     return nil
 end
@@ -185,8 +177,9 @@ end
 local function release_scratch(scratch)
     if scratch==SIN_SCRATCH then SIN_SCRATCH.busy=false end
 end
-local function fill_snapshots(items,limit,scratch)
+local function fill_snapshots(items,limit,scratch,stop20)
     for i=1,limit do
+        if stop20 and stop20() then return false end
         local dst=scratch.slots[i]
         local item=items[i]
         local p=item and item.position
@@ -207,6 +200,7 @@ local function fill_snapshots(items,limit,scratch)
             dst.known=false
         end
     end
+    return true
 end
 local function factor_for(profile,origin,anchor,target,primary,anchor_dist,ux,uy,uz,reach,tan_angle)
     local dx,dy,dz=target.x-anchor.x,target.y-anchor.y,target.z-anchor.z
@@ -270,8 +264,74 @@ local function factor_for(profile,origin,anchor,target,primary,anchor_dist,ux,uy
     if perp2>width*width then return 0 end
     return 1-.30*perp2/(width*width)
 end
-function M.choose(items,original,origin,profile,original_only)
+-- Current contact rows are supplied by the existing ray owner within the
+-- shared optional deadline. They are never stored in the reusable scratch arena.
+local function choose_contacts29(items,original,profile,stop,query)
+    if type(stop)~='function' or type(query)~='function' or profile.effect_deferred29 then return nil end
+    local allowed={}
+    local limit=math.min(#items,profile.limit or 8)
+    for i=1,limit do
+        local item=items[i]
+        if not item.forbidden and not item.urgent then allowed[item.unit]=item end
+    end
+    local ordinary=allowed[original]
+    if not ordinary then return nil end
+    local function score(item,primary_only)
+        if stop() then return nil end
+        local witness=query(item,stop)
+        if type(witness)~='table' or witness.configuration~=profile.configuration
+            or type(witness.rows)~='table' or #witness.rows==0 then return nil end
+        local first=witness.rows[1]
+        if first.unit~=item.unit or first.zone~=item.anchor.hit_zone then return nil end
+        local value,count,damage,kills=0,0,0,0
+        for i,r in ipairs(witness.rows) do
+            if stop() then return nil end
+            if primary_only and i>1 then break end
+            local target=allowed[r.unit]
+            if not target then break end
+            local hp=target.health
+            if not finite(hp) or hp<=0 or not finite(r.damage) or r.damage<=0 then break end
+            local w=weight(target)
+            local fraction=i==1 and 1 or .70 -- forecast confidence, never a native multiplier
+            local benefit=min(hp,r.damage)/hp*w*fraction
+            damage=damage+benefit;count=count+1
+            local k=r.damage>=hp*1.05 and fraction*.92 or 0
+            kills=kills+k;value=value+k*100+benefit*9+w*fraction
+        end
+        if count==0 then return nil end
+        return value,count,damage,kills,witness
+    end
+    -- Compare ordinary current best on its actual ray, including any
+    -- independently available downstream opportunity, not a weaker fake baseline.
+    local bv,bc=score(ordinary,false)
+    if not bv then return nil end
+    local best,bv2,bc2,bd,bk,bw
+    for i=1,limit do
+        if stop() then return nil end
+        local item=items[i]
+        if item.unit~=original and allowed[item.unit] then
+            local v,c,d,k,w=score(item,false)
+            if v and c>=2 and v-bv>=max(2.3,abs(bv)*.20) and (not bv2 or v>bv2) then
+                best,bv2,bc2,bd,bk,bw=item,v,c,d,k,w
+            end
+        end
+    end
+    if stop() or not best then return nil end
+    -- Only scalar diagnostics escape; no native hit/actor/config arrays.
+    return best,bv2,bc2,{confidence='CURRENT_GEOMETRY_NONCRIT_FORECAST_NOT_NATIVE_HIT',
+        predicted_kills_proxy=bk,expected_damage_proxy=bd,coverage=bc2,known_damage_targets=bc2,
+        geometry_source=profile.evidence,native_collision='CURRENT_SELECTED_QUERY',
+        server_damage='NOT_OBSERVED',confirmed_kills='NOT_OBSERVED',
+        penetration_confidence=bw.exit_status,armor_abort='NATIVE_READ_ONLY_GUARDS',
+        baseline_coverage=bc,selected_action=bw.action}
+end
+function M.choose(items,original,origin,profile,original_only,stop18,query29)
+    if stop18 and stop18() then return nil end
     if not profile or type(items)~='table' or #items<2 then return nil end
+    if profile.native_contacts29 then
+        if original_only then return nil end
+        return choose_contacts29(items,original,profile,stop18,query29)
+    end
     local limit=min(#items,profile.limit or 12)
     local original_idx
     for i=1,limit do if items[i].unit==original then original_idx=i;break end end
@@ -284,13 +344,14 @@ function M.choose(items,original,origin,profile,original_only)
     -- snapshot, metamethod or vector conversion raises during selection.
     local ok146,choice146,score146,covered146,evidence146=pcall(function()
     local pos=M.xyz(origin,scratch.origin)
-    fill_snapshots(items,limit,scratch)
+    if not fill_snapshots(items,limit,scratch,stop18) then return nil end
     local slots=scratch.slots
     local best,best_key,best_count=nil,nil,0
     local best_known,best_kills,best_damage=0,0,0
     local baseline=nil
     local tan_angle=math.tan(profile.angle or .2)
     for i=original_only and original_idx or 1,original_only and original_idx or limit do
+        if stop18 and stop18() then return nil end
         local anchor=slots[i]
         if anchor.valid then
             local ux,uy,uz,anchor_dist=nil,nil,nil,nil
@@ -313,6 +374,7 @@ function M.choose(items,original,origin,profile,original_only)
                 -- downstream enemy. The runtime capture is an exact armor
                 -- override at THIS validated hit zone; unknown != clear.
                 for j=1,limit do
+                    if stop18 and stop18() then return nil end
                     local other=slots[j]
                     if other.valid and other.native_armor_stop146 and pos and ux then
                         local vx,vy,vz=other.x-pos.x,other.y-pos.y,other.z-pos.z
@@ -327,6 +389,7 @@ function M.choose(items,original,origin,profile,original_only)
             end
             if profile.kind=='pellets' then
                 for j=1,limit do
+                    if stop18 and stop18() then return nil end
                     local other=slots[j]
                     local f=other.valid and factor_for(profile,pos,anchor,other,j==i,
                         anchor_dist,ux,uy,uz,profile.reach,tan_angle) or 0
@@ -335,6 +398,7 @@ function M.choose(items,original,origin,profile,original_only)
                 end
             end
             for j=1,limit do
+                if stop18 and stop18() then return nil end
                 local other=slots[j]
                 if other.valid then
                     local factor,power_factor
@@ -385,7 +449,7 @@ function M.choose(items,original,origin,profile,original_only)
             end
         end
     end
-    if not best or not baseline then return nil end
+    if (stop18 and stop18()) or not best or not baseline then return nil end
     if not original_only and (best.unit==original or best_key-baseline<max(2.3,abs(baseline)*.20) or best_count<2) then return nil end
     return best,best_key,best_count,{
         predicted_kills_proxy=best_known>0 and best_kills or nil,
@@ -401,7 +465,10 @@ function M.choose(items,original,origin,profile,original_only)
         armor_abort=(profile.kind=='line' or profile.kind=='plasma-conditional')
             and 'SOURCE_KNOWN_STOP_CHECK_ONLY' or 'NOT_APPLICABLE'}
     end)
-    for i=1,limit do scratch.slots[i].item=nil end
+    for i=1,limit do
+        local slot=scratch.slots[i]
+        slot.item=nil;slot.valid=false;slot.known=false
+    end
     release_scratch(scratch)
     if not ok146 then return nil end
     return choice146,score146,covered146,evidence146
@@ -556,21 +623,29 @@ do
             head_hit='REQUEST_ONLY',explosion_start='UNKNOWN_SERVER',
             damage='UNKNOWN_SERVER',kills='UNKNOWN_SERVER',source='2026-native-head-ranged-30pct'}
     end
-    function N.choose(items,incumbent,player_unit,wp)
+    function N.choose(items,incumbent,player_unit,wp,stop18)
         if type(items)~='table' or #items<2 or not incumbent
             or not N.supported_mode(wp) or not N.event_active() then return nil end
         if incumbent.rescue_focus or incumbent.safe_burster97 or incumbent.daemon_focus then return nil end
         local best,report,score=nil,nil,0
+        local positions={}
         for i=1,math.min(#items,12) do
+            if stop18 and stop18() then return nil end
+            local item=items[i]
+            if item and not item.forbidden then positions[i]=N.unit_position(item.unit) end
+        end
+        for i=1,math.min(#items,12) do
+            if stop18 and stop18() then return nil end
             local entry=items[i]
             if entry and not entry.forbidden and entry.head and entry.seed then
                 local event=N.probe(entry.unit,player_unit,wp,entry.head,entry.head_damage,entry.health)
                 if event then
-                    local center=N.unit_position(entry.unit)
+                    local center=positions[i]
                     local nearby=0
                     for j=1,math.min(#items,12) do
+                        if stop18 and stop18() then return nil end
                         if j~=i and items[j] and not items[j].forbidden then
-                            local other=N.unit_position(items[j].unit)
+                            local other=positions[j]
                             local d=center and other and dist(center,other)
                             if d and d<=N.radius then nearby=nearby+1 end
                         end
@@ -588,7 +663,7 @@ do
                 end
             end
         end
-        if not best or (best.unit==incumbent.unit and incumbent.hit_zone=='head') then return nil end
+        if (stop18 and stop18()) or not best or (best.unit==incumbent.unit and incumbent.hit_zone=='head') then return nil end
         return best,report
     end
     M.nurgle2026=N

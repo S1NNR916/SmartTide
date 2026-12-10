@@ -1,0 +1,156 @@
+[
+  {
+    "id": "OFFLINE44-001",
+    "area": "Regen disabled",
+    "requirement": "No current regen forecast when actual ability disabled.",
+    "executable_acceptance": "NOT_ATTEMPTED",
+    "evidence": "PENDING_INDEPENDENT_CURRENT_BUILD_AND_INSTALLED_BYTES"
+  },
+  {
+    "id": "OFFLINE44-002",
+    "area": "Regen pause",
+    "requirement": "Actual native pause distinguished from prospective slope.",
+    "executable_acceptance": "NOT_ATTEMPTED",
+    "evidence": "PENDING_INDEPENDENT_CURRENT_BUILD_AND_INSTALLED_BYTES"
+  },
+  {
+    "id": "OFFLINE44-003",
+    "area": "Regen drain",
+    "requirement": "Actual native per-second drain and cap gate; no double modifier.",
+    "executable_acceptance": "NOT_ATTEMPTED",
+    "evidence": "PENDING_INDEPENDENT_CURRENT_BUILD_AND_INSTALLED_BYTES"
+  },
+  {
+    "id": "OFFLINE44-004",
+    "area": "Regen unknown",
+    "requirement": "Missing native accessor or unknown resource remains unknown.",
+    "executable_acceptance": "NOT_ATTEMPTED",
+    "evidence": "PENDING_INDEPENDENT_CURRENT_BUILD_AND_INSTALLED_BYTES"
+  },
+  {
+    "id": "OFFLINE44-005",
+    "area": "Selected slot",
+    "requirement": "Actual selected F/G identity requalified before delivery.",
+    "executable_acceptance": "NOT_ATTEMPTED",
+    "evidence": "PENDING_INDEPENDENT_CURRENT_BUILD_AND_INSTALLED_BYTES"
+  },
+  {
+    "id": "OFFLINE44-006",
+    "area": "Shared active",
+    "requirement": "Native shared combat state and selected slot active veto.",
+    "executable_acceptance": "NOT_ATTEMPTED",
+    "evidence": "PENDING_INDEPENDENT_CURRENT_BUILD_AND_INSTALLED_BYTES"
+  },
+  {
+    "id": "OFFLINE44-007",
+    "area": "Free use",
+    "requirement": "Qualified native free use, actual finite balance; no synthetic receipt.",
+    "executable_acceptance": "NOT_ATTEMPTED",
+    "evidence": "PENDING_INDEPENDENT_CURRENT_BUILD_AND_INSTALLED_BYTES"
+  },
+  {
+    "id": "OFFLINE44-008",
+    "area": "Paid return",
+    "requirement": "Actual debit and normal terminal plus exact weapon return rearm only same ability.",
+    "executable_acceptance": "NOT_ATTEMPTED",
+    "evidence": "PENDING_INDEPENDENT_CURRENT_BUILD_AND_INSTALLED_BYTES"
+  },
+  {
+    "id": "OFFLINE44-009",
+    "area": "Passive settlement",
+    "requirement": "Late valid paid return clears existing backoff without duplicating confirmation.",
+    "executable_acceptance": "NOT_ATTEMPTED",
+    "evidence": "PENDING_INDEPENDENT_CURRENT_BUILD_AND_INSTALLED_BYTES"
+  },
+  {
+    "id": "OFFLINE44-010",
+    "area": "Failed transaction",
+    "requirement": "Unpaid/rejected/interrupted or unknown terminal retains applicable retry handling.",
+    "executable_acceptance": "NOT_ATTEMPTED",
+    "evidence": "PENDING_INDEPENDENT_CURRENT_BUILD_AND_INSTALLED_BYTES"
+  },
+  {
+    "id": "OFFLINE44-011",
+    "area": "Holy recipient",
+    "requirement": "Exact current local cast owned recipient buff bound; no unrelated buff accepted.",
+    "executable_acceptance": "NOT_ATTEMPTED",
+    "evidence": "PENDING_INDEPENDENT_CURRENT_BUILD_AND_INSTALLED_BYTES"
+  },
+  {
+    "id": "OFFLINE44-012",
+    "area": "Holy delayed proc",
+    "requirement": "Legitimate later hit from exact recipient instance; current owner and generation required.",
+    "executable_acceptance": "NOT_ATTEMPTED",
+    "evidence": "PENDING_INDEPENDENT_CURRENT_BUILD_AND_INSTALLED_BYTES"
+  },
+  {
+    "id": "OFFLINE44-013",
+    "area": "Holy native return",
+    "requirement": "Original proc once, all returns and native errors retained.",
+    "executable_acceptance": "NOT_ATTEMPTED",
+    "evidence": "PENDING_INDEPENDENT_CURRENT_BUILD_AND_INSTALLED_BYTES"
+  },
+  {
+    "id": "OFFLINE44-014",
+    "area": "Holy stack creation",
+    "requirement": "Actual recipient-owned native holy instance and positive observed change.",
+    "executable_acceptance": "NOT_ATTEMPTED",
+    "evidence": "PENDING_INDEPENDENT_CURRENT_BUILD_AND_INSTALLED_BYTES"
+  },
+  {
+    "id": "OFFLINE44-015",
+    "area": "Holy refresh",
+    "requirement": "Same current native instance/owner with actual refresh; no damage or Penance inference.",
+    "executable_acceptance": "NOT_ATTEMPTED",
+    "evidence": "PENDING_INDEPENDENT_CURRENT_BUILD_AND_INSTALLED_BYTES"
+  },
+  {
+    "id": "OFFLINE44-016",
+    "area": "Holy foreign refresh",
+    "requirement": "Foreign owner, replaced generation or retired buff excluded.",
+    "executable_acceptance": "NOT_ATTEMPTED",
+    "evidence": "PENDING_INDEPENDENT_CURRENT_BUILD_AND_INSTALLED_BYTES"
+  },
+  {
+    "id": "OFFLINE44-017",
+    "area": "Grenade fire anchor",
+    "requirement": "Current exact qualified fire at hostile anchor despite staggered group; first contact remains required.",
+    "executable_acceptance": "NOT_ATTEMPTED",
+    "evidence": "PENDING_INDEPENDENT_CURRENT_BUILD_AND_INSTALLED_BYTES"
+  },
+  {
+    "id": "OFFLINE44-018",
+    "area": "Grenade area only",
+    "requirement": "No fabricated enemy or target; remains unsupported.",
+    "executable_acceptance": "NOT_ATTEMPTED",
+    "evidence": "PENDING_INDEPENDENT_CURRENT_BUILD_AND_INSTALLED_BYTES"
+  },
+  {
+    "id": "OFFLINE44-019",
+    "area": "Renewable G",
+    "requirement": "Native continuous pool advisory only for qualified supported utility.",
+    "executable_acceptance": "NOT_ATTEMPTED",
+    "evidence": "PENDING_INDEPENDENT_CURRENT_BUILD_AND_INSTALLED_BYTES"
+  },
+  {
+    "id": "OFFLINE44-020",
+    "area": "Finite grenade charges",
+    "requirement": "No unconditional spend, actual native default charge handling and prior reload/manual ownership.",
+    "executable_acceptance": "NOT_ATTEMPTED",
+    "evidence": "PENDING_INDEPENDENT_CURRENT_BUILD_AND_INSTALLED_BYTES"
+  },
+  {
+    "id": "OFFLINE44-021",
+    "area": "Prior repairs",
+    "requirement": "Core/Pet startup, shared budget, composed contact/Claw hook and AutoLoot unchanged.",
+    "executable_acceptance": "NOT_ATTEMPTED",
+    "evidence": "PENDING_INDEPENDENT_CURRENT_BUILD_AND_INSTALLED_BYTES"
+  },
+  {
+    "id": "OFFLINE44-022",
+    "area": "External evidence",
+    "requirement": "Both-slot native lifecycle, actual current build and installed bytes verified separately.",
+    "executable_acceptance": "NOT_ATTEMPTED",
+    "evidence": "PENDING_INDEPENDENT_CURRENT_BUILD_AND_INSTALLED_BYTES"
+  }
+]

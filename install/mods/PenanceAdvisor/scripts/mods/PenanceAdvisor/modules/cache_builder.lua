@@ -11,8 +11,68 @@ local propagation_cache_is_blocked_by_id = nil
 local propagation_cache_reverse_dependents_by_id = nil
 local propagation_cache_definitions = nil
 
+-- The native ready record contains a sparse completion map. Only qualify the
+-- exact authenticated local player and current native manager generation.
+local revision66, shared66 = 0, nil
+function mod.cache_builder.note_change66()
+    revision66=revision66+1
+end
+local function local_identity66(player)
+    local am=Managers and Managers.achievements
+    local pm=Managers and Managers.player
+    local backend=Managers and Managers.backend
+    if not player or player.remote or not pm or not backend then return nil,"NATIVE_DATA_UNAVAILABLE" end
+    local ok,identity=pcall(function()
+        if pm:local_player_safe(1)~=player or not backend:authenticated() then return nil end
+        local account=player:account_id()
+        local cid=player:character_id()
+        local local_id=player:local_player_id()
+        if type(account)~="string" or account=="" or backend:account_id()~=account
+            or type(cid)~="string" or cid=="" or local_id~=1 then return nil end
+        local profile=player:profile()
+        if type(profile)~="table" or profile.character_id~=cid then return nil end
+        local record=am and am._players and am._players[local_id]
+        local defs=am and am:achievement_definitions()
+        return {player=player,account=account,cid=cid,profile=profile,manager=am,record=record,definitions=defs}
+    end)
+    if not ok or not identity then return nil,"NATIVE_DATA_UNAVAILABLE" end
+    local record=identity.record
+    if not am or not am.player_states or type(record)~="table" or record.remote==true
+        or record.account_id~=identity.account or record.id~=1 or record.local_player_id~=1 then
+        return identity,"NATIVE_DATA_UNAVAILABLE"
+    end
+    if record.state~=am.player_states.ready then return identity,"LOADING" end
+    if type(record.completed)~="table" or record.promise~=nil or type(identity.definitions)~="table"
+        or next(identity.definitions)==nil then return identity,"NATIVE_DATA_UNAVAILABLE" end
+    return identity,"READY"
+end
+function mod.cache_builder.ready_record66(player)
+    local identity,status=local_identity66(player)
+    return status=="READY" and identity.record or nil,status,identity
+end
+local function identity_equal66(a,b)
+    if a==nil and b==nil then return true end
+    return a and b and a.player==b.player and a.account==b.account and a.cid==b.cid
+        and a.manager==b.manager and a.record==b.record and a.definitions==b.definitions
+end
+local function profile_key66(profile)
+    local archetype=profile.archetype
+    local parts={tostring(profile.current_level),tostring(profile.talent_points),tostring(profile.expertise_points),
+        tostring(type(archetype)=="table" and archetype.name or archetype)}
+    local rows={}
+    for key,value in pairs(profile.selected_nodes or {}) do
+        rows[#rows+1]=tostring(key)..":"..(type(value)=="table" and (tostring(value.tier)..":"..tostring(value.choice)) or tostring(value))
+    end
+    for slot,id in pairs(profile.loadout_item_ids or {}) do rows[#rows+1]=tostring(slot)..":"..tostring(id) end
+    table.sort(rows)
+    parts[#parts+1]=table.concat(rows,"|")
+    return table.concat(parts,"#")
+end
+local function time66() return Application.time_since_launch() end
+
 mod.cache_builder.invalidate_reward_profiles = function ()
 	reward_profile_cache_by_id = nil
+	mod.cache_builder.note_change66()
 end
 
 local function reward_profile_cache_bucket(definitions)
@@ -80,10 +140,12 @@ local function propagation_index_for(definitions, completed_by_id, reverse_meta_
 	return is_blocked_by_id, reverse_dependents_by_id
 end
 
-mod.cache_builder.rebuild = function (player, options)
+local function build_runtime66(player, options, ready, status)
 	local simulate_new_account = options and options.simulate_new_account
 	local runtime = {
 		definitions = {},
+        readiness66=status or "NATIVE_DATA_UNAVAILABLE",
+        counts66={done=0,open=0,unknown=0,total=0},
 		priority_score_by_id = {},
 		reward_group_by_id = {},
 		progress_fraction_by_id = {},
@@ -128,20 +190,24 @@ mod.cache_builder.rebuild = function (player, options)
 			runtime.completion_status_by_id[id] = "OPEN"
 			runtime.completion_reason_by_id[id] = "EXPLICIT_NEW_ACCOUNT_SIMULATION"
 		else
-			local ok_completed, value = pcall(achievements_manager.achievement_completed, achievements_manager, player, id)
-			if ok_completed and type(value) == "boolean" then
-				completed = value
-				is_incomplete = value == false
-				runtime.completion_status_by_id[id] = value and "DONE" or "OPEN"
-				runtime.completion_reason_by_id[id] = "NATIVE_COMPLETION_READBACK"
-			else
-				-- A failed/unready native read is neither completed nor open.
-				-- Keep its prerequisite closed until a later fresh read succeeds.
-				runtime.completion_status_by_id[id] = "UNKNOWN"
-				runtime.completion_reason_by_id[id] = ok_completed and "NATIVE_COMPLETION_NON_BOOLEAN" or "NATIVE_COMPLETION_READ_ERROR"
-			end
+            local ok_completed,value
+            if ready then ok_completed,value=pcall(achievements_manager.achievement_completed,achievements_manager,player,id) end
+            if ready and ok_completed and (type(value)=="boolean" or value==nil)
+                and ready.completed[id]==value then
+                completed=value==true
+                is_incomplete=not completed
+                runtime.completion_status_by_id[id]=completed and "DONE" or "OPEN"
+                runtime.completion_reason_by_id[id]=value==nil and "NATIVE_READY_SPARSE_INCOMPLETE" or "NATIVE_COMPLETION_READBACK"
+            else
+                runtime.completion_status_by_id[id]="UNKNOWN"
+                runtime.completion_reason_by_id[id]=not ready and status or ok_completed and "NATIVE_COMPLETION_UNEXPECTED" or "NATIVE_COMPLETION_READ_ERROR"
+            end
 		end
 
+        local counts=runtime.counts66
+        counts.total=counts.total+1
+        local key=string.lower(runtime.completion_status_by_id[id])
+        counts[key]=counts[key]+1
 		runtime.completed_by_id[id] = completed
 
 		if is_incomplete then
@@ -189,4 +255,43 @@ runtime.reverse_meta_by_child_id = reverse_meta_by_child_id_for(definitions)
 	end
 
 	return runtime
+end
+
+-- Shared account/operative-qualified runtime. Rebuild on actual native state
+-- transitions, progress events, changed profile/filter, or bounded TTL.
+function mod.cache_builder.rebuild(player, options)
+    if options and options.simulate_new_account then
+        return build_runtime66(player,options,nil,"EXPLICIT_NEW_ACCOUNT_SIMULATION")
+    end
+    local ready,status,identity=mod.cache_builder.ready_record66(player)
+    local t=time66()
+    local cache=shared66
+    local same=cache and identity_equal66(cache.identity,identity) and cache.status==status
+    if same and cache.revision==revision66 and t>=cache.checked and t-cache.checked<0.5 then return cache.runtime end
+    local key=identity and profile_key66(identity.profile) or "unknown"
+    if same and cache.key==key and cache.revision==revision66 and t>=cache.built and t-cache.built<4 then
+        cache.checked=t;return cache.runtime
+    end
+    -- With no exact identity do not accidentally consume a different player's
+    -- progress or carry over a previously ready runtime.
+    local runtime=build_runtime66(identity and player or nil,nil,ready,status)
+    runtime.character66=identity and identity.cid or nil
+    runtime.generation66=revision66
+    runtime.live_ready66=ready~=nil
+    shared66={identity=identity,status=status,key=key,revision=revision66,checked=t,built=t,runtime=runtime}
+    local c=runtime.counts66
+    local diagnostic=table.concat({status,c.total,c.done,c.open,c.unknown},":")
+    if not cache or not same or cache.diagnostic~=diagnostic then
+        mod:info("SMART POKUTY66 readiness=%s definitions=%d completed=%d open=%d unknown=%d",status,c.total,c.done,c.open,c.unknown)
+    end
+    shared66.diagnostic=diagnostic
+    return runtime
+end
+function mod.cache_builder.refresh_state66(player,state)
+    local runtime=mod.cache_builder.rebuild(player)
+    if state.runtime==runtime then return false end
+    state.runtime=runtime
+    state.archetype_name=nil;state.equipped_weapon_patterns=nil;state.active_talents=nil
+    if runtime.character66 then mod.player_context.resolve_player(player,state) end
+    return true
 end

@@ -3,6 +3,7 @@
 -- action time is converted using the current observed melee time scale.
 -- Does not hook input or mutate the game's action components.
 local M = {VERSION = '1.0.0'}
+local HitZone25=require('scripts/utilities/attack/hit_zone')
 local function finite(v)
     v = tonumber(v)
     if v and v == v and v ~= math.huge and v ~= -math.huge then return v end
@@ -392,12 +393,33 @@ local function native_context146(player_ctx,ws)
     end
     return ext,handler,params
 end
-local function sweep_sample143(ws,unit,ext,lane)
+-- A decision-local scalar witness for the selected ordered branch contract.
+function M.projected_branch_sample27(ws,pc,fixed)
+    if type(ws)~="table" or type(pc)~="table" then return end
+    local ext,handler,params=native_context146(pc,ws)
+    if not ext or not handler or not params or not finite(fixed) or ws.action_now_t~=fixed then return end
+    local ok,last,sliding=pcall(function()
+        local ude=ScriptUnit.has_extension(pc.unit,'unit_data_system')
+        local equipped=ext._weapons and ext._weapons[ws.slot]
+        if not ude or ude~=ext._unit_data_extension or not equipped or equipped.weapon_template~=ws.template
+            or ws.action~=ude:read_component('weapon_action') or ws.slot_component~=ude:read_component(ws.slot)
+            or params.weapon_extension~=ext then return end
+        local movement_component=params.movement_state_component
+        local movement
+        if movement_component and movement_component==ude:read_component('movement_state') then movement=movement_component.method end
+        local last=finite(ext.last_sweep_action_t)
+        local sliding
+        if type(movement)=='string' then sliding=movement=='sliding' end
+        return last and last-fixed,sliding
+    end)
+    if ok then return last,sliding end
+end
+local function sweep_sample143(ws,unit,ext,lane,target25)
     local running=lane and lane.running_action
     if type(running)~='table' or not lane.component
         or rawget(running,'_player_unit')~=unit or rawget(running,'_weapon_extension')~=ext
         or rawget(running,'_weapon_template')~=ws.template then return end
-    local good,state,sticky,num_hit_enemies=pcall(function()
+    local good,state,sticky,num_hit_enemies,captured_powered,aborted,details=pcall(function()
         local ude=ScriptUnit.has_extension(unit,'unit_data_system')
         -- Native read and write proxies share the data but are different objects.
         local component=lane.component
@@ -409,22 +431,75 @@ local function sweep_sample143(ws,unit,ext,lane)
             or not ws.template.actions or rawget(running,'_action_settings')~=ws.template.actions[ws.action_name] then return end
         local sweep=rawget(running,'_action_sweep_component')
         if not sweep or sweep~=ude:write_component('action_sweep') then return end
-        return sweep.sweep_state,sweep.is_sticky,rawget(running,'_num_hit_enemies')
+        local bits=finite(sweep.sweep_aborted_bit_array)
+        local aborted
+        if bits~=nil then aborted=bits~=0 end
+        local detail
+        if target25 then
+            detail={charge=finite(rawget(running,'_charge_level')),ending=finite(component.end_t),
+                target_index=finite(rawget(running,'_target_index'))}
+            local mask=finite(rawget(running,'_all_sweeps_aborted_mask'))
+            if bits and mask then detail.all_aborted=bits==mask end
+            local hit_units=rawget(running,'_hit_units')
+            if type(hit_units)=='table' and #hit_units>0 then
+                detail.target_not_hit=true
+                for i=1,#hit_units do
+                    if type(hit_units[i])~='table' or hit_units[i][target25] then detail.target_not_hit=false;break end
+                end
+            end
+            if sweep.is_sticky and sweep.sweep_aborted_unit==target25 and ALIVE[target25] then
+                local actor=Unit.actor(target25,sweep.sweep_aborted_actor_index)
+                if actor then
+                    detail.sticky_match=true;detail.sticky_zone=HitZone25.get_name(target25,actor)
+                    detail.sticky_start=finite(sweep.sweep_aborted_t)
+                end
+            end
+        end
+        return sweep.sweep_state,sweep.is_sticky,rawget(running,'_num_hit_enemies'),component.special_active_at_start,
+            aborted,detail
     end)
     if not good or state==nil then return end
     local ok,allowed=pcall(running.allow_chain_actions,running)
     if not ok or type(allowed)~='boolean' then allowed=nil end
-    return state,sticky,allowed,finite(num_hit_enemies)
+    if type(captured_powered)~='boolean' then captured_powered=nil end
+    return state,sticky,allowed,finite(num_hit_enemies),captured_powered,aborted,details
 end
 
 -- This callback-local sample never retains native components or actions.
-function M.sweep_state143(ws,player_ctx)
+function M.sweep_state143(ws,player_ctx,target25)
     if not ws or not ws.action or not ws.template or not player_ctx or not player_ctx.unit then return end
     local ok,ext=pcall(ScriptUnit.has_extension,player_ctx.unit,'weapon_system')
     if not ok or type(ext)~='table' then return end
     local handler=rawget(ext,'_action_handler')
     local registered=type(handler)=='table' and rawget(handler,'_registered_components')
-    return sweep_sample143(ws,player_ctx.unit,ext,registered and registered.weapon_action)
+    return sweep_sample143(ws,player_ctx.unit,ext,registered and registered.weapon_action,target25)
+end
+
+-- Current activation/toggle root: verify the same registered native action,
+-- write/read proxies, template, start and context before transporting scalars.
+function M.setup_sample25(ws,pc)
+    if not ws or not pc or not ws.action or not ws.template then return nil end
+    local action=ws.template.actions and ws.template.actions[ws.action_name]
+    if not action or action.kind~='activate_special' and action.kind~='toggle_special' then return nil end
+    local ok,sample=pcall(function()
+        local ext,handler=native_context146(pc,ws)
+        local lane=handler and handler._registered_components and handler._registered_components.weapon_action
+        local running=lane and lane.running_action
+        local component=lane and lane.component
+        local ude=ScriptUnit.has_extension(pc.unit,'unit_data_system')
+        if not (running and component and ude and ude==ext._unit_data_extension
+            and rawget(running,'_player_unit')==pc.unit and rawget(running,'_weapon_extension')==ext
+            and rawget(running,'_weapon_template')==ws.template and rawget(running,'_action_settings')==action
+            and ws.action==ude:read_component('weapon_action') and component==ude:write_component('weapon_action')
+            and rawget(running,'_weapon_action_component')==component and component.slot_name==ws.slot
+            and component.current_action_name==ws.action_name and component.start_t==ws.action_start_t
+            and component.action_context_id==ws.action_context_id146) then return nil end
+        local powered=component.special_active_at_start
+        local ending=finite(component.end_t)
+        if type(powered)~='boolean' or not ending then return nil end
+        return {powered=powered,ending=ending}
+    end)
+    return ok and sample or nil
 end
 
 function M.offensive_departure143(ws,ctx,action,entry,elapsed,used_input,fixed_step)
@@ -525,10 +600,11 @@ end
 -- incompatible windup paths before the tactical scorer runs. Other lanes
 -- remain subject to their own root-condition and native admission gates.
 function M.native_root_edges146(actions,root,ws,player_ctx,fixed_t,edges_fn)
+    if type(actions)~='table' or type(edges_fn)~='function' then return {} end
     local edges=edges_fn(actions,root)
     if type(edges)~='table' or not ws or
         (ws.action_name~='none' and ws.action_name~='action_wield' and ws.action_name~=nil)
-        or root~='action_wield' or ws.template.actions~=actions then return edges end
+        or root~='action_wield' or not ws.template or ws.template.actions~=actions then return edges end
     local selected=M.native_root_windup146(ws,player_ctx,'start_attack',fixed_t)
     if not selected then return edges end
     local filtered={}
@@ -557,6 +633,7 @@ function M.native_root_edges146(actions,root,ws,player_ctx,fixed_t,edges_fn)
     if not selected_seen and (ws.action_name=='none' or ws.action_name==nil
         or ws.action_name=='action_wield') then
         local direct=edges_fn(actions,selected)
+        if type(direct)~='table' then return filtered end
         for i=1,#direct do
             local candidate=direct[i]
             if (candidate.kind=='light' or candidate.kind=='heavy')

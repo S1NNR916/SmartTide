@@ -102,11 +102,13 @@ function M.new(note)
             return
         end
         local lane=matching_owner(p,unit,clock,epoch)
-        local contexts=NetworkConstants and NetworkConstants.action_context_id
-        if not lane or not contexts or lane.running_action~=action or action._ability_extension~=p.extension
+        local core=get_mod("SmartCombatCore")
+        local maximum=core and core._native_action_context_max39 and core._native_action_context_max39()
+        if not lane or not maximum or not finite(p.context) or p.context%1~=0 or p.context<0 or p.context>maximum
+            or lane.running_action~=action or action._ability_extension~=p.extension
             or action._ability~=p.ability or settings~=p.settings or lane.component.current_action_name~="action_activate"
             or not params or params.used_input~=INPUT or lane.component.used_input~=INPUT
-            or lane.component.action_context_id~=math.index_wrapper(p.context+1,contexts.max)
+            or lane.component.action_context_id~=math.index_wrapper(p.context+1,maximum)
             or not finite(t) or t<p.fixed-.000001 or t>p.latest_start+.000001
             or lane.component.start_t~=t then
             retire(self,"pending","nonmatching-native-start")
@@ -126,10 +128,10 @@ function M.new(note)
         if stats and finite(p.native_cost) and p.native_cost>0 and finite(cost_per_charge) and cost_per_charge>0
             and charge_before==p.before and p.observed_debit and p.observed_debit>0
             and finite(precision) and precision>0 and not buff:has_keyword("free_ability_use") then
-            local flat=stats[p.pool.."_resource_flat_consumed"] or 0
-            local scale=stats[p.pool.."_resource_consumed_modifier"] or 1
-            local expected=math.min(p.balance,(p.native_cost*cost_per_charge+flat)*scale)
-            if expected>0 and math.abs(p.observed_debit-expected)<=1/precision then
+            -- Native charge consumption uses ignore_stat_buffs=true; the
+            -- current per-charge accessor already includes cost modifiers.
+            local expected=math.min(p.balance,math.max(0,p.native_cost*cost_per_charge))
+            if expected and expected>0 and math.abs(p.observed_debit-expected)<=1/precision then
                 p.payment="MATCHING_POOL_DEBIT"
             end
         end

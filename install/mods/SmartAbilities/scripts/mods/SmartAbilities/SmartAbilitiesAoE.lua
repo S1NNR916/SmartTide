@@ -11,7 +11,7 @@ end
 function M.eligible(kind)
     return kind=='frag' or kind=='big_frag' or kind=='fire' or kind=='tox'
         or kind=='stun' or kind=='flash' or kind=='smoke' or kind=='mine'
-        or kind=='arc' or kind=='quick_flash'
+        or kind=='arc' or kind=='quick_flash' or kind=='holy'
 end
 local function worth(e)
     if e.alive==false or e.visible==false or e.controlled==true then return 0 end
@@ -37,13 +37,14 @@ function M.impact_value(group,kind)
     if kind=='krak' or kind=='rock' then value=value*.70 end
     return value
 end
-function M.anchors(target, enemies, kind, max_count, admitted_retry)
+function M.anchors(target, enemies, kind, max_count, admitted_retry, stop18)
     if not valid(target) then return {} end
     local original={x=target.x,y=target.y,z=target.z,kind='target',score=0}
     if not M.eligible(kind) or type(enemies)~='table' then return {original} end
     local neighbors={}
     local scanned=0
     for i=1,#enemies do
+        if stop18 and stop18() then return {original} end
         local e=enemies[i]
         if e and e.unit~=target.unit and valid(e) and worth(e)>0 then
             scanned=scanned+1
@@ -68,12 +69,14 @@ function M.anchors(target, enemies, kind, max_count, admitted_retry)
     end
     local radius2=10.24
     for i=1,#proposals do
+        if stop18 and stop18() then return {original} end
         local p=proposals[i]
         -- Geometry coordinator requires the original target within 2m of
         -- projected overhand ground impact. Reserve .15m for integration error.
         if dist2(p,target)<=3.42 then
             local value=0
             for j=1,min(#enemies,28) do
+                if stop18 and stop18() then return {original} end
                 local e=enemies[j]
                 if valid(e) then
                     local d=dist2(p,e)
@@ -91,11 +94,24 @@ function M.anchors(target, enemies, kind, max_count, admitted_retry)
             others[#others+1]=proposals[i]
         end
     end
+    if stop18 and stop18() then return {original} end
     table.sort(others,function(a,b) return a.score>b.score end)
     local result={}
     local cap=min(max_count or 3,4)
     for i=1,min(#others,cap-1) do result[#result+1]=others[i] end
     result[#result+1]=original -- retain the known original as the fallback.
     return result
+end
+-- The exact target fallback is not execution permission. Native throw
+-- geometry and the existing coordinator still own release and settlement.
+function M.optional_anchors18(api,target,enemies,kind,max_count,retry)
+    if not valid(target) then return {} end
+    local result
+    if api and api.run_family_optional then
+        result=api:run_family_optional('SmartAbilities.GrenadeAlternatives',.003,function(stop)
+            return M.anchors(target,enemies,kind,max_count,retry,stop)
+        end)
+    end
+    return result or {{x=target.x,y=target.y,z=target.z,kind='target',score=0}}
 end
 return M

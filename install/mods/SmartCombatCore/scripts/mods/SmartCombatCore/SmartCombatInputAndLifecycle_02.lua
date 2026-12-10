@@ -6,7 +6,7 @@ return function(shared)
     mod._sd_dodge_axes138 = mod:io_dofile("SmartCombatCore/scripts/mods/SmartCombatCore/SmartCombatDodgeAxes")
     assert(type(mod._sd_dodge_axes138) == "table" and
         type(mod._sd_dodge_axes138.apply_if_neutral) == "function", "HOTFIX138 dodge axis adapter")
-    local function manual_trigger_override23(cache,lookup,index)
+    local function manual_trigger_override23(cache,lookup,index,own_dodge58)
         if _is_hard_user_override(cache,lookup,index) then return true end
         -- Native input_handler_settings.lua lists these actual cache channels.
         -- Old aliases are positive evidence only, never required channels.
@@ -16,6 +16,7 @@ return function(shared)
             'combat_ability_pressed','combat_ability_hold','weapon_reload_pressed','weapon_reload_hold'}
         for _,key in ipairs(required) do
             local value=_cache_get(cache,lookup,key,index)
+            if key=='dodge' and own_dodge58 then value=false end
             if value==true then return true end
             if value~=false then unknown=true end
         end
@@ -95,7 +96,8 @@ return function(shared)
         mod._ranged_push_request,mod._ranged_push_unit,mod._ranged_push_context25=false,nil,nil
     end
     local function settle_forced_ranged_push25(now, ctx, ws, input_handler)
-        if ws.template_name ~= "lasgun_p2_m3" or ws.action_name ~= "action_slash"
+        local gauntlet=ws.template_name=="ogryn_gauntlet_p1_m1" and ws.action_name=="action_execute_special"
+        if not (gauntlet or ws.template_name=="lasgun_p2_m3" and ws.action_name=="action_slash")
             or ws.action_used_input146 ~= "NO_RAW_INPUT" then return end
         local request, ext, _, world = ranged_push_scope25(now, ctx, ws, input_handler)
         if not request or not finite_ranged_time25(request.native_context25)
@@ -115,7 +117,8 @@ return function(shared)
         -- Native action_end can start the slash with no release input. Record the
         -- action start only, before any manual or defensive branch retires the hold.
         local threat = mod._threat_cache[mod._ranged_push_unit]
-        mod._sd_trace23("NATIVE_DEFENSE_STARTED", threat, "PUSH", "native-special-forced-contact-action-started")
+        if gauntlet and request.scope49=="OFFENSIVE_CONTACT" then mod._sd_bump("gauntlet_contact_forced_start49")
+        else mod._sd_trace23("NATIVE_DEFENSE_STARTED", threat, "PUSH", "native-special-forced-contact-action-started") end
         retire_ranged_push25()
     end
     function _cancel_ranged_push25(now,ctx,ws,input_handler)
@@ -141,7 +144,9 @@ return function(shared)
         local at=mod._ranged_push_request_t
         local rec=mod._threat_cache[mod._ranged_push_unit]
         if request.stage=="cancel" or not finite_ranged_time25(at) or now<at
-            or now-at>CFG.RANGED_PUSH_REQUEST_TTL or not _ranged_push_attack_current25(request,rec,now) then
+            or now-at>CFG.RANGED_PUSH_REQUEST_TTL or (request.scope49=="OFFENSIVE_CONTACT"
+                and not mod._sd_contact_safe49(now) or request.scope49~="OFFENSIVE_CONTACT"
+                    and not _ranged_push_attack_current25(request,rec,now)) then
             return mod._ranged_push_owned25(now)
         end
         local ctx=_local_player_ctx()
@@ -154,6 +159,168 @@ return function(shared)
             and (not clock or request.generation==clock:generation()
                 and request.simulation==clock:simulation_generation())
             and (ranged_push_source_current25(request,ws) or ranged_push_owned25(now,ctx,ws)~=nil)
+    end
+    -- OFFLINE50: exact local lifecycle for the already-owned Gauntlet action.
+    -- This observer is deliberately independent of the ordinary sweep learning
+    -- receipt: a sweep contact, scheduled effect, executed debit and terminal
+    -- are different events. Nothing here predicts or credits target damage.
+    local gauntlet_receipt50 = {}
+    do
+        local Ammo50=require("scripts/utilities/ammo")
+        local unpack50=unpack or table.unpack
+        local function pack50(...) return {n=select("#",...),...} end
+        local function count50(key,n) mod._sd_bump("gauntlet_receipt50_"..key,n) end
+        local function guarded50(fn,...)
+            local ok,a=pcall(fn,...)
+            if ok then return a end
+            count50("observer_error")
+            return nil
+        end
+        local function scope50(action,r)
+            if not action or not r or not r.route or not action._inventory_component or not action._weapon
+                or action._is_local_unit~=true or action._player_unit~=r.player
+                or action._weapon_template~=r.template or action._action_settings~=r.route.contact_settings
+                or action._inventory_component.wielded_slot~=r.slot then return nil end
+            local clock=mod.smart_time
+            local data=action._unit_data_extension
+            if not clock or not data or data.is_resimulating==true or r.epoch~=(mod._intent_epoch or 0)
+                or r.generation~=clock:generation() or r.simulation~=clock:simulation_generation() then return nil end
+            local ext=ScriptUnit.has_extension(r.player,"weapon_system")
+            local lane=ext and ext._action_handler and ext._action_handler._registered_components
+            lane=lane and lane.weapon_action
+            local c=data:read_component("weapon_action")
+            local write=data:write_component("weapon_action")
+            if not ext or ext._action_handler~=r.handler or ext._world~=action._world
+                or ext._unit_data_extension~=data or action._weapon_extension~=ext
+                or not ext._weapons or ext._weapons[r.slot]~=action._weapon
+                or not lane or lane.running_action~=action or lane.component~=write
+                or action._weapon_action_component~=c and action._weapon_action_component~=write
+                or not c or c.current_action_name~=r.action or c.slot_name~=r.slot
+                or not finite_ranged_time25(c.action_context_id) or not finite_ranged_time25(c.start_t)
+                or action._inventory_slot_component~=action._weapon.inventory_slot_component then return nil end
+            return c
+        end
+        local function current50(action)
+            local r=mod._gauntlet_receipt50
+            if not r or r.instance~=action then return nil end
+            local c=scope50(action,r.request)
+            if not c or c.action_context_id~=r.context or c.start_t~=r.start then
+                mod._gauntlet_receipt50=nil;count50("identity_retired");return nil
+            end
+            return r
+        end
+        function gauntlet_receipt50.start(action)
+            if not action or action._is_local_unit~=true or not action._weapon_template
+                or action._weapon_template.name~="ogryn_gauntlet_p1_m1" then return end
+            local old=mod._gauntlet_receipt50
+            if old then mod._gauntlet_receipt50=nil;count50("replaced_without_terminal") end
+            local pending=mod._ranged_push_observation25
+            local forced=false
+            if not pending or pending.scope49~="OFFENSIVE_CONTACT" then
+                pending=mod._ranged_push_request and mod._ranged_push_context25
+                forced=true
+            end
+            if not pending or pending.scope49~="OFFENSIVE_CONTACT" or not pending.route
+                or not pending.route.offense_only49 or pending.template.name~="ogryn_gauntlet_p1_m1"
+                or pending.action~="action_execute_special" then return end
+            local c=scope50(action,pending)
+            if not c or c.previous_action_name~=pending.route.start_action or c.transition_type~="chain" then return end
+            local prev=forced and pending.native_context25 or pending.input_context25
+            local at=forced and pending.native_start_t25 or pending.input_fixed_t
+            local range=NetworkConstants and NetworkConstants.action_context_id
+            if not range or not finite_ranged_time25(prev) or not finite_ranged_time25(at)
+                or c.start_t<at or c.action_context_id~=math.index_wrapper(prev+1,range.max) then return end
+            if forced then
+                if not pending.hold_written25 or (pending.stage~="hold" and pending.stage~="cancel")
+                    or c.used_input~="NO_RAW_INPUT" or not pending.route.forced_end49 then return end
+            elseif c.used_input~=pending.input_raw25 or pending.input_raw25~=pending.route.follow_raw_input then return end
+            local clip=Ammo50.current_ammo_in_clips(action._inventory_slot_component)
+            if not finite_ranged_time25(clip) or clip<0 then return end
+            mod._gauntlet_receipt50={instance=action,request=pending,context=c.action_context_id,start=c.start_t,
+                start_ammo=clip,contacts=0,target_contacts=0,forced=forced}
+            count50("started")
+            if forced then count50("forced_start") end
+        end
+        function gauntlet_receipt50.hit_before(action) return current50(action) end
+        function gauntlet_receipt50.hit_after(action,r,t,target,abort,settings)
+            if not r or current50(action)~=r or settings~=action._action_settings then return end
+            r.contacts=r.contacts+1;count50("contact_callbacks")
+            if target==r.request.contact_unit49 then r.target_contacts=r.target_contacts+1;count50("same_target_contact_callbacks") end
+            local scheduled=action._exploding_time
+            if abort==true then count50("native_penetration_stop") end
+            if abort==true and not r.executed and finite_ranged_time25(t)
+                and finite_ranged_time25(scheduled) and finite_ranged_time25(settings.explosion_delay)
+                and scheduled==t+settings.explosion_delay then
+                if r.scheduled~=scheduled then
+                    count50(r.scheduled and "effect_rescheduled" or "effect_scheduled")
+                    if target==r.request.contact_unit49 then count50("same_target_schedule") end
+                end
+                r.scheduled=scheduled
+            end
+        end
+        function gauntlet_receipt50.explode_before(action,t)
+            local r=current50(action)
+            if not r or not r.scheduled or r.executed or action._exploding_time~=r.scheduled
+                or not finite_ranged_time25(t) or t<=r.scheduled then return end
+            local before=Ammo50.current_ammo_in_clips(action._inventory_slot_component)
+            if not finite_ranged_time25(before) or before<0 then return end
+            return {r=r,before=before}
+        end
+        function gauntlet_receipt50.explode_after(action,scope,t)
+            local r=scope and scope.r
+            if not r or current50(action)~=r or action._have_exploded~=true or action._exploding_time~=nil then return end
+            r.executed=true;count50("effect_executed_local")
+            if action._is_server==true then count50("effect_host_dispatch_returned") end
+            local slot=action._inventory_slot_component
+            local after=Ammo50.current_ammo_in_clips(slot)
+            local usage=action._action_settings.ammunition_usage
+            if finite_ranged_time25(after) and finite_ranged_time25(usage) and usage>0
+                and scope.before>=usage and scope.before-after==usage and slot.last_ammunition_usage==t then
+                r.debit=usage;count50("debit_confirmed");count50("rounds_debited",usage)
+            else count50("debit_unqualified") end
+        end
+        function gauntlet_receipt50.finish(action,r,reason)
+            if not r or current50(action)~=r then return end
+            mod._gauntlet_receipt50=nil
+            count50("terminal")
+            if reason=="action_complete" then count50("natural_terminal")
+            else count50("other_terminal") end
+            if r.scheduled and not r.executed then count50("scheduled_without_execution")
+            elseif r.executed and not r.debit then count50("executed_without_exact_debit")
+            elseif r.executed and r.debit then count50("executed_paid_terminal")
+            elseif r.contacts==0 then count50("no_contact_terminal")
+            else count50("contact_without_scheduled_effect_terminal") end
+        end
+        function gauntlet_receipt50.retire_if_stale(ctx,ws)
+            local r=mod._gauntlet_receipt50
+            if not r then return end
+            local q=r.request
+            if not ctx or not ws or ctx.unit~=q.player or ws.template~=q.template or ws.slot~=q.slot
+                or ws.action_context_id146~=r.context or ws.action_start_t~=r.start then
+                mod._gauntlet_receipt50=nil;count50("identity_retired")
+            else guarded50(current50,r.instance) end
+        end
+        mod:hook_safe("ActionMeleeExplosive","start",function(action)
+            guarded50(gauntlet_receipt50.start,action)
+        end)
+        mod:hook("ActionMeleeExplosive","_process_hit",function(func,action,t,target,actor,hit_units,settings,...)
+            local r=guarded50(gauntlet_receipt50.hit_before,action)
+            local result=pack50(func(action,t,target,actor,hit_units,settings,...))
+            if r then guarded50(gauntlet_receipt50.hit_after,action,r,t,target,result[1],settings) end
+            return unpack50(result,1,result.n)
+        end)
+        mod:hook("ActionMeleeExplosive","_explode",function(func,action,t,...)
+            local scope=guarded50(gauntlet_receipt50.explode_before,action,t)
+            local result=pack50(func(action,t,...))
+            if scope then guarded50(gauntlet_receipt50.explode_after,action,scope,t) end
+            return unpack50(result,1,result.n)
+        end)
+        mod:hook("ActionMeleeExplosive","finish",function(func,action,reason,...)
+            local r=guarded50(current50,action)
+            local result=pack50(func(action,reason,...))
+            if r then guarded50(gauntlet_receipt50.finish,action,r,reason) end
+            return unpack50(result,1,result.n)
+        end)
     end
     local function physical_edge138(cache,lookup,index,a,b)
         local av=lookup[a] and _cache_get(cache,lookup,a,index)
@@ -174,6 +341,8 @@ return function(shared)
         local trigger_local23=_local_player_ctx_raw()
         if not trigger_local23 then retire_ranged_push25();clear_physical133();return end
         if self._player~=trigger_local23.player then return end
+        mod._sd_dodge_sample_serial58=(mod._sd_dodge_sample_serial58 or 0)+1
+        mod._sd_dodge_sample58=mod._sd_dodge_sample_serial58
         if trigger23 then
             trigger23:begin_frame(self,input_cache,index)
             settlement.frame=trigger23.frame139
@@ -220,7 +389,15 @@ return function(shared)
         local raw_special138=physical_edge138(input_cache,lookup,index,'weapon_extra_pressed')
         local raw_special_hold138=physical_edge138(input_cache,lookup,index,'weapon_extra_hold')
         local physical_extra25=raw_special138==true or raw_special_hold138==true or raw_special_release138==true
-        local raw_hard138=manual_trigger_override23(input_cache,lookup,index)
+        local ticket58=mod._dodge_get_ticket58
+        local receipt58=mod._sd_dodge_receipt18
+        local own_get_dodge=_cache_get(input_cache,lookup,'dodge',index)==true
+            and mod._dodge_request and ticket58 and receipt58
+            and ticket58.sequence==receipt58.sequence and ticket58.service==input_service
+            and ticket58.at==now and ticket58.epoch==(mod._intent_epoch or 0)
+            and mod.smart_time and ticket58.fixed==mod.smart_time:now('fixed')
+        mod._dodge_get_ticket58=nil
+        local raw_hard138=manual_trigger_override23(input_cache,lookup,index,own_get_dodge)
         -- Native _parse_input refreshes the cache before this hook. The Core
         -- UI guard may have synthesized RMB upstream in InputService._get.
         -- UI-owned input is not a physical sample and cannot relax defense.
@@ -315,7 +492,7 @@ return function(shared)
         end
 
         local ctx = _local_player_ctx()
-        if not ctx then retire_ranged_push25();clear_physical133();return end
+        if not ctx then gauntlet_receipt50.retire_if_stale(nil,nil);retire_ranged_push25();clear_physical133();return end
         if self._player and self._player.player_unit ~= ctx.unit then return end
         if mod._shivs_note_physical_look then
             mod._shivs_note_physical_look(input_cache, lookup, index, now)
@@ -333,6 +510,7 @@ return function(shared)
         _scan(now, false)
         local ws = _weapon_state(ctx)
         if not ws or ws.slot==nil or ws.slot=='none' then
+            gauntlet_receipt50.retire_if_stale(ctx,nil)
             retire_ranged_push25()
             if mod._smart_melee_charge_lock or mod._smart_melee_request21
                 or mod._smart_melee_chain_tx146 or mod._smart_melee_special_post
@@ -345,8 +523,11 @@ return function(shared)
             return
         end
         settlement.ctx,settlement.ws=ctx,ws
+        ws.reload_protected19=not mod.smart_api or mod.smart_api:reload_protection19(ctx.unit,input_cache,lookup,index)
+        gauntlet_receipt50.retire_if_stale(ctx,ws)
         if mod._ranged_push_request then settle_forced_ranged_push25(now,ctx,ws,self) end
-        if mod._sd_shotgun_observe135 then mod._sd_shotgun_observe135(ctx,ws,now,physical_special or physical_special_hold) end
+        if mod._sd_shotgun_observe135 then mod._sd_shotgun_observe135(ctx,ws,now,physical_special or physical_special_hold,
+            physical_lmb or physical_lmb_hold or physical_rmb or physical_rmb_pressed) end
         if mod._sms.special_pending136 and mod._sms.special_pending136() then
             if raw_rmb135~=false or physical_special or physical_special_hold or not physical_known133
                 or _is_hard_user_override(input_cache,lookup,index) then
@@ -436,7 +617,12 @@ return function(shared)
                 mod._auto_med_user_cancel(now, manual_name)
                 -- Fall through: the existing hard-override path below will preserve the player's
                 -- real wield selection and clear stale SmartDefense ownership.
-            elseif defensive_input or (mod._med_tx and mod._med_tx.return_paused) then
+            elseif ws.reload_protected19 then
+                -- Do not suppress raw keys or emit a pocketable/return edge.
+                -- Retire only a not-yet-committed injection; observers continue.
+                mod._auto_med_defer_reload19(now,ws.reloading==true)
+                _auto_med_note_player_activity(input_cache,lookup,index,now)
+            elseif defensive_input or (mod._med_tx and (mod._med_tx.return_paused or mod._med_tx.reload_retired20)) then
                 -- Defense owns this frame. The normal observer can still
                 -- confirm a dose, and restoration resumes when inputs are safe.
                 _auto_med_note_player_activity(input_cache, lookup, index, now)
@@ -464,6 +650,10 @@ return function(shared)
                 return
             end
         end
+
+        -- Support may have emitted a qualified Doctrine reload after the
+        -- first snapshot. Recheck before any subsequent automatic writer.
+        ws.reload_protected19=not mod.smart_api or mod.smart_api:reload_protection19(ctx.unit,input_cache,lookup,index)
 
         -- During Chat/UI Guard, ordinary input has already been neutralized in InputService._get.
         -- A transaction that had already committed to AutoUseHPStimm above is allowed to finish;
@@ -497,8 +687,6 @@ return function(shared)
 
         local hard_override, hard_name = _is_hard_user_override(input_cache, lookup, index)
         local cached_dodge = _cache_get(input_cache, lookup, "dodge", index) == true
-        local own_get_dodge = cached_dodge and mod._dodge_request
-            and now <= (mod._dodge_get_injected_until or -100)
         local physical_dodge = cached_dodge and not own_get_dodge
         if physical_dodge then mod._sd_bump("manual_dodge_seen") end
         if hard_override or physical_dodge then
@@ -1064,12 +1252,18 @@ return function(shared)
             end
         end
 
-        -- V4.5.19 Smart Shotgun Special: one weapon-extra edge only when the live chain was
-        -- proven to be `ranged_load_special` with a real shotshell_special. This cannot toggle
-        -- flashlights/bashes because those action kinds fail the loader probe. The user still fires.
-        if mod._shotgun_special_request and ws.ranged then
+        -- Existing single special-input owner: verified shell, typed Needle toggle or
+        -- exact dual-stub Twirl setup. Native parser admission and manual priority
+        -- remain mandatory; no later shot is emitted here.
+        local special_request30=mod._shotgun_special_request135
+        if mod._shotgun_special_request and special_request30 and special_request30.kind
+            and (ws.reload_protected19 or ws.reloading or not ws.ranged or not mod._sd_shotgun_scope135(ctx,ws)
+                or physical_special or physical_special_hold) then
+            mod._shotgun_special_request=false;mod._shotgun_special_request135=nil
+        end
+        if mod._shotgun_special_request and ws.ranged and not ws.reload_protected19 then
             local age = now - (mod._shotgun_special_request_t or 0)
-            local settings, action_name = mod._sd_shotgun_special_loader(ws)
+            local settings, action_name, route = mod._sd_shotgun_special_loader(ws)
             local same_weapon = tostring(ws.template and ws.template.name or "") == tostring(mod._shotgun_special_template or "")
             local target_alive = mod._shotgun_special_unit and HEALTH_ALIVE[mod._shotgun_special_unit]
             local valid = age>=0 and age <= CFG.SHOTGUN_SPECIAL_REQUEST_TTL and settings and action_name == mod._shotgun_special_action
@@ -1084,6 +1278,13 @@ return function(shared)
             if valid then
                 local value=mod._sd_shotgun_special_candidate(ctx,ws,now,true)
                 valid=value and value.unit==mod._shotgun_special_unit and value.action_name==action_name
+                if valid and route then
+                    local request=mod._shotgun_special_request135
+                    valid=value.route and value.route.kind==route.kind and request
+                        and request.kind==route.kind and value.configuration==request.configuration
+                        and value.mode==request.mode
+                    if valid then route=value.route end
+                end
             end
             if valid then
                 local ude=_unit_data(ctx.unit)
@@ -1093,19 +1294,25 @@ return function(shared)
                     and not mod._parry_request and not mod._med_tx
                 local timing=mod._sms and mod._sms.action_timing
                 if valid then
-                    local legal=timing and timing.native_admission146(ws,ctx,'special_action',action_name,
-                        timing.fixed_time(ws,now),'weapon_extra_pressed')
+                    local legal=timing and timing.native_admission146(ws,ctx,route and route.key or 'special_action',action_name,
+                        timing.fixed_time(ws,now),route and route.raw or 'weapon_extra_pressed')
                     valid=legal==true
                 end
             end
-            if valid and lookup.weapon_extra_pressed then
-                local physical_special = _cache_get(input_cache, lookup, "weapon_extra_pressed", index)
-                if physical_special==false and _cache_set(input_cache, lookup, "weapon_extra_pressed", index, true) then
-                    mod._sd_shotgun_injected135(ctx,ws,now,settings,action_name)
-                    _mark_injection("shotgun-special")
+            local special_raw=route and route.raw or 'weapon_extra_pressed'
+            if valid and route then
+                valid=_cache_get(input_cache,lookup,'weapon_extra_pressed',index)==false
+                    and _cache_get(input_cache,lookup,'weapon_extra_hold',index)==false
+            end
+            if valid and lookup[special_raw] then
+                local physical_special = _cache_get(input_cache, lookup, special_raw, index)
+                if physical_special==false and _cache_set(input_cache, lookup, special_raw, index, true) then
+                    mod._sd_shotgun_injected135(ctx,ws,now,settings,action_name,route)
+                    _mark_injection(route and route.kind or 'shotgun-special')
                     mod._sd_bump("shotgun_special_injected")
                 end
                 mod._shotgun_special_request = false
+                mod._shotgun_special_request135 = nil
                 mod._shotgun_special_unit = nil
                 mod._shotgun_special_action = nil
                 mod._shotgun_special_template = nil
@@ -1114,6 +1321,7 @@ return function(shared)
                 return
             elseif not valid then
                 mod._shotgun_special_request = false
+                mod._shotgun_special_request135 = nil
                 mod._shotgun_special_unit = nil
                 mod._shotgun_special_action = nil
                 mod._shotgun_special_template = nil
@@ -1134,7 +1342,7 @@ return function(shared)
                 and observed25.player == ctx.unit and observed25.template == ws.template
                 and observed25.slot == ws.slot and observed25.epoch == (mod._intent_epoch or 0)
                 and ext25 and observed25.handler == ext25._action_handler
-                and _ranged_push_attack_matches25(observed25,threat25)
+                and (observed25.scope49=="OFFENSIVE_CONTACT" or _ranged_push_attack_matches25(observed25,threat25))
                 and not physical_lmb and not physical_lmb_hold and not physical_rmb
                 and not physical_rmb_pressed and not physical_special and not physical_special_hold
                 and (not clock25 or (observed25.generation == clock25:generation()
@@ -1144,22 +1352,28 @@ return function(shared)
                 and finite_ranged_time25(ws.action_context_id146)
                 and ws.action_context_id146~=observed25.input_context25
                 and ws.action_used_input146==observed25.input_raw25 then
-                mod._sd_trace23("NATIVE_DEFENSE_STARTED", threat25, "PUSH", "native-ranged-special-action-observed",
-                    { core_input = "ACCEPTED" })
+                if observed25.scope49=="OFFENSIVE_CONTACT" then
+                    mod._sd_bump("gauntlet_contact_native_start49")
+                else
+                    mod._sd_trace23("NATIVE_DEFENSE_STARTED", threat25, "PUSH", "native-ranged-special-action-observed",
+                        { core_input = "ACCEPTED" })
+                end
                 mod._ranged_push_observation25 = nil
             elseif not same25 then
-                mod._sd_trace23("UNKNOWN", mod._threat_cache[observed25.unit], "PUSH", "ranged-special-native-start-unobserved")
+                if observed25.scope49=="OFFENSIVE_CONTACT" then mod._sd_bump("gauntlet_native_start_unobserved49")
+                else mod._sd_trace23("UNKNOWN", mod._threat_cache[observed25.unit], "PUSH", "ranged-special-native-start-unobserved") end
                 mod._ranged_push_observation25 = nil
             end
         end
 
         -- One existing Core owner executes an immediate native extra or its
         -- exact HOLD -> observed windup -> legal light-release sequence.
-        if mod._ranged_push_request and ws.ranged then
+        if mod._ranged_push_request and ws.ranged and not ws.reload_protected19 then
             local age = now - (mod._ranged_push_request_t or 0)
             local rec = mod._ranged_push_unit and mod._threat_cache[mod._ranged_push_unit] or nil
             local request = mod._ranged_push_context25
-            local left = _ranged_push_attack_current25(request,rec,now)
+            local offense=request and request.scope49=="OFFENSIVE_CONTACT"
+            local left=not offense and _ranged_push_attack_current25(request,rec,now) or nil
             local clock = mod.smart_time
             local weapon_ext = ScriptUnit.has_extension(ctx.unit, "weapon_system")
             local hold_age = request and request.hold_main_t and now - request.hold_main_t
@@ -1184,7 +1398,7 @@ return function(shared)
                 and (not clock or (request.generation == clock:generation()
                     and request.simulation == clock:simulation_generation()))
                 and request.stage ~= "cancel"
-                and left and (ranged_push_source_current25(request,ws) or request.stage=="hold"
+                and (offense and mod._sd_contact_safe49(now) or not offense and left) and (ranged_push_source_current25(request,ws) or request.stage=="hold"
                     and ranged_push_owned25(now,ctx,ws,self)~=nil)
                 and not manual_handoff25 and not dodge_due25
             -- Cheap ownership/freshness vetoes precede native calls and rays.
@@ -1193,19 +1407,43 @@ return function(shared)
                 -- Reading fixed time can discover resimulation during preflight.
                 and (not clock or (request.generation == clock:generation()
                     and request.simulation == clock:simulation_generation()))
-                and _ranged_push_geometry25(ctx, timing, rec.unit)
-                and (timing.start_wait or 0) + timing.damage_time + CFG.PUSH_SAFETY_MARGIN < left
-                and (rec.family~="burster" or not mod._sd_burster_commit27
-                    or mod._sd_burster_commit27(ctx,ws,rec,now,timing)==true)
+                and (offense and mod._sd_contact_offer49(ctx,ws,now,request,timing)~=nil
+                    or not offense and _ranged_push_geometry25(ctx,timing,rec.unit)
+                    and (timing.start_wait or 0)+timing.damage_time+CFG.PUSH_SAFETY_MARGIN<left
+                    and (rec.family~="burster" or not mod._sd_burster_commit27
+                        or mod._sd_burster_commit27(ctx,ws,rec,now,timing)==true))
             if valid and timing.native_started and not request.native_started then
                 request.native_started = true
                 request.native_start_t25 = ws.action_start_t
                 request.native_context25 = ws.action_context_id146
-                mod._sd_trace23("NATIVE_DEFENSE_STARTED", rec, "PUSH", "native-special-windup-observed",
-                    { core_input = "ACCEPTED" })
+                if offense then mod._sd_bump("gauntlet_windup_native_start49")
+                else mod._sd_trace23("NATIVE_DEFENSE_STARTED",rec,"PUSH","native-special-windup-observed",{core_input="ACCEPTED"}) end
+            end
+            -- Gauntlet starts with a single press, then a distinct native hold.
+            -- No PRESS is replayed while waiting for the observed windup.
+            if valid and offense and timing.route.hold_raw49 and request.stage~="hold" then
+                valid=lookup[timing.route.hold_raw49] and input_cache[lookup[timing.route.hold_raw49]]
+                    and lookup[timing.raw_input] and input_cache[lookup[timing.raw_input]]
+            end
+            -- After geometry, protection and optional value checks, re-read
+            -- the exact owned windup and parser immediately before false HOLD.
+            if valid and timing.release then
+                valid=ranged_push_owned25(now,ctx,ws,self)==request
+                    and type(mod._sd_ranged_release_current54)=="function"
+                    and mod._sd_ranged_release_current54(ctx,ws,request,timing)==true
+                    and (not clock or (request.generation==clock:generation()
+                        and request.simulation==clock:simulation_generation()))
+            elseif valid and request.stage~="hold" then
+                valid=type(mod._sd_ranged_start_current54)=="function"
+                    and mod._sd_ranged_start_current54(ctx,ws,request,timing)==true
+                    and (not clock or (request.generation==clock:generation()
+                        and request.simulation==clock:simulation_generation()))
             end
             local written=valid and lookup[timing.raw_input]
                 and _cache_set(input_cache,lookup,timing.raw_input,index,timing.raw_value)
+            if written and offense and timing.route.hold_raw49 and request.stage~="hold" then
+                _cache_set(input_cache,lookup,timing.route.hold_raw49,index,true)
+            end
             if written then
                 _mark_injection(timing.release and "ranged-special-release" or
                     (timing.route and timing.route.kind == "windup" and "ranged-special-hold") or "ranged-push")
@@ -1213,21 +1451,24 @@ return function(shared)
                     if request.stage ~= "hold" then
                         request.stage, request.hold_fixed_t = "hold", timing.fixed_t
                         request.hold_main_t, request.hold_budget = now, timing.hold_budget
+                        request.hold_fixed_budget54=timing.hold_fixed_budget54
                         request.hold_written25 = true
                         request.input_handler25 = self
-                        mod._sd_trace23("INPUT_ACCEPTED", rec, "PUSH", "native-special-hold-input-accepted")
+                        if offense then mod._sd_bump("gauntlet_press_hold49")
+                        else mod._sd_trace23("INPUT_ACCEPTED",rec,"PUSH","native-special-hold-input-accepted") end
                     end
                     return
                 end
-                local decision25 = mod._sd_trace23("INPUT_ACCEPTED", rec, "PUSH", timing.release and
-                    "native-special-light-release-accepted" or "native-ranged-push-input-accepted")
-                if rec.family=="burster" and mod._sd_burster_push_input27 then
+                local decision25 = not offense and mod._sd_trace23("INPUT_ACCEPTED", rec, "PUSH", timing.release and
+                    (timing.route and timing.route.native_parser_duration_s and 'native-special-heavy-release-accepted'
+                        or 'native-special-light-release-accepted') or 'native-ranged-push-input-accepted')
+                if not offense and rec.family=="burster" and mod._sd_burster_push_input27 then
                     mod._sd_burster_push_input27(ctx,ws,rec,now,timing)
                 end
                 -- The recorder is opt-in; no extra native polling when disabled.
-                if decision25 then
+                if decision25 or offense then
                     request.at, request.input_fixed_t, request.unit = now, timing.fixed_t or
-                        (mod._sms.action_timing and mod._sms.action_timing.fixed_time(ws)), rec.unit
+                        (mod._sms.action_timing and mod._sms.action_timing.fixed_time(ws)), offense and request.contact_unit49 or rec.unit
                     request.input_context25,request.input_raw25=ws.action_context_id146,timing.raw_input
                     if type(request.input_fixed_t) == "number" then mod._ranged_push_observation25 = request end
                 end
@@ -1249,7 +1490,8 @@ return function(shared)
                         request.stage = "cancel"
                         request.native_start_t25 = ws.action_start_t
                         request.native_context25 = ws.action_context_id146
-                        mod._sd_trace23("UNKNOWN", rec, "PUSH", "own-windup-needs-native-cancel")
+                        if offense then mod._sd_bump("gauntlet_cancel_native49")
+                        else mod._sd_trace23("UNKNOWN", rec, "PUSH", "own-windup-needs-native-cancel") end
                     end
                     local held = _cache_set(input_cache, lookup, "weapon_extra_hold", index, true)
                     -- Automated dodge may cancel the native action. Let its
@@ -1269,7 +1511,7 @@ return function(shared)
                             and _cache_set(input_cache, lookup, "wield_1", index, true) then
                             request.cancel_input_t25 = now
                             _mark_injection("ranged-special-native-cancel")
-                            mod._sd_trace23("INPUT_ACCEPTED", rec, "PUSH", "native-wield-cancel-requested")
+                            if not offense then mod._sd_trace23("INPUT_ACCEPTED", rec, "PUSH", "native-wield-cancel-requested") end
                         end
                         return
                     end
@@ -1279,8 +1521,9 @@ return function(shared)
                         local observed_cancel = request.stage == "cancel" and request.cancel_input_t25
                             and ws.action_name == "action_unwield" and ws.template == request.template
                             and weapon_ext and weapon_ext._action_handler == request.handler
-                        mod._sd_trace23("UNKNOWN", rec, "PUSH", observed_cancel and
-                            "native-unwield-cancel-observed" or "owned-special-handoff-without-cancel-proof")
+                        if offense then mod._sd_bump(observed_cancel and "gauntlet_cancel_observed49" or "gauntlet_handoff_unqualified49")
+                        else mod._sd_trace23("UNKNOWN", rec, "PUSH", observed_cancel and
+                            "native-unwield-cancel-observed" or "owned-special-handoff-without-cancel-proof") end
                     end
                     retire_ranged_push25()
                 end
@@ -1439,40 +1682,9 @@ return function(shared)
             mod._auto_block_started_t = 0
         end
 
-        -- HOTFIX138: commit actual fixed-frame movement axes, instead of
-        -- silently testing missing lookup.move. Never replace physical WASD.
-        if mod._dodge_request and _dodge_request_window14615(now)
-            and mod._dodge_move_override and now <= (mod._dodge_move_until or 0) then
-            local committed138, reason138 = mod._sd_dodge_axes138.apply_if_neutral(
-                input_cache, lookup, index, mod._dodge_move_override,
-                self._pack_unpack_action_to_network_type_index)
-            if committed138 then
-                mod._sd_bump("dodge_axes_committed138")
-            else
-                -- The native cache is authoritative. Once axes fail, never
-                -- deliver a fresh synthetic dodge edge with a wrong direction.
-                -- Leave an existing manual dodge untouched. No fake post-lock.
-                mod._dodge_move_override = nil
-                mod._dodge_move_until = 0
-                if mod._dodge_force_move and mod._dodge_request then
-                    mod._dodge_request = false
-                    mod._dodge_request_hard = false
-                    mod._dodge_get_injected_until = -100
-                    mod._sd_settle_dodge_cooldown141(now,false)
-                    mod._sd_bump("elite140_dodge_commit_veto")
-                end
-                mod._dodge_force_move = false
-                if reason138 == "manual-direction" then
-                    mod._sd_bump("dodge_axes_manual_priority138")
-                else
-                    mod._sd_bump("dodge_axes_rejected138")
-                end
-            end
-        elseif now > (mod._dodge_move_until or 0) then
-            mod._dodge_move_override = nil
-            mod._dodge_force_move = false
-        end
-
+        -- Synthetic direction is staged only when an actual native dodge
+        -- edge will be delivered. A retry/release gap or sprint-exit wait
+        -- must not generate ordinary sideways walking near a ledge.
         if mod._slide_request then
             local slide_age = now - (mod._slide_request_t or 0)
             local ds = _dodge_state(ctx)
@@ -1513,14 +1725,29 @@ return function(shared)
                 if own_get_dodge then _cache_set(input_cache,lookup,'dodge',index,false) end
             elseif ds.dodging or ds.sliding then
                 if own_get_dodge then _cache_set(input_cache,lookup,'dodge',index,false) end
-            elseif _dodge_request_window14615(now) and lookup.dodge
-                and (not mod._dodge_manual_axes14615
-                    or mod._sd_dodge_axes138.same_manual_direction14615(mod._dodge_manual_axes14615,raw_axes138)) then
-                -- Native Sprint.check must exit first; no dodge edge while sprinting.
+                mod._sd_dodge_terrain_veto57(now,'native-inadmissible-movement')
+            elseif _dodge_request_window14615(now) and lookup.dodge then
+                -- A qualified aggregate getter has already delivered its
+                -- edge; do not make a competing fixed-frame injection.
+                if own_get_dodge then return end
+                local axes=mod._sd_dodge_axes138
+                local planned=mod._dodge_move_override
+                local current=axes.read(input_cache,lookup,index)
+                local allowed,why=axes.preflight(current,planned)
+                if allowed and mod._dodge_manual_axes14615 then
+                    allowed=axes.same_manual_direction14615(mod._dodge_manual_axes14615,current)
+                    if not allowed then why='manual-direction-changed' end
+                end
+                if planned and now>(mod._dodge_move_until or 0) then allowed,why=false,'deadline-direction' end
+                if not allowed then mod._sd_dodge_terrain_veto57(now,why);return end
+                -- Native Sprint.check must exit first. No synthetic axes or
+                -- dodge edge during that wait (same existing request TTL).
                 local sprint_ude=_unit_data(ctx.unit)
                 local sprint=sprint_ude and sprint_ude:read_component('sprint_character_state')
-                local waiting135=sprint and (sprint.is_sprinting==true or sprint.is_sprint_jumping==true)
-                if waiting135 then
+                if not sprint then mod._sd_dodge_terrain_veto57(now,'native-unknown-sprint');return end
+                if sprint.is_sprinting==true or sprint.is_sprint_jumping==true then
+                    local safe,reason=mod._sd_dodge_commit_geometry57(ctx,current,planned,'preflight')
+                    if not safe then mod._sd_dodge_terrain_veto57(now,reason);return end
                     local hold=_cache_get(input_cache,lookup,'hold_to_sprint',index)
                     if sprint.is_sprint_jumping~=true and not mod._slide_request then
                         if hold==true then
@@ -1531,32 +1758,53 @@ return function(shared)
                             end
                         end
                     end
-                    return -- wait for native walking within the existing request window
+                    mod._sd_bump('dodge58_sprint_wait')
+                    return
                 end
-                if not mod._slide_request then
-                    for _,key in ipairs({"sprint","sprinting","sprint_pressed"}) do
-                        if lookup[key] then _cache_set(input_cache,lookup,key,index,false) end
+                if ds.native_ready23 and (ds.cooldown_eta or 0)>0 then
+                    mod._sd_bump('dodge58_native_cooldown_wait');return
+                end
+                if now>=(mod._dodge_emergency_release_until96 or -100) and _dodge_edge_active(now) then
+                    local prepared
+                    if planned then
+                        prepared,why=axes.prepare_if_neutral(input_cache,lookup,index,planned,self._pack_unpack_action_to_network_type_index)
+                        if not prepared then mod._sd_dodge_terrain_veto57(now,why);return end
                     end
-                end
-                -- Hard-disabler requests use short release gaps to recreate rising edges if the
-                -- first press arrived during an action-recovery frame. The game still receives
-                -- only normal dodge/move inputs and remains authoritative about accepting them.
-                if now < (mod._dodge_emergency_release_until96 or -100) then
-                    _cache_set(input_cache,lookup,"dodge",index,false)
-                elseif _dodge_edge_active(now) then
-                    if _cache_set(input_cache, lookup, "dodge", index, true) then
-                        mod._sd_note_dodge_input18(ctx)
-                        if mod._sd_dodge_request_current18(ctx) then
-                            mod._dodge_pulses = (mod._dodge_pulses or 0) + 1
-                            mod._dodge_cache_pulses_request = (mod._dodge_cache_pulses_request or 0) + 1
-                            mod._sd_bump("dodge_cache_pulses")
-                            _mark_injection("dodge")
-                        else
-                            _cache_set(input_cache,lookup,"dodge",index,false)
+                    local safe,reason=mod._sd_dodge_commit_geometry57(ctx,current,prepared and prepared.direction or nil,'commit')
+                    if not safe then mod._sd_dodge_terrain_veto57(now,reason);return end
+                    if not _dodge_edge_active(_now()) or not mod._sd_dodge_request_current18(ctx) then
+                        mod._sd_dodge_terrain_veto57(now,'deadline-at-commit');return
+                    end
+                    if not prepared and not axes.same_manual_direction14615(current,axes.read(input_cache,lookup,index)) then
+                        mod._sd_dodge_terrain_veto57(now,'manual-direction-changed-at-commit');return
+                    end
+                    -- No manual bit may be cleared or claimed. Cache and
+                    -- axes are validated before the paired writes; roll back
+                    -- only our own false->true bit if staging fails.
+                    local raw_bit=_cache_get(input_cache,lookup,'dodge',index)
+                    if raw_bit~=false then mod._sd_dodge_terrain_veto57(now,raw_bit==true and 'manual-dodge' or 'native-unknown-dodge-bit');return end
+                    if not _cache_set(input_cache,lookup,'dodge',index,true) then
+                        mod._sd_dodge_terrain_veto57(now,'native-unknown-dodge-cache');return
+                    end
+                    if prepared then
+                        local committed,err=axes.commit_prepared(input_cache,lookup,index,prepared)
+                        if not committed then
+                            _cache_set(input_cache,lookup,'dodge',index,false)
+                            mod._sd_dodge_terrain_veto57(now,err);return
+                        end
+                        mod._sd_bump('dodge_axes_committed138')
+                    end
+                    if not mod._slide_request then
+                        for _,key in ipairs({'sprint','sprinting','sprint_pressed'}) do
+                            if lookup[key] then _cache_set(input_cache,lookup,key,index,false) end
                         end
                     end
-                else
-                    _cache_set(input_cache,lookup,"dodge",index,false)
+                    mod._sd_note_dodge_input18(ctx)
+                    mod._dodge_pulses=(mod._dodge_pulses or 0)+1
+                    mod._dodge_cache_pulses_request=(mod._dodge_cache_pulses_request or 0)+1
+                    mod._sd_bump('dodge_cache_pulses')
+                    mod._sd_bump('dodge58_fixed_delivered')
+                    _mark_injection('dodge')
                 end
             else
                 local expired_hard = mod._dodge_request_hard == true
@@ -1573,6 +1821,8 @@ return function(shared)
                 mod._dodge_move_until = 0
                 mod._dodge_force_move = false
                 mod._sd_bump("dodge_expired")
+                mod._sd_bump('dodge58_terminal_'..(not lookup.dodge and 'axes_unknown' or 'expired'))
+                mod._sd_dodge_geometry58=nil
                 if now - (mod._last_dodge_expire_warn_t or -100) >= 1.5 then
                     mod:info("dodge request expired without movement_state confirmation (target=%s hard=%s action=%s cache_pulses=%d get_pulses=%d lookup_dodge=%s cache_slot=%s consecutive=%s cooldown_eta=%.3f reset_eta=%.3f native_clock=%s native_t=%.3f next_factor=%.3f)",
                         tostring(mod._dodge_request_name), tostring(expired_hard), tostring(ws and ws.action_name or "none"),
@@ -1592,7 +1842,10 @@ return function(shared)
         if mod._voltaic_request and lookup.combat_ability_pressed then
             local physical_f=_cache_get(input_cache,lookup,"combat_ability_pressed",index)==true
             local external_reason=mod._v45_external_f_reason
-            local allowed=not physical_f and now-(mod._voltaic_request_t or 0)<=CFG.VOLTAIC_REQUEST_TTL
+            -- Only the actual imminent Hound/Trapper last-resort owner below
+            -- may interrupt a reload; delegated ordinary Pet F cannot.
+            local allowed=not physical_f and (not ws.reload_protected19 or not external_reason)
+                and now-(mod._voltaic_request_t or 0)<=CFG.VOLTAIC_REQUEST_TTL
             local fresh_ctx=allowed and _scan(now,true) or nil
             local vs=fresh_ctx and _voltaic_state(fresh_ctx) or nil
             local rec=mod._v47_f_request_unit and mod._threat_cache[mod._v47_f_request_unit]
@@ -1637,8 +1890,9 @@ return function(shared)
                 end
                 if next(token.units)==nil then allowed=false end
             end
-            local stamp=allowed and mod._v47_f_gate:allow(now,token)
-                and mod._v47_f_api.capture(fresh_ctx.unit,mod.smart_time,mod._intent_epoch or 0)
+            local ready39=mod._startup_provider39()
+            local stamp=allowed and ready39 and ready39.gate:allow(now,token)
+                and ready39.api.capture(fresh_ctx.unit,ready39.clock,mod._intent_epoch or 0)
             if stamp and _cache_set(input_cache,lookup,"combat_ability_pressed",index,true) then
                 local ticket=mod._v47_f_gate:emitted(now,stamp,token)
                 if external_reason then
@@ -1658,7 +1912,7 @@ return function(shared)
             local stop=mod._doctrine_stop_request==true
             local requested_at=stop and mod._doctrine_stop_request_t or mod._doctrine_request_t
             local pet=get_mod("SmartPetCommander")
-            if mod._smart_feature_enabled("SmartDefense") and pet and pet._auto_doctrine_prepare_input
+            if not ws.reload_protected19 and mod._smart_feature_enabled("SmartDefense") and pet and pet._auto_doctrine_prepare_input
                 and requested_at and now>=requested_at and now-requested_at<=CFG.DOCTRINE_REQUEST_TTL
                 and _cache_get(input_cache,lookup,"combat_ability_pressed",index)==false then
                 local receipt=pet._auto_doctrine_prepare_input(ctx.unit,stop)
@@ -1676,7 +1930,9 @@ return function(shared)
     -- by Core, not a fresh read of a possibly different native action.
     mod:hook_safe("HumanInputHandler", "_parse_input", function(self,input_cache,input_service,index)
         local settlement={}
-        parse_input140(self,input_cache,input_service,index,settlement)
+        local ok,err=pcall(parse_input140,self,input_cache,input_service,index,settlement)
+        mod._sd_dodge_sample58,mod._sd_dodge_geometry58=nil,nil
+        if not ok then error(err,0) end
         local trigger=mod._melee_trigger23
         if settlement.frame and trigger and trigger.frame139==settlement.frame
             and mod._sms and mod._sms.settle_charge_frame139 then

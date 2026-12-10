@@ -1,0 +1,109 @@
+{
+  "checkpoint": "OFFLINE-68",
+  "runtime_checkpoint": "OFFLINE-67",
+  "provenance": "USER_SUPPLIED_INDEPENDENTLY_VERIFIED_FINDINGS_RAW_LOG_UNAVAILABLE_LOCALLY",
+  "raw_log_sha256_reported": "cf4b03209d83465cac42c574828918c3dff532b42ed46ed37677dd92929f8343",
+  "raw_bytes_reported": 520833,
+  "lines_reported": 4314,
+  "canonical_reported": "ffdac94292526a012d590339501f0ea59c430b463538a2d9acf4f0e859307f70",
+  "canonical_line": 1226,
+  "runtime_label": "1.14.0-b839638",
+  "revision": 143456,
+  "native_authority": "1.14.1; exact live correspondence unverified",
+  "scope": "operative selection, inventory automation, repeated native profile reads, orderly shutdown; no completed gameplay mission or qualified level-up",
+  "observations": {
+    "curio": {
+      "max_line": 2159,
+      "max": 5,
+      "red_upgrade": "UNSUPPORTED",
+      "discovery_line": 2234,
+      "queued": 49,
+      "started": 0,
+      "confirmed": 0,
+      "completed": 0,
+      "reserve_lines": [
+        2754,
+        3268,
+        3947
+      ],
+      "old_credit_floor": 150000,
+      "acknowledged_crafting": 0
+    },
+    "purchase": {
+      "backend_and_gear_confirmed": 9,
+      "missing_mk": 5,
+      "smart_replacement": 4,
+      "total_credits": 86805,
+      "wallet_before": 126606,
+      "wallet_after": 39801,
+      "wallet_provenance": "NATIVE_CACHE_NOT_AUTHORITATIVE_READBACK",
+      "lines": [
+        2534,
+        2561,
+        2584,
+        2603,
+        3692,
+        3706,
+        3721,
+        3743,
+        3760
+      ]
+    },
+    "mark": {
+      "line": 2965,
+      "source": "chainaxe_p1_m2",
+      "target": "chainaxe_p1_m1",
+      "result": "TARGET_READBACK_CONFIRMED"
+    },
+    "journal": {
+      "count": 16,
+      "first_line": 2198,
+      "reason": "OWNED55_PURCHASE_UNCONFIRMED63",
+      "exact_saved_receipt_unknown": true
+    },
+    "replacement": {
+      "line": 2741,
+      "reason": "REPLACEMENT_PREPARATION_OR_CONTEXT_CHANGED"
+    },
+    "wallet": {
+      "native_read_confirmed": 47,
+      "presentation_updated": 47,
+      "all_visible_values_proven": false
+    },
+    "pokuty": {
+      "ready": 46,
+      "definitions": 1210,
+      "completed": 560,
+      "open": 650,
+      "unknown": 0,
+      "all_panel_rendering_proven": false
+    },
+    "build": {
+      "layout_mismatch_observations": 63,
+      "managed_updates_confirmed": 0,
+      "qualified_levelup": false
+    },
+    "requests": {
+      "wallet": 104,
+      "account_wallet": 53,
+      "character_wallet": 51,
+      "gear_including_pagination": 88,
+      "progression": 64,
+      "catalogue_summaries": 21
+    },
+    "progression": {
+      "allocation_passes": 3,
+      "tracks": 75,
+      "candidates": 50,
+      "writes": 0,
+      "fodder": 0,
+      "global_summary_observed": false
+    },
+    "secondary": {
+      "item_package_errors": 10,
+      "attribution": "UNKNOWN",
+      "shutdown_localization": "reported; no speculative correction"
+    }
+  },
+  "executable_acceptance": "NOT_ATTEMPTED"
+}

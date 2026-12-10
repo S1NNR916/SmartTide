@@ -6,7 +6,7 @@ return {
     is_togglable = true,
     allow_rehooking = true,
     options = {
-        collapsed_widgets = { "group_sa_core", "group_sa_arbites", "group_sa_skitarii", "group_sa_veteran", "group_sa_zealot", "group_sa_psyker", "group_sa_ogryn", "group_sa_hive_scum" },
+        collapsed_widgets = { "group_sa_core", "group_sa_arbites", "group_sa_skitarii", "group_sa_veteran", "group_sa_zealot", "group_sa_psyker", "group_sa_ogryn", "group_sa_hive_scum", "group_sa_dauntless" },
         widgets = {
             {
                 setting_id = "group_sa_core",
@@ -89,6 +89,14 @@ return {
                 sub_widgets = {
                     { setting_id = "smart_ogryn_f", type = "checkbox", default_value = true },
                     { setting_id = "smart_ogryn_g", type = "checkbox", default_value = true },
+                },
+            },
+            {
+                setting_id = "group_sa_dauntless",
+                type = "group",
+                sub_widgets = {
+                    { setting_id = "smart_dauntless_prayer", type = "checkbox", default_value = true },
+                    { setting_id = "smart_dauntless_holy_grenade", type = "checkbox", default_value = true },
                 },
             },
             {

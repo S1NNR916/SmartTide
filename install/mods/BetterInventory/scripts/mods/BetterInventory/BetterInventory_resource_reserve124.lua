@@ -2,8 +2,8 @@
 -- The existing Reserve124 standard semantics are preserved for legacy call sites.
 local Policy = {}
 local FLOORS = {
-    RESERVE_STANDARD = { credits = 150000, plasteel = 2500, diamantine = 2500 },
-    RESERVE_MASTERY_POWER_CAP = { credits = 200000, plasteel = 5000, diamantine = 5000 },
+    RESERVE_STANDARD = { credits = 50000, plasteel = 2500, diamantine = 2500 },
+    RESERVE_MASTERY_POWER_CAP = { credits = 50000, plasteel = 5000, diamantine = 5000 },
     GODROLL_PURCHASE_EXEMPT = { credits = 0, plasteel = 0, diamantine = 0 },
     ARMOURY_BUY_NATIVE_ONLY = { credits = 0, plasteel = 0, diamantine = 0 },
 }
@@ -61,6 +61,13 @@ function Policy.can_spend_for(wallet, cost, policy, purchase)
     if type(wallet) ~= 'table' or type(cost) ~= 'table' then
         return false, 'wallet_or_cost_unavailable'
     end
+    -- A verified zero-cost operation cannot reduce an existing reserve.
+    local free=true
+    for _,kind in ipairs(ORDER) do
+        local required=amount(cost[kind]); if required==nil then return false,kind..'_unverified' end
+        if required~=0 then free=false end
+    end
+    if free then return true,'no_resource_spend' end
     for _, kind in ipairs(ORDER) do
         local available, required = amount(wallet[kind]), amount(cost[kind])
         if available == nil or required == nil then return false, kind .. '_unverified' end
@@ -80,6 +87,7 @@ function Policy.can_spend_single_for(currency, balance, price, policy, purchase)
         if currency ~= 'marks' then return false, 'unsupported_currency' end
         return available >= required, available >= required and 'marks_affordable' or 'marks_insufficient'
     end
+    if required==0 then return true,'no_resource_spend' end
     if available < required then return false, 'insufficient_funds' end
     return available - required >= minimum[currency],
         available - required >= minimum[currency] and 'reserve_preserved' or 'below_reserve'
@@ -94,6 +102,21 @@ function Policy.can_spend_single(currency, balance, cost)
     end
     return Policy.can_spend_single_for(currency, balance, cost, 'RESERVE_STANDARD')
 end
-Policy.version = 'HOTFIX146_SMART_MASTERY_RESERVES'
+-- Inspection does not authorize spending. It distinguishes a wallet below
+-- the floor (no paid recipe can repair it) from an item-specific shortfall.
+function Policy.inspect68(wallet,cost,policy)
+    local floor=Policy.floor(policy)
+    if not floor or type(wallet)~='table' or type(cost)~='table' then return nil end
+    local detail,base_deficit={},false
+    for _,kind in ipairs(ORDER) do
+        local have,need=amount(wallet[kind]),amount(cost[kind])
+        if have==nil or need==nil then return nil end
+        detail[kind]={available=have,cost=need,floor=floor[kind],
+            reserve_deficit=math.max(0,floor[kind]+need-have),insufficient=math.max(0,need-have)}
+        if have<floor[kind] then base_deficit=true end
+    end
+    return detail,base_deficit
+end
+Policy.version = 'OFFLINE68_CREDIT_50000_MATERIAL_FLOORS_PRESERVED' 
 Policy._test = { verified_godroll = verified_godroll, amount = amount }
 return Policy

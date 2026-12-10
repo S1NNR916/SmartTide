@@ -1,0 +1,194 @@
+[
+  {
+    "id": "HOTFIX09-01",
+    "scenario": "Cold process startup without previously poisoned require cache",
+    "formal_executable_acceptance": "NOT_ATTEMPTED",
+    "status": "NOT_ATTEMPTED"
+  },
+  {
+    "id": "HOTFIX09-02",
+    "scenario": "StateSplash to StateTitle native sequence",
+    "formal_executable_acceptance": "NOT_ATTEMPTED",
+    "status": "NOT_ATTEMPTED"
+  },
+  {
+    "id": "HOTFIX09-03",
+    "scenario": "Every enabled mod entrypoint and DMF implicit startup",
+    "formal_executable_acceptance": "NOT_ATTEMPTED",
+    "status": "NOT_ATTEMPTED"
+  },
+  {
+    "id": "HOTFIX09-04",
+    "scenario": "No mod eager native network_constants import",
+    "formal_executable_acceptance": "NOT_ATTEMPTED",
+    "status": "NOT_ATTEMPTED"
+  },
+  {
+    "id": "HOTFIX09-05",
+    "scenario": "Native master-data item and attachment lookup before require",
+    "formal_executable_acceptance": "NOT_ATTEMPTED",
+    "status": "NOT_ATTEMPTED"
+  },
+  {
+    "id": "HOTFIX09-06",
+    "scenario": "Native connection manager legitimate require",
+    "formal_executable_acceptance": "NOT_ATTEMPTED",
+    "status": "NOT_ATTEMPTED"
+  },
+  {
+    "id": "HOTFIX09-07",
+    "scenario": "Qualified completed require store descriptor identity",
+    "formal_executable_acceptance": "NOT_ATTEMPTED",
+    "status": "NOT_ATTEMPTED"
+  },
+  {
+    "id": "HOTFIX09-08",
+    "scenario": "Missing global NetworkConstants",
+    "formal_executable_acceptance": "NOT_ATTEMPTED",
+    "status": "NOT_ATTEMPTED"
+  },
+  {
+    "id": "HOTFIX09-09",
+    "scenario": "Partially constructed descriptor or noninteger max",
+    "formal_executable_acceptance": "NOT_ATTEMPTED",
+    "status": "NOT_ATTEMPTED"
+  },
+  {
+    "id": "HOTFIX09-10",
+    "scenario": "Ordinary valid action context increment",
+    "formal_executable_acceptance": "NOT_ATTEMPTED",
+    "status": "NOT_ATTEMPTED"
+  },
+  {
+    "id": "HOTFIX09-11",
+    "scenario": "Exact native action-context wrap",
+    "formal_executable_acceptance": "NOT_ATTEMPTED",
+    "status": "NOT_ATTEMPTED"
+  },
+  {
+    "id": "HOTFIX09-12",
+    "scenario": "Unknown action-context optional transition denied",
+    "formal_executable_acceptance": "NOT_ATTEMPTED",
+    "status": "NOT_ATTEMPTED"
+  },
+  {
+    "id": "HOTFIX09-13",
+    "scenario": "All 21 Core installers and startup publication",
+    "formal_executable_acceptance": "NOT_ATTEMPTED",
+    "status": "NOT_ATTEMPTED"
+  },
+  {
+    "id": "HOTFIX09-14",
+    "scenario": "Actual segment7 discharge API functions",
+    "formal_executable_acceptance": "NOT_ATTEMPTED",
+    "status": "NOT_ATTEMPTED"
+  },
+  {
+    "id": "HOTFIX09-15",
+    "scenario": "Optional segment21 coordinator status distinguished",
+    "formal_executable_acceptance": "NOT_ATTEMPTED",
+    "status": "NOT_ATTEMPTED"
+  },
+  {
+    "id": "HOTFIX09-16",
+    "scenario": "Pet startup with current complete provider",
+    "formal_executable_acceptance": "NOT_ATTEMPTED",
+    "status": "NOT_ATTEMPTED"
+  },
+  {
+    "id": "HOTFIX09-17",
+    "scenario": "Pet startup before provider and late binding",
+    "formal_executable_acceptance": "NOT_ATTEMPTED",
+    "status": "NOT_ATTEMPTED"
+  },
+  {
+    "id": "HOTFIX09-18",
+    "scenario": "Provider missing without fake fallback",
+    "formal_executable_acceptance": "NOT_ATTEMPTED",
+    "status": "NOT_ATTEMPTED"
+  },
+  {
+    "id": "HOTFIX09-19",
+    "scenario": "No duplicate gate/hook installation",
+    "formal_executable_acceptance": "NOT_ATTEMPTED",
+    "status": "NOT_ATTEMPTED"
+  },
+  {
+    "id": "HOTFIX09-20",
+    "scenario": "Provider generation replacement and stale retirement",
+    "formal_executable_acceptance": "NOT_ATTEMPTED",
+    "status": "NOT_ATTEMPTED"
+  },
+  {
+    "id": "HOTFIX09-21",
+    "scenario": "Mod unload/reload",
+    "formal_executable_acceptance": "NOT_ATTEMPTED",
+    "status": "NOT_ATTEMPTED"
+  },
+  {
+    "id": "HOTFIX09-22",
+    "scenario": "Title continuation only after actual framework readiness",
+    "formal_executable_acceptance": "NOT_ATTEMPTED",
+    "status": "NOT_ATTEMPTED"
+  },
+  {
+    "id": "HOTFIX09-23",
+    "scenario": "Manual login and genuine backend error path",
+    "formal_executable_acceptance": "NOT_ATTEMPTED",
+    "status": "NOT_ATTEMPTED"
+  },
+  {
+    "id": "HOTFIX09-24",
+    "scenario": "No infinite retry",
+    "formal_executable_acceptance": "NOT_ATTEMPTED",
+    "status": "NOT_ATTEMPTED"
+  },
+  {
+    "id": "HOTFIX09-25",
+    "scenario": "Legitimate backend login success",
+    "formal_executable_acceptance": "NOT_ATTEMPTED",
+    "status": "NOT_ATTEMPTED"
+  },
+  {
+    "id": "HOTFIX09-26",
+    "scenario": "Reconnect",
+    "formal_executable_acceptance": "NOT_ATTEMPTED",
+    "status": "NOT_ATTEMPTED"
+  },
+  {
+    "id": "HOTFIX09-27",
+    "scenario": "Character selection and hub entry",
+    "formal_executable_acceptance": "NOT_ATTEMPTED",
+    "status": "NOT_ATTEMPTED"
+  },
+  {
+    "id": "HOTFIX09-28",
+    "scenario": "Normal shutdown",
+    "formal_executable_acceptance": "NOT_ATTEMPTED",
+    "status": "NOT_ATTEMPTED"
+  },
+  {
+    "id": "HOTFIX09-29",
+    "scenario": "Native Buff class hook registration",
+    "formal_executable_acceptance": "NOT_ATTEMPTED",
+    "status": "NOT_ATTEMPTED"
+  },
+  {
+    "id": "HOTFIX09-30",
+    "scenario": "Missing weapon localization fallback and no fabricated mark",
+    "formal_executable_acceptance": "NOT_ATTEMPTED",
+    "status": "NOT_ATTEMPTED"
+  },
+  {
+    "id": "HOTFIX09-31",
+    "scenario": "Exact package marker and actual installed-byte identity",
+    "formal_executable_acceptance": "NOT_ATTEMPTED",
+    "status": "NOT_ATTEMPTED"
+  },
+  {
+    "id": "HOTFIX09-32",
+    "scenario": "Prior ability contracts retained",
+    "formal_executable_acceptance": "NOT_ATTEMPTED",
+    "status": "NOT_ATTEMPTED"
+  }
+]

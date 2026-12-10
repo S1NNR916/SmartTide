@@ -1,0 +1,106 @@
+[
+  {
+    "id": "OFFLINE50-001",
+    "incident": "P0-B18-GRENADE-LIFECYCLE-ORIENTATION-REGRESSION-14",
+    "area": "Holy",
+    "requirement": "Exact nested native three-result resource return matches wrapper target/actual and current equipped slot/pool; reject missing third result.",
+    "executable_acceptance": "NOT_ATTEMPTED",
+    "evidence": "PENDING_INDEPENDENT_CURRENT_BUILD_AND_INSTALLED_BYTES"
+  },
+  {
+    "id": "OFFLINE50-002",
+    "incident": "P0-B18-GRENADE-LIFECYCLE-ORIENTATION-REGRESSION-14",
+    "area": "Holy",
+    "requirement": "Exact resource payment or qualified native free use; unrelated live balance or partial debit cannot settle success.",
+    "executable_acceptance": "NOT_ATTEMPTED",
+    "evidence": "PENDING_INDEPENDENT_CURRENT_BUILD_AND_INSTALLED_BYTES"
+  },
+  {
+    "id": "OFFLINE50-003",
+    "incident": "P0-B18-GRENADE-LIFECYCLE-ORIENTATION-REGRESSION-14",
+    "area": "Holy",
+    "requirement": "Host projectile must be newly registered within exact native callback; client local dispatch alone never asserts host creation.",
+    "executable_acceptance": "NOT_ATTEMPTED",
+    "evidence": "PENDING_INDEPENDENT_CURRENT_BUILD_AND_INSTALLED_BYTES"
+  },
+  {
+    "id": "OFFLINE50-004",
+    "incident": "P0-B18-GRENADE-LIFECYCLE-ORIENTATION-REGRESSION-14",
+    "area": "Holy",
+    "requirement": "Only exact holy_grenade fuse child and native Holy fog template registered; foreign smoke or unknown child remains unobserved.",
+    "executable_acceptance": "NOT_ATTEMPTED",
+    "evidence": "PENDING_INDEPENDENT_CURRENT_BUILD_AND_INSTALLED_BYTES"
+  },
+  {
+    "id": "OFFLINE50-005",
+    "incident": "P0-B18-GRENADE-LIFECYCLE-ORIENTATION-REGRESSION-14",
+    "area": "Holy",
+    "requirement": "Actual in-fog buff identity and removal observed separately; exact newly added sticky/leaving buff instance only, no damage/heal claim.",
+    "executable_acceptance": "NOT_ATTEMPTED",
+    "evidence": "PENDING_INDEPENDENT_CURRENT_BUILD_AND_INSTALLED_BYTES"
+  },
+  {
+    "id": "OFFLINE50-006",
+    "incident": "P0-B18-GRENADE-LIFECYCLE-ORIENTATION-REGRESSION-14",
+    "area": "Holy",
+    "requirement": "Fog terminal deduplicated on native destroy/network removal; no veteran smoke penance credit.",
+    "executable_acceptance": "NOT_ATTEMPTED",
+    "evidence": "PENDING_INDEPENDENT_CURRENT_BUILD_AND_INSTALLED_BYTES"
+  },
+  {
+    "id": "OFFLINE50-007",
+    "incident": "P0-B18-GRENADE-LIFECYCLE-ORIENTATION-REGRESSION-14",
+    "area": "Throwable",
+    "requirement": "Conventional native requested and actual charge debit match; qualified free use, partial and unqualified unknown separated.",
+    "executable_acceptance": "NOT_ATTEMPTED",
+    "evidence": "PENDING_INDEPENDENT_CURRENT_BUILD_AND_INSTALLED_BYTES"
+  },
+  {
+    "id": "OFFLINE50-008",
+    "incident": "P0-B18-GRENADE-LIFECYCLE-ORIENTATION-REGRESSION-14",
+    "area": "Barrel",
+    "requirement": "Two or more independently qualified low-exposure teammates allowed only within aggregate forecast budget; duplicate player identity not double counted.",
+    "executable_acceptance": "NOT_ATTEMPTED",
+    "evidence": "PENDING_INDEPENDENT_CURRENT_BUILD_AND_INSTALLED_BYTES"
+  },
+  {
+    "id": "OFFLINE50-009",
+    "incident": "P0-B18-GRENADE-LIFECYCLE-ORIENTATION-REGRESSION-14",
+    "area": "Barrel",
+    "requirement": "Any individual veto or aggregate budget violation prevents automatic action; persistent fire safety unchanged.",
+    "executable_acceptance": "NOT_ATTEMPTED",
+    "evidence": "PENDING_INDEPENDENT_CURRENT_BUILD_AND_INSTALLED_BYTES"
+  },
+  {
+    "id": "OFFLINE50-010",
+    "incident": "P0-B18-GRENADE-LIFECYCLE-ORIENTATION-REGRESSION-14",
+    "area": "DEV27",
+    "requirement": "Exact owned Gauntlet contact start and native sweep callbacks recorded; no automatic credit for foreign or manual action.",
+    "executable_acceptance": "NOT_ATTEMPTED",
+    "evidence": "PENDING_INDEPENDENT_CURRENT_BUILD_AND_INSTALLED_BYTES"
+  },
+  {
+    "id": "OFFLINE50-011",
+    "incident": "P0-B18-GRENADE-LIFECYCLE-ORIENTATION-REGRESSION-14",
+    "area": "DEV27",
+    "requirement": "Native penetration termination and actual scheduled explosion separated; stale, canceled, empty and unscheduled outcomes distinct.",
+    "executable_acceptance": "NOT_ATTEMPTED",
+    "evidence": "PENDING_INDEPENDENT_CURRENT_BUILD_AND_INSTALLED_BYTES"
+  },
+  {
+    "id": "OFFLINE50-012",
+    "incident": "P0-B18-GRENADE-LIFECYCLE-ORIENTATION-REGRESSION-14",
+    "area": "DEV27",
+    "requirement": "Exact native effect execution and actual clip debit recorded separately; no damage confirmation from effect dispatch.",
+    "executable_acceptance": "NOT_ATTEMPTED",
+    "evidence": "PENDING_INDEPENDENT_CURRENT_BUILD_AND_INSTALLED_BYTES"
+  },
+  {
+    "id": "OFFLINE50-013",
+    "incident": "P0-B18-GRENADE-LIFECYCLE-ORIENTATION-REGRESSION-14",
+    "area": "DEV27",
+    "requirement": "Action finish is terminal, canceled schedule stays unexecuted, context or epoch loss retires unknown.",
+    "executable_acceptance": "NOT_ATTEMPTED",
+    "evidence": "PENDING_INDEPENDENT_CURRENT_BUILD_AND_INSTALLED_BYTES"
+  }
+]

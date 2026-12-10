@@ -1,0 +1,213 @@
+{
+  "mission_registry_count": 32,
+  "coop": 24,
+  "dynamic": 2,
+  "non_mission": 6,
+  "historical_numbered": 22,
+  "reviewed_only": 2,
+  "complete_independent_114_graphs": 0,
+  "all_declared_visible_headers_match": 20,
+  "objective_rows": 508,
+  "coop_objective_rows": 327,
+  "coop_dispositions": {
+    "EXACT_114_HEADER_AND_HISTORICAL_ORDINAL": 271,
+    "NATIVE_HIDDEN_NOT_PUBLIC": 19,
+    "UNMAPPED_VISIBLE_OR_CHANGED_HEADER": 11,
+    "EXACT_114_HEADER_REVIEWED_PHASE_ONLY": 24,
+    "NON_MAIN_CATEGORY": 2
+  },
+  "remaining_by_map": [
+    {
+      "mission": "cm_archives",
+      "visible_exact_ordinal": 15,
+      "visible_phase_only": 0,
+      "visible_unmapped": 0,
+      "stale_mapping": 0,
+      "status": "HISTORICAL_NUMBERED_ALL_DECLARED_VISIBLE_HEADERS_MATCH"
+    },
+    {
+      "mission": "cm_habs",
+      "visible_exact_ordinal": 8,
+      "visible_phase_only": 0,
+      "visible_unmapped": 0,
+      "stale_mapping": 0,
+      "status": "HISTORICAL_NUMBERED_ALL_DECLARED_VISIBLE_HEADERS_MATCH"
+    },
+    {
+      "mission": "cm_raid",
+      "visible_exact_ordinal": 15,
+      "visible_phase_only": 0,
+      "visible_unmapped": 0,
+      "stale_mapping": 0,
+      "status": "HISTORICAL_NUMBERED_ALL_DECLARED_VISIBLE_HEADERS_MATCH"
+    },
+    {
+      "mission": "core_research",
+      "visible_exact_ordinal": 24,
+      "visible_phase_only": 0,
+      "visible_unmapped": 0,
+      "stale_mapping": 0,
+      "status": "HISTORICAL_NUMBERED_ALL_DECLARED_VISIBLE_HEADERS_MATCH"
+    },
+    {
+      "mission": "dm_forge",
+      "visible_exact_ordinal": 20,
+      "visible_phase_only": 0,
+      "visible_unmapped": 0,
+      "stale_mapping": 0,
+      "status": "HISTORICAL_NUMBERED_ALL_DECLARED_VISIBLE_HEADERS_MATCH"
+    },
+    {
+      "mission": "dm_propaganda",
+      "visible_exact_ordinal": 22,
+      "visible_phase_only": 0,
+      "visible_unmapped": 0,
+      "stale_mapping": 0,
+      "status": "HISTORICAL_NUMBERED_ALL_DECLARED_VISIBLE_HEADERS_MATCH"
+    },
+    {
+      "mission": "dm_rise",
+      "visible_exact_ordinal": 14,
+      "visible_phase_only": 0,
+      "visible_unmapped": 0,
+      "stale_mapping": 0,
+      "status": "HISTORICAL_NUMBERED_ALL_DECLARED_VISIBLE_HEADERS_MATCH"
+    },
+    {
+      "mission": "dm_stockpile",
+      "visible_exact_ordinal": 10,
+      "visible_phase_only": 0,
+      "visible_unmapped": 0,
+      "stale_mapping": 0,
+      "status": "HISTORICAL_NUMBERED_ALL_DECLARED_VISIBLE_HEADERS_MATCH"
+    },
+    {
+      "mission": "fm_armoury",
+      "visible_exact_ordinal": 13,
+      "visible_phase_only": 0,
+      "visible_unmapped": 0,
+      "stale_mapping": 0,
+      "status": "HISTORICAL_NUMBERED_ALL_DECLARED_VISIBLE_HEADERS_MATCH"
+    },
+    {
+      "mission": "fm_cargo",
+      "visible_exact_ordinal": 10,
+      "visible_phase_only": 0,
+      "visible_unmapped": 0,
+      "stale_mapping": 0,
+      "status": "HISTORICAL_NUMBERED_ALL_DECLARED_VISIBLE_HEADERS_MATCH"
+    },
+    {
+      "mission": "fm_resurgence",
+      "visible_exact_ordinal": 11,
+      "visible_phase_only": 0,
+      "visible_unmapped": 0,
+      "stale_mapping": 0,
+      "status": "HISTORICAL_NUMBERED_ALL_DECLARED_VISIBLE_HEADERS_MATCH"
+    },
+    {
+      "mission": "hm_cartel",
+      "visible_exact_ordinal": 14,
+      "visible_phase_only": 0,
+      "visible_unmapped": 0,
+      "stale_mapping": 0,
+      "status": "HISTORICAL_NUMBERED_ALL_DECLARED_VISIBLE_HEADERS_MATCH"
+    },
+    {
+      "mission": "hm_complex",
+      "visible_exact_ordinal": 9,
+      "visible_phase_only": 0,
+      "visible_unmapped": 0,
+      "stale_mapping": 0,
+      "status": "HISTORICAL_NUMBERED_ALL_DECLARED_VISIBLE_HEADERS_MATCH"
+    },
+    {
+      "mission": "hm_strain",
+      "visible_exact_ordinal": 12,
+      "visible_phase_only": 0,
+      "visible_unmapped": 0,
+      "stale_mapping": 0,
+      "status": "HISTORICAL_NUMBERED_ALL_DECLARED_VISIBLE_HEADERS_MATCH"
+    },
+    {
+      "mission": "km_enforcer",
+      "visible_exact_ordinal": 10,
+      "visible_phase_only": 0,
+      "visible_unmapped": 2,
+      "stale_mapping": 0,
+      "status": "HISTORICAL_NUMBERED_PARTIAL_VARIANT_COVERAGE"
+    },
+    {
+      "mission": "km_enforcer_twins",
+      "visible_exact_ordinal": 3,
+      "visible_phase_only": 0,
+      "visible_unmapped": 9,
+      "stale_mapping": 0,
+      "status": "HISTORICAL_NUMBERED_PARTIAL_VARIANT_COVERAGE"
+    },
+    {
+      "mission": "km_heresy",
+      "visible_exact_ordinal": 0,
+      "visible_phase_only": 7,
+      "visible_unmapped": 0,
+      "stale_mapping": 0,
+      "status": "REVIEWED_PHASE_ONLY_NO_ORDINAL"
+    },
+    {
+      "mission": "km_station",
+      "visible_exact_ordinal": 8,
+      "visible_phase_only": 0,
+      "visible_unmapped": 0,
+      "stale_mapping": 0,
+      "status": "HISTORICAL_NUMBERED_ALL_DECLARED_VISIBLE_HEADERS_MATCH"
+    },
+    {
+      "mission": "lm_cooling",
+      "visible_exact_ordinal": 11,
+      "visible_phase_only": 0,
+      "visible_unmapped": 0,
+      "stale_mapping": 0,
+      "status": "HISTORICAL_NUMBERED_ALL_DECLARED_VISIBLE_HEADERS_MATCH"
+    },
+    {
+      "mission": "lm_rails",
+      "visible_exact_ordinal": 11,
+      "visible_phase_only": 0,
+      "visible_unmapped": 0,
+      "stale_mapping": 0,
+      "status": "HISTORICAL_NUMBERED_ALL_DECLARED_VISIBLE_HEADERS_MATCH"
+    },
+    {
+      "mission": "lm_scavenge",
+      "visible_exact_ordinal": 10,
+      "visible_phase_only": 0,
+      "visible_unmapped": 0,
+      "stale_mapping": 0,
+      "status": "HISTORICAL_NUMBERED_ALL_DECLARED_VISIBLE_HEADERS_MATCH"
+    },
+    {
+      "mission": "op_no_mans_land",
+      "visible_exact_ordinal": 11,
+      "visible_phase_only": 0,
+      "visible_unmapped": 0,
+      "stale_mapping": 0,
+      "status": "HISTORICAL_NUMBERED_ALL_DECLARED_VISIBLE_HEADERS_MATCH"
+    },
+    {
+      "mission": "op_train",
+      "visible_exact_ordinal": 10,
+      "visible_phase_only": 0,
+      "visible_unmapped": 0,
+      "stale_mapping": 0,
+      "status": "HISTORICAL_NUMBERED_ALL_DECLARED_VISIBLE_HEADERS_MATCH"
+    },
+    {
+      "mission": "spillway",
+      "visible_exact_ordinal": 0,
+      "visible_phase_only": 17,
+      "visible_unmapped": 0,
+      "stale_mapping": 0,
+      "status": "REVIEWED_PHASE_ONLY_NO_ORDINAL"
+    }
+  ]
+}

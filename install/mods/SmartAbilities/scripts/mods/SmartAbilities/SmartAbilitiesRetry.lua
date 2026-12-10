@@ -44,6 +44,13 @@ function M.new()
         end
         return record.retry_after, record.misses
     end
+    function api:rearm_native44(id,now)
+        if type(id)~="string" or not finite(now) then return false end
+        local r=history[id]
+        if not r then return false end
+        r.misses=0;r.retry_after=now;r.last_reason="native-paid-return44"
+        return true
+    end
     function api:summary()
         local highest = 0
         local unreliable = 0

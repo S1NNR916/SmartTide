@@ -605,7 +605,9 @@ parts[1] = function(shared)
         local ext = Managers.state and Managers.state.extension
         local system = ext and ext:system("smart_tag_system") or nil
         if not system or not system.set_contextual_unit_tag then return false end
-        if not ScriptUnit.has_extension(unit, "smart_tag_system") then return false end
+        local compat=get_mod("DT13Compat")
+        if not compat or not compat.smarttag_context_admit35
+            or not compat.smarttag_context_admit35(player_unit,unit,system,false) then return false end
         local ok, result = pcall(system.set_contextual_unit_tag, system, player_unit, unit, false)
         return ok and result ~= false
     end
@@ -634,7 +636,8 @@ parts[1] = function(shared)
             clip = clip,
             max_clip = max_clip,
             reserve = reserve,
-            reloading = slot == "slot_secondary" and comp and comp.reload_state ~= nil and comp.reload_state ~= "none" or false,
+            reloading = slot == "slot_secondary" and mod.smart_api
+                and mod.smart_api:reload_protection19(unit) == true or false,
             action_name = action and action.current_action_name or nil,
         }
     end
@@ -652,7 +655,7 @@ parts[1] = function(shared)
         if not unit or not ALIVE[unit] then return false end
         local ae = ScriptUnit.has_extension(unit, "ability_system")
         if not ae then return false end
-        local ok_n, name = pcall(ae.ability_name, ae, "combat_ability")
+        local ok_n, name = pcall(ae.equipped_ability_name, ae, "combat_ability")
         if not ok_n or tostring(name or ""):lower() ~= "cryptic_precision_stance" then return false end
         local be = ScriptUnit.has_extension(unit, "buff_system")
         if not be or not be.has_buff_using_buff_template then return false end

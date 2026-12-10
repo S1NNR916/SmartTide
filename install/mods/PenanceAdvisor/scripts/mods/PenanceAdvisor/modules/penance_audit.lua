@@ -7,7 +7,7 @@ local API = mod.penance_audit
 local pending = nil
 local last_result = nil
 local PER_FRAME = 24
-local CLASSES = {"veteran", "zealot", "psyker", "ogryn", "adamant", "broker", "cryptic"}
+local CLASSES = {"veteran", "zealot", "psyker", "ogryn", "adamant", "broker", "cryptic", "dauntless"}
 
 local function invoke(object, name, ...)
     if object == nil then return nil end

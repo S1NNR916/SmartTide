@@ -18,13 +18,12 @@ return function(shared)
     end
     local function fresh_context_r5(before,after)
         if not context_id_r5(before) or not context_id_r5(after) or before==after then return false end
-        if after>before then return after==before+1 end
-        -- ActionHandler uses math.index_wrapper(id+1, native max), which
-        -- wraps max to 1. Never guess the maximum or accept other reversals.
-        local ok,constants=pcall(require,'scripts/network_lookup/network_constants')
-        local limit=ok and type(constants)=='table' and constants.action_context_id
-        local max_id=type(limit)=='table' and limit.max
-        return context_id_r5(max_id) and max_id>0 and before==max_id and after==1
+        -- The real descriptor is available only after native require returned.
+        -- ActionHandler uses math.index_wrapper(id+1, native max).
+        local max_id=mod._native_action_context_max39()
+        if not context_id_r5(max_id) or max_id<1 or before>max_id or after>max_id
+            or type(math.index_wrapper)~='function' then return false end
+        return after==math.index_wrapper(before+1,max_id)
     end
     mod._sms.fresh_context_r6=fresh_context_r5
     function T:sprint_event(stage,now,reason)
@@ -411,13 +410,6 @@ return function(shared)
         if not service or type(service.is_null_service)~='function' or service:is_null_service() then return self:deny('input-unavailable') end
         if training~=true and shared._current_mission_combat_state()~=true then return self:deny('not-combat') end
         if training==true and shared._training_counter_mode()~=true then return self:deny('not-training') end
-        if Window and type(Window.has_focus)=='function' then
-            local ok,focused=pcall(Window.has_focus)
-            if not ok or focused~=true then
-                if state=='sprinting' then self.sprint.reason='ui' end
-                return self:deny('input-unfocused')
-            end
-        end
         if state=='sprinting' then
             if primary then return self:deny('manual-sprint-primary') end
             return self:sprint_preflight(ctx,ws,now,physical)

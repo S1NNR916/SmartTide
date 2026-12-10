@@ -309,6 +309,8 @@ stage_catalog.spillway.reviewed = {
     },
 }
 local stage_session
+-- One participation record, retained across manager replacement in the same native session.
+local stage_publication34={}
 local stage_chat_channel
 local stage_wave_limit
 local stage_attach_pending=false
@@ -321,6 +323,7 @@ local function stage_trace(st,event,fields)
     if stage_trace_lines==STAGE_TRACE_CAPTURE_LIMIT-1 or st.trace_lines==STAGE_TRACE_RUN_LIMIT-1 then
         event="TRACE_LIMIT"; fields={complete=false}; st.trace_closed=true
     end
+    if event=="TRACE_GAP" then st.trace_gap35=(st.trace_gap35 or 0)+1 end
     stage_trace_lines=stage_trace_lines+1; st.trace_lines=st.trace_lines+1
     fields=fields or {}; fields.mission_id=st.mission; fields.variant=st.mission; fields.mode=st.mode
     local catalog=stage_catalog[st.mission]
@@ -333,7 +336,9 @@ local function stage_clear(instance,reason)
     local st=stage_session
     if st and (not instance or st.instance==instance) then
         stage_session=nil
-        pcall(stage_trace,st,"RUN_END",{reason=reason or "CONTEXT_END",baseline_seen=st.ready_observed==true})
+        pcall(stage_trace,st,"RUN_END",{reason=reason or "CONTEXT_END",baseline_seen=st.ready_observed==true,
+            complete_from_start=false,entry_witness=st.entry_witness35 or U,trace_gaps=st.trace_gap35 or 0,
+            extraction_seen=st.trace_evac35==true,last_set=st.set_id or 0})
     end
 end
 local function stage_enter(instance,mode,mission,origin)
@@ -371,24 +376,129 @@ local function stage_send(text)
         and entry.author_name=="SmartMatchmaking" and entry.message_text==text
         and entry.channel_tag==stage_chat_channel.tag and field(field(chat,"_message_widgets"),after)~=nil
 end
-local function stage_publish(st,key,text,section,confirmed_unknown)
-    if not key then
-        -- Missing/empty/ambiguous data are not an observed new main objective set.
-        if st.last_key and not confirmed_unknown then return end
-        key="unknown"; text="Etap misji: nieznany"
+function stage_publication34.status(st,reason)
+    if st.status34~=reason then
+        st.status34=reason
+        pcall(stage_trace,st,"STAGE_STATUS",{status=reason})
     end
+    if reason~="CONFIRMED_CURRENT_STAGE" then
+        st.pending_key34=nil; st.chat_retry_at=nil; st.chat_retries=nil
+    end
+end
+function stage_publication34.bind(st)
+    local connection=Managers and Managers.connection
+    local sid=call(connection,"session_id")
+    local matched=call(connection,"matched_game_session_id")
+    local player=call(Managers and Managers.player,"local_player_safe",1)
+    local char=call(player,"character_id")
+    if type(sid)~="string" or sid=="" or type(char)~="string" or char=="" or st.mission==U then return end
+    if type(matched)~="string" or matched=="" then matched=nil end
+    local identity=matched or sid
+    local previous=stage_publication34.participation
+    if previous and previous.identity==identity and previous.mission==st.mission and previous.mode==st.mode and previous.character==char then
+        st.participation34=previous
+        if not st.participation_bound34 then
+            st.last_key=previous.last_key or st.last_key; st.last_section=previous.last_section or st.last_section
+            st.last_ordinal=previous.last_ordinal or st.last_ordinal
+        end
+    else
+        previous={identity=identity,mission=st.mission,mode=st.mode,character=char,
+            first_inserted=st.first_inserted34==true,last_key=st.last_key,last_section=st.last_section,last_ordinal=st.last_ordinal}
+        stage_publication34.participation=previous
+        st.participation34=previous
+    end
+    st.participation_bound34=true; st.native_session34=sid; st.matched_session34=matched
+    return previous
+end
+function stage_publication34.clock(st)
+    local participation=st.participation34
+    if st.first_inserted34 or participation and participation.first_inserted then return "DONE" end
+    local io=get_mod("information_overload")
+    if not io or call(io,"is_enabled")~=true then return "UNAVAILABLE" end
+    if not participation then return "WAIT" end
+    local collector=field(io,"io_collectors")
+    -- The collector itself validates the current native mission manager and
+    -- selects ordinary/Solo/Mortis through its existing api.tracker().
+    local m=call(collector,"mission_clock_snapshot35")
+    if type(m)~="table" or m.mission_name~=st.mission or m.character~=participation.character
+        or m.terminal==true then return "WAIT" end
+    local matched=st.matched_session34
+    local native=st.native_session34
+    if matched and m.mission_instance~=matched then return "WAIT" end
+    if not matched and (m.mode~="mortis" or m.native_session_id~=native) and m.solo~=true then return "WAIT" end
+    if m.mode=="mortis" and m.native_session_id~=native then return "WAIT" end
+    local sync=m.sync_seconds
+    local origin=m.timing_origin
+    local approximate=false
+    if origin==nil and m.full==false then origin=7; approximate=true end
+    local anchor=m.sync_session==native and (not matched or m.sync_session==matched)
+        and m.sync_source=="AdaptiveClockHandlerClient.rpc_sync_clock" and finite(sync) and sync>=0 and sync<=86400
+    if not participation.entry_kind then
+        -- A restored record is not an original local-entry witness.
+        if m.resumed==true then return "UNAVAILABLE" end
+        if m.full==true then
+            -- Full tracker is useful participation evidence, but NOT proof
+            -- that every objective activation was captured from the start.
+            participation.entry_kind="EARLY"
+            st.entry_witness35="IO_FULL_TRACKER"
+        elseif anchor and finite(origin) and origin>=0 and origin<=sync then
+            participation.entry_elapsed=sync-origin
+            participation.entry_kind=participation.entry_elapsed>60 and "LATE" or "EARLY"
+            participation.entry_approximate=approximate
+            st.entry_witness35=participation.entry_kind=="LATE" and "SYNC_LATE_ENTRY" or "SYNC_EARLY_ENTRY"
+        else return "WAIT" end
+    else
+        st.entry_witness35=st.entry_witness35 or (participation.entry_kind=="LATE" and "RETAINED_LATE_ENTRY" or "RETAINED_EARLY_ENTRY")
+    end
+    if not st.entry_traced35 then
+        st.entry_traced35=true
+        pcall(stage_trace,st,"ENTRY_WITNESS",{kind=st.entry_witness35,elapsed=participation.entry_elapsed or U,
+            approximate=participation.entry_approximate==true,complete_from_start=false})
+    end
+    if participation.entry_kind~="LATE" then return participation.entry_kind end
+    -- Same current tracker, current gameplay time and qualified origin.
+    if not finite(origin) or origin<0 then return "WAIT" end
+    local seconds=m.seconds
+    if not finite(seconds) or seconds<0 or seconds>86400 then return "WAIT" end
+    local gameplay=call(Managers and Managers.time,"time","gameplay")
+    if not finite(gameplay) or math.abs(seconds-(gameplay-origin))>1 then return "WAIT" end
+    local n=math.floor(seconds); local hours=math.floor(n/3600)
+    local minutes=math.floor(n/60)%60; local secs=n%60
+    local text=hours>0 and string.format("%d:%02d:%02d",hours,minutes,secs) or string.format("%02d:%02d",minutes,secs)
+    return "LATE",(approximate or participation.entry_approximate) and ("~"..text) or text
+end
+local function stage_publish(st,key,text,section)
+    if not key or type(text)~="string" or text=="" then return end
+    stage_publication34.status(st,"CONFIRMED_CURRENT_STAGE")
     if st.last_key==key then return end
     if section and st.last_section==section and st.last_key==section..":evac" and key==section then return end
-    if stage_send(text) then
-        st.last_key=key; st.last_section=section
-        st.chat_retry_at=nil; st.chat_retries=nil
+    if st.attempt_key34~=key then
+        st.attempt_key34=key; st.chat_attempts34=0; st.clock_wait_until34=clock+4
+    end
+    if st.pending_key34~=key then
+        st.pending_key34=key; st.chat_retry_at=nil
+    end
+    if (st.chat_attempts34 or 0)>=5 then return end
+    local clock_kind,elapsed=stage_publication34.clock(st)
+    if clock_kind=="WAIT" and clock<st.clock_wait_until34 then
+        st.chat_retry_at=math.min(clock+1,st.clock_wait_until34); return
+    end
+    local suffix=clock_kind=="LATE" and elapsed and (" | Czas misji: "..elapsed) or ""
+    st.chat_attempts34=(st.chat_attempts34 or 0)+1
+    if stage_send(text..suffix) then
+        st.last_key=key; st.last_section=section; st.first_inserted34=true
+        local participation=st.participation34
+        if participation then
+            participation.last_key=key; participation.last_section=section; participation.first_inserted=true
+            participation.last_ordinal=st.last_ordinal
+        end
+        st.chat_retry_at=nil; st.chat_retries=nil; st.pending_key34=nil
         local i,n=string.match(key,"^ordinal:(%d+)/(%d+)$")
-        pcall(stage_trace,st,"LOCAL_STAGE_PUBLISHED",{stage=i or U,total=n or string.match(key,"^ordinal_unknown:(%d+)$") or U,receipt="LOCAL_CHAT_INSERTED"})
-    elseif (st.chat_retries or 0)<4 then
-        st.chat_retries=(st.chat_retries or 0)+1
+        pcall(stage_trace,st,"LOCAL_STAGE_PUBLISHED",{stage=i or U,total=n or U,receipt="LOCAL_CHAT_INSERTED",clock=clock_kind,suffix=suffix~=""})
+    elseif st.chat_attempts34<5 then
         st.chat_retry_at=clock+1
     end
-    -- Retries resolve the current native snapshot. No queued chat messages.
+    -- Retry only the currently resolved native stage, never queued text.
 end
 local function stage_prepare(state,mode,label)
     local st=stage_session
@@ -397,28 +507,41 @@ local function stage_prepare(state,mode,label)
     local mission_manager=field(state,"mission")
     local spawner=field(state,"unit_spawner")
     local gm=field(state,"game_mode")
-    if not mission_manager or not spawner or not gm then return end
+    local sys=call(field(state,"extension"),"system","mission_objective_system")
+    if not mission_manager or not spawner or not gm or (mode~="survival" and not sys) then
+        stage_publication34.status(st,"NATIVE_SYNC_PENDING"); return
+    end
     local mission=native_name(call(mission_manager,"mission_name"))
-    if mission==U and st.mission~=U then return end
+    if mission==U and st.mission~=U then stage_publication34.status(st,"NATIVE_SYNC_PENDING"); return end
+    local connection=Managers and Managers.connection
+    local current_session=call(connection,"session_id")
+    local current_matched=call(connection,"matched_game_session_id")
     local replaced=mission~=U and st.mission~=U and mission~=st.mission
+        or st.native_session34 and current_session and st.native_session34~=current_session
+        or st.matched_session34 and current_matched and st.matched_session34~=current_matched
         or st.mission_manager and st.mission_manager~=mission_manager
         or st.spawner and st.spawner~=spawner or st.gm and st.gm~=gm
+        or st.objective_system34 and st.objective_system34~=sys
     if replaced then
         -- Reconnect can replace the native managers underneath a Run. Wait
         -- for the replacement's own sync and exact Run mission identity.
         local running_mission=native_name(field(field(st.instance,"_shared_state"),"mission_name"))
-        if mission==U or running_mission~=mission or call(spawner,"fully_hot_join_synced")~=true then return end
+        if mission==U or running_mission~=mission or call(spawner,"is_hot_join_sync_complete")~=true then
+            stage_publication34.status(st,"MISSION_CONTEXT_REPLACED"); return
+        end
         local instance=st.instance
         stage_clear(instance,"NATIVE_CONTEXT_REPLACED")
         stage_enter(instance,mode,mission,"NATIVE_CONTEXT_REATTACH")
         st=stage_session
         st.dirty=false
     end
-    st.mission=mission; st.mission_manager=mission_manager; st.spawner=spawner; st.gm=gm
+    st.mission=mission; st.mission_manager=mission_manager; st.spawner=spawner; st.gm=gm; st.objective_system34=sys
+    stage_publication34.bind(st)
+    stage_publication34.clock(st) -- capture entry anchor, never derive entry from delayed stage detection
     -- Native server readiness or client completion, not the matchmaking attempt flag.
-    if call(spawner,"fully_hot_join_synced")~=true then
+    if call(spawner,"is_hot_join_sync_complete")~=true then
         st.ready_observed=false
-        return
+        stage_publication34.status(st,"NATIVE_SYNC_PENDING"); return
     end
     local template=call(mission_manager,"mission")
     st.observed_template=native_name(field(template,"objectives"))
@@ -426,7 +549,7 @@ local function stage_prepare(state,mode,label)
     local known=catalog and catalog.mode==mode and field(template,"objectives")==catalog.template and field(template,"game_mode_name")==mode
     local numbered=known and catalog.numbered
     local reviewed=known and catalog.reviewed
-    if reviewed and reviewed.level~=field(template,"level") then return end
+    if reviewed and reviewed.level~=field(template,"level") then stage_publication34.status(st,"UNMAPPED_OBJECTIVE"); return end
     -- An ordinal catalogue must be tied to the exact variant, not the shared objective template.
     if type(numbered)~="table" or (numbered.evidence_status~="VERIFIED_NATIVE_GRAPH" and numbered.evidence_status~="VERIFIED_COMPLETE_TRACE" and numbered.evidence_status~="VERIFIED_DOCUMENTED_ROUTE") or
         type(numbered.level)~="string" or numbered.level~=field(template,"level") or type(numbered.total_stages)~="number" or not count(numbered.total_stages) or numbered.total_stages<1 then numbered=nil end
@@ -438,28 +561,26 @@ end
 local function stage_visible(o)
     return call(o,"use_hud")==true and call(o,"hide_widget")==false and call(o,"locally_added")==false and call(o,"is_side_mission")==false
 end
-local function stage_exp_extraction_group(s,o)
+local function stage_exp_extraction_group(s,sys,o,name)
     local group=count(call(o,"group_id"))
-    if group==0 then return true end
-    if not group then return false end
-    -- Expedition enables objective groups by native level. Only an actually
-    -- spawned level in the current generated section can prove membership.
-    local section=call(field(s.game_mode,"_game_mode_logic"),"current_section")
-    local levels=field(section,"levels_data")
-    if type(levels)~="table" then return false end
-    for _,data in ipairs(levels) do
-        local level=field(data,"level")
-        if level and field(data,"spawned")==true and call(s.spawner,"index_by_level",level)==group then return true end
-    end
-    return false
+    if group==nil or call(sys,"active_objective",name,group)~=o then return false end
+    local section=call(s.game_mode,"current_section")
+    local level=field(section,"extraction_level")
+    if not level then return false end
+    -- 1.14 packs level/sublevel identity through the objective system.
+    -- A global explicit override is accepted only in the actual extraction section.
+    if group==0 then return call(sys,"get_override_group_id_from_objective",name)==0 end
+    local level_group=count(call(sys,"get_objective_group_id_from_level",level,"level"))
+    local sub_group=count(call(sys,"get_objective_group_id_from_level",level,"sub_level"))
+    return group==level_group or group==sub_group
 end
--- Coop has one native global storage group even if a replicated objective carries another raw group id.
--- The source _get_objective_group ignores level_index only when objective groups are disabled.
 local function stage_coop_group(sys,o,name)
     local raw=count(call(o,"group_id"))
-    if raw==nil then return end
+    if raw==nil or call(sys,"active_objective",name,raw)~=o then return end
     if raw==0 then return raw end
-    if field(sys,"_support_objective_groups")==false and call(sys,"active_objective",name,0)==o then return raw end
+    if call(sys,"get_override_group_id_from_objective",name)==raw then return raw end
+    -- Locality overrides are now possible. Do not silently drop a visible
+    -- unknown group and then publish a stage based on only part of the set.
 end
 local function stage_observe_objective(s,sys,o,row)
     if not s.catalog or s.mode=="survival" then return end
@@ -467,7 +588,7 @@ local function stage_observe_objective(s,sys,o,row)
     if s.mode=="expedition" then
         if name=="expedition_location" then
             -- This is a native whole-location counter, not a percent or minigame stage.
-            if call(o,"group_id")~=0 or call(o,"objective_category")~="overarching" or not stage_visible(o) then return end
+            if call(o,"group_id")~=0 or call(sys,"active_objective",name,0)~=o or call(o,"objective_category")~="overarching" or not stage_visible(o) then return end
             s.exp_count=s.exp_count+1
             if row then
                 s.exp_current=count(row.increment); s.exp_total=count(row.max_increment)
@@ -475,12 +596,12 @@ local function stage_observe_objective(s,sys,o,row)
                 s.exp_current=count(call(o,"incremented_progression")); s.exp_total=count(call(o,"max_incremented_progression"))
             end
         elseif name=="objective_expedition_clear_extraction" or name=="objective_expedition_enter_valkyrie" then
-            if stage_visible(o) and stage_exp_extraction_group(s,o) then s.evac=true end
+            if stage_visible(o) and stage_exp_extraction_group(s,sys,o,name) then s.evac=true end
         end
         return
     end
     if not s.phases or not stage_visible(o) or call(o,"objective_category")~="default" then return end
-    local group=stage_coop_group(sys,o,name); if group==nil then return end
+    local group=stage_coop_group(sys,o,name); if group==nil then s.conflict=true; return end
     local definition=call(sys,"objective_definition",name)
     if name==U or not definition or field(definition,"objective_category")~="default" then s.conflict=true; return end
     if s.numbered and field(s.numbered.optional,name)==true then return end
@@ -519,6 +640,7 @@ end
 local function stage_main_set(s,available)
     local st=s.session
     if s.mode~="coop_complete_objective" or not s.catalog or not available then return end
+    if s.evac then st.trace_evac35=true end
     local names={}; for name in pairs(s.main_set) do names[#names+1]=name end; table.sort(names)
     local signature=table.concat(names,";")
     local members={}; for i,name in ipairs(names) do members[i]=name..":"..s.main_set[name] end
@@ -526,7 +648,7 @@ local function stage_main_set(s,available)
     if not st.ready_observed or trace_signature~=st.last_trace_set then
         local baseline=not st.ready_observed
         st.ready_observed=true; st.last_trace_set=trace_signature; st.set_id=(st.set_id or 0)+1
-        pcall(stage_trace,st,"MAIN_SET",{set_id=st.set_id,members=#names,origin=baseline and "READY_BASELINE" or "POST_READY",complete_history=false,scope_complete=not s.conflict})
+        pcall(stage_trace,st,"MAIN_SET",{set_id=st.set_id,members=#names,origin=baseline and "READY_BASELINE" or "POST_READY",complete_history=false,scope_complete=not s.conflict,entry_witness=st.entry_witness35 or U,trace_gaps=st.trace_gap35 or 0})
         for i,name in ipairs(names) do
             pcall(stage_trace,st,"MAIN_MEMBER",{set_id=st.set_id,member=i,objective_id=name,group_id=s.main_set[name]})
         end
@@ -536,7 +658,7 @@ end
 local function stage_resolve(s,available)
     local st=s.session
     if stage_session~=st or local_phase~="mission" then return end
-    if not s.catalog then stage_publish(st); return end
+    if not s.catalog then stage_publication34.status(st,"UNMAPPED_OBJECTIVE"); return end
     if s.mode=="survival" then
         local wave=count(call(s.game_mode,"get_current_wave"))
         local island=count(call(s.game_mode,"get_islands_completed"))
@@ -546,72 +668,39 @@ local function stage_resolve(s,available)
         end
         if wave and wave>0 and island and stage_wave_limit and stage_wave_limit>0 and wave<=stage_wave_limit then
             stage_publish(st,"wave:"..island..":"..wave,"Etap misji: Fala "..wave.."/"..stage_wave_limit)
-        else stage_publish(st) end
+        else stage_publication34.status(st,"NATIVE_SYNC_PENDING") end
+        return
     elseif s.mode=="expedition" then
         local n,total=s.exp_current,s.exp_total
         local index=count(call(s.game_mode,"current_location_index"))
         if available and s.exp_count==1 and n and total and n>0 and n<=total and index==n then
             local section="exp:"..n.."/"..total
             stage_publish(st,section..(s.evac and ":evac" or ""),"Etap misji: "..n.."/"..total..(s.evac and " - Ewakuacja" or ""),section)
-        else stage_publish(st) end
-    else
-        stage_main_set(s,available)
-        local key,text
-        local numbered=s.numbered
-        if (numbered or s.reviewed) and available and s.main_count==0 then
-            if not st.empty_since133 then
-                st.empty_since133=clock
-                if not st.last_key and not st.last_ordinal then st.empty_check_at=clock+5 end
-            end
-            -- Empty at hotjoin and between sub-objectives is not a new stage.
-            -- Existing snapshots provide the bounded initial unknown fallback.
-            if numbered and st.last_ordinal then
-                stage_publish(st,st.confirmed_ordinal_key,st.confirmed_ordinal_text)
-                return
-            end
-            if st.last_key or clock-st.empty_since133<5 then return end
-        elseif s.main_count>0 then st.empty_since133=nil; st.empty_check_at=nil end
-        if numbered and st.last_ordinal then
-            -- A visible overlap can contain two native objectives until the
-            -- previous one is removed. Re-resolve on that native event.
-            if s.number_conflict or s.conflict or s.stage_index and s.stage_index<st.last_ordinal
-                or s.number_unmapped and s.stage_index==st.last_ordinal then
-                if available then stage_publish(st,st.confirmed_ordinal_key,st.confirmed_ordinal_text) end
-                return
-            end
-        end
-        if available and not s.conflict and numbered and not s.number_conflict and not s.number_unmapped and s.stage_index then
-            local info=field(numbered.stages,s.stage_index)
-            if type(info)=="table" then
-                key="ordinal:"..s.stage_index.."/"..numbered.total_stages
-                local name=field(info,"name")
-                text="Etap misji: "..s.stage_index.."/"..numbered.total_stages..(type(name)=="string" and name~="" and " - "..name or "")
-                st.last_ordinal=s.stage_index
-                st.confirmed_ordinal_key=key; st.confirmed_ordinal_text=text
-            end
-        end
-        if s.reviewed and available and s.main_count>0 then
-            if not s.conflict and not s.reviewed_unknown and not s.reviewed_conflict and s.reviewed_key then
-                key="phase:"..s.reviewed_key; text="Etap misji: ?/? - "..s.reviewed_name
-            elseif s.reviewed_conflict and st.last_key and st.last_key:find("^phase:") then
-                return
-            else
-                key="reviewed_unknown"; text="Etap misji: ?/?"
-            end
-        end
-        if not key and not numbered and not s.reviewed and available and not s.conflict and not s.mid then
-            if s.evac and not s.finale then key,text="evac","Etap misji: Ewakuacja"
-            elseif s.finale and not s.evac then key,text="finale","Etap misji: Finał" end
-        end
-        local changed=available and not s.conflict and s.main_count>0 and s.main_signature~=st.last_known_main and not (s.finale and s.evac) and not (s.mid and (s.finale or s.evac))
-        if numbered and not s.stage_index and not s.number_unmapped and not s.number_conflict then changed=false end
-        if key then
-            st.last_known_main=s.main_signature
-        elseif numbered and (changed or (available and not st.last_key)) then
-            key="ordinal_unknown:"..numbered.total_stages; text="Etap misji: ?/"..numbered.total_stages
-        end
-        stage_publish(st,key,text,nil,changed)
+        else stage_publication34.status(st,available and "AMBIGUOUS_STAGE" or "NATIVE_SYNC_PENDING") end
+        return
     end
+    stage_main_set(s,available)
+    if not available then stage_publication34.status(st,"NATIVE_SYNC_PENDING"); return end
+    if s.main_count==0 then stage_publication34.status(st,"NO_CURRENT_OBJECTIVE"); return end
+    if s.conflict or s.number_conflict or s.reviewed_conflict then
+        stage_publication34.status(st,"OVERLAPPING_TRANSITION"); return
+    end
+    local numbered=s.numbered
+    if not numbered or s.number_unmapped or not s.stage_index then
+        stage_publication34.status(st,not numbered and s.reviewed_key and not s.reviewed_unknown and "AMBIGUOUS_STAGE" or "UNMAPPED_OBJECTIVE"); return
+    end
+    if st.last_ordinal and s.stage_index<st.last_ordinal then
+        -- Only an independently observed reset may retire the previous ordinal.
+        stage_publication34.status(st,"AMBIGUOUS_STAGE"); return
+    end
+    local info=field(numbered.stages,s.stage_index)
+    local name=field(info,"name")
+    if type(name)~="string" or name=="" then stage_publication34.status(st,"UNMAPPED_OBJECTIVE"); return end
+    local key="ordinal:"..s.stage_index.."/"..numbered.total_stages
+    local text="Etap misji: "..s.stage_index.."/"..numbered.total_stages.." - "..name
+    st.last_ordinal=s.stage_index; st.last_known_main=s.main_signature
+    if st.participation34 then st.participation34.last_ordinal=s.stage_index end
+    stage_publish(st,key,text)
 end
 local function stage_objective_changed(_,name)
     local st=stage_session
@@ -626,7 +715,7 @@ end
 local function stage_objective_meta(sys,o,name,group)
     if not o or call(o,"locally_added")~=false or call(o,"name")~=name then return end
     local raw_group=count(call(o,"group_id"))
-    if raw_group==nil or (raw_group~=group and (field(sys,"_support_objective_groups")~=false or call(sys,"active_objective",name,0)~=o)) then return end
+    if raw_group==nil or raw_group~=group or call(sys,"active_objective",name,group)~=o then return end
     local definition=call(sys,"objective_definition",name)
     local category=native_name(call(o,"objective_category"))
     if not definition or field(definition,"objective_category")~=category or (category~="default" and category~="overarching" and category~="side_mission") then return end
@@ -651,7 +740,7 @@ local function stage_trace_before(method,sys,name,group)
     local ok,before=stage_active_get(sys,name,group)
     if not ok then stage_trace(st,"TRACE_GAP",{reason="ACTIVE_READ_BEFORE",objective_id=name}); return end
     st.op_order=st.op_order+1
-    local ready=call(spawner,"fully_hot_join_synced")==true
+    local ready=call(spawner,"is_hot_join_sync_complete")==true
     if not ready then st.ready_observed=false end
     return {st=st,sys=sys,mm=mm,spawner=spawner,gm=gm,name=name,group=group,before=before,meta=stage_objective_meta(sys,before,name,group),order=st.op_order,
         origin=ready and st.ready_observed and "POST_READY" or "PRE_BASELINE"}
@@ -678,7 +767,7 @@ local function stage_trace_after(method,tx)
         if route and route.level==field(template,"level") and route.by_objective[tx.name]==tx.st.last_ordinal
             and (not route.headers or route.headers[tx.name]==meta.header) then
             tx.st.last_ordinal=nil
-            tx.st.confirmed_ordinal_key=nil; tx.st.confirmed_ordinal_text=nil
+            if tx.st.participation34 then tx.st.participation34.last_ordinal=nil end
         end
     end
     if event and not meta then
@@ -795,16 +884,78 @@ local function snapshot(label,force)
     if not running or f.activity~="mission" then return end
     observe_objectives(state,mode,label,force,false)
 end
+-- B18 HOTFIX5: DMF generic_hook/create_hook return no success receipt.
+-- Never submit a method name that a resolved class does not expose. For a
+-- delayed class, retry resolution in the existing update, not in every HUD call.
+local hook_reg5 = {entries={}, next_retry=0}
+function hook_reg5.set(entry, status)
+    if entry.status == status then return end
+    entry.status = status
+    if status == "UNSUPPORTED" or status == "FAILED" then
+        protected("HOOK",emit,"HOOK_REGISTER_STATUS",{class=entry.cls,method=entry.method,status=status})
+    end
+end
+function hook_reg5.observe(entry)
+    if not entry.observed then
+        entry.observed = true
+        if not entry.registered then entry.registered=true; hook_count=hook_count+1 end
+        hook_reg5.set(entry,"OBSERVED")
+    end
+end
+function hook_reg5.try(entry)
+    local cls = rawget(_G,entry.cls) or (CLASS and rawget(CLASS,entry.cls))
+    if type(cls) ~= "table" then hook_reg5.set(entry,"DEFERRED"); return end
+    local method = cls[entry.method]
+    if type(method) ~= "function" then hook_reg5.set(entry,"UNSUPPORTED"); return end
+    local api = entry.kind == "safe" and mod.hook_safe or mod.hook
+    if type(api) ~= "function" then hook_reg5.set(entry,"FAILED"); return end
+    local function handler(...)
+        hook_reg5.observe(entry)
+        return entry.handler(...)
+    end
+    local ok = pcall(api,mod,cls,entry.method,handler)
+    if not ok then hook_reg5.set(entry,"FAILED"); return end
+    -- With this pinned DMF, a new wrapper proves that create_hook ran;
+    -- an already-shared wrapper gives no per-mod registry receipt. Keep the
+    -- latter explicitly UNCONFIRMED until this exact callback is observed.
+    if type(cls[entry.method]) == "function" and cls[entry.method] ~= method then
+        entry.registered=true; hook_count=hook_count+1
+        hook_reg5.set(entry,"REGISTERED")
+    else
+        hook_reg5.set(entry,"REQUESTED_UNCONFIRMED")
+    end
+end
+function hook_reg5.add(cls,method,kind,handler)
+    local entry={cls=cls,method=method,kind=kind,handler=handler}
+    hook_reg5.entries[#hook_reg5.entries+1]=entry
+    hook_reg5.try(entry)
+end
+function hook_reg5.retry()
+    if clock < hook_reg5.next_retry then return end
+    hook_reg5.next_retry=clock+0.25
+    for _,entry in ipairs(hook_reg5.entries) do
+        if entry.status == "DEFERRED" then hook_reg5.try(entry) end
+    end
+end
+function hook_reg5.summary()
+    local result={hooks_requested=#hook_reg5.entries,hooks_registered=hook_count,hooks_observed=0,
+        hooks_deferred=0,hooks_unsupported=0,hooks_failed=0,hooks_unconfirmed=0}
+    for _,entry in ipairs(hook_reg5.entries) do
+        if entry.observed then result.hooks_observed=result.hooks_observed+1 end
+        local key=entry.status=="DEFERRED" and "hooks_deferred" or entry.status=="UNSUPPORTED" and "hooks_unsupported"
+            or entry.status=="FAILED" and "hooks_failed" or entry.status=="REQUESTED_UNCONFIRMED" and "hooks_unconfirmed"
+        if key then result[key]=result[key]+1 end
+    end
+    return result
+end
 local function safe_hook(cls,method,handler)
-    local ok=pcall(function() mod:hook_safe(cls,method,function(...) if enabled then protected(method,handler,...) end end) end)
-    if ok then hook_count=hook_count+1 else protected("HOOK",emit,"HOOK_REGISTER_ERROR",{method=method}) end
+    hook_reg5.add(cls,method,"safe",function(...) if enabled then protected(method,handler,...) end end)
 end
 local function before_hook(cls,method,handler)
-    local ok=pcall(function() mod:hook(cls,method,function(func,...)
+    hook_reg5.add(cls,method,"normal",function(func,...)
         if enabled then protected(method,handler,...) end
         return func(...)
-    end) end)
-    if ok then hook_count=hook_count+1 else protected("HOOK",emit,"HOOK_REGISTER_ERROR",{method=method}) end
+    end)
 end
 before_hook("PartyImmateriumManager","wanted_mission_selected",function(_,id,private)
     local f=safe_mission_params(id); local route=f.route; f.private_requested=private==true; begin(route,f)
@@ -841,8 +992,7 @@ before_hook("SocialMenuRosterView","cb_show_popup_menu_for_player",function(self
     selected={info=info,tab=tabs[self._current_list_index] or U,last=nil}
     local f=cached_presence(info); f.tab=selected.tab; f.native_join_allowed=U; emit("SOCIAL_SELECTED",f)
 end)
-local social_hook_ok=pcall(function()
-    mod:hook("SocialService","can_join_party",function(func,self,info,...)
+hook_reg5.add("SocialService","can_join_party","normal",function(func,self,info,...)
         local result=pack(func(self,info,...))
         if enabled and selected and selected.info==info and mod:get("social_enabled")~=false then
             protected("SOCIAL_ELIGIBILITY",function()
@@ -852,9 +1002,7 @@ local social_hook_ok=pcall(function()
             end)
         end
         return unpack_values(result,1,result.n)
-    end)
 end)
-if social_hook_ok then hook_count=hook_count+1 end
 safe_hook("SocialMenuRosterView","_remove_popup_menu",function() selected=nil end)
 safe_hook("SocialMenuRosterView","destroy",function() selected=nil end)
 before_hook("SocialMenuRosterView","cb_join_players_party",function(self,info)
@@ -935,17 +1083,17 @@ local function stage_reattach(self)
     local_phase="mission"
     -- No synthetic matchmaking attempt; the existing stage observer consumes the same native data.
 end
-local stage_attach_hook_ok=pcall(function()
-    mod:hook_safe("GameplayStateRun","update",function(self)
-        if enabled and stage_attach_pending then protected("STAGE_REATTACH",stage_reattach,self) end
-    end)
+safe_hook("GameplayStateRun","update",function(self)
+    if stage_attach_pending then protected("STAGE_REATTACH",stage_reattach,self) end
 end)
-if stage_attach_hook_ok then hook_count=hook_count+1 else protected("HOOK",emit,"HOOK_REGISTER_ERROR",{method="update"}) end
-safe_hook("GameplayStateRun","rpc_sync_clock",function(_,_,time,offset)
+safe_hook("GameplayStateRun","rpc_sync_clock",function(self,_,time,offset)
+    if stage_session and stage_session.instance==self then stage_dirty() end
     if not active or active.clock_sync then return end
     active.clock_sync=true; active.clock_sync_at=clock; emit("CLOCK_SYNC",{native_clock_s=number(time) or U,native_gameplay_clock_s=number(time) or U,offset=number(offset) or U,mission_age_proven=false})
 end)
-safe_hook("UnitSpawnerManager","rpc_is_fully_hot_join_synced",function()
+-- 1.14 native synchronization RPC; observed completion is not inferred from hook availability.
+safe_hook("UnitSpawnerManager","rpc_hot_join_sync_complete",function(self)
+    if call(self,"is_hot_join_sync_complete")~=true then return end
     stage_dirty()
     if active and not active.sync then
         active.sync=true
@@ -974,8 +1122,7 @@ end)
 -- Read-only change signals. Coalesced once in the existing update callback.
 for _,method in ipairs({"start_mission_objective","end_mission_objective","reset_mission_objective","set_objective_show_ui"}) do
     local method=method
-    local ok=pcall(function()
-        mod:hook("MissionObjectiveSystem",method,function(func,...)
+    hook_reg5.add("MissionObjectiveSystem",method,"normal",function(func,...)
             if not enabled then return func(...) end
             local sys,name,group=...
             local tx_ok,tx=pcall(stage_trace_before,method,sys,name,group)
@@ -984,9 +1131,7 @@ for _,method in ipairs({"start_mission_objective","end_mission_objective","reset
             if tx_ok and tx then protected("STAGE_TRACE",stage_trace_after,method,tx) end
             protected("STAGE_DIRTY",stage_objective_changed,sys,name)
             return unpack_values(result,1,result.n)
-        end)
     end)
-    if ok then hook_count=hook_count+1 else protected("HOOK",emit,"HOOK_REGISTER_ERROR",{method=method}) end
 end
 safe_hook("MissionObjectiveSystem","rpc_update_mission_objective_increment",function(self,_,name_id)
     if stage_session and stage_session.mode=="expedition" and field(field(NetworkLookup,"mission_objective_names"),name_id)=="expedition_location" then stage_dirty() end
@@ -994,9 +1139,11 @@ end)
 safe_hook("MissionObjectiveSystem","propagate_objective_increment",function(self,o)
     if stage_session and stage_session.mode=="expedition" and call(o,"name")=="expedition_location" then stage_dirty() end
 end)
-safe_hook("ExpeditionLogicBase","_load_location_by_index",function()
-    if stage_session and stage_session.mode=="expedition" then stage_dirty() end
-end)
+for _,method in ipairs({"_load_location_by_index","rpc_load_and_spawn_location","rpc_expedition_on_location_setup"}) do
+    safe_hook("ExpeditionGenerationHandler",method,function()
+        if stage_session and stage_session.mode=="expedition" then stage_dirty() end
+    end)
+end
 for _,method in ipairs({"on_wave_started","rpc_client_hordes_set_progress_data","on_island_completed"}) do
     safe_hook("GameModeSurvival",method,stage_wave_changed)
 end
@@ -1005,6 +1152,7 @@ safe_hook("UIConstantElements","_add_element",function(self,definition)
 end)
 function mod.update(dt)
     if finite(dt) and dt>=0 then clock=clock+dt end
+    hook_reg5.retry()
     if not enabled then return end
     if pending_run and clock>=pending_run.next_check then
         if clock>pending_run.deadline then pending_run=nil
@@ -1018,10 +1166,8 @@ function mod.update(dt)
         end
     end
     local stage=stage_session
-    if stage and (stage.dirty or clock>=(stage.empty_check_at or math.huge)
-        or clock>=(stage.chat_retry_at or math.huge)) then
+    if stage and (stage.dirty or clock>=(stage.chat_retry_at or math.huge)) then
         stage.dirty=false
-        if stage.empty_check_at and clock>=stage.empty_check_at then stage.empty_check_at=nil end
         if stage.chat_retry_at and clock>=stage.chat_retry_at then stage.chat_retry_at=nil end
         protected("MISSION_STAGE",function()
             local state,mode,activity=classify_local()
@@ -1037,7 +1183,10 @@ end
 local function start_capture(restart)
     if capture_started and enabled and not restart then return end
     if capture_started and enabled and restart then finish("USER_RESTART") end
-    reset_capture(); enabled=true; capture_started=true; stage_attach_pending=true; emit("CAPTURE_START",{hooks_requested=hook_count,policy="READ_ONLY",line_limit=MAX_LINES,attempt_limit=MAX_ATTEMPT_LINES})
+    reset_capture(); enabled=true; capture_started=true; stage_attach_pending=true
+    local fields=hook_reg5.summary()
+    fields.policy="READ_ONLY"; fields.line_limit=MAX_LINES; fields.attempt_limit=MAX_ATTEMPT_LINES
+    emit("CAPTURE_START",fields)
 end
 local function stop_capture()
     if enabled then finish("USER_STOP"); emit("CAPTURE_STOP",{diagnostic_errors=diagnostic_errors,suppressed=suppressed},true) end
@@ -1051,6 +1200,9 @@ mod:command("smm_diag","SmartMatchmaking diagnostics: start / stop / status / sn
     if arg=="start" then protected("COMMAND_START",start_capture,true); mod:echo("SmartMatchmaking: capture ON (local log only)")
     elseif arg=="stop" then protected("COMMAND_STOP",stop_capture); mod:echo("SmartMatchmaking: capture OFF")
     elseif arg=="snapshot" then if enabled then protected("COMMAND_SNAPSHOT",function() ensure("MANUAL_SNAPSHOT"); snapshot("MANUAL",true) end) end
-    else mod:echo("SmartMatchmaking: %s | hooks requested: %d | attempt: %d | lines: %d | errors: %d",enabled and "ON" or "OFF",hook_count,active and active.id or 0,capture_lines,diagnostic_errors) end
+    else
+        local h=hook_reg5.summary()
+        mod:echo("SmartMatchmaking: %s | registered: %d/%d | observed: %d | deferred: %d | unsupported: %d | failed: %d | unconfirmed: %d | attempt: %d | lines: %d | errors: %d",enabled and "ON" or "OFF",h.hooks_registered,h.hooks_requested,h.hooks_observed,h.hooks_deferred,h.hooks_unsupported,h.hooks_failed,h.hooks_unconfirmed,active and active.id or 0,capture_lines,diagnostic_errors)
+    end
 end)
 if enabled then protected("STARTUP",start_capture) end

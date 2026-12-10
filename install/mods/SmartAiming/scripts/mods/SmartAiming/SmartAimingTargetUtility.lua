@@ -17,6 +17,7 @@ local function same_tier(a,b)
     if not same_safety_tier(a,b) then return false end
     local ta,tb=tonumber(a.threat_tier146) or 0,tonumber(b.threat_tier146) or 0
     local ra,rb=tonumber(a.offense_rank14613) or 0,tonumber(b.offense_rank14613) or 0
+    if (ra>=7 or rb>=7) and ra~=rb then return false end
     if ta<3 and tb<3 and ra<6 and rb<6
         and not (a.urgent_disabler or b.urgent_disabler or a.urgent_projectile or b.urgent_projectile) then
         return true
@@ -172,27 +173,8 @@ local function evaluate(c,p,wp,sampled_hp)
             shots=estimate.shots_to_kill,probability=not b.conditional_shell and b.hit_chance or nil,
             conditional_shell=b.conditional_shell==true}
     end
-function M.choose(c)
-    local best,wp=c.best,c.weapon
-    if not best or not wp then return best end
-    -- A retained point may still be useful to tracking during reload, but its
-    -- previous executable shot plan must not survive an exhausted ammunition pool.
-    best.target_plan=nil
-    local resource=wp.resources
-    if resource and not resource.no_ammo_cost and resource.total_shots~=nil and resource.total_shots<=0 then
-        return best
-    end
-    -- The existing staff controller owns the transaction. The camera owner
-    -- only prefers its target if it passed this frame's ordinary admission.
-    if c.commitment then
-        for _,p in ipairs(c.candidates) do
-            if p.unit==c.commitment and same_safety_tier(p,best) then
-                p.target_plan={at=c.now,committed=true,previous_unit=c.old and c.old.unit,
-                    switch_approved=true,reason='owned-staff-charge'}
-                return p
-            end
-        end
-    end
+local function choose_optional18(c,best,wp,stop)
+    if stop() then return best end
     local mode=wp.mode
     if not c.enabled or not wp.known or wp.attack_type=='melee'
         or not mode or (mode.family~='hitscan' and mode.family~='chain'
@@ -208,6 +190,7 @@ function M.choose(c)
     -- Always compare the live incumbent, then health/threat/geometry-ranked admitted challengers.
     -- No new discovery or LOS rays; maximum three native damage evaluations.
     for _,p in ipairs(c.candidates) do
+        if stop() then return best end
         if c.old and p.unit==c.old.unit then add(p);break end
     end
     -- HOTFIX146 NEXT: identify the strongest two admitted challengers in ONE
@@ -222,6 +205,7 @@ function M.choose(c)
         local known,native_armor=pcall(native_armor_context,c,wp)
         if not known then native_armor=nil end
         for _,p in ipairs(c.candidates) do
+            if stop() then return best end
             if not included[p.unit] and same_tier(p,best) then
                 local hp=finite(c.health(p.unit))
                 sampled_health[p.unit]=hp
@@ -256,6 +240,7 @@ function M.choose(c)
         if slots>1 then add(second) end
     end
     if #shortlist<2 then return best end
+    if stop() then return best end
     local baseline,reason=evaluate(c,best,wp)
     -- A confirmed ineffective baseline may yield to a measurable admitted
     -- challenger in the same urgency tier. UNKNOWN is not such a witness.
@@ -268,6 +253,7 @@ function M.choose(c)
         incumbent_unusable=not baseline and (reason=='native_zero_damage' or reason=='no_live_health')
     end
     for i=2,#shortlist do
+        if stop() then return best end
         local p=shortlist[i]
         local record,rejection=evaluate(c,p,wp,sampled_health[p.unit]);count=count+1
         if c.old and p.unit==c.old.unit then
@@ -279,11 +265,11 @@ function M.choose(c)
                 or (record.deadline==winner.deadline and record.utility>winner.utility) then winner=record end
         end
     end
-    if not winner then return best end
+    if stop() or not winner then return best end
     if incumbent and not (winner.deadline and not incumbent.deadline)
         and (incumbent.deadline or winner.utility<=incumbent.utility*1.15) then winner=incumbent end
     if winner.utility<=0 then return best end
-    winner.point.target_plan={at=c.now,previous_unit=c.old and c.old.unit,
+    local proposal={at=c.now,previous_unit=c.old and c.old.unit,
         previous_evaluated=incumbent~=nil or incumbent_unusable,switch_approved=incumbent~=nil or incumbent_unusable,
         previous_utility=incumbent and incumbent.utility,utility=winner.utility,
         projected_time=winner.cost,first_hit=winner.first_hit,shots=winner.shots,
@@ -292,6 +278,32 @@ function M.choose(c)
         probability=winner.probability,conditional_shell=winner.conditional_shell,
         deadline=winner.deadline,evaluated=count,
         reason=not baseline and 'verified-ineffective-baseline' or winner.deadline and 'estimated-lethal-before-contact' or 'bounded-target-value-per-time'}
-    return winner.point
+    return winner.point,proposal
+end
+function M.choose(c)
+    local best,wp=c.best,c.weapon
+    if not best or not wp then return best end
+    -- A retained point may still be useful to tracking during reload, but its
+    -- previous executable shot plan must not survive an exhausted ammunition pool.
+    best.target_plan=nil
+    local resource=wp.resources
+    if resource and not resource.no_ammo_cost and resource.total_shots~=nil and resource.total_shots<=0 then
+        return best
+    end
+    -- The existing staff controller owns the transaction. The camera owner
+    -- only prefers its target if it passed this frame's ordinary admission.
+    if c.commitment then
+        for _,p in ipairs(c.candidates) do
+            if p.unit==c.commitment and same_safety_tier(p,best) then
+                p.target_plan={at=c.now,committed=true,previous_unit=c.old and c.old.unit,
+                    switch_approved=true,reason='owned-staff-charge'}
+                return p
+            end
+        end
+    end
+    if type(c.optional18)~='function' then return best end
+    local selected,proposal=c.optional18(function(stop) return choose_optional18(c,best,wp,stop) end)
+    if selected and proposal then selected.target_plan=proposal end
+    return selected or best
 end
 return M

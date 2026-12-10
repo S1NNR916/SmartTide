@@ -31,6 +31,11 @@ return function(shared)
     local _weapon_aim_profile = shared._weapon_aim_profile
     local _zone_point = shared._zone_point
     local mod = shared.mod
+    local function optional18(owner,work)
+        local core=get_mod('SmartCombatCore')
+        local api=core and core.smart_api
+        if api and api.run_family_optional then return api:run_family_optional(owner,.003,work) end
+    end
     -- A switch to an active Daemonhost is a tier decision, never a negative score.
     -- The DPS/TTK/weakspot model still chooses the BEST POINT on this same unit.
     -- Root proximity is measured in the player domain, not the camera-to-
@@ -44,6 +49,8 @@ return function(shared)
     local function offensive_better(candidate, current, distance_only143)
         if not candidate then return false end
         if not current then return true end
+        local protection=mod._aim_priority102 and mod._aim_priority102.protection_compare22(candidate,current)
+        if not candidate.smart_melee and not current.smart_melee and protection~=nil then return protection end
         if (candidate.rescue_focus == true) ~= (current.rescue_focus == true) then
             return candidate.rescue_focus == true
         end
@@ -111,7 +118,7 @@ return function(shared)
         if #pool<6 then pool[#pool+1]=candidate
         elseif worst and (candidate.unit==committed_unit or offensive_better(candidate,pool[worst])) then pool[worst]=candidate end
     end
-    function _final_damage_candidates(cam_pos, cam_fwd, max_distance, unit, name, breed, wp, old, current_hint)
+    function _final_damage_candidates(cam_pos, cam_fwd, max_distance, unit, name, breed, wp, old, current_hint, stop18)
         local out, by_zone = {}, {}
         local points, count = _enemy_points(unit, name, true, true, wp)
         local allow_body = _safe_setting("visible_body_fallback", true) == true
@@ -130,18 +137,18 @@ return function(shared)
         local disabler = tags.disabler == true
         local body_rays = 0
 
-        local function make(point, node, zone, err, dist)
+        local function make(point, node, zone, err, dist, actor_name28)
             if not point or not zone or _is_blocking_shield_zone(zone, unit) then return nil end
             local natural = _natural_weakspot(breed, zone)
             local group = natural and "weakspot" or (_is_center_zone(zone) and "center" or "damage")
-            if group == "damage" and not allow_body then return nil end
+            if group == "damage" and zone~="head" and not allow_body then return nil end
             return {
                 unit=unit, point_box=Vector3Box(point), node_name=node, point_group=group,
                 kind=natural and "weakspot" or "body", weight=0, hit_zone=zone, error=err,
                 distance=dist, score=_candidate_score(err, 0, dist, false), objective=false,
                 name=name or "enemy", disabler=disabler, template_name=wp and wp.template_name,
                 pellet=wp and wp.pellet == true, no_finesse=wp and wp.no_finesse == true,
-                armor_type=_armor_type(unit, breed, zone, wp and wp.attack_type), damage_selected=true, hit_zone_lock=zone,
+                armor_type=_armor_type(unit, breed, zone, wp and wp.attack_type), damage_selected=true, hit_zone_lock=zone, actor_name28=actor_name28,
             }
         end
 
@@ -176,10 +183,11 @@ return function(shared)
                 local locked_limit=old.shield_same_unit_next7==true and limit
                     or math.min(limit,old.guide_limit or limit)
                 if dist>=CFG.MIN_RAY_DISTANCE and dist<=max_distance and err<=locked_limit then
-                    local visible,_,_,zone=_ray_first_hit(cam_pos,point,unit,false)
+                    local visible,_,_,zone,reason=_ray_first_hit(cam_pos,point,unit,false,wp)
+                    if wp.native_collision_kind28=='shoot_hit_scan' and reason~='native-first-contact146' then visible=false end
                     mod._stats.rays=mod._stats.rays+1
                     if visible and zone==old.hit_zone and not _is_blocking_shield_zone(zone, unit) then
-                        local candidate=make(point,old.node_name,zone,err,dist)
+                        local candidate=make(point,old.node_name,zone,err,dist,old.actor_name28)
                         if candidate then
                             candidate.point_incumbent25=true
                             candidate.motion_anchor13=old.motion_anchor13
@@ -191,7 +199,7 @@ return function(shared)
         end
 
         -- Current center ray is the zero-movement baseline when it already hits this unit.
-        local hit, _, hit_pos, hit_zone = _current_center_first_hits(cam_pos, cam_fwd, unit, max_distance)
+        local hit, _, hit_pos, hit_zone = _current_center_first_hits(cam_pos, cam_fwd, unit, max_distance,false,wp)
         if hit and hit_pos and hit_zone and not _is_blocking_shield_zone(hit_zone, unit) then
             local dist = Vector3.length(hit_pos - cam_pos)
             keep(make(hit_pos, "__reticle_hit", hit_zone, 0, dist))
@@ -210,7 +218,8 @@ return function(shared)
             if not entry or not entry.p then return end
             local req = requested_zone(entry)
             local declared_weak = req and _natural_weakspot(breed, req) or false
-            if weakspot_pass ~= declared_weak then return end
+            local priority_zone = req=="head" or declared_weak
+            if weakspot_pass ~= priority_zone then return end
             if not weakspot_pass then
                 if body_rays >= CFG.FINAL_DAMAGE_BODY_RAYS then return end
                 body_rays = body_rays + 1
@@ -220,7 +229,8 @@ return function(shared)
             if dist < CFG.MIN_RAY_DISTANCE or dist > max_distance then return end
             local err = _angle(cam_fwd, diff)
             if err > limit then return end
-            local visible, _, _, zone = _ray_first_hit(cam_pos, entry.p, unit, false)
+            local visible, _, _, zone,reason = _ray_first_hit(cam_pos, entry.p, unit, false,wp)
+            if wp and wp.native_collision_kind28=='shoot_hit_scan' and reason~='native-first-contact146' then visible=false end
             mod._stats.rays = mod._stats.rays + 1
             if not visible or not zone or _is_blocking_shield_zone(zone, unit) then return end
             -- A declared weakspot is a destination only if its own ray actually reaches
@@ -232,13 +242,45 @@ return function(shared)
             if req == "head" and zone ~= "head" then return end
             if entry.node_name == "__center_mass" and not _is_center_zone(zone) then return end
             local node = declared_weak and ("__zone:" .. req) or entry.node_name
-            keep(make(entry.p, node, zone, err, dist))
+            keep(make(entry.p, node, zone, err, dist,entry.actor_name28))
         end
 
         -- First pass is intentionally unlimited by the BODY budget: all runtime-declared
         -- weakspots (Beast tongue/back pustule, Flamer backpack, hound rear zone, etc.).
-        for i = 1, count do probe(points[i], true) end
-        for i = 1, count do probe(points[i], false) end
+        for i = 1, count do
+            if stop18 and stop18() then return nil end
+            probe(points[i], true)
+        end
+        -- Existing native zone averages remain the cheap first choice.
+        -- When an average misses a multi-actor weak zone, try at most six
+        -- current actor positions on THIS already selected unit, using the
+        -- same optional deadline and exact first-contact/zone verification.
+        if stop18 and wp and wp.native_collision_kind28=='shoot_hit_scan' then
+            local remaining=6;local seen={}
+            for i=1,count do
+                if stop18() then return nil end
+                local zone=requested_zone(points[i])
+                if zone and not seen[zone] and not by_zone[zone] and (zone=="head" or _natural_weakspot(breed,zone)) then
+                    seen[zone]=true
+                    local names=shared._zone_actor_names28(unit,zone)
+                    if names and #names>1 then
+                        for j=1,math.min(#names,remaining) do
+                            if stop18() then return nil end
+                            remaining=remaining-1
+                            local name=names[j]
+                            local point=shared._zone_actor_point28(unit,zone,name)
+                            if point then probe({p=point,node_name='__zone:'..zone,actor_name28=name},true) end
+                        end
+                    end
+                end
+                if remaining<=0 then break end
+            end
+        end
+        for i = 1, count do
+            if stop18 and stop18() then return nil end
+            probe(points[i], false)
+        end
+        if stop18 and stop18() then return nil end
 
         -- Preserve a previously validated hint if the bounded probe set did not recreate
         -- its zone. It is never allowed to bypass live LOS on a weakspot.
@@ -246,10 +288,11 @@ return function(shared)
             and current_hint.error and current_hint.error <= limit
             and current_hint.point_box and current_hint.armor_type then
             local point = current_hint.point_box:unbox()
-            local visible, _, _, zone = _ray_first_hit(cam_pos, point, unit, false)
+            local visible, _, _, zone,reason = _ray_first_hit(cam_pos, point, unit, false,wp)
+            if wp and wp.native_collision_kind28=='shoot_hit_scan' and reason~='native-first-contact146' then visible=false end
             mod._stats.rays = mod._stats.rays + 1
             if visible and zone == current_hint.hit_zone then
-                keep(make(point, current_hint.node_name, zone, current_hint.error, current_hint.distance))
+                keep(make(point, current_hint.node_name, zone, current_hint.error, current_hint.distance,current_hint.actor_name28))
             end
         end
 
@@ -303,7 +346,7 @@ return function(shared)
                 and api.runtime_target_active('veteran_2_elite_weakspot_kills_during_volley_fire_alternate_fire')==true
     end
 
-    function _select_live_damage_destination(player_unit, target_unit, breed, candidates, wp, old, safety)
+    function _select_live_damage_destination(player_unit, target_unit, breed, candidates, wp, old, safety, stop18)
         if type(candidates) ~= "table" or #candidates == 0 or not wp or not wp.known then return nil end
         local hp = (_forecast_health49 or _current_health)(target_unit)
         -- Native spread axes are already computed by the original read-only
@@ -329,6 +372,7 @@ return function(shared)
         mod._stats.damage_evals = (mod._stats.damage_evals or 0) + 1
 
         for i = 1, #candidates do
+            if stop18 and stop18() then return nil end
             local c = candidates[i]
             local damage = _damage_cache_estimate(player_unit, target_unit, breed, c, wp)
             if damage and damage > 0 then
@@ -494,7 +538,10 @@ return function(shared)
                 local head_t=best and best.hit_zone=='head' and
                     tonumber(best._native_zone_ttk_next13) or nil
                 local body_t=tonumber(picked81._native_zone_ttk_next13)
-                if head_t and body_t and head_t>0 and body_t>head_t*1.02
+                local hd=best and best.native_damage22
+                local bd=picked81.native_damage22
+                if not firing and head_t and body_t and head_t>0 and body_t>head_t*1.02
+                    and type(hd)=='number' and type(bd)=='number' and hd>bd
                     and picked81.hit_zone~='head' then
                     mod._zone81_check_reason='head-native-ttk-better-next13'
                     picked81=nil
@@ -576,6 +623,40 @@ return function(shared)
             best.normal_fire_name137=wp.damage_action_name
             best.normal_shot_interval137=wp.mode and wp.mode.shot_interval
         end
+        if best and wp.contact_normal49 and best.native_damage22 and best.native_damage_at22 then
+            best.contact_normal49={owner=player_unit,unit=target_unit,template=wp.contact_template49,
+                context=wp.contact_context49,start=wp.contact_start49,action=wp.contact_action49,
+                at=best.native_damage_at22,damage=best.native_damage22,zone=best.hit_zone,
+                armor=best.armor_type}
+        end
+        -- DEV26: selected native effect evidence is separate from shell value
+        -- and direct damage. No additional contact, stack or damage is asserted.
+        if best then
+            best.chemical_observation29=nil
+            local chemical_context=wp.chemical_context29
+            local chem
+            if chemical_context and stop18 and not stop18() then
+                local _,descriptor=mod._fire_cycle.effective_action(wp.native_collision_settings28,
+                    wp.special_active,chemical_context)
+                chem=descriptor
+            end
+            if chem and chem.selected_configuration==wp.native_collision_config28
+                and chem.selected_special==wp.special_active and stop18 and not stop18() then
+                local snap=mod._fire_cycle.native_dot_snapshot146(target_unit,player_unit,nil,
+                    chem.toxin_profile,chem.native_toxin_profile)
+                if not stop18 or not stop18() then
+                    best.chemical_observation29={state=chem.state,template_name=chem.template_name,
+                        selected_special=chem.selected_special,selected_base_stacks=chem.selected_base_stacks,
+                        toxin_buff=chem.toxin_buff,toxin_profile=chem.toxin_profile,cap=chem.toxin_cap,
+                        interval=chem.toxin_interval,conditional_death_buff=chem.conditional_death_buff,
+                        effect_state=snap and 'NATIVE_TARGET_EFFECT_OBSERVED' or 'UNKNOWN',
+                        observed_stacks=snap and snap.stacks or nil,
+                        observed_remaining=snap and snap.remaining or nil,
+                        receipt_attribution='UNKNOWN_NO_BUFF_INSTANCE_IN_REPORT',
+                        at=shared._now(),transition='NOT_ADMITTED'}
+                end
+            end
+        end
         return best
     end
 
@@ -626,7 +707,44 @@ return function(shared)
     -- HOTFIX102 cheap native sensor: one shared 360-degree SmartDefense evidence
     -- sample (when available) and one bounded health percentage per root. The
     -- detailed damage/weakspot model still runs ONLY on the finally admitted unit.
-    function mod._aim_priority_for_unit102(unit,name,tags,distance,player_unit,safe_burster,root_error141,aim_speed141,frame_t)
+    -- Per-call private scalar ally visibility/status. No ally or geometry cache
+    -- survives the synchronous root evaluation or locked candidate refresh.
+    local function ally_protection22(core,rec,ctx,player,angle,speed)
+        if not ctx or not rec.ally_phase22 or not rec.ally_victim22 or rec.local_player14609~=player then return nil end
+        local team=core.smart_runtime_services and core.smart_runtime_services.team
+        local victim=rec.ally_victim22
+        if not team or not team.target_matches22 or not team:target_matches22(rec.unit,victim,rec.ally_victim_id22) then return nil end
+        local phase,impact=team:live_ally_attack22(rec)
+        if not phase then return nil end
+        local sample=ctx.allies[victim]
+        if sample==nil then
+            local status=team:ally_status22(victim)
+            local owner=status and team:owner54(victim)
+            local pos=owner and owner.player_unit==victim and (_center_mass_point(victim) or _unit_pos(victim))
+            local visible=pos and _angle(ctx.forward,pos-ctx.camera)<=ctx.fov
+                and shared._solid_wall_los146(ctx.camera,pos)==true
+            sample=visible and status or false
+            ctx.allies[victim]=sample
+        end
+        if not sample then return nil end
+        if sample=='STANDING' then
+            -- Opportunity, never guaranteed prevention. Prefer only a known
+            -- current legal ranged response with a usable timing estimate.
+            local wp=ctx.weapon
+            local mode=wp and wp.mode
+            if not mode or mode.charged or mode.configuration_unobserved146
+                or (mode.family~='hitscan' and mode.family~='pellets' and mode.family~='single-shell')
+                or type(mode.first_shot_delay)~='number'
+                or (wp.resources and wp.resources.magazine==0) then return nil end
+            if impact then
+                local native_t=core.smart_time and core.smart_time:now('gameplay')
+                if not native_t or not angle or not speed or speed<=0
+                    or native_t+angle*DEG/speed+mode.first_shot_delay>=impact then return nil end
+            end
+        end
+        return sample
+    end
+    function mod._aim_priority_for_unit102(unit,name,tags,distance,player_unit,safe_burster,root_error141,aim_speed141,frame_t,protection_context22)
         local policy=mod._aim_priority102
         if not policy then return 0,'policy-off',0 end
         -- HOTFIX138: SmartCombatCore owns and resets the weak threat cache.
@@ -669,6 +787,16 @@ return function(shared)
             native_ranged_los14613=live and rec.native_ranged_los14613==true or false,
             family=live and rec.family or nil,
             root_error_rad=root_error141,aim_speed_deg_s=aim_speed141}
+        if live and rec.local_player14609==player_unit then
+            local d=tonumber(rec.distance)
+            local radius=math.min(5,math.max(0,tonumber(_safe_setting('rear360_max_distance146',5)) or 5))
+            if d and d<=radius and rec.target_me==true and (rec.committed==true or (tonumber(rec.closing_speed) or 0)>=.4) then
+                condition.local_close22=rec.view_dot14614 and rec.view_dot14614<-.15 and 'LOCAL_CLOSE_REAR_THREAT'
+                    or rec.view_dot14614 and rec.view_dot14614<.65 and 'LOCAL_CLOSE_FLANK_THREAT'
+                    or 'LOCAL_CLOSE_APPROACHING_THREAT'
+            end
+            condition.ally_protection22=ally_protection22(threatmod,rec,protection_context22,player_unit,root_error141,aim_speed141)
+        end
         local cycle=mod._fire_cycle
         condition.imminent146=cycle and cycle.imminent146 and cycle.imminent146(
             rec,unit,snapshot_t,distance) or false
@@ -702,10 +830,10 @@ return function(shared)
         return priority,reason,threat_tier146,verified_tti,offense_rank14613
     end
 
-    function _collect_root_candidates(cam_pos, cam_fwd, fov_rad, max_distance, player_unit, forced_unit, max_candidates, reticle_hit_unit, use_smart102, normal_max_distance, precision_max136, native_max136, weapon_template146, prefer_near_melee_next8)
-        local roots = mod._root_scratch
+    function _collect_root_candidates(cam_pos, cam_fwd, fov_rad, max_distance, player_unit, forced_unit, max_candidates, reticle_hit_unit, use_smart102, normal_max_distance, precision_max136, native_max136, weapon_template146, prefer_near_melee_next8, wp22)
+        local roots = {}
+        local protection_context22={camera=cam_pos,forward=cam_fwd,fov=fov_rad,weapon=wp22,allies={}}
         local player_origin=_unit_pos(player_unit)
-        for i = 1, #roots do roots[i] = nil end
         local fov_grace = fov_rad * 1.30
         local n = 0
         local seen = {}
@@ -787,7 +915,7 @@ return function(shared)
             local smart_priority102, smart_reason102,threat_tier146,threat_tti146,offense_rank14613=0,nil,0,nil,0
             if use_smart102 then
                 smart_priority102,smart_reason102,threat_tier146,threat_tti146,offense_rank14613=mod._aim_priority_for_unit102(unit,name,tags,dist,
-                    player_unit,CLOSE_BURSTER_NAMES[name]==true,err,aim_speed141,frame_t)
+                    player_unit,CLOSE_BURSTER_NAMES[name]==true,err,aim_speed141,frame_t,protection_context22)
             end
             n = n + 1
             roots[n] = { unit = unit, root_err = err, dist = dist,
@@ -822,7 +950,10 @@ return function(shared)
                     for i=1,#local_units do mod._enemy_hostile_scratch[local_units[i]]=true end
                 end
             end
-            if not enemies then enemies=_enemy_units(player_unit,cam_pos) end
+            local identity_only21=false
+            if not enemies then
+                enemies,identity_only21=_enemy_units(player_unit,cam_pos,nil,not prefer_near_melee_next8)
+            end
             local reticle_unit = nil
             if reticle_hit_unit then
                 mod._stats.reticle_hits = (mod._stats.reticle_hits or 0) + 1
@@ -850,17 +981,51 @@ return function(shared)
             if reticle_unit then consider(reticle_unit, reticle_unit == stock_unit, true) end
             if mod._target and not mod._target.objective then consider(mod._target.unit, mod._target.unit == stock_unit) end
             consider(stock_unit, true)
-            if enemies then
-                local count=#enemies
-                local budget=math.min(count,192)
+            local seed_count=n
+            local function scan(stop)
+                -- identity-only lookup did not enumerate enemies. Discover
+                -- challengers inside the actual parent scope, not before it.
+                if identity_only21 then enemies=_enemy_units(player_unit,cam_pos,stop) end
+                -- Same Core scan, bounded to twelve current native ally-attack
+                -- records. These extra candidates are inside the existing stop.
+                local ally_rows=use_smart102 and core15 and core15._active==true and core15._summary and core15._summary.ally_protection22
+                if ally_rows then
+                    for i=1,math.min(#ally_rows,12) do
+                        if stop and stop() then return false end
+                        local rec=ally_rows[i]
+                        if rec and rec.unit and rec.local_player14609==player_unit
+                            and type(rec.last_seen_t)=='number' and frame_t>=rec.last_seen_t and frame_t-rec.last_seen_t<=.25 then
+                            local before=n;consider(rec.unit,false)
+                            if n>before then roots[n].optional21=true end
+                        end
+                    end
+                end
+                local count=enemies and #enemies or 0
+                local limit=math.min(count,stop and math.max(0,16-(n-seed_count)) or 192)
                 local cursor=tonumber(mod._root_scan_cursor146) or 1
                 if cursor<1 or cursor>count then cursor=1 end
-                for offset=0,budget-1 do
+                local scanned=0
+                for offset=0,limit-1 do
+                    if stop and stop() then break end
                     local i=(cursor+offset-1)%count+1
+                    local before=n
                     consider(enemies[i],false)
+                    scanned=scanned+1
+                    if n>before then roots[n].optional21=not prefer_near_melee_next8 end
                 end
-                mod._root_scan_cursor146=count>0 and ((cursor+budget-1)%count+1) or 1
+                mod._root_scan_cursor146=count>0 and ((cursor+scanned-1)%count+1) or 1
+                return not stop or not stop()
             end
+            if prefer_near_melee_next8 then
+                scan(nil)
+            else
+                local complete=optional18('SmartAiming.RootChallengers21',scan)
+                if not complete then
+                    for i=#roots,seed_count+1,-1 do roots[i]=nil end
+                    n=seed_count
+                end
+            end
+            mod._retire_enemy_scan21()
         end
 
         -- Pairwise epsilon comparisons are not transitive. Quantized keys give
@@ -877,21 +1042,28 @@ return function(shared)
             end
         end
         local locked = mod._target and mod._target.unit
-        for i=1,#roots do
-            local r=roots[i]
+        local function rank21(list,stop)
+        for i=1,#list do
+            if stop and stop() then return nil end
+            local r=list[i]
             r.sort_order146=i
             if use_smart102 and mod._aim_priority102 then
                 local score=mod._aim_priority102.root_score(r.root_err,r.priority102,fov_rad*DEG)
                 r.sort_bucket146=math.floor(score/0.25+0.5)
             end
         end
-        table.sort(roots, function(a, b)
+        if stop and stop() then return nil end
+        table.sort(list, function(a, b)
+            -- Required seed contact validation precedes optional challengers.
+            if (a.optional21==true)~=(b.optional21==true) then return a.optional21~=true end
+            if (a.unit==owned_charge_unit146) ~= (b.unit==owned_charge_unit146) then return a.unit==owned_charge_unit146 end
+            if use_smart102 and mod._aim_priority102.protection_order22 then
+                local pa,pb=mod._aim_priority102.protection_order22(a),mod._aim_priority102.protection_order22(b)
+                if pa~=pb then return pa>pb end
+            end
             if a.rescue_focus ~= b.rescue_focus then return a.rescue_focus == true end
             if a.safe_burster97 ~= b.safe_burster97 then return a.safe_burster97 == true end
             if a.daemon_focus ~= b.daemon_focus then return a.daemon_focus == true end
-            if (a.unit==owned_charge_unit146) ~= (b.unit==owned_charge_unit146) then
-                return a.unit==owned_charge_unit146
-            end
             if use_smart102 and mod._aim_priority102 then
                 if (a.threat_tier146 or 0)~=(b.threat_tier146 or 0) then
                     return (a.threat_tier146 or 0)>(b.threat_tier146 or 0)
@@ -911,6 +1083,22 @@ return function(shared)
             if a.root_err~=b.root_err then return a.root_err<b.root_err end
             return a.sort_order146<b.sort_order146
         end)
+        if stop and stop() then return nil end
+        return list
+        end
+        if prefer_near_melee_next8 or forced_unit then rank21(roots,nil)
+        else
+            local seeds,extra={},{}
+            for i=1,#roots do
+                local r=roots[i]
+                local list=r.optional21 and extra or seeds;list[#list+1]=r
+            end
+            roots=rank21(seeds,nil)
+            if #extra>0 then
+                local ranked=optional18('SmartAiming.RootRank21',function(stop) return rank21(extra,stop) end)
+                if ranked then for i=1,#ranked do roots[#roots+1]=ranked[i] end end
+            end
+        end
         local cap = tonumber(max_candidates) or CFG.MAX_ROOT_CANDIDATES
         for i = cap + 1, #roots do
             if roots[i].sniper104 then
@@ -927,12 +1115,11 @@ return function(shared)
         current, current_pos, current_zone, ray_sampled, player_unit)
         local best, rays = nil, 1
         if not ray_sampled then
-            current, current_pos, current_zone = _shot_first_hit(cam_pos, _normalize(cam_fwd), max_distance)
+            current, current_pos, current_zone = _shot_first_hit(cam_pos, _normalize(cam_fwd), max_distance,nil,wp)
             mod._stats.rays = mod._stats.rays + 1
         end
-        for i = 1, #roots do
-            if rays >= CFG.MAX_POINT_RAYS then break end
-            local r = roots[i]
+        local function evaluate_root21(r,stop21)
+            if rays >= CFG.MAX_POINT_RAYS or (stop21 and stop21()) then return end
             local r_fov = r.daemon_focus and math.max(fov_rad,
                 math.min(CFG.INTRA_UNIT_MAX_DEG*RAD,7*RAD)) or fov_rad
             local old = mod._target and mod._target.unit == r.unit and mod._target or nil
@@ -973,12 +1160,13 @@ return function(shared)
             if not head and seed == nil then
                 local anchors = {_center_mass_point(r.unit), _node_pos(r.unit,"j_spine2"), _node_pos(r.unit,"j_hips")}
                 for j=1,3 do
+                    if stop21 and stop21() then return end
                     local p=anchors[j]
                     if p and rays<CFG.MAX_POINT_RAYS then
                         local d=p-cam_pos;local dist=Vector3.length(d);local err=_angle(cam_fwd,d)
                         if dist>=CFG.MIN_RAY_DISTANCE and dist<=max_distance and err<=r_fov then
                             rays=rays+1;mod._stats.rays=mod._stats.rays+1
-                            local visible,_,_,zone=_ray_first_hit(cam_pos,p,r.unit,false)
+                            local visible,_,_,zone=_ray_first_hit(cam_pos,p,r.unit,false,wp)
                             if visible and mod._fire_cycle.valid_zone(zone) then seed=err;break end
                         end
                     end
@@ -988,13 +1176,14 @@ return function(shared)
                 local points={_node_pos(r.unit,"j_head"), _zone_point(r.unit,"head"), _node_pos(r.unit,"j_neck")}
                 local names={"j_head","__zone:head","j_neck"}
                 for j=1,3 do
+                    if stop21 and stop21() then return end
                     local p=points[j]
                     if p and rays<CFG.MAX_POINT_RAYS then
                         local diff=p-cam_pos;local dist=Vector3.length(diff);local err=_angle(cam_fwd,diff)
                         local limit=math.min(CFG.INTRA_UNIT_MAX_DEG*RAD, seed~=nil and CFG.INTRA_UNIT_MAX_DEG*RAD or r_fov)
                         if dist>=CFG.MIN_RAY_DISTANCE and dist<=max_distance and err<=limit then
                             rays=rays+1;mod._stats.rays=mod._stats.rays+1
-                            local visible,_,_,zone=_ray_first_hit(cam_pos,p,r.unit,false)
+                            local visible,_,_,zone=_ray_first_hit(cam_pos,p,r.unit,false,wp)
                             if visible and mod._headshot_policy.is_head(zone,_natural_weakspot(r.breed,zone)) then
                                 seed=seed or err;accept(p,names[j],err,dist);break
                             else
@@ -1022,8 +1211,17 @@ return function(shared)
                     head.priority_reason102=r.priority_reason102
                     head.score=mod._aim_priority102.adjust(head.score,head.priority102,fov_rad*DEG)
                 end
-                if offensive_better(head,best) then best=head end
+                if offensive_better(head,best) then return head end
             end
+        end
+        for i=1,#roots do
+            if rays>=CFG.MAX_POINT_RAYS then break end
+            local r=roots[i]
+            local head
+            if r.optional21 then
+                head=optional18('SmartAiming.HeadChallenger21',function(stop) return evaluate_root21(r,stop) end)
+            else head=evaluate_root21(r,nil) end
+            if head then best=head end
         end
         return best -- nil means wait for a visible head, never fall back to body.
     end
@@ -1098,7 +1296,7 @@ return function(shared)
         -- The same immutable read-only ray is reused by ordinary and forced-head aim.
         -- The SmartMelee sensor keeps its original selection and ray order untouched.
         local current_unit, current_pos, current_zone
-        current_unit, current_pos, current_zone = _shot_first_hit(cam_pos, _normalize(cam_fwd), max_distance)
+        current_unit, current_pos, current_zone = _shot_first_hit(cam_pos, _normalize(cam_fwd), max_distance,nil,wp)
         mod._stats.rays = mod._stats.rays + 1
         -- Shield contact identifies only an already hostile root; real zone
         -- admission and firing still require a NEW non-shield first-hit ray.
@@ -1109,10 +1307,12 @@ return function(shared)
         end
         local use_smart102=not fast_melee and wp.attack_type~='melee'
             and _safe_setting('intelligent_targeting102',true)==true
-        local roots = _collect_root_candidates(cam_pos, cam_fwd, fov_rad, max_distance, player_unit, forced_unit,
-            fast_melee and CFG.SMART_MELEE_MAX_ROOT_CANDIDATES or nil, reticle_unit, use_smart102,
-            opts and opts.normal_max_distance, opts and opts.precision_max136,
-            opts and opts.native_direct136, wp.template_name, fast_melee)
+        local ok_roots21,roots = pcall(_collect_root_candidates,cam_pos,cam_fwd,fov_rad,max_distance,player_unit,forced_unit,
+            fast_melee and CFG.SMART_MELEE_MAX_ROOT_CANDIDATES or nil,reticle_unit,use_smart102,
+            opts and opts.normal_max_distance,opts and opts.precision_max136,
+            opts and opts.native_direct136,wp.template_name,fast_melee,wp)
+        mod._retire_enemy_scan21()
+        if not ok_roots21 then return nil end
         local max_point_rays = fast_melee and CFG.SMART_MELEE_MAX_POINT_RAYS or CFG.MAX_POINT_RAYS
         if not fast_melee and wp.attack_type ~= "melee" and mod._headshots_for_weapon and mod._headshots_for_weapon(wp) then
             return mod._evaluate_forced_head(cam_pos,cam_fwd,fov_rad,max_distance,roots,wp,
@@ -1131,12 +1331,8 @@ return function(shared)
             and mod._nurgle2026.event_active() and mod._nurgle2026.supported_mode(wp) then
             aoe_profile={kind='nurgle-event-2026',limit=12,minimum=2}
         end
+        local aoe_seeds=aoe_profile and {} or nil
         local aoe_items
-        if aoe_profile then
-            aoe_items=mod._aoe116_items
-            if not aoe_items then aoe_items={};mod._aoe116_items=aoe_items end
-            for i=#aoe_items,1,-1 do aoe_items[i]=nil end
-        end
 
 
 
@@ -1144,8 +1340,8 @@ return function(shared)
         -- One current reticle ray, shared by all units. It can admit a head/torso hit
         -- even when the corresponding skeleton pivot is outside the small cone.
         rays = rays + 1
-        for i = 1, #roots do
-            local r = roots[i]
+        local function evaluate_root21(i,r,stop21)
+            if stop21 and stop21() then return false end
             -- The total ten-ray budget is unchanged. Reserve an observation
             -- for each remaining root before one shield/wall consumes it all.
             local root_rays22=0
@@ -1169,7 +1365,8 @@ return function(shared)
             local continuing = live_old and (live_old.guiding or live_old.center_settled)
                 and live_old.error <= (live_old.guide_limit or 0)
             local points, count = _enemy_points(r.unit, r.name, weakspot_enabled,
-                body_fallback, wp)
+                body_fallback, wp,stop21,not fast_melee and not r.optional21)
+            if stop21 and stop21() then return false end
             local center, weak, damage_weak, fallback, anchor, intention
             local body_blocked = false
             local shield_witness14624=current_unit and _hit_belongs_to_target(current_unit,r.unit)
@@ -1183,7 +1380,7 @@ return function(shared)
                     if fast_melee then
                         anchor.first_surface22=true;anchor.surface_box22=Vector3Box(current_pos)
                     end
-                    if group == "fallback" then fallback = anchor end
+                    if group == "fallback" then fallback = anchor elseif not fast_melee then center=anchor end
                     -- Current first-hit does not imply an intentional user
                     -- head override. Pick the best damage point THIS frame.
                     if fast_melee and (current_zone == "head" or _natural_weakspot(r.breed, current_zone)) then
@@ -1198,7 +1395,7 @@ return function(shared)
                 root_rays22=root_rays22+1
                 rays = rays + 1; mod._stats.rays = mod._stats.rays + 1
                 local visible, _, surface22, zone,los_reason,structural_clear =
-                    _ray_first_hit(cam_pos, entry.p, r.unit, false)
+                    _ray_first_hit(cam_pos, entry.p, r.unit, false,wp)
                 if not visible and not fast_melee and wp.attack_type~='melee'
                     and entry.group=='center' and shared._target_los_status146 then
                     -- Only existing hostile root candidates with a live center
@@ -1295,6 +1492,7 @@ return function(shared)
                 end
             end
             for j = 1, count do
+                if stop21 and stop21() then return false end
                 local entry = points[j]
                 local diff = entry.p - cam_pos
                 entry.distance = Vector3.length(diff)
@@ -1302,10 +1500,27 @@ return function(shared)
                 if entry.distance >= CFG.MIN_RAY_DISTANCE and entry.distance <= max_distance
                     and entry.error <= r_fov then inspect(entry) end
             end
+            if not fast_melee and not r.optional21 and not (center or weak or fallback or damage_weak)
+                and rays<max_point_rays then
+                -- A primary without a real damage surface needs the existing
+                -- bounded alternative contact search, not an optional guess.
+                local checked={}
+                for j=1,count do if points[j].checked then checked[points[j].node_name or false]=true end end
+                points,count=_enemy_points(r.unit,r.name,weakspot_enabled,body_fallback,wp)
+                for j=1,count do
+                    local entry=points[j]
+                    local diff=entry.p-cam_pos
+                    entry.distance=Vector3.length(diff);entry.error=_angle(cam_fwd,diff)
+                    entry.checked=checked[entry.node_name or false]==true
+                    if entry.distance>=CFG.MIN_RAY_DISTANCE and entry.distance<=max_distance
+                        and entry.error<=r_fov then inspect(entry) end
+                end
+            end
             -- Only AFTER admission inspect an exposed primary destination outside
             -- acquisition FOV. No off-cone limb search, no off-cone new enemy capture.
             if (anchor or continuing or unit_admitted56 or shield_witness14624) and not intention then
                 for j = 1, count do
+                    if stop21 and stop21() then return false end
                     local entry = points[j]
                     local eligible = entry.group == "center" or entry.group == "weakspot" or entry.damage_weakspot == true
                     local limit = ((wp and wp.attack_type=='melee' and wp.melee_fov19) or CFG.INTRA_UNIT_MAX_DEG) * RAD
@@ -1400,18 +1615,51 @@ return function(shared)
                             economic_ok=not ok or admit~=false
                         end
                     end
-                    if economic_ok and aoe_items and #aoe_items < (aoe_profile.limit or 12) then
+                    if economic_ok and aoe_seeds and #aoe_seeds<(aoe_profile.limit or 12) then
+                        aoe_seeds[#aoe_seeds+1]=candidate
+                    end
+                    if economic_ok and admitted_targets then admitted_targets[#admitted_targets+1]=candidate end
+                    if fast_melee and economic_ok and opts and type(opts.candidates_next22)=='table' then
+                        candidate.first_surface22=true
+                        candidate.los22='FIRST_SURFACE'
+                        shared._offer_melee_candidate143(opts.candidates_next22,candidate,opts.committed_unit143)
+                    end
+                    if economic_ok and offensive_better(candidate,best) then best = candidate end
+                end
+            end
+            return true
+        end
+        for i=1,#roots do
+            if rays>=max_point_rays then break end
+            local r=roots[i]
+            if r.optional21 then
+                local before_best,before_tracking=best,best_tracking146
+                local before_admitted=admitted_targets and #admitted_targets or 0
+                local before_aoe=aoe_seeds and #aoe_seeds or 0
+                local completed=optional18('SmartAiming.RootContact21',function(stop)
+                    return evaluate_root21(i,r,stop)
+                end)
+                if not completed then
+                    best,best_tracking146=before_best,before_tracking
+                    if admitted_targets then for j=#admitted_targets,before_admitted+1,-1 do admitted_targets[j]=nil end end
+                    if aoe_seeds then for j=#aoe_seeds,before_aoe+1,-1 do aoe_seeds[j]=nil end end
+                    break
+                end
+            else evaluate_root21(i,r,nil) end
+        end
+
+        if best and aoe_seeds and #aoe_seeds>=2 then
+            aoe_items=optional18("SmartAiming.AoEPrepare20",function(stop)
+                local aoe_items={}
+                for i=1,#aoe_seeds do
+                    if stop() then return nil end
+                    local candidate=aoe_seeds[i]
                         local center=candidate._damage_options and candidate._damage_options.center
-                        local aim=center or candidate
+                        local aim=aoe_profile.native_contacts29 and candidate or center or candidate
                         -- A weakspot/limb fallback is not a valid explosive anchor
                         -- if its native first-hit did not confirm a hostile surface.
                         local count=#aoe_items+1
-                        local pool=mod._aoe116_pool
-                        if not pool then pool={};mod._aoe116_pool=pool end
-                        local entry=pool[count]
-                        if not entry then
-                            entry={position={}};pool[count]=entry
-                        end
+                        local entry={position={}}
                         local position=aim and aim.point_box and
                             mod._aoe116.xyz(aim.point_box:unbox(),entry.position)
                         if position then
@@ -1423,13 +1671,13 @@ return function(shared)
                             entry.crusher=type(candidate.name)=='string' and
                                 string.find(candidate.name,'crusher',1,true)~=nil
                             entry.urgent=candidate.disabler or candidate.rescue_focus
-                            entry.armor_type=candidate.armor_type
+                            entry.armor_type=aim.armor_type
                             -- Source ArmorSettings.aborts_attack, sampled at the
                             -- CURRENT already-validated first-hit zone; never
                             -- infer continuation past a known blocker.
                             entry.native_armor_stop146=type(ArmorSettings)=='table'
                                 and type(ArmorSettings.aborts_attack)=='table'
-                                and ArmorSettings.aborts_attack[candidate.armor_type]==true
+                                and ArmorSettings.aborts_attack[aim.armor_type]==true
                                 or false
                             entry.forbidden=candidate.safe_burster97 or candidate.daemon_focus
                             entry.health=nil;entry.damage_estimate=nil
@@ -1442,19 +1690,10 @@ return function(shared)
                             end
                             aoe_items[count]=entry
                         end
-                    end
-                    if economic_ok and admitted_targets then admitted_targets[#admitted_targets+1]=candidate end
-                    if fast_melee and economic_ok and opts and type(opts.candidates_next22)=='table' then
-                        candidate.first_surface22=true
-                        candidate.los22='FIRST_SURFACE'
-                        shared._offer_melee_candidate143(opts.candidates_next22,candidate,opts.committed_unit143)
-                    end
-                    if economic_ok and offensive_better(candidate,best) then best = candidate end
                 end
-            end
-            if rays >= max_point_rays then break end
+                return aoe_items
+            end)
         end
-
         if best and admitted_targets then
             local core=get_mod('SmartCombatCore')
             local service=core and core.smart_api and core.smart_api:effectiveness()
@@ -1463,6 +1702,7 @@ return function(shared)
             if shared._staff_commitment then commitment,commitment_weapon=shared._staff_commitment(player_unit) end
             if commitment_weapon~=wp.template_name then commitment=nil end
             best=mod._target_utility.choose({candidates=admitted_targets,best=best,weapon=wp,
+                optional18=function(work) return optional18('SmartAiming.TargetValue',work) end,
                 old=mod._target,now=shared._now(),aim_speed=speed,player=player_unit,native_damage_profile=DamageProfile,
                 enabled=use_smart102 and _safe_setting('global_ttk_optimizer',true)==true,
                 commitment=commitment,ballistics=mod._smart_ballistics,
@@ -1481,14 +1721,18 @@ return function(shared)
         -- It CANNOT bypass the normal root FOV, native first-hit LOS, profile,
         -- weapon admission, disabler/rescue priority, or manual takeover.
         local hint=mod._inferno_spread_hint146
+        local inferno_hint_selected36=false
         if best and admitted_targets and hint and wp.template_name=='forcestaff_p2_m1'
             and hint.weapon==wp.template_name and type(hint.expires)=='number'
+            and hint.player_unit==player_unit and hint.epoch==(mod._targeting_context_epoch18 or 0)
+            and hint.weapon_extension~=nil
+            and hint.weapon_extension==ScriptUnit.has_extension(player_unit,'weapon_system')
             and type(hint.since)=='number'
             and shared._now()>=hint.since and shared._now()<=hint.expires
             and shared._now()>=(mod._release_until or 0)
             and not (best.rear360 or best.safe_burster97 or best.daemon_focus
                 or best.rescue_focus or best.urgent_disabler or best.urgent_projectile
-                or (tonumber(best.threat_tier146) or 0)>=3)
+                or (tonumber(best.threat_tier146) or 0)>=3 or (tonumber(best.offense_rank14613) or 0)>=7)
             and not (best.target_plan and (best.target_plan.committed or best.target_plan.deadline)) then
             for i=1,math.min(#admitted_targets,20) do
                 local alternative=admitted_targets[i]
@@ -1499,6 +1743,7 @@ return function(shared)
                         >=(tonumber(best.threat_tier146) or 0) then
                     best=alternative
                     best.inferno_spread_selected146=true
+                    inferno_hint_selected36=true
                     best.choice_reason='inferno_'..tostring(hint.kind)..'_native_rechecked'
                     break
                 end
@@ -1510,12 +1755,14 @@ return function(shared)
         -- daemonhosts, rescue and disabler targets retain their existing priority.
         if best and not (best.target_plan and (best.target_plan.committed or best.target_plan.deadline))
             and aoe_items and #aoe_items>=2 and
-            not (best.safe_burster97 or best.daemon_focus or best.rescue_focus) then
+            not (best.safe_burster97 or best.daemon_focus or best.rescue_focus or (tonumber(best.offense_rank14613) or 0)>=7) then
             -- HOTFIX146: live HP and a bounded native damage estimator are
             -- sampled only for already-ray-admitted anchors. No fabricated
             -- pellet/penetration probability and no additional LOS rays.
+            local chosen,aoe_value,aoe_count,shot_evidence=optional18('SmartAiming.AoE',function(stop)
             local damage_budget=6
             for i=1,math.min(#aoe_items,damage_budget) do
+                if stop() then return nil end
                 local entry=aoe_items[i]
                 if entry and entry.seed then
                     entry.health=(_forecast_health49 or _current_health)(entry.unit)
@@ -1528,7 +1775,7 @@ return function(shared)
                                 and head_damage<math.huge then entry.head_damage=head_damage end
                         end
                         local ok,value=pcall(_damage_cache_estimate,player_unit,
-                            entry.unit,opt.breed,entry.seed,wp)
+                            entry.unit,opt.breed,entry.anchor,wp)
                         if ok and type(value)=='number' and value==value and
                             value>0 and value<math.huge then
                             entry.damage_estimate=value
@@ -1536,15 +1783,36 @@ return function(shared)
                     end
                 end
             end
-            local chosen, aoe_value, aoe_count, shot_evidence
-            -- Recompute from this decision's verified surfaces. Old 180ms
-            -- cache keyed only by weapon could wrongly reuse a moving group.
-            if aoe_profile.kind~='nurgle-event-2026' then
-                chosen,aoe_value,aoe_count,shot_evidence=mod._aoe116.choose(
-                    aoe_items,best.unit,cam_pos,aoe_profile)
+            -- Recompute from this decision's verified surfaces, never from
+            -- a cross-frame cached hit. Abort incomplete group comparisons.
+            if aoe_profile.kind~='nurgle-event-2026' and not stop() then
+                if aoe_profile.native_contacts29 then
+                    -- Use the actual ordinary winner as the baseline, not its
+                    -- earlier center approximation. All other roots remain bounded.
+                    local baseline_found=false
+                    for _,entry in ipairs(aoe_items) do
+                        if entry.unit==best.unit then
+                            entry.anchor=best;entry.seed=best
+                            entry.position=best.point_box and mod._aoe116.xyz(best.point_box:unbox(),{})
+                            entry.health=(_forecast_health49 or _current_health)(entry.unit)
+                            baseline_found=true;break
+                        end
+                    end
+                    if not baseline_found then return nil end
+                    return mod._aoe116.choose(aoe_items,best.unit,cam_pos,aoe_profile,false,stop,
+                        function(entry,deadline)
+                            if not entry.anchor or not entry.anchor.point_box or deadline() then return nil end
+                            return shared._native_contact_forecast29(cam_pos,entry.anchor.point_box:unbox(),
+                                player_unit,wp,entry.unit,entry.anchor.hit_zone,deadline)
+                        end)
+                end
+                return mod._aoe116.choose(aoe_items,best.unit,cam_pos,aoe_profile,false,stop)
             end
+            end)
             if chosen and chosen.anchor and chosen.seed and aoe_count>=2
                 and (not best.disabler or chosen.unit==best.unit)
+                and (not inferno_hint_selected36 or chosen.unit==best.unit
+                    or (tonumber(chosen.seed.threat_tier146) or 0)>(tonumber(best.threat_tier146) or 0))
                 and ((tonumber(chosen.seed.threat_tier146) or 0)
                      >= (tonumber(best.threat_tier146) or 0)) then
                 local aim=chosen.anchor
@@ -1572,9 +1840,11 @@ return function(shared)
         -- already admitted shortlist only; same threat tiers and input arbiter.
         -- No additional raycasts, no guessed explosion kills, no friendly-fire.
         if best and aoe_items and mod._nurgle2026 and #aoe_items>=2
-            and not (best.rescue_focus or best.daemon_focus or best.safe_burster97)
+            and not (best.rescue_focus or best.daemon_focus or best.safe_burster97 or (tonumber(best.offense_rank14613) or 0)>=7)
             and not (best.target_plan and (best.target_plan.committed or best.target_plan.deadline)) then
-            local event_head,event_report=mod._nurgle2026.choose(aoe_items,best,player_unit,wp)
+            local event_head,event_report=optional18('SmartAiming.EventAoE',function(stop)
+                return mod._nurgle2026.choose(aoe_items,best,player_unit,wp,stop)
+            end)
             if event_head then
                 local seed
                 for i=1,#aoe_items do
@@ -1601,10 +1871,13 @@ return function(shared)
         -- threshold so the assist moves more aggressively to the best practical DPS.
         local opt = best and best._damage_options
         if opt and not fast_melee and not opt.intention and weakspot_enabled == true then
-            local damage_candidates = _final_damage_candidates(cam_pos, cam_fwd, max_distance,
-                best.unit, best.name, opt.breed, opt.wp, opt.old, best)
-            local selected = _select_live_damage_destination(player_unit, best.unit, opt.breed,
-                damage_candidates, opt.wp, opt.old, best)
+            local selected=optional18('SmartAiming.AlternativeZones',function(stop)
+                local damage_candidates = _final_damage_candidates(cam_pos, cam_fwd, max_distance,
+                    best.unit, best.name, opt.breed, opt.wp, opt.old, best,stop)
+                if stop() then return nil end
+                return _select_live_damage_destination(player_unit, best.unit, opt.breed,
+                    damage_candidates, opt.wp, opt.old, best,stop)
+            end)
             if selected and selected ~= best then
                 local primary = selected.point_group == "center" or selected.point_group == "weakspot"
                     or selected.point_group == "damage"

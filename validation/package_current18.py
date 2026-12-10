@@ -17,7 +17,7 @@ from finalize_installer18 import BUILD, MANIFEST, MARKER, META, sha, source_inve
 
 REPO = Path(__file__).resolve().parents[1]
 ROOT_NAME = 'SmartTide-smartfamily-143-b18-CURRENT_ACCEPTANCE'
-NATIVE = 'native_source/Darktide-Source-Code-1.13.4'
+NATIVE = 'native_source/Darktide-Source-Code-1.14.1'
 
 
 def git(*args):

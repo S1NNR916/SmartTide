@@ -4,6 +4,8 @@ return function(shared)
     local _ENV = shared
     if setfenv then setfenv(1, shared) end
     local Breed = require("scripts/utilities/breed")
+    local Health23=require("scripts/utilities/health")
+    local keywords23=require("scripts/settings/buff/buff_settings").keywords
     local projectile_power=require("scripts/settings/damage/power_level_settings").default_power_level
     function mod._sms.native_manual_special_off18(template,name)
         local tweak=template and template.weapon_special_tweak_data
@@ -37,6 +39,477 @@ return function(shared)
             local remaining=base+extra-used
             if remaining==remaining and remaining<math.huge then return math.max(0,remaining) end
         end
+    end
+
+    -- OFFLINE24: current live slot and immutable sweep power are different authorities.
+    -- This record is a decision-local scalar hypothesis, never an input or payment receipt.
+    local contact_classes24={WeaponSpecialWarpChargedAttacks='warp',
+        WeaponSpecialDeactivateAfterNumActivations='counted', WeaponSpecialShovels='fold',
+        WeaponSpecialExplodeOnImpactCooldown='impact_cooldown', WeaponSpecialExplodeOnImpact='impact'}
+    local function scalar24(value)
+        return type(value)=='number' and value==value and value>-math.huge and value<math.huge
+    end
+    local function copy_slot24(slot)
+        local out={};for k,v in pairs(slot) do out[k]=v end;return out
+    end
+    local function impact_class24(slot)
+        return slot.class=='impact' or slot.class=='impact_cooldown'
+    end
+    -- Relative times share the current fixed clock. Unknown start phase is
+    -- not promoted to exact native timing. Native window end is inclusive.
+    function mod._sms.fixed_tick25(at,step,strict)
+        if not scalar24(at) or not scalar24(step) or step<=0 then return nil end
+        local n=at/step
+        if not scalar24(n) then return nil end
+        local near=math.floor(n+.5)
+        if math.abs(n-near)<1e-7 then n=near end
+        local tick=(strict and math.floor(n)+1 or math.ceil(n))*step
+        return scalar24(tick) and tick or nil
+    end
+    function mod._sms.contact_window25(action,start,scale,ctx)
+        if not scalar24(start) or not scalar24(scale) or scale<=0 or type(action)~='table' or type(ctx)~='table' then return end
+        local lo,hi=action.damage_window_start,action.damage_window_end
+        local offset=action.action_time_offset or 0
+        local dt=ctx.fixed_step27
+        if not (ctx.fixed_identity25 and scalar24(lo) and scalar24(hi) and hi>=lo and scalar24(offset)
+            and scalar24(dt) and dt>0) or math.abs(start/dt-math.floor(start/dt+.5))>1e-5 then return end
+        local enter=mod._sms.fixed_tick25(start+(lo-offset)/scale,dt,false)
+        -- Pinned ExtensionSystemConfiguration and ExtensionSystemHolder run the
+        -- character-state input transition before weapon fixed_update. The new
+        -- action can be sampled at its start tick; never add a universal tick.
+        if enter==nil then return end
+        enter=math.max(enter,start)
+        local exit=mod._sms.fixed_tick25(start+(hi-offset)/scale,dt,true)
+        local total=action.total_time
+        local terminal=scalar24(total) and mod._sms.fixed_tick25(start+total/scale,dt,true) or nil
+        if exit==nil or enter>=exit or terminal and enter>terminal then return nil,nil,terminal end
+        return enter,terminal and math.min(exit,terminal) or exit,terminal
+    end
+    local function deactivate_slot25(slot)
+        if not slot.live then return end
+        slot.live=false;slot.expiry=nil
+        -- Native ordinary deactivation clears num_special_charges; the
+        -- shovel's custom function clears it only for manual/max exits.
+        if slot.class=='counted' then slot.remaining=slot.maximum;slot.used=0
+        elseif impact_class24(slot) then slot.balance=0
+        elseif slot.class=='fold' then slot.fold_charges=0 end
+    end
+    local function expire_slot24(slot,at)
+        if not slot.live then return end
+        if impact_class24(slot) and slot.hit_count==nil and slot.expiry and at>=slot.expiry then
+            slot.known=false;return
+        end
+        if slot.class=='counted' and slot.remaining~=nil and slot.remaining<=0 then
+            deactivate_slot25(slot)
+        elseif slot.expiry~=nil and at>=slot.expiry and not (impact_class24(slot) and (slot.hit_count or 0)>0) then
+            deactivate_slot25(slot)
+        end
+    end
+    local function advance_slot25(slot,at)
+        local prior=slot.at or 0
+        if at<prior-1e-7 then slot.known=false;return end
+        if math.abs(at-prior)<=1e-7 then return end
+        -- Native fixed_update does expiry before charge recovery. Expiry is
+        -- skipped with positive impact hit count. Recoveries are scalar
+        -- fixed ticks, not observed resource receipts.
+        if slot.class=='impact_cooldown' and slot.balance~=nil and slot.recovery~=nil
+            and slot.cooldown and slot.capacity and scalar24(slot.step) and slot.step>0 then
+            local recovery=slot.recovery
+            if slot.live and slot.expiry and slot.hit_count~=nil and slot.hit_count<=0 and slot.expiry<=at then
+                local expiry=mod._sms.fixed_tick25(slot.expiry,slot.step,false)
+                if expiry and expiry<=at then
+                    -- Recovery before an expiry can be cleared by native deactivation.
+                    local first=mod._sms.fixed_tick25(math.max(recovery,prior+slot.step),slot.step,false)
+                    if first and first<expiry and slot.balance<slot.capacity then
+                        slot.balance=math.min(slot.capacity,slot.balance+1)
+                        recovery=first+slot.cooldown;slot.recovery=recovery
+                    end
+                    expire_slot24(slot,expiry)
+                    prior=math.max(prior,expiry-slot.step)
+                end
+            end
+            local first=mod._sms.fixed_tick25(math.max(recovery,prior+slot.step),slot.step,false)
+            if first and first<=at and slot.balance<slot.capacity then
+                local interval=mod._sms.fixed_tick25(slot.cooldown,slot.step,false)
+                if interval and interval>0 then
+                    local count=math.min(slot.capacity-slot.balance,1+math.floor((at-first)/interval+1e-7))
+                    slot.balance=slot.balance+count
+                    slot.recovery=first+(count-1)*interval+slot.cooldown
+                else slot.known=false end
+            end
+        end
+        expire_slot24(slot,at)
+        slot.at=at
+    end
+    local function exit_slot24(slot,at)
+        advance_slot25(slot,at)
+        local hits,aborted=slot.pending_hits,slot.pending_abort
+        -- Unknown future collision is not a known miss. Keep the scalar
+        -- balance unchanged, and do not authorize a new powered forecast.
+        if (hits==nil and not (slot.class=='counted' and aborted==true)) or slot.class=='counted' and hits==0 and aborted==nil then
+            if slot.live then slot.known=false end
+        elseif slot.class=='counted' and slot.live and (aborted==true or hits and hits>0) then
+            if slot.remaining==nil then slot.known=false
+            else
+                slot.remaining=math.max(0,slot.remaining-1)
+                if slot.used~=nil then slot.used=slot.used+1 end
+                slot.refresh_at=at
+                if slot.duration then slot.expiry=at+slot.duration end
+                expire_slot24(slot,at)
+            end
+        elseif (slot.class=='fold' or impact_class24(slot)) and hits and hits>0 then
+            deactivate_slot25(slot)
+        end
+        if impact_class24(slot) then slot.hit_count=0 end
+        slot.pending_exit=nil;slot.pending_enter=nil;slot.pending_hits=nil;slot.pending_abort=nil
+        slot.window_exited=true
+    end
+    local function activate_slot25(slot,at,want,clear)
+        advance_slot25(slot,at)
+        if not slot.known then return end
+        if not want then deactivate_slot25(slot);return end
+        if slot.live and not slot.reactivate then
+            if clear and slot.class=='counted' then slot.used=0;slot.remaining=slot.maximum end
+            return
+        end
+        if slot.class=='impact_cooldown' then
+            if not (slot.balance and slot.activation_debit and slot.balance>=slot.activation_debit
+                and slot.cooldown and slot.duration) then slot.known=false;return end
+            slot.balance=slot.balance-slot.activation_debit
+            slot.recovery=at+slot.cooldown+slot.duration
+        elseif slot.class=='impact' then slot.balance=0 end
+        if impact_class24(slot) then slot.hit_count=0;slot.extra_triggered=false;slot.finish_hits=nil end
+        if slot.class=='counted' and clear then slot.used=0;slot.remaining=slot.maximum end
+        if slot.class=='counted' and (not slot.remaining or slot.remaining<=0) then slot.known=false;return end
+        slot.live=true;slot.activation_at=at;slot.refresh_at=at
+        slot.expiry=slot.duration and at+slot.duration or nil
+    end
+    function mod._sms.contact_slot_at24(source,at,departure)
+        if type(source)~='table' then return nil end
+        local slot=copy_slot24(source)
+        if not scalar24(at) then
+            slot.known=false
+            return slot
+        end
+        local departing=scalar24(departure) and departure<=at
+        local finish=slot.pending_finish
+        if departing then finish=finish and math.min(finish,departure) or departure end
+        local exit=slot.pending_exit
+        -- Native finish now has observed hit/abort state for an entered
+        -- current window. For a future departure the unseen contact stays UNKNOWN.
+        if departing and departure==0 and slot.committed and slot.window_stage=='during_damage_window'
+            and exit and slot.observed_hits~=nil and slot.observed_abort~=nil then
+            slot.pending_hits=slot.observed_hits;slot.pending_abort=slot.observed_abort
+        end
+        if exit and finish then exit=math.min(exit,finish) end
+        local activation=slot.pending_activation
+        if activation and activation<=at then
+            -- At the same tick as interruption, activation ordering is
+            -- not guaranteed by a projection. Never grant speculative power.
+            if not finish or activation<finish then
+                activate_slot25(slot,activation,slot.activation_want,slot.activation_clear)
+            elseif activation==finish then slot.known=false end
+            slot.pending_activation=nil
+        end
+        if exit and exit<=at then
+            if slot.pending_enter and exit<=slot.pending_enter then
+                -- Interruption before (or ambiguous on) first entry. No
+                -- fictional window exit; a same-tick entry is uncertain.
+                if exit==slot.pending_enter and slot.live then slot.known=false end
+                slot.pending_exit=nil;slot.pending_enter=nil;slot.pending_hits=nil;slot.pending_abort=nil
+            else exit_slot24(slot,exit) end
+        end
+        -- Native finish only exits an entered window and may independently
+        -- retire an impact mode on hit. Never debit the same window twice.
+        if finish and finish<=at then
+            if finish<(slot.at or 0)-1e-7 then slot.known=false
+            else advance_slot25(slot,finish) end
+            if impact_class24(slot) then
+                if slot.finish_hits and slot.finish_hits>0 then deactivate_slot25(slot) end
+                slot.hit_count=0;slot.finish_hits=nil
+            end
+            slot.pending_finish=nil;slot.pending_activation=nil
+            slot.committed=false;slot.captured_power=nil
+        end
+        advance_slot25(slot,at)
+        return slot
+    end
+    -- Native chain validation precedes the source action's same-tick fixed
+    -- update, but weapon-special fixed_update precedes chain validation.
+    -- This scalar view is only for projected condition checks (DEV24).
+    function mod._sms.contact_slot_before_request26(source,at)
+        if type(source)~='table' or not scalar24(at) or not scalar24(source.step) or source.step<=0 then return nil end
+        local prior=source.at or 0
+        if at<prior-1e-7 then return nil end
+        if math.abs(at-prior)<=1e-7 then return copy_slot24(source) end
+        local previous=at-source.step
+        if previous<prior-1e-7 then return nil end
+        local slot=mod._sms.contact_slot_at24(source,previous)
+        if not slot then return nil end
+        advance_slot25(slot,at)
+        return slot
+    end
+    -- Force Sword finish callbacks write the departing action's START,
+    -- after native chain validation. Keep it with the existing scalar slot.
+    function mod._sms.contact_departure27(source,at,departure,ctx,name,start)
+        local s=mod._sms.contact_slot_at24(source,at,departure)
+        if not s then return nil end
+        if ctx and ctx.force_sword_interval27 and (name=='action_melee_start_left' or name=='action_left_diagonal_light') then
+            if not scalar24(start) then s.last_sweep_start27=nil
+            else s.last_sweep_start27=start end
+        end
+        return s
+    end
+    function mod._sms.contact_slot_power24(slot)
+        return slot and slot.known==true and slot.live==true
+    end
+    function mod._sms.capture_contact_slot24(ws,ctx,buffs)
+        if type(ws)~='table' or type(ctx)~='table' then return nil end
+        local template=ws.template
+        local class=template and contact_classes24[template.weapon_special_class]
+        if not class then return nil end
+        local slot=ws.slot_component
+        local tweak=template.weapon_special_tweak_data or {}
+        local s={class=class,known=slot~=nil and type(slot.special_active)=='boolean',
+            live=slot~=nil and slot.special_active==true,at=0,step=ctx.fixed_step27,
+            reactivate=tweak.allow_reactivation_while_active==true,
+            clear_on_activate=tweak.clear_charges_on_activation==true}
+        if not ctx.fixed_identity25 or not scalar24(s.step) or s.step<=0 then s.known=false end
+        if class=='fold' then
+            s.fold_charges=slot and slot.num_special_charges
+            -- Selected folding shovel templates preserve their flag on
+            -- unwield; other reason-dependent custom callbacks stay unknown.
+            s.fold_custom=ctx.template_name=='ogryn_club_p1_m2' or ctx.template_name=='ogryn_club_p1_m3'
+                or ctx.template_name=='combataxe_p3_m2' or ctx.template_name=='combataxe_p3_m3'
+            if not s.fold_custom then s.known=false end
+        elseif class=='impact_cooldown' then
+            local resource=ctx.powered_resource146
+            if resource and resource.class==template.weapon_special_class and scalar24(resource.balance)
+                and scalar24(resource.maximum) and resource.maximum==1
+                and scalar24(resource.activation_debit) and scalar24(resource.cooldown)
+                and resource.cooldown>0 and scalar24(resource.recovery) then
+                s.balance=resource.balance;s.capacity=resource.maximum
+                s.activation_debit=resource.activation_debit;s.cooldown=resource.cooldown;s.recovery=resource.recovery
+            else s.known=false end
+        elseif class=='impact' then s.balance=slot and slot.num_special_charges end
+        local duration=tweak.active_duration
+        -- Folding Shovels never call WeaponSpecial.update_active from fixed_update.
+        if class~='fold' and duration~=nil then
+            if scalar24(duration) and duration>0 then
+                s.duration=duration
+                if s.live then
+                    if scalar24(ctx.runtime_special_active_age21) then s.expiry=duration-ctx.runtime_special_active_age21
+                    else s.known=false end
+                end
+            else s.known=false end
+        end
+        if class=='counted' then
+            local base,extra,used=tweak.num_activations,buffs and buffs.weapon_special_max_activations,slot and slot.num_special_charges
+            if scalar24(base) and scalar24(extra) and scalar24(used) then
+                s.maximum=base+extra;s.used=used;s.remaining=math.max(0,s.maximum-used)
+            else s.known=false end
+        end
+        if impact_class24(s) then
+            local pc=_local_player_ctx_raw();local u=pc and pc.unit
+            local weapon=u and ScriptUnit.has_extension(u,'weapon_system')
+            local equipped=weapon and weapon._weapons and weapon._weapons[ws.slot]
+            local impl=equipped and equipped.weapon_special_implementation
+            local ude=u and ScriptUnit.has_extension(u,'unit_data_system')
+            local ok,hits,extra,keyword=pcall(function()
+                if not (ude and impl and equipped.weapon_template==template and weapon._unit_data_extension==ude
+                    and impl._weapon_extension==weapon and slot==ude:read_component(ws.slot)
+                    and ws.action==ude:read_component('weapon_action')
+                    and impl._inventory_slot_component==ude:write_component(ws.slot)) then return end
+                local be=impl._buff_extension
+                local keyword=be and type(be.has_keyword)=='function' and be:has_keyword('weapon_special_extra_explosion_on_hit_armor')
+                return impl._num_hit_enemies,impl._extra_explosion_triggered,keyword
+            end)
+            if ok and scalar24(hits) and hits>=0 then
+                s.hit_count=hits
+                if type(keyword)=='boolean' then s.extra_keyword=keyword end
+                if extra==nil or type(extra)=='boolean' then s.extra_triggered=extra==true else s.known=false end
+            elseif s.live then s.known=false end
+        end
+        local sweep=ctx.committed_sweep23
+        if sweep and sweep.action==ctx.root_action and sweep.slot==ws.slot and sweep.template==ctx.template_name
+            and sweep.clock==ws.clock_generation and sweep.simulation==ws.action_simulation_generation
+            and sweep.context==ws.action_context_id146 and sweep.start==ws.action_start_t then
+            s.captured_power=sweep.powered
+            s.committed=true;s.committed_action=sweep.action;s.committed_start=sweep.relative_start
+            s.window_stage=sweep.stage;s.observed_hits=sweep.hits;s.observed_abort=sweep.aborted
+            if scalar24(sweep.native_end) and scalar24(s.step) and s.step>0 then
+                s.pending_finish=mod._sms.fixed_tick25(sweep.native_end,s.step,true)
+            end
+            local a=template.actions[sweep.action]
+            if impact_class24(s) then s.finish_hits=sweep.hits end
+            -- Already-exited/sticky native windows must never be debited again.
+            if not sweep.sticky and sweep.stage~='after_damage_window' and a and scalar24(sweep.relative_start)
+                and scalar24(a.damage_window_end) and scalar24(ctx.time_scale27) then
+                local enter,exit,finish=mod._sms.contact_window25(a,sweep.relative_start,ctx.time_scale27,ctx)
+                s.pending_enter=sweep.stage=='during_damage_window' and scalar24(s.step) and -s.step or enter
+                s.pending_exit=exit;s.pending_finish=s.pending_finish or finish
+                if not exit or exit<0 then s.known=false;s.pending_exit=nil end
+                if scalar24(sweep.hits) and sweep.hits>0 or sweep.aborted==true then
+                    s.pending_hits=sweep.hits;s.pending_abort=sweep.aborted
+                else
+                    -- Remaining current sweep may still hit. No absence receipt.
+                    s.pending_hits=nil;s.pending_abort=sweep.aborted==true and true or nil
+                end
+            elseif not sweep.sticky and sweep.stage~='after_damage_window' and s.live then
+                s.known=false
+            end
+        end
+        return s
+    end
+    function mod._sms.contact_setup25(source,action,ctx,start,scale)
+        if type(source)~='table' or type(action)~='table' or type(ctx)~='table'
+            or not scalar24(start) or not scalar24(scale) or scale<=0
+            or not scalar24(source.step) or source.step<=0 then return nil end
+        local s=copy_slot24(source)
+        local kind=action.kind
+        local total=action.total_time
+        if (not scalar24(total) and total~=math.huge) or total<=0 then return nil end
+        local duration=total/scale
+        if kind=='toggle_special' and s.live and scalar24(action.total_time_deactivate) then
+            duration=action.total_time_deactivate/scale
+        end
+        s.pending_finish=duration<math.huge and mod._sms.fixed_tick25(start+duration,s.step,true) or nil
+        if kind=='activate_special' or kind=='toggle_special' then
+            if not s.pending_finish then return nil end
+            if not s.known then return nil end
+            local want=kind=='activate_special' or not s.live
+            local trigger=want and action.activation_time or action.deactivation_time
+            if not scalar24(trigger) or trigger<0 then return nil end
+            -- Native ActionUtility clamps activation_time itself (not time
+            -- divided by action scale). It fires on the exact selected tick.
+            local offset=math.floor(trigger/s.step+.5)*s.step
+            if offset<0 or start+offset>=s.pending_finish then return nil end
+            -- Combat folding axes have a native zero activation_time.
+            -- A future native transition precedes weapon fixed_update in
+            -- the pinned system order; current equal-tick ambiguity remains
+            -- an observed-state boundary, never a duplicate activation.
+            if offset==0 and start==0 then return nil end
+            s.pending_activation=start+offset;s.activation_want=want
+            s.activation_clear=kind=='activate_special' and (s.reactivate or s.clear_on_activate)
+        elseif kind~='windup' and kind~='windup_heavy' and kind~='block_windup' and kind~='block' and kind~='push' then
+            return nil
+        end
+        -- Non-sweep transitions with special-specific automatic activation
+        -- or deactivation are not this simple setup contract.
+        if action.activate_special_during_windup or action.activate_special_during_sweep
+            or action.toggle_special_off_during_sweep then return nil end
+        return s
+    end
+    function mod._sms.contact_current_setup25(source,action,ctx,sample)
+        if type(source)~='table' then return nil end
+        local s=copy_slot24(source)
+        if type(action)~='table' or type(ctx)~='table' or type(sample)~='table'
+            or not scalar24(ctx.root_exact_elapsed24) or type(sample.powered)~='boolean' then s.known=false;return s end
+        local start=-ctx.root_exact_elapsed24
+        local want=action.kind=='activate_special' or not sample.powered
+        local trigger=want and action.activation_time or action.deactivation_time
+        if not scalar24(trigger) or not scalar24(s.step) or s.step<=0 then s.known=false;return s end
+        local at=start+math.floor(trigger/s.step+.5)*s.step
+        s.pending_finish=mod._sms.fixed_tick25(ctx.root_native_end25,s.step,true)
+        -- Past triggers are represented by the sampled current live slot.
+        -- Equal current tick is ambiguous; do not repeat or grant activation.
+        if at>1e-7 and s.pending_finish and at<s.pending_finish then
+            s.pending_activation=at;s.activation_want=want
+            s.activation_clear=action.kind=='activate_special' and (s.reactivate or s.clear_on_activate)
+        elseif math.abs(at)<=1e-7 then s.known=false end
+        return s
+    end
+    function mod._sms.contact_slot_key25(slot)
+        if type(slot)~='table' then return '' end
+        local fields={'class','known','live','at','remaining','used','maximum','expiry','refresh_at','activation_at',
+            'balance','capacity','recovery','hit_count','extra_triggered','finish_hits','fold_charges',
+            'pending_enter','pending_exit','pending_hits','pending_abort','pending_finish','pending_activation',
+            'activation_want','activation_clear','captured_power','committed','committed_start','committed_action',
+            'window_stage','observed_hits','observed_abort','window_exited','extra_keyword','conditional',
+            'step','duration','cooldown','activation_debit','reactivate','clear_on_activate','fold_custom','last_sweep_start27'}
+        local parts={};for i,k in ipairs(fields) do parts[i]=tostring(slot[k]) end
+        return table.concat(parts,'|')
+    end
+    local HazardProp24=require('scripts/utilities/level_props/hazard_prop')
+    function mod._sms.contact_slot_hit24(source,action,powered,ctx,pred,start,contact,scale)
+        if type(source)~='table' then return nil end
+        local s=copy_slot24(source)
+        if type(action)~='table' or type(ctx)~='table' then s.known=false;return s end
+        local current=source.committed and source.committed_start==start
+        s.captured_power=powered==true;s.committed=current==true;s.conditional=true
+        s.window_exited=false
+        if not current then s.window_stage=nil;s.observed_hits=nil;s.observed_abort=nil end
+        if action.kind~='sweep' then
+            return mod._sms.contact_slot_at24(s,contact)
+        end
+        if not scalar24(start) or not scalar24(contact) or not scalar24(scale) or scale<=0 then
+            s.known=false;return s
+        end
+        if current and s.pending_exit and contact<=s.pending_exit then
+            -- Native _update_sweep processes the final overlap before exit.
+            advance_slot25(s,contact)
+        else s=mod._sms.contact_slot_at24(s,contact) end
+        local target=ctx.targets and ctx.targets[1] or ctx.status
+        local u=target and target.unit
+        -- A source-qualified hit hypothesis, not a received hit. Unknown
+        -- geometry/collision is never a paid activation or confirmed miss.
+        local prealive=u and ALIVE[u] and HEALTH_ALIVE[u]
+        local evidence=pred and (pred.exact==true) and (pred.expected or pred.raw or 0)>0
+            and prealive and target.visible~=false and ctx.reticle_checked==true
+            and ctx.status and ctx.status.unit==u and ctx.status.reachable~=false
+        local breed=evidence and _breed(u)
+        local character=breed and (Breed.is_character(breed) or Breed.count_as_character(breed))
+        local hits=evidence and character and ((current and s.pending_hits or 0)+1) or nil
+        local aborted=evidence and pred.forced_abort22==true or nil
+        if evidence and s.class=='counted' then
+            -- Native callback refreshes timestamp on pre-hit alive even
+            -- when inactive. That never reactivates the flag.
+            s.refresh_at=contact
+            if s.live and s.duration then s.expiry=contact+s.duration end
+        elseif evidence and s.known and s.live and s.class=='warp' then
+            local ok,hazard,active=pcall(HazardProp24.status,u)
+            if ok and breed and (not hazard or active) then deactivate_slot25(s)
+            elseif not ok or not breed then s.known=false end
+        elseif s.live and s.class=='warp' then s.known=false end
+        if impact_class24(s) then
+            -- Native process_hit gets a provisional positive count even when
+            -- ActionSweep will not increment its living-character count.
+            s.hit_count=evidence and ((current and s.finish_hits or 0)+1) or nil
+            s.finish_hits=hits or (current and s.finish_hits or nil)
+            if evidence and s.live and s.extra_triggered~=true then
+                -- Same selected keyword and native body armor predicate.
+                -- This is only the conditional class flag, not an explosion receipt.
+                if s.extra_keyword==true and breed then
+                    local ok,armor=pcall(Armor.armor_type,u,breed)
+                    if ok and armor~=nil then
+                        if armor=='armored' or armor=='super_armor' then s.extra_triggered=true end
+                    else s.extra_triggered=nil end
+                elseif s.extra_keyword~=false then s.extra_triggered=nil end
+            end
+        end
+        -- Warp also owns an action terminal even though it has no exit debit.
+        if s.class=='warp' then
+            local _,_,finish=mod._sms.contact_window25(action,start,scale,ctx)
+            s.pending_finish=current and s.pending_finish or finish
+        end
+        if s.class=='counted' or s.class=='fold' or impact_class24(s) then
+            local enter,exit,finish=mod._sms.contact_window25(action,start,scale,ctx)
+            if not exit then s.known=false;return s end
+            local single=type(action.sweeps)=='table' and #action.sweeps==1
+            local sticky=pred and pred.sticky_contact22
+            s.pending_enter=current and s.pending_enter or enter
+            s.pending_finish=current and s.pending_finish or finish
+            s.pending_exit=(sticky or single and aborted) and contact or math.max(contact,exit)
+            if sticky and not scalar24(sticky.duration) then s.known=false;return s end
+            if sticky and s.pending_finish then s.pending_finish=math.max(s.pending_finish,contact+sticky.duration) end
+            s.pending_hits=hits or (current and s.pending_hits or nil)
+            s.pending_abort=aborted or (current and s.pending_abort or nil)
+            -- An unsupported collision cannot authorize further power. The
+            -- ordinary no-hit/no-abort case retains the count until expiry.
+            if not evidence and s.live then s.known=false end
+            if s.pending_exit<=contact then s=mod._sms.contact_slot_at24(s,contact) end
+        end
+        return s
     end
 
     function mod._sms.special_behavior(edge, action, actions, ctx)
@@ -117,6 +590,13 @@ return function(shared)
     end
 
     function mod._sms.action_features(action, special_active, armor_type)
+        -- A retired graph can lose an action before an optional consumer
+        -- finishes. Never use nil as a table key or cache an unknown action.
+        if type(action)~='table' then
+            return {direct=false,attack=0,impact=0,cleave_attack=0,cleave_impact=0,
+                armor=0,stagger=0,profile_count=0,special_variant=false,special_effect=0,
+                chain_attack=0,chain_impact=0,aoe=0,reach=0,hit_delay=math.huge,unknown_action27=true}
+        end
         local cache = mod._sms.feature_cache[action]
         if not cache then cache = {}; mod._sms.feature_cache[action] = cache end
         local lane=special_active==true and 'special50' or 'normal50'
@@ -332,18 +812,32 @@ return function(shared)
             and type(maximum)=="number" and maximum>0 and maximum<math.huge
             and type(charges)=="number" and charges>=0 and charges<=maximum
             and tweak.clear_charges_on_activation==true) then return end
+        -- Both FGS marks have an actual low tier at zero. Bind the readback
+        -- to the currently registered equipment; an unknown balance is not zero.
+        local owner=_local_player_ctx_raw()
+        local unit=owner and owner.unit
+        local weapon=unit and ScriptUnit.has_extension(unit,"weapon_system")
+        local ude=unit and ScriptUnit.has_extension(unit,"unit_data_system")
+        local equipped=weapon and weapon._weapons and weapon._weapons[ws.slot]
+        local implementation=equipped and equipped.weapon_special_implementation
+        if not (ude and implementation and equipped.weapon_template==template
+            and weapon._unit_data_extension==ude and implementation._weapon_extension==weapon
+            and ws.slot==ude:read_component("inventory").wielded_slot
+            and slot==ude:read_component(ws.slot) and ws.action==ude:read_component("weapon_action")
+            and implementation._inventory_slot_component==ude:write_component(ws.slot)
+            and type(slot.special_active)=="boolean" and slot.num_special_charges==charges) then return end
         local now,remove_at=ws.action_now_t,slot.special_charge_remove_at_t
         local decay=type(now)=="number" and now>=0 and now<math.huge
             and type(remove_at)=="number" and remove_at>=0 and remove_at<math.huge
             and math.max(0,remove_at-now) or nil
+        if charges>0 and decay==nil then return end
         local activated_at=slot.special_active_start_t
         local expires
         if slot.special_active==true and type(activated_at)=="number" and activated_at>=0
             and type(now)=="number" and now>=activated_at and now<math.huge then
             expires=math.max(0,activated_at+duration-now)
         end
-        local owner=expires and expires>0 and _local_player_ctx_raw()
-        local buff=owner and owner.unit and ScriptUnit.has_extension(owner.unit,"buff_system")
+        local buff=expires and expires>0 and ScriptUnit.has_extension(unit,"buff_system")
         local buffs=buff and buff.buffs and buff:buffs()
         local levels=tweak.slash_settings and tweak.slash_settings.levels
         local armed
@@ -368,6 +862,9 @@ return function(shared)
             end
         end
         return {class=template.weapon_special_class,balance=charges,maximum=maximum,
+            template_name=template.name,slot=ws.slot,context=ws.action_context_id146,
+            start=ws.action_start_t,clock=ws.clock_generation,simulation=ws.action_simulation_generation,
+            owner_epoch=mod._intent_epoch or 0,
             clear_on_activation=true,active_duration=duration,armed=armed,expires=expires,
             decay=decay,decay_interval=interval,decay_debit=debit,
             kill_charges=tweak.breed_tag_charges or default_wave_kill_charges146,
@@ -416,7 +913,12 @@ return function(shared)
         end
         local charge_gated = required ~= nil and required > 0
         local ready = true
-        if charge_gated then
+        local wave=template and template.weapon_special_class=="WeaponSpecialKillCountCharges"
+            and (template.name=="forcesword_2h_p1_m1" or template.name=="forcesword_2h_p1_m2")
+        if wave then
+            ready=type(charges)=="number" and charges>=0 and type(max_charges)=="number"
+                and max_charges<math.huge and charges<=max_charges and slot.num_special_charges==charges
+        elseif charge_gated then
             ready = required < math.huge and charges ~= nil and charges < math.huge and charges >= required
         end
         local resource
@@ -426,6 +928,7 @@ return function(shared)
         elseif project and slot and template and template.weapon_special_class=="WeaponSpecialKillCountCharges"
             and (template.name=="forcesword_2h_p1_m1" or template.name=="forcesword_2h_p1_m2") then
             resource=wave_projection146(ws,slot,template,charges)
+            ready=resource~=nil
         elseif project and template and slot and charge_gated and charges and charges>=0
             and max_charges and max_charges<math.huge and charges<=max_charges then
             local class=template.weapon_special_class
@@ -532,6 +1035,150 @@ return function(shared)
         return 0
     end
 
+    -- DEV22: exact scalar profile/type selection from ActionSweep._damage_profile
+    -- and _process_hit. A forced breed abort is conditional on a live contact;
+    -- unresolved armor/mass aborts keep the ordinary estimate, not an ACK.
+    function mod._sms.sweep_forced_abort22(action, powered, breed)
+        if not breed or action.kind~='sweep' or not (Breed.is_character(breed) or Breed.count_as_character(breed)) then return false end
+        local tags=powered and action.force_abort_breed_tags_special_active or action.force_abort_breed_tags
+        for i=1,#(tags or {}) do
+            if breed.tags and breed.tags[tags[i]] then return true end
+        end
+        return false
+    end
+    -- A conditional native armor-abort witness, not a predicted collision
+    -- receipt. Both crit and noncrit must respect armor for this branch.
+    -- Unobserved hit mass and unknown future buff transitions stay UNKNOWN.
+    function mod._sms.sweep_abort23(action,powered,unit,breed,zone,ctx)
+        if not unit or not breed or not HEALTH_ALIVE[unit] then return nil end
+        if mod._sms.sweep_forced_abort22(action,powered,breed) then return 'CONDITIONAL_FORCED_ABORT' end
+        local budget=ctx and ctx._planner_budget45
+        if not budget or budget.stop() or action.ignore_armor_aborts_attack or type(zone)~='string' then return nil end
+        local pc=_local_player_ctx_raw()
+        local be=pc and pc.unit and ScriptUnit.has_extension(pc.unit,'buff_system')
+        if not be or not be.has_keyword then return nil end
+        local ok,result=pcall(function()
+            if Health23.is_ragdolled(unit) or be:has_keyword(keywords23.use_reduced_hit_mass)
+                or be:has_keyword(keywords23.ignore_armor_aborts_attack)
+                or be:has_keyword(keywords23.ignore_armor_aborts_attack_critical_strike) then return false end
+            return Armor.aborts_attack(unit,breed,zone)==true
+        end)
+        if ok and result and not budget.stop() then return 'CONDITIONAL_ARMOR_ABORT' end
+    end
+    function mod._sms.forced_primary_abort22(action,powered,target,ctx)
+        local unit=target and target.unit
+        if not unit or not HEALTH_ALIVE[unit] then return false end
+        local breed=_breed(unit)
+        if mod._sms.sweep_forced_abort22(action,powered,breed) then return true end
+        return ctx and ctx.reticle_checked==true and ctx.status and ctx.status.unit==unit
+            and mod._sms.sweep_abort23(action,powered,unit,breed,ctx.reticle_hit_zone,ctx)~=nil or false
+    end
+    function mod._sms.sweep_profile22(action,powered,i,abort,index)
+        local ok,normal,special,abort_normal,abort_special=pcall(mod._sms_Action.damage_template,action,i)
+        if not ok then return nil end
+        special=special or normal
+        abort_normal=abort_normal or normal
+        abort_special=abort_special or special
+        local profile=powered and (abort and abort_special or special)
+            or (abort and abort_normal or normal)
+        local dtype=action.damage_type
+        local da=action.damage_type_on_abort or dtype
+        local ds=action.damage_type_special_active or dtype
+        local dsa=action.damage_type_special_active_on_abort or ds
+        local sweep=action.sweeps and action.sweeps[i]
+        if sweep then
+            dtype=sweep.damage_type or dtype
+            da=sweep.damage_type_on_abort or da or dtype
+            ds=sweep.damage_type_special_active or ds or dtype
+            dsa=sweep.damage_type_special_active_on_abort or dsa or ds
+        end
+        dtype=powered and (abort and dsa or ds) or (abort and da or dtype)
+        if type(dtype)=='table' then dtype=dtype[index] or dtype.default end
+        if type(profile)~='table' or type(dtype)~='string' then return nil end
+        return profile,dtype,action.power_level or projectile_power
+    end
+    function mod._sms.sticky_settings22(action,powered)
+        if action.kind~='sweep' then return nil end
+        return powered and action.hit_stickyness_settings_special_active or action.hit_stickyness_settings
+    end
+    -- Separate native fixed-clock delayed contact descriptors. A current
+    -- native actor/zone ray is only a preflight: these are conditional on
+    -- the selected future sweep reaching that same living actor and zone.
+    function mod._sms.sticky_contact22(action,powered,ctx,target)
+        local settings=mod._sms.sticky_settings22(action,powered)
+        if not settings or not (settings.always_sticky or powered) then return nil,'NO_STICKY' end
+        local unit=target and target.unit
+        local breed=unit and _breed(unit)
+        if not unit or not breed or not HEALTH_ALIVE[unit] or not ALIVE[unit]
+            or not ctx.status or ctx.status.unit~=unit or ctx.reticle_checked~=true
+            or type(ctx.reticle_hit_zone)~='string' or target.visible==false
+            or target.alive==false or target.shield==true or ctx.status.reachable==false
+            or (type(action.sweeps)=='table' and #action.sweeps>1) then
+            return nil,'CONTACT_UNKNOWN'
+        end
+        local zone=ctx.reticle_hit_zone
+        if string.find(zone,'shield',1,true) then return nil,'CONTACT_DISALLOWED' end
+        if Breed.is_prop(breed) and not (breed.tags and breed.tags.objective) then return nil,'PROP_DISALLOWED' end
+        for _,z in ipairs(settings.disallowed_hit_zones or {}) do
+            if z==zone then return nil,'ZONE_DISALLOWED' end
+        end
+        local ok,armor=pcall(Armor.armor_type,unit,breed,zone)
+        if not ok or armor==nil then return nil,'ARMOR_UNKNOWN' end
+        for _,a in ipairs(settings.disallowed_armor_types or {}) do
+            if a==armor then return nil,'ARMOR_DISALLOWED' end
+        end
+        -- Zone/actor/armor exclusions are valid even if the native collision
+        -- has not yet established an abort. Do not invent a mass outcome.
+        local abort_reason=mod._sms.sweep_abort23(action,powered,unit,breed,zone,ctx)
+        if not abort_reason then return nil,'ABORT_UNKNOWN' end
+        local dt=tonumber(ctx.fixed_step27)
+        local duration=tonumber(settings.duration)
+        local extra=tonumber(settings.extra_duration or 0)
+        local fraction=tonumber(settings.min_sticky_time or .5)
+        local dmg=settings.damage
+        local count=dmg and tonumber(dmg.instances or 1)
+        if not (dt and dt>0 and dt<math.huge and duration and duration>0 and duration<math.huge
+            and extra and extra>=0 and extra<math.huge and fraction and fraction>=0 and fraction<=1
+            and count and count%1==0 and count>=1 and count<=16
+            and type(dmg.damage_profile)=='table' and type(dmg.damage_type)=='string') then return nil,'TIMING_OR_PROFILE_UNKNOWN' end
+        -- Actual native interval is rounded to four places. Keep a conservative
+        -- interval-end offset (rather than pretending a future engine tick is observed).
+        local offsets={}
+        local interval=duration*.9/count
+        for i=1,count do
+            local nominal=interval*i
+            local step=math.max(1,math.ceil((nominal-.00005)/dt))
+            -- SweepStickyness rounds the actual interval boundaries to four
+            -- decimals and uses (start,end]. Use the conservative interval
+            -- end of the projected fixed-step bucket; never move it earlier.
+            if math.floor(math.min(duration,step*dt)*10000+.5)/10000<nominal then step=step+1 end
+            offsets[i]=math.min(duration,step*dt)
+        end
+        return {zone=zone,offsets=offsets,count=count,duration=duration,
+            extra=extra,dead_minimum=duration*fraction,step=dt,
+            lock=settings.disallow_chain_actions==true,dodge_exit=dmg.dodge_damage_profile~=nil,
+            -- Dodge/jump entry and stealth terminate native stickyness, and
+            -- ActionSweep.finish aborts it on a new interrupting action.
+            -- A dodge-specific profile is a conditional route, never an
+            -- ordinary extra tick; no forecast of an unobserved dodge.
+            dodge_permitted=settings.disallow_dodging~=true,
+            interruption23='ACTION_FINISH_OR_NEW_DODGE_JUMP_OR_STEALTH',
+            end_extension23=duration},abort_reason
+    end
+    -- Static fallback comparisons are not the phased TTK frontier. When
+    -- the selected action can stick, explicitly carry UNKNOWN unless the
+    -- native conditions exclude sticking for this conditional contact.
+    function mod._sms.phase_comparison_unknown22(action,powered,ctx)
+        local settings=action and mod._sms.sticky_settings22(action,powered)
+        if not settings or not (settings.always_sticky or powered) then return false end
+        local budget=ctx and ctx._planner_budget45
+        if not budget or budget.stop() then return true,'OPTIONAL_PHASE_UNKNOWN' end
+        local target=ctx.targets and ctx.targets[1] or ctx.status
+        local _,reason=mod._sms.sticky_contact22(action,powered,ctx,target)
+        if reason=='CONTACT_DISALLOWED' or reason=='PROP_DISALLOWED' or reason=='ZONE_DISALLOWED'
+            or reason=='ARMOR_DISALLOWED' or reason=='NO_STICKY' then return false end
+        return true,reason or 'PHASE_COMPARISON_UNKNOWN'
+    end
     -- Runtime non-crit estimate in the same units as target health. This deliberately uses the
     -- engine's DamageCalculation rather than treating power_distribution as HP damage. If any
     -- target/action datum is missing, return nil and let the scorer fall back conservatively.
@@ -562,6 +1209,10 @@ return function(shared)
         local attacker_breed=witness and witness.breed or _breed(player_unit)
         if not target_breed or not attacker_breed then return nil end
         if witness then witness.breed=attacker_breed end
+        local gauntlet49=opts.gauntlet49==true and action.kind=="melee_explosive"
+            and action.damage_profile and action.damage_profile.name=="special_grenadier_gauntlet_smiter"
+            and action.explosion_template and action.explosion_template.name=="special_gauntlet_grenade"
+        local sweep49=action.kind=="sweep" or gauntlet49
         local native_target31=action.kind=="damage_target"
         local native_shout31=action.kind=="weapon_shout"
         local native_push31=action.kind=="push"
@@ -635,12 +1286,12 @@ return function(shared)
             local modifier=attacker_stats and attacker_stats.charge_level_modifier or 1
             if not limits then return nil end
             charge_level=math.clamp(modifier,limits.min,limits.max)
-        elseif (action.kind=="sweep" and not action.use_charge)
+        elseif (sweep49 and not action.use_charge)
             or (native_target31 and not action.use_charge_level) then
             charge_level=1
         elseif native_shout31 or native_push31 then
             charge_level=nil
-        elseif native_target31 or (action.kind=="sweep" and action.use_charge) then
+        elseif native_target31 or (sweep49 and action.use_charge) then
             -- An absent component/projection is not a fully charged action.
             if not charge_level or charge_level~=charge_level or charge_level<0 or charge_level>1 then return nil end
         elseif charge_level ~= nil then
@@ -658,18 +1309,41 @@ return function(shared)
         if native_non_sweep31 or impact then auto_completed=nil end
         local ok_count, count = pcall(mod._sms_Action.num_damage_templates, action)
         count = ok_count and math.max(1, math.min(6, tonumber(count) or 1)) or 1
+        local phase22=opts.contact_phase22
+        local sticky=phase22 and mod._sms.sticky_settings22(action,special_active)
+        if phase22 and not (sticky and sticky.damage and (phase22=='sticky' or phase22=='sticky_last')) then return nil end
+        local forced=sweep49 and mod._sms.sweep_abort23(action,special_active,target_unit,target_breed,zone,ctx)~=nil
+        if forced and not phase22 then count=1 end
+        if phase22 then
+            -- Native sticky Attack.execute has target_index=1 and default power,
+            -- no auto_completed_action. The selected initial charge is unchanged.
+            target_index=1;count=1;auto_completed=nil
+            local ok_a,sticky_armor=pcall(Armor.armor_type,target_unit,target_breed,zone,attack_type)
+            if not ok_a or sticky_armor==nil then return nil end
+            armor_type=sticky_armor
+        end
         local total, accounted = 0, 0
         for i=1,count do
             local ok_p, normal, special = pcall(mod._sms_Action.damage_template, action, i)
             if ok_p then
-                local profile = impact and impact.damage_profile
-                    or (special_active and (special or (i==1 and named_special) or normal) or (normal or special))
-                local dtype = impact and impact.damage_type or mod._sms._damage_type_for(action,profile,special_active==true,i)
+                local profile,dtype,sweep_power22
+                if phase22 then
+                    local d=sticky.damage
+                    profile=phase22=='sticky_last' and (d.last_damage_profile or d.damage_profile) or d.damage_profile
+                    dtype=d.damage_type;sweep_power22=projectile_power
+                elseif sweep49 then
+                    profile,dtype,sweep_power22=mod._sms.sweep_profile22(action,special_active==true,i,forced,target_index)
+                else
+                    profile=impact and impact.damage_profile
+                        or (special_active and (special or (i==1 and named_special) or normal) or (normal or special))
+                    dtype=impact and impact.damage_type or mod._sms._damage_type_for(action,profile,special_active==true,i)
+                end
                 if type(profile) == "table" and dtype then
                     local ok_target, target_settings = pcall(DamageProfile.target_settings, profile, target_index)
                     local ok_lerp, lerps = pcall(DamageProfile.lerp_values, profile, player_unit, target_index)
                     local ok_power, power_level = pcall(mod._sms_Action.power_level, action, i)
-                    if impact then ok_power,power_level=true,projectile_power end
+                    if impact then ok_power,power_level=true,projectile_power
+                    elseif sweep_power22 then ok_power,power_level=true,sweep_power22 end
                     if ok_target and target_settings and ok_lerp and type(lerps)=="table"
                         and ok_power and tonumber(power_level) then
                         local drop_lerps31=lerps

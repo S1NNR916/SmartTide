@@ -9,6 +9,7 @@ local EquipmentPersistence
 local SettingsRegistry
 local Diagnostics
 local AutoCrafter
+local AccountMutationGuard
 local Capabilities
 local CharacterOverviewUI
 local FeatureDomains
@@ -80,6 +81,7 @@ local function configure_dependencies(dependencies)
 	SettingsRegistry = dependencies.SettingsRegistry
 	Diagnostics = dependencies.Diagnostics
 	AutoCrafter = dependencies.AutoCrafter
+    AccountMutationGuard = dependencies.AccountMutationGuard
 	Capabilities = dependencies.Capabilities
 	CharacterOverviewUI = dependencies.CharacterOverviewUI
 	FeatureDomains = dependencies.FeatureDomains
@@ -1455,6 +1457,8 @@ mod:hook_safe(MainMenuView, "on_exit", function()
 end)
 
 function mod.update(dt)
+    if AccountMutationGuard and type(AccountMutationGuard.update_claims63)=="function" then AccountMutationGuard.update_claims63(dt) end
+    local claim_busy63=AccountMutationGuard and type(AccountMutationGuard.claim_busy63)=="function" and AccountMutationGuard.claim_busy63()
 	local overview_highlights_active = type(CharacterOverviewUI.needs_update) == "function" and CharacterOverviewUI.needs_update()
 
 	if highlight_animation_enabled and (next(active_highlight_views) ~= nil or overview_highlights_active) and Layout and type(Layout.update_highlight_animation) == "function" then
@@ -1484,10 +1488,10 @@ function mod.update(dt)
 		Features.reconcile_discard_transaction()
 	end
 	if Features.morningstar_auto_discard_needs_update(mod) then
-		Features.update_morningstar_auto_discard(mod, dt, auto_crafter_busy)
+		Features.update_morningstar_auto_discard(mod, dt, auto_crafter_busy or claim_busy63)
 	end
 	if CurioAcquisition.needs_update(mod) then
-		CurioAcquisition.update(mod, dt, Features.morningstar_auto_discard_is_busy(mod) or auto_crafter_busy)
+		CurioAcquisition.update(mod, dt, Features.morningstar_auto_discard_is_busy(mod) or auto_crafter_busy or claim_busy63)
 	end
 	if type(Diagnostics.update) == "function" and type(Diagnostics.enabled) == "function" and Diagnostics.enabled() then
 		Diagnostics.update(mod, dt, CurioAcquisition, Features)
@@ -1539,6 +1543,14 @@ local function shutdown(unloading)
 		cleanup("diagnostics", Diagnostics.reset)
 	end
 	cleanup("transient caches", release_transient_item_caches)
+	-- DEV_20: cancel the owning lanes first. The exact cache identity and
+	-- serial fences then reject any pre-disable asynchronous read completion.
+	-- Do not reset the independent account mutation/catalog settlement owner.
+	local material_cache = mod._bi_material_targets47
+	if type(material_cache) == "table" then
+		material_cache.serial57 = (material_cache.serial57 or 0) + 1
+	end
+	mod._bi_material_targets47 = nil
 end
 
 function mod.on_disabled(_initial_call)

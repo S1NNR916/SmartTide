@@ -1,0 +1,146 @@
+{
+  "checkpoint": "OFFLINE-60",
+  "status": "NOT_ATTEMPTED",
+  "cases": [
+    {
+      "id": "O60-WAVE_ORDER",
+      "expected": "100/200/300/400/500/20 from authoritative actual state; earliest unresolved obligation blocks higher spend.",
+      "executable_status": "NOT_ATTEMPTED"
+    },
+    {
+      "id": "O60-POWER360_MASTERY1",
+      "expected": "Purchased 360 remains 360; native current milestone and global earlier waves constrain spend.",
+      "executable_status": "NOT_ATTEMPTED"
+    },
+    {
+      "id": "O60-MELK500",
+      "expected": "Retain 500; no accelerated mastery or trait spending.",
+      "executable_status": "NOT_ATTEMPTED"
+    },
+    {
+      "id": "O60-COST_ONE_VS_TWELVE",
+      "expected": "Compare full remaining verified milestone cost, not level count or equipped status.",
+      "executable_status": "NOT_ATTEMPTED"
+    },
+    {
+      "id": "O60-ACCOUNT_SCAN",
+      "expected": "All enabled owners and applicable stores, exact inventory, references, native Mastery rewards/caps and costs.",
+      "executable_status": "NOT_ATTEMPTED"
+    },
+    {
+      "id": "O60-SHARED_TRACK",
+      "expected": "Deduplicate shared native track; never transfer physical gear.",
+      "executable_status": "NOT_ATTEMPTED"
+    },
+    {
+      "id": "O60-OWNED_FIRST",
+      "expected": "Eligible owned surplus precedes free reassignment and paid offers.",
+      "executable_status": "NOT_ATTEMPTED"
+    },
+    {
+      "id": "O60-FREE_MARK_FIRST",
+      "expected": "Free qualified Mk reassignment precedes paid GodRoll or ordinary fodder.",
+      "executable_status": "NOT_ATTEMPTED"
+    },
+    {
+      "id": "O60-BENEFICIAL_FIRST",
+      "expected": "Beneficial replacement releasing useful XP outranks cheaper ordinary fodder.",
+      "executable_status": "NOT_ATTEMPTED"
+    },
+    {
+      "id": "O60-ORDINARY_FODDER",
+      "expected": "Only after complete higher-priority scan; ordinary disclosed verified offer may be used, no GodRoll premium.",
+      "executable_status": "NOT_ATTEMPTED"
+    },
+    {
+      "id": "O60-CROSS_OWNER_60_200",
+      "expected": "A360/B60/B200 offer: qualify sub300, confirmed B migration, native min prep, same track extraction and readback.",
+      "executable_status": "NOT_ATTEMPTED"
+    },
+    {
+      "id": "O60-MISSING_MK",
+      "expected": "First verified missing Mk at any valid Power; no redundant paid replacement.",
+      "executable_status": "NOT_ATTEMPTED"
+    },
+    {
+      "id": "O60-SUB300_NARROW",
+      "expected": "Allow qualified replacement-funded XP and milestone fodder; no blanket early retirement.",
+      "executable_status": "NOT_ATTEMPTED"
+    },
+    {
+      "id": "O60-MIXED_OFFERS",
+      "expected": "Bounded distinct-offer combination honors expiry, stock, price, useful XP, costs and reserves.",
+      "executable_status": "NOT_ATTEMPTED"
+    },
+    {
+      "id": "O60-ORDINARY_RETENTION",
+      "expected": "Keep ordinary until actual assigned exact Mk keeper >=300 or confirmed scoped progression exception.",
+      "executable_status": "NOT_ATTEMPTED"
+    },
+    {
+      "id": "O60-FRONTIER_REENTRY",
+      "expected": "New lower-power keeper recomputes earliest applicable wave.",
+      "executable_status": "NOT_ATTEMPTED"
+    },
+    {
+      "id": "O60-CLAIM_FIRST",
+      "expected": "Earned unclaimed reward reconciled before paid XP; no repeat on unresolved intent.",
+      "executable_status": "NOT_ATTEMPTED"
+    },
+    {
+      "id": "O60-MINIMAL_FINAL_XP",
+      "expected": "One verified ordinary offer may finish level20 with minimal positive XP.",
+      "executable_status": "NOT_ATTEMPTED"
+    },
+    {
+      "id": "O60-ORANGE400",
+      "expected": "Canonical weapon >=400 reaches orange at wave400 even with unresolved trait targets.",
+      "executable_status": "NOT_ATTEMPTED"
+    },
+    {
+      "id": "O60-H40_HOLD_ONLY_TRAITS",
+      "expected": "Unresolved approved traits do not gate verified ownership/native progression; no invented trait target.",
+      "executable_status": "NOT_ATTEMPTED"
+    },
+    {
+      "id": "O60-FAVORITES_LOCKS_PRESETS",
+      "expected": "Confirmed supported reference/metadata migration and native unlock before retirement; unresolved hold.",
+      "executable_status": "NOT_ATTEMPTED"
+    },
+    {
+      "id": "O60-CURIO_RARITY_ONLY",
+      "expected": "All existing/new/equipped verified GodRoll curios reach orange, no extra trait or power mutations.",
+      "executable_status": "NOT_ATTEMPTED"
+    },
+    {
+      "id": "O60-STALE_SCAN",
+      "expected": "Unknown/incomplete/expired inventory/store evidence blocks dedicated fodder, not proven absence.",
+      "executable_status": "NOT_ATTEMPTED"
+    },
+    {
+      "id": "O60-RESERVE_SAFETY",
+      "expected": "Distinct reserve and unresolved native intent blockers, no blind retry or unsupported operation.",
+      "executable_status": "NOT_ATTEMPTED"
+    },
+    {
+      "id": "O60-NATIVE_MINIMUM",
+      "expected": "Ordinary500 may fund minimal positive XP; prep only native min rarity; preserve sole keeper.",
+      "executable_status": "NOT_ATTEMPTED"
+    },
+    {
+      "id": "O60-REPLAN_SETTLEMENT",
+      "expected": "Recompute priority and frontier after confirmed settlement; never stockpile or buy after milestone.",
+      "executable_status": "NOT_ATTEMPTED"
+    },
+    {
+      "id": "O60-NO_OPTIMUM_CLAIM",
+      "expected": "Incomplete catalogue or bounded search cannot certify globally optimal total cost.",
+      "executable_status": "NOT_ATTEMPTED"
+    },
+    {
+      "id": "O60-LEGACY_GATE_RECONCILIATION",
+      "expected": "No competing scheduler or final-phase/equipped-first bypass; preserve unrelated protections.",
+      "executable_status": "NOT_ATTEMPTED"
+    }
+  ]
+}

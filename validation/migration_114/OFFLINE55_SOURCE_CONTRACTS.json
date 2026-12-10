@@ -1,0 +1,26 @@
+[
+  {
+    "id": "OFFLINE55-1",
+    "scope": "PRAYER-EMPOWERING",
+    "status": "TARGETED_SOURCE_IMPLEMENTED_AWAITING_EXTERNAL_ACCEPTANCE",
+    "production_path": "install/mods/SmartAbilities/scripts/mods/SmartAbilities/SmartAbilitiesNativeSettlement19.lua",
+    "source_change": "Exact owned host buff instance and start/refresh, recipient rather than caster as native actor, specific WeaponSystem queued row, candidate, actor, profile and native stagger return; bounded transaction and generation witness; no predicted damage credited.",
+    "executable_acceptance": "NOT_ATTEMPTED"
+  },
+  {
+    "id": "OFFLINE55-2",
+    "scope": "HOLY-CONDEMNING",
+    "status": "TARGETED_SOURCE_IMPLEMENTED_AWAITING_EXTERNAL_ACCEPTANCE",
+    "production_path": "install/mods/SmartAbilities/scripts/mods/SmartAbilities/SmartAbilitiesNativeSettlement19.lua",
+    "source_change": "Exact owned host explosion queue and candidate; native projectile actor armor stat damage/impact mapping for close profile; separate active/inactive/not applicable/unknown and actual native return/HP/stagger observations. No inferred incremental damage or fabricated outer mapping.",
+    "executable_acceptance": "NOT_ATTEMPTED"
+  },
+  {
+    "id": "OFFLINE55-3",
+    "scope": "PRAYER-RETURN",
+    "status": "TARGETED_SOURCE_IMPLEMENTED_AWAITING_EXTERNAL_ACCEPTANCE",
+    "production_path": "install/mods/SmartAbilities/scripts/mods/SmartAbilities/SmartAbilitiesNativeSettlement19.lua",
+    "source_change": "Exact native automatic wield_previous start after finished cast or unwielded no-cast path, or existing chained return. Native previous action/slot/weapon/context and fixed-frame witness; actual previous-slot readback; no-cast terminal not paid or successful. Existing unrelated return route semantics retained.",
+    "executable_acceptance": "NOT_ATTEMPTED"
+  }
+]

@@ -238,7 +238,7 @@ return function(shared)
         return inv and inv.wielded_slot or nil
     end
 
-    function _weapon_state(ctx)
+    function _weapon_state(ctx, reload_only19)
         local ude = _unit_data(ctx.unit)
         if not ude then return nil end
         local inv = ude:read_component("inventory")
@@ -250,6 +250,7 @@ return function(shared)
         local action_now_t=mod.smart_time and mod.smart_time:now('fixed') or nil
         local state = {
             slot = slot,
+            weapon_extension19 = weapon_ext,
             melee = slot == "slot_primary",
             ranged = slot == "slot_secondary",
             template = template,
@@ -272,15 +273,181 @@ return function(shared)
             reloading = false,
             empty_clip = false,
         }
-        if slot_component then
+        if slot_component and not reload_only19 then
             local ok_c, c = pcall(Ammo.current_ammo_in_clips, slot_component)
             local ok_m, m = pcall(Ammo.max_ammo_in_clips, slot_component)
             state.clip = ok_c and c or 0
             state.max_clip = ok_m and m or 0
-            state.reloading = state.ranged and slot_component.reload_state ~= nil and slot_component.reload_state ~= "none"
+            state.reload_component19 = slot_component.reload_state
             state.empty_clip = state.ranged and state.max_clip > 0 and state.clip <= 0
         end
+        state.reload_component19 = slot_component and slot_component.reload_state or nil
+        local selected = template and template.actions and template.actions[state.action_name]
+        state.reload_kind19 = selected and selected.kind or nil
+        state.reloading = state.ranged and (state.reload_kind19 == "reload_state" or state.reload_kind19 == "reload_shotgun") or false
         return state
+    end
+
+    -- One current native stage receipt, never a history of weapon objects.
+    -- ActionHandler invokes finish before clearing its component and starts a
+    -- chain successor synchronously. A stage finish is not a reload success.
+    function mod._reload_native_receipt20(action,settings,t,reason,data)
+        if not mod._active or not action or type(t)~="number" or t~=t
+            or t==math.huge or t==-math.huge then return end
+        local ctx=_local_player_ctx_raw()
+        if not ctx or action._player_unit~=ctx.unit then return end
+        local ws=_weapon_state(ctx,true)
+        local a=action._weapon_action_component
+        if not ws or not ws.reloading or not a or action._weapon_extension~=ws.weapon_extension19
+            or action._weapon_template~=ws.template or action._wielded_slot~=ws.slot
+            or a.action_context_id~=ws.action_context_id146 or a.start_t~=ws.action_start_t
+            or a.current_action_name~=ws.action_name or ws.clock_generation==nil
+            or ws.action_simulation_generation==nil or not ws.template.actions
+            or ws.template.actions[ws.action_name]~=settings then return end
+        local owner,unit,registered=mod._registered_targeting_context18(ctx.player)
+        if owner~=ctx.player or unit~=ctx.unit or not registered
+            or registered._weapon_extension~=ws.weapon_extension19 then return end
+        local r=mod._reload_stage20
+        local same=r and r.unit==unit and r.player==owner and r.extension==ws.weapon_extension19
+            and r.template==ws.template and r.slot==ws.slot and r.world==registered._world
+            and r.clock==ws.clock_generation and r.simulation==ws.action_simulation_generation
+            and r.context==a.action_context_id and r.start==a.start_t and r.action==action
+        if not reason then
+            if same then return end
+            local intent=mod._reload_pending19
+            local origin="unobserved20"
+            if intent and intent.player==owner and intent.unit==unit and intent.extension==ws.weapon_extension19
+                and intent.template==ws.template and intent.slot==ws.slot and intent.world==registered._world
+                and intent.clock==ws.clock_generation and intent.simulation==ws.action_simulation_generation
+                and intent.deadline and t>=intent.seen_t and t<=intent.deadline then
+                origin=intent.origin20
+            elseif r and r.chain and r.finish==t and r.unit==unit and r.player==owner
+                and r.extension==ws.weapon_extension19 and r.template==ws.template and r.slot==ws.slot
+                and r.world==registered._world and r.clock==ws.clock_generation
+                and r.simulation==ws.action_simulation_generation then
+                origin=r.intent_origin20
+            end
+            mod._reload_stage20={unit=unit,player=owner,extension=ws.weapon_extension19,
+                template=ws.template,slot=ws.slot,world=registered._world,clock=ws.clock_generation,
+                simulation=ws.action_simulation_generation,context=a.action_context_id,start=a.start_t,
+                action=action,kind=settings.kind,stage=ws.reload_component19,at=t,
+                intent_origin20=origin}
+            mod._sd_bump("reload_native_stage_start20")
+        elseif same and not r.finish then
+            r.finish=t;r.reason=reason;r.stage_after=ws.reload_component19
+            local next_kind=type(data)=="table" and data.new_action_kind or nil
+            r.successor_kind=next_kind
+            r.chain=reason=="new_interrupting_action"
+                and (next_kind=="reload_state" or next_kind=="reload_shotgun")
+            -- Native _finish_action clears current_action_name before the
+            -- synchronous successor start. Do not equate clip refill, a stage
+            -- finish or an unknown interruption with transaction completion.
+            mod._sd_bump(r.chain and "reload_native_chain20" or
+                (reason=="action_complete" and "reload_native_action_complete20" or "reload_native_action_cancel20"))
+        end
+    end
+
+    -- Requirement J: a current selected native reload action is a commitment.
+    -- A non-none inventory reload_state is evidence of stage configuration,
+    -- not of an active transaction. One bounded pending press record bridges
+    -- native admission; it is not a second reload controller or an input writer.
+    function mod._reload_protection19(unit, cache, lookup, index, raw_pressed, source20)
+        local ctx = _local_player_ctx_raw()
+        if not ctx or (unit and ctx.unit ~= unit) then
+            mod._reload_pending19 = nil;mod._reload_stage20=nil
+            return true, "reload-owner-unknown19"
+        end
+        local ws = _weapon_state(ctx,true)
+        if not ws or not ws.slot then
+            mod._reload_pending19 = nil;mod._reload_stage20=nil
+            return true, "reload-context-unknown19"
+        end
+        if not ws.ranged then
+            mod._reload_pending19 = nil;mod._reload_stage20=nil
+            return false, "not-ranged19"
+        end
+        local t=ws.action_now_t
+        if type(t)~="number" or t~=t or t==math.huge or t==-math.huge
+            or ws.clock_generation==nil or ws.action_simulation_generation==nil
+            or not ws.weapon_extension19 or not ws.template or not ws.action
+            or ws.action_context_id146==nil or ws.action_start_t==nil
+            or (ws.action_name~="none" and (not ws.reload_kind19
+                or ws.action.slot_name~=ws.slot
+                or ws.action.template_name~=ws.template.name)) then
+            mod._reload_pending19=nil;mod._reload_stage20=nil
+            return true,"reload-context-unknown19"
+        end
+        local p=mod._reload_pending19
+        if p and (p.player~=ctx.player or p.unit~=ctx.unit or p.extension~=ws.weapon_extension19
+            or p.template~=ws.template or p.slot~=ws.slot or p.clock~=ws.clock_generation
+            or p.simulation~=ws.action_simulation_generation or t<p.seen_t) then
+            p=nil;mod._reload_pending19=nil
+        end
+        local qualified20=source20=="aiming-native-reload20" or source20=="doctrine-native-reload20"
+        if cache and lookup and not qualified20 then
+            local raw=_cache_get(cache,lookup,"weapon_reload_pressed",index)
+            if type(raw)=="boolean" then raw_pressed=raw end
+        end
+        -- 0.30 s is the existing Support reload-intent window, not a
+        -- guessed reload duration. Never renew a continuous unadmitted press.
+        local stage=mod._reload_stage20
+        if ws.reloading or raw_pressed==true or p or stage then
+            local owner,registered_unit,registered = mod._registered_targeting_context18(ctx.player)
+            if owner~=ctx.player or registered_unit~=ctx.unit or not registered
+                or registered._weapon_extension~=ws.weapon_extension19 then
+                mod._reload_pending19=nil;mod._reload_stage20=nil
+                return true,"reload-registration-unknown19"
+            end
+            if p and p.world~=registered._world then p=nil;mod._reload_pending19=nil end
+            ws.reload_world19=registered._world
+        end
+        if raw_pressed==true and not (p and p.pressed) then
+            p={player=ctx.player,unit=ctx.unit,extension=ws.weapon_extension19,
+                template=ws.template,slot=ws.slot,clock=ws.clock_generation,
+                simulation=ws.action_simulation_generation,world=ws.reload_world19,seen_t=t,pressed=true,
+                context=ws.action_context_id146,start=ws.action_start_t,
+                deadline=not ws.reloading and t+.30 or nil,
+                origin20=qualified20 and source20 or "observed-input-unqualified20"}
+            mod._reload_pending19=p
+            mod._sd_bump(qualified20 and "reload_qualified_auto_intent20" or "reload_observed_input_intent20")
+        elseif p and qualified20 and raw_pressed==true and p.context==ws.action_context_id146
+            and p.start==ws.action_start_t and p.seen_t==t then
+            p.origin20=source20
+        elseif p and raw_pressed==false then
+            p.pressed=false
+        end
+        if p then
+            p.seen_t=t
+            if ws.reloading or p.context~=ws.action_context_id146 or p.start~=ws.action_start_t
+                or (p.deadline and t>p.deadline) then p.deadline=nil end
+            if not p.pressed and not p.deadline then mod._reload_pending19=nil;p=nil end
+        end
+        if stage then
+            if stage.player~=ctx.player or stage.unit~=ctx.unit or stage.extension~=ws.weapon_extension19
+                or stage.template~=ws.template or stage.slot~=ws.slot or stage.world~=ws.reload_world19
+                or stage.clock~=ws.clock_generation or stage.simulation~=ws.action_simulation_generation
+                or t<stage.at then
+                mod._reload_stage20=nil
+            elseif not ws.reloading then
+                if stage.chain and stage.finish==t and ws.action_name=="none"
+                    and ws.action_context_id146==stage.context then
+                    return true,"reload-native-chain20"
+                end
+                -- An observed terminal is bounded by the current action and
+                -- clock. Never retain a cancelled or merely partially filled
+                -- component as a future automatic lock.
+                mod._reload_stage20=nil
+                mod._sd_bump("reload_native_stage_retired20")
+            elseif stage.context~=ws.action_context_id146 or stage.start~=ws.action_start_t then
+                mod._reload_stage20=nil
+            end
+        end
+        if ws.reloading then return true,ws.reload_kind19 end
+        -- A fresh raw R edge always takes priority in THIS parser callback,
+        -- even when native admission is not yet known. No indefinite lock.
+        if raw_pressed==true then return true,"reload-press19" end
+        if p and p.deadline then return true,"reload-pending19" end
+        return false,"native-not-reloading19"
     end
 
     function _survival_state(ctx)

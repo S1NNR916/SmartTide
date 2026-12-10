@@ -1082,6 +1082,9 @@ local function loc_or_nil(key)
 		return nil
 	end
 
+	local localization = Managers and Managers.localization
+	if not localization or type(localization.exists) ~= "function"
+		or localization:exists(key) ~= true then return nil end
 	local ok, text = pcall(Localize, key)
 
 	if not ok or type(text) ~= "string" or text == ""
@@ -1167,7 +1170,7 @@ Overrides.weapon_options = function ()
 			for n = 1, #marks do
 				local template = type(marks[n]) == "table" and marks[n].name
 
-				if type(template) == "string" and not seen[template] then
+				if type(template) == "string" and WeaponTemplates[template] and not seen[template] then
 					seen[template] = true
 					options[#options + 1] = {
 						text = mark_display(template, family_loc),

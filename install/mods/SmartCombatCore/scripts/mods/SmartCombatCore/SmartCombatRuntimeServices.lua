@@ -21,7 +21,47 @@ function M.install(core)
     local threat=load(core,'SmartCombatThreatPrediction')
     if threat.set_time_contract_next21 then threat.set_time_contract_next21(core.smart_time) end
     local risk=load(core,'SmartCombatRiskPlanner')
-    local budget=load(core,'SmartCombatPerformanceBudget').new()
+    local function optional_identity21(scope)
+        local time=core.smart_time
+        local manager=Managers and Managers.time
+        local state=Managers and Managers.state
+        if not time or not state or not manager or manager.__deleted
+            or core._active~=true or not core._startup_provider39 or not core._startup_provider39() then
+            return nil,'FRAME_NOT_READY'
+        end
+        -- Use the actual native TimeManager sample, not the time of the
+        -- previous DMF update. The fixed clock is a scope witness, not a refill.
+        local main=time:now('main')
+        local delta=type(manager.delta_time)=='function' and manager:delta_time('main')
+        if type(main)~='number' or main~=main or main<0 or main==math.huge
+            or type(delta)~='number' or delta~=delta or delta<0 or delta==math.huge then
+            return nil,'INVALID_CLOCK'
+        end
+        local fixed=scope and time:now('fixed') or nil
+        local stamp={main=main,main_dt42=delta,timer42=manager,clock=time:generation(),simulation=time:simulation_generation(),
+            mission=state.mission,extension=state.extension,epoch=core._intent_epoch or 0}
+        if not scope then return stamp end
+        if fixed==nil then return stamp,'INVALID_CLOCK' end
+        if type(core._registered_targeting_context18)~='function' then return stamp,'OWNER_NOT_REGISTERED' end
+        local owner,unit,registered=core._registered_targeting_context18()
+        if not (owner and unit and registered) then return stamp,'OWNER_NOT_REGISTERED' end
+        local weapon=registered._weapon_extension
+        local data=ScriptUnit.has_extension(unit,'unit_data_system')
+        local inv=data and data:read_component('inventory')
+        local action=data and data:read_component('weapon_action')
+        local slot=inv and inv.wielded_slot
+        local template=weapon and weapon:weapon_template()
+        local equipment=weapon and weapon._weapons and weapon._weapons[slot]
+        if not (weapon and data and slot and action and template and equipment) then
+            return stamp,'NATIVE_ROOT_UNAVAILABLE'
+        end
+        stamp.owner,stamp.unit,stamp.registered,stamp.world=owner,unit,registered,registered._world
+        stamp.weapon,stamp.equipment,stamp.template,stamp.slot=weapon,equipment,template,slot
+        stamp.action,stamp.action_start,stamp.action_context=action.current_action_name,action.start_t,action.action_context_id
+        stamp.fixed=fixed
+        return stamp
+    end
+    local budget=load(core,'SmartCombatPerformanceBudget').new(nil,optional_identity21)
     local outcome=load(core,'SmartCombatOutcomeVerifier').new({now=clock})
     local validator=load(core,'SmartCombatLearningValidator').new(core)
     local team=load(core,'SmartCombatTeamAwareness').new(function() return clock(true) end)
@@ -93,13 +133,14 @@ function M.install(core)
     local next_hub_checkpoint=clock()+60
     if type(original_update)=='function' then
         core.update=function(dt)
-            local t=clock()
+            local t=clock(true)
             local ranked=core._threat_ranked
-            budget:tick(t,dt,type(ranked)=='table' and #ranked or 0)
+            if core._active==true then budget:tick(t,dt,type(ranked)=='table' and #ranked or 0)
+            else budget:retire_frame20() end
             local value=original_update(dt)
             -- Never write to disk in combat; one small guarded checkpoint per
             -- minute in a confirmed noncombat hub, plus mandatory exit flush.
-            if t>=next_hub_checkpoint and core._state_mission_combat==false then
+            if type(t)=="number" and t>=next_hub_checkpoint and core._state_mission_combat==false then
                 next_hub_checkpoint=t+60
                 validator:flush(true)
             end
@@ -108,6 +149,7 @@ function M.install(core)
     end
     local previous_unload=core.on_unload
     core.on_unload=function(...)
+        budget:reset()
         validator:flush(true)
         if type(previous_unload)=='function' then return previous_unload(...) end
     end

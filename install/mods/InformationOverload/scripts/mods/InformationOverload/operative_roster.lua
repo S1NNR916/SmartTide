@@ -58,6 +58,7 @@ function O.name(row,known,R)
  if s==""then s=trim(row.name)end
  if s~=""then return s end
  if not row.class then return PL["Name unavailable"] end
+ if row.class=="dauntless" then return PL.novitiate_name(),true end
  return R and R.class_name and R.class_name(row.class)or tostring(row.class),true
 end
 function O.label(row,R,known)local name,class=O.name(row,known,R);return name..(class and ""or " ("..R.class_name(row.class)..")")end

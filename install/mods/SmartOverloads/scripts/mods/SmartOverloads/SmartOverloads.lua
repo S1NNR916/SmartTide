@@ -250,7 +250,7 @@ mod._sc_staff_quell112 = { active=false, goal=0.50, until_t=0 }
 -- HOTFIX114: plasma's native weapon-extra special is the only vent owner.
 -- SmartAiming requests a safe heat band; SmartOverloads validates health and
 -- Toughness, and remains the ONLY module that sets weapon_extra_hold.
-mod._sc_plasma_vent114 = { active=false, goal=0.45, until_t=0 }
+mod._sc_plasma_vent114 = { active=false, goal=0.45, until_t=0, serial=0 }
 
 mod:register_hud_element({
 	class_name = "HudElementSmartOverloads",
@@ -647,13 +647,25 @@ function mod._sc_request_plasma_vent114(goal)
         return false,'already_cool'
     end
     local s=mod._sc_plasma_vent114
+    if not s.plan_id then
+        s.serial=s.serial+1
+        s.plan_id=s.serial
+    end
     s.goal=s.active and math.min(s.goal,requested) or requested
+    if s.receipt then s.receipt.vent_goal=s.goal end
     s.active=true
     s.until_t=last_fixed_t+0.85
-    return true,'planned_plasma_vent'
+    return true,'planned_plasma_vent',s.plan_id,s.goal
 end
-function mod._sc_cancel_plasma_vent114()
-    mod._sc_plasma_vent114.active=false
+function mod._sc_cancel_plasma_vent114(plan_id,settling)
+    local plan=mod._sc_plasma_vent114
+    if plan_id and plan.plan_id~=plan_id then return end
+    plan.active=false
+    if settling then return end
+    local aim=plan.receipt and get_mod('SmartAiming')
+    local cycle=aim and aim._fire_cycle
+    if cycle and cycle.retire_specialized then cycle.retire_specialized(aim,plan.receipt) end
+    plan.receipt=nil;plan.plan_id=nil
 end
 -- Whether an Empowered Psionics stack is certainly unspent: stacks seen here, less the recent
 -- casts whose spent stack may not have reached this client yet.
@@ -953,7 +965,7 @@ local function clear_state()
     r.rise_per_second, r.imminent, r.protected, r.immunity_left = 0, false, false, 0
     r.quelling, r.plasma_vent, r.rescue_pending, r.overheated = false, false, false, false
     mod._sc_staff_quell112.active=false
-    mod._sc_plasma_vent114.active=false
+    mod._sc_cancel_plasma_vent114()
 end
 
 mod.update = function (dt)
@@ -1234,6 +1246,35 @@ local function get_input(cache, lookup, name, index)
 	return slot and slot[index]
 end
 
+local function arm_plasma_vent_receipt(handler,unit,service,raw_cache)
+    local plan=mod._sc_plasma_vent114
+    if not plan.active or not plan.plan_id or raw_cache~=false then return end
+    local aim=get_mod('SmartAiming')
+    local cycle=aim and aim._fire_cycle
+    local raw=aim and aim._native_physical_weapon_input
+    if not cycle or not cycle.specialized_request or not raw or not aim:is_enabled() then return end
+    local physical_hold,known=raw(service,'weapon_extra_hold')
+    if known~=true or physical_hold~=false then return end
+    local ext=ScriptUnit.has_extension(unit,'weapon_system')
+    local data=ScriptUnit.has_extension(unit,'unit_data_system')
+    local wa=data and not data.is_resimulating and data:read_component('weapon_action')
+    if not wa or not ext or not handler._player or handler._player.player_unit~=unit
+        or wa.current_action_name=='action_vent' or wa.current_action_name=='action_vent_override' then return end
+    local prior=plan.receipt
+    if prior and not prior.retired then
+        local clock=prior.refs.clock
+        local fixed=clock and clock:now('fixed')
+        if prior.generation or fixed and fixed<=prior.input_deadline then return end
+        cycle.retire_specialized(aim,prior)
+    end
+    local request=cycle.specialized_request(aim,wa,ext,handler,'vent','action_vent','weapon_extra_hold',
+        wa.current_action_name~='none')
+    if not request or not cycle.watch_specialized(aim,request) then return end
+    request.vent_goal=plan.goal
+    plan.receipt=request
+    return request
+end
+
 -- Live Peril, or heat for an overheat weapon.
 local function meter(unit_data, overheat)
 	if overheat then
@@ -1451,26 +1492,6 @@ local function primary_fire(actions)
 end
 
 -- Whether sprinting keeps the charge's fire from starting (Surge).
-local function sprint_blocks_fire(unit, unit_data, action_name)
-	local sprint = unit_data:read_component("sprint_character_state")
-	if not (sprint and Sprint.is_sprinting(sprint)) then
-		return false
-	end
-	local weapon_ext = ScriptUnit.has_extension(unit, "weapon_system")
-	local template = weapon_ext and weapon_ext:weapon_template()
-	local actions = template and template.actions
-	local chains = actions and actions[action_name] and actions[action_name].allowed_chain_actions
-	if chains then
-		for i = 1, #STAFF_FIRE_INPUTS do
-			local fire = chains[STAFF_FIRE_INPUTS[i]]
-			if fire then
-				local settings = fire.action_name and actions[fire.action_name]
-				return settings ~= nil and not settings.allowed_during_sprint and not settings.buff_keywords
-			end
-		end
-	end
-	return false
-end
 
 -- Last fixed frame's Peril for the Scrier's guard; false when untracked.
 local scriers_guard_prev = false
@@ -1813,6 +1834,7 @@ mod:hook_safe("HumanInputHandler", "_parse_input", function (self, input_cache, 
 	if not lookup then
 		return
 	end
+    local vent_extra_before=get_input(input_cache,lookup,'weapon_extra_hold',index)
     if first_input(input_cache, lookup, index, MANUAL_WIELD146) then
         mod._sc_quell_interrupted = true
         mod._sc_plasma_vent_interrupted = true
@@ -1893,14 +1915,17 @@ mod:hook_safe("HumanInputHandler", "_parse_input", function (self, input_cache, 
 	if not mod._sc_quell then
 		quell_offense_pause = false
 	end
-	local defer_maintenance = false
+    local core19=get_mod("SmartCombatCore")
+    local api19=core19 and core19.smart_api
+    local reload19=api19 and api19:reload_protection19(nil,input_cache,lookup,index)
+	local defer_maintenance = reload19==true
 	if mod._sc_quell or mod._sc_plasma_vent then
 		local core = get_mod("SmartCombatCore")
 		local policy = core and core.smart_survival14608
 		local clock = Managers and Managers.time
 		if policy and policy.defer_maintenance and clock and clock.time then
 			local risk = mod._sc_risk67
-			defer_maintenance = policy.defer_maintenance(core, clock:time("main"),
+			defer_maintenance = defer_maintenance or policy.defer_maintenance(core, clock:time("main"),
 				risk and (risk.imminent or risk.overheated))
 		end
 	end
@@ -1999,7 +2024,9 @@ mod:hook_safe("HumanInputHandler", "_parse_input", function (self, input_cache, 
 			if not get_input(input_cache, lookup, "toggle_ads", index) then
 				set_input(input_cache, lookup, "action_two_hold", index, false)
 			end
+            local receipt=arm_plasma_vent_receipt(self,vent_unit,input_service,vent_extra_before)
 			set_input(input_cache, lookup, "weapon_extra_hold", index, true)
+            if receipt then receipt.emitted=true end
 		end
 	end
 	if mod._sc_fire_request then
@@ -2007,7 +2034,7 @@ mod:hook_safe("HumanInputHandler", "_parse_input", function (self, input_cache, 
         local ability=u and ScriptUnit.has_extension(u,'ability_system')
         local name=ability and ability:ability_is_equipped('combat_ability')
             and ability:ability_name('combat_ability')
-        if RECOVERY_ABILITIES[name] and ability:can_use_ability('combat_ability')
+        if not reload19 and RECOVERY_ABILITIES[name] and ability:can_use_ability('combat_ability')
             and mod._sc_risk67.active and mod._sc_risk67.category ~= 'plasma'
             and (mod._sc_risk67.imminent or mod._sc_risk67.peril >= 0.88) then
             set_input(input_cache, lookup, 'combat_ability_pressed', index, true)

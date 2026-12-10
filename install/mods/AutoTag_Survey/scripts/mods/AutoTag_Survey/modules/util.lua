@@ -22,25 +22,24 @@ return function(AP)
         return nil
     end
 
-    local function smart_tag_system()
-        local state = Managers.state
-        local extension_manager = state and state.extension
-
-        return extension_manager and extension_manager:system("smart_tag_system")
+    local function compatibility()
+        local compat = get_mod("DT13Compat")
+        if compat and type(compat.smarttag_exact31) == "function" and type(compat.smarttag_snapshot35) == "function" then return compat end
     end
 
-    -- Who placed the tag currently on this unit, or nil if it has none. Asked
-    -- from two places in two different spellings before this existed.
-    local function tag_owner(unit)
-        local tag_system = smart_tag_system()
+    local function smart_tag_system()
+        local compat = compatibility()
+        return compat and compat.smarttag_system5()
+    end
 
-        if not tag_system or not unit then
-            return nil
-        end
-
-        local tag = tag_system:unit_tag(unit)
-
-        return tag and tag:tagger_unit() or nil
+    local function tag_owner(unit, id)
+        local compat = compatibility()
+        if not compat then return nil, "UNKNOWN" end
+        local status, actual_id, tag = compat.smarttag_exact31(unit,nil,id)
+        if status ~= "TAGGED" then return nil, status, actual_id end
+        local ok, owner = compat.smarttag_details5(tag)
+        if not ok then return nil, "UNKNOWN", actual_id end
+        return owner, status, actual_id
     end
 
     local function breed_name(unit)
@@ -91,6 +90,7 @@ return function(AP)
     return {
         local_player_unit = local_player_unit,
         smart_tag_system = smart_tag_system,
+        compatibility = compatibility,
         tag_owner = tag_owner,
         breed_name = breed_name,
         echo = echo,

@@ -102,8 +102,30 @@ function Menu.scope(view,owner,context,guard)
             if not promised(p) then return reject('MENU56_GEAR_READ_UNAVAILABLE') end
             return p:next(function(raw)
                 if not s.valid() or observed~=profile or type(raw)~='table' then return reject('MENU56_SNAPSHOT_UNVERIFIED') end
-                return {profiles={profile},gear=raw}
+                return {profiles={profile},gear=raw,owner_scoped66=true}
             end)
+        end)
+    end
+    -- The local mutation snapshot contains exactly one owner; it is not
+    -- an account-wide progression roster. Read the native account snapshot
+    -- through the existing scope without activating another operative.
+    function s.global_snapshot66()
+        if not s.valid() then return reject('MENU56_CONTEXT_CHANGED') end
+        local p=call(profiles,'fetch_all_profiles')
+        if not promised(p) then return reject('GLOBAL_ROSTER_READ_UNAVAILABLE66') end
+        return p:next(function(result)
+            if not s.valid() or type(result)~='table' or type(result.profiles)~='table'
+                or type(result.gear)~='table' then return reject('GLOBAL_ROSTER_READ_UNAVAILABLE66') end
+            local seen={}
+            for _,profile in ipairs(result.profiles) do
+                local cid=id(profile)
+                if not cid or seen[cid] or not unique(parent._profiles,cid) then return reject('GLOBAL_ROSTER_CHANGED66') end
+                seen[cid]=true
+            end
+            for _,profile in ipairs(parent._profiles) do
+                if not seen[id(profile)] then return reject('GLOBAL_ROSTER_CHANGED66') end
+            end
+            return result
         end)
     end
     function s.dispatch(fn)

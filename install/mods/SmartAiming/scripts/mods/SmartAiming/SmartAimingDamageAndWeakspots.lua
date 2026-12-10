@@ -44,18 +44,47 @@ return function(shared)
     -- Built-in hit-zone positions also cover real non-head weakspots. Check the
     -- actors first: HitZone's own fallback to center_mass must not invent a weakspot.
     function _zone_point(unit, zone)
-        if type(HitZone.get_actor_names) ~= "function" or type(HitZone.hit_zone_center_of_mass) ~= "function" then return nil end
+        if not unit or type(zone)~="string" or type(HitZone)~="table"
+            or type(HitZone.get_actor_names) ~= "function" or type(HitZone.hit_zone_center_of_mass) ~= "function" then return nil end
         local ok, actors = pcall(HitZone.get_actor_names, unit, zone)
         if not ok or type(actors) ~= "table" or #actors == 0 then return nil end
         local ok_p, point = pcall(HitZone.hit_zone_center_of_mass, unit, zone, true)
-        return ok_p and point or nil
+        return ok_p and point and Vector3.is_valid(point) and point or nil
     end
 
+    -- Reference insight: a native zone can contain several separated
+    -- live actors. Do not copy meshes or derive a world pose from a static
+    -- shape table. Native lookup and current actor position remain authority.
+    function _zone_actor_names28(unit,zone)
+        if not unit or type(zone)~='string' or not HitZone or type(HitZone.get_actor_names)~='function' then return nil end
+        local ok,names=pcall(HitZone.get_actor_names,unit,zone)
+        if ok and type(names)=='table' and #names>0 then return names end
+    end
+    function _zone_actor_point28(unit,zone,name)
+        if type(name)~='string' then return nil end
+        local names=_zone_actor_names28(unit,zone)
+        if not names or not Unit or type(Unit.actor)~='function' or not Actor
+            or type(Actor.unit)~='function' or type(Actor.is_dynamic)~='function'
+            or type(Actor.position)~='function' or type(Actor.center_of_mass)~='function'
+            or type(HitZone.get_name)~='function' then return nil end
+        local found=false
+        for i=1,#names do if names[i]==name then found=true;break end end
+        if not found then return nil end
+        local ok,point=pcall(function()
+            local actor=Unit.actor(unit,name)
+            if not actor or Actor.unit(actor)~=unit or HitZone.get_name(unit,actor)~=zone then return nil end
+            local p=Actor.is_dynamic(actor) and Actor.center_of_mass(actor) or Actor.position(actor)
+            if Vector3.is_valid(p) then return p end
+        end)
+        return ok and point or nil
+    end
     function _natural_weakspot(breed, zone)
         -- Do NOT pass the attacker: guaranteed-weakspot buffs do not turn the whole
         -- body into a geometrical head/weakspot region for the aiming controller.
-        local types = breed and breed.hit_zone_weakspot_types
-        if types then return types[zone] ~= nil and types[zone] ~= "shield" end
+        if type(zone)~="string" or type(breed)~="table" then return false end
+        local types = breed.hit_zone_weakspot_types
+        if type(types)=="table" then return types[zone] ~= nil and types[zone] ~= "shield" end
+        if type(Weakspot)~="table" or type(Weakspot.hit_weakspot)~="function" then return false end
         local ok, value = pcall(Weakspot.hit_weakspot, breed, zone, nil)
         return ok and value == true
     end
@@ -115,13 +144,16 @@ return function(shared)
     end
 
     function _armor_type(unit, breed, zone, attack_type)
+        if not unit or type(breed)~="table" or type(zone)~="string"
+            or type(Armor)~="table" or type(Armor.armor_type)~="function" then return nil end
         local ok, value = pcall(Armor.armor_type, unit, breed, zone, attack_type or "ranged")
         return ok and value or nil
     end
 
     function _armor_weakspot_worthwhile(center, weak)
         if not center or not weak then return false end
-        local types = ArmorSettings.types
+        local types = ArmorSettings and ArmorSettings.types
+        if type(types)~="table" then return false end
         local ca, wa = center.armor_type, weak.armor_type
         if not ca or not wa then return false end
         if ca ~= types.armored and ca ~= types.super_armor then return false end
@@ -255,7 +287,16 @@ return function(shared)
         local immediate_staff28 = staff28 and not action.use_charge
             and (kind=="spawn_projectile" or kind=="flamer_gas_burst")
         local effect_forecast28=staff28 and wp.forecast_effect28
-        if effect_forecast28=='native-flame-tick' and kind=='flamer_gas' then
+        local selected_scan29=wp and wp.native_collision_config28
+        if type(selected_scan29)=='table' and wp.native_collision_kind28=='shoot_hit_scan' then
+            charge=1
+            if selected_scan29.use_charge==true then
+                charge=wp.charge_level146
+                if type(charge)~='number' or charge~=charge or charge<0 or charge>1 then
+                    return _damage_unavailable122('live_charge_unverified',wp,action)
+                end
+            end
+        elseif effect_forecast28=='native-flame-tick' and kind=='flamer_gas' then
             charge=1 -- native FlamerAction.damage_target, not stored charge
         elseif effect_forecast28=='native-chain-root-interval' and kind=='chain_lightning' then
             charge=wp.charge_level146
@@ -300,7 +341,19 @@ return function(shared)
         local attacker_breed = _breed(player_unit)
         local attack_type_name = wp and wp.attack_type or "ranged"
         local attack_type = AttackSettings.attack_types[attack_type_name] or AttackSettings.attack_types.ranged
+        local contact29=candidate.native_contact29
+        local critical_forecast30=candidate.critical_forecast30==true and wp.twirl_forecast30==true
+            and wp.template_name=='dual_stubpistols_p1_m1' and type(candidate.damage_profile)=='table'
+            and (candidate.damage_profile.name=='dual_stub_pistols_base' or candidate.damage_profile.name=='dual_stub_pistols_special')
         local target_index = effect_forecast28 and candidate.target_index28 or 1
+        if contact29 then
+            if wp.native_collision_config28~=contact29.configuration or contact29.unit~=target_unit
+                or contact29.zone~=candidate.hit_zone or contact29.armor~=candidate.armor_type
+                or contact29.profile~=candidate.damage_profile or contact29.owner~=player_unit
+                or contact29.epoch~=wp.owner_epoch18 or contact29.context~=wp.action_context18
+                or contact29.start~=wp.action_start18 then return nil end
+            target_index=contact29.index;charge=contact29.charge
+        end
         if type(target_index)~='number' or target_index<1 or target_index>8
             or target_index~=math.floor(target_index) then return nil end
         local distance = tonumber(candidate.distance) or 0
@@ -311,24 +364,33 @@ return function(shared)
 
         for i = 1, #profiles do
             local dp = profiles[i]
-            local damage_type = _damage_type_for(action, dp, i, charge)
+            local damage_type = contact29 and contact29.damage_type or _damage_type_for(action, dp, i, charge)
             if type(dp) == "table" and damage_type then
                 local ok_target, target_settings = pcall(DamageProfile.target_settings, dp, target_index)
                 local ok_lerp, lerp_values = pcall(DamageProfile.lerp_values, dp, player_unit, target_index)
                 local ok_power, power_level = pcall(Action.power_level, action, i)
                 if ok_target and target_settings and ok_lerp and type(lerp_values) == "table" and ok_power and power_level then
-                    power_level = power_level * (tonumber(candidate.power_scale) or 1)
+                    power_level = contact29 and contact29.power or power_level * (tonumber(candidate.power_scale) or 1)
                     local ok_drop, dropoff_scalar = pcall(DamageProfile.dropoff_scalar, distance, dp, lerp_values)
                     if not ok_drop then dropoff_scalar = false end
                     local damage_zone=candidate.native_nil_zone28 and nil or candidate.hit_zone
                     if candidate.native_nil_zone28 then damage_zone=nil end
                     local hit_weakspot = damage_zone and _natural_weakspot(breed, damage_zone) or false
-                    -- CRITICAL RULE: is_critical_strike is always false. Crit chance is never
-                    -- promoted to a guaranteed hit for SmartAim's breakpoint decision.
+                    if contact29 then hit_weakspot=contact29.weakspot
+                    elseif type(Weakspot)=='table' and type(Weakspot.hit_weakspot)=='function' then
+                        local ok_weak,w=pcall(Weakspot.hit_weakspot,breed,damage_zone,player_unit)
+                        if not ok_weak or type(w)~='boolean' then
+                            return _damage_unavailable122('native_weakspot_unknown',wp,action)
+                        end
+                        hit_weakspot=w
+                    end
+                    -- Ordinary breakpoint evaluation remains noncritical. Only the exact
+                    -- DEV26 prospective Twirl comparator requests the separate conditional
+                    -- critical value; it never becomes a current damage/receipt estimate.
                     local ok_damage, damage = pcall(DamageCalculation.calculate,
                         dp, damage_type, target_settings, lerp_values, damage_zone,
                         power_level, charge, breed, nil, attacker_breed,
-                        false, hit_weakspot, false, false, false, dropoff_scalar,
+                        critical_forecast30==true, hit_weakspot, false, false, false, dropoff_scalar,
                         attack_type, attacker_stat_buffs, target_stat_buffs,
                         attacker_buff_extension, target_buff_extension, false,
                         target_health_extension, target_toughness_extension, candidate.armor_type,
@@ -362,7 +424,7 @@ return function(shared)
             candidate.native_zero_damage18=true
             return _damage_unavailable122("native_damage_nonpositive",wp,action,"exact-zero")
         end
-        if total>0 and counted>0 then
+        if total>0 and counted==#profiles then
             local telemetry=mod._damage_reasons122
             if telemetry then telemetry.success=(telemetry.success or 0)+1 end
             return total
@@ -557,8 +619,8 @@ return function(shared)
         return true
     end
 
-    function _enemy_points(unit, name, weakspot, allow_body, wp)
-        local points = mod._enemy_point_scratch
+    function _enemy_points(unit, name, weakspot, allow_body, wp, stop21, basic21)
+        local points = {}
         for i = 1, #points do points[i] = nil end
         wp = wp or {}
         local useful = weakspot and wp.known and not wp.no_finesse and not wp.pellet and not HEAD_PRIORITY_EXCEPTIONS[name]
@@ -572,9 +634,13 @@ return function(shared)
         end
         if body_allowed then
             add(_center_mass_point(unit), "__center_mass", "body", "center", 0)
-            for i = 1, 4 do add(_node_pos(unit, BODY_NODES[i]), BODY_NODES[i], "body", "center", 0.02 * i) end
+            for i = 1, 4 do
+                if stop21 and stop21() then return points,#points end
+                add(_node_pos(unit, BODY_NODES[i]), BODY_NODES[i], "body", "center", 0.02 * i)
+            end
         end
         for i = 1, #HEAD_NODES do
+            if stop21 and stop21() then return points,#points end
             add(_node_pos(unit, HEAD_NODES[i]), HEAD_NODES[i], useful and "weakspot" or "head",
                 useful and "weakspot" or "fallback", useful and 0 or 0.36, damage_candidate)
         end
@@ -583,19 +649,26 @@ return function(shared)
         -- only when a real player-shot ray first hits this exact unit on a non-shield zone.
         add(_zone_point(unit, "head"), "__zone:head", useful and "weakspot" or "head",
             useful and "weakspot" or "fallback", useful and 0.01 or 0.37, damage_candidate)
+        if basic21 and #points>0 then return points,#points end
         local breed = _breed(unit)
         local zones = {}
         for zone, kind in pairs(breed and breed.hit_zone_weakspot_types or {}) do
+            if stop21 and stop21() then return points,#points end
             if zone ~= "head" and kind ~= "shield" then zones[#zones + 1] = zone end
         end
+        if stop21 and stop21() then return points,#points end
         table.sort(zones) -- deterministic; 0.1.16 deliberately keeps every declared weakspot
         for i = 1, #zones do
+            if stop21 and stop21() then return points,#points end
             local zone = zones[i]
             add(_zone_point(unit, zone), "__zone:" .. zone, useful and "weakspot" or "body",
                 useful and "weakspot" or "fallback", useful and 0 or 0.36, damage_candidate)
         end
         if body_allowed then
-            for i = 5, #BODY_NODES do add(_node_pos(unit, BODY_NODES[i]), BODY_NODES[i], "body", "fallback", 0.40) end
+            for i = 5, #BODY_NODES do
+                if stop21 and stop21() then return points,#points end
+                add(_node_pos(unit, BODY_NODES[i]), BODY_NODES[i], "body", "fallback", 0.40)
+            end
         end
         if #points == 0 and body_allowed then
             local rp = _unit_pos(unit)
@@ -631,13 +704,14 @@ return function(shared)
                 -- Legacy armor heuristic remains a fail-safe when the exact runtime
                 -- calculator was unavailable. A completed exact evaluation that rejected
                 -- the weakspot must not be overridden by this coarse rule.
-                if weak.damage_estimate == nil and _armor_weakspot_worthwhile(center, weak) then
+                if weak.damage_estimate == nil and weak.native_zero_damage18~=true and _armor_weakspot_worthwhile(center, weak) then
                     weak.choice_reason = "armor_weakspot"; return weak
                 end
                 local was_weak = old and old.unit == center.unit and old.point_group == "weakspot"
                 local limit = (was_weak and CFG.WEAKSPOT_EXIT_DEG or CFG.WEAKSPOT_ENTER_DEG) * RAD
                 local extra = (was_weak and 0.40 or 0.25) * RAD
-                if weak.error <= limit and weak.error <= center.error + extra then
+                if weak.damage_estimate==nil and center.damage_estimate==nil
+                    and weak.native_zero_damage18~=true and weak.error <= limit and weak.error <= center.error + extra then
                     weak.choice_reason = "near_weakspot"; return weak
                 end
             end
@@ -733,7 +807,7 @@ return function(shared)
         mod._v45_footprint_rays=(mod._v45_footprint_rays or 0)+cycle.FOOTPRINT_RAYS
         local damage,coverage=cycle.footprint(wp.mode.shotshell,function(yaw,pitch)
             local direction=_normalize(forward+right*math.tan(yaw*RAD)+up*math.tan(pitch*RAD))
-            local unit,_,zone=_shot_first_hit(pos,direction,dist+2)
+            local unit,_,zone=_shot_first_hit(pos,direction,dist+2,nil,wp)
             if _hit_belongs_to_target(unit,target) then return zone end
         end,function(zone,scale,dp)
             return _estimate_noncrit_damage(player,target,breed,

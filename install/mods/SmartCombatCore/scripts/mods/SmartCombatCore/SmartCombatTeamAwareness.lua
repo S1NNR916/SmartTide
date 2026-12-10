@@ -149,32 +149,109 @@ function M.new(now)
         local ok,gs=pcall(sessions.game_session,sessions)
         local idok,local_id=pcall(spawner.game_object_id,spawner,local_unit)
         if not ok or not gs or not idok or not local_id then return nil end
-        local allies={}
+        local allies,victims,statuses={},{},{}
         local units=self:roster_units50(now())
         if not units then return nil end
         for unit,p in pairs(units) do
             if p.player_unit==unit and unit~=local_unit then
                 local can,uid=pcall(spawner.game_object_id,spawner,unit)
-                if can and uid then allies[uid]=true end
+                if can and uid then allies[uid]=true;victims[uid]=unit;statuses[uid]=self:ally_status22(unit) end
             end
         end
-        return {gs=gs,spawner=spawner,local_id=local_id,allies=allies}
+        return {gs=gs,spawner=spawner,local_id=local_id,allies=allies,victims22=victims,statuses22=statuses}
     end
     function api:target14613(enemy,roster)
         if not enemy or type(roster)~='table' then return 'UNKNOWN' end
         local game=rawget(_G,'GameSession')
         if not game then return 'UNKNOWN' end
-        local ok,role=pcall(function()
+        local ok,role,victim,target_id=pcall(function()
             local id=roster.spawner:game_object_id(enemy)
             if not id or not game.game_object_exists(roster.gs,id) then return 'UNKNOWN' end
             if game.has_game_object_field and
                 not game.has_game_object_field(roster.gs,id,'target_unit_id') then return 'UNKNOWN' end
             local target_id=game.game_object_field(roster.gs,id,'target_unit_id')
             local nc=rawget(_G,'NetworkConstants')
-            return M.classify_native14613(target_id,roster.local_id,roster.allies,
+            local role=M.classify_native14613(target_id,roster.local_id,roster.allies,
                 nc and nc.invalid_game_object_id)
+            local victim=role=='ALLY_CONFIRMED' and roster.victims22 and roster.victims22[target_id]
+            return role,victim,target_id
         end)
-        return ok and role or 'UNKNOWN'
+        if ok then return role,victim,target_id end
+        return 'UNKNOWN'
+    end
+    -- Read current exact native target identity without re-enumerating players.
+    function api:target_matches22(enemy,victim,target_id)
+        if not enemy or not victim or not target_id then return false end
+        local ok,match=pcall(function()
+            local state=Managers.state
+            local gs=state.game_session:game_session()
+            local spawner=state.unit_spawner
+            local enemy_id=spawner:game_object_id(enemy)
+            return gs and enemy_id and spawner:game_object_id(victim)==target_id
+                and GameSession.game_object_exists(gs,enemy_id)
+                and (not GameSession.has_game_object_field or GameSession.has_game_object_field(gs,enemy_id,'target_unit_id'))
+                and GameSession.game_object_field(gs,enemy_id,'target_unit_id')==target_id
+        end)
+        return ok and match==true
+    end
+    function api:ally_status22(unit)
+        if not unit or not ALIVE or not ALIVE[unit] then return nil end
+        local ok,status,disabler=pcall(function()
+            local ext=ScriptUnit.has_extension(unit,'unit_data_system')
+            local cs=ext and ext:read_component('character_state')
+            if not cs or type(cs.state_name)~='string' then return nil end
+            local Status=require('scripts/utilities/attack/player_unit_status')
+            if Status.is_knocked_down(cs) then return 'KNOCKED_DOWN' end
+            if cs.state_name=='netted' then
+                local disabled=ext:read_component('disabled_character_state')
+                if disabled then
+                    local netted,source=Status.is_netted(disabled)
+                    if netted then return 'NETTED',source end
+                end
+                return 'NETTED',nil -- native character state, attribution unavailable
+            end
+            if Status.is_disabled(cs) or not Status.end_zone_conditions_fulfilled(cs) then return nil end
+            return 'STANDING'
+        end)
+        if ok then return status,disabler end
+    end
+    -- Exact current native leaf phase, not a local-player threat or a damage receipt.
+    -- On clients missing the action scratchpad, phase remains unknown.
+    function api:ally_attack22(victim,family,action,known,sp,native_t,melee_leaf)
+        if not victim or known~=true or type(sp)~='table' or not finite(native_t) then return nil end
+        local pc=sp.perception_component
+        if type(pc)~='table' or pc.target_unit~=victim then return nil end
+        local function future(at) return finite(at) and at>=native_t and at-native_t<=10 end
+        if family=='melee' and melee_leaf and not sp.finished_attack then
+            if sp.attack_type=='sweep' and future(sp.stop_sweep_t) then
+                return 'MELEE_SWEEP',future(sp.start_sweep_t) and sp.start_sweep_t or nil
+            elseif future(sp.attack_timing) then return 'MELEE_WINDUP',sp.attack_timing end
+        elseif family=='sniper' and action=='shoot' and pc.has_line_of_sight==true then
+            if sp.shoot_state=='aiming' then return 'SNIPER_AIMING',future(sp.shoot_at_t) and sp.shoot_at_t or nil end
+            if sp.shoot_state=='shooting' then return 'SNIPER_FIRING' end
+        elseif family=='trapper' and action=='shoot_net' and sp.internal_state=='aiming' and future(sp.shoot_t) then
+            return 'NET_AIMING',sp.shoot_t
+        elseif family=='hound' and action=='leap' and (sp.state=='starting' or sp.state=='leaping') then
+            return 'HOUND_LEAP'
+        elseif family=='mutant' and action=='charge' and sp.state=='charging' and not sp.charge_aborted then
+            return 'MUTANT_CHARGE'
+        elseif (family=='ranged' or family=='flamer') and pc.has_line_of_sight==true then
+            if sp.state=='aiming' and future(sp.aim_duration) then return 'RANGED_AIMING',sp.aim_duration end
+            if sp.shooting==true and (sp.state=='shooting' or sp.state=='strafe_shooting') then return 'RANGED_FIRING' end
+        end
+    end
+    function api:live_ally_attack22(rec)
+        local ok,phase,impact=pcall(function()
+            local be=ScriptUnit.has_extension(rec.unit,'behavior_system')
+            if not be or not be.running_action then return nil end
+            local name=be:running_action()
+            if name~=rec.action then return nil end
+            local sp=rawget(be,'_scratchpad')
+            if be.brain then local brain=be:brain();if type(brain)=='table' then sp=rawget(brain,'_scratchpad') or sp end end
+            local native_t=Managers.time:time('gameplay')
+            return self:ally_attack22(rec.ally_victim22,rec.family,name,true,sp,native_t,rec.ally_melee_leaf22)
+        end)
+        if ok then return phase,impact end
     end
     function api:summary()
         return {reports=counters.reports,ignored=counters.skipped,roster_reads=counters.roster_reads,

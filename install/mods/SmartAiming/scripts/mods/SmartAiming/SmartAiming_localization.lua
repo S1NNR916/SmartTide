@@ -22,7 +22,7 @@ return {
     dt88_heresy_altars = { en = "Heresy altars (mission)", pl = "Oltarze herezji (cel misji)" },
     dt88_ice_chunks = { en = "Ice chunks (active objective, ammo gated)", pl = "Bryly lodu (aktywny cel, oszczedzaj amunicje)" },
     dt88_nurgle_totems = { en = "Nurgle totems (ranged x0.05; OFF by default)", pl = "Totemy Nurgle (ranged x0,05; domyslnie WYL.)" },
-    dt88_barrels = { en = "Explosive and fire barrels (OFF; team-safe only)", pl = "Beczki wybuchowe i ogniowe (WYL.; tylko bezpiecznie)" },
+    dt88_barrels = { en = "Smart barrels: group or priority NPC benefit; native cover and limited predicted exposure; conservative fire safety", pl = "Inteligentne beczki: grupa lub wazny NPC; oslona i ograniczone przewidywane narazenie; ostroznosc przy ogniu" },
     dt88_environmental_hazards = { en = "Other environmental hazards (OFF; conservative)", pl = "Inne zagrozenia srodowiskowe (WYL.; zachowawczo)" },
     dt88_ammo_saving = { en = "Ammo economy for low ranged multipliers", pl = "Oszczedzanie amunicji przy niskich mnoznikach ranged" },
 
@@ -126,6 +126,11 @@ return {
         en="Baseline geometric hit coverage for all supported ranged weapon families. Default 75%%; pellets, projectiles, flamer, close-range and horde have dedicated policies. A higher value may save ammunition but can delay AUTO-TRIGGER fire at range.",
         pl="Próg bazowy pokrycia celu dla obsługiwanych rodzin ranged, domyślnie 75%%. Shotgun, projectile, flamer, zwarcie i horda mają osobne reguły. Wyższa wartość może oszczędzać amunicję, lecz wydłużać przerwy auto-triggera na dystansie."},
     full_auto_semi55 = {en="Hold LMB = repeated shots for semi-auto ranged weapons (ON/OFF)", pl="FULL AUTO dla broni dystansowych semi: trzymaj LPM (ON/OFF)"},
+    protect_dormant_daemonhost34 = {en="Protect dormant Daemonhosts (verified direct hitscan)", pl="Chroń uśpione Daemonhosty (potwierdzony kontakt hitscan)"},
+    protect_dormant_daemonhost34_description = {
+        en="Blocks a new physical primary input only when the existing native selected hitscan detects a protected live Daemonhost. Release LMB to start a fresh input. Does not cancel committed effects or infer event exceptions.",
+        pl="Blokuje nowe fizyczne wejście LPM tylko przy potwierdzonym natywnym kontakcie hitscan z chronionym żywym Daemonhostem. Puść LPM, aby rozpocząć nowe wejście. Nie przerywa już rozpoczętych efektów i nie zgaduje wyjątków wydarzeń.",
+    },
     full_auto_semi55_description = {
         en="ON by default. Repeats physical LMB presses for native single-shot ranged hitscan, pellets and projectile weapons (including explosive single-shots), only when the weapon action graph allows it. Existing automatic/burst/stream weapons retain native behavior. Charged-release mechanics are excluded because a synthetic press cannot safely complete their charge cycle. No cooldown bypass or RPC changes.",
         pl="Domyślnie WŁ. Przytrzymanie fizycznego LPM powtarza pojedyncze strzały broni dystansowych (hitscan, śrut, pociski, także wybuchowe) tylko wtedy, gdy natywne akcje na to pozwalają. Broń auto/seria/strumień pracuje natywnie. Broń z ładowaniem i wyzwoleniem po puszczeniu LPM jest wyłączona, gdyż samo ponowne naciśnięcie nie zapewni poprawnego ładowania. Bez obejścia cooldownów i zmian RPC.",

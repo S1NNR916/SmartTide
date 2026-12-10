@@ -22,13 +22,30 @@ mod.mission_board_panel.resolve_title = function (definition)
 end
 
 mod.mission_board_panel.build_candidates = function (runtime, mission_by_id, difficulty_by_id, archetype_by_id, weapon_by_id, talent_by_id)
-	local candidates = {}
-
-	for id in pairs(runtime.definitions) do
-		if not runtime.completed_by_id[id] and not runtime.is_blocked_by_id[id] and runtime.priority_score_by_id[id] and mission_by_id[id] and difficulty_by_id[id] and archetype_by_id[id] and weapon_by_id[id] and (not talent_by_id or talent_by_id[id]) then
-			candidates[#candidates + 1] = id
-		end
-	end
+    local candidates={}
+    local c={applicable=0,done=0,open=0,unknown=0,blocked=0,filtered=0}
+    for id in pairs(runtime.definitions) do
+        if mission_by_id[id] and difficulty_by_id[id] and archetype_by_id[id] and weapon_by_id[id] and (not talent_by_id or talent_by_id[id]) then
+            c.applicable=c.applicable+1
+            local status=runtime.completion_status_by_id and runtime.completion_status_by_id[id]
+            if status=="DONE" then c.done=c.done+1
+            elseif status=="OPEN" then
+                c.open=c.open+1
+                if not runtime.is_blocked_by_id[id] and runtime.priority_score_by_id[id] then candidates[#candidates+1]=id
+                else c.blocked=c.blocked+1 end
+            else c.unknown=c.unknown+1 end
+        else c.filtered=c.filtered+1 end
+    end
+    local state=runtime.readiness66
+    if state=="READY" then
+        state=c.applicable==0 and "NO_APPLICABLE_PENANCES" or c.done==c.applicable and "ALL_APPLICABLE_COMPLETED"
+            or c.unknown>0 and "NATIVE_DATA_UNAVAILABLE" or "READY_WITH_OPEN_PENANCES"
+    end
+    local stamp=table.concat({tostring(state),c.applicable,c.done,c.open,c.unknown,c.blocked,c.filtered},":")
+    if mod._pa_filter_diagnostic66~=stamp then
+        mod._pa_filter_diagnostic66=stamp
+        if mod:get("enable_debug_mode") then mod:info("SMART POKUTY66 state=%s applicable=%d open=%d done=%d unknown=%d prerequisite_blocked=%d filtered=%d",tostring(state),c.applicable,c.open,c.done,c.unknown,c.blocked,c.filtered) end
+    end
 
 	table.sort(candidates, function (a, b)
 		return (runtime.priority_score_by_id[a] or 0) > (runtime.priority_score_by_id[b] or 0)
@@ -99,6 +116,7 @@ mod:hook_safe(CLASS.MissionBoardView, "on_enter", function (self)
 
 penance_advisor.archetype_name = nil
 	penance_advisor.equipped_weapon_patterns = nil
+    penance_advisor.active_talents = nil
 
 	mod.player_context.resolve(self, penance_advisor)
 
@@ -126,6 +144,7 @@ if self._mission_board_options ~= nil then
 		mod.mission_overlay_panel.close(self)
 	end
 
+	local runtime_changed66=mod.cache_builder.refresh_state66(self:_player(),penance_advisor)
 	local was_context_resolved = penance_advisor.archetype_name ~= nil and penance_advisor.equipped_weapon_patterns ~= nil
 
 	mod.player_context.resolve(self, penance_advisor)
@@ -135,7 +154,7 @@ local context_just_resolved = not was_context_resolved and penance_advisor.arche
 	local selection = mod.mission_context.get_selected()
 	local selection_unchanged = selection.mission_id == penance_advisor.last_mission_id and selection.difficulty_name == penance_advisor.last_difficulty_name and selection.ignore_filter == penance_advisor.last_ignore_filter
 
-	if selection_unchanged and not context_just_resolved then
+	if selection_unchanged and not context_just_resolved and not runtime_changed66 then
 		return
 	end
 

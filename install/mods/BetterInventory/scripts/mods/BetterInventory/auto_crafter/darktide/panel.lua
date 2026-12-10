@@ -354,9 +354,6 @@ local function display_stat_name(stat_name, display_name_key)
 	return semantic_name
 end
 
-local function offer_label(offer, index)
-	return value_text(offer and offer.display_name, value_text(offer and offer.master_id, "Offer " .. tostring(index)))
-end
 
 local function offer_selection_identity(offer)
 	if not offer then
@@ -400,13 +397,6 @@ local function offer_selection_key(offer)
 	return selection_identity_key(kind, value)
 end
 
-local function offer_detail(offer)
-	local price = offer and offer.price_amount
-	local price_text = price and tostring(price) or "price ?"
-	local pattern = offer and offer.parent_pattern
-
-	return price_text .. " | " .. value_text(pattern, "pattern ?")
-end
 
 function Panel.new(dependencies)
 	dependencies = dependencies or {}

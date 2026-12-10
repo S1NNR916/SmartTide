@@ -1,0 +1,48 @@
+{
+  "installed_lua": 974,
+  "installed_dispositions": {
+    "SEMANTIC_REVIEW_PENDING": 941,
+    "SOURCE_CORRECTED": 26,
+    "RECONCILED_COMPATIBLE_SOURCE_TARGETED_CONTRACT_ONLY": 7
+  },
+  "lexical_contract_candidates": 2700,
+  "literal_weapon_templates_old": 203,
+  "literal_weapon_templates_new": 218,
+  "weapon_delta": {
+    "UNCHANGED_FILE": 98,
+    "CHANGED_FILE": 105,
+    "ADDED": 15
+  },
+  "new_weapon_template_ids": [
+    "chainsword_2h_p2_m1",
+    "combatsword_p4_m1",
+    "combatsword_p4_m2",
+    "combatsword_shield_p1_m1",
+    "combatsword_shield_p1_m2",
+    "crossbow_p1_m1",
+    "dauntless_area_buff_drone",
+    "dauntless_banner",
+    "dauntless_prayer",
+    "dauntless_syringe",
+    "dauntless_whip",
+    "flamer_pistol_p1_m1",
+    "holy_grenade",
+    "maul_2h_p1_m1",
+    "meltagun_p1_m1"
+  ],
+  "literal_player_abilities_old": 58,
+  "literal_player_abilities_new": 65,
+  "ability_delta": {
+    "CHANGED_DECLARATION_REGION": 55,
+    "UNCHANGED_DECLARATION_REGION": 3,
+    "ADDED": 7
+  },
+  "penance_modules": 16,
+  "penance_definition_sites": 339,
+  "penance_literal_single_id_sites": 265,
+  "historical_inventory_exact_matches": 194,
+  "historical_inventory": 199,
+  "text_diff_records": 1281,
+  "added_outside_text_diff": 509,
+  "modified_outside_text_diff": 251
+}

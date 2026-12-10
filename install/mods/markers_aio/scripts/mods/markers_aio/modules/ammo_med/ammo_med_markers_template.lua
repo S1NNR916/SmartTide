@@ -62,16 +62,11 @@ template.screen_margins = { down = 0.23148148148148148, left = 0.234375, right =
 template.using_smart_tag_system = true
 
 template.get_smart_tag_id = function(marker)
-	local marker_unit = marker.unit
-
-	if marker_unit then
-		local extension = ScriptUnit.extension(marker_unit, "smart_tag_system")
-
-		if extension and extension.get_smart_tag_id then
-			return extension:get_smart_tag_id()
-		end
-	end
-
+	local unit = marker and marker.unit
+	local compat = get_mod("DT13Compat")
+	if not unit or not compat or not compat.smarttag_read5 then return nil end
+	local status, id = compat.smarttag_read5(unit)
+	if status == "TAGGED" then return id end
 	return nil
 end
 
@@ -342,9 +337,10 @@ template.update_function = function(parent, ui_renderer, widget, marker, templat
 		data.distance = distance
 	end
 
-	local smart_tag_system = Managers.state.extension:system("smart_tag_system")
 	local marker_unit = marker.unit
-	local is_tagged = marker_unit and smart_tag_system:unit_tag_id(marker_unit) ~= nil
+	local compat = get_mod("DT13Compat")
+	local is_tagged = not not compat and type(compat.smarttag_presence31) == "function"
+		and compat.smarttag_presence31(marker_unit) == "TAGGED"
 
 	content.tagged = is_tagged
 	marker.block_fade_settings = is_tagged

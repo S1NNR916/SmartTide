@@ -46,7 +46,10 @@ return function(shared)
         if (tonumber(ctx._native_budget_denied146) or 0)>0 then
             return 'native-budget-denied'
         end
-        if stats and stats.budget_stop45 then return "planner-budget-cooperative-stop" end
+        if stats and stats.budget_stop45 then
+            local budget=ctx._planner_budget45
+            return budget and budget.reason42 or 'OPTIONAL_EVALUATION_DEFERRED'
+        end
         if stats and (stats.evaluation_budget_hit_next15==true
             or stats.attempt_budget_hit_next15==true or stats.truncated==true) then
             return 'planner-budget-truncated-not-no-route'
@@ -65,16 +68,205 @@ return function(shared)
         return 'no-verified-first-hit'
     end
     local function plan_budget45(start_cpu)
-        local cpu45=os and os.clock
-        start_cpu=start_cpu or (cpu45 and cpu45())
-        local budget45={deadline=start_cpu and start_cpu+0.003 or nil}
+        local api=mod.smart_api
+        local stop,close,why
+        if api and api.begin_family_optional then stop,close,why=api:begin_family_optional('SmartMelee',.003) end
+        local budget45={close=close or function() end,reason42=why}
         budget45.stop=function()
-            if budget45.native_exhausted then return true end
-            return budget45.deadline~=nil and cpu45()>=budget45.deadline
+            if budget45.native_exhausted==true then
+                budget45.reason42='NATIVE_EVALUATION_QUOTA';return true
+            end
+            if not stop then budget45.reason42='BUDGET_PROVIDER_UNAVAILABLE';return true end
+            local stopped,reason=stop()
+            if stopped then budget45.reason42=reason or budget45.reason42 or 'OPTIONAL_EVALUATION_DEFERRED' end
+            return stopped
         end
         return budget45
     end
     mod._sms.plan_budget45=plan_budget45
+    -- DEV22: one current, conditional phase comparison for the direct
+    -- special and ordinary root frontier. This is a forecast, never a new
+    -- input owner. Reuse native damage buckets and the existing shared token.
+    function mod._sms.phase_root_route23(actions,edge,powered,ctx,state27)
+        local budget=ctx and ctx._planner_budget45
+        if not budget or budget.stop() or type(actions)~='table' or type(edge)~='table'
+            or state27 and type(state27.path)~='table' or edge.source_action~=(state27 and state27.node or ctx.root_action)
+            or not ctx.status or not ctx.status.unit or not ctx.targets or not ctx.targets[1] then return nil end
+        local action=actions[edge.action_name]
+        if not action or action.kind~='sweep' or action.use_charge or edge._sms_charge_level
+            or action.activate_special_during_sweep or ctx.combo27 then return nil end
+        local timing=mod._sms.action_timing
+        local pc=_local_player_ctx_raw()
+        local ws=pc and _weapon_state(pc)
+        if type(timing)~='table' or not ws or not ws.template or ws.template.actions~=actions
+            or type(timing.native_admission146)~='function' or type(timing.fixed_time)~='function' then return nil end
+        if ws.action_name~=ctx.root_action and not (ctx.root_action=='action_wield'
+            and (ws.action_name==nil or ws.action_name=='none')) then return nil end
+        local fixed=timing.fixed_time(ws,ctx.now)
+        local first=edge.start_entry or edge.entry
+        local key=edge.start_entry and edge.start_chain_key or edge.chain_key
+        local expected=edge.start_action or edge.action_name
+        if not first or not key or not expected or not fixed then return nil end
+        -- Current first input is verified by the native owner, including
+        -- actual idle hierarchy and first valid sibling; future windup links
+        -- must be a single static supported branch. DEV24 owns other branches.
+        local admitted,why=true,nil
+        if not state27 or #state27.path==0 then admitted,why=timing.native_admission146(ws,pc,key,expected,fixed) end
+        if admitted~=true and not (ctx.ordered_native27 and ctx.root_native_running18) then
+            local rejected=admitted==false and (why=='native-base-branch-mismatch' or why=='native-input-rejected')
+            return nil,rejected and 'NATIVE_REJECTED' or 'UNKNOWN'
+        end
+        if budget.stop() then return nil end
+        local first_scale=mod._sms.action_time_scale18(ctx,actions[expected],0)
+        if type(first_scale)~='number' or first_scale<=0 or first_scale==math.huge then return nil end
+        local start=0
+        if edge.start_action and not ctx.ordered_native27 then
+            local windup=actions[edge.start_action]
+            local link=edge.entry
+            local links=windup and mod._sms.chain_entries(windup,edge.chain_key) or {}
+            if #links~=1 or links[1]~=link or not link or link.condition_func
+                or link.running_action_state_requirement or action.action_condition_func then return nil end
+            local raw=timing.parser_raw(ws.template,edge.chain_key,pc)
+            local chain=link.chain_time
+            if type(chain)=='table' then chain=chain[raw] or chain.default end
+            if chain==nil then chain=0 end
+            if type(chain)~='number' or chain<0 or chain~=chain or chain==math.huge then return nil end
+            local upper=link.chain_until
+            if type(upper)=='table' then upper=upper[raw] or upper.default end
+            if upper~=nil and (type(upper)~='number' or upper<0 or upper~=upper) then return nil end
+            local hold=math.max(0,tonumber(edge._sms_charge_hold) or 0)
+            local seq=timing.resolve_input_sequence21(ws.template,edge.chain_key,pc)
+            local step=seq and seq[1]
+            if not step or step.inputs or step.hold_input or step.input~=raw
+                or (step.value~=true and step.value~=false) or #seq>2 then return nil end
+            if #seq==2 and (seq[2].input~=raw or seq[2].auto_complete~=true or seq[2].value~=false) then return nil end
+            local parser_hold=tonumber(step.duration) or 0
+            if parser_hold<0 or parser_hold==math.huge or parser_hold~=parser_hold then return nil end
+            -- Parser duration is fixed-clock; native chain window is scaled.
+            local at=math.max(hold/first_scale,parser_hold)
+            if at<chain/first_scale and not (upper and at<=upper/first_scale) then at=chain/first_scale end
+            local total=tonumber(windup.total_time)
+            if not total or at>=total/first_scale then return nil end
+            start=at
+        end
+        local scale=mod._sms.action_time_scale18(ctx,action,start)
+        local arrival27
+        if ctx.contact_slot24 or ctx.ordered_native27 then
+            local step,exact_scale,exact_start,_,_,arrival=mod._sms.combo_edge_time18(edge,action,ctx,
+                state27 or {node=ctx.root_action,path={},elapsed=0,prev_hit_delay=0,contact_slot24=ctx.contact_slot24})
+            if not step or type(exact_start)~='number' or type(exact_scale)~='number' or exact_scale<=0 then return nil,'UNKNOWN' end
+            start=exact_start;scale=exact_scale;arrival27=arrival
+            if ctx.ordered_native27 then
+                if ctx.contact_slot24 then
+                    if not arrival or not arrival.known then return nil,'UNKNOWN' end
+                    local actual=mod._sms.contact_slot_power24(arrival)
+                    if powered~=nil and powered~=actual then return nil,'UNKNOWN' end
+                    powered=actual
+                else
+                    if state27 and #state27.path>0 then
+                        if ctx.hammer146 then
+                            if state27.powered and not state27.special_expiry then return nil,'UNKNOWN' end
+                            powered=state27.powered==true and start<state27.special_expiry
+                        elseif ctx.runtime_special_active then return nil,'UNKNOWN'
+                        else powered=false end
+                    else powered=ctx.runtime_special_active==true end
+                end
+            end
+        end
+        if type(scale)~='number' or scale<=0 or scale==math.huge then return nil end
+        local impact=tonumber(action.damage_window_start)
+        if not impact or impact<0 or impact==math.huge then return nil end
+        local health={}
+        for i=1,math.min(4,#ctx.targets) do
+            local row=ctx.targets[i]
+            local hp=row and tonumber(row.native_hp_next18 or row.hp)
+            if not hp or hp<=0 or hp==math.huge then return nil end
+            health[i]=hp
+        end
+        local geometry=ctx.status.action_geometry22
+        if type(geometry)=='table' and not edge._sms_special_lane and (edge.kind=='light' or edge.kind=='heavy') then
+            local proof=geometry[edge.action_name]
+            if not proof or proof.action~=action then
+                if not ctx.ordered_native27 or not state27 or #state27.path==0
+                    or budget.stop() or type(mod._sms.frontier_geometry28)~='function'
+                    or mod._sms.frontier_geometry28(ctx.status,ws,pc,ctx.now,action,edge.action_name)~=true then
+                    return nil,'UNKNOWN'
+                end
+            end
+        end
+        local cache=ctx.phase_root_scalar23 or {};ctx.phase_root_scalar23=cache
+        local cachekey=SmartMeleeDecisionEngine.variant_key17(edge,powered)..'|'..tostring(start)..'|'..tostring(scale)
+        if ctx.ordered_native27 then
+            cachekey=cachekey..'|'..mod._sms.contact_slot_key25(arrival27)..'|'..tostring(edge.source_action)
+                ..'|'..tostring(edge.start_action)..'|'..tostring(edge.entry)..'|'..tostring(edge.start_entry)
+                ..'|'..mod._sms.route_state_key27(state27)
+        end
+        if cache[cachekey] then return cache[cachekey] end
+        local api={features=mod._sms.action_features,calibration=mod._sms.decision_calibration,
+            sticky_contact22=mod._sms.sticky_contact22,forced_primary_abort22=mod._sms.forced_primary_abort22,
+            damage=function(a,p,z,t,o) return mod._sms.decision_native_damage(a,p,z,ctx,t,o) end,
+            native_reach=function(a,template)
+                local reach=mod._sms.reach20
+                return reach and reach:action(a,template) or nil
+            end}
+        local pred=SmartMeleeDecisionEngine.project(action,edge.action_name,powered,ctx,api,edge)
+        if not pred or not pred.exact or budget.stop() then return nil end
+        local contact=start+(tonumber(pred.impact_delay) or impact)/scale
+        if ctx.contact_slot24 or ctx.ordered_native27 then
+            local enter,exit=mod._sms.contact_window25(action,start,scale,ctx)
+            local at=mod._sms.fixed_tick25(start+((tonumber(pred.impact_delay) or impact)
+                -(action.action_time_offset or 0))/scale,ctx.fixed_step27,false)
+            if not enter or not exit or not at then return nil,'UNKNOWN' end
+            contact=math.max(enter,at)
+            if contact>exit then return nil,'UNKNOWN' end
+        end
+        if not mod._sms.edge_safety(edge,action,pred.features,ctx,0,pred,contact) then return nil end
+        local result=SmartMeleeDecisionEngine.phase_route_value23(action,pred,contact,scale,health,
+            CFG.SMART_MELEE_SOLVER_HORIZON)
+        if not result or budget.stop() then return nil end
+        result.action_name=edge.action_name
+        result.root=edge.source_action
+        result.powered=powered==true
+        local f=pred.features or {}
+        result.attack27=tonumber(f.attack) or 0
+        result.aoe27=math.max(tonumber(f.aoe) or 0,(tonumber(f.cleave_attack) or 0)+(tonumber(f.cleave_impact) or 0))
+        result.control27=(tonumber(f.impact) or 0)+(tonumber(f.stagger) or 0)*2+(tonumber(f.chain_impact) or 0)
+        result.armor27=tonumber(f.armor) or 0;result.reach27=tonumber(f.reach) or 0
+        cache[cachekey]=result
+        return result
+    end
+
+    function mod._sms.phase_root_frontier23(actions,root,powered,ctx)
+        local budget=ctx and ctx._planner_budget45
+        if not budget or budget.stop() or root~=ctx.root_action then return nil end
+        local timing=mod._sms.action_timing
+        local pc=_local_player_ctx_raw()
+        local ws=pc and _weapon_state(pc)
+        if not timing or not ws or not ws.template or ws.template.actions~=actions then return nil end
+        local fixed=timing.fixed_time(ws,ctx.now)
+        if not fixed then return nil end
+        if type(timing.native_root_edges146)~='function' then return nil end
+        local edges=timing.native_root_edges146(actions,root,ws,pc,fixed,mod._sms.decision_edges_readonly146)
+        if type(edges)~='table' then return nil end
+        local best,unknown
+        for i=1,#edges do
+            if budget.stop() then return nil end
+            local e=edges[i]
+            if not e._sms_special_lane and (e.kind=='light' or e.kind=='heavy' or e.kind=='push_follow_up') then
+                local candidate,reason=mod._sms.phase_root_route23(actions,e,powered,ctx)
+                if not candidate then
+                    if reason~='NATIVE_REJECTED' then unknown=true end
+                elseif not best or (candidate.projected_lethal and
+                    (not best.projected_lethal or candidate.projected_lethal<best.projected_lethal))
+                    or (not candidate.projected_lethal and not best.projected_lethal and candidate.value>best.value) then
+                    best=candidate
+                end
+            end
+        end
+        -- A missing ordinary alternative cannot be silently scored as zero.
+        return not unknown and best or nil
+    end
+
     function mod._sms.decision_plan(actions, action_name, ctx, runtime_powered, budget45)
         if not ctx or not ctx.status or not ctx.status.unit or not HEALTH_ALIVE[ctx.status.unit]
             or not ctx.status.reachable then
@@ -86,7 +278,10 @@ return function(shared)
         local start_cpu=cpu45 and cpu45()
         ctx._planner_budget45=budget45
         local function finish45(value,reason)
-            if standalone then ctx._planner_budget45=nil end
+            if standalone then
+                ctx._planner_budget45=nil
+                if budget45.close()==false then value,reason=nil,'optional-context-retired21' end
+            end
             if start_cpu then
                 local elapsed=math.max(0,(cpu45()-start_cpu)*1000)
                 local perf=mod._smart_melee_total45 or {count=0,sum=0,max_ms=0,over3=0}
@@ -131,7 +326,7 @@ return function(shared)
         -- This is a RESOURCE rule, not an attack-choice whitelist.
         local charges = tonumber(ctx.special_charges)
         local required = math.max(1, tonumber(ctx.special_charge_required) or 1)
-        if charges ~= nil then
+        if charges ~= nil and not (wave and wave.class=="WeaponSpecialKillCountCharges") then
             local reserve = 0
             if mod._sms.is_mechanicus_power_sword_template(ctx) then
                 reserve=(mod._sms.economy19 or mod._sms.policy18).reserve(ctx)
@@ -164,7 +359,15 @@ return function(shared)
             features = mod._sms.action_features,
             immutable_features35 = true, -- action_features is a template/armor/power snapshot
             time = mod._sms.edge_time,
-            combo_time18 = ctx.speed_remaining18 and mod._sms.combo_edge_time18,
+            combo_time18 = (ctx.speed_remaining18 or ctx.contact_slot24 or ctx.ordered_native27) and mod._sms.combo_edge_time18,
+            route_input28=mod._sms.route_input28,
+            contact_slot_at24=mod._sms.contact_slot_at24,
+            contact_slot_power24=mod._sms.contact_slot_power24,
+            contact_slot_hit24=mod._sms.contact_slot_hit24,
+            fixed_tick25=mod._sms.fixed_tick25,
+            contact_window25=mod._sms.contact_window25,
+            sticky_settings25=mod._sms.sticky_settings22,
+            post_sticky_time22=mod._sms.post_sticky_edge_time22,
             safe = mod._sms.edge_safety,
             variants = mod._sms.decision_charge_variants,
             immutable_variants54 = true, -- pure edge/action/decision context; resource paths excluded in Engine
@@ -184,23 +387,21 @@ return function(shared)
             damage = function(action, powered, zone, target, opts)
                 return mod._sms.decision_native_damage(action, powered, zone, ctx, target, opts)
             end,
+            sticky_contact22 = mod._sms.sticky_contact22,
+            forced_primary_abort22 = mod._sms.forced_primary_abort22,
         }
         local timing146=mod._sms.action_timing
         if timing146 and timing146.native_condition146 then
             local pc146=_local_player_ctx_raw()
-            local ws146=_weapon_state and _weapon_state(pc146) or nil
+            local ws146=pc146 and _weapon_state and _weapon_state(pc146) or nil
             if ws146 and ws146.template and ws146.template.actions==actions then
                 local fixed_t=timing146.fixed_time(ws146,ctx.now)
                 -- Query native root action once per decision. Never score a
                 -- windup that ActionHandler would replace on start_attack.
                 if timing146.native_root_edges146 then
                     local original_edges146=api.edges
-                    api.edges=function(graph,node)
-                        if node==action_name then
-                            return timing146.native_root_edges146(graph,node,ws146,pc146,
-                                fixed_t,original_edges146)
-                        end
-                        return original_edges146(graph,node)
+                    api.root_edges=function(graph,node)
+                        return timing146.native_root_edges146(graph,node,ws146,pc146,fixed_t,original_edges146)
                     end
                 end
                 api.root_condition=function(edge,action)
@@ -216,6 +417,9 @@ return function(shared)
                             if admitted==false then return false end
                         end
                     end
+                    -- An intermediate windup may change the scalar condition of
+                    -- its eventual sweep; the ordered resolver handles it there.
+                    if ctx.ordered_native27 and edge.start_action then return true end
                     return timing146.native_condition146(ws146,pc146,action,fixed_t)
                 end
             end
@@ -343,6 +547,9 @@ return function(shared)
             api.outcome_adjust141=function(state,context,score)
                 return mod.smart_tactics141.melee_score(score,context,state)
             end
+        end
+        if ctx.contact_slot24 and ctx.committed_sweep23 and not budget45.stop() then
+            ctx.committed_forecast25=SmartMeleeDecisionEngine.committed_forecast25(actions,ctx,api)
         end
         local choose=SmartMeleeDecisionEngine.choose
         local combo27=mod._sms.power_sword_combo27
@@ -536,6 +743,14 @@ return function(shared)
         end
         if not action_name then return nil,'native-root-unavailable' end
         local runtime_special_active = ws.slot_component and ws.slot_component.special_active == true or false
+        local root42=ws.action_name==action_name and actions[action_name]
+        local committed42=root42 and (root42.activate_special_during_windup==true or root42.start_input=='start_attack_special')
+        local arc42=runtime_special_active and mod._sms.is_arc_maul_template({template_name=ws.template_name or ws.template.name})
+        -- Preserve the two existing mandatory native cleanup/continuation
+        -- lanes, never start new optional search on a denied scope.
+        if budget45.stop() and not committed42 and not arc42 then
+            return nil,budget45.reason42 or 'OPTIONAL_EVALUATION_DEFERRED'
+        end
         local ctx = mod._sms.context(status,now,defense)
         ctx.shivs_simulation146=ws.action_simulation_generation
         ctx._planner_budget45=budget45
@@ -585,12 +800,38 @@ return function(shared)
             ctx.persistent_mode_after_action18=mod._sms.persistent_mode_after_action18
         end
         local contact_class=ws.template.weapon_special_class
+        ctx.special_contact_class23=contact_class
+        -- Immutable scalar observation of the exact committed native sweep;
+        -- the slot's current special flag remains the next-sweep authority.
+        local timing23=mod._sms.action_timing
+        if ws.action_name==action_name and actions[action_name].kind=='sweep' and timing23 then
+            local owner23=_local_player_ctx_raw()
+            local stage,sticky,_,hits,captured,aborted,detail=timing23.sweep_state143(ws,owner23,status and status.unit)
+            if stage and type(captured)=='boolean' then
+                local age=timing23.fixed_since21(ws,ws.action_start_t,now,ws.clock_generation)
+                ctx.committed_sweep23={powered=captured,stage=stage,sticky=sticky==true,hits=hits,aborted=aborted,
+                    relative_start=age and -age,template=ctx.template_name,
+                    action=action_name,start=ws.action_start_t,clock=ws.clock_generation,
+                    simulation=ws.action_simulation_generation,context=ws.action_context_id146,slot=ws.slot}
+                local sample=ctx.committed_sweep23
+                local fixed=timing23.fixed_time(ws,now)
+                if detail and fixed then
+                    sample.charge=detail.charge;sample.target_index=detail.target_index
+                    sample.native_end=detail.ending and detail.ending-fixed
+                    sample.all_aborted=detail.all_aborted
+                    sample.sticky_match=detail.sticky_match==true
+                    sample.target_not_hit=detail.target_not_hit==true
+                    sample.sticky_zone=sample.sticky_match and detail.sticky_zone or nil
+                    sample.sticky_start=sample.sticky_match and detail.sticky_start and detail.sticky_start-fixed or nil
+                end
+            end
+        end
         local buffs
-        if mod._sms.economy19 or runtime_special_active and contact_class=="WeaponSpecialDeactivateAfterNumActivations" then
+        if mod._sms.economy19 or contact_class=="WeaponSpecialDeactivateAfterNumActivations" then
             local pc=_local_player_ctx_raw();local u=pc and pc.unit
             local be=u and ScriptUnit.has_extension(u,"buff_system")
             if mod._sms.economy19 then ctx.power_live_stacks19=mod._sms.economy19.live_stacks(be) end
-            if runtime_special_active and contact_class=="WeaponSpecialDeactivateAfterNumActivations" and be then
+            if contact_class=="WeaponSpecialDeactivateAfterNumActivations" and be then
                 buffs=be:stat_buffs()
             end
         end
@@ -658,8 +899,8 @@ return function(shared)
         -- generic L/H planner runs. Reuse the same three candidates below.
         if (ctx.template_name=='forcesword_2h_p1_m1'
                 or ctx.template_name=='forcesword_2h_p1_m2')
-            and tonumber(ctx.special_charges) and ctx.special_charges>=1
-            and ctx.special_ready~=false and not ctx.suppress_special
+            and ctx.powered_resource146 and ctx.powered_resource146.balance>=0
+            and ctx.special_ready==true and not ctx.suppress_special
             and not ctx.force_normal_attack and status and status.unit
             and status.reachable==true then
             ctx.targets=mod._sms.decision_targets(status,4)
@@ -672,15 +913,47 @@ return function(shared)
         ctx.fixed_step27=_fixed_step()
         ctx.root_real_elapsed27=mod._sms.power_charge26 and mod._sms.power_charge26.elapsed(ws,now)
             or ctx.root_elapsed/scale
+        ctx.root_exact_elapsed24=timing21 and timing21.native_elapsed21 and timing21.native_elapsed21(ws,now) or nil
         ctx.root_used_input27=ws.action_used_input146
+        local fixed25=timing21 and type(timing21.fixed_time)=='function' and timing21.fixed_time(ws,now)
+        local native_step25=Managers and Managers.state and Managers.state.game_session
+            and Managers.state.game_session.fixed_time_step
+        ctx.fixed_identity25=type(fixed25)=='number' and type(native_step25)=='number' and native_step25>0
+            and native_step25==ctx.fixed_step27 and ws.clock_generation~=nil
+            and ws.action_simulation_generation~=nil
+        if ctx.fixed_identity25 and ws.action_now_t~=fixed25 then ctx.fixed_identity25=false end
+        if ctx.fixed_identity25 and ctx.root_native_running18 and ws.action then
+            local ending=tonumber(ws.action.end_t)
+            if ending and ending<math.huge then ctx.root_native_end25=ending-fixed25 end
+        end
+        ctx.contact_slot24=mod._sms.capture_contact_slot24(ws,ctx,buffs)
+        ctx.ordered_native27=mod._sms.ordered_mark27(ctx.template_name)
+        ctx.force_sword_interval27=mod._sms.force_interval27(ctx.template_name)
+        if ctx.ordered_native27 and ctx.fixed_identity25 and timing21 and type(timing21.projected_branch_sample27)=='function' then
+            local last,slide=timing21.projected_branch_sample27(ws,_local_player_ctx_raw(),fixed25)
+            ctx.current_slide27=slide
+            if ctx.contact_slot24 then ctx.contact_slot24.last_sweep_start27=last end
+        end
+        if ctx.contact_slot24 and ctx.fixed_identity25 and ctx.root_native_running18 and timing21 and type(timing21.setup_sample25)=='function' then
+            local root25=actions[action_name]
+            local sample25=timing21.setup_sample25(ws,_local_player_ctx_raw())
+            if sample25 and ctx.root_exact_elapsed24 then
+                ctx.contact_slot24=mod._sms.contact_current_setup25(ctx.contact_slot24,root25,ctx,sample25)
+            end
+        end
 
         -- Rank setup and direct special against the exact planner's legal
         -- first action using the existing search's common utility and timing.
         -- The exact L/H plan remains intact when its first action wins.
-        local decided,reason = mod._sms.decision_plan(actions,action_name,ctx,scoring_special_active,budget45)
+        local decided,reason
+        if not budget45.stop() then
+            decided,reason=mod._sms.decision_plan(actions,action_name,ctx,scoring_special_active,budget45)
+        else
+            reason=budget45.reason42 or 'OPTIONAL_EVALUATION_DEFERRED'
+        end
         local function stopped()
             if budget45.native_exhausted then return nil,'native-budget-denied' end
-            return nil,'planner-budget-cooperative-stop'
+            return nil,budget45.reason42 or 'OPTIONAL_EVALUATION_DEFERRED'
         end
         local kind=root_settings and root_settings.kind
         local preferred,gain,aim,evidence
@@ -691,7 +964,7 @@ return function(shared)
             -- target. Its resource-preserving exit needs no optional search.
             if not budget45.stop() or active_arc then
                 preferred,gain,aim,evidence=mod._sms.preferred_special_edge(
-                    actions,action_name,scoring_special_active,ctx)
+                    actions,action_name,scoring_special_active,ctx,budget45.stop())
             end
         end
         if preferred and evidence and evidence.policy=='arc-manual-off' then
@@ -777,11 +1050,22 @@ return function(shared)
             local _
             _,speed_handler,speed_remaining=mod._sms.native_melee_timing18()
         end
-        local plan,reason=build_plan(ws,status,now,suppress_special,budget,defense,speed_handler,speed_remaining)
+        local ok,plan,reason=pcall(build_plan,ws,status,now,suppress_special,budget,defense,speed_handler,speed_remaining)
+        local deferred=not plan and (budget.reason42~=nil or budget.native_exhausted==true
+            or reason=='planner-budget-truncated-not-no-route' or reason=='native-budget-denied')
+        local valid,expired,close_reason=budget.close()
+        if not ok then error(plan,0) end
         if plan and plan.context then
             plan.context.timing_handler18=nil
             plan.context.expired_scales18=nil
             plan.context._planner_budget45=nil
+            plan.context.phase_root_scalar23=nil
+            plan.context.committed_forecast25=nil
+            plan.context.contact_slot24=nil
+        end
+        if valid==false then return nil,close_reason or 'CONTEXT_RETIRED',true end
+        if not plan and (deferred or expired) then
+            return nil,budget.reason42 or close_reason or reason or 'OPTIONAL_EVALUATION_DEFERRED',true
         end
         return plan,reason
     end

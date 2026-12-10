@@ -1,0 +1,554 @@
+[
+  {
+    "id": "OFFLINE36-GODROLL-chainsword_2h_p2_m1-preferred_exact_380",
+    "scope": "GODROLL",
+    "identity": "chainsword_2h_p2_m1",
+    "expected_contract": "preferred_exact_380",
+    "executable_acceptance": "NOT_ATTEMPTED"
+  },
+  {
+    "id": "OFFLINE36-GODROLL-chainsword_2h_p2_m1-nonpreferred_dump",
+    "scope": "GODROLL",
+    "identity": "chainsword_2h_p2_m1",
+    "expected_contract": "nonpreferred_dump",
+    "executable_acceptance": "NOT_ATTEMPTED"
+  },
+  {
+    "id": "OFFLINE36-GODROLL-chainsword_2h_p2_m1-incomplete_or_unknown_native_schema",
+    "scope": "GODROLL",
+    "identity": "chainsword_2h_p2_m1",
+    "expected_contract": "incomplete_or_unknown_native_schema",
+    "executable_acceptance": "NOT_ATTEMPTED"
+  },
+  {
+    "id": "OFFLINE36-GODROLL-chainsword_2h_p2_m1-preview_rounding_anomaly",
+    "scope": "GODROLL",
+    "identity": "chainsword_2h_p2_m1",
+    "expected_contract": "preview_rounding_anomaly",
+    "executable_acceptance": "NOT_ATTEMPTED"
+  },
+  {
+    "id": "OFFLINE36-GODROLL-chainsword_2h_p2_m1-user_override_precedence",
+    "scope": "GODROLL",
+    "identity": "chainsword_2h_p2_m1",
+    "expected_contract": "user_override_precedence",
+    "executable_acceptance": "NOT_ATTEMPTED"
+  },
+  {
+    "id": "OFFLINE36-GODROLL-chainsword_2h_p2_m1-protected_inventory_no_destructive_unknown",
+    "scope": "GODROLL",
+    "identity": "chainsword_2h_p2_m1",
+    "expected_contract": "protected_inventory_no_destructive_unknown",
+    "executable_acceptance": "NOT_ATTEMPTED"
+  },
+  {
+    "id": "OFFLINE36-GODROLL-combatsword_p4_m1-preferred_exact_380",
+    "scope": "GODROLL",
+    "identity": "combatsword_p4_m1",
+    "expected_contract": "preferred_exact_380",
+    "executable_acceptance": "NOT_ATTEMPTED"
+  },
+  {
+    "id": "OFFLINE36-GODROLL-combatsword_p4_m1-nonpreferred_dump",
+    "scope": "GODROLL",
+    "identity": "combatsword_p4_m1",
+    "expected_contract": "nonpreferred_dump",
+    "executable_acceptance": "NOT_ATTEMPTED"
+  },
+  {
+    "id": "OFFLINE36-GODROLL-combatsword_p4_m1-incomplete_or_unknown_native_schema",
+    "scope": "GODROLL",
+    "identity": "combatsword_p4_m1",
+    "expected_contract": "incomplete_or_unknown_native_schema",
+    "executable_acceptance": "NOT_ATTEMPTED"
+  },
+  {
+    "id": "OFFLINE36-GODROLL-combatsword_p4_m1-preview_rounding_anomaly",
+    "scope": "GODROLL",
+    "identity": "combatsword_p4_m1",
+    "expected_contract": "preview_rounding_anomaly",
+    "executable_acceptance": "NOT_ATTEMPTED"
+  },
+  {
+    "id": "OFFLINE36-GODROLL-combatsword_p4_m1-user_override_precedence",
+    "scope": "GODROLL",
+    "identity": "combatsword_p4_m1",
+    "expected_contract": "user_override_precedence",
+    "executable_acceptance": "NOT_ATTEMPTED"
+  },
+  {
+    "id": "OFFLINE36-GODROLL-combatsword_p4_m1-protected_inventory_no_destructive_unknown",
+    "scope": "GODROLL",
+    "identity": "combatsword_p4_m1",
+    "expected_contract": "protected_inventory_no_destructive_unknown",
+    "executable_acceptance": "NOT_ATTEMPTED"
+  },
+  {
+    "id": "OFFLINE36-GODROLL-combatsword_p4_m2-preferred_exact_380",
+    "scope": "GODROLL",
+    "identity": "combatsword_p4_m2",
+    "expected_contract": "preferred_exact_380",
+    "executable_acceptance": "NOT_ATTEMPTED"
+  },
+  {
+    "id": "OFFLINE36-GODROLL-combatsword_p4_m2-nonpreferred_dump",
+    "scope": "GODROLL",
+    "identity": "combatsword_p4_m2",
+    "expected_contract": "nonpreferred_dump",
+    "executable_acceptance": "NOT_ATTEMPTED"
+  },
+  {
+    "id": "OFFLINE36-GODROLL-combatsword_p4_m2-incomplete_or_unknown_native_schema",
+    "scope": "GODROLL",
+    "identity": "combatsword_p4_m2",
+    "expected_contract": "incomplete_or_unknown_native_schema",
+    "executable_acceptance": "NOT_ATTEMPTED"
+  },
+  {
+    "id": "OFFLINE36-GODROLL-combatsword_p4_m2-preview_rounding_anomaly",
+    "scope": "GODROLL",
+    "identity": "combatsword_p4_m2",
+    "expected_contract": "preview_rounding_anomaly",
+    "executable_acceptance": "NOT_ATTEMPTED"
+  },
+  {
+    "id": "OFFLINE36-GODROLL-combatsword_p4_m2-user_override_precedence",
+    "scope": "GODROLL",
+    "identity": "combatsword_p4_m2",
+    "expected_contract": "user_override_precedence",
+    "executable_acceptance": "NOT_ATTEMPTED"
+  },
+  {
+    "id": "OFFLINE36-GODROLL-combatsword_p4_m2-protected_inventory_no_destructive_unknown",
+    "scope": "GODROLL",
+    "identity": "combatsword_p4_m2",
+    "expected_contract": "protected_inventory_no_destructive_unknown",
+    "executable_acceptance": "NOT_ATTEMPTED"
+  },
+  {
+    "id": "OFFLINE36-GODROLL-crossbow_p1_m1-preferred_exact_380",
+    "scope": "GODROLL",
+    "identity": "crossbow_p1_m1",
+    "expected_contract": "preferred_exact_380",
+    "executable_acceptance": "NOT_ATTEMPTED"
+  },
+  {
+    "id": "OFFLINE36-GODROLL-crossbow_p1_m1-nonpreferred_dump",
+    "scope": "GODROLL",
+    "identity": "crossbow_p1_m1",
+    "expected_contract": "nonpreferred_dump",
+    "executable_acceptance": "NOT_ATTEMPTED"
+  },
+  {
+    "id": "OFFLINE36-GODROLL-crossbow_p1_m1-incomplete_or_unknown_native_schema",
+    "scope": "GODROLL",
+    "identity": "crossbow_p1_m1",
+    "expected_contract": "incomplete_or_unknown_native_schema",
+    "executable_acceptance": "NOT_ATTEMPTED"
+  },
+  {
+    "id": "OFFLINE36-GODROLL-crossbow_p1_m1-preview_rounding_anomaly",
+    "scope": "GODROLL",
+    "identity": "crossbow_p1_m1",
+    "expected_contract": "preview_rounding_anomaly",
+    "executable_acceptance": "NOT_ATTEMPTED"
+  },
+  {
+    "id": "OFFLINE36-GODROLL-crossbow_p1_m1-user_override_precedence",
+    "scope": "GODROLL",
+    "identity": "crossbow_p1_m1",
+    "expected_contract": "user_override_precedence",
+    "executable_acceptance": "NOT_ATTEMPTED"
+  },
+  {
+    "id": "OFFLINE36-GODROLL-crossbow_p1_m1-protected_inventory_no_destructive_unknown",
+    "scope": "GODROLL",
+    "identity": "crossbow_p1_m1",
+    "expected_contract": "protected_inventory_no_destructive_unknown",
+    "executable_acceptance": "NOT_ATTEMPTED"
+  },
+  {
+    "id": "OFFLINE36-GODROLL-flamer_pistol_p1_m1-preferred_exact_380",
+    "scope": "GODROLL",
+    "identity": "flamer_pistol_p1_m1",
+    "expected_contract": "preferred_exact_380",
+    "executable_acceptance": "NOT_ATTEMPTED"
+  },
+  {
+    "id": "OFFLINE36-GODROLL-flamer_pistol_p1_m1-nonpreferred_dump",
+    "scope": "GODROLL",
+    "identity": "flamer_pistol_p1_m1",
+    "expected_contract": "nonpreferred_dump",
+    "executable_acceptance": "NOT_ATTEMPTED"
+  },
+  {
+    "id": "OFFLINE36-GODROLL-flamer_pistol_p1_m1-incomplete_or_unknown_native_schema",
+    "scope": "GODROLL",
+    "identity": "flamer_pistol_p1_m1",
+    "expected_contract": "incomplete_or_unknown_native_schema",
+    "executable_acceptance": "NOT_ATTEMPTED"
+  },
+  {
+    "id": "OFFLINE36-GODROLL-flamer_pistol_p1_m1-preview_rounding_anomaly",
+    "scope": "GODROLL",
+    "identity": "flamer_pistol_p1_m1",
+    "expected_contract": "preview_rounding_anomaly",
+    "executable_acceptance": "NOT_ATTEMPTED"
+  },
+  {
+    "id": "OFFLINE36-GODROLL-flamer_pistol_p1_m1-user_override_precedence",
+    "scope": "GODROLL",
+    "identity": "flamer_pistol_p1_m1",
+    "expected_contract": "user_override_precedence",
+    "executable_acceptance": "NOT_ATTEMPTED"
+  },
+  {
+    "id": "OFFLINE36-GODROLL-flamer_pistol_p1_m1-protected_inventory_no_destructive_unknown",
+    "scope": "GODROLL",
+    "identity": "flamer_pistol_p1_m1",
+    "expected_contract": "protected_inventory_no_destructive_unknown",
+    "executable_acceptance": "NOT_ATTEMPTED"
+  },
+  {
+    "id": "OFFLINE36-GODROLL-meltagun_p1_m1-preferred_exact_380",
+    "scope": "GODROLL",
+    "identity": "meltagun_p1_m1",
+    "expected_contract": "preferred_exact_380",
+    "executable_acceptance": "NOT_ATTEMPTED"
+  },
+  {
+    "id": "OFFLINE36-GODROLL-meltagun_p1_m1-nonpreferred_dump",
+    "scope": "GODROLL",
+    "identity": "meltagun_p1_m1",
+    "expected_contract": "nonpreferred_dump",
+    "executable_acceptance": "NOT_ATTEMPTED"
+  },
+  {
+    "id": "OFFLINE36-GODROLL-meltagun_p1_m1-incomplete_or_unknown_native_schema",
+    "scope": "GODROLL",
+    "identity": "meltagun_p1_m1",
+    "expected_contract": "incomplete_or_unknown_native_schema",
+    "executable_acceptance": "NOT_ATTEMPTED"
+  },
+  {
+    "id": "OFFLINE36-GODROLL-meltagun_p1_m1-preview_rounding_anomaly",
+    "scope": "GODROLL",
+    "identity": "meltagun_p1_m1",
+    "expected_contract": "preview_rounding_anomaly",
+    "executable_acceptance": "NOT_ATTEMPTED"
+  },
+  {
+    "id": "OFFLINE36-GODROLL-meltagun_p1_m1-user_override_precedence",
+    "scope": "GODROLL",
+    "identity": "meltagun_p1_m1",
+    "expected_contract": "user_override_precedence",
+    "executable_acceptance": "NOT_ATTEMPTED"
+  },
+  {
+    "id": "OFFLINE36-GODROLL-meltagun_p1_m1-protected_inventory_no_destructive_unknown",
+    "scope": "GODROLL",
+    "identity": "meltagun_p1_m1",
+    "expected_contract": "protected_inventory_no_destructive_unknown",
+    "executable_acceptance": "NOT_ATTEMPTED"
+  },
+  {
+    "id": "OFFLINE36-GODROLL-maul_2h_p1_m1-preferred_exact_380",
+    "scope": "GODROLL",
+    "identity": "maul_2h_p1_m1",
+    "expected_contract": "preferred_exact_380",
+    "executable_acceptance": "NOT_ATTEMPTED"
+  },
+  {
+    "id": "OFFLINE36-GODROLL-maul_2h_p1_m1-nonpreferred_dump",
+    "scope": "GODROLL",
+    "identity": "maul_2h_p1_m1",
+    "expected_contract": "nonpreferred_dump",
+    "executable_acceptance": "NOT_ATTEMPTED"
+  },
+  {
+    "id": "OFFLINE36-GODROLL-maul_2h_p1_m1-incomplete_or_unknown_native_schema",
+    "scope": "GODROLL",
+    "identity": "maul_2h_p1_m1",
+    "expected_contract": "incomplete_or_unknown_native_schema",
+    "executable_acceptance": "NOT_ATTEMPTED"
+  },
+  {
+    "id": "OFFLINE36-GODROLL-maul_2h_p1_m1-preview_rounding_anomaly",
+    "scope": "GODROLL",
+    "identity": "maul_2h_p1_m1",
+    "expected_contract": "preview_rounding_anomaly",
+    "executable_acceptance": "NOT_ATTEMPTED"
+  },
+  {
+    "id": "OFFLINE36-GODROLL-maul_2h_p1_m1-user_override_precedence",
+    "scope": "GODROLL",
+    "identity": "maul_2h_p1_m1",
+    "expected_contract": "user_override_precedence",
+    "executable_acceptance": "NOT_ATTEMPTED"
+  },
+  {
+    "id": "OFFLINE36-GODROLL-maul_2h_p1_m1-protected_inventory_no_destructive_unknown",
+    "scope": "GODROLL",
+    "identity": "maul_2h_p1_m1",
+    "expected_contract": "protected_inventory_no_destructive_unknown",
+    "executable_acceptance": "NOT_ATTEMPTED"
+  },
+  {
+    "id": "OFFLINE36-GODROLL-combatsword_shield_p1_m1-preferred_exact_380",
+    "scope": "GODROLL",
+    "identity": "combatsword_shield_p1_m1",
+    "expected_contract": "preferred_exact_380",
+    "executable_acceptance": "NOT_ATTEMPTED"
+  },
+  {
+    "id": "OFFLINE36-GODROLL-combatsword_shield_p1_m1-nonpreferred_dump",
+    "scope": "GODROLL",
+    "identity": "combatsword_shield_p1_m1",
+    "expected_contract": "nonpreferred_dump",
+    "executable_acceptance": "NOT_ATTEMPTED"
+  },
+  {
+    "id": "OFFLINE36-GODROLL-combatsword_shield_p1_m1-incomplete_or_unknown_native_schema",
+    "scope": "GODROLL",
+    "identity": "combatsword_shield_p1_m1",
+    "expected_contract": "incomplete_or_unknown_native_schema",
+    "executable_acceptance": "NOT_ATTEMPTED"
+  },
+  {
+    "id": "OFFLINE36-GODROLL-combatsword_shield_p1_m1-preview_rounding_anomaly",
+    "scope": "GODROLL",
+    "identity": "combatsword_shield_p1_m1",
+    "expected_contract": "preview_rounding_anomaly",
+    "executable_acceptance": "NOT_ATTEMPTED"
+  },
+  {
+    "id": "OFFLINE36-GODROLL-combatsword_shield_p1_m1-user_override_precedence",
+    "scope": "GODROLL",
+    "identity": "combatsword_shield_p1_m1",
+    "expected_contract": "user_override_precedence",
+    "executable_acceptance": "NOT_ATTEMPTED"
+  },
+  {
+    "id": "OFFLINE36-GODROLL-combatsword_shield_p1_m1-protected_inventory_no_destructive_unknown",
+    "scope": "GODROLL",
+    "identity": "combatsword_shield_p1_m1",
+    "expected_contract": "protected_inventory_no_destructive_unknown",
+    "executable_acceptance": "NOT_ATTEMPTED"
+  },
+  {
+    "id": "OFFLINE36-GODROLL-combatsword_shield_p1_m2-preferred_exact_380",
+    "scope": "GODROLL",
+    "identity": "combatsword_shield_p1_m2",
+    "expected_contract": "preferred_exact_380",
+    "executable_acceptance": "NOT_ATTEMPTED"
+  },
+  {
+    "id": "OFFLINE36-GODROLL-combatsword_shield_p1_m2-nonpreferred_dump",
+    "scope": "GODROLL",
+    "identity": "combatsword_shield_p1_m2",
+    "expected_contract": "nonpreferred_dump",
+    "executable_acceptance": "NOT_ATTEMPTED"
+  },
+  {
+    "id": "OFFLINE36-GODROLL-combatsword_shield_p1_m2-incomplete_or_unknown_native_schema",
+    "scope": "GODROLL",
+    "identity": "combatsword_shield_p1_m2",
+    "expected_contract": "incomplete_or_unknown_native_schema",
+    "executable_acceptance": "NOT_ATTEMPTED"
+  },
+  {
+    "id": "OFFLINE36-GODROLL-combatsword_shield_p1_m2-preview_rounding_anomaly",
+    "scope": "GODROLL",
+    "identity": "combatsword_shield_p1_m2",
+    "expected_contract": "preview_rounding_anomaly",
+    "executable_acceptance": "NOT_ATTEMPTED"
+  },
+  {
+    "id": "OFFLINE36-GODROLL-combatsword_shield_p1_m2-user_override_precedence",
+    "scope": "GODROLL",
+    "identity": "combatsword_shield_p1_m2",
+    "expected_contract": "user_override_precedence",
+    "executable_acceptance": "NOT_ATTEMPTED"
+  },
+  {
+    "id": "OFFLINE36-GODROLL-combatsword_shield_p1_m2-protected_inventory_no_destructive_unknown",
+    "scope": "GODROLL",
+    "identity": "combatsword_shield_p1_m2",
+    "expected_contract": "protected_inventory_no_destructive_unknown",
+    "executable_acceptance": "NOT_ATTEMPTED"
+  },
+  {
+    "id": "OFFLINE36-GODROLL-meltagun_class_switch",
+    "scope": "GODROLL",
+    "expected_contract": "meltagun_class_switch",
+    "executable_acceptance": "NOT_ATTEMPTED"
+  },
+  {
+    "id": "OFFLINE36-GODROLL-unknown_archetype",
+    "scope": "GODROLL",
+    "expected_contract": "unknown_archetype",
+    "executable_acceptance": "NOT_ATTEMPTED"
+  },
+  {
+    "id": "OFFLINE36-GODROLL-native_60_80_dodge_tradeoff",
+    "scope": "GODROLL",
+    "expected_contract": "native_60_80_dodge_tradeoff",
+    "executable_acceptance": "NOT_ATTEMPTED"
+  },
+  {
+    "id": "OFFLINE36-GODROLL-projected_donor_retained",
+    "scope": "GODROLL",
+    "expected_contract": "projected_donor_retained",
+    "executable_acceptance": "NOT_ATTEMPTED"
+  },
+  {
+    "id": "OFFLINE36-GODROLL-saved_preset_favorite_preserved",
+    "scope": "GODROLL",
+    "expected_contract": "saved_preset_favorite_preserved",
+    "executable_acceptance": "NOT_ATTEMPTED"
+  },
+  {
+    "id": "OFFLINE36-GODROLL-H40_unknown_profile_no_mutation",
+    "scope": "GODROLL",
+    "expected_contract": "H40_unknown_profile_no_mutation",
+    "executable_acceptance": "NOT_ATTEMPTED"
+  },
+  {
+    "id": "OFFLINE36-INFERNO-single_target",
+    "scope": "INFERNO",
+    "expected_contract": "single_target",
+    "executable_acceptance": "NOT_ATTEMPTED"
+  },
+  {
+    "id": "OFFLINE36-INFERNO-group",
+    "scope": "INFERNO",
+    "expected_contract": "group",
+    "executable_acceptance": "NOT_ATTEMPTED"
+  },
+  {
+    "id": "OFFLINE36-INFERNO-mixed_stacks",
+    "scope": "INFERNO",
+    "expected_contract": "mixed_stacks",
+    "executable_acceptance": "NOT_ATTEMPTED"
+  },
+  {
+    "id": "OFFLINE36-INFERNO-unknown_stacks_or_cap",
+    "scope": "INFERNO",
+    "expected_contract": "unknown_stacks_or_cap",
+    "executable_acceptance": "NOT_ATTEMPTED"
+  },
+  {
+    "id": "OFFLINE36-INFERNO-refresh_exact_cap",
+    "scope": "INFERNO",
+    "expected_contract": "refresh_exact_cap",
+    "executable_acceptance": "NOT_ATTEMPTED"
+  },
+  {
+    "id": "OFFLINE36-INFERNO-multi_recipient_burst",
+    "scope": "INFERNO",
+    "expected_contract": "multi_recipient_burst",
+    "executable_acceptance": "NOT_ATTEMPTED"
+  },
+  {
+    "id": "OFFLINE36-INFERNO-charged_stream",
+    "scope": "INFERNO",
+    "expected_contract": "charged_stream",
+    "executable_acceptance": "NOT_ATTEMPTED"
+  },
+  {
+    "id": "OFFLINE36-INFERNO-high_peril",
+    "scope": "INFERNO",
+    "expected_contract": "high_peril",
+    "executable_acceptance": "NOT_ATTEMPTED"
+  },
+  {
+    "id": "OFFLINE36-INFERNO-native_delivery_not_effect",
+    "scope": "INFERNO",
+    "expected_contract": "native_delivery_not_effect",
+    "executable_acceptance": "NOT_ATTEMPTED"
+  },
+  {
+    "id": "OFFLINE36-INFERNO-manual_and_committed",
+    "scope": "INFERNO",
+    "expected_contract": "manual_and_committed",
+    "executable_acceptance": "NOT_ATTEMPTED"
+  },
+  {
+    "id": "OFFLINE36-INFERNO-geometry_invalid",
+    "scope": "INFERNO",
+    "expected_contract": "geometry_invalid",
+    "executable_acceptance": "NOT_ATTEMPTED"
+  },
+  {
+    "id": "OFFLINE36-INFERNO-higher_priority_safety",
+    "scope": "INFERNO",
+    "expected_contract": "higher_priority_safety",
+    "executable_acceptance": "NOT_ATTEMPTED"
+  },
+  {
+    "id": "OFFLINE36-INFERNO-stale_context_hint",
+    "scope": "INFERNO",
+    "expected_contract": "stale_context_hint",
+    "executable_acceptance": "NOT_ATTEMPTED"
+  },
+  {
+    "id": "OFFLINE36-INFERNO-equal_priority_aoe_conflict",
+    "scope": "INFERNO",
+    "expected_contract": "equal_priority_aoe_conflict",
+    "executable_acceptance": "NOT_ATTEMPTED"
+  },
+  {
+    "id": "OFFLINE36-DESCRIPTIONS-PL",
+    "scope": "DESCRIPTIONS",
+    "expected_contract": "PL",
+    "executable_acceptance": "NOT_ATTEMPTED"
+  },
+  {
+    "id": "OFFLINE36-DESCRIPTIONS-EN",
+    "scope": "DESCRIPTIONS",
+    "expected_contract": "EN",
+    "executable_acceptance": "NOT_ATTEMPTED"
+  },
+  {
+    "id": "OFFLINE36-DESCRIPTIONS-other_locale_native_fallback",
+    "scope": "DESCRIPTIONS",
+    "expected_contract": "other_locale_native_fallback",
+    "executable_acceptance": "NOT_ATTEMPTED"
+  },
+  {
+    "id": "OFFLINE36-DESCRIPTIONS-missing_context_field",
+    "scope": "DESCRIPTIONS",
+    "expected_contract": "missing_context_field",
+    "executable_acceptance": "NOT_ATTEMPTED"
+  },
+  {
+    "id": "OFFLINE36-DESCRIPTIONS-dynamic_f_g",
+    "scope": "DESCRIPTIONS",
+    "expected_contract": "dynamic_f_g",
+    "executable_acceptance": "NOT_ATTEMPTED"
+  },
+  {
+    "id": "OFFLINE36-DESCRIPTIONS-shared_faith",
+    "scope": "DESCRIPTIONS",
+    "expected_contract": "shared_faith",
+    "executable_acceptance": "NOT_ATTEMPTED"
+  },
+  {
+    "id": "OFFLINE36-DESCRIPTIONS-prayer_duration_cost",
+    "scope": "DESCRIPTIONS",
+    "expected_contract": "prayer_duration_cost",
+    "executable_acceptance": "NOT_ATTEMPTED"
+  },
+  {
+    "id": "OFFLINE36-DESCRIPTIONS-dummy_not_ability",
+    "scope": "DESCRIPTIONS",
+    "expected_contract": "dummy_not_ability",
+    "executable_acceptance": "NOT_ATTEMPTED"
+  },
+  {
+    "id": "OFFLINE36-DESCRIPTIONS-existing_loader_disable",
+    "scope": "DESCRIPTIONS",
+    "expected_contract": "existing_loader_disable",
+    "executable_acceptance": "NOT_ATTEMPTED"
+  }
+]

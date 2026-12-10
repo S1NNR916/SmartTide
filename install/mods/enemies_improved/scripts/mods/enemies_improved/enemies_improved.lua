@@ -1964,15 +1964,13 @@ end
 mod.do_tagged_scan = function()
 	table_clear(mod.tagged_units)
 
-	local smart_tag_system = Managers.state.extension:system("smart_tag_system")
-	if not smart_tag_system then
-		return
-	end
+	local compat = get_mod("DT13Compat")
+	if not compat or type(compat.smarttag_presence31) ~= "function" then return end
 
 	for unit in next, mod.enemy_cache do
 		if Unit_alive(unit) then
-			local tag_id = smart_tag_system:unit_tag_id(unit)
-			if tag_id then
+			local status = compat.smarttag_presence31(unit)
+			if status == "TAGGED" then
 				mod.tagged_units[unit] = true
 			end
 		end

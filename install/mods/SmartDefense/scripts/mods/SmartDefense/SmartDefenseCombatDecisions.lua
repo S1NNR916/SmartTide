@@ -857,7 +857,7 @@ parts[2] = function(shared)
     local dodge_reason_keys26={'clock','expired','stale','disabled','inactive',
         'pending_other','not_local','rager_cleared','proximity_horde','native_resource',
         'native_movement','native_cooldown','synthetic_cooldown','tti','position',
-        'path','manual_axes','axes_unknown','axes_invalid','other'}
+        'path','terrain_unsafe','terrain_unknown','native_inadmissible','budget_deferred','manual_axes','axes_unknown','axes_invalid','other'}
     local dodge_reason_allowed26={}
     for _,key in ipairs(dodge_reason_keys26)do dodge_reason_allowed26[key]=true end
     function mod._sd_dodge_no_request26(rec,bucket,decision,now,considered)
@@ -877,6 +877,14 @@ parts[2] = function(shared)
         mod._sd_summary_logged = true
         local st = mod._sd_stats or {}
         local inj = mod._sd_injection_counts or {}
+        local contact50={}
+        for k,v in pairs(st) do
+            if type(k)=="string" and k:sub(1,19)=="gauntlet_receipt50_" then
+                contact50[#contact50+1]=k:sub(20).."="..tostring(v)
+            end
+        end
+        table.sort(contact50)
+        if #contact50>0 then mod:info("SMARTCONTACT50 %s damage_outcome=UNKNOWN",table.concat(contact50," ")) end
         mod:info("SMARTMELEE49 [%s] aggressive=%s finish_sweep_frames=%d confirmed_stagger_clear_samples=%d early_release_decisions=%d guaranteed_stagger=NOT_ASSUMED native_guard_floor=preserved",
             tostring(reason or "mission-exit"), tostring(mod._smart_setting_get("smart_melee_aggressive_v49") ~= false),
             tonumber(st.melee49_finish_sweep) or 0, tonumber(st.melee49_confirmed_stagger_clear) or 0,
@@ -912,6 +920,21 @@ parts[2] = function(shared)
             tonumber(st.dodge_requests) or 0,
             tonumber(st.dodge_confirmed) or 0,
             tonumber(st.dodge_expired) or 0)
+        local dodge58,seen58={},{}
+        for key,value in pairs(st) do
+            if type(key)=='string' and key:sub(1,8)=='dodge58_' then
+                local name=key:sub(9)
+                dodge58[#dodge58+1]=name..'='..tostring(value);seen58[name]=true
+            end
+        end
+        for _,name in ipairs({'preflight','commit','getter','corridor_probe','cache_hit','player_floor_fallback',
+            'alternative_direction','fixed_delivered','getter_delivered','requests_with_input','input_emitted','native_confirmed',
+            'candidate_terrain_unsafe','candidate_terrain_unknown','terminal_manual_axes','terminal_native_inadmissible',
+            'terminal_expired','terminal_budget_deferred'}) do
+            if not seen58[name] then dodge58[#dodge58+1]=name..'=0' end
+        end
+        table.sort(dodge58)
+        mod:info('SMARTDODGE58 [%s] %s optional_budget_gate=none attribution=attempts-not-attacks',tostring(reason or 'mission-exit'),table.concat(dodge58,' '))
         local reasons26={}
         for _,key in ipairs(dodge_reason_keys26)do
             local n=tonumber(st['dodge_veto26_'..key]) or 0
@@ -1001,8 +1024,17 @@ parts[2] = function(shared)
             local latch_valid = latch_age and latch_age >= 0 and latch_age <= CFG.DISABLER_LATCH_TTL
             if latch_valid then mod._sd_bump("hard_latched_controls") else mod._sd_bump("hard_unlatched_controls") end
 
+            local function age58(record)
+                local clock=mod.smart_time
+                if not record or record.unit~=ctx.unit or type(record.at)~='number' or record.at~=record.at or record.at==math.huge or record.at==-math.huge
+                    or t<record.at or (clock and (record.generation~=clock:generation()
+                    or record.simulation~=clock:simulation_generation())) then return '-' end
+                return string.format('%.3f',t-record.at)
+            end
+            mod:info('SMARTDODGE58 CONTROL state=%s request_age=%s input_age=%s confirmed_age=%s (main clock; not causality)',
+                state_name,age58(mod._sd_dodge_last_requested58),age58(mod._sd_dodge_last_emitted58),age58(mod._sd_last_dodge18))
             mod:info(
-                "DISABLE/CONTROL STATE ENTERED: state=%s status_disabled=%s current=%s/%s TTI=%s target=%s spatial=%s | latched=%s/%s age=%s action=%s dist=%s TTI=%s target=%s spatial=%s timing=%s runtime=%s preempt=%s decision=%s | last_dodge_age=%.3f",
+                "DISABLE/CONTROL STATE ENTERED: state=%s status_disabled=%s current=%s/%s TTI=%s target=%s spatial=%s | latched=%s/%s age=%s action=%s dist=%s TTI=%s target=%s spatial=%s timing=%s runtime=%s preempt=%s decision=%s | last_dodge_request_age=%.3f",
                 state_name, tostring(disabled), tostring(rec and rec.name or "none"),
                 tostring(rec and rec.family or "none"), rec and rec.tti and string.format("%.3f", rec.tti) or "-",
                 tostring(rec and rec.target_me or false), tostring(rec and rec.spatial_confidence or "-"),
@@ -1572,7 +1604,8 @@ parts[4] = function(shared)
     local function finish_finite(v)
         return type(v)=="number" and v==v and v>-math.huge and v<math.huge
     end
-    function mod._melee49_finish(ctx,ws,rec,t)
+    function mod._melee49_finish(ctx,ws,rec,t,stop20)
+        if stop20 and stop20() then return false end
         mod._sd_bump("melee49_finish_calls")
         if ws and ws.ranged==true and ws.melee~=true then return finish_reject("no_melee") end
         if mod._physical_rmb_held==true then return finish_reject("manual_block") end
@@ -1624,6 +1657,7 @@ parts[4] = function(shared)
         local threats=mod.smart_api and mod.smart_api:threats()
         if type(threats)~="table" then return finish_reject("other_threat_unknown") end
         for _,threat in ipairs(threats) do
+            if stop20 and stop20() then return false end
             if type(threat)~="table" then return finish_reject("other_threat_unknown") end
             if threat~=rec and threat.target_me~=false and threat.committed==true and threat.intersects~=false
                 and threat.alive~=false and
@@ -1635,6 +1669,7 @@ parts[4] = function(shared)
         mod._sd_bump("melee49_finish_eligible") -- reached policy, not unique swings
         local ok,reason=mod._melee49_policy.finish_window_values(true,mod._physical_rmb_held,ws.melee,true,true,true,false,other,
             _blockability_proven(ctx,ws,rec)==true,finish,wait,lead,tti)
+        if stop20 and stop20() then return false end
         if ok then mod._sd_bump("melee49_finish_sweep");return true,reason end
         return finish_reject(reason or "policy_unknown")
     end
@@ -1817,6 +1852,125 @@ parts[4] = function(shared)
         }
     end
 
+    -- OFFLINE54 / R01-CONTACT ordinal 9. ActionHandler admission only
+    -- validates the selected native action, not the current raw-input parser
+    -- element. Read the actual fixed-frame parser hierarchy, queue and clock.
+    -- This is a read-only witness; the existing Core remains the only writer.
+    local function ranged_finite54(v)
+        return type(v)=="number" and v==v and v>-math.huge and v<math.huge
+    end
+    local function ranged_parser54(ctx,ws,key,fixed)
+        if not ctx or not ws or not ws.action or not ws.template or not key or not ranged_finite54(fixed) then return nil end
+        local ok,sample=pcall(function()
+            local ai=ScriptUnit.has_extension(ctx.unit,"action_input_system")
+            local parser=ai and ai._action_input_parsers and ai._action_input_parsers.weapon_action
+            local name=ws.template.name
+            if not parser or parser._unit~=ctx.unit or parser._action_component_name~="weapon_action"
+                or parser._action_component~=ws.action or parser._active_slot_name~=ws.slot
+                or ws.action.template_name~=name or ws.action.slot_name~=ws.slot
+                or ws.action.current_action_name~=ws.action_name or ws.action.start_t~=ws.action_start_t
+                or ws.action.action_context_id~=ws.action_context_id146 or ws.action.time_scale~=ws.time_scale
+                or not ranged_finite54(parser._last_fixed_frame) or not ranged_finite54(parser._fixed_time_step)
+                or parser._last_fixed_frame<1 or parser._fixed_time_step<=0 then return nil end
+            local dt=parser._fixed_time_step
+            if math.abs(parser._last_fixed_frame*dt-fixed)>0.00001 then return nil end
+            local ri=parser._ring_buffer_index
+            local positions=parser._hierarchy_position and parser._hierarchy_position[ri]
+            local hierarchy=parser._ACTION_INPUT_HIERARCHY and parser._ACTION_INPUT_HIERARCHY[name]
+            local sequences=parser._sequences and parser._sequences[ri]
+            local lookup=parser._ACTION_INPUT_NETWORK_LOOKUP and parser._ACTION_INPUT_NETWORK_LOOKUP[name]
+            local configs=parser._ACTION_INPUT_SEQUENCE_CONFIGS and parser._ACTION_INPUT_SEQUENCE_CONFIGS[name]
+            local config=configs and configs[key]
+            local declared=ws.template.action_inputs and ws.template.action_inputs[key]
+            local seq=declared and declared.input_sequence
+            if type(positions)~="table" or type(hierarchy)~="table" or type(sequences)~="table"
+                or type(lookup)~="table" or not config or config.action_input_name~=key or type(seq)~="table"
+                or type(config.elements)~="table" or #config.elements~=#seq
+                or not ranged_finite54(parser._MAX_HIERARCHY_DEPTH) or parser._MAX_HIERARCHY_DEPTH<1 then return nil end
+            for i=1,#seq do if config.elements[i]~=seq[i] then return nil end end
+            local last
+            for i=1,parser._MAX_HIERARCHY_DEPTH do
+                local step=positions[i]
+                if step==parser._NO_ACTION_INPUT then break end
+                local child
+                for _,entry in ipairs(hierarchy) do
+                    if entry.input==step then child=entry.transition;break end
+                end
+                if type(child)~="table" then return nil end
+                hierarchy=child;last=step
+            end
+            local index
+            for i,entry in ipairs(hierarchy) do if entry.input==key then index=i;break end end
+            local queued,raw=parser:peek_next_input()
+            local n=lookup[key]
+            if type(n)~="number" then return nil end
+            return {key=key,parser=parser,sequence=seq,queue=queued,queue_raw=raw,
+                queue_t=parser._input_queue_first_entry_became_first_entry_t,dt=dt,
+                last=last,index=index,hierarchy=hierarchy,configs=configs,lookup=lookup,sequences=sequences,
+                running=sequences[1][n],element=sequences[2][n],element_t=sequences[3][n]}
+        end)
+        return ok and sample or nil
+    end
+    local function ranged_root54(ctx,ws,key,fixed,raw,request,route)
+        local p=ranged_parser54(ctx,ws,key,fixed)
+        if not p then return nil end
+        if p.queue~=nil then
+            -- Never adopt an already-buffered physical/foreign start. Only an
+            -- exact root queued after our existing HOLD/PRESS can be pending.
+            if request and request.stage=="hold" and route and p.queue==key and p.queue_raw==raw
+                and p.last==key and ranged_finite54(p.queue_t) and p.queue_t>=request.hold_fixed_t then return p end
+            return nil
+        end
+        return p.index and p or nil
+    end
+    local function ranged_release_phase54(ctx,ws,route,request,fixed)
+        local p=ranged_parser54(ctx,ws,route.follow_input_key,fixed)
+        if not p or not p.index or p.last~=route.input_key or p.queue~=nil
+            or not ranged_finite54(request.hold_fixed_t) or not ranged_finite54(p.element_t) or p.element_t<request.hold_fixed_t-0.00001
+            or p.element_t>fixed+0.00001 then return nil end
+        local last=p.sequence[#p.sequence]
+        if not last or last.input~=route.follow_raw_input or last.value~=false
+            or last.time_window~=route.follow_time_window then return nil end
+        local hold=route.native_parser_duration_s
+        if hold~=nil then
+            local first=p.sequence[1]
+            if #p.sequence~=2 or not first or first.input~=route.follow_raw_input or first.value~=true
+                or first.duration~=hold or p.running~=true then return nil end
+            if p.element==1 then
+                -- The parser can advance only on a fixed tick. An elapsed
+                -- duration or a legal ActionHandler chain alone is not release.
+                return {waiting=true,wait=math.max(0,hold-(fixed-p.element_t))+p.dt,
+                    deadline=p.element_t+hold+(last.time_window or 0),dt=p.dt}
+            end
+            if p.element~=2 then return nil end
+        elseif #p.sequence~=1 or p.element~=1 then return nil end
+        -- A one-step false input may have stopped its running flag while held;
+        -- the native parser still evaluates it each tick. Its real element
+        -- start and finite window (not the synthetic HOLD time) decide legality.
+        local deadline=last.time_window and p.element_t+last.time_window or math.huge
+        local next_fixed=fixed+p.dt
+        if next_fixed>deadline+0.00001 then return nil end
+        -- The parser evaluates sibling keys in hierarchy order. A heavy false
+        -- release must not be consumed by an earlier still-eligible light key.
+        -- Inspect only siblings sharing the exact same raw false element.
+        local wait=0
+        for i=1,p.index-1 do
+            local sibling=p.hierarchy[i].input
+            local n=p.lookup[sibling]
+            local config=p.configs[sibling]
+            local elem=n and p.sequences[2][n]
+            local step=elem and config and config.elements and config.elements[elem]
+            if step and step.input==route.follow_raw_input and step.value==false then
+                local started=p.sequences[3][n]
+                if not ranged_finite54(started) or not ranged_finite54(step.time_window) then return nil end
+                local sibling_end=started+step.time_window
+                if next_fixed<=sibling_end+0.00001 then wait=math.max(wait,sibling_end-fixed+p.dt) end
+            end
+        end
+        if fixed+wait+p.dt>deadline+0.00001 then return nil end
+        return {waiting=wait>0,wait=wait,deadline=deadline,dt=p.dt}
+    end
+
     -- Ranged emergency push uses only a push action already exposed by the currently wielded
     -- ranged template. It never switches to melee. Skitarii/other non-Psyker classes prefer
     -- action_normal_push; Psyker may use action_psyker_push when that is the live chain.
@@ -1839,7 +1993,7 @@ parts[4] = function(shared)
         if type(fixed) ~= "number" or fixed ~= fixed or fixed < 0 or fixed == math.huge then return nil end
         local function admitted(name)
             local settings = actions[name]
-            if not settings or settings.kind ~= "push" then return nil end
+            if not settings or settings.kind ~= "push" or not ranged_root54(ctx,ws,key,fixed,"weapon_extra_pressed") then return nil end
             local ok, legal = pcall(timing.native_admission146, ws, ctx, key, name, fixed, "weapon_extra_pressed")
             if ok and legal == true then return settings, name, key end
         end
@@ -1902,18 +2056,38 @@ parts[4] = function(shared)
         if type(service) ~= "function" or not native or not native.native_admission146 then return nil end
         local fixed = native.fixed_time(ws)
         if type(fixed) ~= "number" or fixed ~= fixed or fixed < 0 or fixed == math.huge then return nil end
-        local ok, routes = pcall(service, ws.template)
-        if not ok or type(routes) ~= "table" then return nil end
+        -- A held route is described from its original root; the live
+        -- continuation below still has to match its owned windup/context.
+        local source_action=ws.action_name
+        if request and request.stage=="hold" then source_action=request.source_action end
+        if type(source_action)~="string" then return nil end
+        local ok, routes = pcall(service, ws.template, source_action)
+        if not ok or type(routes) ~= "table" or #routes>16 then return nil end
         local best
-        for i = 1, math.min(#routes, 16) do
+        for i = 1, #routes do
             local route = routes[i]
             local start = route and ws.template.actions[route.start_action]
             local contact = route and ws.template.actions[route.contact_action]
-            if start and contact and (contact.kind == "sweep" or contact.kind == "push")
+            if start and contact and route.start_settings==start and route.contact_settings==contact
+                and route.source_action56==source_action
+                and (contact.kind == "sweep" or contact.kind == "push"
+                    or route.offense_only49==true and contact.kind=="melee_explosive")
+                and (route.offense_only49~=true or request and request.scope49=="OFFENSIVE_CONTACT")
                 and (route.kind == "sweep" or route.kind == "windup" or route.kind == "push")
                 and (not request or not request.route or (request.route.start_action == route.start_action
                     and request.route.contact_action == route.contact_action
-                    and request.route.input_key == route.input_key)) then
+                    and request.route.input_key == route.input_key
+                    and request.route.raw_input == route.raw_input
+                    and request.route.follow_input_key == route.follow_input_key
+                    and request.route.follow_raw_input == route.follow_raw_input
+                    and request.route.start_settings == route.start_settings
+                    and request.route.contact_settings == route.contact_settings
+                    and request.route.follow_entry == route.follow_entry
+                    and request.route.source_action56==route.source_action56
+                    and request.route.source_settings56==route.source_settings56
+                    and request.route.source_link56==route.source_link56
+                    and request.route.source_entry56==route.source_entry56
+                    and request.route.source_branch56==route.source_branch56)) then
                 local scale = ranged_special_scale25(ctx, contact)
                 -- ActionPush.fixed_update explicitly defines damage_time or 0.
                 -- Sweep has no such default; its missing contact stays unknown.
@@ -1936,59 +2110,87 @@ parts[4] = function(shared)
                 if resource_ready and scale and type(first) == "number" and first == first and first >= 0 and first < math.huge then
                     local result = { settings = contact, action_name = route.contact_action, route = route,
                         input_key = route.input_key, raw_input = route.raw_input, raw_value = route.raw_value,
-                        block_duration = 0, damage_time = first / scale, start_wait = 0, fixed_t = fixed }
+                        block_duration = 0, damage_time = first / scale, start_wait = 0, fixed_t = fixed,
+                        recovery49=contact.total_time and contact.total_time/scale,
+                        native_profile56=contact.damage_profile, native_scale56=scale }
                     local allowed = false
                     if request and request.stage == "hold" and route.kind == "windup" then
-                        local start_t = ws.action_start_t
-                        local hold_age = request.hold_fixed_t and fixed - request.hold_fixed_t
-                        local window = route.follow_window_mode == "unbounded" and request.hold_budget or route.follow_time_window
-                        if type(start_t) == "number" and request.hold_fixed_t
-                            and fixed >= start_t and type(window) == "number" and window > 0
-                            and hold_age and hold_age >= 0 and hold_age <= window then
-                            if ws.action_name == route.start_action and start_t >= request.hold_fixed_t then
-                                result.native_started = true
-                                local ready, wait = native.native_chain_window146(ws, route.follow_entry,
-                                    route.follow_raw_input, fixed - start_t)
-                                if ready == true then
-                                    allowed = native.native_admission146(ws, ctx, route.follow_input_key,
-                                        route.contact_action, fixed, route.follow_raw_input) == true
-                                    result.input_key, result.raw_input, result.raw_value = route.follow_input_key,
-                                        route.follow_raw_input, route.follow_raw_value
-                                    result.release = true
-                                elseif ready == false and type(wait) == "number" and wait > 0
-                                    and hold_age + wait <= window then
-                                    -- This is the same owned native windup, not a new input admission.
-                                    result.start_wait, result.waiting = wait, true
-                                    allowed = true
+                        local start_t=ws.action_start_t
+                        local hold_age=ranged_finite54(request.hold_fixed_t) and fixed-request.hold_fixed_t
+                        local budget=request.hold_fixed_budget54
+                        result.raw_input=route.hold_raw49 or route.raw_input
+                        if hold_age and hold_age>=0 and ranged_finite54(budget) and hold_age<=budget then
+                            if ws.action_name==route.start_action and ranged_finite54(start_t) and start_t>=request.hold_fixed_t
+                                and ranged_finite54(ws.time_scale) and ws.time_scale>0
+                                and ws.action_used_input146==route.raw_input
+                                and ws.action_context_id146~=request.source_context
+                                and (not request.native_context25 or request.native_context25==ws.action_context_id146)
+                                and (not request.native_start_t25 or request.native_start_t25==start_t) then
+                                result.native_started=true
+                                local phase=ranged_release_phase54(ctx,ws,route,request,fixed)
+                                local ready,wait=native.native_chain_window146(ws,route.follow_entry,route.follow_raw_input,fixed-start_t)
+                                if phase and (ready==true or ready==false and ranged_finite54(wait) and wait>0) then
+                                    local pending=math.max(phase.wait or 0,ready==true and 0 or wait)
+                                    if phase.waiting or ready~=true then
+                                        result.start_wait=math.max(pending,phase.dt)
+                                        result.waiting=true
+                                        allowed=fixed+result.start_wait+phase.dt<=phase.deadline+0.00001
+                                            and hold_age+result.start_wait<=budget
+                                    elseif native.native_admission146(ws,ctx,route.follow_input_key,
+                                        route.contact_action,fixed,route.follow_raw_input)==true then
+                                        result.input_key,result.raw_input,result.raw_value=route.follow_input_key,
+                                            route.follow_raw_input,route.follow_raw_value
+                                        result.release=true;result.start_wait=phase.dt;allowed=true
+                                    else
+                                        -- Native may still reject a running-state condition at
+                                        -- an open chain time. Hold only inside the actual parser
+                                        -- window/finite lease; never substitute a different key.
+                                        result.start_wait=phase.dt;result.waiting=true
+                                        allowed=fixed+phase.dt*2<=phase.deadline+0.00001
+                                            and hold_age+phase.dt<=budget
+                                    end
                                 end
-                            elseif ws.action_name == request.source_action and ws.action_start_t == request.source_start_t then
-                                -- The sensor has not observed the first input yet. Re-read
-                                -- the same native root; repeated HOLD is not a new PRESS.
-                                allowed = native.native_admission146(ws, ctx, route.input_key,
-                                    route.start_action, fixed, route.raw_input) == true
-                                result.waiting = true
+                            elseif ws.action_name==request.source_action and ws.action_start_t==request.source_start_t
+                                and ws.action_context_id146==request.source_context then
+                                local p=ranged_root54(ctx,ws,route.input_key,fixed,route.raw_input,request,route)
+                                allowed=p~=nil and native.native_admission146(ws,ctx,route.input_key,
+                                    route.start_action,fixed,route.raw_input)==true
+                                result.waiting=true;result.start_wait=p and p.dt or 0
                             end
                         end
                     elseif route.kind == "windup" then
-                        local windup_scale = ranged_special_scale25(ctx, start)
-                        local chain = route.follow_entry and native.chain_time(route.follow_entry, route.follow_raw_input)
-                        local window = route.follow_time_window
-                        if windup_scale and type(chain) == "number" and chain >= 0
-                            and route.follow_window_mode == "unbounded" then
-                            window = chain / windup_scale + CFG.RANGED_PUSH_REQUEST_TTL
-                        end
-                        if windup_scale and type(chain) == "number" and chain >= 0
-                            and type(window) == "number" and window > 0 and chain / windup_scale < window
-                            and route.raw_input == "weapon_extra_hold" and route.raw_value == true
-                            and route.follow_raw_input == "weapon_extra_hold" and route.follow_raw_value == false then
-                            result.start_wait = chain / windup_scale
-                            result.hold_budget = math.min(window, result.start_wait + CFG.RANGED_PUSH_REQUEST_TTL)
-                            allowed = native.native_admission146(ws, ctx, route.input_key,
-                                route.start_action, fixed, route.raw_input) == true
+                        local p=ranged_root54(ctx,ws,route.input_key,fixed,route.raw_input)
+                        local windup_scale=ranged_special_scale25(ctx,start)
+                        local chain=route.follow_entry and native.chain_time(route.follow_entry,route.follow_raw_input)
+                        local window=route.follow_time_window
+                        local parser_hold=route.native_parser_duration_s
+                        if p and windup_scale and ranged_finite54(chain) and chain>=0 then
+                            if parser_hold~=nil and ranged_finite54(window) then window=window+parser_hold end
+                            if route.follow_window_mode=="unbounded" or window==math.huge then
+                                window=math.max(chain/windup_scale,parser_hold or 0)+CFG.RANGED_PUSH_REQUEST_TTL
+                            end
+                            local parser_ready=parser_hold~=nil and parser_hold+p.dt or 0
+                            -- Forecast includes discrete input delivery; actual
+                            -- release always uses observed native parser time.
+                            local ready=math.max(chain/windup_scale,parser_ready)
+                            if ranged_finite54(window) and window>0 and ready+p.dt<=window+0.00001
+                                and (route.raw_input=="weapon_extra_hold" or route.hold_raw49=="weapon_extra_hold"
+                                    and route.raw_input=="weapon_extra_pressed") and route.raw_value==true
+                                and route.follow_raw_input=="weapon_extra_hold" and route.follow_raw_value==false then
+                                result.start_wait=ready+p.dt*2
+                                result.hold_fixed_budget54=window+p.dt*2
+                                -- MAIN is a bounded liveness lease only. It never
+                                -- determines whether the native false input is due.
+                                result.hold_budget=result.hold_fixed_budget54+CFG.RANGED_PUSH_REQUEST_TTL
+                                allowed=native.native_admission146(ws,ctx,route.input_key,
+                                    route.start_action,fixed,route.raw_input)==true
+                            end
                         end
                     else
-                        allowed = native.native_admission146(ws, ctx, route.input_key,
-                            route.start_action, fixed, route.raw_input) == true
+                        local p=ranged_root54(ctx,ws,route.input_key,fixed,route.raw_input)
+                        allowed=p~=nil and native.native_admission146(ws,ctx,route.input_key,
+                            route.start_action,fixed,route.raw_input)==true
+                        if p then result.start_wait=p.dt end
                     end
                     if allowed and (not best or result.start_wait + result.damage_time < best.start_wait + best.damage_time)
                         and (not contact_possible or contact_possible(result)) then
@@ -2000,6 +2202,152 @@ parts[4] = function(shared)
         return best
     end
 
+    function mod._sd_ranged_start_current54(ctx,ws,request,timing)
+        local native=mod._sms and mod._sms.action_timing
+        if not native or not ctx or not ws or not request or not timing or request.stage=="hold"
+            or timing.release or timing.raw_value~=true or request.action~=timing.action_name
+            or ws.action_name~=request.source_action or ws.action_start_t~=request.source_start_t
+            or ws.action_context_id146~=request.source_context then return false end
+        local route=request.route
+        local name=route and route.start_action or timing.action_name
+        local key=route and route.input_key or timing.input_key
+        local raw=route and route.raw_input or timing.raw_input
+        if key~=timing.input_key or raw~=timing.raw_input then return false end
+        if route then
+            local current=ws.template.actions[ws.action_name]
+            if not timing.route or route.source_action56~=ws.action_name
+                or route.source_settings56~=current or route.start_settings~=ws.template.actions[name]
+                or route.contact_settings~=timing.settings
+                or route.source_link56~=(current and current.allowed_chain_actions and current.allowed_chain_actions[key])
+                or route.source_link56~=timing.route.source_link56
+                or route.source_entry56~=timing.route.source_entry56
+                or route.source_branch56~=timing.route.source_branch56 then return false end
+        end
+        local fixed=native.fixed_time(ws)
+        return fixed==timing.fixed_t and ranged_root54(ctx,ws,key,fixed,raw)~=nil
+            and native.native_admission146(ws,ctx,key,name,fixed,raw)==true
+    end
+
+    function mod._sd_ranged_release_current54(ctx,ws,request,timing)
+        local route=request and request.route
+        local native=mod._sms and mod._sms.action_timing
+        if not route or not timing or not timing.route or not timing.release or not native or request.stage~="hold"
+            or route.start_settings~=timing.route.start_settings or route.contact_settings~=timing.settings
+            or route.follow_input_key~=timing.input_key or route.follow_raw_input~=timing.raw_input
+            or timing.raw_value~=false or ws.action_name~=route.start_action
+            or not ranged_finite54(ws.time_scale) or ws.time_scale<=0 then return false end
+        local fixed=native.fixed_time(ws)
+        if fixed~=timing.fixed_t or not ranged_finite54(ws.action_start_t) or fixed<ws.action_start_t then return false end
+        local phase=ranged_release_phase54(ctx,ws,route,request,fixed)
+        return phase~=nil and not phase.waiting
+            and native.native_chain_window146(ws,route.follow_entry,route.follow_raw_input,fixed-ws.action_start_t)==true
+            and native.native_admission146(ws,ctx,route.follow_input_key,route.contact_action,fixed,route.follow_raw_input)==true
+    end
+
+    -- DEV27: independent offensive scope. No committed-attack record, fake
+    -- TTI or defensive interrupt credit. Compare a currently admitted ADS
+    -- projectile against the exact inherited Sweep, charging full recovery.
+    local Armor49=require("scripts/utilities/attack/armor")
+    local Ammo49=require("scripts/utilities/ammo")
+    local function positive49(v) return type(v)=="number" and v>0 and v<math.huge end
+    function mod._sd_contact_safe49(now)
+        if not mod._smart_feature_enabled("SmartMelee") or not mod._smart_feature_enabled("SmartDefense")
+            or not _opt("auto_ranged_push",true) or mod._auto_block_required or mod._auto_push_request
+            or mod._dodge_request or mod._parry_request or mod._pending_block_unit
+            or now<(mod._input_veto_until or 0) then return false end
+        for _,rec in ipairs(mod._threat_ranked or {}) do
+            if rec and rec.committed and (rec.intersects or rec.hard_disabler or rec.target_me) then return false end
+        end
+        return true
+    end
+    function mod._sd_contact_offer49(ctx,ws,now,request,timing)
+        if not ctx or not ws or ws.template_name~="ogryn_gauntlet_p1_m1" or ws.slot~="slot_secondary"
+            or ws.reload_protected19 or ws.reloading or not mod._sd_contact_safe49(now) then return nil end
+        local aim=get_mod("SmartAiming")
+        local api=mod.smart_api
+        if not aim or not api or not api.run_family_optional or not mod._sms or not mod._sms.reach20 then return nil end
+        return api:run_family_optional("Core.GauntletContact49",.0015,function(stop)
+            if stop() then return nil end
+            local hint=aim.smartdefense_enemy_hint(ctx,ws,nil,now)
+            if not hint or not hint.unit or not HEALTH_ALIVE[hint.unit] or hint.disabler
+                or request and request.contact_unit49~=hint.unit then return nil end
+            local native=mod._sms.action_timing
+            local shot=ws.template.actions.action_shoot_zoomed
+            local normal=request and request.stage=="hold" and request.normal49 or hint.contact_normal49
+            if not normal or normal.owner~=ctx.unit or normal.unit~=hint.unit or normal.template~=ws.template
+                or normal.action~=shot or not positive49(normal.damage) or not positive49(hint.target_health) then return nil end
+            if not request or request.stage~="hold" then
+                if normal.context~=ws.action_context_id146 or normal.start~=ws.action_start_t
+                    or type(normal.at)~="number" or now<normal.at or now-normal.at>CFG.MOVE_CAPTURE_TTL
+                    or native.native_admission146(ws,ctx,"zoom_shoot","action_shoot_zoomed",native.fixed_time(ws),"action_one_pressed")~=true then return nil end
+            end
+            local clip=ws.slot_component and Ammo49.current_ammo_in_clips(ws.slot_component)
+            if not positive49(clip) or not shot or not positive49(shot.ammunition_usage)
+                or clip<shot.ammunition_usage then return nil end
+            local probe=request or {scope49="OFFENSIVE_CONTACT"}
+            timing=timing or _ranged_special_timing25(ctx,ws,probe)
+            if not timing or not timing.route.offense_only49 or not positive49(timing.recovery49) or stop() then return nil end
+            local reach=mod._sms.reach20:action(timing.settings,ws.template)
+            local pos,fwd=_camera(ctx)
+            if not positive49(reach) or not pos or not fwd then return nil end
+            local status=aim.smartmelee_trigger_target23(ctx.unit,{unit=hint.unit},pos,fwd,reach,PI,now,false,timing.settings,ws.template)
+            if not status or status.geometry22~="A" or status.first_surface22~=true or not status.hit_zone or stop() then return nil end
+            local ud=ScriptUnit.has_extension(hint.unit,"unit_data_system")
+            local breed=ud and ud:breed()
+            local armor=breed and Armor49.armor_type(hint.unit,breed,status.hit_zone,"melee")
+            if not armor then return nil end
+            local dmgctx={status=status,hit_zone=status.hit_zone,armor_type=armor,_planner_budget45={stop=stop}}
+            local contact=mod._sms.estimate_action_damage(timing.settings,false,dmgctx,{gauntlet49=true})
+            local scale=ranged_special_scale25(ctx,shot)
+            if not positive49(contact) or not scale or not positive49(shot.total_time) or stop() then return nil end
+            local repeat_edge=shot.allowed_chain_actions and shot.allowed_chain_actions.zoom_shoot
+            local repeat_time=repeat_edge and repeat_edge.action_name=="action_shoot_zoomed"
+                and native.chain_time(repeat_edge,"action_one_pressed")
+            local zoom=ws.template.actions.action_zoom
+            local zoom_edge=timing.settings.allowed_chain_actions and timing.settings.allowed_chain_actions.zoom
+            local zoom_time=zoom_edge and zoom_edge.action_name=="action_zoom" and native.chain_time(zoom_edge,"action_two_hold")
+            local fire_edge=zoom and zoom.allowed_chain_actions and zoom.allowed_chain_actions.zoom_shoot
+            local fire_time=fire_edge and fire_edge.action_name=="action_shoot_zoomed" and native.chain_time(fire_edge,"action_one_pressed")
+            local zoom_scale=zoom and ranged_special_scale25(ctx,zoom)
+            local contact_scale=ranged_special_scale25(ctx,timing.settings)
+            local ammo_upper=timing.settings.ammunition_usage
+            if not positive49(repeat_time) or not positive49(shot.spawn_at_time)
+                or not positive49(ammo_upper) or not positive49(zoom_time)
+                or not positive49(fire_time) or not positive49(zoom_scale)
+                or not positive49(contact_scale) then return nil end
+            local interval=math.max(shot.total_time,repeat_time)/scale
+            local ordinary_hits=math.max(1,math.ceil(hint.target_health/normal.damage))
+            local contact_follow=math.max(0,math.ceil((hint.target_health-contact)/normal.damage))
+            -- Compare like-for-like completion and readiness, in the current
+            -- clip only. Reload/interrupt behavior is not guessed. Reserve the
+            -- full possible native effect debit even when abort is uncertain.
+            if ordinary_hits*shot.ammunition_usage>clip
+                or ammo_upper+contact_follow*shot.ammunition_usage>clip then return nil end
+            local contact_start=timing.start_wait or 0
+            local ordinary_ready=ordinary_hits*interval
+            local ordinary_hit=(ordinary_hits-1)*interval+shot.spawn_at_time/scale
+            local return_zoom=math.max(timing.recovery49,zoom_time/contact_scale)
+                +math.max(zoom.total_time or 0,fire_time)/zoom_scale
+            local contact_ready=contact_start+return_zoom+contact_follow*interval
+            local contact_hit=contact_start+timing.damage_time
+            if contact_follow>0 then
+                contact_hit=contact_start+return_zoom+(contact_follow-1)*interval+shot.spawn_at_time/scale
+            end
+            -- Unknown conditional effect stays unpriced. Both the same-target
+            -- completion and ordinary-ready window must favor the direct path.
+            local gain=math.min(ordinary_ready-contact_ready,ordinary_hit-contact_hit)
+            if not positive49(gain) then return nil end
+            local abort=mod._sms.sweep_abort23(timing.settings,false,hint.unit,breed,status.hit_zone,dmgctx)
+            if stop() then return nil end
+            return {unit=hint.unit,normal=normal,timing=timing,gain=gain,contact=contact,
+                ordinary=normal.damage,conditional_explosion=abort and clip>=ammo_upper and "CONDITIONAL_ABORT_WITH_AMMO" or "UNPRICED_UNKNOWN",
+                ammo_cost_upper=ammo_upper,ordinary_rounds52=ordinary_hits*shot.ammunition_usage,
+                contact_rounds_upper52=ammo_upper+contact_follow*shot.ammunition_usage,
+                ordinary_ready52=ordinary_ready,contact_ready52=contact_ready,
+                ordinary_hit52=ordinary_hit,contact_hit52=contact_hit}
+        end)
+    end
+
     function _ranged_push_timing(ctx, ws, request, contact_possible)
         if request and request.route then return _ranged_special_timing25(ctx, ws, request) end
         local settings, action_name, input_key = _ranged_push_action_settings(ctx, ws)
@@ -2008,7 +2356,12 @@ parts[4] = function(shared)
         local radius = tonumber(settings.push_radius) or tonumber(settings.range) or CFG.PUSH_DEFAULT_RADIUS
         local angle = tonumber(settings.outer_push_rad) or tonumber(settings.push_angle) or CFG.PUSH_DEFAULT_ANGLE
         if angle > TWO_PI then angle = math.rad(angle) end
+        local native=mod._sms and mod._sms.action_timing
+        local fixed=native and native.fixed_time(ws)
+        local parser=ranged_root54(ctx,ws,input_key,fixed,"weapon_extra_pressed")
+        if not parser or request and request.action~=action_name then return nil end
         local timing = {
+            fixed_t=fixed,start_wait=parser.dt,
             block_duration = (tonumber(settings.block_duration) or 0) / scale,
             damage_time = (settings.damage_time or 0) / scale,
             radius = radius,
@@ -2031,7 +2384,8 @@ parts[4] = function(shared)
         if not ctx or not ctx.unit or not timing or not unit or not HEALTH_ALIVE[unit] then return false end
         local ok, clear = pcall(function()
             local settings = timing.settings
-            if timing.route and settings and settings.kind == "sweep" then
+            if timing.route and settings and (settings.kind == "sweep" or timing.route.offense_only49==true
+                and settings.kind=="melee_explosive") then
                 local aim = get_mod("SmartAiming")
                 local geometry = aim and aim.smartmelee_trigger_target23
                 local reach_service = mod._sms and mod._sms.reach20
@@ -2224,16 +2578,16 @@ parts[6] = function(shared)
         local now, clock = mod._sd_dodge_now()
 
         local weapon_ext = ScriptUnit.has_extension(ctx.unit, "weapon_system")
-        local weapon_dodge_template
+        local weapon_dodge_template, template_known58
         if weapon_ext and weapon_ext.dodge_template then
             local ok, tpl = pcall(weapon_ext.dodge_template, weapon_ext)
-            if ok then weapon_dodge_template = tpl end
+            if ok then weapon_dodge_template,template_known58 = tpl,true end
         end
         local buff_ext = ScriptUnit.has_extension(ctx.unit, "buff_system")
-        local stat_buffs
+        local stat_buffs,buff_known58
         if buff_ext and buff_ext.stat_buffs then
             local ok, buffs = pcall(buff_ext.stat_buffs, buff_ext)
-            if ok then stat_buffs = buffs end
+            if ok and buffs then stat_buffs,buff_known58 = buffs,true end
         end
         stat_buffs = stat_buffs or {}
 
@@ -2247,11 +2601,14 @@ parts[6] = function(shared)
         local dr_limit = dr_start + (weapon_dodge_template and tonumber(weapon_dodge_template.diminishing_return_limit) or 1)
         if dr_limit <= 0 then dr_limit = 1 end
         local dr_distance_modifier = weapon_dodge_template and tonumber(weapon_dodge_template.diminishing_return_distance_modifier) or 1
-        local reset_ready = reset_t == nil or reset_t <= 0 or (now ~= nil and now > reset_t)
-        local dodge_cost=1
+        local reset_ready = now ~= nil and now > reset_t
+        local dodge_cost,free_known58=1,false
         if buff_ext and type(buff_ext.has_keyword)=='function' then
             local ok,free=pcall(buff_ext.has_keyword,buff_ext,'free_dodges')
-            if ok and free==true then dodge_cost=0 end
+            if ok and type(free)=='boolean' then
+                free_known58=true
+                if free then dodge_cost=0 end
+            end
         end
         local next_count = reset_ready and dodge_cost or consecutive + dodge_cost
         local max_cd = NetworkConstants and NetworkConstants.max_consecutive_dodges or 255
@@ -2267,6 +2624,8 @@ parts[6] = function(shared)
             and native_dodge_number23(ds.consecutive_dodges) and ds.consecutive_dodges>=0
             and native_dodge_number23(ds.consecutive_dodges_cooldown) and native_dodge_number23(ds.cooldown)
             and native_dodge_number23(next_factor)
+            and template_known58==true and buff_known58==true and free_known58==true
+            and (stat_buffs.extra_consecutive_dodges==nil or native_dodge_number23(stat_buffs.extra_consecutive_dodges))
 
         return {
             component = ds,
@@ -2287,6 +2646,7 @@ parts[6] = function(shared)
             dr_limit = dr_limit,
             next_count = next_count,
             next_factor = next_factor,
+            dodge_cost58 = dodge_cost,
             full_remaining = full_remaining,
         }
     end
@@ -2303,16 +2663,144 @@ parts[6] = function(shared)
         return degraded_next or last_full, ds
     end
 
-    function _nav_reachable(pos)
-        local ok, res = pcall(function()
-            local nmm = Managers.state and Managers.state.nav_mesh
-            if not nmm then return false end
-            local nav_world = nmm:nav_world()
-            if not nav_world then return false end
-            local tl = nmm.client_traverse_logic and nmm:client_traverse_logic() or nil
-            return NavQueries.position_on_mesh_with_outside_position(nav_world, tl, pos, 1, 2, 0.3) and true or false
+    -- OFFLINE58: the player mover, not the AI navigation mesh, determines
+    -- support. Every sample is at exact XY in a bounded local height band.
+    -- Nav projection is corroboration only; it cannot substitute for floor.
+    local function dodge_ground57(pw,pos,up,down,parent)
+        local hit,point,_,normal,actor=PhysicsWorld.raycast(pw,pos+Vector3(0,0,up),Vector3.down(),up+down,
+            'closest','collision_filter','filter_player_mover')
+        if hit==false then return nil,'terrain-unsafe-no-local-floor' end
+        if hit~=true or not point or not normal or not actor
+            or not native_dodge_number23(point.z) or not native_dodge_number23(normal.z) then
+            return nil,'terrain-unknown-floor-result'
+        end
+        if point.z<pos.z-down-.001 or point.z>pos.z+up+.001 or normal.z<.55 then
+            return nil,'terrain-unsafe-height-or-slope'
+        end
+        if Actor.is_static(actor) then
+            if parent and Actor.unit(actor)~=parent then return nil,'terrain-unknown-platform-transition' end
+            return point,nil,parent~=nil
+        end
+        -- Only a current native platform parent is qualified as non-static
+        -- support. Do not treat enemies, movable debris or a lift in motion as
+        -- stable ground; moving support is re-probed and never cached.
+        if parent and Actor.is_kinematic(actor) and Actor.unit(actor)==parent then
+            local platform=ScriptUnit.has_extension(parent,'moveable_platform_system')
+            local motion=platform and platform:movement_since_last_fixed_update()
+            if motion then
+                local len=Vector3.length(motion)
+                if native_dodge_number23(len) and len<=.025 then return point,nil,true end
+            end
+        end
+        return nil,'terrain-unknown-moving-support'
+    end
+
+    -- Native on_enter distance, not the animation-time approximation. Use
+    -- the current next diminishing-return factor and exact sticky semantics.
+    -- Allow for a reset or sticky expiry at the imminent native fixed step,
+    -- and for the final native velocity integration overshoot, not a blanket
+    -- full-quality envelope on every exhausted dodge.
+    function mod._sd_dodge_travel57(ctx,ds,phase)
+        local ok,travel,prediction,proof,reason=pcall(function()
+            local ude=ctx and _unit_data(ctx.unit)
+            local ground=ude and ude:read_component('inair_state')
+            local loc=ude and ude:read_component('locomotion')
+            local state=ude and ude:read_component('character_state')
+            local movement=ude and ude:read_component('movement_state')
+            local sweep=ude and ude:read_component('action_sweep')
+            local action=ude and ude:read_component('weapon_action')
+            local inv=ude and ude:read_component('inventory')
+            if not ground or not loc or not state or not movement or not sweep or not action or not inv then
+                return nil,nil,nil,'native-unknown-components'
+            end
+            if ground.on_ground~=true then return nil,nil,nil,'native-inadmissible-airborne' end
+            if movement.is_dodging or movement.method=='sliding' then
+                return nil,nil,nil,'native-inadmissible-movement'
+            end
+            local weapon=ScriptUnit.has_extension(ctx.unit,'weapon_system')
+            local buff=ScriptUnit.has_extension(ctx.unit,'buff_system')
+            local archetype=ude:archetype()
+            local base=archetype and archetype.dodge
+            if not weapon or type(weapon.dodge_template)~='function' or not buff or not base then
+                return nil,nil,nil,'native-unknown-template'
+            end
+            local tpl=weapon:dodge_template()
+            local stats=buff:stat_buffs()
+            local distance=tpl and tpl.base_distance or base.base_distance
+            local scale=tpl and tpl.distance_scale or 1
+            local speed=tpl and tpl.speed_modifier or 1
+            local db=stats and stats.dodge_distance_modifier
+            local sb=stats and stats.dodge_speed_multiplier
+            local step=Managers.state.game_session.fixed_time_step
+            local curve=tpl and tpl.dodge_speed_at_times or base.dodge_speed_at_times
+            ds=ds or _dodge_state(ctx)
+            local factor=ds and ds.next_factor
+            for _,v in ipairs({distance or false,scale or false,speed or false,db or false,sb or false,step or false,factor or false}) do
+                if not native_dodge_number23(v) or v<=0 then return nil,nil,nil,'native-unknown-distance' end
+            end
+            if not ds.native_ready23 or type(curve)~='table' or #curve==0 or ds.weapon_dodge_template~=tpl then
+                return nil,nil,nil,'native-unknown-resource'
+            end
+            if ds.cooldown_eta and ds.cooldown_eta>((phase=='commit' or phase=='getter') and 0 or math.min(step,.02)) then return nil,nil,nil,'native-inadmissible-cooldown' end
+            local sticky,sticky_upper,sticky_t=1,1,0
+            if sweep.is_sticky==true then
+                local native_template=require('scripts/utilities/weapon/weapon_template').current_weapon_template(action)
+                local _,settings=mod._sms_Action.current_action(action,native_template)
+                local hit=settings and (action.special_active_at_start and settings.hit_stickyness_settings_special_active
+                    or settings.hit_stickyness_settings)
+                if not hit or not hit.damage then return nil,nil,nil,'native-unknown-sticky' end
+                if hit.disallow_dodging then return nil,nil,nil,'native-inadmissible-sticky' end
+                sticky=hit.dodge_factor or (hit.damage.dodge_damage_profile and .75 or 1)
+                if not native_dodge_number23(sticky) or sticky<=0 then return nil,nil,nil,'native-unknown-sticky-distance' end
+                sticky_t=sweep.sweep_aborted_t
+                local duration=hit.duration
+                -- Native exits on target death, stealth, or timeout. Use the
+                -- minimum dead-target deadline as the earliest stable bound.
+                local earliest=native_dodge_number23(duration) and duration*(hit.min_sticky_time or .5)
+                local alive=sweep.sweep_aborted_unit and ALIVE[sweep.sweep_aborted_unit]
+                local invisible=buff:has_keyword('invisible')
+                local stable=native_dodge_number23(sticky_t) and earliest and alive==true and invisible==false
+                    and ds.native_now+step*2<sticky_t+earliest
+                sticky_upper=stable and sticky or math.max(1,sticky)
+            elseif sweep.is_sticky~=false then return nil,nil,nil,'native-unknown-sticky' end
+            local upper=factor
+            if factor<1 and ds.reset_t<=ds.native_now+step*2 then
+                upper=1 -- possible native resource reset before input consumption
+            end
+            local maximum=0
+            for i=1,#curve do
+                local v=curve[i].speed
+                if not native_dodge_number23(v) or v<0 then return nil,nil,nil,'native-unknown-speed-curve' end
+                -- Native scales only the >4 speed curve values with the
+                -- unbuffed distance scale; final tail can also be unscaled.
+                maximum=math.max(maximum,v,v>4 and v*scale*upper or v)
+            end
+            local nominal=distance*scale*db*factor*sticky
+            local bound=distance*scale*db*upper*sticky_upper
+                +maximum*speed*upper*sb*(db/scale)*step+.12
+            local p=loc.position
+            if not p or not native_dodge_number23(p.x) or not native_dodge_number23(p.y)
+                or not native_dodge_number23(p.z) or not native_dodge_number23(bound)
+                or bound<nominal or bound>18 then return nil,nil,nil,'native-unknown-envelope' end
+            local clock=mod.smart_time
+            local main=clock and clock:now('main')
+            -- Only scalars and stable identity handles are retained. The
+            -- current position and camera direction are re-read for commit.
+            local witness={unit=ctx.unit,weapon=weapon,template=tpl,slot=inv.wielded_slot,
+                action=action.current_action_name,action_template=action.template_name,
+                action_start=action.start_t,action_context=action.action_context_id,
+                state=state.state_name,entered=state.entered_t,method=movement.method,
+                parent=loc.parent_unit,x=p.x,y=p.y,z=p.z,fixed=ds.native_now,main=main,
+                generation=clock and clock:generation(),simulation=clock and clock:simulation_generation(),
+                epoch=mod._intent_epoch or 0,sample=mod._sd_dodge_sample58,
+                count=ds.consecutive,reset=ds.reset_t,cooldown=ds.cooldown_t,cost=ds.dodge_cost58,
+                base_distance=distance,scale=scale,speed=speed,db=db,sb=sb,step=step,
+                factor=factor,upper=upper,sticky=sticky,sticky_upper=sticky_upper,sticky_t=sticky_t,
+                bound=bound,nominal=nominal}
+            return bound,nominal,witness
         end)
-        return ok and res == true
+        if ok then return travel,prediction,proof,reason end
+        return nil,nil,nil,'native-unknown-read-error'
     end
 
     function _geometry_clear(from, to)
@@ -2335,11 +2823,20 @@ parts[6] = function(shared)
     end
 
     function _camera_basis(ctx)
-        local _, f, rot = _camera(ctx)
-        if not f or not rot then return nil end
-        local r = Quaternion.right(rot)
-        f, r = _safe_normalize(_horizontal(f)), _safe_normalize(_horizontal(r))
-        return f, r
+        local ok,f,r=pcall(function()
+            local ude=ctx and _unit_data(ctx.unit)
+            local fp=ude and ude:read_component('first_person')
+            local rot=fp and fp.rotation
+            if not rot then return nil end
+            local forward=_horizontal(Quaternion.forward(rot))
+            local len=Vector3.length(forward)
+            if not native_dodge_number23(len) or len<.0001 then return nil end
+            forward=forward/len
+            -- Native Dodge rotates relative axes by the flat first-person
+            -- forward; use the corresponding horizontal right, not view roll.
+            return forward,Vector3(forward.y,-forward.x,0)
+        end)
+        if ok then return f,r end
     end
 
     -- InputService movement is an engine Vector3 userdata. It is valid only for the
@@ -2379,16 +2876,210 @@ parts[6] = function(shared)
         return _safe_normalize(r * x + f * y)
     end
 
-    function _path_clear(ppos, dir, distance)
-        if not ppos or not dir or not distance or distance<=0 then return false end
-        -- A reachable endpoint alone can miss a narrow gap/drop between here and there.
-        -- Require each travel sample to lie on the native traversable mesh.
-        local steps=math.max(2,math.ceil(distance / 0.70))
-        for i=1,steps do
-            if not _nav_reachable(ppos+dir*(distance*i/steps)) then return false end
+    local function dodge_world58()
+        local wm=Managers.world
+        local world=wm and wm:has_world('level_world') and wm:world('level_world')
+        local pw=world and World.physics_world(world)
+        return world,pw
+    end
+
+    local function mover_segment58(pw,a,b)
+        local delta=b-a
+        local len=Vector3.length(delta)
+        if not native_dodge_number23(len) then return nil end
+        if len<.01 then return true end
+        local hit=PhysicsWorld.raycast(pw,a+Vector3(0,0,.50),delta/len,len,
+            'closest','collision_filter','filter_player_mover')
+        if hit==true then return false end
+        if hit==false then return true end
+        return nil
+    end
+
+    local function corridor58(pw,ppos,dir,distance,nominal,parent,landing_margin)
+        if not pw then return false,'terrain-unknown-physics' end
+        if not ppos or not dir or not native_dodge_number23(distance) or distance<=0 or distance>18 then
+            return false,'terrain-unknown-distance'
         end
-        local dest=ppos+dir*distance
-        return _geometry_clear(ppos,dest)
+        -- Local, progressive floor heights allow stairs and ramps without
+        -- snapping a ledge sample to a distant/lower navigation triangle.
+        local first,why,moving=dodge_ground57(pw,ppos,.30,.32,parent)
+        if not first then return false,why end
+        local points={first}
+        local previous=first
+        local steps=math.max(2,math.ceil(distance/.35))
+        for i=1,steps do
+            local xy=ppos+dir*(distance*i/steps)
+            local ground,err,dynamic=dodge_ground57(pw,Vector3(xy.x,xy.y,previous.z),.45,.38,parent)
+            if not ground then return false,err end
+            moving=moving or dynamic
+            points[#points+1]=ground
+            previous=ground
+        end
+        -- Keep lateral support at both the predicted stop and the bounded
+        -- final position. A short dodge need not reserve a full-quality path.
+        local side=Vector3(dir.y,-dir.x,0)*landing_margin
+        local stops={previous}
+        if nominal and distance-nominal>.22 then
+            local i=math.max(1,math.min(steps+1,math.floor(nominal/distance*steps+.5)+1))
+            local base=points[i]
+            local xy=ppos+dir*nominal
+            local point,err,dynamic=dodge_ground57(pw,Vector3(xy.x,xy.y,base.z),.45,.38,parent)
+            if not point then return false,err end
+            moving=moving or dynamic;stops[#stops+1]=point
+        end
+        for _,stop in ipairs(stops) do
+            for _,offset in ipairs({side,-side}) do
+                local edge,err,dynamic=dodge_ground57(pw,stop+offset,.36,.34,parent)
+                if not edge then return false,err end
+                moving=moving or dynamic
+            end
+        end
+        -- A single clear body-height ray is enough on level/linear ground.
+        -- For a stair or broken slope use each actual local floor segment;
+        -- do not mistake a ramp crest for a solid wall or skip a real wall.
+        local linear=true
+        for i=2,#points-1 do
+            local expected=first.z+(previous.z-first.z)*(i-1)/steps
+            if math.abs(points[i].z-expected)>.14 then linear=false;break end
+        end
+        local clear=linear and mover_segment58(pw,first,previous)
+        if not clear then
+            for i=2,#points do
+                local segment=mover_segment58(pw,points[i-1],points[i])
+                if segment~=true then return false,segment==false and 'terrain-unsafe-obstacle' or 'terrain-unknown-obstacle' end
+            end
+        end
+        -- Optional navigation witness, once per corridor, not at every floor
+        -- sample. Missing/AI-disconnected mesh does not veto supported player
+        -- surfaces. It never makes a missing physical sample safe.
+        local nav_ok,on_nav=pcall(function()
+            local nmm=Managers.state and Managers.state.nav_mesh
+            local nav=nmm and nmm:nav_world()
+            if not nav then return false end
+            local tl=nmm.client_traverse_logic and nmm:client_traverse_logic()
+            local a=NavQueries.position_on_mesh(nav,first,.18,.18,tl)
+            local b=NavQueries.position_on_mesh(nav,previous,.18,.18,tl)
+            return a and b and NavQueries.ray_can_go_projected(nav,a,b,tl)==true
+        end)
+        return true,nav_ok and on_nav and 'terrain-supported-nav' or 'terrain-supported-player-mover',not moving
+    end
+
+    -- Slide and the generic outward-walk caller retain their own distance
+    -- contract. Do not require a ready dodge, dodge buffs or dodge cache.
+    function _path_clear(ppos,dir,distance)
+        local ok,clear,why=pcall(function()
+            local _,pw=dodge_world58()
+            return corridor58(pw,ppos,dir,distance,nil,nil,.22)
+        end)
+        if not ok then return false,'terrain-unknown-query-error' end
+        return clear==true,why
+    end
+
+    local function same_dodge_witness58(a,b)
+        if not a or not b then return false end
+        for k,v in pairs(a) do if b[k]~=v then return false end end
+        for k,v in pairs(b) do if a[k]~=v then return false end end
+        return true
+    end
+
+    -- A bounded cache for exactly the same main/fixed input sample, equipment,
+    -- native state and horizontal path. Re-probe when entering a different
+    -- input sample (including commit after main-thread planning); no cache for
+    -- moving support. Cache the expensive corridor only, not input admission.
+    function mod._sd_dodge_path58(ctx,dir,travel,prediction,proof,phase)
+        local ok,clear,why=pcall(function()
+            if not ctx or not proof or proof.unit~=ctx.unit or not dir
+                or not native_dodge_number23(dir.x) or not native_dodge_number23(dir.y) then
+                return false,'terrain-unknown-context'
+            end
+            local world,pw=dodge_world58()
+            if not world or not pw then return false,'terrain-unknown-physics' end
+            local f,r=_camera_basis(ctx)
+            if not f or not r then return false,'terrain-unknown-view' end
+            local witness={}
+            for k,v in pairs(proof) do witness[k]=v end
+            witness.world,witness.physics,witness.fx,witness.fy=world,pw,f.x,f.y
+            local cache=mod._sd_dodge_geometry58
+            local reusable=proof.parent==nil and proof.sample~=nil and native_dodge_number23(proof.main)
+                and native_dodge_number23(proof.fixed) and proof.generation~=nil and proof.simulation~=nil
+            if not reusable or not cache or not same_dodge_witness58(cache.witness,witness) then
+                cache={witness=witness,entries={}}
+                mod._sd_dodge_geometry58=reusable and cache or nil
+            end
+            for _,entry in ipairs(cache.entries) do
+                if entry.x==dir.x and entry.y==dir.y and entry.distance==travel and entry.nominal==prediction then
+                    mod._sd_bump('dodge58_cache_hit')
+                    return entry.safe,entry.reason
+                end
+            end
+            mod._sd_bump('dodge58_corridor_probe')
+            local safe,reason,static=corridor58(pw,Vector3(proof.x,proof.y,proof.z),dir,travel,prediction,proof.parent,.22)
+            if safe and reason=='terrain-supported-player-mover' then mod._sd_bump('dodge58_player_floor_fallback') end
+            if not safe then mod._sd_bump('dodge58_candidate_'..mod._sd_dodge_reason58(reason)) end
+            if safe and static and reusable and #cache.entries<4 then
+                cache.entries[#cache.entries+1]={x=dir.x,y=dir.y,distance=travel,nominal=prediction,safe=true,reason=reason}
+            end
+            return safe,reason
+        end)
+        if not ok then return false,'terrain-unknown-query-error' end
+        return clear==true,why
+    end
+
+    function mod._sd_dodge_reason58(reason)
+        local label=tostring(reason or '')
+        if label:find('terrain-unsafe',1,true)==1 then return 'terrain_unsafe' end
+        if label:find('terrain-unknown',1,true)==1 then return 'terrain_unknown' end
+        if label=='native-inadmissible-cooldown' then return 'native_cooldown' end
+        if label:find('native-inadmissible',1,true)==1 then return 'native_inadmissible' end
+        if label:find('native-unknown',1,true)==1 then return 'native_resource' end
+        if label:find('manual',1,true) or label:find('opposed',1,true) then return 'manual_axes' end
+        if label:find('deadline',1,true) then return 'expired' end
+        if label:find('budget',1,true) then return 'budget_deferred' end
+        return 'axes_unknown'
+    end
+
+    -- Revalidate native state and the actual (possibly quantized) axes at
+    -- input delivery. No native writes or native admission bypass.
+    function mod._sd_dodge_commit_geometry57(ctx,physical,planned,phase)
+        phase=phase or 'preflight'
+        mod._sd_bump('dodge58_'..phase)
+        local ok,safe,why=pcall(function()
+            local adapter=mod._sd_dodge_axes138
+            if not ctx or not adapter then return false,'native-unknown-context' end
+            local allowed,why,x,y=adapter.preflight(physical,planned)
+            if not allowed then return false,why end
+            if planned then x,y=planned.x,planned.y end
+            if not native_dodge_number23(x) or not native_dodge_number23(y) then return false,'axes-unavailable' end
+            local f,r=_camera_basis(ctx)
+            local travel,prediction,proof,reason=mod._sd_dodge_travel57(ctx,nil,phase)
+            if not travel then return false,reason end
+            if not f or not r then return false,'terrain-unknown-view' end
+            local dir=_safe_normalize(r*x+f*y)
+            if not dir then return false,'axes-direction-unavailable' end
+            return mod._sd_dodge_path58(ctx,dir,travel,prediction,proof,phase)
+        end)
+        if not ok then safe,why=false,'terrain-unknown-commit-error' end
+        if not safe then mod._sd_bump('dodge58_veto_'..mod._sd_dodge_reason58(why)) end
+        return safe==true,why
+    end
+
+    function mod._sd_dodge_terrain_veto57(now,reason)
+        mod._sd_settle_dodge_cooldown141(now,false)
+        mod._dodge_request,mod._dodge_request_hard=false,false
+        mod._dodge_move_override,mod._dodge_force_move=nil,false
+        mod._dodge_move_until,mod._dodge_get_injected_until=0,-100
+        mod._dodge_manual_axes14615=nil
+        mod._dodge_impact_deadline14615=nil
+        mod._sd_dodge_geometry58=nil
+        mod._dodge_get_ticket58=nil
+        local bucket=mod._sd_dodge_reason58(reason)
+        if bucket=='terrain_unsafe' or bucket=='terrain_unknown' then mod._sd_bump('dodge_terrain_veto57') end
+        mod._sd_bump('elite140_dodge_commit_veto')
+        mod._sd_bump('dodge58_terminal_'..bucket)
+        if now-(mod._dodge_terrain_log57 or -100)>=2 then
+            mod._dodge_terrain_log57=now
+            mod:info('SMARTDEFENSE DODGE58 auto input withheld: %s',tostring(reason))
+        end
     end
 
     function _dodge_destination_risk97(ctx,dest,rec)
@@ -2423,10 +3114,15 @@ parts[6] = function(shared)
 
     function _choose_dodge_direction(ctx, rec, allow_backward)
         local ppos, epos = _unit_position(ctx.unit), rec and _unit_position(rec.unit)
-        if not ppos or not epos then return nil end
+        if not ppos or not epos then return nil,'terrain-unknown-position' end
         local incoming = _safe_normalize(_horizontal(ppos - epos))
         local f, r = _camera_basis(ctx)
-        if not incoming or not f or not r then return nil end
+        if not incoming or not f or not r then return nil,'terrain-unknown-view' end
+        local travel,prediction,proof,reason=mod._sd_dodge_travel57(ctx)
+        if not travel then return nil,reason end
+        ppos=Vector3(proof.x,proof.y,proof.z)
+        incoming=_safe_normalize(_horizontal(ppos-epos))
+        if not incoming then return nil,'terrain-unknown-incoming' end
         -- V4.3.34: never turn a normal forward push into an automatic back-dodge.
         -- Only hard disablers (Hound/Trapper/Mutant) may override W with BACK because
         -- escaping the disable owns movement. Ordinary melee/ranged threats may synthesize
@@ -2442,16 +3138,27 @@ parts[6] = function(shared)
         -- Repeated dodges are valuable only if the predicted endpoint moves outward.
         local pox_blast = rec.family=="burster"
         local radial = nova or shield_blast or pox_blast
-        if allow_backward or radial then
+        local physical=(_now()-(mod._move_input_t or -100)<=CFG.MOVE_CAPTURE_TTL) and mod._move_input or nil
+        local adapter=mod._sd_dodge_axes138
+        if not physical or not adapter then return nil,'physical-axes-unknown' end
+        if physical.held14609 then
+            -- Never probe a set of synthetic directions that cannot be
+            -- delivered over held movement. The actual native manual vector
+            -- may be a valid diagonal even when the cardinal paths fail.
+            local legal,why,x,y=adapter.preflight(physical,nil)
+            if not legal then return nil,why end
+            candidates={{x=x,y=y,side=math.abs(x)>math.abs(y)}}
+        elseif physical.held14609~=false then return nil,'physical-axes-unknown'
+        elseif allow_backward or radial then
             candidates[#candidates + 1] = { x = 0, y = -1, side = false }
         end
-        local best, best_score
+        local best,best_score,unsafe_seen,unknown_seen
         for i = 1, #candidates do
             local c = candidates[i]
             local world = _safe_normalize(r * c.x + f * c.y)
             if world then
                 local away = Vector3.dot(world, incoming)
-                local future=ppos+world*2.25
+                local future=ppos+world*prediction
                 local future_radius=Vector3.distance(_horizontal(future),_horizontal(epos))
                 -- For the 5m blast, a single dodge can leave the envelope only
                 -- when currently near its edge. If deeper inside, still choose
@@ -2467,8 +3174,15 @@ parts[6] = function(shared)
                 -- dodges; select whichever is more perpendicular to that path.
                 local mutant=rec.family=="mutant"
                 local cross=math.abs(world.x*incoming.y-world.y*incoming.x)
-                if (mutant or away >= -0.10) and radial_escape
-                    and _path_clear(ppos, world, 2.25) then
+                local safe,reason
+                if (mutant or away >= -0.10) and radial_escape then
+                    safe,reason=mod._sd_dodge_path58(ctx,world,travel,prediction,proof,'preflight')
+                    if not safe then
+                        if mod._sd_dodge_reason58(reason)=='terrain_unsafe' then unsafe_seen=true
+                        else unknown_seen=true end
+                    end
+                end
+                if safe then
                     local risk=_dodge_destination_risk97(ctx,future,rec)
                     if risk < math.huge then
                         local score = mutant and (8*cross + away*.75 + (c.side and .25 or 0))
@@ -2482,7 +3196,6 @@ parts[6] = function(shared)
                             if pox_blast and future_radius>=6.25 then score=score+12 end
                             if pox_blast then score=score+math.max(0,future_radius-current_radius)*4 end
                         end
-                        if _path_clear(ppos, world, 3.10) then score = score + 2 end
                         score=score-risk
                         if not best_score or score > best_score then
                             best, best_score = { x = c.x, y = c.y }, score
@@ -2491,16 +3204,14 @@ parts[6] = function(shared)
                 end
             end
         end
-        return best
+        if best and (unsafe_seen or unknown_seen) then mod._sd_bump('dodge58_alternative_direction') end
+        return best,unknown_seen and 'terrain-unknown-candidate' or unsafe_seen and 'terrain-unsafe-candidate' or 'native-inadmissible-direction'
     end
 
     function _dodge_escape_available(ctx, rec)
         if not rec or not rec.committed then return false end
         local ds = _dodge_state(ctx)
         if ds.native_ready23==false or (type(ds.next_factor)=='number' and ds.next_factor<=0) then return false end
-        if rec.family=="torment_nova" or rec.family=="shield_blast97" then
-            return _choose_dodge_direction(ctx,rec,true)~=nil
-        end
         if ds.dodging or ds.sliding then return true end
         if ds.clock_known and (ds.cooldown_eta or 0) > 0 then return false end
         -- HOTFIX140: the geometry-only "dodge_ok" signal was unreliable:
@@ -2512,15 +3223,21 @@ parts[6] = function(shared)
         if not physical or not adapter or not adapter.preflight then return false end
         local ppos = _unit_position(ctx.unit)
         if not ppos then return false end
-        local move = _move_world(ctx)
-        if move then
-            local epos = _unit_position(rec.unit)
-            local incoming = epos and _safe_normalize(_horizontal(ppos - epos)) or nil
-            local moving_into_threat = incoming and Vector3.dot(move, incoming) < -0.15
-            if not moving_into_threat and _path_clear(ppos, move, 2.25)
-                and adapter.preflight(physical, nil) then
-                return true
+        local travel,_,proof=mod._sd_dodge_travel57(ctx,ds)
+        if not travel then return false end
+        ppos=Vector3(proof.x,proof.y,proof.z)
+        if physical.held14609 then
+            local legal,_,x,y=adapter.preflight(physical,nil)
+            if not legal then return false end
+            if rec.family=='torment_nova' or rec.family=='shield_blast97' or rec.family=='burster' then
+                return _choose_dodge_direction(ctx,rec,true)~=nil
             end
+            local f,r=_camera_basis(ctx)
+            local move=f and r and _safe_normalize(r*x+f*y)
+            local epos=_unit_position(rec.unit)
+            local incoming=epos and _safe_normalize(_horizontal(ppos-epos))
+            return move and incoming and Vector3.dot(move,incoming)>=-.15
+                and mod._sd_dodge_commit_geometry57(ctx,physical,nil)==true or false
         end
         -- A synthetic side/back dodge is available only if it can actually be
         -- committed without replacing manual movement. If not, block/push may
@@ -2607,15 +3324,25 @@ parts[6] = function(shared)
 
     function mod._sd_note_dodge_input18(ctx)
         local receipt=ctx and dodge_receipt_current18(ctx)
-        if not receipt or receipt.edge_fixed then return end
+        if not receipt then return false end
         local clock=mod.smart_time
         local fixed=clock and clock:now('fixed')
+        local emitted=_now()
+        mod._sd_dodge_last_emitted58={unit=ctx.unit,at=emitted,sequence=receipt.sequence,
+            epoch=receipt.epoch,generation=receipt.generation,simulation=receipt.simulation,fixed=fixed}
+        if not receipt.first_emitted_main58 then
+            receipt.first_emitted_main58=emitted
+            mod._sd_bump('dodge58_requests_with_input')
+        end
+        mod._sd_bump('dodge58_input_emitted')
+        if receipt.edge_fixed then return true end
         if type(fixed)~='number' or not (fixed>=0 and fixed<math.huge)
-            or dodge_receipt_current18(ctx)~=receipt then return end
+            or dodge_receipt_current18(ctx)~=receipt then return false end
         local data=_unit_data(ctx.unit)
         local state=data and data:read_component('character_state')
-        if not state or state.state_name=='dodging' or type(state.entered_t)~='number' then return end
-        receipt.edge_fixed,receipt.previous_entered=fixed,state.entered_t
+        if not state or state.state_name=='dodging' or type(state.entered_t)~='number' then return false end
+        receipt.edge_fixed,receipt.previous_entered,receipt.edge_main=fixed,state.entered_t,emitted
+        return true
     end
 
     function mod._sd_dodge_acknowledged18(sequence,now)
@@ -2626,6 +3353,26 @@ parts[6] = function(shared)
             and last.epoch==(mod._intent_epoch or 0)
             and (not clock or last.generation==clock:generation()
                 and last.simulation==clock:simulation_generation())
+    end
+
+    function mod._sd_automatic_dodge_view57(unit)
+        if not unit then return false end
+        local receipt=mod._sd_dodge_receipt18
+        local now=_now()
+        local ttl=mod._dodge_request_hard and CFG.DODGE_HARD_REQUEST_TTL or CFG.DODGE_REQUEST_TTL
+        if mod._dodge_request and receipt and receipt.edge_fixed and receipt.unit==unit and now>=receipt.at and now-receipt.at<=ttl
+            and (not mod._dodge_impact_deadline14615 or now<mod._dodge_impact_deadline14615)
+            and mod._sd_dodge_request_current18({unit=unit}) then return true end
+        local last=mod._sd_last_dodge18
+        local clock=mod.smart_time
+        if not last or last.unit~=unit or not last.entered or last.epoch~=(mod._intent_epoch or 0) or (clock and
+            (last.generation~=clock:generation() or last.simulation~=clock:simulation_generation())) then return false end
+        local ok,same=pcall(function()
+            local data=_unit_data(unit)
+            local state=data and data:read_component('character_state')
+            return state and state.state_name=='dodging' and state.entered_t==last.entered
+        end)
+        return ok and same==true
     end
 
     function mod._sd_observe_dodge_motion18(now,ctx)
@@ -2641,8 +3388,10 @@ parts[6] = function(shared)
             or not (state.entered_t>=receipt.edge_fixed and state.entered_t<math.huge)
             or state.entered_t==receipt.previous_entered then return false end
         mod._sd_last_dodge18={sequence=receipt.sequence,at=now,epoch=receipt.epoch,
-            generation=receipt.generation,simulation=receipt.simulation}
+            generation=receipt.generation,simulation=receipt.simulation,unit=ctx.unit,entered=state.entered_t,
+            request_at=receipt.at,edge_at=receipt.edge_main,edge_fixed=receipt.edge_fixed}
         mod._sd_settle_dodge_cooldown141(now,true)
+        mod._sd_bump('dodge58_native_confirmed')
         if mod._sd_ragers[mod._dodge_request_name] and mod._dodge_request_unit then
             mod._rager_last_dodge_unit=mod._dodge_request_unit
             mod._rager_last_dodge_action=mod._dodge_request_action
@@ -2651,6 +3400,7 @@ parts[6] = function(shared)
         mod._dodge_request,mod._dodge_request_hard=false,false
         mod._dodge_move_override,mod._dodge_force_move=nil,false
         mod._dodge_move_until,mod._dodge_get_injected_until=0,-100
+        mod._sd_dodge_geometry58,mod._dodge_get_ticket58=nil,nil
         mod._sd_bump('dodge_confirmed')
         if not mod._dodge_confirm_logged then
             mod._dodge_confirm_logged=true
@@ -2659,7 +3409,7 @@ parts[6] = function(shared)
         return true
     end
 
-    function _request_dodge(ctx, rec, tti_limit_override)
+    local function request_dodge58(ctx, rec, tti_limit_override)
         if not mod._dodge_request and mod._sd_dodge_cooldown141 then
             mod._sd_settle_dodge_cooldown141(_now(),false)
         end
@@ -2667,10 +3417,10 @@ parts[6] = function(shared)
         local now = _now()
         -- Reuse geometry only inside this synchronous request. No result
         -- survives a new call, phase, position, weapon or manual-input sample.
-        local escape_checked,escape_allow,escape_value
+        local escape_checked,escape_allow,escape_value,escape_reason
         local function pick_escape(allow_backward)
             if not escape_checked or escape_allow~=allow_backward then
-                escape_value=_choose_dodge_direction(ctx,rec,allow_backward)
+                escape_value,escape_reason=_choose_dodge_direction(ctx,rec,allow_backward)
                 escape_checked,escape_allow=true,allow_backward
             end
             return escape_value
@@ -2776,6 +3526,8 @@ parts[6] = function(shared)
             -- this expired ticket once instead of blocking all future requests forever.
             if not mod._sd_observe_dodge_motion18(now,ctx) then
                 mod._sd_bump('dodge_expired')
+                mod._sd_bump('dodge58_terminal_expired')
+                mod._sd_dodge_geometry58,mod._dodge_get_ticket58=nil,nil
                 mod._sd_settle_dodge_cooldown141(now,false)
                 mod._dodge_request,mod._dodge_request_hard=false,false
                 mod._dodge_request_native_start146=nil
@@ -2887,7 +3639,13 @@ parts[6] = function(shared)
             return mod._sd_dodge_no_request26(rec,'native_movement','reject-movement-state',now,true)
         end
 
-        local ppos = _unit_position(ctx.unit)
+        mod._dodge_move_override,mod._dodge_force_move=nil,false
+        mod._dodge_move_until=0
+        local travel,prediction,proof,travel_reason=mod._sd_dodge_travel57(ctx,ds)
+        if not travel then
+            return mod._sd_dodge_no_request26(rec,mod._sd_dodge_reason58(travel_reason),'reject-'..tostring(travel_reason),now,true)
+        end
+        local ppos = Vector3(proof.x,proof.y,proof.z)
         if not ppos then
             mod._sd_bump("dodge_reject_position")
             return mod._sd_dodge_no_request26(rec,'position','reject-no-player-position',now,true)
@@ -2914,7 +3672,7 @@ parts[6] = function(shared)
             local escape=pick_escape(true)
             if not escape then
                 mod._sd_bump('trapper102_no_safe_dodge')
-                return mod._sd_dodge_no_request26(rec,'path','trapper102-no-safe-direction',now,true)
+                return mod._sd_dodge_no_request26(rec,mod._sd_dodge_reason58(escape_reason),'trapper102-'..tostring(escape_reason),now,true)
             end
             mod._dodge_move_override=escape
             mod._dodge_move_until=now+CFG.DODGE_HARD_REQUEST_TTL
@@ -2946,7 +3704,7 @@ parts[6] = function(shared)
             -- next native-ready frame rather than assuming one dodge succeeded.
             local exit=pick_escape(true)
             if not exit then
-                return mod._sd_dodge_no_request26(rec,'path','radial-no-safe-escape98',now,true)
+                return mod._sd_dodge_no_request26(rec,mod._sd_dodge_reason58(escape_reason),'radial98-'..tostring(escape_reason),now,true)
             end
             mod._dodge_move_override=exit
             mod._dodge_move_until=now+CFG.DODGE_FORCE_MOVE_HOLD
@@ -2965,7 +3723,7 @@ parts[6] = function(shared)
             -- replace it for only ~0.2 s with a geometry-checked lateral/back direction.
             if (raw_y > 0.15 and not manual_world135)
                 or (incoming and Vector3.dot(move, incoming) < -0.15)
-                or not _path_clear(ppos, move, 2.25) then
+                or not mod._sd_dodge_path58(ctx,move,travel,prediction,proof,'preflight') then
                 need_synthetic_direction = true
             end
         end
@@ -2996,7 +3754,7 @@ parts[6] = function(shared)
                 return true
             else
                 mod._sd_bump("dodge_reject_path")
-                return mod._sd_dodge_no_request26(rec,'path','reject-no-safe-path',now,true)
+                return mod._sd_dodge_no_request26(rec,mod._sd_dodge_reason58(escape_reason),'reject-no-safe-path-'..tostring(escape_reason),now,true)
             end
         else
             if rec.family~="torment_nova" and rec.family~="shield_blast97"
@@ -3020,12 +3778,12 @@ parts[6] = function(shared)
         -- override W, RMB, or a physical dodge with synthetic movement.
         if manual_axes and planned_axes then
             local mx,my=tonumber(manual_axes.x),tonumber(manual_axes.y)
-            if mx and my and mx==mx and my==my and math.abs(mx)+math.abs(my)>0.08 then
+            if mx and my and mx==mx and my==my and math.abs(mx)+math.abs(my)>0 then
                 local manual_world=manual_world135
                 local can_manual=adapter140 and adapter140.preflight
                     and adapter140.preflight(manual_axes,nil)==true
-                    and manual_world and _path_clear(ppos,manual_world,2.25)
-                    and _dodge_destination_risk97(ctx,ppos+manual_world*2.25,rec)<math.huge
+                    and manual_world and mod._sd_dodge_path58(ctx,manual_world,travel,prediction,proof,'preflight')
+                    and _dodge_destination_risk97(ctx,ppos+manual_world*prediction,rec)<math.huge
                 if can_manual then
                     planned_axes=nil
                     mod._dodge_move_override=nil
@@ -3044,9 +3802,15 @@ parts[6] = function(shared)
             mod._dodge_move_until = 0
             mod._dodge_force_move = false
             mod._sd_bump("elite140_dodge_preflight_veto")
-            local bucket=type(reason140)=='string' and reason140:find('manual',1,true) and 'manual_axes'
-                or (reason140=='physical-axes-unknown' or reason140=='adapter-unavailable') and 'axes_unknown' or 'axes_invalid'
+            local bucket=mod._sd_dodge_reason58(reason140)
             return mod._sd_dodge_no_request26(rec,bucket,'reject-elite140-'..tostring(reason140),now,true)
+        end
+        local safe57,why57=mod._sd_dodge_commit_geometry57(ctx,manual_axes,planned_axes)
+        if not safe57 then
+            mod._dodge_move_override,mod._dodge_force_move=nil,false
+            mod._dodge_move_until=0
+            mod._sd_bump('dodge_terrain_preflight57')
+            return mod._sd_dodge_no_request26(rec,mod._sd_dodge_reason58(why57),'reject-terrain58-'..tostring(why57),now,true)
         end
         local hard = rec.hard_disabler or rec.family == "burster"
             or rec.family == "sniper" or rec.family == "shield_blast97"
@@ -3058,6 +3822,8 @@ parts[6] = function(shared)
         mod._sd_dodge_receipt18={sequence=mod._sd_dodge_sequence18,unit=ctx.unit,at=now,
             epoch=mod._intent_epoch or 0,threat=attack,
             generation=clock and clock:generation(),simulation=clock and clock:simulation_generation()}
+        mod._sd_dodge_last_requested58={unit=ctx.unit,at=now,sequence=mod._sd_dodge_sequence18,
+            epoch=mod._intent_epoch or 0,generation=clock and clock:generation(),simulation=clock and clock:simulation_generation()}
         mod._dodge_impact_deadline14615 = now + remaining_tti
         mod._dodge_manual_axes14615 = not planned_axes and manual_axes or nil
         -- Generation is local to the observed enemy action. An equal name on
@@ -3092,6 +3858,16 @@ parts[6] = function(shared)
             tostring(mod._dodge_move_override and mod._dodge_move_override.y),
             tostring(mod._dodge_force_move))
         return true
+    end
+
+    function _request_dodge(ctx,rec,tti_limit_override)
+        if mod._sd_dodge_sample58 then return request_dodge58(ctx,rec,tti_limit_override) end
+        mod._sd_dodge_sample_serial58=(mod._sd_dodge_sample_serial58 or 0)+1
+        mod._sd_dodge_sample58=mod._sd_dodge_sample_serial58
+        local ok,result=pcall(request_dodge58,ctx,rec,tti_limit_override)
+        mod._sd_dodge_sample58,mod._sd_dodge_geometry58=nil,nil
+        if not ok then error(result,0) end
+        return result
     end
 
     -- -------------------------------------------------------------------------
@@ -3615,6 +4391,24 @@ parts[14] = function(shared)
             or not HEALTH_ALIVE[rec.unit] or not _ranged_push_attack_matches25(request,rec) then return nil end
         local left=_remaining_defense_tti14617(rec,now)
         if type(left)=="number" and left>0 and left<math.huge then return left end
+    end
+
+    function mod._sd_request_contact49(ctx,ws,now)
+        if not ws or ws.template_name~="ogryn_gauntlet_p1_m1" or mod._ranged_push_request
+            or mod._shotgun_special_request or now<(mod._ranged_push_next_t or 0) then return false end
+        local offer=mod._sd_contact_offer49(ctx,ws,now)
+        if not offer then return false end
+        local ext=ScriptUnit.has_extension(ctx.unit,"weapon_system")
+        local clock=mod.smart_time
+        if not ext or not ext._action_handler or not clock or type(ws.action_context_id146)~="number" then return false end
+        local timing=offer.timing
+        mod._ranged_push_context25={scope49="OFFENSIVE_CONTACT",contact_unit49=offer.unit,normal49=offer.normal,
+            player=ctx.unit,template=ws.template,slot=ws.slot,action=timing.action_name,route=timing.route,
+            source_action=ws.action_name,source_start_t=ws.action_start_t,source_context=ws.action_context_id146,
+            handler=ext._action_handler,epoch=mod._intent_epoch or 0,generation=clock:generation(),simulation=clock:simulation_generation()}
+        mod._ranged_push_request=true;mod._ranged_push_request_t=now;mod._ranged_push_unit=offer.unit
+        mod._sd_bump("gauntlet_contact_offer49")
+        return true
     end
 
     function _request_ranged_push(ctx, ws, rec)

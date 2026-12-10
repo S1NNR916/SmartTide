@@ -810,11 +810,22 @@ return function(shared)
         return true
     end
 
+    local function whistle_reload20(tx)
+        local core=get_mod("SmartCombatCore")
+        local api=core and core.smart_api
+        return not api or not api.reload_protection19 or api:reload_protection19(tx.unit)
+    end
     function mod._det_input146(service,action,t,real,other_real)
         local tx=mod._det_stage
         if not tx or (tx.service and tx.service~=service) then return end
         if other_real==true or real==true then
             if tx.phase~="ORDER" then whistle_retire(tx,"CANCELLED","physical-G") end
+            return
+        end
+        if whistle_reload20(tx) then
+            if (tx.phase=="REQUEST" or tx.phase=="ARMED") and not tx.emitted then
+                whistle_retire(tx,"CANCELLED","reload-deferred20")
+            elseif tx.phase~="ORDER" and tx.phase~="RELEASE" then tx.cancel_requested=true end
             return
         end
         if tx.phase=="REQUEST" or tx.phase=="ARMED" then
@@ -885,6 +896,8 @@ return function(shared)
         local buff=action._buff_extension
         local stats=buff and buff:stat_buffs()
         local scale=stats and (stats[tx.pool.."_resource_consumed_modifier"] or 1)
+        local multiplier=stats and (stats[tx.pool.."_resource_consumed_multiplier"] or 1)
+        scale=whistle_number(scale) and whistle_number(multiplier) and scale*multiplier or nil
         local flat=stats and (stats[tx.pool.."_resource_flat_consumed"] or 0)
         local free=buff and buff:has_keyword("free_ability_use")
         local result=func(action,reason,data,t,elapsed,settings,...)
@@ -906,6 +919,27 @@ return function(shared)
     function _detonate_body(t, ctx)
         local tx=mod._det_stage
         if tx then
+            if tx.phase~="ORDER" and whistle_reload20(tx) then
+                if (tx.phase=="REQUEST" or tx.phase=="ARMED") and not tx.emitted then
+                    whistle_retire(tx,"CANCELLED","reload-deferred20")
+                elseif tx.phase=="RELEASE" then
+                    -- The release edge was already delivered. Preserve its
+                    -- exact native start observer until the existing bound.
+                    local lane,fixed=whistle_current(tx)
+                    if not lane or fixed>tx.release_deadline then
+                        whistle_retire(tx,"UNCONFIRMED","reload-order-admission-retired20")
+                    end
+                else
+                    tx.cancel_requested=true
+                    local lane,fixed=whistle_current(tx)
+                    if lane and whistle_aim(tx,lane) then
+                        whistle_cancel(tx,lane,fixed,"reload-deferred20")
+                    elseif not lane or fixed>tx.aim_deadline then
+                        whistle_retire(tx,"UNCONFIRMED","reload-owner-retired20")
+                    end
+                end
+                return
+            end
             if tx.phase=="REQUEST" or tx.phase=="ARMED" then
                 if t>tx.requested+.24 or not whistle_opportunity(tx,t) then
                     whistle_retire(tx,"CANCELLED","request-not-emitted")
@@ -942,7 +976,7 @@ return function(shared)
             end
             return
         end
-        if not ctx or ctx.kind~=KIND_DOG or not _opt("dog_det_enabled", false) then return end
+        if not ctx or ctx.kind~=KIND_DOG or not _opt("dog_det_enabled", false) or whistle_reload20(ctx) then return end
     	if t - mod._det_last_t < DET_COOLDOWN then
     		return
     	end

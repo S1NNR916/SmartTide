@@ -1,0 +1,33 @@
+{
+  "checkpoint": "OFFLINE-61",
+  "status": "NOT_ATTEMPTED",
+  "inherits": "acceptance/OFFLINE60_INVENTORY_ACCEPTANCE_CASES.json",
+  "inherited_case_count": 28,
+  "cases": [
+    {
+      "id": "O61-SCOPED_RECEIPT",
+      "expected": "Purchase receipt binds owner, old gear, acquired gear, exact mark, track, wave and preparation quote; no sub300 exception on unresolved or mismatched identity.",
+      "executable_status": "NOT_ATTEMPTED"
+    },
+    {
+      "id": "O61-OWNER_RESUMPTION",
+      "expected": "Existing menu owner selection resumes the exact persisted purchase or preparation intent; no item transfer or unsupported character activation.",
+      "executable_status": "NOT_ATTEMPTED"
+    },
+    {
+      "id": "O61-MIN_RARITY_RECOVERY",
+      "expected": "Owned gray surplus uses verified native minimum rarity and durable intent; ambiguous or conflicting readback holds without a duplicate mutation.",
+      "executable_status": "NOT_ATTEMPTED"
+    },
+    {
+      "id": "O61-EXTRACT_RECOVERY",
+      "expected": "Confirmed gear absence and useful XP readback are reconciled into the existing receipt and migration ledger; never extract twice on recovery.",
+      "executable_status": "NOT_ATTEMPTED"
+    },
+    {
+      "id": "O61-SELECTED_TIER_EXECUTION",
+      "expected": "Selected qualified owned, mark or GodRoll route reaches existing mutation owner; dedicated fodder revalidates live wave and global coverage before dispatch.",
+      "executable_status": "NOT_ATTEMPTED"
+    }
+  ]
+}

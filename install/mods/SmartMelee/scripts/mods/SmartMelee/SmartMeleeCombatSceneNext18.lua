@@ -29,7 +29,7 @@ end
 -- neighbour close enough for a continuation; do not invent a rear turn.
 function M.snapshot(ctx,state,health,need_text_key)
     if type(ctx)~='table' or type(health)~='table' then return nil end
-    if type(state)~='table' or type(state.path)~='table' or #state.path==0 then
+    if type(state)~='table' or type(state.path)~='table' or (#state.path==0 and not state.committed_credit25) then
         return ctx,nil,1,'root'
     end
     local targets=ctx.targets

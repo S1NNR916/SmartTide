@@ -126,8 +126,8 @@ local function _active_buff_names(ability)
 		buff_names[buff_to_add] = true
 	end
 
-	local pause_cooldown_settings = ability.pause_cooldown_settings
-	local duration_tracking_buff = pause_cooldown_settings and pause_cooldown_settings.duration_tracking_buff
+	local pause_resource_regen_settings = ability.pause_resource_regen_settings
+	local duration_tracking_buff = pause_resource_regen_settings and pause_resource_regen_settings.duration_tracking_buff
 
 	if type(duration_tracking_buff) == "table" then
 		for i = 1, #duration_tracking_buff do
@@ -520,6 +520,10 @@ end
 -- Deployment refunds the Stimm Supply while a Stimm Field still stands. Show the icon as ready then. Vanilla only
 -- rewrites the progress when it changes, so this is re-checked whenever the ready state changes as well.
 local function _update_paused_ready_progress(self)
+	local ability_extension = _player_extension(self, "ability_system")
+	if not ability_extension or ability_extension:uses_ability_charges(self._ability_type) ~= true then
+		return -- never replace the native continuous-resource progress with a charge state
+	end
 	if self._ability_progress ~= 0 then
 		return
 	end

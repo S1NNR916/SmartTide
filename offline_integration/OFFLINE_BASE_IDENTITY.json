@@ -1,0 +1,19 @@
+{
+  "filename": "SmartTide-smartfamily-143-b18-0512-2.zip",
+  "archive_sha256": "dbacf5b19fa8e696b6fc30d5c6f6277ec198dcc8b345c59162ea689a12f6460d",
+  "archive_git_lineage_commit": "d3735ed6e2f81ebae0a294d9c8e1455c772a3431",
+  "branch": "smartfamily-143-b18",
+  "archive_comment_verified": true,
+  "base_archive_crc_verified": true,
+  "archive_file_count": 28148,
+  "actual_base_canonical_source_sha256": "942337e2c2865064aa860249e7e6eea6696c2e75fa1062be0a1beaee59f6e94c",
+  "historical_packaged_source_sha256": "f90f2e94201f51a15bdd39747b62a0f5b490bff35f156aaeb857b3eae334705b",
+  "latest_historical_push_in_input": "752a3496339a7e16858986d866c74019b2b0934d",
+  "dev14_push_receipt": "NOT_RECORDED_IN_INPUT",
+  "counts": {
+    "requirements": 50,
+    "units": 63,
+    "batches": 60,
+    "inventory_rows": 199
+  }
+}

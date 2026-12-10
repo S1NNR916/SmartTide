@@ -1,0 +1,97 @@
+{
+  "checkpoint": "OFFLINE-47",
+  "evidence_type": "USER_SUPPLIED_FULL_LOG",
+  "sha256": "64aa582950843fd2903fa0e1d9467015d60cf078b61e8845b406a417e3849c0c",
+  "bytes": 1552355,
+  "lines": 9618,
+  "runtime_build": "1.14.0-b839638",
+  "content_revision": 143456,
+  "mission": "km_station",
+  "runtime_marker": "8396bb11c3c5e9d412a70a246e35dc1fbc82680f1a5a75210e0a4aaaf4e8bc46",
+  "runtime_marker_checkpoint": "OFFLINE-45",
+  "installed_byte_identity": "UNVERIFIED",
+  "exact_runtime_native_source": "UNVERIFIED",
+  "holy": {
+    "requested": 72,
+    "finished": 72,
+    "g_events": 8,
+    "aiming": 3,
+    "lmb_events": 0,
+    "native_action_confirmations": 0,
+    "native_resource_confirmations": 0,
+    "successful": 0,
+    "termination_reasons": {
+      "penance-view-preempted": 29,
+      "no-safe-native-throw-arc": 17,
+      "manual-takeover": 11,
+      "preflight-veto": 8,
+      "penance-target-not-visible": 5,
+      "release-veto": 2
+    },
+    "g_transactions_manual": 6,
+    "g_transactions_release_veto": 2,
+    "geometry_false_preflight": 8
+  },
+  "aim": {
+    "acquired": 1083,
+    "switches": 269,
+    "assist_frames": 4235,
+    "user_release": 217,
+    "snaps": 0,
+    "max_correction_deg": 29.088,
+    "skyward_causality": "UNVERIFIED"
+  },
+  "melee": {
+    "plans": 1165,
+    "fallbacks": 86,
+    "attributed_starts": 34,
+    "reported_finishes": 19,
+    "reported_aborts": 15,
+    "native_calls": 220,
+    "native_returns": 220,
+    "exact_owned_returns": 23,
+    "route_owned_returns": 0,
+    "unmatched_reports": 670
+  },
+  "autoloot": {
+    "delivered": 21,
+    "local_started": 21,
+    "server_success": 18,
+    "server_cancel": 1,
+    "unresolved_ammo": 2,
+    "chests": "5/5",
+    "materials": "5/5",
+    "pocketables": "5/6",
+    "ammo": "3/5"
+  },
+  "smm": {
+    "stages": "1/4 through 4/4",
+    "trace_events": 49,
+    "gaps": 0,
+    "entry": "UNKNOWN",
+    "extraction_seen": false
+  },
+  "penance": {
+    "previous_storm_recurrence": false,
+    "managed_novitiate_updates": 2,
+    "qualification": "Not universal confirmation"
+  },
+  "other": {
+    "itempackage_events": 80,
+    "distinct_opaque_identities": 2,
+    "native_destruction_errors": 3,
+    "unlocalized_entries": 31,
+    "previous_smarttag_exception_observed": false,
+    "hotfix13_confirmation": "NOT_ESTABLISHED_BY_OFFLINE45_MARKER",
+    "normal_shutdown": true
+  },
+  "performance": {
+    "frames": 106786,
+    "mean_fps": 69.9,
+    "p95_upper_ms": 22,
+    "p99_upper_ms": 27,
+    "frames_over_100ms": 6,
+    "max_ms": 302.3
+  },
+  "executable_acceptance": "NOT_ATTEMPTED"
+}

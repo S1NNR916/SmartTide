@@ -1,0 +1,48 @@
+{
+  "requested": {
+    "filename": "console-2026-12-09-10.04.01-919c99e4-8ae5-406b-ba3f-c2d277fa2df9 2.log",
+    "sha256": "216df24b928b71082fb3c56c61de260f4e468cdab20912cd9c20e5e1128db337",
+    "lines": 17757,
+    "status": "UNAVAILABLE_NOT_VERIFIED"
+  },
+  "available_copy": {
+    "filename": "console-2026-12-09-10.04.01-919c99e4-8ae5-406b-ba3f-c2d277fa2df9 — kopia.log",
+    "sha256": "09e4fcf8350355710a830a044ea51a3b258312ae0539ef26cc27965af459928e",
+    "bytes": 1360431,
+    "lines": 8477,
+    "status": "READ_ONLY_EXACT_COPY_VERIFIED_NOT_REQUESTED_IDENTITY"
+  },
+  "observed": {
+    "native_version": "1.14.0-b839638",
+    "native_line": 203,
+    "marker_line": 1222,
+    "canonical": "3bb49f3b421db9e4061df6b451b1160faeb3907986c18ea2f0efbf93e13c7d23",
+    "checkpoint": "OFFLINE-55",
+    "fm_cargo": {
+      "lines": [
+        7507,
+        7510
+      ],
+      "considered": 201,
+      "new_requests": 7,
+      "reused": 7,
+      "no_request": 187,
+      "native_confirmed": 7,
+      "not_local": 87,
+      "proximity_horde": 86,
+      "path": 8,
+      "manual_axes": 4,
+      "native_cooldown": 2,
+      "manual_observations": 100,
+      "hard_requests": 0
+    },
+    "ledge": {
+      "line": 7206,
+      "state": "ledge_hanging",
+      "last_request_age_seconds": 0.681,
+      "causality": "UNPROVEN_NOT_CONFIRMED_ENTRY_AGE"
+    }
+  },
+  "user_reported_only": "Later incomplete mission: two expired reload dodge requests with zero getter/cache pulses, repeated control-state entries, manual-synthetic conflict; exact long log not available. Do not treat as independently verified or OFFLINE57 evidence.",
+  "runtime_identity": "OFFLINE55 marker only; exact installed bytes and live native 1.14.1 correspondence unverified."
+}

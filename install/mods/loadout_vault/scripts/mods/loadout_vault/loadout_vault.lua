@@ -409,11 +409,28 @@ function mod.entry_item_count(entry)
 	return count
 end
 
+-- Native 1.14 selections carry a tier and an optional choice. Older vault
+-- backups retain their numeric tier for display/export; a missing choice
+-- is not evidence that a choice-dependent node selected the default slot.
+local function selection_parts37(value)
+	local tier, choice
+	if type(value)=="table" then
+		for k in pairs(value) do if k~="tier" and k~="choice" then return nil end end
+		tier,choice=value.tier,value.choice
+	elseif type(value)=="number" then tier=value else return nil end
+	if type(tier)~="number" or tier~=tier or tier<1 or tier>1000 or tier%1~=0 then return nil end
+	if choice~=nil and (type(choice)~="number" or choice~=choice or choice<0 or choice>1000 or choice%1~=0) then return nil end
+	return tier,choice
+end
+local function selection_tier37(value)
+	return selection_parts37(value) or 0
+end
+
 function mod.entry_talent_count(entry)
 	local count = 0
 
 	for _, tier in pairs(entry.talents or {}) do
-		count = count + (tonumber(tier) or 0)
+		count = count + selection_tier37(tier)
 	end
 
 	return count
@@ -543,7 +560,7 @@ function mod.capture(name)
 			local snapshot = {}
 
 			for name, points in pairs(preset_talents) do
-				snapshot[name] = points
+				snapshot[name] = type(points)=="table" and table.clone_instance(points) or points
 			end
 
 			entry.talents = snapshot
@@ -745,10 +762,6 @@ local function save_to_active_preset(entry, gear_by_slot, master_by_slot)
 	record(gear_by_slot)
 	record(master_by_slot)
 
-	if entry.talents and next(entry.talents) and type(profile_utils.save_talent_nodes_for_profile_preset) == "function" then
-		pcall(profile_utils.save_talent_nodes_for_profile_preset, preset_id, entry.talents, entry.talents_version)
-	end
-
 	log("the active loadout slot was brought in line with the backup")
 end
 
@@ -783,79 +796,114 @@ end
 
 -- Returns "ok", "invalid", "unavailable" or "none". "invalid" means the stored points no longer fit
 -- the tree, so the tree is deliberately left alone.
-local function apply_talents(profile, entry)
-	local parser = game_module(TALENT_PARSER_PATH)
-	local stored = entry.talents
-
-	if not parser or type(stored) ~= "table" or not next(stored) then
-		return "none"
+local function prepare_talents37(profile,entry)
+	local parser=game_module(TALENT_PARSER_PATH)
+	local stored=entry.talents
+	if type(stored)~="table" or not next(stored) then return nil,"none" end
+	local archetype=profile.archetype
+	if not parser or not archetype or entry.archetype~=archetype.name
+		or entry.talents_version==nil or not parser.is_same_version(entry.talents_version,parser.talents_version(profile)) then
+		return nil,"invalid"
 	end
-
-	local archetype = profile.archetype
-
-	if not archetype then
-		return "none"
-	end
-
-	-- The class's own tree and the specialization tree, each filtered to its own nodes and checked on its own:
-	-- the two are handed over as two separate blocks, and a tree that has moved must not take the other one's
-	-- points down with it.
-	local layout_keys = { TALENT_LAYOUT_KEY, TALENT_SPECIALIZATION_LAYOUT_KEY }
-	local infos = {}
-
-	for i = 1, #layout_keys do
-		local key = layout_keys[i]
-		local path = archetype[key]
-
+	local all,infos={},{}
+	local keys={TALENT_LAYOUT_KEY,TALENT_SPECIALIZATION_LAYOUT_KEY}
+	for _,key in ipairs(keys) do
+		local path=archetype[key]
 		if path then
-			local node_tiers = parser.filter_layout_talents(profile, key, stored)
-
-			-- A tree that kept none of the stored nodes holds nothing of this backup at all, and handing the
-			-- game an empty selection is not "put the backup back" - it withdraws every point the tree has -
-			-- so it counts as a tree that no longer fits, exactly like one whose nodes no longer connect.
-			if next(node_tiers) then
-				if not parser.is_talent_selection_valid(profile, key, node_tiers) then
-					return "invalid"
-				end
-
-				local layout = game_module(path)
-
-				if layout then
-					infos[key] = { layout = layout, node_tiers = node_tiers }
+			local layout=game_module(path)
+			if not layout or type(layout.nodes)~="table" or #layout.nodes>1024 then return nil,"invalid" end
+			local tiers,nodes,groups,exclusive,slots,talents={},{},{},{},{},{}
+			local total=0
+			for _,node in ipairs(layout.nodes) do
+				local name=node.widget_name
+				if type(name)~="string" or nodes[name] then return nil,"invalid" end
+				nodes[name]=node
+				if stored[name]~=nil then
+					if all[name] then return nil,"invalid" end
+					local tier,choice=selection_parts37(stored[name])
+					local cost,max=node.cost,node.max_points
+					if not tier or type(cost)~="number" or cost<0 or type(max)~="number" or max<0
+						or (cost==0 and tier~=1 or cost>0 and tier*cost>max) then return nil,"invalid" end
+					if type(node.choices)=="table" and #node.choices>0 then
+						local chosen=choice and choice>0 and node.choices[choice]
+						if type(chosen)~="table" then return nil,"invalid" end
+						local slot=chosen.target_slot
+						if node.type=="ability_choice" then
+							if type(slot)~="string" or slots[slot] then return nil,"invalid" end
+							slots[slot]=name
+						end
+					elseif node.type=="ability_choice" or choice and choice~=0 then return nil,"invalid" end
+					local row={tier=tier,choice=choice or 0}
+					tiers[name]=row;all[name]=table.clone_instance(row)
+					local spent=tier*cost;total=total+spent
+					if node.group_name then groups[node.group_name]=(groups[node.group_name] or 0)+spent end
+					if node.talent then talents[node.talent]=true end
+					local req=node.requirements or {}
+					local group=req.exclusive_group
+					if group and group~="" then
+						if exclusive[group] then return nil,"invalid" end
+						exclusive[group]=name
+					end
 				end
 			end
+			-- A partial backup must not empty a second tree or silently drop a node.
+			if not next(tiers) or not parser.is_talent_selection_valid(profile,key,tiers) then return nil,"invalid" end
+			local limit
+			if key==TALENT_LAYOUT_KEY then limit=profile.talent_points
+			else limit=parser.profile_max_specialization_node_points(profile) end
+			if type(limit)~="number" or total>limit then return nil,"invalid" end
+			for name,row in pairs(tiers) do
+				local node=nodes[name];local req=node.requirements or {}
+				if req.incompatible_talent and talents[req.incompatible_talent] then return nil,"invalid" end
+				local threshold=req.min_points_spent or 0
+				local group=req.min_points_spent_in_group
+				if threshold>(group and group~="" and (groups[group] or 0) or total-row.tier*node.cost) then return nil,"invalid" end
+				if #node.parents>0 then
+					local reached=0
+					for _,parent in ipairs(node.parents) do
+						local pn=nodes[parent];local pr=tiers[parent]
+						if not pn then return nil,"invalid" end
+						local need=(pn.requirements or {}).children_unlock_points or 0
+						if pn.type=="start" or pr and pr.tier*pn.cost>=need then reached=reached+1 end
+					end
+					if reached==0 or req.all_parents_chosen and reached~=#node.parents then return nil,"invalid" end
+				end
+			end
+			infos[key]={layout=layout,node_tiers=tiers}
 		end
 	end
+	for name in pairs(stored) do if not all[name] then return nil,"invalid" end end
+	if not next(infos) then return nil,"invalid" end
+	return {infos=infos,talents=all,talents_version=parser.talents_version(profile)}
+end
 
-	local talent_info = infos[TALENT_LAYOUT_KEY]
-	local specialization_info = infos[TALENT_SPECIALIZATION_LAYOUT_KEY]
-
-	-- The backup holds talent points and not one of them is in the trees this build has: the trees are left
-	-- alone and the player is told, rather than the tree being emptied under them.
-	if not talent_info and not specialization_info then
-		return "invalid"
+local function apply_talents(profile,entry,player,character_id,still_current,on_done)
+	local ok,prepared,status=pcall(prepare_talents37,profile,entry)
+	if not ok or not prepared then on_done(ok and status or "invalid");return end
+	local service=Managers.data_service and Managers.data_service.talents
+	if not service or type(service.set_talents_v2)~="function" or not still_current() then on_done("unavailable");return end
+	local sent,promise=pcall(service.set_talents_v2,service,player,character_id,
+		prepared.infos[TALENT_LAYOUT_KEY],prepared.infos[TALENT_SPECIALIZATION_LAYOUT_KEY])
+	if not sent or not promise then on_done("unavailable");return end
+	local settled=false
+	local function finish(status,accepted)
+		if settled then return end
+		settled=true;on_done(status,accepted)
 	end
-
-	local talents_service = Managers.data_service and Managers.data_service.talents
-
-	if not talents_service or type(talents_service.set_talents_v2) ~= "function" then
-		return "unavailable"
-	end
-
-	local ok = pcall(talents_service.set_talents_v2, talents_service, local_player(), talent_info, specialization_info)
-
-	if not ok then
-		return "unavailable"
-	end
-
-	return "ok"
+	local chained=pcall(function()
+		promise:next(function()
+			if not still_current() or not Managers.data_service or Managers.data_service.talents~=service then finish("context_changed");return end
+			finish("ok",prepared)
+		end):catch(function() finish("rejected") end)
+	end)
+	if not chained then finish("unavailable") end
 end
 
 -- The Operative screen keeps its own working copy of the talents of the loadout slot it has open, and
 -- writes that copy to the character when the screen is closed - so a reapply that wrote only the account
 -- and the slot would be undone the first time the screen is left. The copy is rebuilt the way the screen
 -- builds it when a slot is chosen: one filtered map per tree, validated in place.
-local function sync_screen_talents(profile, entry)
+local function sync_screen_talents(profile, entry, player)
 	local ui = Managers.ui
 	local stored = entry.talents
 
@@ -865,7 +913,7 @@ local function sync_screen_talents(profile, entry)
 
 	local ok, screen = pcall(ui.view_instance, ui, "inventory_background_view")
 
-	if not ok or type(screen) ~= "table" or screen._is_own_player == false then
+	if not ok or type(screen) ~= "table" or screen._is_own_player ~= true or screen._preview_player~=player then
 		return false
 	end
 
@@ -896,12 +944,6 @@ local function sync_screen_talents(profile, entry)
 
 		if path then
 			local current = parser.filter_layout_talents(profile, step.key, stored)
-			local layout = game_module(path)
-
-			if layout and type(parser.validate_talent_layouts) == "function" then
-				pcall(parser.validate_talent_layouts, current, { layout }, true)
-			end
-
 			screen[step.current] = current
 			copied = copied + 1
 
@@ -959,6 +1001,17 @@ function mod.apply_backup(entry, callback)
 	end
 
 	local settled = false
+	local profile_utils=game_module("scripts/utilities/profile_utils")
+	local preset_ok,preset_id=false,nil
+	if profile_utils and type(profile_utils.get_active_profile_preset_id)=="function" then
+		preset_ok,preset_id=pcall(profile_utils.get_active_profile_preset_id)
+	end
+	local function still_current37()
+		if not preset_ok or preset_id==nil or local_player()~=player or player:character_id()~=character_id
+			or player_profile(player)~=profile or not mod.can_change_loadout() then return false end
+		local ok,id=pcall(profile_utils.get_active_profile_preset_id)
+		return ok and id==preset_id
+	end
 
 	local function finish(ok, reason, missing)
 		if settled then
@@ -974,36 +1027,32 @@ function mod.apply_backup(entry, callback)
 			return
 		end
 
-		local talents_status = "skipped"
-
-		if mod:get("restore_talents") ~= false then
-			talents_status = apply_talents(profile, entry)
-
-			-- The screen's copy is what it writes back when it is closed, so it has to agree with the reapply.
-			if talents_status == "ok" then
-				pcall(sync_screen_talents, profile, entry)
+		local function finish_talents(talents_status,accepted)
+			if not still_current37() then callback(false,"context_changed",missing);return end
+			if talents_status=="ok" and accepted then
+				-- Only a resolved native request may update the preset and screen.
+				local saved=pcall(profile_utils.save_talent_nodes_for_profile_preset,preset_id,accepted.talents,accepted.talents_version)
+				local synced=saved and pcall(sync_screen_talents,profile,accepted,player)
+				if not saved or not synced then talents_status="local_sync_unconfirmed" end
 			end
+			local complete=talents_status=="ok" or talents_status=="skipped" or talents_status=="none"
+			if complete then
+				if mod.apply_backup_name(entry) then log("the active loadout slot now carries the backup's name") end
+				notify("notify_applied",entry.name)
+			else notify("notify_talents_skipped") end
+			log("reapplied backup %d (talents=%s, missing=%d)", entry.id, talents_status, missing and #missing or 0)
+			if missing and #missing>0 then notify("notify_missing",#missing) end
+			callback(talents_status=="ok" or talents_status=="none" or talents_status=="skipped",
+				talents_status~="ok" and talents_status~="none" and talents_status~="skipped" and talents_status or nil,missing)
 		end
-
-		if talents_status == "invalid" then
-			notify("notify_talents_skipped")
-		end
-
-		if mod.apply_backup_name(entry) then
-			log("the active loadout slot now carries the backup's name")
-		end
-
-		log("reapplied backup %d (talents=%s, missing=%d)", entry.id, talents_status, missing and #missing or 0)
-		notify("notify_applied", entry.name)
-
-		if missing and #missing > 0 then
-			notify("notify_missing", #missing)
-		end
-
-		callback(true, nil, missing)
+		if not still_current37() then callback(false,"context_changed",missing);return end
+		if mod:get("restore_talents")~=false then
+			apply_talents(profile,entry,player,character_id,still_current37,finish_talents)
+		else finish_talents("skipped") end
 	end
 
 	local function equip(gear_by_slot, master_by_slot, missing)
+		if not still_current37() then finish(false,"context_changed");return end
 		if not next(gear_by_slot) and not next(master_by_slot) then
 			finish(true, nil, missing)
 
@@ -1033,6 +1082,7 @@ function mod.apply_backup(entry, callback)
 
 		local chained = pcall(function()
 			promise:next(function()
+				if not still_current37() then finish(false,"context_changed");return end
 				-- The active loadout slot has to agree with what was applied, or the next preset change
 				-- puts the old loadout back.
 				save_to_active_preset(entry, gear_by_slot, master_by_slot)
@@ -1792,7 +1842,7 @@ local function report_tree(entry, tree)
 	local names = {}
 
 	for _, tier in pairs(entry.talents or {}) do
-		stored = stored + (tonumber(tier) or 0)
+		stored = stored + selection_tier37(tier)
 	end
 
 	for i = 1, #tree.nodes do
@@ -1871,7 +1921,7 @@ local function build_node_tip(archetype, node, tier, label_key)
 		return nil
 	end
 
-	local points = (tonumber(tier) or 0) * (tonumber(node.cost) or 0)
+	local points = selection_tier37(tier) * (tonumber(node.cost) or 0)
 	local parser = game_module(TALENT_PARSER_PATH)
 	local colour, title, body
 
@@ -1943,7 +1993,7 @@ function mod.talent_tree(entry, mode)
 
 		if layout and type(layout.nodes) == "table" then
 			for i = 1, #layout.nodes do
-				points = points + (tonumber(stored[layout.nodes[i].widget_name]) or 0)
+				points = points + selection_tier37(stored[layout.nodes[i].widget_name])
 			end
 		end
 
@@ -1986,7 +2036,7 @@ function mod.talent_tree(entry, mode)
 			local y = tonumber(node.y)
 
 			if x and y and type(node.widget_name) == "string" then
-				local tier = tonumber(stored[node.widget_name]) or 0
+				local tier = selection_tier37(stored[node.widget_name])
 				local shape = NODE_SHAPES[node.type] or NODE_SHAPES.default
 				local raw_icon = type(node.icon) == "string" and node.icon or nil
 				local icon = raw_icon or NODE_ICON_FALLBACK
@@ -2786,12 +2836,12 @@ end
 
 -- ##### Codes ########################################################################################
 --
--- A backup as one line of text: `LV2.<body>.<sum>`, the body being short key/value fields joined by `~` and
+-- A backup as one line of text: `LV3.<body>.<sum>` (LV2 is still readable), the body being short key/value fields joined by `~` and
 -- the sum telling a whole code from a clipped one. A code carries what a backup is - its slots, its talent
 -- points and which operative it was made for - so it travels between players and computers. Two things keep
 -- it short: a uuid loses its hyphens, and the shared `node_` prefix of every talent name is written once.
-local CODE_PREFIX = "LV2"
-local CODE_VERSION = "2"
+local CODE_PREFIX = "LV3"
+local CODE_VERSION = "3"
 -- The field the code is pasted into has to take one whole: a pasted code is one long line of text.
 local CODE_MAX_LENGTH = 8192
 
@@ -2883,12 +2933,10 @@ function mod.export_code(entry)
 	local names, tiers = {}, {}
 
 	for name, tier in pairs(entry.talents or {}) do
-		local points = tonumber(tier)
-
-		if type(name) == "string" and points and points > 0 then
-			names[#names + 1] = name
-			tiers[name] = points
-		end
+		local points,choice = selection_parts37(tier)
+		if type(name)~="string" or name=="" or not points then return nil end
+		names[#names+1]=name
+		tiers[name]=tostring(points)..(choice~=nil and "|"..tostring(choice) or "")
 	end
 
 	table.sort(names)
@@ -2923,7 +2971,7 @@ function mod.export_code(entry)
 	end
 
 	for i = 1, #names do
-		fields[#fields + 1] = string.format("t%s=%d", escape_field(names[i]:sub(#shared + 1)), tiers[names[i]])
+		fields[#fields + 1] = string.format("t%s=%s", escape_field(names[i]:sub(#shared + 1)), tiers[names[i]])
 	end
 
 	local body = table.concat(fields, "~")
@@ -2940,7 +2988,7 @@ local function accept_code(decoded)
 	return decoded
 end
 
-local function decode_body(body, sum)
+local function decode_body(body, sum, expected_version)
 	if code_sum(body) ~= sum then
 		return nil, "notify_code_damaged"
 	end
@@ -2978,11 +3026,14 @@ local function decode_body(body, sum)
 				decoded.slots[slot] = expand_id(unescape_field(id))
 			end
 		elseif key == "t" then
-			local name, tier = value:match("^(.*)=(%d+)$")
-
-			if name and tonumber(tier) then
-				decoded.talents[shared .. unescape_field(name)] = tonumber(tier)
-			end
+			local name,tier,choice
+			if expected_version=="3" then name,tier,choice=value:match("^(.*)=(%d+)|(%d+)$") end
+			if not name then name,tier=value:match("^(.*)=(%d+)$") end
+			if not name then return nil,"notify_code_damaged" end
+			local full=shared..unescape_field(name)
+			local selection=choice and {tier=tonumber(tier),choice=tonumber(choice)} or tonumber(tier)
+			if full=="" or decoded.talents[full]~=nil or not selection_parts37(selection) then return nil,"notify_code_damaged" end
+			decoded.talents[full]=selection
 		end
 	end
 
@@ -2990,7 +3041,7 @@ local function decode_body(body, sum)
 		return nil, "notify_code_damaged"
 	end
 
-	if seen_version ~= CODE_VERSION then
+	if seen_version ~= expected_version then
 		return nil, "notify_code_version"
 	end
 
@@ -3011,6 +3062,7 @@ function mod.decode_code(text)
 		return nil, "notify_code_empty"
 	end
 
+	if #code>CODE_MAX_LENGTH then return nil,"notify_code_bad" end
 	local prefix, body, sum = code:match("^([%w]+)%.([^%.]+)%.(%x+)$")
 
 	if not prefix then
@@ -3018,7 +3070,9 @@ function mod.decode_code(text)
 	end
 
 	if prefix == CODE_PREFIX then
-		return decode_body(body, sum)
+		return decode_body(body, sum, CODE_VERSION)
+	elseif prefix=="LV2" then
+		return decode_body(body,sum,"2")
 	end
 
 	return nil, "notify_code_version"

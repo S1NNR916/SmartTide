@@ -287,11 +287,6 @@ local function settle_shot(stats,ammo,t)
         stop_assistance("equipment_changed")
         return
     end
-    if ammo and pending.native_context and not pending.burst_terminal
-        and (ammo.context~=pending.native_context or ammo.action_start~=pending.native_start) then
-        stop_assistance("native_action_changed")
-        return
-    end
     if stats and ammo then
         local fired=stats.fired-pending.fired
         local missed=stats.missed-pending.missed
@@ -299,13 +294,14 @@ local function settle_shot(stats,ammo,t)
         local rounds=pending.rounds
         local auto_terminal=not pending.automatic or (ammo.current_action=="none"
             and ammo.previous_action==pending.native_name)
-        if pending.native_context and auto_terminal and (rounds==1 or pending.burst_terminal)
-            and fired==rounds and missed>=0 and missed<=rounds and spent==rounds
+        if pending.native_context and auto_terminal
+            and fired==rounds and missed>=0 and missed<=rounds and spent==pending.native_debit
             and stats.remaining==ammo.total and stats.native_accuracy==math.floor(stats.current_accuracy+.5) then
             run.waiting=nil
             return
         end
-        if fired<0 or fired>rounds or missed<0 or missed>rounds or spent<0 or spent>rounds then
+        if fired<0 or fired>rounds or missed<0 or missed>rounds or spent<0
+            or pending.native_debit and spent>pending.native_debit then
             stop_assistance("native_counters_disagree")
             return
         end
@@ -394,15 +390,16 @@ function API.primary_settling(unit,t)
     return pending and pending.token.ammo.player_unit==unit and API.primary_pending(pending.token,t)
 end
 
-function API.primary_observed(offer, action, context, start, terminal_rounds, auto_name)
+function API.primary_observed(offer, action, context, start, terminal_rounds, auto_name, debit)
     local pending=run.waiting
     if pending and pending.token==offer and pending.action==action and type(context)=="number"
         and context~=offer.ammo.context and type(start)=="number" and start>=0 and start<math.huge
-        and (pending.rounds==1 or terminal_rounds==pending.rounds)
+        and terminal_rounds==pending.rounds and type(debit)=="number"
+        and debit>=0 and debit<math.huge
         and (not pending.automatic or type(auto_name)=="string" and terminal_rounds==1) then
         pending.native_context=context
         pending.native_start=start
-        pending.burst_terminal=pending.rounds>1
+        pending.native_debit=debit
         pending.native_name=auto_name
     end
 end

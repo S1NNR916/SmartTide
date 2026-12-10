@@ -17,11 +17,11 @@ local function same_weapon(a,b)
 end
 function M.point_key25(p)
     if type(p)~='table' then return nil end
-    return tostring(p.hit_zone or '')..'@'..tostring(p.node_name or '')
+    return tostring(p.hit_zone or '')..'@'..tostring(p.node_name or '')..'@'..tostring(p.actor_name28 or '')
 end
 local function point_equal(a,b)
     return a and b and a.unit==b.unit and a.hit_zone==b.hit_zone
-        and a.node_name==b.node_name
+        and a.node_name==b.node_name and a.actor_name28==b.actor_name28
 end
 local function fresh(p,now,reason)
     p.zone_since19=now;p.point_since25=now
@@ -75,9 +75,10 @@ function M.stabilize(candidates,best,old,weapon,now,cost)
     -- independently ray-verified, native-damage-backed candidate has clearly
     -- superior expected time to kill; an armored/bounce-prone head cannot win.
     -- Do not bypass line of sight, weapon/owner gates or a missing cost model.
-    if (best.hit_zone=='head' or best.kind=='weakspot') and incumbent.hit_zone~='head' and incumbent.kind~='weakspot'
+    if ((best.hit_zone=='head' and incumbent.hit_zone~='head')
+            or (best.kind=='weakspot' and incumbent.hit_zone~='head' and incumbent.kind~='weakspot'))
         and a and b and a>0 and b>0 and b<=a*.85
-        and n(best.damage_estimate,0)>n(incumbent.damage_estimate,0)
+        and n(best.native_damage22,0)>n(incumbent.native_damage22,math.huge)
         and not protected_shot then
         return fresh(best,now,'material-head-ttk-next13')
     end
@@ -104,7 +105,7 @@ end
 -- No runtime candidate graph/options are retained. Vector3Box references are
 -- engine-safe boxes; an old world-space ray is never used as a live destination.
 local memory_fields={
-    'unit','template_name','hit_zone','node_name','point_group','kind','point_box',
+    'unit','template_name','hit_zone','node_name','actor_name28','point_group','kind','point_box',
     'motion_anchor13','error','distance','guide_limit','armor_type','damage_selected',
     'hit_zone_lock','zone_since19','point_since25','zone_pending19',
     'zone_pending_since19','point_pending25','zone_reason19','choice_reason',

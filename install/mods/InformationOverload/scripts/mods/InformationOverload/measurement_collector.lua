@@ -64,12 +64,12 @@ return function(mod,api,C,helpers)
  -- BLO is a normal record; retain its shot callback without experimental ammo research.
  local failed=false
  local function pack(...)return {n=select("#",...),...}end
- local function spent(func,action,dt,t,charge,config)
-  local results=pack(func(action,dt,t,charge,config))
+ local function spent(func,action,dt,t,charge,config,...)
+  local results=pack(func(action,dt,t,charge,config,...))
   local ok,err=pcall(api.observe_blo_shot,action,t)
   if not ok and not failed then failed=true;mod:error("I/O BLO shot: %s",tostring(err))end
   return unpack(results,1,results.n)
  end
- for _,class in ipairs({"ActionShoot","ActionShootHitScan","ActionShootPellets","ActionShootProjectile","ActionFlamerGas","ActionFlamerGasBurst"})do mod:hook(class,"_spend_ammunition",spent)end
+ for _,class in ipairs({"ActionShoot","ActionShootHitScan","ActionShootPellets","ActionShootProjectile","ActionShootFlamerGas","ActionShootFlamerGasBurst"})do mod:hook(class,"_spend_ammunition",spent)end
  return X
 end

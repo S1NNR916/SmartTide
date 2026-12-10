@@ -127,6 +127,12 @@ function M.evaluate(c)
     if active and c.intersects==true and (trapper or hound) then
         offense_rank=6
     end
+    -- These are offensive protection preferences, NEVER defensive TTI tiers.
+    -- Existing 0..6 offensive ranks retain their meaning.
+    if c.local_close22 then offense_rank=9;score=math.max(score,96);reason=c.local_close22
+    elseif c.ally_protection22=='KNOCKED_DOWN' then offense_rank=8;score=math.max(score,94);reason='INCAPACITATED_ALLY_KNOCKED_DOWN'
+    elseif c.ally_protection22=='NETTED' then offense_rank=8;score=math.max(score,94);reason='INCAPACITATED_ALLY_NETTED'
+    elseif c.ally_protection22=='STANDING' then offense_rank=7;score=math.max(score,88);reason='STANDING_ALLY_IMMINENT_DAMAGE' end
     local hp=tonumber(c.health_ratio)
     if finite(hp) and hp>0 and hp<.34 and not monster then
         local finisher=math.min(9,(.34-hp)*28)
@@ -220,8 +226,32 @@ function M.response_window146(c)
 end
 -- Ranged comparison runs after native admission. A nil result allows the
 -- existing geometry, economics and stickiness rules to settle the tie.
+-- Ordered classes are independent of inferred damage or successful defense.
+function M.protection_order22(c)
+    if not c then return 0 end
+    local rank=tonumber(c.offense_rank14613) or 0
+    if c.urgent_projectile or (c.prophet_orb87 and c.urgent_orb87) then return 6 end
+    if (tonumber(c.threat_tier146) or 0)>=4 or c.urgent_disabler then return 5 end
+    if rank==9 then return 4 end
+    if rank==8 or c.rescue_focus then return 3 end
+    if rank==7 then return 2 end
+    return 0
+end
+function M.protection_compare22(a,b)
+    if not a or not b then return nil end
+    local ra,rb=tonumber(a.offense_rank14613) or 0,tonumber(b.offense_rank14613) or 0
+    if ra<7 and rb<7 then return nil end
+    local x,y=M.protection_order22(a),M.protection_order22(b)
+    if x~=y then return x>y end
+end
 function M.compare_threat(a,rank_a,tti_a,b,rank_b,tti_b,deadline_margin)
     a,b=tonumber(a) or 0,tonumber(b) or 0
+    rank_a,rank_b=tonumber(rank_a) or 0,tonumber(rank_b) or 0
+    if rank_a>=7 or rank_b>=7 then
+        local x=M.protection_order22({threat_tier146=a,offense_rank14613=rank_a})
+        local y=M.protection_order22({threat_tier146=b,offense_rank14613=rank_b})
+        if x~=y then return x>y end
+    end
     if a~=b then return a>b end
     if a>=4 and finite(tti_a) and finite(tti_b) and tti_a>=0 and tti_b>=0
         and math.abs(tti_a-tti_b)>=(deadline_margin or .12) then return tti_a<tti_b end

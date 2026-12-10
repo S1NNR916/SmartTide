@@ -1,0 +1,114 @@
+[
+  {
+    "id": "OFFLINE49-001",
+    "incident": "P0-B18-GRENADE-LIFECYCLE-ORIENTATION-REGRESSION-14",
+    "area": "Quick",
+    "requirement": "Both actual Quick Flash selections resolve exact native direct branch, not ordinary wield.",
+    "executable_acceptance": "NOT_ATTEMPTED",
+    "evidence": "PENDING_INDEPENDENT_CURRENT_BUILD_AND_INSTALLED_BYTES"
+  },
+  {
+    "id": "OFFLINE49-002",
+    "incident": "P0-B18-GRENADE-LIFECYCLE-ORIENTATION-REGRESSION-14",
+    "area": "Quick",
+    "requirement": "Zealot knife selected native branch and actual current slot retained.",
+    "executable_acceptance": "NOT_ATTEMPTED",
+    "evidence": "PENDING_INDEPENDENT_CURRENT_BUILD_AND_INSTALLED_BYTES"
+  },
+  {
+    "id": "OFFLINE49-003",
+    "incident": "P0-B18-GRENADE-LIFECYCLE-ORIENTATION-REGRESSION-14",
+    "area": "Quick",
+    "requirement": "Exact requested and actual charge; partial or unqualified zero debit stays unknown.",
+    "executable_acceptance": "NOT_ATTEMPTED",
+    "evidence": "PENDING_INDEPENDENT_CURRENT_BUILD_AND_INSTALLED_BYTES"
+  },
+  {
+    "id": "OFFLINE49-004",
+    "incident": "P0-B18-GRENADE-LIFECYCLE-ORIENTATION-REGRESSION-14",
+    "area": "Quick",
+    "requirement": "Exact spawned host projectile and dispatch child; local dispatch never asserts remote effect.",
+    "executable_acceptance": "NOT_ATTEMPTED",
+    "evidence": "PENDING_INDEPENDENT_CURRENT_BUILD_AND_INSTALLED_BYTES"
+  },
+  {
+    "id": "OFFLINE49-005",
+    "incident": "P0-B18-GRENADE-LIFECYCLE-ORIENTATION-REGRESSION-14",
+    "area": "Quick",
+    "requirement": "Native terminal/current weapon or explicit handoff; no speculative restore.",
+    "executable_acceptance": "NOT_ATTEMPTED",
+    "evidence": "PENDING_INDEPENDENT_CURRENT_BUILD_AND_INSTALLED_BYTES"
+  },
+  {
+    "id": "OFFLINE49-006",
+    "incident": "P0-B18-GRENADE-LIFECYCLE-ORIENTATION-REGRESSION-14",
+    "area": "Quick",
+    "requirement": "Genuine physical input and identity changes cancel safely.",
+    "executable_acceptance": "NOT_ATTEMPTED",
+    "evidence": "PENDING_INDEPENDENT_CURRENT_BUILD_AND_INSTALLED_BYTES"
+  },
+  {
+    "id": "OFFLINE49-007",
+    "incident": "P0-B18-GRENADE-LIFECYCLE-ORIENTATION-REGRESSION-14",
+    "area": "Holy",
+    "requirement": "Live teammate and native hostile fire, no enemy anchor; exact current-view ground contact and all native guards.",
+    "executable_acceptance": "NOT_ATTEMPTED",
+    "evidence": "PENDING_INDEPENDENT_CURRENT_BUILD_AND_INSTALLED_BYTES"
+  },
+  {
+    "id": "OFFLINE49-008",
+    "incident": "P0-B18-GRENADE-LIFECYCLE-ORIENTATION-REGRESSION-14",
+    "area": "Holy",
+    "requirement": "Fire disappears, recipient moves or dies, geometry fails: no authorized throw.",
+    "executable_acceptance": "NOT_ATTEMPTED",
+    "evidence": "PENDING_INDEPENDENT_CURRENT_BUILD_AND_INSTALLED_BYTES"
+  },
+  {
+    "id": "OFFLINE49-009",
+    "incident": "P0-B18-GRENADE-LIFECYCLE-ORIENTATION-REGRESSION-14",
+    "area": "Barrel",
+    "requirement": "Ordinary low predicted far exposure without cap/immunity, stable health reserve and displacement envelope.",
+    "executable_acceptance": "NOT_ATTEMPTED",
+    "evidence": "PENDING_INDEPENDENT_CURRENT_BUILD_AND_INSTALLED_BYTES"
+  },
+  {
+    "id": "OFFLINE49-010",
+    "incident": "P0-B18-GRENADE-LIFECYCLE-ORIENTATION-REGRESSION-14",
+    "area": "Barrel",
+    "requirement": "Unknown native damage, vulnerable teammate, high expected damage, close blast and unsafe displacement rejected.",
+    "executable_acceptance": "NOT_ATTEMPTED",
+    "evidence": "PENDING_INDEPENDENT_CURRENT_BUILD_AND_INSTALLED_BYTES"
+  },
+  {
+    "id": "OFFLINE49-011",
+    "incident": "P0-B18-GRENADE-LIFECYCLE-ORIENTATION-REGRESSION-14",
+    "area": "DEV27",
+    "requirement": "Exact Extra press/hold/release, no primary input or extra owner.",
+    "executable_acceptance": "NOT_ATTEMPTED",
+    "evidence": "PENDING_INDEPENDENT_CURRENT_BUILD_AND_INSTALLED_BYTES"
+  },
+  {
+    "id": "OFFLINE49-012",
+    "incident": "P0-B18-GRENADE-LIFECYCLE-ORIENTATION-REGRESSION-14",
+    "area": "DEV27",
+    "requirement": "Legal ADS projectile and inherited sweep geometry/profile compared in same target context.",
+    "executable_acceptance": "NOT_ATTEMPTED",
+    "evidence": "PENDING_INDEPENDENT_CURRENT_BUILD_AND_INSTALLED_BYTES"
+  },
+  {
+    "id": "OFFLINE49-013",
+    "incident": "P0-B18-GRENADE-LIFECYCLE-ORIENTATION-REGRESSION-14",
+    "area": "DEV27",
+    "requirement": "Defense/physical/reload/context change preempts offense; no fabricated defense start or damage.",
+    "executable_acceptance": "NOT_ATTEMPTED",
+    "evidence": "PENDING_INDEPENDENT_CURRENT_BUILD_AND_INSTALLED_BYTES"
+  },
+  {
+    "id": "OFFLINE49-014",
+    "incident": "P0-B18-GRENADE-LIFECYCLE-ORIENTATION-REGRESSION-14",
+    "area": "DEV27",
+    "requirement": "Conditional blast not awarded damage without complete valuation; native start not contact/payment/effect receipt.",
+    "executable_acceptance": "NOT_ATTEMPTED",
+    "evidence": "PENDING_INDEPENDENT_CURRENT_BUILD_AND_INSTALLED_BYTES"
+  }
+]

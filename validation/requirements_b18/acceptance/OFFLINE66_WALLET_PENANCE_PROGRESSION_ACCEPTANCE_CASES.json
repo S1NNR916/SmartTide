@@ -1,0 +1,175 @@
+{
+  "checkpoint": "OFFLINE-66",
+  "status": "NOT_ATTEMPTED",
+  "inherits": [
+    "validation/requirements_b18/acceptance/OFFLINE65_RUNTIME_ACCEPTANCE_CASES.json"
+  ],
+  "inherited_case_count": 79,
+  "cases": [
+    {
+      "id": "O66-WALLET_FOUR",
+      "expected": "Require confirmed native account and exact-character rows for credits/marks/plasteel/diamantine; numeric zero accepted only as returned; missing, duplicate, malformed held.",
+      "executable_status": "NOT_ATTEMPTED"
+    },
+    {
+      "id": "O66-WALLET_PURCHASE",
+      "expected": "Native confirmed credit or marks change advances wallet generation; read confirms actual balances, not cached deduction.",
+      "executable_status": "NOT_ATTEMPTED"
+    },
+    {
+      "id": "O66-WALLET_CONTINUING_AUTOMATION",
+      "expected": "Read-only planning or queued work not a blanket wallet veto; actual incompatible write and native request owner defer.",
+      "executable_status": "NOT_ATTEMPTED"
+    },
+    {
+      "id": "O66-WALLET_DRAW",
+      "expected": "NATIVE_WALLET_READ_CONFIRMED then MODEL_UPDATED then native draw exact text/flags PRESENTATION_UPDATED; Promise resolution alone not settlement.",
+      "executable_status": "NOT_ATTEMPTED"
+    },
+    {
+      "id": "O66-WALLET_VIEW_TRANSITION",
+      "expected": "Dirty generation survives menu exit/entry; old request cannot update new view/owner; selected local player identity requalified.",
+      "executable_status": "NOT_ATTEMPTED"
+    },
+    {
+      "id": "O66-WALLET_RETRY",
+      "expected": "Transient failure retains same-context last verified model and bounded retry; stale result rejected; new identity never inherits old character values.",
+      "executable_status": "NOT_ATTEMPTED"
+    },
+    {
+      "id": "O66-WALLET_BOUNDED",
+      "expected": "Coalesce mutation bursts with ~2s qualified deferral; no periodic global wallet cache invalidation; shared native request semantics.",
+      "executable_status": "NOT_ATTEMPTED"
+    },
+    {
+      "id": "O66-PENANCE_SPARSE_READY",
+      "expected": "Known native definition + exact authenticated ready local record + sparse nil => OPEN; confirmed true => DONE.",
+      "executable_status": "NOT_ATTEMPTED"
+    },
+    {
+      "id": "O66-PENANCE_UNREADY",
+      "expected": "Unready/missing/wrong identity, unexpected map value or failed native read => UNKNOWN; no live plan from simulated account.",
+      "executable_status": "NOT_ATTEMPTED"
+    },
+    {
+      "id": "O66-PENANCE_UNKNOWN_BACKEND",
+      "expected": "Unknown multi_class backend ID does not invalidate known definitions; no invented definition.",
+      "executable_status": "NOT_ATTEMPTED"
+    },
+    {
+      "id": "O66-PENANCE_LATE_READY",
+      "expected": "Panel opened before data ready refreshes once native state ready; bounded shared refresh, not per-frame full catalogue.",
+      "executable_status": "NOT_ATTEMPTED"
+    },
+    {
+      "id": "O66-PENANCE_OWNER_CHANGE",
+      "expected": "Exact character profile change invalidates applicability; account-wide completion evidence does not substitute other class objectives.",
+      "executable_status": "NOT_ATTEMPTED"
+    },
+    {
+      "id": "O66-PENANCE_PROGRESS",
+      "expected": "Native progress/completion, profile/level/talent/equipment/filter generation invalidates shared state and all affected views.",
+      "executable_status": "NOT_ATTEMPTED"
+    },
+    {
+      "id": "O66-PENANCE_ARCHETYPES",
+      "expected": "All native supported archetypes retain correct applicability; no invented archetype; dauntless presentation unchanged.",
+      "executable_status": "NOT_ATTEMPTED"
+    },
+    {
+      "id": "O66-BUILD_LEVEL_BUDGET",
+      "expected": "Confirmed level or point-budget change invalidates plan and write hysteresis, even unchanged objectives; mission pending, earliest safe hub.",
+      "executable_status": "NOT_ATTEMPTED"
+    },
+    {
+      "id": "O66-BUILD_MAINTAIN_ACTIVE",
+      "expected": "AUTO_MAINTAIN updates already-selected managed preset through existing native transaction/readback; ordinary selection preserved.",
+      "executable_status": "NOT_ATTEMPTED"
+    },
+    {
+      "id": "O66-BUILD_MAINTAIN_INACTIVE",
+      "expected": "AUTO_MAINTAIN updates inactive managed saved preset without native activation; exact typed local saved readback.",
+      "executable_status": "NOT_ATTEMPTED"
+    },
+    {
+      "id": "O66-BUILD_SWITCH_EXPLICIT",
+      "expected": "AUTO_SWITCH_MANAGED/AUTO_ADAPT_ACTIVE preserve explicit activation policy; new maintain never switches ordinary preset.",
+      "executable_status": "NOT_ATTEMPTED"
+    },
+    {
+      "id": "O66-BUILD_LEGACY_PREFERENCE",
+      "expected": "Explicit MANUAL and AUTO_PREPARE preserved; absent mode defaults AUTO_MAINTAIN; ambiguous stored prepare value not overwritten.",
+      "executable_status": "NOT_ATTEMPTED"
+    },
+    {
+      "id": "O66-BUILD_FULL_MAIN_SPEC",
+      "expected": "Separate exact native main and specialization budgets; legal full allocation preferred before objective score; no overspend.",
+      "executable_status": "NOT_ATTEMPTED"
+    },
+    {
+      "id": "O66-BUILD_BOUNDED_CONTINUATION",
+      "expected": "Bounded coroutine direct legal search, alternate seeds and retry; search-limit not native impossibility; no underallocated settlement.",
+      "executable_status": "NOT_ATTEMPTED"
+    },
+    {
+      "id": "O66-BUILD_NO_PENANCE",
+      "expected": "No applicable penance still permits full legal class proposal; if no bounded full solution preserve previous and report exact blocker.",
+      "executable_status": "NOT_ATTEMPTED"
+    },
+    {
+      "id": "O66-BUILD_HYSTERESIS",
+      "expected": "New point and underallocated saved/live signature cannot be suppressed by unchanged score/signature.",
+      "executable_status": "NOT_ATTEMPTED"
+    },
+    {
+      "id": "O66-BUILD_OBSOLETE_LAYOUT",
+      "expected": "Obsolete managed layout kept as old typed witness, fresh current layout legal proposal then commit; no relabel old nodes.",
+      "executable_status": "NOT_ATTEMPTED"
+    },
+    {
+      "id": "O66-BUILD_BACKEND_MISMATCH",
+      "expected": "Actual observed exact native parser mismatch holds incompatible context, no fabricated versions or node mappings.",
+      "executable_status": "NOT_ATTEMPTED"
+    },
+    {
+      "id": "O66-BUILD_NO_DUPLICATE_WRITE",
+      "expected": "Existing native mutation owner, exact context/point budget revalidation and saved/native readback; no independent competing writer.",
+      "executable_status": "NOT_ATTEMPTED"
+    },
+    {
+      "id": "O66-GLOBAL_TYPED_COVERAGE",
+      "expected": "Separate roster, gear, identity, canonical, saved refs, pending, links, mastery, store and trait dimensions; no aggregate false complete.",
+      "executable_status": "NOT_ATTEMPTED"
+    },
+    {
+      "id": "O66-GLOBAL_OWNER_SCOPED",
+      "expected": "Single-owner MENU56 snapshot not complete account roster; independent global profile/gear read qualified against native roster.",
+      "executable_status": "NOT_ATTEMPTED"
+    },
+    {
+      "id": "O66-GLOBAL_PENDING_ISOLATION",
+      "expected": "Pending replacement not falsified unrelated gear identity; missing trait target not ordinary Power veto; unknown required coverage held.",
+      "executable_status": "NOT_ATTEMPTED"
+    },
+    {
+      "id": "O66-GLOBAL_STORE_INDEPENDENT",
+      "expected": "Store success not owned snapshot completeness; no later-wave/dedicated spending from unknown higher-tier evidence.",
+      "executable_status": "NOT_ATTEMPTED"
+    },
+    {
+      "id": "O66-GLOBAL_EARNED_RECOVERY",
+      "expected": "Qualified earned native claims continue during unknown frontier without new paid mutation; existing free reassignment and exact receipt reconciliation preserved.",
+      "executable_status": "NOT_ATTEMPTED"
+    },
+    {
+      "id": "O66-GLOBAL_CURIO_INVISIBLE",
+      "expected": "Exact native owner/gear fallback for already-attempted rarity receipt; no duplicate mutation; actual reserve hold remains.",
+      "executable_status": "NOT_ATTEMPTED"
+    },
+    {
+      "id": "O66-GLOBAL_READ_REUSE",
+      "expected": "Bounded context-qualified snapshot and readiness reuse; exact invalidation after relevant changes, no stale quote substitution.",
+      "executable_status": "NOT_ATTEMPTED"
+    }
+  ]
+}

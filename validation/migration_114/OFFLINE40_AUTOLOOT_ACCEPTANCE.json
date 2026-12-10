@@ -1,0 +1,373 @@
+[
+  {
+    "id": "OFFLINE40-AUTOLOOT-GEO-01",
+    "scenario": "Standard direct ray at real native actor; no camera assistance",
+    "source": "FUTURE_PROPOSAL_NOT_IMPLEMENTED",
+    "status": "NOT_ATTEMPTED",
+    "executable_acceptance": "NOT_ATTEMPTED"
+  },
+  {
+    "id": "OFFLINE40-AUTOLOOT-GEO-02",
+    "scenario": "Standard near cone inside/outside 0.4 rad; actual world bounds and obstruction",
+    "source": "FUTURE_PROPOSAL_NOT_IMPLEMENTED",
+    "status": "NOT_ATTEMPTED",
+    "executable_acceptance": "NOT_ATTEMPTED"
+  },
+  {
+    "id": "OFFLINE40-AUTOLOOT-GEO-03",
+    "scenario": "Ogryn actual extensions_ready geometry",
+    "source": "FUTURE_PROPOSAL_NOT_IMPLEMENTED",
+    "status": "NOT_ATTEMPTED",
+    "executable_acceptance": "NOT_ATTEMPTED"
+  },
+  {
+    "id": "OFFLINE40-AUTOLOOT-GEO-04",
+    "scenario": "Third-person hub no ordinary loot automation expansion",
+    "source": "FUTURE_PROPOSAL_NOT_IMPLEMENTED",
+    "status": "NOT_ATTEMPTED",
+    "executable_acceptance": "NOT_ATTEMPTED"
+  },
+  {
+    "id": "OFFLINE40-AUTOLOOT-GEO-05",
+    "scenario": "Target behind player not selected, no invented target",
+    "source": "FUTURE_PROPOSAL_NOT_IMPLEMENTED",
+    "status": "NOT_ATTEMPTED",
+    "executable_acceptance": "NOT_ATTEMPTED"
+  },
+  {
+    "id": "OFFLINE40-AUTOLOOT-GEO-06",
+    "scenario": "Visible focus-only target not actionable",
+    "source": "FUTURE_PROPOSAL_NOT_IMPLEMENTED",
+    "status": "NOT_ATTEMPTED",
+    "executable_acceptance": "NOT_ATTEMPTED"
+  },
+  {
+    "id": "OFFLINE40-AUTOLOOT-GEO-07",
+    "scenario": "Actual actor node changes on same unit; do not convert to zero",
+    "source": "FUTURE_PROPOSAL_NOT_IMPLEMENTED",
+    "status": "NOT_ATTEMPTED",
+    "executable_acceptance": "NOT_ATTEMPTED"
+  },
+  {
+    "id": "OFFLINE40-AUTOLOOT-GEO-08",
+    "scenario": "Large object bounds near edge and occlusion",
+    "source": "FUTURE_PROPOSAL_NOT_IMPLEMENTED",
+    "status": "NOT_ATTEMPTED",
+    "executable_acceptance": "NOT_ATTEMPTED"
+  },
+  {
+    "id": "OFFLINE40-AUTOLOOT-GEO-09",
+    "scenario": "Admitted hold turn away within native distance and collision",
+    "source": "FUTURE_PROPOSAL_NOT_IMPLEMENTED",
+    "status": "NOT_ATTEMPTED",
+    "executable_acceptance": "NOT_ATTEMPTED"
+  },
+  {
+    "id": "OFFLINE40-AUTOLOOT-GEO-10",
+    "scenario": "Admitted hold native cancellation on range/obstacle or release",
+    "source": "FUTURE_PROPOSAL_NOT_IMPLEMENTED",
+    "status": "NOT_ATTEMPTED",
+    "executable_acceptance": "NOT_ATTEMPTED"
+  },
+  {
+    "id": "OFFLINE40-AUTOLOOT-GEO-11",
+    "scenario": "Native actual node zero remains original; unknown not zero",
+    "source": "FUTURE_PROPOSAL_NOT_IMPLEMENTED",
+    "status": "NOT_ATTEMPTED",
+    "executable_acceptance": "NOT_ATTEMPTED"
+  },
+  {
+    "id": "OFFLINE40-AUTOLOOT-CHEST-01",
+    "scenario": "Closed ordinary chest instant success and actual state",
+    "source": "FUTURE_PROPOSAL_NOT_IMPLEMENTED",
+    "status": "NOT_ATTEMPTED",
+    "executable_acceptance": "NOT_ATTEMPTED"
+  },
+  {
+    "id": "OFFLINE40-AUTOLOOT-CHEST-02",
+    "scenario": "Locked chest or objective hack not bypassed",
+    "source": "FUTURE_PROPOSAL_NOT_IMPLEMENTED",
+    "status": "NOT_ATTEMPTED",
+    "executable_acceptance": "NOT_ATTEMPTED"
+  },
+  {
+    "id": "OFFLINE40-AUTOLOOT-CHEST-03",
+    "scenario": "Opened chest not reopened",
+    "source": "FUTURE_PROPOSAL_NOT_IMPLEMENTED",
+    "status": "NOT_ATTEMPTED",
+    "executable_acceptance": "NOT_ATTEMPTED"
+  },
+  {
+    "id": "OFFLINE40-AUTOLOOT-CHEST-04",
+    "scenario": "Spawned contents not active until native delay ends",
+    "source": "FUTURE_PROPOSAL_NOT_IMPLEMENTED",
+    "status": "NOT_ATTEMPTED",
+    "executable_acceptance": "NOT_ATTEMPTED"
+  },
+  {
+    "id": "OFFLINE40-AUTOLOOT-PICK-01",
+    "scenario": "Four material identities",
+    "source": "FUTURE_PROPOSAL_NOT_IMPLEMENTED",
+    "status": "NOT_ATTEMPTED",
+    "executable_acceptance": "NOT_ATTEMPTED"
+  },
+  {
+    "id": "OFFLINE40-AUTOLOOT-PICK-02",
+    "scenario": "Small/large ammo shortage thresholds and 1pp grace",
+    "source": "FUTURE_PROPOSAL_NOT_IMPLEMENTED",
+    "status": "NOT_ATTEMPTED",
+    "executable_acceptance": "NOT_ATTEMPTED"
+  },
+  {
+    "id": "OFFLINE40-AUTOLOOT-PICK-03",
+    "scenario": "Full reserve but missing clip; intentional policy versus native capacity",
+    "source": "FUTURE_PROPOSAL_NOT_IMPLEMENTED",
+    "status": "NOT_ATTEMPTED",
+    "executable_acceptance": "NOT_ATTEMPTED"
+  },
+  {
+    "id": "OFFLINE40-AUTOLOOT-PICK-04",
+    "scenario": "Havoc native amount and no duplicate modifier",
+    "source": "FUTURE_PROPOSAL_NOT_IMPLEMENTED",
+    "status": "NOT_ATTEMPTED",
+    "executable_acceptance": "NOT_ATTEMPTED"
+  },
+  {
+    "id": "OFFLINE40-AUTOLOOT-PICK-05",
+    "scenario": "Deployed ammo once per exact crate, native charges",
+    "source": "FUTURE_PROPOSAL_NOT_IMPLEMENTED",
+    "status": "NOT_ATTEMPTED",
+    "executable_acceptance": "NOT_ATTEMPTED"
+  },
+  {
+    "id": "OFFLINE40-AUTOLOOT-PICK-06",
+    "scenario": "Four actual world Stimm definitions and empty slot",
+    "source": "FUTURE_PROPOSAL_NOT_IMPLEMENTED",
+    "status": "NOT_ATTEMPTED",
+    "executable_acceptance": "NOT_ATTEMPTED"
+  },
+  {
+    "id": "OFFLINE40-AUTOLOOT-PICK-07",
+    "scenario": "Large pocketable crates and filled slot",
+    "source": "FUTURE_PROPOSAL_NOT_IMPLEMENTED",
+    "status": "NOT_ATTEMPTED",
+    "executable_acceptance": "NOT_ATTEMPTED"
+  },
+  {
+    "id": "OFFLINE40-AUTOLOOT-PICK-08",
+    "scenario": "Expedition two currency tiers and three small loot tiers",
+    "source": "FUTURE_PROPOSAL_NOT_IMPLEMENTED",
+    "status": "NOT_ATTEMPTED",
+    "executable_acceptance": "NOT_ATTEMPTED"
+  },
+  {
+    "id": "OFFLINE40-AUTOLOOT-PICK-09",
+    "scenario": "Expedition dropped loot ownership/native handler",
+    "source": "FUTURE_PROPOSAL_NOT_IMPLEMENTED",
+    "status": "NOT_ATTEMPTED",
+    "executable_acceptance": "NOT_ATTEMPTED"
+  },
+  {
+    "id": "OFFLINE40-AUTOLOOT-PICK-10",
+    "scenario": "Heavy loot/objective/medical station/manual categories excluded",
+    "source": "FUTURE_PROPOSAL_NOT_IMPLEMENTED",
+    "status": "NOT_ATTEMPTED",
+    "executable_acceptance": "NOT_ATTEMPTED"
+  },
+  {
+    "id": "OFFLINE40-AUTOLOOT-PICK-11",
+    "scenario": "Distinct large_ammunition_crate not deployed ammo",
+    "source": "FUTURE_PROPOSAL_NOT_IMPLEMENTED",
+    "status": "NOT_ATTEMPTED",
+    "executable_acceptance": "NOT_ATTEMPTED"
+  },
+  {
+    "id": "OFFLINE40-AUTOLOOT-FAITH-01",
+    "scenario": "Dauntless G all six resource models max charges zero; no auto grenade",
+    "source": "FUTURE_PROPOSAL_NOT_IMPLEMENTED",
+    "status": "NOT_ATTEMPTED",
+    "executable_acceptance": "NOT_ATTEMPTED"
+  },
+  {
+    "id": "OFFLINE40-AUTOLOOT-FAITH-02",
+    "scenario": "Dauntless F Holy Grenade does not make G pickup valid",
+    "source": "FUTURE_PROPOSAL_NOT_IMPLEMENTED",
+    "status": "NOT_ATTEMPTED",
+    "executable_acceptance": "NOT_ATTEMPTED"
+  },
+  {
+    "id": "OFFLINE40-AUTOLOOT-FAITH-03",
+    "scenario": "Native other class disable_grenade_pickups and talent sharing",
+    "source": "FUTURE_PROPOSAL_NOT_IMPLEMENTED",
+    "status": "NOT_ATTEMPTED",
+    "executable_acceptance": "NOT_ATTEMPTED"
+  },
+  {
+    "id": "OFFLINE40-AUTOLOOT-FAITH-04",
+    "scenario": "Setting grenades_threshold semantics explicitly agreed before change",
+    "source": "FUTURE_PROPOSAL_NOT_IMPLEMENTED",
+    "status": "NOT_ATTEMPTED",
+    "executable_acceptance": "NOT_ATTEMPTED"
+  },
+  {
+    "id": "OFFLINE40-AUTOLOOT-FAITH-05",
+    "scenario": "Native ammo sharing and special charges; no fabricated continuous refill",
+    "source": "FUTURE_PROPOSAL_NOT_IMPLEMENTED",
+    "status": "NOT_ATTEMPTED",
+    "executable_acceptance": "NOT_ATTEMPTED"
+  },
+  {
+    "id": "OFFLINE40-AUTOLOOT-STORE-01",
+    "scenario": "Free Stimm/grenade vs identical store identity",
+    "source": "FUTURE_PROPOSAL_NOT_IMPLEMENTED",
+    "status": "NOT_ATTEMPTED",
+    "executable_acceptance": "NOT_ATTEMPTED"
+  },
+  {
+    "id": "OFFLINE40-AUTOLOOT-STORE-02",
+    "scenario": "Store charge/currency not spent automatically",
+    "source": "FUTURE_PROPOSAL_NOT_IMPLEMENTED",
+    "status": "NOT_ATTEMPTED",
+    "executable_acceptance": "NOT_ATTEMPTED"
+  },
+  {
+    "id": "OFFLINE40-AUTOLOOT-STORE-03",
+    "scenario": "Unknown safe-zone/store readiness fails closed for auto",
+    "source": "FUTURE_PROPOSAL_NOT_IMPLEMENTED",
+    "status": "NOT_ATTEMPTED",
+    "executable_acceptance": "NOT_ATTEMPTED"
+  },
+  {
+    "id": "OFFLINE40-AUTOLOOT-FLOW-01",
+    "scenario": "Native target selection without HUD timing dependency",
+    "source": "FUTURE_PROPOSAL_NOT_IMPLEMENTED",
+    "status": "NOT_ATTEMPTED",
+    "executable_acceptance": "NOT_ATTEMPTED"
+  },
+  {
+    "id": "OFFLINE40-AUTOLOOT-FLOW-02",
+    "scenario": "HUD fallback exact owner/target/node/type and current state",
+    "source": "FUTURE_PROPOSAL_NOT_IMPLEMENTED",
+    "status": "NOT_ATTEMPTED",
+    "executable_acceptance": "NOT_ATTEMPTED"
+  },
+  {
+    "id": "OFFLINE40-AUTOLOOT-FLOW-03",
+    "scenario": "Parser current target replacement and same-frame native reselection",
+    "source": "FUTURE_PROPOSAL_NOT_IMPLEMENTED",
+    "status": "NOT_ATTEMPTED",
+    "executable_acceptance": "NOT_ATTEMPTED"
+  },
+  {
+    "id": "OFFLINE40-AUTOLOOT-FLOW-04",
+    "scenario": "Physical E press/hold wins without claiming native start",
+    "source": "FUTURE_PROPOSAL_NOT_IMPLEMENTED",
+    "status": "NOT_ATTEMPTED",
+    "executable_acceptance": "NOT_ATTEMPTED"
+  },
+  {
+    "id": "OFFLINE40-AUTOLOOT-FLOW-05",
+    "scenario": "One synthetic edge, no repeats on delayed response",
+    "source": "FUTURE_PROPOSAL_NOT_IMPLEMENTED",
+    "status": "NOT_ATTEMPTED",
+    "executable_acceptance": "NOT_ATTEMPTED"
+  },
+  {
+    "id": "OFFLINE40-AUTOLOOT-FLOW-06",
+    "scenario": "Local START is not success; host/server terminal attribution",
+    "source": "FUTURE_PROPOSAL_NOT_IMPLEMENTED",
+    "status": "NOT_ATTEMPTED",
+    "executable_acceptance": "NOT_ATTEMPTED"
+  },
+  {
+    "id": "OFFLINE40-AUTOLOOT-FLOW-07",
+    "scenario": "Local cancel vs actual server stopped callback and late result",
+    "source": "FUTURE_PROPOSAL_NOT_IMPLEMENTED",
+    "status": "NOT_ATTEMPTED",
+    "executable_acceptance": "NOT_ATTEMPTED"
+  },
+  {
+    "id": "OFFLINE40-AUTOLOOT-FLOW-08",
+    "scenario": "No stale hold after native reset, reload or ownership change",
+    "source": "FUTURE_PROPOSAL_NOT_IMPLEMENTED",
+    "status": "NOT_ATTEMPTED",
+    "executable_acceptance": "NOT_ATTEMPTED"
+  },
+  {
+    "id": "OFFLINE40-AUTOLOOT-FLOW-09",
+    "scenario": "Protected reload, sprint and manual movement no synthetic interruption",
+    "source": "FUTURE_PROPOSAL_NOT_IMPLEMENTED",
+    "status": "NOT_ATTEMPTED",
+    "executable_acceptance": "NOT_ATTEMPTED"
+  },
+  {
+    "id": "OFFLINE40-AUTOLOOT-FLOW-10",
+    "scenario": "Puzzle, medical, deployment owners and exact handoff",
+    "source": "FUTURE_PROPOSAL_NOT_IMPLEMENTED",
+    "status": "NOT_ATTEMPTED",
+    "executable_acceptance": "NOT_ATTEMPTED"
+  },
+  {
+    "id": "OFFLINE40-AUTOLOOT-FLOW-11",
+    "scenario": "Delivered timeout fences exact owner/extension; no silent re-arm",
+    "source": "FUTURE_PROPOSAL_NOT_IMPLEMENTED",
+    "status": "NOT_ATTEMPTED",
+    "executable_acceptance": "NOT_ATTEMPTED"
+  },
+  {
+    "id": "OFFLINE40-AUTOLOOT-FLOW-12",
+    "scenario": "Scene, player, extension, disable/re-enable, reconnect retirement",
+    "source": "FUTURE_PROPOSAL_NOT_IMPLEMENTED",
+    "status": "NOT_ATTEMPTED",
+    "executable_acceptance": "NOT_ATTEMPTED"
+  },
+  {
+    "id": "OFFLINE40-AUTOLOOT-FLOW-13",
+    "scenario": "Clock missing and frame/resimulation evidence; no manufactured time",
+    "source": "FUTURE_PROPOSAL_NOT_IMPLEMENTED",
+    "status": "NOT_ATTEMPTED",
+    "executable_acceptance": "NOT_ATTEMPTED"
+  },
+  {
+    "id": "OFFLINE40-AUTOLOOT-FLOW-14",
+    "scenario": "Teammate ammo ping remains informational and bounded",
+    "source": "FUTURE_PROPOSAL_NOT_IMPLEMENTED",
+    "status": "NOT_ATTEMPTED",
+    "executable_acceptance": "NOT_ATTEMPTED"
+  },
+  {
+    "id": "OFFLINE40-AUTOLOOT-FLOW-15",
+    "scenario": "No new world scanner, camera/replication writes or native target override",
+    "source": "FUTURE_PROPOSAL_NOT_IMPLEMENTED",
+    "status": "NOT_ATTEMPTED",
+    "executable_acceptance": "NOT_ATTEMPTED"
+  },
+  {
+    "id": "OFFLINE40-AUTOLOOT-FLOW-16",
+    "scenario": "Dedicated host vs client, latency and failed authoritative interaction",
+    "source": "FUTURE_PROPOSAL_NOT_IMPLEMENTED",
+    "status": "NOT_ATTEMPTED",
+    "executable_acceptance": "NOT_ATTEMPTED"
+  },
+  {
+    "id": "OFFLINE40-AUTOLOOT-FLOW-17",
+    "scenario": "Current electrified interactee and changing native eligibility; no unsafe synthetic request",
+    "source": "FUTURE_PROPOSAL_NOT_IMPLEMENTED",
+    "status": "NOT_ATTEMPTED",
+    "executable_acceptance": "NOT_ATTEMPTED"
+  },
+  {
+    "id": "OFFLINE40-AUTOLOOT-FLOW-18",
+    "scenario": "UI/menu input filtering preserved",
+    "source": "FUTURE_PROPOSAL_NOT_IMPLEMENTED",
+    "status": "NOT_ATTEMPTED",
+    "executable_acceptance": "NOT_ATTEMPTED"
+  },
+  {
+    "id": "OFFLINE40-AUTOLOOT-FLOW-19",
+    "scenario": "Native interaction input override/hold semantics; unsupported variants stay manual",
+    "source": "FUTURE_PROPOSAL_NOT_IMPLEMENTED",
+    "status": "NOT_ATTEMPTED",
+    "executable_acceptance": "NOT_ATTEMPTED"
+  }
+]

@@ -1117,6 +1117,34 @@ end
 -- Same shape as WeaponStats:get_comparing_stats(), rebuilt here so we never pay
 -- for a full WeaponStats instance (which computes DPS, damage profiles, etc.)
 -- on what can be a per-frame UI path.
+-- Exact new-mark identity and complete native stat coverage. Unknown is not
+-- a low-quality roll. Do not repair malformed or mismatched native item data.
+local function new_mark_schema36(item, archetype)
+    local rule = WeaponData.source_rules36 and WeaponData.source_rules36[item.weapon_template]
+    if not rule then return true end
+    if not rule.classes[archetype or ""] then return false end
+    local template = WeaponTemplates[item.weapon_template]
+    local defs = template and template.base_stats
+    local stats = item.base_stats
+    if type(defs) ~= "table" or type(stats) ~= "table" or #stats ~= 5 then return false end
+    local native_keys, seen_display, count = {}, {}, 0
+    for name, def in pairs(defs) do
+        local display = type(def) == "table" and def.display_name
+        if type(name) ~= "string" or not display or not rule.schema[display] or seen_display[display] then return false end
+        native_keys[name] = display; seen_display[display] = true; count = count + 1
+    end
+    if count ~= 5 then return false end
+    local seen, actual = {}, 0
+    for index, stat in pairs(stats) do
+        if type(index) ~= "number" or index < 1 or index > 5 or index ~= math.floor(index)
+            or type(stat) ~= "table" or not native_keys[stat.name] or seen[stat.name] then return false end
+        local v = stat.value
+        if type(v) ~= "number" or v ~= v or v < 0 or v > 1 then return false end
+        seen[stat.name] = true; actual = actual + 1
+    end
+    return actual == 5
+end
+
 local function get_comparing_stats(item)
 	local weapon_template = WeaponTemplates[item.weapon_template]
 	local weapon_base_stats = weapon_template and weapon_template.base_stats
@@ -1299,6 +1327,7 @@ end
 
 -- display_name -> whole percent, rounded the same way the item card rounds it.
 local function get_stat_percentages(item)
+	local strict_schema = WeaponData.source_rules36 and WeaponData.source_rules36[item.weapon_template]
 	local stats = get_comparing_stats(item)
 
 	if not stats then
@@ -1309,16 +1338,23 @@ local function get_stat_percentages(item)
 		-- Items.expertise_level returns two values, so it has to land in a local
 		-- first: tonumber(x, y) would read the second one as a numeric base.
 		local expertise_text = Items.expertise_level(item, true)
-		local current_expertise = tonumber(expertise_text) or 0
+		local current_expertise = tonumber(expertise_text)
+		if strict_schema and (not current_expertise or current_expertise ~= current_expertise or current_expertise < 0 or current_expertise >= math.huge) then return nil end
+		current_expertise = current_expertise or 0
 		local remaining_expertise = Items.max_expertise_level() - current_expertise
 
 		if remaining_expertise > 0 then
 			local max_stats = Items.preview_stats_change(item, remaining_expertise, stats)
 
+			if strict_schema and type(max_stats) ~= "table" then return nil end
 			if max_stats then
 				for i = 1, #stats do
 					local max_stat = max_stats[stats[i].display_name]
 
+					if strict_schema then
+						local v = type(max_stat) == "table" and max_stat.fraction
+						if type(v) ~= "number" or v ~= v or v < 0 or v > 1 then return nil end
+					end
 					if max_stat and max_stat.fraction then
 						-- Through the ceiling, never straight from the preview:
 						-- the same call returns 60 or 61 for the same stat on
@@ -1683,7 +1719,7 @@ local function evaluate_item(item, archetype_name)
 	-- A god spread is every stat except the single lowest sitting at or above the
 	-- threshold. A tie for lowest fails this, which is correct: two low rolls
 	-- means budget was wasted somewhere it did not need to be.
-	local threshold = mod.settings.threshold
+	local threshold = options.source_preferred36 and game_max_stat_value() or mod.settings.threshold
 	local is_god_spread = true
 
 	for name, value in pairs(percentages) do
@@ -1765,6 +1801,15 @@ local function evaluate_item(item, archetype_name)
 	local exceptional = rating > max_rating + 0.5
 		or displayed_rating > max_rating
 
+	local source_rule36 = WeaponData.source_rules36 and WeaponData.source_rules36[item.weapon_template]
+	local strict_shape36 = true
+	if source_rule36 then
+		local nominal_dump = max_rating - 4 * max_stat
+		strict_shape36 = tied_count == 1 and lowest_value == nominal_dump and math.abs(rating-max_rating) <= 0.5 and not exceptional
+		for name, value in pairs(percentages) do
+			if name ~= lowest_stat and value ~= max_stat then strict_shape36 = false end
+		end
+	end
 	local status, matched_index = VERDICT_NOT_GOD, nil
 
 	-- THE ladder: every stat on the weapon, ordered by the community's live
@@ -1811,7 +1856,7 @@ local function evaluate_item(item, archetype_name)
 	-- A personal override outranks the vote pool outright, at any sample size:
 	-- the counts stay printed, the ORDER is the player's. Same mechanism as
 	-- the sample gate, so everything downstream already knows what it means.
-	if options.override then
+	if options.override or options.source_preferred36 then
 		votes_gated = true
 	end
 
@@ -1984,6 +2029,8 @@ local function evaluate_item(item, archetype_name)
 	return {
 		status = status,
 		options = options,
+		source_rule36 = source_rule36 ~= nil,
+		strict_native_shape36 = source_rule36 and strict_shape36 or nil,
 		matched_index = matched_index,
 		lowest_stat = lowest_stat,
 		lowest_value = lowest_value,
@@ -2311,6 +2358,7 @@ mod.get_verdict_for_archetype = function (item, archetype_name)
 	if not WEAPON_ITEM_TYPES[item.item_type] or not item.weapon_template then
 		return nil
 	end
+	if not new_mark_schema36(item, archetype_name) then return nil end
 
 	local cache_key = cache_key_for(item, archetype_name)
 
@@ -3186,7 +3234,12 @@ local function mark_label(weapon_template, digits)
 		or weapon_template
 	local tpl = digits == "0" and family or (family .. "_m" .. digits)
 
-	local ok, named = pcall(Localize, "loc_weapon_mark_" .. tpl)
+	local key = "loc_weapon_mark_" .. tpl
+	local localization = Managers and Managers.localization
+	local exists = WeaponTemplates[tpl] and localization
+		and type(localization.exists) == "function" and localization:exists(key)
+	local ok, named
+	if exists == true then ok, named = pcall(Localize, key) end
 
 	if ok and type(named) == "string" and named ~= ""
 		and not string.find(named, "loc_weapon_mark", 1, true)
@@ -3196,7 +3249,9 @@ local function mark_label(weapon_template, digits)
 
 	local def = WeaponTemplates[tpl]
 	local ok2, localized = pcall(function ()
-		return def and def.display_name and Localize(def.display_name)
+		local key = def and def.display_name
+		if type(key) == "string" and localization and type(localization.exists) == "function"
+			and localization:exists(key) then return Localize(key) end
 	end)
 	local mark = ok2 and type(localized) == "string"
 		and string.match(localized, "[Mm][Kk]%s*[IVXLCivxlc]+")
@@ -3763,6 +3818,7 @@ local function polish_option_short(text)
 	translated = string.gsub(translated, "(%d+/%d+) agree", "%1 zgodnych")
 	translated = string.gsub(translated, "no sample data", "brak danych z buildów")
 	translated = string.gsub(translated, "default pick", "domyślny wybór")
+	translated = string.gsub(translated, "1%.14 provisional preference", "preferencja 1.14 (wstępna)")
 	translated = string.gsub(translated, "single%-target play", "gra pod pojedynczy cel")
 	translated = string.gsub(translated, "talents carry damage", "obrażenia z talentów")
 	translated = string.gsub(translated, "toxin does the work", "toksyna robi robotę")
@@ -3797,7 +3853,7 @@ local POLISH_STAT_NOTES = {
 	loc_stats_display_first_target_stat = "Obrażenia pierwszego przeciwnika trafionego zamachem.",
 	loc_stats_display_heat_management = "Pojemność cieplna i zarządzanie przegrzaniem.",
 	loc_stats_display_heat_management_powersword_2h = "Pojemność cieplna i zarządzanie przegrzaniem.",
-	loc_stats_display_mobility_stat = "Prędkość sprintu, ruch podczas celowania i dystans uniku. 60% nadal przekracza 51% wymagane do pełnych uników.",
+	loc_stats_display_mobility_stat = "Parametry ruchu i uników zależą od natywnego szablonu danej broni; 60% nie gwarantuje zachowania pełnej liczby uników.",
 	loc_stats_display_power_output = "Siła aktywowanego efektu mocy.",
 	loc_stats_display_power_output_powermaul_shield_p1 = "Siła aktywowanego efektu mocy.",
 	loc_stats_display_power_stat = "Siła i obrażenia zależne od mocy broni.",
@@ -3808,11 +3864,19 @@ local POLISH_STAT_NOTES = {
 	loc_stats_display_warp_resist_stat = "Zagrożenie generowane przez broń i odporność na Warp.",
 }
 
-local function localized_recommendation_note(stat, fallback)
+local function localized_recommendation_note(stat, fallback, mark)
 	if not polish_hud_enabled() then
 		return fallback
 	end
 
+    local rule = WeaponData.source_rules36 and WeaponData.source_rules36[mark or ""]
+    if rule and stat == rule.dump then
+        local note = stat == "loc_stats_display_defense_stat"
+            and "Wstępna preferencja Defense 60: zachowuje pozostałe cztery statystyki, lecz zwiększa koszt bloku i pchnięcia oraz ogranicza parametry uników."
+            or "Preferencja Mobility 60: zachowuje pozostałe cztery statystyki kosztem parametrów ruchu i uników."
+        if rule.extra_dodge then note = note .. " Natywny szablon: bazowy limit efektywnych uników 3 przy 60 i 4 przy 80, przed modyfikatorami buildu." end
+        return note
+    end
 	return POLISH_STAT_NOTES[stat] or "Opis tej statystyki jest używany do wyboru najlepszego dump statu dla tej broni."
 end
 
@@ -4986,7 +5050,7 @@ local function insert_detail_entries(self, layout, item)
 		-- when the weapon missed.
 		entries[#entries + 1] = {
 			widget_type = "gsc_note",
-			text = stat_display_name(relevant.stat) .. " - " .. localized_recommendation_note(relevant.stat, relevant.note),
+			text = stat_display_name(relevant.stat) .. " - " .. localized_recommendation_note(relevant.stat, relevant.note, item.weapon_template),
 		}
 	end
 

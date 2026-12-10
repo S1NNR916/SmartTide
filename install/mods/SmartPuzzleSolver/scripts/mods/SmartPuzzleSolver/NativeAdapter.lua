@@ -32,6 +32,41 @@ function A.local_context(handler)
     if msid~=sid then return nil,nil,nil,nil,"SESSION_ID_MISMATCH" end
     return m,u,cs,p,"CONTEXT_READY"
 end
+-- HOTFIX8: native Decode generation observations, never a state writer.
+function A.decode_identity8(m)
+    if A.kind(m)~="decode_symbols" or type(m.player_session_id)~="function"
+        or type(m.start_time)~="function" or not m._minigame_unit then return nil end
+    return {unit=m._minigame_unit,sid=m:player_session_id(),start=m:start_time()}
+end
+function A.decode_local_owner8(sid)
+    local pm=Managers and Managers.player
+    local p=pm and type(pm.local_player_safe)=="function" and pm:local_player_safe(1)
+    if sid==nil or not p or p.remote or type(p.session_id)~="function" or p:session_id()~=sid
+        or not p.player_unit or not Unit.alive(p.player_unit) then return nil end
+    return p.player_unit
+end
+function A.decode_ready8(m,owner)
+    local id=A.decode_identity8(m)
+    if not id or A.decode_local_owner8(id.sid)~=owner or owner==nil
+        or not A.finite(id.start) or type(m.current_stage)~="function"
+        or type(m.current_decode_target)~="function" or type(m.sweep_duration)~="function"
+        or type(m.symbols)~="function" then return nil end
+    local stage,target,items,stages,sweep=m:current_stage(),m:current_decode_target(),
+        m._decode_symbols_items_per_stage,m._stage_amount,m:sweep_duration()
+    if not A.finite(stage) or stage%1~=0 or stage<1 or not A.finite(stages) or stages%1~=0 or stage>stages
+        or not A.finite(items) or items%1~=0 or items<2 or items*stages>256
+        or not A.finite(target) or target%1~=0 or target<1 or target>items
+        or not A.finite(sweep) or sweep<=0 then return nil end
+    local symbols=m:symbols()
+    if type(symbols)~="table" or #symbols~=items*stages then return nil end
+    -- Verify the current native stage has a complete actual symbol set.
+    for i=(stage-1)*items+1,stage*items do
+        local v=symbols[i]
+        if not A.finite(v) or v%1~=0 or v<1 or v>items*stages then return nil end
+    end
+    id.stage,id.target=stage,target
+    return id
+end
 function A.state(m) return m:state(),m:current_stage() end
 function A.clock()
     local tm=Managers.time

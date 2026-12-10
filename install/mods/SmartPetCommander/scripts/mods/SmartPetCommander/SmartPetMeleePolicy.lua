@@ -56,7 +56,9 @@ function M.capped_discharge(ae,unit,charges,summary)
         if not stats or not drain or not rate then return false end
         local flat=number(stats[pool..'_resource_flat_regen'],0)
         local factor=number(stats[pool..'_resource_regen_modifier'],1)
-        return (rate+flat)*factor>drain
+        local multiplier=number(stats[pool..'_resource_regen_multiplier'],nil)
+        if stats[pool..'_resource_regen_multiplier']==nil then multiplier=1 end
+        return multiplier~=nil and (rate+flat)*factor*multiplier>drain
     end)
     return ok and allowed==true
 end
@@ -137,15 +139,56 @@ function M.breed_text(f)
     return table.concat(out,',')
 end
 function M.install(mod,deps)
+    if mod._v45_policy_install39==M then return end
     mod._v45_policy=M
-    local core = get_mod("SmartCombatCore")
     local fallback_epoch=0
-    mod._v45_discharge_forecast = core._v47_f_api.effect_forecast
-    mod._v47_fallback_gate=core._v47_f_api.new(function(event,p,detail)
-        mod:info('SmartPetF47 %s id=%s ability=%s reason=%s charges_before=%s cost=%s debit=%s payment=%s terminal=%s detail=%s',
-            tostring(event),tostring(p.id),tostring(p.id_name),tostring(p.token and p.token.reason),tostring(p.before),
-            tostring(p.native_cost),tostring(p.observed_debit),tostring(p.payment),tostring(p.terminal),tostring(detail))
-    end)
+    local bound_core,bound_generation
+    local function retire_provider39()
+        local gate=mod._v47_fallback_gate
+        if gate then gate:reset() end
+        mod._v47_fallback_gate=nil
+        mod._v47_fallback_prepared=nil
+        mod._v47_f_prepared=nil
+        mod._v45_pending_f=nil
+        if bound_generation and VALID_F_REASON[mod._auto_f_last_reason] then
+            mod._auto_f_request=false
+            mod._auto_f_request_t=0
+        end
+        bound_core,bound_generation=nil,nil
+        fallback_epoch=fallback_epoch+1
+    end
+    -- Do not manufacture a fallback gate from a partially initialized Core.
+    -- The generation token changes only when the real Core script finishes.
+    function mod._v47_bind_provider39()
+        local owner=get_mod("SmartCombatCore")
+        local generation=owner and type(owner._startup_provider39)=="function"
+            and owner._startup_provider39()
+        if owner and type(owner.is_enabled)=="function" and not owner:is_enabled() then generation=nil end
+        if bound_core and (owner~=bound_core or generation~=bound_generation) then
+            retire_provider39()
+        end
+        if not generation then return nil end
+        if bound_generation~=generation then
+            local gate=generation.api.new(function(event,p,detail)
+                mod:info('SmartPetF47 %s id=%s ability=%s reason=%s charges_before=%s cost=%s debit=%s payment=%s terminal=%s detail=%s',
+                    tostring(event),tostring(p.id),tostring(p.id_name),tostring(p.token and p.token.reason),tostring(p.before),
+                    tostring(p.native_cost),tostring(p.observed_debit),tostring(p.payment),tostring(p.terminal),tostring(detail))
+            end)
+            assert(type(gate)=="table" and type(gate.reset)=="function", "SmartPet real discharge gate missing")
+            mod._v47_fallback_gate=gate
+            bound_core,bound_generation=owner,generation
+            mod:info("SMARTPET_STARTUP39 discharge_provider=READY")
+        end
+        return owner,mod._v47_fallback_gate,generation.api,generation.clock
+    end
+    function mod._v45_discharge_forecast(...)
+        local _,gate,api=mod._v47_bind_provider39()
+        if not gate then return nil end
+        return api.effect_forecast(...)
+    end
+    function mod._v47_release_provider39()
+        retire_provider39()
+    end
     function mod._v45_reset()
         fallback_epoch=fallback_epoch+1
         if mod._v47_fallback_gate then mod._v47_fallback_gate:reset() end
@@ -155,6 +198,8 @@ function M.install(mod,deps)
         mod._v45_cast_id=0
         mod._v45_log_times={}
     end
+    -- Retire a genuine stale gate left by a prior script generation, if any.
+    retire_provider39()
     mod._v45_reset()
     function mod._v45_note(key,text,gap)
         local times=mod._v45_log_times or {};mod._v45_log_times=times
@@ -236,15 +281,16 @@ function M.install(mod,deps)
             mod._auto_doctrine_staged=mod._auto_doctrine_prepare_input(player_unit,stop)
             return mod._auto_doctrine_staged~=nil
         end
-        local gate=mod._v47_fallback_gate
+        local _,gate,api,clock=mod._v47_bind_provider39()
+        if not gate then return false end
         local now=deps.now()
         local useful=mod._v45_f_final_allowed(reason,player_unit)
-        gate:observe(now,player_unit,core.smart_time,fallback_epoch,useful)
+        gate:observe(now,player_unit,clock,fallback_epoch,useful)
         if not useful then
             return false
         end
         local token={kind='routine',reason=reason}
-        local stamp=gate:allow(now,token) and core._v47_f_api.capture(player_unit,core.smart_time,fallback_epoch)
+        local stamp=gate:allow(now,token) and api.capture(player_unit,clock,fallback_epoch)
         if not stamp then return false end
         mod._v47_fallback_prepared={stamp=stamp,token=token}
         return true
@@ -256,25 +302,27 @@ function M.install(mod,deps)
             if stamp then mod._auto_doctrine_input_emitted(stamp,service) end
             return
         end
+        local _,gate=mod._v47_bind_provider39()
         local p=mod._v47_fallback_prepared
-        if p then
+        if p and gate then
             p.stamp.legacy_service=service
-            local ticket=mod._v47_fallback_gate:emitted(deps.now(),p.stamp,p.token)
+            local ticket=gate:emitted(deps.now(),p.stamp,p.token)
             mod._v47_f_note_emitted(p.stamp.unit,ticket)
         end
         mod._v47_fallback_prepared=nil
     end
     function mod._v47_f_fallback_input(now,unit,service,raw,cached,manual)
-        local gate=mod._v47_fallback_gate
+        local _,gate,_,clock=mod._v47_bind_provider39()
+        if not gate then return end
         local pending=gate.pending
         local fallback=not mod._smartdefense_active()
         if pending and fallback and (manual or raw==true or cached==true
             and (not pending.legacy_service or pending.legacy_service~=service
-                or pending.fixed~=core.smart_time:now("fixed"))) then
+                or pending.fixed~=clock:now("fixed"))) then
             gate:takeover(now,manual and "manual-handoff" or "unowned-F")
             fallback_epoch=fallback_epoch+1
         end
-        gate:observe(now,fallback and unit or nil,core.smart_time,fallback_epoch)
+        gate:observe(now,fallback and unit or nil,clock,fallback_epoch)
     end
     function mod._v45_f_final_allowed(reason,player_unit)
         if not VALID_F_REASON[reason] then return false end
@@ -289,6 +337,7 @@ function M.install(mod,deps)
             local charges=ae:remaining_ability_charges('combat_ability')
             local spend=M.f_cost(charges)
             local radius=mod._v45_discharge_forecast(ctx.unit,name=='cryptic_discharge',spend)
+            if type(radius)~="number" then return false end
             local f=mod._v45_forecast(ctx,radius,true)
             local summary=mod._threat_summary or {}
             local core=get_mod("SmartCombatCore")
@@ -359,15 +408,22 @@ function M.install(mod,deps)
     mod:hook_safe('ActionCrypticDischarge','start',function(self,settings,t,_scale,params)
         local ctx=deps.ctx()
         if not ctx or self._player_unit~=ctx.unit or mod._smartdefense_active() then return end
-        local ticket=mod._v47_fallback_gate:ack(deps.now(),ctx.unit,core.smart_time,fallback_epoch,self,settings,t,params)
+        local _,gate,_,clock=mod._v47_bind_provider39()
+        if not gate then return end
+        local ticket=gate:ack(deps.now(),ctx.unit,clock,fallback_epoch,self,settings,t,params)
         if ticket then mod._v47_f_note_accepted(ticket) end
     end)
     mod:hook_safe('ActionCrypticDischarge','finish',function(self,reason,_data,t,_elapsed,settings)
         local ctx=deps.ctx()
         if ctx and self._player_unit==ctx.unit then
-            mod._v47_fallback_gate:finish(ctx.unit,core.smart_time,fallback_epoch,self,settings,t,reason)
+            local _,gate,_,clock=mod._v47_bind_provider39()
+            if gate then gate:finish(ctx.unit,clock,fallback_epoch,self,settings,t,reason) end
         end
     end)
+    mod._v45_policy_install39=M
+    if not mod._v47_bind_provider39() then
+        mod:warning("SMARTPET_STARTUP39 discharge_provider=DEFERRED")
+    end
     mod._v45_note('BUILD','package=4.5.47 F-gate=ack+current-reason F-reserve=1 skull-reserve=1 medicae-helper-radius=15m')
 end
 return M

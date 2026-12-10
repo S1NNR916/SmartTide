@@ -1,5 +1,5 @@
 local mod = get_mod("BetterInventory")
-if type(mod.info)=="function" then mod:info("NEXT68.1_SOURCE_ID release=SMARTFAMILY_NEXT68.1 source_sha256=f90f2e94201f51a15bdd39747b62a0f5b490bff35f156aaeb857b3eae334705b revision=18 build=R9_SMM_143_FIX_B18") end
+if type(mod.info)=="function" then mod:info("NEXT68.1_SOURCE_ID release=SMARTFAMILY_NEXT68.1 source_sha256=76057d735722508f9a0e23a52b9c150a23dbe172ce3d718e8ed6db81a5bf22d7 revision=18 build=R9_SMM_143_FIX_B18") end
 -- Favorite provenance is trusted only during this observed runtime. Favorites
 -- may have been edited while the mod was absent; old certificates are not proof
 -- of user consent. This clears metadata only, never an item's Favorite flag.
@@ -75,15 +75,8 @@ end
 
 apply_curio_progressive_profile_once()
 
--- HOTFIX60: explicit user preference. No automatic Curio consecration ever.
--- Disable previously saved ON once; backend guards below remain authoritative
--- even if an old setting is reenabled manually by another mod/profile.
-local CURIO_MANUAL_RARITY_ONCE60 = "_automatic_curio_manual_rarity_hf60"
-if mod:get(CURIO_MANUAL_RARITY_ONCE60) ~= true then
-    mod:set("automatic_curio_consecrate_transcendent", false, false)
-    mod:set(CURIO_MANUAL_RARITY_ONCE60, true, false)
-end
-mod:info("CURIO HOTFIX60 automatic_rarity=BLOCKED manual_upgrades_only=true verified_godroll_T4_copy=ON")
+-- OFFLINE59 supersedes the former manual-only rarity policy.
+mod:info("CURIO verified_owned_rarity_only=true automatic_trait_mutations=false; OFFLINE60 account_power_waves=100/200/300/400/500/20 dedicated_fodder=global_priority_scan")
 
 -- HOTFIX51: one-time migration to the explicitly approved collection target.
 -- Saved preferences changed after the migration remain under the user's control.
@@ -287,6 +280,16 @@ if mod:get("_betterinventory_profile32_applied")~=true then
     mod:set("automatic_non_godroll_migration32",true,false)
     mod:set("h40_auto_craft117_enabled",true,false)
     mod:set("_betterinventory_profile32_applied",true,false)
+end
+
+-- OFFLINE59: apply only the newly authorized policy defaults once, even on
+-- previously initialized profile32 installations. Do not reset unrelated settings.
+if mod:get("_betterinventory_policy59_applied")~=true then
+    mod:set("automatic_non_godroll_migration32",true,false)
+    mod:set("automatic_curio_allow_manual_preset_migration31",true,false)
+    mod:set("automatic_curio_consecrate_transcendent",true,false)
+    mod:set("automatic_curio_complete_final_t4",false,false)
+    mod:set("_betterinventory_policy59_applied",true,false)
 end
 
 local RuntimeLifecycle = no_op_module(mod:io_dofile("BetterInventory/scripts/mods/BetterInventory/BetterInventory_runtime_lifecycle"), "BetterInventory_runtime_lifecycle.lua")
@@ -649,6 +652,30 @@ mod.auto_crafter_is_busy = function()
 	return ok and busy == true
 end
 
+mod.penance_read_conflict66 = function()
+    local s=AutoCrafter.snapshot()
+    return AccountMutationGuard.has_pending() or type(s)~="table" or s.operation_inflight==true
+        or s.operation_quarantined==true or (tonumber(s.auxiliary_inflight_count) or 0)>0
+        or (type(AccountMutationGuard.wallet_pending66)=="function" and AccountMutationGuard.wallet_pending66())
+end
+
+mod.progression_mastery_tracks68=function()
+    return AccountMutationGuard.read_progression68(Managers and Managers.data_service and Managers.data_service.mastery)
+end
+mod.progression_mastery_read67=function(pattern)
+    return AccountMutationGuard.read_claim63(Managers and Managers.data_service and Managers.data_service.mastery,pattern)
+end
+mod.penance_mastery_snapshot67=function(now)
+    if type(AccountMutationGuard.penance_mastery_snapshot67)~="function" then return nil,"MASTERY_READ_PORT_UNKNOWN" end
+    return AccountMutationGuard.penance_mastery_snapshot67(Managers and Managers.data_service and Managers.data_service.mastery,now)
+end
+mod.penance_mastery_invalidate67=function()
+    if type(AccountMutationGuard.invalidate_mastery_snapshot67)=="function" then AccountMutationGuard.invalidate_mastery_snapshot67() end
+end
+mod.penance_inventory_generation67=function()
+    return type(AccountMutationGuard.inventory_generation67)=="function" and AccountMutationGuard.inventory_generation67() or nil
+end
+
 mod.auto_crafter_snapshot = function()
 	local ok, snapshot = pcall(AutoCrafter.snapshot)
 	return ok and snapshot or {}
@@ -808,10 +835,81 @@ AccountMutationGuard.configure({
 	mod = mod,
 	auto_crafter = AutoCrafter,
 	additional_busy = CurioAcquisition.consecration_busy,
+    claim_ports63 = {
+        acquire=Features.acquire_account_operation,release=Features.release_account_operation,
+        is_current=Features.account_operation_is_current,
+        context=CurioAcquisition.claim_recovery_ready63,
+        native_ready65=function()
+            -- Native report/view settlement does not depend on shop availability,
+            -- the HUB, or unrelated read-only scans. The existing arbiter and
+            -- actual native write fences remain authoritative.
+            if CurioAcquisition.claim_write_conflict68() then return false end
+            if AutoCrafter.is_busy() then
+                local state=AutoCrafter.snapshot()
+                if type(state)~="table" or state.operation_inflight or state.operation_quarantined
+                    or (tonumber(state.auxiliary_inflight_count) or 0)>0 then return false end
+                if type(AutoCrafter.interrupt_for_external_mutation)=="function" then
+                    AutoCrafter.interrupt_for_external_mutation("mastery.native_report_claim65")
+                end
+            end
+            return Features.discard_owner()==nil and not AutoCrafter.is_busy()
+                and not CurioAcquisition.claim_write_conflict68()
+        end,
+        external_busy=function()
+            return Features.discard_owner()~=nil or CurioAcquisition.claim_write_conflict68()
+        end,
+        ready=function()
+            return CurioAcquisition.claim_recovery_ready63() and not AutoCrafter.is_busy()
+                and Features.discard_owner()==nil
+        end,
+    },
 })
 
+-- Read-only bridge for PenanceAdvisor's existing mutation owner. The
+-- arbiter and unresolved inventory transactions remain authoritative.
+mod._bi_penance_epoch67={}
+mod.penance_lease_current67=function(lease)
+    return type(lease)=="table" and lease.epoch==mod._bi_penance_epoch67
+        and Features.account_operation_is_current("penance_managed67",lease.token)
+end
+mod.penance_write_conflict66=function(lease)
+    local owner=Features.discard_owner()
+    if lease~=nil and not mod.penance_lease_current67(lease) then return true end
+    return mod.penance_read_conflict66() or (owner~=nil and not mod.penance_lease_current67(lease))
+        or CurioAcquisition.account_mutation_inflight()
+end
+-- Give an actually prepared managed proposal the next free scheduler turn.
+-- No token is taken during talent planning, and no existing write is cancelled.
+mod.penance_request_window67=function()
+    if Application and type(Application.time_since_launch)=="function" then
+        mod._bi_penance_window_until67=Application.time_since_launch()+2
+    end
+end
+mod.penance_window_requested67=function()
+    if Features.discard_owner()=="penance_managed67" then return true end
+    return Application and type(Application.time_since_launch)=="function"
+        and (mod._bi_penance_window_until67 or 0)>Application.time_since_launch() or false
+end
+mod.penance_acquire67=function()
+    if mod.penance_read_conflict66() or Features.discard_owner()~=nil or CurioAcquisition.account_mutation_inflight() then return nil end
+    if type(CurioAcquisition.defer_for_account_operation)=="function" then
+        local ok,allowed=pcall(CurioAcquisition.defer_for_account_operation,mod,true)
+        if not ok or allowed~=true then return nil end
+    else return nil end
+    local lease=Features.acquire_account_operation("penance_managed67",nil)
+    if lease then mod._bi_penance_window_until67=nil end
+    return lease and {token=lease,epoch=mod._bi_penance_epoch67} or nil
+end
+mod.penance_release67=function(lease)
+    return mod.penance_lease_current67(lease) and Features.release_account_operation("penance_managed67",lease.token) or false
+end
+mod.penance_observe_write67=function(lease,promise)
+    if not mod.penance_lease_current67(lease) then return false end
+    return AccountMutationGuard.observe_penance_write67(promise)
+end
+
 if type(CurioAcquisition.set_consecration_dependencies) == "function" then
-	CurioAcquisition.set_consecration_dependencies(mod, AccountMutationGuard, Features.acquire_account_operation, Features.release_account_operation)
+	CurioAcquisition.set_consecration_dependencies(mod, AccountMutationGuard, Features.acquire_account_operation, Features.release_account_operation, Features.account_operation_is_current)
 end
 
 AutoCrafter.configure({
@@ -926,6 +1024,7 @@ Runtime.configure({
 	WeaponOptionsPanel = WeaponOptionsPanel,
 	SearchUI = SearchUI,
 	RuntimeLifecycle = RuntimeLifecycle,
+    AccountMutationGuard = AccountMutationGuard,
 })
 if type(ProfileSpawnerCompatibility.install) == "function" then
 	ProfileSpawnerCompatibility.install(mod, UIProfileSpawner)

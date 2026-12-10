@@ -9,24 +9,33 @@ end
 local fences=type(mod.persistent_table)=="function" and mod:persistent_table("next42_native_fences") or {}
 fences.puzzles=fences.puzzles or setmetatable({}, {__mode="k"})
 fences.servo=fences.servo or setmetatable({}, {__mode="k"})
-local session=mod:io_dofile(prefix.."Session").new(A,registry,settings,fences.puzzles)
+fences.decode_generations8=fences.decode_generations8 or setmetatable({}, {__mode="k"})
+fences.search_generations65=fences.search_generations65 or setmetatable({}, {__mode="k"})
+local session=mod:io_dofile(prefix.."Session").new(A,registry,settings,fences.puzzles,fences.decode_generations8,fences.search_generations65)
 local function commander() return get_mod("SmartPetCommander") end
 local servo=mod:io_dofile(prefix.."ServoAdapter").new({
     request=function(target,owner)
         local p=commander()
-        return p and p:is_enabled() and p.prefer_servo_hack_for_data_interrogator and p.prefer_servo_hack_for_data_interrogator(target,owner)==true
+        if p and p:is_enabled() and p.prefer_servo_hack_for_data_interrogator then
+            return p.prefer_servo_hack_for_data_interrogator(target,owner)
+        end
+        return false
     end,
-    own_tag=function(target,owner)
+    status=function(target,owner,serial)
         local p=commander()
-        return p and p:is_enabled() and p.puzzle_handoff_status39 and p.puzzle_handoff_status39(target,owner)=="OWN_TAG"
+        if p and p:is_enabled() and p.puzzle_handoff_status39 then
+            return p.puzzle_handoff_status39(target,owner,serial)
+        end
+        return "UNAVAILABLE"
     end,
     observe=function(target,owner)
         local p=commander()
         return p and p:is_enabled() and p.puzzle_decoder_observation42 and p.puzzle_decoder_observation42(target,owner) or "UNAVAILABLE"
     end,
-    release=function(target,owner)
+    release=function(target,owner,serial)
         local p=commander()
-        if p and p.release_puzzle_handoff39 then p.release_puzzle_handoff39(target,owner) end
+        if p and p.release_puzzle_handoff39 then return p.release_puzzle_handoff39(target,owner,serial) end
+        return false
     end,
 },fences.servo)
 local enabled=false
@@ -282,16 +291,21 @@ mod:hook_require("scripts/extension_systems/minigame/minigames/minigame_balance"
 end)
 -- Match the actual native state simulation, not the earlier parser scope.
 local axis_native_scope51
+local search_native_scope65
 mod:hook_require("scripts/extension_systems/character_state_machine/character_states/player_character_state_minigame",function(C)
     mod:hook(C,"_update_input",function(func,self,t,frame,extension)
         local receipt=input.axis_receipt51
         local valid=receipt and receipt.m==self._minigame and receipt.owner==self._unit
             and receipt.frame==frame and receipt.t==t and self._minigame._is_server==true
-        if not valid then return func(self,t,frame,extension) end
-        input.axis_receipt51=nil
-        axis_native_scope51=receipt
+        local search=input.search_receipt65
+        local search_valid=search and search.m==self._minigame and search.owner==self._unit
+            and search.frame==frame and search.t==t and A.kind(self._minigame)=="decode_search"
+            and self._unit_data_extension and self._unit_data_extension.is_resimulating==false
+        if not valid and not search_valid then return func(self,t,frame,extension) end
+        if valid then input.axis_receipt51=nil;axis_native_scope51=receipt end
+        if search_valid then input.search_receipt65=nil;search_native_scope65=search end
         local ok,a,b,c=pcall(func,self,t,frame,extension)
-        axis_native_scope51=nil
+        axis_native_scope51=nil;search_native_scope65=nil
         if not ok then error(a,0) end
         return a,b,c
     end)
@@ -317,14 +331,83 @@ mod:hook_require("scripts/extension_systems/minigame/minigames/minigame_drill",f
 end)
 mod:hook_require("scripts/extension_systems/minigame/minigames/minigame_base",function(B)
     mod:hook_safe(B,"set_current_stage",function(self,stage)session:stage_ack(self,stage)end)
+    mod:hook(B,"action",function(func,m,held,t)
+        local r=search_native_scope65
+        if not r or r.m~=m or r.t~=t then return func(m,held,t) end
+        local before,mistakes=m:current_stage(),m._mistakes
+        local value=func(m,held,t)
+        local ok,why=pcall(session.search_native_action65,session,m,r,held,value,before,m:current_stage(),mistakes,m._mistakes)
+        if ok and why then input:gate_r8(why,"decode_search") end
+        return value
+    end)
     mod:hook_safe(B,"stop",function(self)
+        if A.kind(self)=="decode_symbols" or A.kind(self)=="decode_search" then return end -- derived owner below captures pre-stop identity
         if input.entry==self then input:stop("CONTEXT_EXIT") end
         session:native_stopped(self)
     end)
     mod:hook_safe(B,"start",function(self)
+        if A.kind(self)=="decode_symbols" or A.kind(self)=="decode_search" then return end
         if input.entry==self then input:stop("NATIVE_REENTRY") end
         session:native_started(self)
     end)
+    mod:hook_safe(B,"complete",function(m)
+        if A.kind(m)=="decode_symbols" then session:decode_completed8(m,A.decode_identity8(m)) end
+    end)
+end)
+mod:hook_require("scripts/extension_systems/minigame/minigames/minigame_decode_search",function(D)
+    local function pack65(...) return {n=select("#",...),...} end
+    for _,method in ipairs({"start","stop"}) do
+        local starting=method=="start"
+        mod:hook(D,method,function(func,m,...)
+            local before=m:player_session_id()
+            local result=pack65(func(m,...))
+            local ok,changed=pcall(session.search_transition65,session,m,before,starting)
+            if ok and changed and input.entry==m then input:stop(starting and "SEARCH_NATIVE_START" or "SEARCH_NATIVE_STOP") end
+            return unpack(result,1,result.n)
+        end)
+    end
+end)
+mod:hook_require("scripts/extension_systems/minigame/minigames/minigame_decode_symbols",function(D)
+    local function pack8(...) return {n=select("#",...),...} end
+    local reported8={}
+    local function observe8(fn,...)
+        local ok,value=pcall(fn,...)
+        if ok then return value end
+        -- Optional lifecycle evidence is unavailable; original native calls
+        -- remain outside the observer error boundary and are never retried.
+        if not reported8[fn] then
+            reported8[fn]=true
+            mod:warning("Decode HOTFIX8 lifecycle observation unavailable: %s",tostring(value))
+        end
+    end
+    if type(D.start)=="function" then
+        mod:hook(D,"start",function(func,m,...)
+            local before=observe8(A.decode_identity8,m)
+            local results=pack8(func(m,...))
+            local reentry=observe8(session.native_started,session,m,before)
+            if reentry and input.entry==m then input:stop("DECODE_NATIVE_REENTRY") end
+            return unpack(results,1,results.n)
+        end)
+    end
+    local function completed8(m) return m:is_completed() end
+    if type(D.stop)=="function" then
+        mod:hook(D,"stop",function(func,m,...)
+            local before=observe8(A.decode_identity8,m)
+            local completed=before and observe8(completed8,m)
+            local results=pack8(func(m,...))
+            local ended=observe8(session.native_stopped,session,m,before,completed)
+            if ended and input.entry==m then input:stop("CONTEXT_EXIT") end
+            return unpack(results,1,results.n)
+        end)
+    end
+    if type(D.set_start_time)=="function" then
+        mod:hook(D,"set_start_time",function(func,m,...)
+            local before=observe8(A.decode_identity8,m)
+            local results=pack8(func(m,...))
+            if before then observe8(session.decode_sync8,session,m,before.start) end
+            return unpack(results,1,results.n)
+        end)
+    end
 end)
 mod:hook_require("scripts/extension_systems/mission_objective_zone_scannable/mission_objective_zone_scannable_extension",function(E)
     mod:hook_safe(E,"set_active",function(self,active)

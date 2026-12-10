@@ -254,6 +254,7 @@ return function(shared)
         end)
         return ok and value == true, ok and type(value)=="boolean"
     end
+    mod._native_physical_weapon_input = _physical_hold
 
     local function current_alternate_fire_active()
         local _, unit = _direct_local_context()
@@ -346,9 +347,10 @@ return function(shared)
         local lookup=side and side.enemy_units_lookup
         return type(lookup)=='table' and lookup[target_unit]~=nil and lookup[target_unit]~=false
     end
-    function _nearby_enemy_units146(player_unit,radius,known_origin,nearest_first)
-        local out=mod._rear_nearby_units146
+    function _nearby_enemy_units146(player_unit,radius,known_origin,nearest_first,stop21)
+        local out=stop21 and {} or mod._rear_nearby_units146
         if not out then out={};mod._rear_nearby_units146=out end
+        if stop21 and stop21() then return nil end
         for i=#out,1,-1 do out[i]=nil end
         local r=tonumber(radius)
         if not r or r~=r or r<0.05 or r>6 then return out end
@@ -372,6 +374,7 @@ return function(shared)
         local lookup=side.enemy_units_lookup
         local distances=nearest_first and {} or nil
         for i=#out,1,-1 do
+            if stop21 and stop21() then return nil end
             local unit=out[i]
             local pos=unit and _unit_pos(unit)
             local d=pos and Vector3.length(pos-origin)
@@ -389,6 +392,7 @@ return function(shared)
                 return tostring(a)<tostring(b)
             end)
         end
+        if stop21 and stop21() then return nil end
         return out,true,distances
     end
 
@@ -396,9 +400,9 @@ return function(shared)
     -- flame reach.  The normal 256-entity rotating scanner can omit a nearby
     -- horde in the current frame; this does not expand that global budget.
     -- Unlike rear360, this NEVER grants camera-turn or fire admission.
-    function _nearby_staff_enemy_units146(player_unit,radius)
-        local out=mod._staff_nearby_units146
-        if not out then out={};mod._staff_nearby_units146=out end
+    function _nearby_staff_enemy_units146(player_unit,radius,stop21)
+        local out={}
+        if stop21 and stop21() then return nil end
         for i=#out,1,-1 do out[i]=nil end
         local r=tonumber(radius)
         if not r or r~=r or r==math.huge or r==-math.huge
@@ -419,6 +423,7 @@ return function(shared)
         end
         local lookup=side.enemy_units_lookup
         for i=#out,1,-1 do
+            if stop21 and stop21() then return nil end
             local unit=out[i]
             local pos=unit and _unit_pos(unit)
             local dist=pos and Vector3.length(pos-origin)
@@ -429,11 +434,11 @@ return function(shared)
         return out
     end
 
-    function _enemy_units(player_unit, fallback_origin)
-        local out = mod._enemy_scratch
-        local seen = mod._enemy_seen_scratch
-        local broadphase_hits = mod._broadphase_scratch
-        local hostile = mod._enemy_hostile_scratch
+    function _enemy_units(player_unit, fallback_origin, stop21, identity_only21, private21)
+        local out = private21 and {} or mod._enemy_scratch
+        local seen = private21 and {} or mod._enemy_seen_scratch
+        local broadphase_hits = private21 and {} or mod._broadphase_scratch
+        local hostile = private21 and {} or mod._enemy_hostile_scratch
         local old_meta=getmetatable(hostile)
         if old_meta then old_meta.__index=nil end -- invalidate even on early world/side exit
         for i = #out, 1, -1 do out[i] = nil end
@@ -452,13 +457,24 @@ return function(shared)
         end
         if not side then return out end
 
+        local lookup=side.enemy_units_lookup
+        local meta=getmetatable(hostile)
+        if type(lookup)=='table' then
+            if not meta then meta={};setmetatable(hostile,meta) end
+            meta.__index=lookup
+        elseif meta then meta.__index=nil end
+        if identity_only21 then return out,type(lookup)=='table' end
+
         local relation_units = side:relation_units("enemy")
         if type(relation_units) == "table" then
             local count=#relation_units
             local cursor=tonumber(mod._enemy_scan_cursor146) or 1
             if cursor<1 or cursor>count then cursor=1 end
-            local budget=math.min(count,256)
+            local budget=math.min(count,stop21 and 32 or 256)
+            local scanned=0
             for offset=0,budget-1 do
+                if stop21 and stop21() then break end
+                scanned=scanned+1
                 local i=(cursor+offset-1)%count+1
                 local unit = relation_units[i]
                 if unit and not seen[unit] then
@@ -468,7 +484,7 @@ return function(shared)
                     mod._stats.relation_candidates = mod._stats.relation_candidates + 1
                 end
             end
-            mod._enemy_scan_cursor146=count>0 and ((cursor+budget-1)%count+1) or 1
+            mod._enemy_scan_cursor146=count>0 and ((cursor+scanned-1)%count+1) or 1
         end
 
         local lookup=side.enemy_units_lookup
@@ -486,7 +502,7 @@ return function(shared)
         -- the enemy broadphase even when relation_units() is empty or incomplete. Reuse
         -- the same side-name broadphase path that Enemies Improved successfully uses there.
         -- Outside training this is only a fallback when relation_units returned nothing.
-        if _is_training_mode() or #out == 0 then
+        if (not stop21 or not stop21()) and (_is_training_mode() or #out == 0) then
             local broadphase_system = ext:system("broadphase_system")
             local broadphase = broadphase_system and broadphase_system.broadphase
             local ppos = (player_unit and _unit_pos(player_unit)) or fallback_origin
@@ -496,9 +512,11 @@ return function(shared)
                 if ok and tonumber(count) and count > 0 then
                     local cursor=tonumber(mod._broadphase_scan_cursor146) or 1
                     if cursor<1 or cursor>count then cursor=1 end
-                    local budget=math.min(count,256)
-                    mod._broadphase_scan_cursor146=(cursor+budget-1)%count+1
+                    local budget=math.min(count,stop21 and 32 or 256)
+                    local scanned=0
                     for offset=0,budget-1 do
+                        if stop21 and stop21() then break end
+                        scanned=scanned+1
                         local i=(cursor+offset-1)%count+1
                         local unit = broadphase_hits[i]
                         if unit and not seen[unit] then
@@ -508,11 +526,23 @@ return function(shared)
                             mod._stats.broadphase_candidates = mod._stats.broadphase_candidates + 1
                         end
                     end
+                    mod._broadphase_scan_cursor146=(cursor+scanned-1)%count+1
                 end
             end
         end
 
-        return out
+        return out,false
+    end
+
+    function mod._retire_enemy_scan21()
+        for _,list in ipairs({mod._enemy_scratch,mod._broadphase_scratch}) do
+            for i=#list,1,-1 do list[i]=nil end
+        end
+        for unit in pairs(mod._enemy_seen_scratch) do mod._enemy_seen_scratch[unit]=nil end
+        local hostile=mod._enemy_hostile_scratch
+        local meta=getmetatable(hostile)
+        if meta then meta.__index=nil end
+        for unit in pairs(hostile) do hostile[unit]=nil end
     end
 
     function _physics_world()
@@ -652,30 +682,136 @@ return function(shared)
         return false
     end
 
-    function _shot_first_hit(from, direction, distance, preferred_target)
+    local function collision_finite28(n)
+        return type(n)=='number' and n==n and math.abs(n)<math.huge
+    end
+    -- nil profile deliberately means the original generic sensor. An
+    -- explicitly requested hitscan profile cannot silently fall back to it.
+    function _selected_collision28(profile)
+        if profile==nil then return nil,'GENERIC' end
+        if type(profile)~='table' then return nil,'UNKNOWN' end
+        if profile.attack_type=='melee' then return nil,'GENERIC' end
+        local kind=profile.native_collision_kind28
+        if kind~='shoot_hit_scan' then
+            if kind==nil or kind=='unknown' then
+                -- Non-hitscan callers keep their own native geometry owner.
+                local mode=profile.mode
+                if mode and mode.family~='hitscan' and mode.family~='unknown' then return nil,'GENERIC' end
+                return nil,'UNKNOWN'
+            end
+            return nil,'GENERIC'
+        end
+        local cfg=profile.native_collision_config28
+        if type(cfg)~='table' or type(cfg.hit_scan_template)~='table'
+            or profile.owner_epoch18~=(mod._targeting_context_epoch18 or 0) then return nil,'UNKNOWN' end
+        local _,unit,_,world=_direct_local_context()
+        if not unit or not world then return nil,'UNKNOWN' end
+        local ok,valid=pcall(function()
+            local data=ScriptUnit.has_extension(unit,'unit_data_system')
+            if not data or data.is_resimulating~=false then return false end
+            local wa=data:read_component('weapon_action')
+            local inventory=data:read_component('inventory')
+            local slot=data:read_component('slot_secondary')
+            if not wa or not inventory or not slot or inventory.wielded_slot~='slot_secondary'
+                or wa.template_name~=profile.template_name or wa.action_context_id~=profile.action_context18
+                or wa.start_t~=profile.action_start18 or wa.current_action_name~=profile.native_collision_action28
+                or type(slot.special_active)~='boolean' or slot.special_active~=profile.special_active then return false end
+            local selected=profile.damage_action_name
+            local weapon=ScriptUnit.has_extension(unit,'weapon_system')
+            local equipped=weapon and weapon._weapons and weapon._weapons.slot_secondary
+            local template=equipped and equipped.weapon_template
+            local action=template and template.actions and template.actions[selected]
+            if template~=profile.native_collision_template28 or action~=profile.native_collision_settings28
+                or type(action)~='table' then return false end
+            local actual=slot.special_active and action.fire_special_configuration or
+                mod._fire_cycle.active_configuration146(action,profile.native_collision_index28)
+            if actual~=cfg then return false end
+            if profile.native_collision_index28~=nil then
+                local shot=data:read_component('action_shoot')
+                local index=shot and shot.current_fire_config
+                local list=action and action.fire_configurations
+                if type(list)~='table' or #list==0 or not collision_finite28(index) or index%1~=0 then return false end
+                if wa.current_action_name~=selected then index=math.max(1,math.min(index,#list)) end
+                if index~=profile.native_collision_index28 then return false end
+            end
+            return true
+        end)
+        if not ok or not valid or profile.owner_epoch18~=(mod._targeting_context_epoch18 or 0) then return nil,'UNKNOWN' end
+        return cfg,'SELECTED'
+    end
+    -- Native 1.13.4 ActionShootHitScan: configured two-test list is a
+    -- static ray plus dynamic sphere; no native attack or process_hits call.
+    -- All tuples are decision-local and invalid/missing results fail closed.
+    local function collision_hits28(pw,from,direction,distance,config)
+        if type(HitScan)~='table' or type(HitScan.raycast)~='function' then return nil,'native_api_unavailable' end
+        local tests
+        if config then
+            local template=config.hit_scan_template
+            if type(template)~='table' or not collision_finite28(template.range) or template.range<=0 then
+                return nil,'native_config_unknown28'
+            end
+            distance=math.min(distance,template.range)
+            tests=template.collision_tests
+        end
+        if not collision_finite28(distance) or distance<CFG.MIN_RAY_DISTANCE then return nil,'invalid_ray' end
+        if tests==nil then
+            local ok,hits=pcall(HitScan.raycast,pw,from,direction,distance,'both','filter_player_character_shooting_raycast',0)
+            if not ok then return nil,'native_api_error',hits end
+            if type(hits)~='table' then return nil,hits==nil and 'native_api_unavailable' or 'native_invalid_result' end
+            return hits,nil,distance
+        end
+        if type(tests)~='table' or #tests~=2 or type(HitScan.sphere_sweep)~='function' then return nil,'native_config_unknown28' end
+        local all={};local ray,sphere=false,false
+        for i=1,#tests do
+            local test=tests[i]
+            local ok,hits
+            if type(test)~='table' then return nil,'native_config_unknown28' end
+            if test.test=='ray' and test.against=='statics' and test.collision_filter=='filter_player_character_shooting_raycast_statics'
+                and test.radius==nil and not ray then
+                ray=true;ok,hits=pcall(HitScan.raycast,pw,from,direction,distance,test.against,test.collision_filter,0)
+            elseif test.test=='sphere' and test.against=='dynamics' and test.collision_filter=='filter_player_character_shooting_raycast_dynamics'
+                and collision_finite28(test.radius) and test.radius>0 and not sphere then
+                sphere=true;ok,hits=pcall(HitScan.sphere_sweep,pw,from,direction,distance,test.against,test.collision_filter,0,test.radius)
+            else return nil,'native_config_unknown28' end
+            if not ok then return nil,'native_api_error',hits end
+            if type(hits)~='table' or #hits>256 then return nil,'native_invalid_result' end
+            for j=1,#hits do
+                local h=hits[j];local d=type(h)=='table' and (h.distance or h[2])
+                if not collision_finite28(d) or d<0 or d>distance+1e-5 then return nil,'native_invalid_result' end
+                all[#all+1]=h
+            end
+        end
+        if not ray or not sphere then return nil,'native_config_unknown28' end
+        table.sort(all,function(a,b) return (a.distance or a[2])<(b.distance or b[2]) end)
+        return all,nil,distance
+    end
+    local function shot_first_hit30(from, direction, distance, preferred_target, profile, contacts29, forecast_config)
         local pw = _physics_world()
         if not pw then _ray_note("no_world"); return nil,nil,nil,nil,nil,nil,'no_world' end
-        if not from or not direction or not distance or distance < CFG.MIN_RAY_DISTANCE then
+        if not from or not direction or not collision_finite28(distance) or distance < CFG.MIN_RAY_DISTANCE then
             _ray_note("invalid_ray"); return nil,nil,nil,nil,nil,nil,'invalid_ray'
         end
-        -- The stock player-shot query includes static AND dynamic shooting actors.
-        -- A minion LOS query is an obstruction test (no hit means clear); it cannot
-        -- prove a body hit. Never call process_hits: this function is read-only.
-        -- Rewind=0 is also the stock policy for a local player, both host and client.
-        local ok, hits = pcall(HitScan.raycast, pw, from, direction, distance,
-            "both", "filter_player_character_shooting_raycast", 0)
-        if not ok then _ray_note("api_error", hits); return nil,nil,nil,nil,nil,nil,'native_api_error' end
-        if not hits then _ray_note("miss"); return nil,nil,nil,nil,nil,nil,'native_api_unavailable' end
-        if type(hits) ~= "table" then _ray_note("bad_result", type(hits)); return nil,nil,nil,nil,nil,nil,'native_invalid_result' end
+        local config,kind=_selected_collision28(profile)
+        if kind=='UNKNOWN' then _ray_note('native_config_unknown28');return nil,nil,nil,nil,nil,nil,'native_config_unknown28' end
+        if forecast_config then
+            if kind~='SELECTED' then return nil,nil,nil,nil,nil,nil,'native_context_retired28' end
+            config=forecast_config -- private exact registered Twirl forecast, not an admission
+        end
+        local hits,reason,limit=collision_hits28(pw,from,direction,distance,config)
+        if not hits then _ray_note(reason,limit);return nil,nil,nil,nil,nil,nil,reason end
+        if _physics_world()~=pw then return nil,nil,nil,nil,nil,nil,'native_context_retired28' end
+        if contacts29 and (not config or #hits>128) then return nil,nil,nil,nil,nil,nil,'native_contact_limit29' end
         local best_unit, best_position, best_zone, best_distance
         local preferred_position, preferred_zone, preferred_distance
         local nearest_unverified_solid_distance
+        local ambiguous_first28=false
         local local_unit = mod._cached_player_unit
         -- One ray may hit several actors of the SAME corpse. Reuse only
         -- adjacent actor classification in THIS native ray; never cache
         -- dynamic cover/door/target identity across frames or ray origins.
         local last_soft_unit,last_soft_result
         for i = 1, #hits do
+            if contacts29 and contacts29.stop() then return nil,nil,nil,nil,nil,nil,'native_contact_budget29' end
             local hit = hits[i]
             if type(hit) ~= "table" then
                 _ray_note("bad_result", "hit record is not a table"); return nil,nil,nil,nil,nil,nil,'native_invalid_result' 
@@ -683,17 +819,19 @@ return function(shared)
             local actor = hit.actor or hit[4]
             local position = hit.position or hit[1]
             local hit_distance = hit.distance or hit[2]
-            if not actor or not position or type(hit_distance) ~= "number" then
+            if not actor or not position or not collision_finite28(hit_distance) or hit_distance<0
+                or config and hit_distance>limit+1e-5 then
                 _ray_note("bad_result", "missing actor/position/distance"); return nil,nil,nil,nil,nil,nil,'native_invalid_result' 
             end
             local actor_ok, hit_unit = pcall(Actor.unit, actor)
             if not actor_ok or not hit_unit then _ray_note("actor_error", hit_unit); return nil,nil,nil,nil,nil,nil,'native_invalid_actor' end
             -- Match stock ordering: own actors are skipped BEFORE hit-zone lookup.
             local own_actor = _hit_belongs_to_target(hit_unit, local_unit)
-            local zone
+            local zone,exact_zone29
             if not own_actor then
                 local zone_ok
                 zone_ok, zone = pcall(HitZone.get_name, hit_unit, actor)
+                exact_zone29=zone_ok and type(zone)=="string" and zone or nil
                 if not zone_ok or zone == nil then
                     if mod._prophet87 and mod._prophet87:healthy(hit_unit) then
                         zone="prophet_orb87"
@@ -768,9 +906,20 @@ return function(shared)
                         _ray_note("collision_error", collides); return nil,nil,nil,nil,nil,nil,'native_collision_error' 
                     end
                 end
+                if config and type(collides)~='boolean' then
+                    return nil,nil,nil,nil,nil,nil,'native_collision_unknown28'
+                end
                 if not collides then
                     _ray_note("skip_noncolliding")
                 else
+                    if contacts29 then
+                        local x,y,z=Vector3.x(position),Vector3.y(position),Vector3.z(position)
+                        if not collision_finite28(x) or not collision_finite28(y) or not collision_finite28(z) then
+                            return nil,nil,nil,nil,nil,nil,'native_contact_position29'
+                        end
+                        contacts29[#contacts29+1]={unit=hit_unit,zone=exact_zone29,
+                            distance=hit_distance,x=x,y=y,z=z}
+                    end
                     -- Keep the true ballistic FIRST hit for the fire gate, but
                     -- separately remember a real later collision with our target.
                     -- Never invent a hit-zone/target actor from geometry alone.
@@ -792,11 +941,21 @@ return function(shared)
                             end
                         end
                     end
-                    if best_distance == nil or hit_distance < best_distance then
+                    if best_distance == nil or hit_distance < best_distance-(config and 1e-7 or 0) then
                         best_unit, best_position, best_zone, best_distance = hit_unit, position, zone, hit_distance
+                        ambiguous_first28=false
+                    elseif config and math.abs(hit_distance-best_distance)<=1e-7
+                        and (hit_unit~=best_unit or zone~=best_zone) then
+                        -- Equal-depth competing actors/zones have no confirmed
+                        -- winning surface. Treat that tie as blocked, never
+                        -- prefer a target over static cover or a shield.
+                        ambiguous_first28=true
                     end
                 end
             end
+        end
+        if ambiguous_first28 then
+            _ray_note('native_ambiguous_first28');return nil,nil,nil,nil,nil,nil,'native_ambiguous_first28'
         end
         if not best_unit then
             _ray_note("miss")
@@ -808,6 +967,232 @@ return function(shared)
             (not preferred_distance or nearest_unverified_solid_distance < preferred_distance - 0.005)
         return best_unit, best_position, best_zone, preferred_position, preferred_zone,
             dynamic_obstacle == true, 'native_hits_valid'
+    end
+
+    function _shot_first_hit(from,direction,distance,preferred_target,profile,contacts29)
+        return shot_first_hit30(from,direction,distance,preferred_target,profile,contacts29)
+    end
+    -- Same native ray/actor authority, only the registered equal-geometry
+    -- configurations of a hypothetical exact dual-stub route. No guessed index.
+    function _twirl_contact_forecast30(from,to,owner,wp,target,action,hand,stop)
+        if type(stop)~='function' or stop() or not from or not to or not target
+            or owner~=mod._cached_player_unit then return nil end
+        local selected,kind=_selected_collision28(wp)
+        local wt=wp and wp.native_collision_template28
+        if kind~='SELECTED' or not wt or wt.name~='dual_stubpistols_p1_m1' then return nil end
+        local name=hand and ('action_special_shoot_'..hand) or 'action_shoot_hip'
+        if (hand and hand~='right' and hand~='left') or action~=wt.actions[name]
+            or action.kind~='shoot_hit_scan' or action.multi_fire_mode~='single'
+            or action.ammunition_usage~=1 or action.use_charge or action.fire_special_configuration then return nil end
+        local list=action.fire_configurations
+        if type(list)~='table' or #list~=2 then return nil end
+        local cfg=list[1]
+        local scan=cfg and cfg.hit_scan_template
+        local impact=scan and scan.damage and scan.damage.impact
+        local dp=impact and impact.damage_profile
+        local expected=hand and 'dual_stub_pistols_special' or 'dual_stub_pistols_base'
+        if type(dp)~='table' or dp.name~=expected or scan.range~=100 or cfg.use_charge
+            or type(cfg.damage_type)~='string' or cfg.ammo_pool_index~=nil then return nil end
+        for i=1,#list do
+            local c=list[i]
+            if c.hit_scan_template~=scan or c.damage_type~=cfg.damage_type or c.ammo_pool_index~=nil
+                or c.use_charge or (hand and c.reference_attachment_id~=hand) then return nil end
+        end
+        local world=_physics_world()
+        local delta=to-from;local distance=Vector3.length(delta)
+        if not world or not collision_finite28(distance) or distance<CFG.MIN_RAY_DISTANCE
+            or distance>scan.range then return nil end
+        local hits={stop=stop}
+        local u,_,zone=shot_first_hit30(from,delta/distance,scan.range,target,wp,hits,cfg)
+        if stop() or u~=target or type(zone)~='string' or not _health_alive(u)
+            or not _is_enemy_unit146(owner,u) or _is_blocking_shield_zone(zone,u) then return nil end
+        local exact
+        for i=1,#hits do
+            local h=hits[i]
+            if h.unit==u and h.zone==zone and (not exact or h.distance<exact.distance) then exact=h end
+        end
+        if not exact then return nil end
+        local breed=_breed(u)
+        local armor=breed and shared._armor_type(u,breed,zone,'ranged')
+        if not armor or stop() then return nil end
+        -- Detached estimate only: actual resource and admission consumers
+        -- retain native arrays and live index. Both hand configurations here
+        -- share the same damage and scan; neither is claimed selected.
+        local da={};for k,v in pairs(action) do da[k]=v end
+        da.fire_configurations=nil;da.fire_configuration=cfg
+        local c={hit_zone=zone,armor_type=armor,distance=exact.distance,damage_profile=dp}
+        local estimate={damage_action=da,template_name=wt.name,attack_type='ranged',twirl_forecast30=true}
+        local damage=shared._estimate_noncrit_damage(owner,u,breed,c,estimate)
+        if stop() then return nil end
+        c.critical_forecast30=true
+        local crit=shared._estimate_noncrit_damage(owner,u,breed,c,estimate)
+        if stop() or _physics_world()~=world or _selected_collision28(wp)~=selected
+            or not collision_finite28(damage) or damage<=0 or not collision_finite28(crit) or crit<=0 then return nil end
+        return {damage=damage,critical_damage=crit,unit=u,zone=zone,profile=dp.name,hand=hand,
+            configuration=cfg,selected_index='NOT_ASSERTED',geometry='EXACT_REGISTERED_PROSPECTIVE_FIRST_CONTACT'}
+    end
+
+    -- DEV25: optional read-only contact forecast for the exact selected scan.
+    -- Same current native query as first-hit admission; no actor, native hit
+    -- array or transient vector survives this call. No attack/explosion API.
+    function _native_contact_forecast29(from,to,owner,wp,primary,zone,stop)
+        if type(stop)~='function' or stop() or not from or not to or not primary or not zone then return nil end
+        local cfg,kind=_selected_collision28(wp)
+        local scan=cfg and cfg.hit_scan_template
+        local d=scan and scan.damage
+        local impact=type(d)=='table' and d.impact
+        local dp=type(impact)=='table' and impact.damage_profile
+        if kind~='SELECTED' or type(dp)~='table' or owner~=mod._cached_player_unit then return nil end
+        local pw=_physics_world()
+        local delta=to-from;local distance=Vector3.length(delta)
+        if not pw or not collision_finite28(distance) or distance<CFG.MIN_RAY_DISTANCE
+            or distance>scan.range then return nil end
+        local direction=delta/distance
+        local hits={stop=stop}
+        local u,_,z=_shot_first_hit(from,direction,scan.range,primary,wp,hits)
+        if stop() or u~=primary or z~=zone or #hits==0 then return nil end
+        table.sort(hits,function(a,b) return a.distance<b.distance end)
+        local only_primary=true
+        for i=1,#hits do
+            if hits[i].unit~=primary or type(hits[i].zone)~='string' then only_primary=false;break end
+        end
+        -- Native helpers below are read-only; never call HitScan.process_hits,
+        -- RangedAction.execute_attack, armor_explosion or hitmass_explosion.
+        local mass=require('scripts/utilities/attack/hit_mass')
+        local route=require('scripts/utilities/action/ranged_action')
+        local exit=require('scripts/utilities/attack/object_penetration')
+        local power_settings=require('scripts/settings/damage/power_level_settings')
+        local power=scan.power_level or power_settings.default_power_level
+        local action=wp.native_collision_settings28
+        local charge=1
+        if type(action)~='table' then return nil end
+        if cfg.use_charge==true then
+            charge=wp.charge_level146
+            if not collision_finite28(charge) or charge<0 or charge>1 then return nil end
+        end
+        if not collision_finite28(power) or power<=0 then return nil end
+        local attack_type=AttackSettings.attack_types.ranged
+        local lerp=DamageProfile.lerp_values(dp,owner)
+        if type(lerp)~='table' then return nil end
+        local ba,bi=DamageProfile.max_hit_mass(dp,power,charge,lerp,false,owner,attack_type)
+        -- Native infinite cleave is permitted only as an actual native return.
+        local function budget(v) return type(v)=='number' and v==v and v>=0 end
+        if not budget(ba) or not budget(bi) then return nil end
+        local arming=route.explosion_arming_distance(owner,d)
+        if d.explosion_arming_distance~=nil and not collision_finite28(arming) then return nil end
+        if arming==nil then arming=0 end -- native absent arming distance
+        if arming<0 then return nil end
+        local ordinary=cfg.damage_type
+        if type(ordinary)=='table' then
+            local selected
+            for _,e in ipairs(ordinary) do
+                if type(e)~='table' or not collision_finite28(e.charge_level) or type(e.damage_type)~='string' then return nil end
+                if charge>=e.charge_level then selected=e.damage_type end
+            end
+            ordinary=selected
+        end
+        if type(ordinary)~='string' then return nil end
+        local pen=d.penetration
+        local index,exit_distance,penetrated=0,0,false
+        local seen,rows={},{}
+        local effects={}
+        local outcome={rows=rows,effect_geometry=effects,geometry='CURRENT_SELECTED_QUERY_FORECAST',action=wp.damage_action_name,
+            configuration=cfg,epoch=wp.owner_epoch18,context=wp.action_context18,start=wp.action_start18,
+            arming=arming,exit_status='NOT_ENCOUNTERED',explosion='NOT_OBSERVED',only_primary_collision30=only_primary}
+        for i,h in ipairs(hits) do
+            if stop() then return nil end
+            local next_hit=hits[i+1]
+            if next_hit and math.abs(next_hit.distance-h.distance)<=1e-7
+                and (next_hit.unit~=h.unit or next_hit.zone~=h.zone) then break end
+            if not seen[h.unit] and h.distance>=exit_distance then
+                seen[h.unit]=true
+                if Health.is_ragdolled(h.unit) then
+                    -- No additional opportunity through a first ragdoll.
+                    if #rows==0 then break end
+                elseif Health.is_damagable(h.unit)==true then
+                    local breed=_breed(h.unit)
+                    if not breed or not h.zone or not _health_alive(h.unit) or not _is_enemy_unit146(owner,h.unit)
+                        or _is_blocking_shield_zone(h.zone,h.unit) then break end
+                    if #rows==0 and (h.unit~=primary or h.zone~=zone) then break end
+                    local armor=shared._armor_type(h.unit,breed,h.zone,'ranged')
+                    local weak,shield=Weakspot.hit_weakspot(breed,h.zone,owner)
+                    if armor==nil or type(weak)~='boolean' or shield then break end
+                    local abort=Armor.aborts_attack(h.unit,breed,h.zone)
+                    if type(abort)~='boolean' then break end
+                    index=route.target_index(index,penetrated,pen)
+                    if not collision_finite28(index) or index%1~=0 or index<1 or index>8 then break end
+                    local m=mass.target_hit_mass(owner,h.unit,weak,false,attack_type)
+                    if not collision_finite28(m) or m<0 then break end
+                    ba,bi=mass.consume_hit_mass(owner,h.unit,ba,bi,weak,false,attack_type,m)
+                    if not budget(ba) or not budget(bi) then break end
+                    local halted=mass.stopped_attack(h.unit,h.zone,ba,bi,impact)
+                    if type(halted)~='boolean' then break end
+                    local dtype=(h.distance>=arming and cfg.damage_type_explode) or ordinary
+                    if type(dtype)~='string' then break end
+                    local row={unit=h.unit,zone=h.zone,armor=armor,profile=dp,index=index,
+                        charge=charge,power=power,weakspot=weak,damage_type=dtype,owner=owner,
+                        configuration=cfg,epoch=wp.owner_epoch18,context=wp.action_context18,start=wp.action_start18,
+                        distance=h.distance,penetrated=penetrated,armor_stop=abort,hitmass_stop=mass.hit_mass_limit_reached(ba,bi),
+                        arming_met=h.distance>=arming,x=h.x,y=h.y,z=h.z}
+                    -- Source-qualified trigger geometry, not splash damage.
+                    -- Later R03 owners consume it without inventing collateral.
+                    -- Preserve the native armor-conditioned geometry separately
+                    -- from actual server explosion/effect/kill evidence. Native
+                    -- RangedAction.armor_explosion uses a breed-based estimated
+                    -- exit, NOT an observed physical exit surface.
+                    local armor_template=row.arming_met and type(impact.armor_explosion)=='table'
+                        and impact.armor_explosion[armor] or nil
+                    if type(armor_template)=='table' then
+                        local extent=breed.player_locomotion_constrain_radius or breed.broadphase_radius or 1
+                        if collision_finite28(extent) and extent>0 then
+                            local q=Vector3(h.x,h.y,h.z)+direction*extent
+                            effects[#effects+1]={kind='armor-conditioned-estimated-exit',template=armor_template,
+                                unit=h.unit,zone=h.zone,armor=armor,x=Vector3.x(q),y=Vector3.y(q),z=Vector3.z(q),
+                                outcome='CONDITIONAL_SERVER_EFFECT_UNKNOWN'}
+                            row.armor_explosion=true
+                        end
+                    end
+                    row.impact_explosion=row.arming_met and type(impact.explosion_template)=='table'
+                        and (halted or penetrated or impact.explode_on_minion_hit==true) or false
+                    if row.impact_explosion then
+                        effects[#effects+1]={kind='impact-conditioned',template=impact.explosion_template,
+                            unit=h.unit,zone=h.zone,armor=armor,x=h.x,y=h.y,z=h.z,
+                            explode_once=impact.explode_once==true,outcome='CONDITIONAL_SERVER_EFFECT_UNKNOWN'}
+                    end
+                    if stop() then return nil end
+                    local candidate={hit_zone=h.zone,armor_type=armor,distance=h.distance,
+                        damage_profile=dp,native_contact29=row}
+                    local predicted=shared._estimate_noncrit_damage(owner,h.unit,breed,candidate,wp)
+                    if not collision_finite28(predicted) or predicted<=0 then break end
+                    row.damage=predicted;rows[#rows+1]=row
+                    if halted or abort or #rows>=8 then break end
+                else
+                    -- Initial cover is never bypassed. Native ObjectPenetration
+                    -- depth is a thickness bound, not a count of enemies.
+                    if #rows==0 or penetrated or impact.destroy_on_impact or type(pen)~='table'
+                        or not collision_finite28(pen.depth) or pen.depth<=0 or pen.depth>2
+                        or Health.is_damagable(h.unit)~=false then break end
+                    local point=Vector3(h.x,h.y,h.z)
+                    local ep,_,eu=exit.test_for_penetration(pw,point,direction,pen.depth)
+                    if stop() then return nil end
+                    local thickness=ep and Vector3.distance(point,ep)
+                    if eu~=h.unit or not collision_finite28(thickness) or thickness<=0 or thickness>pen.depth
+                        or pen.destroy_on_exit then outcome.exit_status='UNVERIFIED_OR_STOP';break end
+                    penetrated=true;exit_distance=h.distance+thickness
+                    outcome.exit_status='SAME_NATIVE_UNIT_EXIT_FORECAST'
+                    outcome.exit_distance=exit_distance
+                    outcome.exit_explosion=type(pen.exit_explosion_template)=='table'
+                    if outcome.exit_explosion then
+                        effects[#effects+1]={kind='same-native-unit-static-exit',template=pen.exit_explosion_template,
+                            unit=h.unit,x=Vector3.x(ep),y=Vector3.y(ep),z=Vector3.z(ep),
+                            explode_once=impact.explode_once==true,outcome='CONDITIONAL_SERVER_EFFECT_UNKNOWN'}
+                    end
+                end
+            end
+        end
+        if stop() or #rows==0 or rows[1].unit~=primary or rows[1].zone~=zone
+            or _physics_world()~=pw or _selected_collision28(wp)~=cfg then return nil end
+        return outcome
     end
 
     function _accept_shot_hit(hit_unit, hit_position, hit_zone, target_unit)
@@ -825,7 +1210,7 @@ return function(shared)
         return true, hit_unit, hit_position, hit_zone
     end
 
-    function _ray_first_hit(from, to, target_unit, generic)
+    function _ray_first_hit(from, to, target_unit, generic, profile)
         if not from or not to or not target_unit then _ray_note('invalid_ray'); return false end
         local diff = to - from
         local distance = Vector3.length(diff)
@@ -835,7 +1220,7 @@ return function(shared)
         -- semantics remain strict for destructibles and center-fire checks.
         local unit, position, zone, later_position, later_zone, unknown_solid_between, native_status =
             _shot_first_hit(from, diff / distance, distance + 0.20,
-                generic and nil or target_unit)
+                not generic and target_unit or nil,not generic and profile or nil)
         local admitted, hit_unit, hit_position, hit_zone =
             _accept_shot_hit(unit, position, zone, target_unit)
         if admitted then return true, hit_unit, hit_position, hit_zone, 'native-first-contact146', true end
@@ -900,8 +1285,8 @@ return function(shared)
         if solid_clear==false then return 'HARD_BLOCKED','VALID','DENIED','hard-wall146' end
         return 'CLEAR','VALID_POSITION_ONLY','UNVERIFIED',reason
     end
-    function _target_los_admission146(from,to,target,generic)
-        local visible,unit,position,zone,reason,clear=_ray_first_hit(from,to,target,generic)
+    function _target_los_admission146(from,to,target,generic,profile)
+        local visible,unit,position,zone,reason,clear=_ray_first_hit(from,to,target,generic,profile)
         if visible then
             if type(shared._target_alive)~='function'
                 or not shared._target_alive(target,false) or not _unit_pos(target) then
@@ -915,11 +1300,11 @@ return function(shared)
         return structural,target_state,fire,why,nil,nil
     end
 
-    function _current_center_first_hits(cam_pos, cam_fwd, target_unit, max_distance, generic)
+    function _current_center_first_hits(cam_pos, cam_fwd, target_unit, max_distance, generic, profile)
         if not cam_pos or not cam_fwd or not target_unit then return false end
         local direction = _normalize(cam_fwd)
         if not direction then return false end
-        local unit, position, zone = _shot_first_hit(cam_pos, direction, math.max(1, max_distance or 60))
+        local unit, position, zone = _shot_first_hit(cam_pos, direction, math.max(1, max_distance or 60),nil,not generic and profile or nil)
         return _accept_shot_hit(unit, position, zone, target_unit)
     end
 
@@ -928,6 +1313,8 @@ return function(shared)
         -- A new ability transaction validates CURRENT facing/throw geometry. Do not let
         -- aim correction move that heading between validation and native F/G processing.
         if sd and sd._active ~= false and (sd._sa_tx or sd._sa_restore) then return true end
+        if sd and sd._active~=false and sd._sd_ranged_special_blocks_primary30
+            and sd._sd_ranged_special_blocks_primary30(mod._cached_player_unit,t) then return true end
         if not _safe_setting("pause_for_smartdefense", true) then return false end
         if not sd or sd._active == false or (sd.is_enabled and not sd:is_enabled()) then return false end
         if type(sd._survival_input_due14617)=="function" then
@@ -985,12 +1372,15 @@ return function(shared)
         -- Melee auto-aim must not tug the same orientation between snap and restore.
         local core = get_mod("SmartCombatCore")
         if core and core._shivs_tx ~= nil then return true end
-        local ability = get_mod("SmartAbilities")
-        -- A single bounded native G transaction owns the camera during
-        -- verified aim. Never let regular ranged/melee aim tug against it.
-        if ability and ability._sa_tx and ability._sa_view
-            and ability._sa_view.tx==ability._sa_tx
-            and not ability._sa_view.restore then return true end
+        -- The ability coordinator is installed on Core, not the SmartAbilities
+        -- settings mod. Yield during its actual lease, including equip/return.
+        local tx=core and core._sa_tx
+        local view=core and core._sa_view
+        if core and core._active==true then
+            if tx and tx.def and tx.def.throwable==true then return true end
+            if view and ((tx and view.tx==tx) or view.restore==true) then return true end
+            if core._sa_assail_focus or core._sa_claw_focus then return true end
+        end
         local ss = get_mod("SmartPetCommander")
         if not ss or (ss.is_enabled and not ss:is_enabled()) then return false end
         return ss._order_cancel ~= nil or ss._flame_auto_stage ~= nil or ss._heal_auto_stage ~= nil

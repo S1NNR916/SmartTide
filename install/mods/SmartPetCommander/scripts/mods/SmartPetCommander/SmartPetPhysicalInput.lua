@@ -4,6 +4,7 @@ return function(shared)
     local _ENV = shared
     if setfenv then setfenv(1, shared) end
     local _auto_base_skill_tick = shared._auto_base_skill_tick
+    local _base_skill_auto_cancel = shared._base_skill_auto_cancel
     local _auto_flame_tick = shared._auto_flame_tick
     local _auto_heal_tick = shared._auto_heal_tick
     local _auto_tick = shared._auto_tick
@@ -141,6 +142,7 @@ return function(shared)
     		mod._threat_tick(t, { player = threat_player, unit = threat_unit }, false)
     	end
     	local ctx = _ctx()
+        mod._skull_cast_tick(ctx)
     	if not ctx then
             if mod._det_stage then _detonate_tick(t,nil) end
     		mod._skull_state = nil
@@ -356,30 +358,50 @@ return function(shared)
     	mod._manual_target = target_unit
     end
 
-    mod:hook("HudElementSmartTagging", "_trigger_smart_tag_unit_contextual", function(func, self, target_unit, alternate)
-    	if alternate == "companion_order" then
-    		local verdict = _manual_verdict(target_unit)
-    		if verdict ~= "allow" then
-    			_notify_block(verdict)
-    			return func(self, target_unit, nil)
-    		end
-    		_note_manual_order()
-    		_note_manual_target(target_unit)
-    	end
-    	return func(self, target_unit, alternate)
+    -- 1.14 supplies a boolean double-tag intent, not the old override name.
+    -- Resolve the actual native contextual template; double-tag is also used
+    -- by other archetypes and by the skull hacking route.
+    local function manual_companion_intent46(hud, target_unit, is_double_tag)
+        if is_double_tag ~= true or not target_unit or not ALIVE[target_unit] then return false end
+        local player = Managers.player and Managers.player:local_player_safe(1)
+        local owner = player and player.player_unit
+        local parent = hud and hud._parent
+        if not owner or not ALIVE[owner] or not parent or parent:player_unit() ~= owner then return false end
+        local compat = get_mod("DT13Compat")
+        local ext = compat and compat.smarttag_extension5 and compat.smarttag_extension5(target_unit)
+        if not ext then return false end
+        local known, template = compat.smarttag_call5(ext, "contextual_tag_template", owner, true)
+        local name = known and type(template) == "table" and template.name
+        return name == "enemy_companion_target" or name == "servo_skull_enemy_companion_target"
+    end
+    local function accept_manual_companion46(target_unit)
+        local verdict = _manual_verdict(target_unit)
+        if verdict ~= "allow" then
+            _notify_block(verdict)
+            return false
+        end
+        _note_manual_order()
+        mod._pet_skull_manual_tag()
+        _note_manual_target(target_unit)
+        return true
+    end
+    mod:hook("HudElementSmartTagging", "_trigger_smart_tag_unit_contextual", function(func, self, target_unit, is_double_tag)
+        if manual_companion_intent46(self, target_unit, is_double_tag)
+            and not accept_manual_companion46(target_unit) then
+            return func(self, target_unit, false)
+        end
+        return func(self, target_unit, is_double_tag)
     end)
-
-    mod:hook("HudElementSmartTagging", "_trigger_smart_tag_interaction", function(func, self, tag_id, target_unit, optional_override_tag_name)
-    	if optional_override_tag_name == "companion_order" then
-    		local verdict = _manual_verdict(target_unit)
-    		if verdict ~= "allow" then
-    			_notify_block(verdict)
-    			return
-    		end
-    		_note_manual_order()
-    		_note_manual_target(target_unit)
-    	end
-    	return func(self, tag_id, target_unit, optional_override_tag_name)
+    mod:hook("HudElementSmartTagging", "_trigger_smart_tag_interaction", function(func, self, tags, target_unit, is_double_tag)
+        if manual_companion_intent46(self, target_unit, is_double_tag)
+            and not accept_manual_companion46(target_unit) then return end
+        return func(self, tags, target_unit, is_double_tag)
+    end)
+    -- The single-marker native path is separate from the plural path.
+    mod:hook("HudElementSmartTagging", "_trigger_smart_tag_interaction_markers", function(func, self, tag_id, target_unit, is_double_tag)
+        if manual_companion_intent46(self, target_unit, is_double_tag)
+            and not accept_manual_companion46(target_unit) then return end
+        return func(self, tag_id, target_unit, is_double_tag)
     end)
 
     function _read_real_input(input_service, action_name)
@@ -423,10 +445,22 @@ return function(shared)
     local OrderFixedFrame=require('scripts/utilities/fixed_frame')
     mod._order_reliability.install(mod, {now=_main_now, real_input=_read_real_input,
         context=_pet_targeting_context,fixed=OrderFixedFrame.get_latest_fixed_time,
+        skull_field=_skull_go_field, unbox_ground=_flame_unbox_point,
+        clock=function()
+            local core = get_mod("SmartCombatCore")
+            return core and core.smart_time
+        end,
         restore_deadline=CFG.FLAME_RESTORE_DEADLINE,
         ballistic=require("scripts/extension_systems/weapon/actions/utilities/ballistic_raycast")})
     function mod._order_preempt_physical18(physical)
         if not (physical.blitz or physical.manual or physical.wield) then return end
+        if physical.blitz or physical.wield then
+            mod._skull_cast_manual()
+            if mod._base_skill_auto_stage then
+                mod._skill_trace_end("base", "CANCEL", "physical-input")
+                _base_skill_auto_cancel(0)
+            end
+        end
         if mod._flame_auto_stage then
             mod._skill_trace_end('flame','CANCEL','physical-input')
             _flame_auto_cancel(0.35,physical.blitz)
@@ -484,8 +518,8 @@ return function(shared)
         if not context or self._player ~= context.player then return end
     	local lookup = self._action_lookup
     	if not lookup then return end
-        local discharge_gate=mod._v47_fallback_gate
-        if discharge_gate.pending or discharge_gate.running then
+        local _,discharge_gate=mod._v47_bind_provider39()
+        if discharge_gate and (discharge_gate.pending or discharge_gate.running) then
             local cached=mod._input_cache_get(input_cache,lookup,"combat_ability_pressed",index)==true
             local raw
             if cached and input_service then raw=_read_real_input(input_service,"combat_ability_pressed") end
@@ -506,18 +540,22 @@ return function(shared)
             mod._auto_doctrine_physical_input(input_service,raw,true)
         end
         local physical
-        if mod._order_cancel or mod._flame_auto_stage or mod._heal_auto_stage or mod._flame_restore_pending then
+        if mod._order_cancel or mod._flame_auto_stage or mod._heal_auto_stage or mod._flame_restore_pending
+            or mod._base_skill_auto_stage or mod._skull_cast_receipt then
             physical=mod._order_physical_sample(input_service,input_cache,lookup,index)
             mod._order_preempt_physical18(physical)
         end
     	local input_now = _main_now()
     	mod._capture_physical_look(input_cache, lookup, index, input_now)
-    	if mod._order_apply_abort_cache(input_cache,lookup,index,input_service,physical) then return end
+        local core19=get_mod("SmartCombatCore")
+        local api19=core19 and core19.smart_api
+        local reload19=api19 and api19:reload_protection19(context.unit,input_cache,lookup,index)
+        if not reload19 and mod._order_apply_abort_cache(input_cache,lookup,index,input_service,physical) then return end
         if physical and (physical.blitz or physical.manual or physical.wield) then return end
 
     	-- Finite normal-input restore after a failed/preempted Purgator cast. Never queue,
     	-- never alternate slots, and never exceed the two-attempt/deadline transaction.
-    	if mod._flame_restore_pending then
+    	if mod._flame_restore_pending and not reload19 then
     		local player = Managers.player and Managers.player:local_player_safe(1)
     		local unit = player and player.player_unit
     		local current = unit and _wielded_slot_body(unit) or nil
@@ -550,7 +588,7 @@ return function(shared)
     		end
     	end
 
-    	if not mod._smartdefense_active() and mod._auto_f_request and lookup.combat_ability_pressed then
+    	if not reload19 and not mod._smartdefense_active() and mod._auto_f_request and lookup.combat_ability_pressed then
     		local current = mod._input_cache_get(input_cache, lookup, "combat_ability_pressed", index)
     		if current then
     			-- Physical F (or another safety mod) already supplied the edge; do not double-fire.
@@ -597,7 +635,7 @@ return function(shared)
     	if not mod._smartdefense_active() and mod._slide_request and slide_now - (mod._slide_request_t or 0) > CFG.SLIDE_REQUEST_TIMEOUT then
     		mod._slide_request = false
     	end
-    	if not mod._smartdefense_active() and slide_now <= (mod._slide_hold_until or 0) then
+    	if not reload19 and not mod._smartdefense_active() and slide_now <= (mod._slide_hold_until or 0) then
     		if lookup.sprinting then
     			local current = mod._input_cache_get(input_cache, lookup, "sprinting", index)
     			if not current then mod._input_cache_set(input_cache, lookup, "sprinting", index, true) end
@@ -607,7 +645,7 @@ return function(shared)
     			if not current then mod._input_cache_set(input_cache, lookup, "sprint", index, true) end
     		end
     	end
-    	if not mod._smartdefense_active() and mod._slide_request and lookup.crouch then
+    	if not reload19 and not mod._smartdefense_active() and mod._slide_request and lookup.crouch then
     		local current = mod._input_cache_get(input_cache, lookup, "crouch", index)
     		if current then
     			mod._slide_request = false
@@ -631,7 +669,7 @@ return function(shared)
     	-- V4.1.9: make the Purgator mode toggle as robust as Auto-F/dodge by also injecting
     	-- its one-frame Primary Action edge into the fixed-frame input cache. If the player
     	-- (or another mod) already supplied Primary Action, automation yields for this cast.
-    	if mod._flame_auto_stage == "hold" and _opt("flame_smart_mode", true)
+    	if not reload19 and mod._flame_auto_stage == "hold" and _opt("flame_smart_mode", true)
     		and mod._flame_auto_mode and lookup.action_one_pressed then
     		local current_input = mod._input_cache_get(input_cache, lookup, "action_one_pressed", index)
     		if current_input then

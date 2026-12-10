@@ -269,6 +269,7 @@ return function(shared)
         local team_roster=team_module and team_module.roster14613
             and team_module:roster14613(ctx.unit) or nil
         local summary = {
+            ally_protection22={},
             top = nil,
             immediate = nil,
             melee = nil,
@@ -309,9 +310,9 @@ return function(shared)
                             or (GUNNERS and GUNNERS[name]) or (REAPERS and REAPERS[name])
                             or (SHOTGUNNERS and SHOTGUNNERS[name]) or (FLAMERS and FLAMERS[name])
                             or (BOMBERS and BOMBERS[name]) or (tags and tags.ranged==true)
-                        local target_role14613 = 'UNKNOWN'
-                        if candidate_ranged and team_roster and team_module.target14613 then
-                            target_role14613=team_module:target14613(e,team_roster)
+                        local target_role14613,ally_victim22,ally_id22 = 'UNKNOWN',nil,nil
+                        if team_roster and team_module.target14613 then
+                            target_role14613,ally_victim22,ally_id22=team_module:target14613(e,team_roster)
                         end
                         local target_me=target_role14613=='LOCAL_CONFIRMED'
                             or (target_role14613=='UNKNOWN' and _target_is_local(e,ctx.unit))
@@ -651,6 +652,26 @@ return function(shared)
                         rec.target_me, rec.intersects, rec.committed = target_me, intersects, relevant
                         rec.family = family
                         rec.native_target_role14613=target_role14613
+                        rec.ally_victim22,rec.ally_victim_id22,rec.ally_phase22,rec.ally_impact22=nil,nil,nil,nil
+                        rec.ally_melee_leaf22=nil
+                        rec.ally_priority22=nil
+                        local victim_status22=ally_id22 and team_roster and team_roster.statuses22[ally_id22]
+                        local pc22=type(scratchpad)=='table' and scratchpad.perception_component
+                        if victim_status22 and ally_victim22 and action_known and type(pc22)=='table'
+                            and pc22.target_unit==ally_victim22 then
+                            rec.ally_victim22,rec.ally_victim_id22=ally_victim22,ally_id22
+                            rec.ally_melee_leaf22=family=='melee' and mod._sd_native_melee_leaf23 and mod._sd_native_melee_leaf23(action) or false
+                            rec.ally_priority22=victim_status22=='STANDING' and 1 or 2
+                            -- Only cheap source identity preparation in the native
+                            -- mandatory scan. Extra phase comparison is below.
+                            local list=summary.ally_protection22
+                            if #list<12 then list[#list+1]=rec
+                            elseif rec.ally_priority22==2 then
+                                for j=1,#list do
+                                    if list[j].ally_priority22==1 then list[j]=rec;break end
+                                end
+                            end
+                        end
                         rec.native_sniper_phase14613=sniper_phase14613
                         rec.native_ranged_los14613=sniper_los==true or
                             (type(scratchpad)=='table' and
@@ -816,6 +837,36 @@ return function(shared)
             return a.score > b.score
         end)
         if policy and policy.index then policy.index(ranked,t) end
+        -- Complete the extra ally phase shortlist under the same Core
+        -- optional owner (1ms sub-cap within the shared 3ms). Mandatory
+        -- local threat/projectile/defense data above never depend on it.
+        local pending22=summary.ally_protection22
+        summary.ally_protection22={}
+        local budget22=mod.smart_runtime_services and mod.smart_runtime_services.budget
+        if #pending22>0 and team_module and budget22 then
+            local stop,token=budget22:begin_optional('Core.AllyProtection22',.0005,'core')
+            if token then
+                local ok,qualified=pcall(function()
+                    local out={}
+                    for j=1,#pending22 do
+                        if stop() then return nil end
+                        local rec=pending22[j]
+                        local phase,impact=team_module:ally_attack22(rec.ally_victim22,rec.family,rec.action,
+                            rec.action_known,rec.scratchpad,native_t,rec.ally_melee_leaf22)
+                        if phase then out[#out+1]={rec=rec,phase=phase,impact=impact} end
+                    end
+                    if not stop() then return out end
+                end)
+                local accepted,expired=budget22:finish_optional(token)
+                if ok and qualified and accepted==true and not expired then
+                    for j=1,#qualified do
+                        local value=qualified[j]
+                        value.rec.ally_phase22,value.rec.ally_impact22=value.phase,value.impact
+                        summary.ally_protection22[#summary.ally_protection22+1]=value.rec
+                    end
+                end
+            end
+        end
         -- The *same* native Core threat records feed melee 360 awareness;
         -- no second scan/input arbiter, and 4m is a DETECTION limit only.
         local melee360=policy and policy.melee36014614 and policy.melee36014614(ranked,t,4.0)

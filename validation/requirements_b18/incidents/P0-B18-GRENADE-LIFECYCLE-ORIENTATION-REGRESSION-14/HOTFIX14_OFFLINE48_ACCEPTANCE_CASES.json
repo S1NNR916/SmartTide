@@ -1,0 +1,146 @@
+[
+  {
+    "id": "HOTFIX14-OFFLINE48-001",
+    "incident": "P0-B18-GRENADE-LIFECYCLE-ORIENTATION-REGRESSION-14",
+    "area": "Grenade",
+    "requirement": "Same exact owner, slot, equipped ability, pool and template at commit; changed identity rejects delivery.",
+    "executable_acceptance": "NOT_ATTEMPTED",
+    "evidence": "PENDING_INDEPENDENT_CURRENT_BUILD_AND_INSTALLED_BYTES"
+  },
+  {
+    "id": "HOTFIX14-OFFLINE48-002",
+    "incident": "P0-B18-GRENADE-LIFECYCLE-ORIENTATION-REGRESSION-14",
+    "area": "Grenade",
+    "requirement": "Standard native throw requires exact action, debit and prior weapon return.",
+    "executable_acceptance": "NOT_ATTEMPTED",
+    "evidence": "PENDING_INDEPENDENT_CURRENT_BUILD_AND_INSTALLED_BYTES"
+  },
+  {
+    "id": "HOTFIX14-OFFLINE48-003",
+    "incident": "P0-B18-GRENADE-LIFECYCLE-ORIENTATION-REGRESSION-14",
+    "area": "Grenade",
+    "requirement": "Handleless throw retains native release path and exact terminal return.",
+    "executable_acceptance": "NOT_ATTEMPTED",
+    "evidence": "PENDING_INDEPENDENT_CURRENT_BUILD_AND_INSTALLED_BYTES"
+  },
+  {
+    "id": "HOTFIX14-OFFLINE48-004",
+    "incident": "P0-B18-GRENADE-LIFECYCLE-ORIENTATION-REGRESSION-14",
+    "area": "Grenade",
+    "requirement": "Mine native placement retains distinct action route and exact terminal return.",
+    "executable_acceptance": "NOT_ATTEMPTED",
+    "evidence": "PENDING_INDEPENDENT_CURRENT_BUILD_AND_INSTALLED_BYTES"
+  },
+  {
+    "id": "HOTFIX14-OFFLINE48-005",
+    "incident": "P0-B18-GRENADE-LIFECYCLE-ORIENTATION-REGRESSION-14",
+    "area": "Grenade",
+    "requirement": "Quick flash base variant validates actual native activation descriptor and slot.",
+    "executable_acceptance": "NOT_ATTEMPTED",
+    "evidence": "PENDING_INDEPENDENT_CURRENT_BUILD_AND_INSTALLED_BYTES"
+  },
+  {
+    "id": "HOTFIX14-OFFLINE48-006",
+    "incident": "P0-B18-GRENADE-LIFECYCLE-ORIENTATION-REGRESSION-14",
+    "area": "Grenade",
+    "requirement": "Quick flash improved variant validates actual native activation descriptor and slot.",
+    "executable_acceptance": "NOT_ATTEMPTED",
+    "evidence": "PENDING_INDEPENDENT_CURRENT_BUILD_AND_INSTALLED_BYTES"
+  },
+  {
+    "id": "HOTFIX14-OFFLINE48-007",
+    "incident": "P0-B18-GRENADE-LIFECYCLE-ORIENTATION-REGRESSION-14",
+    "area": "Grenade",
+    "requirement": "Unknown readiness terminates boundedly; no fabricated permission.",
+    "executable_acceptance": "NOT_ATTEMPTED",
+    "evidence": "PENDING_INDEPENDENT_CURRENT_BUILD_AND_INSTALLED_BYTES"
+  },
+  {
+    "id": "HOTFIX14-OFFLINE48-008",
+    "incident": "P0-B18-GRENADE-LIFECYCLE-ORIENTATION-REGRESSION-14",
+    "area": "Grenade",
+    "requirement": "No synthetic restore after delivered throw, including timeout/cancel.",
+    "executable_acceptance": "NOT_ATTEMPTED",
+    "evidence": "PENDING_INDEPENDENT_CURRENT_BUILD_AND_INSTALLED_BYTES"
+  },
+  {
+    "id": "HOTFIX14-OFFLINE48-009",
+    "incident": "P0-B18-GRENADE-LIFECYCLE-ORIENTATION-REGRESSION-14",
+    "area": "Grenade",
+    "requirement": "Wrong terminal return cannot settle the transaction.",
+    "executable_acceptance": "NOT_ATTEMPTED",
+    "evidence": "PENDING_INDEPENDENT_CURRENT_BUILD_AND_INSTALLED_BYTES"
+  },
+  {
+    "id": "HOTFIX14-OFFLINE48-010",
+    "incident": "P0-B18-GRENADE-LIFECYCLE-ORIENTATION-REGRESSION-14",
+    "area": "Grenade",
+    "requirement": "Real physical override remains effective.",
+    "executable_acceptance": "NOT_ATTEMPTED",
+    "evidence": "PENDING_INDEPENDENT_CURRENT_BUILD_AND_INSTALLED_BYTES"
+  },
+  {
+    "id": "HOTFIX14-OFFLINE48-011",
+    "incident": "P0-B18-GRENADE-LIFECYCLE-ORIENTATION-REGRESSION-14",
+    "area": "Barrel",
+    "requirement": "Useful NPC opportunity, no exposure: native policy permits.",
+    "executable_acceptance": "NOT_ATTEMPTED",
+    "evidence": "PENDING_INDEPENDENT_CURRENT_BUILD_AND_INSTALLED_BYTES"
+  },
+  {
+    "id": "HOTFIX14-OFFLINE48-012",
+    "incident": "P0-B18-GRENADE-LIFECYCLE-ORIENTATION-REGRESSION-14",
+    "area": "Barrel",
+    "requirement": "Native non-health static cover: ally nearby is not automatically exposed.",
+    "executable_acceptance": "NOT_ATTEMPTED",
+    "evidence": "PENDING_INDEPENDENT_CURRENT_BUILD_AND_INSTALLED_BYTES"
+  },
+  {
+    "id": "HOTFIX14-OFFLINE48-013",
+    "incident": "P0-B18-GRENADE-LIFECYCLE-ORIENTATION-REGRESSION-14",
+    "area": "Barrel",
+    "requirement": "Known limited protected explosive exposure with qualified level platform may be permitted.",
+    "executable_acceptance": "NOT_ATTEMPTED",
+    "evidence": "PENDING_INDEPENDENT_CURRENT_BUILD_AND_INSTALLED_BYTES"
+  },
+  {
+    "id": "HOTFIX14-OFFLINE48-014",
+    "incident": "P0-B18-GRENADE-LIFECYCLE-ORIENTATION-REGRESSION-14",
+    "area": "Barrel",
+    "requirement": "Unknown native cap, low health or vulnerable movement rejects direct exposure.",
+    "executable_acceptance": "NOT_ATTEMPTED",
+    "evidence": "PENDING_INDEPENDENT_CURRENT_BUILD_AND_INSTALLED_BYTES"
+  },
+  {
+    "id": "HOTFIX14-OFFLINE48-015",
+    "incident": "P0-B18-GRENADE-LIFECYCLE-ORIENTATION-REGRESSION-14",
+    "area": "Barrel",
+    "requirement": "Unqualified displacement/ledge or multiple exposed players rejects.",
+    "executable_acceptance": "NOT_ATTEMPTED",
+    "evidence": "PENDING_INDEPENDENT_CURRENT_BUILD_AND_INSTALLED_BYTES"
+  },
+  {
+    "id": "HOTFIX14-OFFLINE48-016",
+    "incident": "P0-B18-GRENADE-LIFECYCLE-ORIENTATION-REGRESSION-14",
+    "area": "Barrel",
+    "requirement": "Existing burning/persistent fire exposure remains conservative.",
+    "executable_acceptance": "NOT_ATTEMPTED",
+    "evidence": "PENDING_INDEPENDENT_CURRENT_BUILD_AND_INSTALLED_BYTES"
+  },
+  {
+    "id": "HOTFIX14-OFFLINE48-017",
+    "incident": "P0-B18-GRENADE-LIFECYCLE-ORIENTATION-REGRESSION-14",
+    "area": "Barrel",
+    "requirement": "Disabled saved setting remains disabled; no saved choice overwrite.",
+    "executable_acceptance": "NOT_ATTEMPTED",
+    "evidence": "PENDING_INDEPENDENT_CURRENT_BUILD_AND_INSTALLED_BYTES"
+  },
+  {
+    "id": "HOTFIX14-OFFLINE48-018",
+    "incident": "P0-B18-GRENADE-LIFECYCLE-ORIENTATION-REGRESSION-14",
+    "area": "Camera",
+    "requirement": "Prior wrapped pitch, finite checks, ownership and stale-restore protections preserved.",
+    "executable_acceptance": "NOT_ATTEMPTED",
+    "evidence": "PENDING_INDEPENDENT_CURRENT_BUILD_AND_INSTALLED_BYTES"
+  }
+]

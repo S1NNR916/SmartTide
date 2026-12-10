@@ -67,3 +67,8 @@ Read `R01-CHEM.json` for every exact file/function/native reference, original pa
 - BATCH_RANGED_04_IMPLEMENTATION_UNITS.json
 
 Use the latest source; line ranges are from 0412-02. Preserve actual current code that already satisfies these obligations. Do not execute validation.
+
+
+## OFFLINE-28 source progress
+
+IN_PROGRESS (2/14 source-complete, 3 partial, 9 pending). See `validation/requirements_b18/R01_CHEM_OFFLINE28_PROGRESS_MATRIX.md`.

@@ -154,6 +154,21 @@ return function(shared)
             tonumber(p.max_ms) or 0,tonumber(p.fallbacks) or 0,
             tonumber(mod._smart_melee_native_budget_blocked) or 0,
             math.floor(samples),samples>0 and weak/samples or 0,damage,variants)
+        local services=mod.smart_runtime_services
+        local budget=services and services.budget
+        local snapshot=budget and budget.optional_summary and budget:optional_summary()
+        local function compact42(rows)
+            local keys={};for k in pairs(rows or {}) do keys[#keys+1]=k end;table.sort(keys)
+            local out={};for _,k in ipairs(keys) do out[#out+1]=k..':'..tostring(rows[k]) end
+            return table.concat(out,',')
+        end
+        local attempts=mod._smart_melee_attempts42 or {}
+        local count=attempts.count or 0
+        mod:info('SMARTMELEE BUDGET42 reason=%s provider=%s attempts=%d prep_mean_ms=%.3f prep_max_ms=%.3f planner=%s melee_scope=%s shared_scope=%s',
+            tostring(reason),snapshot and 'READY' or 'UNAVAILABLE',count,
+            count>0 and (attempts.prep_ms or 0)/count or 0,attempts.max_prep_ms or 0,
+            compact42(mod._smart_melee_plan_reasons42),
+            compact42(snapshot and snapshot.melee_reasons42),compact42(snapshot and snapshot.reasons42))
         local reports=mod._smart_melee_report_stats_next10 or {}
         mod:info('SMARTMELEE NATIVE_REPORT next10 local_melee_damage=%d matched_auto=%d unmatched=%d attribution=observed-native-start+target+epoch server_effect=UNKNOWN',
             reports.native_owned or 0,reports.matched_auto or 0,reports.unmatched or 0)
@@ -198,6 +213,16 @@ return function(shared)
             mod:info('SMARTMELEE LOCAL_CONTACT143 calls=%d returns=%d owned_returns=%d route_owned_returns=%d evidence=LOCAL_NATIVE_CALL_NOT_DAMAGE',
                 tele.local_contact_calls143 or 0,tele.local_contact_returns143 or 0,
                 tele.owned_contact_returns143 or 0,tele.owned_route_contact_returns143 or 0)
+            local function counts43(rows)
+                local keys,out={},{}
+                for key in pairs(rows or {}) do keys[#keys+1]=key end
+                table.sort(keys)
+                for _,key in ipairs(keys) do out[#out+1]=key..':'..tostring(rows[key]) end
+                return table.concat(out,',')
+            end
+            mod:info('SMARTMELEE CONTACT43 wrappers=%s report_scope=%s',counts43(tele.contact_reasons43),counts43(tele.report_reasons43))
+            mod:info('SMARTMELEE TERMINAL43 native_contact_count=%d classifications=%s historical_aborted=COMBINED_CENSOR_NOT_INTERRUPTION',
+                tele.observed_contacts43 or 0,counts43(tele.termination43))
             mod:info('SMARTMELEE LOCAL_NATIVE next10 windows=%d contacts=%d unattributed=%d auto_owned_windows=%d server_effect=%s',
                 tele.local_native_windows_next10 or 0,
                 tele.local_native_contacts_next10 or 0,

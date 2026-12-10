@@ -142,7 +142,7 @@ function M.install(mod, h)
                 local prior=bridge_saved24[name]
                 if not prior or prior.reason~=why or s.now<prior.at or s.now-prior.at>=1 then
                     bridge_saved24[name]={reason=why,at=s.now}
-                    bridge_emit146("ABILITY_SAVED",{id=name,def=P.registry[name],reason=why,
+                    bridge_emit146("ABILITY_SAVED",{id=name,def=P.snapshot_definition33(s,name),reason=why,
                         _sa_cooldown24=a.cooldown,_sa_charges24=a.charges,_sa_resource24=a.resource,pool=a.pool},s.now)
                 end
             end
@@ -398,7 +398,7 @@ function M.install(mod, h)
     end
     local manual_keys = {
         "combat_ability_pressed", "combat_ability_hold", "grenade_ability_pressed", "grenade_ability_hold",
-        "reload", "weapon_reload_pressed", "pocketable_ability_pressed", "pocketable_ability_hold", "interact", "interact_pressed", "wield_1", "wield_2", "wield_3", "wield_4", "wield_5",
+        "reload", "weapon_reload_pressed", "weapon_reload_hold", "pocketable_ability_pressed", "pocketable_ability_hold", "interact", "interact_pressed", "interact_hold", "wield_1", "wield_2", "wield_3", "wield_4", "wield_5",
         "wield_3_gamepad", "wield_previous", "wield_next", "wield_scroll_up", "wield_scroll_down", "wield_extra",
         "quick_wield", "weapon_extra_pressed", "dodge", "jump", "show_chat", "tactical_overlay",
         "sprint", "sprinting", "sprint_pressed",
@@ -473,24 +473,68 @@ function M.install(mod, h)
         local native=equipped and equipped[pool]
         if not native or native.only_uses_charges or not stats then return nil end
         local paused=call(extension,"is_ability_resource_regen_paused",pool)
-        if type(paused)~="boolean" then return nil end
+        local updating=call(extension,"should_update_ability_regen",pool)
+        local enabled=call(extension,"ability_enabled",pool)
+        if type(paused)~="boolean" or type(updating)~="boolean" or type(enabled)~="boolean" then return nil end
         local percent=native.resource_regen_percent_per_second or 0
         local base=native.resource_regen_per_second or 0
         if not finite(percent) or not finite(base) then return nil end
         local maximum=call(extension,"max_ability_resource",pool)
         local drain=call(extension,"get_ability_resource_cost_per_second",pool)
-        if not finite(maximum) or not finite(drain) then return nil end
+        local balance=call(extension,"remaining_ability_resource",pool)
+        if not finite(maximum) or maximum<0 or not finite(drain)
+            or not finite(balance) or balance<0 or balance>maximum+.000001 then return nil end
         local natural=not paused and base+percent*maximum or 0
         local flat=stats[pool.."_resource_flat_regen"] or 0
         local factor=stats[pool.."_resource_regen_modifier"] or 1
-        if finite(flat) and finite(factor) then return (natural+flat)*factor-drain,maximum end
+        local multiplier=stats[pool.."_resource_regen_multiplier"] or 1
+        if finite(flat) and finite(factor) and finite(multiplier) then
+            -- Native _update_ability_resources gates the actual slope. At cap
+            -- with no drain the post-debit slope can still be useful, but is
+            -- not a current credit. Do not promise regeneration on a disabled
+            -- pool or across an unknown native pause/resume transition.
+            local slope=(natural+flat)*factor*multiplier-drain
+            if finite(slope) then
+                local current=updating and slope or 0
+                if balance>=maximum and current>0 or balance<=0 and current<0 then current=0 end
+                local forecast=enabled and (updating or balance>=maximum and drain<=0) and slope or nil
+                return forecast,maximum,{current=current,updating=updating,paused=paused,
+                    drain=drain,enabled=enabled}
+            end
+        end
     end
 
+    -- OFFLINE52: only the exact Holy G item can share Faith with an already
+    -- active, distinct F ability. Native 1.14.1 checks the selected slot's
+    -- active lock and live pool, not blanket combat_ability.active. Unknown
+    -- identity, resource or readiness still fails closed at both commits.
+    function mod._sa_holy_concurrent52(ae,id,slot)
+        if id~="dauntless_holy_grenade" or slot~="grenade_ability"
+            or call(ae,"is_ability_active",slot)~=false
+            or call(ae,"is_ability_active","combat_ability")~=true then return false end
+        local equipped=call(ae,"equipped_abilities")
+        local own=equipped and equipped[slot]
+        local other=equipped and equipped.combat_ability
+        local other_name=call(ae,"equipped_ability_name","combat_ability")
+        return own~=nil and own.name==id and own.inventory_item_name=="content/items/weapons/player/grenade_holy"
+            and call(ae,"equipped_ability_name",slot)==id and own.usage_cost_type=="resource"
+            and own.resource_pool_override=="combat_ability" and own.ability_locked_while_active~=true
+            and other~=nil and type(other_name)=="string" and other_name~="none" and other_name~=id
+            and other.name==other_name and other.usage_cost_type=="resource"
+            and call(ae,"get_target_ability_resource_pool","combat_ability")=="combat_ability"
+            and call(ae,"get_target_ability_resource_pool",slot)=="combat_ability"
+            and call(ae,"uses_ability_charges",slot)==false
+            and call(ae,"ability_enabled",slot)==true and call(ae,"can_use_ability",slot)==true
+    end
     local function abilities(ctx)
         local ae = ext(ctx.unit, "ability_system")
         local equipped = call(ae, "equipped_abilities")
         local stats=call(ext(ctx.unit,"buff_system"),"stat_buffs")
         local result, names = {}, {}
+        -- Only this Dauntless passive competes with the shared Faith pool.
+        -- Current F/G affordability below remains native, not a forecast.
+        local passive_corruption51=ctx.archetype=='dauntless'
+            and Resource142.passive_corruption51(ctx.unit,ae,TalentSettings26) or nil
         local tx24=mod._sa_tx
         local core=type(get_mod)=='function' and get_mod('SmartCombatCore')
         local shared=core and (not core.is_enabled or core:is_enabled()) and core.smart_api
@@ -501,15 +545,18 @@ function M.install(mod, h)
             return call(ae,method,pool)
         end
         for _, slot in ipairs({ "combat_ability", "grenade_ability", "pocketable_ability" }) do
-            local id = call(ae, "ability_name", slot)
+            local id = call(ae, "equipped_ability_name", slot)
             names[slot] = id
-            local d = P.registry[id]
-            if d and d.class == ctx.archetype and d.slot == slot then
+            local d = P.resolve_definition33(id,ctx.archetype,slot)
+            if d then
                 local native = equipped and equipped[slot]
                 local pool = call(ae, "get_target_ability_resource_pool", slot)
                 local active = call(ae, "is_ability_active", slot)
                 local native_active24 = active
-                local native_slot24 = slot=="pocketable_ability" and call(ae, "get_slot_name", slot) or nil
+                local uses_charges38=call(ae,"uses_ability_charges",slot)
+                local resource_kind38=native and uses_charges38==true and "charges"
+                    or native and uses_charges38==false and native.usage_cost_type=="resource" and "resource" or nil
+                local native_slot24 = (slot=="pocketable_ability" or d.dynamic_slot) and call(ae, "get_slot_name", slot) or nil
                 local slot_config24 = PlayerConstants24 and PlayerConstants24.slot_configuration
                     and PlayerConstants24.slot_configuration[native_slot24]
                 local pressed24 = slot_config24 and slot_config24.wield_inputs
@@ -544,6 +591,35 @@ function M.install(mod, h)
                 -- to share the ability ID or to live in WeaponTemplates directly.
                 local native_item = native and (native.inventory_item_reference or native.inventory_item_name)
                 local native_item_ok = not d.native_item or native_item == d.native_item
+                local prayer_known33,prayer_range33
+                if d.kind=="dauntless_prayer" then
+                    local buff=ext(ctx.unit,"buff_system")
+                    local base=call(buff,"has_buff_using_buff_template","dauntless_prayer")
+                    local empowering=call(buff,"has_buff_using_buff_template","dauntless_empowering_prayer")
+                    local holy=call(buff,"has_buff_using_buff_template","dauntless_prayer_holy")
+                    local healing=call(buff,"has_buff_using_buff_template","dauntless_ability_prayer_healing")
+                    prayer_known33=type(base)=="boolean" and type(empowering)=="boolean" and type(holy)=="boolean" and type(healing)=="boolean"
+                    local shared_active=call(ae,"is_ability_active","combat_ability")
+                    if not prayer_known33 or type(shared_active)~="boolean" then active=nil
+                    -- The longer Empowering/Holy variants are not a continuation
+                    -- of the base protection. Native active and base buff own
+                    -- protection admission; remaining variants are not invented immunity.
+                    else active=base or shared_active end
+                    local native_prayer=TalentSettings26 and TalentSettings26.dauntless and TalentSettings26.dauntless.abilities.prayer
+                    prayer_range33=native_prayer and native_prayer.radius
+                end
+                if d.dynamic_slot then
+                    -- Preserve the shared active guard for Prayer and unknown
+                    -- routes. The exact Holy G item has a separate native slot
+                    -- admission despite sharing the combat resource pool.
+                    local shared_active=call(ae,"is_ability_active","combat_ability")
+                    if type(active)~="boolean" or type(shared_active)~="boolean" then active=nil
+                    else active=active or (shared_active and not mod._sa_holy_concurrent52(ae,id,slot)) end
+                    native_item_ok=native_item_ok and native and native.name==id
+                        and native.usage_cost_type=="resource" and native.resource_pool_override=="combat_ability"
+                        and pool=="combat_ability" and native_slot24=="slot_"..slot
+                        and uses_charges38==false
+                end
                 local stance_vent
                 if id=="psyker_overcharge_stance" and native and native.ability_template==id then
                     local template=AbilityTemplates24 and AbilityTemplates24[id]
@@ -555,15 +631,35 @@ function M.install(mod, h)
                         stance_vent=stance.vent_warp_charge
                     end
                 end
-                local regen,max_resource
-                if type(pool)=="string" then regen,max_resource=ability_regen18(ae,equipped,pool,stats) end
+                local regen,max_resource,renewal44
+                if type(pool)=="string" then regen,max_resource,renewal44=ability_regen18(ae,equipped,pool,stats) end
+                if resource_kind38=="resource" and type(pool)=="string" then
+                    max_resource=call(ae,"max_ability_resource",pool)
+                end
                 local resource_cost=call(ae,"get_ability_resource_cost_per_use",slot)
+                local free_use=call(ext(ctx.unit,"buff_system"),"has_keyword","free_ability_use")
+                local payment=Resource142.renewable_throw_payment(id,native,slot,pool,stats,resource_cost)
+                if native and native.usage_cost_type=="resource" and finite(resource_cost) and resource_cost>=0 then
+                    payment=resource_cost -- native usage payment ignores pool consumption modifiers
+                end
+                if free_use==true and payment~=nil and payment~=false then payment=0 end
                 result[id] = {
                     slot = slot, active = active, native_item_ok = native_item_ok,
+                    resolved_definition33=d.dynamic_slot and d or nil,
+                    resource_kind33=d.dynamic_slot and resource_kind38 or nil,
+                    resource_kind38=resource_kind38,
+                    prayer_active_known33=prayer_known33,
                     stance_vent = stance_vent,
                     native_active24 = native_active24, native_slot24 = native_slot24,
                     native_input_key24 = native_input_key24,
                     native_template24 = native and native.ability_template,
+                    renewable_native11 = native and not native.only_uses_charges
+                        and finite(native.resource_regen_per_second) and native.resource_regen_per_second>0,
+                    focus_refill11 = native and native.ability_group=="broker_focus_stance"
+                        and native.ability_template=="broker_focus" and native.required_weapon_type=="ranged"
+                        and native.ability_template_tweak_data
+                        and ((id=="broker_ability_focus" and native.ability_template_tweak_data.buff_to_add=="broker_focus_stance")
+                            or (id=="broker_ability_focus_improved" and native.ability_template_tweak_data.buff_to_add=="broker_focus_stance_improved")) or false,
                     action_template24 = native_action24 and native_component_field(native_action24,"template_name"),
                     action_name24 = native_action24 and native_component_field(native_action24,"current_action_name"),
                     previous_action24 = native_action24 and native_component_field(native_action24,"previous_action_name"),
@@ -576,20 +672,40 @@ function M.install(mod, h)
                     ready = type(pool)=="string" and call(ae, "can_use_ability", slot) == true,
                     charges = resource52("remaining_ability_charges", pool),
                     max_charges = resource52("max_ability_charges", pool),
-                    resource = resource52("remaining_ability_resource", pool), pool = pool,
+                    -- Continuous pools use live native balance, never a speculative
+                    -- forecast (including ordinary non-Dauntless resource G).
+                    resource = resource_kind38=="resource" and call(ae,"remaining_ability_resource",pool)
+                        or resource_kind38~="resource" and not d.dynamic_slot and resource52("remaining_ability_resource",pool) or nil,
+                    pool = pool,
                     cooldown = native and native.cooldown,
                     regen_per_second = regen, max_resource = max_resource,
+                    passive_corruption51=pool=='combat_ability' and passive_corruption51 or nil,
+                    native_renewal44=renewal44, native_free_use44=free_use,
                     resource_cost = resource_cost,
-                    resource_payment = Resource142.renewable_throw_payment(id,native,slot,pool,stats,resource_cost),
-                    range = native_range(ctx, d.kind, native, d), assessment_radius = 3.0,
+                    resource_payment = payment,
+                    range = prayer_range33 or native_range(ctx, d.kind, native, d), assessment_radius = 3.0,
                 }
             end
         end
+        local duplicate=names.combat_ability
+        if duplicate and duplicate==names.grenade_ability and P.registry[duplicate]
+            and P.registry[duplicate].dynamic_slot then result[duplicate]=nil end
         return result, names, ae
     end
     -- Read-only admission at the existing delegated Core input lane. The
     -- shared API owns F/G; native pocketables use the already defined wield
     -- input on weapon_action. Neither path starts an action or writes a cache.
+    function mod._sa_automation_slot12(ctx,id,slot,ae,we,ws,previous)
+        local compatibility=mod.smart_api and mod.smart_api:ability_compatibility()
+        if not ctx or not mod._sa_current_owner18(ctx.unit) or not compatibility
+            or type(compatibility.automation_slot12)~="function" then
+            return false,"native-slot-owner-unknown12"
+        end
+        local ok,allowed,why,stamp=pcall(compatibility.automation_slot12,compatibility,
+            id,slot,ctx.unit,ae,we,ws,previous,false)
+        if not ok then return false,"native-slot-owner-unknown12" end
+        return allowed==true,why,stamp
+    end
     local function native_admission24(ctx,def,a,ae,we,fixed_t)
         if not def or not finite(fixed_t) then return nil,"native-clock-unavailable" end
         if def.slot == "pocketable_ability" then
@@ -607,11 +723,27 @@ function M.install(mod, h)
         if not ok or type(result)~="boolean" then return nil,reason or "native-validator-unavailable" end
         return result,reason
     end
-    local function input(cache, lookup, index, t)
+    local function input(cache, lookup, index, t, ws, ctx)
         local function yes(k) return h.cache_get(cache, lookup, k, index) == true end
         local manual = false
-        for i = 1, #manual_keys do if yes(manual_keys[i]) then manual = true; break end end
-        local edge = yes("action_one_pressed") or yes("action_two_pressed") or yes("weapon_extra_pressed")
+        local manual_key
+        for i = 1, #manual_keys do
+            if yes(manual_keys[i]) then manual=true;manual_key=manual_keys[i];break end
+        end
+        local primary_edge=yes("action_one_pressed") or yes("weapon_extra_pressed")
+        local secondary_edge=yes("action_two_pressed")
+        local edge = primary_edge or secondary_edge
+        -- Buffered native edges remain authoritative; a later raw false is
+        -- not evidence that an earlier physical edge was synthetic.
+        local active=mod._sa_tx
+        if active and active.def and active.def.throwable and (manual or edge)
+            and not active._sa47_manual_sample then
+            active._sa47_manual_sample=true
+            mod:info("SMARTFG47 id=%s phase=%s input=%s evidence=native-cache",
+                tostring(active.id),tostring(active.phase),tostring(manual_key or
+                    (yes("action_one_pressed") and "action_one_pressed" or
+                    yes("action_two_pressed") and "action_two_pressed" or "weapon_extra_pressed")))
+        end
         -- HF66: physical LPM/RMB remains a takeover, except for a genuine
         -- Psyker G channel whose native attacks require these inputs. A
         -- manually-held physical grenade is always player-owned on LPM.
@@ -619,16 +751,26 @@ function M.install(mod, h)
         local cofire = not manual and edge and tx and tx.def
             and tx.def.class == "psyker" and tx.def.slot == "grenade_ability"
             and tx.def.throwable ~= true
-        if manual or (edge and not cofire) then mod._sa_manual_t = t end
         local block=mod._physical_rmb_held
         if mod._physical_rmb_t~=t or type(block)~="boolean" then block=yes("action_two_hold") end
+        local ranged65=ws and ws.ranged==true and not ws.melee
+            and (ws.slot=="slot_primary" or ws.slot=="slot_secondary")
+        local carry65=tx and tx.def and tx.def.kind=="item_inject" and tx._sa_ads_carry65==true
+        -- A newly pressed RMB after the inherited hold ended is real input.
+        -- No new physical edge may be hidden on the Syringe weapon itself.
+        if carry65 and not block then tx._sa_ads_carry65=false;carry65=false end
+        local syringe_slot65=ctx and call(ext(ctx.unit,"ability_system"),"equipped_ability_name","pocketable_ability")=="broker_ability_syringe"
+        local ads_only65=not manual and not primary_edge and not secondary_edge and not yes("action_one_hold") and block
+            and ((ranged65 and syringe_slot65 and (not tx or tx.def.kind=="item_inject")) or carry65)
+        if manual or (edge and not cofire and not ads_only65) then mod._sa_manual_t = t end
         local equipment_cancel=manual and (yes("wield_previous") or yes("quick_wield") or yes("wield_next")
             or yes("wield_1") or yes("wield_2") or yes("wield_3") or yes("wield_4") or yes("wield_5")
             or yes("wield_extra") or yes("wield_3_gamepad") or yes("wield_scroll_up") or yes("wield_scroll_down"))
         return manual, edge, yes("action_one_hold"), block,
             equipment_cancel,
             yes("action_one_pressed") or yes("action_one_hold") or yes("action_one_release") or yes("action_one_released"),
-            yes("combat_ability_pressed") or yes("combat_ability_hold") or yes("combat_ability_release")
+            yes("combat_ability_pressed") or yes("combat_ability_hold") or yes("combat_ability_release"),
+            ads_only65==true,secondary_edge
     end
     local function base_snapshot(ctx, ws, t, manual, edge, attack, block)
         local aa, names, ae = abilities(ctx)
@@ -688,12 +830,15 @@ function M.install(mod, h)
         end
         local action = ws.template and ws.template.actions and ws.template.actions[ws.action_name]
         local kind = action and action.kind or ""
-        s.reloading = string.find(tostring(ws.action_name or ""), "reload", 1, true) ~= nil
+        s.reloading = ws.reloading==true
+        s.reload_protected19 = ws.reload_protected19==true
+            or (mod.smart_api and mod.smart_api:reload_protection19(ctx.unit))==true
         -- Preserve native weapon-busy truth. The compatibility service may
         -- admit ONLY verified non-interrupting F/G on this particular action.
         s.weapon_busy = action and kind ~= "idle" and kind ~= "block" and kind ~= "aim" and kind ~= "zoom" and kind ~= "" or false
         s.ability_parallel = {}
         s.native_start_allowed = {}
+        s.automation_slot12 = {}
         local compatibility = mod.smart_api and mod.smart_api:ability_compatibility()
         local fixed_t = native_now_next21()
         s.native_fixed_t = fixed_t
@@ -711,12 +856,14 @@ function M.install(mod, h)
         for id, ability in pairs(aa) do
             ability.id24 = id
             if needs_admission24 and ability and ability.ready and ability.active==false and compatibility then
+                local allowed12,reason12,stamp12=mod._sa_automation_slot12(ctx,id,ability.slot,ae,we,ws)
+                s.automation_slot12[id]={allowed=allowed12,reason=reason12,stamp=stamp12}
                 local native_ok
-                if type(compatibility.can_start)=="function" or ability.slot=="pocketable_ability" then
-                    native_ok=native_admission24(ctx,P.registry[id],ability,ae,we,fixed_t)
+                if allowed12 and (type(compatibility.can_start)=="function" or ability.slot=="pocketable_ability") then
+                    native_ok=native_admission24(ctx,P.snapshot_definition33(s,id),ability,ae,we,fixed_t)
                     s.native_start_allowed[id]=native_ok
                 end
-                if s.weapon_busy then
+                if allowed12 and s.weapon_busy then
                     if native_ok==true then
                         s.ability_parallel[id]=true
                     elseif native_ok==nil then
@@ -813,6 +960,49 @@ function M.install(mod, h)
         end
         local te, be = ext(ctx.unit, "talent_system"), ext(ctx.unit, "buff_system")
         for i = 1, #rule_names do s.rules[rule_names[i]] = call(te, "has_special_rule", rule_names[i]) == true end
+        if s.class=="cryptic" and aa.arc_grenade then
+            local gm=Managers and Managers.state and Managers.state.game_mode
+            local settings=call(gm,"settings")
+            local talents=call(te,"talents")
+            -- Native _apply_talents ignores selected talents in disabled or
+            -- force-base mode. Require the exact granted passive, not arc kind.
+            s.rules.arc_malfunction19=call(gm,"talents_disabled")==false
+                and settings~=nil and not settings.force_base_talents
+                and type(talents)=="table" and talents.cryptic_arc_grenades_weapon_malfunction~=nil
+        end
+        -- Exact live secondary ammo and native reload state, not the fallback
+        -- zero in the general weapon-state adapter. Only Broker Focus uses it.
+        if needs_admission24 and s.class=="broker" and ws.slot=="slot_secondary"
+            and (aa.broker_ability_focus or aa.broker_ability_focus_improved) then
+            local ammo=mod.smart_api and call(mod.smart_api,"forecast_ammo52",ctx.unit,false)
+            s.focus_ammo_known11=ammo and ammo.slot=="slot_secondary" and finite(ammo.clip)
+                and finite(ammo.max_clip) and ammo.clip>=0 and ammo.max_clip>0
+                and ammo.clip==ws.clip and ammo.max_clip==ws.max_clip or false
+            s.focus_reload11=ws.reloading==true or s.reloading==true
+            s.focus_equipment11=we and we._weapons and we._weapons.slot_secondary
+            s.focus_timing11=nil
+            if s.focus_ammo_known11 and not s.focus_reload11 and s.focus_equipment11 then
+                local aiming=module("SmartAiming")
+                local read_hint=aiming and aiming.smartdefense_enemy_hint
+                if type(read_hint)=="function" and call(aiming,"is_enabled")==true then
+                    local ok,hint=pcall(read_hint,ctx,ws,nil,t)
+                    local age=ok and hint and finite(hint.normal_at135) and t-hint.normal_at135
+                    local fire=hint and hint.normal_fire_action137
+                    local interval=hint and hint.normal_shot_interval137
+                    local focus_template=AbilityTemplates24 and AbilityTemplates24.broker_focus
+                    local activation=focus_template and focus_template.actions and focus_template.actions.action_stance_change
+                    if age and age>=0 and age<=.12 and hint.normal_template_ref137==ws.template
+                        and hint.normal_unit135==ctx.unit and hint.normal_context137==ws.action_context_id146
+                        and hint.normal_start137==ws.action_start_t and fire and not fire.use_charge
+                        and finite(fire.ammunition_usage) and fire.ammunition_usage>0
+                        and finite(interval) and interval>0 and activation and finite(activation.total_time)
+                        and activation.total_time>0 and hint.unit and native_alive(hint.unit) then
+                        s.focus_timing11={cost=fire.ammunition_usage,interval=interval,
+                            activation_time=activation.total_time,target=hint.unit}
+                    end
+                end
+            end
+        end
         if needs_admission24 and s.class=="veteran" and s.ranged_clip_known and s.ranged_clip==0
             and s.weapon_slot=="slot_secondary" and not s.weapon_busy and mod.smart_api
             and (aa.veteran_combat_ability_stance or aa.veteran_combat_ability_stance_improved)
@@ -855,7 +1045,11 @@ function M.install(mod, h)
             s.weapon_return_time=return_action and n(return_action.total_time,0) or 0
             if aa.psyker_throwing_knives and not s.weapon_busy and not mod._sa_tx
                 and s.smart_melee_lmb and melee and melee.reachable_melee_finish then
-                s.assail_melee_alternative=melee.reachable_melee_finish(ws,ctx,t)
+                if not s.reload_protected19 and mod.smart_api and mod.smart_api.run_family_optional then
+                    s.assail_melee_alternative=mod.smart_api:run_family_optional("SmartAbilities.AssailMeleeAlternative21",.003,function(stop)
+                        if not stop() then return melee.reachable_melee_finish(ws,ctx,t) end
+                    end)
+                end
             elseif aa.psyker_throwing_knives and s.weapon_slot=="slot_secondary" and not s.weapon_busy
                 and s.ranged_clip_known and s.ranged_clip>0 and not mod._sa_tx then
                 local aiming=module("SmartAiming")
@@ -923,7 +1117,44 @@ function M.install(mod, h)
                 or call(health,"is_invulnerable") == true,
             native_name)
     end
-    local function gather(ctx, s, pw, selected_options)
+    local function qualifying_holy_fire33(position,stop)
+        if not position or stop and stop() then return nil end
+        local state=Managers.state
+        local system=call(state and state.extension,"system","liquid_area_system")
+        local results={}
+        local found=call(system,"find_liquid_areas_in_position",position,results)
+        if found~=results then return nil end
+        for i=1,math.min(#results,32) do
+            if stop and stop() then return nil end
+            local liquid=results[i]
+            if call(liquid,"area_template_name")=="renegade_grenadier_fire_grenade"
+                and call(liquid,"is_position_inside",position)==true then return true end
+        end
+        -- No matching host evidence is not proof of no fire on a client.
+        return nil
+    end
+    -- OFFLINE52: typed location-only Holy opportunity. Its identity is the
+    -- existing real teammate and original native fire witness, never an NPC.
+    -- Light checks may run during a view lease; full native liquid reads are
+    -- reserved for opportunity / trajectory validation, not orientation ticks.
+    function mod._sa_holy_area_anchor52(tx, placement, require_fire, stop)
+        if not tx or not tx.def or tx.def.kind~="holy" or tx.strategy~="holy_area_fire49"
+            or tx.target~=nil or stop and stop() then return nil end
+        local original=tx.anchor
+        local a=placement or original
+        local recipient=tx.area_recipient49
+        local p=recipient and native_alive(recipient) and pos(recipient)
+        if not p or not original or not a
+            or not finite(p.x) or not finite(p.y) or not finite(p.z)
+            or not finite(original.x) or not finite(original.y) or not finite(original.z)
+            or a.x~=original.x or a.y~=original.y or a.z~=original.z
+            or Vector3.length_squared(p-vec(original))>4 then return nil end
+        if require_fire and (qualifying_holy_fire33(p,stop)~=true
+            or qualifying_holy_fire33(vec(original),stop)~=true) then return nil end
+        return original
+    end
+    local function gather(ctx, s, pw, selected_options, stop19, reuse21, capture21, defer21)
+        s.holy_area49=nil -- never retain a stale liquid witness
         s._grenade_motion25=nil -- refresh only with this bounded sensor snapshot
         local open = selected_options and selected_options.penance_ids or {}
         -- A confirmed, recently seen native boss reserves F even BEFORE it is in
@@ -934,17 +1165,78 @@ function M.install(mod, h)
         local feet = pos(ctx.unit)
         if not eye or not facing or not feet or not pw then s.valid = false; return end
         s.self_pos=xyz(feet)
+        -- Private to a single synchronous default/penance decision. Reuse
+        -- scalar observations, not a native permission or a later-frame cache.
+        local stamp21={unit=ctx.unit,player=ctx.player,pw=pw,now=s.now,sample=s.sample_t,
+            signature=s.signature,abilities=s.abilities,slot=s.weapon_slot,
+            template=s.weapon_template_name,action=s.weapon_action_name,
+            start=s.weapon_native_start_t,context=s.weapon_native_context_id,
+            clock=s.weapon_clock_generation,simulation=s.simulation_generation,
+            epoch=s.input_epoch,fixed=s.native_fixed_t,cache=mod._threat_cache,
+            ex=eye.x,ey=eye.y,ez=eye.z,fx=facing.x,fy=facing.y,fz=facing.z,
+            px=feet.x,py=feet.y,pz=feet.z}
+        local same21=reuse21 and reuse21.stamp
+        if same21 then
+            for k,v in pairs(stamp21) do if reuse21.stamp[k]~=v then same21=false;break end end
+            if same21 then
+                for k,v in pairs(reuse21.stamp) do if stamp21[k]~=v then same21=false;break end end
+            end
+        end
+        local shared21=same21 and reuse21 or capture21 and {stamp=stamp21,rows={}} or nil
         local state = Managers.state
         local spawner = state and state.unit_spawner
         local gs = call(state and state.game_session, "game_session")
         local friendly_ids = {}
         local players = call(Managers.player, "players") or {}
+        local holy49=s.abilities and s.abilities.dauntless_holy_grenade
+        local prayer=s.abilities and s.abilities.dauntless_prayer
+        local prayer_rules=prayer and prayer.ready==true and prayer.active==false and TalentSettings26 and TalentSettings26.dauntless
+            and TalentSettings26.dauntless.abilities.prayer
+        local prayer_origin,prayer_forward,prayer_recipients
+        local prayer_healing38,prayer_tracker38,prayer_time38
+        if prayer_rules then
+            prayer_healing38=TalentSettings26.dauntless.abilities.prayer_healing
+            prayer_tracker38=Resource142.prayer_healing_tracker38(ctx.unit)
+            prayer_time38=FixedFrame and type(FixedFrame.get_latest_fixed_time)=="function" and FixedFrame.get_latest_fixed_time()
+            if prayer_tracker38~=nil and prayer_healing38 and finite(prayer_time38) then
+                prayer.prayer_healing_opportunity38=Resource142.prayer_healing_opportunity38(
+                    ctx.unit,ctx.unit,prayer_healing38,prayer_tracker38,prayer_time38)
+            end
+            local native_players=call(state and state.player_unit_spawn,"alive_players")
+            local fp=comp(ctx.unit,"first_person")
+            local rot=native_component_field(fp,"rotation")
+            local origin=native_component_field(comp(ctx.unit,"locomotion"),"position")
+            if type(native_players)=="table" and #native_players<=8 and rot and origin
+                and finite(origin.x) and finite(origin.y) and finite(origin.z) then
+                local flat=Vector3.flat(Quaternion.forward(rot))
+                if Vector3.length_squared(flat)>0 then
+                    prayer_origin=origin;prayer_forward=Vector3.normalize(flat);prayer_recipients={}
+                    for i=1,#native_players do
+                        local p=native_players[i]
+                        if p and p.player_unit then prayer_recipients[p.player_unit]=true end
+                    end
+                end
+            end
+        end
         for _, player in pairs(players) do
+            if stop19 and stop19() then return false end
             local u = player.player_unit
             local v = pos(u)
             if v then
                 local id = call(spawner, "game_object_id", u)
                 if id then friendly_ids[id] = true end
+                -- An actual live teammate in native hostile fire is a useful
+                -- area-only opportunity. No enemy ID, synthetic breed, or
+                -- penance result is attached. Alternate views retain this exact anchor.
+                if holy49 and holy49.ready==true and u~=ctx.unit and native_alive(u) then
+                    local delta=v-eye
+                    local distance=Vector3.length(delta)
+                    if distance>=2 and distance<=20 and Vector3.dot(facing,delta/distance)>=.85
+                        and (not s.holy_area49 or distance<s.holy_area49.distance)
+                        and qualifying_holy_fire33(v,stop19)==true then
+                        s.holy_area49={x=v.x,y=v.y,z=v.z,distance=distance,recipient=u}
+                    end
+                end
                 if u ~= ctx.unit and Vector3.length(v - feet) <= 12 then
                     s.allies_near = s.allies_near + 1
                     local cs = comp(u, "character_state")
@@ -954,6 +1246,29 @@ function M.install(mod, h)
                         or finite(hp) and hp < 0.3 then s.ally_danger = true end
                     if player_state == "knocked_down" or player_state == "netted" or player_state == "pounced" or player_state == "hogtied" then
                         s.downed_allies[#s.downed_allies+1] = xyz(v)
+                    end
+                end
+                local rules=prayer_rules
+                local recipient=u~=ctx.unit and prayer_recipients and prayer_recipients[u] and POSITION_LOOKUP[u]
+                if recipient and prayer_origin and prayer_forward and rules and finite(rules.radius) and finite(rules.dot)
+                    and finite(recipient.x) and finite(recipient.y) and finite(recipient.z)
+                    and native_alive(u) and Vector3.length_squared(recipient-prayer_origin)<=rules.radius^2 then
+                    local delta=Vector3.flat(recipient-prayer_origin)
+                    local dot=Vector3.length_squared(delta)==0 and 1 or Vector3.dot(Vector3.normalize(delta),prayer_forward)
+                    local buff=ext(u,"buff_system")
+                    if finite(dot) and dot>=rules.dot and buff and buff._is_server==true then
+                        local hp=call(ext(u,"health_system"),"current_health_percent")
+                        if finite(hp) and hp<.3 and type(buff._buffs_by_index)=="table"
+                            and call(buff,"has_buff_using_buff_template","dauntless_prayer")==false then
+                            prayer.prayer_ally_pressure33=true
+                        end
+                        if prayer_tracker38~=nil and prayer_healing38 and finite(prayer_time38) then
+                            local chance=Resource142.prayer_healing_opportunity38(ctx.unit,u,
+                                prayer_healing38,prayer_tracker38,prayer_time38)
+                            if chance=="REVIVE_WINDOW" or chance and not prayer.prayer_healing_opportunity38 then
+                                prayer.prayer_healing_opportunity38=chance
+                            end
+                        end
                     end
                 end
             end
@@ -967,6 +1282,7 @@ function M.install(mod, h)
         -- A .22s TTL could drop an entire horde from the 0.35s F/G scans.
         -- Reuse only recently seen, living enemies: never revive stale units.
         for unit, rec in pairs(mod._threat_cache or {}) do
+            if stop19 and stop19() then return false end
             if native_alive(unit) and finite(rec.last_seen_t)
                 and s.now >= rec.last_seen_t and s.now - rec.last_seen_t <= 0.65 then
                 local p = pos(unit)
@@ -1019,6 +1335,7 @@ function M.install(mod, h)
             end
         end
         for beast in pairs(beast_rescues) do
+            if stop19 and stop19() then return false end
             if not present[beast] then
                 local p=pos(beast)
                 local d=p and Vector3.length(p-feet)
@@ -1067,11 +1384,13 @@ function M.install(mod, h)
             return pa == pb and a.distance < b.distance or pa > pb
         end)
         local accepted = 0
+        local fire_probes33=0
         -- Bounded top-40 priority sampling of the EXISTING cached records.
         -- At most 36 native LOS-verified targets are passed to policy; four
         -- extra entries beyond the old 32 help preserve valuable legal
         -- fire windows in dense hordes. Never a new broadphase scan.
         for i = 1, math.min(#candidates, 40) do
+            if stop19 and stop19() then return false end
             local item = candidates[i]
             local rec, p = item.rec, vec(item.p)
             local tags = rec.tags or {}
@@ -1136,8 +1455,14 @@ function M.install(mod, h)
                 local airborne = pounce and pounce.started_leap == true
                 local preparing = hound and (action:find("pounce",1,true) ~= nil
                     or action:find("leap",1,true) ~= nil)
+                local prior21=shared21 and same21 and shared21.rows[item.unit]
+                local reused21=prior21 and prior21.rec==rec and prior21.action==action
+                    and prior21.x==p.x and prior21.y==p.y and prior21.z==p.z
+                    and prior21.daemonhost_active==item.daemonhost_active
+                    and native_alive(item.unit)
                 local e = {
-                    unit = item.unit, name = name, alive = true, engaged = true, visible = los(pw, eye, target),
+                    unit = item.unit, name = name, alive = true, engaged = true,
+                    visible = reused21 and prior21.visible or (not reused21 and los(pw, eye, target)) or false,
                     beast_rescue = beast_rescues[item.unit]~=nil,
                     x = p.x, y = p.y, z = p.z, distance = item.distance,
                     dot = length > 0 and Vector3.dot(facing, delta / length) or 1,
@@ -1146,8 +1471,7 @@ function M.install(mod, h)
                     bulwark = name:find("bulwark",1,true) ~= nil,
                     mauler = name:find("mauler",1,true) ~= nil,
                     reaper = ogryn_role == "reaper",
-                    health_fraction = forecast_health49(item.unit,"current_health_percent"),
-                    health = forecast_health49(item.unit,"current_health"),
+                    health_fraction = nil, health = nil,
                     monster = tags.monster == true or tags.captain == true
                         or item.daemonhost_active == true,
                     daemonhost_active = item.daemonhost_active == true,
@@ -1173,10 +1497,39 @@ function M.install(mod, h)
                     controlled = action:find("stagger", 1, true) ~= nil or action:find("stun", 1, true) ~= nil,
                     forbidden = name:find("poxwalker_bomber", 1, true) ~= nil,
                 }
-                if e.monster then
+                if reused21 then
+                    e.health_fraction,e.health=prior21.health_fraction,prior21.health
+                    e.tox_covered11,e.boss_shield_state=prior21.tox_covered11,prior21.boss_shield_state
+                    e._extra21=prior21.extra21==true
+                end
+                if not defer21 and not e._extra21 then
+                    e.health_fraction=forecast_health49(item.unit,"current_health_percent")
+                    e.health=forecast_health49(item.unit,"current_health")
+                end
+                if not defer21 and not e._extra21 and s.abilities and s.abilities.broker_tox_grenade and e.visible then
+                    local covered=call(ext(item.unit,"buff_system"),"has_buff_using_buff_template",
+                        "broker_tox_grenade_in_liquid_buff")
+                    if type(covered)=="boolean" then e.tox_covered11=covered end
+                end
+                if not defer21 then e._extra21=true end
+                if not reused21 and e.monster then
                     e.boss_shield_state=native_boss_shield96(item.unit)
                 end
+                if shared21 and capture21 then
+                    shared21.rows[item.unit]={rec=rec,action=action,x=p.x,y=p.y,z=p.z,
+                        daemonhost_active=item.daemonhost_active,visible=e.visible,
+                        health_fraction=e.health_fraction,health=e.health,tox_covered11=e.tox_covered11,
+                        boss_shield_state=e.boss_shield_state,extra21=e._extra21==true}
+                end
                 if e.visible or item.unit==native_lock then
+                    -- No new independent scan: inspect at most four current
+                    -- visible hostile anchors for the open native objective.
+                    if e.visible and not defer21 and fire_probes33<4 and not e.forbidden
+                        and open.dauntless_holy_grenade_extinguish_fire==true and s.abilities.dauntless_holy_grenade
+                        and s.abilities.dauntless_holy_grenade.ready==true then
+                        fire_probes33=fire_probes33+1
+                        e.holy_fire33=qualifying_holy_fire33(p,stop19)
+                    end
                     if e.visible and item.distance <= 42 and (e.monster or tags.boss == true or e.beast_rescue) then
                         s.boss_seen = true
                         s.boss_nearest = math.min(s.boss_nearest or item.distance, item.distance)
@@ -1187,7 +1540,35 @@ function M.install(mod, h)
                 end
             end
         end
+        if stop19 and stop19() then return false end
         if mod.beast_policy then mod.beast_policy:decorate(s) end
+        return true,shared21
+    end
+
+    local function enrich_gather21(s,shared21,stop)
+        -- The baseline threat scan is needed to classify real urgency, current
+        -- LOS and boss shield safety. Extra health/effect forecasts are only
+        -- read for an actual urgent selection or the shared ordinary scope.
+        for _,e in ipairs(s.enemies or {}) do
+            if stop and stop() then return false end
+            if not e._extra21 then
+                if not native_alive(e.unit) then return false end
+                e.health_fraction=forecast_health49(e.unit,"current_health_percent")
+                e.health=forecast_health49(e.unit,"current_health")
+                if s.abilities and s.abilities.broker_tox_grenade and e.visible then
+                    local covered=call(ext(e.unit,"buff_system"),"has_buff_using_buff_template",
+                        "broker_tox_grenade_in_liquid_buff")
+                    if type(covered)=="boolean" then e.tox_covered11=covered end
+                end
+                e._extra21=true
+                local row=shared21 and shared21.rows[e.unit]
+                if row then
+                    row.health_fraction,row.health=e.health_fraction,e.health
+                    row.tox_covered11,row.extra21=e.tox_covered11,true
+                end
+            end
+        end
+        return not stop or not stop()
     end
 
     local function forbidden_near(s, p, radius)
@@ -1271,8 +1652,8 @@ function M.install(mod, h)
         end
         return native_fuse -- Native 1.13.4 nested projectile fuse; UNKNOWN fails closed.
     end
-    local function grenade_cluster25(s,anchor,radius,flight)
-        if not finite(flight) or flight<=0 then return P.cluster(s,anchor,radius) end
+    local function grenade_cluster25(s,anchor,radius,flight,stop21)
+        if not finite(flight) or flight<=0 then return P.cluster(s,anchor,radius,nil,stop21) end
         -- Final value filter, not a second target scanner. Reuse the existing
         -- bounded candidates and sample each current native velocity once per
         -- sensor snapshot, including repeated camera trajectory probes.
@@ -1296,7 +1677,7 @@ function M.install(mod, h)
             local dy=e.y+velocity.y*flight-point.y
             local dz=e.z+velocity.z*flight-point.z
             return dx*dx+dy*dy+dz*dz<=rr
-        end)
+        end,stop21)
     end
     local function grenade_aim_owned18(tx,ws,fixed)
         local before=tx._sa_grenade_aim18
@@ -1306,7 +1687,7 @@ function M.install(mod, h)
         local weapon=ext(tx.unit,'weapon_system')
         local component=comp(tx.unit,'weapon_action')
         if not weapon or weapon._action_handler~=before.handler or component~=before.component
-            or ws.slot~="slot_grenade_ability" or not ws.template or ws.template.name~=tx.def.weapon
+            or ws.slot~="slot_"..tx.def.slot or not ws.template or ws.template.name~=tx.def.weapon
             or ws.action_name~=expected or ws.action_start_t<before.fixed-.000001
             or ws.action_start_t>fixed+.000001 or ws.action_context_id146==before.context
             or native_component_field(component,'current_action_name')~=expected
@@ -1329,14 +1710,19 @@ function M.install(mod, h)
         if grenade_aim_owned18(tx,ws,fixed) then return anchor end
     end
 
-    local function projectile(ctx, s, tx, ws, pw, current, virtual_rotation, placement, elapsed)
+    local function projectile(ctx, s, tx, ws, pw, current, virtual_rotation, placement, elapsed, stop21)
+        if stop21 and stop21() then return false end
         if not AP or not WT then return false end
         local target=target_present(s,tx.target)
         local replenishing_rock=tx.strategy=="replenishing_rock"
         if replenishing_rock and not P.replenishing_rock_target(tx.def,target,s.abilities[tx.id]) then return false end
         local retry=tx._sa_grenade_continuation18
+        local area_only49=tx.def.kind=="holy" and tx.strategy=="holy_area_fire49"
         local anchor=placement or (current and retry and retry.placement)
-            or target or current and grenade_continuation_anchor18(tx,ws,native_now_next21())
+            or target or area_only49 and tx.anchor or current and grenade_continuation_anchor18(tx,ws,native_now_next21())
+        if area_only49 then
+            if not anchor or not mod._sa_holy_area_anchor52(tx,anchor,true,stop21) then return false end
+        end
         if not anchor then return false end
         local loco, aim_action, hold = throw_template(tx.def, current and ws or nil, tx.throw_mode)
         local params = loco and loco.integrator_parameters
@@ -1382,6 +1768,7 @@ function M.install(mod, h)
             local forecast = SB.free_flight(xyz(p), xyz(v),
                 { gravity=gravity, drag=drag, radius=radius, fuse=fuse },
                 function(first, second, r)
+                    if stop21 and stop21() then return true end -- abandon only optional virtual probe
                     local hits = PhysicsWorld.linear_sphere_sweep(pw, vec(first), vec(second), r, 1,
                         "types", params.collision_types, "collision_filter", params.collision_filter)
                     return hits ~= nil and hits[1] ~= nil
@@ -1392,8 +1779,8 @@ function M.install(mod, h)
             if tx.strategy == "airburst" then
                 -- Airburst BEFORE first contact. All five targets must be inside
                 -- a small conservative zone. Kills are checked by the server.
-                local group = grenade_cluster25(s, forecast, 4, fuse)
-                return group.total >= 5 and group.unstaggered >= 5
+                local group = grenade_cluster25(s, forecast, 4, fuse,stop21)
+                return not group.incomplete20 and group.total >= 5 and group.unstaggered >= 5
                     and math.abs(forecast.z - e.z) <= 4
                     and P.distance_squared(e, forecast) <= 20.25
             end
@@ -1407,6 +1794,7 @@ function M.install(mod, h)
         -- underhand arrivals are accepted; timed grenades may still bounce after impact.
         local dt = 0.025
         for segment25 = 1, 100 do
+            if stop21 and stop21() then return false end
             local next_p = p + v * dt + acc * (0.5 * dt * dt)
             local next_a = v * (-drag * Vector3.length(v)) - Vector3(0, 0, gravity)
             local next_v = v + (acc + next_a) * (0.5 * dt)
@@ -1428,7 +1816,8 @@ function M.install(mod, h)
                     if ok_actor and hit_unit==target_direct.unit then
                         local impact=xyz(hit.position)
                         if not forbidden_near(s,impact,15) then
-                            local group=P.cluster(s,impact,3)
+                            local group=P.cluster(s,impact,3,nil,stop21)
+                            if group.incomplete20 then return false end
                             -- A direct Rock hit against a verified sniper
                             -- or specialist is valuable even without a boss.
                             -- Exact native collision AND the existing safety
@@ -1448,7 +1837,8 @@ function M.install(mod, h)
                 local horizontal=math.sqrt(next_v.x * next_v.x + next_v.y * next_v.y)
                 if horizontal > (tx.throw_mode=="overhand" and 23 or 12) then return false end
                 local impact = xyz(hit.position)
-                local group = grenade_cluster25(s, impact, 3, segment25*dt)
+                local group = grenade_cluster25(s, impact, 3, segment25*dt,stop21)
+                if group.incomplete20 then return false end
                 if forbidden_near(s, impact, 15) then return false end
                 -- An admitted ordinary area throw can retain its original
                 -- location if the live first contact still has a safe group.
@@ -1478,10 +1868,28 @@ function M.install(mod, h)
                 -- HOTFIX54: the EXACT same non-Skitarii/non-Psyker tactical
                 -- group can pass only after real first-contact geometry. Never
                 -- bypass collision, LOS, last-charge reserve or Daemonhost veto.
-                valuable = valuable or P.impact_worthy54(tx.def, s, group)
+                if tx.def.kind=="holy" then
+                    valuable=P.holy_worthy33(s,group)
+                    if tx.strategy=="holy_fire33" or area_only49 then
+                        if qualifying_holy_fire33(hit.position,stop21)~=true then return false end
+                        -- A verified qualifying liquid is useful even if the
+                        -- already selected group is staggered. All preceding
+                        -- current target, first-contact and safety gates stand.
+                        return true -- forecast, NOT a liquid-clear receipt
+                    end
+                else valuable = valuable or P.impact_worthy54(tx.def, s, group) end
                 -- HOTFIX58: emergency only after the SAME native ground-contact sweep,
                 -- surface normal, forbidden-enemy and target-validity checks.
                 valuable = valuable or emergency_close
+                if tx.def.kind=="tox" then
+                    if group.total>0 and group.tox_known11==group.total and group.tox_new11==0 then
+                        return false
+                    end
+                    -- Identical marginal effect predicate at live native impact.
+                    local fresh=P.tox_fresh_opportunity11(group,s)
+                    if tx.tox_fresh_last11 and not fresh then return false end
+                    valuable=valuable or fresh
+                end
                 return valuable and group.unstaggered > 0
             end
             p, v, acc = next_p, next_v, next_a
@@ -1512,7 +1920,8 @@ function M.install(mod, h)
             s.rules and s.rules.cryptic_chordclaw_do_horizontal_swipe == true) then return false end
         return los(pw, eye, point)
     end
-    local function geometry(ctx, s, plan, ws, pw, current, virtual_rotation)
+    local function geometry(ctx, s, plan, ws, pw, current, virtual_rotation, stop21)
+        if stop21 and stop21() then return false end
         if not pw then return false end
         -- The target can cross the player's configured SmartAiming FOV between
         -- scheduling and actual G release. Physical G stays user-owned; never
@@ -1567,7 +1976,7 @@ function M.install(mod, h)
                 return false
             end
         end
-        if plan.def.throwable then return projectile(ctx, s, plan, ws, pw, current, virtual_rotation) end
+        if plan.def.throwable then return projectile(ctx, s, plan, ws, pw, current, virtual_rotation,nil,nil,stop21) end
         if plan.def.kind == "item_brain" then
             -- Always recheck the actual selected heavy (not just a generic
             -- live enemy). The sensor's line of sight was ray-verified.
@@ -1636,13 +2045,13 @@ function M.install(mod, h)
         o.grenade_auto_dot=math.cos(math.rad(o.grenade_auto_fov))
         o.smart_grenade_smart_aim=option("smart_grenade_smart_aim",true) ~= false
         if snapshot then
-            local held=snapshot.manual_assist_id and P.registry[snapshot.manual_assist_id]
+            local held=snapshot.manual_assist_id and P.snapshot_definition33(snapshot,snapshot.manual_assist_id)
             snapshot.smart_g_fov_dot=held and held.throwable and o.grenade_manual_dot
                 or o.manual_g_fov_dot
             snapshot.grenade_manual_dot=o.grenade_manual_dot
             snapshot.grenade_auto_dot=o.grenade_auto_dot
         end
-        for _, d in pairs(P.registry) do o[d.setting] = option(d.setting, true) end
+        for _, d in pairs(P.registry) do if not d.pending_route then o[d.setting] = option(d.setting, true) end end
         if not option("smart_penance_ability_focus", true) or not snapshot then return o end
         local advisor = module("PenanceAdvisor")
         local penance = advisor and advisor.smart_auto_penance
@@ -1656,16 +2065,25 @@ function M.install(mod, h)
         local cache = mod._sa_penance_cache
         -- 1.5s bounded live reads; never reuse across characters, builds or class.
         if not cache or cache.unit ~= snapshot.unit or cache.signature ~= snapshot.signature
-            or cache.class ~= snapshot.class or snapshot.now >= cache.expires then
-            cache = { unit = snapshot.unit, signature = snapshot.signature,
-                class = snapshot.class, expires = snapshot.now + 1.5, ids = {} }
-            for id, link in pairs(P.penance_links or {}) do
-                if link.class == snapshot.class and not link.unsupported then
-                    local valid, open = pcall(penance.runtime_attempt_available or penance.runtime_target_active,id)
-                    if valid and open == true then cache.ids[id] = true end
+            or cache.class ~= snapshot.class or cache.built_at18==nil
+            or snapshot.now < cache.built_at18 or snapshot.now >= cache.expires then
+            mod._sa_penance_cache=nil
+            local api=mod.smart_api
+            if not api or not api.run_family_optional then return o end
+            cache=api:run_family_optional('SmartAbilities.PenanceEligibility',.003,function(stop)
+                local fresh={unit=snapshot.unit,signature=snapshot.signature,class=snapshot.class,
+                    built_at18=snapshot.now,expires=snapshot.now+1.5,ids={}}
+                for id,link in pairs(P.penance_links or {}) do
+                    if stop() then return nil end
+                    if link.class==snapshot.class and not link.unsupported then
+                        local valid,open=pcall(penance.runtime_attempt_available or penance.runtime_target_active,id)
+                        if valid and open==true then fresh.ids[id]=true end
+                    end
                 end
-            end
-            mod._sa_penance_cache = cache
+                return fresh
+            end)
+            if not cache then return o end
+            mod._sa_penance_cache=cache
         end
         -- Smart Pokuty is an overlay, never a separate combat/build profile.
         o.penance_ids = cache.ids
@@ -1798,6 +2216,10 @@ function M.install(mod, h)
     end
     local function own_weapon(ws, def)
         if not def or not ws or not ws.template then return false end
+        if def.dynamic_slot or def.throwable then
+            return ws.slot=="slot_"..def.slot and WT and ws.template==WT[def.weapon]
+                and ws.template.name==def.weapon
+        end
         if ws.template == (WT and WT[def.weapon]) or ws.template.name == def.weapon then return true end
         -- Only exact native item-defined ability slots may use an alternate
         -- template name (e.g. quick Flash or pocketable syringe).
@@ -1850,7 +2272,28 @@ function M.install(mod, h)
             return a ~= nil and a.native_item_ok == true and
                 (ws.slot == "slot_primary" or ws.slot == "slot_secondary") and
                 type(action) == "table" and action.kind == "spawn_projectile" and
-                action.start_input == "wield"
+                action.start_input == "wield" and action.consume_ability_usage_cost==true
+                and type(action.ability_type_func)=="function"
+                and type(action.override_origin_slot_func)=="function"
+        end
+        if def.dynamic_slot then
+            local w=WT and WT[def.weapon]
+            local actions=w and w.actions
+            if not a or a.native_item_ok~=true or not actions then return false end
+            if def.kind=="dauntless_prayer" then
+                local wield,pray=actions.action_wield,actions.action_pray
+                local chain=wield and wield.allowed_chain_actions and wield.allowed_chain_actions.channel
+                local end_input=wield and wield.conditional_state_to_action_input and wield.conditional_state_to_action_input.action_end
+                return pray and pray.kind=="dauntless_prayer" and pray.consume_ability_usage_cost==true
+                    and pray.consume_usage_cost_at_start==true and chain and chain.action_name=="action_pray"
+                    and end_input and end_input.input_name=="channel"
+            elseif def.kind=="holy" then
+                local fuse=w.projectile_template and w.projectile_template.damage and w.projectile_template.damage.fuse
+                return fuse and fuse.explosion_template and fuse.explosion_template.name=="dauntless_holy_grenade"
+                    and fuse.explosion_template.clear_liquid==true
+                    and SB.native_throw_graph(w,"overhand")==true and SB.native_throw_graph(w,"underhand")==true
+            end
+            return false
         end
         -- Deferred template verification after native equip for item variants.
         if def.native_item and a and a.native_item_ok == true then return true end
@@ -1974,6 +2417,31 @@ function M.install(mod, h)
         end
         return false
     end
+    -- Look is not an action in HumanInputHandler's native fixed-step cache.
+    -- Sample only the current local orientation's physical axis rules, not
+    -- simulated get() or filtered synthetic movement. No additional hook.
+    function mod._sa_capture_physical_look47(service,t)
+        if not service or not service._actions or call(service,"is_null_service")~=false then return end
+        local gamepad=Managers and Managers.input and call(Managers.input,"is_using_gamepad")==true
+        for _,key in ipairs(gamepad and {"look_raw","look_raw_controller"} or {"look_raw"}) do
+            local rule=service._actions[key]
+            if rule and not rule.filter then
+                local ok,value=pcall(function()
+                    local out=rule.default_func()
+                    local meta=InputService and InputService.ACTION_TYPES and InputService.ACTION_TYPES[rule.type]
+                    if not meta or type(meta.combine_func)~="function" then return nil end
+                    for _,cb in ipairs(rule.callbacks or {}) do out=meta.combine_func(out,cb()) end
+                    return out
+                end)
+                if ok and PV.input_moved(value,key) then
+                    mod._sa_look_seq=(mod._sa_look_seq or 0)+1
+                    mod._sa_look_t=t
+                    return true
+                end
+            end
+        end
+        return false
+    end
     local function active_penance(id)
         -- Penance priority and camera automation are separate options.
         -- Disabling camera rotation must NOT disable the ordinary special
@@ -1987,15 +2455,17 @@ function M.install(mod, h)
         local ok, active = pcall(p.is_runtime_active)
         return ok and active == true and PV.is_penance_live(p.runtime_target_active,id)
     end
-    local function view_release(tx, now, reason)
+    local function view_release(tx, now, reason, completed)
         local v=mod._sa_view
         if not v or (tx and v.tx~=tx) then return end
         if not v.restore then
             if v.tx then v.tx._sa68_view_release_reason=reason or "release-requested" end
             v.restore=true
             v.restore_t=(now or h.now())+.06
+            -- Never restore a cancelled, superseded or uncommitted view.
+            v.restore_permitted47=completed==true and v.stage=="snapped"
         end
-        if not v.saved_yaw then mod._sa_view=nil end
+        if not v.saved_yaw or not v.restore_permitted47 then mod._sa_view=nil end
     end
     mod._sa_release_view=view_release
     local function smartpet_camera_busy()
@@ -2531,6 +3001,7 @@ function M.install(mod, h)
             or native_component_field(action,"start_t")~=aim.aim_start
             or native_component_field(action,"template_name")~=tx.def.weapon then return end
         local target_yaw,target_pitch=v.yaw,v.pitch
+        if tx.strategy=="holy_area_fire49" and not mod._sa_holy_area_anchor52(tx,nil,false) then return end
         if not v.continuation then
             local eye=select(1,h.camera(v.ctx))
             local target=pos(tx.target)
@@ -2540,7 +3011,7 @@ function M.install(mod, h)
         end
         -- Refine the original validated arc inside its local envelope. The
         -- input lane still checks the current native trajectory before release.
-        if PV.angle_gap(v.yaw,target_yaw)>.35 or math.abs(target_pitch-v.pitch)>.35
+        if PV.angle_gap(v.yaw,target_yaw)>.35 or PV.angle_gap(target_pitch,v.pitch)>.35
             or not GrenadeTurn14621.pitch_reachable(target_pitch,self._min_pitch,self._max_pitch) then return end
         local dt=math.max(0,math.min(.05,now-(v.last_turn_t or now)))
         v.last_turn_t=now
@@ -2548,15 +3019,18 @@ function M.install(mod, h)
             target_yaw,target_pitch,dt,v.grenade_turn_speed,v.grenade_urgent,self._min_pitch,self._max_pitch)
         if new_yaw then
             orientation.yaw,orientation.pitch=new_yaw,new_pitch
+            v.last_yaw47,v.last_pitch47=new_yaw,new_pitch
             v.grenade_turn_speed=speed
             v.grenade_aligned=ready
         end
     end
 
-    mod:hook_safe("DefaultPlayerOrientation", "pre_update", function(self)
-        if mod._sa_assail_focus or mod._sa_claw_focus or mod._sa_view then
-            local player,targeting=mod._sa_current_owner18()
+    mod:hook_safe("DefaultPlayerOrientation", "pre_update", function(self,main_t,main_dt,input_service)
+        if mod._sa_tx or mod._sa_assail_focus or mod._sa_claw_focus or mod._sa_view then
+            local tx=mod._sa_tx or (mod._sa_view and mod._sa_view.tx)
+            local player,targeting=mod._sa_current_owner18(tx and tx.unit)
             if not player or not self or self._player~=player or self._smart_targeting_extension~=targeting then return end
+            mod._sa_capture_physical_look47(input_service,h.now())
         end
         if mod._sa_assail_focus then
             local ok,err=pcall(assail_focus_update,self and self._orientation,h.now())
@@ -2580,8 +3054,9 @@ function M.install(mod, h)
         local now=h.now()
         local o=self and self._orientation
         if not o or not PV.finite(o.yaw) or not PV.finite(o.pitch) then
-            view_release(nil,now,"native-orientation-invalid")
-            if not v.saved_yaw then mod._sa_view=nil end
+            if v.tx then v.tx._sa68_view_release_reason="native-orientation-invalid" end
+            bump("view_restore_retired47")
+            mod._sa_view=nil
             return
         end
         if not mod._active then
@@ -2592,9 +3067,25 @@ function M.install(mod, h)
         end
         if v.restore then
             if now < (v.restore_t or 0) then return end
-            if v.saved_yaw and PV.restore_allowed(v.snap_seq,mod._sa_look_seq) then
-                o.yaw,o.pitch=v.saved_yaw,v.saved_pitch
+            local tx,clock=v.tx,mod.smart_time
+            local same=tx and clock and mod._sa_tx==nil and v.restore_permitted47
+                and v.orientation47==o and v.orientation_owner47==self
+                and tx.input_epoch24==(mod._intent_epoch or 0)
+                and tx.clock_generation24==clock:generation()
+                and tx.simulation_generation24==clock:simulation_generation()
+                and not mod._sg_ui_guard_blocked and not busy() and not defense()
+                and not smartpet_camera_busy() and not mod._sa_assail_focus and not mod._sa_claw_focus
+                and PV.restore_allowed(v.snap_seq,mod._sa_look_seq)
+                and PV.aligned(o.yaw,o.pitch,v.last_yaw47,v.last_pitch47,.012)
+                and PV.finite(v.saved_yaw) and GrenadeTurn14621.pitch_reachable(v.saved_pitch,self._min_pitch,self._max_pitch,0)
+            if same then
+                local before_yaw,before_pitch=o.yaw,o.pitch
+                o.yaw,o.pitch=v.saved_yaw%(2*math.pi),v.saved_pitch%(2*math.pi)
                 bump("penance_view_restored")
+                mod:info("SMARTVIEW47 owner=SmartAbilities tx=%s restore=applied yaw=%s->%s pitch=%s->%s",tostring(tx.id),tostring(before_yaw),tostring(o.yaw),tostring(before_pitch),tostring(o.pitch))
+            else
+                bump("view_restore_retired47")
+                mod:info("SMARTVIEW47 owner=SmartAbilities tx=%s restore=retired reason=ownership-or-view-changed",tostring(tx and tx.id))
             end
             mod._sa_view=nil
             return
@@ -2627,7 +3118,10 @@ function M.install(mod, h)
             view_release(v.tx,now,release_reason)
             return
         end
-        if not PV.within(o.yaw,o.pitch,v.yaw,v.pitch,view_turn_limit66(v.tx)) then
+        if not ((v.tx and v.tx._smart_grenade66 and not v.tx.manual_wielded
+                and PV.throw_envelope(o.yaw,o.pitch,v.yaw,v.pitch,view_turn_limit66(v.tx)))
+            or (not (v.tx and v.tx._smart_grenade66 and not v.tx.manual_wielded)
+                and PV.within(o.yaw,o.pitch,v.yaw,v.pitch,view_turn_limit66(v.tx)))) then
             view_release(v.tx,now,"native-view-outside-envelope")
             return
         end
@@ -2658,10 +3152,18 @@ function M.install(mod, h)
             if not yaw then view_release(v.tx,now,"native-turn-unavailable");return end
             v.grenade_turn_speed=speed
             o.yaw,o.pitch=yaw,pitch
+            v.last_yaw47,v.last_pitch47=yaw,pitch
+            v.orientation47,v.orientation_owner47=o,self
             if not ready then return end -- native align first, never speculative G
         else
             v.saved_yaw,v.saved_pitch=o.yaw,o.pitch
-            o.yaw,o.pitch=v.yaw,v.pitch
+            if not PV.finite(v.yaw) or not GrenadeTurn14621.pitch_reachable(v.pitch,self._min_pitch,self._max_pitch,0) then
+                view_release(v.tx,now,"native-view-invalid47")
+                return
+            end
+            o.yaw,o.pitch=v.yaw%(2*math.pi),v.pitch%(2*math.pi)
+            v.last_yaw47,v.last_pitch47=o.yaw,o.pitch
+            v.orientation47,v.orientation_owner47=o,self
         end
         v.snap_seq=mod._sa_look_seq
         v.stage="snapped"
@@ -2670,6 +3172,11 @@ function M.install(mod, h)
     end)
     local function next_penance_aim(tx, ctx, s, ws, pw, now)
         local e=target_present(s,tx.target)
+        local area_only52=tx.def.kind=="holy" and tx.strategy=="holy_area_fire49"
+        if area_only52 then
+            e=mod._sa_holy_area_anchor52(tx,nil,false)
+            if not e then return false,"holy-area-recipient-retired52" end
+        end
         local eye=select(1,h.camera(ctx))
         if not e or not eye or not pw then return false,"penance-target-not-visible" end
         local kind=tx.def.kind
@@ -2684,9 +3191,18 @@ function M.install(mod, h)
             -- native trajectory and first-contact validation per update tick.
             -- Strict last-grenade, manual-look, collision, rescue/penance safety
             -- and native view ownership are intentionally unchanged.
+            -- Rebuild a stale anchor set once per transaction, never extend
+            -- the original transaction deadline or replace the selected target.
+            if tx._smart_grenade66 and not tx.manual_wielded and not tx.penance_id
+                and tx._aoe116_origin11 and not tx._aoe116_refreshed11
+                and P.distance_squared(e,tx._aoe116_origin11)>1 then
+                tx._aoe116_anchors=nil;tx._aim_probe=1;pitch_probe=1
+                tx._aoe116_refreshed11=true
+            end
             if not tx._aoe116_anchors then
-                if tx._smart_grenade66 and not tx.penance_id and AoE116.eligible(kind) then
-                    tx._aoe116_anchors=AoE116.anchors(e,s.enemies or {},kind,3)
+                tx._aoe116_origin11={x=e.x,y=e.y,z=e.z}
+                if not area_only52 and tx._smart_grenade66 and not tx.penance_id and AoE116.eligible(kind) then
+                    tx._aoe116_anchors=AoE116.optional_anchors18(mod.smart_api,e,s.enemies or {},kind,3)
                 else
                     tx._aoe116_anchors={{x=e.x,y=e.y,z=e.z,kind='target'}}
                 end
@@ -2706,7 +3222,9 @@ function M.install(mod, h)
             -- All subsequent probes are from the fixed bounded native arc set.
             pitch=pitch_probe==1 and cam_pitch or PV.throw_pitches[pitch_probe-1]
         end
-        if not PV.within(cam_yaw,cam_pitch,yaw,pitch,view_turn_limit66(tx)) then
+        local auto_throw=tx._smart_grenade66 and not tx.manual_wielded
+        if not ((auto_throw and PV.throw_envelope(cam_yaw,cam_pitch,yaw,pitch,view_turn_limit66(tx)))
+            or (not auto_throw and PV.within(cam_yaw,cam_pitch,yaw,pitch,view_turn_limit66(tx)))) then
             -- Pitch probes remain legal only when yaw itself is feasible.
             -- Otherwise fail promptly, preserving human camera ownership.
             if PV.angle_gap(cam_yaw,yaw)>view_turn_limit66(tx) then
@@ -2718,7 +3236,16 @@ function M.install(mod, h)
             return false,"penance-pitch-out-of-range"
         end
         local rot=Quaternion.from_yaw_pitch_roll(yaw,pitch,0)
-        local ok,valid=pcall(geometry,ctx,s,tx,ws,pw,false,rot)
+        local ok,valid
+        if tx.def.throwable and not tx.manual_wielded and not tx.emergency58 and not tx.beast_rescue then
+            if mod.smart_api and mod.smart_api.run_family_optional then
+                valid=mod.smart_api:run_family_optional("SmartAbilities.GrenadeViewProbe21",.003,function(stop)
+                    return geometry(ctx,s,tx,ws,pw,false,rot,stop)==true
+                end)
+            end
+            if valid==nil then return nil,"optional-budget21" end
+            ok=true
+        else ok,valid=pcall(geometry,ctx,s,tx,ws,pw,false,rot) end
         if not ok or valid ~= true then
             if tx.def.throwable then return nil end
             return false,"native-aim-veto"
@@ -2732,7 +3259,12 @@ function M.install(mod, h)
         if tx._smart_grenade66 and not tx.manual_wielded and not tx.penance_id then
             local view=mod._sa_view
             view.ctx=ctx
-            view.target_yaw,view.target_pitch=PV.bearing(xyz(eye),e,.75)
+            if area_only52 then
+                -- Fixed approved location; no target tracking from a nil NPC.
+                view.continuation=true
+            else
+                view.target_yaw,view.target_pitch=PV.bearing(xyz(eye),e,.75)
+            end
         end
         tx._aim_stage="await_snap"
         tx._aim_yaw,tx._aim_pitch=yaw,pitch
@@ -2740,6 +3272,8 @@ function M.install(mod, h)
     end
     local function continue_grenade18(tx,ctx,s,ws,pw,now,fixed,elapsed)
         local original=grenade_continuation_anchor18(tx,ws,fixed)
+        local area_only52=tx.def.kind=="holy" and tx.strategy=="holy_area_fire49"
+        if area_only52 and not mod._sa_holy_area_anchor52(tx,original,false) then return false end
         local stamp=tx._sa_native_stamp24
         local view=mod._sa_view
         if not original or not pw or not finite(elapsed) or not stamp
@@ -2757,7 +3291,9 @@ function M.install(mod, h)
                 if #pitches>=4 then break end
             end
             local target=target_present(s,tx.target) or original
-            state={yaw=yaw,pitch=pitch,pitches=pitches,anchors=AoE116.anchors(target,s.enemies,tx.def.kind,3,true),
+            local anchors=area_only52 and {original}
+                or AoE116.optional_anchors18(mod.smart_api,target,s.enemies,tx.def.kind,3,true)
+            state={yaw=yaw,pitch=pitch,pitches=pitches,anchors=anchors,
                 index=1,deadline=math.min(now+.60,tx.phase_t+2),next_probe=now}
             tx._sa_grenade_continuation18=state
             return true -- the current native trajectory already consumed this tick's geometry probe
@@ -2773,10 +3309,18 @@ function M.install(mod, h)
         if not placement then return false end
         local pitch=state.pitches[(state.index-1)%count+1]
         local yaw=PV.bearing(xyz(eye),placement,.75)
-        state.index=state.index+1;state.next_probe=now+.045
-        if not yaw or PV.angle_gap(state.yaw,yaw)>.35 then return true end
+        state.next_probe=now+.045
+        if not yaw or PV.angle_gap(state.yaw,yaw)>.35 then state.index=state.index+1;return true end
         local candidate=Quaternion.from_yaw_pitch_roll(yaw,pitch,0)
-        if not projectile(ctx,s,tx,ws,pw,true,candidate,placement,elapsed) then return true end
+        local accepted21
+        if mod.smart_api and mod.smart_api.run_family_optional then
+            accepted21=mod.smart_api:run_family_optional("SmartAbilities.GrenadeAlternate21",.003,function(stop)
+                return projectile(ctx,s,tx,ws,pw,true,candidate,placement,elapsed,stop)==true
+            end)
+        end
+        if accepted21==nil then return true end -- existing bounded deadline, never a release permit
+        state.index=state.index+1
+        if not accepted21 then return true end
         view=view or {tx=tx,stage="snapped",snap_seq=mod._sa_look_seq,ctx=ctx}
         view.yaw,view.pitch,view.continuation=yaw,pitch,true
         view.grenade_aligned,view.last_turn_t=false,now
@@ -2877,15 +3421,16 @@ function M.install(mod, h)
         return finite(before.start_t) and started>before.start_t
     end
     local function quick_flash18(tx,ctx,ws,fixed)
-        if tx.def.kind~="quick_flash" then return false,false end
+        if tx.def.kind~="quick_flash" and tx.def.kind~="item_quick" then return false,false end
         local action=comp(ctx.unit,"weapon_action")
-        local name="grenade_ability_quick_flash_grenade"
+        local name=tx.def.kind=="item_quick" and "grenade_ability_zealot_throwing_knives"
+            or "grenade_ability_quick_flash_grenade"
         local running=ws.action_name==name
         local before=tx._sa_native_stamp24
         if not before or ws.slot~=before.knife_slot or ws.template~=before.knife_weapon
             or not quick_native_started24(tx,ws,fixed)
             or not (running or ws.action_name=="none" and native_component_field(action,"previous_action_name")==name)
-            or native_component_field(action,"used_input")~="grenade_ability_pressed" then return false,false end
+            or native_component_field(action,"used_input")~=tx.native_input_key24 then return false,false end
         local shot=comp(ctx.unit,"shooting_status")
         local count,t=native_component_field(shot,"num_shots"),native_component_field(shot,"shooting_end_time")
         local setting=ws.template.actions and ws.template.actions[name]
@@ -2954,13 +3499,15 @@ function M.install(mod, h)
         if used then tx._sa_syringe_used18=true end
         return used
     end
-    local function syringe_offense18(s,ctx)
+    local function syringe_offense18(s,ctx,stop21)
         local id="broker_ability_syringe"
         local ability=s.abilities[id]
         if not ability or ability.ready~=true or ability.active~=false
-            or not Resource142.capped_combat_window(ability,s,id) then return false end
+            or ability.renewable_native11~=true or not finite(ability.charges)
+            or ability.charges<=0 then return false end
         local talent=ext(ctx.unit,"talent_system")
         for name,data in pairs(TalentSettings26 and TalentSettings26.broker_stimm or {}) do
+            if stop21 and stop21() then return false end
             local stats=data.buff_data and data.buff_data.stat_buffs
             if stats and ((stats.power_level_modifier or 0)>0 or (stats.attack_speed or 0)>0) then
                 local tier=call(talent,"buff_template_tier",name)
@@ -2998,15 +3545,24 @@ function M.install(mod, h)
             or syringe_use_observed18(tx,ctx,ws,fixed)
             or deployment_observed18(tx,ctx,ws,fixed,spent)
             or quick_flash18(tx,ctx,ws,fixed)
-        return committed and P.settle_native_activation18(tx,{
+        return (committed or tx._sa_settlement19 and tx._sa_settlement19.terminal) and P.settle_native_activation18(tx,{
             valid=s.valid,unit=s.unit,signature=s.signature,now=s.now,input_epoch=s.input_epoch,
             clock_generation=s.clock_generation,simulation_generation=s.simulation_generation,
             confirmed_activation18=true,resource_spent=spent,
+            native_receipt19=mod._sa_settlement19 and mod._sa_settlement19.read(tx),
         })
     end
     local function effect73_open(tx,now)
         if not tx or tx._effect73_opened or not tx.id or not tx.unit
             or tx.action_observed ~= true or not mod._sa_current_owner18(tx.unit) or mod._sa_tx~=tx then return end
+        if tx.def.throwable then
+            local receipt=mod._sa_settlement19 and mod._sa_settlement19.read(tx)
+            if not receipt or receipt.throw_dispatch~=true then return end
+        elseif tx.def.kind=="drone" or tx.def.kind=="quick_flash" or tx.def.kind=="item_quick"
+            or tx.def.kind=="item_stimm" or tx.def.kind=="item_inject" then
+            local receipt=mod._sa_settlement19 and mod._sa_settlement19.read(tx)
+            if not receipt or not (receipt.projectile_local_dispatch or receipt.deployment_host or receipt.syringe_used) then return end
+        end
         tx._effect73_opened=mod._sa_effect73:open(tx.id,now,observer_epoch)
     end
     local function finish(tx, out, now)
@@ -3014,6 +3570,7 @@ function M.install(mod, h)
         -- independent evidence levels. A finished animation is not a hit.
         if tx then
             tx._sa_finish_reason24=out and out.why or "UNKNOWN"
+            if mod._sa_settlement19 then mod._sa_settlement19.summary(tx) end
             -- Fallback for a same-frame abort; dedup prevents re-attributing
             -- observations that were already recorded at P.step().
             bridge_observe146(tx,now)
@@ -3101,7 +3658,9 @@ function M.install(mod, h)
                 camera138 and camera138.first_locked_t and math.max(0,now-camera138.first_locked_t) or -1,
                 math.max(0,now-(tx.started or now)))
             bump("claw_finished")
-            if tx.action_observed or tx.resource_observed then
+            local receipt19=tx._sa_settlement19
+            if receipt19 and receipt19.kind=="cryptic_chordclaw_activation"
+                and receipt19.local_activation and receipt19.ability_paid then
                 bump("claw_confirmed")
                 if tx.penance_id == "cryptic_chordclaw_kills_combo" then
                     -- Native activation confirmed, NOT a verified elite kill.
@@ -3121,11 +3680,19 @@ function M.install(mod, h)
         -- Only count concrete burst/impact attempts. A stance activation is
         -- not proof of the kills/weakspots that the achievement actually needs.
         local objective=tx.penance_progress_id or tx.penance_confirmable and tx.penance_id
-        if objective and tx.action_observed and out.completed then
+        if objective and tx.penance_progress_before and tx._sa_input_issued==true
+            and tx.action_observed and out.completed and tx._sa_penance_admitted_at19 then
             local advisor = get_mod("PenanceAdvisor")
             local penance = advisor and advisor.smart_auto_penance
             if penance and type(penance.note_attempt) == "function" then
-                pcall(penance.note_attempt,objective,tx.penance_progress_before)
+                local ok,noted=pcall(penance.note_attempt,objective,tx.penance_progress_before,{
+                    objective=objective,admitted=true,native_action=true,execution_reported=true,
+                    settlement=tx._sa_settlement19 and tx._sa_settlement19.completed==true
+                        and "LOCAL_NATIVE_ROUTE_SETTLED19" or "UNKNOWN_UNQUALIFIED_ROUTE19",
+                    serial=tx._sa144_txid,started=tx._sa_penance_admitted_at19,route=tx.id,
+                    effect_instance=tx._sa_settlement19 and tx._sa_settlement19.effect_instance,
+                    owner_token=tostring(tx.unit),slot=tx.def.slot})
+                tx._sa_penance_noted19=ok and noted==true
             end
         end
         mod._sa_last = { id = tx.id, reason = out.why, at = now, action_observed = tx.action_observed,
@@ -3171,10 +3738,19 @@ function M.install(mod, h)
                 tostring(tx.action_observed==true),tostring(tx.resource_observed==true))
         end
         local retry_gap86 = BossBurst86.retry_gap(tx, out)
+        -- A confirmed paid native return can remove the artificial success
+        -- gap. A cancellation or unknown terminal is not a rearm witness.
+        local paid_return44=tx.def.dynamic_slot and mod._sa_settlement19
+            and mod._sa_settlement19.paid_return44(tx) and tx.action_observed==true
+        if paid_return44 then retry_gap86=0 end
         local retry_after, misses71 = retry71:finish(tx.id, now, retry_gap86,
             tx._sa_input_issued == true, tx.action_observed or tx.resource_observed, out.why)
-        mod._sa_backoff[tx.id] = math.max(mod._sa_backoff[tx.id] or 0,
-            retry_after or (now + retry_gap86))
+        if paid_return44 then
+            mod._sa_backoff[tx.id]=nil
+        else
+            mod._sa_backoff[tx.id] = math.max(mod._sa_backoff[tx.id] or 0,
+                retry_after or (now + retry_gap86))
+        end
         if tx.boss_burst86 and retry_gap86 < tx.def.gap then
             bump("claw86_boss_native_fast_rearm")
         end
@@ -3191,6 +3767,8 @@ function M.install(mod, h)
             or out.why == "context-or-build-changed"
             or out.why == "physical-look-takeover"
             or out.why == "assail-aim-user-takeover"
+            or out.why == "reload-protected19"
+            or tx._sa_reload_retired20==true
         local restore_after_auto_g = psyker_auto_g and tx.equip_requested and not human_takeover
         local return_assail = tx.def.kind == "item_assail" and tx.equip_requested
             and not human_takeover
@@ -3202,9 +3780,9 @@ function M.install(mod, h)
             mod._sa_restore = { unit = tx.unit, signature = tx.signature, def = tx.def,
                 previous = tx.previous,
                 until_t = now + (tx.def.kind=="item_brain" and 5.0 or 3.0),
-                tries = 0, last_edge = -100 }
+                tries = 0, last_edge = -100, ads_carry65=tx._sa_ads_carry65==true }
         end
-        view_release(tx,now)
+        view_release(tx,now,out.why,out.completed==true and not human_takeover)
         if tx and tx._claw_aim and mod._sa_claw_focus
             and mod._sa_claw_focus.tx == tx then
             if tx._claw_edge_issued ~= true then
@@ -3218,15 +3796,21 @@ function M.install(mod, h)
                 end
             end
         end
+        if mod._sa_settlement19 then mod._sa_settlement19.retain(tx,now) end
         mod._sa_tx = nil
     end
     function mod._sa_reset()
+        if mod._sa_settlement19 then
+            mod._sa_settlement19.retire()
+            mod._sa_settlement19.retire_children12()
+        end
         retire_observer_owner()
         bridge_saved24={}
         if mod._sa_effect73 then mod._sa_effect73:reset() end
         mod._sa_emergency_history58=nil
         mod._sa_emergency_log58=nil
         mod._sa_economy142_state=nil
+        mod._sa_focus_wait11=nil
         mod._sa142_stats={}
         mod._sa_view=nil
         claw142_release("mission-reset",h.now())
@@ -3257,6 +3841,18 @@ function M.install(mod, h)
             tostring(reason), s.ability_edges or 0, s.throw_edges or 0, s.native_action_observed or 0,
             s.native_resource_change_observed or 0, s.unconfirmed or 0, s.preempted or 0, s.errors or 0)
         sa_report(h.now(),true)
+        local gate43={}
+        for k,v in pairs(mod._sa_reasons or {}) do
+            if k:sub(1,12)=="ADMISSION43_" then gate43[#gate43+1]=k..":"..tostring(v) end
+        end
+        table.sort(gate43)
+        mod:info("SMARTABILITIES ADMISSION43 parse_calls=%d scans=%d gates=%s",s.parse_calls43 or 0,s.scans or 0,table.concat(gate43,","))
+        if mod._sa_settlement19 and mod._sa_settlement19.prayer_summary44 then mod._sa_settlement19.prayer_summary44(reason) end
+        if (s.passive51_intervals or 0)>0 then
+            mod:info('SMARTFAITH51 passive_intervals=%d eligible=%d funded=%d payments=%d debit=%.3f host_heal_callbacks=%d host_heal=%.3f unobserved_heal=%d',
+                s.passive51_intervals,s.passive51_eligible or 0,s.passive51_funded or 0,s.passive51_payments or 0,
+                s.passive51_debit or 0,s.passive51_host_heal_callbacks or 0,s.passive51_host_heal or 0,s.passive51_unobserved_heal or 0)
+        end
         local active143={}
         for id,record in pairs(mod._sa143_reach or {}) do
             if record.scans>0 then active143[#active143+1]=id end
@@ -3370,6 +3966,10 @@ function M.install(mod, h)
             reasons = mod._sa_reasons, reliability71 = retry71:summary() }
     end
     function mod._sa_context_lost(local_claw_unit)
+        if mod._sa_settlement19 then
+            mod._sa_settlement19.retire()
+            mod._sa_settlement19.retire_children12()
+        end
         retire_observer_owner()
         bridge_saved24={}
         if mod._sa_tx and mod.smart_api then
@@ -3393,6 +3993,7 @@ function M.install(mod, h)
             end
         end
         mod._sa_economy142_state=nil
+        mod._sa_focus_wait11=nil
         mod._sa_emergency_history58=nil
         claw_trace:flush(h.now(),"context-lost")
         mod._sa_claw_local_unit=local_claw_unit
@@ -3485,23 +4086,42 @@ function M.install(mod, h)
             and native_component_field(component,"previous_action_name")=="action_aim_force_field"
             and native_component_field(component,"used_input")=="combat_ability_hold"
         if current then
-            tx._sa_shield_place_seen18=true
             local handler=weapon._action_handler
             local data=handler and handler._registered_components and handler._registered_components.weapon_action
             local action=data and data.running_action
             if action and action._player_unit==ctx.unit and action._weapon_template==ws.template
                 and action._action_settings==ws.template.actions.action_place_force_field
-                and action._placed_unit==true then return true end
+                and action._placed_unit==true then tx._sa_shield_place_seen18=true end
         end
-        return tx._sa_shield_place_seen18==true and resource_spent==true
+        -- A placement action start plus a resource edge is not a placement.
+        -- Only latch actual placement from this owned native action.
+        return tx._sa_shield_place_seen18==true
     end
     local function missile_stage18(tx,ctx,ws,fixed)
         local request=tx._sa_missile_charge18
-        if not request or not own_weapon(ws,tx.def) or ws.slot~="slot_grenade_ability"
+        local weapon=ext(ctx.unit,"weapon_system")
+        local action=comp(ctx.unit,"weapon_action")
+        local contexts=NetworkConstants and NetworkConstants.action_context_id
+        if not request or ctx.unit~=tx.unit or not weapon or not contexts
+            or not request.handler or not request.component
+            or weapon._action_handler~=request.handler or action~=request.component
             or not finite(fixed) or not finite(ws.action_start_t) or not finite(ws.action_context_id146)
             or ws.action_start_t<request.fixed-.000001 or ws.action_start_t>fixed+.000001 then return end
         local context,start=ws.action_context_id146,ws.action_start_t
-        local action=comp(ctx.unit,"weapon_action")
+        if request.shot_context then
+            local previous=native_component_field(action,"previous_action_name")
+            if ws.action_name=="none" and context==request.shot_context and start==request.shot_start
+                and previous=="action_shoot_hip" and finite(native_component_field(action,"end_t"))
+                and native_component_field(action,"end_t")>=request.shot_fire
+                and native_component_field(action,"end_t")<=fixed+.000001
+                or ws.action_name=="action_unwield_to_previous" and previous=="action_shoot_hip"
+                and context==math.index_wrapper(request.shot_context+1,contexts.max)
+                and start>=request.shot_fire and ws.template==request.template then
+                request.terminal=true
+            end
+            if request.terminal then return "terminal" end
+        end
+        if not own_weapon(ws,tx.def) or ws.slot~="slot_"..tx.def.slot or ws.template~=request.template then return end
         if ws.action_name=="action_charge_direct" and context~=request.context then
             if not request.charge_context and native_component_field(action,"used_input")=="action_one_pressed" then
                 request.charge_context,request.charge_start=context,start
@@ -3517,7 +4137,16 @@ function M.install(mod, h)
             local shoot=comp(ctx.unit,"action_shoot")
             local count=native_component_field(shoot,"num_shots_fired")
             local fire=native_component_field(shoot,"fire_last_t")
-            if finite(count) and count>0 and finite(fire) and fire>=start and fire<=fixed+.000001 then return "shot" end
+            local registered=weapon._action_handler._registered_components
+            local lane=registered and registered.weapon_action
+            local running=lane and lane.running_action
+            if context~=math.index_wrapper(request.blast_context+1,contexts.max) or not running
+                or running._player_unit~=ctx.unit or running._weapon_template~=request.template
+                or running._action_settings~=request.template.actions.action_shoot_hip then return end
+            if finite(count) and count==1 and finite(fire) and fire>=start and fire<=fixed+.000001 then
+                request.shot_context,request.shot_start,request.shot_fire=context,start,fire
+                return "shot"
+            end
         end
     end
     -- Retain the exact owned throw or placement hold until the native cancel
@@ -3683,6 +4312,9 @@ function M.install(mod, h)
 
     -- Keep the final commit in its own closure, below the LuaJIT/5.1
     -- upvalue limit. Runtime observations are passed at the same call site.
+    -- Concrete native witnesses share the existing coordinator transaction.
+    -- Installation is passive and does not change action/input ownership.
+    mod:io_dofile("SmartAbilities/scripts/mods/SmartAbilities/SmartAbilitiesNativeSettlement19").install(mod)
     local CommitRuntime26=mod:io_dofile("SmartAbilities/scripts/mods/SmartAbilities/SmartAbilitiesInputRuntime")
     assert(type(CommitRuntime26)=="table" and type(CommitRuntime26.bind)=="function",
         "SmartAbilities native input runtime unavailable")
@@ -3742,7 +4374,15 @@ function M.install(mod, h)
     }
 
     function mod._sa_parse_input(cache, lookup, index, now, ctx, ws)
-        if not ctx or not mod._sa_current_owner18(ctx.unit,true) then return false end
+        bump("parse_calls43")
+        if not ctx then parse_helpers18.sa_reason("ADMISSION43_NO_CONTEXT");return false end
+        if not mod._sa_current_owner18(ctx.unit,true) then parse_helpers18.sa_reason("ADMISSION43_NATIVE_OWNER_UNREADY");return false end
+        if not ws then parse_helpers18.sa_reason("ADMISSION43_WEAPON_CONTEXT_UNREADY");return false end
+        local passive19,paid_return44
+        if mod._sa_settlement19 then passive19,paid_return44=mod._sa_settlement19.poll(now,ctx.unit) end
+        if paid_return44 and retry71:rearm_native44(paid_return44,now) then
+            mod._sa_backoff[paid_return44]=nil
+        end
         capture_look(cache,lookup,index,now)
         -- READ ONLY capture: native input and weapon actions, even if the normal
         -- F/G scheduler is throttled or disabled. No damage/charge manipulation.
@@ -3769,9 +4409,10 @@ function M.install(mod, h)
                 claw_trace:tick(now)
             end
         end
-        local manual, edge, attack, block, physical_cancel16, physical_primary25, physical_f25 = input(cache, lookup, index, now)
+        local manual, edge, attack, block, physical_cancel16, physical_primary25, physical_f25, ads_only65,secondary_edge65 = input(cache, lookup, index, now,ws,ctx)
         -- The raw player weapon-switch sample precedes synthetic return work.
         -- It supersedes every automatic camera/return lease, not native input.
+        if physical_cancel16 or physical_f25 then mod._sa_focus_wait11=nil end
         if physical_cancel16 then
             mod._sa_restore=nil
             local owner16=mod._sa_tx
@@ -3825,18 +4466,27 @@ function M.install(mod, h)
         end
         local abilities_enabled=option("smart_abilities_enabled",true)
         if not abilities_enabled and not mod._sa_tx then
+            parse_helpers18.sa_reason("ADMISSION43_SETTING_DISABLED")
             mod._sa_context_lost(ctx.archetype=="cryptic" and ctx.unit or nil)
             return false
         end
-        if not ({ veteran=true, zealot=true, psyker=true, ogryn=true, adamant=true, broker=true, cryptic=true })[ctx.archetype] then
+        if not ({ veteran=true, zealot=true, psyker=true, ogryn=true, adamant=true, broker=true, cryptic=true, dauntless=true })[ctx.archetype] then
+            parse_helpers18.sa_reason("ADMISSION43_UNSUPPORTED_ARCHETYPE")
             mod._sa_context_lost(); return false
         end
-        if mod._sa_view and mod._sa_view.restore and not mod._sa_tx then return false end
+        if mod._sa_view and mod._sa_view.restore and not mod._sa_tx then parse_helpers18.sa_reason("ADMISSION43_VIEW_RESTORE");return false end
         if mod._sa_claw_focus and Claw142.owned(mod._sa_claw_focus)
-            and not mod._sa_tx then return false end
-        if not mod._sa_tx and not mod._sa_restore and now < (mod._sa_next_scan or 0) then return false end
+            and not mod._sa_tx then parse_helpers18.sa_reason("ADMISSION43_CLAW_FOCUS");return false end
+        if not mod._sa_tx and passive19 then parse_helpers18.sa_reason("ADMISSION43_PASSIVE_SETTLEMENT");return false end
+        if not mod._sa_tx and not mod._sa_restore and now < (mod._sa_next_scan or 0) then parse_helpers18.sa_reason("ADMISSION43_CADENCE");return false end
         local s = base_snapshot(ctx, ws, now, manual, edge, attack, block)
         local current_tx65 = mod._sa_tx
+        -- OFFLINE65: only Syringe can inherit ranged RMB across the native
+        -- pocketable transition. Other F/G decisions keep prior RMB policy.
+        s.syringe_ads65=ads_only65 and (not current_tx65 or current_tx65.def.kind=="item_inject")
+        if current_tx65 and current_tx65.def.kind=="item_inject" and s.syringe_ads65 then
+            s.manual=manual;s.block_hold=false
+        end
         -- HF66 action-specific LPM/RMB arbitration:
         -- Psyker Assail/Smite/Brain G: cooperative native attack/channel.
         -- Manual grenade: LPM is a user throw, never stolen by the automation.
@@ -3849,7 +4499,7 @@ function M.install(mod, h)
         end
         if ws.slot == "slot_grenade_ability" and type(ws.template)=="table" then
             for id, a in pairs(s.abilities or {}) do
-                local d=P.registry[id]
+                local d=P.snapshot_definition33(s,id)
                 if d and d.slot=="grenade_ability" and d.class==s.class
                     and d.weapon and own_weapon(ws,d) then
                     s.manual_assist_id=id
@@ -3863,9 +4513,47 @@ function M.install(mod, h)
         mod._sa_last_vital_source={health=s.health_source,toughness=s.toughness_source,
             valid=s.valid,failure=s.sensor_failure}
         local tx, restore = mod._sa_tx, mod._sa_restore
+        local reload20,why20=true,"reload-owner-unavailable20"
+        if mod.smart_api then reload20,why20=mod.smart_api:reload_protection19(ctx.unit,cache,lookup,index) end
+        local admitted_reload20=why20=="reload_state" or why20=="reload_shotgun"
+        -- Native reload protection is not shared with AutoLoot. Also keep
+        -- an explicit request/hold fence for Syringe before every input path.
+        local syringe65=tx and tx.def.kind=="item_inject" or restore and restore.def.kind=="item_inject"
+            or (not tx and not restore and call(ext(ctx.unit,"ability_system"),"equipped_ability_name","pocketable_ability")=="broker_ability_syringe")
+        local requested65=h.cache_get(cache,lookup,"weapon_reload_pressed",index)==true
+            or h.cache_get(cache,lookup,"weapon_reload_hold",index)==true
+            or h.cache_get(cache,lookup,"reload",index)==true
+        if syringe65 and (requested65 or ws.reloading==true) then reload20=true end
+        if tx and admitted_reload20 then tx._sa_reload_retired20=true end
+        if reload20 or (tx and tx._sa_reload_retired20) then
+            parse_helpers18.sa_reason("ADMISSION43_RELOAD_OR_RETIRING_OWNER")
+            -- Poll/settle existing native observations above, but emit no
+            -- ability, equip, hold/release, or restore input for a reload.
+            -- Do not treat a deferred new candidate as a failed cast.
+            mod._sa_focus_wait11=nil
+            if tx then
+                local settled=parse_helpers18.settle_before_yield18(tx,s,ctx,ws)
+                if settled then finish(tx,settled,now)
+                elseif tx._sa_input_issued~=true and (not tx.equip_requested or tx._sa_reload_retired20) then
+                    finish(tx,{why="reload-protected19",restore=false,completed=false},now)
+                elseif tx._sa_reload_retired20 and type(tx.deadline)=="number" and now>=tx.deadline then
+                    -- Use the original transaction bound, not a new delay.
+                    -- Retain the existing F03 receipt owner via finish().
+                    finish(tx,{why="reload-native-retired-unconfirmed20",restore=false,completed=false},now)
+                end
+            end
+            -- A genuine new reload proves an ordinary weapon is current.
+            -- Do not resume a stale synthetic restore after it retires.
+            if restore and (admitted_reload20 or ws.slot==restore.previous) then mod._sa_restore=nil end
+            return false
+        end
         s.physical_weapon_cancel16=physical_cancel16==true
         s.physical_primary25=physical_primary25
         s.physical_f25=physical_f25
+        if mod._sa_focus_wait11 and (s.manual or s.ui or s.busy or s.defense or not s.valid
+            or not Resource142.focus_wait_owner11(mod._sa_focus_wait11,s)) then
+            mod._sa_focus_wait11=nil
+        end
         if tx and tx.def.kind=="item_shield" and physical_f25 then s.manual=true end
         if tx and not tx._sa_cancel25 and (physical_cancel16 or s.manual or s.ui or s.defense or s.busy
             or tx.input_epoch24~=nil and tx.input_epoch24~=(mod._intent_epoch or 0)) then
@@ -3886,6 +4574,11 @@ function M.install(mod, h)
             return false
         end
         if restore then
+            if restore.def.kind=="item_inject" and restore.ads_carry65 and not block then restore.ads_carry65=false end
+            if restore.def.kind=="item_inject" and restore.ads_carry65 and block and not secondary_edge65
+                and not manual and not attack and not physical_primary25 and not edge and own_weapon(ws,restore.def) then
+                s.block_hold=false;s.manual=false
+            end
             local psyker_restore = restore.def.class == "psyker"
                 and restore.def.slot == "grenade_ability"
             if restore.def.kind ~= "item_assail" and not psyker_restore then
@@ -4016,7 +4709,7 @@ function M.install(mod, h)
             -- IMPORTANT: ON/OFF must produce the exact same DEFAULT enemy
             -- snapshot. Penance-specific pre-aggro targets are acquired only
             -- into their own temporary snapshot, never into the combat one.
-            gather(ctx, s, pw, base_opts)
+            local gathered21,shared21=gather(ctx,s,pw,base_opts,nil,nil,active_opts.penance_overlay==true,true)
             -- Boss-only shorter polling interval while native F is ready.
             -- The full, expensive candidate and physics checks stay unchanged.
             if BossBurst86.fast_scan(s, base_opts) then
@@ -4043,10 +4736,43 @@ function M.install(mod, h)
             if #s.enemies == 0 then parse_helpers18.sa_reason("no-visible-tactical-enemies") end
             mod._sa_economy142_state=Resource142.observe(mod._sa_economy142_state,
                 s,now,#s.enemies>0)
-            if #s.enemies>0 and base_opts.smart_ability_proactive142~=false then
-                s.syringe_offense18=parse_helpers18.syringe_offense18(s,ctx)
-            end
-            local default_plans, rejected = P.candidates(s, base_opts)
+            local default_plans,rejected={},{}
+            local urgent_ids21={}
+            if gathered21 and not s.reload_protected19 then
+                local urgent_plans,urgent_rejected={},{}
+                local urgent_ready21=false
+                for id,a in pairs(s.abilities or {}) do
+                    local def=P.snapshot_definition33(s,id)
+                    if def and (a.ready==true and a.active==false or s.manual_assist_id==id)
+                        and P.urgent_candidate21(s,id,def) then urgent_ready21=true;break end
+                end
+                if urgent_ready21 and enrich_gather21(s,shared21,nil) then
+                    urgent_plans,urgent_rejected=P.candidates(s,base_opts,nil,function(id,def)
+                        return P.urgent_candidate21(s,id,def)
+                    end,true)
+                end
+                for _,plan in ipairs(urgent_plans) do
+                    urgent_ids21[plan.id]=true;default_plans[#default_plans+1]=plan
+                end
+                for id,why in pairs(urgent_rejected or {}) do rejected[id]=why end
+                if not s.manual_assist_id and mod.smart_api and mod.smart_api.run_family_optional then
+                    local ordinary,ordinary_rejected=mod.smart_api:run_family_optional("SmartAbilities.OrdinaryForecast20",.003,function(stop)
+                        if not enrich_gather21(s,shared21,stop) then return nil end
+                        if #s.enemies>0 and base_opts.smart_ability_proactive142~=false and not stop() then
+                            s.syringe_offense18=parse_helpers18.syringe_offense18(s,ctx,stop)
+                        end
+                        return P.candidates(s,base_opts,stop,function(id) return not urgent_ids21[id] end)
+                    end)
+                    if ordinary then
+                        for _,plan in ipairs(ordinary) do default_plans[#default_plans+1]=plan end
+                        for id,why in pairs(ordinary_rejected or {}) do rejected[id]=why end
+                    else
+                        s.syringe_offense18=nil
+                        rejected.global="optional-budget21"
+                    end
+                end
+            else rejected.global="reload-or-invalid-context21" end
+            table.sort(default_plans,function(a,b) return a.score==b.score and a.id<b.id or a.score>b.score end)
             if bridge_detail24 then
                 for id,why in pairs(rejected or {}) do parse_helpers18.bridge_save24(s,tostring(why),id) end
             end
@@ -4056,51 +4782,77 @@ function M.install(mod, h)
             end
             if s.psyker then mod._sa_psyker_damage_error=s.psyker.last_damage_error end
             parse_helpers18.sample_reach143(s,default_plans,rejected)
-            if option("smart_ability_proactive142",true) then
-                for i=1,#default_plans do
-                    local plan=default_plans[i]
-                    local bonus=Resource142.priority_bonus(plan,s)
-                    plan.score=(plan.score or 0)+bonus
-                    if bonus>0 then bump("f_economy142_positive")
-                    elseif bonus<0 then bump("g_economy142_reserve") end
-                end
-                table.sort(default_plans,function(a,b) return a.score>b.score end)
-            end
             local baseline_plans17={}
+            if mod.smart_api and mod.smart_api.run_family_optional then
+                local bonuses=mod.smart_api:run_family_optional("SmartAbilities.ResourceRanking21",.003,function(stop)
+                    local out={}
+                    for i,plan in ipairs(default_plans) do
+                        if stop() then return nil end
+                        if not urgent_ids21[plan.id] and option("smart_ability_proactive142",true) then
+                            out[i]=Resource142.priority_bonus(plan,s)
+                        end
+                    end
+                    return out
+                end)
+                if bonuses then
+                    for i,bonus in pairs(bonuses) do
+                        default_plans[i].score=default_plans[i].score+bonus
+                        if bonus>0 then bump("f_economy142_positive")
+                        elseif bonus<0 then bump("g_economy142_reserve") end
+                    end
+                    table.sort(default_plans,function(a,b) return a.score>b.score end)
+                end
+            end
             for i,c in ipairs(default_plans) do baseline_plans17[i]=c end
-            if mod.smart_learning and #default_plans > 1 then
-                for _, candidate in ipairs(default_plans) do
-                    candidate._learning_context = {
+            if mod.smart_learning and #default_plans > 1 and mod.smart_api and mod.smart_api.run_family_optional then
+                local ranking=mod.smart_api:run_family_optional("SmartAbilities.LearningRanking21",.003,function(stop)
+                local out={}
+                for i,candidate in ipairs(default_plans) do
+                    if stop() then return nil end
+                    local learning_context = {
                         evidence_policy = 'emission_origin_next24',
                         class = s.class, kind = candidate.kind, ability = candidate.id,
                         hp = mod.smart_learning.bucket(s.health, {0.35,0.7}),
                         toughness = mod.smart_learning.bucket(s.toughness, {0.35,0.7}) }
-                    candidate._learning_rank = mod.smart_learning.rank('SmartAbilities',
-                        candidate._learning_context, candidate.id, candidate.score, 3)
+                    local rank=urgent_ids21[candidate.id] and candidate.score or mod.smart_learning.rank('SmartAbilities',
+                        learning_context,candidate.id,candidate.score,3)
+                    out[i]={context=learning_context,rank=rank}
                 end
-                table.sort(default_plans, function(a,b)
-                    return a._learning_rank == b._learning_rank and a.id < b.id
-                        or a._learning_rank > b._learning_rank
+                return out
                 end)
+                if ranking then
+                    for i,row in ipairs(ranking) do
+                        default_plans[i]._learning_context=row.context
+                        default_plans[i]._learning_rank=row.rank
+                    end
+                    table.sort(default_plans,function(a,b)
+                        return a._learning_rank==b._learning_rank and a.id<b.id or a._learning_rank>b._learning_rank
+                    end)
+                end
             end
             local plans = default_plans
-            if active_opts.penance_overlay then
-                local penance_snapshot = {}
-                for key,value in pairs(s) do penance_snapshot[key] = value end
-                penance_snapshot.enemies = {}
-                penance_snapshot.forbidden = {}
-                penance_snapshot.allies_near = 0
-                penance_snapshot.ally_danger = false
-                penance_snapshot.downed_allies = {}
-                gather(ctx, penance_snapshot, pw, active_opts)
-                local penance_plans = P.candidates(penance_snapshot, active_opts)
-                for _,plan in ipairs(penance_plans) do
-                    plan._penance_snapshot = penance_snapshot
+            if active_opts.penance_overlay and mod.smart_api and mod.smart_api.run_family_optional then
+                local extra=mod.smart_api:run_family_optional("SmartAbilities.PenanceOpportunity19",.003,function(stop)
+                    local snapshot={}
+                    for key,value in pairs(s) do
+                        if stop() then return nil end
+                        snapshot[key]=value
+                    end
+                    snapshot.enemies={};snapshot.forbidden={};snapshot.allies_near=0
+                    snapshot.ally_danger=false;snapshot.downed_allies={}
+                    if not gather(ctx,snapshot,pw,active_opts,stop,shared21,false) then return nil end
+                    local penance_plans=P.candidates(snapshot,active_opts,stop)
+                    if stop() then return nil end
+                    for _,plan in ipairs(penance_plans) do plan._penance_snapshot=snapshot end
+                    return P.merge_default_with_penances(default_plans,penance_plans,
+                        active_opts.penance_ids,s.ally_danger,stop)
+                end)
+                if extra then
+                    plans=extra
+                    if #plans>#default_plans then bump("verified_penance_opportunities") end
                 end
-                plans = P.merge_default_with_penances(default_plans,
-                    penance_plans, active_opts.penance_ids, s.ally_danger)
-                if #plans > #default_plans then bump("verified_penance_opportunities") end
             end
+            shared21=nil
             local ranked71 = P.prioritize_emergency71(plans, s, active_opts)
             if ranked71 ~= plans then
                 plans = ranked71
@@ -4121,6 +4873,13 @@ function M.install(mod, h)
                     parse_helpers18.sa_reason("melee-sweep-handoff")
                     return false
                 end
+            end
+            if mod._sa_focus_wait11 then
+                local still_useful=false
+                for _,p in ipairs(plans) do
+                    if p.id==mod._sa_focus_wait11.id then still_useful=true;break end
+                end
+                if not still_useful then mod._sa_focus_wait11=nil end
             end
             if #default_plans > 0 then bump("candidate_scans") end
             for id,reason in pairs(rejected) do
@@ -4147,7 +4906,8 @@ function M.install(mod, h)
                     and active_opts.smart_claw_weakspot_lock ~= false
                 local grenade_view66=not claw_aim_requested and plan.def.throwable == true
                     and active_opts.smart_grenade_smart_aim == true
-                    and not plan.penance_id and target_present(plan_snapshot,plan.target) ~= nil
+                    and not plan.penance_id and (target_present(plan_snapshot,plan.target) ~= nil
+                        or mod._sa_holy_area_anchor52(plan,nil,false)~=nil)
                 local requested_view=not claw_aim_requested and penance_open
                     and (PV.eligible(plan,active_opts.smart_penance_camera_aim) or grenade_view66)
                 local native_direct_geometry=false
@@ -4161,9 +4921,12 @@ function M.install(mod, h)
                 -- A throw that is already safe in the current native view
                 -- MUST NOT enter the extra snap state: it can issue G now.
                 local use_view=requested_view and not native_direct_geometry
-                    and ((plan.def.throwable==true and active_opts.smart_grenade_smart_aim==true)
+                    and ((plan.id~="broker_tox_grenade" and plan.def.throwable==true
+                        and active_opts.smart_grenade_smart_aim==true)
                         or now-(mod._sa_look_t or -100) >= .25)
-                local valid_schema=schema(cache, lookup, index, plan.def, s.abilities[plan.id],
+                    and not mod._sa_view and not smartpet_camera_busy()
+                local slot_ok12,slot_why12=P.slot_affinity12(s,plan.id,plan.def)
+                local valid_schema=slot_ok12 and schema(cache, lookup, index, plan.def, s.abilities[plan.id],
                     plan.throw_mode, ws,plan.strategy)
                 local claw_aim,claw_why
                 if valid_schema and penance_open and claw_aim_requested then
@@ -4183,15 +4946,20 @@ function M.install(mod, h)
                 if valid_schema and penance_open and not shield_veto96
                     and not (requested_view and not use_view and not native_direct_geometry)
                     and geometry_good then
+                    if plan.id=="broker_ability_focus" or plan.id=="broker_ability_focus_improved" then
+                        local defer,record,why=Resource142.focus_timing11(mod._sa_focus_wait11,s,plan)
+                        mod._sa_focus_wait11=record
+                        parse_helpers18.sa_reason(why,plan.id)
+                        if defer then return false end -- no input or firing suppression
+                    end
                     tx = P.begin(plan, plan_snapshot)
-                    local progress_id=tx.penance_progress_id or tx.penance_id
-                    if progress_id then
-                        local advisor=get_mod("PenanceAdvisor")
-                        local penance=advisor and advisor.smart_auto_penance
-                        if penance and type(penance.capture_attempt)=="function" then
-                            local ok,before=pcall(penance.capture_attempt,progress_id)
-                            if ok then tx.penance_progress_before=before end
-                        end
+                    if not tx then parse_helpers18.sa_reason("automation-slot-begin-retired12",plan.id);return false end
+                    if tx.def.kind=="item_inject" then
+                        tx._sa_ads_carry65=s.syringe_ads65==true and block==true
+                        if tx._sa_ads_carry65 then bump("syringe_ads_qualified65") end
+                    end
+                    if plan.id=="broker_ability_focus" or plan.id=="broker_ability_focus_improved" then
+                        mod._sa_focus_wait11=nil
                     end
                     local reach143=parse_helpers18.ability_reach143(tx.id)
                     if reach143 then reach143.requests=reach143.requests+1 end
@@ -4199,9 +4967,10 @@ function M.install(mod, h)
                         and active_opts.smart_grenade_smart_aim==true and use_view) then
                         tx._smart_grenade66=true
                         if DEBUG_AOE116 then
-                            mod:info("SMARTGRENADE66 start id=%s mode=%s fov=%s target_visible=true",
+                            mod:info("SMARTGRENADE66 start id=%s mode=%s fov=%s target_kind=%s",
                                 tostring(tx.id),tostring(tx.manual_wielded and "manual" or "auto"),
-                                tostring(tx.manual_wielded and active_opts.grenade_manual_fov or active_opts.grenade_auto_fov))
+                                tostring(tx.manual_wielded and active_opts.grenade_manual_fov or active_opts.grenade_auto_fov),
+                                tx.strategy=="holy_area_fire49" and "qualified-area" or "enemy")
                         end
                     end
                     if tx.manual_wielded then
@@ -4230,21 +4999,20 @@ function M.install(mod, h)
                     if impact17 and not plan.penance_id then
                         -- Read-only counterfactual on the same DEFAULT candidates. Penance
                         -- overlay is not attributed to learning. At most three extra gates.
-                        local before17;local complete17=true
-                        local clock17=os and os.clock and os.clock()
-                        for bi,c in ipairs(baseline_plans17) do
-                            if bi>3 or (clock17 and os.clock()-clock17>.002) then complete17=false;break end
-                            if c==plan then before17=c;break end
-                            if not sweep_defer or s.ability_parallel[c.id]==true then
-                                local clone={};for k,v in pairs(c) do clone[k]=v end
-                                local ok17,allowed17=pcall(function()
-                                    return schema(cache,lookup,index,c.def,s.abilities[c.id],
-                                        c.throw_mode,ws,c.strategy)
-                                        and geometry(ctx,s,clone,ws,pw,false)
-                                end)
-                                if not ok17 then complete17=false;break end
-                                if allowed17 then before17=c;break end
-                            end
+                        local before17,complete17
+                        if mod.smart_api and mod.smart_api.run_family_optional then
+                            before17,complete17=mod.smart_api:run_family_optional("SmartAbilities.Counterfactual21",.003,function(stop)
+                                for bi,c in ipairs(baseline_plans17) do
+                                    if bi>3 or stop() then return nil,false end
+                                    if c==plan then return c,true end
+                                    if not sweep_defer or s.ability_parallel[c.id]==true then
+                                        local clone={};for k,v in pairs(c) do clone[k]=v end
+                                        if schema(cache,lookup,index,c.def,s.abilities[c.id],c.throw_mode,ws,c.strategy)
+                                            and geometry(ctx,s,clone,ws,pw,false,nil,stop) then return c,true end
+                                    end
+                                end
+                                return nil,false
+                            end)
                         end
                         if before17 and complete17 then
                             local function key17(p) return tostring(p.id)..'|'..tostring(p.strategy)..'|'..tostring(p.target) end
@@ -4277,6 +5045,12 @@ function M.install(mod, h)
                     ability_61(tx.id,'started')
                     if plan.id == "cryptic_chordclaw" then bump("claw_started") end
                     if use_view then
+                        if tx.id=="broker_tox_grenade" and not tx.manual_wielded then
+                            local weapon=ext(ctx.unit,"weapon_system")
+                            tx._aim_owner11=setmetatable({equipment=weapon and weapon._weapons
+                                and weapon._weapons[ws.slot],template=ws.template},{__mode="v"})
+                            tx._aim_slot11=ws.slot
+                        end
                         tx._aim_stage="search"
                         tx._aim_probe=1
                         tx._aim_start_seq=mod._sa_look_seq
@@ -4289,6 +5063,7 @@ function M.install(mod, h)
                     mod._sa_tx = tx; break
                 else
                     local why = shield_veto96 and "boss-shield-reserved96"
+                        or not slot_ok12 and slot_why12
                         or not valid_schema and "input-schema-veto"
                         or not penance_open and "penance-no-longer-active"
                         or claw_aim_requested and (claw_why or "native-weakspot-veto")
@@ -4348,13 +5123,36 @@ function M.install(mod, h)
         end
         if tx._aim_stage and tx._aim_stage ~= "ready" then
             local v=mod._sa_view
-            if s.manual or s.ui or s.busy or s.defense or not s.valid
-                or not view_allowed66(tx)
-                or (mod._sa_look_seq or 0) ~= (tx._aim_start_seq or -1) then
-                finish(tx,{why="penance-view-preempted",restore=false},now)
+            local preempt47=s.manual and "manual-takeover"
+                or s.ui and "aim-ui-preempted47" or s.busy and "aim-busy-preempted47"
+                or s.defense and "aim-defense-preempted47" or not s.valid and "aim-context-invalid47"
+                or not view_allowed66(tx) and "aim-view-disabled47"
+                or (mod._sa_look_seq or 0)~=(tx._aim_start_seq or -1) and "physical-look-takeover"
+            if preempt47 then
+                finish(tx,{why=preempt47,restore=false},now)
+                return false
+            end
+            if tx.unit~=s.unit or tx.signature~=s.signature or tx.input_epoch24~=s.input_epoch
+                or tx.clock_generation24~=s.clock_generation or tx.simulation_generation24~=s.simulation_generation then
+                finish(tx,{why="native-aim-owner-retired11",restore=false},now)
+                return false
+            end
+            if tx._aim_owner11 then
+                local weapon=ext(ctx.unit,"weapon_system")
+                local equipped=weapon and weapon._weapons and weapon._weapons[ws.slot]
+                if ws.slot~=tx._aim_slot11 or not equipped or equipped~=tx._aim_owner11.equipment
+                    or ws.template~=tx._aim_owner11.template then
+                    finish(tx,{why="native-aim-equipment-retired11",restore=false},now)
+                    return false
+                end
+            end
+            if now>=tx.deadline then
+                finish(tx,{why="native-grenade-aim-deadline",restore=false},now)
                 return false
             end
             if tx._aim_stage == "search" then
+                -- Do not overwrite another owner or an unfinished restoration.
+                if v then return false end
                 if now - (tx._aim_last_probe or -100) < .025 then return false end
                 tx._aim_last_probe=now
                 pw=pw or world()
@@ -4374,6 +5172,17 @@ function M.install(mod, h)
                 end
                 local result,why=next_penance_aim(tx,ctx,s,ws,pw,now)
                 if result == false then
+                    if tx.def.throwable==true and tx._smart_grenade66 and not tx.penance_id
+                        and not tx.manual_wielded and not tx._sa_input_issued and not tx._aim_mode_retry11
+                        and why=="no-safe-native-throw-arc" then
+                        local alternate=tx.throw_mode=="overhand" and "underhand" or "overhand"
+                        if schema(cache,lookup,index,tx.def,s.abilities[tx.id],alternate,ws,tx.strategy) then
+                            tx.throw_mode=alternate;tx._aim_mode_retry11=true
+                            tx._aim_probe=1;tx._aoe116_anchors=nil
+                            bump("tox-native-alternate-arc11")
+                            return false
+                        end
+                    end
                     finish(tx,{why=why or "penance-aim-unavailable",restore=false},now)
                 end
                 return false
@@ -4383,6 +5192,16 @@ function M.install(mod, h)
                     mod:info("SMARTFG68_DETAIL id=%s reason=penance-snap-veto view=%s release=%s",
                         tostring(tx.id),not v and "missing" or v.tx~=tx and "foreign" or "restoring",
                         tostring(tx._sa68_view_release_reason or "UNKNOWN"))
+                    if tx.id=="broker_tox_grenade" and tx._smart_grenade66 and not tx.penance_id
+                        and not tx.manual_wielded and not tx._sa_input_issued and not tx._aim_retry11
+                        and (not v or v.tx==tx) and not smartpet_camera_busy()
+                        and (tx._sa68_view_release_reason=="native-view-outside-envelope"
+                            or tx._sa68_view_release_reason=="deadline") then
+                        tx._aim_retry11=true;tx._aim_stage="search"
+                        tx._aim_yaw=nil;tx._aim_pitch=nil;tx._aoe116_anchors=nil;tx._aim_probe=1
+                        bump("grenade-native-view-reacquire47")
+                        return false
+                    end
                     finish(tx,{why="penance-snap-veto",restore=false},now)
                     return false
                 end
@@ -4394,8 +5213,8 @@ function M.install(mod, h)
                 end
                 if now - (v.snapped_t or now) < .025 then return false end
                 local _,_,r=h.camera(ctx)
-                if not r or not PV.within(Quaternion.yaw(r),Quaternion.pitch(r),
-                    v.yaw,v.pitch,.07) then
+                if not r or not (tx.def.throwable and PV.aligned(Quaternion.yaw(r),Quaternion.pitch(r),
+                    v.yaw,v.pitch,.07) or not tx.def.throwable and PV.within(Quaternion.yaw(r),Quaternion.pitch(r),v.yaw,v.pitch,.07)) then
                     if now - v.snapped_t > .24 then
                         finish(tx,{why="penance-native-view-not-confirmed",restore=false},now)
                     end
@@ -4405,6 +5224,15 @@ function M.install(mod, h)
             end
         end
         if tx._aim_stage == "ready" then
+            if tx.phase=="press" and tx._aim_owner11 then
+                local weapon=ext(ctx.unit,"weapon_system")
+                local equipped=weapon and weapon._weapons and weapon._weapons[ws.slot]
+                if ws.slot~=tx._aim_slot11 or not equipped or equipped~=tx._aim_owner11.equipment
+                    or ws.template~=tx._aim_owner11.template then
+                    finish(tx,{why="native-aim-equipment-retired11",restore=false},now)
+                    return false
+                end
+            end
             local view=mod._sa_view
             local look_takeover=view and view.tx==tx and view.stage=="snapped"
                 and mod._sa_look_seq~=view.snap_seq
@@ -4452,6 +5280,12 @@ function M.install(mod, h)
             end
         end
         local missile_stage=tx.def.kind=="item_missile" and parse_helpers18.missile_stage18(tx,ctx,ws,fixed_now)
+        local missile_receipt=tx.def.kind=="item_missile" and tx._sa_missile_charge18
+        if missile_stage=="shot" and missile_receipt and a and a.pool==missile_receipt.release_pool
+            and type(a.pool)=="string" and finite(a.charges) and finite(missile_receipt.release_charges)
+            and a.charges==missile_receipt.release_charges-1 then
+            missile_receipt.pool_delta_observed19=true -- Not an exact payment receipt.
+        end
         local fresh_throw,throw_released18=parse_helpers18.throw_observation18(tx,ctx,ws,fixed_now)
         if tx.def.throwable then
             if own and bridge_detail24 then bridge_emit146("G_ITEM_WIELDED",tx,now) end
@@ -4499,8 +5333,11 @@ function M.install(mod, h)
             if ws.action_name==expected then
                 throw_release_legal=next_native_input(
                     overhand and "aim_released" or "short_hand_throw",
-                    overhand and "action_one_hold" or "action_one_pressed")==true
-                    and not (view and view.tx==tx and view.grenade_aligned==false)
+                    overhand and "action_one_hold" or "action_one_pressed")
+                if view and view.tx==tx and (view.target_yaw or view.continuation)
+                    and view.grenade_aligned~=true then
+                    throw_release_legal=false
+                end
             end
         end
         -- A start animation is not the fire event. Both Assail and Brain Burst
@@ -4540,7 +5377,7 @@ function M.install(mod, h)
             or tx.def.kind == "item_assail" and own and (tostring(ws.action_name):find("action_rapid", 1, true) ~= nil) and fire_ready
             or tx.def.kind == "item_brain" and own and ws.action_name == "action_use_power" and fire_ready
             or tx.def.kind == "item_chain" and own and (not s.psyker or fire_ready) and (ws.action_name == "action_spread_charged" or tx.strategy=="smite_light" and ws.action_name=="action_spread")
-            or missile_stage=="shot"
+            or missile_stage=="shot" or missile_stage=="terminal"
             or tx.def.quick and own and tostring(ws.action_name):find("throw", 1, true) ~= nil
             or syringe_used18
             -- G quick items animate on the currently wielded weapon (not an
@@ -4561,6 +5398,7 @@ function M.install(mod, h)
             valid = s.valid and (s.normal_state or tx.phase == "observe" and s.native_lunge
                 or ((tx.phase == "item-wield" or tx.phase == "observe" or tx.phase == "item-channel"
                     or tx.phase == "item-charge" or tx.phase == "item-channel-release"
+                    or tx.phase == "item-channel-terminal19"
                     or tx.phase == "assail-aim" or tx.phase == "assail-rapid-verify") and
                     (tx.def.kind == "item_shield" or tx.def.kind == "item_relic" or tx.def.kind == "drone"
                     or tx.def.kind == "item_stimm" or tx.def.kind == "item_assail"
@@ -4574,12 +5412,15 @@ function M.install(mod, h)
             structural_manual18=s.structural_manual or s.block_hold,
             schema_ok = schema(cache, lookup, index, tx.def, a, tx.throw_mode, ws,tx.strategy), ready = a and a.ready == true,
             resource_spent = resource_spent, action_observed = action_observed,
+            native_receipt19=mod._sa_settlement19.read(tx),
             owned_native_action24=ordinary_observed24==true,
             owned_native_terminal18=ordinary_terminal18==true,
             confirmed_activation18=ordinary_terminal18 or effect_applied18 or flash_release18 or syringe_used18 or deployed18
                 or tx._sa_throw_release_observed25,
             quick_flash_running18=flash_running18,
             channel_continuation_observed=continued_channel==true,
+            missile_pool_delta19=missile_receipt and missile_receipt.pool_delta_observed19==true,
+            missile_terminal19=missile_stage=="terminal",
             sequence_interrupted = tx.native_channel_end145 and not own and now+.08<tx.native_channel_end145,
             native_start_allowed = s.native_start_allowed and s.native_start_allowed[tx.id],
             native_busy = s.native_lunge or ordinary_observed24 and not ordinary_terminal18
@@ -4621,7 +5462,7 @@ function M.install(mod, h)
             opportunity = true, geometry_ok = true,
             release_safe = s.tti > 0.85 and not s.defense,
         }
-        if (tx.phase == "press" or (tx.phase == "aim" and aim_ready and throw_release_legal~=false)
+        if (tx.phase == "press" or (tx.phase == "aim" and aim_ready and throw_release_legal==true)
             or ((tx.phase == "assail-aim" or tx.phase == "assail-rapid-verify") and tx.def.kind=="item_assail")
             or (tx.phase == "item-wield" and (tx.def.kind == "item_shield" or tx.def.kind == "item_assail"
                 or tx.def.kind == "item_brain" or tx.def.kind == "item_chain" or tx.def.kind == "item_missile"))
@@ -4633,6 +5474,9 @@ function M.install(mod, h)
             end
             o.opportunity = s.valid and (not tx.target or target_present(s, tx.target) ~= nil
                 or tx.def.throwable and parse_helpers18.grenade_continuation_anchor18(tx,ws,fixed_now)~=nil)
+            if tx.def.kind=="holy" and tx.strategy=="holy_area_fire49" then
+                o.opportunity=s.valid and mod._sa_holy_area_anchor52(tx,nil,true)~=nil
+            end
             if tx.def.kind=="ranged_stance" and tx.phase=="press" then
                 if tx.def.class=="veteran" then
                     o.opportunity=P.veteran_stance_window14614(s,tx.capped_stance)~=nil
@@ -4703,14 +5547,19 @@ function M.install(mod, h)
                 end
             end
             if tx.def.kind == "item_assail" then
+                local following=tx.phase=='assail-rapid-verify'
+                local reserve=tx.assail_reserve==true
+                local followup_cap=s.psyker and following and Psyker.assail_followup_capacity(s,tx.strategy,reserve) or nil
                 local acknowledged=tx.assail_shot_confirmed145 or P.assail_native_shot24(tx,o)
                 local paid=tx.assail_shot_cost_observed or finite(o.assail_charges)
                     and finite(tx.assail_previous_charges) and o.assail_charges<tx.assail_previous_charges
                 local next_target
-                if s.psyker and tx.phase=='assail-rapid-verify' and acknowledged and paid
+                if s.psyker and following and acknowledged and paid
                     and tx.assail_followup_choice_shot~=tx.assail_shots
                     and (tx.assail_shots or 0)<(tx.assail_burst or 1) then
-                    next_target=Psyker.assail_followup(s,tx.strategy,tx.assail_reserve==true)
+                    local followup
+                    next_target,followup=Psyker.assail_followup(s,tx.strategy,reserve)
+                    tx.assail_burst=math.min(tx.assail_burst or 1,(tx.assail_shots or 0)+(followup and followup.available or 0))
                     tx.assail_followup_choice_shot=tx.assail_shots
                 end
                 if next_target and next_target.unit~=tx.target then
@@ -4737,11 +5586,11 @@ function M.install(mod, h)
                 local renewable=not last_shard_value or (live_pool and finite(live_pool.charges)
                     and (live_pool.charges>1 or P.assail_renewable_last(live_pool)))
                 o.opportunity=s.valid and renewable and P.assail_live_target(s,tx.strategy,tx.target,
-                    tx.assail_autotarget,last_shard_value,tx.phase=='assail-rapid-verify' or o.assail_zoom_ready) ~= nil
+                    tx.assail_autotarget,last_shard_value,following or o.assail_zoom_ready,followup_cap) ~= nil
             end
             local virtual
             if tx._aim_stage == "ready" and tx.phase == "press"
-                and tx._aim_yaw and tx._aim_pitch then
+                and not tx.def.throwable and tx._aim_yaw and tx._aim_pitch then
                 virtual=Quaternion.from_yaw_pitch_roll(tx._aim_yaw,tx._aim_pitch,0)
             elseif tx._claw_aim and tx.phase=="press" and mod._sa_claw_focus
                 and mod._sa_claw_focus.tx==tx then
@@ -4832,6 +5681,18 @@ function M.install(mod, h)
                 finish(tx,{why="psyker-alignment-timeout",restore=false},now)
                 return false
             end
+        end
+        if tx.def.throwable==true and tx.phase=="press" and not tx._sa_input_issued
+            and tx._smart_grenade66 and not tx.penance_id and not tx.manual_wielded
+            and not tx._aim_commit_retry11 and o.ready and o.native_start_allowed==true
+            and o.opportunity and not o.geometry_ok and not s.manual and not s.ui
+            and not s.busy and not s.defense and not smartpet_camera_busy()
+            and now<tx.deadline and (mod._sa_look_seq or 0)==(tx._aim_start_seq or -1) then
+            tx._aim_commit_retry11=true;tx._aim_stage="search"
+            tx._aim_probe=1;tx._aoe116_anchors=nil;tx._aim_yaw=nil;tx._aim_pitch=nil
+            view_release(tx,now,"native-current-view-reacquire11")
+            bump("grenade-native-commit-reacquire47")
+            return false
         end
         local input_phase25=tx.phase
         local grenade_phase25=tx.def.throwable and input_phase25

@@ -1,0 +1,198 @@
+{
+  "checkpoint": "OFFLINE-49",
+  "prior": "validation/migration_114/OFFLINE48_GRENADE_ROUTE_REVIEW.json",
+  "qualification": "Three exact no-switch direct local lifecycle implementations; broader effect outcome/host and current build runtime acceptance remain NOT_ATTEMPTED. Holy area-only current-view subset, other routes unchanged. No full parent/weapon-family certification.",
+  "routes": [
+    {
+      "archetype": "Veteran",
+      "identity": "frag",
+      "native_family": "standard",
+      "source_status": "PARTIAL_SOURCE_CORRECTED_SHARED_SLOT_TERMINAL_RETURN",
+      "runtime_confirmation": "UNVERIFIED",
+      "executable_acceptance": "NOT_ATTEMPTED",
+      "remaining": "Exact route input, effect, settlement and return acceptance remain unverified; shared corrections are not full certification."
+    },
+    {
+      "archetype": "Veteran",
+      "identity": "smoke",
+      "native_family": "standard",
+      "source_status": "PARTIAL_SOURCE_CORRECTED_SHARED_SLOT_TERMINAL_RETURN",
+      "runtime_confirmation": "UNVERIFIED",
+      "executable_acceptance": "NOT_ATTEMPTED",
+      "remaining": "Exact route input, effect, settlement and return acceptance remain unverified; shared corrections are not full certification."
+    },
+    {
+      "archetype": "Veteran",
+      "identity": "krak",
+      "native_family": "handleless",
+      "source_status": "PARTIAL_SOURCE_CORRECTED_SHARED_SLOT_TERMINAL_RETURN",
+      "runtime_confirmation": "UNVERIFIED",
+      "executable_acceptance": "NOT_ATTEMPTED",
+      "remaining": "Exact route input, effect, settlement and return acceptance remain unverified; shared corrections are not full certification."
+    },
+    {
+      "archetype": "Zealot",
+      "identity": "fire",
+      "native_family": "standard",
+      "source_status": "PARTIAL_SOURCE_CORRECTED_SHARED_SLOT_TERMINAL_RETURN",
+      "runtime_confirmation": "UNVERIFIED",
+      "executable_acceptance": "NOT_ATTEMPTED",
+      "remaining": "Exact route input, effect, settlement and return acceptance remain unverified; shared corrections are not full certification."
+    },
+    {
+      "archetype": "Zealot",
+      "identity": "shock",
+      "native_family": "handleless",
+      "source_status": "PARTIAL_SOURCE_CORRECTED_SHARED_SLOT_TERMINAL_RETURN",
+      "runtime_confirmation": "UNVERIFIED",
+      "executable_acceptance": "NOT_ATTEMPTED",
+      "remaining": "Exact route input, effect, settlement and return acceptance remain unverified; shared corrections are not full certification."
+    },
+    {
+      "archetype": "Ogryn",
+      "identity": "box",
+      "native_family": "standard",
+      "source_status": "PARTIAL_SOURCE_CORRECTED_SHARED_SLOT_TERMINAL_RETURN",
+      "runtime_confirmation": "UNVERIFIED",
+      "executable_acceptance": "NOT_ATTEMPTED",
+      "remaining": "Exact route input, effect, settlement and return acceptance remain unverified; shared corrections are not full certification."
+    },
+    {
+      "archetype": "Ogryn",
+      "identity": "box_cluster",
+      "native_family": "standard",
+      "source_status": "PARTIAL_SOURCE_CORRECTED_SHARED_SLOT_TERMINAL_RETURN",
+      "runtime_confirmation": "UNVERIFIED",
+      "executable_acceptance": "NOT_ATTEMPTED",
+      "remaining": "Exact route input, effect, settlement and return acceptance remain unverified; shared corrections are not full certification."
+    },
+    {
+      "archetype": "Ogryn",
+      "identity": "frag",
+      "native_family": "standard",
+      "source_status": "PARTIAL_SOURCE_CORRECTED_SHARED_SLOT_TERMINAL_RETURN",
+      "runtime_confirmation": "UNVERIFIED",
+      "executable_acceptance": "NOT_ATTEMPTED",
+      "remaining": "Exact route input, effect, settlement and return acceptance remain unverified; shared corrections are not full certification."
+    },
+    {
+      "archetype": "Ogryn",
+      "identity": "friend_rock",
+      "native_family": "standard",
+      "source_status": "PARTIAL_SOURCE_CORRECTED_SHARED_SLOT_TERMINAL_RETURN",
+      "runtime_confirmation": "UNVERIFIED",
+      "executable_acceptance": "NOT_ATTEMPTED",
+      "remaining": "Exact route input, effect, settlement and return acceptance remain unverified; shared corrections are not full certification."
+    },
+    {
+      "archetype": "Arbites",
+      "identity": "adamant",
+      "native_family": "standard",
+      "source_status": "PARTIAL_SOURCE_CORRECTED_SHARED_SLOT_TERMINAL_RETURN",
+      "runtime_confirmation": "UNVERIFIED",
+      "executable_acceptance": "NOT_ATTEMPTED",
+      "remaining": "Exact route input, effect, settlement and return acceptance remain unverified; shared corrections are not full certification."
+    },
+    {
+      "archetype": "Arbites",
+      "identity": "improved adamant",
+      "native_family": "standard",
+      "source_status": "PARTIAL_SOURCE_CORRECTED_SHARED_SLOT_TERMINAL_RETURN",
+      "runtime_confirmation": "UNVERIFIED",
+      "executable_acceptance": "NOT_ATTEMPTED",
+      "remaining": "Exact route input, effect, settlement and return acceptance remain unverified; shared corrections are not full certification."
+    },
+    {
+      "archetype": "Arbites",
+      "identity": "shock mine",
+      "native_family": "mine",
+      "source_status": "PARTIAL_SOURCE_CORRECTED_SHARED_SLOT_TERMINAL_RETURN",
+      "runtime_confirmation": "UNVERIFIED",
+      "executable_acceptance": "NOT_ATTEMPTED",
+      "remaining": "Exact route input, effect, settlement and return acceptance remain unverified; shared corrections are not full certification."
+    },
+    {
+      "archetype": "Hive Scum",
+      "identity": "tox",
+      "native_family": "standard",
+      "source_status": "PARTIAL_SOURCE_CORRECTED_SHARED_SLOT_TERMINAL_RETURN",
+      "runtime_confirmation": "UNVERIFIED",
+      "executable_acceptance": "NOT_ATTEMPTED",
+      "remaining": "Exact route input, effect, settlement and return acceptance remain unverified; shared corrections are not full certification."
+    },
+    {
+      "archetype": "Hive Scum",
+      "identity": "broker_flash_grenade",
+      "native_family": "quick-specific direct activation",
+      "source_status": "SOURCE_IMPLEMENTED_DIRECT_LOCAL_LIFECYCLE49",
+      "runtime_confirmation": "UNVERIFIED",
+      "executable_acceptance": "NOT_ATTEMPTED",
+      "remaining": "Exact host child/dispatch and local shot/payment/terminal source paths implemented. Remote authoritative effect, client/host reconciliation and external current installed candidate acceptance pending. No claim of actual runtime success."
+    },
+    {
+      "archetype": "Hive Scum",
+      "identity": "broker_flash_grenade_improved",
+      "native_family": "quick-specific direct activation",
+      "source_status": "SOURCE_IMPLEMENTED_DIRECT_LOCAL_LIFECYCLE49",
+      "runtime_confirmation": "UNVERIFIED",
+      "executable_acceptance": "NOT_ATTEMPTED",
+      "remaining": "Exact host child/dispatch and local shot/payment/terminal source paths implemented. Remote authoritative effect, client/host reconciliation and external current installed candidate acceptance pending. No claim of actual runtime success."
+    },
+    {
+      "archetype": "Other",
+      "identity": "arc_grenade",
+      "native_family": "standard",
+      "source_status": "PARTIAL_SOURCE_CORRECTED_SHARED_SLOT_TERMINAL_RETURN",
+      "runtime_confirmation": "UNVERIFIED",
+      "executable_acceptance": "NOT_ATTEMPTED",
+      "remaining": "Exact route input, effect, settlement and return acceptance remain unverified; shared corrections are not full certification."
+    },
+    {
+      "archetype": "Novitiate",
+      "identity": "dauntless_holy_grenade",
+      "native_family": "standard generator; continuous combat_ability pool; dynamic slot",
+      "source_status": "PARTIAL_SOURCE_CORRECTED_HOLY_AREA_ONLY_CURRENT_VIEW49",
+      "runtime_confirmation": "UNVERIFIED",
+      "executable_acceptance": "NOT_ATTEMPTED",
+      "remaining": "Native liquid and real live recipient current-view ground impact route integrated; full smart aim area-only, effect variants, complete both-slot/cancellation/return acceptance and external host outcomes remain open."
+    },
+    {
+      "identity": "knives",
+      "source_status": "SOURCE_IMPLEMENTED_DIRECT_LOCAL_LIFECYCLE49",
+      "runtime_confirmation": "UNVERIFIED",
+      "executable_acceptance": "NOT_ATTEMPTED",
+      "remaining": "Exact host child/dispatch and local shot/payment/terminal source paths implemented. Remote authoritative effect, client/host reconciliation and external current installed candidate acceptance pending. No claim of actual runtime success.",
+      "native_family": "quick-specific direct activation (native zealot_throwing_knives)"
+    },
+    {
+      "identity": "Assail",
+      "source_status": "REMAINING_ROUTE_SPECIFIC_RECONCILIATION",
+      "runtime_confirmation": "UNVERIFIED",
+      "executable_acceptance": "NOT_ATTEMPTED",
+      "remaining": "No complete route-specific implementation in this checkpoint."
+    },
+    {
+      "identity": "missile",
+      "source_status": "REMAINING_ROUTE_SPECIFIC_RECONCILIATION",
+      "runtime_confirmation": "UNVERIFIED",
+      "executable_acceptance": "NOT_ATTEMPTED",
+      "remaining": "No complete route-specific implementation in this checkpoint."
+    },
+    {
+      "identity": "Expedition pocketables",
+      "source_status": "REMAINING_ROUTE_SPECIFIC_RECONCILIATION",
+      "runtime_confirmation": "UNVERIFIED",
+      "executable_acceptance": "NOT_ATTEMPTED",
+      "remaining": "No complete route-specific implementation in this checkpoint."
+    },
+    {
+      "identity": "other direct/alternate-slot routes",
+      "source_status": "REMAINING_ROUTE_SPECIFIC_RECONCILIATION",
+      "runtime_confirmation": "UNVERIFIED",
+      "executable_acceptance": "NOT_ATTEMPTED",
+      "remaining": "No complete route-specific implementation in this checkpoint."
+    }
+  ],
+  "local_lifecycle_source_implemented": 3,
+  "fully_certified": 0
+}

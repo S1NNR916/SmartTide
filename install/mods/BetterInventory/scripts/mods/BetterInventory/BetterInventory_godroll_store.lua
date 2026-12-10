@@ -169,6 +169,11 @@ local function verdict_for_archetype(item, archetype)
 	if not success or type(verdict) ~= "table" then
 		return
 	end
+	-- New source-qualified preferences are not a destructive grading policy.
+	-- Only the exact nominal first preference is admitted to automation;
+	-- alternates, anomalies, near misses and unknown previews remain keepers.
+	if verdict.source_rule36 == true and (verdict.strict_native_shape36 ~= true
+		or verdict.status ~= "god" or verdict.matched_index ~= 1) then return nil end
 
 	return verdict
 end
@@ -686,7 +691,7 @@ function GodrollStore.material_quote_entries47(policy,candidates,offer_families_
     return entries
 end
 
-local function smart_replacement_target(candidate, policy)
+local function smart_replacement_target(candidate, policy, progression62)
 	if type(ReplacementPolicy) ~= "table" or type(ReplacementPolicy.evaluate_acquisition) ~= "function" then
 		return nil
 	end
@@ -724,6 +729,51 @@ local function smart_replacement_target(candidate, policy)
 	-- Prefer the weakest compatible Mk, but test the next Mk when the offer's
 	-- strict BestDump distribution cannot be projected onto the absolute weakest.
 	-- The Mk switch itself is free and revalidated from the authoritative inventory.
+    -- Compare the optimal coverage cost before and after the offer, not just
+    -- a disposable duplicate. Restrict moving edges to currently executable
+    -- free Mk routes; pending references remain owned by the lifecycle.
+    local all=policy.all_family_entries46 and policy.all_family_entries46[character_key]
+    all=all and all[family] or entries
+    local targets,required={},{}
+    for mk in pairs(best_per_mk) do targets[#targets+1]=mk;required[mk]=true end
+    local known,raw_by_id={},policy.gear_by_owner37 and policy.gear_by_owner37[character_key]
+    if not raw_by_id or not policy.profiles36 then return nil,nil,'OWNED_REFERENCES_UNKNOWN' end
+    for id in pairs(raw_by_id) do known[id]=true end
+    local protected,_,_,refs=GodrollStore.character_protection(policy.profiles36[character_key],character_key,known)
+    if not protected or type(refs)~='table' then return nil,nil,'OWNED_REFERENCES_UNKNOWN' end
+    local reserved=CleanupSafety28.pending_gear(character_key)
+    if not reserved then return nil,nil,'OWNED_RESERVATIONS_UNKNOWN' end
+    local function project_owned(entry,mk)
+        local id=tostring(entry.gear_id)
+        if mk==entry.weapon_template then
+            if entry.strict==true or bestdump_verdict(entry.item,candidate.archetype) then return entry end
+            return nil
+        end
+        if entry.locked or refs[id] or reserved[id]
+            or CleanupSafety28.h40_pending_reason34(policy.mod36,character_key,id)
+            or CleanupSafety28.mark_pending_reason36(policy.mod36,character_key,id) then return nil end
+        if entry.strict and #(groups[entry.weapon_template] or {})<2 then return nil end
+        local legal=false
+        for _,target in ipairs(unlocked_targets36({store_item=entry.item,weapon_template=entry.weapon_template,
+            weapon_family=family,archetype=candidate.archetype})) do if target==mk then legal=true;break end end
+        if not legal or not projected_bestdump(entry.item,candidate.archetype,mk) then return nil end
+        local projected=projected_item36(entry.item,mk)
+        return projected and {gear_id=id,item=projected,weapon_template=mk,archetype=candidate.archetype,character_id=character_key} or nil
+    end
+    local baseline,base_reason,base_cost=ReplacementPolicy.assign46(all,targets,project_owned,required)
+    if not baseline then return nil,nil,base_reason end
+    -- A cheaper owned allocation must settle before a purchase. The existing
+    -- receipt protocol handles one direct target, not a speculative cascade.
+    for mk,keeper in pairs(baseline) do
+        if keeper.gear_id~=best_per_mk[mk].gear_id or keeper.weapon_template~=mk then
+            return nil,nil,'OWNED_FAMILY_REASSIGNMENT_REQUIRED59'
+        end
+    end
+    local offer_id='OFFLINE59_OFFER:'..tostring(candidate.offer_id)
+    local offer_entry={gear_id=offer_id,item=store_item,weapon_template=candidate.weapon_template}
+    local with_offer={}
+    for _,entry in ipairs(all) do with_offer[#with_offer+1]=entry end
+    with_offer[#with_offer+1]=offer_entry
     local best_entry,best_eval
     local function sum(a,b)
         local v={};for k,n in pairs(a) do v[k]=n end
@@ -739,7 +789,30 @@ local function smart_replacement_target(candidate, policy)
             and not reserved_target36(policy,character_key,family,entry.weapon_template)
             and projected_bestdump(store_item, candidate.archetype, entry.weapon_template) then
 			local projected=projected_item36(store_item,entry.weapon_template)
-            local evaluation = projected and candidate.price~=nil and ReplacementPolicy.evaluate_acquisition(entry.item,projected,candidate.price,candidate.currency,{archetype=candidate.archetype,character_id=character_key,template=entry.weapon_template})
+            local evaluation = projected and candidate.price~=nil and ReplacementPolicy.evaluate_acquisition(entry.item,projected,candidate.price,candidate.currency,{archetype=candidate.archetype,character_id=character_key,template=entry.weapon_template,progression62=progression62==true})
+            if evaluation and evaluation.ok then
+                local assigned,reason,after_cost=ReplacementPolicy.assign46(with_offer,targets,function(donor,mk)
+                    if donor==offer_entry then
+                        if mk~=entry.weapon_template then return nil end
+                        local price=candidate.price
+                        if evaluation.marks_price62 then price=nil end
+                        return {gear_id=offer_id,item=projected,weapon_template=mk,archetype=candidate.archetype,
+                            character_id=character_key,purchase_price59=price,purchase_currency59=candidate.currency}
+                    end
+                    return project_owned(donor,mk)
+                end,required)
+                if not assigned then return nil,nil,reason end
+                local direct=assigned[entry.weapon_template]==offer_entry
+                for mk,keeper in pairs(baseline) do
+                    if mk~=entry.weapon_template and assigned[mk]~=keeper then direct=false end
+                end
+                if not direct or ReplacementPolicy.compare_costs43(after_cost,base_cost,false)~=-1 then
+                    evaluation.ok=false
+                else
+                    evaluation.family_before_cost59=base_cost
+                    evaluation.family_after_cost59=after_cost
+                end
+            end
             if evaluation and evaluation.ok then
                 -- Compare net collection cost: oldB+newA vs oldA+newB.
                 if not best_eval or ReplacementPolicy.compare_costs43(
@@ -753,7 +826,7 @@ local function smart_replacement_target(candidate, policy)
 	return best_entry,best_eval
 end
 
-local function candidate_improves_owned(candidate, policy)
+local function candidate_improves_owned(candidate, policy, progression62)
 	if not candidate or candidate.kind ~= "godroll" then
 		return true
 	end
@@ -785,14 +858,15 @@ local function candidate_improves_owned(candidate, policy)
         return true
     end
 
-    -- The shop already owns native availability; replacement evaluation owns
-    -- actual mastery/power economics. No independent character-level threshold.
+    if type(candidate.item_level)~='number' or (candidate.item_level<300 and progression62~=true) then
+        candidate.acquisition_block_reason='REPLACEMENT_POWER_BELOW_300';return false
+    end
+    -- Missing coverage above was exempt; additional acquisition is not.
     -- A projected strict destination can also be a useful upgrade of covered Mk.
 
 	-- Exact Mk already exists. Buy a stronger strict #1 spare for a compatible
-	-- Mk using the pattern Mastery-dependent threshold. No Plasteel/Diamantine quote,
-	-- wallet balance, rarity upgrade or T4 restoration is a purchase precondition.
-	local target, evaluation, quote_reason = smart_replacement_target(candidate, policy)
+	-- Mk using verified Power/rarity economics and the 300 Power floor.
+	local target, evaluation, quote_reason = smart_replacement_target(candidate, policy, progression62)
     if quote_reason then candidate.acquisition_block_reason=quote_reason;return false end
 	if target and evaluation then
 		candidate.acquisition_reason = "smart_replacement"
@@ -1280,14 +1354,8 @@ local function cleanup_candidates(mod, gear, profiles, extra_owned_families)
 				local strict_keeper_covers_trash = family and family.best_strict
 					and family.best_strict.gear_id ~= entry.gear_id
 					and family.best_strict.weapon_template == entry.weapon_template
-				local safe_same_mk = strict_keeper_covers_trash or (
-					keeper and keeper.gear_id~=entry.gear_id
-					and keeper.weapon_template==entry.weapon_template
-					and type(keeper.item_level)=='number' and type(entry.item_level)=='number'
-					and keeper.item_level>=entry.item_level
-					and type(keeper.rarity)=='number' and type(entry.rarity)=='number'
-					and keeper.rarity>=entry.rarity
-					and cleanup_preserves_t4_28(keeper.item,entry.item))
+                    and type(family.best_strict.item_level)=='number' and family.best_strict.item_level>=300
+				local safe_same_mk = strict_keeper_covers_trash -- OFFLINE59: no ordinary fallback retirement
 
 				-- Fail closed. Only an explicitly readable non-GodRoll may enter the
 				-- lifecycle queue. Favorites/equipped/saved-loadout items remain hard

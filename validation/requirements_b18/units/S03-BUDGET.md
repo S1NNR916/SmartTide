@@ -73,3 +73,43 @@ Read `S03-BUDGET.json` for every exact file/function/native reference, original 
 - BATCH_PENANCES_01_IMPLEMENTATION_UNITS.json
 
 Use the latest source; line ranges are from 0412-02. Preserve actual current code that already satisfies these obligations. Do not execute validation.
+
+## Additive gameplay follow-up - B18-OFFLINE10-GAMEPLAY-FEEDBACK-20261206
+
+- RUNTIME PENDING_RECONCILIATION: One shared 3 ms budget across seven requirements; observed local planner 3 ms maxima not proof; optional work deferral, mandatory safety retained.
+
+Full evidence, exact scope and implementation disposition: `validation/requirements_b18/incidents/B18-OFFLINE10-GAMEPLAY-FEEDBACK-20261206/INCIDENT_RECORD.json`. All prior contracts remain binding.
+
+## OFFLINE-12 additive gameplay H
+
+Automation-only native selected ordinary weapon-slot affinity: require the currently registered matching slot for native ordinary auto-wield; use selected tweak override and concrete action behavior, not ability name. No ordinary switch plan. Preserve native dedicated item transitions, no-switch actions, qualified temporary lunge return, and exact active Precision Stance stop. Unknown classifications do not authorize automatic initiation. Apply to default, capped/proactive, survival and Penance candidates, delegated starts, pending timing and exact fresh pre-input commit. Retire on changed registered owner/equipment/context; never constrain physical F/G or retroactively cancel valid admitted successors. Use bounded selected configuration cache and current native legality, no extra scanner/writer.
+
+Source: Shared SmartCombatAbilityCompatibility metadata and automation_slot12 policy; exact selected native configuration, template and registered read/write owner, current wielded weapon, context/start stamp. Candidate and merged-begin gate; fresh initial commit gate before Penance baseline. Desperado deferral requires compatible current ranged slot. Delegated Precision Stance start uses shared gate; active stop branch is separate. Dedicated grenade, pocketable syringe, Blitz, Relic, shield item, Drone and Claw equipment paths remain distinct; no-switch actions and native temporary unarmed lunge return preserved. Unknown unqualified transition fails closed. Native can_start and physical inputs unchanged.
+
+Remaining: Reconcile any remaining unclassified supported concrete action variants against selected native source rather than assume exemption; A03-FG must extend existing fixture inputs and run 30 additive cases externally when authorized. Runtime/manual/return coverage and stale candidate timing remain unmeasured.
+
+See `validation/requirements_b18/incidents/B18-OFFLINE10-GAMEPLAY-FEEDBACK-20261206/INCIDENT_RECORD.json`. Acceptance NOT_ATTEMPTED.
+
+
+## Additive gameplay requirement I - OFFLINE-18
+
+Prefer useful native-legal offensive openings and continuation, without generic RMB preparation solely for proximity or graph availability; compare complete equivalent route timelines including native guard entry/hold/release, push, special activation, windup, sticky timing and recovery. No global block ban, fixed light/heavy rule, new writer, scheduler or TTK engine. Preserve physical manual input, mandatory defense, native guard-associated offensive routes, actual current safety, current committed actions and exact receipts; retire only stale owned automatic guard. Forecast is not observed TTK. Use existing 3 ms shared optional budget.
+
+Disposition PARTIAL_SOURCE; canonical unit state unchanged. See `validation/requirements_b18/incidents/B18-OFFLINE18-MELEE-OFFENSIVE-FIRST-20261207/INCIDENT_RECORD.json` and `validation/requirements_b18/incidents/B18-OFFLINE18-MELEE-OFFENSIVE-FIRST-20261207/OFFENSIVE_FIRST_ACCEPTANCE_CASES.json`. All 36 supplemental cases NOT_ATTEMPTED.
+
+
+## Additive gameplay requirement J - OFFLINE-19
+
+Protect native manual and automatic reload commitments and their qualified start/continuation boundaries. Automatic injections (including personal/deployed Stimm preparation), incompatible abilities, firing, switches, maintenance, interactions and other optional input must defer. No automatic Desperado during reload or protected R intent; useful pre-reload only if non-delaying, then fresh post-terminal reevaluation. Preserve physical manual input and native reload continuation; genuine mandatory native defense with current proof may interrupt, including dodge. No generic emergency injection bypass. Do not equate non-none reload_state or ammo transfer with active or completed reload. Keep exact owned committed settlement and current owner/world/equipment/action/time; retire stale evidence. No new writer, scheduler, reload controller, native mutation or acceptance claim.
+
+Disposition PARTIAL_SOURCE; canonical state unchanged. J supersedes conflicting automatic Desperado-during-reload expectation in G, not the historical identity or other obligations. See `validation/requirements_b18/incidents/B18-OFFLINE19-RELOAD-PROTECTION-20261207/INCIDENT_RECORD.json` and `validation/requirements_b18/incidents/B18-OFFLINE19-RELOAD-PROTECTION-20261207/RELOAD_PROTECTION_ACCEPTANCE_CASES.json`. All 44 cases NOT_ATTEMPTED.
+
+
+## OFFLINE-20 current-source reconciliation
+
+See `validation/requirements_b18/S03_BUDGET_OFFLINE20_CLOSURE_MATRIX.md`. DEV_21 remains IN_PROGRESS with exact A items. Existing checklist and denominators unchanged.
+
+
+## OFFLINE-21 current-source reconciliation
+
+See `validation/requirements_b18/S03_BUDGET_OFFLINE21_CLOSURE_MATRIX.md`. DEV_21 source contract reconciled, existing checklist unchanged, formal acceptance NOT_ATTEMPTED.

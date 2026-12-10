@@ -565,8 +565,8 @@ parts[9] = function(shared)
 
     function reload_action_active(ws)
         if not ws or not ws.ranged then return false end
-        local action_name = tostring(ws.action_name or "")
-        return action_name:find("reload", 1, true) ~= nil
+        local kind=reload_action_kind(ws)
+        return kind=="reload_state" or kind=="reload_shotgun"
     end
 
     function reload_action_kind(ws)
@@ -783,6 +783,7 @@ parts[9] = function(shared)
             mod._v44_reload_intent_until = math.max(tonumber(mod._v44_reload_intent_until) or 0, t + CFG.RELOAD_GUARD_INTENT_WINDOW)
         end
 
+        local reload19=mod.smart_api and mod.smart_api:reload_protection19(nil,cache,lookup,index)
         local reload_guard_now = ensure_reload_guard_active(t)
         if reload_guard_now and reload_guard_blocks_sprint(t) then
             -- Fixed-frame fallback for full-mag/unknown reload transactions. Confirmed
@@ -812,7 +813,7 @@ parts[9] = function(shared)
             end
         end
 
-        if mod._v44_reload_sprint_resume_pending then
+        if mod._v44_reload_sprint_resume_pending and not reload19 then
             -- After the reload latch is released, if SHIFT is still physically held,
             -- restore native continuous sprint state and recreate one rising edge.
             if t > (mod._v44_reload_sprint_resume_until or 0) or not raw_sprint_is_held(t) then
@@ -833,12 +834,13 @@ parts[9] = function(shared)
             if cache_get(cache, lookup, "weapon_reload_pressed", index) == true then
                 mod._v44_doctrine_reload_pending = false
                 bump("doctrine_reload_native")
-            else
+            elseif not reload19 then
                 local unit = local_unit()
                 local can_reload = unit and doctrine_reload_can_emit(t, unit) or false
                 if can_reload and cache_set(cache, lookup, "weapon_reload_pressed", index, true) then
                     mod._v44_doctrine_reload_pending = false
                     mod._v44_reload_intent_until = math.max(tonumber(mod._v44_reload_intent_until) or 0, t + CFG.RELOAD_GUARD_INTENT_WINDOW)
+                    if mod.smart_api then mod.smart_api:reload_protection19(unit,cache,lookup,index,true,"doctrine-native-reload20") end
                     bump("doctrine_reload_emitted")
                 end
             end
@@ -846,6 +848,23 @@ parts[9] = function(shared)
 
         local tx = mod._v44_tx
         if not tx then return false end
+        local protected20,why20=true,"reload-owner-unavailable20"
+        if mod.smart_api then protected20,why20=mod.smart_api:reload_protection19(nil,cache,lookup,index) end
+        if protected20 then
+            -- No new equip, injection, crate placement, suppression or
+            -- competing weapon return. Existing committed observer lives on.
+            if not tx.use_pulsed then
+                mod._v44_tx=nil
+                mod._v44_next_attempt_t=math.max(mod._v44_next_attempt_t or 0,t+.10)
+                bump("reload_deferred19")
+            elseif why20=="reload_state" or why20=="reload_shotgun" then
+                tx.reload_retired20=true
+            end
+            return false
+        end
+        -- An old use edge may still have a native acknowledgement pending.
+        -- It must never resume suppressing inputs, holding, or restoring.
+        if tx.reload_retired20 then return false end
 
         -- Player intent wins before the placement/injection edge. Never swallow an emergency
         -- action just because an automatic consumable was in its wield stage.
@@ -973,8 +992,8 @@ parts[9] = function(shared)
                 if wielded == tx.return_slot then
                     mod._v44_tx = nil
                     mod._v44_next_attempt_t = t + CFG.CONSUMABLE_RETRY
-                elseif t - (tx.stage_t or t) > CFG.CONSUMABLE_RETURN_TIMEOUT then
-                    mod:info("SmartSupport return timed out after confirmed %s/%s", tostring(tx.kind), tostring(tx.item_kind))
+                elseif tx.reload_retired20 or t - (tx.stage_t or t) > CFG.CONSUMABLE_RETURN_TIMEOUT then
+                    mod:info("SmartSupport return retired after confirmed %s/%s", tostring(tx.kind), tostring(tx.item_kind))
                     mod._v44_tx = nil
                     mod._v44_next_attempt_t = t + CFG.CONSUMABLE_RETRY
                 end

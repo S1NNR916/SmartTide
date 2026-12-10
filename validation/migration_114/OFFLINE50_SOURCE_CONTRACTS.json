@@ -1,0 +1,37 @@
+[
+  {
+    "id": "OFFLINE50-1",
+    "status": "TARGETED_SOURCE_IMPLEMENTED_AWAITING_EXTERNAL_ACCEPTANCE",
+    "production_path": "install/mods/SmartAbilities/scripts/mods/SmartAbilities/SmartAbilitiesNativeSettlement19.lua",
+    "source_change": "Exact conventional native thrown charge payment; require Holy three-value resource callback; exact scoped host projectile child versus client dispatch; separate Holy fog identity, actual recipient buff instances and terminal, no outcome assumption.",
+    "executable_acceptance": "NOT_ATTEMPTED"
+  },
+  {
+    "id": "OFFLINE50-2",
+    "status": "TARGETED_SOURCE_IMPLEMENTED_AWAITING_EXTERNAL_ACCEPTANCE",
+    "production_path": "install/mods/SmartAiming/scripts/mods/SmartAiming/SmartAimingDestructibles.lua",
+    "source_change": "Replace multiple-recipient count veto with summed conservative per-recipient fractional health budget, retaining all prior individual and persistent fire safeguards.",
+    "executable_acceptance": "NOT_ATTEMPTED"
+  },
+  {
+    "id": "OFFLINE50-3",
+    "status": "TARGETED_SOURCE_IMPLEMENTED_AWAITING_EXTERNAL_ACCEPTANCE",
+    "production_path": "install/mods/SmartCombatCore/scripts/mods/SmartCombatCore/SmartCombatInputAndLifecycle_02.lua",
+    "source_change": "Exact owned Gauntlet native action, contact callbacks, schedule/reschedule, actual effect dispatch, clip debit, terminal and stale retirement observation; no new input writer or damage assertion.",
+    "executable_acceptance": "NOT_ATTEMPTED"
+  },
+  {
+    "id": "OFFLINE50-4",
+    "status": "TARGETED_SOURCE_IMPLEMENTED_AWAITING_EXTERNAL_ACCEPTANCE",
+    "production_path": "install/mods/SmartCombatCore/scripts/mods/SmartCombatCore/SmartCombatInputAndLifecycle_03.lua",
+    "source_change": "Retire Gauntlet observer through existing lifecycle resets.",
+    "executable_acceptance": "NOT_ATTEMPTED"
+  },
+  {
+    "id": "OFFLINE50-5",
+    "status": "TARGETED_SOURCE_IMPLEMENTED_AWAITING_EXTERNAL_ACCEPTANCE",
+    "production_path": "install/mods/SmartDefense/scripts/mods/SmartDefense/SmartDefenseCombatDecisions.lua",
+    "source_change": "Bounded mission summary of qualified Gauntlet receipts, independent of predicted damage.",
+    "executable_acceptance": "NOT_ATTEMPTED"
+  }
+]

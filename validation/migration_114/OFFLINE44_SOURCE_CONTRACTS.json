@@ -1,0 +1,74 @@
+[
+  {
+    "id": "OFFLINE44-NATIVE-RENEWAL",
+    "status": "IMPLEMENTED_AWAITING_EXTERNAL_VALIDATION",
+    "scope": "Native continuous resource enabled/pause/should-update/drain and separated current/prospective rate",
+    "native": "PlayerUnitAbilityExtension._update_ability_resources; should_update_ability_regen; is_ability_resource_regen_paused; get_ability_resource_cost_per_second",
+    "production": "SmartAbilitiesActionCoordinator.ability_regen18 / abilities",
+    "remaining": "Live native regen enable/pause/should-update/drain gating, distinct prospective slope, final selected-slot enable/shared active admission and qualified paid normal return rearm added. All-class G, toggle/drain variant terminal and all six shared Faith routes remain incomplete.",
+    "executable_acceptance": "NOT_ATTEMPTED"
+  },
+  {
+    "id": "OFFLINE44-FINAL-ADMISSION",
+    "status": "IMPLEMENTED_AWAITING_EXTERNAL_VALIDATION",
+    "scope": "Selected slot actual enabled, shared active and live balance recheck",
+    "native": "PlayerUnitAbilityExtension.can_use_ability; ability_enabled; is_ability_active; remaining_ability_resource",
+    "production": "SmartAbilitiesInputRuntime final admission",
+    "remaining": "Live native regen enable/pause/should-update/drain gating, distinct prospective slope, final selected-slot enable/shared active admission and qualified paid normal return rearm added. All-class G, toggle/drain variant terminal and all six shared Faith routes remain incomplete.",
+    "executable_acceptance": "NOT_ATTEMPTED"
+  },
+  {
+    "id": "OFFLINE44-PAID-RETURN-REARM",
+    "status": "IMPLEMENTED_AWAITING_EXTERNAL_VALIDATION",
+    "scope": "Qualified exact paid normal return re-arms existing retry state without artificial successful gap",
+    "native": "ActionHandler native action/return; existing qualified payment and lifecycle settlement",
+    "production": "SmartAbilitiesNativeSettlement19.paid_return44 / api.poll; ActionCoordinator; Retry.rearm_native44",
+    "remaining": "Live native regen enable/pause/should-update/drain gating, distinct prospective slope, final selected-slot enable/shared active admission and qualified paid normal return rearm added. All-class G, toggle/drain variant terminal and all six shared Faith routes remain incomplete.",
+    "executable_acceptance": "NOT_ATTEMPTED"
+  },
+  {
+    "id": "OFFLINE44-HOLY-RECIPIENT-PROC",
+    "status": "IMPLEMENTED_AWAITING_EXTERNAL_VALIDATION",
+    "scope": "Exact local cast recipient buff; subsequent native owned Holy stack/refresh observation, no damage/stat inference",
+    "native": "ActionDauntlessPrayer.start; dauntless_prayer_holy.proc_func; BuffExtensionBase._add_buff / _check_max_stacks_cap",
+    "production": "SmartAbilitiesNativeSettlement19.remember_prayer_holy44 / install_prayer_holy44 / prayer_holy_before44 / prayer_holy_after44",
+    "remaining": "Exact owned Holy recipient buff instance and subsequent host native proc stack/refresh readback added. Actual protected-hit, revive and Empowering damage outcomes, variant lifecycle/refresh across both slots and remote effect authority remain incomplete.",
+    "executable_acceptance": "NOT_ATTEMPTED"
+  },
+  {
+    "id": "OFFLINE44-HOLY-FIRE-ANCHOR",
+    "status": "IMPLEMENTED_AWAITING_EXTERNAL_VALIDATION",
+    "scope": "Existing qualified fire anchor no longer rejected only because group staggered; no area-only route",
+    "native": "LiquidAreaSystem.find_liquid_areas_in_position; renegade_grenadier_fire_grenade; native Holy Grenade liquid event",
+    "production": "SmartAbilitiesPolicy.candidate; existing qualifying_holy_fire33 / grenade_impact",
+    "remaining": "Existing qualifying fire at a hostile anchor is eligible even when group staggered; exact native liquid observer retained. Area-only no-enemy targeting, actual host projectile/effect variants, failed/cancelled lifecycle and all-slot return still require implementation/evidence.",
+    "executable_acceptance": "NOT_ATTEMPTED"
+  },
+  {
+    "id": "OFFLINE44-RENEWABLE-G-RESOURCE",
+    "status": "IMPLEMENTED_AWAITING_EXTERNAL_VALIDATION",
+    "scope": "Actual default charge contract and continuous G advisory through existing supported utility policy",
+    "native": "PlayerUnitAbilityExtension native charge/resource cost and selected pool",
+    "production": "SmartAbilitiesResource.renewable_throw_payment / assess; existing candidate/economy",
+    "remaining": "Live native regen enable/pause/should-update/drain gating, distinct prospective slope, final selected-slot enable/shared active admission and qualified paid normal return rearm added. All-class G, toggle/drain variant terminal and all six shared Faith routes remain incomplete.",
+    "executable_acceptance": "NOT_ATTEMPTED"
+  },
+  {
+    "id": "OFFLINE44-PRAYER-PARENT",
+    "status": "PARTIAL_SOURCE",
+    "remaining": "Exact owned Holy recipient buff instance and subsequent host native proc stack/refresh readback added. Actual protected-hit, revive and Empowering damage outcomes, variant lifecycle/refresh across both slots and remote effect authority remain incomplete.",
+    "executable_acceptance": "NOT_ATTEMPTED"
+  },
+  {
+    "id": "OFFLINE44-HOLY-PARENT",
+    "status": "PARTIAL_SOURCE",
+    "remaining": "Existing qualifying fire at a hostile anchor is eligible even when group staggered; exact native liquid observer retained. Area-only no-enemy targeting, actual host projectile/effect variants, failed/cancelled lifecycle and all-slot return still require implementation/evidence.",
+    "executable_acceptance": "NOT_ATTEMPTED"
+  },
+  {
+    "id": "OFFLINE44-SHARED-FAITH-PARENT",
+    "status": "PARTIAL_SOURCE",
+    "remaining": "Live native regen enable/pause/should-update/drain gating, distinct prospective slope, final selected-slot enable/shared active admission and qualified paid normal return rearm added. All-class G, toggle/drain variant terminal and all six shared Faith routes remain incomplete.",
+    "executable_acceptance": "NOT_ATTEMPTED"
+  }
+]

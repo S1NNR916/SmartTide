@@ -9,6 +9,15 @@ local games_lantern_import
 local games_lantern_selection
 local active_brunt_view
 local games_lantern_catalog_generation
+
+local function detach_catalog_request(request)
+	if not request or games_lantern_catalog_generation ~= request then
+		return false
+	end
+	games_lantern_catalog_generation = nil
+	request.jobs, request.catalogs, request.complete, request.backend, request.admit = nil, nil, nil, nil, nil
+	return true
+end
 local runtime_context
 local start_games_lantern_queue
 local games_lantern_resolution_context
@@ -976,73 +985,90 @@ function AutoCrafter.configure(dependencies)
 		}
 	end
 
+	local function catalog_memory_admitted()
+		return ok_memory and type(memory) == "table" and type(memory.admit) == "function" and memory.admit(mod)
+	end
+
 	local function games_lantern_fetch_catalogs(identity, complete, generation)
-		-- Import-controller serials restart after recreation; host identity must not.
-		local request = { generation = generation }
+		-- Import-controller serials can restart. Only the exact live request owns its data.
+		detach_catalog_request(games_lantern_catalog_generation)
+		local request = {
+			generation = generation,
+			jobs = identity and identity.jobs or {},
+			catalogs = {},
+			complete = complete,
+			backend = backend,
+			admit = catalog_memory_admitted,
+			index = 1,
+		}
 		games_lantern_catalog_generation = request
-		local catalogs = {}
-		local index = 1
-		local settled = false
+
+		local function active()
+			return games_lantern_catalog_generation == request
+		end
+
+		local function can_read()
+			return active() and request.admit() and active()
+		end
 
 		local function finish(result, error_value)
-			if settled or games_lantern_catalog_generation ~= request then
-				return false
-			end
-
-			settled = true
-
-			return complete(result, error_value)
+			if not active() then return end
+			local on_complete = request.complete
+			detach_catalog_request(request)
+			on_complete(result, error_value)
 		end
 
 		local function read_next()
-			if games_lantern_catalog_generation ~= request then
-				return false
+			if not active() then return end
+			if not can_read() then
+				finish(nil, "optional_read_deferred57")
+				return
 			end
-
-			local job = identity and identity.jobs and identity.jobs[index]
+			local index = request.index
+			local job = request.jobs[index]
 			if not job then
-				return finish(catalogs, nil)
+				finish(request.catalogs)
+				return
 			end
-
-			local call_ok, promise = pcall(backend.discover_weapon_catalog, backend, job.offer)
+			local offer = job.offer
+			local key = job.master_id or offer and (offer.master_id or offer.parent_pattern)
+			if type(key) ~= "string" and type(key) ~= "number" then
+				finish(nil, "trait catalog key unavailable for job " .. tostring(index))
+				return
+			end
+			local provider = request.backend
+			local call_ok, promise = pcall(provider.discover_weapon_catalog, provider, offer, nil, can_read)
 			if not call_ok or not promise or type(promise.next) ~= "function" or type(promise.catch) ~= "function" then
-				return finish(nil, call_ok and "catalog discovery returned no Promise" or tostring(promise))
+				finish(nil, call_ok and "catalog discovery returned no Promise" or tostring(promise))
+				return
 			end
 
 			promise:next(function(catalog)
-				if games_lantern_catalog_generation ~= request then
-					return catalog
-				end
-
+				if not active() or request.index ~= index then return end
 				if type(catalog) ~= "table" or catalog.available ~= true then
-					finish(nil, "trait catalog unavailable for " .. tostring(job.master_id or index))
-
-					return catalog
+					finish(nil, "trait catalog unavailable for " .. tostring(key))
+					return
 				end
-
-				local key = job.master_id or job.offer and (job.offer.master_id or job.offer.parent_pattern)
-				catalogs[key] = catalog
-				index = index + 1
+				request.catalogs[key] = catalog
+				request.index = index + 1
 				read_next()
-
-				return catalog
 			end):catch(function(error_value)
-				finish(nil, tostring(error_value or "catalog discovery failed"))
-
-				return nil
+				if active() and request.index == index then
+					finish(nil, tostring(error_value or "catalog discovery failed"))
+				end
 			end)
-
-			return true
 		end
 
-		return read_next()
+		read_next()
+		-- Completion may run synchronously. Its reason belongs to the import controller.
+		return true
 	end
 
 	local function games_lantern_cancel_catalogs(generation)
-		if games_lantern_catalog_generation and games_lantern_catalog_generation.generation == generation then
-			games_lantern_catalog_generation = nil
+		local request = games_lantern_catalog_generation
+		if request and request.generation == generation then
+			detach_catalog_request(request)
 		end
-
 		return true
 	end
 
@@ -1358,9 +1384,7 @@ function AutoCrafter.configure(dependencies)
 	local controller_error
 	controller, controller_error = Controller.new({
 		account_operation = dependencies.account_operation,
-		admit_optional_read = function()
-			return ok_memory and type(memory) == "table" and type(memory.admit) == "function" and memory.admit(mod)
-		end,
+		admit_optional_read = catalog_memory_admitted,
 		backend = backend,
 		modules = controller_modules,
 		planner = Planner,
@@ -1664,7 +1688,7 @@ end
 
 function AutoCrafter.shutdown()
 	active_brunt_view = nil
-	games_lantern_catalog_generation = nil
+	detach_catalog_request(games_lantern_catalog_generation)
 	publish_hud_lines({})
 	presentation_dirty = true
 	presentation_elapsed = 0

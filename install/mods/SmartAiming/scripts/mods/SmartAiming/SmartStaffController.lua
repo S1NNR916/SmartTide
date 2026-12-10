@@ -101,7 +101,7 @@ function M.new(shared, cache_value)
         group_scans=0,adaptive_starts=0,
         stable_charge_frames=0,manual_charge_yields=0,
         last_good=nil,last_good_at=0,next_fallback=0,
-        primary_inputs=0,primary_ack=0,primary_veto=0,primary_no_ack=0,
+        primary_inputs=0,primary_ack=0,primary_emitted=0,primary_local_release=0,primary_veto=0,primary_no_ack=0,
         primary_pending=nil,primary_streak=0,secondary_streak=0,
         primary_next_at=0,cool_exit_until=0,mode_primary=0,mode_secondary=0,
         active_build=nil,marker_bad_since=nil,charge_target=nil,
@@ -139,11 +139,14 @@ function M.new(shared, cache_value)
         self.handler25=nil;self.native_handler25=nil
         self.soul_unit_cache=setmetatable({},{__mode='k'})
         self.spread_recent=setmetatable({},{__mode='k'})
-        self.spread_last_ack=self.primary_ack
+        self.spread_last_ack=self.primary_emitted
         self.hybrid_target=nil;self.hybrid_ack_unit=nil
         self.hybrid_ack_at=nil;self.hybrid_ack_generation=nil
     end
     local function reset(keep_cooldown)
+        mod._fire_cycle.retire_specialized(mod,self.native_primary_request)
+        mod._fire_cycle.retire_specialized(mod,self.native_secondary_request)
+        self.native_primary_request=nil;self.native_secondary_request=nil
         marker17=nil
         self.owner=false;self.manual=false;self.fired=false
         self.last_native_plan28=nil
@@ -154,6 +157,7 @@ function M.new(shared, cache_value)
         self.goal=nil;self.stream_seconds=nil;self.scan_target=nil
         self.scan_pos=nil;self.scan_heading=nil;self.scan_origin28=nil;self.confirmed=false
         self.scan_epoch18=nil;self.scan_context18=nil;self.scan_start18=nil;self.scan_action18=nil
+        self.scan_fixed20=nil;self.scan_main20=nil;self.scan_owner20=nil;self.scan_template20=nil;self.scan_fraction20=nil
         self.scan_inferno_summary=nil
         -- Preserve rotating scan positions through soft charge/shot resets.
         -- Otherwise frequent weapon actions repeatedly starve list entries
@@ -163,12 +167,7 @@ function M.new(shared, cache_value)
             self.fallback_cursor=1;self.group_cursor=1
         end
         self.primary_pending=nil;self.primary_pending_unit=nil
-        self.primary_receipt143=nil
         self.unconfirmed48=nil
-        self.primary_handler14609=nil
-        self.primary_pending_prev_start=nil
-        self.primary_pending_fixed146=nil
-        self.shot_pending_fixed25=nil;self.shot_previous_start25=nil
         self.active_build=nil;self.marker_bad_since=nil
         self.charge_native_pending_t=nil
         self.spread_candidates=nil;self.spread_candidate_at=0
@@ -359,7 +358,7 @@ function M.new(shared, cache_value)
     end
     -- Bounded and rate-limited collateral scan; only visible hostile units count.
     -- A wall never supplies an extra cluster credit for a secondary attack.
-    local function visible_group(player,target,s,origin,fwd,footprint,group_radius,group_limit,group_reach,wa)
+    local function visible_group(player,target,s,origin,fwd,footprint,group_radius,group_limit,group_reach,wa,stop19)
         if group_limit and group_limit<=1 then return 1 end
         -- A multi-target *proxy* (AoE116) is NOT a verified flame cluster.
         -- Previously we returned it before checking any live members/LOS,
@@ -372,6 +371,9 @@ function M.new(shared, cache_value)
         local start=NativeFields146.read_field146(wa,'start_t')
         local action=NativeFields146.read_field146(wa,'current_action_name')
         local epoch=mod._targeting_context_epoch18 or 0
+        local fixed20=native_time146()
+        local charge20=read(player,'action_module_charge')
+        local fraction20=charge20 and tonumber(charge20.charge_level)
         -- A lock on the same unit does not mean the same cone: camera rotation
         -- or a charging horde can change the verified collateral count in one
         -- frame. Cache only while orientation and anchor are near the snapshot.
@@ -404,9 +406,13 @@ function M.new(shared, cache_value)
         end
         if self.scan_target==target.unit and self.name==s.name
             and clock146(context) and (clock146(start) or action=='none' and start==-math.huge)
-            and self.scan_epoch18==epoch
+            and self.scan_epoch18==epoch and self.scan_owner20==player
+            and clock146(fixed20) and self.scan_fixed20==fixed20 and self.scan_main20==t
+            and self.scan_template20==NativeFields146.read_field146(wa,'template_name') and self.scan_fraction20==fraction20
+            and (action~=s.charge_action or clock146(fraction20))
             and self.scan_context18==context and self.scan_start18==start and self.scan_action18==action
             and t<self.next_scan and stable_anchor and stable_heading and stable_origin
+            and anchor_delta==0 and origin_delta==0 and yaw==0
             and self.scan_reach28==self.scan_inferno_reach
             and self.scan_cone28==self.scan_inferno_cone
             and self.scan_geometry28==footprint and self.scan_radius28==group_radius
@@ -420,13 +426,15 @@ function M.new(shared, cache_value)
         -- replacement for the required individual first-hit LOS checks.
         -- If this optional native system is unavailable keep the previous
         -- rotating scanner without ever crediting unknown enemies.
+        if stop19 and stop19() then return nil end
         local units
         if s.name=='inferno' and type(shared._nearby_staff_enemy_units146)=='function' then
             local native_reach=tonumber(self.scan_inferno_reach) or 9.5
             local radius=math.min(20,math.max(1,native_reach+2.0))
-            units=shared._nearby_staff_enemy_units146(player,radius)
+            units=shared._nearby_staff_enemy_units146(player,radius,stop19)
         end
-        if not units then units=shared._enemy_units(player,origin) end
+        if stop19 and stop19() then return nil end
+        if not units then units=shared._enemy_units(player,origin,stop19,false,true) end
         if type(units)~='table' then units={} end
         local anchor=unit_pos(target.unit)
         if not anchor then anchor=point(target) end
@@ -444,10 +452,12 @@ function M.new(shared, cache_value)
                 elite=target_tags.elite==true,disabler=target_tags.disabler==true,
                 boss=target_tags.monster==true or target_tags.boss==true,
                 urgent=target.imminent146==true or target.imminent==true}}
-            soul_summary={observed=0,unburned=0,unknown=0,elites=0}
+            soul_summary={observed=0,unburned=0,unknown=0,elites=0,open36=0,refreshable36=0}
             if target_soul.status=='CLIENT_BUFF_OBSERVED' then
                 soul_summary.observed=1
                 if target_soul.stacks==0 then soul_summary.unburned=1 end
+                local _,kind=Policy.inferno_spread_value36(target_soul)
+                if kind=='OPEN' then soul_summary.open36=1 elseif kind=='REFRESH' then soul_summary.refreshable36=1 end
             else soul_summary.unknown=1 end
         end
         local scans=0
@@ -459,6 +469,7 @@ function M.new(shared, cache_value)
             self.group_cursor=total>window and ((cursor+window-1)%total)+1 or 1
             self.group_scans=self.group_scans+1
             for j=0,window-1 do
+                if stop19 and stop19() then return nil end
                 if group_limit and group>=group_limit then break end
                 local u=units[((cursor+j-1)%total)+1]
                 if u and u~=target.unit and scans<36 and shared._health_alive(u) then
@@ -505,6 +516,10 @@ function M.new(shared, cache_value)
                                             if buff.stacks==0 then
                                                 soul_summary.unburned=soul_summary.unburned+1
                                             end
+                                            buff.weapon_cap=self.current_inferno_weapon_cap
+                                            local _,kind=Policy.inferno_spread_value36(buff)
+                                            if kind=='OPEN' then soul_summary.open36=soul_summary.open36+1
+                                            elseif kind=='REFRESH' then soul_summary.refreshable36=soul_summary.refreshable36+1 end
                                         else
                                             soul_summary.unknown=soul_summary.unknown+1
                                         end
@@ -536,8 +551,11 @@ function M.new(shared, cache_value)
                 end
             end
         end
+        if stop19 and stop19() then return nil end
         self.scan_target=target.unit;self.scan_count=group
         self.scan_epoch18=epoch;self.scan_context18=context;self.scan_start18=start;self.scan_action18=action
+        self.scan_fixed20=fixed20;self.scan_main20=t;self.scan_owner20=player
+        self.scan_template20=NativeFields146.read_field146(wa,'template_name');self.scan_fraction20=fraction20
         self.scan_inferno_summary=soul_summary
         self.spread_candidates=group_candidates
         self.spread_candidate_at=t
@@ -715,6 +733,9 @@ function M.new(shared, cache_value)
         if s.name=='inferno' then
             self.scan_inferno_spread=native_spread
             self.scan_inferno_cone=secondary_fov
+            self.scan_inferno_native36=type(native_reach)=='number' and native_reach>0
+                and type(native_spread)=='number' and native_spread>0 and native_spread<math.huge
+            pack.inferno_spread_geometry36=self.scan_inferno_native36
         end
         if s.name=='inferno' and primary_aligned and visible and d<=group_reach then
             local core=type(get_mod)=='function' and get_mod('SmartCombatCore')
@@ -734,8 +755,21 @@ function M.new(shared, cache_value)
                 -- Missing native geometry is no extra contact evidence.
                 if not footprint then limit=1 end
             end
-            pack.cluster=visible_group(player,target,s,origin,fwd,footprint,radius,limit,reach,wa)
-            if s.name=='inferno' then
+            local group
+            local core=type(get_mod)=='function' and get_mod('SmartCombatCore')
+            local api=core and core.smart_api
+            if api and api.run_family_optional then
+                local idle=NativeFields146.read_field146(wa,'current_action_name')=='none'
+                group=api:run_family_optional(idle and 'SmartStaff.IdleCollateral19' or 'SmartStaff.ActiveCollateral20',.003,function(stop)
+                    return visible_group(player,target,s,origin,fwd,footprint,radius,limit,reach,wa,stop)
+                end)
+            end
+            -- Unknown optional collateral is not a verified lone target.
+            pack.cluster=group or 1;pack.group_deferred20=group==nil
+            if not group then
+                self.scan_target=nil;self.spread_candidates=nil;self.scan_inferno_summary=nil;self.scan_owner20=nil
+            end
+            if group and s.name=='inferno' then
                 pack.inferno_group_summary=self.scan_inferno_summary
             end
         end
@@ -759,7 +793,7 @@ function M.new(shared, cache_value)
         result.primary_ok=primary.use==true
         result.primary_reason=primary.reason
         result.distance=d
-        result.cluster=pack.cluster
+        result.cluster=pack.cluster;result.group_deferred20=pack.group_deferred20==true
         result.visible=visible
         result.aligned=aligned
         result.primary_aligned=primary_aligned
@@ -832,7 +866,9 @@ function M.new(shared, cache_value)
         if not force_search and t<self.next_fallback then return d end
         self.next_fallback=t+(require_secondary and .09 or .17)
         self.fallback_scans=self.fallback_scans+1
-        local enemies=shared._enemy_units(player,origin)
+        local function alternatives20(stop,first_only)
+        if stop and stop() then return nil end
+        local enemies=shared._enemy_units(player,origin,stop,false,true)
         local shortlist={}
         -- A native enemy list can contain far more than 96 units. Scanning
         -- only entries 1..96 on every pass permanently starved later units.
@@ -863,6 +899,7 @@ function M.new(shared, cache_value)
             reach=math.min(reach,self.scan_inferno_reach or 9.5)
         end
         for i=0,limit-1 do
+            if stop and stop() then return nil end
             local enemy=enemies[((scan_start+i-1)%total)+1]
             if enemy and alive(enemy,false) then
                 local p=unit_pos(enemy)
@@ -892,17 +929,35 @@ function M.new(shared, cache_value)
                 end
             end
         end
+        if stop and stop() then return nil end
         table.sort(shortlist,function(a,b)return a.score<b.score end)
         local best,best_score,best_candidate=nil,nil,nil
         for i=1,math.min(#shortlist,10) do
+            if stop and stop() then return nil end
             local candidate={unit=shortlist[i].unit}
             local found=decision(player,unit,s,candidate,origin,fwd,false,ext,wt,wa,peril)
             if useful(found) then
+                if first_only then return found,candidate end
                 local extra=found.use and math.min(4,found.cluster or 1)*.045 or 0
                 local score=shortlist[i].score-extra
                 if not best or score<best_score then
                     best,best_score,best_candidate=found,score,candidate
                 end
+            end
+        end
+        if stop and stop() then return nil end
+        return best,best_candidate
+        end
+        local best,best_candidate
+        if force_search and self.owner and require_secondary then
+            best,best_candidate=alternatives20(nil,true)
+        else
+            local core=get_mod('SmartCombatCore')
+            local api=core and core.smart_api
+            if api and api.run_family_optional then
+                best,best_candidate=api:run_family_optional('SmartStaff.AlternateContact20',.003,function(stop)
+                    return alternatives20(stop,false)
+                end)
             end
         end
         if best then
@@ -984,36 +1039,57 @@ function M.new(shared, cache_value)
     -- Consult the same predictor as camera tracking immediately before a
     -- synthetic native press. In particular, a late target turn/obstacle must
     -- not release a charge using the earlier tactical decision.
-    local function projectile_release_ready(unit,s,d,origin,fwd,wt,secondary)
-        if type(shared._projectile_fire_alignment)~='function' then return true end
-        local action_name=secondary and s.fire_action or primary_attack_action(s)
-        local action=wt and wt.actions and wt.actions[action_name]
-        local victim=d and d.target_unit
-        if not action or not victim then return false end
-        local wa=read(unit,'weapon_action')
-        local name=wa and wa.template_name
+    local function projectile_release_ready(unit,s,d,origin,fwd,wt,secondary,wa)
+        local player,current,targeting,physics=shared._direct_local_context()
         local cycle=mod._fire_cycle
         local ext=ScriptUnit.has_extension(unit,'weapon_system')
-        local mode=cycle and (type(cycle.live_description)=='function'
-            and cycle.live_description(action,nil,ext,wa,unit,nil,action_name)
-            or cycle.describe(action))
-        local profile={template_name=name,damage_action=action,damage_action_name=action_name,
-            mode=mode,mode_key=tostring(name)..'/'..action_name,
+        local epoch=mod._targeting_context_epoch18 or 0
+        local action_name=secondary and s.fire_action or primary_attack_action(s)
+        local native,_,slot,equipped=cycle.native_weapon_owner(mod,unit,wa,ext,nil,
+            player,targeting,physics)
+        local action=wt and wt.actions and wt.actions[action_name]
+        local context=native and NativeFields146.read_field146(native,'action_context_id')
+        local started=native and NativeFields146.read_field146(native,'start_t')
+        local running=native and NativeFields146.read_field146(native,'current_action_name')
+        if current~=unit or not native or slot~='slot_secondary' or equipped.weapon_template~=wt
+            or Policy.model(native.template_name)~=s or not action or not d or not d.target_unit
+            or not clock146(context) or not (clock146(started) or running=='none' and started==-math.huge)
+            or secondary and running~=s.charge_action then
+            log('SKIP','release_profile_owner_invalid',s,nil,secondary and 'charged_release' or 'primary_release')
+            return false
+        end
+        local mode=cycle.live_description(action,nil,ext,native,unit,nil,action_name)
+        if not mode or mode.configuration_unobserved146 or mode.family=='unknown'
+            or epoch~=(mod._targeting_context_epoch18 or 0) then
+            log('SKIP','release_profile_configuration_unavailable',s,nil,action_name)
+            return false
+        end
+        -- Actual non-projectile Staff actions are owned by their existing native
+        -- marker, electrical targeting and flame-cone gates, not a ballistic bolt.
+        -- The generation is still verified before that distinction is made.
+        local profile={template_name=native.template_name,damage_action=action,damage_action_name=action_name,
+            owner_epoch18=epoch,action_context18=context,action_start18=started,
+            mode=mode,mode_key=tostring(native.template_name)..'/'..action_name,
             release_now=true}
-        -- The shared predictor uses the canonical point_box contract. Passing
-        -- only the victim made _candidate_point return nil and vetoed every
-        -- automatic warp-bolt primary as motion_unavailable.
         if not d.target_point then return false end
-        local requested={unit=victim,hit_zone=d.hit_zone,distance=d.distance,
+        local requested={unit=d.target_unit,hit_zone=d.hit_zone,distance=d.distance,
             point_box=d.target_point_box or Vector3Box(d.target_point),
             disabler=d.disabler==true,force_headshot=d.force_headshot==true}
+        if type(shared._projectile_fire_alignment)~='function' then
+            return mode.family~='projectile'
+        end
         local ok,aligned,forecast,why=pcall(shared._projectile_fire_alignment,
             requested,origin,fwd,now(),profile)
         if not ok or aligned==false then
             log('SKIP',not ok and 'projectile_prediction_error' or ('projectile_'..tostring(why or 'alignment')),
                 s,nil,secondary and 'charged_release' or 'primary_release')
         end
-        return ok and aligned~=false
+        -- A projectile must obtain positive trajectory evidence; nil is the
+        -- explicitly delegated non-projectile result, not a projectile permit.
+        return ok and (mode.family=='projectile' and (aligned==true
+            or aligned==nil and action.track_towards_target
+                and requested.projectile_prediction_reason=='native_homing_owner')
+            or mode.family~='projectile' and aligned~=false)
     end
     local function primary_cost(unit,s,ext,wt,wa,current_stats)
         if not wa or Policy.model(wa.template_name)~=s or not wt or (wt.name and wt.name~=wa.template_name) then
@@ -1144,7 +1220,28 @@ function M.new(shared, cache_value)
     -- legal tactical secondary. Never infer collateral damage from cluster size.
     -- An owned charge is compared once at its release boundary, using remaining
     -- native cost/time, not the cost of restarting a new charge.
-    local function native_plan28(unit,s,d,ext,wt,wa,peril,committed)
+    local function charge_floor30(ct,st,minimum)
+        local function finite(v) return type(v)=='number' and v==v and v>=0 and v<math.huge end
+        if not ct or not st or not finite(minimum) or not finite(ct.charge_duration)
+            or ct.charge_duration<=0 or not finite(st.charge_up_time) or st.charge_up_time<=0 then return nil end
+        local base=ct.min_charge==nil and 0 or ct.min_charge
+        local delay=ct.charge_delay==nil and 0 or ct.charge_delay
+        if not finite(base) or base>=1 or not finite(delay) then return nil end
+        return math.min(1,base+(1-base)*math.max(0,minimum-delay)/(ct.charge_duration*st.charge_up_time))
+    end
+    local function live_charge_floor30(unit,s,ext,wt,wa)
+        local ca=wt.actions[s.charge_action]
+        if not ca or wa.current_action_name~=s.charge_action then return nil end
+        local link=ca.allowed_chain_actions and ca.allowed_chain_actions[s.fire_input]
+        local scale=NativeFields146.read_field146(wa,'time_scale')
+        local chain=link and link.action_name==s.fire_action and not link.running_action_state_requirement
+            and Policy.native_chain_time30(ca,link,scale,inverted_kinds30,s.fire_input)
+        if type(chain)~='number' then return nil end
+        local minimum=math.max(ca.minimum_hold_time or 0,s.minimum_hold,chain)
+        return charge_floor30(charge_template(ext,ca),stats(unit),minimum)
+    end
+    local function native_plan28(unit,s,d,ext,wt,wa,peril,committed,stop18)
+        if stop18 and stop18() then return nil end
         if type(shared._staff_damage_forecast28)~='function' or type(Policy.plan_native28)~='function'
             or not d or d.dot_wait28==true or not d.target_unit or d.visible~=true
             or (self.owner and not committed) or self.primary_pending or self.fired then return nil end
@@ -1195,6 +1292,10 @@ function M.new(shared, cache_value)
             return scale,h
         end
         local ps,ph=scale_for(a);local fs,fh=scale_for(fa);local cs=scale_for(ca)
+        if committed then
+            cs=NativeFields146.read_field146(wa,'time_scale')
+            if not scalar(cs) or cs<=0 then return nil end
+        end
         if not ps or not fs or not cs then return nil end
         local function flight(action)
             if action.kind~='spawn_projectile' then return 0 end
@@ -1210,6 +1311,7 @@ function M.new(shared, cache_value)
         local travel=flight(a)
         local delay=a.fire_time or (ph.fire_rate and ph.fire_rate.fire_time)
         if travel==nil or not scalar(delay) or delay<0 then return nil end
+        if stop18 and stop18() then return nil end
         self.native_damage_calls28=(self.native_damage_calls28 or 0)+1
         local ok,damage,hp=pcall(shared._staff_damage_forecast28,unit,d.target_unit,wt,pn,1,d)
         if not ok or not scalar(damage) or damage<=0 or not scalar(hp) or hp<=0 then return nil end
@@ -1248,11 +1350,8 @@ function M.new(shared, cache_value)
                 -- A native chain may become legal only after a nominal partial
                 -- goal has already become full. Forecast the charge attainable
                 -- at that window, not an impossible fraction below it.
-                local min_charge=tonumber(ct.min_charge) or 0
-                local delay=tonumber(ct.charge_delay) or 0
-                if min_charge<0 or min_charge>=1 or delay<0 then return nil end
-                local floor=math.min(1,min_charge+(1-min_charge)*math.max(0,minimum-delay)
-                    /(ct.charge_duration*st.charge_up_time))
+                local floor=charge_floor30(ct,st,minimum)
+                if floor==nil then return nil end
                 floor=math.max(floor,e.minimum_fraction14 or 0,committed and committed.fraction or 0)
                 local previous_fraction
                 local effect=shared._staff_effect_forecast28
@@ -1285,6 +1384,7 @@ function M.new(shared, cache_value)
                         local elapsed=first+d.distance/flame.range*0.4
                         local cumulative=0
                         for index=1,8 do
+                            if stop18 and stop18() then return nil end
                             local interval=ramps[math.min(index,#ramps)]
                             if not scalar(interval) or interval<=0 then break end
                             elapsed=elapsed+interval
@@ -1302,7 +1402,9 @@ function M.new(shared, cache_value)
                 end
                 -- Three bounded charge candidates; evaluate the actual native
                 -- damage helper, not a fabricated damage-per-charge multiplier.
-                for _,requested in ipairs({0.35,0.65,1}) do
+                local options=floor>0 and floor<.35 and {floor,.35,1} or {.35,.65,1}
+                for _,requested in ipairs(options) do
+                    if stop18 and stop18() then return nil end
                     local fraction=math.max(requested,floor)
                     local release_delay=fa.kind=='trigger_explosion' and 0 or fa.fire_time
                     local duration,sd,upper,semantics=0
@@ -1349,9 +1451,21 @@ function M.new(shared, cache_value)
             end
         end
         self.native_forecasts28=(self.native_forecasts28 or 0)+1
+        if stop18 and stop18() then return nil end
+        e.stop18=stop18
         local plan=Policy.plan_native28(wt,d,e)
         self.last_native_plan28=plan
         return plan,hp
+    end
+    local function optional_native_plan18(unit,s,d,ext,wt,wa,peril,committed)
+        local core=get_mod('SmartCombatCore')
+        local api=core and core.smart_api
+        if api and api.run_family_optional then
+            return api:run_family_optional('SmartAiming.StaffForecast',.003,function(stop)
+                local plan,hp=native_plan28(unit,s,d,ext,wt,wa,peril,committed,stop)
+                return plan,hp,not stop()
+            end)
+        end
     end
     -- Physical LMB finishing a synthetic RMB charge is a native action, not a
     -- blanket takeover. Revalidate *now*, after the player's press, against
@@ -1433,16 +1547,28 @@ function M.new(shared, cache_value)
     local function secondary_request15(wa,ext,handler,fixed,s)
         local context=NativeFields146.read_field146(wa,'action_context_id')
         local previous=NativeFields146.read_field146(wa,'start_t')
-        if not ext or not ext._action_handler or not clock146(fixed) or not clock146(context)
+        local unit=handler and handler._player and handler._player.player_unit
+        local native,native_handler,slot,equipment=mod._fire_cycle.native_weapon_owner(mod,unit,wa,ext,handler)
+        if not native or slot~='slot_secondary' or not clock146(fixed) or not clock146(context)
             or (previous~=-math.huge and not clock146(previous))
-            or NativeFields146.read_field146(ext._inventory_component,'wielded_slot')~='slot_secondary' then return nil end
-        return {component=wa,extension=ext,native_handler=ext._action_handler,
-            handler=handler,player=handler._player.player_unit,slot='slot_secondary',weapon=wa.template_name,
+            or Policy.model(native.template_name)~=s then return nil end
+        return {component=native,extension=ext,native_handler=native_handler,
+            handler=handler,player=unit,slot=slot,weapon=native.template_name,
+            equipment=equipment,epoch=mod._targeting_context_epoch18 or 0,
             before_context=context,before_start=previous,fixed=fixed,action=s.charge_action,raw='action_two_hold'}
     end
     local function secondary_observe15(wa,ext,handler,fixed,s)
         local r=self.secondary_receipt15
-        if not r or not NativeInput25.primary_receipt_same143(r,wa,ext,handler) then return false end
+        if not r or r.epoch~=(mod._targeting_context_epoch18 or 0)
+            or not NativeInput25.primary_receipt_same143(r,wa,ext,handler) then return false end
+        local native,native_handler,slot,equipment,_,lane=mod._fire_cycle.native_weapon_owner(
+            mod,r.player,wa,ext,handler)
+        local action_name=wa.current_action_name
+        local running=lane and lane.running_action
+        if not native or native~=r.component or native_handler~=r.native_handler
+            or slot~=r.slot or equipment~=r.equipment or not running
+            or not equipment.actions or equipment.actions[action_name]~=running
+            or running._action_settings~=equipment.weapon_template.actions[action_name] then return false end
         local ctx=NativeFields146.read_field146(wa,'action_context_id')
         local start=NativeFields146.read_field146(wa,'start_t')
         local raw=NativeFields146.read_field146(wa,'used_input')
@@ -1453,15 +1579,163 @@ function M.new(shared, cache_value)
             return ctx==r.charge_context and start==r.charge_start and raw==r.raw
         end
         if r.charge_context~=nil and wa.current_action_name==s.fire_action then
-            if not r.fire_context and self.fired and self.shot_pending_fixed25
-                and ctx~=nil and ctx~=r.charge_context and clock146(start)
-                and start>=self.shot_pending_fixed25 and start<=fixed and start>r.charge_start
-                and raw=='action_one_pressed' then
-                r.fire_context=ctx;r.fire_start=start
-            end
-            return r.fire_context~=nil and ctx==r.fire_context and start==r.fire_start and raw=='action_one_pressed'
+            local request=self.native_secondary_request
+            local generation=request and request.generation
+            return generation~=nil and generation.context==ctx and generation.started==start and raw==request.native_input
         end
         return false
+    end
+
+    local receipt = {}
+    function receipt.primary(wa,ext,handler,s,target,fixed,competing,press_cache,index)
+        local cycle=mod._fire_cycle
+        local name=primary_attack_action(s)
+        local request=cycle.specialized_request(mod,wa,ext,handler,'shoot_pressed',name,'action_one_pressed',
+            wa.current_action_name~='none')
+        if not request or not cycle.watch_specialized(mod,request,self.native_secondary_request) then return false end
+        if competing then
+            if not NativeInput25.admit_primary_root143(competing,wa,ext,handler,fixed,name,target) then
+                cycle.retire_specialized(mod,request)
+                return false
+            end
+            request.physical_admission={fixed=request.fixed,press=competing.rp,hold=competing.rh,release=competing.rr}
+        else
+            press_cache[index]=true
+        end
+        request.emitted=true
+        self.native_primary_request=request
+        self.primary_pending_unit=target
+        self.primary_pending=now()
+        return true
+    end
+
+    function receipt.secondary(wa,ext,handler,s,service,manual_rmb,press_cache,index)
+        local cycle=mod._fire_cycle
+        if manual_rmb then
+            local held,known=shared._physical_hold(service,'action_two_hold')
+            if known~=true or held~=true or NativeFields146.read_field146(wa,'used_input')~='action_two_hold' then
+                return false
+            end
+        elseif not secondary_observe15(wa,ext,handler,native_time146(),s) then
+            return false
+        end
+        local request=cycle.specialized_request(mod,wa,ext,handler,s.fire_input,s.fire_action,'action_one_pressed',true)
+        if not request or not cycle.watch_specialized(mod,request) then return false end
+        request.physical_charge=manual_rmb
+        press_cache[index]=true
+        request.emitted=true
+        self.native_secondary_request=request
+        return true
+    end
+
+    function receipt.observe(request,wa,ext,handler,s,t,fixed,primary)
+        if not request then return false end
+        local cycle=mod._fire_cycle
+        local g=request.generation
+        local owned=cycle.specialized_owner(mod,request,wa,ext,handler)
+        if owned and g and not g.retired then
+            if not request.admission_seen then
+                request.admission_seen=true
+                if primary then
+                    self.primary_ack=self.primary_ack+1
+                else
+                    self.confirmed=true;self.channel_started=t
+                    self.secondary_ack=(self.secondary_ack or 0)+1
+                end
+                log('ACK',primary and 'native_primary_admitted' or 'native_secondary_admitted',s,nil,request.action)
+            end
+            local flame,paid=false,g.warp_payment_at~=nil and g.warp_before~=nil and g.warp_after~=nil
+            local emissions=g.emissions
+            for i=1,#emissions do
+                local pulse=emissions[i]
+                emissions[i]=nil
+                if pulse.origin~='native_handoff' then
+                    flame=true
+                    paid=paid or pulse.warp_before~=nil and pulse.warp_after~=nil
+                    self.native_flame_pulses=(self.native_flame_pulses or 0)+1
+                end
+            end
+            if paid and not request.payment_seen then
+                request.payment_seen=true
+                self.native_warp_payments=(self.native_warp_payments or 0)+1
+            end
+            local projectile=g.projectile_dispatch_at~=nil
+            local local_release=g.projectile_local_release_at~=nil
+            local cast=g.local_cast_at~=nil or g.channel_started_at~=nil and g.channel_last_fixed~=nil
+            if not request.delivery_seen and not request.handoff and (flame or projectile or local_release or cast) then
+                request.delivery_seen=true
+                request.recovery_ready=not s.stream or primary
+                if primary then
+                    if flame or projectile then self.primary_emitted=self.primary_emitted+1 end
+                    if local_release and not projectile then self.primary_local_release=self.primary_local_release+1 end
+                    self.primary_streak=math.min(6,self.primary_streak+1)
+                    self.secondary_streak=0
+                    local target=flame and self.primary_pending_unit
+                    if s.name=='inferno' and target then
+                        self.spread_recent[target]=t
+                        self.spread_native_starts=self.spread_native_starts+1
+                        if self.hybrid_target==target then
+                            self.hybrid_ack_unit=target;self.hybrid_ack_at=t;self.hybrid_ack_generation=g.started
+                        end
+                    end
+                else
+                    self.success_observed=self.success_observed+1
+                    self.secondary_streak=math.min(6,self.secondary_streak+1)
+                    self.primary_streak=0
+                end
+                log('RELEASE_OBSERVED',flame and 'native_flame_pulse' or projectile and 'host_projectile_dispatch'
+                    or local_release and 'local_projectile_release' or g.kind,s,nil,request.action)
+            end
+            if g.action_terminal or primary and g.terminal then
+                self.native_terminals=(self.native_terminals or 0)+1
+            elseif NativeFields146.read_field146(wa,'action_context_id')==g.context
+                and wa.current_action_name==request.action and wa.start_t==g.started then
+                return false
+            else
+                self.native_terminal_unknown=(self.native_terminal_unknown or 0)+1
+            end
+        elseif owned and not g and fixed<=request.input_deadline then
+            return false
+        elseif primary then
+            self.primary_no_ack=self.primary_no_ack+1
+        else
+            self.native_terminal_unknown=(self.native_terminal_unknown or 0)+1
+        end
+        cycle.retire_specialized(mod,request)
+        return true
+    end
+    function receipt.handoff(wa,ext,handler,reason)
+        local request=self.native_primary_request or self.native_secondary_request
+        if not mod._fire_cycle.specialized_owner(mod,request,wa,ext,handler) then return false end
+        local g=request.generation
+        if not g or g.retired or g.action_terminal or wa.action_context_id~=g.context
+            or wa.start_t~=g.started or wa.current_action_name~=request.action then return false end
+        request.handoff=reason
+        self.owner=false;self.burst_at=nil;self.secondary_receipt15=nil
+        if mod._inferno_spread_hint146 and mod._inferno_spread_hint146.owner==self then
+            mod._inferno_spread_hint146=nil
+        end
+        return true
+    end
+    function self:observe_reload20(handler,unit)
+        local wa=read(unit,'weapon_action')
+        local ext=ScriptUnit.has_extension(unit,'weapon_system')
+        local wt=ext and ext.weapon_template and ext:weapon_template()
+        local selected=wt and wa and wt.actions and wt.actions[wa.current_action_name]
+        if not selected or (selected.kind~='reload_state' and selected.kind~='reload_shotgun') then return end
+        local model=Policy.model(wa.template_name)
+        local fixed=native_time146()
+        local t=now()
+        if model and self.player==unit and type(fixed)=='number' and type(t)=='number' then
+            if receipt.observe(self.native_primary_request,wa,ext,handler,model,t,fixed,true) then self.native_primary_request=nil end
+            if receipt.observe(self.native_secondary_request,wa,ext,handler,model,t,fixed,false) then self.native_secondary_request=nil end
+        end
+        -- Current native reload owns the weapon; no old charge input or
+        -- spread hint may be replayed after its retirement.
+        self.owner=false;self.goal=nil;self.burst_at=nil;self.secondary_receipt15=nil
+        self.charge_target=nil;self.charge_native_pending_t=nil;self.began_at=nil
+        self.scan_target=nil;self.spread_candidates=nil;self.scan_inferno_summary=nil;self.scan_owner20=nil
+        if mod._inferno_spread_hint146 and mod._inferno_spread_hint146.owner==self then mod._inferno_spread_hint146=nil end
     end
     function self:tick(handler,cache,service,index,read_input)
         local player,unit=shared._direct_local_context()
@@ -1504,63 +1778,11 @@ function M.new(shared, cache_value)
         self.last_main25=t;self.last_fixed25=fixed25
         if not mod:is_enabled() then cancel_cooling();reset();return false end
         local action=tostring(wa.current_action_name or '')
-        local observed_action25=action=='none'
-            and NativeFields146.read_field146(wa,'previous_action_name') or action
-        if self.primary_pending then
-            local start=NativeFields146.read_field146(wa,'start_t')
-            local physical=input(service,'action_one_hold') or input(service,'action_one_pressed')
-                or cache_value(handler,cache,index,'action_one_hold')==true
-                or cache_value(handler,cache,index,'action_one_pressed')==true
-            local lost_owner=self.primary_handler14609 and self.primary_handler14609~=handler
-            local receipt=self.primary_receipt143
-            local exact_ack=receipt and NativeInput25.primary_root_ack143(receipt,wa,ext25,handler,fixed25)
-            if lost_owner or (physical and not exact_ack) or (receipt and not NativeInput25.primary_receipt_same143(receipt,wa,ext25,handler)) then
-                -- Manual LMB owns this frame. A formerly accepted autonomous
-                -- Inferno aim hint is not permission to move the camera now.
-                -- Invalidate ONLY our hint, never any other owner's input.
-                if mod._inferno_spread_hint146
-                    and mod._inferno_spread_hint146.owner==self then
-                    mod._inferno_spread_hint146=nil
-                end
-                -- The current physical edge is ambiguous; never credit it to
-                -- an outstanding synthetic primary or unlock HYBRID from it.
-                self.primary_pending=nil;self.primary_pending_unit=nil;self.primary_receipt143=nil
-                self.primary_pending_prev_start=nil
-                self.primary_pending_fixed146=nil
-            elseif (not receipt or exact_ack) and self.primary_pending_fixed146 and M.native_primary_started146(
-                start,self.primary_pending_prev_start,self.primary_pending_fixed146,
-                fixed25,observed_action25,primary_attack_action(s)) then
-                self.primary_ack=self.primary_ack+1
-                self.primary_streak=math.min(6,self.primary_streak+1)
-                self.secondary_streak=0
-                if s.name=='inferno' and self.primary_pending_unit then
-                    self.spread_recent[self.primary_pending_unit]=t
-                    self.spread_native_starts=self.spread_native_starts+1
-                    if self.hybrid_target==self.primary_pending_unit then
-                        self.hybrid_ack_unit=self.primary_pending_unit
-                        self.hybrid_ack_at=t
-                        self.hybrid_ack_generation=wa.start_t
-                    end
-                end
-                self.primary_pending=nil;self.primary_pending_unit=nil;self.primary_receipt143=nil
-                self.primary_pending_prev_start=nil
-                self.primary_pending_fixed146=nil
-                log('ACK','native_primary_action',s,nil,action)
-            elseif t-self.primary_pending>0.70 then
-                -- No native primary was observed: discard an old aim anchor
-                -- rather than steer the next frame using an unconfirmed action.
-                if mod._inferno_spread_hint146
-                    and mod._inferno_spread_hint146.owner==self then
-                    mod._inferno_spread_hint146=nil
-                end
-                self.primary_no_ack=self.primary_no_ack+1
-                self.unconfirmed48={action=action,start=start}
-                self.primary_pending=nil;self.primary_pending_unit=nil;self.primary_receipt143=nil
-                self.primary_pending_prev_start=nil
-                self.primary_pending_fixed146=nil
-                self.primary_next_at=t+0.16
-                log('NO_ACK','primary_input_no_native_transition',s,nil,action)
-            end
+        if receipt.observe(self.native_primary_request,wa,ext25,handler,s,t,fixed25,true) then
+            self.native_primary_request=nil;self.primary_pending=nil;self.primary_pending_unit=nil
+        end
+        if receipt.observe(self.native_secondary_request,wa,ext25,handler,s,t,fixed25,false) then
+            self.native_secondary_request=nil
         end
         local in_charge=action==s.charge_action
         local in_firing=action==s.fire_action
@@ -1643,7 +1865,7 @@ function M.new(shared, cache_value)
                 self.manual_charge_yields=self.manual_charge_yields+1
                 log('YIELD',interruption_reason or 'manual_charge_owner',s,nil,action)
             end
-            reset(true)
+            if not receipt.handoff(wa,ext25,handler,interruption_reason or 'staff_interrupted') then reset(true) end
             return in_charge or in_firing or manual_rmb
         end
         -- An unadmitted physical primary still belongs to the player.
@@ -1657,7 +1879,6 @@ function M.new(shared, cache_value)
                 if safe and rmb_cache then
                     rmb_cache[index]=true
                     self.fired=true;self.owner=false;self.manual=true
-                    self.shot_pending_fixed25=nil;self.shot_previous_start25=nil
                     self.next_at=t+.75
                     log('MANUAL','safe_physical_LMB_finishes_charge',s,nil,
                         budget and string.format('release_budget=%.3f',budget.total) or '-')
@@ -1674,12 +1895,13 @@ function M.new(shared, cache_value)
                 self.interrupted=self.interrupted+1
                 log('CANCEL',foreign_lmb and 'other_mod_LMB' or 'physical_LMB_override',s,nil,action)
             end
-            reset(true)
+            if not receipt.handoff(wa,ext25,handler,'physical_primary_takeover') then reset(true) end
             return in_charge or in_firing or manual_rmb
         end
         if continuation15 and not NativeInput25.settle_primary_continuation143(continuation15,handler) then
             reset(true);return true
         end
+        if self.primary_pending then return true end
         if not rmb_cache or not press_cache then
             reset(true)
             return in_charge or in_firing or manual_rmb
@@ -1705,8 +1927,32 @@ function M.new(shared, cache_value)
         local secondary_enabled=auto_enabled and
             settings('smart_staff68_auto_secondary',true)==true
         if manual_rmb then cancel_cooling() end
+        if self.owner and in_charge and not manual_rmb and
+            (settings('auto_fire',true)~=true or settings('smart_staff68_auto_secondary',true)~=true) then
+            log('CANCEL','automatic_secondary_disabled',s,peril,action)
+            reset(true);return true
+        end
         local origin,fwd=shared._hook_camera(nil,handler._player,unit)
         if not origin or not fwd then
+            if in_charge and owned_secondary15 and not manual_rmb and not self.fired and secondary_enabled then
+                local elapsed=native_action_elapsed_next21(wa)
+                local cc=read(unit,'action_module_charge')
+                local goal=self.goal
+                local level=cc and tonumber(cc.charge_level)
+                local measured=clock146(level) and level>=0 and level<=1
+                local charge_t=charge_template(ext,wt.actions[s.charge_action])
+                local duration=charge_t and charge_t.charge_duration
+                if type(duration)=='table' then duration=tonumber(duration.lerp_basic) end
+                duration=tonumber(duration) or s.charge_duration
+                local deadline=s.name=='voidblast' and Policy.voidblast_charge_deadline(goal,duration,level,elapsed) or 3.8
+                if elapsed and goal and measured and (level>=goal or elapsed<deadline)
+                    and permit(unit,s,goal,level,self.stream_seconds or 0,ext,wt,peril,false,wa) then
+                    rmb_cache[index]=true
+                    self.charge_hold_frames=self.charge_hold_frames+1
+                    log('HOLD','camera_reacquire',s,peril,action)
+                    return true
+                end
+            end
             reset(true);return in_charge or in_firing or manual_rmb
         end
         local unresolved48=self.unconfirmed48
@@ -1777,11 +2023,11 @@ function M.new(shared, cache_value)
         if s.name=='inferno' and d.target_unit and d.inferno_strategy=='HYBRID' then
             if self.hybrid_target~=d.target_unit then
                 self.hybrid_target=d.target_unit
-                self.hybrid_first_ack=self.primary_ack
+                self.hybrid_first_ack=self.primary_emitted
                 self.hybrid_ack_unit=nil;self.hybrid_ack_at=nil
                 self.hybrid_ack_generation=nil
             end
-            d.hybrid_need_primary=self.primary_ack<=self.hybrid_first_ack
+            d.hybrid_need_primary=self.primary_emitted<=self.hybrid_first_ack
                 or self.hybrid_ack_unit~=d.target_unit
                 or type(self.hybrid_ack_at)~='number'
                 or t-self.hybrid_ack_at>1.65
@@ -1803,30 +2049,40 @@ function M.new(shared, cache_value)
         -- Camera scanner uses its OWN fresh admission on the following frame;
         -- this never asserts a hit or mutates the physical input.
         if s.name=='inferno' and d.inferno_strategy=='LPM_SPREAD'
-            and self.primary_ack>self.spread_last_ack and not charged_owner
+            and self.scan_inferno_native36==true and self.scan_owner20==player
+            and self.primary_emitted>self.spread_last_ack and not charged_owner
             and self.scan_target==d.target_unit
             and self.scan_epoch18==(mod._targeting_context_epoch18 or 0)
             and self.scan_context18==NativeFields146.read_field146(wa,'action_context_id')
             and self.scan_start18==NativeFields146.read_field146(wa,'start_t')
             and self.scan_action18==action
             and self.spread_candidates and t-self.spread_candidate_at<=0.25 then
-            self.spread_last_ack=self.primary_ack
-            local chosen=Policy.inferno_spread_next146(self.spread_candidates,
-                d.target_unit,self.spread_recent,t)
+            self.spread_last_ack=self.primary_emitted
+            local core20=get_mod("SmartCombatCore")
+            local api20=core20 and core20.smart_api
+            local chosen
+            if api20 and api20.run_family_optional then
+                chosen=api20:run_family_optional("SmartStaff.InfernoSpread20",.003,function(stop)
+                    return Policy.inferno_spread_next146(self.spread_candidates,
+                        d.target_unit,self.spread_recent,t,stop)
+                end)
+            end
             if chosen and chosen.unit~=d.target_unit then
                 mod._inferno_spread_hint146={unit=chosen.unit,owner=self,
-                    weapon=name,kind='LPM_SPREAD',since=t,expires=t+0.48}
+                    weapon=name,kind='LPM_SPREAD',since=t,expires=t+0.48,
+                    player_unit=unit,weapon_extension=ext,epoch=mod._targeting_context_epoch18 or 0}
                 self.spread_hints=self.spread_hints+1
                 log('SPREAD','native_primary_started_next_anchor',s,peril,
                     'input_ack_only_no_contact')
             end
         end
-        if auto_enabled and not manual_rmb then
-            local plan28,hp=native_plan28(unit,s,d,ext,wt,wa,peril)
+        if auto_enabled and not manual_rmb and not (charged_owner and d.group_deferred20) then
+            local plan28,hp=optional_native_plan18(unit,s,d,ext,wt,wa,peril)
             if plan28 then
                 d.native_plan28=plan28
                 d.native_plan_health18=hp
-                if plan28.mode=='secondary' and secondary_enabled then
+                if plan28.mode=='secondary' and secondary_enabled
+                    and not (s.name=='inferno' and d.inferno_strategy=='LPM_SPREAD' and d.primary_ok==true and not charged_owner) then
                     d.use=true;d.fraction=plan28.fraction;d.stream_seconds=plan28.stream_seconds or 0
                     d.reason='native_ttk_forecast'
                 end
@@ -1901,34 +2157,15 @@ function M.new(shared, cache_value)
             if self.owner then reset(true) end
             return in_charge or in_firing or manual_rmb
         end
-        if self.fired and not self.confirmed and self.shot_pending_fixed25 then
-            local started25=M.native_primary_started146(
-                NativeFields146.read_field146(wa,'start_t'),self.shot_previous_start25,
-                self.shot_pending_fixed25,fixed25,observed_action25,s.fire_action)
-            if started25 then
-                -- Count only an actually entered native charged action, not
-                -- the simulated input; prefer damage follow-up before CC spam.
-                -- Native action entry is ACK only. It cannot prove stagger
-                -- or force a damage-followup policy as if the victim were CC'd.
-                -- Confirmed control may be supplied by independent native evidence.
-                self.confirmed=true
-                self.channel_started=t
-                self.success_observed=self.success_observed+1
-                self.secondary_streak=math.min(6,self.secondary_streak+1)
-                self.primary_streak=0
-                self.shot_pending_fixed25=nil;self.shot_previous_start25=nil
-                log('ACK','native_action_entered',s,peril,action)
-                if mod._live_event146 then mod._live_event146('FIRE_ACK','staff_native_action',t,peril) end
-            elseif in_firing then
-                -- A mismatching native generation belongs to no verified
-                -- request of ours. Do not extend or count that stream.
-                reset(true);return true
-            end
+        if in_firing and self.fired and not self.confirmed and self.native_secondary_request then
+            reset(true)
+            return true
         end
         if in_firing then
             -- Legal recovery cancel after a native acknowledged single-impact
             -- cast. No swap/block exploit and no timing-only input authorization.
-            if self.owner and self.confirmed and not s.stream and auto_enabled and not manual_rmb then
+            if self.owner and self.confirmed and not s.stream and auto_enabled and not manual_rmb
+                and self.native_secondary_request and self.native_secondary_request.recovery_ready then
                 local preferred=Policy.combat_mode(name,d,peril,self.primary_streak,self.secondary_streak)
                 if preferred=='secondary' and not secondary_enabled then preferred=d.primary_ok and 'primary' or 'idle' end
                 local key=preferred=='secondary' and 'charge' or 'shoot_pressed'
@@ -1943,12 +2180,14 @@ function M.new(shared, cache_value)
                         safe=permit(unit,s,d.fraction,0,d.stream_seconds,ext,wt,peril,false,wa,true)
                     elseif preferred=='primary' and d.primary_ok then
                         safe=primary_permit(unit,s,ext,wt,peril,wa)
-                        safe=safe and projectile_release_ready(unit,s,d,origin,fwd,wt,false)
+                        safe=safe and projectile_release_ready(unit,s,d,origin,fwd,wt,false,wa)
                     end
                     if safe and not mod._fire_ticket then
                         self.recovery_chains=(self.recovery_chains or 0)+1
                         if preferred=='secondary' then
-                            self.secondary_receipt15=secondary_request15(wa,ext,handler,fixed25,s)
+                            local root=secondary_request15(wa,ext,handler,fixed25,s)
+                            if not root then return true end
+                            self.secondary_receipt15=root
                             rmb_cache[index]=true
                             self.owner=true;self.goal=d.fraction;self.stream_seconds=d.stream_seconds
                             self.began_at=t;self.charge_start=nil;self.fired=false;self.confirmed=false
@@ -1956,12 +2195,8 @@ function M.new(shared, cache_value)
                             self.charge_lost_since=nil;self.marker_bad_since=nil
                             self.started_count=self.started_count+1;self.next_at=t
                         else
-                            press_cache[index]=true
+                            if not receipt.primary(wa,ext,handler,s,d.target_unit,fixed25,nil,press_cache,index) then return true end
                             self.owner=false;self.fired=false;self.burst_at=nil
-                            self.primary_pending=t;self.primary_pending_unit=d.target_unit
-                self.primary_handler14609=handler
-                self.primary_pending_fixed146=native_time146()
-                            self.primary_pending_prev_start=wa.start_t
                             self.primary_inputs=self.primary_inputs+1
                             self.primary_next_at=t+.10;self.next_at=t
                         end
@@ -2005,7 +2240,8 @@ function M.new(shared, cache_value)
                     self.charge_target=d.target_unit
                     self.charge_retargets=self.charge_retargets+1
                     mod._inferno_spread_hint146={unit=d.target_unit,owner=self,
-                        weapon=name,kind='PPM_STREAM',since=t,expires=t+0.26}
+                        weapon=name,kind='PPM_STREAM',since=t,expires=t+0.26,
+                        player_unit=unit,weapon_extension=ext,epoch=mod._targeting_context_epoch18 or 0}
                     self.spread_target_switches=self.spread_target_switches+1
                 end
                 local safe,reason=permit(unit,s,self.goal or .6,self.goal or .6,
@@ -2015,6 +2251,7 @@ function M.new(shared, cache_value)
                 else
                     self.release_count=self.release_count+1
                     log('RELEASE',d.use and (safe and 'stream_window_end' or reason) or d.reason,s,peril)
+                    if self.native_secondary_request then self.native_secondary_request.draining='staff_native_stop' end
                     self.owner=false;self.burst_at=nil
                     -- After native stream completion, the next start is gated
                     -- by current ActionHandler readiness, not an extra 480ms
@@ -2060,7 +2297,7 @@ function M.new(shared, cache_value)
                         duration=(type(x)=='table' and (tonumber(x.lerp_basic) or duration))
                             or tonumber(x) or duration
                     end
-                    local fraction=Policy.charge_fraction(level,elapsed,duration)
+                    local fraction,measured=Policy.charge_fraction(level,elapsed,duration)
                     self.charge_lost_since=self.charge_lost_since or t
                     local grace=(s.name=='voidblast' or s.name=='inferno') and 0.48 or 0.32
                     local deadline=s.name=='voidblast'
@@ -2068,8 +2305,17 @@ function M.new(shared, cache_value)
                             level,elapsed) or 3.8
                     local safe,why,budget=permit(unit,s,self.goal or 0.70,fraction,
                         self.stream_seconds or 0,ext,wt,peril,false,wa)
-                    if safe and not self.fired and elapsed<deadline
-                        and t-self.charge_lost_since<grace then
+                    -- Walking or mouse steering can invalidate the reticle without
+                    -- invalidating the admitted native action. Keep that action
+                    -- while a live anchor is being reacquired and real charge
+                    -- progression/resource admission still permits it. The short
+                    -- grace remains for a genuinely lost/dead anchor. Never
+                    -- extend the no-progress or no-ACK watchdog.
+                    local live_anchor=self.charge_target and alive(self.charge_target,false)
+                    local progress_ok=measured and (fraction>=(self.goal or .70) or elapsed<deadline)
+                    local reacquire=live_anchor and progress_ok and owned_secondary15 and secondary_enabled
+                    if safe and not self.fired and (reacquire or elapsed<deadline
+                        and t-self.charge_lost_since<grace) then
                         rmb_cache[index]=true
                         self.charge_hold_frames=self.charge_hold_frames+1
                         log('HOLD','target_reacquire',s,peril,
@@ -2147,16 +2393,21 @@ function M.new(shared, cache_value)
                 and measured and receipt14 and not receipt14.checked
                 and receipt14.component==wa and receipt14.context==NativeFields146.read_field146(wa,'action_context_id')
                 and receipt14.start==wa.start_t and receipt14.handler==native_handler25 and receipt14.weapon==wt then
+                local native_floor=live_charge_floor30(unit,s,ext,wt,wa)
                 local healthy_target=receipt14.target==d.target_unit and receipt14.health
-                    and (d.cluster or 1)==1 and fraction>=.35 and fraction+.01<goal
+                    and not d.group_deferred20 and (d.cluster or 1)==1
+                    and native_floor~=nil and fraction>=native_floor and fraction+.01<goal
                 local hp=healthy_target and shared._current_health and shared._current_health(d.target_unit)
                 local lower=type(hp)=='number' and hp>0 and hp<receipt14.health
                 if lower or fraction>=goal and goal<1 then
                     -- One native forecast per generation. A lower goal can
                     -- only follow a real health drop on the same lone target.
-                    receipt14.checked=true
-                    local plan14=native_plan28(unit,s,d,ext,wt,wa,peril,
+                    -- Only consume the one optional refinement receipt when
+                    -- actual forecast work was admitted. Native release and
+                    -- cancellation below remain independent of this allowance.
+                    local plan14,_,attempted18=optional_native_plan18(unit,s,d,ext,wt,wa,peril,
                         {goal=lower and fraction or goal,fraction=fraction})
+                    if attempted18 then receipt14.checked=true end
                     if plan14 and plan14.mode=='secondary'
                         and (lower and plan14.fraction+.01<goal
                             or plan14.fraction>math.max(goal,fraction)+.01) then
@@ -2176,32 +2427,19 @@ function M.new(shared, cache_value)
             local blast_ok,blast_gap,blast_limit,blast_reason=
                 native_blast_marker_ok(unit,s,fraction,d)
             if self.owner and not manual_rmb and s.name=='voidblast' and not self.fired then
-                if blast_ok then
-                    self.marker_bad_since=nil
-                else
-                    self.marker_bad_since=self.marker_bad_since or t
-                    -- Never abort a viable blast for a centimetre of marker
-                    -- jitter (observed in HOTFIX120 log: 2.525m vs 2.51m).
-                    -- Wait for camera/ballistic marker to settle and the useful
-                    -- charge level; only gross persistent misses cancel early.
-                    -- Actual firing still requires the STRICT marker gate.
-                    local severe=not blast_gap or blast_gap>(blast_limit or 0)+1.10
-                    if severe and elapsed>=0.80
-                        and t-self.marker_bad_since>=0.32 then
-                        self.interrupted=self.interrupted+1
-                        log('CANCEL','ballistic_marker_out_of_range',s,peril,
-                            string.format('target_dist=%.1f marker_gap=%s allowed=%.2f fraction=%.2f elapsed=%.2f cause=%s',
-                                d.distance or -1,tostring(blast_gap or 'missing'),
-                                blast_limit or 0,fraction,elapsed,tostring(blast_reason)))
-                        reset(true);self.next_at=t+0.12
-                        return true
-                    end
-                end
+                if blast_ok then self.marker_bad_since=nil
+                else self.marker_bad_since=self.marker_bad_since or t end
+                -- The position finder runs every native fixed update from the
+                -- current first-person and locomotion components. A moved or
+                -- temporarily missing marker is a release veto, not an owner
+                -- change. Continue the same legal charge and re-evaluate the
+                -- marker with fresh geometry; never cancel simply for a miss.
+                -- Retain the prior progress watchdog, not a new duration cap.
                 local deadline=Policy.voidblast_charge_deadline(goal,native_duration,
                     measured and fraction or nil,elapsed)
-                if elapsed>deadline then
+                if elapsed>deadline and (not measured or fraction<goal) then
                     self.interrupted=self.interrupted+1
-                    log('CANCEL','ballistic_charge_deadline',s,peril,
+                    log('CANCEL','ballistic_charge_progress_deadline',s,peril,
                         string.format('target_dist=%.1f marker_gap=%s allowed=%.2f fraction=%.2f goal=%.2f elapsed=%.2f deadline=%.2f',
                             d.distance or -1,tostring(blast_gap or 'missing'),
                             blast_limit or 0,fraction,goal,elapsed,deadline))
@@ -2224,14 +2462,12 @@ function M.new(shared, cache_value)
                     and (s.name~='voidblast' or fraction>=0.70)
                     and native_valid(ext,s.fire_input,'action_one_pressed',s.fire_action)
                     and (s.name~='voidblast' or blast_ok)
-                    and projectile_release_ready(unit,s,d,origin,fwd,wt,true) then
+                    and projectile_release_ready(unit,s,d,origin,fwd,wt,true,wa) then
                     local handoff_ok,_,handoff_budget=permit(unit,s,fraction,fraction,
                         shortened,ext,wt,peril,false,wa)
-                    if handoff_ok then
+                    if handoff_ok and receipt.secondary(wa,ext,handler,s,service,false,press_cache,index) then
                         rmb_cache[index]=true
-                        press_cache[index]=true
                         self.fired=true;self.burst_at=t;self.stream_seconds=shortened
-                        self.shot_pending_fixed25=fixed25;self.shot_previous_start25=wa.start_t
                         self.shot_inputs=self.shot_inputs+1
                         if mod._live_event146 then mod._live_event146('FIRE_REQUEST','staff_short_release',t,peril) end
                         self.next_at=t+0.85
@@ -2263,10 +2499,9 @@ function M.new(shared, cache_value)
             if not native then self.native_veto=self.native_veto+1 end
             if measured and native and not self.fired and fraction>=goal
                 and elapsed>=s.minimum_hold and t>=self.next_at
-                and projectile_release_ready(unit,s,d,origin,fwd,wt,true) then
-                press_cache[index]=true
+                and projectile_release_ready(unit,s,d,origin,fwd,wt,true,wa)
+                and receipt.secondary(wa,ext,handler,s,service,manual_rmb,press_cache,index) then
                 self.fired=true;self.burst_at=t;self.shot_inputs=self.shot_inputs+1
-                self.shot_pending_fixed25=fixed25;self.shot_previous_start25=wa.start_t
                 if mod._live_event146 then mod._live_event146('FIRE_REQUEST','staff_native_release',t,peril) end
                 self.stream_seconds=planned_stream
                 self.next_at=t+(s.stream and 0.8 or 0.9)
@@ -2276,9 +2511,14 @@ function M.new(shared, cache_value)
                     tostring(blast_gap or 'not_applicable'),blast_limit or 0,
                     manual_rmb and 'manual_RMB' or 'auto_RMB'))
             elseif not self.fired and (t-(self.began_at or t))>3.8 then
-                if self.owner then
-                    self.interrupted=self.interrupted+1;log('CANCEL','charge_timeout',s,peril)
+                if self.owner and (not measured or fraction<goal) then
+                    self.interrupted=self.interrupted+1;log('CANCEL','charge_progress_timeout',s,peril)
                     reset(true)
+                elseif self.owner and not manual_rmb then
+                    -- A fully usable native charge is not a failed start.
+                    -- Continue bounded live reacquisition/release evaluation;
+                    -- the native input legality and Peril gate still veto fire.
+                    log('HOLD','charged_release_reacquire',s,peril,action)
                 end
             end
             return true
@@ -2304,7 +2544,7 @@ function M.new(shared, cache_value)
         if not competing143 and settings('smart_staff114_weave_quell',true)==true
             and t>=self.weave_next and t>=self.cool_exit_until
             and not self.primary_pending
-            and (self.primary_ack-self.weave_acks_at)>=weave_required_shots
+            and (self.primary_emitted+self.primary_local_release-self.weave_acks_at)>=weave_required_shots
             and (s.name~='electrokinetic' or
                 (type(peril)=='number' and peril>=0.82))
             and (d.primary_ok or d.use) and not d.disabler then
@@ -2313,17 +2553,17 @@ function M.new(shared, cache_value)
                 self.primary_streak,self.secondary_streak)
             local b=self.active_build or {}
             local goal,why=HeatPolicy.weave_goal({peril=peril,
-                ack_since_weave=self.primary_ack-self.weave_acks_at,
+                ack_since_weave=self.primary_emitted+self.primary_local_release-self.weave_acks_at,
                 primary_cost=p_cost,urgent=d.disabler,committed=false,
                 secondary_value=planned=='secondary' and secondary_enabled,
                 peril_crit=b.peril_crit,shriek_vent=b.shriek_vent})
             if goal and request_cooling(s,peril,nil,why,t,goal) then
                 self.weave_requests=self.weave_requests+1
-                self.weave_acks_at=self.primary_ack
+                self.weave_acks_at=self.primary_emitted+self.primary_local_release
                 self.weave_next=t+(s.name=='electrokinetic' and 2.15 or 1.35)
                 self.cool_exit_until=t+0.85
                 log('WEAVE','native_gap_quell',s,peril,
-                    string.format('goal=%.3f shots=%d',goal,self.primary_ack))
+                    string.format('goal=%.3f native_primary_releases=%d',goal,self.primary_emitted+self.primary_local_release))
                 return true
             elseif goal then
                 self.weave_skips=self.weave_skips+1
@@ -2376,7 +2616,7 @@ function M.new(shared, cache_value)
                     mod._trigger49_stop()
                 end
                 local receipt15=secondary_request15(wa,ext,handler,fixed25,s)
-                if competing143 and (not receipt15 or not NativeInput25.settle_primary_continuation143(competing143,handler)) then
+                if not receipt15 or competing143 and not NativeInput25.settle_primary_continuation143(competing143,handler) then
                     return true -- unknown scope: preserve the physical sample
                 end
                 self.secondary_receipt15=receipt15
@@ -2438,22 +2678,14 @@ function M.new(shared, cache_value)
                 if ticket and (ticket.committed or ticket.objective or ticket.corruptor) then
                     return false -- a running shot or an objective retains its owner
                 end
-                if not projectile_release_ready(unit,s,d,origin,fwd,wt,false) then
+                if not projectile_release_ready(unit,s,d,origin,fwd,wt,false,wa) then
                     self.native_veto=self.native_veto+1
                     return true
                 end
-                if competing143 then
-                    local receipt=NativeInput25.admit_primary_root143(competing143,wa,ext,handler,fixed25,primary_attack_action(s),d.target_unit)
-                    if not receipt then return true end
-                    self.primary_receipt143=receipt
-                else
-                    press_cache[index]=true
+                if not receipt.primary(wa,ext,handler,s,d.target_unit,fixed25,competing143,press_cache,index) then
+                    return true
                 end
                 if ticket then mod._fire_ticket=nil end
-                self.primary_pending=t;self.primary_pending_unit=d.target_unit
-                self.primary_handler14609=handler
-                self.primary_pending_fixed146=native_time146()
-                self.primary_pending_prev_start=wa.start_t
                 self.primary_inputs=self.primary_inputs+1
                 -- A confirmed native action and next live parser admission,
                 -- not a fixed 100 ms delay, govern the next legal primary.
@@ -2514,7 +2746,7 @@ function M.new(shared, cache_value)
             ..'weave_requests=%d weave_skips=%d '
             ..'hold_frames=%d pinned_rechecks=%d lost_charge_cancels=%d',
             tostring(reason),self.primary_inputs,self.primary_ack,self.primary_no_ack,self.primary_veto,
-            self.started_count,self.shot_inputs,self.success_observed,
+            self.started_count,self.shot_inputs,self.secondary_ack or 0,
             self.charge_native_no_ack,self.charge_native_veto,self.native_veto,self.safety_veto,
             self.blocked,self.interrupted,self.release_count,self.cool_requests,self.cool_done,
             self.fallback_scans,self.fallback_hits,self.primary_to_secondary,self.secondary_to_primary,
@@ -2523,6 +2755,9 @@ function M.new(shared, cache_value)
         mod:info('SMARTSTAFF146 event=SOULBLAZE_SUMMARY reason=%s native_reads=%d cached_reads=%d unknown_reads=%d peril_vetted_extensions=%d status=CLIENT_OBSERVATION_ONLY',
             tostring(reason),self.soul_reads or 0,self.soul_cache_hits or 0,
             self.soul_unknown or 0,self.stream_extensions or 0)
+        mod:info('SMARTSTAFF_RECEIPTS reason=%s primary_emitted=%d local_projectile_release=%d secondary_delivered=%d warp_payments=%d flame_pulses=%d terminal=%d terminal_unknown=%d',
+            tostring(reason),self.primary_emitted,self.primary_local_release,self.success_observed,self.native_warp_payments or 0,
+            self.native_flame_pulses or 0,self.native_terminals or 0,self.native_terminal_unknown or 0)
         mod:info('SMARTSTAFF146 event=GROUP_EXEC_SUMMARY reason=%s lpm_native_start=%d spread_hint=%d ppm_retarget=%d note=NATIVE_INPUT_NOT_CONTACT_OR_DAMAGE',
             tostring(reason),self.spread_native_starts or 0,self.spread_hints or 0,
             self.spread_target_switches or 0)

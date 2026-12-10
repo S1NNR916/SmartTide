@@ -1,12 +1,12 @@
 {
   "build": "R9_SMM_143_FIX_B18",
-  "candidate_commit": "e38f8d5070a3b247d78d2f3a222b47f6ad519412",
-  "candidate_commit_scope": "SOURCE_BEFORE_IDENTITY_COMMIT",
-  "source_sha256": "f90f2e94201f51a15bdd39747b62a0f5b490bff35f156aaeb857b3eae334705b",
-  "files": 1241,
+  "candidate_commit": null,
+  "candidate_commit_scope": "OFFLINE_DEVELOPMENT_SOURCE_NO_COMMIT",
+  "source_sha256": "76057d735722508f9a0e23a52b9c150a23dbe172ce3d718e8ed6db81a5bf22d7",
+  "files": 1243,
   "scope": "Canonical install/mods bytes with BetterInventory marker line 2 excluded.",
-  "betterinventory_marker_sha256": "843cd8017d2ceaaeeaae15380a49b08d6c485121e30fae273c3ce47dd018aeca",
-  "betterinventory_actual_sha256": "ad480058822865382a5ead80564d5fe8a26af7caea826be61def9a340d84e29a",
+  "betterinventory_marker_sha256": "e7675e33a96a7861fa4778c8c6874addf40e3afde9fac84d8eac86e04185a547",
+  "betterinventory_actual_sha256": "388c0d51996c51ea9676519741dd3f2c9aecd9761681fa836a5a43677a924b8a",
   "simple_assets": {
     "version": "2.0.1",
     "archive_sha256": "c8187626c421737d30575786220b7e0874fafd7e0052bfdeb91ed6827279dae2",
@@ -14,5 +14,13 @@
     "lua_files": 19,
     "installed": true,
     "files_sha256": "74fd8635f4ace822782bdbdc4fc17420d0c986b46a4942065eb24573258681af"
-  }
+  },
+  "source_lineage": {
+    "offline_base_archive_commit": "d3735ed6e2f81ebae0a294d9c8e1455c772a3431",
+    "offline_base_archive_sha256": "dbacf5b19fa8e696b6fc30d5c6f6277ec198dcc8b345c59162ea689a12f6460d",
+    "prior_packaged_source_commit": "e38f8d5070a3b247d78d2f3a222b47f6ad519412",
+    "prior_packaged_source_sha256": "f90f2e94201f51a15bdd39747b62a0f5b490bff35f156aaeb857b3eae334705b"
+  },
+  "offline_checkpoint": "OFFLINE-69",
+  "target_native_version": "1.14.1"
 }

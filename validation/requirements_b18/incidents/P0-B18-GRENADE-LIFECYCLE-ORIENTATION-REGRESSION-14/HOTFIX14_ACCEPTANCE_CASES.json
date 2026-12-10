@@ -1,0 +1,242 @@
+[
+  {
+    "id": "HOTFIX14-001",
+    "incident": "P0-B18-GRENADE-LIFECYCLE-ORIENTATION-REGRESSION-14",
+    "area": "Grenade",
+    "requirement": "G selection and native wield",
+    "executable_acceptance": "NOT_ATTEMPTED",
+    "evidence": "PENDING_INDEPENDENT_CURRENT_BUILD_AND_INSTALLED_BYTES"
+  },
+  {
+    "id": "HOTFIX14-002",
+    "incident": "P0-B18-GRENADE-LIFECYCLE-ORIENTATION-REGRESSION-14",
+    "area": "Grenade",
+    "requirement": "F selection and native wield",
+    "executable_acceptance": "NOT_ATTEMPTED",
+    "evidence": "PENDING_INDEPENDENT_CURRENT_BUILD_AND_INSTALLED_BYTES"
+  },
+  {
+    "id": "HOTFIX14-003",
+    "incident": "P0-B18-GRENADE-LIFECYCLE-ORIENTATION-REGRESSION-14",
+    "area": "Grenade",
+    "requirement": "Native press/hold/release progression",
+    "executable_acceptance": "NOT_ATTEMPTED",
+    "evidence": "PENDING_INDEPENDENT_CURRENT_BUILD_AND_INSTALLED_BYTES"
+  },
+  {
+    "id": "HOTFIX14-004",
+    "incident": "P0-B18-GRENADE-LIFECYCLE-ORIENTATION-REGRESSION-14",
+    "area": "Grenade",
+    "requirement": "Unknown release legality cannot be treated as true",
+    "executable_acceptance": "NOT_ATTEMPTED",
+    "evidence": "PENDING_INDEPENDENT_CURRENT_BUILD_AND_INSTALLED_BYTES"
+  },
+  {
+    "id": "HOTFIX14-005",
+    "incident": "P0-B18-GRENADE-LIFECYCLE-ORIENTATION-REGRESSION-14",
+    "area": "Grenade",
+    "requirement": "Physical look and manual override preserved",
+    "executable_acceptance": "NOT_ATTEMPTED",
+    "evidence": "PENDING_INDEPENDENT_CURRENT_BUILD_AND_INSTALLED_BYTES"
+  },
+  {
+    "id": "HOTFIX14-006",
+    "incident": "P0-B18-GRENADE-LIFECYCLE-ORIENTATION-REGRESSION-14",
+    "area": "Grenade",
+    "requirement": "Internal synthetic sprint/fire does not preempt Core ownership",
+    "executable_acceptance": "NOT_ATTEMPTED",
+    "evidence": "PENDING_INDEPENDENT_CURRENT_BUILD_AND_INSTALLED_BYTES"
+  },
+  {
+    "id": "HOTFIX14-007",
+    "incident": "P0-B18-GRENADE-LIFECYCLE-ORIENTATION-REGRESSION-14",
+    "area": "Grenade",
+    "requirement": "Native action/resource/terminal/return distinct receipts",
+    "executable_acceptance": "NOT_ATTEMPTED",
+    "evidence": "PENDING_INDEPENDENT_CURRENT_BUILD_AND_INSTALLED_BYTES"
+  },
+  {
+    "id": "HOTFIX14-008",
+    "incident": "P0-B18-GRENADE-LIFECYCLE-ORIENTATION-REGRESSION-14",
+    "area": "Grenade",
+    "requirement": "Genuine defensive or geometry veto preserved",
+    "executable_acceptance": "NOT_ATTEMPTED",
+    "evidence": "PENDING_INDEPENDENT_CURRENT_BUILD_AND_INSTALLED_BYTES"
+  },
+  {
+    "id": "HOTFIX14-009",
+    "incident": "P0-B18-GRENADE-LIFECYCLE-ORIENTATION-REGRESSION-14",
+    "area": "Grenade",
+    "requirement": "Bounded native-qualified re-evaluation",
+    "executable_acceptance": "NOT_ATTEMPTED",
+    "evidence": "PENDING_INDEPENDENT_CURRENT_BUILD_AND_INSTALLED_BYTES"
+  },
+  {
+    "id": "HOTFIX14-010",
+    "incident": "P0-B18-GRENADE-LIFECYCLE-ORIENTATION-REGRESSION-14",
+    "area": "Grenade",
+    "requirement": "Standard and handleless/mine/quick routes individually qualified",
+    "executable_acceptance": "NOT_ATTEMPTED",
+    "evidence": "PENDING_INDEPENDENT_CURRENT_BUILD_AND_INSTALLED_BYTES"
+  },
+  {
+    "id": "HOTFIX14-011",
+    "incident": "P0-B18-GRENADE-LIFECYCLE-ORIENTATION-REGRESSION-14",
+    "area": "Grenade",
+    "requirement": "Charge and continuous resource accounting distinct",
+    "executable_acceptance": "NOT_ATTEMPTED",
+    "evidence": "PENDING_INDEPENDENT_CURRENT_BUILD_AND_INSTALLED_BYTES"
+  },
+  {
+    "id": "HOTFIX14-012",
+    "incident": "P0-B18-GRENADE-LIFECYCLE-ORIENTATION-REGRESSION-14",
+    "area": "Grenade",
+    "requirement": "Holy area-only without enemy anchor",
+    "executable_acceptance": "NOT_ATTEMPTED",
+    "evidence": "PENDING_INDEPENDENT_CURRENT_BUILD_AND_INSTALLED_BYTES"
+  },
+  {
+    "id": "HOTFIX14-013",
+    "incident": "P0-B18-GRENADE-LIFECYCLE-ORIENTATION-REGRESSION-14",
+    "area": "Camera",
+    "requirement": "Wrapped pitch near zero and 2pi",
+    "executable_acceptance": "NOT_ATTEMPTED",
+    "evidence": "PENDING_INDEPENDENT_CURRENT_BUILD_AND_INSTALLED_BYTES"
+  },
+  {
+    "id": "HOTFIX14-014",
+    "incident": "P0-B18-GRENADE-LIFECYCLE-ORIENTATION-REGRESSION-14",
+    "area": "Camera",
+    "requirement": "Non-finite orientation rejected",
+    "executable_acceptance": "NOT_ATTEMPTED",
+    "evidence": "PENDING_INDEPENDENT_CURRENT_BUILD_AND_INSTALLED_BYTES"
+  },
+  {
+    "id": "HOTFIX14-015",
+    "incident": "P0-B18-GRENADE-LIFECYCLE-ORIENTATION-REGRESSION-14",
+    "area": "Camera",
+    "requirement": "No stale restore after cancellation/context change",
+    "executable_acceptance": "NOT_ATTEMPTED",
+    "evidence": "PENDING_INDEPENDENT_CURRENT_BUILD_AND_INSTALLED_BYTES"
+  },
+  {
+    "id": "HOTFIX14-016",
+    "incident": "P0-B18-GRENADE-LIFECYCLE-ORIENTATION-REGRESSION-14",
+    "area": "Camera",
+    "requirement": "Legitimate elevated targets and response preserved",
+    "executable_acceptance": "NOT_ATTEMPTED",
+    "evidence": "PENDING_INDEPENDENT_CURRENT_BUILD_AND_INSTALLED_BYTES"
+  },
+  {
+    "id": "HOTFIX14-017",
+    "incident": "P0-B18-GRENADE-LIFECYCLE-ORIENTATION-REGRESSION-14",
+    "area": "Camera",
+    "requirement": "Exact owner handoff and bounded anomaly diagnostics",
+    "executable_acceptance": "NOT_ATTEMPTED",
+    "evidence": "PENDING_INDEPENDENT_CURRENT_BUILD_AND_INSTALLED_BYTES"
+  },
+  {
+    "id": "HOTFIX14-018",
+    "incident": "P0-B18-GRENADE-LIFECYCLE-ORIENTATION-REGRESSION-14",
+    "area": "Barrel",
+    "requirement": "Useful barrel with no allies nearby",
+    "executable_acceptance": "NOT_ATTEMPTED",
+    "evidence": "PENDING_INDEPENDENT_CURRENT_BUILD_AND_INSTALLED_BYTES"
+  },
+  {
+    "id": "HOTFIX14-019",
+    "incident": "P0-B18-GRENADE-LIFECYCLE-ORIENTATION-REGRESSION-14",
+    "area": "Barrel",
+    "requirement": "Useful barrel with safely positioned nearby ally",
+    "executable_acceptance": "NOT_ATTEMPTED",
+    "evidence": "PENDING_INDEPENDENT_CURRENT_BUILD_AND_INSTALLED_BYTES"
+  },
+  {
+    "id": "HOTFIX14-020",
+    "incident": "P0-B18-GRENADE-LIFECYCLE-ORIENTATION-REGRESSION-14",
+    "area": "Barrel",
+    "requirement": "Useful barrel with limited expected ally exposure",
+    "executable_acceptance": "NOT_ATTEMPTED",
+    "evidence": "PENDING_INDEPENDENT_CURRENT_BUILD_AND_INSTALLED_BYTES"
+  },
+  {
+    "id": "HOTFIX14-021",
+    "incident": "P0-B18-GRENADE-LIFECYCLE-ORIENTATION-REGRESSION-14",
+    "area": "Barrel",
+    "requirement": "Significant NPC threat with reasonable team benefit",
+    "executable_acceptance": "NOT_ATTEMPTED",
+    "evidence": "PENDING_INDEPENDENT_CURRENT_BUILD_AND_INSTALLED_BYTES"
+  },
+  {
+    "id": "HOTFIX14-022",
+    "incident": "P0-B18-GRENADE-LIFECYCLE-ORIENTATION-REGRESSION-14",
+    "area": "Barrel",
+    "requirement": "Unjustified activation",
+    "executable_acceptance": "NOT_ATTEMPTED",
+    "evidence": "PENDING_INDEPENDENT_CURRENT_BUILD_AND_INSTALLED_BYTES"
+  },
+  {
+    "id": "HOTFIX14-023",
+    "incident": "P0-B18-GRENADE-LIFECYCLE-ORIENTATION-REGRESSION-14",
+    "area": "Barrel",
+    "requirement": "Serious risk to vulnerable ally",
+    "executable_acceptance": "NOT_ATTEMPTED",
+    "evidence": "PENDING_INDEPENDENT_CURRENT_BUILD_AND_INSTALLED_BYTES"
+  },
+  {
+    "id": "HOTFIX14-024",
+    "incident": "P0-B18-GRENADE-LIFECYCLE-ORIENTATION-REGRESSION-14",
+    "area": "Barrel",
+    "requirement": "Dangerous knockback or ledge exposure",
+    "executable_acceptance": "NOT_ATTEMPTED",
+    "evidence": "PENDING_INDEPENDENT_CURRENT_BUILD_AND_INSTALLED_BYTES"
+  },
+  {
+    "id": "HOTFIX14-025",
+    "incident": "P0-B18-GRENADE-LIFECYCLE-ORIENTATION-REGRESSION-14",
+    "area": "Barrel",
+    "requirement": "Persistent fire hazard",
+    "executable_acceptance": "NOT_ATTEMPTED",
+    "evidence": "PENDING_INDEPENDENT_CURRENT_BUILD_AND_INSTALLED_BYTES"
+  },
+  {
+    "id": "HOTFIX14-026",
+    "incident": "P0-B18-GRENADE-LIFECYCLE-ORIENTATION-REGRESSION-14",
+    "area": "Barrel",
+    "requirement": "No valid environmental effect",
+    "executable_acceptance": "NOT_ATTEMPTED",
+    "evidence": "PENDING_INDEPENDENT_CURRENT_BUILD_AND_INSTALLED_BYTES"
+  },
+  {
+    "id": "HOTFIX14-027",
+    "incident": "P0-B18-GRENADE-LIFECYCLE-ORIENTATION-REGRESSION-14",
+    "area": "Barrel",
+    "requirement": "Unknown critical native state",
+    "executable_acceptance": "NOT_ATTEMPTED",
+    "evidence": "PENDING_INDEPENDENT_CURRENT_BUILD_AND_INSTALLED_BYTES"
+  },
+  {
+    "id": "HOTFIX14-028",
+    "incident": "P0-B18-GRENADE-LIFECYCLE-ORIENTATION-REGRESSION-14",
+    "area": "Barrel",
+    "requirement": "Manual override",
+    "executable_acceptance": "NOT_ATTEMPTED",
+    "evidence": "PENDING_INDEPENDENT_CURRENT_BUILD_AND_INSTALLED_BYTES"
+  },
+  {
+    "id": "HOTFIX14-029",
+    "incident": "P0-B18-GRENADE-LIFECYCLE-ORIENTATION-REGRESSION-14",
+    "area": "Barrel",
+    "requirement": "Disabled barrel setting",
+    "executable_acceptance": "NOT_ATTEMPTED",
+    "evidence": "PENDING_INDEPENDENT_CURRENT_BUILD_AND_INSTALLED_BYTES"
+  },
+  {
+    "id": "HOTFIX14-030",
+    "incident": "P0-B18-GRENADE-LIFECYCLE-ORIENTATION-REGRESSION-14",
+    "area": "Preservation",
+    "requirement": "Prior hotfixes, native admission and frozen components",
+    "executable_acceptance": "NOT_ATTEMPTED",
+    "evidence": "PENDING_INDEPENDENT_CURRENT_BUILD_AND_INSTALLED_BYTES"
+  }
+]

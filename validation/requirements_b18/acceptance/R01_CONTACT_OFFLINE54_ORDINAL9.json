@@ -1,0 +1,82 @@
+[
+  {
+    "id": "R01-CONTACT-OFFLINE54-1",
+    "original_ordinal": 9,
+    "area": "EXACT-ROOT",
+    "requirement": "All existing supported direct and windup routes: current native parser owner/component/template/slot/action identity, live hierarchy, fixed frame and exact ActionHandler selected start; no adoption of foreign queued input.",
+    "source_contract": "SOURCE_IMPLEMENTED_54_AWAITING_EXTERNAL_VALIDATION",
+    "executable_acceptance": "NOT_ATTEMPTED"
+  },
+  {
+    "id": "R01-CONTACT-OFFLINE54-2",
+    "original_ordinal": 9,
+    "area": "P2-M2-ADS",
+    "requirement": "No special action from P2 M2 ADS firing branch when native chain does not contain it; preserve native admission in actual reachable contexts.",
+    "source_contract": "SOURCE_IMPLEMENTED_54_AWAITING_EXTERNAL_VALIDATION",
+    "executable_acceptance": "NOT_ATTEMPTED"
+  },
+  {
+    "id": "R01-CONTACT-OFFLINE54-3",
+    "original_ordinal": 9,
+    "area": "P3-HEAVY-FIRST",
+    "requirement": "For each exact P3 mark, .25 first parser element must actually advance; wall time or scaled native chain alone does not permit false HOLD.",
+    "source_contract": "SOURCE_IMPLEMENTED_54_AWAITING_EXTERNAL_VALIDATION",
+    "executable_acceptance": "NOT_ATTEMPTED"
+  },
+  {
+    "id": "R01-CONTACT-OFFLINE54-4",
+    "original_ordinal": 9,
+    "area": "P3-HEAVY-SECOND",
+    "requirement": "Release only in exact second native element and its remaining window, after specific native .35 chain admission at live scale; earlier light sibling must not consume the release.",
+    "source_contract": "SOURCE_IMPLEMENTED_54_AWAITING_EXTERNAL_VALIDATION",
+    "executable_acceptance": "NOT_ATTEMPTED"
+  },
+  {
+    "id": "R01-CONTACT-OFFLINE54-5",
+    "original_ordinal": 9,
+    "area": "P3-LIGHT",
+    "requirement": "Exact native light false-HOLD element clock and finite next fixed delivery window; never convert expired light into heavy or change selected route during hold.",
+    "source_contract": "SOURCE_IMPLEMENTED_54_AWAITING_EXTERNAL_VALIDATION",
+    "executable_acceptance": "NOT_ATTEMPTED"
+  },
+  {
+    "id": "R01-CONTACT-OFFLINE54-6",
+    "original_ordinal": 9,
+    "area": "ARC-UNBOUNDED",
+    "requirement": "Preserve exact native single-step unbounded light input and finite transaction liveness; stopped running flag is not an automatic rejection of the still-evaluated one-step native sequence.",
+    "source_contract": "SOURCE_IMPLEMENTED_54_AWAITING_EXTERNAL_VALIDATION",
+    "executable_acceptance": "NOT_ATTEMPTED"
+  },
+  {
+    "id": "R01-CONTACT-OFFLINE54-7",
+    "original_ordinal": 9,
+    "area": "DIRECT",
+    "requirement": "Preserve exact current native direct pressed Extra for eligible P2/Bolter/Bolt Pistol routes, with native handler selecting exact destination and current parser key.",
+    "source_contract": "SOURCE_IMPLEMENTED_54_AWAITING_EXTERNAL_VALIDATION",
+    "executable_acceptance": "NOT_ATTEMPTED"
+  },
+  {
+    "id": "R01-CONTACT-OFFLINE54-8",
+    "original_ordinal": 9,
+    "area": "HANDOFF",
+    "requirement": "Immediately before Core false HOLD, exact current owner, geometry/protection, parser and clock/simulation generations; physical handoff, invalidated request and cancellation cannot manufacture a successful contact.",
+    "source_contract": "SOURCE_IMPLEMENTED_54_AWAITING_EXTERNAL_VALIDATION",
+    "executable_acceptance": "NOT_ATTEMPTED"
+  },
+  {
+    "id": "R01-CONTACT-OFFLINE54-9",
+    "original_ordinal": 9,
+    "area": "FRAME",
+    "requirement": "Missing, stale or foreign native parser component, invalid element clock, resimulation, expired lease or conflicting queue fail closed, not a new input owner or fabricated receipt.",
+    "source_contract": "SOURCE_IMPLEMENTED_54_AWAITING_EXTERNAL_VALIDATION",
+    "executable_acceptance": "NOT_ATTEMPTED"
+  },
+  {
+    "id": "R01-CONTACT-OFFLINE54-10",
+    "original_ordinal": 9,
+    "area": "GAUNTLET-PRESERVE",
+    "requirement": "Preserve existing native press/hold route and observation where admitted; do not assume special key exists in ADS hierarchy or certify comparator/conditional explosion from timing changes.",
+    "source_contract": "SOURCE_IMPLEMENTED_54_AWAITING_EXTERNAL_VALIDATION",
+    "executable_acceptance": "NOT_ATTEMPTED"
+  }
+]

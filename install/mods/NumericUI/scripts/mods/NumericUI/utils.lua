@@ -35,6 +35,10 @@ end
 -- only keeps the callers' argument order. Only pass the local player's ability extension: husk extensions error on
 -- get_ability_resource_cost_per_second.
 mod.ability_charge_time_remaining = function(ability_extension, buff_extension, ability_type)
+	-- A resource-based ability has no next integer charge or charge timer.
+	if not ability_type or ability_extension:uses_ability_charges(ability_type) ~= true then
+		return
+	end
 	local missing_resource_func = ability_extension.missing_ability_resource_until_next_charge
 
 	if not missing_resource_func or not ability_type then

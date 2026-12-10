@@ -24,7 +24,9 @@ function Lane.classify_status31(status, entry)
     if status=='done' or status=='written' or status=='already_done' then return 'COMPLETED' end
     if status=='already_correct' then return 'ALREADY_CORRECT' end
     if status=='below_400' or status=='disappeared' or status=='not_strict_godroll' or status=='surplus_canonical46'
-        or status=='no_safe_2plus2:no_h40_profile' then return 'NOT_APPLICABLE' end
+        or status=='no_safe_2plus2:no_h40_profile'
+        or status=='no_safe_2plus2:H40_DAUNTLESS_PROFILE_PROVISIONAL'
+        or status=='no_safe_2plus2:H40_HIVE_SCUM_PROFILE_PROVISIONAL' then return 'NOT_APPLICABLE' end
     if status=='native_slots_missing' then
         local item=entry and entry.item
         if item and tonumber(item.rarity) and tonumber(item.rarity)<5
@@ -121,10 +123,47 @@ local function known_perk_rank(mastery)
     local ok,v=pcall(Mastery.get_max_perk_rarity_unlocked_level,mastery)
     return ok and finite(v) or nil
 end
+-- OFFLINE43: static unlock/pattern evidence is not backend item authority.
+-- This read-only resolver is used by the existing catalogue lane; it never
+-- returns a 2+2 mutation target, even when the exact Mk is known.
+local function provisional_reason45(plan)
+    return plan.native_class45=='broker' and 'H40_HIVE_SCUM_PROFILE_PROVISIONAL' or 'H40_DAUNTLESS_PROFILE_PROVISIONAL'
+end
+local function native_profile43(entry,plan)
+    local item=entry and entry.item
+    if not plan or plan.read_only43~=true or type(item)~='table' then return nil,'PROFILE_UNKNOWN' end
+    local required=plan.native_class45 or 'dauntless'
+    local prefix=required=='broker' and 'HIVE_SCUM' or 'DAUNTLESS'
+    if canonical(entry.archetype)~=canonical(required) or entry.template~=plan.native_master43:match('([^/]+)$')
+        or item.name~=plan.native_master43 or item.weapon_template~=entry.template
+        or item.item_type~=(plan.native_kind43=='melee' and 'WEAPON_MELEE' or 'WEAPON_RANGED')
+        or type(item.parent_pattern)~='string' or item.parent_pattern=='' then return nil,prefix..'_NATIVE_IDENTITY_UNKNOWN' end
+    if type(MasterItems.get_item)~='function' then return nil,prefix..'_MASTER_UNAVAILABLE' end
+    local ok,master=pcall(MasterItems.get_item,item.name)
+    if not ok or type(master)~='table' or master.name~=item.name
+        or master.weapon_template~=entry.template or master.parent_pattern~=item.parent_pattern
+        or master.item_type~=item.item_type then return nil,prefix..'_MASTER_IDENTITY_UNKNOWN' end
+    local classes=master.archetypes
+    if type(classes)~='table' then return nil,prefix..'_MASTER_ARCHETYPES_UNKNOWN' end
+    local count=0;local allowed=false
+    for k,v in pairs(classes) do
+        if type(k)~='number' or k<1 or k%1~=0 or type(v)~='string' then return nil,prefix..'_MASTER_ARCHETYPES_UNKNOWN' end
+        count=count+1;if v==required then allowed=true end
+    end
+    if count~=#classes then return nil,prefix..'_MASTER_ARCHETYPES_UNKNOWN' end
+    if (count>0 or required=='broker') and not allowed then return nil,prefix..'_MASTER_ARCHETYPE_REJECTED' end
+    return {mark=entry.template,master=item.name,native_pattern=plan.native_pattern43,
+        parent_pattern=item.parent_pattern,stat_keys=plan.stat_keys43,preferred_dump_key=plan.preferred_dump_key43,
+        dump_basis=plan.dump_basis43,blessing_templates=plan.native_blessing_templates43,
+        perk_templates=plan.native_perk_templates43,status='READ_ONLY_NATIVE_APPLICABILITY',
+        live_trait_eligibility='UNVERIFIED',approved_2plus2=false},provisional_reason45(plan)
+end
+Lane.native_profile43=native_profile43
 local function resolve_targets(entry,catalog)
     local archetype=canonical(entry.archetype)
     local per_class=Profiles.by_class and Profiles.by_class[archetype]
     local plan=per_class and per_class[entry.template]
+    if plan and plan.read_only43 then return nil,provisional_reason45(plan) end
     if not plan or type(plan.perks)~='table' or type(plan.blessings)~='table' then
         return nil,'no_h40_profile'
     end
@@ -262,7 +301,7 @@ function Lane.prepare_material_targets47(mod, entries, current, masteries, finis
     end
     local now48=read_clock48()
     local seen,work,conflicts={},{},{}
-    local stats={requested=0,unknown=0,failed=0,cache_hits=0,shared_hits57=0,reason_counts={},retries58=0,details58={}}
+    local stats={requested=0,unknown=0,failed=0,cache_hits=0,shared_hits57=0,reason_counts={},retries58=0,details58={},dauntless43={},hive_scum45={}}
     mod._bi_material_discovery53=stats
     local function unknown(reason)
         stats.unknown=stats.unknown+1
@@ -280,7 +319,21 @@ function Lane.prepare_material_targets47(mod, entries, current, masteries, finis
         local a=canonical(entry.archetype);local mk=entry.template or entry.weapon_template or item and item.weapon_template
         local owner=entry.character_id and tostring(entry.character_id)
         local profile=Profiles.by_class[a] and Profiles.by_class[a][mk]
-        if owner and profile and item and type(item.name)=='string' and type(item.parent_pattern)=='string' then
+        if owner and profile and profile.read_only43 then
+            local observed,why=native_profile43({archetype=a,template=mk,item=item},profile)
+            if valid() then
+                local exact_item=type(item)=='table' and item or nil
+                local key=mk..'@'..tostring(exact_item and exact_item.name)
+                local observations=profile.native_class45=='broker' and stats.hive_scum45 or stats.dauntless43
+                if not observations[key] then
+                    -- At most one observation per exact native mark/identity in this batch.
+                    local n=0;for _ in pairs(observations) do n=n+1 end
+                    if n<(profile.native_class45=='broker' and 1 or 47) then observations[key]=observed or {mark=mk,status=why} end
+                    detail58(why,owner,a,mk,exact_item)
+                end
+                unknown(why)
+            end
+        elseif owner and profile and item and type(item.name)=='string' and type(item.parent_pattern)=='string' then
             local key=owner..'@'..a..'@'..item.parent_pattern..'@'..mk
             if not seen[key] then
                 seen[key]=item.name
@@ -405,7 +458,7 @@ function Lane.prepare_material_targets47(mod, entries, current, masteries, finis
                 local e=group.rows[1].entry
                 for class,plans in pairs(Profiles.by_class) do
                     local plan=plans[e.template]
-                    if plan and type(plan.perks)=='table' and type(plan.blessings)=='table' then
+                    if plan and not plan.read_only43 and type(plan.perks)=='table' and type(plan.blessings)=='table' then
                         local key=shared_key57(class,group.pattern,e.template,group.master)
                         local sig=table.concat(plan.perks,'\0')..'|'..table.concat(plan.blessings,'\0')
                         if not fresh57(cache.shared57[key],stamp,group.master,sig,300) then
@@ -450,6 +503,7 @@ local function resolve_blessing_targets(entry,catalog)
     local by_class=Profiles.by_class and Profiles.by_class[archetype]
     local profile=by_class and by_class[entry and entry.template]
     if not profile then return {traits={}},'no_candidate_profile' end
+    if profile.read_only43 then return {traits={}},provisional_reason45(profile) end
     if type(profile.blessings)~='table' or #profile.blessings~=2 then
         return {traits={}},'profile_blessings_invalid'
     end
@@ -461,10 +515,24 @@ local function resolve_blessing_targets(entry,catalog)
     return {traits=known},reason
 end
 
+local function provisional_profile43(entry)
+    local by_class=Profiles.by_class and Profiles.by_class[canonical(entry and entry.archetype)]
+    local profile=by_class and by_class[entry and entry.template]
+    return profile and profile.read_only43==true or false, profile and profile.read_only43 and provisional_reason45(profile) or nil
+end
+
+function Lane.trait_only_hold59(entry)
+    local by_class=Profiles.by_class and Profiles.by_class[canonical(entry and entry.archetype)]
+    local profile=by_class and by_class[entry and entry.template]
+    if not profile or profile.read_only43~=true then return false end
+    local native=native_profile43(entry,profile)
+    return native~=nil
+end
+
 local function has_blessing_profile(entry)
     local by_class=Profiles.by_class and Profiles.by_class[canonical(entry and entry.archetype)]
     local profile=by_class and by_class[entry and entry.template]
-    return profile and type(profile.blessings)=="table" and #profile.blessings==2 or false
+    return profile and not profile.read_only43 and type(profile.blessings)=="table" and #profile.blessings==2 or false
 end
 
 local function full_target_key(targets)
@@ -499,10 +567,158 @@ function Lane.is_mark_locked(mod,gear_id,requested_template)
         and type(entry.mark)=='string' and entry.mark~=requested_template
 end
 
+-- The existing MK36 intent owns this transition. No second mark POST or
+-- speculative trait write is introduced by this witness/commit pair.
+local function mark_record65(mod,id)
+    local account=account_id();local state=mod:get(LEDGER_KEY)
+    if not account or state~=nil and type(state)~='table' then return nil,false end
+    local book=state and state[account]
+    if book~=nil and (type(book)~='table' or book.version~=1 or type(book.items)~='table') then return nil,false end
+    local rec=book and book.items[tostring(id)]
+    if rec~=nil and type(rec)~='table' then return nil,false end
+    return rec,true,state,book
+end
+local function mark_persist65(mod,state,book,id,rec)
+    local account=account_id()
+    if not account or type(state)~='table' or state[account]~=book then return false end
+    local updated=table.clone(state);updated[account]=table.clone(book)
+    updated[account].items=table.clone(book.items);updated[account].items[tostring(id)]=rec
+    local ok,saved=pcall(function()
+        if mod:set(LEDGER_KEY,updated,false)==false then return false end
+        local dmf=get_mod('DMF')
+        if not dmf or type(dmf.save_unsaved_settings_to_file)~='function' then return false end
+        dmf.save_unsaved_settings_to_file()
+        return account_id()==account and table.equals(updated,Application.user_setting('mods_settings',mod:get_name(),LEDGER_KEY))
+    end)
+    return ok and saved==true
+end
+function Lane.prepare_mark65(mod,owner,id,item,source,target,pattern,generation)
+    local rec,known,state,book=mark_record65(mod,id)
+    if not known then return false end
+    if not rec then return true,nil end
+    if rec.blocked or rec.character_id~=owner or rec.family~=pattern or rec.mark~=source
+        or type(item)~='table' or current_mark(item)~=source or item.parent_pattern~=pattern then return false end
+    local candidate=table.clone(rec)
+    local changed=false
+    for _,kind in ipairs({'perks','traits'}) do
+        local group=candidate[kind]
+        if group~=nil then
+            if type(group)~='table' then return false end
+            candidate[kind]=table.clone(group)
+            local ok,reason=Policy.reconcile_group(candidate,kind,item[kind])
+            if not ok then return false end
+            if reason=='previous_post_confirmed' then changed=true end
+        end
+    end
+    if changed then
+        if not mark_persist65(mod,state,book,id,candidate) then return false end
+        rec=candidate
+    end
+    return true,{schema=1,account=account_id(),owner=owner,gear=tostring(id),family=pattern,source=source,target=target,
+        generation=generation,perks=Policy.signature(item.perks),traits=Policy.signature(item.traits),before=table.clone(rec)}
+end
+function Lane.mark_authorized65(mod,record,id,target)
+    local rec,known=mark_record65(mod,id)
+    local w=record and record.h40_rebind65
+    if not known then return false end
+    if not rec then return w==nil end
+    return type(w)=='table' and w.schema==1 and w.account==account_id() and w.owner==record.owner
+        and w.gear==tostring(id) and w.family==record.pattern and w.source==record.source
+        and w.target==target and w.generation==record.generation38 and table.equals(rec,w.before)
+end
+function Lane.commit_mark65(mod,record,id,item)
+    local w=record.h40_rebind65
+    if w==nil then return true end
+    local rec,known,state,book=mark_record65(mod,id)
+    if not known or not rec or w.schema~=1 or w.account~=account_id() or w.owner~=record.owner or w.gear~=tostring(id)
+        or w.family~=record.pattern or w.target~=record.target or w.source~=record.source or w.generation~=record.generation38
+        or rec.character_id~=w.owner or rec.family~=w.family or type(item)~='table' or current_mark(item)~=w.target
+        or item.parent_pattern~=w.family or (item.name or item.id)~=record.target_master
+        or Policy.signature(item.perks)~=w.perks or Policy.signature(item.traits)~=w.traits then return false end
+    local settled=rec.rebind65
+    if rec.mark==w.target and type(settled)=='table' and settled.generation==w.generation and settled.source==w.source
+        and settled.target==w.target and settled.family==w.family then return true end
+    if not table.equals(rec,w.before) then return false end
+    local updated=table.clone(rec)
+    -- Preserve old completion history and actual native T4 traits. Re-evaluate
+    -- the new profile with the existing multiset planner; matching slots do
+    -- not generate a mutation or a second purchase.
+    updated.rebind65={source=w.source,target=w.target,family=w.family,generation=w.generation,
+        prior_target_signature=rec.target_signature,prior_completed=rec.completed_once==true,
+        perks=w.perks,traits=w.traits}
+    updated.mark=w.target;updated.target_signature=nil
+    for _,kind in ipairs({'perks','traits'}) do
+        if type(rec[kind])=='table' then
+            updated[kind]=table.clone(rec[kind]);updated[kind].done=false
+        end
+    end
+    if not mark_persist65(mod,state,book,id,updated) then return false end
+    log(mod,'MK_REBIND65 state=TARGET_READBACK_PERSISTED source='..w.source..' target='..w.target)
+    return true
+end
+
+function Lane.next_owner61(mod,menu_scope64)
+    local owner=account_id()
+    local root=mod:get(LEDGER_KEY)
+    local book=owner and type(root)=='table' and root[owner]
+    local choices={}
+    for pattern,row in pairs(type(book)=='table' and type(book.mastery_h40)=='table' and book.mastery_h40 or {}) do
+        local intent=type(row)=='table' and row.fodder_intent
+        if type(intent)=='table' and intent.schema64==1 and intent.save_account==owner and intent.family==pattern
+            and type(intent.owner)=='string' then
+            choices[#choices+1]={owner=intent.owner,gear_id=intent.id,pattern=pattern,rank=1,tier=4,recovery64=true}
+        end
+    end
+    for pattern,row in pairs(type(book)=='table'  and type(book.mastery_wait146)=='table' and book.mastery_wait146 or {}) do
+        if type(row)=='table' and row.account_id==owner and type(row.next_context60)=='string' then
+            local tier=row.acquisition_priority60
+            local route=row.selected_route62
+            if (tier==1 or tier==2) and type(row.next_gear60)=='string' then
+                choices[#choices+1]={owner=row.next_context60,gear_id=row.next_gear60,pattern=pattern,rank=3,tier=tier}
+            elseif tier==3 and type(row.next_gear60)=='string' and type(route)=='table' and route.phase=='SELECTED' and type(route.scope)=='table'
+                and route.owner==row.next_context60 and route.obsolete==row.next_gear60 and route.offer==row.next_offer60
+                and route.scope.progression_save61==owner and route.scope.progression_pattern61==pattern
+                and route.scope.progression_old61==route.obsolete and route.scope.progression_wave61==route.wave then
+                choices[#choices+1]={owner=route.owner,gear_id=route.obsolete,pattern=pattern,rank=3,tier=tier,route=table.clone(route)}
+            elseif tier==4 and type(row.selected_route64)=='table' then
+                local selected=row.selected_route64
+                if selected.phase=='SELECTED' and selected.save_account==owner and selected.family==pattern
+                    and selected.owner==row.next_context60 and selected.offer==row.next_offer60
+                    and type(selected.identity)=='table' and selected.identity.owner==selected.owner then
+                    choices[#choices+1]={owner=selected.owner,pattern=pattern,rank=3,tier=4,route=table.clone(selected)}
+                end
+            end
+        end
+    end
+    if menu_scope64 then for i=#choices,1,-1 do if choices[i].tier==4 then table.remove(choices,i) end end end
+    table.sort(choices,function(a,b) if a.rank~=b.rank then return a.rank<b.rank end;if a.tier~=b.tier then return a.tier<b.tier end return a.pattern<b.pattern end)
+    return choices[1]
+end
+-- Exact selected plan retirement; a purchase receipt remains independent
+-- and is never removed or reinterpreted here. Replan only on proved changes.
+function Lane.clear_selected_route63(mod,hint,why)
+    local account=account_id()
+    local root=mod:get(LEDGER_KEY)
+    local book=account and type(root)=='table' and root[account]
+    local row=type(book)=='table' and type(book.mastery_wait146)=='table' and book.mastery_wait146[hint.pattern]
+    if type(row)~='table' or row.account_id~=account or row.acquisition_priority60~=3 or type(row.selected_route62)~='table'
+        or not table.equals(row.selected_route62,hint.route) then return false end
+    local updated=table.clone(root);local next_row=updated[account].mastery_wait146[hint.pattern]
+    next_row.selected_route62=false;next_row.next_context60=false;next_row.next_offer60=false;next_row.next_gear60=false;next_row.deferred_reason=why
+    local ok,saved=pcall(function()
+        mod:set(LEDGER_KEY,updated,false)
+        local dmf=get_mod('DMF')
+        if not dmf or type(dmf.save_unsaved_settings_to_file)~='function' then return false end
+        dmf.save_unsaved_settings_to_file()
+        local actual=Application.user_setting('mods_settings',mod:get_name(),LEDGER_KEY)
+        return type(actual)=='table' and table.equals(updated,actual)
+    end)
+    return ok and saved==true and account_id()==account
+end
 function Lane.run(mod,token,deps,options)
     local points_only=type(options)=='table' and options.points_only==true
     local fodder_only=type(options)=='table' and options.fodder_only==true
-    if fodder_only and (type(options)~='table' or options.final_phase_authorized~=true) then
+    if fodder_only and (type(options)~='table' or options.progression_authorized60~=true) then
         return Promise.resolved({blocked=true,reason='final_mastery_phase_not_authorized'})
     end
     if not mod or mod:get('h40_auto_craft117_enabled')~=true then
@@ -532,7 +748,7 @@ function Lane.run(mod,token,deps,options)
     if type(economy)~='table' or type(economy.rules)~='function' then
         return Promise.resolved({blocked=true,reason='mastery_economy123_unavailable'})
     end
-    local backend=Backend.new({mastery_economy=economy})
+    local backend=Backend.new({mastery_economy=economy,mutation_guard=deps.mutation_guard63})
     local blocked=false
     local function current()
         return deps.context_is_current(mod,token)==true
@@ -541,10 +757,27 @@ function Lane.run(mod,token,deps,options)
     end
     local function persist()
         if not current() then return false end
-        local ok,result=pcall(mod.set,mod,LEDGER_KEY,root_book,false)
-        -- Some DMF implementations report failed writes by returning false
-        -- rather than raising. Never assume ledger persistence on that path.
-        return ok and result~=false and current()
+        local ok,saved=pcall(function()
+            -- In fodder-only mode the existing nested MK36 owner may have
+            -- committed an H40 physical rebind. It owns items; this lane owns
+            -- the Mastery receipt/selection maps. Do not overwrite that rebind.
+            if fodder_only then
+                local latest=mod:get(LEDGER_KEY)
+                local current_book=type(latest)=='table' and latest[owner]
+                if current_book~=nil then
+                    if type(current_book)~='table' or current_book.version~=1 or type(current_book.items)~='table' then return false end
+                    book.items=table.clone(current_book.items)
+                end
+            end
+            local result=mod:set(LEDGER_KEY,root_book,false)
+            if result==false then return false end
+            local dmf=get_mod("DMF")
+            if not dmf or type(dmf.save_unsaved_settings_to_file)~="function" then return false end
+            dmf.save_unsaved_settings_to_file()
+            local actual=Application.user_setting("mods_settings",mod:get_name(),LEDGER_KEY)
+            return type(actual)=="table" and table.equals(root_book,actual)
+        end)
+        return ok and saved==true and current()
     end
     local function snapshot()
         return deps.fresh_snapshot()
@@ -742,8 +975,16 @@ function Lane.run(mod,token,deps,options)
     local function process_entry(entry,state)
         if not current() then return Promise.resolved('context_changed') end
         local mark_intents=mod:get('_betterinventory_mk36_intents')
-        if mark_intents~=nil and (type(mark_intents)~='table' or mark_intents[tostring(entry.gear_id)]~=nil) then
-            return Promise.resolved('uncertain_native_intent')
+        if mark_intents~=nil then
+            if type(mark_intents)~='table' then return Promise.resolved('uncertain_native_intent') end
+            local mark=mark_intents[tostring(entry.gear_id)]
+            if mark~=nil then
+                local terminal=type(mark)=='table' and mark.owner==entry.character_id and mark.account==owner
+                    and type(entry.item)=='table' and mark.pattern==entry.item.parent_pattern
+                    and (mark.status=='TARGET_CONFIRMED' and mark.target==entry.template
+                        or mark.status=='REJECTED_NATIVE' and mark.source==entry.template)
+                if not terminal then return Promise.resolved('uncertain_native_intent') end
+            end
         end
         if type(entry.item)~='table' or type(entry.item.parent_pattern)~='string' or type(entry.item.name)~='string' then
             return Promise.resolved('item_identity_unavailable')
@@ -771,6 +1012,9 @@ function Lane.run(mod,token,deps,options)
                 end
             end
         end
+        local profile_class=Profiles.by_class[canonical(entry.archetype)]
+        local current_profile=profile_class and profile_class[entry.template]
+        if current_profile and current_profile.read_only43 then return Promise.resolved('no_safe_2plus2:'..provisional_reason45(current_profile)) end
         if rec.mark~=entry.template then
             if rec.ever_written or rec.completed_once then return Promise.resolved('mark_changed_reverse_pending') end
             -- A pre-crafting, manually changed Mk does not create a new UUID.
@@ -875,7 +1119,7 @@ function Lane.run(mod,token,deps,options)
                 local key=tostring(entry.character_id)..'@'..class..'@'..tostring(entry.item and entry.item.parent_pattern)..'@'..tostring(entry.template)
                 local cache=mod._bi_material_targets47
                 local known=cache and cache.account==owner and cache.targets and cache.targets[key]
-                if entry.strict_godroll and configured and not known and not prepared[key] and discoveries46<12 then
+                if entry.strict_godroll and configured and not configured.read_only43 and not known and not prepared[key] and discoveries46<12 then
                     discoveries46=discoveries46+1
                     prepared[key]=true
                     chain=chain:next(function()
@@ -934,6 +1178,15 @@ function Lane.run(mod,token,deps,options)
                 if rec and (rec.ever_written or rec.completed_once) and entry.template~=rec.mark and not rec.blocked then
                     chain=chain:next(function(ok)
                         if not ok or not current() then return false end
+                        local intents=mod:get('_betterinventory_mk36_intents')
+                        -- Never reverse a dispatched or confirmed authorized
+                        -- change merely because ledger readback is incomplete.
+                        if intents~=nil and (type(intents)~='table' or intents[tostring(entry.gear_id)]~=nil) then
+                            log(mod,'MK_REBIND65 state=MARK_INTENT_RECONCILIATION_REQUIRED')
+                            local pending=type(intents)=='table' and intents[tostring(entry.gear_id)]
+                            return type(pending)=='table' and pending.account==owner and pending.owner==entry.character_id
+                                and pending.pattern==rec.family and tostring(pending.gear_id or entry.gear_id)==tostring(entry.gear_id)
+                        end
                         return deps.get_mastery(rec.family):next(function(data)
                             local marks_ok,marks=pcall(Mastery.get_all_mastery_marks,data)
                             if not marks_ok or type(marks)~='table' then return false end
@@ -978,11 +1231,16 @@ function Lane.run(mod,token,deps,options)
             resolve_targets=resolve_targets,
             resolve_blessing_targets=resolve_blessing_targets,
             has_blessing_profile=has_blessing_profile,
+            provisional_profile43=provisional_profile43,
             policy=Policy, mastery_policy=MasteryPolicy, economy=economy,
             reserve_floor=FLOOR_MASTERY,max_operations=MAX_MASTERY_WRITES,
             allocation_only=not fodder_only, fodder_only=fodder_only,
-            final_phase_current=type(options)=='table' and options.final_phase_current or nil,
-            normal_cycle_id=type(options)=='table' and options.normal_cycle_id or nil})
+            progression_current60=type(options)=='table' and options.progression_current60 or nil,
+            global_scan60=deps.global_scan60,ordinary_offer60=deps.ordinary_offer60,owner_wallets62=deps.owner_wallets62,
+            owned_quote61=deps.owned_quote61,qualified_marks61=deps.qualified_marks61,
+            execute_owned61=deps.execute_owned61,execute_replacement61=deps.execute_replacement61,
+            normal_cycle_id=type(options)=='table' and options.normal_cycle_id or nil,
+            selected_only64=type(options)=='table' and options.selected_only64==true})
     end
     if fodder_only then
         -- The owned-weapon, curio and free-point phases have already settled.
@@ -996,6 +1254,8 @@ function Lane.run(mod,token,deps,options)
                 batch_exhausted=mastery and mastery.batch_exhausted==true,
                 blocked=mastery and mastery.blocked or false,
                 reason=mastery and mastery.reason,
+                global_progress=mastery and mastery.global_progress or 0,
+                partial_power_admission67=mastery and mastery.partial_power_admission67==true,
                 fodder_only=true}
         end)
     end

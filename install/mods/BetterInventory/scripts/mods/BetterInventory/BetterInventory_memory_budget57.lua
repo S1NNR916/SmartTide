@@ -62,7 +62,7 @@ end
 
 function M.progress(result)
     local r=type(result)=='table' and result or {}
-    return r.reason=='SELL' or r.reason=='MASTERY' or r.reason=='REPLACED_KEEP_NEEDED' or r.reason=='OWNED57_CATALOG_BATCH_PENDING' or (tonumber(r.marks_changed56) or 0)>0
+    return r.progress==true or r.reason=='SELL' or r.reason=='MASTERY' or r.reason=='REPLACED_KEEP_NEEDED' or r.reason=='OWNED57_CATALOG_BATCH_PENDING' or (tonumber(r.marks_changed56) or 0)>0
 end
 function M.retry_delay(progress,failures)
     if progress then return 5,0 end

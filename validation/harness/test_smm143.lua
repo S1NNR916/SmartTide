@@ -9,7 +9,8 @@ function mod:hook_safe(c,m,f)assert(not hooks[c..'.'..m],'duplicate hook');hooks
 function mod:command(k,_,f)commands[k]=f end
 function mod:info(fmt,...)logs[#logs+1]=string.format(fmt,...)end
 function mod:echo()end
-get_mod=function(n)assert(n=='SmartMatchmaking');return mod end
+local io_fixture34
+get_mod=function(n)if n=='SmartMatchmaking' then return mod elseif n=='information_overload' then return io_fixture34 end end
 Log={info=function(_,fmt,...)logs[#logs+1]=string.format(fmt,...)end}
 Managers={state={},ui={}}
 -- Native table.enum helper; settings registration is a read-only boundary.
@@ -61,16 +62,17 @@ local function begin(m,opts)
   if not f.no_widget then self._message_widgets[i]={};f.messages[#f.messages+1]=text end
  end
  f.chat=chat
- local sys={_support_objective_groups=false}
- -- MissionObjectiveSystem._get_objective_group returns the global storage
- -- group for every requested group when objective groups are disabled.
- function sys:active_objective(n,g)return f.by_name[n] end
+ local sys={}
+ -- 1.14 native objective group identity is exact, global group is zero.
+ function sys:active_objective(n,g)local o=f.by_name[n];if o and o:group_id()==g then return o end end
+ function sys:get_override_group_id_from_objective(n)local d=f.defs[n];return d and d.group_id end
+ function sys:get_objective_group_id_from_level(level,locality)if level=='current' then return locality=='sub_level' and 519 or 7 end end
  function sys:active_objectives()f.scans=f.scans+1;return f.active end
  function sys:objective_definition(n)local d=f.defs[n];if not d then return end;local x={};for k,v in pairs(d)do x[k]=v end;x.objective_category=d.objective_category or 'default';return x end
  f.sys=sys
  local gm={current_location_index=function()return f.location end,get_current_wave=function()return f.wave end,get_islands_completed=function()return f.island end}
- gm._game_mode_logic={current_section=function()return {levels_data={{level='current',spawned=true}}}end}
- f.state={game_mode={game_mode_name=function()return f.mode end,game_mode=function()return gm end},mission={mission_name=function()return f.mission end,mission=function()return f.template end},unit_spawner={fully_hot_join_synced=function()return f.ready end,index_by_level=function(_,l)return l=='current' and 7 or 8 end},extension={system=function(_,name)if name=='mission_objective_system' then return sys end end}}
+ gm.current_section=function()return {extraction_level='current'}end
+ f.state={game_mode={game_mode_name=function()return f.mode end,game_mode=function()return gm end},mission={mission_name=function()return f.mission end,mission=function()return f.template end},unit_spawner={is_hot_join_sync_complete=function()return f.ready end,index_by_level=function(_,l)return l=='current' and 7 or 8 end},extension={system=function(_,name)if name=='mission_objective_system' then return sys end end}}
  Managers.state=f.state;Managers.ui={ui_constant_elements=function()return {element=function(_,n)if n=='ConstantElementChat' and f.chat_ready then return chat end end}end}
  F=f;return f
 end
@@ -80,7 +82,7 @@ local function obj(f,n,opts)
  local vis=opts.visible;if vis==nil then vis=d.hidden~=true end
  local side=opts.side==true;local category=opts.category or d.objective_category or (side and 'side_mission' or 'default')
  local hud=opts.hud;if hud==nil then hud=vis end;local hidden=opts.hidden;if hidden==nil then hidden=not vis end
- return {name=function()return n end,group_id=function()return opts.group or 1 end,use_hud=function()return hud end,hide_widget=function()return hidden end,locally_added=function()return opts.local_only==true end,is_side_mission=function()return side end,objective_category=function()return category end,event_type=function()return d.event_type or 'None' end,music_wwise_state=function()return d.music_wwise_state end,objective_type=function()return d.mission_objective_type end,incremented_progression=function()return opts.increment end,max_incremented_progression=function()return opts.max_increment end}
+ return {name=function()return n end,group_id=function()return opts.group or 0 end,use_hud=function()return hud end,hide_widget=function()return hidden end,locally_added=function()return opts.local_only==true end,is_side_mission=function()return side end,objective_category=function()return category end,event_type=function()return d.event_type or 'None' end,music_wwise_state=function()return d.music_wwise_state end,objective_type=function()return d.mission_objective_type end,incremented_progression=function()return opts.increment end,max_incremented_progression=function()return opts.max_increment end}
 end
 local function put(f,items)
  f.active={};f.by_name={};for _,o in ipairs(items or {})do f.active[o]=true;f.by_name[o:name()]=o end
@@ -94,7 +96,7 @@ local function enter(f)invoke('GameplayStateRun.on_enter',f.instance);mod.update
 local function last(f)return f.messages[#f.messages]end
 local function number_stage(f,n,total)assert(last(f) and last(f):match('^Etap misji: '..n..'/'..total..'[%s%-]'),'wrong numbered publication: '..tostring(last(f)))end
 local function phase(f,name)eq(last(f),'Etap misji: '..name)end
-local function reviewed_phase(f,name)phase(f,'?/? - '..name)end
+local function reviewed_phase(f,name)eq(#f.messages,0)end
 local count_numbered=0
 for _,m in ipairs(keys(cat))do local c=cat[m]
  if c.numbered then
@@ -140,13 +142,13 @@ run('spillway_visible_phases',function()
  local groups={{'Dotarcie do posterunku','traversal_depths_chasm','traversal_dam'},{'Zdobycie symbolu','midevent_locate_symbol','midevent_eliminate_target','midevent_memorize_symbol','midevent_activate_bridge'},{'Labirynt kanałów','sewer_labyrinth','decoder_trap_a','decoder_trap_b','second_decoder_trap_a','second_decoder_trap_a_02','second_decoder_trap_a_03','demolition_trap_01','demolition_trap_02','demolition_trap_03'},{'Dotarcie do kryjówki','locate_lair'},{'Finał','endevent_eliminate_psyker_boss'}}
  local i=0
  for _,g in ipairs(groups)do for j=2,#g do i=i+1;put(f,{obj(f,p..g[j])});if i==1 then enter(f)else dirty(f)end;reviewed_phase(f,g[1])end end
- eq(#f.messages,#groups);put(f,{obj(f,p..'endevent_boss_music')});dirty(f);eq(#f.messages,#groups)
+ eq(#f.messages,0);put(f,{obj(f,p..'endevent_boss_music')});dirty(f);eq(#f.messages,0)
  assert(not cat.spillway.numbered,'unsupported complete ordinal')
 end)
 run('sync_hotjoin_exact_identity',function()
- local f=begin('km_heresy',{ready=false});put(f,{obj(f,'objective_km_heresy_disrupt_ritual')});enter(f);eq(#f.messages,0)
- f.ready=true;invoke('UnitSpawnerManager.rpc_is_fully_hot_join_synced');mod.update(.02);reviewed_phase(f,'Przerwanie rytuału');eq(#f.messages,1)
- invoke('UnitSpawnerManager.rpc_is_fully_hot_join_synced');mod.update(.02);eq(#f.messages,1)
+ local f=begin('dm_propaganda',{ready=false});put(f,{obj(f,'objective_dm_propaganda_enter_tower')});enter(f);eq(#f.messages,0)
+ f.ready=true;invoke('UnitSpawnerManager.rpc_hot_join_sync_complete',F.state.unit_spawner);mod.update(.02);number_stage(f,2,4);eq(#f.messages,1)
+ invoke('UnitSpawnerManager.rpc_hot_join_sync_complete',F.state.unit_spawner);mod.update(.02);eq(#f.messages,1)
 end)
 run('wrong_level_template_mode',function()
  for _,o in ipairs({{level='wrong'},{template='wrong'},{mode='expedition'}})do local f=begin('spillway',o);put(f,{obj(f,'objective_spillway_endevent_eliminate_psyker_boss')});enter(f);assert(not (last(f) or ''):find('Finał',1,true)) end
@@ -156,24 +158,24 @@ run('header_unknown_side_and_conflict',function()
  put(f,{obj(f,p..'traversal_dam'),obj(f,'side_mission_grimoire',{side=true,visible=true,group=0})});dirty(f);eq(#f.messages,before)
  put(f,{obj(f,p..'traversal_dam'),obj(f,p..'midevent_locate_symbol')});dirty(f);eq(#f.messages,before)
  put(f,{obj(f,p..'midevent_locate_symbol')});dirty(f);reviewed_phase(f,'Zdobycie symbolu')
- local old=f.defs[p..'midevent_locate_symbol'];local clone={};for k,v in pairs(old)do clone[k]=v end;clone.header='wrong';put(f,{obj(f,p..'midevent_locate_symbol',{definition=clone})});dirty(f);phase(f,'?/?');f.defs[p..'midevent_locate_symbol']=old
+ local old=f.defs[p..'midevent_locate_symbol'];local clone={};for k,v in pairs(old)do clone[k]=v end;clone.header='wrong';put(f,{obj(f,p..'midevent_locate_symbol',{definition=clone})});dirty(f);eq(#f.messages,0);f.defs[p..'midevent_locate_symbol']=old
 end)
 run('no_chat_retry_and_native_reset',function()
- local f=begin('spillway',{chat_ready=false});local p='objective_spillway_';put(f,{obj(f,p..'traversal_dam')});enter(f);eq(#f.messages,0)
+ local f=begin('dm_propaganda',{chat_ready=false});local p='objective_dm_propaganda_';put(f,{obj(f,p..'enter_tower')});enter(f);eq(#f.messages,0)
  f.chat_ready=true;f.no_insert=true;invoke('UIConstantElements._add_element',{}, {class_name='ConstantElementChat'});mod.update(.02);eq(#f.messages,0)
- f.no_insert=false;put(f,{obj(f,p..'endevent_eliminate_psyker_boss')});dirty(f);reviewed_phase(f,'Finał');eq(#f.messages,1)
- put(f,{obj(f,p..'traversal_dam')});dirty(f);reviewed_phase(f,'Dotarcie do posterunku');eq(#f.messages,2)
+ f.no_insert=false;put(f,{obj(f,p..'demolition_a')});dirty(f);number_stage(f,3,4);eq(#f.messages,1)
+ put(f,{obj(f,p..'enter_tower')});dirty(f);eq(#f.messages,1)
 end)
 run('exit_hub_disable_reattach',function()
- local f=begin('spillway');put(f,{obj(f,'objective_spillway_traversal_dam')});enter(f);local before=#f.messages
+ local f=begin('dm_propaganda');put(f,{obj(f,'objective_dm_propaganda_enter_tower')});enter(f);local before=#f.messages
  mod.on_disabled();dirty(f);eq(#f.messages,before);mod.on_enabled();invoke('GameplayStateRun.update',f.instance);mod.update(.02);eq(#f.messages,before+1)
  local h=hooks['GameplayStateRun.on_exit'];local n=0;h.f(function()n=n+1 end,f.instance);eq(n,1);local count=#f.messages;dirty(f);eq(#f.messages,count)
  for _,m in ipairs({'hub','training_grounds','shooting_range','prologue','future_unknown'})do local g=begin('spillway');g.mode=m;put(g,{obj(g,'objective_spillway_traversal_dam')});enter(g);eq(#g.messages,0)end
 end)
 run('expedition_counter_extraction',function()
  local f=begin('exp_wastes');f.location=2;put(f,{obj(f,'expedition_location',{group=0,category='overarching',increment=2,max_increment=4})});enter(f);phase(f,'2/4')
- put(f,{obj(f,'expedition_location',{group=0,category='overarching',increment=2,max_increment=4}),obj(f,'objective_expedition_enter_valkyrie',{group=8})});invoke('ExpeditionLogicBase._load_location_by_index');mod.update(.02);phase(f,'2/4')
- put(f,{obj(f,'expedition_location',{group=0,category='overarching',increment=2,max_increment=4}),obj(f,'objective_expedition_enter_valkyrie',{group=7})});invoke('ExpeditionLogicBase._load_location_by_index');mod.update(.02);phase(f,'2/4 - Ewakuacja');local n=#f.messages;invoke('ExpeditionLogicBase._load_location_by_index');mod.update(.02);eq(#f.messages,n)
+ put(f,{obj(f,'expedition_location',{group=0,category='overarching',increment=2,max_increment=4}),obj(f,'objective_expedition_enter_valkyrie',{group=8})});invoke('ExpeditionGenerationHandler._load_location_by_index');mod.update(.02);phase(f,'2/4')
+ put(f,{obj(f,'expedition_location',{group=0,category='overarching',increment=2,max_increment=4}),obj(f,'objective_expedition_enter_valkyrie',{group=7})});invoke('ExpeditionGenerationHandler._load_location_by_index');mod.update(.02);phase(f,'2/4 - Ewakuacja');local n=#f.messages;invoke('ExpeditionGenerationHandler._load_location_by_index');mod.update(.02);eq(#f.messages,n)
 end)
 local surv
 for k,v in pairs(cat)do if v.mode=='survival' then surv=k end end
@@ -183,7 +185,7 @@ run('mortis_native_island_wave',function()
  f.wave=n+1;invoke('GameModeSurvival.on_wave_started');mod.update(.02);eq(#f.messages,before+1)
 end)
 run('hook_manifest_native_return_identity',function()
- eq(#keys(hooks),38)
+ eq(#keys(hooks),40)
  local f=begin('spillway')
  for _,k in ipairs(keys(hooks))do local h=hooks[k];print('SMM_HOOK|'..k..'|'..h.kind)
   if h.kind=='hook' then
@@ -201,21 +203,20 @@ end)
 -- this candidate. MAIN_MEMBER is an observation of the filtered visible set,
 -- not an invented raw active objective. Hidden and side observations retain
 -- their observed visibility and are included only as ignored boundary items.
-local retained_overlap={B2_run1=4,B135_5_run3=2,B135_5_run9=3}
-local reviewed_ordinal={B2_run2=true,B2_run3=true,B135_5_run10=true,B135_5_run11=true,
- B135_5_run12=true,B135_5_run13=true}
-local reviewed_display={
- ['Etap misji: Przetrwanie wydarzenia']='Etap misji: ?/? - Przetrwanie wydarzenia',
- ['Etap misji: Pokonanie potwora']='Etap misji: ?/? - Pokonanie potwora',
- ['Etap misji: Przyzywacze']='Etap misji: ?/? - Przyzywacze',
- ['Etap misji: Przerwanie rytuału']='Etap misji: ?/? - Przerwanie rytuału',
-}
+-- OFFLINE34: historical publications remain in frozen trace data. New
+-- presentation expectations filter non-ordinal text and repeat receipts;
+-- historical raw group 1 was global before native 1.14 exact-group migration.
 local function historical_stage_replay(r)
  local f=begin(r.mission,{ready=false});local sets={};for _,x in ipairs(r.snapshots)do sets[x.set_id]=x end
- local overlap=retained_overlap[r.id]
- if overlap then eq(r.expected_publications[overlap],'Etap misji: ?/4') end
- local function current_text(text)
-  return reviewed_ordinal[r.id] and reviewed_display[text] or text
+ local function expected_prefix(count)
+  local result={}
+  for i=1,count do
+   local text=r.expected_publications[i]
+   if text and text:match('^Etap misji: %d+/%d+ %- ') and cat[r.mission].numbered then
+    if result[#result]~=text then result[#result+1]=text end
+   end
+  end
+  return result
  end
  local started=false;local publications=0;local nsets=0
  for _,step in ipairs(r.steps)do
@@ -229,27 +230,23 @@ local function historical_stage_replay(r)
      assert(m.visible~='false' and m.use_hud~='false','contradictory visible main evidence '..o.name)
      if m.header and m.header~='UNKNOWN' then eq(native.header,m.header)end
     end
-    items[#items+1]=obj(f,o.name,{group=o.group});member[o.name]=true
+    items[#items+1]=obj(f,o.name,{group=o.group==1 and 0 or o.group});member[o.name]=true
    end
    for _,o in ipairs(ss.ignored or {})do if not member[o.name] then items[#items+1]=obj(f,o.name,{group=o.group,visible=false,side=o.side,category=o.category}) end end
    put(f,items)
    if not started then
-    enter(f);eq(#f.messages,0);f.ready=true;invoke('UnitSpawnerManager.rpc_is_fully_hot_join_synced');mod.update(.02);started=true
+    enter(f);eq(#f.messages,0);f.ready=true;invoke('UnitSpawnerManager.rpc_hot_join_sync_complete',F.state.unit_spawner);mod.update(.02);started=true
    else dirty(f) end
    nsets=nsets+1
   elseif step.empty_fallback then mod.update(5.1) end
-  -- The recorded tower/demolition overlap retained the last known ordinal
-  -- in B18. Keep exact counts and order before and after that one transition.
-  local retained=overlap and step.expected_count==overlap
-  local count=step.expected_count-(overlap and step.expected_count>=overlap and 1 or 0)
-  eq(#f.messages,count)
-  eq(last(f) or '',current_text(retained and r.expected_publications[overlap-1] or step.expected_last))
-  if step.expected_new and not retained then publications=publications+1;eq(last(f),current_text(step.expected_new)) end
+  local expected=expected_prefix(step.expected_count)
+  eq(#f.messages,#expected)
+  for i,v in ipairs(expected)do eq(f.messages[i],v)end
+  publications=#expected
  end
- eq(#f.messages,#r.expected_publications-(overlap and 1 or 0))
- for i,v in ipairs(r.expected_publications)do
-  if i~=overlap then eq(f.messages[i-(overlap and i>overlap and 1 or 0)],current_text(v)) end
- end
+ local expected=expected_prefix(#r.expected_publications)
+ eq(#f.messages,#expected)
+ for i,v in ipairs(expected)do eq(f.messages[i],v)end
  if r.historical_ordinal_agrees~=nil then eq(r.historical_ordinal_agrees,true)end
  assert(r.complete_from_start==false)
  print('SMM_REPLAY|'..r.id..'|'..nsets..'|'..publications..'|'..#r.historical_publications..'|'..r.source_event_count)
@@ -349,7 +346,7 @@ local function party_replay(r)
   elseif kind=='CLOCK_SYNC' then invoke('GameplayStateRun.rpc_sync_clock',f and f.instance or {},nil,tonumber(e.native_clock_s),tonumber(e.offset));assert(actual(kind));checks=checks+1
   elseif kind=='NATIVE_SYNC_COMPLETE' then
    local snap=find_next(events,i,'SNAPSHOT','SYNC');if snap then p:set_roster(snap)end
-   assert(f);f.ready=true;invoke('UnitSpawnerManager.rpc_is_fully_hot_join_synced');mod.update(.02);eq(#emissions(kind,mark),1);checks=checks+1;seen.sync=true
+   assert(f);f.ready=true;invoke('UnitSpawnerManager.rpc_hot_join_sync_complete',F.state.unit_spawner);mod.update(.02);eq(#emissions(kind,mark),1);checks=checks+1;seen.sync=true
   elseif kind=='SNAPSHOT' then
    p:set_roster(e)
    if e.label=='PERIODIC' then
@@ -405,15 +402,15 @@ run('party_gameplay_without_sync_and_roster_unknown',function()
  local p,mark=party_reset(2);wrapper('PartyImmateriumManager.wanted_mission_selected',p.pm,'qp:challenge=3|resistance=3',false)
  p:set_roster({party_size='2',original_teammates_retained='1',connected_members='4',local_human_roster_count='4',local_human_present='false',local_mission_identity_complete='false'})
  local f=actual_mission({mission='cm_habs',challenge='3',resistance='3'},p,false);local id=keys(cat.cm_habs.numbered.by_objective)[1];put(f,{obj(f,id)});enter(f);eq(#f.messages,0);local e=recent('SNAPSHOT',mark,'ENTER');eq(e.local_human_present,'false');eq(e.local_mission_identity_complete,'false');eq(e.original_teammates_in_local_mission,'UNKNOWN');eq(e.sync_seen,'false')
- p:set_roster({party_size='2',original_teammates_retained='1',connected_members='4',local_human_roster_count='4',original_teammates_in_local_mission='1',local_human_present='true',local_mission_identity_complete='true'});f.ready=true;invoke('UnitSpawnerManager.rpc_is_fully_hot_join_synced');mod.update(.02);eq(#f.messages,1);e=recent('SNAPSHOT',mark,'SYNC');eq(e.original_teammates_in_local_mission,'1');eq(e.party_size,'2');eq(e.local_human_roster_count,'4');eq(e.sync_seen,'true')
+ p:set_roster({party_size='2',original_teammates_retained='1',connected_members='4',local_human_roster_count='4',original_teammates_in_local_mission='1',local_human_present='true',local_mission_identity_complete='true'});f.ready=true;invoke('UnitSpawnerManager.rpc_hot_join_sync_complete',F.state.unit_spawner);mod.update(.02);eq(#f.messages,1);e=recent('SNAPSHOT',mark,'SYNC');eq(e.original_teammates_in_local_mission,'1');eq(e.party_size,'2');eq(e.local_human_roster_count,'4');eq(e.sync_seen,'true')
  local count=#f.messages;p:set_cohort({party_size='1',original_teammates_retained='0'});invoke('PartyImmateriumManager._handle_party_update_event',p.pm,p.party);mod.update(.02);eq(#f.messages,count)
 end)
 run('party_hotjoin_reconnect_origin_and_new_stage_sync',function()
  local p,mark=party_reset(2);wrapper('PartyImmateriumManager.wanted_mission_selected',p.pm,'qp:challenge=3|resistance=3',false);invoke('PartyImmateriumManager._hot_join_ticket',p.pm)
  p:set_roster({party_size='2',original_teammates_retained='1',connected_members='4',local_human_roster_count='4',original_teammates_in_local_mission='1'});local e={mission='dm_propaganda',challenge='3',resistance='3'}
- local f=actual_mission(e,p,false);put(f,{obj(f,'objective_dm_propaganda_enter_tower')});enter(f);f.ready=true;invoke('UnitSpawnerManager.rpc_is_fully_hot_join_synced');mod.update(.02);number_stage(f,2,4)
+ local f=actual_mission(e,p,false);put(f,{obj(f,'objective_dm_propaganda_enter_tower')});enter(f);f.ready=true;invoke('UnitSpawnerManager.rpc_hot_join_sync_complete',F.state.unit_spawner);mod.update(.02);number_stage(f,2,4)
  wrapper('GameplayStateRun.on_exit',f.instance);invoke('PartyImmateriumManager._on_join_party',p.pm,true);eq(recent('PARTY_JOINED',mark).reconnect,'true');eq(recent('PARTY_JOINED',mark).original_teammates_retained,'1')
- local g=actual_mission(e,p,false);put(g,{obj(g,'objective_dm_propaganda_demolition_a')});enter(g);eq(#g.messages,0);g.ready=true;invoke('UnitSpawnerManager.rpc_is_fully_hot_join_synced');mod.update(.02);number_stage(g,3,4);eq(#emissions('ATTEMPT_BEGIN',mark),1);eq(#emissions('GAMEPLAY_ENTER',mark),2);eq(#emissions('NATIVE_SYNC_COMPLETE',mark),1)
+ local g=actual_mission(e,p,false);put(g,{obj(g,'objective_dm_propaganda_demolition_a')});enter(g);eq(#g.messages,0);g.ready=true;invoke('UnitSpawnerManager.rpc_hot_join_sync_complete',F.state.unit_spawner);mod.update(.02);number_stage(g,3,4);eq(#emissions('ATTEMPT_BEGIN',mark),1);eq(#emissions('GAMEPLAY_ENTER',mark),2);eq(#emissions('NATIVE_SYNC_COMPLETE',mark),1)
 end)
 run('dm_propaganda_conflict_and_native_reset',function()
  local f=begin('dm_propaganda');put(f,{obj(f,'objective_dm_propaganda_enter_tower')});enter(f);number_stage(f,2,4)
@@ -425,7 +422,7 @@ run('dm_propaganda_conflict_and_native_reset',function()
  hooks['MissionObjectiveSystem.reset_mission_objective'].f(function(sys,name,group)
   eq(sys:active_objective(name,group),f.by_name[name]);assert(f.by_name[name]);put(f,{})
  end,
-  f.sys,'objective_dm_propaganda_demolition_a',1)
+  f.sys,'objective_dm_propaganda_demolition_a',0)
  put(f,{obj(f,'objective_dm_propaganda_enter_tower')});dirty(f);number_stage(f,2,4)
 end)
 if trace then

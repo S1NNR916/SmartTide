@@ -1,0 +1,64 @@
+{
+  "group": "P1-B18-MELEE-NATIVE-CONTACT-OBSERVATION-REGRESSION-11",
+  "status": "SOURCE_CORRECTED_AWAITING_EXTERNAL_RUNTIME_CONFIRMATION",
+  "record": "validation/requirements_b18/incidents/P1-B18-MELEE-NATIVE-CONTACT-OBSERVATION-REGRESSION-11/INCIDENT_RECORD.json",
+  "source_contracts": "validation/migration_114/OFFLINE43_SOURCE_CONTRACTS.json",
+  "report": "validation/migration_114/OFFLINE43_RUNTIME_EVIDENCE_AND_REPAIR_REPORT.md",
+  "acceptance": "validation/requirements_b18/incidents/P1-B18-MELEE-NATIVE-CONTACT-OBSERVATION-REGRESSION-11/HOTFIX11_ACCEPTANCE_CASES.json",
+  "functional_lua_files": 8,
+  "scoped_source_corrections": 8,
+  "new_cases": 36,
+  "remaining": "Raw OFFLINE42 log not accessible; all runtime observations are user-supplied excerpts. Exact b839638 native reference and full installed bytes pending. Need actual synchronous exact contact/report correlation, ownership and terminal evidence, sticky/special/subclass routes and asynchronous RPC boundaries; no inferred damage attribution. H40 live master/trait eligibility and approved Dauntless 2+2 still pending.",
+  "executable_acceptance": "NOT_ATTEMPTED",
+  "runtime_confirmation": "PENDING",
+  "runtime_evidence": "validation/migration_114/OFFLINE43_RUNTIME_EVIDENCE.json",
+  "changes": [
+    {
+      "path": "install/mods/SmartMelee/scripts/mods/SmartMelee/SmartMeleeSwingTelemetry.lua",
+      "before_sha256": "0ed4375fcb1a5950cbf28fcd0ff8876fa0932809e94264f18cb8c126f4c5c934",
+      "after_sha256": "4bd1a79adad9d6f61fdd6036e384b985468aca3510e5b47699ef1f31d4ade3e1"
+    },
+    {
+      "path": "install/mods/SmartMelee/scripts/mods/SmartMelee/SmartMeleeCatalogDiagnostics.lua",
+      "before_sha256": "936960423b31f5c69c683848165f376afff2166bd1119788a959e8eb6544326f",
+      "after_sha256": "3da9aea948820d953efb60ca1a3c9ce936e749b242ca18c4c8f230cda2abac75"
+    },
+    {
+      "path": "install/mods/SmartAbilities/scripts/mods/SmartAbilities/SmartAbilitiesNativeSettlement19.lua",
+      "before_sha256": "b52de4bf2077cd314c9313d1c22eeb97f3657b176929cc028cac931292c2d267",
+      "after_sha256": "037dddee66cdea8f63f2c25b142cf8297b25596adc23255ceca20a599bb80089"
+    },
+    {
+      "path": "install/mods/SmartAbilities/scripts/mods/SmartAbilities/SmartAbilitiesActionCoordinator.lua",
+      "before_sha256": "3e0ad0d361a2c364ecda359cadd5b90cb891201eb88256ba7522ab66f2bae845",
+      "after_sha256": "eb313e063767d3db27f573a5e4826e048a348cd5a130e4f05e3a34a47084c5d0"
+    },
+    {
+      "path": "install/mods/BetterInventory/scripts/mods/BetterInventory/BetterInventory_h40_profiles117.lua",
+      "before_sha256": "32f90c6b4076011548993e53f6e48e682dbea70384781fe4576ccf63d42db7cb",
+      "after_sha256": "564cf5b76a965102a65e0583d66c363c8fa3210e8ae9af04493482abdc7551c2"
+    },
+    {
+      "path": "install/mods/BetterInventory/scripts/mods/BetterInventory/BetterInventory_h40_crafting117.lua",
+      "before_sha256": "69656e1d6d1a373ba125e7b44f441944e8d553bc29d0558444615046122b79bf",
+      "after_sha256": "9b6cfd73ab4ccb44e08da1f9578476e361a2f8b4392f25d0125f44eb96fb97be"
+    },
+    {
+      "path": "install/mods/BetterInventory/scripts/mods/BetterInventory/BetterInventory_godroll_replacement_policy.lua",
+      "before_sha256": "5601e2167e607169f4a3042028064bd59a45553558e0ac5dec7ecbde9369e3d4",
+      "after_sha256": "5b9415396edba245780e0558c12176bb65342c4daed92f1fc448eea149d0323b"
+    },
+    {
+      "path": "install/mods/BetterInventory/scripts/mods/BetterInventory/BetterInventory_h40_mastery117.lua",
+      "before_sha256": "ec4f605ba5957766ef70112dd45216ed0da69cf535d59e19867b688843f98abe",
+      "after_sha256": "47bee724a0b8c900f80e7f349345f7fe6d80be35da0c9b88deec298c555f89ef"
+    }
+  ],
+  "linked_incident": "P0-B18-AUTOMATIC-MELEE-BUDGET-LIVENESS-REGRESSION-10",
+  "source_findings": [
+    "DMF can replace same-owner same-method same-type handler; SmartMeleeSwingTelemetry.install and SmartAbilitiesNativeSettlement19.install_claw both registered ordinary ActionSweep._do_damage_to_unit. Exact active handler in reported runtime unknown; one composed hook removes collision.",
+    "Host native Attack.execute can synchronously report exact contact; delayed client RPC lacks action context. No temporal attribution. Native ActionSweep.finish/window exit/all sweeps aborted/sticky have distinct meanings; historical counters retained.",
+    "SmartAbilitiesActionCoordinator omitted dauntless from existing _sa_parse_input class gate; actual runtime settings/class unknown.",
+    "H40 class table omitted Dauntless; exact 47 mark applicability inventory, read-only qualification and no 2+2 approval."
+  ]
+}

@@ -174,6 +174,8 @@ local ACQUISITION_METADATA_FIELDS = {
 	"replacement_target_gear_id",
 	"replacement_target_template",
     "replacement_evaluation",
+    "progression_old61", "progression_pattern61", "progression_template61",
+    "progression_wave61", "progression_save61", "progression_preparation61", "progression_selected69",
     "_purchase_ledger_boundary_ms",
     "_purchase_ledger_account_key",
 }
@@ -311,9 +313,23 @@ local function fetch_target_wallet(candidate)
 	-- from StoreService without guessing a separate account/character object. The
 	-- exact returned wallet object is then passed to purchase_item_with_wallet, so
 	-- its balance and transaction id remain paired.
-	local promise = track_read_promise(call_promise(store_service, method))
-
-	return promise:next(function(wallets)
+    local promise
+    if candidate.progression_old61 and use_combined then
+        local backend=Managers and Managers.backend and Managers.backend.interfaces and Managers.backend.interfaces.wallet
+        local owner=tostring(candidate.character_id or '')
+        if owner=='' or not backend or type(backend.character_wallets)~='function' or type(store_service._decorate_wallets)~='function' then return rejected('PROGRESSION_OWNER_WALLET_UNAVAILABLE61') end
+        if type(store_service.invalidate_wallets_cache)=='function' then store_service:invalidate_wallets_cache() end
+        source='EXACT_ACCOUNT_AND_TARGET_CHARACTER_WALLETS61'
+        promise=track_read_promise(call_promise(store_service,store_service.account_wallets,true)):next(function(account)
+            return track_read_promise(call_promise(backend,backend.character_wallets,owner)):next(function(character)
+                if type(account)~='table' or type(character)~='table' then return rejected('PROGRESSION_OWNER_WALLET_UNKNOWN61') end
+                local rows={};for _,w in ipairs(account) do rows[#rows+1]=w end
+                for _,w in ipairs(character) do rows[#rows+1]=w end
+                return store_service:_decorate_wallets(rows)
+            end)
+        end)
+    else promise=track_read_promise(call_promise(store_service, method)) end
+    return promise:next(function(wallets)
 		local wallet = find_wallet(wallets, candidate.currency)
 		if not wallet then
 			return rejected("matching purchase wallet was unavailable from " .. source)
@@ -367,6 +383,9 @@ end
 -- HOTFIX65: a pending native perk-write journal fences ALL storefront POSTs,
 -- including purchases scheduled by a different asynchronous queue.
 local function curio_native_intent_pending(mod)
+    local read,plans=pcall(mod.get,mod,'_betterinventory_migration32')
+    if not read or plans~=nil and type(plans)~='table' then return true end
+    for _,p in pairs(plans or {}) do if type(p)=='table' and p.preparation61 then return true end end
     local ok, entries = pcall(mod.get, mod, "_automatic_curio_t4_finish36_pending")
     if not ok then return true end -- fail closed when the ledger is unreadable
     if type(entries) ~= "table" then return false end
@@ -592,6 +611,16 @@ local function revalidate_and_purchase(mod, token, captured, on_purchase_dispatc
                         finance_policy,current)
                 end
             end
+            if funds_ok and current.progression_old61 and current.progression_selected69==true then
+                local full=all_reserve_wallets(resolution and resolution.wallets)
+                local prep=current.progression_preparation61
+                if not full or type(prep)~='table' then funds_ok=false;finance_reason='PROGRESSION_PREPARATION_COST_UNKNOWN61'
+                else
+                    if current.currency=='credits' then full.credits=full.credits-current.price end
+                    local policy=current.progression_wave61=='MASTERY_LEVEL_20' and 'RESERVE_STANDARD' or 'RESERVE_MASTERY_POWER_CAP'
+                    funds_ok,finance_reason=Reserve124.can_spend_for(full,prep,policy)
+                end
+            end
             if reserve==nil then return rejected('unverified_reserve_policy') end
             local after_purchase = available - current.price
             log_diagnostic(mod,string.format('[Finance146] event=SPEND_PREFLIGHT character=%s(%s) offer=%s currency=%s wallet=%s cost=%s min_after=%s policy=%s result=%s reason=%s',
@@ -682,15 +711,13 @@ local function revalidate_and_purchase(mod, token, captured, on_purchase_dispatc
                 if type(on_purchase_dispatch)~='function' then
                     return {status="deferred",reason="PURCHASE_INTENT_WRITER_MISSING",candidate=current}
                 end
-                if on_purchase_dispatch then
-                    local okay,why=on_purchase_dispatch(current)
-                    if okay~=true then
-                        return {status="deferred",reason="PURCHASE_INTENT_NOT_PERSISTED:"..tostring(why),candidate=current}
-                    end
-                end
-                processed_offer_keys[key]="in_flight"
                 local audit_tx=PurchaseAudit146.begin(mod,current,finance_policy,
                     current.store_kind or current.kind,available)
+                local okay,why,dispatch_scope=on_purchase_dispatch(current)
+                if okay~=true then
+                    return {status="deferred",reason="PURCHASE_INTENT_NOT_PERSISTED:"..tostring(why),candidate=current}
+                end
+                processed_offer_keys[key]="in_flight"
 
 				local settled = false
                 local ack_seen34=false
@@ -702,12 +729,23 @@ local function revalidate_and_purchase(mod, token, captured, on_purchase_dispatc
 						end
 					end
 				end
-				local purchase_promise = call_promise(store_service, store_service.purchase_item_with_wallet, current.offer, wallet)
+                local function dispatch_native()
+                    return call_promise(store_service,store_service.purchase_item_with_wallet,current.offer,wallet)
+                end
+                local call_ok,purchase_promise=pcall(function()
+                    if type(dispatch_scope)=='table' and type(dispatch_scope.with_owned_call)=='function' then
+                        return dispatch_scope.with_owned_call(dispatch_native)
+                    end
+                    -- An older/incomplete callback must not bypass the account
+                    -- native write fence after persisting a purchase intent.
+                    return rejected('PURCHASE_OWNED_SCOPE_UNAVAILABLE69')
+                end)
+                if not call_ok then purchase_promise=rejected(purchase_promise) end
 
 				if not purchase_promise or type(purchase_promise.next) ~= "function" or type(purchase_promise.catch) ~= "function" then
-					settle_purchase()
                     PurchaseAudit146.finish(mod,audit_tx,nil,nil,'NO_COMPATIBLE_PROMISE_AMBIGUOUS')
                     callback("purchase_receipt_status",current,"PURCHASE_UNCONFIRMED","NATIVE_PROMISE_INVALID")
+                    settle_purchase()
                     processed_offer_keys[key]="unknown"
 
 					return rejected("StoreService.purchase_item_with_wallet returned no compatible promise")
@@ -730,19 +768,20 @@ local function revalidate_and_purchase(mod, token, captured, on_purchase_dispatc
                     callback("purchase_receipt_status",current,"PURCHASE_ACK_UNCONFIRMED",
                         "BACKEND_ACK_AWAITING_GEAR",ids,native_tx)
                     return verified_native_readback(purchase_result):next(function(outcome)
-                        settle_purchase()
                         local confirmed=type(outcome)=="table" and outcome.confirmed==true
                         local reason=type(outcome)=="table" and outcome.reason or "READBACK_RESULT_UNKNOWN"
                         if not confirmed then
                             processed_offer_keys[key]="unknown"
                             callback("purchase_receipt_status",current,"PURCHASE_ACK_UNCONFIRMED",reason,ids,native_tx)
                             PurchaseAudit146.readback(mod,audit_tx,purchase_result,false,reason)
+                            settle_purchase()
                             return {status="unconfirmed",reason=reason,candidate=current,
                                 purchased_items=type(purchase_result)=="table" and purchase_result.items or nil}
                         end
                         local receipt_ok=callback("purchase_receipt_status",current,"PURCHASE_SETTLED",
                             "GEAR_READBACK_CONFIRMED",ids)
                         PurchaseAudit146.readback(mod,audit_tx,purchase_result,true,reason)
+                        settle_purchase()
                         if receipt_ok~=true and on_purchase_dispatch then
                             processed_offer_keys[key]="unknown"
                             return {status="unconfirmed",reason="RECEIPT_PERSIST_UNCERTAIN",candidate=current}
@@ -753,7 +792,6 @@ local function revalidate_and_purchase(mod, token, captured, on_purchase_dispatc
                             status="purchased",reason="ACK_AND_GEAR_READBACK_CONFIRMED"}
                     end)
                 end):catch(function(error_value)
-					settle_purchase()
 					-- A timeout can be ambiguous after the POST reaches the backend. Keep the
 					-- session key blocked and never retry this offer automatically.
                     if not ack_seen34 and on_purchase_dispatch and context_is_current(mod,token)
@@ -763,11 +801,13 @@ local function revalidate_and_purchase(mod, token, captured, on_purchase_dispatc
                         if saved==true then
                             PurchaseAudit146.finish(mod,audit_tx,nil,nil,'BACKEND_DEFINITIVE_OFFER_REJECT_400')
                             processed_offer_keys[key]='rejected_native'
+                            settle_purchase()
                             return {status='rejected',reason='NATIVE_OFFER_NOT_FOUND_400',candidate=current}
                         end
                     end
                     PurchaseAudit146.finish(mod,audit_tx,nil,nil,'BACKEND_REJECT_OR_AMBIGUOUS')
                     callback("purchase_receipt_status",current,"PURCHASE_UNCONFIRMED",error_text(error_value))
+                    settle_purchase()
                     processed_offer_keys[key]="unknown"
 
 					return rejected(error_value)

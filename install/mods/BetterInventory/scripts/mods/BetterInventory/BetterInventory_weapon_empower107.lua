@@ -9,6 +9,8 @@ local CraftingSettings = require("scripts/settings/item/crafting_settings")
 local MechanicusSettings = require("scripts/settings/item/crafting_mechanicus_settings")
 
 local Weapon107 = {}
+local Global60=get_mod("BetterInventory"):io_dofile("BetterInventory/scripts/mods/BetterInventory/BetterInventory_mastery_global146")
+local Profiles60=get_mod("BetterInventory"):io_dofile("BetterInventory/scripts/mods/BetterInventory/BetterInventory_curio_profiles")
 local ReplacementPolicy = get_mod("BetterInventory"):io_dofile("BetterInventory/scripts/mods/BetterInventory/BetterInventory_godroll_replacement_policy")
 -- Lua 5.1/LuaJIT exports unpack globally; Lua 5.3+ moved it to table.unpack.
 local unpack_args = table.unpack or unpack
@@ -19,7 +21,13 @@ local function status130(mod, message)
         mod:info("[WEAPON130] " .. tostring(message))
     end
 end
-local MIN_POWER = 340
+local MIN_POWER = 0
+local Safety59 = get_mod("BetterInventory"):io_dofile("BetterInventory/scripts/mods/BetterInventory/BetterInventory_cleanup_safety28")
+local function h40_power_ready59(H40,mod,entry)
+    if H40.trait_only_hold59(entry) and entry.strict_godroll==true
+        and Safety59.h40_pending_reason34(mod,entry.character_id,entry.gear_id)==nil then return true end
+    return H40.is_ready_for_empower(mod,entry.gear_id,entry.item)
+end
 local CHECKPOINT = 400
 local MAX_OPERATIONS_PER_PASS = 64
 -- HOTFIX131: the 64-operation limit is per *batch*, not per Morningstar stay.
@@ -48,8 +56,8 @@ end
 
 local function displayed_power(item)
     if not weapon(item) or type(Items.expertise_level) ~= "function" then return nil end
-    local ok, value = pcall(Items.expertise_level, item, true)
-    local n = ok and finite(value) or nil
+    local ok, value, verified = pcall(Items.expertise_level, item, true)
+    local n = ok and verified==true and finite(value) or nil
     return n and math.floor(n + 0.5) or nil
 end
 
@@ -117,54 +125,100 @@ local function read_equipped_ids(profile)
     end
     local ok, data = pcall(save.character_data, save, character_id)
     if not ok or type(data) ~= "table" then return ids, false, nil end
-    local favorites = type(data.favorite_items)=='table' and data.favorite_items or nil
+    -- Native Items.is_favorite returns nil for an absent map. A qualified
+    -- saved character record with no favorite field is an empty map.
+    local favorites = data.favorite_items==nil and {} or type(data.favorite_items)=='table' and data.favorite_items or nil
     local presets = data.profile_presets
     -- No profile_presets field is a legitimate empty set for a fresh character.
-    if type(presets) ~= "table" then presets = {} end
-    for _, preset in pairs(presets) do
-        if type(preset) == "table" then
-            add_slot_ids(ids, preset.loadout)
-            add_slot_ids(ids, preset.loadout_item_ids)
+    if presets~=nil and type(presets)~='table' then return ids,false,favorites end
+    presets=presets or {}
+    for key,preset in pairs(presets) do
+        if type(preset)=='table' then
+            for _,field in ipairs({'loadout','loadout_item_ids','penance_advisor_manual_weapons','penance_advisor_auto_weapons',
+                'penance_advisor_manual_curios','penance_advisor_auto_curios'}) do
+                if preset[field]~=nil and type(preset[field])~='table' then return ids,false,favorites end
+                add_slot_ids(ids,preset[field])
+            end
+        elseif key~='profile_presets_version' or type(preset)~='number' then return ids,false,favorites end
+    end
+    if data.loadout_vault~=nil then
+        if type(data.loadout_vault)~='table' or type(data.loadout_vault.entries)~='table' then return ids,false,favorites end
+        for _,backup in pairs(data.loadout_vault.entries) do
+            if type(backup)~='table' or type(backup.slots)~='table' then return ids,false,favorites end
+            add_slot_ids(ids,backup.slots)
         end
     end
-    return ids, true, favorites
+    return ids,type(favorites)=='table',favorites
 end
 
 -- A snapshot covers every backend profile AND that character's own saved presets.
 -- Unlike ProfileUtils.get_profile_presets(), this works for inactive operatives.
-local function snapshot(result, curio_store, build_inventory, provider, pending)
+local function snapshot(result, curio_store, build_inventory, provider, pending, mod)
     if type(result) ~= "table" or type(result.profiles) ~= "table" or type(result.gear) ~= "table" then
         return nil, "incomplete_account_snapshot"
     end
     local all, by_id, equipped_by_mk = {}, {}, {}
-    local no_preset_data = 0
-    for _, profile in ipairs(result.profiles) do
+    local no_preset_data,unknown,enabled_count = 0,0,0
+    local seen_owners,owner_archetypes,all_owners={},{},{}
+    local coverage={ROSTER=0,GEAR_PAGINATION=0,GEAR_IDENTITY=0,NATIVE_MASTERY_TRACKS=0,
+        CANONICAL_ASSIGNMENTS=0,SAVED_REFERENCES=0,PENDING_MUTATIONS=0,PROGRESSION_LINKS=0,
+        STORE_OFFERS="NOT_EVALUATED_HERE",TRAIT_TARGETS="SEPARATE_TRAIT_OWNER"}
+    local details={}
+    local function gap(kind,reason,owner,family)
+        coverage[kind]=coverage[kind]+1
+        if #details<24 then details[#details+1]={kind=kind,reason=reason,owner=owner,family=family} end
+    end
+    if result.owner_scoped66 then gap('ROSTER','OWNER_ONLY_SNAPSHOT') end
+    for ordinal, profile in ipairs(result.profiles) do
         local character_id = profile and (profile.character_id or profile.characterId)
-        if character_id then
+        if not character_id then gap('ROSTER','OWNER_IDENTITY_UNKNOWN',ordinal)
+        elseif all_owners[tostring(character_id)] then gap('ROSTER','DUPLICATE_OWNER',ordinal)
+        else all_owners[tostring(character_id)]=ordinal end
+        if character_id and (not mod or Profiles60.profile_is_enabled(mod,profile)==true) then
             character_id = tostring(character_id)
+            enabled_count=enabled_count+1
+            -- Duplicate roster identity is tracked above, not as a gear fault.
+            seen_owners[character_id]=true
             local equipped, presets_ok, favorites = read_equipped_ids(profile)
-            if not presets_ok then no_preset_data = no_preset_data + 1 end
+            if not presets_ok then no_preset_data=no_preset_data+1;gap('SAVED_REFERENCES','PRESET_OR_FAVORITE_READ_UNVERIFIED',ordinal) end
             local inventory = build_inventory(curio_store, result, character_id)
             local archetype = profile.archetype
             archetype = type(archetype) == "table" and archetype.name or archetype
+            owner_archetypes[character_id]=archetype
+            if type(archetype)~="string" then gap('ROSTER','ARCHETYPE_UNVERIFIED',ordinal) end
+            if type(inventory)~='table' or not inventory.profile or type(inventory.all)~='table' then
+                gap('GEAR_IDENTITY','OWNER_INVENTORY_UNVERIFIED',ordinal)
+            end
             for _, entry in ipairs(inventory and inventory.all or {}) do
                 local item = entry.item
                 local id = tostring(entry.gear_id)
                 local power = displayed_power(item)
-                if weapon(item) and power and not (pending and pending[id]) then
+                if weapon(item) then
+                    local family=type(item.parent_pattern)=='string' and item.parent_pattern or 'UNKNOWN'
+                    if not power or type(entry.verdict)~='table' or not entry.gear_id then
+                        gap('GEAR_IDENTITY','POWER_OR_FIVE_STAT_VERDICT_UNVERIFIED',ordinal,family)
+                    end
+                    if pending and pending[id] then gap('PENDING_MUTATIONS','PENDING_REPLACEMENT',ordinal,family) end
+                end
+                if weapon(item) and power then
                     local current = {
                         gear_id = id, character_id = character_id, item = item,
                         profile = profile, archetype = archetype, power = power,
                         rarity = tonumber(item.rarity) or 0, template = item.weapon_template,
                         equipped = equipped[id] == true, presets_verified = presets_ok,
                         favorite_verified = type(favorites)=='table',
-                        favorite = type(favorites)=='table' and favorites[id]==true or nil,
+                        favorite = type(favorites)=='table' and favorites[id]==true or false,
+                        locked = entry.locked==true,
+                        quality61 = entry.quality,
+                        native_item61 = entry,
                         -- A nil verdict is NOT a negative GodRoll verdict.
                         verdict_verified = type(entry.verdict)=='table',
+                        ordinary60 = type(entry.verdict)=='table' and entry.verdict.status=='not_god'
+                            and entry.verdict.better_mark==nil and entry.quality~=nil,
                         strict_godroll = type(entry.verdict) == "table"
                             and entry.verdict.status == "god" and tonumber(entry.verdict.matched_index) == 1,
                         alternative_godroll = type(entry.verdict)=='table'
-                            and entry.verdict.status=='god' and tonumber(entry.verdict.matched_index) ~= 1,
+                            and (entry.verdict.status=='god_alt' or entry.verdict.status=='god' and tonumber(entry.verdict.matched_index) ~= 1),
                         projected_godroll = type(entry.verdict)=='table' and entry.verdict.better_mark~=nil,
                         saved_loadout = equipped[id] == true,
                         donor = type(entry.verdict)=='table' and entry.verdict.better_mark~=nil,
@@ -172,6 +226,7 @@ local function snapshot(result, curio_store, build_inventory, provider, pending)
                     }
                     current.tier = tier_for(provider, current)
                     all[#all + 1] = current
+                    if by_id[id] then gap('GEAR_IDENTITY','DUPLICATE_PHYSICAL_GEAR',ordinal,item.parent_pattern) end
                     by_id[id] = current
                     if current.equipped then
                         local by_mark = equipped_by_mk[character_id] or {}
@@ -182,31 +237,57 @@ local function snapshot(result, curio_store, build_inventory, provider, pending)
             end
         end
     end
-    return { all = all, by_id = by_id, equipped_by_mk = equipped_by_mk, preset_gaps = no_preset_data }
-end
-
-local function eligible(snapshot_data, phase)
-    local out = {}
-    local best_by_mark = {}
-    local canonical=canonical_ids46(snapshot_data)
-    for _, e in ipairs(snapshot_data.all) do
-        -- Never craft non-GodRoll weapons, including those in an active/saved preset.
-        -- Exact Mk, BestDump #1 is required in every phase; unknown verdict = skip.
-        if canonical[e.gear_id] and e.power >= MIN_POWER and weapon(e.item) and e.strict_godroll == true then
-            if (phase == "equipped" or phase == "equipped_high") and e.equipped then
-                out[#out + 1] = e
-            elseif (phase == "checkpoint" or phase == "inventory") and not e.equipped and e.strict_godroll and e.presets_verified
-                and type(e.template) == "string"
-                and not (snapshot_data.equipped_by_mk[e.character_id] or {})[e.template] then
-                local mark = e.character_id .. ":" .. e.template
-                if best_copy(e, best_by_mark[mark]) then best_by_mark[mark] = e end
+    -- Native gear includes account-owned cosmetics and other non-weapons.
+    -- A resolved non-weapon is not a missing weapon owner. Unresolved data
+    -- still holds the paid frontier; never infer type from an opaque ID.
+    for key,raw in pairs(result.gear) do
+        local owner=type(raw)=='table' and (raw.characterId or raw.character_id)
+        local ordinal=owner and all_owners[tostring(owner)]
+        if not owner or seen_owners[tostring(owner)] or not ordinal then
+            local ok,item,id=pcall(curio_store.godroll_resolve_gear_item,raw,key)
+            if not ok or not item or not id or type(item.item_type)~='string' then
+                gap('GEAR_IDENTITY','NATIVE_MASTER_ITEM_UNRESOLVED',ordinal)
+            elseif weapon(item) then
+                if not owner or not ordinal then gap('ROSTER','WEAPON_OWNER_NOT_IN_ROSTER',ordinal,item.parent_pattern)
+                elseif not by_id[tostring(id)] then gap('GEAR_IDENTITY','WEAPON_MISSING_FROM_OWNER_VIEW',ordinal,item.parent_pattern) end
             end
         end
     end
-    if phase == "checkpoint" or phase == "inventory" then
-        for _, e in pairs(best_by_mark) do out[#out + 1] = e end
+    local state={all=all,by_id=by_id,equipped_by_mk=equipped_by_mk,preset_gaps=no_preset_data,
+        enabled_owners60=seen_owners,enabled_count60=enabled_count,owner_archetypes60=owner_archetypes}
+    local links,link_reason=Safety59.progression_links61(mod)
+    state.progression_links61=links or {};state.link_reason61=link_reason
+    if mod and not links then gap('PROGRESSION_LINKS',tostring(link_reason or 'LINK_READ_UNAVAILABLE')) end
+    state.canonical_ids60=canonical_ids46(state)
+    -- An unresolved canonical choice is not evidence that the Mk is complete.
+    local covered={}
+    for _,e in ipairs(all) do
+        if state.canonical_ids60[e.gear_id] then covered[e.character_id.."\0"..tostring(e.template)]=true end
     end
-    table.sort(out, higher_priority)
+    for _,e in ipairs(all) do
+        if e.strict_godroll and not covered[e.character_id.."\0"..tostring(e.template)] then
+            gap('CANONICAL_ASSIGNMENTS','NO_VERIFIED_KEEPER',all_owners[e.character_id],e.item.parent_pattern)
+        end
+    end
+    if enabled_count==0 then gap('ROSTER','NO_ENABLED_OWNERS') end
+    for kind,count in pairs(coverage) do if type(count)=='number' then unknown=unknown+count end end
+    state.coverage66,state.coverage_details66=coverage,details
+    state.scan_complete60=enabled_count>0 and unknown==0
+    state.unknown60=unknown
+    return state
+end
+
+local function eligible(snapshot_data, target)
+    local out={}
+    if type(target)~='number' then return out end
+    for _,e in ipairs(snapshot_data.all) do
+        if snapshot_data.canonical_ids60[e.gear_id] and e.presets_verified and not e.pending_replacement
+            and (e.power<target or target>=400 and e.rarity<5) then out[#out+1]=e end
+    end
+    table.sort(out,function(a,b)
+        if a.power~=b.power then return a.power<b.power end
+        return higher_priority(a,b)
+    end)
     return out
 end
 
@@ -298,11 +379,11 @@ local function run_batch(mod, token, curio_store, deps)
     -- Only the verified, settled store purchase queue or the expressly
     -- authorized consumed-rotation HUB lane can set this flag.  The normal
     -- cleanup-only/external reward pass never enables Weapon107.
-    if deps.purchase_phase_complete ~= true then
+    if deps.purchase_phase_complete ~= true and deps.owned_wave65~=true then
         status130(mod, "SKIP reason=purchase_phase_pending")
         return Promise.resolved({ steps = 0, purchase_phase_pending = true })
     end
-    status130(mod, "START mode=owned_strict_godroll reserve=150000/2500/2500 H40="
+    status130(mod, "START mode=owned_strict_godroll reserve=50000/2500/2500 H40="
         .. tostring(mod:get("h40_auto_craft117_enabled") == true))
     local starting_character = tostring(deps.current_character_id() or "")
     if starting_character == "" then return Promise.resolved({ steps = 0, missing_character = true }) end
@@ -325,7 +406,7 @@ local function run_batch(mod, token, curio_store, deps)
         end
         return deps.fetch_all_profiles():next(function(result)
             if not check_context(mod, token, deps, starting_character) then return nil, "context_changed" end
-            return snapshot(result, curio_store, deps.build_inventory, provider, deps.pending_weapon_targets())
+            return snapshot(result, curio_store, deps.build_inventory, provider, deps.pending_weapon_targets(),mod)
         end)
     end
     local mastery_cache = {}
@@ -338,15 +419,26 @@ local function run_batch(mod, token, curio_store, deps)
             return data
         end):catch(function() return nil end)
     end
+    local active_plan
+    local function frontier(state)
+        local plan,why=Global60.plan(mastery_cache,state and state.all,nil,state,starting_character,
+            deps.partial_power67 and 'POWER_ONLY67' or nil)
+        if deps.partial_power67 and plan and type(plan.target)~='number' then return nil,'POWER_SCOPE_REPLAN_REQUIRED68' end
+        return plan,why
+    end
+    local function admitted67(plan,id)
+        if not plan then return false end
+        if not plan.partial67 and not deps.partial_power67 then return true end
+        for _,entry in ipairs(plan.power) do
+            if entry.gear_id==id and tostring(entry.character_id)==tostring(starting_character)
+                and entry.presets_verified and not entry.locked and not entry.pending_replacement then return true end
+        end
+        return false
+    end
     local function step_on_item(candidate, phase)
         local id, character_id = candidate.gear_id, candidate.character_id
-        if (phase == "equipped_high" or phase == "inventory")
-          and mod:get("h40_auto_craft117_enabled") == true then
-            local H40 = mod:io_dofile("BetterInventory/scripts/mods/BetterInventory/BetterInventory_h40_crafting117")
-            if not H40.is_ready_for_empower(mod, id, candidate.item) then
-                return Promise.resolved("h40_2plus2_pending")
-            end
-        end
+        local wave=active_plan and active_plan.target
+        if type(wave)~='number' then return Promise.resolved('no_power_wave') end
         local function next_step()
             if halt_reason then return Promise.resolved(halt_reason) end
             if budget >= MAX_OPERATIONS_PER_PASS then return Promise.resolved("pass_limit") end
@@ -357,43 +449,39 @@ local function run_batch(mod, token, curio_store, deps)
                 if item.power < MIN_POWER then return "below_minimum" end
                 if item.strict_godroll ~= true then return "not_strict_godroll" end
                 if not canonical_ids46(state)[id] then return "surplus_canonical46" end
-                if (phase == "equipped_high" or phase == "inventory")
-                  and mod:get("h40_auto_craft117_enabled") == true then
-                    local H40=mod:io_dofile("BetterInventory/scripts/mods/BetterInventory/BetterInventory_h40_crafting117")
-                    if not H40.is_ready_for_empower(mod, id, item.item) then return "h40_2plus2_changed" end
+                local latest=frontier(state)
+                if not latest or latest.target~=wave or not admitted67(latest,id) or item.pending_replacement or not item.presets_verified then
+                    return 'wave_or_ownership_changed'
                 end
-                if (phase == "equipped" or phase == "equipped_high") and not item.equipped then return "not_equipped" end
-                if (phase == "checkpoint" or phase == "inventory") and (item.equipped or not item.strict_godroll or not item.presets_verified
-                    or (state.equipped_by_mk[character_id] or {})[item.template]) then
-                    return "no_longer_eligible"
-                end
-                return mastery_for(item.item.parent_pattern):next(function(data)
+                if Safety59.h40_pending_reason34(mod,character_id,id)~=nil then return 'native_mutation_pending' end
+                local native_read
+                if deps.partial_power67 then
+                    if type(mod.progression_mastery_read67)~='function' then return 'STRICT_MASTERY_READ_UNKNOWN67' end
+                    native_read=mod.progression_mastery_read67(item.item.parent_pattern)
+                else native_read=mastery_for(item.item.parent_pattern) end
+                return native_read:next(function(data)
+                    if deps.partial_power67 then
+                        local check=Global60.analyze(data,wave)
+                        if not check or check.status~='CAP_READY' then return 'STRICT_CURRENT_WAVE_CAP_UNVERIFIED68' end
+                        mastery_cache[item.item.parent_pattern]=data
+                    end
                     local mastery_cap, ultimate = max_available_power(data)
                     if not mastery_cap or not ultimate then return "mastery_unavailable" end
-                    if item.power >= ultimate and item.rarity >= 5 then return "done" end
-                    local stage_target = (phase == "checkpoint" or phase == "equipped") and math.min(CHECKPOINT, ultimate) or ultimate
-                    if item.power >= stage_target then
-                        -- Checkpoint has no empowerment to perform, but Consecrate
-                        -- must still happen before the later 500+ pass.
-                        if item.rarity >= 5 then return "done" end
-                    end
-                    local costs, method, args, before
-                    if item.rarity < 5 then
-                        costs = rarity_costs(item.item)
-                        method = "upgrade_weapon_rarity"
-                        before = item.rarity
-                        args = { id, costs }
-                    else
-                        local multiplier_ok, multiplier = pcall(Items.get_expertise_multiplier)
-                        multiplier = multiplier_ok and finite(multiplier) or nil
-                        if not multiplier or multiplier <= 0 then return "multiplier_unavailable" end
-                        local target = math.min(item.power + multiplier, stage_target, mastery_cap)
-                        if target <= item.power then return "mastery_cap" end
-                        costs = empowerment_costs(item.item, item.power, target, mastery_cap, ultimate)
-                        method = "add_weapon_expertise"
-                        before = item.power
-                        args = { id, target / multiplier, costs }
-                    end
+                    local stage_target=math.min(wave,ultimate)
+                    local costs,method,args,before
+                    if wave>=400 and item.power>=stage_target and item.rarity<5 then
+                        costs=rarity_costs(item.item)
+                        method="upgrade_weapon_rarity";before=item.rarity;args={id,costs}
+                    elseif item.power<stage_target then
+                        local multiplier_ok,multiplier=pcall(Items.get_expertise_multiplier)
+                        multiplier=multiplier_ok and finite(multiplier) or nil
+                        if not multiplier or multiplier<=0 then return 'multiplier_unavailable' end
+                        local target=math.min(item.power+multiplier,stage_target,mastery_cap)
+                        if target<=item.power then return 'mastery_cap' end
+                        if target%multiplier~=0 then return 'native_expertise_target_unverified' end
+                        costs=empowerment_costs(item.item,item.power,target,mastery_cap,ultimate)
+                        method="add_weapon_expertise";before=item.power;args={id,target/multiplier,costs}
+                    else return 'done' end
                     local amounts = validate_costs(costs)
                     if not amounts then return "cost_unavailable" end
                     return deps.combined_wallets():next(function(wallet)
@@ -421,24 +509,21 @@ local function run_batch(mod, token, curio_store, deps)
                                 or check.strict_godroll ~= true
                                 or not canonical_ids46(confirm)[id]
                                 or check.power ~= item.power or check.rarity ~= item.rarity
-                                or ((phase == "equipped" or phase == "equipped_high") and not check.equipped)
-                                or ((phase == "checkpoint" or phase == "inventory") and (check.equipped or not check.strict_godroll
-                                    or not check.presets_verified or (confirm.equipped_by_mk[character_id] or {})[check.template])) then
+                                or not check.presets_verified or check.pending_replacement then
                                 return "changed_before_post"
                             end
-                            if not check_context(mod, token, deps, starting_character) then return "context_changed" end
-                            if (phase == "equipped_high" or phase == "inventory")
-                              and mod:get("h40_auto_craft117_enabled") == true then
-                                local H40=mod:io_dofile("BetterInventory/scripts/mods/BetterInventory/BetterInventory_h40_crafting117")
-                                if not H40.is_ready_for_empower(mod, id, check.item) then return "h40_changed_before_post" end
+                            local latest=frontier(confirm)
+                            if not latest or latest.target~=wave or not admitted67(latest,id) or Safety59.h40_pending_reason34(mod,character_id,id)~=nil then
+                                return 'wave_or_mutation_changed_before_post'
                             end
+                            if not check_context(mod, token, deps, starting_character) then return "context_changed" end
                             return deps.call_method(crafting, crafting[method], unpack_args(args)):next(function()
                                 deps.refresh_after_mutation()
                                 return fresh_snapshot():next(function(after)
                                     local checked = after and after.by_id[id]
                                     local confirmed = checked and checked.character_id == character_id and
-                                        (method == "upgrade_weapon_rarity" and checked.rarity > before
-                                            or method == "add_weapon_expertise" and checked.power > before)
+                                        (method == "upgrade_weapon_rarity" and checked.rarity==before+1
+                                            or method == "add_weapon_expertise" and checked.power==args[2]*Items.get_expertise_multiplier())
                                     if not confirmed then
                                         halt_reason = "readback_unconfirmed"
                                         return halt_reason
@@ -448,7 +533,7 @@ local function run_batch(mod, token, curio_store, deps)
                                     if phase == "equipped" or phase == "equipped_high" then summary.equipped = summary.equipped + 1
                                     elseif phase == "checkpoint" then summary.checkpoint = summary.checkpoint + 1
                                     else summary.inventory = summary.inventory + 1 end
-                                    log(string.format("%s char=%s Mk=%s power=%d->%d rarity=%d->%d cost=%d/%d/%d floor=150000/2500/2500",
+                                    log(string.format("%s char=%s Mk=%s power=%d->%d rarity=%d->%d cost=%d/%d/%d floor=50000/2500/2500",
                                         phase, character_id, tostring(item.template), item.power, checked.power,
                                         item.rarity, checked.rarity, amounts.credits, amounts.plasteel, amounts.diamantine))
                                     return next_step()
@@ -492,113 +577,56 @@ local function run_batch(mod, token, curio_store, deps)
             return "error"
         end)
     end
-    local function run_phase(phase)
-        return fresh_snapshot():next(function(state, reason)
-            if not state then
-                status130(mod, "SKIP phase=" .. tostring(phase) .. " reason=snapshot_unavailable:" .. tostring(reason))
+    local function run_wave()
+        return fresh_snapshot():next(function(state,reason)
+            if not state or state.scan_complete60~=true and not deps.partial_power67 then
+                summary.inventory_deferred=true;summary.mastery_deferred=summary.mastery_deferred+1
+                status130(mod,'GLOBAL_SCAN_COVERAGE=INCOMPLETE REMAINING_BLOCKER='..tostring(reason or 'inventory_or_presets_unknown'))
                 return
             end
-            local candidates = eligible(state, phase)
-            summary.total_items = #state.all
-            local strict, powered = 0, 0
-            for _, e in ipairs(state.all) do
-                if e.strict_godroll == true then
-                    strict = strict + 1
-                    if e.power >= MIN_POWER then powered = powered + 1 end
+            local service=Managers and Managers.data_service and Managers.data_service.mastery
+            if not service or type(service.get_all_masteries)~='function' then
+                summary.mastery_deferred=summary.mastery_deferred+1;return
+            end
+            return mod.progression_mastery_tracks68():next(function(tracks)
+                if type(tracks)~='table' then summary.mastery_deferred=summary.mastery_deferred+1;return end
+                for pattern,data in pairs(tracks) do mastery_cache[pattern]=data end
+                local plan,why=frontier(state)
+                if not plan then
+                    summary.mastery_deferred=summary.mastery_deferred+1
+                    status130(mod,'GLOBAL_SCAN_COVERAGE=INCOMPLETE REMAINING_BLOCKER='..tostring(why));return
                 end
-            end
-            status130(mod, string.format("PHASE phase=%s candidates=%d total=%d strict=%d power_eligible=%d preset_gaps=%d",
-                phase, #candidates, #state.all, strict, powered, state.preset_gaps or 0))
-            log(string.format("phase=%s candidates=%d tier=%s preset_gaps=%d", phase,
-                #candidates, summary.tier_source, state.preset_gaps or 0))
-            local chain = Promise.resolved()
-            for _, candidate in ipairs(candidates) do
-                chain = chain:next(function()
-                    if halt_reason or budget >= MAX_OPERATIONS_PER_PASS
-                        or not check_context(mod, token, deps, starting_character) then return end
-                    return step_on_item(candidate, phase)
-                end)
-            end
-            return chain
-        end)
-    end
-    -- A low-Power qualifying weapon must not be skipped just because a
-    -- higher-Power weapon is already able to advance beyond the checkpoint.
-    -- Ignore Mastery-locked items whose CURRENT cap is below 400; without
-    -- Mastery progress, no legal +10 operation could bring them to 400.
-    -- Missing Mastery/snapshot data fail closed instead of bypassing priority.
-    local function checkpoint_cleared()
-        return fresh_snapshot():next(function(state)
-            if not state then return false end
-            local remaining = eligible(state, "checkpoint")
-        for _, equipped in ipairs(eligible(state, "equipped")) do remaining[#remaining+1] = equipped end
-            local sequence = Promise.resolved(true)
-            for _, entry in ipairs(remaining) do
-                if entry.power < CHECKPOINT then
-                    sequence = sequence:next(function(cleared)
-                        return mastery_for(entry.item.parent_pattern):next(function(data)
-                            local cap = max_available_power(data)
-                            local why=not cap and 'MASTERY_DATA_UNAVAILABLE'
-                                or cap<CHECKPOINT and 'NO_LEGAL_CHECKPOINT_BELOW_NATIVE_CAP'
-                                or 'CHECKPOINT_EMPOWER_NOT_COMPLETED'
-                            summary.checkpoint_results[#summary.checkpoint_results+1]={
-                                gear_id=entry.gear_id,character=entry.character_id,power=entry.power,rarity=entry.rarity,
-                                exact_mk=entry.template,godroll_status='STRICT_GODROLL',mastery_cap=cap,
-                                native_eligibility=cap and cap>entry.power or false,checkpoint_reason=why,
-                                pending_owner=cap and cap<CHECKPOINT and 'NONE' or 'WEAPON_EMPOWER',
-                                safe_next_action=cap and cap<CHECKPOINT and 'MASTERY_EVALUATION' or 'READ_AND_RECONCILE'}
-                            log(string.format('CHECKPOINT31 gear_id=%s character=%s power=%s rarity=%s mk=%s cap=%s reason=%s',
-                                tostring(entry.gear_id),tostring(entry.character_id),tostring(entry.power),
-                                tostring(entry.rarity),tostring(entry.template),tostring(cap),why))
-                            return cleared and cap~=nil and cap<CHECKPOINT
-                        end):catch(function()
-                            summary.checkpoint_results[#summary.checkpoint_results+1]={gear_id=entry.gear_id,
-                                checkpoint_reason='MASTERY_READ_FAILED',safe_next_action='READ_ONLY_RETRY'}
-                            return false
-                        end)
+                active_plan=plan;summary.active_wave60=plan.current_stage;summary.total_items=#state.all
+                status130(mod,string.format('ACTIVE_WAVE=%s GLOBAL_SCAN_COVERAGE=%s families=%d power=%d xp=%d claims=%d deferred=%d',
+                    plan.current_stage,plan.coverage,plan.total,#plan.power,#plan.candidates,#plan.claims,#plan.deferred))
+                if #plan.candidates+#plan.claims+#plan.deferred>0 then summary.mastery_deferred=summary.mastery_deferred+1 end
+                local chain=Promise.resolved()
+                for _,candidate in ipairs(plan.partial67 and plan.power or eligible(state,plan.target)) do
+                    local entry=candidate
+                    chain=chain:next(function()
+                        if halt_reason or budget>=MAX_OPERATIONS_PER_PASS or not check_context(mod,token,deps,starting_character) then return end
+                        return step_on_item(entry,plan.current_stage)
                     end)
                 end
-            end
-            return sequence
-        end):catch(function() return false end)
-    end
-    return run_phase("equipped"):next(function()
-        if not halt_reason and budget < MAX_OPERATIONS_PER_PASS
-            and check_context(mod, token, deps, starting_character) then return run_phase("checkpoint") end
-    end):next(function()
-        if halt_reason or budget >= MAX_OPERATIONS_PER_PASS
-            or not check_context(mod, token, deps, starting_character) then return end
-        local function advance_after_h40()
-            return checkpoint_cleared():next(function(cleared)
-                if not cleared then
-                    summary.inventory_deferred=true
-                    log("Empower >400 deferred until equipped and inventory checkpoints")
-                    return
+                -- Traits never authorize early Power or block unresolved trait-only profiles.
+                -- Run the existing owner only after all Power400/orange obligations settle.
+                if (plan.target==500 or plan.target=='MASTERY_LEVEL_20' or plan.current_stage=='COMPLETE')
+                    and mod:get('h40_auto_craft117_enabled')==true then
+                    chain=chain:next(function()
+                        if halt_reason or budget>=MAX_OPERATIONS_PER_PASS or not check_context(mod,token,deps,starting_character) then return end
+                        local H40=mod:io_dofile('BetterInventory/scripts/mods/BetterInventory/BetterInventory_h40_crafting117')
+                        return H40.run(mod,token,{fresh_snapshot=fresh_snapshot,get_mastery=deps.get_mastery,
+                            current_character_id=deps.current_character_id,context_is_current=deps.context_is_current,
+                            combined_wallets=deps.combined_wallets,call_method=deps.call_method,
+                            refresh_after_mutation=deps.refresh_after_mutation}):next(function(r)summary.h40=r end)
+                    end)
                 end
-                return run_phase("equipped_high"):next(function()
-                    if not halt_reason and budget < MAX_OPERATIONS_PER_PASS
-                        and check_context(mod, token, deps, starting_character) then return run_phase("inventory") end
-                end)
+                return chain
             end)
-        end
-        if mod:get("h40_auto_craft117_enabled") ~= true then return advance_after_h40() end
-        local H40=mod:io_dofile("BetterInventory/scripts/mods/BetterInventory/BetterInventory_h40_crafting117")
-        return H40.run(mod,token,{
-            fresh_snapshot=fresh_snapshot, get_mastery=deps.get_mastery,
-            current_character_id=deps.current_character_id,
-            context_is_current=deps.context_is_current,
-            combined_wallets=deps.combined_wallets,
-            call_method=deps.call_method,
-            refresh_after_mutation=deps.refresh_after_mutation,
-        }):next(function(h40_summary)
-            summary.h40=h40_summary
-            if not h40_summary or h40_summary.blocked then
-                summary.inventory_deferred=true
-                log("H40 2+2/Mastery failed closed; Empower >400 deferred")
-                return
-            end
-            return advance_after_h40()
         end)
+    end
+    return run_wave():next(function()
+        -- The next batch re-derives the wave from fresh state, never a saved counter.
     end):next(function()
         summary.distinct_deferred34=0
         for _ in pairs(summary.deferred_gear_ids34) do summary.distinct_deferred34=summary.distinct_deferred34+1 end
@@ -620,15 +648,14 @@ local function run_batch(mod, token, curio_store, deps)
     end)
 end
 
--- HOTFIX146 MASTERY-LAST: this runner drains NORMAL operations only. No
--- H40 fodder purchase / preparation / sacrifice is called from any batch.
--- The lifecycle's final phase barrier owns the single Mastery entry point.
+-- OFFLINE60: this runner owns native weapon Power/rarity writes only.
+-- The shared Global146 frontier is also used by the existing Mastery owner.
 -- HOTFIX131: finish the whole eligible account queue in serialized batches.
 -- Never open the Armoury, reissue a POST with uncertain result or bypass a
 -- resource/Mastery/H40 gate. Each batch re-reads live gear, costs and wallets.
 function Weapon107.run(mod, token, curio_store, deps)
     if not mod or mod:get("automatic_curio_godroll_auto_empower") ~= true
-        or not deps or deps.purchase_phase_complete ~= true then
+        or not deps or (deps.purchase_phase_complete ~= true and deps.owned_wave65~=true) then
         return run_batch(mod, token, curio_store, deps or {})
     end
     local original_character = tostring(deps.current_character_id() or "")
@@ -696,6 +723,7 @@ function Weapon107.run(mod, token, curio_store, deps)
             combined.h40.mastery_posts = combined.h40.mastery_posts +
                 (tonumber(batch.h40 and batch.h40.mastery_posts) or 0)
             combined.inventory_deferred = batch.inventory_deferred == true
+            combined.active_wave60=batch.active_wave60 or combined.active_wave60
             for _,row in ipairs(batch.checkpoint_results or {})do combined.checkpoint_results[#combined.checkpoint_results+1]=row end
             for _,row in ipairs(batch.reserve_observations or {})do combined.reserve_observations[#combined.reserve_observations+1]=row end
             if batch.h40 then
@@ -770,8 +798,8 @@ end
 
 -- HOTFIX126: read-only account snapshot reusable by the early Mastery
 -- stage after Curio maintenance. Does not require Auto-Empower to be ON.
-function Weapon107.mastery_snapshot(curio_store, profiles_result, build_inventory, pending)
-    return snapshot(profiles_result,curio_store,build_inventory,nil,pending)
+function Weapon107.mastery_snapshot(curio_store, profiles_result, build_inventory, pending, mod)
+    return snapshot(profiles_result,curio_store,build_inventory,nil,pending,mod)
 end
 
 Weapon107._test = {

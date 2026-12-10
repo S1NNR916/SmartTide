@@ -36,13 +36,17 @@ function M.install(core,model,aim)
         if ude then
             local resim=ude.is_resimulating
             if type(resim)=='function' then resim=safe(resim,ude) end
-            if resim~=nil and resim~=false then stats.resim_skips=stats.resim_skips+1;return false end
-        end
+            if resim~=false then stats.resim_skips=stats.resim_skips+1;return false end
+        else return false end
         return true
     end
-    local function start(action,kind,config,charge)
-        if not local_action(action) then return nil end
-        local c,m=safe(aim._native_shot_context13,action,kind,config,charge)
+    local function decode6(class,action,...)
+        local compat=get_mod('DT13Compat')
+        if compat and type(compat.shot_arguments6)=='function' then return safe(compat.shot_arguments6,class,action,...) end
+    end
+    local function start(action,kind,shot)
+        if not shot then return nil end
+        local c,m=safe(aim._native_shot_context13,action,kind,shot.config,shot.charge)
         if not c or not m then return nil end
         return safe(model.begin,c,m)
     end
@@ -94,12 +98,13 @@ function M.install(core,model,aim)
         end
         return unpack(r,2,r.n)
     end)
-    core:hook('ActionShootHitScan','_shoot',function(func,action,position,rotation,power,charge,t,config,...)
-        local p=start(action,'hitscan',config,charge)
-        if not p then return func(action,position,rotation,power,charge,t,config,...) end
+    core:hook('ActionShootHitScan','_shoot',function(func,action,...)
+        local shot=local_action(action) and decode6('ActionShootHitScan',action,...)
+        local p=start(action,'hitscan',shot)
+        if not p then return func(action,...) end
         local previous=active
         local a={p=p,kind='hitscan',traces=0,generation=generation};active=a
-        local r=pack(pcall(func,action,position,rotation,power,charge,t,config,...))
+        local r=pack(pcall(func,action,...))
         active=previous and previous.generation==generation and previous or nil
         if a.generation==generation then
             if r[1] then safe(model.started146,p,'hitscan_native_shoot')
@@ -110,13 +115,19 @@ function M.install(core,model,aim)
         if not r[1] then error(r[2],0) end
         return unpack(r,2,r.n)
     end)
-    core:hook('ActionShootPellets','_shoot',function(func,action,position,rotation,power,charge,t,config,...)
-        local comp=action._action_shoot_pellets_component
-        if local_action(action) and comp and comp.num_pellets_fired==0 then
-            -- Start once for the whole shell. Mid-shell hot reloads stay UNKNOWN.
-            shells[action]=start(action,'pellet_shell',config,charge)
+    core:hook('ActionShootPellets','_shoot',function(func,action,...)
+        local comp=action and action._action_shoot_pellets_component
+        local shot=local_action(action) and decode6('ActionShootPellets',action,...)
+        if not shot then
+            local old=action and shells[action]
+            if old then safe(model.complete,old,{native_complete=false,unknown=true});shells[action]=nil end
+            return func(action,...)
         end
-        local r=pack(pcall(func,action,position,rotation,power,charge,t,config,...))
+        if comp and comp.num_pellets_fired==0 then
+            -- Start once for the whole shell. Mid-shell hot reloads stay UNKNOWN.
+            shells[action]=start(action,'pellet_shell',shot)
+        end
+        local r=pack(pcall(func,action,...))
         local p=shells[action]
         if p then
             if r[1] then safe(model.started146,p,'pellet_native_shoot')
@@ -129,6 +140,13 @@ function M.install(core,model,aim)
         local p=shells[action]
         if not p or not local_action(action) then return func(action,...) end
         local args=pack(...);local previous=active
+        local compat=get_mod('DT13Compat')
+        local config=compat and type(compat.pellet_completion6)=='function'
+            and safe(compat.pellet_completion6,action,unpack(args,1,args.n))
+        if not config then
+            shells[action]=nil;safe(model.complete,p,{native_complete=false,unknown=true})
+            return func(action,...)
+        end
         local shot_generation=generation
         safe(model.started146,p,'native_pellet_process_hits')
         active={p=p,kind='pellet_shell',in_trace=true,generation=generation}
@@ -137,15 +155,14 @@ function M.install(core,model,aim)
         -- Native maps have not yet been cleared by _shoot. They are observations
         -- of the completed shell, not one independent success per pellet.
         local count=action._num_hits_per_unit and action._num_hits_per_unit[p.target]
-        local config=args[3]
         local special=action._inventory_slot_component and action._inventory_slot_component.special_active
         local template=config and ((special and config.shotshell_special) or config.shotshell)
         -- num_pellets_fired is advanced by another native update, AFTER _shoot.
         -- Use the exact native template count at completed _process_hits.
         local total=template and template.num_pellets
         local coverage=finite(count) and finite(total) and total>0 and math.min(1,count/total) or nil
-        safe(model.pellets146,p,action._num_hits_per_unit,total)
         if shot_generation==generation then
+            if r[1] then safe(model.pellets146,p,action._num_hits_per_unit,total) end
             safe(model.complete,p,{native_complete=r[1],unknown=not r[1],coverage=coverage,target_invalid=alive(p.target)~=true})
         end
         if not r[1] then error(r[2],0) end
@@ -158,11 +175,12 @@ function M.install(core,model,aim)
             shells[action]=nil
         end
     end)
-    core:hook('ActionShootProjectile','_shoot',function(func,action,position,rotation,power,charge,t,config,...)
-        local p=start(action,'projectile',config,charge)
-        if not p then return func(action,position,rotation,power,charge,t,config,...) end
+    core:hook('ActionShootProjectile','_shoot',function(func,action,...)
+        local shot=local_action(action) and decode6('ActionShootProjectile',action,...)
+        local p=start(action,'projectile',shot)
+        if not p then return func(action,...) end
         local shot_generation=generation
-        local r=pack(pcall(func,action,position,rotation,power,charge,t,config,...))
+        local r=pack(pcall(func,action,...))
         if p and shot_generation==generation then
             if r[1] then safe(model.started146,p,'projectile_native_launch')
             else safe(model.cancel146,p,'projectile_native_exception') end

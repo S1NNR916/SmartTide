@@ -105,8 +105,13 @@ return function(shared)
             if not scan_range or scan_range~=scan_range or scan_range<=0 or scan_range>=math.huge then
                 scan_range=tonumber(shared._safe_setting('max_enemy_distance',55)) or 55
             end
-            local ok,_,p,z=shared._current_center_first_hits(pos,fwd,target.unit,
-                scan_range)
+            -- The decoded callback configuration is the observed native
+            -- contract. Do not attribute a geometry sample from a different
+            -- prospective configuration to this actual shot.
+            local compatible=domain~='hitscan' or (wp.native_collision_kind28=='shoot_hit_scan'
+                and wp.native_collision_config28==fire_config)
+            local ok,_,p,z
+            if compatible then ok,_,p,z=shared._current_center_first_hits(pos,fwd,target.unit,scan_range,false,wp) end
             if ok then current,zone,dist=target.unit,z,Vector3.length(p-pos) end
         end
         if current and target and current==target.unit and zone==target.hit_zone then

@@ -1,0 +1,361 @@
+{
+  "schema": "B18_OFFLINE_INCIDENT_V1",
+  "incident_id": "P0-B18-RANGED-RECEIPT-REGRESSION-02",
+  "parent_batch": "DEV_17",
+  "parent_unit": "R01-NATIVE-RECEIPT",
+  "status": "SOURCE_CORRECTED_AWAITING_EXTERNAL_RUNTIME_CONFIRMATION",
+  "affected_checkpoint": "OFFLINE-04",
+  "affected_archive_sha256": "2172c3fee5e964cff7f50e4232d5288b59d2313a581b56174228f63cb949efb9",
+  "affected_source_sha256": "40fc7931e565059168eab79bd9da93f63f8b2c93387df13bef57a22599c57c8e",
+  "corrected_checkpoint": "OFFLINE-05-HOTFIX2",
+  "original_offline_base": "SmartTide-smartfamily-143-b18-0512-2.zip",
+  "original_offline_base_archive_sha256": "dbacf5b19fa8e696b6fc30d5c6f6277ec198dcc8b345c59162ea689a12f6460d",
+  "original_offline_base_commit": "d3735ed6e2f81ebae0a294d9c8e1455c772a3431",
+  "synchronization": "OFFLINE_PENDING_CODEX_MERGE",
+  "formal_executable_acceptance": "NOT_ATTEMPTED",
+  "release_approved": false,
+  "actual_merged_commit": null,
+  "actual_remote_push_verified": false,
+  "source_patch": "offline_integration/hotfix2/HOTFIX2_SOURCE.patch",
+  "source_patch_sha256": "326c67f87914792bd204d099323fbdafe7032e485d102debaae4fa3610900540",
+  "runtime_evidence": {
+    "filename": "console-2026-12-05-12.44.18-497f4e00-c3f7-4ebc-bb48-7004b5918896.log",
+    "sha256": "786cdf7a9b9f695360c0a690b43cf6cdddeccfbeef0560825c8b255a39701c74",
+    "bytes": 580971,
+    "reported_source_sha256": "40fc7931e565059168eab79bd9da93f63f8b2c93387df13bef57a22599c57c8e",
+    "line_references": {
+      "auto_ranged_enabled": [
+        3373,
+        4450
+      ],
+      "responsive_starts_zero": [
+        3373,
+        4450
+      ],
+      "staff_22_starts": [
+        4456
+      ],
+      "melee_36_9": [
+        4401
+      ],
+      "melee_auto_starts": [
+        4410
+      ],
+      "context_direct": [
+        4462
+      ],
+      "capture_accept": [
+        4492
+      ],
+      "aim": [
+        4465
+      ],
+      "router_responsive": [
+        4154
+      ],
+      "router_exit": [
+        3376,
+        4453
+      ],
+      "charge_timeout": [
+        4140,
+        4148,
+        4182,
+        4276
+      ],
+      "ballistic_charge_deadline": [
+        4049,
+        4052,
+        4092
+      ],
+      "forecast_cap": [
+        4069,
+        4194
+      ]
+    },
+    "observations": {
+      "direct_context_reads": 538157,
+      "accepted_captures": 82261,
+      "target_scans": 3543,
+      "aim_assist_frames": 8050,
+      "responsive_automatic_starts": 0,
+      "responsive_observed_shots": 0,
+      "staff_charge_requests": 22,
+      "staff_secondary_fire_inputs": 0,
+      "staff_secondary_fire_ack": 0,
+      "automatic_melee_starts": 36,
+      "real_auto_melee_samples": 36,
+      "learned_melee_variants": 9,
+      "router_responsive_during_session": true,
+      "router_unavailable_at_exit": true
+    },
+    "interpretation": "RMB_input is self.shot_inputs in SmartStaffController summary, not proof of no native charge progress. Ballistic cancellation records show observed charge fractions of 1.00. The source mismatch rejects secondary release request admission; other Staff vetoes may remain legitimate. Plasma was not independently exercised in the supplied session."
+  },
+  "confirmed_defect": "The input side reads a cached read_component(\"weapon_action\") proxy. ActionHandler.add_component stores the separately allocated write_component(\"weapon_action\") proxy. Direct lane/read equality rejects legitimate input admission; ActionShoot additionally stores the write proxy while other weapon actions can store the read proxy, so prior action/read comparisons suppress valid receipts. The exact current registered pair is now verified independently, and request snapshots use the read accessor consistently.",
+  "native_source_references": [
+    {
+      "path": "scripts/extension_systems/unit_data/player_unit_data_extension.lua",
+      "lines": "254-259, 532-553, 710-730",
+      "contract": "Read/write accessors cache separately constructed tables for the same native component storage."
+    },
+    {
+      "path": "scripts/utilities/action/action_handler.lua",
+      "lines": "21-78, 215-247, 282-329",
+      "contract": "Handler owns the current registered write lane. It sets running action, start, context and input before calling start; finish runs before clearing the lane."
+    },
+    {
+      "path": "scripts/extension_systems/weapon/player_unit_weapon_extension.lua",
+      "lines": "38-50, 67, 97, 142-181, 359-398, 535-558, 685-735, 835-855, 1527-1537",
+      "contract": "Native player/unit, read component, registered action context, equipment by current slot, and native action-object maps."
+    },
+    {
+      "path": "scripts/extension_systems/weapon/actions/action_base.lua",
+      "lines": "7-42",
+      "contract": "Native player, world, physics, unit-data, targeting, inventory and settings."
+    },
+    {
+      "path": "scripts/extension_systems/weapon/actions/action_weapon_base.lua",
+      "lines": "17-42",
+      "contract": "Weapon action base binds the context read proxy, exact weapon and template."
+    },
+    {
+      "path": "scripts/extension_systems/weapon/actions/action_shoot.lua",
+      "lines": "44-64",
+      "contract": "ActionShoot overrides the weapon-action proxy with the registered write access object."
+    },
+    {
+      "path": "scripts/extension_systems/weapon/weapon.lua",
+      "lines": "26-43",
+      "contract": "One action-object table per equipped weapon."
+    }
+  ],
+  "functional_files": [
+    {
+      "path": "install/mods/SmartAiming/scripts/mods/SmartAiming/ResponsiveTrigger.lua",
+      "change": "modified",
+      "category": "production",
+      "before_sha256": "5cad854ffc9160cfa1205994f0f95f7451cf7edb880690f59fcc20185954186e",
+      "after_sha256": "11cf92aa867392658c688ff0d21451b148365e2be9216b70f7bdb356e3569aef",
+      "before_bytes": 32703,
+      "after_bytes": 33178,
+      "functions": [
+        "same_request_owner",
+        "M.stamp_request"
+      ]
+    },
+    {
+      "path": "install/mods/SmartAiming/scripts/mods/SmartAiming/SmartAimingNativeInput.lua",
+      "change": "modified",
+      "category": "production",
+      "before_sha256": "6f00816bba8875bf0c0caec37746fbdbcb150b4667824b3bec44af6ebac0a261",
+      "after_sha256": "6a4a30d61c9d950a6c0a6441b2e596c51fce5400ce7c24d46e4c81ed2a91ba53",
+      "before_bytes": 54793,
+      "after_bytes": 55472,
+      "functions": [
+        "same_charge143",
+        "M.new_lifecycle/settle_charge_shot",
+        "M.new_lifecycle/s:tick (charge-ammo admission)"
+      ]
+    },
+    {
+      "path": "install/mods/SmartAiming/scripts/mods/SmartAiming/SmartAimingRuntimeAndLifecycle.lua",
+      "change": "modified",
+      "category": "production",
+      "before_sha256": "382338902bbb7cd036ec2c69612654f632c2ae1d77f7f406fc138ad914800fec",
+      "after_sha256": "8efe4014ec112fe18d86c7a61694b45b9c876c8d6409f327b14f30e39f799b51",
+      "before_bytes": 89089,
+      "after_bytes": 89602,
+      "functions": [
+        "existing fire summary (SMARTFIRE_RECEIPT_OWNER)"
+      ]
+    },
+    {
+      "path": "install/mods/SmartAiming/scripts/mods/SmartAiming/SmartAimingTrackingAndFire.lua",
+      "change": "modified",
+      "category": "production",
+      "before_sha256": "e786752231c29c2e08b76c07aae1d7b250ebdefbfd28d7e7652b43c8f8a0a9a5",
+      "after_sha256": "4a8596ced966769813cb2e816d20388d688d7a4c01f37a9bf712ff7486b2ab0e",
+      "before_bytes": 42562,
+      "after_bytes": 42468,
+      "functions": [
+        "_observe_shot"
+      ]
+    },
+    {
+      "path": "install/mods/SmartAiming/scripts/mods/SmartAiming/SmartAimingTriggerAndLedger.lua",
+      "change": "modified",
+      "category": "production",
+      "before_sha256": "e665f6b051b138c4439bc8113c950f76c2653e5566d932b68d94d0fa564b6131",
+      "after_sha256": "b7570aa575d49c6f68ff0b6dbccc2e636a8e19eff56da16bec8bfdaaa8793d2a",
+      "before_bytes": 77825,
+      "after_bytes": 77794,
+      "functions": [
+        "responsive_weapon_owner",
+        "request_input_current"
+      ]
+    },
+    {
+      "path": "install/mods/SmartAiming/scripts/mods/SmartAiming/SmartFireCycle.lua",
+      "change": "modified",
+      "category": "production",
+      "before_sha256": "af8260dc5d025a7bb65324fa86e6343115bace918da0f66037e89ac267df6d42",
+      "after_sha256": "69da2485bb313f73e098816e27a52eaa408c2e4bd1dcf5283c6f47e7b17e0dd9",
+      "before_bytes": 91464,
+      "after_bytes": 95470,
+      "functions": [
+        "receipt_note",
+        "M.native_weapon_owner",
+        "native_action_owner",
+        "M.request_owner",
+        "M.specialized_request",
+        "M.specialized_owner",
+        "install_action_shoot_receipts/request_current",
+        "bound_start",
+        "record_finish",
+        "M.install/current_observation"
+      ]
+    }
+  ],
+  "corrected_contract": "Shared owner resolution checks the HOTFIX1 current native context and exact registered unit-data, weapon extension, handler, write lane and canonical read proxy. Weak request references retain native player, unit-data and equipment identities. Native start/continuation validates the exact running action, native template/action object, slot, context, used input, start, clock and simulation generation. No cross-accessor equality is used. Receipt generation stays separate from emitted input, native dispatch, payment and terminal.",
+  "preserved": [
+    "HOTFIX1 context resolver and registered physics; no fresh physics accessor comparison",
+    "all DEV_01-18 work and original ledger/denominators; DEV_19 remains pending",
+    "native action legality, manual priority, native charge/Peril/heat/resource protections, no cadence or damage changes",
+    "Staff/Plasma/controller/vent writers and settlement architecture; native source and pinned dependencies unchanged",
+    "same-accessor read/read and write/write checks remain legitimate; no arbitrary stale wrapper acceptance",
+    "no additional native hook, bounded scalar fire summary counters; no raw console log shipped"
+  ],
+  "remaining_uncertainty": [
+    "No executable acceptance or live game confirmation for corrected bytes.",
+    "Staff actual charge/release completion, manual handoff and all native emission/payment/terminal variants require external runtime confirmation. Existing forecast_cap and native safety vetoes were not bypassed.",
+    "Plasma and other related paths are source-corrected, not directly observed in this session.",
+    "Existing server correction, specialized cancellation, native resource/effect and performance/long-session obligations remain externally pending.",
+    "R02-STAFF adaptive redesign, later exact mode geometry and remaining REV2 obligations stay scheduled."
+  ],
+  "next_work": {
+    "batch": "DEV_19",
+    "unit": "F03-SETTLE + N01-PENANCE",
+    "next_step": "Resume the coupled native F/G settlement and PenanceAdvisor consumer. Preserve existing dedicated stronger routes. Begin with the shared coordinator and policy terminal/payment witnesses for currently generic channel and missile settlement, and connect only the authorized native objective predicates and readback in the same batch. Read both canonical contracts and linked REV2 items before editing and keep the deferred objectives."
+  },
+  "new_general_implementation_unit": false,
+  "new_scheduled_batch": false,
+  "external_runtime_confirmation_required_before_automatic_continuation": true,
+  "corrected_source_sha256": "4ae98cd2aa012d44e23eb132654425e7669767f96f5593ffdd136b0d1f21049e",
+  "runtime_followup_offline07": {
+    "log": {
+      "filename": "console-2026-12-05-17.15.00-06f00790-e7a7-4a6b-bf34-52f84a00cf7f.log",
+      "sha256_reported": "6956b5c2116ad42f5f5512778425b5dcefaf9bf9070c47ff8bdc7249a006aafb",
+      "lines_reported": 5046,
+      "log_end_reported": true,
+      "provenance": "USER_REPORTED_RAW_LOG_UNAVAILABLE",
+      "source_marker_line": 1043,
+      "source_sha256_reported": "ed7d48b37791b5dd633db0aa36e6463c81c464754d3e5e27a072f7ca9c21f569",
+      "raw_file_independently_verified": false
+    },
+    "observations": {
+      "line": 4956,
+      "owner_preflight": 167,
+      "acknowledged": 127,
+      "terminal": 105,
+      "missing": 0,
+      "registration": 0,
+      "equipment": 0,
+      "generation": 0,
+      "action": 0,
+      "context": 0,
+      "observer_frames": 44,
+      "emissions": 44,
+      "duplicate_frames": 0,
+      "responsive": {
+        "line": 4936,
+        "starts": 58,
+        "shot_observed": 0
+      },
+      "legacy": {
+        "line": 4955,
+        "shot_observed": 17
+      },
+      "disposition": "Reported emission recovery. Distinct owners and counters; no identity-supported reconciliation or local proven residual source defect. Preserve for R01-NATIVE-RECEIPT external acceptance. No SmartAiming edits."
+    },
+    "formal_acceptance": "NOT_ATTEMPTED"
+  },
+  "verified_runtime_followup_offline09": {
+    "log": {
+      "filename": "console-2026-12-05-18.23.43-06f77a8d-57f9-421c-9c04-42e38cc1e5d5.log",
+      "sha256": "eb3ea8e03f1ed47e2a6db09e59aa825236f47aba412e6f28c6368fad837c586a",
+      "bytes": 4165545,
+      "lines": 25348,
+      "source_marker_line": 943,
+      "installed_checkpoint": "OFFLINE-07",
+      "installed_source_sha256": "d88770b56aa6d69997b193475967ce6b830810d90571e2c00ee25fe461f70d91",
+      "formal_executable_acceptance": "NOT_ATTEMPTED",
+      "boundary": "Historical verified log; not evidence of executing OFFLINE-08 or OFFLINE-09 code."
+    },
+    "per_gameplay_session": [
+      {
+        "line": 3159,
+        "owner_preflight": 34,
+        "acknowledged": 20,
+        "terminal": 19,
+        "registration": 81,
+        "observer_frames": 0,
+        "emissions": 0,
+        "duplicate_frames": 0
+      },
+      {
+        "line": 6847,
+        "owner_preflight": 164,
+        "acknowledged": 100,
+        "terminal": 96,
+        "registration": 681,
+        "observer_frames": 0,
+        "emissions": 0,
+        "duplicate_frames": 0
+      },
+      {
+        "line": 9633,
+        "owner_preflight": 82,
+        "acknowledged": 50,
+        "terminal": 47,
+        "registration": 341,
+        "observer_frames": 0,
+        "emissions": 0,
+        "duplicate_frames": 0
+      },
+      {
+        "line": 17919,
+        "owner_preflight": 900,
+        "acknowledged": 512,
+        "terminal": 497,
+        "registration": 2789,
+        "observer_frames": 0,
+        "emissions": 0,
+        "duplicate_frames": 0
+      },
+      {
+        "line": 22016,
+        "owner_preflight": 154,
+        "acknowledged": 90,
+        "terminal": 78,
+        "registration": 527,
+        "observer_frames": 0,
+        "emissions": 0,
+        "duplicate_frames": 0
+      }
+    ],
+    "sum": {
+      "owner_preflight": 1334,
+      "acknowledged": 772,
+      "terminal": 737,
+      "registration": 4419,
+      "observer_frames": 0,
+      "emissions": 0,
+      "duplicate_frames": 0
+    },
+    "smarttrigger49_observed_shots": 0,
+    "registration_semantics": "SmartFireCycle.lua native_weapon_owner and request_owner rejection classes for native registration/component/handler mismatch; count of checks, not unique lost shots.",
+    "previous_hotfix3_emissions": 44,
+    "previous_evidence_kept_separate": true,
+    "boundary": "No exact new local cause of missing observer frames established; ordinary physical firing is not disproved. Preserve R01-NATIVE-RECEIPT and external observer/consumer obligations."
+  }
+}

@@ -149,22 +149,25 @@ return function(shared)
             _buff_extension={stat_buffs=projected_stats18},_weapon_extension={weapon_handling_template=projected_handling18}}
         return key,timing,remaining
     end
-    function mod._sms.action_time_scale18(ctx,action,start_after)
+    function mod._sms.action_time_scale18(ctx,action,start_after,strict25)
         local observed=tonumber(ctx and ctx.time_scale27)
         local fallback=positive18(observed) and math.max(.1,observed) or 1
-        if not ctx or type(action)~='table' then return fallback end
+        if not ctx or type(action)~='table' then return not strict25 and fallback or nil end
         local samples=ctx.action_scales18
         local timing=ctx.timing_handler18
-        if not timing then return samples and samples[action] or fallback end
+        if not timing then return not strict25 and (samples and samples[action] or fallback) or nil end
         local stats=timing.stats
+        if type(stats)~='table' then return not strict25 and fallback or nil end
         if start_after and timing.changes and start_after>(ctx.speed_remaining18 or 0) then
             local attack_speed,melee_attack_speed=stats.attack_speed,stats.melee_attack_speed
             local expired_count=0
             for index,change in ipairs(timing.changes) do
                 if start_after<=change.at+.000001 then break end
                 if change.stat=='attack_speed' then
+                    if type(attack_speed)~='number' then return not strict25 and fallback or nil end
                     attack_speed=attack_speed-change.delta
                 else
+                    if type(melee_attack_speed)~='number' then return not strict25 and fallback or nil end
                     melee_attack_speed=melee_attack_speed-change.delta
                 end
                 expired_count=index
@@ -175,15 +178,22 @@ return function(shared)
                 samples=expired[expired_count]
                 if not samples then samples={};expired[expired_count]=samples end
                 stats=timing.changed_stats
+                if type(stats)~='table' then return not strict25 and fallback or nil end
                 stats.attack_speed=attack_speed
                 stats.melee_attack_speed=melee_attack_speed
             end
         end
-        if samples and samples[action] then return samples[action] end
+        if samples and samples[action] and (not strict25 or samples._exact25 and samples._exact25[action]) then
+            return samples[action]
+        end
         if not samples then samples={};ctx.action_scales18=samples end
+        if strict25 and ctx._planner_budget45 and ctx._planner_budget45.stop() then return nil end
         local ok,value=pcall(projected_scale18,timing,action,stats)
-        local scale=ok and positive18(value) and value or fallback
+        local exact=ok and positive18(value)
+        if strict25 and not exact then return nil end
+        local scale=exact and value or fallback
         samples[action]=scale
+        if exact then samples._exact25=samples._exact25 or {};samples._exact25[action]=true end
         return scale
     end
 
@@ -204,10 +214,21 @@ return function(shared)
         local hit = target and tonumber(target.damage_window_start) or nil
         if hit then return math.max(CFG.SMART_MELEE_SOLVER_MIN_STEP,prep/scale+hit/impact_scale) end
         local total = target and tonumber(target.total_time) or nil
-        if total and total < math.huge then
-            return math.max(CFG.SMART_MELEE_SOLVER_MIN_STEP,prep/scale+math.min(.55,total*.30)/impact_scale)
+        local duration=total and total < math.huge and math.min(.55,total*.30) or .18
+        local estimate=math.max(CFG.SMART_MELEE_SOLVER_MIN_STEP,prep/scale+duration/impact_scale)
+        -- Generic reset releases guard before the next ordinary attack. Native
+        -- ActionHandler._update_stop_input measures minimum_hold_time in fixed
+        -- clock seconds, not action-scaled seconds. This is a lower bound only;
+        -- native chain push/parry routes do not necessarily use stop_input.
+        local hold=target and tonumber(target.minimum_hold_time)
+        if edge and edge.kind=='reset' and target and target.kind=='block'
+            and target.stop_input=='block_release' and hold and hold==hold
+            and hold>=0 and hold<math.huge then
+            local entry=math.max(0,(tonumber(edge.prep_time) or 0)-CFG.SMART_MELEE_SOLVER_RESET_COST)
+            if root then entry=math.max(0,entry-math.max(0,tonumber(ctx.root_elapsed) or 0)) end
+            estimate=math.max(estimate,entry/scale+hold)
         end
-        return math.max(CFG.SMART_MELEE_SOLVER_MIN_STEP,prep/scale+.18/impact_scale)
+        return estimate
     end
 
     function mod._sms.add_edge(out, seen, edge)
@@ -251,9 +272,411 @@ return function(shared)
         return math.max(0,value)
     end
 
+    -- Only a projected, still-live source sweep with a source-qualified
+    -- single native link can continue after a predicted sticky lock. Ordered
+    -- multiple alternatives and dynamic callback state stay UNKNOWN here.
+    function mod._sms.post_sticky_edge_time22(edge,action,ctx,state)
+        if type(edge)~='table' or type(action)~='table' or type(ctx)~='table' or type(state)~='table' then return nil end
+        if ctx.contact_slot24 or ctx.ordered_native27 then
+            local step,scale,start,windup,contact,slot=mod._sms.contact_route_time25(edge,action,ctx,state)
+            if step then return step,scale,windup or start,start,contact,slot end
+            return nil
+        end
+        local actions=ctx.weapon_template and ctx.weapon_template.actions
+        local source=actions and actions[edge.source_action]
+        if not source or source.kind~='sweep' or edge.source_action~=state.node
+            or not state.sticky_action_end22 or not state.sticky_action_start22
+            or not state.action_scale18 or not edge.entry then return nil end
+        local function request(link,key,owner,at,begin,scale,ending,parser_start)
+            if not link or link.running_action_state_requirement or not owner.allowed_chain_actions then return nil end
+            local dest=actions[link.action_name]
+            if not dest or dest.action_condition_func or link.condition_func then return nil end
+            local raw=chain_raw146[key]
+            local parser=ctx.weapon_template.action_inputs and ctx.weapon_template.action_inputs[key]
+            local seq=parser and parser.input_sequence
+            local first=seq and seq[1]
+            -- Only source-static simple sequences. No hypothetical setting
+            -- branch, modifier state or unknown multi-step parser receipt.
+            if not first or first.setting or first.input_setting or first.inputs or first.hold_input or first.input~=raw
+                or (first.value~=true and first.value~=false) or #seq>2 then return nil end
+            if #seq==2 and (seq[2].input~=raw or seq[2].auto_complete~=true or seq[2].value~=false) then return nil end
+            local hold=tonumber(first.duration) or 0
+            if hold<0 or hold~=hold or hold==math.huge then return nil end
+            at=math.max(at,(parser_start or at)+hold)
+            local entries=mod._sms.chain_entries(owner,key)
+            if #entries~=1 or entries[1]~=link or not raw then return nil end
+            local function window(value)
+                if type(value)=='table' then value=value[raw] or value.default end
+                if type(value)=='number' and value==value and value>=0 and value<math.huge then return value/scale end
+            end
+            local low,upper=window(link.chain_time),window(link.chain_until)
+            if link.chain_time~=nil and not low then return nil end
+            if link.chain_until~=nil and not upper then return nil end
+            local elapsed=math.max(0,at-begin)
+            -- Exact native inclusive OR semantics; an early chain_until
+            -- interval and a later chain_time interval may be disjoint.
+            if low and elapsed<low and not (upper and elapsed<=upper) then at=begin+low end
+            if at>=ending then return nil end
+            return at
+        end
+        local begin=state.sticky_action_start22
+        local scale=state.action_scale18
+        -- Lockless sticky may be interrupted at the next source-qualified
+        -- input boundary. A locked route may only start after retirement.
+        local at=math.max(state.elapsed,state.sticky_lock_until22 or state.elapsed)
+        if not state.sticky_pending23 then
+            at=math.max(at,begin+math.max(0,tonumber(source.damage_window_end) or 0)/scale)
+        end
+        local start=request(edge.start_entry or edge.entry,edge.start_entry and edge.start_chain_key or edge.chain_key,
+            source,at,begin,scale,state.sticky_action_end22)
+        if not start then return nil end
+        local interrupt_at=start
+        local hold=math.max(0,tonumber(edge._sms_charge_hold) or 0)
+        if edge.start_action then
+            local windup=actions[edge.start_action]
+            local ws=windup and mod._sms.action_time_scale18(ctx,windup,start,ctx.contact_slot24~=nil)
+            local total=windup and tonumber(windup.total_time)
+            if not positive18(ws) or not positive18(total) then return nil end
+            start=request(edge.entry,edge.chain_key,windup,start+hold/ws,start,ws,start+total/ws,start)
+            if not start then return nil end
+        elseif hold>0 then return nil end
+        local impact=tonumber(action and action.damage_window_start)
+        if not impact or impact<0 or impact==math.huge then return nil end
+        local action_scale=mod._sms.action_time_scale18(ctx,action,start,ctx.contact_slot24~=nil)
+        if not action_scale then return nil end
+        if ctx.contact_slot24 then
+            if not ctx.fixed_identity25 then return nil end
+            local dt=ctx.fixed_step27
+            -- Do not round a previously validated request into an unverified
+            -- chain_until interval; non-lattice routes remain unknown here.
+            local exact_interrupt=mod._sms.fixed_tick25(interrupt_at,dt,false)
+            local exact_start=mod._sms.fixed_tick25(start,dt,false)
+            if not exact_interrupt or not exact_start or math.abs(exact_interrupt-interrupt_at)>1e-7
+                or math.abs(exact_start-start)>1e-7 then return nil end
+            local contact=mod._sms.contact_window25(action,exact_start,action_scale,ctx)
+            if not contact then return nil end
+            return math.max(CFG.SMART_MELEE_SOLVER_MIN_STEP,contact-state.elapsed),action_scale,exact_interrupt,exact_start,contact
+        end
+        return math.max(CFG.SMART_MELEE_SOLVER_MIN_STEP,start-state.elapsed+impact/action_scale),action_scale,interrupt_at,start
+    end
+    -- Source-qualified scalar timeline for the contact-slot model. No
+    -- arbitrary action condition callbacks against hypothetical components.
+    -- Unresolved ordered siblings are deliberately left to DEV24.
+    -- DEV24 first increment: exact scalar predicates from the pinned
+    -- selected Chainaxe/Folding Shovel templates. Unknown earlier sibling
+    -- conditions cannot be skipped; actual live admission is unchanged.
+    local projected_slot_predicates26={
+        chainaxe_p1_m1={action_melee_start_left_special=true},
+        ogryn_club_p1_m2={action_melee_start_left_special=true,action_left_light_special=true,
+            action_left_heavy_special=true,action_melee_start_right=false,action_melee_start_right_2=false},
+        ogryn_club_p1_m3={action_melee_start_left_special=true,action_left_light_special=true,
+            action_left_heavy_special=true,action_melee_start_right=false},
+        combataxe_p3_m2={action_melee_start_left_special=true,action_left_down_light_special=true,
+            action_left_heavy_special=true},
+        combataxe_p3_m3={action_melee_start_left_special=true,action_left_down_light_special=true,
+            action_left_heavy_special=true},
+    }
+    local force_intervals27={forcesword_p1_m1=.6,forcesword_p1_m2=.6,forcesword_p1_m3=.575}
+    local slide_marks27={forcesword_p1_m1=true,ogryn_pickaxe_2h_p1_m1=true,
+        ogryn_pickaxe_2h_p1_m2=true,ogryn_pickaxe_2h_p1_m3=true,ogryn_powermaul_p1_m1=true}
+    function mod._sms.ordered_mark27(name)
+        return projected_slot_predicates26[name]~=nil or force_intervals27[name]~=nil
+            or slide_marks27[name]==true or name=='thunderhammer_2h_p1_m1' or name=='thunderhammer_2h_p1_m2'
+    end
+    function mod._sms.force_interval27(name) return force_intervals27[name] end
+    local function projected_condition27(ctx,name,dest,slot,at)
+        if not dest then return nil end
+        -- The selected native activate_special kind has no additional
+        -- cooldown predicate when activation_cooldown is absent. Otherwise
+        -- do not substitute fixed time for its native gameplay clock.
+        if dest.kind=='activate_special' and dest.activation_cooldown~=nil then return nil end
+        -- No projected stamina, target-finder or other mutable kind predicate.
+        if ctx.ordered_native27 and dest.kind~='sweep' and dest.kind~='windup'
+            and dest.kind~='block_windup' and dest.kind~='block' and dest.kind~='activate_special'
+            and dest.kind~='toggle_special' and dest.kind~='wield' then return nil end
+        if not dest.action_condition_func then return true end
+        local predicates=projected_slot_predicates26[ctx.template_name]
+        local need=predicates and predicates[name]
+        if need~=nil then
+            if not slot or not slot.known then return nil end
+            return slot.live==need
+        end
+        local interval=force_intervals27[ctx.template_name]
+        if interval and name=='action_melee_start_left' then
+            local last=slot and slot.last_sweep_start27
+            if type(last)~="number" or type(at)~="number" then return nil end
+            return last+interval<=at+1e-7
+        end
+        if slide_marks27[ctx.template_name] and name=='action_melee_start_slide' then
+            -- Never project a future slide from the current locomotion sample.
+            if at==0 then return ctx.current_slide27 end
+            return nil
+        end
+        if ctx.template_name=='ogryn_powermaul_p1_m1' and
+            (name=='action_weapon_special' or name=='action_weapon_special_right') then
+            if not slot or slot.class~='impact_cooldown' or not slot.known
+                or type(slot.balance)~="number" or type(slot.activation_debit)~="number" then return nil end
+            return slot.balance>=slot.activation_debit
+        end
+        return nil
+    end
+    -- ActionBase returns nil for these selected running actions. Block's
+    -- has_blocked state, charged action callbacks and unsupported conditions
+    -- remain unknown for a hypothetical future request.
+    local base_running27={sweep=true,windup=true,activate_special=true,toggle_special=true,wield=true}
+    function mod._sms.projected_chain_first26(owner,key,link,expected,raw,elapsed,scale,ctx,slot,at)
+        if type(owner)~='table' or type(ctx)~='table' or type(key)~='string' or type(expected)~='string'
+            or type(raw)~='string' or type(elapsed)~='number' or elapsed~=elapsed or not positive18(scale) then return nil end
+        local actions=ctx.weapon_template and ctx.weapon_template.actions
+        local entries=mod._sms.chain_entries(owner,key)
+        if type(actions)~='table' or #entries==0 then return nil end
+        for i=1,#entries do
+            local candidate=entries[i]
+            local dest=actions[candidate.action_name]
+            local function window(value)
+                if type(value)=='table' then value=value[raw] or value.default end
+                if type(value)=='number' and value>=0 and value<math.huge then return value/scale end
+            end
+            local lower,upper=window(candidate.chain_time),window(candidate.chain_until)
+            if candidate.chain_time~=nil and not lower or candidate.chain_until~=nil and not upper then return nil end
+            local valid=not lower or lower<=elapsed+1e-7 or upper and elapsed<=upper+1e-7
+            if valid and candidate.running_action_state_requirement then
+                if not base_running27[owner.kind] then return nil end
+                valid=false -- known native nil state cannot satisfy a requirement
+            end
+            if valid then
+                if not dest or candidate.condition_func then return nil end
+                valid=projected_condition27(ctx,candidate.action_name,dest,slot,at)
+                if valid==nil then return nil end
+                -- Generic native availability and actual input are still
+                -- checked by the existing live executor, not asserted here.
+                if valid then return candidate==link and candidate.action_name==expected end
+            end
+        end
+        return false
+    end
+    -- Projected idle is a different native resolver: exact start_input and
+    -- action_priority, not an arbitrary wield-chain link. Equal priority or
+    -- a higher unknown candidate cannot certify an alternative.
+    function mod._sms.projected_idle_first27(ctx,key,expected,slot,at)
+        if type(ctx)~='table' or type(expected)~='string' then return nil end
+        local actions=ctx.weapon_template and ctx.weapon_template.actions
+        if not actions or type(key)~='string' then return nil end
+        local best,priority,uncertain,tie=nil,-math.huge,-math.huge,false
+        for name,a in pairs(actions) do
+            if type(a)=='table' and a.start_input==key then
+                local p=a.action_priority or math.huge
+                if type(p)~='number' or p~=p then return nil end
+                local valid=projected_condition27(ctx,name,a,slot,at)
+                if valid==nil then uncertain=math.max(uncertain,p)
+                elseif valid then
+                    if p>priority or not best then best,priority,tie=name,p,false
+                    elseif p==priority then tie=true end
+                end
+            end
+        end
+        if uncertain>=priority or tie then return nil end
+        return best==expected
+    end
+    function mod._sms.contact_route_time25(edge,action,ctx,state)
+        if type(edge)~='table' or type(action)~='table' or type(ctx)~='table' or type(state)~='table'
+            or type(state.path)~='table' or type(state.elapsed)~='number' or state.elapsed~=state.elapsed
+            or state.elapsed==math.huge or state.elapsed<0 then return nil end
+        local actions=ctx.weapon_template and ctx.weapon_template.actions
+        local source=actions and actions[edge.source_action]
+        local timing=mod._sms.action_timing
+        local dt=ctx.fixed_step27
+        if type(source)~='table' or type(timing)~='table' or type(timing.parser_raw)~='function'
+            or type(timing.resolve_input_sequence21)~='function' or type(timing.native_admission146)~='function'
+            or type(timing.fixed_time)~='function' or not ctx.fixed_identity25 or not positive18(dt)
+            or not ctx.timing_handler18 or edge.source_action~=state.node then return nil end
+        local pc=_local_player_ctx_raw()
+        local root=#state.path==0 and edge.source_action==ctx.root_action and not state.projected_idle27
+        local idle=root and ctx.root_native_running18==false
+        local projected_idle=state.projected_idle27==true
+        local begin=state.sticky_action_start22 or (root and (idle and 0 or ctx.root_exact_elapsed24 and -ctx.root_exact_elapsed24))
+            or state.sweep_start23
+        if type(begin)~='number' or begin~=begin or math.abs(begin)==math.huge then return nil end
+        local scale=root and ctx.time_scale27 or state.action_scale18
+        if not positive18(scale) then return nil end
+        local finish=state.sticky_action_end22 or (root and ctx.root_native_end25)
+            or state.contact_slot24 and state.contact_slot24.pending_finish
+        if not root and finish and not state.sticky_action_end22 then
+            -- pending_finish is the first retirement tick, not an
+            -- extension of native chain permission.
+            finish=finish-dt
+        end
+        if not finish and type(source.total_time)=='number' and source.total_time<math.huge then
+            finish=begin+source.total_time/scale
+        end
+        local function request(link,key,owner,at,source_start,source_scale,ending,initial,expected,hold_from,slot_source)
+            if type(key)~='string' or type(expected)~='string' or type(owner)~='table'
+                or type(at)~='number' or at~=at or math.abs(at)==math.huge
+                or type(source_start)~='number' or not positive18(source_scale) then return nil end
+            local raw=timing.parser_raw(ctx.weapon_template,key,pc)
+            local seq=timing.resolve_input_sequence21(ctx.weapon_template,key,pc)
+            local first=type(seq)=='table' and seq[1]
+            if type(raw)~='string' or type(first)~='table' or first.inputs or first.hold_input or first.input~=raw
+                or first.condition_func or #seq>2 or (first.value~=true and first.value~=false) then return nil end
+            if #seq==2 and (type(seq[2])~='table' or seq[2].input~=raw or seq[2].value~=false or seq[2].inputs
+                or seq[2].hold_input or seq[2].condition_func or seq[2].auto_complete~=true) then return nil end
+            if initial and not root and not projected_idle and (owner.kind=='windup' or owner.kind=='block_windup')
+                and (key=='light_attack' or key=='heavy_attack' or key=='light_attack_special' or key=='heavy_attack_special') then
+                if state.input_raw28~=raw or state.input_held28~=true then return nil end
+                hold_from=source_start
+            end
+            local parser_hold=tonumber(first.duration) or 0
+            if parser_hold<0 or parser_hold~=parser_hold or parser_hold==math.huge then return nil end
+            -- Do not project a release after its selected parser time window.
+            -- Unknown queued input is not a projected native release witness.
+            local release_deadline
+            if first.value==false and hold_from~=nil and first.time_window~=nil then
+                local window=first.time_window
+                if type(window)~='number' or window~=window or window<0 then return nil end
+                release_deadline=hold_from+window
+            end
+            at=math.max(at,(hold_from or at)+parser_hold)
+            at=mod._sms.fixed_tick25(at,dt,false)
+            if at==nil then return nil end
+            if initial and root and at==0 then
+                local ws=pc and _weapon_state(pc)
+                if ws and ws.template==ctx.weapon_template
+                    and timing.native_admission146(ws,pc,key,expected,timing.fixed_time(ws,ctx.now),raw)==true then
+                    return 0
+                end
+                if idle then return nil end
+            end
+            if idle and initial then return nil end
+            if projected_idle and initial then
+                local projected=mod._sms.contact_slot_before_request26(slot_source,at)
+                if mod._sms.projected_idle_first27(ctx,key,expected,projected,at)==true then return at end
+                return nil
+            end
+            if not link or link.action_name~=expected or not actions[expected] then return nil end
+            local function window(v)
+                if type(v)=='table' then v=v[raw] or v.default end
+                if type(v)=='number' and v>=0 and v<math.huge then return v/source_scale end
+            end
+            local lower,upper=window(link.chain_time),window(link.chain_until)
+            if link.chain_time~=nil and not lower or link.chain_until~=nil and not upper then return nil end
+            local elapsed=at-source_start
+            if lower and elapsed<lower and not (upper and elapsed<=upper) then
+                at=mod._sms.fixed_tick25(source_start+lower,dt,false)
+                if at==nil then return nil end
+            end
+            -- Consider only actual supported scalar event boundaries, not
+            -- an unbounded tick scan. A false earlier alternative can change
+            -- at activation/expiry/exit or the selected Force Sword gate.
+            local times={at}
+            local function add_tick(value,strict)
+                local tick=mod._sms.fixed_tick25(value,dt,strict)
+                if tick~=nil then times[#times+1]=tick end
+            end
+            if slot_source then
+                for _,v in ipairs({'pending_activation','pending_exit','expiry','pending_finish','recovery'}) do
+                    local t=slot_source[v]
+                    if type(t)=='number' and t>=at then
+                        add_tick(t,false)
+                        add_tick(t,true)
+                    end
+                end
+                local last=slot_source.last_sweep_start27
+                if type(ctx.force_sword_interval27)=='number' and type(last)=='number' then
+                    local t=last+ctx.force_sword_interval27
+                    if t>at then add_tick(t,false) end
+                end
+            end
+            -- Earlier siblings can cease to shadow this link at their own
+            -- boundaries, even when the expected link's window is unchanged.
+            for _,sibling in ipairs(mod._sms.chain_entries(owner,key)) do
+                local lo,hi=window(sibling.chain_time),window(sibling.chain_until)
+                if lo and source_start+lo>at then add_tick(source_start+lo,false) end
+                if hi and source_start+hi>=at then add_tick(source_start+hi,true) end
+            end
+            table.sort(times)
+            local budget=ctx._planner_budget45
+            local prior
+            for _,t in ipairs(times) do
+                if budget and budget.stop() then return nil end
+                if t~=prior and (not ending or t<=ending+1e-7)
+                    and (not release_deadline or t<=release_deadline+1e-7) and not (initial and root and t==0) then
+                    local projected=mod._sms.contact_slot_before_request26(slot_source,t)
+                    if mod._sms.projected_chain_first26(owner,key,link,expected,raw,t-source_start,source_scale,ctx,projected,t)==true then return t end
+                end
+                prior=t
+            end
+            return nil
+        end
+        local first=edge.start_entry or edge.entry
+        local key=edge.start_entry and edge.start_chain_key or edge.chain_key
+        local expected=edge.start_action or edge.action_name
+        -- The previous sample was taken after its fixed update. At a new
+        -- predicted native idle tick, the source is already retired.
+        local requested=state.elapsed+((root or projected_idle) and 0 or dt)
+        -- Guard preparation is a fixed-clock lower bound. Never count a
+        -- projected guard as a free offensive opening or a proven block.
+        if not projected_idle and source.kind=='block' and source.stop_input=='block_release' then
+            local hold=source.minimum_hold_time
+            if hold~=nil and (type(hold)~='number' or hold~=hold or hold<0 or hold==math.huge) then return nil end
+            if hold then requested=math.max(requested,begin+hold) end
+        end
+        if state.sticky_action_end22 then
+            requested=math.max(requested,state.sticky_lock_until22 or requested)
+        end
+        if root and ctx.committed_sweep23 and ctx.committed_sweep23.sticky then
+            local lock=ctx.committed_forecast25 and ctx.committed_forecast25.lock_until
+            if not ctx.committed_forecast25 then return nil end
+            requested=math.max(requested,lock or requested)
+        end
+        local at=request(first,key,source,requested,begin,scale,finish,true,expected,nil,state.contact_slot24)
+        if at==nil then return nil end
+        local start,windup_request=at,nil
+        local arrival
+        if projected_idle then arrival=mod._sms.contact_slot_at24(state.contact_slot24,at)
+        else arrival=mod._sms.contact_departure27(state.contact_slot24,at,at,ctx,edge.source_action,begin) end
+        if edge.start_action then
+            local windup=actions[edge.start_action]
+            local ws=windup and mod._sms.action_time_scale18(ctx,windup,at,true)
+            local total=windup and tonumber(windup.total_time)
+            if not ws or ws<=0 or not total or total<=0 then return nil end
+            windup_request=at
+            local start_raw=timing.parser_raw(ctx.weapon_template,edge.start_chain_key,pc)
+            local end_raw=timing.parser_raw(ctx.weapon_template,edge.chain_key,pc)
+            if not start_raw or start_raw~=end_raw then return nil end
+            local hold=math.max(0,tonumber(edge._sms_charge_hold) or 0)
+            local windup_slot=arrival and mod._sms.contact_setup25(arrival,windup,ctx,at,ws)
+            if state.contact_slot24 and not windup_slot then return nil end
+            start=request(edge.entry,edge.chain_key,windup,at+hold/ws,at,ws,at+total/ws,false,edge.action_name,at,windup_slot)
+            if start==nil then return nil end
+            arrival=mod._sms.contact_departure27(windup_slot,start,start,ctx,edge.start_action,at)
+        end
+        local target_scale=mod._sms.action_time_scale18(ctx,action,start,true)
+        if not positive18(target_scale) then return nil end
+        if action.kind=='sweep' then
+            local contact=mod._sms.contact_window25(action,start,target_scale,ctx)
+            if contact==nil then return nil end
+            return math.max(CFG.SMART_MELEE_SOLVER_MIN_STEP,contact-state.elapsed),target_scale,start,windup_request,contact,arrival
+        end
+        local next_slot=arrival and mod._sms.contact_setup25(arrival,action,ctx,start,target_scale)
+        if state.contact_slot24 and not next_slot then return nil end
+        local hammer_sample
+        if not next_slot and ctx.hammer146 and action.kind=='activate_special' then
+            local trigger,total=action.activation_time,action.total_time
+            if type(trigger)~='number' or trigger<=0 or type(total)~='number' or total==math.huge then return nil end
+            hammer_sample=start+math.floor(trigger/dt+.5)*dt
+            if hammer_sample>=start+total/target_scale then return nil end
+        end
+        if not next_slot and not hammer_sample and action.kind~='windup' and action.kind~='block_windup' and action.kind~='block' then return nil end
+        -- Keep a still-running setup available for native chain windows.
+        -- The activation remains pending until its fixed trigger is crossed.
+        local sample=next_slot and next_slot.pending_activation or hammer_sample or mod._sms.fixed_tick25(start+dt,dt,false)
+        if type(sample)~='number' or sample~=sample or math.abs(sample)==math.huge then return nil end
+        return math.max(dt,sample-state.elapsed),target_scale,start,windup_request,sample,arrival
+    end
     function mod._sms.combo_edge_time18(edge,action,ctx,state)
+        if ctx.contact_slot24 or ctx.ordered_native27 then return mod._sms.contact_route_time25(edge,action,ctx,state) end
         local timing=ctx.timing_handler18
-        if not timing or not timing.changes or not edge.entry then return end
+        if not timing or not (timing.changes or ctx.contact_slot24) or not edge.entry then return end
         local actions=ctx.weapon_template and ctx.weapon_template.actions
         local source=actions and actions[edge.source_action]
         local impact=action and action.damage_window_start
@@ -261,15 +684,30 @@ return function(shared)
         local root=#state.path==0 and edge.source_action==ctx.root_action and ctx.root_native_running18~=false
         local source_scale=root and mod._sms.action_time_scale18(ctx,nil)
             or state.action_scale18 or mod._sms.action_time_scale18(ctx,source)
-        local source_start=root and -(ctx.root_elapsed or 0)/source_scale or state.elapsed-state.prev_hit_delay
+        local idle=#state.path==0 and ctx.root_native_running18==false and edge.source_action==ctx.root_action
+        local source_start=root and -(ctx.root_elapsed or 0)/source_scale
+            or state.sweep_start23 or state.elapsed-state.prev_hit_delay
+        if ctx.contact_slot24 then
+            -- Do not reconstruct a sweep start from its clamped damage step.
+            if root then
+                local sample=ctx.committed_sweep23
+                if sample and sample.action==edge.source_action then
+                    source_start=sample.relative_start
+                elseif type(ctx.root_exact_elapsed24)=='number' then source_start=-ctx.root_exact_elapsed24
+                else return end
+            elseif idle then source_start=state.elapsed
+            else source_start=state.sweep_start23 end
+            if source_start==nil then return end
+        end
         local ready=math.max(0,tonumber(edge.prep_time) or 0)
         local hold=math.max(0,tonumber(edge._sms_charge_hold) or 0)
-        local start
+        local start,windup_request
         if edge.start_action then
             local windup=actions[edge.start_action]
             local chain=native_prep146(edge.entry,edge.chain_key)
             if not windup or not chain then return end
             local request=math.max(state.elapsed,source_start+math.max(0,ready-chain)/source_scale)
+            windup_request=request
             local windup_scale=mod._sms.action_time_scale18(ctx,windup,request)
             start=request+math.max(chain,hold)/windup_scale
         else
@@ -278,7 +716,7 @@ return function(shared)
             start=math.max(state.elapsed,source_start+math.max(ready,hold)/source_scale)
         end
         local scale=mod._sms.action_time_scale18(ctx,action,start)
-        return math.max(CFG.SMART_MELEE_SOLVER_MIN_STEP,start-state.elapsed+impact/scale),scale
+        return math.max(CFG.SMART_MELEE_SOLVER_MIN_STEP,start-state.elapsed+impact/scale),scale,start,windup_request
     end
     -- NEXT21: native tables can mutate within the same frame/action generation.
     -- A generation-only shortcut is therefore not proof that cached topology
@@ -535,7 +973,207 @@ return function(shared)
         return built
     end
 
-    function mod._sms.frontier_snapshot(actions, action_name, special_active, ctx)
+    -- Build a transient idle frontier from real start_input declarations only.
+    -- The shared projected idle resolver decides actual priority at request.
+    function mod._sms.projected_idle_edges27(actions,source,ctx,state)
+        local out,seen={},{}
+        for name,a in pairs(actions) do
+            if ctx._planner_budget45 and ctx._planner_budget45.stop() then return nil end
+            if a.start_input=='start_attack' or a.start_input=='start_attack_special' then
+                if a.kind=='windup' or a.kind=='block_windup' then
+                    for _,e in ipairs(mod._sms.decision_edges_readonly146(actions,name)) do
+                        if not e.start_action and (e.kind=='light' or e.kind=='heavy') then
+                            local edge={};for k,v in pairs(e) do edge[k]=v end
+                            edge.source_action=source;edge.start_action=name
+                            edge.start_chain_key=a.start_input;edge.start_entry={action_name=name}
+                            edge._sms_projected_idle27=true
+                            mod._sms.add_edge(out,seen,edge)
+                        end
+                    end
+                end
+            end
+        end
+        return out
+    end
+    -- DEV24: retain a native intermediate input as its own transition.
+    -- In particular a chain-only windup has no idle start_input, but can
+    -- still be reached from the actual activation node's ordered links.
+    function mod._sms.ordered_setup_edges28(actions,ctx,state)
+        local out={}
+        local budget=ctx._planner_budget45
+        if not budget or budget.stop() then return nil end
+        local source=actions[state.node]
+        if type(source)~='table' then return nil end
+        local function add(name,key,link)
+            local dest=actions[name]
+            if type(dest)=='table' and (dest.kind=='windup' or dest.kind=='block_windup' or dest.kind=='block') then
+                out[#out+1]={kind=dest.kind=='block' and 'reset' or 'setup',source_action=state.node,
+                    action_name=name,chain_key=key,entry=link}
+            end
+        end
+        if state.projected_idle27 then
+            for name,dest in pairs(actions) do
+                if budget.stop() then return nil end
+                if type(dest)=='table' and (dest.start_input=='start_attack' or dest.start_input=='start_attack_special'
+                    or dest.start_input=='block') then add(name,dest.start_input,{action_name=name}) end
+            end
+        else
+            for _,key in ipairs({'start_attack','start_attack_special','block'}) do
+                for _,link in ipairs(mod._sms.chain_entries(source,key)) do
+                    if budget.stop() then return nil end
+                    add(link.action_name,key,link)
+                end
+            end
+            if #state.path==0 and ctx.root_native_running18==false then
+                local pc=_local_player_ctx_raw();local ws=pc and _weapon_state(pc)
+                local timing=mod._sms.action_timing
+                if ws and ws.template==ctx.weapon_template and timing and type(timing.native_root_windup146)=='function'
+                    and type(timing.fixed_time)=='function' then
+                    local name=timing.native_root_windup146(ws,pc,'start_attack',timing.fixed_time(ws,ctx.now))
+                    if name then add(name,'start_attack',{action_name=name}) end
+                end
+            end
+        end
+        return out
+    end
+    function mod._sms.route_state_key27(state)
+        if type(state)~='table' then return '' end
+        return table.concat({mod._sms.contact_slot_key25(state.contact_slot24),tostring(state.elapsed),
+            tostring(state.sweep_start23),tostring(state.action_scale18),tostring(state.powered),
+            tostring(state.special_expiry),tostring(state.projected_idle27),tostring(state.input_key28),
+            tostring(state.input_raw28),tostring(state.input_held28)},'|')
+    end
+    function mod._sms.route_input28(state,ctx,edge)
+        if type(state)~='table' or type(ctx)~='table' or type(edge)~='table' then return false end
+        local timing=mod._sms.action_timing
+        local pc=_local_player_ctx_raw()
+        local seq=timing and timing.resolve_input_sequence21(ctx.weapon_template,edge.chain_key,pc)
+        local raw=timing and timing.parser_raw(ctx.weapon_template,edge.chain_key,pc)
+        if type(seq)~='table' or type(raw)~='string' or type(seq[1])~='table' then return false end
+        state.input_key28=edge.chain_key;state.input_raw28=raw
+        state.input_held28=#seq==1 and seq[1].input==raw and seq[1].value==true
+        return true
+    end
+    function mod._sms.ordered_setup_state27(actions,ctx,state,edge)
+        if type(actions)~='table' or type(ctx)~='table' or type(state)~='table' or type(edge)~='table' then return nil end
+        local action=actions[edge.action_name]
+        if not action or action.kind=='sweep' then return nil end
+        local step,scale,start,windup,sample,arrival=mod._sms.combo_edge_time18(edge,action,ctx,state)
+        if not step or not sample or start==nil or not scale then return nil end
+        local slot=arrival and mod._sms.contact_setup25(arrival,action,ctx,start,scale)
+        if state.contact_slot24 and (not slot or not slot.known) then return nil end
+        local path={};for i=1,#state.path do path[i]=state.path[i] end;path[#path+1]=edge.action_name
+        local next_state={node=edge.action_name,path=path,elapsed=sample,prev_hit_delay=0,
+            sweep_start23=start,action_scale18=scale,contact_slot24=slot,
+            powered=state.powered,special_expiry=state.special_expiry}
+        if not mod._sms.route_input28(next_state,ctx,edge) then return nil end
+        if slot then
+            next_state.contact_slot24=mod._sms.contact_slot_at24(slot,sample)
+            if not next_state.contact_slot24 or not next_state.contact_slot24.known then return nil end
+            next_state.powered=mod._sms.contact_slot_power24(next_state.contact_slot24)
+        elseif ctx.hammer146 and action.kind=='activate_special' then
+            local tweak=ctx.weapon_template.weapon_special_tweak_data
+            local duration=tweak and tweak.active_duration
+            if type(duration)~='number' or duration<=0 or duration==math.huge then return nil end
+            -- Reuse the native hammer expiry model. This setup path ends at
+            -- the first sweep; projected contact is never a payment receipt.
+            next_state.powered=true;next_state.special_expiry=sample+duration
+        elseif not slot and action.kind~='windup' and action.kind~='block_windup' and action.kind~='block' then return nil end
+        return next_state
+    end
+    function mod._sms.ordered_post_activation27(actions,ctx,state)
+        if type(actions)~='table' or type(ctx)~='table' or type(state)~='table'
+            or type(state.sweep_start23)~='number' or type(state.elapsed)~='number'
+            or not positive18(state.action_scale18) then return nil end
+        local action=actions[state.node]
+        if not action or type(action.total_time)~='number' or action.total_time==math.huge then return nil end
+        -- A native direct attack route must not be replaced by an invented
+        -- idle route merely because the currently qualified comparison failed.
+        for _,e in ipairs(mod._sms.decision_edges_readonly146(actions,state.node)) do
+            if e.kind=='light' or e.kind=='heavy' or e.kind=='push_follow_up' then return nil end
+        end
+        local extra=mod._sms.ordered_setup_edges28(actions,ctx,state)
+        if not extra then return nil end
+        for _,e in ipairs(extra) do
+            local dest=actions[e.action_name]
+            -- An unqualified offensive setup must not be bypassed through
+            -- idle merely because optional comparison could not price it.
+            if dest and (dest.kind=='windup' or dest.kind=='block_windup') then return nil end
+        end
+        local terminal=state.contact_slot24 and state.contact_slot24.pending_finish
+            or mod._sms.fixed_tick25(state.sweep_start23+action.total_time/state.action_scale18,ctx.fixed_step27,true)
+        if not terminal or terminal<state.elapsed then return nil end
+        local slot=mod._sms.contact_departure27(state.contact_slot24,terminal,terminal,ctx,state.node,state.sweep_start23)
+        if state.contact_slot24 and (not slot or not slot.known) then return nil end
+        return {node=state.node,path={true},elapsed=terminal,prev_hit_delay=0,sweep_start23=terminal,
+            action_scale18=1,contact_slot24=slot,projected_idle27=true,
+            powered=not slot and state.powered or mod._sms.contact_slot_power24(slot),
+            special_expiry=state.special_expiry}
+    end
+    function mod._sms.ordered_frontier27(actions,ctx,state)
+        local snap={value=-math.huge,attack=0,effective_attack=0,useful_damage=0,aoe=0,
+            control=0,armor=0,reach=0,hit_delay=math.huge,phase_unknown22=true}
+        local budget=ctx and ctx._planner_budget45
+        if not budget or budget.stop() or type(actions)~='table' or type(state)~='table'
+            or type(state.path)~='table' or type(mod._sms.phase_root_route23)~='function' then return snap end
+        local queue={state};local head=1;local visited={};local best
+        local limit=math.max(1,math.min(5,tonumber(CFG.SMART_MELEE_SOLVER_DEPTH) or 4))
+        local cap=math.max(8,tonumber(CFG.SMART_MELEE_SOLVER_MOVESET_MAX_NODES) or 40)
+        local horizon=CFG.SMART_MELEE_SOLVER_HORIZON
+        if not positive18(horizon) then return snap end
+        while head<=#queue do
+            if budget.stop() or head>cap then return snap end
+            local current=queue[head];head=head+1
+            local edges
+            if current.projected_idle27 then edges=mod._sms.projected_idle_edges27(actions,current.node,ctx,current)
+            elseif #current.path==0 then
+                local pc=_local_player_ctx_raw();local ws=pc and _weapon_state(pc)
+                local timing=mod._sms.action_timing
+                if not ws or ws.template~=ctx.weapon_template or type(timing)~='table'
+                    or type(timing.native_root_edges146)~='function' or type(timing.fixed_time)~='function' then return snap end
+                edges=timing.native_root_edges146(actions,current.node,ws,pc,timing.fixed_time(ws,ctx.now),mod._sms.decision_edges_readonly146)
+            else edges=mod._sms.decision_edges_readonly146(actions,current.node) end
+            if type(edges)~='table' then return snap end
+            for _,e in ipairs(edges) do
+                if budget.stop() then return snap end
+                if (e.kind=='light' or e.kind=='heavy' or e.kind=='push_follow_up') and not e._sms_special_lane then
+                    local r=mod._sms.phase_root_route23(actions,e,nil,ctx,current)
+                    if r and (not best or r.projected_lethal and (not best.projected_lethal or r.projected_lethal<best.projected_lethal)
+                        or not r.projected_lethal and not best.projected_lethal and r.value>best.value) then best=r end
+                end
+            end
+            if #current.path<limit then
+                local setup=mod._sms.ordered_setup_edges28(actions,ctx,current)
+                if not setup then return snap end
+                for _,e in ipairs(setup) do
+                    if budget.stop() then return snap end
+                    local child=mod._sms.ordered_setup_state27(actions,ctx,current,e)
+                    if child and child.elapsed>current.elapsed and child.elapsed<horizon then
+                        local key=child.node..'|'..mod._sms.route_state_key27(child)
+                        if not visited[key] then
+                            if #queue>=cap then return snap end
+                            visited[key]=true;queue[#queue+1]=child
+                        end
+                    end
+                end
+            end
+        end
+        if not best or budget.stop() then return snap end
+        snap.value=best.value;snap.action_name=best.action_name;snap.useful_damage=best.useful
+        snap.attack=best.attack27 or 0;snap.effective_attack=best.initial;snap.aoe=best.aoe27 or 0
+        snap.control=best.control27 or 0;snap.armor=best.armor27 or 0;snap.reach=best.reach27 or 0
+        snap.hit_delay=best.contact;snap.phase_frontier23=best;snap.phase_unknown22=false
+        -- This is a qualified reachable subset, not proof all unknown routes
+        -- are inferior. The caller must not assert exhaustive optimality.
+        snap.conditional_frontier27=true
+        return snap
+    end
+    function mod._sms.frontier_snapshot(actions, action_name, special_active, ctx, state27)
+        if ctx and ctx.ordered_native27 then
+            local state=state27 or (action_name==ctx.root_action and special_active==ctx.runtime_special_active and
+                {node=action_name,path={},elapsed=0,prev_hit_delay=0,contact_slot24=ctx.contact_slot24})
+            return mod._sms.ordered_frontier27(actions,ctx,state)
+        end
         local snap = {
             value = -math.huge, attack = 0, effective_attack = 0, useful_damage = 0, hits = nil, aoe = 0,
             control = 0, armor = 0, reach = 0, hit_delay = math.huge, action_name = nil,
@@ -549,6 +1187,7 @@ return function(shared)
                 local utility, features, dmg = mod._sms.attack_utility(action, special_active == true, ctx)
                 if features and features.direct then
                     dmg = dmg or mod._sms.damage_snapshot(features, ctx, action, special_active == true)
+                    if dmg.phase_unknown22 then snap.phase_unknown22=true end
                     local aoe = math.max(tonumber(features.aoe) or 0,
                         (tonumber(features.cleave_attack) or 0) + (tonumber(features.cleave_impact) or 0))
                     local control = (tonumber(features.impact) or 0) + (tonumber(features.stagger) or 0) * 2
@@ -571,12 +1210,16 @@ return function(shared)
                 end
             end
         end
+        if snap.phase_unknown22 and ctx and ctx.root_action==action_name
+            and mod._sms.phase_root_frontier23 then
+            snap.phase_frontier23=mod._sms.phase_root_frontier23(actions,action_name,special_active,ctx)
+        end
         return snap
     end
 
-    function mod._sms.frontier_value(actions, action_name, special_active, ctx)
-        local s = mod._sms.frontier_snapshot(actions, action_name, special_active, ctx)
-        return s.value, s.attack, s.aoe
+    function mod._sms.frontier_value(actions, action_name, special_active, ctx, state27)
+        local s = mod._sms.frontier_snapshot(actions, action_name, special_active, ctx,state27)
+        return s.value, s.attack, s.aoe, s.phase_unknown22==true, s.phase_frontier23
     end
 
     -- Walk the entire NORMAL L/H combo component instead of looking only one edge ahead.
@@ -623,12 +1266,17 @@ return function(shared)
                     if (edge.kind == "light" or edge.kind == "heavy") and edge._sms_special_lane ~= true
                         and actions[edge.action_name] then
                         local key = tostring(edge.kind) .. ":" .. tostring(edge.action_name)
-                        if not seen_attack[key] then
-                            seen_attack[key] = true
-                            out[#out + 1] = {
-                                kind = edge.kind, action_name = edge.action_name, depth = (item.depth or 0) + 1,
-                            }
+                        local item_entry=seen_attack[key]
+                        if not item_entry then
+                            item_entry={kind=edge.kind,action_name=edge.action_name,depth=(item.depth or 0)+1,
+                                routes27={}}
+                            seen_attack[key]=item_entry
+                            out[#out+1]=item_entry
                         end
+                        -- Preserve all native ordered link witnesses, not projected state.
+                        item_entry.routes27[#item_entry.routes27+1]={source_action=edge.source_action,
+                            chain_key=edge.chain_key,entry=edge.entry,start_action=edge.start_action,
+                            start_chain_key=edge.start_chain_key,start_entry=edge.start_entry}
                         if not visited[edge.action_name] and #queue < max_nodes * 2 then
                             queue[#queue + 1] = { name = edge.action_name, depth = (item.depth or 0) + 1 }
                         end
@@ -710,7 +1358,10 @@ return function(shared)
 
     -- Aggregate the best useful frontier anywhere in the current normal combo component. This is
     -- used only for setup/stance evaluation; the real solver still executes the first legal edge.
-    function mod._sms.entries_frontier_snapshot(actions, entries, special_active, ctx)
+    function mod._sms.entries_frontier_snapshot(actions, entries, special_active, ctx,state27)
+        if ctx and ctx.ordered_native27 then
+            return mod._sms.ordered_frontier27(actions,ctx,state27)
+        end
         local snap = {
             value = -math.huge, attack = 0, effective_attack = 0, useful_damage = 0, hits = nil, aoe = 0,
             control = 0, armor = 0, reach = 0, hit_delay = math.huge, action_name = nil,
@@ -720,6 +1371,7 @@ return function(shared)
             local action = actions[item.action_name]
             local utility, features, dmg = mod._sms.attack_utility(action, special_active == true, ctx)
             if features and features.direct then
+                if dmg and dmg.phase_unknown22 then snap.phase_unknown22=true end
                 local depth_penalty = math.max(0, (tonumber(item.depth) or 1) - 1) * 0.10
                 local value = utility - depth_penalty
                 local aoe = math.max(tonumber(features.aoe) or 0,
@@ -745,7 +1397,8 @@ return function(shared)
         return snap
     end
 
-    function mod._sms.reachable_frontier_snapshot(actions, action_name, special_active, ctx)
+    function mod._sms.reachable_frontier_snapshot(actions, action_name, special_active, ctx,state27)
+        if ctx and ctx.ordered_native27 then return mod._sms.frontier_snapshot(actions,action_name,special_active,ctx,state27) end
         local cache = ctx and ctx.frontier_cache or nil
         local key = tostring(action_name) .. "|" .. tostring(special_active == true)
         -- Validate the component before consulting a context-local value cache.

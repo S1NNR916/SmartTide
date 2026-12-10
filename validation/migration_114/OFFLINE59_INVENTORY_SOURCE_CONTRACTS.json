@@ -1,0 +1,19 @@
+{
+  "checkpoint": "OFFLINE-59",
+  "status": "PARTIAL_SOURCE",
+  "native_version": "1.14.1",
+  "source_sha256": "1d2b08e59955b74d97850a73dd4ed5419e4ff6480e94bf778f2e36e917e5840b",
+  "executable_acceptance": "NOT_ATTEMPTED",
+  "release_approved": false,
+  "functional_files": 15,
+  "hunks": 58,
+  "added_lines": 301,
+  "removed_lines": 345,
+  "remaining": [
+    "Full native lock and custom metadata migration",
+    "All favorite/reference retirement and completed H40 mark ledger migration cases",
+    "Global mixed-offer optimum and all progression exceptions independent of collection-first gates",
+    "Full retirement/assignment revalidation coverage and native runtime proof"
+  ],
+  "acceptance": "validation/requirements_b18/acceptance/OFFLINE59_INVENTORY_ACCEPTANCE_CASES.json"
+}

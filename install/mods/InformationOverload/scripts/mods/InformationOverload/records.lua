@@ -4,7 +4,7 @@ local PL = io_mod and io_mod.io_locale_pl or dofile("InformationOverload/scripts
 local Records = {}
 Records.__index = Records
 Records.schema = 1
-local class_labels={broker=PL["Hive Scum"],adamant="Arbites",cryptic="Skitarii",veteran=PL["Veteran"],zealot=PL["Zealot"],psyker=PL["Psyker"],ogryn=PL["Ogryn"]}
+local class_labels={broker=PL["Hive Scum"],adamant="Arbites",cryptic="Skitarii",veteran=PL["Veteran"],zealot=PL["Zealot"],psyker=PL["Psyker"],ogryn=PL["Ogryn"],dauntless=PL.novitiate_name()}
 -- Same reported-damage basis as the per-player Team Damage view. Summary
 -- metadata avoids decoding file-backed combat detail during navigation.
 function Records.class_name(id) return class_labels[id] or PL["Unknown class"] end

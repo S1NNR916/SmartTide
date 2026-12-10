@@ -3,7 +3,7 @@ return function(shared)
     local _ENV = shared
     if setfenv then setfenv(1, shared) end
     mod.update = function(dt)
-        if not mod._active then return end
+        if not mod._startup_provider39() or not mod._active then return end
         if mod.smart_time then mod.smart_time:poll() end
         local t = _now()
         if mod._smart_time_main_available_next21==false then return end
@@ -102,20 +102,52 @@ return function(shared)
         if not ok then mod:warning('SMARTPROJECTILE73 net observer unavailable: %s',tostring(why)) end
     end
 
-    mod:hook_safe("ActionCrypticDischarge","start",function(self,settings,t,_scale,params)
+    -- One Core registration, with the existing optional settlement scope
+    -- composed into it. DMF cannot install a safe and normal hook for the
+    -- same original method under one mod owner.
+    mod._discharge_native_start42=nil
+    local function pack42(...) return {n=select('#',...),...} end
+    local unpack42=unpack or table.unpack
+    local function observe_discharge42(self,settings,t,params)
         local ctx=_local_player_ctx()
-        if mod._active and mod._smart_feature_enabled("SmartDefense") and ctx and self._player_unit==ctx.unit then
-            local ticket=mod._v47_f_gate:ack(_now(),ctx.unit,mod.smart_time,mod._intent_epoch or 0,self,settings,t,params)
+        local ready=mod._startup_provider39()
+        if ready and mod._active and mod._smart_feature_enabled("SmartDefense") and ctx and self._player_unit==ctx.unit then
+            local ticket=ready.gate:ack(_now(),ctx.unit,ready.clock,mod._intent_epoch or 0,self,settings,t,params)
             local pet=ticket and ticket.pet_forecast and get_mod("SmartPetCommander")
             if pet and pet._v47_f_note_accepted then pet._v47_f_note_accepted(ticket) end
         end
+    end
+    local observer_error42=false
+    mod:hook("ActionCrypticDischarge","start",function(func,self,settings,t,scale,params,...)
+        local scope=mod._sa_install_complete26==true and mod._discharge_native_start42
+        local result
+        if scope then result=pack42(scope(func,self,settings,t,scale,params,...))
+        else result=pack42(func(self,settings,t,scale,params,...)) end
+        -- Preserve the former safe observer boundary, not the native call.
+        local ok,why=pcall(observe_discharge42,self,settings,t,params)
+        if not ok and not observer_error42 then
+            observer_error42=true
+            mod:warning('SMARTCORE DISCHARGE42 observer failed: %s',tostring(why))
+        end
+        return unpack42(result,1,result.n)
     end)
     mod:hook_safe("ActionCrypticDischarge","finish",function(self,reason,_data,t,_elapsed,settings)
         local ctx=_local_player_ctx()
-        if mod._active and ctx and self._player_unit==ctx.unit then
-            mod._v47_f_gate:finish(ctx.unit,mod.smart_time,mod._intent_epoch or 0,self,settings,t,reason)
+        local ready=mod._startup_provider39()
+        if ready and mod._active and ctx and self._player_unit==ctx.unit then
+            ready.gate:finish(ctx.unit,ready.clock,mod._intent_epoch or 0,self,settings,t,reason)
         end
     end)
+
+    -- Observe actual native reload stages, not ammunition/refill proc events.
+    for _,class_name in ipairs({"ActionReloadState","ActionReloadShotgun"}) do
+        mod:hook_safe(class_name,"start",function(action,settings,t)
+            mod._reload_native_receipt20(action,settings,t)
+        end)
+        mod:hook_safe(class_name,"finish",function(action,reason,data,t,_elapsed,settings)
+            mod._reload_native_receipt20(action,settings,t,reason,data)
+        end)
+    end
 
     -- SmartCombatSharedRuntime assembles the original support, defense and
     -- ability subsystems in their verified execution order. Core alone owns
@@ -164,8 +196,11 @@ return function(shared)
         mod._dodge_request=false;mod._slide_request=false;mod._parry_request=false
         mod._parry_source146=nil
         mod._sd_dodge_receipt18,mod._sd_last_dodge18=nil,nil
+        mod._sd_dodge_last_requested58,mod._sd_dodge_last_emitted58=nil,nil
+        mod._sd_dodge_geometry58,mod._sd_dodge_sample58,mod._dodge_get_ticket58=nil,nil,nil
         mod._auto_push_request=false;mod._ranged_push_request=false;mod._voltaic_request=false
         mod._ranged_push_unit,mod._ranged_push_context25,mod._ranged_push_observation25=nil,nil,nil
+        mod._gauntlet_receipt50=nil
         mod._dodge_move_override=nil;mod._dodge_force_move=false
         mod._block_hold_until=0;mod._block_rearm_after=0;mod._input_veto_until=0
         mod._dodge_next_t=0;mod._parry_next_t=0;mod._dodge_get_injected_until=0
@@ -177,6 +212,7 @@ return function(shared)
     end
 
     function _reset_runtime()
+        mod._reload_pending19=nil;mod._reload_stage20=nil
         if mod.smart_time then mod.smart_time:reset('runtime-lifecycle') end
         if mod._smart_action_lifecycle then mod._smart_action_lifecycle:reset() end
         if mod._melee_trigger23 then mod._melee_trigger23:reset("scene-reset") end
@@ -213,6 +249,8 @@ return function(shared)
         mod._parry_next_t = 0
         mod._dodge_request = false
         mod._sd_dodge_receipt18,mod._sd_last_dodge18=nil,nil
+        mod._sd_dodge_last_requested58,mod._sd_dodge_last_emitted58=nil,nil
+        mod._sd_dodge_geometry58,mod._sd_dodge_sample58,mod._dodge_get_ticket58=nil,nil,nil
         mod._dodge_request_t = 0
         mod._dodge_impact_deadline14615 = nil
         mod._dodge_manual_axes14615 = nil
@@ -314,6 +352,7 @@ return function(shared)
         mod._ranged_push_unit = nil
         mod._ranged_push_next_t = 0
         mod._ranged_push_context25,mod._ranged_push_observation25=nil,nil
+        mod._gauntlet_receipt50=nil
         mod._shotgun_special_request = false
         mod._shotgun_special_request_t = 0
         mod._shotgun_special_tx135=nil
@@ -375,6 +414,12 @@ return function(shared)
         mod._smart_melee_pending_max_next14=0
         mod._smart_melee_hit_calibration={}
         mod._smart_melee_perf=nil
+        mod._smart_melee_plan_reasons42=nil
+        mod._smart_melee_attempts42=nil
+        mod._smart_melee_budget_stops45=0
+        local services42=mod.smart_runtime_services
+        local budget42=services42 and services42.budget
+        if budget42 and budget42.clear_diagnostics42 then budget42:clear_diagnostics42() end
         mod._smart_melee_report_stats_next10=nil
         if mod._sms and mod._sms.reset_pipeline_r3 then mod._sms.reset_pipeline_r3() end
         if mod._sms and mod._sms.swing_telemetry and mod._sms.swing_telemetry.reset then

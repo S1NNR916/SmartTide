@@ -211,30 +211,39 @@ return function(shared)
             and (shared._trigger_activation_ok19 and shared._trigger_activation_ok19() or false) and Policy.zone_ok(target.name,zone)
     end
     -- Actual native shot, not pressed LMB, an input ticket or a selection.
-    function G:before_shot(action,pos,rot,pellets)
+    function G:before_shot(action,shot,pellets)
         if not self:enabled() or not action or action._is_local_unit~=true then return nil end
         local owner=action._player_unit
         if not mod._cached_player or mod._cached_player.player_unit~=owner then return nil end
         local ude=action._unit_data_extension
         local resim=ude and ude.is_resimulating
         if type(resim)=="function" then resim=safe(resim,ude) end
-        if resim~=nil and resim~=false then return nil end
+        if resim~=false then return nil end
         if pellets then
             local c=action._action_shoot_pellets_component
             if not c or c.num_pellets_fired~=0 then return nil end
         end
-        if not pos or not rot then return nil end
+        if not shot then return nil end
         local t=shared._now()
+        if type(t)~="number" or t~=t or math.abs(t)==math.huge then return nil end
+        local _,local_unit,targeting,world=shared._direct_local_context()
+        if local_unit~=owner or not targeting or not world or action._physics_world~=world
+            or action._smart_targeting_extension~=targeting then return nil end
         self:discover(t)
-        local u,_,zone=shared._shot_first_hit(pos,Quaternion.forward(rot),
+        local u,_,zone,_,_,_,status=shared._shot_first_hit(shot.position,Quaternion.forward(shot.rotation),
             tonumber(shared._safe_setting("max_enemy_distance",55)) or 55)
-        if u and self:damageable(u) and Policy.zone_ok(self.units[u].name,zone) then
-            return {owner=owner,group=self:group(u),t=t,unit=u}
+        if status~="native_hits_valid" and status~="native_miss" then return nil end
+        local snap={owner=owner,t=t,epoch=mod._targeting_context_epoch18,targeting=targeting,world=world}
+        if u and self:damageable(u) and self.units[u] and Policy.zone_ok(self.units[u].name,zone) then
+            snap.group=self:group(u);snap.unit=u
+            return snap.group and snap or nil
         end
-        return {owner=owner,t=t,other=true}
+        snap.other=true;return snap
     end
     function G:after_shot(snapshot)
-        if not snapshot or not self:enabled() then return end
+        if not snapshot or not self:enabled() or snapshot.epoch~=mod._targeting_context_epoch18 then return end
+        local _,owner,targeting,world=shared._direct_local_context()
+        if owner~=snapshot.owner or targeting~=snapshot.targeting or world~=snapshot.world then return end
         if snapshot.other then self:release("native-shot-away");return end
         if self:rescue(snapshot.t,snapshot.owner) then self:release("critical-rescue");return end
         if Policy.commit(self.state,snapshot.group,snapshot.owner,snapshot.t) then
@@ -257,9 +266,16 @@ return function(shared)
     end)
     for _,class in ipairs({"ActionShootHitScan","ActionShootPellets","ActionShootProjectile"}) do
         local pellets=class=="ActionShootPellets"
-        mod:hook(class,"_shoot",function(func,action,pos,rot,...)
-            local ok,snapshot=pcall(G.before_shot,G,action,pos,rot,pellets)
-            local result=pack(func(action,pos,rot,...)) -- exactly once; errors propagate unchanged
+        local shot_class=class
+        mod:hook(class,"_shoot",function(func,action,...)
+            local compat=get_mod("DT13Compat")
+            local ok,snapshot=true,nil
+            if compat and type(compat.shot_arguments6)=="function" and action and action._is_local_unit==true then
+                local decoded,shot=pcall(compat.shot_arguments6,shot_class,action,...)
+                if decoded and shot then ok,snapshot=pcall(G.before_shot,G,action,shot,pellets)
+                elseif not decoded then ok=false end
+            end
+            local result=pack(func(action,...)) -- exactly once; errors propagate unchanged
             if ok then
                 local passed=pcall(G.after_shot,G,snapshot)
                 if not passed then G.stats.errors=G.stats.errors+1 end

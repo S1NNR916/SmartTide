@@ -56,7 +56,19 @@ function M.within(current_yaw,current_pitch,aim_yaw,aim_pitch,max_angle)
     if not (finite(current_yaw) and finite(current_pitch)
         and finite(aim_yaw) and finite(aim_pitch) and finite(max_angle)) then return false end
     return M.angle_gap(current_yaw,aim_yaw) <= max_angle
-        and abs(current_pitch-aim_pitch) <= .95
+        and M.angle_gap(current_pitch,aim_pitch) <= .95
+end
+-- Automatic throw search and final alignment have distinct contracts.
+-- The native orientation owner still checks its actual min/max pitch.
+function M.throw_envelope(current_yaw,current_pitch,aim_yaw,aim_pitch,max_angle)
+    return finite(current_yaw) and finite(current_pitch) and finite(aim_yaw)
+        and finite(aim_pitch) and finite(max_angle)
+        and M.angle_gap(aim_pitch,0)<=pi/2 and M.angle_gap(current_yaw,aim_yaw)<=max_angle
+end
+function M.aligned(current_yaw,current_pitch,aim_yaw,aim_pitch,tolerance)
+    return finite(current_pitch) and finite(aim_pitch) and finite(tolerance)
+        and M.angle_gap(current_yaw,aim_yaw)<=tolerance
+        and M.angle_gap(current_pitch,aim_pitch)<=tolerance
 end
 -- Deterministic ordered throw pitch probes. Max ONE costly physics validation per frame.
 -- Pitch in radians; negative angles are only considered for very nearby groups.
@@ -68,11 +80,8 @@ function M.input_moved(v, action)
     -- HumanInputHandler input shapes vary across device/action families.
     -- Booleans and missing vectors must not crash the entire SmartAbilities
     -- hook; native physical edges are still observed by the normal input owner.
-    if type(v) ~= "table" and type(v) ~= "userdata" then return false end
-    local ok, x,y,z = pcall(function()
-        return tonumber(v.x) or 0, tonumber(v.y) or 0, tonumber(v.z) or 0
-    end)
-    return ok and abs(x)+abs(y)+abs(z)>epsilon
+    local ok,x,y=pcall(function() return v.x,v.y end)
+    return ok and finite(x) and finite(y) and abs(x)+abs(y)>epsilon
 end
 function M.restore_allowed(snapshot_seq,actual_seq)
     return type(snapshot_seq)=="number" and snapshot_seq == actual_seq

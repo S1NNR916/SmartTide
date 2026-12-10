@@ -1,0 +1,134 @@
+[
+  {
+    "id": "M1141-CROSSBOW-HIP",
+    "expected": "Native rejects early and admits exact hip route at native boundary; no second timer.",
+    "executable_acceptance": "NOT_ATTEMPTED",
+    "runtime_confirmation": "PENDING"
+  },
+  {
+    "id": "M1141-CROSSBOW-ZOOM",
+    "expected": "Same native shared timestamp for zoomed route, exact selected branch.",
+    "executable_acceptance": "NOT_ATTEMPTED",
+    "runtime_confirmation": "PENDING"
+  },
+  {
+    "id": "M1141-CROSSBOW-MODE-SWITCH",
+    "expected": "Hip/zoom and reload transition preserve native condition and parser order.",
+    "executable_acceptance": "NOT_ATTEMPTED",
+    "runtime_confirmation": "PENDING"
+  },
+  {
+    "id": "M1141-CROSSBOW-STALE",
+    "expected": "Wrong slot, wrong template, rewound/nonfinite clock or unavailable callbacks do not authorize.",
+    "executable_acceptance": "NOT_ATTEMPTED",
+    "runtime_confirmation": "PENDING"
+  },
+  {
+    "id": "M1141-CROSSBOW-REPEAT",
+    "expected": "Physical hold and auto single repeat use native admission; ordinary manual operation unchanged.",
+    "executable_acceptance": "NOT_ATTEMPTED",
+    "runtime_confirmation": "PENDING"
+  },
+  {
+    "id": "M1141-CROSSBOW-RECEIPT",
+    "expected": "Projection is not shot/debit; only actual native action receipt; unchanged unrelated return arity.",
+    "executable_acceptance": "NOT_ATTEMPTED",
+    "runtime_confirmation": "PENDING"
+  },
+  {
+    "id": "M1141-FAITH-WOUND-INELIGIBLE",
+    "expected": "No passive payment at native ineligible wound.",
+    "executable_acceptance": "NOT_ATTEMPTED",
+    "runtime_confirmation": "PENDING"
+  },
+  {
+    "id": "M1141-FAITH-UNFUNDED",
+    "expected": "Insufficient resource; no payment or predicted heal receipt.",
+    "executable_acceptance": "NOT_ATTEMPTED",
+    "runtime_confirmation": "PENDING"
+  },
+  {
+    "id": "M1141-FAITH-HOST-ELIGIBLE",
+    "expected": "Actual debit and actual server heal recorded separately, native clamp forwarded.",
+    "executable_acceptance": "NOT_ATTEMPTED",
+    "runtime_confirmation": "PENDING"
+  },
+  {
+    "id": "M1141-FAITH-CLIENT",
+    "expected": "Native client debit may be observed, but no host heal claimed.",
+    "executable_acceptance": "NOT_ATTEMPTED",
+    "runtime_confirmation": "PENDING"
+  },
+  {
+    "id": "M1141-FAITH-BLOCKED",
+    "expected": "Funded eligible passive may pay while healing blocked; actual zero is not success.",
+    "executable_acceptance": "NOT_ATTEMPTED",
+    "runtime_confirmation": "PENDING"
+  },
+  {
+    "id": "M1141-FAITH-UNKNOWN",
+    "expected": "Unknown/stale owner, invalid state, resimulation or unknown cost; no fabricated forecast/receipt.",
+    "executable_acceptance": "NOT_ATTEMPTED",
+    "runtime_confirmation": "PENDING"
+  },
+  {
+    "id": "M1141-FAITH-SCOPE",
+    "expected": "Passive receipt cannot settle active cast; return arity and errors preserved; no duplicate hook owner.",
+    "executable_acceptance": "NOT_ATTEMPTED",
+    "runtime_confirmation": "PENDING"
+  },
+  {
+    "id": "M1141-PRAYER-UNCLAMPED",
+    "expected": "Ordinary recipient eligibility uses false clamp and recent damage; revive branch unchanged; no generalized passive restriction.",
+    "executable_acceptance": "NOT_ATTEMPTED",
+    "runtime_confirmation": "PENDING"
+  },
+  {
+    "id": "M1141-HEALTH-HUB-HUSK",
+    "expected": "Hub false eligibility and husk read-only eligibility cannot prove heal.",
+    "executable_acceptance": "NOT_ATTEMPTED",
+    "runtime_confirmation": "PENDING"
+  },
+  {
+    "id": "M1141-BEAM-NIL",
+    "expected": "Native nil main/proximity lists do not fault; no fabricated hit or geometry.",
+    "executable_acceptance": "NOT_ATTEMPTED",
+    "runtime_confirmation": "PENDING"
+  },
+  {
+    "id": "M1141-MELTAGUN-VISUAL",
+    "expected": "Native first/third person muzzle and all teardown paths; no mod visual ownership.",
+    "executable_acceptance": "NOT_ATTEMPTED",
+    "runtime_confirmation": "PENDING"
+  },
+  {
+    "id": "M1141-STATUS-RESCUE",
+    "expected": "Dead/non-extended unit and catapulted exit; existing support behavior remains native.",
+    "executable_acceptance": "NOT_ATTEMPTED",
+    "runtime_confirmation": "PENDING"
+  },
+  {
+    "id": "M1141-BOSS-CLEANUP",
+    "expected": "Native material detached before effect target teardown.",
+    "executable_acceptance": "NOT_ATTEMPTED",
+    "runtime_confirmation": "PENDING"
+  },
+  {
+    "id": "M1141-EVENT-PROGRESS",
+    "expected": "Progress hidden beyond first locked entry.",
+    "executable_acceptance": "NOT_ATTEMPTED",
+    "runtime_confirmation": "PENDING"
+  },
+  {
+    "id": "M1141-PARAMETERS-STARTUP",
+    "expected": "Native repeated overrides unchanged; no mod parameter writes.",
+    "executable_acceptance": "NOT_ATTEMPTED",
+    "runtime_confirmation": "PENDING"
+  },
+  {
+    "id": "M1141-LOCALE",
+    "expected": "EN/PL passive and crossbow descriptions preserve unrelated weapon/talent rules.",
+    "executable_acceptance": "NOT_ATTEMPTED",
+    "runtime_confirmation": "PENDING"
+  }
+]

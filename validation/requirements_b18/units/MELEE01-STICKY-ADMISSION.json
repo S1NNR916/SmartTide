@@ -303,5 +303,16 @@
   ],
   "latest_state": "PENDING_LATEST_SOURCE_RECONCILIATION",
   "validation_status": "NOT_ATTEMPTED",
-  "do_not_execute_validation": true
+  "do_not_execute_validation": true,
+  "additive_runtime_feedback": [
+    {
+      "id": "B18-OFFLINE18-MELEE-OFFENSIVE-FIRST-20261207/I",
+      "disposition": "PARTIAL_SOURCE",
+      "contract": "Prefer useful native-legal offensive openings and continuation, without generic RMB preparation solely for proximity or graph availability; compare complete equivalent route timelines including native guard entry/hold/release, push, special activation, windup, sticky timing and recovery. No global block ban, fixed light/heavy rule, new writer, scheduler or TTK engine. Preserve physical manual input, mandatory defense, native guard-associated offensive routes, actual current safety, current committed actions and exact receipts; retire only stale owned automatic guard. Forecast is not observed TTK. Use existing 3 ms shared optional budget.",
+      "record": "validation/requirements_b18/incidents/B18-OFFLINE18-MELEE-OFFENSIVE-FIRST-20261207/INCIDENT_RECORD.json",
+      "acceptance": "NOT_ATTEMPTED",
+      "supplemental_acceptance": "validation/requirements_b18/incidents/B18-OFFLINE18-MELEE-OFFENSIVE-FIRST-20261207/OFFENSIVE_FIRST_ACCEPTANCE_CASES.json",
+      "remaining": "See separate requirement I remaining_source and exact canonical unit contract; no new unit or denominator."
+    }
+  ]
 }

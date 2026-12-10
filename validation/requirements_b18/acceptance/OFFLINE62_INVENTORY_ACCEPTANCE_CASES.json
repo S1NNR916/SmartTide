@@ -1,0 +1,41 @@
+{
+  "checkpoint": "OFFLINE-62",
+  "status": "NOT_ATTEMPTED",
+  "inherits": [
+    "acceptance/OFFLINE60_INVENTORY_ACCEPTANCE_CASES.json",
+    "acceptance/OFFLINE61_INVENTORY_ACCEPTANCE_CASES.json"
+  ],
+  "inherited_case_count": 33,
+  "cases": [
+    {
+      "id": "O62-GENERALIZED_REPLACEMENT",
+      "expected": "Existing canonical keeper or ordinary weapon may be replaced by a beneficial verified GodRoll using whole-family assignment and exact receipt identity; below300 only for qualified progression.",
+      "executable_status": "NOT_ATTEMPTED"
+    },
+    {
+      "id": "O62-EXACT_OWNER_ROUTE",
+      "expected": "Persist exact selected owner, offer, store, old gear, Mk, native track and wave; on qualified owner resumption revalidate rather than substitute.",
+      "executable_status": "NOT_ATTEMPTED"
+    },
+    {
+      "id": "O62-MULTI_CURRENCY_MILESTONE",
+      "expected": "Compare bounded mixed offers under distinct owner and shared currency budgets; no invented exchange rate or unknown net cost.",
+      "executable_status": "NOT_ATTEMPTED"
+    },
+    {
+      "id": "O62-CANDIDATE_COVERAGE",
+      "expected": "An unresolved candidate does not veto an independent qualified higher-tier route; unknown coverage prohibits dedicated fodder.",
+      "executable_status": "NOT_ATTEMPTED"
+    },
+    {
+      "id": "O62-CUSTOM_REFERENCE",
+      "expected": "Migrate supported customization and saved references with readback before retirement; unresolved native locks remain individual fences.",
+      "executable_status": "NOT_ATTEMPTED"
+    },
+    {
+      "id": "O62-CURIO_RECOVERY",
+      "expected": "Reconcile confirmed historical trait intents by exact owner, item and observed trait without mutation; rarity-only discovery and upgrade preserve unresolved transaction fences.",
+      "executable_status": "NOT_ATTEMPTED"
+    }
+  ]
+}

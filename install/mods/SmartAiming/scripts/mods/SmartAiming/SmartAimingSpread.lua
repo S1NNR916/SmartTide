@@ -194,8 +194,8 @@ function M.new(api)
         self.stats.last_reason=why
         return true,why
     end
-    local function ray_hit(self,player,pos,dir,range,hit_target,hit_hostile,hit_weak,other,weight)
-        local unit,_,zone=api.first_hit(pos,dir,range)
+    local function ray_hit(self,player,pos,dir,range,hit_target,hit_hostile,hit_weak,other,weight,profile)
+        local unit,_,zone=api.first_hit(pos,dir,range,profile)
         self:note('sampled_rays')
         if not unit or not api.valid_zone(zone) then return hit_target,hit_hostile,hit_weak end
         -- An EXACTLY zero native dispersion cone has one possible ray. Count
@@ -430,7 +430,7 @@ function M.new(api)
                 end
             else
                 target_hits,hostile_hits,weak_hits=ray_hit(self,c.player,c.position,
-                    dir,max_dist,target_hits,hostile_hits,weak_hits,distinct,one_ray and n or 1)
+                    dir,max_dist,target_hits,hostile_hits,weak_hits,distinct,one_ray and n or 1,c.profile)
             end
         end
         self._target=nil

@@ -326,5 +326,16 @@
   ],
   "latest_state": "PENDING_LATEST_SOURCE_RECONCILIATION",
   "validation_status": "NOT_ATTEMPTED",
-  "do_not_execute_validation": true
+  "do_not_execute_validation": true,
+  "additive_runtime_feedback": [
+    {
+      "id": "B18-OFFLINE10-GAMEPLAY-FEEDBACK-20261206/C",
+      "disposition": "PARTIAL_SOURCE",
+      "contract": "Compare complete useful native legal special versus ordinary action including preparation, resource and timing cost. Modest repeatable gain can justify unmetered, cooldown-only or quickly recovered special. Distinguish persistent mode, hit/kill-earned, slowly recovering finite, passive-benefit, Peril and timed primer/conditional contact families. Never spend unknown or missing resource. Preserve Arc persistent mode, no unnecessary toggles; exact activation and commit balance. Preserve both Force Greatsword marks known-zero native low tier, evaluate single/multi-target value without highest-tier requirement. Preserve manual/defense and exact powered action/contact/settlement.",
+      "implemented": "Arc Maul exact hit-and-passive renewable native resource: positive finite useful marginal gain can use one activation unit rather than artificial two/three-unit reserve. Removed invented fallback required count; live native minimum revalidated at toggle commit. Preserved persistent mode and Force Greatsword correction.",
+      "remaining": "All other native resource families, Force Greatsword single-target and multi-target value/contact, and useful ordered continuation through existing scheduled units.",
+      "record": "validation/requirements_b18/incidents/B18-OFFLINE10-GAMEPLAY-FEEDBACK-20261206/INCIDENT_RECORD.json",
+      "acceptance": "NOT_ATTEMPTED"
+    }
+  ]
 }

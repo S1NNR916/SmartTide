@@ -88,4 +88,16 @@ if type(mod.command)=="function" then
             Managers.time and Managers.time:time("main") or 0,"manual")) end
     end)
 end
+-- DMF invokes this event after actual mod loading. The same binding is
+-- also checked at current discharge consumers, never by a retrying require.
+local previous_all_loaded39=mod.on_all_mods_loaded
+mod.on_all_mods_loaded=function(...)
+    if mod._v47_bind_provider39 then mod._v47_bind_provider39() end
+    if previous_all_loaded39 then return previous_all_loaded39(...) end
+end
+local previous_unload39=mod.on_unload
+mod.on_unload=function(...)
+    if mod._v47_release_provider39 then mod._v47_release_provider39() end
+    if previous_unload39 then return previous_unload39(...) end
+end
 -- SmartPetCommander identity and DMF handlers remain in the original namespace.

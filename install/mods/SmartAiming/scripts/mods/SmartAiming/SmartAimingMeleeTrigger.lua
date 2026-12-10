@@ -118,6 +118,10 @@ return function(shared)
             or generation==nil or snapshot.clock_generation~=generation then return nil,'stale-sensor-generation' end
         return snapshot
     end
+    local function sweep_contact49(action,template)
+        return action and (action.kind=='sweep' or template and template.name=='ogryn_gauntlet_p1_m1'
+            and template.actions and template.actions.action_execute_special==action and action.kind=='melee_explosive')
+    end
     function mod.smartmelee_geometry_next22(player,status,action,template,pos,fwd,allow_turn)
         if status and status.targeting_epoch18 ~= nil
             and status.targeting_epoch18 ~= (mod._targeting_context_epoch18 or 0) then
@@ -128,7 +132,7 @@ return function(shared)
             or status.structural_los=='HARD_BLOCKED' then return nil,'unverified-first-surface' end
         local core=get_mod('SmartCombatCore')
         local reach=core and core._sms and core._sms.reach20
-        if not reach or not action or action.kind~='sweep' then return nil,'native-volume-unavailable' end
+        if not reach or not sweep_contact49(action,template) then return nil,'native-volume-unavailable' end
         if status.root_position_box22 and shared._unit_pos then
             local current_root=shared._unit_pos(status.unit)
             if not current_root or Vector3.length(current_root-status.root_position_box22:unbox())>.10 then
@@ -194,7 +198,7 @@ return function(shared)
         local dh=core and core.daemonhost_policy
         if not dh or not dh.target_allowed(unit,breed) then return nil,'protected-daemonhost' end
         if shared.CLOSE_BURSTER_NAMES and shared.CLOSE_BURSTER_NAMES[name] and defensive_burster ~= true then return nil,'burster-defense-only' end
-        if not action or action.kind~='sweep' then return nil,'no-selected-sweep' end
+        if not sweep_contact49(action,template) then return nil,'no-selected-sweep' end
         local ext=Managers.state and Managers.state.extension
         local sides=ext and ext:system('side_system')
         local side=sides and sides.side_by_unit and sides.side_by_unit[player]

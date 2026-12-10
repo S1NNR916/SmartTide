@@ -102,3 +102,17 @@ Read `R01-NATIVE-RECEIPT.json` for every exact file/function/native reference, o
 - BATCH_PENANCES_01_IMPLEMENTATION_UNITS.json
 
 Use the latest source; line ranges are from 0412-02. Preserve actual current code that already satisfies these obligations. Do not execute validation.
+
+## Additive gameplay follow-up - B18-OFFLINE10-GAMEPLAY-FEEDBACK-20261206
+
+- G PARTIAL_SOURCE: Both broker_ability_focus and broker_ability_focus_improved only. Existing usefulness and exact selected native slot/admission remain necessary. Prefer one configured native emission remaining before reload only when already useful and non-delaying; never postpone an actual requested or admitted reload. During protected reload or its qualified start intent, defer automatic Focus even if refill/native legality would allow it. After actual native reload completion or retirement freshly reevaluate normal usefulness and legality. Urgent/short-lived/unknown forecast may preserve immediate ordinary behavior only outside protection. Keep actual ammo cost/cadence, bounded one-owner opportunity and retirement on context/equipment/effect loss. No forced reload, shot, native refill, mutation, fire suppression, independent owner or automatic interruption. Physical F/reload and necessary defense retain priority; exact native payment, buff/refill/terminal readbacks and both authorized Focus Penance readbacks preserved. J narrowly supersedes all historical automatic earliest-legal-reload activation expectations.
+- RUNTIME PENDING_RECONCILIATION: Separate OFFLINE-07 Psyker and Broker receipts; observe terminal boundary, never equate registration with loss or sum unrelated counters.
+
+Full evidence, exact scope and implementation disposition: `validation/requirements_b18/incidents/B18-OFFLINE10-GAMEPLAY-FEEDBACK-20261206/INCIDENT_RECORD.json`. All prior contracts remain binding.
+
+
+## Additive gameplay requirement J - OFFLINE-19
+
+Protect native manual and automatic reload commitments and their qualified start/continuation boundaries. Automatic injections (including personal/deployed Stimm preparation), incompatible abilities, firing, switches, maintenance, interactions and other optional input must defer. No automatic Desperado during reload or protected R intent; useful pre-reload only if non-delaying, then fresh post-terminal reevaluation. Preserve physical manual input and native reload continuation; genuine mandatory native defense with current proof may interrupt, including dodge. No generic emergency injection bypass. Do not equate non-none reload_state or ammo transfer with active or completed reload. Keep exact owned committed settlement and current owner/world/equipment/action/time; retire stale evidence. No new writer, scheduler, reload controller, native mutation or acceptance claim.
+
+Disposition PARTIAL_SOURCE; canonical state unchanged. J supersedes conflicting automatic Desperado-during-reload expectation in G, not the historical identity or other obligations. See `validation/requirements_b18/incidents/B18-OFFLINE19-RELOAD-PROTECTION-20261207/INCIDENT_RECORD.json` and `validation/requirements_b18/incidents/B18-OFFLINE19-RELOAD-PROTECTION-20261207/RELOAD_PROTECTION_ACCEPTANCE_CASES.json`. All 44 cases NOT_ATTEMPTED.

@@ -250,13 +250,13 @@ local function resolve_phase()
 	local unit_spawner = Managers.state and Managers.state.unit_spawner
 
 	if unit_spawner then
-		local ok, synced = pcall(unit_spawner.fully_hot_join_synced, unit_spawner)
+		local ok, synced = pcall(unit_spawner.is_hot_join_sync_complete, unit_spawner)
 
 		if ok and synced == false then
 			return phase_by_id("sync")
 		end
 
-		if ok and state.saw_real_phase then
+		if ok and synced == true and state.saw_real_phase then
 			return TERMINAL_PHASE
 		end
 	end

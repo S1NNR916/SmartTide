@@ -342,9 +342,10 @@ template.update_function = function(parent, ui_renderer, widget, marker, templat
 	widget.alpha_multiplier = line_of_sight_progress or 1
 	widget.visible = true
 
-	local smart_tag_system = Managers.state.extension:system("smart_tag_system")
 	local marker_unit = marker.unit
-	local is_tagged = marker_unit and smart_tag_system:unit_tag_id(marker_unit) ~= nil
+	local compat = get_mod("DT13Compat")
+	local is_tagged = not not compat and type(compat.smarttag_presence31) == "function"
+		and compat.smarttag_presence31(marker_unit) == "TAGGED"
 
 	content.tagged = is_tagged
 	marker.block_fade_settings = is_tagged

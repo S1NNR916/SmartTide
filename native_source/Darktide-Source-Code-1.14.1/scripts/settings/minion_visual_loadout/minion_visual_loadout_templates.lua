@@ -1,0 +1,70 @@
+﻿-- chunkname: @scripts/settings/minion_visual_loadout/minion_visual_loadout_templates.lua
+
+local minion_visual_loadout_templates = {}
+
+local function _extract_templates(path)
+	local templates = require(path)
+
+	for name, template in pairs(templates) do
+		minion_visual_loadout_templates[name] = template
+
+		for zone_id_or_default, template_variations in pairs(template) do
+			for _, t in ipairs(template_variations) do
+				-- Nothing
+			end
+		end
+	end
+end
+
+_extract_templates("scripts/settings/minion_visual_loadout/templates/chaos/chaos_armored_hound_visual_loadout_templates")
+_extract_templates("scripts/settings/minion_visual_loadout/templates/chaos/chaos_armored_infected_visual_loadout_templates")
+_extract_templates("scripts/settings/minion_visual_loadout/templates/chaos/chaos_poxwalker_spewer_visual_loadout_templates")
+_extract_templates("scripts/settings/minion_visual_loadout/templates/chaos/chaos_beast_of_nurgle_visual_loadout_templates")
+_extract_templates("scripts/settings/minion_visual_loadout/templates/chaos/chaos_daemonhost_visual_loadout_templates")
+_extract_templates("scripts/settings/minion_visual_loadout/templates/chaos/chaos_hound_mutator_visual_loadout_templates")
+_extract_templates("scripts/settings/minion_visual_loadout/templates/chaos/chaos_hound_visual_loadout_templates")
+_extract_templates("scripts/settings/minion_visual_loadout/templates/chaos/chaos_lesser_mutated_poxwalker_visual_loadout_templates")
+_extract_templates("scripts/settings/minion_visual_loadout/templates/chaos/chaos_mutated_poxwalker_visual_loadout_templates")
+_extract_templates("scripts/settings/minion_visual_loadout/templates/chaos/chaos_newly_infected_visual_loadout_templates")
+_extract_templates("scripts/settings/minion_visual_loadout/templates/chaos/chaos_ogryn_bulwark_visual_loadout_template")
+_extract_templates("scripts/settings/minion_visual_loadout/templates/chaos/chaos_ogryn_executor_visual_loadout_templates")
+_extract_templates("scripts/settings/minion_visual_loadout/templates/chaos/chaos_ogryn_gunner_visual_loadout_template")
+_extract_templates("scripts/settings/minion_visual_loadout/templates/chaos/chaos_ogryn_houndmaster_visual_loadout_templates")
+_extract_templates("scripts/settings/minion_visual_loadout/templates/chaos/chaos_plague_ogryn_visual_loadout_templates")
+_extract_templates("scripts/settings/minion_visual_loadout/templates/chaos/chaos_poxwalker_bomber_visual_loadout_templates")
+_extract_templates("scripts/settings/minion_visual_loadout/templates/chaos/chaos_poxwalker_visual_loadout_templates")
+_extract_templates("scripts/settings/minion_visual_loadout/templates/chaos/chaos_spawn_visual_loadout_templates")
+_extract_templates("scripts/settings/minion_visual_loadout/templates/cultist/cultist_assault_visual_loadout_templates")
+_extract_templates("scripts/settings/minion_visual_loadout/templates/cultist/cultist_berzerker_visual_loadout_templates")
+_extract_templates("scripts/settings/minion_visual_loadout/templates/cultist/cultist_captain_visual_loadout_templates")
+_extract_templates("scripts/settings/minion_visual_loadout/templates/cultist/cultist_flamer_visual_loadout_templates")
+_extract_templates("scripts/settings/minion_visual_loadout/templates/cultist/cultist_grenadier_visual_loadout_templates")
+_extract_templates("scripts/settings/minion_visual_loadout/templates/cultist/cultist_gunner_visual_loadout_templates")
+_extract_templates("scripts/settings/minion_visual_loadout/templates/cultist/cultist_melee_visual_loadout_templates")
+_extract_templates("scripts/settings/minion_visual_loadout/templates/cultist/cultist_vanguard_visual_loadout_templates")
+_extract_templates("scripts/settings/minion_visual_loadout/templates/cultist/cultist_mutant_mutator_visual_loadout_templates")
+_extract_templates("scripts/settings/minion_visual_loadout/templates/cultist/cultist_mutant_visual_loadout_templates")
+_extract_templates("scripts/settings/minion_visual_loadout/templates/cultist/cultist_ritualist_visual_loadout_templates")
+_extract_templates("scripts/settings/minion_visual_loadout/templates/cultist/cultist_shocktrooper_visual_loadout_templates")
+_extract_templates("scripts/settings/minion_visual_loadout/templates/renegade/renegade_assault_visual_loadout_templates")
+_extract_templates("scripts/settings/minion_visual_loadout/templates/renegade/renegade_berzerker_visual_loadout_templates")
+_extract_templates("scripts/settings/minion_visual_loadout/templates/renegade/renegade_captain_visual_loadout_templates")
+_extract_templates("scripts/settings/minion_visual_loadout/templates/renegade/renegade_executor_visual_loadout_templates")
+_extract_templates("scripts/settings/minion_visual_loadout/templates/renegade/renegade_flamer_visual_loadout_templates")
+_extract_templates("scripts/settings/minion_visual_loadout/templates/renegade/renegade_grenadier_visual_loadout_templates")
+_extract_templates("scripts/settings/minion_visual_loadout/templates/renegade/renegade_gunner_visual_loadout_templates")
+_extract_templates("scripts/settings/minion_visual_loadout/templates/renegade/renegade_melee_visual_loadout_templates")
+_extract_templates("scripts/settings/minion_visual_loadout/templates/renegade/renegade_netgunner_visual_loadout_templates")
+_extract_templates("scripts/settings/minion_visual_loadout/templates/renegade/renegade_plasma_gunner_visual_loadout_templates")
+_extract_templates("scripts/settings/minion_visual_loadout/templates/renegade/renegade_radio_operator_visual_loadout_templates")
+_extract_templates("scripts/settings/minion_visual_loadout/templates/renegade/renegade_rifleman_visual_loadout_templates")
+_extract_templates("scripts/settings/minion_visual_loadout/templates/renegade/renegade_shocktrooper_visual_loadout_templates")
+_extract_templates("scripts/settings/minion_visual_loadout/templates/renegade/renegade_sniper_visual_loadout_templates")
+_extract_templates("scripts/settings/minion_visual_loadout/templates/renegade/renegade_twin_captain_two_visual_loadout_templates")
+_extract_templates("scripts/settings/minion_visual_loadout/templates/renegade/renegade_twin_captain_visual_loadout_templates")
+_extract_templates("scripts/settings/minion_visual_loadout/templates/renegade/renegade_vanguard_visual_loadout_templates")
+_extract_templates("scripts/settings/minion_visual_loadout/templates/renegade/renegade_wizard_visual_loadout_templates")
+_extract_templates("scripts/settings/minion_visual_loadout/templates/companion/companion_servo_skull_visual_loadout_templates")
+_extract_templates("scripts/settings/minion_visual_loadout/templates/live_events/torment/live_event_torment_elite_chaos_daemonhost_visual_loadout_templates")
+
+return settings("MinionVisualLoadoutTemplates", minion_visual_loadout_templates)

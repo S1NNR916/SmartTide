@@ -28,6 +28,7 @@ mod:hook_safe(CLASS.ExpeditionView, "on_enter", function (self)
 
 penance_advisor.archetype_name = nil
 	penance_advisor.equipped_weapon_patterns = nil
+    penance_advisor.active_talents = nil
 
 	mod.player_context.resolve(self, penance_advisor)
 
@@ -69,7 +70,8 @@ if self._block_input then
 		mod.mission_overlay_panel.close(self)
 	end
 
-local was_context_resolved = penance_advisor.archetype_name ~= nil and penance_advisor.equipped_weapon_patterns ~= nil
+local runtime_changed66=mod.cache_builder.refresh_state66(self:_player(),penance_advisor)
+	local was_context_resolved = penance_advisor.archetype_name ~= nil and penance_advisor.equipped_weapon_patterns ~= nil
 
 	mod.player_context.resolve(self, penance_advisor)
 
@@ -78,7 +80,7 @@ local context_just_resolved = not was_context_resolved and penance_advisor.arche
 	local selection = mod.mission_context.get_selected()
 	local selection_unchanged = selection.mission_id == penance_advisor.last_mission_id and selection.difficulty_name == penance_advisor.last_difficulty_name
 
-	if selection_unchanged and not context_just_resolved then
+	if selection_unchanged and not context_just_resolved and not runtime_changed66 then
 		return
 	end
 

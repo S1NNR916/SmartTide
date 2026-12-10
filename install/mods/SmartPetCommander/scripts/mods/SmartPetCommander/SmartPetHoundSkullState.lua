@@ -137,6 +137,16 @@ return function(shared)
 
     mod._auto_hack_stats_reset()
     local scan_epoch,scan_owner,last_scan_time,next_scan_time
+    local decoder_fences = {}
+    local HACK_TAG = "hacking_over_here_companion"
+    local native_hack_tag = require("scripts/settings/smart_tag/smart_tag_settings").templates[HACK_TAG]
+
+    local function decoder_fenced(target)
+        for _, entry in ipairs(decoder_fences) do
+            if entry.refs.target == target then return true end
+        end
+        return false
+    end
     local function invalidate_decoder_scan()
         next_scan_time=nil
     end
@@ -144,10 +154,9 @@ return function(shared)
         scan_epoch,scan_owner,last_scan_time=nil,nil,nil
         invalidate_decoder_scan()
         mod._auto_hack_last_request_t=-100
-        mod._auto_hack_pending_until,mod._auto_hack_force_until,mod._auto_hack_manual_block_until=0,0,0
-        mod._auto_hack_target,mod._auto_hack_force_target,mod._auto_hack_force_reason=nil,nil,nil
-        mod._auto_hack_last_announced_target,mod._auto_hack_manual_block_target=nil,nil
-        mod._auto_hack_was_hacking=false
+        mod._auto_hack_receipt, mod._auto_hack_last_receipt = nil, nil
+        mod._auto_hack_manual_block_until, mod._auto_hack_manual_block_target = 0, nil
+        decoder_fences = {}
     end
     function mod._sync_decoder_context(ctx)
         local owner=ctx and ctx.kind==KIND_SKULL and ctx.unit or nil
@@ -221,30 +230,11 @@ return function(shared)
     	return true, "ok"
     end
 
-    function mod._auto_hack_local_player_in_minigame(ctx)
-    	local unit = ctx and ctx.unit
-    	local csm = unit and ScriptUnit.has_extension(unit, "character_state_machine_system")
-    	if not csm or not csm.current_state_name then return false end
-    	local ok, state_name = pcall(csm.current_state_name, csm)
-    	return ok and state_name == "minigame"
-    end
-
-    function mod._auto_hack_find_target(ctx, forced_target)
+    function mod._auto_hack_find_target(ctx)
     	local extension_system = Managers.state.extension
     	local decoder_system = extension_system and extension_system:system("decoder_device_system")
     	if not decoder_system then
     		mod._auto_hack_stat_bump("decoder_system_missing")
-    		return nil
-    	end
-
-    	if forced_target then
-    		local forced_extension = ScriptUnit.has_extension(forced_target, "decoder_device_system")
-    		if mod._auto_hack_decoder_valid(forced_target, forced_extension, true) then
-    			return forced_target
-    		end
-
-    		-- A fail-fast handoff must never jump to a different objective. If the exact
-    		-- decoder vanished, finished or became invalid, drop this forced attempt.
     		return nil
     	end
 
@@ -266,7 +256,8 @@ return function(shared)
     		local manual_blocked = unit == mod._auto_hack_manual_block_target
     			and (mod._auto_hack_manual_block_until or 0) > _main_now()
 
-    		if not manual_blocked and mod._auto_hack_decoder_valid(unit, decoder_extension, allow_active_minigame) then
+    		if not manual_blocked and not decoder_fenced(unit)
+                and mod._auto_hack_decoder_valid(unit, decoder_extension, allow_active_minigame) then
     			local distance_sq = 0
     			if player_position then
     				local target_position = mod._unit_root_position(unit)
@@ -286,317 +277,330 @@ return function(shared)
     	return best_unit
     end
 
-    function mod._auto_hack_existing_status(ctx, target, smart_tag_system)
-    	local tag = smart_tag_system and smart_tag_system:unit_tag(target)
-    	if not tag then
-    		return false, false, nil
-    	end
-
-    	local template = tag.template and tag:template() or tag._template
-    	if not template or template.name ~= "hacking_over_here_companion" then
-    		return false, false, tag
-    	end
-
-    	local tagger = tag.tagger_unit and tag:tagger_unit() or nil
-    	return tagger == ctx.unit, true, tag
+    local function hack_binding(ctx, target)
+        if not (ctx and ctx.kind == KIND_SKULL and HEALTH_ALIVE[ctx.unit] and target and ALIVE[target]) then return end
+        local state = Managers and Managers.state
+        if not state then return end
+        local session, spawner = state.game_session, state.unit_spawner
+        local compat=get_mod("DT13Compat")
+        local tags=compat and compat.smarttag_system5 and compat.smarttag_system5()
+        local decoder = ScriptUnit.has_extension(target, "decoder_device_system")
+        local skull = mod._auto_hack_skull_unit(ctx)
+        local _, owner, _, _, generation = _pet_targeting_context()
+        if owner ~= ctx.unit or not (tags and skull and decoder and spawner and session) then return end
+        local is_level, id, level_hash = spawner:game_object_id_or_level_index(target)
+        if type(id) ~= "number" or id < 0 or not spawner:unit_exists(id, is_level, level_hash)
+            or spawner:unit(id, is_level, level_hash) ~= target then return end
+        return tags, skull, decoder, session, is_level, id, level_hash, generation
     end
 
-    function mod._auto_hack_send(t, ctx, target, force_direct)
-    	local extension_system = Managers.state.extension
-    	local smart_tag_system = extension_system and extension_system:system("smart_tag_system")
-    	if not smart_tag_system or not target then return false end
-
-    	local own_hack, any_hack, existing_tag = mod._auto_hack_existing_status(ctx, target, smart_tag_system)
-    	if own_hack then
-    		mod._auto_hack_stat_bump("own_hack_tag_seen")
-    		mod._auto_hack_target = target
-    		mod._auto_hack_pending_until = _main_now() + CFG.AUTO_HACK_PENDING_TTL
-    		return true
-    	end
-    	if any_hack then
-    		mod._auto_hack_stat_bump("other_hack_tag_seen")
-    		-- A teammate already assigned a skull. Do not steal/replace that objective tag.
-    		return false
-    	end
-
-    	if _main_now() - (mod._auto_hack_last_request_t or -100) < CFG.AUTO_HACK_RETRY then
-    		return (mod._auto_hack_pending_until or 0) > _main_now() and mod._auto_hack_target == target
-    	end
-
-    	mod._auto_hack_stat_bump("request_attempts")
-    	_preempt_skull_attack_order(t, ctx, "Data Interrogator")
-
-    	local smart_tag_extension = ScriptUnit.has_extension(target, "smart_tag_system")
-    	local sent = false
-    	local call_error = nil
-
-    	-- If a normal tag exists and the contextual companion-hack template is currently
-    	-- valid, mirror vanilla's interaction/override path first.
-    	if existing_tag and smart_tag_extension and smart_tag_extension.contextual_tag_template then
-    		local ok_template, template = pcall(smart_tag_extension.contextual_tag_template, smart_tag_extension, ctx.unit, true)
-    		if ok_template and template and template.name == "hacking_over_here_companion" then
-    			local ok_id, tag_id = pcall(existing_tag.id, existing_tag)
-    			if ok_id and tag_id then
-    				mod._auto_hack_stat_bump("trigger_attempts")
-    				local ok_call, result = pcall(smart_tag_system.trigger_tag_interaction, smart_tag_system, tag_id, ctx.unit, target, true)
-    				if not ok_call then
-    					call_error = tostring(result)
-    				else
-    					sent = result ~= false
-    				end
-    			end
-    		end
-    	end
-
-    	-- Direct native tag request. pcall() alone is NOT success: some game paths return
-    	-- false without throwing. V0.6.7 treated that as accepted and then waited on a tag
-    	-- that never existed. Also allow upgrading THIS player's own ordinary tag; never
-    	-- overwrite a teammate's ordinary tag just to automate the objective.
-    	local may_direct = not existing_tag or force_direct == true
-    	if existing_tag and not may_direct then
-    		local tagger = existing_tag.tagger_unit and existing_tag:tagger_unit() or nil
-    		if tagger == ctx.unit then
-    			may_direct = true
-    			mod._auto_hack_stat_bump("local_tag_upgrade_attempts")
-    		end
-    	end
-    	if not sent and may_direct then
-    		mod._auto_hack_stat_bump("set_tag_attempts")
-    		local ok_call, result = pcall(smart_tag_system.set_tag, smart_tag_system, "hacking_over_here_companion", ctx.unit, target, nil)
-    		if not ok_call then
-    			call_error = tostring(result)
-    		else
-    			sent = result ~= false
-    		end
-    	end
-
-    	if call_error then mod._auto_hack_stat_bump("request_errors") end
-    	if sent then
-    		mod._auto_hack_stat_bump("request_accepted")
-    		mod._auto_hack_last_request_t = _main_now()
-    		mod._auto_hack_pending_until = _main_now() + CFG.AUTO_HACK_PENDING_TTL
-    		mod._auto_hack_target = target
-    		mod:info("Data Interrogator: native Servo-Skull hack request accepted (forced=%s)", tostring(force_direct == true))
-    		return true
-    	end
-
-    	mod._auto_hack_stat_bump("request_rejected")
-    	local now = _main_now()
-    	if now - (mod._auto_hack_last_reject_log_t or -100) >= 2.0 then
-    		mod._auto_hack_last_reject_log_t = now
-    		mod:info("Data Interrogator: native Servo-Skull hack request rejected%s", call_error and (" error=" .. call_error) or "")
-    	end
-    	return false
-    end
-
-    function mod._auto_hack_tick(t, ctx)
-    	mod._auto_hack_stat_bump("ticks")
-    	if not ctx or ctx.kind ~= KIND_SKULL then return false end
-
-    	local hack_skull = mod._auto_hack_skull_unit(ctx)
-    	if not hack_skull then
-    		mod._auto_hack_stat_bump("no_hack_skull")
-    		return false
-    	end
-
-    	if mod._skull_state == STATES.hacking then
-    		if not mod._auto_hack_was_hacking then
-    			mod._auto_hack_was_hacking = true
-    			mod._auto_hack_stat_bump("hacking_confirmed")
-    			mod:info("Data Interrogator: Servo-Skull entered native hacking state")
-    		end
-    		mod._auto_hack_pending_until = _main_now() + CFG.AUTO_HACK_PENDING_TTL
-    		return true
-    	end
-    	mod._auto_hack_was_hacking = false
-
-    	local now = _main_now()
-    	local forced = mod._auto_hack_force_target and (mod._auto_hack_force_until or 0) > now
-    	if not forced and not _opt("skull_auto_hack_enabled", true) then
-    		return false
-    	end
-
-        if last_scan_time and now<last_scan_time then invalidate_decoder_scan() end
-        last_scan_time=now
-        if not forced and next_scan_time and now<next_scan_time then
-            return (mod._auto_hack_pending_until or 0)>now
+    local function hack_current(tx, ctx)
+        if not tx or mod._auto_hack_receipt ~= tx or not ctx or ctx.unit ~= tx.refs.owner then return end
+        local tags, skull, decoder, session, is_level, id, level_hash, generation = hack_binding(ctx, tx.refs.target)
+        if tags and tags == tx.refs.tags and skull == tx.refs.skull and decoder == tx.refs.decoder
+            and session == tx.refs.session and is_level == tx.is_level and id == tx.target_id and level_hash == tx.level_hash
+            and generation == tx.generation and mod._auto_hack_receipt == tx then
+            return tags, decoder
         end
-        local target=mod._auto_hack_find_target(ctx,forced and mod._auto_hack_force_target or nil)
-        -- Disabled/unplaced decoders rarely change without a lifecycle event.
-        -- Retain a bounded fallback for hot join/engine events not exposed here.
-        next_scan_time=now+(target and CFG.AUTO_HACK_SCAN_INTERVAL or 1.0)
-    	if target and mod._auto_hack_last_announced_target ~= target then
-    		mod._auto_hack_last_announced_target = target
-    		mod:info("Data Interrogator: eligible decoder found (forced=%s)", tostring(forced == true))
-    	end
-    	if not target then
-    		if forced and mod._auto_hack_force_target then
-    			mod._auto_hack_force_target = nil
-    			mod._auto_hack_force_until = 0
-    			mod._auto_hack_force_reason = nil
-    		end
-    		return (mod._auto_hack_pending_until or 0) > now
-    	end
-
-    	local reserved = mod._auto_hack_send(t, ctx, target, forced)
-    	if reserved and forced then
-    		-- The request is now carried by the native SmartTag. Keep the force target only
-    		-- as a short safety window so an RPC round trip cannot immediately release priority.
-    		mod._auto_hack_force_until = math.max(mod._auto_hack_force_until or 0, now + CFG.AUTO_HACK_PENDING_TTL)
-    	end
-
-    	return reserved or ((mod._auto_hack_pending_until or 0) > now and mod._auto_hack_target == target)
     end
 
-    -- Local-player override for a decoder that the Commander may have tagged a fraction of
-    -- a second before the player pressed E. Cancel only our own companion-hack SmartTag for
-    -- the exact decoder and briefly suppress re-tagging. This never touches a teammate's tag.
-    function mod.release_data_interrogator_hack_for_player(target_unit)
-    	if not target_unit or not ALIVE[target_unit]
-            or not ScriptUnit.has_extension(target_unit, "decoder_device_system") then
-    		return false
-    	end
-
-    	local ctx = _ctx()
-    	if not ctx or ctx.kind ~= KIND_SKULL or not ctx.unit then
-    		return false
-    	end
-
-    	local extension_system = Managers.state.extension
-    	local smart_tag_system = extension_system and extension_system:system("smart_tag_system")
-    	if not smart_tag_system then
-    		return false
-    	end
-
-    	local tag = smart_tag_system:unit_tag(target_unit)
-    	if not tag then
-    		mod._auto_hack_manual_block_target = target_unit
-    		mod._auto_hack_manual_block_until = _main_now() + 2.0
-    		if mod._auto_hack_target == target_unit then
-    			mod._auto_hack_pending_until = 0
-    			mod._auto_hack_target = nil
-    		end
-    		return false
-    	end
-
-    	local template = tag.template and tag:template() or tag._template
-    	local tagger = tag.tagger_unit and tag:tagger_unit() or nil
-    	if not template or template.name ~= "hacking_over_here_companion" or tagger ~= ctx.unit then
-    		return false
-    	end
-
-    	local ok_id, tag_id = pcall(tag.id, tag)
-    	if not ok_id or not tag_id then
-    		return false
-    	end
-
-    	local ok_cancel = pcall(smart_tag_system.cancel_tag, smart_tag_system, tag_id, ctx.unit)
-    	if not ok_cancel then
-    		return false
-    	end
-
-    	mod._auto_hack_stat_bump("player_override_release")
-    	mod._auto_hack_manual_block_target = target_unit
-    	mod._auto_hack_manual_block_until = _main_now() + 2.0
-    	mod._auto_hack_pending_until = 0
-    	mod._auto_hack_target = nil
-    	if mod._auto_hack_force_target == target_unit then
-    		mod._auto_hack_force_target = nil
-    		mod._auto_hack_force_until = 0
-    		mod._auto_hack_force_reason = nil
-    	end
-        invalidate_decoder_scan()
-    	mod:info("Data Interrogator: player took over decoder; released own Servo-Skull hack tag")
-    	return true
+    local function exact_hack_tag(tx, tags)
+        local compat = get_mod("DT13Compat")
+        if not compat or not compat.smarttag_new35 or not tx.baseline_known5 then return end
+        local status,id,tag=compat.smarttag_new35(tx.refs.target,tags,tx.baseline35,tx.refs.owner,HACK_TAG,tx.tag_id)
+        if status ~= "TAGGED" then return end
+        local ok, owner, template = compat.smarttag_details5(tag)
+        if ok and owner == tx.refs.owner and template.name == HACK_TAG then return tag, id end
     end
 
-    -- External exact-target bridge. Background auto-hack remains the normal path.
-    -- AuspexHelper may call this bridge for a live local Decode Symbols minigame so the
-    -- Skitarii hacking Servo-Skull keeps first priority; exact-target validation allows
-    -- the active decoder only for that explicit handoff.
-    function mod.request_data_interrogator_hack(target_unit, reason)
-    	mod._auto_hack_stat_bump("forced_requests")
-    	local ctx = _ctx()
-    	if not ctx or ctx.kind ~= KIND_SKULL or not mod._auto_hack_skull_unit(ctx) then
-    		return false
-    	end
-
-    	if target_unit then
-    		local decoder_extension = ScriptUnit.has_extension(target_unit, "decoder_device_system")
-    		if not mod._auto_hack_decoder_valid(target_unit, decoder_extension, true) then
-    			return false
-    		end
-    	end
-
-    	mod._auto_hack_force_target = target_unit
-    	mod._auto_hack_force_until = _main_now() + CFG.AUTO_HACK_FORCE_TTL
-    	mod._auto_hack_force_reason = reason or "external"
-        invalidate_decoder_scan()
-
-    	local t = _now()
-    	if not t then
-    		return true
-    	end
-
-    	return mod._auto_hack_tick(t, ctx)
+    local function hack_active(tx)
+        return tx.is_level == true and _skull_go_field(tx.refs.skull, "state") == STATES.hacking
+            and _skull_go_field(tx.refs.skull, "hacking_unit_id") == tx.target_id
     end
 
-    -- AuspexHelper entry point for automation-first Decode Symbols handling. If the native
-    -- hacking skull is available and auto-hack is enabled, this exact decoder gets handed
-    -- to the skull before the local autosolver is used.
-    function mod.prefer_servo_hack_for_data_interrogator(target_unit, owner)
-        local ctx=_ctx()
-        if owner and (not ctx or ctx.unit~=owner) then return false end
-    	if not _opt("skull_auto_hack_enabled", true) then
-    		return false
-    	end
-
-    	local accepted=mod.request_data_interrogator_hack(target_unit, "decode_servo_first")
-        if not accepted and mod._auto_hack_force_target==target_unit and mod._auto_hack_force_reason=="decode_servo_first" then
-            mod._auto_hack_force_target=nil;mod._auto_hack_force_until=0;mod._auto_hack_force_reason=nil
+    local function retire_hack(tx, outcome)
+        if mod._auto_hack_receipt ~= tx then return end
+        mod._auto_hack_receipt = nil
+        mod._auto_hack_last_receipt = {serial = tx.serial, terminal = outcome, target_id = tx.target_id,
+            tag_id = tx.tag_id, owned_tag = tx.owned_tag, request = tx.request, payment = "NATIVE_ZERO_G",
+            decoder_active_observed = tx.active_seen, effect = tx.effect or "UNKNOWN",
+            stat = tx.stat, stat_before = tx.stat_before, stat_after = tx.stat_after,
+            objective_causality=tx.objective_causality or "UNKNOWN"}
+        if outcome ~= "OWNER_RETIRED" and tx.refs.target then
+            decoder_fences[#decoder_fences + 1] = {refs = setmetatable({target = tx.refs.target}, {__mode = "v"})}
+            if #decoder_fences > 16 then table.remove(decoder_fences, 1) end
         end
-        return accepted
+        invalidate_decoder_scan()
     end
 
-    -- NEXT39: read-only exact-tag acknowledgement for the puzzle input owner.
-    function mod.puzzle_handoff_status39(target,owner)
+    local function observe_hack(tx, ctx, now)
+        local tags, decoder = hack_current(tx, ctx)
+        if not tags then retire_hack(tx, "OWNER_RETIRED"); return false end
+        if decoder:is_finished() then
+            tx.effect = tx.effect or "DECODER_FINISHED_CAUSE_UNKNOWN"
+            retire_hack(tx, "DECODER_FINISHED_OBSERVED")
+            return false
+        end
+        if not mod._auto_hack_decoder_valid(tx.refs.target, decoder, true) then
+            retire_hack(tx, "DECODER_INVALID")
+            return false
+        end
+        local _, id = exact_hack_tag(tx, tags)
+        if tx.tag_id and id ~= tx.tag_id then
+            retire_hack(tx, "TAG_RETIREMENT_UNKNOWN")
+            return false
+        end
+        if not tx.tag_id and id and now <= tx.deadline then
+            tx.tag_id = id
+            -- A client response has no request nonce. A newly seen matching tag is a reservation
+            -- observation only, and can never acquire the host's automatic cancellation rights.
+        end
+        if tx.tag_id and hack_active(tx) then
+            if not tx.active_seen then mod._auto_hack_stat_bump("hacking_confirmed") end
+            tx.active_seen = true
+        elseif tx.active_seen then
+            retire_hack(tx, "DECODER_OPERATION_ENDED_UNKNOWN")
+            return false
+        end
+        if now >= tx.hard_deadline or not tx.tag_id and now >= tx.deadline then
+            retire_hack(tx, "OBSERVATION_TIMED_OUT_UNKNOWN")
+            return false
+        end
+        return true
+    end
+
+    local hack_missions = {cm_habs=true,cm_raid=true,lm_cooling=true,op_train=true}
+    local function hack_stat19()
+        local mode=Managers.state.game_mode
+        local mission=Managers.state.mission
+        local name=mission and mission:mission_name()
+        if mode and mode:game_mode_name()=="expedition" then
+            return "cryptic_servo_skull_hacking_on_expeditions"
+        elseif hack_missions[name] then
+            return "cryptic_servo_skull_hacking_on_mission_"..name
+        end
+    end
+
+    function mod._auto_hack_send(now, ctx, target, requester)
+        local tags, skull, decoder, session, is_level, id, level_hash, generation = hack_binding(ctx, target)
+        if not tags or mod._auto_hack_receipt or decoder_fenced(target)
+            or target == mod._auto_hack_manual_block_target and now < mod._auto_hack_manual_block_until
+            or _skull_go_field(skull, "state") == STATES.hacking
+            or now - (mod._auto_hack_last_request_t or -100) < CFG.AUTO_HACK_RETRY
+            or not mod._auto_hack_decoder_valid(target, decoder, requester ~= nil) then return false end
+        local compat = get_mod("DT13Compat")
+        if not compat or not compat.smarttag_snapshot35 then return false end
+        local baseline=compat.smarttag_snapshot35 and compat.smarttag_snapshot35(target,tags)
+        -- Native max_number_of_tags for non-breed/hack is one. A plural
+        -- decoder baseline is inconsistent, not permission to replace one.
+        if not baseline or baseline.count>1 then return false end
+        local baseline_id,existing
+        for tag_id,row in pairs(baseline.by_id) do
+            if row.owner~=ctx.unit or row.template==HACK_TAG then
+                mod._auto_hack_stat_bump(row.owner==ctx.unit and "own_hack_tag_seen" or "other_hack_tag_seen")
+                return false
+            end
+            baseline_id,existing=tag_id,row.tag
+        end
+        local owner_tag = compat.smarttag_extension5(ctx.unit)
+        local ids_ok, ids = compat.smarttag_call5(owner_tag, "owned_tag_ids")
+        if not ids_ok or type(ids) ~= "table" then return false end
+        for _, tag_id in ipairs(ids) do
+            local status, reserved = compat.smarttag_by_id5(tags, tag_id)
+            if status ~= "TAGGED" then return false end
+            local known, owner, template = compat.smarttag_details5(reserved)
+            if not known or owner ~= ctx.unit or template.name == HACK_TAG then return false end
+        end
+        local target_tag = compat.smarttag_extension5(target)
+        local desired_ok, desired = compat.smarttag_call5(target_tag, "contextual_tag_template", ctx.unit, true)
+        if not desired_ok then return false end
+        local local_puzzle = false
+        if decoder:is_minigame_active() then
+            local extension = ScriptUnit.has_extension(target, "minigame_system")
+            local minigame = extension and extension:minigame()
+            local session_id = ctx.player and ctx.player:session_id()
+            local_puzzle = requester ~= nil and session_id ~= nil and minigame
+                and minigame:player_session_id() == session_id
+            if not local_puzzle then return false end
+        end
+        local contextual = type(desired) == "table" and desired.name == HACK_TAG
+        if not contextual and (not local_puzzle or existing) then return false end
+        if existing then
+            -- Do not replace an own manual marker without a matching automatic receipt.
+            return false
+        end
+        if not compat.smarttag_group_room35(ctx.unit,tags,native_hack_tag) then return false end
+        if existing and type(tags.trigger_tag_interaction) ~= "function"
+            or not existing and type(tags.set_tag) ~= "function" then return false end
+
+        mod._skull_cast_serial = (mod._skull_cast_serial or 0) + 1
+        local tx = {serial = mod._skull_cast_serial, requester = requester, is_level = is_level,
+            target_id = id, level_hash = level_hash, generation = generation, baseline_id = baseline_id, baseline_known5 = true, baseline35=baseline,
+            deadline = now + CFG.AUTO_HACK_PENDING_TTL, hard_deadline = now + native_hack_tag.lifetime + 2,
+            refs = setmetatable({owner = ctx.unit, skull = skull, tags = tags, decoder = decoder,
+                session = session, target = target}, {__mode = "v"})}
+        mod._auto_hack_receipt = tx
+        mod._auto_hack_last_request_t = now
+        mod._auto_hack_stat_bump("request_attempts")
+        _preempt_skull_attack_order(now, ctx, "Data Interrogator")
+        local current_tags = hack_current(tx, ctx)
+        if not current_tags or not compat.smarttag_same35(target,current_tags,tx.baseline35)
+            or not compat.smarttag_group_room35(ctx.unit,current_tags,native_hack_tag) then
+            retire_hack(tx, "PRECALL_RESERVATION_CHANGED")
+            return false
+        end
+
+        tx.stat=hack_stat19()
+        tx.stat_before=tx.stat and mod._skull_objective_stat("cryptic_hacking_solves",tx.stat,ctx.unit,true)
+        local ok, result
+        if existing then
+            mod._auto_hack_stat_bump("trigger_attempts")
+            ok, result = pcall(tags.trigger_tag_interaction, tags, tx.baseline_id, ctx.unit, target, true)
+        else
+            mod._auto_hack_stat_bump("set_tag_attempts")
+            ok, result = pcall(tags.set_tag, tags, HACK_TAG, ctx.unit, target, nil)
+        end
+        if not hack_current(tx, ctx) then return false end
+        if not ok or result == false then
+            mod._auto_hack_stat_bump(ok and "request_rejected" or "request_errors")
+            retire_hack(tx, "REQUEST_REJECTED_UNKNOWN")
+            return false
+        end
+        tx.request = "REQUESTED"
+        mod._auto_hack_stat_bump("request_accepted")
+        if session:is_server() then
+            local _, tag_id = exact_hack_tag(tx, tags)
+            tx.tag_id, tx.owned_tag = tag_id, tag_id ~= nil
+        end
+        return true, tx.serial
+    end
+
+    mod:hook("BtHackDecodeAction", "run", function(func, node, skull, breed, blackboard, scratchpad, action_data, dt, t)
+        local tx = mod._auto_hack_receipt
+        if not (tx and tx.owned_tag and tx.refs.skull == skull and scratchpad.target_unit == tx.refs.target
+            and scratchpad.minigame and scratchpad.owner_player) then
+            return func(node, skull, breed, blackboard, scratchpad, action_data, dt, t)
+        end
         local ctx = _ctx()
-        if not target or not ctx or ctx.kind ~= KIND_SKULL or not ctx.unit or (owner and ctx.unit~=owner) then return "UNAVAILABLE" end
-        local em = Managers.state and Managers.state.extension
-        local tags = em and em:has_system("smart_tag_system") and em:system("smart_tag_system")
-        if not tags or not ALIVE[target] then return "UNAVAILABLE" end
-        local own, any = mod._auto_hack_existing_status(ctx, target, tags)
-        return own and "OWN_TAG" or any and "OTHER_TAG" or "NO_TAG"
+        if not (ctx and ctx.player == scratchpad.owner_player and hack_current(tx, ctx) and hack_active(tx)) then
+            return func(node, skull, breed, blackboard, scratchpad, action_data, dt, t)
+        end
+        local previous=mod._skull_objective_scope15
+        local scope=tx.stat_before~=nil and tx.stat==hack_stat19() and {
+            tx=tx,unit=ctx.unit,player=ctx.player,achievement="cryptic_hacking_solves",
+            event="hook_cryptic_servo_skull_hacking_completed",
+        }
+        mod._skull_objective_scope15=scope or nil
+        local result=func(node,skull,breed,blackboard,scratchpad,action_data,dt,t)
+        mod._skull_objective_scope15=previous
+        if result == "done" and hack_current(tx, ctx) and scratchpad.minigame:is_completed() then
+            tx.effect = "HOST_MINIGAME_COMPLETED"
+            if tx.stat_before~=nil and tx.stat==hack_stat19() then
+                tx.stat_after=mod._skull_objective_stat("cryptic_hacking_solves",tx.stat,ctx.unit,false)
+                if scope and scope.after and scope.after==tx.stat_after then
+                    tx.objective_causality="ATTRIBUTED_ATTEMPT_EFFECT"
+                end
+            end
+        end
+        return result
+    end)
+
+    function mod._auto_hack_tick(now, ctx)
+        mod._auto_hack_stat_bump("ticks")
+        local tx = mod._auto_hack_receipt
+        if tx and observe_hack(tx, ctx, now) then return true end
+        local skull = mod._auto_hack_skull_unit(ctx)
+        if not skull then mod._auto_hack_stat_bump("no_hack_skull"); return false end
+        if _skull_go_field(skull, "state") == STATES.hacking then return true end
+        if not _opt("skull_auto_hack_enabled", true) then return false end
+        if last_scan_time and now < last_scan_time then invalidate_decoder_scan() end
+        last_scan_time = now
+        if next_scan_time and now < next_scan_time then return false end
+        local target = mod._auto_hack_find_target(ctx)
+        next_scan_time = now + (target and CFG.AUTO_HACK_SCAN_INTERVAL or 1)
+        if not target then return false end
+        return mod._auto_hack_send(now, ctx, target)
     end
 
-    -- Separate decoder state witness from tag ACK. Completion/progress alone
-    -- does not identify whether the player, this skull or a teammate caused it.
-    function mod.puzzle_decoder_observation42(target,owner)
-        local ctx=_ctx()
-        if not target or not ALIVE[target] or not ctx or ctx.unit~=owner or ctx.kind~=KIND_SKULL then return "UNAVAILABLE" end
-        local e=ScriptUnit.has_extension(target,"decoder_device_system")
-        if not e then return "UNAVAILABLE" end
-        local ok,finished=pcall(e.is_finished,e)
-        local read,progress=pcall(e.is_minigame_progressing,e)
-        if not ok or not read then return "UNAVAILABLE" end
-        if finished==true then return "DECODER_FINISHED_OBSERVED" end
-        if progress==true then return "DECODER_PROGRESS_OBSERVED" end
+    local function matching_handoff(tx, target, owner, serial)
+        return tx and tx.serial == serial and tx.refs.target == target and tx.refs.owner == owner
+            and tx.requester == "decode_servo_first"
+    end
+
+    local function release_hack(tx, ctx, now)
+        local tags = hack_current(tx, ctx)
+        if not tags then return false end
+        mod._auto_hack_manual_block_target = tx.refs.target
+        mod._auto_hack_manual_block_until = now + 2
+        tx.manual_handoff = true
+        local tag, id = exact_hack_tag(tx, tags)
+        local compat = get_mod("DT13Compat")
+        if not compat or not compat.smarttag_call5 then return false end
+        local cancelable_ok, cancelable = compat.smarttag_call5(tag, "is_cancelable")
+        if not (tx.owned_tag and tag and id == tx.tag_id and cancelable_ok and cancelable == true) then return false end
+        if type(tags.cancel_tag) ~= "function" then return false end
+        local ok, result = pcall(tags.cancel_tag, tags, id, ctx.unit)
+        if ok and result ~= false and hack_current(tx, ctx) and compat.smarttag_by_id5(tags, id) == "EMPTY" then
+            mod._auto_hack_stat_bump("player_override_release")
+            retire_hack(tx, "OWNED_TAG_REMOVED_OPERATION_UNKNOWN")
+            return true
+        end
+        return false
+    end
+
+    function mod.release_data_interrogator_hack_for_player(target)
+        local now, ctx = _now(), _ctx()
+        if not (now and ctx and target and ALIVE[target]) then return false end
+        mod._auto_hack_manual_block_target = target
+        mod._auto_hack_manual_block_until = now + 2
+        local tx = mod._auto_hack_receipt
+        return tx and tx.refs.target == target and release_hack(tx, ctx, now) or false
+    end
+
+    function mod.request_data_interrogator_hack(target, requester, owner)
+        mod._auto_hack_stat_bump("forced_requests")
+        local now, ctx = _now(), _ctx()
+        if not (now and ctx and target and (not owner or owner == ctx.unit)) then return false end
+        requester = requester or "external"
+        local tx = mod._auto_hack_receipt
+        if tx then
+            if tx.refs.target == target and tx.requester == requester and not tx.manual_handoff
+                and observe_hack(tx, ctx, now) then return true, tx.serial end
+            return false
+        end
+        return mod._auto_hack_send(now, ctx, target, requester)
+    end
+
+    function mod.prefer_servo_hack_for_data_interrogator(target, owner)
+        if not owner or not _opt("skull_auto_hack_enabled", true) then return false end
+        return mod.request_data_interrogator_hack(target, "decode_servo_first", owner)
+    end
+
+    function mod.puzzle_handoff_status39(target, owner, serial)
+        local now, ctx = _now(), _ctx()
+        local tx = mod._auto_hack_receipt
+        if not (now and matching_handoff(tx, target, owner, serial)
+            and not tx.manual_handoff and observe_hack(tx, ctx, now)) then return "UNAVAILABLE" end
+        if tx.active_seen then return "EXACT_DECODER_ACTIVE", tx.owned_tag == true end
+        if tx.tag_id then return tx.owned_tag and "OWN_TAG" or "OBSERVED_RESERVATION" end
+        return "REQUESTED"
+    end
+
+    function mod.puzzle_decoder_observation42(target, owner)
+        local ctx = _ctx()
+        if not target or not ALIVE[target] or not ctx or ctx.unit ~= owner or ctx.kind ~= KIND_SKULL then return "UNAVAILABLE" end
+        local decoder = ScriptUnit.has_extension(target, "decoder_device_system")
+        if not decoder then return "UNAVAILABLE" end
+        if decoder:is_finished() then return "DECODER_FINISHED_OBSERVED" end
+        if decoder:is_minigame_progressing() then return "DECODER_PROGRESS_OBSERVED" end
         return "DECODER_NOT_PROGRESSING"
     end
 
-    function mod.release_puzzle_handoff39(target,owner)
-        local ctx=_ctx()
-        if not target or (owner and (not ctx or ctx.unit~=owner)) then return false end
-        local released = mod.release_data_interrogator_hack_for_player(target)
-        -- A rejected/late request can leave a force intent without a native tag.
-        if mod._auto_hack_force_target == target then
-            mod._auto_hack_force_target = nil
-            mod._auto_hack_force_until = 0
-            mod._auto_hack_force_reason = nil
-        end
-        mod._auto_hack_manual_block_target = target
-        mod._auto_hack_manual_block_until = _main_now() + 2
-        return released
+    function mod.release_puzzle_handoff39(target, owner, serial)
+        local now, ctx = _now(), _ctx()
+        local tx = mod._auto_hack_receipt
+        if not now or not matching_handoff(tx, target, owner, serial) then return false end
+        return release_hack(tx, ctx, now)
     end
 
     -- Per-companion engagement envelope. The dog is a melee pouncer: it has to physically

@@ -32,11 +32,6 @@ function Policy.decide(o)
     if o.pending_operation == true then return "DEFER_PENDING_OPERATION", "inflight_mutation" end
     if o.verified_surplus ~= true or o.protection_known ~= true then
         return "KEEP_UNVERIFIED", "no_authoritative_exact_mk_surplus_verdict" end
-    -- This ordinary spare cannot enter the native sacrifice pool at its
-    -- verified rarity. No XP quote is required to reject an ineligible action.
-    if o.allow_paid_upgrade==false and Policy.native_rarity_ineligible(o.rarity,o.native_min_rarity) then
-        return "SELL_FOR_CREDITS", "native_rarity_ineligible_no_paid_opt_in"
-    end
     if o.mastery_known ~= true or type(o.mastery_maxed)~="boolean" then
         return "KEEP_UNVERIFIED", "mastery_unknown" end
     if o.mastery_enabled==false then return "SELL_FOR_CREDITS", "mastery_runtime_disabled" end
@@ -50,9 +45,9 @@ function Policy.decide(o)
     local rarity=Policy.native_rarity34(o.rarity)
     -- XP is independent of item color; do not consecrate green to blue.
     if rarity>=min then return "SACRIFICE_FOR_MASTERY", "minimum_native_rarity_satisfied" end
-    -- NEXT31: an ordinary verified spare must not be stranded waiting for
-    -- a paid color upgrade that its existing cleanup owner cannot perform.
-    if o.allow_paid_upgrade==false then return "SELL_FOR_CREDITS", "native_rarity_ineligible_no_paid_opt_in" end
+    -- OFFLINE60: a potentially useful ordinary spare is not sale fodder
+    -- merely because its native minimum-rarity preparation is unavailable.
+    if o.allow_paid_upgrade==false then return "DEFER_RESOURCE_RESERVE", "owned_minimum_rarity_preparation_required60" end
     if o.native_quote_valid~=true or o.reserve_ok~=true then
         return "DEFER_RESOURCE_RESERVE", "rarity_upgrade_quote_or_reserve_unavailable" end
     if tonumber(o.upgrade_target_rarity)~=min then

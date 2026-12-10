@@ -1,0 +1,234 @@
+{
+  "group": "P0-B18-AUTODODGE-LEDGE-REGRESSION-15",
+  "checkpoint": "OFFLINE-58",
+  "source_status": "TARGETED_SOURCE_RECONCILED_AWAITING_EXTERNAL_RUNTIME_CONFIRMATION",
+  "user_reported_evidence": {
+    "quote": "majchry dalej tragedia, jeden unik automatyczny na scumie zrzucil mnie w przepasc",
+    "raw_log": "NOT_SUPPLIED",
+    "installed_bytes": "UNVERIFIED",
+    "native_exact_event": "UNVERIFIED"
+  },
+  "source_contracts": "validation/migration_114/OFFLINE58_SOURCE_CONTRACTS.json",
+  "report": "validation/migration_114/OFFLINE58_DODGE_SOURCE_EVIDENCE.md",
+  "acceptance": "validation/requirements_b18/incidents/P0-B18-AUTODODGE-LEDGE-REGRESSION-15/OFFLINE58_ACCEPTANCE_CASES.json",
+  "source_changes": [
+    {
+      "path": "install/mods/SmartCombatCore/scripts/mods/SmartCombatCore/SmartCombatDodgeAxes.lua",
+      "before_sha256": "1ab0ee49c16181b7d521a57b64b1e6d58382cd116e117d8793c4f41b1f1699bc",
+      "after_sha256": "aff0efdeb6d8972234e7358f21f138a649c7b32d41274ab4f796f606454b5c17",
+      "before_bytes": 7062,
+      "after_bytes": 8329,
+      "change": "modified",
+      "category": "production",
+      "changes": [
+        "Stage four native FLOAT axes without modifying cache, use exact .25 native minimum and no synthetic forward axis, verify quantized direction and recheck all four neutral cache rows before commit. Preserve shared Pet adapter API. Opposed or unknown raw neutral is not fabricated permission."
+      ],
+      "diff_hunks": 5,
+      "added_lines": 35,
+      "removed_lines": 10
+    },
+    {
+      "path": "install/mods/SmartCombatCore/scripts/mods/SmartCombatCore/SmartCombatInputAndLifecycle_01.lua",
+      "before_sha256": "c8530f19b6772a9f19208fe97dab0cf3deea3eb2d9213f981c93d442b48a332d",
+      "after_sha256": "799dcb7b2644c0daff758d4080adedbd10fb20e26078bde792509d6666e2ef9e",
+      "before_bytes": 20116,
+      "after_bytes": 19617,
+      "change": "modified",
+      "category": "production",
+      "changes": [
+        "Recognize real fixed-frame four-axis handler and suppress duplicate raw getter injection; do not overwrite fixed physical movement evidence. Positively identified legacy aggregate schema only, exact physical axes and genuine native stationary-back or manual direction, no separate synthetic move write, exact service/request/fixed-clock ticket and actual emission only."
+      ],
+      "diff_hunks": 1,
+      "added_lines": 66,
+      "removed_lines": 89
+    },
+    {
+      "path": "install/mods/SmartCombatCore/scripts/mods/SmartCombatCore/SmartCombatInputAndLifecycle_02.lua",
+      "before_sha256": "7add0b47a2a7e860baab8921e9f725854e373c702d2eed5ec7d8984f10886e90",
+      "after_sha256": "e025af3f3f9cf5b8a9a8b91436ef85904993753e5a43b9132fc83d01eaaf6238",
+      "before_bytes": 124059,
+      "after_bytes": 125317,
+      "change": "modified",
+      "category": "production",
+      "changes": [
+        "One qualified fixed input sample. Stage and deliver synthetic move axes only with actual dodge edge; no ordinary synthetic walking during sprint/cooldown/release waits. Native readiness and physical axes re-read before delivery, recheck packed direction geometry, rollback only own edge if axes commit fails. Legacy ticket qualified by service, sequence, clock, epoch; physical override preserved. Expired and conflicting pending requests retired without false success; cleanup sample on normal/error exit."
+      ],
+      "diff_hunks": 10,
+      "added_lines": 86,
+      "removed_lines": 80
+    },
+    {
+      "path": "install/mods/SmartCombatCore/scripts/mods/SmartCombatCore/SmartCombatInputAndLifecycle_03.lua",
+      "before_sha256": "9d9144576332e88c92d6b8aafd617762a10b2daf9d44bb001e4576206d79d437",
+      "after_sha256": "285f18db1aa11cdf4ba7742a8961a9c467d4c572b1376ed15e209b0c739473e0",
+      "before_bytes": 26462,
+      "after_bytes": 26798,
+      "change": "modified",
+      "category": "production",
+      "changes": [
+        "Retire geometry sample, getter ticket, request/emission and native confirmation witnesses on existing reset boundaries."
+      ],
+      "diff_hunks": 2,
+      "added_lines": 4,
+      "removed_lines": 0
+    },
+    {
+      "path": "install/mods/SmartDefense/scripts/mods/SmartDefense/SmartDefenseCombatDecisions.lua",
+      "before_sha256": "f94225e5d132a4a7e62a35c442364f051538b36cc618193128861bb84a80abb4",
+      "after_sha256": "ee8b3ed5495b31242a89a823af4bab6c09fb496dd4b5f6c79b5d64aa6fdb80ca",
+      "before_bytes": 293192,
+      "after_bytes": 311740,
+      "change": "modified",
+      "category": "production",
+      "changes": [
+        "Reconcile native fixed-time distance, diminishing returns, free-dodge/reset, sticky shortening, final speed-step margin, actual fixed locomotion and flat camera direction. Progressive physical mover floor, slope/height and obstruction proof; optional nav corroboration, qualified stationary native platform only, no unknown-floor fallback. Reuse up to four exact static path witnesses inside one synchronous input/planning sample; re-read state at commit; prefer legal held physical direction; classify terrain, native, manual and deadline separately. Distinguish request, delivered input and native entry; precise camera lifetime and terminal cleanup. Generic Slide/outward path independent of dodge resources."
+      ],
+      "diff_hunks": 33,
+      "added_lines": 421,
+      "removed_lines": 133
+    }
+  ],
+  "remaining": "Finite physical samples, current qualified floor and native movement envelope are source-side predictions, not proof of all gaps, future geometry or user steering. Dynamic/unknown surfaces may still hold; moving-platform and legacy runtime availability remain unverified. No measured dodge rate, frame cost, complete fall prevention or precise OFFLINE57 reproduction. Exact long 17757-line log unavailable; available 8477-line copy identifies OFFLINE55 and native 1.14.0-b839638, not candidate. Later incomplete mission data user-reported only. Native horde/local-impact policy unchanged; no optional budget veto added. Need matching installed-byte and new runtime witnesses. DEV27 5/29 (8,9,15,19,23); Gauntlet common root, equivalent ordinary/special effects and conditional resource settlement/per-mark integration remain open. HOTFIX14 22 entries/groups: 3 direct local, 15 partial, 4 remaining; 113 prior acceptance definitions unchanged. Novitiate 0/6 parents, Prayer/Holy partial, four pending; shared Faith and persistent fire incomplete. OFFLINE57 IO 11 authorized presentation files and both shiv scoped corrections preserved exactly; no new shiv validation or full weapon-family certification. No new original ordinal, full throwable route or parent closed in this priority checkpoint. Continue independent eligible original contracts.",
+  "executable_acceptance": "NOT_ATTEMPTED",
+  "offline57_record": {
+    "group": "P0-B18-AUTODODGE-LEDGE-REGRESSION-15",
+    "checkpoint": "OFFLINE-57",
+    "source_status": "SOURCE_CORRECTED_AWAITING_EXTERNAL_RUNTIME_CONFIRMATION",
+    "user_reported_evidence": {
+      "quote": "majchry dalej tragedia, jeden unik automatyczny na scumie zrzucil mnie w przepasc",
+      "raw_log": "NOT_SUPPLIED",
+      "installed_bytes": "UNVERIFIED",
+      "native_exact_event": "UNVERIFIED"
+    },
+    "source_contracts": "validation/migration_114/OFFLINE57_SOURCE_CONTRACTS.json",
+    "report": "validation/migration_114/OFFLINE57_SOURCE_EVIDENCE.md",
+    "acceptance": "validation/requirements_b18/incidents/P0-B18-AUTODODGE-LEDGE-REGRESSION-15/OFFLINE57_ACCEPTANCE_CASES.json",
+    "source_changes": [
+      {
+        "path": "install/mods/SmartAiming/scripts/mods/SmartAiming/SmartAimingRuntimeAndLifecycle.lua",
+        "before_sha256": "9963365036a8e562c604cf99dd650518fc52b87eb8ebf11d5188772f287d742a",
+        "after_sha256": "2775be601a13acd2c046c666c94d53ed12c2e8613b208227fbd30b1ebeb8b385",
+        "before_bytes": 120425,
+        "after_bytes": 120926,
+        "change": "modified",
+        "category": "production",
+        "changes": [
+          "Yield automatic orientation during exact Core-owned pending/confirmed native dodge to avoid automated rotation changing its trajectory; preserve manual look."
+        ],
+        "diff_hunks": 1,
+        "added_lines": 9,
+        "removed_lines": 0
+      },
+      {
+        "path": "install/mods/SmartCombatCore/scripts/mods/SmartCombatCore/SmartCombatInputAndLifecycle_01.lua",
+        "before_sha256": "7671750d03f0619fbfec4d5c65297018afb8a40a190544cb7b2099f573a83e0e",
+        "after_sha256": "c8530f19b6772a9f19208fe97dab0cf3deea3eb2d9213f981c93d442b48a332d",
+        "before_bytes": 18839,
+        "after_bytes": 20116,
+        "change": "modified",
+        "category": "production",
+        "changes": [
+          "Require actual neutral four-axis getter witness and current terrain/direction proof in legacy automatic move/dodge fallback; retain original physical results and fixed-frame primary path."
+        ],
+        "diff_hunks": 3,
+        "added_lines": 23,
+        "removed_lines": 1
+      },
+      {
+        "path": "install/mods/SmartCombatCore/scripts/mods/SmartCombatCore/SmartCombatInputAndLifecycle_02.lua",
+        "before_sha256": "81133e2889548dd772b54ba50c3b37268607bf548cebd5553a854411a959a036",
+        "after_sha256": "7add0b47a2a7e860baab8921e9f725854e373c702d2eed5ec7d8984f10886e90",
+        "before_bytes": 123346,
+        "after_bytes": 124059,
+        "change": "modified",
+        "category": "production",
+        "changes": [
+          "Revalidate physical axes, native travel and floor/connection before synthetic move/dodge writes; retire failed pending request and clear only its own synthetic getter edge."
+        ],
+        "diff_hunks": 1,
+        "added_lines": 12,
+        "removed_lines": 0
+      },
+      {
+        "path": "install/mods/SmartDefense/scripts/mods/SmartDefense/SmartDefenseCombatDecisions.lua",
+        "before_sha256": "b55b0c14439e4af7b77223b1d7dac19ec5f03960d41d0f18dd0463c6e31835e7",
+        "after_sha256": "f94225e5d132a4a7e62a35c442364f051538b36cc618193128861bb84a80abb4",
+        "before_bytes": 284524,
+        "after_bytes": 293192,
+        "change": "modified",
+        "category": "production",
+        "changes": [
+          "Replace fixed-length permissive dodge probe with native travel envelope, exact-XY nav projection, physical floor support, connected sampled path and landing margin; use native flat first-person direction and requalify current terrain before automatic input. Retire only unconfirmed synthetic request. Exact owned dodge view lifetime and bounded rejection diagnostics."
+        ],
+        "diff_hunks": 14,
+        "added_lines": 188,
+        "removed_lines": 30
+      },
+      {
+        "path": "install/mods/SmartMelee/scripts/mods/SmartMelee/SmartMeleeDualShivsThrow.lua",
+        "before_sha256": "db138f6246edf73790076948d0ea7d80655ee7b507dcc61e884585a624f3b1a0",
+        "after_sha256": "ccfa2649fd00e3c2789749bbed8b7d99461af067946f86e54ddb31855863670f",
+        "before_bytes": 29587,
+        "after_bytes": 32413,
+        "change": "modified",
+        "category": "production",
+        "changes": [
+          "Both native shiv marks require current native special admission before automated reservation, orientation and delivery; preserve new manual primary edge, yield on unknown ordinary comparison evidence when held, own acknowledged paid throw until shot/terminal witness, avoid restore stage blocking ordinary input, qualify restoration identity, angle and lifetime. Scoped correction; broader poor performance not attributed without current log."
+        ],
+        "diff_hunks": 13,
+        "added_lines": 62,
+        "removed_lines": 14
+      }
+    ],
+    "remaining": "User reports one automatic dodge on Hive Scum caused a fall into an abyss. No current console log, exact weapon/buffs, geometry, physical movement or native entry witness. The fixed 2.25 m probe, permissive nearby/low nav projection and camera changes during native dodge are source-confirmed hazards, not proof of this incident chain. Conservative terrain admission may reject valid player-only/dynamic surfaces; no claim to prevent every fall or to preserve all previous automatic dodge opportunities. Manual dodge remains native; user steering and changing world geometry remain outside the checked snapshot. Shared path helper also tightens existing escape/slide path admission. Requires independent current runtime evidence. User reports dual shivs still perform very poorly; no new log, exact mark, combo/action trace or observed expected-versus-actual result. Scoped native special admission and manual-primary/restore/owner correction only. No full ordinary combo, damage or weapon-family certification. Need actual game trace for unresolved behavior.",
+    "executable_acceptance": "NOT_ATTEMPTED"
+  },
+  "followup_offline58": {
+    "requested": {
+      "filename": "console-2026-12-09-10.04.01-919c99e4-8ae5-406b-ba3f-c2d277fa2df9 2.log",
+      "sha256": "216df24b928b71082fb3c56c61de260f4e468cdab20912cd9c20e5e1128db337",
+      "lines": 17757,
+      "status": "UNAVAILABLE_NOT_VERIFIED"
+    },
+    "available_copy": {
+      "filename": "console-2026-12-09-10.04.01-919c99e4-8ae5-406b-ba3f-c2d277fa2df9 — kopia.log",
+      "sha256": "09e4fcf8350355710a830a044ea51a3b258312ae0539ef26cc27965af459928e",
+      "bytes": 1360431,
+      "lines": 8477,
+      "status": "READ_ONLY_EXACT_COPY_VERIFIED_NOT_REQUESTED_IDENTITY"
+    },
+    "observed": {
+      "native_version": "1.14.0-b839638",
+      "native_line": 203,
+      "marker_line": 1222,
+      "canonical": "3bb49f3b421db9e4061df6b451b1160faeb3907986c18ea2f0efbf93e13c7d23",
+      "checkpoint": "OFFLINE-55",
+      "fm_cargo": {
+        "lines": [
+          7507,
+          7510
+        ],
+        "considered": 201,
+        "new_requests": 7,
+        "reused": 7,
+        "no_request": 187,
+        "native_confirmed": 7,
+        "not_local": 87,
+        "proximity_horde": 86,
+        "path": 8,
+        "manual_axes": 4,
+        "native_cooldown": 2,
+        "manual_observations": 100,
+        "hard_requests": 0
+      },
+      "ledge": {
+        "line": 7206,
+        "state": "ledge_hanging",
+        "last_request_age_seconds": 0.681,
+        "causality": "UNPROVEN_NOT_CONFIRMED_ENTRY_AGE"
+      }
+    },
+    "user_reported_only": "Later incomplete mission: two expired reload dodge requests with zero getter/cache pulses, repeated control-state entries, manual-synthetic conflict; exact long log not available. Do not treat as independently verified or OFFLINE57 evidence.",
+    "runtime_identity": "OFFLINE55 marker only; exact installed bytes and live native 1.14.1 correspondence unverified."
+  }
+}

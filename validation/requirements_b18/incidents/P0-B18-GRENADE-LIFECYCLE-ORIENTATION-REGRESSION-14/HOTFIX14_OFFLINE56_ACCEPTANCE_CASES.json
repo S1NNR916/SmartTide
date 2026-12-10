@@ -1,0 +1,50 @@
+[
+  {
+    "id": "OFFLINE56-001",
+    "incident": "P0-B18-GRENADE-LIFECYCLE-ORIENTATION-REGRESSION-14",
+    "area": "PRAYER-HOST-CREATE",
+    "requirement": "Exact pending cast and native recipient creation, same template/index/instance and original owner; credit actual readback only.",
+    "executable_acceptance": "NOT_ATTEMPTED",
+    "evidence": "PENDING_INDEPENDENT_CURRENT_BUILD_AND_INSTALLED_BYTES"
+  },
+  {
+    "id": "OFFLINE56-002",
+    "incident": "P0-B18-GRENADE-LIFECYCLE-ORIENTATION-REGRESSION-14",
+    "area": "PRAYER-HOST-REFRESH",
+    "requirement": "Existing own instance reaches native cap refresh, including equal fixed timestamp; preserve false native return and original instance.",
+    "executable_acceptance": "NOT_ATTEMPTED",
+    "evidence": "PENDING_INDEPENDENT_CURRENT_BUILD_AND_INSTALLED_BYTES"
+  },
+  {
+    "id": "OFFLINE56-003",
+    "incident": "P0-B18-GRENADE-LIFECYCLE-ORIENTATION-REGRESSION-14",
+    "area": "PRAYER-FOREIGN-REFRESH",
+    "requirement": "Native foreign-owned capped refresh is separate; never claim it as newly owned cast effect.",
+    "executable_acceptance": "NOT_ATTEMPTED",
+    "evidence": "PENDING_INDEPENDENT_CURRENT_BUILD_AND_INSTALLED_BYTES"
+  },
+  {
+    "id": "OFFLINE56-004",
+    "incident": "P0-B18-GRENADE-LIFECYCLE-ORIENTATION-REGRESSION-14",
+    "area": "PRAYER-LOCAL-REPLICA",
+    "requirement": "Owning client local replicated readback separate from host authority; remote husk missing instance remains unknown.",
+    "executable_acceptance": "NOT_ATTEMPTED",
+    "evidence": "PENDING_INDEPENDENT_CURRENT_BUILD_AND_INSTALLED_BYTES"
+  },
+  {
+    "id": "OFFLINE56-005",
+    "incident": "P0-B18-GRENADE-LIFECYCLE-ORIENTATION-REGRESSION-14",
+    "area": "PRAYER-NESTED",
+    "requirement": "Unrelated nested buff operation cannot supply outer receipt; packed returns and errors preserved.",
+    "executable_acceptance": "NOT_ATTEMPTED",
+    "evidence": "PENDING_INDEPENDENT_CURRENT_BUILD_AND_INSTALLED_BYTES"
+  },
+  {
+    "id": "OFFLINE56-006",
+    "incident": "P0-B18-GRENADE-LIFECYCLE-ORIENTATION-REGRESSION-14",
+    "area": "PRAYER-BOTH-SLOT",
+    "requirement": "Exact active Prayer slot/action/generation checked before qualification; wrong slot, stale owner or interrupted context not credited.",
+    "executable_acceptance": "NOT_ATTEMPTED",
+    "evidence": "PENDING_INDEPENDENT_CURRENT_BUILD_AND_INSTALLED_BYTES"
+  }
+]

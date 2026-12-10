@@ -1045,8 +1045,62 @@ local profiles = {
         limitations = "Nie zapewnia skutecznego ostrzału odległych strzelców ani pewnego przełamywania grubego pancerza.",
         technique = "Wybierz najgroźniejszego bliskiego przeciwnika, oddaj krótką serię i wróć do ruchu.",
     },
+    ["chainsword_2h_p2_m1"] = {
+        application = "Ogólne użycie dwuręcznego miecza łańcuchowego.",
+        advantages = "Zachowuje cztery pełne statystyki, w tym obrażenia pierwszego celu piłowania.",
+        limitations = "Mobility wpływa na uniki; reguła 60 nie gwarantuje identycznej mobilności.",
+        technique = "Preferowany rozkład 80/80/80/80/60: Mobility 60.",
+    },
+    ["combatsword_p4_m1"] = {
+        application = "Ogólny profil miecza Novitiate Mk I.",
+        advantages = "Zachowuje obrażenia, rozcięcie, finesse i pierwszy cel.",
+        limitations = "Mobility 60 zmniejsza bazowy limit efektywnych uników w porównaniu z 80.",
+        technique = "Preferencja Mobility 60 jest kompromisem, nie regułą dla każdego buildu.",
+    },
+    ["combatsword_p4_m2"] = {
+        application = "Ogólny profil miecza Novitiate Mk II.",
+        advantages = "Zachowuje obrażenia, obrażenia rozcięcia, finesse i liczbę celów rozcięcia.",
+        limitations = "Niższa Mobility ogranicza parametry uników.",
+        technique = "Preferowany dump: Mobility 60.",
+    },
+    ["crossbow_p1_m1"] = {
+        application = "Ogólny profil kuszy w grze.",
+        advantages = "Zachowuje Damage, Stability, Reload Speed i Ranged Control.",
+        limitations = "Mobility 60 ogranicza natywne parametry uników. Od 1.14.1 strzały z biodra i przez celownik mają wspólny natywny minimalny odstęp 0,775 s między początkami akcji; nadal obowiązują natywne warunki gotowości.",
+        technique = "Nie zamieniaj automatycznie pozostałych statystyk na Mobility.",
+    },
+    ["flamer_pistol_p1_m1"] = {
+        application = "Ogólny profil pistoletu miotacza ognia.",
+        advantages = "Zachowuje Ammo, Burn, Damage i Flame Size.",
+        limitations = "Mobility 60 oznacza niższy bazowy limit efektywnych uników niż 80.",
+        technique = "Preferencja Mobility 60, bez gwarancji optymalności dla defensywnego buildu.",
+    },
+    ["meltagun_p1_m1"] = {
+        application = "Ogólny profil Meltaguna dla Dauntless lub Veteran.",
+        advantages = "Zachowuje Damage, Stability, Reload Speed i Ranged Control.",
+        limitations = "Mobility 60 zmienia parametry uników, nie jest automatycznie najlepsza dla każdej klasy.",
+        technique = "Osobna reguła klasowa i własne ustawienia użytkownika mają pierwszeństwo.",
+    },
+    ["maul_2h_p1_m1"] = {
+        application = "Ogólny profil dwuręcznej buławy.",
+        advantages = "Defense 60 zachowuje Damage, Penetration, Melee Control i Capacity.",
+        limitations = "Większy koszt bloku i pchnięcia; niższy bazowy limit efektywnych uników.",
+        technique = "Capacity 60 zmienia mechanikę natywnych ładunków; nie jest automatycznie zaakceptowaną alternatywą.",
+    },
+    ["combatsword_shield_p1_m1"] = {
+        application = "Ogólny profil miecza i tarczy Mk I.",
+        advantages = "Defense 60 zachowuje Damage, Penetration, Melee Control i First Target.",
+        limitations = "Większy koszt bloku i pchnięcia; nie ma osobnej statystyki Mobility.",
+        technique = "Defensywny build może preferować Defense 80, ale alternatywa nie jest automatycznie akceptowana.",
+    },
+    ["combatsword_shield_p1_m2"] = {
+        application = "Ogólny profil miecza i tarczy Mk II.",
+        advantages = "Defense 60 zachowuje Damage, Cleave Damage and Targets, Melee Control i First Target.",
+        limitations = "Większy koszt bloku i pchnięcia; nie ma osobnej statystyki Mobility.",
+        technique = "Defensywny build może preferować Defense 80, ale alternatywa nie jest automatycznie akceptowana.",
+    },
 }
-M.profile_count = 132
+M.profile_count = 141
 function M.get(id, archetype)
     if type(id) ~= "string" then return nil end
     local p = profiles[id] or profiles[id:match("([^/]+)%.lua$") or ""]

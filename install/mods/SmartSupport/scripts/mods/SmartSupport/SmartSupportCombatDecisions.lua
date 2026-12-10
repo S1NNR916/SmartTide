@@ -72,9 +72,8 @@ parts[8] = function(shared)
         if wielded_slot == "slot_primary" or wielded_slot == "slot_secondary" then
             mod._med_last_weapon_slot = wielded_slot
         end
-        local wielded_component = _stable_weapon_component(ude, wielded_slot)
-        local reloading = wielded_slot == "slot_secondary" and wielded_component
-            and wielded_component.reload_state ~= nil and wielded_component.reload_state ~= "none" or false
+        local reloading = wielded_slot == "slot_secondary" and mod.smart_api
+            and mod.smart_api:reload_protection19(ctx.unit)==true or false
 
         local heal_capacity = math.max(max_health * 0.25, max_health / max_wounds)
         local missing_health = math.max(0, max_health - health)
@@ -353,6 +352,20 @@ parts[8] = function(shared)
         mod._med_retry_not_before = 0
     end
 
+    function mod._auto_med_defer_reload19(t,native_reload20)
+        local tx=mod._med_tx
+        if not tx then return end
+        if tx.injection_committed then
+            -- Preserve the existing effect/terminal observer. A genuine
+            -- weapon reload retires any later synthetic restore ownership.
+            if native_reload20 then tx.reload_retired20=true end
+            return
+        end
+        -- Uncommitted candidate retirement only; no dose/failure receipt.
+        mod._med_tx=nil
+        mod._med_next_attempt_t=math.max(mod._med_next_attempt_t or 0,t+.10)
+    end
+
     function mod._auto_med_forced_cancel(t, reason)
         local tx = mod._med_tx
         if not tx then return end
@@ -572,6 +585,10 @@ parts[8] = function(shared)
             end
 
             if tx.stage == "return" then
+                if tx.reload_retired20 and s.wielded_slot ~= tx.return_slot then
+                    mod._auto_med_finish(t,tx.consume_confirmed and "used-reload-retired20" or "reload-retired-unconfirmed20")
+                    return
+                end
                 if s.wielded_slot == tx.return_slot then
                     mod._auto_med_finish(t, tx.consume_confirmed and "used-restored" or (tx.abort_reason or "restored"))
                     return
@@ -706,6 +723,13 @@ parts[18] = function(shared)
     function mod._auto_med_apply_input(cache, lookup, index, now, ctx)
         local tx = mod._med_tx
         if not tx then return false end
+        local protected,why=true,"reload-owner-unavailable20"
+        if mod.smart_api then protected,why=mod.smart_api:reload_protection19(ctx.unit,cache,lookup,index) end
+        if protected then
+            mod._auto_med_defer_reload19(now,why=="reload_state" or why=="reload_shotgun")
+            return false
+        end
+        if tx.reload_retired20 then return false end
 
         if tx.stage == "wield" then
             if lookup.wield_4 and _cache_set(cache, lookup, "wield_4", index, true) then

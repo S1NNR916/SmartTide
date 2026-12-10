@@ -548,6 +548,7 @@ local localization = {
 	class_cryptic = {
 		en = "Skitarii",
 	},
+	class_dauntless = { en = "Sister Novitiate", pl = "Siostra Nowicjuszka" },
 	class_unknown = {
 		en = "your class",
 	},
@@ -1029,6 +1030,7 @@ local _jpl_pl = {
 	["class_adamant"] = "Arbites",
 	["class_broker"] = "Hive Scum",
 	["class_cryptic"] = "Skitarii",
+	["class_dauntless"] = "Siostra Nowicjuszka",
 	["class_ogryn"] = "Ogryn",
 	["class_psyker"] = "Psyker",
 	["class_unknown"] = "twoja klasa",

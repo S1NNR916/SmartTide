@@ -1,13 +1,15 @@
 -- NEXT28: existing bounded Pokuty planner, in-place saved builds and explicit
--- opt-in native activation/adaptation. AUTO_PREPARE preserves the legacy default.
+-- Managed maintenance is separate from opt-in native activation.
 -- smart_auto_penance remains the independent read-only combat opportunity overlay.
 local mod = get_mod("PenanceAdvisor")
 
 local ProfileUtils = require("scripts/utilities/profile_utils")
 local TalentLayoutParser = require("scripts/ui/views/talent_builder_view/utilities/talent_layout_parser")
 local Items = require("scripts/utilities/items")
+local MasterItems = require("scripts/backend/master_items")
 local Dynamic = mod.smart_penance_dynamic_build28 or mod:io_dofile(
     "PenanceAdvisor/scripts/mods/PenanceAdvisor/modules/smart_penance_dynamic_build28")
+local Talent = mod.smart_build_optimizer
 local EquipmentRules60 = mod.penance_equipment_rules60
 assert(EquipmentRules60 and type(EquipmentRules60.item_allowed) == "function", "Pokuty equipment rules missing")
 
@@ -15,7 +17,7 @@ mod.smart_penance_preset_builder = mod.smart_penance_preset_builder or {}
 local API = mod.smart_penance_preset_builder
 
 -- Player-visible name only: ownership is established by penance_advisor_managed.
-local MANAGED_VERSION = 13 -- HOTFIX95: stable gear after initial build; class penances only
+local MANAGED_VERSION = 14 -- OFFLINE67: qualified Mastery-aware maintenance
 local function managed_display_name()
     local language
     local l10n = Managers and Managers.localization
@@ -34,8 +36,8 @@ local PREPARE_INTERVAL = 2.0
 local ATTEMPT_VERIFY_DELAY = 12.0
 local MAX_PROFILE_PRESETS = 8
 local MAX_WEAPON_CHOICES_PER_SLOT = 4
--- HOTFIX31: cap whole-gear candidate pairs; every pair runs a full talent solver.
-local MAX_PAIR_EVALUATIONS = 18
+-- OFFLINE68: bounded shortlist; retain up to three live pair frontiers.
+local MAX_ACTIVE_PAIR_SEARCHES68 = 3
 local LUA_SOFT_HEAP_KB = 710 * 1024
 local LUA_CRITICAL_HEAP_KB = 820 * 1024
 local LOW_MEMORY_PAUSE_SECONDS = 150
@@ -217,6 +219,41 @@ local function better_inventory_weapon_automation_busy()
 	return ok and busy == true
 end
 
+local function read_conflict66()
+    local bi=type(get_mod)=="function" and get_mod("BetterInventory") or nil
+    if bi and type(bi.penance_read_conflict66)=="function" then
+        local ok,value=pcall(bi.penance_read_conflict66)
+        return not ok or value==true
+    end
+    return better_inventory_weapon_automation_busy()
+end
+
+local function write_conflict67(lease)
+    local bi=type(get_mod)=="function" and get_mod("BetterInventory") or nil
+    if bi and type(bi.penance_write_conflict66)=="function" then
+        local ok,value=pcall(bi.penance_write_conflict66,lease)
+        return not ok or value==true
+    end
+    return better_inventory_weapon_automation_busy()
+end
+local function inventory_revision67()
+    local bi=type(get_mod)=="function" and get_mod("BetterInventory") or nil
+    if bi and type(bi.penance_inventory_generation67)=="function" then
+        local ok,value=pcall(bi.penance_inventory_generation67)
+        if ok then return value end
+    end
+end
+local function native_account67()
+    local m=Managers;local backend=m and m.backend;local save=m and m.save
+    if not backend or not save then return nil end
+    local ok,account,saved=pcall(function()
+        if backend:authenticated() then return backend:account_id(),save:save_data_account_id() end
+    end)
+    if not ok or not account or not saved or tostring(account)=="" or tostring(saved)==""
+        or tostring(account)=="default" or tostring(saved)=="default" then return nil end
+    return tostring(account)..":"..tostring(saved)..":"..tostring(rawget(_G,"BACKEND_ENV")),backend
+end
+
 local function presets()
 	if type(ProfileUtils.get_profile_presets) ~= "function" then
 		return nil
@@ -227,26 +264,6 @@ end
 
 local function managed_setting_key(cid)
 	return cid and ("_smart_auto_penance_managed_" .. tostring(cid)) or nil
-end
-
-local function remembered_managed_id(cid)
-	if not cid then
-		return nil
-	end
-	local in_session = state.managed_id_by_character[cid]
-	if in_session ~= nil then
-		return in_session
-	end
-	local key = managed_setting_key(cid)
-	local success, stored = false, nil
-	if key then
-		success, stored = pcall(mod.get, mod, key)
-	end
-	if success and stored ~= nil and stored ~= "" then
-		state.managed_id_by_character[cid] = stored
-		return stored
-	end
-	return nil
 end
 
 local function remember_managed_id(cid, id)
@@ -297,7 +314,7 @@ local function ordinary_preset_by_id(profile, id)
     if id == nil then return nil end
     for _, preset in ipairs(presets() or {}) do
         if tostring(preset.id or "") == tostring(id) and
-            preset.penance_advisor_managed ~= true then
+            preset.penance_advisor_managed ~= true and not preset.penance_advisor_snapshot_incomplete45 then
             return preset
         end
     end
@@ -321,7 +338,7 @@ local function last_regular_preset(profile, for_equipment)
     end
     -- Slot 1 is the first *ordinary* entry. Never select a managed Pokuty.
     for _, preset in ipairs(presets() or {}) do
-        if preset.penance_advisor_managed ~= true then return preset end
+        if preset.penance_advisor_managed ~= true and not preset.penance_advisor_snapshot_incomplete45 then return preset end
     end
     return nil
 end
@@ -358,19 +375,30 @@ local function clone_current_loadout(profile, target_id)
     end
 end
 
-local function clone_current_talents(profile, target_id)
-	local selected = shallow_copy(profile and profile.selected_nodes)
-	local version
-	local ok_version, value = pcall(TalentLayoutParser.talents_version, profile)
-	if ok_version then
-		version = value
-	end
-	pcall(ProfileUtils.save_talent_nodes_for_profile_preset, target_id, selected, version)
+local function current_talent_snapshot45(profile)
+    if Dynamic.layout_blocker66(profile) then return nil end
+    local called, selected = pcall(Dynamic.validated_nodes45, profile, profile.selected_nodes)
+    if not called or not selected then return nil end
+    local ok, version = pcall(TalentLayoutParser.talents_version, profile)
+    if not ok or type(version) ~= "string" then return nil end
+    return selected, version
+end
+local function clone_current_talents(profile, target_id, selected, version)
+    local live = player_profile(local_player())
+    if not live or character_id(live) ~= character_id(profile)
+        or not Talent.selection_equal45(live, live.selected_nodes, selected) then return false end
+    local version_ok, live_version = pcall(TalentLayoutParser.talents_version, live)
+    if not version_ok or live_version ~= version then return false end
+    local called, result = pcall(ProfileUtils.save_talent_nodes_for_profile_preset, target_id, selected, version)
+    local read = ProfileUtils.get_profile_preset(target_id)
+    return called and result ~= false and read and read.talents_version == version
+        and Talent.selection_equal45(live, read.talents, selected)
 end
 
 local function ensure_managed_preset(profile)
 	local id, preset = find_managed_preset(profile)
 	if id then
+        if preset.penance_advisor_snapshot_incomplete45 then return nil, nil, false end
 		return id, preset, false
 	end
 	if type(ProfileUtils.add_profile_preset) ~= "function" then
@@ -381,6 +409,8 @@ local function ensure_managed_preset(profile)
 		mod:warning("Smart Auto Penance: cannot create Pokuty preset because all %d profile preset slots are occupied; no existing preset will be overwritten", MAX_PROFILE_PRESETS)
 		return nil, nil, false
 	end
+    local selected, version = current_talent_snapshot45(profile)
+    if not selected then return nil, nil, false end
 	local ok, new_id, new_preset = pcall(ProfileUtils.add_profile_preset)
 	if not ok or not new_id or type(new_preset) ~= "table" then
 		return nil, nil, false
@@ -392,10 +422,13 @@ local function ensure_managed_preset(profile)
 	local cid = character_id(profile)
 	remember_managed_id(cid, new_id)
 	clone_current_loadout(profile, new_id)
-	clone_current_talents(profile, new_id)
-    -- HOTFIX95: initial creation may select a weapon once. Thereafter retain
-    -- both weapon slots until the user explicitly enables weapon changes.
-    -- Migrated old presets without this field are treated as ALREADY locked.
+    if not clone_current_talents(profile, new_id, selected, version) then
+        -- Retain the newly owned slot; never delete an existing player preset.
+        new_preset.penance_advisor_snapshot_incomplete45 = true
+        queue_save()
+        return nil, nil, false
+    end
+    -- Explicit automatic ownership baseline; not a user equipment pin.
     new_preset.penance_advisor_weapon_plan_initialized = false
     new_preset.penance_advisor_auto_weapons = {}
     new_preset.penance_advisor_auto_curios = {}
@@ -475,6 +508,8 @@ local function ensure_ordinary_baseline66(profile)
         if tostring(active) ~= tostring(managed_id or "") then return nil end
     end
     if type(ProfileUtils.add_profile_preset) ~= "function" then return nil end
+    local selected, version = current_talent_snapshot45(profile)
+    if not selected then return nil end
     local ok, id, preset = pcall(ProfileUtils.add_profile_preset)
     if not ok or not id or type(preset) ~= "table" then return nil end
     for slot, raw in pairs(loadout) do
@@ -483,9 +518,13 @@ local function ensure_ordinary_baseline66(profile)
             pcall(ProfileUtils.save_item_id_for_profile_preset, id, slot, gear)
         end
     end
-    local version_ok, version = pcall(TalentLayoutParser.talents_version, profile)
-    pcall(ProfileUtils.save_talent_nodes_for_profile_preset, id, shallow_copy(talents),
-        version_ok and version or nil)
+    if not clone_current_talents(profile, id, selected, version) then
+        -- An incomplete new ordinary snapshot must never be auto-selected.
+        preset.penance_advisor_snapshot_incomplete45 = true
+        queue_save()
+        mod:warning("SMART POKUTY45 ordinary snapshot readback unavailable")
+        return nil
+    end
     -- Selecting a NEW snapshot of the same live loadout is safe; never
     -- auto-deselect an actively selected Pokuty or any ordinary preset.
     if active == nil and type(ProfileUtils.save_active_profile_preset_id) == "function" then
@@ -599,7 +638,7 @@ local planner = mod.smart_build_optimizer
 local desired_weapon_scores, quality_score
 local DEBOUNCE_AFTER_UI = UI_STABILIZATION_SECONDS
 local MIN_GEAR_FETCH_GAP = 25.0
-local HUB_ACHIEVEMENT_SCAN = 24.0
+local HUB_ACHIEVEMENT_SCAN = 4.0
 local INVENTORY_RECHECK_SECONDS = 180.0
 local CLEANUP_CHECK_INTERVAL = 24.0
 transient = {
@@ -632,7 +671,7 @@ transient_active_apply_busy = function() return transient.active_apply_inflight 
 
 Dynamic.configure({
     enabled = enabled, hub = is_social_hub, ui_open = inventory_open,
-    external_busy = better_inventory_weapon_automation_busy, now = now,
+    external_busy = write_conflict67, now = now,
     player = local_player, profile = function() return player_profile(local_player()) end,
     inventory = function()
         local profile = player_profile(local_player())
@@ -686,9 +725,9 @@ local function relevant_progress_fingerprint(runtime, profile)
         local relevant = app.archetype_for_definition and app.archetype_for_definition(definition) == class
         local wp = app.weapon_pattern_for_definition and app.weapon_pattern_for_definition(definition)
         local headshot = class == "psyker" and (id == "consecutive_headshots" or id == "fast_headshot_3")
-        if relevant or wp or headshot then
+        if relevant or headshot then
             local percent = math.floor(math.max(0, math.min(1,
-                tonumber(runtime.progress_fraction_by_id and runtime.progress_fraction_by_id[id]) or 0)) * 100)
+                tonumber(runtime.progress_fraction_by_id and runtime.progress_fraction_by_id[id]) or 0)) * 10)
             entries[#entries + 1] = tostring(id) .. ":" ..
                 (runtime.completed_by_id[id] == true and "done" or runtime.completed_by_id[id] == false and "open" or "unknown") .. ":" ..
                 (runtime.is_blocked_by_id[id] == true and "blocked" or "available") .. ":" ..
@@ -703,19 +742,61 @@ local function relevant_progress_fingerprint(runtime, profile)
     return result
 end
 
+local function mastery_for_item67(item)
+    local pattern=item and item.parent_pattern
+    local row=type(pattern)=="string" and transient.mastery67 and transient.mastery67[pattern]
+    return row and row.status or "MASTERY_UNKNOWN",row and row.track or nil
+end
+local function refresh_mastery67()
+    local bi=type(get_mod)=="function" and get_mod("BetterInventory") or nil
+    local snapshot,reason
+    if bi and type(bi.penance_mastery_snapshot67)=="function" then
+        local ok,value,why=pcall(bi.penance_mastery_snapshot67,now())
+        if ok then snapshot,reason=value,why end
+    end
+    if snapshot==nil and reason=="MASTERY_READ_PENDING" and transient.mastery67~=nil then
+        transient.mastery_pending_since68=transient.mastery_pending_since68 or now()
+        if now()-transient.mastery_pending_since68<30 then return nil,"MASTERY_READ_PENDING" end
+    end
+    transient.mastery_pending_since68=nil
+    transient.mastery67=type(snapshot)=="table" and snapshot or nil
+    local seen,words={},{}
+    for _,item in pairs(transient.inventory or {}) do
+        if (item.item_type=="WEAPON_MELEE" or item.item_type=="WEAPON_RANGED") and type(item.parent_pattern)=="string" and not seen[item.parent_pattern] then
+            seen[item.parent_pattern]=true
+            local status,track=mastery_for_item67(item)
+            words[#words+1]=item.parent_pattern..":"..status..":"..tostring(track or "?")
+        end
+    end
+    table.sort(words)
+    local stamp=table.concat(words,"|")
+    if stamp~=transient.mastery_stamp67 then
+        transient.mastery_stamp67=stamp
+        transient.last_error=reason or "MASTERY_UNKNOWN"
+        local unfinished,complete,unknown=0,0,0
+        for _,word in ipairs(words) do
+            if word:find(":MASTERY_INCOMPLETE:",1,true) then unfinished=unfinished+1
+            elseif word:find(":MASTERY_COMPLETE:",1,true) then complete=complete+1 else unknown=unknown+1 end
+        end
+        mod:info("SMART POKUTY67 mastery incomplete_families=%d complete_families=%d unknown_families=%d",unfinished,complete,unknown)
+    end
+    return stamp
+end
+
 local function optimizer_key(profile, preset, runtime)
     local version_ok, version = pcall(TalentLayoutParser.talents_version, profile)
     local source = last_regular_preset(profile, true)
     return table.concat({
         tostring(character_id(profile)), tostring(archetype_name(profile)),
-        tostring(math.floor(tonumber(profile.talent_points) or 0)),
-        tostring(math.floor(tonumber(profile.expertise_points) or 0)),
+        tostring(profile.current_level), tostring(profile.talent_points), tostring(profile.expertise_points),
+        tostring(Dynamic.layout_blocker66(profile)),
         version_ok and tostring(version) or "unknown-version",
         loadout_fingerprint(preset, profile), relevant_progress_fingerprint(runtime, profile),
-        (preset and active_preset_id() ~= nil and
-            tostring(active_preset_id()) == tostring(preset.id)) and
-            stable_pairs(profile.selected_nodes) or "not-active",
-        transient.inventory_signature or "no-gear",
+        Talent.selection_signature45(profile, profile.selected_nodes),
+        Talent.selection_signature45(profile, preset and preset.talents),
+        tostring(preset and preset.talents_version), tostring(preset and preset.id),
+        tostring(active_preset_id()),
+        transient.inventory_signature or "no-gear", transient.mastery_stamp67 or "MASTERY_UNKNOWN",
         tostring(source and source.id or "no-source"),
         loadout_fingerprint(source, nil), tostring(MANAGED_VERSION),
         tostring(preset and preset.penance_advisor_weapon_plan_initialized),
@@ -775,10 +856,25 @@ end
 local WEAPON_SLOTS = {"slot_primary", "slot_secondary"}
 local CURIO_SLOTS = {"slot_attachment_1", "slot_attachment_2", "slot_attachment_3"}
 
+local function current_weapon_id67(preset,slot)
+    local raw=(preset.loadout or {})[slot]
+    return raw and tostring(gear_id_of(raw) or raw) or nil
+end
+local function weapon_entry67(id,item,slot,preset,profile,desired,accuracy)
+    local status,track=mastery_for_item67(item)
+    local current_id=current_weapon_id67(preset,slot)
+    local current_status=mastery_for_item67(item_for_id(current_id))
+    local quality=quality_score(item,profile)
+    local current=current_id==tostring(id)
+    return {gear_id=tostring(id),item=item,quality=quality,
+        score=planner.weapon_score(item,profile,desired,quality,accuracy),
+        mastery_status67=status,mastery_track67=track,current67=current,
+        gain67=not current and status=="MASTERY_INCOMPLETE" and (current_status=="MASTERY_COMPLETE" or not current_id) and 1 or 0,
+        retained67=current and 1 or 0,
+        retained_incomplete67=current and status=="MASTERY_INCOMPLETE" and 1 or 0}
+end
 local function select_weapons(profile, preset, runtime)
-    -- A missing flag means this preset existed BEFORE HOTFIX95 and must
-    -- remain locked. The only initial-optimization exception is explicit false
-    -- on a newly generated owned Pokuty preset.
+    -- A subsequent explicit opt-out preserves existing weapon slots.
     if preset.penance_advisor_weapon_plan_initialized ~= false
         and mod:get("penance_allow_weapon_changes") ~= true then
         local equipped = type(preset.loadout) == "table" and preset.loadout or {}
@@ -788,8 +884,9 @@ local function select_weapons(profile, preset, runtime)
             if raw ~= nil then
                 local id = tostring(raw)
                 local item = item_for_id(id)
-                locked[slot] = {{gear_id = id, item = item, score = 0,
-                    quality = item and quality_score(item, profile) or 0, locked = true}}
+                if not item or not EquipmentRules60.item_allowed(profile,item,slot) then return nil,nil,"locked_weapon_unverified" end
+                local entry=weapon_entry67(id,item,slot,preset,profile,{},false)
+                entry.locked=true;locked[slot]={entry}
             end
         end
         return locked, detect_manual_slots(preset, "weapon", WEAPON_SLOTS)
@@ -808,11 +905,7 @@ local function select_weapons(profile, preset, runtime)
         local slot = slot_from_item(item)
         if (slot == "slot_primary" or slot == "slot_secondary") and
             EquipmentRules60.item_allowed(profile, item, slot) then
-            local quality = quality_score(item, profile)
-            lists[slot][#lists[slot] + 1] = {
-                gear_id = tostring(id), item = item, quality = quality,
-                score = planner.weapon_score(item, profile, desired, quality, accuracy),
-            }
+            lists[slot][#lists[slot]+1]=weapon_entry67(id,item,slot,preset,profile,desired,accuracy)
         end
     end
     for _, slot in ipairs(WEAPON_SLOTS) do
@@ -823,10 +916,12 @@ local function select_weapons(profile, preset, runtime)
         end)
         local lock_id = manual[slot]
         local explicit_item = lock_id and item_for_id(lock_id)
-        if explicit_item and slot_from_item(explicit_item) == slot and
-            EquipmentRules60.item_allowed(profile, explicit_item, slot) then
-            lists[slot] = {{gear_id = tostring(lock_id), item = explicit_item, manual = true,
-                quality = quality_score(explicit_item, profile), score = 0}}
+        if lock_id then
+            if not explicit_item or slot_from_item(explicit_item)~=slot or not EquipmentRules60.item_allowed(profile,explicit_item,slot) then
+                return nil,nil,"manual_weapon_pin_unverified:"..slot
+            end
+            local entry=weapon_entry67(lock_id,explicit_item,slot,preset,profile,desired,accuracy)
+            entry.manual=true;lists[slot]={entry}
         else
             local shortlisted, seen = {}, {}
             local function add(entry)
@@ -836,16 +931,15 @@ local function select_weapons(profile, preset, runtime)
             end
             -- Always evaluate the equipped and last played weapon; neither
             -- outranks a larger *number of achievable penances*.
-            for _, raw in ipairs({tostring(equipped[slot] or ""),
-                tostring(source_gear[slot] or "")}) do
+            for _, raw in ipairs({current_weapon_id67(preset,slot) or "",
+                tostring(gear_id_of(source_gear[slot]) or source_gear[slot] or "")}) do
                 local id = raw ~= "" and raw or nil
                 local item = id and item_for_id(id)
                 if item and slot_from_item(item) == slot and
                     EquipmentRules60.item_allowed(profile, item, slot) then
-                    local quality = quality_score(item, profile)
-                    local score = planner.weapon_score(item, profile, desired, quality, accuracy)
-                    add({gear_id = tostring(id), item = item, score = score, quality = quality,
-                        source_preferred = tostring(source_gear[slot] or "") == tostring(id)})
+                    local entry=weapon_entry67(id,item,slot,preset,profile,desired,accuracy)
+                    entry.source_preferred=tostring(gear_id_of(source_gear[slot]) or source_gear[slot] or "")==tostring(id)
+                    add(entry)
                 end
             end
             -- HOTFIX41: previous code used parent_pattern without the _m suffix
@@ -878,6 +972,17 @@ local function select_weapons(profile, preset, runtime)
                     added = added + 1
                 end
             end
+            -- Reserve bounded shortlist space for *different* verified native
+            -- unfinished tracks even when quality sorting favored completed ones.
+            local mastery_seen={}
+            for _,entry in ipairs(shortlisted) do
+                if entry.mastery_status67=="MASTERY_INCOMPLETE" and entry.mastery_track67 then mastery_seen[entry.mastery_track67]=true end
+            end
+            for _,entry in ipairs(list) do
+                if entry.mastery_status67=="MASTERY_INCOMPLETE" and entry.mastery_track67 and not mastery_seen[entry.mastery_track67] then
+                    mastery_seen[entry.mastery_track67]=true;add(entry)
+                end
+            end
             -- Always evaluate a REAL owned Voidstrike for Psyker fast headshots.
             if slot == "slot_secondary" and archetype_name(profile) == "psyker" and runtime
                 and runtime.completed_by_id and runtime.completed_by_id.fast_headshot_3 == false
@@ -902,7 +1007,7 @@ local function select_weapons(profile, preset, runtime)
                 local id = tostring(equipped[slot])
                 local item = item_for_id(id)
                 if EquipmentRules60.item_allowed(profile, item, slot) then
-                    add({gear_id = id, item = item, score = 0})
+                    add(weapon_entry67(id,item,slot,preset,profile,desired,accuracy))
                 end
             end
             lists[slot] = shortlisted
@@ -995,7 +1100,7 @@ local function repair_illegal_managed_slots60(profile)
     if not id or type(preset) ~= "table" or type(preset.loadout) ~= "table" then return 0 end
     if not EquipmentRules60.current_level(profile) then return 0 end
     local changes
-    if transient.inventory_ready and type(transient.inventory) == "table" then
+    if transient.inventory_ready and transient.inventory_complete67 and type(transient.inventory) == "table" then
         local ordinary = last_regular_preset(profile, true)
         changes = EquipmentRules60.plan_managed_repair(profile, preset.loadout,
             transient.inventory, profile.loadout_item_ids,
@@ -1046,7 +1151,7 @@ local function repair_illegal_managed_slots60(profile)
 end
 
 local function saved_nodes_from_preset(preset)
-    return type(preset) == "table" and type(preset.talents) == "table" and preset.talents or {}
+    return type(preset) == "table" and type(preset.talents) == "table" and preset.talents or nil
 end
 
 local function selection_equal(left, right)
@@ -1056,7 +1161,7 @@ local function selection_equal(left, right)
 end
 
 local function start_async_inventory(profile)
-    if transient.inventory_fetching or inventory_open() or better_inventory_weapon_automation_busy() then
+    if transient.inventory_fetching or inventory_open() or read_conflict66() then
         return false
     end
     local t = now()
@@ -1065,29 +1170,46 @@ local function start_async_inventory(profile)
     end
     local service = Managers and Managers.data_service and Managers.data_service.gear
     local cid = character_id(profile)
-    if not cid or not service or type(service.fetch_inventory) ~= "function" then return false end
+    local account,backend=native_account67()
+    if not cid or not account or not service or type(service.fetch_gear)~="function" then return false end
+    local revision=inventory_revision67()
     transient.inventory_last_attempt = t
     transient.inventory_generation = transient.inventory_generation + 1
     local generation = transient.inventory_generation
-    local ok, promise = pcall(service.fetch_inventory, service, cid)
+    local ok, promise = pcall(service.fetch_gear, service)
     if not ok or not promise or type(promise.next) ~= "function" then
         transient.inventory_next_retry = t + 60
         return false
     end
     transient.inventory_fetching = true
     promise:next(function(items)
+        if generation ~= transient.inventory_generation then return end
         transient.inventory_fetching = false
-        if generation ~= transient.inventory_generation or transient.character_id ~= cid then return end
+        local live_account,live_backend=native_account67()
+        if transient.character_id~=cid or live_account~=account or live_backend~=backend
+            or inventory_revision67()~=revision or service~=(Managers and Managers.data_service and Managers.data_service.gear) then
+            transient.inventory_next_retry=now()+5;return
+        end
         if type(items) ~= "table" then
             transient.inventory_next_retry = now() + 60
             return
         end
-        local result = {}
-        local collection = type(items.items) == "table" and items.items or items
-        for key, item in pairs(collection) do
-            if type(item) == "table" and slot_from_item(item) then
-                local id = gear_id_of(item) or key
-                if id then result[tostring(id)] = item end
+        local result,complete={},true
+        for key,raw in pairs(items) do
+            if type(raw)=="table" and (raw.characterId==nil or tostring(raw.characterId)==tostring(cid)) then
+                local id=raw.uuid or key
+                if type(id)~="string" or id=="" or raw.uuid~=nil and tostring(key)~=raw.uuid then complete=false
+                else
+                    local ok_item,item=pcall(MasterItems.get_item_instance,raw,id)
+                    if not ok_item or type(item)~="table" then complete=false
+                    elseif slot_from_item(item) then
+                        -- Native account-owned Curios may have no characterId.
+                        -- Weapons need exact physical owner evidence for rotation.
+                        if item.item_type=="GADGET" or tostring(raw.characterId)==tostring(cid) then
+                            if result[id] then complete=false else result[id]=item end
+                        else complete=false end
+                    end
+                end
             end
         end
         if next(result) == nil then
@@ -1097,8 +1219,8 @@ local function start_async_inventory(profile)
         local inventory_words = {}
         for id, item in pairs(result) do
             inventory_words[#inventory_words + 1] = tostring(id) .. ":" ..
-                tostring(item.parent_pattern or item.weapon_template or "") .. ":" ..
-                tostring(item.rarity or "") .. ":" ..
+                tostring(item.parent_pattern or "") .. ":" .. tostring(item.weapon_template or "") .. ":" ..
+                tostring(item.rarity or "") .. ":" .. tostring(item.item_level or "") .. ":" ..
                 (item.item_type == "GADGET" and
                     (curio_policy and curio_policy.inventory_fingerprint(item) or "") or "")
         end
@@ -1109,14 +1231,19 @@ local function start_async_inventory(profile)
                 value_hash = (value_hash * 31 + word:byte(i)) % 2147483647
             end
         end
-        transient.inventory_signature = tostring(value_hash) .. ":" .. tostring(#inventory_words)
+        local signature=tostring(value_hash)..":"..tostring(#inventory_words)
+        local changed=signature~=transient.inventory_signature or transient.inventory_account67~=account
+        transient.inventory_signature=signature
+        transient.inventory_account67=account;transient.inventory_backend67=backend
+        transient.inventory_revision67=revision;transient.inventory_complete67=complete
         transient.inventory = result
         inventory_snapshot = result
         transient.inventory_ready = true
         transient.inventory_snapshot_at = now()
-        transient.last_observed = nil
-        transient.last_applied = nil
-        transient.pending_since = now()
+        if changed then
+            transient.last_observed=nil;transient.last_applied=nil;transient.pending_since=now()
+            transient.prepare_coroutine=nil;transient.proposal=nil
+        end
         mod:debug("Smart Pokuty: inventory snapshot ready, %d weapon entries", (function()
             local n = 0; for _ in pairs(result) do n = n + 1 end; return n
         end)())
@@ -1133,7 +1260,7 @@ end
 local function existing_plan_score(profile, preset, runtime, layout, specialization)
     local owned_items = {}
     for _, slot in ipairs(WEAPON_SLOTS) do
-        local id = (preset.loadout or {})[slot]
+        local id = current_weapon_id67(preset,slot)
         local item = id and item_for_id(id)
         if item then owned_items[slot] = item end
     end
@@ -1177,50 +1304,87 @@ end
 API.should_accept_candidate = should_accept_candidate
 API.managed_display_name = managed_display_name
 
-local function points_in_saved_talents(nodes)
-    local used = 0
-    for _, v in pairs(type(nodes) == "table" and nodes or {}) do
-        if v == true then used = used + 1
-        elseif type(v) == "number" and v > 0 then used = used + math.floor(v) end
-    end
-    return used
+local function full_allocation66(profile,nodes)
+    local layout,spec=Talent.selection_layouts45(profile)
+    if not layout then return false end
+    local proof=Talent.verify_saved_selection(profile,nodes,layout,spec)
+    if not proof then return false end
+    return proof.point_budget==proof.point_spent and proof.expertise_budget==proof.expertise_spent
+        and (spec~=nil or tonumber(profile.expertise_points)==0),proof
 end
-
-local function improvement_is_meaningful(profile, preset, runtime, proposal)
-    if not proposal or not proposal.rating then return true end
-    local saved = saved_nodes_from_preset(preset)
-    local selected = proposal.selected or {}
-    -- HOTFIX65: level-up can introduce a genuinely NEW talent point even if
-    -- the change does not clear the DPS/survival hysteresis. Only upgrade a
-    -- strictly higher verified allocation; never erase a well-built preset.
-    local before = points_in_saved_talents(saved)
-    local after = points_in_saved_talents(selected)
-    local spent = tonumber(proposal.diagnostics and proposal.diagnostics.point_spent)
-    local budget = tonumber(proposal.diagnostics and proposal.diagnostics.point_budget)
-    if not selection_equal(saved, selected) and after > before
-        and spent and spent > before and (not budget or spent <= budget) then
-        return true
+local function settled_allocation66(profile,preset)
+    local ok,version=pcall(TalentLayoutParser.talents_version,profile)
+    if not ok or not TalentLayoutParser.is_same_version(preset.talents_version,version) then return false end
+    if not full_allocation66(profile,preset.talents) then return false end
+    if tostring(active_preset_id())==tostring(preset.id) then
+        return full_allocation66(profile,profile.selected_nodes) and Talent.selection_equal45(profile,preset.talents,profile.selected_nodes)
     end
-    local existing = existing_plan_score(profile, preset, runtime,
-        main_layout(profile), specialization_layout(profile))
-    return should_accept_candidate(existing, proposal.rating,
-        next(proposal.curio_changes or {}) ~= nil,
-        preset.penance_advisor_version, preset.penance_advisor_last_signature ~= nil)
+    return true
+end
+local function contains_objectives67(a,b)
+    local set={};for _,id in ipairs(a or {}) do set[id]=true end
+    for _,id in ipairs(b or {}) do if not set[id] then return false end end
+    return true
+end
+local function equal_objectives67(a,b) return contains_objectives67(a,b) and contains_objectives67(b,a) end
+local function better_pair67(a,b)
+    if not b then return true end
+    -- Preserve the concrete objective set ahead of progression preference.
+    local pa,pb=a.practical or 100*(a.count or 0),b.practical or 100*(b.count or 0)
+    if pa~=pb then return pa>pb end
+    if a.count~=b.count then return a.count>b.count end
+    if not equal_objectives67(a.class_objectives67,b.class_objectives67) then
+        if contains_objectives67(a.class_objectives67,b.class_objectives67) then return true end
+        if contains_objectives67(b.class_objectives67,a.class_objectives67) then return false end
+        -- Equal counts of different objectives are not a Mastery tie.
+        if a.existing_objectives67~=b.existing_objectives67 then return a.existing_objectives67>b.existing_objectives67 end
+        return planner.better_score(a,b)
+    end
+    if a.retained_incomplete67~=b.retained_incomplete67 then return a.retained_incomplete67>b.retained_incomplete67 end
+    if a.gain67~=b.gain67 then return a.gain67>b.gain67 end
+    -- No forced rotation between completed, unknown or equivalent unfinished tracks.
+    if a.retained67~=b.retained67 then return a.retained67>b.retained67 end
+    return planner.better_score(a,b)
+end
+local function improvement_is_meaningful(profile,preset,runtime,proposal)
+    -- Newly spendable main OR specialization points defeat score hysteresis.
+    if not settled_allocation66(profile,preset) then return true end
+    local existing=existing_plan_score(profile,preset,runtime,main_layout(profile),specialization_layout(profile))
+    if proposal.rating.gain67>0 and contains_objectives67(proposal.rating.class_objectives67,existing.class_objectives67)
+        and (proposal.rating.practical or 0)>=(existing.practical or 0) then return true end
+    return should_accept_candidate(existing,proposal.rating,next(proposal.curio_changes or {})~=nil,
+        preset.penance_advisor_version,preset.penance_advisor_last_signature~=nil)
 end
 
 local function build_proposal(profile, managed_id, preset, runtime, key)
     local layout = main_layout(profile)
     if not layout then return nil, "layout_missing" end
     local spec = specialization_layout(profile)
-    local lists, manual = select_weapons(profile, preset, runtime)
+    local blocked=Dynamic.layout_blocker66(profile)
+    if blocked then return nil,blocked end
+    local version_ok,current_version=pcall(TalentLayoutParser.talents_version,profile)
+    if not version_ok then return nil,"native_layout_unavailable" end
+    local prior,prior_reason=Dynamic.saved_witness66(profile,preset,current_version)
+    if not prior then return nil,prior_reason end
+    -- A saved obsolete layout is a rollback witness only, not a current plan.
+
+    local lists, manual, weapon_reason=select_weapons(profile,preset,runtime)
+    if not lists then return nil,weapon_reason end
+    local current_items,current_valid={},true
+    for _,slot in ipairs(WEAPON_SLOTS) do
+        local item=item_for_id(current_weapon_id67(preset,slot))
+        if item and EquipmentRules60.item_allowed(profile,item,slot) then current_items[slot]=item else current_valid=false end
+    end
+    local existing=existing_plan_score(profile,preset,runtime,layout,spec)
     local curio_changes, manual_curios = select_curios(profile, preset)
     local melee = lists.slot_primary or {}
     local ranged = lists.slot_secondary or {}
     if #melee == 0 then melee = {false} end
     if #ranged == 0 then ranged = {false} end
     local winning, winning_score, tried = nil, nil, 0
-    -- HOTFIX31: rank candidate pairs by penance-aware weapon score.
-    -- Evaluate at most 18 full talent trees; bounded Lua heap/coroutine. 
+    local local_exhausted68=false
+    -- Rank exact native-legal shortlist pairs once. Their individual frontiers
+    -- are cooperatively scheduled by this existing managed planner coroutine.
     -- Candidate scores already prioritize achievable penances, not only Power.
     local candidate_pairs = {}
     for _, first in ipairs(melee) do
@@ -1228,6 +1392,8 @@ local function build_proposal(profile, managed_id, preset, runtime, key)
             candidate_pairs[#candidate_pairs + 1] = {
                 first = first, second = second,
                 score = (first and first.score or 0) + (second and second.score or 0),
+                gain67=(first and first.gain67 or 0)+(second and second.gain67 or 0),
+                retained67=(first and first.retained67 or 0)+(second and second.retained67 or 0),
                 key = tostring(first and first.gear_id or "") .. ":" .. tostring(second and second.gear_id or ""),
             }
         end
@@ -1236,15 +1402,67 @@ local function build_proposal(profile, managed_id, preset, runtime, key)
         if a.score ~= b.score then return a.score > b.score end
         return a.key < b.key
     end)
-    for pair_index = 1, math.min(#candidate_pairs, MAX_PAIR_EVALUATIONS) do
-            local first, second = candidate_pairs[pair_index].first, candidate_pairs[pair_index].second
-            local choices, items = {}, {}
-            if first then choices.slot_primary = first; if first.item then items.slot_primary = first.item end end
-            if second then choices.slot_secondary = second; if second.item then items.slot_secondary = second.item end end
-            local selected, result = planner.plan(profile, runtime, items, layout, spec,
-                mod.applicability, TalentLayoutParser,
-                {yield_per_point = true, available_items = transient.inventory})
-            tried = tried + 1
+    -- Keep baseline, independently compatible slot alternatives and pairs
+    -- progressing both slots in the bounded joint evaluation. No quality-only
+    -- shortlist can exclude all known incomplete families.
+    local ranked,used={},{}
+    local function add_pair(pair)
+        if pair and not used[pair.key] then used[pair.key]=true;ranked[#ranked+1]=pair end
+    end
+    for _,pair in ipairs(candidate_pairs) do if pair.retained67==2 then add_pair(pair);break end end
+    local by_mastery={};for i,pair in ipairs(candidate_pairs) do by_mastery[i]=pair end
+    table.sort(by_mastery,function(a,b)
+        if a.gain67~=b.gain67 then return a.gain67>b.gain67 end
+        if a.score~=b.score then return a.score>b.score end
+        if a.retained67~=b.retained67 then return a.retained67>b.retained67 end
+        return a.key<b.key
+    end)
+    for _,pair in ipairs(by_mastery) do if pair.gain67==2 then add_pair(pair);break end end
+    for _,slot in ipairs(WEAPON_SLOTS) do
+        local count=0
+        for _,pair in ipairs(by_mastery) do
+            local candidate=pair.second;if slot=="slot_primary" then candidate=pair.first end
+            if candidate and candidate.gain67==1 and pair.retained67==1 then
+                add_pair(pair);count=count+1;if count>=3 then break end
+            end
+        end
+    end
+    for i=1,math.min(5,#candidate_pairs) do add_pair(candidate_pairs[i]) end
+    for _,pair in ipairs(by_mastery) do if pair.gain67>0 then add_pair(pair) end end
+    for _,pair in ipairs(candidate_pairs) do add_pair(pair) end
+    local seed68
+    local same_version=TalentLayoutParser.is_same_version(preset.talents_version,current_version)
+    if same_version then seed68=Talent.normalize_selection45(profile,preset.talents,layout,spec) end
+    local next_pair,active_pairs=1,{}
+    local function start_pair68(pair)
+        local first,second=pair.first,pair.second
+        local choices,items={},{}
+        if first then choices.slot_primary=first;if first.item then items.slot_primary=first.item end end
+        if second then choices.slot_secondary=second;if second.item then items.slot_secondary=second.item end end
+        local available_items=transient.inventory
+        local seed=seed68
+        return {first=first,second=second,choices=choices,items=items,
+            thread=coroutine.create(function()
+                return planner.plan(profile,runtime,items,layout,spec,mod.applicability,TalentLayoutParser,
+                    {yield_per_point=true,available_items=available_items,seed_selection68=seed})
+            end)}
+    end
+    local cursor=1
+    while next_pair<=#ranked or #active_pairs>0 do
+        while #active_pairs<MAX_ACTIVE_PAIR_SEARCHES68 and next_pair<=#ranked do
+            active_pairs[#active_pairs+1]=start_pair68(ranked[next_pair]);next_pair=next_pair+1
+        end
+        local pair=active_pairs[cursor]
+        local first,second,choices,items=pair.first,pair.second,pair.choices,pair.items
+        local ok,selected,result=coroutine.resume(pair.thread)
+        if not ok then error(selected) end
+        if coroutine.status(pair.thread)~='dead' then
+            cursor=cursor%#active_pairs+1
+            coroutine.yield("SEARCH_INCOMPLETE68")
+        else
+            table.remove(active_pairs,cursor)
+            if cursor>#active_pairs then cursor=1 end
+            tried=tried+1
             if selected then
                 -- Equipment contributes to final damage and control scoring.
                 local weapon_meta = planner.equipment_score(items, profile)
@@ -1260,23 +1478,55 @@ local function build_proposal(profile, managed_id, preset, runtime, key)
                         math.min(15, (tonumber(second and second.quality) or 0) / 2000),
                     survival = (result.survival_score or 0) + (weapon_meta.survival or 0),
                     extra_count = result.other_actionable_penances or 0,
+                    class_objectives67=result.class_objectives67 or {},
+                    gain67=(first and first.gain67 or 0)+(second and second.gain67 or 0),
+                    retained67=(first and first.retained67 or 0)+(second and second.retained67 or 0),
+                    retained_incomplete67=(first and first.retained_incomplete67 or 0)+(second and second.retained_incomplete67 or 0),
+                    existing_objectives67=0,
                     source_bonus = (first and first.source_preferred and 1 or 0) +
                         (second and second.source_preferred and 1 or 0),
                 }
-                if planner.better_score(rating, winning_score) then
+                local set={};for _,id in ipairs(rating.class_objectives67) do set[id]=true end
+                for _,id in ipairs(existing.class_objectives67 or {}) do if set[id] then rating.existing_objectives67=rating.existing_objectives67+1 end end
+                if first and second and first.mastery_track67 and first.mastery_track67==second.mastery_track67 and rating.gain67==2 then rating.gain67=1 end
+                local compatible=true
+                if rating.gain67>0 and current_valid then
+                    -- Same proposed talents, original weapons: do not make a
+                    -- concrete achievable penance impossible for Mastery XP.
+                    local original=planner.evaluate_selection(profile,runtime,current_items,layout,spec,mod.applicability,selected,transient.inventory)
+                    compatible=contains_objectives67(rating.class_objectives67,original.class_objectives67)
+                        and contains_objectives67(rating.class_objectives67,existing.class_objectives67)
+                end
+                local unspent=result.points_unspent+result.expertise_unspent
+                local previous=winning and (winning.diagnostics.points_unspent+winning.diagnostics.expertise_unspent)
+                if compatible and (previous==nil or unspent<previous or (unspent==previous and better_pair67(rating,winning_score))) then
                     winning_score = rating
                     winning = {key = key, managed_id = managed_id,
                         character_id = character_id(profile), selected = selected,
                         choices = choices, manual = manual,
                         curio_changes = curio_changes, manual_curios = manual_curios,
-                        rating = rating, diagnostics = result}
+                        rating=rating,diagnostics=result,mastery_stamp67=transient.mastery_stamp67,
+                        inventory_revision67=transient.inventory_revision67}
                 end
-            elseif not winning then
-                transient.last_error = result and result.error or "invalid_candidate"
+            else
+                if result and result.error=="LOCAL_SEARCH_EXHAUSTED68" then local_exhausted68=true end
+                if not winning then transient.last_error=result and result.error or "invalid_candidate" end
             end
-            coroutine.yield()
+            -- A fully allocated verified selection is a useful seed for the
+            -- next distinct equipment pair. Objective compatibility is still
+            -- scored separately and revalidated for that pair.
+            if winning then seed68=winning.selected end
+            coroutine.yield("PAIR_COMPLETED68")
+        end
     end
-    if not winning then return nil, transient.last_error or "all_equipment_candidates_invalid" end
+    if not winning then return nil,local_exhausted68 and "LOCAL_SEARCH_EXHAUSTED68" or transient.last_error or "all_equipment_candidates_invalid" end
+    local d=winning.diagnostics
+    mod:info("SMART POKUTY66 NATIVE_POINT_BUDGET=%d POINTS_ALLOCATED=%d POINTS_UNSPENT=%d EXPERTISE_BUDGET=%d EXPERTISE_ALLOCATED=%d EXPERTISE_UNSPENT=%d ALLOCATION_STATUS=%s ALLOCATION_BLOCKER=%s",
+        d.point_budget,d.point_spent,d.points_unspent,d.expertise_budget,d.expertise_spent,d.expertise_unspent,
+        d.allocation_status66,tostring(d.allocation_blocker66 or "none"))
+    if d.points_unspent~=0 or d.expertise_unspent~=0 then
+        return nil,"allocation_search_bound66"
+    end
     winning.diagnostics.candidate_builds_tested = tried
     winning.diagnostics.weapon_meta_version = mod.penance_weapon_meta and
         mod.penance_weapon_meta.version or "none"
@@ -1291,11 +1541,21 @@ end
 
 local function apply_proposal(profile, managed_id, preset, proposal)
     if not proposal or not preset or not is_social_hub() or inventory_open() or
-        better_inventory_weapon_automation_busy() or transient.inventory_fetching then return false end
+        write_conflict67() or transient.inventory_fetching then return false end
+    if not transient.inventory_ready or transient.inventory_revision67~=inventory_revision67() then return false,"inventory_generation_changed67" end
+    if proposal.inventory_revision67~=transient.inventory_revision67 then return false,"proposal_inventory_generation_changed67" end
+    local account,backend=native_account67()
+    if account~=transient.inventory_account67 or backend~=transient.inventory_backend67 then return false,"proposal_account_changed67" end
+    if proposal.mastery_stamp67~=refresh_mastery67() or optimizer_key(profile,preset,state.last_runtime)~=proposal.key then return false,"proposal_context_changed67" end
+    local bi=type(get_mod)=="function" and get_mod("BetterInventory") or nil
+    if bi and type(bi.penance_write_conflict66)=="function" then
+        local ok,blocked=pcall(bi.penance_write_conflict66)
+        if not ok or blocked then return false,"other_loadout_operation" end
+    end
     local active, active_known = active_preset_id()
     if not active_known then return false end
     local managed_active = active ~= nil and tostring(active) == tostring(managed_id)
-    -- Selected builds remain protected unless AUTO_ADAPT_ACTIVE is explicitly enabled.
+    -- Selected ordinary builds remain protected; managed edits require an authorized maintenance mode.
     if managed_active and not Dynamic.active_edit_enabled() then return false end
     if transient.active_apply_inflight then return false end
     if not profile or character_id(profile) ~= proposal.character_id then return false end
@@ -1305,18 +1565,14 @@ local function apply_proposal(profile, managed_id, preset, proposal)
     -- before modifying even the INACTIVE Pokuty preset.
     local legal, legal_reason = planner.verify_proposal(profile, proposal.selected,
         proposal.diagnostics, main_layout(profile), specialization_layout(profile))
-    if not legal then
+    if Dynamic.layout_blocker66(profile) then return false,Dynamic.layout_blocker66(profile) end
+    if not legal or not full_allocation66(profile,proposal.selected) then
         transient.last_error = "illegal_talent_proposal:" .. tostring(legal_reason)
         -- Fail closed and throttle retries: do not log this every frame.
-        transient.failed_key = proposal.key
-        transient.retry_at = now() + 90
-        transient.pending_since = now()
-        transient.proposal = nil
-        mod:warning("Smart Pokuty: refused invalid talent build: %s", tostring(legal_reason))
-        return false
+        return false, transient.last_error
     end
     local current = saved_nodes_from_preset(preset)
-    local talents_changed = not selection_equal(current, proposal.selected)
+    local talents_changed = not settled_allocation66(profile,preset) or not Talent.selection_equal45(profile,current,proposal.selected)
     local pending_weapons = {}
     local weapon_replanning_allowed =
         preset.penance_advisor_weapon_plan_initialized == false
@@ -1325,12 +1581,14 @@ local function apply_proposal(profile, managed_id, preset, proposal)
         for slot, entry in pairs(proposal.choices or {}) do
             local saved = gear_id_of((preset.loadout or {})[slot]) or (preset.loadout or {})[slot]
             if entry.gear_id and tostring(entry.gear_id) ~= tostring(saved or "") then
-                transient.last_error = "HOTFIX95:locked_weapon_change_refused:" .. tostring(slot)
+                transient.last_error = "weapon_changes_disabled:" .. tostring(slot)
                 return false
             end
         end
     end
-    for slot, entry in pairs(proposal.choices) do
+    local live_pins=detect_manual_slots(preset,"weapon",WEAPON_SLOTS)
+    for slot,entry in pairs(proposal.choices) do
+        if live_pins[slot] and tostring(live_pins[slot])~=tostring(entry.gear_id) then return false,"manual_weapon_pin_changed67" end
         if entry.gear_id and not entry.locked and not EquipmentRules60.item_allowed(profile,
             item_for_id(entry.gear_id), slot) then
             transient.last_error = "illegal_weapon_candidate:" .. tostring(slot)
@@ -1410,13 +1668,16 @@ local function apply_proposal(profile, managed_id, preset, proposal)
         transient.last_write_at_by_character[proposal.character_id] = now()
         local summary_weapons = {}
         for slot, entry in pairs(proposal.choices) do
-            summary_weapons[slot] = {gear_id = entry.gear_id, score = entry.score, manual = entry.manual == true}
+            summary_weapons[slot] = {gear_id=entry.gear_id,score=entry.score,manual=entry.manual==true,
+                mastery_status67=entry.mastery_status67,mastery_track67=entry.mastery_track67}
         end
         state.last_plan = {
             managed_id = managed_id, character_id = character_id(profile),
             archetype = archetype_name(profile), updated_at = now(),
             point_budget = proposal.diagnostics.point_budget,
             points_spent = proposal.diagnostics.point_spent,
+            points_unspent=proposal.diagnostics.points_unspent, expertise_unspent=proposal.diagnostics.expertise_unspent,
+            allocation_status66=proposal.diagnostics.allocation_status66,
             mapped_penances = proposal.diagnostics.mapped_penances,
             unmapped_penances = proposal.diagnostics.unmapped_penances,
             unknown_setup_penances = proposal.diagnostics.unknown_setup_penances,
@@ -1463,24 +1724,19 @@ local function apply_proposal(profile, managed_id, preset, proposal)
         return false
     end
     local native_mode = Dynamic.mode() == "AUTO_ADAPT_ACTIVE" or
+        (Dynamic.mode() == "AUTO_MAINTAIN" and managed_active) or
         (Dynamic.mode() == "AUTO_SWITCH_MANAGED" and not managed_active)
     if native_mode then
         local accepted, reason = Dynamic.begin(profile, managed_id, preset, proposal,
             pending_weapons, version, finalize)
         transient.last_error = accepted and nil or reason
-        return accepted
+        return accepted, reason
     end
     local saved, reason = Dynamic.save_verified(profile, managed_id, preset,
         proposal.selected, pending_weapons, version)
-    if not saved then transient.last_error = reason; return false end
+    if not saved then transient.last_error = reason; return false, reason end
     transient.manual_apply_once = false
     return finalize()
-end
-
-local function definition_contains(definition, needle)
-	local id = definition and definition.id or ""
-	local stat = definition and definition.stat_name or ""
-	return tostring(id):find(needle, 1, true) ~= nil or tostring(stat):find(needle, 1, true) ~= nil
 end
 
 desired_weapon_scores = function(runtime, profile)
@@ -1531,9 +1787,48 @@ local function refresh_runtime(player)
 		state.last_runtime = runtime
 		return runtime
 	end
-	return state.last_runtime
+	state.last_runtime=nil
+	return nil
 end
 
+local transient_application45 = {
+    transaction_pending = true, native_loadout_operation_pending = true,
+    native_budget_or_allocation_changed66 = true, proposal_context_changed67=true,
+    inventory_generation_changed67=true,proposal_inventory_generation_changed67=true,
+    other_loadout_operation = true, inventory_or_loadout_view_open = true,
+    inventory_not_ready = true, native_edit_window_unknown = true,
+    native_edit_window_denied = true, native_talent_api_missing = true,
+    native_layout_unavailable = true, application_context_unavailable = true,
+    PENDING_BUILD_CHANGE = true, native_owner_changed_before_dispatch = true,
+    native_profile_changed_before_dispatch = true,
+}
+local function reject_application45(key, reason)
+    reason = type(reason) == "string" and reason or "application_context_unavailable"
+    transient.proposal = nil
+    transient.prepare_coroutine = nil
+    transient.failed_key = key
+    transient.retry_at = transient_application45[reason] and now() + 90 or math.huge
+    transient.pending_since = now()
+    transient.last_error = reason
+    mod:warning("SMART POKUTY45 proposal retired reason=%s retry=%s", reason,
+        transient_application45[reason] and "bounded" or "context_change_or_refresh")
+end
+local function guarded_application45(key, fn)
+    if transient.application_in_progress45 then return false end
+    transient.application_in_progress45 = true
+    transient.last_error = nil
+    local called, accepted, reason = pcall(fn)
+    transient.application_in_progress45 = false
+    transient.proposal = nil
+    if called and accepted then return true end
+    if not called then
+        local pending = Dynamic.application_error45()
+        reject_application45(key, pending and "application_exception_after_possible_dispatch" or "application_exception_before_dispatch")
+    else
+        reject_application45(key, reason or transient.last_error)
+    end
+    return false
+end
 local function activate_saved_if_requested(profile, managed_id, preset, runtime, key)
     local mode = Dynamic.mode()
     if mode ~= "AUTO_SWITCH_MANAGED" and mode ~= "AUTO_ADAPT_ACTIVE" then return false end
@@ -1541,32 +1836,33 @@ local function activate_saved_if_requested(profile, managed_id, preset, runtime,
     local stamp = activation_stamp(profile, runtime)
     if transient.last_activation_stamp == stamp then return false end
     local score = existing_plan_score(profile, preset, runtime, main_layout(profile), specialization_layout(profile))
-    if (score.count or 0) <= 0 then return false end
-    local proof, reason = planner.verify_saved_selection(profile, saved_nodes_from_preset(preset),
-        main_layout(profile), specialization_layout(profile))
-    if not proof then transient.last_error = reason; return false end
-    local proposal = {key = key, managed_id = managed_id, character_id = character_id(profile),
-        selected = shallow_copy(preset.talents), choices = {}, curio_changes = {}, manual = {},
-        manual_curios = {}, diagnostics = proof, rating = score}
-    local version_ok, version = pcall(TalentLayoutParser.talents_version, profile)
-    if not version_ok then return false end
-    local accepted, native_reason = Dynamic.begin(profile, managed_id, preset, proposal, {}, version, function()
-        transient.last_activation_stamp = stamp
-        transient.last_error = nil
+    if (score.count or 0)<=0 or not settled_allocation66(profile,preset) or Dynamic.layout_blocker66(profile) then return false end
+    return guarded_application45(key, function()
+        local proof, reason, normalized = planner.verify_saved_selection(profile, saved_nodes_from_preset(preset),
+            main_layout(profile), specialization_layout(profile))
+        if not proof then return false, reason end
+        local proposal = {key = key, managed_id = managed_id, character_id = character_id(profile),
+            selected = normalized, choices = {}, curio_changes = {}, manual = {},
+            manual_curios = {}, diagnostics = proof, rating = score}
+        local version_ok, version = pcall(TalentLayoutParser.talents_version, profile)
+        if not version_ok then return false, "native_layout_unavailable" end
+        return Dynamic.begin(profile, managed_id, preset, proposal, {}, version, function()
+            transient.last_activation_stamp = stamp
+            transient.last_error = nil
+        end)
     end)
-    transient.last_error = accepted and nil or native_reason
-    return accepted
 end
 
 local function prepare_managed_preset(player, profile, runtime, dt)
-    if not enabled() or not is_social_hub() or inventory_open()
-        or better_inventory_weapon_automation_busy() then return end
+    if transient.application_in_progress45 or not enabled() or not is_social_hub() or inventory_open()
+        or read_conflict66() then return end
+    local write_busy66=write_conflict67()
     -- Preserve the original selected-preset protection in every mode except
-    -- the explicit AUTO_ADAPT_ACTIVE opt-in.
+    -- the authorized active managed maintenance mode.
     local active_id, active_known = active_preset_id()
     if not active_known then return end
-    ensure_ordinary_baseline66(profile)
-    local owned_id = select(1, find_managed_preset(profile))
+    if not write_busy66 then ensure_ordinary_baseline66(profile) end
+    local owned_id,owned_preset=find_managed_preset(profile)
     if owned_id and tostring(active_id) == tostring(owned_id) and not Dynamic.active_edit_enabled() then
         transient.prepare_coroutine = nil
         transient.proposal = nil
@@ -1574,16 +1870,8 @@ local function prepare_managed_preset(player, profile, runtime, dt)
         transient.last_error = "managed_selected_manual_update_deferred"
         return
     end
-    local manager = Managers and Managers.achievements
-    -- Explicit read instead of relying on achievement cache's default values.
-    if not manager or not manager.player_states or type(manager._players) ~= "table" or
-        not player or type(player.local_player_id) ~= "function" then return end
-    local ok_id, local_id = pcall(player.local_player_id, player)
-    if not ok_id then return end
-    local ach = manager._players[local_id]
-    if not ach or ach.state ~= manager.player_states.ready or ach.remote or
-        type(ach.completed) ~= "table" or not runtime or
-        type(runtime.definitions) ~= "table" or next(runtime.definitions) == nil then return end
+    if not runtime or not runtime.live_ready66 or runtime.character66~=character_id(profile)
+        or not mod.cache_builder.ready_record66(player) then return end
     local cid = character_id(profile)
     local t = now()
     if transient.active_apply_inflight then return end
@@ -1593,12 +1881,17 @@ local function prepare_managed_preset(player, profile, runtime, dt)
     end
     -- Never retire/delete an owned preset when penances complete or Smart Pokuty
     -- is switched OFF. User-created and previously generated slots are sacred.
-    ensure_ordinary_baseline66(profile)
-    local managed_id, preset = ensure_managed_preset(profile)
-    if not managed_id or not preset then return end
-    ensure_managed_last66(profile)
-    sync_last_ordinary_cosmetics66(profile, managed_id, preset)
-    initialize_auto_gear_baseline(preset)
+    local managed_id,preset=owned_id,owned_preset
+    if not write_busy66 then
+        ensure_ordinary_baseline66(profile)
+        managed_id,preset=ensure_managed_preset(profile)
+        if managed_id and preset then
+            ensure_managed_last66(profile)
+            sync_last_ordinary_cosmetics66(profile,managed_id,preset)
+            initialize_auto_gear_baseline(preset)
+        end
+    end
+    if not managed_id or not preset or preset.penance_advisor_snapshot_incomplete45 then return end
     -- Refresh the cached gear list rarely, never while I or other inventory views are open.
     -- A newly selected unknown gear id is also a reason to request a fresh snapshot.
     local missing_manual_item = false
@@ -1608,7 +1901,9 @@ local function prepare_managed_preset(player, profile, runtime, dt)
             missing_manual_item = true
         end
     end
-    if transient.inventory_ready and (t - transient.inventory_snapshot_at > INVENTORY_RECHECK_SECONDS or missing_manual_item) then
+    local live_revision=inventory_revision67()
+    if transient.inventory_ready and (t-transient.inventory_snapshot_at>INVENTORY_RECHECK_SECONDS or missing_manual_item
+        or transient.inventory_revision67~=live_revision) then
         if t - transient.inventory_last_attempt >= MIN_GEAR_FETCH_GAP then
             transient.inventory_ready = false
             transient.inventory_next_retry = 0
@@ -1621,24 +1916,51 @@ local function prepare_managed_preset(player, profile, runtime, dt)
         start_async_inventory(profile)
         return
     end
-    local key = optimizer_key(profile, preset, runtime)
-    if key ~= transient.last_observed then
+    local mastery_stamp,mastery_reason=refresh_mastery67()
+    if not mastery_stamp and mastery_reason=="MASTERY_READ_PENDING" then return end
+    local key=optimizer_key(profile,preset,runtime)
+    if key~=transient.last_observed then
         transient.failed_key = nil
+        transient.memory_retired69 = nil
+        transient.memory_restart69 = nil
         transient.last_observed = key
         transient.pending_key = key
         transient.pending_since = t
         transient.prepare_coroutine = nil
         transient.proposal = nil
     end
-    if transient.last_applied == key or preset.penance_advisor_last_signature == key then
-        activate_saved_if_requested(profile, managed_id, preset, runtime, key)
-        return
+    -- Critical retirement frees the live stack, but is not a failed layout.
+    -- Require sustained headroom on this exact fingerprint before restarting.
+    local retired=transient.memory_retired69
+    if retired and retired.key==key then
+        local heap=lua_heap_kb()
+        if not heap or heap>=LUA_SOFT_HEAP_KB-32768 then
+            retired.low_since=nil;return
+        end
+        retired.low_since=retired.low_since or t
+        if t<retired.retry_at or t-retired.low_since<15 then return end
+        retired.low_since=nil;retired.resumed=true
+        transient.memory_retired69=nil
+        transient.memory_restart69={key=key,attempts=retired.attempts}
+        transient.low_memory_until=0
+        transient.last_error="SEARCH_MEMORY_RECOVERED69"
     end
     if transient.failed_key == key and t < transient.retry_at then return end
+    if (transient.last_applied == key or preset.penance_advisor_last_signature == key) and settled_allocation66(profile,preset) then
+        if not write_busy66 then activate_saved_if_requested(profile, managed_id, preset, runtime, key) end
+        return
+    end
     if t - transient.pending_since < DEBOUNCE_AFTER_UI or
        t - transient.ui_closed_at < DEBOUNCE_AFTER_UI then return end
     if transient.active_apply_inflight then return end
     if transient.proposal then
+        if write_busy66 then
+            if Dynamic.mode()~="MANUAL" or transient.manual_apply_once then
+                local bi=type(get_mod)=="function" and get_mod("BetterInventory") or nil
+                if bi and type(bi.penance_request_window67)=="function" then pcall(bi.penance_request_window67) end
+            end
+            return
+        end
         if Dynamic.mode() == "MANUAL" and not transient.manual_apply_once then
             transient.last_error = "BUILD_PROPOSAL_READY"
             return
@@ -1661,9 +1983,12 @@ local function prepare_managed_preset(player, profile, runtime, dt)
                 transient.skipped_unchanged = transient.skipped_unchanged + 1
                 activate_saved_if_requested(profile, managed_id, preset, runtime, key)
             elseif t - (tonumber(transient.last_write_at_by_character[cid]) or -100000) >= MIN_WRITE_INTERVAL then
-                if apply_proposal(profile, managed_id, preset, transient.proposal) then
-                    transient.proposal = nil
-                end
+                local proposal = transient.proposal
+                -- Keep existing reservation visible during synchronous preflight;
+                -- guarded_application45 retires it on every exit.
+                guarded_application45(key, function()
+                    return apply_proposal(profile, managed_id, preset, proposal)
+                end)
             end
         else
             transient.proposal = nil
@@ -1678,10 +2003,19 @@ local function prepare_managed_preset(player, profile, runtime, dt)
         transient.last_heap_kb = heap
         transient.peak_heap_kb = math.max(transient.peak_heap_kb or 0, heap)
         if heap >= LUA_SOFT_HEAP_KB then
-            transient.prepare_coroutine = nil
-            transient.proposal = nil
+            if heap>=LUA_CRITICAL_HEAP_KB then
+                transient.prepare_coroutine=nil;transient.proposal=nil
+                local previous=transient.memory_restart69
+                local attempts=previous and previous.key==key and previous.attempts+1 or 1
+                transient.memory_retired69={key=key,attempts=attempts,
+                    retry_at=t+math.min(600,60*2^math.min(attempts-1,4))}
+                transient.last_error="SEARCH_MEMORY_RETIRED_RECOVERABLE69"
+            else
+                -- Soft admission is a suspension, not a completed/failed
+                -- plan. The exact coroutine stack survives until heap recovers.
+                transient.last_error="SEARCH_INCOMPLETE68_HEAP_PAUSE"
+            end
             transient.low_memory_until = t + LOW_MEMORY_PAUSE_SECONDS
-            transient.last_error = "lua_heap_pressure"
             if t - transient.last_memory_log_at >= 60 then
                 transient.last_memory_log_at = t
                 mod:warning("SMART POKUTY HOTFIX31 memory pause heap_kb=%.0f soft_kb=%d critical_kb=%d seconds=%d",
@@ -1717,6 +2051,10 @@ local function prepare_managed_preset(player, profile, runtime, dt)
         mod:warning("Smart Pokuty: incremental planner failed: %s", transient.last_error)
         return
     end
+    if coroutine.status(transient.prepare_coroutine) ~= "dead" then
+        if proposal=="SEARCH_INCOMPLETE68" then transient.last_error="SEARCH_INCOMPLETE68" end
+        return
+    end
     if coroutine.status(transient.prepare_coroutine) == "dead" then
         transient.prepare_coroutine = nil
         if proposal then
@@ -1727,15 +2065,10 @@ local function prepare_managed_preset(player, profile, runtime, dt)
             if valid and reserved then
                 transient.proposal = proposal
             else
-                transient.last_error = "pending_proposal_rejected:" .. tostring(validation_reason or reserve_reason)
-                transient.failed_key, transient.retry_at = key, t + 90
+                reject_application45(key, validation_reason or reserve_reason)
             end
         else
-            transient.last_error = tostring(reason)
-            transient.pending_since = t
-            transient.failed_key = key
-            transient.retry_at = t + 90
-            mod:warning("Smart Pokuty: planner declined mutation: %s", tostring(reason))
+            reject_application45(key, type(reason) == "string" and reason or "planner_declined_mutation")
         end
     end
 end
@@ -1775,7 +2108,7 @@ API.enabled = enabled
 
 API.ensure_managed_preset = function(player)
     if not enabled() or not is_social_hub() or inventory_open()
-        or better_inventory_weapon_automation_busy() then return nil end
+        or write_conflict67() then return nil end
     local profile = player_profile(player or local_player())
     if not profile or not character_id(profile) then return nil end
     local active_id, active_known = active_preset_id()
@@ -1834,7 +2167,8 @@ API.observe_objectives = function(runtime)
     local profile = player_profile(local_player())
     local app = mod.applicability
     if not profile or not app or type(app.archetype_for_definition) ~= "function"
-        or type(runtime) ~= "table" or type(runtime.completed_by_id) ~= "table" then return end
+        or type(runtime) ~= "table" or type(runtime.completed_by_id) ~= "table"
+        or not runtime.live_ready66 or runtime.character66~=character_id(profile) then return end
     local entries = {}
     for id, definition in pairs(runtime.definitions or {}) do
         if app.archetype_for_definition(definition) == archetype_name(profile) then
@@ -1868,6 +2202,7 @@ API.apply_prepared = function()
     if not enabled() or not is_social_hub() or inventory_open() or Dynamic.busy()
         or is_managed_active(player_profile(local_player())) then return false end
     transient.manual_apply_once = true
+    transient.failed_key, transient.retry_at = nil, 0
     state.prepare_elapsed = PREPARE_INTERVAL
     return true
 end
@@ -1895,7 +2230,7 @@ API.status = function()
         setup_complete = false,
 		managed_preset_id = profile and select(1, find_managed_preset(profile)) or nil,
         selected_manually = profile and is_managed_active(profile) or false,
-        manual_selection_only = Dynamic.mode() == "MANUAL" or Dynamic.mode() == "AUTO_PREPARE",
+        manual_selection_only = Dynamic.mode() == "MANUAL" or Dynamic.mode()=="AUTO_MAINTAIN",
         updates_only_while_inactive = not Dynamic.active_edit_enabled(),
         dynamic_build = Dynamic.status(),
 		targets = state.last_targets,
@@ -1914,8 +2249,11 @@ API.update = function(dt)
     if not cid then return end
     local t = now()
     if enabled() then observe_ordinary_loadout(profile) end
-    if transient.character_id ~= cid then
-        transient.character_id = cid
+    local account,backend=native_account67()
+    if not account then return end
+    if transient.character_id~=cid or transient.owner_account67~=account or transient.owner_backend67~=backend then
+        transient.character_id=cid;transient.owner_account67=account;transient.owner_backend67=backend
+        transient.mastery67=nil;transient.mastery_stamp67=nil;transient.mastery_pending_since68=nil
         setup_completed_for_character = nil
         transient.inventory = nil
         inventory_snapshot = nil
@@ -1943,6 +2281,19 @@ API.update = function(dt)
         transient.restore_retry_at = 0
         transient.retire_reason = nil
     end
+    local budget66={cid=cid,level=tonumber(profile.current_level),main=tonumber(profile.talent_points),spec=tonumber(profile.expertise_points)}
+    local previous66=transient.budget66
+    if budget66.level and budget66.main and budget66.spec then
+        if previous66 and previous66.cid==cid and (budget66.level~=previous66.level or budget66.main~=previous66.main or budget66.spec~=previous66.spec) then
+            transient.last_observed,transient.last_applied,transient.failed_key=nil,nil,nil
+            transient.prepare_coroutine,transient.proposal=nil,nil
+            state.force_refresh=true;state.prepare_elapsed=PREPARE_INTERVAL
+            if budget66.level>previous66.level or budget66.main>previous66.main or budget66.spec>previous66.spec then
+                transient.last_write_at_by_character[cid]=nil
+            end
+        end
+        transient.budget66=budget66
+    end
     if not enabled() then
         transient.prepare_coroutine = nil
         transient.proposal = nil
@@ -1952,12 +2303,20 @@ API.update = function(dt)
     -- Only the combat overlay scans during missions. The builder must never
     -- run inventory/achievement planning outside the social hub.
     if not is_social_hub() then
+        transient.outside_hub67=true
         transient.prepare_coroutine = nil
         transient.proposal = nil
-        if Dynamic.mode() ~= "AUTO_PREPARE" and Dynamic.mode() ~= "MANUAL" then
+        if Dynamic.mode() ~= "MANUAL" then
             Dynamic.pending("mission_native_edit_window_closed")
         end
         return
+    end
+    if transient.outside_hub67 then
+        transient.outside_hub67=nil
+        local bi=type(get_mod)=="function" and get_mod("BetterInventory") or nil
+        if bi and type(bi.penance_mastery_invalidate67)=="function" then pcall(bi.penance_mastery_invalidate67) end
+        transient.inventory_snapshot_at=-100000
+        state.prepare_elapsed=PREPARE_INTERVAL;state.force_refresh=true
     end
     if Dynamic.busy() then return end
     local open = inventory_open()
@@ -1999,7 +2358,12 @@ API.update = function(dt)
     end
     -- Existing repair of illegal saved slot pointers remains local-only;
     -- native activation separately validates the entire target build.
-    if repair_illegal_managed_slots60(profile) > 0 then return end
+    if transient.inventory_ready and transient.inventory_revision67~=inventory_revision67() then
+        transient.inventory_ready=false;transient.inventory_complete67=false
+        transient.prepare_coroutine=nil;transient.proposal=nil
+        transient.inventory_next_retry=0
+    end
+    if not write_conflict67() and transient.inventory_ready and repair_illegal_managed_slots60(profile)>0 then return end
     state.refresh_elapsed = (tonumber(state.refresh_elapsed) or 0) + delta
     state.prepare_elapsed = (tonumber(state.prepare_elapsed) or 0) + delta
     local runtime = state.last_runtime

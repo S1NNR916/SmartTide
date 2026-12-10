@@ -3,7 +3,7 @@
 return function(shared)
     local _ENV = shared
     if setfenv then setfenv(1, shared) end
-    function mod._sms.preferred_special_edge(actions, action_name, special_active, ctx)
+    function mod._sms.preferred_special_edge(actions, action_name, special_active, ctx, deactivate_only42)
         if not ctx or ctx.suppress_special or ctx.force_normal_attack then return nil end
         local edges = mod._sms.decision_edges(actions, action_name)
         for i = 1, #edges do
@@ -21,8 +21,9 @@ return function(shared)
                             tonumber(ctx.scene and ctx.scene.count) or 0)
                         return edge, 3.0, nil, { useful = true, policy = "arc-manual-off", why = why }
                     end
-                elseif behavior == "activation" and not special_active and ctx.special_ready ~= false then
+                elseif not deactivate_only42 and behavior == "activation" and not special_active and ctx.special_ready ~= false then
                     local m = mod._sms.activation_marginal(actions, action_name, edge.action_name, ctx)
+                        or {useful=false,score=0,reason='activation-evidence-unavailable'}
                     local resource_ok, arc_units, arc_target_units, arc_decisive = mod._sms.arc_activation_charge_policy(ctx, m)
                     local scene = ctx.scene or {}
                     local arc = mod._sms.is_arc_maul_template(ctx)
@@ -58,16 +59,18 @@ return function(shared)
                         return type(v)=='number' and v==v and math.abs(v)<math.huge and v or 0
                     end
                     local diag_key = table.concat({ tostring(ctx.template_name), tostring(edge.action_name), "activation",
-                        tostring(useful), tostring(m.breakpoint_gain), string.format("%.2f",diagnostic146(m.aoe_gain)),
+                        tostring(useful), tostring(m.reason or "-"), tostring(ctx.wave_tier146 or "-"),
+                        tostring(m.breakpoint_gain), string.format("%.2f",diagnostic146(m.aoe_gain)),
                         string.format("%.2f",diagnostic146(m.armor_gain)), string.format("%.2f",diagnostic146(m.static_gain)) }, "|")
                     if diag_key ~= mod._smart_melee_special_gate_diag then
                         mod._smart_melee_special_gate_diag = diag_key
-                        mod:info("SMARTMELEE SPECIAL gate template=%s behavior=activation action=%s useful=%s bp=%s aoe=%.2f control=%.2f armor=%.2f future=%.2f static=%.2f",
+                        mod:info("SMARTMELEE SPECIAL gate template=%s behavior=activation action=%s useful=%s bp=%s aoe=%.2f control=%.2f armor=%.2f future=%.2f static=%.2f reason=%s tier=%s",
                             tostring(ctx.template_name or ""), tostring(edge.action_name or "-"), tostring(useful),
                             tostring(m.breakpoint_gain or 0), diagnostic146(m.aoe_gain), diagnostic146(m.control_gain),
-                            diagnostic146(m.armor_gain), diagnostic146(m.future_gain), diagnostic146(m.static_gain))
+                            diagnostic146(m.armor_gain), diagnostic146(m.future_gain), diagnostic146(m.static_gain),
+                            tostring(m.reason or "-"), tostring(ctx.wave_tier146 or "-"))
                     end
-                elseif behavior == "direct" and mod._sms.is_shock_maul_direct_special(target, edge, ctx) then
+                elseif not deactivate_only42 and behavior == "direct" and mod._sms.is_shock_maul_direct_special(target, edge, ctx) then
                     local m = mod._sms.direct_primer_special_marginal(actions, action_name, edge, ctx)
                     local shock_ready = (tonumber(ctx.now) or _now()) >= (tonumber(mod._smart_melee_shock_next_t) or 0)
                     local diag_key = table.concat({ tostring(ctx.template_name), tostring(edge.action_name), "direct_primer",
@@ -92,7 +95,7 @@ return function(shared)
                         edge._sms_forces_special_active = true
                         return edge, m.score, edge.action_name, m
                     end
-                elseif behavior == "mode_toggle" and mod._sms.is_transonic_mode_template(ctx) then
+                elseif not deactivate_only42 and behavior == "mode_toggle" and mod._sms.is_transonic_mode_template(ctx) then
                     local gain, _, after = mod._sms.mode_switch_context_bonus(actions, action_name, edge.action_name, false, ctx)
                     local edge_ok = mod._sms.transonic_edge_matches_transition(edge, ctx)
                     -- Always update hysteresis, including samples preferring the current stance.
@@ -124,6 +127,8 @@ return function(shared)
     end
 
     function mod._sms.edge_safety(edge, target, features, ctx, elapsed, prediction141, absolute_impact)
+        if type(edge)~='table' or type(target)~='table' or type(ctx)~='table'
+            or type(elapsed)~='number' or elapsed~=elapsed then return false end
         local tti = tonumber(ctx.imminent_tti)
         if not tti or tti <= 0 then return true end
         local scale=tonumber(ctx.time_scale27) or 1
@@ -152,14 +157,40 @@ return function(shared)
         end
         -- Never spend an imminent-hit window on charging/revving/resetting. If there is enough time,
         -- look-ahead may still choose setup because the later powered path can repay the setup cost.
-        return elapsed + (tonumber(edge.prep_time) or 0)/scale + 0.20 < tti
+        local prepare=elapsed + (tonumber(edge.prep_time) or 0)/scale + 0.20
+        if edge.kind=="reset" then prepare=math.max(prepare,hit_at) end
+        return prepare < tti
     end
 
-    function mod._sms.search(actions, action_name, special_active, ctx, depth, elapsed, seen, root_comparison)
+    function mod._sms.search(actions, action_name, special_active, ctx, depth, elapsed, seen, root_comparison, slot_state24, timing_state24)
         if depth <= 0 or elapsed >= CFG.SMART_MELEE_SOLVER_HORIZON then return 0, {}, nil end
         local budget=ctx._planner_budget45
         if budget and budget.stop() then return 0,{},nil end
+        -- The direct primer has already passed the same-origin complete
+        -- phase comparison and its native admission/resource/utility gates.
+        -- Do not overwrite that comparison with initial-only recursive DPS.
+        local evidence=root_comparison and root_comparison.evidence
+        if elapsed==0 and evidence and evidence.phase_normal23 and evidence.phase_special23 then
+            local edge=root_comparison.preferred
+            local normal,special=evidence.phase_normal23,evidence.phase_special23
+            local wins=(special.projected_lethal and (not normal.projected_lethal
+                or special.projected_lethal<normal.projected_lethal))
+                or (not normal.projected_lethal and special.value>normal.value)
+            if edge and evidence.useful and wins and edge.action_name==special.action_name
+                and (not budget or not budget.stop()) then
+                return special.value,{edge},edge.action_name
+            end
+            return 0,{},nil
+        end
+        if elapsed==0 then slot_state24=ctx.contact_slot24 end
         local node_key = tostring(action_name) .. "|" .. tostring(special_active == true) .. "|" .. tostring(depth)
+        if slot_state24 or ctx.ordered_native27 then
+            -- Do not merge distinct native resource/exit timelines in the old 100ms memo bucket.
+            node_key=node_key..'|'..mod._sms.contact_slot_key25(slot_state24)..'|'..tostring(elapsed)
+                ..'|'..tostring(timing_state24 and timing_state24.sweep_start23)
+                ..'|'..tostring(timing_state24 and timing_state24.action_scale18)
+                ..'|'..tostring(timing_state24 and timing_state24.powered)..'|'..tostring(timing_state24 and timing_state24.special_expiry)
+        end
         seen = seen or {}
         seen._memo = seen._memo or {}
         local bucket = math.floor((tonumber(elapsed) or 0) * 10 + 0.5)
@@ -171,8 +202,8 @@ return function(shared)
 
         local best_score, best_seq, best_aim = -math.huge, nil, nil
         local edges = root_comparison and root_comparison.edges or mod._sms.decision_edges(actions, action_name)
-        local normal_best, normal_attack_best = mod._sms.frontier_value(actions, action_name, special_active == true, ctx)
-        local normal_reachable = mod._sms.reachable_frontier_snapshot(actions, action_name, special_active == true, ctx).value
+        local normal_best, normal_attack_best = mod._sms.frontier_value(actions, action_name, special_active == true, ctx,timing_state24)
+        local normal_reachable = mod._sms.reachable_frontier_snapshot(actions, action_name, special_active == true, ctx,timing_state24).value
 
         for i = 1, #edges do
             if budget and budget.stop() then break end
@@ -186,7 +217,12 @@ return function(shared)
             local special_toggle = behavior == "mode_toggle"
             local special_lane = edge._sms_special_lane == true
             local next_special = special_active == true
-            local skip = is_special and (behavior=='unknown' or behavior=='utility' or behavior=='parry') or false
+            local skip = type(target)~='table' or (is_special and (behavior=='unknown' or behavior=='utility' or behavior=='parry')) or false
+            -- The ordinary idle executor admits special or L/H roots, not a
+            -- generic running-action reset. Do not rank that non-executable
+            -- pseudo-root ahead of a legal attack. Native guard-associated
+            -- routes and the independent mandatory defense owner are unchanged.
+            if elapsed==0 and ctx.root_native_running18==false and edge.kind=='reset' then skip=true end
 
             -- Same first-action geometry gate as the native decision engine.
             -- Never impose the current pose on later hypothetical combo nodes.
@@ -230,10 +266,10 @@ return function(shared)
             local marginal = nil
             if not skip and special_setup then
                 marginal = preferred and root_comparison.evidence
-                    or mod._sms.activation_marginal(actions, action_name, edge.action_name, ctx)
+                    or mod._sms.activation_marginal(actions, action_name, edge.action_name, ctx,timing_state24)
                 -- Every activation is fail-closed on useful combat gain. Charge/full meter alone is
                 -- never value; ordinary single-target overkill cannot buy an activation either.
-                if not marginal.useful and not preferred then skip = true end
+                if not preferred and (not marginal or not marginal.useful) then skip = true end
                 -- The fallback tree is NOT allowed to bypass the root-only Arc charge,
                 -- target-presence and failed-activation cooldown gates. Otherwise the solver
                 -- selects another special just after preferred_special_edge correctly rejected it.
@@ -245,18 +281,56 @@ return function(shared)
 
             if not skip then
                 local eval_special = edge._sms_forces_special_active == true and true or next_special
-                local immediate, features = mod._sms.attack_utility(target, eval_special, ctx)
-                local step_time = mod._sms.edge_time(edge, target, ctx, elapsed)
-                if mod._sms.edge_safety(edge, target, features, ctx, elapsed) then
+                local slot24,start24,scale24,windup24,exact_step24,event25
+                local eval_ctx=ctx
+                local current_terminal25=false
+                if slot_state24 or ctx.ordered_native27 then
+                    local timing=timing_state24 or {node=action_name,path={},elapsed=elapsed,prev_hit_delay=0,contact_slot24=slot_state24}
+                    exact_step24,scale24,start24,windup24,event25,slot24=mod._sms.combo_edge_time18(edge,target,ctx,timing)
+                    local source=slot_state24
+                    if elapsed==0 and ctx.committed_forecast25 and start24~=nil then
+                        local credited=mod._sms.decision_engine.committed_credit25(
+                            {path={},damage={},contact_slot24=source},ctx.committed_forecast25,
+                            windup24 or start24,{ctx.target_health},CFG.SMART_MELEE_SOLVER_HORIZON)
+                        source=credited.contact_slot24
+                        local checked={};for k,v in pairs(timing) do checked[k]=v end
+                        checked.contact_slot24=source
+                        local step,scale,start,windup,event,arrival=mod._sms.combo_edge_time18(edge,target,ctx,checked)
+                        if step==exact_step24 and scale==scale24 and start==start24 and windup==windup24 and event==event25 then slot24=arrival
+                        else exact_step24=nil;slot24=nil;current_terminal25=true end
+                        local hp=tonumber(ctx.target_health)
+                        local amount=credited.damage and credited.damage[1] or 0
+                        if hp and amount>0 and amount<hp then
+                            local view=mod._sms.scene18.snapshot(ctx,credited,{hp},false)
+                            if view then
+                                eval_ctx=view;eval_ctx.utility_cache={}
+                            end
+                        elseif hp and amount>=hp then
+                            -- Do not switch a real target on a predicted death.
+                            current_terminal25=true
+                        end
+                    end
+                    if slot_state24 and target.kind=='sweep' then eval_special=mod._sms.contact_slot_power24(slot24)
+                    elseif ctx.hammer146 and timing_state24 and start24~=nil and target.kind=='sweep' then
+                        eval_special=timing_state24.powered==true and timing_state24.special_expiry~=nil
+                            and start24<timing_state24.special_expiry
+                    end
+                end
+                local immediate, features, damage = mod._sms.attack_utility(target, eval_special, eval_ctx)
+                local step_time = exact_step24 or mod._sms.edge_time(edge, target, ctx, elapsed)
+                if type(step_time)=='number' and step_time==step_time and step_time>0 and step_time<math.huge
+                    and not (ctx.ordered_native27 and elapsed>0 and not exact_step24)
+                    and not (damage and damage.phase_unknown22 and behavior == "direct" and not preferred)
+                    and mod._sms.edge_safety(edge, target, features, ctx, elapsed) then
                     if edge.kind == "reset" then immediate = immediate - CFG.SMART_MELEE_SOLVER_RESET_COST end
                     if special_setup then
                         immediate = immediate - CFG.SMART_MELEE_SOLVER_SPECIAL_SETUP_COST
-                        local after_value = mod._sms.reachable_frontier_snapshot(actions, action_name, true, ctx).value
+                        local after_value = marginal and marginal.after and marginal.after.value or (not ctx.ordered_native27 and mod._sms.reachable_frontier_snapshot(actions, action_name, true, ctx).value) or -math.huge
                         if after_value > -math.huge and normal_reachable > -math.huge then
                             local gain = after_value - normal_reachable
                             if gain > 0 then immediate = immediate + gain * CFG.SMART_MELEE_SOLVER_SETUP_GAIN_WEIGHT end
                         end
-                        if marginal then immediate = immediate + marginal.score end
+                        if marginal and type(marginal.score)=='number' then immediate = immediate + marginal.score end
                     elseif special_toggle then
                         immediate = immediate - CFG.SMART_MELEE_SOLVER_MODE_SWITCH_COST
                         local mode_gain = mod._sms.mode_switch_context_bonus(
@@ -278,7 +352,7 @@ return function(shared)
                     end
 
                     local consumed_special = next_special
-                    if features and features.direct and next_special and not special_toggle then
+                    if not slot_state24 and features and features.direct and next_special and not special_toggle then
                         if ctx.persistent_mode_after_action18 then
                             consumed_special=ctx.persistent_mode_after_action18(target,features.special_variant)
                         else
@@ -286,17 +360,63 @@ return function(shared)
                             consumed_special=not features.special_variant
                         end
                     end
-                    if preferred and (special_setup or special_toggle)
+                    if not exact_step24 and preferred and (special_setup or special_toggle)
                         and type(target.total_time)=='number' and target.total_time<math.huge then
                         step_time=math.max(step_time,target.total_time/ctx.time_scale27)
                     end
-                    if special_setup and marginal and marginal.impact_cooldown146 then
+                    if not slot_state24 and special_setup and marginal and marginal.impact_cooldown146 then
                         consumed_special=step_time<marginal.impact_cooldown146.expires
                     end
+                    local next_slot24,next_timing24
+                    if slot24 and start24~=nil and event25~=nil then
+                        if target.kind=='sweep' then
+                            -- Use the same native conditional abort/sticky descriptors.
+                            -- Unsupported delayed damage stays terminal in this fallback.
+                            local pred={}
+                            for k,v in pairs(damage or {}) do pred[k]=v end
+                            local victim=ctx.targets and ctx.targets[1] or ctx.status
+                            pred.forced_abort22=mod._sms.forced_primary_abort22(target,eval_special,victim,ctx)
+                            if not budget or not budget.stop() then
+                                pred.sticky_contact22=mod._sms.sticky_contact22(target,eval_special,ctx,victim)
+                            end
+                            next_slot24=mod._sms.contact_slot_hit24(slot24,target,eval_special,ctx,pred,start24,event25,scale24)
+                        else
+                            next_slot24=mod._sms.contact_setup25(slot24,target,ctx,start24,scale24)
+                        end
+                        if next_slot24 then
+                            -- The next request must advance the same pending activation,
+                            -- exit and finish; do not assume completion at input time.
+                            local advanced=mod._sms.contact_slot_at24(next_slot24,elapsed+step_time)
+                            consumed_special=mod._sms.contact_slot_power24(advanced)
+                            next_slot24=advanced
+                            next_timing24={node=edge.action_name,path={true},elapsed=elapsed+step_time,
+                                sweep_start23=start24,action_scale18=scale24,prev_hit_delay=0,contact_slot24=next_slot24}
+                        end
+                    end
                     local future, tail, future_aim = 0, {}, nil
-                    if elapsed + step_time < CFG.SMART_MELEE_SOLVER_HORIZON then
+                    -- A non-sweep setup with unsupported activation timing is
+                    -- still an admitted root candidate, not an invented charge.
+                    if ctx.ordered_native27 and not slot_state24 and exact_step24 and start24~=nil then
+                        if ctx.hammer146 and target.kind~='sweep' then
+                            local prior=timing_state24 or {node=action_name,path={},elapsed=elapsed,
+                                prev_hit_delay=0,powered=special_active,special_expiry=ctx.hammer146.expires}
+                            next_timing24=mod._sms.ordered_setup_state27(actions,ctx,prior,edge)
+                            if next_timing24 then consumed_special=next_timing24.powered end
+                        else
+                            next_timing24={node=edge.action_name,path={true},elapsed=elapsed+step_time,
+                                sweep_start23=start24,action_scale18=scale24,prev_hit_delay=0,powered=consumed_special}
+                            -- Existing native hammer contact projection remains
+                            -- authoritative; no invented second powered fallback hit.
+                            if ctx.hammer146 then next_timing24=nil end
+                        end
+                    end
+                    if next_timing24 and ctx.ordered_native27 and target.kind~='sweep'
+                        and not mod._sms.route_input28(next_timing24,ctx,edge) then next_timing24=nil end
+                    local resource_continue=(not slot_state24 or next_slot24 and next_slot24.known)
+                        and (not ctx.ordered_native27 or next_timing24~=nil)
+                    if resource_continue and not current_terminal25 and not (damage and damage.phase_unknown22) and elapsed + step_time < CFG.SMART_MELEE_SOLVER_HORIZON then
                         future, tail, future_aim = mod._sms.search(actions, edge.action_name, consumed_special,
-                            ctx, depth - 1, elapsed + step_time, seen)
+                            ctx, depth - 1, elapsed + step_time, seen,nil,next_slot24,next_timing24)
                     end
                     local speed_weight = 1 / math.max(CFG.SMART_MELEE_SOLVER_MIN_STEP, step_time)
                     local future_discount = (special_setup or special_toggle)

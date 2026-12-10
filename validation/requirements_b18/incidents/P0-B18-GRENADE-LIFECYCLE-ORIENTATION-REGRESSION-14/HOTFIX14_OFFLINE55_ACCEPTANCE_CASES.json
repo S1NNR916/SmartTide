@@ -1,0 +1,82 @@
+[
+  {
+    "id": "OFFLINE55-001",
+    "incident": "P0-B18-GRENADE-LIFECYCLE-ORIENTATION-REGRESSION-14",
+    "area": "EMPOWERING-OWNER",
+    "requirement": "Host owned Prayer buff start and refresh qualify exact recipient actor and instance; wrong caster, foreign refresh, stale context and unmatched queue not credited.",
+    "executable_acceptance": "NOT_ATTEMPTED",
+    "evidence": "PENDING_INDEPENDENT_CURRENT_BUILD_AND_INSTALLED_BYTES"
+  },
+  {
+    "id": "OFFLINE55-002",
+    "incident": "P0-B18-GRENADE-LIFECYCLE-ORIENTATION-REGRESSION-14",
+    "area": "EMPOWERING-STAGGER",
+    "requirement": "Native generic explosion zero damage profile and actual stagger result; no predicted damage or fabricated immunity break.",
+    "executable_acceptance": "NOT_ATTEMPTED",
+    "evidence": "PENDING_INDEPENDENT_CURRENT_BUILD_AND_INSTALLED_BYTES"
+  },
+  {
+    "id": "OFFLINE55-003",
+    "incident": "P0-B18-GRENADE-LIFECYCLE-ORIENTATION-REGRESSION-14",
+    "area": "QUEUE-RESUME",
+    "requirement": "Native queued row candidate cursor resumes across frames; bounded expiry and exact actor/candidate, profile, source position and world/generation identity; no nearby unrelated result attributed.",
+    "executable_acceptance": "NOT_ATTEMPTED",
+    "evidence": "PENDING_INDEPENDENT_CURRENT_BUILD_AND_INSTALLED_BYTES"
+  },
+  {
+    "id": "OFFLINE55-004",
+    "incident": "P0-B18-GRENADE-LIFECYCLE-ORIENTATION-REGRESSION-14",
+    "area": "NESTED-RETURN",
+    "requirement": "Native Attack.execute packed returns preserved; nested same-target native attack disqualifies ambiguous health delta; throw restores observational scope.",
+    "executable_acceptance": "NOT_ATTEMPTED",
+    "evidence": "PENDING_INDEPENDENT_CURRENT_BUILD_AND_INSTALLED_BYTES"
+  },
+  {
+    "id": "OFFLINE55-005",
+    "incident": "P0-B18-GRENADE-LIFECYCLE-ORIENTATION-REGRESSION-14",
+    "area": "HOLY-CLOSE",
+    "requirement": "Exact Condemning close profile and projectile actor stat mapping for resistant/disgustingly resilient armor; report actual outcome without causal incremental damage claim.",
+    "executable_acceptance": "NOT_ATTEMPTED",
+    "evidence": "PENDING_INDEPENDENT_CURRENT_BUILD_AND_INSTALLED_BYTES"
+  },
+  {
+    "id": "OFFLINE55-006",
+    "incident": "P0-B18-GRENADE-LIFECYCLE-ORIENTATION-REGRESSION-14",
+    "area": "HOLY-OUTER",
+    "requirement": "Outer mapping unsupported by exact native consumer: unknown, never fabricate armor benefit; unrelated or missing profile/actor/stat remains unqualified.",
+    "executable_acceptance": "NOT_ATTEMPTED",
+    "evidence": "PENDING_INDEPENDENT_CURRENT_BUILD_AND_INSTALLED_BYTES"
+  },
+  {
+    "id": "OFFLINE55-007",
+    "incident": "P0-B18-GRENADE-LIFECYCLE-ORIENTATION-REGRESSION-14",
+    "area": "PRAYER-F-G-RETURN",
+    "requirement": "For both selected ability slots, finished native cast followed by exact automatic wield_previous return; previous action context and previous weapon match, then actual previous slot readback.",
+    "executable_acceptance": "NOT_ATTEMPTED",
+    "evidence": "PENDING_INDEPENDENT_CURRENT_BUILD_AND_INSTALLED_BYTES"
+  },
+  {
+    "id": "OFFLINE55-008",
+    "incident": "P0-B18-GRENADE-LIFECYCLE-ORIENTATION-REGRESSION-14",
+    "area": "PRAYER-NO-CAST",
+    "requirement": "Native no-running/no-charge return after completed wield without cast is terminal but not paid or completed; no fake cast receipt.",
+    "executable_acceptance": "NOT_ATTEMPTED",
+    "evidence": "PENDING_INDEPENDENT_CURRENT_BUILD_AND_INSTALLED_BYTES"
+  },
+  {
+    "id": "OFFLINE55-009",
+    "incident": "P0-B18-GRENADE-LIFECYCLE-ORIENTATION-REGRESSION-14",
+    "area": "PRAYER-MANUAL",
+    "requirement": "Manual/foreign swap, stale owner, mismatched action or previous weapon, simulation reset and expired witness cannot masquerade as exact native return.",
+    "executable_acceptance": "NOT_ATTEMPTED",
+    "evidence": "PENDING_INDEPENDENT_CURRENT_BUILD_AND_INSTALLED_BYTES"
+  },
+  {
+    "id": "OFFLINE55-010",
+    "incident": "P0-B18-GRENADE-LIFECYCLE-ORIENTATION-REGRESSION-14",
+    "area": "PRESERVE-ROUTES",
+    "requirement": "Prior Prayer protected-hit/revive, Holy cleanse and unrelated return paths preserved; no new input writer or synthetic settlement.",
+    "executable_acceptance": "NOT_ATTEMPTED",
+    "evidence": "PENDING_INDEPENDENT_CURRENT_BUILD_AND_INSTALLED_BYTES"
+  }
+]

@@ -25,6 +25,30 @@ function M.install(core)
     local api={VERSION='1.2.0-NEXT49',source='SmartCombatCore'}
     function api:time() return core.smart_time end
     function api:runtime() return core.smart_runtime_services end
+    function api:begin_family_optional(owner,seconds)
+        local runtime=self:runtime()
+        local budget=runtime and runtime.budget
+        if not budget or type(budget.begin_optional)~='function' then
+            return function() return true,'BUDGET_PROVIDER_UNAVAILABLE' end,function() end,'BUDGET_PROVIDER_UNAVAILABLE'
+        end
+        local stop,token,why=budget:begin_optional(owner,seconds,'family')
+        return stop,function() return budget:finish_optional(token) end,why
+    end
+    -- S03: synchronous optional work uses the existing family token. A
+    -- deferred or failed optional comparison must not retain an open scope.
+    function api:run_family_optional(owner,seconds,work)
+        local stop,finish=self:begin_family_optional(owner,seconds)
+        if stop() then finish();return nil end
+        local ok,a,b,c,d,e=pcall(work,stop)
+        local expired=stop()
+        local valid,expired_at_close=finish()
+        if not ok then
+            stats.optional_errors18=(stats.optional_errors18 or 0)+1
+            return nil
+        end
+        if expired or expired_at_close or valid==false then return nil end
+        return a,b,c,d,e
+    end
     function api:effectiveness() return core._smart_effectiveness end
     function api:shot_calibration()
         local e=core._smart_effectiveness;return e and e.shots or nil
@@ -34,6 +58,14 @@ function M.install(core)
     function api:learning() return core.smart_learning end
     function api:learning_impact() return core._smart_learning_impact end
     function api:context(t) return context:get(t) end
+    -- Fresh native commitment query for existing automatic writers. Unknown
+    -- is a conservative new-start veto, never a modification of manual input.
+    function api:reload_protection19(unit,cache,lookup,index,raw_pressed,source20)
+        if type(core._reload_protection19)~="function" then return true,"reload-owner-unavailable19" end
+        local ok,protected,reason=pcall(core._reload_protection19,unit,cache,lookup,index,raw_pressed,source20)
+        if not ok then return true,"reload-read-error19" end
+        return protected,reason
+    end
     function api:forecast_local_player() return context:local_player() end
     function api:forecast_player_labels(player) return context:player_labels(player) end
     function api:forecast_player_build(player,include_talents) return context:player_build(player,include_talents) end

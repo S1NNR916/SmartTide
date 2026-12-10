@@ -181,10 +181,7 @@ return function(shared)
     		return
     	end
     	local mt = _main_now()
-    	-- Resource/cast confirmation lock: after a synthetic empowerment press we wait long
-    	-- enough for the charge/buff state to replicate before considering another spend.
-    	-- Combined with target hysteresis this prevents rapid target changes burning charges.
-    	if mt < (mod._base_skill_confirm_until or 0) then return end
+        if mod._skull_base_waiting() then return end
     	if mod._base_skill_auto_stage == "press" then
     		if mt - (mod._base_skill_auto_started_t or mt) > CFG.BASE_SKILL_AUTO_PRESS_TIMEOUT then
     			mod._skill_trace_end("base", "CANCEL", "press-timeout", _fmt("limit=%.2f", CFG.BASE_SKILL_AUTO_PRESS_TIMEOUT))
@@ -259,6 +256,7 @@ return function(shared)
     end
 
     function _heal_auto_cancel(retry_delay, native_finished_or_manual)
+        mod._skull_cast_cancel("heal", "aim-retired")
     	if mod._heal_auto_stage == "hold" and not native_finished_or_manual then mod._order_cancel_begin("heal") end
         mod._order_forget_aim18('heal')
     	if mod._heal_view_saved_yaw ~= nil then
@@ -400,6 +398,7 @@ return function(shared)
     -- game's real target validation and aim lock, then _get releases the hold to launch.
     -- Real player input always wins and immediately cancels the synthetic sequence.
     function _auto_heal_tick(t, ctx)
+        if mod._skull_cast_settling() then return end
     	if mod._order_cancel or mod._order_faulted then return end
     	if ctx.kind ~= KIND_SKULL or not _opt("heal_full_auto", false) then
     		if mod._heal_auto_stage then
@@ -641,6 +640,7 @@ return function(shared)
     end
 
     function _flame_auto_cancel(retry_delay, native_finished_or_manual)
+        mod._skull_cast_cancel("flame", "aim-retired")
     	if mod._flame_auto_stage == "hold" and not native_finished_or_manual then mod._order_cancel_begin("flame") end
         mod._order_forget_aim18('flame')
     	if mod._flame_view_saved_yaw ~= nil then

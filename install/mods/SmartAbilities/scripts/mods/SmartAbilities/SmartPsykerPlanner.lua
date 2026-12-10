@@ -93,6 +93,7 @@ function M.build(c)
                     zoom=zoom_link and zoom_link.chain_time/scale(zoom,c.stats,c.weapon) or 0,
                     recovery=a.total_time/action_scale,
                     speed=speed,search_radius=guidance and guidance.broadphase_radius,
+                    owner_search_range=guidance and guidance.distance_to_owner_requirement,
                     range=finite(range) and range or (aimed and 40 or 22),
                     min_range=precision and precision.min_range or 1}
             end
@@ -168,30 +169,74 @@ function M.assail_capacity(s,mode,pool)
     if mode.cost==0 then return math.floor(pool.charges) end
     return math.max(0,math.min(math.floor(pool.charges),math.floor((1-1e-6-s.peril)/mode.cost)))
 end
-local function assail_secondary(s,model,mode,first)
-    if not model.assail_cleave or not finite(mode.search_radius) or not model.chain_los
-        or not model.assail_cleave(mode,first) then return nil end
-    local radius_sq=mode.search_radius*mode.search_radius
-    local best,best_distance
+local ASSAIL_SECONDARY_PROBES=8
+local ASSAIL_NEIGHBOUR_LIMIT=4
+local function assail_neighbours(s,model,first,stop)
+    local snapshot=s.assail_neighbours
+    if not snapshot or snapshot.enemies~=s.enemies or snapshot.model~=model then
+        snapshot={enemies=s.enemies,model=model,shortlists={},size=0}
+        s.assail_neighbours=snapshot
+    end
+    local shortlist=snapshot.shortlists[first.unit]
+    if shortlist then return shortlist end
+    shortlist={}
+    local radius=0
+    for _,strategy in ipairs(ASSAIL_MODES) do
+        local mode=model[strategy]
+        if mode and finite(mode.search_radius) then radius=math.max(radius,mode.search_radius) end
+    end
+    local radius_sq=radius*radius
     for _,other in ipairs(s.enemies or {}) do
-        if other.unit~=first.unit and legal(other,s) and not other.controlled
+        if stop() then return shortlist end -- do not cache an incomplete neighbour snapshot
+        if other.unit and other.unit~=first.unit and legal(other,s) and not other.controlled
             and finite(other.x) and finite(other.y) and finite(other.z) then
             local dx,dy,dz=other.x-first.x,other.y-first.y,other.z-first.z
             local squared=dx*dx+dy*dy+dz*dz
-            if squared<=radius_sq and (not best_distance or squared<best_distance) then
-                best,best_distance=other,squared
+            if squared<=radius_sq then
+                local position=#shortlist+1
+                while position>1 and squared<shortlist[position-1].distance_squared do position=position-1 end
+                if position<=ASSAIL_NEIGHBOUR_LIMIT then
+                    if #shortlist==ASSAIL_NEIGHBOUR_LIMIT then shortlist[ASSAIL_NEIGHBOUR_LIMIT]=nil end
+                    table.insert(shortlist,position,{enemy=other,distance_squared=squared})
+                end
             end
         end
     end
-    -- Price one credible retarget conservatively, without counting every
-    -- enemy in the native search radius or promising a second collision.
-    if best and model.chain_los(first,best) then return best end
+    if snapshot.size<2*ASSAIL_SECONDARY_PROBES then
+        snapshot.shortlists[first.unit]=shortlist
+        snapshot.size=snapshot.size+1
+    end
+    return shortlist
 end
-function M.assail(s,strategy,preferred,last_shard,following)
+local function assail_secondary(s,model,mode,first,budget,stop)
+    if stop() or not model.assail_cleave or not finite(mode.search_radius) or mode.search_radius<=0
+        or not model.chain_los or not model.assail_cleave(mode,first) then return nil,nil,0 end
+    local radius_sq=mode.search_radius*mode.search_radius
+    local probes=0
+    for _,candidate in ipairs(assail_neighbours(s,model,first,stop)) do
+        if stop() or probes>=budget or candidate.distance_squared>radius_sq then break end
+        local other=candidate.enemy
+        local in_owner_range=not finite(mode.owner_search_range)
+            or finite(other.distance) and other.distance<=mode.owner_search_range
+        if in_owner_range and finite(other.health) and other.health>0 then
+            probes=probes+1
+            if model.chain_los(first,other) then
+                local follow=damage(model,mode,other)
+                if follow then return other,math.min(1,follow/other.health),probes end
+            end
+        end
+    end
+    return nil,nil,probes
+end
+local function assail_plan(s,strategy,preferred,last_shard,following,max_available,stop)
     local model=s and s.psyker
     local mode=model and model[strategy]
     local pool=s and s.abilities and s.abilities.psyker_throwing_knives
     local available=M.assail_capacity(s,mode,pool)
+    if max_available~=nil then
+        if not finite(max_available) or max_available<0 or max_available~=math.floor(max_available) then return nil end
+        available=math.min(available,max_available)
+    end
     if available<1 or type(s.tti)~='number' then return nil end
     local equipped=s.weapon_slot=='slot_grenade_ability'
     local startup=mode.startup+(equipped and 0 or mode.equip or 0)
@@ -200,8 +245,9 @@ function M.assail(s,strategy,preferred,last_shard,following)
     if startup>window then return nil end
     local possible=math.min(available,1+math.floor((window-startup)/mode.cadence))
     local best,score,detail
-    local secondary_checks=0
+    local secondary_checks,secondary_budget=0,ASSAIL_SECONDARY_PROBES
     for _,e in ipairs(s.enemies or {}) do
+        if not preferred and stop() then break end
         if legal(e,s) and not e.controlled and finite(e.distance)
             and e.distance>=math.max(2.8,mode.min_range or 1) and e.distance<=mode.range
             and (preferred==nil or preferred==e.unit) then
@@ -212,13 +258,12 @@ function M.assail(s,strategy,preferred,last_shard,following)
                 local first_value=math.min(1,d/hp)
                 local priority=e.special or e.sniper or (e.elite and e.ranged)
                 local secondary,secondary_value
-                if first_value>=.35 and secondary_checks<8 and finite(e.x) and finite(e.y) and finite(e.z) then
+                if not stop() and first_value>=.35 and secondary_checks<ASSAIL_SECONDARY_PROBES and secondary_budget>0
+                    and e.unit and finite(e.x) and finite(e.y) and finite(e.z) then
                     secondary_checks=secondary_checks+1
-                    secondary=assail_secondary(s,model,mode,e)
-                    local follow=secondary and damage(model,mode,secondary)
-                    if follow and finite(secondary.health) and secondary.health>0 then
-                        secondary_value=math.min(1,follow/secondary.health)
-                    end
+                    local probes
+                    secondary,secondary_value,probes=assail_secondary(s,model,mode,e,secondary_budget,stop)
+                    secondary_budget=secondary_budget-probes
                 end
                 local group_value=secondary_value and .5*secondary_value or 0
                 local can_spend_last=not last_shard or (priority and needed==1
@@ -255,18 +300,33 @@ function M.assail(s,strategy,preferred,last_shard,following)
     end
     return best,score,detail
 end
+function M.assail(s,strategy,preferred,last_shard,following,max_available)
+    local core=type(get_mod)=='function' and get_mod('SmartCombatCore')
+    local api=core and core.smart_api
+    local stop,finish
+    if api and api.begin_family_optional then stop,finish=api:begin_family_optional('SmartAbilities.Assail',.003) end
+    stop=stop or function() return true end
+    local ok,best,score,detail=pcall(assail_plan,s,strategy,preferred,last_shard,following,max_available,stop)
+    local valid=finish and finish()
+    if not ok then error(best,0) end
+    if valid==false then return nil end
+    return best,score,detail
+end
 -- Replan only BETWEEN acknowledged shards. Resource/damage values are the
 -- same live native model as initial selection; no promised future kills.
-function M.assail_followup(s,strategy,reserve)
+function M.assail_followup_capacity(s,strategy,reserve)
     local model=s and s.psyker
     local mode=model and model[strategy]
     local pool=s and s.abilities and s.abilities.psyker_throwing_knives
-    if not mode or not pool or not finite(pool.charges) or not finite(s.peril) then return nil end
-    local available=math.min(M.assail_capacity(s,mode,pool),math.floor(pool.charges)-(reserve and 1 or 0))
+    if not mode or not pool or not finite(pool.charges) or not finite(s.peril) then return 0 end
+    return math.max(0,math.min(M.assail_capacity(s,mode,pool),math.floor(pool.charges)-(reserve and 1 or 0)))
+end
+function M.assail_followup(s,strategy,reserve)
+    local available=M.assail_followup_capacity(s,strategy,reserve)
     if available<1 then return nil end
-    local e,v,detail=M.assail(s,strategy,nil,false,true)
+    local e,v,detail=M.assail(s,strategy,nil,false,true,available)
     if not e then return nil end
-    return e,{available=available,needed=detail.shards,
+    return e,{available=detail.available,needed=detail.shards,
         time_to_kill=detail.time_to_kill,damage=detail.damage,score=v}
 end
 -- WarpCharge.increase_over_time switches to full_rate at charge_level=1.

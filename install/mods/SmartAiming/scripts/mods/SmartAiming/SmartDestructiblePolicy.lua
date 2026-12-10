@@ -26,7 +26,7 @@ M.DEFAULTS = {
     dt88_enabled=true, dt88_filtration=true, dt88_druglab=true,
     dt88_tank_shields=true, dt88_fuseboxes=true, dt88_train_cogitators=true,
     dt88_heresy_altars=true, dt88_ice_chunks=true,
-    dt88_nurgle_totems=false, dt88_barrels=false,
+    dt88_nurgle_totems=false, dt88_barrels=true,
     dt88_environmental_hazards=false, dt88_ammo_saving=true,
 }
 

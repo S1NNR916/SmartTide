@@ -1,0 +1,7 @@
+concept,production_caller,disposition,evidence
+_zone_point,SmartAimingDamageAndWeakspots,SOURCE_CORRECTED,HitZone.get_actor_names then native hit_zone_center_of_mass; reject invalid vector.
+_zone_actor_names28 / _zone_actor_point28,SmartAimingTargetEvaluation._final_damage_candidates,RECONCILED_WITH_114_TARGETED,1.14 HitZone.get_name/get_actor_names use current unit_data; Actor.unit and native zone exact; current dynamic center_of_mass/static position.
+_final_damage_candidates,SmartAimingTargetEvaluation,ALREADY_IMPLEMENTED,"Maximum six current actor probes for missing head/natural weakspot native hitscan zone, same selected unit and optional deadline."
+_selected_collision28 / collision_hits28 / _shot_first_hit,SmartAimingWeaponAndVisibility,RECONCILED_WITH_114_TARGETED,1.14 ActionShootHitScan._shoot configured ray/sphere and HitScan.raycast/sphere_sweep preserve current-pose query with rewind 0; optional extra raycast parameters not used by current native implementation. Selected exact config and identity retained. Not server rewound receipt.
+_native_contact_forecast29 / SmartAoEValue.choose_contacts29,Existing geometry owners,PARTIAL_SOURCE,Preserved prior selected hitmass and native contact forecast; no global 1.14 new-family certificate.
+HitboxView meshes/shape database/rendering,No installed caller,INTENTIONALLY_NOT_IMPORTED,"Supplied reference hash verified; no mesh, rendering, hiding, static tables, or new scanner installed."

@@ -1,0 +1,88 @@
+{
+  "incident_id": "P0-B18-NIL-SCOPE-SHOT-SIGNATURE-REGRESSION-06",
+  "formal_acceptance": "NOT_ATTEMPTED",
+  "execution_authorized": false,
+  "original_denominators_unchanged": true,
+  "existing_owner_units": [
+    "F03-SETTLE",
+    "N01-PENANCE",
+    "R01-NATIVE-RECEIPT",
+    "R01-HITSCAN-GEOMETRY"
+  ],
+  "cases": [
+    {
+      "id": "HOTFIX6-CALLBACK-01",
+      "definition": "Ordinary native buff events with no queued child scope; exact server-side guard and no nil global.",
+      "status": "NOT_ATTEMPTED",
+      "evidence": "Actual current native runtime observation; no synthetic receipt; verify original forwarding and exact native identity as applicable."
+    },
+    {
+      "id": "HOTFIX6-CALLBACK-02",
+      "definition": "Flash-pending on_hit event preserves native event enum and exact queued proc attribution.",
+      "status": "NOT_ATTEMPTED",
+      "evidence": "Actual current native runtime observation; no synthetic receipt; verify original forwarding and exact native identity as applicable."
+    },
+    {
+      "id": "HOTFIX6-CALLBACK-03",
+      "definition": "Missing optional native capability: observer unsupported without fake event values or native receipts.",
+      "status": "NOT_ATTEMPTED",
+      "evidence": "Actual current native runtime observation; no synthetic receipt; verify original forwarding and exact native identity as applicable."
+    },
+    {
+      "id": "HOTFIX6-CALLBACK-04",
+      "definition": "Legacy 1.13 native shot layout: exact vector/quaternion, power, charge, time and configuration.",
+      "status": "NOT_ATTEMPTED",
+      "evidence": "Actual current native runtime observation; no synthetic receipt; verify original forwarding and exact native identity as applicable."
+    },
+    {
+      "id": "HOTFIX6-CALLBACK-05",
+      "definition": "Observed 1.14 hitscan dt/t-prefixed layout: correct observer interpretation, original args unchanged.",
+      "status": "NOT_ATTEMPTED",
+      "evidence": "Actual current native runtime observation; no synthetic receipt; verify original forwarding and exact native identity as applicable."
+    },
+    {
+      "id": "HOTFIX6-CALLBACK-06",
+      "definition": "Unsupported or ambiguous signature: no geometry, config, time or receipt fabricated.",
+      "status": "NOT_ATTEMPTED",
+      "evidence": "Actual current native runtime observation; no synthetic receipt; verify original forwarding and exact native identity as applicable."
+    },
+    {
+      "id": "HOTFIX6-CALLBACK-07",
+      "definition": "Native vector/quaternion validity boundaries reject scalars/invalid objects without forwarding mutation.",
+      "status": "NOT_ATTEMPTED",
+      "evidence": "Actual current native runtime observation; no synthetic receipt; verify original forwarding and exact native identity as applicable."
+    },
+    {
+      "id": "HOTFIX6-CALLBACK-08",
+      "definition": "Observer failure: original native call exactly once, full returns and native errors preserved.",
+      "status": "NOT_ATTEMPTED",
+      "evidence": "Actual current native runtime observation; no synthetic receipt; verify original forwarding and exact native identity as applicable."
+    },
+    {
+      "id": "HOTFIX6-CALLBACK-09",
+      "definition": "Current-context/equipment/world retirement and resimulation do not authorize stale observer scope.",
+      "status": "NOT_ATTEMPTED",
+      "evidence": "Actual current native runtime observation; no synthetic receipt; verify original forwarding and exact native identity as applicable."
+    },
+    {
+      "id": "HOTFIX6-CALLBACK-10",
+      "definition": "Native shot/payment/settlement receipt attribution requires actual native owner/config and evidence.",
+      "status": "NOT_ATTEMPTED",
+      "evidence": "Actual current native runtime observation; no synthetic receipt; verify original forwarding and exact native identity as applicable."
+    },
+    {
+      "id": "HOTFIX6-CALLBACK-11",
+      "definition": "Existing SmartMatchmaking supported/unsupported/deferred registration states remain accurate.",
+      "status": "NOT_ATTEMPTED",
+      "evidence": "Actual current native runtime observation; no synthetic receipt; verify original forwarding and exact native identity as applicable."
+    },
+    {
+      "id": "HOTFIX6-CALLBACK-12",
+      "definition": "Independent shooting-range and normal mission run, no repeated proc_events or numeric quaternion exception; broader 1.14 compatibility remains separate.",
+      "status": "NOT_ATTEMPTED",
+      "evidence": "Actual current native runtime observation; no synthetic receipt; verify original forwarding and exact native identity as applicable."
+    }
+  ],
+  "previous_supplemental_count": 214,
+  "current_supplemental_plus_HOTFIX6_count": 226
+}

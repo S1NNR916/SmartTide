@@ -395,11 +395,11 @@ local function curio_record_owned_candidate(candidate, policy)
 	-- unlock based on optimistic in-queue purchases during this rotation.
 end
 
-local function candidate_improves_owned(candidate, policy)
+local function candidate_improves_owned(candidate, policy, progression62)
 	if candidate and candidate.kind == "godroll" then
 		local godroll_policy = type(policy) == "table" and policy.godroll or policy
 
-		return GodrollStore.candidate_improves_owned(candidate, godroll_policy)
+		return GodrollStore.candidate_improves_owned(candidate, godroll_policy, progression62)
 	end
 
 	local curio_policy = type(policy) == "table" and policy.curio or policy
@@ -712,7 +712,7 @@ local function defer_store_read(mod)
 	end
 end
 
-local function scan_candidates(mod, token, minimum_rotation_boundary_ms, processed_offer_keys)
+local function scan_candidates(mod, token, minimum_rotation_boundary_ms, processed_offer_keys, progression60)
 	local deferred = defer_store_read(mod)
 	if deferred then return deferred end
 	local profiles_service = Managers and Managers.data_service and Managers.data_service.profiles
@@ -756,7 +756,7 @@ local function scan_candidates(mod, token, minimum_rotation_boundary_ms, process
 
 		cache_profiles(mod, profiles)
 
-		if type(GodrollStore.favorite_owned) == "function" then
+		if not progression60 and type(GodrollStore.favorite_owned) == "function" then
 			local favorite_ok, favorite_count = pcall(GodrollStore.favorite_owned, mod, result and result.gear, profiles)
 
 			if not favorite_ok then
@@ -784,6 +784,39 @@ local function scan_candidates(mod, token, minimum_rotation_boundary_ms, process
 		local candidates = {}
 		local chain = Promise.resolved()
 		local diagnostics = new_scan_diagnostics()
+        local function observe60(profile,offers,kind,expiry)
+            if not progression60 then return end
+            if not context_is_current(mod,token) or type(offers)~="table" then progression60.unknown=progression60.unknown+1;return end
+            local boundary=sane_rotation_boundary(expiry,server_time())
+            if kind~="brunt" and not boundary then progression60.unknown=progression60.unknown+1 end
+            if boundary then progression60.valid_until60=math.min(progression60.valid_until60 or boundary,boundary) end
+            local classify=function(offer,item)
+                if not offer_is_active(offer) then return false end
+                local sku=offer and offer.sku
+                if not sku or sku.category~="item_instance" then return false end
+                if not item then progression60.unknown=progression60.unknown+1;return false end
+                if item.item_type~="WEAPON_MELEE" and item.item_type~="WEAPON_RANGED" then return false end
+                local v=GodrollStore.verdict_for_archetype(item,archetype_name(profile))
+                if type(v)~="table" then progression60.unknown=progression60.unknown+1;return false end
+                local possible=GodrollStore.normalized_offer(mod,profile,offer)
+                if possible then
+                    if kind=="brunt" then progression60.goods_godroll=progression60.goods_godroll+1 end
+                    return false
+                end
+                if v.status~="not_god" or v.better_mark~=nil then progression60.unknown=progression60.unknown+1;return false end
+                local count=0
+                for _,value in pairs(v.percentages or {}) do if type(value)~="number" then progression60.unknown=progression60.unknown+1;return false end;count=count+1 end
+                if count~=5 then progression60.unknown=progression60.unknown+1 end
+                return count==5
+            end
+            local ok,summary=pcall(progression60.backend.summarize_store60,progression60.backend,
+                {offers=offers,current_rotation_end=expiry},kind,classify)
+            if not ok or type(summary)~="table" or summary.available~=true or summary.offer_count~=#summary.offers then
+                progression60.unknown=progression60.unknown+1;return
+            end
+            progression60.sources[#progression60.sources+1]={kind=kind,store=summary,owner60=tostring(profile.character_id),progression60=true}
+            progression60.owners[tostring(profile.character_id)]=true
+        end
 		local rotation_boundary_ms
 		local rotation_boundary_missing = false
 
@@ -854,6 +887,8 @@ local function scan_candidates(mod, token, minimum_rotation_boundary_ms, process
 						end
 
 						diagnostics.storefronts = diagnostics.storefronts + 1
+                        if progression60 and not observed_boundary then progression60.unknown=progression60.unknown+1 end
+                        observe60(profile,offers,"hourly",observed_boundary)
 
 						local offers_before = diagnostics.offers
 						local curios_before = diagnostics.curios
@@ -907,11 +942,30 @@ local function scan_candidates(mod, token, minimum_rotation_boundary_ms, process
                     end)
 					end)
 				else
-					log_diagnostic(mod, profile_label(profile) .. " was skipped because Darktide exposes no Armoury storefront for its archetype.")
+					if progression60 then progression60.unknown=progression60.unknown+1 end
+                    log_diagnostic(mod, profile_label(profile) .. " was skipped because Darktide exposes no Armoury storefront for its archetype.")
 				end
 			end
 		end
 
+        if progression60 then
+            for _,p in ipairs(storefront_profiles) do
+                local profile=p
+                if profile_is_enabled(mod,profile) then
+                    chain=chain:next(function()
+                        if not context_is_current(mod,token) then progression60.unknown=progression60.unknown+1;return end
+                        local mapping=StoreNames and StoreNames.by_archetype and StoreNames.by_archetype.credit_goods
+                        local interface=Managers and Managers.backend and Managers.backend.interfaces and Managers.backend.interfaces.store
+                        local method=mapping and interface and interface[mapping[archetype_name(profile)]]
+                        if type(method)~="function" then progression60.unknown=progression60.unknown+1;return end
+                        return track_read_promise(call_promise(interface,method,application_time(),profile.character_id)):next(function(storefront)
+                            local data=storefront and storefront.data
+                            observe60(profile,data and data.public,"brunt",data and data.currentRotationEnd)
+                        end):catch(function() progression60.unknown=progression60.unknown+1 end)
+                    end)
+                end
+            end
+        end
         if StoreRoutes.enabled(mod) then
             local added_mark_keys={}
             for _,profile47 in ipairs(storefront_profiles) do
@@ -932,6 +986,9 @@ local function scan_candidates(mod, token, minimum_rotation_boundary_ms, process
                                     local offers=data and data[catalogue]
                                     if type(offers)=='table' then
                                         readable_catalogues=readable_catalogues+1
+                                        if progression60 then
+                                            observe60(profile,offers,"mark",observed_rotation_boundary(storefront))
+                                        end
                                         local route={store_kind='mark',store_catalogue=catalogue}
                                         for _,offer in ipairs(offers) do
                                             -- Both normalizers demand a disclosed item_instance.
@@ -1064,6 +1121,39 @@ end
 
 CurioStore.scan_candidates = function(mod, token, minimum_rotation_boundary_ms, processed_offer_keys)
 	return scan_candidates(mod, token, minimum_rotation_boundary_ms, processed_offer_keys)
+end
+
+-- Read-only use of the existing account scan. Unknown/unresolved candidates
+-- are not proof that the higher acquisition tier is exhausted.
+function CurioStore.ordinary_offer60(mod,profile,offer)
+    if not offer_is_active(offer) or not offer.sku or offer.sku.category~='item_instance' then return false end
+    local ok,item=pcall(MasterItems.get_store_item_instance,offer.description)
+    if not ok or not item then return false end
+    local v=GodrollStore.verdict_for_archetype(item,archetype_name(profile))
+    if type(v)~='table' or v.status~='not_god' or v.better_mark~=nil or GodrollStore.normalized_offer(mod,profile,offer) then return false end
+    local n=0;for _,value in pairs(v.percentages or {}) do if type(value)~='number' then return false end;n=n+1 end
+    return n==5
+end
+function CurioStore.progression_scan60(mod,token,backend)
+    if not backend or type(backend.summarize_store60)~="function" then
+        return Promise.resolved({complete=false,reason="summary_unavailable60"})
+    end
+    local coverage={backend=backend,sources={},owners={},unknown=0,goods_godroll=0}
+    return scan_candidates(mod,token,nil,nil,coverage):next(function(scan)
+        if type(scan)~="table" or not scan.owned_policy
+            or scan.mastery_prepared53~=true or scan.mastery_known53~=true then
+            return {complete=false,reason="catalogue_or_assignment_unknown60"}
+        end
+        coverage.backend=nil
+        local now=server_time()
+        coverage.complete=scan.complete==true and coverage.unknown==0 and type(now)=="number" and type(coverage.valid_until60)=="number"
+            and coverage.valid_until60>now+5000 and scan.diagnostics.storefronts==scan.diagnostics.enabled_profiles
+        coverage.enabled_count=scan.diagnostics.enabled_profiles
+        coverage.rotation_boundary63=scan.rotation_boundary_ms
+        coverage.candidates=scan.candidates
+        coverage.owned_policy=scan.owned_policy
+        return coverage
+    end):catch(function() return {complete=false,reason="account_store_scan_failed60"} end)
 end
 
 CurioStore.fetch_storefront = fetch_storefront

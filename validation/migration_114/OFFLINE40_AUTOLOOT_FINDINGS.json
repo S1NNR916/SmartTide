@@ -1,0 +1,122 @@
+[
+  {
+    "id": "AL40-01",
+    "status": "CONFIRMED_SOURCE_GAP",
+    "source": "AutoLoot.lua:625-643; AutoLoot_data.lua:45; localization",
+    "finding": "grenades_threshold configured but never read; actual policy any missing charge.",
+    "proposed_change": "Agree threshold meaning (strict less than or <=; zero semantics) and preserve explicit native charge/disable checks.",
+    "implementation": "AWAIT_USER_APPROVAL"
+  },
+  {
+    "id": "AL40-02",
+    "status": "CONFIRMED_SOURCE_GAP",
+    "source": "AutoLoot.lua:649-698,1109-1225",
+    "finding": "Grenade absent from native selection classifier; relies on HUD even when target valid.",
+    "proposed_change": "One exact type/identity eligibility function reused by native arm and HUD fallback; no target replacement.",
+    "implementation": "AWAIT_USER_APPROVAL"
+  },
+  {
+    "id": "AL40-03",
+    "status": "CONFIRMED_SOURCE_GAP",
+    "source": "AutoLoot.lua:202-211,815,895-898,1100-1109",
+    "finding": "HUD fallback encodes unknown node as 0 and positive-only equality treats it as wildcard.",
+    "proposed_change": "Snapshot actual selected unit, node, extension, owner, interaction type; reject unknown, compare exact native zero as value.",
+    "implementation": "AWAIT_USER_APPROVAL"
+  },
+  {
+    "id": "AL40-04",
+    "status": "CONFIRMED_SOURCE_GAP",
+    "source": "AutoLoot.lua:815-862; native InteractorExtension._can_interact, _check_current_state",
+    "finding": "eligible51 only interactee condition; no explicit current interactor state/type/policy/electrified or native class predicate revalidation; stored target precedes native reselection.",
+    "proposed_change": "Revalidate actual waiting state and supported category/settings with live native condition; inspect exact frame ordering, abort unknown, preserve no target override.",
+    "implementation": "AWAIT_USER_APPROVAL"
+  },
+  {
+    "id": "AL40-05",
+    "status": "CONFIRMED_SOURCE_GAP",
+    "source": "AutoLoot.lua:649-698,1109-1225; InteracteeExtension.stopped; ExpeditionStoreHandler",
+    "finding": "Native selected paid Stimm or grenade can satisfy free pickup allowlist; no store product exclusion.",
+    "proposed_change": "Before both arming and delivery require known not-store for ordinary automation; fail closed on unknown store context; manual purchase untouched.",
+    "implementation": "AWAIT_USER_APPROVAL"
+  },
+  {
+    "id": "AL40-06",
+    "status": "CONFIRMED_SOURCE_GAP",
+    "source": "AutoLoot.lua:783-797,870-877,979-1024; native InteractorExtension.cancel_interaction",
+    "finding": "Synthetic hold uses transaction local flag without current is_interacting and exact active component check; local cancel also calls stopped; current observer conflates origin.",
+    "proposed_change": "Qualify host or actual server-origin stop separately; observe local cancel as local; revalidate live active state and stop retired holds, no replay.",
+    "implementation": "AWAIT_USER_APPROVAL"
+  },
+  {
+    "id": "AL40-07",
+    "status": "CONFIRMED_SOURCE_GAP",
+    "source": "AutoLoot.lua:102-112,65-69,996-1005,1026-1090",
+    "finding": "Missing main time becomes 0; fence key tests ext but not owner when rejecting; late negative callback can clear fence without origin or generation.",
+    "proposed_change": "Unknown clock not a timestamp; scope same owner/ext/scene/generation, distinguish late native vs local terminal; no retry on timeout alone.",
+    "implementation": "AWAIT_USER_APPROVAL"
+  },
+  {
+    "id": "AL40-08",
+    "status": "CONFIRMED_SOURCE_GAP",
+    "source": "AutoLoot.lua:158-171,745-781; SmartCombatCore readiness",
+    "finding": "External owner absence/error treated as idle in medical/deployment predicate; reload fails closed when provider missing.",
+    "proposed_change": "Respect enabled/ready actual providers, unknown active ownership blocks synthetic input only; preserve exact fresh crate handoff.",
+    "implementation": "AWAIT_USER_APPROVAL"
+  },
+  {
+    "id": "AL40-09",
+    "status": "SOURCE_LIMITATION_RUNTIME_NEEDED",
+    "source": "AutoLoot.lua:94-100,215-244,885-903,1048-1092",
+    "finding": "0.55 debounce at queue; 0.25 candidate TTL, 0.90/2.0 request TTL, 0.30 START correlation and 1.25/1.75 terminal grace can miss short targets/delayed frames; no actual current timing log.",
+    "proposed_change": "Use bounded event-linked observations and current frame/identity; tune only with external evidence, retain one-edge fence.",
+    "implementation": "AWAIT_USER_APPROVAL"
+  },
+  {
+    "id": "AL40-10",
+    "status": "CONFIRMED_SOURCE_GAP",
+    "source": "AutoLoot.lua:325-363; native Ammo.add_ammo_using_pickup_data",
+    "finding": "Local reserve_room veto differs from native allowance for missing clip; existing policy comment describes exact pickup amount/Havoc but decision is shortage only.",
+    "proposed_change": "Preserve current approved thresholds; distinguish intended team-conservation veto from defect; display actual native amount only if requested. No change until agreed.",
+    "implementation": "AWAIT_USER_APPROVAL"
+  },
+  {
+    "id": "AL40-11",
+    "status": "SOURCE_LIMITATION_RUNTIME_NEEDED",
+    "source": "AutoLoot.lua:388-401; native PickupInteraction._use_charge",
+    "finding": "Unknown crate charges not rejected locally; native target and completion authoritative, unknown not positive charge.",
+    "proposed_change": "Qualify current charge/readback for automatic one-use; no change in manual access.",
+    "implementation": "AWAIT_USER_APPROVAL"
+  },
+  {
+    "id": "AL40-12",
+    "status": "CONFIRMED_SCHEMA_DISTINCTION",
+    "source": "AutoLoot.lua:625-643; PlayerUnitAbilityExtension.max_ability_charges/uses_ability_charges/restore_ability_charge",
+    "finding": "Continuous abilities report max charges 0; native ordinary grenade eligibility cannot treat shared Faith as missing charge.",
+    "proposed_change": "Explicit equipped G/uses_ability_charges guard and native conditions; do not invent conversion. Retain normal ammo talent rules.",
+    "implementation": "AWAIT_USER_APPROVAL"
+  },
+  {
+    "id": "AL40-13",
+    "status": "SOURCE_LIMITATION_RUNTIME_NEEDED",
+    "source": "AutoLoot.lua:114-122,192-201,1100-1109; native InteracteeExtension.interaction_input; InteractorExtension._check_current_state",
+    "finding": "Interactee override input may differ from actual class input; hold always native interact_hold in ordinary lifecycle. Standard pickup templates default E.",
+    "proposed_change": "For supported classes use actual native action, require schema match, unknown overrides manual-only.",
+    "implementation": "AWAIT_USER_APPROVAL"
+  },
+  {
+    "id": "AL40-14",
+    "status": "SOURCE_LIMITATION_RUNTIME_NEEDED",
+    "source": "AutoLoot.lua:1109-1147; native HudElementInteraction._update_can_interact_target",
+    "finding": "HUD can use focus-only or stale presentation, and assumes local player and visual extension; source has no explicit parent/scene guard for all reads.",
+    "proposed_change": "Verify exact local owner and current real target, UI filter and extension existence; HUD not an authority.",
+    "implementation": "AWAIT_USER_APPROVAL"
+  },
+  {
+    "id": "AL40-15",
+    "status": "SOURCE_LIMITATION_RUNTIME_NEEDED",
+    "source": "AutoLoot.lua:101-112,1026-1098; native PlayerUnitFirstPersonExtension.fixed_update",
+    "finding": "Scene pointer/local unit not complete connection/manager generation; actual same-frame target reselection under movement/recoil not proven.",
+    "proposed_change": "Bounded native context retirement; capture read-only frame evidence with owner, selected node, start and stop; no independent scanner.",
+    "implementation": "AWAIT_USER_APPROVAL"
+  }
+]

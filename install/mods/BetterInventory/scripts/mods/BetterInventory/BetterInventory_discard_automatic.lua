@@ -78,7 +78,7 @@ end
 -- Curios retain their previous independent protection and manual quick discard
 -- remains explicitly user-controlled; no new automatic setting is enabled.
 local function allow_generic_auto_discard146(mod,item)
-    if not item then return false end
+    if not item or CleanupSafety28.protected_item37(item) then return false end
     if (item.item_type=="WEAPON_MELEE" or item.item_type=="WEAPON_RANGED"
         or (item.item_type=="GADGET" and mod and mod:get("automatic_non_godroll_migration32")==true))
        and mod and type(mod.get)=="function"

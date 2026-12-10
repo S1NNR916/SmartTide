@@ -354,9 +354,16 @@ return function(shared)
             and ws.template.weapon_special_class=="WeaponSpecialKillCountCharges" then
             local slot=ws.slot_component
             local resource=plan_context and plan_context.powered_resource146
-            if not (resource and resource.class=="WeaponSpecialKillCountCharges"
-                and slot and slot.special_active==false and resource.balance>=1
-                and slot.num_special_charges==resource.balance) then
+            local fresh=mod._sms.runtime_special_state(ws,true).resource
+            if not (resource and fresh and resource.class=="WeaponSpecialKillCountCharges"
+                and plan_context.weapon_template==ws.template and resource.template_name==ws.template_name
+                and fresh.template_name==resource.template_name and fresh.slot==resource.slot
+                and fresh.context==resource.context and fresh.start==resource.start
+                and fresh.clock==resource.clock and fresh.simulation==resource.simulation
+                and fresh.owner_epoch==resource.owner_epoch
+                and slot and slot.special_active==false and fresh.balance>=0
+                and fresh.balance==resource.balance and slot.num_special_charges==resource.balance) then
+                mod._smart_melee_special_admission146="wave-resource-owner-or-balance-changed"
                 mod._smart_melee_plan_cache_key=nil
                 return false
             end
@@ -368,6 +375,16 @@ return function(shared)
                 or not wanted and behavior~='activation'
                 or wanted and (not plan_context or not mod._sms.arc_should_deactivate(plan_context,now,ws)) then
                 return false
+            end
+            if not wanted then
+                local tweak=ws.template and ws.template.weapon_special_tweak_data
+                local required=tweak and tweak.num_charges_to_activate
+                local charges=slot.num_special_charges
+                if type(required)~="number" or required~=required or required<=0 or required==math.huge
+                    or type(charges)~="number" or charges~=charges or charges==math.huge or charges<required then
+                    mod._smart_melee_special_admission146="arc-native-charge-unavailable11"
+                    return false
+                end
             end
         end
         if not same_owned_hold and action and action.charge_template

@@ -92,5 +92,14 @@
   "additive_contracts": [],
   "latest_state": "PENDING_LATEST_SOURCE_RECONCILIATION",
   "validation_status": "NOT_ATTEMPTED",
-  "do_not_execute_validation": true
+  "do_not_execute_validation": true,
+  "additive_runtime_feedback": [
+    {
+      "id": "B18-OFFLINE10-GAMEPLAY-FEEDBACK-20261206/RUNTIME",
+      "disposition": "PENDING_RECONCILIATION",
+      "contract": "Preserve previous exhaustion and separate 737.9 and 713.2 MiB global sampled maxima; no forced GC or threshold increase.",
+      "record": "validation/requirements_b18/incidents/B18-OFFLINE10-GAMEPLAY-FEEDBACK-20261206/INCIDENT_RECORD.json",
+      "acceptance": "NOT_ATTEMPTED"
+    }
+  ]
 }

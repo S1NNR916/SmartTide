@@ -1249,7 +1249,60 @@
       }
     }
   ],
-  "latest_state": "PENDING_LATEST_SOURCE_RECONCILIATION",
+  "latest_state": "IMPLEMENTED_AWAITING_EXTERNAL_VALIDATION",
   "validation_status": "NOT_ATTEMPTED",
-  "do_not_execute_validation": true
+  "do_not_execute_validation": true,
+  "additive_runtime_feedback": [
+    {
+      "id": "B18-OFFLINE10-GAMEPLAY-FEEDBACK-20261206/RUNTIME",
+      "disposition": "PENDING_RECONCILIATION",
+      "contract": "One shared 3 ms budget across seven requirements; observed local planner 3 ms maxima not proof; optional work deferral, mandatory safety retained.",
+      "record": "validation/requirements_b18/incidents/B18-OFFLINE10-GAMEPLAY-FEEDBACK-20261206/INCIDENT_RECORD.json",
+      "acceptance": "NOT_ATTEMPTED"
+    },
+    {
+      "id": "B18-OFFLINE10-GAMEPLAY-FEEDBACK-20261206/H",
+      "disposition": "PARTIAL_SOURCE",
+      "contract": "Automation-only native selected ordinary weapon-slot affinity: require the currently registered matching slot for native ordinary auto-wield; use selected tweak override and concrete action behavior, not ability name. No ordinary switch plan. Preserve native dedicated item transitions, no-switch actions, qualified temporary lunge return, and exact active Precision Stance stop. Unknown classifications do not authorize automatic initiation. Apply to default, capped/proactive, survival and Penance candidates, delegated starts, pending timing and exact fresh pre-input commit. Retire on changed registered owner/equipment/context; never constrain physical F/G or retroactively cancel valid admitted successors. Use bounded selected configuration cache and current native legality, no extra scanner/writer.",
+      "implemented": "Shared SmartCombatAbilityCompatibility metadata and automation_slot12 policy; exact selected native configuration, template and registered read/write owner, current wielded weapon, context/start stamp. Candidate and merged-begin gate; fresh initial commit gate before Penance baseline. Desperado deferral requires compatible current ranged slot. Delegated Precision Stance start uses shared gate; active stop branch is separate. Dedicated grenade, pocketable syringe, Blitz, Relic, shield item, Drone and Claw equipment paths remain distinct; no-switch actions and native temporary unarmed lunge return preserved. Unknown unqualified transition fails closed. Native can_start and physical inputs unchanged.",
+      "remaining": "Reconcile any remaining unclassified supported concrete action variants against selected native source rather than assume exemption; A03-FG must extend existing fixture inputs and run 30 additive cases externally when authorized. Runtime/manual/return coverage and stale candidate timing remain unmeasured.",
+      "acceptance": "NOT_ATTEMPTED",
+      "record": "validation/requirements_b18/incidents/B18-OFFLINE10-GAMEPLAY-FEEDBACK-20261206/INCIDENT_RECORD.json"
+    },
+    {
+      "id": "B18-OFFLINE18-MELEE-OFFENSIVE-FIRST-20261207/I",
+      "disposition": "PARTIAL_SOURCE",
+      "contract": "Prefer useful native-legal offensive openings and continuation, without generic RMB preparation solely for proximity or graph availability; compare complete equivalent route timelines including native guard entry/hold/release, push, special activation, windup, sticky timing and recovery. No global block ban, fixed light/heavy rule, new writer, scheduler or TTK engine. Preserve physical manual input, mandatory defense, native guard-associated offensive routes, actual current safety, current committed actions and exact receipts; retire only stale owned automatic guard. Forecast is not observed TTK. Use existing 3 ms shared optional budget.",
+      "record": "validation/requirements_b18/incidents/B18-OFFLINE18-MELEE-OFFENSIVE-FIRST-20261207/INCIDENT_RECORD.json",
+      "acceptance": "NOT_ATTEMPTED",
+      "supplemental_acceptance": "validation/requirements_b18/incidents/B18-OFFLINE18-MELEE-OFFENSIVE-FIRST-20261207/OFFENSIVE_FIRST_ACCEPTANCE_CASES.json",
+      "remaining": "See current I remaining_source and finite S03 matrix; full TTK units pending.",
+      "latest_source_checkpoint": "OFFLINE-20",
+      "implemented_offline20": [
+        "SmartCombatThreatEvidence_01._ordinary_horde_melee_preempt now requires source-qualified current attack hint or approach evidence, not mere proximity alone. Real native threat and fail-soft approach handling retained; conservative change for unreplicated stationary threats requires future acceptance. No measured TTK.",
+        "SmartCombatInputArbitration.optional_finish20 and SmartDefenseCombatDecisions.mod._melee49_finish: optional sweep finish/guard valuation under existing Core sub-cap; mandatory defense and manual guard unchanged. OFFLINE-18 native guard-reset timing lower bound and idle-proxy exclusion preserved."
+      ]
+    },
+    {
+      "id": "B18-OFFLINE19-RELOAD-PROTECTION-20261207/J",
+      "disposition": "PARTIAL_SOURCE",
+      "contract": "Protect native manual and automatic reload commitments and their qualified start/continuation boundaries. Automatic injections (including personal/deployed Stimm preparation), incompatible abilities, firing, switches, maintenance, interactions and other optional input must defer. No automatic Desperado during reload or protected R intent; useful pre-reload only if non-delaying, then fresh post-terminal reevaluation. Preserve physical manual input and native reload continuation; genuine mandatory native defense with current proof may interrupt, including dodge. No generic emergency injection bypass. Do not equate non-none reload_state or ammo transfer with active or completed reload. Keep exact owned committed settlement and current owner/world/equipment/action/time; retire stale evidence. No new writer, scheduler, reload controller, native mutation or acceptance claim.",
+      "record": "validation/requirements_b18/incidents/B18-OFFLINE19-RELOAD-PROTECTION-20261207/INCIDENT_RECORD.json",
+      "acceptance": "NOT_ATTEMPTED",
+      "supplemental_acceptance": "validation/requirements_b18/incidents/B18-OFFLINE19-RELOAD-PROTECTION-20261207/RELOAD_PROTECTION_ACCEPTANCE_CASES.json",
+      "remaining": "See current J remaining_source and finite S03 matrix; mandatory reload protection outside starvation.",
+      "latest_source_checkpoint": "OFFLINE-20",
+      "implemented_offline20": [
+        "SmartCombatThreatConfig_03.mod._reload_native_receipt20/_reload_protection19 and SmartCombatInputAndLifecycle_03: native ActionReloadState and ActionReloadShotgun start/finish observers, exact current selected native owner/slot/weapon/template/action context/clock/simulation, native finish reason and successor kind. A reload successor retains protection at synchronous stage transition; a single stage finish or ammo change does not establish full completion. One bounded current record, context/reset retirement. No native state mutation.",
+        "SmartCombatFeatureBridge.api:reload_protection19 passes qualified intent source. SmartAimingNativeInput.s:tick and SmartSupportConsumableTransactions._v44_parse_input mark existing automatic Aiming and Doctrine R writes. Parser-cache edge remains unqualified unless exact matching known pending source; original 0.30s intent bound retained. No raw input owner added.",
+        "SmartAbilitiesActionCoordinator._sa_parse_input/finish: existing F03 observation before yield; actual reload retires incompatible uncommitted input and restore, native-possible work stays observer-only through existing deadline and retained F03 observation. No old release/restore replay. Existing final staged input fences preserved.",
+        "SmartSupportCombatDecisions._auto_med_defer_reload19/_auto_med_update/_auto_med_apply_input, SmartSupportConsumableTransactions._v44_parse_input/_v44_update, Core parse_input140: actual reload retires old uncommitted/pulsed input and stale return request while existing effect/use/return observation continues. Protected or unavailable authority defers incompatible input without forcing physical cancellation or treating pulse as payment. Fresh candidates after retirement.",
+        "SmartAimingTriggerAndLedger._inject_fire, SmartAimingNativeInput.s:observe_reload19, SmartStaffController.self:observe_reload20, SmartPlasmaController.self:observe_reload20: protected parser branch observes existing shot/charge receipts, clears stale automatic authorization and retires old hold/drain on actual native reload; gate precedes manual-switch synthetic handoff and drain, leaves physical cache untouched. No forced shot or charge release. Exact native owner checks before receipt handling.",
+        "SmartPetOrdersAndDetonation.whistle_reload20/_det_input146/_detonate_body: incompatible uncommitted local whistle/detonation request retired; previously emitted RELEASE awaits existing bounded native acknowledgement; existing independent ORDER behavior is not stopped. No synthetic stale restore replay from the retired local request.",
+        "AutoLoot.HumanInputHandler._parse_input and clear_active_auto_interaction: retire old automated hold across reload and context loss while preserving native hold/start/terminal metadata. No synthetic stop for a manual action; missing authority defers incompatible automation. SmartPuzzleSolver/InputOwner.lua self:fixed, self:pre and filter already require exact native minigame context and session/device via NativeAdapter; no local weapon-to-puzzle initiation path found, so no change needed.",
+        "SmartCombatThreatEvidence_01._ordinary_horde_melee_preempt: require current attack hint or observed approach rather than mere proximity for synthetic unreplicated-horde prediction. Preserve source-qualified native threat and approach fallback; existing necessary reload dodge and exact last-resort Voltaic route remain. Conservative source policy, not proof of actual threat or defense outcomes.",
+        "All previous protected injection, Focus, grenade, firing, switches, maintenance, interaction and Pet input gates remain in source. No generic emergency injection exception. G-FOCUS11-05 remains superseded. No new J acceptance definitions."
+      ]
+    }
+  ]
 }

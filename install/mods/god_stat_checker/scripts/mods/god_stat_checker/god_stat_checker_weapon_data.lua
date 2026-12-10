@@ -1304,10 +1304,46 @@ local by_family = {
 --             note = "Most Psyker knife builds in the sample dump Damage." },
 --       },
 --   },
-local by_archetype = {}
+-- OFFLINE36: exact 1.14 native display schemas. Preferences are provisional
+-- user-selected policy, not community vote data or measured build results.
+local source_rules36 = {
+	["chainsword_2h_p2_m1"] = { dump = "loc_stats_display_mobility_stat", classes = { dauntless = true },
+		schema = { ["loc_stats_display_damage_stat"] = true, ["loc_stats_display_ap_stat"] = true, ["loc_stats_display_cleave_targets_stat"] = true, ["loc_stats_display_first_saw_damage"] = true, ["loc_stats_display_mobility_stat"] = true }, extra_dodge = false },
+	["combatsword_p4_m1"] = { dump = "loc_stats_display_mobility_stat", classes = { dauntless = true },
+		schema = { ["loc_stats_display_damage_stat"] = true, ["loc_stats_display_cleave_damage_and_targets_stat"] = true, ["loc_stats_display_finesse_stat"] = true, ["loc_stats_display_first_target_stat"] = true, ["loc_stats_display_mobility_stat"] = true }, extra_dodge = true },
+	["combatsword_p4_m2"] = { dump = "loc_stats_display_mobility_stat", classes = { dauntless = true },
+		schema = { ["loc_stats_display_damage_stat"] = true, ["loc_stats_display_cleave_damage_stat"] = true, ["loc_stats_display_finesse_stat"] = true, ["loc_stats_display_cleave_targets_stat"] = true, ["loc_stats_display_mobility_stat"] = true }, extra_dodge = false },
+	["crossbow_p1_m1"] = { dump = "loc_stats_display_mobility_stat", classes = { dauntless = true },
+		schema = { ["loc_stats_display_damage_stat"] = true, ["loc_stats_display_stability_stat"] = true, ["loc_stats_display_mobility_stat"] = true, ["loc_stats_display_reload_speed_stat"] = true, ["loc_stats_display_control_stat_ranged"] = true }, extra_dodge = false },
+	["flamer_pistol_p1_m1"] = { dump = "loc_stats_display_mobility_stat", classes = { dauntless = true },
+		schema = { ["loc_stats_display_ammo_stat"] = true, ["loc_stats_display_mobility_stat"] = true, ["loc_stats_display_burn_stat"] = true, ["loc_stats_display_damage_stat"] = true, ["loc_stats_display_flame_size_stat"] = true }, extra_dodge = true },
+	["meltagun_p1_m1"] = { dump = "loc_stats_display_mobility_stat", classes = { dauntless = true, veteran = true },
+		schema = { ["loc_stats_display_damage_stat"] = true, ["loc_stats_display_stability_stat"] = true, ["loc_stats_display_mobility_stat"] = true, ["loc_stats_display_reload_speed_stat"] = true, ["loc_stats_display_control_stat_ranged"] = true }, extra_dodge = false },
+	["maul_2h_p1_m1"] = { dump = "loc_stats_display_defense_stat", classes = { dauntless = true },
+		schema = { ["loc_stats_display_damage_stat"] = true, ["loc_stats_display_control_stat_melee"] = true, ["loc_stats_display_ap_stat"] = true, ["loc_stats_display_capacity_stat"] = true, ["loc_stats_display_defense_stat"] = true }, extra_dodge = true },
+	["combatsword_shield_p1_m1"] = { dump = "loc_stats_display_defense_stat", classes = { dauntless = true },
+		schema = { ["loc_stats_display_damage_stat"] = true, ["loc_stats_display_ap_stat"] = true, ["loc_stats_display_control_stat_melee"] = true, ["loc_stats_display_defense_stat"] = true, ["loc_stats_display_first_target_stat"] = true }, extra_dodge = false },
+	["combatsword_shield_p1_m2"] = { dump = "loc_stats_display_defense_stat", classes = { dauntless = true },
+		schema = { ["loc_stats_display_damage_stat"] = true, ["loc_stats_display_cleave_damage_and_targets_stat"] = true, ["loc_stats_display_control_stat_melee"] = true, ["loc_stats_display_defense_stat"] = true, ["loc_stats_display_first_target_stat"] = true }, extra_dodge = false },
+}
+local by_archetype = { dauntless = {}, veteran = {} }
+for mark, rule in pairs(source_rules36) do
+    local defense = rule.dump == "loc_stats_display_defense_stat"
+    local note = defense and "Provisional Defense 60: retain offensive/control stats, but lose stamina efficiency and dodge performance. Defensive builds may prefer 80 Defense; no alternate automatically accepted."
+        or "Preferred Mobility 60: retain the other four stats. Mobility affects handling and dodges; not a claim that all dodge breakpoints are retained."
+    if rule.extra_dodge then note = note .. " Special native extra-dodge template: 60 is not equivalent to 80." end
+    local function preference()
+        return { { stat = rule.dump, short = "1.14 provisional preference", note = note }, source_preferred36 = true }
+    end
+    by_mark[mark] = preference()
+    for class in pairs(rule.classes) do
+        by_archetype[class][mark] = preference()
+    end
+end
 
 return {
 	by_mark = by_mark,
 	by_family = by_family,
 	by_archetype = by_archetype,
+	source_rules36 = source_rules36,
 }

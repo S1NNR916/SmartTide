@@ -498,7 +498,7 @@ local function add_quote43(total, quote)
     end
     return n==#quote and n>0
 end
-local function completion_cost43(item, purchase_price, currency, targets)
+local function completion_cost43(item, purchase_price, currency, targets, ownership_only59)
     if type(item)~="table" then return nil,"ITEM_UNKNOWN" end
     if item.item_type~="WEAPON_MELEE" and item.item_type~="WEAPON_RANGED" then return nil,"NOT_WEAPON" end
     local power,rarity=item_level(item),tonumber(item.rarity)
@@ -528,6 +528,7 @@ local function completion_cost43(item, purchase_price, currency, targets)
     for rank=rarity,4 do
         if not quote("upgrade_item","rarityUpgrade",rank,proxy_item(item,{rarity=rank})) then return nil,"NATIVE_RARITY_QUOTE_UNKNOWN" end
     end
+    if ownership_only59 then return total,"NATIVE_POWER_RARITY_QUOTE_ONLY59" end
     -- Common canonical final quality: 2 perks and 2 blessings at T4. Exact
     -- preferred trait keys are handled separately by the H40 policy; no paid
     -- preparation of surplus gear is authorized by this read-only quote.
@@ -599,15 +600,31 @@ local function compare_costs43(left,right,allow_tradeoff)
         if a<b then less=true;if first==0 then first=-1 end
         elseif a>b then more=true;if first==0 then first=1 end end
     end
+    local a,b=left.credits or 0,right.credits or 0
+    if not finite_nonnegative43(a) or not finite_nonnegative43(b) then return nil end
+    -- For purchases retain the conservative material Pareto fence. An
+    -- increase in one currency cannot be justified by fictional exchange rates.
+    if not allow_tradeoff then
+        if (more and (less or a<b)) or (less and a>b) then return nil end
+    end
+    if a~=b then return a<b and -1 or 1 end
     if less and more then return allow_tradeoff and first or nil end
     if less then return -1 elseif more then return 1 end
-    local a,b=left.credits or 0,right.credits or 0
-    return a<b and -1 or a>b and 1 or 0
+    return 0
 end
 -- Exact target sets are only accepted from the native catalogue resolver.
 -- Cache scope is the current account, archetype and exact Mk, never gear ID.
 local function target_cache46(entry)
     if type(entry)~="table" then return nil,true end
+    -- An injected/cached target set cannot authorize an unapproved Novitiate plan.
+    local profile_class=entry.archetype
+    if type(profile_class)=='table' then profile_class=profile_class.name end
+    if type(profile_class)=='string' and profile_class:lower()=='dauntless' then
+        return nil,true,'H40_DAUNTLESS_PROFILE_PROVISIONAL'
+    end
+    local exact_mark=entry.weapon_template or entry.template or entry.item and entry.item.weapon_template
+    if type(profile_class)=='string' and (profile_class:lower()=='broker' or profile_class:lower()=='hive-scum')
+        and exact_mark=='autogun_p3_m3' then return nil,true,'H40_HIVE_SCUM_PROFILE_PROVISIONAL' end
     if entry.targets46 then return entry.targets46,false end
     local required=entry.require_exact48==true or entry.character_id~=nil or entry.archetype~=nil
     local ok,m=pcall(get_mod,"BetterInventory")
@@ -665,9 +682,15 @@ local function target_cache46(entry)
 end
 local function entry_cost46(entry,price,currency)
     if type(entry)~="table" or type(entry.item)~="table" then return nil,"ITEM_UNKNOWN" end
+    -- All ownership edges use the same known Power/rarity basis. Unknown
+    -- preferred trait targets are neither free nor part of this comparison.
+    return completion_cost43(entry.item,price,currency,nil,true)
+end
+function Policy.trait_completion_quote59(entry)
+    if type(entry)~="table" or type(entry.item)~="table" then return nil,"ITEM_UNKNOWN" end
     local targets,missing,detail=target_cache46(entry)
-    if missing then return nil,"NATIVE_EXACT_TARGETS_UNKNOWN",detail end
-    return completion_cost43(entry.item,price,currency,targets)
+    if missing or not targets then return nil,"NATIVE_EXACT_TARGETS_UNKNOWN",detail end
+    return completion_cost43(entry.item,nil,nil,targets)
 end
 local function canonical43(entries,used)
     if type(entries)~="table" or #entries==0 then return nil,"NO_STRICT_KEEPER" end
@@ -692,7 +715,10 @@ local function better_entry46(a,b)
     return winner==a
 end
 local function evaluate_acquisition(old_item,new_item,price,currency,context)
-    if price~=nil and currency~="credits" then return {ok=false,reason="PURCHASE_QUOTE_UNKNOWN"} end
+    local progression=context and context.progression62==true
+    if price~=nil and item_level(new_item)<300 and not progression then return {ok=false,reason="REPLACEMENT_POWER_BELOW_300"} end
+    local separate_marks=progression and currency=='marks' and finite_nonnegative43(price)
+    if price~=nil and currency~="credits" and not separate_marks then return {ok=false,reason="PURCHASE_QUOTE_UNKNOWN"} end
     if type(context)=="table" and context.template and
         (not old_item or not new_item or old_item.weapon_template~=context.template or new_item.weapon_template~=context.template) then
         return {ok=false,reason="EXACT_TARGET_MK_MISMATCH"}
@@ -701,12 +727,17 @@ local function evaluate_acquisition(old_item,new_item,price,currency,context)
         character_id=context and context.character_id,weapon_template=context and context.template,require_exact48=context~=nil}
     local b={item=new_item,archetype=a.archetype,targets46=a.targets46,character_id=a.character_id,weapon_template=a.weapon_template,require_exact48=a.require_exact48}
     local old,why=entry_cost46(a)
-    local new,why_new=entry_cost46(b,price,currency)
+    -- Marks are an independent budget, not Dockets. Compare verified
+    -- ownership completion on the common basis, retain the separate price.
+    local quoted_price=price
+    if separate_marks then quoted_price=nil end
+    local new,why_new=entry_cost46(b,quoted_price,currency)
     if not old or not new then return {ok=false,reason=not old and why or why_new} end
     local cmp=compare_costs43(new,old,false)
     return {ok=cmp==-1,reason=cmp==-1 and "native_net_completion_savings" or cmp==nil and "native_cost_tradeoff" or "no_net_completion_gain",
         old_cost=old,new_cost=new,old_power=item_level(old_item),new_power=item_level(new_item),
-        power_gain=item_level(new_item)-item_level(old_item),quote_source="native_materials_first46"}
+        power_gain=item_level(new_item)-item_level(old_item),quote_source=separate_marks and 'native_ownership_separate_marks62' or "native_power_rarity_dockets_first59",
+        marks_price62=separate_marks and price or nil,net_currency_comparable62=not separate_marks}
 end
 Policy.completion_cost43=completion_cost43
 Policy.compare_costs43=compare_costs43
@@ -770,7 +801,7 @@ function Policy.assign46(donors,targets,project,required_targets54)
             local projected,uncertain=project(donor,target)
             if uncertain then return nil,'DONOR_PROJECTION_UNKNOWN' end
             if projected then
-                local cost=entry_cost46(projected)
+                local cost=entry_cost46(projected,projected.purchase_price59,projected.purchase_currency59)
                 if not cost then return nil,'DONOR_TARGET_COST_UNKNOWN' end
                 for k,v in pairs(cost) do
                     if type(k)~='string' or k=='' or not finite_nonnegative43(v) then return nil,'DONOR_TARGET_COST_UNKNOWN' end
@@ -783,7 +814,7 @@ function Policy.assign46(donors,targets,project,required_targets54)
     end
     local order=material_order46(all_keys,{})
     if not order then return nil,'DONOR_TARGET_COST_UNKNOWN' end
-    order[#order+1]='credits'
+    table.insert(order,1,'credits')
     for _,edges in ipairs(graph) do
         for _,edge in ipairs(edges) do
             local vector={};for i,k in ipairs(order) do vector[i]=edge.cost[k] or 0 end
@@ -867,7 +898,7 @@ function Policy.assign46(donors,targets,project,required_targets54)
         for i,k in ipairs(order) do if edge.cost[k]~=nil then cost[k]=best.vector[i] end end
         st=st.previous
     end
-    return map_of(best),'OWNED_MAX_COVERAGE_MIN_MATERIALS',cost
+    return map_of(best),'OWNED_MAX_COVERAGE_MIN_DOCKETS59',cost
 end
 
 Policy.MAX_POWER = MAX_POWER

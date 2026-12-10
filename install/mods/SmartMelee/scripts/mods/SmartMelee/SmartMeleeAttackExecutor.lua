@@ -541,13 +541,6 @@ return function(shared)
                 return false
             end
         end
-        if Window and type(Window.has_focus)=='function' then
-            local ok,focused=pcall(Window.has_focus)
-            if not ok or focused~=true then
-                _sms_cancel_owned_input146(input_cache,lookup,index,'window-focus',ctx,ws,now)
-                return false
-            end
-        end
         -- The entire L/H windup transaction belongs to the weapon SLOT and
         -- template which issued the initial native input. Identically named
         -- actions on another inventory slot cannot inherit its charge/release.

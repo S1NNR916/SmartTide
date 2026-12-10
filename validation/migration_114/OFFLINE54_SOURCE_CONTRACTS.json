@@ -1,0 +1,16 @@
+[
+  {
+    "id": "OFFLINE54-1",
+    "status": "TARGETED_SOURCE_IMPLEMENTED_AWAITING_EXTERNAL_ACCEPTANCE",
+    "production_path": "install/mods/SmartCombatCore/scripts/mods/SmartCombatCore/SmartCombatInputAndLifecycle_02.lua",
+    "source_change": "Existing Core sole writer rechecks current exact windup ownership and parser/ActionHandler admission after geometry and protection checks and immediately before the input commit; retain fixed lease, clock/simulation generation checks and existing cancellation/handoff. No new input owner or outcome claim.",
+    "executable_acceptance": "NOT_ATTEMPTED"
+  },
+  {
+    "id": "OFFLINE54-2",
+    "status": "TARGETED_SOURCE_IMPLEMENTED_AWAITING_EXTERNAL_ACCEPTANCE",
+    "production_path": "install/mods/SmartDefense/scripts/mods/SmartDefense/SmartDefenseCombatDecisions.lua",
+    "source_change": "R01-CONTACT ordinal 9: live native parser identity, current hierarchy, queue, fixed-frame clock, exact light/heavy sequence element and release window, independent native chain and time-scale checks; reject unavailable current keys including P2 M2 ADS firing branch; finite owner lease and precise start/release recheck.",
+    "executable_acceptance": "NOT_ATTEMPTED"
+  }
+]

@@ -260,12 +260,21 @@ local function describe_crossroads(crossroads)
     end
 end
 
+-- Prophet invokes this after its actual ring/pillar draw, so both messages
+-- use the same frame and never infer activity from the mod's presence.
+mod.draw_trusted_rescue22=function(prophet,warning)
+    if mod:is_enabled() then rescue_route91:draw_hud22(prophet,warning) end
+end
 mod.update = function()
     if not mod:is_enabled() then
         rescue_route91:reset()
         return
     end
     rescue_route91:update()
+    local prophet=get_mod and get_mod("prophet_safe_zone")
+    if not (prophet and prophet:is_enabled() and prophet.trusted_rescue_hud_bridge22==true) then
+        rescue_route91:draw_hud22(prophet and prophet:is_enabled() and prophet or nil,nil)
+    end
 
     local main_path = Managers.state and Managers.state.main_path
 
@@ -295,6 +304,9 @@ mod.on_setting_changed = function()
     rescue_route91:reset()
 end
 
+mod.on_game_state_changed = function(status,state_name)
+    if state_name=="StateGameplay" then rescue_route91:reset() end
+end
 mod.on_disabled = function()
     remove_markers()
     rescue_route91:reset()

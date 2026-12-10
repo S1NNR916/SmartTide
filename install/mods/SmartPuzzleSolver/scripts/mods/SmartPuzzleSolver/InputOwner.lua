@@ -31,7 +31,7 @@ function I.new(A,session,servo,api)
         end
         self:retire_cancel_serial(self.entry)
         self.scope=nil;self.native_scope136=nil;self.native_handler136=nil;clear(self.values);clear(self.overrides);self.entry=nil;self.owner=nil;self.cs=nil
-        self.ready=nil;self.synthetic_cancel=nil;self.axis_receipt51=nil;self.time=nil;self.frame=nil
+        self.ready=nil;self.synthetic_cancel=nil;self.axis_receipt51=nil;self.search_receipt65=nil;self.time=nil;self.frame=nil
         session:stop(reason);servo:stop(handoff,reason)
         self.last_gate_r7=nil;self.gate_kind_r8=nil
         -- Observer failures must not prevent release; report after cleanup.
@@ -40,7 +40,10 @@ function I.new(A,session,servo,api)
     function self:filter(func,service,key,locked)
         if self.scope==service then
             local v=self.overrides[key]
-            if v~=nil then return v end
+            if v~=nil then
+                if key=="action_one_hold" and v==true and self.search_receipt65 then self.search_receipt65.filtered=true end
+                return v
+            end
             v=self.values[key]
             if v~=nil then return v end
         end
@@ -119,18 +122,57 @@ function I.new(A,session,servo,api)
             return run_native_guarded(func,h,service,dt,t,frame,service,yaw,pitch,roll)
         end
         if self.entry~=m or self.owner~=u or self.cs~=cs or (self.time and t<self.time) or (self.frame and frame<self.frame) then
-            self:stop("NEW_SESSION");self.entry,self.owner,self.cs=m,u,cs
+            self:stop("NEW_SESSION");self.entry,self.owner,self.cs=m,u,cs;self.decode_error_entry8=nil
             self:gate_r8("NEW_SESSION",kind,"BEGIN")
         end
         self.axis_receipt51=nil
         self.time=t;self.frame=frame
-        if kind=="decode_symbols" and type(servo.observe_completion)=="function" then
-            servo:observe_completion(m._minigame_unit,u)
+        if kind=="decode_search" then
+            local ok,ready,why=pcall(session.prepare_search65,session,m,u)
+            if not ok or not ready then
+                self:gate_r8(ok and why or "SEARCH_GENERATION_READ_ERROR",kind)
+                return run_native_guarded(func,h,service,dt,t,frame,service,yaw,pitch,roll)
+            end
+            if why then self.ready=nil;self:gate_r8(why,kind) end
+        end
+        if kind=="decode_symbols" then
+            local ok,ready,recovered,why=pcall(session.prepare_decode8,session,m,u)
+            if not ok or not ready then
+                self:gate_r8(ok and why or "DECODE_GENERATION_READ_ERROR",kind)
+                self.synthetic_cancel=nil
+                if not ok and not self.decode_error_entry8 then
+                    self.decode_error_entry8=true;api.report_error(ready)
+                end
+                -- If this is still the previously admitted local generation,
+                -- preserve genuine physical takeover during delayed readback.
+                local current=session.s
+                if self.ready and current and current.m==m and current.owner==u then
+                    local same_ok,same=pcall(session.decode_current8,session,m,u)
+                    if same_ok and same then
+                        local locked=api.locked_inputs()
+                        if type(locked)~="table" or next(locked)~=nil then current.manual=true
+                        else
+                            clear(self.values);clear(self.overrides)
+                            if sample(service,locked) or physical_cancel(h) then current.manual=true end
+                            clear(self.values)
+                        end
+                    end
+                end
+                return run_native_guarded(func,h,service,dt,t,frame,service,yaw,pitch,roll)
+            end
+            if recovered then
+                self:retire_cancel_serial(m);self.ready=nil
+                servo:reenter_decode8(m._minigame_unit,u)
+                self:gate_r8("DECODE_NEW_GENERATION",kind)
+            end
+            if not session.s.servo_local8 and type(servo.observe_completion)=="function" then
+                servo:observe_completion(m._minigame_unit,u)
+            end
         end
         local locked=api.locked_inputs()
         if type(locked)~="table" or next(locked)~=nil then
             self:gate_r8("UI_LOCK",kind)
-            if session.s then session.s.manual=true end
+            if session.s and kind~="decode_search" then session.s.manual=true end
             servo:manual(m._minigame_unit,u,servo.serial)
             self.synthetic_cancel=nil
             self.ready=nil
@@ -140,7 +182,7 @@ function I.new(A,session,servo,api)
         local receipt=self.synthetic_cancel
         local same_cancel=receipt and receipt.handler==h and receipt.service==service
             and receipt.entry==m and receipt.owner==u and receipt.serial==self.entry_serial
-            and receipt.servo_serial==servo.serial
+            and receipt.servo_serial==servo.serial and receipt.command_serial==servo.command_serial
         local manual=sample(service,locked) or (not same_cancel and physical_cancel(h))
         self.synthetic_cancel=nil
         local allow=self.ready==true and not manual
@@ -149,7 +191,8 @@ function I.new(A,session,servo,api)
         local veto=manual and self.ready==true
         if veto then servo:manual(m._minigame_unit,u,servo.serial) end
         local servo_wait=false
-        if allow and session.s and kind=="decode_symbols" and api.servo_enabled() and not (session.s and (session.s.manual or session.s.pending or session.s.move_pending)) and not m:is_completed() then
+        if allow and session.s and kind=="decode_symbols" and not session.s.servo_local8
+            and api.servo_enabled() and not (session.s.manual or session.s.pending or session.s.move_pending) and not m:is_completed() then
             servo:check_cancel_timeout(t)
             servo_wait=servo:step(m._minigame_unit,u,t,true)
             if servo.phase=="MANUAL" then session.s.manual=true;session.s.recovery="SERVO_CANCEL_UNRESOLVED" end
@@ -162,7 +205,12 @@ function I.new(A,session,servo,api)
         self:gate_r8(servo_wait and "SERVO_WAIT" or (veto and "MANUAL_VETO") or (not allow and "WAIT_INPUT_RELEASE") or reason or "UNKNOWN",kind)
         self.frames=self.frames+1
         if allow and not servo_wait and not (session.s and session.s.manual) and reason~="MANUAL_VETO" then
-            if press then self.overrides.action_one_hold=true end
+            if press then
+                if kind=="decode_search" then
+                    local r=session:search_receipt65(m,u,frame,t)
+                    if r then r.m=m;r.owner=u;self.search_receipt65=r;self.overrides.action_one_hold=true end
+                else self.overrides.action_one_hold=true end
+            end
             if x~=0 then self.overrides.move_right=math.max(0,x);self.overrides.move_left=math.max(0,-x) end
             if y~=0 then self.overrides.move_forward=math.max(0,y);self.overrides.move_backward=math.max(0,-y) end
             if reason=="MOVE_REQUEST" and (x~=0 or y~=0) then
@@ -170,6 +218,14 @@ function I.new(A,session,servo,api)
             end
         end
         local a,b,c=run_scoped(func,h,service,dt,t,frame,service,yaw,pitch,roll)
+        local search=self.search_receipt65
+        if search and search.m==m and search.owner==u and search.frame==frame then
+            local ok,value=pcall(h.get,h,"action_one_hold",frame)
+            if ok and type(value)=="boolean" then search.parsed=value end
+            if search.filtered and search.parsed==true then self:gate_r8("INPUT_DELIVERED",kind) end
+            -- Keep the receipt until the matching native simulation frame,
+            -- rather than equating a filtered input with an accepted press.
+        end
         local receipt=self.axis_receipt51
         if kind=="drill" and receipt and receipt.frame==frame and receipt.t==t
             and receipt.m==m and receipt.owner==u then
@@ -213,7 +269,9 @@ function I.new(A,session,servo,api)
             if self.entry and api.is_local(h) then self:stop("DISABLED") end
             return func(h,dt,t,service,ui_action)
         end
-        if not self.entry or servo.phase~="TAG_CONFIRMED" then return func(h,dt,t,service,ui_action) end
+        if not self.entry or servo.phase~="TAG_CONFIRMED" or (session.s and session.s.servo_local8) then
+            return func(h,dt,t,service,ui_action)
+        end
         local ok,m,u=pcall(api.context,h)
         if not ok then
             if api.is_local(h) then self:stop("CONTEXT_ERROR");self:gate_r8("CONTEXT_ERROR",nil) end
@@ -224,14 +282,18 @@ function I.new(A,session,servo,api)
             if api.is_local(h) then self:stop("CONTEXT_EXIT") end
             return func(h,dt,t,service,ui_action)
         end
+        if A.kind(m)=="decode_symbols" then
+            local current_ok,current=pcall(session.decode_current8,session,m,u)
+            if not current_ok or not current then return func(h,dt,t,service,ui_action) end
+        end
         local target=m._minigame_unit
-        local serial,entry_serial=servo.serial,self.entry_serial
+        local serial,entry_serial,command_serial=servo.serial,self.entry_serial,servo.command_serial
         local record=session.s
         if type(locked)~="table" or next(locked)~=nil or (session.s and session.s.manual) then
             if servo:manual(target,u,serial) and record and session.s==record then record.manual=true end
             return func(h,dt,t,service,ui_action)
         end
-        if not servo:cancel_ready(target,u) then return func(h,dt,t,service,ui_action) end
+        if not servo:cancel_ready(target,u,command_serial) then return func(h,dt,t,service,ui_action) end
         clear(self.values);clear(self.overrides)
         local manual=sample(service,locked)
         if self.entry_serial~=entry_serial or self.entry~=m or self.owner~=u or servo.serial~=serial or manual then
@@ -240,9 +302,9 @@ function I.new(A,session,servo,api)
             clear(self.values)
             return func(h,dt,t,service,ui_action)
         end
-        if not servo:cancel_sent(t,serial) then clear(self.values);return func(h,dt,t,service,ui_action) end
+        if not servo:cancel_sent(t,serial,command_serial) then clear(self.values);return func(h,dt,t,service,ui_action) end
         self.overrides.action_two_pressed=true
-        self.synthetic_cancel={handler=h,service=service,entry=m,owner=u,serial=entry_serial,servo_serial=serial}
+        self.synthetic_cancel={handler=h,service=service,entry=m,owner=u,serial=entry_serial,servo_serial=serial,command_serial=command_serial}
         return run_scoped(func,h,service,dt,t,service,ui_action)
     end
     return self

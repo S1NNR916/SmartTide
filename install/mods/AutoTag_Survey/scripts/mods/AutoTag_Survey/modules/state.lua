@@ -75,6 +75,11 @@ return function()
 		state.pending_unit = nil
 		state.pending_timer = 0
 		state.my_tag_unit = nil
+		state.my_tag_id = nil
+		state.pending_template = nil
+		state.pending_baseline_id = nil
+        state.pending_baseline35,state.pending_system35=nil,nil
+		state.cancel_pending_id5,state.cancel_pending_timer5=nil,0
 		state.my_tag_is_auto = false
 		state.manual_hold = false
 		state.survey_timer = 0

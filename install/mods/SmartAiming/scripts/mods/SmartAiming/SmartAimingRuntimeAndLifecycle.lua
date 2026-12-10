@@ -303,6 +303,12 @@ return function(shared)
             f.disabled or 0, f.no_target or 0, f.not_ready or 0, f.no_ammo or 0, f.weapon_changed or 0,
             f.los or 0, f.alignment or 0, f.camera or 0, f.cache_missing or 0, f.expired or 0,
             f.hold_timeout or 0, f.released or 0, f.release_queued or 0, mod._fire_weapon or "-", mod._fire_action or "-")
+        mod:info("SMARTFIRE_RECEIPT_OWNER [%s] owner_preflight=%d acknowledged=%d terminal=%d missing=%d registration=%d equipment=%d generation=%d action=%d context=%d observer_frames=%d emissions=%d duplicate_frames=%d",
+            label, f.receipt_owner_preflight or 0, f.receipt_owner_acknowledged or 0,
+            f.receipt_owner_terminal or 0, f.receipt_owner_missing or 0, f.receipt_owner_registration or 0,
+            f.receipt_owner_equipment or 0, f.receipt_owner_generation or 0, f.receipt_owner_action or 0,
+            f.receipt_owner_context or 0, f.receipt_owner_observer_frame or 0,
+            f.receipt_owner_emission or 0, f.receipt_owner_duplicate_frame or 0)
         if mod._spread57 then
             local sp=mod._spread57.stats or {}
             mod:info("SMARTSPREAD57 [%s] checks=%d pass=%d wait=%d near=%d collateral=%d head=%d narrow=%d first=%d repeat=%d unknown=%d rays=%d reason=%s threshold_pct=%s",
@@ -533,6 +539,20 @@ return function(shared)
         end
         mod._aim_wield_paused18=nil
         local core=get_mod("SmartCombatCore")
+        -- Native dodge direction follows live first-person rotation. Do not
+        -- rotate the path we just approved; human look input remains untouched.
+        if core and core._sd_automatic_dodge_view57 and core._sd_automatic_dodge_view57(unit) then
+            mod._last_final_yaw,mod._last_final_pitch=o.yaw,o.pitch
+            if not mod._aim_dodge_paused57 then _suspend_aim(o) end
+            mod._aim_dodge_paused57=true
+            return
+        end
+        mod._aim_dodge_paused57=nil
+        -- Gate before rear/close melee camera writers as well as ranged aim.
+        if _companion_owns_view() then
+            _suspend_aim(o)
+            return
+        end
         local manual_primary=core and core._smart_melee_aim_source33
         if manual_primary and manual_primary.unit==unit and manual_primary.manual_primary==true
             and type(manual_primary.t)=='number' and t>=manual_primary.t and t-manual_primary.t<=.20 then
@@ -1126,7 +1146,421 @@ return function(shared)
         if not base_effect or not alt_effect or covered<2 or alt_effect.known_damage_targets<2 then return nil end
         return base_effect.expected_damage_proxy,alt_effect.expected_damage_proxy
     end
+    -- DEV26: compare persistent chemical modes without treating a mode as a shell.
+    -- Only a current selected collision and observed exact toxin count are usable.
+    -- The unselected configuration is a conditional comparison, never a fire permit.
+    local function chemical_value30(target,breed,ctx,ws,loader,now,stop)
+        if stop() or not ctx or not ws or ws.slot~='slot_secondary' or not ws.slot_component
+            or type(ws.slot_component.special_active)~='boolean' or ws.reload_protected19
+            or not positive137(target.native_damage22) or not positive137(target.distance)
+            or type(target.native_damage_at22)~='number' or now<target.native_damage_at22
+            or now-target.native_damage_at22>.12 or not target.point_box then return nil end
+        local profile=_weapon_aim_profile(ctx.unit)
+        local native=profile and profile.chemical_context29
+        if not native or native.template~=ws.template or native.slot~=ws.slot_component
+            or native.context~=ws.action_context_id146 or native.start~=ws.action_start_t
+            or profile.special_active~=ws.slot_component.special_active then return nil end
+        local action=profile.native_collision_settings28
+        local _,chem=mod._fire_cycle.effective_action(action,profile.special_active,native)
+        if not chem or chem.transition~=loader or chem.selected_configuration~=profile.native_collision_config28
+            or chem.selected_special~=ws.slot_component.special_active or not profile.resources
+            or action.ammunition_usage~=1 or chem.normal_configuration.ammo_pool_index~=chem.special_configuration.ammo_pool_index
+            or not positive137(profile.resources.magazine) then return nil end
+        local hp=_current_health(target.unit)
+        if not positive137(hp) or hp~=target.target_health or stop() then return nil end
+        local origin=_hook_camera(nil,mod._cached_player,ctx.unit)
+        local point=target.point_box:unbox()
+        local forecast=origin and point and shared._native_contact_forecast29(origin,point,ctx.unit,profile,target.unit,target.hit_zone,stop)
+        local row=forecast and forecast.rows and forecast.rows[1]
+        if not row or row.unit~=target.unit or row.configuration~=chem.selected_configuration
+            or row.index~=1 or row.zone~=target.hit_zone or row.armor_stop~=false
+            or not positive137(row.damage) or stop() then return nil end
+        local normal,alternate=chem.normal_configuration,chem.special_configuration
+        local ns,as=normal.hit_scan_template,alternate.hit_scan_template
+        local ni,ai=ns.damage.impact,as.damage.impact
+        -- Only shared direct scan fields can carry the same first-contact comparison.
+        -- No alternate penetration, later contact, splash or proc is asserted.
+        if ns.range~=as.range or ns.collision_tests~=as.collision_tests
+            or ns.power_level~=as.power_level or ni.damage_profile~=ai.damage_profile
+            or normal.damage_type~=alternate.damage_type or normal.use_charge~=alternate.use_charge then return nil end
+        local snap=mod._fire_cycle.native_dot_snapshot146(target.unit,ctx.unit,nil,
+            chem.toxin_profile,chem.native_toxin_profile)
+        local stacks=snap and snap.native_buff_name==chem.toxin_buff and snap.stacks
+        if stacks==nil then
+            -- Native current_stacks is known empty only with the actual
+            -- stacking registry and no live exact/ambiguous toxin instance.
+            local ext=ScriptUnit.has_extension(target.unit,'buff_system')
+            local buffs=ext and ext._buffs
+            if not ext or ext.__class_name~='MinionBuffExtension' or type(buffs)~='table' or #buffs>32
+                or type(ext._stacking_buffs)~='table' or ext._stacking_buffs[chem.toxin_buff]~=nil
+                or type(ext.current_stacks)~='function' or ext:current_stacks(chem.toxin_buff)~=0 then return nil end
+            for i=1,#buffs do
+                local b=buffs[i];local t=b and b._template
+                if not t or t.name==chem.toxin_buff
+                    or (chem.toxin_profile=='toxin_variant_3' and (t.name=='exploding_toxin_interval_buff'
+                        or t.name=='expedition_nurgle_flies_dot' or t.name=='spillway_wizard_warp_lightning_dot')) then return nil end
+            end
+            stacks=0
+        end
+        if type(stacks)~='number' or stacks<0 or stacks>chem.toxin_cap or stacks%1~=0 or stop() then return nil end
+        local weapon=ScriptUnit.has_extension(ctx.unit,'weapon_system')
+        local handler=weapon and rawget(weapon,'_action_handler')
+        if not handler or type(handler._calculate_time_scale)~='function'
+            or type(handler._action_kind_total_time_funcs)~='table'
+            or handler._action_kind_total_time_funcs[loader.kind] then return nil end
+        local scale=handler:_calculate_time_scale(loader)
+        local fire_scale=handler:_calculate_time_scale(action)
+        local chain=mod._fire_cycle.self_chain_time146(action,native.action_name,true)
+        if not positive137(scale) or not positive137(fire_scale) or not positive137(chain) then return nil end
+        local interval=chain/fire_scale
+        local transition_time=loader.total_time/scale
+        local armor=Armor.armor_type(target.unit,breed,nil,'buff')
+        if not armor or not positive137(chem.toxin_interval) then return nil end
+        local function tick(count)
+            local c={hit_zone='torso',native_nil_zone28=true,armor_type=armor,distance=0,
+                damage_profile=chem.native_toxin_profile}
+            local a={damage_type='toxin',power_level=count/chem.toxin_cap*500}
+            return _estimate_noncrit_damage(ctx.unit,target.unit,breed,c,{damage_action=a,attack_type='buff'})
+        end
+        local extra=row.weakspot and chem.weakspot_extra or 0
+        local nc=math.min(chem.toxin_cap,stacks+chem.normal_stacks+extra)
+        local ac=math.min(chem.toxin_cap,stacks+chem.special_stacks+extra)
+        local nt,at=tick(nc),tick(ac)
+        if not positive137(nt) or not positive137(at) or stop() then return nil end
+        -- Both routes pay the same native round. The extra toxin is conditional
+        -- on a successful new native hit. Discount any advantage by full toggle
+        -- time and one native interval; do not assume guaranteed crit/application.
+        local nd=math.min(hp,row.damage+nt)
+        local ad=math.min(hp,row.damage+at)
+        -- Explicit bounded opportunity, not a confirmed explosion or damage.
+        -- The alternate native stop and kill templates are identical here;
+        -- a noncritical predicted surviving first contact is the only supported
+        -- direct close-effect opportunity. Never assume a downstream hit.
+        local hitmass=ai.hitmass_consumed_explosion
+        local explosion=hitmass and hitmass.stop_explosion_template
+        local opportunity='UNKNOWN';local close_damage
+        if row.hitmass_stop==true and row.arming_met==true and row.damage<hp
+            and explosion and explosion==hitmass.kill_explosion_template
+            and hitmass.explosion_position_offset_along_attack_direction==nil
+            and positive137(explosion.close_radius) and positive137(explosion.static_power_level)
+            and type(explosion.close_damage_profile)=='table' and type(explosion.close_damage_type)=='string' then
+            local root=shared._unit_pos(target.unit)
+            local center=Vector3(row.x,row.y,row.z)
+            -- Only a current visible target with root in the native minimum
+            -- close radius supplies a conditional close opportunity. No extra
+            -- target, radius expansion, server result or per-target receipt.
+            local radius=explosion.min_close_radius
+            if root and positive137(radius) and Vector3.distance(root,center)<=radius then
+                local exarmor=Armor.armor_type(target.unit,breed,nil,'explosion')
+                local c={hit_zone='torso',native_nil_zone28=true,armor_type=exarmor,
+                    distance=0,damage_profile=explosion.close_damage_profile}
+                local a={power_level=explosion.static_power_level,damage_type=explosion.close_damage_type}
+                close_damage=_estimate_noncrit_damage(ctx.unit,target.unit,breed,c,{damage_action=a,attack_type='explosion'})
+                if positive137(close_damage) then opportunity='CONDITIONAL_FIRST_CONTACT_CLOSE_EFFECT' end
+            end
+        end
+        -- Price the extra effect at a conservative fraction of its native
+        -- conditional estimate. This is a decision weight, not damage or odds.
+        local credited=positive137(close_damage) and math.min(hp-row.damage,close_damage)*.5 or 0
+        -- OFFLINE45: prospective death effects are a separate neighbor value.
+        -- The native on-hit proc applies the primer only to a surviving target;
+        -- a direct lethal hit, or an already marked target, supplies no new
+        -- primer value. A noncritical direct hit plus one predicted toxin tick
+        -- must be sufficient on the same first contact. No death is asserted.
+        local death_opportunity=chem.alternate_death_buff and 'UNKNOWN_CONDITIONAL' or 'NO_NATIVE_DEATH_PROC'
+        local death_neighbors,death_value,death_kind,death_recipient
+        if chem.alternate_primer and row.damage<hp and row.damage+at>=hp
+            and target.hit_zone~='shield' and not stop() then
+            local function empty_native_buff(unit,names)
+                local ext=ScriptUnit.has_extension(unit,'buff_system')
+                local list=ext and ext._buffs
+                if not ext or ext.__class_name~='MinionBuffExtension' or type(list)~='table' or #list>32
+                    or type(ext._stacking_buffs)~='table' or type(ext.current_stacks)~='function' then return false end
+                for name in pairs(names) do
+                    if ext._stacking_buffs[name]~=nil or ext:current_stacks(name)~=0 then return false end
+                end
+                for i=1,#list do
+                    local b=list[i];local t=b and b._template
+                    if not t or names[t.name] then return false end
+                end
+                return true
+            end
+            local function conditional_primer45()
+                if not empty_native_buff(target.unit,{toxin_death_explosion=true,toxin_death_explosion_gas=true,
+                    toxin_death_explosion_stun=true}) then return nil end
+                local registry=require('scripts/settings/damage/explosion_templates')
+                local buffs=require('scripts/settings/buff/buff_templates')
+                local Explosion=require('scripts/utilities/attack/explosion')
+                local primer=registry[chem.alternate_primer]
+                local death=buffs[chem.alternate_death_buff]
+                local mk=ws.template.name
+                local m1=mk=='needlepistol_p1_m1' and chem.alternate_primer=='primer_explosion'
+                    and chem.alternate_death_buff=='toxin_death_explosion'
+                local m2=mk=='needlepistol_p1_m2' and chem.alternate_primer=='primer_gas'
+                    and chem.alternate_death_buff=='toxin_death_explosion_gas'
+                if not (m1 or m2) or not primer or not death or death.explosion_template~=primer
+                    or death.duration~=12 or death.predicted~=false
+                    or primer.collision_filter~='filter_player_character_explosion' or primer.target_validation_func then return nil end
+                local owner_buff=ScriptUnit.has_extension(ctx.unit,'buff_system')
+                local owner_breed=_breed(ctx.unit)
+                local root=shared._unit_pos(target.unit)
+                local world=shared._physics_world()
+                if not root or not world or not owner_buff or type(owner_buff.stat_buffs)~='function'
+                    or not owner_breed or stop() then return nil end
+                local stats=owner_buff:stat_buffs()
+                if type(stats)~='table' then return nil end
+                local lerp=Explosion.lerp_values(ctx.unit,primer.name)
+                local radius,close_radius=Explosion.radii(primer,1,lerp,'explosion',stats,owner_breed)
+                if not positive137(radius) or radius>6 or stop() then return nil end
+                local center=root+Vector3.up()*.75
+                local units,complete=shared._nearby_enemy_units146(ctx.unit,radius,center,true,stop)
+                if complete~=true or type(units)~='table' or #units>12 then return nil end
+                local core=get_mod('SmartCombatCore');local policy=core and core.daemonhost_policy
+                local neighbors=0
+                -- Check all admitted nearby enemies for the existing dormant
+                -- Daemonhost safeguard before pricing any neighbor benefit.
+                for _,unit in ipairs(units) do
+                    if stop() then return nil end
+                    if unit~=target.unit and _health_alive(unit) then
+                        local b=_breed(unit)
+                        if not b or (b.tags and b.tags.witch and not (policy and policy.offensive_tier(unit)==1)) then return nil end
+                        neighbors=neighbors+1
+                    end
+                end
+                local best,best_kind,best_unit
+                local estimates=0
+                for _,unit in ipairs(units) do
+                    if stop() then return nil end
+                    if unit~=target.unit and _health_alive(unit) and estimates<3 then
+                        local b=_breed(unit);local uh=_current_health(unit)
+                        local names=HitZone.get_actor_names(unit,HitZone.hit_zone_names.center_mass)
+                        local actor=names and names[1] and Unit.actor(unit,names[1])
+                        local hit=actor and Unit.world_position(unit,Actor.node(actor))
+                        local actor_pos=actor and Actor.position(actor)
+                        if b and positive137(uh) and hit and actor_pos and Vector3.distance(center,actor_pos)<radius then
+                            local offset=hit-center
+                            local distance=Vector3.length(offset)
+                            -- Native cover ray direction and filter. Treat any
+                            -- cover as unknown, even damageable cover. Do not
+                            -- expand radius using speculative breed overlap.
+                            if positive137(distance) and distance<radius then
+                                local blocked=distance>.001 and PhysicsWorld.raycast(world,hit,-offset/distance,
+                                    .95*distance,'closest','types','statics','collision_filter','filter_explosion_cover')
+                                if not blocked and not stop() then
+                                    local value,kind
+                                    if m1 and positive137(close_radius) and distance<close_radius
+                                        and primer.static_power_level==500 and type(primer.close_damage_profile)=='table'
+                                        and primer.close_damage_type=='grenade_frag' then
+                                        local zone=HitZone.get(unit,actor);zone=zone and zone.name
+                                        local armor=zone and Armor.armor_type(unit,b,zone,'explosion')
+                                        if armor then
+                                            estimates=estimates+1
+                                            value=_estimate_noncrit_damage(ctx.unit,unit,b,{hit_zone=zone,armor_type=armor,
+                                                distance=0,damage_profile=primer.close_damage_profile},
+                                                {damage_action={power_level=primer.static_power_level,damage_type=primer.close_damage_type},attack_type='explosion'})
+                                            kind='M1_CONDITIONAL_NATIVE_CLOSE_EXPLOSION'
+                                        end
+                                    elseif m2 and primer.static_power_level==600 and type(primer.on_hit_buff_template_name)=='table'
+                                        and #primer.on_hit_buff_template_name==1 and primer.on_hit_buff_template_name[1]==chem.toxin_buff
+                                        and chem.toxin_buff=='neurotoxin_interval_buff3' and chem.toxin_cap==30
+                                        and not primer.on_hit_buff_num_stacks_per_template
+                                        and empty_native_buff(unit,{neurotoxin_interval_buff3=true,exploding_toxin_interval_buff=true,
+                                            expedition_nurgle_flies_dot=true,spillway_wizard_warp_lightning_dot=true}) then
+                                        -- Native primer_gas has zero direct attack distribution;
+                                        -- WeaponSystem adds exactly one default toxin stack on hit.
+                                        -- Price a single possible tick on a known empty recipient.
+                                        local armor=Armor.armor_type(unit,b,nil,'buff')
+                                        if armor then
+                                            estimates=estimates+1
+                                            value=_estimate_noncrit_damage(ctx.unit,unit,b,{hit_zone='torso',native_nil_zone28=true,
+                                                armor_type=armor,distance=0,damage_profile=chem.native_toxin_profile},
+                                                {damage_action={power_level=500/chem.toxin_cap,damage_type='toxin'},attack_type='buff'})
+                                            kind='M2_CONDITIONAL_NATIVE_ONE_STACK_TICK'
+                                        end
+                                    end
+                                    if positive137(value) and (not best or math.min(value,uh)>best) then
+                                        best,best_kind,best_unit=math.min(value,uh),kind,unit
+                                    end
+                                end
+                            end
+                        end
+                    end
+                end
+                if stop() or shared._physics_world()~=world then return nil end
+                return best,best_kind,best_unit,neighbors
+            end
+            -- Local, read-only optional forecast. A missing native query is
+            -- unknown, not an observed death, hit, stack or backend receipt.
+            local ok,value,kind,recipient,count=pcall(conditional_primer45)
+            if ok then
+                death_neighbors=count
+                if positive137(value) and recipient then
+                    death_value,death_kind,death_recipient=value,kind,recipient
+                    death_opportunity='QUALIFIED_CONDITIONAL_NEIGHBOR_ESTIMATE'
+                end
+            end
+        end
+        -- At most ONE distinct neighbor, discounted twice relative to the
+        -- existing close opportunity: a new surviving hit, death and effect
+        -- are all prospective. .25 is decision weight, not native probability.
+        local death_credit=positive137(death_value) and death_value*.25 or 0
+        local shots=math.min(4,profile.resources.magazine,math.max(1,math.ceil(hp/row.damage)))
+        -- One conditional toxin tick and at most one close effect, not a
+        -- multiplication of the observed stack count for each projected shot.
+        local normal_total=math.min(hp,row.damage*shots+nt)
+        local alternate_total=math.min(hp,row.damage*shots+at+credited)+death_credit
+        local current=chem.selected_special and alternate_total or normal_total
+        local proposed=chem.selected_special and normal_total or alternate_total
+        local current_value=current/(interval*shots+chem.toxin_interval)
+        local proposed_value=proposed/(interval*shots+chem.toxin_interval+transition_time)
+        local gain=proposed_value-current_value
+        -- Reversion is restricted to no death-proc and no first-contact
+        -- hitmass trigger. A missing downstream/exit witness is UNKNOWN.
+        local effect_unknown=chem.alternate_death_buff~=nil or row.hitmass_stop~=false
+            or forecast.only_primary_collision30~=true or #forecast.rows~=1 or forecast.exit_status~='NOT_ENCOUNTERED'
+            or (forecast.effect_geometry and #forecast.effect_geometry>0)
+        local conditional_death_veto=chem.alternate_death_buff~=nil
+            and (death_neighbors==nil or death_neighbors>0 or death_opportunity~='NO_NATIVE_DEATH_PROC')
+        local change=gain>0 and (not chem.selected_special and (opportunity=='CONDITIONAL_FIRST_CONTACT_CLOSE_EFFECT' or death_credit>0)
+            or chem.selected_special and not effect_unknown and not conditional_death_veto)
+        if stop() then return nil end
+        return {kind='persistent_chemical',loader=loader,at137=now,source_at=target.native_damage_at22,
+            unit=target.unit,owner=ctx.unit,template=ws.template,configuration=chem.selected_configuration,
+            context=ws.action_context_id146,start=ws.action_start_t,selected_special=chem.selected_special,
+            desired_special=not chem.selected_special,normal=nd,special=ad,interval=interval,
+            load_time=transition_time,hp=hp,gain137=gain,change=change,
+            observed_stacks=stacks,conditional_effect=opportunity,conditional_close_damage=close_damage,
+            death_effect=death_opportunity,death_opportunity_neighbors=death_neighbors,
+            death_effect_kind45=death_kind,death_effect_recipient45=death_recipient,
+            death_effect_conditional_value45=death_value,death_effect_decision_credit45=death_credit,
+            death_effect_observation45='NOT_ASSERTED', 
+            horizon_rounds=shots,crit='NOT_ASSERTED',
+            value_state='CONDITIONAL_NONCRITICAL_ONE_TICK_FORECAST'}
+    end
+    local function twirl_value30(target,ctx,ws,loader,now,stop)
+        local wt=ws and ws.template
+        if stop() or not wt or wt.name~='dual_stubpistols_p1_m1' or ws.slot~='slot_secondary'
+            or ws.reloading or ws.reload_protected19 or not ws.slot_component
+            or ws.slot_component.special_active~=false or not target.point_box
+            or type(target.native_damage_at22)~='number' or now<target.native_damage_at22
+            or now-target.native_damage_at22>.12 then return nil end
+        local actions=wt.actions
+        local hand=loader==actions.action_special_twirl_right and 'right'
+            or loader==actions.action_special_twirl_left and 'left'
+        local shot=hand and actions['action_special_shoot_'..hand]
+        local normal=actions.action_shoot_hip
+        local chain=loader.allowed_chain_actions and loader.allowed_chain_actions.shoot_pressed
+        if not hand or not shot or not normal or not chain or chain.action_name~='action_special_shoot_'..hand
+            or chain.chain_time~=.75 or loader.kind~='windup' or loader.total_time~=1.16
+            or normal.ammunition_usage~=1 or shot.ammunition_usage~=1 then return nil end
+        local profile=_weapon_aim_profile(ctx.unit)
+        local hp=_current_health(target.unit)
+        if not profile or profile.native_collision_template28~=wt or not positive137(hp)
+            or hp~=target.target_health or stop() then return nil end
+        local weapon=ScriptUnit.has_extension(ctx.unit,'weapon_system')
+        local handler=weapon and rawget(weapon,'_action_handler')
+        if not handler or type(handler._calculate_time_scale)~='function'
+            or type(handler._action_kind_total_time_funcs)~='table' or handler._action_kind_total_time_funcs[loader.kind]
+            or type(weapon._weapon_tweak_template)~='function' then return nil end
+        local setup_scale=handler:_calculate_time_scale(loader)
+        if not positive137(setup_scale) then return nil end
+        local function delay(a)
+            local handling=weapon:_weapon_tweak_template('weapon_handling',a.weapon_handling_template)
+            local rate=handling and handling.fire_rate
+            local f=rate and (rate.fire_time or 0)
+            if type(f)~='number' or f<0 or f~=f or f==math.huge then return nil end
+            return f,handling
+        end
+        local normal_delay,normal_handling=delay(normal)
+        local special_delay,special_handling=delay(shot)
+        if normal_delay==nil or special_delay==nil then return nil end
+        local origin=_hook_camera(nil,mod._cached_player,ctx.unit)
+        local point=target.point_box:unbox()
+        local n=shared._twirl_contact_forecast30(origin,point,ctx.unit,profile,target.unit,normal,nil,stop)
+        local a=shared._twirl_contact_forecast30(origin,point,ctx.unit,profile,target.unit,shot,hand,stop)
+        if not n or not a or stop() then return nil end
+        -- Both native arrays were proved same-pool and identical within each
+        -- route by the geometry owner. Read the actual pool; no selected
+        -- index, aggregate reserve, or actual future shot payment is inferred.
+        local clip=Ammo.current_ammo_in_clips(ws.slot_component,nil)
+        local buffs=ScriptUnit.has_extension(ctx.unit,'buff_system')
+        if not positive137(clip) or not buffs or type(buffs.has_keyword)~='function' then return nil end
+        local cost=buffs:has_keyword('no_ammo_consumption') and 0 or 1
+        if cost>0 and buffs:has_keyword('double_ammo_consumption') then cost=2 end
+        if cost>0 and buffs:has_keyword('reduced_ammo_consumption') then cost=math.floor(cost/3+.5) end
+        if clip<math.max(cost,1) then return nil end
+        local player=mod._cached_player
+        if not player or player.player_unit~=ctx.unit or type(player.profile)~='function' then return nil end
+        local CriticalStrike=require('scripts/utilities/attack/critical_strike')
+        local function chance(handling)
+            if buffs:has_keyword('prevent_critical_strike') then return 0 end
+            if buffs:has_keyword('guaranteed_critical_strike') or buffs:has_keyword('guaranteed_ranged_critical_strike') then return 1 end
+            local crit=handling.critical_strike
+            if crit and crit.chance_modifier~=nil and type(crit.chance_modifier)~='number' then return nil end
+            local q=CriticalStrike.chance(player,handling,true,false,false)
+            if type(q)~='number' or q~=q or q<0 or q>1 then return nil end
+            return q
+        end
+        local nc,ac=chance(normal_handling),chance(special_handling)
+        if nc==nil or ac==nil or stop() then return nil end
+        -- The native chance is a nominal decision weight, not a prediction of
+        -- the next PRD draw. No native RNG or critical component is changed.
+        local normal_expected=n.damage+(n.critical_damage-n.damage)*nc
+        local special_expected=a.damage+(a.critical_damage-a.damage)*ac
+        local scale=handler:_calculate_time_scale(normal)
+        local repeat_time=mod._fire_cycle.self_chain_time146(normal,'action_shoot_hip',true)
+        local follow=shot.allowed_chain_actions and shot.allowed_chain_actions.shoot_pressed
+        local shot_scale=handler:_calculate_time_scale(shot)
+        if not positive137(scale) or not positive137(shot_scale) or not positive137(repeat_time)
+            or not follow or follow.action_name~='action_shoot_hip' or follow.chain_time~=.45 then return nil end
+        local interval=repeat_time/scale
+        local startup=chain.chain_time/setup_scale
+        local normal_hits=math.max(1,math.ceil(hp/n.damage-1e-9))
+        local followups=math.max(0,math.ceil((hp-a.damage)/n.damage-1e-9))
+        local special_hits=1+followups
+        -- One special shot, then normal; no fabricated unlimited twirl chain.
+        -- Only a noncritical comparison: a possible crit is not guaranteed.
+        local normal_time=normal_delay+(normal_hits-1)*interval
+        local special_time=startup+special_delay
+        if followups>0 then special_time=math.max(special_time,startup+follow.chain_time/shot_scale+normal_delay+(followups-1)*interval) end
+        local gain=normal_time-special_time
+        local within=cost==0 or math.max(normal_hits,special_hits)*cost<=clip
+        -- Crit probability cannot promote an uncertain future kill to a
+        -- breakpoint. Require a positive noncritical advantage as well as
+        -- native nominal damage-per-time improvement for the first route.
+        local crit_gain=special_expected/(startup+special_delay+interval)-normal_expected/(normal_delay+interval)
+        if stop() then return nil end
+        return {kind='twirl_setup',loader=loader,at137=now,source_at=target.native_damage_at22,
+            owner=ctx.unit,unit=target.unit,template=wt,context=ws.action_context_id146,start=ws.action_start_t,
+            configuration=profile.native_collision_config28,selected_special=false,desired_special=false,
+            hand=hand,normal=n.damage,special=a.damage,hp=hp,normal_hits=normal_hits,
+            special_hits=special_hits,interval=interval,load_time=startup,gain137=gain,
+            change=within and gain>0 and crit_gain>0 and special_hits<=normal_hits,
+            ammo_opportunity_cost=cost,crit='NATIVE_NOMINAL_CHANCE_NOT_PRD_OUTCOME',
+            ordinary_crit_chance=nc,special_crit_chance=ac,ordinary_crit_damage=n.critical_damage,
+            special_crit_damage=a.critical_damage,crit_gain=crit_gain,
+            geometry='SEPARATE_NATIVE_QUERIES',receipt='SETUP_NOT_A_SHOT'}
+    end
     local function special_value137(target,breed,ctx,ws,loader,now)
+        if loader and loader.kind=='windup' and ws and ws.template and ws.template.name=='dual_stubpistols_p1_m1' then
+            local core=get_mod('SmartCombatCore');local api=core and core.smart_api
+            if api and api.run_family_optional then
+                return api:run_family_optional('Core.TwirlValue30',.001,function(stop)
+                    return twirl_value30(target,ctx,ws,loader,now,stop)
+                end)
+            end
+            return nil
+        end
+        if loader and loader.kind=='toggle_special' then
+            local core=get_mod('SmartCombatCore')
+            local api=core and core.smart_api
+            if api and api.run_family_optional then
+                return api:run_family_optional('Core.ChemicalValue30',.001,function(stop)
+                    return chemical_value30(target,breed,ctx,ws,loader,now,stop)
+                end)
+            end
+            return nil
+        end
         if not ctx or not ws or not loader or ws.slot~='slot_secondary'
             or target.normal_template_ref137~=ws.template
             or target.normal_unit135~=ctx.unit or target.normal_context137~=ws.action_context_id146
@@ -1227,6 +1661,7 @@ return function(shared)
             normal_start137=target.normal_start137,normal_fire_action137=target.normal_fire_action137,
             normal_shot_interval137=target.normal_shot_interval137,native_damage22=target.native_damage22,
             special_value137=special_value137(target,breed,ctx,ws,loader,now),
+            contact_normal49=target.contact_normal49,
             target_health = tonumber(target.target_health),
             damage_estimate = tonumber(target.damage_estimate),
             breakpoint_shots = tonumber(target.breakpoint_shots),

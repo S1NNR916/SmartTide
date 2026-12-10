@@ -259,10 +259,12 @@ return function(shared)
             -- Re-activation is suppressed only while awaiting a legal follow-up.
             return s.followup_action==nil
         end
+        local wave=s.template_name=='forcesword_2h_p1_m1' or s.template_name=='forcesword_2h_p1_m2'
         if not s.effect_consumed and s.observed_active==true and ws.slot_component
             and ws.slot_component.special_active==false then
             s.effect_consumed=true
-            lifecycle_stat146(s.crusher135 and 'crusher_effect_ended_unknown135' or 'effect_consumed')
+            lifecycle_stat146(wave and 'wave_primer_ended_unknown19' or
+                s.crusher135 and 'crusher_effect_ended_unknown135' or 'effect_consumed')
         end
         if current==s.followup_action and ws.action_start_t==s.followup_action_start then
             -- The action must remain in its native generation long enough for
@@ -300,7 +302,8 @@ return function(shared)
             mod._sms.special_event146('FOLLOWUP_RECOVERY',ws,now,s.followup_action)
             mod._smart_melee_special_lifecycle_last146={stage='NATIVE_RECOVERY_TRANSITION',
                 template_name=s.template_name,special_action=s.special_action,
-                followup_action=s.followup_action,effect_consumed=s.crusher135 and "UNKNOWN" or s.effect_consumed==true,
+                followup_action=s.followup_action,effect_consumed=(wave or s.crusher135) and "UNKNOWN" or s.effect_consumed==true,
+                wave_effect=wave and "UNKNOWN" or nil,
                 observed_at=now,damage='UNKNOWN',contact='UNKNOWN'}
         else
             lifecycle_stat146('interrupted')

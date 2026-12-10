@@ -1,0 +1,234 @@
+{
+  "incident_id": "B18-OFFLINE18-MELEE-OFFENSIVE-FIRST-20261207",
+  "formal_acceptance": "NOT_ATTEMPTED",
+  "execution_authorized": false,
+  "original_denominators_unchanged": true,
+  "existing_owner_units": [
+    "S03-BUDGET",
+    "MELEE01-CONTACT-FORECAST",
+    "MELEE01-SNAPSHOT",
+    "MELEE01-ORDERED-BRANCH",
+    "MELEE01-STICKY-ADMISSION",
+    "MELEE02-DIRECT-COMPARISON",
+    "MELEE02-PARRY-PERIL",
+    "MELEE03-FORCE-PUSH"
+  ],
+  "cases": [
+    {
+      "id": "OFFENSIVE-FIRST-I-01",
+      "definition": "Direct legal light attack without unnecessary opening RMB",
+      "status": "NOT_ATTEMPTED",
+      "evidence": "Actual native selected action, input/defense owner and action generation, native timing and resource/contact/terminal receipts as applicable; compare equivalent initial-state timelines; forecast and observation separate. No synthetic evidence."
+    },
+    {
+      "id": "OFFENSIVE-FIRST-I-02",
+      "definition": "Direct legal heavy attack without unnecessary opening RMB",
+      "status": "NOT_ATTEMPTED",
+      "evidence": "Actual native selected action, input/defense owner and action generation, native timing and resource/contact/terminal receipts as applicable; compare equivalent initial-state timelines; forecast and observation separate. No synthetic evidence."
+    },
+    {
+      "id": "OFFENSIVE-FIRST-I-03",
+      "definition": "Direct legal offensive special",
+      "status": "NOT_ATTEMPTED",
+      "evidence": "Actual native selected action, input/defense owner and action generation, native timing and resource/contact/terminal receipts as applicable; compare equivalent initial-state timelines; forecast and observation separate. No synthetic evidence."
+    },
+    {
+      "id": "OFFENSIVE-FIRST-I-04",
+      "definition": "Useful native special preparation followed by attack",
+      "status": "NOT_ATTEMPTED",
+      "evidence": "Actual native selected action, input/defense owner and action generation, native timing and resource/contact/terminal receipts as applicable; compare equivalent initial-state timelines; forecast and observation separate. No synthetic evidence."
+    },
+    {
+      "id": "OFFENSIVE-FIRST-I-05",
+      "definition": "Preserve an existing useful native offensive chain",
+      "status": "NOT_ATTEMPTED",
+      "evidence": "Actual native selected action, input/defense owner and action generation, native timing and resource/contact/terminal receipts as applicable; compare equivalent initial-state timelines; forecast and observation separate. No synthetic evidence."
+    },
+    {
+      "id": "OFFENSIVE-FIRST-I-06",
+      "definition": "No generic block-before-every-attack sequence",
+      "status": "NOT_ATTEMPTED",
+      "evidence": "Actual native selected action, input/defense owner and action generation, native timing and resource/contact/terminal receipts as applicable; compare equivalent initial-state timelines; forecast and observation separate. No synthetic evidence."
+    },
+    {
+      "id": "OFFENSIVE-FIRST-I-07",
+      "definition": "No generic guard request solely because a target is close",
+      "status": "NOT_ATTEMPTED",
+      "evidence": "Actual native selected action, input/defense owner and action generation, native timing and resource/contact/terminal receipts as applicable; compare equivalent initial-state timelines; forecast and observation separate. No synthetic evidence."
+    },
+    {
+      "id": "OFFENSIVE-FIRST-I-08",
+      "definition": "Mandatory emergency block remains available",
+      "status": "NOT_ATTEMPTED",
+      "evidence": "Actual native selected action, input/defense owner and action generation, native timing and resource/contact/terminal receipts as applicable; compare equivalent initial-state timelines; forecast and observation separate. No synthetic evidence."
+    },
+    {
+      "id": "OFFENSIVE-FIRST-I-09",
+      "definition": "Mandatory dodge remains available",
+      "status": "NOT_ATTEMPTED",
+      "evidence": "Actual native selected action, input/defense owner and action generation, native timing and resource/contact/terminal receipts as applicable; compare equivalent initial-state timelines; forecast and observation separate. No synthetic evidence."
+    },
+    {
+      "id": "OFFENSIVE-FIRST-I-10",
+      "definition": "Mandatory push protection remains available",
+      "status": "NOT_ATTEMPTED",
+      "evidence": "Actual native selected action, input/defense owner and action generation, native timing and resource/contact/terminal receipts as applicable; compare equivalent initial-state timelines; forecast and observation separate. No synthetic evidence."
+    },
+    {
+      "id": "OFFENSIVE-FIRST-I-11",
+      "definition": "Physical RMB retains priority",
+      "status": "NOT_ATTEMPTED",
+      "evidence": "Actual native selected action, input/defense owner and action generation, native timing and resource/contact/terminal receipts as applicable; compare equivalent initial-state timelines; forecast and observation separate. No synthetic evidence."
+    },
+    {
+      "id": "OFFENSIVE-FIRST-I-12",
+      "definition": "Physical LMB retains priority",
+      "status": "NOT_ATTEMPTED",
+      "evidence": "Actual native selected action, input/defense owner and action generation, native timing and resource/contact/terminal receipts as applicable; compare equivalent initial-state timelines; forecast and observation separate. No synthetic evidence."
+    },
+    {
+      "id": "OFFENSIVE-FIRST-I-13",
+      "definition": "Native guard-required offensive route remains available",
+      "status": "NOT_ATTEMPTED",
+      "evidence": "Actual native selected action, input/defense owner and action generation, native timing and resource/contact/terminal receipts as applicable; compare equivalent initial-state timelines; forecast and observation separate. No synthetic evidence."
+    },
+    {
+      "id": "OFFENSIVE-FIRST-I-14",
+      "definition": "Native push-follow-up includes full preparation time",
+      "status": "NOT_ATTEMPTED",
+      "evidence": "Actual native selected action, input/defense owner and action generation, native timing and resource/contact/terminal receipts as applicable; compare equivalent initial-state timelines; forecast and observation separate. No synthetic evidence."
+    },
+    {
+      "id": "OFFENSIVE-FIRST-I-15",
+      "definition": "Native guard release and transition time included in TTK",
+      "status": "NOT_ATTEMPTED",
+      "evidence": "Actual native selected action, input/defense owner and action generation, native timing and resource/contact/terminal receipts as applicable; compare equivalent initial-state timelines; forecast and observation separate. No synthetic evidence."
+    },
+    {
+      "id": "OFFENSIVE-FIRST-I-16",
+      "definition": "Native special activation time included in TTK",
+      "status": "NOT_ATTEMPTED",
+      "evidence": "Actual native selected action, input/defense owner and action generation, native timing and resource/contact/terminal receipts as applicable; compare equivalent initial-state timelines; forecast and observation separate. No synthetic evidence."
+    },
+    {
+      "id": "OFFENSIVE-FIRST-I-17",
+      "definition": "Native light/heavy windup included in TTK",
+      "status": "NOT_ATTEMPTED",
+      "evidence": "Actual native selected action, input/defense owner and action generation, native timing and resource/contact/terminal receipts as applicable; compare equivalent initial-state timelines; forecast and observation separate. No synthetic evidence."
+    },
+    {
+      "id": "OFFENSIVE-FIRST-I-18",
+      "definition": "Native sticky damage separately timed",
+      "status": "NOT_ATTEMPTED",
+      "evidence": "Actual native selected action, input/defense owner and action generation, native timing and resource/contact/terminal receipts as applicable; compare equivalent initial-state timelines; forecast and observation separate. No synthetic evidence."
+    },
+    {
+      "id": "OFFENSIVE-FIRST-I-19",
+      "definition": "No guaranteed defensive benefit from a legal block candidate",
+      "status": "NOT_ATTEMPTED",
+      "evidence": "Actual native selected action, input/defense owner and action generation, native timing and resource/contact/terminal receipts as applicable; compare equivalent initial-state timelines; forecast and observation separate. No synthetic evidence."
+    },
+    {
+      "id": "OFFENSIVE-FIRST-I-20",
+      "definition": "No guaranteed successful block from native block start",
+      "status": "NOT_ATTEMPTED",
+      "evidence": "Actual native selected action, input/defense owner and action generation, native timing and resource/contact/terminal receipts as applicable; compare equivalent initial-state timelines; forecast and observation separate. No synthetic evidence."
+    },
+    {
+      "id": "OFFENSIVE-FIRST-I-21",
+      "definition": "Exact current defense owner prevents conflicting offensive input",
+      "status": "NOT_ATTEMPTED",
+      "evidence": "Actual native selected action, input/defense owner and action generation, native timing and resource/contact/terminal receipts as applicable; compare equivalent initial-state timelines; forecast and observation separate. No synthetic evidence."
+    },
+    {
+      "id": "OFFENSIVE-FIRST-I-22",
+      "definition": "Retire stale owned automatic guard intent",
+      "status": "NOT_ATTEMPTED",
+      "evidence": "Actual native selected action, input/defense owner and action generation, native timing and resource/contact/terminal receipts as applicable; compare equivalent initial-state timelines; forecast and observation separate. No synthetic evidence."
+    },
+    {
+      "id": "OFFENSIVE-FIRST-I-23",
+      "definition": "No artificial guard hold after actual requirement ends",
+      "status": "NOT_ATTEMPTED",
+      "evidence": "Actual native selected action, input/defense owner and action generation, native timing and resource/contact/terminal receipts as applicable; compare equivalent initial-state timelines; forecast and observation separate. No synthetic evidence."
+    },
+    {
+      "id": "OFFENSIVE-FIRST-I-24",
+      "definition": "Safe offensive resumption after actual native guard release",
+      "status": "NOT_ATTEMPTED",
+      "evidence": "Actual native selected action, input/defense owner and action generation, native timing and resource/contact/terminal receipts as applicable; compare equivalent initial-state timelines; forecast and observation separate. No synthetic evidence."
+    },
+    {
+      "id": "OFFENSIVE-FIRST-I-25",
+      "definition": "No repeated block-attack-block oscillation caused by optional planning",
+      "status": "NOT_ATTEMPTED",
+      "evidence": "Actual native selected action, input/defense owner and action generation, native timing and resource/contact/terminal receipts as applicable; compare equivalent initial-state timelines; forecast and observation separate. No synthetic evidence."
+    },
+    {
+      "id": "OFFENSIVE-FIRST-I-26",
+      "definition": "Preserve native shield and Slabshield special routes",
+      "status": "NOT_ATTEMPTED",
+      "evidence": "Actual native selected action, input/defense owner and action generation, native timing and resource/contact/terminal receipts as applicable; compare equivalent initial-state timelines; forecast and observation separate. No synthetic evidence."
+    },
+    {
+      "id": "OFFENSIVE-FIRST-I-27",
+      "definition": "Preserve WeaponSpecialBlockCharges semantics",
+      "status": "NOT_ATTEMPTED",
+      "evidence": "Actual native selected action, input/defense owner and action generation, native timing and resource/contact/terminal receipts as applicable; compare equivalent initial-state timelines; forecast and observation separate. No synthetic evidence."
+    },
+    {
+      "id": "OFFENSIVE-FIRST-I-28",
+      "definition": "Preserve native parry routes",
+      "status": "NOT_ATTEMPTED",
+      "evidence": "Actual native selected action, input/defense owner and action generation, native timing and resource/contact/terminal receipts as applicable; compare equivalent initial-state timelines; forecast and observation separate. No synthetic evidence."
+    },
+    {
+      "id": "OFFENSIVE-FIRST-I-29",
+      "definition": "Preserve native force-push routes",
+      "status": "NOT_ATTEMPTED",
+      "evidence": "Actual native selected action, input/defense owner and action generation, native timing and resource/contact/terminal receipts as applicable; compare equivalent initial-state timelines; forecast and observation separate. No synthetic evidence."
+    },
+    {
+      "id": "OFFENSIVE-FIRST-I-30",
+      "definition": "Preserve weapon-specific native action legality",
+      "status": "NOT_ATTEMPTED",
+      "evidence": "Actual native selected action, input/defense owner and action generation, native timing and resource/contact/terminal receipts as applicable; compare equivalent initial-state timelines; forecast and observation separate. No synthetic evidence."
+    },
+    {
+      "id": "OFFENSIVE-FIRST-I-31",
+      "definition": "Shared budget exhaustion does not introduce default opening block",
+      "status": "NOT_ATTEMPTED",
+      "evidence": "Actual native selected action, input/defense owner and action generation, native timing and resource/contact/terminal receipts as applicable; compare equivalent initial-state timelines; forecast and observation separate. No synthetic evidence."
+    },
+    {
+      "id": "OFFENSIVE-FIRST-I-32",
+      "definition": "Shared budget exhaustion does not suppress mandatory defense",
+      "status": "NOT_ATTEMPTED",
+      "evidence": "Actual native selected action, input/defense owner and action generation, native timing and resource/contact/terminal receipts as applicable; compare equivalent initial-state timelines; forecast and observation separate. No synthetic evidence."
+    },
+    {
+      "id": "OFFENSIVE-FIRST-I-33",
+      "definition": "Context/equipment change retire stale guard-related plans",
+      "status": "NOT_ATTEMPTED",
+      "evidence": "Actual native selected action, input/defense owner and action generation, native timing and resource/contact/terminal receipts as applicable; compare equivalent initial-state timelines; forecast and observation separate. No synthetic evidence."
+    },
+    {
+      "id": "OFFENSIVE-FIRST-I-34",
+      "definition": "Comparable direct versus guard-associated complete TTK forecasts",
+      "status": "NOT_ATTEMPTED",
+      "evidence": "Actual native selected action, input/defense owner and action generation, native timing and resource/contact/terminal receipts as applicable; compare equivalent initial-state timelines; forecast and observation separate. No synthetic evidence."
+    },
+    {
+      "id": "OFFENSIVE-FIRST-I-35",
+      "definition": "Distinguish forecast and observed TTK",
+      "status": "NOT_ATTEMPTED",
+      "evidence": "Actual native selected action, input/defense owner and action generation, native timing and resource/contact/terminal receipts as applicable; compare equivalent initial-state timelines; forecast and observation separate. No synthetic evidence."
+    },
+    {
+      "id": "OFFENSIVE-FIRST-I-36",
+      "definition": "Preserve prior melee powered-action and resource receipts",
+      "status": "NOT_ATTEMPTED",
+      "evidence": "Actual native selected action, input/defense owner and action generation, native timing and resource/contact/terminal receipts as applicable; compare equivalent initial-state timelines; forecast and observation separate. No synthetic evidence."
+    }
+  ]
+}

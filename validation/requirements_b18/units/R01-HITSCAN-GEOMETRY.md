@@ -62,3 +62,26 @@ Read `R01-HITSCAN-GEOMETRY.json` for every exact file/function/native reference,
 - BATCH_RANGED_04_IMPLEMENTATION_UNITS.json
 
 Use the latest source; line ranges are from 0412-02. Preserve actual current code that already satisfies these obligations. Do not execute validation.
+
+## Additive gameplay follow-up - B18-OFFLINE10-GAMEPLAY-FEEDBACK-20261206
+
+- E PENDING_SOURCE: Use actual selected native game attack eligibility and collision configuration for acquisition, planning and commit. Separate visual LOS, generic LOS, native contact, destructible/nonblocking geometry, blocking geometry, stale/unknown. Unknown and blocking remain veto; preserve range, shields, native ownership, world state. No generic through-wall override, collision mutation, door mutation or fabricated hit/damage. No confirmed reproducible door case in log.
+
+Full evidence, exact scope and implementation disposition: `validation/requirements_b18/incidents/B18-OFFLINE10-GAMEPLAY-FEEDBACK-20261206/INCIDENT_RECORD.json`. All prior contracts remain binding.
+
+
+## OFFLINE-22 additive current feedback (not a new canonical checklist or dependency)
+
+- K CLOSE_RANGE_360_THREAT_PRIORITY: PARTIAL_SOURCE. See `validation/requirements_b18/incidents/B18-OFFLINE22-LOCAL-THREATS-ALLY-PROTECTION-TRUSTED-RESCUE-20261207/INCIDENT_RECORD.json` and `validation/requirements_b18/incidents/B18-OFFLINE22-LOCAL-THREATS-ALLY-PROTECTION-TRUSTED-RESCUE-20261207/PROTECTION_RESCUE_ACCEPTANCE_CASES.json`. Existing shared S03 deadline, native owner and independent future acceptance remain binding.
+- L INCAPACITATED_ALLY_PROTECTION: PARTIAL_SOURCE. See `validation/requirements_b18/incidents/B18-OFFLINE22-LOCAL-THREATS-ALLY-PROTECTION-TRUSTED-RESCUE-20261207/INCIDENT_RECORD.json` and `validation/requirements_b18/incidents/B18-OFFLINE22-LOCAL-THREATS-ALLY-PROTECTION-TRUSTED-RESCUE-20261207/PROTECTION_RESCUE_ACCEPTANCE_CASES.json`. Existing shared S03 deadline, native owner and independent future acceptance remain binding.
+- M PREEMPTIVE_STANDING_ALLY_PROTECTION: PARTIAL_SOURCE. See `validation/requirements_b18/incidents/B18-OFFLINE22-LOCAL-THREATS-ALLY-PROTECTION-TRUSTED-RESCUE-20261207/INCIDENT_RECORD.json` and `validation/requirements_b18/incidents/B18-OFFLINE22-LOCAL-THREATS-ALLY-PROTECTION-TRUSTED-RESCUE-20261207/PROTECTION_RESCUE_ACCEPTANCE_CASES.json`. Existing shared S03 deadline, native owner and independent future acceptance remain binding.
+
+
+## OFFLINE-27 source progress
+
+IN_PROGRESS. See `validation/requirements_b18/R01_HITSCAN_GEOMETRY_OFFLINE27_PROGRESS_MATRIX.md`. Exact selected config geometry, owner and actor-zone transport implemented. Remaining ordinals 10, 11, 12.
+
+
+## OFFLINE-28 current-source closure
+
+IMPLEMENTED_AWAITING_EXTERNAL_VALIDATION (16/16 original source obligations). See `validation/requirements_b18/R01_HITSCAN_GEOMETRY_OFFLINE28_CLOSURE_MATRIX.md`. Conditional outcome/value and runtime acceptance are distinct.

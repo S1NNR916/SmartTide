@@ -1,0 +1,17 @@
+# OFFLINE69 economic scheduling and recovery policy
+
+OFFLINE68 effective resource floors unchanged: approved GodRoll acquisition 0/0/0, standard weapon/Curio 50000/2500/2500, applicable Mastery/Power cap 50000/5000/5000 (credits/Plasteel/Diamantine). No hidden credit floor or reservation on approved normal acquisition. A selected combined Mastery replacement must qualify actual combined costs. Later crafting rechecks its own actual cost and floor. Competing affordable operations cannot be promised simultaneously.
+
+Use existing account arbiter and guard for actual mutation ownership. Between settled normal purchases, qualified rarity work gets a bounded turn, no reserve transfer, no actual lease expiry on timeout. Exact context distinct from read-only catalogue activity. Known unique ACK-bound propagation can be scoped only when disjoint and no other unresolved/unbound/malformed blocker. Exact owner, account, UUID, lease and persisted receipt precede release. No replay. Native max5 and rarity-only policy unchanged.
+
+Existing canonical43/assign46/qualified_marks61 owners may execute ordered legal family steps preserving initial keeper coverage each step, with fresh native validation and H40 rebind. Unknown coverage or unresolved cycle never proves higher-tier exhaustion. Strict global waves, precedence, distinct currencies and original retention policies unchanged.
+
+Critical search retirement releases unsafe retained memory and may retry same exact valid context after bounded backoff and sustained memory recovery. Soft suspension retains live DFS. No increased heap ceiling or native-unspendable claim. Existing AUTO_MAINTAIN, manual pins, native typed readback and ordinary preset protection remain.
+
+- Contract A: full A360/B60/B200 all-reference chain and equivalent existing-GodRoll replacement not proven for all generic combinations; unsupported native locks/external customization and sole-keeper cycles without legal intermediate remain fenced.
+- Contract C: complete global frontier, economic coverage and all legacy paid lane reconciliation remain incomplete; qualified partial keeper and free steps do not authorize unknown later-wave spending or dedicated fodder.
+- Contract B: acknowledged exact native extraction/gear absence/XP/reward/cap source retained; genuine unbound/ambiguous historical dispatches remain fenced, no terminal rejection invented. Exact previously reported unknown receipt not identified or claimed resolved.
+- Contract D: supported max5 rarity-only queue now has scoped bounded turns, not a guarantee of affordability or all-context starvation freedom. An approved zero-reserve purchase can leave insufficient crafting resources; native red upgrade unsupported, invisible/unbound receipts and actual conflicting writes remain.
+- Build: soft pause retains live search; critical retirement may lose search frontier and restart same key only after qualified recovery. No claim of exhaustive legal native allocation, full level-up acceptance, or all layout mismatch recovery. Existing memory limits remain.
+- Original: DEV45/S04-PROD advanced independently. DEV27 remains 5/29, HOTFIX14 and Novitiate 0/6 unchanged; remaining original dependencies not implemented in this checkpoint.
+- No new runtime log; preserved OFFLINE68 evidence provenance (reported OFFLINE67 observations, raw unavailable in prior work). No OFFLINE68/69 runtime acceptance or performance claims.

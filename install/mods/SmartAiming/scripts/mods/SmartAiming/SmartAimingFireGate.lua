@@ -57,19 +57,9 @@ function FireGate.new(deps)
             and state_name~='dodging' and state_name~='sliding' then
             return false,'not_ready'
         end
-        -- Shotgun/revolver shell-by-shell reload: one shell is sufficient ONLY
-        -- when the actual native action graph admits shoot_pressed right now.
-        -- Chain-time, time-scale, conditional actions and ammo are checked by
-        -- PlayerUnitWeaponExtension.action_input_is_currently_valid.
-        if kind=='reload_shotgun' then
-            local chain=current_action and current_action.allowed_chain_actions
-            if type(chain)~='table' or not chain.shoot_pressed then
-                return false,'reload_wait'
-            end
-            local valid=deps.native_shoot_input_valid(unit,'shoot_pressed','action_one_pressed')
-            if valid==true then return true,'shotgun_interrupt_ready',wa.template_name end
-            return false,'reload_wait'
-        end
+        -- Requirement J: a legal shoot_pressed interruption remains native
+        -- for the player, but is no longer an automatic shooting opportunity.
+        if kind=='reload_shotgun' then return false,'reload_wait' end
         if contains(kind,'reload') then return false,'reloading' end
         -- In 1.13.4 many ranged-weapon bashes/pushes are kind=sweep or
         -- kind=windup: checking only for 'bash' in kind admitted them.

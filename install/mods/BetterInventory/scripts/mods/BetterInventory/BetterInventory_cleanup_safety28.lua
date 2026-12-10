@@ -1,10 +1,37 @@
 -- NEXT28: proof and protection for the existing cleanup owners. No scheduler,
 -- mutation owner, native hook or alternate backend endpoint is introduced here.
 local Promise = require("scripts/foundation/utilities/promise")
+local MasterItems = require("scripts/backend/master_items")
+local Mastery63 = require("scripts/utilities/mastery")
 local Safety = { max_batch = 12 }
 local RECEIPTS = "_betterinventory_cleanup_receipts_next28"
 local AUTO_FAVORITES = "_betterinventory_auto_favorites_next28"
 
+-- OFFLINE37: explicit protective hold, not a second GodRoll grader.
+-- No new-mark automatic disposal while exact replacement/fodder contracts
+-- remain incomplete. Native manual discard is not hooked here.
+local protected_marks37={
+    chainsword_2h_p2_m1=true,
+    combatsword_p4_m1=true,
+    combatsword_p4_m2=true,
+    crossbow_p1_m1=true,
+    flamer_pistol_p1_m1=true,
+    meltagun_p1_m1=true,
+    maul_2h_p1_m1=true,
+    combatsword_shield_p1_m1=true,
+    combatsword_shield_p1_m2=true,
+}
+function Safety.protected_mark37(mark)
+    return type(mark)~="string" or mark=="" or protected_marks37[mark]==true
+end
+function Safety.protected_item37(item)
+    if type(item)~="table" then return "NATIVE_ITEM_IDENTITY_UNKNOWN37" end
+    local kind=item.item_type
+    if kind=="WEAPON_MELEE" or kind=="WEAPON_RANGED" then
+        local mark=item.weapon_progression_template or item.weapon_template
+        if Safety.protected_mark37(mark) or item.weapon_template~=nil and Safety.protected_mark37(item.weapon_template) then return "NEW_OR_UNKNOWN_MARK_DESTRUCTIVE_HOLD37" end
+    elseif kind~="GADGET" then return "NATIVE_ITEM_TYPE_UNKNOWN37" end
+end
 local function reject(reason)
     return Promise.rejected({ code = "cleanup_unconfirmed", description = reason })
 end
@@ -48,13 +75,15 @@ end
 local function receipt_valid(key,r)
     if not identity(key) or #key>240 or type(r)~='table' or not receipt_states[r.status] then return false end
     for _,field in ipairs({'policy_version','intent','offer_id','character_id','store','store_catalogue','offer_fingerprint',
-        'native_transaction_id','source_template37','target_template37','family37','save_account37','acquisition_reason38','old_keeper38'}) do
+        'native_transaction_id','source_template37','target_template37','family37','save_account37','acquisition_reason38','old_keeper38',
+        'purchase_kind68','source_master68','source_template68','target_template68','save_account68',
+        'progression_old61','progression_pattern61','progression_template61','progression_wave61','progression_save61'}) do
         if r[field]~=nil and not identity(r[field]) then return false end
     end
     for _,field in ipairs({'rotation','native_valid_from_ms','native_valid_to_ms','updated_at_ms'}) do
         local v=r[field];if v~=nil and (type(v)~='number' or v~=v or v<0 or v==math.huge or v~=math.floor(v)) then return false end
     end
-    for _,field in ipairs({'prospective37','source_strict38'}) do
+    for _,field in ipairs({'prospective37','source_strict38','progression_settled61'}) do
         if r[field]~=nil and type(r[field])~='boolean' then return false end
     end
     local ids=r.gear_ids
@@ -71,6 +100,13 @@ local function receipt_valid(key,r)
         if not identity(r.character_id) or not identity(r.source_template37) or not identity(r.target_template37)
             or not identity(r.family37) or not identity(r.save_account37) or not identity(r.offer_id) then return false end
     end
+    if r.progression_old61~=nil then
+        if not identity(r.progression_pattern61) or not identity(r.progression_template61)
+            or not identity(r.progression_wave61) or not identity(r.progression_save61)
+            or not identity(r.character_id) or not identity(r.offer_id) then return false end
+        if r.status=='PURCHASE_SETTLED' and (not ids or #ids~=1 or ids[1]==r.progression_old61) then return false end
+    elseif r.progression_pattern61 or r.progression_template61 or r.progression_wave61 or r.progression_save61
+        or r.progression_settled61 then return false end
     return true
 end
 -- This is a read-only admission check. A missing journal is indistinguishable
@@ -115,6 +151,27 @@ function Safety.journal_status42(mod)
     if not entry then return nil,false,'ACCOUNT_ENTRY_ABSENT' end
     if entry.offer_receipts==nil and not (schema and schema<4) then return nil,false,'RECEIPT_MAP_MISSING' end
     return entry,true,'KNOWN_VALID',save_account,account,history
+end
+-- Only a settled native purchase bound to the exact obsolete item can grant
+-- the narrow sub300 exception. Live canonical Mk and XP are checked by Lifecycle.
+function Safety.progression_links61(mod)
+    local entry,known,reason,save_account=Safety.journal_status42(mod)
+    if known~=true then return nil,reason end
+    local out={}
+    for _,r in pairs(entry.offer_receipts or {}) do
+        if r.progression_old61 and not r.progression_settled61 and r.status=='PURCHASE_SETTLED' then
+            if r.progression_save61~=save_account then return nil,'PROGRESSION_RECEIPT_OWNER_UNKNOWN61' end
+            local old=r.progression_old61
+            if out[old] and (out[old].new~=r.gear_ids[1] or out[old].intent~=r.intent) then
+                return nil,'PROGRESSION_RECEIPT_CONFLICT61'
+            end
+            out[old]={old=old,new=r.gear_ids[1],owner=r.character_id,pattern=r.progression_pattern61,
+                template=r.progression_template61,wave=r.progression_wave61,intent=r.intent,
+                offer_id=r.offer_id,store=r.store,store_catalogue=r.store_catalogue,rotation=r.rotation,
+                native_transaction_id=r.native_transaction_id,offer_fingerprint=r.offer_fingerprint}
+        end
+    end
+    return out
 end
 function Safety.prospective_plans41(mod)
     local entry,known,reason,save_account=Safety.journal_status42(mod)
@@ -334,6 +391,14 @@ function Safety.protected_reason(mod, character_id, gear_id, raw, allow_auto_fav
         local read,id=pcall(player.character_id,player)
         if not read or tostring(id or "")~=tostring(character_id) then return "CHARACTER_CONTEXT_CHANGED" end
     end
+    local item=raw
+    if type(raw)=="table" and raw.masterDataInstance then
+        local ok,materialized=pcall(MasterItems.get_item_instance,raw,gear_id)
+        if not ok or not materialized or tostring(materialized.gear_id)~=tostring(gear_id) then return "NATIVE_ITEM_IDENTITY_UNKNOWN37" end
+        item=materialized
+    end
+    local identity_hold=Safety.protected_item37(item)
+    if identity_hold then return identity_hold end
     local mk=Safety.mark_pending_reason36(mod,character_id,gear_id)
     if mk then return mk end
     local h40=Safety.h40_pending_reason34(mod,character_id,gear_id)
@@ -662,7 +727,31 @@ end
 -- mutation lease; this helper has no scheduler, inventory policy or retry POST.
 -- Native CraftingService can resolve after a refused batch, so its Promise alone
 -- never confirms sacrifice. Require ACK IDs/XP, a fresh absence GET and XP GET.
-function Safety.extract_verified(mod, gear, crafting, mastery, character_id, candidate, mastery_before, owner_revalidate, migration32, menu_scope)
+-- Strict account inventory read for extraction evidence. The UI GearService
+-- cache is not an authoritative absence witness after a native mutation.
+local function mastery_gear64(owner,scope)
+    local backend=Managers and Managers.backend
+    local native=backend and backend.interfaces and backend.interfaces.gear
+    local account=backend and backend:account_id()
+    local function valid()
+        if not account or Managers.backend~=backend or backend:account_id()~=account then return false end
+        if scope then return scope.owner==owner and scope.valid() end
+        local player=Managers and Managers.player and Managers.player:local_player(1)
+        return player and type(player.character_id)=='function' and tostring(player:character_id())==owner
+    end
+    if not valid() or not native or type(native.fetch)~='function' then return reject('MASTERY_AUTHORITATIVE_GEAR_CONTEXT_UNKNOWN64') end
+    return native:fetch():next(function(raw)
+        if not valid() or type(raw)~='table' then return reject('MASTERY_AUTHORITATIVE_GEAR_CONTEXT_CHANGED64') end
+        if scope then
+            return scope.refresh_profile():next(function(p)
+                if not valid() or type(p)~='table' or tostring(p.character_id)~=owner then return reject('MASTERY_OWNER_READBACK_UNKNOWN64') end
+                return raw
+            end)
+        end
+        return raw
+    end)
+end
+function Safety.extract_verified(mod, gear, crafting, mastery, character_id, candidate, mastery_before, owner_revalidate, migration32, menu_scope, claim63, read63)
     local id=type(candidate)=="table" and candidate.gear_id
     local pattern=type(candidate)=="table" and candidate.parent_pattern
     local baseline=tonumber(type(mastery_before)=="table" and mastery_before.current_xp)
@@ -671,12 +760,12 @@ function Safety.extract_verified(mod, gear, crafting, mastery, character_id, can
         or baseline~=baseline or baseline<0 or baseline==math.huge
         or type(owner_revalidate)~="function" or not crafting
         or type(crafting.extract_weapon_mastery)~="function" or not mastery
-        or type(mastery.get_mastery_by_pattern)~="function" then
+        or type(read63)~='function' then
         return reject("MASTERY_CONTEXT_UNVERIFIED")
     end
     local _,known=Safety.journal_status42(mod)
     if known~=true then return reject("MK_RECEIPT_ACCOUNT_UNKNOWN") end
-    return read_for_owner(gear,character_id,menu_scope):next(function(source)
+    return mastery_gear64(character_id,menu_scope):next(function(source)
         local _,current=Safety.journal_status42(mod)
         if current~=true then return reject("MK_RECEIPT_ACCOUNT_UNKNOWN") end
         local before=index_gear(source)
@@ -685,7 +774,7 @@ function Safety.extract_verified(mod, gear, crafting, mastery, character_id, can
         local prior=receipts[id]
         local function verify(receipt, native_result, before_map)
             if receipt.reason=="UNRELATED_GEAR_MISSING" then return reject(receipt.reason) end
-            return read_gear(gear):next(function(fresh)
+            return mastery_gear64(character_id,menu_scope):next(function(fresh)
                 local after=index_gear(fresh)
                 if not after then return reject("MASTERY_GEAR_READBACK_UNREADABLE") end
                 if before_map then
@@ -697,22 +786,62 @@ function Safety.extract_verified(mod, gear, crafting, mastery, character_id, can
                     end
                 end
                 if after[id] then return reject("MASTERY_ACK_WITHOUT_GEAR_REMOVAL") end
-                return mastery:get_mastery_by_pattern(pattern):next(function(current)
+                receipt.gear_absence64=true
+                if not persist(mod,RECEIPTS,receipts) then return reject('MASTERY_ABSENCE_RECEIPT_PERSIST_FAILED64') end
+                return read63(mastery,pattern):next(function(current)
                     local xp=tonumber(type(current)=="table" and current.current_xp)
                     local amount=tonumber(receipt.amount)
                     if not xp or xp~=xp or xp==math.huge or not amount or amount<=0
                         or xp<receipt.baseline_xp+amount then
                         return reject("MASTERY_XP_READBACK_UNCONFIRMED")
                     end
-                    receipts[id]=nil
-                    if not persist(mod,RECEIPTS,receipts) then return reject("MASTERY_SETTLEMENT_PERSIST_FAILED") end
-                    if type(mod.info)=='function' then
-                        pcall(mod.info,mod,'%s',string.format('TRANSACTION58 action=MASTERY state=ACK_ABSENCE_XP_CONFIRMED owner=%s gear=%s family=%s native_xp=%s xp_before=%s xp_after=%s recovered=%s',
-                            audit_field58(character_id),audit_field58(id),audit_field58(pattern),audit_field58(amount),audit_field58(receipt.baseline_xp),audit_field58(xp),tostring(native_result==nil)))
+                    receipt.xp_readback63=xp
+                    if not persist(mod,RECEIPTS,receipts) then return reject("MASTERY_XP_RECEIPT_PERSIST_FAILED63") end
+                    local function earned(data)
+                        if type(data)~="table" or data.mastery_id~=pattern or type(data.claimed_level)~="number" or type(data.milestones)~="table" then return nil end
+                        local ok,first,last=pcall(Mastery63.get_levels_to_claim,data,data.current_xp)
+                        local good,rewards=pcall(Mastery63.get_unclaimed_rewards,data)
+                        if not ok or type(first)~="number" or type(last)~="number" or not good or type(rewards)~="table" then return nil end
+                        return first<=last or next(rewards)~=nil
                     end
-                    return {completed=true,operation="MASTERY_SACRIFICE",gear_id=id,
-                        native_ack=true,gear_absent=true,xp_before=receipt.baseline_xp,
-                        xp_after=xp,native_xp=amount,recovered=native_result==nil}
+                    local pending=earned(current)
+                    if pending==nil then return reject("MASTERY_EARNED_STATE_UNKNOWN63") end
+                    if menu_scope and not menu_scope.valid() then return reject("MASTERY_CLAIM_OWNER_CONTEXT_CHANGED63") end
+                    -- Even a no-reward snapshot requires the guarded fresh
+                    -- track-state witness. Native fallback reads cannot settle.
+                    if type(claim63)~="function" then return reject("MASTERY_CLAIM_OWNER_UNAVAILABLE63") end
+                    local claim=claim63(mastery,current)
+                    if not claim or type(claim.next)~="function" then return reject("MASTERY_CLAIM_RESULT_UNKNOWN63") end
+                    return claim:next(function(actual)
+                        if earned(actual)~=false or not tonumber(actual.current_xp) or actual.current_xp<xp then return reject("MASTERY_REWARD_READBACK_UNCONFIRMED63") end
+                        local cap_ok,cap=pcall(Mastery63.get_current_expertise_cap,actual)
+                        if not cap_ok or type(cap)~="number" or cap<0 or cap>=math.huge then return reject("MASTERY_CAP_READBACK_UNKNOWN63") end
+                        if type(mod.info)=="function" then mod:info("MASTERY63 family=%s state=EXTRACTION_XP_REWARDS_CAP_CONFIRMED claimed=%d cap=%d",pattern,actual.claimed_level,cap) end
+                        receipt.claimed_level64=actual.claimed_level;receipt.power_cap64=cap
+                        if not persist(mod,RECEIPTS,receipts) then return reject('MASTERY_CAP_RECEIPT_PERSIST_FAILED64') end
+                        return mastery_gear64(character_id,menu_scope):next(function(final_raw)
+                        local final=index_gear(final_raw)
+                        if not final or final[id] then return reject('MASTERY_FINAL_ABSENCE_UNKNOWN64') end
+                        local intents=setting(mod,'_betterinventory_migration32')
+                        local plan=type(intents)=='table' and intents[id]
+                        if plan then
+                            if type(plan)~='table' or plan.owner~=character_id or plan.old~=id or not identity(plan.new) then return reject('MIGRATION_SETTLEMENT_CONTEXT_UNKNOWN61') end
+                            local updated=copy_map(intents);local record=copy_map(plan)
+                            record.extraction61={owner=character_id,gear=id,pattern=pattern,before=receipt.baseline_xp,after=xp,amount=amount,claimed_level=actual.claimed_level,power_cap63=cap}
+                            updated[id]=record
+                            if not persist(mod,'_betterinventory_migration32',updated) then return reject('MIGRATION_SETTLEMENT_PERSIST_FAILED61') end
+                        end
+                        receipts[id]=nil
+                        if not persist(mod,RECEIPTS,receipts) then return reject("MASTERY_SETTLEMENT_PERSIST_FAILED") end
+                        if type(mod.info)=='function' then
+                            pcall(mod.info,mod,'%s',string.format('TRANSACTION58 action=MASTERY state=ACK_ABSENCE_XP_CONFIRMED owner=%s gear=%s family=%s native_xp=%s xp_before=%s xp_after=%s recovered=%s',
+                                audit_field58(character_id),audit_field58(id),audit_field58(pattern),audit_field58(amount),audit_field58(receipt.baseline_xp),audit_field58(xp),tostring(native_result==nil)))
+                        end
+                        return {completed=true,operation="MASTERY_SACRIFICE",gear_id=id,
+                            native_ack=true,gear_absent=true,xp_before=receipt.baseline_xp,
+                            xp_after=xp,native_xp=amount,recovered=native_result==nil,claimed_level=actual.claimed_level,power_cap63=cap}
+                        end)
+                    end)
                 end)
             end)
         end
@@ -744,6 +873,14 @@ function Safety.extract_verified(mod, gear, crafting, mastery, character_id, can
         if reason then return reject(reason) end
         local checked,allowed,why=pcall(owner_revalidate,{id},before)
         if not checked or allowed~=true then return reject(why or "MASTERY_OWNER_REVALIDATION_FAILED") end
+        return read63(mastery,pattern):next(function(live)
+        local xp=type(live)=='table' and live.current_xp
+        if type(xp)~='number' or xp<baseline or live.mastery_id~=pattern then return reject('MASTERY_STRICT_BASELINE_UNKNOWN64') end
+        local ok,first,last=pcall(Mastery63.get_levels_to_claim,live,xp)
+        local good,rewards=pcall(Mastery63.get_unclaimed_rewards,live)
+        if not ok or not good or type(first)~='number' or type(last)~='number' or type(rewards)~='table'
+            or first<=last or next(rewards)~=nil then return reject('MASTERY_EARNED_REWARD_BEFORE_EXTRACTION64') end
+        baseline=xp
         local receipt={operation="MASTERY",status="EXTRACT_PENDING",character_id=character_id,
             pattern=pattern,baseline_xp=baseline}
         receipts[id]=receipt
@@ -772,18 +909,18 @@ function Safety.extract_verified(mod, gear, crafting, mastery, character_id, can
             end
             receipt.status="EXTRACT_ACKNOWLEDGED";receipt.amount=amount
             if not persist(mod,RECEIPTS,receipts) then return reject("MASTERY_ACK_PERSIST_FAILED") end
-            local claim=type(mastery.claim_levels_by_new_exp)=="function"
-                and mastery:claim_levels_by_new_exp(mastery_before,amount) or Promise.resolved()
-            if not claim or type(claim.next)~="function" then return reject("MASTERY_CLAIM_RESULT_UNKNOWN") end
-            return claim:next(function()return verify(receipt,result,before)end)
+            -- Authoritative gear absence and actual XP precede earned claims.
+            -- Do not use a stale pre-extraction snapshot plus projected XP.
+            return verify(receipt,result,before)
+        end)
         end)
     end)
 end
 
--- Reconcile an already acknowledged extraction by GETs only. A removed item
+-- Reconcile acknowledged extraction by GETs, then settle earned claims. A removed item
 -- is no longer in the surplus queue, so recovery cannot depend on seeing it
 -- there again. Unacknowledged requests and collateral loss remain explicit.
-function Safety.reconcile_mastery(mod,gear,crafting,mastery,character_id)
+function Safety.reconcile_mastery(mod,gear,crafting,mastery,character_id,menu_scope,claim63,read63)
     local receipts=setting(mod,RECEIPTS)
     local rows={}
     for id,receipt in pairs(type(receipts)=="table" and receipts or {}) do
@@ -805,7 +942,7 @@ function Safety.reconcile_mastery(mod,gear,crafting,mastery,character_id)
                 end
                 return Safety.extract_verified(mod,gear,crafting,mastery,character_id,
                     {gear_id=row.id,parent_pattern=r.pattern},{current_xp=r.baseline_xp},
-                    function()return false,"RECOVERY_READ_ONLY"end):next(function(done)
+                    function()return false,"RECOVERY_NO_EXTRACTION_REPLAY"end,nil,menu_scope,claim63,read63):next(function(done)
                         if done and done.completed then result.settled=result.settled+1
                         else result.pending=result.pending+1 end
                     end):catch(function()result.pending=result.pending+1 end)

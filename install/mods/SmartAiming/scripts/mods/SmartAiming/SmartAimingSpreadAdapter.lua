@@ -156,8 +156,8 @@ return function(shared)
             return {position=params.position,direction=params.direction,speed=params.speed,
                 gravity=projectile.gravity,air_drag=projectile.air_drag}
         end,
-        first_hit=function(pos,dir,max_distance)
-            return shared._shot_first_hit(pos,dir,max_distance)
+        first_hit=function(pos,dir,max_distance,profile)
+            return shared._shot_first_hit(pos,dir,max_distance,nil,profile)
         end,
         same_target=shared._hit_belongs_to_target,
         is_weak=function(unit,zone)

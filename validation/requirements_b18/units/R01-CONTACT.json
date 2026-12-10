@@ -2281,5 +2281,33 @@
   ],
   "latest_state": "PENDING_LATEST_SOURCE_RECONCILIATION",
   "validation_status": "NOT_ATTEMPTED",
-  "do_not_execute_validation": true
+  "do_not_execute_validation": true,
+  "additive_runtime_feedback": [
+    {
+      "id": "B18-OFFLINE10-GAMEPLAY-FEEDBACK-20261206/E",
+      "disposition": "PENDING_SOURCE",
+      "contract": "Use actual selected native game attack eligibility and collision configuration for acquisition, planning and commit. Separate visual LOS, generic LOS, native contact, destructible/nonblocking geometry, blocking geometry, stale/unknown. Unknown and blocking remain veto; preserve range, shields, native ownership, world state. No generic through-wall override, collision mutation, door mutation or fabricated hit/damage. No confirmed reproducible door case in log.",
+      "implemented": "Persisted requirement; no generic LOS or geometry change.",
+      "remaining": "Native attack-specific collision/contact contracts in existing targeting and geometry units; reproducible live scenario required for acceptance.",
+      "record": "validation/requirements_b18/incidents/B18-OFFLINE10-GAMEPLAY-FEEDBACK-20261206/INCIDENT_RECORD.json",
+      "acceptance": "NOT_ATTEMPTED"
+    },
+    {
+      "id": "B18-OFFLINE22-LOCAL-THREATS-ALLY-PROTECTION-TRUSTED-RESCUE-20261207/M",
+      "disposition": "PARTIAL_SOURCE",
+      "contract": "Prioritize useful prevention of actual current imminent damage to standing visible teammates below local and incapacitated ally danger. Exact victim and current native attack evidence; no prior damage requirement. Preserve selected legal weapon, FOV, geometry, manual/reload and native fire safety; no guaranteed stagger or prevention, no equipment or movement override.",
+      "implemented": [
+        "SmartCombatTeamAwareness.ally_attack22/live_ally_attack22 supports current source-qualified melee windup/sweep, sniper aim/fire, Trapper aiming, Hound leap, Mutant charge and ranged aiming/firing with actual perception target and applicable LOS. No prior damage receipt prerequisite. Recheck exact replicated victim and current native attack before ranking.",
+        "SmartAimingTargetEvaluation.ally_protection22 limits standing protective opportunity to known noncharged hitscan/pellet/single-shell mode and current resource/first-shot delay; known impact requires estimated angle/turn plus startup before impact. Unknown projectile travel or charged action not credited as timely prevention. Same ranking and incumbent owners as L."
+      ],
+      "remaining": [
+        "SmartAimingTargetEvaluation.ally_protection22: actual projectile travel/interrupt efficacy and selected legal non-hitscan response timing not yet integrated; source-qualified unknown-impact phases may establish a protective opportunity, not a confirmed prevention. Current startup/angle estimate is not a guaranteed stagger, actual intercept or kill.",
+        "SmartCombatTeamAwareness.ally_attack22 / live_ally_attack22: independent already-launched projectile-to-victim identity and remaining actual selected melee/ranged/disabler phase families require exact native evidence; inaccessible client phase remains UNKNOWN."
+      ],
+      "record": "validation/requirements_b18/incidents/B18-OFFLINE22-LOCAL-THREATS-ALLY-PROTECTION-TRUSTED-RESCUE-20261207/INCIDENT_RECORD.json",
+      "supplemental_acceptance": "validation/requirements_b18/incidents/B18-OFFLINE22-LOCAL-THREATS-ALLY-PROTECTION-TRUSTED-RESCUE-20261207/PROTECTION_RESCUE_ACCEPTANCE_CASES.json",
+      "acceptance": "NOT_ATTEMPTED",
+      "latest_source_checkpoint": "OFFLINE-22"
+    }
+  ]
 }

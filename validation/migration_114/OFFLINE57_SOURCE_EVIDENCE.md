@@ -1,0 +1,11 @@
+# OFFLINE57 source review
+
+InformationOverload: positive native class identity now presented with public name in selected native UI paths. data_storage.class_folder is a physical storage key, not a UI label, deliberately unchanged to avoid splitting historical records. Other-mod import admission and collectors remain frozen; no import, migration or historical data rewrite. Existing unknown legacy records are not relabeled without identity. Runtime language/init and UI acceptance pending.
+
+User reports one automatic dodge on Hive Scum caused a fall into an abyss. No current console log, exact weapon/buffs, geometry, physical movement or native entry witness. The fixed 2.25 m probe, permissive nearby/low nav projection and camera changes during native dodge are source-confirmed hazards, not proof of this incident chain. Conservative terrain admission may reject valid player-only/dynamic surfaces; no claim to prevent every fall or to preserve all previous automatic dodge opportunities. Manual dodge remains native; user steering and changing world geometry remain outside the checked snapshot. Shared path helper also tightens existing escape/slide path admission. Requires independent current runtime evidence.
+
+User reports dual shivs still perform very poorly; no new log, exact mark, combo/action trace or observed expected-versus-actual result. Scoped native special admission and manual-primary/restore/owner correction only. No full ordinary combo, damage or weapon-family certification. Need actual game trace for unresolved behavior.
+
+Native references: `scripts/extension_systems/character_state_machine/character_states/player_character_state_dodging.lua` (resolved distance and live first-person rotation), `scripts/utilities/nav_queries.lua` (exact XY projection and projected nav ray), native `filter_player_mover` downward statics ray, native four movement filters, `dual_shivs_p1_m1.lua` and `dual_shivs_p1_m2.lua` special action and `ActionWeaponThrow` payment / projectile observation. These are static interface and lifecycle checks; no executable proof.
+
+Functional diff: {'files': 16, 'hunks': 45, 'added': 335, 'removed': 54}; IO {'files': 11, 'hunks': 13, 'added': 41, 'removed': 9}; other {'files': 5, 'hunks': 32, 'added': 294, 'removed': 45}. Counts unified hunk bodies only.

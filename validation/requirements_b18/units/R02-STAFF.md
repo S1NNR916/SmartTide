@@ -34,3 +34,10 @@ Read `R02-STAFF.json` for every exact file/function/native reference, original p
 - BATCH_RANGED_02_IMPLEMENTATION_UNITS.json
 
 Use the latest source; line ranges are from 0412-02. Preserve actual current code that already satisfies these obligations. Do not execute validation.
+
+## Additive gameplay follow-up - B18-OFFLINE10-GAMEPLAY-FEEDBACK-20261206
+
+- E PENDING_SOURCE: Use actual selected native game attack eligibility and collision configuration for acquisition, planning and commit. Separate visual LOS, generic LOS, native contact, destructible/nonblocking geometry, blocking geometry, stale/unknown. Unknown and blocking remain veto; preserve range, shields, native ownership, world state. No generic through-wall override, collision mutation, door mutation or fabricated hit/damage. No confirmed reproducible door case in log.
+- F PARTIAL_SOURCE: Compare selected native melee, Staff primary/secondary, Blitz (Assail, Brain Burst, Smite), legal combat ability/Shield, current effects, Peril, time-to-useful-effect, native continuation, recovery and mandatory defense. Do not assume one build. Preserve DEV_18 and HOTFIX3 all Staff and movement-compatible Voidblast, useful adaptive partial charge. Avoid redundant control, wasted capped resource and unnecessary interruption of useful near-complete charge, safe quelling windows without universal Peril threshold or overload. Preserve manual input. Native identities: psyker_smite is Brain Burst; psyker_chain_lightning is Smite, so historical no-request for psyker_smite is not evidence that native Smite was selected.
+
+Full evidence, exact scope and implementation disposition: `validation/requirements_b18/incidents/B18-OFFLINE10-GAMEPLAY-FEEDBACK-20261206/INCIDENT_RECORD.json`. All prior contracts remain binding.

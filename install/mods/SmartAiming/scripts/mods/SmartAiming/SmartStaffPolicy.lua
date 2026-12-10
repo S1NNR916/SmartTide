@@ -251,6 +251,8 @@ function M.inferno_strategy146(context)
     local observed=soul.status=='CLIENT_BUFF_OBSERVED'
         and finite(stacks) and stacks>=0
     local at_cap=observed and finite(cap) and cap>0 and stacks>=cap
+    local spread_known=c.inferno_spread_geometry36==true and observed
+        and finite(cap) and cap>0 and finite(buff_cap) and buff_cap>0 and stacks<=buff_cap
     local headroom=observed and finite(cap) and cap>0
         and clamp((cap-stacks)/cap,0,1) or nil
     -- The buff's global cap is not the weapon's application cap.
@@ -261,6 +263,8 @@ function M.inferno_strategy146(context)
     local sample=c.inferno_group_summary or {}
     local new_targets=tonumber(sample.unburned) or 0
     local elites=tonumber(sample.elites) or 0
+    local open=tonumber(sample.open36) or 0
+    local refreshable=tonumber(sample.refreshable36) or 0
     local unknown=tonumber(sample.unknown) or n
     new_targets=clamp(new_targets,0,n)
     unknown=clamp(unknown,0,n)
@@ -268,7 +272,7 @@ function M.inferno_strategy146(context)
     -- A common single-target quick primary is cheaper than paid charge.
     -- A narrow imminent attack earns a fast stagger before any channel.
     local focus=1.15+(quick and 1.8 or 0)+(dist<=3 and 0.55 or 0)
-        +(urgent and 2.25 or 0)+(at_cap and 1.0 or 0)
+        +(urgent and 2.25 or 0)
     local spread=(n>=2 and 1.10+0.30*math.min(n-1,4) or 0)
         +0.20*math.min(new_targets,5)
         +(urgent and 0.75 or 0)
@@ -301,7 +305,9 @@ function M.inferno_strategy146(context)
     local hybrid=(n>=2 and high and urgent)
         and (0.6+group_value+0.85+burn_value-charge_penalty) or -math.huge
     local strategy,best='LPM_FOCUS',focus
-    if spread>best then strategy,best='LPM_SPREAD',spread end
+    if spread_known and n>=2 and (open+refreshable)>0 and not urgent and spread>best then
+        strategy,best='LPM_SPREAD',spread
+    end
     if stream>best then strategy,best='PPM_GROUP_STREAM',stream end
     if hybrid>best then strategy,best='HYBRID',hybrid end
     -- Group coverage is not sufficient by itself to override a fast native
@@ -331,47 +337,52 @@ end
 -- a DoT; the normal SmartAim scanner must separately accept the unit on its
 -- next frame. Last LPM native start gives only an action event, NOT contact.
 -- An unknown buff remains UNKNOWN, never converted to zero or a fake stack.
-function M.inferno_spread_next146(candidates,current_unit,recent,t)
+-- Only known current stack/cap pairs can support a change of anchor. Native
+-- application at exact weapon cap refreshes duration; above it does neither.
+function M.inferno_spread_value36(soul)
+    if type(soul)~='table' or soul.status~='CLIENT_BUFF_OBSERVED' then return nil end
+    local stacks,cap,global=soul.stacks,soul.weapon_cap,soul.buff_cap
+    if not finite(stacks) or not finite(cap) or not finite(global)
+        or stacks<0 or cap<=0 or global<=0 or stacks>global then return nil end
+    if stacks<cap and stacks<global then
+        -- Nominal one-stack application, not a confirmed native recipient.
+        local gain=M.soulblaze_marginal146(stacks,global,1)
+        return gain and gain*12 or nil,'OPEN'
+    end
+    local remaining=soul.remaining
+    if stacks==cap and stacks>0 and finite(remaining) and remaining>0 and remaining<1.5 then
+        return 0.48*(1-remaining/1.5),'REFRESH'
+    end
+    return 0,'NO_ADDITIONAL_STACK'
+end
+function M.inferno_spread_next146(candidates,current_unit,recent,t,stop20)
     if type(candidates)~='table' or not finite(t) then return nil,'no_live_candidates' end
-    local best,best_value,incumbent=nil,-math.huge,-math.huge
+    local best,best_value,incumbent=nil,-math.huge,nil
     for i=1,math.min(#candidates,20) do
+        if stop20 and stop20() then return nil,'optional-budget-expired20' end
         local c=candidates[i]
         if type(c)=='table' and c.unit and c.native_los==true and c.alive==true
             and finite(c.distance) and c.distance>=1.5 and c.distance<=20 then
-            local soul=c.soulblaze
-            local stacks=soul and soul.stacks
-            local cap=soul and soul.weapon_cap
-            local observed=soul and soul.status=='CLIENT_BUFF_OBSERVED'
-                and finite(stacks) and stacks>=0
-            local score=0
-            if observed and finite(cap) and cap>0 then
-                local ratio=clamp(stacks/cap,0,1)
-                score=score+(ratio==0 and 2.15 or 1.35*(1-ratio))
-                if ratio>=1 then score=score-0.9 end
-                local remaining=soul.remaining
-                if stacks==cap and finite(remaining) and remaining>0 and remaining<1.5 then
-                    score=score+0.9
+            local value,kind=M.inferno_spread_value36(c.soulblaze)
+            if value~=nil then
+                local score=value+(c.urgent==true and 5 or 0)
+                    +(c.disabler==true and 2.2 or 0)+(c.elite==true and 0.60 or 0)
+                    +(c.boss==true and 0.75 or 0)-0.055*c.distance
+                local last=recent and recent[c.unit]
+                if finite(last) and t>=last and t-last<=0.8 then
+                    -- An aim-anchor receipt is not a burn receipt. A small tie
+                    -- preference must never outweigh missing native evidence.
+                    score=score-0.15*(1-(t-last)/0.8)
                 end
-            -- Unknown weapon cap does not certify a new application.
+                if c.unit==current_unit then incumbent=score end
+                if c.unit~=current_unit and (kind=='OPEN' or kind=='REFRESH') and score>best_value then
+                    best,best_value=c,score
+                end
             end
-            score=score+(c.urgent==true and 5 or 0)
-                +(c.disabler==true and 2.2 or 0)
-                +(c.elite==true and 0.60 or 0)
-                +(c.boss==true and 0.75 or 0)
-                -0.055*c.distance
-            local last=recent and recent[c.unit]
-            if finite(last) and t>=last and t-last<=0.8 then
-                -- A native LPM start may hit multiple units. This merely
-                -- discourages repetitively selecting its *aim anchor*.
-                score=score-0.7*(1-(t-last)/0.8)
-            end
-            if c.unit==current_unit then incumbent=score end
-            if score>best_value then best,best_value=c,score end
         end
     end
-    if not best or best.unit==current_unit then return nil,'focus_still_valuable' end
-    if incumbent>-math.huge and best_value<incumbent+0.42
-        then return nil,'no_material_gain' end
+    if incumbent==nil then return nil,'incumbent_effect_unknown' end
+    if not best or best_value<incumbent+0.12 then return nil,'no_material_gain' end
     return best,'native_visible_group_preference'
 end
 -- Permit one continuation of a currently native-started Inferno stream only
@@ -488,6 +499,8 @@ function M.continue_committed146(name,d,goal,stream)
         or d.reason=='recent_stagger_damage_followup' or d.reason=='pierce_low_value'
         or d.reason=='no_burn_value' or d.reason=='inferno_low_value_at_range'
         or d.reason=='already_burning_primary_finisher'
+        or (d.group_deferred20==true and (d.reason=='inferno_fast_primary_focus'
+            or d.reason=='inferno_native_spread_control'))
     if not soft or d.visible~=true or d.aligned~=true or not d.target_unit then return d end
     local distance=tonumber(d.distance)
     local reach=STAFF[name].reach
@@ -770,6 +783,8 @@ function M.native_chain_time30(action,link,scale,inverted,used_input)
     return value/scale
 end
 function M.plan_native28(wt,d,e)
+    local stop18=e and e.stop18
+    if stop18 and stop18() then return nil end
     if type(wt)~='table' or type(d)~='table' or type(e)~='table'
         or e.source~='native-damage-forecast' or not finite(e.hp) or e.hp<=0
         or not finite(e.peril) or d.visible~=true or d.manual==true
@@ -809,9 +824,11 @@ function M.plan_native28(wt,d,e)
             native_admission='REQUIRED_AT_COMMIT',effect='UNOBSERVED'}
     end
     for _,a in ipairs(options) do
+        if stop18 and stop18() then return nil end
         if a.damage>=e.hp then consider(a,nil,a.lead,a.cost) end
         if not anchor_only and a.damage<e.hp then
             for _,b in ipairs(options) do
+                if stop18 and stop18() then return nil end
                 local link=actions[a.action_name].allowed_chain_actions
                 link=link and link[b.input]
                 local scale=e.scales and e.scales[a.action_name]
@@ -835,6 +852,7 @@ function M.plan_native28(wt,d,e)
                         -- Only the first action is selected. Every follow-up
                         -- must be re-evaluated and admitted in its live state.
                         for _,c in ipairs(options)do
+                            if stop18 and stop18() then return nil end
                             local next_link=actions[b.action_name].allowed_chain_actions
                             next_link=next_link and next_link[c.input]
                             local next_scale=e.scales and e.scales[b.action_name]

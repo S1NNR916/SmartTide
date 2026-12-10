@@ -1,0 +1,15 @@
+# OFFLINE55 scoped native 1.14.1 source review
+
+- PRAYER-EMPOWERING: Exact owned host buff instance and start/refresh, recipient rather than caster as native actor, specific WeaponSystem queued row, candidate, actor, profile and native stagger return; bounded transaction and generation witness; no predicted damage credited.
+- HOLY-CONDEMNING: Exact owned host explosion queue and candidate; native projectile actor armor stat damage/impact mapping for close profile; separate active/inactive/not applicable/unknown and actual native return/HP/stagger observations. No inferred incremental damage or fabricated outer mapping.
+- PRAYER-RETURN: Exact native automatic wield_previous start after finished cast or unwielded no-cast path, or existing chained return. Native previous action/slot/weapon/context and fixed-frame witness; actual previous-slot readback; no-cast terminal not paid or successful. Existing unrelated return route semantics retained.
+
+Native dauntless_generic_explosion outer profile has zero damage armor coefficients and nonzero impact; credit actual stagger, not hypothetical damage. Holy close profile has separate armor_stat_buffs_damage and armor_stat_buffs_impact. The outer armor_stat_buffs reference does not establish a consumed mapping. No native changes. Exact queue row, cursor, recipient, actor, source position, profile and generation required. Hook scopes restored on error and packed native returns retained. Native automatic return after action completion or no-cast wield is not a chain and not a manual swap; native action context and previously wielded weapon are required. No-cast return is not paid. No new controller or native writes.
+
+Ordinals 8, 9 and 19 scoped source implementation complete; all formal acceptance NOT_ATTEMPTED. Gauntlet comparator ordinal 1 remains incomplete: current comparison lacks a common reachable native root context for ordinary ADS shot versus Extra, equivalent projectile direct/impact/fuse effects and conditional delayed contact explosion value and resource accounting. Native ADS hierarchy does not expose the special start. Ordinals 5 and 12 remain partial. General per-mark effects, comparison and remaining obligations pending. No new DEV27 source change in OFFLINE55.
+
+HOTFIX14 22 entries/groups: 3 direct local implementations preserved, 15 partial, 4 remaining. Holy Condemning close stat and outcome observation implemented; outer mapping is not supported by an exact native consumer. Holy both-slot cancellation/return and complete variants remain open. No new runtime log or route closure.
+
+Prayer exact recipient-owned Empowering queue and observed stagger, plus exact automatic return after native completion or no-cast termination, implemented. Full variant/refresh, remote effect authority and both-slot lifecycle certification remain incomplete. Whip/Banner/Buff Drone/Syringe, shared Faith and persistent-fire integration remain open.
+
+Strict diff against exact OFFLINE54: 19 hunks, 285 added, 78 removed lines, one production Lua. Source-only inspection; no executable acceptance.

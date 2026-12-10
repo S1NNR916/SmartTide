@@ -566,6 +566,33 @@ local function update_numericui_ability_cd(self, ability_extension, ability_bar_
 		return
 	end
 
+	-- Continuous resource abilities (including Dauntless Faith) are not
+	-- independent integer charges. The native husk readback is display-only.
+	local equipped = ability_extension:ability_is_equipped(ABILITY_TYPE)
+	if equipped and ability_extension:uses_ability_charges(ABILITY_TYPE) == false then
+		local pool = ability_extension:get_target_ability_resource_pool(ABILITY_TYPE)
+		local maximum = type(pool) == "string" and ability_extension:max_ability_resource(pool)
+		local remaining = type(pool) == "string" and ability_extension:remaining_ability_resource(pool)
+		if type(maximum) ~= "number" or maximum ~= maximum or maximum <= 0 or maximum == math.huge
+			or type(remaining) ~= "number" or remaining ~= remaining or remaining < 0 or remaining == math.huge then
+			hide_numericui_ability_cd(ability_bar_widget, ability_text_widget, show_ability_text, show_ability_bar)
+			return
+		end
+		if show_ability_text then
+			ability_text_widget.dirty = ability_text_widget.visible
+			ability_text_widget.visible = false
+			ability_text_widget.content._numericui_last_value = nil
+		end
+		if show_ability_bar then
+			if not ability_bar_widget.visible then
+				ability_bar_widget.visible = true
+				ability_bar_widget.dirty = true
+			end
+			update_numericui_ability_bar(ability_bar_widget, 1, 0, math_clamp(remaining / maximum, 0, 1))
+		end
+		return
+	end
+
 	-- Darktide 1.13.0 regenerates abilities as a resource instead of counting down a cooldown
 	local regen_progress_func = ability_extension.get_ability_resource_regen_progress
 	local max_regen_time_func = ability_extension.max_regen_time_for_ability_charge

@@ -114,6 +114,7 @@ local ARCHETYPE_NAMES = {
 	"adamant",
 	"broker",
 	"cryptic",
+	"dauntless",
 }
 
 mod.applicability.archetype_names = ARCHETYPE_NAMES
@@ -394,6 +395,12 @@ local existing_node_id = lookup[text]
 end
 
 local TALENT_NODE_ID_OVERRIDE_BY_DEFINITION_ID = {
+    dauntless_whip_total_staggers = "dauntless_ability_whip",
+    dauntless_banner_total_toughness_replenished = "dauntless_ability_banner",
+    dauntless_prayer_protect_allies = "dauntless_ability_prayer",
+    dauntless_buff_drone_total_buffs_applied = "dauntless_ability_buff_drone",
+    dauntless_syringe_total_heal = "dauntless_ability_syringe",
+    dauntless_holy_grenade_extinguish_fire = "dauntless_ability_holy_grenade",
 	veteran_weapon_switch_passive_keystone_kills = "veteran_weapon_switch_passive",
 	zealot_kills_during_movement_keystone_activated = "zealot_quickness_passive",
 	psyker_kills_with_empowered_abilites = "psyker_empowered_ability",
@@ -472,9 +479,8 @@ local VETERAN_AURA_EXCLUDES_SURVIVALIST = {
 	"veteran_movement_speed_coherency", 
 	"veteran_increased_damage_coherency", 
 }
-local VETERAN_BLITZ_EXCLUDES_FRAG_GRENADE = {
-	"veteran_krak_grenade", 
-	"veteran_smoke_grenade", 
+local VETERAN_UNBOUNCED_EXCLUDES_SMOKE = {
+	"veteran_smoke_grenade",
 }
 local ZEALOT_ABILITY_EXCLUDES_FURY_OF_THE_FAITHFUL = {
 	"zealot_bolstering_prayer", 
@@ -507,7 +513,7 @@ local TALENT_EITHER_OR_EXCLUDED_NODE_IDS_BY_DEFINITION_ID = {
 	veteran_2_weakspot_hits_during_volley_fire_alternate_fire = VETERAN_ABILITY_EXCLUDES_EXECUTIONERS_STANCE,
 	veteran_2_elite_weakspot_kills_during_volley_fire_alternate_fire = VETERAN_ABILITY_EXCLUDES_EXECUTIONERS_STANCE,
 	veteran_2_easy_2 = VETERAN_AURA_EXCLUDES_SURVIVALIST,
-	veteran_2_unbounced_grenade_kills = VETERAN_BLITZ_EXCLUDES_FRAG_GRENADE,
+	veteran_2_unbounced_grenade_kills = VETERAN_UNBOUNCED_EXCLUDES_SMOKE,
 	zealot_2_easy_2 = ZEALOT_ABILITY_EXCLUDES_FURY_OF_THE_FAITHFUL,
 	zealot_2_hard_2 = ZEALOT_ABILITY_EXCLUDES_FURY_OF_THE_FAITHFUL,
 	zelot_2_kill_mutant_charger_with_melee_while_dashing = ZEALOT_ABILITY_EXCLUDES_FURY_OF_THE_FAITHFUL,

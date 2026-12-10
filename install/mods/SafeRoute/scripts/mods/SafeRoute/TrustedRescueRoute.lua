@@ -64,6 +64,13 @@ local function human_player(p)
     local ok,result=pcall(p.is_human_controlled,p)
     return ok and result==true
 end
+local function trusted_human22(p)
+    local core=get_mod and get_mod("SmartCombatCore")
+    local trust=core and core.trusted_players91
+    if not human_player(p) or not trust or type(trust.is_trusted_readonly)~="function" then return false end
+    local ok,verdict=pcall(trust.is_trusted_readonly,trust,p)
+    return ok and verdict==true
+end
 local function get_target(own_unit,player_pos,range)
     local pm=Managers and Managers.player
     local core=get_mod and get_mod("SmartCombatCore")
@@ -77,7 +84,7 @@ local function get_target(own_unit,player_pos,range)
         -- Skip bots before touching replicated character components.
         -- For real humans, only consult the whitelist when aid is needed.
         if u and u~=own_unit and human_player(p) and help_needed(u)
-            and trust:is_trusted(p) then
+            and trusted_human22(p) then
             local pos=position(u)
             local d=pos and dist(player_pos,pos)
             if d and d<=range and d<best then
@@ -93,6 +100,10 @@ local function nav_world()
     if not m or not m.nav_world then return nil end
     local ok,w=pcall(m.nav_world,m)
     return ok and w or nil
+end
+local function level_world22()
+    local wm=Managers and Managers.world
+    if wm and wm.has_world and wm:has_world("level_world") then return wm:world("level_world") end
 end
 local function physics_world()
     local wm=Managers and Managers.world
@@ -163,11 +174,42 @@ function M.new(mod,marker_template)
         shown_key=nil,shown_mode=nil,world=nil,marker_generation=0,
         last_verify=-100,next_roster=0,cached_target=nil,nav_ref=nil,
         next_update=0,last_update=nil,last_corridor_check=-100,
-        last_corridor_pos=nil}
+        last_corridor_pos=nil,screen_gui22=nil,screen_world22=nil,own22=nil,hud22=nil}
     local function marker_element()
         local ui=Managers and Managers.ui
         local hud=ui and ui.get_hud and ui:get_hud()
         return hud and hud:element("HudElementWorldMarkers") or nil
+    end
+    local function retire_screen22()
+        local gui,world=s.screen_gui22,s.screen_world22
+        s.screen_gui22,s.screen_world22=nil,nil
+        if gui and world and level_world22()==world then pcall(World.destroy_gui,world,gui) end
+    end
+    function s:draw_hud22(prophet,warning)
+        if not mod:is_enabled() or mod:get("trusted_rescue_route91")==false
+            or not self.target or not self.cached_target or self.target~=self.cached_target.unit
+            or not game_time() or self.world~=level_world22() or self.hud22~=marker_element() then
+            retire_screen22();return
+        end
+        local world=self.world
+        if not world or not self.hud22 then retire_screen22();return end
+        if self.screen_world22~=world then retire_screen22();self.screen_world22=world end
+        if not self.screen_gui22 then self.screen_gui22=World.create_screen_gui(world,"immediate") end
+        local gui=self.screen_gui22
+        if not gui then return end
+        local width,height=Gui.resolution()
+        local scale=height/1080
+        local count_size=prophet and tonumber(prophet:get("countdown_size")) or 30
+        local count_position=prophet and tonumber(prophet:get("countdown_position")) or 30
+        local font_size=math.max(1,math.floor((count_size+1)*scale*1.10))
+        local font="content/ui/fonts/proxima_nova_bold"
+        local lo,hi=Gui.slug_text_extents(gui,"URATUJ",font,font_size)
+        local x=(width-(hi.x-lo.x))/2
+        local y=height*count_position/100
+        -- Draw immediately below the actual warning and its optional bar.
+        if warning then y=y+font_size*1.45+(warning.bar and 8*scale or 0) end
+        Gui.slug_text(gui,"URATUJ",font,font_size,Vector3(x,y,900),nil,
+            Color(255,90,230,110),"shadow",Color(200,0,0,0))
     end
     local function remove_markers()
         s.marker_generation=s.marker_generation+1
@@ -201,6 +243,7 @@ function M.new(mod,marker_template)
     end
     function s:reset()
         invalidate()
+        retire_screen22()
         s.target=nil
         s.target_pos=nil
         s.element=nil
@@ -208,6 +251,7 @@ function M.new(mod,marker_template)
         s.next_roster=0
         s.next_update=0
         s.last_update=nil
+        s.world,s.own22,s.hud22=nil,nil,nil
     end
     local function show_markers()
         local element=marker_element()
@@ -232,8 +276,7 @@ function M.new(mod,marker_template)
             local key=i
             local p=dots[i]
             local data={color=mode=="route" and {90,230,110} or {240,195,80},
-                -- HOTFIX106: floor(39*1.10)=42, floor(26*1.10)=28.
-                icon=icon,size=i==#dots and 42 or 28,
+                icon=icon,size=i==#dots and 63 or 42, trusted_rescue22=true,
                 check_line_of_sight=mode=="route",max_distance=90,
                 label=i==#dots and "URATUJ" or ""}
             pcall(Managers.event.trigger,Managers.event,"add_world_marker_position",marker_template.name,
@@ -242,7 +285,7 @@ function M.new(mod,marker_template)
                         s.markers[key]=id
                     else
                         local ev=Managers and Managers.event
-                        if ev and ev.trigger then pcall(ev.trigger,ev,"remove_world_marker",id) end
+                        if ev and ev.trigger and element==marker_element() then pcall(ev.trigger,ev,"remove_world_marker",id) end
                     end
                 end,data)
         end
@@ -326,7 +369,10 @@ function M.new(mod,marker_template)
         if mod:get("trusted_rescue_route91")==false then self:reset();return end
         local t=game_time()
         if not t then self:reset();return end
-        if s.last_update and t < s.last_update then self:reset() end
+        local world,hud=level_world22(),marker_element()
+        if not world or not hud then self:reset();return end
+        if s.world~=world or s.hud22~=hud or (s.last_update and t < s.last_update) then self:reset() end
+        s.world,s.hud22=world,hud
         if t < s.next_update then return end
         s.last_update=t
         s.next_update=t+(s.target and ACTIVE_UPDATE_INTERVAL or IDLE_UPDATE_INTERVAL)
@@ -339,6 +385,8 @@ function M.new(mod,marker_template)
         local own_unit=own and own.player_unit
         local pos=position(own_unit)
         if not pos or not valid_unit(own_unit) then self:reset();return end
+        if s.own22 and s.own22~=own_unit then self:reset() end
+        s.own22,s.world,s.hud22=own_unit,world,hud
         local max_range=math.min(MAX_RANGE,math.max(15,tonumber(mod:get("trusted_rescue_route_range91")) or 80))
         if t>=s.next_roster then
             s.cached_target=get_target(own_unit,pos,max_range)
@@ -351,13 +399,15 @@ function M.new(mod,marker_template)
         end
         local live_pos=position(target.unit)
         if not live_pos or dist(pos,live_pos)>max_range or not valid_unit(target.unit)
-            or not help_needed(target.unit) then
+            or target.player.player_unit~=target.unit or not help_needed(target.unit)
+            or not trusted_human22(target.player) then
             self:reset()
             return
         end
         target.pos=live_pos
         if s.target~=target.unit then
             self:reset()
+            s.own22,s.world,s.hud22=own_unit,world,hud
             s.target=target.unit
             s.target_pos=target.pos
             s.cached_target=target

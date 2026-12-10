@@ -1,0 +1,109 @@
+{
+  "checkpoint": "OFFLINE-65",
+  "source": "USER_REPORTED_OFFLINE63_LOG_NOT_ACCESSIBLE",
+  "independently_verified": false,
+  "expected_sha256": "b4b5cf972882f9552649ebcaadd9c96ae6b77a540235f46a1204d11958cfa84c",
+  "expected_bytes": 2415506,
+  "expected_lines": 15270,
+  "reported_canonical": "6866728704aa54c5901dffe0eb9c65d0157e80b47f7e0ae1ad025c8c35886251",
+  "reported_runtime": "1.14.0-b839638 revision143456",
+  "native_source_authority": "1.14.1",
+  "capture": "reported complete dm_propaganda and partial lm_cooling; ends in gameplay",
+  "observations": [
+    {
+      "scope": "AutoLoot",
+      "reported_delivered": 84,
+      "reported_native_terminal": 83,
+      "unresolved": 1
+    },
+    {
+      "scope": "Syringe",
+      "reported_requests": 27,
+      "native_action": 8,
+      "resource": 0,
+      "completed": 0
+    },
+    {
+      "scope": "decode_search",
+      "lines": "14678-14737",
+      "sessions": 3,
+      "decisions": 106,
+      "presses": 1,
+      "ack": 0,
+      "complete": 0,
+      "native_objective_completion_not_attributed": true
+    },
+    {
+      "scope": "focus",
+      "lines": [
+        "12577-12897",
+        "14802-14810",
+        "15172-15207"
+      ],
+      "reported_inactive_seconds": [
+        67.414,
+        12.819,
+        24.637
+      ],
+      "conclusion": "native update continuity sample, no proof every module stopped or actionable opportunity existed"
+    },
+    {
+      "scope": "Mastery",
+      "lines": [
+        "9111-9137",
+        "11156-11170",
+        "9138",
+        "9365-9368",
+        "9668",
+        "10979-10980"
+      ],
+      "reported_positive_claims": [
+        {
+          "family": "chainsword_p1",
+          "tier": 18,
+          "cap": 500,
+          "xp": 262415
+        },
+        {
+          "family": "boltpistol_p1",
+          "tier": 14,
+          "cap": 400,
+          "xp": 179494
+        }
+      ],
+      "reported_regression": "queued rejection followed by native report/view failure"
+    },
+    {
+      "scope": "Curio",
+      "reported_candidates": [
+        48,
+        49,
+        50
+      ],
+      "reported_confirmed": 0,
+      "reserve_hold": true
+    },
+    {
+      "scope": "Dodge",
+      "reported_input": 14,
+      "native_confirmed": 14,
+      "expired": 0,
+      "alternative_directions": 3,
+      "floor_fallback": 70
+    },
+    {
+      "scope": "secondary",
+      "reported": [
+        "talent layout/backend mismatch",
+        "ItemPackage missing data (31)",
+        "attached child destruction (11)",
+        "No active catalogs (7)",
+        "view destroyed",
+        "dialogue/presence/Vivox"
+      ],
+      "attribution": "unverified; no speculative source changes"
+    }
+  ],
+  "privacy": "No raw log or user/account identifiers copied.",
+  "executable_acceptance": "NOT_ATTEMPTED"
+}

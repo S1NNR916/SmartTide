@@ -53,13 +53,15 @@ function M.preflight(physical, synthetic_direction)
         return false, 'physical-axes-unknown'
     end
     local moving = math.abs(x) + math.abs(y) > 0
-    if not moving and physical.held14609 then return false,'opposed-physical-axes' end
+    if not moving and physical.held14609~=false then
+        return false,physical.held14609 and 'opposed-physical-axes' or 'physical-axes-unknown'
+    end
     if moving then
         if synthetic_direction ~= nil then
             return false, 'manual-synthetic-conflict'
         end
         local length=math.sqrt(x*x+y*y)
-        -- Every native 1.13.4 archetype dodge template has minimum=.25.
+        -- The pinned 1.14.1 base dodge templates use minimum=.25.
         if length<0.25 and physical.stationary135~=true then return false,'manual-below-native-minimum' end
         local nx,ny=x/length,y/length
         if y>0 then
@@ -78,9 +80,9 @@ function M.preflight(physical, synthetic_direction)
         math.abs(sx) > 1.0 or math.abs(sy) > 1.0 then
         return false, 'invalid-direction'
     end
-    if math.sqrt(sx*sx + sy*sy) < 0.15 then return false, 'zero-direction' end
-    if sy > 0.02 then return false, 'native-forward-dodge-veto' end
-    return true, 'native-synthetic-side-or-back'
+    if math.sqrt(sx*sx + sy*sy) < 0.25 then return false, 'zero-direction' end
+    if sy > 0 then return false, 'native-forward-dodge-veto' end
+    return true, 'native-synthetic-side-or-back',sx,sy
 end
 
 -- Re-quantization and analog sticks may shift magnitude without changing
@@ -92,7 +94,7 @@ function M.same_manual_direction14615(checked,current)
     return x*nx+y*ny>0 and math.abs(x*ny-y*nx)<=0.12*math.sqrt((x*x+y*y)*(nx*nx+ny*ny))
 end
 
-function M.apply_if_neutral(cache, lookup, index, direction, network_types)
+function M.prepare_if_neutral(cache, lookup, index, direction, network_types)
     local s = slots(cache, lookup, index)
     if not s then return false, "native-axes-unavailable" end
     local physical = 0
@@ -112,13 +114,13 @@ function M.apply_if_neutral(cache, lookup, index, direction, network_types)
         return false, "invalid-direction"
     end
     local magnitude = math.sqrt(x*x + y*y)
-    if magnitude < 0.15 then return false, "zero-direction" end
+    if magnitude < 0.25 then return false, "zero-direction" end
     x, y = x / math.max(1, magnitude), y / math.max(1, magnitude)
     -- Native Dodge.check vetoes *all* forward movement unless the input
     -- service exposes diagonal_forward_dodge or always_dodge. Neither can be
     -- assumed for a synthetic emergency edge. Pure lateral/back is portable.
     -- The old HOTFIX138 condition mistakenly admitted forward diagonals.
-    if y > 0.02 then
+    if y > 0 then
         return false, "native-forward-dodge-veto"
     end
     local values = { y > 0 and y or 0, y < 0 and -y or 0,
@@ -144,7 +146,30 @@ function M.apply_if_neutral(cache, lookup, index, direction, network_types)
             values[i] = packed
         end
     end
-    for i = 1, 4 do s[i][index] = values[i] end
-    return true, "native-axes-written"
+    local actual_x,actual_y=values[4]-values[3],values[1]-values[2]
+    if actual_y>0 or math.sqrt(actual_x*actual_x+actual_y*actual_y)<.25 then
+        return false,'native-packed-direction-veto'
+    end
+    return {rows=s,values=values,direction={x=actual_x,y=actual_y}},'native-axes-prepared'
+end
+
+-- Only the existing owner commits this local plan. Re-read all four actual
+-- cache slots before any write, even if they were neutral at planning time.
+function M.commit_prepared(cache,lookup,index,prepared)
+    local s=slots(cache,lookup,index)
+    if not s or type(prepared)~='table' then return false,'native-axes-unavailable' end
+    for i=1,4 do
+        if s[i]~=prepared.rows[i] or number(s[i][index])~=0 then return false,'manual-direction-or-cache-changed' end
+    end
+    for i=1,4 do s[i][index]=prepared.values[i] end
+    return true,'native-axes-written'
+end
+
+-- Existing Pet fallback API remains compatible; Core stages the same plan
+-- alongside its own qualified dodge edge rather than moving while waiting.
+function M.apply_if_neutral(cache,lookup,index,direction,network_types)
+    local prepared,why=M.prepare_if_neutral(cache,lookup,index,direction,network_types)
+    if not prepared then return false,why end
+    return M.commit_prepared(cache,lookup,index,prepared)
 end
 return M

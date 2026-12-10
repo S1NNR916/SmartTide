@@ -1,0 +1,29 @@
+{
+  "checkpoint": "OFFLINE-63",
+  "status": "PARTIAL_SOURCE",
+  "native_version": "1.14.1",
+  "source_sha256": "6866728704aa54c5901dffe0eb9c65d0157e80b47f7e0ae1ad025c8c35886251",
+  "executable_acceptance": "NOT_ATTEMPTED",
+  "release_approved": false,
+  "functional_files": 13,
+  "hunks": 60,
+  "added_lines": 819,
+  "removed_lines": 190,
+  "primary_contracts": {
+    "A": "PARTIAL_SOURCE_EXACT_SELECTED_ROUTE_RESUMPTION",
+    "B": "PARTIAL_SOURCE_AUTHORITATIVE_CLAIM_AND_OWNED_SETTLEMENT",
+    "C": "PARTIAL_SOURCE_INDEPENDENT_REWARD_LANE_AND_SCAN_ADMISSION",
+    "D": "PARTIAL_SOURCE_RARITY_RECEIPT_RECOVERY_AND_RESERVE_WAIT"
+  },
+  "remaining": [
+    "A: selected tier-three resumption and existing receipt owner integrated; multi-hop family combinations, customization/locks and all post-purchase retirement/recovery not closed.",
+    "B: strict earned-claim, XP/gear-absence and cap settlement in existing owned extraction/recovery routes; all dedicated-fodder recovery branches and native restrictions not closed.",
+    "C: independent earned-reward lane, qualified unaffordable coverage and bounded rescan suppression integrated; global economic optimality, all legacy lanes and every exact owner route not closed.",
+    "D: existing rarity queue reconciles pending rarity during GodRoll synchronization, prioritizes receipt recovery and bounds absolute-reserve waits; new writes require qualified context/lease/reserves, complete reference migration and ambiguous legacy intent reconciliation remain open.",
+    "H40 mark-ledger rebind, DEV27/HOTFIX14/Novitiate remain open; no source-proven secondary runtime defect fixed."
+  ],
+  "global_scan_coverage": "PREDECESSOR_LOGS_SCOPED_STORE_SCAN_ONLY;NEW_RUNTIME_NOT_ATTEMPTED",
+  "acceptance_cases_inherited": 39,
+  "acceptance_cases_added": 13,
+  "native_delta_reconciliation": "PRESERVED"
+}

@@ -1,0 +1,31 @@
+{
+  "registered_keys": 164,
+  "inspected_literal_keys": 165,
+  "label_count": 161,
+  "templates_pl_en": 328,
+  "remaining_key": "loc_dauntless_ability_prayer_desc",
+  "remaining_key_disposition": "INTENTIONAL_NATIVE_DUMMY_FALLBACK; actual executable Prayer uses _desc_02",
+  "new_registration": "loc_dauntless_keystone_spell_slinger_shout_on_trigger_desc",
+  "literal_fallbacks": [
+    "dauntless_keystone_magic_shield_stun_immunity",
+    "dauntless_passive_increased_move_speed_while_reloading",
+    "dauntless_passive_ranged_defense"
+  ],
+  "literal_fallback_disposition": "Native raw placeholder, not actual active layout talent",
+  "native_context_labels_added": [
+    "ability",
+    "acts_of_faith",
+    "burn",
+    "holy",
+    "holy_debuff",
+    "holy_debuff_name",
+    "input_key_primary",
+    "input_key_secondary",
+    "talent_name"
+  ],
+  "unmapped_fields": [
+    "faith_interval"
+  ],
+  "unmapped_disposition": "Native formatting supplies no supported value; retain raw native fallback.",
+  "remaining": "Full dynamic variants, mechanical translation, blessing/perk/Penance and other-class balance text remain partial."
+}

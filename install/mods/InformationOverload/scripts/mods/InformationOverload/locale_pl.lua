@@ -1590,6 +1590,7 @@ local PL = {
     ["Single Target"] = "Pojedynczy cel",
     ["Single target"] = "Pojedynczy cel",
     ["Skitarius"] = "Skitarius",
+    ["Sister Novitiate"] = "Siostra Nowicjuszka",
     ["Slot:"] = "Miejsce:",
     ["Slower Clears"] = "Wolniejsze ukończenia",
     ["Smite"] = "Porażenie",
@@ -2200,6 +2201,35 @@ local PL = {
     ["Partial participation"] = "Częściowy udział w meczu",
     ["Log changed or was only partly readable."] = "Log zmienił się w czasie odczytu lub dostępny był tylko jego fragment.",
 }
+
+-- Keep the native archetype key separate from its public class name.
+-- The I/O locale historically defaults to Polish; a known non-Polish game
+-- language uses the English fallback. Never accept a raw/internal name here.
+function PL.novitiate_name()
+    local lang
+    local manager = Managers and Managers.localization
+    if manager and type(manager.language) == "function" then
+        local ok, value = pcall(manager.language, manager)
+        if ok and type(value) == "string" and value ~= "" then lang = value end
+    end
+    if not lang and Application and type(Application.user_setting) == "function" then
+        local ok, value = pcall(Application.user_setting, "language_id")
+        if ok and type(value) == "string" and value ~= "" then lang = value end
+    end
+    local english, polish = "Sister Novitiate", PL["Sister Novitiate"]
+    local expected
+    if lang then
+        local code = lang:lower():match("^[a-z]+")
+        expected = (code == "pl" or code == "polish") and polish or english
+    end
+    if type(Localize) == "function" then
+        local ok, label = pcall(Localize, "loc_class_dauntless_name")
+        if ok and (label == english or label == polish) and (not expected or label == expected) then
+            return label
+        end
+    end
+    return expected or polish
+end
 
 function PL.label(text)
     return PL[text] or text

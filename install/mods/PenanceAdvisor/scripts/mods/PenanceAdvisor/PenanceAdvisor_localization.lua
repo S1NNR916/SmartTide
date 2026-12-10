@@ -1,11 +1,11 @@
 return {
     penance_build_mode = {en = "Managed build policy", pl = "Tryb zarządzanego buildu"},
     penance_build_mode_description = {
-        en = "AUTO_PREPARE is the unchanged default: update the inactive managed preset, choose it manually. MANUAL prepares a proposal and waits for Apply. AUTO_SWITCH_MANAGED explicitly permits native activation in the hub after validation and readback. AUTO_ADAPT_ACTIVE also permits editing the selected managed preset. Never changes ordinary saved builds; during missions changes remain pending. Weapon changes still require their separate option.",
-        pl = "Domyślny AUTO_PREPARE aktualizuje nieaktywny zarządzany preset; wybierasz go ręcznie. MANUAL przygotowuje propozycję i czeka na Zastosuj. AUTO_SWITCH_MANAGED zezwala na natywne włączenie w hubie po walidacji i odczycie wyniku. AUTO_ADAPT_ACTIVE dodatkowo zezwala na zmianę aktywnego zarządzanego presetu. Zwykłe zapisane buildy pozostają nietknięte; w misji zmiany czekają. Zmiany broni nadal wymagają osobnej opcji.",
+        en = "AUTO_MAINTAIN is the default: maintain active or inactive managed presets without switching. MANUAL prepares a proposal and waits for Apply. AUTO_SWITCH_MANAGED explicitly permits native activation in the hub after validation and readback. AUTO_ADAPT_ACTIVE also permits editing the selected managed preset. Never changes ordinary saved builds; during missions changes remain pending. Compatible unfinished weapon Mastery is preferred by default; manual slot pins are respected.",
+        pl = "Domyślny AUTO_MAINTAIN aktualizuje aktywny lub nieaktywny preset Pokuty bez przełączania. MANUAL przygotowuje propozycję i czeka na Zastosuj. AUTO_SWITCH_MANAGED zezwala na natywne włączenie w hubie po walidacji i odczycie wyniku. AUTO_ADAPT_ACTIVE dodatkowo zezwala na zmianę aktywnego zarządzanego presetu. Zwykłe zapisane buildy pozostają nietknięte; w misji zmiany czekają. Domyślnie preferuje zgodną broń z nieukończonym Mastery; zachowuje ręcznie przypięte sloty.",
     },
     penance_mode_manual = {en = "MANUAL - apply prepared changes on request", pl = "MANUAL - zastosuj na żądanie"},
-    penance_mode_prepare = {en = "AUTO_PREPARE - inactive preset only", pl = "AUTO_PREPARE - tylko nieaktywny preset"},
+    penance_mode_maintain = {en = "AUTO_MAINTAIN - maintain without switching", pl = "AUTO_MAINTAIN - aktualizuj bez przełączania"},
     penance_mode_switch = {en = "AUTO_SWITCH_MANAGED - activate in hub", pl = "AUTO_SWITCH_MANAGED - aktywuj w hubie"},
     penance_mode_adapt = {en = "AUTO_ADAPT_ACTIVE - adapt selected managed build", pl = "AUTO_ADAPT_ACTIVE - adaptuj aktywny zarządzany build"},
     penance_apply_prepared = {en = "Apply prepared managed build", pl = "Zastosuj przygotowany build Pokuty"},
@@ -15,8 +15,8 @@ return {
         pl = "Zmiana broni w secie",
     },
     penance_allow_weapon_changes_description = {
-        en = "OFF by default: after the initial Pokuty set is generated, preserve its primary and secondary weapons during class-penance talent recalculations, level-ups and inventory changes. Turn ON to allow in-place weapon reoptimization without deleting the Pokuty preset. Weapon mastery penances are never a goal of this planner.",
-        pl = "DOMYSLNIE WYLACZONE. Po pierwszym wygenerowaniu setu Pokuty nie zmieniaj broni glownej ani dystansowej przy przeliczaniu talentow, zdobyciu punktow czy zmianie ekwipunku. WLACZ, aby ponownie optymalizować broń w istniejącym secie Pokuty bez usuwania go. Pokuty mastery broni NIE sa celem planera.",
+        en = "ON by default: prefer owned compatible weapons from unfinished native Mastery families, without sacrificing achievable selected penances or changing manual pins. Keep suitable unfinished weapons until completion; if none can progress, keep valid equipment. Turn OFF to preserve weapon slots.",
+        pl = "Domyślnie włączone: preferuje posiadaną zgodną broń z nieukończonym natywnym Mastery, bez utraty dostępnych pokut ani zmiany ręcznie przypiętych slotów. Zachowuje odpowiednią broń do ukończenia Mastery; gdy nie ma kolejnej zgodnej rodziny, zachowuje wyposażenie. Wyłącz, aby zachować sloty broni.",
     },
     veteran_accuracy_finish_enabled = {en = "Veteran: finish 90%% accuracy / zero ammo", pl = "Veteran: finalizacja pokuty 90%% celności / zero amunicji"},
     veteran_accuracy_finish_enabled_description = {
@@ -39,8 +39,8 @@ return {
 		pl = "Smart Pokuty (set Pokuty + okazje)",
 	},
 	smart_auto_penance_mode_description = {
-        en = "ON by default. Enables the managed Pokuty planner and verified combat opportunities. The separate build policy controls preparation and opt-in native switching/adaptation. Default AUTO_PREPARE never changes active equipment or talents. Disabling keeps every saved preset and stops new transactions. Never forces headshots or wastes ammunition.",
-        pl = "Domyślnie włączone. Udostępnia planer zarządzanego presetu Pokuty i potwierdzone okazje bojowe. Osobny tryb buildu określa przygotowanie oraz opcjonalne natywne przełączanie i adaptację. Domyślny AUTO_PREPARE nie zmienia aktywnego sprzętu ani talentów. Wyłączenie zachowuje presety i blokuje nowe transakcje. Bez wymuszania headshotów i marnowania amunicji.",
+        en = "ON by default. Enables the managed Pokuty planner and verified combat opportunities. The separate build policy controls preparation and opt-in native switching/adaptation. Default AUTO_MAINTAIN updates only managed presets without switching ordinary presets. Disabling keeps every saved preset and stops new transactions. Never forces headshots or wastes ammunition.",
+        pl = "Domyślnie włączone. Udostępnia planer zarządzanego presetu Pokuty i potwierdzone okazje bojowe. Osobny tryb buildu określa przygotowanie oraz opcjonalne natywne przełączanie i adaptację. Domyślny AUTO_MAINTAIN aktualizuje tylko zarządzane presety, bez przełączania zwykłych presetów. Wyłączenie zachowuje presety i blokuje nowe transakcje. Bez wymuszania headshotów i marnowania amunicji.",
     },
 	mod_name = {
 		en = "PenanceAdvisor",

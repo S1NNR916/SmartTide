@@ -1,0 +1,100 @@
+[
+  {
+    "id": "DODGE58-NATIVE-TRAVEL",
+    "contract": "Actual native on_enter distance with exact current next count/reset/free dodge and sticky handling; speed/fixed-step bound; actual native position and flat camera direction.",
+    "status": "SOURCE_IMPLEMENTED_SCOPED",
+    "executable_acceptance": "NOT_ATTEMPTED",
+    "runtime_confirmation": "PENDING",
+    "source_paths": [
+      "install/mods/SmartCombatCore/scripts/mods/SmartCombatCore/SmartCombatDodgeAxes.lua",
+      "install/mods/SmartCombatCore/scripts/mods/SmartCombatCore/SmartCombatInputAndLifecycle_01.lua",
+      "install/mods/SmartCombatCore/scripts/mods/SmartCombatCore/SmartCombatInputAndLifecycle_02.lua",
+      "install/mods/SmartCombatCore/scripts/mods/SmartCombatCore/SmartCombatInputAndLifecycle_03.lua",
+      "install/mods/SmartDefense/scripts/mods/SmartDefense/SmartDefenseCombatDecisions.lua"
+    ]
+  },
+  {
+    "id": "DODGE58-TERRAIN-PROOF",
+    "contract": "Physical player-mover support independent of optional AI mesh. Progressive floors, supported stationary parent, bounded landing margins; no invented floor.",
+    "status": "SOURCE_IMPLEMENTED_SCOPED",
+    "executable_acceptance": "NOT_ATTEMPTED",
+    "runtime_confirmation": "PENDING",
+    "source_paths": [
+      "install/mods/SmartCombatCore/scripts/mods/SmartCombatCore/SmartCombatDodgeAxes.lua",
+      "install/mods/SmartCombatCore/scripts/mods/SmartCombatCore/SmartCombatInputAndLifecycle_01.lua",
+      "install/mods/SmartCombatCore/scripts/mods/SmartCombatCore/SmartCombatInputAndLifecycle_02.lua",
+      "install/mods/SmartCombatCore/scripts/mods/SmartCombatCore/SmartCombatInputAndLifecycle_03.lua",
+      "install/mods/SmartDefense/scripts/mods/SmartDefense/SmartDefenseCombatDecisions.lua"
+    ]
+  },
+  {
+    "id": "DODGE58-REUSE",
+    "contract": "Exact static witness reuse within one synchronous sample only; world, native state, position, view, modifiers, intent and time identity; moving support never cached.",
+    "status": "SOURCE_IMPLEMENTED_SCOPED",
+    "executable_acceptance": "NOT_ATTEMPTED",
+    "runtime_confirmation": "PENDING",
+    "source_paths": [
+      "install/mods/SmartCombatCore/scripts/mods/SmartCombatCore/SmartCombatDodgeAxes.lua",
+      "install/mods/SmartCombatCore/scripts/mods/SmartCombatCore/SmartCombatInputAndLifecycle_01.lua",
+      "install/mods/SmartCombatCore/scripts/mods/SmartCombatCore/SmartCombatInputAndLifecycle_02.lua",
+      "install/mods/SmartCombatCore/scripts/mods/SmartCombatCore/SmartCombatInputAndLifecycle_03.lua",
+      "install/mods/SmartDefense/scripts/mods/SmartDefense/SmartDefenseCombatDecisions.lua"
+    ]
+  },
+  {
+    "id": "DODGE58-FIXED-OWNER",
+    "contract": "Existing Core fixed parser stages quantized axes and native dodge input together, no orphan synthetic movement in waits or release gaps. Exact current admission; no competing getter on fixed schema.",
+    "status": "SOURCE_IMPLEMENTED_SCOPED",
+    "executable_acceptance": "NOT_ATTEMPTED",
+    "runtime_confirmation": "PENDING",
+    "source_paths": [
+      "install/mods/SmartCombatCore/scripts/mods/SmartCombatCore/SmartCombatDodgeAxes.lua",
+      "install/mods/SmartCombatCore/scripts/mods/SmartCombatCore/SmartCombatInputAndLifecycle_01.lua",
+      "install/mods/SmartCombatCore/scripts/mods/SmartCombatCore/SmartCombatInputAndLifecycle_02.lua",
+      "install/mods/SmartCombatCore/scripts/mods/SmartCombatCore/SmartCombatInputAndLifecycle_03.lua",
+      "install/mods/SmartDefense/scripts/mods/SmartDefense/SmartDefenseCombatDecisions.lua"
+    ]
+  },
+  {
+    "id": "DODGE58-LEGACY-OWNER",
+    "contract": "Positive aggregate schema plus real axes/native stationary-back or manual route only; unknown legacy schema or separate synthetic movement held. No actual 1.14.1 aggregate input route established.",
+    "status": "CONSERVATIVE_COMPATIBILITY_SOURCE_ONLY",
+    "executable_acceptance": "NOT_ATTEMPTED",
+    "runtime_confirmation": "PENDING",
+    "source_paths": [
+      "install/mods/SmartCombatCore/scripts/mods/SmartCombatCore/SmartCombatDodgeAxes.lua",
+      "install/mods/SmartCombatCore/scripts/mods/SmartCombatCore/SmartCombatInputAndLifecycle_01.lua",
+      "install/mods/SmartCombatCore/scripts/mods/SmartCombatCore/SmartCombatInputAndLifecycle_02.lua",
+      "install/mods/SmartCombatCore/scripts/mods/SmartCombatCore/SmartCombatInputAndLifecycle_03.lua",
+      "install/mods/SmartDefense/scripts/mods/SmartDefense/SmartDefenseCombatDecisions.lua"
+    ]
+  },
+  {
+    "id": "DODGE58-MANUAL-SLIDE",
+    "contract": "Physical held axis qualification and native direction semantics; other synthetic direction probes only on qualified neutral. Generic Slide/outward movement independent of dodge resource state and getter metadata.",
+    "status": "SOURCE_IMPLEMENTED_SCOPED",
+    "executable_acceptance": "NOT_ATTEMPTED",
+    "runtime_confirmation": "PENDING",
+    "source_paths": [
+      "install/mods/SmartCombatCore/scripts/mods/SmartCombatCore/SmartCombatDodgeAxes.lua",
+      "install/mods/SmartCombatCore/scripts/mods/SmartCombatCore/SmartCombatInputAndLifecycle_01.lua",
+      "install/mods/SmartCombatCore/scripts/mods/SmartCombatCore/SmartCombatInputAndLifecycle_02.lua",
+      "install/mods/SmartCombatCore/scripts/mods/SmartCombatCore/SmartCombatInputAndLifecycle_03.lua",
+      "install/mods/SmartDefense/scripts/mods/SmartDefense/SmartDefenseCombatDecisions.lua"
+    ]
+  },
+  {
+    "id": "DODGE58-RECEIPTS",
+    "contract": "Request, last emitted input and native state entry witnesses distinct; scoped camera ownership and terminal retirement; bounded stage/reason counters.",
+    "status": "SOURCE_IMPLEMENTED_SCOPED",
+    "executable_acceptance": "NOT_ATTEMPTED",
+    "runtime_confirmation": "PENDING",
+    "source_paths": [
+      "install/mods/SmartCombatCore/scripts/mods/SmartCombatCore/SmartCombatDodgeAxes.lua",
+      "install/mods/SmartCombatCore/scripts/mods/SmartCombatCore/SmartCombatInputAndLifecycle_01.lua",
+      "install/mods/SmartCombatCore/scripts/mods/SmartCombatCore/SmartCombatInputAndLifecycle_02.lua",
+      "install/mods/SmartCombatCore/scripts/mods/SmartCombatCore/SmartCombatInputAndLifecycle_03.lua",
+      "install/mods/SmartDefense/scripts/mods/SmartDefense/SmartDefenseCombatDecisions.lua"
+    ]
+  }
+]

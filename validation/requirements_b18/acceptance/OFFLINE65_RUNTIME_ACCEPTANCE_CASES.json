@@ -1,0 +1,100 @@
+{
+  "checkpoint": "OFFLINE-65",
+  "status": "NOT_ATTEMPTED",
+  "inherits": [
+    "validation/requirements_b18/acceptance/OFFLINE64_INVENTORY_ACCEPTANCE_CASES.json"
+  ],
+  "inherited_case_count": 61,
+  "cases": [
+    {
+      "id": "O65-AUTOLOOT_ADS",
+      "expected": "Ranged held action_two not independent veto; exact native E admission and terminal receipt.",
+      "executable_status": "NOT_ATTEMPTED"
+    },
+    {
+      "id": "O65-AUTOLOOT_RELOAD",
+      "expected": "Active/requested reload not independent native E veto; observe actual native consequence.",
+      "executable_status": "NOT_ATTEMPTED"
+    },
+    {
+      "id": "O65-AUTOLOOT_ADS_RELOAD",
+      "expected": "Combined ADS/reload exact object and UI ownership, manual E precedence; no duplicate E.",
+      "executable_status": "NOT_ATTEMPTED"
+    },
+    {
+      "id": "O65-SYRINGE_ADS",
+      "expected": "Exact broker_ability_syringe and inherited ranged held ADS through pocketable transition, native readiness.",
+      "executable_status": "NOT_ATTEMPTED"
+    },
+    {
+      "id": "O65-SYRINGE_RELOAD",
+      "expected": "Requested/active reload gates all Syringe equip/use/return input; no failed cast for ordinary deferral.",
+      "executable_status": "NOT_ATTEMPTED"
+    },
+    {
+      "id": "O65-SYRINGE_RESUME",
+      "expected": "Fresh qualified health, ability and owner after reload, existing native receipt and no blind retry.",
+      "executable_status": "NOT_ATTEMPTED"
+    },
+    {
+      "id": "O65-REAL_MANUAL_CONTROL",
+      "expected": "New physical attack/switch, actual melee block, defense and UI still protect ownership.",
+      "executable_status": "NOT_ATTEMPTED"
+    },
+    {
+      "id": "O65-SEARCH_NATIVE_PRESS",
+      "expected": "Exact local decode_search owner, native release and target, consumed action and native action/stage/mistake observation.",
+      "executable_status": "NOT_ATTEMPTED"
+    },
+    {
+      "id": "O65-SEARCH_SAME_REENTRY",
+      "expected": "Preserve ambiguous dispatched receipt over same native board/generation; bounded proven unconsumed/rejected input recovery only.",
+      "executable_status": "NOT_ATTEMPTED"
+    },
+    {
+      "id": "O65-SEARCH_NEW_GENERATION",
+      "expected": "Actual native stop/start owner transition and board seed/stage qualify new session.",
+      "executable_status": "NOT_ATTEMPTED"
+    },
+    {
+      "id": "O65-FOCUS_CONTINUITY",
+      "expected": "Unfocused native update continues without focus-only Smart veto or OS events.",
+      "executable_status": "NOT_ATTEMPTED"
+    },
+    {
+      "id": "O65-FOCUS_RETURN",
+      "expected": "Focus generation invalidates stale physical held cache, pending observations retained.",
+      "executable_status": "NOT_ATTEMPTED"
+    },
+    {
+      "id": "O65-FOCUS_UI",
+      "expected": "Real UI/chat/menu/overlay restrictions retained when unfocused.",
+      "executable_status": "NOT_ATTEMPTED"
+    },
+    {
+      "id": "O65-REPORT_DEFERRED_CLAIM",
+      "expected": "Native session-report caller waiting for conflicting actual owner gets bounded deferred promise, exact family/XP settlement, no immediate queued rejection.",
+      "executable_status": "NOT_ATTEMPTED"
+    },
+    {
+      "id": "O65-CLAIM_SETTLEMENT",
+      "expected": "Native earned tier/reward/cap and durable no-replay settlement; genuine errors remain.",
+      "executable_status": "NOT_ATTEMPTED"
+    },
+    {
+      "id": "O65-H40_MARK_REBIND",
+      "expected": "Authorized exact stable-ID mark switch persists source ledger/trait witness, verified target commits rebind, preserve completion evidence.",
+      "executable_status": "NOT_ATTEMPTED"
+    },
+    {
+      "id": "O65-ECONOMIC_DONOR",
+      "expected": "Rank existing qualified assignments by actual donor source, released surplus quotes and bounded native milestone cost; separate currency and sole source coverage.",
+      "executable_status": "NOT_ATTEMPTED"
+    },
+    {
+      "id": "O65-GLOBAL_WAVE_ADMISSION",
+      "expected": "Owned current-wave Power and qualified Mastery admission not blocked solely by unrelated store completion; fresh global priority and real fences.",
+      "executable_status": "NOT_ATTEMPTED"
+    }
+  ]
+}

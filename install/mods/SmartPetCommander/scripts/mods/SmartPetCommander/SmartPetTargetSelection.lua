@@ -27,6 +27,7 @@ return function(shared)
     mod._pet_feedback_module = mod:io_dofile("SmartPetCommander/scripts/mods/SmartPetCommander/SmartPetCompanionFeedback")
     mod._pet_feedback_module.install(mod, {
         now = shared._now, -- Preserve unavailable time; do not fabricate zero.
+        context = shared._pet_targeting_context,
         companion_target_id = function(unit) return _skull_go_field(unit, "target_unit_id") end,
         -- Dog whistle intent is a native, independently observable blackboard state.
         -- It is NOT the same thing as the dog committing to a combat target.
@@ -785,7 +786,7 @@ return function(shared)
     end
 
 
-    function _pick_target_body(ctx, ignore_blocks, rescue, exclude_unit)
+    function _pick_target_body(ctx, ignore_blocks, rescue, exclude_unit, stop19, rescue_only20)
         local selection_t28=_main_now()
     	local side_sys = Managers.state.extension:system("side_system")
     	if not side_sys then
@@ -829,8 +830,10 @@ return function(shared)
     	local ignore_un = mod:get("ignore_unaggroed")
     	local list = {}
     	for i = 1, #enemies do
+            if stop19 and stop19() then return nil end
     		local e = enemies[i]
-    		if e ~= exclude_unit and HEALTH_ALIVE[e] and ScriptUnit.has_extension(e, "smart_tag_system")
+    		if (not rescue_only20 or (rescue and rescue[e]))
+                and e ~= exclude_unit and HEALTH_ALIVE[e] and ScriptUnit.has_extension(e, "smart_tag_system")
     			and (is_dog or _skull_enemy_seen(e)
     				or (rescue and rescue[e] and mod._pet_policy.rescue_tier(rescue[e]) >= 2)
                 or (not is_dog and mod._skull_rear_threat97(ctx,e))) then
@@ -905,7 +908,9 @@ return function(shared)
     	if #list == 0 then
     		return nil
     	end
+        if stop19 and stop19() then return nil end
     	table.sort(list, _sort_candidates)
+        if stop19 and stop19() then return nil end
         local function return_choice17(cand)
             local ok,core=pcall(get_mod,"SmartCombatCore")
             local impact=ok and core and core._smart_learning_impact
@@ -933,8 +938,16 @@ return function(shared)
                 if not ignore_blocks and mod:get("auto_block_smoke") and _smoke_blocked(from,p,skull) then return false end
                 return _seen_geometry_blocked(from,p)==false and not _wall_blocked(from,p,c.unit)
             end
-            local compared,meta=pcall(Choice17.compare,list,cand,_sort_candidates,valid)
-            if compared and meta then
+            local api=core and core.smart_api
+            if not api or not api.run_family_optional then return cand end
+            local meta=api:run_family_optional('SmartPetCommander.AlternativeComparison',.003,function(stop)
+                local compared,result=pcall(Choice17.compare,list,cand,_sort_candidates,function(c)
+                    if stop() then return false end
+                    return valid(c)
+                end,stop)
+                if compared and not stop() then return result end
+            end)
+            if meta then
                 cand._impact17=meta
                 impact.compare("SmartPetCommander",ctx.kind,meta.before,meta.after,
                     {applied=meta.applied,comparable_pool="sampled_same_native_eligibility"})
@@ -954,6 +967,7 @@ return function(shared)
     		end
     		local checked = 0
     		for i = 1, #list do
+                if stop19 and stop19() then return nil end
     			local cand = list[i]
     			local tpos = mod._unit_root_position(cand.unit)
     			if tpos then
@@ -1001,6 +1015,7 @@ return function(shared)
     	end
     	local checked = 0
     	for i = 1, #list do
+                if stop19 and stop19() then return nil end
     		local cand = list[i]
     		local tpos = mod._unit_root_position(cand.unit)
     		if tpos then

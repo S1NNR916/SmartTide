@@ -223,6 +223,21 @@ local primary_true={action_one_pressed=true,action_one_hold=true}
 local primary_false={action_one_hold=true,action_one_release=true}
 local reload_true={weapon_reload_pressed=true,weapon_reload_hold=true}
 function M.primary_raw(wt,key) return raw_step(wt,key,primary_true,true) end
+-- HOTFIX4: Plasma is overload_charge -> positive LMB, not charge_ammo release.
+-- Structural identity is useful before the native chain admits its successor.
+function M.plasma_brace_route04(wt)
+    if not wt or (wt.name~='plasmagun_p1_m1' and wt.name~='plasmagun_p1_m2') then return end
+    local a=wt.actions
+    local root=a and a.action_charge
+    local shot=a and a.action_shoot_charged
+    local link=root and root.allowed_chain_actions and root.allowed_chain_actions.shoot_braced
+    if not root or root.kind~='overload_charge' or root.start_input~='brace'
+        or root.stop_input~='brace_release' or not root.charge_template
+        or not shot or shot.kind~='shoot_hit_scan' or shot.use_charge~=true or not shot.charge_template
+        or not link or link.action_name~='action_shoot_charged'
+        or M.primary_raw(wt,'shoot_braced')~='action_one_pressed' then return end
+    return shot,root
+end
 function M.primary_auto_stop(wt,name)
     local action=wt and wt.actions and wt.actions[name]
     return action and action.kind=='shoot_hit_scan'
@@ -238,13 +253,21 @@ end
 -- No admission, geometry claim, input write, target scan or camera change.
 -- Raw false is preserved: a light bash/stab requires releasing our native
 -- weapon-extra HOLD, not pretending weapon_extra_pressed is the attack.
-function M.native_special_routes25(wt)
+function M.native_special_routes25(wt,current_action)
     local actions=wt and wt.actions
     if type(actions)~='table' or type(wt.action_inputs)~='table' then
         return {},'native-template-unavailable',{}
     end
     local extra={weapon_extra_pressed=true,weapon_extra_hold=true,weapon_extra_release=true}
     local routes,other={},{}
+    -- DEV27: nil retains the historical static root inventory API. The
+    -- production caller supplies the exact current action (or the original
+    -- source of an already owned HOLD). A chained endpoint need not declare
+    -- start_input, and a global root is not permission in a running context.
+    local current=type(current_action)=='string' and actions[current_action] or nil
+    if current_action~=nil and current_action~='none' and type(current)~='table' then
+        return {},'native-current-action-unavailable',{}
+    end
     local function extra_step(key,value)
         local raw=raw_step(wt,key,extra,value)
         local input=wt.action_inputs[key]
@@ -253,11 +276,37 @@ function M.native_special_routes25(wt)
             or (value==false and step.hold_input) then return nil end
         return raw,step
     end
+    local p3=wt.name=='autogun_p3_m1' or wt.name=='autogun_p3_m2' or wt.name=='autogun_p3_m3'
+    local function heavy_release30(key,start,entry,contact)
+        if key~='special_action_heavy' or not p3 then return nil end
+        local def=wt.action_inputs[key]
+        local seq=def and def.input_sequence
+        if type(seq)~='table' or #seq~=2 then return nil end
+        local a,b=seq[1],seq[2]
+        if type(a)~='table' or type(b)~='table' or a.input~='weapon_extra_hold' or a.value~=true or a.duration~=.25
+            or b.input~='weapon_extra_hold' or b.value~=false or b.auto_complete~=false
+            or b.time_window~=1.5 or start~=actions.action_bash_start or start.kind~='windup'
+            or start.start_input~='special_action_hold' or start.total_time~=math.huge
+            or entry.action_name~='action_bash_heavy' or entry.chain_time~=.35
+            or not contact or contact~=actions.action_bash_heavy or contact.kind~='sweep'
+            or type(contact.damage_profile)~='table'
+            or contact.damage_profile.name~='autogun_weapon_special_bash_heavy' then return nil end
+        -- Only this exact native two-step contract is recognized. Extra parser
+        -- keys (mixed inputs, aliases, auto-completion, another duration/window)
+        -- would require a distinct contract, not the generic raw-step fallback.
+        for field in pairs(a) do
+            if field~='input' and field~='value' and field~='duration' then return nil end
+        end
+        for field in pairs(b) do
+            if field~='input' and field~='value' and field~='auto_complete' and field~='time_window' then return nil end
+        end
+        return 'weapon_extra_hold',b,a.duration
+    end
     local function contact_time(action)
         local value=action.kind=='push' and action.damage_time or action.damage_window_start
         return valid_resource(value) and value or nil
     end
-    local function add(name,action,key,raw,contact_name,contact,follow_key,follow_raw,follow_step,entry)
+    local function add(name,action,key,raw,contact_name,contact,follow_key,follow_raw,follow_step,entry,parser_hold)
         local delay=entry and entry.chain_time
         local hold=action.minimum_hold_time
         -- Missing native values remain nil. The consumer reads the actual
@@ -270,41 +319,132 @@ function M.native_special_routes25(wt)
             follow_time_window=follow_step and follow_step.time_window,
             follow_window_mode=follow_step and (follow_step.time_window~=nil and 'bounded' or 'unbounded') or nil,
             native_chain_time_s=valid_resource(delay) and delay or nil,
+            native_parser_duration_s=parser_hold,
             native_minimum_hold_s=valid_resource(hold) and hold or nil,
             first_contact_s=contact_time(contact)}
         -- Lua's and/or expression cannot retain a false value.
         if follow_raw then routes[#routes].follow_raw_value=false end
     end
-    for name,action in pairs(actions) do
-        local key=type(action)=='table' and action.start_input
-        local raw=key and extra_step(key,true)
-        if raw then
-            if action.kind=='push' or action.kind=='sweep' then
-                add(name,action,key,raw,name,action)
-            elseif action.kind=='windup' and raw=='weapon_extra_hold' then
-                for follow_key,link in pairs(action.allowed_chain_actions or {}) do
-                    local follow_raw,step=extra_step(follow_key,false)
-                    if follow_raw=='weapon_extra_hold' then
-                        for _,entry in ipairs(links(link)) do
-                            local contact=actions[entry.action_name]
-                            if type(contact)=='table' and (contact.kind=='sweep' or contact.kind=='push') then
-                                add(name,action,key,raw,entry.action_name,contact,
-                                    follow_key,follow_raw,step,entry)
-                            end
+    local function annotate(first,source,link,entry,index)
+        for i=first,#routes do
+            local r=routes[i]
+            r.source_action56=source
+            r.source_settings56=source and actions[source] or nil
+            r.source_link56=link
+            r.source_entry56=entry
+            r.source_branch56=index
+            r.discovery_order56=i
+        end
+    end
+    local function describe(name,action,key,raw,source,link,entry,index)
+        if type(action)~='table' or not raw then return end
+        local first=#routes+1
+        if action.kind=='push' or action.kind=='sweep' then
+            add(name,action,key,raw,name,action)
+        elseif action.kind=='windup' and raw=='weapon_extra_hold' then
+            for follow_key,follow_link in pairs(action.allowed_chain_actions or {}) do
+                local follow_raw,step=extra_step(follow_key,false)
+                for _,follow_entry in ipairs(links(follow_link)) do
+                    local contact=type(follow_entry)=='table' and actions[follow_entry.action_name]
+                    local raw_release,release_step,parser_hold=follow_raw,step,nil
+                    if p3 and follow_key=='special_action_heavy' and type(follow_entry)=='table' then
+                        raw_release,release_step,parser_hold=heavy_release30(follow_key,action,follow_entry,contact)
+                    end
+                    if raw_release=='weapon_extra_hold' and type(contact)=='table'
+                        and (contact.kind=='sweep' or contact.kind=='push') then
+                        add(name,action,key,raw,follow_entry.action_name,contact,
+                            follow_key,raw_release,release_step,follow_entry,parser_hold)
+                    end
+                end
+            end
+        else
+            other[#other+1]={action=name,kind=action.kind,input_key=key,
+                raw_input=raw,reason='not-defensive-contact-route'}
+        end
+        annotate(first,source,link,entry,index)
+    end
+    if current then
+        -- Enumerate actual ordered chain endpoints. These are descriptions,
+        -- not pre-approved transitions. The native ActionHandler decides
+        -- which branch is valid at the current fixed time (including reload
+        -- state callbacks). No callback is invoked in descriptor discovery.
+        local keys={}
+        for key in pairs(current.allowed_chain_actions or {}) do
+            if type(key)=='string' then keys[#keys+1]=key end
+        end
+        table.sort(keys)
+        for _,key in ipairs(keys) do
+            local link=current.allowed_chain_actions[key]
+            local raw=extra_step(key,true)
+            if raw then
+                local entries=links(link)
+                local counts,seen={},{}
+                for _,entry in ipairs(entries) do
+                    local name=type(entry)=='table' and entry.action_name
+                    if type(name)=='string' then counts[name]=(counts[name] or 0)+1 end
+                end
+                for index,entry in ipairs(entries) do
+                    local name=type(entry)=='table' and entry.action_name
+                    if type(name)=='string' and not seen[name] then
+                        seen[name]=true
+                        -- An endpoint repeated in one native input array cannot
+                        -- establish an exact selected branch from its name.
+                        -- Keep that ambiguous route out of automatic offers.
+                        if counts[name]==1 then
+                            describe(name,actions[name],key,raw,current_action,link,entry,index)
                         end
                     end
                 end
-            else
-                -- Toggle, vent, special reload and other effects are not a
-                -- defensive contact simply because their input is Extra.
-                other[#other+1]={action=name,kind=action.kind,input_key=key,
-                    raw_input=raw,reason='not-defensive-contact-route'}
             end
+        end
+    else
+        for name,action in pairs(actions) do
+            local key=type(action)=='table' and action.start_input
+            local raw=key and extra_step(key,true)
+            if raw then describe(name,action,key,raw,current_action) end
+        end
+    end
+    -- Exact Gauntlet graph: its windup starts with PRESS, not HOLD. Its
+    -- execute parser is two steps (true duration 0, false auto-complete).
+    -- Keep it distinct from defensive push, P3 and the Arc light release.
+    if wt.name=='ogryn_gauntlet_p1_m1' then
+        local root,contact=actions.action_start_special,actions.action_execute_special
+        local press=wt.action_inputs.special_action_start
+        local execute=wt.action_inputs.special_action_execute
+        local seq=execute and execute.input_sequence
+        local first,last=seq and seq[1],seq and seq[2]
+        local chain=root and root.allowed_chain_actions and root.allowed_chain_actions.special_action_execute
+        local on_end=root and root.conditional_state_to_action_input and root.conditional_state_to_action_input.action_end
+        local source_link=current and current.allowed_chain_actions and current.allowed_chain_actions.special_action_start
+        local source_entry,source_index,source_count=nil,nil,0
+        for i,e in ipairs(links(source_link)) do
+            if type(e)=='table' and e.action_name=='action_start_special' then
+                source_count=source_count+1;source_entry=e;source_index=i
+            end
+        end
+        if (not current or source_count>0) and root and root.kind=='windup' and root.start_input=='special_action_start' and root.total_time==3
+            and press and raw_step(wt,'special_action_start',extra,true)=='weapon_extra_pressed'
+            and type(seq)=='table' and #seq==2 and first.input=='weapon_extra_hold' and first.value==true
+            and first.duration==0 and last.input=='weapon_extra_hold' and last.value==false
+            and last.auto_complete==true and last.time_window==2.8
+            and chain and chain.action_name=='action_execute_special' and chain.chain_time==.5
+            and on_end and on_end.input_name=='special_action_execute'
+            and contact and contact.kind=='melee_explosive' and contact.allow_even_if_out_of_ammo==true
+            and contact.damage_profile and contact.damage_profile.name=='special_grenadier_gauntlet_smiter'
+            and contact.explosion_template and contact.explosion_template.name=='special_gauntlet_grenade'
+            and contact.ammunition_usage==1 and contact.explosion_delay==.3 then
+            add('action_start_special',root,'special_action_start','weapon_extra_pressed',
+                'action_execute_special',contact,'special_action_execute','weapon_extra_hold',last,chain,0)
+            annotate(#routes,current_action,source_link,source_count==1 and source_entry or nil,
+                source_count==1 and source_index or nil)
+            local r=routes[#routes]
+            r.offense_only49=true;r.hold_raw49='weapon_extra_hold';r.forced_end49=true
         end
     end
     table.sort(routes,function(a,b)
-        return a.start_action..'/'..a.contact_action..'/'..a.input_key
-            <b.start_action..'/'..b.contact_action..'/'..b.input_key
+        if a.input_key~=b.input_key then return a.input_key<b.input_key end
+        if current then return a.discovery_order56<b.discovery_order56 end
+        return a.start_action..'/'..a.contact_action<b.start_action..'/'..b.contact_action
     end)
     return routes,'native-special-contact-routes',other
 end
@@ -361,14 +501,35 @@ function M.live_validator(wt,wa,weapon,unit,clock)
         if type(wt)~='table' or type(wt.actions)~='table'
             or type(wa)~='table' or not unit then return false end
         if not weapon or type(weapon.action_input_is_currently_valid)~='function' then return false end
+        -- 1.14.1 crossbow hip/zoom share last_shoot_action_t. Native
+        -- ActionHandler evaluates both action_condition_func callbacks.
+        -- Do not authorize a repeat from a stale graph or an unresolved stop.
+        local crossbow=wt.name=='crossbow_p1_m1' and
+            (expected=='action_shoot_hip' or expected=='action_shoot_zoomed'
+                or key=='shoot_pressed' or key=='zoom_shoot')
+        if crossbow then
+            expected=expected or (key=='shoot_pressed' and 'action_shoot_hip' or 'action_shoot_zoomed')
+            local selected=wt.actions[expected]
+            local data=ScriptUnit.has_extension(unit,'unit_data_system')
+            local slot=native_field146(weapon._inventory_component,'wielded_slot')
+            local equipped=slot and weapon._weapons and weapon._weapons[slot]
+            if ScriptUnit.has_extension(unit,'weapon_system')~=weapon
+                or not selected or (expected~='action_shoot_hip' and expected~='action_shoot_zoomed')
+                or type(selected.action_condition_func)~='function' or type(selected.action_finish_func)~='function'
+                or not valid_resource(weapon.last_shoot_action_t) or weapon.last_shoot_action_t>clock
+                or not data or data.is_resimulating or weapon._unit_data_extension~=data
+                or data:read_component('weapon_action')~=wa or not equipped or equipped.weapon_template~=wt
+                or native_field146(wa,'slot_name')~=slot or native_field146(wa,'template_name')~=wt.name then return false end
+        end
         local ai=ScriptUnit.has_extension(unit,'action_input_system')
         local parser=ai and ai._action_input_parsers and ai._action_input_parsers.weapon_action
         if ai and not parser then return false end
         if not M.parser_allows(parser,wa.template_name,key) then return false end
-        if weapon:action_input_is_currently_valid('weapon_action',key,raw,clock)~=true then return false end
+        local ok,allowed=pcall(weapon.action_input_is_currently_valid,weapon,'weapon_action',key,raw,clock)
+        if not ok or allowed~=true then return false end
         local h=weapon._action_handler
         local data=h and h._registered_components and h._registered_components.weapon_action
-        if not data or type(weapon.condition_func_params)~='function' then return true end
+        if not data or type(weapon.condition_func_params)~='function' then return not crossbow end
         local inv=weapon._inventory_component
         local params=weapon:condition_func_params(inv and inv.wielded_slot or 'slot_secondary')
         local running=data.running_action
@@ -381,7 +542,7 @@ function M.live_validator(wt,wa,weapon,unit,clock)
                 -- without a matching allowed_chain_actions link. This is the
                 -- release path for continuous Purgatus/Surge and other streams.
                 -- Both live parser and ActionHandler legality gates ran above.
-                return current.stop_input==key,nil
+                return not crossbow and current.stop_input==key,nil
             end
             -- An actual chain for this same key has precedence over stop_input
             -- (matching the native handler); never bypass chain conditions.
@@ -392,11 +553,13 @@ function M.live_validator(wt,wa,weapon,unit,clock)
             if not valid_resource(start) or not valid_resource(scale) or scale<=0 or clock<start then return false end
             local elapsed=clock-start
             local state=running:running_action_state(clock,elapsed)
-            return h:_validate_chain_action(link,clock,elapsed,scale,wt.actions,params,raw,state)
+            if not crossbow then return h:_validate_chain_action(link,clock,elapsed,scale,wt.actions,params,raw,state) end
+            local yes,resolved,settings,reset=h:_validate_chain_action(link,clock,elapsed,scale,wt.actions,params,raw,state)
+            return yes==true and resolved==expected,resolved,settings,reset
         end
         if type(h._valid_action_from_action_input)~='function' then return false end
         local name=h:_valid_action_from_action_input(wt.actions,key,clock,0,params,raw)
-        return name~=nil,name
+        return name~=nil and (not crossbow or name==expected),name
     end
 end
 function M.fire_route(wt,current_name,selected_name,validate)
@@ -404,6 +567,18 @@ function M.fire_route(wt,current_name,selected_name,validate)
     local selected=actions and actions[selected_name]
     if not is_shoot_action(selected) or selected.use_charge then return nil end
     local current=actions[current_name]
+    if wt.name=='dual_stubpistols_p1_m1' and current
+        and (current_name=='action_special_twirl_right' or current_name=='action_special_twirl_left') then
+        local right=current_name=='action_special_twirl_right'
+        local expected=right and 'action_special_shoot_right' or 'action_special_shoot_left'
+        local chain=current.allowed_chain_actions and current.allowed_chain_actions.shoot_pressed
+        local raw=raw_step(wt,'shoot_pressed',primary_true,true)
+        if current.kind~='windup' or current.total_time~=1.16 or selected_name~=expected
+            or not chain or chain.action_name~=expected or chain.chain_time~=.75
+            or raw~='action_one_pressed' or not endpoint(chain,expected,validate,'shoot_pressed',raw) then return nil end
+        return {key='shoot_pressed',raw=raw,action=expected,kind='twirl_continuation',setup=current_name,
+            hand=right and 'right' or 'left',chain_time=chain.chain_time}
+    end
     local result,count=nil,0
     local function try(key,link)
         local raw=raw_step(wt,key,primary_true,true)
@@ -516,9 +691,18 @@ local function same_charge143(p,wa,ext)
     local lanes=handler and handler._registered_components
     local lane=lanes and lanes.weapon_action
     local running=lane and lane.running_action
+    local root=p and p.charge_request
+    local refs=root and root.refs
     return p and p.charge_context143~=nil and wa==p.charge_component143
         and ext==p.ext and ext._action_handler==p.native_handler25
-        and running and running._action_settings==p.route.charge
+        and refs and not root.retired and refs.component==wa and refs.extension==ext
+        and refs.unit_data==ext._unit_data_extension and refs.native_handler==handler
+        and refs.equipment and ext._weapons and ext._weapons[root.slot]==refs.equipment
+        and native_field146(ext._inventory_component,'wielded_slot')==root.slot
+        and refs.native_player and refs.native_player.player_unit==p.unit
+        and refs.clock and root.clock_generation==refs.clock:generation()
+        and root.simulation_generation==refs.clock:simulation_generation()
+        and running and running._weapon==refs.equipment and running._action_settings==p.route.charge
         and running._player_unit==p.unit and running._physics_world==ext._physics_world
         and wa.template_name==p.weapon and wa.current_action_name==p.route.charge_name
         and native_field146(wa,'start_t')==p.charge_start143
@@ -534,23 +718,42 @@ function M.new_lifecycle(shared,cache_value)
         last_main25=nil,last_fixed25=nil}
     local function note(key) s.stats[key]=(s.stats[key] or 0)+1 end
     local function observe_charge(p,wa,ext,unit,alternate,fixed)
-        if not p or not wa or p.released then return false end
-        local context=native_field146(wa,'action_context_id')
-        local start=native_field146(wa,'start_t')
-        if p.charge_context143==nil and p.unit==unit and p.ext==ext
-            and p.weapon==wa.template_name and p.alternate==alternate
-            and wa.current_action_name==p.route.charge_name and valid_resource(fixed)
-            and valid_resource(start) and start>=p.request_fixed143 and start<=fixed
-            and context~=nil and context~=p.before_context143
-            and native_field146(wa,'used_input')==p.route.start_raw then
-            p.charge_context143=context;p.charge_start143=start;p.charge_component143=wa
-            if same_charge143(p,wa,ext) then
-                note('charge_native_ack143')
-            else
-                p.charge_context143=nil;p.charge_start143=nil;p.charge_component143=nil
+        if not p or not wa or p.released or p.unit~=unit or p.alternate~=alternate
+            or not same_charge143(p,wa,ext) or not valid_resource(fixed) or fixed<p.charge_start143 then return false end
+        if not p.charge_acknowledged then p.charge_acknowledged=true;note('charge_native_ack143') end
+        return true
+    end
+    local function settle_charge_shot(p,wa,ext,handoff)
+        local request=p and p.native_request
+        local generation=request and request.generation
+        if not generation then return end
+        if not mod._fire_cycle.request_owner(mod,request,wa,ext,p.handler) then
+            return 'charge_emission_owner_retired'
+        end
+        if not p.fire_admitted then
+            p.fire_admitted=true
+            note(p.native_forced and 'charge_native_forced_admission' or 'charge_native_release_admission')
+        end
+        local emissions=generation.emissions
+        for i=1,#emissions do
+            local receipt=emissions[i]
+            emissions[i]=nil
+            note(receipt.origin=='native_handoff' and 'charge_handoff_emission' or 'charge_fire_observed')
+            if receipt.ammo_debit~=nil then
+                note('charge_native_payment')
+                s.stats.charge_native_debit=(s.stats.charge_native_debit or 0)+receipt.ammo_debit
             end
         end
-        return same_charge143(p,wa,ext)
+        if generation.terminal then
+            return generation.ordinal>0 and 'charge_native_terminal' or 'charge_terminal_no_emission'
+        end
+        if generation.retired or native_field146(wa,'action_context_id')~=generation.context
+            or native_field146(wa,'current_action_name')~=request.action
+            or native_field146(wa,'start_t')~=generation.started then
+            return 'charge_emission_terminal_unknown'
+        end
+        if handoff then request.handoff='charge_manual_handoff' end
+        return false
     end
     local function retain_drain(self,p)
         p.abort=nil
@@ -616,18 +819,18 @@ function M.new_lifecycle(shared,cache_value)
         local fixed=Fixed.get_latest_fixed_time()
         if not valid_resource(fixed) or fixed<p.charge_start143
             or p.cancel_fixed and fixed<p.cancel_fixed then return finish('teardown_clock_changed') end
+        local primary=shared._input_bool(service,'action_one_pressed') or shared._input_bool(service,'action_one_hold')
+            or shared._input_bool(service,'action_one_release') or cache_value(handler,cache,index,'action_one_pressed')
+            or cache_value(handler,cache,index,'action_one_hold') or cache_value(handler,cache,index,'action_one_release')
+        local settled=settle_charge_shot(p,wa,ext,primary or physical_wield)
+        if settled~=nil then
+            if settled then return finish(settled) end
+            return true
+        end
         if not action or action.kind~='charge_ammo' or not same_charge143(p,wa,ext) then
-            local observed=wa.current_action_name=='none' and native_field146(wa,'previous_action_name') or wa.current_action_name
-            local started=native_field146(wa,'start_t')
-            if observed==p.route.shot_name and valid_resource(started) and started>p.charge_start143
-                and started<=fixed and native_field146(wa,'action_context_id')~=p.charge_context143 then
-                return finish('teardown_native_shot_observed')
-            end
             return finish('teardown_native_owner_ended')
         end
-        if shared._input_bool(service,'action_one_pressed') or shared._input_bool(service,'action_one_hold')
-            or shared._input_bool(service,'action_one_release') or cache_value(handler,cache,index,'action_one_pressed')
-            or cache_value(handler,cache,index,'action_one_hold') or cache_value(handler,cache,index,'action_one_release') then
+        if primary then
             return finish('teardown_manual_takeover')
         end
         local manual=physical_wield==true or cache_value(handler,cache,index,'dodge')
@@ -667,6 +870,29 @@ function M.new_lifecycle(shared,cache_value)
             end
         end
         return self:drain_tick(handler,cache,service,index,physical_wield)
+    end
+    function s:observe_reload19(unit)
+        local wa=shared._read_component(unit,'weapon_action')
+        local ext=ScriptUnit.has_extension(unit,'weapon_system')
+        local wt=ext and ext.weapon_template and ext:weapon_template()
+        local current=wt and wa and wt.actions and wt.actions[wa.current_action_name]
+        local r=self.reload
+        if r and (not wa or r.unit~=unit or r.weapon~=wa.template_name or r.ext~=ext) then
+            self.reload=nil;r=nil
+        end
+        if current and (current.kind=='reload_state' or current.kind=='reload_shotgun') then
+            if r and not r.observed then note('reload_observed');r.observed=true end
+            local pending=self.pending
+            if pending then
+                local terminal=settle_charge_shot(pending,wa,ext,true)
+                note(terminal or 'charge_retired_on_native_reload20')
+                self.pending=nil
+            end
+            if self.drain then
+                self.drain=nil;saved.drain=nil;note('charge_drain_retired_on_native_reload20')
+            end
+            mod._shot_auto_authorization13=nil
+        end
     end
     function s:tick(handler,cache,service,index)
         if self:drain_tick(handler,cache,service,index) then return true end
@@ -727,6 +953,11 @@ function M.new_lifecycle(shared,cache_value)
         local hard=false
         for _,key in ipairs(shared.FIRE_MANUAL_ACTIONS or {}) do
             hard=hard or cache_value(handler,cache,index,key) or shared._input_bool(service,key)
+        end
+        local settled=settle_charge_shot(pending,wa,ext,hard or primary)
+        if settled~=nil then
+            if settled then self:cancel();note(settled) end
+            return true
         end
         local exact=false
         if primary and not hard and type(shared._physical_hold)=='function' then
@@ -800,26 +1031,9 @@ function M.new_lifecycle(shared,cache_value)
         end
         if pending and (pending.unit~=unit or pending.weapon~=wa.template_name or pending.ext~=ext
             or pending.alternate~=alternate) then cancel_charge('charge_mode_changed');return true end
-        if pending and pending.released then
-            local observed=wa.current_action_name=='none'
-                and native_field146(wa,'previous_action_name') or wa.current_action_name
-            local start=native_field146(wa,'start_t')
-            if observed==pending.route.shot_name and valid_resource(start)
-                and valid_resource(pending.release_fixed25)
-                and start>=pending.release_fixed25 and start<=fixed25+0.00001
-                and (not valid_resource(pending.release_pre_start25) or start>pending.release_pre_start25) then
-                self.pending=nil;note('charge_fire_observed');return true
-            end
-        end
         if pending and current and current.kind~='charge_ammo'
             and wa.current_action_name~=pending.source then
-            local start=native_field146(wa,'start_t')
-            local forced=not pending.released and pending.charge_context143~=nil
-                and wa.current_action_name==pending.route.shot_name
-                and valid_resource(start) and start>pending.charge_start143 and start<=fixed25
-                and native_field146(wa,'previous_action_name')==pending.route.charge_name
-                and native_field146(wa,'action_context_id')~=pending.charge_context143
-            self:cancel();note(forced and 'charge_native_forced_shot' or 'charge_interrupted');return true
+            self:cancel();note('charge_interrupted_without_emission_receipt');return true
         end
         -- After the native release has been emitted, it belongs to the weapon
         -- action. A later retarget, reload scan or automatic safety cancellation
@@ -846,6 +1060,9 @@ function M.new_lifecycle(shared,cache_value)
             local reload=M.reload_route(wt,wa.current_action_name,valid)
             if reload and emit(reload.raw) then
                 self.reload={unit=unit,weapon=wa.template_name,ext=ext,deadline=t+1,observed=false}
+                local core=type(get_mod)=='function' and get_mod('SmartCombatCore')
+                local api=core and core.smart_api
+                if api then api:reload_protection19(unit,nil,nil,nil,true,"aiming-native-reload20") end
                 self.retry_at=t+1;note('reload_start');return true
             end
         end
@@ -919,13 +1136,37 @@ function M.new_lifecycle(shared,cache_value)
             end
             local start_ok,resolved=admitted(valid,route.start_key,route.start_raw,route.charge_name)
             if not start_ok or resolved~=route.charge_name then return true end
+            local core=get_mod("SmartCombatCore")
+            local clock=core and core.smart_time
+            local policy=mod._trigger49_policy
+            local session=Managers.state and Managers.state.game_session
+            local start_input=wt.action_inputs and wt.action_inputs[route.start_key]
+            local context=native_field146(wa,"action_context_id")
+            local next_context=valid_resource(context)
+                and math.index_wrapper(context+1,NetworkConstants.action_context_id.max)
+            if not clock or not policy then return true end
+            local registered, native_handler, registered_slot = mod._fire_cycle.native_weapon_owner(
+                mod,unit,wa,ext,handler)
+            if not registered or registered~=wa or registered_slot~=(inv and inv.wielded_slot) then return true end
+            local request=policy.stamp_request({action_name=route.charge_name},{
+                handler=handler,player=unit,weapon_extension=ext,weapon_handler=native_handler,
+                action_component146=registered,session=session,clock=clock,clock_generation=clock:generation(),
+                simulation_generation=clock:simulation_generation(),targeting_epoch=mod._targeting_context_epoch18 or 0,
+                slot=inv and inv.wielded_slot,weapon=wt.name,template_name=wa.template_name,
+                action_name=wa.current_action_name,action_context146=context,next_action_context=next_context,
+                action_start_t=native_field146(wa,"start_t"),native_now=clock:now("fixed"),
+                native_fixed_step=session and session.fixed_time_step,native_start_raw=route.start_raw,
+                native_start_key=route.start_key,native_start_buffer=start_input and start_input.buffer_time,
+                raw_press=press,raw_hold=hold,raw_release=release,
+            })
+            if not request then return true end
             if competing then
                 if not settle_primary143(route.start_raw=='action_one_pressed',route.start_raw=='action_one_hold',false) then return true end
             elseif not emit(route.start_raw) then return true end
+            request.emitted=true
             self.pending={unit=unit,handler=handler,weapon=wa.template_name,ext=ext,alternate=alternate,target=target.unit,
                 native_handler25=ext._action_handler,
-                route=route,source=wa.current_action_name,
-                request_fixed143=fixed25,before_context143=native_field146(wa,'action_context_id'),
+                route=route,source=wa.current_action_name,charge_request=request,
                 deadline=t+math.min(3,math.max(0.3,charge_total or 3))}
             note('charge_start');return true
         end
@@ -938,7 +1179,11 @@ function M.new_lifecycle(shared,cache_value)
         end
         -- Actual capped charge, including low-ammo native caps; never assume 1.
         if pending.released then return true end
-        if level>=maximum and admitted(valid,pending.route.release_key,pending.route.release_raw,pending.route.shot_name) then
+        local states=pending.route.charge.running_action_state_to_action_input
+        local full=states and states.fully_charged
+        local native_full=pending.route.charge.keep_charge and full and full.input_name==pending.route.release_key
+        if not native_full and level>=maximum
+            and admitted(valid,pending.route.release_key,pending.route.release_raw,pending.route.shot_name) then
             -- The declared native release route is a false raw value, not
             -- a generic action_one_release=true. In particular these lasguns
             -- chain on action_one_hold=false, even with a competing hold.
@@ -947,7 +1192,6 @@ function M.new_lifecycle(shared,cache_value)
                 target=target.unit,zone=target.hit_zone,t=t,origin='auto_charge_native',
                 action=pending.route.shot_name}
             pending.released=true;pending.release_fixed25=fixed25
-            pending.release_pre_start25=native_field146(wa,'start_t')
             note('charge_release');return true
         end
         if not pending.released and settle_primary143(false,true,false) then note('charge_hold') end

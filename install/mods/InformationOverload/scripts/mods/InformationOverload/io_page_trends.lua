@@ -288,7 +288,7 @@ local function share(view,cv,ms,y,tracker)
   return {{PL["Class"] ,10,"l"},{PL["Missions"] ,500},{PL["Share"] ,800},{PL["Best Mission"] ,W-48}},rows
  end)
 end
-local ORDER={veteran=1,zealot=2,psyker=3,ogryn=4,adamant=5,broker=6,cryptic=7}
+local ORDER={veteran=1,zealot=2,psyker=3,ogryn=4,adamant=5,broker=6,cryptic=7,dauntless=8}
 local function classes(view,cv,ms,y,tracker)
  local by,rows={},{}
  for _,r in ipairs(ms)do local c=r.context.class;local x=by[c];if not x then x={c=c,runs={},g=0,w=0,ds={},ks={}};by[c]=x;rows[#rows+1]=x end

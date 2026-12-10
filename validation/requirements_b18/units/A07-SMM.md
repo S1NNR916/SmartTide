@@ -23,3 +23,8 @@ Read `A07-SMM.json` for every exact file/function/native reference, original par
 - acceptance/ACCEPTANCE_AUDIT.md
 
 Use the latest source; line ranges are from 0412-02. Preserve actual current code that already satisfies these obligations. Do not execute validation.
+
+
+## OFFLINE34 current presentation supersession (versioned)
+
+The historical instruction to preserve public `?/?` is superseded by the user's OFFLINE34 instruction. Retain uncertainty only in bounded diagnostic evidence; publish only a currently confirmed valid stage. Original 81 IDs, 40 replay subset and all frozen traces/results remain historical evidence. See `validation/migration_114/OFFLINE34_SUPPLEMENTAL_ACCEPTANCE.json` for separate future cases, all NOT_ATTEMPTED.

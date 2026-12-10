@@ -1,6 +1,34 @@
 -- One authority for native input, threats, feature arbitration and lifecycle.
 -- Each physically separate feature is REQUIRED; a missing feature is fatal.
 local mod = get_mod("SmartCombatCore")
+-- P0-09: a DMF mod object can exist while its required installers are incomplete.
+-- Invalidate the previous generation before any potentially failing installer.
+mod._startup_ready39 = nil
+local startup_generation39 = {}
+function mod._native_action_context_max39()
+    -- The base require wrapper publishes a table to Mods.require_store ONLY
+    -- after original_require returns successfully. A partial global alone is
+    -- not a native initialization receipt. Do not require or repair the module.
+    local constants = rawget(_G, "NetworkConstants")
+    local framework = rawget(_G, "Mods")
+    local store = type(framework)=="table" and framework.require_store
+    local loaded = type(store)=="table" and store["scripts/network_lookup/network_constants"]
+    if type(constants)~="table" or type(loaded)~="table" or loaded[#loaded]~=constants then return nil end
+    local descriptor = constants.action_context_id
+    local maximum = type(descriptor)=="table" and descriptor.max
+    if type(maximum)~="number" or maximum~=maximum or maximum==math.huge
+        or maximum<1 or maximum%1~=0 then return nil end
+    return maximum
+end
+function mod._startup_provider39()
+    local ready=mod._startup_ready39
+    if ready~=startup_generation39 or type(ready.api)~="table" or ready.api~=mod._v47_f_api
+        or type(ready.gate)~="table" or ready.gate~=mod._v47_f_gate
+        or not ready.clock or ready.clock~=mod.smart_time then return nil end
+    if type(ready.api.effect_forecast)~="function" or type(ready.api.new)~="function"
+        or type(ready.api.capture)~="function" then return nil end
+    return ready
+end
 -- NEXT21 clocks are available before any shared feature installer executes.
 local time_next21=mod:io_dofile("SmartCombatCore/scripts/mods/SmartCombatCore/SmartCombatTime")
 assert(type(time_next21)=="table" and type(time_next21.install)=="function", "SmartCombatTime missing")
@@ -121,7 +149,10 @@ for index, row in ipairs(schedule) do
     local installer = module and module[row[2]]
     assert(type(installer) == "function", string.format("SmartCombatCore missing feature segment #%d", index))
     installer(shared)
+    startup_generation39.segments=index
 end
+
+assert(startup_generation39.segments==#schedule and #schedule==21, "SmartCombatCore installer schedule incomplete")
 
 -- Preserve all existing state handlers; only new observation state is cleared.
 local previous_beast_state15=mod.on_game_state_changed
@@ -413,3 +444,22 @@ mod.on_all_mods_loaded = function(...)
         end
     end
 end
+
+-- Publish only after the entire mod script (including later API hooks) exists.
+-- on_all_mods_loaded is a later framework event; the segment-7 API and the
+-- optional segment-21 settlement hook, when successfully installed, exists before dependent modules load.
+assert(type(mod._v47_f_api)=="table" and type(mod._v47_f_api.effect_forecast)=="function"
+    and type(mod._v47_f_api.new)=="function" and type(mod._v47_f_api.capture)=="function"
+    and type(mod._v47_f_gate)=="table" and type(mod.smart_time)=="table",
+    "SmartCombatCore required discharge provider incomplete")
+startup_generation39.api=mod._v47_f_api
+startup_generation39.gate=mod._v47_f_gate
+startup_generation39.clock=mod.smart_time
+local previous_unload39=mod.on_unload
+mod.on_unload=function(...)
+    mod._startup_ready39=nil
+    if previous_unload39 then return previous_unload39(...) end
+end
+mod._startup_ready39=startup_generation39
+mod:info("SMARTCORE_STARTUP39 segments=%d discharge_provider=READY ability_coordinator=%s",startup_generation39.segments,
+    mod._sa_install_complete26==true and "READY" or "NOT_READY")

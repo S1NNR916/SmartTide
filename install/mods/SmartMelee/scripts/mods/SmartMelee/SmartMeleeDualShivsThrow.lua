@@ -47,6 +47,8 @@ return function(shared)
         return entry ~= nil and wait ~= nil and wait <= _fixed_step() * 0.8 + 0.009
     end
     local function busy()
+        local ctx=_local_player_ctx()
+        if ctx and mod._sd_automatic_dodge_view57 and mod._sd_automatic_dodge_view57(ctx.unit) then return true end
         if mod._sg_ui_guard_blocked == true or mod._med_tx or mod._v44_tx or mod._sa_tx or mod._sa_view
             or mod._sa_claw_focus
             or mod._dodge_request or mod._parry_request or mod._voltaic_request or mod._auto_push_request
@@ -113,6 +115,16 @@ return function(shared)
         return type(fixed)=="number" and count==tx.shots_before+1 and type(t)=="number"
             and t>=tx.throw_start and t<=fixed+.000001
     end
+    local function current_native_admission57(ctx,ws)
+        local fixed=FixedFrame.get_latest_fixed_time()
+        local weapon=ctx and ScriptUnit.has_extension(ctx.unit,'weapon_system')
+        if not weapon or type(weapon.action_input_is_currently_valid)~='function'
+            or type(fixed)~='number' or fixed~=fixed or fixed==math.huge or fixed<0
+            or not ws or type(ws.action_context_id146)~='number' then return false end
+        local ok,allowed=pcall(weapon.action_input_is_currently_valid,weapon,
+            'weapon_action','special_action','weapon_extra_pressed',fixed)
+        return ok and allowed==true
+    end
     local function mark_cooldown(now, seconds)
         mod._shivs_next_t = math.max(tonumber(mod._shivs_next_t) or 0, now + (seconds or Rules.COOLDOWN))
     end
@@ -121,6 +133,11 @@ return function(shared)
         if not tx then return end
         now = tonumber(now) or _now()
         tx.reason = reason
+        if now-(mod._shivs_cancel_log57 or -100)>=2 then
+            mod._shivs_cancel_log57=now
+            mod:info('SMARTMELEE SHIVS57 cancelled stage=%s reason=%s weapon=%s',
+                tostring(tx.stage),tostring(reason),tostring(tx.weapon))
+        end
         mark_cooldown(now, 0.65)
         -- Even a <=5-degree snap must be rolled back if the knife was NOT confirmed
         -- to fly. "Keep camera" applies only to completed native throws.
@@ -193,12 +210,12 @@ return function(shared)
     local function yield_to_melee(ctx,ws,now,action,target,zone,flight_distance,charges,cost,tags)
         local sms=mod._sms
         local ext=ScriptUnit.has_extension(ctx.unit,"weapon_system")
-        if not ext or type(ext._weapon_tweak_template)~="function" then return false end
+        if not ext or type(ext._weapon_tweak_template)~="function" then return true end
         local settings=ext:_weapon_tweak_template("weapon_handling",action.weapon_handling_template)
         local scale=type(settings)=="table" and settings.time_scale
         local fire=action.fire_time
         if not (type(scale)=="number" and scale>0 and scale<math.huge
-            and type(fire)=="number" and fire>=0 and fire<math.huge) then return false end
+            and type(fire)=="number" and fire>=0 and fire<math.huge) then return true end
         local launch=fire/scale
         local finish=sms.reachable_melee_finish(ws,ctx,now)
         if finish and finish.unit==target and sms.target_health(target)==finish.health
@@ -207,17 +224,17 @@ return function(shared)
         local spawn=locomotion and locomotion.spawn_projectile_parameters
         local speed=spawn and spawn.initial_speed
         if not (type(speed)=="number" and speed>0 and speed<math.huge and type(zone)=="string"
-            and type(flight_distance)=="number" and flight_distance>=0 and flight_distance<math.huge) then return false end
+            and type(flight_distance)=="number" and flight_distance>=0 and flight_distance<math.huge) then return true end
         -- Use the direct flight at native launch speed as the early comparison
         -- window. Do not assume a hit, favorable drag or enemy movement.
         local window=launch+flight_distance/speed
         local melee=sms.melee_contact_value146(ws,ctx,now,target,window)
-        if not melee or not melee.armor then return false end
+        if not melee or not melee.armor then return true end
         local hp=melee.health
         local damage=sms.estimate_action_damage(action,false,{
             status={unit=target,distance=flight_distance+.2},hit_zone=zone,armor_type=melee.armor,
         },{shivs_impact146=true})
-        if type(damage)~="number" or damage~=damage or damage<0 or damage>=math.huge then return false end
+        if type(damage)~="number" or damage~=damage or damage<0 or damage>=math.huge then return true end
         local impact=math.min(hp,damage)
         if damage>=hp then return melee.damage>=hp end
         if tags.disabler or tags.monster or tags.captain or tags.witch or tags.daemonhost then
@@ -287,7 +304,7 @@ return function(shared)
             or not enabled() or busy() or now < (mod._shivs_next_t or 0)
             or now - (mod._shivs_last_look_t or -100) <= CFG_SHIVS.RECENT_LOOK then return nil end
         local action, charges, cost = native(ws)
-        if not action or not safe_chain(ws, now) then return nil end
+        if not action or not safe_chain(ws, now) or not current_native_admission57(ctx,ws) then return nil end
         return action, charges, cost
     end
     local function suppress_lmb(cache, lookup, index)
@@ -297,22 +314,37 @@ return function(shared)
     function mod._shivs_parse_input(cache, lookup, index, now, ctx, ws,
         physical_rmb, physical_lmb, physical_lmb_hold, physical_special, physical_special_hold)
         local tx = mod._shivs_tx
-        if tx and tx.stage == "restore" then return tx.restore == true end
+        if tx and tx.stage == "restore" then
+            if not enabled() or not same_weapon(tx,ctx,ws) or busy() or look_seq()~=tx.seq
+                or physical_rmb or physical_lmb or physical_special or physical_special_hold
+                or now>(tx.restore_t or now)+CFG_SHIVS.AIM_TIMEOUT then
+                mod._shivs_cancel('restore-retired57',true,now)
+            end
+            return false
+        end
         if tx and (not enabled() or not same_weapon(tx, ctx, ws) or busy()
             or physical_rmb or physical_special or physical_special_hold
             or look_seq() ~= tx.seq or now > tx.began_t + CFG_SHIVS.MAX_TX_TIME) then
             mod._shivs_cancel("preempted", false, now)
             tx = mod._shivs_tx
-            return tx and tx.stage == "restore" or false
+            return false
         end
         if tx then
             if tx.stage == "requested" or tx.stage == "aimed" then
+                if physical_lmb then
+                    mod._shivs_cancel('manual-primary57',true,now)
+                    return false
+                end
                 if ws.action_context_id146~=tx.source_context or ws.action_start_t~=tx.source_start then
                     mod._shivs_cancel("native-source-changed",false,now)
                     return false
                 end
                 if now > tx.began_t + CFG_SHIVS.AIM_TIMEOUT then
                     mod._shivs_cancel("aim-timeout", false, now)
+                    return false
+                end
+                if not current_native_admission57(ctx,ws) then
+                    mod._shivs_cancel('native-admission-lost57',false,now)
                     return false
                 end
                 if tx.stage == "aimed" and tx.aim_confirmed == true then
@@ -383,7 +415,9 @@ return function(shared)
                     mod._shivs_cancel("native-no-ack", false, now)
                     return false
                 else
-                    suppress_lmb(cache, lookup, index)
+                    -- Keep the automated owner while awaiting the native ack,
+                    -- without masking a fresh manual primary edge.
+                    if not physical_lmb then suppress_lmb(cache, lookup, index) end
                     return true
                 end
             end
@@ -400,16 +434,20 @@ return function(shared)
                     else
                         mod._shivs_tx = nil
                     end
-                    return tx.stage=="restore"
+                    return false
                 end
-                return false
+                -- A paid, acknowledged native throw remains our input owner
+                -- until its shot witness or bounded terminal cancellation.
+                -- Do not suppress new physical inputs here; simply keep the
+                -- ordinary automatic combo planner from racing this action.
+                return true
             end
             mod._shivs_cancel("unexpected-stage", false, now)
             return false
         end
         if not lookup.weapon_extra_pressed or not cache[lookup.weapon_extra_pressed]
             or cache[lookup.weapon_extra_pressed][index] == nil
-            or physical_rmb or physical_special or physical_special_hold then return false end
+            or physical_rmb or physical_lmb or physical_special or physical_special_hold then return false end
         local action, charges, cost = can_start(now, ctx, ws)
         if not action or now < (mod._shivs_next_scan_t or 0) then return false end
         mod._shivs_next_scan_t = now + CFG_SHIVS.SCAN
@@ -453,7 +491,9 @@ return function(shared)
         if tx.stage == "restore" then
             if now < (tx.restore_t or 0) then return end
             if tx.restore and tx.saved_yaw ~= nil and tx.seq == look_seq()
-                and mod._active and same_weapon(tx, ctx, ws) and not busy() then
+                and mod._active and same_weapon(tx, ctx, ws) and not busy()
+                and tx.orientation57==o and tx.orientation_owner57==self
+                and Rules.angle(o.yaw,o.pitch,tx.yaw,tx.pitch)<=math.rad(2) then
                 o.yaw, o.pitch = tx.saved_yaw, tx.saved_pitch
                 mod:info("SMARTMELEE SHIVS camera restored angle=%.2f", math.deg(tx.angle or 0))
             end
@@ -466,6 +506,7 @@ return function(shared)
         end
         if tx.stage == "requested" then
             if now > tx.began_t + CFG_SHIVS.AIM_TIMEOUT or not safe_chain(ws, now)
+                or not current_native_admission57(ctx,ws)
                 or ws.action_context_id146~=tx.source_context or ws.action_start_t~=tx.source_start
                 or not HEALTH_ALIVE[tx.target] or now - (mod._shivs_last_look_t or -100) <= CFG_SHIVS.RECENT_LOOK then
                 mod._shivs_cancel("snap-no-longer-safe", false, now)
@@ -494,11 +535,18 @@ return function(shared)
                 mod._shivs_cancel("snap-angle-or-drift", false, now)
                 return
             end
+            local min,max=self._min_pitch,self._max_pitch
+            if type(min)~='number' or type(max)~='number' or min~=min or max~=max
+                or pitch<min or pitch>max then
+                mod._shivs_cancel('native-pitch-unreachable57',true,now)
+                return
+            end
             tx.saved_yaw, tx.saved_pitch = o.yaw, o.pitch
+            tx.orientation57,tx.orientation_owner57=o,self
             tx.restore, tx.angle = restore, delta
             tx.yaw, tx.pitch, tx.distance = yaw, pitch, distance
             tx.seq = look_seq()
-            o.yaw, o.pitch = yaw, pitch
+            o.yaw, o.pitch = yaw%(2*math.pi), pitch%(2*math.pi)
             if not restore and mod._shivs_anchor_yaw == nil then
                 mod._shivs_anchor_yaw, mod._shivs_anchor_pitch = tx.saved_yaw, tx.saved_pitch
                 mod._shivs_anchor_unit = ctx.unit

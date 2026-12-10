@@ -47,6 +47,7 @@ local class_modules = {
 	"TALENTS_Arbites",
 	"TALENTS_Scum",
 	"TALENTS_Skitarii",
+	"TALENTS_Dauntless",
 }
 
 -- Main localization data - Основные данные локализации

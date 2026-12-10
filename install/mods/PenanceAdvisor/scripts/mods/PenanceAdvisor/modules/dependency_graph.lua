@@ -1,7 +1,5 @@
 local mod = get_mod("PenanceAdvisor")
 
-local AchievementUIHelper = require("scripts/managers/achievements/utility/achievement_ui_helper")
-
 mod.dependency_graph = mod.dependency_graph or {}
 
 mod.dependency_graph.build_reverse_meta_index = function (definitions)
@@ -29,36 +27,17 @@ mod.dependency_graph.build_reverse_meta_index = function (definitions)
 	return reverse_meta_by_child_id
 end
 
-local function safe_get_family(definition)
-	local ok, family = pcall(AchievementUIHelper.get_family, definition)
-
-	if ok then
-		return family
-	end
-
-	return nil
-end
-
+-- 1.14 modular registry provides explicit previous/next IDs. The UI family
+-- helper may hide tiers for presentation; dependency edges must remain exact.
 local function direct_prereq_ids(definition)
-	local ids = {}
-	local family = safe_get_family(definition)
-	local family_index = definition.family_index
-
-	if family and family_index then
-		local previous_tier = family[family_index - 1]
-
-		if previous_tier then
-			ids[#ids + 1] = previous_tier.id
-		end
-	end
-
-	if definition.type == "meta" and definition.achievements then
-		for child_id in pairs(definition.achievements) do
-			ids[#ids + 1] = child_id
-		end
-	end
-
-	return ids
+    local ids = {}
+    if type(definition.previous)=="string" then ids[#ids+1]=definition.previous end
+    if definition.type=="meta" and type(definition.achievements)=="table" then
+        for child_id in pairs(definition.achievements) do
+            if type(child_id)=="string" then ids[#ids+1]=child_id end
+        end
+    end
+    return ids
 end
 
 local function link_entry(id, player)
@@ -189,16 +168,9 @@ mod.dependency_graph.links_for = function (definition, reverse_meta_by_child_id,
 	end
 
 	local reverse_seen_ids = {}
-	local family = safe_get_family(definition)
-	local family_index = definition.family_index
-
-	if family and family_index then
-		local next_tier = family[family_index + 1]
-
-		if next_tier then
-			append_unique_link(reverse_dependents, reverse_seen_ids, next_tier.id, player)
-		end
-	end
+    if type(definition.next)=="string" then
+        append_unique_link(reverse_dependents,reverse_seen_ids,definition.next,player)
+    end
 
 	local meta_parent_ids = reverse_meta_by_child_id and reverse_meta_by_child_id[definition.id]
 

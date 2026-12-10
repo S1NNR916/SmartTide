@@ -56,7 +56,8 @@ function M.cost(kind, c)
             local dwell=tonumber(c.hold_after_full) or 0
             if not finite(dwell) or dwell<0 then return nil end
             if goal>=1 then remaining=remaining+charge.full_charge_overheat_percent*dwell*multiplier end
-            local shot=fire.overheat_percent*(fire.use_charge==true and goal or 1)*immediate
+            local critical_bound=kind=='secondary' and math.max(1,upper(stats.overheat_immediate_amount_critical_strike,1)) or 1
+            local shot=fire.overheat_percent*(fire.use_charge==true and goal or 1)*immediate*critical_bound
             return clamp(remaining+shot,0,1.25),total,shot,'native-time-integration'
         end
     end
@@ -76,6 +77,19 @@ function M.cost(kind, c)
     local paid=clamp(tonumber(c.already_charged) or 0,0,fraction)
     local remaining=charge_cost*(fraction-paid)/math.max(fraction,.001)
     return clamp(remaining+shot_cost,0,1.25),charge_cost,shot_cost
+end
+-- Native Overheat.increase_over_time uses rate/duration below full charge
+-- and a per-second full-charge rate at 1. Bound the next short interval
+-- without charging past elapsed heat again. No mutation of native resources.
+function M.charge_wait_cost04(charge,stats,seconds)
+    if type(charge)~='table' or type(stats)~='table' or not finite(seconds) or seconds<0
+        or not finite(charge.charge_duration) or charge.charge_duration<=0
+        or not finite(charge.overheat_percent) or charge.overheat_percent<0
+        or not finite(charge.full_charge_overheat_percent) or charge.full_charge_overheat_percent<0
+        or not finite(stats.overheat_amount) or stats.overheat_amount<0
+        or not finite(stats.overheat_over_time_amount) or stats.overheat_over_time_amount<0 then return end
+    return math.max(charge.overheat_percent/charge.charge_duration,charge.full_charge_overheat_percent)
+        *stats.overheat_amount*stats.overheat_over_time_amount*seconds
 end
 -- HOTFIX115: two native plasma marks, different AoE and penetration value.
 -- The player deliberately holds the source-confirmed native secondary mode.
@@ -204,7 +218,8 @@ function M.choose(c)
     end
     local high_heat_limit=(build.plasma_low_heat_charge and .50) or
         (m2 and .62 or .56)
-    if c.allow_secondary==true and charged_value and ammo>=8
+    -- A selected native resource quote, not the maximum nominal charge cost.
+    if c.allow_secondary==true and charged_value and c.secondary_resource_ok04==true
         and finite(secondary) and secondary>0
         and heat+secondary+.070<.92 and heat<high_heat_limit then
         return 'secondary',charged_group and 'm2_explosion_pack' or 'charged_heavy_window'

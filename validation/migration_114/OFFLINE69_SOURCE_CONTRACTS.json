@@ -1,0 +1,169 @@
+{
+  "checkpoint": "OFFLINE-69",
+  "status": "PARTIAL_SOURCE",
+  "native_version": "1.14.1",
+  "source_sha256": "76057d735722508f9a0e23a52b9c150a23dbe172ce3d718e8ed6db81a5bf22d7",
+  "executable_acceptance": "NOT_ATTEMPTED",
+  "release_approved": false,
+  "functional_files": 12,
+  "hunks": 61,
+  "added_lines": 299,
+  "removed_lines": 486,
+  "primary_contracts": {
+    "RESERVES": "SOURCE_IMPLEMENTED_PRESERVED: central unchanged floors; approved normal collection purchases not gated by future preparation reserve, exact selected combined Mastery replacement retains cost qualification.",
+    "CURIOS": "SUPPORTED_SOURCE_IMPLEMENTED: real context independent of read-only scan; bounded existing rarity-owner turn between settled purchases, exact lease admission and existing resource-driven queue. Actual mutation, unknown receipts, insufficient resources remain fences.",
+    "JOURNAL": "SUPPORTED_SOURCE_IMPLEMENTED: unique attributable ACK UUID across saved receipts, current lease/account/receipt witness, checked persistence, exact recovered-owner menu resumption, narrow nonconflicting bound-receipt exception. Unknown dispatch remains fenced.",
+    "A": "PARTIAL_SOURCE: existing assign46 graph may schedule dependent legal keeper-safe steps, revalidate each actual step and stable H40 rebind. Generic all-reference A360/B60/B200, cycles without free keeper and unsupported lock/customization remain.",
+    "B": "ACKNOWLEDGED_SETTLEMENT_PRESERVED_AMBIGUOUS_EXTERNAL_TRANSACTION_FENCED",
+    "C": "PARTIAL_SOURCE: selected keeper-safe free jobs and conservative unknown coverage gate; normal purchase and selected combined acquisition cost separated; complete global economic/legacy paid-lane proof remains incomplete.",
+    "D": "SUPPORTED_NATIVE_MAX_AND_RESOURCE_QUEUE_SOURCE_IMPLEMENTED: max5, no separate traits/Power, bounded fair turn under existing owner; red unsupported, actual economic and ambiguous fences remain.",
+    "MEMORY": "SCOPED_SOURCE_IMPLEMENTED: critical retirement is recoverable for same valid key after bounded exponential wait and sustained below-soft hysteresis; soft pause retains DFS; critical retirement does not serialize coroutine.",
+    "MANAGED_BUILD": "EXISTING_SUPPORTED_OWNER_PRESERVED_WITH_FAIR_ADMISSION: exact layout/typed saved-live readback, AUTO_MAINTAIN, legal allocation and compatible native Mastery equipment. Critical recovery no longer permanent; full all-context allocation/settlement still not established.",
+    "ORIGINAL": "DEV45/S04-PROD IMPLEMENTED_AWAITING_EXTERNAL_VALIDATION: 13 proven dead lexical definitions removed; one previously listed live claim helper retained."
+  },
+  "remaining": [
+    "Contract A: full A360/B60/B200 all-reference chain and equivalent existing-GodRoll replacement not proven for all generic combinations; unsupported native locks/external customization and sole-keeper cycles without legal intermediate remain fenced.",
+    "Contract C: complete global frontier, economic coverage and all legacy paid lane reconciliation remain incomplete; qualified partial keeper and free steps do not authorize unknown later-wave spending or dedicated fodder.",
+    "Contract B: acknowledged exact native extraction/gear absence/XP/reward/cap source retained; genuine unbound/ambiguous historical dispatches remain fenced, no terminal rejection invented. Exact previously reported unknown receipt not identified or claimed resolved.",
+    "Contract D: supported max5 rarity-only queue now has scoped bounded turns, not a guarantee of affordability or all-context starvation freedom. An approved zero-reserve purchase can leave insufficient crafting resources; native red upgrade unsupported, invisible/unbound receipts and actual conflicting writes remain.",
+    "Build: soft pause retains live search; critical retirement may lose search frontier and restart same key only after qualified recovery. No claim of exhaustive legal native allocation, full level-up acceptance, or all layout mismatch recovery. Existing memory limits remain.",
+    "Original: DEV45/S04-PROD advanced independently. DEV27 remains 5/29, HOTFIX14 and Novitiate 0/6 unchanged; remaining original dependencies not implemented in this checkpoint.",
+    "No new runtime log; preserved OFFLINE68 evidence provenance (reported OFFLINE67 observations, raw unavailable in prior work). No OFFLINE68/69 runtime acceptance or performance claims."
+  ],
+  "production_paths": [
+    "install/mods/BetterInventory/scripts/mods/BetterInventory/BetterInventory.lua",
+    "install/mods/BetterInventory/scripts/mods/BetterInventory/BetterInventory_curio_acquisition.lua",
+    "install/mods/BetterInventory/scripts/mods/BetterInventory/BetterInventory_curio_consecration.lua",
+    "install/mods/BetterInventory/scripts/mods/BetterInventory/BetterInventory_curio_ledger.lua",
+    "install/mods/BetterInventory/scripts/mods/BetterInventory/BetterInventory_curio_purchase.lua",
+    "install/mods/BetterInventory/scripts/mods/BetterInventory/BetterInventory_godroll_lifecycle.lua",
+    "install/mods/BetterInventory/scripts/mods/BetterInventory/BetterInventory_mastery_global146.lua",
+    "install/mods/BetterInventory/scripts/mods/BetterInventory/auto_crafter/darktide/panel.lua",
+    "install/mods/PenanceAdvisor/scripts/mods/PenanceAdvisor/modules/smart_penance_preset_builder.lua",
+    "install/mods/SmartGraphics/scripts/mods/SmartGraphics/SmartGraphics_graphics.lua",
+    "install/mods/SmartGraphics/scripts/mods/SmartGraphics/SmartGraphics_learning.lua",
+    "install/mods/SmartOverloads/scripts/mods/SmartOverloads/SmartOverloads.lua"
+  ],
+  "runtime_evidence": "validation/migration_114/OFFLINE68_RUNTIME_EVIDENCE.json",
+  "acceptance": "validation/requirements_b18/acceptance/OFFLINE69_ECONOMIC_SCHEDULING_ACCEPTANCE_CASES.json",
+  "effective_reserves": {
+    "standard": {
+      "credits": 50000,
+      "plasteel": 2500,
+      "diamantine": 2500
+    },
+    "mastery_power_cap": {
+      "credits": 50000,
+      "plasteel": 5000,
+      "diamantine": 5000
+    },
+    "approved_godroll_purchase": {
+      "credits": 0,
+      "plasteel": 0,
+      "diamantine": 0
+    }
+  },
+  "original_counters": {
+    "DEV27": "5/29",
+    "historical_batches": "28/60",
+    "Novitiate": "0/6",
+    "new_closed": 1
+  },
+  "original_source_evidence": [
+    {
+      "path": "install/mods/BetterInventory/scripts/mods/BetterInventory/BetterInventory_godroll_lifecycle.lua",
+      "name": "safe_get",
+      "disposition": "REMOVED_PROVEN_UNREFERENCED_LEXICAL_LOCAL",
+      "lexical_references_before": 1,
+      "lines_removed": 5
+    },
+    {
+      "path": "install/mods/BetterInventory/scripts/mods/BetterInventory/BetterInventory_godroll_lifecycle.lua",
+      "name": "auto_replace_slot",
+      "disposition": "REMOVED_PROVEN_UNREFERENCED_LEXICAL_LOCAL",
+      "lexical_references_before": 1,
+      "lines_removed": 111
+    },
+    {
+      "path": "install/mods/BetterInventory/scripts/mods/BetterInventory/BetterInventory_godroll_lifecycle.lua",
+      "name": "extraction_result",
+      "disposition": "REMOVED_PROVEN_UNREFERENCED_LEXICAL_LOCAL",
+      "lexical_references_before": 1,
+      "lines_removed": 17
+    },
+    {
+      "path": "install/mods/BetterInventory/scripts/mods/BetterInventory/BetterInventory_godroll_lifecycle.lua",
+      "name": "claim_mastery_if_needed",
+      "disposition": "LIVE_RETAINED",
+      "lexical_references": 6
+    },
+    {
+      "path": "install/mods/BetterInventory/scripts/mods/BetterInventory/BetterInventory_godroll_lifecycle.lua",
+      "name": "item_cost_for_operation",
+      "disposition": "REMOVED_PROVEN_UNREFERENCED_LEXICAL_LOCAL",
+      "lexical_references_before": 1,
+      "lines_removed": 16
+    },
+    {
+      "path": "install/mods/BetterInventory/scripts/mods/BetterInventory/BetterInventory_godroll_lifecycle.lua",
+      "name": "general_trait_plan",
+      "disposition": "REMOVED_PROVEN_UNREFERENCED_LEXICAL_LOCAL",
+      "lexical_references_before": 1,
+      "lines_removed": 27
+    },
+    {
+      "path": "install/mods/BetterInventory/scripts/mods/BetterInventory/BetterInventory_godroll_lifecycle.lua",
+      "name": "best_strict_family_godroll",
+      "disposition": "REMOVED_PROVEN_UNREFERENCED_LEXICAL_LOCAL",
+      "lexical_references_before": 1,
+      "lines_removed": 9
+    },
+    {
+      "path": "install/mods/BetterInventory/scripts/mods/BetterInventory/auto_crafter/darktide/panel.lua",
+      "name": "offer_label",
+      "disposition": "REMOVED_PROVEN_UNREFERENCED_LEXICAL_LOCAL",
+      "lexical_references_before": 1,
+      "lines_removed": 3
+    },
+    {
+      "path": "install/mods/BetterInventory/scripts/mods/BetterInventory/auto_crafter/darktide/panel.lua",
+      "name": "offer_detail",
+      "disposition": "REMOVED_PROVEN_UNREFERENCED_LEXICAL_LOCAL",
+      "lexical_references_before": 1,
+      "lines_removed": 7
+    },
+    {
+      "path": "install/mods/SmartGraphics/scripts/mods/SmartGraphics/SmartGraphics_graphics.lua",
+      "name": "auto_hub",
+      "disposition": "REMOVED_PROVEN_UNREFERENCED_LEXICAL_LOCAL",
+      "lexical_references_before": 1,
+      "lines_removed": 50
+    },
+    {
+      "path": "install/mods/SmartGraphics/scripts/mods/SmartGraphics/SmartGraphics_learning.lua",
+      "name": "write_model",
+      "disposition": "REMOVED_PROVEN_UNREFERENCED_LEXICAL_LOCAL",
+      "lexical_references_before": 1,
+      "lines_removed": 94
+    },
+    {
+      "path": "install/mods/SmartOverloads/scripts/mods/SmartOverloads/SmartOverloads.lua",
+      "name": "sprint_blocks_fire",
+      "disposition": "REMOVED_PROVEN_UNREFERENCED_LEXICAL_LOCAL",
+      "lexical_references_before": 1,
+      "lines_removed": 20
+    },
+    {
+      "path": "install/mods/PenanceAdvisor/scripts/mods/PenanceAdvisor/modules/smart_penance_preset_builder.lua",
+      "name": "remembered_managed_id",
+      "disposition": "REMOVED_PROVEN_UNREFERENCED_LEXICAL_LOCAL",
+      "lexical_references_before": 1
+    },
+    {
+      "path": "install/mods/PenanceAdvisor/scripts/mods/PenanceAdvisor/modules/smart_penance_preset_builder.lua",
+      "name": "definition_contains",
+      "disposition": "REMOVED_PROVEN_UNREFERENCED_LEXICAL_LOCAL",
+      "lexical_references_before": 1
+    }
+  ]
+}

@@ -300,7 +300,6 @@ return function(shared)
     		mod._skill_stats_reset()
     		mod._flame_debug_cast = nil
     		mod._flame_debug_summary = { casts = 0, circle = 0, cone = 0, unique = 0, hits = 0, damage = 0, zero = 0 }
-    		mod._auto_hack_last_announced_target = nil
     		return
     	end
     	if state_name == "StateGameplay" and status == "exit" then

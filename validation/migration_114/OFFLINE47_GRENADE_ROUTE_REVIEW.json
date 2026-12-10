@@ -1,0 +1,99 @@
+{
+  "checkpoint": "OFFLINE-47",
+  "qualification": "Targeted existing inventory review, not per-route certification. Shared source changes do not demonstrate complete native lifecycle.",
+  "routes": [
+    {
+      "archetype": "Veteran",
+      "identity": "frag, smoke",
+      "native_family": "standard",
+      "source_status": "SHARED_CORRECTIONS_ONLY",
+      "runtime_confirmation": "UNVERIFIED",
+      "executable_acceptance": "NOT_ATTEMPTED"
+    },
+    {
+      "archetype": "Veteran",
+      "identity": "krak",
+      "native_family": "handleless",
+      "source_status": "SHARED_CORRECTIONS_ONLY",
+      "runtime_confirmation": "UNVERIFIED",
+      "executable_acceptance": "NOT_ATTEMPTED"
+    },
+    {
+      "archetype": "Zealot",
+      "identity": "fire",
+      "native_family": "standard",
+      "source_status": "SHARED_CORRECTIONS_ONLY",
+      "runtime_confirmation": "UNVERIFIED",
+      "executable_acceptance": "NOT_ATTEMPTED"
+    },
+    {
+      "archetype": "Zealot",
+      "identity": "shock",
+      "native_family": "handleless",
+      "source_status": "SHARED_CORRECTIONS_ONLY",
+      "runtime_confirmation": "UNVERIFIED",
+      "executable_acceptance": "NOT_ATTEMPTED"
+    },
+    {
+      "archetype": "Ogryn",
+      "identity": "box, box_cluster, frag, friend_rock",
+      "native_family": "standard",
+      "source_status": "SHARED_CORRECTIONS_ONLY",
+      "runtime_confirmation": "UNVERIFIED",
+      "executable_acceptance": "NOT_ATTEMPTED"
+    },
+    {
+      "archetype": "Arbites",
+      "identity": "adamant, improved adamant",
+      "native_family": "standard",
+      "source_status": "SHARED_CORRECTIONS_ONLY",
+      "runtime_confirmation": "UNVERIFIED",
+      "executable_acceptance": "NOT_ATTEMPTED"
+    },
+    {
+      "archetype": "Arbites",
+      "identity": "shock mine",
+      "native_family": "mine",
+      "source_status": "SHARED_CORRECTIONS_ONLY",
+      "runtime_confirmation": "UNVERIFIED",
+      "executable_acceptance": "NOT_ATTEMPTED"
+    },
+    {
+      "archetype": "Hive Scum",
+      "identity": "tox",
+      "native_family": "standard",
+      "source_status": "SHARED_CORRECTIONS_ONLY",
+      "runtime_confirmation": "UNVERIFIED",
+      "executable_acceptance": "NOT_ATTEMPTED"
+    },
+    {
+      "archetype": "Hive Scum",
+      "identity": "two quick flash variants",
+      "native_family": "quick-specific; unchanged",
+      "source_status": "REVIEW_ONLY_UNCHANGED",
+      "runtime_confirmation": "UNVERIFIED",
+      "executable_acceptance": "NOT_ATTEMPTED"
+    },
+    {
+      "archetype": "Other",
+      "identity": "arc_grenade",
+      "native_family": "standard",
+      "source_status": "SHARED_CORRECTIONS_ONLY",
+      "runtime_confirmation": "UNVERIFIED",
+      "executable_acceptance": "NOT_ATTEMPTED"
+    },
+    {
+      "archetype": "Novitiate",
+      "identity": "dauntless_holy_grenade",
+      "native_family": "standard generator; continuous combat_ability pool; dynamic slot",
+      "source_status": "SHARED_CORRECTIONS_ONLY",
+      "runtime_confirmation": "UNVERIFIED",
+      "executable_acceptance": "NOT_ATTEMPTED"
+    }
+  ],
+  "remaining": [
+    "Other supported direct activation, alternate inputs/slots, knives, Assail, missile and Expedition pocketables not completely reconciled.",
+    "Native payment, terminal and return per exact route pending.",
+    "Holy parent area-only and effect variants incomplete."
+  ]
+}

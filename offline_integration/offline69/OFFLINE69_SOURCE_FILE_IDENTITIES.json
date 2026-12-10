@@ -1,0 +1,110 @@
+[
+  {
+    "path": "install/mods/BetterInventory/scripts/mods/BetterInventory/BetterInventory.lua",
+    "before_sha256": "f0d5c8f7a32efcf336f0af5dc9281e167da51b5b1faeb78fc74c56b5a283c3e4",
+    "before_bytes": 53792,
+    "after_sha256": "aa2264c851d484edda8e0088d253175fbeed6affb05f1177b7e3bdefd098435c",
+    "after_bytes": 53831,
+    "change": "modified",
+    "category": "production"
+  },
+  {
+    "path": "install/mods/BetterInventory/scripts/mods/BetterInventory/BetterInventory_curio_acquisition.lua",
+    "before_sha256": "7da34287442800e5ee6c5c7df93cdab903da6ba3b8a20d782eb06bc49a46a2a6",
+    "before_bytes": 140054,
+    "after_sha256": "ff4f8c1d013f3f75da64334bfcb398651fca11d9fd75579e85e1e1272d650d61",
+    "after_bytes": 145786,
+    "change": "modified",
+    "category": "production"
+  },
+  {
+    "path": "install/mods/BetterInventory/scripts/mods/BetterInventory/BetterInventory_curio_consecration.lua",
+    "before_sha256": "ffd693d33c96317b20fbfbc11b644b07d2a9d8561646b5b504d008cc28783aeb",
+    "before_bytes": 30446,
+    "after_sha256": "5021f379a3e94f166e5907a966cd9ca04b3714cb4b0ef972225b322f263cc49a",
+    "after_bytes": 31786,
+    "change": "modified",
+    "category": "production"
+  },
+  {
+    "path": "install/mods/BetterInventory/scripts/mods/BetterInventory/BetterInventory_curio_ledger.lua",
+    "before_sha256": "0ba10ea53b64f4f8b77486319babd5b5e6cec7b138bf01fa58612e1dbaad34d9",
+    "before_bytes": 58649,
+    "after_sha256": "462ebd4e9ec78bba0abaea08171b7178850ae5d1b8348f8aad43b90e78c8e158",
+    "after_bytes": 59435,
+    "change": "modified",
+    "category": "production"
+  },
+  {
+    "path": "install/mods/BetterInventory/scripts/mods/BetterInventory/BetterInventory_curio_purchase.lua",
+    "before_sha256": "3f28a7081e5af3e4b93fd60d963d2193e6c01630f699d7322e9913c7925caeb9",
+    "before_bytes": 41847,
+    "after_sha256": "0a83b6955d33f0d2d1f27b1ccd15d80d60f7e4f10ab91b68bd15fa10aa4a36f6",
+    "after_bytes": 42649,
+    "change": "modified",
+    "category": "production"
+  },
+  {
+    "path": "install/mods/BetterInventory/scripts/mods/BetterInventory/BetterInventory_godroll_lifecycle.lua",
+    "before_sha256": "c86ad4b1005ce4ceb4058009167dd9652036a1ac28393bc30027526ece726552",
+    "before_bytes": 412397,
+    "after_sha256": "dc5f5e189c482e28615e944c5999eeee93726ac3260ed1047447095687367095",
+    "after_bytes": 404939,
+    "change": "modified",
+    "category": "production"
+  },
+  {
+    "path": "install/mods/BetterInventory/scripts/mods/BetterInventory/BetterInventory_mastery_global146.lua",
+    "before_sha256": "83a1a8437b7b7f881e3df220420bc744b908c87b02d450efc0b29a2586b5a989",
+    "before_bytes": 24600,
+    "after_sha256": "73a0fe4ef8cbbac27aa31322581473e0472ed0f1526237a79ece8e86529968f5",
+    "after_bytes": 24649,
+    "change": "modified",
+    "category": "production"
+  },
+  {
+    "path": "install/mods/BetterInventory/scripts/mods/BetterInventory/auto_crafter/darktide/panel.lua",
+    "before_sha256": "806ad96a61c4d9c5d9ac9870c3e4fac283af1239e2205ad8c6ea6a21d55955aa",
+    "before_bytes": 96870,
+    "after_sha256": "77b414bef754bf66a45939cbf1358869253e88dc9840426c09bcf8ea4f495dd5",
+    "after_bytes": 96453,
+    "change": "modified",
+    "category": "production"
+  },
+  {
+    "path": "install/mods/PenanceAdvisor/scripts/mods/PenanceAdvisor/modules/smart_penance_preset_builder.lua",
+    "before_sha256": "041bb5dc3183b1a03318dbe41473d6de52e85327902c721fa2649d5a7b1f074b",
+    "before_bytes": 118162,
+    "after_sha256": "5ce17728a434e04ffffb246ebb654d50e2fcb534f8753b0c8768f3884b98e218",
+    "after_bytes": 118516,
+    "change": "modified",
+    "category": "production"
+  },
+  {
+    "path": "install/mods/SmartGraphics/scripts/mods/SmartGraphics/SmartGraphics_graphics.lua",
+    "before_sha256": "7576fb2a4d5f04868c1403b36cd70872607c04932dedd3bad756a4c0029d4f31",
+    "before_bytes": 183635,
+    "after_sha256": "e24e81c38c266917daa6733cfbc98a064d9c713ddbb2eec40ce3d9e46636670f",
+    "after_bytes": 181279,
+    "change": "modified",
+    "category": "production"
+  },
+  {
+    "path": "install/mods/SmartGraphics/scripts/mods/SmartGraphics/SmartGraphics_learning.lua",
+    "before_sha256": "e094fea2fa3aa28b0ac9825964e061b9fafe7bb14aecafd6587b053f2dc586af",
+    "before_bytes": 85232,
+    "after_sha256": "8140f770fb2cee69aaa45d49f9e1426228f81819e0d0baa1eabf98d7eaa42b00",
+    "after_bytes": 80041,
+    "change": "modified",
+    "category": "production"
+  },
+  {
+    "path": "install/mods/SmartOverloads/scripts/mods/SmartOverloads/SmartOverloads.lua",
+    "before_sha256": "6a88578870177c84d41743b6f2f6d4ec05c20687c6aadfb891b2e9ba75f3e738",
+    "before_bytes": 89876,
+    "after_sha256": "a926fbed0f55d20020bd9acc49d7351cd178a1b02758cbe90a2658f46edd42ca",
+    "after_bytes": 89085,
+    "change": "modified",
+    "category": "production"
+  }
+]

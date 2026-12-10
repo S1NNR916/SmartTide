@@ -5,6 +5,7 @@ local ProfileUtils = require("scripts/utilities/profile_utils")
 local TalentLayoutParser = require("scripts/ui/views/talent_builder_view/utilities/talent_layout_parser")
 local Items = require("scripts/utilities/items")
 local API = {}
+local Talent = mod.smart_build_optimizer
 local context
 local transaction
 local reservation_generation30, reservation_ready30 = 0, false
@@ -14,7 +15,7 @@ local next_detached_read = 0
 local serial = 0
 local last = {state = "IDLE", native_verified = false, saved_verified = false}
 local SLOTS = {"slot_primary", "slot_secondary", "slot_attachment_1", "slot_attachment_2", "slot_attachment_3"}
-local MODES = {MANUAL = true, AUTO_PREPARE = true, AUTO_SWITCH_MANAGED = true, AUTO_ADAPT_ACTIVE = true}
+local MODES = {MANUAL = true, AUTO_MAINTAIN = true, AUTO_SWITCH_MANAGED = true, AUTO_ADAPT_ACTIVE = true}
 local ACK_TIMEOUT, READBACK_INTERVAL, JOURNAL_LIMIT = 15, 0.2, 32
 local journal = {}
 local function copy(value)
@@ -254,9 +255,9 @@ function API.configure(adapter)
 end
 function API.mode()
     local mode = mod:get("penance_build_mode")
-    return MODES[mode] and mode or "AUTO_PREPARE"
+    return MODES[mode] and mode or "AUTO_MAINTAIN"
 end
-function API.active_edit_enabled() return API.mode() == "AUTO_ADAPT_ACTIVE" end
+function API.active_edit_enabled() return API.mode() == "AUTO_ADAPT_ACTIVE" or API.mode()=="AUTO_MAINTAIN" end
 function API.busy() return transaction ~= nil end
 function API.status()
     return {state = last.state, reason = last.reason, mode = API.mode(),
@@ -271,11 +272,77 @@ local function owned(preset, character_id, managed_id)
         and tostring(preset.penance_advisor_character_id or "") == tostring(character_id or "")
         and tostring(preset.id or "") == tostring(managed_id or "")
 end
-local function saved_restore(managed_id, snapshot)
+local function validated_nodes(profile, raw)
+    local layout, specialization, reason = Talent.selection_layouts45(profile)
+    if not layout then return nil, reason end
+    local proof, why, normalized = Talent.verify_saved_selection(profile, raw, layout, specialization)
+    if not proof then return nil, why end
+    local combined = {}
+    for _, key in ipairs({"talent_layout_file_path", "specialization_talent_layout_file_path"}) do
+        if profile.archetype[key] then
+            local ok, nodes = pcall(TalentLayoutParser.filter_layout_talents, profile, key, normalized)
+            if not ok or type(nodes) ~= "table" then return nil, "native_filter_failed" end
+            local checked, valid = pcall(TalentLayoutParser.is_talent_selection_valid, profile, key, nodes)
+            if not checked or valid ~= true then return nil, "native_tree_invalid" end
+            for name, value in pairs(nodes) do
+                if combined[name] then return nil, "ambiguous_native_selection" end
+                combined[name] = value
+            end
+        end
+    end
+    if not same(combined, normalized) then return nil, "native_selection_loss" end
+    return normalized
+end
+API.validated_nodes45 = validated_nodes
+-- Observe the exact native parser destination table; a detected mismatch is
+-- never made compatible by relabelling a version or reusing its node indices.
+local wire_versions66=setmetatable({},{__mode="k"})
+mod:hook_safe(TalentLayoutParser,"unpack_backend_data",function(layout,wire,selected)
+    if type(layout)~="table" or type(selected)~="table" or type(wire)~="string" then return end
+    local observed=wire_versions66[selected] or {}
+    local backend_version=wire:match("^(%d+);")
+    if wire~="" then
+        observed[layout]=backend_version~=nil and tonumber(backend_version)==tonumber(layout.version) and "VERIFIED" or "BACKEND_LAYOUT_INCOMPATIBLE"
+    else observed[layout]="EMPTY_NATIVE_WIRE" end
+    wire_versions66[selected]=observed
+end)
+function API.layout_blocker66(profile)
+    local observed=profile and wire_versions66[profile.selected_nodes]
+    if observed then for _,status in pairs(observed) do
+        if status=="BACKEND_LAYOUT_INCOMPATIBLE" then return status end
+    end end
+end
+local function saved_witness66(profile,preset,version)
+    local raw=preset and preset.talents
+    if type(raw)~="table" then return nil,"saved_selection_missing" end
+    if TalentLayoutParser.is_same_version(preset.talents_version,version) then
+        return validated_nodes(profile,raw)
+    end
+    if type(preset.talents_version)~="string" and type(preset.talents_version)~="number" then
+        return nil,"saved_layout_version_unverified"
+    end
+    for name,value in pairs(raw) do
+        if type(name)~="string" or type(value)~="table" or type(value.tier)~="number"
+            or value.tier<1 or value.tier%1~=0 or (value.choice~=nil and
+            (type(value.choice)~="number" or value.choice%1~=0)) then
+            return nil,"obsolete_saved_layout_not_roundtrippable"
+        end
+        for key in pairs(value) do if key~="tier" and key~="choice" then return nil,"obsolete_saved_layout_not_roundtrippable" end end
+    end
+    return copy(raw),"OBSOLETE_SAVED_MANAGED_LAYOUT"
+end
+API.saved_witness66=saved_witness66
+local function saved_restore(profile, managed_id, snapshot)
     local preset = ProfileUtils.get_profile_preset(managed_id)
     if not owned(preset, snapshot.penance_advisor_character_id, managed_id) then return false end
+    local live = context and context.profile()
+    if not live or tostring(live.character_id) ~= tostring(profile.character_id) then return false end
+    local version_ok, version = pcall(TalentLayoutParser.talents_version, live)
+    if not version_ok then return false end
+    local nodes=saved_witness66(live,snapshot,version)
+    if not nodes then return false end
     local ok = pcall(ProfileUtils.save_talent_nodes_for_profile_preset, managed_id,
-        copy(snapshot.talents or {}), snapshot.talents_version)
+        nodes, snapshot.talents_version)
     local slots = {}
     for slot in pairs(preset.loadout or {}) do slots[slot] = true end
     for slot in pairs(snapshot.loadout or {}) do slots[slot] = true end
@@ -284,8 +351,10 @@ local function saved_restore(managed_id, snapshot)
             slot, (snapshot.loadout or {})[slot])
         ok = ok and wrote and result ~= false
     end
-    return ok and same(preset.talents or {}, snapshot.talents or {})
-        and same(preset.loadout or {}, snapshot.loadout or {})
+    local readback = ProfileUtils.get_profile_preset(managed_id)
+    return ok and owned(readback, snapshot.penance_advisor_character_id, managed_id)
+        and readback.talents_version == snapshot.talents_version and same(readback.talents, nodes)
+        and same(readback.loadout or {}, snapshot.loadout or {})
 end
 -- ProfileUtils writers legitimately return nil. Read the actual saved preset;
 -- nil alone is never a successful write acknowledgement.
@@ -294,12 +363,28 @@ function API.save_verified(profile, managed_id, preset, selected, changes, versi
         last.native_verified, last.native_ack, last.transaction_id = false, false, nil
         last.readback_source = "native_savedata_only"
     end
-    if not owned(preset, profile and profile.character_id, managed_id) then return false, "ownership_changed" end
+    if not owned(preset, profile and profile.character_id, managed_id)
+        or ProfileUtils.get_profile_preset(managed_id) ~= preset then return false, "ownership_changed" end
+    local live = context and context.profile()
+    if not live or not profile or tostring(live.character_id) ~= tostring(profile.character_id)
+        or not live.archetype or not profile.archetype or live.archetype.name ~= profile.archetype.name then
+        return false, "ownership_changed"
+    end
+    local version_ok, current_version = pcall(TalentLayoutParser.talents_version, live)
+    if not version_ok or current_version ~= version then return false, "native_talent_layout_version_changed" end
+    local normalized, reason = validated_nodes(live, selected)
+    if not normalized then return false, reason end
+    local blocked=API.layout_blocker66(live)
+    if blocked then return false,blocked end
+    local previous, previous_reason = saved_witness66(live,preset,version)
+    if not previous then return false, previous_reason end
+    selected = normalized
     local snapshot = copy(preset)
+    snapshot.talents = previous
     local expected_loadout = copy(preset.loadout or {})
     for _, change in ipairs(changes or {}) do expected_loadout[change.slot] = change.gear_id end
     local ok = true
-    if not same(preset.talents or {}, selected) then
+    if not same(preset.talents or {}, selected) or preset.talents_version ~= version then
         local called, result = pcall(ProfileUtils.save_talent_nodes_for_profile_preset, managed_id, copy(selected), version)
         ok = called and result ~= false
     end
@@ -309,11 +394,13 @@ function API.save_verified(profile, managed_id, preset, selected, changes, versi
             if not called or result == false then ok = false; break end
         end
     end
-    local readback = ProfileUtils.get_profile_preset(managed_id)
-    ok = ok and owned(readback, profile.character_id, managed_id)
+    local read_ok, readback = pcall(ProfileUtils.get_profile_preset, managed_id)
+    ok = ok and read_ok and owned(readback, profile.character_id, managed_id)
+        and readback.talents_version == version
         and same(readback.talents or {}, selected) and same(readback.loadout or {}, expected_loadout)
     if not ok then
-        local restored = saved_restore(managed_id, snapshot)
+        local restore_ok, restore_result = pcall(saved_restore, live, managed_id, snapshot)
+        local restored = restore_ok and restore_result == true
         last.saved_verified = false
         state(restored and "SAVED_ROLLED_BACK" or "SAVED_RECOVERY_REQUIRED", "saved_readback_failed")
         return false, restored and "saved_readback_failed_restored" or "saved_recovery_required"
@@ -322,11 +409,23 @@ function API.save_verified(profile, managed_id, preset, selected, changes, versi
     state("SAVED_BUILD_VERIFIED", "native_savedata_readback")
     return true
 end
+local function release_lease67(tx)
+    if not tx or not tx.lease67 then return end
+    local bi=type(get_mod)=="function" and get_mod("BetterInventory") or nil
+    if bi and type(bi.penance_release67)=="function" then pcall(bi.penance_release67,tx.lease67) end
+    tx.lease67=nil
+end
 local function window()
     if not context or not context.enabled() then return false, "disabled" end
     if not context.hub() then return false, "PENDING_BUILD_CHANGE" end
     if context.ui_open() then return false, "inventory_or_loadout_view_open" end
-    if context.external_busy() then return false, "other_loadout_operation" end
+    local lease=transaction and transaction.lease67
+    if context.external_busy(lease) then return false, "other_loadout_operation" end
+    local bi=type(get_mod)=="function" and get_mod("BetterInventory") or nil
+    if bi and type(bi.penance_write_conflict66)=="function" then
+        local ok,busy=pcall(bi.penance_write_conflict66,lease)
+        if not ok or busy then return false,"other_loadout_operation" end
+    end
     local mechanism = Managers and Managers.mechanism
     if not mechanism or type(mechanism.profile_changes_are_allowed) ~= "function" then
         return false, "native_edit_window_unknown"
@@ -339,7 +438,9 @@ local function native_snapshot(profile)
     if type(profile) ~= "table" or type(profile.selected_nodes) ~= "table"
         or type(profile.loadout_item_ids) ~= "table" then return nil end
     local gear = {}; for _, slot in ipairs(SLOTS) do gear[slot] = id(profile.loadout_item_ids[slot]) end
-    return {nodes = copy(profile.selected_nodes), gear = gear}
+    local nodes, reason = Talent.normalize_selection45(profile, profile.selected_nodes)
+    if not nodes then return nil, reason end
+    return {nodes = nodes, gear = gear}
 end
 local function matches(profile, wanted)
     local observed = native_snapshot(profile)
@@ -347,6 +448,13 @@ local function matches(profile, wanted)
 end
 local function native_operations(profile, wanted, before)
     local operations, equips, removes = {}, {}, {}
+    -- Both forward and recovery selections must be provably native-compatible
+    -- before even the first equipment mutation can be authorized.
+    local wanted_nodes, reason = validated_nodes(profile, wanted.nodes)
+    if not wanted_nodes then return nil, reason end
+    local before_nodes, before_reason = validated_nodes(profile, before.nodes)
+    if not before_nodes then return nil, before_reason end
+    wanted.nodes, before.nodes = wanted_nodes, before_nodes
     local inventory = context.inventory()
     local rules = mod.penance_equipment_rules60
     if type(inventory) ~= "table" or not rules then return nil, "inventory_not_ready" end
@@ -376,16 +484,27 @@ local function native_operations(profile, wanted, before)
     if not same(wanted.nodes, before.nodes) then
         local service = Managers and Managers.data_service and Managers.data_service.talents
         if not service or type(service.set_talents_v2) ~= "function" then return nil, "native_talent_api_missing" end
-        local info = {}
+        local info, combined = {}, {}
         for _, key in ipairs({"talent_layout_file_path", "specialization_talent_layout_file_path"}) do
             local path = profile.archetype and profile.archetype[key]
             if path then
-                local layout = require(path)
-                local nodes = TalentLayoutParser.filter_layout_talents(profile, key, wanted.nodes)
-                if not TalentLayoutParser.is_talent_selection_valid(profile, key, nodes) then return nil, "native_tree_invalid" end
+                local loaded, layout = pcall(require, path)
+                if not loaded or type(layout) ~= "table" then return nil, "native_layout_unavailable" end
+                local filtered, nodes = pcall(TalentLayoutParser.filter_layout_talents, profile, key, wanted.nodes)
+                if not filtered or type(nodes) ~= "table" then return nil, "native_filter_failed" end
+                local checked, valid = pcall(TalentLayoutParser.is_talent_selection_valid, profile, key, nodes)
+                if not checked or valid ~= true then return nil, "native_tree_invalid" end
+                for name, value in pairs(nodes) do
+                    if combined[name] then return nil, "ambiguous_native_layout_node" end
+                    combined[name] = value
+                end
+                -- Pack only as a pure preflight against the actual native codec.
+                local packed, wire = pcall(TalentLayoutParser.pack_backend_data, layout, nodes)
+                if not packed or type(wire) ~= "string" then return nil, "native_pack_failed" end
                 info[#info + 1] = {key = key, layout = layout, node_tiers = nodes}
             end
         end
+        if not same(combined, wanted.nodes) then return nil, "native_filter_selection_mismatch" end
         operations[#operations + 1] = {kind = "talents", info = info}
     end
     return operations
@@ -394,9 +513,9 @@ local function finish(reason, success)
     local tx = transaction
     last.transaction_id = tx and tx.id
     last.native_verified = success == true
-    if context and context.set_busy then context.set_busy(false) end
-    if tx then detached[tx.character_id] = nil end
+    if tx then detached[tx.character_id] = nil;release_lease67(tx) end
     transaction = nil
+    if context and context.set_busy then context.set_busy(false) end
     state(success and "COMPLETED" or "RECOVERED", reason)
 end
 local function operation_result(tx, operation)
@@ -407,13 +526,54 @@ local function operation_result(tx, operation)
     else for slot in pairs(operation.slots) do expected.gear[slot] = nil end end
     return expected
 end
+local function dispatch_owner(tx)
+    local player, profile = context.player(), context.profile()
+    if not player or type(player.character_id) ~= "function" or type(player.profile) ~= "function"
+        or not profile or tostring(profile.character_id) ~= tx.character_id or not profile.archetype
+        or profile.archetype.name ~= tx.archetype then return nil end
+    local ok, cid = pcall(player.character_id, player)
+    local read, owned_profile = pcall(player.profile, player)
+    if not ok or type(cid) ~= "string" or cid ~= tx.character_id or not read or not owned_profile
+        or owned_profile.character_id ~= cid or not owned_profile.archetype
+        or owned_profile.archetype.name ~= tx.archetype or not matches(profile, tx.applied)
+        or not matches(owned_profile, tx.applied) then return nil end
+    local version_ok, version = pcall(TalentLayoutParser.talents_version, profile)
+    if API.layout_blocker66(profile) or profile.current_level~=tx.level66 or profile.talent_points~=tx.main_budget66
+        or profile.expertise_points~=tx.spec_budget66 then return nil end
+    if not version_ok or version ~= tx.version or ProfileUtils.get_active_profile_preset_id() ~= tx.initial_active then return nil end
+    local preset = ProfileUtils.get_profile_preset(tx.managed_id)
+    if not owned(preset, cid, tx.managed_id) or not same(preset.talents, tx.initial_saved.talents)
+        or not same(preset.loadout, tx.initial_saved.loadout) then return nil end
+    return player, cid
+end
+local function predispatch_failure(tx, reason)
+    if tx.sent == 0 then
+        finish(reason, false)
+    else
+        tx.manual_override = true
+        state("RECOVERY_REQUIRED", reason)
+    end
+    return false, reason
+end
 local function dispatch()
     local tx = transaction
     local operation = tx.operations[tx.index]
     if not operation then tx.awaiting_readback = true; state("WAIT_NATIVE_READBACK", tx.restoring and "recovery" or "apply"); return true end
-    local player, profile = context.player(), context.profile()
+    local legal, reason = window()
+    if not legal or API.mode() ~= tx.mode then return predispatch_failure(tx, reason or "mode_changed_before_dispatch") end
+    local qualified, player, cid = pcall(dispatch_owner, tx)
+    if not qualified or not player then return predispatch_failure(tx, "native_owner_changed_before_dispatch") end
+    local service = Managers and Managers.data_service and Managers.data_service.talents
+    if operation.kind == "talents" and (not service or type(service.set_talents_v2) ~= "function") then
+        return predispatch_failure(tx, "native_talent_api_missing")
+    end
     local promise
-    local ok, err = pcall(function()
+    -- Mark the dispatch boundary before calling a native writer. A thrown
+    -- call may already have queued a request; it must never be resent blindly.
+    tx.sent_at, tx.waiting = context.now(), true
+    tx.observed_write67=false
+    tx.sent = tx.sent + 1
+    local ok = pcall(function()
         if operation.kind == "equipment" then promise = Items.equip_slot_items(operation.items)
         elseif operation.kind == "unequip" then promise = Items.unequip_slots(operation.slots)
         else
@@ -421,40 +581,63 @@ local function dispatch()
             for _, info in ipairs(operation.info) do
                 if info.key == "talent_layout_file_path" then main = info else specialization = info end
             end
-            promise = Managers.data_service.talents:set_talents_v2(player, main, specialization)
+            promise = service:set_talents_v2(player, cid, main, specialization)
         end
     end)
-    tx.sent_at, tx.waiting = context.now(), true
-    tx.sent = tx.sent + 1
     if not ok or type(promise) ~= "table" or type(promise.next) ~= "function" then
         -- A thrown/native missing promise can follow a dispatch. No automatic
         -- retransmission or compensation until a readback establishes state.
         tx.unknown_ack = true; state("UNKNOWN", "native_promise_unavailable"); return false
     end
+    local bi=type(get_mod)=="function" and get_mod("BetterInventory") or nil
+    tx.observed_write67=false
+    if bi and type(bi.penance_observe_write67)=="function" then
+        local tracked,observed=pcall(bi.penance_observe_write67,tx.lease67,promise)
+        tx.observed_write67=tracked and observed==true
+    end
     state("WAIT_NATIVE_ACK", operation.kind)
     local token, index = tx.id, tx.index
-    local function settled(success)
-        if transaction ~= tx or tx.id ~= token or tx.index ~= index or tx.settled_index == index then return end
+    local function current_receipt()
+        return transaction == tx and tx.id == token and tx.index == index and tx.settled_index ~= index
+    end
+    local function ambiguous()
+        if not current_receipt() then return end
+        tx.unknown_ack = true
+        state("UNKNOWN", "native_promise_rejected_outcome_unqualified")
+        -- No structured no-write receipt is guaranteed by this native service.
+        -- Keep the exact pending stage; only a matching native readback may
+        -- advance it. Do not retry or rollback on a generic promise failure.
+    end
+    local function settled(result)
+        if not current_receipt() then return end
+        if result == false then
+            tx.settled_index, tx.waiting, tx.rejected = index, false, true
+            state("NATIVE_REJECTED", operation.kind)
+            return
+        end
         tx.settled_index = index; tx.waiting = false
-        if success then
-            last.native_ack = true
-            tx.previous_applied = copy(tx.applied)
-            tx.applied = operation_result(tx, operation)
-            tx.index = tx.index + 1
-        else tx.rejected = true; state("NATIVE_REJECTED", operation.kind) end
+        last.native_ack = true
+        tx.previous_applied = copy(tx.applied)
+        tx.applied = operation_result(tx, operation)
+        tx.index = tx.index + 1
     end
     local bound = pcall(function()
-        promise:next(function(result) settled(result ~= false) end, function() settled(false) end)
-        if type(promise.catch) == "function" then promise:catch(function() settled(false) end) end
+        promise:next(settled, ambiguous)
+        if type(promise.catch) == "function" then promise:catch(ambiguous) end
     end)
     if not bound then tx.unknown_ack = true; state("UNKNOWN", "native_promise_bind_failed") end
     return bound
 end
 function API.begin(profile, managed_id, preset, proposal, changes, version, completed)
     if transaction then return false, "transaction_pending" end
+    if type(profile) ~= "table" or type(profile.character_id) ~= "string" or profile.character_id == ""
+        or type(profile.archetype) ~= "table" or type(proposal) ~= "table"
+        or proposal.character_id ~= profile.character_id or tostring(proposal.managed_id) ~= tostring(managed_id) then
+        return false, "ownership_changed"
+    end
     if profile and detached[tostring(profile.character_id)] then return false, "previous_native_outcome_unknown" end
     local mode = API.mode()
-    if mode ~= "AUTO_SWITCH_MANAGED" and mode ~= "AUTO_ADAPT_ACTIVE" then return false, "auto_switch_not_enabled" end
+    if mode ~= "AUTO_SWITCH_MANAGED" and mode ~= "AUTO_ADAPT_ACTIVE" and mode~="AUTO_MAINTAIN" then return false, "auto_switch_not_enabled" end
     local legal, reason = window(); if not legal then state(reason, reason); return false, reason end
     if not owned(preset, profile.character_id, managed_id) then return false, "ownership_changed" end
     local ui = Managers and Managers.ui
@@ -463,39 +646,72 @@ function API.begin(profile, managed_id, preset, proposal, changes, version, comp
         if not read_ok or waiting then return false, "native_loadout_operation_pending" end
     end
     local active = ProfileUtils.get_active_profile_preset_id()
-    if active == managed_id and mode ~= "AUTO_ADAPT_ACTIVE" then return false, "active_adapt_not_enabled" end
-    local snapshot = native_snapshot(profile)
-    if not snapshot then return false, "native_profile_snapshot_unknown" end
+    if mode=="AUTO_MAINTAIN" and tostring(active)~=tostring(managed_id) then return false,"managed_activation_not_authorized" end
+    if tostring(active)==tostring(managed_id) and not API.active_edit_enabled() then return false,"active_adapt_not_enabled" end
+    local version_ok, current_version = pcall(TalentLayoutParser.talents_version, profile)
+    if not version_ok or current_version ~= version then return false, "native_talent_layout_version_changed" end
+    local blocked=API.layout_blocker66(profile)
+    if blocked then return false,blocked end
+    local old_saved,saved_reason=saved_witness66(profile,preset,version)
+    if not old_saved then return false,saved_reason end
+    local snapshot, snapshot_reason = native_snapshot(profile)
+    if not snapshot then return false, snapshot_reason or "native_profile_snapshot_unknown" end
     local live = context.profile()
     if not live or tostring(live.character_id) ~= tostring(profile.character_id)
         or not live.archetype or live.archetype.name ~= profile.archetype.name
         or not matches(live, snapshot) then return false, "native_profile_changed_before_dispatch" end
-    local desired = {nodes = copy(proposal.selected), gear = {}}
+    local selected, selected_reason = validated_nodes(live, proposal.selected)
+    if not selected then return false, selected_reason end
+    local desired = {nodes = selected, gear = {}}
     for _, slot in ipairs(SLOTS) do desired.gear[slot] = id((preset.loadout or {})[slot]) end
     for _, change in ipairs(changes) do desired.gear[change.slot] = id(change.gear_id) end
     local operations, native_reason = native_operations(profile, desired, snapshot)
     if not operations then state("BUILD_REJECTED", native_reason); return false, native_reason end
+    local saved_copy = copy(preset)
+    local proposal_copy = {selected = copy(desired.nodes)}
+    local started = context.now()
+    local bi=type(get_mod)=="function" and get_mod("BetterInventory") or nil
+    if not bi or type(bi.penance_acquire67)~="function" then return false,"account_operation_port_unknown67" end
+    local acquired,lease=pcall(bi.penance_acquire67)
+    if not acquired or not lease then return false,"other_loadout_operation" end
     serial = serial + 1
     transaction = {id = serial, character_id = tostring(profile.character_id), archetype = profile.archetype.name,
-        managed_id = managed_id, initial_active = active, initial_saved = copy(preset),
-        initial_profile = snapshot, desired = desired, applied = copy(snapshot), proposal = proposal,
+        managed_id = managed_id, initial_active = active, initial_saved = saved_copy,
+        level66=profile.current_level,main_budget66=profile.talent_points,spec_budget66=profile.expertise_points,
+        initial_profile = copy(snapshot), desired = desired, applied = copy(snapshot), proposal = proposal_copy,
         changes = copy(changes), version = version, completed = completed, operations = operations, index = 1,
-        sent = 0, started = context.now(), last_t = context.now(), next_read = 0, mode = mode}
+        sent = 0, started = started, last_t = started, next_read = 0, mode = mode,lease67=lease}
     local gear = {}
     include_gear(gear, snapshot.gear); include_gear(gear, desired.gear); include_gear(gear, preset.loadout)
     transaction.protected_gear = gear
     detached[transaction.character_id] = {gear_ids = copy(gear), desired = copy(desired),
-        reason = "NATIVE_TRANSACTION_PENDING", transaction_id = serial}
+        reason = "NATIVE_TRANSACTION_PENDING", transaction_id = serial,lease67=lease}
     last.native_verified, last.saved_verified, last.native_ack, last.readback_source = false, false, false, nil
     last.missing_ack_observed = false
     if context.set_busy then context.set_busy(true) end
     state("APPLY_MANAGED_CHANGES", "validated_native_window")
-    dispatch()
+    local dispatched, dispatch_reason = dispatch()
+    if not dispatched and not transaction then return false, dispatch_reason end
+    -- A possibly dispatched operation stays under this transaction's owner.
+    return true
+end
+-- Only called by the existing application boundary, not the global update.
+-- An exception with no send is retired; after a possible send keep protection
+-- and require exact readback rather than re-running the proposal.
+function API.application_error45()
+    local tx = transaction
+    if not tx then return false end
+    if tx.sent == 0 then finish("application_exception_before_dispatch", false); return false end
+    tx.unknown_ack = true
+    if not tx.waiting and not tx.awaiting_readback then tx.manual_override = true end
+    state("RECOVERY_REQUIRED", "application_exception_after_possible_dispatch")
     return true
 end
 local function recover(tx, profile)
     if tx.restoring then state("RECOVERY_REQUIRED", "recovery_native_rejected"); return end
-    if matches(profile, tx.initial_profile) then finish("original_native_build_retained", false); return end
+    if same(tx.applied, tx.initial_profile) and matches(profile, tx.initial_profile) then
+        finish("original_native_build_retained", false); return
+    end
     if not matches(profile, tx.applied) then state("RECOVERY_WAIT_READBACK", "known_ack_not_yet_synchronized"); return end
     local operations, reason = native_operations(profile, tx.initial_profile, tx.applied)
     if not operations then state("RECOVERY_REQUIRED", reason); return end
@@ -521,6 +737,7 @@ function API.update()
         -- A timeout never expires protection. Only exact native readback can
         -- reconcile an abandoned context, with no retry or backend write.
         if pending and pending.desired and matches(profile, pending.desired) then
+            release_lease67(pending)
             detached[key] = nil
             state("DETACHED_NATIVE_READBACK_VERIFIED", "reservation_reconciled_without_write")
         end
@@ -537,13 +754,21 @@ function API.update()
         last.transaction_id, last.native_verified = tx.id, false
         -- The detached ledger already holds the original protected IDs.
         -- A zero-dispatch plan has no uncertain native mutation to recover.
-        if tx.sent==0 then detached[tx.character_id]=nil end
+        if tx.sent==0 then detached[tx.character_id]=nil;release_lease67(tx)
+        elseif not tx.waiting or tx.observed_write67 then
+            -- The original promise remains under the persistent account
+            -- fence after context loss; detached gear references stay reserved.
+            release_lease67(tx)
+            if detached[tx.character_id] then detached[tx.character_id].lease67=nil end
+        end
         transaction = nil
         context.set_busy(false)
         state("UNKNOWN", "character_context_changed_no_further_writes")
         return
     end
     if tx.manual_override then state("RECOVERY_REQUIRED", "manual_override_retained"); return end
+    local blocked=API.layout_blocker66(profile)
+    if blocked then state("RECOVERY_REQUIRED",blocked);return end
     local version_ok, version = pcall(TalentLayoutParser.talents_version, profile)
     if not version_ok or version ~= tx.version then
         tx.manual_override = true
@@ -559,11 +784,11 @@ function API.update()
         not same(preset.loadout or {}, tx.initial_saved.loadout or {}) then
         tx.manual_override = true; state("RECOVERY_REQUIRED", "managed_preset_changed_externally"); return
     end
-    local legal, reason = window()
-    if not legal or API.mode() ~= tx.mode or tx.clock_reset then
-        state("RECOVERY_REQUIRED", reason or "mode_or_clock_changed"); return
+    if API.mode()~=tx.mode or tx.clock_reset then state("RECOVERY_REQUIRED","mode_or_clock_changed");return end
+    if tx.rejected then
+        local legal,reason=window();if not legal then state("RECOVERY_REQUIRED",reason);return end
+        recover(tx,profile);return
     end
-    if tx.rejected then recover(tx, profile); return end
     if tx.waiting then
         if t - tx.sent_at >= ACK_TIMEOUT then
             tx.unknown_ack, last.missing_ack_observed = true, true
@@ -580,6 +805,8 @@ function API.update()
             state("NATIVE_STAGE_READBACK_CONFIRMED", "ACK_UNKNOWN_NO_RESEND")
         else return end
     end
+    local legal,reason=window()
+    if not legal then state("WAIT_NATIVE_READBACK",reason);return end
     if not tx.awaiting_readback then
         if matches(profile, tx.applied) then dispatch()
         elseif matches(profile, tx.initial_profile)
@@ -603,7 +830,7 @@ function API.update()
     if tx.initial_active ~= tx.managed_id then
         local selected = pcall(ProfileUtils.save_active_profile_preset_id, tx.managed_id)
         if not selected or ProfileUtils.get_active_profile_preset_id() ~= tx.managed_id then
-            saved_restore(tx.managed_id, tx.initial_saved)
+            saved_restore(profile, tx.managed_id, tx.initial_saved)
             tx.rejected = true; state("NATIVE_REJECTED", "selection_readback_failed"); recover(tx, profile); return
         end
     end

@@ -1,0 +1,271 @@
+{
+  "schema": "B18_OFFLINE_INCIDENT_V1",
+  "incident_id": "P0-B18-STAFF-RELEASE-REGRESSION-03",
+  "parent_batch": "DEV_17",
+  "parent_unit": "R01-NATIVE-RECEIPT",
+  "related_units": [
+    "C02-CONTEXT",
+    "R01-NATIVE-RECEIPT",
+    "R02-STAFF"
+  ],
+  "related_requirement_groups": [
+    3,
+    4,
+    7,
+    8,
+    14,
+    20,
+    23,
+    24,
+    26,
+    27,
+    29,
+    31,
+    44,
+    45,
+    46,
+    47,
+    50
+  ],
+  "status": "SOURCE_CORRECTED_AWAITING_EXTERNAL_RUNTIME_CONFIRMATION",
+  "affected_checkpoint": "OFFLINE-05-HOTFIX2",
+  "affected_archive_sha256": "67648e2a1c552018e9b0a2e611723b108a38490b507f0d12463a40dce727e639",
+  "affected_source_sha256": "4ae98cd2aa012d44e23eb132654425e7669767f96f5593ffdd136b0d1f21049e",
+  "corrected_checkpoint": "OFFLINE-06-HOTFIX3",
+  "original_offline_base": "SmartTide-smartfamily-143-b18-0512-2.zip",
+  "original_offline_base_archive_sha256": "dbacf5b19fa8e696b6fc30d5c6f6277ec198dcc8b345c59162ea689a12f6460d",
+  "original_offline_base_commit": "d3735ed6e2f81ebae0a294d9c8e1455c772a3431",
+  "runtime_evidence": {
+    "filename": "console-2026-12-05-13.24.35-4421e7fe-dac5-4493-9658-54f4a351cfad.log",
+    "sha256": "9ffd2cb4d54049ec81db16eb1c14a2eda9e4cba39d0e49e2edd2a7cf33b0d802",
+    "source_marker_matches": true,
+    "line_refs": {
+      "source_marker": [
+        1012
+      ],
+      "ordinary": [
+        3535
+      ],
+      "receipt_owner": [
+        3555
+      ],
+      "staff": [
+        3541
+      ],
+      "voidblast": [
+        3367,
+        3373,
+        3378
+      ],
+      "electrokinetic": [
+        3444
+      ]
+    },
+    "ordinary_firing_user_confirmed": true,
+    "ordinary_starts": 70,
+    "native_action_acknowledgements": 64,
+    "terminal_observations": 64,
+    "observed_shots": 0,
+    "staff_charge_starts": 6,
+    "staff_secondary_input": 0,
+    "staff_secondary_ack": 0,
+    "voidblast_full_charge_marker_gap_m": [
+      0.482503741979599,
+      1.1538445949554443,
+      0.8702325820922852
+    ],
+    "voidblast_marker_allowance_m": 3.15,
+    "user_report": [
+      "All four Staff variants charge but do not release",
+      "Voidblast cancels/restarts when walking or moving mouse; keep the same charge and reacquire."
+    ]
+  },
+  "confirmed_source_defects": [
+    "Staff release profile lacked owner_epoch18, so the projectile intercept generation guard rejected the release even for nonprojectile Staff actions.",
+    "Voidblast prematurely cancelled for marker geometry and a charge deadline even when native charge fraction met the goal; transient target loss had a short cancellation grace.",
+    "Native class construction copies inherited methods; DMF base-only ActionShoot fixed_update, start, finish, resource and conclusion hooks missed concrete copied call paths."
+  ],
+  "correction": [
+    "Rebuild release profile from current registered native owner, equipment, selected native action and live action generation, without stamping stale snapshots.",
+    "Keep admitted valid charge on target/marker/camera reacquisition; use existing progress deadline for incomplete charge, retain resource and manual/defense/native input checks.",
+    "Route concrete ActionShoot and specialized native payment callbacks into existing receipt frame and owner; deduplicate same frame and terminal."
+  ],
+  "production_changes": [
+    {
+      "path": "install/mods/SmartAiming/scripts/mods/SmartAiming/SmartAimingRuntimeAndLifecycle.lua",
+      "change": "modified",
+      "category": "production",
+      "before_sha256": "8efe4014ec112fe18d86c7a61694b45b9c876c8d6409f327b14f30e39f799b51",
+      "after_sha256": "2658af01e85084d44e904ef141de71b5cdb52848fecd21af254f67f2ca6dfd29",
+      "before_bytes": 89602,
+      "after_bytes": 89772,
+      "functions": [
+        "SMARTFIRE_RECEIPT_OWNER bounded summary"
+      ]
+    },
+    {
+      "path": "install/mods/SmartAiming/scripts/mods/SmartAiming/SmartFireCycle.lua",
+      "change": "modified",
+      "category": "production",
+      "before_sha256": "69da2485bb313f73e098816e27a52eaa408c2e4bd1dcf5283c6f47e7b17e0dd9",
+      "after_sha256": "b9abe0194930ae1f3ce5742b321842f4b2e72322b071e108c7fc6b430c3e4c32",
+      "before_bytes": 95470,
+      "after_bytes": 97979,
+      "functions": [
+        "install_action_shoot_receipts: before_fixed, finish_fixed, observe_fixed, observe_spend, observe_conclusion, record_finish, observe_correction, observe_warp_payment",
+        "M.install: observe_preparation"
+      ]
+    },
+    {
+      "path": "install/mods/SmartAiming/scripts/mods/SmartAiming/SmartProjectileIntercept.lua",
+      "change": "modified",
+      "category": "production",
+      "before_sha256": "12f7d52ae3a7745f5de0513adeccdebcf8a75745c82c4621ea5ada984c3dd921",
+      "after_sha256": "9966cfc3d5902262c06d8465176e240150e280fe12b166f67899f672fecd6051",
+      "before_bytes": 38600,
+      "after_bytes": 39335,
+      "functions": [
+        "shared._projectile_aim_point: release-profile generation guard"
+      ]
+    },
+    {
+      "path": "install/mods/SmartAiming/scripts/mods/SmartAiming/SmartStaffController.lua",
+      "change": "modified",
+      "category": "production",
+      "before_sha256": "82302de94e65621fa30db2675fdf9606b0fb81174ff05a43689ad8b4b347a0b4",
+      "after_sha256": "f676b55e763f33d927fea74a59fa64165edd3eaa78acb88b6335642de7b97da0",
+      "before_bytes": 153029,
+      "after_bytes": 157648,
+      "functions": [
+        "projectile_release_ready",
+        "secondary_request15",
+        "secondary_observe15",
+        "staff controller tick: camera/target/marker reacquire, native progress watchdog, recovery request admission"
+      ]
+    }
+  ],
+  "source_patch_sha256": "c8be55c09ab2e2d06b8c54441f2731861d587252b3dec06758dd3f1ca6d255a7",
+  "native_source_refs": [
+    "scripts/foundation/utilities/class.lua (copy loop; locate class.lua in pinned tree)",
+    "scripts/settings/equipment/weapon_templates/force_staffs/forcestaff_p1_m1.lua: action_charge, action_trigger_explosion, action_movement_curve",
+    "forcestaff_p2_m1.lua: action_charge_flame, action_shoot_charged_flame",
+    "forcestaff_p3_m1.lua: action_charge, action_shoot_charged",
+    "forcestaff_p4_m1.lua: action_charge, action_shoot_charged",
+    "scripts/extension_systems/weapon/actions/action_shoot.lua: start, fixed_update, _spend_ammunition, _handle_shot_concluded_stats, finish",
+    "action_shoot_hit_scan.lua, action_shoot_pellets.lua, action_shoot_projectile.lua, action_flamer_gas.lua, action_flamer_gas_burst.lua",
+    "ActionOverloadChargePositionFinder native marker update, ActionSpawnProjectile, ActionExplosion, ActionChainLightning, ActionVentOverheat"
+  ],
+  "remaining_uncertainty": [
+    "Ordinary physical firing was confirmed after HOTFIX2, but OFFLINE-06 runtime is not yet observed.",
+    "Voidblast mouse/walking interruption was reported by the user; the log establishes full-charge deadline and alignment failures, not exact movement event attribution.",
+    "The corrected release profiles and concrete observer routes require game confirmation for all four Staff variants, ordinary emission receipts, and Plasma; no performance measurement or server effect is inferred.",
+    "R02-STAFF remains pending; this is a focused incident correction, not adaptive Staff acceptance."
+  ],
+  "formal_executable_acceptance": "NOT_ATTEMPTED",
+  "runtime_confirmation": "USER_REPORTED_PARTIAL_RECOVERY_FULL_ACCEPTANCE_PENDING",
+  "synchronization": "OFFLINE_PENDING_CODEX_MERGE",
+  "next_work": {
+    "batch": "DEV_19",
+    "unit": "F03-SETTLE + N01-PENANCE",
+    "next_step": "Resume the coupled native F/G settlement and PenanceAdvisor consumer. Preserve existing dedicated stronger routes. Begin with the shared coordinator and policy terminal/payment witnesses for currently generic channel and missile settlement, and connect only the authorized native objective predicates and readback in the same batch. Read both canonical contracts and linked REV2 items before editing and keep the deferred objectives."
+  },
+  "release_approved": false,
+  "corrected_source_sha256": "ed7d48b37791b5dd633db0aa36e6463c81c464754d3e5e27a072f7ca9c21f569",
+  "runtime_followup_offline07": {
+    "log": {
+      "filename": "console-2026-12-05-17.15.00-06f00790-e7a7-4a6b-bf34-52f84a00cf7f.log",
+      "sha256_reported": "6956b5c2116ad42f5f5512778425b5dcefaf9bf9070c47ff8bdc7249a006aafb",
+      "lines_reported": 5046,
+      "log_end_reported": true,
+      "provenance": "USER_REPORTED_RAW_LOG_UNAVAILABLE",
+      "source_marker_line": 1043,
+      "source_sha256_reported": "ed7d48b37791b5dd633db0aa36e6463c81c464754d3e5e27a072f7ca9c21f569",
+      "raw_file_independently_verified": false
+    },
+    "staff": {
+      "feedback": "SUBSTANTIALLY_IMPROVED",
+      "line": 4942,
+      "LMB_input": 65,
+      "LMB_ack": 65,
+      "LMB_noack": 0,
+      "RMB_starts": 48,
+      "RMB_input": 44,
+      "RMB_ack": 44,
+      "RMB_noack": 0,
+      "RMB_native_veto": 23,
+      "interrupts": 3,
+      "releases": 35,
+      "quell_requests": 28,
+      "quell_done": 28,
+      "lost_charge_cancels": 1,
+      "native_secondary_admitted": {
+        "Electrokinetic": 33,
+        "Voidstrike": 5,
+        "Inferno": 4,
+        "Voidblast": 2
+      },
+      "limits": "Reported native admission recovery; not comprehensive movement, native payment, server damage or terminal acceptance."
+    },
+    "native_receipts": {
+      "line": 4956,
+      "owner_preflight": 167,
+      "acknowledged": 127,
+      "terminal": 105,
+      "missing": 0,
+      "registration": 0,
+      "equipment": 0,
+      "generation": 0,
+      "action": 0,
+      "context": 0,
+      "observer_frames": 44,
+      "emissions": 44,
+      "duplicate_frames": 0,
+      "responsive": {
+        "line": 4936,
+        "starts": 58,
+        "shot_observed": 0
+      },
+      "legacy": {
+        "line": 4955,
+        "shot_observed": 17
+      },
+      "disposition": "Reported emission recovery. Distinct owners and counters; no identity-supported reconciliation or local proven residual source defect. Preserve for R01-NATIVE-RECEIPT external acceptance. No SmartAiming edits."
+    },
+    "formal_acceptance": "NOT_ATTEMPTED",
+    "continuation_authorized": true
+  },
+  "verified_runtime_followup_offline09": {
+    "log": {
+      "filename": "console-2026-12-05-18.23.43-06f77a8d-57f9-421c-9c04-42e38cc1e5d5.log",
+      "sha256": "eb3ea8e03f1ed47e2a6db09e59aa825236f47aba412e6f28c6368fad837c586a",
+      "bytes": 4165545,
+      "lines": 25348,
+      "source_marker_line": 943,
+      "installed_checkpoint": "OFFLINE-07",
+      "installed_source_sha256": "d88770b56aa6d69997b193475967ce6b830810d90571e2c00ee25fe461f70d91",
+      "formal_executable_acceptance": "NOT_ATTEMPTED",
+      "boundary": "Historical verified log; not evidence of executing OFFLINE-08 or OFFLINE-09 code."
+    },
+    "summary_lines": [
+      22002,
+      25233
+    ],
+    "cumulative_not_additive": {
+      "LMB_input": 489,
+      "LMB_ack": 489,
+      "LMB_noack": 0,
+      "RMB_starts": 386,
+      "RMB_input": 283,
+      "RMB_ack": 283,
+      "RMB_noack": 0,
+      "RMB_native_veto": 178,
+      "interrupts": 130,
+      "releases": 255,
+      "quell_requests": 117,
+      "quell_done": 96,
+      "lost_charge_cancels": 27
+    },
+    "native_secondary_admitted": 283,
+    "boundary": "Native admission only. Does not establish every movement/cancellation, damage, resource payment or server effect. Preserve HOTFIX3 and pending R02-STAFF."
+  }
+}

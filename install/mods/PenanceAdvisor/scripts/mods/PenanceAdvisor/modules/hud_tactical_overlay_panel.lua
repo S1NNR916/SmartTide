@@ -192,7 +192,7 @@ local function compute_candidate_ids(state)
 		return nil
 	end
 
-	state.runtime = mod.cache_builder.rebuild(player)
+	mod.cache_builder.refresh_state66(player,state)
 
 	resolve_player_context(state, player)
 	compute_applicability(state, player)
@@ -211,7 +211,7 @@ local function try_lock_in(state)
 	if not state.locked_ordered_ids then
 		local ordered_ids = compute_candidate_ids(state)
 
-		if ordered_ids and state.applicability_context_resolved then
+		if ordered_ids and state.applicability_context_resolved and state.runtime.live_ready66 then
 			state.locked_ordered_ids = ordered_ids
 		end
 	end
@@ -308,7 +308,7 @@ mod:hook_safe(CLASS.HudElementTacticalOverlay, "_update_achievements", function 
 
 	local state = self._penance_helper
 
-	if not state or not self._context.show_right_side or state.locked_ordered_ids then
+	if not state or not self._context.show_right_side then
 		return
 	end
 
@@ -323,7 +323,12 @@ mod:hook_safe(CLASS.HudElementTacticalOverlay, "_update_achievements", function 
 	end
 
 	state.poll_timer = 0
-
+    if mod.cache_builder.refresh_state66(safe_local_player(),state) then
+        state.locked_ordered_ids=nil
+        state.applicability=nil
+        state.applicability_context_resolved=false
+    end
+    if state.locked_ordered_ids then return end
 	local ordered_ids = try_lock_in(state)
 
 	if ordered_ids then

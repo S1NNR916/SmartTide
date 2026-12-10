@@ -13,7 +13,7 @@ local Solo=mod:io_dofile(base.."soloplay_matches")
 local O={}
 local DASH="-"
 O.dash=DASH
-O.class_names={veteran=PL["Veteran"],zealot=PL["Zealot"],psyker=PL["Psyker"],ogryn=PL["Ogryn"],adamant=PL["Arbitrator"],broker=PL["Hive Scum"],cryptic=PL["Skitarius"]}
+O.class_names={veteran=PL["Veteran"],zealot=PL["Zealot"],psyker=PL["Psyker"],ogryn=PL["Ogryn"],adamant=PL["Arbitrator"],broker=PL["Hive Scum"],cryptic=PL["Skitarius"],dauntless=PL.novitiate_name()}
 O.mode_names={havoc="Havoc",["non-havoc"]=PL["Non-Havoc"]}
 local function commas(n)local s=string.format("%.0f",n);local r=s:reverse():gsub("(%d%d%d)","%1,"):reverse();return (r:gsub("^,",""))end
 O.commas=commas

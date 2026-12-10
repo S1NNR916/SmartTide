@@ -1,0 +1,437 @@
+{
+  "id": "B18-OFFLINE22-LOCAL-THREATS-ALLY-PROTECTION-TRUSTED-RESCUE-20261207",
+  "checkpoint": "OFFLINE-22",
+  "mode": "DEVELOPMENT_OFFLINE",
+  "evidence": {
+    "user_feedback": "K: prioritize valid close local rear/flank threats during ordinary distant-target firing. L: protect visible downed/netted teammates by targeting actual threats. M: prevent imminent damage to standing teammates in current permitted FOV. K-M apply to all valid teammates, not whitelist only. N: trusted rescue destination 63, path dots 42, trusted world URATUJ label/shadow 26; green screen URATUJ in Prophet-compatible position/style, adjacent if actual warning active, verified whitelist only.",
+    "new_raw_runtime_log": false,
+    "historical_cause_confirmed": false,
+    "measured_improvement": null
+  },
+  "requirements": {
+    "K": {
+      "name": "CLOSE_RANGE_360_THREAT_PRIORITY",
+      "units": [
+        "C02-CONTEXT",
+        "R01-HITSCAN-GEOMETRY",
+        "A02-FIRE",
+        "A08-PERF"
+      ],
+      "disposition": "PARTIAL_SOURCE",
+      "authorized_contract": "Prefer valid close local rear/flank committed or approaching threats over distant ordinary and nonmandatory distant protective candidates within existing permitted 5m maximum and authorized targeting mode, including ordinary primary fire hold. Preserve manual camera takeover, release, trust/profile eligibility, native geometry and fresh firing admission, committed charge, reload and necessary defense. No new scanner, camera, firing writer or deadline. Tracking-only is not fire authorization.",
+      "implemented_offline22": [
+        "SmartAimingTargetSelection.rear360_permission allows ordinary primary fire hold only in the existing authorized, known noncharged ranged route; secondary native input remains conservatively fenced. _rear360_prefer146 checks fresh local rank before old distant rescue, daemon, objective and boss exclusions, with existing actual survival exceptions intact. _rear_threat146/rear360_candidate carry approach/commitment, local distance and rank; passive nearby candidate does not become an imminent attack.",
+        "SmartAimPriority protection_order22/protection_compare22/evaluate/compare_threat, SmartAimingTargetEvaluation offensive_better/root rank, SmartAimingTargetUtility.same_tier, SmartAimingTrackingAndFire._apply_aim and _choose_candidate/_refresh_locked_candidate retain the elevated classification through incumbent and utility selection. Current Staff/Plasma owned charge is preserved rather than force-released on a higher-priority target. Existing fresh rear geometry and first-hit/fire gate unchanged."
+      ],
+      "remaining_source": [
+        "SmartAimingTargetSelection.rear360_permission: combined physical primary/secondary input with ordinary native ADS versus committed secondary and exact deliberate camera takeover needs selected-action provenance reconciliation; current secondary hold remains a conservative veto. Active charge target/context switch beyond existing Staff/Plasma owner branch not claimed complete.",
+        "SmartAimingTargetSelection._choose_candidate and current tracking: confirm exact ordinary/rear lock retirement and all current source-qualified flank approach versus passive actor cases; preserve native admission and J. No measured turn time or observed runtime input ordering."
+      ],
+      "production_changes_offline22": [
+        {
+          "path": "install/mods/SmartAiming/scripts/mods/SmartAiming/SmartAimPriority.lua",
+          "before_sha256": "c1c18b69c9452b4bb2cb15720d40441f9a4143baef635d167dfc7d2369d5b86a",
+          "after_sha256": "e341631b9243cff98dc516b41a1fca56435008b0de006e25f0acd0419e680809",
+          "before_bytes": 13296,
+          "after_bytes": 15011,
+          "change": "modified",
+          "category": "production",
+          "functions": [
+            "M.evaluate",
+            "M.protection_order22",
+            "M.protection_compare22",
+            "M.compare_threat"
+          ]
+        },
+        {
+          "path": "install/mods/SmartAiming/scripts/mods/SmartAiming/SmartAimingTargetEvaluation.lua",
+          "before_sha256": "5e7120dd28e41dae1555871617bc711c7b530faddb260a07b3efb4f626032011",
+          "after_sha256": "1ecc391a7a724849c436ea157ace097f7445268da70e3709001c12270f5dd6be",
+          "before_bytes": 107443,
+          "after_bytes": 112099,
+          "change": "modified",
+          "category": "production",
+          "functions": [
+            "ally_protection22",
+            "mod._aim_priority_for_unit102",
+            "offensive_better",
+            "_collect_root_candidates",
+            "rank21",
+            "_evaluate_enemy"
+          ]
+        },
+        {
+          "path": "install/mods/SmartAiming/scripts/mods/SmartAiming/SmartAimingTargetSelection.lua",
+          "before_sha256": "593724d7d54af74798f3e9674b5830562fccb75a803d730ccae6a7045ef87f1d",
+          "after_sha256": "2288d749c346a5871082fb53c3b713ae1c4b49dec889bc03a0b4ad3d9f668877",
+          "before_bytes": 90268,
+          "after_bytes": 93510,
+          "change": "modified",
+          "category": "production",
+          "functions": [
+            "rear360_permission",
+            "rear360_candidate",
+            "mod._rear360_prefer146",
+            "_choose_candidate",
+            "_refresh_locked_candidate",
+            "_rear_threat146"
+          ]
+        },
+        {
+          "path": "install/mods/SmartAiming/scripts/mods/SmartAiming/SmartAimingTargetUtility.lua",
+          "before_sha256": "d770f5fdef48a7a841583a16741f780b200397dd89153fa28185ad8221c11ae7",
+          "after_sha256": "aa0bf2e50ce9a545e7ffdb0364f38983c25773e2e5ac41b0e303e3e0b8c8ec2b",
+          "before_bytes": 16930,
+          "after_bytes": 16987,
+          "change": "modified",
+          "category": "production",
+          "functions": [
+            "same_tier"
+          ]
+        },
+        {
+          "path": "install/mods/SmartAiming/scripts/mods/SmartAiming/SmartAimingTrackingAndFire.lua",
+          "before_sha256": "4a8596ced966769813cb2e816d20388d688d7a4c01f37a9bf712ff7486b2ab0e",
+          "after_sha256": "e51a30afd6530330218e6d99162849243c2a1b5a454835694d7f555b357d17f8",
+          "before_bytes": 42468,
+          "after_bytes": 42704,
+          "change": "modified",
+          "category": "production",
+          "functions": [
+            "_apply_aim"
+          ]
+        }
+      ]
+    },
+    "L": {
+      "name": "INCAPACITATED_ALLY_PROTECTION",
+      "units": [
+        "C02-CONTEXT",
+        "R01-HITSCAN-GEOMETRY",
+        "A02-FIRE",
+        "A08-PERF"
+      ],
+      "disposition": "PARTIAL_SOURCE",
+      "authorized_contract": "Give actual visible downed/netted teammate threat priority below immediate local danger, independent of whitelist. Exact current victim identity and current relevant native threat/action, FOV/visibility, hostile identity and final native fire safety required. No proximity-only attribution, automatic movement or equipment override. Preserve Beast consumed-victim rescue.",
+      "implemented_offline22": [
+        "SmartCombatTeamAwareness.roster14613 retains exact native roster id-to-unit and current status; target14613 preserves original role and also returns exact victim/id; ally_status22 uses actual native knocked_down/netted and disabling status, excludes dead/end-zone and other disabled/unknown. _scan uses its existing roster and bounded 12-row candidate set, optional shared Core token; no independent scan. ally_attack22/live_ally_attack22 require actual current native perception target and supported committed phase; Aiming ally_protection22 revalidates exact victim, current leaf, FOV and native solid-wall visibility using per-call scratch. No whitelist check for combat.",
+        "Candidate rank, incumbent/sticky and utility integration retains downed/netted tier below current close local danger. Existing Beast rescue_focus preserved; no friendly target or change to final native fire admission."
+      ],
+      "remaining_source": [
+        "SmartCombatTeamAwareness.ally_attack22 / SmartCombatThreatEvidence_02._scan: current directly targeted known phase is implemented; exact active disabling-unit relationship for a netted teammate when disabler has retargeted, and source-qualified approaching/standing-over cases without current committed phase remain missing. Do not equate proximity with a confirmed attacker.",
+        "Native FOV and exact victim/phase revalidation still have UNKNOWN where client does not replicate native action scratchpad. No invented attribution."
+      ],
+      "production_changes_offline22": [
+        {
+          "path": "install/mods/SmartCombatCore/scripts/mods/SmartCombatCore/SmartCombatTeamAwareness.lua",
+          "before_sha256": "6b32e70c75d05dd214bd9e2173c7aaa074e24496134686f2fe2f125e85f116d7",
+          "after_sha256": "bd72d92614e1203a315f2dfbfb85ee199b63049f59ec3fb419ecaf587d8c430f",
+          "before_bytes": 10195,
+          "after_bytes": 15191,
+          "change": "modified",
+          "category": "production",
+          "functions": [
+            "api:roster14613",
+            "api:target14613",
+            "api:target_matches22",
+            "api:ally_status22",
+            "api:ally_attack22",
+            "api:live_ally_attack22"
+          ]
+        },
+        {
+          "path": "install/mods/SmartCombatCore/scripts/mods/SmartCombatCore/SmartCombatThreatEvidence_02.lua",
+          "before_sha256": "c9e77f9815e7afdb5758f09c0d41e7599d4c45d86c841ddcebfc026784cacf68",
+          "after_sha256": "b05e4be52026072a09ed3d1b89bab4d555d0b225c2212cc7800e61084a5ac551",
+          "before_bytes": 56713,
+          "after_bytes": 59973,
+          "change": "modified",
+          "category": "production",
+          "functions": [
+            "_scan"
+          ]
+        },
+        {
+          "path": "install/mods/SmartAiming/scripts/mods/SmartAiming/SmartAimPriority.lua",
+          "before_sha256": "c1c18b69c9452b4bb2cb15720d40441f9a4143baef635d167dfc7d2369d5b86a",
+          "after_sha256": "e341631b9243cff98dc516b41a1fca56435008b0de006e25f0acd0419e680809",
+          "before_bytes": 13296,
+          "after_bytes": 15011,
+          "change": "modified",
+          "category": "production",
+          "functions": [
+            "M.evaluate",
+            "M.protection_order22",
+            "M.protection_compare22",
+            "M.compare_threat"
+          ]
+        },
+        {
+          "path": "install/mods/SmartAiming/scripts/mods/SmartAiming/SmartAimingTargetEvaluation.lua",
+          "before_sha256": "5e7120dd28e41dae1555871617bc711c7b530faddb260a07b3efb4f626032011",
+          "after_sha256": "1ecc391a7a724849c436ea157ace097f7445268da70e3709001c12270f5dd6be",
+          "before_bytes": 107443,
+          "after_bytes": 112099,
+          "change": "modified",
+          "category": "production",
+          "functions": [
+            "ally_protection22",
+            "mod._aim_priority_for_unit102",
+            "offensive_better",
+            "_collect_root_candidates",
+            "rank21",
+            "_evaluate_enemy"
+          ]
+        },
+        {
+          "path": "install/mods/SmartAiming/scripts/mods/SmartAiming/SmartAimingTargetSelection.lua",
+          "before_sha256": "593724d7d54af74798f3e9674b5830562fccb75a803d730ccae6a7045ef87f1d",
+          "after_sha256": "2288d749c346a5871082fb53c3b713ae1c4b49dec889bc03a0b4ad3d9f668877",
+          "before_bytes": 90268,
+          "after_bytes": 93510,
+          "change": "modified",
+          "category": "production",
+          "functions": [
+            "rear360_permission",
+            "rear360_candidate",
+            "mod._rear360_prefer146",
+            "_choose_candidate",
+            "_refresh_locked_candidate",
+            "_rear_threat146"
+          ]
+        },
+        {
+          "path": "install/mods/SmartAiming/scripts/mods/SmartAiming/SmartAimingTargetUtility.lua",
+          "before_sha256": "d770f5fdef48a7a841583a16741f780b200397dd89153fa28185ad8221c11ae7",
+          "after_sha256": "aa0bf2e50ce9a545e7ffdb0364f38983c25773e2e5ac41b0e303e3e0b8c8ec2b",
+          "before_bytes": 16930,
+          "after_bytes": 16987,
+          "change": "modified",
+          "category": "production",
+          "functions": [
+            "same_tier"
+          ]
+        },
+        {
+          "path": "install/mods/SmartAiming/scripts/mods/SmartAiming/SmartAimingTrackingAndFire.lua",
+          "before_sha256": "4a8596ced966769813cb2e816d20388d688d7a4c01f37a9bf712ff7486b2ab0e",
+          "after_sha256": "e51a30afd6530330218e6d99162849243c2a1b5a454835694d7f555b357d17f8",
+          "before_bytes": 42468,
+          "after_bytes": 42704,
+          "change": "modified",
+          "category": "production",
+          "functions": [
+            "_apply_aim"
+          ]
+        }
+      ]
+    },
+    "M": {
+      "name": "PREEMPTIVE_STANDING_ALLY_PROTECTION",
+      "units": [
+        "C02-CONTEXT",
+        "R01-HITSCAN-GEOMETRY",
+        "R01-CONTACT",
+        "A02-FIRE",
+        "A08-PERF"
+      ],
+      "disposition": "PARTIAL_SOURCE",
+      "authorized_contract": "Prioritize useful prevention of actual current imminent damage to standing visible teammates below local and incapacitated ally danger. Exact victim and current native attack evidence; no prior damage requirement. Preserve selected legal weapon, FOV, geometry, manual/reload and native fire safety; no guaranteed stagger or prevention, no equipment or movement override.",
+      "implemented_offline22": [
+        "SmartCombatTeamAwareness.ally_attack22/live_ally_attack22 supports current source-qualified melee windup/sweep, sniper aim/fire, Trapper aiming, Hound leap, Mutant charge and ranged aiming/firing with actual perception target and applicable LOS. No prior damage receipt prerequisite. Recheck exact replicated victim and current native attack before ranking.",
+        "SmartAimingTargetEvaluation.ally_protection22 limits standing protective opportunity to known noncharged hitscan/pellet/single-shell mode and current resource/first-shot delay; known impact requires estimated angle/turn plus startup before impact. Unknown projectile travel or charged action not credited as timely prevention. Same ranking and incumbent owners as L."
+      ],
+      "remaining_source": [
+        "SmartAimingTargetEvaluation.ally_protection22: actual projectile travel/interrupt efficacy and selected legal non-hitscan response timing not yet integrated; source-qualified unknown-impact phases may establish a protective opportunity, not a confirmed prevention. Current startup/angle estimate is not a guaranteed stagger, actual intercept or kill.",
+        "SmartCombatTeamAwareness.ally_attack22 / live_ally_attack22: independent already-launched projectile-to-victim identity and remaining actual selected melee/ranged/disabler phase families require exact native evidence; inaccessible client phase remains UNKNOWN."
+      ],
+      "production_changes_offline22": [
+        {
+          "path": "install/mods/SmartCombatCore/scripts/mods/SmartCombatCore/SmartCombatTeamAwareness.lua",
+          "before_sha256": "6b32e70c75d05dd214bd9e2173c7aaa074e24496134686f2fe2f125e85f116d7",
+          "after_sha256": "bd72d92614e1203a315f2dfbfb85ee199b63049f59ec3fb419ecaf587d8c430f",
+          "before_bytes": 10195,
+          "after_bytes": 15191,
+          "change": "modified",
+          "category": "production",
+          "functions": [
+            "api:roster14613",
+            "api:target14613",
+            "api:target_matches22",
+            "api:ally_status22",
+            "api:ally_attack22",
+            "api:live_ally_attack22"
+          ]
+        },
+        {
+          "path": "install/mods/SmartCombatCore/scripts/mods/SmartCombatCore/SmartCombatThreatEvidence_02.lua",
+          "before_sha256": "c9e77f9815e7afdb5758f09c0d41e7599d4c45d86c841ddcebfc026784cacf68",
+          "after_sha256": "b05e4be52026072a09ed3d1b89bab4d555d0b225c2212cc7800e61084a5ac551",
+          "before_bytes": 56713,
+          "after_bytes": 59973,
+          "change": "modified",
+          "category": "production",
+          "functions": [
+            "_scan"
+          ]
+        },
+        {
+          "path": "install/mods/SmartAiming/scripts/mods/SmartAiming/SmartAimPriority.lua",
+          "before_sha256": "c1c18b69c9452b4bb2cb15720d40441f9a4143baef635d167dfc7d2369d5b86a",
+          "after_sha256": "e341631b9243cff98dc516b41a1fca56435008b0de006e25f0acd0419e680809",
+          "before_bytes": 13296,
+          "after_bytes": 15011,
+          "change": "modified",
+          "category": "production",
+          "functions": [
+            "M.evaluate",
+            "M.protection_order22",
+            "M.protection_compare22",
+            "M.compare_threat"
+          ]
+        },
+        {
+          "path": "install/mods/SmartAiming/scripts/mods/SmartAiming/SmartAimingTargetEvaluation.lua",
+          "before_sha256": "5e7120dd28e41dae1555871617bc711c7b530faddb260a07b3efb4f626032011",
+          "after_sha256": "1ecc391a7a724849c436ea157ace097f7445268da70e3709001c12270f5dd6be",
+          "before_bytes": 107443,
+          "after_bytes": 112099,
+          "change": "modified",
+          "category": "production",
+          "functions": [
+            "ally_protection22",
+            "mod._aim_priority_for_unit102",
+            "offensive_better",
+            "_collect_root_candidates",
+            "rank21",
+            "_evaluate_enemy"
+          ]
+        },
+        {
+          "path": "install/mods/SmartAiming/scripts/mods/SmartAiming/SmartAimingTargetSelection.lua",
+          "before_sha256": "593724d7d54af74798f3e9674b5830562fccb75a803d730ccae6a7045ef87f1d",
+          "after_sha256": "2288d749c346a5871082fb53c3b713ae1c4b49dec889bc03a0b4ad3d9f668877",
+          "before_bytes": 90268,
+          "after_bytes": 93510,
+          "change": "modified",
+          "category": "production",
+          "functions": [
+            "rear360_permission",
+            "rear360_candidate",
+            "mod._rear360_prefer146",
+            "_choose_candidate",
+            "_refresh_locked_candidate",
+            "_rear_threat146"
+          ]
+        },
+        {
+          "path": "install/mods/SmartAiming/scripts/mods/SmartAiming/SmartAimingTargetUtility.lua",
+          "before_sha256": "d770f5fdef48a7a841583a16741f780b200397dd89153fa28185ad8221c11ae7",
+          "after_sha256": "aa0bf2e50ce9a545e7ffdb0364f38983c25773e2e5ac41b0e303e3e0b8c8ec2b",
+          "before_bytes": 16930,
+          "after_bytes": 16987,
+          "change": "modified",
+          "category": "production",
+          "functions": [
+            "same_tier"
+          ]
+        },
+        {
+          "path": "install/mods/SmartAiming/scripts/mods/SmartAiming/SmartAimingTrackingAndFire.lua",
+          "before_sha256": "4a8596ced966769813cb2e816d20388d688d7a4c01f37a9bf712ff7486b2ab0e",
+          "after_sha256": "e51a30afd6530330218e6d99162849243c2a1b5a454835694d7f555b357d17f8",
+          "before_bytes": 42468,
+          "after_bytes": 42704,
+          "change": "modified",
+          "category": "production",
+          "functions": [
+            "_apply_aim"
+          ]
+        }
+      ]
+    },
+    "N": {
+      "name": "TRUSTED_RESCUE_VISUAL_ENHANCEMENT",
+      "units": [
+        "C02-CONTEXT",
+        "A01-IDENTITY"
+      ],
+      "disposition": "IMPLEMENTED_AWAITING_EXTERNAL_VALIDATION",
+      "authorized_contract": "Verified whitelisted human only: existing trusted rescue destination 42->63 including fallback, path dots 28->42, trusted world label/shadow 17->26; ordinary route visuals unchanged. Green centered URATUJ with Prophet font/position/scale/shadow, adjacent when actual warning active, no countdown bar; independent of successful A*. Same existing target and bounded route/trust lifecycle, no movement, whitelist mutation or second HUD manager.",
+      "implemented_offline22": [
+        "TrustedRescueRoute.show_markers sizes 63/42 and per-marker trusted_rescue22 flag; existing fallback retains blocked/no-route meaning. SafeRoute_marker.on_enter sets own label/shadow to 26, ordinary 17 and restores layout 286x44 for ordinary markers; enlarged trusted label area 429x66. Route constants and navigation safety unchanged.",
+        "TrustedRescueRoute.trusted_human22/get_target/update revalidate exact human and existing read-only registry trust, current help status/range and owner/world/HUD. s:draw_hud22 owns one immediate screen GUI, retires on relevant lifecycle; draws URATUJ Color(255,90,230,110) at Prophet-compatible normal center/vertical position, proxima_nova_bold, height/1080, exact size formula and dark shadow; defaults 30/30 if Prophet disabled/unavailable. Prophet _draw_countdown_text exposes actually drawn warning/bar per frame and calls the existing SafeRoute drawing owner after its update; rescue moves to adjacent line only when warning drawn. No per-render roster/path scan, no successful A* requirement."
+      ],
+      "remaining_source": [],
+      "external_evidence": "Visual clipping, actual screen position, simultaneous GUI draw ordering, whitelist lifecycle and path marker behavior require independent in-game acceptance. No observed visual result. N source closure does not complete an original scheduled batch.",
+      "production_changes_offline22": [
+        {
+          "path": "install/mods/SafeRoute/scripts/mods/SafeRoute/TrustedRescueRoute.lua",
+          "before_sha256": "90eed3de23f7f6415ee2b5ae71c36b63299454e6a9caf90a5f80091f142cbce7",
+          "after_sha256": "75caf4668af7eec5cc382e30fd2cbe75feff6c686f9fe738a1b0b4ccfcb07be8",
+          "before_bytes": 16473,
+          "after_bytes": 19353,
+          "change": "modified",
+          "category": "production",
+          "functions": [
+            "trusted_human22",
+            "get_target",
+            "M.new",
+            "s:update",
+            "s:reset",
+            "s:draw_hud22",
+            "show_markers"
+          ]
+        },
+        {
+          "path": "install/mods/SafeRoute/scripts/mods/SafeRoute/SafeRoute_marker.lua",
+          "before_sha256": "51c7ac82078ecef4c92df7283a889d023de55a771adceae2fbe3f5797497a9a7",
+          "after_sha256": "eb17313d5c968836dd1f183016b6562a9f7d1c1f83adfa55adb93fd41f3a799c",
+          "before_bytes": 5691,
+          "after_bytes": 6069,
+          "change": "modified",
+          "category": "production",
+          "functions": [
+            "template.on_enter"
+          ]
+        },
+        {
+          "path": "install/mods/SafeRoute/scripts/mods/SafeRoute/SafeRoute.lua",
+          "before_sha256": "cd255583e17dfd2ecfd5595c55ad40ab593ca6377ec91db01f4fc04ed6af587a",
+          "after_sha256": "168126204485e7bdcb857fd8c83865f9d9dfa73e9a2c719eeb4e5dedd193558b",
+          "before_bytes": 10305,
+          "after_bytes": 10967,
+          "change": "modified",
+          "category": "production",
+          "functions": [
+            "mod.update",
+            "mod.draw_trusted_rescue22",
+            "mod.on_game_state_changed"
+          ]
+        },
+        {
+          "path": "install/mods/prophet_safe_zone/scripts/mods/prophet_safe_zone/prophet_safe_zone.lua",
+          "before_sha256": "acaea0033901b93cfe0859280e891ca42a003c1c83003f18d32b760674f8e57f",
+          "after_sha256": "162899e3865f703424dba2578ba3a7990b0ecf72c47af7380c2f60ff084bb73c",
+          "before_bytes": 24733,
+          "after_bytes": 25033,
+          "change": "modified",
+          "category": "production",
+          "functions": [
+            "_draw_countdown_text",
+            "mod.update"
+          ]
+        }
+      ]
+    }
+  },
+  "source_findings": [
+    "OFFLINE-21 rear360 permission denied both primary/secondary physical attacks and _rear360_prefer146 had unconditional distant priority exceptions. Existing trust/profile/native geometry constraints remain.",
+    "Existing rescue_focus specialized Beast consumed relationship. Existing target14613 role alone lacked victim identity. New current native roster relationship preserves prior role API.",
+    "Trusted marker current 42/28 and shared label/shadow 17; Prophet actual countdown style is native screen GUI, center, height/1080, configurable position and size."
+  ],
+  "state": "PARTIAL_SOURCE",
+  "formal_acceptance": "NOT_ATTEMPTED",
+  "current_state_checkpoint": "OFFLINE-22",
+  "checkpoint_scope": "K/L/M partial actual source; N source-complete awaiting external validation. Shared S03 remains source-complete. No new canonical units or batches."
+}

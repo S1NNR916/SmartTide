@@ -1,0 +1,29 @@
+{
+  "checkpoint": "OFFLINE-62",
+  "status": "PARTIAL_SOURCE",
+  "native_version": "1.14.1",
+  "source_sha256": "324eb7ca46b3b797cc47d69fa5f2d9edf2e28cb33c4520c4cf9255308b8c9c0a",
+  "executable_acceptance": "NOT_ATTEMPTED",
+  "release_approved": false,
+  "functional_files": 11,
+  "hunks": 37,
+  "added_lines": 372,
+  "removed_lines": 135,
+  "primary_contracts": {
+    "A": "PARTIAL_SOURCE_EXTENDED_DIRECT_REPLACEMENT",
+    "B": "PARTIAL_SOURCE_INHERITED_EXECUTION_EXTENDED_QUOTES",
+    "C": "PARTIAL_SOURCE_BOUNDED_ECONOMY_AND_CANDIDATE_QUALIFICATION",
+    "Curio": "PARTIAL_SOURCE_EXTENDED_READBACK_AND_DISCOVERY"
+  },
+  "remaining": [
+    "A: direct beneficial existing-keeper and ordinary replacement eligibility extended; multi-hop family assignment, exact owner resumption, native lock/customization migration and complete retirement paths remain open.",
+    "B: owner-specific quotes and owned planning extended; inherited minimum-rarity preparation and extraction recovery preserved; all surplus and reward settlement paths not fully closed.",
+    "C: qualified candidates ranked in bounded mixed currency plans without a global early veto; exact owner resumption, all legacy lanes, complete cost and coverage remain incomplete.",
+    "Curio: historical confirmed trait intent readback and all-owner rarity discovery extended; unknown intents still hold, full reference migration and live acceptance open.",
+    "H40 mark-ledger rebind and DEV27/HOTFIX14/Novitiate remain open."
+  ],
+  "global_scan_coverage": "CONDITIONAL_SOURCE_ONLY_NO_LIVE_EVIDENCE",
+  "acceptance_cases_inherited": 33,
+  "acceptance_cases_added": 6,
+  "native_delta_reconciliation": "PRESERVED"
+}

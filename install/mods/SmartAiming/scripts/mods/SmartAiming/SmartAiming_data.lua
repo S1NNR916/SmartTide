@@ -77,6 +77,8 @@ return {
                             { setting_id = "smart_staff68_manual_secondary_assist", type = "checkbox", default_value = true },
                             { setting_id = "full_auto_semi55", type = "checkbox", default_value = true,
                               tooltip = "full_auto_semi55_description" },
+                            { setting_id = "protect_dormant_daemonhost34", type = "checkbox", default_value = true,
+                              tooltip = "protect_dormant_daemonhost34_description" },
                             -- HOTFIX64: one Auto-trigger switch. Responsive/Legacy routing is automatic.
                             { setting_id = "smart_spread_gate56", type = "checkbox", default_value = true,
                               tooltip = "smart_spread_gate56_description" },
@@ -195,7 +197,7 @@ return {
                     { setting_id = "dt88_heresy_altars", type = "checkbox", default_value = true },
                     { setting_id = "dt88_ice_chunks", type = "checkbox", default_value = true },
                     { setting_id = "dt88_nurgle_totems", type = "checkbox", default_value = false },
-                    { setting_id = "dt88_barrels", type = "checkbox", default_value = false },
+                    { setting_id = "dt88_barrels", type = "checkbox", default_value = true },
                     { setting_id = "dt88_environmental_hazards", type = "checkbox", default_value = false },
                     { setting_id = "dt88_ammo_saving", type = "checkbox", default_value = true },
                 },

@@ -213,6 +213,7 @@ if not self._is_own_player then
 
 penance_advisor.archetype_name = nil
 	penance_advisor.equipped_weapon_patterns = nil
+    penance_advisor.active_talents = nil
 
 	mod.player_context.resolve(self, penance_advisor)
 	mod.character_panel.setup(self)
@@ -237,13 +238,14 @@ local top_panel = self._top_panel
 		mod.character_panel.close(self)
 	end
 
+	local runtime_changed66=mod.cache_builder.refresh_state66(self:_player(),penance_advisor)
 	local was_context_resolved = penance_advisor.archetype_name ~= nil and penance_advisor.equipped_weapon_patterns ~= nil
 
 	mod.player_context.resolve(self, penance_advisor)
 
 	local context_just_resolved = not was_context_resolved and penance_advisor.archetype_name ~= nil and penance_advisor.equipped_weapon_patterns ~= nil
 
-	if not context_just_resolved then
+	if not context_just_resolved and not runtime_changed66 then
 		return
 	end
 

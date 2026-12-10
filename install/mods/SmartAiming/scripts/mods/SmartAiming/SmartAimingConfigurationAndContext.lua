@@ -812,12 +812,12 @@ return function(shared)
     }
     mod._native_input146=mod:io_dofile('SmartAiming/scripts/mods/SmartAiming/SmartAimingNativeInput')
     assert(mod._native_input146 and mod._native_input146.charge_route,'native ranged input adapter missing')
-    function mod.smartdefense_ranged_special_routes25(template)
-        return mod._native_input146.native_special_routes25(template)
+    function mod.smartdefense_ranged_special_routes25(template,current_action)
+        return mod._native_input146.native_special_routes25(template,current_action)
     end
     function _weapon_aim_profile(unit)
         local out={known=false,pellet=false,no_finesse=false,template_name="-",damage_types={},attack_type="ranged"}
-        local _, current = _direct_local_context()
+        local player, current, targeting, world = _direct_local_context()
         if not unit or unit ~= current then return out end
         out.owner_epoch18=mod._targeting_context_epoch18 or 0
         local ok,wa,wt,slot,rate,we=pcall(function()
@@ -886,6 +886,27 @@ return function(shared)
         if charge_route146 then
             action=charge_route146.shot;name=charge_route146.shot_name;reason='native-charge-release-graph'
         end
+        -- HOTFIX4: the currently registered braced charge has a structural
+        -- charged-shot profile even while its positive LMB chain is not legal.
+        -- No readiness inference: the specialized owner revalidates the live
+        -- selected input and action generation before every charged commit.
+        if native_input146 and wa.current_action_name=='action_charge' then
+            local shot,root=native_input146.plasma_brace_route04(wt)
+            if shot and root and we then
+                local player,owner,targeting,physics=_direct_local_context()
+                local component,_,registered_slot,equipped,_,lane=mod._fire_cycle.native_weapon_owner(
+                    mod,unit,wa,we,nil,player,targeting,physics)
+                if owner==unit and component and registered_slot=='slot_secondary'
+                    and equipped.weapon_template==wt and equipped.actions
+                    and lane.running_action==equipped.actions.action_charge
+                    and lane.running_action and lane.running_action:action_settings()==root then
+                    action=shot;name='action_shoot_charged';reason='native-plasma-brace-structural04'
+                    out.plasma_brace_structural04=true
+                    local ok_ready,legal,resolved=pcall(validator146,'shoot_braced','action_one_pressed',name)
+                    out.plasma_brace_native_ready04=ok_ready and legal==true and resolved==name
+                end
+            end
+        end
         -- Plasma's quick shot follows the native fully-charged state. Its
         -- ordinary parser root is the charge, so the shot has no direct
         -- primary input for the standard profile resolver.
@@ -917,6 +938,13 @@ return function(shared)
         out.normal_shell135=slot and slot.special_active==false and native.alternate_active==false
             and type(action)=='table' and type(action.fire_configuration)=='table'
             and out.template_name:find('^shotgun_')~=nil
+        out.contact_normal49=wt.name=='ogryn_gauntlet_p1_m1' and name=='action_shoot_zoomed'
+            and action==wt.actions.action_shoot_zoomed and action.kind=='shoot_projectile'
+            and native.alternate_active==true
+        if out.contact_normal49 then
+            out.contact_context49=wa.action_context_id;out.contact_start49=wa.start_t
+            out.contact_template49=wt;out.contact_action49=action
+        end
         if out.normal_shell135 then
             out.normal_template_ref137=wt
             out.normal_context137=wa.action_context_id
@@ -992,6 +1020,11 @@ return function(shared)
             out.mode=mod._fire_cycle.special_description66_1(out.damage_action,out.mode)
         end
         local resource_action=out.damage_action
+        -- The special gas view changes only effect geometry. The actual
+        -- native ActionShoot resource configuration remains the original.
+        if action and (action.kind=='flamer_gas' or action.kind=='flamer_gas_burst') then
+            resource_action=action
+        end
         if resource_action and resource_action.fire_configurations and out.mode.configuration_index146 then
             local configuration=mod._fire_cycle.active_configuration146(resource_action,out.mode.configuration_index146)
             if configuration then
@@ -1000,11 +1033,54 @@ return function(shared)
                 selected.fire_configuration=configuration
                 selected.fire_configurations=nil
                 out.damage_action=selected
+                -- Damage may use a selected view; resources retain the native array.
+            end
+        end
+        -- DEV25: exact selected native configuration, not a weapon-name
+        -- radius or a damage-only copy. The registered owner and observed
+        -- mode/index must agree before a selected geometry query is possible.
+        out.native_collision_kind28=action and action.kind or 'unknown'
+        if action and action.kind=='shoot_hit_scan' and slot and type(slot.special_active)=='boolean' and out.mode and not out.mode.configuration_unobserved146 then
+            local ok_owner,registered,_,registered_slot,equipped=pcall(mod._fire_cycle.native_weapon_owner,
+                mod,unit,wa,we,nil,player,targeting,world)
+            if ok_owner and registered and registered_slot=='slot_secondary' and equipped
+                and equipped.weapon_template==wt and wt.actions[name]==action then
+                local cfg
+                if out.special_active and type(action.fire_special_configuration)=='table' then
+                    cfg=action.fire_special_configuration
+                else
+                    cfg=mod._fire_cycle.active_configuration146(action,out.mode.configuration_index146)
+                end
+                if type(cfg)=='table' and type(cfg.hit_scan_template)=='table'
+                    and out.mode.configuration and out.mode.configuration.hit_scan_template==cfg.hit_scan_template then
+                    out.native_collision_config28=cfg
+                    out.native_collision_template28=wt
+                    out.native_collision_settings28=action
+                    out.native_collision_action28=wa.current_action_name
+                    out.native_collision_index28=out.mode.configuration_index146
+                    if mod._fire_cycle.chemical_template29(wt.name) then
+                        -- Bind only the already verified native context here. The
+                        -- optional target-value owner performs the buff scan under
+                        -- its existing shared deadline, not the mandatory resource path.
+                        out.chemical_context29={unit=unit,template=wt,equipped=equipped,slot=slot,
+                            action_name=name,configuration=cfg,weapon_action=wa,
+                            current_action=wa.current_action_name,context=wa.action_context_id,start=wa.start_t}
+                        out.mode.chemical_mode29='UNKNOWN_UNTIL_OPTIONAL_OBSERVATION'
+                    end
+                end
             end
         end
         local resources_ok,resources=pcall(function()
             local buffs=ScriptUnit.has_extension(unit,'buff_system')
             local context={}
+            if resource_action and resource_action.fire_configurations then
+                context.configuration_index146=out.mode.configuration_index146
+                context.configuration_source18=out.mode.configuration_source18
+                context.configuration=out.mode.configuration
+                context.native_action=action
+                context.native_action_name=name
+                context.special_active=out.special_active
+            end
             local manager=Managers and Managers.state and Managers.state.game_mode
             if manager and type(manager.infinite_ammo_reserve)=='function' then
                 context.unlimited_reserve=manager:infinite_ammo_reserve()==true
@@ -1042,7 +1118,14 @@ return function(shared)
         end
         if out.mode.family=='stream' and not sampled_stream_range
             and we and type(we.size_of_flame_template)=='function' then
-            local ok_size,size=pcall(we.size_of_flame_template,we)
+            local ok_size,size=pcall(function()
+                if not slot or type(slot.special_active)~='boolean' then return nil end
+                local expected=slot.special_active and wt.special_size_of_flame_template or wt.size_of_flame_template
+                local data=ScriptUnit.has_extension(unit,'unit_data_system')
+                local tweak=data and data:read_component('weapon_tweak_templates')
+                if type(expected)~='string' or not tweak or tweak.size_of_flame_template_name~=expected then return nil end
+                return we:size_of_flame_template()
+            end)
             if ok_size and type(size)=='table' then out.native_stream_range146=tonumber(size.range) end
         end
         if mod._native_range136 and mod._native_range136.active_native_range then

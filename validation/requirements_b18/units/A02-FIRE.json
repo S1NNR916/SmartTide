@@ -1016,5 +1016,58 @@
   ],
   "latest_state": "PENDING_LATEST_SOURCE_RECONCILIATION",
   "validation_status": "NOT_ATTEMPTED",
-  "do_not_execute_validation": true
+  "do_not_execute_validation": true,
+  "additive_runtime_feedback": [
+    {
+      "id": "B18-OFFLINE22-LOCAL-THREATS-ALLY-PROTECTION-TRUSTED-RESCUE-20261207/K",
+      "disposition": "PARTIAL_SOURCE",
+      "contract": "Prefer valid close local rear/flank committed or approaching threats over distant ordinary and nonmandatory distant protective candidates within existing permitted 5m maximum and authorized targeting mode, including ordinary primary fire hold. Preserve manual camera takeover, release, trust/profile eligibility, native geometry and fresh firing admission, committed charge, reload and necessary defense. No new scanner, camera, firing writer or deadline. Tracking-only is not fire authorization.",
+      "implemented": [
+        "SmartAimingTargetSelection.rear360_permission allows ordinary primary fire hold only in the existing authorized, known noncharged ranged route; secondary native input remains conservatively fenced. _rear360_prefer146 checks fresh local rank before old distant rescue, daemon, objective and boss exclusions, with existing actual survival exceptions intact. _rear_threat146/rear360_candidate carry approach/commitment, local distance and rank; passive nearby candidate does not become an imminent attack.",
+        "SmartAimPriority protection_order22/protection_compare22/evaluate/compare_threat, SmartAimingTargetEvaluation offensive_better/root rank, SmartAimingTargetUtility.same_tier, SmartAimingTrackingAndFire._apply_aim and _choose_candidate/_refresh_locked_candidate retain the elevated classification through incumbent and utility selection. Current Staff/Plasma owned charge is preserved rather than force-released on a higher-priority target. Existing fresh rear geometry and first-hit/fire gate unchanged."
+      ],
+      "remaining": [
+        "SmartAimingTargetSelection.rear360_permission: combined physical primary/secondary input with ordinary native ADS versus committed secondary and exact deliberate camera takeover needs selected-action provenance reconciliation; current secondary hold remains a conservative veto. Active charge target/context switch beyond existing Staff/Plasma owner branch not claimed complete.",
+        "SmartAimingTargetSelection._choose_candidate and current tracking: confirm exact ordinary/rear lock retirement and all current source-qualified flank approach versus passive actor cases; preserve native admission and J. No measured turn time or observed runtime input ordering."
+      ],
+      "record": "validation/requirements_b18/incidents/B18-OFFLINE22-LOCAL-THREATS-ALLY-PROTECTION-TRUSTED-RESCUE-20261207/INCIDENT_RECORD.json",
+      "supplemental_acceptance": "validation/requirements_b18/incidents/B18-OFFLINE22-LOCAL-THREATS-ALLY-PROTECTION-TRUSTED-RESCUE-20261207/PROTECTION_RESCUE_ACCEPTANCE_CASES.json",
+      "acceptance": "NOT_ATTEMPTED",
+      "latest_source_checkpoint": "OFFLINE-22"
+    },
+    {
+      "id": "B18-OFFLINE22-LOCAL-THREATS-ALLY-PROTECTION-TRUSTED-RESCUE-20261207/L",
+      "disposition": "PARTIAL_SOURCE",
+      "contract": "Give actual visible downed/netted teammate threat priority below immediate local danger, independent of whitelist. Exact current victim identity and current relevant native threat/action, FOV/visibility, hostile identity and final native fire safety required. No proximity-only attribution, automatic movement or equipment override. Preserve Beast consumed-victim rescue.",
+      "implemented": [
+        "SmartCombatTeamAwareness.roster14613 retains exact native roster id-to-unit and current status; target14613 preserves original role and also returns exact victim/id; ally_status22 uses actual native knocked_down/netted and disabling status, excludes dead/end-zone and other disabled/unknown. _scan uses its existing roster and bounded 12-row candidate set, optional shared Core token; no independent scan. ally_attack22/live_ally_attack22 require actual current native perception target and supported committed phase; Aiming ally_protection22 revalidates exact victim, current leaf, FOV and native solid-wall visibility using per-call scratch. No whitelist check for combat.",
+        "Candidate rank, incumbent/sticky and utility integration retains downed/netted tier below current close local danger. Existing Beast rescue_focus preserved; no friendly target or change to final native fire admission."
+      ],
+      "remaining": [
+        "SmartCombatTeamAwareness.ally_attack22 / SmartCombatThreatEvidence_02._scan: current directly targeted known phase is implemented; exact active disabling-unit relationship for a netted teammate when disabler has retargeted, and source-qualified approaching/standing-over cases without current committed phase remain missing. Do not equate proximity with a confirmed attacker.",
+        "Native FOV and exact victim/phase revalidation still have UNKNOWN where client does not replicate native action scratchpad. No invented attribution."
+      ],
+      "record": "validation/requirements_b18/incidents/B18-OFFLINE22-LOCAL-THREATS-ALLY-PROTECTION-TRUSTED-RESCUE-20261207/INCIDENT_RECORD.json",
+      "supplemental_acceptance": "validation/requirements_b18/incidents/B18-OFFLINE22-LOCAL-THREATS-ALLY-PROTECTION-TRUSTED-RESCUE-20261207/PROTECTION_RESCUE_ACCEPTANCE_CASES.json",
+      "acceptance": "NOT_ATTEMPTED",
+      "latest_source_checkpoint": "OFFLINE-22"
+    },
+    {
+      "id": "B18-OFFLINE22-LOCAL-THREATS-ALLY-PROTECTION-TRUSTED-RESCUE-20261207/M",
+      "disposition": "PARTIAL_SOURCE",
+      "contract": "Prioritize useful prevention of actual current imminent damage to standing visible teammates below local and incapacitated ally danger. Exact victim and current native attack evidence; no prior damage requirement. Preserve selected legal weapon, FOV, geometry, manual/reload and native fire safety; no guaranteed stagger or prevention, no equipment or movement override.",
+      "implemented": [
+        "SmartCombatTeamAwareness.ally_attack22/live_ally_attack22 supports current source-qualified melee windup/sweep, sniper aim/fire, Trapper aiming, Hound leap, Mutant charge and ranged aiming/firing with actual perception target and applicable LOS. No prior damage receipt prerequisite. Recheck exact replicated victim and current native attack before ranking.",
+        "SmartAimingTargetEvaluation.ally_protection22 limits standing protective opportunity to known noncharged hitscan/pellet/single-shell mode and current resource/first-shot delay; known impact requires estimated angle/turn plus startup before impact. Unknown projectile travel or charged action not credited as timely prevention. Same ranking and incumbent owners as L."
+      ],
+      "remaining": [
+        "SmartAimingTargetEvaluation.ally_protection22: actual projectile travel/interrupt efficacy and selected legal non-hitscan response timing not yet integrated; source-qualified unknown-impact phases may establish a protective opportunity, not a confirmed prevention. Current startup/angle estimate is not a guaranteed stagger, actual intercept or kill.",
+        "SmartCombatTeamAwareness.ally_attack22 / live_ally_attack22: independent already-launched projectile-to-victim identity and remaining actual selected melee/ranged/disabler phase families require exact native evidence; inaccessible client phase remains UNKNOWN."
+      ],
+      "record": "validation/requirements_b18/incidents/B18-OFFLINE22-LOCAL-THREATS-ALLY-PROTECTION-TRUSTED-RESCUE-20261207/INCIDENT_RECORD.json",
+      "supplemental_acceptance": "validation/requirements_b18/incidents/B18-OFFLINE22-LOCAL-THREATS-ALLY-PROTECTION-TRUSTED-RESCUE-20261207/PROTECTION_RESCUE_ACCEPTANCE_CASES.json",
+      "acceptance": "NOT_ATTEMPTED",
+      "latest_source_checkpoint": "OFFLINE-22"
+    }
+  ]
 }

@@ -1,0 +1,44 @@
+[
+  {
+    "id": "HOTFIX14-OFFLINE48-1",
+    "status": "PARTIAL_SOURCE_CORRECTED_AWAITING_EXTERNAL_RUNTIME_CONFIRMATION",
+    "production_path": "install/mods/SmartAbilities/scripts/mods/SmartAbilities/SmartAbilitiesActionCoordinator.lua",
+    "source_change": "Exact throwable equipped slot/template identity; quick flash native action descriptor and actual activation input identity.",
+    "executable_acceptance": "NOT_ATTEMPTED"
+  },
+  {
+    "id": "HOTFIX14-OFFLINE48-2",
+    "status": "PARTIAL_SOURCE_CORRECTED_AWAITING_EXTERNAL_RUNTIME_CONFIRMATION",
+    "production_path": "install/mods/SmartAbilities/scripts/mods/SmartAbilities/SmartAbilitiesInputRuntime.lua",
+    "source_change": "Revalidate equipped ability, slot, inventory, pool and native admission at aim/release commit.",
+    "executable_acceptance": "NOT_ATTEMPTED"
+  },
+  {
+    "id": "HOTFIX14-OFFLINE48-3",
+    "status": "PARTIAL_SOURCE_CORRECTED_AWAITING_EXTERNAL_RUNTIME_CONFIRMATION",
+    "production_path": "install/mods/SmartAbilities/scripts/mods/SmartAbilities/SmartAbilitiesNativeSettlement19.lua",
+    "source_change": "Qualified quick native action origin/type, throwable owner pool, terminal and exact previous-slot return receipts; no fabricated completion.",
+    "executable_acceptance": "NOT_ATTEMPTED"
+  },
+  {
+    "id": "HOTFIX14-OFFLINE48-4",
+    "status": "PARTIAL_SOURCE_CORRECTED_AWAITING_EXTERNAL_RUNTIME_CONFIRMATION",
+    "production_path": "install/mods/SmartAbilities/scripts/mods/SmartAbilities/SmartAbilitiesPolicy.lua",
+    "source_change": "Bound readiness/settlement waiting, no speculative weapon restore after release, and retain native lifecycle while awaiting observed return.",
+    "executable_acceptance": "NOT_ATTEMPTED"
+  },
+  {
+    "id": "HOTFIX14-OFFLINE48-5",
+    "status": "PARTIAL_SOURCE_CORRECTED_AWAITING_EXTERNAL_RUNTIME_CONFIRMATION",
+    "production_path": "install/mods/SmartAiming/scripts/mods/SmartAiming/SmartAimingDestructibles.lua",
+    "source_change": "Native static cover, narrow predicted limited explosive exposure for known protected health and eligible game movement on a qualified platform; fire remains conservative.",
+    "executable_acceptance": "NOT_ATTEMPTED"
+  },
+  {
+    "id": "HOTFIX14-OFFLINE48-6",
+    "status": "PARTIAL_SOURCE_CORRECTED_AWAITING_EXTERNAL_RUNTIME_CONFIRMATION",
+    "production_path": "install/mods/SmartAiming/scripts/mods/SmartAiming/SmartAiming_localization.lua",
+    "source_change": "EN/PL description reflects native cover, limited protected exposure and conservative fire policy.",
+    "executable_acceptance": "NOT_ATTEMPTED"
+  }
+]

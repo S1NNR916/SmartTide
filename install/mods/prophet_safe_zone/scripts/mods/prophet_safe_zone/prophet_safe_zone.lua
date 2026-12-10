@@ -609,6 +609,7 @@ local function _draw_countdown_text(text, text_color, bar_fraction)
 	local y = height * from_top
 
 	Gui.slug_text(gui, text, FONT, font_size, Vector3(x, y, TEXT_LAYER), nil, text_color, "shadow", Color(200, 0, 0, 0))
+	render.rescue_warning22={bar=bar_fraction~=nil}
 
 	if bar_fraction then
 		local bar_width = 220 * scale
@@ -717,7 +718,9 @@ end
 
 local pillars_failed = false
 
+mod.trusted_rescue_hud_bridge22=true
 mod.update = function (dt)
+	render.rescue_warning22=nil
 	local t = _gameplay_time()
 
 	if pending_preview_zone then
@@ -743,6 +746,10 @@ mod.update = function (dt)
 
 			mod:error(mod:localize("msg_pillar_failed"), tostring(err))
 		end
+	end
+	local rescue=get_mod and get_mod("SafeRoute")
+	if rescue and type(rescue.draw_trusted_rescue22)=="function" then
+		pcall(rescue.draw_trusted_rescue22,mod,render.rescue_warning22)
 	end
 end
 

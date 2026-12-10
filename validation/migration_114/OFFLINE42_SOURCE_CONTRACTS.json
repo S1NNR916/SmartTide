@@ -1,0 +1,110 @@
+[
+  {
+    "id": "OFFLINE42-HOTFIX10-01",
+    "scope": "Shared frame ledger",
+    "path": "install/mods/SmartCombatCore/scripts/mods/SmartCombatCore/SmartCombatPerformanceBudget.lua",
+    "functions": "bind_frame42; tick; begin_optional; finish_optional; retire_frame20; reset",
+    "implementation": "One native main sample, one 3ms shared allowance and existing 1ms Core subcap. Synchronous admission can bind an actual current sample without waiting for Core.update; same sample context rebind/reset preserves spent CPU. Validate nested parent, current scope and clock; charge retired roots once; sticky invalid-clock/deadline stop. Typed denial/retirement counters.",
+    "remaining": "Timing/order and actual root charging across native transitions need live traces; no measured budget claim.",
+    "source_status": "IMPLEMENTED_AWAITING_EXTERNAL_VALIDATION",
+    "executable_acceptance": "NOT_ATTEMPTED",
+    "before_sha256": "c7e4fa744a6a328a1423f7223331b5e79d97f4ed682a39943b975740514150d9",
+    "after_sha256": "30aeccfcd685f88bf4e020e72fa1cb06a3884ccca3849c6cb7a3b101796abfe0"
+  },
+  {
+    "id": "OFFLINE42-HOTFIX10-02",
+    "scope": "Native scope authority",
+    "path": "install/mods/SmartCombatCore/scripts/mods/SmartCombatCore/SmartCombatRuntimeServices.lua",
+    "functions": "optional_identity21; RuntimeServices.update",
+    "implementation": "Use current TimeManager main/delta, actual Core readiness, current clock/simulation generation, actual fixed clock and registered native owner/equipment/action context; no zero timestamp fallback for admission.",
+    "remaining": "Exact newer native build unavailable; callback scheduling and fixed-clock readiness not observed here.",
+    "source_status": "IMPLEMENTED_AWAITING_EXTERNAL_VALIDATION",
+    "executable_acceptance": "NOT_ATTEMPTED",
+    "before_sha256": "1da38ee8ab795b342b273deaa04ca8259a72cb57b5d543ce70e9610637f3162f",
+    "after_sha256": "09e9e868de81eb3fa3733c58159899ca30f71f6d26c228954f196a32f5d678d7"
+  },
+  {
+    "id": "OFFLINE42-HOTFIX10-03",
+    "scope": "Bridge denial",
+    "path": "install/mods/SmartCombatCore/scripts/mods/SmartCombatCore/SmartCombatFeatureBridge.lua",
+    "functions": "begin_family_optional",
+    "implementation": "Expose missing provider as a typed denial instead of an indistinguishable always-stopped token. Keep same provider and owner.",
+    "remaining": "No claim that missing provider was the initial runtime denial.",
+    "source_status": "IMPLEMENTED_AWAITING_EXTERNAL_VALIDATION",
+    "executable_acceptance": "NOT_ATTEMPTED",
+    "before_sha256": "3c4a400956894d83d9f3e81fe3c5aa4830f63ab6496e338bcc8032024a0256f4",
+    "after_sha256": "87db97a87991fd387f77a90628fe8495fa924084145557ff04385399e66e99df"
+  },
+  {
+    "id": "OFFLINE42-HOTFIX10-04",
+    "scope": "Deferred vs evaluated plan",
+    "path": "install/mods/SmartMelee/scripts/mods/SmartMelee/SmartMeleeCombatPlanner.lua",
+    "functions": "plan_budget45; build_plan; decision_fallback_reason146",
+    "implementation": "Propagate typed cooperative stop and preserve already evaluated current decisions after exact scope closure. Skip new optional search on denied scope; retain only existing qualified committed special/active Arc cleanup handling. No unconditional fallback attack or new owner.",
+    "remaining": "No native automatic execution proven; sustained genuine denial still safely defers.",
+    "source_status": "IMPLEMENTED_AWAITING_EXTERNAL_VALIDATION",
+    "executable_acceptance": "NOT_ATTEMPTED",
+    "before_sha256": "d08142052d2a2561d00c4993503b8cfa7f427a0d436c7de792451b577d933f06",
+    "after_sha256": "82f3462903b9314f8d94decad64312c9b514da49e07bf9d7f6017fae47e7b3e4"
+  },
+  {
+    "id": "OFFLINE42-HOTFIX10-05",
+    "scope": "Transient cache",
+    "path": "install/mods/SmartMelee/scripts/mods/SmartMelee/SmartMeleePlanLifecycle.lua",
+    "functions": "update_plan",
+    "implementation": "Do not cache temporary budget/context deferral as a 50ms evaluated negative. Re-evaluation occurs at next existing caller; retain positive and evaluated-negative cache identity. Record preparation time separately.",
+    "remaining": "Actual cadence/attribution pending.",
+    "source_status": "IMPLEMENTED_AWAITING_EXTERNAL_VALIDATION",
+    "executable_acceptance": "NOT_ATTEMPTED",
+    "before_sha256": "41295fa231dfff2fb35030bf27a9b5521858cb3668704e6b8484566b8ce4255a",
+    "after_sha256": "be9761d42de1ca04e537c3896da76a8805ed6c5311ae49ac0bbe02abb6226069"
+  },
+  {
+    "id": "OFFLINE42-HOTFIX10-06",
+    "scope": "Bounded special handling",
+    "path": "install/mods/SmartMelee/scripts/mods/SmartMelee/SmartMeleeChainSearch.lua",
+    "functions": "preferred_special_edge",
+    "implementation": "When scope denied, allow only existing active Arc cleanup branch, not optional special activation/direct/mode-toggle search.",
+    "remaining": "Existing committed native special lane still requires independent checks.",
+    "source_status": "IMPLEMENTED_AWAITING_EXTERNAL_VALIDATION",
+    "executable_acceptance": "NOT_ATTEMPTED",
+    "before_sha256": "e72b38c80bdea40d332b052741ccc898782d667ac227cde6da72b299d3dad009",
+    "after_sha256": "a441fd55dadb07e074961a48abdaab55386789504a5dff3fc81722cf7850faa2"
+  },
+  {
+    "id": "OFFLINE42-HOTFIX10-07",
+    "scope": "Compact diagnostics",
+    "path": "install/mods/SmartMelee/scripts/mods/SmartMelee/SmartMeleeCatalogDiagnostics.lua",
+    "functions": "existing summary emission",
+    "implementation": "Mission-exit SMARTMELEE BUDGET42 summary includes provider, attempts, prep mean/max, planner and shared scope reason counts; no per-frame new output or fabricated receipts.",
+    "remaining": "Exact initial historic branch remains unknown.",
+    "source_status": "IMPLEMENTED_AWAITING_EXTERNAL_VALIDATION",
+    "executable_acceptance": "NOT_ATTEMPTED",
+    "before_sha256": "0130b79c2c701afc4cd5d65dbb5de24098cec5337b63d8c56b0a863bf2517bc2",
+    "after_sha256": "936960423b31f5c69c683848165f376afff2166bd1119788a959e8eb6544326f"
+  },
+  {
+    "id": "OFFLINE42-HOTFIX10-08",
+    "scope": "Single Core discharge hook",
+    "path": "install/mods/SmartCombatCore/scripts/mods/SmartCombatCore/SmartCombatInputAndLifecycle_03.lua",
+    "functions": "ActionCrypticDischarge.start; existing reset",
+    "implementation": "One normal Core registration composes actual settlement scope and prior post-native observer. Preserves native invocation and return arity, reports observer failures once, retains finish observer and resets counters at existing context reset.",
+    "remaining": "Reported DMF warning line cannot independently be tied to this site without raw log.",
+    "source_status": "IMPLEMENTED_AWAITING_EXTERNAL_VALIDATION",
+    "executable_acceptance": "NOT_ATTEMPTED",
+    "before_sha256": "5a315564de0ea750952b7029de49b5029ec858e1abfd2f866bb10752efd3f0f4",
+    "after_sha256": "0cc5d64fb18f43b89dfe79491c1e5f3f0267bf0dc3d0debeef06bf7c23d87a89"
+  },
+  {
+    "id": "OFFLINE42-HOTFIX10-09",
+    "scope": "Settlement hook composition",
+    "path": "install/mods/SmartAbilities/scripts/mods/SmartAbilities/SmartAbilitiesNativeSettlement19.lua",
+    "functions": "install_discharge",
+    "implementation": "Remove competing same-owner start hook and expose its actual settlement wrapper to Core registration; preserve native original once, exact packed returns, error propagation and scoped cleanup.",
+    "remaining": "Independent action and settlement observations pending.",
+    "source_status": "IMPLEMENTED_AWAITING_EXTERNAL_VALIDATION",
+    "executable_acceptance": "NOT_ATTEMPTED",
+    "before_sha256": "976ae62350dc51265f94510ffff4b792515d3400a1289db193155ddffc8e0edb",
+    "after_sha256": "b52de4bf2077cd314c9313d1c22eeb97f3657b176929cc028cac931292c2d267"
+  }
+]

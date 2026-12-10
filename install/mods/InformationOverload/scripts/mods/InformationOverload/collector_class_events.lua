@@ -1,4 +1,3 @@
-local PL = get_mod("information_overload").io_locale_pl
 local unpack_results = table.unpack or unpack
 local function pack_results(...) return {n=select("#",...),...} end
 -- Per-collector class observations; hook registration stays at its original point.
@@ -77,7 +76,7 @@ return function(mod,api,C,D)
         return unpack_results(result, 2, result.n)
     end
     local function install_ammo_hooks()
-    mod:hook(PL["Buff"], "destroy", pbb_destroy)
+    mod:hook("Buff", "destroy", pbb_destroy)
     -- ProcBuff overrides destroy and caches its superclass implementation.
     mod:hook("ProcBuff", "destroy", pbb_destroy)
     local Ammo = require("scripts/utilities/ammo")

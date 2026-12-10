@@ -6,7 +6,7 @@ function N.show_leave_abuse()
  return not mod or not mod.get or mod:get("show_leave_abuse")~=false
 end
 function N.modes()return {"havoc","non-havoc"}end
-N.classes={"veteran","zealot","psyker","ogryn","adamant","broker","cryptic"}
+N.classes={"veteran","zealot","psyker","ogryn","adamant","broker","cryptic","dauntless"}
 N.armours={"unarmored","armored","berserker","super_armor","resistant","disgustingly_resilient","unknown"}
 function N.patches(tracker)
     -- the unknown patch, game_patch.lua's P.UNKNOWN, is no patch to pick: its matches show under All Patches only

@@ -17,7 +17,9 @@ parts[7] = function(shared)
         local emitter = name=="cryptic_discharge"
         local available = ok_ch and type(charges)=="number" and charges==charges and charges or 0
         local spend = math.max(0, math.min(3, math.floor(available)))
-        local radius = mod._v47_f_api.effect_forecast(ctx.unit, emitter, spend)
+        local ready=mod._startup_provider39()
+        if not ready then return nil end
+        local radius = ready.api.effect_forecast(ctx.unit, emitter, spend)
         return {
             extension = ae,
             name = name,
@@ -63,6 +65,9 @@ parts[7] = function(shared)
     end
 
     mod._v47_f_api = mod:io_dofile("SmartCombatCore/scripts/mods/SmartCombatCore/SmartCombatDischargeGate")
+    assert(type(mod._v47_f_api)=="table" and type(mod._v47_f_api.effect_forecast)=="function"
+        and type(mod._v47_f_api.new)=="function" and type(mod._v47_f_api.capture)=="function",
+        "SmartCombatCore required discharge API missing")
     mod._v47_f_gate = mod._v47_f_api.new(function(event,p,detail)
         mod:info("SMARTF47 %s id=%s ability=%s reason=%s charges_before=%s cost=%s debit=%s payment=%s terminal=%s detail=%s",
             tostring(event),tostring(p.id),tostring(p.id_name),tostring(p.token and p.token.reason),tostring(p.before),
@@ -73,7 +78,9 @@ parts[7] = function(shared)
             episode=rec and rec._v47_attack_episode}
     end
     function mod._v47_f_observe(ctx,now)
-        local pending=mod._v47_f_gate.pending
+        local ready=mod._startup_provider39()
+        if not ready then return end
+        local pending=ready.gate.pending
         if not pending and not mod._v47_f_gate.running then return end
         local vs=ctx and pending and _voltaic_state(ctx)
         local valid

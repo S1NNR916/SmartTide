@@ -213,6 +213,19 @@ return function(shared)
     -- Bind the proposal to the action the existing planner ACTUALLY chose.
     -- Special/push continuations are reclassified with their own native sweep;
     -- the four-normal-action acquisition probe is not their authorization list.
+    -- Same current target and native volume, not another target scan.
+    -- A future selected action may be absent from the live root probe map.
+    function mod._sms.frontier_geometry28(status,ws,ctx,now,action,name)
+        if not status or status.source_generation22==nil or not ws or not ctx
+            or not mod._sms.primary_context_valid_next22(status,ws,ctx,now)
+            or not ws.template or not ws.template.actions or ws.template.actions[name]~=action
+            or not status.unit or not HEALTH_ALIVE[status.unit] then return nil end
+        local aim=get_mod('SmartAiming');local pos,fwd=_camera(ctx)
+        if not aim or type(aim.smartmelee_geometry_next22)~='function' or not pos or not fwd then return nil end
+        local class=aim.smartmelee_geometry_next22(ctx.unit,status,action,ws.template,pos,fwd,true)
+        if class=='A' or class=='B' then return true end
+        return nil
+    end
     function mod._sms.bind_primary_action_next22(status,ws,ctx,now,action,name,plan_generation)
         if not status or status.source_generation22==nil then return status end
         if not mod._sms.primary_context_valid_next22(status,ws,ctx,now) then return nil,'stale-primary-source-context' end

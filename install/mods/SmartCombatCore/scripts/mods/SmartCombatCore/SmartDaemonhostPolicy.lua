@@ -59,8 +59,8 @@ end
 function M.classify(breed,alive,boss_started,aggro_state)
     if not M.is_daemonhost_breed(breed) then return "other" end
     if alive ~= true then return "dead_or_unknown" end
-    if boss_started==true or aggro_state=="aggroed" then return "active" end
     if aggro_state=="passive" or aggro_state=="alerted" then return "sleeping_or_alerted" end
+    if boss_started==true or aggro_state=="aggroed" then return "active" end
     return "unknown"
 end
 function M.status(unit,breed)
@@ -73,6 +73,13 @@ function M.attackable(unit,breed)
     -- A missing sensor is a hard NO. The target's existence, proximity, tag,
     -- animation or replicated target_unit_id alone NEVER authorizes offense.
     return M.sample(unit,breed)=="active"
+end
+-- Narrow physical-input protection requires an actual live native contact.
+-- Torment's source-spawned aggroed encounter is already active; no event-name
+-- or Penance exception for ordinary passive/alerted Daemonhosts.
+function M.manual_protected_contact34(unit,breed)
+    local state=M.status(unit,breed)
+    return state=='sleeping_or_alerted' or state=='unknown'
 end
 function M.target_allowed(unit,breed)
     return not M.is_daemonhost(unit,breed) or M.attackable(unit,breed)

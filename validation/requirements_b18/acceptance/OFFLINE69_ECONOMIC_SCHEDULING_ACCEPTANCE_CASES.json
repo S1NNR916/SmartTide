@@ -1,0 +1,95 @@
+{
+  "checkpoint": "OFFLINE-69",
+  "status": "NOT_ATTEMPTED",
+  "inherits": [
+    "validation/requirements_b18/acceptance/OFFLINE68_RUNTIME_INVENTORY_ACCEPTANCE_CASES.json"
+  ],
+  "inherited_case_count": 165,
+  "cases": [
+    {
+      "id": "O69-ZERO_RESERVE_COLLECTION",
+      "expected": "Approved normal GodRoll acquisition retains zero post-purchase credit floor even if later progression preparation is unaffordable; exact selected combined progression route verifies its total costs.",
+      "executable_status": "NOT_ATTEMPTED"
+    },
+    {
+      "id": "O69-COMPETING_AFFORDABILITY",
+      "expected": "At verified 100000 credits, approved 60000 purchase may settle leaving 40000; subsequent Curio5000 cost cannot meet 50000 floor. No extra reserve or fabricated funds.",
+      "executable_status": "NOT_ATTEMPTED"
+    },
+    {
+      "id": "O69-CURIO_TURN",
+      "expected": "Between acknowledged settled purchases, bounded qualified existing rarity owner turn before next optional purchase; no native mutation overlaps actual ownership.",
+      "executable_status": "NOT_ATTEMPTED"
+    },
+    {
+      "id": "O69-CURIO_REAL_CONTEXT",
+      "expected": "Read-only scan or reserved undispatched work does not erase current context or due turn; actual incompatible mutation, unbound receipt and native context fences remain.",
+      "executable_status": "NOT_ATTEMPTED"
+    },
+    {
+      "id": "O69-TURN_INFLIGHT",
+      "expected": "A turn deadline cannot expire an actual native dispatched mutation or gear readback lease; release through existing settlement path.",
+      "executable_status": "NOT_ATTEMPTED"
+    },
+    {
+      "id": "O69-ACK_COLLISION",
+      "expected": "Identical acknowledged UUID claimed by two receipt entries is not attributable; do not bypass unrelated malformed/unbound entry or replay purchase.",
+      "executable_status": "NOT_ATTEMPTED"
+    },
+    {
+      "id": "O69-ACK_STALE_LEASE",
+      "expected": "Historical recovery retains exact account, owner, receipt and current arbiter lease through authoritative readback and checked persistence; stale result cannot release dependency.",
+      "executable_status": "NOT_ATTEMPTED"
+    },
+    {
+      "id": "O69-ACK_OWNER_RESUME",
+      "expected": "After verified persisted ACK settlement, resume exact recovered owner through existing menu-owned scheduler independently of offer rotation; preserve selected higher-priority pending route.",
+      "executable_status": "NOT_ATTEMPTED"
+    },
+    {
+      "id": "O69-MEMORY_RETIRE_RECOVER",
+      "expected": "Critical heap retires unsafe coroutine/proposal; same still-valid planning key can retry only after bounded backoff and sustained recovered memory. No permanent math.huge memory failure.",
+      "executable_status": "NOT_ATTEMPTED"
+    },
+    {
+      "id": "O69-MEMORY_SOFT",
+      "expected": "Soft heap pressure retains live DFS frontier; real context change invalidates retirement/restart and stale proposal, no premature typed application.",
+      "executable_status": "NOT_ATTEMPTED"
+    },
+    {
+      "id": "O69-FAMILY_CHAIN",
+      "expected": "Existing assign46 matching may include a sole keeper only as a later step after a legal predecessor fills its source mark; each dispatch preserves initial coverage and fresh native readback before next step.",
+      "executable_status": "NOT_ATTEMPTED"
+    },
+    {
+      "id": "O69-FAMILY_CYCLE",
+      "expected": "Unexecutable sole-keeper cycle or unknown family evidence cannot justify destructive retirement or lower-tier paid acquisition; independent qualified owned/free work may proceed.",
+      "executable_status": "NOT_ATTEMPTED"
+    },
+    {
+      "id": "O69-PENANCE_LEASE",
+      "expected": "Existing managed preset owner can acquire safe window during undispatched catalogue work; actual mutation and ambiguous journal remain fenced; no ordinary preset activation.",
+      "executable_status": "NOT_ATTEMPTED"
+    }
+  ],
+  "policy_supersessions": {
+    "scope": "No new reserve change; OFFLINE68 effective credit and material policy remains authoritative.",
+    "effective_reserves": {
+      "standard": {
+        "credits": 50000,
+        "plasteel": 2500,
+        "diamantine": 2500
+      },
+      "mastery_power_cap": {
+        "credits": 50000,
+        "plasteel": 5000,
+        "diamantine": 5000
+      },
+      "approved_godroll_purchase": {
+        "credits": 0,
+        "plasteel": 0,
+        "diamantine": 0
+      }
+    }
+  }
+}

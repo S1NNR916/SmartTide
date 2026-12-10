@@ -1,4 +1,4 @@
--- HOTFIX37: copy the COMPLETE three-perk template of the Curio being replaced.
+-- OFFLINE59: previous HOTFIX37 ledger is readback-only; no new Curio trait writes.
 -- The native backend exposes one perk replacement per request, not an atomic
 -- three-slot transaction. Preflight the entire batch, then serialize up to
 -- THREE verified writes in one lifecycle pass. Do not equip on partial copy.
@@ -174,157 +174,93 @@ end
 -- three perk IDs are authoritative. The NEW Curio is modified BEFORE equip or
 -- preset reassignment; incomplete batches never approve the replacement.
 function Fin37.clone(mod, token, store, source_id, candidate_id, d)
-    local Promise = assert(d.Promise)
-    local character = d.current_character_id()
-    if not character or not source_id or not candidate_id or tostring(source_id) == tostring(candidate_id) then
-        return Promise.resolved(false, "invalid-source-target")
-    end
-    if mod:get(SETTING) == false then
-        return Promise.resolved(false, "curio-clone-setting-disabled")
-    end
-    if not d.context_is_current(mod, token) then return Promise.resolved(false, "context") end
-    return Fin37.run(mod, token, store, d):next(function(recovery)
-        if recovery and recovery.uncertain then return false, "unreconciled-native-intent" end
-        return d.refresh_curio_inventory(store):next(function(inventory)
-            local source = inventory.by_id and inventory.by_id[tostring(source_id)]
-            local candidate = inventory.by_id and inventory.by_id[tostring(candidate_id)]
-            if not source or not candidate or source.primary_trait ~= candidate.primary_trait then
-                return false, "old-new-not-owned-or-mismatch"
-            end
-            local swap_ok, swap_reason = equipped_swap_source(source, candidate)
-            if not swap_ok then
-                info(mod, "HOTFIX65 blocked copy: " .. tostring(swap_reason))
-                return false, swap_reason
-            end
-            if candidate.is_godroll ~= true then return false, "candidate-not-verified-godroll" end
-            if tonumber(candidate.rarity) ~= 5 then return false, "candidate-not-transcendent" end
-            local operations, why, targets = plan(source, candidate, d.trait_at)
-            if not operations then return false, why end
-            if #operations == 0 then return true, "already-exact-three-perks-T4" end
-            if type(d.safe_candidate_for_clone) ~= "function" then
-                return false, "saved-loadout-guard-unavailable"
-            end
-            local guarded, why_guarded = d.safe_candidate_for_clone(candidate)
-            if not guarded then return false, "candidate-protected:" .. tostring(why_guarded) end
-            if type(d.preflight_curio_batch) ~= "function" then return false, "batch-preflight-unavailable" end
-            return d.preflight_curio_batch(mod, token, candidate, operations):next(function(allowed, why_preflight)
-                if not allowed then
-                    info(mod, "copy-deferred old=" .. tostring(source_id):sub(-8)
-                        .. " new=" .. tostring(candidate_id):sub(-8) .. " reason=" .. tostring(why_preflight))
-                    return false, "preflight_" .. tostring(why_preflight)
-                end
-                local completed = 0
-                local function step(index)
-                    if not d.context_is_current(mod, token) or tostring(d.current_character_id()) ~= tostring(character) then
-                        return Promise.resolved(false, "context-changed")
-                    end
-                    return d.refresh_curio_inventory(store):next(function(fresh)
-                        local old = fresh.by_id and fresh.by_id[tostring(source_id)]
-                        local new = fresh.by_id and fresh.by_id[tostring(candidate_id)]
-                        local refreshed, source_why = template(old, d.trait_at)
-                        local swap_ok, swap_why = equipped_swap_source(old, new)
-                        if not old or not new or not refreshed or not swap_ok
-                            or old.primary_trait ~= new.primary_trait
-                            or new.is_godroll ~= true or tonumber(new.rarity) ~= 5 then
-                            return false, "source-or-target-changed:" .. tostring(source_why or swap_why) end
-                        for i = 1, 3 do
-                            if not same(refreshed[i], targets[i]) then return false, "source-template-changed" end
-                        end
-                        if index > 3 then
-                            if exact_match(old, new, d.trait_at) then
-                                info(mod, string.format("CLONE-verified old=%s new=%s perks=3/3 T4=3/3 writes=%d",
-                                    tostring(source_id):sub(-8), tostring(candidate_id):sub(-8), completed))
-                                return true, "exact-three-perks-T4-verified", completed
-                            end
-                            return false, "final-exact-readback-failed"
-                        end
-                        local current = clean_trait(d.trait_at(new.item.perks, index))
-                        if not current then return false, "candidate-slot-changed" end
-                        if same(current, targets[index]) then return step(index + 1) end
-                        local protected, protect_reason = d.safe_candidate_for_clone(new)
-                        if not protected then return false, "candidate-protected:" .. tostring(protect_reason) end
-                        if pending(entries(mod), character) then return false, "pending-native-intent" end
-                        local key = record_key(character, candidate_id, index)
-                        local wrote = false
-                        local function before_dispatch(rechecked)
-                            if not d.context_is_current(mod, token) or tostring(d.current_character_id()) ~= tostring(character)
-                                or not same(clean_trait(rechecked), current) or pending(entries(mod), character)
-                                or d.safe_candidate_for_clone(new) ~= true then return false end
-                            -- Actual dispatch guard: demand a fresh native inventory snapshot.
-                            -- The next step also rechecks after the prior write.
-                            if equipped_swap_source(old, new) ~= true then return false end
-                            local journal = copy_entries(entries(mod))
-                            journal[key] = {
-                                character = tostring(character), gear_id = tostring(candidate_id),
-                                index = index, perk_id = targets[index].id, target_id = targets[index].id,
-                                source_id = tostring(source_id), from_id = current.id,
-                                from_tier = current.rarity, to_tier = 4,
-                            }
-                            if not pcall(persist, mod, journal) then
-                                info(mod, "clone-persistence-failed new=" .. tostring(candidate_id):sub(-8))
-                                return false
-                            end
-                            wrote = true
-                            return true
-                        end
-                        return d.replace_curio_perk(mod, token, store, candidate_id, index, targets[index], before_dispatch):next(function(changed, why_changed)
-                            if changed then
-                                if wrote then
-                                    local journal = copy_entries(entries(mod))
-                                    journal[key] = nil
-                                    if not pcall(persist, mod, journal) then
-                                        return false, "confirmed-write-journal-not-cleared"
-                                    end
-                                end
-                                completed = completed + 1
-                                info(mod, string.format("CLONE-perk-verified new=%s slot=%d %s:T%d->%s:T4",
-                                    tostring(candidate_id):sub(-8), index, current.id, current.rarity, targets[index].id))
-                                return step(index + 1)
-                            end
-                            -- Explicit backend rejection cannot apply a write;
-                            -- keep the OLD Curio and defer the entire replacement.
-                            if wrote and why_changed == "trait_not_unlocked_backend31" then
-                                local journal = copy_entries(entries(mod))
-                                journal[key] = nil
-                                if not pcall(persist, mod, journal) then
-                                    return false, "locked-backend-journal-not-cleared"
-                                end
-                            end
-                            if wrote and entries(mod)[key] then
-                                info(mod, "CLONE-uncertain new=" .. tostring(candidate_id):sub(-8)
-                                    .. " slot=" .. tostring(index) .. " (all inventory mutations fenced)")
-                                return false, "write-uncertain"
-                            end
-                            return false, "perk-" .. tostring(index) .. "-" .. tostring(why_changed)
-                        end):catch(function(err)
-                            info(mod, "CLONE-error new=" .. tostring(candidate_id):sub(-8) .. " slot=" .. index
-                                .. " (no replay): " .. tostring(err):sub(1, 120))
-                            return false, "native-exception-verify-intent"
-                        end)
-                    end)
-                end
-                return step(1)
-            end)
-        end)
-    end)
+    return assert(d.Promise).resolved(false, "automatic_curio_traits_disabled59")
 end
 
--- HOTFIX65: legacy historical-repair is permanently readback-only.
--- Not even a trusted saved preset authorizes autonomous recrafting of inventory.
 function Fin37.finish_equipped(mod, token, store, d)
     return Fin37.run(mod, token, store, d)
 end
 
+-- Recover historical native perk receipts for every exact known owner using
+-- the consecration owner's fresh backend GET. Never send a trait operation.
+function Fin37.reconcile_snapshot62(mod,profiles,gear)
+    local records=mod:get(JOURNAL)
+    if records==nil then return true,0 end
+    if type(records)~='table' or type(profiles)~='table' or type(gear)~='table' then return false,0 end
+    local MasterItems=require('scripts/backend/master_items')
+    local recovered=0
+    local clean={};for k,v in pairs(records) do clean[k]=v end
+    for key,row in pairs(records) do
+        if type(key)=='string' and type(row)=='table' and row.character~=nil and row.gear_id~=nil then
+            local owner,id=tostring(row.character),tostring(row.gear_id)
+            local raw=gear[id]
+            local idx=tonumber(row.index)
+            local tier=tonumber(row.to_tier) or 4
+            if profiles[owner] and type(raw)=='table' and tostring(raw.characterId or raw.character_id or '')==owner
+                and tostring(raw.uuid or raw.gear_id or raw.gearId or id)==id and idx and idx==math.floor(idx) and idx>=1 and idx<=3 then
+                local ok,item=pcall(MasterItems.get_item_instance,raw,id)
+                local perk=ok and item and item.item_type=='GADGET' and clean_trait(type(item.perks)=='table' and item.perks[idx])
+                local wanted=row.target_id or row.perk_id
+                if perk and type(wanted)=='string' and perk.id==wanted and perk.rarity==tier then
+                    clean[key]=nil;recovered=recovered+1
+                end
+            end
+        end
+    end
+    if recovered>0 then
+        local ok=pcall(persist,mod,clean)
+        if not ok then return false,0 end
+        info(mod,'legacy_trait_readback62 confirmed='..recovered..' trait_POST=false')
+    end
+    return true,recovered
+end
 function Fin37.outstanding(mod, character)
-    return character and pending(entries(mod), character) or false
+    local records=mod:get(JOURNAL)
+    if records~=nil and type(records)~='table' then return true end
+    for key,row in pairs(records or {}) do
+        if type(key)~='string' or type(row)~='table' or type(row.character)~='string' or row.character==''
+            or type(row.gear_id)~='string' or row.gear_id=='' then return true end
+    end
+    return character and pending(records or {}, character) or false
+end
+-- Exact historical native perk requests name one physical Curio. Do not
+-- generalize an unresolved row to unrelated weapons or other Curio IDs.
+-- Unknown identity stays fenced; no replay, deletion or metadata reset.
+function Fin37.weapon_scope64(mod,owner,gear)
+    local records=mod:get(JOURNAL)
+    if records==nil then return true end
+    if type(records)~='table' or type(gear)~='table' then return false end
+    local MasterItems=require('scripts/backend/master_items')
+    for key,row in pairs(records) do
+        if type(key)~='string' or type(row)~='table' or type(row.character)~='string'
+            or row.character=='' or type(row.gear_id)~='string' or row.gear_id=='' then return false end
+        local raw=gear[row.gear_id]
+        if row.character==owner then
+            if type(raw)~='table' or tostring(raw.characterId or raw.character_id or '')~=owner
+                or tostring(raw.uuid or raw.gear_id or raw.gearId or row.gear_id)~=row.gear_id then return false end
+            local ok,item=pcall(MasterItems.get_item_instance,raw,row.gear_id)
+            if not ok or not item or item.item_type~='GADGET' then return false end
+        end
+    end
+    return true
+end
+function Fin37.rarity_conflict64(mod,owner,id)
+    local records=mod:get(JOURNAL)
+    if records~=nil and type(records)~='table' then return true end
+    for key,row in pairs(records or {}) do
+        if type(key)~='string' or type(row)~='table' or type(row.character)~='string' or row.character==''
+            or type(row.gear_id)~='string' or row.gear_id=='' then return true end
+        if row.gear_id==id then return true end
+    end
+    return false
 end
 
 function Fin37.status(mod)
     local total = 0
     for _ in pairs(entries(mod)) do total = total + 1 end
-    return "CURIO37 EXACT-CLONE enabled=" .. tostring(mod:get(SETTING) ~= false)
+    return "CURIO37 EXACT-CLONE enabled=false"
         .. " pending_unverified=" .. total
-        .. " policy=equipped-old-3xT4-to-unequipped-better-godroll-only,historical-readback-only"
+        .. " policy=OFFLINE59-historical-readback-only"
 end
 
 Fin37.source_template = template

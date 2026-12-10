@@ -343,7 +343,30 @@ return function(shared)
     -- tactical decision. There is no first-N pairs() or arbitrary first-16
     -- siblings. The explicit CPU emergency ceilings are reported as TRUNCATED,
     -- never misreported as proof that a legal path does not exist.
-    local function native_route_search146(ws,lookup,max_steps,goal,require_special)
+    -- Ordered marks use the same decision-local scalar setup and fixed-time
+    -- resolver as the primary and fallback planners. The route BFS ends at
+    -- its first projected sweep; the existing melee engine owns later hits.
+    -- An unknown transition never becomes a parser-backed executable path.
+    local function ordered_route_step27(actions,ctx,state,edge)
+        local target=actions[edge.to]
+        if type(target)~='table' or type(state)~='table' then return nil end
+        local kind=edge.key=='light_attack' and 'light' or edge.key=='heavy_attack' and 'heavy'
+            or edge.key=='push_follow_up' and 'push_follow_up' or 'special'
+        local graph_edge={source_action=edge.from,action_name=edge.to,chain_key=edge.key,
+            entry=edge.native_link,kind=kind}
+        if target.kind=='sweep' then
+            local value=mod._sms.phase_root_route23(actions,graph_edge,nil,ctx,state)
+            if value then return {terminal=true,value=value} end
+            return nil
+        end
+        local next_state=mod._sms.ordered_setup_state27(actions,ctx,state,graph_edge)
+        if not next_state then return nil end
+        return {state=next_state}
+    end
+    local function route_state_key27(state)
+        return mod._sms.route_state_key27(state)
+    end
+    local function native_route_search146(ws,lookup,max_steps,goal,require_special,stop18,ctx27)
         local template=ws and ws.template
         local actions=template and template.actions
         local from=ws and ws.action_name
@@ -357,9 +380,19 @@ return function(shared)
         -- and after a native activation. Deduplicating by action NAME alone
         -- wrongly discards the special lane even when it has different input
         -- history. Keep two bounded graph states only for special route search.
-        local queue={{name=from,path={},has_special=false}}
+        local ordered=type(mod._sms.ordered_mark27)=='function' and mod._sms.ordered_mark27(template.name)
+        local projected
+        if ordered then
+            if not ctx27 or not ctx27.ordered_native27 or ctx27.weapon_template~=template or ctx27.root_action~=from
+                or not ctx27.fixed_identity25 or not ctx27._planner_budget45 then return nil,'ordered-context-unknown' end
+            projected={node=from,path={},elapsed=0,prev_hit_delay=0,contact_slot24=ctx27.contact_slot24,
+                powered=ctx27.runtime_special_active,special_expiry=ctx27.hammer146 and ctx27.hammer146.expires}
+        end
+        local queue={{name=from,path={},has_special=false,projected=projected}}
         local head=1
-        local visited={[require_special and (from..'|0') or from]=true}
+        local root_key=require_special and (from..'|0') or from
+        if ordered then root_key=root_key..'|'..route_state_key27(projected) end
+        local visited={[root_key]=true}
         local routes={}
         local node_budget=2048
         local edge_budget=8192
@@ -367,8 +400,12 @@ return function(shared)
         local found
         local player_ctx=ws.action and _local_player_ctx_raw()
         local timing=mod._sms.action_timing
-        local fixed_t=player_ctx and timing.fixed_time(ws,_now())
+        if not player_ctx or type(timing)~='table' or type(timing.fixed_time)~='function'
+            or type(timing.native_admission146)~='function' then return nil,'native-route-context-unknown' end
+        local fixed_t=timing.fixed_time(ws,_now())
+        if type(fixed_t)~='number' then return nil,'native-route-clock-unknown' end
         while head<=#queue do
+            if stop18 and stop18() then return nil,"shared-budget-deferred" end
             if info.visited>=node_budget or info.inspected>=edge_budget then
                 info.truncated=true;break
             end
@@ -381,15 +418,22 @@ return function(shared)
                         local key=native_chain_keys146[k]
                         local entries,count=chain_link_items146(links[key])
                         for n=1,count do
+                            if stop18 and stop18() then return nil,"shared-budget-deferred" end
                             if info.inspected>=edge_budget then info.truncated=true;break end
                             local item=entries.action_name and entries or entries[n]
                             info.inspected=info.inspected+1
                             local edge=native_parser_step146(template,actions,node.name,key,item,lookup)
                             -- Only the initial node has a currently observable native branch.
                             -- Future branches are revalidated at the time of their input.
-                            if edge and node.name==from and player_ctx and fixed_t then
+                            if edge and #node.path==0 then
                                 local legal=timing.native_admission146(ws,player_ctx,key,edge.to,fixed_t,edge.raw)
-                                if legal~=true then edge=nil end -- NEXT5: fail closed on unknown native admission
+                                if legal~=true then edge=nil end -- current live admission only at first step
+                            end
+                            local projection
+                            if edge and ordered then
+                                projection=ordered_route_step27(actions,ctx27,node.projected,edge)
+                                if not projection then edge=nil
+                                elseif projection.terminal then edge.ordered_value27=projection.value end
                             end
                             if edge then
                                 info.parsed=info.parsed+1
@@ -404,19 +448,29 @@ return function(shared)
                                         or key=='special_action_release') or false
                                 local seen_key=require_special
                                     and (edge.to..(has_special and '|1' or '|0')) or edge.to
+                                if ordered then seen_key=seen_key..'|'..route_state_key27(projection.state) end
                                 if (edge.to==goal and (not require_special or has_special))
-                                    or not visited[seen_key] then
+                                    or ordered and projection.terminal or not visited[seen_key] then
                                     local path={}
                                     for j=1,#node.path do path[j]=node.path[j] end
                                     path[#path+1]=edge
                                     if not require_special or has_special then
-                                        routes[edge.to]=path
+                                        -- For selected ordered routes, compare only phase-qualified
+                                        -- final sweeps, retaining the best of distinct setup paths.
+                                        local old=routes[edge.to]
+                                        local a=edge.ordered_value27
+                                        local b=old and old[#old].ordered_value27
+                                        if not ordered or not old or a and (not b or
+                                            a.projected_lethal and (not b.projected_lethal or a.projected_lethal<b.projected_lethal)
+                                            or not a.projected_lethal and not b.projected_lethal and a.value>b.value) then
+                                            routes[edge.to]=path
+                                        end
                                         if edge.to==goal then found=path;break end
                                     end
-                                    if not visited[seen_key] then
+                                    if not visited[seen_key] and (not ordered or projection.state) then
                                         visited[seen_key]=true
                                         queue[#queue+1]={name=edge.to,path=path,
-                                            has_special=has_special}
+                                            has_special=has_special,projected=projection and projection.state}
                                     end
                                 end
                             end
@@ -438,14 +492,14 @@ return function(shared)
         if goal then return found,info.reason end
         return routes,info.reason
     end
-    function mod._sms.native_chain_routes146(ws,lookup,max_steps)
-        return native_route_search146(ws,lookup,max_steps,nil)
+    function mod._sms.native_chain_routes146(ws,lookup,max_steps,ctx27)
+        return native_route_search146(ws,lookup,max_steps,nil,nil,nil,ctx27)
     end
-    function mod._sms.native_chain_route146(ws,goal,lookup,max_steps)
-        return native_route_search146(ws,lookup,max_steps,goal)
+    function mod._sms.native_chain_route146(ws,goal,lookup,max_steps,ctx27)
+        return native_route_search146(ws,lookup,max_steps,goal,nil,nil,ctx27)
     end
-    function mod._sms.native_chain_special_routes_next4(ws,lookup,max_steps)
-        return native_route_search146(ws,lookup,max_steps,nil,true)
+    function mod._sms.native_chain_special_routes_next4(ws,lookup,max_steps,stop18,ctx27)
+        return native_route_search146(ws,lookup,max_steps,nil,true,stop18,ctx27)
     end
     -- NEXT3: when Core's canonical cache setter rejects one of a two-key
     -- push-followup releases, cancellation is NOT proof that both owned keys
@@ -1214,8 +1268,9 @@ return function(shared)
         if plan then
             local normal=plan.first and actions[plan.first.action_name]
             if not normal then return nil end
-            nvalue=mod._sms.attack_utility(normal,ctx.runtime_special_active==true,ctx)
-            if not lifecycle_finite146(nvalue) then return nil end
+            local features,damage
+            nvalue,features,damage=mod._sms.attack_utility(normal,ctx.runtime_special_active==true,ctx)
+            if not lifecycle_finite146(nvalue) or (damage and damage.phase_unknown22) then return nil end
         end
         local distance=tonumber(ctx.status.distance)
         local observed_t=ctx.status.t
@@ -1229,8 +1284,36 @@ return function(shared)
         -- special step somewhere in the same bounded, parser-backed path.
         local budget=ctx._planner_budget45
         if budget and budget.stop() then return nil end
-        local routes=mod._sms.native_chain_special_routes_next4(ws,nil,4)
+        local routes=mod._sms.native_chain_special_routes_next4(ws,nil,4,budget and budget.stop,ctx)
         if type(routes)~='table' then return nil end
+        if ctx.ordered_native27 then
+            local baseline=first and mod._sms.phase_root_route23(actions,first,nil,ctx)
+            if not baseline then
+                local frontier=mod._sms.ordered_frontier27(actions,ctx,{node=ctx.root_action,path={},elapsed=0,
+                    prev_hit_delay=0,contact_slot24=ctx.contact_slot24,powered=ctx.runtime_special_active})
+                baseline=frontier and frontier.phase_frontier23
+            end
+            if not baseline then return nil end
+            local best
+            for name,path in pairs(routes) do
+                if budget and budget.stop() then return nil end
+                local action=actions[name]
+                local final=path[#path]
+                local value=final and final.ordered_value27
+                if value and type(action)=='table' and action.kind=='sweep' and route_owned_releases_next4(path)
+                    and not (normal_from_sweep and path[1].key=='block')
+                    and value.contact<math.max(.1,(tonumber(ctx.imminent_tti) or 9)-.3) then
+                    local reach=mod._sms.verified_sweep_reach146(ws,action)
+                    local wins=value.projected_lethal and (not baseline.projected_lethal or value.projected_lethal<baseline.projected_lethal)
+                        or not baseline.projected_lethal and not value.projected_lethal and value.value>baseline.value
+                    if reach and reach>=distance and wins and (not best or value.value>best.score) then
+                        best={path=path,goal=name,action=action,score=value.value,estimated_first_hit=value.contact,
+                            score_basis='ordered-native-shared-phase-route27'}
+                    end
+                end
+            end
+            return best
+        end
         local names={}
         for name,path in pairs(routes) do
             if type(name)=='string' and #path>=1 and #path<=4 then
@@ -1251,9 +1334,10 @@ return function(shared)
                 and (action.damage_window_start~=nil or action.damage_window_end~=nil) then
                 local reach=mod._sms.verified_sweep_reach146(ws,action)
                 if reach and reach>=distance then
-                    local value,features=mod._sms.attack_utility(action,
+                    local value,features,damage=mod._sms.attack_utility(action,
                         ctx.runtime_special_active==true,ctx)
-                    if features and features.direct and lifecycle_finite146(value) then
+                    if features and features.direct and lifecycle_finite146(value)
+                        and not (damage and damage.phase_unknown22) then
                         -- Conservative sequence value: first-hit utility must
                         -- repay the entire activation + native parser hold cost.
                         -- This is a planning estimate, NOT runtime admission.

@@ -45,6 +45,7 @@ function M.install(shared)
     function G:reset()
         self.units=setmetatable({}, {__mode='k'})
         self.cursor=nil
+        self.hazard_cursor47=nil
         self.totem_cursor=nil
         self.last_scan=-100
         self.check_t=0
@@ -74,10 +75,33 @@ function M.install(shared)
     function G:enabled(name)
         return Policy.enabled(name,settings())
     end
+    local function hazard_name47(ext)
+        if not ext or ext._hazard_shape~='barrel' or method(ext,'current_state')~='idle' then return nil end
+        local content=method(ext,'content')
+        if content=='explosion' then return 'explosive_barrel' end
+        if content=='fire' then return 'fire_barrel' end
+    end
     function G:discover(t)
         self:session_check()
         if type(t)~='number' or t-self.last_scan<0.85 then return end
         self.last_scan=t
+        -- Current game uses a separate HazardPropSystem registry. Recover
+        -- existing/late-join barrels with the same bounded discovery owner.
+        local hs=system('hazard_prop_system')
+        local hm=hs and hs._unit_to_extension_map
+        if type(hm)=='table' then
+            local hc=self.hazard_cursor47
+            for _=1,48 do
+                local ok,unit,he=pcall(next,hm,hc)
+                if not ok or not unit then hc=nil;break end
+                hc=unit
+                local name=hazard_name47(he)
+                if name then
+                    if not self.units[unit] or self.units[unit].name~=name then self:register(unit,name) end
+                end
+            end
+            self.hazard_cursor47=hc
+        end
         -- Unit data maps can be large. Inspect at most 192 entries on this tick;
         -- never enumerate all world objects in a fixed/render frame.
         local uds=system('unit_data_system')
@@ -102,6 +126,10 @@ function M.install(shared)
         local allowed=data and (manual or self:enabled(data.name) or
             (staff_totem==true and data.name=='nurgle_totem'))
         if not allowed or not live(unit) then return false end
+        local hazard=extension(unit,'hazard_prop_system')
+        if hazard then
+            return hazard_name47(hazard)==data.name
+        end
         local health=extension(unit,'health_system')
         local destructible=extension(unit,'destructible_system')
         if not health and not destructible then return false end
@@ -196,28 +224,231 @@ function M.install(shared)
         return found_owner
     end
     function G:enemy_benefit(point,radius)
+        local owner=mod._cached_player_unit
+        local nearby=shared._nearby_enemy_units146
+        local core=get_mod('SmartCombatCore')
+        local guard=core and core.daemonhost_policy
+        if not owner or type(nearby)~='function' or not guard then return false,0 end
+        local units,known=nearby(owner,radius,point,false)
+        if known~=true or #units>128 then return false,0 end
+        local count,priority,value=0,false,0
+        for _,unit in ipairs(units) do
+            if live(unit) and shared._health_alive(unit) then
+                local breed,_,tags=shared._breed(unit)
+                if not breed or not guard.target_allowed(unit,breed) then return false,0 end
+                count=count+1
+                local important=tags and (tags.elite==true or tags.special==true or tags.monster==true)
+                priority=priority or important==true
+                value=value+(tags and tags.monster==true and 5 or important and 4 or 1)
+            end
+        end
+        return count>=3 or priority,value
+    end
+    local function finite48(v)
+        return type(v)=='number' and v==v and v~=math.huge and v~=-math.huge
+    end
+    -- These are the game's native cover, health-cap and navmesh queries,
+    -- not observations of future damage or movement. No action/state writes.
+    local Hazard48=require('scripts/settings/hazard_prop/hazard_prop_settings')
+    local Nav48=require('scripts/utilities/nav_queries')
+    local DamageProfile49=require('scripts/utilities/attack/damage_profile')
+    local DamageCalculation49=require('scripts/utilities/attack/damage_calculation')
+    local Armor49=require('scripts/utilities/attack/armor')
+    local Constants48=require('scripts/settings/player_character/player_character_constants')
+    local function covered48(point,u,actor,breed)
+        local world=shared._physics_world and shared._physics_world()
+        local node=safe(Actor.node,actor)
+        local pos=node and safe(Unit.world_position,u,node)
+        if not world or not pos then return nil end
+        local delta=pos-point
+        local distance=Vector3.length(delta)
+        local adjustment=breed.explosion_radius or 0
+        if not finite48(distance) or not finite48(adjustment) or distance<=.001 then return nil end
+        local hit_distance=math.max(distance-adjustment,0)
+        if hit_distance<=.001 then return false end
+        local ok,hit,_,_,_,cover=pcall(PhysicsWorld.raycast,world,pos,-delta/distance,.95*hit_distance,
+            'closest','types','statics','collision_filter','filter_explosion_cover')
+        if not ok then return nil end
+        if not hit then return false end
+        local cover_unit=cover and safe(Actor.unit,cover)
+        -- Native cover with its own health does not stop queued explosions.
+        if not cover_unit or not live(cover_unit) then return nil end
+        local query,health=pcall(ScriptUnit.has_extension,cover_unit,'health_system')
+        if not query then return nil end
+        return not health
+    end
+    local function displacement_known48(u,point,breed,profile,ud)
+        local keys=breed.hit_reaction_keys
+        local catapult=keys and profile[keys.catapulting_template]
+        if not catapult then return false end
+        local locomotion=method(ud,'read_component','locomotion')
+        local position=locomotion and locomotion.position
+        local gravity=Constants48.gravity
+        local node=safe(Unit.node,u,catapult.direction_from_node)
+        local spine=node and safe(Unit.world_position,u,node)
+        if not position or not spine or not finite48(gravity) or gravity<=0
+            or not finite48(catapult.force) or catapult.force<=0
+            or not finite48(catapult.z_force) or catapult.z_force<=0 then return false end
+        local direction=Vector3.flat(spine-point)
+        local length=Vector3.length(direction)
+        if not finite48(length) or length<=.001 then return false end
+        direction=direction/length
+        local nav=Managers and Managers.state and Managers.state.nav_mesh
+        local world=method(nav,'nav_world')
+        local traverse=method(nav,'client_traverse_logic')
+        if not world then return false end
+        -- Require a level, connected game platform under the conservative
+        -- native displacement envelope; no inference from health alone.
+        local distance=catapult.force*(2*catapult.z_force/gravity)+2
+        local previous=position
+        for i=0,4 do
+            local sample=position+direction*(distance*i/4)
+            local projected=safe(Nav48.position_on_mesh,world,sample,.5,.5,traverse)
+            if not projected or math.abs(projected.z-position.z)>.5 then return false end
+            if i>0 and safe(Nav48.ray_can_go,world,previous,projected,traverse,.5,.5)~=true then return false end
+            previous=projected
+        end
+        return true
+    end
+    -- Evaluate the native game's damage profile, not power_distribution as HP.
+    -- Do NOT call DamageTakenCalculation.calculate_attack_result: it can spend
+    -- an ability resource. This is a conservative pre-absorption forecast only.
+    local function ordinary_exposure49(prop,u,actor,breed,template,point,hp,health,toughness,buff)
+        local profile=template.damage_profile
+        local native=Hazard48.explosion_settings
+        local zone=actor and safe(shared.HitZone.get,u,actor)
+        local armor=zone and safe(Armor49.armor_type,u,breed,zone.name,native.attack_type)
+        local target=profile and safe(DamageProfile49.target_settings,profile,0)
+        local lerp=profile and safe(DamageProfile49.lerp_values,profile,prop,0)
+        local p=POSITION_LOOKUP and POSITION_LOOKUP[u]
+        local pp=POSITION_LOOKUP and POSITION_LOOKUP[prop]
+        local dist=p and pp and Vector3.distance(p,pp)
+        if not live(prop) or not zone or not armor or armor~='player' or not target or not lerp
+            or not finite48(dist) or not finite48(template.static_power_level)
+            or template.damage_falloff~=false or profile.ignore_toughness~=true then return nil end
+        local stats=method(buff,'stat_buffs')
+        if type(stats)~='table' then return nil end
+        -- Current native husk stats may be empty; calculate both visible and
+        -- neutral-buff estimates, never rely on unseen protection or immunity.
+        local function estimate(stat,extension49)
+            return safe(DamageCalculation49.calculate,profile,template.damage_type,target,lerp,
+                zone.name,template.static_power_level,native.charge_level,breed,nil,nil,false,false,false,
+                false,false,false,native.attack_type,nil,stat,nil,extension49,false,
+                health,toughness,armor,0,0,false,dist,u,nil,0,1,prop,prop,nil,0)
+        end
+        local neutral=estimate({},nil)
+        local visible=estimate(stats,buff)
+        if not finite48(neutral) or not finite48(visible) or neutral<0 or visible<0 then return nil end
+        -- Allow only low predicted exposure with a reserve for stale remote
+        -- modifiers. Not a guarantee of actual damage, nor a protection flag.
+        return math.max(neutral,visible)*1.5
+    end
+    local function limited_exposure48(prop,u,actor,point,breed,template,center_distance,value)
+        if value<4 or not template or not finite48(template.close_radius) or center_distance<template.close_radius then return false,'close-or-low-value' end
+        local ud=extension(u,'unit_data_system')
+        local health=extension(u,'health_system')
+        local toughness=extension(u,'toughness_system')
+        local buff=extension(u,'buff_system')
+        local state=method(ud,'read_component','character_state')
+        -- Only normal, supported movement states; disabled, falling and
+        -- interacting players remain protected, including the local owner.
+        local name=state and state.state_name
+        if name~='walking' and name~='sprinting' then return false,'vulnerable-or-unknown-state' end
+        local hp=method(health,'current_health')
+        local percent=method(health,'current_health_percent')
+        local tp=method(toughness,'current_toughness_percent')
+        if not finite48(hp) or hp<=0 or not finite48(percent) or percent<.7
+            or not finite48(tp) or tp<.5 then return false,'low-or-unknown-health' end
+        if not buff or safe(buff.has_keyword,buff,'burning')~=false
+            or safe(buff.has_keyword,buff,'damage_volume_burning')~=false then return false,'existing-hazard' end
+        local cap
+        if method(health,'is_invulnerable')==true then cap=0
+        elseif method(buff,'has_keyword','limit_health_damage_taken')==true then
+            local stats=method(buff,'stat_buffs')
+            cap=stats and stats.max_health_damage_taken_per_hit
+        end
+        -- Husk stat_buffs is empty in 1.14; absence of a cap is UNKNOWN,
+        -- not a zero estimate. Native barrel damage bypasses toughness.
+        local qualified_cap=finite48(cap) and cap>=0 and cap<=hp*.1
+        local predicted=not qualified_cap and ordinary_exposure49(prop,u,actor,breed,template,point,hp,health,toughness,buff)
+        if not qualified_cap and (not finite48(predicted) or predicted>hp*.2 or hp-predicted<40) then
+            return false,'ordinary-damage-reserve-unqualified49'
+        end
+        local profile=template.damage_profile
+        if not profile or profile.ignore_toughness~=true
+            or not displacement_known48(u,point,breed,profile,ud) then return false,'displacement-unqualified' end
+        local fraction=(qualified_cap and cap or predicted)/hp
+        if not finite48(fraction) or fraction<0 or fraction>.2 then return false,'unqualified-risk-fraction50' end
+        return true,qualified_cap and 'limited-native-cap-prediction' or 'limited-native-damage-prediction49',fraction
+    end
+    function G:barrel_team_safe48(prop,point,radius,fire,value)
         local sides=system('side_system')
         local owner=mod._cached_player_unit
         local side=sides and sides.side_by_unit and sides.side_by_unit[owner]
-        local enemy_lookup=side and side.enemy_units_lookup
-        if type(enemy_lookup)~='table' then return false end
-        local seen,count=0,0
-        for unit in pairs(enemy_lookup) do
-            seen=seen+1
-            if seen>128 then return false end -- unknown density: no explosive trigger
-            if live(unit) then
-                local p=safe(Unit.world_position,unit,1)
-                if p and Vector3.length_squared(p-point)<=radius*radius then
-                    count=count+1
-                    if count>=3 then return true end
+        local players=side and side.valid_player_units
+        local hz=shared.HitZone
+        local native=fire and Hazard48.fire_settings or Hazard48.explosion_settings
+        local template=native and native.explosion_template
+        if type(players)~='table' or #players<1 or #players>8 or not hz
+            or not template or template.radius~=radius then return false,'unknown-team-or-template' end
+        local found,exposed,aggregate=false,0,0
+        local seen={}
+        for _,u in ipairs(players) do
+            if u==owner then found=true end
+            if live(u) and not seen[u] then
+                seen[u]=true
+                local breed=shared._breed(u)
+                local names=safe(hz.get_actor_names,u,hz.hit_zone_names.center_mass)
+                local actor=names and names[1] and safe(Unit.actor,u,names[1])
+                local center=actor and safe(Actor.position,actor)
+                if not breed or not center then return false,'unknown-center' end
+                local pad=breed.broadphase_radius or 1
+                if not finite48(pad) or pad<0 then return false,'unknown-breed-radius' end
+                local reach=radius+pad*.5
+                local d=Vector3.length_squared(center-point)
+                if not finite48(d) or d<0 then return false,'unknown-distance' end
+                -- Fire has a distinct persistent native liquid spread. Its
+                -- footprint/escape remains unresolved; never equate cover
+                -- or a per-hit health cap with protection from repeated fire.
+                if fire and d<=math.max(reach,radius+2)^2 then return false,'persistent-fire-unqualified' end
+                if not fire and d<=reach*reach then
+                    local cover=covered48(point,u,actor,breed)
+                    if cover==nil then return false,'unknown-native-cover' end
+                    if not cover then
+                        exposed=exposed+1
+                        local node=safe(Actor.node,actor)
+                        local pos=node and safe(Unit.world_position,u,node)
+                        if not pos then return false,'unknown-native-hit-position' end
+                        local hit_distance=math.max(0,Vector3.length(pos-point)-(breed.explosion_radius or 0))
+                        if not finite48(hit_distance) then return false,'unknown-native-hit-distance' end
+                        local allowed,why,fraction=limited_exposure48(prop,u,actor,point,breed,template,hit_distance,value)
+                        if not allowed then return false,why end
+                        -- Each teammate independently passes every existing
+                        -- native-state and platform safeguard. Use the same
+                        -- conservative total fractional HP budget as the old
+                        -- single-recipient ceiling, not a head-count veto.
+                        if not finite48(fraction) then return false,'unqualified-team-risk50' end
+                        aggregate=aggregate+fraction
+                        if aggregate>.2 then return false,'aggregate-exposure-budget50' end
+                    end
                 end
             end
         end
-        return false
+        return found,found and (exposed>0 and 'limited-native-team-exposure-prediction50' or 'no-qualified-exposure') or 'owner-missing'
     end
     function G:point(unit,staff_totem)
         local data=self.units[unit]
         if not data or not self:damageable(unit,staff_totem) then return nil end
+        local hazard=extension(unit,'hazard_prop_system')
+        if hazard and hazard_name47(hazard)==data.name then
+            for _,name in ipairs({'c_intact_destructible','c_intact'}) do
+                local index=safe(Unit.find_actor,unit,name)
+                local actor=index and safe(Unit.actor,unit,index)
+                local point=actor and safe(Actor.position,actor)
+                if point then return point end
+            end
+            return nil
+        end
         local preferred={'c_destructible','c_intact_destructible',
             'c_destructible_ice_01','c_destructible_ice_02','c_destructible_ice_03',
             'c_destructible_ice_04','c_destructible_ice_05'}
@@ -246,6 +477,15 @@ function M.install(shared)
         if not data or not self:damageable(unit,staff_totem or electro) then return false end
         -- Reject broken mesh and generic collision proxies. Actor identity from
         -- the native shooting ray must match a declared destructible actor.
+        local hazard=extension(unit,'hazard_prop_system')
+        if hazard and hazard_name47(hazard)==data.name then
+            local colliders=hazard._intact_colliders
+            if type(colliders)~='table' then return false end
+            for _,intact in ipairs(colliders) do
+                if actor and actor==intact then return true end
+            end
+            return false
+        end
         local names={'c_destructible','c_intact_destructible','c_destructible_ice_01',
             'c_destructible_ice_02','c_destructible_ice_03','c_destructible_ice_04',
             'c_destructible_ice_05'}
@@ -322,8 +562,24 @@ function M.install(shared)
             -- No inferred blast radius for miscellaneous environmental props.
             -- Only named, native explosion templates with a known radius qualify.
             local radius=spec.radius
-            hazard_safe=radius and self:ally_clear(point,radius+2) or false
-            benefit=hazard_safe and self:enemy_benefit(point,radius) or false
+            local hazard=extension(unit,'hazard_prop_system')
+            if radius and hazard and hazard_name47(hazard)==data.name then
+                local node=safe(Unit.node,unit,'c_explosion')
+                local center=node and safe(Unit.world_position,unit,node)
+                if center then
+                    local value
+                    benefit,value=self:enemy_benefit(center,radius)
+                    if benefit then
+                        hazard_safe=self:barrel_team_safe48(unit,center,radius,data.name=='fire_barrel',value)
+                    else hazard_safe=false end
+                end
+            elseif radius and not hazard then
+                -- Legacy component charge/origin may differ. Keep its previous
+                -- conservative exclusion and require exact registered template.
+                local native=data.explosion
+                hazard_safe=native and native.radius==radius and self:ally_clear(point,radius+2) or false
+                benefit=hazard_safe and self:enemy_benefit(point,radius) or false
+            end
         end
         local admitted,reason=Policy.admit({name=data.name,settings=settings(),alive=live(unit),
             damageable=self:damageable(unit),line_of_sight=visible==true,
@@ -415,8 +671,8 @@ function M.install(shared)
         end
     end)
     -- Explosive props have a separate native component instead of PropData.
-    -- They remain OFF by default. Even when enabled, ally and enemy checks
-    -- MUST prove safety and benefit before admission.
+    -- Defaults apply only to new settings. Existing saved choices are retained.
+    -- Native current effect and team/benefit checks remain required.
     for _,class in ipairs({'Explosive','ExplosiveOnImpact'}) do
         local hook_ok,hook_err=pcall(mod.hook_safe,mod,class,'init',function(ext,unit)
             local t=ext and ext._explosion_template

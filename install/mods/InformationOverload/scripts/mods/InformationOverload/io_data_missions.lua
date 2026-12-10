@@ -17,7 +17,7 @@ local havoc_ok,HavocTemplates=pcall(require,"scripts/settings/circumstance/templ
 local function havoc_modifier(id)
  return havoc_ok and type(HavocTemplates)=="table"and HavocTemplates[id]~=nil
 end
-M.class_order={"veteran","zealot","psyker","ogryn","adamant","broker","cryptic"}
+M.class_order={"veteran","zealot","psyker","ogryn","adamant","broker","cryptic","dauntless"}
 M.fmt=Overview.compact
 function M.one(n)if type(n)~="number"then return DASH end;local s=string.format("%.1f",n);local i,f=s:match("^(%d+)(%.%d)$");return i and Overview.commas(tonumber(i))..f or s end
 -- a dropdown anywhere on the page; options are {value,label,current,n,ind} or {head=label}

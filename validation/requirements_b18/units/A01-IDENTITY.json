@@ -228,5 +228,21 @@
   ],
   "latest_state": "PENDING_LATEST_SOURCE_RECONCILIATION",
   "validation_status": "NOT_ATTEMPTED",
-  "do_not_execute_validation": true
+  "do_not_execute_validation": true,
+  "additive_runtime_feedback": [
+    {
+      "id": "B18-OFFLINE22-LOCAL-THREATS-ALLY-PROTECTION-TRUSTED-RESCUE-20261207/N",
+      "disposition": "IMPLEMENTED_AWAITING_EXTERNAL_VALIDATION",
+      "contract": "Verified whitelisted human only: existing trusted rescue destination 42->63 including fallback, path dots 28->42, trusted world label/shadow 17->26; ordinary route visuals unchanged. Green centered URATUJ with Prophet font/position/scale/shadow, adjacent when actual warning active, no countdown bar; independent of successful A*. Same existing target and bounded route/trust lifecycle, no movement, whitelist mutation or second HUD manager.",
+      "implemented": [
+        "TrustedRescueRoute.show_markers sizes 63/42 and per-marker trusted_rescue22 flag; existing fallback retains blocked/no-route meaning. SafeRoute_marker.on_enter sets own label/shadow to 26, ordinary 17 and restores layout 286x44 for ordinary markers; enlarged trusted label area 429x66. Route constants and navigation safety unchanged.",
+        "TrustedRescueRoute.trusted_human22/get_target/update revalidate exact human and existing read-only registry trust, current help status/range and owner/world/HUD. s:draw_hud22 owns one immediate screen GUI, retires on relevant lifecycle; draws URATUJ Color(255,90,230,110) at Prophet-compatible normal center/vertical position, proxima_nova_bold, height/1080, exact size formula and dark shadow; defaults 30/30 if Prophet disabled/unavailable. Prophet _draw_countdown_text exposes actually drawn warning/bar per frame and calls the existing SafeRoute drawing owner after its update; rescue moves to adjacent line only when warning drawn. No per-render roster/path scan, no successful A* requirement."
+      ],
+      "remaining": [],
+      "record": "validation/requirements_b18/incidents/B18-OFFLINE22-LOCAL-THREATS-ALLY-PROTECTION-TRUSTED-RESCUE-20261207/INCIDENT_RECORD.json",
+      "supplemental_acceptance": "validation/requirements_b18/incidents/B18-OFFLINE22-LOCAL-THREATS-ALLY-PROTECTION-TRUSTED-RESCUE-20261207/PROTECTION_RESCUE_ACCEPTANCE_CASES.json",
+      "acceptance": "NOT_ATTEMPTED",
+      "latest_source_checkpoint": "OFFLINE-22"
+    }
+  ]
 }

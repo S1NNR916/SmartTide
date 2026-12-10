@@ -1354,16 +1354,10 @@ local localization = {
 	-- BetterInventory 3.7.x upstream additions retained by v4.5.59 merge.
 	automatic_curio_consecrate_failed = { en = "Curio consecration paused after a backend or persistence error. Pending work is retained for reconciliation." },
 	automatic_curio_consecrate_materials = { en = "Curio consecration paused: insufficient crafting materials. Pending Curios will be checked again automatically." },
-	automatic_curio_complete_final_t4 = {
-        en = "Copy ALL three Tier IV perks from the Curio being replaced",
-        pl = "Kopiuj wszystkie 3 perki zastępowanego Curio do Tier IV",
-    },
-    automatic_curio_complete_final_t4_tooltip = {
-        en = "ON by default. Before replacing a Curio, copy the exact three old perk TYPES into the stronger new Curio, slot by slot, all at Tier IV. Requires known old/new perks, rarity 5, a native budget quote for the entire batch, live material checks, backend unlock acceptance and verified readback. Up to three serialized native writes in one pass; there is no atomic three-perk backend transaction. If a step fails, keep the old Curio equipped and do not destroy the partial spare. Never arbitrarily upgrade perks on an already equipped Curio without a known original template.",
-        pl = "Domyślnie ON. Przed podmianą Curio odtwarza na nowym przedmiocie wszystkie 3 RODZAJE perków starego Curio, w tych samych slotach i wszystkie na Tier IV. Wymaga znanych perków, rzadkości 5, wyceny łącznej, materiałów i akceptacji odblokowania przez backend. Do 3 kolejnych potwierdzanych operacji w jednym przebiegu; backend nie oferuje atomowego zapisu trzech perków. Po błędzie stare Curio pozostaje wyposażone, a niedokończona kopia nie jest usuwana. Bez znanego wzorca nie zmienia losowo perków już wyposażonego Curio.",
-    },
-	automatic_curio_consecrate_transcendent = { en = "Automatic Curio consecration (disabled by HOTFIX60)" },
-	automatic_curio_consecrate_transcendent_tooltip = { en = "HOTFIX60: This legacy setting is retained for compatibility but automatic Curio rarity upgrades are always blocked. Only manual rarity upgrades are allowed. Verified Transcendent GodRoll perk copying remains available." },
+    automatic_curio_complete_final_t4 = { en = "Automatic Curio perk copying (disabled)", pl = "Automatyczne kopiowanie perkow Curio (wylaczone)" },
+    automatic_curio_complete_final_t4_tooltip = { en = "OFFLINE59: no automatic Curio perk or blessing changes; historical intents are readback-only.", pl = "OFFLINE59: bez automatycznych zmian perkow i blogoslawienstw Curio; stare operacje tylko do uzgodnienia." },
+    automatic_curio_consecrate_transcendent = { en = "Upgrade verified GodRoll Curios to Transcendent" },
+    automatic_curio_consecrate_transcendent_tooltip = { en = "Automatically consecrate verified owned GodRoll Curios to rarity 5, with native costs, reserves and durable readback. No automatic perk changes." },
 	automatic_curio_consecrate_uncertain = { en = "An interrupted Curio upgrade is still unconfirmed. Automatic retry is blocked until its rarity advances; check the Curio at Hadron." },
 	sort_option_base_level_asc = { en = "ItemSorting: base rating, lowest to highest", ["zh-cn"] = "ItemSorting：基础评级，从低到高" },
 	sort_option_base_level_desc = { en = "ItemSorting: base rating, highest to lowest", ["zh-cn"] = "ItemSorting：基础评级，从高到低" },

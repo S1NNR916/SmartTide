@@ -8,6 +8,7 @@ local local_native=setmetatable({}, {__mode='k'})
 local native_seen21=setmetatable({}, {__mode='k'})
 local observation_serial21=0
 local current44
+local finishing43=setmetatable({}, {__mode="k"})
 local unpack44=unpack or table.unpack
 local function pack44(...) return {n=select("#",...),...} end
 local weapon_rows,weapon_row_count={},0
@@ -49,7 +50,7 @@ function M.accept(owner, local_unit)
     return owner ~= nil and local_unit ~= nil and owner == local_unit
 end
 function M.reset()
-    current44=nil
+    current44=nil;finishing43=setmetatable({}, {__mode="k"})
     weapon_rows={};weapon_row_count=0
     active=setmetatable({}, {__mode='k'});routes=setmetatable({}, {__mode='k'})
     local_native=setmetatable({}, {__mode='k'})
@@ -71,6 +72,10 @@ function M.summary()
         local_contact_returns143=counters.local_contact_returns143 or 0,
         owned_contact_returns143=counters.owned_contact_returns143 or 0,
         owned_route_contact_returns143=counters.owned_route_contact_returns143 or 0,
+        contact_reasons43=counters.contact_reasons43 or {},
+        report_reasons43=counters.report_reasons43 or {},
+        termination43=counters.termination43 or {},
+        observed_contacts43=counters.observed_contacts43 or 0,
         server_effect_next10='UNKNOWN'}
 end
 -- NEXT11: deterministic *reason*, not a weaker ownership check. Every local
@@ -199,32 +204,58 @@ local function main_time()
 end
 -- Server/host reports are enqueued inside Attack.execute. RPC reports do
 -- not carry the native action identity and cannot resolve this scope later.
-function M.contact44(self,profile,target,t,epoch)
+-- All evidence stays within this exact synchronous native call. A report
+-- arriving after the native return has no contact token, even on a host.
+local function count43(bucket,key)
+    local rows=counters[bucket]
+    if not rows then rows={};counters[bucket]=rows end
+    rows[key]=(rows[key] or 0)+1
+end
+function M.contact44(self,profile,target,t,epoch,clock,owner)
     if not target or type(profile)~='table' or type(profile.name)~='string' or not finite21(t) then return nil end
+    if not clock or type(clock.generation)~='function' or type(clock.simulation_generation)~='function' then return nil end
+    local generation,simulation=clock:generation(),clock:simulation_generation()
+    if generation==nil or simulation==nil or not owner or M.owner(self)~=owner then return nil end
     local component=rawget(self,'_weapon_action_component')
+    local template=rawget(self,'_weapon_template')
     local slot=active[self]
     local native=local_native[self]
-    if not component then return nil end
+    if not component or not native or native.owner43~=owner or native.epoch43~=epoch
+        or native.generation43~=generation or native.simulation43~=simulation
+        or native.template~=template or native.id~=component.action_context_id
+        or native.start~=component.start_t or native.action~=component.current_action_name then return nil end
     local intent=slot and slot.id==component.action_context_id
-        and slot.native_start==component.start_t and slot.action==component.current_action_name and slot.intent or nil
-    if intent and (intent.epoch146~=epoch or intent.input_source23~='melee_trigger' or intent.observed~=1
-        or intent.route_receipt139) then intent=nil end
-    local manual=native and native.trace21 and native.trace21.manual_witness21==true
-        and native.id==component.action_context_id and native.start==component.start_t
-        and native.action==component.current_action_name
+        and slot.native_start==component.start_t and slot.action==component.current_action_name
+        and slot.owner_r8==owner and slot.generation_r8==generation and slot.simulation_r8==simulation
+        and slot.intent or nil
+    if intent and (intent.template_ref~=template or intent.epoch146~=epoch or intent.input_source23~='melee_trigger'
+        or intent.observed~=1 or intent.route_receipt139) then intent=nil end
+    local manual=native.trace21 and native.trace21.manual_witness21==true
     if not intent and not manual then return nil end
     return {target=target,profile=profile,t=t,epoch=epoch,intent=intent,manual=manual,
+        owner=owner,action_ref=self,component=component,template=template,clock=clock,
+        generation=generation,simulation=simulation,id=component.action_context_id,
+        start=component.start_t,action=component.current_action_name,
         outcome=intent and slot.outcome or nil}
 end
 function M.match_report44(target,profile,t,epoch)
     local c=current44
-    if not c or c.target~=target or c.profile~=profile or c.epoch~=epoch or not finite21(t) or t<c.t then
-        return nil,nil,'native-contact-not-observed'
-    end
-    if c.used then return nil,nil,'native-contact-already-observed' end
+    local reason
+    if not c then reason='native-contact-not-observed'
+    elseif c.target~=target then reason='native-contact-target-mismatch'
+    elseif c.profile~=profile then reason='native-contact-profile-mismatch'
+    elseif c.epoch~=epoch or not finite21(t) or t<c.t
+        or c.clock:generation()~=c.generation or c.clock:simulation_generation()~=c.simulation
+        or rawget(c.action_ref,'_weapon_action_component')~=c.component
+        or rawget(c.action_ref,'_weapon_template')~=c.template or M.owner(c.action_ref)~=c.owner
+        or c.component.action_context_id~=c.id or c.component.start_t~=c.start
+        or c.component.current_action_name~=c.action then reason='native-contact-context-retired'
+    elseif c.used then reason='native-contact-already-observed' end
+    if reason then count43('report_reasons43',reason);return nil,nil,reason end
     c.used=true
-    if c.manual then return nil,nil,'exact-native-manual-contact' end
-    if not c.intent then return nil,nil,'native-contact-unowned' end
+    if c.manual then count43('report_reasons43','exact-native-manual-contact');return nil,nil,'exact-native-manual-contact' end
+    if not c.intent then count43('report_reasons43','native-contact-unowned');return nil,nil,'native-contact-unowned' end
+    count43('report_reasons43','exact-native-contact')
     return c.intent,c.intent.target~=target,'exact-native-contact',c.outcome
 end
 -- Native prediction replay can start/finish actions but skips real damage.
@@ -284,6 +315,68 @@ end
 function M.install(core, local_unit, current_intent, enabled, detailed_enabled)
     if M.installed then return true end
     if type(core) ~= 'table' or type(core.hook_safe) ~= 'function' then return false, 'no-hook-api' end
+    if not M.contact_hook43_registered and type(core.hook)=='function' then
+        -- Register by native class name once, allowing DMF to defer creation.
+        -- Both existing observers share the same native invocation.
+        local ok3,ret3=pcall(core.hook,core,'ActionSweep','_do_damage_to_unit',function(func,self,profile,target,...)
+            count43('contact_reasons43','WRAPPER_ENTRY')
+            local delegate=core._sa_install_complete26==true and core._sa_claw_contact43
+            local function invoke(...)
+                if type(delegate)=='function' then return delegate(func,...) end
+                return func(...)
+            end
+            local owner=M.owner(self)
+            local observing=enabled()
+            local qualified=observing and M.accept(owner,local_unit())
+            local reason=not observing and 'DISABLED' or not qualified and 'OWNER_MISMATCH' or nil
+            if qualified and replaying(self) then censor_replay(self);qualified=false;reason='RESIMULATION' end
+            if reason then count43('contact_reasons43',reason) end
+            local previous=current44
+            local c,exact,intent
+            if qualified then
+                counters.local_contact_calls143=(counters.local_contact_calls143 or 0)+1
+                local slot=active[self]
+                local component=rawget(self,'_weapon_action_component')
+                local clock=core.smart_time
+                intent=slot and slot.intent
+                exact=target~=nil and slot and component and intent and clock
+                    and slot.owner_r8==owner and intent.observed==1
+                    and intent.input_source23=='melee_trigger' and intent.epoch146==(core._intent_epoch or 0)
+                    and intent.template_ref==rawget(self,'_weapon_template')
+                    and slot.action==component.current_action_name and slot.native_start==component.start_t
+                    and slot.id==component.action_context_id
+                    and type(clock.generation)=='function' and type(clock.simulation_generation)=='function'
+                    and slot.generation_r8==clock:generation() and slot.simulation_r8==clock:simulation_generation()
+                c=M.contact44(self,profile,target,main_time(),core._intent_epoch or 0,clock,owner)
+                count43('contact_reasons43',c and 'EXACT_SCOPE' or exact and intent.route_receipt139 and 'ROUTE_SCOPE_EXCLUDED' or 'NO_EXACT_SCOPE')
+            end
+            current44=c
+            local feedback=core._smart_outcomes22
+            if c and c.outcome and feedback then
+                pcall(feedback.contact,feedback,c.outcome,target,profile.name,
+                    select(5,...),select(7,...),rawget(self,'_charge_level'),select(11,...))
+            end
+            local r=pack44(pcall(invoke,self,profile,target,...))
+            current44=previous
+            if not r[1] then
+                if c and c.outcome then c.outcome.aborted=true end
+                error(r[2],0)
+            end
+            if qualified then
+                counters.local_contact_returns143=(counters.local_contact_returns143 or 0)+1
+                if exact then
+                    counters.owned_contact_returns143=(counters.owned_contact_returns143 or 0)+1
+                    if intent.route_receipt139 then
+                        counters.owned_route_contact_returns143=(counters.owned_route_contact_returns143 or 0)+1
+                    end
+                end
+            end
+            return unpack44(r,2,r.n)
+        end)
+        M.contact_hook43_registered=ok3 and ret3~=false
+        M.contact_hook44=M.contact_hook43_registered
+    end
+    if not M.contact_hook43_registered then return false, 'hook-contact-failed' end
     local cls = rawget(_G, 'CLASS')
     local action_sweep = type(cls) == 'table' and cls.ActionSweep
     if not action_sweep then return false, 'ActionSweep-unavailable' end
@@ -300,8 +393,12 @@ function M.install(core, local_unit, current_intent, enabled, detailed_enabled)
         end_unresolved(local_native[self],"replaced")
         active[self]=nil;routes[self]=nil;local_native[self]=nil
         if type(component)=='table' and finite21(component.start_t) and context_id21(component.action_context_id) then
+            local clock=core.smart_time
             local_native[self]={action=component.current_action_name,
-                start=component.start_t,id=component.action_context_id,template=template}
+                start=component.start_t,id=component.action_context_id,template=template,
+                owner43=owner,epoch43=core._intent_epoch or 0,
+                generation43=clock and type(clock.generation)=='function' and clock:generation(),
+                simulation43=clock and type(clock.simulation_generation)=='function' and clock:simulation_generation()}
             native_seen21[self]=local_native[self]
         end
         local tx=core._smart_melee_chain_tx146
@@ -425,10 +522,17 @@ function M.install(core, local_unit, current_intent, enabled, detailed_enabled)
         end)
     end
     if type(action_sweep.finish)=='function' then
-        core:hook_safe(action_sweep,'finish',function(self)
+        core:hook(action_sweep,'finish',function(func,self,reason,...)
+            local previous=finishing43[self]
+            finishing43[self]={reason=reason}
+            local r=pack44(pcall(func,self,reason,...))
+            finishing43[self]=previous
             if active[self] or local_native[self] or routes[self] then
+                count43('termination43','NO_OBSERVED_WINDOW_TERMINAL')
                 censor_replay(self) -- incomplete observation, not a successful sweep
             end
+            if not r[1] then error(r[2],0) end
+            return unpack44(r,2,r.n)
         end)
     end
     local ok2, ret2 = pcall(core.hook_safe, core, action_sweep, '_exit_damage_window',
@@ -446,6 +550,10 @@ function M.install(core, local_unit, current_intent, enabled, detailed_enabled)
                 return
             end
             local component=rawget(self,'_weapon_action_component')
+            -- Preserve the historical combined aborted counters/learning gate.
+            -- The independent window-terminal classification uses the actual
+            -- native flag before the legacy early-window censor is applied.
+            local native_abort43=aborted==true
             -- finish() also exits a partially executed damage window. Its
             -- native aborted flag denotes sweep penetration, not interruption.
             -- Match ActionSweep._is_within_damage_window's scaled clock.
@@ -488,7 +596,40 @@ function M.install(core, local_unit, current_intent, enabled, detailed_enabled)
                     else row.invalid_hits=row.invalid_hits+1 end
                 end
             end
+            local clock43=core.smart_time
+            local terminal_scope43=native_proven and native.owner43==owner and native.template==rawget(self,'_weapon_template')
+                and native.epoch43==(core._intent_epoch or 0) and clock43
+                and type(clock43.generation)=='function' and type(clock43.simulation_generation)=='function'
+                and native.generation43~=nil and native.simulation43~=nil
+                and native.generation43==clock43:generation() and native.simulation43==clock43:simulation_generation()
+            if native_proven and not terminal_scope43 then count43('termination43','TERMINAL_SCOPE_RETIRED') end
             if native_proven then
+                local ending=rawget(self,'_action_settings')
+                local scale=component.time_scale
+                local last=ending and ending.damage_window_end
+                local offset=ending and (ending.action_time_offset or 0)
+                local elapsed_known=finite21(t) and finite21(component.start_t) and finite21(scale)
+                    and scale>0 and finite21(last) and finite21(offset)
+                local past=elapsed_known and t-component.start_t+offset/scale>last/scale
+                local finish=finishing43[self]
+                local sweep=rawget(self,'_action_sweep_component')
+                local reason43
+                if finish then
+                    if finish.reason=='action_complete' then reason43=not elapsed_known and 'ACTION_END_CLOCK_UNKNOWN' or past and 'NATURAL_ACTION_END' or 'NATIVE_EARLY_ACTION_END'
+                    elseif finish.reason=='new_interrupting_action' or finish.reason=='hold_input_released' then reason43='NATIVE_ACTION_INTERRUPTION'
+                    else reason43='OTHER_FINISH_REASON_UNKNOWN' end
+                elseif sweep and sweep.is_sticky==true then reason43='HIT_STICKY_WINDOW_EXIT'
+                elseif native_abort43 and type(self._all_sweeps_aborted)=='function' and self:_all_sweeps_aborted()==true then reason43='PENETRATION_TERMINATION'
+                elseif past then reason43='NATURAL_WINDOW_END'
+                else reason43='WINDOW_TERMINAL_UNKNOWN' end
+                if terminal_scope43 then
+                    count43('termination43',reason43)
+                    if native_abort43 then count43('termination43','NATIVE_PENETRATION_FLAG') end
+                    local n43=tonumber(num_hit_enemies)
+                    if finite21(n43) and n43>=0 and n43<=255 then
+                        counters.observed_contacts43=(counters.observed_contacts43 or 0)+n43
+                    end
+                end
                 counters.local_native_windows_next10=counters.local_native_windows_next10+1
                 local n=tonumber(num_hit_enemies)
                 if n and n>=0 and n<=255 and n==n and aborted~=true then
@@ -569,52 +710,6 @@ function M.install(core, local_unit, current_intent, enabled, detailed_enabled)
             end
         end)
     if not ok2 or ret2 == false then return false, 'hook-exit-failed' end
-    if type(core.hook)=='function' and type(action_sweep._do_damage_to_unit)=='function' then
-        local ok3,ret3=pcall(core.hook,core,action_sweep,'_do_damage_to_unit',function(func,self,profile,target,...)
-            if not enabled() or not M.accept(M.owner(self),local_unit()) then return func(self,profile,target,...) end
-            if replaying(self) then censor_replay(self);return func(self,profile,target,...) end
-            -- Local native contact calls are not remote damage reports. Count
-            -- the exact existing owner independently, including route receipts,
-            -- without relaxing ordinary report correlation or training rules.
-            counters.local_contact_calls143=(counters.local_contact_calls143 or 0)+1
-            local slot=active[self]
-            local component=rawget(self,'_weapon_action_component')
-            local clock=core.smart_time
-            local intent=slot and slot.intent
-            local exact=target~=nil and slot and component and intent and clock
-                and slot.owner_r8==M.owner(self) and intent.observed==1
-                and intent.input_source23=='melee_trigger' and intent.epoch146==(core._intent_epoch or 0)
-                and intent.template_ref==rawget(self,'_weapon_template')
-                and slot.action==component.current_action_name and slot.native_start==component.start_t
-                and slot.id==component.action_context_id
-                and type(clock.generation)=='function' and type(clock.simulation_generation)=='function'
-                and slot.generation_r8==clock:generation() and slot.simulation_r8==clock:simulation_generation()
-            local previous=current44
-            local c=M.contact44(self,profile,target,main_time(),core._intent_epoch or 0)
-            current44=c
-            local feedback=core._smart_outcomes22
-            if c and c.outcome and feedback then
-                -- ActionSweep's native arguments 5, 7 and 11 after target.
-                pcall(feedback.contact,feedback,c.outcome,target,profile.name,
-                    select(5,...),select(7,...),rawget(self,'_charge_level'),select(11,...))
-            end
-            local r=pack44(pcall(func,self,profile,target,...))
-            current44=previous
-            if not r[1] then
-                if c and c.outcome then c.outcome.aborted=true end
-                error(r[2],0)
-            end
-            counters.local_contact_returns143=(counters.local_contact_returns143 or 0)+1
-            if exact then
-                counters.owned_contact_returns143=(counters.owned_contact_returns143 or 0)+1
-                if intent.route_receipt139 then
-                    counters.owned_route_contact_returns143=(counters.owned_route_contact_returns143 or 0)+1
-                end
-            end
-            return unpack44(r,2,r.n)
-        end)
-        M.contact_hook44=ok3 and ret3~=false
-    end
     M.installed = true
     return true
 end

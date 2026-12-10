@@ -286,7 +286,11 @@ function Economy.quote_sources(sources,pattern,rules,wallet,reserve,weapon_costs
                     for _,offer in ipairs(catalogue.offers or {}) do
                         if type(offer)=='table' and offer.parent_pattern==pattern
                             and offer.price_type=='credits' and offer.offer_id~=nil
-                            and type(offer.slot_type)=='string' then
+                            and type(offer.slot_type)=='string'
+                            and (source.progression60~=true or offer.ordinary_verified60==true and type(offer.native_identity64)=='table'
+                                and offer.native_identity64.owner==source.owner60
+                                and (not offer.native_identity64.valid_from or now>offer.native_identity64.valid_from)
+                                and (not offer.native_identity64.valid_to or offer.native_identity64.valid_to>now+5000)) then
                             local price=integer(offer.price_amount,1)
                             local rarity=integer(offer.rarity,1)
                             local power=number(offer.expertise_level,0)
@@ -308,17 +312,17 @@ function Economy.quote_sources(sources,pattern,rules,wallet,reserve,weapon_costs
                                     local xp=Economy.estimate_xp(rules,power,true)
                                     local useful=xp and math.min(xp,wanted) or nil
                                     local per=Economy.cost_per_1000_useful_xp(cost,useful)
-                                    local score=Economy.currency_weighted_score(useful,cost,wallet,reserve)
+                                    local score,score_reason=Economy.currency_weighted_score(useful,cost,wallet,reserve)
                                     if score and per then
                                         verified[#verified+1]={offer=offer,source_kind=kind,
                                             source_expiry_ms=expiry,source_confidence=kind=='brunt' and not expiry
                                                 and 'NATIVE_GOODS_REQUOTE_REQUIRED' or 'NATIVE_PREVIEW_EXACT',
                                             expected_xp=xp,effective_xp=useful,score=score,
                                             cost=cost,cost_per_1000=per,estimate=detail,
-                                            stage=source.stage,
+                                            stage=source.stage,owner60=source.owner60,
                                             economic_verified=true}
                                     else
-                                        reasons[#reasons+1]=kind..'_insufficient_wallet_or_mastery_data'
+                                        reasons[#reasons+1]=kind..'_'..tostring(score_reason or 'native_mastery_data_unknown')
                                     end
                                 end
                             end
@@ -337,50 +341,116 @@ function Economy.quote_sources(sources,pattern,rules,wallet,reserve,weapon_costs
     return verified,reasons
 end
 
--- No arbitrary gold/plasteel exchange rate or 'spend remaining reserve'
--- target. Price observations establish a comparison baseline, not a standing
--- authorization to buy old offers. A first unchallenged quote is observed
--- and deferred; a verifiably cheaper quote can be bought in a later session.
+-- OFFLINE59: a current verified milestone quote is sufficient. Historical
+-- observations remain telemetry; no price-history authorization veto.
 function Economy.decide_patience(verified,previous,policy)
-    if type(verified)~='table' or #verified==0 then return nil,'WAIT_FOR_BETTER_OFFER' end
-    local acceptable={}
-    for i,candidate in ipairs(verified) do
-        for j,other in ipairs(verified) do
-            if i~=j and Economy.pareto_better(candidate,other) then
-                acceptable[#acceptable+1]=candidate
-                break
+    local needed=type(policy)=='table' and number(policy.required_xp,0.000001)
+    if not needed or type(verified)~='table' then return nil,'NATIVE_MASTERY_TARGET_UNAVAILABLE' end
+    local currencies={'credits','marks','plasteel','diamantine'}
+    local limit=2048
+    local function zero()return {credits=0,marks=0,plasteel=0,diamantine=0} end
+    local function fresh()return {xp=0,cost=zero(),count=0,key='',spends={},conflicts={}} end
+    local function copy(value)local out={};for k,v in pairs(value) do out[k]=v end;return out end
+    local states={fresh()}
+    local groups,keys,truncated={},{},false
+    local budgets={}
+    for owner,wallet in pairs(policy.owner_wallets62 or {}) do
+        if type(wallet)=='table' and type(wallet.scope62)=='table' then
+            for _,k in ipairs(currencies) do
+                local v=integer(wallet[k],0);local scope=wallet.scope62[k]
+                local floor=k=='marks' and 0 or policy.reserve and integer(policy.reserve[k],0)
+                if v and floor and type(scope)=='string' then
+                    local key=scope..':'..k
+                    local available=v-floor
+                    budgets[key]=budgets[key] and math.min(budgets[key],available) or available
+                end
             end
         end
-        if type(previous)=='table' and previous.native_verified==true
-           and previous.pattern==candidate.offer.parent_pattern
-           and Economy.pareto_better(candidate,previous) then
-            acceptable[#acceptable+1]=candidate
+    end
+    local function less(a,b)
+        local ac,bc=a.xp>=needed,b.xp>=needed
+        if ac~=bc then return ac end
+        -- Partial coverage is not a complete milestone cost. Prefer the larger
+        -- verified useful contribution before comparing its actual cash costs.
+        if not ac and a.xp~=b.xp then return a.xp>b.xp end
+        -- The lexicographic choice respects Pareto dominance; Marks are a
+        -- separate currency dimension, never added or converted to Dockets.
+        for _,k in ipairs(currencies) do if a.cost[k]~=b.cost[k] then return a.cost[k]<b.cost[k] end end
+        local aw,bw=math.max(0,a.xp-needed),math.max(0,b.xp-needed)
+        if aw~=bw then return aw<bw end
+        if a.count~=b.count then return a.count<b.count end
+        return a.key<b.key
+    end
+    for _,q in ipairs(verified) do
+        local xp=number(q.expected_xp,0.000001)
+        if q.economic_verified==true and xp and q.offer and q.offer.offer_id~=nil then
+            local key=tostring(q.owner60 or '')..':'..tostring(q.source_kind)..':'..tostring(q.offer.offer_id)
+            if not groups[key] then groups[key]={};keys[#keys+1]=key end
+            groups[key][#groups[key]+1]=q
         end
     end
-    -- Explicit final-phase policy: a single native-verified GREEN quote may
-    -- close the exact current stage with no material preparation. Avoid
-    -- indefinite waiting solely because there is no second seller/benchmark.
-    -- Not a universal buy permission: the three currency reserves and the
-    -- native price/power/sacrifice rules have already been validated upstream.
-    if #acceptable==0 and type(policy)=="table"
-       and policy.allow_single_stage_closing==true and #verified==1 then
-        local only=verified[1]
-        local needed=number(policy.required_xp,0.000001)
-        if only and only.economic_verified==true and needed
-            and only.effective_xp and only.effective_xp>=needed
-            and only.cost and only.cost.plasteel==0 and only.cost.diamantine==0
-            and only.cost.credits and only.cost.credits>0
-            and (only.source_confidence=="NATIVE_PREVIEW_EXACT"
-                or only.source_confidence=="NATIVE_GOODS_REQUOTE_REQUIRED")
-            and only.offer and only.offer.offer_id~=nil then
-            return only,"SINGLE_VERIFIED_STAGE_CLOSING_NO_MATERIAL_COST"
+    table.sort(keys)
+    local function extend(row,q,key)
+        local xp=number(q.expected_xp,0.000001)
+        if row.xp>=needed or type(q.cost)~='table' or not xp then return nil end
+        local conflicts=copy(row.conflicts)
+        for _,id in ipairs(q.conflicts62 or {}) do
+            if conflicts[id] then return nil end
+            conflicts[id]=true
+        end
+        local cost,spends=zero(),copy(row.spends)
+        local wallet=policy.owner_wallets62 and policy.owner_wallets62[q.owner60] or policy.wallet
+        if policy.owner_wallets62 and type(wallet)~='table' then return nil end
+        for _,k in ipairs(currencies) do
+            local amount=integer(q.cost[k]==nil and k=='marks' and 0 or q.cost[k],0)
+            if not amount then return nil end
+            cost[k]=row.cost[k]+amount
+            if policy.owner_wallets62 then
+                local scope=wallet.scope62 and wallet.scope62[k]
+                if k~='marks' or amount>0 then
+                    local budget_key=type(scope)=='string' and (scope..':'..k) or nil
+                    local available=budget_key and budgets[budget_key]
+                    if available==nil then return nil end
+                    local used=(spends[budget_key] or 0)+amount
+                    if used>available then return nil end
+                    spends[budget_key]=used
+                end
+            elseif policy.wallet then
+                local floor=k=='marks' and 0 or policy.reserve and integer(policy.reserve[k],0)
+                local balance=integer(policy.wallet[k],0)
+                if (k~='marks' or cost[k]>0) and (not balance or not floor or cost[k]>balance-floor) then return nil end
+            end
+        end
+        return {xp=row.xp+xp,cost=cost,count=row.count+1,first=row.first or q,
+            key=row.key..'|'..key..':'..tostring(q.ordinary or ''),spends=spends,conflicts=conflicts}
+    end
+    for _,key in ipairs(keys) do
+        local n=#states
+        -- All alternatives for one physical offer draw only from the prior
+        -- states. No repeat purchase or duplicate old-item/Mk consumption.
+        for i=1,n do
+            for _,q in ipairs(groups[key]) do
+                local row=extend(states[i],q,key)
+                if row then states[#states+1]=row end
+            end
+        end
+        if #states>limit then
+            truncated=true;table.sort(states,less)
+            for i=#states,limit,-1 do states[i]=nil end
+            states[limit]=fresh()
         end
     end
-    table.sort(acceptable,function(a,b)
-        if a.score~=b.score then return a.score>b.score end
-        return tostring(a.offer.offer_id)<tostring(b.offer.offer_id)
-    end)
-    return acceptable[1],acceptable[1] and 'PARETO_BETTER_CONFIRMED' or 'WAIT_FOR_BETTER_OFFER'
+    local best
+    for _,row in ipairs(states) do if row.first and (not best or less(row,best)) then best=row end end
+    if not best then return nil,'NO_AFFORDABLE_VERIFIED_OFFER60' end
+    local chosen=copy(best.first)
+    chosen.milestone_cost60={credits=best.cost.credits,marks=best.cost.marks,plasteel=best.cost.plasteel,diamantine=best.cost.diamantine,
+        waste=math.max(0,best.xp-needed),count=best.count}
+    chosen.plan_complete60=best.xp>=needed
+    chosen.search_truncated60=truncated
+    chosen.plan_xp60=best.xp
+    chosen.net_cost_known62=false
+    return chosen,chosen.plan_complete60 and 'BOUNDED_SEPARATE_CURRENCY_MILESTONE62' or 'CURRENT_PARTIAL_MILESTONE62'
 end
 
 function Economy.new_observation(verified,pattern,character_id,stage)

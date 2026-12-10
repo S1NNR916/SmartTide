@@ -147,6 +147,14 @@ return function(shared)
         if target and target.tracking_only146 then return false,'native-target-unverified146' end
         if not target or not _target_alive(target.unit,target.objective) then return false, "no_target" end
         if _rear_front_pending143(target) then return false,'rear_front_handoff_pending143' end
+        if not target.objective then
+            local core=get_mod('SmartCombatCore')
+            local dh=core and core.daemonhost_policy
+            local breed=_breed(target.unit)
+            if dh and dh.is_daemonhost(target.unit,breed) and not dh.target_allowed(target.unit,breed) then
+                return false,'inactive_daemonhost'
+            end
+        end
         local alignment_profile146,alignment_plan146
         if not target.objective and shared._range_plan146 then
             local profile=snapshot or _weapon_aim_profile(player)
@@ -183,7 +191,7 @@ return function(shared)
         local max_dist = tonumber(_safe_setting(ordinary_objective and "max_objective_distance" or "max_enemy_distance",
             ordinary_objective and 45 or 55)) or 55
         if alignment_plan146 then max_dist=alignment_plan146.search end
-        local exact, _, actual_position, actual_zone = _current_center_first_hits(pos, fwd, target.unit, max_dist)
+        local exact, _, actual_position, actual_zone = _current_center_first_hits(pos, fwd, target.unit, max_dist,target.objective,alignment_profile146)
         if not exact then return false, "los" end
         if target.objective then
             local profile=snapshot or _weapon_aim_profile(player)
@@ -296,15 +304,15 @@ return function(shared)
                     hit=Vector3(forecast.impact_x,forecast.impact_y,forecast.impact_z)
                 end
             end
-            if not unit then unit,hit,zone=_shot_first_hit(pos,fwd,distance) end
+            if not unit then unit,hit,zone=_shot_first_hit(pos,fwd,distance,nil,profile) end
             if not unit or not hit or not mod._fire_cycle.valid_zone(zone) then return nil,"wall_shield_or_miss" end
             if rear_owner143 and unit~=selected.unit then return nil,'rear_front_owner_changed143' end
             if not _health_alive(unit) then return nil,"not_live" end
             local breed,name,tags=_breed(unit)
             if not breed then return nil,"non_enemy" end
-            if tags and tags.witch then
-                local core=get_mod("SmartCombatCore")
-                local dh=core and core.daemonhost_policy
+            local core=get_mod("SmartCombatCore")
+            local dh=core and core.daemonhost_policy
+            if (tags and tags.witch) or (dh and dh.is_daemonhost(unit,breed)) then
                 if not (dh and dh.attackable(unit,breed)) then return nil,"inactive_daemonhost" end
             end
             local range=Vector3.length(hit-pos)
@@ -484,6 +492,16 @@ return function(shared)
         local advisor=get_mod('PenanceAdvisor')
         return advisor and advisor.veteran_accuracy_finish
     end
+    local function responsive_weapon_owner(handler, unit, action_component)
+        local player, registered_unit, targeting, physics = shared._direct_local_context()
+        if not (targeting and physics and player == handler._player and registered_unit == unit) then return end
+        local extension = ScriptUnit.has_extension(unit, "weapon_system")
+        local read, native_handler, slot = mod._fire_cycle.native_weapon_owner(mod, unit, action_component,
+            extension, handler, player, targeting, physics)
+        if not read then return end
+        return extension, native_handler, slot
+    end
+
     mod._trigger49 = mod._trigger49_policy.new({
         require_request_provenance146=true,
         context=function(input)
@@ -492,11 +510,9 @@ return function(shared)
                 or not _player_is_local_human(self._player) then return nil end
             local unit=self._player.player_unit
             local ok_ext, ude = pcall(ScriptUnit.has_extension, unit, "unit_data_system")
-            if not ok_ext then return nil end
-            if ude then
-                local ok_resimulating, resimulating = pcall(_safe_extension_resimulating, ude)
-                if not ok_resimulating or resimulating then return nil end
-            end
+            if not ok_ext or not ude then return nil end
+            local ok_resimulating, resimulating = pcall(_safe_extension_resimulating, ude)
+            if not ok_resimulating or resimulating then return nil end
             local press,pv=_cache_value(self,cache,index,"action_one_pressed")
             local hold,hv=_cache_value(self,cache,index,"action_one_hold")
             local release,rv=_cache_value(self,cache,index,"action_one_release")
@@ -525,12 +541,30 @@ return function(shared)
             local action_start=Component146.read_field146(wa,'start_t')
             local action_context=Component146.read_field146(wa,'action_context_id')
             local action_used=Component146.read_field146(wa,'used_input')
-            local native_ok,native_now=pcall(FixedFrame.get_latest_fixed_time)
+            local clock = legacy_control_clock18()
+            local native_now = clock and clock:now("fixed")
+            local native_ok = type(native_now) == "number"
+            local template_name = Component146.read_field146(wa, "template_name")
             local pending=mod._trigger49 and mod._trigger49.pending
+            local weapon_ext, native_handler, slot
+            if pending or profile and mod._trigger49_policy.supports(profile) then
+                weapon_ext, native_handler, slot = responsive_weapon_owner(self, unit, wa)
+            end
             local configured_auto=_safe_setting('auto_fire',true)==true
             local penance_offer,accuracy,penance_rounds,penance_auto
             local session=Managers.state and Managers.state.game_session
             local fixed_step=session and session.fixed_time_step
+            local maximum = NetworkConstants.action_context_id.max
+            local next_context = type(action_context) == "number" and action_context >= 0
+                and action_context < math.huge and math.index_wrapper(action_context + 1, maximum) or nil
+            local owner_context = {player = unit, handler = self, clock = clock,
+                clock_generation = clock and clock:generation(),
+                simulation_generation = clock and clock:simulation_generation(),
+                targeting_epoch = mod._targeting_context_epoch18 or 0,
+                session = session, slot = slot, template_name = template_name, weapon = weapon or template_name,
+                weapon_extension = weapon_ext, weapon_handler = native_handler,
+                action_name = action_name, native_now = native_now, action_start_t = action_start,
+                action_component146 = wa, action_context146 = action_context, action_used_input146 = action_used}
             if pending and pending.penance_offer then
                 accuracy=veteran_accuracy18()
                 penance_offer=pending.penance_offer
@@ -583,9 +617,7 @@ return function(shared)
                 and pending.player==unit and pending.weapon==weapon and profile and profile.mode
                 and profile.mode.cadence==pending.mode and profile.mode_key==pending.mode_key
                 and pending.action_name==profile.damage_action_name and native_ok
-                and mod._trigger49_policy.requested_start143(pending,{action_name=action_name,
-                    action_start_t=action_start,native_now=native_now,action_component146=wa,
-                    action_context146=action_context,action_used_input146=action_used}) then
+                and mod._trigger49_policy.requested_start143(pending,owner_context) then
                 observed_hold=true
             end
             local primary_exact143=primary and not hard_manual
@@ -594,10 +626,10 @@ return function(shared)
                 and press==raw_press and hold==raw_hold and release==raw_release
             local initial143=not pending and primary_exact143
             local conflict143=observed_hold and primary_exact143 and not penance_offer
-            local native_single_ready,native_start_raw
+            local native_single_ready,native_start_raw,native_start_key,native_start_buffer,native_start_route30
             if not observed_hold and ready and active and (not manual or initial143) and profile and profile.mode
                 and mod._trigger49_policy.supports(profile) then
-                native_single_ready,native_start_raw=_native_pressed_ready55(unit,profile)
+                native_single_ready,native_start_raw,native_start_key,native_start_buffer,native_start_route30=_native_pressed_ready55(unit,profile)
             end
             -- Initial arbitration is allowed only at an idle native root. A
             -- ready chain from a manually started action is not ownership.
@@ -614,29 +646,50 @@ return function(shared)
                 _stop_fire_simulation();mod._fire_observation=nil
                 ready=false;reason="controller_handoff"
             end
-            return {native_now=native_ok and native_now or nil,now=t,player=unit,handler=self,manual=manual,primary_conflict143=conflict143==true,
-                primary_initial143=conflict143==true and initial143==true and native_single_ready==true,
-                ads_root143=ads_root143==true,
-                active=active,router=controller,penance_offer=penance_offer,penance_accuracy=accuracy,
-                penance_rounds=penance_rounds,penance_auto=penance_auto,native_fixed_step=fixed_step,
-                profile=profile,weapon=weapon or Component146.read_field146(wa,'template_name'),
-                ready=ready,reason=reason,
-                native_single_ready=native_single_ready,
-                continuing_auto18=observed_hold and pending.mode=='auto'
-                    and (pending.native_shots_in_generation or 0)>0,
-                native_start_ready=native_single_ready,native_start_raw=native_start_raw,
-                action_name=action_name,
-                -- Read from the SAME live weapon-action component used for
-                -- action_name. The native start_t marks an action generation,
-                -- independent of a reused ActionShoot component/counter.
-                action_start_t=action_start,
-                action_component146=wa,action_context146=action_context,action_used_input146=action_used,
-                shoot_component=_read_component(unit,'action_shoot'),
-                enabled=mod:is_enabled() and controller=="responsive",
-                allowed=pv~=nil and hv~=nil and rv~=nil and _fire_input_allowed(service),
-                busy=_smartdefense_busy(t) or _companion_owns_view(),
-                objective_owned=(legacy and legacy.objective==true)
-                    or (mod._growth15 and mod._growth15.state and mod._growth15.state.group~=nil)}
+            owner_context.now, owner_context.manual, owner_context.primary_conflict143 = t, manual, conflict143 == true
+            owner_context.primary_initial143 = conflict143 == true and initial143 == true and native_single_ready == true
+            owner_context.ads_root143, owner_context.active, owner_context.router = ads_root143 == true, active, controller
+            owner_context.penance_offer, owner_context.penance_accuracy = penance_offer, accuracy
+            owner_context.penance_rounds, owner_context.penance_auto = penance_rounds, penance_auto
+            owner_context.native_fixed_step, owner_context.next_action_context = fixed_step, next_context
+            owner_context.profile, owner_context.ready, owner_context.reason = profile, ready, reason
+            owner_context.native_single_ready, owner_context.native_start_ready = native_single_ready, native_single_ready
+            owner_context.native_start_raw, owner_context.native_start_key = native_start_raw, native_start_key
+            owner_context.native_start_buffer = native_start_buffer
+            owner_context.native_start_route30 = native_start_route30
+            owner_context.continuing_auto18 = observed_hold and pending.mode == 'auto'
+                and (pending.native_shots_in_generation or 0) > 0
+            owner_context.shoot_component = _read_component(unit, 'action_shoot')
+            owner_context.enabled = mod:is_enabled() and controller == "responsive"
+            owner_context.allowed = pv ~= nil and hv ~= nil and rv ~= nil and _fire_input_allowed(service)
+            owner_context.busy = _smartdefense_busy(t) or _companion_owns_view()
+            owner_context.objective_owned = (legacy and legacy.objective == true)
+                or (mod._growth15 and mod._growth15.state and mod._growth15.state.group ~= nil)
+            owner_context.raw_press, owner_context.raw_hold, owner_context.raw_release = raw_press, raw_hold, raw_release
+            return owner_context
+        end,
+        request_input_current=function(input, c, request)
+            local sample = Component146.primary_conflict143(shared, _cache_value, input.handler,
+                input.cache, input.service, input.index, true, true)
+            if not sample or sample.p ~= input.pv or sample.h ~= input.hv or sample.r ~= input.rv
+                or sample.rp ~= request.physical_press or sample.rh ~= request.physical_hold
+                or sample.rr ~= request.physical_release then return false end
+            if not c.primary_conflict143 and (sample.rp or sample.rh or sample.rr) then return false end
+            local component = _read_component(c.player, "weapon_action")
+            if component ~= c.action_component146 or c.clock:now("fixed") ~= request.fixed
+                or c.clock:generation() ~= request.clock_generation
+                or c.clock:simulation_generation() ~= request.simulation_generation then return false end
+            local extension, handler, slot = responsive_weapon_owner(input.handler, c.player, component)
+            if extension ~= c.weapon_extension or handler ~= c.weapon_handler or slot ~= request.slot
+                or extension._unit_data_extension ~= request.refs.unit_data
+                or extension._weapons[slot] ~= request.refs.equipment
+                or input.handler._player ~= request.refs.native_player
+                or Component146.read_field146(component, "action_context_id") ~= request.prior_context
+                or Component146.read_field146(component, "start_t") ~= request.prior_start then return false end
+            local ready, raw, key = _native_pressed_ready55(c.player, c.profile)
+            local admitted = ready == true and raw == request.native_input and key == request.input_action
+            if admitted then _fire_note("receipt_owner_preflight") end
+            return admitted
         end,
         admit_request=function(p,c)
             if not c.penance_offer then return true end
@@ -691,35 +744,37 @@ return function(shared)
             end
             return unit,reason,zone,range,armor,hit,name
         end,
-        shot_observed=function(p,auto_count)
-            -- Confirmed weapon-shot timestamp/ammo usage. This is not proof of
-            -- a hit; the global outcome correlator awaits a native attack report.
-            if not p or not p.target or not p.weapon then return end
-            if p.penance_offer then
-                local accuracy=veteran_accuracy18()
-                if accuracy and accuracy.primary_observed then
-                    accuracy.primary_observed(p.penance_offer,p.before_action_component146,
-                        p.native_context146,p.native_start_t,auto_count,auto_count and p.action_name)
-                end
-            end
+        shot_observed=function(p,receipt)
+            if not p.target or not receipt or receipt.origin~="owned" then return end
             local core=get_mod('SmartCombatCore')
             local learning=core and (core.smart_api and core.smart_api:learning())
             if learning and type(learning.aim_shot)=='function' then
-                learning.aim_shot(p.target,p.weapon,p.distance,p.zone,p.armor,p.family)
+                learning.aim_shot(p.target,receipt.template,p.distance,p.zone,p.armor,p.family)
             end
         end,
-        burst_observed=function(p,count)
+        burst_observed=function(p,generation)
+            if not p.penance_offer then return end
             local accuracy=veteran_accuracy18()
-            if accuracy and accuracy.primary_observed then
+            local count=generation.owned_count
+            if accuracy and accuracy.primary_observed and count and count==generation.ordinal
+                and generation.owned_payments==count and generation.owned_stats==count then
                 accuracy.primary_observed(p.penance_offer,p.before_action_component146,
-                    p.native_context146,p.native_start_t,count)
+                    generation.context,generation.started,count,p.penance_auto and p.action_name,
+                    generation.owned_debit)
             end
         end,
         admit_continuation143=mod._trigger49_policy.admit_continuation143,
-        press=function(i) i.pv[i.index]=true end,
+        press=function(i)
+            i.pv[i.index]=true
+            local pending = mod._trigger49.pending
+            local request = pending and pending.native_request
+            if request and request.native_input == "action_one_pressed" then request.emitted = true end
+        end,
         hold=function(i)
             i.hv[i.index]=true
             local pending=mod._trigger49 and mod._trigger49.pending
+            local request = pending and pending.native_request
+            if request and request.native_input == "action_one_hold" then request.emitted = true end
             if pending then mod._shot_auto_authorization13={player=pending.player,weapon=pending.weapon,
                 target=pending.target,zone=pending.zone,t=_now(),origin='auto_trigger',
                 action=pending.action_name}
@@ -810,7 +865,8 @@ return function(shared)
         if profile and profile.damage_action_name then
             local route=NativeInput56.fire_route(wt,wa and wa.current_action_name,profile.damage_action_name,
                 NativeInput56.live_validator(wt,wa,weapon_ext,unit,fixed_t))
-            return route~=nil,route and route.raw
+            local input = route and wt.action_inputs[route.key]
+            return route~=nil,route and route.raw,route and route.key,input and input.buffer_time,route
         end
         local validate=NativeInput56.live_validator(wt,wa,weapon_ext,unit,fixed_t)
         local keys=NativeInput56.fire_inputs(wt,wa and wa.current_action_name,validate)
@@ -836,6 +892,34 @@ return function(shared)
     mod._semi55_policy=mod:io_dofile('SmartAiming/scripts/mods/SmartAiming/SemiAutoHold')
     assert(mod._semi55_policy and type(mod._semi55_policy.new)=='function', 'SemiAutoHold missing')
     mod._semi55=mod._semi55_policy.new()
+    function shared._repeat_contact_admission34(handler,service,unit,profile)
+        if not profile or not profile.damage_action_name or not _fire_input_allowed(service) then return false end
+        local wa=_read_component(unit,'weapon_action')
+        if not wa or not responsive_weapon_owner(handler,unit,wa) then return false end
+        local ready,raw=_native_pressed_ready55(unit,profile)
+        if ready~=true or raw~='action_one_pressed' then return false end
+        local pos,fwd,source=_hook_camera(nil,handler._player,unit)
+        if not pos or not fwd or source~='stock-targeting' then return false end
+        local target=mod._target
+        if target then
+            if target.smart_melee or target.tracking_only146 or target.template_name~=profile.template_name then return false end
+            -- Preserve the existing trajectory owner: a generic centre ray is
+            -- not a substitute for missing projectile evidence.
+            if profile.mode and profile.mode.family=='projectile' then
+                if type(shared._projectile_fire_alignment)~='function' then return false end
+                local aligned,forecast=shared._projectile_fire_alignment(target,pos,fwd,_now(),profile)
+                if aligned~=true or type(forecast)~='table' then return false end
+                local core=get_mod('SmartCombatCore'); local dh=core and core.daemonhost_policy
+                if dh and not dh.target_allowed(target.unit,_breed(target.unit)) then return false end
+                return _target_alive(target.unit,target.objective)==true and not _rear_front_pending143(target)
+            end
+            return _fire_alignment(target,pos,fwd,profile)==true
+        end
+        if not profile.mode or profile.mode.family=='projectile' then return false end
+        -- No retained lock: use the existing decision-local direct admission,
+        -- never a previously accepted render-frame candidate.
+        return _direct_enemy19(unit,profile,pos,fwd,'semi_repeat34')~=nil
+    end
     local function _semi55_tick(self,cache,service,index)
         if not self or not self._player or self._player~=mod._cached_player
             or not _player_is_local_human(self._player) then
@@ -862,13 +946,17 @@ return function(shared)
         local profile=_weapon_aim_profile(unit)
         local native=false
         if not press and ready and not busy and mod._semi55_policy.supports(profile) then
-            native=_native_pressed_ready55(unit)==true
+            local admitted,raw=_native_pressed_ready55(unit,profile)
+            native=admitted==true and raw=='action_one_pressed'
         end
         local owned=mod._semi55:tick({enabled=enabled,allowed=_fire_input_allowed(service),
             physical=hold,player=unit,weapon=weapon,profile=profile,
             ready=ready,manual_busy=busy,defense_busy=_smartdefense_busy(_now()) or _companion_owns_view(),
             pressed=press,pressed_cache=values,index=index,now=_now(),
-            snapshot=_shot_snapshot(unit),native_press_ready=native})
+            snapshot=_shot_snapshot(unit),native_press_ready=native,
+            admit_repeat=function()
+                return shared._repeat_contact_admission34(self,service,unit,profile)
+            end})
         if owned and mod._trigger49 and mod._trigger49.pending then mod._trigger49_stop() end
         return owned
     end
@@ -957,23 +1045,113 @@ return function(shared)
         mod._trigger49_error=nil
         return owned,input.live_profile
     end
+    function shared._dormant_manual_contact34(self,cache,service,index,unit)
+        if not mod:is_enabled() or _safe_setting('protect_dormant_daemonhost34',true)~=true
+            or not _fire_input_allowed(service) or type(_physical_hold)~='function' then
+            mod._dormant_manual34=nil; return false
+        end
+        local raw_press,kp=_physical_hold(service,'action_one_pressed')
+        local raw_hold,kh=_physical_hold(service,'action_one_hold')
+        if not kp or not kh then return false end
+        local prior=mod._dormant_manual34
+        if not raw_press and not raw_hold then mod._dormant_manual34=nil; return false end
+        local wa=_read_component(unit,'weapon_action')
+        if not wa then return false end
+        if prior and (prior.handler~=self or prior.unit~=unit or prior.template~=wa.template_name
+            or prior.epoch~=(mod._targeting_context_epoch18 or 0)) then
+            mod._dormant_manual34=nil; prior=nil
+        end
+        local pressed,pv=_cache_value(self,cache,index,'action_one_pressed')
+        local held,hv=_cache_value(self,cache,index,'action_one_hold')
+        if not pv or not hv then return false end
+        -- A suppressed press is never replayed by a synthetic repeat while
+        -- the same physical hold remains. Do not touch native release/charge.
+        if prior then
+            if not responsive_weapon_owner(self,unit,wa) then return false end
+            local ok,wt=pcall(WeaponTemplate.current_weapon_template,wa)
+            local action=ok and wt and wt.actions and wt.actions[wa.current_action_name]
+            if wa.current_action_name~='none' and (not action or action.kind~='aim') then return false end
+            pv[index]=false; hv[index]=false
+            return true
+        end
+        if not (raw_press and pressed or raw_hold and held) then return false end
+        local core=get_mod('SmartCombatCore'); local dh=core and core.daemonhost_policy
+        if not dh or type(dh.manual_protected_contact34)~='function' then return false end
+        local profile=_weapon_aim_profile(unit)
+        if not profile or profile.native_collision_kind28~='shoot_hit_scan' or not profile.mode
+            or profile.mode.charged or not responsive_weapon_owner(self,unit,wa) then return false end
+        local template=profile.native_collision_template28
+        local current=template and template.actions and template.actions[wa.current_action_name]
+        if wa.current_action_name~='none' and (not current or current.kind~='aim') then return false end
+        local ready,raw=_native_pressed_ready55(unit,profile)
+        if ready~=true or (raw~='action_one_pressed' and raw~='action_one_hold') then return false end
+        if raw=='action_one_pressed' and not (raw_press and pressed) then return false end
+        if raw=='action_one_hold' and not (raw_hold and held) then return false end
+        local cfg,kind=shared._selected_collision28(profile)
+        local scan=cfg and cfg.hit_scan_template
+        if kind~='SELECTED' or not scan or type(scan.range)~='number' or scan.range<=0 then return false end
+        local pos,fwd,source=_hook_camera(nil,self._player,unit)
+        if not pos or not fwd or source~='stock-targeting' then return false end
+        local hit,point,zone,_,_,obstructed,reason=_shot_first_hit(pos,fwd,scan.range,nil,profile)
+        if not hit or not point or not zone or obstructed or reason~='native_hits_valid'
+            or not dh.manual_protected_contact34(hit,_breed(hit)) then return false end
+        pv[index]=false; hv[index]=false
+        mod._dormant_manual34={handler=self,unit=unit,template=wa.template_name,epoch=mod._targeting_context_epoch18 or 0}
+        _fire_note('dormant_manual_contact34')
+        return true
+    end
     function _inject_fire(self, cache, service, index)
         if not self or not self._player then return end
         local player, unit = shared._direct_local_context()
         if not player then
+            mod._dormant_manual34=nil
             if NativeLifecycle146.drain then NativeLifecycle146:drain_tick(self,cache,service,index) end
             return
         end
         if self._player ~= player then return end
+        if mod._dormant_manual34 and type(_physical_hold)=='function' then
+            local hold,known=_physical_hold(service,'action_one_hold')
+            local press,pk=_physical_hold(service,'action_one_pressed')
+            if known and pk and not hold and not press then mod._dormant_manual34=nil end
+        end
         local puzzle39=type(get_mod)=="function" and get_mod("SmartPuzzleSolver")
         if puzzle39 and puzzle39.owns_input39 and puzzle39.owns_input39(self,service) then return end
 
         -- Inspect the fresh native wield cache BEFORE a queued charge teardown.
         -- Otherwise drain_tick can inject an old reload+hold and return before
         -- the physical slot request is examined in this same fixed frame.
+        local core19=get_mod("SmartCombatCore")
+        local api19=core19 and core19.smart_api
+        if not api19 or not api19.reload_protection19
+            or api19:reload_protection19(unit,cache,self._action_lookup,index) then
+            _observe_shot(_now(),service)
+            mod._fire_ticket=nil
+            mod._shot_auto_authorization13=nil
+            mod._fire_release_pending=nil
+            -- Observe the existing exact reload owner without entering a
+            -- charge drain or another input-writing path.
+            NativeLifecycle146:observe_reload19(unit)
+            staff69:observe_reload20(self,unit)
+            plasma114:observe_reload20(self,unit)
+            return
+        end
         if _manual_weapon_switch85(self,cache,service,index) then return end
+        if core19 and core19._active==true and core19._sa_tx
+            and core19._sa_tx.def and core19._sa_tx.def.throwable==true then
+            _observe_shot(_now(),service)
+            mod._fire_ticket=nil
+            mod._fire_release_pending=nil
+            mod._shot_auto_authorization13=nil
+            return -- Core owns this transaction; do not touch physical input.
+        end
         if NativeLifecycle146:drain_tick(self,cache,service,index) then return end
-        if not mod:is_enabled() then return end
+        if not mod:is_enabled() then mod._dormant_manual34=nil; return end
+        if shared._dormant_manual_contact34(self,cache,service,index,unit) then
+            mod._semi55:reset()
+            mod._fire_ticket=nil; mod._shot_auto_authorization13=nil
+            if mod._trigger49 and mod._trigger49.pending then mod._trigger49_stop() end
+            return
+        end
         -- Plasma and staff each own their native conditional charge/shot
         -- sequence. Neither can race the generic legacy trigger.
         if _staff69_tick(self,cache,service,index) then return end
@@ -1017,6 +1195,14 @@ return function(shared)
             if ticket and reason then _fire_note(reason) end
             mod._fire_ticket = nil
             mod._shot_auto_authorization13=nil
+            local observation=mod._fire_observation
+            if observation and observation.native_request then
+                local native_request=observation.native_request
+                native_request.draining=reason or "legacy_release"
+                if manual or reason=="manual" or reason=="defense" or reason=="input_blocked" then
+                    native_request.handoff=native_request.draining
+                end
+            end
             if reason == "target_not_alive" or reason == "objective_unavailable" then
                 -- Native shot observers already collected available evidence above.
                 -- A dead target's acknowledgement window must not delay its successor.
@@ -1085,16 +1271,15 @@ return function(shared)
             p.refresh_damage = false
         end
         if not ticket.committed then
-            local raw
+            local chosen_raw
+            local can_start,raw,key,buffer
+            if profile and profile.damage_action_name then can_start,raw,key,buffer=_native_pressed_ready55(unit,profile) end
             if not ticket.objective and not ticket.corruptor then
                 if mod._trigger64_mode(unit,false,profile)~='legacy' then
                     stop('legacy_native_profile_unavailable'); return
                 end
-                local can_start
-                if profile and profile.damage_action_name then
-                    can_start,raw=_native_pressed_ready55(unit,profile)
-                end
                 if not can_start then stop('legacy_native_route_unavailable');return end
+                chosen_raw=raw
             end
             local wa=_read_component(unit,'weapon_action')
             local ext=ScriptUnit.has_extension(unit,'weapon_system')
@@ -1103,17 +1288,33 @@ return function(shared)
             local context=Component146.read_field146(wa,'action_context_id')
             local start=Component146.read_field146(wa,'start_t')
             local slot=Component146.read_field146(inventory,'wielded_slot')
+            local clock=legacy_control_clock18()
             if ok and type(fixed)=='number' and fixed==fixed and fixed>=0 and fixed<math.huge
                 and context~=nil and type(start)=='number' and slot
                 and ext and ext._action_handler and profile.damage_action_name then
-                local clock=legacy_control_clock18()
                 mod._fire_release_pending={handler=self,player=unit,component=wa,extension=ext,
                     native_handler=ext._action_handler,slot=slot,weapon=ticket.template_name,
                     before_context=context,before_start=start,fixed=fixed,
                     clock=clock,epoch=clock and clock:generation(),simulation=clock and clock:simulation_generation(),
-                    action=profile.damage_action_name,raw=raw or 'action_one_pressed'}
+                    action=profile.damage_action_name,raw=chosen_raw or 'action_one_pressed'}
             end
-            if raw~='action_one_hold' then press_values[index]=true end
+            local native_request
+            if can_start and raw==(chosen_raw or "action_one_pressed") and clock then
+                local extension,handler,registered_slot=responsive_weapon_owner(self,unit,wa)
+                local session=Managers.state and Managers.state.game_session
+                local action_name=Component146.read_field146(wa,"current_action_name")
+                local next_context=type(context)=="number"
+                    and math.index_wrapper(context+1,NetworkConstants.action_context_id.max)
+                native_request=mod._trigger49_policy.stamp_request({action_name=profile.damage_action_name},{
+                    handler=self,player=unit,weapon_extension=extension,weapon_handler=handler,
+                    action_component146=wa,session=session,clock=clock,clock_generation=clock:generation(),
+                    simulation_generation=clock:simulation_generation(),targeting_epoch=mod._targeting_context_epoch18 or 0,
+                    slot=registered_slot,weapon=ticket.template_name,template_name=Component146.read_field146(wa,"template_name"),
+                    action_name=action_name,action_context146=context,next_action_context=next_context,action_start_t=start,
+                    native_now=clock:now("fixed"),native_fixed_step=session and session.fixed_time_step,
+                    native_start_key=key,native_start_raw=raw,native_start_buffer=buffer,
+                })
+            end
             ticket.committed = true
             ticket.deadline = t + CFG.FIRE_HOLD_MAX
             local hp, damage = _current_health(target.unit), nil
@@ -1135,7 +1336,12 @@ return function(shared)
                 epoch=mod._targeting_context_epoch18 or 0,slot=slot,action_name=profile.damage_action_name,
                 target_distance=target.distance, aim_zone=target.kind == 'weakspot' and 'weakspot' or target.point_group,
                 aim_hit_zone=actual_zone, aim_armor=shot_armor,
-                before=_shot_snapshot(unit), deadline=t + CFG.FIRE_OBSERVE_TIME, ticket=ticket }
+                before=not native_request and _shot_snapshot(unit) or nil, native_request=native_request,
+                deadline=t + CFG.FIRE_OBSERVE_TIME, ticket=ticket }
+            if chosen_raw~='action_one_hold' then
+                press_values[index]=true
+                if native_request then native_request.emitted=true end
+            end
             mod._last_fire_t = t
             local interval = ticket.objective and tonumber(_safe_setting("objective_fire_interval", CFG.FIRE_DEFAULT_INTERVAL)) or CFG.FIRE_DEFAULT_INTERVAL
             -- Enemy shots have no artificial 160 ms cap. Native action timing remains
@@ -1149,6 +1355,9 @@ return function(shared)
             mod._stats[count] = mod._stats[count] + 1 -- committed input, NOT a confirmed shot
         end
         hold_values[index] = true
+        local observation=mod._fire_observation
+        local native_request=observation and observation.native_request
+        if native_request and native_request.native_input=="action_one_hold" then native_request.emitted=true end
         if not ticket.objective then
             mod._shot_auto_authorization13={player=unit,weapon=ticket.template_name,
                 target=target.unit,zone=actual_zone,t=t,origin='auto_legacy',

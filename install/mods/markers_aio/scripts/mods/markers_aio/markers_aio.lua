@@ -1809,17 +1809,63 @@ HudElementSmartTagging._is_marker_valid_for_tagging = function(self, player_unit
 end
 
 HudElementSmartTagging._handle_selected_marker = function(self, marker)
-	local marker_template = marker.template
+	local marker_template = marker and marker.template
+	if not marker_template then return end
+	local marker_unit = marker.unit
 	local tag_id = marker_template.get_smart_tag_id and marker_template.get_smart_tag_id(marker)
-	if tag_id then
-		self:_trigger_smart_tag_interaction(tag_id)
-	else
-		local marker_unit = marker.unit
+	local compat = get_mod("DT13Compat")
+	local system = compat and compat.smarttag_system5 and compat.smarttag_system5()
+	if tag_id ~= nil then
+		-- 1.14 has distinct scalar marker and plural unit interaction entry points.
+		-- Retain the native marker target, including nil for location tags.
+		if not system or type(tag_id) ~= "number" or tag_id ~= tag_id
+			or tag_id < 0 or tag_id >= math.huge or tag_id % 1 ~= 0 then return end
+		local status, tag = compat.smarttag_by_id5(system, tag_id)
+		if status ~= "TAGGED" then return end
+		local known, target = compat.smarttag_call5(tag, "target_unit")
+		if not known or target ~= marker_unit then return end
 		if marker_unit then
-			self:_trigger_smart_tag_unit_contextual(marker_unit)
+			local membership, current_id = compat.smarttag_exact31(marker_unit, system, tag_id)
+			if membership ~= "TAGGED" or current_id ~= tag_id then return end
+		end
+		return self:_trigger_smart_tag_interaction_markers(tag_id, marker_unit)
+	end
+	if not marker_unit then return end
+	-- Custom unit markers have no independent native tag identity when several
+	-- tags coexist. Use the complete qualified unit list, never an arbitrary ID.
+	if marker.markers_aio_type and marker_template.using_smart_tag_system then
+		if not system or not compat.smarttag_list31 then return end
+		local status, entries = compat.smarttag_list31(marker_unit, system)
+		if status == "TAGGED" then
+			local ids = {}
+			for i = 1, #entries do ids[i] = entries[i].id end
+			return self:_trigger_smart_tag_interaction(ids, marker_unit)
+		elseif status ~= "EMPTY" then
+			return
 		end
 	end
+	return self:_trigger_smart_tag_unit_contextual(marker_unit)
 end
+
+-- Custom marker targets may be eligible for presentation without a native tag
+-- extension. The native double-tag callback then supplies nil, not an array.
+-- Preserve the actual no-extension contextual fallback; reject other invalid
+-- argument shapes without inventing tag IDs or selecting an arbitrary tag.
+local plural_contract_warning46 = {}
+mod:hook(HudElementSmartTagging, "_trigger_smart_tag_interaction", function(func, self, tags, target_unit, is_double_tag)
+	if type(tags) == "table" then
+		return func(self, tags, target_unit, is_double_tag)
+	end
+	if tags == nil and target_unit and ALIVE[target_unit] and Unit.alive(target_unit)
+		and not ScriptUnit.has_extension(target_unit, "smart_tag_system") then
+		return self:_trigger_smart_tag_unit_contextual(target_unit, is_double_tag)
+	end
+	local kind = type(tags)
+	if not plural_contract_warning46[kind] then
+		plural_contract_warning46[kind] = true
+		mod:warning("SMARTTAG46 unexpected plural argument type=%s; no native interaction dispatched", kind)
+	end
+end)
 
 HudElementSmartTagging._handle_interaction_draw = function(self, dt, t, input_service, ui_renderer, render_settings)
 	local can_present_tag_interaction = self:_can_present_tag_interaction()
@@ -1839,7 +1885,8 @@ HudElementSmartTagging._handle_interaction_draw = function(self, dt, t, input_se
 		local parent = self._parent
 		local player = parent:player()
 		local player_unit = player.player_unit
-		local smart_tag_system = Managers.state.extension:system("smart_tag_system")
+		local compat = get_mod("DT13Compat")
+		local smart_tag_system = compat and compat.smarttag_system5 and compat.smarttag_system5()
 		local previous_active_interaction_data = self._active_interaction_data
 
 		if not best_marker and best_unit then
@@ -1855,12 +1902,18 @@ HudElementSmartTagging._handle_interaction_draw = function(self, dt, t, input_se
 				local tag_id = smart_tag_presentation_data and smart_tag_presentation_data.tag_id
 				local tag_template, display_name
 
-				if tag_id then
-					local tag = smart_tag_system:tag_by_id(tag_id)
-
-					if tag then
-						display_name = tag:display_name()
-						tag_template = tag:template()
+				if tag_id and smart_tag_system then
+					local status, tag = compat.smarttag_by_id5(smart_tag_system, tag_id)
+					if status == "TAGGED" then
+						local ok_target, target = compat.smarttag_call5(tag, "target_unit")
+						local current_status, current_id = compat.smarttag_exact31(best_marker.unit, smart_tag_system, tag_id)
+						local current = not best_marker.unit or current_status == "TAGGED" and current_id == tag_id
+						if ok_target and target == best_marker.unit and current then
+							local ok_name, name = compat.smarttag_call5(tag, "display_name")
+							local ok_template, template = compat.smarttag_call5(tag, "template")
+							display_name = ok_name and type(name) == "string" and name or nil
+							tag_template = ok_template and type(template) == "table" and template or nil
+						end
 					end
 				end
 
@@ -1870,12 +1923,13 @@ HudElementSmartTagging._handle_interaction_draw = function(self, dt, t, input_se
 
 				if not display_name then
 					local marker_unit = best_marker.unit
-					local smart_tag_extension = marker_unit
-						and ScriptUnit.has_extension(marker_unit, "smart_tag_system")
+					local smart_tag_extension = compat and compat.smarttag_extension5 and compat.smarttag_extension5(marker_unit)
 
 					if smart_tag_extension then
-						tag_template = smart_tag_extension:contextual_tag_template(player_unit)
-						display_name = smart_tag_extension:display_name(player_unit)
+						local ok_template, native_template = compat.smarttag_call5(smart_tag_extension, "contextual_tag_template", player_unit)
+						local ok_name, native_name = compat.smarttag_call5(smart_tag_extension, "display_name", player_unit)
+						tag_template = ok_template and type(native_template) == "table" and native_template or nil
+						display_name = ok_name and type(native_name) == "string" and native_name or nil
 
 						if display_name == "n/a" then
 							display_name = nil

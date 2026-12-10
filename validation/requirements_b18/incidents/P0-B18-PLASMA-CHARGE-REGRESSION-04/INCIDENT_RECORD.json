@@ -1,0 +1,311 @@
+{
+  "schema": "B18_OFFLINE_INCIDENT_V1",
+  "incident_id": "P0-B18-PLASMA-CHARGE-REGRESSION-04",
+  "hotfix": "HOTFIX4",
+  "parent_batch": "DEV_38",
+  "parent_unit": "R03-PLASMA-PLAN",
+  "related_units": [
+    "C01-HOLD",
+    "C02-CONTEXT",
+    "R01-NATIVE-RECEIPT",
+    "R03-PLASMA-PLAN",
+    "R01-HITSCAN-GEOMETRY",
+    "R01-CONTACT",
+    "S03-BUDGET"
+  ],
+  "related_requirement_groups": [
+    2,
+    3,
+    4,
+    6,
+    7,
+    8,
+    14,
+    17,
+    20,
+    21,
+    22,
+    23,
+    24,
+    26,
+    27,
+    29,
+    30,
+    31,
+    44,
+    45,
+    46,
+    47,
+    50
+  ],
+  "status": "SOURCE_CORRECTED_AWAITING_EXTERNAL_RUNTIME_CONFIRMATION",
+  "affected_checkpoint": "OFFLINE-15",
+  "affected_archive_sha256": "68a4a707b5c27a231cbe94012617806840477c80e762b15d66769cc20d7b743b",
+  "affected_source_sha256": "adfde12a0cc287bf7339016e72f5c23ae35b825f3666ee07916e832dc842f99e",
+  "corrected_checkpoint": "OFFLINE-16",
+  "corrected_source_sha256": "1e344ac727c48816d9ccf1ab7f9a2290c00c998132561a0e42055bbee3f0d29d",
+  "original_offline_base": "SmartTide-smartfamily-143-b18-0512-2.zip",
+  "original_offline_base_archive_sha256": "dbacf5b19fa8e696b6fc30d5c6f6277ec198dcc8b345c59162ea689a12f6460d",
+  "original_offline_base_commit": "d3735ed6e2f81ebae0a294d9c8e1455c772a3431",
+  "runtime_evidence": {
+    "filename": "console-2026-12-07-06.36.39-ab882457-de62-49d5-a68d-bcb435d9c1c8.log",
+    "sha256_reported": "1537976fe90aecd45ee13d19b70a14f5d9d1b43552d2e829e5c7c4d3222e0dd1",
+    "bytes_reported": 767525,
+    "lines_reported": 6316,
+    "raw_log_present": false,
+    "verification": "USER_SUPPLIED_SANITIZED_EVIDENCE_NOT_INDEPENDENTLY_REOPENED",
+    "reported_source_checkpoint": "OFFLINE-07",
+    "source_marker_line": 1046,
+    "source_sha256": "d88770b56aa6d69997b193475967ce6b830810d90571e2c00ee25fe461f70d91",
+    "installed_tree_bytes_verified": false,
+    "tested_mark": "plasmagun_p1_m1",
+    "m2_runtime_tested": false,
+    "location": "tg_shooting_range",
+    "entry_utc": "2026-12-07T06:41:03.753Z",
+    "exit_utc": "2026-12-07T06:43:44.811Z",
+    "exit_counters": {
+      "lines": [
+        5286,
+        5287
+      ],
+      "quick_input": 55,
+      "quick_ack": 54,
+      "quick_no_ack": 0,
+      "charged_input": 0,
+      "charged_ack": 0,
+      "charged_aborted_counter": 367,
+      "distinct_aborts_verified": false,
+      "native_emitted": 37,
+      "handoff_emissions": 17,
+      "ammo_payments": 37,
+      "ammo_debit": 111,
+      "heat_samples": 37,
+      "terminals": 54,
+      "vent_requests": 14,
+      "vent_completed": 12,
+      "vent_denied": 0,
+      "manual_counter": 229,
+      "duplicate_cumulative_summaries": [
+        5933,
+        5934,
+        6220,
+        6221
+      ]
+    },
+    "bounded_event_counts": {
+      "VETO": 33,
+      "PRIMARY": 31,
+      "ACK": 30,
+      "VENT": 14,
+      "CANCEL": 13,
+      "VENT_TARGET": 12,
+      "READY": 12,
+      "MANUAL": 7,
+      "RMB": 5,
+      "CHARGE": 3,
+      "UNCONFIRMED": 2,
+      "VENT_NATIVE": 2,
+      "WAIT": 1,
+      "INPUT": 0
+    },
+    "profile_checks": {
+      "lines": [
+        5302,
+        5303,
+        5304
+      ],
+      "quick": 9497,
+      "charged": 1068,
+      "unknown": 719
+    },
+    "sequences": [
+      {
+        "lines": [
+          4897,
+          4898,
+          4899,
+          4901,
+          4902
+        ],
+        "summary": "Heavy charge request then quick request 57 ms later; pre-charge forecast unavailable; exact first transition cause not established."
+      },
+      {
+        "lines": [
+          4904,
+          4905,
+          4906,
+          4907
+        ],
+        "summary": "Heavy charge then target_not_verified after 19 ms, unconfirmed action_charge, then quick."
+      },
+      {
+        "lines": [
+          4909,
+          4910,
+          4911,
+          4912,
+          4913
+        ],
+        "summary": "Heavy charge, unknown profile, target_not_verified after 12 ms, then quick."
+      },
+      {
+        "lines": [
+          4938,
+          4939,
+          4944,
+          4964,
+          4965,
+          5137,
+          5138,
+          5141,
+          5142,
+          5145,
+          5146,
+          5149,
+          5152,
+          5155,
+          5169,
+          5170
+        ],
+        "summary": "Manual RMB assistance target/heat gates, charge fraction 0.4491; observed native action_shoot_charged is not automatic LMB proof."
+      }
+    ],
+    "memory_samples_mib": [
+      170.0,
+      214.0,
+      466.6,
+      305.4
+    ],
+    "memory_sample_lines": [
+      1767,
+      2916,
+      3972,
+      5633
+    ],
+    "full_gc_records": 42,
+    "full_gc_sum_ms": 10915,
+    "full_gc_max_ms": 398,
+    "scope_note": "Rate-limited events and cumulative counters have different scopes. Neither a source marker nor native action start proves actual installed bytes or a completed attack. No overload explosion established. Short session cannot prove long-session memory stability."
+  },
+  "confirmed_source_defects": [
+    "Active overload_charge profile gap before chain readiness; generic charge_ammo resolver does not cover positive shoot_braced.",
+    "Charge retention conflated final fire alignment with target lifecycle.",
+    "Repeated active charge/manual evaluations incremented aborted counter; own synthetic RMB cached observation could collide with manual arbitration.",
+    "Fixed fallback charge goal, fixed maximum-ammo fallback gate, and sub-one native scale rejection."
+  ],
+  "correction": [
+    "Both pinned marks: active action_charge -> action_shoot_charged structural graph remains available before native shot readiness, with current registered owner/equipment and exact selected template. The live native validator still owns actual admission.",
+    "Separate target-alive/acquisition, exact fire alignment, native readiness, resource admission and automatic ownership. Bounded automatic charge continuity (3.4 s overall; 0.45 s temporary acquisition or post-readiness alignment gap). Fresh final geometry required; genuine loss, invalid owner, defense, heat/resource failure or expiry withdraws synthetic hold without emitting LMB.",
+    "Use actual shoot_braced positive action_one_pressed. Automatic hold uses its exact receipt and cached write stamp. Manual hold-mode RMB assistance is permitted only with genuine physical RMB and fresh native readiness, current heat/ammo and final fire certificate. Physical LMB and RMB have priority. Toggle-ADS automatic bracing/assistance is conservatively left native-manual; do not generate a toggle press that could also be native release.",
+    "Use selected native charge/fire templates and live charge fraction; exact native ammunition cost via SmartFireCycle.resources, finite known heat multipliers, critical heat bound, remaining heat and bounded extra hold allowance. Current legal partial shot can replace an unaffordable later goal. Conservative fallback candidates 0.87/0.65/0.35. Positive finite native time scales below 1 remain eligible subject to existing native clamps. Full adaptive planning remains DEV_38.",
+    "Exact root start and finish observation, distinct native charged LMB requests, acknowledgement, emission, payment, heat and terminal. Forced native stunned successor is a handoff, not normally requested automatic charged input. Genuine cancellation counted once per terminal root; manual-assistance reason changes and unconfirmed retirement separate. Preserve native quick-chain, ordinary emissions and vent receipts. No second input/camera/target/vent owner."
+  ],
+  "production_changes": [
+    {
+      "path": "install/mods/SmartAiming/scripts/mods/SmartAiming/SmartAimingNativeInput.lua",
+      "before_sha256": "6a4a30d61c9d950a6c0a6441b2e596c51fce5400ce7c24d46e4c81ed2a91ba53",
+      "after_sha256": "4fee65fda3e21718683da1806d12dcc92e35cef46536a02f2838ea3ffba228f2",
+      "before_bytes": 55472,
+      "after_bytes": 56383,
+      "change": "modified",
+      "category": "production",
+      "functions": [
+        "M.plasma_brace_route04"
+      ]
+    },
+    {
+      "path": "install/mods/SmartAiming/scripts/mods/SmartAiming/SmartAimingConfigurationAndContext.lua",
+      "before_sha256": "ce371a5deacdf6b5bdd024b85da8c156118361f63f398a443d24e95cbaa30d4a",
+      "after_sha256": "8f221c7f9f33544576a886bb12659c2b591a555748e24046acebf288443d164a",
+      "before_bytes": 53981,
+      "after_bytes": 55465,
+      "change": "modified",
+      "category": "production",
+      "functions": [
+        "_weapon_aim_profile"
+      ]
+    },
+    {
+      "path": "install/mods/SmartAiming/scripts/mods/SmartAiming/SmartHeatPolicy.lua",
+      "before_sha256": "3e103221bb807e4175e772616531349d8ec51bbda1b0d83c0f6c8e98e32e711b",
+      "after_sha256": "0631dd8922610988686f7ec42bb6f8acacb58b83f516f96e130149799431884c",
+      "before_bytes": 13550,
+      "after_bytes": 14773,
+      "change": "modified",
+      "category": "production",
+      "functions": [
+        "M.cost",
+        "M.charge_wait_cost04",
+        "M.choose"
+      ]
+    },
+    {
+      "path": "install/mods/SmartAiming/scripts/mods/SmartAiming/SmartFireCycle.lua",
+      "before_sha256": "b9abe0194930ae1f3ce5742b321842f4b2e72322b071e108c7fc6b430c3e4c32",
+      "after_sha256": "7479e73389f61c46aa6bbe084d98fdb07d2f90f6c10a680fa8482ee4f7d63429",
+      "before_bytes": 97979,
+      "after_bytes": 98760,
+      "change": "modified",
+      "category": "production",
+      "functions": [
+        "finish_plasma_brace04",
+        "native forced Plasma successor receipt",
+        "ActionOverloadCharge.finish hook"
+      ]
+    },
+    {
+      "path": "install/mods/SmartAiming/scripts/mods/SmartAiming/SmartPlasmaController.lua",
+      "before_sha256": "751a24bb43e01789d363ec9a222c8bafd8aee7e3df2d777d5be149a801831449",
+      "after_sha256": "09af0e5435c33d82fca8651ab00f4b85f9d3ac878b88a059775dd123172e2742",
+      "before_bytes": 51079,
+      "after_bytes": 63710,
+      "change": "modified",
+      "category": "production",
+      "functions": [
+        "reset",
+        "native_valid",
+        "braced_quote04",
+        "target_context",
+        "native_plan28",
+        "manual_secondary_supported",
+        "receipt.braced",
+        "receipt.observe",
+        "receipt.handoff",
+        "receipt.cancel_brace04",
+        "receipt.write_brace04",
+        "self:tick",
+        "self:summary"
+      ]
+    }
+  ],
+  "source_patch_sha256": "06dae28d232bbaee30699329995c5cb49cf96d648689c838dd99df1b4b75cbbf",
+  "native_source_refs": [
+    "scripts/settings/equipment/weapon_templates/plasma_rifles/plasmagun_p1_m1.lua",
+    "scripts/settings/equipment/weapon_templates/plasma_rifles/plasmagun_p1_m2.lua",
+    "scripts/extension_systems/weapon/actions/action_overload_charge.lua",
+    "scripts/utilities/action/action_handler.lua",
+    "scripts/utilities/overheat.lua",
+    "scripts/utilities/ammo.lua",
+    "scripts/settings/equipment/weapon_handling_templates/weapon_charge_templates.lua",
+    "scripts/extension_systems/weapon/actions/action_shoot.lua",
+    "scripts/extension_systems/weapon/actions/action_shoot_hit_scan.lua",
+    "scripts/extension_systems/weapon/actions/action_vent_overheat.lua",
+    "scripts/extension_systems/action_input/action_input_parser.lua",
+    "scripts/managers/player/player_game_states/human_input_handler.lua"
+  ],
+  "future_acceptance": "validation/requirements_b18/incidents/P0-B18-PLASMA-CHARGE-REGRESSION-04/HOTFIX4_ACCEPTANCE_CASES.json",
+  "remaining_uncertainty": [
+    "No raw new runtime log attached; quoted evidence not independently reopened. The recorded OFFLINE-07 marker does not establish exact installed bytes.",
+    "HOTFIX4 source not executed; native hook order, actual positive LMB, charge acknowledgement/emission/debit/heat/terminal and both-mark behavior require runtime confirmation.",
+    "Toggle ADS is native manual-only in this correction. Full active adaptive release-versus-continue TTK and broad per-mark economics remain DEV_38; shared budget remains DEV_21."
+  ],
+  "formal_executable_acceptance": "NOT_ATTEMPTED",
+  "runtime_confirmation": "PENDING",
+  "synchronization": "OFFLINE_PENDING_CODEX_MERGE",
+  "next_work": {
+    "batch": "DEV_19",
+    "unit": "F03-SETTLE + N01-PENANCE",
+    "next_step": "DEV_19 remains IN_PROGRESS. Resume N01 at the exact authorized Chordclaw elite-kill ten-second native window (cryptic_chordclaw_kills_within_time), then the selected Veteran Volley Fire native objective events and the registered Broker Flash 0.25-second three-stagger threshold. Preserve OFFLINE-15 settlement/Discharge and OFFLINE-16 Barrage source implementation; host/team/mixed or missing origin remains UNKNOWN. Barrage independent exact runtime attribution and hook order remain unconfirmed. Keep all 117 deferred objectives, including ogryn_2_hard_2. DEV_20 S02-MATERIAL-CACHE, then DEV_21 S03-BUDGET, follow only after genuine DEV_19 source completion. DEV_38 R03-PLASMA-PLAN still owns full active legal release-versus-hold adaptive planning."
+  },
+  "release_approved": false
+}

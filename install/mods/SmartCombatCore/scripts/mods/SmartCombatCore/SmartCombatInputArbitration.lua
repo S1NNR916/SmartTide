@@ -176,6 +176,18 @@ return function(shared)
                 and lease.simulation==clock:simulation_generation()
                 and fixed~=nil and lease.fixed~=nil and fixed>=lease.fixed)
     end
+    local function optional_finish20(ctx,ws,rec,t)
+        local services=mod.smart_runtime_services
+        local budget=services and services.budget
+        if not budget or type(mod._melee49_finish)~="function" then return false end
+        local stop,token=budget:begin_optional("SmartDefense.FinishForecast20",.001)
+        if stop() then budget:finish_optional(token);return false end
+        local ok,value=pcall(mod._melee49_finish,ctx,ws,rec,t,stop)
+        local expired=stop()
+        local valid=budget:finish_optional(token)
+        return ok and not expired and valid==true and value==true
+    end
+
     function _arbiter(t, ctx)
         -- A previous selected witness may survive just long enough for the
         -- real input parser and ActionHandler to observe its action generation.
@@ -340,6 +352,7 @@ return function(shared)
         if not top or not top.committed then
             -- V4.5.19 offensive utility is limited to loading a PROVEN special shell. It never
             -- fires, never toggles a flashlight, and never runs while a defense threat is active.
+            if mod._sd_request_contact49 and mod._sd_request_contact49(ctx,ws,t) then return end
             if mod._sd_request_shotgun_special and mod._sd_request_shotgun_special(ctx, ws, t) then return end
             -- A previously armed short block hold is still intentional; otherwise release all
             -- ownership immediately so SmartDefense never becomes a passive combat autopilot.
@@ -353,7 +366,7 @@ return function(shared)
         if not block_hold_active and top.family=='melee' and type(mod._melee49_finish)=='function' then
             finish_checked=top
         end
-        if finish_checked and mod._melee49_finish(ctx,ws,finish_checked,t) then
+        if finish_checked and optional_finish20(ctx,ws,finish_checked,t) then
             if mod._sd_trace23 then mod._sd_trace23('DEFENSE_PLANNED',top,'CONTINUE_ATTACK','native-finish-and-guard-fit') end
             return
         end
@@ -672,7 +685,7 @@ return function(shared)
         local melee = mod._summary.melee
         local melee_tti=threat_time(melee,t)
         if melee_tti and melee~=finish_checked and type(mod._melee49_finish)=="function"
-            and mod._melee49_finish(ctx,ws,melee,t) then return end
+            and optional_finish20(ctx,ws,melee,t) then return end
         if melee_tti and type(CFG.MELEE_MONITOR_TTI)=="number"
             and melee_tti<=CFG.MELEE_MONITOR_TTI then
             local scarce = _dodge_budget_scarce(ctx)

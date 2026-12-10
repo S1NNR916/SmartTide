@@ -110,12 +110,11 @@ return function(shared)
             or not raw_charges or raw_charges~=raw_charges
             or raw_charges==math.huge or raw_charges==-math.huge
             or raw_charges<0
-            or (raw_required and (raw_required~=raw_required
-                or raw_required==math.huge or raw_required==-math.huge
-                or raw_required<=0)) then
+            or not raw_required or raw_required~=raw_required
+            or raw_required==math.huge or raw_required==-math.huge or raw_required<=0 then
             return false,0,0,false
         end
-        local required=math.max(1,raw_required or 5)
+        local required=raw_required
         local charges=raw_charges
         local units=math.floor(charges / required + 1e-9)
         local scene = ctx and ctx.scene or {}
@@ -132,7 +131,20 @@ return function(shared)
             or (ctx and ctx.disabler and (tonumber(marginal and marginal.breakpoint_gain) or 0) > 0)
             or (normal_hits and powered_hits and powered_hits < normal_hits
                 and (powered_hits == 1 and normal_hits <= 4 or normal_hits <= 3))
-        if decisive then target_units = 1 end
+        -- Native Arc Maul replenishes through hits AND passive timed charges.
+        -- A source-confirmed marginal gain need not save three activation units.
+        local wt=ctx.weapon_template
+        local tweak=wt and wt.weapon_special_tweak_data
+        local renewable=wt and wt.weapon_special_class=="WeaponSpecialHitCharges"
+            and tweak and tweak.num_charges_to_activate==required
+            and type(tweak.passive_charge_add_interval)=="number" and tweak.passive_charge_add_interval>0
+            and type(tweak.passive_num_charges_to_add)=="number" and tweak.passive_num_charges_to_add>0
+            and type(tweak.hit_num_charges_to_add)=="number" and tweak.hit_num_charges_to_add>0
+        local gain=marginal and marginal.score
+        if decisive or renewable and marginal and marginal.useful==true
+            and type(gain)=="number" and gain==gain and gain>0 and gain<math.huge then
+            target_units=1
+        end
         local cooldown = tonumber(mod._smart_melee_arc_cooldown_t) or 0
         local now = tonumber(ctx and ctx.now) or _now()
         -- Never block real attacks to energise without a fresh, aimable target.
@@ -149,8 +161,20 @@ return function(shared)
         if type(target) ~= "table" or not mod._sms.is_shock_maul_direct_special(target, edge, ctx) then
             return { useful = false, score = 0 }
         end
-        local special_value, sf = mod._sms.attack_utility(target, true, ctx)
-        local normal_value, normal_attack = mod._sms.frontier_value(actions, current_action, false, ctx)
+        local special_value, sf, special_damage = mod._sms.attack_utility(target, true, ctx)
+        local normal_value, normal_attack, _, normal_unknown, normal_phase = mod._sms.frontier_value(actions, current_action, false, ctx)
+        local phased_normal23,phased_special23
+        if normal_unknown or (special_damage and special_damage.phase_unknown22) then
+            phased_normal23=normal_phase or mod._sms.phase_root_frontier23(actions,current_action,false,ctx)
+            phased_special23=mod._sms.phase_root_route23(actions,edge,true,ctx)
+            if not phased_normal23 or not phased_special23 then
+                return {useful=false,score=0,reason='PHASE_COMPARISON_UNKNOWN',phase_unknown22=true}
+            end
+            -- Both alternatives use the same initial/delayed native scalar
+            -- and decision origin. Preserve separate initial lethal evidence.
+            normal_value=mod._sms.log_value(phased_normal23.value)
+            special_value=mod._sms.log_value(phased_special23.value)
+        end
         special_value = tonumber(special_value) or -math.huge
         normal_value = tonumber(normal_value) or -math.huge
         local utility_gain = (special_value > -math.huge and normal_value > -math.huge) and (special_value - normal_value) or 0
@@ -204,7 +228,17 @@ return function(shared)
                 or (crowd >= 2 and control >= 3.0)
         end
 
+        if phased_special23 and phased_normal23 then
+            -- Do not select a slower complete route solely because its raw
+            -- static damage was higher. Existing mandatory defense is separate.
+            local normal_kill=phased_normal23.projected_lethal
+            local special_kill=phased_special23.projected_lethal
+            local wins=(special_kill and (not normal_kill or special_kill<normal_kill))
+                or (not normal_kill and phased_special23.value>phased_normal23.value)
+            if not wins then useful=false;score=0 end
+        end
         return { useful = useful, score = math.min(6.5, score), utility_gain = utility_gain,
+            phase_normal23=phased_normal23,phase_special23=phased_special23,
             control = control, attack_ratio = attack_ratio, electrocuted = electrocuted,
             captain = captain, monster = monster, shield = shield, policy = policy,
             rager_prime137 = rager_prime137, rager_reason137 = rager_why137 }
@@ -249,7 +283,17 @@ return function(shared)
             return best_edge, 0, best_edge.action_name, best_edge._sms_special_lane_diag
         end
 
-        local normal_value, normal_attack = mod._sms.frontier_value(actions, action_name, false, ctx)
+        local normal_value, normal_attack, _, normal_unknown, normal_phase = mod._sms.frontier_value(actions, action_name, false, ctx)
+        local phased_normal23,phased_special23
+        if normal_unknown or mod._sms.phase_comparison_unknown22(actions[best_edge.action_name],true,ctx) then
+            phased_normal23=normal_phase or mod._sms.phase_root_frontier23(actions,action_name,false,ctx)
+            phased_special23=mod._sms.phase_root_route23(actions,best_edge,true,ctx)
+            if not phased_normal23 or not phased_special23 then
+                return nil,0,nil,{useful=false,score=0,reason='PHASE_COMPARISON_UNKNOWN',phase_unknown22=true}
+            end
+            normal_value=mod._sms.log_value(phased_normal23.value)
+            best_value=mod._sms.log_value(phased_special23.value)
+        end
         normal_value = tonumber(normal_value) or -math.huge
         local utility_gain = (normal_value > -math.huge and best_value > -math.huge) and (best_value - normal_value) or 0
         local hard = ctx.high or ctx.monster or ctx.hard_armor or ctx.captain_like
@@ -260,7 +304,7 @@ return function(shared)
         local breakpoint_gain = 0
         local normal_hits, special_hits
 
-        if tonumber(ctx.target_health) and ctx.status and ctx.status.unit then
+        if not phased_special23 and tonumber(ctx.target_health) and ctx.status and ctx.status.unit then
             local now = tonumber(ctx.now) or _now()
             local cached = mod._smart_melee_special_lane_probe
             local same = cached and cached.target == ctx.status.unit
@@ -342,12 +386,18 @@ return function(shared)
             if useful then best_edge._sms_economy19={reason=reason,charges=ctx.special_charges,
                 target=ctx.status and ctx.status.unit,hp=ctx.target_health,at=ctx.now} end
         end
+        if phased_special23 then
+            local nk,sk=phased_normal23.projected_lethal,phased_special23.projected_lethal
+            local wins=(sk and (not nk or sk<nk)) or (not nk and phased_special23.value>phased_normal23.value)
+            useful=useful and wins==true
+        end
         local score = math.min(6.0, breakpoint_gain * 1.6 + math.max(0, utility_gain)
             + (boss_or_hard and math.max(0, attack_ratio - 1) * 1.5 or 0))
         local diag = { useful = useful, score = score, breakpoint_gain = breakpoint_gain,
             utility_gain = utility_gain, attack_ratio = attack_ratio, reserve = reserve,
             post_charges = post_charges, decisive = decisive, meaningful = meaningful, p3_resource = p3_resource,
-            normal_hits = normal_hits, special_hits = special_hits }
+            normal_hits = normal_hits, special_hits = special_hits,
+            phase_normal23=phased_normal23,phase_special23=phased_special23 }
         best_edge._sms_special_lane_diag = diag
 
         local diag_key = table.concat({ tostring(ctx.template_name), tostring(best_edge.action_name), tostring(charges),

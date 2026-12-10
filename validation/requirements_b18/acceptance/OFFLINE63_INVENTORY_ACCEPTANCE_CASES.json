@@ -1,0 +1,77 @@
+{
+  "checkpoint": "OFFLINE-63",
+  "status": "NOT_ATTEMPTED",
+  "inherits": [
+    "acceptance/OFFLINE60_INVENTORY_ACCEPTANCE_CASES.json",
+    "acceptance/OFFLINE61_INVENTORY_ACCEPTANCE_CASES.json",
+    "acceptance/OFFLINE62_INVENTORY_ACCEPTANCE_CASES.json"
+  ],
+  "inherited_case_count": 39,
+  "cases": [
+    {
+      "id": "O63-CLAIM_CONCURRENT",
+      "expected": "Actual outstanding native mutation defers conflicting claim; preserve exact account/family obligation without a second POST.",
+      "executable_status": "NOT_ATTEMPTED"
+    },
+    {
+      "id": "O63-CLAIM_RESUME",
+      "expected": "After conflict settles reacquire existing lease, read exact track and claim only earned rewards; never replay uncertain intent.",
+      "executable_status": "NOT_ATTEMPTED"
+    },
+    {
+      "id": "O63-CLAIM_CAP",
+      "expected": "Native failure or fallback is not settlement; verify XP, tier/reward and cap before clearing or spending XP.",
+      "executable_status": "NOT_ATTEMPTED"
+    },
+    {
+      "id": "O63-EXACT_ROUTE_RESUME",
+      "expected": "Revalidate selected owner, wave, priority, obsolete item, store offer, expiry, price, preparation and receipt before existing purchase owner executes.",
+      "executable_status": "NOT_ATTEMPTED"
+    },
+    {
+      "id": "O63-OWNED55_SCOPE",
+      "expected": "Distinguish setting, owner/context, native mutation, unresolved purchase and historical Curio intent; preserve actual safety fences.",
+      "executable_status": "NOT_ATTEMPTED"
+    },
+    {
+      "id": "O63-UNAFFORDABLE_FREE",
+      "expected": "Verified wallet-short replacement cannot block independent qualified owned preparation, mark or earned claims; unknown coverage is not absence.",
+      "executable_status": "NOT_ATTEMPTED"
+    },
+    {
+      "id": "O63-MARK_PRESERVE",
+      "expected": "Preserve switch_mark and exact target readback, including observed axe and revolver transitions.",
+      "executable_status": "NOT_ATTEMPTED"
+    },
+    {
+      "id": "O63-MISSING_MK120",
+      "expected": "First missing-Mk P120 purchase remains eligible; ordinary collection receipt is not progression replacement.",
+      "executable_status": "NOT_ATTEMPTED"
+    },
+    {
+      "id": "O63-CURIO48",
+      "expected": "Discovery alone not upgrade; verify existing all-owner queue, reserve/lease, rarity increment, durable receipt, max rarity and reference obligations.",
+      "executable_status": "NOT_ATTEMPTED"
+    },
+    {
+      "id": "O63-CURIO_NO_TRAIT_REPLAY",
+      "expected": "Historical trait intents readback only; no automatic trait/Power mutation.",
+      "executable_status": "NOT_ATTEMPTED"
+    },
+    {
+      "id": "O63-SCAN_NO_STARVE",
+      "expected": "Bound unchanged unaffordable scans; wallet, expiry, revision and context changes invalidate; allow qualified no-purchase work.",
+      "executable_status": "NOT_ATTEMPTED"
+    },
+    {
+      "id": "O63-H40_TRAIT_ONLY",
+      "expected": "Unapproved traits do not block ownership, XP/reward/cap or native rarity/Power; preserve trait configuration hold.",
+      "executable_status": "NOT_ATTEMPTED"
+    },
+    {
+      "id": "O63-DNS_RECOVERY",
+      "expected": "External DNS failures retain bounded read recovery; uncertain writes not blindly retried.",
+      "executable_status": "NOT_ATTEMPTED"
+    }
+  ]
+}

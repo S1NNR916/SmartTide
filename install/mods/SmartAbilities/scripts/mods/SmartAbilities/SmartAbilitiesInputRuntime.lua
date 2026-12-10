@@ -32,6 +32,16 @@ function M.bind(d)
         -- Open the evidence window as soon as the native action is seen;
         -- a quick projectile hit may precede transaction finalization.
         effect73_open(tx,now)
+        if mod.smart_api and mod.smart_api:reload_protection19(ctx.unit,cache,lookup,index) then
+            -- The initial policy snapshot is not commit authority. Native
+            -- receipts already observed above remain separate from this veto.
+            if tx._sa_input_issued~=true and not tx.equip_requested then
+                finish(tx,{why="reload-protected19",restore=false,completed=false},now)
+            elseif out.completed==true then
+                finish(tx,out,now) -- observed native completion, no cache write
+            end
+            return false
+        end
         if out.done then
             local cancelled25=grenade_cancel25(tx,out,s,ctx,ws,cache,lookup,index,now,attack,block)
             if cancelled25~=nil then return cancelled25 end
@@ -60,17 +70,43 @@ function M.bind(d)
         -- the verified pocketable wield. Advisory parallel compatibility is
         -- not permission to turn UNKNOWN into an accepted activation.
         local activation24=P.activation_input24(tx.def,a)
+        -- The resolved descriptor is a new table on each sample. Compare its
+        -- stable native identity, and reject any unmatched dynamic equip edge.
+        if tx.def.dynamic_slot and (staged.combat_ability_pressed==true or staged.grenade_ability_pressed==true) then
+            if not activation24 or activation24~=tx.native_input_key24
+                or staged[activation24]~=true
+                or (staged.combat_ability_pressed==true and staged.grenade_ability_pressed==true) then
+                finish(tx,{why="dynamic-slot-commit-mismatch33",restore=false,completed=false},now)
+                return false
+            end
+        end
         local commit_fixed24=native_now_next21()
         local committed_pool, committed_charges, committed_resource
         if activation24 and staged[activation24]==true then
             if tx.def.throwable and bridge_detail24 then bridge_emit146("G_REQUESTED",tx,now) end
             if bridge_detail24 then bridge_emit146("INPUT_REQUESTED",tx,now) end
             local ae46=ext(ctx.unit,"ability_system")
-            local admitted24,why24=native_admission24(ctx,tx.def,a,
-                ae46,ext(ctx.unit,"weapon_system"),commit_fixed24)
+            local we12=ext(ctx.unit,"weapon_system")
+            -- Do not retroactively apply initiation affinity to an already
+            -- admitted native item or stance successor/return.
+            if tx._sa_input_issued~=true and not tx.manual_wielded then
+                local allowed12,why12=false,"native-slot-plan-unverified12"
+                if tx._slot_affinity12 then
+                    allowed12,why12=mod._sa_automation_slot12(ctx,tx.id,tx.def.slot,ae46,we12,ws,tx._slot_affinity12)
+                end
+                if not allowed12 then
+                    tx._sa_admission24="DENIED";tx._sa_admission_reason24=why12
+                    if bridge_detail24 then bridge_emit146("INPUT_REJECTED",tx,now) end
+                    -- This is a request rejected before emission, never a
+                    -- Penance baseline, actual native attempt or success.
+                    finish(tx,{why=why12,restore=false,completed=false},now)
+                    return false
+                end
+            end
+            local admitted24,why24=native_admission24(ctx,tx.def,a,ae46,we12,commit_fixed24)
             if admitted24==true then
                 local slot48=tx.def.slot
-                local id48=call(ae46,"ability_name",slot48)
+                local id48=call(ae46,"equipped_ability_name",slot48)
                 local pool48=call(ae46,"get_target_ability_resource_pool",slot48)
                 if id48~=tx.id or type(pool48)~="string" or not a or a.pool~=pool48 then
                     admitted24=false;why24="native-ability-context-changed48"
@@ -80,9 +116,33 @@ function M.bind(d)
                     committed_pool=pool48
                     committed_charges=call(ae46,"remaining_ability_charges",pool48)
                     committed_resource=call(ae46,"remaining_ability_resource",pool48)
-                    local needs_charge=tx.def.throwable or tx.def.kind=='item_assail'
-                        or finite(a.max_charges) and a.max_charges>0
-                    if needs_charge and (not finite(committed_charges) or committed_charges<1) then
+                    local uses_charges=call(ae46,"uses_ability_charges",slot48)
+                    local needs_charge=uses_charges==true and (tx.def.throwable or tx.def.kind=='item_assail'
+                        or finite(a.max_charges) and a.max_charges>0)
+                    if tx.def.dynamic_slot and (pool48~="combat_ability" or pool48~=tx.pool or uses_charges~=false
+                        or not finite(committed_resource) or committed_resource<0 or a.active~=false
+                        or call(ae46,"ability_enabled",slot48)~=true
+                        or (call(ae46,"is_ability_active","combat_ability")~=false
+                            and not mod._sa_holy_concurrent52(ae46,tx.id,slot48))
+                        or call(ae46,"is_ability_active",slot48)~=false) then
+                        admitted24=false;why24="dynamic-resource-context-changed33"
+                    elseif tx.def.kind=="dauntless_prayer" and
+                        call(ext(ctx.unit,"buff_system"),"has_buff_using_buff_template","dauntless_prayer")~=false then
+                        admitted24=false;why24="native-prayer-active-or-unknown33"
+                    elseif slot48~="pocketable_ability" and type(uses_charges)~="boolean" then
+                        admitted24=false;why24="native-resource-kind-unknown31"
+                    elseif uses_charges==false and slot48~="pocketable_ability" then
+                        local cost=call(ae46,"get_ability_resource_cost_per_use",slot48)
+                        local free=call(ext(ctx.unit,"buff_system"),"has_keyword","free_ability_use")
+                        -- consume_ability_usage_cost uses the slot cost accessor
+                        -- then consumes from the resolved pool with ignore_stat_buffs=true.
+                        -- has_enough_ability_resource applies a different set of pool
+                        -- modifiers, so it is not the equivalent usage-cost predicate.
+                        if free~=true and (not finite(cost) or cost<0 or not finite(committed_resource)
+                            or committed_resource<cost) then
+                            admitted24=false;why24="native-resource-affordability31"
+                        end
+                    elseif needs_charge and (not finite(committed_charges) or committed_charges<1) then
                         admitted24=false;why24="native-charge-readback46"
                     end
                 end
@@ -118,13 +178,35 @@ function M.bind(d)
             local component25=comp(ctx.unit,"weapon_action")
             local current_template25=native_component_field(component25,"template_name")
             local weapon25=ext(ctx.unit,"weapon_system")
-            local exact=true
+            local ae25=ext(ctx.unit,"ability_system")
+            local expected_slot25="slot_"..tx.def.slot
+            local inventory25=comp(ctx.unit,"inventory")
+            local exact=native_component_field(component25,"slot_name")==expected_slot25
+                and native_component_field(inventory25,"wielded_slot")==expected_slot25
+                and call(ae25,"equipped_ability_name",tx.def.slot)==tx.id
+                and call(ae25,"get_target_ability_resource_pool",tx.def.slot)==tx.pool
+                and type(tx.pool)=="string" and (not tx.native_slot24 or tx.native_slot24==expected_slot25)
             if grenade_release25 then
                 local aim=tx._sa_grenade_aim18
-                exact=aim~=nil and aim.aim_context~=nil and aim.component==component25
+                exact=exact and aim~=nil and aim.aim_context~=nil and aim.component==component25
                     and weapon25 and weapon25._action_handler==aim.handler
                     and native_component_field(component25,"action_context_id")==aim.aim_context
                     and native_component_field(component25,"start_t")==aim.aim_start
+            end
+            if tx.def.dynamic_slot then
+                local ae=ext(ctx.unit,"ability_system")
+                local pool=call(ae,"get_target_ability_resource_pool",tx.def.slot)
+                local cost=call(ae,"get_ability_resource_cost_per_use",tx.def.slot)
+                local balance=pool=="combat_ability" and call(ae,"remaining_ability_resource",pool) or nil
+                local free=call(ext(ctx.unit,"buff_system"),"has_keyword","free_ability_use")
+                exact=exact and native_component_field(component25,"slot_name")=="slot_"..tx.def.slot
+                    and call(ae,"equipped_ability_name",tx.def.slot)==tx.id
+                    and pool==tx.pool and pool=="combat_ability" and call(ae,"uses_ability_charges",tx.def.slot)==false
+                    and call(ae,"ability_enabled",tx.def.slot)==true
+                    and (call(ae,"is_ability_active","combat_ability")==false
+                        or mod._sa_holy_concurrent52(ae,tx.id,tx.def.slot))
+                    and call(ae,"is_ability_active",tx.def.slot)==false
+                    and finite(balance) and balance>=0 and (free==true or finite(cost) and cost>=0 and balance>=cost)
             end
             local admitted25=exact and finite(commit_fixed24) and current_template25==tx.def.weapon
                 and call(weapon25,"action_input_is_currently_valid","weapon_action",
@@ -191,9 +273,12 @@ function M.bind(d)
                     and native_component_field(component25,"start_t")==charge.blast_start
                     and native_component_field(component25,"action_context_id")==charge.blast_context
             end
+            -- The backblast schedules its own successor. This edge only drops
+            -- the automation's hold. The native handler validates the shot.
+            local missile_release25=tx.def.kind=="item_missile" and item_input25=="shoot_charge_released"
             local admitted25=exact and finite(commit_fixed24) and current_template25==tx.def.weapon
-                and call(weapon25,"action_input_is_currently_valid","weapon_action",
-                    item_input25,item_raw25,commit_fixed24)
+                and (missile_release25 or call(weapon25,"action_input_is_currently_valid","weapon_action",
+                    item_input25,item_raw25,commit_fixed24))
             if admitted25~=true then
                 tx._sa_admission24=admitted25==false and "DENIED" or "UNKNOWN"
                 tx._sa_admission_reason24="native-item-stage-not-admitted25"
@@ -228,6 +313,31 @@ function M.bind(d)
             finish(tx,changed,now)
             return false
         end
+        -- Read the objective at the actual admitted edge, not at plan creation.
+        -- No baseline from a rejected input or unrelated owner is retained.
+        local penance_before19,charge_baselines19
+        if native_stamp24 and not tx._sa_penance_admitted_at19 then
+            local objective=tx.penance_progress_id or tx.penance_id
+            local advisor=(objective or tx.def.class=="cryptic" and tx.def.slot=="combat_ability")
+                and get_mod("PenanceAdvisor")
+            local api=advisor and advisor.smart_auto_penance
+            if objective and api and type(api.capture_attempt)=="function" then
+                local ok,before=pcall(api.capture_attempt,objective,tx.unit,tx.def.slot,tx.id,tx._sa144_txid)
+                if ok then penance_before19=before end
+            end
+            if api and type(api.capture_charge_attempts19)=="function" and tx.def.class=="cryptic" then
+                local ok,before=pcall(api.capture_charge_attempts19,tx.unit,tx.def.slot,tx.id,tx._sa144_txid)
+                if ok then charge_baselines19=before end
+            end
+        end
+        if mod.smart_api and mod.smart_api:reload_protection19(ctx.unit,cache,lookup,index) then
+            if tx._sa_input_issued~=true and not tx.equip_requested then
+                finish(tx,{why="reload-protected19",restore=false,completed=false},now)
+            elseif out.completed==true then
+                finish(tx,out,now) -- observed native completion, no cache write
+            end
+            return false
+        end
         local committed,commit_reason=Input144.commit(staged,cache,lookup,index,
             h.cache_get,h.cache_set)
         if not committed then
@@ -240,7 +350,19 @@ function M.bind(d)
             finish(tx,refused25,now)
             return false
         end
-        if native_stamp24 then tx._sa_native_stamp24=native_stamp24 end
+        -- Passive receipt request is stamped only on the already admitted edge.
+        -- No new input writer or synthetic resource consumption.
+        if mod._sa_settlement19 and (item_input25 or grenade_release25) then
+            local input19,raw19=item_input25,item_raw25
+            if grenade_release25 then input19,raw19=grenade_input25,grenade_raw25 end
+            mod._sa_settlement19.capture(tx,input19,raw19,commit_fixed24)
+        end
+        if native_stamp24 then
+            tx._sa_native_stamp24=native_stamp24
+            tx._sa_penance_admitted_at19=now
+            tx.penance_progress_before=penance_before19
+            tx.charge_baselines19=charge_baselines19
+        end
         if committed_pool then
             -- The plan may wait for camera alignment while native resources
             -- change. Compare against the pool read at the committed edge.
@@ -255,9 +377,15 @@ function M.bind(d)
         end
         if tx.def.kind=="item_missile" then
             if item_input25=="shoot_charge" then
-                tx._sa_missile_charge18={fixed=commit_fixed24,context=ws.action_context_id146}
+                local weapon=ext(ctx.unit,'weapon_system')
+                tx._sa_missile_charge18={fixed=commit_fixed24,context=ws.action_context_id146,
+                    handler=weapon and weapon._action_handler,component=comp(ctx.unit,'weapon_action'),
+                    template=ws.template}
             elseif item_input25=="shoot_charge_released" then
-                tx._sa_missile_charge18.release_fixed=commit_fixed24
+                local request=tx._sa_missile_charge18
+                request.release_fixed=commit_fixed24
+                request.release_pool=a and a.pool
+                request.release_charges=a and a.charges
             end
         end
         if tx.def.throwable then
@@ -343,6 +471,13 @@ function M.bind(d)
                         tx._claw_zone)
                     claw_trace:describe(rec and rec.name or "native-target-unconfirmed")
                 end
+            end
+        end
+        if mod._sa_settlement19 then
+            if committed_pool and activation24 and staged[activation24]==true then
+                mod._sa_settlement19.capture_activation(tx,activation24,commit_fixed24,staged[tx.def.slot.."_hold"])
+            elseif staged[tx.def.slot.."_hold"]==false then
+                mod._sa_settlement19.note_release(tx)
             end
         end
         -- ONE frame only: let the native Chordclaw F edge take priority over

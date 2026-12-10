@@ -74,7 +74,7 @@ def arguments(argv=None):
     parser.add_argument("--candidate", type=Path, default=REPO / "install")
     parser.add_argument("--baseline", type=Path, help="Pre-extracted direct-parent production root.")
     parser.add_argument("--baseline-ref", default=PIN, help="Git ref for the direct parent.")
-    parser.add_argument("--native", type=Path, default=REPO / "native_source/Darktide-Source-Code-1.13.4")
+    parser.add_argument("--native", type=Path, default=REPO / "native_source/Darktide-Source-Code-1.14.1")
     parser.add_argument("--launcher", type=Path, help="Existing Lua 5.4 harness launcher.")
     parser.add_argument("--luajit", type=Path, help="Actual LuaJIT executable for full-mode compilation.")
     parser.add_argument("--native-witnesses", type=Path, help="Native runtime and quality evidence for the exact full-mode candidate.")

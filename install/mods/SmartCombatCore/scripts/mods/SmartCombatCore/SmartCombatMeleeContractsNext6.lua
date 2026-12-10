@@ -117,6 +117,11 @@ function M.install(mod,clock)
             return nil
         end
         if action~='sprint' and action~='sprinting' then return nil end
+        local ability=mod._sa_tx
+        if ability and ability.def and ability.def.throwable==true then
+            mod._sms_sprint_exit_next6=nil
+            return nil -- keep raw input; no competing synthetic sprint edge
+        end
         local x=mod._sms_sprint_exit_next6
         if not x or x.phase~='pending' or not finite(now)
             or now<x.at or now>x.deadline or x.epoch~=(mod._intent_epoch or 0)

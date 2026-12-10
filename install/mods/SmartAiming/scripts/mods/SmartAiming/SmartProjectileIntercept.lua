@@ -420,7 +420,21 @@ function M.install(shared)
         local _,player=shared._direct_local_context()
         if not player then return nil,nil,true end
         local w=profile or shared._weapon_aim_profile(player)
-        if w.owner_epoch18~=(mod._targeting_context_epoch18 or 0) then return nil,nil,true end
+        if not w or w.owner_epoch18~=(mod._targeting_context_epoch18 or 0) then
+            target.projectile_prediction_reason='profile_context_invalid'
+            return nil,nil,true
+        end
+        -- The Staff release profile is deliberately rebuilt for the selected
+        -- native successor, so its action name can differ from the running
+        -- charge. Its source generation must still be the current one.
+        if w.release_now then
+            local wa=shared._read_component(player,'weapon_action')
+            if not wa or wa.template_name~=w.template_name or wa.action_context_id~=w.action_context18
+                or wa.start_t~=w.action_start18 then
+                target.projectile_prediction_reason='profile_action_generation_invalid'
+                return nil,nil,true
+            end
+        end
         local action=w and w.damage_action
         local name=w and w.template_name or ''
         if not action or not w.mode or w.mode.family~='projectile' then tracker:reset();return nil end

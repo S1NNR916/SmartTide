@@ -42,13 +42,6 @@ return {
 					default_value = true,
 				},
 				{
-					setting_id = "grenades_threshold",
-					type = "numeric",
-					default_value = 1,
-					range = {0, 5},
-					decimals_number = 0,  
-				},
-				{
 					setting_id = "pickup_ammo",
 					type = "checkbox",
 					default_value = true,

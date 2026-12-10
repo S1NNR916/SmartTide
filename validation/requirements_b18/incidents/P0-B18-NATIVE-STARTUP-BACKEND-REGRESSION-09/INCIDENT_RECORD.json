@@ -1,0 +1,435 @@
+{
+  "incident_id": "P0-B18-NATIVE-STARTUP-BACKEND-REGRESSION-09",
+  "checkpoint": "OFFLINE-39",
+  "status": "SOURCE_CORRECTED_USER_REPORTED_START_LOGIN_HUB_PASS_AWAITING_INDEPENDENT_RUNTIME_CONFIRMATION",
+  "runtime": {
+    "evidence_status": "USER_PROVIDED_EXCERPTS_ONLY_RAW_LOG_NOT_AVAILABLE",
+    "reported_log": "console-2026-12-08-10.57.21-8a6a4e3a-aa25-4f6d-a124-b91041a6ed75.log",
+    "reported_sha256": "13b32720f8698b6b33825a1faa36fa7a86df175c44c817641cc36eb922b1d0e7",
+    "reported_bytes": 278017,
+    "reported_lines": 3351,
+    "time_zone": "UTC",
+    "reported_game_version": "1.14.0-b837429",
+    "reported_content_revision": 143251,
+    "reported_native_branch": "rel_patch_114x_external",
+    "runtime_marker_checkpoint": "OFFLINE37",
+    "runtime_source_sha256": "7df2e7cf82987833dbf42103da56df1df33504c6b4c638430de206abbdff238c",
+    "marker_line": 1126,
+    "full_runtime_installation_identity": "UNVERIFIED",
+    "mixed_installation_possible": true,
+    "development_baseline": "OFFLINE38",
+    "primary": {
+      "line": 708,
+      "time": "10:57:28.981",
+      "error": "network_constants.lua:126 attempt to index a nil value",
+      "core_failure_line": 759
+    },
+    "secondary": {
+      "line": 967,
+      "time": "10:57:29.868",
+      "error": "SmartPetMeleePolicy.lua:145 attempt to index field _v47_f_api (a nil value)",
+      "pet_failure_line": 1009
+    },
+    "service_discovery": "10:57:29.874",
+    "login_failures": [
+      {
+        "time": "10:57:39.207",
+        "line": 1684,
+        "error": "loop or previous error loading module 'scripts/network_lookup/network_constants'"
+      },
+      {
+        "time": "10:57:47.541",
+        "line": 2213,
+        "error": "loop or previous error loading module 'scripts/network_lookup/network_constants'"
+      },
+      {
+        "time": "10:57:59.361",
+        "line": 2741,
+        "error": "loop or previous error loading module 'scripts/network_lookup/network_constants'"
+      }
+    ],
+    "runtime_nil_operand": "UNKNOWN; supplied native line 126 is MinionToughnessTemplates iteration, not proof of actual operand"
+  },
+  "primary_cause": "Mod eager require before native master-data initialization; failure poisons native loading path; exact nil operand not established.",
+  "secondary_cause": "Core installer segment5 abort prevents segment7 discharge API export; a nonnil mod object is insufficient readiness.",
+  "native_authority": [
+    "scripts/network_lookup/network_constants.lua",
+    "scripts/backend/master_data.lua:create_network_lookup",
+    "scripts/managers/multiplayer/connection_manager.lua",
+    "scripts/utilities/action/action_handler.lua",
+    "mods/base/function/require.lua",
+    "dmf/modules/core/require.lua"
+  ],
+  "production_changes": [
+    {
+      "path": "install/mods/AutoTitleContinue/scripts/mods/AutoTitleContinue/AutoTitleContinue.lua",
+      "before_sha256": "603f5e0899cb285f50d3f5bf61b0d2bb3f75465247a5989eecb911fbd793198e",
+      "after_sha256": "f0741deb9cd02cba0f990dd312a8d8f8b09cb22465c87ee07284b990af5f4d1b",
+      "changes": [
+        "Wait for actual native mod manager done and DMF all-mods-loaded event completion before single automatic title continuation; no timer, retry or error masking."
+      ],
+      "scope": "TARGETED_SOURCE_CORRECTION_ONLY",
+      "runtime": "NOT_ATTEMPTED"
+    },
+    {
+      "path": "install/mods/InformationOverload/scripts/mods/InformationOverload/collector_class_events.lua",
+      "before_sha256": "16c6f95ecbabd03533eb0f382500ccc2137aa2fd5264e220d0b4f3c65251450f",
+      "after_sha256": "65dce3caf68f50c03154634dcb3356f9fe4950e120e15a862c4f7389fa3f3058",
+      "changes": [
+        "Native class Buff is not translated. Fix wrong localized class hook; preserve original callback and ProcBuff observer."
+      ],
+      "scope": "TARGETED_SOURCE_CORRECTION_ONLY",
+      "runtime": "NOT_ATTEMPTED"
+    },
+    {
+      "path": "install/mods/SmartAbilities/scripts/mods/SmartAbilities/SmartAbilitiesCombatDecisions.lua",
+      "before_sha256": "754b0e6fb9ee7c169476a041ebf32050a69ce809238d281d6fe941f7dfde0cd6",
+      "after_sha256": "33db0445b2fb2a99d9770d07dcd4871fdaae0c02d5cc34df2496367e06e87f01",
+      "changes": [
+        "Explicit required provider schema at segment 7; runtime forecast does not use a partial or stale Core generation. Reject stale provider for existing periodic discharge observation."
+      ],
+      "scope": "TARGETED_SOURCE_CORRECTION_ONLY",
+      "runtime": "NOT_ATTEMPTED"
+    },
+    {
+      "path": "install/mods/SmartAbilities/scripts/mods/SmartAbilities/SmartAbilitiesNativeSettlement19.lua",
+      "before_sha256": "a3807a171c5404785c3cb7488dfbee77deb22e09942f10f65afab0c12b4f3443",
+      "after_sha256": "976ae62350dc51265f94510ffff4b792515d3400a1289db193155ddffc8e0edb",
+      "changes": [
+        "Use qualified native context reader in receipt helper; explicit ordered real provider dependency at settlement installation; guard nil explosion template before optional observation. Prior pack6/unpack6 and ability contracts preserved."
+      ],
+      "scope": "TARGETED_SOURCE_CORRECTION_ONLY",
+      "runtime": "NOT_ATTEMPTED"
+    },
+    {
+      "path": "install/mods/SmartCombatCore/scripts/mods/SmartCombatCore/SmartCombatCore.lua",
+      "before_sha256": "1d7491ce7fdf45ce14fd2887d82249193a6d0cc65b45a5a7021707bc4a935798",
+      "after_sha256": "fbcea1a4f2ab42269299bc6808e4a227a99d9dfcfd5cc2c47846a42d6dcf455a",
+      "changes": [
+        "Invalidate previous provider generation at entry; publish a complete Core generation only after all 21 required segments and script setup. Non-loading native descriptor read qualified by actual completed base require store. Distinguish required Core provider completion from the existing optional coordinator installation result."
+      ],
+      "scope": "TARGETED_SOURCE_CORRECTION_ONLY",
+      "runtime": "NOT_ATTEMPTED"
+    },
+    {
+      "path": "install/mods/SmartCombatCore/scripts/mods/SmartCombatCore/SmartCombatDischargeGate.lua",
+      "before_sha256": "536237389a55e7ee85fa89b67e989020d6c26331843b8b1319df9da31e47125a",
+      "after_sha256": "f95198e7a13f93693955fae18217b5cf0443a848556ab7c0a5c7b6058f5db0b3",
+      "changes": [
+        "Discharge receipt uses same qualified action context maximum; missing native descriptor retires unresolved rather than indexing nil."
+      ],
+      "scope": "TARGETED_SOURCE_CORRECTION_ONLY",
+      "runtime": "NOT_ATTEMPTED"
+    },
+    {
+      "path": "install/mods/SmartCombatCore/scripts/mods/SmartCombatCore/SmartCombatInputAndLifecycle_02.lua",
+      "before_sha256": "f1d51d2e7bb97e0c6b722b522e78b6519a853de121591f7225d58b3b72c75ddb",
+      "after_sha256": "99f1a1cca6d9c118dbd72891102bbed28f88b3d3ad39a9f72d6874b978ec6441",
+      "changes": [
+        "Final existing Core F request requires the published complete provider generation before using capture."
+      ],
+      "scope": "TARGETED_SOURCE_CORRECTION_ONLY",
+      "runtime": "NOT_ATTEMPTED"
+    },
+    {
+      "path": "install/mods/SmartCombatCore/scripts/mods/SmartCombatCore/SmartCombatInputAndLifecycle_03.lua",
+      "before_sha256": "259e4c7d14eeb6647edf538de79ee5d0d147e6148c11eff10a8145dc2a272df7",
+      "after_sha256": "5a315564de0ea750952b7029de49b5029ec858e1abfd2f866bb10752efd3f0f4",
+      "changes": [
+        "Existing Core update and native discharge start/finish observers do not consume an incomplete or retired generation; preserve native invocation and optional coordinator behavior."
+      ],
+      "scope": "TARGETED_SOURCE_CORRECTION_ONLY",
+      "runtime": "NOT_ATTEMPTED"
+    },
+    {
+      "path": "install/mods/SmartMelee/scripts/mods/SmartMelee/SmartMeleeRangedUtility.lua",
+      "before_sha256": "521b59b03e2cb7ce510c8ad09b2e38f1a63de86a1fe37e98d96ba7d6c69a9c18",
+      "after_sha256": "8d4a710152eae83f5670b9036c09da26396327af273c41d62f69a8fd4353a681",
+      "changes": [
+        "Remove eager network_constants require; both existing optional transitions read the qualified real native maximum and reject missing/invalid context."
+      ],
+      "scope": "TARGETED_SOURCE_CORRECTION_ONLY",
+      "runtime": "NOT_ATTEMPTED"
+    },
+    {
+      "path": "install/mods/SmartMelee/scripts/mods/SmartMelee/SmartMeleeTrigger.lua",
+      "before_sha256": "17aeef64efb4b2a1304c7c24f2712fce9a636d6490d7c762ec01273edb76fc19",
+      "after_sha256": "86a5087ec323c0709caceed54232e9618e8a4e12a20ac4b3c49bd08c69db604b",
+      "changes": [
+        "Remove protected require too; ordinary increment and exact native wrap share real bounds, unsupported transition remains unavailable."
+      ],
+      "scope": "TARGETED_SOURCE_CORRECTION_ONLY",
+      "runtime": "NOT_ATTEMPTED"
+    },
+    {
+      "path": "install/mods/SmartPetCommander/scripts/mods/SmartPetCommander/SmartPetCommander.lua",
+      "before_sha256": "b442d22574e1795c3bcb6c04b58f2ffe8ecfd618c38719956058b4732411cdb4",
+      "after_sha256": "e19a370659f8273f3a9c1a949c0d48396ed4b21053ef3387f60b715d773ad11f",
+      "changes": [
+        "Bind at DMF all-mods-loaded and retire at unload without re-registering native hooks."
+      ],
+      "scope": "TARGETED_SOURCE_CORRECTION_ONLY",
+      "runtime": "NOT_ATTEMPTED"
+    },
+    {
+      "path": "install/mods/SmartPetCommander/scripts/mods/SmartPetCommander/SmartPetDoctrineAndCommands.lua",
+      "before_sha256": "632df87ff0312be321df77ef0f6b794ee35c4ec553fce445f3240c8ac78464b4",
+      "after_sha256": "73b1b4cab5107983f278eccdc9b5f83a8dedcc952837a73b5ccbdddf7447b6eb",
+      "changes": [
+        "Do not consume a missing deferred discharge forecast as numeric radius."
+      ],
+      "scope": "TARGETED_SOURCE_CORRECTION_ONLY",
+      "runtime": "NOT_ATTEMPTED"
+    },
+    {
+      "path": "install/mods/SmartPetCommander/scripts/mods/SmartPetCommander/SmartPetMeleePolicy.lua",
+      "before_sha256": "d64a093d8cd6e5d041834e27a19a9486699a7c8884856daf1fd862bcc04f2484",
+      "after_sha256": "dea100bddabe9719818d7a26eb9d158352bb2ae39140e2a5360ac1a88c3e63ce",
+      "changes": [
+        "Defer only real discharge provider/gate until complete Core generation; one gate per generation, stale retirement, idempotent installer and guarded current fallback, receipt, finish, forecast; no dummy API."
+      ],
+      "scope": "TARGETED_SOURCE_CORRECTION_ONLY",
+      "runtime": "NOT_ATTEMPTED"
+    },
+    {
+      "path": "install/mods/SmartPetCommander/scripts/mods/SmartPetCommander/SmartPetOrderReliability.lua",
+      "before_sha256": "9dcd6f0a9522f890e401a7920b02ec87f1bc5b6b55b2269c3aac0dae5289a17a",
+      "after_sha256": "8a21033a7f3f30a89ddec4fff579b760e5a68e0329be5b5d7dd7c7503e4cb629",
+      "changes": [
+        "Existing competing transaction guard tolerates missing deferred gate."
+      ],
+      "scope": "TARGETED_SOURCE_CORRECTION_ONLY",
+      "runtime": "NOT_ATTEMPTED"
+    },
+    {
+      "path": "install/mods/SmartPetCommander/scripts/mods/SmartPetCommander/SmartPetPhysicalInput.lua",
+      "before_sha256": "77192b2d3f03ba6b4e3250d7277ff628ab489ec80f7d53bb287162a5f5ab02bd",
+      "after_sha256": "4ff3fd306ddaad49a997ce96141e21cc0edbe763041574cac7415df04dbd44a1",
+      "changes": [
+        "Existing parsed-input owner tolerates the absent real discharge gate, retains unrelated/manual handling."
+      ],
+      "scope": "TARGETED_SOURCE_CORRECTION_ONLY",
+      "runtime": "NOT_ATTEMPTED"
+    },
+    {
+      "path": "install/mods/SmartPetCommander/scripts/mods/SmartPetCommander/SmartPetViewAndTagging.lua",
+      "before_sha256": "ba82a7c2cf90f2099b678247a106134223efee82a9865bac2bd71bb45ee9be45",
+      "after_sha256": "e89c216a3aea6cfeabe757330ed6af8cfe78a7810327ffbaf7b59da6a4c62f00",
+      "changes": [
+        "Existing physical input route does not index missing gate; manual and unrelated doctrine paths retained."
+      ],
+      "scope": "TARGETED_SOURCE_CORRECTION_ONLY",
+      "runtime": "NOT_ATTEMPTED"
+    },
+    {
+      "path": "install/mods/god_stat_checker/scripts/mods/god_stat_checker/god_stat_checker.lua",
+      "before_sha256": "213406dbb94e840f034926d016d46177d91d69dee4496c1a530a6e2037616489",
+      "after_sha256": "9f6d3dd9a572152211ccb7fd3d798d1c6e4347881e76727625b45ed0b0a49d19",
+      "changes": [
+        "Native template existence and LocalizationManager.exists qualify dynamic mark keys; preserve honest fallback without guessed identity."
+      ],
+      "scope": "TARGETED_SOURCE_CORRECTION_ONLY",
+      "runtime": "NOT_ATTEMPTED"
+    },
+    {
+      "path": "install/mods/god_stat_checker/scripts/mods/god_stat_checker/god_stat_checker_overrides.lua",
+      "before_sha256": "6dc4ffe2bc516eaa6bd6516e465e9894936589c3f49411c275e8bf9d180c49ab",
+      "after_sha256": "ac9852ea76e1dbe3d30aa46ed5305591a36a6b553db8bb80e71b1c2284b8d411",
+      "changes": [
+        "Native localization key existence avoids generated missing-key lookup; do not offer nonexistent weapon template from stale UI family table."
+      ],
+      "scope": "TARGETED_SOURCE_CORRECTION_ONLY",
+      "runtime": "NOT_ATTEMPTED"
+    }
+  ],
+  "installed_startup_screen": {
+    "lua": 975,
+    "mod_entrypoints": 55,
+    "mod_directories": 56,
+    "listed_enabled_mods": 53,
+    "literal_native_reverse_chain_modules": 13,
+    "baseline_affected_installed_files": 2,
+    "current_affected_installed_files": 0,
+    "dynamic_require_candidates": [
+      [
+        "power_di_convert.lua",
+        16,
+        "local function load(path)local ok,v=pcall(require,path);if ok and type(v)==\"table\"then return v end end"
+      ],
+      [
+        "talent_tree.lua",
+        35,
+        "local function game(path)local ok,m=pcall(require,path);return ok and type(m)==\"table\"and m or nil end"
+      ],
+      [
+        "other_mods_convert.lua",
+        25,
+        "local function load(path)local ok,v=pcall(require,path);if ok and type(v)==\"table\"then return v end end"
+      ],
+      [
+        "build_copy.lua",
+        5,
+        "local function game(path)local ok,m=pcall(require,path);return ok and type(m)==\"table\"and m or nil end"
+      ],
+      [
+        "SmartAbilitiesActionCoordinator.lua",
+        222,
+        "local ok, value = pcall(require, path)"
+      ],
+      [
+        "smart_penance_preset_builder.lua",
+        582,
+        "local ok, layout = pcall(require, path)"
+      ],
+      [
+        "smart_penance_preset_builder.lua",
+        592,
+        "local ok, layout = pcall(require, path)"
+      ],
+      [
+        "applicability.lua",
+        331,
+        "local ok, layout = pcall(require, layout_paths[i])"
+      ],
+      [
+        "smart_penance_dynamic_build28.lua",
+        383,
+        "local layout = require(path)"
+      ],
+      [
+        "HighestBlessingTier.lua",
+        66,
+        "local ok, ViewElementTraitInventory = pcall(require, VIEW_ELEMENT_PATH)"
+      ],
+      [
+        "Mission Rewards.lua",
+        214,
+        "apply_reward_template(require(BLUEPRINT_PATH))"
+      ],
+      [
+        "loadout_vault.lua",
+        236,
+        "local ok_require, value = pcall(require, path)"
+      ],
+      [
+        "loadout_vault_view.lua",
+        81,
+        "local definitions = require(definition_path)"
+      ],
+      [
+        "BetterInventory_account_mutation_guard.lua",
+        314,
+        "local ok, service_class = pcall(require, definition.path)"
+      ],
+      [
+        "BetterInventory_runtime.lua",
+        53,
+        "local success, module = pcall(require, path)"
+      ],
+      [
+        "BetterInventory_search_hooks.lua",
+        2,
+        "local ok, module = pcall(require, path)"
+      ],
+      [
+        "prophet_safe_zone.lua",
+        39,
+        "local ok, actions = pcall(require, ACTIONS_PATH)"
+      ],
+      [
+        "prophet_safe_zone_pillars.lua",
+        59,
+        "local ok, actions = pcall(require, ACTIONS_PATH)"
+      ],
+      [
+        "prophet_safe_zone_pillars.lua",
+        91,
+        "local ok, hazard = pcall(require, HAZARD_PATH)"
+      ],
+      [
+        "SmartFireCycle.lua",
+        298,
+        "local ok,registry=pcall(require,module)"
+      ],
+      [
+        "RollingSteelTimer.lua",
+        28,
+        "local ok_settings, FeedSettings = pcall(require, SETTINGS_PATH)"
+      ],
+      [
+        "RollingSteelTimer.lua",
+        128,
+        "local ok_definitions, definitions = pcall(require, DEFINITIONS_PATH)"
+      ],
+      [
+        "RollingSteelTimer.lua",
+        305,
+        "local ok_feed, HudElementMissionObjectiveFeed = pcall(require, FEED_PATH)"
+      ],
+      [
+        "SmartBeastPolicy.lua",
+        22,
+        "local function load(path) local ok,v=pcall(require,path);return ok and v or nil end"
+      ],
+      [
+        "mission_manifest.lua",
+        15,
+        "local ok, result = pcall(require, path)"
+      ],
+      [
+        "mission_manifest.lua",
+        144,
+        "local hud = mission.hud_elements and require(mission.hud_elements)"
+      ],
+      [
+        "SmartSupportFinale.lua",
+        47,
+        "local ok, result = pcall(require, name)"
+      ],
+      [
+        "SmartSupportTerror.lua",
+        43,
+        "local ok,value=pcall(require,name)"
+      ],
+      [
+        "ei_editor_view.lua",
+        140,
+        "local definitions = require(definition_path)"
+      ]
+    ],
+    "coverage": "FOCUSED_LITERAL_CHAIN_SCREEN_AND_TARGETED_SEMANTIC_REPAIR_NOT_GLOBAL_NIL_AUDIT_CERTIFICATION"
+  },
+  "remaining": [
+    "29 dynamic require candidates (recorded separately) and all arbitrary dynamic alias dispatch cannot be proven from literal graph; no direct/known literal reverse chain remaining.",
+    "Native scripts/utilities/pseudo_random_distribution.lua reads NetworkConstants.max_prd_state at module load; reachable from existing native gameplay settings chains. No demonstrated new failure; native preload ordering at actual startup remains independent runtime evidence.",
+    "All 21 Core installer path/order reviewed, but full recursive semantic verification of all native module initialization, every provider callback and every title/shutdown/reload transition remains incomplete. Existing optional segment21 coordinator can fail explicitly; readiness marker distinguishes this from required provider.",
+    "Raw runtime log unavailable; exact observed runtime nil operand and full deployed bytes unverified.",
+    "Localization archive/backend item metadata not available: laspistol_p1_m2 absent from current native templates, powermaul_shield_p1_m2 present; stale localization lookup suppressed only where existence check is supported; no replacement identity invented.",
+    "Actual cold start, backend login, all-mods-loaded, reconnect, character/hub, shutdown and Lua return semantics require independent game evidence."
+  ],
+  "formal_executable_acceptance": "NOT_ATTEMPTED",
+  "acceptance_cases": 32,
+  "native_source_modified": false,
+  "ordinary_development": "ELIGIBLE_RESUME_NO_NEW_PRODUCTION_INCREMENT",
+  "release_approved": false,
+  "corrected_source_sha256": "d130604e01bab8c096d8590142cd7b6b6fdeee22ab9d17a8a93413cdfb29c3ba",
+  "expected_runtime_marker": "NEXT68.1_SOURCE_ID release=SMARTFAMILY_NEXT68.1 source_sha256=d130604e01bab8c096d8590142cd7b6b6fdeee22ab9d17a8a93413cdfb29c3ba revision=18 build=R9_SMM_143_FIX_B18",
+  "offline40_user_report": {
+    "checkpoint": "OFFLINE-40",
+    "reported_after": "OFFLINE-39",
+    "kind": "USER_REPORTED",
+    "quote": "uruchamia się, jestem w morningstarze",
+    "USER_REPORTED_GAME_START": "PASS",
+    "USER_REPORTED_BACKEND_LOGIN": "PASS",
+    "USER_REPORTED_HUB_ENTRY": "PASS",
+    "RAW_RUNTIME_LOG_CONFIRMATION": "PENDING",
+    "INSTALLED_BYTE_IDENTITY": "PENDING",
+    "ALL_MODS_RUNTIME_READINESS": "PENDING",
+    "core_pet_diagnostics": "PENDING",
+    "gameplay": "PENDING",
+    "reconnect": "PENDING",
+    "shutdown": "PENDING",
+    "formal_executable_acceptance": "NOT_ATTEMPTED",
+    "runtime_marker_current": "UNVERIFIED"
+  }
+}

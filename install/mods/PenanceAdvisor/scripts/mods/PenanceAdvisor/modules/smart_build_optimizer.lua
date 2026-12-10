@@ -151,7 +151,7 @@ function API.objectives(runtime, archetype, app, weapon_items, available_items)
     if type(runtime) ~= "table" or not app then return list, stats end
     local default_blitz_by_id = {
         veteran_2_unbounced_grenade_kills = {
-            archetype = "veteran", excluded = {"veteran_krak_grenade", "veteran_smoke_grenade"},
+            archetype = "veteran", excluded = {"veteran_smoke_grenade"},
         },
         zealot_2_stagger_sniper_with_grenade_distance = {
             archetype = "zealot", excluded = {"zealot_flame_grenade", "zealot_throwing_knives"},
@@ -203,6 +203,9 @@ function API.objectives(runtime, archetype, app, weapon_items, available_items)
                 stats.mapped = stats.mapped + 1
                 list[#list + 1] = { id = id, kind = "talent", any_of = valid_nodes,
                     weapon_pattern = wp, is_class = true, priority = priority, effort = effort, progress = progress }
+            elseif own and type(wp)=="string" and wp~="" then
+                stats.mapped=stats.mapped+1
+                list[#list+1]={id=id,kind="weapon",weapon_pattern=wp,is_class=true,priority=priority,effort=effort,progress=progress}
             elseif own then
                 stats.unmapped = stats.unmapped + 1
                 local setup = app.setup_requirement_for_definition and app.setup_requirement_for_definition(definition, archetype)
@@ -210,9 +213,8 @@ function API.objectives(runtime, archetype, app, weapon_items, available_items)
                     stats.unknown_setup_penances = stats.unknown_setup_penances + 1
                 end
             end
-            -- HOTFIX95: mastery/weapon progression is deliberately NOT a goal
-            -- of the class-specific Pokuty preset. Keep the class setup routes
-            -- above; do not add weapon-mastery objectives to this optimizer.
+            -- Native Mastery is a secondary equipment preference, never an
+            -- artificial class-penance objective.
             if archetype == "psyker" and id == "consecutive_headshots" then
                 -- Brain Rupture is a supported headshot option, but in practice
                 -- a headshot-capable gun can achieve the objective as well.
@@ -264,6 +266,189 @@ local function max_tier(node)
     return math.max(1, math.floor(points / cost))
 end
 
+-- HOTFIX12: the solver owns numeric tiers only internally. Every external
+-- selection is an independent native {tier, choice} map qualified by its layout.
+local function integer(value, minimum)
+    return type(value) == "number" and value == value and value < math.huge
+        and value >= minimum and value == math.floor(value)
+end
+local function tier_of(value)
+    if type(value) == "table" then return value.tier end
+    return value
+end
+API.selection_tier45 = tier_of
+local function has_choices(node)
+    return type(node.choices) == "table" and #node.choices > 0
+end
+local function selection_data(node, value)
+    local tier = tier_of(value)
+    if not integer(tier, 1) or node.type == "start" or not integer(node.cost, 0)
+        or not integer(node.max_points, 1) or tier > max_tier(node)
+        or tier * node.cost > node.max_points then
+        return nil, "invalid_tier_or_cost"
+    end
+    local choice
+    if type(value) == "table" then choice = value.choice end
+    if node.choices ~= nil and type(node.choices) ~= "table" then return nil, "unsupported_layout_choices" end
+    if type(value) == "table" then
+        for key in pairs(value) do
+            if key ~= "tier" and key ~= "choice" then return nil, "unsupported_selection_field" end
+        end
+    elseif type(value) ~= "number" then return nil, "unsupported_selection_schema" end
+    if has_choices(node) then
+        -- A legacy scalar has no slot evidence. Only a genuinely single native
+        -- choice can be recovered without a separate explicit choice proof.
+        if choice == nil and #node.choices == 1 then choice = 1 end
+        if not integer(choice, 0) then return nil, "unknown_choice" end
+        if choice == 0 then
+            -- Native parser falls back to target_slot for persisted choice 0.
+            -- Retain it ONLY when that exact slot maps uniquely to a choice.
+            if type(value) ~= "table" or type(node.target_slot) ~= "string" then return nil, "unknown_choice" end
+            local count = 0
+            for _, candidate in ipairs(node.choices) do
+                if candidate.target_slot == node.target_slot then count = count + 1 end
+            end
+            if count ~= 1 then return nil, "unknown_choice" end
+        elseif type(node.choices[choice]) ~= "table" then return nil, "invalid_choice" end
+    else
+        if choice == nil then choice = 0 end
+        if choice ~= 0 then return nil, "invalid_choice" end
+    end
+    return {tier = tier, choice = choice}
+end
+local function target_slot(node, choice)
+    local selected = has_choices(node) and node.choices[choice]
+    return selected and selected.target_slot or node.target_slot
+end
+local function load_layouts(profile)
+    local archetype = profile and profile.archetype
+    if type(archetype) ~= "table" or type(archetype.talent_layout_file_path) ~= "string" then
+        return nil, nil, "main_layout_missing"
+    end
+    local ok, main = pcall(require, archetype.talent_layout_file_path)
+    if not ok or type(main) ~= "table" or type(main.nodes) ~= "table" then return nil, nil, "main_layout_missing" end
+    local spec
+    if archetype.specialization_talent_layout_file_path then
+        ok, spec = pcall(require, archetype.specialization_talent_layout_file_path)
+        if not ok or type(spec) ~= "table" or type(spec.nodes) ~= "table" then return nil, nil, "specialization_layout_missing" end
+    end
+    return main, spec
+end
+API.selection_layouts45 = load_layouts
+function API.normalize_selection45(profile, selected, layout, specialization)
+    if type(selected) ~= "table" then return nil, "selection_missing" end
+    if not layout then
+        local reason
+        layout, specialization, reason = load_layouts(profile)
+        if not layout then return nil, reason end
+    end
+    if profile and profile.archetype and profile.archetype.specialization_talent_layout_file_path and not specialization then
+        return nil, "specialization_layout_missing"
+    end
+    local index = {}
+    for _, tree in ipairs({layout, specialization}) do
+        if type(tree.nodes) ~= "table" then return nil, "layout_nodes_missing" end
+        for _, node in ipairs(tree.nodes) do
+            local name = node.widget_name
+            if type(name) ~= "string" or index[name] then return nil, "ambiguous_layout_node" end
+            index[name] = node
+        end
+    end
+    local out, slots = {}, {}
+    for name, value in pairs(selected) do
+        local node = index[name]
+        if not node then return nil, "unknown_selection_node" end
+        local data, reason = selection_data(node, value)
+        if not data then return nil, reason end
+        local slot = target_slot(node, data.choice)
+        if slot then
+            if type(slot) ~= "string" or slots[slot] then return nil, "exclusive_target_slot" end
+            slots[slot] = name
+        end
+        out[name] = data
+    end
+    return out
+end
+-- Raw stable representation is used only for rejected-data/context identity;
+-- it cannot make malformed values valid. Never use a Lua table address.
+local function raw_signature(value, depth, seen)
+    local kind = type(value)
+    if kind == "string" or kind == "number" or kind == "boolean" then
+        local str = tostring(value)
+        return kind .. ":" .. #str .. ":" .. str
+    end
+    if kind ~= "table" then return kind end
+    if depth >= 5 or seen[value] then return "invalid_recursive_table" end
+    seen[value] = true
+    local parts = {}
+    for k, v in pairs(value) do
+        parts[#parts + 1] = raw_signature(k, depth + 1, seen) .. "=" .. raw_signature(v, depth + 1, seen)
+    end
+    seen[value] = nil
+    table.sort(parts)
+    return "{" .. table.concat(parts, ";") .. "}"
+end
+function API.selection_signature45(profile, selected)
+    local normalized, reason = API.normalize_selection45(profile, selected)
+    return normalized and raw_signature(normalized, 0, {}) or ("INVALID:" .. tostring(reason) .. ":" .. raw_signature(selected, 0, {}))
+end
+function API.selection_equal45(profile, left, right)
+    local a = API.normalize_selection45(profile, left)
+    local b = API.normalize_selection45(profile, right)
+    if not a or not b then return false end
+    for name, v in pairs(a) do
+        if not b[name] or v.tier ~= b[name].tier or v.choice ~= b[name].choice then return false end
+    end
+    for name in pairs(b) do if not a[name] then return false end end
+    return true
+end
+local function exact_budget(profile, index)
+    local value = index == 1 and profile.talent_points or nil
+    if index == 2 then value = profile.expertise_points end
+    if not integer(value, 0) then return nil end
+    return value
+end
+local function solver_selection(state)
+    local out = {}
+    for name, tier in pairs(state.selected) do out[name] = {tier = tier, choice = state.choices[name]} end
+    return out
+end
+-- Explicit planner choice: preserve a legal live choice first, then consider
+-- the native ordered choices subject to exact selected target-slot occupancy.
+-- Strict replay may only use the choice already recorded in the proposal.
+local function solver_choice(node, state, forced67)
+    local name = node.widget_name
+    local function available(choice)
+        local slot = target_slot(node, choice)
+        return not slot or not state.slots[slot] or state.slots[slot] == name
+    end
+    local prior = state.choices[name]
+    if forced67~=nil then
+        local legal=selection_data(node,{tier=1,choice=forced67})
+        if not legal or (prior~=nil and prior~=forced67) or not available(forced67) then return nil end
+        if state.strict_choices and state.preferred[name] and state.preferred[name].choice~=forced67 then return nil end
+        return forced67
+    end
+    if prior ~= nil then return available(prior) and prior or nil end
+    local preferred = state.preferred[name]
+    if preferred then
+        local data = selection_data(node, preferred)
+        if data and available(data.choice) then return data.choice end
+        if state.strict_choices then return nil end
+    elseif state.strict_choices then return nil end
+    if not has_choices(node) then return available(0) and 0 or nil end
+    for i, choice in ipairs(node.choices) do
+        if type(choice) == "table" and available(i) then return i end
+    end
+    return nil
+end
+local function record_choice(node, state, choice)
+    local name = node.widget_name
+    state.choices[name] = choice
+    local slot = target_slot(node, choice)
+    if slot then state.slots[slot] = name end
+end
+
 local function group_of(node, categories)
     local req = node.requirements
     if type(req) == "table" then
@@ -280,9 +465,9 @@ local function group_of(node, categories)
     return category and "legacy_role:" .. category or nil
 end
 
-local function state_new()
+local function state_new(preferred, strict_choices, inherited_slots67)
     return {selected = {}, groups = {}, spent = 0, history = {}, combat = 0, survival = 0,
-        talents = {}, group_points = {}}
+        talents = {}, group_points = {}, choices = {}, slots = shallow_copy(inherited_slots67 or {}), preferred = preferred or {}, strict_choices = strict_choices}
 end
 
 local function state_clone(state)
@@ -291,14 +476,17 @@ local function state_clone(state)
     return {selected = shallow_copy(state.selected), groups = shallow_copy(state.groups),
         spent = state.spent, history = history, combat = state.combat,
         survival = state.survival or 0,
-        talents = shallow_copy(state.talents), group_points = shallow_copy(state.group_points)}
+        talents = shallow_copy(state.talents), group_points = shallow_copy(state.group_points),
+        choices = shallow_copy(state.choices), slots = shallow_copy(state.slots),
+        preferred = state.preferred, strict_choices = state.strict_choices}
 end
 
-local function is_available(node, state, indexes, categories, budget)
+local function is_available(node, state, indexes, categories, budget, forced67)
     if not node or node.type == "start" then return false, "start" end
     local cost = node_cost(node)
-    if cost <= 0 or cost ~= math.floor(cost) then return false, "cost" end
+    if not integer(cost, 0) or not integer(node.max_points, 1) then return false, "cost" end
     local id = node.widget_name
+    if solver_choice(node, state, forced67) == nil then return false, "choice_or_slot_unavailable" end
     local tier = tonumber(state.selected[id]) or 0
     if tier >= max_tier(node) then return false, "capped" end
     if state.spent + cost > budget then return false, "budget" end
@@ -357,18 +545,21 @@ local function is_available(node, state, indexes, categories, budget)
     return any_parent, any_parent and nil or "parent_locked"
 end
 
-local function apply_path(state, path, archetype, traits, categories, budget, indexes)
+local function apply_path(state, path, archetype, traits, categories, budget, indexes, forced67)
     local out = state_clone(state)
     for _, node in ipairs(path) do
-        local legal = is_available(node, out, indexes, categories, budget)
+        local legal = is_available(node, out, indexes, categories, budget, forced67)
         if not legal then return nil end -- Never silently save a partial path.
         local name = node.widget_name
         local cost = node_cost(node)
+        local choice = solver_choice(node, out, forced67)
+        if choice == nil then return nil end
+        record_choice(node, out, choice)
         out.selected[name] = (tonumber(out.selected[name]) or 0) + 1
         out.spent = out.spent + cost
         out.combat = out.combat + node_base(node, archetype, traits, out.spent)
         out.survival = (out.survival or 0) + node_survival(node, archetype, out.spent)
-        out.history[#out.history + 1] = {points = out.spent, node = name, talent = node.talent}
+        out.history[#out.history + 1] = {points = out.spent, node = name, talent = node.talent, choice = choice}
         local group = group_of(node, categories)
         if group then out.groups[group] = name end
         if node.talent and node.talent ~= "not_selected" then out.talents[node.talent] = name end
@@ -384,10 +575,14 @@ end
 local function legal_path_cost(state, path, categories, budget, indexes)
     local probe = {selected = shallow_copy(state.selected), groups = shallow_copy(state.groups),
         talents = shallow_copy(state.talents), group_points = shallow_copy(state.group_points),
-        spent = state.spent}
+        choices = shallow_copy(state.choices), slots = shallow_copy(state.slots),
+        preferred = state.preferred, strict_choices = state.strict_choices, spent = state.spent}
     for _, node in ipairs(path) do
         if not is_available(node, probe, indexes, categories, budget) then return nil end
         local id, cost = node.widget_name, node_cost(node)
+        local choice = solver_choice(node, probe)
+        if choice == nil then return nil end
+        record_choice(node, probe, choice)
         probe.selected[id] = (probe.selected[id] or 0) + 1
         probe.spent = probe.spent + cost
         local group = group_of(node, categories)
@@ -464,24 +659,32 @@ function API.validate_selection(nodes, selection, progression, budget, categorie
         type(progression) ~= "table" then return false, "missing_data" end
     local indexes = {}
     for _, node in ipairs(nodes) do indexes[node.widget_name] = node end
-    local state = state_new()
+    local preferred = {}
+    for name, value in pairs(selection) do
+        if indexes[name] then
+            local data, reason = selection_data(indexes[name], value)
+            if not data then return false, reason end
+            preferred[name] = data
+        end
+    end
+    local state = state_new(preferred, true)
     for _, entry in ipairs(progression) do
         local node = indexes[entry.node]
         if not node or not is_available(node, state, indexes, categories or {}, budget) then
             return false, "illegal_step:" .. tostring(entry.node)
         end
         state = apply_path(state, {node}, "", {}, categories or {}, budget, indexes)
-        if not state or entry.points ~= state.spent then
+        if not state or entry.points ~= state.spent or (entry.choice ~= nil and entry.choice ~= state.choices[entry.node]) then
             return false, "invalid_point_history"
         end
     end
-    for id, tier in pairs(selection) do
-        if indexes[id] and state.selected[id] ~= tier then
+    for id, data in pairs(preferred) do
+        if state.selected[id] ~= data.tier or state.choices[id] ~= data.choice then
             return false, "selected_nodes_mismatch:" .. tostring(id)
         end
     end
     for id, tier in pairs(state.selected) do
-        if selection[id] ~= tier then
+        if not preferred[id] or preferred[id].tier ~= tier then
             return false, "history_missing_node:" .. tostring(id)
         end
     end
@@ -565,11 +768,12 @@ function API.score_objectives(objectives, talents, weapon_items, include_fulfill
         end
     end
     local count, other_count, time_proxy, reward, practical = 0, 0, 0, 0, 0
-    local fulfilled
-    if include_fulfilled~=false then fulfilled={} end
+    local fulfilled,class_fulfilled
+    if include_fulfilled~=false then fulfilled={};class_fulfilled={} end
     for id, item in pairs(hits) do
         if item.is_class then
             count = count + 1
+            if class_fulfilled then class_fulfilled[#class_fulfilled+1]=id end
             time_proxy = time_proxy + item.effort
             reward = reward + item.priority
             practical=practical+100+math.floor(125*(1-math.min(1,math.max(0,item.effort)))+.5)
@@ -579,7 +783,8 @@ function API.score_objectives(objectives, talents, weapon_items, include_fulfill
         if fulfilled then fulfilled[#fulfilled + 1] = id end
     end
     if fulfilled then table.sort(fulfilled);for i=#fulfilled,51,-1 do fulfilled[i]=nil end end
-    return count + other_count, time_proxy, reward, fulfilled, other_count, count, practical
+    if class_fulfilled then table.sort(class_fulfilled) end
+    return count + other_count, time_proxy, reward, fulfilled, other_count, count, practical, class_fulfilled
 end
 
 -- Only the unfinished Chordclaw combo penance benefits from prioritizing
@@ -674,7 +879,7 @@ end
 local function fingerprint(state)
     if state._hotfix31_fingerprint then return state._hotfix31_fingerprint end
     local names = {}
-    for id, tier in pairs(state.selected) do names[#names + 1] = id .. ":" .. tostring(tier) end
+    for id, tier in pairs(state.selected) do names[#names + 1] = id .. ":" .. tostring(tier) .. ":" .. tostring(state.choices[id]) end
     table.sort(names)
     state._hotfix31_fingerprint = table.concat(names, "|")
     return state._hotfix31_fingerprint
@@ -686,7 +891,7 @@ local MAX_FILL_CHOICES = 12
 local MAX_ROUTE_CALLS_PER_TREE = 3200
 local MAX_NEW_STATES_PER_ROUND = 280
 
-local function search_tree(nodes, objectives, archetype, traits, categories, budget, equipment, options, inherited)
+local function search_tree(nodes, objectives, archetype, traits, categories, budget, equipment, options, inherited, preferred, inherited_slots67, accept67)
     local function rating(state) return score_state(state,objectives,nodes,equipment,inherited) end
     local by_widget, by_talent = node_index(nodes)
     local goals, compound_goals = {}, {}
@@ -724,10 +929,13 @@ local function search_tree(nodes, objectives, archetype, traits, categories, bud
     local ordered_goals = {}
     for _, node in pairs(goals) do ordered_goals[#ordered_goals + 1] = node end
     table.sort(ordered_goals, function(a,b) return a.widget_name < b.widget_name end)
-    local states, best, best_score = {state_new()}, state_new(), nil
+    local states, best, best_score = {state_new(preferred,nil,inherited_slots67)}, state_new(preferred,nil,inherited_slots67), nil
     local route_calls = 0
+    local shared=options and options.allocation_work67
+    local route_limit=shared and math.max(0,math.min(inherited_slots67 and 480 or MAX_ROUTE_CALLS_PER_TREE,6400-(shared.route_calls or 0))) or MAX_ROUTE_CALLS_PER_TREE
     local function route_tick()
         route_calls=route_calls+1
+        if shared then shared.route_calls=(shared.route_calls or 0)+1 end
         if options and options.yield_per_point and route_calls%24==0 then coroutine.yield() end
     end
     local function compound_build(state, route)
@@ -735,7 +943,7 @@ local function search_tree(nodes, objectives, archetype, traits, categories, bud
             if not state.talents[talent] and not (inherited and inherited[talent]) then
                 local best_path, best_cost
                 for _, node in ipairs(by_talent[talent] or {}) do
-                    if route_calls >= MAX_ROUTE_CALLS_PER_TREE then break end
+                    if route_calls >= route_limit then break end
                     route_tick()
                     local path, cost = cheapest_path(node, by_widget, state, categories, budget)
                     if path and (not best_cost or cost < best_cost) then best_path, best_cost = path, cost end
@@ -748,7 +956,7 @@ local function search_tree(nodes, objectives, archetype, traits, categories, bud
         return state
     end
     for round = 1, math.min(MAX_SEARCH_ROUNDS, #ordered_goals) do
-        if route_calls >= MAX_ROUTE_CALLS_PER_TREE then break end
+        if route_calls >= route_limit then break end
         local candidates, unique = {}, {}
         for _, state in ipairs(states) do
             local current_score = state.rating or rating(state)
@@ -768,11 +976,11 @@ local function search_tree(nodes, objectives, archetype, traits, categories, bud
             -- Compare a complete legal compound route before the beam can
             -- discard the first half for making no immediate progress.
             for _, route in ipairs(compound_goals) do
-                if route_calls >= MAX_ROUTE_CALLS_PER_TREE or #candidates >= MAX_NEW_STATES_PER_ROUND then break end
+                if route_calls >= route_limit or #candidates >= MAX_NEW_STATES_PER_ROUND then break end
                 consider(compound_build(state, route))
             end
             for _, node in ipairs(ordered_goals) do
-                if route_calls >= MAX_ROUTE_CALLS_PER_TREE or #candidates >= MAX_NEW_STATES_PER_ROUND then break end
+                if route_calls >= route_limit or #candidates >= MAX_NEW_STATES_PER_ROUND then break end
                 if not state.selected[node.widget_name] then
                     route_tick()
                     local path, cost = cheapest_path(node, by_widget, state, categories, budget)
@@ -819,7 +1027,7 @@ local function search_tree(nodes, objectives, archetype, traits, categories, bud
     if best.spent == 0 and #ordered_goals > 0 and budget > 0 then
         local promising, best_cost
         for _, node in ipairs(ordered_goals) do
-            if route_calls >= MAX_ROUTE_CALLS_PER_TREE then break end
+            if route_calls >= route_limit then break end
             route_tick()
             local path, cost = cheapest_path(node, by_widget, best, categories, budget)
             if path and cost and (not best_cost or cost < best_cost) then
@@ -831,60 +1039,155 @@ local function search_tree(nodes, objectives, archetype, traits, categories, bud
             if next_state then best = next_state end
         end
     end
-    -- Fill ALL genuinely spendable leftover points with combat candidates,
-    -- without replacing required abilities. Test native validation afterwards.
-    while best.spent < budget and route_calls < MAX_ROUTE_CALLS_PER_TREE do
-        local choices = {}
-        for _, node in ipairs(nodes or {}) do
-            if route_calls >= MAX_ROUTE_CALLS_PER_TREE then break end
-            if node.type ~= "start" and node.talent and node.talent ~= "not_selected" then
-                local current = tonumber(best.selected[node.widget_name]) or 0
-                if current < max_tier(node) then
-                    local path, cost
-                    if current > 0 then
-                        path = {node}; cost = math.max(1, tonumber(node.cost) or 1)
+    -- OFFLINE68: the existing owner coroutine carries the actual DFS
+    -- frontier across work slices. A probe slice is not a terminal budget.
+    -- Only fully explored states enter the bounded transposition cache.
+    -- Eviction can cost extra work, but never discards an unexplored edge.
+    local function fill_better(a,b)
+        if a.spent~=b.spent then return a.spent>b.spent end
+        if is_better(a.rating,b.rating) then return true end
+        if is_better(b.rating,a.rating) then return false end
+        return fingerprint(a)<fingerprint(b)
+    end
+    local work=options and options.allocation_work67 or {probes=0,states=0}
+    local function probe()
+        work.probes=work.probes+1
+        if options and options.yield_per_point and work.probes%24==0 then
+            coroutine.yield("SEARCH_INCOMPLETE68")
+        end
+    end
+    local ordered={};for _,node in ipairs(nodes) do ordered[#ordered+1]=node end
+    table.sort(ordered,function(a,b)return a.widget_name<b.widget_name end)
+    local seeds={best}
+    for i=1,math.min(3,#states) do seeds[#seeds+1]=states[i] end
+    -- Reconstruct a legal saved/live seed using real choices and prerequisites.
+    -- It is not a relabel of an obsolete layout and it does not relax validation.
+    local function replay_seed68(selection)
+        if type(selection)~='table' then return nil end
+        local seed=state_new(selection,nil,inherited_slots67)
+        local wanted,total={},0
+        for _,node in ipairs(ordered) do
+            if selection[node.widget_name] then
+                local data=selection_data(node,selection[node.widget_name])
+                if not data then return nil end
+                wanted[node.widget_name]=data;total=total+data.tier
+            end
+        end
+        local remaining=total
+        while remaining>0 do
+            local moved=false
+            for _,node in ipairs(ordered) do
+                probe()
+                local data=wanted[node.widget_name]
+                if data and (seed.selected[node.widget_name] or 0)<data.tier
+                    and is_available(node,seed,by_widget,categories,budget,data.choice) then
+                    local child=apply_path(seed,{node},archetype,traits,categories,budget,by_widget,data.choice)
+                    if child then seed=child;remaining=remaining-1;moved=true end
+                end
+            end
+            if not moved then return nil end
+        end
+        return seed
+    end
+    local replayed=replay_seed68(options and options.seed_selection68 or preferred)
+    if replayed then table.insert(seeds,2,replayed) end
+    -- The empty legal root ensures alternatives discarded by the heuristic
+    -- beam are still reachable, including zero-cost native prerequisites.
+    seeds[#seeds+1]=state_new(preferred,nil,inherited_slots67)
+    best.rating=rating(best)
+    local best_fill,accepted=best,nil
+    local active,expanded,ring={}, {}, {}
+    local memo_limit,memo_index=2048,1
+    local function remember68(key)
+        active[key]=nil
+        if expanded[key] then return end
+        local old=ring[memo_index]
+        if old then expanded[old]=nil end
+        ring[memo_index]=key;expanded[key]=true
+        memo_index=memo_index%memo_limit+1
+    end
+    local function enter(state)
+        local key=fingerprint(state)
+        if active[key] or expanded[key] then return nil end
+        active[key]='DISCOVERED';work.states=work.states+1
+        state.rating=rating(state)
+        if fill_better(state,best_fill) then best_fill=state end
+        if state.spent==budget then
+            -- The nested specialization search is also cooperative. The main
+            -- frame stays discovered until its exact specialization frontier
+            -- completes; only then may a different main branch be tried.
+            if not accept67 or accept67(state) then accepted=state;return nil end
+        end
+        return {state=state,key=key,edges={},node_index=1,choice_index=1,next=1,phase='ENUMERATE'}
+    end
+    local function expand68(frame)
+        local state=frame.state
+        active[frame.key]='PARTIALLY_EXPANDED'
+        while frame.node_index<=#ordered do
+            local node=ordered[frame.node_index]
+            local choices=frame.choices
+            if not choices then
+                choices={}
+                if node.type~='start' and (state.selected[node.widget_name] or 0)<max_tier(node) then
+                    local old=state.choices[node.widget_name]
+                    if old~=nil then choices[1]=old
                     else
-                        route_tick()
-                        path, cost = cheapest_path(node, by_widget, best, categories, budget)
+                        choices[1]=0
+                        if has_choices(node) then for i=1,#node.choices do choices[#choices+1]=i end end
                     end
-                    if path and cost and best.spent + cost <= budget and
-                        legal_path_cost(best, path, categories, budget, by_widget) then
-                        local combat = 0
-                        for _, entry in ipairs(path) do
-                            combat = combat + node_base(entry, archetype, traits, best.spent)
-                        end
-                        local survival = 0
-                        for _, entry in ipairs(path) do
-                            survival = survival + node_survival(entry, archetype, best.spent)
-                        end
-                        choices[#choices + 1] = {path = path, node = node,
-                            combat = combat / (cost + 0.4), survival = survival / (cost + 0.4)}
+                end
+                frame.choices=choices
+                probe()
+            end
+            local choice=choices[frame.choice_index]
+            if choice==nil then
+                frame.node_index=frame.node_index+1;frame.choice_index=1;frame.choices=nil
+            else
+                -- Save the enumeration position before yielding. On resume
+                -- this exact native choice is consumed once, not restarted.
+                probe()
+                if is_available(node,state,by_widget,categories,budget,choice) then
+                    local child=apply_path(state,{node},archetype,traits,categories,budget,by_widget,choice)
+                    local key=child and fingerprint(child)
+                    if key and not active[key] and not expanded[key] then
+                        frame.edges[#frame.edges+1]={node=node,choice=choice,spent=child.spent,rating=rating(child),key=key}
                     end
+                end
+                frame.choice_index=frame.choice_index+1
+            end
+        end
+        table.sort(frame.edges,function(a,b)
+            if a.spent~=b.spent then return a.spent>b.spent end
+            if is_better(a.rating,b.rating) then return true end
+            if is_better(b.rating,a.rating) then return false end
+            return a.key<b.key
+        end)
+        frame.phase='EXPLORE'
+    end
+    for _,seed in ipairs(seeds) do
+        if accepted then break end
+        local first=enter(seed)
+        local stack=first and {first} or {}
+        while #stack>0 and not accepted do
+            local frame=stack[#stack]
+            if frame.phase=='ENUMERATE' then expand68(frame) end
+            local edge=frame.edges[frame.next]
+            if not edge then
+                remember68(frame.key);stack[#stack]=nil
+            else
+                frame.next=frame.next+1;probe()
+                if not active[edge.key] and not expanded[edge.key] then
+                    local child=apply_path(frame.state,{edge.node},archetype,traits,categories,budget,by_widget,edge.choice)
+                    if child then local next_frame=enter(child);if next_frame then stack[#stack+1]=next_frame end end
                 end
             end
         end
-        if #choices == 0 then break end
-        table.sort(choices, function(a,b)
-            if a.combat ~= b.combat then return a.combat > b.combat end
-            if a.survival ~= b.survival then return a.survival > b.survival end
-            return a.node.widget_name < b.node.widget_name
-        end)
-        -- Never sacrifice an already-enabled penance just to spend leftover
-        -- points. This matters for DEFAULT Blitz/Ability penances which rely
-        -- on NOT choosing an alternative talent. Compare whole configurations.
-        local chosen, chosen_rating
-        local baseline = rating(best)
-        for i = 1, math.min(MAX_FILL_CHOICES, #choices) do
-            local candidate = apply_path(best, choices[i].path, archetype, traits, categories, budget, by_widget)
-            local value = candidate and rating(candidate)
-            if value and value.count >= baseline.count and is_better(value, chosen_rating) then
-                chosen, chosen_rating = candidate, value
-            end
-        end
-        if not chosen or chosen.spent == best.spent then break end
-        best = chosen
-        if options and options.yield_per_point then coroutine.yield() end
     end
+    best=accepted or best_fill
+    best.allocation_status66=accepted and "FULL" or "LOCAL_SEARCH_EXHAUSTED68"
+    -- Even an exhausted local legality model is not independent proof of
+    -- backend unspendability. Do not write a partially allocated proposal.
+    if not accepted then best.allocation_blocker66="LOCAL_SEARCH_EXHAUSTED68" end
     if options then options._hotfix31_route_calls = (options._hotfix31_route_calls or 0) + route_calls end
     return best
 end
@@ -894,8 +1197,14 @@ function API.plan(profile, runtime, weapon_items, layout, specialization, app, p
         return nil, {error = "main_layout_missing"}
     end
     local archetype = class_name(profile)
-    local budget = math.max(0, math.min(30, math.floor(tonumber(profile.talent_points) or 0)))
-    local expertise_budget = math.max(0, math.floor(tonumber(profile.expertise_points) or 0))
+    local budget = exact_budget(profile, 1)
+    local expertise_budget = exact_budget(profile, 2)
+    if not specialization and expertise_budget~=0 then return nil,{error="SPECIALIZATION_UNVERIFIED"} end
+    if budget == nil or (specialization and exact_budget(profile, 2) == nil) then
+        return nil, {error = "unknown_native_point_budget"}
+    end
+    local preferred, selection_reason = API.normalize_selection45(profile, profile.selected_nodes, layout, specialization)
+    if not preferred then return nil, {error = selection_reason} end
     local available = options and options.available_items or weapon_items
     local objectives, mapping = API.objectives(runtime, archetype, app, weapon_items, available)
     local traits = {}
@@ -909,63 +1218,97 @@ function API.plan(profile, runtime, weapon_items, layout, specialization, app, p
         for trait in pairs(tokens_for_weapon(item, archetype)) do traits[trait] = true end
     end
     local categories = classify_categories(app, archetype)
+    options=options or {}
+    options.allocation_work67={probes=0,states=0,route_calls=0}
+    local paired_spec67
+    local function accept_main67(candidate)
+        if not specialization or expertise_budget==0 then return true end
+        local result=search_tree(specialization.nodes,objectives,archetype,traits,categories,
+            expertise_budget,weapon_items,options,selected_talents(candidate.selected,layout.nodes),preferred,candidate.slots)
+        if result.allocation_status66~="FULL" or result.spent~=expertise_budget then return false end
+        local merged=solver_selection(candidate)
+        for name,data in pairs(solver_selection(result)) do merged[name]=data end
+        if not API.normalize_selection45(profile,merged,layout,specialization) then return false end
+        paired_spec67=result;return true
+    end
     local main = search_tree(layout.nodes, objectives, archetype, traits, categories,
-        budget, weapon_items, options)
-    local main_ok, main_error = API.validate_selection(layout.nodes, main.selected, main.history, budget, categories)
+        budget, weapon_items, options, nil, preferred,nil,accept_main67)
+    if main.allocation_status66~="FULL" then return nil,{error=main.allocation_blocker66 or "LOCAL_SEARCH_EXHAUSTED68",point_budget=budget,point_spent=main.spent,
+        expertise_budget=expertise_budget,allocation_probes67=options.allocation_work67.probes} end
+    local main_nodes = solver_selection(main)
+    local main_ok, main_error = API.validate_selection(layout.nodes, main_nodes, main.history, budget, categories)
     if not main_ok then return nil, {error = "main_illegal_selection", detail = main_error} end
-    local selected = shallow_copy(main.selected)
+    local selected = main_nodes
     local history = main.history
     local spent = main.spent
     local spec_spent = 0
     local spec_history = {}
+    local spec_status66="FULL"
     if specialization and type(specialization.nodes) == "table" then
         if expertise_budget > 0 then
-            local spec = search_tree(specialization.nodes, objectives, archetype, traits, categories,
-                expertise_budget, weapon_items, options, selected_talents(main.selected,layout.nodes))
-            local spec_ok, spec_error = API.validate_selection(specialization.nodes, spec.selected,
+            local spec=paired_spec67
+            if not spec then return nil,{error="SPECIALIZATION_PROOF_MISSING68"} end
+            local spec_nodes = solver_selection(spec)
+            local spec_ok, spec_error = API.validate_selection(specialization.nodes, spec_nodes,
                 spec.history, expertise_budget, categories)
             if not spec_ok then return nil, {error = "specialization_illegal_selection", detail = spec_error} end
-            for name, tier in pairs(spec.selected) do selected[name] = tier end
+            for name, data in pairs(spec_nodes) do selected[name] = data end
             spec_spent = spec.spent
             spec_history = spec.history
+            spec_status66=spec.allocation_status66
         else
-            -- Legacy profiles may lack expertise_points: do not blindly destroy
-            -- their specialized nodes while the game is still loading.
-            if profile.expertise_points == nil then
-                for _, node in ipairs(specialization.nodes) do
-                    local tier = tonumber((profile.selected_nodes or {})[node.widget_name])
-                    if tier and tier > 0 then selected[node.widget_name] = tier end
-                end
+            -- A zero reported budget cannot authorize erasing existing expertise.
+            for _, node in ipairs(specialization.nodes) do
+                if preferred[node.widget_name] then return nil, {error = "existing_specialization_budget_conflict"} end
             end
         end
     end
-    local snapshot = shallow_copy(selected)
-    if parser and type(parser.validate_talent_layouts) == "function" then
-        local layouts = {layout}
-        if specialization then layouts[#layouts + 1] = specialization end
-        local ok = pcall(parser.validate_talent_layouts, selected, layouts, true)
+    local snapshot, schema_reason = API.normalize_selection45(profile, selected, layout, specialization)
+    if not snapshot then return nil, {error = schema_reason} end
+    if not parser or type(parser.validate_talent_layouts) ~= "function" then return nil, {error = "native_validation_unavailable"} end
+    local layouts = {layout}
+    if specialization then layouts[#layouts + 1] = specialization end
+    -- Native connectivity reconciliation is per layout; passing the combined
+    -- map to each layout may merge a node dropped by the other layout back in.
+    for _, tree in ipairs(layouts) do
+        local part, before = {}, {}
+        for _, node in ipairs(tree.nodes) do
+            local data = snapshot[node.widget_name]
+            if data then
+                part[node.widget_name] = {tier = data.tier, choice = data.choice}
+                before[node.widget_name] = data
+            end
+        end
+        local ok = pcall(parser.validate_talent_layouts, part, {tree}, true)
         if not ok then return nil, {error = "native_validation_error"} end
-        for name, tier in pairs(snapshot) do
-            if selected[name] ~= tier then
+        for name, data in pairs(before) do
+            local got = part[name]
+            if type(got) ~= "table" or got.tier ~= data.tier or got.choice ~= data.choice then
                 return nil, {error = "native_validation_rejected_node", node = name}
             end
         end
+        for name in pairs(part) do if not before[name] then return nil, {error = "native_validation_added_node"} end end
     end
+    selected = snapshot
     local combined = {}
     for _, node in ipairs(layout.nodes) do combined[#combined + 1] = node end
     if specialization then
         for _, node in ipairs(specialization.nodes or {}) do combined[#combined + 1] = node end
     end
     local chosen_talents = selected_talents(selected, combined)
-    local total_count, time_proxy, reward, fulfilled, extra_count, class_count, practical = API.score_objectives(objectives,
+    local total_count, time_proxy, reward, fulfilled, extra_count, class_count, practical, class_fulfilled = API.score_objectives(objectives,
         chosen_talents, weapon_items)
     local chordclaw_charges = chordclaw_penance_charges(objectives, chosen_talents)
     local combat = main.combat
     return selected, {
         point_budget = budget, point_spent = spent,
         expertise_budget = expertise_budget, expertise_spent = spec_spent,
+        points_unspent=budget-spent, expertise_unspent=expertise_budget-spec_spent,
+        allocation_status66=(spent==budget and spec_spent==expertise_budget) and "FULL" or "SEARCH_INCOMPLETE",
+        allocation_probes67=options.allocation_work67.probes,allocation_states67=options.allocation_work67.states,
+        allocation_blocker66=main.allocation_blocker66 or (spec_status66~="FULL" and "SPECIALIZATION_SEARCH_BOUND" or nil),
         progression = history, expertise_progression = spec_history,
-        legality_verified = true, legality_source = "NodeBuilderViewBase_1_13_4",
+        legality_verified = true, legality_source = "NodeBuilderViewBase_and_TalentBuilderView_1_14_0", selection_schema = "NATIVE_TIER_CHOICE45",
         mapped_penances = mapping.mapped, unmapped_penances = mapping.unmapped,
         class_penances = mapping.class_penances, weapon_penances = mapping.weapon_penances,
         generic_setup_penances = mapping.generic_setup_penances,
@@ -979,7 +1322,7 @@ function API.plan(profile, runtime, weapon_items, layout, specialization, app, p
         other_actionable_penances = extra_count,
         chordclaw_penance_charges = chordclaw_charges,
         penance_support = penance_support(objectives, chosen_talents),
-        enabled_penances = fulfilled,
+        enabled_penances = fulfilled, class_objectives67=class_fulfilled,
         archetype = archetype,
     }
 end
@@ -989,6 +1332,9 @@ function API.verify_proposal(profile, selected, diagnostics, layout, specializat
         type(selected) ~= "table" or type(layout) ~= "table" then
         return false, "missing_legality_proof"
     end
+    local normalized, schema_reason = API.normalize_selection45(profile, selected, layout, specialization)
+    if not normalized then return false, schema_reason end
+    selected = normalized
     local known = {}
     for _, node in ipairs(layout.nodes or {}) do known[node.widget_name] = true end
     for _, node in ipairs(specialization and specialization.nodes or {}) do
@@ -997,14 +1343,14 @@ function API.verify_proposal(profile, selected, diagnostics, layout, specializat
     for id in pairs(selected) do
         if not known[id] then return false, "unknown_node:" .. tostring(id) end
     end
-    local main_budget = math.max(0, math.min(30, math.floor(tonumber(profile.talent_points) or 0)))
+    local main_budget = exact_budget(profile, 1)
+    if main_budget == nil then return false, "unknown_native_point_budget" end
     local main_ok, main_err = API.validate_selection(layout.nodes, selected,
         diagnostics.progression, main_budget, {})
     if not main_ok then return false, main_err end
     if specialization and type(specialization.nodes) == "table" then
-        local points=tonumber(profile.expertise_points) or 0
-        if points~=points or points==math.huge or points<0 then return false,"invalid_expertise_budget48" end
-        local spec_budget = math.floor(points)
+        local spec_budget = exact_budget(profile, 2)
+        if spec_budget == nil then return false, "unknown_native_expertise_budget" end
         local spec_ok, spec_err = API.validate_selection(specialization.nodes, selected,
             diagnostics.expertise_progression, spec_budget, {})
         if not spec_ok then return false, spec_err end
@@ -1017,26 +1363,23 @@ end
 -- native activation. The same prerequisite/group/budget checker owns both paths.
 function API.verify_saved_selection(profile, selected, layout, specialization)
     if type(selected) ~= "table" or not profile or not layout then return nil, "selection_missing" end
+    local normalized, reason = API.normalize_selection45(profile, selected, layout, specialization)
+    if not normalized then return nil, reason end
+    selected = normalized
     local known, histories, spent = {}, {}, {}
     for index, tree in ipairs({layout, specialization}) do
-        local budget
-        if index==1 then budget=tonumber(profile.talent_points) or 0
-        else budget=tonumber(profile.expertise_points) or 0 end
-        if budget~=budget or budget==math.huge or budget<0 then return nil,"invalid_saved_budget48" end
-        if index==1 then budget=math.min(30,budget) end
+        local budget = exact_budget(profile, index)
+        if budget == nil then return nil, "unknown_native_point_budget" end
         local indexes, pending = {}, {}
         for _, node in ipairs(tree.nodes or {}) do
             indexes[node.widget_name], known[node.widget_name] = node, true
-            local tier = selected[node.widget_name]
-            if tier ~= nil then
-                if type(tier) ~= "number" or tier < 1 or tier ~= math.floor(tier) or tier > max_tier(node) then
-                    return nil, "invalid_tier:" .. tostring(node.widget_name)
-                end
-                pending[node.widget_name] = tier
-            end
+            local data = selected[node.widget_name]
+            if data then pending[node.widget_name] = data.tier end
         end
-        local current = state_new()
-        for _ = 1, math.max(1, math.floor(budget) + 1) do
+        local current = state_new(selected, true)
+        local steps = 1
+        for _, tier in pairs(pending) do steps = steps + tier end
+        for _ = 1, steps do
             local advanced = false
             for _, node in ipairs(tree.nodes or {}) do
                 local need = pending[node.widget_name]
@@ -1055,9 +1398,9 @@ function API.verify_saved_selection(profile, selected, layout, specialization)
     end
     for name in pairs(selected) do if not known[name] then return nil, "unknown_saved_node:" .. tostring(name) end end
     return {legality_verified = true, progression = histories[1], expertise_progression = histories[2] or {},
-        point_budget = math.min(30, tonumber(profile.talent_points) or 0), point_spent = spent[1],
-        expertise_budget = tonumber(profile.expertise_points) or 0, expertise_spent = spent[2] or 0,
-        unmapped_penances = 0}
+        point_budget = exact_budget(profile, 1), point_spent = spent[1],
+        expertise_budget = specialization and exact_budget(profile, 2) or 0, expertise_spent = spent[2] or 0,
+        selection_schema = "NATIVE_TIER_CHOICE45", unmapped_penances = 0}, nil, normalized
 end
 
 -- HOTFIX42: score an already-saved preset using CURRENT class objectives.
@@ -1076,11 +1419,11 @@ function API.evaluate_selection(profile, runtime, equipment, layout, specializat
     end
     local selected = type(selection) == "table" and selection or {}
     local talent_set = selected_talents(selected, combined)
-    local _, time_proxy, reward, _, extra, class_count, practical = API.score_objectives(
-        objectives, talent_set, equipment, false)
+    local _, time_proxy, reward, _, extra, class_count, practical, class_fulfilled = API.score_objectives(
+        objectives, talent_set, equipment)
     local combat, survival = 0, 0
     for _, node in ipairs(layout and layout.nodes or {}) do
-        local tiers = math.max(0, math.floor(tonumber(selected[node.widget_name]) or 0))
+        local tiers = math.max(0, math.floor(tonumber(tier_of(selected[node.widget_name])) or 0))
         if node.type ~= "start" and tiers > 0 then
             combat = combat + node_base(node, archetype, traits, 15) * tiers
             survival = survival + node_survival(node, archetype, 15) * tiers
@@ -1090,7 +1433,7 @@ function API.evaluate_selection(profile, runtime, equipment, layout, specializat
     return {count = class_count or 0, practical = practical, combat = combat + (meta.offense or 0),
         survival = survival + (meta.survival or 0), extra_count = extra or 0,
         penance_support = penance_support(objectives, talent_set),
-        time = time_proxy, reward = reward}
+        time = time_proxy, reward = reward, class_objectives67=class_fulfilled}
 end
 
 function API.weapon_score(item, profile, penance_weapon_scores, quality, accuracy_empty)

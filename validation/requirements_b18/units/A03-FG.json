@@ -1549,5 +1549,168 @@
   ],
   "latest_state": "PENDING_LATEST_SOURCE_RECONCILIATION",
   "validation_status": "NOT_ATTEMPTED",
-  "do_not_execute_validation": true
+  "do_not_execute_validation": true,
+  "additive_runtime_feedback": [
+    {
+      "id": "B18-OFFLINE10-GAMEPLAY-FEEDBACK-20261206/H",
+      "disposition": "PARTIAL_SOURCE",
+      "contract": "Automation-only native selected ordinary weapon-slot affinity: require the currently registered matching slot for native ordinary auto-wield; use selected tweak override and concrete action behavior, not ability name. No ordinary switch plan. Preserve native dedicated item transitions, no-switch actions, qualified temporary lunge return, and exact active Precision Stance stop. Unknown classifications do not authorize automatic initiation. Apply to default, capped/proactive, survival and Penance candidates, delegated starts, pending timing and exact fresh pre-input commit. Retire on changed registered owner/equipment/context; never constrain physical F/G or retroactively cancel valid admitted successors. Use bounded selected configuration cache and current native legality, no extra scanner/writer.",
+      "implemented": "Shared SmartCombatAbilityCompatibility metadata and automation_slot12 policy; exact selected native configuration, template and registered read/write owner, current wielded weapon, context/start stamp. Candidate and merged-begin gate; fresh initial commit gate before Penance baseline. Desperado deferral requires compatible current ranged slot. Delegated Precision Stance start uses shared gate; active stop branch is separate. Dedicated grenade, pocketable syringe, Blitz, Relic, shield item, Drone and Claw equipment paths remain distinct; no-switch actions and native temporary unarmed lunge return preserved. Unknown unqualified transition fails closed. Native can_start and physical inputs unchanged.",
+      "remaining": "Reconcile any remaining unclassified supported concrete action variants against selected native source rather than assume exemption; A03-FG must extend existing fixture inputs and run 30 additive cases externally when authorized. Runtime/manual/return coverage and stale candidate timing remain unmeasured.",
+      "acceptance": "NOT_ATTEMPTED",
+      "record": "validation/requirements_b18/incidents/B18-OFFLINE10-GAMEPLAY-FEEDBACK-20261206/INCIDENT_RECORD.json",
+      "future_acceptance": [
+        {
+          "case": "H01",
+          "description": "Punk Rage auto with melee",
+          "acceptance": "NOT_ATTEMPTED"
+        },
+        {
+          "case": "H02",
+          "description": "Punk Rage auto rejected with ranged",
+          "acceptance": "NOT_ATTEMPTED"
+        },
+        {
+          "case": "H03",
+          "description": "Punk Rage physical F with ranged",
+          "acceptance": "NOT_ATTEMPTED"
+        },
+        {
+          "case": "H04",
+          "description": "Punk Rage selected in melee then ranged before commit",
+          "acceptance": "NOT_ATTEMPTED"
+        },
+        {
+          "case": "H05",
+          "description": "Base Desperado auto with ranged",
+          "acceptance": "NOT_ATTEMPTED"
+        },
+        {
+          "case": "H06",
+          "description": "Improved Desperado auto with ranged",
+          "acceptance": "NOT_ATTEMPTED"
+        },
+        {
+          "case": "H07",
+          "description": "Desperado auto rejected with melee",
+          "acceptance": "NOT_ATTEMPTED"
+        },
+        {
+          "case": "H08",
+          "description": "Desperado physical F from melee",
+          "acceptance": "NOT_ATTEMPTED"
+        },
+        {
+          "case": "H09",
+          "description": "Desperado reload deferral retired by melee switch",
+          "acceptance": "NOT_ATTEMPTED"
+        },
+        {
+          "case": "H10",
+          "description": "Gunlugger auto with ranged",
+          "acceptance": "NOT_ATTEMPTED"
+        },
+        {
+          "case": "H11",
+          "description": "Gunlugger auto rejected with melee",
+          "acceptance": "NOT_ATTEMPTED"
+        },
+        {
+          "case": "H12",
+          "description": "Gunlugger physical F",
+          "acceptance": "NOT_ATTEMPTED"
+        },
+        {
+          "case": "H13",
+          "description": "Precision Stance inactive auto start with ranged",
+          "acceptance": "NOT_ATTEMPTED"
+        },
+        {
+          "case": "H14",
+          "description": "Precision Stance auto start rejected with melee",
+          "acceptance": "NOT_ATTEMPTED"
+        },
+        {
+          "case": "H15",
+          "description": "Active Precision Stance valid stop without start affinity",
+          "acceptance": "NOT_ATTEMPTED"
+        },
+        {
+          "case": "H16",
+          "description": "Selected tweak-data auto_wield_slot override",
+          "acceptance": "NOT_ATTEMPTED"
+        },
+        {
+          "case": "H17",
+          "description": "Concrete native action class transition not in generic metadata",
+          "acceptance": "NOT_ATTEMPTED"
+        },
+        {
+          "case": "H18",
+          "description": "Native no-ordinary-switch ability",
+          "acceptance": "NOT_ATTEMPTED"
+        },
+        {
+          "case": "H19",
+          "description": "Dedicated grenade from melee",
+          "acceptance": "NOT_ATTEMPTED"
+        },
+        {
+          "case": "H20",
+          "description": "Dedicated grenade from ranged",
+          "acceptance": "NOT_ATTEMPTED"
+        },
+        {
+          "case": "H21",
+          "description": "Personal Stimm dedicated item",
+          "acceptance": "NOT_ATTEMPTED"
+        },
+        {
+          "case": "H22",
+          "description": "Psyker Blitz dedicated item",
+          "acceptance": "NOT_ATTEMPTED"
+        },
+        {
+          "case": "H23",
+          "description": "Native dedicated item terminal and return",
+          "acceptance": "NOT_ATTEMPTED"
+        },
+        {
+          "case": "H24",
+          "description": "Penance cannot bypass affinity",
+          "acceptance": "NOT_ATTEMPTED"
+        },
+        {
+          "case": "H25",
+          "description": "Proactive capped resource cannot bypass affinity",
+          "acceptance": "NOT_ATTEMPTED"
+        },
+        {
+          "case": "H26",
+          "description": "Stale candidate rejected before commit",
+          "acceptance": "NOT_ATTEMPTED"
+        },
+        {
+          "case": "H27",
+          "description": "Unknown native transition fails closed for auto start",
+          "acceptance": "NOT_ATTEMPTED"
+        },
+        {
+          "case": "H28",
+          "description": "Context retirement during pending activation",
+          "acceptance": "NOT_ATTEMPTED"
+        },
+        {
+          "case": "H29",
+          "description": "No automatic weapon switch to satisfy policy",
+          "acceptance": "NOT_ATTEMPTED"
+        },
+        {
+          "case": "H30",
+          "description": "No physical input suppression",
+          "acceptance": "NOT_ATTEMPTED"
+        }
+      ]
+    }
+  ]
 }

@@ -2,6 +2,7 @@
 return function(shared)
     local _ENV = shared
     if setfenv then setfenv(1, shared) end
+    -- Native network initialization belongs to master data, never this installer.
     function mod.smartmelee_ranged_contact_status_next16(ws)
         local coverage=mod._sms and mod._sms.native16
         if not coverage then return 'UNVERIFIED','native-coverage-unavailable' end
@@ -35,9 +36,63 @@ return function(shared)
             and ws.action_simulation_generation==tx.sim
             and (mod._intent_epoch or 0)==tx.epoch
     end
-    function mod._sd_shotgun_observe135(ctx,ws,now,manual_special)
+    local function chemical_scope30(tx,ctx,ws)
+        local ext=ws and ws.weapon_extension19
+        return scope135(tx,ctx,ws) and ctx.player==tx.player and ext and ext._action_handler==tx.handler
+            and tx.equipped and ext==tx.extension and ws.action==tx.component
+            and ws.slot_component==tx.slot_component and ext._weapons
+            and ext._weapons[ws.slot]==tx.equipped and tx.equipped.item==tx.item
+    end
+    local function retire_chemical30(tx,status)
+        -- Keep a scalar terminal observation, not retained native object references.
+        mod._shotgun_transition30={state=status,kind=tx.kind,action=tx.action,issued=tx.issued,
+            before=tx.before,desired=tx.desired,started=tx.started,context=tx.context}
+        mod._shotgun_special_tx135=nil
+        mod._sd_bump('ranged_special30_'..status)
+    end
+    local function observe_chemical30(tx,ctx,ws,now,manual_special)
+        if not chemical_scope30(tx,ctx,ws) or now<tx.issued then
+            retire_chemical30(tx,'UNKNOWN');return
+        end
+        if manual_special or ws.reload_protected19 or ws.reloading then
+            retire_chemical30(tx,'CANCELLED');return
+        end
+        local active=ws.slot_component.special_active
+        if type(active)~='boolean' then retire_chemical30(tx,'UNKNOWN');return end
+        local same=ws.action_name==tx.action and ws.action_start_t==tx.started
+            and ws.action_context_id146==tx.context
+        if tx.state=='REQUESTED' then
+            if now>tx.deadline then retire_chemical30(tx,'UNKNOWN');return end
+            if ws.action_name==tx.action and type(ws.action_start_t)=='number'
+                and ws.action_start_t>tx.pre_start and ws.action_context_id146==tx.next_context
+                and ws.action_used_input146==tx.raw
+                and (tx.kind=='twirl_setup' or ws.action.special_active_at_start==tx.before) then
+                tx.state='NATIVE_ACTION_STARTED';tx.started=ws.action_start_t
+                tx.context=ws.action_context_id146;same=true
+                mod._sd_bump('ranged_special30_native_action_started')
+                if tx.kind=='twirl_setup' then
+                    -- Native setup acknowledged, no shot/payment/impact receipt.
+                    retire_chemical30(tx,'NATIVE_ACTION_STARTED');return
+                end
+            elseif ws.action_context_id146~=tx.pre_context or ws.action_start_t~=tx.pre_start then
+                retire_chemical30(tx,'CANCELLED');return
+            elseif active~=tx.before or now>=tx.deadline then
+                retire_chemical30(tx,'UNKNOWN');return
+            end
+        end
+        if tx.state=='NATIVE_ACTION_STARTED' then
+            if not same then retire_chemical30(tx,'CANCELLED');return end
+            if active==tx.desired then
+                retire_chemical30(tx,'NATIVE_MODE_TRANSITION_OBSERVED');return
+            end
+            if now>=tx.transition_deadline then retire_chemical30(tx,'UNKNOWN') end
+        end
+    end
+    function mod._sd_shotgun_observe135(ctx,ws,now,manual_special,manual_other)
+        if not mod._shotgun_special_request then mod._shotgun_special_request135=nil end
         local tx=mod._shotgun_special_tx135
         if not tx then return end
+        if tx.kind=='persistent_chemical' or tx.kind=='twirl_setup' then return observe_chemical30(tx,ctx,ws,now,manual_special or manual_other) end
         if not scope135(tx,ctx,ws) or now<tx.issued then
             mod._shotgun_special_tx135=nil
             mod._sd_bump('shotgun135_context_end_unknown');return
@@ -72,7 +127,33 @@ return function(shared)
             tx.state='unknown';mod._sd_bump('shotgun135_unresolved')
         end
     end
-    function mod._sd_shotgun_injected135(ctx,ws,now,settings,action)
+    function mod._sd_shotgun_injected135(ctx,ws,now,settings,action,route)
+        if route and (route.kind=='persistent_chemical' or route.kind=='twirl_setup') then
+            local ext=ws.weapon_extension19
+            local equipped=ext and ext._weapons and ext._weapons[ws.slot]
+            local def=ws.template.action_inputs[route.key]
+            local buffer=def and def.buffer_time
+            local max=mod._native_action_context_max39()
+            if not ctx.player or not ext or not ext._action_handler or not equipped or not equipped.item
+                or type(buffer)~='number' or not ws.action or not ws.slot_component
+                or type(ws.slot_component.special_active)~='boolean' or type(max)~='number'
+                or type(ws.action_context_id146)~='number' or ws.action_context_id146%1~=0
+                or ws.action_context_id146<0 or ws.action_context_id146>max
+                or type(math.index_wrapper)~='function' then return end
+            local before=ws.slot_component.special_active
+            local desired=before
+            if route.kind=='persistent_chemical' then desired=not before end
+            mod._shotgun_special_tx135={kind=route.kind,unit=ctx.unit,template=ws.template,slot=ws.slot,
+                player=ctx.player,handler=ext._action_handler,extension=ext,equipped=equipped,item=equipped.item,
+                component=ws.action,slot_component=ws.slot_component,
+                clock=ws.clock_generation,sim=ws.action_simulation_generation,epoch=mod._intent_epoch or 0,
+                pre_start=ws.action_start_t,pre_context=ws.action_context_id146,action=action,raw=route.raw,
+                next_context=math.index_wrapper(ws.action_context_id146+1,max),
+                before=before,desired=desired,
+                issued=now,deadline=now+buffer+2*_fixed_step(),
+                transition_deadline=now+buffer+route.transition_time+4*_fixed_step(),state='REQUESTED'}
+            return
+        end
         local def=ws.template.action_inputs and ws.template.action_inputs.special_action
         local buffer=def and tonumber(def.buffer_time) or 0
         mod._shotgun_special_tx135={unit=ctx.unit,template=ws.template,slot=ws.slot,
@@ -80,11 +161,87 @@ return function(shared)
             pre_start=ws.action_start_t,pre_context=ws.action_context_id146,action=action,
             issued=now,deadline=now+buffer+2*_fixed_step(),state='pending'}
     end
+    function mod._sd_ranged_special_blocks_primary30(unit,now)
+        local r=mod._shotgun_special_request and mod._shotgun_special_request135
+        local tx=mod._shotgun_special_tx135
+        if not (r and r.kind or tx and tx.kind) then return false end
+        local clock=mod.smart_time
+        if not unit or not clock or type(now)~='number' or not mod._sd_shotgun_enabled135() then return false end
+        local function current(x)
+            if not x or not x.kind or x.unit~=unit or x.clock~=clock:generation()
+                or x.sim~=clock:simulation_generation() or x.epoch~=(mod._intent_epoch or 0) then return false end
+            local ext=ScriptUnit.has_extension(unit,'weapon_system')
+            local ude=_unit_data(unit)
+            local inventory=ude and ude:read_component('inventory')
+            local action=ude and ude:read_component('weapon_action')
+            local slot=inventory and inventory.wielded_slot
+            if slot~=x.slot or action~=x.component or not ext or ext~=x.extension
+                or ext._action_handler~=x.handler or not ext._weapons or ext._weapons[slot]~=x.equipped
+                or not x.equipped or x.equipped.item~=x.item or ude:read_component(slot)~=x.slot_component then return false end
+            local id=action.action_context_id
+            if x.state then
+                return (id==x.pre_context and action.start_t==x.pre_start)
+                    or (id==x.next_context and action.current_action_name==x.action)
+            end
+            return id==x.context and action.start_t==x.start
+        end
+        if current(r) and now>=mod._shotgun_special_request_t
+            and now-mod._shotgun_special_request_t<=CFG.SHOTGUN_SPECIAL_REQUEST_TTL then return true end
+        return current(tx) and now>=tx.issued and now<=tx.transition_deadline
+            and (tx.state=='REQUESTED' or tx.state=='NATIVE_ACTION_STARTED') or false
+    end
     function mod._sd_shotgun_scope135(ctx,ws)
-        return scope135(mod._shotgun_special_request135,ctx,ws)
+        local r=mod._shotgun_special_request135
+        if r and (r.kind=='persistent_chemical' or r.kind=='twirl_setup') then
+            return chemical_scope30(r,ctx,ws) and r.context==ws.action_context_id146
+                and r.start==ws.action_start_t and r.mode==ws.slot_component.special_active
+        end
+        return scope135(r,ctx,ws)
     end
     function mod._sd_shotgun_special_loader(ws)
         if not ws or not ws.ranged or not ws.template or not ws.slot_component then return nil end
+        -- Exact Needle toggle is independent of shell load and can be admitted
+        -- only through its actual parser key and the existing native validator.
+        local wt=ws.template
+        if wt.name=='needlepistol_p1_m1' or wt.name=='needlepistol_p1_m2' or wt.name=='needlepistol_p1_m3' then
+            local a=wt.actions and wt.actions.action_cycle_chem
+            local def=wt.action_inputs and wt.action_inputs.special_action_push
+            local seq=def and def.input_sequence
+            local raw=type(seq)=='table' and #seq==1 and seq[1]
+            if wt.special_action_name=='action_cycle_chem' and a and a.kind=='toggle_special'
+                and a.start_input=='special_action_push' and a.total_time==.8 and a.activation_time==0
+                and raw and raw.input=='weapon_extra_pressed' and raw.value==true
+                and not raw.duration and not raw.input_alias and not raw.auto_complete
+                and type(ws.slot_component.special_active)=='boolean' then
+                return a,'action_cycle_chem',{kind='persistent_chemical',key='special_action_push',raw='weapon_extra_pressed'}
+            end
+            return nil
+        end
+        if wt.name=='dual_stubpistols_p1_m1' then
+            if ws.slot_component.special_active~=false then return nil end
+            local actions=wt.actions
+            local current=actions and actions[ws.action_name]
+            local name
+            if ws.action_name=='none' and not current then name='action_special_twirl_right'
+            elseif ws.action_name=='action_special_shoot_right' or ws.action_name=='action_special_shoot_left' then
+                local chain=current and current.allowed_chain_actions and current.allowed_chain_actions.weapon_special
+                local expected=ws.action_name=='action_special_shoot_right' and 'action_special_twirl_left' or 'action_special_twirl_right'
+                if chain and chain.action_name==expected and chain.chain_time==.35 then name=expected end
+            end
+            local a=name and actions[name]
+            local def=wt.action_inputs and wt.action_inputs.weapon_special
+            local seq=def and def.input_sequence
+            local raw=type(seq)=='table' and #seq==1 and seq[1]
+            local hand=name=='action_special_twirl_right' and 'right' or 'left'
+            local link=a and a.allowed_chain_actions and a.allowed_chain_actions.shoot_pressed
+            if a and a.kind=='windup' and a.total_time==1.16 and link
+                and link.chain_time==.75 and link.action_name=='action_special_shoot_'..hand
+                and raw and raw.input=='weapon_extra_hold' and raw.value==true
+                and not raw.duration and not raw.input_alias and not raw.auto_complete then
+                return a,name,{kind='twirl_setup',key='weapon_special',raw='weapon_extra_hold',hand=hand}
+            end
+            return nil
+        end
         if ws.slot_component.special_active ~= false then return nil end
         local actions = ws.template.actions or {}
         local has_special_shell = false
@@ -130,13 +287,46 @@ return function(shared)
         if type(ws.action_start_t)~='number' or ws.action_context_id146==nil
             or ws.clock_generation==nil or ws.action_simulation_generation==nil then return nil end
         if mod._sd_ranged_reload_mode(ws) ~= "none" then return nil end
-        local settings, action_name = mod._sd_shotgun_special_loader(ws)
+        local settings, action_name, route = mod._sd_shotgun_special_loader(ws)
         if not settings then return nil end
 
         local aim = get_mod("SmartAiming")
         if not aim or type(aim.smartdefense_enemy_hint) ~= "function" then return nil end
         local ok, hint = pcall(aim.smartdefense_enemy_hint,ctx,ws,settings,t)
         if not ok or type(hint) ~= "table" or not hint.unit or not HEALTH_ALIVE[hint.unit] then return nil end
+        if route then
+            local tags=type(hint.tags)=='table' and hint.tags or {}
+            local core=get_mod('SmartCombatCore')
+            local dh=core and core.daemonhost_policy
+            if tags.witch and not (dh and dh.offensive_tier(hint.unit)==1) then return nil end
+            local v=hint.special_value137
+            local timing=mod._sms and mod._sms.action_timing
+            if type(v)~='table' or v.kind~=route.kind or v.change~=true or v.loader~=settings
+                or v.template~=ws.template or v.owner~=ctx.unit or v.unit~=hint.unit or v.at137~=t
+                or v.context~=ws.action_context_id146 or v.start~=ws.action_start_t
+                or v.selected_special~=ws.slot_component.special_active
+                or (route.kind=='persistent_chemical' and v.desired_special==v.selected_special)
+                or (route.kind=='twirl_setup' and v.hand~=route.hand)
+                or not finite_positive(v.gain137)
+                or not finite_positive(v.load_time) or ws.reload_protected19 or ws.reloading
+                or not timing or timing.native_admission146(ws,ctx,route.key,action_name,
+                    timing.fixed_time(ws,t),route.raw)~=true then return nil end
+            -- Also prove the ordinary immediate-shot branch for the actual
+            -- comparison. A hypothetical later Twirl shot is not yet admitted.
+            if timing.native_admission146(ws,ctx,'shoot_pressed','action_shoot_hip',
+                timing.fixed_time(ws,t),'action_one_pressed')~=true then return nil end
+            local ext=ws.weapon_extension19
+            local equipment=ext and ext._weapons and ext._weapons[ws.slot]
+            local max=mod._native_action_context_max39()
+            if not ctx.player or not ext or not ext._action_handler or not equipment or not equipment.item
+                or not ws.action or type(max)~='number' or type(ws.action_context_id146)~='number'
+                or ws.action_context_id146%1~=0 or ws.action_context_id146<0 or ws.action_context_id146>max
+                or type(math.index_wrapper)~='function' then return nil end
+            route.transition_time=v.load_time
+            return {unit=hint.unit,action_name=action_name,template=ws.template.name,
+                route=route,mode=v.selected_special,configuration=v.configuration,normal_hits=v.normal_hits,
+                reason=route.kind=='twirl_setup' and 'native-twirl-value-gain' or 'native-chemical-value-gain',gain137=v.gain137}
+        end
         if hint.normal_template135~=ws.template_name or hint.normal_unit135~=ctx.unit
             or type(hint.normal_at135)~='number' or t<hint.normal_at135
             or t-hint.normal_at135>CFG.MOVE_CAPTURE_TTL then return nil end
@@ -188,6 +378,14 @@ return function(shared)
         mod._shotgun_special_request = true
         mod._shotgun_special_request135={unit=ctx.unit,template=ws.template,slot=ws.slot,
             clock=ws.clock_generation,sim=ws.action_simulation_generation,epoch=mod._intent_epoch or 0}
+        if candidate.route then
+            local request=mod._shotgun_special_request135
+            request.kind=candidate.route.kind;request.mode=candidate.mode;request.configuration=candidate.configuration
+            request.context=ws.action_context_id146;request.start=ws.action_start_t
+            request.player=ctx.player;request.handler=ws.weapon_extension19._action_handler
+            request.extension=ws.weapon_extension19;request.component=ws.action;request.slot_component=ws.slot_component
+            request.equipped=ws.weapon_extension19._weapons[ws.slot];request.item=request.equipped.item
+        end
         mod._shotgun_special_request_t = t
         mod._shotgun_special_unit = candidate.unit
         mod._shotgun_special_action = candidate.action_name

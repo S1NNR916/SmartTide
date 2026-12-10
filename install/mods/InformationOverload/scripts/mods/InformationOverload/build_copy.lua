@@ -3,7 +3,7 @@ local PL = get_mod("information_overload").io_locale_pl
 -- class only: every pick the character's points allow, from the top of the tree down, the rest left out; its gear is the character's own.
 local B={}
 local function game(path)local ok,m=pcall(require,path);return ok and type(m)=="table"and m or nil end
-local CLASS={veteran=PL["Veteran"],zealot=PL["Zealot"],psyker=PL["Psyker"],ogryn=PL["Ogryn"],adamant=PL["Arbitrator"],broker=PL["Hive Scum"],cryptic=PL["Skitarius"]}
+local CLASS={veteran=PL["Veteran"],zealot=PL["Zealot"],psyker=PL["Psyker"],ogryn=PL["Ogryn"],adamant=PL["Arbitrator"],broker=PL["Hive Scum"],cryptic=PL["Skitarius"],dauntless=PL.novitiate_name()}
 function B.class_name(arch)return CLASS[arch]or tostring(arch or "")end
 -- the picks kept from want (widget name to points) within budget: the start's way down, top first, a node taken only once the links it
 -- needs are taken (all of them where the node asks, else one) and enough points are spent, a pick costing its points times the node's cost

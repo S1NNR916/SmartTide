@@ -170,7 +170,6 @@ return function(shared)
     	AUTO_HACK_SCAN_INTERVAL = 0.10,
     	AUTO_HACK_RETRY = 0.75,
     	AUTO_HACK_PENDING_TTL = 2.00,
-    	AUTO_HACK_FORCE_TTL = 10.00,
     	AUTO_F_REQUEST_TIMEOUT = 0.75,
     	AUTO_F_RETRY = 1.00,
     	AUTO_F_POST_FIRE_LOCK = 0.75,
@@ -430,7 +429,6 @@ return function(shared)
     mod._base_skill_auto_stage = nil
     mod._base_skill_auto_started_t = 0
     mod._base_skill_auto_next_t = 0
-    mod._base_skill_confirm_until = 0
     mod._base_skill_last_target = nil
     mod._skull_skill_preempt_until = 0
     mod._skull_skill_preempt_reason = nil
@@ -517,15 +515,8 @@ return function(shared)
     mod._seen_scan_cursor = 1
     mod._skull_state = nil
     mod._auto_hack_last_request_t = -100
-    mod._auto_hack_pending_until = 0
-    mod._auto_hack_target = nil
-    mod._auto_hack_force_target = nil
-    mod._auto_hack_force_until = 0
-    mod._auto_hack_force_reason = nil
     mod._auto_hack_stats = nil
     mod._auto_hack_summary_logged = false
-    mod._auto_hack_was_hacking = false
-    mod._auto_hack_last_reject_log_t = -100
     mod._panic_latch = false
     mod._panic_until = 0
     mod._disabler_scan_t = -100
@@ -633,7 +624,7 @@ return function(shared)
             '_flame_scan_target','_flame_scan_point','_flame_scan_mode','_flame_scan_cluster','_flame_scan_high',
             '_heal_wield_t','_heal_wield_last','_heal_aligned_since','_heal_aligned_last',
             '_heal_aligned_ally','_flame_aligned_since','_skill_trace_tx','_skill_orphan_wield_t',
-            '_dodge_move_override','_pet_order_sample',
+            '_dodge_move_override','_pet_order_sample','_pet_skull_tag_call',
             '_auto_doctrine_no_need_since','_current_target','_manual_target','_heal_lock_ally',
             '_heal_lock_since'}) do mod[key]=nil end
         for _,key in ipairs({'_auto_f_request','_dodge_request','_slide_request','_suppress_hold',
@@ -1007,20 +998,26 @@ return function(shared)
     	mod._skull_skill_preempt_until = _main_now() + 2.5
     	mod._skull_skill_preempt_reason = reason
     	mod._pending_order = nil
-    	local sts = Managers.state.extension:system("smart_tag_system")
-    	local all_tags = sts and sts._all_tags
-    	if sts and all_tags then
-    		for _, tag in pairs(all_tags) do
-    			local tagger = tag and tag.tagger_unit and tag:tagger_unit()
-    			if tagger == ctx.unit and _is_companion_order_tag(tag) then
-    				local ok = pcall(sts.cancel_tag, sts, tag:id(), ctx.unit, true)
-    				if ok then
-    					_dbg(t, "full-auto %s: canceled current skull attack order so the skill can take priority", tostring(reason))
-    				end
-    				break
-    			end
-    		end
-    	end
+        local compat = get_mod("DT13Compat")
+        local sts = compat and compat.smarttag_system5 and compat.smarttag_system5()
+        local sample = mod._pet_order_sample
+        local order = sample and sample.skull_order
+        -- No new ownership registry. Only an existing exact host-side automatic
+        -- receipt authorizes canceling a companion tag; unknown or independently
+        -- dispatched/manual orders remain native-owned.
+        if sts and order and order.host_tag_issued and order.request_linked and order.tag_id
+            and order.refs and order.refs.owner == ctx.unit and order.refs.tags == sts
+            and order.refs.session == Managers.state.game_session and order.refs.target == sample.target
+            and sample.companion == order.refs.skull and mod._pet_owned_skull_tag5
+            and mod._pet_owned_skull_tag5(order) then
+            local status, id, tag = compat.smarttag_match33(sample.target,sts,ctx.unit,"servo_skull_enemy_companion_target",order.tag_id)
+            local known, owner, template = compat.smarttag_details5(tag)
+            if status == "TAGGED" and id == order.tag_id and known and owner == ctx.unit
+                and template.name == "servo_skull_enemy_companion_target" and type(sts.cancel_tag) == "function" then
+                local ok, result = pcall(sts.cancel_tag, sts, id, ctx.unit, true)
+                if ok and result ~= false then _dbg(t, "full-auto %s: requested cancellation of exact owned skull tag", tostring(reason)) end
+            end
+        end
     	mod._current_target = nil
     	mod._target_acquired_t = 0
     end

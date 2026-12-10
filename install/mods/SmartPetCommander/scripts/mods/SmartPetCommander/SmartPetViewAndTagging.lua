@@ -85,12 +85,12 @@ return function(shared)
     	-- Smart Auto-F uses the same normal input path as a real Voltaic Expander/Emitter
     	-- press. The live input is read first, so a physical F always wins and cancels the
     	-- synthetic request instead of producing a duplicate edge.
-    	if action_name == "combat_ability_pressed" and (mod._auto_f_request or mod._v47_fallback_gate.pending
+    	if action_name == "combat_ability_pressed" and (mod._auto_f_request or (mod._v47_fallback_gate and mod._v47_fallback_gate.pending)
             or mod._auto_doctrine_pending or mod._auto_doctrine_receipt) then
     		local real = _read_real_input(self, action_name)
             local c = _ctx()
             if real==true then mod._auto_doctrine_physical_input(self,real) end
-            if mod._v47_fallback_gate.pending then
+            if mod._v47_fallback_gate and mod._v47_fallback_gate.pending then
                 mod._v47_f_fallback_input(_main_now(),c and c.unit,self,real)
             end
             if not mod._auto_f_request then return func(self,action_name) end
@@ -113,6 +113,10 @@ return function(shared)
     		mod._auto_f_next_t = _main_now() + CFG.AUTO_F_POST_FIRE_LOCK
     		return true
     	end
+        if mod._skull_cast_receipt and (action_name == "grenade_ability_pressed" or action_name == "grenade_ability_hold")
+            and _read_real_input(self, action_name) == true then
+            mod._skull_cast_manual()
+        end
     	-- FULL AUTO base Servo-Skull empowerment. The vanilla base template is a one-frame
     	-- grenade_ability_pressed action, so unlike Medicae/Purgator there is deliberately
     	-- no synthetic hold. A real player press cancels automation and passes through.
@@ -128,13 +132,17 @@ return function(shared)
     			_base_skill_auto_cancel(0)
     			return real
     		end
-    		mod._skill_trace_phase("base", "PRESS", "synthetic-one-frame-delivery")
-    		mod._skill_trace_end("base", "DELIVERED", "one-frame-base-skill")
-    		mod._base_skill_auto_stage = nil
-    		mod._base_skill_auto_started_t = 0
-    		mod._base_skill_confirm_until = _main_now() + 1.50
-    		mod._base_skill_auto_next_t = mod._base_skill_confirm_until
-    		return true
+            local target = mod._base_skill_last_target
+            local eligible = target == mod._current_target and mod._sd_release_safe("base", 0.22)
+                and _read_real_input(self, "grenade_ability_hold") == false
+            local emitted = eligible and mod._skull_base_emit(_ctx(), target)
+            _base_skill_auto_cancel(emitted and 0 or CFG.BASE_SKILL_AUTO_RETRY)
+            if not emitted then
+                mod._skill_trace_end("base", "CANCEL", "native-admission-changed")
+                return func(self, action_name)
+            end
+            mod._skill_trace_phase("base", "PRESS", "native-receipt-pending")
+            return true
     	end
     	-- FULL AUTO Medicae-skull. This deliberately mirrors the proven Detonation input
     	-- synthesis below: a real key press/hold always wins, otherwise one synthetic press
@@ -183,7 +191,7 @@ return function(shared)
             if mod._launch_heal then
                 if not mod._order_aim_is_current18('heal') then return true end
                 local ok_release, ready = pcall(mod._order_heal_release_ready)
-                if not ok_release or not ready then
+                if not ok_release or not ready or not mod._skull_cast_release("heal") then
                     mod._skill_trace_end("heal","CANCEL","release-target-no-longer-valid")
                     _heal_auto_cancel(CFG.HEAL_AUTO_RETRY)
                     return false -- wrapper replaces this with HOLD + native cancel, not release
@@ -204,9 +212,9 @@ return function(shared)
     			return false
     		end
     		if mod._skull_state ~= nil and mod._skull_state == STATES.inject_ally then
-    			mod._skill_trace_end("heal", "DONE", "skull-entered-inject_ally")
-    			_heal_auto_cancel(0.75, true)
-    			return false
+    			mod._skill_trace_end("heal", "CANCEL", "companion-busy-before-owned-release")
+    			_heal_auto_cancel(0.75)
+    			return true
     		end
     		if _main_now() < (mod._heal_auto_hold_until or 0) then
     			return true
@@ -295,7 +303,7 @@ return function(shared)
             end
     		if mod._launch_flame then
                 if not mod._order_aim_is_current18('flame') then return true end
-    			if not mod._flame_smart59_final_allowed() then
+    			if not mod._flame_smart59_final_allowed() or not mod._skull_cast_release("flame") then
     				_flame_fail_current(CFG.FLAME_AUTO_RETRY, CFG.FLAME_FAILED_TARGET_SKIP, "shared-reserve-final-check")
     				return true -- native RMB cancellation wrapper owns the hold, never release-to-cast
     			end
@@ -310,10 +318,10 @@ return function(shared)
     			return false
     		end
     		if mod._skull_state == STATES.flamethrower or mod._skull_state == STATES.flamethrower_shooting then
-    			mod._skill_trace_end("flame", "DONE", "skull-entered-flamethrower-state")
+    			mod._skill_trace_end("flame", "CANCEL", "companion-busy-before-owned-release")
     			mod._flame_clear_restore_context()
-    			_flame_auto_cancel(0.75, true)
-    			return false
+    			_flame_auto_cancel(0.75)
+    			return true
     		end
     		if _main_now() < (mod._flame_auto_hold_until or 0) then
     			return true
@@ -376,10 +384,32 @@ return function(shared)
             _dbg(t0, "pending order dropped (expired or target died before the input poll)")
     		return func(self, action_name)
     	end
-    	local sts = manager:system("smart_tag_system")
+        local compat = get_mod("DT13Compat")
+        local sts = compat and compat.smarttag_system5 and compat.smarttag_system5()
     	if not sts then
     		return func(self, action_name)
     	end
+        local automatic = pending.source == "auto"
+        if automatic then
+            local baseline=compat.smarttag_snapshot35 and compat.smarttag_snapshot35(pending.unit,sts)
+            if not baseline then return func(self,action_name) end
+            local target_ext=compat.smarttag_extension5(pending.unit)
+            local known,capacity=compat.smarttag_call5(target_ext,"can_add_tag")
+            local template_known,template=compat.smarttag_call5(target_ext,"contextual_tag_template",player_unit,true)
+            if not known or capacity~=true or not template_known
+                or not compat.smarttag_group_room35(player_unit,sts,template) then return func(self,action_name) end
+            for _,entry in pairs(baseline.by_id) do
+                if not entry.owner or entry.group=="double_tag" or entry.marker=="unit_threat_companion" then
+                    return func(self,action_name)
+                end
+            end
+        end
+        local skull_auto = automatic and mod._companion_kind == KIND_SKULL
+        local command = skull_auto and mod._pet_skull_tag_before(pending, player_unit, sts, generation)
+        if skull_auto and not mod._pet_skull_tag_revalidate5(command) then
+            mod._pet_skull_tag_after(command, false)
+            return func(self, action_name)
+        end
     	local td = targeting._targeting_data
     	local saved_aim = td and td.unit
     	if td then
@@ -390,23 +420,34 @@ return function(shared)
     	if pending.source == "auto" then
     		_autotag_note_automatic_order(pending.unit)
     	end
-    	local ok, err = pcall(sts.set_contextual_unit_tag, sts, player_unit, pending.unit, true)
+        local ok, err
+        if type(sts.set_contextual_unit_tag) == "function" then
+            if not automatic then
+                local autotag = get_mod("AutoTag_Survey")
+                if autotag and type(autotag.smarttag_manual_boundary5) == "function" then autotag.smarttag_manual_boundary5() end
+            end
+            ok, err = pcall(sts.set_contextual_unit_tag, sts, player_unit, pending.unit, true)
+        else
+            ok, err = false, "MISSING_NATIVE_DISPATCH"
+        end
         local t = _now()
         local live_player, _, live_targeting, live_manager, live_generation = _pet_targeting_context()
         if live_player ~= player or live_targeting ~= targeting or live_manager ~= manager then
+            mod._pet_skull_tag_after(command, false)
             return func(self, action_name)
         end
     	if td and live_targeting._targeting_data == td and td.unit == pending.unit then
     		td.unit = saved_aim
     	end
+        local order = mod._pet_skull_tag_after(command, ok and err ~= false)
         if not t or live_generation ~= generation then return func(self, action_name) end
-    	if not ok and pending.source == "auto" then
+    	if (not ok or err == false) and pending.source == "auto" then
     		_autotag_forget_automatic_order(pending.unit)
     	end
-    	if ok then
+    	if ok and err ~= false then
             if pending.source == 'auto' and mod._pet_native_order_sent then
                 local context = _ctx()
-                if context then mod._pet_native_order_sent(pending, context) end
+                if context then mod._pet_native_order_sent(pending, context, order) end
             end
             if pending.source == 'auto' then
                 local core = get_mod("SmartCombatCore")
@@ -427,10 +468,12 @@ return function(shared)
     			mod._last_order_t = t
     			_dbg(t, "order sent: %s (%.0fm, prio %d) - waiting for tag in _all_tags", tostring(pending.name), pending.dist or 0, pending.score or 0)
     		end
-    		if mod:get("debug_enabled") then
+    		if mod:get("debug_enabled") and (mod._companion_kind ~= KIND_SKULL or order) then
     			mod._await_confirm = {
     				unit = pending.unit,
     				name = pending.name,
+                    template = order and "servo_skull_enemy_companion_target" or nil,
+                    baseline = order and order.baseline35 and order.baseline35.by_id or nil,
     				deadline_t = _main_now() + 0.6,
     			}
     		end
@@ -460,9 +503,11 @@ return function(shared)
     			end
     			if mod._await_confirm then
     				local target = tag.target_unit and tag:target_unit()
-    				if target == mod._await_confirm.unit then
+    				if target == mod._await_confirm.unit and (not mod._await_confirm.template
+                        or template and template.name == mod._await_confirm.template
+                            and mod._await_confirm.baseline and mod._await_confirm.baseline[tag_id]==nil) then
     					if t then
-    						_dbg(t, "ORDER CONFIRMED: %s tag on %s is in _all_tags", tostring(marker), tostring(mod._await_confirm.name))
+    						_dbg(t, "ORDER TAG OBSERVED: %s tag on %s is in _all_tags", tostring(marker), tostring(mod._await_confirm.name))
     					end
     					mod._await_confirm = nil
     				end

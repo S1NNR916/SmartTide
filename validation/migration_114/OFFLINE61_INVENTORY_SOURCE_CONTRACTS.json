@@ -1,0 +1,27 @@
+{
+  "checkpoint": "OFFLINE-61",
+  "status": "PARTIAL_SOURCE",
+  "native_version": "1.14.1",
+  "source_sha256": "c74ff56ed869a3514fff07eb0199870279a2a78c07c548534860b66535269d15",
+  "executable_acceptance": "NOT_ATTEMPTED",
+  "release_approved": false,
+  "functional_files": 9,
+  "hunks": 46,
+  "added_lines": 645,
+  "removed_lines": 62,
+  "primary_contracts": {
+    "A": "TARGETED_SOURCE_PATH_WIRED_PARTIAL",
+    "B": "TARGETED_SOURCE_PATH_WIRED_PARTIAL",
+    "C": "PARTIAL_SOURCE"
+  },
+  "remaining": [
+    "A: scoped exact missing-Mk beneficial sub300 acquisition wired; generic beneficial existing-keeper and cross-Mk replacement admission, native lock/customization migration, complete owner-context coverage and runtime confirmation remain open.",
+    "B: native minimum-rarity preparation in existing migration owner, durable preparation and extraction recovery wired; inherited other surplus paths, full reward-state confirmation and runtime recovery unverified.",
+    "C: global selected tier callbacks and fresh scan gates wired, bounded owned route ranking; full per-owner net cost including foregone sale, mixed-currency comparison, all legacy lanes and exhaustive qualified catalogue remain incomplete.",
+    "H40 mark-ledger rebind, Curio rarity-only inherited recovery, unrelated migration and DEV27/HOTFIX14/Novitiate remain open."
+  ],
+  "global_scan_coverage": "CONDITIONAL_SOURCE_ONLY_NO_LIVE_EVIDENCE",
+  "acceptance_cases_inherited": 28,
+  "acceptance_cases_added": 5,
+  "native_delta_reconciliation": "PRESERVED"
+}

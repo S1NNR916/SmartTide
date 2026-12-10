@@ -157,9 +157,26 @@ return function(shared)
         local ui = Managers.ui
         local chat_opening = active and ui ~= nil and ui.input_service and ui:input_service():get("show_chat") == true
         local ui_using = ui ~= nil and ui.using_input and ui:using_input() == true or false
-        local alt_tabbed = IS_WINDOWS and Window and Window.has_focus and not Window.has_focus() or false
+        local focused65
+        if IS_WINDOWS and Window and type(Window.has_focus)=="function" then
+            local ok,value=pcall(Window.has_focus)
+            if ok and type(value)=="boolean" then focused65=value end
+        end
+        if focused65~=nil and focused65~=mod._smart_window_focus65 then
+            mod._smart_window_focus65=focused65
+            mod._smart_focus_generation65=(mod._smart_focus_generation65 or 0)+1
+            -- Invalidate only the previous physical sample. Do not retire a
+            -- native action, clock generation, receipt, or user's settings.
+            mod._physical_rmb_held=nil;mod._physical_rmb_t=-100
+            mod._physical_lmb_held=nil
+            if type(mod.info)=="function" then
+                mod:info("SMARTFOCUS65 focused=%s generation=%d native_updates=active policy=GAME_LOCAL_ONLY",tostring(focused65),mod._smart_focus_generation65)
+            end
+        end
         local steam_overlay = HAS_STEAM and Managers.steam and Managers.steam.is_overlay_active and Managers.steam:is_overlay_active() or false
-        mod._sg_ui_guard_blocked = chat_opening or ui_using or alt_tabbed or steam_overlay
+        local imgui=Managers.imgui
+        local imgui_using=imgui and imgui.using_input and imgui:using_input() or false
+        mod._sg_ui_guard_blocked = chat_opening or ui_using or imgui_using or steam_overlay
         mod._sg_ui_chat_opening = chat_opening
 
         local cinematic = Managers.state and Managers.state.cinematic
@@ -233,10 +250,13 @@ return function(shared)
         if mod._v44_input_get and (action_name == "sprint" or action_name == "sprinting"
             or action_name == "sprint_pressed" or action_name == "weapon_reload_pressed") then
             local raw = func(self, action_name)
+            if mod.smart_api and action_name=="weapon_reload_pressed" and type(raw)=="boolean" then
+                mod.smart_api:reload_protection19(nil,nil,nil,nil,raw)
+            end
             local ok_v, override = pcall(mod._v44_input_get, action_name, raw)
             if ok_v and override ~= nil then return override end
             if mod.smartmelee_sprint_input_next6 and
-                (action_name=='sprint' or action_name=='sprinting') then
+                (action_name=='sprint' or action_name=='sprinting') and mod.smart_api and not mod.smart_api:reload_protection19() then
                 local owned=mod.smartmelee_sprint_input_next6(action_name,raw,_now())
                 if owned~=nil then return owned end
             end
@@ -257,89 +277,92 @@ return function(shared)
         if mod.smartmelee_sprint_input_next6 and not mod._v44_input_get
             and (action_name=='sprint' or action_name=='sprinting') then
             local raw=func(self,action_name)
-            local owned=mod.smartmelee_sprint_input_next6(action_name,raw,_now())
-            if owned~=nil then return owned end
+            if mod.smart_api and not mod.smart_api:reload_protection19() then
+                local owned=mod.smartmelee_sprint_input_next6(action_name,raw,_now())
+                if owned~=nil then return owned end
+            end
             return raw
         end
 
-        if action_name == "move" then
-            local out = func(self, action_name)
-            local x, y
-            if out ~= nil then
-                local sx, sy = _move_xy(out)
-                if sx ~= nil then
-                    x, y = sx, sy
-                    mod._move_input = { x = sx, y = sy }
-                    mod._move_input_t = _now()
-                end
+        -- Native 1.14.1 HumanInputHandler builds move from four FLOAT
+        -- actions. When its fixed writer exists, never inject a second edge
+        -- in the raw getter or overwrite its physical-axes snapshot.
+        if action_name=='move' or action_name=='dodge' then
+            local raw=func(self,action_name)
+            if not mod._dodge_request and action_name=='dodge' then return raw end
+            local ctx=_local_player_ctx()
+            local handler=ctx and ctx.player and ctx.player.input_handler
+            local lookup=handler and handler._action_lookup
+            if type(lookup)~='table' then return raw end -- unknown is not a legacy route
+            local fixed=type(lookup.dodge)=='number' and type(lookup.move_forward)=='number'
+                and type(lookup.move_backward)=='number' and type(lookup.move_left)=='number'
+                and type(lookup.move_right)=='number'
+            if fixed then return raw end
+            -- Positively identified legacy aggregate schema only. A raw
+            -- getter cannot atomically pair two separate synthetic actions;
+            -- retain physical direction (or native stationary BACK) instead.
+            if type(lookup.move)~='number' or type(lookup.dodge)~='number' or type(self.has)~='function' then return raw end
+            local function get_known(name)
+                local ok,has=pcall(self.has,self,name)
+                if not ok or not has then return nil end
+                local got,v=pcall(func,self,name)
+                if got then return v end
             end
-            local now = _now()
-            if mod._dodge_request and _dodge_request_window14615(now)
-                and mod._dodge_move_override and now <= (mod._dodge_move_until or 0) then
-                -- HOTFIX138: never override physical movement even when
-                -- an urgent dodge request had set _dodge_force_move.
-                if x and y and math.abs(x) + math.abs(y) <= 0.08 then
-                    return _move_vector(mod._dodge_move_override) or out
-                end
-            elseif mod._dodge_move_override and now > (mod._dodge_move_until or 0) then
-                mod._dodge_move_override = nil
-                mod._dodge_force_move = false
+            local move_raw=action_name=='move' and raw or get_known('move')
+            local ok_move,x,y=pcall(function() return move_raw.x,move_raw.y end)
+            if not ok_move or type(x)~='number' or type(y)~='number'
+                or x~=x or y~=y or math.abs(x)>1 or math.abs(y)>1 then return raw end
+            local f,b,l,r=get_known('move_forward'),get_known('move_backward'),get_known('move_left'),get_known('move_right')
+            local function axis(v) return type(v)=='number' and v>=0 and v<=1 end
+            local now=_now()
+            if not axis(f) or not axis(b) or not axis(l) or not axis(r) or x==nil or y==nil
+                or math.abs(x-(r-l))>.025 or math.abs(y-(f-b))>.025 then
+                if action_name=='move' then mod._move_input,mod._move_input_t=nil,-100 end
+                return raw
             end
-            return out
-        end
-
-        -- Keep the fixed-frame cache as the primary path, but hold the normal dodge query true
-        -- through the short request window as a fallback. The movement_state confirmation still
-        -- ends the request, so this cannot become a permanent dodge key.
-        if action_name == "dodge" and mod._dodge_request then
-            local real = func(self, action_name)
-            local now = _now()
-            if real then
-                -- A real player dodge must stay distinguishable from our own fallback.
-                mod._dodge_get_injected_until = -100
-                return real
+            local physical={x=x,y=y,held14609=f+b+l+r>0,stationary135=get_known('stationary_dodge'),
+                diagonal135=get_known('diagonal_forward_dodge'),always135=get_known('always_dodge')}
+            mod._move_input,mod._move_input_t=physical,now
+            if action_name=='move' then return raw end
+            if raw~=false then
+                mod._dodge_get_ticket58=nil
+                mod._dodge_get_injected_until=-100
+                return raw
             end
-            -- Requests based on a physical strafe commit only where the
-            -- four current native axes are available for revalidation.
-            if not mod._dodge_manual_axes14615 and _dodge_request_window14615(now) then
-                local ctx=_local_player_ctx()
-                local ude=ctx and _unit_data(ctx.unit)
-                local sprint=ude and ude:read_component('sprint_character_state')
-                local movement=ude and ude:read_component('movement_state')
-                if not movement or movement.is_dodging or movement.method=='sliding'
-                    or sprint and (sprint.is_sprinting or sprint.is_sprint_jumping) then return real end
-                -- An emergency retry must include a genuine released-input
-                -- interval before its new edge; otherwise the engine may still
-                -- see a continuously held dodge rather than a new press.
-                if now < (mod._dodge_emergency_release_until96 or -100) then
-                    mod._dodge_get_injected_until=-100
-                    return false
-                end
-                -- _parse_input sees the cached result of this query. Older builds mistook this
-                -- synthetic TRUE for a physical player dodge and returned before the fixed-frame
-                -- injection path, producing the observed `pulses=0`.
-                mod._dodge_get_injected_until = now + math.max(0.050, _fixed_step() * 3.0)
-                if _dodge_edge_active(now) then
-                    mod._sd_note_dodge_input18(ctx)
-                    if not mod._sd_dodge_request_current18(ctx) then return real end
-                    mod._dodge_get_pulses_request = (mod._dodge_get_pulses_request or 0) + 1
-                    mod._sd_bump("dodge_get_pulses")
-                    if not mod._dodge_get_logged then
-                        mod._dodge_get_logged = true
-                        mod:info("dodge fallback pulse injected through InputService._get")
-                    end
-                    return true
-                end
-                return false
+            if not _dodge_edge_active(now) or now<(mod._dodge_emergency_release_until96 or -100) then return raw end
+            local ude=ctx and _unit_data(ctx.unit)
+            local sprint=ude and ude:read_component('sprint_character_state')
+            if not sprint or sprint.is_sprinting or sprint.is_sprint_jumping then return raw end
+            local planned=mod._dodge_move_override
+            if planned then
+                -- Native stationary Dodge.check supplies BACK with zero
+                -- axes; no synthetic movement can be written by this route.
+                if physical.held14609 or physical.stationary135~=true or planned.x~=0 or planned.y~=-1 then return raw end
+            elseif not mod._sd_dodge_axes138.same_manual_direction14615(mod._dodge_manual_axes14615,physical) then
+                return raw
             end
-            return real
+            local safe,why=mod._sd_dodge_commit_geometry57(ctx,physical,planned,'getter')
+            if not safe then mod._sd_dodge_terrain_veto57(now,why);return raw end
+            if not _dodge_edge_active(_now()) or not mod._sd_dodge_request_current18(ctx) then return raw end
+            mod._sd_note_dodge_input18(ctx)
+            local receipt=mod._sd_dodge_receipt18
+            local clock=mod.smart_time
+            mod._dodge_get_ticket58={service=self,sequence=receipt and receipt.sequence,
+                at=now,fixed=clock and clock:now('fixed'),epoch=mod._intent_epoch or 0}
+            mod._dodge_get_injected_until=now -- exact sample, not a multi-frame ownership lease
+            mod._dodge_get_pulses_request=(mod._dodge_get_pulses_request or 0)+1
+            mod._sd_bump('dodge_get_pulses')
+            mod._sd_bump('dodge58_getter_delivered')
+            return true
         end
 
         local raw=func(self,action_name)
         if mod.smartmelee_sprint_input_next6 and
             (action_name=='sprint' or action_name=='sprinting' or action_name=='hold_to_sprint') then
-            local owned=mod.smartmelee_sprint_input_next6(action_name,raw,_now())
-            if owned~=nil then return owned end
+            if mod.smart_api and not mod.smart_api:reload_protection19() then
+                local owned=mod.smartmelee_sprint_input_next6(action_name,raw,_now())
+                if owned~=nil then return owned end
+            end
         end
         return raw
     end)

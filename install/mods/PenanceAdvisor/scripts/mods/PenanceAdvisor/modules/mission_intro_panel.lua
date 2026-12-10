@@ -346,15 +346,17 @@ mod:hook_safe(CLASS.MissionIntroView, "update", function (self, dt, t, input_ser
 		grid:update(dt, t, input_service)
 	end
 
-if penance_advisor and penance_advisor.pending_mode and Managers.package:has_loaded(ACHIEVEMENT_ICON_PACKAGE) then
-		local mode = penance_advisor.pending_mode
-
-		penance_advisor.pending_mode = nil
-
-mod.player_context.resolve(self, penance_advisor)
-
-		populate(self, penance_advisor.runtime, mode)
-	end
+    if penance_advisor and penance_advisor.runtime then
+        local changed=mod.cache_builder.refresh_state66(self:_player(),penance_advisor)
+        if penance_advisor.pending_mode and Managers.package:has_loaded(ACHIEVEMENT_ICON_PACKAGE) then
+            penance_advisor.mode66=penance_advisor.pending_mode
+            penance_advisor.pending_mode=nil
+            mod.player_context.resolve(self,penance_advisor)
+            populate(self,penance_advisor.runtime,penance_advisor.mode66)
+        elseif changed and penance_advisor.mode66 then
+            populate(self,penance_advisor.runtime,penance_advisor.mode66)
+        end
+    end
 end)
 
 mod:hook_safe(CLASS.MissionIntroView, "draw", function (self, dt, t, input_service, layer)

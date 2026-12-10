@@ -36,9 +36,11 @@ mod.player_context.resolve_player = function (player, penance_advisor)
 	local build, profile
 	if api and api.forecast_player_build then
 		build = api:forecast_player_build(player, not penance_advisor.active_talents)
-	else
-		local ok, value = pcall(player.profile, player)
-		profile = ok and value or nil
+	end
+	local ok, value = pcall(player.profile, player)
+	profile = ok and value or nil
+	if not penance_advisor.archetype_name and profile and profile.archetype then
+		penance_advisor.archetype_name = profile.archetype.name
 	end
 
 	local loadout = profile and profile.loadout

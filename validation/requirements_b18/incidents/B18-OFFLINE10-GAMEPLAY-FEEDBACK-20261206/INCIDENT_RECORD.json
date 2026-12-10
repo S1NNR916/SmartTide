@@ -1,0 +1,805 @@
+{
+  "id": "B18-OFFLINE10-GAMEPLAY-FEEDBACK-20261206",
+  "checkpoint": "OFFLINE-12",
+  "mode": "DEVELOPMENT_OFFLINE",
+  "evidence": {
+    "file": "console-2026-12-06-06.35.00-7cd73ba1-34eb-4ece-a56e-5015d5cbab72.log",
+    "sha256": "94006ce83f130a0e4d241c92479531af551cceefc9cb97d9190c7c6d9792aecf",
+    "bytes": 1977162,
+    "lines": 13205,
+    "reported_source": "d88770b56aa6d69997b193475967ce6b830810d90571e2c00ee25fe461f70d91",
+    "source_checkpoint": "OFFLINE-07",
+    "marker_line": 1057,
+    "log_end": true,
+    "missions": [
+      "dm_stockpile",
+      "cm_archives"
+    ],
+    "utc_start": "06:35:00.260",
+    "utc_end": "07:10:00.402",
+    "classification": "Identity independently verified against supplied raw log. Extracted observations supplied by user and selected records corroborated; marker is not a full installed-byte proof. No OFFLINE-08 through OFFLINE-11 acceptance.",
+    "chem": {
+      "attempts": 41,
+      "completed": 0,
+      "terminal_reasons": {
+        "penance-view-preempted": 15,
+        "no-safe-native-throw-arc": 12,
+        "penance-target-not-visible": 7,
+        "penance-snap-veto": 4,
+        "preflight-veto": 1,
+        "manual-takeover": 1,
+        "equip-unconfirmed": 1
+      },
+      "native_action": 0,
+      "native_resource": 1,
+      "unknown": 40,
+      "lines": [
+        8743,
+        8744,
+        8911,
+        9207,
+        9550,
+        9833,
+        10569,
+        10803,
+        10804,
+        10805,
+        11029
+      ],
+      "boundary": "Legacy penance-prefixed diagnostic names do not prove active objective; no confirmed dispatch."
+    },
+    "syringe": {
+      "started": 9,
+      "native_auto_use": 6,
+      "manual_takeover": 3,
+      "successful_request_times": [
+        "06:47:00.824",
+        "06:51:34.319",
+        "06:53:54.315",
+        "06:57:16.294",
+        "07:00:14.135",
+        "07:06:03.150"
+      ],
+      "line": 11028,
+      "repeated_evaluations": {
+        "manual-block-held": 991,
+        "native-not-ready": 633,
+        "ability-weapon-action-incompatible144": 624
+      },
+      "boundary": "Intervals not measured native cooldown."
+    },
+    "focus": {
+      "ability": "broker_ability_focus_improved",
+      "started": 16,
+      "completed": 16,
+      "native_action": 16,
+      "native_resource": 16,
+      "unknown": 0,
+      "line": 11027,
+      "boundary": "New timing preference, not failed existing activation; ammo/reload phase not established."
+    },
+    "melee": {
+      "force_greatsword": {
+        "template": "forcesword_2h_p1_m2",
+        "lines": [
+          3813,
+          3815,
+          4278,
+          4281,
+          4284,
+          4287,
+          4313,
+          4402,
+          4595,
+          4603
+        ],
+        "starts": 28,
+        "auto_starts": 25,
+        "unmatched_local_damage": 65,
+        "plans": 293,
+        "cpu_mean_ms": 1.085,
+        "cpu_max_ms": 3.0,
+        "fallbacks": 24
+      },
+      "dual_shivs": {
+        "template": "dual_shivs_p1_m1",
+        "lines": [
+          9444,
+          9446,
+          9447,
+          9799,
+          10072,
+          10957,
+          10958,
+          10966
+        ],
+        "nodes": 24,
+        "damage_actions": 9,
+        "starts": 26,
+        "auto_starts": 13,
+        "complete_contacts": 3,
+        "unmatched_local_damage": 19,
+        "plans": 128,
+        "cpu_mean_ms": 2.281,
+        "cpu_max_ms": 3.0,
+        "fallbacks": 6,
+        "real_auto_melee_samples": 0
+      },
+      "boundary": "Distinct sessions and event scopes; no fabricated auto learning or native wave result."
+    },
+    "psyker": {
+      "selected": [
+        "psyker_smite",
+        "psyker_discharge_shout_improved"
+      ],
+      "native_identity_note": "psyker_smite is Brain Burst; psyker_chain_lightning is Smite.",
+      "brain_burst_automatic_requests": 0,
+      "brain_burst_no_useful_opportunity_evaluations": 522,
+      "discharge_requests": 8,
+      "discharge_completed": 7,
+      "manual_takeover": 1,
+      "staff": {
+        "variant": "Electrokinetic",
+        "LMB_input": 38,
+        "LMB_ack": 37,
+        "RMB_starts": 23,
+        "RMB_input": 18,
+        "RMB_ack": 18,
+        "RMB_native_veto": 21,
+        "interrupts": 6,
+        "releases": 17,
+        "quell_requests": 2,
+        "quell_done": 2,
+        "lost_charge_cancels": 1
+      },
+      "lines": [
+        3707,
+        3708,
+        4471,
+        4637,
+        4675
+      ],
+      "boundary": "Cumulative Staff summary not summed; no selected Smite behavior proof."
+    },
+    "ranged": {
+      "psyker": {
+        "line": 4689,
+        "trigger_starts": 39,
+        "trigger_observed": 0,
+        "owner_preflight": 95,
+        "acknowledged": 56,
+        "terminal": 52,
+        "registration": 262,
+        "observer_frames": 0,
+        "emissions": 0,
+        "duplicate_frames": 0
+      },
+      "broker": {
+        "line": 11088,
+        "trigger_starts": 648,
+        "trigger_observed": 648,
+        "owner_preflight": 648,
+        "acknowledged": 651,
+        "terminal": 0,
+        "registration": 7,
+        "observer_frames": 651,
+        "emissions": 651,
+        "duplicate_frames": 0,
+        "legacy_requested": 7,
+        "legacy_injected": 7,
+        "legacy_observed": 3,
+        "legacy_objective": 3
+      },
+      "boundary": "Separate ownership and session counters; no 648+3 causal equivalence, no registration-as-lost-shots. Ordinary observer works in one route, terminal discrepancy open."
+    },
+    "memory": {
+      "samples": [
+        {
+          "line": 1772,
+          "mib": 169.6,
+          "admission": "OPEN"
+        },
+        {
+          "line": 3027,
+          "mib": 250.7,
+          "admission": "OPEN"
+        },
+        {
+          "line": 5104,
+          "mib": 250.8,
+          "admission": "OPEN"
+        },
+        {
+          "line": 6339,
+          "mib": 281.5,
+          "admission": "OPEN"
+        },
+        {
+          "line": 7312,
+          "mib": 481.0,
+          "admission": "OPEN"
+        },
+        {
+          "line": 7674,
+          "mib": 535.9,
+          "admission": "OPEN"
+        },
+        {
+          "line": 11546,
+          "mib": 325.4,
+          "admission": "OPEN"
+        },
+        {
+          "line": 12492,
+          "mib": 713.2,
+          "admission": "PAUSED"
+        },
+        {
+          "line": 12757,
+          "mib": 590.8,
+          "admission": "PAUSED"
+        }
+      ],
+      "soft_limit": 704,
+      "resume": 640,
+      "full_gc_records": 76,
+      "full_gc_sum_ms": 26332,
+      "full_gc_max_ms": 550,
+      "previous_sampled_max": 737.9,
+      "previous_gc_max_ms": 618,
+      "boundary": "Global sampled Lua GC_COUNT, not exclusive allocation. Check publication and admission transition for 590.8 PAUSED; not proven hysteresis defect. No heap/threshold/forced-GC change. Historical exhaustion remains."
+    },
+    "obstacle": {
+      "user_report": true,
+      "independent_reproduction": false,
+      "lines": [
+        4686,
+        11085
+      ],
+      "boundary": "No generic LOS bypass."
+    }
+  },
+  "requirements": {
+    "A": {
+      "name": "Hive Scum chemical grenade",
+      "units": [
+        "F03-SETTLE",
+        "F01-ECONOMY",
+        "N01-PENANCE"
+      ],
+      "disposition": "PARTIAL_SOURCE",
+      "authorized_contract": "Ordinary broker_tox_grenade/tox_grenade (not Needle Pistol R01-CHEM) must work independently of active Penances. Reconcile exact native equip, selected throw action, camera lease/retirement, physical mouse ownership, current anchor, bounded reacquisition, real collision/trajectory and commit. Use current native charges, actual selected liquid coverage, remaining effect and useful incremental targets; do not infer timed recovery for only_uses_charges. Do not indefinitely reserve last charge, but preserve finite cost and native legality. Keep admission/input/equip/actual dispatch/payment/child effect/terminal separate and exact authorized broker_enemies_affected_by_chem_bomb_1/_2 readback.",
+      "implemented_offline11": "Separated legal throw envelope from tight final yaw/pitch alignment, reused existing camera owner, bounded alternate mode/anchor/view/commit retry for tox, retained physical takeover and native collision. Same fresh native liquid-coverage predicate at planner and impact, including last-charge exception; actual host projectile child identity captured from scoped native spawn.",
+      "remaining_source": "Confirm successful chemical throw in live externally; remaining source: native non-liquid deployable children, split/alternate effect and terminal coverage, per-mark economics and actual configured recovery; reconcile exact current native callbacks for any demonstrated remaining equipment/release failure. No inferred terminal or effect for missing witness.",
+      "acceptance": "NOT_ATTEMPTED",
+      "implemented_offline12": "Host-side exact projectile spawn -> registered fuse/impact scope -> matching native LiquidArea child, game-object identity and native destroy observer. Bounded weak per-child ownership; original admitted serial and objective baseline retained through exact projectile/descendant effect lifetime. Exact synchronous authorized chem-entry stat event requires selected owner, actual parent dispatch/payment, selected native area/buff and same-component +1 readback. No stat mutation or host inference on client."
+    },
+    "B": {
+      "name": "Proactive personal Stimm",
+      "units": [
+        "F03-SETTLE",
+        "F01-ECONOMY"
+      ],
+      "disposition": "PARTIAL_SOURCE",
+      "authorized_contract": "Use broker_ability_syringe promptly on actual native readiness during meaningful current/imminent combat, with selected effects, actual cooldown, current charge, active effect, native refresh and recovery. No universal cooldown, no duplicate effect, no finite-as-renewable or native-action/manual/defense bypass. broker_ability_stimm_field is distinct: current native field owner, duration, placement and useful self/team benefit; no arbitrary ally count or redundant equivalent field. Preserve native Stimm placement and automatic Syringe settlement. J restriction: no automatic injection, preparation, deployed-field start or incompatible action during protected reload; freshly reevaluate after genuine native retirement. No emergency injection bypass.",
+      "implemented_offline11": "Known native renewable personal syringe with selected positive offensive effect is allowed at ordinary meaningful combat opportunities without requiring capped-resource fallback or an emergency; native readiness, active-effect veto and real payment still required.",
+      "remaining_source": "Field position/lifetime/self-benefit economics and full selected effect refresh/cooldown arbitration; actual activation cadence needs live evidence.",
+      "acceptance": "NOT_ATTEMPTED",
+      "historical_authorized_contract_before_J": "Use broker_ability_syringe promptly on actual native readiness during meaningful current/imminent combat, with selected effects, actual cooldown, current charge, active effect, native refresh and recovery. No universal cooldown, no duplicate effect, no finite-as-renewable or native-action/manual/defense bypass. broker_ability_stimm_field is distinct: current native field owner, duration, placement and useful self/team benefit; no arbitrary ally count or redundant equivalent field. Preserve native Stimm placement and automatic Syringe settlement.",
+      "superseded_by_J": "validation/requirements_b18/incidents/B18-OFFLINE19-RELOAD-PROTECTION-20261207/INCIDENT_RECORD.json"
+    },
+    "C": {
+      "name": "More frequent useful renewable melee specials",
+      "units": [
+        "M01-POWER",
+        "M01-SHIELD",
+        "M01-HEAT",
+        "M01-COOLDOWN",
+        "M01-WAVE",
+        "M01-HAMMER",
+        "MELEE01-CONTACT-FORECAST",
+        "MELEE01-SNAPSHOT",
+        "MELEE01-ORDERED-BRANCH",
+        "MELEE02-DIRECT-COMPARISON",
+        "MELEE02-CROWBAR-MODE",
+        "MELEE02-HIT-MASS",
+        "MELEE03-FORCE-PUSH",
+        "MELEE03-IMPACT-EFFECT",
+        "MELEE03-UNMETERED-LANE",
+        "MELEE04-SHOUT-PROJECTION"
+      ],
+      "disposition": "PARTIAL_SOURCE",
+      "authorized_contract": "Compare complete useful native legal special versus ordinary action including preparation, resource and timing cost. Modest repeatable gain can justify unmetered, cooldown-only or quickly recovered special. Distinguish persistent mode, hit/kill-earned, slowly recovering finite, passive-benefit, Peril and timed primer/conditional contact families. Never spend unknown or missing resource. Preserve Arc persistent mode, no unnecessary toggles; exact activation and commit balance. Preserve both Force Greatsword marks known-zero native low tier, evaluate single/multi-target value without highest-tier requirement. Preserve manual/defense and exact powered action/contact/settlement.",
+      "implemented_offline11": "Arc Maul exact hit-and-passive renewable native resource: positive finite useful marginal gain can use one activation unit rather than artificial two/three-unit reserve. Removed invented fallback required count; live native minimum revalidated at toggle commit. Preserved persistent mode and Force Greatsword correction.",
+      "remaining_source": "All other native resource families, Force Greatsword single-target and multi-target value/contact, and useful ordered continuation through existing scheduled units.",
+      "acceptance": "NOT_ATTEMPTED"
+    },
+    "D": {
+      "name": "Dual Shivs combination intelligence",
+      "units": [
+        "M02-SHIVS",
+        "MELEE01-CONTACT-FORECAST",
+        "MELEE01-SNAPSHOT",
+        "MELEE01-ORDERED-BRANCH",
+        "MELEE02-DIRECT-COMPARISON",
+        "MELEE02-HIT-MASS",
+        "MELEE03-IMPACT-EFFECT"
+      ],
+      "disposition": "PENDING_SOURCE",
+      "authorized_contract": "Both dual_shivs_p1_m1/m2 actual native ordered action graphs, first legal conditional branch, left/right and offhand sweep, native timing, multi-contact, armor/hit-zone, current resource, legal throw/special/push continuation and interruption. Compare complete useful bounded sequences, preserve useful existing legal chain, no fixed universal combo or unbounded search. Preserve DEV_13 throw-versus-melee. Exact native action/generation/contact learning attribution only; unmatched client reports remain unmatched. Shared 3 ms.",
+      "implemented_offline11": "Persisted scope and observed source/report boundary; no Dual Shivs planner production change in this increment.",
+      "remaining_source": "Native graph/contact/snapshot/ordered-branch and complete sequence comparison plus exact learning attribution; do not treat low utility or aborted/censored scope as proof of failure.",
+      "acceptance": "NOT_ATTEMPTED"
+    },
+    "E": {
+      "name": "Attack-specific fictional game obstacle eligibility",
+      "units": [
+        "C02-CONTEXT",
+        "R01-HITSCAN-GEOMETRY",
+        "R01-CONTACT",
+        "MELEE01-CONTACT-FORECAST",
+        "R02-STAFF"
+      ],
+      "disposition": "PARTIAL_SOURCE",
+      "authorized_contract": "Use actual selected native game attack eligibility and collision configuration for acquisition, planning and commit. Separate visual LOS, generic LOS, native contact, destructible/nonblocking geometry, blocking geometry, stale/unknown. Unknown and blocking remain veto; preserve range, shields, native ownership, world state. No generic through-wall override, collision mutation, door mutation or fabricated hit/damage. No confirmed reproducible door case in log.",
+      "implemented_offline11": "Persisted requirement; no generic LOS or geometry change.",
+      "remaining_source": "Current original DEV25 geometry source closed. Preserve all later actual native contact/eligibility and effect obligations in their assigned units (DEV27, DEV37, DEV38 and other existing assigned owners) and reproducible independent live scenario acceptance. Actual 1.14 collision/conditional outcome unverified.",
+      "acceptance": "NOT_ATTEMPTED",
+      "remaining_offline26_historical": "Native attack-specific collision/contact contracts in existing targeting and geometry units; reproducible live scenario required for acceptance.",
+      "implemented_offline27": [
+        "_selected_collision28/collision_hits28/_shot_first_hit: exact current profile, selected native config, range clamp, default ray, configured static-ray/dynamic-sphere tuple merge. Native query failure/missing result UNKNOWN; no native attack or process_hits.",
+        "_shot_first_hit preserves actor/health/hostility/shield classification and conservative first-surface tie/unknown blocker; current world checked, no native hit retention.",
+        "_direct_enemy19, _fire_alignment, ranged candidate/ray/LOS, spread adapter and center paths transport current profile. Generic mission-object/melee/manual geometry remains separate.",
+        "TargetEvaluation._evaluate_enemy/_evaluate_forced_head, DamageAndWeakspots._v45_pellet_damage, SpreadAdapter, TargetSelection and native telemetry share selected config; no wrong positional config index.",
+        "_weapon_aim_profile obtains selected native action and actual base/special/indexed configuration from registered owner. Selected config table supplies radius and range, not mark name. Recheck template/action/current index/special and context at query.",
+        "Native static vs dynamic query and actual validated current zone distinct from forecast scalar. Actor-specific fallback uses live native actor-to-zone mapping, not reference shape data.",
+        "Existing mode-specific damage, armor and spread remain in the common selected profile. Non-hitscan geometry owners retain generic or original specialized paths.",
+        "Current target/refresh/trigger/spread/center readers use same resolver; explicit unknown selected geometry does not authorize a new automatic action.",
+        "P2 default hip ray and actual ADS config handled by selected configuration contract, no mark-name radius or penetration admission.",
+        "Existing shared geometry owner available for later R03-PLASMA-PLAN and R03-PHOSPHOR-VALUE; their complete value planning remains later existing units, not new dependencies.",
+        "Explicit live config static ray/dynamic sphere uses actual native radius/filter; same selected base/special/index authority rechecked. Native hits local only.",
+        "_final_damage_candidates and _select_live_damage_destination consume first-contact validated current unit/zone/armor. Additional actor centers bounded under existing optional deadline; missing actor identity retires lock rather than asserting weakspot.",
+        "Existing _shot_first_hit and _ray_first_hit are the sole corrected ray owner; no duplicate scanner, geometry cache or independent input owner."
+      ],
+      "remaining_offline27_historical": "Ordinal 10 - SmartAoEValue.native_profile and choose still lack P2M2/M3 conditional downstream native penetration value from same-ray aligned ordered surfaces, selected hitmass/armor stop and actual ObjectPenetration exit. Actual selected collision/first-contact transport is implemented. No unverified second contact credited by this new source. Required next change: extend the existing optional group evaluation with per-anchor decision-local current selected-ray contact evidence and native armor/hitmass/exit checks; keep first contact only when evidence unavailable. Ordinal 11 - Plasma existing selected light/charged profile and armor-conditional scoring preserved; corrected native first-contact geometry applies when exact current config exists. Existing SmartAoEValue plasma line forecast still uses geometric candidate alignment rather than exact same-ray ordered surface witnesses for downstream arming/exit; reconcile in same optional group owner. Full plasma and phosphor value belong to DEV38/37; do not claim a static exit. Ordinal 12 - SmartFireCycle.live_description and _weapon_aim_profile provide exact selected config. Direct/current zone/center/spread paths transport it. Optional AoE group still requires exact per-anchor current-generation downstream contact evidence (ordinal 10/11), no persistent native hit cache. Preserve all later actual native contact/eligibility obligations and reproducible independent live scenario acceptance.",
+      "implemented_offline28": [
+        "SmartAimingWeaponAndVisibility._native_contact_forecast29: decision-local exact selected collision query; ordered current actor contacts, native armor and hitmass, noncritical target-index progression, same-unit ObjectPenetration exit/thickness bound .75; SmartAoEValue.native_profile and choose_contacts29 compare actual ordinary winner on its own same query; no estimated aligned sphere or invented downstream hit.",
+        "Same selected Plasma light/charged configuration and actual current zone/arming/armor/exit now flow through ordered contacts. Armor-conditioned estimated exit is separately identified using pinned native extent formula; actual static exit requires native same-unit witness. Conditional impact/exit geometry is kept separately from confirmed server effects; only qualified direct contacts enter optional comparison. Full splash/crit/kill-effect valuation remains in original DEV38; Phosphor geometry retained for DEV37.",
+        "SmartAimingTargetEvaluation._evaluate_enemy transports the actual candidate and current ordinary winner into the existing shared optional deadline, then calls the existing geometry owner with per-anchor point and zone. SmartAoEValue.choose consumes only same-query selected configuration and valid native ordered contacts, stops on uncertainty, no cross-frame hit cache."
+      ]
+    },
+    "F": {
+      "name": "Integrated selected-build Psyker intelligence",
+      "units": [
+        "F02-ASSAIL",
+        "F03-SETTLE",
+        "R02-STAFF",
+        "F01-ECONOMY",
+        "MELEE01-CONTACT-FORECAST"
+      ],
+      "disposition": "PARTIAL_SOURCE",
+      "authorized_contract": "Compare selected native melee, Staff primary/secondary, Blitz (Assail, Brain Burst, Smite), legal combat ability/Shield, current effects, Peril, time-to-useful-effect, native continuation, recovery and mandatory defense. Do not assume one build. Preserve DEV_18 and HOTFIX3 all Staff and movement-compatible Voidblast, useful adaptive partial charge. Avoid redundant control, wasted capped resource and unnecessary interruption of useful near-complete charge, safe quelling windows without universal Peril threshold or overload. Preserve manual input. Native identities: psyker_smite is Brain Burst; psyker_chain_lightning is Smite, so historical no-request for psyker_smite is not evidence that native Smite was selected.",
+      "implemented_offline11": "Exact scoped native WarpChargeActionModule over-time payment for channel, including selected zero-cost qualification, instead of unrelated whole-action resource delta. Corrected runtime route classification. Preserved Staff and Assail production bytes.",
+      "remaining_source": "Actual shared selected-build opportunity comparison, control overlap, adaptive Staff/quell/charge protection and economy; alternate native Peril branches and effects/terminals as applicable.",
+      "acceptance": "NOT_ATTEMPTED"
+    },
+    "G": {
+      "name": "Desperado reload-aware preference",
+      "units": [
+        "F01-ECONOMY",
+        "F03-SETTLE",
+        "R01-NATIVE-RECEIPT"
+      ],
+      "disposition": "PARTIAL_SOURCE",
+      "authorized_contract": "Both broker_ability_focus and broker_ability_focus_improved only. Existing usefulness and exact selected native slot/admission remain necessary. Prefer one configured native emission remaining before reload only when already useful and non-delaying; never postpone an actual requested or admitted reload. During protected reload or its qualified start intent, defer automatic Focus even if refill/native legality would allow it. After actual native reload completion or retirement freshly reevaluate normal usefulness and legality. Urgent/short-lived/unknown forecast may preserve immediate ordinary behavior only outside protection. Keep actual ammo cost/cadence, bounded one-owner opportunity and retirement on context/equipment/effect loss. No forced reload, shot, native refill, mutation, fire suppression, independent owner or automatic interruption. Physical F/reload and necessary defense retain priority; exact native payment, buff/refill/terminal readbacks and both authorized Focus Penance readbacks preserved. J narrowly supersedes all historical automatic earliest-legal-reload activation expectations.",
+      "implemented_offline11": "Exact Broker-specific refill configuration, verified current secondary ammo, native reload gate; allows known empty and native legal reload only. One weak-ref bounded advisory deferral after useful candidate and legality; exact fresh existing aiming hint cost/cadence when qualified. Immediate urgency/unknown/not-imminent/one-emission/reload/expired exceptions. No new input writer or ammo mutation.",
+      "remaining_source": "Exact native selected shot/burst/multi-mode consumption and reload transfer phase coverage where supported, selected benefit lifetime and effect-specific magazine refill witness; all 20 future acceptance cases unexecuted. Requirement J exact terminal/continuation, same-frame ownership and all writer reconciliation remain partial; no automatic during-reload activation.",
+      "acceptance": "NOT_ATTEMPTED",
+      "future_acceptance": [
+        {
+          "id": "G-FOCUS11-01",
+          "scenario": "Useful ordinary immediate activation",
+          "variants": [
+            "broker_ability_focus",
+            "broker_ability_focus_improved"
+          ],
+          "state": "NOT_ATTEMPTED"
+        },
+        {
+          "id": "G-FOCUS11-02",
+          "scenario": "Nearly full magazine with justified brief deferral",
+          "variants": [
+            "broker_ability_focus",
+            "broker_ability_focus_improved"
+          ],
+          "state": "NOT_ATTEMPTED"
+        },
+        {
+          "id": "G-FOCUS11-03",
+          "scenario": "One native ordinary emission remaining",
+          "variants": [
+            "broker_ability_focus",
+            "broker_ability_focus_improved"
+          ],
+          "state": "NOT_ATTEMPTED",
+          "current_expectation": "Existing scenario applies only outside protected reload; actual requested/admitted reload wins. Preserve manual native actions."
+        },
+        {
+          "id": "G-FOCUS11-04",
+          "scenario": "Empty magazine with native legal admission",
+          "variants": [
+            "broker_ability_focus",
+            "broker_ability_focus_improved"
+          ],
+          "state": "NOT_ATTEMPTED",
+          "current_expectation": "Existing scenario applies only outside protected reload; actual requested/admitted reload wins. Preserve manual native actions."
+        },
+        {
+          "id": "G-FOCUS11-05",
+          "scenario": "Earliest native legal reload phase must defer automatic Desperado",
+          "variants": [
+            "broker_ability_focus",
+            "broker_ability_focus_improved"
+          ],
+          "state": "NOT_ATTEMPTED",
+          "historical_scenario_before_J": "Earliest native legal reload activation",
+          "current_expectation": "SUPERSEDED_BY_REQUIREMENT_J: automatic activation forbidden while protected; freshly reevaluate after terminal",
+          "superseded_by": "validation/requirements_b18/incidents/B18-OFFLINE19-RELOAD-PROTECTION-20261207/INCIDENT_RECORD.json"
+        },
+        {
+          "id": "G-FOCUS11-06",
+          "scenario": "Native-prohibited reload phase",
+          "variants": [
+            "broker_ability_focus",
+            "broker_ability_focus_improved"
+          ],
+          "state": "NOT_ATTEMPTED"
+        },
+        {
+          "id": "G-FOCUS11-07",
+          "scenario": "Urgent useful activation with full magazine",
+          "variants": [
+            "broker_ability_focus",
+            "broker_ability_focus_improved"
+          ],
+          "state": "NOT_ATTEMPTED",
+          "current_expectation": "Existing scenario applies only outside protected reload; actual requested/admitted reload wins. Preserve manual native actions."
+        },
+        {
+          "id": "G-FOCUS11-08",
+          "scenario": "Low ammunition but no useful opportunity",
+          "variants": [
+            "broker_ability_focus",
+            "broker_ability_focus_improved"
+          ],
+          "state": "NOT_ATTEMPTED"
+        },
+        {
+          "id": "G-FOCUS11-09",
+          "scenario": "Bounded deferral expiration",
+          "variants": [
+            "broker_ability_focus",
+            "broker_ability_focus_improved"
+          ],
+          "state": "NOT_ATTEMPTED",
+          "current_expectation": "Existing scenario applies only outside protected reload; actual requested/admitted reload wins. Preserve manual native actions."
+        },
+        {
+          "id": "G-FOCUS11-10",
+          "scenario": "Physical manual F during deferral",
+          "variants": [
+            "broker_ability_focus",
+            "broker_ability_focus_improved"
+          ],
+          "state": "NOT_ATTEMPTED"
+        },
+        {
+          "id": "G-FOCUS11-11",
+          "scenario": "Physical manual reload",
+          "variants": [
+            "broker_ability_focus",
+            "broker_ability_focus_improved"
+          ],
+          "state": "NOT_ATTEMPTED",
+          "current_expectation": "Existing scenario applies only outside protected reload; actual requested/admitted reload wins. Preserve manual native actions."
+        },
+        {
+          "id": "G-FOCUS11-12",
+          "scenario": "Weapon change during deferral",
+          "variants": [
+            "broker_ability_focus",
+            "broker_ability_focus_improved"
+          ],
+          "state": "NOT_ATTEMPTED"
+        },
+        {
+          "id": "G-FOCUS11-13",
+          "scenario": "Context retirement during deferral",
+          "variants": [
+            "broker_ability_focus",
+            "broker_ability_focus_improved"
+          ],
+          "state": "NOT_ATTEMPTED"
+        },
+        {
+          "id": "G-FOCUS11-14",
+          "scenario": "Mandatory defense interruption",
+          "variants": [
+            "broker_ability_focus",
+            "broker_ability_focus_improved"
+          ],
+          "state": "NOT_ATTEMPTED"
+        },
+        {
+          "id": "G-FOCUS11-15",
+          "scenario": "Native non-single-shot ammo consumption",
+          "variants": [
+            "broker_ability_focus",
+            "broker_ability_focus_improved"
+          ],
+          "state": "NOT_ATTEMPTED"
+        },
+        {
+          "id": "G-FOCUS11-16",
+          "scenario": "Actual native Focus buff and payment",
+          "variants": [
+            "broker_ability_focus",
+            "broker_ability_focus_improved"
+          ],
+          "state": "NOT_ATTEMPTED"
+        },
+        {
+          "id": "G-FOCUS11-17",
+          "scenario": "No duplicate activation while effect active",
+          "variants": [
+            "broker_ability_focus",
+            "broker_ability_focus_improved"
+          ],
+          "state": "NOT_ATTEMPTED"
+        },
+        {
+          "id": "G-FOCUS11-18",
+          "scenario": "Unchanged unrelated Veteran/Ogryn stance",
+          "variants": [
+            "broker_ability_focus",
+            "broker_ability_focus_improved"
+          ],
+          "state": "NOT_ATTEMPTED"
+        },
+        {
+          "id": "G-FOCUS11-19",
+          "scenario": "Ordinary firing continuity",
+          "variants": [
+            "broker_ability_focus",
+            "broker_ability_focus_improved"
+          ],
+          "state": "NOT_ATTEMPTED",
+          "current_expectation": "Existing scenario applies only outside protected reload; actual requested/admitted reload wins. Preserve manual native actions."
+        },
+        {
+          "id": "G-FOCUS11-20",
+          "scenario": "No independent ammunition mutation",
+          "variants": [
+            "broker_ability_focus",
+            "broker_ability_focus_improved"
+          ],
+          "state": "NOT_ATTEMPTED"
+        }
+      ],
+      "historical_authorized_contract_before_J": "Both broker_ability_focus and broker_ability_focus_improved only. Existing usefulness remains necessary; no reload-only or clip-empty prerequisite. Prefer one configured native emission remaining, imminent necessary reload or earliest native legal reload boundary when better than immediate. Use actual current ammo, selected shot/burst cost, cadence, native admission and reload phase. Bounded intentional deferral tied to one owner, original useful opportunity, weapon/equipment, ability, context, generation, deadline; no per-frame reset. Urgent/short-lived opportunity or unknown forecast preserves ordinary immediate behavior. No forced reload, ammo spending/refill/mutation, fire suppression, independent camera/input/transaction owner. Physical F/reload and defense retain priority. Retire on changed weapon, context, active effect, lost opportunity; exact actual ability payment/buff/refill/terminal, not inferred refill. Preserve both authorized Focus Penance readbacks and unrelated Veteran/Ogryn behavior.",
+      "superseded_by_J": "validation/requirements_b18/incidents/B18-OFFLINE19-RELOAD-PROTECTION-20261207/INCIDENT_RECORD.json",
+      "implemented_offline19": "Removed automatic during-reload/refill policy exception and integrated shared native protection at candidate and actual writer boundaries; pre-reload and fresh outside-protection behavior retained. Exact full economy and reload continuation remain."
+    },
+    "H": {
+      "name": "Native ordinary weapon-slot affinity",
+      "units": [
+        "C01-HOLD",
+        "C02-CONTEXT",
+        "F03-SETTLE",
+        "F01-ECONOMY",
+        "F04-DOCTRINE",
+        "F02-ASSAIL",
+        "N01-PENANCE",
+        "A03-FG",
+        "S03-BUDGET"
+      ],
+      "disposition": "PARTIAL_SOURCE",
+      "authorized_contract": "Automation-only native selected ordinary weapon-slot affinity: require the currently registered matching slot for native ordinary auto-wield; use selected tweak override and concrete action behavior, not ability name. No ordinary switch plan. Preserve native dedicated item transitions, no-switch actions, qualified temporary lunge return, and exact active Precision Stance stop. Unknown classifications do not authorize automatic initiation. Apply to default, capped/proactive, survival and Penance candidates, delegated starts, pending timing and exact fresh pre-input commit. Retire on changed registered owner/equipment/context; never constrain physical F/G or retroactively cancel valid admitted successors. Use bounded selected configuration cache and current native legality, no extra scanner/writer.",
+      "implemented_offline12": "Shared SmartCombatAbilityCompatibility metadata and automation_slot12 policy; exact selected native configuration, template and registered read/write owner, current wielded weapon, context/start stamp. Candidate and merged-begin gate; fresh initial commit gate before Penance baseline. Desperado deferral requires compatible current ranged slot. Delegated Precision Stance start uses shared gate; active stop branch is separate. Dedicated grenade, pocketable syringe, Blitz, Relic, shield item, Drone and Claw equipment paths remain distinct; no-switch actions and native temporary unarmed lunge return preserved. Unknown unqualified transition fails closed. Native can_start and physical inputs unchanged.",
+      "remaining_source": "Reconcile any remaining unclassified supported concrete action variants against selected native source rather than assume exemption; A03-FG must extend existing fixture inputs and run 30 additive cases externally when authorized. Runtime/manual/return coverage and stale candidate timing remain unmeasured.",
+      "acceptance": "NOT_ATTEMPTED",
+      "native_classifications": {
+        "slot_primary": [
+          "broker_ability_punk_rage - selected ActionStanceChange auto_wield_slot",
+          "Adamant charge - selected native lunge slot_to_wield and keep_slot_wielded_on_lunge_end"
+        ],
+        "slot_secondary": [
+          "broker_ability_focus",
+          "broker_ability_focus_improved",
+          "ogryn_ranged_stance",
+          "Veteran Volley Fire variants when selected wield_secondary_slot is true",
+          "cryptic_precision_stance inactive start"
+        ],
+        "no_ordinary_switch": [
+          "Source-classified shouts/instant actions without effective ordinary auto-wield",
+          "Quick Flash and throwing knives with exact current-weapon native reference",
+          "Active cryptic_precision_stance stop - native deactivation branch"
+        ],
+        "dedicated_item": [
+          "Native selected inventory_item_name with registered dedicated combat/grenade/pocketable slot; grenade, syringe, Psyker Blitz, Relic, shield item, Drone and Chordclaw, subject to existing native admission"
+        ],
+        "exception": [
+          "Ogryn selected slot_unarmed lunge with native previous-slot restoration, not an ordinary melee/ranged switch"
+        ],
+        "unknown": "Unverified/conflicting selected native transition is not automatic initiation authorization; no exhaustive classification claimed."
+      },
+      "future_acceptance": [
+        {
+          "case": "H01",
+          "description": "Punk Rage auto with melee",
+          "acceptance": "NOT_ATTEMPTED"
+        },
+        {
+          "case": "H02",
+          "description": "Punk Rage auto rejected with ranged",
+          "acceptance": "NOT_ATTEMPTED"
+        },
+        {
+          "case": "H03",
+          "description": "Punk Rage physical F with ranged",
+          "acceptance": "NOT_ATTEMPTED"
+        },
+        {
+          "case": "H04",
+          "description": "Punk Rage selected in melee then ranged before commit",
+          "acceptance": "NOT_ATTEMPTED"
+        },
+        {
+          "case": "H05",
+          "description": "Base Desperado auto with ranged",
+          "acceptance": "NOT_ATTEMPTED"
+        },
+        {
+          "case": "H06",
+          "description": "Improved Desperado auto with ranged",
+          "acceptance": "NOT_ATTEMPTED"
+        },
+        {
+          "case": "H07",
+          "description": "Desperado auto rejected with melee",
+          "acceptance": "NOT_ATTEMPTED"
+        },
+        {
+          "case": "H08",
+          "description": "Desperado physical F from melee",
+          "acceptance": "NOT_ATTEMPTED"
+        },
+        {
+          "case": "H09",
+          "description": "Desperado reload deferral retired by melee switch",
+          "acceptance": "NOT_ATTEMPTED"
+        },
+        {
+          "case": "H10",
+          "description": "Gunlugger auto with ranged",
+          "acceptance": "NOT_ATTEMPTED"
+        },
+        {
+          "case": "H11",
+          "description": "Gunlugger auto rejected with melee",
+          "acceptance": "NOT_ATTEMPTED"
+        },
+        {
+          "case": "H12",
+          "description": "Gunlugger physical F",
+          "acceptance": "NOT_ATTEMPTED"
+        },
+        {
+          "case": "H13",
+          "description": "Precision Stance inactive auto start with ranged",
+          "acceptance": "NOT_ATTEMPTED"
+        },
+        {
+          "case": "H14",
+          "description": "Precision Stance auto start rejected with melee",
+          "acceptance": "NOT_ATTEMPTED"
+        },
+        {
+          "case": "H15",
+          "description": "Active Precision Stance valid stop without start affinity",
+          "acceptance": "NOT_ATTEMPTED"
+        },
+        {
+          "case": "H16",
+          "description": "Selected tweak-data auto_wield_slot override",
+          "acceptance": "NOT_ATTEMPTED"
+        },
+        {
+          "case": "H17",
+          "description": "Concrete native action class transition not in generic metadata",
+          "acceptance": "NOT_ATTEMPTED"
+        },
+        {
+          "case": "H18",
+          "description": "Native no-ordinary-switch ability",
+          "acceptance": "NOT_ATTEMPTED"
+        },
+        {
+          "case": "H19",
+          "description": "Dedicated grenade from melee",
+          "acceptance": "NOT_ATTEMPTED"
+        },
+        {
+          "case": "H20",
+          "description": "Dedicated grenade from ranged",
+          "acceptance": "NOT_ATTEMPTED"
+        },
+        {
+          "case": "H21",
+          "description": "Personal Stimm dedicated item",
+          "acceptance": "NOT_ATTEMPTED"
+        },
+        {
+          "case": "H22",
+          "description": "Psyker Blitz dedicated item",
+          "acceptance": "NOT_ATTEMPTED"
+        },
+        {
+          "case": "H23",
+          "description": "Native dedicated item terminal and return",
+          "acceptance": "NOT_ATTEMPTED"
+        },
+        {
+          "case": "H24",
+          "description": "Penance cannot bypass affinity",
+          "acceptance": "NOT_ATTEMPTED"
+        },
+        {
+          "case": "H25",
+          "description": "Proactive capped resource cannot bypass affinity",
+          "acceptance": "NOT_ATTEMPTED"
+        },
+        {
+          "case": "H26",
+          "description": "Stale candidate rejected before commit",
+          "acceptance": "NOT_ATTEMPTED"
+        },
+        {
+          "case": "H27",
+          "description": "Unknown native transition fails closed for auto start",
+          "acceptance": "NOT_ATTEMPTED"
+        },
+        {
+          "case": "H28",
+          "description": "Context retirement during pending activation",
+          "acceptance": "NOT_ATTEMPTED"
+        },
+        {
+          "case": "H29",
+          "description": "No automatic weapon switch to satisfy policy",
+          "acceptance": "NOT_ATTEMPTED"
+        },
+        {
+          "case": "H30",
+          "description": "No physical input suppression",
+          "acceptance": "NOT_ATTEMPTED"
+        }
+      ],
+      "evidence_boundary": "User-authorized policy and pinned native source; no new runtime log. OFFLINE-07 historical evidence does not exercise OFFLINE-12."
+    }
+  },
+  "source_findings": [
+    "Separate throw envelope and exact final alignment; current native camera hook retains actual pitch legality. Tox shared aim diagnostics are not proof of Penance ownership.",
+    "Native only_uses_charges chemical grenade, actual broker_tox_grenade_in_liquid_buff.",
+    "Exact selected renewable personal syringe; cooldown 15..75 is native configuration range, not a measured cooldown.",
+    "Both native Focus variants have selected refill buff and native stance action; not all reload phases necessarily legal.",
+    "Arc Maul has native positive passive and hit charge recovery, native minimum and persistent active mode.",
+    "No confirmed reproducible door case; no generic visibility bypass.",
+    "OFFLINE-12: effective ordinary slot selection is selected tweak-data auto_wield_slot or action_settings.auto_wield_slot; concrete Veteran and Precision action classes and native lunge settings are separately classified. Automated affinity is not native legality."
+  ],
+  "state": "PARTIAL_SOURCE",
+  "formal_acceptance": "NOT_ATTEMPTED",
+  "current_state_checkpoint": "OFFLINE-16",
+  "checkpoint_scope": "Historical incident source revision",
+  "current_requirement_expectations_checkpoint": "OFFLINE-19"
+}

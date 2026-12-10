@@ -1,0 +1,67 @@
+{
+  "group": "P0-B18-SMARTTAG-HUD-PLURAL-SCHEMA-REGRESSION-13",
+  "status": "SOURCE_CORRECTED_AWAITING_EXTERNAL_RUNTIME_CONFIRMATION",
+  "record": "validation/requirements_b18/incidents/P0-B18-SMARTTAG-HUD-PLURAL-SCHEMA-REGRESSION-13/INCIDENT_RECORD.json",
+  "source_contracts": "validation/migration_114/OFFLINE46_SOURCE_CONTRACTS.json",
+  "report": "validation/migration_114/OFFLINE46_SMARTTAG_HOTFIX13_SOURCE_EVIDENCE.md",
+  "acceptance": "validation/requirements_b18/incidents/P0-B18-SMARTTAG-HUD-PLURAL-SCHEMA-REGRESSION-13/HOTFIX13_ACCEPTANCE_CASES.json",
+  "functional_lua_files": 5,
+  "scoped_source_corrections": 4,
+  "new_cases": 24,
+  "remaining": "Only user crash excerpt supplied, no full stack, installed-byte result, runtime source marker or exact build reference. Source defect matches number-versus-list error, actual triggering stack and candidate runtime unverified. Multi-tag, native manual companion semantics, extension absence, stale tag, location marker and other-archetype double-tag cases need external validation. Dauntless double-tag event attribution/remote causality and wider migration remain pending.",
+  "executable_acceptance": "NOT_ATTEMPTED",
+  "runtime_confirmation": "PENDING",
+  "runtime_evidence": "validation/migration_114/OFFLINE46_RUNTIME_EVIDENCE.json",
+  "changes": [
+    {
+      "path": "install/mods/SmartPetCommander/scripts/mods/SmartPetCommander/SmartPetPhysicalInput.lua",
+      "before_sha256": "4ff3fd306ddaad49a997ce96141e21cc0edbe763041574cac7415df04dbd44a1",
+      "before_bytes": 32563,
+      "after_sha256": "8e3fa32fa24e33570db8d3d067358de8d8ee6fcbd631d9b7b0b1f19f7c1714f1",
+      "after_bytes": 34170,
+      "change": "modified",
+      "category": "production",
+      "description": "Migrate manual companion intent from obsolete string to native boolean plus exact contextual companion template/current local owner; preserve verdict, feedback and handoff, scalar/plural separate; other double-tag templates pass through."
+    },
+    {
+      "path": "install/mods/markers_aio/scripts/mods/markers_aio/markers_aio.lua",
+      "before_sha256": "5c917807d073f6fae0935da96a758ee2f3aeed01f53790a3cce3d0a2aa468215",
+      "before_bytes": 81981,
+      "after_sha256": "e7d86bdb377d50d4730b5a303a9f4c6fb63b6f4774811a0b585b02c3ebd87ec5",
+      "after_bytes": 84492,
+      "change": "modified",
+      "category": "production",
+      "description": "Route exact scalar marker ID and native target to _trigger_smart_tag_interaction_markers; validate current ID/target; custom multi-tag markers use detached ordered native list, empty contextual, unknown holds. Narrow plural boundary keeps native table calls intact, nil with live target without extension uses contextual fallback; reject unexpected non-table with bounded warning."
+    },
+    {
+      "path": "install/mods/markers_aio/scripts/mods/markers_aio/modules/ammo_med/ammo_med_markers_template.lua",
+      "before_sha256": "6baa35e4ff52cc0b3ba0500075be19905def0071fa260580e57485788a7a2c4c",
+      "before_bytes": 10817,
+      "after_sha256": "f4b326c1c96fc444d8d6c7b93c1cf866ad7e29545668bf1457f5193e74f5cfae",
+      "after_bytes": 10821,
+      "change": "modified",
+      "category": "production",
+      "description": "Replace obsolete extension get_smart_tag_id with exact qualified singleton read; no arbitrary first tag."
+    },
+    {
+      "path": "install/mods/markers_aio/scripts/mods/markers_aio/modules/chest_markers/chest_markers_template.lua",
+      "before_sha256": "ff8e9d74d6179a0034a38c4435037f6f2861b3511043ada4468993533f5d59db",
+      "before_bytes": 9921,
+      "after_sha256": "c55c95593be6bd09dc68aa88b87c43ba316de4d14ad176bca2a42dab9ec1add8",
+      "after_bytes": 9925,
+      "change": "modified",
+      "category": "production",
+      "description": "Replace obsolete extension get_smart_tag_id with exact qualified singleton read; no arbitrary first tag."
+    },
+    {
+      "path": "install/mods/markers_aio/scripts/mods/markers_aio/modules/heretical_idols/heretical_idol_markers_template.lua",
+      "before_sha256": "ec566edfcf044edd33cff18bd5ade59d2bd22668a7bcb3d7912f9d8aa6267867",
+      "before_bytes": 9734,
+      "after_sha256": "ed674aefc804162387b1fee39d8354cbbed2586988b5e2f2f8011b175f8b02a8",
+      "after_bytes": 9738,
+      "change": "modified",
+      "category": "production",
+      "description": "Replace obsolete extension get_smart_tag_id with exact qualified singleton read; no arbitrary first tag."
+    }
+  ]
+}

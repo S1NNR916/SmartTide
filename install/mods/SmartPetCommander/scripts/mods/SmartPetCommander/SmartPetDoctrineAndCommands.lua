@@ -405,17 +405,33 @@ return function(shared)
         local template=data.ability_template
         local step=session.fixed_time_step
         local core=get_mod("SmartCombatCore")
+        local compatibility=core and core.smart_api and core.smart_api:ability_compatibility()
+        if not compatibility or type(compatibility.automation_slot12)~="function" then return end
+        local ok12,allowed12=pcall(compatibility.automation_slot12,compatibility,
+            data.ability.name,"combat_ability",unit,ae,weapon,nil,nil,stop)
+        if not ok12 or allowed12~=true then return end
         local clock=core and core.smart_time
         local fixed=clock and clock:now("fixed")
         if not active or active.active~=stop or not fixed or not step
             or ae:action_input_is_currently_valid("combat_ability_action","stance_pressed","combat_ability_pressed",fixed)~=true then return end
-        return {unit=unit,extension=ae,handler=handler,component=lane.component,ability=data.ability,
+        local stamp={unit=unit,extension=ae,handler=handler,component=lane.component,ability=data.ability,
             weapon=weapon,secondary=secondary,pool=pool,session=session,active_component=active,
             context=lane.component.action_context_id,fixed=fixed,
             latest_start=fixed+template.action_inputs.stance_pressed.buffer_time+2*step,
             settings=template.actions.action_stance_change,stop=stop,
             generation=clock:generation(),simulation=clock:simulation_generation(),
             balance=ae:remaining_ability_resource(pool)}
+        if not stop then
+            mod._auto_doctrine_serial19=(mod._auto_doctrine_serial19 or 0)+1
+            local advisor=get_mod("PenanceAdvisor")
+            local api=advisor and advisor.smart_auto_penance
+            if api and type(api.capture_attempt)=="function" then
+                local ok,before=pcall(api.capture_attempt,"cryptic_precision_stance_weakspot_kills",
+                    unit,"combat_ability",data.ability.name,mod._auto_doctrine_serial19)
+                if ok then stamp.penance_before19=before end
+            end
+        end
+        return stamp
     end
 
     function mod._auto_doctrine_input_emitted(stamp,service)
@@ -478,7 +494,67 @@ return function(shared)
                 tostring(stamp.context),stamp.pool,tostring(action._ability_cost_at_start),
                 tostring(math.max(0,stamp.balance-stamp.extension:remaining_ability_resource(stamp.pool))))
             mod._auto_doctrine_refresh(ctx.unit,stamp.observed)
+            -- Native start owns an externally controlled buff instance.
+            -- This receipt is local stance activation, not a weakspot kill
+            -- and not proof of the later per-second resource payments.
+            local before=stamp.penance_before19
+            stamp.penance_before19=nil
+            local advisor=before and get_mod("PenanceAdvisor")
+            local api=advisor and advisor.smart_auto_penance
+            local instance=stamp.buff._buffs_by_index and stamp.buff._buffs_by_index[stamp.buff_index]
+            local tweak=action._ability_template_tweak_data
+            local name=tweak and (tweak.charge_based_buffs_to_add and tweak.charge_based_buffs_to_add[action._ability_cost_at_start] or tweak.buff_to_add)
+            if before and api and type(api.note_attempt)=="function" and instance and name
+                and stamp.buff:has_running_buff_with_index(stamp.buff_index,stamp.component_index)
+                and instance:template_name()==name and instance:start_time()==t then
+                local effect={kind="buff",name=name,index=stamp.buff_index,start=t}
+                local ok,noted=pcall(api.note_attempt,before.objective,before,{objective=before.objective,admitted=true,
+                    native_action=true,execution_reported=true,settlement="LOCAL_NATIVE_STANCE_ACTIVE_PAYMENT_UNKNOWN",
+                    serial=before.serial,started=stamp.emitted,route=stamp.ability.name,slot="combat_ability",
+                    owner_token=tostring(ctx.unit),effect_instance=effect})
+                if ok and noted==true and action._is_server==true then
+                    stamp.penance_kill15={before=before,effect=effect}
+                end
+            end
         end
+    end)
+    mod:hook("StatsManager","record_private",function(func,manager,event,player,...)
+        local stamp=mod._auto_doctrine_receipt
+        local owned=event=="hook_kill" and stamp and stamp.penance_kill15
+        local kill=owned and (...)
+        if type(kill)~="table" or player~=stamp.extension._player or kill.attacking_unit~=stamp.unit
+            or kill.attack_type~="ranged" or kill.hit_weakspot~=true or not kill.attacker_owner_buff_keywords
+            or not kill.attacker_owner_buff_keywords.cryptic_precision_stance or not HEALTH_ALIVE[stamp.unit] then
+            return func(manager,event,player,...)
+        end
+        local lane=doctrine_live(stamp,stamp.unit)
+        local buff=lane and ScriptUnit.has_extension(stamp.unit,"buff_system")
+        local active=buff==stamp.buff and buff._buffs_by_index[stamp.buff_index]
+        local effect=owned.effect
+        if not active or not stamp.active_component.active or lane.component.action_context_id~=stamp.context
+            or active:template_name()~=effect.name or active:start_time()~=effect.start
+            or not buff:has_running_buff_with_index(stamp.buff_index,stamp.component_index) then
+            return func(manager,event,player,...)
+        end
+        local advisor=get_mod("PenanceAdvisor")
+        local api=advisor and advisor.smart_auto_penance
+        local before=owned.before
+        local value,target,increasing
+        if api and type(api.charge_event_component19)=="function" then
+            value,target,increasing=api.charge_event_component19(before,stamp.unit)
+        end
+        local result=func(manager,event,player,...)
+        if type(value)=="number" and target==before.component_target and increasing==true
+            and mod._auto_doctrine_receipt==stamp and type(api.note_effect_event13)=="function" then
+            local after,after_target,after_increasing=api.charge_event_component19(before,stamp.unit)
+            if after==value+1 and after_target==target and after_increasing==true then
+                api.note_effect_event13(before,{objective=before.objective,admitted=true,native_action=true,
+                    execution_reported=true,settlement="HOST_PRECISION_STANCE_KILL15",serial=before.serial,
+                    started=stamp.emitted,route=stamp.ability.name,slot="combat_ability",owner_token=tostring(stamp.unit),
+                    effect_instance=effect,component=before.component,before=value,after=after,amount=1,target=target,event=event})
+            end
+        end
+        return result
     end)
     mod:hook_safe("ActionPrecisionStanceToggle","finish",function(action,reason,_data,t,_elapsed,settings)
         local receipt=mod._auto_doctrine_stopping or mod._auto_doctrine_receipt
@@ -912,6 +988,7 @@ return function(shared)
     	-- fires immediately at 1 charge. Ranged Emitter control waits for >=2 because the
     	-- 30 m Weapon Malfunction itself requires at least two charges.
     	local blast_radius = mod._v45_discharge_forecast(ctx.unit, emitter, spend)
+        if type(blast_radius)~="number" then return false end
     	local core=get_mod("SmartCombatCore")
         local dh=core and core.daemonhost_policy
         local blocked_by_daemonhost = not dh or dh.sleeping_near(ctx.unit,blast_radius+1)

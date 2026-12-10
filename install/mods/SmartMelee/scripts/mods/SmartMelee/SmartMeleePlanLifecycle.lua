@@ -196,18 +196,37 @@ return function(shared)
             end
             return mod._smart_melee_plan,mod._smart_melee_plan_reason142
         end
+        -- Report preparation separately: this is required cache/native
+        -- identity reconciliation, not proof of planner search CPU.
+        local attempts=mod._smart_melee_attempts42 or {count=0,prep_ms=0,max_prep_ms=0}
+        attempts.count=attempts.count+1
+        if started45 then
+            local elapsed=math.max(0,(cpu45()-started45)*1000)
+            attempts.prep_ms=attempts.prep_ms+elapsed
+            attempts.max_prep_ms=math.max(attempts.max_prep_ms,elapsed)
+        end
+        mod._smart_melee_attempts42=attempts
         local budget45=mod._sms.plan_budget45 and mod._sms.plan_budget45(started45)
-        local plan,reason = mod._sms.build_plan(ws,status,now,suppress_special,defense or false,budget45,
+        local plan,reason,deferred42 = mod._sms.build_plan(ws,status,now,suppress_special,defense or false,budget45,
             speed_handler,speed_remaining)
+        if not plan then
+            local counts=mod._smart_melee_plan_reasons42 or {}
+            local key=deferred42 and (reason or 'OPTIONAL_EVALUATION_DEFERRED')
+                or reason=='native-root-unavailable' and 'NATIVE_ROOT_UNAVAILABLE'
+                or type(reason)=='string' and reason:sub(1,12)=='native-veto:' and 'NATIVE_REJECTED'
+                or 'EVALUATED_NO_PLAN'
+            counts[key]=(counts[key] or 0)+1
+            mod._smart_melee_plan_reasons42=counts
+        end
         mod._smart_melee_plan = plan
         mod._smart_melee_plan_reason142 = not plan and reason or nil
         mod._smart_melee_plan_cache_key = state_key
         mod._smart_melee_plan_hp50 = hp_cache_key
-        mod._smart_melee_plan_cache_ready135 = true
+        -- Temporary optional denial is not a negative native decision.
+        -- Re-evaluate only on the next existing caller opportunity; no loop.
+        mod._smart_melee_plan_cache_ready135 = not deferred42
         mod._smart_melee_plan_cached_at135 = now
-        -- Negative plans were previously recalculated every input frame.
-        -- Bound no-plan caching to 50ms (shorter than the native 100ms TTL).
-        mod._smart_melee_plan_next_t = now + (plan and CFG.SMART_MELEE_SOLVER_REPLAN_INTERVAL or .05)
+        mod._smart_melee_plan_next_t = now + (plan and CFG.SMART_MELEE_SOLVER_REPLAN_INTERVAL or deferred42 and 0 or .05)
         if plan then
             mod._smart_melee_plan_generation22=(mod._smart_melee_plan_generation22 or 0)+1
             plan.plan_generation22=mod._smart_melee_plan_generation22

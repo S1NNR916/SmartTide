@@ -44,11 +44,8 @@ local localization = {
 	pickup_grenades = {
 		en = "Automatically pick up grenades"
 	},
-	grenades_threshold = {
-		en = "Grenade pickup threshold"
-	},
-	grenades_threshold_description = {
-		en = "Threshold of minimum remaining grenades to auto-loot grenades"
+	pickup_grenades_description = {
+		en = "Collect free grenade pickups whenever at least one native grenade charge is missing. Continuous resources such as Faith are excluded.",
 	},
 	grenadesammo_group = {
 		en = "Grenades/Ammo"
@@ -58,8 +55,6 @@ local localization = {
 
 -- JPL-POLISH-MENU-OVERRIDES
 local _jpl_pl = {
-	["grenades_threshold"] = "Próg podnoszenia granatów",
-	["grenades_threshold_description"] = "Minimalna liczba pozostałych granatów, poniżej której granaty są podnoszone automatycznie.",
 	["grenadesammo_group"] = "Granaty / amunicja",
 	["mod_description"] = "Automatycznie podnosi materiały rzemieślnicze i inne łupy.",
 	["mod_name"] = "Automatyczne zbieranie",
@@ -73,6 +68,7 @@ local _jpl_pl = {
 	["pickup_crates_description"] = "Podnosi skrzynkę tylko wtedy, gdy nie masz już żadnej.",
 	["pickup_expedition_materials"] = "Automatycznie podnoś materiały ekspedycyjne",
 	["pickup_grenades"] = "Automatycznie podnoś granaty",
+	["pickup_grenades_description"] = "Podnosi darmowe granaty przy każdym brakującym natywnym ładunku. Nie uzupełnia zasobów ciągłych, np. Faith.",
 	["pickup_materials"] = "Automatycznie podnoś materiały rzemieślnicze",
 	["pickup_stimms"] = "Automatycznie podnoś stymy",
 	["pickup_stimms_description"] = "Podnosi stym tylko wtedy, gdy nie masz już żadnego.",

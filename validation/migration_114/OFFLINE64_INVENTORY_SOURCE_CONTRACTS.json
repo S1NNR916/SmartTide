@@ -1,0 +1,36 @@
+{
+  "checkpoint": "OFFLINE-64",
+  "status": "PARTIAL_SOURCE",
+  "native_version": "1.14.1",
+  "source_sha256": "52f2c83693e967063e841e60da06602b148d52c020e66a219acdfaf74ef5799f",
+  "executable_acceptance": "NOT_ATTEMPTED",
+  "release_approved": false,
+  "functional_files": 10,
+  "hunks": 66,
+  "added_lines": 819,
+  "removed_lines": 328,
+  "primary_contracts": {
+    "A": "PARTIAL_SOURCE_EXACT_TIER3_RECEIPT_AND_BI_CUSTOMIZATION",
+    "B": "SUPPORTED_ACKNOWLEDGED_EXTRACTION_SETTLEMENT_SOURCE_IMPLEMENTED; PARTIAL_SOURCE_UNKNOWN_RECEIPTS_AND_LEGACY",
+    "C": "SUPPORTED_TIER4_HUB_RESUMPTION_SOURCE_IMPLEMENTED; PARTIAL_SOURCE_GLOBAL_ASSIGNMENT_AND_LEGACY",
+    "D": "SUPPORTED_STABLE_ID_RARITY_RECOVERY_AND_SETTLED_SYNC_ADMISSION_SOURCE_IMPLEMENTED; PARTIAL_SOURCE_ALL_CONTEXT_LIVENESS"
+  },
+  "closed_source_obligations": [
+    "Exact tier4 selected-route persistence, qualified owner menu hint exclusion and native hub resumption via existing H40 owner; fresh global priority and offer revalidation before durable dispatch.",
+    "Acknowledged dedicated and owned extraction receipt chains require authoritative gear absence, XP, earned-claim/cap and final gear readback; native minimum rarity and no-replay phase gates.",
+    "Tier3 selected receipt linkage exact native identity; supported BetterInventory customization migration with durable readback; no unsupported reference/lock bypass.",
+    "Pre-dispatch earned-claim family isolation and lease release; unresolved dispatched claims remain fenced.",
+    "Curio stable-ID rarity receipt priority, exact historical intent scope and settled weapon-propagation admission under existing lease; no trait replay."
+  ],
+  "remaining": [
+    "A: general multi-hop compatible assignment and H40 completed mark-ledger rebind; native lock removal and unsupported external customization/reference migration remain fenced; A360/B60/B200 full chain not certified.",
+    "B: native ambiguous purchase/extraction acknowledgement without exact receipt/XP attribution stays held; full recovery of inherited legacy or unsupported receipts and every owned/reference path not closed.",
+    "C: no supported automatic character activation; tier4 requires exact active owner with native crafting context. Full mixed owned/replacement assignment economics and reconciliation of every legacy paid caller remain incomplete.",
+    "D: exact conflicting/unknown historical or account mutations still hold; no proof of all-context starvation freedom or safe migration after a hypothetical new native gear identity. Stable same-ID rarity remains supported.",
+    "No new DEV27/HOTFIX14/Novitiate closure: inventory priority work incomplete. No executable acceptance attempted."
+  ],
+  "global_scan_coverage": "Existing bounded account scan and strict four-tier gates reused; exact selected tier4 fresh revalidation, not complete economic coverage or runtime evidence",
+  "acceptance_cases_inherited": 52,
+  "acceptance_cases_added": 9,
+  "native_delta_reconciliation": "PRESERVED"
+}

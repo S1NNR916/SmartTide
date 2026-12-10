@@ -1,0 +1,58 @@
+[
+  {
+    "id": "R01-CONTACT-OFFLINE56-01",
+    "ordinal": 15,
+    "case": "DIRECT-DUAL-AUTO",
+    "requirement": "Exact current native direct sweep, input, profile, scaled contact and recovery; live admission required.",
+    "executable_acceptance": "NOT_ATTEMPTED"
+  },
+  {
+    "id": "R01-CONTACT-OFFLINE56-02",
+    "ordinal": 15,
+    "case": "GALVANIC-BASH",
+    "requirement": "Direct admitted sweep distinct from utility flashlight; no action name fallback.",
+    "executable_acceptance": "NOT_ATTEMPTED"
+  },
+  {
+    "id": "R01-CONTACT-OFFLINE56-03",
+    "ordinal": 15,
+    "case": "CHAIN-CONTEXT",
+    "requirement": "Current native action with no extra edge cannot borrow global root; root inventory unchanged for historical caller.",
+    "executable_acceptance": "NOT_ATTEMPTED"
+  },
+  {
+    "id": "R01-CONTACT-OFFLINE56-04",
+    "ordinal": 23,
+    "case": "PHOSPHOR-RELOAD-ARRAY",
+    "requirement": "Both unique native ordered endpoints, exact link and selected live branch, conditional reload callbacks only under native admission.",
+    "executable_acceptance": "NOT_ATTEMPTED"
+  },
+  {
+    "id": "R01-CONTACT-OFFLINE56-05",
+    "ordinal": 23,
+    "case": "PHOSPHOR-FOLLOWUP",
+    "requirement": "Current whip and whip-from-reload exact distinct followup press; no autonomous continuation.",
+    "executable_acceptance": "NOT_ATTEMPTED"
+  },
+  {
+    "id": "R01-CONTACT-OFFLINE56-06",
+    "ordinal": 23,
+    "case": "AMBIGUOUS-ENDPOINT",
+    "requirement": "Repeated endpoint in one native array does not establish exact branch; no auto offer.",
+    "executable_acceptance": "NOT_ATTEMPTED"
+  },
+  {
+    "id": "R01-CONTACT-OFFLINE56-07",
+    "ordinal": 23,
+    "case": "SOURCE-CHANGE",
+    "requirement": "At existing commit boundary stale source link/entry/slot/context cannot deliver old request.",
+    "executable_acceptance": "NOT_ATTEMPTED"
+  },
+  {
+    "id": "R01-CONTACT-OFFLINE56-08",
+    "ordinal": 23,
+    "case": "P3-PRESERVE",
+    "requirement": "Owned held source and native false-release parser retained; no reset of 8/9 contract.",
+    "executable_acceptance": "NOT_ATTEMPTED"
+  }
+]

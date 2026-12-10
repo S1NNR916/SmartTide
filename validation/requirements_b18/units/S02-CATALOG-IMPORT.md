@@ -27,3 +27,9 @@ Read `S02-CATALOG-IMPORT.json` for every exact file/function/native reference, o
 - SMARTTIDE_B18_FINAL_IMPLEMENTATION_WORK_QUEUE.json
 
 Use the latest source; line ranges are from 0412-02. Preserve actual current code that already satisfies these obligations. Do not execute validation.
+
+## Additive gameplay follow-up - B18-OFFLINE10-GAMEPLAY-FEEDBACK-20261206
+
+- RUNTIME PENDING_RECONCILIATION: Preserve previous exhaustion and separate 737.9 and 713.2 MiB global sampled maxima; no forced GC or threshold increase.
+
+Full evidence, exact scope and implementation disposition: `validation/requirements_b18/incidents/B18-OFFLINE10-GAMEPLAY-FEEDBACK-20261206/INCIDENT_RECORD.json`. All prior contracts remain binding.

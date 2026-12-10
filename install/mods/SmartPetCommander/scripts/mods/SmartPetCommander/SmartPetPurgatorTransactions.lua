@@ -708,6 +708,7 @@ return function(shared)
     -- and waits for the game's own action_module_position_finder to report a valid ground
     -- point. Therefore charge consumption and server validation stay in the vanilla path.
     function _auto_flame_tick(t, ctx)
+        if mod._skull_cast_settling() then return end
     	if mod._order_cancel or mod._order_faulted then return end
         local feature_enabled=_opt("flame_full_auto",true) or _opt("flame_emergency58",true)
     	if ctx.kind ~= KIND_SKULL or not feature_enabled then

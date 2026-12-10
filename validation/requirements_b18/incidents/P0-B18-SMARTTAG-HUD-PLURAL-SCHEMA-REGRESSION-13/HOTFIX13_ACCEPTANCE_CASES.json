@@ -1,0 +1,194 @@
+[
+  {
+    "id": "HOTFIX13-001",
+    "incident": "P0-B18-SMARTTAG-HUD-PLURAL-SCHEMA-REGRESSION-13",
+    "area": "Observed schema",
+    "requirement": "Scalar native marker never enters plural length operation.",
+    "executable_acceptance": "NOT_ATTEMPTED",
+    "evidence": "PENDING_INDEPENDENT_CURRENT_BUILD_AND_INSTALLED_BYTES"
+  },
+  {
+    "id": "HOTFIX13-002",
+    "incident": "P0-B18-SMARTTAG-HUD-PLURAL-SCHEMA-REGRESSION-13",
+    "area": "Native unit marker",
+    "requirement": "Existing exact tag ID and target dispatched through scalar entry once.",
+    "executable_acceptance": "NOT_ATTEMPTED",
+    "evidence": "PENDING_INDEPENDENT_CURRENT_BUILD_AND_INSTALLED_BYTES"
+  },
+  {
+    "id": "HOTFIX13-003",
+    "incident": "P0-B18-SMARTTAG-HUD-PLURAL-SCHEMA-REGRESSION-13",
+    "area": "Location marker",
+    "requirement": "Live location-tag identity preserves nil target.",
+    "executable_acceptance": "NOT_ATTEMPTED",
+    "evidence": "PENDING_INDEPENDENT_CURRENT_BUILD_AND_INSTALLED_BYTES"
+  },
+  {
+    "id": "HOTFIX13-004",
+    "incident": "P0-B18-SMARTTAG-HUD-PLURAL-SCHEMA-REGRESSION-13",
+    "area": "Stale marker",
+    "requirement": "Missing native object rejected without issuing another tag.",
+    "executable_acceptance": "NOT_ATTEMPTED",
+    "evidence": "PENDING_INDEPENDENT_CURRENT_BUILD_AND_INSTALLED_BYTES"
+  },
+  {
+    "id": "HOTFIX13-005",
+    "incident": "P0-B18-SMARTTAG-HUD-PLURAL-SCHEMA-REGRESSION-13",
+    "area": "Conflicting identity",
+    "requirement": "ID/target or exact membership mismatch held.",
+    "executable_acceptance": "NOT_ATTEMPTED",
+    "evidence": "PENDING_INDEPENDENT_CURRENT_BUILD_AND_INSTALLED_BYTES"
+  },
+  {
+    "id": "HOTFIX13-006",
+    "incident": "P0-B18-SMARTTAG-HUD-PLURAL-SCHEMA-REGRESSION-13",
+    "area": "Chest",
+    "requirement": "Singleton and multiple tags use native typed data.",
+    "executable_acceptance": "NOT_ATTEMPTED",
+    "evidence": "PENDING_INDEPENDENT_CURRENT_BUILD_AND_INSTALLED_BYTES"
+  },
+  {
+    "id": "HOTFIX13-007",
+    "incident": "P0-B18-SMARTTAG-HUD-PLURAL-SCHEMA-REGRESSION-13",
+    "area": "Ammo/med",
+    "requirement": "Singleton and multiple tags use native typed data.",
+    "executable_acceptance": "NOT_ATTEMPTED",
+    "evidence": "PENDING_INDEPENDENT_CURRENT_BUILD_AND_INSTALLED_BYTES"
+  },
+  {
+    "id": "HOTFIX13-008",
+    "incident": "P0-B18-SMARTTAG-HUD-PLURAL-SCHEMA-REGRESSION-13",
+    "area": "Heretical idol",
+    "requirement": "Singleton and multiple tags use native typed data.",
+    "executable_acceptance": "NOT_ATTEMPTED",
+    "evidence": "PENDING_INDEPENDENT_CURRENT_BUILD_AND_INSTALLED_BYTES"
+  },
+  {
+    "id": "HOTFIX13-009",
+    "incident": "P0-B18-SMARTTAG-HUD-PLURAL-SCHEMA-REGRESSION-13",
+    "area": "Ordered multi-tag",
+    "requirement": "Detached full dense list retains order; no arbitrary first or mutation.",
+    "executable_acceptance": "NOT_ATTEMPTED",
+    "evidence": "PENDING_INDEPENDENT_CURRENT_BUILD_AND_INSTALLED_BYTES"
+  },
+  {
+    "id": "HOTFIX13-010",
+    "incident": "P0-B18-SMARTTAG-HUD-PLURAL-SCHEMA-REGRESSION-13",
+    "area": "Known empty",
+    "requirement": "Custom target with known empty tag list uses contextual path.",
+    "executable_acceptance": "NOT_ATTEMPTED",
+    "evidence": "PENDING_INDEPENDENT_CURRENT_BUILD_AND_INSTALLED_BYTES"
+  },
+  {
+    "id": "HOTFIX13-011",
+    "incident": "P0-B18-SMARTTAG-HUD-PLURAL-SCHEMA-REGRESSION-13",
+    "area": "Unknown list",
+    "requirement": "Unqualified native list does not become an empty or arbitrary selection.",
+    "executable_acceptance": "NOT_ATTEMPTED",
+    "evidence": "PENDING_INDEPENDENT_CURRENT_BUILD_AND_INSTALLED_BYTES"
+  },
+  {
+    "id": "HOTFIX13-012",
+    "incident": "P0-B18-SMARTTAG-HUD-PLURAL-SCHEMA-REGRESSION-13",
+    "area": "Native plural",
+    "requirement": "Existing native list, target and boolean passed unchanged to original once.",
+    "executable_acceptance": "NOT_ATTEMPTED",
+    "evidence": "PENDING_INDEPENDENT_CURRENT_BUILD_AND_INSTALLED_BYTES"
+  },
+  {
+    "id": "HOTFIX13-013",
+    "incident": "P0-B18-SMARTTAG-HUD-PLURAL-SCHEMA-REGRESSION-13",
+    "area": "No extension",
+    "requirement": "Nil list with live target and no extension uses native contextual fallback.",
+    "executable_acceptance": "NOT_ATTEMPTED",
+    "evidence": "PENDING_INDEPENDENT_CURRENT_BUILD_AND_INSTALLED_BYTES"
+  },
+  {
+    "id": "HOTFIX13-014",
+    "incident": "P0-B18-SMARTTAG-HUD-PLURAL-SCHEMA-REGRESSION-13",
+    "area": "Unexpected scalar",
+    "requirement": "Unexpected scalar plural parameter rejected without native dispatch; diagnostic bounded.",
+    "executable_acceptance": "NOT_ATTEMPTED",
+    "evidence": "PENDING_INDEPENDENT_CURRENT_BUILD_AND_INSTALLED_BYTES"
+  },
+  {
+    "id": "HOTFIX13-015",
+    "incident": "P0-B18-SMARTTAG-HUD-PLURAL-SCHEMA-REGRESSION-13",
+    "area": "Dead target",
+    "requirement": "No nil-list fallback to a dead target.",
+    "executable_acceptance": "NOT_ATTEMPTED",
+    "evidence": "PENDING_INDEPENDENT_CURRENT_BUILD_AND_INSTALLED_BYTES"
+  },
+  {
+    "id": "HOTFIX13-016",
+    "incident": "P0-B18-SMARTTAG-HUD-PLURAL-SCHEMA-REGRESSION-13",
+    "area": "Normal tag",
+    "requirement": "Non-companion ordinary interaction remains native.",
+    "executable_acceptance": "NOT_ATTEMPTED",
+    "evidence": "PENDING_INDEPENDENT_CURRENT_BUILD_AND_INSTALLED_BYTES"
+  },
+  {
+    "id": "HOTFIX13-017",
+    "incident": "P0-B18-SMARTTAG-HUD-PLURAL-SCHEMA-REGRESSION-13",
+    "area": "Native companion",
+    "requirement": "Boolean true with exact companion target template and current local owner invokes existing manual guard.",
+    "executable_acceptance": "NOT_ATTEMPTED",
+    "evidence": "PENDING_INDEPENDENT_CURRENT_BUILD_AND_INSTALLED_BYTES"
+  },
+  {
+    "id": "HOTFIX13-018",
+    "incident": "P0-B18-SMARTTAG-HUD-PLURAL-SCHEMA-REGRESSION-13",
+    "area": "Servo-skull companion",
+    "requirement": "Exact enemy servo-skull template uses existing manual guard.",
+    "executable_acceptance": "NOT_ATTEMPTED",
+    "evidence": "PENDING_INDEPENDENT_CURRENT_BUILD_AND_INSTALLED_BYTES"
+  },
+  {
+    "id": "HOTFIX13-019",
+    "incident": "P0-B18-SMARTTAG-HUD-PLURAL-SCHEMA-REGRESSION-13",
+    "area": "Other double tag",
+    "requirement": "Native skull hack/other archetype double tag is not assumed to be a companion attack.",
+    "executable_acceptance": "NOT_ATTEMPTED",
+    "evidence": "PENDING_INDEPENDENT_CURRENT_BUILD_AND_INSTALLED_BYTES"
+  },
+  {
+    "id": "HOTFIX13-020",
+    "incident": "P0-B18-SMARTTAG-HUD-PLURAL-SCHEMA-REGRESSION-13",
+    "area": "Blocked contextual",
+    "requirement": "Existing blocked companion guard downgrades contextual to ordinary tag.",
+    "executable_acceptance": "NOT_ATTEMPTED",
+    "evidence": "PENDING_INDEPENDENT_CURRENT_BUILD_AND_INSTALLED_BYTES"
+  },
+  {
+    "id": "HOTFIX13-021",
+    "incident": "P0-B18-SMARTTAG-HUD-PLURAL-SCHEMA-REGRESSION-13",
+    "area": "Blocked interaction",
+    "requirement": "Existing blocked manual companion interaction does not dispatch.",
+    "executable_acceptance": "NOT_ATTEMPTED",
+    "evidence": "PENDING_INDEPENDENT_CURRENT_BUILD_AND_INSTALLED_BYTES"
+  },
+  {
+    "id": "HOTFIX13-022",
+    "incident": "P0-B18-SMARTTAG-HUD-PLURAL-SCHEMA-REGRESSION-13",
+    "area": "Owner change",
+    "requirement": "Foreign/retired owner not treated as local companion intent.",
+    "executable_acceptance": "NOT_ATTEMPTED",
+    "evidence": "PENDING_INDEPENDENT_CURRENT_BUILD_AND_INSTALLED_BYTES"
+  },
+  {
+    "id": "HOTFIX13-023",
+    "incident": "P0-B18-SMARTTAG-HUD-PLURAL-SCHEMA-REGRESSION-13",
+    "area": "Startup and ownership",
+    "requirement": "Existing mod load order, no new native tag writer; ordinary native calls and manual handoff preserved.",
+    "executable_acceptance": "NOT_ATTEMPTED",
+    "evidence": "PENDING_INDEPENDENT_CURRENT_BUILD_AND_INSTALLED_BYTES"
+  },
+  {
+    "id": "HOTFIX13-024",
+    "incident": "P0-B18-SMARTTAG-HUD-PLURAL-SCHEMA-REGRESSION-13",
+    "area": "Prior repairs",
+    "requirement": "No changes to HOTFIX12, AutoLoot, prior budget/contact repairs or frozen dependencies.",
+    "executable_acceptance": "NOT_ATTEMPTED",
+    "evidence": "PENDING_INDEPENDENT_CURRENT_BUILD_AND_INSTALLED_BYTES"
+  }
+]

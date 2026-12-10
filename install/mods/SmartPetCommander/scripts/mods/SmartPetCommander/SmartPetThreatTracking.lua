@@ -30,7 +30,26 @@ return function(shared)
     local _wall_blocked = shared._wall_blocked
     local mod = shared.mod
     function _pick_target(ctx, ignore_blocks, rescue, exclude_unit)
-    	local ok, res = pcall(_pick_target_body, ctx, ignore_blocks, rescue, exclude_unit)
+        local ok,res
+        -- Rescue / emergency selection is not optional. Ordinary new-order
+        -- comparison joins the existing family update budget.
+        if rescue and next(rescue) then
+            ok,res=pcall(_pick_target_body,ctx,ignore_blocks,rescue,exclude_unit,nil,true)
+        end
+        if not (ok and res) then
+            -- ignore_blocks describes the existing geometry exception, not
+            -- urgency of an ordinary alternative. Rescue-only work above is
+            -- independent of this scope; native cancellation remains with the
+            -- existing order owner even if no replacement can be planned.
+            local core=get_mod("SmartCombatCore")
+            local api=core and core.smart_api
+            if api and api.run_family_optional then
+                res=api:run_family_optional("SmartPetCommander.PrimaryShortlist19",.003,function(stop)
+                    return _pick_target_body(ctx,ignore_blocks,nil,exclude_unit,stop)
+                end)
+            else res=nil end
+            ok=true
+        end
     	if ok then
             if res and res._impact17 then
                 mod._impact_pet_choice17={unit=res.unit,meta=res._impact17,t=_main_now()}

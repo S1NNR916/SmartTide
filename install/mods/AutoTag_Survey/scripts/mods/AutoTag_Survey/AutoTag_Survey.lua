@@ -57,11 +57,17 @@ function mod.update(dt)
         S.scan_timer = S.scan_timer - dt
     end
 
+    if (S.cancel_pending_timer5 or 0)>0 then
+        S.cancel_pending_timer5=math.max(0,S.cancel_pending_timer5-dt)
+        if S.cancel_pending_timer5==0 then S.cancel_pending_id5=nil end
+    end
+
     if S.pending_timer > 0 then
         S.pending_timer = S.pending_timer - dt
 
         if S.pending_timer <= 0 then
-            S.pending_unit = nil
+            S.pending_unit, S.pending_template, S.pending_baseline_id = nil, nil, nil
+            S.pending_baseline35,S.pending_system35=nil,nil
         end
     end
 
@@ -103,8 +109,11 @@ function mod.update(dt)
     -- expired, or someone overrode it). Polling beats hooking SmartTag.destroy:
     -- it also catches tags that vanish without a local destroy call.
     if S.my_tag_unit then
-        if not HEALTH_ALIVE[S.my_tag_unit] or util.tag_owner(S.my_tag_unit) ~= player_unit then
+        local owner, status, id = util.tag_owner(S.my_tag_unit,S.my_tag_id)
+        if not HEALTH_ALIVE[S.my_tag_unit] or status == "INVALID_UNIT" or status == "EMPTY"
+            or status == "TAGGED" and (owner ~= player_unit or id ~= S.my_tag_id) then
             S.my_tag_unit = nil
+            S.my_tag_id = nil
             S.my_tag_is_auto = false
             S.manual_hold = false
 
@@ -146,6 +155,7 @@ function mod.update(dt)
         if current_visible == false and tagging.cancel_own_plain_tag(player_unit, S.my_tag_unit) then
             util.trace("removed AutoTag marker after player LOS was lost")
             S.my_tag_unit = nil
+            S.my_tag_id = nil
             S.my_tag_is_auto = false
             S.cooldown = 0
         end
@@ -325,6 +335,21 @@ end
 -- ##### Hooks #######################################################
 -- ###################################################################
 
+function mod.smarttag_manual_boundary5()
+    S.pending_unit, S.pending_timer, S.pending_template, S.pending_baseline_id = nil, 0, nil, nil
+    S.pending_baseline35,S.pending_system35=nil,nil
+    S.cancel_pending_id5,S.cancel_pending_timer5=nil,0
+    S.my_tag_is_auto=false
+end
+local function physical_tag_boundary5(func, self, ...)
+    mod.smarttag_manual_boundary5()
+    return func(self, ...)
+end
+mod:hook("HudElementSmartTagging", "_trigger_smart_tag_unit_contextual", physical_tag_boundary5)
+mod:hook("HudElementSmartTagging", "_trigger_smart_tag_interaction", physical_tag_boundary5)
+mod:hook("HudElementSmartTagging", "_trigger_smart_tag_interaction_markers", physical_tag_boundary5)
+mod:hook("HudElementSmartTagging", "_trigger_smart_tag", physical_tag_boundary5)
+
 -- Every tag the local player owns lands here, ours and manual ones alike.
 mod:hook_safe("SmartTag", "init", function(self, tag_id, template, tagger_unit, target_unit, ...)
     local player_unit = util.local_player_unit()
@@ -354,10 +379,17 @@ mod:hook_safe("SmartTag", "init", function(self, tag_id, template, tagger_unit, 
     end
 
     local was_our_request = S.pending_unit ~= nil and S.pending_unit == target_unit
+        and template and template.name == S.pending_template and type(tag_id) == "number"
+        and S.pending_system35==util.smart_tag_system() and type(S.pending_baseline35)=="table"
+        and not S.pending_baseline35[tag_id]
 
     S.pending_unit = nil
     S.pending_timer = 0
     S.my_tag_unit = target_unit
+    S.my_tag_id = tag_id
+    S.cancel_pending_id5,S.cancel_pending_timer5=nil,0
+    S.pending_template, S.pending_baseline_id = nil, nil
+    S.pending_baseline35,S.pending_system35=nil,nil
     S.my_tag_is_auto = was_our_request
 
     if not was_our_request then

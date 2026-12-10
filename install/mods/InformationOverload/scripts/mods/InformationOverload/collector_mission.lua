@@ -61,6 +61,25 @@ return function(mod,api,C,deps)
         local marks=m.completion_markers or {};local boss=mod.io_display_options and (mod.io_display_options()or {}).boss_map_timing;local stop=boss and marks.boss_death or marks.victory_request or marks.victory_transition or marks.outro_start
         local now=stop or mission_time();return now and math.max(0,now-origin)
     end
+    -- SMM 1.14 compatibility: expose scalar data from the same current
+    -- collector tracker as timer_seconds, never a history/dashboard tracker.
+    -- No change to timing, persistence or the ordinary mission lifecycle.
+    C.mission_clock_snapshot35=function(self)
+        local state=Managers.state
+        if not api.enabled() or not state or not mission_manager or mission_manager~=state.mission or ended then return end
+        local m=api.tracker().mission
+        local c=m and m.context
+        if not c or m.ended_clock~=nil or c.mission_name~=mission_manager:mission_name()
+            or c.mode=="mortis" and api.mortis.owner()~=state.game_mode then return end
+        local sync=m.timing_diagnostics and m.timing_diagnostics.clock_sync
+        local marks=m.completion_markers or {}
+        return {mission_name=c.mission_name,mission_instance=c.mission_instance,native_session_id=c.native_session_id,
+            character=c.character,solo=c.solo,mode=c.mode,full=m.full,resumed=m.resumed,
+            timing_origin=m.timing_origin,seconds=self:timer_seconds(),
+            sync_session=sync and sync.session_id,sync_source=sync and sync.source,
+            sync_seconds=sync and sync.server_clock_seconds,
+            terminal=marks.victory_request~=nil or marks.victory_transition~=nil or marks.outro_start~=nil or marks.boss_death~=nil}
+    end
     function Mission:observe_context(c)
         -- Mission identity is the manager instance, not a name that may repeat.
         local manager = Managers.state.mission

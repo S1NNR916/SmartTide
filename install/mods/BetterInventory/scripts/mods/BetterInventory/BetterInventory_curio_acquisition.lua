@@ -504,7 +504,7 @@ local function rotation_gate_status(mod)
 end
 
 local function purchase_receipt_state(mod,candidate)
-    return CurioLedger.receipt_for(mod,state,state.rotation_boundary_ms,candidate)
+    return CurioLedger.receipt_for(mod,state,candidate and candidate._purchase_ledger_boundary_ms or state.rotation_boundary_ms,candidate)
 end
 local function record_receipt(mod,candidate,status,reason,gear_ids,native_transaction_id,native_error34)
     -- A native Promise can settle after a user changes character or world.
@@ -1409,7 +1409,7 @@ local function finish_pass()
 	state.weapon108_purchase_account_key = nil
 end
 
-local function schedule_funds_wait(mod, count, minimums)
+local function schedule_funds_wait(mod, count, minimums, complete63)
 	state.completed = false
 	state.scheduled = true
 	state.started = false
@@ -1422,9 +1422,10 @@ local function schedule_funds_wait(mod, count, minimums)
     if type(minimums)=='table' and next(minimums) and type(CurioPurchase.check_funds_wait58)=='function' then
         local stamp=application_time()
         state.funds58_wait={minimums=minimums,account=state.account_key,boundary=state.funds_wait_boundary_ms,
-            context=state.active_context,token=state.token,started_at=stamp,next_check=stamp+90}
-        log_info(mod,string.format('FUNDS58 state=WAIT_WALLET_ONLY credits_min=%s marks_min=%s poll_s=90 safety_rescan_s=600',
-            tostring(minimums.credits or 'N/A'),tostring(minimums.marks or 'N/A')))
+            context=state.active_context,token=state.token,started_at=stamp,next_check=stamp+90,
+            revision63=mod._bi_economic_revision53 or 0,safety63=complete63 and 600 or 180}
+        log_info(mod,string.format('FUNDS58 state=WAIT_WALLET_ONLY credits_min=%s marks_min=%s poll_s=90 safety_rescan_s=%d',
+            tostring(minimums.credits or 'N/A'),tostring(minimums.marks or 'N/A'),state.funds58_wait.safety63))
     end
 	state.operation_snapshot = nil
 	log_diagnostic(mod, string.format(
@@ -1444,7 +1445,8 @@ function CurioAcquisition.funds_ready58(mod)
     local t=application_time();local now=server_time()
     if w.account~=state.account_key or w.account~=current_account_key() or w.context~=state.active_context
         or w.token~=state.token or w.boundary~=state.funds_wait_boundary_ms or not w.boundary
-        or now and now>=w.boundary+STORE_ROTATION_GRACE_MS or t-w.started_at>=600 then
+        or now and now>=w.boundary+STORE_ROTATION_GRACE_MS or t-w.started_at>=(w.safety63 or 180)
+        or (mod._bi_economic_revision53 or 0)~=w.revision63 then
         state.funds58_wait=nil;return true
     end
     if w.ready then state.funds58_wait=nil;return true end
@@ -1513,6 +1515,56 @@ end
 -- startup; never reload the guard module (which would lose pending state).
 local lifecycle_account_guard146 = nil
 GodrollLifecycle.configure({
+    mutation_guard63=function() return lifecycle_account_guard146 end,
+    claim_earned63=function(service,data)
+        local guard=lifecycle_account_guard146
+        if not guard or type(guard.scope)~='function' or guard.has_pending() then return Promise.rejected('MASTERY_ACCOUNT_MUTATION_PENDING63') end
+        return guard.scope().with_owned_call(function()return service:claim_levels_by_new_exp(data,0)end)
+    end,
+    progression_settled61=function(mod,owner,old,new)
+        local ok,history=CurioLedger.settle_progression61(mod,owner,old,new)
+        if ok then state.rotation_history=history end
+        return ok==true
+    end,
+    progression_purchase61=function(mod,token,candidate,scope,boundary,rotation63)
+        local now=server_time()
+        local rotation=tonumber(rotation63 or state.rotation_boundary_ms)
+        if not context_is_current(mod,token) or type(candidate)~='table' or type(scope)~='table'
+            or not now or not sane_rotation_boundary(rotation,now) or rotation<=now+5000 or current_account_key()~=state.account_key
+            or type(boundary)~='number' or boundary<=now+5000 then
+            return Promise.resolved({reason='PROGRESSION_PURCHASE_CONTEXT_UNVERIFIED61'})
+        end
+        for k,v in pairs(scope) do candidate[k]=v end
+        candidate._purchase_ledger_boundary_ms=rotation
+        candidate._purchase_ledger_account_key=state.account_key
+        local function dispatch(c)
+            local guard=lifecycle_account_guard146
+            if not guard or guard.has_pending() or not context_is_current(mod,token) then return false,'ACCOUNT_MUTATION_CONFLICT69' end
+            local ok,why=record_receipt(mod,c,'PURCHASE_PENDING','POST_WILL_DISPATCH')
+            if ok then state.purchase_requests_inflight=state.purchase_requests_inflight+1 end
+            return ok,why,ok and guard.scope() or nil
+        end
+        local function settle()state.purchase_requests_inflight=math.max(0,state.purchase_requests_inflight-1) end
+        return GodrollLifecycle.qualify_purchase61(mod,token,CurioStore,candidate,scope):next(function(c)
+            for k,v in pairs(scope) do if c[k]~=v then return {reason='PROGRESSION_SCOPE_CHANGED61'} end end
+            return revalidate_and_purchase(mod,token,c,dispatch,settle):next(function(r)
+                if r and (r.status=='purchased' or r.status=='already_settled') then
+                    local links=GodrollLifecycle.cleanup_safety28.progression_links61(mod)
+                    local link=links and links[scope.progression_old61]
+                    if not link or link.owner~=tostring(candidate.character_id) or link.pattern~=scope.progression_pattern61
+                        or link.template~=scope.progression_template61 or link.wave~=scope.progression_wave61
+                        or link.offer_id~=candidate.offer_id or link.store~=candidate.store_kind
+                        or link.store_catalogue~=candidate.store_catalogue or link.rotation~=rotation
+                        or type(link.native_transaction_id)~='string' or link.native_transaction_id=='' then
+                        return {reason='PROGRESSION_PURCHASE_LINK_UNVERIFIED63'}
+                    end
+                    refresh_after_purchase()
+                    return {reason='GODROLL_PURCHASE_SETTLED61',progress=true,gear_id=link.new}
+                end
+                return {reason=r and (r.reason or r.status) or 'PROGRESSION_PURCHASE_UNKNOWN61'}
+            end)
+        end)
+    end,
     migration_reschedule32=function(mod,owner,reason)
         if state.character32~=owner then return end
         local retries=state.migration_retries32 or 0
@@ -1717,6 +1769,11 @@ local function policy_wait53(deferred, scan, requests, purchased)
     end
     return stable and 'await_evidence53' or 'partial_retry_backoff'
 end
+local function finish_purchase_turn69()
+    local turn=state.purchase_turn69
+    state.purchase_turn69=nil
+    if turn and turn.promise:is_pending() then turn.promise:resolve(true) end
+end
 local function purchase_candidates(mod, token, candidates, boundary_ms, owned_policy, scan_complete, scan_result)
     local purchased = {}
     local insufficient = {}
@@ -1736,17 +1793,32 @@ local function purchase_candidates(mod, token, candidates, boundary_ms, owned_po
         candidate._purchase_ledger_boundary_ms=boundary_ms
         candidate._purchase_ledger_account_key=report_account_key
     end
+    local purchase_lease69
     local function purchase_dispatched(candidate)
-        local okay,reason=record_receipt(mod,candidate,"PURCHASE_PENDING","POST_WILL_DISPATCH")
-        if not okay then return false,reason end
+        local guard=lifecycle_account_guard146
+        if purchase_lease69 or not context_is_current(mod,token) or not guard or guard.has_pending()
+            or (guard.wallet_pending66 and guard.wallet_pending66()) or Consecration.busy()
+            or (guard.claim_busy63 and guard.claim_busy63()) then return false,'ACCOUNT_MUTATION_CONFLICT69' end
+        local lease=CurioAcquisition.menu56_acquire and CurioAcquisition.menu56_acquire('catalogue_purchase69',nil)
+        if not lease then return false,'ACCOUNT_LEASE_BUSY69' end
+        local ok,okay,reason=pcall(record_receipt,mod,candidate,"PURCHASE_PENDING","POST_WILL_DISPATCH")
+        if not ok or not okay then
+            CurioAcquisition.menu56_release('catalogue_purchase69',lease)
+            return false,ok and reason or 'PURCHASE_INTENT_PERSIST_FAILED69'
+        end
+        purchase_lease69=lease
         request_count=request_count+1
         state.purchase_requests_inflight=state.purchase_requests_inflight+1
-        return true,"PERSISTED_PURCHASE_INTENT"
+        return true,"PERSISTED_PURCHASE_INTENT",guard.scope()
     end
 
-	local function purchase_settled()
-		state.purchase_requests_inflight = math.max(0, state.purchase_requests_inflight - 1)
-	end
+    local function purchase_settled()
+        if purchase_lease69 then
+            CurioAcquisition.menu56_release('catalogue_purchase69',purchase_lease69)
+            purchase_lease69=nil
+            state.purchase_requests_inflight=math.max(0,state.purchase_requests_inflight-1)
+        end
+    end
 
 	for index = 1, #candidates do
 		local candidate = candidates[index]
@@ -1831,7 +1903,9 @@ local function purchase_candidates(mod, token, candidates, boundary_ms, owned_po
                 tostring(candidate.rarity or 'NATIVE_RARITY_UNAVAILABLE'),tostring(candidate.price or 'UNKNOWN'),
                 tostring(candidate.currency or 'UNKNOWN'),tostring(candidate.curio_variant_id or
                     (candidate.weapon_template and 'N/A_WEAPON_EXACT_MK' or 'NATIVE_VARIANT_UNAVAILABLE'))))
-            return revalidate_and_purchase(mod, token, candidate, purchase_dispatched, purchase_settled):next(function(result)
+            return GodrollLifecycle.qualify_purchase61(mod,token,CurioStore,candidate):next(function(qualified)
+                return revalidate_and_purchase(mod,token,qualified,purchase_dispatched,purchase_settled)
+            end):next(function(result)
                 local status=type(result)=="table" and result.status or "unconfirmed"
                 local reason=type(result)=="table" and result.reason or "NO_PURCHASE_RESULT"
                 local relevant=type(result)=="table" and result.candidate or candidate
@@ -1862,7 +1936,7 @@ local function purchase_candidates(mod, token, candidates, boundary_ms, owned_po
 					-- BetterInventory 3.7.1+: preserve upstream automatic Curio consecration.
 					-- Our mixed acquisition pass also buys GodRoll weapons, so only ordinary
 					-- Curio candidates may enter the Curio consecration FIFO.
-					if result.candidate.kind ~= "godroll" and mod:get("automatic_curio_consecrate_transcendent") ~= false then
+					if result.candidate.kind ~= "godroll" and result.candidate.curio_is_godroll == true and mod:get("automatic_curio_consecrate_transcendent") ~= false then
 						local saved, save_error = pcall(Consecration.enqueue, mod, report_account_key, result.candidate.character_id, result.purchased_items)
 						if not saved then
 							log_info(mod, "Could not persist Curio consecration receipt: " .. tostring(save_error))
@@ -1884,6 +1958,13 @@ local function purchase_candidates(mod, token, candidates, boundary_ms, owned_po
 
 					purchased[#purchased + 1] = result.candidate
 					CurioStore.record_owned_candidate(result.candidate, owned_policy)
+                    if index<#candidates and context_is_current(mod,token) and not state.purchase_turn69
+                        and state.purchase_requests_inflight==0 and Consecration.turn_due69(mod) then
+                        local gate=Promise:new()
+                        state.purchase_turn69={promise=gate,token=token,account=report_account_key,backend=Managers.backend,
+                            deadline=application_time()+12,serial=Consecration.turn_serial69()}
+                        return gate
+                    end
                 elseif result and result.status == "insufficient_funds" and result.candidate then
                     result.candidate._funds58=result.funds_wait58
                     insufficient[#insufficient+1]=result.candidate
@@ -1903,8 +1984,17 @@ local function purchase_candidates(mod, token, candidates, boundary_ms, owned_po
 		if context_is_current(mod, token) then
 			-- All candidate purchases have been attempted. Do not consume crafting
 			-- materials while an offer still awaits funds.
-            state.weapon108_purchase_pass_complete = #insufficient==0 and #deferred==0
-                and scan_complete==true
+            -- Definitive, quoted lack of funds is not an unresolved purchase.
+            -- Allow the existing global progression owner to plan independent
+            -- work; the live global scan still fences dedicated fodder.
+            local unavailable63=true
+            for _,c in ipairs(insufficient) do
+                local q=c._funds58
+                if type(q)~="table" or (q.currency~="credits" and q.currency~="marks") or type(q.minimum)~="number"
+                    or q.minimum<0 or q.minimum>=math.huge or q.minimum~=q.minimum then unavailable63=false;break end
+            end
+            state.weapon108_purchase_pass_complete = unavailable63 and #deferred==0 and scan_complete==true
+            if #insufficient>0 and state.weapon108_purchase_pass_complete then log_info(mod,"PROGRESSION63 store=QUALIFIED_UNAFFORDABLE independent_work=true") end
 			state.weapon108_purchase_account_key = state.account_key
             -- The scan already performed all-owner auto-favorite. Without an
             -- active owner or new purchase there is no legal maintenance to do.
@@ -1952,7 +2042,8 @@ local function purchase_candidates(mod, token, candidates, boundary_ms, owned_po
             -- Remember the unpaid offers even when ownership propagation takes
 			-- precedence for a few seconds. The watcher is resumed after sync.
             local minimums={}
-            local known=scan_complete==true and #deferred==0
+            local known=true
+            local coverage63=scan_complete==true and #deferred==0
             for _,candidate in ipairs(insufficient) do
                 local requirement=candidate._funds58
                 local currency=type(requirement)=='table' and requirement.currency
@@ -1961,7 +2052,7 @@ local function purchase_candidates(mod, token, candidates, boundary_ms, owned_po
                 else minimums[currency]=math.min(minimums[currency] or amount,amount) end
                 candidate._funds58=nil
             end
-			schedule_funds_wait(mod, #insufficient, known and minimums or nil)
+			schedule_funds_wait(mod, #insufficient, known and minimums or nil,coverage63)
 		end
 
 		if type(cleanup_result) == "table" and cleanup_result.propagation_pending == true then
@@ -2267,6 +2358,7 @@ local function initialize_context(mod, context)
     state.owned55_token=nil;state.owned55_retry_at=nil;state.owned55_revision=nil;state.partial_backoff55=nil
 	reset_read_requests()
 	state.token = state.token + 1
+    finish_purchase_turn69()
 	state.active_context = context
 	state.context_entry_id = state.context_entry_id + 1
 	state.entry_consumed = false
@@ -2378,6 +2470,7 @@ CurioAcquisition.cancel = function(unloading)
 	Consecration.cancel()
 	reset_read_requests(not unloading)
 	state.token = state.token + 1
+    finish_purchase_turn69()
 	state.active_context = nil
 	state.entry_consumed = false
 	state.completed = false
@@ -2487,21 +2580,68 @@ end
 -- BetterInventory 3.7.1+: Curio consecration shares the same account-mutation
 -- owner as Auto Crafter, discard and our GodRoll lifecycle. The context callback
 -- intentionally refuses unsafe/loading/matchmaking states.
-CurioAcquisition.set_consecration_dependencies = function(mod, guard, acquire, release)
+function CurioAcquisition.sync_write_blocker64(mod)
+    local ledger=GodrollLifecycle.cleanup_safety28
+    local journal,known,why=ledger.journal_status42(mod)
+    if not known or type(journal)~='table' or type(journal.offer_receipts)~='table' then
+        -- Do not introduce a new native-report hold on first use; the existing
+        -- destructive and purchase journal admission remains fail closed.
+        if not pending_godroll_sync_expectations() and (why=='ABSENT_UNINITIALIZED_OR_LOST' or why=='ACCOUNT_ENTRY_ABSENT') then return nil end
+        return 'PURCHASE_JOURNAL_UNKNOWN64'
+    end
+    for _,r in pairs(journal.offer_receipts) do
+        if type(r)~='table' then return 'PURCHASE_RECEIPT_UNKNOWN64' end
+        if r.status=='PURCHASE_PENDING' or r.status=='PURCHASE_ACK_UNCONFIRMED' or r.status=='PURCHASE_UNCONFIRMED' then
+            return 'PURCHASE_RECEIPT_UNRESOLVED64'
+        end
+    end
+    -- Settled weapon propagation is not a native Curio mutation. The actual
+    -- account lease, native fence and final item/wallet reads remain required.
+    return nil
+end
+
+-- Only known ACK-bound, disjoint gear may avoid the historical receipt
+-- propagation hold. Malformed/unknown or colliding entries remain fenced.
+function CurioAcquisition.rarity_write_blocker69(mod,id)
+    if state.purchase_requests_inflight>0 or state.godroll_lifecycle_inflight
+        or state.started and not state.purchase_turn69 then return 'ACTUAL_OR_UNYIELDED_ACQUISITION69' end
+    if not lifecycle_account_guard146 or lifecycle_account_guard146.has_pending() then return 'ACTUAL_NATIVE_WRITE69' end
+    local blocker=CurioAcquisition.sync_write_blocker64(mod)
+    if blocker~='PURCHASE_RECEIPT_UNRESOLVED64' then return blocker end
+    local pending=CurioLedger.pending68(mod)
+    if not pending or #pending.rows==0 or pending.unbound>0 then return blocker end
+    if id then
+        for _,entry in ipairs(pending.rows) do
+            for _,gear_id in ipairs(entry.row.gear_ids) do
+                if gear_id==id then return blocker end
+            end
+            if entry.row.progression_old61==id or entry.row.old_keeper38==id then return blocker end
+        end
+    end
+    return nil
+end
+CurioAcquisition.set_consecration_dependencies = function(mod, guard, acquire, release, lease_current)
     lifecycle_account_guard146=guard
     CurioAcquisition.menu56_acquire=acquire;CurioAcquisition.menu56_release=release
+    CurioAcquisition.lease_current69=lease_current
 	Consecration.configure({
-		guard = guard, acquire = acquire, release = release,
+		guard = guard, acquire = acquire, release = release, lease_current69 = lease_current,
+        write_blocker64 = function(m,id) return CurioAcquisition.rarity_write_blocker69(m,id) end,
 		account = function() return current_account_key() end,
-        on_confirmed = function(_, gear_id)
-            -- One bounded lifecycle-only request after verified max rarity.
-            -- It does NOT reopen the vendor, buy another Curio or mutate here.
-            if mod:get("automatic_curio_complete_final_t4") ~= false then
-                CurioAcquisition.schedule_cleanup_only(mod, "verified-curio-transcendent:" .. tostring(gear_id):sub(-8))
-            end
+        verify_godroll59 = function(_,item,profile)
+            return CurioStore.curio_is_godroll(CurioStore.curio_verdict(item,archetype_name(profile)))==true
+        end,
+        trait_intent_pending59 = function(m,owner,id)
+            local lane=m:io_dofile("BetterInventory/scripts/mods/BetterInventory/BetterInventory_curio_t4_finish36")
+            return not lane or type(lane.rarity_conflict64)~='function' or lane.rarity_conflict64(m,owner,id)
+        end,
+        reconcile_traits62 = function(m,profiles,gear)
+            local lane=m:io_dofile("BetterInventory/scripts/mods/BetterInventory/BetterInventory_curio_t4_finish36")
+            if not lane or type(lane.reconcile_snapshot62)~='function' then return false end
+            return lane.reconcile_snapshot62(m,profiles,gear)
         end,
 		context = function()
-			if not backend_ready() or state.started or state.purchase_requests_inflight > 0 or state.godroll_lifecycle_inflight == true then return end
+			if not backend_ready() then return end
 			local party = Managers and Managers.party_immaterium
 			if party and type(party.is_in_matchmaking) == "function" and party:is_in_matchmaking() then return end
 			local ui = Managers and Managers.ui
@@ -2573,6 +2713,7 @@ CurioAcquisition.on_setting_changed = function(mod, setting_id)
 		end
 	elseif setting_id ~= "automatic_curio_diagnostic_logging" and setting_id ~= "automatic_curio_rescan_on_store_refresh" and setting_id ~= "automatic_curio_favorite_purchased_curios" and setting_id ~= "automatic_curio_consecrate_transcendent" and type(setting_id) == "string" and string.sub(setting_id, 1, 16) == "automatic_curio_" and state.started then
 		state.token = state.token + 1
+        finish_purchase_turn69()
 		state.completed = true
 		state.scheduled = false
 		state.started = false
@@ -2580,6 +2721,76 @@ CurioAcquisition.on_setting_changed = function(mod, setting_id)
 end
 
 -- Fair menu queue; no shop rotation is required or consumed by this lane.
+function CurioAcquisition.recover_purchase68(mod,blocked)
+    -- Same serialized lease as existing purchase/owned lanes. No new POST.
+    if state.purchase_recovery68 then
+        local work=state.purchase_recovery68
+        if application_time()-(work.started or application_time())<45 then return true end
+        state.purchase_recovery68=nil
+        CurioAcquisition.menu56_release('purchase_receipt_recovery68',work.lease)
+        if state.purchase_retry68 then state.purchase_retry68.due=application_time()+15 end
+        log_info(mod,'PURCHASE_RECOVERY68 READ_TIMEOUT_NO_MUTATION')
+        return false
+    end
+    if blocked or state.started or state.godroll_lifecycle_inflight or state.purchase_requests_inflight>0
+        or Consecration.busy() or not backend_ready() or not lifecycle_account_guard146
+        or lifecycle_account_guard146.has_pending()~=false then return false end
+    local probe_now=application_time()
+    local probe_revision=mod._bi_economic_revision53 or 0
+    if state.purchase_probe_revision68==probe_revision and probe_now<(state.purchase_probe_due68 or 0) then return false end
+    state.purchase_probe_revision68=probe_revision;state.purchase_probe_due68=probe_now+1
+    local pending=CurioLedger.pending68(mod)
+    if not pending or #pending.rows==0 then state.purchase_retry68=nil;return false end
+    local now=application_time()
+    local key_parts={pending.account,pending.save}
+    for _,entry in ipairs(pending.rows) do key_parts[#key_parts+1]=entry.key..':'..entry.row.status..':'..tostring(entry.row.updated_at_ms) end
+    local key=table.concat(key_parts,'|')
+    local retry=state.purchase_retry68
+    local revision=mod._bi_economic_revision53 or 0
+    if not retry or retry.key~=key then
+        retry={key=key,due=0,checked={},revision=revision};state.purchase_retry68=retry
+        log_info(mod,'PURCHASE_RECOVERY68 pending='..#pending.rows..' unbound='..pending.unbound..' no_offer_rotation_dependency=true')
+    end
+    if retry.revision~=revision then retry.revision=revision;retry.checked={};retry.due=0 end
+    if now<retry.due then return false end
+    local candidate
+    for _,entry in ipairs(pending.rows) do
+        if entry.bound and now>=(retry.checked[entry.key] or 0) then candidate=entry;break end
+    end
+    if not candidate then retry.due=now+15;return false end
+    local lease=CurioAcquisition.menu56_acquire and CurioAcquisition.menu56_acquire('purchase_receipt_recovery68',nil)
+    if not lease then return false end
+    local token,backend,account=state.token,Managers.backend,pending.account
+    local work={token=token,lease=lease,started=application_time()};state.purchase_recovery68=work
+    local function current()
+        return state.purchase_recovery68==work and state.token==token and Managers.backend==backend
+            and current_account_key()==account and context_is_current(mod,token)
+            and type(CurioAcquisition.lease_current69)=='function'
+            and CurioAcquisition.lease_current69('purchase_receipt_recovery68',lease)
+            and lifecycle_account_guard146.has_pending()==false
+    end
+    local function done(result)
+        if state.purchase_recovery68~=work then return end
+        state.purchase_recovery68=nil
+        CurioAcquisition.menu56_release('purchase_receipt_recovery68',lease)
+        retry.checked[candidate.key]=application_time()+60
+        retry.due=application_time()+2
+        log_info(mod,'PURCHASE_RECOVERY68 '..tostring(result and result.reason or 'READ_FAILED')..' owner_scoped=true')
+        if result and result.confirmed and state.token==token and current_account_key()==account then
+            state.purchase_retry68=nil
+            state.menu56_due=state.menu56_due or {};state.menu56_due[result.owner]=0
+            state.recovered_owner69={owner=result.owner,token=token,account=account}
+            state.menu56_next=0;state.owned57_next=0;state.owned55_retry_at=nil
+            -- Existing exact propagation/cleanup routes can now see the gear.
+            CurioAcquisition.schedule_cleanup_only(mod,'purchase_ack_recovered68')
+        end
+    end
+    local ok,chain=pcall(CurioLedger.recover_acknowledged68,mod,state,candidate,current)
+    if not ok or not chain or type(chain.next)~='function' then done({reason='RECOVERY_START_FAILED68'})
+    else chain:next(done,function()done({reason='RECOVERY_READ_FAILED68'})end) end
+    return true
+end
+
 function CurioAcquisition.try_menu_owned56(mod,automatic_discard_busy)
     local M=CurioAcquisition.menu56
     if state.active_context~='operative_selection' or not state.menu56_view or not M or type(M.ready)~='function'
@@ -2593,10 +2804,26 @@ function CurioAcquisition.try_menu_owned56(mod,automatic_discard_busy)
         or type(GodrollLifecycle.cleanup_menu56)~='function' then return false end
     local view=state.menu56_view;local now=application_time()
     if now<(state.menu56_next or 0) or not M.ready(view,true) then return false end
+    local receipts=CurioLedger.pending68(mod)
+    if not receipts or #receipts.rows>0 then
+        state.menu56_next=now+10
+        return false -- exact recovery above, not eight identical cleanup holds
+    end
     local rows=M.roster(view,function(profile)return profile_is_enabled(mod,profile) and CurioProfiles.character_is_enabled(mod,profile.character_id) end)
     if not rows then state.menu56_next=now+10;return false end
     state.menu56_due=state.menu56_due or {};state.menu56_counts=state.menu56_counts or {}
-    local owner=M.choose(rows,state.menu56_due,state.menu56_last,now)
+    local owner
+    local resume=GodrollLifecycle.next_owner61(mod,true)
+    if resume then
+        for _,id in ipairs(rows) do if id==resume.owner and (state.menu56_due[id] or 0)<=now then owner=id;break end end
+    end
+    local recovered=state.recovered_owner69
+    if not owner and recovered and recovered.token==state.token and recovered.account==current_account_key() then
+        for _,id in ipairs(rows) do
+            if id==recovered.owner and (state.menu56_due[id] or 0)<=now then owner=id;break end
+        end
+    end
+    owner=owner or M.choose(rows,state.menu56_due,state.menu56_last,now)
     if not owner then return false end
     local token,account=state.token,current_account_key()
     if account=='default' or account~=state.account_key then return false end
@@ -2611,6 +2838,7 @@ function CurioAcquisition.try_menu_owned56(mod,automatic_discard_busy)
     local scope=M.scope(view,owner,context,lifecycle_account_guard146)
     if not scope then CurioAcquisition.menu56_release('owned_menu56',lease);state.menu56_due[owner]=now+30;return false end
     state.menu56_last=owner
+    if recovered and recovered.owner==owner then state.recovered_owner69=nil end
     state.started=true;state.godroll_lifecycle_inflight=true
     state.purchase_requests_inflight=state.purchase_requests_inflight+1
     log_info(mod,'MENU56 owner='..owner..' state=START roster='..#rows..' native_scope=EXPLICIT')
@@ -2642,6 +2870,16 @@ function CurioAcquisition.try_menu_owned56(mod,automatic_discard_busy)
 end
 
 CurioAcquisition.update = function(mod, dt, automatic_discard_busy)
+    local paused=state.purchase_turn69
+    if paused and (paused.token~=state.token or paused.backend~=(Managers and Managers.backend)
+        or paused.account~=current_account_key() or not context_is_current(mod,paused.token)) then
+        -- Invalidate before waking the chain, including account change/reload.
+        if paused.token==state.token then state.token=state.token+1;state.started=false end
+        finish_purchase_turn69()
+    end
+    -- An already-qualified Pokuty native commit receives the next available
+    -- existing scheduler turn; ongoing native receipts continue settling.
+    if type(mod.penance_window_requested67)=="function" and mod.penance_window_requested67() then automatic_discard_busy=true end
 	local update_dt = math.max(tonumber(dt) or 0, 0)
 	local profile_work_pending = CurioProfiles.needs_update()
 	local completed_idle = (state.completed or state.waiting53~=nil)
@@ -2773,12 +3011,29 @@ CurioAcquisition.update = function(mod, dt, automatic_discard_busy)
 	end
 
     local admission57=CurioAcquisition.memory57 and CurioAcquisition.memory57.admit(mod)
+    local turn=state.purchase_turn69
+    if turn then
+        local current=turn.token==state.token and turn.account==current_account_key() and turn.backend==Managers.backend
+            and context_is_current(mod,turn.token)
+        if not current then finish_purchase_turn69();return end
+        local actual_busy=automatic_discard_busy or state.purchase_requests_inflight>0 or state.godroll_lifecycle_inflight
+        if not Consecration.busy() and (Consecration.turn_serial69()~=turn.serial or application_time()>=turn.deadline
+            or not Consecration.turn_due69(mod)) then
+            -- Never release an in-flight rarity lease on this deadline.
+            if not lifecycle_account_guard146.has_pending() and not actual_busy then finish_purchase_turn69() end
+        else
+            Consecration.update(mod,update_dt,actual_busy or (not admission57 and not Consecration.busy()),CurioAcquisition.rarity_write_blocker69(mod)~=nil)
+        end
+        return
+    end
+    if admission57 and CurioAcquisition.recover_purchase68(mod,automatic_discard_busy) then return end
 	Consecration.update(mod, update_dt, (not admission57 and not Consecration.busy()) or automatic_discard_busy
 		or state.started
 		or state.purchase_requests_inflight > 0
-		or state.godroll_lifecycle_inflight == true
-		or pending_godroll_sync_expectations() ~= nil)
-	if Consecration.busy() then return end
+		or state.godroll_lifecycle_inflight == true,
+        CurioAcquisition.rarity_write_blocker69(mod)~=nil)
+    if Consecration.busy() then return end
+    if lifecycle_account_guard146 and type(lifecycle_account_guard146.claim_busy63)=="function" and lifecycle_account_guard146.claim_busy63() then return end
     if state.active_context=='operative_selection' and not state.menu56_view then
         local ui=Managers and Managers.ui
         if ui and type(ui.view_instance)=='function' then state.menu56_view=ui:view_instance('main_menu_view') end
@@ -2811,6 +3066,10 @@ CurioAcquisition.update = function(mod, dt, automatic_discard_busy)
         and type(GodrollLifecycle.cleanup_owned55)=='function'
         and lifecycle_account_guard146 and type(lifecycle_account_guard146.has_pending)=='function'
         and lifecycle_account_guard146.has_pending()==false then
+        -- Same account-operation lease as the existing menu and crafting owners.
+        -- No new independent purchaser; the H40 owner runs inside this cycle.
+        local lease=CurioAcquisition.menu56_acquire and CurioAcquisition.menu56_acquire('owned_hub64',nil)
+        if not lease then return end
         local token=state.token
         state.owned55_token=token;state.owned55_revision=owned_revision;state.owned55_retry_at=nil
         state.external_cleanup_pending=false;state.external_cleanup_reason=nil
@@ -2819,6 +3078,7 @@ CurioAcquisition.update = function(mod, dt, automatic_discard_busy)
         local done=false
         local function settled(result)
             if done then return end;done=true
+            CurioAcquisition.menu56_release('owned_hub64',lease)
             state.godroll_lifecycle_inflight=false
             state.purchase_requests_inflight=math.max(0,state.purchase_requests_inflight-1)
             if context_is_current(mod,token) then
@@ -2880,7 +3140,7 @@ CurioAcquisition.update = function(mod, dt, automatic_discard_busy)
 		return
 	end
 
-	if state.active_context == "morningstar" and automatic_discard_busy then
+	if automatic_discard_busy then
 		return
 	end
 
@@ -3012,11 +3272,40 @@ end
 
 CurioAcquisition.consecration_busy = Consecration.busy
 
+-- Wallet presentation can read while catalogue/owned planners hold a lease.
+function CurioAcquisition.wallet_write_pending66()
+    return not lifecycle_account_guard146 or lifecycle_account_guard146.has_pending()
+        or (type(lifecycle_account_guard146.wallet_pending66)=='function' and lifecycle_account_guard146.wallet_pending66())
+        or Consecration.mutation_inflight()
+end
+
 CurioAcquisition.account_mutation_inflight = function()
 	return state.purchase_requests_inflight > 0
 		or state.godroll_lifecycle_inflight == true
-		or pending_godroll_sync_expectations() ~= nil
+		or CurioAcquisition.sync_write_blocker64(get_mod('BetterInventory'))~=nil
 		or Consecration.mutation_inflight()
+end
+
+-- A native ACK with exact saved UUID attribution proves the old purchase
+-- was dispatched and acknowledged. A read/earned-reward claim can use its
+-- own exact track authority without assuming the item has propagated.
+-- Unbound/unknown transactions and actual active owners remain fenced.
+function CurioAcquisition.claim_write_conflict68()
+    if state.purchase_requests_inflight>0 or state.godroll_lifecycle_inflight or Consecration.mutation_inflight() then return true end
+    local mod=get_mod('BetterInventory')
+    local blocker=CurioAcquisition.sync_write_blocker64(mod)
+    if not blocker then return false end
+    if blocker~='PURCHASE_RECEIPT_UNRESOLVED64' then return true end
+    local pending=CurioLedger.pending68(mod)
+    return not pending or #pending.rows==0 or pending.unbound>0
+end
+function CurioAcquisition.claim_recovery_ready63()
+    if not backend_ready() or state.started or CurioAcquisition.claim_write_conflict68() or Consecration.busy() then return false end
+    local party=Managers and Managers.party_immaterium
+    local ui=Managers and Managers.ui
+    if party and type(party.is_in_matchmaking)=="function" and party:is_in_matchmaking() then return false end
+    if ui and type(ui.view_active)=="function" and ui:view_active("loading_view") then return false end
+    return state.active_context=="morningstar" and is_morningstar() or state.active_context=="operative_selection" and is_operative_selection()
 end
 
 CurioAcquisition.godroll_lifecycle_inflight = function()
@@ -3038,8 +3327,10 @@ CurioAcquisition.priority_pending = function(mod)
         and reason ~= "account_operation_deferred"
 end
 
-CurioAcquisition.defer_for_account_operation = function(mod)
-    if CurioAcquisition.priority_pending(mod) then
+CurioAcquisition.defer_for_account_operation = function(mod,penance67)
+    -- Only a ready managed build may yield a non-dispatched read pass. The
+    -- actual purchase/sync/consecration fences below are unchanged.
+    if CurioAcquisition.priority_pending(mod) and not (penance67==true and not CurioAcquisition.account_mutation_inflight()) then
         return false, "Curio priority pass is not yet complete"
     end
 
@@ -3047,9 +3338,10 @@ CurioAcquisition.defer_for_account_operation = function(mod)
 		return false, "automatic Curio acquisition/consecration has an account write in flight"
 	end
 
-	if state.godroll_lifecycle_inflight == true or pending_godroll_sync_expectations() ~= nil then
-		return false, "automatic Curio acquisition is waiting for authoritative GodRoll ownership"
-	end
+    local sync_pending=pending_godroll_sync_expectations()~=nil
+    if state.godroll_lifecycle_inflight or sync_pending and (penance67~=true or CurioAcquisition.sync_write_blocker64(mod)~=nil) then
+        return false,"automatic Curio acquisition is waiting for authoritative GodRoll ownership"
+    end
 
 	-- Cancels only active processing; the 3.7.x recovery journal remains persisted.
 	Consecration.cancel()
@@ -3064,11 +3356,12 @@ CurioAcquisition.defer_for_account_operation = function(mod)
 		reset_read_requests()
 		CurioProfiles.cancel()
 		state.token = state.token + 1
+        finish_purchase_turn69()
 		state.completed = false
 		state.elapsed = 0
 		state.scan_attempts = 0
 		state.scheduled = enabled(mod) and state.active_context ~= nil
-		state.scheduled_reason = state.scheduled and "account_operation_deferred" or nil
+		state.scheduled_reason = state.scheduled and (sync_pending and "godroll_sync_wait" or "account_operation_deferred") or nil
 		state.started = false
 		state.operation_snapshot = nil
 

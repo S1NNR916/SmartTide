@@ -23,8 +23,6 @@ local _outline_system = nil
 local _outline_system_checked = false
 local _cached_physics_world = nil
 local _physics_world_checked = false
-local _smart_tag_system = nil
-local _smart_tag_checked = false
 
 -- the players head node never changes for a given player unit
 local _los_origin_unit = nil
@@ -88,29 +86,11 @@ local function get_physics_world()
 	return _cached_physics_world
 end
 
-local function get_smart_tag_system()
-	if _smart_tag_checked then
-		return _smart_tag_system
-	end
-
-	local extension_manager = Managers.state.extension
-	if extension_manager then
-		_smart_tag_system = extension_manager:has_system("smart_tag_system")
-				and extension_manager:system("smart_tag_system")
-			or nil
-	end
-
-	_smart_tag_checked = true
-	return _smart_tag_system
-end
-
 mod._clear_outline_caches = function()
 	_outline_system = nil
 	_outline_system_checked = false
 	_cached_physics_world = nil
 	_physics_world_checked = false
-	_smart_tag_system = nil
-	_smart_tag_checked = false
 	_los_origin_unit = nil
 	_los_origin_node = nil
 end
@@ -543,10 +523,10 @@ mod.update_enemy_outlines = function(entry, player_unit)
 		entry._outline_applied = false
 	end
 
-	local smart_tag_system = get_smart_tag_system()
-	local is_tagged = mod.tagged_units[unit] or (smart_tag_system and smart_tag_system:unit_tag_id(unit) ~= nil)
-
-	if is_tagged then
+	local compat = get_mod("DT13Compat")
+	local status = compat and type(compat.smarttag_presence31) == "function" and compat.smarttag_presence31(unit)
+	-- The scan is presentation-only; never use its stale membership as current proof.
+	if status ~= "EMPTY" then
 		if entry._outline_applied then
 			mod.disable_enemy_outlines(unit, entry)
 		end

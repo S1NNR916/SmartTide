@@ -489,8 +489,41 @@ local function mark_matches_offer_contract(mark_master_id, mark_item, mark_detai
 		and displayable_weapon_mark_text(mark_details.sub_display_name)
 end
 
-local function summarize_store(store, source_kind)
-	local offers = safe_member(store, "offers") or {}
+-- Request identity from native Offer:make_purchase; a wallet sequence is
+-- not a purchase receipt. The backend transaction id exists only after ACK.
+local function offer_identity64(offer)
+    local front=safe_member(offer,'_store_front')
+    local data=safe_member(front,'data')
+    local catalog=safe_member(data,'catalog')
+    local price=safe_member(offer,'price')
+    local amount=safe_member(price,'amount')
+    local personal=safe_member(offer,'_is_personal')
+    local owner=safe_member(front,'character_id')
+    local account=safe_member(front,'account_id')
+    local name=safe_member(data,'name')
+    local cid=safe_member(catalog,'id')
+    local oid=safe_member(offer,'offerId')
+    local pid=safe_member(price,'id')
+    if type(personal)~='boolean' or type(owner)~='string' or owner==''
+        or type(account)~='string' or account=='' or type(name)~='string'
+        or type(cid)~='string' or type(pid)~='string' or type(oid)~='string'
+        or type(safe_member(offer,'make_purchase'))~='function' then return nil end
+    local description=safe_member(offer,'description')
+    if type(description)~='table' then return nil end
+    local content={}
+    for key,value in pairs(description) do
+        if key~='gearId' and key~='gear_id' then content[key]=table.clone({value=value}).value end
+    end
+    return {account=account,owner=owner,store=name,catalog=cid,personal=personal,
+        offer=oid,price_id=pid,wallet_owner=safe_member(front,'wallet_owner'),
+        currency=safe_member(amount,'type'),price=tonumber(safe_member(amount,'discounted_price') or safe_member(amount,'amount')),
+        valid_from=tonumber(safe_member(price,'validFrom')) or false,valid_to=tonumber(safe_member(price,'validTo')) or false,
+        description=content,sku=table.clone({value=safe_member(offer,'sku')}).value,
+        owned_skus=table.clone({value=safe_member(offer,'owned_skus')}).value}
+end
+
+local function summarize_store(store, source_kind, classify60)
+	local offers = safe_member(store, "offers")
 	local summary = {
 		available = type(offers) == "table",
 		offer_count = 0,
@@ -579,6 +612,7 @@ local function summarize_store(store, source_kind)
 				preview_expertise=exp_ok and verified==true and tonumber(exp_value) or nil
 			end
 			summary.offers[index] = {
+                native_identity64 = offer_identity64(offer),
                 source_kind = source_kind or 'brunt',
                 expires_at_ms = tonumber(summary.current_rotation_end),
 				expertise_level = preview_expertise,
@@ -593,6 +627,7 @@ local function summarize_store(store, source_kind)
 				price_amount = tonumber(safe_member(amount, "discounted_price") or safe_member(amount, "amount")),
 				rarity = tonumber(safe_member(preview_item, "rarity") or safe_member(description, "rarity")),
 				sku_category = safe_member(sku, "category"),
+                ordinary_verified60 = type(classify60)=="function" and classify60(offer,preview_item)==true or false,
 				slot_type = details.slot_type,
 				sub_display_name = details.sub_display_name,
 				weapon_category = details.weapon_category,
@@ -1504,6 +1539,7 @@ function Backend.new(dependencies)
 		_purchase_wallets = {},
 		_raw_gear = {},
 		_mastery_economy = dependencies.mastery_economy,
+        _claim_guard63 = dependencies.mutation_guard,
 		_services = dependencies.services,
 	}
 
@@ -1779,7 +1815,9 @@ function Backend.new(dependencies)
                or purchase_context.operation~='MASTERY_FODDER_PURCHASE' then
                 return rejected('unverified_financial_context')
             end
-            if purchase_context.stage=='POWER_CAP_200' or purchase_context.stage=='POWER_CAP_300'
+            if purchase_context.stage=='POWER_100' or purchase_context.stage=='POWER_200' or purchase_context.stage=='POWER_300'
+                or purchase_context.stage=='POWER_400' or purchase_context.stage=='POWER_500'
+                or purchase_context.stage=='POWER_CAP_100' or purchase_context.stage=='POWER_CAP_200' or purchase_context.stage=='POWER_CAP_300'
                 or purchase_context.stage=='POWER_CAP_400' or purchase_context.stage=='POWER_CAP_500' then
                 finance_policy='RESERVE_MASTERY_POWER_CAP'
             elseif purchase_context.stage=='MASTERY_LEVEL_20' or purchase_context.stage==nil then
@@ -1879,6 +1917,14 @@ function Backend.new(dependencies)
                         tostring(wallet_type),tostring(live_balance),tostring(quote)))
                 end
                 local audit_tx=PurchaseAudit146.begin(mod,candidate,finance_policy,source_kind=='hourly' and 'HOURLY_ARMOURY' or 'BRUNT_CREDITS_GOODS',live_balance)
+                if purchase_context and purchase_context.admit64 then
+                    local identity=offer_identity64(offer)
+                    if not identity or not table.equals(identity,purchase_context.identity64)
+                        or current_character_id(current_player())~=purchase_context.character_id
+                        or purchase_context.admit64(identity,entry.wallet.lastTransactionId)~=true then
+                        return rejected('dedicated_purchase_dispatch_context_changed64')
+                    end
+                end
 				local arguments = pack_values(offer, entry.wallet)
 				local function purchase()
 					return call_service(store_service, "purchase_item_with_wallet", unpack_values(arguments, 1, arguments.n))
@@ -1914,7 +1960,7 @@ function Backend.new(dependencies)
 
 				-- A transaction-id mismatch is a confirmed rejection before item creation,
 				-- so one fresh-wallet retry is safe. Never retry ambiguous failures.
-				if not retried and transaction_id_mismatch(error_value) then
+				if not (purchase_context and purchase_context.admit64) and not retried and transaction_id_mismatch(error_value) then
 					return fresh_purchase(true)
 				end
 
@@ -2435,6 +2481,57 @@ function Backend.new(dependencies)
 		return self:_read("mastery", "get_mastery_by_pattern", pattern_id)
 	end
 
+    function backend:summarize_store60(store,kind,classifier)
+        return summarize_store(store,kind,classifier)
+    end
+
+    function backend:offer_identity64(offer)
+        return offer_identity64(offer)
+    end
+    function backend:active_fodder_context64(owner)
+        local player=current_player()
+        local access=current_crafting_access(player)
+        return current_character_id(player)==owner and access and access.unlocked==true
+    end
+    -- Backend gear:fetch is the unfiltered, paginated account inventory.
+    -- Do not use the UI summary, cached gear, or an empty fallback as absence.
+    function backend:read_fodder_gear64(owner)
+        local bm=Managers and Managers.backend
+        local gear=bm and bm.interfaces and bm.interfaces.gear
+        local account=bm and bm:account_id()
+        if not account or not gear or type(gear.fetch)~='function' or current_character_id(current_player())~=owner then
+            return rejected('fodder_authoritative_gear_context_unknown64')
+        end
+        return gear:fetch():next(function(raw)
+            if Managers.backend~=bm or bm:account_id()~=account or current_character_id(current_player())~=owner or type(raw)~='table' then
+                return rejected('fodder_authoritative_gear_context_changed64')
+            end
+            local indexed={}
+            for key,row in pairs(raw) do
+                local id=type(row)=='table' and (row.uuid or row.gear_id or row.gearId or key)
+                if type(id)~='string' or id=='' or indexed[id] then return rejected('fodder_gear_shape_unknown64') end
+                indexed[id]=row
+            end
+            self._raw_gear=indexed
+            return indexed
+        end)
+    end
+    function backend:read_mastery_claim63(pattern)
+        local services=self:_services_now()
+        local guard=self._claim_guard63
+        if not services or not services.mastery or not guard or type(guard.read_claim63)~="function" then
+            return rejected("authoritative mastery claim read unavailable63")
+        end
+        return guard.read_claim63(services.mastery,pattern)
+    end
+    function backend:claim_mastery_reward60(mastery_data,index)
+        if type(mastery_data)~="table" or type(index)~="number" or index<0 or index~=math.floor(index) then
+            return rejected("verified native reward index unavailable")
+        end
+        -- Use the existing guarded native reward-chain owner; no extra XP is added.
+        return self:_mutate("mastery","claim_levels_by_new_exp",mastery_data,0)
+    end
+
 	function backend:claim_mastery_levels(mastery_data, added_xp)
 		if type(mastery_data) ~= "table" then
 			return rejected("mastery data unavailable for tier claim")
@@ -2465,6 +2562,7 @@ function Backend.new(dependencies)
     end
 
 	function backend:discover_weapon_catalog(offer, on_stage, admit)
+		if admit and not admit() then return Promise.rejected("optional_read_deferred57") end
 		local function read(service, method, key)
 			if admit and not admit() then return Promise.rejected("optional_read_deferred57") end
 			return self:_catalog_read53(service, method, key)
@@ -2508,6 +2606,7 @@ function Backend.new(dependencies)
 
 			return read("mastery", "get_mastery_by_pattern", parent_pattern)
 		end):next(function (result)
+			if admit and not admit() then return Promise.rejected("optional_read_deferred57") end
 			mastery_data = result
 			report_stage("sticker_book")
 

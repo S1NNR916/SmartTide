@@ -49,6 +49,15 @@ function M.impact_worthy54(def, s, group)
     end
     return false
 end
+-- Finite chemical grenade: only known newly affected recipients justify
+-- the less conservative final-charge exception. Unknown coverage is not fresh.
+function M.tox_fresh_opportunity11(group,s)
+    if type(group)~="table" then return false end
+    local total,high,live=group.tox_new11 or 0,group.tox_new_high11 or 0,
+        group.tox_new_uncontrolled11 or 0
+    return (total>=4 and live>=3) or (high>=1 and total>=2 and live>=2)
+        or (s and s.ally_danger==true and high>=1 and live>=1)
+end
 -- HF66: expensive single-boss grenades only when their KIND is appropriate.
 -- This predicate runs both while choosing a target and on native impact.
 local function boss_open(e)
@@ -101,6 +110,11 @@ function M.direct_impact_worthy14614(def,group,target,s)
         or (target.elite==true and s and s.ally_danger==true)
 end
 -- Snapshot-only rescue arbitration. The runtime computes native impact without RNG.
+function M.holy_worthy33(s,group)
+    return type(group)=="table" and not group.incomplete20 and
+        ((group.unstaggered or 0)>=4 or ((group.high or 0)>=1 and (group.unstaggered or 0)>=2)
+        or s.ally_danger==true and (group.unstaggered or 0)>=2)
+end
 local function beast_rescue_candidate(s,id)
     local caps=s.beast_caps and s.beast_caps[id]
     if not caps then return nil end
@@ -120,6 +134,12 @@ end
 
 -- Exact PlayerAbilities identities, NOT localized talent names or fuzzy substrings.
 M.registry = {
+    dauntless_prayer = {class="dauntless",dynamic_slot=true,kind="dauntless_prayer",setting="smart_dauntless_prayer",gap=2,budget=1.0,weapon="dauntless_prayer",native_item="content/items/weapons/player/dauntless_beads"},
+    dauntless_holy_grenade = {class="dauntless",dynamic_slot=true,kind="holy",setting="smart_dauntless_holy_grenade",gap=2,budget=2.0,throwable=true,weapon="holy_grenade",native_item="content/items/weapons/player/grenade_holy"},
+    dauntless_whip = {class="dauntless",dynamic_slot=true,kind="dauntless_whip",setting="smart_dauntless_whip",pending_route=true,weapon="dauntless_whip",native_item="content/items/weapons/player/dauntless_whip"},
+    dauntless_banner = {class="dauntless",dynamic_slot=true,kind="dauntless_banner",setting="smart_dauntless_banner",pending_route=true,weapon="dauntless_banner",native_item="content/items/weapons/player/dauntless_banner"},
+    dauntless_buff_drone = {class="dauntless",dynamic_slot=true,kind="dauntless_buff_drone",setting="smart_dauntless_buff_drone",pending_route=true,weapon="dauntless_area_buff_drone",native_item="content/items/weapons/player/dauntless_drone_area_buff"},
+    dauntless_syringe = {class="dauntless",dynamic_slot=true,kind="dauntless_syringe",setting="smart_dauntless_syringe",pending_route=true,weapon="dauntless_syringe",native_item="content/items/weapons/player/dauntless_syringe_p1_m1"},
     cryptic_chordclaw = { class = "cryptic", slot = "combat_ability", kind = "claw", setting = "smart_chordclaw", gap = 2.0, budget = 0.65 },
     cryptic_force_field = { class = "cryptic", slot = "grenade_ability", kind = "field", setting = "smart_force_field", gap = 6.0, budget = 0.38 },
     arc_grenade = { class = "cryptic", slot = "grenade_ability", kind = "arc", setting = "smart_arc_grenade", gap = 5.0, budget = 1.4, throwable = true, weapon = "arc_grenade" },
@@ -193,11 +213,54 @@ M.legacy = {
     adamant_whistle = "SmartPetCommander",
 }
 
+-- Resolve the equipped slot without modifying the shared registry. The
+-- coordinator supplies the actual native identity and pool; fixed slots retain
+-- their original qualification. A pending action contract is not permission.
+function M.resolve_definition33(id, class, slot)
+    local d=M.registry[id]
+    if not d or d.class~=class then return nil end
+    if not d.dynamic_slot then return d.slot==slot and d or nil end
+    if slot~="combat_ability" and slot~="grenade_ability" then return nil end
+    local resolved={}
+    for k,v in pairs(d) do resolved[k]=v end
+    resolved.slot=slot
+    resolved.resolved_id33=id
+    return resolved
+end
+function M.snapshot_definition33(s,id)
+    local a=s and s.abilities and s.abilities[id]
+    if not a then return nil end
+    local d=M.registry[id]
+    if not d or d.class~=s.class then return nil end
+    if d.dynamic_slot then
+        local resolved=a.resolved_definition33
+        if not resolved or resolved.resolved_id33~=id or resolved.slot~=a.slot or resolved.class~=s.class
+            or resolved.kind~=d.kind or a.pool~="combat_ability"
+            or a.resource_kind33~="resource" or a.native_item_ok~=true then return nil end
+        return resolved
+    end
+    return d.slot==a.slot and d or nil
+end
+
 -- Verified identifiers from class-specific native achievements / the supplied PenanceAdvisor mapping.
 -- Other penances continue through normal smart combat; no fuzzy name matching.
 -- A link is a preference for an already-safe, valuable action, NOT an assurance of success.
 -- "unsupported" entries document requirements we intentionally do NOT auto-perform.
 M.penance_links = {
+    dauntless_holy_grenade_extinguish_fire={class="dauntless",abilities={"dauntless_holy_grenade"},bonus=18,strategy="holy_fire33",readback_only=true},
+    dauntless_prayer_protect_allies={class="dauntless",abilities={"dauntless_prayer"},bonus=0,readback_only=true},
+    -- These confirmed objectives attach readback to an independently useful
+    -- existing route. No additional cast, camera range, or reserve override.
+    veteran_krak_grenade_kills = {class="veteran",abilities={"veteran_krak_grenade"},bonus=0,readback_only=true},
+    veteran_smoke_grenade_engulfed = {class="veteran",abilities={"veteran_smoke_grenade"},bonus=0,readback_only=true},
+    zealot_elite_or_special_kills_with_shroudfield = {class="zealot",abilities={"zealot_invisibility","zealot_invisibility_improved"},bonus=0,readback_only=true},
+    zealot_kills_with_fire_grenade = {class="zealot",abilities={"zealot_fire_grenade"},bonus=0,readback_only=true},
+    adamant_time_enemies_electrocuted_by_shockmine = {class="adamant",abilities={"adamant_shock_mine"},bonus=0,readback_only=true},
+    ogryn_2_killed_corruptor_with_grenade_impact = {class="ogryn",abilities={"ogryn_grenade_box","ogryn_grenade_box_cluster"},bonus=0,readback_only=true},
+    broker_enemies_affected_by_chem_bomb_1 = {class="broker",abilities={"broker_tox_grenade"},bonus=0,readback_only=true},
+    broker_enemies_affected_by_chem_bomb_2 = {class="broker",abilities={"broker_tox_grenade"},bonus=0,readback_only=true},
+    cryptic_enemies_electrocuted = {class="cryptic",abilities={"arc_grenade"},bonus=0,readback_only=true},
+    cryptic_arc_jumps = {class="cryptic",abilities={"arc_grenade"},bonus=0,readback_only=true},
     veteran_voice_of_command_toughness_given = {class="veteran", abilities={"veteran_combat_ability_shout"}, bonus=38, minimum_allies=1},
     veteran_2_weakspot_hits_during_volley_fire_alternate_fire = {class="veteran", abilities={"veteran_combat_ability_stance", "veteran_combat_ability_stance_improved"}, bonus=27},
     veteran_2_elite_weakspot_kills_during_volley_fire_alternate_fire = {class="veteran", abilities={"veteran_combat_ability_stance", "veteran_combat_ability_stance_improved"}, bonus=30},
@@ -229,7 +292,7 @@ M.penance_links = {
     broker_enemies_killed_by_missile_launcher_2 = {class="broker", abilities={"broker_missile_launcher"}, bonus=30, priority_target=true, allows_boss=true},
     cryptic_chordclaw_kills_combo = {class="cryptic", abilities={"cryptic_chordclaw"}, bonus=115, minimum_elites=1, confirmable=true},
     cryptic_force_field_ranged_attacks_protection = {class="cryptic", abilities={"cryptic_force_field"}, bonus=38, minimum_shooters=2},
-    cryptic_weapon_malfunction_on_elite_ranged = {class="cryptic", abilities={"arc_grenade"}, bonus=95, minimum_ranged_elites=1, confirmable=true},
+    cryptic_weapon_malfunction_on_elite_ranged = {class="cryptic", abilities={"arc_grenade"}, bonus=95, minimum_ranged_elites=1, native_rule="arc_malfunction19", confirmable=true},
     -- Special geometry/relative timing cannot be inferred from cluster count alone:
     veteran_2_unbounced_grenade_kills = {class="veteran", abilities={"veteran_frag_grenade"}, bonus=150, minimum_cluster=5, strategy="airburst", confirmable=true},
     zealot_2_stagger_sniper_with_grenade_distance = {class="zealot", abilities={"zealot_shock_grenade"}, bonus=145, strategy="sniper_40m", confirmable=true},
@@ -248,7 +311,8 @@ local function penance_candidate(s, id, def, opts, target)
             if matching then
                 local group = target and target.group
                 local enemy = target and target.enemy
-                local pass = (not rule.strategy or (target and target.strategy == rule.strategy))
+                local pass = (not rule.native_rule or s.rules and s.rules[rule.native_rule]==true)
+                    and (not rule.strategy or (target and target.strategy == rule.strategy))
                     and (not rule.minimum_allies or (s.allies_near or 0)>=rule.minimum_allies)
                     and (not rule.minimum_priority_targets or (group and group.high-group.boss>=rule.minimum_priority_targets))
                     and (not rule.priority_target or (enemy and (enemy.elite or enemy.special or rule.allows_boss and enemy.monster)))
@@ -260,7 +324,7 @@ local function penance_candidate(s, id, def, opts, target)
                     and (not rule.minimum_anchor_distance
                         or (target and target.enemy and target.enemy.distance>=rule.minimum_anchor_distance))
                     and (not rule.minimum_ogryns or (target and target.group and target.group.ogryns >= rule.minimum_ogryns))
-                if pass and (rule.bonus>bonus or rule.bonus==bonus and best and penance_id<best) then
+                if pass and (not best or rule.bonus>bonus or rule.bonus==bonus and penance_id<best) then
                     best,bonus,confirmable=penance_id,rule.bonus,rule.confirmable==true
                 end
             end
@@ -376,10 +440,16 @@ function M.nonveteran_stance_window14614(def,s,charge_pressure)
     if s.weapon_slot~="slot_secondary" then
         return nil,"stance-not-ranged-weapon"
     end
-    if s.reloading==true or s.weapon_busy==true then
+    local focus_id=def==M.registry.broker_ability_focus and "broker_ability_focus"
+        or def==M.registry.broker_ability_focus_improved and "broker_ability_focus_improved"
+    local focus=focus_id and s.abilities and s.abilities[focus_id]
+    local refill=focus and focus.focus_refill11==true and s.focus_ammo_known11==true
+    -- Requirement J supersedes the former automatic reload/refill exception.
+    if s.reloading==true or s.reload_protected19==true or s.weapon_busy==true then
         return nil,"stance-weapon-action-busy"
     end
-    if s.ranged_clip_known~=true or not finite(s.ranged_clip) or s.ranged_clip<1 then
+    if s.ranged_clip_known~=true or not finite(s.ranged_clip) or s.ranged_clip<0
+        or (s.ranged_clip<1 and not refill) then
         return nil,"stance-no-verified-ammo"
     end
     local high_count,total,unstaggered,score=0,0,0,0
@@ -557,9 +627,9 @@ local function assail_soft(e)
         or e.mauler or e.bulwark or e.daemonhost_active then return false end
     return true
 end
-function M.assail_live_target(s, strategy, preferred_unit, assist, last_shard, following)
+function M.assail_live_target(s, strategy, preferred_unit, assist, last_shard, following, max_available)
     if s and s.psyker and M.psyker_planner then
-        return M.psyker_planner.assail(s,strategy,preferred_unit,last_shard,following)
+        return M.psyker_planner.assail(s,strategy,preferred_unit,last_shard,following,max_available)
     end
     if not s or type(s.tti) ~= "number" or s.tti ~= s.tti or s.tti < .75 then return nil end
     local aimed = strategy == "assail_aimed"
@@ -601,17 +671,35 @@ end
 
 -- This radius is an intentionally SMALL value-assessment zone, not a replacement
 -- for the native explosion radius, damage or stun calculations.
-function M.cluster(s, anchor, radius, contact_filter)
+function M.cluster(s, anchor, radius, contact_filter, stop20, memo21)
     local r = { total = 0, high = 0, boss = 0, unstaggered = 0,
         shooters = 0, ranged_elites = 0, elite = 0, ogryns = 0,
-        crusher = 0, reaper = 0, hard = 0, soft = 0, weakened = 0, daemonhost = 0 }
+        crusher = 0, reaper = 0, hard = 0, soft = 0, weakened = 0, daemonhost = 0,
+        tox_known11=0, tox_new11=0, tox_new_high11=0, tox_new_uncontrolled11=0 }
     if not anchor or not finite(anchor.x) or not finite(anchor.y) or not finite(anchor.z) then return r end
     local rr = num(radius, 3.0)^2
+    -- Memo belongs to ONE selected candidate and its immutable current
+    -- sensor rows; filtered native trajectory values are never memoized.
+    local by_anchor=not contact_filter and memo21 and memo21[anchor]
+    local previous=by_anchor and by_anchor[rr]
+    if previous then
+        local copy={};for k,v in pairs(previous) do copy[k]=v end
+        return copy
+    end
     for i = 1, #(s.enemies or {}) do
+        if stop20 and stop20() then r.incomplete20=true;return r end
         local e = s.enemies[i]
         if usable(e) and finite(e.x) and finite(e.y) and finite(e.z) and d2(e, anchor) <= rr
             and (not contact_filter or contact_filter(e,anchor,rr)) then
             r.total = r.total + 1
+            if type(e.tox_covered11)=="boolean" then
+                r.tox_known11=r.tox_known11+1
+                if not e.tox_covered11 then
+                    r.tox_new11=r.tox_new11+1
+                    r.tox_new_high11=r.tox_new_high11+(high(e) and 1 or 0)
+                    r.tox_new_uncontrolled11=r.tox_new_uncontrolled11+(not e.controlled and 1 or 0)
+                end
+            end
             r.high = r.high + (high(e) and 1 or 0)
             r.boss = r.boss + (e.monster and 1 or 0)
             r.daemonhost = r.daemonhost + (e.daemonhost_active and 1 or 0)
@@ -627,21 +715,27 @@ function M.cluster(s, anchor, radius, contact_filter)
             r.weakened = r.weakened + (finite(e.health_fraction) and e.health_fraction <= 0.45 and 1 or 0)
         end
     end
+    if memo21 and not contact_filter and not (stop20 and stop20()) then
+        local copy={};for k,v in pairs(r) do copy[k]=v end
+        by_anchor=by_anchor or {};memo21[anchor]=by_anchor;by_anchor[rr]=copy
+    end
     return r
 end
 
 -- Direct rescue first, then urgent elites/ogryns/bosses. These are
 -- tactical weights, not fictitious damage/TTK predictions. Native trajectories
 -- and per-weapon validators must still permit the action.
-function M.rescue_pressure(s, anchor, effect_radius)
+function M.rescue_pressure(s, anchor, effect_radius, stop21)
     local best = 0
     if not anchor then return best end
     for i=1,#(s.downed_allies or {}) do
+        if stop21 and stop21() then return 0 end
         local ally=s.downed_allies[i]
         if finite(ally.x) and finite(ally.y) and finite(ally.z)
             and d2(anchor,ally) <= (num(effect_radius,3.5)+3.2)^2 then
             local n=0
             for j=1,#(s.enemies or {}) do
+                if stop21 and stop21() then return 0 end
                 local e=s.enemies[j]
                 if usable(e) and finite(e.x) and finite(e.y) and finite(e.z)
                     and d2(e,ally)<=5.2^2 and not e.controlled then n=n+1 end
@@ -670,7 +764,8 @@ end
 local function penance_focus_wanted(def, id, opts)
     if not opts or type(opts.penance_ids) ~= "table" then return false end
     for penance_id, rule in pairs(M.penance_links) do
-        if opts.penance_ids[penance_id] == true and rule.class == def.class and not rule.unsupported then
+        if opts.penance_ids[penance_id] == true and rule.class == def.class and not rule.unsupported
+            and not rule.readback_only and not rule.native_rule then
             for i = 1, #rule.abilities do
                 if rule.abilities[i] == id then return true end
             end
@@ -684,7 +779,8 @@ local function penance_camera_wanted(def, id, opts)
     if not opts or opts.smart_penance_camera_aim ~= true then return false end
     for penance_id, rule in pairs(M.penance_links) do
         if opts.penance_ids and opts.penance_ids[penance_id] == true and rule.class == def.class
-            and not rule.unsupported and type(rule.abilities) == "table" then
+            and not rule.unsupported and not rule.readback_only and not rule.native_rule
+            and type(rule.abilities) == "table" then
             for i=1,#rule.abilities do
                 if rule.abilities[i] == id then return true end
             end
@@ -741,7 +837,25 @@ function M.wall_opportunity(s, capped, placement, normal)
     end
 end
 
-local function candidate(s, id, a, def, opts)
+-- Automation-only, shared by every ordinary, survival, resource and Penance
+-- candidate and the final transaction constructor. Physical G handoff has
+-- already executed its native equip and is not another activation request.
+function M.slot_affinity12(s,id,def)
+    if def and def.slot=="grenade_ability" and s and s.manual_assist_id==id then return true end
+    local r=s and s.automation_slot12 and s.automation_slot12[id]
+    if not r then return false,"native-slot-transition-unknown12" end
+    return r.allowed==true,r.reason or "native-slot-transition-unknown12",r.stamp
+end
+local function candidate(s, id, a, def, opts, stop20, urgent_only21)
+    local memo21={}
+    if def.pending_route then return nil,"UNKNOWN_NATIVE_EVIDENCE:pending-route33" end
+    if def.dynamic_slot then
+        if a.resource_kind33~="resource" or a.pool~="combat_ability"
+            or not finite(a.resource) or not finite(a.max_resource) or a.max_resource<=0
+            or not finite(a.resource_payment) or a.resource_payment<0
+            or a.resource<a.resource_payment then return nil,"native-faith-affordability33" end
+        if s.attack_hold or s.block_hold then return nil,"MANUAL_OWNER" end
+    end
     local penance_focus = penance_focus_wanted(def, id, opts)
     local turn_for_penance = penance_camera_wanted(def, id, opts)
     local manual_g65 = def.slot == "grenade_ability" and s.manual_assist_id == id
@@ -752,24 +866,32 @@ local function candidate(s, id, a, def, opts)
     local grenade_self_aim360 = def.throwable==true and not manual_g65
         and opts.smart_grenade_smart_aim == true
     if not manual_g65 and a.ready ~= true then return nil, "native-not-ready" end
+    local slot_ok12,slot_why12=M.slot_affinity12(s,id,def)
+    if not slot_ok12 then return nil,slot_why12 end
     if not manual_g65 and s.native_start_allowed and s.native_start_allowed[id]==false then
         return nil,"native-action-window-closed145"
     end
-    local finite_pool=def.throwable or def.kind=='item_assail' or finite(a.max_charges) and a.max_charges>0
+    local finite_pool=not def.dynamic_slot and a.resource_kind38~="resource"
+        and (def.throwable or def.kind=='item_assail' or finite(a.max_charges) and a.max_charges>0)
+    if a.resource_kind38=="resource" and not manual_g65 and
+        (not finite(a.resource) or a.resource<0 or not finite(a.resource_payment)
+            or a.resource_payment<0 or a.resource<a.resource_payment) then return nil,"native-resource-affordability38" end
     if finite_pool and not finite(a.charges) then return nil, "native-grenade-charges-unknown" end
     if finite_pool and a.charges<1 then return nil,"no-native-charges" end
-    if manual_g65 and (def.throwable or def.kind=="item_assail" or (a.max_charges or 0)>0)
+    if manual_g65 and finite_pool
         and finite(a.charges) and a.charges < 1 then return nil, "no-native-charges" end
     -- The native ability may show active/not-ready WHILE its G weapon is equipped.
     -- It is not a second can_use_ability gate for an already-wielded item.
     if not manual_g65 and a.active ~= false then return nil, "active-or-unknown" end
-    if a.native_item_ok == false then return nil, "native-item-mismatch" end
+    if a.native_item_ok == false or def.dynamic_slot and a.native_item_ok~=true then return nil, "native-item-mismatch" end
     if opts[def.setting] == false then return nil, "setting-off" end
     -- Ranged stance F can share native alternate fire when the current F
     -- route explicitly admits it. Unknown RMB roles retain manual priority.
     local aimed_stance=def.kind=="ranged_stance" and s.ranged_aim_held==true
         and s.native_start_allowed and s.native_start_allowed[id]==true
-    if opportunity54(def) and s.block_hold and not aimed_stance then return nil, "manual-block-held" end
+    local syringe_ads65=def.kind=="item_inject" and s.syringe_ads65==true
+        and s.native_start_allowed and s.native_start_allowed[id]==true
+    if opportunity54(def) and s.block_hold and not aimed_stance and not syringe_ads65 then return nil, "manual-block-held" end
     if (s.backoff and s.backoff[id] or 0) > s.now then return nil, "backoff" end
     local em=opts.smart_emergency_defense~=false and s.emergency58 or nil
     local rescue=em and em.valid and em.rank>=1
@@ -787,7 +909,7 @@ local function candidate(s, id, a, def, opts)
     if tti <= action_budget + 0.18 then return nil, "defense-window" end
     -- Native in-progress attacks and reloads still own the weapon. Waiting for
     -- an actual safe idle frame is preferable to inventing an animation cancel.
-    if (s.reloading and not (s.ability_parallel and s.ability_parallel[id]==true)) or (s.weapon_busy and not manual_g65 and not
+    if (s.reloading or s.reload_protected19) or (s.weapon_busy and not manual_g65 and not
         (s.ability_parallel and s.ability_parallel[id] == true)) then
         return nil, "weapon-action-busy"
     end
@@ -823,12 +945,25 @@ local function candidate(s, id, a, def, opts)
     -- directional policy; it cannot recreate an opportunity that its own
     -- fire-window or cone selector rejected. Reuse these bounded counts.
     local economic_near, economic_mid = near, mid
-    local capped_window = def.slot=="combat_ability" and opts.smart_ability_proactive142~=false
+    local capped_window = not urgent_only21 and def.slot=="combat_ability" and opts.smart_ability_proactive142~=false
         and Resource142 and Resource142.capped_combat_window and Resource142.capped_combat_window(a,s,id)
     local hp, tough = num(s.health, 1), num(s.toughness, 1)
     local rules = s.rules or {}
     local reason, score, target
-    if def.kind == "field" then
+    if def.kind=="dauntless_prayer" then
+        -- Protection is a native self buff plus a forward ally cone. The
+        -- existing sensor provides live pressure, not simulated damage.
+        if a.prayer_active_known33~=true or not finite(a.range) then return nil,"UNKNOWN_NATIVE_EVIDENCE:prayer33" end
+        local local_pressure=count(s,a.range,-1)
+        if a.prayer_healing_opportunity38=="REVIVE_WINDOW" then
+            reason,score="prayer-native-revive-window38",96
+        elseif a.prayer_healing_opportunity38=="RECENT_HEALABLE_DAMAGE" then
+            reason,score="prayer-native-healing-opportunity38",83
+        elseif local_pressure.unstaggered>=3 or local_pressure.high>=1 and local_pressure.unstaggered>=1
+            or a.prayer_ally_pressure33==true then
+            reason,score="prayer-current-protection33",82+local_pressure.high*4+local_pressure.unstaggered
+        end
+    elseif def.kind == "field" then
         -- Skitarii G protects BEFORE toughness is depleted. Count only nearby,
         -- visible combatants from the runtime, never hidden or imaginary units.
         -- The native ability readiness and real charge pool remain authoritative.
@@ -880,6 +1015,7 @@ local function candidate(s, id, a, def, opts)
             local needed = (tough < .95 or num(s.allies_near,0) >= 1) and 2 or 3
             local inside, radius = 0, math.min(a.range, 8)
             for i=1,#(s.enemies or {}) do
+                if stop20 and stop20() then return nil,"optional-budget20" end
                 local e=s.enemies[i]
                 if usable(e) and not e.controlled and e.distance<=radius then
                     inside=inside+1
@@ -930,10 +1066,11 @@ local function candidate(s, id, a, def, opts)
             s.toughness, cone, num(a.charges,0), boss_reserved,
             s.health, s.tti) or false
         for i = 1, #(s.enemies or {}) do
+            if stop20 and stop20() then return nil,"optional-budget20" end
             local e = s.enemies[i]
             if usable(e) and boss_open(e) and e.distance >= 0.15 and e.distance <= 3.4
                 and not e.controlled and (not boss_reserved or e.monster) then
-                local group = M.cluster(s, e, 3.4)
+                local group = M.cluster(s,e,3.4,nil,stop20,memo21)
                 local combo = penance_ready and e.elite and not e.monster
                 local dot_gate = combo and penance_dot or normal_dot
                 -- HOTFIX136: spending a spare charge on real nearby pressure is
@@ -965,7 +1102,7 @@ local function candidate(s, id, a, def, opts)
                     core141._elite141_stats.claw_low_value_skips=(core141._elite141_stats.claw_low_value_skips or 0)+1
                 end
                 if e.dot >= dot_gate and not redundant141
-                    and (combo or ordinary or emergency) then
+                    and (combo or ordinary or emergency) and (not urgent_only21 or emergency) then
                     local v = (e.monster and 18 or e.elite and 12 or e.special and 10 or 1) - e.distance
                         + (combo and 60 or 0)
                         -- Finish wounded elites first to maximize true kills
@@ -977,7 +1114,7 @@ local function candidate(s, id, a, def, opts)
                         -- no eligible target -> no automatic F transaction.
                         + (emergency and finite(e.health_fraction) and
                             (1-math.max(0,math.min(1,e.health_fraction)))*28 or 0)
-                        + M.tactical_cluster_bonus(group, M.rescue_pressure(s,e,3.4))*.4
+                        + M.tactical_cluster_bonus(group, M.rescue_pressure(s,e,3.4,stop20))*.4
                         + (e.monster and 220 or 0) -- absolute boss priority, including penance
                     if not target or v > target.value then
                         target = { unit = e.unit, value = v, enemy = e,
@@ -1016,6 +1153,7 @@ local function candidate(s, id, a, def, opts)
         if hp <= 0.25 and not rules.adamant_charge_toughness then return nil, "charge-low-health" end
         local range = math.min(num(a.range, 0), 18)
         for i = 1, #(s.enemies or {}) do
+            if stop20 and stop20() then return nil,"optional-budget20" end
             local e = s.enemies[i]
             if usable(e) and e.distance >= 2 and e.distance <= range
                 -- HOTFIX94 Arbites: still forward-facing and native corridor
@@ -1023,14 +1161,14 @@ local function candidate(s, id, a, def, opts)
                 and e.dot >= (turn_for_penance and .45 or (def.class=="adamant" and .94
                     or (opportunity54(def) and .974 or .985)))
                 and not e.controlled then
-                local group = M.cluster(s, e, 3.2)
+                local group = M.cluster(s,e,3.2,nil,stop20,memo21)
                 if group.high >= 1 or group.total >= 4
                     or (opportunity54(def) and group.total>=3 and group.unstaggered>=2)
                     or (capped_window and group.total>=2 and group.unstaggered>=2)
                     or (high(e) and rules.adamant_charge_toughness and tough <= 0.75)
                     or (high(e) and s.ally_danger) then
                     local v = group.high * 4 + group.total - e.distance * 0.1
-                    if not target or v > target.value then target = { unit = e.unit, value = v, enemy = e, group = M.cluster(s, e, 3.4) } end
+                    if not target or v > target.value then target = { unit = e.unit, value = v, enemy = e, group = M.cluster(s,e,3.4,nil,stop20,memo21) } end
                 end
             end
         end
@@ -1086,9 +1224,9 @@ local function candidate(s, id, a, def, opts)
             or (s.ally_danger and near.high >= 2 and near.total >= 4)
             or (near.boss > 0 and near.high >= 1 and tough <= .55) then
             reason, score = "syringe-danger-window", 101 + near.high
-        elseif s.syringe_offense18 and (near.boss>0 or near.high>=2
-            or near.unstaggered>=4 or s.weapon_slot=="slot_secondary" and mid.shooters>=3) then
-            reason, score = "syringe-capped-offensive-effect", 72 + math.min(near.high,4)
+        elseif s.syringe_offense18 and (near.boss>0 or near.high>=1
+            or near.unstaggered>=2 or s.weapon_slot=="slot_secondary" and mid.shooters>=2) then
+            reason, score = "syringe-renewable-combat-effect", 72 + math.min(near.high,4)
         end
     elseif def.kind == "item_stimm" then
         if (s.ally_danger and num(s.allies_near,0) >= 1 and near.high >= 1)
@@ -1129,7 +1267,7 @@ local function candidate(s, id, a, def, opts)
         elseif aimed and (s.weapon_slot=="slot_primary" or manual_g65 or s.psyker) then
             chosen,strategy,value=aimed,"assail_aimed",av end
         if chosen then
-            local group=M.cluster(s,chosen,3.5)
+            local group=M.cluster(s,chosen,3.5,nil,stop20,memo21)
             local burst=1
             if not s.psyker and strategy=="assail_rapid" and group.crusher==0 and group.boss==0
                 and s.tti>=1.7 and s.peril<=.55 then
@@ -1171,6 +1309,7 @@ local function candidate(s, id, a, def, opts)
                 and (pack.high >= 1 or s.ally_danger or pack.total >= 7))
                 or (rescue and pack.unstaggered>=2 and (pack.high>=1 or pack.total>=3)) then
                 for i=1,#(s.enemies or {}) do
+                    if stop20 and stop20() then return nil,"optional-budget20" end
                     local e=s.enemies[i]
                     if usable(e) and e.distance <= 16
                         and e.dot >= math.max(panic and .90 or turn_for_penance and .18 or .985,
@@ -1202,6 +1341,7 @@ local function candidate(s, id, a, def, opts)
                 if reserve and not finite(a.charges) then return nil,"single-target-ammo-unknown" end
                 local last=reserve and a.charges<=1
                 for i=1,#(s.enemies or {}) do
+                    if stop20 and stop20() then return nil,"optional-budget20" end
                     local e=s.enemies[i]
                     if usable(e) and e.dot>=math.max((turn_for_penance and .18 or .987),
                         tonumber(s.smart_g_fov_dot) or -1)
@@ -1212,7 +1352,7 @@ local function candidate(s, id, a, def, opts)
                             +(e.monster and 45 or 0)+(e.special and 20 or 0)
                             +(e.elite and 12 or 0)-e.distance*.13
                         local g=i<=24 and (def.kind=="item_missile" or last and s.ally_danger)
-                            and M.cluster(s,e,3.2)
+                            and M.cluster(s,e,3.2,nil,stop20,memo21)
                         if def.kind=="item_missile" and g then
                             priority=priority+math.min(35,(g.high or 0)*5+
                                 (g.crusher or 0)*4+(g.total or 0)*1.4)
@@ -1332,12 +1472,13 @@ local function candidate(s, id, a, def, opts)
         local max_range = def.kind == "ogryn_charge" and 12 or 7
         if opportunity54(def) and def.kind=="target_dash" then max_range=9 end
         for i = 1, #(s.enemies or {}) do
+            if stop20 and stop20() then return nil,"optional-budget20" end
             local e = s.enemies[i]
             if usable(e) and e.distance >= 2.5 and e.distance <= max_range
                 and e.dot >= (turn_for_penance and .45 or (def.kind=="ogryn_charge" and .94
                     or opportunity54(def) and .975 or .99))
                 and not e.controlled then
-                local group = M.cluster(s, e, 3.0)
+                local group = M.cluster(s,e,3.0,nil,stop20,memo21)
                 if group.high >= (penance_focus and 1 or min_high)
                     or group.total >= (def.kind == "ogryn_charge" and (penance_focus and 4 or 5) or 3)
                     or (opportunity54(def) and group.high>=1 and group.unstaggered>=1
@@ -1364,6 +1505,7 @@ local function candidate(s, id, a, def, opts)
     elseif def.throwable or def.quick then
         local radius = math.min(num(a.assessment_radius, 3.0), 3.5)
         for i = 1, #(s.enemies or {}) do
+            if stop20 and stop20() then return nil,"optional-budget20" end
             local e = s.enemies[i]
             if usable(e) and boss_open(e) and e.distance >= (rescue and .85 or 2) and e.distance <= 56 and
                 (grenade_self_aim360 or e.dot >=
@@ -1381,7 +1523,7 @@ local function candidate(s, id, a, def, opts)
                     -- created impossible G transactions before first input.
                     or (def.kind=="quick_flash" and .978)
                     or (turn_for_penance and .18 or 0.5))) then
-                local group = M.cluster(s, e, radius)
+                local group = M.cluster(s,e,radius,nil,stop20,memo21)
                 local long_bomb = def.class == "veteran" and id == "veteran_frag_grenade"
                     and opts.penance_ids and opts.penance_ids.veteran_2_unbounced_grenade_kills
                     and e.distance >= 8 and e.distance <= 40 and e.dot >= (turn_for_penance and .18 or .90)
@@ -1393,7 +1535,7 @@ local function candidate(s, id, a, def, opts)
                 -- Spend non-final grenades on a defensible *measured* advantage,
                 -- not merely a nearby enemy. Native trajectory, facing, LOS,
                 -- readiness, resource and manual-control checks remain intact.
-                local rescue = M.rescue_pressure(s, e, radius)
+                local rescue = M.rescue_pressure(s,e,radius,stop20)
                 local rescue_crisis = rescue >= 3 and group.total >= 2
                     and group.unstaggered >= 2
                 local elite_pack = group.crusher >= 2 or group.reaper >= 2
@@ -1415,7 +1557,10 @@ local function candidate(s, id, a, def, opts)
                         (group.total >= 4 and group.soft >= 2))
                 local penance_arc = def.kind == "arc" and opts.penance_ids
                     and opts.penance_ids.cryptic_weapon_malfunction_on_elite_ranged
+                    and rules.arc_malfunction19==true
                     and group.ranged_elites >= 1 and group.unstaggered >= 1
+                local holy_fire33=def.kind=="holy" and e.holy_fire33==true and opts.penance_ids
+                    and opts.penance_ids.dauntless_holy_grenade_extinguish_fire==true
                 local penance_flash = def.kind == "quick_flash" and opts.penance_ids
                     and (opts.penance_ids.broker_enemies_hit_by_flash_grenade_1
                         or opts.penance_ids.broker_enemies_hit_by_flash_grenade_2)
@@ -1439,9 +1584,14 @@ local function candidate(s, id, a, def, opts)
                         or (group.high >= 1 and group.unstaggered >= 3)
                         or (group.high >= 2 and group.unstaggered >= 2)
                         or (s.ally_danger and group.unstaggered >= 3) or rescue_crisis or elite_pack
-                elseif def.kind == "fire" or def.kind == "tox" then
+                elseif def.kind == "tox" then
+                    worthy = M.tox_fresh_opportunity11(group,s)
+                elseif def.kind == "fire" then
                     worthy = group.total >= 6 or group.high >= 2
                         or (s.ally_danger and group.high >= 1 and group.total >= 3) or rescue_crisis or elite_pack or boss_pack
+                elseif def.kind=="holy" then
+                    worthy=M.holy_worthy33(s,group) or (e.holy_fire33==true
+                        and opts.penance_ids and opts.penance_ids.dauntless_holy_grenade_extinguish_fire==true)
                 elseif def.kind == "big_frag" then
                     worthy = group.total >= 7 or group.high >= 2
                         or (group.boss >= 1 and group.total >= 2) or rescue_crisis or elite_pack
@@ -1457,11 +1607,20 @@ local function candidate(s, id, a, def, opts)
                     or M.boss_grenade_worthy66(def,group,e,s)
                 local emergency_worthy=rescue and M.emergency58_policy
                     and M.emergency58_policy.worthy_impact(def.kind,em,group,e.distance)
-                local last=num(a.charges,0)<=1
+                local last=not def.dynamic_slot and num(a.charges,0)<=1
                 local replaceable_rock=last and opts.smart_ability_reserve_last~=false
                     and M.replenishing_rock_target(def,e,a)
                 worthy=worthy or emergency_worthy or replaceable_rock
-                if (worthy or long_bomb) and (group.unstaggered >= 1 or long_sniper) then
+                local tox_fresh=def.kind=="tox" and M.tox_fresh_opportunity11(group,s)
+                -- Exact native liquid coverage on every recipient is a
+                -- redundancy veto for ordinary use, not proof of damage.
+                if def.kind=="tox" and group.total>0 and group.tox_known11==group.total
+                    and group.tox_new11==0 then worthy=false end
+                local urgent_group21=emergency_worthy or rescue_crisis
+                    or (s.ally_danger and group.high>=1 and group.unstaggered>=2)
+                    or M.urgent_last_rock14614(def,e,s)
+                if (not urgent_only21 or urgent_group21)
+                    and (worthy or long_bomb) and (group.unstaggered >= 1 or long_sniper or holy_fire33) then
                     -- Last charge still has a cost; use it for a verified crisis,
                     -- including a boss with additional live combatants.
                     local crisis = M.boss_grenade_worthy66(def,group,e,s)
@@ -1480,12 +1639,13 @@ local function candidate(s, id, a, def, opts)
                     local penance_opportunity = penance_focus and
                         (penance_frag or penance_arc or penance_flash or long_bomb or long_sniper)
                     if not (opts.smart_ability_reserve_last ~= false and last and not crisis
-                        and not penance_opportunity and not replaceable_rock) then
+                        and not penance_opportunity and not replaceable_rock and not tox_fresh) then
                         -- The pending penance wins over marginal ordinary
                         -- area damage, but a confirmed crisis still wins too.
                         local bonus = (penance_frag and 80 or 0) +
                             (penance_arc and 95 or 0) + (penance_flash and 45 or 0)
                             + (long_bomb and 155 or 0) + (long_sniper and 155 or 0)
+                            + (holy_fire33 and 18 or 0)
                         local v = group.high * 4 + group.total +
                             (crisis and 10 or 0) + bonus - e.distance * 0.1
                             + (emergency_worthy and (panic and 245 or 100) or 0)
@@ -1494,15 +1654,22 @@ local function candidate(s, id, a, def, opts)
                         if not target or v > target.value then
                             target = {unit = e.unit, value = v, enemy = e,
                                 group = group, penance_frag = penance_frag,
+                                tox_fresh_last11=last and opts.smart_ability_reserve_last~=false
+                                    and not crisis and not penance_opportunity and tox_fresh==true,
                                 penance_arc = penance_arc, penance_flash = penance_flash,
                                 emergency58=emergency_worthy==true,
-                                strategy = long_bomb and "airburst" or long_sniper and "sniper_40m"
+                                strategy = holy_fire33 and "holy_fire33" or long_bomb and "airburst" or long_sniper and "sniper_40m"
                                     or replaceable_rock and not crisis and not penance_opportunity and "replenishing_rock"
                                     or emergency_worthy and "emergency_near" or nil}
                         end
                     end
                 end
             end
+        end
+        if def.kind=="holy" and not urgent_only21 and not target and not manual_g65
+            and s.holy_area49 and finite(s.holy_area49.distance) then
+            -- Typed location-only opportunity, with no synthetic enemy row.
+            target={area_anchor=s.holy_area49,area_recipient49=s.holy_area49.recipient,value=12,strategy="holy_area_fire49"}
         end
         if target then
             reason, score = target.emergency58 and ("emergency58-"..def.kind)
@@ -1513,7 +1680,7 @@ local function candidate(s, id, a, def, opts)
     if rescue_target then
         target=rescue_target;reason="beast-rescue";score=2000+rescue_target.value
     end
-    if not reason and Resource142 and opts.smart_ability_proactive142~=false
+    if not reason and not urgent_only21 and Resource142 and opts.smart_ability_proactive142~=false
         and def.kind~="ranged_stance" and def.weapon~="psyker_force_field" then
         reason,score=Resource142.proactive(def,a,s,economic_near,economic_mid,id)
     end
@@ -1550,8 +1717,11 @@ local function candidate(s, id, a, def, opts)
     return {
         id = id, def = def, slot = def.slot, kind = def.kind, score = score, reason = reason,
         target = target and target.unit or nil,
-        anchor = target and { x = target.enemy.x, y = target.enemy.y, z = target.enemy.z } or nil,
-        economy = Resource142 and Resource142.assess and Resource142.assess(def,a,s,economic_near,economic_mid,id) or nil,
+        area_recipient49=target and target.area_recipient49 or nil,
+        tox_fresh_last11=target and target.tox_fresh_last11==true or false,
+        anchor = target and (target.area_anchor and {x=target.area_anchor.x,y=target.area_anchor.y,z=target.area_anchor.z}
+            or target.enemy and {x=target.enemy.x,y=target.enemy.y,z=target.enemy.z}) or nil,
+        economy = not urgent_only21 and Resource142 and Resource142.assess and Resource142.assess(def,a,s,economic_near,economic_mid,id) or nil,
         charges_before = a.charges, resource_before = a.resource,
         boss_burst86 = def.kind == "claw" and target ~= nil
             and target.enemy ~= nil and target.enemy.monster == true
@@ -1560,6 +1730,7 @@ local function candidate(s, id, a, def, opts)
         capped_stance = def.kind=="ranged_stance" and capped_window==true,
         capped_shield = def.kind=="item_shield" and capped_window==true,
         penance_id = focus_id, penance_confirmable = confirmable,
+        penance_readback_only19=focus_id and M.penance_links[focus_id].readback_only==true,
         beast_rescue = target and target.beast_rescue or false,
         survival_claw96 = target and target.survival96 == true or false,
         emergency58 = (target and target.emergency58 == true) or
@@ -1619,12 +1790,30 @@ function M.prioritize_survival14608(plans,s)
     table.sort(plans,function(a,b) return a.score==b.score and a.id<b.id or a.score>b.score end)
     return boosted
 end
-function M.candidates(s, opts)
+-- Existing urgent native lanes are selected before ordinary optional work.
+-- An ally in danger does not turn every equipped ability into an urgent one.
+function M.urgent_candidate21(s,id,def)
+    if s.manual_assist_id then return s.manual_assist_id==id end
+    if s.beast_caps and s.beast_caps[id] and next(s.beast_caps[id]) then return true end
+    local threat=s.native_survival_threat14608
+    local native=type(threat)=='table' and threat.evidence=='FRESH_SHARED_CORE_SCANNER'
+        and finite(threat.tti) and threat.tti>0 and threat.tti<=1.30
+    local lead=s.survival_windup14609
+    native=native or (finite(lead) and lead>0 and lead<=1.30)
+    local pressure=s.emergency58 and s.emergency58.valid and s.emergency58.rank>=1
+    if (native or pressure or s.ally_danger) and protective_14608[def.kind] then return true end
+    if (pressure or s.ally_danger) and (def.throwable or def.quick or def.kind=='claw') then return true end
+    -- Exact downed-ally and selected sniper protection is already supported
+    -- by the native candidate and geometry contracts.
+    return def.kind=='rock' and s.ally_danger==true
+end
+function M.candidates(s, opts, stop19, filter21, urgent_only21)
     opts = opts or {}
     local result, rejected = {}, {}
     if not s or s.valid ~= true or not finite(s.now) or not finite(s.sample_t)
         or s.now - s.sample_t > 0.18 or s.now < s.sample_t then return result, { global = "invalid-or-stale-context" } end
     if opts.smart_abilities_enabled == false then return result, { global = "setting-off" } end
+    if s.reloading or s.reload_protected19 then return result,{global="reload-protected19"} end
     if s.busy or s.defense or s.manual or s.ui or s.normal_state ~= true then
         return result, { global = "control-owned-or-unsafe-state" }
     end
@@ -1637,14 +1826,19 @@ function M.candidates(s, opts)
         return result, { global = "not-on-normal-weapon" }
     end
     for id, a in pairs(s.abilities or {}) do
-        local def = M.registry[id]
-        if def and def.class == s.class and a.slot == def.slot then
+        if stop19 and stop19() then return {},{global="optional-budget19"} end
+        local def = M.snapshot_definition33(s,id)
+        if def
+            and (not filter21 or filter21(id,def)) then
             if def.class == "psyker" and def.slot == "grenade_ability"
                 and opts.smart_psyker_g_auto_v225 == false
                 and s.manual_assist_id ~= id then
                 rejected[id] = "psyker-auto-G-disabled"
             elseif physical_g and id ~= s.manual_assist_id then
                 rejected[id] = "only-current-manual-G-assisted"
+            elseif a.ready==true and a.active==false and not M.slot_affinity12(s,id,def) then
+                local _,why=M.slot_affinity12(s,id,def)
+                rejected[id]=why
             elseif s.weapon_busy == true and s.manual_assist_id ~= id
                 and (type(s.ability_parallel)~='table'
                     or s.ability_parallel[id]~=true) then
@@ -1652,11 +1846,12 @@ function M.candidates(s, opts)
                 -- THIS ability to interrupt the current native weapon action.
                 rejected[id] = "ability-weapon-action-incompatible144"
             else
-                local plan, why = candidate(s, id, a, def, opts)
+                local plan, why = candidate(s, id, a, def, opts,stop19,urgent_only21 and s.manual_assist_id~=id)
                 if plan then result[#result + 1] = plan else rejected[id] = why end
             end
         end
     end
+    if stop19 and stop19() then return {},{global="optional-budget19"} end
     table.sort(result, function(a, b) return a.score == b.score and a.id < b.id or a.score > b.score end)
     return result, rejected
 end
@@ -1665,18 +1860,28 @@ end
 -- next tactical F/G slot WHEN no ally is in immediate danger. All candidates
 -- remain subject to the EXACT SAME native schema, geometry, manual, defense
 -- and resource gates in the coordinator. Other penances retain default-first.
-function M.merge_default_with_penances(default_plans, penance_plans, open_ids, ally_emergency)
+function M.merge_default_with_penances(default_plans, penance_plans, open_ids, ally_emergency, stop20)
     local result, defaults, urgent = {}, {}, {}
+    local ordinary={}
+    for i,plan in ipairs(default_plans or {}) do
+        if stop20 and stop20() then return nil end
+        local copy={}
+        for k,v in pairs(plan) do copy[k]=v end
+        ordinary[i]=copy
+    end
+    default_plans=ordinary
     local matched=false
     for _,plan in ipairs(default_plans or {}) do defaults[plan.id]=plan end
     for _,plan in ipairs(penance_plans or {}) do
+        if stop20 and stop20() then return nil end
         if type(plan.penance_id)=="string"
             and type(open_ids)=="table" and open_ids[plan.penance_id]==true
             and plan.def then
             local default=defaults[plan.id]
             if default and default.target==plan.target and default.strategy==plan.strategy then
                 default.penance_progress_id=plan.penance_id
-                matched=true
+                default.penance_readback_only19=plan.penance_readback_only19
+                matched=matched or not plan.penance_readback_only19
             elseif plan.penance_confirmable and plan.target then
                 local short_window = not ally_emergency and
                     (plan.penance_id=="cryptic_chordclaw_kills_combo"
@@ -1686,11 +1891,13 @@ function M.merge_default_with_penances(default_plans, penance_plans, open_ids, a
             end
         end
     end
+    if stop20 and stop20() then return nil end
     table.sort(urgent, function(a,b) return a.score==b.score and a.id<b.id or a.score>b.score end)
+    if stop20 and stop20() then return nil end
     if matched and not ally_emergency then
         table.sort(default_plans,function(a,b)
-            local av=(a._learning_rank or a.score)+(a.penance_progress_id and 12 or 0)
-            local bv=(b._learning_rank or b.score)+(b.penance_progress_id and 12 or 0)
+            local av=(a._learning_rank or a.score)+(a.penance_progress_id and not a.penance_readback_only19 and 12 or 0)
+            local bv=(b._learning_rank or b.score)+(b.penance_progress_id and not b.penance_readback_only19 and 12 or 0)
             return av==bv and a.id<b.id or av>bv
         end)
     end
@@ -1698,6 +1905,7 @@ function M.merge_default_with_penances(default_plans, penance_plans, open_ids, a
     for _,plan in ipairs(urgent) do final[#final+1]=plan end
     for _,plan in ipairs(default_plans or {}) do final[#final+1]=plan end
     for _,plan in ipairs(result) do final[#final+1]=plan end
+    if stop20 and stop20() then return nil end
     return final
 end
 
@@ -1734,6 +1942,15 @@ end
 -- adapter applies them to the existing HumanInputHandler cache. No looping F/G presses.
 function M.activation_input24(def, ability)
     if not def then return nil end
+    if def.dynamic_slot then
+        local resolved=ability and ability.resolved_definition33
+        if not resolved or not def.resolved_id33 or resolved.resolved_id33~=def.resolved_id33
+            or resolved.class~=def.class or resolved.slot~=def.slot or resolved.kind~=def.kind
+            or resolved.weapon~=def.weapon or resolved.native_item~=def.native_item
+            or ability.slot~=def.slot or ability.native_slot24~="slot_"..def.slot
+            or ability.native_item_ok~=true or ability.pool~="combat_ability"
+            or ability.resource_kind33~="resource" then return nil end
+    end
     if def.slot == "pocketable_ability" then
         -- The native slot association is read by the coordinator, not guessed
         -- from a non-existent pocketable_ability_pressed input.
@@ -1747,11 +1964,23 @@ function M.activation_input24(def, ability)
 end
 function M.begin(plan, s)
     if not plan or not plan.def or not s then return nil end
+    if plan.def.dynamic_slot then
+        local d=M.snapshot_definition33(s,plan.id)
+        local a=s.abilities and s.abilities[plan.id]
+        if not d or d~=plan.def or not a or a.ready~=true or a.active~=false
+            or a.pool~=plan.pool or not finite(a.resource) or not finite(a.resource_payment)
+            or a.resource<a.resource_payment then return nil end
+    end
+    local slot_ok12,_,stamp12=M.slot_affinity12(s,plan.id,plan.def)
+    if not slot_ok12 then return nil end
     local tx = {
+        _slot_affinity12=stamp12,
         id = plan.id, def = plan.def, target = plan.target, anchor = plan.anchor,
+        area_recipient49=plan.area_recipient49,
         native_input_key24 = M.activation_input24(plan.def, s.abilities and s.abilities[plan.id]),
         native_slot24 = s.abilities and s.abilities[plan.id] and s.abilities[plan.id].native_slot24,
         strategy = plan.strategy, throw_mode = plan.throw_mode or "underhand",
+        tox_fresh_last11=plan.tox_fresh_last11==true,
         signature = s.signature, unit = s.unit,
         input_epoch24 = s.input_epoch, clock_generation24 = s.clock_generation,
         simulation_generation24 = s.simulation_generation,
@@ -1849,6 +2078,13 @@ local function done(tx, why, restore)
     return { done = true, why = why, restore = restore == true, completed=complete, inputs = {} }
 end
 
+local function exact_item_receipt19(tx)
+    local kind=tx.def.kind
+    return tx.def.throwable or kind=="item_shield" or kind=="item_chain" or kind=="item_brain"
+        or kind=="item_relic" or kind=="claw" or kind=="item_quick" or kind=="quick_flash"
+        or kind=="drone" or kind=="item_stimm" or kind=="item_inject" or kind=="dauntless_prayer"
+        or not tx.def.weapon
+end
 local function owned_observation18(tx,o)
     return tx.phase~="press" and tx._sa_input_issued==true and o.valid
         and o.unit==tx.unit and o.signature==tx.signature
@@ -1858,8 +2094,36 @@ local function owned_observation18(tx,o)
 end
 
 function M.settle_native_activation18(tx,o)
-    if not owned_observation18(tx,o) or not o.confirmed_activation18
-        or not (o.resource_spent or tx.resource_observed) then return end
+    if not owned_observation18(tx,o) then return end
+    -- Keep the dedicated missile release/terminal route authoritative.
+    if tx.def.kind=="item_missile" then return end
+    if exact_item_receipt19(tx) then
+        local r=o.native_receipt19
+        if not r then return end
+        if r.completed~=true then
+            if r.precast_cancel38==true then return done(tx,"native-prayer-precast-cancel38",false) end
+            if r.lifecycle_settled38==true then
+                -- Native action and return are witnessed. A missing effect or
+                -- unqualified debit is not a successful activation/attempt.
+                tx.action_observed=true
+                tx.payment_observed19=r.ability_paid==true
+                tx.resource_observed=tx.resource_observed or finite(r.payment_resource_debit) and r.payment_resource_debit>0
+                return done(tx,"native-lifecycle-effect-unverified38",false)
+            end
+            return
+        end
+        tx.action_observed=true
+        tx.payment_observed19=true
+        tx.resource_observed=tx.resource_observed or r.warp_paid==true and r.warp_free~=true or r.missile_paid==true
+            or r.ability_paid==true and r.ability_free~=true
+        local channel=tx.def.kind=="item_brain" or tx.def.kind=="item_chain"
+        local restore=channel and o.own_weapon and not o.manual and not o.ui and not o.defense and not o.external_busy
+        return done(tx,tx.def.kind=="item_brain" and "native-brain-fired"
+            or tx.def.kind=="item_chain" and "smite-native-channel-completed"
+            or tx.def.throwable and "throw-action-observed"
+            or tx.def.kind=="item_inject" and "native-auto-use" or "native-observed",restore)
+    end
+    if not o.confirmed_activation18 or not (o.resource_spent or tx.resource_observed) then return end
     tx.action_observed,tx.resource_observed=true,true
     return done(tx,tx.def.throwable and "throw-action-observed"
         or tx.def.kind=="item_inject" and "native-auto-use" or "native-observed",false)
@@ -1876,7 +2140,11 @@ local function step(tx, o)
     if o.manual and not o.structural_manual18 and not o.ui and not o.defense
         and o.quick_flash_running18 and owned_observation18(tx,o) and o.now<=tx.deadline then
         tx.action_observed=true
-        tx.resource_observed=tx.resource_observed or o.resource_spent
+        local receipt=o.native_receipt19
+        if receipt and receipt.ability_paid then
+            tx.payment_observed19=true
+            tx.resource_observed=tx.resource_observed or receipt.ability_free~=true
+        end
         tx.last_observation_t24=o.now
         return out
     end
@@ -1911,17 +2179,37 @@ local function step(tx, o)
     -- emitted edge. A defense takeover blocks further inputs, but the
     -- previously observed native transition still belongs to this cast.
     if tx.phase ~= "press" then
-        if o.resource_spent then tx.resource_observed = true end
+        local exact_payment19=exact_item_receipt19(tx) or tx.def.kind=="item_missile"
+        if exact_payment19 then
+            if o.resource_spent then tx.resource_readback19=true end
+            local receipt=o.native_receipt19
+            if receipt and (receipt.warp_paid or receipt.ability_paid or receipt.missile_paid) then
+                tx.payment_observed19=true
+                if receipt.warp_paid and not receipt.warp_free
+                    or receipt.missile_paid and not receipt.missile_free
+                    or receipt.ability_paid and not receipt.ability_free then tx.resource_observed=true end
+            end
+        elseif o.resource_spent then tx.resource_observed=true end
         if o.action_observed and (tx.def.kind ~= "item_assail"
             or tx.phase ~= "assail-rapid-verify" or M.assail_native_shot24(tx,o)) then
             tx.action_observed = true
         end
     end
+    local after_release48=tx.def.throwable and (tx.phase=="wait-throw" or tx.phase=="return-native")
     if o.ui or o.external_busy or o.defense then
-        return done(tx, "preempted", tx.def.throwable and not o.ui)
+        return done(tx, "preempted", tx.def.throwable and not o.ui and not after_release48)
     end
-    if o.now > tx.deadline then return done(tx, "watchdog", tx.def.throwable) end
-    if not o.schema_ok then return done(tx, "input-schema-missing", tx.def.throwable and tx.phase ~= "press") end
+    local exact_receipt=o.native_receipt19
+    local native_terminal_wait=tx.phase=="observe" and exact_receipt and exact_receipt.activation19
+        and exact_receipt.native_running==true and finite(exact_receipt.native_end_fixed)
+        and finite(o.native_fixed_t) and o.native_fixed_t<=exact_receipt.native_end_fixed
+    -- No extra input ownership while a finite, exactly owned native action
+    -- is still running beyond the generic polling interval.
+    if o.now > tx.deadline and not native_terminal_wait then
+        return done(tx,after_release48 and "native-throw-settlement-timeout48" or "watchdog",
+            tx.def.throwable and not after_release48)
+    end
+    if not o.schema_ok then return done(tx, "input-schema-missing", tx.def.throwable and tx.phase ~= "press" and not after_release48) end
     if tx.phase == "press" then
         if not o.ready or o.native_start_allowed==false or not o.opportunity or o.geometry_ok ~= true then return done(tx, "preflight-veto", false) end
         local activation24 = tx.native_input_key24 or M.activation_input24(tx.def)
@@ -2142,8 +2430,24 @@ local function step(tx, o)
         end
         return out
     end
+    if tx.phase == "item-channel-terminal19" then
+        -- Release only our own synthetic holds; never replay a channel or
+        -- restore a weapon before its native terminal. Missing evidence is UNKNOWN.
+        if o.native_receipt19 and o.native_receipt19.terminal then
+            return done(tx,"channel-terminal-unqualified19",o.own_weapon)
+        end
+        if not o.own_weapon then return done(tx,"channel-owner-retired19",false) end
+        if o.now-tx.phase_t>(o.channel_timeout or 6.0) then
+            return done(tx,"channel-terminal-unconfirmed19",false)
+        end
+        return out
+    end
     if tx.phase == "item-channel" then
-        if o.item_fire_observed then return done(tx, "native-brain-fired", true) end
+        if o.item_fire_observed or o.native_receipt19 and o.native_receipt19.started then
+            tx.phase,tx.phase_t="item-channel-terminal19",o.now
+            for key in pairs(tx.held_inputs145 or {}) do out.inputs[key]=false end
+            return out
+        end
         if not o.own_weapon or not o.opportunity or not o.safe_peril or not o.geometry_ok
             or o.now - tx.phase_t >= (o.channel_timeout or 6.0) then
             return done(tx, "brain-channel-stopped", o.own_weapon)
@@ -2168,8 +2472,8 @@ local function step(tx, o)
                 tx.phase, tx.phase_t = "item-channel-release", o.now
             end
         elseif tx.def.kind == "item_missile" then
-            -- The native fully_charged transition starts a backblast state.
-            -- Only then can releasing LMB chain into the real projectile shot.
+            -- Release the owned hold once the native backblast starts.
+            -- Its automatic chain owns the actual projectile action.
             if o.item_blast_ready then
                 tx.missile_blast_seen = true
                 out.inputs.action_one_hold = false
@@ -2196,9 +2500,13 @@ local function step(tx, o)
                 or (not o.opportunity and age>=minimum)
                 or (o.smite_native_model and not o.smite_continue)
                 or age >= (o.smite_native_model and 6 or (tx.emergency58 and 2.20 or 1.40)) then
-                return done(tx,tx.chain_fire_confirmed and "smite-native-channel-completed"
-                    or tx.chain_continuation_confirmed and "smite-native-channel-continued"
-                    or "smite-channel-unconfirmed",o.own_weapon)
+                if tx.chain_fire_confirmed or tx.chain_continuation_confirmed
+                    or o.native_receipt19 and o.native_receipt19.started then
+                    tx.phase,tx.phase_t="item-channel-terminal19",o.now
+                    for key in pairs(tx.held_inputs145 or {}) do out.inputs[key]=false end
+                    return out
+                end
+                return done(tx,"smite-channel-unconfirmed",o.own_weapon)
             end
             out.inputs.action_one_hold=true
             if tx.strategy~="smite_light" then out.inputs.action_two_hold=true end
@@ -2208,13 +2516,36 @@ local function step(tx, o)
         if tx.def.kind == "item_missile" then
             -- Charging and resource changes are NOT proof of a projectile.
             -- A confirmed shot requires the exact native shoot_projectile action.
-            if tx.missile_blast_seen and o.item_fire_observed then
-                return done(tx, "launcher-native-projectile-confirmed", o.own_weapon)
+            local receipt=o.native_receipt19
+            if tx.missile_blast_seen and receipt and receipt.missile_dispatch then
+                tx.missile_emission19=true;tx.action_observed=true
+                if receipt.missile_paid then
+                    tx.payment_observed19=true
+                    if not receipt.missile_free then
+                        tx.missile_resource_change_seen=true;tx.resource_observed=true
+                    end
+                end
             end
-            if o.resource_spent then tx.missile_resource_change_seen = true end
-            if not o.own_weapon or not o.geometry_ok or not o.opportunity
-                or o.now - tx.phase_t >= 1.1 then
-                return done(tx, tx.missile_resource_change_seen
+            if receipt and receipt.terminal then
+                return done(tx,receipt.completed and "launcher-native-projectile-confirmed"
+                    or "launcher-terminal-payment-unknown19",false)
+            end
+            -- Once released, do not replay LMB or cancel on a lost aim target.
+            -- The native 1.45 s unwield chain can outlast the old 1.1 s shot
+            -- observation window. The existing overall transaction watchdog
+            -- bounds the passive terminal wait; no additional input is issued.
+            if tx.missile_blast_seen and o.item_fire_observed then tx.missile_local_poll19=true end
+            if tx.missile_emission19 or tx.missile_local_poll19 then
+                -- A polled successor only keeps the passive wait alive; it
+                -- cannot certify callback debit or terminal settlement.
+                if not o.own_weapon and not receipt then
+                    return done(tx,"launcher-terminal-receipt-unknown19",false)
+                end
+                return out
+            end
+            if o.resource_spent then tx.missile_resource_edge19=true end
+            if not o.own_weapon or o.now - tx.phase_t >= 1.1 then
+                return done(tx, tx.missile_resource_edge19
                     and "launcher-resource-changed-shot-unverified"
                     or "launcher-projectile-unconfirmed", o.own_weapon)
             end
@@ -2251,6 +2582,7 @@ local function step(tx, o)
         local stamped=tx._sa_native_stamp24
         local needs_receipt=tx.def.kind=="quick_flash" or tx.def.kind=="item_inject"
             or tx.def.kind=="drone" or tx.def.kind=="item_stimm"
+            or exact_item_receipt19(tx)
             or stamped and stamped.ordinary==true
         if not needs_receipt and tx.action_observed and not o.native_busy
             and (native_settled or o.now - tx.phase_t >= settling) then
@@ -2258,8 +2590,12 @@ local function step(tx, o)
                 (tx.def.quick or tx.def.kind == "item_inject" or tx.def.kind == "item_assail" or tx.def.kind == "item_brain"
                     or tx.def.kind == "item_chain" or tx.def.kind == "item_missile"))
         end
-        if o.now - tx.phase_t > 2.8 and (not tx.action_observed or needs_receipt) then
-            return done(tx, "unconfirmed", o.own_weapon and (tx.def.quick
+        -- Relic's native wield + 3.666s channel exceeds the ordinary poll
+        -- deadline. Retain the existing transaction watchdog, not a guessed
+        -- success or artificial 2.8s channel cancellation.
+        if tx.def.kind~="item_relic" and not native_terminal_wait
+            and o.now - tx.phase_t > 2.8 and (not tx.action_observed or needs_receipt) then
+            return done(tx, "unconfirmed", o.own_weapon and ((tx.def.quick and tx.def.kind~="quick_flash")
                 or tx.def.kind == "item_inject" or tx.def.kind == "item_assail"
                 or tx.def.kind == "item_brain" or tx.def.kind == "item_chain"))
         end
@@ -2278,6 +2614,7 @@ local function step(tx, o)
                 end
                 out.owns = true
             end
+            if o.now-tx.phase_t>1.5 then return done(tx,"native-wield-readiness-timeout48",true) end
         elseif o.now - tx.phase_t > 1.5 then return done(tx, "equip-unconfirmed", false) end
         return out
     end
@@ -2292,11 +2629,11 @@ local function step(tx, o)
         end
         out.owns = true
         if o.aim_ready then
-            if not o.release_safe then return done(tx, "release-veto", true) end
+            if not o.release_safe then return done(tx, "release-defense-window47", true) end
             -- The geometry can change while ActionHandler is still preparing.
             -- Keep the current hold until the native chain can consume the release.
-            if o.throw_release_legal == false then return out end
-            if not o.geometry_ok then return done(tx, "release-veto", true) end
+            if o.throw_release_legal ~= true then return out end
+            if not o.geometry_ok then return done(tx, "release-native-geometry47", true) end
             -- A real native aim may already reserve a charge. Do not require a second
             -- independent charge for that same transaction; native action validation wins.
             -- G can be reported 'not ready' once the native grenade is reserved
@@ -2322,24 +2659,31 @@ local function step(tx, o)
         return out
     end
     if tx.phase == "wait-throw" then
-        if o.throw_observed then
-            tx.action_observed = true
-            tx.phase, tx.phase_t = "return-native", o.now
-        elseif o.now - tx.phase_t > 0.6 then
-            return done(tx, "throw-unconfirmed", true)
-        else
-            -- Underhand: retain RMB while the single LMB edge is consumed.
-            -- Overhand: LMB was released once; never re-press it here.
-            if tx.throw_mode ~= "overhand" then
-                out.inputs.action_two_hold = true
-                out.owns = true
-            end
+        local receipt=o.native_receipt19
+        if o.throw_observed or receipt and receipt.kind=="throw_grenade" and receipt.started then
+            tx.action_observed=true
+            tx.phase,tx.phase_t="return-native",o.now
+            -- The release edge has been consumed. Do not retain an input
+            -- after native action ownership has moved on.
+            if tx.throw_mode~="overhand" then out.inputs.action_two_hold=false end
+        elseif o.now-tx.phase_t>0.6 then
+            -- No observed throw: only the existing exact native aim-cancel
+            -- route may recover the item. Never repeat the release edge.
+            return done(tx,"throw-start-unconfirmed48",o.own_weapon==true)
+        elseif not o.own_weapon then
+            return done(tx,"throw-owner-changed48",false)
+        elseif tx.throw_mode~="overhand" then
+            out.inputs.action_two_hold=true
+            out.owns=true
         end
         return out
     end
     if tx.phase == "return-native" then
-        if not o.own_weapon then return done(tx,"throw-release-unconfirmed",false) end
-        if o.now - tx.phase_t > 1.3 then return done(tx, "native-return-timeout", true) end
+        -- Native dispatch/payment and exact previous-weapon return are
+        -- separately witnessed by settlement19, including on the next frame.
+        -- No speculative re-equip after dispatch; the watchdog bounds waiting.
+        local receipt=o.native_receipt19
+        if receipt and receipt.rejected then return done(tx,"native-throw-receipt-rejected48",false) end
         return out
     end
     return done(tx, "unknown-phase", false)

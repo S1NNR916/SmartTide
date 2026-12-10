@@ -1,0 +1,55 @@
+{
+  "checkpoint": "OFFLINE-64",
+  "status": "NOT_ATTEMPTED",
+  "inherits": [
+    "validation/requirements_b18/acceptance/OFFLINE63_INVENTORY_ACCEPTANCE_CASES.json"
+  ],
+  "inherited_case_count": 52,
+  "cases": [
+    {
+      "id": "O64-TIER4_EXACT_OWNER",
+      "expected": "No obsolete gear ID required. Exact active hub owner only; never dispatch with menu preview or foreign wallet.",
+      "executable_status": "NOT_ATTEMPTED"
+    },
+    {
+      "id": "O64-TIER4_PRIORITY_REVALIDATE",
+      "expected": "Recompute wave, higher-tier owned/free/replacement routes and exact native offer and cost identity/expiry; changed selection requires replan before POST.",
+      "executable_status": "NOT_ATTEMPTED"
+    },
+    {
+      "id": "O64-TIER4_DURABLE_TRANSFER",
+      "expected": "Persist exact queued request and dispatched phase before POST through existing buyer; transfer to same family receipt before clearing selection. Unknown ACK held without repeat purchase.",
+      "executable_status": "NOT_ATTEMPTED"
+    },
+    {
+      "id": "O64-FODDER_EXACT_SETTLEMENT",
+      "expected": "Read exact owner raw account gear, native minimum rarity and baseline XP; acknowledged extraction requires exact gear absence, actual XP, fresh earned reward/cap and final absence before receipt settlement.",
+      "executable_status": "NOT_ATTEMPTED"
+    },
+    {
+      "id": "O64-FODDER_INTERRUPTED_PHASES",
+      "expected": "Recover acknowledged purchase, verified rarity increment and acknowledged extraction using native readbacks; missing ACK or ambiguous XP remains fenced. Never replay dispatched purchase, rarity or extract.",
+      "executable_status": "NOT_ATTEMPTED"
+    },
+    {
+      "id": "O64-CLAIM_INDEPENDENT_FAMILIES",
+      "expected": "Pre-dispatch family failure may defer while other qualified families continue; unresolved dispatched claim fences subsequent writes. Release unused lease on conflicting ownership.",
+      "executable_status": "NOT_ATTEMPTED"
+    },
+    {
+      "id": "O64-CUSTOMIZATION_MIGRATION",
+      "expected": "Exact supported BetterInventory customization moves after verified preset/equipment migration; destination conflicts and ambiguous owner/metadata block retirement. Verify saved record and old-reference absence.",
+      "executable_status": "NOT_ATTEMPTED"
+    },
+    {
+      "id": "O64-CURIO_SETTLED_SYNC",
+      "expected": "Confirmed weapon purchase propagation alone does not block eligible Curio rarity; unresolved purchase or mutation still blocks. Existing serialized lease, verified item and affordability.",
+      "executable_status": "NOT_ATTEMPTED"
+    },
+    {
+      "id": "O64-CURIO_HISTORICAL_SCOPE",
+      "expected": "Exact historical Curio trait intents readback-only; independent verified weapon lane can continue under qualified item/owner scope, but malformed/unknown and exact conflicting rarity item intents hold.",
+      "executable_status": "NOT_ATTEMPTED"
+    }
+  ]
+}

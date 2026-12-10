@@ -70,6 +70,13 @@ function M.new()
             self:note('native_cooldown')
             return true
         end
+        -- Admission is evaluated at the actual repeat edge, not at render time.
+        -- No new press may inherit a prior lock's permission. Physical presses
+        -- and the acknowledgement/cooldown path above remain untouched.
+        if type(c.admit_repeat)~='function' or c.admit_repeat()~=true then
+            self:note('current_contact_unverified34')
+            return true
+        end
         c.pressed_cache[c.index]=true
         state.await=true
         state.before=c.snapshot

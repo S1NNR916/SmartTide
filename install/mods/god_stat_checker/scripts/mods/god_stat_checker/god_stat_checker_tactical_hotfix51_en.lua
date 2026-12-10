@@ -1043,8 +1043,62 @@ local profiles = {
         limitations = "Poor at distant gunners or reliably penetrating thick armor.",
         technique = "Pick the nearest high-threat enemy, fire a short burst, and keep moving.",
     },
+    ["chainsword_2h_p2_m1"] = {
+        application = "General-purpose two-handed chainsword.",
+        advantages = "Retains four capped stats including first saw target damage.",
+        limitations = "Mobility affects dodging; 60 does not mean identical mobility.",
+        technique = "Preferred 80/80/80/80/60: Mobility 60.",
+    },
+    ["combatsword_p4_m1"] = {
+        application = "General-purpose Novitiate blade Mk I.",
+        advantages = "Retains damage, cleave, finesse and first target.",
+        limitations = "Mobility 60 reduces the unmodified effective dodge count versus 80.",
+        technique = "Mobility 60 is a tradeoff, not a rule for every build.",
+    },
+    ["combatsword_p4_m2"] = {
+        application = "General-purpose Novitiate blade Mk II.",
+        advantages = "Retains damage, cleave damage, finesse and cleave targets.",
+        limitations = "Lower Mobility reduces dodge parameters.",
+        technique = "Preferred dump: Mobility 60.",
+    },
+    ["crossbow_p1_m1"] = {
+        application = "General-purpose in-game crossbow.",
+        advantages = "Retains Damage, Stability, Reload Speed and Ranged Control.",
+        limitations = "Mobility 60 reduces native dodge parameters. In 1.14.1 hip and aimed shots share a native minimum 0.775 s between action starts, subject to native chain/readiness checks.",
+        technique = "Do not automatically trade other stats for Mobility.",
+    },
+    ["flamer_pistol_p1_m1"] = {
+        application = "General-purpose flame pistol.",
+        advantages = "Retains Ammo, Burn, Damage and Flame Size.",
+        limitations = "Mobility 60 has a lower unmodified effective dodge count than 80.",
+        technique = "Mobility 60 preference, not guaranteed optimal for a defensive build.",
+    },
+    ["meltagun_p1_m1"] = {
+        application = "General-purpose Meltagun for Dauntless or Veteran.",
+        advantages = "Retains Damage, Stability, Reload Speed and Ranged Control.",
+        limitations = "Mobility 60 changes dodge parameters and need not be best for every class.",
+        technique = "Class-specific rules and user overrides take precedence.",
+    },
+    ["maul_2h_p1_m1"] = {
+        application = "General-purpose two-handed maul.",
+        advantages = "Defense 60 retains Damage, Penetration, Melee Control and Capacity.",
+        limitations = "Higher block and push costs; lower unmodified effective dodge count.",
+        technique = "Capacity 60 changes native charge mechanics; not an automatically accepted alternative.",
+    },
+    ["combatsword_shield_p1_m1"] = {
+        application = "General-purpose blade and shield Mk I.",
+        advantages = "Defense 60 retains Damage, Penetration, Melee Control and First Target.",
+        limitations = "Higher block and push costs; there is no separate Mobility stat.",
+        technique = "Defensive builds may prefer Defense 80, but no alternate is automatically accepted.",
+    },
+    ["combatsword_shield_p1_m2"] = {
+        application = "General-purpose blade and shield Mk II.",
+        advantages = "Defense 60 retains Damage, Cleave Damage and Targets, Melee Control and First Target.",
+        limitations = "Higher block and push costs; there is no separate Mobility stat.",
+        technique = "Defensive builds may prefer Defense 80, but no alternate is automatically accepted.",
+    },
 }
-M.profile_count = 132
+M.profile_count = 141
 function M.get(id, archetype)
     if type(id) ~= "string" then return nil end
     local p = profiles[id] or profiles[id:match("([^/]+)%.lua$") or ""]

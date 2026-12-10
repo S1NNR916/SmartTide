@@ -156,6 +156,7 @@ return function(shared)
 
     function _ranged_locked_point25(target)
         if type(target)~='table' or not target.unit or target.objective or target.smart_melee then return nil end
+        if target.actor_name28 then return shared._zone_actor_point28(target.unit,target.hit_zone,target.actor_name28) end
         if target.motion_anchor13 then
             local center=_zone_point(target.unit,target.hit_zone)
             return center and center+target.motion_anchor13:unbox() or nil
@@ -195,16 +196,12 @@ return function(shared)
     -- Rage/Semi Rage rear 360 lane: independent STRICT team/trust gate.
     -- It shares the existing target, camera owner and native shooting pipeline;
     -- no second orientation hook, ray override or synthetic attack is created.
-    local function rear360_permission(t)
+    local function rear360_permission(t,wp22)
         local profile=_safe_setting('aim_profile80','semi_rage')
         if profile~='rage' and profile~='semi_rage' then return false,'not-rage' end
         if not _safe_setting('rear360_'..profile..'146',true) then return false,'disabled' end
         if not _safe_setting('enemy_assist',true) then return false,'enemy-assist-disabled' end
         if mod._spectator80_effective then return false,'forced-legit' end
-        if Window and type(Window.has_focus)=='function' then
-            local ok,focused=pcall(Window.has_focus)
-            if not ok or not focused then return false,'window-unfocused' end
-        end
         local manager=Managers and Managers.input
         if manager and type(manager.cursor_active)=='function' then
             local ok,cursor=pcall(manager.cursor_active,manager)
@@ -216,11 +213,21 @@ return function(shared)
         if mod._release_until and t<(mod._release_until or 0) then return false,'manual-release' end
         if shared._input_service and shared._input_bool then
             local service=shared._input_service()
-            if service and (shared._input_bool(service,'action_one_hold')
-                or shared._input_bool(service,'action_one_pressed')
-                or shared._input_bool(service,'action_two_hold')
-                or shared._input_bool(service,'action_two_pressed')) then
-                return false,'manual-attack-input'
+            if service and (shared._input_bool(service,'action_two_hold') or shared._input_bool(service,'action_two_pressed')) then
+                return false,'manual-secondary-commitment'
+            end
+            if service and (shared._input_bool(service,'action_one_hold') or shared._input_bool(service,'action_one_pressed')) then
+                local player=mod._cached_player and mod._cached_player.player_unit
+                local wp=wp22 or (player and _weapon_aim_profile(player))
+                local mode=wp and wp.mode
+                -- Only ordinary native ranged fire under already active aim
+                -- permission. Keep charge/unknown modes and explicit manual release fenced.
+                if not (_activation_ok(false) and mode and wp.known and wp.attack_type=='ranged'
+                    and not mode.charged and not mode.configuration_unobserved146
+                    and (mode.family=='hitscan' or mode.family=='chain' or mode.family=='pellets'
+                        or mode.family=='single-shell' or mode.family=='projectile')) then
+                    return false,'manual-attack-input'
+                end
             end
         end
         local core=type(get_mod)=='function' and get_mod('SmartCombatCore')
@@ -254,7 +261,7 @@ return function(shared)
         end
         local last=state[unit]
         local approaching=false
-        if last and t>last.t and t-last.t<=0.30 then
+        if last and t>=last.t and t-last.t<=0.30 then
             -- Use a >= 80ms displacement window; per-frame 0.4m/s movement
             -- is below the native position noise at high frame rates.
             local age=t-last.t
@@ -360,8 +367,9 @@ return function(shared)
             and type(dz)=='number' and dz==dz and math.abs(dz)<math.huge
             and dx*dx+dy*dy+dz*dz>0.0001
     end
-    local function rear360_candidate(cam_pos,cam_fwd,t,player_unit,wp,range_plan,forced_unit,incumbent)
-        local allow,why=rear360_permission(t)
+    local function rear360_candidate(cam_pos,cam_fwd,t,player_unit,wp,range_plan,forced_unit,incumbent,stop21,seen21)
+        if stop21 and stop21() then return nil end
+        local allow,why=rear360_permission(t,wp)
         if not allow then
             mod._rear360_occlusion_hold146=nil
             mod._rear360_last_denial146=why
@@ -391,14 +399,11 @@ return function(shared)
         local units,side_verified
         if forced_unit then
             -- No per-frame allocation in the locked/revalidation path.
-            local one=mod._rear360_one_unit146
-            if not one then one={};mod._rear360_one_unit146=one end
-            one[1]=forced_unit;one[2]=nil
-            units=one
+            units={forced_unit}
         elseif shared._nearby_enemy_units146 then
-            units,side_verified=shared._nearby_enemy_units146(player_unit,radius,origin,true)
+            units,side_verified=shared._nearby_enemy_units146(player_unit,radius,origin,true,stop21)
         else
-            units=shared._enemy_units(player_unit,cam_pos)
+            units=shared._enemy_units(player_unit,cam_pos,stop21,false,true)
         end
         if not units or #units==0 then return nil,'not-admitted' end
         local best,best_score=nil,nil
@@ -438,8 +443,9 @@ return function(shared)
             return not native_reach or distance<=native_reach
         end
         for i=1,#units do
+            if stop21 and stop21() then return nil end
             local unit=units[i]
-            if unit and _target_alive(unit,false) then
+            if unit and not (seen21 and seen21[unit]) and _target_alive(unit,false) then
                 local root=_unit_pos(unit)
                 if root then
                     local d=Vector3.length(root-origin)
@@ -472,7 +478,7 @@ return function(shared)
                                 if within_reach(distance) then
                                     local hit, surface
                                     visible,hit,surface,zone,los_reason,structural_clear=
-                                        _ray_first_hit(cam_pos,point,unit,false)
+                                        _ray_first_hit(cam_pos,point,unit,false,wp)
                                 end
                                 -- An interposed player/minion/corpse is not an
                                 -- opaque map wall. Only verified STATIC collision
@@ -491,7 +497,8 @@ return function(shared)
                                         -- Rear trust, distance and enemy gates were checked
                                         -- before this branch. Track position, not a hit zone.
                                         local score=d*2+err*0.18+2
-                                        if not best_tracking_score146 or score<best_tracking_score146 then
+                                        if not best_tracking_score146 or rtier>(best_tracking146.rear_risk_tier146 or 0)
+                                            or (rtier==best_tracking146.rear_risk_tier146 and score<best_tracking_score146) then
                                             best_tracking_score146=score
                                             best_tracking146={unit=unit,point_box=Vector3Box(point),
                                                 node_name='__center_mass',point_group='tracking-only146',
@@ -503,7 +510,8 @@ return function(shared)
                                                 tracking_only146=true,force_headshot=false,structural_los146='CLEAR',
                                                 target_validation146='VALID_POSITION_ONLY',
                                                 fire_admission146='UNVERIFIED',
-                                                threat_tier146=rtier, rear_risk_tier146=rtier,
+                                                threat_tier146=rtier>=4 and rtier or 0, rear_risk_tier146=rtier,
+                                                offense_rank14613=rtier>=3 and 9 or 0,
                                                 rear_risk_reason146=rreason,rear_tti146=rtti,
                                                 rear_turn_time146=rturn,rear_defense_first146=rdefense,
                                                 rear_approaching146=rapproach,
@@ -542,7 +550,7 @@ return function(shared)
                                         if requested and e.p and tries<4
                                             and within_reach(Vector3.length(e.p-cam_pos)) then
                                             tries=tries+1
-                                            local seen,_,_,hitzone=_ray_first_hit(cam_pos,e.p,unit,false)
+                                            local seen,_,_,hitzone=_ray_first_hit(cam_pos,e.p,unit,false,wp)
                                             local weak=seen and hitzone==requested
                                                 and _natural_weakspot(breed,hitzone)
                                             if seen and hitzone==requested
@@ -581,6 +589,11 @@ return function(shared)
                                         if rtti and (not tti or rtti<tti) then tti=rtti end
                                         why=rreason
                                     end
+                                    if rtier>=3 then
+                                        offense_rank=9
+                                        why=rapproach and 'LOCAL_CLOSE_APPROACHING_THREAT'
+                                            or err>math.pi*.55 and 'LOCAL_CLOSE_REAR_THREAT' or 'LOCAL_CLOSE_FLANK_THREAT'
+                                    end
                                     local score=d*2+aim_err*0.18
                                     local better=mod._aim_priority102.compare_threat(
                                         tier,offense_rank,tti,best and best.threat_tier146,
@@ -612,12 +625,14 @@ return function(shared)
                 end
             end
         end
+        if stop21 and stop21() then return nil end
         if best and not forced_unit then
             mod._live_event146('REAR360_ELIGIBLE','native_ray_verified',t,best.rear360_distance146)
         end
         -- Prefer real native-zone evidence. Position-only rear acquisition
         -- remains aim-only and cannot authorize automatic fire.
-        if not best and best_tracking146 then
+        if best_tracking146 and (not best or ((best_tracking146.offense_rank14613 or 0)>=9
+            and (best.offense_rank14613 or 0)<9 and not best.urgent_projectile and not best.urgent_disabler)) then
             return best_tracking146,'structural-clear-target-unverified146'
         end
         return best,best and 'native-ray' or (blocked_by_los and 'occluded'
@@ -629,16 +644,18 @@ return function(shared)
         if rear.unit and front.unit==rear.unit then
             return front.tracking_only146==true and rear.tracking_only146~=true
         end
-        if front.tracking_only146~=rear.tracking_only146 then
-            if rear.tracking_only146==true then return false end
-            if front.tracking_only146==true then return true end
-        end
         local core=type(get_mod)=='function' and get_mod('SmartCombatCore')
         local policy=core and core.smart_survival14608
         if policy and policy.preferred then
             local now=_now()
             if policy.preferred(core,front.unit,now) then return false end
             if policy.preferred(core,rear.unit,now) then return true end
+        end
+        local prefer=mod._aim_priority102.protection_compare22(front,rear)
+        if prefer~=nil then return not prefer end
+        if front.tracking_only146~=rear.tracking_only146 then
+            if rear.tracking_only146==true then return false end
+            if front.tracking_only146==true then return true end
         end
         if front.rescue_focus or front.safe_burster97 or front.daemon_focus or front.objective then return false end
         local player=mod._cached_player and mod._cached_player.player_unit
@@ -658,6 +675,7 @@ return function(shared)
         if priority~=nil then return priority end
         if (tonumber(front.threat_tier146) or 0)>=2 then return false end
         if tier>=4 then return true end
+        if tier==2 and d and d>math.max(6,(rear.rear360_distance146 or 5)+2) and not front_urgent then return true end
         -- Equal-priority verified candidates use the same distance comparator
         -- as the ordinary selection policy, with a near-tie incumbent margin.
         if front_urgent or not shared._melee_target_comparator_next8 then return false end
@@ -782,9 +800,33 @@ return function(shared)
             -- Reuse the incumbent verification from this call and exclude its
             -- unit from the bounded native-side rescan.
             mod._rear360_next_scan146=t+(rear and .075 or .03)
-            local challenger=rear360_candidate(cam_pos,cam_fwd,t,player_unit,wp,
-                range_plan136,nil,rear)
-            if mod._rear360_prefer146(rear,challenger) then rear=challenger end
+            -- Current replicated attack evidence is the urgent lane. Its
+            -- target still requires the existing fresh native ray and side gate.
+            local core=get_mod('SmartCombatCore')
+            local seen21={}
+            local threat_rows=core and core._active==true and core._threat_ranked or {}
+            for i=1,#threat_rows do
+                local rec=threat_rows[i]
+                local u=rec and rec.unit
+                if u and not seen21[u] and (not rear or rear.unit~=u)
+                    and rec.alive~=false and type(rec.last_seen_t)=='number'
+                    and t>=rec.last_seen_t and t-rec.last_seen_t<=.25
+                    and (rec.committed==true or rec.native_ranged_action14613==true
+                        or rec.native_sniper_phase14613=='AIMING_CONFIRMED'
+                        or rec.native_sniper_phase14613=='FIRING_CONFIRMED') then
+                    seen21[u]=true
+                    local challenger=rear360_candidate(cam_pos,cam_fwd,t,player_unit,wp,
+                        range_plan136,u,rear)
+                    if mod._rear360_prefer146(rear,challenger) then rear=challenger end
+                end
+            end
+            local api=core and core.smart_api
+            if api and api.run_family_optional then
+                local challenger=api:run_family_optional('aiming-rear-alternatives21',.003,function(stop)
+                    return rear360_candidate(cam_pos,cam_fwd,t,player_unit,wp,range_plan136,nil,rear,stop,seen21)
+                end)
+                if mod._rear360_prefer146(rear,challenger) then rear=challenger end
+            end
         end
         if mod._rear360_prefer146(enemy,rear) then enemy=rear end
 
@@ -795,7 +837,7 @@ return function(shared)
             if objective.prophet_orb87 and objective.urgent_orb87 then
                 -- A validated projectile within imminent danger distance outranks boss DPS.
                 candidate=objective
-            elseif (tonumber(enemy.threat_tier146) or 0)>0 then
+            elseif (tonumber(enemy.threat_tier146) or 0)>0 or (tonumber(enemy.offense_rank14613) or 0)>=7 then
                 -- Never take an optional objective shot while a ray-confirmed
                 -- nearby hostile is already admitted for this very frame.
                 candidate=enemy
@@ -816,7 +858,7 @@ return function(shared)
         local growth_lock = mod._growth15.state.group ~= nil
         -- All admitted enemies win BEFORE commitment. No score bonus can override it.
         if (growth or growth_lock) and not (objective and objective.prophet_orb87
-            and objective.urgent_orb87) then
+            and objective.urgent_orb87) and not (enemy and (tonumber(enemy.offense_rank14613) or 0)>=9) then
             -- Imminent verified projectile is a short safety interrupt, not a boss DPS lock.
             candidate=mod._growth15:select(t,player_unit,enemy,objective,growth)
         end
@@ -907,6 +949,16 @@ return function(shared)
             -- A strictly greater native threat tier still preempts immediately.
             candidate=old
         end
+        if old and candidate and old.unit~=candidate.unit and (tonumber(candidate.offense_rank14613) or 0)>=7 then
+            local staff_unit=shared._staff_commitment and shared._staff_commitment(player_unit)
+            local wa=shared._read_component and shared._read_component(player_unit,'weapon_action')
+            local charge=wp.charge_route146
+            if staff_unit==old.unit or (charge and wa and wa.template_name==wp.template_name
+                and wa.current_action_name==charge.charge_name) then
+                -- Active native charge owner and mandatory defense remain authoritative.
+                candidate=old
+            end
+        end
         local old_activation_ok=old and (_activation_ok(old.objective)
             or (old.rear360==true and not old.objective))
         if old and not old.corruptor and not growth_lock and not (candidate and candidate.corruptor)
@@ -915,6 +967,10 @@ return function(shared)
             if candidate and not _same_target(old, candidate) then
                 if candidate.prophet_orb87 and candidate.urgent_orb87 then
                     -- Do not stick to a boss/old mission object while a force ball threatens us.
+                elseif mod._aim_priority102.protection_compare22(candidate,old)==true then
+                    -- Fresh protection precedence breaks ordinary incumbent lock.
+                elseif mod._aim_priority102.protection_compare22(candidate,old)==false then
+                    candidate=old
                 elseif old.tracking_only146 and not candidate.tracking_only146 then
                     -- An unresolved actor cannot keep a newly verified lane locked out.
                 elseif candidate.rear360 and mod._rear360_prefer146(old,candidate) then
@@ -1106,7 +1162,10 @@ return function(shared)
             or math.min(CFG.INTRA_UNIT_MAX_DEG*RAD,
                 target.guide_limit or _enemy_fov_deg_for_target(target)*RAD*CFG.TARGET_FOV_GRACE)
         if err>limit then return end
-        local visible,_,_,zone=_ray_first_hit(cam_pos,wanted,target.unit)
+        local _,player=shared._direct_local_context()
+        local wp=player and _weapon_aim_profile(player)
+        if not wp or wp.template_name~=target.template_name then return end
+        local visible,_,_,zone=_ray_first_hit(cam_pos,wanted,target.unit,false,wp)
         if not visible or zone~=target.hit_zone then return end
         target.motion_anchor13=Vector3Box(offset)
         target.point_box:store(wanted);target.error=err;target.distance=Vector3.length(delta)
@@ -1200,17 +1259,25 @@ return function(shared)
         end
         if not _safe_setting(target.objective and "objective_assist" or "enemy_assist", true)
             and not target.smart_melee and not (not target.objective and shared._trigger_activation_ok19()) then return nil end
+        local current_profile28
+        if not target.objective and not target.smart_melee then
+            local _,player=shared._direct_local_context()
+            current_profile28=player and _weapon_aim_profile(player)
+            if not current_profile28 or current_profile28.template_name~=target.template_name then return nil end
+        end
         local point
         if rear_verified then
             point=_candidate_point(rear_verified)
         elseif target.objective then
             point = target.prophet_orb87 and mod._prophet87
                 and mod._prophet87:point(target.unit) or _candidate_point(target)
+        elseif target.actor_name28 then
+            point=shared._zone_actor_point28(target.unit,target.hit_zone,target.actor_name28)
         elseif target.motion_anchor13 then
             local center=_zone_point(target.unit,target.hit_zone)
             point=center and center+target.motion_anchor13:unbox() or nil
         elseif target.node_name == "__manual_hit" or target.node_name == "__reticle_hit" then
-            local hit, _, hp, zone = _current_center_first_hits(cam_pos, cam_fwd, target.unit, target.distance + 1)
+            local hit, _, hp, zone = _current_center_first_hits(cam_pos, cam_fwd, target.unit, target.distance + 1,false,current_profile28)
             if not hit then return nil end
             if target.node_name == "__manual_hit" and zone ~= "head" and not _natural_weakspot(_breed(target.unit), zone) then return nil end
             point = hp
@@ -1250,10 +1317,7 @@ return function(shared)
         local max_dist = target.objective and (tonumber(_safe_setting("max_objective_distance", 45)) or 45)
             or (tonumber(_safe_setting("max_enemy_distance", 55)) or 55)
         if not rear_verified and not target.objective and not target.smart_melee and shared._range_plan146 then
-            local player=mod._cached_player and mod._cached_player.player_unit
-            local profile=player and _weapon_aim_profile(player)
-            if not profile or profile.template_name~=target.template_name then return nil end
-            local plan=shared._range_plan146(profile)
+            local plan=shared._range_plan146(current_profile28)
             if not plan or type(plan.search)~='number' then return nil end
             max_dist=plan.search
         end
@@ -1285,7 +1349,7 @@ return function(shared)
         else
             local hit_unit
             visible,hit_unit,native_surface,zone,los_reason,structural_clear=
-                _ray_first_hit(cam_pos,point,target.unit,target.objective)
+                _ray_first_hit(cam_pos,point,target.unit,target.objective,current_profile28)
         end
         if visible and target.objective then
             local player=mod._cached_player and mod._cached_player.player_unit
@@ -1315,7 +1379,8 @@ return function(shared)
             target.guiding=true
             target.aim_satisfied=false
             target.priority102,target.priority_reason102=nil,nil
-            target.threat_tier146,target.threat_tti146,target.offense_rank14613=0,nil,nil
+            target.threat_tier146,target.threat_tti146,target.offense_rank14613=0,nil,
+                rear_verified and rear_verified.offense_rank14613 or nil
             target.error,target.distance=err,dist
             target.score=_candidate_score(err,0,dist,false)
             return target
@@ -1360,8 +1425,11 @@ return function(shared)
                     rear_verified.threat_tier146,rear_verified.threat_tti146,rear_verified.offense_rank14613
             else
                 local _,name,tags=_breed(target.unit)
+                local wp=player and _weapon_aim_profile(player)
+                local _,_,speed=shared._enemy_settings()
                 priority,why,tier,tti,offense_rank=mod._aim_priority_for_unit102(target.unit,name,tags,dist,
-                    player,target.safe_burster97==true)
+                    player,target.safe_burster97==true,err,speed,_now(),
+                    {camera=cam_pos,forward=cam_fwd,fov=_enemy_fov_deg_for_target(target)*RAD,weapon=wp,allies={}})
             end
             target.priority102,target.priority_reason102=priority,why
             target.threat_tier146,target.threat_tti146,target.offense_rank14613=tier or 0,tti,offense_rank

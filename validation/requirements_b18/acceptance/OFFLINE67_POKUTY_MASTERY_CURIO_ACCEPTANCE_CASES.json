@@ -1,0 +1,125 @@
+{
+  "checkpoint": "OFFLINE-67",
+  "status": "NOT_ATTEMPTED",
+  "inherits": [
+    "validation/requirements_b18/acceptance/OFFLINE66_WALLET_PENANCE_PROGRESSION_ACCEPTANCE_CASES.json"
+  ],
+  "inherited_case_count": 112,
+  "cases": [
+    {
+      "id": "O67-MODE_MIGRATE",
+      "expected": "Existing AUTO_PREPARE and absent mode migrate once to AUTO_MAINTAIN; future intentional settings preserved.",
+      "executable_status": "NOT_ATTEMPTED"
+    },
+    {
+      "id": "O67-MODE_REMOVE",
+      "expected": "Legacy mode decoding only; absent from active mode list, dropdown and EN/PL labels.",
+      "executable_status": "NOT_ATTEMPTED"
+    },
+    {
+      "id": "O67-WEAPON_DEFAULT",
+      "expected": "Normal automatic mode enables weapon maintenance once; subsequent explicit opt-out respected.",
+      "executable_status": "NOT_ATTEMPTED"
+    },
+    {
+      "id": "O67-MANUAL_SWITCH",
+      "expected": "MANUAL preserved; ordinary active preset not selected by AUTO_MAINTAIN; explicit switching modes remain.",
+      "executable_status": "NOT_ATTEMPTED"
+    },
+    {
+      "id": "O67-MASTERY_PREFERENCE",
+      "expected": "Prefer verified unfinished native family among equally compatible fully allocated plans.",
+      "executable_status": "NOT_ATTEMPTED"
+    },
+    {
+      "id": "O67-REQUIRED_WEAPON",
+      "expected": "Mastery gain cannot remove a currently achievable exact class penance.",
+      "executable_status": "NOT_ATTEMPTED"
+    },
+    {
+      "id": "O67-DUAL_SLOT",
+      "expected": "Both legal compatible slots considered; same native track deduplicated.",
+      "executable_status": "NOT_ATTEMPTED"
+    },
+    {
+      "id": "O67-SHARED_TRACK",
+      "expected": "Distinct Mk variants share native track state; no per-weapon backend query.",
+      "executable_status": "NOT_ATTEMPTED"
+    },
+    {
+      "id": "O67-LEVEL20_ROTATION",
+      "expected": "Earned level20 changes managed equipment eligibility and triggers bounded new proposal.",
+      "executable_status": "NOT_ATTEMPTED"
+    },
+    {
+      "id": "O67-COMPLETED_STABILITY",
+      "expected": "No qualified unfinished family: no forced rotation for Mastery; exact penance/repair distinct.",
+      "executable_status": "NOT_ATTEMPTED"
+    },
+    {
+      "id": "O67-UNKNOWN_TRACK",
+      "expected": "Missing or stale native track remains unknown, neither level1 nor level20.",
+      "executable_status": "NOT_ATTEMPTED"
+    },
+    {
+      "id": "O67-MANUAL_PIN",
+      "expected": "Exact manual pin preserved through planning and preflight; automated slot not mistaken for pin.",
+      "executable_status": "NOT_ATTEMPTED"
+    },
+    {
+      "id": "O67-SAVED_LIVE",
+      "expected": "Inactive managed preset saves only, active managed uses native verified update, ordinary unchanged.",
+      "executable_status": "NOT_ATTEMPTED"
+    },
+    {
+      "id": "O67-FULL_TYPED_POINTS",
+      "expected": "Legal main and specialization budgets independently full before commit.",
+      "executable_status": "NOT_ATTEMPTED"
+    },
+    {
+      "id": "O67-ALTERNATIVE_BRANCH",
+      "expected": "Cooperative retained DFS, typed choices and zero-cost prerequisites; revisit main branch when spec blocked.",
+      "executable_status": "NOT_ATTEMPTED"
+    },
+    {
+      "id": "O67-SEARCH_LIMIT",
+      "expected": "Finite exhausted search not native-unspendable, no repeated same-key search; meaningful invalidation required.",
+      "executable_status": "NOT_ATTEMPTED"
+    },
+    {
+      "id": "O67-LEVEL_UP_OWNER",
+      "expected": "Budget increase bypasses hysteresis; actual incompatible writes fenced; qualified existing owner gives fair turn.",
+      "executable_status": "NOT_ATTEMPTED"
+    },
+    {
+      "id": "O67-CURIOS_MAX",
+      "expected": "Read verified native recipe max; preserve exact identity and reserve.",
+      "executable_status": "NOT_ATTEMPTED"
+    },
+    {
+      "id": "O67-RED_UNSUPPORTED",
+      "expected": "Native standard/mechanicus maximum5; no speculative 5-to6 operation or cosmetic recolor.",
+      "executable_status": "NOT_ATTEMPTED"
+    },
+    {
+      "id": "O67-OWNED_RED",
+      "expected": "Legitimate owned higher rarity left intact; ambiguous transition not treated as settled.",
+      "executable_status": "NOT_ATTEMPTED"
+    },
+    {
+      "id": "O67-RARITY_ONLY",
+      "expected": "No separate trait, blessing, perk, copy or Power mutation; inherent native traits accepted.",
+      "executable_status": "NOT_ATTEMPTED"
+    },
+    {
+      "id": "O67-PARTIAL_FIRST_WAVE",
+      "expected": "Only exact scoped below100 keeper with qualified roster/identity/references/track and no pending related transaction may empower to100 despite unrelated saved/track gap.",
+      "executable_status": "NOT_ATTEMPTED"
+    },
+    {
+      "id": "O67-STRICT_ECONOMY",
+      "expected": "No unknown later wave, XP or dedicated fodder authority from partial scope; all previous priority and reserve requirements unchanged.",
+      "executable_status": "NOT_ATTEMPTED"
+    }
+  ]
+}

@@ -38,7 +38,18 @@ return function(shared)
     -- Exact breakpoint calculation is deliberately OUTSIDE recursive search. At most one normal and
     -- one powered representative are sampled for a stable target every 0.5s. Recursive L/H scoring
     -- remains allocation-light and never calls DamageCalculation.calculate().
-    function mod._sms.activation_breakpoint_probe(actions, current_action, ctx)
+    function mod._sms.activation_breakpoint_probe(actions, current_action, ctx,before27,after27)
+        if ctx and ctx.ordered_native27 then
+            local a=before27 and before27.phase_frontier23
+            local b=after27 and after27.phase_frontier23
+            if not a or not b then return {phase_unknown22=true,reason='ORDERED_FRONTIER_UNKNOWN'} end
+            -- No repeated-hit count from a single conditional powered swing.
+            -- Only the actual same-origin projected first lethal comparison.
+            return {normal_name=a.action_name,powered_name=b.action_name,
+                normal_hits=a.projected_lethal and 1 or nil,powered_hits=b.projected_lethal and 1 or nil,
+                normal_lethal=a.projected_lethal,powered_lethal=b.projected_lethal,
+                normal_value=a.value,powered_value=b.value,conditional_frontier27=true}
+        end
         if not ctx or not tonumber(ctx.target_health) or not (ctx.status and ctx.status.unit) then return nil end
         if ctx.breakpoint_probe_done then return ctx.breakpoint_probe end
         ctx.breakpoint_probe_done = true
@@ -49,6 +60,12 @@ return function(shared)
         local powered_action, powered_name = mod._sms.best_breakpoint_action(actions, entries, true, ctx)
         if not normal_action or not powered_action then return nil end
 
+        if mod._sms.phase_comparison_unknown22(normal_action,false,ctx)
+            or mod._sms.phase_comparison_unknown22(powered_action,true,ctx) then
+            -- Do not publish a multi-hit breakpoint from initial-only HP.
+            ctx.breakpoint_probe={phase_unknown22=true,reason='PHASE_COMPARISON_UNKNOWN'}
+            return ctx.breakpoint_probe
+        end
         local now = tonumber(ctx.now) or _now()
         local target = ctx.status.unit
         local hp = tonumber(ctx.target_health) or 0
@@ -110,12 +127,14 @@ return function(shared)
         if type(template)~="table" then return nil end
         local resource=ctx.powered_resource146
         if not resource or resource.class~="WeaponSpecialKillCountCharges" or not resource.clear_on_activation
-            or ctx.runtime_special_active or type(activation.charge_template)~="string" then return nil end
+            or resource.template_name~=name or ctx.runtime_special_active
+            or type(activation.charge_template)~="string" then return nil,"wave-resource-unknown-or-active" end
         local tweak=template.weapon_special_tweak_data
         local wave=type(tweak)=='table' and tweak.slash_settings or nil
         local thresholds=type(tweak)=='table' and tweak.thresholds or nil
         if template.weapon_special_class~='WeaponSpecialKillCountCharges'
             or activation.kind~='activate_special'
+            or not template.actions or activation~=template.actions.action_activate_special
             or activation.start_input~='special_action'
             or type(wave)~='table' or type(thresholds)~='table' then return nil end
         local range=number146(wave.range,0)
@@ -136,7 +155,8 @@ return function(shared)
             end
         end
         if low~=0 or not middle or not high or middle<=low or high<=middle then return nil end
-        if resource.balance<1 or resource.balance>number146(tweak.max_charges,high) then return nil end
+        if not valid146(resource.balance) or resource.balance<low
+            or resource.balance>number146(tweak.max_charges,high) then return nil,"wave-balance-unknown" end
         -- Native readiness/defense admission is required even for a direct
         -- activation_marginal() caller outside the preferred-edge root.
         if ctx.special_ready==false or ctx.suppress_special or ctx.force_normal_attack
@@ -150,14 +170,14 @@ return function(shared)
         if scale<=0 then return nil end
         local active_from=activation_delay/scale
         local charges=mod._sms.wave_balance_at146(resource,active_from)
-        if charges<1 then return nil end
+        if not valid146(charges) or charges<low then return nil,"wave-projected-tier-unknown" end
         if tti<=active_from+start_delay+0.15 then return nil end
         local targets=ctx.targets
         if type(targets)~='table' then return nil end
         -- Exactly the source slash dot_check is authoritative. A nearby side
         -- target with dot=0.2 is NOT hit simply because it is <3 m away.
         -- Store at most five identities in locals: no per-evaluation `seen` table.
-        local eligible,priority,primary_confirmed=0,0,false
+        local eligible,primary_confirmed=0,false
         local u1,u2,u3,u4,u5=nil,nil,nil,nil,nil
         for i=1,math.min(#targets,5) do
             local item=targets[i]
@@ -174,20 +194,22 @@ return function(shared)
                 elseif eligible==3 then u3=unit elseif eligible==4 then u4=unit
                 else u5=unit end
                 if item.primary==true then primary_confirmed=true end
-                if item.high==true or item.elite==true or item.special==true then
-                    priority=priority+1
-                end
             end
         end
-        if ctx.high==true then priority=math.max(priority,1) end
-        -- Reserve full 20 for ordinary small groups; middle tier is already
-        -- worth using against two verified targets. Partial charges are used
-        -- only for a 3-target, high-value escape opportunity.
+        -- The native primer chooses the highest configured tier at activation,
+        -- including low at zero. Two distinct forward candidates already give
+        -- the existing multi-target value policy a useful opportunity. Do not
+        -- impose a second artificial tier/priority gate; the shared planner
+        -- still compares the activation and its windup against ordinary L/H.
+        -- A single-target wave advantage is not certified by this geometry-only
+        -- estimate (exact direct comparison is a separate scheduled unit).
         local tier=charges>=high and 'high' or (charges>=middle and 'middle' or 'low')
-        if not primary_confirmed or eligible<2
-            or (charges<middle and not (eligible>=3 and priority>=1)) then
-            return nil
+        local level=wave.levels and wave.levels[tier]
+        if not level or not level.damage_profile or type(level.buff_to_add)~='string' then
+            return nil,"wave-tier-contract-unknown"
         end
+        ctx.wave_tier146=tier
+        if not primary_confirmed or eligible<2 then return nil,"wave-opportunity-unavailable" end
         return {tier=tier,targets=eligible,charges=charges,
             score=math.min(8,3.3+eligible*0.7+(tier=='high' and 1.2 or tier=='middle' and 0.7 or 0)),
             projected_balance=0,active_from=active_from,expires=active_from+resource.active_duration,
@@ -195,7 +217,68 @@ return function(shared)
             effect='UNKNOWN_SERVER_SIDE'}
     end
 
-    function mod._sms.activation_marginal(actions, current_action, activated_action, ctx)
+    function mod._sms.activation_marginal(actions, current_action, activated_action, ctx,state27)
+        if ctx and ctx.ordered_native27 then
+            local budget=ctx._planner_budget45
+            local refused={useful=false,score=0,reason='ORDERED_ACTIVATION_UNKNOWN',phase_unknown22=true}
+            if not budget or budget.stop() or ctx.suppress_special or ctx.special_ready~=true then return refused end
+            local state=state27 or (current_action==ctx.root_action and {node=current_action,path={},elapsed=0,
+                prev_hit_delay=0,contact_slot24=ctx.contact_slot24,powered=ctx.runtime_special_active,
+                special_expiry=ctx.hammer146 and ctx.hammer146.expires})
+            if not state or state.node~=current_action then return refused end
+            if state.contact_slot24 and (not state.contact_slot24.known or state.contact_slot24.live)
+                or not state.contact_slot24 and state.powered then return refused end
+            local action=actions[activated_action]
+            if not action or (action.kind~='activate_special' and action.kind~='toggle_special') then return refused end
+            -- Preserve current native Peril gate. Future unproven resource cost
+            -- does not become an automatic activation opportunity.
+            if action.charge_template then
+                local pc=_local_player_ctx_raw();local ws=pc and _weapon_state(pc)
+                local timing=mod._sms.action_timing
+                if not ws or ws.template~=ctx.weapon_template or type(timing)~='table' or type(timing.immediate_peril146)~='function'
+                    or timing.immediate_peril146(ws,pc,action,1)~=true then return refused end
+            end
+            local before=mod._sms.reachable_frontier_snapshot(actions,current_action,false,ctx,state)
+            if not before or before.phase_unknown22 or not before.phase_frontier23 then return refused end
+            local best
+            for _,edge in ipairs(mod._sms.decision_edges_readonly146(actions,current_action)) do
+                if budget.stop() then return refused end
+                if edge.action_name==activated_action and (edge.kind=='special' or edge.kind=='special_hold') then
+                    local setup=mod._sms.ordered_setup_state27(actions,ctx,state,edge)
+                    if setup and setup.powered then
+                        local after=mod._sms.reachable_frontier_snapshot(actions,activated_action,true,ctx,setup)
+                        if not after or after.phase_unknown22 then
+                            local idle=mod._sms.ordered_post_activation27(actions,ctx,setup)
+                            if idle then after=mod._sms.reachable_frontier_snapshot(actions,activated_action,true,ctx,idle) end
+                        end
+                        if after and not after.phase_unknown22 and after.phase_frontier23 then
+                            local a,b=before.phase_frontier23,after.phase_frontier23
+                            local wins=b.projected_lethal and (not a.projected_lethal or b.projected_lethal<a.projected_lethal)
+                                or not a.projected_lethal and not b.projected_lethal and b.value>a.value
+                            if wins and (not best or b.value>best.after.value) then
+                                local gain=math.max(0,b.value/math.max(.001,a.value)-1)
+                                local lethal=b.projected_lethal and (not a.projected_lethal or b.projected_lethal<a.projected_lethal)
+                                best={useful=true,score=math.min(6,math.max(.25,gain)+(lethal and 2 or 0)),
+                                    breakpoint_gain=lethal and not a.projected_lethal and 1 or 0,
+                                    aoe_gain=0,control_gain=0,armor_gain=0,safety_gain=0,future_gain=0,
+                                    static_gain=math.max(0,b.value-a.value),before=before,after=after,
+                                    probe=mod._sms.activation_breakpoint_probe(actions,current_action,ctx,before,after),
+                                    activation_start27=setup.sweep_start23,activation_at27=setup.elapsed,
+                                    activation_route27=edge,conditional_frontier27=true}
+                                local slot=setup.contact_slot24
+                                if slot and slot.class=='impact_cooldown' then
+                                    best.impact_cooldown146={balance=slot.balance,recovery=slot.recovery,expires=slot.expiry,
+                                        activation_at=setup.elapsed,action_start=setup.sweep_start23}
+                                end
+                            end
+                        end
+                    end
+                end
+            end
+            -- No state-aware result is cached across a native route or time;
+            -- the bounded per-decision phase cache includes both witnesses.
+            return not budget.stop() and best or refused
+        end
         local cache = ctx and ctx.activation_cache or nil
         -- Different activation nodes from the SAME root action must not share
         -- an approval (the old root-only key could authorise a second, illegal
@@ -207,14 +290,30 @@ return function(shared)
         local resource=ctx and ctx.powered_resource146
         local impact_cooldown
         if resource and resource.class=="WeaponSpecialExplodeOnImpactCooldown" then
-            local trigger=activation and activation.kind=="activate_special" and activation.activation_time
-            local scale=number146(ctx.time_scale27,1)
-            if type(trigger)=="number" and trigger>=0 and trigger<math.huge and scale>0
-                and not ctx.runtime_special_active and ctx.special_ready==true then
-                local at=trigger/scale
-                local balance,recovery=mod._sms.cooldown_activation146(resource,resource.balance,at)
-                if balance~=nil then
-                    impact_cooldown={balance=balance,recovery=recovery,expires=at+resource.active_duration}
+            -- The same fixed trigger, live flag, balance and recovery as
+            -- contact_slot24. Do not separately debit a guessed scaled trigger.
+            local slot=ctx.contact_slot24
+            local budget=ctx._planner_budget45
+            if slot and slot.class=='impact_cooldown' and slot.known and not slot.live
+                and ctx.special_ready==true and current_action==ctx.root_action and budget then
+                local state={node=current_action,path={},elapsed=0,prev_hit_delay=0,contact_slot24=slot}
+                for _,edge in ipairs(mod._sms.decision_edges(actions,current_action)) do
+                    if budget.stop() then break end
+                    if edge.action_name==activated_action then
+                        local step,scale,start,windup=mod._sms.combo_edge_time18(edge,activation,ctx,state)
+                        if step and start~=nil then
+                            local before=mod._sms.contact_slot_at24(slot,start,windup or start)
+                            local setup=mod._sms.contact_setup25(before,activation,ctx,start,scale)
+                            local at=setup and setup.pending_activation
+                            local after=at and mod._sms.contact_slot_at24(setup,at)
+                            if after and after.known and after.live and after.expiry and after.balance~=nil
+                                and after.recovery~=nil and not budget.stop() then
+                                impact_cooldown={balance=after.balance,recovery=after.recovery,expires=after.expiry,
+                                    activation_at=at,action_start=start}
+                                break
+                            end
+                        end
+                    end
                 end
             end
             if not impact_cooldown then
@@ -243,9 +342,9 @@ return function(shared)
         -- follow-up aim action returned by preferred_special_edge().
         local template=ctx and ctx.weapon_template
         if template and template.weapon_special_class=="WeaponSpecialKillCountCharges" then
-            local wave_fast146=mod._sms.force_greatsword_wave146(ctx,activation)
+            local wave_fast146,why=mod._sms.force_greatsword_wave146(ctx,activation)
             if not wave_fast146 then
-                local refused={useful=false,score=0,reason="wave-opportunity-unavailable"}
+                local refused={useful=false,score=0,reason=why or "wave-opportunity-unavailable"}
                 if cache then cache[cache_key]=refused end
                 return refused
             end
@@ -260,6 +359,12 @@ return function(shared)
         end
         local before = mod._sms.reachable_frontier_snapshot(actions, current_action, false, ctx)
         local after = mod._sms.reachable_frontier_snapshot(actions, current_action, true, ctx)
+        if before.phase_unknown22 or after.phase_unknown22 then
+            local unknown={useful=false,score=0,reason='PHASE_COMPARISON_UNKNOWN',phase_unknown22=true,
+                before=before,after=after}
+            if cache then cache[cache_key]=unknown end
+            return unknown
+        end
         local m = {
             useful = false, score = 0, breakpoint_gain = 0, aoe_gain = 0, control_gain = 0,
             armor_gain = 0, safety_gain = 0, future_gain = 0, static_gain = 0,

@@ -1,6 +1,8 @@
 -- Curio rotation ledger. Sanitizes persisted history and bounded pending reports,
 -- owns migration/eviction rules, and receives live acquisition state explicitly.
 local CurioLedger = {}
+local Promise=require("scripts/foundation/utilities/promise")
+local MasterItems=require("scripts/backend/master_items")
 local dependencies = {}
 
 local STORE_ROTATION_GRACE_MS = 5000
@@ -293,6 +295,11 @@ local function sanitize_receipts(source)
                 native_valid_to_ms=exact_millis(raw.native_valid_to_ms),
                 offer_fingerprint=receipt_string(raw.offer_fingerprint,100),
                 native_transaction_id=receipt_string(raw.native_transaction_id,120),
+                purchase_kind68=receipt_string(raw.purchase_kind68,40),
+                source_master68=receipt_string(raw.source_master68,240),
+                source_template68=receipt_string(raw.source_template68,120),
+                target_template68=receipt_string(raw.target_template68,120),
+                save_account68=receipt_string(raw.save_account68,120),
                 prospective37=raw.prospective37==true or nil,
                 source_template37=receipt_string(raw.source_template37,120),
                 target_template37=receipt_string(raw.target_template37,120),
@@ -300,7 +307,13 @@ local function sanitize_receipts(source)
                 save_account37=receipt_string(raw.save_account37,120),
                 acquisition_reason38=receipt_string(raw.acquisition_reason38,40),
                 source_strict38=raw.source_strict38==true or nil,
-                old_keeper38=receipt_string(raw.old_keeper38,120)}
+                old_keeper38=receipt_string(raw.old_keeper38,120),
+                progression_old61=receipt_string(raw.progression_old61,120),
+                progression_pattern61=receipt_string(raw.progression_pattern61,240),
+                progression_template61=receipt_string(raw.progression_template61,120),
+                progression_wave61=receipt_string(raw.progression_wave61,40),
+                progression_save61=receipt_string(raw.progression_save61,120),
+                progression_settled61=raw.progression_settled61==true or nil}
         end
     end
     return out
@@ -367,7 +380,8 @@ local function bounded_receipts(receipts,now,mod)
         -- An authoritative native validTo is positive evidence that a settled
         -- availability period can no longer be purchased. There is NO TTL
         -- eviction for unknown/native-ambiguous receipts.
-        if receipt.status=="PURCHASE_SETTLED" and (not receipt.prospective37 or settled_conversion(receipt)) and receipt.native_valid_to_ms
+        if receipt.status=="PURCHASE_SETTLED" and (not receipt.progression_old61 or receipt.progression_settled61==true)
+            and (not receipt.prospective37 or settled_conversion(receipt)) and receipt.native_valid_to_ms
             and now and now>receipt.native_valid_to_ms+STORE_ROTATION_GRACE_MS then
             receipts[key]=nil
         elseif not receipt_protected(receipt) and receipt.status~="PURCHASE_SETTLED" then
@@ -1006,7 +1020,19 @@ local function record_offer_status(mod,state,boundary_ms,candidate,status,reason
             return false,'prospective_receipt_identity_changed'
         end
     end
+    local description=type(candidate.offer)=='table' and candidate.offer.description
+    local save=Managers and Managers.save
+    local current_save68
+    if save and type(save.save_data_account_id)=='function' then
+        local ok,id=pcall(save.save_data_account_id,save);if ok and id~=nil then current_save68=tostring(id) end
+    end
+    local preserve68=previous and (receipt_protected(previous) or previous.status=='PURCHASE_SETTLED')
     local next_receipt={status=status,
+        purchase_kind68=preserve68 and previous.purchase_kind68 or not preserve68 and status=="PURCHASE_PENDING" and receipt_string(candidate.kind,40) or nil,
+        source_master68=preserve68 and previous.source_master68 or not preserve68 and status=="PURCHASE_PENDING" and receipt_string(type(description)=='table' and description.id,240) or nil,
+        source_template68=preserve68 and previous.source_template68 or not preserve68 and status=="PURCHASE_PENDING" and receipt_string(candidate.weapon_template,120) or nil,
+        target_template68=preserve68 and previous.target_template68 or not preserve68 and status=="PURCHASE_PENDING" and receipt_string(candidate.replacement_target_template or candidate.weapon_template,120) or nil,
+        save_account68=preserve68 and previous.save_account68 or not preserve68 and status=="PURCHASE_PENDING" and receipt_string(current_save68,120) or nil,
         policy_version=previous and previous.policy_version or OFFER_POLICY_VERSION,
         reason=receipt_string(reason,120) or "NONE",
         intent=previous and previous.intent or receipt_string(intent,120)
@@ -1030,7 +1056,13 @@ local function record_offer_status(mod,state,boundary_ms,candidate,status,reason
         save_account37=prospective and save_account or nil,
         acquisition_reason38=prospective and (previous and previous.acquisition_reason38 or candidate.acquisition_reason) or nil,
         source_strict38=prospective and (previous and previous.source_strict38 or candidate.source_strict37==true) or nil,
-        old_keeper38=prospective and (previous and previous.old_keeper38 or receipt_string(candidate.replacement_target_gear_id,120)) or nil}
+        old_keeper38=prospective and (previous and previous.old_keeper38 or receipt_string(candidate.replacement_target_gear_id,120)) or nil,
+        progression_old61=previous and (receipt_protected(previous) or previous.status=="PURCHASE_SETTLED") and previous.progression_old61 or not (previous and (receipt_protected(previous) or previous.status=="PURCHASE_SETTLED")) and status=="PURCHASE_PENDING" and receipt_string(candidate.progression_old61,120) or nil,
+        progression_pattern61=previous and (receipt_protected(previous) or previous.status=="PURCHASE_SETTLED") and previous.progression_pattern61 or not (previous and (receipt_protected(previous) or previous.status=="PURCHASE_SETTLED")) and status=="PURCHASE_PENDING" and receipt_string(candidate.progression_pattern61,240) or nil,
+        progression_template61=previous and (receipt_protected(previous) or previous.status=="PURCHASE_SETTLED") and previous.progression_template61 or not (previous and (receipt_protected(previous) or previous.status=="PURCHASE_SETTLED")) and status=="PURCHASE_PENDING" and receipt_string(candidate.progression_template61,120) or nil,
+        progression_wave61=previous and (receipt_protected(previous) or previous.status=="PURCHASE_SETTLED") and previous.progression_wave61 or not (previous and (receipt_protected(previous) or previous.status=="PURCHASE_SETTLED")) and status=="PURCHASE_PENDING" and receipt_string(candidate.progression_wave61,40) or nil,
+        progression_save61=previous and (receipt_protected(previous) or previous.status=="PURCHASE_SETTLED") and previous.progression_save61 or not (previous and (receipt_protected(previous) or previous.status=="PURCHASE_SETTLED")) and status=="PURCHASE_PENDING" and receipt_string(candidate.progression_save61,120) or nil,
+        progression_settled61=previous and previous.progression_settled61 or nil}
     -- Build a copy first. A failed durable write must not mutate a previously
     -- persisted table through shared references.
     local new_receipts={}
@@ -1047,6 +1079,146 @@ local function record_offer_status(mod,state,boundary_ms,candidate,status,reason
     return true,status
 end
 
+function CurioLedger.settle_progression61(mod,owner,old_id,new_id)
+    local safety=safety_module42(mod)
+    if not safety then return false end
+    local entry,known,_,save_account,account,history=safety.journal_status42(mod)
+    if known~=true then return false end
+    local matched
+    for key,r in pairs(entry.offer_receipts or {}) do
+        if r.progression_old61==old_id and r.character_id==owner and r.progression_save61==save_account
+            and r.status=='PURCHASE_SETTLED' and #r.gear_ids==1 and r.gear_ids[1]==new_id then
+            if matched then return false end
+            matched=key
+        end
+    end
+    if not matched then return false end
+    local function copy(t)local v={};for k,x in pairs(t) do v[k]=x end;return v end
+    local root=copy(history);root.accounts=copy(history.accounts);local next_entry=copy(entry)
+    root.accounts[account]=next_entry;next_entry.offer_receipts=copy(entry.offer_receipts)
+    local r=copy(next_entry.offer_receipts[matched]);r.progression_settled61=true;next_entry.offer_receipts[matched]=r
+    return persist_checked42(mod,root),root
+end
+-- OFFLINE68: recover receipts independently of current catalogue rotation.
+-- The persisted native ACK UUID is attribution; an offer match is not.
+local function ack_bound68(r,save_account)
+    if not receipt_protected(r) then return false end
+    if r.status~='PURCHASE_ACK_UNCONFIRMED' and not (r.status=='PURCHASE_UNCONFIRMED' and type(r.native_transaction_id)=='string') then return false end
+    return type(r.intent)=='string' and type(r.offer_id)=='string' and type(r.character_id)=='string'
+        and type(r.offer_fingerprint)=='string' and type(r.gear_ids)=='table' and #r.gear_ids>0
+        and (not r.save_account68 or r.save_account68==save_account)
+        and (not r.save_account37 or r.save_account37==save_account)
+        and (not r.progression_save61 or r.progression_save61==save_account)
+end
+-- An ACK may qualify a narrowly disjoint read/reward/rarity route only if
+-- its UUID attribution is unique across every receipt, including settled rows.
+local function unique_ack69(entry,key,r,save_account)
+    if not ack_bound68(r,save_account) then return false end
+    local seen={}
+    for _,id in ipairs(r.gear_ids) do
+        if type(id)~='string' or id=='' or seen[id] then return false end
+        seen[id]=true
+    end
+    for other_key,other in pairs(entry.offer_receipts or {}) do
+        if other_key~=key then
+            for _,id in ipairs(other.gear_ids or {}) do
+                if seen[id] then return false end
+            end
+        end
+    end
+    return true
+end
+function CurioLedger.pending68(mod)
+    local safety=safety_module42(mod)
+    if not safety then return nil end
+    local entry,known,why,save_account,account=safety.journal_status42(mod)
+    if known~=true then return nil,why end
+    local rows,unknown={},0
+    for key,r in pairs(entry.offer_receipts or {}) do
+        if receipt_protected(r) then
+            local bound=unique_ack69(entry,key,r,save_account)
+            if not bound then unknown=unknown+1 end
+            rows[#rows+1]={key=key,row=r,bound=bound}
+        end
+    end
+    table.sort(rows,function(a,b)
+        if a.bound~=b.bound then return a.bound end
+        if a.row.updated_at_ms~=b.row.updated_at_ms then return (a.row.updated_at_ms or 0)<(b.row.updated_at_ms or 0) end
+        return a.key<b.key
+    end)
+    return {rows=rows,unbound=unknown,save=save_account,account=account}
+end
+function CurioLedger.recover_acknowledged68(mod,state,selected,current)
+    local safety=safety_module42(mod)
+    local entry,known,_,save_account,account,history=safety.journal_status42(mod)
+    local r=known and selected and entry.offer_receipts[selected.key]
+    local backend=Managers and Managers.backend
+    local api=backend and backend.interfaces and backend.interfaces.gear
+    if not r or not unique_ack69(entry,selected.key,r,save_account) or not current() or not api or type(api.fetch_by_id)~='function' then
+        return Promise.resolved({reason='ACK_IDENTITY_UNVERIFIED68'})
+    end
+    local witness=fingerprint_text(r)
+    -- Refuse duplicate attribution even if both saved records name a real item.
+    for key,other in pairs(entry.offer_receipts) do
+        if key~=selected.key then
+            for _,id in ipairs(other.gear_ids or {}) do
+                for _,expected in ipairs(r.gear_ids) do
+                    if id==expected then return Promise.resolved({reason='ACK_GEAR_ATTRIBUTION_COLLISION68'}) end
+                end
+            end
+        end
+    end
+    local chain=Promise.resolved(true)
+    for _,id in ipairs(r.gear_ids) do
+        local gear_id=id
+        chain=chain:next(function(valid)
+            if not valid or not current() or Managers.backend~=backend then return false end
+            return api:fetch_by_id(account,gear_id):next(function(raw)
+                if not current() or type(raw)~='table' or raw.uuid~=gear_id
+                    or tostring(raw.characterId or raw.character_id or '')~=r.character_id then return false end
+                local ok,item=pcall(MasterItems.get_item_instance,raw,gear_id)
+                if not ok or type(item)~='table' then return false end
+                local source=r.source_template68 or r.source_template37
+                local target=r.target_template68 or r.target_template37
+                local mark=item.weapon_template or item.weapon_progression_template
+                if source and mark~=source and (not target or mark~=target) then return false end
+                local master=type(raw.masterDataInstance)=='table' and raw.masterDataInstance.id
+                if r.source_master68 and master~=r.source_master68 then return false end
+                if r.purchase_kind68=='curio' and item.item_type~='GADGET' then return false end
+                if r.purchase_kind68=='godroll' and item.item_type~='WEAPON_MELEE' and item.item_type~='WEAPON_RANGED' then return false end
+                return true
+            end,function() return false end)
+        end)
+    end
+    return chain:next(function(valid)
+        if not valid or not current() or Managers.backend~=backend then return {reason='ACK_EXACT_GEAR_READBACK_PENDING68'} end
+        local live,ok,_,live_save,live_account,root=safety.journal_status42(mod)
+        local actual=ok and live.offer_receipts[selected.key]
+        if not actual or live_save~=save_account or live_account~=account or fingerprint_text(actual)~=witness
+            or not unique_ack69(live,selected.key,actual,live_save) then
+            return {reason='ACK_RECEIPT_CONTEXT_CHANGED68'}
+        end
+        local function copy(t)local v={};for k,x in pairs(t) do v[k]=x end;return v end
+        local next_root=copy(root);next_root.accounts=copy(root.accounts)
+        local next_entry=copy(live);next_root.accounts[account]=next_entry
+        next_entry.offer_receipts=copy(live.offer_receipts)
+        local settled=copy(actual);settled.status='PURCHASE_SETTLED';settled.reason='ACK_EXACT_OWNER_GEAR_READBACK68'
+        next_entry.offer_receipts[selected.key]=settled
+        if not persist_checked42(mod,next_root) then return {reason='ACK_RECEIPT_PERSIST_FAILED68'} end
+        local dmf=get_mod('DMF')
+        local flushed=dmf and type(dmf.save_unsaved_settings_to_file)=='function' and pcall(dmf.save_unsaved_settings_to_file)
+        local read_ok,disk=pcall(Application.user_setting,'mods_settings',mod:get_name(),ROTATION_HISTORY_SETTING_ID)
+        if not flushed or not read_ok or type(disk)~='table' or not table.equals(disk,next_root) then
+            -- Never make a failed persistence attempt authorize destructive work.
+            persist_checked42(mod,root);state.rotation_history=nil
+            if dmf and type(dmf.save_unsaved_settings_to_file)=='function' then pcall(dmf.save_unsaved_settings_to_file) end
+            return {reason='ACK_RECEIPT_DURABILITY_UNVERIFIED68'}
+        end
+        state.rotation_history=nil
+        mod._bi_economic_revision53=(mod._bi_economic_revision53 or 0)+1
+        return {reason='ACK_EXACT_OWNER_GEAR_READBACK68',confirmed=true,owner=r.character_id,gear_count=#r.gear_ids}
+    end,function() return {reason='ACK_NATIVE_READ_FAILED68'} end)
+end
 CurioLedger.offer_receipt_key = offer_receipt_key
 CurioLedger.offer_fingerprint = offer_fingerprint
 CurioLedger.offer_transaction_fingerprint = offer_transaction_fingerprint

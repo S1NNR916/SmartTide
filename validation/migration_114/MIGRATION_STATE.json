@@ -1,0 +1,2509 @@
+{
+  "checkpoint": "OFFLINE-58",
+  "target_native_version": "1.14.1",
+  "active_native_path": "native_source/Darktide-Source-Code-1.14.1",
+  "native_manifest_sha256": "059fd5a8be45b555e49feb153ad93e51482216ba23d37c56884f6a9971c101e0",
+  "current_stage": "M1141_DELTA_SOURCE_RECONCILED_DEVELOPMENT_CONTINUES",
+  "stage_dispositions": {
+    "M114-01": "IN_PROGRESS",
+    "M114-02": "PARTIAL_SOURCE_AUDIT",
+    "M114-03": "PARTIAL_SOURCE",
+    "M114-04": "NOT_STARTED"
+  },
+  "historical_original_counts": {
+    "completed_batches": 27,
+    "total_batches": 60,
+    "completed_units": 29,
+    "total_units": 63,
+    "completed_production_batches": 27,
+    "total_production_batches": 45,
+    "DEV26": "14/14",
+    "DEV28": "8/8"
+  },
+  "coverage": {
+    "installed_lua": 975,
+    "installed_dispositions": {
+      "SEMANTIC_REVIEW_PENDING": 832,
+      "SOURCE_CORRECTED": 126,
+      "UNAFFECTED_SOURCE": 12,
+      "RECONCILED_COMPATIBLE_SOURCE_TARGETED_CONTRACT_ONLY": 4,
+      "NEW_SOURCE_IMPLEMENTED_TARGETED": 1
+    },
+    "lexical_contract_candidates": 2700,
+    "literal_weapon_templates_old": 203,
+    "literal_weapon_templates_new": 218,
+    "weapon_delta": {
+      "UNCHANGED_FILE": 98,
+      "CHANGED_FILE": 105,
+      "ADDED": 15
+    },
+    "new_weapon_template_ids": [
+      "chainsword_2h_p2_m1",
+      "combatsword_p4_m1",
+      "combatsword_p4_m2",
+      "combatsword_shield_p1_m1",
+      "combatsword_shield_p1_m2",
+      "crossbow_p1_m1",
+      "dauntless_area_buff_drone",
+      "dauntless_banner",
+      "dauntless_prayer",
+      "dauntless_syringe",
+      "dauntless_whip",
+      "flamer_pistol_p1_m1",
+      "holy_grenade",
+      "maul_2h_p1_m1",
+      "meltagun_p1_m1"
+    ],
+    "literal_player_abilities_old": 58,
+    "literal_player_abilities_new": 65,
+    "ability_delta": {
+      "CHANGED_DECLARATION_REGION": 55,
+      "UNCHANGED_DECLARATION_REGION": 3,
+      "ADDED": 7
+    },
+    "penance_modules": 16,
+    "penance_definition_sites": 339,
+    "penance_literal_single_id_sites": 265,
+    "historical_inventory_exact_matches": 194,
+    "historical_inventory": 199,
+    "text_diff_records": 1281,
+    "added_outside_text_diff": 509,
+    "modified_outside_text_diff": 251,
+    "offline32_functional_lua_increment": 14,
+    "whole_file_compatibility_certified": 12,
+    "dauntless_automatic_source_complete": 0,
+    "dauntless_automatic_total": 6,
+    "dauntless_targeted_objective_producer_sites": 15,
+    "balance_candidate_paths": 437,
+    "balance_targeted_contract_rows": 8,
+    "weapon_families_fully_reconciled": 0,
+    "proactive_renewable_policy": "PARTIAL_SOURCE_OFFLINE44_CONTINUOUS_G_AND_QUALIFIED_REARM; ALL_VARIANTS_PENDING",
+    "shared_faith": "PARTIAL_SOURCE_OFFLINE51_PASSIVE_CURRENT_WOUND_AND_OFFLINE52_NARROW_HOLY_G_DISTINCT_ACTIVE_F; OTHER_CONCURRENT_TOGGLE_DRAIN_RENEWABLE_VARIANTS_PENDING",
+    "offline33_functional_lua_increment": 10,
+    "dauntless_automatic_partial_routes": 2,
+    "dauntless_dynamic_registry_identities": 6,
+    "offline34_functional_lua_increment": 7,
+    "offline34_mission_audit": {
+      "mission_registry_count": 32,
+      "coop": 24,
+      "dynamic": 2,
+      "non_mission": 6,
+      "historical_numbered": 22,
+      "reviewed_only": 2,
+      "complete_independent_114_graphs": 0,
+      "all_declared_visible_headers_match": 20,
+      "objective_rows": 508,
+      "coop_objective_rows": 327,
+      "coop_dispositions": {
+        "EXACT_114_HEADER_AND_HISTORICAL_ORDINAL": 271,
+        "NATIVE_HIDDEN_NOT_PUBLIC": 19,
+        "UNMAPPED_VISIBLE_OR_CHANGED_HEADER": 11,
+        "EXACT_114_HEADER_REVIEWED_PHASE_ONLY": 24,
+        "NON_MAIN_CATEGORY": 2
+      },
+      "remaining_by_map": [
+        {
+          "mission": "cm_archives",
+          "visible_exact_ordinal": 15,
+          "visible_phase_only": 0,
+          "visible_unmapped": 0,
+          "stale_mapping": 0,
+          "status": "HISTORICAL_NUMBERED_ALL_DECLARED_VISIBLE_HEADERS_MATCH"
+        },
+        {
+          "mission": "cm_habs",
+          "visible_exact_ordinal": 8,
+          "visible_phase_only": 0,
+          "visible_unmapped": 0,
+          "stale_mapping": 0,
+          "status": "HISTORICAL_NUMBERED_ALL_DECLARED_VISIBLE_HEADERS_MATCH"
+        },
+        {
+          "mission": "cm_raid",
+          "visible_exact_ordinal": 15,
+          "visible_phase_only": 0,
+          "visible_unmapped": 0,
+          "stale_mapping": 0,
+          "status": "HISTORICAL_NUMBERED_ALL_DECLARED_VISIBLE_HEADERS_MATCH"
+        },
+        {
+          "mission": "core_research",
+          "visible_exact_ordinal": 24,
+          "visible_phase_only": 0,
+          "visible_unmapped": 0,
+          "stale_mapping": 0,
+          "status": "HISTORICAL_NUMBERED_ALL_DECLARED_VISIBLE_HEADERS_MATCH"
+        },
+        {
+          "mission": "dm_forge",
+          "visible_exact_ordinal": 20,
+          "visible_phase_only": 0,
+          "visible_unmapped": 0,
+          "stale_mapping": 0,
+          "status": "HISTORICAL_NUMBERED_ALL_DECLARED_VISIBLE_HEADERS_MATCH"
+        },
+        {
+          "mission": "dm_propaganda",
+          "visible_exact_ordinal": 22,
+          "visible_phase_only": 0,
+          "visible_unmapped": 0,
+          "stale_mapping": 0,
+          "status": "HISTORICAL_NUMBERED_ALL_DECLARED_VISIBLE_HEADERS_MATCH"
+        },
+        {
+          "mission": "dm_rise",
+          "visible_exact_ordinal": 14,
+          "visible_phase_only": 0,
+          "visible_unmapped": 0,
+          "stale_mapping": 0,
+          "status": "HISTORICAL_NUMBERED_ALL_DECLARED_VISIBLE_HEADERS_MATCH"
+        },
+        {
+          "mission": "dm_stockpile",
+          "visible_exact_ordinal": 10,
+          "visible_phase_only": 0,
+          "visible_unmapped": 0,
+          "stale_mapping": 0,
+          "status": "HISTORICAL_NUMBERED_ALL_DECLARED_VISIBLE_HEADERS_MATCH"
+        },
+        {
+          "mission": "fm_armoury",
+          "visible_exact_ordinal": 13,
+          "visible_phase_only": 0,
+          "visible_unmapped": 0,
+          "stale_mapping": 0,
+          "status": "HISTORICAL_NUMBERED_ALL_DECLARED_VISIBLE_HEADERS_MATCH"
+        },
+        {
+          "mission": "fm_cargo",
+          "visible_exact_ordinal": 10,
+          "visible_phase_only": 0,
+          "visible_unmapped": 0,
+          "stale_mapping": 0,
+          "status": "HISTORICAL_NUMBERED_ALL_DECLARED_VISIBLE_HEADERS_MATCH"
+        },
+        {
+          "mission": "fm_resurgence",
+          "visible_exact_ordinal": 11,
+          "visible_phase_only": 0,
+          "visible_unmapped": 0,
+          "stale_mapping": 0,
+          "status": "HISTORICAL_NUMBERED_ALL_DECLARED_VISIBLE_HEADERS_MATCH"
+        },
+        {
+          "mission": "hm_cartel",
+          "visible_exact_ordinal": 14,
+          "visible_phase_only": 0,
+          "visible_unmapped": 0,
+          "stale_mapping": 0,
+          "status": "HISTORICAL_NUMBERED_ALL_DECLARED_VISIBLE_HEADERS_MATCH"
+        },
+        {
+          "mission": "hm_complex",
+          "visible_exact_ordinal": 9,
+          "visible_phase_only": 0,
+          "visible_unmapped": 0,
+          "stale_mapping": 0,
+          "status": "HISTORICAL_NUMBERED_ALL_DECLARED_VISIBLE_HEADERS_MATCH"
+        },
+        {
+          "mission": "hm_strain",
+          "visible_exact_ordinal": 12,
+          "visible_phase_only": 0,
+          "visible_unmapped": 0,
+          "stale_mapping": 0,
+          "status": "HISTORICAL_NUMBERED_ALL_DECLARED_VISIBLE_HEADERS_MATCH"
+        },
+        {
+          "mission": "km_enforcer",
+          "visible_exact_ordinal": 10,
+          "visible_phase_only": 0,
+          "visible_unmapped": 2,
+          "stale_mapping": 0,
+          "status": "HISTORICAL_NUMBERED_PARTIAL_VARIANT_COVERAGE"
+        },
+        {
+          "mission": "km_enforcer_twins",
+          "visible_exact_ordinal": 3,
+          "visible_phase_only": 0,
+          "visible_unmapped": 9,
+          "stale_mapping": 0,
+          "status": "HISTORICAL_NUMBERED_PARTIAL_VARIANT_COVERAGE"
+        },
+        {
+          "mission": "km_heresy",
+          "visible_exact_ordinal": 0,
+          "visible_phase_only": 7,
+          "visible_unmapped": 0,
+          "stale_mapping": 0,
+          "status": "REVIEWED_PHASE_ONLY_NO_ORDINAL"
+        },
+        {
+          "mission": "km_station",
+          "visible_exact_ordinal": 8,
+          "visible_phase_only": 0,
+          "visible_unmapped": 0,
+          "stale_mapping": 0,
+          "status": "HISTORICAL_NUMBERED_ALL_DECLARED_VISIBLE_HEADERS_MATCH"
+        },
+        {
+          "mission": "lm_cooling",
+          "visible_exact_ordinal": 11,
+          "visible_phase_only": 0,
+          "visible_unmapped": 0,
+          "stale_mapping": 0,
+          "status": "HISTORICAL_NUMBERED_ALL_DECLARED_VISIBLE_HEADERS_MATCH"
+        },
+        {
+          "mission": "lm_rails",
+          "visible_exact_ordinal": 11,
+          "visible_phase_only": 0,
+          "visible_unmapped": 0,
+          "stale_mapping": 0,
+          "status": "HISTORICAL_NUMBERED_ALL_DECLARED_VISIBLE_HEADERS_MATCH"
+        },
+        {
+          "mission": "lm_scavenge",
+          "visible_exact_ordinal": 10,
+          "visible_phase_only": 0,
+          "visible_unmapped": 0,
+          "stale_mapping": 0,
+          "status": "HISTORICAL_NUMBERED_ALL_DECLARED_VISIBLE_HEADERS_MATCH"
+        },
+        {
+          "mission": "op_no_mans_land",
+          "visible_exact_ordinal": 11,
+          "visible_phase_only": 0,
+          "visible_unmapped": 0,
+          "stale_mapping": 0,
+          "status": "HISTORICAL_NUMBERED_ALL_DECLARED_VISIBLE_HEADERS_MATCH"
+        },
+        {
+          "mission": "op_train",
+          "visible_exact_ordinal": 10,
+          "visible_phase_only": 0,
+          "visible_unmapped": 0,
+          "stale_mapping": 0,
+          "status": "HISTORICAL_NUMBERED_ALL_DECLARED_VISIBLE_HEADERS_MATCH"
+        },
+        {
+          "mission": "spillway",
+          "visible_exact_ordinal": 0,
+          "visible_phase_only": 17,
+          "visible_unmapped": 0,
+          "stale_mapping": 0,
+          "status": "REVIEWED_PHASE_ONLY_NO_ORDINAL"
+        }
+      ]
+    },
+    "offline34_supplemental_cases": 61,
+    "offline35_functional_lua_increment": 16,
+    "whole_file_semantic_scope": "Prior 1.14.0 literal data reviews retained as scoped evidence; 1.14.1 delta-only reconciliation, not new full certification.",
+    "installed_lua_baseline": 974,
+    "offline36_functional_lua_increment": 11,
+    "offline36_new_lua_files": 1,
+    "offline36_description_registered_keys": 163,
+    "offline36_godroll_preferred_marks": 9,
+    "offline36_inferno": "PARTIAL_SOURCE_EXISTING_STRATEGY_AND_HINT_CONFLICT_CORRECTED",
+    "offline36_supplemental_cases": 83,
+    "offline37_functional_lua_increment": 10,
+    "offline37_new_lua_files": 0,
+    "offline37_description_registered_keys": 164,
+    "offline37_description_labels": 161,
+    "offline38_functional_lua_increment": 5,
+    "offline38_new_lua_files": 0,
+    "offline39_functional_lua_increment": 18,
+    "offline39_new_lua_files": 0,
+    "offline39_startup_literal_screen": 975,
+    "offline40_functional_lua_increment": 0,
+    "offline40_autoloot_audit": {
+      "status": "READ_ONLY_AUDIT_COMPLETE_FOR_SUPPLIED_LUA_SOURCE",
+      "pickup_definitions": 61,
+      "category_rows": 62,
+      "interaction_templates": 52,
+      "findings": 15,
+      "future_acceptance": 53,
+      "whole_file_certification_added": 0,
+      "implementation": "AWAIT_USER_APPROVAL"
+    },
+    "offline41_functional_lua_increment": 3,
+    "offline41_autoloot": {
+      "group": "OFFLINE41-AUTOLOOT-NATIVE-SELECTION-LIFECYCLE",
+      "status": "PARTIAL_SOURCE_CORRECTED_AWAITING_EXTERNAL_EVIDENCE",
+      "source_contracts": "validation/migration_114/OFFLINE41_AUTOLOOT_SOURCE_CONTRACTS.json",
+      "acceptance": "validation/migration_114/OFFLINE41_AUTOLOOT_ACCEPTANCE.json",
+      "report": "validation/migration_114/OFFLINE41_AUTOLOOT_IMPLEMENTATION_REPORT.md",
+      "findings": 15,
+      "scoped_complete": 8,
+      "partial": 6,
+      "preserved_policy": 1,
+      "prior_cases": 53,
+      "new_cases": 30,
+      "functional_lua_files": 3,
+      "remaining": "Native fixed-frame retargeting/latency, server RPC without request nonce, client free-vs-store origin ambiguity and live asset overrides need independent evidence. Conservative holds in active/unknown Expedition shop and ambiguous same-object delivery. No new camera assistance. All 83 AutoLoot acceptance definitions (53 original + 30 supplementary) NOT_ATTEMPTED.",
+      "executable_acceptance": "NOT_ATTEMPTED"
+    },
+    "offline42_functional_lua_increment": 9,
+    "offline42_incident": {
+      "group": "P0-B18-AUTOMATIC-MELEE-BUDGET-LIVENESS-REGRESSION-10",
+      "status": "SOURCE_CORRECTED_AWAITING_EXTERNAL_RUNTIME_CONFIRMATION",
+      "record": "validation/requirements_b18/incidents/P0-B18-AUTOMATIC-MELEE-BUDGET-LIVENESS-REGRESSION-10/INCIDENT_RECORD.json",
+      "source_contracts": "validation/migration_114/OFFLINE42_SOURCE_CONTRACTS.json",
+      "report": "validation/migration_114/OFFLINE42_MELEE_REGRESSION_REPAIR_REPORT.md",
+      "acceptance": "validation/requirements_b18/incidents/P0-B18-AUTOMATIC-MELEE-BUDGET-LIVENESS-REGRESSION-10/HOTFIX10_ACCEPTANCE_CASES.json",
+      "functional_lua_files": 9,
+      "scoped_source_corrections": 9,
+      "new_cases": 40,
+      "remaining": "Original initial denial branch not established; supplied raw console log unavailable, exact b839638 native reference pending, installed-byte identity pending. Runtime callback order, actual shared ledger liveness, basic native melee execution/attribution, existing valid special lanes and cross-family coexistence need independent OFFLINE42 evidence.",
+      "executable_acceptance": "NOT_ATTEMPTED",
+      "runtime_confirmation": "PENDING",
+      "reported_evidence": {
+        "qualification": "USER_SUPPLIED_EXCERPTS_AND_IDENTITIES_ONLY_RAW_FILE_UNAVAILABLE",
+        "raw_log_name": "console-2026-12-08-12.22.47-b0a525c0-380e-4c6f-8b23-896a2f5fe359 — kopia.log",
+        "reported_sha256": "fccb29b40fc6e2bf6e056fd2b1f552ce3678d9115e6108679df10a2fac716fc8",
+        "reported_bytes": 1516537,
+        "reported_lines": 10093,
+        "raw_log_independently_read": false,
+        "runtime_build": "1.14.0-b839638",
+        "content_revision": 143456,
+        "prior_build": "1.14.0-b837429",
+        "prior_content_revision": 143251,
+        "exact_current_build_native_source": "PENDING",
+        "runtime_marker": "OFFLINE39_OR_OFFLINE40",
+        "runtime_source_sha256": "d130604e01bab8c096d8590142cd7b6b6fdeee22ab9d17a8a93413cdfb29c3ba",
+        "runtime_installed_bytes": "UNVERIFIED",
+        "development_baseline": "OFFLINE41",
+        "startup_excerpts": {
+          "818": "CORE_READY_21",
+          "1045": "PET_READY",
+          "1772": "SIGNING_IN_TO_LOADING_PACKAGES",
+          "hub": "hub_ship",
+          "mission": "hm_strain"
+        },
+        "melee": {
+          "plans": 663,
+          "fallbacks": 663,
+          "native_budget_denied": 0,
+          "confirmed_auto_samples": 0,
+          "cpu_mean_ms": 0.109,
+          "cpu_max_ms": 1,
+          "unknown_starts": 85,
+          "auto_starts": 0,
+          "manual_starts": 0,
+          "sensor_requests": 21630,
+          "sensor_live": 21630,
+          "sensor_target_frames": 4113,
+          "sensor_empty_frames": 17517,
+          "missing_action": 0,
+          "missing_live_action": 0,
+          "reported_explicit_rate_limited_cooperative_stops": 25,
+          "initial_denial_branch": "UNESTABLISHED"
+        },
+        "normal_shutdown": "NOT_ESTABLISHED"
+      }
+    },
+    "offline43_functional_lua_increment": 8,
+    "offline43_incident": {
+      "group": "P1-B18-MELEE-NATIVE-CONTACT-OBSERVATION-REGRESSION-11",
+      "status": "SOURCE_CORRECTED_AWAITING_EXTERNAL_RUNTIME_CONFIRMATION",
+      "record": "validation/requirements_b18/incidents/P1-B18-MELEE-NATIVE-CONTACT-OBSERVATION-REGRESSION-11/INCIDENT_RECORD.json",
+      "source_contracts": "validation/migration_114/OFFLINE43_SOURCE_CONTRACTS.json",
+      "report": "validation/migration_114/OFFLINE43_RUNTIME_EVIDENCE_AND_REPAIR_REPORT.md",
+      "acceptance": "validation/requirements_b18/incidents/P1-B18-MELEE-NATIVE-CONTACT-OBSERVATION-REGRESSION-11/HOTFIX11_ACCEPTANCE_CASES.json",
+      "functional_lua_files": 8,
+      "scoped_source_corrections": 8,
+      "new_cases": 36,
+      "remaining": "Raw OFFLINE42 log not accessible; all runtime observations are user-supplied excerpts. Exact b839638 native reference and full installed bytes pending. Need actual synchronous exact contact/report correlation, ownership and terminal evidence, sticky/special/subclass routes and asynchronous RPC boundaries; no inferred damage attribution. H40 live master/trait eligibility and approved Dauntless 2+2 still pending.",
+      "executable_acceptance": "NOT_ATTEMPTED",
+      "runtime_confirmation": "PENDING",
+      "runtime_evidence": "validation/migration_114/OFFLINE43_RUNTIME_EVIDENCE.json"
+    },
+    "offline43_h40_profiles": {
+      "complete_for_automation": 0,
+      "provisional_read_only": 47,
+      "native_direct": 24,
+      "native_siblings": 23,
+      "all_live_eligibility_pending": true
+    },
+    "offline44_functional_lua_increment": 6,
+    "offline45_functional_lua_increment": 8,
+    "offline45_hotfix12_cases": 37,
+    "offline45_hive_scum_provisional_profiles": 1,
+    "offline45_dev26": "14/14_SOURCE_ONLY",
+    "offline46_functional_lua_increment": 5,
+    "offline46_hotfix13_cases": 24,
+    "offline47_functional_lua_increment": 14,
+    "offline47_hotfix14_cases": 30,
+    "offline48_functional_lua_increment": 6,
+    "offline48_hotfix14_cases": 18,
+    "offline49_functional_lua_increment": 16,
+    "offline49_hotfix14_cases": 14,
+    "offline49_direct_local_lifecycle_source_implemented": 3,
+    "offline50_functional_lua_increment": 5,
+    "offline50_hotfix14_cases": 13,
+    "offline50_direct_local_lifecycle_source_implemented": 3,
+    "offline51_functional_lua_increment": 8,
+    "offline51_native_delta_files": 14,
+    "offline51_delta_acceptance_cases": 22,
+    "offline52_functional_lua_increment": 4,
+    "offline52_hotfix14_cases": 12,
+    "offline53_functional_lua_increment": 2,
+    "offline53_hotfix14_cases": 10,
+    "offline53_dev27_cases": 4,
+    "offline54_functional_lua_increment": 2,
+    "offline54_hotfix14_cases": 0,
+    "offline54_dev27_cases": 10,
+    "offline55_functional_lua_increment": 1,
+    "offline55_hotfix14_cases": 10,
+    "offline55_dev27_cases": 0,
+    "offline56_functional_lua_increment": 4,
+    "offline56_hotfix14_cases": 6,
+    "offline56_dev27_cases": 8,
+    "offline57_functional_lua_increment": 16,
+    "offline57_incident_cases": 16,
+    "offline58_functional_lua_increment": 5,
+    "offline58_incident_cases": 14
+  },
+  "whole_file_semantic_compatibility_complete": false,
+  "original_units_full_114_reconciled": 0,
+  "dauntless_native_source": "SUPPLIED",
+  "dauntless_status": "PARTIAL_SOURCE_6_DYNAMIC_REGISTRY_2_PARTIAL_ROUTES_0_COMPLETE",
+  "executable_acceptance": "NOT_ATTEMPTED",
+  "release_approved": false,
+  "next": "DEV27 5/29 (8,9,15,19,23); Gauntlet common root, equivalent ordinary/special effects and conditional resource settlement/per-mark integration remain open. HOTFIX14 22 entries/groups: 3 direct local, 15 partial, 4 remaining; 113 prior acceptance definitions unchanged. Novitiate 0/6 parents, Prayer/Holy partial, four pending; shared Faith and persistent fire incomplete. OFFLINE57 IO 11 authorized presentation files and both shiv scoped corrections preserved exactly; no new shiv validation or full weapon-family certification. No new original ordinal, full throwable route or parent closed in this priority checkpoint. Continue independent eligible original contracts. Finite physical samples, current qualified floor and native movement envelope are source-side predictions, not proof of all gaps, future geometry or user steering. Dynamic/unknown surfaces may still hold; moving-platform and legacy runtime availability remain unverified. No measured dodge rate, frame cost, complete fall prevention or precise OFFLINE57 reproduction. Exact long 17757-line log unavailable; available 8477-line copy identifies OFFLINE55 and native 1.14.0-b839638, not candidate. Later incomplete mission data user-reported only. Native horde/local-impact policy unchanged; no optional budget veto added. Need matching installed-byte and new runtime witnesses. Native 1.14.1 delta preserved.",
+  "offline34_source_contracts": {
+    "checkpoint": "OFFLINE-34",
+    "mission": {
+      "publication": "SOURCE_CORRECTED; only confirmed ordinal or native dynamic stage; no public unknown",
+      "clock": "PARTIAL_SOURCE_CURRENT_MATCHED_IO_TRACKER; unavailable in solo/Mortis or no matching anchor; bounded wait then stage only",
+      "catalog": "22 historical numbered, 20 all visible declarations match; 2 reviewed-only no ordinal, 11 shared-variant unmapped",
+      "dynamic": "Native group locality, ExpeditionGenerationHandler and GameModeExpedition.current_section; existing Horde native wave/island; external current runtime evidence pending"
+    },
+    "daemonhost": {
+      "status": "PARTIAL_SOURCE_VERIFIED_DIRECT_HITSCAN",
+      "owner": "SmartAimingTriggerAndLedger._inject_fire -> _dormant_manual_contact34 -> SmartDaemonhostPolicy.manual_protected_contact34",
+      "event": "No dormant event override. Native mutator_gameplay_live_event_torment.lua spawns with optional_aggro_state=aggroed; already handled by normal native active classification.",
+      "remaining": "Native pellet/projectile/area/continuous/manual melee effects, ambiguous or non-idle/aim actions, other variants and external evidence; ordinary manual untouched outside certified direct hitscan. No synthetic release."
+    },
+    "preservation": {
+      "hitboxview_sha256": "76acbf57cbbed9d50e440c9dd5efc64c9f9288fb769c57e1a2bd64f2aa484336",
+      "reference_only": true,
+      "native_unchanged": true,
+      "original_counts_unchanged": true
+    },
+    "future_cases": 61,
+    "executable_acceptance": "NOT_ATTEMPTED"
+  },
+  "offline35_source_contracts": {
+    "checkpoint": "OFFLINE-35",
+    "finite_subcontracts": [
+      {
+        "id": "M114-01C-SMARTTAG-PLURAL_BASELINE",
+        "status": "IMPLEMENTED_AWAITING_EXTERNAL_VALIDATION",
+        "scope": "Finite existing companion baseline and revalidation, full IDs/owner/template/target/reply snapshot; exact new ID, known-empty decoder route; native manual fallback preserved.",
+        "remaining": "Client causal acknowledgement and other Dauntless double-tag semantics not included."
+      },
+      {
+        "id": "M114-01C-SMARTTAG-OWNER_GROUP",
+        "status": "IMPLEMENTED_AWAITING_EXTERNAL_VALIDATION",
+        "scope": "Native current owner group capacity for existing automatic companion/AutoTag/AutoLoot/SmartSupport requests; exact remembered auto replacement only; no manual eviction.",
+        "remaining": "Native races and remote acknowledgement independently unvalidated."
+      },
+      {
+        "id": "M114-01B-LITERAL-LOCALIZATIONS",
+        "status": "IMPLEMENTED_AWAITING_EXTERNAL_VALIDATION",
+        "scope": "12 complete literal localization data-file semantic reviews (UNAFFECTED_SOURCE), not framework/mod certification.",
+        "remaining": "Runtime loader behavior not tested."
+      }
+    ],
+    "whole_file_unaffected": [
+      "install/mods/AutoTitleContinue/scripts/mods/AutoTitleContinue/AutoTitleContinue_localization.lua",
+      "install/mods/CleanModMenu/scripts/mods/CleanModMenu/CleanModMenu_localization.lua",
+      "install/mods/DT13Compat/scripts/mods/DT13Compat/DT13Compat_localization.lua",
+      "install/mods/HighestBlessingTier/scripts/mods/HighestBlessingTier/HighestBlessingTier_localization.lua",
+      "install/mods/InformationOverload/scripts/mods/InformationOverload/information_overload_localization.lua",
+      "install/mods/MissionBrief/scripts/mods/MissionBrief/MissionBrief_localization.lua",
+      "install/mods/RollingSteelTimer/scripts/mods/RollingSteelTimer/RollingSteelTimer_localization.lua",
+      "install/mods/SimpleAssets/scripts/mods/SimpleAssets/SimpleAssets_localization.lua",
+      "install/mods/SmartMatchmaking/scripts/mods/SmartMatchmaking/SmartMatchmaking_localization.lua",
+      "install/mods/SmartWeaponReports/scripts/mods/SmartWeaponReports/SmartWeaponReports_localization.lua",
+      "install/mods/SortBrunt/scripts/mods/SortBrunt/SortBrunt_localization.lua",
+      "install/mods/shared_progress/scripts/mods/shared_progress/shared_progress_localization.lua"
+    ],
+    "mission_route_evidence": [
+      {
+        "path": "content/levels/depths/missions/mission_spillway_main_path.lua",
+        "sha256": "ecd596fbd188f5e700c1e236b8a170f9988eceb732607720a159e012fc2af121",
+        "lines": 2103,
+        "finding": "Geometry/resource/theme declarations; no complete objective activation order or branch graph witness."
+      },
+      {
+        "path": "content/levels/depths/missions/mission_spillway_mission_themes.lua",
+        "sha256": "1eee583d5577b75e76757ab3f9483e63b66461bd4d49ab709336b2225d985b4c",
+        "lines": 15,
+        "finding": "Geometry/resource/theme declarations; no complete objective activation order or branch graph witness."
+      },
+      {
+        "path": "content/levels/depths/missions/mission_spillway_volume_data.lua",
+        "sha256": "87232382e05f32520d676e065133a141cd83782b4fe1d75d07a995229a233967",
+        "lines": 7,
+        "finding": "Geometry/resource/theme declarations; no complete objective activation order or branch graph witness."
+      },
+      {
+        "path": "content/levels/entertainment/missions/mission_km_heresy_main_path.lua",
+        "sha256": "0871412ea235b281870e175ac6301de998586c5b0bdefa5d979002616b558168",
+        "lines": 819,
+        "finding": "Geometry/resource/theme declarations; no complete objective activation order or branch graph witness."
+      },
+      {
+        "path": "content/levels/entertainment/missions/mission_km_heresy_mission_themes.lua",
+        "sha256": "308d26de554119d9bffedf74bfee37f56e180a10f4cd1c55128ebc4f31772438",
+        "lines": 15,
+        "finding": "Geometry/resource/theme declarations; no complete objective activation order or branch graph witness."
+      },
+      {
+        "path": "content/levels/entertainment/missions/mission_km_heresy_volume_data.lua",
+        "sha256": "9095671625984c59987bc3fdd016d08f0b977932b080d5da8eb750a983d0115c",
+        "lines": 720,
+        "finding": "Geometry/resource/theme declarations; no complete objective activation order or branch graph witness."
+      }
+    ],
+    "mission_unresolved_objectives": [
+      {
+        "mission": "km_enforcer",
+        "objective": "objective_km_enforcer_twins_elevator",
+        "disposition": "UNMAPPED_VISIBLE_OR_CHANGED_HEADER"
+      },
+      {
+        "mission": "km_enforcer",
+        "objective": "objective_km_enforcer_twins_eliminate_twins",
+        "disposition": "UNMAPPED_VISIBLE_OR_CHANGED_HEADER"
+      },
+      {
+        "mission": "km_enforcer_twins",
+        "objective": "objective_km_enforcer_leave_start",
+        "disposition": "UNMAPPED_VISIBLE_OR_CHANGED_HEADER"
+      },
+      {
+        "mission": "km_enforcer_twins",
+        "objective": "objective_km_enforcer_leave_flooded_slum",
+        "disposition": "UNMAPPED_VISIBLE_OR_CHANGED_HEADER"
+      },
+      {
+        "mission": "km_enforcer_twins",
+        "objective": "objective_km_enforcer_power_mechanism",
+        "disposition": "UNMAPPED_VISIBLE_OR_CHANGED_HEADER"
+      },
+      {
+        "mission": "km_enforcer_twins",
+        "objective": "objective_km_enforcer_activate_mechanism",
+        "disposition": "UNMAPPED_VISIBLE_OR_CHANGED_HEADER"
+      },
+      {
+        "mission": "km_enforcer_twins",
+        "objective": "objective_km_enforcer_wait_for_mechanism",
+        "disposition": "UNMAPPED_VISIBLE_OR_CHANGED_HEADER"
+      },
+      {
+        "mission": "km_enforcer_twins",
+        "objective": "objective_km_enforcer_enter_acid_street",
+        "disposition": "UNMAPPED_VISIBLE_OR_CHANGED_HEADER"
+      },
+      {
+        "mission": "km_enforcer_twins",
+        "objective": "objective_km_enforcer_navigate_station",
+        "disposition": "UNMAPPED_VISIBLE_OR_CHANGED_HEADER"
+      },
+      {
+        "mission": "km_enforcer_twins",
+        "objective": "objective_km_enforcer_elevator",
+        "disposition": "UNMAPPED_VISIBLE_OR_CHANGED_HEADER"
+      },
+      {
+        "mission": "km_enforcer_twins",
+        "objective": "objective_km_enforcer_eliminate_target",
+        "disposition": "UNMAPPED_VISIBLE_OR_CHANGED_HEADER"
+      },
+      {
+        "mission": "km_heresy",
+        "objective": "objective_km_heresy_survive_mid",
+        "disposition": "EXACT_114_HEADER_REVIEWED_PHASE_ONLY"
+      },
+      {
+        "mission": "km_heresy",
+        "objective": "objective_km_heresy_luggable",
+        "disposition": "EXACT_114_HEADER_REVIEWED_PHASE_ONLY"
+      },
+      {
+        "mission": "km_heresy",
+        "objective": "objective_km_heresy_clear",
+        "disposition": "EXACT_114_HEADER_REVIEWED_PHASE_ONLY"
+      },
+      {
+        "mission": "km_heresy",
+        "objective": "objective_km_heresy_kill_monster",
+        "disposition": "EXACT_114_HEADER_REVIEWED_PHASE_ONLY"
+      },
+      {
+        "mission": "km_heresy",
+        "objective": "objective_km_heresy_kill_summoners",
+        "disposition": "EXACT_114_HEADER_REVIEWED_PHASE_ONLY"
+      },
+      {
+        "mission": "km_heresy",
+        "objective": "objective_km_heresy_disrupt_ritual",
+        "disposition": "EXACT_114_HEADER_REVIEWED_PHASE_ONLY"
+      },
+      {
+        "mission": "km_heresy",
+        "objective": "objective_km_heresy_eliminate_target",
+        "disposition": "EXACT_114_HEADER_REVIEWED_PHASE_ONLY"
+      },
+      {
+        "mission": "spillway",
+        "objective": "objective_spillway_traversal_depths_chasm",
+        "disposition": "EXACT_114_HEADER_REVIEWED_PHASE_ONLY"
+      },
+      {
+        "mission": "spillway",
+        "objective": "objective_spillway_traversal_dam",
+        "disposition": "EXACT_114_HEADER_REVIEWED_PHASE_ONLY"
+      },
+      {
+        "mission": "spillway",
+        "objective": "objective_spillway_midevent_locate_symbol",
+        "disposition": "EXACT_114_HEADER_REVIEWED_PHASE_ONLY"
+      },
+      {
+        "mission": "spillway",
+        "objective": "objective_spillway_midevent_eliminate_target",
+        "disposition": "EXACT_114_HEADER_REVIEWED_PHASE_ONLY"
+      },
+      {
+        "mission": "spillway",
+        "objective": "objective_spillway_midevent_memorize_symbol",
+        "disposition": "EXACT_114_HEADER_REVIEWED_PHASE_ONLY"
+      },
+      {
+        "mission": "spillway",
+        "objective": "objective_spillway_midevent_activate_bridge",
+        "disposition": "EXACT_114_HEADER_REVIEWED_PHASE_ONLY"
+      },
+      {
+        "mission": "spillway",
+        "objective": "objective_spillway_sewer_labyrinth",
+        "disposition": "EXACT_114_HEADER_REVIEWED_PHASE_ONLY"
+      },
+      {
+        "mission": "spillway",
+        "objective": "objective_spillway_decoder_trap_a",
+        "disposition": "EXACT_114_HEADER_REVIEWED_PHASE_ONLY"
+      },
+      {
+        "mission": "spillway",
+        "objective": "objective_spillway_decoder_trap_b",
+        "disposition": "EXACT_114_HEADER_REVIEWED_PHASE_ONLY"
+      },
+      {
+        "mission": "spillway",
+        "objective": "objective_spillway_second_decoder_trap_a",
+        "disposition": "EXACT_114_HEADER_REVIEWED_PHASE_ONLY"
+      },
+      {
+        "mission": "spillway",
+        "objective": "objective_spillway_second_decoder_trap_a_02",
+        "disposition": "EXACT_114_HEADER_REVIEWED_PHASE_ONLY"
+      },
+      {
+        "mission": "spillway",
+        "objective": "objective_spillway_second_decoder_trap_a_03",
+        "disposition": "EXACT_114_HEADER_REVIEWED_PHASE_ONLY"
+      },
+      {
+        "mission": "spillway",
+        "objective": "objective_spillway_demolition_trap_01",
+        "disposition": "EXACT_114_HEADER_REVIEWED_PHASE_ONLY"
+      },
+      {
+        "mission": "spillway",
+        "objective": "objective_spillway_demolition_trap_02",
+        "disposition": "EXACT_114_HEADER_REVIEWED_PHASE_ONLY"
+      },
+      {
+        "mission": "spillway",
+        "objective": "objective_spillway_demolition_trap_03",
+        "disposition": "EXACT_114_HEADER_REVIEWED_PHASE_ONLY"
+      },
+      {
+        "mission": "spillway",
+        "objective": "objective_spillway_locate_lair",
+        "disposition": "EXACT_114_HEADER_REVIEWED_PHASE_ONLY"
+      },
+      {
+        "mission": "spillway",
+        "objective": "objective_spillway_endevent_eliminate_psyker_boss",
+        "disposition": "EXACT_114_HEADER_REVIEWED_PHASE_ONLY"
+      }
+    ],
+    "mission_route_disposition": "EXTERNAL_ROUTE_EVIDENCE_PENDING",
+    "mission_clock": "Existing InformationOverload timer authority now exposes current ordinary/Solo/Mortis tracker scalar snapshot. Exact native manager/session/character/current mission and available sync entry anchor; full entry no suffix, partial origin marked approximate. Unqualified or missing anchor yields stage-only after bounded existing readiness. Reconnect and actual entry evidence remain partially unresolved.",
+    "trace": "Existing RUN_BEGIN complete_from_start=false and MAIN_SET complete_history=false retained; ENTRY_WITNESS, TRACE_GAP count, RUN_END extraction/entry/last set/truncation evidence added within 512/2048 caps. No from-start claim.",
+    "prayer": "Current live native cone/recipient admission; ActionDauntlessPrayer exact local action, actual per-recipient native buff start/refresh readback, native debit vs net refund separation, exact previous weapon return and native terminal; actual local protection stat observer after native return. All talent-specific recipient/active-effect/refresh variants and full client/server/slot semantics remain pending.",
+    "holy_grenade": "Existing bounded qualifying fire and hostile-anchor route, exact native liquid observer retained; native debit vs net refund and exact previous weapon return added. Area-only opportunity, both-slot native generator, variants and full terminal/refund/client-server mapping remain pending.",
+    "third_party_exception": {
+      "path": "install/mods/InformationOverload/scripts/mods/InformationOverload/collector_mission.lua",
+      "before_sha256": "5113e815ece9ab10a523041e8c0a3c6d8f151e9c2da2472f9d2ccadafd90736a",
+      "after_sha256": "c7d470213de4852e9145d8489ef281bc346d8c9dcbb7568f1c07838ed2cb637b",
+      "changes": [
+        "Narrow InformationOverload exception: expose current scalar mission tracker snapshot selected by existing timer authority, no clock calculation change."
+      ],
+      "scope": "TARGETED_SOURCE_CORRECTION_ONLY",
+      "runtime": "NOT_ATTEMPTED"
+    },
+    "executable_acceptance": "NOT_ATTEMPTED"
+  },
+  "offline36_source_contracts": [
+    {
+      "id": "OFFLINE36-GODROLL-NINE-PREFERRED",
+      "status": "IMPLEMENTED_AWAITING_EXTERNAL_VALIDATION",
+      "remaining": "Nine exact native mark schemas and preferred rules, native stat validation and both tactical locale consumers implemented. No accepted alternate or measured tier. Independent runtime not attempted."
+    },
+    {
+      "id": "OFFLINE36-GODROLL-BETTERINVENTORY",
+      "status": "PARTIAL_SOURCE",
+      "remaining": "Common store/lifecycle verdict admission strict first preference, unknown and alternate protected in reviewed callers. H40 build/trait mappings, native account and all destructive lanes still pending."
+    },
+    {
+      "id": "OFFLINE36-DAUNTLESS-DESCRIPTIONS",
+      "status": "PARTIAL_SOURCE",
+      "remaining": "163 registered native keys with PL/EN context supplements; complete mechanical variants, all other-class balance text, blessing/perk/Penance descriptions and literal fallback scope remain pending."
+    },
+    {
+      "id": "OFFLINE36-INFERNO-STRATEGY",
+      "status": "PARTIAL_SOURCE",
+      "remaining": "Full native gas/beam/Staff/Plasma settlement and all actual per-recipient attribution, selected special/native tweak consistency, all weapon families and independent execution remain pending."
+    }
+  ],
+  "offline37_source_contracts": [
+    {
+      "id": "OFFLINE37-NATIVE-ABILITY-RETURN-ARITY",
+      "status": "IMPLEMENTED_AWAITING_EXTERNAL_VALIDATION",
+      "native": "PlayerUnitAbilityExtension.consume_ability_usage_cost; ActionBase._consume_ability_usage_cost",
+      "production": "SmartAbilitiesNativeSettlement19 native activation hook pack6/unpack6",
+      "remaining": "Finite original invocation and return count preserved; independent runtime not attempted."
+    },
+    {
+      "id": "OFFLINE37-RESOURCE-FREE-RECEIPT",
+      "status": "IMPLEMENTED_AWAITING_EXTERNAL_VALIDATION",
+      "native": "PlayerUnitAbilityExtension.consume_ability_usage_cost free_ability_use and resource target/returned debit/remaining",
+      "production": "SmartAbilitiesNativeSettlement19.expected_cost/ability_after/activation_cost_after; SmartAbilitiesResource.seconds_to_charge_after_use",
+      "remaining": "Finite qualified preexisting native free-use receipt and current payment forecast; keyword appearing only mid-callback stays unknown. Full resource economy and variant settlement separately pending."
+    },
+    {
+      "id": "OFFLINE37-PRAYER-RECIPIENT",
+      "status": "PARTIAL_SOURCE",
+      "native": "ActionDauntlessPrayer; BuffExtensionBase._check_max_stacks_cap; Dauntless buff templates",
+      "production": "SmartAbilitiesActionCoordinator; SmartAbilitiesNativeSettlement19; SmartAbilitiesInputRuntime",
+      "remaining": "Complete talent-specific healing/empowering/holy effect and shared active lifecycle for both slots; foreign-owner refresh and nonauthoritative remote readback not proof."
+    },
+    {
+      "id": "OFFLINE37-HOLY-FIRE-OPPORTUNITY",
+      "status": "PARTIAL_SOURCE",
+      "native": "holy_grenade weapon template, native liquid area system, grenade action generator",
+      "production": "SmartAbilitiesActionCoordinator.qualifying_holy_fire33/current impact; SmartAbilitiesNativeSettlement19",
+      "remaining": "Area-only no hostile-target route absent; native grenade generator checks grenade_ability; all F variants, cancel/refund and remote effect receipt pending."
+    },
+    {
+      "id": "OFFLINE37-TALENT-STALE-CHOICE",
+      "status": "IMPLEMENTED_AWAITING_EXTERNAL_VALIDATION",
+      "native": "TalentBuilderView._show_node_choice_popup/_on_node_choice_confirmed/_is_choice_available",
+      "production": "TalentRefundBelow._on_node_choice_confirmed hook",
+      "remaining": "Finite exact popup element identity and current slot eligibility; no custom automatic choice swap."
+    },
+    {
+      "id": "OFFLINE37-TALENT-MULTITIER",
+      "status": "PARTIAL_SOURCE",
+      "native": "NodeBuilderViewBase._remove_node_point_on_widget/_node_availability_status",
+      "production": "TalentRefundBelow.projected/_remove_dependents/validate_plan/preflight",
+      "remaining": "Qualified capped stat/iconic root decrement only; uncapped/multi-tier descendants and choice-dependent exclusive swap still native fallback. Full P0 not closed."
+    },
+    {
+      "id": "OFFLINE37-LOADOUT-TIER-CHOICE-CODEC",
+      "status": "IMPLEMENTED_AWAITING_EXTERNAL_VALIDATION",
+      "native": "NodeBuilderViewBase native {tier,choice} selection",
+      "production": "loadout_vault capture, LV3 encode and LV2/LV3 decode",
+      "remaining": "Finite codec/capture; legacy unknown choices refused by restore. Independent runtime not attempted."
+    },
+    {
+      "id": "OFFLINE37-LOADOUT-RESTORE",
+      "status": "PARTIAL_SOURCE",
+      "native": "TalentsService.set_talents_v2; talent_layout_parser; ProfileUtils; InventoryBackgroundView",
+      "production": "loadout_vault.prepare_talents37/apply_talents/sync_screen_talents/apply_backup",
+      "remaining": "Full choice-dependent exclusives and specialization/legacy variants; no atomic gear+talent transaction claim. Unknown preflight refuses restore."
+    },
+    {
+      "id": "OFFLINE37-INVENTORY-DESTRUCTIVE-HOLD",
+      "status": "IMPLEMENTED_AWAITING_EXTERNAL_VALIDATION",
+      "native": "MasterItems.get_item_instance/get_item; current inventory and store identities",
+      "production": "BetterInventory_cleanup_safety28.protected_item37/protected_reason; BetterInventory_discard_automatic; BetterInventory_h40_mastery117",
+      "remaining": "Scoped conservative hold for all nine new/unknown marks in reviewed shared automatic cleanup, auto-discard and Mastery purchase/extract lanes. Full profile/backend and replacement lane audit separate."
+    },
+    {
+      "id": "OFFLINE37-DESCRIPTION-LITERAL-GAPS",
+      "status": "IMPLEMENTED_AWAITING_EXTERNAL_VALIDATION",
+      "native": "dauntless_talents.lua literal keys, active Dauntless layout and native formatting",
+      "production": "TALENTS_Dauntless.lua existing loader/context hook",
+      "remaining": "164/165 registered; remaining Prayer dummy intentionally native; all current mechanical/dynamic text variants and other-class descriptions remain separate partial work."
+    }
+  ],
+  "offline38_source_contracts": [
+    {
+      "id": "OFFLINE38-PARTIAL-DEBIT",
+      "status": "IMPLEMENTED_AWAITING_EXTERNAL_VALIDATION",
+      "native": "PlayerUnitAbilityExtension.consume_ability_usage_cost target, actual, remaining",
+      "production": "SmartAbilitiesNativeSettlement19.ability_after",
+      "remaining": "Exact full debit distinguished from partial debit; qualified free-use contract preserved. External runtime receipt not attempted."
+    },
+    {
+      "id": "OFFLINE38-SHARED-ACTIVE-ADMISSION",
+      "status": "IMPLEMENTED_AWAITING_EXTERNAL_VALIDATION",
+      "native": "ActionDauntlessPrayer.start/finish; combat_ability.active; PlayerUnitAbilityExtension",
+      "production": "SmartAbilitiesActionCoordinator.abilities; SmartAbilitiesInputRuntime final native gate",
+      "remaining": "Selected-slot and shared combat active facts checked; unknown does not authorize dynamic Faith use. Other resource/active variants remain separate."
+    },
+    {
+      "id": "OFFLINE38-HOLY-WRAPPED-COST",
+      "status": "IMPLEMENTED_AWAITING_EXTERNAL_VALIDATION",
+      "native": "ActionBase._set_ability_type; ActionThrowGrenade._consume_ability_usage_cost; grenade_handleless_weapon_template_generator anim_end_event_condition_func",
+      "production": "SmartAbilitiesNativeSettlement19.capture_wrapped_cost38 and scoped native wrapper",
+      "remaining": "Actual selected slot cost, original pack6/unpack6 and one original call; native G checks at generator lines 354/418 are animation end selectors, not cost/admission. No forced G readiness."
+    },
+    {
+      "id": "OFFLINE38-NATIVE-RESTORE-RECEIPT",
+      "status": "IMPLEMENTED_AWAITING_EXTERNAL_VALIDATION",
+      "native": "PlayerUnitAbilityExtension.restore_ability_resource",
+      "production": "SmartAbilitiesNativeSettlement19.credit_before38/credit_after38",
+      "remaining": "Observed current-pool native restoration separately recorded; no causal refund assignment or phantom resource prediction."
+    },
+    {
+      "id": "OFFLINE38-PRAYER-HOST-HEALING-RECEIPT",
+      "status": "IMPLEMENTED_AWAITING_EXTERNAL_VALIDATION",
+      "native": "ActionDauntlessPrayer; dauntless_buff_templates healing tracker/start/refresh; PlayerUnitHealthExtension.add_heal",
+      "production": "SmartAbilitiesResource.prayer_healing_opportunity38/prayer_healing_tracker38; Coordinator.gather; NativeSettlement19.install_prayer_healing38/prayer_heal_after38",
+      "remaining": "Host-only qualified recent damage/revive window; actual native heal return and request separate; revive outcome remains unknown without separate evidence."
+    },
+    {
+      "id": "OFFLINE38-PRAYER-EMPOWERING-DISPATCH",
+      "status": "IMPLEMENTED_AWAITING_EXTERNAL_VALIDATION",
+      "native": "dauntless_buff_templates empowering start/refresh; Explosion.create_explosion",
+      "production": "SmartAbilitiesNativeSettlement19.install_prayer_empowering38/prayer_empowering_after38; existing explosion hook",
+      "remaining": "Exact owned variant dispatch receipt; queue index/count not damage, death or effect completion."
+    },
+    {
+      "id": "OFFLINE38-PRAYER-FOREIGN-REFRESH",
+      "status": "IMPLEMENTED_AWAITING_EXTERNAL_VALIDATION",
+      "native": "BuffExtensionBase._check_max_stacks_cap; native buff owner context",
+      "production": "SmartAbilitiesNativeSettlement19.prayer_effect_snapshot35; SmartAbilitiesResource.prayer_healing_opportunity38",
+      "remaining": "Foreign-owner capped refresh and remote nonauthority not counted as current local effect."
+    },
+    {
+      "id": "OFFLINE38-WEAPON-RETURN-TERMINAL",
+      "status": "IMPLEMENTED_AWAITING_EXTERNAL_VALIDATION",
+      "native": "ActionDauntlessPrayer.start/finish; ActionThrowGrenade; native wielded slot and weapon identity",
+      "production": "SmartAbilitiesNativeSettlement19.activation_finish_before/after, awaiting_return38/lifecycle_settled38; SmartAbilitiesPolicy.settle_native_activation18",
+      "remaining": "Scope existing Prayer/Holy transaction: pre-cast cancellation, lifecycle-only unsuccessful unknown-effect retirement, exact previous weapon observation, bounded passive return. Other routes still pending."
+    },
+    {
+      "id": "OFFLINE38-PRAYER-PARENT",
+      "status": "PARTIAL_SOURCE",
+      "native": "ActionDauntlessPrayer; dauntless_buff_templates holy proc_func, healing, empowering, base protection",
+      "production": "SmartAbilitiesActionCoordinator.gather; Resource.prayer_healing_opportunity38; NativeSettlement19.prayer_effect_snapshot35 and variant hooks",
+      "remaining": "Holy recipient-owned on-hit stack attribution and actual protected-hit/revive/empowering outcome unavailable as automatic cast proof; implement ongoing owner-qualified observations; both-slot variant lifecycle and current refresh policy incomplete."
+    },
+    {
+      "id": "OFFLINE38-HOLY-PARENT",
+      "status": "PARTIAL_SOURCE",
+      "native": "holy_grenade.lua; grenade_handleless_weapon_template_generator.lua; ActionThrowGrenade; native liquid area system",
+      "production": "SmartAbilitiesActionCoordinator.qualifying_holy_fire33; SmartAbilitiesNativeSettlement19 capture_wrapped_cost38/holy_dispatch38",
+      "remaining": "No independent area-only target route; client invocation not proof of host projectile, native event receipt remains authoritative; complete actual current variant/cancellation and effect lifecycle."
+    },
+    {
+      "id": "OFFLINE38-PROACTIVE-CONTINUOUS-G",
+      "status": "PARTIAL_SOURCE",
+      "native": "PlayerUnitAbilityExtension uses_ability_charges, current resource, regeneration and can_use_ability",
+      "production": "SmartAbilitiesActionCoordinator.ability_regen18/abilities; SmartAbilitiesPolicy candidate gate; SmartAbilitiesResource.priority_bonus",
+      "remaining": "Current continuous resource G admitted only in already supported useful candidates; complete drain/pause, toggles, all-class G and pending four Dauntless routes without inventing benefit."
+    }
+  ],
+  "offline38_dauntless_ability_matrix": [
+    {
+      "identity": "dauntless_prayer",
+      "status": "PARTIAL_SOURCE",
+      "remaining": "Holy recipient-owned on-hit stack attribution and actual protected-hit/revive/empowering outcome unavailable as automatic cast proof; implement ongoing owner-qualified observations; both-slot variant lifecycle and current refresh policy incomplete."
+    },
+    {
+      "identity": "dauntless_holy_grenade",
+      "status": "PARTIAL_SOURCE",
+      "remaining": "No independent area-only target route; client invocation not proof of host projectile, native event receipt remains authoritative; complete actual current variant/cancellation and effect lifecycle."
+    },
+    {
+      "identity": "dauntless_whip",
+      "status": "PENDING_ROUTE",
+      "remaining": "Native wield/aim/release sweep, focus variants, restore and actual return/terminal."
+    },
+    {
+      "identity": "dauntless_buff_drone",
+      "status": "PENDING_ROUTE",
+      "remaining": "Native placement and persistent owner/recipient/lifetime and terminal."
+    },
+    {
+      "identity": "dauntless_syringe",
+      "status": "PENDING_ROUTE",
+      "remaining": "Native action_activate, self/ally/lunge/golden health effect, return and terminal."
+    },
+    {
+      "identity": "dauntless_banner",
+      "status": "PENDING_ROUTE",
+      "remaining": "Native placement, persistent object, recipients, effect and terminal."
+    }
+  ],
+  "suspended_ordinary_next": "Prayer: native holy recipient-owned hit attribution, actual heal/revive/protection outcome and all variant return; Holy Grenade: independent current liquid-area opportunity without enemy target, native projectile/effect settlement and cancellation variants. Generator G checks are animation end only. Whip: native wield/aim/release sweep and focus/restore; Banner/Drone: native aim/place_predicted_unit, persistent unit ownership and recipient/terminal observation; Syringe: native action_activate and self/ally targeting/lunge/golden health, return. All four pending_route. Shared resource drain/pause/toggle/event and all-class G. TalentRefundBelow uncapped/multi-tier descendants and choice-dependent exclusive/slot preflight; loadout_vault specialization and transaction lifecycle; SmartTag double-tag attribution. BetterInventory H40 exact native profiles/backend identity and remaining replacement/upgrade lanes; all mechanical descriptions. Existing Inferno per-recipient native receipt and shared gas/beam/Staff/Plasma; all weapon families, balance fields, generated Penance producers and 117 historical deferred. DEV26 ordinals 12/14 conditional native effects still need source implementation. Independent SMM 35 missing route witnesses do not block these groups.",
+  "offline39_incident": "P0-B18-NATIVE-STARTUP-BACKEND-REGRESSION-09",
+  "offline39_incident_status": "SOURCE_CORRECTED_POSITIVE_OFFLINE44_RAW_HUB_STARTUP_EVIDENCE_CURRENT_CANDIDATE_PENDING",
+  "offline40_deferred": {
+    "id": "OFFLINE40-AUTOLOOT-PICKUP-CHEST-NATIVE-INTERACTION-AUDIT",
+    "status": "READ_ONLY_AUDIT_COMPLETE_FOR_SUPPLIED_LUA_SOURCE",
+    "start_mode": "READ_ONLY",
+    "native_starting_points": [
+      "InteractorExtension._find_interaction_object",
+      "HumanInputHandler._parse_input",
+      "InteractorExtension._start_interaction_timer",
+      "InteracteeExtension.stopped",
+      "HudElementInteraction.update"
+    ],
+    "scope": [
+      "native distance and angle",
+      "pickup vs chest",
+      "camera/orientation",
+      "candidate selection and visibility",
+      "native initiation and continuation",
+      "completion cancellation ownership",
+      "client/server authority",
+      "legitimate camera-independent route if available",
+      "reload sprint manual conflict",
+      "reduce unnecessary camera motion without fake native state"
+    ],
+    "restrictions": [
+      "no false position/orientation replication",
+      "no desynchronization",
+      "no fake targets",
+      "no validation bypass"
+    ],
+    "implementation": "PARTIAL_SOURCE_CORRECTED_AWAITING_EXTERNAL_EVIDENCE",
+    "activation_status": "READ_ONLY_AUDIT_ACTIVE_USER_REPORTED_STARTUP_RECOVERY",
+    "completed_checkpoint": "OFFLINE-40",
+    "autoloot_source_changed": false,
+    "report": "validation/migration_114/OFFLINE40_AUTOLOOT_NATIVE_INTERACTION_AUDIT.md",
+    "findings": "validation/migration_114/OFFLINE40_AUTOLOOT_FINDINGS.json",
+    "acceptance": "validation/migration_114/OFFLINE40_AUTOLOOT_ACCEPTANCE.json",
+    "pickup_definitions": 61,
+    "category_rows": 62,
+    "interaction_templates": 52,
+    "findings_count": 15,
+    "future_acceptance_count": 53,
+    "remaining": "Native fixed-frame retargeting/latency, server RPC without request nonce, client free-vs-store origin ambiguity and live asset overrides need independent evidence. Conservative holds in active/unknown Expedition shop and ambiguous same-object delivery. No new camera assistance. All 83 AutoLoot acceptance definitions (53 original + 30 supplementary) NOT_ATTEMPTED.",
+    "implementation_checkpoint": "OFFLINE-41"
+  },
+  "offline40_user_report": {
+    "checkpoint": "OFFLINE-40",
+    "reported_after": "OFFLINE-39",
+    "kind": "USER_REPORTED",
+    "quote": "uruchamia się, jestem w morningstarze",
+    "USER_REPORTED_GAME_START": "PASS",
+    "USER_REPORTED_BACKEND_LOGIN": "PASS",
+    "USER_REPORTED_HUB_ENTRY": "PASS",
+    "RAW_RUNTIME_LOG_CONFIRMATION": "PENDING",
+    "INSTALLED_BYTE_IDENTITY": "PENDING",
+    "ALL_MODS_RUNTIME_READINESS": "PENDING",
+    "core_pet_diagnostics": "PENDING",
+    "gameplay": "PENDING",
+    "reconnect": "PENDING",
+    "shutdown": "PENDING",
+    "formal_executable_acceptance": "NOT_ATTEMPTED",
+    "runtime_marker_current": "UNVERIFIED"
+  },
+  "offline41_autoloot": {
+    "group": "OFFLINE41-AUTOLOOT-NATIVE-SELECTION-LIFECYCLE",
+    "status": "PARTIAL_SOURCE_CORRECTED_AWAITING_EXTERNAL_EVIDENCE",
+    "source_contracts": "validation/migration_114/OFFLINE41_AUTOLOOT_SOURCE_CONTRACTS.json",
+    "acceptance": "validation/migration_114/OFFLINE41_AUTOLOOT_ACCEPTANCE.json",
+    "report": "validation/migration_114/OFFLINE41_AUTOLOOT_IMPLEMENTATION_REPORT.md",
+    "findings": 15,
+    "scoped_complete": 8,
+    "partial": 6,
+    "preserved_policy": 1,
+    "prior_cases": 53,
+    "new_cases": 30,
+    "functional_lua_files": 3,
+    "remaining": "Native fixed-frame retargeting/latency, server RPC without request nonce, client free-vs-store origin ambiguity and live asset overrides need independent evidence. Conservative holds in active/unknown Expedition shop and ambiguous same-object delivery. No new camera assistance. All 83 AutoLoot acceptance definitions (53 original + 30 supplementary) NOT_ATTEMPTED.",
+    "executable_acceptance": "NOT_ATTEMPTED"
+  },
+  "offline42_incident": {
+    "group": "P0-B18-AUTOMATIC-MELEE-BUDGET-LIVENESS-REGRESSION-10",
+    "status": "SOURCE_CORRECTED_AWAITING_EXTERNAL_RUNTIME_CONFIRMATION",
+    "record": "validation/requirements_b18/incidents/P0-B18-AUTOMATIC-MELEE-BUDGET-LIVENESS-REGRESSION-10/INCIDENT_RECORD.json",
+    "source_contracts": "validation/migration_114/OFFLINE42_SOURCE_CONTRACTS.json",
+    "report": "validation/migration_114/OFFLINE42_MELEE_REGRESSION_REPAIR_REPORT.md",
+    "acceptance": "validation/requirements_b18/incidents/P0-B18-AUTOMATIC-MELEE-BUDGET-LIVENESS-REGRESSION-10/HOTFIX10_ACCEPTANCE_CASES.json",
+    "functional_lua_files": 9,
+    "scoped_source_corrections": 9,
+    "new_cases": 40,
+    "remaining": "Original initial denial branch not established; supplied raw console log unavailable, exact b839638 native reference pending, installed-byte identity pending. Runtime callback order, actual shared ledger liveness, basic native melee execution/attribution, existing valid special lanes and cross-family coexistence need independent OFFLINE42 evidence.",
+    "executable_acceptance": "NOT_ATTEMPTED",
+    "runtime_confirmation": "PENDING",
+    "reported_evidence": {
+      "qualification": "USER_SUPPLIED_EXCERPTS_AND_IDENTITIES_ONLY_RAW_FILE_UNAVAILABLE",
+      "raw_log_name": "console-2026-12-08-12.22.47-b0a525c0-380e-4c6f-8b23-896a2f5fe359 — kopia.log",
+      "reported_sha256": "fccb29b40fc6e2bf6e056fd2b1f552ce3678d9115e6108679df10a2fac716fc8",
+      "reported_bytes": 1516537,
+      "reported_lines": 10093,
+      "raw_log_independently_read": false,
+      "runtime_build": "1.14.0-b839638",
+      "content_revision": 143456,
+      "prior_build": "1.14.0-b837429",
+      "prior_content_revision": 143251,
+      "exact_current_build_native_source": "PENDING",
+      "runtime_marker": "OFFLINE39_OR_OFFLINE40",
+      "runtime_source_sha256": "d130604e01bab8c096d8590142cd7b6b6fdeee22ab9d17a8a93413cdfb29c3ba",
+      "runtime_installed_bytes": "UNVERIFIED",
+      "development_baseline": "OFFLINE41",
+      "startup_excerpts": {
+        "818": "CORE_READY_21",
+        "1045": "PET_READY",
+        "1772": "SIGNING_IN_TO_LOADING_PACKAGES",
+        "hub": "hub_ship",
+        "mission": "hm_strain"
+      },
+      "melee": {
+        "plans": 663,
+        "fallbacks": 663,
+        "native_budget_denied": 0,
+        "confirmed_auto_samples": 0,
+        "cpu_mean_ms": 0.109,
+        "cpu_max_ms": 1,
+        "unknown_starts": 85,
+        "auto_starts": 0,
+        "manual_starts": 0,
+        "sensor_requests": 21630,
+        "sensor_live": 21630,
+        "sensor_target_frames": 4113,
+        "sensor_empty_frames": 17517,
+        "missing_action": 0,
+        "missing_live_action": 0,
+        "reported_explicit_rate_limited_cooperative_stops": 25,
+        "initial_denial_branch": "UNESTABLISHED"
+      },
+      "normal_shutdown": "NOT_ESTABLISHED"
+    }
+  },
+  "offline43_incident": {
+    "group": "P1-B18-MELEE-NATIVE-CONTACT-OBSERVATION-REGRESSION-11",
+    "status": "SOURCE_CORRECTED_AWAITING_EXTERNAL_RUNTIME_CONFIRMATION",
+    "record": "validation/requirements_b18/incidents/P1-B18-MELEE-NATIVE-CONTACT-OBSERVATION-REGRESSION-11/INCIDENT_RECORD.json",
+    "source_contracts": "validation/migration_114/OFFLINE43_SOURCE_CONTRACTS.json",
+    "report": "validation/migration_114/OFFLINE43_RUNTIME_EVIDENCE_AND_REPAIR_REPORT.md",
+    "acceptance": "validation/requirements_b18/incidents/P1-B18-MELEE-NATIVE-CONTACT-OBSERVATION-REGRESSION-11/HOTFIX11_ACCEPTANCE_CASES.json",
+    "functional_lua_files": 8,
+    "scoped_source_corrections": 8,
+    "new_cases": 36,
+    "remaining": "Raw OFFLINE42 log not accessible; all runtime observations are user-supplied excerpts. Exact b839638 native reference and full installed bytes pending. Need actual synchronous exact contact/report correlation, ownership and terminal evidence, sticky/special/subclass routes and asynchronous RPC boundaries; no inferred damage attribution. H40 live master/trait eligibility and approved Dauntless 2+2 still pending.",
+    "executable_acceptance": "NOT_ATTEMPTED",
+    "runtime_confirmation": "PENDING",
+    "runtime_evidence": "validation/migration_114/OFFLINE43_RUNTIME_EVIDENCE.json"
+  },
+  "offline43_runtime_evidence": "validation/migration_114/OFFLINE43_RUNTIME_EVIDENCE.json",
+  "offline43_h40_profiles": {
+    "complete_for_automation": 0,
+    "provisional_read_only": 47,
+    "native_direct": 24,
+    "native_siblings": 23,
+    "all_live_eligibility_pending": true
+  },
+  "offline44_source_contracts": {
+    "status": "PARTIAL_SOURCE",
+    "record": "validation/migration_114/OFFLINE44_SOURCE_CONTRACTS.json",
+    "acceptance": "validation/migration_114/OFFLINE44_ACCEPTANCE_CASES.json",
+    "functional_lua_files": 6,
+    "scoped_complete": 6,
+    "new_cases": 22,
+    "complete_abilities": 0,
+    "partial_routes": 2,
+    "pending_routes": 4,
+    "shared_faith": "PARTIAL_SOURCE",
+    "proactive_fg": "PARTIAL_SOURCE",
+    "dev26": "12/14",
+    "runtime": "NOT_ATTEMPTED"
+  },
+  "offline44_dauntless_ability_matrix": [
+    {
+      "identity": "dauntless_prayer",
+      "status": "PARTIAL_SOURCE",
+      "remaining": "Exact owned Holy recipient buff instance and subsequent host native proc stack/refresh readback added. Actual protected-hit, revive and Empowering damage outcomes, variant lifecycle/refresh across both slots and remote effect authority remain incomplete."
+    },
+    {
+      "identity": "dauntless_holy_grenade",
+      "status": "PARTIAL_SOURCE",
+      "remaining": "Existing qualifying fire at a hostile anchor is eligible even when group staggered; exact native liquid observer retained. Area-only no-enemy targeting, actual host projectile/effect variants, failed/cancelled lifecycle and all-slot return still require implementation/evidence."
+    },
+    {
+      "identity": "dauntless_whip",
+      "status": "PENDING_ROUTE",
+      "remaining": "Native wield/aim/release sweep, focus variants, restore and actual return/terminal."
+    },
+    {
+      "identity": "dauntless_buff_drone",
+      "status": "PENDING_ROUTE",
+      "remaining": "Native placement and persistent owner/recipient/lifetime and terminal."
+    },
+    {
+      "identity": "dauntless_syringe",
+      "status": "PENDING_ROUTE",
+      "remaining": "Native action_activate, self/ally/lunge/golden health effect, return and terminal."
+    },
+    {
+      "identity": "dauntless_banner",
+      "status": "PENDING_ROUTE",
+      "remaining": "Native placement, persistent object, recipients, effect and terminal."
+    }
+  ],
+  "offline45_source_contracts": {
+    "group": "P0-B18-PENANCE-TALENT-SELECTION-SCHEMA-REGRESSION-12",
+    "status": "SOURCE_CORRECTED_AWAITING_EXTERNAL_RUNTIME_CONFIRMATION",
+    "record": "validation/requirements_b18/incidents/P0-B18-PENANCE-TALENT-SELECTION-SCHEMA-REGRESSION-12/INCIDENT_RECORD.json",
+    "report": "validation/migration_114/OFFLINE45_PENANCE_TALENT_SCHEMA_REPAIR_REPORT.md",
+    "source_contracts": "validation/migration_114/OFFLINE45_SOURCE_CONTRACTS.json",
+    "acceptance": "validation/requirements_b18/incidents/P0-B18-PENANCE-TALENT-SELECTION-SCHEMA-REGRESSION-12/HOTFIX12_ACCEPTANCE_CASES.json",
+    "runtime_evidence": "validation/migration_114/OFFLINE45_RUNTIME_EVIDENCE.json",
+    "functional_lua_files": 8,
+    "hotfix_lua_files": 3,
+    "new_cases": 37,
+    "DEV26": "14/14_SOURCE_ONLY",
+    "DEV27": "DEPENDENCY_ELIGIBLE_PREPARATORY_SOURCE",
+    "h40": "ONE_ADDITIONAL_BROKER_PROVISIONAL_READ_ONLY",
+    "remaining": "Exact runtime-build native source and installed-byte verifier pending. Native talent choice/layout variants, budgets, managed saves, actual native promises and readback/recovery require independent runtime acceptance. Conservative rejection of ambiguous legacy or unknown specialization data is intentional. InformationOverload build_copy legacy scalar path remains frozen under pinned exception policy; no whole-file certification.",
+    "executable_acceptance": "NOT_ATTEMPTED"
+  },
+  "offline45_incident": {
+    "group": "P0-B18-PENANCE-TALENT-SELECTION-SCHEMA-REGRESSION-12",
+    "status": "SOURCE_CORRECTED_AWAITING_EXTERNAL_RUNTIME_CONFIRMATION",
+    "record": "validation/requirements_b18/incidents/P0-B18-PENANCE-TALENT-SELECTION-SCHEMA-REGRESSION-12/INCIDENT_RECORD.json",
+    "source_contracts": "validation/migration_114/OFFLINE45_SOURCE_CONTRACTS.json",
+    "report": "validation/migration_114/OFFLINE45_PENANCE_TALENT_SCHEMA_REPAIR_REPORT.md",
+    "acceptance": "validation/requirements_b18/incidents/P0-B18-PENANCE-TALENT-SELECTION-SCHEMA-REGRESSION-12/HOTFIX12_ACCEPTANCE_CASES.json",
+    "functional_lua_files": 3,
+    "scoped_source_corrections": 4,
+    "new_cases": 37,
+    "remaining": "Exact runtime-build native source and installed-byte verifier pending. Native talent choice/layout variants, budgets, managed saves, actual native promises and readback/recovery require independent runtime acceptance. Conservative rejection of ambiguous legacy or unknown specialization data is intentional. InformationOverload build_copy legacy scalar path remains frozen under pinned exception policy; no whole-file certification.",
+    "executable_acceptance": "NOT_ATTEMPTED",
+    "runtime_confirmation": "PENDING",
+    "runtime_evidence": "validation/migration_114/OFFLINE45_RUNTIME_EVIDENCE.json",
+    "changes": [
+      {
+        "path": "install/mods/PenanceAdvisor/scripts/mods/PenanceAdvisor/modules/smart_build_optimizer.lua",
+        "before_sha256": "2521e4e28d63b49901d18390e557b19f9486033c732b06702c195f3630df7821",
+        "before_bytes": 58999,
+        "after_sha256": "ca9d3385fc4782e8124c46b75637d179b8778013f30ca17672248de915715ef3",
+        "after_bytes": 69585,
+        "change": "modified",
+        "category": "production",
+        "description": "Detached typed tier/choice selection codec, exact main/specialization layouts and budgets, legacy conversion only for qualified nodes/choices, native validators and custom dependency/exclusivity checks, stable semantic signatures, private numeric solver isolated from native APIs."
+      },
+      {
+        "path": "install/mods/PenanceAdvisor/scripts/mods/PenanceAdvisor/modules/smart_penance_dynamic_build28.lua",
+        "before_sha256": "ed86047a450e2df66b67aa1adc741f12f0792442daf5cd9aa355a761b707e68c",
+        "before_bytes": 34512,
+        "after_sha256": "ba075a500c308205fe9138cb64f3e83d5e34bae9886998459433177f14f598b2",
+        "after_bytes": 43847,
+        "change": "modified",
+        "category": "production",
+        "description": "Typed before/desired/saved snapshots, exact native layout filtering and packing preflight, current character_id in set_talents_v2, owner/window/version/readback checks, scoped exception retirement and unknown outcome protection, typed rollback and saved readback."
+      },
+      {
+        "path": "install/mods/PenanceAdvisor/scripts/mods/PenanceAdvisor/modules/smart_penance_preset_builder.lua",
+        "before_sha256": "323a20282c223d545ff7277905ba7c156df2c840d27ca3fccfe6b9a13bd9b53c",
+        "before_bytes": 94945,
+        "after_sha256": "b3a5863b6d8e9586b9a0f4f492ed69bf808d4f16abbef2f2a4d84f58ed5b359d",
+        "after_bytes": 98649,
+        "change": "modified",
+        "category": "production",
+        "description": "Semantic context signature/equality, validated saved and new managed presets, ordinary preset preservation, stable invalid proposal retirement/quarantine, bounded transient retry, scoped application exception, no forced mode changes."
+      }
+    ]
+  },
+  "offline45_runtime_evidence": "validation/migration_114/OFFLINE45_RUNTIME_EVIDENCE.json",
+  "offline46_source_contracts": {
+    "group": "P0-B18-SMARTTAG-HUD-PLURAL-SCHEMA-REGRESSION-13",
+    "status": "SOURCE_CORRECTED_AWAITING_EXTERNAL_RUNTIME_CONFIRMATION",
+    "record": "validation/requirements_b18/incidents/P0-B18-SMARTTAG-HUD-PLURAL-SCHEMA-REGRESSION-13/INCIDENT_RECORD.json",
+    "report": "validation/migration_114/OFFLINE46_SMARTTAG_HOTFIX13_SOURCE_EVIDENCE.md",
+    "source_contracts": "validation/migration_114/OFFLINE46_SOURCE_CONTRACTS.json",
+    "acceptance": "validation/requirements_b18/incidents/P0-B18-SMARTTAG-HUD-PLURAL-SCHEMA-REGRESSION-13/HOTFIX13_ACCEPTANCE_CASES.json",
+    "runtime_evidence": "validation/migration_114/OFFLINE46_RUNTIME_EVIDENCE.json",
+    "functional_lua_files": 5,
+    "hotfix_lua_files": 5,
+    "new_cases": 24,
+    "DEV27": "DEPENDENCY_ELIGIBLE_PREPARATORY_SOURCE_UNCHANGED",
+    "remaining": "Only user crash excerpt supplied, no full stack, installed-byte result, runtime source marker or exact build reference. Source defect matches number-versus-list error, actual triggering stack and candidate runtime unverified. Multi-tag, native manual companion semantics, extension absence, stale tag, location marker and other-archetype double-tag cases need external validation. Dauntless double-tag event attribution/remote causality and wider migration remain pending.",
+    "executable_acceptance": "NOT_ATTEMPTED"
+  },
+  "offline46_incident": {
+    "group": "P0-B18-SMARTTAG-HUD-PLURAL-SCHEMA-REGRESSION-13",
+    "status": "SOURCE_CORRECTED_AWAITING_EXTERNAL_RUNTIME_CONFIRMATION",
+    "record": "validation/requirements_b18/incidents/P0-B18-SMARTTAG-HUD-PLURAL-SCHEMA-REGRESSION-13/INCIDENT_RECORD.json",
+    "source_contracts": "validation/migration_114/OFFLINE46_SOURCE_CONTRACTS.json",
+    "report": "validation/migration_114/OFFLINE46_SMARTTAG_HOTFIX13_SOURCE_EVIDENCE.md",
+    "acceptance": "validation/requirements_b18/incidents/P0-B18-SMARTTAG-HUD-PLURAL-SCHEMA-REGRESSION-13/HOTFIX13_ACCEPTANCE_CASES.json",
+    "functional_lua_files": 5,
+    "scoped_source_corrections": 4,
+    "new_cases": 24,
+    "remaining": "Only user crash excerpt supplied, no full stack, installed-byte result, runtime source marker or exact build reference. Source defect matches number-versus-list error, actual triggering stack and candidate runtime unverified. Multi-tag, native manual companion semantics, extension absence, stale tag, location marker and other-archetype double-tag cases need external validation. Dauntless double-tag event attribution/remote causality and wider migration remain pending.",
+    "executable_acceptance": "NOT_ATTEMPTED",
+    "runtime_confirmation": "PENDING",
+    "runtime_evidence": "validation/migration_114/OFFLINE46_RUNTIME_EVIDENCE.json",
+    "changes": [
+      {
+        "path": "install/mods/SmartPetCommander/scripts/mods/SmartPetCommander/SmartPetPhysicalInput.lua",
+        "before_sha256": "4ff3fd306ddaad49a997ce96141e21cc0edbe763041574cac7415df04dbd44a1",
+        "before_bytes": 32563,
+        "after_sha256": "8e3fa32fa24e33570db8d3d067358de8d8ee6fcbd631d9b7b0b1f19f7c1714f1",
+        "after_bytes": 34170,
+        "change": "modified",
+        "category": "production",
+        "description": "Migrate manual companion intent from obsolete string to native boolean plus exact contextual companion template/current local owner; preserve verdict, feedback and handoff, scalar/plural separate; other double-tag templates pass through."
+      },
+      {
+        "path": "install/mods/markers_aio/scripts/mods/markers_aio/markers_aio.lua",
+        "before_sha256": "5c917807d073f6fae0935da96a758ee2f3aeed01f53790a3cce3d0a2aa468215",
+        "before_bytes": 81981,
+        "after_sha256": "e7d86bdb377d50d4730b5a303a9f4c6fb63b6f4774811a0b585b02c3ebd87ec5",
+        "after_bytes": 84492,
+        "change": "modified",
+        "category": "production",
+        "description": "Route exact scalar marker ID and native target to _trigger_smart_tag_interaction_markers; validate current ID/target; custom multi-tag markers use detached ordered native list, empty contextual, unknown holds. Narrow plural boundary keeps native table calls intact, nil with live target without extension uses contextual fallback; reject unexpected non-table with bounded warning."
+      },
+      {
+        "path": "install/mods/markers_aio/scripts/mods/markers_aio/modules/ammo_med/ammo_med_markers_template.lua",
+        "before_sha256": "6baa35e4ff52cc0b3ba0500075be19905def0071fa260580e57485788a7a2c4c",
+        "before_bytes": 10817,
+        "after_sha256": "f4b326c1c96fc444d8d6c7b93c1cf866ad7e29545668bf1457f5193e74f5cfae",
+        "after_bytes": 10821,
+        "change": "modified",
+        "category": "production",
+        "description": "Replace obsolete extension get_smart_tag_id with exact qualified singleton read; no arbitrary first tag."
+      },
+      {
+        "path": "install/mods/markers_aio/scripts/mods/markers_aio/modules/chest_markers/chest_markers_template.lua",
+        "before_sha256": "ff8e9d74d6179a0034a38c4435037f6f2861b3511043ada4468993533f5d59db",
+        "before_bytes": 9921,
+        "after_sha256": "c55c95593be6bd09dc68aa88b87c43ba316de4d14ad176bca2a42dab9ec1add8",
+        "after_bytes": 9925,
+        "change": "modified",
+        "category": "production",
+        "description": "Replace obsolete extension get_smart_tag_id with exact qualified singleton read; no arbitrary first tag."
+      },
+      {
+        "path": "install/mods/markers_aio/scripts/mods/markers_aio/modules/heretical_idols/heretical_idol_markers_template.lua",
+        "before_sha256": "ec566edfcf044edd33cff18bd5ade59d2bd22668a7bcb3d7912f9d8aa6267867",
+        "before_bytes": 9734,
+        "after_sha256": "ed674aefc804162387b1fee39d8354cbbed2586988b5e2f2f8011b175f8b02a8",
+        "after_bytes": 9738,
+        "change": "modified",
+        "category": "production",
+        "description": "Replace obsolete extension get_smart_tag_id with exact qualified singleton read; no arbitrary first tag."
+      }
+    ]
+  },
+  "offline46_runtime_evidence": "validation/migration_114/OFFLINE46_RUNTIME_EVIDENCE.json",
+  "offline47_source_contracts": {
+    "group": "P0-B18-GRENADE-LIFECYCLE-ORIENTATION-REGRESSION-14",
+    "status": "PARTIAL_SOURCE_CORRECTED_AWAITING_EXTERNAL_RUNTIME_CONFIRMATION",
+    "record": "validation/requirements_b18/incidents/P0-B18-GRENADE-LIFECYCLE-ORIENTATION-REGRESSION-14/INCIDENT_RECORD.json",
+    "report": "validation/migration_114/OFFLINE47_HOTFIX14_SOURCE_EVIDENCE.md",
+    "source_contracts": "validation/migration_114/OFFLINE47_SOURCE_CONTRACTS.json",
+    "acceptance": "validation/requirements_b18/incidents/P0-B18-GRENADE-LIFECYCLE-ORIENTATION-REGRESSION-14/HOTFIX14_ACCEPTANCE_CASES.json",
+    "runtime_evidence": "validation/migration_114/OFFLINE47_RUNTIME_EVIDENCE.json",
+    "route_review": "validation/migration_114/OFFLINE47_GRENADE_ROUTE_REVIEW.json",
+    "functional_lua_files": 14,
+    "hotfix_lua_files": 14,
+    "new_cases": 30,
+    "DEV27": "DEPENDENCY_ELIGIBLE_PREPARATORY_SOURCE_UNCHANGED",
+    "remaining": "No OFFLINE47 runtime or executable validation. Shared throwable corrections only: all-family lifecycle not certified, Holy area-only and both-slot completion unresolved. Barrel actual ally exposure remains conservatively held; no completed health/toughness/knockback/ledge tradeoff or full persistent fire model. Camera root cause supported by source but not causally verified in runtime. DEV27 and pending Dauntless parent closures not advanced. Other runtime findings remain evidence-only.",
+    "executable_acceptance": "NOT_ATTEMPTED"
+  },
+  "offline47_incident": {
+    "group": "P0-B18-GRENADE-LIFECYCLE-ORIENTATION-REGRESSION-14",
+    "status": "PARTIAL_SOURCE_CORRECTED_AWAITING_EXTERNAL_RUNTIME_CONFIRMATION",
+    "record": "validation/requirements_b18/incidents/P0-B18-GRENADE-LIFECYCLE-ORIENTATION-REGRESSION-14/INCIDENT_RECORD.json",
+    "source_contracts": "validation/migration_114/OFFLINE47_SOURCE_CONTRACTS.json",
+    "report": "validation/migration_114/OFFLINE47_HOTFIX14_SOURCE_EVIDENCE.md",
+    "acceptance": "validation/requirements_b18/incidents/P0-B18-GRENADE-LIFECYCLE-ORIENTATION-REGRESSION-14/HOTFIX14_ACCEPTANCE_CASES.json",
+    "functional_lua_files": 14,
+    "scoped_source_corrections": 4,
+    "new_cases": 30,
+    "remaining": "No OFFLINE47 runtime or executable validation. Shared throwable corrections only: all-family lifecycle not certified, Holy area-only and both-slot completion unresolved. Barrel actual ally exposure remains conservatively held; no completed health/toughness/knockback/ledge tradeoff or full persistent fire model. Camera root cause supported by source but not causally verified in runtime. DEV27 and pending Dauntless parent closures not advanced. Other runtime findings remain evidence-only.",
+    "executable_acceptance": "NOT_ATTEMPTED",
+    "runtime_confirmation": "PENDING",
+    "runtime_evidence": "validation/migration_114/OFFLINE47_RUNTIME_EVIDENCE.json",
+    "route_review": "validation/migration_114/OFFLINE47_GRENADE_ROUTE_REVIEW.json",
+    "changes": [
+      {
+        "path": "install/mods/SmartAbilities/scripts/mods/SmartAbilities/SmartAbilitiesActionCoordinator.lua",
+        "before_sha256": "3606db999c3bd62eb8127067eac429b6eef8da38388b1ccc40e40dc75f87db41",
+        "before_bytes": 334725,
+        "after_sha256": "04252ffb4dafb56b2e5b3e54567569fb0a95b3bbd0f0af693091ac34a8688d1f",
+        "after_bytes": 339578,
+        "change": "modified",
+        "category": "production",
+        "description": "Physical raw look sampling without filtered automation callbacks; bounded reason-specific input/preemption diagnostics; qualified shared throwable anchor re-evaluation; preserve unknown release legality; finite and same-context camera restoration with cancellation/ownership guards."
+      },
+      {
+        "path": "install/mods/SmartAbilities/scripts/mods/SmartAbilities/SmartAbilitiesAoE.lua",
+        "before_sha256": "c27051749b783bbef03020cf93aed2af1c55a57c3af0e0c58e1a7b7f6ea171a1",
+        "before_bytes": 5063,
+        "after_sha256": "536afe1a7d106658e65abc53135d598898ce6d09c63d470c4bbaedf6b4f0f4bc",
+        "after_bytes": 5079,
+        "change": "modified",
+        "category": "production",
+        "description": "Include Holy Grenade in existing qualified alternative-anchor path; no area-only parent closure."
+      },
+      {
+        "path": "install/mods/SmartAbilities/scripts/mods/SmartAbilities/SmartAbilitiesGrenadeTurn14621.lua",
+        "before_sha256": "496ebd5e7bebab5391c46b4c45697b17ea1bedf5116c9f696df9fea490874ab4",
+        "before_bytes": 2631,
+        "after_sha256": "e1ffb489e0233ffa7682127f41b459192d2e0f62faefaae52e3dbffa759ad6a6",
+        "after_bytes": 2696,
+        "change": "modified",
+        "category": "production",
+        "description": "Use signed pitch delta for native wrapped orientation; return wrapped pitch with native limits, no global slowdown."
+      },
+      {
+        "path": "install/mods/SmartAbilities/scripts/mods/SmartAbilities/SmartAbilitiesPenanceView.lua",
+        "before_sha256": "af93ed2ab67ff63c92e3c687a513ff7d64b534ed6fd7269689e54a79d41af64c",
+        "before_bytes": 4595,
+        "after_sha256": "532fd3bbabc3bd4fd2da84b061754b6ce80f11bb3ed8936b5ba5e9577c0e1434",
+        "after_bytes": 4500,
+        "change": "modified",
+        "category": "production",
+        "description": "Periodic pitch comparison and finite guarded look sampling."
+      },
+      {
+        "path": "install/mods/SmartAbilities/scripts/mods/SmartAbilities/SmartAbilitiesPolicy.lua",
+        "before_sha256": "35b004c4e8d33029d00e9fad2d8b1a5564fbebfc35d976d42953aa45fc73b630",
+        "before_bytes": 164157,
+        "after_sha256": "902d882709f4b36b1cfdeff8d9e171fd8be66d5c620688f7a218b56a4f8f71a2",
+        "after_bytes": 164181,
+        "change": "modified",
+        "category": "production",
+        "description": "Require positive native release legality, preserve hold while readiness unknown, distinguish defensive window and native geometry veto."
+      },
+      {
+        "path": "install/mods/SmartAiming/scripts/mods/SmartAiming/SmartAimingDestructibles.lua",
+        "before_sha256": "5db4a8f54882f2d95e49f706e4da72181460bf441e7facbec6b1dbb85b7a3cdd",
+        "before_bytes": 20745,
+        "after_sha256": "2901de633f131f9dcceb320350cdbe26f3e296f0064a2ac7c38c060915282fd2",
+        "after_bytes": 25587,
+        "change": "modified",
+        "category": "production",
+        "description": "Use current native HazardProp registry, native idle/content/explosion identities, bounded candidate lookup, exact gameplay priority types, native center/radius and conservative self/ally exposure. Nearby but outside modeled explosive effect is not blanket veto; direct exposure held. Fire uses conservative buffer."
+      },
+      {
+        "path": "install/mods/SmartAiming/scripts/mods/SmartAiming/SmartAimingRuntimeAndLifecycle.lua",
+        "before_sha256": "82901a98bee448b2b45902fe487ff6bea8ad7d025f8cd4cd78f6dc0c57085513",
+        "before_bytes": 120195,
+        "after_sha256": "deecac6ab084e97eb0c5e5baee47e52dd6c10f991ea6dea3aa2f71a555e737f2",
+        "after_bytes": 120371,
+        "change": "modified",
+        "category": "production",
+        "description": "Check existing ability camera ownership before rear/close camera operations and suspend aim."
+      },
+      {
+        "path": "install/mods/SmartAiming/scripts/mods/SmartAiming/SmartAimingTrackingAndFire.lua",
+        "before_sha256": "e07e7ecd559606e24621d8a5301fba6f09e8e3ee55b5f651299a4e553879891a",
+        "before_bytes": 42865,
+        "after_sha256": "0143e6fd8b07350dfe0d285131349b6074173f068455bb0c8079d172beead76f",
+        "after_bytes": 44240,
+        "change": "modified",
+        "category": "production",
+        "description": "Reject non-finite inputs, vectors, angles, bounds and output; bounded anomaly diagnostic, preserve native pitch wrapping and response."
+      },
+      {
+        "path": "install/mods/SmartAiming/scripts/mods/SmartAiming/SmartAimingTriggerAndLedger.lua",
+        "before_sha256": "9ac87dae660ae1583ec3cf56eca2eb392f2c9dd1a2f52185a4138ac807e3b07d",
+        "before_bytes": 85763,
+        "after_sha256": "10f62504e3b626235ef1239217d8da389f215bca022c89002ded562b03991325",
+        "after_bytes": 86156,
+        "change": "modified",
+        "category": "production",
+        "description": "Retire existing automatic fire tickets during exact Core throwable lease; observe existing shot, do not synthesize unrelated release or alter physical input."
+      },
+      {
+        "path": "install/mods/SmartAiming/scripts/mods/SmartAiming/SmartAimingWeaponAndVisibility.lua",
+        "before_sha256": "e36fef6006590e6da069dc67668ccc8787d6a823ecf9b650efb296fa09637309",
+        "before_bytes": 81338,
+        "after_sha256": "12f90c4095f030689fd25da2e3d00ba10b9e24224c5a48aa24acd5e7b1a12592",
+        "after_bytes": 81507,
+        "change": "modified",
+        "category": "production",
+        "description": "Resolve actual Core ability ownership rather than settings mod; yield camera to active owner."
+      },
+      {
+        "path": "install/mods/SmartAiming/scripts/mods/SmartAiming/SmartAiming_data.lua",
+        "before_sha256": "d49cfe25586f1606f373cdceed50191545bb28d5dea445d7c7c87fd9664c400a",
+        "before_bytes": 16024,
+        "after_sha256": "929725b59f10d840b8325272b5602098592bb1cd638af6dfd1fc86b6e53bb417",
+        "after_bytes": 16023,
+        "change": "modified",
+        "category": "production",
+        "description": "Enable barrel feature for new defaults."
+      },
+      {
+        "path": "install/mods/SmartAiming/scripts/mods/SmartAiming/SmartAiming_localization.lua",
+        "before_sha256": "57b19c03437f042ca46a4f98c1230ff62097e524e9734a4b75af011c39c4ad61",
+        "before_bytes": 33341,
+        "after_sha256": "0bcdc2d55744a008dc76b11c3d21de6a15ac34889266f5813248f2e391bfd73c",
+        "after_bytes": 33373,
+        "change": "modified",
+        "category": "production",
+        "description": "Update English and Polish descriptions of the barrel feature."
+      },
+      {
+        "path": "install/mods/SmartAiming/scripts/mods/SmartAiming/SmartDestructiblePolicy.lua",
+        "before_sha256": "bcf2ebcba96757e92407365d46487c6edb27e11ce6802d4298635fb3bda898bb",
+        "before_bytes": 5847,
+        "after_sha256": "74888e870fc1846b9dbfbce5bff448ea92a7d8287f0dd42376aad978e001670c",
+        "after_bytes": 5846,
+        "change": "modified",
+        "category": "production",
+        "description": "Enable default barrel setting without altering persisted explicit choice."
+      },
+      {
+        "path": "install/mods/SmartCombatCore/scripts/mods/SmartCombatCore/SmartCombatMeleeContractsNext6.lua",
+        "before_sha256": "67d6b08b419c2709c53dc40493bc02319f8ca6270cdd8ad24708675ebd0a6ec1",
+        "before_bytes": 20045,
+        "after_sha256": "7679868b875460117859a6cad88e4e6d34cda9d6021bf34d05402ceb5e32536e",
+        "after_bytes": 20282,
+        "change": "modified",
+        "category": "production",
+        "description": "Avoid internal synthetic sprint-exit intent during active throwable; preserve physical override."
+      }
+    ]
+  },
+  "offline47_runtime_evidence": "validation/migration_114/OFFLINE47_RUNTIME_EVIDENCE.json",
+  "offline48_incident": {
+    "checkpoint": "OFFLINE-48",
+    "group": "P0-B18-GRENADE-LIFECYCLE-ORIENTATION-REGRESSION-14",
+    "status": "PARTIAL_SOURCE_CORRECTED_AWAITING_EXTERNAL_RUNTIME_CONFIRMATION",
+    "record": "validation/requirements_b18/incidents/P0-B18-GRENADE-LIFECYCLE-ORIENTATION-REGRESSION-14/INCIDENT_RECORD.json",
+    "source_contracts": "validation/migration_114/OFFLINE48_SOURCE_CONTRACTS.json",
+    "report": "validation/migration_114/OFFLINE48_HOTFIX14_SOURCE_EVIDENCE.md",
+    "route_review": "validation/migration_114/OFFLINE48_GRENADE_ROUTE_REVIEW.json",
+    "acceptance": "validation/requirements_b18/incidents/P0-B18-GRENADE-LIFECYCLE-ORIENTATION-REGRESSION-14/HOTFIX14_OFFLINE48_ACCEPTANCE_CASES.json",
+    "functional_lua_files": 6,
+    "new_cases": 18,
+    "remaining": "HOTFIX14 remains partial: no full throwable route certification, Holy Grenade area-only/alternate-slot/effect closure, other throwable/pocketable routes, general ally damage estimation and persistent fire exposure/escape are unresolved. New direct-exposure admission is narrowly bounded to native invulnerability or qualified per-hit cap and predicted connected game platform; not observed outcomes. DEV27, Novitiate parents, other runtime compatibility issues and exact current native build remain pending. No new runtime log.",
+    "executable_acceptance": "NOT_ATTEMPTED",
+    "runtime_confirmation": "PENDING",
+    "changes": [
+      {
+        "path": "install/mods/SmartAbilities/scripts/mods/SmartAbilities/SmartAbilitiesActionCoordinator.lua",
+        "before_sha256": "04252ffb4dafb56b2e5b3e54567569fb0a95b3bbd0f0af693091ac34a8688d1f",
+        "before_bytes": 339578,
+        "after_sha256": "23118cf28686e7ea5566284b4d7815cf7b022c725c21d40f68ab71ff4953309d",
+        "after_bytes": 339769,
+        "change": "modified",
+        "category": "production",
+        "description": "Exact throwable equipped slot/template identity; quick flash native action descriptor and actual activation input identity."
+      },
+      {
+        "path": "install/mods/SmartAbilities/scripts/mods/SmartAbilities/SmartAbilitiesInputRuntime.lua",
+        "before_sha256": "4bde0936d7c0d71ac7056ebf8d77b9a2ace13259191223a06be79ff7d6a1fcb7",
+        "before_bytes": 29311,
+        "after_sha256": "87a307a20e715b9e9d5189132f0b05e7e40df13cac2219c91911c78b3082d479",
+        "after_bytes": 29904,
+        "change": "modified",
+        "category": "production",
+        "description": "Revalidate equipped ability, slot, inventory, pool and native admission at aim/release commit."
+      },
+      {
+        "path": "install/mods/SmartAbilities/scripts/mods/SmartAbilities/SmartAbilitiesNativeSettlement19.lua",
+        "before_sha256": "4a09da4a22e0a31b4c42b2a9afffd5c46307efdc53842cfbd95632278ddd833b",
+        "before_bytes": 244154,
+        "after_sha256": "a2f8e70ffe08c4339abaaa5c3a535a37da2883afdf8cbef36e79a52428a996bc",
+        "after_bytes": 245228,
+        "change": "modified",
+        "category": "production",
+        "description": "Qualified quick native action origin/type, throwable owner pool, terminal and exact previous-slot return receipts; no fabricated completion."
+      },
+      {
+        "path": "install/mods/SmartAbilities/scripts/mods/SmartAbilities/SmartAbilitiesPolicy.lua",
+        "before_sha256": "902d882709f4b36b1cfdeff8d9e171fd8be66d5c620688f7a218b56a4f8f71a2",
+        "before_bytes": 164181,
+        "after_sha256": "842957912603d93c432e6d664a4863ba9e16012bb1562df664583f4ff8cbd8ba",
+        "after_bytes": 165120,
+        "change": "modified",
+        "category": "production",
+        "description": "Bound readiness/settlement waiting, no speculative weapon restore after release, and retain native lifecycle while awaiting observed return."
+      },
+      {
+        "path": "install/mods/SmartAiming/scripts/mods/SmartAiming/SmartAimingDestructibles.lua",
+        "before_sha256": "2901de633f131f9dcceb320350cdbe26f3e296f0064a2ac7c38c060915282fd2",
+        "before_bytes": 25587,
+        "after_sha256": "84b26c3814c313b456e39a26b8bdf20db47a7ec3c1006b189e15f778b11229fe",
+        "after_bytes": 32775,
+        "change": "modified",
+        "category": "production",
+        "description": "Native static cover, narrow predicted limited explosive exposure for known protected health and eligible game movement on a qualified platform; fire remains conservative."
+      },
+      {
+        "path": "install/mods/SmartAiming/scripts/mods/SmartAiming/SmartAiming_localization.lua",
+        "before_sha256": "0bcdc2d55744a008dc76b11c3d21de6a15ac34889266f5813248f2e391bfd73c",
+        "before_bytes": 33373,
+        "after_sha256": "60f9fed8e735ba3d6548c2c731f94b683b1271f226f86df9c6e96cef46d49fcb",
+        "after_bytes": 33461,
+        "change": "modified",
+        "category": "production",
+        "description": "EN/PL description reflects native cover, limited protected exposure and conservative fire policy."
+      }
+    ]
+  },
+  "offline48_source_contracts": {
+    "checkpoint": "OFFLINE-48",
+    "group": "P0-B18-GRENADE-LIFECYCLE-ORIENTATION-REGRESSION-14",
+    "status": "PARTIAL_SOURCE_CORRECTED_AWAITING_EXTERNAL_RUNTIME_CONFIRMATION",
+    "record": "validation/requirements_b18/incidents/P0-B18-GRENADE-LIFECYCLE-ORIENTATION-REGRESSION-14/INCIDENT_RECORD.json",
+    "source_contracts": "validation/migration_114/OFFLINE48_SOURCE_CONTRACTS.json",
+    "report": "validation/migration_114/OFFLINE48_HOTFIX14_SOURCE_EVIDENCE.md",
+    "route_review": "validation/migration_114/OFFLINE48_GRENADE_ROUTE_REVIEW.json",
+    "acceptance": "validation/requirements_b18/incidents/P0-B18-GRENADE-LIFECYCLE-ORIENTATION-REGRESSION-14/HOTFIX14_OFFLINE48_ACCEPTANCE_CASES.json",
+    "functional_lua_files": 6,
+    "new_cases": 18,
+    "remaining": "HOTFIX14 remains partial: no full throwable route certification, Holy Grenade area-only/alternate-slot/effect closure, other throwable/pocketable routes, general ally damage estimation and persistent fire exposure/escape are unresolved. New direct-exposure admission is narrowly bounded to native invulnerability or qualified per-hit cap and predicted connected game platform; not observed outcomes. DEV27, Novitiate parents, other runtime compatibility issues and exact current native build remain pending. No new runtime log.",
+    "executable_acceptance": "NOT_ATTEMPTED",
+    "runtime_confirmation": "PENDING",
+    "changes": [
+      {
+        "path": "install/mods/SmartAbilities/scripts/mods/SmartAbilities/SmartAbilitiesActionCoordinator.lua",
+        "before_sha256": "04252ffb4dafb56b2e5b3e54567569fb0a95b3bbd0f0af693091ac34a8688d1f",
+        "before_bytes": 339578,
+        "after_sha256": "23118cf28686e7ea5566284b4d7815cf7b022c725c21d40f68ab71ff4953309d",
+        "after_bytes": 339769,
+        "change": "modified",
+        "category": "production",
+        "description": "Exact throwable equipped slot/template identity; quick flash native action descriptor and actual activation input identity."
+      },
+      {
+        "path": "install/mods/SmartAbilities/scripts/mods/SmartAbilities/SmartAbilitiesInputRuntime.lua",
+        "before_sha256": "4bde0936d7c0d71ac7056ebf8d77b9a2ace13259191223a06be79ff7d6a1fcb7",
+        "before_bytes": 29311,
+        "after_sha256": "87a307a20e715b9e9d5189132f0b05e7e40df13cac2219c91911c78b3082d479",
+        "after_bytes": 29904,
+        "change": "modified",
+        "category": "production",
+        "description": "Revalidate equipped ability, slot, inventory, pool and native admission at aim/release commit."
+      },
+      {
+        "path": "install/mods/SmartAbilities/scripts/mods/SmartAbilities/SmartAbilitiesNativeSettlement19.lua",
+        "before_sha256": "4a09da4a22e0a31b4c42b2a9afffd5c46307efdc53842cfbd95632278ddd833b",
+        "before_bytes": 244154,
+        "after_sha256": "a2f8e70ffe08c4339abaaa5c3a535a37da2883afdf8cbef36e79a52428a996bc",
+        "after_bytes": 245228,
+        "change": "modified",
+        "category": "production",
+        "description": "Qualified quick native action origin/type, throwable owner pool, terminal and exact previous-slot return receipts; no fabricated completion."
+      },
+      {
+        "path": "install/mods/SmartAbilities/scripts/mods/SmartAbilities/SmartAbilitiesPolicy.lua",
+        "before_sha256": "902d882709f4b36b1cfdeff8d9e171fd8be66d5c620688f7a218b56a4f8f71a2",
+        "before_bytes": 164181,
+        "after_sha256": "842957912603d93c432e6d664a4863ba9e16012bb1562df664583f4ff8cbd8ba",
+        "after_bytes": 165120,
+        "change": "modified",
+        "category": "production",
+        "description": "Bound readiness/settlement waiting, no speculative weapon restore after release, and retain native lifecycle while awaiting observed return."
+      },
+      {
+        "path": "install/mods/SmartAiming/scripts/mods/SmartAiming/SmartAimingDestructibles.lua",
+        "before_sha256": "2901de633f131f9dcceb320350cdbe26f3e296f0064a2ac7c38c060915282fd2",
+        "before_bytes": 25587,
+        "after_sha256": "84b26c3814c313b456e39a26b8bdf20db47a7ec3c1006b189e15f778b11229fe",
+        "after_bytes": 32775,
+        "change": "modified",
+        "category": "production",
+        "description": "Native static cover, narrow predicted limited explosive exposure for known protected health and eligible game movement on a qualified platform; fire remains conservative."
+      },
+      {
+        "path": "install/mods/SmartAiming/scripts/mods/SmartAiming/SmartAiming_localization.lua",
+        "before_sha256": "0bcdc2d55744a008dc76b11c3d21de6a15ac34889266f5813248f2e391bfd73c",
+        "before_bytes": 33373,
+        "after_sha256": "60f9fed8e735ba3d6548c2c731f94b683b1271f226f86df9c6e96cef46d49fcb",
+        "after_bytes": 33461,
+        "change": "modified",
+        "category": "production",
+        "description": "EN/PL description reflects native cover, limited protected exposure and conservative fire policy."
+      }
+    ]
+  },
+  "offline49_source_contracts": {
+    "checkpoint": "OFFLINE-49",
+    "group": "P0-B18-GRENADE-LIFECYCLE-ORIENTATION-REGRESSION-14",
+    "status": "PARTIAL_SOURCE_CORRECTED_AWAITING_EXTERNAL_RUNTIME_CONFIRMATION",
+    "record": "validation/requirements_b18/incidents/P0-B18-GRENADE-LIFECYCLE-ORIENTATION-REGRESSION-14/INCIDENT_RECORD.json",
+    "source_contracts": "validation/migration_114/OFFLINE49_SOURCE_CONTRACTS.json",
+    "report": "validation/migration_114/OFFLINE49_HOTFIX14_SOURCE_EVIDENCE.md",
+    "route_review": "validation/migration_114/OFFLINE49_GRENADE_ROUTE_REVIEW.json",
+    "acceptance": "validation/requirements_b18/incidents/P0-B18-GRENADE-LIFECYCLE-ORIENTATION-REGRESSION-14/HOTFIX14_OFFLINE49_ACCEPTANCE_CASES.json",
+    "functional_lua_files": 16,
+    "new_cases": 14,
+    "direct_local_lifecycle_source_implemented": 3,
+    "fully_certified_routes": 0,
+    "remaining": "Finish exact Gauntlet conditional explosion value, actual schedule/debit/contact/terminal receipt and ordinary projectile full effect comparison, then remaining DEV27 marks in original dependency order; finish Holy current-view external and remaining area/variant/both-slot routes, Prayer and four pending parents independently. HOTFIX14 remaining standard/mine/handleless and other routes, persistent fire spread/escape and broader limited exposure remain open. No unrelated external blocker prerequisite.",
+    "executable_acceptance": "NOT_ATTEMPTED",
+    "runtime_confirmation": "PENDING",
+    "changes": [
+      {
+        "path": "install/mods/SmartAbilities/scripts/mods/SmartAbilities/SmartAbilitiesActionCoordinator.lua",
+        "before_sha256": "23118cf28686e7ea5566284b4d7815cf7b022c725c21d40f68ab71ff4953309d",
+        "after_sha256": "12f09ef97a7a6af8f3c6a817d80c72cb634c82890affdc254afb4da95061c110",
+        "before_bytes": 339769,
+        "after_bytes": 341630,
+        "change": "modified",
+        "category": "production",
+        "description": "Quick knives/native flash ownership; current-view Holy area-only teammate/fire witness, native first-contact geometry and repeat admission."
+      },
+      {
+        "path": "install/mods/SmartAbilities/scripts/mods/SmartAbilities/SmartAbilitiesNativeSettlement19.lua",
+        "before_sha256": "a2f8e70ffe08c4339abaaa5c3a535a37da2883afdf8cbef36e79a52428a996bc",
+        "after_sha256": "44eb42550a55b4c97365329653b6170edec4607bd57026f82f771ba72e22c3c7",
+        "before_bytes": 245228,
+        "after_bytes": 248083,
+        "change": "modified",
+        "category": "production",
+        "description": "Exact charge callback, qualified free use, local emission, exact host child/dispatch, native retained/handoff terminal without speculative weapon restore."
+      },
+      {
+        "path": "install/mods/SmartAbilities/scripts/mods/SmartAbilities/SmartAbilitiesPolicy.lua",
+        "before_sha256": "842957912603d93c432e6d664a4863ba9e16012bb1562df664583f4ff8cbd8ba",
+        "after_sha256": "1afc4d44241b3492fc03af76b8c93901539385c2668f6924911aaad2894a5b33",
+        "before_bytes": 165120,
+        "after_bytes": 165755,
+        "change": "modified",
+        "category": "production",
+        "description": "Quick unconfirmed no speculative restore; typed Holy area-only opportunity and live recipient identity."
+      },
+      {
+        "path": "install/mods/SmartAiming/scripts/mods/SmartAiming/SmartAimingConfigurationAndContext.lua",
+        "before_sha256": "602da547e2f27be3aeb1fd4c599aa444aecbefec49a2284de7e46f696c3547ae",
+        "after_sha256": "02453aeec984a2bc04b31536e500eddc82e09196405834ee29ea89a62a3ffb9d",
+        "before_bytes": 59250,
+        "after_bytes": 59681,
+        "change": "modified",
+        "category": "production",
+        "description": "Exact current Gauntlet ADS projectile context witness separate from shell comparison."
+      },
+      {
+        "path": "install/mods/SmartAiming/scripts/mods/SmartAiming/SmartAimingDestructibles.lua",
+        "before_sha256": "84b26c3814c313b456e39a26b8bdf20db47a7ec3c1006b189e15f778b11229fe",
+        "after_sha256": "23e70d74ba88335c5e9181d71b8948d206645bd554cf32f2d7f3d616fc42a5a3",
+        "before_bytes": 32775,
+        "after_bytes": 35644,
+        "change": "modified",
+        "category": "production",
+        "description": "Read-only native damage estimate for ordinary low exposure, neutral and current visible stats, qualified floor/health reserve; no mutating damage-taken calculation or fire certainty."
+      },
+      {
+        "path": "install/mods/SmartAiming/scripts/mods/SmartAiming/SmartAimingMeleeTrigger.lua",
+        "before_sha256": "a9ad98320f65e1d4d8d74cc40cc7c866275bea4ceba7cb1004a9c99a8c164802",
+        "after_sha256": "936524943fb368b826b83b854d0841ccbe1f9618a347ee986e62c510b47698e0",
+        "before_bytes": 17264,
+        "after_bytes": 17551,
+        "change": "modified",
+        "category": "production",
+        "description": "Exact Gauntlet inherited melee-explosive sweep geometry; no other secondary-melee broadening."
+      },
+      {
+        "path": "install/mods/SmartAiming/scripts/mods/SmartAiming/SmartAimingNativeInput.lua",
+        "before_sha256": "c6313341643acd817dcf4b0a47c7546bea9435d7492d8ca00d15591210842260",
+        "after_sha256": "9669cd143240f45ff1db609d3293e2c191fffdebebf1074f5a5adf48c31c15b2",
+        "before_bytes": 60138,
+        "after_bytes": 62331,
+        "change": "modified",
+        "category": "production",
+        "description": "Exact Gauntlet Extra press/hold/release descriptor and forced native transition metadata."
+      },
+      {
+        "path": "install/mods/SmartAiming/scripts/mods/SmartAiming/SmartAimingRuntimeAndLifecycle.lua",
+        "before_sha256": "deecac6ab084e97eb0c5e5baee47e52dd6c10f991ea6dea3aa2f71a555e737f2",
+        "after_sha256": "9963365036a8e562c604cf99dd650518fc52b87eb8ebf11d5188772f287d742a",
+        "before_bytes": 120371,
+        "after_bytes": 120425,
+        "change": "modified",
+        "category": "production",
+        "description": "Publish typed contact normal witness through existing hint."
+      },
+      {
+        "path": "install/mods/SmartAiming/scripts/mods/SmartAiming/SmartAimingTargetEvaluation.lua",
+        "before_sha256": "db43c7736087b4e83e1fc84d617fe10c1264ded51e8be3af56402089a1aae56b",
+        "after_sha256": "4093b617eee54aee2cbb47f82214a3a0fa69ff4e30373abdb156ea60686bfb5c",
+        "before_bytes": 117988,
+        "after_bytes": 118428,
+        "change": "modified",
+        "category": "production",
+        "description": "Same-target scalar normal estimate with exact action, context, armor and timestamp."
+      },
+      {
+        "path": "install/mods/SmartAiming/scripts/mods/SmartAiming/SmartAiming_localization.lua",
+        "before_sha256": "60f9fed8e735ba3d6548c2c731f94b683b1271f226f86df9c6e96cef46d49fcb",
+        "after_sha256": "db980fbdfc5007d8485e6ac0971a36477773f913229199f936e4b14f9cc73715",
+        "before_bytes": 33461,
+        "after_bytes": 33464,
+        "change": "modified",
+        "category": "production",
+        "description": "EN/PL limited predicted exposure description, conservative fire retained."
+      },
+      {
+        "path": "install/mods/SmartCombatCore/scripts/mods/SmartCombatCore/SmartCombatAbilityCompatibility.lua",
+        "before_sha256": "a297ad833c4c96a4b14829df9d7ff64b53a5001bf78bcfdc9de85c0e2eb59dc2",
+        "after_sha256": "fea06e6ca3a7364fec076e4af3a38ee8e678c14e37bf6e291dc53413028bacfc",
+        "before_bytes": 21216,
+        "after_bytes": 24426,
+        "change": "modified",
+        "category": "production",
+        "description": "Exact native quick branch, equipped type/slot/reference, start or chain, projectile/action identity."
+      },
+      {
+        "path": "install/mods/SmartCombatCore/scripts/mods/SmartCombatCore/SmartCombatInputAndLifecycle_02.lua",
+        "before_sha256": "99f1a1cca6d9c118dbd72891102bbed28f88b3d3ad39a9f72d6874b978ec6441",
+        "after_sha256": "b297b61628356a376a76ade1087be693d426268a0090466e60fa678c27d55119",
+        "before_bytes": 109594,
+        "after_bytes": 111753,
+        "change": "modified",
+        "category": "production",
+        "description": "Existing input owner executes Extra press/hold/release, rechecks comparison and ownership; separate start/cancel counters, no fabricated damage."
+      },
+      {
+        "path": "install/mods/SmartCombatCore/scripts/mods/SmartCombatCore/SmartCombatInputArbitration.lua",
+        "before_sha256": "8dc840ffd1237c20431fcb713b5ae029621ef7c73287491bfefdd90be98a57bd",
+        "after_sha256": "8bce102d4dfd585b75b4a1a873bbb5e2ff58163b946b84733866a4be6d05cdc9",
+        "before_bytes": 50675,
+        "after_bytes": 50772,
+        "change": "modified",
+        "category": "production",
+        "description": "Consume contact opportunity only through existing Defense/Core decision path."
+      },
+      {
+        "path": "install/mods/SmartDefense/scripts/mods/SmartDefense/SmartDefenseCombatDecisions.lua",
+        "before_sha256": "57e32676ba79c87541b6516f427cd0a17c543f1b136d6c81c1e988cb269bc918",
+        "after_sha256": "67204e3c7e3ee41d9563c9b2b4a80737f02d4ff0915c6344f98471615497e843",
+        "before_bytes": 260729,
+        "after_bytes": 268284,
+        "change": "modified",
+        "category": "production",
+        "description": "Optional same-target ordinary/direct-contact comparator, separate offensive request scope, native readiness, geometry and timing with defense priority."
+      },
+      {
+        "path": "install/mods/SmartMelee/scripts/mods/SmartMelee/SmartMeleeReach.lua",
+        "before_sha256": "f849bf139653cc15b9ef8392d10560e2ef433b335ecbd05c346a2a0b0b557662",
+        "after_sha256": "e3f1e964062bd6532ba0da60358cc9f659b81e05a62db4f6a3e8df3cd52e126a",
+        "before_bytes": 10374,
+        "after_bytes": 10618,
+        "change": "modified",
+        "category": "production",
+        "description": "Exact Gauntlet native inherited sweep reach only."
+      },
+      {
+        "path": "install/mods/SmartMelee/scripts/mods/SmartMelee/SmartMeleeSpecialSemantics.lua",
+        "before_sha256": "3e59fe8731a02e3675de575ddeba98bbd54c8ccf61abc2bc72bfe91422058e39",
+        "after_sha256": "bcff83aee99db669bf164f8217bca6c7b56b8b9f26fbb39e013ef01e2fd42428",
+        "before_bytes": 83868,
+        "after_bytes": 84166,
+        "change": "modified",
+        "category": "production",
+        "description": "Exact Gauntlet direct contact damage estimate/armor via existing native sweep calculation; conditional blast unpriced."
+      }
+    ]
+  },
+  "offline49_dev27": {
+    "checkpoint": "OFFLINE-49",
+    "state": "PARTIAL_SOURCE",
+    "record": "validation/requirements_b18/R01_CONTACT_OFFLINE49_PROGRESS.md",
+    "completed_ordinals": [],
+    "partial_ordinals": [
+      1,
+      3,
+      4,
+      5,
+      7,
+      9,
+      10,
+      11,
+      12,
+      14,
+      18,
+      19,
+      20,
+      21
+    ],
+    "formal_acceptance": "NOT_ATTEMPTED",
+    "remaining": "Finish exact Gauntlet conditional explosion value, actual schedule/debit/contact/terminal receipt and ordinary projectile full effect comparison, then remaining DEV27 marks in original dependency order; finish Holy current-view external and remaining area/variant/both-slot routes, Prayer and four pending parents independently. HOTFIX14 remaining standard/mine/handleless and other routes, persistent fire spread/escape and broader limited exposure remain open. No unrelated external blocker prerequisite."
+  },
+  "offline50_source_contracts": {
+    "checkpoint": "OFFLINE-50",
+    "group": "P0-B18-GRENADE-LIFECYCLE-ORIENTATION-REGRESSION-14",
+    "status": "PARTIAL_SOURCE_CORRECTED_AWAITING_EXTERNAL_RUNTIME_CONFIRMATION",
+    "record": "validation/requirements_b18/incidents/P0-B18-GRENADE-LIFECYCLE-ORIENTATION-REGRESSION-14/INCIDENT_RECORD.json",
+    "source_contracts": "validation/migration_114/OFFLINE50_SOURCE_CONTRACTS.json",
+    "report": "validation/migration_114/OFFLINE50_HOTFIX14_SOURCE_EVIDENCE.md",
+    "route_review": "validation/migration_114/OFFLINE50_GRENADE_ROUTE_REVIEW.json",
+    "acceptance": "validation/requirements_b18/incidents/P0-B18-GRENADE-LIFECYCLE-ORIENTATION-REGRESSION-14/HOTFIX14_OFFLINE50_ACCEPTANCE_CASES.json",
+    "functional_lua_files": 5,
+    "new_cases": 13,
+    "total_hotfix14_cases": 75,
+    "direct_local_lifecycle_source_implemented": 3,
+    "fully_certified_routes": 0,
+    "remaining": "Complete Gauntlet ordinary-versus-contact comparison including native conditional explosion value, timing, stagger and exact payment; extend DEV27 to remaining original ordered marks. Ordinal 19 owned-action observation source implemented, not externally accepted. Holy full alternate aim, both-slot return/cancellation, explosion variant and actual recipient outcomes; remaining standard/handleless/mine, missile, Assail and pocketable routes; complete Prayer and individual remaining Dauntless parents independently. Persistent fire spread/escape still open. No unrelated external blocker prerequisite.",
+    "executable_acceptance": "NOT_ATTEMPTED",
+    "runtime_confirmation": "PENDING",
+    "changes": [
+      {
+        "path": "install/mods/SmartAbilities/scripts/mods/SmartAbilities/SmartAbilitiesNativeSettlement19.lua",
+        "before_sha256": "44eb42550a55b4c97365329653b6170edec4607bd57026f82f771ba72e22c3c7",
+        "after_sha256": "373ab5ed3d731add5a59102b61ac1e8e3f77381ee8de8ddbbb276f380e80a334",
+        "before_bytes": 248083,
+        "after_bytes": 255701,
+        "change": "modified",
+        "category": "production",
+        "description": "Exact conventional native thrown charge payment; require Holy three-value resource callback; exact scoped host projectile child versus client dispatch; separate Holy fog identity, actual recipient buff instances and terminal, no outcome assumption."
+      },
+      {
+        "path": "install/mods/SmartAiming/scripts/mods/SmartAiming/SmartAimingDestructibles.lua",
+        "before_sha256": "23e70d74ba88335c5e9181d71b8948d206645bd554cf32f2d7f3d616fc42a5a3",
+        "after_sha256": "bb74742c6bd6032d3e93af011d68b0a4135368add77511b6c3dc7eddf6336bbb",
+        "before_bytes": 35644,
+        "after_bytes": 36390,
+        "change": "modified",
+        "category": "production",
+        "description": "Replace multiple-recipient count veto with summed conservative per-recipient fractional health budget, retaining all prior individual and persistent fire safeguards."
+      },
+      {
+        "path": "install/mods/SmartCombatCore/scripts/mods/SmartCombatCore/SmartCombatInputAndLifecycle_02.lua",
+        "before_sha256": "b297b61628356a376a76ade1087be693d426268a0090466e60fa678c27d55119",
+        "after_sha256": "90e1b28f762f9c82d38328d765af51e2ccc6062422b7f5e8e1196cc6fe987d6b",
+        "before_bytes": 111753,
+        "after_bytes": 122293,
+        "change": "modified",
+        "category": "production",
+        "description": "Exact owned Gauntlet native action, contact callbacks, schedule/reschedule, actual effect dispatch, clip debit, terminal and stale retirement observation; no new input writer or damage assertion."
+      },
+      {
+        "path": "install/mods/SmartCombatCore/scripts/mods/SmartCombatCore/SmartCombatInputAndLifecycle_03.lua",
+        "before_sha256": "0cc5d64fb18f43b89dfe79491c1e5f3f0267bf0dc3d0debeef06bf7c23d87a89",
+        "after_sha256": "9d9144576332e88c92d6b8aafd617762a10b2daf9d44bb001e4576206d79d437",
+        "before_bytes": 26390,
+        "after_bytes": 26462,
+        "change": "modified",
+        "category": "production",
+        "description": "Retire Gauntlet observer through existing lifecycle resets."
+      },
+      {
+        "path": "install/mods/SmartDefense/scripts/mods/SmartDefense/SmartDefenseCombatDecisions.lua",
+        "before_sha256": "67204e3c7e3ee41d9563c9b2b4a80737f02d4ff0915c6344f98471615497e843",
+        "after_sha256": "c387d2dd6b1dc727e7e26f8017c75067a6b6e4561e2882e641b706088e288250",
+        "before_bytes": 268284,
+        "after_bytes": 268660,
+        "change": "modified",
+        "category": "production",
+        "description": "Bounded mission summary of qualified Gauntlet receipts, independent of predicted damage."
+      }
+    ]
+  },
+  "offline50_dev27": {
+    "checkpoint": "OFFLINE-50",
+    "state": "PARTIAL_SOURCE",
+    "record": "validation/requirements_b18/R01_CONTACT_OFFLINE50_PROGRESS.md",
+    "completed_ordinals": [
+      19
+    ],
+    "completed_ordinals_scope": "SOURCE_IMPLEMENTATION_ONLY_EXACT_OWNED_GAUNTLET; FORMAL_ACCEPTANCE_NOT_ATTEMPTED",
+    "partial_ordinals": [
+      1,
+      3,
+      4,
+      5,
+      7,
+      9,
+      10,
+      11,
+      12,
+      14,
+      18,
+      20,
+      21
+    ],
+    "formal_acceptance": "NOT_ATTEMPTED",
+    "remaining": "Complete Gauntlet ordinary-versus-contact comparison including native conditional explosion value, timing, stagger and exact payment; extend DEV27 to remaining original ordered marks. Ordinal 19 owned-action observation source implemented, not externally accepted. Holy full alternate aim, both-slot return/cancellation, explosion variant and actual recipient outcomes; remaining standard/handleless/mine, missile, Assail and pocketable routes; complete Prayer and individual remaining Dauntless parents independently. Persistent fire spread/escape still open. No unrelated external blocker prerequisite."
+  },
+  "offline51_native_delta": {
+    "checkpoint": "OFFLINE-51",
+    "status": "DELTA_14_OF_14_DISPOSITIONED_TARGETED_SOURCE_RECONCILED",
+    "record": "validation/migration_114/OFFLINE51_NATIVE_DELTA_RECONCILIATION.json",
+    "source_contracts": "validation/migration_114/OFFLINE51_SOURCE_CONTRACTS.json",
+    "acceptance": "validation/migration_114/OFFLINE51_ACCEPTANCE_CASES.json",
+    "source_changes": 8,
+    "native_delta_counts": {
+      "METADATA_RECONCILED": 1,
+      "NATIVE_ONLY_COMPATIBLE": 8,
+      "SOURCE_RECONCILED_TARGETED": 5
+    },
+    "acceptance_cases": 22,
+    "runtime_confirmation": "PENDING",
+    "executable_acceptance": "NOT_ATTEMPTED",
+    "remaining": "Exact live 1.14.1 runtime build/installed bytes, all affected acceptance, general 1.14-era semantic work and original DEV27/HOTFIX14/Dauntless contracts remain open."
+  },
+  "previous_native_version": "1.14.0",
+  "offline52_source_contracts": {
+    "checkpoint": "OFFLINE-52",
+    "status": "PARTIAL_SOURCE_CORRECTED",
+    "record": "validation/migration_114/OFFLINE52_HOTFIX14_SOURCE_EVIDENCE.md",
+    "source_contracts": "validation/migration_114/OFFLINE52_SOURCE_CONTRACTS.json",
+    "route_review": "validation/migration_114/OFFLINE52_GRENADE_ROUTE_REVIEW.json",
+    "acceptance": "validation/requirements_b18/incidents/P0-B18-GRENADE-LIFECYCLE-ORIENTATION-REGRESSION-14/HOTFIX14_OFFLINE52_ACCEPTANCE_CASES.json",
+    "source_changes": 4,
+    "acceptance_cases": 12,
+    "total_hotfix14_cases": 87,
+    "runtime_confirmation": "PENDING",
+    "executable_acceptance": "NOT_ATTEMPTED",
+    "remaining": "Holy G concurrent active F narrow path and area alternate aim implemented; full alternate-slot lifecycle, cancellation and exact return, Condemning per-recipient causal effect/healing outcomes remain incomplete. Other standard, handleless, mine, Assail, missile and pocketable routes remain partial or pending. Persistent fire and other parent contracts unchanged. No new runtime log."
+  },
+  "offline52_dev27": {
+    "checkpoint": "OFFLINE-52",
+    "state": "PARTIAL_SOURCE",
+    "record": "validation/requirements_b18/R01_CONTACT_OFFLINE52_PROGRESS.md",
+    "completed_ordinals": [
+      19
+    ],
+    "completed_ordinals_scope": "SOURCE_IMPLEMENTATION_ONLY_EXACT_OWNED_GAUNTLET; FORMAL_ACCEPTANCE_NOT_ATTEMPTED",
+    "partial_ordinals": [
+      1,
+      3,
+      4,
+      5,
+      7,
+      9,
+      10,
+      11,
+      12,
+      14,
+      18,
+      20,
+      21
+    ],
+    "formal_acceptance": "NOT_ATTEMPTED",
+    "remaining": "Gauntlet ordinary repeat/clip and post-contact return-to-ADS estimate advanced; native conditional explosion value and full damage/control comparison, other mark routes, exact general lifecycle integration remain incomplete. Ordinal 19 scoped source remains implemented, external acceptance pending."
+  },
+  "offline52_dauntless_ability_matrix": [
+    {
+      "identity": "dauntless_prayer",
+      "status": "PARTIAL_SOURCE",
+      "remaining": "Exact owned Holy recipient buff instance and subsequent host native proc stack/refresh readback added. Actual protected-hit, revive and Empowering damage outcomes, variant lifecycle/refresh across both slots and remote effect authority remain incomplete. OFFLINE51 ordinary unclamped native eligibility preserved; passive expenditure separately observed."
+    },
+    {
+      "identity": "dauntless_holy_grenade",
+      "status": "PARTIAL_SOURCE",
+      "remaining": "Holy G concurrent active F narrow path and area alternate aim implemented; full alternate-slot lifecycle, cancellation and exact return, Condemning per-recipient causal effect/healing outcomes remain incomplete. Other standard, handleless, mine, Assail, missile and pocketable routes remain partial or pending. Persistent fire and other parent contracts unchanged. No new runtime log."
+    },
+    {
+      "identity": "dauntless_whip",
+      "status": "PENDING_ROUTE",
+      "remaining": "Native wield/aim/release sweep, focus variants, restore and actual return/terminal."
+    },
+    {
+      "identity": "dauntless_buff_drone",
+      "status": "PENDING_ROUTE",
+      "remaining": "Native placement and persistent owner/recipient/lifetime and terminal."
+    },
+    {
+      "identity": "dauntless_syringe",
+      "status": "PENDING_ROUTE",
+      "remaining": "Native action_activate, self/ally/lunge/golden health effect, return and terminal."
+    },
+    {
+      "identity": "dauntless_banner",
+      "status": "PENDING_ROUTE",
+      "remaining": "Native placement, persistent object, recipients, effect and terminal."
+    }
+  ],
+  "offline53_source_contracts": {
+    "checkpoint": "OFFLINE-53",
+    "status": "PARTIAL_SOURCE_CORRECTED",
+    "record": "validation/migration_114/OFFLINE53_HOTFIX14_SOURCE_EVIDENCE.md",
+    "source_contracts": "validation/migration_114/OFFLINE53_SOURCE_CONTRACTS.json",
+    "route_review": "validation/migration_114/OFFLINE53_GRENADE_ROUTE_REVIEW.json",
+    "acceptance": "validation/requirements_b18/incidents/P0-B18-GRENADE-LIFECYCLE-ORIENTATION-REGRESSION-14/HOTFIX14_OFFLINE53_ACCEPTANCE_CASES.json",
+    "source_changes": 2,
+    "acceptance_cases": 10,
+    "total_hotfix14_cases": 97,
+    "runtime_confirmation": "PENDING",
+    "executable_acceptance": "NOT_ATTEMPTED",
+    "remaining": "Holy owned sticky cleanse actual host permanent-damage delta now observed separately from predicted effects; alternate-slot cancellation/return, full recipient attribution including Condemning causal damage and full route compatibility remain incomplete. Other standard, handleless, mine, Assail, missile and pocketable routes remain partial or pending. Persistent fire and other parent contracts unchanged. No new runtime log."
+  },
+  "offline53_dev27": {
+    "checkpoint": "OFFLINE-53",
+    "state": "PARTIAL_SOURCE",
+    "record": "validation/requirements_b18/R01_CONTACT_OFFLINE53_PROGRESS.md",
+    "completed_ordinals": [
+      8,
+      19
+    ],
+    "completed_ordinals_scope": "SOURCE_IMPLEMENTATION_ONLY_ORDINAL8_EXACT_P3_DESCRIPTOR_AND_ORDINAL19_EXACT_OWNED_GAUNTLET; FORMAL_ACCEPTANCE_NOT_ATTEMPTED",
+    "partial_ordinals": [
+      1,
+      3,
+      4,
+      5,
+      7,
+      9,
+      10,
+      11,
+      12,
+      14,
+      18,
+      20,
+      21
+    ],
+    "formal_acceptance": "NOT_ATTEMPTED",
+    "remaining": "Ordinal 8 exact P3 descriptor source contract completed; ordinal 19 preserved. Ordinal 9 live route selection/commit lifecycle remains partial. Gauntlet comparator still lacks equivalent ordinary projectile splash and conditional explosion value, including exact prospective origin, cover, native damage/stagger/profile and contact/abort qualification; remaining marks and general lifecycle integration pending. No new Gauntlet closure.",
+    "acceptance": "validation/requirements_b18/acceptance/R01_CONTACT_OFFLINE53_ORDINAL8.json"
+  },
+  "offline53_dauntless_ability_matrix": [
+    {
+      "identity": "dauntless_prayer",
+      "status": "PARTIAL_SOURCE",
+      "remaining": "Exact owned protection native stat event, forced-assist timer completion and same-generation walking exit now observed in host scope; no inferred damage prevention or revive healing. Empowering causal damage, complete variant lifecycle/refresh across both slots and remote effect authority remain incomplete. OFFLINE51 unclamped ordinary eligibility and separate passive expenditure preserved."
+    },
+    {
+      "identity": "dauntless_holy_grenade",
+      "status": "PARTIAL_SOURCE",
+      "remaining": "Holy owned sticky cleanse actual host permanent-damage delta now observed separately from predicted effects; alternate-slot cancellation/return, full recipient attribution including Condemning causal damage and full route compatibility remain incomplete. Other standard, handleless, mine, Assail, missile and pocketable routes remain partial or pending. Persistent fire and other parent contracts unchanged. No new runtime log."
+    },
+    {
+      "identity": "dauntless_whip",
+      "status": "PENDING_ROUTE",
+      "remaining": "Native wield/aim/release sweep, focus variants, restore and actual return/terminal."
+    },
+    {
+      "identity": "dauntless_buff_drone",
+      "status": "PENDING_ROUTE",
+      "remaining": "Native placement and persistent owner/recipient/lifetime and terminal."
+    },
+    {
+      "identity": "dauntless_syringe",
+      "status": "PENDING_ROUTE",
+      "remaining": "Native action_activate, self/ally/lunge/golden health effect, return and terminal."
+    },
+    {
+      "identity": "dauntless_banner",
+      "status": "PENDING_ROUTE",
+      "remaining": "Native placement, persistent object, recipients, effect and terminal."
+    }
+  ],
+  "offline54_source_contracts": {
+    "checkpoint": "OFFLINE-54",
+    "status": "R01_CONTACT_ORDINAL9_SOURCE_IMPLEMENTED_AWAITING_EXTERNAL_ACCEPTANCE",
+    "record": "validation/requirements_b18/R01_CONTACT_OFFLINE54_SOURCE_EVIDENCE.md",
+    "source_contracts": "validation/migration_114/OFFLINE54_SOURCE_CONTRACTS.json",
+    "route_review": "validation/migration_114/OFFLINE53_GRENADE_ROUTE_REVIEW.json",
+    "source_changes": 2,
+    "acceptance": "validation/requirements_b18/acceptance/R01_CONTACT_OFFLINE54_ORDINAL9.json",
+    "acceptance_cases": 10,
+    "total_hotfix14_cases": 97,
+    "runtime_confirmation": "PENDING",
+    "executable_acceptance": "NOT_ATTEMPTED",
+    "remaining": "Ordinals 8, 9 and 19 scoped source implementation complete; all formal acceptance NOT_ATTEMPTED. Gauntlet comparator ordinal 1 still incomplete: ordinary projectile/splash and conditional contact-triggered delayed explosion require equivalent native effect/geometry/value and resource accounting; no assumed special transition from an ADS parser hierarchy that does not expose it. Ordinals 5 and 12 remain partial. General per-mark effects, comparison and remaining obligations pending. HOTFIX14 unchanged from OFFLINE53: 3 direct local implementations, 15 partial, 4 remaining. Holy both-slot cancellation/return, Condemning causal recipient damage and complete route variants remain open. No new runtime log or route closure."
+  },
+  "offline54_dev27": {
+    "checkpoint": "OFFLINE-54",
+    "state": "PARTIAL_SOURCE",
+    "record": "validation/requirements_b18/R01_CONTACT_OFFLINE54_PROGRESS.md",
+    "completed_ordinals": [
+      8,
+      9,
+      19
+    ],
+    "completed_ordinals_scope": "SOURCE_IMPLEMENTATION_ONLY_ORDINAL8_EXACT_P3_DESCRIPTOR_ORDINAL9_LIVE_TIMING_AND_RELEASE_ORDINAL19_EXACT_OWNED_GAUNTLET; FORMAL_ACCEPTANCE_NOT_ATTEMPTED",
+    "partial_ordinals": [
+      1,
+      3,
+      4,
+      5,
+      7,
+      9,
+      10,
+      11,
+      12,
+      14,
+      18,
+      20,
+      21
+    ],
+    "formal_acceptance": "NOT_ATTEMPTED",
+    "remaining": "Ordinals 8, 9 and 19 scoped source implementation complete; all formal acceptance NOT_ATTEMPTED. Gauntlet comparator ordinal 1 still incomplete: ordinary projectile/splash and conditional contact-triggered delayed explosion require equivalent native effect/geometry/value and resource accounting; no assumed special transition from an ADS parser hierarchy that does not expose it. Ordinals 5 and 12 remain partial. General per-mark effects, comparison and remaining obligations pending.",
+    "acceptance": "validation/requirements_b18/acceptance/R01_CONTACT_OFFLINE54_ORDINAL9.json"
+  },
+  "offline54_dauntless_ability_matrix": [
+    {
+      "identity": "dauntless_prayer",
+      "status": "PARTIAL_SOURCE",
+      "remaining": "Exact owned protection native stat event, forced-assist timer completion and same-generation walking exit now observed in host scope; no inferred damage prevention or revive healing. Empowering causal damage, complete variant lifecycle/refresh across both slots and remote effect authority remain incomplete. OFFLINE51 unclamped ordinary eligibility and separate passive expenditure preserved."
+    },
+    {
+      "identity": "dauntless_holy_grenade",
+      "status": "PARTIAL_SOURCE",
+      "remaining": "Holy owned sticky cleanse actual host permanent-damage delta now observed separately from predicted effects; alternate-slot cancellation/return, full recipient attribution including Condemning causal damage and full route compatibility remain incomplete. Other standard, handleless, mine, Assail, missile and pocketable routes remain partial or pending. Persistent fire and other parent contracts unchanged. No new runtime log."
+    },
+    {
+      "identity": "dauntless_whip",
+      "status": "PENDING_ROUTE",
+      "remaining": "Native wield/aim/release sweep, focus variants, restore and actual return/terminal."
+    },
+    {
+      "identity": "dauntless_buff_drone",
+      "status": "PENDING_ROUTE",
+      "remaining": "Native placement and persistent owner/recipient/lifetime and terminal."
+    },
+    {
+      "identity": "dauntless_syringe",
+      "status": "PENDING_ROUTE",
+      "remaining": "Native action_activate, self/ally/lunge/golden health effect, return and terminal."
+    },
+    {
+      "identity": "dauntless_banner",
+      "status": "PENDING_ROUTE",
+      "remaining": "Native placement, persistent object, recipients, effect and terminal."
+    }
+  ],
+  "offline55_source_contracts": {
+    "checkpoint": "OFFLINE-55",
+    "status": "PARTIAL_SOURCE_CORRECTED",
+    "record": "validation/migration_114/OFFLINE55_HOTFIX14_SOURCE_EVIDENCE.md",
+    "source_contracts": "validation/migration_114/OFFLINE55_SOURCE_CONTRACTS.json",
+    "route_review": "validation/migration_114/OFFLINE55_GRENADE_ROUTE_REVIEW.json",
+    "source_changes": 1,
+    "scoped_contracts": 3,
+    "acceptance": "validation/requirements_b18/incidents/P0-B18-GRENADE-LIFECYCLE-ORIENTATION-REGRESSION-14/HOTFIX14_OFFLINE55_ACCEPTANCE_CASES.json",
+    "acceptance_cases": 10,
+    "total_hotfix14_cases": 107,
+    "runtime_confirmation": "PENDING",
+    "executable_acceptance": "NOT_ATTEMPTED",
+    "remaining": "HOTFIX14 22 entries/groups: 3 direct local implementations preserved, 15 partial, 4 remaining. Holy Condemning close stat and outcome observation implemented; outer mapping is not supported by an exact native consumer. Holy both-slot cancellation/return and complete variants remain open. No new runtime log or route closure. Prayer exact recipient-owned Empowering queue and observed stagger, plus exact automatic return after native completion or no-cast termination, implemented. Full variant/refresh, remote effect authority and both-slot lifecycle certification remain incomplete. Whip/Banner/Buff Drone/Syringe, shared Faith and persistent-fire integration remain open."
+  },
+  "offline55_dev27": {
+    "checkpoint": "OFFLINE-55",
+    "state": "PARTIAL_SOURCE",
+    "record": "validation/requirements_b18/R01_CONTACT_OFFLINE55_PROGRESS.md",
+    "completed_ordinals": [
+      8,
+      9,
+      19
+    ],
+    "completed_ordinals_scope": "SOURCE_IMPLEMENTATION_ONLY_ORDINAL8_EXACT_P3_DESCRIPTOR_ORDINAL9_LIVE_TIMING_AND_RELEASE_ORDINAL19_EXACT_OWNED_GAUNTLET; FORMAL_ACCEPTANCE_NOT_ATTEMPTED",
+    "partial_ordinals": [
+      1,
+      3,
+      4,
+      5,
+      7,
+      10,
+      11,
+      12,
+      14,
+      18,
+      20,
+      21
+    ],
+    "formal_acceptance": "NOT_ATTEMPTED",
+    "remaining": "Ordinals 8, 9 and 19 scoped source implementation complete; all formal acceptance NOT_ATTEMPTED. Gauntlet comparator ordinal 1 remains incomplete: current comparison lacks a common reachable native root context for ordinary ADS shot versus Extra, equivalent projectile direct/impact/fuse effects and conditional delayed contact explosion value and resource accounting. Native ADS hierarchy does not expose the special start. Ordinals 5 and 12 remain partial. General per-mark effects, comparison and remaining obligations pending. No new DEV27 source change in OFFLINE55.",
+    "acceptance": "validation/requirements_b18/acceptance/R01_CONTACT_OFFLINE54_ORDINAL9.json"
+  },
+  "offline55_dauntless_ability_matrix": [
+    {
+      "identity": "dauntless_prayer",
+      "status": "PARTIAL_SOURCE",
+      "remaining": "Prayer exact recipient-owned Empowering queue and observed stagger, plus exact automatic return after native completion or no-cast termination, implemented. Full variant/refresh, remote effect authority and both-slot lifecycle certification remain incomplete. Whip/Banner/Buff Drone/Syringe, shared Faith and persistent-fire integration remain open."
+    },
+    {
+      "identity": "dauntless_holy_grenade",
+      "status": "PARTIAL_SOURCE",
+      "remaining": "HOTFIX14 22 entries/groups: 3 direct local implementations preserved, 15 partial, 4 remaining. Holy Condemning close stat and outcome observation implemented; outer mapping is not supported by an exact native consumer. Holy both-slot cancellation/return and complete variants remain open. No new runtime log or route closure."
+    },
+    {
+      "identity": "dauntless_whip",
+      "status": "PENDING_ROUTE",
+      "remaining": "Native wield/aim/release sweep, focus variants, restore and actual return/terminal."
+    },
+    {
+      "identity": "dauntless_buff_drone",
+      "status": "PENDING_ROUTE",
+      "remaining": "Native placement and persistent owner/recipient/lifetime and terminal."
+    },
+    {
+      "identity": "dauntless_syringe",
+      "status": "PENDING_ROUTE",
+      "remaining": "Native action_activate, self/ally/lunge/golden health effect, return and terminal."
+    },
+    {
+      "identity": "dauntless_banner",
+      "status": "PENDING_ROUTE",
+      "remaining": "Native placement, persistent object, recipients, effect and terminal."
+    }
+  ],
+  "offline56_source_contracts": {
+    "checkpoint": "OFFLINE-56",
+    "status": "PARTIAL_SOURCE_CORRECTED",
+    "record": "validation/migration_114/OFFLINE56_HOTFIX14_SOURCE_EVIDENCE.md",
+    "source_contracts": "validation/migration_114/OFFLINE56_SOURCE_CONTRACTS.json",
+    "route_review": "validation/migration_114/OFFLINE56_GRENADE_ROUTE_REVIEW.json",
+    "source_changes": 4,
+    "scoped_contracts": 1,
+    "acceptance": "validation/requirements_b18/incidents/P0-B18-GRENADE-LIFECYCLE-ORIENTATION-REGRESSION-14/HOTFIX14_OFFLINE56_ACCEPTANCE_CASES.json",
+    "acceptance_cases": 6,
+    "total_hotfix14_cases": 113,
+    "runtime_confirmation": "PENDING",
+    "executable_acceptance": "NOT_ATTEMPTED",
+    "remaining": "HOTFIX14 unchanged 22 entries/groups: 3 direct local implementations, 15 partial, 4 remaining. Holy both-slot cancellation/return and complete variants remain open; no new grenade route closure. No new runtime log. Prayer exact host-owned new buff and cap refresh observations implemented. Foreign refresh distinguished, local replicated readback separately qualified. Non-host remote recipient instance/owner/outcome is unavailable in native husk interface; authoritative host witness required. Full parent remains incomplete: full both-slot lifecycle and variant outcome coverage, shared Faith and other parents pending. Persistent fire unchanged."
+  },
+  "offline56_dev27": {
+    "checkpoint": "OFFLINE-56",
+    "state": "PARTIAL_SOURCE",
+    "record": "validation/requirements_b18/R01_CONTACT_OFFLINE56_PROGRESS.md",
+    "completed_ordinals": [
+      8,
+      9,
+      15,
+      19,
+      23
+    ],
+    "completed_ordinals_scope": "SOURCE_IMPLEMENTATION_ONLY_8_9_15_19_23; FORMAL_ACCEPTANCE_NOT_ATTEMPTED",
+    "partial_ordinals": [
+      1,
+      3,
+      4,
+      5,
+      7,
+      10,
+      11,
+      12,
+      14,
+      18,
+      20,
+      21
+    ],
+    "formal_acceptance": "NOT_ATTEMPTED",
+    "remaining": "Ordinals 8, 9, 15, 19 and 23 scoped source implementation complete; all formal acceptance NOT_ATTEMPTED. Ordinals 15 and 23 implement actual native direct-sweep/current ordered chain descriptors and live admission in existing Defense/Core caller. No general offensive selection or damage receipt claimed. Gauntlet ordinals 1, 5 and 12 remain partial: common reachable root context and equivalent projectile direct/impact/fuse vs conditional delayed explosion value and resource settlement incomplete. General per-mark comparison and effects pending.",
+    "acceptance": "validation/requirements_b18/acceptance/R01_CONTACT_OFFLINE56_ORDINAL15_23.json"
+  },
+  "offline56_dauntless_ability_matrix": [
+    {
+      "identity": "dauntless_prayer",
+      "status": "PARTIAL_SOURCE",
+      "remaining": "Prayer exact host-owned new buff and cap refresh observations implemented. Foreign refresh distinguished, local replicated readback separately qualified. Non-host remote recipient instance/owner/outcome is unavailable in native husk interface; authoritative host witness required. Full parent remains incomplete: full both-slot lifecycle and variant outcome coverage, shared Faith and other parents pending. Persistent fire unchanged."
+    },
+    {
+      "identity": "dauntless_holy_grenade",
+      "status": "PARTIAL_SOURCE",
+      "remaining": "HOTFIX14 unchanged 22 entries/groups: 3 direct local implementations, 15 partial, 4 remaining. Holy both-slot cancellation/return and complete variants remain open; no new grenade route closure. No new runtime log."
+    },
+    {
+      "identity": "dauntless_whip",
+      "status": "PENDING_ROUTE",
+      "remaining": "Native wield/aim/release sweep, focus variants, restore and actual return/terminal."
+    },
+    {
+      "identity": "dauntless_buff_drone",
+      "status": "PENDING_ROUTE",
+      "remaining": "Native placement and persistent owner/recipient/lifetime and terminal."
+    },
+    {
+      "identity": "dauntless_syringe",
+      "status": "PENDING_ROUTE",
+      "remaining": "Native action_activate, self/ally/lunge/golden health effect, return and terminal."
+    },
+    {
+      "identity": "dauntless_banner",
+      "status": "PENDING_ROUTE",
+      "remaining": "Native placement, persistent object, recipients, effect and terminal."
+    }
+  ],
+  "offline57_source_contracts": {
+    "checkpoint": "OFFLINE-57",
+    "status": "PARTIAL_SOURCE_CORRECTED",
+    "record": "validation/migration_114/OFFLINE57_SOURCE_EVIDENCE.md",
+    "source_contracts": "validation/migration_114/OFFLINE57_SOURCE_CONTRACTS.json",
+    "route_review": "validation/migration_114/OFFLINE56_GRENADE_ROUTE_REVIEW.json",
+    "source_changes": 16,
+    "io_changes": 11,
+    "gameplay_changes": 5,
+    "scoped_contracts": 3,
+    "acceptance": "validation/requirements_b18/incidents/P0-B18-AUTODODGE-LEDGE-REGRESSION-15/OFFLINE57_ACCEPTANCE_CASES.json",
+    "acceptance_cases": 16,
+    "total_hotfix14_cases": 113,
+    "runtime_confirmation": "PENDING",
+    "executable_acceptance": "NOT_ATTEMPTED",
+    "remaining": "HOTFIX14 unchanged 22 entries/groups: 3 direct local implementations, 15 partial, 4 remaining. Holy both-slot cancellation/return and complete variants remain open; no new grenade route closure. No new runtime log. Prayer exact host-owned new buff and cap refresh observations implemented. Foreign refresh distinguished, local replicated readback separately qualified. Non-host remote recipient instance/owner/outcome is unavailable in native husk interface; authoritative host witness required. Full parent remains incomplete: full both-slot lifecycle and variant outcome coverage, shared Faith and other parents pending. Persistent fire unchanged. User reports one automatic dodge on Hive Scum caused a fall into an abyss. No current console log, exact weapon/buffs, geometry, physical movement or native entry witness. The fixed 2.25 m probe, permissive nearby/low nav projection and camera changes during native dodge are source-confirmed hazards, not proof of this incident chain. Conservative terrain admission may reject valid player-only/dynamic surfaces; no claim to prevent every fall or to preserve all previous automatic dodge opportunities. Manual dodge remains native; user steering and changing world geometry remain outside the checked snapshot. Shared path helper also tightens existing escape/slide path admission. Requires independent current runtime evidence. User reports dual shivs still perform very poorly; no new log, exact mark, combo/action trace or observed expected-versus-actual result. Scoped native special admission and manual-primary/restore/owner correction only. No full ordinary combo, damage or weapon-family certification. Need actual game trace for unresolved behavior."
+  },
+  "offline57_dev27": {
+    "checkpoint": "OFFLINE-57",
+    "state": "PARTIAL_SOURCE",
+    "record": "validation/requirements_b18/R01_CONTACT_OFFLINE57_PROGRESS.md",
+    "completed_ordinals": [
+      8,
+      9,
+      15,
+      19,
+      23
+    ],
+    "completed_ordinals_scope": "SOURCE_IMPLEMENTATION_ONLY_8_9_15_19_23; FORMAL_ACCEPTANCE_NOT_ATTEMPTED",
+    "partial_ordinals": [
+      1,
+      3,
+      4,
+      5,
+      7,
+      10,
+      11,
+      12,
+      14,
+      18,
+      20,
+      21
+    ],
+    "formal_acceptance": "NOT_ATTEMPTED",
+    "remaining": "Ordinals 8, 9, 15, 19 and 23 scoped source implementation complete; all formal acceptance NOT_ATTEMPTED. Ordinals 15 and 23 implement actual native direct-sweep/current ordered chain descriptors and live admission in existing Defense/Core caller. No general offensive selection or damage receipt claimed. Gauntlet ordinals 1, 5 and 12 remain partial: common reachable root context and equivalent projectile direct/impact/fuse vs conditional delayed explosion value and resource settlement incomplete. General per-mark comparison and effects pending. OFFLINE57 redirected by new user-reported dodge and shiv regressions; no new original ordinal closure.",
+    "acceptance": "validation/requirements_b18/acceptance/R01_CONTACT_OFFLINE56_ORDINAL15_23.json"
+  },
+  "offline57_dauntless_ability_matrix": [
+    {
+      "identity": "dauntless_prayer",
+      "status": "PARTIAL_SOURCE",
+      "remaining": "Prayer exact host-owned new buff and cap refresh observations implemented. Foreign refresh distinguished, local replicated readback separately qualified. Non-host remote recipient instance/owner/outcome is unavailable in native husk interface; authoritative host witness required. Full parent remains incomplete: full both-slot lifecycle and variant outcome coverage, shared Faith and other parents pending. Persistent fire unchanged."
+    },
+    {
+      "identity": "dauntless_holy_grenade",
+      "status": "PARTIAL_SOURCE",
+      "remaining": "HOTFIX14 unchanged 22 entries/groups: 3 direct local implementations, 15 partial, 4 remaining. Holy both-slot cancellation/return and complete variants remain open; no new grenade route closure. No new runtime log."
+    },
+    {
+      "identity": "dauntless_whip",
+      "status": "PENDING_ROUTE",
+      "remaining": "Native wield/aim/release sweep, focus variants, restore and actual return/terminal."
+    },
+    {
+      "identity": "dauntless_buff_drone",
+      "status": "PENDING_ROUTE",
+      "remaining": "Native placement and persistent owner/recipient/lifetime and terminal."
+    },
+    {
+      "identity": "dauntless_syringe",
+      "status": "PENDING_ROUTE",
+      "remaining": "Native action_activate, self/ally/lunge/golden health effect, return and terminal."
+    },
+    {
+      "identity": "dauntless_banner",
+      "status": "PENDING_ROUTE",
+      "remaining": "Native placement, persistent object, recipients, effect and terminal."
+    }
+  ],
+  "offline58_source_contracts": {
+    "checkpoint": "OFFLINE-58",
+    "status": "TARGETED_SOURCE_RECONCILED_AWAITING_EXTERNAL_RUNTIME_CONFIRMATION",
+    "record": "validation/migration_114/OFFLINE58_DODGE_SOURCE_EVIDENCE.md",
+    "source_contracts": "validation/migration_114/OFFLINE58_SOURCE_CONTRACTS.json",
+    "runtime_evidence": "validation/migration_114/OFFLINE58_RUNTIME_EVIDENCE.json",
+    "route_review": "validation/migration_114/OFFLINE56_GRENADE_ROUTE_REVIEW.json",
+    "source_changes": 5,
+    "scoped_contracts": 7,
+    "acceptance": "validation/requirements_b18/incidents/P0-B18-AUTODODGE-LEDGE-REGRESSION-15/OFFLINE58_ACCEPTANCE_CASES.json",
+    "acceptance_cases": 14,
+    "total_hotfix14_cases": 113,
+    "runtime_confirmation": "PENDING",
+    "executable_acceptance": "NOT_ATTEMPTED",
+    "remaining": "Finite physical samples, current qualified floor and native movement envelope are source-side predictions, not proof of all gaps, future geometry or user steering. Dynamic/unknown surfaces may still hold; moving-platform and legacy runtime availability remain unverified. No measured dodge rate, frame cost, complete fall prevention or precise OFFLINE57 reproduction. Exact long 17757-line log unavailable; available 8477-line copy identifies OFFLINE55 and native 1.14.0-b839638, not candidate. Later incomplete mission data user-reported only. Native horde/local-impact policy unchanged; no optional budget veto added. Need matching installed-byte and new runtime witnesses. DEV27 5/29 (8,9,15,19,23); Gauntlet common root, equivalent ordinary/special effects and conditional resource settlement/per-mark integration remain open. HOTFIX14 22 entries/groups: 3 direct local, 15 partial, 4 remaining; 113 prior acceptance definitions unchanged. Novitiate 0/6 parents, Prayer/Holy partial, four pending; shared Faith and persistent fire incomplete. OFFLINE57 IO 11 authorized presentation files and both shiv scoped corrections preserved exactly; no new shiv validation or full weapon-family certification. No new original ordinal, full throwable route or parent closed in this priority checkpoint. Continue independent eligible original contracts."
+  },
+  "offline58_dev27": {
+    "checkpoint": "OFFLINE-58",
+    "state": "PARTIAL_SOURCE",
+    "record": "validation/requirements_b18/R01_CONTACT_OFFLINE58_PROGRESS.md",
+    "completed_ordinals": [
+      8,
+      9,
+      15,
+      19,
+      23
+    ],
+    "completed_ordinals_scope": "SOURCE_IMPLEMENTATION_ONLY_8_9_15_19_23; FORMAL_ACCEPTANCE_NOT_ATTEMPTED",
+    "partial_ordinals": [
+      1,
+      3,
+      4,
+      5,
+      7,
+      10,
+      11,
+      12,
+      14,
+      18,
+      20,
+      21
+    ],
+    "formal_acceptance": "NOT_ATTEMPTED",
+    "remaining": "Prior exact ordinal and acceptance records preserved. DEV27 5/29 (8,9,15,19,23); Gauntlet common root, equivalent ordinary/special effects and conditional resource settlement/per-mark integration remain open.; OFFLINE58 prioritized dodge liveness; no new DEV27 original closure.",
+    "acceptance": "validation/requirements_b18/acceptance/R01_CONTACT_OFFLINE56_ORDINAL15_23.json"
+  },
+  "offline58_dauntless_ability_matrix": [
+    {
+      "identity": "dauntless_prayer",
+      "status": "PARTIAL_SOURCE",
+      "remaining": "Prayer exact host-owned new buff and cap refresh observations implemented. Foreign refresh distinguished, local replicated readback separately qualified. Non-host remote recipient instance/owner/outcome is unavailable in native husk interface; authoritative host witness required. Full parent remains incomplete: full both-slot lifecycle and variant outcome coverage, shared Faith and other parents pending. Persistent fire unchanged."
+    },
+    {
+      "identity": "dauntless_holy_grenade",
+      "status": "PARTIAL_SOURCE",
+      "remaining": "HOTFIX14 unchanged 22 entries/groups: 3 direct local implementations, 15 partial, 4 remaining. Holy both-slot cancellation/return and complete variants remain open; no new grenade route closure. No new runtime log."
+    },
+    {
+      "identity": "dauntless_whip",
+      "status": "PENDING_ROUTE",
+      "remaining": "Native wield/aim/release sweep, focus variants, restore and actual return/terminal."
+    },
+    {
+      "identity": "dauntless_buff_drone",
+      "status": "PENDING_ROUTE",
+      "remaining": "Native placement and persistent owner/recipient/lifetime and terminal."
+    },
+    {
+      "identity": "dauntless_syringe",
+      "status": "PENDING_ROUTE",
+      "remaining": "Native action_activate, self/ally/lunge/golden health effect, return and terminal."
+    },
+    {
+      "identity": "dauntless_banner",
+      "status": "PENDING_ROUTE",
+      "remaining": "Native placement, persistent object, recipients, effect and terminal."
+    }
+  ],
+  "active_development_checkpoint": "OFFLINE-69",
+  "offline66_source_contracts": "validation/migration_114/OFFLINE66_SOURCE_CONTRACTS.json",
+  "offline66_runtime_evidence": "validation/migration_114/OFFLINE66_RUNTIME_EVIDENCE.json",
+  "offline67_source_contracts": "validation/migration_114/OFFLINE67_SOURCE_CONTRACTS.json",
+  "offline68_source_contracts": "validation/migration_114/OFFLINE68_SOURCE_CONTRACTS.json",
+  "offline69_source_contracts": "validation/migration_114/OFFLINE69_SOURCE_CONTRACTS.json"
+}

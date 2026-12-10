@@ -164,6 +164,7 @@ return function(shared)
             -- The native activation begins AFTER the buffered input. Its frame clock
             -- is different from _now(), so compare only timestamps sampled by us.
             pre_action_start146=ws.action_start_t,
+            pre_fixed146=ws.action_now_t,
             activation_duration146=type(special_action)=='table' and
                 (tonumber(((behavior == "deactivation" or (behavior == "mode_toggle"
                     and ws.slot_component and ws.slot_component.special_active == true))
@@ -452,7 +453,20 @@ return function(shared)
         local previous_clock146=lifecycle_finite146(tx.pre_action_start146)
         local fresh_clock146=native_clock146 and previous_clock146
             and native_clock146>previous_clock146+0.000001
-        if tx.crusher135 or (tx.pre_context135~=nil and tx.native_kind146=='toggle_special') then
+        local wave_primer146=tx.native_kind146=='activate_special'
+            and (template_name=='forcesword_2h_p1_m1' or template_name=='forcesword_2h_p1_m2')
+        if wave_primer146 then
+            local issued_fixed=lifecycle_finite146(tx.pre_fixed146)
+            local current_fixed=lifecycle_finite146(ws.action_now_t)
+            local range=NetworkConstants and NetworkConstants.action_context_id
+            fresh_clock146=native_clock146 and issued_fixed and current_fixed
+                and native_clock146>=issued_fixed-.000001 and native_clock146<=current_fixed+.000001
+                and (previous_clock146 and native_clock146>previous_clock146+.000001
+                    or tx.pre_action=='none' and tx.pre_action_start146==-math.huge)
+                and range and type(tx.pre_context135)=='number'
+                and ws.action_context_id146==math.index_wrapper(tx.pre_context135+1,range.max)
+                and ws.action_used_input146=='weapon_extra_pressed'
+        elseif tx.crusher135 or (tx.pre_context135~=nil and tx.native_kind146=='toggle_special') then
             -- ActionHandler.used_input comes from the native raw input queue.
             fresh_clock146=fresh_clock146 and ws.action_context_id146~=nil
                 and ws.action_context_id146~=tx.pre_context135
@@ -540,6 +554,15 @@ return function(shared)
             -- transition. A charge alone is not evidence of the effect.
             useful_state=useful_state and tx.pre_charges~=nil and charges~=nil
                 and charges<tx.pre_charges and native_action_running
+                and ws.action_start_t==tx.native_fixed_start21
+                and ws.action_context_id146==tx.native_context135
+        end
+        if wave_primer146 then
+            -- The known-zero tier has no positive debit to prove. Only the
+            -- exact admitted primer and observed inactive -> active transition
+            -- can ACK it. No wave emission or damage follows from this flag.
+            useful_state=useful_state and lifecycle_finite146(tx.pre_charges)~=nil
+                and tx.pre_charges>=0 and native_action_running
                 and ws.action_start_t==tx.native_fixed_start21
                 and ws.action_context_id146==tx.native_context135
         end

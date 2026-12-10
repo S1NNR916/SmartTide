@@ -208,7 +208,7 @@ def main():
     if a.jobs<1 or a.case_limit<0 or out==work or out.is_relative_to(work) or work.is_relative_to(out):raise ValueError('Invalid jobs, limit or overlapping work/output')
     if archive.is_relative_to(work) or archive.is_relative_to(out):raise ValueError('Keep input outside work and evidence directories')
     out.mkdir(parents=True,exist_ok=True);work.mkdir(parents=True,exist_ok=True)
-    p,archive_sha,inventory=freeze(archive,work,out);v=p/'validation';root=p/'install';native=p/'native_source/Darktide-Source-Code-1.13.4';h=v/'harness'
+    p,archive_sha,inventory=freeze(archive,work,out);v=p/'validation';root=p/'install';native=p/'native_source/Darktide-Source-Code-1.14.1';h=v/'harness'
     sys.path[:0]=[str(v),str(h)]
     import direct, paired_b18 as paired, run_offline as runner, finalize_installer18 as finalizer, final_acceptance18 as acceptance, ranged_scope18 as ranged, native_inventory
     from assemble_local18 import dependency_fingerprint

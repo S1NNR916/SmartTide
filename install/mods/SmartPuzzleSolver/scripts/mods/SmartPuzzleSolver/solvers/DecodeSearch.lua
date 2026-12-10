@@ -81,7 +81,10 @@ return function(A,settings)
             if dist<best then best,s.tx,s.ty=dist,candidate.x,candidate.y end
         end
         if not s.tx then return 0,0,false,"WAIT_NATIVE_TARGET" end
-        if p.x==s.tx and p.y==s.ty then return 0,0,true,"TARGET_SELECTED" end
+        if p.x==s.tx and p.y==s.ty then
+            if m:is_on_target()~=true then return 0,0,false,"NATIVE_TARGET_DISAGREES" end
+            return 0,0,true,"TARGET_SELECTED"
+        end
         local x=A.clamp(s.tx-p.x,-1,1)
         local y=x==0 and A.clamp(p.y-s.ty,-1,1) or 0
         s.move_pending,s.move_x,s.move_y,s.move_deadline=true,p.x,p.y,t+1.5

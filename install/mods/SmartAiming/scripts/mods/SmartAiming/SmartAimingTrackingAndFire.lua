@@ -97,10 +97,10 @@ return function(shared)
         end
         return allowed,reason
     end
-    function _good_aim_region(target, cam_pos, cam_fwd, dy, dp)
+    function _good_aim_region(target, cam_pos, cam_fwd, dy, dp,profile)
         if target.objective then return false end
         local reach=target.distance+(target.rear360 and 0.5 or 1)
-        local hit, _, _, zone = _current_center_first_hits(cam_pos, cam_fwd, target.unit, reach)
+        local hit, _, _, zone = _current_center_first_hits(cam_pos, cam_fwd, target.unit, reach,false,not target.smart_melee and profile or nil)
         local breed = _breed(target.unit)
         if target.force_headshot then
             local valid=hit and mod._headshot_policy.is_head(zone,_natural_weakspot(breed,zone))
@@ -118,7 +118,7 @@ return function(shared)
         if near then
             local distance = Vector3.length(near - cam_pos)
             if _angle(cam_fwd, near - cam_pos) <= _manual_head_limit(distance) then
-                local visible, _, _, head_zone = _ray_first_hit(cam_pos, near, target.unit)
+                local visible, _, _, head_zone = _ray_first_hit(cam_pos, near, target.unit,false,not target.smart_melee and profile or nil)
                 if visible and (head_zone == "head" or _natural_weakspot(breed, head_zone)) then
                     return true, "manual_near", hit and zone or nil
                 end
@@ -159,12 +159,25 @@ return function(shared)
         return false, nil, hit and zone or nil
     end
 
+    local function aim_finite47(value)
+        return type(value)=="number" and value==value and math.abs(value)<math.huge
+    end
+    local function aim_invalid47(reason,t)
+        if aim_finite47(t) and t>=(mod._aim_invalid_next47 or -100) then
+            mod._aim_invalid_next47=t+2
+            mod:warning("AIM47 owner=SmartAiming boundary=%s applied=false",reason)
+        end
+        return false
+    end
     function _apply_aim(self, target, dt, t, cam_pos, cam_fwd, rear_verified_in_callback)
         if target and target.corruptor and not _safe_setting("enemy_assist",true) then return false end
         if target and target.rear360 then target.aim_satisfied=false end
         local o = self and self._orientation
         local point = _candidate_point(target)
         if not o or not point or not cam_pos then return false end
+        if not (aim_finite47(o.yaw) and aim_finite47(o.pitch) and aim_finite47(dt) and dt>=0) then
+            return aim_invalid47("orientation-or-dt",t)
+        end
         local projectile_forecast
         local player=mod._cached_player and mod._cached_player.player_unit
         local profile=not target.smart_melee and not target.objective and player
@@ -231,6 +244,9 @@ return function(shared)
             target.rear_tti146=refreshed.rear_tti146
             target.rear_turn_time146=refreshed.rear_turn_time146
             target.rear_defense_first146=refreshed.rear_defense_first146
+            target.offense_rank14613=refreshed.offense_rank14613
+            target.priority_reason102=refreshed.priority_reason102
+            target.threat_tier146,target.threat_tti146=refreshed.threat_tier146,refreshed.threat_tti146
         end
         if target.smart_melee and (not target.melee_fov19 or
             shared._angle(cam_fwd,point-cam_pos)>target.melee_fov19*RAD) then return false end
@@ -244,8 +260,13 @@ return function(shared)
         local follow = (model_mode or target.smart_melee) and _safe_setting("tracking_controller_v46",true)
             and mod._tracking_runtime_services or nil
         local desired_yaw, desired_pitch = _dir_to_yaw_pitch(point - cam_pos)
-        if not desired_yaw then return false end
+        if not (aim_finite47(desired_yaw) and aim_finite47(desired_pitch)) then
+            return aim_invalid47("target-bearing",t)
+        end
         local aim_yaw, aim_pitch = _dir_to_yaw_pitch(cam_fwd)
+        if (aim_yaw ~= nil and not aim_finite47(aim_yaw)) or (aim_pitch ~= nil and not aim_finite47(aim_pitch)) then
+            return aim_invalid47("camera-direction",t)
+        end
         local dy = _angle_delta(aim_yaw or o.yaw, desired_yaw)
         local dp = _angle_delta(aim_pitch or o.pitch, desired_pitch)
         local err = math.sqrt(dy * dy + dp * dp)
@@ -273,14 +294,14 @@ return function(shared)
             satisfied=err<=projectile_forecast.angle
             region,zone="projectile_prediction",target.hit_zone
         else
-            satisfied,region,zone=_good_aim_region(target, cam_pos, cam_fwd, dy, dp)
+            satisfied,region,zone=_good_aim_region(target, cam_pos, cam_fwd, dy, dp,profile)
         end
         if satisfied and target.rear360 then
             -- Detection/rotation is not permission to shoot: the NORMAL
             -- center-ray / hit-zone verification still governs fire.
             if projectile_forecast then
                 local hit,_,_,hit_zone=_current_center_first_hits(cam_pos,cam_fwd,
-                    target.unit,target.distance+0.5)
+                    target.unit,target.distance+0.5,false,profile)
                 satisfied=hit and hit_zone==target.hit_zone
             else
                 -- Region evaluation already read this precise center ray.
@@ -477,7 +498,7 @@ return function(shared)
                 validate_lead=function(y,p)
                     if projectile_forecast or target.tracking_only146 then return false end
                     local lead=shared._forward_from_yaw_pitch(y,p)
-                    local visible,_,_,hit_zone=_ray_first_hit(cam_pos,cam_pos+lead*target.distance,target.unit)
+                    local visible,_,_,hit_zone=_ray_first_hit(cam_pos,cam_pos+lead*target.distance,target.unit,false,not melee and profile or nil)
                     -- Do not lead onto another unit, a shield or a lower-value zone.
                     return visible and hit_zone==target.hit_zone
                 end,
@@ -495,6 +516,9 @@ return function(shared)
         if mod._observe_aim13 and not target.objective and not melee then
             mod._observe_aim13(target,t,err,zone==target.hit_zone)
         end
+        if not (aim_finite47(correction) and aim_finite47(step_yaw) and aim_finite47(step_pitch)) then
+            return aim_invalid47("correction",t)
+        end
         if correction <= 0 then return false end
         if target.rear360 and mod._live_event146 then
             mod._live_event146('REAR360_ROTATE_START','current_native_target',t,err*DEG)
@@ -509,9 +533,16 @@ return function(shared)
                     tostring(target.rear_risk_reason146 or 'unknown'),t,effective)
             end
         end
-        o.yaw = math.mod_two_pi(o.yaw + step_yaw)
-        o.pitch = math.mod_two_pi(math.clamp(_angle_delta(0, o.pitch) + step_pitch,
-            self._min_pitch or (-PI * 0.499), self._max_pitch or (PI * 0.499)))
+        local low,high=self._min_pitch or (-PI*.499),self._max_pitch or (PI*.499)
+        if not (aim_finite47(low) and aim_finite47(high) and low<high) then
+            return aim_invalid47("native-pitch-limits",t)
+        end
+        local next_yaw=math.mod_two_pi(o.yaw+step_yaw)
+        local next_pitch=math.mod_two_pi(math.clamp(_angle_delta(0,o.pitch)+step_pitch,low,high))
+        if not (aim_finite47(next_yaw) and aim_finite47(next_pitch)) then
+            return aim_invalid47("output-orientation",t)
+        end
+        o.yaw,o.pitch=next_yaw,next_pitch
         mod._stats.assist_frames = mod._stats.assist_frames + 1
         mod._stats.max_correction = math.max(mod._stats.max_correction, correction * DEG)
         if target.kind == "weakspot" then mod._stats.weakspot = mod._stats.weakspot + 1 end
@@ -584,37 +615,65 @@ return function(shared)
             mod._fire_observation = nil
             return
         end
-        local current = _shot_snapshot(pending.player_unit)
-        local before = pending.before
-        local shot = type(current.fire_t) == "number" and type(before.fire_t) == "number" and current.fire_t > before.fire_t
-        local spent = type(current.ammo_t) == "number" and type(before.ammo_t) == "number" and current.ammo_t > before.ammo_t
-        local decreased = type(current.ammo) == "number" and type(before.ammo) == "number" and current.ammo < before.ammo
+        local request = pending.native_request
+        local generation = request and request.generation
+        local current, last_receipt, emission_count
+        if request then
+            emission_count=0
+            local refs=request.refs
+            local extension=ScriptUnit.has_extension(pending.player_unit,"weapon_system")
+            if not mod._fire_cycle.request_owner(mod,request,wa,extension,refs.handler) then
+                mod._fire_observation=nil
+                return
+            end
+            if generation then
+                local emissions=generation.emissions
+                for i=1,#emissions do
+                    local receipt=emissions[i]
+                    emissions[i]=nil
+                    if receipt.origin=="owned" or receipt.origin=="owned_native_drain" then
+                        emission_count=emission_count+1
+                        last_receipt=receipt
+                    end
+                end
+            end
+        end
+        local snapshot_advanced=false
+        if not request then
+            current = _shot_snapshot(pending.player_unit)
+            local before = pending.before
+            snapshot_advanced = type(current.fire_t) == "number" and type(before.fire_t) == "number" and current.fire_t > before.fire_t
+                or type(current.ammo_t) == "number" and type(before.ammo_t) == "number" and current.ammo_t > before.ammo_t
+                or type(current.ammo) == "number" and type(before.ammo) == "number" and current.ammo < before.ammo
+        end
         local mode=pending.live_mode or pending.mode
-        if mode and mode.pellet_action and not pending.salvo_complete and t<pending.deadline then
+        if not request and mode and mode.pellet_action and not pending.salvo_complete and t<pending.deadline then
             return -- a salvo may span several fixed frames
         end
-        if shot or spent or decreased or pending.salvo_complete then
-            _fire_note("shot_observed")
-            _fire_note(pending.objective and "objective_observed" or "enemy_observed")
+        if last_receipt or not request and (snapshot_advanced or pending.salvo_complete) then
+            _fire_note(last_receipt and "shot_observed" or "legacy_snapshot_advanced")
+            if last_receipt then _fire_note(pending.objective and "objective_observed" or "enemy_observed") end
             local shared_core=get_mod('SmartCombatCore')
             if shared_core and shared_core.smart_api then
                 shared_core.smart_api:publish('SmartAiming','action',
-                    {type='ranged',phase='native_shot',
+                    {type='ranged',phase=last_receipt and 'native_shot' or 'legacy_snapshot',
                      weapon=tostring(pending.template_name or 'unknown'),
                      zone=tostring(pending.aim_hit_zone or pending.aim_zone or 'unknown'),
                      distance=tonumber(pending.target_distance),
-                     verified=true},.45,t)
+                     verified=last_receipt~=nil},.45,t)
             end
-            local smart_learning = get_mod('SmartCombatCore')
-            if smart_learning and (smart_learning.smart_api and smart_learning.smart_api:learning()) and not pending.objective then
-                (smart_learning.smart_api and smart_learning.smart_api:learning()).aim_shot(pending.target_unit, pending.template_name,
-                    pending.target_distance, pending.aim_hit_zone or pending.aim_zone,
-                    pending.aim_armor, pending.mode and pending.mode.family)
+            local learning=shared_core and shared_core.smart_api and shared_core.smart_api:learning()
+            if last_receipt and learning and type(learning.aim_shot)=="function" and not pending.objective then
+                for _=1,emission_count do
+                    learning.aim_shot(pending.target_unit, last_receipt.template,
+                        pending.target_distance, pending.aim_hit_zone or pending.aim_zone,
+                        pending.aim_armor, pending.mode and pending.mode.family)
+                end
             end
             local predicted_lethal = false
             if not pending.objective then
                 local estimate=pending.damage
-                if mode and mode.pellet_action then estimate=pending.salvo_damage
+                if mode and mode.pellet_action then estimate=last_receipt and last_receipt.local_pellet_damage or pending.salvo_damage
                 elseif mode and not mode.prediction then estimate=nil end
                 predicted_lethal = mod._fire_cycle.shot(mod._fire_ledger,pending.target_unit,t,pending.target_hp,estimate)
                 -- HOTFIX20: damage forecast is telemetry only, never a cadence gate.
@@ -626,10 +685,12 @@ return function(shared)
             local action = ok and wt and wt.actions and wt.actions[wa.current_action_name]
             local native_action=pending.native_context~=nil and wa.action_context_id==pending.native_context
                 and wa.start_t==pending.native_start and _read_component(unit,'action_shoot')
-            local burst_pending=mod._fire_cycle.burst_pending(mode,native_action,
-                action,pending.native_action_settings)
+            local burst_pending=mode and mode.cadence=="burst"
+                and (generation and not generation.terminal and not generation.retired
+                    or not request and mod._fire_cycle.burst_pending(mode,native_action,action,pending.native_action_settings))
             local keep_continuous = not pending.objective and not predicted_lethal
                 and mod._fire_ticket == pending.ticket and _target_alive(pending.target_unit,pending.objective)
+                and (not generation or not generation.terminal and not generation.retired)
                 and ((mode and mode.cadence=="auto") or (not mode and mod._fire_cycle.continuous(action)))
             if keep_continuous then
                 -- Arc Rifle/full-auto keeps its native cadence, not stop/start per bullet.
@@ -651,8 +712,8 @@ return function(shared)
                 if mod._fire_ticket == pending.ticket then mod._fire_ticket = nil end
                 mod._fire_observation = nil
             end
-        elseif t >= pending.deadline then
-            _fire_note("unconfirmed")
+        elseif generation and (generation.terminal or generation.retired) or t >= pending.deadline then
+            _fire_note(generation and generation.terminal and "native_terminal_no_owned_emission" or "unconfirmed")
             if mod._fire_ticket == pending.ticket then mod._fire_ticket = nil end
             mod._fire_observation = nil
         end
@@ -692,10 +753,6 @@ return function(shared)
         if not service then return false end
         local ok, null = pcall(service.is_null_service, service)
         if not ok or null then return false end
-        if Window and type(Window.has_focus)=='function' then
-            local ok,focused=pcall(Window.has_focus)
-            if not ok or not focused then return false end
-        end
         local input=Managers.input
         if input and type(input.cursor_active)=='function' then
             local ok,cursor=pcall(input.cursor_active,input)
