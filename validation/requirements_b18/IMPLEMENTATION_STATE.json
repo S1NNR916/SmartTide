@@ -2,7 +2,7 @@
   "schema": "B18_IMPLEMENTATION_STATE_V1",
   "branch": "smartfamily-143-b18",
   "imported_specification": "B18_CONSOLIDATED_V1",
-  "remote_head": "139ac9fec521b3efb80e87bb165b99e458092b10",
+  "remote_head": "7eefb56d4f65ac5ae9ab856cd653a5ff9f7b0ff1",
   "state": "DEVELOPMENT_CANDIDATE",
   "environment": {
     "luajit": "UNAVAILABLE_REPORTED_BY_USER",
@@ -2456,7 +2456,13 @@
       "remaining_source": "Custom multi-tier descendants, choice-dependent exclusive swaps, specialization and restore."
     },
     "suspended_next_step": "Use the exact remaining migration groups in validation/migration_114/MIGRATION_WORK_QUEUE.json.",
-    "progression_work": "Use INVENTORY_POLICY.md for operation gates. Complete generic multi-Mk assignment and exact all-reference retirement, then current-wave global coverage and remaining legacy paid-lane reconciliation."
+    "progression_work": {
+      "source_status": "SOURCE_IMPLEMENTED",
+      "source": "BetterInventory_godroll_lifecycle.lua:qualified_native_marks/qualified_marks61/plan_owned_family52; BetterInventory_godroll_store.lua:projected_item36",
+      "implemented": "Qualify all relevant free-assignment families using native resolved reward identity, level and current unlock state. Distinguish known incompatible stat schemas from missing proof. Reuse the planner once with blocked edges removed when the cheapest full plan has no legal continuation.",
+      "remaining": "Full generic A360/B60/B200 migration/settlement, cycles without a safe first move, complete global offer economics and residual paid-lane reconciliation.",
+      "external_acceptance": "NOT_ATTEMPTED"
+    }
   },
   "release_approved": false,
   "remote_head_scope": "VERIFIED_PARENT_BEFORE_COMMIT",

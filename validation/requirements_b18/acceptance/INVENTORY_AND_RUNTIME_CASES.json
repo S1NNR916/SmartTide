@@ -900,6 +900,21 @@
       "id": "B18-REPLACEMENT-STALE-REFERENCE-SET",
       "expected": "When another preset, preset pin or vault slot starts referring to the outgoing item after the journaled plan was selected, the next fresh reference check holds before new equip or saved-reference writes. A resumed exact partial migration without a new reference can proceed to existing save readback and acknowledged settlement.",
       "executable_status": "NOT_ATTEMPTED"
+    },
+    {
+      "id": "B18-OWNED-MARK-REWARD-COVERAGE",
+      "expected": "An exact current-wave track declares two mark rewards and native enumeration resolves only one. Report the free-assignment frontier unknown. Do not select paid replacement or dedicated fodder on this evidence. A valid track with no mark rewards proves an empty mark route. A different fully verified family can still perform legal free work.",
+      "executable_status": "NOT_ATTEMPTED"
+    },
+    {
+      "id": "B18-OWNED-MARK-CYCLE-ALTERNATIVE",
+      "expected": "When the lowest-cost projected assignment includes unstartable sole-keeper edges, the existing owner can retry once without those edges. Execute the first verified alternate dependent step only when every required keeper remains covered. Replan from current native readback before another write. If the cycle stays unproved, preserve the lower-priority spending hold.",
+      "executable_status": "NOT_ATTEMPTED"
+    },
+    {
+      "id": "B18-OWNED-PROJECTION-EVIDENCE",
+      "expected": "A known mismatched five-stat schema is not a legal free route for that exact pair. Missing or malformed stat schema does not prove exhaustion. Check relevant enabled-owner families even when only one strict copy is present for each current Mk.",
+      "executable_status": "NOT_ATTEMPTED"
     }
   ]
 }

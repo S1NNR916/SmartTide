@@ -770,6 +770,52 @@ local function unlocked_marks(mastery_data)
 	return result
 end
 
+function Lifecycle.qualified_native_marks(mastery_data, pattern)
+    if type(mastery_data)~='table' or mastery_data.mastery_id~=pattern
+        or type(mastery_data.claimed_level)~='number' or mastery_data.claimed_level < -1
+        or mastery_data.claimed_level>=math.huge or mastery_data.claimed_level~=math.floor(mastery_data.claimed_level)
+        or type(mastery_data.milestones)~='table' or #mastery_data.milestones==0 then return nil end
+    local expected,rewards=0,{}
+    local milestones=mastery_data.milestones
+    for index in pairs(milestones) do
+        if type(index)~='number' or index<1 or index>#milestones or index~=math.floor(index) then return nil end
+    end
+    for index=1,#milestones do
+        local milestone=milestones[index]
+        if type(milestone)~='table' or milestone.level~=index
+            or milestone.rewards~=nil and type(milestone.rewards)~='table' then return nil end
+        for name,reward in pairs(milestone.rewards or {}) do
+            if type(name)~='string' then return nil end
+            if name:find('mark_unlock',1,true) then
+                if type(reward)~='table' or type(reward.id)~='string' or reward.id=='' then return nil end
+                local ok,item=pcall(Mastery.get_mark_item,reward)
+                if not ok or type(item)~='string' or item=='' or rewards[item] then return nil end
+                rewards[item]=index
+                expected=expected+1
+            end
+        end
+    end
+    -- Native enumeration omits rewards whose master item cannot be resolved.
+    -- An empty or shortened enumeration alone cannot prove exhaustion.
+    local ok,marks=pcall(Mastery.get_all_mastery_marks,mastery_data)
+    if not ok or type(marks)~='table' or #marks~=expected then return nil end
+    local seen,result={},{}
+    for index=1,expected do
+        local mark=marks[index]
+        local item=type(mark)=='table' and mark.item
+        local target=type(item)=='table' and mark_template(item)
+        local id=type(item)=='table' and (item.name or item.id)
+        local level=id and rewards[id]
+        if type(target)~='string' or target=='' or not level or seen[target]
+            or item.parent_pattern~=nil and item.parent_pattern~=pattern or mark.level~=level
+            or mark.unlocked~=(level<=mastery_data.claimed_level+1) then return nil end
+        seen[target]=true
+        rewards[id]=nil
+        if mark.unlocked then result[target]=id end
+    end
+    return result
+end
+
 local function invalidate_gear_cache()
 	local service = Managers and Managers.data_service and Managers.data_service.gear
 	if service and type(service.invalidate_gear_cache) == "function" then
@@ -926,7 +972,10 @@ local function current_mark_switch(mod, token, curio_store, candidate, profile, 
     if not unprotected(candidate,profile,loadout_only or {},favorites) then return Promise.resolved(nil) end
     return get_mastery(candidate.parent_pattern):next(function(mastery_data)
         if not current() then return nil end
-        local target_master=unlocked_marks(mastery_data)[target_template]
+        local marks
+        if revalidate_plan52 then marks=Lifecycle.qualified_native_marks(mastery_data,candidate.parent_pattern)
+        else marks=unlocked_marks(mastery_data) end
+        local target_master=marks and marks[target_template]
         if not target_master then return nil end
         return fresh_inventory():next(function(inventory)
             if not inventory or not current() then return nil end
@@ -951,7 +1000,7 @@ local function current_mark_switch(mod, token, curio_store, candidate, profile, 
                 or plan.weapon_template~=live.weapon_template or plan.weapon_family~=live.family) then return nil end
             local strict=live.is_godroll==true or target_strict or plan~=nil
             if strict and not target_strict then return nil end
-            if revalidate_plan52 and revalidate_plan52(inventory,refs,favs,unlocked_marks(mastery_data))~=true then return nil end
+            if revalidate_plan52 and revalidate_plan52(inventory,refs,favs,marks)~=true then return nil end
             -- Moving a strict keeper must not reduce coverage of its source Mk.
             local v=live.verdict
             if type(v)=='table' and v.status=='god' and tonumber(v.matched_index)==1 then
@@ -1083,13 +1132,14 @@ function Lifecycle.plan_owned_family52(curio_store, inventory, family, marks, re
     local function strict(e)
         return e.verdict.status=='god' and tonumber(e.verdict.matched_index)==1
     end
-    local function assign(allow_dependent)
+    local function assign(allow_dependent, blocked_edges)
         return ReplacementPolicy.assign46(entries,targets,function(e,mk)
             if mk==e.weapon_template then return strict(e) and e or nil end
+            if blocked_edges and blocked_edges[e.gear_id]==mk then return nil end
             if not marks[mk] or not eligible[e.gear_id] or (not allow_dependent and strict(e) and strict_counts[e.weapon_template]<=1) then return nil end
             if type(curio_store.godroll_projected_item36)~='function' or type(curio_store.godroll_verdict_for_archetype)~='function' then return nil,true end
-            local item=curio_store.godroll_projected_item36(e.item,mk)
-            if not item then return nil,true end
+            local item,compatible=curio_store.godroll_projected_item36(e.item,mk)
+            if not item then return nil,compatible~=false end
             local ok,v=pcall(curio_store.godroll_verdict_for_archetype,item,e.archetype)
             if not ok or type(v)~='table' then return nil,true end
             if v.status~='god' or tonumber(v.matched_index)~=1 then return nil end
@@ -1114,7 +1164,7 @@ function Lifecycle.plan_owned_family52(curio_store, inventory, family, marks, re
             for i,job in ipairs(pending) do
                 if not strict(job.entry) or (counts[job.entry.weapon_template] or 0)>1 then index=i;break end
             end
-            if not index then return nil end
+            if not index then return nil,pending end
             local job=table.remove(pending,index)
             local source=job.entry.weapon_template
             if strict(job.entry) then counts[source]=counts[source]-1 end
@@ -1124,10 +1174,19 @@ function Lifecycle.plan_owned_family52(curio_store, inventory, family, marks, re
         return steps
     end
     local plan,why,cost=assign(true)
-    local steps=ordered(plan)
+    local steps,blocked=ordered(plan)
     if steps then return plan,why,cost,steps end
     local gap=why or 'DEPENDENT_ASSIGNMENT_UNVERIFIED69'
     if plan then gap='ASSIGNMENT_REQUIRES_UNPROVEN_CYCLE_BREAK69' end
+    if blocked then
+        -- Reuse the same bounded optimizer once without the blocked edges.
+        -- Other dependent chains remain eligible if they have a legal order.
+        local excluded={}
+        for _,job in ipairs(blocked) do excluded[job.entry.gear_id]=job.mk end
+        plan,why,cost=assign(true,excluded)
+        steps=ordered(plan)
+        if steps and steps[1] then return plan,why,cost,steps,gap end
+    end
     -- Retain the proven conservative independent solution. Unproved broader
     -- alternatives remain unknown for lower-priority paid-fodder admission.
     plan,why,cost=assign(false);steps=ordered(plan)
@@ -1656,11 +1715,14 @@ function Lifecycle.minimum_quote61(mod,e,row,rules,xp,weapon_costs,keeper)
     return {cost=cost,expected_xp=actual,net_cost_known61=false,minimum61=minimum,policy61=row.policy}
 end
 function Lifecycle.qualified_marks61(mod,curio_store,plan,state,tracks)
-    local targets,owners,jobs={}, {}, {}
+    local targets,owners,jobs,mark_catalog={}, {}, {}, {}
     for _,row in ipairs(plan.candidates) do targets[row.pattern]=true end
     for _,e in ipairs(state.all or {}) do
         local entry=e.native_item61
-        if entry and entry.family and targets[entry.parent_pattern] then
+        local pattern=entry and entry.parent_pattern or e.item and e.item.parent_pattern
+        if targets[pattern] and (not entry or not entry.family or not e.presets_verified or not e.favorite_verified) then
+            jobs._coverage_unknown69=true
+        elseif targets[pattern] then
             local owner=owners[e.character_id] or {by_family={},refs={},favorites={}}
             owners[e.character_id]=owner;owner.profile=e.profile
             local family=owner.by_family[entry.family] or {};owner.by_family[entry.family]=family;family[#family+1]=entry
@@ -1670,37 +1732,31 @@ function Lifecycle.qualified_marks61(mod,curio_store,plan,state,tracks)
     end
     for owner,inventory in pairs(owners) do
         for family,entries in pairs(inventory.by_family) do
-            local possible=false;local strict={}
-            for _,e in ipairs(entries) do
-                if e.verdict and (e.verdict.better_mark or e.verdict.status=='god' and tonumber(e.verdict.matched_index)~=1) then possible=true end
-                if e.verdict and e.verdict.status=='god' and tonumber(e.verdict.matched_index)==1 then
-                    strict[e.weapon_template]=(strict[e.weapon_template] or 0)+1
-                    if strict[e.weapon_template]>1 then possible=true end
-                end
+            local pattern=entries[1].parent_pattern
+            local marks=mark_catalog[pattern]
+            if marks==nil then
+                marks=Lifecycle.qualified_native_marks(tracks[pattern],pattern) or false
+                mark_catalog[pattern]=marks
             end
-            if possible then
-                local track=tracks[entries[1].parent_pattern]
-                local ok,marks=pcall(Mastery.get_all_mastery_marks,track)
-                if not ok or type(marks)~='table' then
-                    jobs._coverage_unknown69=true
-                else
-                    local assignment,why,cost,steps,gap=Lifecycle.plan_owned_family52(curio_store,inventory,family,unlocked_marks(track),inventory.refs,inventory.favorites,mod,owner)
-                    if not assignment or gap then jobs._coverage_unknown69=true end
-                    if assignment and steps and steps[1] then
-                        local first=steps[1]
-                        local retained,coverage={},0
-                        for _,entry in pairs(assignment) do retained[entry.gear_id]=true;coverage=coverage+1 end
-                        local released={}
-                        -- Only release actually excluded target copies. Other
-                        -- assigned gear and the next dependency stay protected.
-                        for _,candidate in ipairs(entries) do
-                            if candidate.weapon_template==first.mk and not retained[candidate.gear_id] then
-                                released[#released+1]=candidate.gear_id
-                            end
+            if marks==false then
+                jobs._coverage_unknown69=true
+            elseif next(marks) then
+                local assignment,_,cost,steps,gap=Lifecycle.plan_owned_family52(curio_store,inventory,family,marks,inventory.refs,inventory.favorites,mod,owner)
+                if not assignment or gap then jobs._coverage_unknown69=true end
+                if assignment and steps and steps[1] then
+                    local first=steps[1]
+                    local retained,coverage={},0
+                    for _,entry in pairs(assignment) do retained[entry.gear_id]=true;coverage=coverage+1 end
+                    local released={}
+                    -- Only release actually excluded target copies. Other
+                    -- assigned gear and the next dependency stay protected.
+                    for _,candidate in ipairs(entries) do
+                        if candidate.weapon_template==first.mk and not retained[candidate.gear_id] then
+                            released[#released+1]=candidate.gear_id
                         end
-                        jobs[first.entry.gear_id]={template=first.mk,family=family,completion65=cost,
-                            coverage65=coverage,released65=released,dependent_steps69=#steps}
                     end
+                    jobs[first.entry.gear_id]={template=first.mk,family=family,completion65=cost,
+                        coverage65=coverage,released65=released,dependent_steps69=#steps}
                 end
             end
         end

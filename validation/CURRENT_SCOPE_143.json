@@ -1955,7 +1955,13 @@
     },
     "requirements": "validation/requirements_b18/INCIDENT_REQUIREMENTS.json",
     "inventory_policy": "validation/requirements_b18/INVENTORY_POLICY.md",
-    "migration_queue": "validation/migration_114/MIGRATION_WORK_QUEUE.json"
+    "migration_queue": "validation/migration_114/MIGRATION_WORK_QUEUE.json",
+    "owned_mark_frontier": {
+      "source_status": "SOURCE_IMPLEMENTED",
+      "scope": "Native mark reward catalogue completeness, qualified all-family free scan and one bounded alternate assignment after a blocked cycle.",
+      "acceptance": "validation/requirements_b18/acceptance/INVENTORY_AND_RUNTIME_CASES.json",
+      "external_acceptance": "NOT_ATTEMPTED"
+    }
   },
   "b18_3_quality": {
     "manual_melee_mission_objects": {

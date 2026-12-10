@@ -444,15 +444,19 @@ local function stat_schema36(template)
 end
 local function compatible_stats36(source,target)
     local a,b=stat_schema36(source),stat_schema36(target)
-    if not a or not b then return false end
+    if not a or not b then return nil end
     for display in pairs(a) do if not b[display] then return false end end
     return true
 end
 local function projected_item36(item,target)
     if type(item)~='table' or type(target)~='string' then return nil end
     if item.weapon_template==target then return item end
-    if weapon_family(item.weapon_template)~=weapon_family(target) then return nil end
-    if not compatible_stats36(item.weapon_template,target) or type(item.base_stats)~='table' or #item.base_stats~=5 then return nil end
+    local family,target_family=weapon_family(item.weapon_template),weapon_family(target)
+    if not family or not target_family then return nil end
+    if family~=target_family then return nil,false end
+    local compatible=compatible_stats36(item.weapon_template,target)
+    if compatible==false then return nil,false end
+    if not compatible or type(item.base_stats)~='table' or #item.base_stats~=5 then return nil end
     local source=WeaponTemplates[item.weapon_template].base_stats
     local dest=stat_schema36(target)
     local stats,seen={},{}
