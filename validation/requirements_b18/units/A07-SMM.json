@@ -68,11 +68,11 @@
   "binding_resolution_notes": [],
   "implementation_checklist_deduplicated": [
     "Require exact unique 81 original SMM IDs, including exact 40 replay subset; verify actual marker, scenario identity, invocation, raw trace and exit. Reject duplicate/extra/malformed/missing evidence.",
-    "Use historical_evidence/HISTORICAL_FAILURES.json for exact ten failures. Preserve current native group reset fixture and versioned overlap/ordinal handling when correct. Reconcile only actual latest source gaps. Never rewrite historical raw traces or invent route. Preserve ?/? when unknown.",
+    "Use the applicable current requirement for exact ten failures. Preserve current native group reset fixture and versioned overlap/ordinal handling when correct. Reconcile only actual latest source gaps. Never rewrite historical raw traces or invent route. Preserve ?/? when unknown.",
     "Integrate with the existing current_acceptance18.py and existing actual helper/fixture owners; do not add a competing runner."
   ],
   "defining_contract": {
-    "source": "acceptance/ACCEPTANCE_AUDIT.md",
+    "source": "validation/requirements_b18/ACCEPTANCE_REQUIREMENTS.md",
     "contract": {
       "unit_id": "A07-SMM",
       "title": "Exact SMM and replay evidence",
@@ -94,12 +94,12 @@
       "production_or_acceptance_files": [
         "validation/current_acceptance18.py:378-391,564",
         "validation/harness/test_smm143.lua:64-69,204-258,418-429",
-        "validation/SMM_STAGE_TEST_SUMMARY_143.csv"
+        "validation/CURRENT_CASE_GROUPS.json"
       ],
       "defect": "SMM marker aggregation can accept duplicate keys; historical fixture expectation changes require exact versioned source reconciliation.",
       "required_changes": [
         "Require exact unique 81 original SMM IDs, including exact 40 replay subset; verify actual marker, scenario identity, invocation, raw trace and exit. Reject duplicate/extra/malformed/missing evidence.",
-        "Use historical_evidence/HISTORICAL_FAILURES.json for exact ten failures. Preserve current native group reset fixture and versioned overlap/ordinal handling when correct. Reconcile only actual latest source gaps. Never rewrite historical raw traces or invent route. Preserve ?/? when unknown."
+        "Use the applicable current requirement for exact ten failures. Preserve current native group reset fixture and versioned overlap/ordinal handling when correct. Reconcile only actual latest source gaps. Never rewrite historical raw traces or invent route. Preserve ?/? when unknown."
       ],
       "caller_changes": [
         "Integrate with the existing current_acceptance18.py and existing actual helper/fixture owners; do not add a competing runner."

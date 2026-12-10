@@ -1,1 +1,0 @@
-CONTROLLER|ogryn_rippergun_p1_m1|responsive_ray_lost|PASS|branch=ray_lost; final_primary_denied=true; no_native_start=true; mode=burst; config=action_shoot_hip:false:pellets:burst:hip:1; actual_profile=true

@@ -42,7 +42,7 @@
     "Use existing context retirement path before early return and on death/respawn, clock or session change, disable/unload. Clear cached targeting reference, pending/force/restore/feedback, debug await and per-context fences together after lawful owned cancel while valid. Invoke invalidate_decoder_scan to invalidate private local deadline, not just mirror field. Reacquire current registered targeting extension before temporary data mutation and restoration; no stale extension or dead-unit native call. Late retired responses are no-op."
   ],
   "defining_contract": {
-    "source": "SMARTTIDE_B18_FINAL_IMPLEMENTATION_WORK_QUEUE.json",
+    "source": "validation/requirements_b18/IMPLEMENTATION_WORK_QUEUE.json",
     "contract": {
       "unit_id": "C02-CONTEXT",
       "priority": "P0",
@@ -143,7 +143,7 @@
   },
   "additive_contracts": [
     {
-      "source": "BATCH_RANGED_01_IMPLEMENTATION_UNITS.json",
+      "source": "validation/requirements_b18/IMPLEMENTATION_WORK_QUEUE.json",
       "contract": {
         "unit_id": "C02-CONTEXT",
         "operation": "EXTEND_EXISTING_UNIT",
@@ -279,7 +279,7 @@
       }
     },
     {
-      "source": "BATCH_RANGED_02_IMPLEMENTATION_UNITS.json",
+      "source": "validation/requirements_b18/IMPLEMENTATION_WORK_QUEUE.json",
       "contract": {
         "unit_id": "C02-CONTEXT",
         "operation": "EXTEND_EXISTING",
@@ -428,7 +428,7 @@
           }
         ],
         "dependencies_to_preserve_or_add": [],
-        "parent_source": "BATCH_RANGED_01_IMPLEMENTATION_UNITS.json",
+        "parent_source": "validation/requirements_b18/IMPLEMENTATION_WORK_QUEUE.json",
         "parent_original_requirement_ids": [
           "27",
           "44",
@@ -438,7 +438,7 @@
       }
     },
     {
-      "source": "BATCH_RANGED_03_IMPLEMENTATION_UNITS.json",
+      "source": "validation/requirements_b18/IMPLEMENTATION_WORK_QUEUE.json",
       "contract": {
         "unit_id": "C02-CONTEXT",
         "operation": "EXTEND_EXISTING",
@@ -446,17 +446,17 @@
         "priority_contract": {
           "parent_versions": [
             {
-              "source": "SMARTTIDE_B18_FINAL_IMPLEMENTATION_WORK_QUEUE.json",
+              "source": "validation/requirements_b18/IMPLEMENTATION_WORK_QUEUE.json",
               "priority": "P0",
               "dependencies": []
             },
             {
-              "source": "BATCH_RANGED_01_IMPLEMENTATION_UNITS.json",
+              "source": "validation/requirements_b18/IMPLEMENTATION_WORK_QUEUE.json",
               "priority": "P0",
               "dependencies": []
             },
             {
-              "source": "BATCH_RANGED_02_IMPLEMENTATION_UNITS.json",
+              "source": "validation/requirements_b18/IMPLEMENTATION_WORK_QUEUE.json",
               "priority": "P0",
               "dependencies": []
             }
@@ -632,7 +632,7 @@
         "dependencies_to_preserve_or_add": [],
         "parent_source": [
           {
-            "file": "SMARTTIDE_B18_FINAL_IMPLEMENTATION_WORK_QUEUE.json",
+            "file": "validation/requirements_b18/IMPLEMENTATION_WORK_QUEUE.json",
             "unit_id": "C02-CONTEXT",
             "priority": "P0",
             "operation": "ORIGINAL",
@@ -644,7 +644,7 @@
             ]
           },
           {
-            "file": "BATCH_RANGED_01_IMPLEMENTATION_UNITS.json",
+            "file": "validation/requirements_b18/IMPLEMENTATION_WORK_QUEUE.json",
             "unit_id": "C02-CONTEXT",
             "priority": "P0",
             "operation": "EXTEND_EXISTING_UNIT",
@@ -656,7 +656,7 @@
             ]
           },
           {
-            "file": "BATCH_RANGED_02_IMPLEMENTATION_UNITS.json",
+            "file": "validation/requirements_b18/IMPLEMENTATION_WORK_QUEUE.json",
             "unit_id": "C02-CONTEXT",
             "priority": "P0",
             "operation": "EXTEND_EXISTING",
@@ -682,7 +682,7 @@
       }
     },
     {
-      "source": "BATCH_RANGED_04_IMPLEMENTATION_UNITS.json",
+      "source": "validation/requirements_b18/IMPLEMENTATION_WORK_QUEUE.json",
       "contract": {
         "unit_id": "C02-CONTEXT",
         "operation": "EXTEND_EXISTING_UNIT",
@@ -866,7 +866,7 @@
       }
     },
     {
-      "source": "BATCH_FG_01_IMPLEMENTATION_UNITS.json",
+      "source": "validation/requirements_b18/IMPLEMENTATION_WORK_QUEUE.json",
       "contract": {
         "unit_id": "C02-CONTEXT",
         "title": "Current owner context for effect and companion observation",
@@ -902,22 +902,22 @@
           {
             "batch": "RANGED_01",
             "priority": "P0",
-            "artifact": "BATCH_RANGED_01_IMPLEMENTATION_UNITS.json"
+            "artifact": "validation/requirements_b18/IMPLEMENTATION_WORK_QUEUE.json"
           },
           {
             "batch": "RANGED_02",
             "priority": "P0",
-            "artifact": "BATCH_RANGED_02_IMPLEMENTATION_UNITS.json"
+            "artifact": "validation/requirements_b18/IMPLEMENTATION_WORK_QUEUE.json"
           },
           {
             "batch": "RANGED_03",
             "priority": "P0",
-            "artifact": "BATCH_RANGED_03_IMPLEMENTATION_UNITS.json"
+            "artifact": "validation/requirements_b18/IMPLEMENTATION_WORK_QUEUE.json"
           },
           {
             "batch": "RANGED_04",
             "priority": "P0",
-            "artifact": "BATCH_RANGED_04_IMPLEMENTATION_UNITS.json"
+            "artifact": "validation/requirements_b18/IMPLEMENTATION_WORK_QUEUE.json"
           }
         ],
         "latest_source_precheck": "Read current branch/worktree and cited functions before edit; retain already-completed fixes and all parent/additive contracts. No reset to 0412-02.",
@@ -1184,7 +1184,7 @@
       }
     },
     {
-      "source": "BATCH_FG_02_IMPLEMENTATION_UNITS.json",
+      "source": "validation/requirements_b18/IMPLEMENTATION_WORK_QUEUE.json",
       "contract": {
         "unit_id": "C02-CONTEXT",
         "title": "FG_02 lifecycle compatibility constraint",
@@ -1217,35 +1217,35 @@
         ],
         "prior_extensions": [
           {
-            "file": "BATCH_RANGED_01_IMPLEMENTATION_UNITS.json",
+            "file": "validation/requirements_b18/IMPLEMENTATION_WORK_QUEUE.json",
             "unit_id": "C02-CONTEXT",
             "operation": "EXTEND_EXISTING_UNIT",
             "priority": "P0",
             "sha256": "1e3a4a71e8917c0cad53a4b0a9c434e112bc5e3d725fd5155322fb17ed95e9a6"
           },
           {
-            "file": "BATCH_RANGED_02_IMPLEMENTATION_UNITS.json",
+            "file": "validation/requirements_b18/IMPLEMENTATION_WORK_QUEUE.json",
             "unit_id": "C02-CONTEXT",
             "operation": "EXTEND_EXISTING",
             "priority": "P0",
             "sha256": "b7af77abe2903334adc5cc22658f45d24148378ee54bae817541a11384b0f7de"
           },
           {
-            "file": "BATCH_RANGED_03_IMPLEMENTATION_UNITS.json",
+            "file": "validation/requirements_b18/IMPLEMENTATION_WORK_QUEUE.json",
             "unit_id": "C02-CONTEXT",
             "operation": "EXTEND_EXISTING",
             "priority": "P0",
             "sha256": "8cdb4de88b6d7ea4a1ae0e87097a6946dc3179bdc62f8ce774fa61e542d6dcdf"
           },
           {
-            "file": "BATCH_RANGED_04_IMPLEMENTATION_UNITS.json",
+            "file": "validation/requirements_b18/IMPLEMENTATION_WORK_QUEUE.json",
             "unit_id": "C02-CONTEXT",
             "operation": "EXTEND_EXISTING_UNIT",
             "priority": "P0",
             "sha256": "0c822bccb1f4fad8ed0de53b0c8a77966c35035206a57f2aef7c14014c73f6f7"
           },
           {
-            "file": "BATCH_FG_01_IMPLEMENTATION_UNITS.json",
+            "file": "validation/requirements_b18/IMPLEMENTATION_WORK_QUEUE.json",
             "unit_id": "C02-CONTEXT",
             "operation": "EXTEND",
             "priority": "P0",
@@ -1348,7 +1348,7 @@
       }
     },
     {
-      "source": "BATCH_PENANCES_01_IMPLEMENTATION_UNITS.json",
+      "source": "validation/requirements_b18/IMPLEMENTATION_WORK_QUEUE.json",
       "contract": {
         "extends_unit_id": "C02-CONTEXT",
         "unit_id": "C02-CONTEXT",
@@ -1363,37 +1363,37 @@
         ],
         "parent_contract_sources": [
           {
-            "file": "SMARTTIDE_B18_FINAL_IMPLEMENTATION_WORK_QUEUE.json",
+            "file": "validation/requirements_b18/IMPLEMENTATION_WORK_QUEUE.json",
             "section": "work_units",
             "priority": "P0"
           },
           {
-            "file": "BATCH_FG_01_IMPLEMENTATION_UNITS.json",
+            "file": "validation/requirements_b18/IMPLEMENTATION_WORK_QUEUE.json",
             "section": "existing_unit_extensions",
             "priority": "P0"
           },
           {
-            "file": "BATCH_FG_02_IMPLEMENTATION_UNITS.json",
+            "file": "validation/requirements_b18/IMPLEMENTATION_WORK_QUEUE.json",
             "section": "existing_unit_extensions",
             "priority": "P0"
           },
           {
-            "file": "BATCH_RANGED_01_IMPLEMENTATION_UNITS.json",
+            "file": "validation/requirements_b18/IMPLEMENTATION_WORK_QUEUE.json",
             "section": "existing_unit_extensions",
             "priority": "P0"
           },
           {
-            "file": "BATCH_RANGED_02_IMPLEMENTATION_UNITS.json",
+            "file": "validation/requirements_b18/IMPLEMENTATION_WORK_QUEUE.json",
             "section": "existing_unit_extensions",
             "priority": "P0"
           },
           {
-            "file": "BATCH_RANGED_03_IMPLEMENTATION_UNITS.json",
+            "file": "validation/requirements_b18/IMPLEMENTATION_WORK_QUEUE.json",
             "section": "existing_unit_extensions",
             "priority": "P0"
           },
           {
-            "file": "BATCH_RANGED_04_IMPLEMENTATION_UNITS.json",
+            "file": "validation/requirements_b18/IMPLEMENTATION_WORK_QUEUE.json",
             "section": "existing_unit_extensions",
             "priority": "P0"
           }
@@ -1443,7 +1443,7 @@
       "contract": "Use actual selected native game attack eligibility and collision configuration for acquisition, planning and commit. Separate visual LOS, generic LOS, native contact, destructible/nonblocking geometry, blocking geometry, stale/unknown. Unknown and blocking remain veto; preserve range, shields, native ownership, world state. No generic through-wall override, collision mutation, door mutation or fabricated hit/damage. No confirmed reproducible door case in log.",
       "implemented": "Persisted requirement; no generic LOS or geometry change.",
       "remaining": "Native attack-specific collision/contact contracts in existing targeting and geometry units; reproducible live scenario required for acceptance.",
-      "record": "validation/requirements_b18/incidents/B18-OFFLINE10-GAMEPLAY-FEEDBACK-20261206/INCIDENT_RECORD.json",
+      "record": "validation/requirements_b18/INCIDENT_REQUIREMENTS.json",
       "acceptance": "NOT_ATTEMPTED"
     },
     {
@@ -1453,15 +1453,15 @@
       "implemented": "Shared SmartCombatAbilityCompatibility metadata and automation_slot12 policy; exact selected native configuration, template and registered read/write owner, current wielded weapon, context/start stamp. Candidate and merged-begin gate; fresh initial commit gate before Penance baseline. Desperado deferral requires compatible current ranged slot. Delegated Precision Stance start uses shared gate; active stop branch is separate. Dedicated grenade, pocketable syringe, Blitz, Relic, shield item, Drone and Claw equipment paths remain distinct; no-switch actions and native temporary unarmed lunge return preserved. Unknown unqualified transition fails closed. Native can_start and physical inputs unchanged.",
       "remaining": "Reconcile any remaining unclassified supported concrete action variants against selected native source rather than assume exemption; A03-FG must extend existing fixture inputs and run 30 additive cases externally when authorized. Runtime/manual/return coverage and stale candidate timing remain unmeasured.",
       "acceptance": "NOT_ATTEMPTED",
-      "record": "validation/requirements_b18/incidents/B18-OFFLINE10-GAMEPLAY-FEEDBACK-20261206/INCIDENT_RECORD.json"
+      "record": "validation/requirements_b18/INCIDENT_REQUIREMENTS.json"
     },
     {
       "id": "B18-OFFLINE19-RELOAD-PROTECTION-20261207/J",
       "disposition": "PARTIAL_SOURCE",
       "contract": "Protect native manual and automatic reload commitments and their qualified start/continuation boundaries. Automatic injections (including personal/deployed Stimm preparation), incompatible abilities, firing, switches, maintenance, interactions and other optional input must defer. No automatic Desperado during reload or protected R intent; useful pre-reload only if non-delaying, then fresh post-terminal reevaluation. Preserve physical manual input and native reload continuation; genuine mandatory native defense with current proof may interrupt, including dodge. No generic emergency injection bypass. Do not equate non-none reload_state or ammo transfer with active or completed reload. Keep exact owned committed settlement and current owner/world/equipment/action/time; retire stale evidence. No new writer, scheduler, reload controller, native mutation or acceptance claim.",
-      "record": "validation/requirements_b18/incidents/B18-OFFLINE19-RELOAD-PROTECTION-20261207/INCIDENT_RECORD.json",
+      "record": "validation/requirements_b18/INCIDENT_REQUIREMENTS.json",
       "acceptance": "NOT_ATTEMPTED",
-      "supplemental_acceptance": "validation/requirements_b18/incidents/B18-OFFLINE19-RELOAD-PROTECTION-20261207/RELOAD_PROTECTION_ACCEPTANCE_CASES.json",
+      "supplemental_acceptance": "validation/requirements_b18/acceptance/INCIDENT_CASES.json",
       "remaining": "See exact J remaining_source and canonical contract. No new unit, no source-closure reset."
     },
     {
@@ -1476,8 +1476,8 @@
         "SmartAimingTargetSelection.rear360_permission: combined physical primary/secondary input with ordinary native ADS versus committed secondary and exact deliberate camera takeover needs selected-action provenance reconciliation; current secondary hold remains a conservative veto. Active charge target/context switch beyond existing Staff/Plasma owner branch not claimed complete.",
         "SmartAimingTargetSelection._choose_candidate and current tracking: confirm exact ordinary/rear lock retirement and all current source-qualified flank approach versus passive actor cases; preserve native admission and J. No measured turn time or observed runtime input ordering."
       ],
-      "record": "validation/requirements_b18/incidents/B18-OFFLINE22-LOCAL-THREATS-ALLY-PROTECTION-TRUSTED-RESCUE-20261207/INCIDENT_RECORD.json",
-      "supplemental_acceptance": "validation/requirements_b18/incidents/B18-OFFLINE22-LOCAL-THREATS-ALLY-PROTECTION-TRUSTED-RESCUE-20261207/PROTECTION_RESCUE_ACCEPTANCE_CASES.json",
+      "record": "validation/requirements_b18/INCIDENT_REQUIREMENTS.json",
+      "supplemental_acceptance": "validation/requirements_b18/acceptance/INCIDENT_CASES.json",
       "acceptance": "NOT_ATTEMPTED",
       "latest_source_checkpoint": "OFFLINE-22"
     },
@@ -1493,8 +1493,8 @@
         "SmartCombatTeamAwareness.ally_attack22 / SmartCombatThreatEvidence_02._scan: current directly targeted known phase is implemented; exact active disabling-unit relationship for a netted teammate when disabler has retargeted, and source-qualified approaching/standing-over cases without current committed phase remain missing. Do not equate proximity with a confirmed attacker.",
         "Native FOV and exact victim/phase revalidation still have UNKNOWN where client does not replicate native action scratchpad. No invented attribution."
       ],
-      "record": "validation/requirements_b18/incidents/B18-OFFLINE22-LOCAL-THREATS-ALLY-PROTECTION-TRUSTED-RESCUE-20261207/INCIDENT_RECORD.json",
-      "supplemental_acceptance": "validation/requirements_b18/incidents/B18-OFFLINE22-LOCAL-THREATS-ALLY-PROTECTION-TRUSTED-RESCUE-20261207/PROTECTION_RESCUE_ACCEPTANCE_CASES.json",
+      "record": "validation/requirements_b18/INCIDENT_REQUIREMENTS.json",
+      "supplemental_acceptance": "validation/requirements_b18/acceptance/INCIDENT_CASES.json",
       "acceptance": "NOT_ATTEMPTED",
       "latest_source_checkpoint": "OFFLINE-22"
     },
@@ -1510,8 +1510,8 @@
         "SmartAimingTargetEvaluation.ally_protection22: actual projectile travel/interrupt efficacy and selected legal non-hitscan response timing not yet integrated; source-qualified unknown-impact phases may establish a protective opportunity, not a confirmed prevention. Current startup/angle estimate is not a guaranteed stagger, actual intercept or kill.",
         "SmartCombatTeamAwareness.ally_attack22 / live_ally_attack22: independent already-launched projectile-to-victim identity and remaining actual selected melee/ranged/disabler phase families require exact native evidence; inaccessible client phase remains UNKNOWN."
       ],
-      "record": "validation/requirements_b18/incidents/B18-OFFLINE22-LOCAL-THREATS-ALLY-PROTECTION-TRUSTED-RESCUE-20261207/INCIDENT_RECORD.json",
-      "supplemental_acceptance": "validation/requirements_b18/incidents/B18-OFFLINE22-LOCAL-THREATS-ALLY-PROTECTION-TRUSTED-RESCUE-20261207/PROTECTION_RESCUE_ACCEPTANCE_CASES.json",
+      "record": "validation/requirements_b18/INCIDENT_REQUIREMENTS.json",
+      "supplemental_acceptance": "validation/requirements_b18/acceptance/INCIDENT_CASES.json",
       "acceptance": "NOT_ATTEMPTED",
       "latest_source_checkpoint": "OFFLINE-22"
     },
@@ -1524,8 +1524,8 @@
         "TrustedRescueRoute.trusted_human22/get_target/update revalidate exact human and existing read-only registry trust, current help status/range and owner/world/HUD. s:draw_hud22 owns one immediate screen GUI, retires on relevant lifecycle; draws URATUJ Color(255,90,230,110) at Prophet-compatible normal center/vertical position, proxima_nova_bold, height/1080, exact size formula and dark shadow; defaults 30/30 if Prophet disabled/unavailable. Prophet _draw_countdown_text exposes actually drawn warning/bar per frame and calls the existing SafeRoute drawing owner after its update; rescue moves to adjacent line only when warning drawn. No per-render roster/path scan, no successful A* requirement."
       ],
       "remaining": [],
-      "record": "validation/requirements_b18/incidents/B18-OFFLINE22-LOCAL-THREATS-ALLY-PROTECTION-TRUSTED-RESCUE-20261207/INCIDENT_RECORD.json",
-      "supplemental_acceptance": "validation/requirements_b18/incidents/B18-OFFLINE22-LOCAL-THREATS-ALLY-PROTECTION-TRUSTED-RESCUE-20261207/PROTECTION_RESCUE_ACCEPTANCE_CASES.json",
+      "record": "validation/requirements_b18/INCIDENT_REQUIREMENTS.json",
+      "supplemental_acceptance": "validation/requirements_b18/acceptance/INCIDENT_CASES.json",
       "acceptance": "NOT_ATTEMPTED",
       "latest_source_checkpoint": "OFFLINE-22"
     }

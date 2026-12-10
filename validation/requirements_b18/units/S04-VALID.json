@@ -69,7 +69,7 @@
     "Preserve historical comparison-only code when still used; current-only entrypoint independent of Git or baseline. Fingerprint actual runner/helpers/consumed specs (including new coverage data if used), exclude mutable logs/status and self-reference. Remove only proven unused code, not meaningful assertions, registrations or historical lineage."
   ],
   "defining_contract": {
-    "source": "SMARTTIDE_B18_FINAL_IMPLEMENTATION_WORK_QUEUE.json",
+    "source": "validation/requirements_b18/IMPLEMENTATION_WORK_QUEUE.json",
     "contract": {
       "unit_id": "S04-VALID",
       "priority": "P4",
@@ -118,7 +118,7 @@
   },
   "additive_contracts": [
     {
-      "source": "acceptance/ACCEPTANCE_AUDIT.md",
+      "source": "validation/requirements_b18/ACCEPTANCE_REQUIREMENTS.md",
       "contract": {
         "extends_unit_id": "S04-VALID",
         "change_class": "validation",
@@ -130,9 +130,9 @@
           "A06-RECEIPTS"
         ],
         "production_or_acceptance_files": [
-          "validation/validate.py:208-265,268-342",
+          "validation/current_acceptance18.py:208-265,268-342",
           "validation/current_acceptance18.py:10-16,73-80,198-214",
-          "validation/harness/paired_b18.py:29-36"
+          "validation/current_acceptance18.py:29-36"
         ],
         "required_changes": [
           "Preserve historical comparison-only code when still used; current-only entrypoint independent of Git or baseline. Fingerprint actual runner/helpers/consumed specs (including new coverage data if used), exclude mutable logs/status and self-reference. Remove only proven unused code, not meaningful assertions, registrations or historical lineage."

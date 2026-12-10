@@ -1,3 +1,0 @@
-# SMART FAMILY NEXT44 - shared IO combat damage evidence
-Base: final NEXT43, SHA256 6f19a42afff98fd79ada63f54e57e7d3d3313b7e5f0db887680cfe81980210d5.
-Targeted combat telemetry update. IO Compact.hit is the single measured damage split; no server-authoritative HP claim. Native contact, queued report and automation attribution are distinct. Unknown stays unknown; raw fallback without IO has no guessed HP. Legacy adaptive damage models isolated under new keys, prior data and settings untouched. No new actual account operations. PARTIAL / LIVE_UNVERIFIED; no guarantee of combat improvement. See separate validation for current replay and limitations. Preserve original installer procedure and saved settings.

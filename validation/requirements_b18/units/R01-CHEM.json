@@ -62,7 +62,7 @@
     "Existing SmartFireCycle selected mode, native DamageEvidence44 and Aiming target valuation; existing Core special writer and exact native transition owner."
   ],
   "defining_contract": {
-    "source": "SMARTTIDE_B18_FINAL_IMPLEMENTATION_WORK_QUEUE.json",
+    "source": "validation/requirements_b18/IMPLEMENTATION_WORK_QUEUE.json",
     "contract": {
       "unit_id": "R01-CHEM",
       "priority": "P2",
@@ -152,7 +152,7 @@
   },
   "additive_contracts": [
     {
-      "source": "BATCH_RANGED_02_IMPLEMENTATION_UNITS.json",
+      "source": "validation/requirements_b18/IMPLEMENTATION_WORK_QUEUE.json",
       "contract": {
         "unit_id": "R01-CHEM",
         "operation": "EXTEND_EXISTING",
@@ -299,7 +299,7 @@
           "R01-NATIVE-RECEIPT",
           "R01-HITSCAN-GEOMETRY"
         ],
-        "parent_source": "SMARTTIDE_B18_FINAL_IMPLEMENTATION_WORK_QUEUE.json",
+        "parent_source": "validation/requirements_b18/IMPLEMENTATION_WORK_QUEUE.json",
         "parent_original_requirement_ids": [
           3,
           4,
@@ -309,7 +309,7 @@
       }
     },
     {
-      "source": "BATCH_RANGED_04_IMPLEMENTATION_UNITS.json",
+      "source": "validation/requirements_b18/IMPLEMENTATION_WORK_QUEUE.json",
       "contract": {
         "unit_id": "R01-CHEM",
         "operation": "EXTEND_EXISTING_UNIT",

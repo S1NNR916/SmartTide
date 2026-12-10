@@ -1,1 +1,0 @@
-CONTROLLER|ogryn_gauntlet_p1_m1|responsive_resource_depletion|PASS|action=action_shoot_zoomed; context=2; clip=1->0; reserve=0; native_terminal=action_complete; exact_ack=true; native_empty_denied=true; no_new_primary=true; physical_ads=true; emissions=1

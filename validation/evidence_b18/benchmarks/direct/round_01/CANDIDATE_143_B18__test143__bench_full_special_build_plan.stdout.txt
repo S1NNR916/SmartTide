@@ -1,1 +1,0 @@
-bench_full_special_build_plan|PASS|iterations=140; cpu_s=0.521985; max_call_ms=7.566; over3_ms=140; verified=134; budget_stops=6; no_plan_reasons=planner-budget-cooperative-stop:6

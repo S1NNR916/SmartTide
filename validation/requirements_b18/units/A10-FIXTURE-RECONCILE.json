@@ -76,7 +76,7 @@
     "Integrate with the existing current_acceptance18.py and existing actual helper/fixture owners; do not add a competing runner."
   ],
   "defining_contract": {
-    "source": "acceptance/ACCEPTANCE_AUDIT.md",
+    "source": "validation/requirements_b18/ACCEPTANCE_REQUIREMENTS.md",
     "contract": {
       "unit_id": "A10-FIXTURE-RECONCILE",
       "title": "Historical failure source reconciliation without rerun",

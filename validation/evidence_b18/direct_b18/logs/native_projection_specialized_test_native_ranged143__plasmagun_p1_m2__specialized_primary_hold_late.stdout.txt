@@ -1,1 +1,0 @@
-CONTROLLER|plasmagun_p1_m2|specialized_primary_hold_late|PASS|route_controller=SmartPlasmaController; route_owned=33; responsive_starts=0; slot=slot_secondary; mode=plasma; shots=1; heat=0.304; peril=0.1; ammo=27; terminal=none; inputs=1; ack=1; trace=1:action_charge_direct,32:action_shoot; native_shot_identities=action_shoot,1,1,hitscan,charged,false,10.516666666667,2,true

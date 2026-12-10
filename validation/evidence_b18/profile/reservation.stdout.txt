@@ -1,3 +1,0 @@
-bench_reservation|PASS|iterations=20000;cpu_s=6.56635700;allocated_kib_proxy=205978.354
-PROFILE_SCOPE|reservation|SmartDefenseCombatDecisions:_reserve_block:3517|1|1|0.000133000
-PROFILE_SCOPE|reservation|SmartDefenseCombatDecisions:_sd_expire_reservation_r7:3489|41000|41000|12.421863000

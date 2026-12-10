@@ -86,7 +86,7 @@
     "Authenticate 14 powered_lane native absences: no persistent powered special class/activation or powered L/H lane in 3 blades, 2 knives, 9 swords; class-gated parry/riposte and Peril cost is not persistent powered mode. Do not mark special_activation absent. Crowbar powered_lane applicable. A05-MATRIX exact-field evaluator must preserve native absence provenance and not substitute generic PASS or inferred absence. Keep 376 mapped positions; no historical gate changes or new framework."
   ],
   "defining_contract": {
-    "source": "BATCH_MELEE_02_IMPLEMENTATION_UNITS.json",
+    "source": "validation/requirements_b18/IMPLEMENTATION_WORK_QUEUE.json",
     "contract": {
       "unit_id": "MELEE02-ACCEPTANCE",
       "priority": "P7",

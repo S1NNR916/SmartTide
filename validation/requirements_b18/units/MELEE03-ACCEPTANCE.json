@@ -91,7 +91,7 @@
     "Follow current-only A04 LuaJIT real prerequisite and A05 exact-field receipt design; all execution deferred to independent authorized acceptance. Retain all original 19 gates, full matrices and original IDs; no old PASS transfer."
   ],
   "defining_contract": {
-    "source": "BATCH_MELEE_03_IMPLEMENTATION_UNITS.json",
+    "source": "validation/requirements_b18/IMPLEMENTATION_WORK_QUEUE.json",
     "contract": {
       "unit_id": "MELEE03-ACCEPTANCE",
       "priority": "P7",

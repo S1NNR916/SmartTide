@@ -1,1 +1,0 @@
-CONTROLLER|shotgun_p2_m3|responsive_matrix_native_auto|NOT_VERIFIED|current admitted root cadence=single; requested cadence=auto

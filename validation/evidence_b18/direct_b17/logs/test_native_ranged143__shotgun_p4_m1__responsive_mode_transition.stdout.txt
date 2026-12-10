@@ -1,1 +1,0 @@
-CONTROLLER|shotgun_p4_m1|responsive_mode_transition|NOT_VERIFIED|native alternate mode not available after source terminal

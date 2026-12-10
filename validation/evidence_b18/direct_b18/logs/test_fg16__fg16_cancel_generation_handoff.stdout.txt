@@ -1,1 +1,0 @@
-fg16_cancel_generation_handoff|PASS|scope=COORDINATOR_INPUT_CONTRACT_ONLY; physical_key=wield_previous; initial_owned_hold_preserved=true; native_schema=grenade_weapon_template_generator; emission=NOT_EXECUTED; engine_boundary=CONTROLLED; pending=false; finished=1; hold=true; native_admission_queries=0

@@ -1,5 +1,0 @@
-real_cache_invalidation_commitment|PASS|commitment=RQ21-00000001; original_sweep=action_left_down_light; observed_original=true; native_terminal=true; new_plan_generation=3
-NATIVE_AUDIT|real_cache_invalidation_commitment|Action.damage_template|23|0|
-NATIVE_AUDIT|real_cache_invalidation_commitment|Action.num_damage_templates|23|0|
-NATIVE_AUDIT|real_cache_invalidation_commitment|Action.power_level|23|0|
-NATIVE_AUDIT|real_cache_invalidation_commitment|SmartMelee._damage_type_for|16|0|

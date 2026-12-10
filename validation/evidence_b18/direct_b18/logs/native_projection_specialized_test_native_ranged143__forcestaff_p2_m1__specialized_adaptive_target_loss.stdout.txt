@@ -1,1 +1,0 @@
-CONTROLLER|forcestaff_p2_m1|specialized_adaptive_target_loss|PASS|selected_goal=0.685; actual_charge=0.10833333333333; charge_context=1; boundary=adaptive_target_loss; native_terminal=hold_input_released; followup_context=nil; followup_terminal=nil; owner_settled=true; ack=0; emissions=0; native_starts=1; stale_inputs=0

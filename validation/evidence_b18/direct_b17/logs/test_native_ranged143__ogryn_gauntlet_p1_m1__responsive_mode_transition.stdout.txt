@@ -1,1 +1,0 @@
-CONTROLLER|ogryn_gauntlet_p1_m1|responsive_mode_transition|NOT_VERIFIED|HIP controller not applicable to native profile

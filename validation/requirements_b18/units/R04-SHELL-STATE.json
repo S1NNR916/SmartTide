@@ -54,7 +54,7 @@
     "Core existing loader commit calls existing candidate and injected135; new scalars on existing tx only. Existing SmartFireCycle/SmartShotgunValue/TargetEvaluation receive mode descriptor. R01-NATIVE-RECEIPT supplies actual shell and dispatch; C01 supplies held bash ownership."
   ],
   "defining_contract": {
-    "source": "BATCH_RANGED_04_IMPLEMENTATION_UNITS.json",
+    "source": "validation/requirements_b18/IMPLEMENTATION_WORK_QUEUE.json",
     "contract": {
       "unit_id": "R04-SHELL-STATE",
       "operation": "ADD_NEW_UNIT",

@@ -1,1 +1,0 @@
-CONTROLLER|shotpistol_shield_p1_m1|responsive_blocking_fire|PASS|block_context=1; native_context=2; action=action_shoot_blocking; native_start=10.5; terminal=true; ammo=29; input=PHYSICAL_BLOCK_AND_PRIMARY; native_shot_identities=action_shoot_blocking,1,1,pellets,single,false,10.5,2,true

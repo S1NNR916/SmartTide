@@ -1,23 +1,12 @@
 {
-  "source_checkpoint": "22a8dfc0f35ae99295d2bf9e3ca8f6f84207a9c8f2153ba16aeb09725739934e",
-  "canonical_production_sha256": "ef2ae1a193d43c48b8bbca940a179e027a05eb92ba25c9ccc00487b783785356",
-  "raw_install_sha256": "ac645129a31e7e4148c6cd97cd0e98228a1d0be4a01eae5106f59c1772eacf2d",
   "native": {
-    "original_archive_sha256": "ea7fcdff8082f81cc37c15f997b288d35fb3d80c10ec0882581ea950662b10ef",
-    "files": 10556,
-    "byte_compare": {
-      "archive_sha256": "ea7fcdff8082f81cc37c15f997b288d35fb3d80c10ec0882581ea950662b10ef",
-      "embedded_files": 10556,
-      "original_files": 10556,
-      "missing_in_original": [],
-      "extra_in_original": [],
-      "different": [],
-      "all_bytes_equal": true
-    },
-    "pinned_manifest": "PINNED_NATIVE_SHA256.txt",
-    "manifest_posix_string_order_sha256": "f267653bdd5a9c8f691ae72fe5fab9d2262cedfd63d2e26550d362602fd28d25",
-    "existing_runner_path_component_order_sha256": "9099a94a27b56a348fbac4c7e70ed88d83edda6f1743e1ea1d630819a5b05855",
-    "note": "Same exact file/hash pairs, two documented orderings. Not evidence of actual runtime build."
+    "active_version": "1.14.1",
+    "active_path": "native_source/Darktide-Source-Code-1.14.1",
+    "archive_sha256": "576bdbd43635181ae35db5de6ba06220375f08e4507671098217332b1bbac1bc",
+    "files": 11268,
+    "manifest_sha256": "059fd5a8be45b555e49feb153ad93e51482216ba23d37c56884f6a9971c101e0",
+    "reference_only": true,
+    "manifest_path": "validation/manifests/CURRENT_NATIVE_FILES_SHA256.txt"
   },
   "SimpleAssets": {
     "version": "2.0.1",

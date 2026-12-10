@@ -1,5 +1,0 @@
-native_matrix_melee_chainsword_p1_m1_manual_rmb|PASS|owner=false; epoch=2; before_epoch=1; raw_held=true; final=true/false/false; native=action_left_down_light; reason=manual-guard-or-special; manual RMB
-NATIVE_AUDIT|native_matrix_melee_chainsword_p1_m1_manual_rmb|Action.damage_template|26|0|
-NATIVE_AUDIT|native_matrix_melee_chainsword_p1_m1_manual_rmb|Action.num_damage_templates|26|0|
-NATIVE_AUDIT|native_matrix_melee_chainsword_p1_m1_manual_rmb|Action.power_level|26|0|
-NATIVE_AUDIT|native_matrix_melee_chainsword_p1_m1_manual_rmb|SmartMelee._damage_type_for|8|0|

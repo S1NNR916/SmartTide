@@ -67,7 +67,7 @@
     "Integrate with the existing current_acceptance18.py and existing actual helper/fixture owners; do not add a competing runner."
   ],
   "defining_contract": {
-    "source": "acceptance/ACCEPTANCE_AUDIT.md",
+    "source": "validation/requirements_b18/ACCEPTANCE_REQUIREMENTS.md",
     "contract": {
       "unit_id": "A06-RECEIPTS",
       "title": "Authenticated exact execution receipts, resumption and determinism",
@@ -83,7 +83,7 @@
       "production_or_acceptance_files": [
         "validation/current_acceptance18.py:85-120,125-196,198-214,299-315,354-373,394-414",
         "validation/harness/direct.py:41-98",
-        "validation/harness/paired_b18.py:29-36"
+        "validation/current_acceptance18.py:29-36"
       ],
       "defect": "Stored status/detail can be trusted after byte hashes without reparsing exact raw evidence; incomplete reference/ambiguous invocation can affect determinism.",
       "required_changes": [

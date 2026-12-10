@@ -1,8 +1,0 @@
-{
-  "build": "R9_SMM_139_FIX_B1",
-  "source_sha256": "4c696341fd2ac5b928083e3999e8287a12a00d16ab7f5567c859339be114ebdd",
-  "scope": "all mods files; BetterInventory.lua line 2 release marker excluded; exact full hash in manifest",
-  "files": 1019,
-  "baseline_sha256": "a14aba76b5ce408d8feda5e591de4ac4099856a5d48e31351e0aeb7deeaefe41",
-  "baseline_source_sha256": "8c91dd0f9cd96f7acbb76e08407727674b4387676bf3b167ed04308bb2927880"
-}

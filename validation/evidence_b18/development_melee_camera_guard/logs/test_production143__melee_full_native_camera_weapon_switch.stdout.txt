@@ -1,1 +1,0 @@
-melee_full_native_camera_weapon_switch|PASS|old_receipt=RQ21-00000001; old_context=2; physical_wield=true; unwield_terminal=unwield; new_context=4; new_slot=slot_secondary; new_template=autogun_p1_m1; wield_terminal=action_complete; camera_released=true; no_stale_primary=true; visual=unwield:slot_primary,wield:slot_secondary

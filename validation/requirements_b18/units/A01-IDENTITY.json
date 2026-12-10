@@ -111,7 +111,7 @@
     "Refresh current final tracked identity/manifests, canonical marker, harness and native identities without self-reference, exact actual checkout and immutable archive receipt; no code execution or dependency tool installs. Ensure all data used in acceptance fingerprinted; new docs themselves not runtime proof. Complete ZIP even with declared JIT/live/deferred boundaries; readiness distinct from release."
   ],
   "defining_contract": {
-    "source": "SMARTTIDE_B18_FINAL_IMPLEMENTATION_WORK_QUEUE.json",
+    "source": "validation/requirements_b18/IMPLEMENTATION_WORK_QUEUE.json",
     "contract": {
       "unit_id": "A01-IDENTITY",
       "priority": "P5",
@@ -128,11 +128,11 @@
           "functions_and_lines": "tracked metadata"
         },
         {
-          "path": "install/MODPACK_VERSION.json",
+          "path": "the applicable current requirement",
           "functions_and_lines": "tracked identity"
         },
         {
-          "path": "install/chatgpt-readme-first/MANIFEST_SHA256.txt",
+          "path": "the applicable current requirement",
           "functions_and_lines": "11 stale entries in this checkpoint"
         },
         {
@@ -197,7 +197,7 @@
   },
   "additive_contracts": [
     {
-      "source": "acceptance/ACCEPTANCE_AUDIT.md",
+      "source": "validation/requirements_b18/ACCEPTANCE_REQUIREMENTS.md",
       "contract": {
         "extends_unit_id": "A01-IDENTITY",
         "change_class": "validation",
@@ -239,8 +239,8 @@
         "TrustedRescueRoute.trusted_human22/get_target/update revalidate exact human and existing read-only registry trust, current help status/range and owner/world/HUD. s:draw_hud22 owns one immediate screen GUI, retires on relevant lifecycle; draws URATUJ Color(255,90,230,110) at Prophet-compatible normal center/vertical position, proxima_nova_bold, height/1080, exact size formula and dark shadow; defaults 30/30 if Prophet disabled/unavailable. Prophet _draw_countdown_text exposes actually drawn warning/bar per frame and calls the existing SafeRoute drawing owner after its update; rescue moves to adjacent line only when warning drawn. No per-render roster/path scan, no successful A* requirement."
       ],
       "remaining": [],
-      "record": "validation/requirements_b18/incidents/B18-OFFLINE22-LOCAL-THREATS-ALLY-PROTECTION-TRUSTED-RESCUE-20261207/INCIDENT_RECORD.json",
-      "supplemental_acceptance": "validation/requirements_b18/incidents/B18-OFFLINE22-LOCAL-THREATS-ALLY-PROTECTION-TRUSTED-RESCUE-20261207/PROTECTION_RESCUE_ACCEPTANCE_CASES.json",
+      "record": "validation/requirements_b18/INCIDENT_REQUIREMENTS.json",
+      "supplemental_acceptance": "validation/requirements_b18/acceptance/INCIDENT_CASES.json",
       "acceptance": "NOT_ATTEMPTED",
       "latest_source_checkpoint": "OFFLINE-22"
     }

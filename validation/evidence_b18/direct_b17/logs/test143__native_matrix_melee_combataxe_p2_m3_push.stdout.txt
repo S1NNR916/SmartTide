@@ -1,5 +1,0 @@
-native_matrix_melee_combataxe_p2_m3_push|PASS|block=action_block; push=action_push; used_input=action_one_pressed; context=2; stamina=1->0.58333333333333; push_cost=1.25; finish=action_complete; follow_up=nil; follow_input=nil; follow_terminal=nil; planner_resumed=true; targeting_boundary=NONE; planner_reason=eligible; planner_error=nil; collision=CONTROLLED_NO_CONTACT
-NATIVE_AUDIT|native_matrix_melee_combataxe_p2_m3_push|Action.damage_template|10|0|
-NATIVE_AUDIT|native_matrix_melee_combataxe_p2_m3_push|Action.num_damage_templates|10|0|
-NATIVE_AUDIT|native_matrix_melee_combataxe_p2_m3_push|Action.power_level|10|0|
-NATIVE_AUDIT|native_matrix_melee_combataxe_p2_m3_push|SmartMelee._damage_type_for|5|0|

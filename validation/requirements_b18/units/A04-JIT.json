@@ -72,7 +72,7 @@
     "Do not execute or install LuaJIT in development; user reports unavailable. Actual external LuaJIT 2.1 full per-file/prototype coverage, project target <=55 upvalues and exit receipt distinct from Lua54. On later authorized external preflight unavailable -> BLOCKED_LUAJIT_UNAVAILABLE; no final dependent PASS. Optional separately authorized provisional Lua54 evidence explicitly nonfinal."
   ],
   "defining_contract": {
-    "source": "SMARTTIDE_B18_FINAL_IMPLEMENTATION_WORK_QUEUE.json",
+    "source": "validation/requirements_b18/IMPLEMENTATION_WORK_QUEUE.json",
     "contract": {
       "unit_id": "A04-JIT",
       "priority": "P0-ACCEPTANCE",
@@ -127,7 +127,7 @@
   },
   "additive_contracts": [
     {
-      "source": "acceptance/ACCEPTANCE_AUDIT.md",
+      "source": "validation/requirements_b18/ACCEPTANCE_REQUIREMENTS.md",
       "contract": {
         "extends_unit_id": "A04-JIT",
         "change_class": "validation",

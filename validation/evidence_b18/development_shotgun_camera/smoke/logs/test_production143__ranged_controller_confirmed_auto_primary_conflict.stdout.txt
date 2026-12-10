@@ -1,1 +1,0 @@
-ranged_controller_confirmed_auto_primary_conflict|PASS|starts=1; pending=true; final=false/true/false; native shot observations=1

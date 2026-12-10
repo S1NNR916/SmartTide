@@ -1,8 +1,5 @@
 {
   "schema": "B18_CONSOLIDATED_QUEUE_V1",
-  "audited_checkpoint": "0412-02",
-  "source_archive_sha256": "22a8dfc0f35ae99295d2bf9e3ca8f6f84207a9c8f2153ba16aeb09725739934e",
-  "latest_branch_must_be_reconciled": true,
   "unit_count": 63,
   "units": [
     {
@@ -17,7 +14,6 @@
         46
       ],
       "contract": "units/C02-CONTEXT.json",
-      "guide": "units/C02-CONTEXT.md",
       "extension_count": 7,
       "depends_on_batches": [],
       "initial_state": "PENDING_LATEST_SOURCE_RECONCILIATION",
@@ -41,7 +37,6 @@
         45
       ],
       "contract": "units/C01-HOLD.json",
-      "guide": "units/C01-HOLD.md",
       "extension_count": 7,
       "depends_on_batches": [
         "DEV_01"
@@ -65,7 +60,6 @@
         45
       ],
       "contract": "units/F04-DISCHARGE.json",
-      "guide": "units/F04-DISCHARGE.md",
       "extension_count": 0,
       "depends_on_batches": [
         "DEV_01",
@@ -89,7 +83,6 @@
         45
       ],
       "contract": "units/F04-DOCTRINE.json",
-      "guide": "units/F04-DOCTRINE.md",
       "extension_count": 0,
       "depends_on_batches": [
         "DEV_01",
@@ -114,7 +107,6 @@
         44
       ],
       "contract": "units/MELEE01-STICKY-ADMISSION.json",
-      "guide": "units/MELEE01-STICKY-ADMISSION.md",
       "extension_count": 3,
       "depends_on_batches": [
         "DEV_01",
@@ -137,7 +129,6 @@
         44
       ],
       "contract": "units/MELEE02-PARRY-PERIL.json",
-      "guide": "units/MELEE02-PARRY-PERIL.md",
       "extension_count": 1,
       "depends_on_batches": [
         "DEV_01",
@@ -167,7 +158,6 @@
         47
       ],
       "contract": "units/M01-POWER.json",
-      "guide": "units/M01-POWER.md",
       "extension_count": 2,
       "depends_on_batches": [
         "DEV_01",
@@ -189,7 +179,6 @@
         12
       ],
       "contract": "units/M01-SHIELD.json",
-      "guide": "units/M01-SHIELD.md",
       "extension_count": 0,
       "depends_on_batches": [
         "DEV_01",
@@ -212,7 +201,6 @@
         12
       ],
       "contract": "units/M01-HEAT.json",
-      "guide": "units/M01-HEAT.md",
       "extension_count": 0,
       "depends_on_batches": [
         "DEV_01",
@@ -242,7 +230,6 @@
         47
       ],
       "contract": "units/M01-COOLDOWN.json",
-      "guide": "units/M01-COOLDOWN.md",
       "extension_count": 2,
       "depends_on_batches": [
         "DEV_01",
@@ -265,7 +252,6 @@
         12
       ],
       "contract": "units/M01-WAVE.json",
-      "guide": "units/M01-WAVE.md",
       "extension_count": 0,
       "depends_on_batches": [
         "DEV_01",
@@ -288,7 +274,6 @@
         12
       ],
       "contract": "units/M01-HAMMER.json",
-      "guide": "units/M01-HAMMER.md",
       "extension_count": 0,
       "depends_on_batches": [
         "DEV_01",
@@ -309,7 +294,6 @@
         13
       ],
       "contract": "units/M02-SHIVS.json",
-      "guide": "units/M02-SHIVS.md",
       "extension_count": 0,
       "depends_on_batches": [
         "DEV_07"
@@ -331,7 +315,6 @@
         29
       ],
       "contract": "units/F04-WHISTLE.json",
-      "guide": "units/F04-WHISTLE.md",
       "extension_count": 0,
       "depends_on_batches": [
         "DEV_01",
@@ -353,7 +336,6 @@
         30
       ],
       "contract": "units/F04-BASE-SKULL.json",
-      "guide": "units/F04-BASE-SKULL.md",
       "extension_count": 2,
       "depends_on_batches": [
         "DEV_01",
@@ -380,7 +362,6 @@
         45
       ],
       "contract": "units/FG01-SKULL-ORDER.json",
-      "guide": "units/FG01-SKULL-ORDER.md",
       "extension_count": 1,
       "depends_on_batches": [
         "DEV_01",
@@ -403,7 +384,6 @@
         47
       ],
       "contract": "units/S02-CATALOG-IMPORT.json",
-      "guide": "units/S02-CATALOG-IMPORT.md",
       "extension_count": 0,
       "depends_on_batches": [
         "DEV_01"
@@ -432,7 +412,6 @@
         50
       ],
       "contract": "units/R01-NATIVE-RECEIPT.json",
-      "guide": "units/R01-NATIVE-RECEIPT.md",
       "extension_count": 6,
       "depends_on_batches": [
         "DEV_01",
@@ -455,7 +434,6 @@
         47
       ],
       "contract": "units/F02-ASSAIL.json",
-      "guide": "units/F02-ASSAIL.md",
       "extension_count": 0,
       "depends_on_batches": [
         "DEV_01"
@@ -479,7 +457,6 @@
         50
       ],
       "contract": "units/F03-SETTLE.json",
-      "guide": "units/F03-SETTLE.md",
       "extension_count": 4,
       "depends_on_batches": [
         "DEV_01",
@@ -505,7 +482,6 @@
         30
       ],
       "contract": "units/N01-PENANCE.json",
-      "guide": "units/N01-PENANCE.md",
       "extension_count": 3,
       "depends_on_batches": [
         "DEV_01",
@@ -530,7 +506,6 @@
         46
       ],
       "contract": "units/S02-MATERIAL-CACHE.json",
-      "guide": "units/S02-MATERIAL-CACHE.md",
       "extension_count": 0,
       "depends_on_batches": [
         "DEV_16"
@@ -557,7 +532,6 @@
         47
       ],
       "contract": "units/S03-BUDGET.json",
-      "guide": "units/S03-BUDGET.md",
       "extension_count": 7,
       "depends_on_batches": [
         "DEV_01",
@@ -587,7 +561,6 @@
         47
       ],
       "contract": "units/MELEE01-CONTACT-FORECAST.json",
-      "guide": "units/MELEE01-CONTACT-FORECAST.md",
       "extension_count": 3,
       "depends_on_batches": [
         "DEV_05",
@@ -617,7 +590,6 @@
         47
       ],
       "contract": "units/MELEE01-SNAPSHOT.json",
-      "guide": "units/MELEE01-SNAPSHOT.md",
       "extension_count": 3,
       "depends_on_batches": [
         "DEV_07",
@@ -646,7 +618,6 @@
         47
       ],
       "contract": "units/MELEE01-ORDERED-BRANCH.json",
-      "guide": "units/MELEE01-ORDERED-BRANCH.md",
       "extension_count": 3,
       "depends_on_batches": [
         "DEV_21",
@@ -672,7 +643,6 @@
         47
       ],
       "contract": "units/R01-HITSCAN-GEOMETRY.json",
-      "guide": "units/R01-HITSCAN-GEOMETRY.md",
       "extension_count": 3,
       "depends_on_batches": [
         "DEV_01",
@@ -701,7 +671,6 @@
         47
       ],
       "contract": "units/R01-CHEM.json",
-      "guide": "units/R01-CHEM.md",
       "extension_count": 2,
       "depends_on_batches": [
         "DEV_01",
@@ -731,7 +700,6 @@
         50
       ],
       "contract": "units/R01-CONTACT.json",
-      "guide": "units/R01-CONTACT.md",
       "extension_count": 4,
       "depends_on_batches": [
         "DEV_01",
@@ -763,7 +731,6 @@
         50
       ],
       "contract": "units/R02-STAFF.json",
-      "guide": "units/R02-STAFF.md",
       "extension_count": 1,
       "depends_on_batches": [
         "DEV_01",
@@ -794,7 +761,6 @@
         47
       ],
       "contract": "units/MELEE02-DIRECT-COMPARISON.json",
-      "guide": "units/MELEE02-DIRECT-COMPARISON.md",
       "extension_count": 2,
       "depends_on_batches": [
         "DEV_01",
@@ -827,7 +793,6 @@
         47
       ],
       "contract": "units/MELEE02-CROWBAR-MODE.json",
-      "guide": "units/MELEE02-CROWBAR-MODE.md",
       "extension_count": 1,
       "depends_on_batches": [
         "DEV_05",
@@ -859,7 +824,6 @@
         47
       ],
       "contract": "units/MELEE02-HIT-MASS.json",
-      "guide": "units/MELEE02-HIT-MASS.md",
       "extension_count": 1,
       "depends_on_batches": [
         "DEV_21",
@@ -887,7 +851,6 @@
         47
       ],
       "contract": "units/MELEE03-FORCE-PUSH.json",
-      "guide": "units/MELEE03-FORCE-PUSH.md",
       "extension_count": 0,
       "depends_on_batches": [
         "DEV_01",
@@ -918,7 +881,6 @@
         47
       ],
       "contract": "units/MELEE03-IMPACT-EFFECT.json",
-      "guide": "units/MELEE03-IMPACT-EFFECT.md",
       "extension_count": 1,
       "depends_on_batches": [
         "DEV_01",
@@ -949,7 +911,6 @@
         47
       ],
       "contract": "units/MELEE03-UNMETERED-LANE.json",
-      "guide": "units/MELEE03-UNMETERED-LANE.md",
       "extension_count": 0,
       "depends_on_batches": [
         "DEV_02",
@@ -981,7 +942,6 @@
         47
       ],
       "contract": "units/MELEE04-SHOUT-PROJECTION.json",
-      "guide": "units/MELEE04-SHOUT-PROJECTION.md",
       "extension_count": 0,
       "depends_on_batches": [
         "DEV_01",
@@ -1008,7 +968,6 @@
         50
       ],
       "contract": "units/R02-FLAME-VALUE.json",
-      "guide": "units/R02-FLAME-VALUE.md",
       "extension_count": 0,
       "depends_on_batches": [
         "DEV_01",
@@ -1032,7 +991,6 @@
         47
       ],
       "contract": "units/R03-PHOSPHOR-VALUE.json",
-      "guide": "units/R03-PHOSPHOR-VALUE.md",
       "extension_count": 0,
       "depends_on_batches": [
         "DEV_01",
@@ -1061,7 +1019,6 @@
         47
       ],
       "contract": "units/R03-PLASMA-PLAN.json",
-      "guide": "units/R03-PLASMA-PLAN.md",
       "extension_count": 0,
       "depends_on_batches": [
         "DEV_01",
@@ -1091,7 +1048,6 @@
         47
       ],
       "contract": "units/R04-SHELL-STATE.json",
-      "guide": "units/R04-SHELL-STATE.md",
       "extension_count": 0,
       "depends_on_batches": [
         "DEV_01",
@@ -1116,7 +1072,6 @@
         29
       ],
       "contract": "units/F01-ECONOMY.json",
-      "guide": "units/F01-ECONOMY.md",
       "extension_count": 2,
       "depends_on_batches": [
         "DEV_18",
@@ -1132,7 +1087,6 @@
       "batch_id": "DEV_41",
       "original_requirement_ids": [],
       "contract": "units/R01-ARC-VALUE.json",
-      "guide": "units/R01-ARC-VALUE.md",
       "extension_count": 0,
       "depends_on_batches": [
         "DEV_17",
@@ -1149,7 +1103,6 @@
       "batch_id": "DEV_42",
       "original_requirement_ids": [],
       "contract": "units/R01-BOLT-VALUE.json",
-      "guide": "units/R01-BOLT-VALUE.md",
       "extension_count": 0,
       "depends_on_batches": [
         "DEV_17",
@@ -1168,7 +1121,6 @@
         31
       ],
       "contract": "units/N02-ACCURACY.json",
-      "guide": "units/N02-ACCURACY.md",
       "extension_count": 5,
       "depends_on_batches": [
         "DEV_01",
@@ -1195,7 +1147,6 @@
         47
       ],
       "contract": "units/R04-THUMPER-VALUE.json",
-      "guide": "units/R04-THUMPER-VALUE.md",
       "extension_count": 0,
       "depends_on_batches": [
         "DEV_01",
@@ -1214,7 +1165,6 @@
         48
       ],
       "contract": "units/S04-PROD.json",
-      "guide": "units/S04-PROD.md",
       "extension_count": 0,
       "depends_on_batches": [
         "DEV_19"
@@ -1233,7 +1183,6 @@
         50
       ],
       "contract": "units/A06-RECEIPTS.json",
-      "guide": "units/A06-RECEIPTS.md",
       "extension_count": 0,
       "depends_on_batches": [
         "DEV_01",
@@ -1297,7 +1246,6 @@
         50
       ],
       "contract": "units/A04-JIT.json",
-      "guide": "units/A04-JIT.md",
       "extension_count": 1,
       "depends_on_batches": [
         "DEV_01",
@@ -1363,7 +1311,6 @@
         50
       ],
       "contract": "units/A02-FIRE.json",
-      "guide": "units/A02-FIRE.md",
       "extension_count": 6,
       "depends_on_batches": [
         "DEV_01",
@@ -1432,7 +1379,6 @@
         50
       ],
       "contract": "units/A10-FIXTURE-RECONCILE.json",
-      "guide": "units/A10-FIXTURE-RECONCILE.md",
       "extension_count": 0,
       "depends_on_batches": [
         "DEV_01",
@@ -1499,7 +1445,6 @@
         50
       ],
       "contract": "units/A03-FG.json",
-      "guide": "units/A03-FG.md",
       "extension_count": 5,
       "depends_on_batches": [
         "DEV_01",
@@ -1582,7 +1527,6 @@
         50
       ],
       "contract": "units/A05-MATRIX.json",
-      "guide": "units/A05-MATRIX.md",
       "extension_count": 8,
       "depends_on_batches": [
         "DEV_01",
@@ -1648,7 +1592,6 @@
         50
       ],
       "contract": "units/S04-VALID.json",
-      "guide": "units/S04-VALID.md",
       "extension_count": 1,
       "depends_on_batches": [
         "DEV_01",
@@ -1722,7 +1665,6 @@
         50
       ],
       "contract": "units/MELEE01-ACCEPTANCE.json",
-      "guide": "units/MELEE01-ACCEPTANCE.md",
       "extension_count": 0,
       "depends_on_batches": [
         "DEV_01",
@@ -1791,7 +1733,6 @@
         50
       ],
       "contract": "units/A07-SMM.json",
-      "guide": "units/A07-SMM.md",
       "extension_count": 0,
       "depends_on_batches": [
         "DEV_01",
@@ -1855,7 +1796,6 @@
         50
       ],
       "contract": "units/A08-PERF.json",
-      "guide": "units/A08-PERF.md",
       "extension_count": 0,
       "depends_on_batches": [
         "DEV_01",
@@ -1928,7 +1868,6 @@
         50
       ],
       "contract": "units/MELEE02-ACCEPTANCE.json",
-      "guide": "units/MELEE02-ACCEPTANCE.md",
       "extension_count": 0,
       "depends_on_batches": [
         "DEV_01",
@@ -2005,7 +1944,6 @@
         50
       ],
       "contract": "units/MELEE03-ACCEPTANCE.json",
-      "guide": "units/MELEE03-ACCEPTANCE.md",
       "extension_count": 0,
       "depends_on_batches": [
         "DEV_01",
@@ -2085,7 +2023,6 @@
         50
       ],
       "contract": "units/MELEE04-ACCEPTANCE.json",
-      "guide": "units/MELEE04-ACCEPTANCE.md",
       "extension_count": 0,
       "depends_on_batches": [
         "DEV_01",
@@ -2201,7 +2138,6 @@
         50
       ],
       "contract": "units/A09-REPORT-WITNESSES.json",
-      "guide": "units/A09-REPORT-WITNESSES.md",
       "extension_count": 0,
       "depends_on_batches": [
         "DEV_01",
@@ -2273,7 +2209,6 @@
         50
       ],
       "contract": "units/A01-IDENTITY.json",
-      "guide": "units/A01-IDENTITY.md",
       "extension_count": 1,
       "depends_on_batches": [
         "DEV_01",
@@ -2350,7 +2285,6 @@
         45
       ],
       "contract": "units/S01-COMPILER.json",
-      "guide": "units/S01-COMPILER.md",
       "extension_count": 0,
       "depends_on_batches": [],
       "initial_state": "EXTERNAL_EVIDENCE_PENDING",
@@ -2359,7 +2293,7 @@
   ],
   "execution_order_file": "IMPLEMENTATION_BATCHES.json",
   "state_file": "IMPLEMENTATION_STATE.json",
-  "authority": "Canonical per-unit JSON plus binding resolution notes. Raw audit_sources is immutable provenance, not another queue.",
+  "authority": "REQUIREMENTS_50.json, units/ and the applicable current policy",
   "deferred_penances": "DEFERRED_PENANCES.json",
   "external_validation_authorized": false
 }

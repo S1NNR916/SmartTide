@@ -1,1 +1,0 @@
-CONTROLLER|lasgun_p2_m3|responsive_special_hold_sweep|PASS|native_special_sweeps=special_action_heavy=action_slash:1->2:action_complete,special_action_heavy_automatic=action_slash:3->4:action_complete; physical_special_hold_release=true; native_windows=2; emissions=0; hit_or_damage=UNOBSERVED

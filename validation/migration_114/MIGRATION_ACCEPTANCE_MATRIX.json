@@ -2,626 +2,268 @@
   {
     "group": "P0-B18-AUTODODGE-LEDGE-REGRESSION-15",
     "source_status": "TARGETED_SOURCE_CORRECTED_AWAITING_EXTERNAL_RUNTIME_CONFIRMATION",
-    "record": "validation/requirements_b18/incidents/P0-B18-AUTODODGE-LEDGE-REGRESSION-15/INCIDENT_RECORD.json",
-    "source_contracts": "validation/migration_114/OFFLINE57_SOURCE_CONTRACTS.json",
-    "acceptance": "validation/requirements_b18/incidents/P0-B18-AUTODODGE-LEDGE-REGRESSION-15/OFFLINE57_ACCEPTANCE_CASES.json",
-    "remaining": "User reports one automatic dodge on Hive Scum caused a fall into an abyss. No current console log, exact weapon/buffs, geometry, physical movement or native entry witness. The fixed 2.25 m probe, permissive nearby/low nav projection and camera changes during native dodge are source-confirmed hazards, not proof of this incident chain. Conservative terrain admission may reject valid player-only/dynamic surfaces; no claim to prevent every fall or to preserve all previous automatic dodge opportunities. Manual dodge remains native; user steering and changing world geometry remain outside the checked snapshot. Shared path helper also tightens existing escape/slide path admission. Requires independent current runtime evidence. User reports dual shivs still perform very poorly; no new log, exact mark, combo/action trace or observed expected-versus-actual result. Scoped native special admission and manual-primary/restore/owner correction only. No full ordinary combo, damage or weapon-family certification. Need actual game trace for unresolved behavior.",
-    "executable_acceptance": "NOT_ATTEMPTED",
-    "offline58": {
-      "source_status": "TARGETED_SOURCE_RECONCILED_AWAITING_EXTERNAL_RUNTIME_CONFIRMATION",
-      "record": "validation/migration_114/OFFLINE58_DODGE_SOURCE_EVIDENCE.md",
-      "source_contracts": "validation/migration_114/OFFLINE58_SOURCE_CONTRACTS.json",
-      "acceptance": "validation/requirements_b18/incidents/P0-B18-AUTODODGE-LEDGE-REGRESSION-15/OFFLINE58_ACCEPTANCE_CASES.json",
-      "remaining": "Finite physical samples, current qualified floor and native movement envelope are source-side predictions, not proof of all gaps, future geometry or user steering. Dynamic/unknown surfaces may still hold; moving-platform and legacy runtime availability remain unverified. No measured dodge rate, frame cost, complete fall prevention or precise OFFLINE57 reproduction. Exact long 17757-line log unavailable; available 8477-line copy identifies OFFLINE55 and native 1.14.0-b839638, not candidate. Later incomplete mission data user-reported only. Native horde/local-impact policy unchanged; no optional budget veto added. Need matching installed-byte and new runtime witnesses.",
-      "executable_acceptance": "NOT_ATTEMPTED"
-    }
+    "remaining": "Finite physical samples, current qualified floor and native movement envelope are source-side predictions, not proof of all gaps, future geometry or user steering. Dynamic/unknown surfaces may still hold; moving-platform and legacy runtime availability remain unverified. No measured dodge rate, frame cost, complete fall prevention or precise OFFLINE57 reproduction. Exact long 17757-line log unavailable; available 8477-line copy identifies OFFLINE55 and native 1.14.0-b839638, not candidate. Later incomplete mission data user-reported only. Native horde/local-impact policy unchanged; no optional budget veto added. Need matching installed-byte and new runtime witnesses.",
+    "executable_acceptance": "NOT_ATTEMPTED"
   },
   {
     "group": "P0-B18-GRENADE-LIFECYCLE-ORIENTATION-REGRESSION-14",
     "status": "PARTIAL_SOURCE_CORRECTED_AWAITING_EXTERNAL_RUNTIME_CONFIRMATION",
-    "record": "validation/requirements_b18/incidents/P0-B18-GRENADE-LIFECYCLE-ORIENTATION-REGRESSION-14/INCIDENT_RECORD.json",
-    "source_contracts": "validation/migration_114/OFFLINE47_SOURCE_CONTRACTS.json",
-    "report": "validation/migration_114/OFFLINE47_HOTFIX14_SOURCE_EVIDENCE.md",
-    "acceptance": "validation/requirements_b18/incidents/P0-B18-GRENADE-LIFECYCLE-ORIENTATION-REGRESSION-14/HOTFIX14_ACCEPTANCE_CASES.json",
-    "functional_lua_files": 14,
-    "scoped_source_corrections": 4,
-    "new_cases": 30,
-    "remaining": "Holy owned sticky cleanse actual host permanent-damage delta now observed separately from predicted effects; alternate-slot cancellation/return, full recipient attribution including Condemning causal damage and full route compatibility remain incomplete. Other standard, handleless, mine, Assail, missile and pocketable routes remain partial or pending. Persistent fire and other parent contracts unchanged. No new runtime log.",
-    "executable_acceptance": "NOT_ATTEMPTED",
-    "runtime_confirmation": "PENDING",
-    "runtime_evidence": "validation/migration_114/OFFLINE47_RUNTIME_EVIDENCE.json",
-    "route_review": "validation/migration_114/OFFLINE47_GRENADE_ROUTE_REVIEW.json",
-    "changes": [
-      {
-        "path": "install/mods/SmartAbilities/scripts/mods/SmartAbilities/SmartAbilitiesActionCoordinator.lua",
-        "before_sha256": "3606db999c3bd62eb8127067eac429b6eef8da38388b1ccc40e40dc75f87db41",
-        "before_bytes": 334725,
-        "after_sha256": "04252ffb4dafb56b2e5b3e54567569fb0a95b3bbd0f0af693091ac34a8688d1f",
-        "after_bytes": 339578,
-        "change": "modified",
-        "category": "production",
-        "description": "Physical raw look sampling without filtered automation callbacks; bounded reason-specific input/preemption diagnostics; qualified shared throwable anchor re-evaluation; preserve unknown release legality; finite and same-context camera restoration with cancellation/ownership guards."
-      },
-      {
-        "path": "install/mods/SmartAbilities/scripts/mods/SmartAbilities/SmartAbilitiesAoE.lua",
-        "before_sha256": "c27051749b783bbef03020cf93aed2af1c55a57c3af0e0c58e1a7b7f6ea171a1",
-        "before_bytes": 5063,
-        "after_sha256": "536afe1a7d106658e65abc53135d598898ce6d09c63d470c4bbaedf6b4f0f4bc",
-        "after_bytes": 5079,
-        "change": "modified",
-        "category": "production",
-        "description": "Include Holy Grenade in existing qualified alternative-anchor path; no area-only parent closure."
-      },
-      {
-        "path": "install/mods/SmartAbilities/scripts/mods/SmartAbilities/SmartAbilitiesGrenadeTurn14621.lua",
-        "before_sha256": "496ebd5e7bebab5391c46b4c45697b17ea1bedf5116c9f696df9fea490874ab4",
-        "before_bytes": 2631,
-        "after_sha256": "e1ffb489e0233ffa7682127f41b459192d2e0f62faefaae52e3dbffa759ad6a6",
-        "after_bytes": 2696,
-        "change": "modified",
-        "category": "production",
-        "description": "Use signed pitch delta for native wrapped orientation; return wrapped pitch with native limits, no global slowdown."
-      },
-      {
-        "path": "install/mods/SmartAbilities/scripts/mods/SmartAbilities/SmartAbilitiesPenanceView.lua",
-        "before_sha256": "af93ed2ab67ff63c92e3c687a513ff7d64b534ed6fd7269689e54a79d41af64c",
-        "before_bytes": 4595,
-        "after_sha256": "532fd3bbabc3bd4fd2da84b061754b6ce80f11bb3ed8936b5ba5e9577c0e1434",
-        "after_bytes": 4500,
-        "change": "modified",
-        "category": "production",
-        "description": "Periodic pitch comparison and finite guarded look sampling."
-      },
-      {
-        "path": "install/mods/SmartAbilities/scripts/mods/SmartAbilities/SmartAbilitiesPolicy.lua",
-        "before_sha256": "35b004c4e8d33029d00e9fad2d8b1a5564fbebfc35d976d42953aa45fc73b630",
-        "before_bytes": 164157,
-        "after_sha256": "902d882709f4b36b1cfdeff8d9e171fd8be66d5c620688f7a218b56a4f8f71a2",
-        "after_bytes": 164181,
-        "change": "modified",
-        "category": "production",
-        "description": "Require positive native release legality, preserve hold while readiness unknown, distinguish defensive window and native geometry veto."
-      },
-      {
-        "path": "install/mods/SmartAiming/scripts/mods/SmartAiming/SmartAimingDestructibles.lua",
-        "before_sha256": "5db4a8f54882f2d95e49f706e4da72181460bf441e7facbec6b1dbb85b7a3cdd",
-        "before_bytes": 20745,
-        "after_sha256": "2901de633f131f9dcceb320350cdbe26f3e296f0064a2ac7c38c060915282fd2",
-        "after_bytes": 25587,
-        "change": "modified",
-        "category": "production",
-        "description": "Use current native HazardProp registry, native idle/content/explosion identities, bounded candidate lookup, exact gameplay priority types, native center/radius and conservative self/ally exposure. Nearby but outside modeled explosive effect is not blanket veto; direct exposure held. Fire uses conservative buffer."
-      },
-      {
-        "path": "install/mods/SmartAiming/scripts/mods/SmartAiming/SmartAimingRuntimeAndLifecycle.lua",
-        "before_sha256": "82901a98bee448b2b45902fe487ff6bea8ad7d025f8cd4cd78f6dc0c57085513",
-        "before_bytes": 120195,
-        "after_sha256": "deecac6ab084e97eb0c5e5baee47e52dd6c10f991ea6dea3aa2f71a555e737f2",
-        "after_bytes": 120371,
-        "change": "modified",
-        "category": "production",
-        "description": "Check existing ability camera ownership before rear/close camera operations and suspend aim."
-      },
-      {
-        "path": "install/mods/SmartAiming/scripts/mods/SmartAiming/SmartAimingTrackingAndFire.lua",
-        "before_sha256": "e07e7ecd559606e24621d8a5301fba6f09e8e3ee55b5f651299a4e553879891a",
-        "before_bytes": 42865,
-        "after_sha256": "0143e6fd8b07350dfe0d285131349b6074173f068455bb0c8079d172beead76f",
-        "after_bytes": 44240,
-        "change": "modified",
-        "category": "production",
-        "description": "Reject non-finite inputs, vectors, angles, bounds and output; bounded anomaly diagnostic, preserve native pitch wrapping and response."
-      },
-      {
-        "path": "install/mods/SmartAiming/scripts/mods/SmartAiming/SmartAimingTriggerAndLedger.lua",
-        "before_sha256": "9ac87dae660ae1583ec3cf56eca2eb392f2c9dd1a2f52185a4138ac807e3b07d",
-        "before_bytes": 85763,
-        "after_sha256": "10f62504e3b626235ef1239217d8da389f215bca022c89002ded562b03991325",
-        "after_bytes": 86156,
-        "change": "modified",
-        "category": "production",
-        "description": "Retire existing automatic fire tickets during exact Core throwable lease; observe existing shot, do not synthesize unrelated release or alter physical input."
-      },
-      {
-        "path": "install/mods/SmartAiming/scripts/mods/SmartAiming/SmartAimingWeaponAndVisibility.lua",
-        "before_sha256": "e36fef6006590e6da069dc67668ccc8787d6a823ecf9b650efb296fa09637309",
-        "before_bytes": 81338,
-        "after_sha256": "12f90c4095f030689fd25da2e3d00ba10b9e24224c5a48aa24acd5e7b1a12592",
-        "after_bytes": 81507,
-        "change": "modified",
-        "category": "production",
-        "description": "Resolve actual Core ability ownership rather than settings mod; yield camera to active owner."
-      },
-      {
-        "path": "install/mods/SmartAiming/scripts/mods/SmartAiming/SmartAiming_data.lua",
-        "before_sha256": "d49cfe25586f1606f373cdceed50191545bb28d5dea445d7c7c87fd9664c400a",
-        "before_bytes": 16024,
-        "after_sha256": "929725b59f10d840b8325272b5602098592bb1cd638af6dfd1fc86b6e53bb417",
-        "after_bytes": 16023,
-        "change": "modified",
-        "category": "production",
-        "description": "Enable barrel feature for new defaults."
-      },
-      {
-        "path": "install/mods/SmartAiming/scripts/mods/SmartAiming/SmartAiming_localization.lua",
-        "before_sha256": "57b19c03437f042ca46a4f98c1230ff62097e524e9734a4b75af011c39c4ad61",
-        "before_bytes": 33341,
-        "after_sha256": "0bcdc2d55744a008dc76b11c3d21de6a15ac34889266f5813248f2e391bfd73c",
-        "after_bytes": 33373,
-        "change": "modified",
-        "category": "production",
-        "description": "Update English and Polish descriptions of the barrel feature."
-      },
-      {
-        "path": "install/mods/SmartAiming/scripts/mods/SmartAiming/SmartDestructiblePolicy.lua",
-        "before_sha256": "bcf2ebcba96757e92407365d46487c6edb27e11ce6802d4298635fb3bda898bb",
-        "before_bytes": 5847,
-        "after_sha256": "74888e870fc1846b9dbfbce5bff448ea92a7d8287f0dd42376aad978e001670c",
-        "after_bytes": 5846,
-        "change": "modified",
-        "category": "production",
-        "description": "Enable default barrel setting without altering persisted explicit choice."
-      },
-      {
-        "path": "install/mods/SmartCombatCore/scripts/mods/SmartCombatCore/SmartCombatMeleeContractsNext6.lua",
-        "before_sha256": "67d6b08b419c2709c53dc40493bc02319f8ca6270cdd8ad24708675ebd0a6ec1",
-        "before_bytes": 20045,
-        "after_sha256": "7679868b875460117859a6cad88e4e6d34cda9d6021bf34d05402ceb5e32536e",
-        "after_bytes": 20282,
-        "change": "modified",
-        "category": "production",
-        "description": "Avoid internal synthetic sprint-exit intent during active throwable; preserve physical override."
-      }
-    ],
     "source_status": "PARTIAL_SOURCE_CORRECTED_AWAITING_EXTERNAL_RUNTIME_CONFIRMATION",
-    "offline52_increment": {
-      "checkpoint": "OFFLINE-52",
-      "status": "PARTIAL_SOURCE_CORRECTED",
-      "record": "validation/migration_114/OFFLINE52_HOTFIX14_SOURCE_EVIDENCE.md",
-      "source_contracts": "validation/migration_114/OFFLINE52_SOURCE_CONTRACTS.json",
-      "route_review": "validation/migration_114/OFFLINE52_GRENADE_ROUTE_REVIEW.json",
-      "acceptance": "validation/requirements_b18/incidents/P0-B18-GRENADE-LIFECYCLE-ORIENTATION-REGRESSION-14/HOTFIX14_OFFLINE52_ACCEPTANCE_CASES.json",
-      "source_changes": 4,
-      "acceptance_cases": 12,
-      "total_hotfix14_cases": 87,
-      "runtime_confirmation": "PENDING",
-      "executable_acceptance": "NOT_ATTEMPTED",
-      "remaining": "Holy G concurrent active F narrow path and area alternate aim implemented; full alternate-slot lifecycle, cancellation and exact return, Condemning per-recipient causal effect/healing outcomes remain incomplete. Other standard, handleless, mine, Assail, missile and pocketable routes remain partial or pending. Persistent fire and other parent contracts unchanged. No new runtime log."
-    },
-    "offline53_increment": {
-      "checkpoint": "OFFLINE-53",
-      "status": "PARTIAL_SOURCE_CORRECTED",
-      "record": "validation/migration_114/OFFLINE53_HOTFIX14_SOURCE_EVIDENCE.md",
-      "source_contracts": "validation/migration_114/OFFLINE53_SOURCE_CONTRACTS.json",
-      "route_review": "validation/migration_114/OFFLINE53_GRENADE_ROUTE_REVIEW.json",
-      "acceptance": "validation/requirements_b18/incidents/P0-B18-GRENADE-LIFECYCLE-ORIENTATION-REGRESSION-14/HOTFIX14_OFFLINE53_ACCEPTANCE_CASES.json",
-      "source_changes": 2,
-      "acceptance_cases": 10,
-      "total_hotfix14_cases": 97,
-      "runtime_confirmation": "PENDING",
-      "executable_acceptance": "NOT_ATTEMPTED",
-      "remaining": "Holy owned sticky cleanse actual host permanent-damage delta now observed separately from predicted effects; alternate-slot cancellation/return, full recipient attribution including Condemning causal damage and full route compatibility remain incomplete. Other standard, handleless, mine, Assail, missile and pocketable routes remain partial or pending. Persistent fire and other parent contracts unchanged. No new runtime log."
-    }
+    "remaining": "Holy owned sticky cleanse actual host permanent-damage delta now observed separately from predicted effects; alternate-slot cancellation/return, full recipient attribution including Condemning causal damage and full route compatibility remain incomplete. Other standard, handleless, mine, Assail, missile and pocketable routes remain partial or pending. Persistent fire and other parent contracts unchanged. No new runtime log.",
+    "executable_acceptance": "NOT_ATTEMPTED"
   },
   {
     "group": "P0-B18-SMARTTAG-HUD-PLURAL-SCHEMA-REGRESSION-13",
     "status": "SOURCE_CORRECTED_AWAITING_EXTERNAL_RUNTIME_CONFIRMATION",
-    "record": "validation/requirements_b18/incidents/P0-B18-SMARTTAG-HUD-PLURAL-SCHEMA-REGRESSION-13/INCIDENT_RECORD.json",
-    "source_contracts": "validation/migration_114/OFFLINE46_SOURCE_CONTRACTS.json",
-    "report": "validation/migration_114/OFFLINE46_SMARTTAG_HOTFIX13_SOURCE_EVIDENCE.md",
-    "acceptance": "validation/requirements_b18/incidents/P0-B18-SMARTTAG-HUD-PLURAL-SCHEMA-REGRESSION-13/HOTFIX13_ACCEPTANCE_CASES.json",
-    "functional_lua_files": 5,
-    "scoped_source_corrections": 4,
-    "new_cases": 24,
+    "source_status": "SOURCE_CORRECTED_AWAITING_EXTERNAL_RUNTIME_CONFIRMATION",
     "remaining": "Only user crash excerpt supplied, no full stack, installed-byte result, runtime source marker or exact build reference. Source defect matches number-versus-list error, actual triggering stack and candidate runtime unverified. Multi-tag, native manual companion semantics, extension absence, stale tag, location marker and other-archetype double-tag cases need external validation. Dauntless double-tag event attribution/remote causality and wider migration remain pending.",
-    "executable_acceptance": "NOT_ATTEMPTED",
-    "runtime_confirmation": "PENDING",
-    "runtime_evidence": "validation/migration_114/OFFLINE46_RUNTIME_EVIDENCE.json",
-    "changes": [
-      {
-        "path": "install/mods/SmartPetCommander/scripts/mods/SmartPetCommander/SmartPetPhysicalInput.lua",
-        "before_sha256": "4ff3fd306ddaad49a997ce96141e21cc0edbe763041574cac7415df04dbd44a1",
-        "before_bytes": 32563,
-        "after_sha256": "8e3fa32fa24e33570db8d3d067358de8d8ee6fcbd631d9b7b0b1f19f7c1714f1",
-        "after_bytes": 34170,
-        "change": "modified",
-        "category": "production",
-        "description": "Migrate manual companion intent from obsolete string to native boolean plus exact contextual companion template/current local owner; preserve verdict, feedback and handoff, scalar/plural separate; other double-tag templates pass through."
-      },
-      {
-        "path": "install/mods/markers_aio/scripts/mods/markers_aio/markers_aio.lua",
-        "before_sha256": "5c917807d073f6fae0935da96a758ee2f3aeed01f53790a3cce3d0a2aa468215",
-        "before_bytes": 81981,
-        "after_sha256": "e7d86bdb377d50d4730b5a303a9f4c6fb63b6f4774811a0b585b02c3ebd87ec5",
-        "after_bytes": 84492,
-        "change": "modified",
-        "category": "production",
-        "description": "Route exact scalar marker ID and native target to _trigger_smart_tag_interaction_markers; validate current ID/target; custom multi-tag markers use detached ordered native list, empty contextual, unknown holds. Narrow plural boundary keeps native table calls intact, nil with live target without extension uses contextual fallback; reject unexpected non-table with bounded warning."
-      },
-      {
-        "path": "install/mods/markers_aio/scripts/mods/markers_aio/modules/ammo_med/ammo_med_markers_template.lua",
-        "before_sha256": "6baa35e4ff52cc0b3ba0500075be19905def0071fa260580e57485788a7a2c4c",
-        "before_bytes": 10817,
-        "after_sha256": "f4b326c1c96fc444d8d6c7b93c1cf866ad7e29545668bf1457f5193e74f5cfae",
-        "after_bytes": 10821,
-        "change": "modified",
-        "category": "production",
-        "description": "Replace obsolete extension get_smart_tag_id with exact qualified singleton read; no arbitrary first tag."
-      },
-      {
-        "path": "install/mods/markers_aio/scripts/mods/markers_aio/modules/chest_markers/chest_markers_template.lua",
-        "before_sha256": "ff8e9d74d6179a0034a38c4435037f6f2861b3511043ada4468993533f5d59db",
-        "before_bytes": 9921,
-        "after_sha256": "c55c95593be6bd09dc68aa88b87c43ba316de4d14ad176bca2a42dab9ec1add8",
-        "after_bytes": 9925,
-        "change": "modified",
-        "category": "production",
-        "description": "Replace obsolete extension get_smart_tag_id with exact qualified singleton read; no arbitrary first tag."
-      },
-      {
-        "path": "install/mods/markers_aio/scripts/mods/markers_aio/modules/heretical_idols/heretical_idol_markers_template.lua",
-        "before_sha256": "ec566edfcf044edd33cff18bd5ade59d2bd22668a7bcb3d7912f9d8aa6267867",
-        "before_bytes": 9734,
-        "after_sha256": "ed674aefc804162387b1fee39d8354cbbed2586988b5e2f2f8011b175f8b02a8",
-        "after_bytes": 9738,
-        "change": "modified",
-        "category": "production",
-        "description": "Replace obsolete extension get_smart_tag_id with exact qualified singleton read; no arbitrary first tag."
-      }
-    ],
-    "source_status": "SOURCE_CORRECTED_AWAITING_EXTERNAL_RUNTIME_CONFIRMATION"
+    "executable_acceptance": "NOT_ATTEMPTED"
   },
   {
     "group": "P1-B18-MELEE-NATIVE-CONTACT-OBSERVATION-REGRESSION-11",
     "status": "SOURCE_CORRECTED_AWAITING_EXTERNAL_RUNTIME_CONFIRMATION",
-    "record": "validation/requirements_b18/incidents/P1-B18-MELEE-NATIVE-CONTACT-OBSERVATION-REGRESSION-11/INCIDENT_RECORD.json",
-    "source_contracts": "validation/migration_114/OFFLINE43_SOURCE_CONTRACTS.json",
-    "report": "validation/migration_114/OFFLINE43_RUNTIME_EVIDENCE_AND_REPAIR_REPORT.md",
-    "acceptance": "validation/requirements_b18/incidents/P1-B18-MELEE-NATIVE-CONTACT-OBSERVATION-REGRESSION-11/HOTFIX11_ACCEPTANCE_CASES.json",
-    "functional_lua_files": 8,
-    "scoped_source_corrections": 8,
-    "new_cases": 36,
+    "source_status": "SOURCE_CORRECTED_AWAITING_EXTERNAL_RUNTIME_CONFIRMATION",
     "remaining": "Raw OFFLINE42 log not accessible; all runtime observations are user-supplied excerpts. Exact b839638 native reference and full installed bytes pending. Need actual synchronous exact contact/report correlation, ownership and terminal evidence, sticky/special/subclass routes and asynchronous RPC boundaries; no inferred damage attribution. H40 live master/trait eligibility and approved Dauntless 2+2 still pending.",
-    "executable_acceptance": "NOT_ATTEMPTED",
-    "runtime_confirmation": "PENDING",
-    "runtime_evidence": "validation/migration_114/OFFLINE43_RUNTIME_EVIDENCE.json",
-    "source_status": "SOURCE_CORRECTED_AWAITING_EXTERNAL_RUNTIME_CONFIRMATION"
+    "executable_acceptance": "NOT_ATTEMPTED"
   },
   {
     "group": "OFFLINE43-H40-DAUNTLESS-NATIVE-PROFILES",
     "source_status": "PARTIAL_SOURCE_PROVISIONAL_READ_ONLY",
     "remaining": "47 native profiles recognized; no approved automation-ready 2+2, exact live backend eligibility required. Preserve destructive holds.",
-    "record": "validation/migration_114/OFFLINE43_DAUNTLESS_H40_PROFILES.json",
     "executable_acceptance": "NOT_ATTEMPTED"
   },
   {
     "group": "P0-B18-AUTOMATIC-MELEE-BUDGET-LIVENESS-REGRESSION-10",
     "status": "SOURCE_CORRECTED_AWAITING_EXTERNAL_RUNTIME_CONFIRMATION",
-    "record": "validation/requirements_b18/incidents/P0-B18-AUTOMATIC-MELEE-BUDGET-LIVENESS-REGRESSION-10/INCIDENT_RECORD.json",
-    "source_contracts": "validation/migration_114/OFFLINE42_SOURCE_CONTRACTS.json",
-    "report": "validation/migration_114/OFFLINE42_MELEE_REGRESSION_REPAIR_REPORT.md",
-    "acceptance": "validation/requirements_b18/incidents/P0-B18-AUTOMATIC-MELEE-BUDGET-LIVENESS-REGRESSION-10/HOTFIX10_ACCEPTANCE_CASES.json",
-    "functional_lua_files": 9,
-    "scoped_source_corrections": 9,
-    "new_cases": 40,
-    "remaining": "Original initial denial branch not established; supplied raw console log unavailable, exact b839638 native reference pending, installed-byte identity pending. Runtime callback order, actual shared ledger liveness, basic native melee execution/attribution, existing valid special lanes and cross-family coexistence need independent OFFLINE42 evidence.",
-    "executable_acceptance": "NOT_ATTEMPTED",
-    "runtime_confirmation": "PENDING",
-    "reported_evidence": {
-      "qualification": "USER_SUPPLIED_EXCERPTS_AND_IDENTITIES_ONLY_RAW_FILE_UNAVAILABLE",
-      "raw_log_name": "console-2026-12-08-12.22.47-b0a525c0-380e-4c6f-8b23-896a2f5fe359 — kopia.log",
-      "reported_sha256": "fccb29b40fc6e2bf6e056fd2b1f552ce3678d9115e6108679df10a2fac716fc8",
-      "reported_bytes": 1516537,
-      "reported_lines": 10093,
-      "raw_log_independently_read": false,
-      "runtime_build": "1.14.0-b839638",
-      "content_revision": 143456,
-      "prior_build": "1.14.0-b837429",
-      "prior_content_revision": 143251,
-      "exact_current_build_native_source": "PENDING",
-      "runtime_marker": "OFFLINE39_OR_OFFLINE40",
-      "runtime_source_sha256": "d130604e01bab8c096d8590142cd7b6b6fdeee22ab9d17a8a93413cdfb29c3ba",
-      "runtime_installed_bytes": "UNVERIFIED",
-      "development_baseline": "OFFLINE41",
-      "startup_excerpts": {
-        "818": "CORE_READY_21",
-        "1045": "PET_READY",
-        "1772": "SIGNING_IN_TO_LOADING_PACKAGES",
-        "hub": "hub_ship",
-        "mission": "hm_strain"
-      },
-      "melee": {
-        "plans": 663,
-        "fallbacks": 663,
-        "native_budget_denied": 0,
-        "confirmed_auto_samples": 0,
-        "cpu_mean_ms": 0.109,
-        "cpu_max_ms": 1,
-        "unknown_starts": 85,
-        "auto_starts": 0,
-        "manual_starts": 0,
-        "sensor_requests": 21630,
-        "sensor_live": 21630,
-        "sensor_target_frames": 4113,
-        "sensor_empty_frames": 17517,
-        "missing_action": 0,
-        "missing_live_action": 0,
-        "reported_explicit_rate_limited_cooperative_stops": 25,
-        "initial_denial_branch": "UNESTABLISHED"
-      },
-      "normal_shutdown": "NOT_ESTABLISHED"
-    },
     "source_status": "SOURCE_CORRECTED_POSITIVE_TRAINING_GROUND_EXCERPTS_FULL_CONFIRMATION_PENDING",
-    "offline43_evidence": "validation/migration_114/OFFLINE43_PRIOR_ACCEPTANCE_EVIDENCE.json",
-    "offline43_evidence_qualification": "PARTIAL_POSITIVE_USER_SUPPLIED_EXCERPT_EVIDENCE_NOT_FORMAL_ACCEPTANCE"
+    "remaining": "Original initial denial branch not established; supplied raw console log unavailable, exact b839638 native reference pending, installed-byte identity pending. Runtime callback order, actual shared ledger liveness, basic native melee execution/attribution, existing valid special lanes and cross-family coexistence need independent OFFLINE42 evidence.",
+    "executable_acceptance": "NOT_ATTEMPTED"
   },
   {
     "group": "P0-B18-NATIVE-STARTUP-BACKEND-REGRESSION-09",
     "source_status": "SOURCE_CORRECTED_POSITIVE_USER_SUPPLIED_RUNTIME_EXCERPTS_FULL_CONFIRMATION_PENDING",
     "remaining": "Independent raw log, exact installed-byte verifier, Core/Pet and all-mod readiness, gameplay/reconnect/shutdown. User reports successful startup/login/hub; all formal 32 cases unchanged.",
-    "executable_acceptance": "NOT_ATTEMPTED",
-    "user_reported_evidence": {
-      "checkpoint": "OFFLINE-40",
-      "reported_after": "OFFLINE-39",
-      "kind": "USER_REPORTED",
-      "quote": "uruchamia się, jestem w morningstarze",
-      "USER_REPORTED_GAME_START": "PASS",
-      "USER_REPORTED_BACKEND_LOGIN": "PASS",
-      "USER_REPORTED_HUB_ENTRY": "PASS",
-      "RAW_RUNTIME_LOG_CONFIRMATION": "PENDING",
-      "INSTALLED_BYTE_IDENTITY": "PENDING",
-      "ALL_MODS_RUNTIME_READINESS": "PENDING",
-      "core_pet_diagnostics": "PENDING",
-      "gameplay": "PENDING",
-      "reconnect": "PENDING",
-      "shutdown": "PENDING",
-      "formal_executable_acceptance": "NOT_ATTEMPTED",
-      "runtime_marker_current": "UNVERIFIED"
-    },
-    "offline42_reported_log_excerpts": {
-      "818": "CORE_READY_21",
-      "1045": "PET_READY",
-      "1772": "SIGNING_IN_TO_LOADING_PACKAGES",
-      "hub": "hub_ship",
-      "mission": "hm_strain"
-    },
-    "offline42_evidence_qualification": "USER_SUPPLIED_EXCERPTS_AND_IDENTITIES_ONLY_RAW_FILE_UNAVAILABLE",
-    "offline43_evidence": "validation/migration_114/OFFLINE43_PRIOR_ACCEPTANCE_EVIDENCE.json",
-    "offline43_evidence_qualification": "PARTIAL_POSITIVE_USER_SUPPLIED_EXCERPT_EVIDENCE_NOT_FORMAL_ACCEPTANCE"
+    "executable_acceptance": "NOT_ATTEMPTED"
   },
   {
     "group": "OFFLINE40-AUTOLOOT-PICKUP-CHEST-NATIVE-INTERACTION-AUDIT",
     "source_status": "READ_ONLY_AUDIT_COMPLETE_FOR_SUPPLIED_LUA_SOURCE",
     "remaining": "Native fixed-frame retargeting/latency, server RPC without request nonce, client free-vs-store origin ambiguity and live asset overrides need independent evidence. Conservative holds in active/unknown Expedition shop and ambiguous same-object delivery. No new camera assistance. All 83 AutoLoot acceptance definitions (53 original + 30 supplementary) NOT_ATTEMPTED.",
-    "executable_acceptance": "NOT_ATTEMPTED",
-    "implementation": "PARTIAL_SOURCE_CORRECTED_AWAITING_EXTERNAL_EVIDENCE",
-    "evidence_report": "validation/migration_114/OFFLINE40_AUTOLOOT_NATIVE_INTERACTION_AUDIT.md"
+    "executable_acceptance": "NOT_ATTEMPTED"
   },
   {
     "group": "OFFLINE41-AUTOLOOT-NATIVE-SELECTION-LIFECYCLE",
     "status": "PARTIAL_SOURCE_CORRECTED_AWAITING_EXTERNAL_EVIDENCE",
-    "source_contracts": "validation/migration_114/OFFLINE41_AUTOLOOT_SOURCE_CONTRACTS.json",
-    "acceptance": "validation/migration_114/OFFLINE41_AUTOLOOT_ACCEPTANCE.json",
-    "report": "validation/migration_114/OFFLINE41_AUTOLOOT_IMPLEMENTATION_REPORT.md",
-    "findings": 15,
-    "scoped_complete": 8,
-    "partial": 6,
-    "preserved_policy": 1,
-    "prior_cases": 53,
-    "new_cases": 30,
-    "functional_lua_files": 3,
-    "remaining": "Native fixed-frame retargeting/latency, server RPC without request nonce, client free-vs-store origin ambiguity and live asset overrides need independent evidence. Conservative holds in active/unknown Expedition shop and ambiguous same-object delivery. No new camera assistance. All 83 AutoLoot acceptance definitions (53 original + 30 supplementary) NOT_ATTEMPTED.",
-    "executable_acceptance": "NOT_ATTEMPTED",
     "source_status": "PARTIAL_SOURCE_CORRECTED_AWAITING_EXTERNAL_EVIDENCE",
-    "offline43_evidence": "validation/migration_114/OFFLINE43_PRIOR_ACCEPTANCE_EVIDENCE.json",
-    "offline43_evidence_qualification": "PARTIAL_POSITIVE_USER_SUPPLIED_EXCERPT_EVIDENCE_NOT_FORMAL_ACCEPTANCE"
+    "remaining": "Native fixed-frame retargeting/latency, server RPC without request nonce, client free-vs-store origin ambiguity and live asset overrides need independent evidence. Conservative holds in active/unknown Expedition shop and ambiguous same-object delivery. No new camera assistance. All 83 AutoLoot acceptance definitions (53 original + 30 supplementary) NOT_ATTEMPTED.",
+    "executable_acceptance": "NOT_ATTEMPTED"
   },
   {
     "group": "M114-01A",
     "source_status": "COMPLETE_STRUCTURAL_SOURCE_REPLACEMENT",
-    "executable_acceptance": "NOT_ATTEMPTED",
+    "remaining": "Native normalized full tree, manifest and path/byte delta.",
     "required_external_evidence": "Actual native hook installation, live exact owner/arguments/return and runtime effects where relevant; no claimed outcome.",
-    "remaining": "Native normalized full tree, manifest and path/byte delta."
+    "executable_acceptance": "NOT_ATTEMPTED"
   },
   {
     "group": "M114-01B",
     "source_status": "IN_PROGRESS",
-    "executable_acceptance": "NOT_ATTEMPTED",
+    "remaining": "975 current Lua; 865 without targeted review; 12 whole literal localization data reviews; package-wide focused startup literal screen is not complete whole-file compatibility.",
     "required_external_evidence": "Actual native hook installation, live exact owner/arguments/return and runtime effects where relevant; no claimed outcome.",
-    "remaining": "975 current Lua; 865 without targeted review; 12 whole literal localization data reviews; package-wide focused startup literal screen is not complete whole-file compatibility."
+    "executable_acceptance": "NOT_ATTEMPTED"
   },
   {
     "group": "M114-01C-TALENT",
     "source_status": "PARTIAL_SOURCE",
-    "executable_acceptance": "NOT_ATTEMPTED",
+    "remaining": "Custom multi-tier descendants, choice-dependent exclusive swaps, specialization/restore and other native consumers remain open.",
     "required_external_evidence": "Actual native hook installation, live exact owner/arguments/return and runtime effects where relevant; no claimed outcome.",
-    "remaining": "Custom multi-tier descendants, choice-dependent exclusive swaps, specialization/restore and other native consumers remain open."
+    "executable_acceptance": "NOT_ATTEMPTED"
   },
   {
     "group": "M114-01C-TALENT-UNCAPPED-ROOT",
     "source_status": "SOURCE_IMPLEMENTED",
-    "executable_acceptance": "NOT_ATTEMPTED",
-    "required_external_evidence": "With custom dependent removal enabled, right click a native-available stat/iconic node at tier 2 of 3. Refund only selected one-tier descendants that would lose their sole qualifying route, then let native input take exactly one root tier. A descendant with an alternative qualifying parent must stay. If the remaining tier loses a spending gate or native admission is locked, preserve the native click without custom descendant refunds."
+    "required_external_evidence": "With custom dependent removal enabled, right click a native-available stat/iconic node at tier 2 of 3. Refund only selected one-tier descendants that would lose their sole qualifying route, then let native input take exactly one root tier. A descendant with an alternative qualifying parent must stay. If the remaining tier loses a spending gate or native admission is locked, preserve the native click without custom descendant refunds.",
+    "executable_acceptance": "NOT_ATTEMPTED"
   },
   {
     "group": "M114-01C-SMARTTAG",
     "source_status": "PARTIAL_SOURCE",
-    "executable_acceptance": "NOT_ATTEMPTED",
+    "remaining": "Existing companion plural baseline and owner capacity finite subcontracts completed; AutoTag exact requested ID/current owner/group, decoder known empty and support/loot caller integrated. Full Dauntless double-tag native event/producer and remote causality/other consumers remain.",
     "required_external_evidence": "Actual native hook installation, live exact owner/arguments/return and runtime effects where relevant; no claimed outcome.",
-    "remaining": "Existing companion plural baseline and owner capacity finite subcontracts completed; AutoTag exact requested ID/current owner/group, decoder known empty and support/loot caller integrated. Full Dauntless double-tag native event/producer and remote causality/other consumers remain."
+    "executable_acceptance": "NOT_ATTEMPTED"
   },
   {
     "group": "M114-01C-HOTJOIN",
     "source_status": "SOURCE_CORRECTED_AWAITING_EXTERNAL_VALIDATION",
-    "executable_acceptance": "NOT_ATTEMPTED",
+    "remaining": "LoadingBar and SmartMatchmaking current flag/RPC; no observed runtime installation.",
     "required_external_evidence": "Actual native hook installation, live exact owner/arguments/return and runtime effects where relevant; no claimed outcome.",
-    "remaining": "LoadingBar and SmartMatchmaking current flag/RPC; no observed runtime installation."
+    "executable_acceptance": "NOT_ATTEMPTED"
   },
   {
     "group": "M114-01C-SHOT",
     "source_status": "PARTIAL_SOURCE",
-    "executable_acceptance": "NOT_ATTEMPTED",
+    "remaining": "Six native signatures and pellet callback indexed and adapter reconciled; InformationOverload projectile callback repaired. Review all hook registration, beam lifecycle and native damage/payment contracts.",
     "required_external_evidence": "Actual native hook installation, live exact owner/arguments/return and runtime effects where relevant; no claimed outcome.",
-    "remaining": "Six native signatures and pellet callback indexed and adapter reconciled; InformationOverload projectile callback repaired. Review all hook registration, beam lifecycle and native damage/payment contracts."
+    "executable_acceptance": "NOT_ATTEMPTED"
   },
   {
     "group": "M114-01C-FLAMER",
     "source_status": "PARTIAL_SOURCE",
-    "executable_acceptance": "NOT_ATTEMPTED",
+    "remaining": "PARTIAL: selected separate special gas forecast, original native resource action, matching live range tweak. Complete gas/burst/beam effect geometry, burn and receipts, all staff and plasma contracts.",
     "required_external_evidence": "Actual native hook installation, live exact owner/arguments/return and runtime effects where relevant; no claimed outcome.",
-    "remaining": "PARTIAL: selected separate special gas forecast, original native resource action, matching live range tweak. Complete gas/burst/beam effect geometry, burn and receipts, all staff and plasma contracts."
+    "executable_acceptance": "NOT_ATTEMPTED"
   },
   {
     "group": "M114-01C-RESOURCE",
     "source_status": "PARTIAL_SOURCE",
-    "executable_acceptance": "NOT_ATTEMPTED",
+    "remaining": "Live native regen enable/pause/should-update/drain gating, distinct prospective slope, final selected-slot enable/shared active admission and qualified paid normal return rearm added. All-class G, toggle/drain variant terminal and all six shared Faith routes remain incomplete.",
     "required_external_evidence": "Actual native hook installation, live exact owner/arguments/return and runtime effects where relevant; no claimed outcome.",
-    "remaining": "Live native regen enable/pause/should-update/drain gating, distinct prospective slope, final selected-slot enable/shared active admission and qualified paid normal return rearm added. All-class G, toggle/drain variant terminal and all six shared Faith routes remain incomplete."
+    "executable_acceptance": "NOT_ATTEMPTED"
   },
   {
     "group": "M114-01C-PENANCE",
     "source_status": "PARTIAL_SOURCE",
-    "executable_acceptance": "NOT_ATTEMPTED",
+    "remaining": "Preserved Holy exact native observer; Prayer actual native owner protection stat observer added. Full objective producer/variant/dependency/area-only route pending.",
     "required_external_evidence": "Actual native hook installation, live exact owner/arguments/return and runtime effects where relevant; no claimed outcome.",
-    "remaining": "Preserved Holy exact native observer; Prayer actual native owner protection stat observer added. Full objective producer/variant/dependency/area-only route pending."
+    "executable_acceptance": "NOT_ATTEMPTED"
   },
   {
     "group": "M114-01C-OTHER",
     "source_status": "PENDING_SEMANTIC_REVIEW",
-    "executable_acceptance": "NOT_ATTEMPTED",
+    "remaining": "Changed symbols and require sites indexed; dynamic modules, callbacks, UI, Expedition, health, enemy, prediction, effects and Decode synchronizers require semantic review.",
     "required_external_evidence": "Actual native hook installation, live exact owner/arguments/return and runtime effects where relevant; no claimed outcome.",
-    "remaining": "Changed symbols and require sites indexed; dynamic modules, callbacks, UI, Expedition, health, enemy, prediction, effects and Decode synchronizers require semantic review."
+    "executable_acceptance": "NOT_ATTEMPTED"
   },
   {
     "group": "M114-02A",
     "source_status": "INITIAL_EXPLICIT_INVENTORY",
-    "executable_acceptance": "NOT_ATTEMPTED",
+    "remaining": "218 explicit weapon registry entries; 15 additions including nine marks; full action and transitive contracts pending.",
     "required_external_evidence": "Actual native hook installation, live exact owner/arguments/return and runtime effects where relevant; no claimed outcome.",
-    "remaining": "218 explicit weapon registry entries; 15 additions including nine marks; full action and transitive contracts pending."
+    "executable_acceptance": "NOT_ATTEMPTED"
   },
   {
     "group": "M114-02B",
     "source_status": "PENDING_CONTRACT_REVIEW",
-    "executable_acceptance": "NOT_ATTEMPTED",
+    "remaining": "All melee mark, shared action and special-state semantics.",
     "required_external_evidence": "Actual native hook installation, live exact owner/arguments/return and runtime effects where relevant; no claimed outcome.",
-    "remaining": "All melee mark, shared action and special-state semantics."
+    "executable_acceptance": "NOT_ATTEMPTED"
   },
   {
     "group": "M114-02C",
     "source_status": "PARTIAL_SOURCE",
-    "executable_acceptance": "NOT_ATTEMPTED",
+    "remaining": "PARTIAL: special gas forecast and native range tweak correction only; all current ranged family contracts incl. Crossbow/Meltagun/Flamer Pistol full routes, staff/plasma pending.",
     "required_external_evidence": "Actual native hook installation, live exact owner/arguments/return and runtime effects where relevant; no claimed outcome.",
-    "remaining": "PARTIAL: special gas forecast and native range tweak correction only; all current ranged family contracts incl. Crossbow/Meltagun/Flamer Pistol full routes, staff/plasma pending."
+    "executable_acceptance": "NOT_ATTEMPTED"
   },
   {
     "group": "M114-02D",
     "source_status": "PARTIAL_SOURCE",
-    "executable_acceptance": "NOT_ATTEMPTED",
+    "remaining": "Exact owned Holy recipient buff instance and subsequent host native proc stack/refresh readback added. Actual protected-hit, revive and Empowering damage outcomes, variant lifecycle/refresh across both slots and remote effect authority remain incomplete. Existing qualifying fire at a hostile anchor is eligible even when group staggered; exact native liquid observer retained. Area-only no-enemy targeting, actual host projectile/effect variants, failed/cancelled lifecycle and all-slot return still require implementation/evidence. Four pending routes.",
     "required_external_evidence": "Actual native hook installation, live exact owner/arguments/return and runtime effects where relevant; no claimed outcome.",
-    "remaining": "Exact owned Holy recipient buff instance and subsequent host native proc stack/refresh readback added. Actual protected-hit, revive and Empowering damage outcomes, variant lifecycle/refresh across both slots and remote effect authority remain incomplete. Existing qualifying fire at a hostile anchor is eligible even when group staggered; exact native liquid observer retained. Area-only no-enemy targeting, actual host projectile/effect variants, failed/cancelled lifecycle and all-slot return still require implementation/evidence. Four pending routes."
+    "executable_acceptance": "NOT_ATTEMPTED"
   },
   {
     "group": "M114-02E",
     "source_status": "PARTIAL_SOURCE",
-    "executable_acceptance": "NOT_ATTEMPTED",
+    "remaining": "15 previous targeted producer-site records retained; Prayer native observer wired, Holy unchanged; full generated IDs, dependencies and 117 historical deferred remain.",
     "required_external_evidence": "Actual native hook installation, live exact owner/arguments/return and runtime effects where relevant; no claimed outcome.",
-    "remaining": "15 previous targeted producer-site records retained; Prayer native observer wired, Holy unchanged; full generated IDs, dependencies and 117 historical deferred remain."
+    "executable_acceptance": "NOT_ATTEMPTED"
   },
   {
     "group": "M114-02F",
     "source_status": "PENDING_CONTRACT_REVIEW",
-    "executable_acceptance": "NOT_ATTEMPTED",
+    "remaining": "Other native gameplay/UI/Expedition, disablers, effects and minigame lifecycle.",
     "required_external_evidence": "Actual native hook installation, live exact owner/arguments/return and runtime effects where relevant; no claimed outcome.",
-    "remaining": "Other native gameplay/UI/Expedition, disablers, effects and minigame lifecycle."
+    "executable_acceptance": "NOT_ATTEMPTED"
   },
   {
     "group": "M114-03",
     "source_status": "PARTIAL_SOURCE",
-    "executable_acceptance": "NOT_ATTEMPTED",
+    "remaining": "Live native regen enable/pause/should-update/drain gating, distinct prospective slope, final selected-slot enable/shared active admission and qualified paid normal return rearm added. All-class G, toggle/drain variant terminal and all six shared Faith routes remain incomplete. 0/6 complete.",
     "required_external_evidence": "Actual native hook installation, live exact owner/arguments/return and runtime effects where relevant; no claimed outcome.",
-    "remaining": "Live native regen enable/pause/should-update/drain gating, distinct prospective slope, final selected-slot enable/shared active admission and qualified paid normal return rearm added. All-class G, toggle/drain variant terminal and all six shared Faith routes remain incomplete. 0/6 complete."
+    "executable_acceptance": "NOT_ATTEMPTED"
   },
   {
     "group": "M114-04",
     "source_status": "NOT_STARTED",
-    "executable_acceptance": "NOT_ATTEMPTED",
+    "remaining": "Historical DEV26 12/14, pending 12 and 14; DEV27 blocked; DEV28 historical 8/8. Reconcile current contracts before continuation.",
     "required_external_evidence": "Actual native hook installation, live exact owner/arguments/return and runtime effects where relevant; no claimed outcome.",
-    "remaining": "Historical DEV26 12/14, pending 12 and 14; DEV27 blocked; DEV28 historical 8/8. Reconcile current contracts before continuation."
+    "executable_acceptance": "NOT_ATTEMPTED"
   },
   {
     "group": "M114-03-PROACTIVE-FG",
     "source_status": "PARTIAL_SOURCE",
-    "executable_acceptance": "NOT_ATTEMPTED",
+    "remaining": "Live native regen enable/pause/should-update/drain gating, distinct prospective slope, final selected-slot enable/shared active admission and qualified paid normal return rearm added. All-class G, toggle/drain variant terminal and all six shared Faith routes remain incomplete.",
     "required_external_evidence": "Complete mandatory source first, then independent native runtime and acceptance.",
-    "remaining": "Live native regen enable/pause/should-update/drain gating, distinct prospective slope, final selected-slot enable/shared active admission and qualified paid normal return rearm added. All-class G, toggle/drain variant terminal and all six shared Faith routes remain incomplete."
+    "executable_acceptance": "NOT_ATTEMPTED"
   },
   {
     "group": "M114-03-DAUNTLESS",
     "source_status": "PARTIAL_SOURCE",
-    "executable_acceptance": "NOT_ATTEMPTED",
+    "remaining": "6 dynamic definitions; two partial Prayer/Holy production routes; 0/6 complete. Four pending routes. See validation/requirements_b18/IMPLEMENTATION_STATE.json.",
     "required_external_evidence": "Complete mandatory source first, then independent native runtime and acceptance.",
-    "remaining": "6 dynamic definitions; two partial Prayer/Holy production routes; 0/6 complete. Four pending routes. See OFFLINE44_SOURCE_CONTRACTS.json."
+    "executable_acceptance": "NOT_ATTEMPTED"
   },
   {
     "group": "M114-02-BALANCE",
     "source_status": "PARTIAL_SOURCE",
-    "executable_acceptance": "NOT_ATTEMPTED",
+    "remaining": "437 candidate paths and 8 targeted semantic rows (445 total). No new balance reconciliation.",
     "required_external_evidence": "Complete mandatory source first, then independent native runtime and acceptance.",
-    "remaining": "437 candidate paths and 8 targeted semantic rows (445 total). No new balance reconciliation."
+    "executable_acceptance": "NOT_ATTEMPTED"
   },
   {
     "group": "OFFLINE34-SMM-PUBLIC",
     "source_status": "SOURCE_CORRECTED",
-    "executable_acceptance": "NOT_ATTEMPTED",
-    "remaining": "No public unknown placeholders; internal uncertainty, current stage and bounded local insertion; independent runtime acceptance pending."
+    "remaining": "No public unknown placeholders; internal uncertainty, current stage and bounded local insertion; independent runtime acceptance pending.",
+    "executable_acceptance": "NOT_ATTEMPTED"
   },
   {
     "group": "OFFLINE34-SMM-CATALOG",
     "source_status": "EXTERNAL_ROUTE_EVIDENCE_PENDING",
-    "executable_acceptance": "NOT_ATTEMPTED",
-    "remaining": "EXTERNAL_ROUTE_EVIDENCE_PENDING: exact compiled level-flow activation graph or complete qualified from-start native route capture absent; no invented stage order, reachability or total. 22 historical numbered, 24 phase-only objectives and 11 variant entries unresolved."
+    "remaining": "EXTERNAL_ROUTE_EVIDENCE_PENDING: exact compiled level-flow activation graph or complete qualified from-start native route capture absent; no invented stage order, reachability or total. 22 historical numbered, 24 phase-only objectives and 11 variant entries unresolved.",
+    "executable_acceptance": "NOT_ATTEMPTED"
   },
   {
     "group": "OFFLINE34-SMM-CLOCK",
     "source_status": "PARTIAL_SOURCE",
-    "executable_acceptance": "NOT_ATTEMPTED",
-    "remaining": "Existing InformationOverload timer authority now exposes current ordinary/Solo/Mortis tracker scalar snapshot. Exact native manager/session/character/current mission and available sync entry anchor; full entry no suffix, partial origin marked approximate. Unqualified or missing anchor yields stage-only after bounded existing readiness. Reconnect and actual entry evidence remain partially unresolved."
+    "remaining": "Existing InformationOverload timer authority now exposes current ordinary/Solo/Mortis tracker scalar snapshot. Exact native manager/session/character/current mission and available sync entry anchor; full entry no suffix, partial origin marked approximate. Unqualified or missing anchor yields stage-only after bounded existing readiness. Reconnect and actual entry evidence remain partially unresolved.",
+    "executable_acceptance": "NOT_ATTEMPTED"
   },
   {
     "group": "OFFLINE34-FIRE",
     "source_status": "PARTIAL_SOURCE",
-    "executable_acceptance": "NOT_ATTEMPTED",
-    "remaining": "SemiAutoHold fresh native selected pressed admission; prior automatic/burst/charge/gas owners preserved. Full mode coverage remains mandatory."
+    "remaining": "SemiAutoHold fresh native selected pressed admission; prior automatic/burst/charge/gas owners preserved. Full mode coverage remains mandatory.",
+    "executable_acceptance": "NOT_ATTEMPTED"
   },
   {
     "group": "OFFLINE34-DAEMONHOST",
     "source_status": "PARTIAL_SOURCE",
-    "executable_acceptance": "NOT_ATTEMPTED",
-    "remaining": "Verified direct selected hitscan at uncommitted idle/aim only; other modes and exact dormant event exceptions unresolved."
+    "remaining": "Verified direct selected hitscan at uncommitted idle/aim only; other modes and exact dormant event exceptions unresolved.",
+    "executable_acceptance": "NOT_ATTEMPTED"
   },
   {
     "group": "OFFLINE34-GEOMETRY",
     "source_status": "PARTIAL_SOURCE",
-    "executable_acceptance": "NOT_ATTEMPTED",
-    "remaining": "Native current zone/actor and selected collision reviewed; valid vector correction; new-family/new-breed reconciliation pending."
+    "remaining": "Native current zone/actor and selected collision reviewed; valid vector correction; new-family/new-breed reconciliation pending.",
+    "executable_acceptance": "NOT_ATTEMPTED"
   },
   {
     "group": "M114-01C-SMARTTAG-PLURAL_BASELINE",
     "source_status": "IMPLEMENTED_AWAITING_EXTERNAL_VALIDATION",
-    "executable_acceptance": "NOT_ATTEMPTED",
-    "remaining": "Finite existing companion baseline and revalidation, full IDs/owner/template/target/reply snapshot; exact new ID, known-empty decoder route; native manual fallback preserved. Client causal acknowledgement and other Dauntless double-tag semantics not included."
+    "remaining": "Finite existing companion baseline and revalidation, full IDs/owner/template/target/reply snapshot; exact new ID, known-empty decoder route; native manual fallback preserved. Client causal acknowledgement and other Dauntless double-tag semantics not included.",
+    "executable_acceptance": "NOT_ATTEMPTED"
   },
   {
     "group": "M114-01C-SMARTTAG-OWNER_GROUP",
     "source_status": "IMPLEMENTED_AWAITING_EXTERNAL_VALIDATION",
-    "executable_acceptance": "NOT_ATTEMPTED",
-    "remaining": "Native current owner group capacity for existing automatic companion/AutoTag/AutoLoot/SmartSupport requests; exact remembered auto replacement only; no manual eviction. Native races and remote acknowledgement independently unvalidated."
+    "remaining": "Native current owner group capacity for existing automatic companion/AutoTag/AutoLoot/SmartSupport requests; exact remembered auto replacement only; no manual eviction. Native races and remote acknowledgement independently unvalidated.",
+    "executable_acceptance": "NOT_ATTEMPTED"
   },
   {
     "group": "M114-01B-LITERAL-LOCALIZATIONS",
     "source_status": "IMPLEMENTED_AWAITING_EXTERNAL_VALIDATION",
-    "executable_acceptance": "NOT_ATTEMPTED",
-    "remaining": "12 complete literal localization data-file semantic reviews (UNAFFECTED_SOURCE), not framework/mod certification. Runtime loader behavior not tested."
+    "remaining": "12 complete literal localization data-file semantic reviews (UNAFFECTED_SOURCE), not framework/mod certification. Runtime loader behavior not tested.",
+    "executable_acceptance": "NOT_ATTEMPTED"
   },
   {
     "group": "OFFLINE36-GODROLL-NINE-PREFERRED",
@@ -776,155 +418,132 @@
   {
     "group": "OFFLINE44-NATIVE-RENEWAL",
     "source_status": "IMPLEMENTED_AWAITING_EXTERNAL_VALIDATION",
-    "record": "validation/migration_114/OFFLINE44_SOURCE_CONTRACTS.json",
     "remaining": "Live native regen enable/pause/should-update/drain gating, distinct prospective slope, final selected-slot enable/shared active admission and qualified paid normal return rearm added. All-class G, toggle/drain variant terminal and all six shared Faith routes remain incomplete.",
     "executable_acceptance": "NOT_ATTEMPTED"
   },
   {
     "group": "OFFLINE44-FINAL-ADMISSION",
     "source_status": "IMPLEMENTED_AWAITING_EXTERNAL_VALIDATION",
-    "record": "validation/migration_114/OFFLINE44_SOURCE_CONTRACTS.json",
     "remaining": "Live native regen enable/pause/should-update/drain gating, distinct prospective slope, final selected-slot enable/shared active admission and qualified paid normal return rearm added. All-class G, toggle/drain variant terminal and all six shared Faith routes remain incomplete.",
     "executable_acceptance": "NOT_ATTEMPTED"
   },
   {
     "group": "OFFLINE44-PAID-RETURN-REARM",
     "source_status": "IMPLEMENTED_AWAITING_EXTERNAL_VALIDATION",
-    "record": "validation/migration_114/OFFLINE44_SOURCE_CONTRACTS.json",
     "remaining": "Live native regen enable/pause/should-update/drain gating, distinct prospective slope, final selected-slot enable/shared active admission and qualified paid normal return rearm added. All-class G, toggle/drain variant terminal and all six shared Faith routes remain incomplete.",
     "executable_acceptance": "NOT_ATTEMPTED"
   },
   {
     "group": "OFFLINE44-HOLY-RECIPIENT-PROC",
     "source_status": "IMPLEMENTED_AWAITING_EXTERNAL_VALIDATION",
-    "record": "validation/migration_114/OFFLINE44_SOURCE_CONTRACTS.json",
     "remaining": "Exact owned Holy recipient buff instance and subsequent host native proc stack/refresh readback added. Actual protected-hit, revive and Empowering damage outcomes, variant lifecycle/refresh across both slots and remote effect authority remain incomplete.",
     "executable_acceptance": "NOT_ATTEMPTED"
   },
   {
     "group": "OFFLINE44-HOLY-FIRE-ANCHOR",
     "source_status": "IMPLEMENTED_AWAITING_EXTERNAL_VALIDATION",
-    "record": "validation/migration_114/OFFLINE44_SOURCE_CONTRACTS.json",
     "remaining": "Existing qualifying fire at a hostile anchor is eligible even when group staggered; exact native liquid observer retained. Area-only no-enemy targeting, actual host projectile/effect variants, failed/cancelled lifecycle and all-slot return still require implementation/evidence.",
     "executable_acceptance": "NOT_ATTEMPTED"
   },
   {
     "group": "OFFLINE44-RENEWABLE-G-RESOURCE",
     "source_status": "IMPLEMENTED_AWAITING_EXTERNAL_VALIDATION",
-    "record": "validation/migration_114/OFFLINE44_SOURCE_CONTRACTS.json",
     "remaining": "Live native regen enable/pause/should-update/drain gating, distinct prospective slope, final selected-slot enable/shared active admission and qualified paid normal return rearm added. All-class G, toggle/drain variant terminal and all six shared Faith routes remain incomplete.",
     "executable_acceptance": "NOT_ATTEMPTED"
   },
   {
     "group": "HOTFIX12-TYPED-SELECTION",
     "source_status": "IMPLEMENTED_AWAITING_EXTERNAL_VALIDATION",
-    "record": "validation/migration_114/OFFLINE45_SOURCE_CONTRACTS.json",
     "remaining": "Exact runtime-build native source and installed-byte verifier pending. Native talent choice/layout variants, budgets, managed saves, actual native promises and readback/recovery require independent runtime acceptance. Conservative rejection of ambiguous legacy or unknown specialization data is intentional. InformationOverload build_copy legacy scalar path remains frozen under pinned exception policy; no whole-file certification.",
     "executable_acceptance": "NOT_ATTEMPTED"
   },
   {
     "group": "HOTFIX12-NATIVE-DISPATCH",
     "source_status": "IMPLEMENTED_AWAITING_EXTERNAL_VALIDATION",
-    "record": "validation/migration_114/OFFLINE45_SOURCE_CONTRACTS.json",
     "remaining": "Exact runtime-build native source and installed-byte verifier pending. Native talent choice/layout variants, budgets, managed saves, actual native promises and readback/recovery require independent runtime acceptance. Conservative rejection of ambiguous legacy or unknown specialization data is intentional. InformationOverload build_copy legacy scalar path remains frozen under pinned exception policy; no whole-file certification.",
     "executable_acceptance": "NOT_ATTEMPTED"
   },
   {
     "group": "HOTFIX12-PRESET-IDENTITY",
     "source_status": "IMPLEMENTED_AWAITING_EXTERNAL_VALIDATION",
-    "record": "validation/migration_114/OFFLINE45_SOURCE_CONTRACTS.json",
     "remaining": "Exact runtime-build native source and installed-byte verifier pending. Native talent choice/layout variants, budgets, managed saves, actual native promises and readback/recovery require independent runtime acceptance. Conservative rejection of ambiguous legacy or unknown specialization data is intentional. InformationOverload build_copy legacy scalar path remains frozen under pinned exception policy; no whole-file certification.",
     "executable_acceptance": "NOT_ATTEMPTED"
   },
   {
     "group": "HOTFIX12-FAILURE-LIFECYCLE",
     "source_status": "IMPLEMENTED_AWAITING_EXTERNAL_VALIDATION",
-    "record": "validation/migration_114/OFFLINE45_SOURCE_CONTRACTS.json",
     "remaining": "Exact runtime-build native source and installed-byte verifier pending. Native talent choice/layout variants, budgets, managed saves, actual native promises and readback/recovery require independent runtime acceptance. Conservative rejection of ambiguous legacy or unknown specialization data is intentional. InformationOverload build_copy legacy scalar path remains frozen under pinned exception policy; no whole-file certification.",
     "executable_acceptance": "NOT_ATTEMPTED"
   },
   {
     "group": "OFFLINE45-H40-BROKER",
     "source_status": "IMPLEMENTED_AWAITING_EXTERNAL_VALIDATION",
-    "record": "validation/migration_114/OFFLINE45_SOURCE_CONTRACTS.json",
     "remaining": "Live class applicability and approved paid preferences external; 47 existing Dauntless profiles retained, additional one broker provisional.",
     "executable_acceptance": "NOT_ATTEMPTED"
   },
   {
     "group": "OFFLINE45-DEV26-12",
     "source_status": "IMPLEMENTED_AWAITING_EXTERNAL_VALIDATION",
-    "record": "validation/migration_114/OFFLINE45_SOURCE_CONTRACTS.json",
     "remaining": "Exact native M1 explosion/M2 gas death-primer conditional positive opportunity in chemical_value30: surviving first hit, one bounded toxin tick lethal forecast, no existing primer, exact native templates and current owner stats, bounded live recipient/geometry/cover, M1 close damage or M2 one-stack tick on qualified recipient; decision credit 0.25, not probability or server receipt. Existing Core admission, resource/transition cost, fresh commit check and native effect observer preserved. Unknown cases keep conservative behavior. Independent actual server effect and liveness pending.",
     "executable_acceptance": "NOT_ATTEMPTED"
   },
   {
     "group": "OFFLINE45-DEV26-14",
     "source_status": "IMPLEMENTED_AWAITING_EXTERNAL_VALIDATION",
-    "record": "validation/migration_114/OFFLINE45_SOURCE_CONTRACTS.json",
     "remaining": "Source-only historical closure; no full 1.14 unit reconciliation or runtime proof.",
     "executable_acceptance": "NOT_ATTEMPTED"
   },
   {
     "group": "HOTFIX13-MARKER-SCALAR",
     "source_status": "SOURCE_CORRECTED_AWAITING_EXTERNAL_RUNTIME_CONFIRMATION",
-    "record": "validation/migration_114/OFFLINE46_SOURCE_CONTRACTS.json",
     "remaining": "Current runtime and installed bytes independently unverified.",
     "executable_acceptance": "NOT_ATTEMPTED"
   },
   {
     "group": "HOTFIX13-MARKER-TYPED-READ",
     "source_status": "SOURCE_CORRECTED_AWAITING_EXTERNAL_RUNTIME_CONFIRMATION",
-    "record": "validation/migration_114/OFFLINE46_SOURCE_CONTRACTS.json",
     "remaining": "Current runtime and installed bytes independently unverified.",
     "executable_acceptance": "NOT_ATTEMPTED"
   },
   {
     "group": "HOTFIX13-PLURAL-BOUNDARY",
     "source_status": "SOURCE_CORRECTED_AWAITING_EXTERNAL_RUNTIME_CONFIRMATION",
-    "record": "validation/migration_114/OFFLINE46_SOURCE_CONTRACTS.json",
     "remaining": "Current runtime and installed bytes independently unverified.",
     "executable_acceptance": "NOT_ATTEMPTED"
   },
   {
     "group": "HOTFIX13-COMPANION-INTENT",
     "source_status": "SOURCE_CORRECTED_AWAITING_EXTERNAL_RUNTIME_CONFIRMATION",
-    "record": "validation/migration_114/OFFLINE46_SOURCE_CONTRACTS.json",
     "remaining": "Current runtime and installed bytes independently unverified.",
     "executable_acceptance": "NOT_ATTEMPTED"
   },
   {
     "group": "HOTFIX14-INPUT-OWNERSHIP",
     "source_status": "PARTIAL_SOURCE_CORRECTED_AWAITING_EXTERNAL_RUNTIME_CONFIRMATION",
-    "record": "validation/migration_114/OFFLINE47_SOURCE_CONTRACTS.json",
     "remaining": "Runtime confirmation, independent physical-input and native return validation pending.",
     "executable_acceptance": "NOT_ATTEMPTED"
   },
   {
     "group": "HOTFIX14-RELEASE-QUALIFICATION",
     "source_status": "PARTIAL_SOURCE_CORRECTED_AWAITING_EXTERNAL_RUNTIME_CONFIRMATION",
-    "record": "validation/migration_114/OFFLINE47_SOURCE_CONTRACTS.json",
     "remaining": "No all-family closure, Holy area-only, both-slot and alternate paths not complete.",
     "executable_acceptance": "NOT_ATTEMPTED"
   },
   {
     "group": "HOTFIX14-CAMERA",
     "source_status": "PARTIAL_SOURCE_CORRECTED_AWAITING_EXTERNAL_RUNTIME_CONFIRMATION",
-    "record": "validation/migration_114/OFFLINE47_SOURCE_CONTRACTS.json",
     "remaining": "Exact observed skyward movement attribution and runtime behavior pending.",
     "executable_acceptance": "NOT_ATTEMPTED"
   },
   {
     "group": "OFFLINE47-BARREL-PARTIAL",
     "source_status": "PARTIAL_SOURCE_CORRECTED_AWAITING_EXTERNAL_RUNTIME_CONFIRMATION",
-    "record": "validation/migration_114/OFFLINE47_SOURCE_CONTRACTS.json",
     "remaining": "Direct ally exposure still held; limited ally-risk tradeoff, serious harm/ledge/knockback and persistent-fire policy not complete.",
     "executable_acceptance": "NOT_ATTEMPTED"
   },
   {
     "group": "M1141-DELTA-14",
     "source_status": "DELTA_14_OF_14_DISPOSITIONED_TARGETED_SOURCE_RECONCILED",
-    "record": "validation/migration_114/OFFLINE51_NATIVE_DELTA_RECONCILIATION.json",
-    "acceptance": "validation/migration_114/OFFLINE51_ACCEPTANCE_CASES.json",
     "remaining": "Exact live 1.14.1 runtime build/installed bytes, all affected acceptance, general 1.14-era semantic work and original DEV27/HOTFIX14/Dauntless contracts remain open.",
     "executable_acceptance": "NOT_ATTEMPTED"
   }

@@ -55,7 +55,7 @@
     "On optout, death, equipment/manual/defense/mission replacement stop emitting immediately but retire pending only through current exact native terminal or explicit UNKNOWN fence, no rearm in same active generation. Keep native physical control and charge cancel ownership. Whole-mission joined_at <=0.2 and difficulty>=4, native won, final native max>=90 and remaining stat zero; no success from local projection."
   ],
   "defining_contract": {
-    "source": "SMARTTIDE_B18_FINAL_IMPLEMENTATION_WORK_QUEUE.json",
+    "source": "validation/requirements_b18/IMPLEMENTATION_WORK_QUEUE.json",
     "contract": {
       "unit_id": "N02-ACCURACY",
       "priority": "P3",
@@ -129,7 +129,7 @@
   },
   "additive_contracts": [
     {
-      "source": "BATCH_RANGED_01_IMPLEMENTATION_UNITS.json",
+      "source": "validation/requirements_b18/IMPLEMENTATION_WORK_QUEUE.json",
       "contract": {
         "unit_id": "N02-ACCURACY",
         "operation": "EXTEND_EXISTING_UNIT",
@@ -236,7 +236,7 @@
       }
     },
     {
-      "source": "BATCH_RANGED_02_IMPLEMENTATION_UNITS.json",
+      "source": "validation/requirements_b18/IMPLEMENTATION_WORK_QUEUE.json",
       "contract": {
         "unit_id": "N02-ACCURACY",
         "operation": "EXTEND_EXISTING",
@@ -358,14 +358,14 @@
           "C01-HOLD",
           "C02-CONTEXT"
         ],
-        "parent_source": "BATCH_RANGED_01_IMPLEMENTATION_UNITS.json",
+        "parent_source": "validation/requirements_b18/IMPLEMENTATION_WORK_QUEUE.json",
         "parent_original_requirement_ids": [
           "31"
         ]
       }
     },
     {
-      "source": "BATCH_RANGED_03_IMPLEMENTATION_UNITS.json",
+      "source": "validation/requirements_b18/IMPLEMENTATION_WORK_QUEUE.json",
       "contract": {
         "unit_id": "N02-ACCURACY",
         "operation": "EXTEND_EXISTING",
@@ -373,7 +373,7 @@
         "priority_contract": {
           "parent_versions": [
             {
-              "source": "SMARTTIDE_B18_FINAL_IMPLEMENTATION_WORK_QUEUE.json",
+              "source": "validation/requirements_b18/IMPLEMENTATION_WORK_QUEUE.json",
               "priority": "P3",
               "dependencies": [
                 "R01-CHEM",
@@ -381,7 +381,7 @@
               ]
             },
             {
-              "source": "BATCH_RANGED_01_IMPLEMENTATION_UNITS.json",
+              "source": "validation/requirements_b18/IMPLEMENTATION_WORK_QUEUE.json",
               "priority": "P4",
               "dependencies": [
                 "R01-BOLT-VALUE",
@@ -389,7 +389,7 @@
               ]
             },
             {
-              "source": "BATCH_RANGED_02_IMPLEMENTATION_UNITS.json",
+              "source": "validation/requirements_b18/IMPLEMENTATION_WORK_QUEUE.json",
               "priority": "P3",
               "dependencies": [
                 "R01-CHEM",
@@ -643,7 +643,7 @@
         ],
         "parent_source": [
           {
-            "file": "SMARTTIDE_B18_FINAL_IMPLEMENTATION_WORK_QUEUE.json",
+            "file": "validation/requirements_b18/IMPLEMENTATION_WORK_QUEUE.json",
             "unit_id": "N02-ACCURACY",
             "priority": "P3",
             "operation": "ORIGINAL",
@@ -652,7 +652,7 @@
             ]
           },
           {
-            "file": "BATCH_RANGED_01_IMPLEMENTATION_UNITS.json",
+            "file": "validation/requirements_b18/IMPLEMENTATION_WORK_QUEUE.json",
             "unit_id": "N02-ACCURACY",
             "priority": "P4",
             "operation": "EXTEND_EXISTING_UNIT",
@@ -661,7 +661,7 @@
             ]
           },
           {
-            "file": "BATCH_RANGED_02_IMPLEMENTATION_UNITS.json",
+            "file": "validation/requirements_b18/IMPLEMENTATION_WORK_QUEUE.json",
             "unit_id": "N02-ACCURACY",
             "priority": "P3",
             "operation": "EXTEND_EXISTING",
@@ -678,7 +678,7 @@
       }
     },
     {
-      "source": "BATCH_RANGED_04_IMPLEMENTATION_UNITS.json",
+      "source": "validation/requirements_b18/IMPLEMENTATION_WORK_QUEUE.json",
       "contract": {
         "unit_id": "N02-ACCURACY",
         "operation": "EXTEND_EXISTING_UNIT",
@@ -879,7 +879,7 @@
       }
     },
     {
-      "source": "BATCH_PENANCES_01_IMPLEMENTATION_UNITS.json",
+      "source": "validation/requirements_b18/IMPLEMENTATION_WORK_QUEUE.json",
       "contract": {
         "extends_unit_id": "N02-ACCURACY",
         "unit_id": "N02-ACCURACY",
@@ -891,27 +891,27 @@
         ],
         "parent_contract_sources": [
           {
-            "file": "SMARTTIDE_B18_FINAL_IMPLEMENTATION_WORK_QUEUE.json",
+            "file": "validation/requirements_b18/IMPLEMENTATION_WORK_QUEUE.json",
             "section": "work_units",
             "priority": "P3"
           },
           {
-            "file": "BATCH_RANGED_01_IMPLEMENTATION_UNITS.json",
+            "file": "validation/requirements_b18/IMPLEMENTATION_WORK_QUEUE.json",
             "section": "existing_unit_extensions",
             "priority": "P4"
           },
           {
-            "file": "BATCH_RANGED_02_IMPLEMENTATION_UNITS.json",
+            "file": "validation/requirements_b18/IMPLEMENTATION_WORK_QUEUE.json",
             "section": "existing_unit_extensions",
             "priority": "P3"
           },
           {
-            "file": "BATCH_RANGED_03_IMPLEMENTATION_UNITS.json",
+            "file": "validation/requirements_b18/IMPLEMENTATION_WORK_QUEUE.json",
             "section": "existing_unit_extensions",
             "priority": "P3"
           },
           {
-            "file": "BATCH_RANGED_04_IMPLEMENTATION_UNITS.json",
+            "file": "validation/requirements_b18/IMPLEMENTATION_WORK_QUEUE.json",
             "section": "existing_unit_extensions",
             "priority": "P3"
           }

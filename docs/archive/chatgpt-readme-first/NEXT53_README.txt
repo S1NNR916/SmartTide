@@ -1,1 +1,0 @@
-NEXT53 PARTIAL / LIVE_UNVERIFIED. Full installer based on NEXT52. Evidence45 preserved. Backend scope and menu acquisition changes; see separate CLEAN_VALIDATION. No claim of full contract completion.

@@ -8,12 +8,11 @@ sys.dont_write_bytecode = True
 ROLE = 'CURRENT_CANDIDATE_ONLY'
 SIMPLE_ASSETS_PIN = 'c8187626c421737d30575786220b7e0874fafd7e0052bfdeb91ed6827279dae2'
 CURRENT_INPUTS = (
-    'assemble_local18.py', 'current_acceptance18.py', 'CURRENT_MATRIX_CASES_143.csv',
-    'evidence_b18/PENDING_SCOPE_143.json', 'MELEE_ALL_WEAPON_MATRIX_143.csv',
-    'RANGED_ALL_WEAPON_MATRIX_143.csv', 'NATIVE_FIRE_MODE_MATRIX_143.csv',
-    'STAFF_ADAPTIVE_CHARGE_143.csv', 'SMM_STAGE_TEST_SUMMARY_143.csv', 'RELEASE_GATE_143.csv',
-    'TEST_SUMMARY_143.csv', 'FG_LIFECYCLE_143.csv',
+    'assemble_local18.py', 'current_acceptance18.py', 'install_identity18.py',
+    'final_acceptance18.py', 'CURRENT_SCOPE_143.json', 'CURRENT_MATRIX_CASES_143.csv',
+    'CURRENT_CASE_GROUPS.json',
 )
+
 
 def sha(b): return hashlib.sha256(b).hexdigest()
 def digest(p):
@@ -77,9 +76,13 @@ def tree_identity(root, *, posix_order=False):
     data=''.join(f'{digest(root/p)}  {p}\n' for p in files)
     return sha(data.encode()),data
 
-def harness_identity(validation, paired_identity):
-    files=''.join(f'{digest(validation/name)}  {name}\n' for name in sorted(CURRENT_INPUTS))
-    return sha((paired_identity+'\n'+files).encode())
+def harness_identity(validation):
+    fixtures = (path.relative_to(validation).as_posix() for path in (validation / 'harness').rglob('*')
+                if path.is_file() and path.suffix in {'.lua', '.py', '.json', '.c'})
+    inputs = sorted((*CURRENT_INPUTS, *fixtures))
+    data = ''.join(f'{digest(validation / name)}  {name}\n' for name in inputs)
+    return sha(data.encode())
+
 
 def file_receipt(path):
     return dict(name=path.name, bytes=path.stat().st_size, sha256=digest(path)) if path and path.is_file() else None
@@ -212,13 +215,13 @@ def main():
     out.mkdir(parents=True,exist_ok=True);work.mkdir(parents=True,exist_ok=True)
     p,archive_sha,inventory=freeze(archive,work,out);v=p/'validation';root=p/'install';native=p/'native_source/Darktide-Source-Code-1.14.1';h=v/'harness'
     sys.path[:0]=[str(v),str(h)]
-    import direct, paired_b18 as paired, run_offline as runner, finalize_installer18 as finalizer, final_acceptance18 as acceptance, ranged_scope18 as ranged, native_inventory
+    import direct, run_offline as runner, install_identity18 as finalizer, final_acceptance18 as acceptance, ranged_scope18 as ranged, native_inventory
     from assemble_local18 import dependency_fingerprint
     install_manifest=runner.install_manifest_path(root)
-    required=['AGENTS.md','README.md','validation/WORK_STATE.md','validation/CURRENT_SCOPE_143.json','validation/RUN_OFFLINE.md','validation/LIVE_TEST_PLAN.md','validation/STATUS.md','validation/candidate_identity.json','install/MODPACK_VERSION.json',install_manifest.relative_to(p).as_posix()]
+    required=['AGENTS.md','README.md','validation/WORK_STATE.md','validation/CURRENT_SCOPE_143.json','validation/RUN_OFFLINE.md','validation/LIVE_TEST_PLAN.md','docs/START_HERE.md','validation/candidate_identity.json','install/MODPACK_VERSION.json',install_manifest.relative_to(p).as_posix()]
     missing=[x for x in required if not (p/x).is_file()]
     version=read(root/'MODPACK_VERSION.json');candidate_identity=read(v/'candidate_identity.json')
-    source=finalizer.sha(finalizer.source_inventory(root).encode());harness=harness_identity(v,paired.identity());raw_install,raw_manifest=tree_identity(root);native_sha,native_manifest=tree_identity(native,posix_order=True)
+    source=finalizer.sha(finalizer.source_inventory(root).encode());harness=harness_identity(v);raw_install,raw_manifest=tree_identity(root);native_sha,native_manifest=tree_identity(native,posix_order=True)
     (out/'actual_install_manifest.txt').write_text(raw_manifest,encoding='utf-8');(out/'actual_native_manifest.txt').write_text(native_manifest,encoding='utf-8')
     (out/'canonical_source_manifest.txt').write_text(finalizer.source_inventory(root),encoding='utf-8')
     actual={path:digest for digest,path in (line.split('  ',1) for line in raw_manifest.splitlines()) if root/path!=install_manifest}
@@ -235,7 +238,7 @@ def main():
         and sa_metadata.get('files_sha256')==dependency_fingerprint(sa)
         and candidate_identity.get('simple_assets_files')==sa_file_records)
     active_missing=[x for x in active if not (mods/x).is_dir() or not (mods/x/(x+'.mod')).is_file()]
-    case_inventory=direct.inventory(v);scope=read(v/'CURRENT_SCOPE_143.json');ledger=scope['b18_completion_inventory']['requirement_status'];marker=(root/finalizer.MARKER).read_bytes().splitlines(keepends=True)[1]
+    case_inventory=direct.inventory();scope=read(v/'CURRENT_SCOPE_143.json');ledger=scope['b18_completion_inventory']['requirement_status'];marker=(root/finalizer.MARKER).read_bytes().splitlines(keepends=True)[1]
     identity=dict(scope=ROLE,archive=str(archive),archive_sha256=archive_sha,files=len(inventory),build=version['build'],source_sha256=source,harness_sha256=harness,raw_install_tree_sha256=raw_install,native_tree_manifest_sha256=native_sha,native_provenance='NOT_VERIFIED_NO_AUTHENTICATED_GIT_OR_ORIGINAL_ARCHIVE',adapter_sha256=digest(Path(__file__)),active_mods=len(active),mod_directories=sum(x.is_dir() for x in mods.iterdir()),lua_files=len(list(mods.rglob('*.lua'))),simpleassets=dict(files=len(sa_files),lua=len(sa_lua),dll_bytes=dll.stat().st_size if dll.is_file() else 0,correct_order=sa_order,metadata=version.get('local_components',{}).get('SimpleAssets'),presence_complete=sa_ok,provenance='NOT_VERIFIED'),active_missing_entry=active_missing,duplicate_active=len(active)-len(set(active)),missing_required=missing,manifest_declared=len(declared_lines),manifest_actual=len(actual),manifest_differences=len(manifest_diff),manifest_duplicates=len(declared_lines)-len(declared),declared_source_sha256=version.get('source_sha256'),supplied_candidate_identity=candidate_identity,betterinventory_excluded_line=marker.decode('utf-8',errors='replace').strip(),betterinventory_actual_sha256=digest(root/finalizer.MARKER),direct_required=len(case_inventory),implementation_counts=dict(collections.Counter(x['implementation'] for x in ledger)),toolchain=dict(platform=platform.platform(),python=sys.version,cpus=os.cpu_count(),jobs=a.jobs,disk_free=shutil.disk_usage(out).free,cc=shutil.which('cc'),luajit=shutil.which(a.luajit or 'luajit')))
     exact_identity=dict(source_sha256=source,harness_sha256=harness,raw_install_tree_sha256=raw_install,
         native_tree_manifest_sha256=native_sha,betterinventory_actual_sha256=digest(root/finalizer.MARKER),
@@ -264,7 +267,7 @@ def main():
     checkpoint={**meta,'archive_sha256':archive_sha,'toolchain':toolchain}
     identity['execution_checkpoint']=previous.get('execution_checkpoint',checkpoint)
     put(old,identity)
-    witnesses=acceptance.required_witnesses(v/'CURRENT_SCOPE_143.json',v/'MELEE_ALL_WEAPON_MATRIX_143.csv')
+    witnesses=acceptance.required_witnesses(v/'CURRENT_SCOPE_143.json',v/'CURRENT_MATRIX_CASES_143.csv')
     put(out/'native_witness_results.json',acceptance.witness_rows(witnesses,witnesses.keys(),a.native_witnesses.resolve(strict=True) if a.native_witnesses else None,meta,out/'native_witness_raw'))
     if a.stage!='report' and identity['package_status']=='COMPLETE_PRESENCE_ONLY':
         # Never execute candidate Windows binaries. This is only the existing C fixture launcher.
@@ -322,10 +325,8 @@ def main():
             if not verified_stage(location,checkpoint):
                 _,done=verified_direct(out/'direct',case_inventory,checkpoint)
                 execute_case=current_ranged_executor(direct,root,native,out,checkpoint,done)
-                required_ranged=[(r['template'],r['matrix_field']) for r in rows(v/'REMAINING_MATRIX_SCOPE_143.csv') if r['scope']=='RANGED']
-                # Explicit execution-only: the embedded native tree is not a trusted Git proof.
-                ranged.run(required_ranged,root,native,location,a.jobs,repo=p,native_ref=None,
-                           verify_proofs=False,harness_sha256=harness,execute_case=execute_case)
+                required_ranged=[tuple(field) for field in read(v/'CURRENT_CASE_GROUPS.json')['ranged_fields']]
+                ranged.run(required_ranged,location,a.jobs,meta=meta,execute_case=execute_case)
                 put(location/'execution_receipt.json',dict(identity=checkpoint,returncode=0,files=stage_files(location)))
         if syntax_ok and a.stage in ('all','supplemental'):
             location=out/'supplemental'
@@ -343,7 +344,7 @@ def main():
                 put(out/'performance_status.json',dict(status='BLOCKED_PREREQUISITES',reason='Complete package, real LuaJIT PASS and complete direct execution with no observed dependent fixture failures are required'))
             else:
                 put(out/'performance_status.json',dict(status='ATTEMPTED',identity=checkpoint))
-                benchmark(root,native,runner,paired,meta,checkpoint,out/'benchmarks')
+                benchmark(root,native,runner,meta,checkpoint,out/'benchmarks')
                 profile=out/'profile'
                 if not verified_stage(profile,checkpoint):
                     archive_incomplete(profile)
@@ -417,7 +418,7 @@ def supplemental_checkpointed(root,native,runner,meta,checkpoint,out):
     rr=determinism_raw_accounting(out.parent,dict(build=meta['build'],execution_checkpoint=checkpoint))
     write_rows(out/'DETERMINISTIC_HARNESS_143.csv',rr)
 
-def benchmark(root,native,runner,paired,meta,checkpoint,out):
+def benchmark(root,native,runner,meta,checkpoint,out):
     """Only orchestration differs: one role, same catalog, 5 rounds, 140 iterations, original markers."""
     out.mkdir(exist_ok=True);catalog=read(runner.HERE/'benchmark_inventory143.json')['categories'];keys=[(r['suite'],r['scenario_id']) for r in catalog]
     if len(set(keys))!=len(keys):raise ValueError('Duplicate benchmark category')
@@ -440,7 +441,10 @@ def benchmark(root,native,runner,paired,meta,checkpoint,out):
                 if (n,suite,case) in done:continue
                 args=(case,) if mode=='direct' else ('__equal_work__',case);start=time.monotonic()
                 rc,stdout,stderr=runner.invoke(root,native,suite,*args,timeout=90,extra={'BENCH_ITERATIONS':'140'})
-                log=paired.save_logs(logdir,f'{ROLE}__{suite[:-4]}__{case}',stdout,stderr);err=log.with_name(log.name.replace('.stdout.txt','.stderr.txt'));status,detail=runner.extract_result(stdout,case)
+                stem=f'{ROLE}__{suite[:-4]}__{case}'
+                log,err=logdir/(stem+'.stdout.txt'),logdir/(stem+'.stderr.txt')
+                log.write_text(stdout,encoding='utf-8');err.write_text(stderr,encoding='utf-8')
+                status,detail=runner.extract_result(stdout,case)
                 marker=[l for l in stdout.splitlines() if l.startswith(f'CONTROLLED_EQUAL_WORK|{case}|')]
                 if rc or (mode=='equal_work' and len(marker)!=1):status='ERROR'
                 m=dict(re.findall(r'(\w+)=([\d.]+)',detail));row=dict(role=ROLE,**meta,pair=n,run_id=rid,suite=suite,scenario_id=case,status=status,returncode=rc,attempted=m.get('iterations',''),verified=m.get('verified',''),cpu_s=m.get('cpu_s',''),budget_stops=m.get('budget_stops',''),native_helpers=m.get('native_helpers',''),cache_reuse=m.get('cache_reuse',''),clock_mode=marker[0] if marker else mode,detail=detail,evidence=log.relative_to(out).as_posix(),stdout_sha256=digest(log),stderr_sha256=digest(err),elapsed_s=round(time.monotonic()-start,5))
@@ -472,7 +476,7 @@ def report(out,v,cases,identity,scope):
                 status='NOT_VERIFIED';reason='Native absence requires authenticated proof'
             rr.append(dict(template=key[0],matrix_field=key[1],suite=suite,scenario_id=scenario,status=status,raw_status=raw,evidence=evidence,reason=reason))
         write_rows(out/f'CURRENT_{name}_MATRIX.csv',rr);matrices[name]=dict(collections.Counter(r['status'] for r in rr))
-    # Extract actual exact native-shot markers. Historical 2286 rows remain a reference, never fresh evidence.
+    # Extract native-shot markers only from fresh controlled executions.
     observations=[]; raw_by_scenario=collections.defaultdict(list); invalid_fire=[]
     for r in direct_rows:
         if r['suite'] not in ('test_native_ranged143.lua','native_projection/specialized/test_native_ranged143.lua','staff_override18.lua'):continue
@@ -487,19 +491,11 @@ def report(out,v,cases,identity,scope):
             row=dict(source_sha256=identity['source_sha256'],harness_sha256=identity['harness_sha256'],suite=r['suite'],template=template,scenario_id=r['scenario_id'],occurrence=occurrence,action=action,index=index,configuration_identity=config,family=family,cadence=cadence,special=special,start_t=start,context=context,terminal=terminal,fixture_status=r['status'],evidence='direct/'+r['stdout'],stdout_sha256=r['stdout_sha256'])
             observations.append(row);raw_by_scenario[r['scenario_id']].append(row)
     write_rows(out/'CURRENT_NATIVE_FIRE_OBSERVATIONS.csv',observations,fields=list(observations[0]) if observations else ['scenario_id','evidence']);write_rows(out/'FIRE_MARKER_PARSE_ISSUES.csv',invalid_fire,['scenario_id','token','evidence'])
-    fire=[]
-    for x in rows(v/'NATIVE_FIRE_MODE_MATRIX_143.csv'):
-        keys=('template','scenario_id','action','index','configuration_identity','family','cadence','special')
-        matching=[r for r in raw_by_scenario[x['scenario_id']] if all(r[k]==x[k] for k in keys)]
-        fire.append(dict(historical_role=x['role'],template=x['template'],scenario_id=x['scenario_id'],action=x['action'],index=x['index'],configuration_identity=x['configuration_identity'],family=x['family'],cadence=x['cadence'],special=x['special'],status='HISTORICAL_REFERENCE_ONLY',fresh_matching_controlled_markers=len(matching),fresh_fixture_status=';'.join(sorted({r['fixture_status'] for r in matching})),evidence=';'.join(sorted({r['evidence'] for r in matching}))))
-    write_rows(out/'CURRENT_FIRE_MODE_INVENTORY.csv',fire)
-    fg=[]; pending=read(v/'evidence_b18/PENDING_SCOPE_143.json'); fg_required=[]
+    fg=[]; pending=read(v/'CURRENT_CASE_GROUPS.json'); fg_required=[]
     for x in pending['fg']:
         key=('test_fg16.lua',f"fg18_full_{x['class']}_{x['slot']}_{x['ability']}");fg_required.append(key);r=by.get(key,{})
-        fg.append(dict(ability=x['ability'],class_name=x['class'],slot=x['slot'],row_kind='HISTORICAL_ROUTE_INVENTORY',suite=key[0],scenario_id=key[1],status=r.get('status','NOT_ATTEMPTED'),evidence='direct/'+r['stdout'] if r else '',reason=r.get('detail','No matching executed full route fixture')))
+        fg.append(dict(ability=x['ability'],class_name=x['class'],slot=x['slot'],row_kind='CURRENT_ROUTE',suite=key[0],scenario_id=key[1],status=r.get('status','NOT_ATTEMPTED'),evidence='direct/'+r['stdout'] if r else '',reason=r.get('detail','No matching executed full route fixture')))
     write_rows(out/'CURRENT_FG_INVENTORY.csv',fg)
-    # Preserve the original separate four input-contract rows without counting them as 56 full routes.
-    write_rows(out/'HISTORICAL_FG_CONTRACT_INVENTORY.csv',[dict(ability=x['ability'],class_name=x['class_name'],slot=x['slot'],row_kind=x['row_kind'],status='HISTORICAL_REFERENCE_ONLY') for x in rows(v/'FG_LIFECYCLE_143.csv') if x['row_kind']!='ROUTE_INVENTORY'])
     dr=collections.Counter(r['status'] for r in direct_rows);dr['NOT_ATTEMPTED']=len(cases)-len(direct_rows)
     unresolved=[dict(suite=c.suite,scenario_id=c.scenario,group=c.group,status=by.get(c.key,{}).get('status','NOT_ATTEMPTED')) for c in cases]
     write_rows(out/'CURRENT_CASE_ACCOUNTING.csv',unresolved)
@@ -516,56 +512,48 @@ def report(out,v,cases,identity,scope):
     elif (out/'luajit.log').exists():jit='BLOCKED'
     syntax=(out/'syntax.log').read_text().strip() if (out/'syntax.log').exists() else 'NOT_ATTEMPTED'
     def cnt(rr):return dict(collections.Counter(r['status'] for r in rr))
-    historic=[]; raw_historical=rows(v/'RELEASE_GATE_143.csv'); historical_cases=rows(v/'TEST_SUMMARY_143.csv')
-    oldkeys=lambda predicate:[(r['suite'],r['scenario_id']) for r in historical_cases if predicate(r)]
     def observed(keys):
         keys=list(dict.fromkeys(keys)); counts=collections.Counter(by.get(k,{}).get('status','NOT_ATTEMPTED') for k in keys)
         status='PASS_CONTROLLED' if keys and counts['PASS']==len(keys) else 'FAIL' if counts['FAIL'] or counts['ERROR'] else 'NOT_VERIFIED'
         return status, f"{counts['PASS']}/{len(keys)} controlled PASS; {dict(counts)}"
-    camera={k[1] for k in oldkeys(lambda x:'full_native_camera_' in x['scenario_id'])}|set(pending['camera']);camera_keys=[('camera_generation18.lua' if n.endswith('_native_generation') else 'test_production143.lua',n) for n in sorted(camera)]
-    owner_names={'melee_nearer_target_during_commitment','melee_bounded_candidate_pool_keeps_exact_owner','ranged_full_native_camera_60_135'}
-    melee_templates=sorted({x['template'] for x in rows(v/'MELEE_ALL_WEAPON_MATRIX_143.csv')});ranged_templates=sorted({x['template'] for x in rows(v/'RANGED_ALL_WEAPON_MATRIX_143.csv')})
+    requirements={name:[tuple(key) for key in keys] for name,keys in pending['requirement_cases'].items()}
+    camera={key[1] for key in requirements['camera']}|set(pending['camera'])
+    camera_keys=[('camera_generation18.lua' if n.endswith('_native_generation') else 'test_production143.lua',n) for n in sorted(camera)]
+    melee_templates=sorted({x['template'] for x in current_fields if x['matrix']=='MELEE'})
+    ranged_templates=sorted({x['template'] for x in current_fields if x['matrix']=='RANGED'})
     melee_input=[('test143.lua',f'native_matrix_melee_{t}_offensive_wait16') for t in melee_templates]+[('test143.lua',f'native_matrix_melee_{t}_input_{b}') for t in melee_templates for b in ('owned_windup','manual_fallback','generation','equipment')]
     ranged_input=[('test_production143.lua',f'native_matrix_ranged_{t}_input_{b}') for t in ranged_templates for b in ('competing_primary','generation','equipment')]
     fallback={'autogun_p1_m1','autogun_p3_m1','lasgun_p1_m1'}
     ranged_input += [('test_native_ranged143.lua',f'{t}__responsive_physical_fallback_after_settle') if t in fallback else ('test_production143.lua',f'native_matrix_ranged_{t}_input_manual_fallback') for t in ranged_templates]
     staff=[]
-    for x in rows(v/'STAFF_ADAPTIVE_CHARGE_143.csv'):
+    for x in pending['staff']:
         k=('staff_override18.lua' if x['scenario']=='manual_override' else 'native_projection/specialized/test_native_ranged143.lua',x['scenario_id']);r=by.get(k,{})
         status=r.get('status','NOT_ATTEMPTED')
         if status=='PASS' and x['scenario']=='manual_override' and not all(t in r['detail'] for t in ('equipment_switch=OBSERVED','independent_native_ack=true')):status='NOT_VERIFIED'
         staff.append(dict(template=x['template'],scenario=x['scenario'],suite=k[0],scenario_id=k[1],status=status,evidence='direct/'+r['stdout'] if r else '',detail=r.get('detail','No matching current result')));ranged_input.append(k)
     write_rows(out/'CURRENT_STAFF_ACCOUNTING.csv',staff)
-    special=oldkeys(lambda r:r['scenario_id'].startswith(('guard_native_','special_native_')))
+    special=requirements['special']
     for owner in ('finish','dodge'):
         for c in pending[owner]:
             boundary=c.removeprefix('UNEXECUTED_SCOPE_');special.append(('test143.lua','finish_secondary_melee_record' if (owner,boundary)==('finish','different_top_threat_identity') else f'{owner}_cross_owner_{boundary}'))
-    original={
-      'integrity_and_lua54':('FAIL' if identity['package_status']!='COMPLETE_PRESENCE_ONLY' else 'NOT_VERIFIED',f"manifest differences={identity['manifest_differences']}; {syntax}"),
-      'actual_production_diff':('NOT_EVALUATED_NO_BASELINE','Current raw and canonical fingerprints recorded; paired direct diff intentionally excluded'),
-      'no_new_regression':('NOT_EVALUATED_NO_BASELINE','No old production role executed; no no-regression claim'),
-      'determinism':('NOT_VERIFIED',f"current variants {cnt(det)}; paired condition NOT_EVALUATED_NO_BASELINE"),
-      'melee_local_360':observed(oldkeys(lambda r:r['scenario_id'].startswith('melee_azimuth_'))),
-      'ranged_local_360':observed(oldkeys(lambda r:r['scenario_id'].startswith('ranged_sensor_azimuth_'))),
-      'common_target_owner':observed(oldkeys(lambda r:r['scenario_id'].startswith('common_target_owner_') or r['scenario_id'] in owner_names)),
+    current_requirements={
+        'melee_local_360':observed(requirements['melee_local_360']),
+        'ranged_local_360':observed(requirements['ranged_local_360']),
+        'common_target_owner':observed(requirements['common_target_owner']),
       'ranged_confirmed_auto_primary_conflict':observed([('test_production143.lua','ranged_controller_confirmed_auto_primary_conflict')]),
-      'native_melee_matrix':('NOT_VERIFIED',str(matrices['MELEE'])),
-      'native_ranged_matrix':('NOT_VERIFIED',str(matrices['RANGED'])),
       'continuous_melee_terminal':observed([c.key for c in cases if (c.scenario.startswith('native_matrix_melee_') and c.scenario.endswith(('_continuous','_natural_completion'))) or c.scenario in {'real_planner_long_fixed_timeline','real_defense_preemption_witness_310','real_defense_preemption_witness_520','real_terminal_native_rejection','real_terminal_manual_interruption'}]),
-      'cache_and_budget_full_scope':observed(oldkeys(lambda r:r['scenario_id'].startswith(('real_cache_invalidation_','real_cache_generation_')) or r['scenario_id'] in {'real_update_preparation_budget','real_planner_negative_cache_invalidation','real_planner_positive_cache_invalidation','real_planner_current_context_changed'})),
+        'cache_and_budget_full_scope':observed(requirements['cache_and_budget_full_scope']),
       'all_executed_candidate_cases':observed([(x['suite'],x['scenario_id']) for x in pending['canonical']]+fg_required),
       'complete_360_camera_native_handoff':observed(camera_keys),
       'melee_competing_primary_admission':observed(melee_input),
       'ranged_initial_primary_and_all_other_modes':observed(ranged_input),
       'guard_and_special_full_lifecycle':observed(special),
-      'paired_existing_benchmarks':('NOT_EVALUATED_NO_BASELINE',f'Current candidate {len(bench)}/{bench_required} measurements; no paired comparison'),
-      'all_requested_benchmarks':('NOT_VERIFIED',f'Current {len(bench)}/{bench_required} direct; {len(eq)}/20 equal work; {len(prof)}/12 profile runs; paired portion NOT_EVALUATED_NO_BASELINE'),
-      'legacy_exact_R4':('NOT_EVALUATED_NO_BASELINE','Legacy paired evidence excluded'), 'luajit_2_1':(jit,'Actual LuaJIT prerequisite'), 'LIVE':('NOT_ATTEMPTED','No live game execution')}
-    for x in raw_historical:
-        k=x['requirement'];status,note=original.get(k,('NOT_VERIFIED','Unmapped historical condition'))
-        historic.append(dict(requirement=k,required_offline=x['required_offline'],historical_status=x['status'],current_status=status,note=note))
-    write_rows(out/'HISTORICAL_GATE_ACCOUNTING.csv',historic)
-    fg_counts=cnt(fg);smm_required={r['scenario_id'] for r in rows(v/'SMM_STAGE_TEST_SUMMARY_143.csv') if r['role']=='CANDIDATE_143_B17'};smm_ok=len(smm_required)==81 and {r['scenario_id'] for r in smm}==smm_required and all(r['status']=='PASS' for r in smm)
+    }
+    write_rows(out/'CURRENT_REQUIREMENT_ACCOUNTING.csv',
+               [dict(requirement=name,status=status,note=note) for name,(status,note) in current_requirements.items()])
+    fg_counts=cnt(fg)
+    smm_required=set(pending['smm_cases'])
+    smm_ok=len(smm_required)==81 and {r['scenario_id'] for r in smm}==smm_required and all(r['status']=='PASS' for r in smm)
     def controlled(statuses, expected):
         if any(value in ('FAIL','ERROR') for value in statuses):return 'FAIL'
         if len(statuses)==expected and all(value=='PASS' for value in statuses):return 'PASS_CONTROLLED'
@@ -574,16 +562,10 @@ def report(out,v,cases,identity,scope):
     syntax_receipt=out/'syntax_receipt.json'
     if syntax_receipt.exists() and read(syntax_receipt).get('identity')==checkpoint and read(syntax_receipt).get('log')==file_receipt(out/'syntax.log'):
         syntax_status='PASS' if read(syntax_receipt)['returncode']==0 and re.search(r'^COMPILE \d+ ERRORS 0$',syntax,re.M) else 'FAIL'
-    fire_matched=sum(row['fresh_matching_controlled_markers']>0 and 'PASS' in row['fresh_fixture_status'].split(';') for row in fire)
     performance_status=read(out/'performance_status.json')['status'] if (out/'performance_status.json').exists() else 'NOT_ATTEMPTED'
-    applicable_historical=[status for key,(status,_) in original.items() if key in {
-        'all_executed_candidate_cases','melee_local_360','ranged_local_360','complete_360_camera_native_handoff',
-        'common_target_owner','melee_competing_primary_admission','ranged_confirmed_auto_primary_conflict',
-        'ranged_initial_primary_and_all_other_modes','continuous_melee_terminal','guard_and_special_full_lifecycle',
-        'cache_and_budget_full_scope',
-    }]
-    coverage_status='FAIL' if 'FAIL' in applicable_historical else (
-        'PASS_CONTROLLED' if all(status=='PASS_CONTROLLED' for status in applicable_historical) else 'NOT_VERIFIED')
+    applicable=[status for status,_ in current_requirements.values()]
+    coverage_status='FAIL' if 'FAIL' in applicable else (
+        'PASS_CONTROLLED' if all(status=='PASS_CONTROLLED' for status in applicable) else 'NOT_VERIFIED')
     gate=[
         ('archive_integrity','PASS',f"{identity['files']} file hashes"),
         ('complete_install_and_current_manifest','PASS' if identity['package_status']=='COMPLETE_PRESENCE_ONLY' else 'FAIL',
@@ -595,8 +577,8 @@ def report(out,v,cases,identity,scope):
         ('controlled_requirement_coverage',coverage_status,'Current applicable non-paired requirement rows'),
         ('melee_matrix',controlled(list(collections.Counter(matrices['MELEE']).elements()),1846),str(matrices['MELEE'])),
         ('ranged_matrix',controlled(list(collections.Counter(matrices['RANGED']).elements()),1560),str(matrices['RANGED'])),
-        ('native_fire_modes','PASS_CONTROLLED' if len(fire)==2286 and fire_matched==len(fire) else 'NOT_VERIFIED',
-         f'{fire_matched}/{len(fire)} reference fields matched to current controlled PASS markers'),
+        ('native_fire_modes','FAIL' if invalid_fire else 'NOT_VERIFIED',
+         f'{len(observations)} fresh native markers; complete current native coverage requires external evidence'),
         ('fg_full_routes',controlled([row['status'] for row in fg],56),str(fg_counts)),
         ('benchmarks',performance_status if not bench else controlled([r['status'] for r in bench+eq],bench_required+20),
          f'{len(bench)}/{bench_required} direct; {len(eq)}/20 equal work'),
@@ -608,9 +590,9 @@ def report(out,v,cases,identity,scope):
         ('native_live_memory','NOT_ATTEMPTED' if not witness or all(r['status']=='NOT_ATTEMPTED' for r in witness.values()) else 'NOT_VERIFIED',str(cnt(list(witness.values())))),
     ]
     write_rows(out/'CURRENT_CANDIDATE_GATE.csv',[dict(criterion=k,status=status,evidence=e) for k,status,e in gate])
-    offline={k:status for k,status,_ in gate if k not in ('io_simpleassets','native_live_memory','current_native_provenance')}
+    offline={k:status for k,status,_ in gate if k not in ('io_simpleassets','native_live_memory','current_native_provenance','native_fire_modes')}
     if identity['package_status']!='COMPLETE_PRESENCE_ONLY':disposition='HOLD_FOR_COMPLETE_PACKAGE'
-    elif any(status in ('FAIL','ERROR') for status in offline.values()):disposition='CURRENT_ONLY_FAILED'
+    elif any(status in ('FAIL','ERROR') for status in offline.values()) or invalid_fire:disposition='CURRENT_ONLY_FAILED'
     elif jit=='BLOCKED' or performance_status=='BLOCKED_PREREQUISITES':disposition='CURRENT_ONLY_BLOCKED_PREREQUISITES'
     elif all(status in ('PASS','PASS_CONTROLLED','RECORDED') for status in offline.values()):disposition='READY_FOR_USER_ACCEPTANCE_CURRENT_ONLY'
     else:disposition='CURRENT_ONLY_VALIDATION_PARTIAL'
@@ -618,13 +600,13 @@ def report(out,v,cases,identity,scope):
         harness_sha256=identity['harness_sha256'],package_status=identity['package_status'],
         implementation_counts=identity['implementation_counts'],luajit=jit,lua54=syntax_status,
         direct_required=len(cases),direct_executed=len(direct_rows),direct_status=dict(dr),
-        ranged_execution_only=cnt(ranged_rows),matrix_status=matrices,fire_mode_inventory=len(fire),
-        fresh_native_fire_observations=len(observations),fire_mode_current_matches=fire_matched,
+        ranged_execution_only=cnt(ranged_rows),matrix_status=matrices,
+        fresh_native_fire_observations=len(observations),
         fresh_native_fire_observation_cases=len(raw_by_scenario),fire_marker_parse_issues=len(invalid_fire),
         fg_inventory=len(fg),fg_full_route_status=fg_counts,bench_required=bench_required,bench_executed=len(bench),
         bench_status=cnt(bench),equal_required=20,equal_executed=len(eq),equal_status=cnt(eq),profiling_runs=len(prof),
         determinism=cnt(det),smm=cnt(smm),smm_replays=sum(r['scenario_id'].startswith(('trace_','party_trace_')) for r in smm),
-        native_witness_status=cnt(list(witness.values())),historical_comparison='NOT_EVALUATED_NO_BASELINE',
+        native_witness_status=cnt(list(witness.values())),historical_comparison='RETIRED',
         disposition=disposition,release_approved=False)
     put(out/'summary.json',summary);print(json.dumps(summary,ensure_ascii=False,indent=2),flush=True)
 

@@ -35,7 +35,7 @@
     "Current selected projectile mode from SmartFireCycle and existing intercept into native_profile; R01 receipt remains dispatch owner."
   ],
   "defining_contract": {
-    "source": "BATCH_RANGED_04_IMPLEMENTATION_UNITS.json",
+    "source": "validation/requirements_b18/IMPLEMENTATION_WORK_QUEUE.json",
     "contract": {
       "unit_id": "R04-THUMPER-VALUE",
       "operation": "ADD_NEW_UNIT",

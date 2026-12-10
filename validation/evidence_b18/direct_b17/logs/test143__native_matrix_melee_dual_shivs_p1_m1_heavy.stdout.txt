@@ -1,5 +1,0 @@
-native_matrix_melee_dual_shivs_p1_m1_heavy|PASS|dual_shivs_p1_m1; frames=116; starts=2; completed_windows=1; full_native_completions=1; linked_starts=0; early_sweeps=0; unneeded_guard_starts=0; plans=1; cache_hits=0; guard_ack=0; guard_terminal=0; native_guard_exits=0; finish_calls=0; finish=0; stale_guard_frames=0; resume_frames=-1; errors=0; error=nil; action=none; denials=off-fov-reacquisition-owner-Aiming:91; negative_hits=0; preferred_matches=0; manual_frames=0; initial_sweep=action_heavy_1; initial_branch_matched=true; branch=heavy; actual_native_edge=action_start_1->action_heavy_1; branch_verified=true; terminal=true
-NATIVE_AUDIT|native_matrix_melee_dual_shivs_p1_m1_heavy|Action.damage_template|16|0|
-NATIVE_AUDIT|native_matrix_melee_dual_shivs_p1_m1_heavy|Action.num_damage_templates|16|0|
-NATIVE_AUDIT|native_matrix_melee_dual_shivs_p1_m1_heavy|Action.power_level|16|0|
-NATIVE_AUDIT|native_matrix_melee_dual_shivs_p1_m1_heavy|SmartMelee._damage_type_for|8|0|

@@ -1,1 +1,0 @@
-NEXT46 PARTIAL / LIVE_UNVERIFIED. Materials-first inventory, Curio quota retirement, committed melee windup, F/G readiness, scanner and pet manual priority. Preserve settings and Evidence45. Not full acceptance; read validation report before using automatic mutations. No real game operations in development.

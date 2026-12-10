@@ -1,1 +1,0 @@
-CONTROLLER|shotgun_p1_m2|responsive_reload_fire|PASS|reload=action_start_reload; reload_context=1; reserve=2->1; ammo=1->2->1; action=action_shoot_hip_from_reload; native_context=2; native_start=10.65; terminal=true; input=PHYSICAL_PRIMARY; native_shot_identities=action_shoot_hip_from_reload,1,1,pellets,single,false,10.65,2,true

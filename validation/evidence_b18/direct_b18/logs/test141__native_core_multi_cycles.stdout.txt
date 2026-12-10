@@ -1,1 +1,0 @@
-native_core_multi_cycles|PASS|frames=828;guard_frames=69;stale_guard_frames=0;native_completions=6;cancelled_windups=3;native_block_ends=3;native_block_ack=3;owner_released=3;next_after_defense=3;max_release_to_start_frames=19;unjustified_offense_loss=0;errors=0;denials=defense:69,existing-input-not-admitted:5,native-guard-release:2,no-plan:546

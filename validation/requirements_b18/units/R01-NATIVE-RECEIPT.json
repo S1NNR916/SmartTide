@@ -73,7 +73,7 @@
     "Extend existing shared observation contract to retain ordered native emission identity, selected configuration, conclusion occurrence and actual debit independently; consume only matching current owner/generation, distinguish resimulation and actual native event, no repeated polling marker reuse. Correlate native conclusion and debit with existing hook/receipt owner; if unavailable keep unknown, not another parallel hook/ledger. N02 consumes the same receipt and read-only native stat deltas."
   ],
   "defining_contract": {
-    "source": "BATCH_RANGED_01_IMPLEMENTATION_UNITS.json",
+    "source": "validation/requirements_b18/IMPLEMENTATION_WORK_QUEUE.json",
     "contract": {
       "unit_id": "R01-NATIVE-RECEIPT",
       "operation": "ADD_COHERENT_IMPLEMENTATION_UNIT",
@@ -178,7 +178,7 @@
   },
   "additive_contracts": [
     {
-      "source": "BATCH_RANGED_02_IMPLEMENTATION_UNITS.json",
+      "source": "validation/requirements_b18/IMPLEMENTATION_WORK_QUEUE.json",
       "contract": {
         "unit_id": "R01-NATIVE-RECEIPT",
         "operation": "EXTEND_EXISTING",
@@ -398,7 +398,7 @@
           "C02-CONTEXT",
           "C01-HOLD"
         ],
-        "parent_source": "BATCH_RANGED_01_IMPLEMENTATION_UNITS.json",
+        "parent_source": "validation/requirements_b18/IMPLEMENTATION_WORK_QUEUE.json",
         "parent_original_requirement_ids": [
           "03",
           "07",
@@ -414,7 +414,7 @@
       }
     },
     {
-      "source": "BATCH_RANGED_03_IMPLEMENTATION_UNITS.json",
+      "source": "validation/requirements_b18/IMPLEMENTATION_WORK_QUEUE.json",
       "contract": {
         "unit_id": "R01-NATIVE-RECEIPT",
         "operation": "EXTEND_EXISTING",
@@ -422,14 +422,14 @@
         "priority_contract": {
           "parent_versions": [
             {
-              "source": "BATCH_RANGED_01_IMPLEMENTATION_UNITS.json",
+              "source": "validation/requirements_b18/IMPLEMENTATION_WORK_QUEUE.json",
               "priority": "P1",
               "dependencies": [
                 "C02-CONTEXT"
               ]
             },
             {
-              "source": "BATCH_RANGED_02_IMPLEMENTATION_UNITS.json",
+              "source": "validation/requirements_b18/IMPLEMENTATION_WORK_QUEUE.json",
               "priority": "P1",
               "dependencies": [
                 "C02-CONTEXT",
@@ -681,7 +681,7 @@
         ],
         "parent_source": [
           {
-            "file": "BATCH_RANGED_01_IMPLEMENTATION_UNITS.json",
+            "file": "validation/requirements_b18/IMPLEMENTATION_WORK_QUEUE.json",
             "unit_id": "R01-NATIVE-RECEIPT",
             "priority": "P1",
             "operation": "ADD_COHERENT_IMPLEMENTATION_UNIT",
@@ -699,7 +699,7 @@
             ]
           },
           {
-            "file": "BATCH_RANGED_02_IMPLEMENTATION_UNITS.json",
+            "file": "validation/requirements_b18/IMPLEMENTATION_WORK_QUEUE.json",
             "unit_id": "R01-NATIVE-RECEIPT",
             "priority": "P1",
             "operation": "EXTEND_EXISTING",
@@ -741,7 +741,7 @@
       }
     },
     {
-      "source": "BATCH_RANGED_04_IMPLEMENTATION_UNITS.json",
+      "source": "validation/requirements_b18/IMPLEMENTATION_WORK_QUEUE.json",
       "contract": {
         "unit_id": "R01-NATIVE-RECEIPT",
         "operation": "EXTEND_EXISTING_UNIT",
@@ -1034,7 +1034,7 @@
       }
     },
     {
-      "source": "BATCH_FG_01_IMPLEMENTATION_UNITS.json",
+      "source": "validation/requirements_b18/IMPLEMENTATION_WORK_QUEUE.json",
       "contract": {
         "unit_id": "R01-NATIVE-RECEIPT",
         "title": "Stance ammo transfer is not a native attack",
@@ -1062,22 +1062,22 @@
           {
             "batch": "RANGED_01",
             "priority": "P1",
-            "artifact": "BATCH_RANGED_01_IMPLEMENTATION_UNITS.json"
+            "artifact": "validation/requirements_b18/IMPLEMENTATION_WORK_QUEUE.json"
           },
           {
             "batch": "RANGED_02",
             "priority": "P1",
-            "artifact": "BATCH_RANGED_02_IMPLEMENTATION_UNITS.json"
+            "artifact": "validation/requirements_b18/IMPLEMENTATION_WORK_QUEUE.json"
           },
           {
             "batch": "RANGED_03",
             "priority": "P1",
-            "artifact": "BATCH_RANGED_03_IMPLEMENTATION_UNITS.json"
+            "artifact": "validation/requirements_b18/IMPLEMENTATION_WORK_QUEUE.json"
           },
           {
             "batch": "RANGED_04",
             "priority": "P1",
-            "artifact": "BATCH_RANGED_04_IMPLEMENTATION_UNITS.json"
+            "artifact": "validation/requirements_b18/IMPLEMENTATION_WORK_QUEUE.json"
           }
         ],
         "latest_source_precheck": "Read current branch/worktree and cited functions before edit; retain already-completed fixes and all parent/additive contracts. No reset to 0412-02.",
@@ -1154,7 +1154,7 @@
       }
     },
     {
-      "source": "BATCH_FG_02_IMPLEMENTATION_UNITS.json",
+      "source": "validation/requirements_b18/IMPLEMENTATION_WORK_QUEUE.json",
       "contract": {
         "unit_id": "R01-NATIVE-RECEIPT",
         "title": "FG_02 compatibility with exact ranged receipt owner",
@@ -1193,35 +1193,35 @@
         ],
         "prior_extensions": [
           {
-            "file": "BATCH_RANGED_01_IMPLEMENTATION_UNITS.json",
+            "file": "validation/requirements_b18/IMPLEMENTATION_WORK_QUEUE.json",
             "unit_id": "R01-NATIVE-RECEIPT",
             "operation": "ADD_COHERENT_IMPLEMENTATION_UNIT",
             "priority": "P1",
             "sha256": "1e3a4a71e8917c0cad53a4b0a9c434e112bc5e3d725fd5155322fb17ed95e9a6"
           },
           {
-            "file": "BATCH_RANGED_02_IMPLEMENTATION_UNITS.json",
+            "file": "validation/requirements_b18/IMPLEMENTATION_WORK_QUEUE.json",
             "unit_id": "R01-NATIVE-RECEIPT",
             "operation": "EXTEND_EXISTING",
             "priority": "P1",
             "sha256": "b7af77abe2903334adc5cc22658f45d24148378ee54bae817541a11384b0f7de"
           },
           {
-            "file": "BATCH_RANGED_03_IMPLEMENTATION_UNITS.json",
+            "file": "validation/requirements_b18/IMPLEMENTATION_WORK_QUEUE.json",
             "unit_id": "R01-NATIVE-RECEIPT",
             "operation": "EXTEND_EXISTING",
             "priority": "P1",
             "sha256": "8cdb4de88b6d7ea4a1ae0e87097a6946dc3179bdc62f8ce774fa61e542d6dcdf"
           },
           {
-            "file": "BATCH_RANGED_04_IMPLEMENTATION_UNITS.json",
+            "file": "validation/requirements_b18/IMPLEMENTATION_WORK_QUEUE.json",
             "unit_id": "R01-NATIVE-RECEIPT",
             "operation": "EXTEND_EXISTING_UNIT",
             "priority": "P1",
             "sha256": "0c822bccb1f4fad8ed0de53b0c8a77966c35035206a57f2aef7c14014c73f6f7"
           },
           {
-            "file": "BATCH_FG_01_IMPLEMENTATION_UNITS.json",
+            "file": "validation/requirements_b18/IMPLEMENTATION_WORK_QUEUE.json",
             "unit_id": "R01-NATIVE-RECEIPT",
             "operation": "EXTEND",
             "priority": "P1",
@@ -1327,7 +1327,7 @@
       }
     },
     {
-      "source": "BATCH_PENANCES_01_IMPLEMENTATION_UNITS.json",
+      "source": "validation/requirements_b18/IMPLEMENTATION_WORK_QUEUE.json",
       "contract": {
         "extends_unit_id": "R01-NATIVE-RECEIPT",
         "unit_id": "R01-NATIVE-RECEIPT",
@@ -1341,32 +1341,32 @@
         ],
         "parent_contract_sources": [
           {
-            "file": "BATCH_FG_01_IMPLEMENTATION_UNITS.json",
+            "file": "validation/requirements_b18/IMPLEMENTATION_WORK_QUEUE.json",
             "section": "existing_unit_extensions",
             "priority": "P1"
           },
           {
-            "file": "BATCH_FG_02_IMPLEMENTATION_UNITS.json",
+            "file": "validation/requirements_b18/IMPLEMENTATION_WORK_QUEUE.json",
             "section": "existing_unit_extensions",
             "priority": "P1"
           },
           {
-            "file": "BATCH_RANGED_01_IMPLEMENTATION_UNITS.json",
+            "file": "validation/requirements_b18/IMPLEMENTATION_WORK_QUEUE.json",
             "section": "work_units",
             "priority": "P1"
           },
           {
-            "file": "BATCH_RANGED_02_IMPLEMENTATION_UNITS.json",
+            "file": "validation/requirements_b18/IMPLEMENTATION_WORK_QUEUE.json",
             "section": "existing_unit_extensions",
             "priority": "P1"
           },
           {
-            "file": "BATCH_RANGED_03_IMPLEMENTATION_UNITS.json",
+            "file": "validation/requirements_b18/IMPLEMENTATION_WORK_QUEUE.json",
             "section": "existing_unit_extensions",
             "priority": "P1"
           },
           {
-            "file": "BATCH_RANGED_04_IMPLEMENTATION_UNITS.json",
+            "file": "validation/requirements_b18/IMPLEMENTATION_WORK_QUEUE.json",
             "section": "existing_unit_extensions",
             "priority": "P1"
           }
@@ -1415,26 +1415,26 @@
       "contract": "Both broker_ability_focus and broker_ability_focus_improved only. Existing usefulness and exact selected native slot/admission remain necessary. Prefer one configured native emission remaining before reload only when already useful and non-delaying; never postpone an actual requested or admitted reload. During protected reload or its qualified start intent, defer automatic Focus even if refill/native legality would allow it. After actual native reload completion or retirement freshly reevaluate normal usefulness and legality. Urgent/short-lived/unknown forecast may preserve immediate ordinary behavior only outside protection. Keep actual ammo cost/cadence, bounded one-owner opportunity and retirement on context/equipment/effect loss. No forced reload, shot, native refill, mutation, fire suppression, independent owner or automatic interruption. Physical F/reload and necessary defense retain priority; exact native payment, buff/refill/terminal readbacks and both authorized Focus Penance readbacks preserved. J narrowly supersedes all historical automatic earliest-legal-reload activation expectations.",
       "implemented": "OFFLINE-19 focused removal of automatic reload exception, shared candidate and commit fences; preserve previous nonconflicting source and exact native receipts.",
       "remaining": "Exact native selected shot/burst/multi-mode consumption and reload transfer phase coverage where supported, selected benefit lifetime and effect-specific magazine refill witness; all 20 future acceptance cases unexecuted. Native reload terminal/continuation and all J writers remain partial.",
-      "record": "validation/requirements_b18/incidents/B18-OFFLINE10-GAMEPLAY-FEEDBACK-20261206/INCIDENT_RECORD.json",
+      "record": "validation/requirements_b18/INCIDENT_REQUIREMENTS.json",
       "acceptance": "NOT_ATTEMPTED",
       "historical_contract_before_J": "Both broker_ability_focus and broker_ability_focus_improved only. Existing usefulness remains necessary; no reload-only or clip-empty prerequisite. Prefer one configured native emission remaining, imminent necessary reload or earliest native legal reload boundary when better than immediate. Use actual current ammo, selected shot/burst cost, cadence, native admission and reload phase. Bounded intentional deferral tied to one owner, original useful opportunity, weapon/equipment, ability, context, generation, deadline; no per-frame reset. Urgent/short-lived opportunity or unknown forecast preserves ordinary immediate behavior. No forced reload, ammo spending/refill/mutation, fire suppression, independent camera/input/transaction owner. Physical F/reload and defense retain priority. Retire on changed weapon, context, active effect, lost opportunity; exact actual ability payment/buff/refill/terminal, not inferred refill. Preserve both authorized Focus Penance readbacks and unrelated Veteran/Ogryn behavior.",
-      "superseded_by_J": "validation/requirements_b18/incidents/B18-OFFLINE19-RELOAD-PROTECTION-20261207/INCIDENT_RECORD.json",
+      "superseded_by_J": "validation/requirements_b18/INCIDENT_REQUIREMENTS.json",
       "historical_implemented_before_J": "Exact Broker-specific refill configuration, verified current secondary ammo, native reload gate; allows known empty and native legal reload only. One weak-ref bounded advisory deferral after useful candidate and legality; exact fresh existing aiming hint cost/cadence when qualified. Immediate urgency/unknown/not-imminent/one-emission/reload/expired exceptions. No new input writer or ammo mutation."
     },
     {
       "id": "B18-OFFLINE10-GAMEPLAY-FEEDBACK-20261206/RUNTIME",
       "disposition": "PENDING_RECONCILIATION",
       "contract": "Separate OFFLINE-07 Psyker and Broker receipts; observe terminal boundary, never equate registration with loss or sum unrelated counters.",
-      "record": "validation/requirements_b18/incidents/B18-OFFLINE10-GAMEPLAY-FEEDBACK-20261206/INCIDENT_RECORD.json",
+      "record": "validation/requirements_b18/INCIDENT_REQUIREMENTS.json",
       "acceptance": "NOT_ATTEMPTED"
     },
     {
       "id": "B18-OFFLINE19-RELOAD-PROTECTION-20261207/J",
       "disposition": "PARTIAL_SOURCE",
       "contract": "Protect native manual and automatic reload commitments and their qualified start/continuation boundaries. Automatic injections (including personal/deployed Stimm preparation), incompatible abilities, firing, switches, maintenance, interactions and other optional input must defer. No automatic Desperado during reload or protected R intent; useful pre-reload only if non-delaying, then fresh post-terminal reevaluation. Preserve physical manual input and native reload continuation; genuine mandatory native defense with current proof may interrupt, including dodge. No generic emergency injection bypass. Do not equate non-none reload_state or ammo transfer with active or completed reload. Keep exact owned committed settlement and current owner/world/equipment/action/time; retire stale evidence. No new writer, scheduler, reload controller, native mutation or acceptance claim.",
-      "record": "validation/requirements_b18/incidents/B18-OFFLINE19-RELOAD-PROTECTION-20261207/INCIDENT_RECORD.json",
+      "record": "validation/requirements_b18/INCIDENT_REQUIREMENTS.json",
       "acceptance": "NOT_ATTEMPTED",
-      "supplemental_acceptance": "validation/requirements_b18/incidents/B18-OFFLINE19-RELOAD-PROTECTION-20261207/RELOAD_PROTECTION_ACCEPTANCE_CASES.json",
+      "supplemental_acceptance": "validation/requirements_b18/acceptance/INCIDENT_CASES.json",
       "remaining": "See exact J remaining_source and canonical contract. No new unit, no source-closure reset."
     }
   ]

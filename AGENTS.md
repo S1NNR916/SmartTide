@@ -1,13 +1,13 @@
 # Smart Family B18 development
 
-Use [docs/START_HERE.md](docs/START_HERE.md) for the active branch, next work, source status and requirement ownership. Authority comes from current user instructions, the persisted requirement and policy files, and exact native 1.14.1 source. Historical instructions are available in [docs/archive/AGENTS.OFFLINE69.md](docs/archive/AGENTS.OFFLINE69.md).
+Use [docs/START_HERE.md](docs/START_HERE.md) for the active branch, next work, source status and requirement ownership. Authority comes from current user instructions, the persisted requirement and policy files, and exact native 1.14.1 source.
 
 ## Workflow and verification
 
 - Inspect Git branch, configured private origin, local and remote HEAD and the working tree. Preserve independent edits and history. Use normal commits and verified fast-forward pushes to the authorized B18 branch. Use an integration branch if independent remote changes conflict. Keep functional, layout and validation changes separately reviewable.
-- Read targeted fields and relevant source only. Use existing dependency and acceptance inventories. Review coupled interfaces with their consumers, runtime follow-ups linked in the state, and the original requirement denominators. Update the implementation state, affected scope and concise current status after a coherent change.
-- Work in DEVELOPMENT. Source reading and edits, Git, hashing, structural checks and packaging metadata updates are authorized. Do not execute Lua, the game, compilers, harnesses, benchmarks, profilers, backend/account mutations, or install toolchains. External acceptance and release are separately authorized. Preserve historical witnesses under their exact identities. Never fabricate results or replace inherited acceptance with new PASS records. Maintain the nineteen-position release gate and separate runtime and memory acceptance.
-- Keep B18, the pinned native tree and authorized component policy. Preserve line endings, native identifiers and third-party bytes except explicitly authorized scoped repairs. Preserve SimpleAssets ordering and frozen component scope. Keep verified archival inputs and private raw logs outside new commits. Keep fingerprints accurate, including BetterInventory's self-referential marker exclusion and changed harness identity. Git supersedes further offline patch and ZIP deliveries.
+- Read targeted fields and relevant source only. Use existing dependency and acceptance inventories. Review coupled interfaces and original requirement denominators. Update the implementation state, affected scope and concise current status after a coherent change.
+- Work in DEVELOPMENT. Source reading and edits, Git, hashing, structural checks and packaging metadata updates are authorized. Do not execute Lua, the game, compilers, harnesses, benchmarks, profilers, backend/account mutations, or install toolchains. External acceptance and release are separately authorized. Use current-candidate evidence only. Keep controlled, native runtime and memory acceptance distinct. Historical comparisons are retired.
+- Keep B18, the pinned native tree and authorized component policy. Preserve line endings, native identifiers and third-party bytes except explicitly authorized scoped repairs. Preserve SimpleAssets ordering and frozen component scope. Git is the development history. Keep private raw logs out of the repository. Keep fingerprints accurate, including BetterInventory's self-referential marker exclusion and changed harness identity.
 
 ## Production invariants
 

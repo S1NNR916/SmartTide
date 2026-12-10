@@ -1,1 +1,0 @@
-CONTROLLER|plasmagun_p1_m2|specialized_resource_depletion|PASS|route_controller=SmartPlasmaController; clip=3->0; reserve=0; shot_context=2; ack=1; terminal=action_complete; emissions=1; direct_denied=true; brace_denied=true; quiet=true

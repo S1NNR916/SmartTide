@@ -1,2 +1,0 @@
-bench_full_special_build_plan|PASS|iterations=140; cpu_s=0.554450; max_call_ms=9.971; over3_ms=129; verified=140; budget_stops=0; no_plan_reasons=
-CONTROLLED_EQUAL_WORK|bench_full_special_build_plan|clock_step_s=0.000001; clock_reads=29610; measured_cpu=REAL_PROCESS_CPU; production_deadline_measurement=false

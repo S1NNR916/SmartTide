@@ -1,1 +1,0 @@
-stale_horde_and_proven_record|PASS|fresh=true/true stale=false/false

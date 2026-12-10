@@ -101,7 +101,7 @@
     "Register exact missing 54 historical routes (2 already registered); preserve all 56, six active delegated, one inactive, four separate input contracts. Use route-specific admission/effect/payment/terminal/cancel and ownership receipts from batch units, controlled vs actual server effect evidence separate. Correct base/dome-only shield penance eligibility without changing improved-wall activation."
   ],
   "defining_contract": {
-    "source": "SMARTTIDE_B18_FINAL_IMPLEMENTATION_WORK_QUEUE.json",
+    "source": "validation/requirements_b18/IMPLEMENTATION_WORK_QUEUE.json",
     "contract": {
       "unit_id": "A03-FG",
       "priority": "P4",
@@ -130,11 +130,11 @@
           "functions_and_lines": "16,119,237+: route adapters/fixtures"
         },
         {
-          "path": "validation/evidence_b18/PENDING_SCOPE_143.json",
+          "path": "validation/CURRENT_CASE_GROUPS.json",
           "functions_and_lines": "56 exact historical rows"
         },
         {
-          "path": "validation/FG_LIFECYCLE_143.csv",
+          "path": "validation/CURRENT_CASE_GROUPS.json",
           "functions_and_lines": "historical full route and contract positions"
         }
       ],
@@ -849,7 +849,7 @@
   },
   "additive_contracts": [
     {
-      "source": "BATCH_RANGED_02_IMPLEMENTATION_UNITS.json",
+      "source": "validation/requirements_b18/IMPLEMENTATION_WORK_QUEUE.json",
       "contract": {
         "unit_id": "A03-FG",
         "operation": "EXTEND_EXISTING",
@@ -1003,7 +1003,7 @@
           "F04-WHISTLE",
           "F04-BASE-SKULL"
         ],
-        "parent_source": "SMARTTIDE_B18_FINAL_IMPLEMENTATION_WORK_QUEUE.json",
+        "parent_source": "validation/requirements_b18/IMPLEMENTATION_WORK_QUEUE.json",
         "parent_original_requirement_ids": [
           14,
           19,
@@ -1014,7 +1014,7 @@
       }
     },
     {
-      "source": "BATCH_FG_01_IMPLEMENTATION_UNITS.json",
+      "source": "validation/requirements_b18/IMPLEMENTATION_WORK_QUEUE.json",
       "contract": {
         "unit_id": "A03-FG",
         "title": "Register 14 historical full routes and separate delegated case",
@@ -1051,14 +1051,14 @@
           {
             "batch": "RANGED_02",
             "priority": "P4",
-            "artifact": "BATCH_RANGED_02_IMPLEMENTATION_UNITS.json"
+            "artifact": "validation/requirements_b18/IMPLEMENTATION_WORK_QUEUE.json"
           }
         ],
         "latest_source_precheck": "Read current branch/worktree and cited functions before edit; retain already-completed fixes and all parent/additive contracts. No reset to 0412-02.",
         "defect": "No exact assigned historical scenario appears in current direct inventory or test_fg16 full branches. Generic cancel tests cannot fill these rows; delegated upgraded skull is outside historical denominator.",
         "production_or_acceptance_files": [
           {
-            "path": "validation/FG_LIFECYCLE_143.csv",
+            "path": "validation/CURRENT_CASE_GROUPS.json",
             "lines": "1-61",
             "function_or_definition": "56 historical route inventory plus four legacy contracts"
           },
@@ -1078,17 +1078,17 @@
             "function_or_definition": "exact historical full-route keys; four contract rows separate"
           },
           {
-            "path": "validation/evidence_b18/PENDING_SCOPE_143.json",
+            "path": "validation/CURRENT_CASE_GROUPS.json",
             "lines": "1",
             "function_or_definition": "historical full-route inventory"
           },
           {
-            "path": "validation/harness/B16_EXPECTED_CASES_143.json",
+            "path": "validation/harness/CURRENT_DIRECT_CASES.json",
             "lines": "1",
             "function_or_definition": "registered direct cases"
           },
           {
-            "path": "validation/evidence_b18/EXTRA_INVENTORY_143.json",
+            "path": "validation/harness/CURRENT_DIRECT_CASES.json",
             "lines": "1",
             "function_or_definition": "extra registrations"
           }
@@ -1265,7 +1265,7 @@
       }
     },
     {
-      "source": "BATCH_FG_02_IMPLEMENTATION_UNITS.json",
+      "source": "validation/requirements_b18/IMPLEMENTATION_WORK_QUEUE.json",
       "contract": {
         "unit_id": "A03-FG",
         "title": "FG_02 fourteen exact missing historical full-route registrations",
@@ -1299,14 +1299,14 @@
         ],
         "prior_extensions": [
           {
-            "file": "BATCH_RANGED_02_IMPLEMENTATION_UNITS.json",
+            "file": "validation/requirements_b18/IMPLEMENTATION_WORK_QUEUE.json",
             "unit_id": "A03-FG",
             "operation": "EXTEND_EXISTING",
             "priority": "P4",
             "sha256": "b7af77abe2903334adc5cc22658f45d24148378ee54bae817541a11384b0f7de"
           },
           {
-            "file": "BATCH_FG_01_IMPLEMENTATION_UNITS.json",
+            "file": "validation/requirements_b18/IMPLEMENTATION_WORK_QUEUE.json",
             "unit_id": "A03-FG",
             "operation": "EXTEND",
             "priority": "P4",
@@ -1317,12 +1317,12 @@
         "defect": "All 14 exact historical fg18_full_* keys absent in current direct inventory; generic cancel/admitted-location cases are not full routes.",
         "production_or_acceptance_files": [
           {
-            "path": "validation/FG_LIFECYCLE_143.csv",
+            "path": "validation/CURRENT_CASE_GROUPS.json",
             "lines": "1-61",
             "function_or_definition": "56 historical route records plus 4 separate input contracts"
           },
           {
-            "path": "validation/evidence_b18/PENDING_SCOPE_143.json",
+            "path": "validation/CURRENT_CASE_GROUPS.json",
             "lines": "all",
             "function_or_definition": "fg original 56"
           },
@@ -1332,12 +1332,12 @@
             "function_or_definition": "inventory"
           },
           {
-            "path": "validation/harness/B16_EXPECTED_CASES_143.json",
+            "path": "validation/harness/CURRENT_DIRECT_CASES.json",
             "lines": "all",
             "function_or_definition": "core/controllers/added registration"
           },
           {
-            "path": "validation/evidence_b18/EXTRA_INVENTORY_143.json",
+            "path": "validation/harness/CURRENT_DIRECT_CASES.json",
             "lines": "all",
             "function_or_definition": "extra registration"
           },
@@ -1446,7 +1446,7 @@
       }
     },
     {
-      "source": "BATCH_PENANCES_01_IMPLEMENTATION_UNITS.json",
+      "source": "validation/requirements_b18/IMPLEMENTATION_WORK_QUEUE.json",
       "contract": {
         "extends_unit_id": "A03-FG",
         "unit_id": "A03-FG",
@@ -1460,22 +1460,22 @@
         ],
         "parent_contract_sources": [
           {
-            "file": "SMARTTIDE_B18_FINAL_IMPLEMENTATION_WORK_QUEUE.json",
+            "file": "validation/requirements_b18/IMPLEMENTATION_WORK_QUEUE.json",
             "section": "work_units",
             "priority": "P4"
           },
           {
-            "file": "BATCH_FG_01_IMPLEMENTATION_UNITS.json",
+            "file": "validation/requirements_b18/IMPLEMENTATION_WORK_QUEUE.json",
             "section": "existing_unit_extensions",
             "priority": "P4"
           },
           {
-            "file": "BATCH_FG_02_IMPLEMENTATION_UNITS.json",
+            "file": "validation/requirements_b18/IMPLEMENTATION_WORK_QUEUE.json",
             "section": "existing_unit_extensions",
             "priority": "P4"
           },
           {
-            "file": "BATCH_RANGED_02_IMPLEMENTATION_UNITS.json",
+            "file": "validation/requirements_b18/IMPLEMENTATION_WORK_QUEUE.json",
             "section": "existing_unit_extensions",
             "priority": "P4"
           }
@@ -1483,7 +1483,7 @@
         "production_functions": [
           "validation/harness/direct.py:41-72",
           "validation/harness/test_fg16.lua:66,163-185,237-276",
-          "validation/FG_LIFECYCLE_143.csv"
+          "validation/CURRENT_CASE_GROUPS.json"
         ],
         "native_contract": [],
         "root_cause": "Delegated skull is not historical full-route; exact command/replacement/effect/terminal cases missing from current inventory.",
@@ -1513,7 +1513,7 @@
       }
     },
     {
-      "source": "acceptance/ACCEPTANCE_AUDIT.md",
+      "source": "validation/requirements_b18/ACCEPTANCE_REQUIREMENTS.md",
       "contract": {
         "extends_unit_id": "A03-FG",
         "change_class": "validation",
@@ -1532,7 +1532,7 @@
           "validation/current_acceptance18.py:493-506",
           "validation/harness/direct.py:41-72",
           "validation/harness/test_fg16.lua",
-          "validation/FG_LIFECYCLE_143.csv"
+          "validation/CURRENT_CASE_GROUPS.json"
         ],
         "required_changes": [
           "Register exact missing 54 historical routes (2 already registered); preserve all 56, six active delegated, one inactive, four separate input contracts. Use route-specific admission/effect/payment/terminal/cancel and ownership receipts from batch units, controlled vs actual server effect evidence separate. Correct base/dome-only shield penance eligibility without changing improved-wall activation."
@@ -1558,7 +1558,7 @@
       "implemented": "Shared SmartCombatAbilityCompatibility metadata and automation_slot12 policy; exact selected native configuration, template and registered read/write owner, current wielded weapon, context/start stamp. Candidate and merged-begin gate; fresh initial commit gate before Penance baseline. Desperado deferral requires compatible current ranged slot. Delegated Precision Stance start uses shared gate; active stop branch is separate. Dedicated grenade, pocketable syringe, Blitz, Relic, shield item, Drone and Claw equipment paths remain distinct; no-switch actions and native temporary unarmed lunge return preserved. Unknown unqualified transition fails closed. Native can_start and physical inputs unchanged.",
       "remaining": "Reconcile any remaining unclassified supported concrete action variants against selected native source rather than assume exemption; A03-FG must extend existing fixture inputs and run 30 additive cases externally when authorized. Runtime/manual/return coverage and stale candidate timing remain unmeasured.",
       "acceptance": "NOT_ATTEMPTED",
-      "record": "validation/requirements_b18/incidents/B18-OFFLINE10-GAMEPLAY-FEEDBACK-20261206/INCIDENT_RECORD.json",
+      "record": "validation/requirements_b18/INCIDENT_REQUIREMENTS.json",
       "future_acceptance": [
         {
           "case": "H01",

@@ -1,1 +1,0 @@
-heavy_new_attack_veto_is_not_pending_hold_veto|PASS|reason=eligible

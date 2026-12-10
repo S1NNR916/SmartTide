@@ -1,3 +1,0 @@
-NATIVE_FORECAST_SETUP16	chaos_ogryn_executor	1350	super_armor	health_fraction	0.005	native damage/effect functions; no engine damage
-NATIVE_FORECAST_CALLS16	6.75	damage:action_shoot_flame:1:10.5,plan:hp=6.75:peril=0.1:options=primary:nil:10.5:0.1:0.075:nil:selected=primary:nil:ttk=0.1:sequence=action_shoot_flame
-CONTROLLER|forcestaff_p2_m1|specialized_adaptive_primary_sufficient|PASS|route_controller=SmartStaffController; route_owned=1; responsive_starts=0; slot=slot_secondary; mode=staff; shots=1; heat=0.1; peril=0.175; ammo=30; terminal=none; inputs=1; ack=1; trace=1:action_shoot_flame; native_shot_identities=action_shoot_flame,1,1,stream,charged,false,10.0,1,true

@@ -1,5 +1,0 @@
-native_matrix_melee_transonic_sword_transonic_knife_p1_m1_manual_lmb_priority|PASS|owner=true; epoch=1; before_epoch=1; raw_held=true; final=true/true/false; native=action_start_1; reason=eligible; initial_receipt=true; start_native=true
-NATIVE_AUDIT|native_matrix_melee_transonic_sword_transonic_knife_p1_m1_manual_lmb_priority|Action.damage_template|17|0|
-NATIVE_AUDIT|native_matrix_melee_transonic_sword_transonic_knife_p1_m1_manual_lmb_priority|Action.num_damage_templates|17|0|
-NATIVE_AUDIT|native_matrix_melee_transonic_sword_transonic_knife_p1_m1_manual_lmb_priority|Action.power_level|17|0|
-NATIVE_AUDIT|native_matrix_melee_transonic_sword_transonic_knife_p1_m1_manual_lmb_priority|SmartMelee._damage_type_for|5|0|

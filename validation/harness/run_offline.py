@@ -1,14 +1,12 @@
-"""SmartFamily 143 dual-role validation (Lua 5.4).
+"""Shared Smart Family fixture runner (Lua 5.4).
 No installation, no game executable, no bundled native binaries executed.
 """
 import csv
 import hashlib
-import json
 import os
-from pathlib import Path, PurePosixPath
+from pathlib import Path
 import subprocess
 import sys
-import zipfile
 
 HERE=Path(__file__).resolve().parent
 LONG='real_planner_long_fixed_timeline'
@@ -17,33 +15,13 @@ STATUS={'PASS','FAIL','ERROR','NOT RUN','NOT_VERIFIED','NOT_APPLICABLE'}
 SUITES=('test141.lua','test143.lua','test_production143.lua')
 LAUNCHER=None
 EXTERNAL_INSTALL_MANIFEST = Path('validation/manifests/INSTALLATION_FILES_SHA256.txt')
-LEGACY_INSTALL_MANIFEST = Path('chatgpt-readme-first/MANIFEST_SHA256.txt')
 
 
 def install_manifest_path(root):
-    external = root.parent / EXTERNAL_INSTALL_MANIFEST
-    legacy = root / LEGACY_INSTALL_MANIFEST
-    return legacy if legacy.is_file() and not external.is_file() else external
+    return root.parent / EXTERNAL_INSTALL_MANIFEST
+
 
 def sha(data): return hashlib.sha256(data).hexdigest()
-def manifest(root,files): return ''.join(f'{sha((root/n).read_bytes())}  {n}\n' for n in sorted(files))
-def unpack(path,dest,expected):
-    if sha(path.read_bytes())!=expected: raise ValueError(f'Unexpected SHA-256: {path}')
-    with zipfile.ZipFile(path) as z:
-        files=[x for x in z.infolist() if not x.is_dir()]; names=[PurePosixPath(x.filename) for x in files]
-        if z.testzip() is not None or not names or len(set(names))!=len(names) or len({p.parts[0] for p in names})!=1 or any(p.is_absolute() or '..' in p.parts or '\\' in str(p) or len(p.parts)<2 for p in names):
-            raise ValueError(f'Invalid archive: {path}')
-        for x,p in zip(files,names,strict=True):
-            f=dest.joinpath(*p.parts); f.parent.mkdir(parents=True,exist_ok=True); f.write_bytes(z.read(x))
-        return dest/names[0].parts[0]
-def verify_install(root,build,source):
-    mf=install_manifest_path(root)
-    expected=mf.read_text(encoding='utf-8').splitlines()
-    actual=manifest(root,[p.relative_to(root).as_posix() for p in root.rglob('*') if p.is_file() and p!=mf]).splitlines()
-    if sorted(expected)!=sorted(actual) or len(set(expected))!=len(expected): raise ValueError('Installer manifest mismatch')
-    v=json.loads((root/'MODPACK_VERSION.json').read_text(encoding='utf-8'))
-    if (v['build'],v['source_sha256'])!=(build,source): raise ValueError('Installer build mismatch')
-    return len(actual)
 def csv_write(path,rows,fields):
     with path.open('w',encoding='utf-8',newline='') as f:
         w=csv.DictWriter(f,fieldnames=fields,extrasaction='ignore'); w.writeheader();w.writerows(rows)

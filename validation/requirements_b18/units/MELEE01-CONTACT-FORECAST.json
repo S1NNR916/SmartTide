@@ -40,7 +40,7 @@
     "Engine.project uses existing damage estimator with exact selected damage profile/power and conditional timing; pass scalar staged outcomes and native lock time to Engine.choose; compare same frontier in direct_primer_special_marginal and direct special comparator. Keep bounded work under S03-BUDGET."
   ],
   "defining_contract": {
-    "source": "BATCH_MELEE_01_IMPLEMENTATION_UNITS.json",
+    "source": "validation/requirements_b18/IMPLEMENTATION_WORK_QUEUE.json",
     "contract": {
       "unit_id": "MELEE01-CONTACT-FORECAST",
       "priority": "P1",
@@ -188,7 +188,7 @@
   },
   "additive_contracts": [
     {
-      "source": "BATCH_MELEE_02_IMPLEMENTATION_UNITS.json",
+      "source": "validation/requirements_b18/IMPLEMENTATION_WORK_QUEUE.json",
       "contract": {
         "existing_unit_id": "MELEE01-CONTACT-FORECAST",
         "additional_identities": [
@@ -198,7 +198,7 @@
       }
     },
     {
-      "source": "BATCH_MELEE_03_IMPLEMENTATION_UNITS.json",
+      "source": "validation/requirements_b18/IMPLEMENTATION_WORK_QUEUE.json",
       "contract": {
         "existing_unit_id": "MELEE01-CONTACT-FORECAST",
         "additional_identities": [
@@ -264,7 +264,7 @@
       }
     },
     {
-      "source": "BATCH_MELEE_04_IMPLEMENTATION_UNITS.json",
+      "source": "validation/requirements_b18/IMPLEMENTATION_WORK_QUEUE.json",
       "contract": {
         "existing_unit_id": "MELEE01-CONTACT-FORECAST",
         "additional_identities": [
@@ -389,7 +389,7 @@
       "contract": "Compare complete useful native legal special versus ordinary action including preparation, resource and timing cost. Modest repeatable gain can justify unmetered, cooldown-only or quickly recovered special. Distinguish persistent mode, hit/kill-earned, slowly recovering finite, passive-benefit, Peril and timed primer/conditional contact families. Never spend unknown or missing resource. Preserve Arc persistent mode, no unnecessary toggles; exact activation and commit balance. Preserve both Force Greatsword marks known-zero native low tier, evaluate single/multi-target value without highest-tier requirement. Preserve manual/defense and exact powered action/contact/settlement.",
       "implemented": "Arc Maul exact hit-and-passive renewable native resource: positive finite useful marginal gain can use one activation unit rather than artificial two/three-unit reserve. Removed invented fallback required count; live native minimum revalidated at toggle commit. Preserved persistent mode and Force Greatsword correction.",
       "remaining": "All other native resource families, Force Greatsword single-target and multi-target value/contact, and useful ordered continuation through existing scheduled units.",
-      "record": "validation/requirements_b18/incidents/B18-OFFLINE10-GAMEPLAY-FEEDBACK-20261206/INCIDENT_RECORD.json",
+      "record": "validation/requirements_b18/INCIDENT_REQUIREMENTS.json",
       "acceptance": "NOT_ATTEMPTED"
     },
     {
@@ -398,7 +398,7 @@
       "contract": "Both dual_shivs_p1_m1/m2 actual native ordered action graphs, first legal conditional branch, left/right and offhand sweep, native timing, multi-contact, armor/hit-zone, current resource, legal throw/special/push continuation and interruption. Compare complete useful bounded sequences, preserve useful existing legal chain, no fixed universal combo or unbounded search. Preserve DEV_13 throw-versus-melee. Exact native action/generation/contact learning attribution only; unmatched client reports remain unmatched. Shared 3 ms.",
       "implemented": "Persisted scope and observed source/report boundary; no Dual Shivs planner production change in this increment.",
       "remaining": "Native graph/contact/snapshot/ordered-branch and complete sequence comparison plus exact learning attribution; do not treat low utility or aborted/censored scope as proof of failure.",
-      "record": "validation/requirements_b18/incidents/B18-OFFLINE10-GAMEPLAY-FEEDBACK-20261206/INCIDENT_RECORD.json",
+      "record": "validation/requirements_b18/INCIDENT_REQUIREMENTS.json",
       "acceptance": "NOT_ATTEMPTED"
     },
     {
@@ -407,7 +407,7 @@
       "contract": "Use actual selected native game attack eligibility and collision configuration for acquisition, planning and commit. Separate visual LOS, generic LOS, native contact, destructible/nonblocking geometry, blocking geometry, stale/unknown. Unknown and blocking remain veto; preserve range, shields, native ownership, world state. No generic through-wall override, collision mutation, door mutation or fabricated hit/damage. No confirmed reproducible door case in log.",
       "implemented": "Persisted requirement; no generic LOS or geometry change.",
       "remaining": "Native attack-specific collision/contact contracts in existing targeting and geometry units; reproducible live scenario required for acceptance.",
-      "record": "validation/requirements_b18/incidents/B18-OFFLINE10-GAMEPLAY-FEEDBACK-20261206/INCIDENT_RECORD.json",
+      "record": "validation/requirements_b18/INCIDENT_REQUIREMENTS.json",
       "acceptance": "NOT_ATTEMPTED"
     },
     {
@@ -416,16 +416,16 @@
       "contract": "Compare selected native melee, Staff primary/secondary, Blitz (Assail, Brain Burst, Smite), legal combat ability/Shield, current effects, Peril, time-to-useful-effect, native continuation, recovery and mandatory defense. Do not assume one build. Preserve DEV_18 and HOTFIX3 all Staff and movement-compatible Voidblast, useful adaptive partial charge. Avoid redundant control, wasted capped resource and unnecessary interruption of useful near-complete charge, safe quelling windows without universal Peril threshold or overload. Preserve manual input. Native identities: psyker_smite is Brain Burst; psyker_chain_lightning is Smite, so historical no-request for psyker_smite is not evidence that native Smite was selected.",
       "implemented": "Exact scoped native WarpChargeActionModule over-time payment for channel, including selected zero-cost qualification, instead of unrelated whole-action resource delta. Corrected runtime route classification. Preserved Staff and Assail production bytes.",
       "remaining": "Actual shared selected-build opportunity comparison, control overlap, adaptive Staff/quell/charge protection and economy; alternate native Peril branches and effects/terminals as applicable.",
-      "record": "validation/requirements_b18/incidents/B18-OFFLINE10-GAMEPLAY-FEEDBACK-20261206/INCIDENT_RECORD.json",
+      "record": "validation/requirements_b18/INCIDENT_REQUIREMENTS.json",
       "acceptance": "NOT_ATTEMPTED"
     },
     {
       "id": "B18-OFFLINE18-MELEE-OFFENSIVE-FIRST-20261207/I",
       "disposition": "PARTIAL_SOURCE",
       "contract": "Prefer useful native-legal offensive openings and continuation, without generic RMB preparation solely for proximity or graph availability; compare complete equivalent route timelines including native guard entry/hold/release, push, special activation, windup, sticky timing and recovery. No global block ban, fixed light/heavy rule, new writer, scheduler or TTK engine. Preserve physical manual input, mandatory defense, native guard-associated offensive routes, actual current safety, current committed actions and exact receipts; retire only stale owned automatic guard. Forecast is not observed TTK. Use existing 3 ms shared optional budget.",
-      "record": "validation/requirements_b18/incidents/B18-OFFLINE18-MELEE-OFFENSIVE-FIRST-20261207/INCIDENT_RECORD.json",
+      "record": "validation/requirements_b18/INCIDENT_REQUIREMENTS.json",
       "acceptance": "NOT_ATTEMPTED",
-      "supplemental_acceptance": "validation/requirements_b18/incidents/B18-OFFLINE18-MELEE-OFFENSIVE-FIRST-20261207/OFFENSIVE_FIRST_ACCEPTANCE_CASES.json",
+      "supplemental_acceptance": "validation/requirements_b18/acceptance/INCIDENT_CASES.json",
       "remaining": "See separate requirement I remaining_source and exact canonical unit contract; no new unit or denominator."
     }
   ]

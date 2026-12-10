@@ -1,1 +1,0 @@
-CONTROLLER|dual_autopistols_p1_m1|responsive_matrix_native_single|NOT_VERIFIED|current admitted root cadence=auto; requested cadence=single

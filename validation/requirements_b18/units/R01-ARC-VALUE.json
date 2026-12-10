@@ -24,7 +24,7 @@
     "Pass only current action-local scalar chain parameters into AoE profile/choose and existing _evaluate_enemy bounded candidate path. Preserve normal direct estimate and native shot receipt family chain/auto."
   ],
   "defining_contract": {
-    "source": "BATCH_RANGED_01_IMPLEMENTATION_UNITS.json",
+    "source": "validation/requirements_b18/IMPLEMENTATION_WORK_QUEUE.json",
     "contract": {
       "unit_id": "R01-ARC-VALUE",
       "operation": "ADD_COHERENT_IMPLEMENTATION_UNIT",

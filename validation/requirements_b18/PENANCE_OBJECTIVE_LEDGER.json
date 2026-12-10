@@ -192,7 +192,7 @@
       "current_policy_link": "{class=\"veteran\", abilities={\"veteran_combat_ability_stealth\"}, bonus=23}",
       "prior_fg_evidence": [
         {
-          "file": "BATCH_FG_01_INVENTORY_DELTA.json",
+          "file": "validation/requirements_b18/IMPLEMENTATION_WORK_QUEUE.json",
           "identity": "veteran_combat_ability_stealth",
           "penance_integration": "Policy:204 veteran_infiltrate_supress; require native start/end qualifying suppression readback, not invisibility start. No expansion into automatic movement/interaction."
         }
@@ -380,7 +380,7 @@
       "current_policy_link": null,
       "prior_fg_evidence": [
         {
-          "file": "BATCH_FG_02_INVENTORY_DELTA.json",
+          "file": "validation/requirements_b18/IMPLEMENTATION_WORK_QUEUE.json",
           "identity": "veteran_krak_grenade",
           "penance_integration": "veteran_krak_grenade_kills: hook_kill with native armor_breeds and weapon_template_name == krak_grenade. Direct unbounced unlock separate actual explosion table; no synthetic progress."
         }
@@ -431,7 +431,7 @@
       "current_policy_link": null,
       "prior_fg_evidence": [
         {
-          "file": "BATCH_FG_02_INVENTORY_DELTA.json",
+          "file": "validation/requirements_b18/IMPLEMENTATION_WORK_QUEUE.json",
           "identity": "veteran_smoke_grenade",
           "penance_integration": "veteran_smoke_grenade_engulfed: native smoke destroy hook increments actual count, not expected shooter count. Preserve stat readback after fog lifetime; avoid retry while matching effect remains valid."
         }
@@ -1125,12 +1125,12 @@
       "current_policy_link": null,
       "prior_fg_evidence": [
         {
-          "file": "BATCH_FG_01_INVENTORY_DELTA.json",
+          "file": "validation/requirements_b18/IMPLEMENTATION_WORK_QUEUE.json",
           "identity": "zealot_invisibility",
           "penance_integration": "Native achievement zealot_elite_or_special_kills_with_shroudfield (achievement_definitions:699-704; stat_definitions:5073+); native active buff/qualifying enemy event and actual readback. Applicability:407 has zealot_stealth; Policy:200-239 lacks a direct rule for this objective. Add only exact identity binding and eligible existing melee opportunity; no fabricated damage or forced invisibility release."
         },
         {
-          "file": "BATCH_FG_01_INVENTORY_DELTA.json",
+          "file": "validation/requirements_b18/IMPLEMENTATION_WORK_QUEUE.json",
           "identity": "zealot_invisibility_improved",
           "penance_integration": "Native achievement zealot_elite_or_special_kills_with_shroudfield (achievement_definitions:699-704; stat_definitions:5073+); native active buff/qualifying enemy event and actual readback. Applicability:407 has zealot_stealth; Policy:200-239 lacks a direct rule for this objective. Add only exact identity binding and eligible existing melee opportunity; no fabricated damage or forced invisibility release."
         }
@@ -1455,7 +1455,7 @@
       "current_policy_link": null,
       "prior_fg_evidence": [
         {
-          "file": "BATCH_FG_02_INVENTORY_DELTA.json",
+          "file": "validation/requirements_b18/IMPLEMENTATION_WORK_QUEUE.json",
           "identity": "zealot_fire_grenade",
           "penance_integration": "zealot_kills_with_fire_grenade increments by unique engulfed enemies recorded on stop of native 10s buff, not death count. Preserve native allowed profile names and delayed readback."
         }
@@ -2507,7 +2507,7 @@
       "current_policy_link": "{class=\"psyker\", abilities={\"psyker_overcharge_stance\"}, bonus=24}",
       "prior_fg_evidence": [
         {
-          "file": "BATCH_FG_01_INVENTORY_DELTA.json",
+          "file": "validation/requirements_b18/IMPLEMENTATION_WORK_QUEUE.json",
           "identity": "psyker_overcharge_stance",
           "penance_integration": "Policy:207 and Advisor:227 link psyker_kills_during_overcharge_stance; native stat_definitions:5829-5862 counts native active-window kills/max. No count from start, estimated damage or post-stance damage without native eligibility."
         }
@@ -3467,7 +3467,7 @@
       "current_policy_link": "{class=\"ogryn\", abilities={\"ogryn_grenade_friend_rock\"}, bonus=32}",
       "prior_fg_evidence": [
         {
-          "file": "BATCH_FG_02_INVENTORY_DELTA.json",
+          "file": "validation/requirements_b18/IMPLEMENTATION_WORK_QUEUE.json",
           "identity": "ogryn_grenade_friend_rock",
           "penance_integration": "ogryn_grenade_rock_elites_or_specialists native hook_kill with eligible breed and exact template. Existing link preserved; do not infer kill from local contact or resource mutation."
         }
@@ -3518,7 +3518,7 @@
       "current_policy_link": "{class=\"ogryn\", abilities={\"ogryn_grenade_frag\"}, bonus=35, minimum_cluster=7}",
       "prior_fg_evidence": [
         {
-          "file": "BATCH_FG_02_INVENTORY_DELTA.json",
+          "file": "validation/requirements_b18/IMPLEMENTATION_WORK_QUEUE.json",
           "identity": "ogryn_grenade_frag",
           "penance_integration": "ogryn_grenade_frag_group_of_enemies achievement uses stat ogryn_grenade_frag_group_of_enemies_killed, actual native five-second buff stop >=25 matching death events. No stat from generic group seven or estimated damage."
         }
@@ -4157,7 +4157,7 @@
       "current_policy_link": null,
       "prior_fg_evidence": [
         {
-          "file": "BATCH_FG_02_INVENTORY_DELTA.json",
+          "file": "validation/requirements_b18/IMPLEMENTATION_WORK_QUEUE.json",
           "identity": "adamant_shock_mine",
           "penance_integration": "adamant_time_enemies_electrocuted_by_shockmine -> hook_adamant_time_enemy_electrocuted_by_shockmine; exact server buff stop and owner player, rounded duration. No duration credit on release or mere deployment."
         }
@@ -4498,7 +4498,7 @@
       "current_policy_link": "{class=\"adamant\", abilities={\"adamant_grenade\", \"adamant_grenade_improved\"}, bonus=110, minimum_cluster=3, confirmable=true}",
       "prior_fg_evidence": [
         {
-          "file": "BATCH_FG_02_INVENTORY_DELTA.json",
+          "file": "validation/requirements_b18/IMPLEMENTATION_WORK_QUEUE.json",
           "identity": "adamant_grenade_improved",
           "penance_integration": "adamant_cluster_of_enemies_killed_with_grenade: native tracker (385-423) records one qualifying cluster, not number of contacts; preserve only server progress observation and delayed settlement."
         }
@@ -5549,7 +5549,7 @@
       "current_policy_link": null,
       "prior_fg_evidence": [
         {
-          "file": "BATCH_FG_02_INVENTORY_DELTA.json",
+          "file": "validation/requirements_b18/IMPLEMENTATION_WORK_QUEUE.json",
           "identity": "broker_tox_grenade",
           "penance_integration": "broker_enemies_affected_by_chem_bomb_1/2 share broker_enemies_affected_by_chem_bomb, native hook_liquid_area_entering_buff_added_on_enemy and exact area_template_name broker_tox_grenade. No synthetic increments or treating predicted field size as actual entrants."
         }
@@ -6898,7 +6898,7 @@
       "current_policy_link": "{class=\"cryptic\", abilities={\"arc_grenade\"}, bonus=95, minimum_ranged_elites=1, confirmable=true}",
       "prior_fg_evidence": [
         {
-          "file": "BATCH_FG_02_INVENTORY_DELTA.json",
+          "file": "validation/requirements_b18/IMPLEMENTATION_WORK_QUEUE.json",
           "identity": "arc_grenade",
           "penance_integration": "Achievement cryptic_weapon_malfunction_on_elite_ranged -> stat cryptic_weapon_malfunction_applied_on_elite_ranged; server callback in cryptic_buff_templates:1333-1358 records for living ranged elite and applicable profiles. Do not credit base Arc or discharge just because selected. Actual native progress only."
         }
@@ -7514,7 +7514,7 @@
       "current_policy_link": "{class=\"cryptic\", abilities={\"cryptic_force_field\"}, bonus=38, minimum_shooters=2}",
       "prior_fg_evidence": [
         {
-          "file": "BATCH_FG_01_INVENTORY_DELTA.json",
+          "file": "validation/requirements_b18/IMPLEMENTATION_WORK_QUEUE.json",
           "identity": "cryptic_force_field",
           "penance_integration": "Existing Policy:231 links cryptic_force_field_ranged_attacks_protection; native achievement uses cryptic_force_field_ranged_attacks_blocked, hook_crytic_force_field_hit requires ranged/count_as_ranged_attack. Count only native stat readback, not number of attackers or cap restore."
         }
@@ -8092,7 +8092,7 @@
       "current_policy_link": "{class=\"veteran\", abilities={\"veteran_frag_grenade\"}, bonus=150, minimum_cluster=5, strategy=\"airburst\", confirmable=true}",
       "prior_fg_evidence": [
         {
-          "file": "BATCH_FG_02_INVENTORY_DELTA.json",
+          "file": "validation/requirements_b18/IMPLEMENTATION_WORK_QUEUE.json",
           "identity": "veteran_frag_grenade",
           "penance_integration": "veteran_2_unbounced_grenade_kills is direct unlock, not normal incremental kill stat; use actual achievement progress/completion. Five candidate units only forecast. Native code does not require five actual kills in this pin."
         }
@@ -8577,7 +8577,7 @@
       "current_policy_link": "{class=\"zealot\", abilities={\"zealot_shock_grenade\"}, bonus=145, strategy=\"sniper_40m\", confirmable=true}",
       "prior_fg_evidence": [
         {
-          "file": "BATCH_FG_02_INVENTORY_DELTA.json",
+          "file": "validation/requirements_b18/IMPLEMENTATION_WORK_QUEUE.json",
           "identity": "zealot_shock_grenade",
           "penance_integration": "zealot_2_stagger_sniper_with_grenade_distance uses max_zealot_2_stagger_sniper_with_grenade_distance; source hook_damage_dealt requires sniper + weapon. Observe native actual stat; no projected effect success."
         }
@@ -9531,7 +9531,7 @@
       "current_policy_link": null,
       "prior_fg_evidence": [
         {
-          "file": "BATCH_FG_02_INVENTORY_DELTA.json",
+          "file": "validation/requirements_b18/IMPLEMENTATION_WORK_QUEUE.json",
           "identity": "ogryn_grenade_box",
           "penance_integration": "ogryn_2_killed_corruptor_with_grenade_impact requires corruptor_body and box/cluster weapon on native hook_kill. Streak stat at ST6522 counts concluded root projectile elite/special impact, four consecutive at difficulty4 and resets on miss, not kills despite name. Preserve native mission/difficulty gating and actual progress."
         }

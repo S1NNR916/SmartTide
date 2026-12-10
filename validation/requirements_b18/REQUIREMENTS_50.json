@@ -132,7 +132,7 @@
           "A05-MATRIX"
         ],
         "acceptance": "NOT_ATTEMPTED",
-        "retained_source_basis": "SmartFireCycle.lua and NON_SECONDARY_SLOT_PROOF_143.json",
+        "retained_source_basis": "SmartFireCycle.lua and validation/CURRENT_MATRIX_CASES_143.csv",
         "original_ledger_remaining": "65 registry marks accounted for. Resolve Needle Pistol M3, the Laspistol P1 M2 UI alias and the remaining native mode fields."
       },
       "consolidated_disposition": "CONFIRMED_PRODUCTION_CHANGE_REQUIRED",

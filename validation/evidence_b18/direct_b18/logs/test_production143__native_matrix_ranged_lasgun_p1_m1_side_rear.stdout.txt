@@ -1,1 +1,0 @@
-native_matrix_ranged_lasgun_p1_m1_side_rear|PASS|angle=90; action=action_shoot_hip; context=1; shots=1; terminal=action_complete; rays=120; angle=180; action=action_shoot_hip; context=1; shots=1; terminal=action_complete; rays=130; exact_front_and_ack_both=true; template=lasgun_p1_m1

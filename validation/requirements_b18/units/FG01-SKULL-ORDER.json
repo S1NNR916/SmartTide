@@ -49,7 +49,7 @@
     "Retire only current-owned serial on native target/companion removal, player death/respawn, mission/world/session/clock replacement, disable/unload. Keep bounded unknown tombstone only within valid current session; no replay of stale callbacks or native calls on invalid objects. Preserve manual requests, actual emergency cancellation and native effect readback."
   ],
   "defining_contract": {
-    "source": "BATCH_FG_01_IMPLEMENTATION_UNITS.json",
+    "source": "validation/requirements_b18/IMPLEMENTATION_WORK_QUEUE.json",
     "contract": {
       "unit_id": "FG01-SKULL-ORDER",
       "title": "Upgraded Servo Skull command/effect/terminal receipt",
@@ -209,7 +209,7 @@
   },
   "additive_contracts": [
     {
-      "source": "BATCH_PENANCES_01_IMPLEMENTATION_UNITS.json",
+      "source": "validation/requirements_b18/IMPLEMENTATION_WORK_QUEUE.json",
       "contract": {
         "extends_unit_id": "FG01-SKULL-ORDER",
         "unit_id": "FG01-SKULL-ORDER",
@@ -224,7 +224,7 @@
         ],
         "parent_contract_sources": [
           {
-            "file": "BATCH_FG_01_IMPLEMENTATION_UNITS.json",
+            "file": "validation/requirements_b18/IMPLEMENTATION_WORK_QUEUE.json",
             "section": "work_units",
             "priority": "P1"
           }
@@ -291,9 +291,9 @@
       "id": "B18-OFFLINE19-RELOAD-PROTECTION-20261207/J",
       "disposition": "PARTIAL_SOURCE",
       "contract": "Protect native manual and automatic reload commitments and their qualified start/continuation boundaries. Automatic injections (including personal/deployed Stimm preparation), incompatible abilities, firing, switches, maintenance, interactions and other optional input must defer. No automatic Desperado during reload or protected R intent; useful pre-reload only if non-delaying, then fresh post-terminal reevaluation. Preserve physical manual input and native reload continuation; genuine mandatory native defense with current proof may interrupt, including dodge. No generic emergency injection bypass. Do not equate non-none reload_state or ammo transfer with active or completed reload. Keep exact owned committed settlement and current owner/world/equipment/action/time; retire stale evidence. No new writer, scheduler, reload controller, native mutation or acceptance claim.",
-      "record": "validation/requirements_b18/incidents/B18-OFFLINE19-RELOAD-PROTECTION-20261207/INCIDENT_RECORD.json",
+      "record": "validation/requirements_b18/INCIDENT_REQUIREMENTS.json",
       "acceptance": "NOT_ATTEMPTED",
-      "supplemental_acceptance": "validation/requirements_b18/incidents/B18-OFFLINE19-RELOAD-PROTECTION-20261207/RELOAD_PROTECTION_ACCEPTANCE_CASES.json",
+      "supplemental_acceptance": "validation/requirements_b18/acceptance/INCIDENT_CASES.json",
       "remaining": "See exact J remaining_source and canonical contract. No new unit, no source-closure reset."
     }
   ]

@@ -22,7 +22,7 @@
     "Existing loader and module partition, no speculative global redesign."
   ],
   "defining_contract": {
-    "source": "SMARTTIDE_B18_FINAL_IMPLEMENTATION_WORK_QUEUE.json",
+    "source": "validation/requirements_b18/IMPLEMENTATION_WORK_QUEUE.json",
     "contract": {
       "unit_id": "S01-COMPILER",
       "priority": "P4",

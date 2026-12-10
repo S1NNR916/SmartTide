@@ -12,7 +12,7 @@ sys.dont_write_bytecode = True
 
 from assemble_local18 import dependency_fingerprint
 from current_acceptance18 import SIMPLE_ASSETS_PIN, digest, harness_identity, tree_identity
-from finalize_installer18 import BUILD, MARKER, SOURCE_FINGERPRINT, SOURCE_MANIFEST, sha, source_inventory, write_json, write_manifest
+from install_identity18 import BUILD, MARKER, SOURCE_FINGERPRINT, SOURCE_MANIFEST, sha, source_inventory, write_json, write_manifest
 from harness.run_offline import EXTERNAL_INSTALL_MANIFEST
 
 
@@ -72,10 +72,7 @@ def finalize(staging, commit, *, tracked=False):
     if source_inventory(install) != inventory:
         raise ValueError('The marker changed the canonical source inventory')
 
-    sys.path.insert(0, str(validation / 'harness'))
-    from paired_b18 import identity as paired_identity
-
-    harness = harness_identity(validation, paired_identity())
+    harness = harness_identity(validation)
     native, native_manifest = tree_identity(staging / NATIVE, posix_order=True)
     manifest_dir = (staging / EXTERNAL_INSTALL_MANIFEST).parent
     manifest_dir.mkdir(parents=True, exist_ok=True)

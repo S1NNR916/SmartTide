@@ -1,1 +1,0 @@
-ranged_burst_manual_conflict|PASS|burst continuations=2; terminal manual=true/true/false; starts=1; counter=3

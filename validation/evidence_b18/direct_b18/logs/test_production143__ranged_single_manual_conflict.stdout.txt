@@ -1,1 +1,0 @@
-ranged_single_manual_conflict|PASS|single continuation=true; terminal manual=true/true/false; starts=1; shot=1

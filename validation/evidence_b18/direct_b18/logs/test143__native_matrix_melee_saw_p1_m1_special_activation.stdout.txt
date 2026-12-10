@@ -1,5 +1,0 @@
-native_matrix_melee_saw_p1_m1_special_activation|PASS|planned=action_special_coating_toggle; gain_policy=nil; used_input=weapon_extra_pressed; context=1; native_active=true; charges=nil->nil; ack=nil; terminal=action_complete; powered_windup=nil; powered_sweep=nil; powered_terminal=false; normal_return=false; native_slot_proof=true; input_provenance=PHYSICAL_SPECIAL; contextual_source=nil; contextual_context=nil; contextual_route=nil; heat=nil->nil
-NATIVE_AUDIT|native_matrix_melee_saw_p1_m1_special_activation|Action.damage_template|24|0|
-NATIVE_AUDIT|native_matrix_melee_saw_p1_m1_special_activation|Action.num_damage_templates|24|0|
-NATIVE_AUDIT|native_matrix_melee_saw_p1_m1_special_activation|Action.power_level|24|0|
-NATIVE_AUDIT|native_matrix_melee_saw_p1_m1_special_activation|SmartMelee._damage_type_for|7|0|

@@ -40,7 +40,7 @@
     "Existing _weapon_aim_profile and damage forecast accept explicit actual current/candidate selected action; native_plan28 callers at idle and active brace share Policy.plan_native28 and current optional budget; no alternative writer or controller. Parent exact input/geometry/resource/terminal units are prerequisites."
   ],
   "defining_contract": {
-    "source": "BATCH_RANGED_03_IMPLEMENTATION_UNITS.json",
+    "source": "validation/requirements_b18/IMPLEMENTATION_WORK_QUEUE.json",
     "contract": {
       "unit_id": "R03-PLASMA-PLAN",
       "operation": "ADD",

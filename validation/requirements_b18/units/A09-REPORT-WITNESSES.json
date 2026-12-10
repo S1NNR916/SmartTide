@@ -133,14 +133,14 @@
     "LuaJIT unavailable in development. No installation or execution. Required real LuaJIT 2.1 proof is external, not a development or packaging blocker."
   ],
   "implementation_checklist_deduplicated": [
-    "Preserve original 19 required gates, three optional definitions, original statuses/provenance; evaluate current independent evidence and historical comparison separately. Use GATE_CASE_INDEX.json and complete coverage ledger, include new required cases. All current registered required cases, not only pending canonical/FG subset, must be accounted. Preserve three comparison-only NOT_EVALUATED_NO_BASELINE; independent current determinism and benchmarks distinct.",
+    "Use the current-only gate and acceptance definitions. Retired historical comparisons remain outside current acceptance.",
     "Validate exact 50 requirements, 199 inventory rows, all unit/extension states, explicit deferred penances and external evidence. Report known-work completion, original implementation closure, offline acceptance, native/live/heap, package and release separately. Never let deferred or blocked become complete.",
     "Verify exact 219 witness obligations with group, candidate/source/harness/native engine/session, actual raw evidence and required fact/independent reviewer disposition. A hash or self-reported status alone is not semantic proof. Preserve unknown attribution, controlled vs native separation and no real live run in Codex.",
     "Use status semantics and current-only exit rules in ACCEPTANCE_REQUIREMENTS.md; report-only never executes. Do not require B17 or Git. No release without user approval.",
     "Integrate with the existing current_acceptance18.py and existing actual helper/fixture owners; do not add a competing runner."
   ],
   "defining_contract": {
-    "source": "acceptance/ACCEPTANCE_AUDIT.md",
+    "source": "validation/requirements_b18/ACCEPTANCE_REQUIREMENTS.md",
     "contract": {
       "unit_id": "A09-REPORT-WITNESSES",
       "title": "Honest current gate and authenticated native/live obligations",
@@ -215,12 +215,12 @@
       "production_or_acceptance_files": [
         "validation/current_acceptance18.py:446-612",
         "validation/harness/final_acceptance18.py:11-32,86-98,105-145",
-        "validation/RELEASE_GATE_143.csv",
+        "validation/requirements_b18/acceptance/GATE_CASE_INDEX.json",
         "validation/CURRENT_SCOPE_143.json"
       ],
       "defect": "Generic/partial subsets and PARTIAL-only completion test can misstate acceptance; native provenance, live receipts and source completion are separate.",
       "required_changes": [
-        "Preserve original 19 required gates, three optional definitions, original statuses/provenance; evaluate current independent evidence and historical comparison separately. Use GATE_CASE_INDEX.json and complete coverage ledger, include new required cases. All current registered required cases, not only pending canonical/FG subset, must be accounted. Preserve three comparison-only NOT_EVALUATED_NO_BASELINE; independent current determinism and benchmarks distinct.",
+        "Use the current-only gate and acceptance definitions. Retired historical comparisons remain outside current acceptance.",
         "Validate exact 50 requirements, 199 inventory rows, all unit/extension states, explicit deferred penances and external evidence. Report known-work completion, original implementation closure, offline acceptance, native/live/heap, package and release separately. Never let deferred or blocked become complete.",
         "Verify exact 219 witness obligations with group, candidate/source/harness/native engine/session, actual raw evidence and required fact/independent reviewer disposition. A hash or self-reported status alone is not semantic proof. Preserve unknown attribution, controlled vs native separation and no real live run in Codex.",
         "Use status semantics and current-only exit rules in ACCEPTANCE_REQUIREMENTS.md; report-only never executes. Do not require B17 or Git. No release without user approval."

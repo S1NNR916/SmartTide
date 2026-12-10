@@ -1,1 +1,0 @@
-CONTROLLER|flamer_p1_m1|responsive_special_lifecycle|PASS|scope=ORDINARY_NATIVE_SPECIAL_PUSH; action=push; native_context=1; native_dispatches=1; stamina=1->0.57142857142857; terminal=action_complete; hit_or_damage=UNOBSERVED

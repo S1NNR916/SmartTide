@@ -1,1 +1,0 @@
-harness_native_table_helper_present|PASS|native source helper installed before test execution; identity_preserved=true

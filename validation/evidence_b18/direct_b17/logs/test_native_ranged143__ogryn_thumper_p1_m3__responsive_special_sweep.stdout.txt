@@ -1,1 +1,0 @@
-CONTROLLER|ogryn_thumper_p1_m3|responsive_special_sweep|PASS|special_kind=sweep; initial_action=action_bash; initial_context=1; actual_sweep=action_bash; native_context=1; native_start=10.0; native_window_completed=true; terminal=action_complete; no_hit_or_damage=UNOBSERVED; scope=CONTROLLED_NATIVE_LUA_WINDOW

@@ -26,7 +26,7 @@
     "Use existing import controller fetch_catalogs/cancel_catalogs callbacks, current backend admit parameter, existing Memory57 guard and existing shutdown; no competing scheduler."
   ],
   "defining_contract": {
-    "source": "SMARTTIDE_B18_FINAL_IMPLEMENTATION_WORK_QUEUE.json",
+    "source": "validation/requirements_b18/IMPLEMENTATION_WORK_QUEUE.json",
     "contract": {
       "unit_id": "S02-CATALOG-IMPORT",
       "priority": "P1",
@@ -98,7 +98,7 @@
       "id": "B18-OFFLINE10-GAMEPLAY-FEEDBACK-20261206/RUNTIME",
       "disposition": "PENDING_RECONCILIATION",
       "contract": "Preserve previous exhaustion and separate 737.9 and 713.2 MiB global sampled maxima; no forced GC or threshold increase.",
-      "record": "validation/requirements_b18/incidents/B18-OFFLINE10-GAMEPLAY-FEEDBACK-20261206/INCIDENT_RECORD.json",
+      "record": "validation/requirements_b18/INCIDENT_REQUIREMENTS.json",
       "acceptance": "NOT_ATTEMPTED"
     }
   ]

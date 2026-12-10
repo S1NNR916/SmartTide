@@ -25,7 +25,7 @@
     "Update _estimate_noncrit_damage call to _damage_type_for with already-read distance/stat buffs; keep other callers compatible. _weapon_aim_profile/M.describe expose exact selected effect metadata; SmartAoEValue.profile and _evaluate_enemy consume it only in supported modes. N02-ACCURACY extension below controls any eligibility change, no extra trigger."
   ],
   "defining_contract": {
-    "source": "BATCH_RANGED_01_IMPLEMENTATION_UNITS.json",
+    "source": "validation/requirements_b18/IMPLEMENTATION_WORK_QUEUE.json",
     "contract": {
       "unit_id": "R01-BOLT-VALUE",
       "operation": "ADD_COHERENT_IMPLEMENTATION_UNIT",

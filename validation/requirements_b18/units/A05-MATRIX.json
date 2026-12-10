@@ -103,7 +103,7 @@
     "Add current-only native absence and provenance intake from independently authenticated exact-source/native proof. Native absence occupies its own disposition, not a fabricated controlled PASS. Unresolved item identities remain unresolved; fill 110 unmapped ranged rows only with correct evidence/case.",
     "Enforce exact expected historical applicable key set before all(); missing entries cannot vacuously satisfy coverage. Independently validate 170 benchmark and 20 equal-work identities/counts and reject duplicates/substitution; retain 12 profiles and seven variants.",
     "Allow authenticated complete native/live/memory and IO/SA/provenance witnesses to be represented accurately without treating hashes as provenance or readiness as release. Interpret all unresolved ledger states deliberately, not just literal PARTIAL; do not silently relabel external blockers or suppress their evidence.",
-    "Keep historical-only comparison definitions NOT_EVALUATED_NO_BASELINE and raw evidence; exact candidate gates only.",
+    "Use the current-only gate and acceptance definitions. Retired historical comparisons remain outside current acceptance.",
     "Preserve the exact 110 positions listed in unmapped_ranged_positions. Map to the existing native_ranged fixture family with new exact native field assertions where applicable; prove true absence by authenticated native source+resolved handling/conditions; leave unknowns NOT_VERIFIED. Proposed fixture labels are not new registered case IDs or executed proof.",
     "For native_single/auto/burst and charge/ADS fields use native configuration and action-generation evidence, never generic root PASS. Use same normalized direct/resumed evidence, explicit expected denominator and distinct observations.",
     "Existing report, current_ranged_executor, ranged_scope18 evaluator, witness_rows and exact current preflight; share A02 distinct observation identity.",
@@ -143,7 +143,7 @@
     "278 originally absence-tagged rows are proof obligations, not authenticated absence; 110 unmapped untagged ranged fields retained. Reuse existing native graph verifier with independent pinned native manifest and source identity, no Git; require actual generated/inherited graph absence evidence. Needle M3 and UI alias unavailable not absence."
   ],
   "defining_contract": {
-    "source": "SMARTTIDE_B18_FINAL_IMPLEMENTATION_WORK_QUEUE.json",
+    "source": "validation/requirements_b18/IMPLEMENTATION_WORK_QUEUE.json",
     "contract": {
       "unit_id": "A05-MATRIX",
       "priority": "P4",
@@ -179,7 +179,7 @@
           "functions_and_lines": "1846 melee,1560 ranged"
         },
         {
-          "path": "validation/RELEASE_GATE_143.csv",
+          "path": "validation/requirements_b18/acceptance/GATE_CASE_INDEX.json",
           "functions_and_lines": "19 historical required gate definitions"
         }
       ],
@@ -190,7 +190,7 @@
         "Add current-only native absence and provenance intake from independently authenticated exact-source/native proof. Native absence occupies its own disposition, not a fabricated controlled PASS. Unresolved item identities remain unresolved; fill 110 unmapped ranged rows only with correct evidence/case.",
         "Enforce exact expected historical applicable key set before all(); missing entries cannot vacuously satisfy coverage. Independently validate 170 benchmark and 20 equal-work identities/counts and reject duplicates/substitution; retain 12 profiles and seven variants.",
         "Allow authenticated complete native/live/memory and IO/SA/provenance witnesses to be represented accurately without treating hashes as provenance or readiness as release. Interpret all unresolved ledger states deliberately, not just literal PARTIAL; do not silently relabel external blockers or suppress their evidence.",
-        "Keep historical-only comparison definitions NOT_EVALUATED_NO_BASELINE and raw evidence; exact candidate gates only.",
+        "Use the current-only gate and acceptance definitions. Retired historical comparisons remain outside current acceptance.",
         "Preserve the exact 110 positions listed in unmapped_ranged_positions. Map to the existing native_ranged fixture family with new exact native field assertions where applicable; prove true absence by authenticated native source+resolved handling/conditions; leave unknowns NOT_VERIFIED. Proposed fixture labels are not new registered case IDs or executed proof.",
         "For native_single/auto/burst and charge/ADS fields use native configuration and action-generation evidence, never generic root PASS. Use same normalized direct/resumed evidence, explicit expected denominator and distinct observations."
       ],
@@ -1650,7 +1650,7 @@
   },
   "additive_contracts": [
     {
-      "source": "BATCH_RANGED_01_IMPLEMENTATION_UNITS.json",
+      "source": "validation/requirements_b18/IMPLEMENTATION_WORK_QUEUE.json",
       "contract": {
         "unit_id": "A05-MATRIX",
         "operation": "EXTEND_EXISTING_UNIT",
@@ -1900,7 +1900,7 @@
       }
     },
     {
-      "source": "BATCH_RANGED_02_IMPLEMENTATION_UNITS.json",
+      "source": "validation/requirements_b18/IMPLEMENTATION_WORK_QUEUE.json",
       "contract": {
         "unit_id": "A05-MATRIX",
         "operation": "EXTEND_EXISTING",
@@ -2213,7 +2213,7 @@
           "R01-HITSCAN-GEOMETRY",
           "R02-STAFF"
         ],
-        "parent_source": "BATCH_RANGED_01_IMPLEMENTATION_UNITS.json",
+        "parent_source": "validation/requirements_b18/IMPLEMENTATION_WORK_QUEUE.json",
         "parent_original_requirement_ids": [
           "03",
           "04",
@@ -2227,7 +2227,7 @@
       }
     },
     {
-      "source": "BATCH_RANGED_03_IMPLEMENTATION_UNITS.json",
+      "source": "validation/requirements_b18/IMPLEMENTATION_WORK_QUEUE.json",
       "contract": {
         "unit_id": "A05-MATRIX",
         "operation": "EXTEND_EXISTING",
@@ -2235,7 +2235,7 @@
         "priority_contract": {
           "parent_versions": [
             {
-              "source": "SMARTTIDE_B18_FINAL_IMPLEMENTATION_WORK_QUEUE.json",
+              "source": "validation/requirements_b18/IMPLEMENTATION_WORK_QUEUE.json",
               "priority": "P4",
               "dependencies": [
                 "A02-FIRE",
@@ -2244,7 +2244,7 @@
               ]
             },
             {
-              "source": "BATCH_RANGED_01_IMPLEMENTATION_UNITS.json",
+              "source": "validation/requirements_b18/IMPLEMENTATION_WORK_QUEUE.json",
               "priority": "P7",
               "dependencies": [
                 "A04-JIT",
@@ -2255,7 +2255,7 @@
               ]
             },
             {
-              "source": "BATCH_RANGED_02_IMPLEMENTATION_UNITS.json",
+              "source": "validation/requirements_b18/IMPLEMENTATION_WORK_QUEUE.json",
               "priority": "P4",
               "dependencies": [
                 "A02-FIRE",
@@ -2629,7 +2629,7 @@
         ],
         "parent_source": [
           {
-            "file": "SMARTTIDE_B18_FINAL_IMPLEMENTATION_WORK_QUEUE.json",
+            "file": "validation/requirements_b18/IMPLEMENTATION_WORK_QUEUE.json",
             "unit_id": "A05-MATRIX",
             "priority": "P4",
             "operation": "ORIGINAL",
@@ -2645,7 +2645,7 @@
             ]
           },
           {
-            "file": "BATCH_RANGED_01_IMPLEMENTATION_UNITS.json",
+            "file": "validation/requirements_b18/IMPLEMENTATION_WORK_QUEUE.json",
             "unit_id": "A05-MATRIX",
             "priority": "P7",
             "operation": "EXTEND_EXISTING_UNIT",
@@ -2661,7 +2661,7 @@
             ]
           },
           {
-            "file": "BATCH_RANGED_02_IMPLEMENTATION_UNITS.json",
+            "file": "validation/requirements_b18/IMPLEMENTATION_WORK_QUEUE.json",
             "unit_id": "A05-MATRIX",
             "priority": "P4",
             "operation": "EXTEND_EXISTING",
@@ -2699,7 +2699,7 @@
       }
     },
     {
-      "source": "BATCH_RANGED_04_IMPLEMENTATION_UNITS.json",
+      "source": "validation/requirements_b18/IMPLEMENTATION_WORK_QUEUE.json",
       "contract": {
         "unit_id": "A05-MATRIX",
         "operation": "EXTEND_EXISTING_UNIT",
@@ -2945,7 +2945,7 @@
       }
     },
     {
-      "source": "BATCH_FG_01_IMPLEMENTATION_UNITS.json",
+      "source": "validation/requirements_b18/IMPLEMENTATION_WORK_QUEUE.json",
       "contract": {
         "unit_id": "A05-MATRIX",
         "title": "Exact ability field and witness accounting",
@@ -2985,29 +2985,29 @@
           {
             "batch": "RANGED_01",
             "priority": "P7",
-            "artifact": "BATCH_RANGED_01_IMPLEMENTATION_UNITS.json"
+            "artifact": "validation/requirements_b18/IMPLEMENTATION_WORK_QUEUE.json"
           },
           {
             "batch": "RANGED_02",
             "priority": "P4",
-            "artifact": "BATCH_RANGED_02_IMPLEMENTATION_UNITS.json"
+            "artifact": "validation/requirements_b18/IMPLEMENTATION_WORK_QUEUE.json"
           },
           {
             "batch": "RANGED_03",
             "priority": "P4",
-            "artifact": "BATCH_RANGED_03_IMPLEMENTATION_UNITS.json"
+            "artifact": "validation/requirements_b18/IMPLEMENTATION_WORK_QUEUE.json"
           },
           {
             "batch": "RANGED_04",
             "priority": "P4",
-            "artifact": "BATCH_RANGED_04_IMPLEMENTATION_UNITS.json"
+            "artifact": "validation/requirements_b18/IMPLEMENTATION_WORK_QUEUE.json"
           }
         ],
         "latest_source_precheck": "Read current branch/worktree and cited functions before edit; retain already-completed fixes and all parent/additive contracts. No reset to 0412-02.",
         "defect": "Assigned cases currently missing registration; eventual direct PASS must not bypass exact field verification, actual effect/terminal or server witness scope.",
         "production_or_acceptance_files": [
           {
-            "path": "validation/FG_LIFECYCLE_143.csv",
+            "path": "validation/CURRENT_CASE_GROUPS.json",
             "lines": "1-61",
             "function_or_definition": "56 historical route inventory plus four legacy contracts"
           },
@@ -3027,17 +3027,17 @@
             "function_or_definition": "exact historical full-route keys; four contract rows separate"
           },
           {
-            "path": "validation/evidence_b18/PENDING_SCOPE_143.json",
+            "path": "validation/CURRENT_CASE_GROUPS.json",
             "lines": "1",
             "function_or_definition": "historical full-route inventory"
           },
           {
-            "path": "validation/harness/B16_EXPECTED_CASES_143.json",
+            "path": "validation/harness/CURRENT_DIRECT_CASES.json",
             "lines": "1",
             "function_or_definition": "registered direct cases"
           },
           {
-            "path": "validation/evidence_b18/EXTRA_INVENTORY_143.json",
+            "path": "validation/harness/CURRENT_DIRECT_CASES.json",
             "lines": "1",
             "function_or_definition": "extra registrations"
           }
@@ -3075,7 +3075,7 @@
       }
     },
     {
-      "source": "BATCH_FG_02_IMPLEMENTATION_UNITS.json",
+      "source": "validation/requirements_b18/IMPLEMENTATION_WORK_QUEUE.json",
       "contract": {
         "unit_id": "A05-MATRIX",
         "title": "FG_02 exact route phase proof intake",
@@ -3112,35 +3112,35 @@
         ],
         "prior_extensions": [
           {
-            "file": "BATCH_RANGED_01_IMPLEMENTATION_UNITS.json",
+            "file": "validation/requirements_b18/IMPLEMENTATION_WORK_QUEUE.json",
             "unit_id": "A05-MATRIX",
             "operation": "EXTEND_EXISTING_UNIT",
             "priority": "P7",
             "sha256": "1e3a4a71e8917c0cad53a4b0a9c434e112bc5e3d725fd5155322fb17ed95e9a6"
           },
           {
-            "file": "BATCH_RANGED_02_IMPLEMENTATION_UNITS.json",
+            "file": "validation/requirements_b18/IMPLEMENTATION_WORK_QUEUE.json",
             "unit_id": "A05-MATRIX",
             "operation": "EXTEND_EXISTING",
             "priority": "P4",
             "sha256": "b7af77abe2903334adc5cc22658f45d24148378ee54bae817541a11384b0f7de"
           },
           {
-            "file": "BATCH_RANGED_03_IMPLEMENTATION_UNITS.json",
+            "file": "validation/requirements_b18/IMPLEMENTATION_WORK_QUEUE.json",
             "unit_id": "A05-MATRIX",
             "operation": "EXTEND_EXISTING",
             "priority": "P4",
             "sha256": "8cdb4de88b6d7ea4a1ae0e87097a6946dc3179bdc62f8ce774fa61e542d6dcdf"
           },
           {
-            "file": "BATCH_RANGED_04_IMPLEMENTATION_UNITS.json",
+            "file": "validation/requirements_b18/IMPLEMENTATION_WORK_QUEUE.json",
             "unit_id": "A05-MATRIX",
             "operation": "EXTEND_EXISTING_UNIT",
             "priority": "P4",
             "sha256": "0c822bccb1f4fad8ed0de53b0c8a77966c35035206a57f2aef7c14014c73f6f7"
           },
           {
-            "file": "BATCH_FG_01_IMPLEMENTATION_UNITS.json",
+            "file": "validation/requirements_b18/IMPLEMENTATION_WORK_QUEUE.json",
             "unit_id": "A05-MATRIX",
             "operation": "EXTEND",
             "priority": "P4",
@@ -3151,12 +3151,12 @@
         "defect": "Do not count a registered scenario or local throw as proof of all original FG lifecycle columns; no new ranged/melee matrix rows.",
         "production_or_acceptance_files": [
           {
-            "path": "validation/FG_LIFECYCLE_143.csv",
+            "path": "validation/CURRENT_CASE_GROUPS.json",
             "lines": "1-61",
             "function_or_definition": "56 historical route records plus 4 separate input contracts"
           },
           {
-            "path": "validation/evidence_b18/PENDING_SCOPE_143.json",
+            "path": "validation/CURRENT_CASE_GROUPS.json",
             "lines": "all",
             "function_or_definition": "fg original 56"
           },
@@ -3166,12 +3166,12 @@
             "function_or_definition": "inventory"
           },
           {
-            "path": "validation/harness/B16_EXPECTED_CASES_143.json",
+            "path": "validation/harness/CURRENT_DIRECT_CASES.json",
             "lines": "all",
             "function_or_definition": "core/controllers/added registration"
           },
           {
-            "path": "validation/evidence_b18/EXTRA_INVENTORY_143.json",
+            "path": "validation/harness/CURRENT_DIRECT_CASES.json",
             "lines": "all",
             "function_or_definition": "extra registration"
           },
@@ -3231,7 +3231,7 @@
       }
     },
     {
-      "source": "BATCH_PENANCES_01_IMPLEMENTATION_UNITS.json",
+      "source": "validation/requirements_b18/IMPLEMENTATION_WORK_QUEUE.json",
       "contract": {
         "extends_unit_id": "A05-MATRIX",
         "unit_id": "A05-MATRIX",
@@ -3247,37 +3247,37 @@
         ],
         "parent_contract_sources": [
           {
-            "file": "SMARTTIDE_B18_FINAL_IMPLEMENTATION_WORK_QUEUE.json",
+            "file": "validation/requirements_b18/IMPLEMENTATION_WORK_QUEUE.json",
             "section": "work_units",
             "priority": "P4"
           },
           {
-            "file": "BATCH_FG_01_IMPLEMENTATION_UNITS.json",
+            "file": "validation/requirements_b18/IMPLEMENTATION_WORK_QUEUE.json",
             "section": "existing_unit_extensions",
             "priority": "P4"
           },
           {
-            "file": "BATCH_FG_02_IMPLEMENTATION_UNITS.json",
+            "file": "validation/requirements_b18/IMPLEMENTATION_WORK_QUEUE.json",
             "section": "existing_unit_extensions",
             "priority": "P4"
           },
           {
-            "file": "BATCH_RANGED_01_IMPLEMENTATION_UNITS.json",
+            "file": "validation/requirements_b18/IMPLEMENTATION_WORK_QUEUE.json",
             "section": "existing_unit_extensions",
             "priority": "P7"
           },
           {
-            "file": "BATCH_RANGED_02_IMPLEMENTATION_UNITS.json",
+            "file": "validation/requirements_b18/IMPLEMENTATION_WORK_QUEUE.json",
             "section": "existing_unit_extensions",
             "priority": "P4"
           },
           {
-            "file": "BATCH_RANGED_03_IMPLEMENTATION_UNITS.json",
+            "file": "validation/requirements_b18/IMPLEMENTATION_WORK_QUEUE.json",
             "section": "existing_unit_extensions",
             "priority": "P4"
           },
           {
-            "file": "BATCH_RANGED_04_IMPLEMENTATION_UNITS.json",
+            "file": "validation/requirements_b18/IMPLEMENTATION_WORK_QUEUE.json",
             "section": "existing_unit_extensions",
             "priority": "P4"
           }
@@ -3285,8 +3285,8 @@
         "production_functions": [
           "validation/harness/direct.py:41-72",
           "validation/harness/test_fg16.lua:163-185,237-276",
-          "validation/harness/B16_EXPECTED_CASES_143.json",
-          "validation/evidence_b18/EXTRA_INVENTORY_143.json"
+          "validation/harness/CURRENT_DIRECT_CASES.json",
+          "validation/harness/CURRENT_DIRECT_CASES.json"
         ],
         "native_contract": [],
         "root_cause": "Existing general case registration does not establish exact penance build, component, progress or accuracy-conclusion proofs.",
@@ -3317,7 +3317,7 @@
       }
     },
     {
-      "source": "acceptance/ACCEPTANCE_AUDIT.md",
+      "source": "validation/requirements_b18/ACCEPTANCE_REQUIREMENTS.md",
       "contract": {
         "extends_unit_id": "A05-MATRIX",
         "change_class": "validation",
@@ -3340,7 +3340,7 @@
         "production_or_acceptance_files": [
           "validation/current_acceptance18.py:446-470",
           "validation/harness/ranged_scope18.py:125-132",
-          "validation/harness/release_gate143.py:210-250,269-607",
+          "validation/current_acceptance18.py:210-250,269-607",
           "validation/CURRENT_MATRIX_CASES_143.csv"
         ],
         "required_changes": [

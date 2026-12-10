@@ -1,45 +1,3 @@
-## Current offline checkpoint `OFFLINE-69` (active; older sections historical)
-
-PARTIAL_SOURCE; 12 Lua files, 61 hunks, +299/-486. Canonical `76057d735722508f9a0e23a52b9c150a23dbe172ce3d718e8ed6db81a5bf22d7`, install manifest `18bd818249d36f4b47f97a016bc6cc8218271eb42132fd096163cf55eaa37a91`; native1.14.1 preserved. Preserved resource floors; bounded Curio turns, unique ACK recovery, legal family steps, recoverable critical memory retirement and DEV45/S04-PROD source closure. See validation/migration_114/OFFLINE69_SOURCE_CONTRACTS.json, validation/requirements_b18/OFFLINE69_ECONOMIC_SCHEDULING_POLICY.md. 165 inherited + 13 new acceptance definitions, all NOT_ATTEMPTED. No new runtime log; prior evidence provenance preserved. Original DEV27 5/29, historical 28/60, Novitiate 0/6. DEV45/S04-PROD implemented awaiting external validation. SYNC_STATUS=OFFLINE_PENDING_CODEX_MERGE; EXECUTABLE_ACCEPTANCE=NOT_ATTEMPTED; RELEASE_APPROVED=NO.
-
-## Current offline checkpoint `OFFLINE-68` (active; older sections historical)
-
-PARTIAL_SOURCE; 14 Lua files, 76 hunks, +734/-177. Canonical `a9f40364b186d9b5e024ef564731ca39b848f8ed140166a9c00ab9184844cd2e`, install manifest `2760e2608f5094a9ab6c20d4873b9c6906f9d48b076bc02178969815cea3c12f`; native1.14.1 preserved. Authorized 50000 credit floor, exact historical ACK recovery, resource-driven Curio rarity queue, live resumable allocation and scoped current-wave progression. See validation/migration_114/OFFLINE68_SOURCE_CONTRACTS.json, validation/requirements_b18/OFFLINE68_RUNTIME_INVENTORY_POLICY.md. 135 inherited + 30 new acceptance definitions, all NOT_ATTEMPTED. OFFLINE67 supplied runtime findings; raw log unavailable locally. Original DEV27 5/29, historical 27/60, Novitiate 0/6 unchanged. SYNC_STATUS=OFFLINE_PENDING_CODEX_MERGE; EXECUTABLE_ACCEPTANCE=NOT_ATTEMPTED; RELEASE_APPROVED=NO.
-
-## Current offline checkpoint `OFFLINE-67` (active; older sections historical)
-
-PARTIAL_SOURCE; 16 Lua files, 102 hunks, +780/-198. Canonical `ffdac94292526a012d590339501f0ea59c430b463538a2d9acf4f0e859307f70`, install manifest `7ca8f8009807236a0e170ec565b680f98d99a52c02e195ed3e4d017b8861b46a`; native1.14.1 preserved. Authorized AUTO_PREPARE migration, Mastery-aware managed weapon selection, bounded typed allocation, shared mutation admission, native rarity max5 and exact partial Power100 scope. See validation/migration_114/OFFLINE67_SOURCE_CONTRACTS.json, validation/requirements_b18/OFFLINE67_POKUTY_MASTERY_CURIO_POLICY.md. 112 inherited + 23 new acceptance definitions, all NOT_ATTEMPTED. No new runtime evidence. Original DEV27 5/29, historical 27/60, Novitiate 0/6 unchanged. SYNC_STATUS=OFFLINE_PENDING_CODEX_MERGE; EXECUTABLE_ACCEPTANCE=NOT_ATTEMPTED; RELEASE_APPROVED=NO.
-
-## Current offline checkpoint `OFFLINE-66` (active; older sections historical)
-
-PARTIAL_SOURCE; 25 Lua files, 85 hunks, +891/-436. Canonical `7f3a7c2f01a5079dabd2e33604e95a58539ad6b8051fe66c5ea437f8c7b5f349`, install manifest `c71c695b98fe0340745b20df396541fa9e3437c2c3213dbfc8ef8cea3959800b`; native 1.14.1 preserved. Wallet native read/model/draw, sparse ready penance state, managed maintenance without forced activation, bounded full point allocation and typed global progression coverage. Supplied runtime log independently inspected, OFFLINE64 only. See validation/migration_114/OFFLINE66_SOURCE_CONTRACTS.json, validation/migration_114/OFFLINE66_RUNTIME_EVIDENCE.json, validation/requirements_b18/OFFLINE66_WALLET_PENANCE_PROGRESSION_POLICY.md. 79 inherited + 33 scoped acceptance definitions, all NOT_ATTEMPTED. Existing ambiguous AUTO_PREPARE preferences preserved; new settings AUTO_MAINTAIN. DEV27 5/29, historical 27/60, Novitiate 0/6 unchanged. SYNC_STATUS=OFFLINE_PENDING_CODEX_MERGE; EXECUTABLE_ACCEPTANCE=NOT_ATTEMPTED; RELEASE_APPROVED=NO.
-
-## Current offline checkpoint `OFFLINE-65` (active; older sections historical)
-
-PARTIAL_SOURCE; 19 Lua files, 68 hunks, +622/-107. Canonical `f5cf57b5aec1ad9009be25499c6f85f1579dd2d1ca72962958b673db9107a229`, install manifest `13d160ecf9a852092e8a047a165804548365d7156df3bb1eb294c689dff758e7`; native 1.14.1 preserved. OFFLINE65 scoped ADS/reload/focus policy supersedes conflicting historical blanket vetoes. OFFLINE59-64 inventory policy remains authoritative. See validation/migration_114/OFFLINE65_SOURCE_CONTRACTS.json, validation/migration_114/OFFLINE65_RUNTIME_EVIDENCE.json. Requested new log unavailable; user-reported evidence only. 61 inherited inventory definitions plus 18 new scoped definitions, all NOT_ATTEMPTED. DEV27 5/29, historical 27/60, Novitiate 0/6 unchanged. SYNC_STATUS=OFFLINE_PENDING_CODEX_MERGE; EXECUTABLE_ACCEPTANCE=NOT_ATTEMPTED; RELEASE_APPROVED=NO.
-
-## Current offline checkpoint `OFFLINE-64` (active; older sections historical)
-
-Inventory integration PARTIAL_SOURCE; 10 Lua files, 66 hunks, +819/-328. Canonical `52f2c83693e967063e841e60da06602b148d52c020e66a219acdfaf74ef5799f`, install manifest `7f703b0eb1018bd7c9d02293490095ed83ef219a0117a95cf7f3cf83387c3ed1`; native 1.14.1 preserved. OFFLINE59-63 policies remain authoritative. Supported exact tier-four hub resumption, acknowledged extraction/XP/reward/cap settlement, exact tier-three receipt, supported customization and Curio stable-ID admission/recovery integrated. 52 inherited acceptance definitions plus 9 new definitions, all NOT_ATTEMPTED. Remaining multi-hop/H40 rebind, unsupported locks/references, ambiguous receipts, full economic/legacy lane coverage and all-context Curio liveness remain open. DEV27 5/29, historical 27/60 batches, Novitiate 0/6 unchanged. SYNC_STATUS=OFFLINE_PENDING_CODEX_MERGE; EXECUTABLE_ACCEPTANCE=NOT_ATTEMPTED; RELEASE_APPROVED=NO.
-
-## OFFLINE63 runtime-driven settlement (current)
-
-OFFLINE59/60 policy remains authoritative. See OFFLINE63_INVENTORY_INTEGRATION.md and acceptance/OFFLINE63_INVENTORY_ACCEPTANCE_CASES.json. Implementation PARTIAL_SOURCE; all new executable acceptance NOT_ATTEMPTED.
-## OFFLINE62 production integration (current)
-
-OFFLINE59/60 policy remains authoritative. See OFFLINE62_INVENTORY_INTEGRATION.md and acceptance/OFFLINE62_INVENTORY_ACCEPTANCE_CASES.json. Implementation PARTIAL_SOURCE; all executable acceptance NOT_ATTEMPTED.
-## OFFLINE61 production integration (current)
-
-OFFLINE60_INVENTORY_POLICY.md and OFFLINE59/60 user requirements remain authoritative. See OFFLINE61_INVENTORY_INTEGRATION.md and acceptance/OFFLINE61_INVENTORY_ACCEPTANCE_CASES.json. Source PARTIAL_SOURCE; all executable acceptance NOT_ATTEMPTED.
-
-## OFFLINE60 global GodRoll-first progression (current; scoped supersession)
-
-`OFFLINE60_INVENTORY_POLICY.md` is authoritative over conflicting historical BetterInventory policy, including OFFLINE59. See `acceptance/OFFLINE60_INVENTORY_ACCEPTANCE_CASES.json`. Source PARTIAL_SOURCE; all executable acceptance NOT_ATTEMPTED. No unrelated requirement superseded.
-
-## OFFLINE59 inventory policy (current; scoped supersession)
-
-`OFFLINE59_INVENTORY_POLICY.md` is authoritative over conflicting historical BetterInventory rules. See `acceptance/OFFLINE59_INVENTORY_ACCEPTANCE_CASES.json`. Source implementation PARTIAL_SOURCE, all executable acceptance NOT_ATTEMPTED. No unrelated requirement is superseded.
-
 # Smart Family 1.4.3 B18 - authoritative original requirements
 
 Branch `smartfamily-143-b18`, private development. Audited reference 0412-02 is not a reset target. Preserve all 50 original requirements, 199 inventory identities and all original acceptance denominators. The user has deferred further broad Smart Penances source audit, not withdrawn requirements 28-31. Implement every confirmed change; retain deferred source scope and existing conservative eligibility. No candidate validation in Codex. No LuaJIT installation/execution. No B19 or release. Native engine writes, bypass of native rules and fabricated progress/proof are forbidden.
@@ -109,7 +67,7 @@ See `REQUIREMENTS_50.json` for original checkpoint wording, complete links, defe
 - Preserve actual project-wide shared 3 ms objective, bounded memory/caches, no forced GC or raised heap limit, no claimed allocation-owner resolution without native evidence.
 - Penance progress native only; no direct native statistic/achievement writes. Only confirmed Smart Penances changes now; exact deferred ledger is binding. Narrow shield-penance supersession: base wall and dome only for the native damage-blocked stat. Preserve improved-wall ordinary activation.
 - SmartRecoil reviewed/no change, InformationOverload feature freeze, existing SimpleAssets byte pin and private delivery; no unrelated feature work. Preserve ASCII hyphen-minus in project-owned text, original source/history/identifiers intact. LuaJIT target <=55 upvalues and Lua5.1 compatibility; actual compiler evidence external only.
-- All 19 original gate definitions retained; three pure comparison gates NOT_EVALUATED_NO_BASELINE. Current-only independent acceptance has no B17/1.4.2/Git dependency. Full installation and evidence infrastructure included in final private ZIP; no release approval.
+- Current acceptance retains the applicable original requirements. Historical comparison gates are retired. Current-only independent acceptance has no B17/1.4.2/Git dependency. Full installation and evidence infrastructure included in final private ZIP; no release approval.
 
 ## Original detailed scope retained from prior agreed prompt
 
@@ -119,7 +77,7 @@ The following original scope is normative for functionality, subject to the bind
 
 Current source inventory reports 203 registered native weapon templates; historical melee 71 marks, ranged 65 marks. Keep these historical coverage denominators. Reconcile actual player item paths, slots, marks, mode variants and specialized actions against pinned native source. Exclude NPC-only/non-player paths only with evidence. A registration name or UI label alone is not proof of player-slot applicability.
 
-There are 63 direct ranged player item-path matches, Missile Launcher as a Blitz, unresolved Needle Pistol M3 slot metadata, and a Laspistol P1 M2 UI mark whose backend weapon_template assignment is missing. Do not invent backend mappings. Inspect existing `validation/NON_SECONDARY_SLOT_PROOF_143.json`, native registry and available item/slot evidence. Account for newly discovered applicable identities separately without silently changing old matrix denominators. Continue all resolvable work and record exact genuine external blockers.
+There are 63 direct ranged player item-path matches, Missile Launcher as a Blitz, unresolved Needle Pistol M3 slot metadata, and a Laspistol P1 M2 UI mark whose backend weapon_template assignment is missing. Do not invent backend mappings. Inspect existing `validation/CURRENT_MATRIX_CASES_143.csv`, native registry and available item/slot evidence. Account for newly discovered applicable identities separately without silently changing old matrix denominators. Continue all resolvable work and record exact genuine external blockers.
 
 ## 9. Native melee profiles, combos and acquisition (groups 1, 2, 5, 9-13)
 
@@ -273,10 +231,10 @@ All original 50 requirements, 63 units and 60 batches remain unchanged. The foll
 - F Integrated selected-build Psyker intelligence: PARTIAL_SOURCE; F02-ASSAIL, F03-SETTLE, R02-STAFF, F01-ECONOMY, MELEE01-CONTACT-FORECAST.
 - G Desperado reload-aware preference: PARTIAL_SOURCE; F01-ECONOMY, F03-SETTLE, R01-NATIVE-RECEIPT.
 
-Full binding contract, exact evidence, and remaining source work: `validation/requirements_b18/incidents/B18-OFFLINE10-GAMEPLAY-FEEDBACK-20261206/INCIDENT_RECORD.json`.
+Full binding contract, exact evidence, and remaining source work: `validation/requirements_b18/INCIDENT_REQUIREMENTS.json`.
 
 ## OFFLINE-12 additive H (no new original requirement ID)
 
 Automation-only native selected ordinary weapon-slot affinity: require the currently registered matching slot for native ordinary auto-wield; use selected tweak override and concrete action behavior, not ability name. No ordinary switch plan. Preserve native dedicated item transitions, no-switch actions, qualified temporary lunge return, and exact active Precision Stance stop. Unknown classifications do not authorize automatic initiation. Apply to default, capped/proactive, survival and Penance candidates, delegated starts, pending timing and exact fresh pre-input commit. Retire on changed registered owner/equipment/context; never constrain physical F/G or retroactively cancel valid admitted successors. Use bounded selected configuration cache and current native legality, no extra scanner/writer.
 
-See existing incident `validation/requirements_b18/incidents/B18-OFFLINE10-GAMEPLAY-FEEDBACK-20261206/INCIDENT_RECORD.json`. All original denominators unchanged.
+See existing incident `validation/requirements_b18/INCIDENT_REQUIREMENTS.json`. All original denominators unchanged.

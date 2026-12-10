@@ -15,7 +15,6 @@ INTEGRATED = "test_production143.lua"
 STAFF_OVERRIDE = "staff_override18.lua"
 CAMERA_GENERATION = "camera_generation18.lua"
 CONTROLLERS = {SPECIALIZED, RESPONSIVE, STAFF_OVERRIDE}
-RANGED_FALLBACK = ("autogun_p1_m1", "autogun_p3_m1", "lasgun_p1_m1")
 
 
 @dataclass(frozen=True)
@@ -39,35 +38,9 @@ class Case:
         return self.scenario + "|"
 
 
-def inventory(history):
-    required = json.loads((runner.HERE / "B16_EXPECTED_CASES_143.json").read_text())
-    cases = [Case(item["suite"], item["scenario_id"], group)
-             for group in ("core", "controllers") for item in required[group]]
-    cases.extend(Case(item["suite"], item["scenario_id"], item["group"]) for item in required["added"])
-    extra = json.loads((history / "evidence_b18/EXTRA_INVENTORY_143.json").read_text())
-    for item in extra:
-        suite, scenario = item["suite"], item["scenario_id"]
-        # The native override needs the production wield guard adapter.
-        if suite == SPECIALIZED and scenario.endswith("__specialized_adaptive_manual_override"):
-            suite = STAFF_OVERRIDE
-        cases.append(Case(suite, scenario, item["group"]))
-    cases.append(Case(CAMERA_GENERATION, "ranged_full_native_camera_native_generation"))
-    cases.append(Case(CAMERA_GENERATION, "melee_full_native_camera_native_generation"))
-    cases.append(Case(INTEGRATED, "melee_full_native_camera_weapon_switch"))
-    cases.append(Case(INTEGRATED, "melee_full_native_camera_defense_owner"))
-    cases.append(Case(INTEGRATED, "ranged_full_native_camera_weapon_switch"))
-    cases.append(Case(RESPONSIVE, "ogryn_gauntlet_p1_m1__responsive_special_lifecycle", "controllers"))
-    cases.append(Case(RESPONSIVE, "ogryn_gauntlet_p1_m1__responsive_resource_depletion", "controllers"))
-    cases.append(Case(RESPONSIVE, "shotpistol_shield_p1_m1__responsive_special_hold_sweep", "controllers"))
-    cases.append(Case("test_fg16.lua", "fg18_knife_native_release_tracking"))
-    cases.append(Case("test_fg16.lua", "fg18_full_zealot_grenade_ability_zealot_throwing_knives"))
-    cases.append(Case("test_fg16.lua", "fg18_full_adamant_combat_ability_adamant_stance"))
-    cases.append(Case("test_fg16.lua", "fg18_grenade_admitted_location"))
-    cases.extend(Case(RESPONSIVE, f"{template}__responsive_physical_fallback_after_settle", "controllers")
-                 for template in RANGED_FALLBACK)
-    pending = json.loads((history / "evidence_b18/PENDING_SCOPE_143.json").read_text())
-    cases.extend(Case(SPECIALIZED, item["scenario_id"], "controllers")
-                 for item in pending["staff"] if item["scenario"] == "native_rejection")
+def inventory():
+    definitions = json.loads((runner.HERE / "CURRENT_DIRECT_CASES.json").read_text(encoding="utf-8"))
+    cases = [Case(*item) for item in definitions]
     if len(cases) != len({case.key for case in cases}):
         raise ValueError("Duplicate case in direct inventory")
     return cases

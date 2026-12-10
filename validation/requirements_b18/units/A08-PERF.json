@@ -74,7 +74,7 @@
     "Integrate with the existing current_acceptance18.py and existing actual helper/fixture owners; do not add a competing runner."
   ],
   "defining_contract": {
-    "source": "acceptance/ACCEPTANCE_AUDIT.md",
+    "source": "validation/requirements_b18/ACCEPTANCE_REQUIREMENTS.md",
     "contract": {
       "unit_id": "A08-PERF",
       "title": "Exact measured work and profiler-region obligations",
@@ -136,8 +136,8 @@
         "SmartAimingTargetSelection.rear360_permission: combined physical primary/secondary input with ordinary native ADS versus committed secondary and exact deliberate camera takeover needs selected-action provenance reconciliation; current secondary hold remains a conservative veto. Active charge target/context switch beyond existing Staff/Plasma owner branch not claimed complete.",
         "SmartAimingTargetSelection._choose_candidate and current tracking: confirm exact ordinary/rear lock retirement and all current source-qualified flank approach versus passive actor cases; preserve native admission and J. No measured turn time or observed runtime input ordering."
       ],
-      "record": "validation/requirements_b18/incidents/B18-OFFLINE22-LOCAL-THREATS-ALLY-PROTECTION-TRUSTED-RESCUE-20261207/INCIDENT_RECORD.json",
-      "supplemental_acceptance": "validation/requirements_b18/incidents/B18-OFFLINE22-LOCAL-THREATS-ALLY-PROTECTION-TRUSTED-RESCUE-20261207/PROTECTION_RESCUE_ACCEPTANCE_CASES.json",
+      "record": "validation/requirements_b18/INCIDENT_REQUIREMENTS.json",
+      "supplemental_acceptance": "validation/requirements_b18/acceptance/INCIDENT_CASES.json",
       "acceptance": "NOT_ATTEMPTED",
       "latest_source_checkpoint": "OFFLINE-22"
     },
@@ -153,8 +153,8 @@
         "SmartCombatTeamAwareness.ally_attack22 / SmartCombatThreatEvidence_02._scan: current directly targeted known phase is implemented; exact active disabling-unit relationship for a netted teammate when disabler has retargeted, and source-qualified approaching/standing-over cases without current committed phase remain missing. Do not equate proximity with a confirmed attacker.",
         "Native FOV and exact victim/phase revalidation still have UNKNOWN where client does not replicate native action scratchpad. No invented attribution."
       ],
-      "record": "validation/requirements_b18/incidents/B18-OFFLINE22-LOCAL-THREATS-ALLY-PROTECTION-TRUSTED-RESCUE-20261207/INCIDENT_RECORD.json",
-      "supplemental_acceptance": "validation/requirements_b18/incidents/B18-OFFLINE22-LOCAL-THREATS-ALLY-PROTECTION-TRUSTED-RESCUE-20261207/PROTECTION_RESCUE_ACCEPTANCE_CASES.json",
+      "record": "validation/requirements_b18/INCIDENT_REQUIREMENTS.json",
+      "supplemental_acceptance": "validation/requirements_b18/acceptance/INCIDENT_CASES.json",
       "acceptance": "NOT_ATTEMPTED",
       "latest_source_checkpoint": "OFFLINE-22"
     },
@@ -170,8 +170,8 @@
         "SmartAimingTargetEvaluation.ally_protection22: actual projectile travel/interrupt efficacy and selected legal non-hitscan response timing not yet integrated; source-qualified unknown-impact phases may establish a protective opportunity, not a confirmed prevention. Current startup/angle estimate is not a guaranteed stagger, actual intercept or kill.",
         "SmartCombatTeamAwareness.ally_attack22 / live_ally_attack22: independent already-launched projectile-to-victim identity and remaining actual selected melee/ranged/disabler phase families require exact native evidence; inaccessible client phase remains UNKNOWN."
       ],
-      "record": "validation/requirements_b18/incidents/B18-OFFLINE22-LOCAL-THREATS-ALLY-PROTECTION-TRUSTED-RESCUE-20261207/INCIDENT_RECORD.json",
-      "supplemental_acceptance": "validation/requirements_b18/incidents/B18-OFFLINE22-LOCAL-THREATS-ALLY-PROTECTION-TRUSTED-RESCUE-20261207/PROTECTION_RESCUE_ACCEPTANCE_CASES.json",
+      "record": "validation/requirements_b18/INCIDENT_REQUIREMENTS.json",
+      "supplemental_acceptance": "validation/requirements_b18/acceptance/INCIDENT_CASES.json",
       "acceptance": "NOT_ATTEMPTED",
       "latest_source_checkpoint": "OFFLINE-22"
     }

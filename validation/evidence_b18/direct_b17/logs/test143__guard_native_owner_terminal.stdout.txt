@@ -1,5 +1,0 @@
-guard_native_owner_terminal|PASS|source_impact=CONTROLLED_THREAT_OBSERVATION; request=1; pre_context=0; block_context=1; native_terminal=hold_input_released; owner_terminal=true; resumed=true; stale_guard_frames=0
-NATIVE_AUDIT|guard_native_owner_terminal|Action.damage_template|14|0|
-NATIVE_AUDIT|guard_native_owner_terminal|Action.num_damage_templates|14|0|
-NATIVE_AUDIT|guard_native_owner_terminal|Action.power_level|14|0|
-NATIVE_AUDIT|guard_native_owner_terminal|SmartMelee._damage_type_for|7|0|

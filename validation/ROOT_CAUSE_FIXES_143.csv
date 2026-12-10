@@ -1,5 +1,0 @@
-requirement,status,root_cause,fix,evidence
-Voidblast native marker,EXECUTED_PASS_CONTROLLED,Native ballistic module updates position without position_valid,Shared fresh exact-context marker observation; geometry checks remain,STAFF_ADAPTIVE_CHARGE_143.csv
-Voidblast full charge,EXECUTED_PASS_CONTROLLED,Existing 2.65s ceiling shorter than native full charge,Bounded 3.8s allowance for actual full goal and measured progression; existing native safety preserved,STAFF_ADAPTIVE_CHARGE_143.csv
-Inferno full charge,EXECUTED_PASS_CONTROLLED,B16 337.5 HP conditional native forecast could not find a qualifying plan; fallback was not a forecast decision,Actual 135 HP native breed context and stream consumption/residual/terminal observer,STAFF_ADAPTIVE_CHARGE_143.csv
-Native melee specials,EXECUTED_AND_SOURCE_PROOF,Transient sweep and resource-backed direct specials were missing from fixture,"Actual native sweep, shout and projectile scheduler; conservative separate powered lane proof",MELEE_ALL_WEAPON_MATRIX_143.csv; proof17/NATIVE_BRANCH_SCOPE_143.csv

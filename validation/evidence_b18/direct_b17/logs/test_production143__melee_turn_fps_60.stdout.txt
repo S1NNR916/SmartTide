@@ -1,1 +1,0 @@
-melee_turn_fps_60|PASS|fps=60 frames=7 time=0.11667 error=11.85846 max_yaw_step=26.64580

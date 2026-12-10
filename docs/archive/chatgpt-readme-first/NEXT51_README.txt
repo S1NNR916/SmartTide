@@ -1,1 +1,0 @@
-NEXT51 PARTIAL / LIVE_UNVERIFIED. Base NEXT50. Native interaction authority fences, decoder progress observation, cursor native witness, optional scheduler, exact residual scene cache, owned tie preservation, report deduplication and native reward semantics. Evidence45 retained. See separate validation for exact scope.

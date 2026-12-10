@@ -1,5 +1,0 @@
-native_matrix_melee_powersword_p3_m1_heavy|PASS|powersword_p3_m1; frames=227; starts=8; completed_windows=4; full_native_completions=1; linked_starts=3; early_sweeps=0; unneeded_guard_starts=0; plans=12; cache_hits=53; guard_ack=0; guard_terminal=0; native_guard_exits=0; finish_calls=0; finish=0; stale_guard_frames=0; resume_frames=-1; errors=0; error=nil; action=none; denials=existing-input-not-admitted:27,off-fov-reacquisition-owner-Aiming:103; negative_hits=0; preferred_matches=90; manual_frames=0; initial_sweep=action_light_1; initial_branch_matched=false; branch=heavy; actual_native_edge=action_melee_start_left_2->action_heavy_3; branch_verified=true; terminal=true
-NATIVE_AUDIT|native_matrix_melee_powersword_p3_m1_heavy|Action.damage_template|104|0|
-NATIVE_AUDIT|native_matrix_melee_powersword_p3_m1_heavy|Action.num_damage_templates|104|0|
-NATIVE_AUDIT|native_matrix_melee_powersword_p3_m1_heavy|Action.power_level|104|0|
-NATIVE_AUDIT|native_matrix_melee_powersword_p3_m1_heavy|SmartMelee._damage_type_for|96|0|

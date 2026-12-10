@@ -37,7 +37,7 @@
     "Reuse exact FG01-SKULL-ORDER generation and receipt fields in base/upgrade common command paths. Hacking costs zero G per native settings; improved shooting can debit combat ability percentage, distinct from Medicae/Purgator G. Do not equate any current target or emitted tag with actual effect. Keep existing base and upgraded admission differences."
   ],
   "defining_contract": {
-    "source": "SMARTTIDE_B18_FINAL_IMPLEMENTATION_WORK_QUEUE.json",
+    "source": "validation/requirements_b18/IMPLEMENTATION_WORK_QUEUE.json",
     "contract": {
       "unit_id": "F04-BASE-SKULL",
       "priority": "P1",
@@ -109,7 +109,7 @@
   },
   "additive_contracts": [
     {
-      "source": "BATCH_FG_01_IMPLEMENTATION_UNITS.json",
+      "source": "validation/requirements_b18/IMPLEMENTATION_WORK_QUEUE.json",
       "contract": {
         "unit_id": "F04-BASE-SKULL",
         "title": "Reuse delegated receipt contract without changing native base identity",
@@ -260,7 +260,7 @@
       }
     },
     {
-      "source": "BATCH_PENANCES_01_IMPLEMENTATION_UNITS.json",
+      "source": "validation/requirements_b18/IMPLEMENTATION_WORK_QUEUE.json",
       "contract": {
         "extends_unit_id": "F04-BASE-SKULL",
         "unit_id": "F04-BASE-SKULL",
@@ -273,12 +273,12 @@
         ],
         "parent_contract_sources": [
           {
-            "file": "SMARTTIDE_B18_FINAL_IMPLEMENTATION_WORK_QUEUE.json",
+            "file": "validation/requirements_b18/IMPLEMENTATION_WORK_QUEUE.json",
             "section": "work_units",
             "priority": "P1"
           },
           {
-            "file": "BATCH_FG_01_IMPLEMENTATION_UNITS.json",
+            "file": "validation/requirements_b18/IMPLEMENTATION_WORK_QUEUE.json",
             "section": "existing_unit_extensions",
             "priority": "P1"
           }
@@ -326,9 +326,9 @@
       "id": "B18-OFFLINE19-RELOAD-PROTECTION-20261207/J",
       "disposition": "PARTIAL_SOURCE",
       "contract": "Protect native manual and automatic reload commitments and their qualified start/continuation boundaries. Automatic injections (including personal/deployed Stimm preparation), incompatible abilities, firing, switches, maintenance, interactions and other optional input must defer. No automatic Desperado during reload or protected R intent; useful pre-reload only if non-delaying, then fresh post-terminal reevaluation. Preserve physical manual input and native reload continuation; genuine mandatory native defense with current proof may interrupt, including dodge. No generic emergency injection bypass. Do not equate non-none reload_state or ammo transfer with active or completed reload. Keep exact owned committed settlement and current owner/world/equipment/action/time; retire stale evidence. No new writer, scheduler, reload controller, native mutation or acceptance claim.",
-      "record": "validation/requirements_b18/incidents/B18-OFFLINE19-RELOAD-PROTECTION-20261207/INCIDENT_RECORD.json",
+      "record": "validation/requirements_b18/INCIDENT_REQUIREMENTS.json",
       "acceptance": "NOT_ATTEMPTED",
-      "supplemental_acceptance": "validation/requirements_b18/incidents/B18-OFFLINE19-RELOAD-PROTECTION-20261207/RELOAD_PROTECTION_ACCEPTANCE_CASES.json",
+      "supplemental_acceptance": "validation/requirements_b18/acceptance/INCIDENT_CASES.json",
       "remaining": "See exact J remaining_source and canonical contract. No new unit, no source-closure reset."
     }
   ]

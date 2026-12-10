@@ -1,5 +1,0 @@
-native_matrix_melee_ogryn_club_p1_m2_continuous|PASS|ogryn_club_p1_m2; frames=116; starts=6; completed_windows=3; full_native_completions=0; linked_starts=2; early_sweeps=0; unneeded_guard_starts=0; plans=21; cache_hits=92; guard_ack=0; guard_terminal=0; native_guard_exits=0; finish_calls=0; finish=0; stale_guard_frames=0; resume_frames=-1; errors=0; error=nil; action=action_light_3; denials=; negative_hits=0; preferred_matches=96; manual_frames=0; matrix_level=PLANNER_AND_EXECUTOR_CONTROLLED
-NATIVE_AUDIT|native_matrix_melee_ogryn_club_p1_m2_continuous|Action.damage_template|143|0|
-NATIVE_AUDIT|native_matrix_melee_ogryn_club_p1_m2_continuous|Action.num_damage_templates|143|0|
-NATIVE_AUDIT|native_matrix_melee_ogryn_club_p1_m2_continuous|Action.power_level|143|0|
-NATIVE_AUDIT|native_matrix_melee_ogryn_club_p1_m2_continuous|SmartMelee._damage_type_for|126|0|

@@ -1,5 +1,0 @@
-native_matrix_melee_combataxe_p2_m2_trigger_disable|PASS|owner=false; epoch=1; before_epoch=1; raw_held=true; final=false/true/false; native=action_melee_start_left; reason=disabled; disabled owned transaction
-NATIVE_AUDIT|native_matrix_melee_combataxe_p2_m2_trigger_disable|Action.damage_template|10|0|
-NATIVE_AUDIT|native_matrix_melee_combataxe_p2_m2_trigger_disable|Action.num_damage_templates|10|0|
-NATIVE_AUDIT|native_matrix_melee_combataxe_p2_m2_trigger_disable|Action.power_level|10|0|
-NATIVE_AUDIT|native_matrix_melee_combataxe_p2_m2_trigger_disable|SmartMelee._damage_type_for|5|0|

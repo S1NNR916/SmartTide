@@ -1,1 +1,0 @@
-CONTROLLER|lasgun_p3_m1|responsive_special_lifecycle|PASS|special_kind=toggle_special; special_action=action_toggle_flashlight; native_context=1; native_start=10.0; native_state_activation=true; native_deactivation=false; terminal=action_complete; physical_special_preserved=true; no_synthetic_fire=true; effect=STATE_ONLY_NO_HIT_OR_DAMAGE

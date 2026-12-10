@@ -34,7 +34,7 @@
     "SmartAimingTargetEvaluation and TargetSelection use same current native gas snapshot and bounded cone estimate; ResponsiveTrigger existing admission/continuation unchanged."
   ],
   "defining_contract": {
-    "source": "BATCH_RANGED_02_IMPLEMENTATION_UNITS.json",
+    "source": "validation/requirements_b18/IMPLEMENTATION_WORK_QUEUE.json",
     "contract": {
       "unit_id": "R02-FLAME-VALUE",
       "operation": "ADD",

@@ -1,2 +1,0 @@
-NATIVE_FORECAST_SETUP16	chaos_ogryn_executor	1350	super_armor	health_fraction	0.25	native damage/effect functions; no engine damage
-CONTROLLER|forcestaff_p3_m1|specialized_active_trigger_disable17|PASS|selected_goal=1; actual_charge=0.10714285714286; charge_context=1; boundary=active_trigger_disable17; native_terminal=new_interrupting_action; followup_context=2; followup_terminal=hold_input_released; owner_settled=true; ack=1; emissions=1; native_starts=2; stale_inputs=0

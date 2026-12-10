@@ -102,7 +102,7 @@
     "Extend current_acceptance18 report field evaluator and existing harness cases only; no second framework. Maintain precise original ID/field matching, separate proof and execution receipts."
   ],
   "defining_contract": {
-    "source": "BATCH_MELEE_04_IMPLEMENTATION_UNITS.json",
+    "source": "validation/requirements_b18/IMPLEMENTATION_WORK_QUEUE.json",
     "contract": {
       "unit_id": "MELEE04-ACCEPTANCE",
       "priority": "P7",

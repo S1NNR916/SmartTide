@@ -1,1 +1,0 @@
-fg16_quick_wield_cancel|PASS|scope=COORDINATOR_INPUT_CONTRACT_ONLY; physical_key=quick_wield; initial_owned_hold_preserved=true; native_schema=grenade_weapon_template_generator; emission=NOT_EXECUTED; engine_boundary=CONTROLLED; pending=false; finished=1; hold=false; native_admission_queries=0

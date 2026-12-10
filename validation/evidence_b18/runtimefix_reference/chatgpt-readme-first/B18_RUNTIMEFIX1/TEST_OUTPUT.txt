@@ -1,9 +1,0 @@
-DMF_LOADER|PASS|opened=20|closed=20|compile_error_preserved|runtime_error_preserved|BOM|raw_read|args|missing|unsafe
-COORDINATOR_STARTUP|PASS|full_install|upvalues=53|disabled_input_path|native_bridge_ready|no_loader_errors
-SPLASH_CLEANUP|PASS|removed=2|preserved_unrelated=4|idempotent
-
-LUA54_COMPILE|PASS|files=942|errors=0
-CLOSURE_AUDIT|PASS|lua54_max_upvalues=55|lexical_excluding_ENV_max=54
-PARSE_BODY_REVERSE_TRANSFORM|PASS
-LUAJIT_COMPILER|NOT_AVAILABLE
-LIVE_GAME|NOT_RUN

@@ -1,1 +1,0 @@
-bench_fallback_search|PASS|iterations=140; cpu_s=0.687242; max_call_ms=20.018; over3_ms=98; verified=140

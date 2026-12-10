@@ -84,7 +84,7 @@
     "Keep all exact historical field IDs and 19 gates, add supplemental cases only as extra current proof; do not change denominator. Preserve existing assertions, no execution during development."
   ],
   "defining_contract": {
-    "source": "BATCH_MELEE_01_IMPLEMENTATION_UNITS.json",
+    "source": "validation/requirements_b18/IMPLEMENTATION_WORK_QUEUE.json",
     "contract": {
       "unit_id": "MELEE01-ACCEPTANCE",
       "priority": "P4",

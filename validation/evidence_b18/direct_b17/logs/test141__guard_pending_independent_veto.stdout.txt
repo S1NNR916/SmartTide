@@ -1,1 +1,0 @@
-guard_pending_independent_veto|PASS|pending ended without write or ACK; independent veto preserved then expired

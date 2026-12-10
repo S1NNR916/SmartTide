@@ -1,5 +1,0 @@
-native_matrix_melee_ogryn_combatblade_p1_m2_guard|PASS|ogryn_combatblade_p1_m2; frames=330; starts=19; completed_windows=9; full_native_completions=0; linked_starts=7; early_sweeps=0; unneeded_guard_starts=0; plans=49; cache_hits=225; guard_ack=1; guard_terminal=1; native_guard_exits=1; finish_calls=10; finish=0; stale_guard_frames=1; resume_frames=1; errors=0; error=nil; action=action_left_light; denials=defense:17,existing-input-not-admitted:27,native-guard-release:1,no-plan:9; negative_hits=6; preferred_matches=244; manual_frames=0; initial_guard_action=action_right_light; initial_guard_legal=false; initial_guard_ack=0; retry_guard_action=action_right_light; retry_guard_context=10; retry_guard_legal=true
-NATIVE_AUDIT|native_matrix_melee_ogryn_combatblade_p1_m2_guard|Action.damage_template|259|0|
-NATIVE_AUDIT|native_matrix_melee_ogryn_combatblade_p1_m2_guard|Action.num_damage_templates|259|0|
-NATIVE_AUDIT|native_matrix_melee_ogryn_combatblade_p1_m2_guard|Action.power_level|259|0|
-NATIVE_AUDIT|native_matrix_melee_ogryn_combatblade_p1_m2_guard|SmartMelee._damage_type_for|251|0|

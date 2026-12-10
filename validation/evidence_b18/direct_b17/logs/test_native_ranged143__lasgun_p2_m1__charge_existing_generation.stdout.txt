@@ -1,1 +1,0 @@
-CONTROLLER|lasgun_p2_m1|charge_existing_generation|PASS|external native generation changed; raw manual passthrough

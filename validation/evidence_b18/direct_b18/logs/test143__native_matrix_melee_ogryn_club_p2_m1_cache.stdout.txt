@@ -1,5 +1,0 @@
-native_matrix_melee_ogryn_club_p2_m1_cache|PASS|same_input_hit=true; epoch_invalidation=true
-NATIVE_AUDIT|native_matrix_melee_ogryn_club_p2_m1_cache|Action.damage_template|18|0|
-NATIVE_AUDIT|native_matrix_melee_ogryn_club_p2_m1_cache|Action.num_damage_templates|18|0|
-NATIVE_AUDIT|native_matrix_melee_ogryn_club_p2_m1_cache|Action.power_level|18|0|
-NATIVE_AUDIT|native_matrix_melee_ogryn_club_p2_m1_cache|SmartMelee._damage_type_for|12|0|

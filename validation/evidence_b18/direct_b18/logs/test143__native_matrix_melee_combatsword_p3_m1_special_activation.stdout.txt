@@ -1,5 +1,0 @@
-native_matrix_melee_combatsword_p3_m1_special_activation|PASS|DIRECT_SPECIAL_BLOCK; action=action_parry_special; context=1; start=10.0; native_block_observed=true; terminal=action_complete; native_block_cleared=true; no_hit_or_riposte_claim=true
-NATIVE_AUDIT|native_matrix_melee_combatsword_p3_m1_special_activation|Action.damage_template|12|0|
-NATIVE_AUDIT|native_matrix_melee_combatsword_p3_m1_special_activation|Action.num_damage_templates|12|0|
-NATIVE_AUDIT|native_matrix_melee_combatsword_p3_m1_special_activation|Action.power_level|12|0|
-NATIVE_AUDIT|native_matrix_melee_combatsword_p3_m1_special_activation|SmartMelee._damage_type_for|6|0|

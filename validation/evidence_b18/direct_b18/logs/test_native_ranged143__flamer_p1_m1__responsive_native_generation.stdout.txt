@@ -1,1 +1,0 @@
-CONTROLLER|flamer_p1_m1|responsive_native_generation|PASS|old_context=1; old_start=10.0; owner_at_change=PENDING; native_cancel=stunned; old_settled=true; new_context=2; new_start=10.05; fresh_ack=true; terminal=action_complete; stale_primary=false

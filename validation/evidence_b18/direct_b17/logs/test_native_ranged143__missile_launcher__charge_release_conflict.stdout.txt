@@ -1,1 +1,0 @@
-CONTROLLER|missile_launcher|charge_release_conflict|NOT_APPLICABLE|native is_grenade_ability_weapon=true; broker_blitz_missile_launcher; ability charges; slot_grenade_ability; secondary fixture inappropriate; actual ability lifecycle NOT_VERIFIED

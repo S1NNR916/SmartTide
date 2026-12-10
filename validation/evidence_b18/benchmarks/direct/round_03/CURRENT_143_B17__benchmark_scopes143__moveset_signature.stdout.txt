@@ -1,1 +1,0 @@
-moveset_signature|PASS|iterations=1000; cpu_s=0.001351; max_call_ms=0.027; over3_ms=0; verified=1000; warmup=100; scope=production_function

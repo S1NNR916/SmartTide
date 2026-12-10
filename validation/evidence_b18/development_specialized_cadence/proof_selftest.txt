@@ -1,2 +1,0 @@
-GATE_SELFTEST PASS: complete, proven/unproven NA, unresolved, missing, failure/error, duplicate, empty, matrix and LIVE separation
-BRANCH_PROOF_SELFTEST PASS; checks=23

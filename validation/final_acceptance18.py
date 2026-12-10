@@ -5,14 +5,14 @@ import os
 import shutil
 import subprocess
 
-from finalize_installer18 import sha
+from install_identity18 import sha
 
 
 def required_witnesses(scope, melee_matrix):
     data = json.loads(scope.read_text(encoding="utf-8"))
     quality = data["b18_3_quality"]
     with melee_matrix.open(encoding="utf-8", newline="") as stream:
-        melee = sorted({row["template"] for row in csv.DictReader(stream)})
+        melee = sorted({row["template"] for row in csv.DictReader(stream) if row["matrix"] == "MELEE"})
     if len(melee) != 71:
         raise ValueError("The pinned melee quality inventory requires all 71 templates")
     return {

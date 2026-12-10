@@ -57,7 +57,7 @@
     "Invalidate actual private scan on context retirement; use existing bounded snapshot and shared optional budget for eligible component/opportunity lookups. Keep current refresh cadence, no additional global scan or stat write. Critical native input, effect terminal and retirement not starved."
   ],
   "defining_contract": {
-    "source": "SMARTTIDE_B18_FINAL_IMPLEMENTATION_WORK_QUEUE.json",
+    "source": "validation/requirements_b18/IMPLEMENTATION_WORK_QUEUE.json",
     "contract": {
       "unit_id": "S03-BUDGET",
       "priority": "P3",
@@ -141,7 +141,7 @@
   },
   "additive_contracts": [
     {
-      "source": "BATCH_RANGED_01_IMPLEMENTATION_UNITS.json",
+      "source": "validation/requirements_b18/IMPLEMENTATION_WORK_QUEUE.json",
       "contract": {
         "unit_id": "S03-BUDGET",
         "operation": "EXTEND_EXISTING_UNIT",
@@ -256,7 +256,7 @@
       }
     },
     {
-      "source": "BATCH_RANGED_02_IMPLEMENTATION_UNITS.json",
+      "source": "validation/requirements_b18/IMPLEMENTATION_WORK_QUEUE.json",
       "contract": {
         "unit_id": "S03-BUDGET",
         "operation": "EXTEND_EXISTING",
@@ -394,7 +394,7 @@
           "M01-POWER",
           "F02-ASSAIL"
         ],
-        "parent_source": "BATCH_RANGED_01_IMPLEMENTATION_UNITS.json",
+        "parent_source": "validation/requirements_b18/IMPLEMENTATION_WORK_QUEUE.json",
         "parent_original_requirement_ids": [
           "03",
           "04",
@@ -405,7 +405,7 @@
       }
     },
     {
-      "source": "BATCH_RANGED_03_IMPLEMENTATION_UNITS.json",
+      "source": "validation/requirements_b18/IMPLEMENTATION_WORK_QUEUE.json",
       "contract": {
         "unit_id": "S03-BUDGET",
         "operation": "EXTEND_EXISTING",
@@ -413,7 +413,7 @@
         "priority_contract": {
           "parent_versions": [
             {
-              "source": "SMARTTIDE_B18_FINAL_IMPLEMENTATION_WORK_QUEUE.json",
+              "source": "validation/requirements_b18/IMPLEMENTATION_WORK_QUEUE.json",
               "priority": "P3",
               "dependencies": [
                 "C02-CONTEXT",
@@ -422,14 +422,14 @@
               ]
             },
             {
-              "source": "BATCH_RANGED_01_IMPLEMENTATION_UNITS.json",
+              "source": "validation/requirements_b18/IMPLEMENTATION_WORK_QUEUE.json",
               "priority": "P6",
               "dependencies": [
                 "C02-CONTEXT"
               ]
             },
             {
-              "source": "BATCH_RANGED_02_IMPLEMENTATION_UNITS.json",
+              "source": "validation/requirements_b18/IMPLEMENTATION_WORK_QUEUE.json",
               "priority": "P3",
               "dependencies": [
                 "C02-CONTEXT",
@@ -588,7 +588,7 @@
         ],
         "parent_source": [
           {
-            "file": "SMARTTIDE_B18_FINAL_IMPLEMENTATION_WORK_QUEUE.json",
+            "file": "validation/requirements_b18/IMPLEMENTATION_WORK_QUEUE.json",
             "unit_id": "S03-BUDGET",
             "priority": "P3",
             "operation": "ORIGINAL",
@@ -601,7 +601,7 @@
             ]
           },
           {
-            "file": "BATCH_RANGED_01_IMPLEMENTATION_UNITS.json",
+            "file": "validation/requirements_b18/IMPLEMENTATION_WORK_QUEUE.json",
             "unit_id": "S03-BUDGET",
             "priority": "P6",
             "operation": "EXTEND_EXISTING_UNIT",
@@ -614,7 +614,7 @@
             ]
           },
           {
-            "file": "BATCH_RANGED_02_IMPLEMENTATION_UNITS.json",
+            "file": "validation/requirements_b18/IMPLEMENTATION_WORK_QUEUE.json",
             "unit_id": "S03-BUDGET",
             "priority": "P3",
             "operation": "EXTEND_EXISTING",
@@ -643,7 +643,7 @@
       }
     },
     {
-      "source": "BATCH_RANGED_04_IMPLEMENTATION_UNITS.json",
+      "source": "validation/requirements_b18/IMPLEMENTATION_WORK_QUEUE.json",
       "contract": {
         "unit_id": "S03-BUDGET",
         "operation": "EXTEND_EXISTING_UNIT",
@@ -838,7 +838,7 @@
       }
     },
     {
-      "source": "BATCH_FG_01_IMPLEMENTATION_UNITS.json",
+      "source": "validation/requirements_b18/IMPLEMENTATION_WORK_QUEUE.json",
       "contract": {
         "unit_id": "S03-BUDGET",
         "title": "Reuse current optional shared work for effect valuation",
@@ -875,22 +875,22 @@
           {
             "batch": "RANGED_01",
             "priority": "P6",
-            "artifact": "BATCH_RANGED_01_IMPLEMENTATION_UNITS.json"
+            "artifact": "validation/requirements_b18/IMPLEMENTATION_WORK_QUEUE.json"
           },
           {
             "batch": "RANGED_02",
             "priority": "P3",
-            "artifact": "BATCH_RANGED_02_IMPLEMENTATION_UNITS.json"
+            "artifact": "validation/requirements_b18/IMPLEMENTATION_WORK_QUEUE.json"
           },
           {
             "batch": "RANGED_03",
             "priority": "P3",
-            "artifact": "BATCH_RANGED_03_IMPLEMENTATION_UNITS.json"
+            "artifact": "validation/requirements_b18/IMPLEMENTATION_WORK_QUEUE.json"
           },
           {
             "batch": "RANGED_04",
             "priority": "P3",
-            "artifact": "BATCH_RANGED_04_IMPLEMENTATION_UNITS.json"
+            "artifact": "validation/requirements_b18/IMPLEMENTATION_WORK_QUEUE.json"
           }
         ],
         "latest_source_precheck": "Read current branch/worktree and cited functions before edit; retain already-completed fixes and all parent/additive contracts. No reset to 0412-02.",
@@ -1040,7 +1040,7 @@
       }
     },
     {
-      "source": "BATCH_FG_02_IMPLEMENTATION_UNITS.json",
+      "source": "validation/requirements_b18/IMPLEMENTATION_WORK_QUEUE.json",
       "contract": {
         "unit_id": "S03-BUDGET",
         "title": "FG_02 optional native family forecast work",
@@ -1074,35 +1074,35 @@
         ],
         "prior_extensions": [
           {
-            "file": "BATCH_RANGED_01_IMPLEMENTATION_UNITS.json",
+            "file": "validation/requirements_b18/IMPLEMENTATION_WORK_QUEUE.json",
             "unit_id": "S03-BUDGET",
             "operation": "EXTEND_EXISTING_UNIT",
             "priority": "P6",
             "sha256": "1e3a4a71e8917c0cad53a4b0a9c434e112bc5e3d725fd5155322fb17ed95e9a6"
           },
           {
-            "file": "BATCH_RANGED_02_IMPLEMENTATION_UNITS.json",
+            "file": "validation/requirements_b18/IMPLEMENTATION_WORK_QUEUE.json",
             "unit_id": "S03-BUDGET",
             "operation": "EXTEND_EXISTING",
             "priority": "P3",
             "sha256": "b7af77abe2903334adc5cc22658f45d24148378ee54bae817541a11384b0f7de"
           },
           {
-            "file": "BATCH_RANGED_03_IMPLEMENTATION_UNITS.json",
+            "file": "validation/requirements_b18/IMPLEMENTATION_WORK_QUEUE.json",
             "unit_id": "S03-BUDGET",
             "operation": "EXTEND_EXISTING",
             "priority": "P3",
             "sha256": "8cdb4de88b6d7ea4a1ae0e87097a6946dc3179bdc62f8ce774fa61e542d6dcdf"
           },
           {
-            "file": "BATCH_RANGED_04_IMPLEMENTATION_UNITS.json",
+            "file": "validation/requirements_b18/IMPLEMENTATION_WORK_QUEUE.json",
             "unit_id": "S03-BUDGET",
             "operation": "EXTEND_EXISTING_UNIT",
             "priority": "P3",
             "sha256": "0c822bccb1f4fad8ed0de53b0c8a77966c35035206a57f2aef7c14014c73f6f7"
           },
           {
-            "file": "BATCH_FG_01_IMPLEMENTATION_UNITS.json",
+            "file": "validation/requirements_b18/IMPLEMENTATION_WORK_QUEUE.json",
             "unit_id": "S03-BUDGET",
             "operation": "EXTEND",
             "priority": "P3",
@@ -1169,7 +1169,7 @@
       }
     },
     {
-      "source": "BATCH_PENANCES_01_IMPLEMENTATION_UNITS.json",
+      "source": "validation/requirements_b18/IMPLEMENTATION_WORK_QUEUE.json",
       "contract": {
         "extends_unit_id": "S03-BUDGET",
         "unit_id": "S03-BUDGET",
@@ -1183,37 +1183,37 @@
         ],
         "parent_contract_sources": [
           {
-            "file": "SMARTTIDE_B18_FINAL_IMPLEMENTATION_WORK_QUEUE.json",
+            "file": "validation/requirements_b18/IMPLEMENTATION_WORK_QUEUE.json",
             "section": "work_units",
             "priority": "P3"
           },
           {
-            "file": "BATCH_FG_01_IMPLEMENTATION_UNITS.json",
+            "file": "validation/requirements_b18/IMPLEMENTATION_WORK_QUEUE.json",
             "section": "existing_unit_extensions",
             "priority": "P3"
           },
           {
-            "file": "BATCH_FG_02_IMPLEMENTATION_UNITS.json",
+            "file": "validation/requirements_b18/IMPLEMENTATION_WORK_QUEUE.json",
             "section": "existing_unit_extensions",
             "priority": "P3"
           },
           {
-            "file": "BATCH_RANGED_01_IMPLEMENTATION_UNITS.json",
+            "file": "validation/requirements_b18/IMPLEMENTATION_WORK_QUEUE.json",
             "section": "existing_unit_extensions",
             "priority": "P6"
           },
           {
-            "file": "BATCH_RANGED_02_IMPLEMENTATION_UNITS.json",
+            "file": "validation/requirements_b18/IMPLEMENTATION_WORK_QUEUE.json",
             "section": "existing_unit_extensions",
             "priority": "P3"
           },
           {
-            "file": "BATCH_RANGED_03_IMPLEMENTATION_UNITS.json",
+            "file": "validation/requirements_b18/IMPLEMENTATION_WORK_QUEUE.json",
             "section": "existing_unit_extensions",
             "priority": "P3"
           },
           {
-            "file": "BATCH_RANGED_04_IMPLEMENTATION_UNITS.json",
+            "file": "validation/requirements_b18/IMPLEMENTATION_WORK_QUEUE.json",
             "section": "existing_unit_extensions",
             "priority": "P3"
           }
@@ -1257,7 +1257,7 @@
       "id": "B18-OFFLINE10-GAMEPLAY-FEEDBACK-20261206/RUNTIME",
       "disposition": "PENDING_RECONCILIATION",
       "contract": "One shared 3 ms budget across seven requirements; observed local planner 3 ms maxima not proof; optional work deferral, mandatory safety retained.",
-      "record": "validation/requirements_b18/incidents/B18-OFFLINE10-GAMEPLAY-FEEDBACK-20261206/INCIDENT_RECORD.json",
+      "record": "validation/requirements_b18/INCIDENT_REQUIREMENTS.json",
       "acceptance": "NOT_ATTEMPTED"
     },
     {
@@ -1267,15 +1267,15 @@
       "implemented": "Shared SmartCombatAbilityCompatibility metadata and automation_slot12 policy; exact selected native configuration, template and registered read/write owner, current wielded weapon, context/start stamp. Candidate and merged-begin gate; fresh initial commit gate before Penance baseline. Desperado deferral requires compatible current ranged slot. Delegated Precision Stance start uses shared gate; active stop branch is separate. Dedicated grenade, pocketable syringe, Blitz, Relic, shield item, Drone and Claw equipment paths remain distinct; no-switch actions and native temporary unarmed lunge return preserved. Unknown unqualified transition fails closed. Native can_start and physical inputs unchanged.",
       "remaining": "Reconcile any remaining unclassified supported concrete action variants against selected native source rather than assume exemption; A03-FG must extend existing fixture inputs and run 30 additive cases externally when authorized. Runtime/manual/return coverage and stale candidate timing remain unmeasured.",
       "acceptance": "NOT_ATTEMPTED",
-      "record": "validation/requirements_b18/incidents/B18-OFFLINE10-GAMEPLAY-FEEDBACK-20261206/INCIDENT_RECORD.json"
+      "record": "validation/requirements_b18/INCIDENT_REQUIREMENTS.json"
     },
     {
       "id": "B18-OFFLINE18-MELEE-OFFENSIVE-FIRST-20261207/I",
       "disposition": "PARTIAL_SOURCE",
       "contract": "Prefer useful native-legal offensive openings and continuation, without generic RMB preparation solely for proximity or graph availability; compare complete equivalent route timelines including native guard entry/hold/release, push, special activation, windup, sticky timing and recovery. No global block ban, fixed light/heavy rule, new writer, scheduler or TTK engine. Preserve physical manual input, mandatory defense, native guard-associated offensive routes, actual current safety, current committed actions and exact receipts; retire only stale owned automatic guard. Forecast is not observed TTK. Use existing 3 ms shared optional budget.",
-      "record": "validation/requirements_b18/incidents/B18-OFFLINE18-MELEE-OFFENSIVE-FIRST-20261207/INCIDENT_RECORD.json",
+      "record": "validation/requirements_b18/INCIDENT_REQUIREMENTS.json",
       "acceptance": "NOT_ATTEMPTED",
-      "supplemental_acceptance": "validation/requirements_b18/incidents/B18-OFFLINE18-MELEE-OFFENSIVE-FIRST-20261207/OFFENSIVE_FIRST_ACCEPTANCE_CASES.json",
+      "supplemental_acceptance": "validation/requirements_b18/acceptance/INCIDENT_CASES.json",
       "remaining": "See current I remaining_source and finite S03 matrix; full TTK units pending.",
       "latest_source_checkpoint": "OFFLINE-20",
       "implemented_offline20": [
@@ -1287,9 +1287,9 @@
       "id": "B18-OFFLINE19-RELOAD-PROTECTION-20261207/J",
       "disposition": "PARTIAL_SOURCE",
       "contract": "Protect native manual and automatic reload commitments and their qualified start/continuation boundaries. Automatic injections (including personal/deployed Stimm preparation), incompatible abilities, firing, switches, maintenance, interactions and other optional input must defer. No automatic Desperado during reload or protected R intent; useful pre-reload only if non-delaying, then fresh post-terminal reevaluation. Preserve physical manual input and native reload continuation; genuine mandatory native defense with current proof may interrupt, including dodge. No generic emergency injection bypass. Do not equate non-none reload_state or ammo transfer with active or completed reload. Keep exact owned committed settlement and current owner/world/equipment/action/time; retire stale evidence. No new writer, scheduler, reload controller, native mutation or acceptance claim.",
-      "record": "validation/requirements_b18/incidents/B18-OFFLINE19-RELOAD-PROTECTION-20261207/INCIDENT_RECORD.json",
+      "record": "validation/requirements_b18/INCIDENT_REQUIREMENTS.json",
       "acceptance": "NOT_ATTEMPTED",
-      "supplemental_acceptance": "validation/requirements_b18/incidents/B18-OFFLINE19-RELOAD-PROTECTION-20261207/RELOAD_PROTECTION_ACCEPTANCE_CASES.json",
+      "supplemental_acceptance": "validation/requirements_b18/acceptance/INCIDENT_CASES.json",
       "remaining": "See current J remaining_source and finite S03 matrix; mandatory reload protection outside starvation.",
       "latest_source_checkpoint": "OFFLINE-20",
       "implemented_offline20": [

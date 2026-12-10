@@ -1,9 +1,0 @@
-{
-  "build": "R9_SMM_143_FIX_B18_RUNTIMEFIX2",
-  "source_sha256": "e07666dd602a754ba17892277797160483c120e9c598da372f7e20ed16bf2bd1",
-  "files": 1019,
-  "scope": "all mods files; BetterInventory.lua line 2 release marker excluded",
-  "parent_source_sha256": "d1ed0ac1588b8668c316955a977c686dc552d028b0b72cfbb6fbbbfc01daf484",
-  "parent_uploaded_archive_sha256": "315e94e955a190e2f9ee96cb4cb432b3ba2fd4991710aa4add457b90bb792e2d",
-  "algorithm": "SHA-256 of sorted UTF-8 lines, lowercase SHA-256, two spaces, path, LF."
-}

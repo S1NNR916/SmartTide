@@ -1,5 +1,0 @@
-native_matrix_melee_ogryn_club_p2_m1_heavy|PASS|ogryn_club_p2_m1; frames=142; starts=2; completed_windows=1; full_native_completions=1; linked_starts=0; early_sweeps=0; unneeded_guard_starts=0; plans=1; cache_hits=0; guard_ack=0; guard_terminal=0; native_guard_exits=0; finish_calls=0; finish=0; stale_guard_frames=0; resume_frames=-1; errors=0; error=nil; action=none; denials=off-fov-reacquisition-owner-Aiming:104; negative_hits=0; preferred_matches=0; manual_frames=0; initial_sweep=action_right_heavy; initial_branch_matched=true; branch=heavy; actual_native_edge=action_melee_start_left->action_right_heavy; branch_verified=true; terminal=true
-NATIVE_AUDIT|native_matrix_melee_ogryn_club_p2_m1_heavy|Action.damage_template|12|0|
-NATIVE_AUDIT|native_matrix_melee_ogryn_club_p2_m1_heavy|Action.num_damage_templates|12|0|
-NATIVE_AUDIT|native_matrix_melee_ogryn_club_p2_m1_heavy|Action.power_level|12|0|
-NATIVE_AUDIT|native_matrix_melee_ogryn_club_p2_m1_heavy|SmartMelee._damage_type_for|6|0|

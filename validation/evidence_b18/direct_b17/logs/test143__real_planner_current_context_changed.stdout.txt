@@ -1,5 +1,0 @@
-real_planner_current_context_changed|PASS|first_root=action_wield; next_root=action_melee_start_left; native_context=1
-NATIVE_AUDIT|real_planner_current_context_changed|Action.damage_template|21|0|
-NATIVE_AUDIT|real_planner_current_context_changed|Action.num_damage_templates|21|0|
-NATIVE_AUDIT|real_planner_current_context_changed|Action.power_level|21|0|
-NATIVE_AUDIT|real_planner_current_context_changed|SmartMelee._damage_type_for|14|0|

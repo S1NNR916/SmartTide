@@ -1,2 +1,0 @@
-bench_native_decision_plan|PASS|iterations=140; cpu_s=0.465864; max_call_ms=9.543; over3_ms=46; verified=140
-CONTROLLED_EQUAL_WORK|bench_native_decision_plan|clock_step_s=0.000001; clock_reads=27357; measured_cpu=REAL_PROCESS_CPU; production_deadline_measurement=false

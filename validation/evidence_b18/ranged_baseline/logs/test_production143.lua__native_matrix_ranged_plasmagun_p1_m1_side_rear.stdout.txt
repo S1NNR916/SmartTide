@@ -1,1 +1,0 @@
-native_matrix_ranged_plasmagun_p1_m1_side_rear|NOT_VERIFIED|native profile requires a different controller/ADS setup

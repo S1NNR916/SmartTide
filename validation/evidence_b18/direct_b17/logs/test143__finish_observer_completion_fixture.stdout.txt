@@ -1,1 +1,0 @@
-finish_observer_completion_fixture|PASS|actual exit hook invoked with simulated native completion; no game engine

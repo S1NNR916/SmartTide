@@ -1,5 +1,0 @@
-special_native_high_value|NOT_VERIFIED|planner selected action_left_light; reason=nil; actual_marginals=action_wield>action_activate_special_left:normal=3.8056530471543,powered=3.8056530471543,normal_attack=20.0,powered_attack=20.0,gain=5.0,useful=true,breakpoint=6,resources=0~action_left_light>action_activate_special_right:normal=3.8056530471543,powered=3.8056530471543,normal_attack=20.0,powered_attack=20.0,gain=5.0,useful=true,breakpoint=6,resources=0
-NATIVE_AUDIT|special_native_high_value|Action.damage_template|19|0|
-NATIVE_AUDIT|special_native_high_value|Action.num_damage_templates|19|0|
-NATIVE_AUDIT|special_native_high_value|Action.power_level|19|0|
-NATIVE_AUDIT|special_native_high_value|SmartMelee._damage_type_for|5|0|

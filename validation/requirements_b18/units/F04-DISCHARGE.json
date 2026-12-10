@@ -32,7 +32,7 @@
     "Core parser and SmartPet fallback emit through their existing mutually exclusive owners; update both callers of gate:emitted/ack/observe consistently and existing hook callbacks."
   ],
   "defining_contract": {
-    "source": "SMARTTIDE_B18_FINAL_IMPLEMENTATION_WORK_QUEUE.json",
+    "source": "validation/requirements_b18/IMPLEMENTATION_WORK_QUEUE.json",
     "contract": {
       "unit_id": "F04-DISCHARGE",
       "priority": "P0",

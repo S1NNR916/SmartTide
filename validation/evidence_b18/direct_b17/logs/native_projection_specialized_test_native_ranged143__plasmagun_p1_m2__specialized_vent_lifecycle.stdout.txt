@@ -1,1 +1,0 @@
-CONTROLLER|plasmagun_p1_m2|specialized_vent_lifecycle|PASS|native_vent_kind=vent_overheat; legal_input=true; raw=weapon_extra_hold; context=1; native_resource=0.15->0; decreasing=true; terminal=hold_input_released; ready=true; primary_legal=true; physical_preserved=true; emissions=0

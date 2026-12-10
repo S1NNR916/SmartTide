@@ -30,7 +30,7 @@
     "Reuse the native immediate-cost evaluator from the existing Psyker parry unit as read-only scalar policy for melee offensive activation and paid target fling. Resolve prospective action.charge_template via the current weapon extension _weapon_tweak_template(\"charge\", name), as SmartStaffController.charge_template:199-205 does; use resolved numbers and current owner generation, no raw unresolved lerp. WarpCharge.increase_immediate uses warp_charge_amount*warp_charge_immediate_amount, actual use_charge and psychic_fortress. Do not impose global 90%/95% threshold or claim below-full clamped first payment is immediate explosion. In SmartMeleeActivationPolicy.activation_marginal reject unknown/unsafe discretionary activation (normal option remains), in SmartMeleeSpecialInputTransactions.special_input recheck before first paid activation input (including all existing callers); no effect of this policy on physical press, ordinary guard or emergency dodge. For fling use the same evaluator with charge_level=1 and actual .04 template, recheck before optional finder entry; no payment on finder/ordinary push; if native later target acquisition already commits automatic fling, do not spoof/cancel the native terminal. If resource changed during an owned continuation, only native allowed interrupt may be used, preserve actual already owed cost."
   ],
   "defining_contract": {
-    "source": "BATCH_MELEE_02_IMPLEMENTATION_UNITS.json",
+    "source": "validation/requirements_b18/IMPLEMENTATION_WORK_QUEUE.json",
     "contract": {
       "unit_id": "MELEE02-PARRY-PERIL",
       "priority": "P0",
@@ -167,7 +167,7 @@
   },
   "additive_contracts": [
     {
-      "source": "BATCH_MELEE_03_IMPLEMENTATION_UNITS.json",
+      "source": "validation/requirements_b18/IMPLEMENTATION_WORK_QUEUE.json",
       "contract": {
         "existing_unit_id": "MELEE02-PARRY-PERIL",
         "additional_identities": [
@@ -272,9 +272,9 @@
       "id": "B18-OFFLINE18-MELEE-OFFENSIVE-FIRST-20261207/I",
       "disposition": "PARTIAL_SOURCE",
       "contract": "Prefer useful native-legal offensive openings and continuation, without generic RMB preparation solely for proximity or graph availability; compare complete equivalent route timelines including native guard entry/hold/release, push, special activation, windup, sticky timing and recovery. No global block ban, fixed light/heavy rule, new writer, scheduler or TTK engine. Preserve physical manual input, mandatory defense, native guard-associated offensive routes, actual current safety, current committed actions and exact receipts; retire only stale owned automatic guard. Forecast is not observed TTK. Use existing 3 ms shared optional budget.",
-      "record": "validation/requirements_b18/incidents/B18-OFFLINE18-MELEE-OFFENSIVE-FIRST-20261207/INCIDENT_RECORD.json",
+      "record": "validation/requirements_b18/INCIDENT_REQUIREMENTS.json",
       "acceptance": "NOT_ATTEMPTED",
-      "supplemental_acceptance": "validation/requirements_b18/incidents/B18-OFFLINE18-MELEE-OFFENSIVE-FIRST-20261207/OFFENSIVE_FIRST_ACCEPTANCE_CASES.json",
+      "supplemental_acceptance": "validation/requirements_b18/acceptance/INCIDENT_CASES.json",
       "remaining": "See separate requirement I remaining_source and exact canonical unit contract; no new unit or denominator."
     }
   ]

@@ -1,1 +1,0 @@
-native_core_protection_lifecycle|PASS|native_hold_preserved=true; terminal=true; soft_policy=true; displacement_excluded=true; guard_after_expiry=true

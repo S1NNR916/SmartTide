@@ -34,7 +34,7 @@
     "R01-CONTACT handles actual pistol whip; no buff-on-ranged-hit credit for sweep."
   ],
   "defining_contract": {
-    "source": "BATCH_RANGED_03_IMPLEMENTATION_UNITS.json",
+    "source": "validation/requirements_b18/IMPLEMENTATION_WORK_QUEUE.json",
     "contract": {
       "unit_id": "R03-PHOSPHOR-VALUE",
       "operation": "ADD",

@@ -1,1 +1,0 @@
-CONTROLLER|plasmagun_p1_m2|specialized_active_trigger_disable|PASS|route_controller=SmartPlasmaController; boundary=active_trigger_disable; active_native_brace=true; context=1; fraction=0.125; terminal=hold_input_released; no_stale_edges=true; final_owner=false; charged_ack=0; emissions=0
