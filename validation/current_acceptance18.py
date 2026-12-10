@@ -70,8 +70,10 @@ def freeze(archive,work,out):
     if not inv.exists():put(inv,result)
     return root,archive_sha,result
 
-def tree_identity(root):
+def tree_identity(root, *, posix_order=False):
     files=[p.relative_to(root).as_posix() for p in sorted(root.rglob('*')) if p.is_file()]
+    if posix_order:
+        files.sort()
     data=''.join(f'{digest(root/p)}  {p}\n' for p in files)
     return sha(data.encode()),data
 
@@ -212,14 +214,15 @@ def main():
     sys.path[:0]=[str(v),str(h)]
     import direct, paired_b18 as paired, run_offline as runner, finalize_installer18 as finalizer, final_acceptance18 as acceptance, ranged_scope18 as ranged, native_inventory
     from assemble_local18 import dependency_fingerprint
-    required=['AGENTS.md','README.md','validation/WORK_STATE.md','validation/CURRENT_SCOPE_143.json','validation/RUN_OFFLINE.md','validation/LIVE_TEST_PLAN.md','validation/STATUS.md','validation/candidate_identity.json','install/MODPACK_VERSION.json','install/chatgpt-readme-first/MANIFEST_SHA256.txt']
+    install_manifest=runner.install_manifest_path(root)
+    required=['AGENTS.md','README.md','validation/WORK_STATE.md','validation/CURRENT_SCOPE_143.json','validation/RUN_OFFLINE.md','validation/LIVE_TEST_PLAN.md','validation/STATUS.md','validation/candidate_identity.json','install/MODPACK_VERSION.json',install_manifest.relative_to(p).as_posix()]
     missing=[x for x in required if not (p/x).is_file()]
     version=read(root/'MODPACK_VERSION.json');candidate_identity=read(v/'candidate_identity.json')
-    source=finalizer.sha(finalizer.source_inventory(root).encode());harness=harness_identity(v,paired.identity());raw_install,raw_manifest=tree_identity(root);native_sha,native_manifest=tree_identity(native)
+    source=finalizer.sha(finalizer.source_inventory(root).encode());harness=harness_identity(v,paired.identity());raw_install,raw_manifest=tree_identity(root);native_sha,native_manifest=tree_identity(native,posix_order=True)
     (out/'actual_install_manifest.txt').write_text(raw_manifest,encoding='utf-8');(out/'actual_native_manifest.txt').write_text(native_manifest,encoding='utf-8')
     (out/'canonical_source_manifest.txt').write_text(finalizer.source_inventory(root),encoding='utf-8')
-    actual={x.split('  ',1)[1]:x.split('  ',1)[0] for x in raw_manifest.splitlines() if not x.endswith('  chatgpt-readme-first/MANIFEST_SHA256.txt')}
-    declared_lines=(root/finalizer.MANIFEST).read_text(encoding='utf-8').splitlines();declared={line.split('  ',1)[1]:line.split('  ',1)[0] for line in declared_lines}
+    actual={path:digest for digest,path in (line.split('  ',1) for line in raw_manifest.splitlines()) if root/path!=install_manifest}
+    declared_lines=install_manifest.read_text(encoding='utf-8').splitlines();declared={line.split('  ',1)[1]:line.split('  ',1)[0] for line in declared_lines}
     manifest_diff=[dict(path=k,declared=declared.get(k,''),actual=actual.get(k,''),status='EXTRA' if k not in declared else 'MISSING' if k not in actual else 'MISMATCH') for k in sorted(actual.keys()|declared.keys()) if actual.get(k)!=declared.get(k)]
     write_rows(out/'manifest_differences.csv',manifest_diff,['path','declared','actual','status'])
     active=[l.strip() for l in (root/'mods/mod_load_order.txt').read_text(encoding='utf-8-sig').splitlines() if l.strip() and not l.strip().startswith('--')]
@@ -235,7 +238,8 @@ def main():
     case_inventory=direct.inventory(v);scope=read(v/'CURRENT_SCOPE_143.json');ledger=scope['b18_completion_inventory']['requirement_status'];marker=(root/finalizer.MARKER).read_bytes().splitlines(keepends=True)[1]
     identity=dict(scope=ROLE,archive=str(archive),archive_sha256=archive_sha,files=len(inventory),build=version['build'],source_sha256=source,harness_sha256=harness,raw_install_tree_sha256=raw_install,native_tree_manifest_sha256=native_sha,native_provenance='NOT_VERIFIED_NO_AUTHENTICATED_GIT_OR_ORIGINAL_ARCHIVE',adapter_sha256=digest(Path(__file__)),active_mods=len(active),mod_directories=sum(x.is_dir() for x in mods.iterdir()),lua_files=len(list(mods.rglob('*.lua'))),simpleassets=dict(files=len(sa_files),lua=len(sa_lua),dll_bytes=dll.stat().st_size if dll.is_file() else 0,correct_order=sa_order,metadata=version.get('local_components',{}).get('SimpleAssets'),presence_complete=sa_ok,provenance='NOT_VERIFIED'),active_missing_entry=active_missing,duplicate_active=len(active)-len(set(active)),missing_required=missing,manifest_declared=len(declared_lines),manifest_actual=len(actual),manifest_differences=len(manifest_diff),manifest_duplicates=len(declared_lines)-len(declared),declared_source_sha256=version.get('source_sha256'),supplied_candidate_identity=candidate_identity,betterinventory_excluded_line=marker.decode('utf-8',errors='replace').strip(),betterinventory_actual_sha256=digest(root/finalizer.MARKER),direct_required=len(case_inventory),implementation_counts=dict(collections.Counter(x['implementation'] for x in ledger)),toolchain=dict(platform=platform.platform(),python=sys.version,cpus=os.cpu_count(),jobs=a.jobs,disk_free=shutil.disk_usage(out).free,cc=shutil.which('cc'),luajit=shutil.which(a.luajit or 'luajit')))
     exact_identity=dict(source_sha256=source,harness_sha256=harness,raw_install_tree_sha256=raw_install,
-        native_tree_manifest_sha256=native_sha,betterinventory_actual_sha256=digest(root/finalizer.MARKER))
+        native_tree_manifest_sha256=native_sha,betterinventory_actual_sha256=digest(root/finalizer.MARKER),
+        install_manifest_sha256=digest(install_manifest))
     exact_counts=version.get('active_mods')==len(active) and version.get('physical_mod_folders')==identity['mod_directories'] and version.get('lua_source_files')==identity['lua_files']
     identity['package_status']='COMPLETE_PRESENCE_ONLY' if (sa_ok and exact_counts and not active_missing
         and not missing and not manifest_diff and not identity['manifest_duplicates'] and not identity['duplicate_active']

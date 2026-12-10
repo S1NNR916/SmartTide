@@ -7,12 +7,13 @@ import subprocess
 import zipfile
 
 from assemble_local18 import dependency_fingerprint
+from harness.run_offline import EXTERNAL_INSTALL_MANIFEST, install_manifest_path
 
 BUILD = "R9_SMM_143_FIX_B18"
 INSTALLER = f"MODPACK_HOTFIX146_27_SMARTFAMILY_NEXT68.1_{BUILD}_FULL_INSTALL"
 VALIDATION = f"SmartFamily_NEXT68.1_{BUILD}_VALIDATION"
-META = "chatgpt-readme-first"
-MANIFEST = f"{META}/MANIFEST_SHA256.txt"
+SOURCE_MANIFEST = "SMM_143_SOURCE_FILES_SHA256.txt"
+SOURCE_FINGERPRINT = "SMM_143_SOURCE_FINGERPRINT.json"
 MARKER = "mods/BetterInventory/scripts/mods/BetterInventory/BetterInventory.lua"
 PIN = "59ef25b6c27cf2a7cad1c232b21328eb749165e7"
 
@@ -39,27 +40,34 @@ def source_inventory(root):
     return "".join(rows)
 
 
-def verify_manifest(root, name=MANIFEST):
-    expected = (root / name).read_text(encoding="utf-8").splitlines()
-    actual = [f"{sha(file.read_bytes())}  {path}" for path, file in files(root).items() if path != name]
+def verify_manifest(root, name=None):
+    manifest = install_manifest_path(root) if name is None else root / name
+    expected = manifest.read_text(encoding="utf-8").splitlines()
+    actual = [f"{sha(file.read_bytes())}  {path}" for path, file in files(root).items() if file != manifest]
     if sorted(expected) != sorted(actual) or len(expected) != len(set(expected)):
         raise ValueError(f"Manifest does not match the complete file tree under {root}")
     return len(actual)
 
 
 def write_manifest(root):
-    (root / MANIFEST).write_text(
+    manifest = install_manifest_path(root)
+    manifest.parent.mkdir(parents=True, exist_ok=True)
+    manifest.write_text(
         "".join(f"{sha(file.read_bytes())}  {path}\n"
-                for path, file in sorted(files(root).items()) if path != MANIFEST), encoding="utf-8",
+                for path, file in sorted(files(root).items()) if file != manifest), encoding="utf-8", newline="",
     )
+    return manifest
 
 
 def write_json(path, data):
     path.write_text(json.dumps(data, indent=2) + "\n", encoding="utf-8")
 
 
-def archive_tree(root, output, wrapper=""):
+def archive_tree(root, output, wrapper="", *, install_manifest=None):
     paths = files(root)
+    if install_manifest is not None and not install_manifest.is_relative_to(root):
+        paths = {f"install/{name}": file for name, file in paths.items()}
+        paths[EXTERNAL_INSTALL_MANIFEST.as_posix()] = install_manifest
     with zipfile.ZipFile(output, "x", compression=zipfile.ZIP_DEFLATED) as archive:
         for path, file in sorted(paths.items()):
             archive.write(file, f"{wrapper}/{path}" if wrapper else path)
@@ -129,8 +137,10 @@ def main():
     end = b"\r\n" if lines[1].endswith(b"\r\n") else b"\n"
     text = f'if type(mod.info)=="function" then mod:info("NEXT68.1_SOURCE_ID release=SMARTFAMILY_NEXT68.1 source_sha256={source_sha} revision=18 build={BUILD}") end'
     marker.write_bytes(b"".join([lines[0], text.encode() + end, *lines[2:]]))
-    (candidate / META / "SMM_143_SOURCE_FILES_SHA256.txt").write_text(inventory, encoding="utf-8")
-    write_json(candidate / META / "SMM_143_SOURCE_FINGERPRINT.json", {
+    manifest = install_manifest_path(candidate)
+    manifest.parent.mkdir(parents=True, exist_ok=True)
+    (manifest.parent / SOURCE_MANIFEST).write_text(inventory, encoding="utf-8", newline="")
+    write_json(manifest.parent / SOURCE_FINGERPRINT, {
         "build": BUILD, "source_sha256": source_sha, "files": len(inventory.splitlines()),
         "scope": "all mods files; BetterInventory.lua line 2 release marker excluded",
         "parent_commit": PIN, "parent_source_sha256": parent_sha,
@@ -153,15 +163,16 @@ def main():
         functional_lines_removed=sum(row["removed"] for row in production),
     )
     write_json(version_path, version)
-    write_manifest(candidate)
+    manifest = write_manifest(candidate)
     assert sha(source_inventory(candidate).encode()) == source_sha
     count = verify_manifest(candidate)
     identity = {
         "build": BUILD, "source_sha256": source_sha,
-        "files": count + 1, "production": production, "parent_commit": PIN, "local_components": dependencies,
+        "files": count + int(manifest.is_relative_to(candidate)), "production": production,
+        "parent_commit": PIN, "local_components": dependencies,
     }
     if not args.prepare_only:
-        identity["archive_sha256"] = archive_tree(candidate, artifact, INSTALLER)
+        identity["archive_sha256"] = archive_tree(candidate, artifact, INSTALLER, install_manifest=manifest)
         print(f"{artifact} {identity['archive_sha256']}")
     write_json(args.out / "candidate_identity.json", identity)
 

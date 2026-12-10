@@ -1,12 +1,12 @@
 {
   "build": "R9_SMM_143_FIX_B18",
-  "commit": null,
-  "commit_scope": "OFFLINE_DEVELOPMENT_SOURCE_NO_COMMIT",
+  "commit": "836583edbbae1f9214dfe350efe72955df6a86a8",
+  "commit_scope": "SOURCE_BEFORE_IDENTITY_COMMIT",
   "source_sha256": "76057d735722508f9a0e23a52b9c150a23dbe172ce3d718e8ed6db81a5bf22d7",
-  "harness_sha256": "dcbb5d8d88a93061715a49324d9ee1c968639833d4bab4a6fda6e6a848fe9261",
+  "harness_sha256": "82027b6c312c6e49fcddd6d757ab3951b1af607dbcb03f86ae5dc5a21016053c",
   "native_tree_manifest_sha256": "059fd5a8be45b555e49feb153ad93e51482216ba23d37c56884f6a9971c101e0",
-  "raw_install_tree_sha256": "f57672b1e8cd7160ff53ee409153ad54e502750306fbd59a2fe0dd86c23c85a3",
-  "install_manifest_sha256": "18bd818249d36f4b47f97a016bc6cc8218271eb42132fd096163cf55eaa37a91",
+  "raw_install_tree_sha256": "822ee582a0bcdd45a2ad24430380d8e46c03d451b1539d666a861660c3ae4ac9",
+  "install_manifest_sha256": "822ee582a0bcdd45a2ad24430380d8e46c03d451b1539d666a861660c3ae4ac9",
   "betterinventory_actual_sha256": "388c0d51996c51ea9676519741dd3f2c9aecd9761681fa836a5a43677a924b8a",
   "betterinventory_marker_sha256": "e7675e33a96a7861fa4778c8c6874addf40e3afde9fac84d8eac86e04185a547",
   "simple_assets": {
@@ -86,5 +86,6 @@
   "functional_lines_removed": 6908,
   "offline67_inventory_status": "PARTIAL_SOURCE",
   "offline68_inventory_status": "PARTIAL_SOURCE",
-  "offline69_inventory_status": "PARTIAL_SOURCE"
+  "offline69_inventory_status": "PARTIAL_SOURCE",
+  "install_manifest_path": "validation/manifests/INSTALLATION_FILES_SHA256.txt"
 }

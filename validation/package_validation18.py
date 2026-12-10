@@ -480,7 +480,7 @@ def main():
                    release_pass=True, release_gate="APPROVED",
                    verification_scope="Paired B18 acceptance and additional native witnesses.")
     write_json(version_path, version)
-    write_manifest(args.candidate)
+    install_manifest = write_manifest(args.candidate)
     verify_manifest(args.candidate)
     if sha(source_inventory(args.candidate).encode()) != identity["source_sha256"]:
         raise ValueError("Production bytes changed after acceptance")
@@ -488,7 +488,7 @@ def main():
     if any((deliveries / name).exists() for name in (installer_name, validation_name)):
         raise ValueError("A delivery archive already exists")
     installer = out / installer_name
-    identity["archive_sha256"] = archive_tree(args.candidate, installer, INSTALLER)
+    identity["archive_sha256"] = archive_tree(args.candidate, installer, INSTALLER, install_manifest=install_manifest)
     packaging = out / "validation-b18"
     shutil.copytree(evidence, packaging, ignore=shutil.ignore_patterns("*.zip", "artifacts"))
     write_json(packaging / "candidate_identity.json", identity)

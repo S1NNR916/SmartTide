@@ -208,8 +208,13 @@ def syntax(root, output):
 def run_full(args, baseline, candidate, native, temp, out):
     if args.baseline_ref != PIN:
         raise ValueError("The B18 acceptance reports require the pinned B17 direct parent")
-    isolated = temp / "candidate"
+    isolated = temp / "candidate/install"
     shutil.copytree(candidate, isolated)
+    manifest = runner.install_manifest_path(candidate)
+    if not manifest.is_relative_to(candidate) and manifest.is_file():
+        target = isolated.parent / runner.EXTERNAL_INSTALL_MANIFEST
+        target.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copy2(manifest, target)
     subprocess.run([sys.executable, str(HERE / "finalize_installer18.py"), "--baseline", str(baseline),
                     "--candidate", str(isolated), "--out", str(out), "--prepare-only"], check=True)
     history = temp / "historical"
@@ -316,7 +321,12 @@ def main(argv=None):
             if args.baseline:
                 baseline = args.baseline.resolve(strict=True)
             else:
-                archived(args.baseline_ref, ["install"], temp / "baseline")
+                paths = ["install"]
+                manifest = runner.EXTERNAL_INSTALL_MANIFEST.as_posix()
+                if subprocess.check_output(["git", "-C", str(REPO), "ls-tree", "-r", "--name-only",
+                                            args.baseline_ref, "--", manifest]).strip():
+                    paths.append(manifest)
+                archived(args.baseline_ref, paths, temp / "baseline")
                 baseline = temp / "baseline/install"
             if baseline == candidate:
                 raise ValueError("Baseline and candidate must use separate production roots")

@@ -83,9 +83,9 @@
   "parent_source_sha256": "8a013dd81c97e1242b9990436fc251076641a55968c91c08dff700e6cc495bd0",
   "comparison_scope": "CURRENT_CANDIDATE_ONLY",
   "parent_commit": "59ef25b6c27cf2a7cad1c232b21328eb749165e7",
-  "candidate_commit": null,
-  "candidate_commit_scope": "OFFLINE_DEVELOPMENT_SOURCE_NO_COMMIT",
-  "harness_sha256": "dcbb5d8d88a93061715a49324d9ee1c968639833d4bab4a6fda6e6a848fe9261",
+  "candidate_commit": "836583edbbae1f9214dfe350efe72955df6a86a8",
+  "candidate_commit_scope": "SOURCE_BEFORE_IDENTITY_COMMIT",
+  "harness_sha256": "82027b6c312c6e49fcddd6d757ab3951b1af607dbcb03f86ae5dc5a21016053c",
   "native_tree_manifest_sha256": "059fd5a8be45b555e49feb153ad93e51482216ba23d37c56884f6a9971c101e0",
   "offline_checkpoint": "OFFLINE-69",
   "source_lineage": {

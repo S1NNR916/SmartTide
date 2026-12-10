@@ -9,3 +9,5 @@
 The baseline commit imports the managed install, native and validation trees from the whole snapshot. The private verified ZIP preserved under `/workspace/work/offline69/` contains the complete original `offline_integration/` tree at its recorded paths. Git retains its base receipt, authoritative change ledger, file identities, native-delta witness and OFFLINE-69 report and reconstruction index. Redundant snapshots, patch copies and accumulated handoffs remain in the verified archive. The existing historical validation evidence tree matched the Git parent byte for byte.
 
 Executable acceptance `NOT_ATTEMPTED`. Release approval `NO`.
+
+The layout cleanup moves the original 129 installer metadata files byte-for-byte to `docs/archive/chatgpt-readme-first/`, including the frozen manifest. Active manifests under `validation/manifests/` describe the actual 1247-file install payload. Canonical mods and native source identities are independent of this relocation. The active harness identity changes with manifest consumers. The archive's cumulative patches remain tied to the original OFFLINE-69 layout.

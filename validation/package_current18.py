@@ -12,12 +12,14 @@ sys.dont_write_bytecode = True
 
 from assemble_local18 import dependency_fingerprint
 from current_acceptance18 import SIMPLE_ASSETS_PIN, digest, harness_identity, tree_identity
-from finalize_installer18 import BUILD, MANIFEST, MARKER, META, sha, source_inventory, write_json, write_manifest
+from finalize_installer18 import BUILD, MARKER, SOURCE_FINGERPRINT, SOURCE_MANIFEST, sha, source_inventory, write_json, write_manifest
+from harness.run_offline import EXTERNAL_INSTALL_MANIFEST
 
 
 REPO = Path(__file__).resolve().parents[1]
 ROOT_NAME = 'SmartTide-smartfamily-143-b18-CURRENT_ACCEPTANCE'
 NATIVE = 'native_source/Darktide-Source-Code-1.14.1'
+NATIVE_MANIFEST = EXTERNAL_INSTALL_MANIFEST.with_name('CURRENT_NATIVE_FILES_SHA256.txt')
 
 
 def git(*args):
@@ -26,7 +28,7 @@ def git(*args):
 
 def stage_checkpoint(staging, commit):
     names = git('ls-tree', '-r', '-z', '--name-only', commit, '--', 'install', 'validation',
-                'native_source', 'AGENTS.md', 'README.md').decode().split('\0')
+                'native_source', 'AGENTS.md', 'README.md', 'docs/START_HERE.md').decode().split('\0')
     for name in filter(None, names):
         if name.endswith('.zip'):
             raise ValueError(f'Unexpected nested archive: {name}')
@@ -74,9 +76,11 @@ def finalize(staging, commit, *, tracked=False):
     from paired_b18 import identity as paired_identity
 
     harness = harness_identity(validation, paired_identity())
-    native, native_manifest = tree_identity(staging / NATIVE)
-    (validation / 'CURRENT_NATIVE_FILES_SHA256.txt').write_text(native_manifest, encoding='utf-8', newline='')
-    source_path = install / META / 'SMM_143_SOURCE_FILES_SHA256.txt'
+    native, native_manifest = tree_identity(staging / NATIVE, posix_order=True)
+    manifest_dir = (staging / EXTERNAL_INSTALL_MANIFEST).parent
+    manifest_dir.mkdir(parents=True, exist_ok=True)
+    (staging / NATIVE_MANIFEST).write_text(native_manifest, encoding='utf-8', newline='')
+    source_path = manifest_dir / SOURCE_MANIFEST
     source_path.write_text(inventory, encoding='utf-8', newline='')
     commit_scope = 'SOURCE_BEFORE_IDENTITY_COMMIT' if tracked else 'ARCHIVED_CHECKOUT'
     version.update(
@@ -90,18 +94,18 @@ def finalize(staging, commit, *, tracked=False):
         comparison_scope='CURRENT_CANDIDATE_ONLY',
     )
     write_json(version_path, version)
-    write_json(install / META / 'SMM_143_SOURCE_FINGERPRINT.json', {
+    write_json(manifest_dir / SOURCE_FINGERPRINT, {
         'build':BUILD,'candidate_commit':commit,'candidate_commit_scope':commit_scope,
         'source_sha256':source,'files':len(inventory.splitlines()),
         'scope':version['source_identity_scope'],'betterinventory_marker_sha256':sha(line.encode()+end),
         'betterinventory_actual_sha256':digest(marker),'simple_assets':dependency,
     })
-    write_manifest(install)
+    install_manifest = write_manifest(install)
     raw_install, _ = tree_identity(install)
     identity = dict(
         build=BUILD, commit=commit, commit_scope=commit_scope, source_sha256=source, harness_sha256=harness,
         native_tree_manifest_sha256=native, raw_install_tree_sha256=raw_install,
-        install_manifest_sha256=digest(install / MANIFEST), betterinventory_actual_sha256=digest(marker),
+        install_manifest_sha256=digest(install_manifest), betterinventory_actual_sha256=digest(marker),
         betterinventory_marker_sha256=sha(line.encode()+end), simple_assets=dependency,
         simple_assets_files=simple_files, active_mods=version['active_mods'],
         physical_mod_folders=version['physical_mod_folders'], lua_source_files=version['lua_source_files'],
@@ -148,11 +152,12 @@ def main():
             identity = finalize(staging,commit,tracked=True)
             if git('rev-parse','HEAD').decode().strip()!=commit or git('status','--porcelain','--untracked-files=all'):
                 raise ValueError('Source checkout changed during manifest preparation')
-            for name in (MARKER, MANIFEST, 'MODPACK_VERSION.json',
-                         f'{META}/SMM_143_SOURCE_FILES_SHA256.txt',f'{META}/SMM_143_SOURCE_FINGERPRINT.json'):
+            for name in (MARKER, 'MODPACK_VERSION.json'):
                 shutil.copyfile(staging / 'install' / name, REPO / 'install' / name)
-            for name in ('candidate_identity.json','CURRENT_NATIVE_FILES_SHA256.txt'):
-                shutil.copyfile(staging / 'validation' / name, REPO / 'validation' / name)
+            for name in (EXTERNAL_INSTALL_MANIFEST, EXTERNAL_INSTALL_MANIFEST.with_name(SOURCE_MANIFEST),
+                         EXTERNAL_INSTALL_MANIFEST.with_name(SOURCE_FINGERPRINT),
+                         NATIVE_MANIFEST, 'validation/candidate_identity.json'):
+                shutil.copyfile(staging / name, REPO / name)
         print(json.dumps({**identity,'simple_assets_files':len(identity['simple_assets_files'])},indent=2))
         return
     output = args.out.resolve()
