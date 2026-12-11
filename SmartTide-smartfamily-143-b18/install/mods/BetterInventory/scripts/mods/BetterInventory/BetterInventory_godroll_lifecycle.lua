@@ -7498,6 +7498,7 @@ function Lifecycle.cleanup_only(mod, token, curio_store, options)
 		log_info(mod, "WEAPON130 source=consumed_rotation owned-only optimization authorized; no Armoury purchase")
 	end
 	return fetch_all_profiles():next(function(result)
+		if not context_is_current(mod, token) then return {cancelled=true} end
 		if type(curio_store.favorite_owned_godrolls) == "function" then
 			pcall(curio_store.favorite_owned_godrolls, mod, result and result.gear, result and result.profiles)
 		end
@@ -7514,19 +7515,23 @@ end
 function Lifecycle.run(mod, token, curio_store, expected_purchases, purchase_phase_complete)
 	if type(curio_store) ~= "table" or not context_is_current(mod, token) then return Promise.resolved({}) end
 	return fetch_all_profiles():next(function(result)
+		if not context_is_current(mod, token) then return {cancelled=true} end
 		local character_id = current_character_id()
 
 		-- Ownership barrier for freshly purchased weapon GodRolls.  Curio purchases
 		-- are handled from the authoritative inventory snapshot below and never allow
 		-- destructive fallback when the new item is not visible yet.
-		if character_id and type(expected_purchases) == "table" and expected_purchases[1] ~= nil then
-			local ready, visible, missing = expected_purchases_visible(curio_store, result, character_id, expected_purchases)
+		if type(expected_purchases) == "table" and expected_purchases[1] ~= nil then
+			local ready, visible, missing
+			if character_id then
+				ready, visible, missing = expected_purchases_visible(curio_store, result, character_id, expected_purchases)
+			end
 			if not ready then
-				log_diagnostic(mod, string.format("Authoritative GodRoll ownership is still pending (%d/%d visible).", visible, #expected_purchases))
+				log_diagnostic(mod, string.format("Authoritative GodRoll ownership is still pending (%d/%d visible).", visible or 0, #expected_purchases))
 				return {
 					destructive_cleanup_skipped = true,
 					expected_total = #expected_purchases,
-					expected_visible = visible,
+					expected_visible = visible or 0,
 					missing_expected = missing,
 					propagation_pending = true,
 				}

@@ -1679,6 +1679,7 @@ local function cleanup_weaker_godroll_copies(mod, token, purchased, cleanup_only
 
 	return chain:next(function(result)
 		settle()
+		if not context_is_current(mod, token) then return {cancelled=true} end
 		result = result or {}
 
 		if result.propagation_pending == true then
@@ -1697,6 +1698,7 @@ local function cleanup_weaker_godroll_copies(mod, token, purchased, cleanup_only
 		return result
 	end):catch(function(error_value)
 		settle()
+		if not context_is_current(mod, token) then return {cancelled=true} end
 		clear_godroll_sync_pending()
 		log_info(mod, "GodRoll lifecycle stopped safely without destructive fallback: " .. error_text(error_value))
 		return { failed = true }
@@ -3159,6 +3161,7 @@ CurioAcquisition.update = function(mod, dt, automatic_discard_busy)
 	end
 
 	if state.scheduled_reason == "godroll_sync_wait" then
+		if pending_godroll_sync_expectations() and not current_character_id() then return end
 		start_godroll_sync_retry(mod)
 		return
 	end

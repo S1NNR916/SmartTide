@@ -16,6 +16,8 @@ For managed Pokuty inventory, refresh with changed and exact unchanged raw rows 
 
 For purchase propagation, compare matching on exact purchased IDs with whole-owner matching for expectations without IDs. Include wrong-owner gear, an unrelated same-Mk item, a visible conversion target and a still-absent receipt item. During a Curio rarity hold, verify that new candidates stay blocked and a due uncertain rarity receipt still gets native readback.
 
+Resolve and reject earlier profile requests after the acquisition context changes. Verify that obsolete responses release their in-flight state without writing favorites or clearing current propagation expectations. Lose the active operative during a confirmed purchase, then restore it and verify native readback resumes.
+
 ## Desperado acceptance
 
 Both `broker_ability_focus` and `broker_ability_focus_improved`. These supplemental cases do not replace, reduce or mark complete any historical denominator.
