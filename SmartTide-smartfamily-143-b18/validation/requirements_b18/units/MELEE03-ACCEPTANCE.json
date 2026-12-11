@@ -1,0 +1,266 @@
+{
+  "unit_id": "MELEE03-ACCEPTANCE",
+  "canonical_class": "ACCEPTANCE_INFRASTRUCTURE",
+  "canonical_priority": "P7",
+  "batch_id": "DEV_57",
+  "original_requirement_ids": [
+    1,
+    2,
+    5,
+    9,
+    10,
+    12,
+    21,
+    22,
+    23,
+    24,
+    42,
+    44,
+    47,
+    50
+  ],
+  "dependencies_original_union": [
+    "A02-FIRE",
+    "A04-JIT",
+    "A05-MATRIX",
+    "MELEE01-ACCEPTANCE",
+    "MELEE02-ACCEPTANCE",
+    "MELEE03-FORCE-PUSH",
+    "MELEE03-IMPACT-EFFECT",
+    "MELEE03-UNMETERED-LANE"
+  ],
+  "depends_on_batches": [
+    "DEV_01",
+    "DEV_02",
+    "DEV_03",
+    "DEV_04",
+    "DEV_05",
+    "DEV_06",
+    "DEV_07",
+    "DEV_08",
+    "DEV_09",
+    "DEV_10",
+    "DEV_11",
+    "DEV_12",
+    "DEV_13",
+    "DEV_14",
+    "DEV_15",
+    "DEV_16",
+    "DEV_17",
+    "DEV_18",
+    "DEV_19",
+    "DEV_20",
+    "DEV_21",
+    "DEV_22",
+    "DEV_23",
+    "DEV_24",
+    "DEV_25",
+    "DEV_26",
+    "DEV_27",
+    "DEV_28",
+    "DEV_29",
+    "DEV_30",
+    "DEV_31",
+    "DEV_32",
+    "DEV_33",
+    "DEV_34",
+    "DEV_35",
+    "DEV_36",
+    "DEV_37",
+    "DEV_38",
+    "DEV_39",
+    "DEV_40",
+    "DEV_41",
+    "DEV_42",
+    "DEV_43",
+    "DEV_44",
+    "DEV_45",
+    "DEV_47",
+    "DEV_48",
+    "DEV_51",
+    "DEV_53",
+    "DEV_56"
+  ],
+  "internal_dependency_members": [],
+  "external_evidence_dependencies": [],
+  "binding_resolution_notes": [],
+  "implementation_checklist_deduplicated": [
+    "Extend existing test143.lua native_axe_pipeline/real_matrix_* branches rather than create independent harness. Force Sword push-followup: bind actual ActionTargetFinder + target module + ActionDamageTarget, exact action_end conditional link and target component, native cost/debit/terminal; require no fake sweep marker, distinguish physical vs actual automatic owner. M1/M2 sticky/abort final and terminal, M3 exit count and extra talent; current live Peril proof separate.",
+    "Fold Shovels: prove active/normal exact nodes and hit-exit/empty miss, .62 post-toggle, native retained state on wield, M3 native player push only. Direct shovel/slaps/pickaxes: actual production option vs ordinary, correct sweep, subsequent exact chain, no forced fake charge; item proc is controlled vs actual native/server observation separate. Ogryn Maul: both activation nodes and native class effect/debit/exit, effective geometry and extra keyword. Hammer: keep physical transient existing test and add actual planner/owned release, both L/H routes including nil-start second node, actual native buff steps. Slabshield: keep actual physical guard, explicit hold/release, correct slot/effect and ordinary routes.",
+    "For eight absence rows (club p1m1, p2m1/2/3, both slab shields, both pickaxes), under A05 authenticate current native action tables and class/conditional links as no offensive powered L/H lane. Do not treat temporary shield special_active or weapon_special=true proc as powered attack. Preserve all 390 field positions; one generic PASS cannot satisfy different exact field proofs. Do not claim native/live hit, state, compiler or performance PASS from controlled fixture.",
+    "Follow current-only A04 LuaJIT real prerequisite and A05 exact-field receipt design; all execution deferred to independent authorized acceptance. Retain all original 19 gates, full matrices and original IDs; no old PASS transfer."
+  ],
+  "defining_contract": {
+    "source": "validation/requirements_b18/IMPLEMENTATION_WORK_QUEUE.json",
+    "contract": {
+      "unit_id": "MELEE03-ACCEPTANCE",
+      "priority": "P7",
+      "change_class": "ACCEPTANCE_INFRASTRUCTURE",
+      "disposition": "ACCEPTANCE_INFRASTRUCTURE_CHANGE_REQUIRED",
+      "original_requirement_ids": [
+        1,
+        2,
+        5,
+        9,
+        10,
+        12,
+        21,
+        22,
+        23,
+        24,
+        42,
+        44,
+        47,
+        50
+      ],
+      "affected_identities": [
+        "forcesword_p1_m1",
+        "forcesword_p1_m2",
+        "forcesword_p1_m3",
+        "ogryn_club_p1_m1",
+        "ogryn_club_p1_m2",
+        "ogryn_club_p1_m3",
+        "ogryn_club_p2_m1",
+        "ogryn_club_p2_m2",
+        "ogryn_club_p2_m3",
+        "ogryn_powermaul_p1_m1",
+        "ogryn_powermaul_slabshield_p1_m1",
+        "ogryn_powermaul_slabshield_p1_m2",
+        "ogryn_hammer_2h_p1_m1",
+        "ogryn_pickaxe_2h_p1_m1",
+        "ogryn_pickaxe_2h_p1_m2"
+      ],
+      "dependencies": [
+        "A02-FIRE",
+        "A04-JIT",
+        "A05-MATRIX",
+        "MELEE01-ACCEPTANCE",
+        "MELEE02-ACCEPTANCE",
+        "MELEE03-FORCE-PUSH",
+        "MELEE03-IMPACT-EFFECT",
+        "MELEE03-UNMETERED-LANE"
+      ],
+      "defect": "Current matrix maps 382/390 positions to existing exact IDs, eight powered_lane fields are native-absence proof. Existing registered generic push-follow/special fixtures do not by themselves prove the new exact force-target, fold, impact, unmetered, direct and guard semantics; physical-only transient Hammer branch is not production comparator evidence.",
+      "production_or_acceptance_files": [
+        {
+          "path": "validation/CURRENT_MATRIX_CASES_143.csv",
+          "functions_and_lines": "all 390 positions for assigned identities; keep existing field/case IDs"
+        },
+        {
+          "path": "validation/harness/test143.lua",
+          "functions_and_lines": "native_axe_pipeline:972+; native binding1209; special branch1930-2007; push/continuation2267+; matrix cases3105-3118"
+        },
+        {
+          "path": "validation/current_acceptance18.py",
+          "functions_and_lines": "main and report; exact field receipt and native absence under A05-MATRIX"
+        },
+        {
+          "path": "validation/harness/direct.py",
+          "functions_and_lines": "existing direct registration and case execution"
+        }
+      ],
+      "native_references": [
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/force_swords/forcesword_p1_m1.lua",
+          "functions_and_lines": "native template contract and precise powered-lane presence/absence"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/force_swords/forcesword_p1_m2.lua",
+          "functions_and_lines": "native template contract and precise powered-lane presence/absence"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/force_swords/forcesword_p1_m3.lua",
+          "functions_and_lines": "native template contract and precise powered-lane presence/absence"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/ogryn_clubs/ogryn_club_p1_m1.lua",
+          "functions_and_lines": "native template contract and precise powered-lane presence/absence"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/ogryn_clubs/ogryn_club_p1_m2.lua",
+          "functions_and_lines": "native template contract and precise powered-lane presence/absence"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/ogryn_clubs/ogryn_club_p1_m3.lua",
+          "functions_and_lines": "native template contract and precise powered-lane presence/absence"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/ogryn_clubs/ogryn_club_p2_m1.lua",
+          "functions_and_lines": "native template contract and precise powered-lane presence/absence"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/ogryn_clubs/ogryn_club_p2_m2.lua",
+          "functions_and_lines": "native template contract and precise powered-lane presence/absence"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/ogryn_clubs/ogryn_club_p2_m3.lua",
+          "functions_and_lines": "native template contract and precise powered-lane presence/absence"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/ogryn_power_mauls/ogryn_powermaul_p1_m1.lua",
+          "functions_and_lines": "native template contract and precise powered-lane presence/absence"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/ogryn_powermaul_slabshield/ogryn_powermaul_slabshield_p1_m1.lua",
+          "functions_and_lines": "native template contract and precise powered-lane presence/absence"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/ogryn_powermaul_slabshield/ogryn_powermaul_slabshield_p1_m2.lua",
+          "functions_and_lines": "native template contract and precise powered-lane presence/absence"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/ogryn_hammers_2h/ogryn_hammer_2h_p1_m1.lua",
+          "functions_and_lines": "native template contract and precise powered-lane presence/absence"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/ogryn_pickaxes_2h/ogryn_pickaxe_2h_p1_m1.lua",
+          "functions_and_lines": "native template contract and precise powered-lane presence/absence"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/ogryn_pickaxes_2h/ogryn_pickaxe_2h_p1_m2.lua",
+          "functions_and_lines": "native template contract and precise powered-lane presence/absence"
+        }
+      ],
+      "existing_state": [
+        "Existing 26 fields per mark, existing raw current-only receipts and native absence witnesses; native_axe_pipeline registered matrix family and direct runner; no second framework."
+      ],
+      "required_edits": [
+        "Extend existing test143.lua native_axe_pipeline/real_matrix_* branches rather than create independent harness. Force Sword push-followup: bind actual ActionTargetFinder + target module + ActionDamageTarget, exact action_end conditional link and target component, native cost/debit/terminal; require no fake sweep marker, distinguish physical vs actual automatic owner. M1/M2 sticky/abort final and terminal, M3 exit count and extra talent; current live Peril proof separate.",
+        "Fold Shovels: prove active/normal exact nodes and hit-exit/empty miss, .62 post-toggle, native retained state on wield, M3 native player push only. Direct shovel/slaps/pickaxes: actual production option vs ordinary, correct sweep, subsequent exact chain, no forced fake charge; item proc is controlled vs actual native/server observation separate. Ogryn Maul: both activation nodes and native class effect/debit/exit, effective geometry and extra keyword. Hammer: keep physical transient existing test and add actual planner/owned release, both L/H routes including nil-start second node, actual native buff steps. Slabshield: keep actual physical guard, explicit hold/release, correct slot/effect and ordinary routes.",
+        "For eight absence rows (club p1m1, p2m1/2/3, both slab shields, both pickaxes), under A05 authenticate current native action tables and class/conditional links as no offensive powered L/H lane. Do not treat temporary shield special_active or weapon_special=true proc as powered attack. Preserve all 390 field positions; one generic PASS cannot satisfy different exact field proofs. Do not claim native/live hit, state, compiler or performance PASS from controlled fixture.",
+        "Follow current-only A04 LuaJIT real prerequisite and A05 exact-field receipt design; all execution deferred to independent authorized acceptance. Retain all original 19 gates, full matrices and original IDs; no old PASS transfer."
+      ],
+      "caller_changes": [
+        "Extend existing test143.lua native_axe_pipeline/real_matrix_* branches rather than create independent harness. Force Sword push-followup: bind actual ActionTargetFinder + target module + ActionDamageTarget, exact action_end conditional link and target component, native cost/debit/terminal; require no fake sweep marker, distinguish physical vs actual automatic owner. M1/M2 sticky/abort final and terminal, M3 exit count and extra talent; current live Peril proof separate.",
+        "Fold Shovels: prove active/normal exact nodes and hit-exit/empty miss, .62 post-toggle, native retained state on wield, M3 native player push only. Direct shovel/slaps/pickaxes: actual production option vs ordinary, correct sweep, subsequent exact chain, no forced fake charge; item proc is controlled vs actual native/server observation separate. Ogryn Maul: both activation nodes and native class effect/debit/exit, effective geometry and extra keyword. Hammer: keep physical transient existing test and add actual planner/owned release, both L/H routes including nil-start second node, actual native buff steps. Slabshield: keep actual physical guard, explicit hold/release, correct slot/effect and ordinary routes.",
+        "For eight absence rows (club p1m1, p2m1/2/3, both slab shields, both pickaxes), under A05 authenticate current native action tables and class/conditional links as no offensive powered L/H lane. Do not treat temporary shield special_active or weapon_special=true proc as powered attack. Preserve all 390 field positions; one generic PASS cannot satisfy different exact field proofs. Do not claim native/live hit, state, compiler or performance PASS from controlled fixture.",
+        "Follow current-only A04 LuaJIT real prerequisite and A05 exact-field receipt design; all execution deferred to independent authorized acceptance. Retain all original 19 gates, full matrices and original IDs; no old PASS transfer."
+      ],
+      "state_transition_invariants": [
+        "No denominator changes; absence is authenticated separate disposition; no unrelated cases replaced, no executable validation now."
+      ],
+      "invariants": [
+        "No denominator changes; absence is authenticated separate disposition; no unrelated cases replaced, no executable validation now."
+      ],
+      "development_completion": [
+        "Each of 390 fields has original mapped receipt route or authenticated absence route; existing assertions preserved, specialized additions prove exact native/production behavior."
+      ],
+      "development_completion_criteria": [
+        "Each of 390 fields has original mapped receipt route or authenticated absence route; existing assertions preserved, specialized additions prove exact native/production behavior."
+      ],
+      "future_acceptance": [
+        "Run only after authorized final packaging and true LuaJIT 2.1 prerequisite; fresh independent raw receipt per field, live-game native effect and lifecycle; preserve all historical gate statuses and 3ms/long-run evidence."
+      ],
+      "future_independent_acceptance": [
+        "Run only after authorized final packaging and true LuaJIT 2.1 prerequisite; fresh independent raw receipt per field, live-game native effect and lifecycle; preserve all historical gate statuses and 3ms/long-run evidence."
+      ],
+      "latest_source_precheck": "Read latest branch, actual working tree and cited functions before applying; retain newer equivalent changes; use 0412-02 line spans as evidence, not a reset target.",
+      "remaining_source_investigation": [],
+      "executable_validation_authorized": false
+    }
+  },
+  "additive_contracts": [],
+  "latest_state": "PENDING_LATEST_SOURCE_RECONCILIATION",
+  "validation_status": "NOT_ATTEMPTED",
+  "do_not_execute_validation": true
+}

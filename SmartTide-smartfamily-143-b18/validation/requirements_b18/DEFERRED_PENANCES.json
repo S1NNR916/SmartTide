@@ -1,0 +1,3268 @@
+{
+  "decision": "USER_DEFERRED_FURTHER_PENANCE_SOURCE_AUDIT",
+  "requirements": [
+    28,
+    29,
+    30,
+    31
+  ],
+  "not_waived": true,
+  "not_implementation_complete": true,
+  "objectives": [
+    {
+      "identity": "veteran_2_easy_1",
+      "disposition": "SOURCE_INVESTIGATION_INCOMPLETE",
+      "remaining_source_investigation": {
+        "native_stat_identities": [
+          "veteran_2_weakspot_kills"
+        ],
+        "native_producer_index_keys": [
+          "head_shot_kill",
+          "veteran_2_easy_1"
+        ],
+        "production_functions": [
+          "applicability.lua:talent_node_ids_for_definition/setup_requirement_for_definition",
+          "smart_build_optimizer.lua:objectives",
+          "smart_auto_penance.lua:runtime_attempt_available/capture_attempt/process_attempts",
+          "actual module action-selection owner not yet reconciled for this objective"
+        ],
+        "reason": "Individual source-resolvable semantic audit not completed; not an external blocker."
+      },
+      "native_achievement": {
+        "path": "native_source/Darktide-Source-Code-1.13.4/scripts/managers/achievements/achievement_definitions.lua",
+        "lines": [
+          442,
+          451
+        ]
+      }
+    },
+    {
+      "identity": "veteran_2_easy_2",
+      "disposition": "SOURCE_INVESTIGATION_INCOMPLETE",
+      "remaining_source_investigation": {
+        "native_stat_identities": [
+          "veteran_2_ammo_given"
+        ],
+        "native_producer_index_keys": [
+          "hook_veteran_ammo_given",
+          "veteran_2_easy_2"
+        ],
+        "production_functions": [
+          "applicability.lua:talent_node_ids_for_definition/setup_requirement_for_definition",
+          "smart_build_optimizer.lua:objectives",
+          "smart_auto_penance.lua:runtime_attempt_available/capture_attempt/process_attempts",
+          "actual module action-selection owner not yet reconciled for this objective"
+        ],
+        "reason": "Individual source-resolvable semantic audit not completed; not an external blocker."
+      },
+      "native_achievement": {
+        "path": "native_source/Darktide-Source-Code-1.13.4/scripts/managers/achievements/achievement_definitions.lua",
+        "lines": [
+          452,
+          461
+        ]
+      }
+    },
+    {
+      "identity": "veteran_voice_of_command_toughness_given",
+      "disposition": "SOURCE_INVESTIGATION_INCOMPLETE",
+      "remaining_source_investigation": {
+        "native_stat_identities": [
+          "veteran_voice_of_command_toughness_given"
+        ],
+        "native_producer_index_keys": [
+          "hook_voice_of_command_toughness_given",
+          "veteran_voice_of_command_toughness_given"
+        ],
+        "production_functions": [
+          "applicability.lua:talent_node_ids_for_definition/setup_requirement_for_definition",
+          "smart_build_optimizer.lua:objectives",
+          "smart_auto_penance.lua:runtime_attempt_available/capture_attempt/process_attempts",
+          "actual module action-selection owner not yet reconciled for this objective"
+        ],
+        "reason": "Individual source-resolvable semantic audit not completed; not an external blocker."
+      },
+      "native_achievement": {
+        "path": "native_source/Darktide-Source-Code-1.13.4/scripts/managers/achievements/achievement_definitions.lua",
+        "lines": [
+          472,
+          481
+        ]
+      }
+    },
+    {
+      "identity": "veteran_enemies_killed_with_max_focus_fire",
+      "disposition": "SOURCE_INVESTIGATION_INCOMPLETE",
+      "remaining_source_investigation": {
+        "native_stat_identities": [
+          "kills_during_max_focus_fire_stack"
+        ],
+        "native_producer_index_keys": [
+          "hook_kill",
+          "veteran_enemies_killed_with_max_focus_fire"
+        ],
+        "production_functions": [
+          "applicability.lua:talent_node_ids_for_definition/setup_requirement_for_definition",
+          "smart_build_optimizer.lua:objectives",
+          "smart_auto_penance.lua:runtime_attempt_available/capture_attempt/process_attempts",
+          "actual module action-selection owner not yet reconciled for this objective"
+        ],
+        "reason": "Individual source-resolvable semantic audit not completed; not an external blocker."
+      },
+      "native_achievement": {
+        "path": "native_source/Darktide-Source-Code-1.13.4/scripts/managers/achievements/achievement_definitions.lua",
+        "lines": [
+          482,
+          491
+        ]
+      }
+    },
+    {
+      "identity": "veteran_kills_with_improved_tag",
+      "disposition": "SOURCE_INVESTIGATION_INCOMPLETE",
+      "remaining_source_investigation": {
+        "native_stat_identities": [
+          "veteran_kills_with_improved_tag"
+        ],
+        "native_producer_index_keys": [
+          "hook_veteran_improved_tag",
+          "veteran_kills_with_improved_tag"
+        ],
+        "production_functions": [
+          "applicability.lua:talent_node_ids_for_definition/setup_requirement_for_definition",
+          "smart_build_optimizer.lua:objectives",
+          "smart_auto_penance.lua:runtime_attempt_available/capture_attempt/process_attempts",
+          "actual module action-selection owner not yet reconciled for this objective"
+        ],
+        "reason": "Individual source-resolvable semantic audit not completed; not an external blocker."
+      },
+      "native_achievement": {
+        "path": "native_source/Darktide-Source-Code-1.13.4/scripts/managers/achievements/achievement_definitions.lua",
+        "lines": [
+          512,
+          521
+        ]
+      }
+    },
+    {
+      "identity": "veteran_weapon_switch_passive_keystone_kills",
+      "disposition": "SOURCE_INVESTIGATION_INCOMPLETE",
+      "remaining_source_investigation": {
+        "native_stat_identities": [
+          "veteran_weapon_switch_passive_keystone_kills"
+        ],
+        "native_producer_index_keys": [
+          "hook_veteran_weapon_switch_keystone",
+          "veteran_weapon_switch_passive_keystone_kills"
+        ],
+        "production_functions": [
+          "applicability.lua:talent_node_ids_for_definition/setup_requirement_for_definition",
+          "smart_build_optimizer.lua:objectives",
+          "smart_auto_penance.lua:runtime_attempt_available/capture_attempt/process_attempts",
+          "actual module action-selection owner not yet reconciled for this objective"
+        ],
+        "reason": "Individual source-resolvable semantic audit not completed; not an external blocker."
+      },
+      "native_achievement": {
+        "path": "native_source/Darktide-Source-Code-1.13.4/scripts/managers/achievements/achievement_definitions.lua",
+        "lines": [
+          522,
+          531
+        ]
+      }
+    },
+    {
+      "identity": "veteran_team_damage_aura_amplified",
+      "disposition": "SOURCE_INVESTIGATION_INCOMPLETE",
+      "remaining_source_investigation": {
+        "native_stat_identities": [
+          "veteran_team_damage_amplified"
+        ],
+        "native_producer_index_keys": [
+          "hook_veteran_damage_aura",
+          "veteran_team_damage_aura_amplified"
+        ],
+        "production_functions": [
+          "applicability.lua:talent_node_ids_for_definition/setup_requirement_for_definition",
+          "smart_build_optimizer.lua:objectives",
+          "smart_auto_penance.lua:runtime_attempt_available/capture_attempt/process_attempts",
+          "actual module action-selection owner not yet reconciled for this objective"
+        ],
+        "reason": "Individual source-resolvable semantic audit not completed; not an external blocker."
+      },
+      "native_achievement": {
+        "path": "native_source/Darktide-Source-Code-1.13.4/scripts/managers/achievements/achievement_definitions.lua",
+        "lines": [
+          532,
+          541
+        ]
+      }
+    },
+    {
+      "identity": "veteran_team_movement_aura_amplified",
+      "disposition": "SOURCE_INVESTIGATION_INCOMPLETE",
+      "remaining_source_investigation": {
+        "native_stat_identities": [
+          "veteran_team_movement_amplifed"
+        ],
+        "native_producer_index_keys": [
+          "hook_veteran_movement_aura",
+          "veteran_team_movement_aura_amplified"
+        ],
+        "production_functions": [
+          "applicability.lua:talent_node_ids_for_definition/setup_requirement_for_definition",
+          "smart_build_optimizer.lua:objectives",
+          "smart_auto_penance.lua:runtime_attempt_available/capture_attempt/process_attempts",
+          "actual module action-selection owner not yet reconciled for this objective"
+        ],
+        "reason": "Individual source-resolvable semantic audit not completed; not an external blocker."
+      },
+      "native_achievement": {
+        "path": "native_source/Darktide-Source-Code-1.13.4/scripts/managers/achievements/achievement_definitions.lua",
+        "lines": [
+          542,
+          551
+        ]
+      }
+    },
+    {
+      "identity": "veteran_2_medium_1",
+      "disposition": "SOURCE_INVESTIGATION_INCOMPLETE",
+      "remaining_source_investigation": {
+        "native_stat_identities": [
+          "veteran_2_kill_volley_fire_target_malice"
+        ],
+        "native_producer_index_keys": [
+          "hook_veteran_kill_volley_fire_target",
+          "veteran_2_medium_1"
+        ],
+        "production_functions": [
+          "applicability.lua:talent_node_ids_for_definition/setup_requirement_for_definition",
+          "smart_build_optimizer.lua:objectives",
+          "smart_auto_penance.lua:runtime_attempt_available/capture_attempt/process_attempts",
+          "actual module action-selection owner not yet reconciled for this objective"
+        ],
+        "reason": "Individual source-resolvable semantic audit not completed; not an external blocker."
+      },
+      "native_achievement": {
+        "path": "native_source/Darktide-Source-Code-1.13.4/scripts/managers/achievements/achievement_definitions.lua",
+        "lines": [
+          552,
+          561
+        ]
+      }
+    },
+    {
+      "identity": "veteran_2_medium_2",
+      "disposition": "SOURCE_INVESTIGATION_INCOMPLETE",
+      "remaining_source_investigation": {
+        "native_stat_identities": [
+          "veteran_2_long_range_kills"
+        ],
+        "native_producer_index_keys": [
+          "hook_kill",
+          "veteran_2_medium_2"
+        ],
+        "production_functions": [
+          "applicability.lua:talent_node_ids_for_definition/setup_requirement_for_definition",
+          "smart_build_optimizer.lua:objectives",
+          "smart_auto_penance.lua:runtime_attempt_available/capture_attempt/process_attempts",
+          "actual module action-selection owner not yet reconciled for this objective"
+        ],
+        "reason": "Individual source-resolvable semantic audit not completed; not an external blocker."
+      },
+      "native_achievement": {
+        "path": "native_source/Darktide-Source-Code-1.13.4/scripts/managers/achievements/achievement_definitions.lua",
+        "lines": [
+          562,
+          574
+        ]
+      }
+    },
+    {
+      "identity": "veteran_2_hard_1",
+      "disposition": "SOURCE_INVESTIGATION_INCOMPLETE",
+      "remaining_source_investigation": {
+        "native_stat_identities": [
+          "max_multiple_elite_or_special_kills_during_volley_fire_heresy"
+        ],
+        "native_producer_index_keys": [
+          "elite_or_special_kills_during_current_volley_fire",
+          "veteran_2_hard_1"
+        ],
+        "production_functions": [
+          "applicability.lua:talent_node_ids_for_definition/setup_requirement_for_definition",
+          "smart_build_optimizer.lua:objectives",
+          "smart_auto_penance.lua:runtime_attempt_available/capture_attempt/process_attempts",
+          "actual module action-selection owner not yet reconciled for this objective"
+        ],
+        "reason": "Individual source-resolvable semantic audit not completed; not an external blocker."
+      },
+      "native_achievement": {
+        "path": "native_source/Darktide-Source-Code-1.13.4/scripts/managers/achievements/achievement_definitions.lua",
+        "lines": [
+          575,
+          587
+        ]
+      }
+    },
+    {
+      "identity": "veteran_2_hard_2",
+      "disposition": "SOURCE_INVESTIGATION_INCOMPLETE",
+      "remaining_source_investigation": {
+        "native_stat_identities": [
+          "veteran_2_extended_volley_fire_duration"
+        ],
+        "native_producer_index_keys": [
+          "hook_volley_fire_stop",
+          "veteran_2_hard_2"
+        ],
+        "production_functions": [
+          "applicability.lua:talent_node_ids_for_definition/setup_requirement_for_definition",
+          "smart_build_optimizer.lua:objectives",
+          "smart_auto_penance.lua:runtime_attempt_available/capture_attempt/process_attempts",
+          "actual module action-selection owner not yet reconciled for this objective"
+        ],
+        "reason": "Individual source-resolvable semantic audit not completed; not an external blocker."
+      },
+      "native_achievement": {
+        "path": "native_source/Darktide-Source-Code-1.13.4/scripts/managers/achievements/achievement_definitions.lua",
+        "lines": [
+          588,
+          600
+        ]
+      }
+    },
+    {
+      "identity": "zealot_2_easy_1",
+      "disposition": "SOURCE_INVESTIGATION_INCOMPLETE",
+      "remaining_source_investigation": {
+        "native_stat_identities": [
+          "zealot_2_number_of_shocked_enemies"
+        ],
+        "native_producer_index_keys": [
+          "hook_buff",
+          "zealot_2_easy_1"
+        ],
+        "production_functions": [
+          "applicability.lua:talent_node_ids_for_definition/setup_requirement_for_definition",
+          "smart_build_optimizer.lua:objectives",
+          "smart_auto_penance.lua:runtime_attempt_available/capture_attempt/process_attempts",
+          "actual module action-selection owner not yet reconciled for this objective"
+        ],
+        "reason": "Individual source-resolvable semantic audit not completed; not an external blocker."
+      },
+      "native_achievement": {
+        "path": "native_source/Darktide-Source-Code-1.13.4/scripts/managers/achievements/achievement_definitions.lua",
+        "lines": [
+          679,
+          688
+        ]
+      }
+    },
+    {
+      "identity": "zealot_2_easy_2",
+      "disposition": "SOURCE_INVESTIGATION_INCOMPLETE",
+      "remaining_source_investigation": {
+        "native_stat_identities": [
+          "zealot_2_toughness_gained_from_chastise_the_wicked"
+        ],
+        "native_producer_index_keys": [
+          "hook_lounge_toughness_regenerated",
+          "zealot_2_easy_2"
+        ],
+        "production_functions": [
+          "applicability.lua:talent_node_ids_for_definition/setup_requirement_for_definition",
+          "smart_build_optimizer.lua:objectives",
+          "smart_auto_penance.lua:runtime_attempt_available/capture_attempt/process_attempts",
+          "actual module action-selection owner not yet reconciled for this objective"
+        ],
+        "reason": "Individual source-resolvable semantic audit not completed; not an external blocker."
+      },
+      "native_achievement": {
+        "path": "native_source/Darktide-Source-Code-1.13.4/scripts/managers/achievements/achievement_definitions.lua",
+        "lines": [
+          689,
+          698
+        ]
+      }
+    },
+    {
+      "identity": "zealot_team_toughness_restored_with_chorus",
+      "disposition": "SOURCE_INVESTIGATION_INCOMPLETE",
+      "remaining_source_investigation": {
+        "native_stat_identities": [
+          "zealot_team_toughness_restored_with_chorus"
+        ],
+        "native_producer_index_keys": [
+          "hook_zealot_chorus_toughness_restored",
+          "zealot_team_toughness_restored_with_chorus"
+        ],
+        "production_functions": [
+          "applicability.lua:talent_node_ids_for_definition/setup_requirement_for_definition",
+          "smart_build_optimizer.lua:objectives",
+          "smart_auto_penance.lua:runtime_attempt_available/capture_attempt/process_attempts",
+          "actual module action-selection owner not yet reconciled for this objective"
+        ],
+        "reason": "Individual source-resolvable semantic audit not completed; not an external blocker."
+      },
+      "native_achievement": {
+        "path": "native_source/Darktide-Source-Code-1.13.4/scripts/managers/achievements/achievement_definitions.lua",
+        "lines": [
+          709,
+          718
+        ]
+      }
+    },
+    {
+      "identity": "zealot_elite_or_special_kills_during_fanatic_rage",
+      "disposition": "SOURCE_INVESTIGATION_INCOMPLETE",
+      "remaining_source_investigation": {
+        "native_stat_identities": [
+          "zealot_elite_or_special_kills_during_fanatic_rage"
+        ],
+        "native_producer_index_keys": [
+          "hook_kill",
+          "zealot_elite_or_special_kills_during_fanatic_rage"
+        ],
+        "production_functions": [
+          "applicability.lua:talent_node_ids_for_definition/setup_requirement_for_definition",
+          "smart_build_optimizer.lua:objectives",
+          "smart_auto_penance.lua:runtime_attempt_available/capture_attempt/process_attempts",
+          "actual module action-selection owner not yet reconciled for this objective"
+        ],
+        "reason": "Individual source-resolvable semantic audit not completed; not an external blocker."
+      },
+      "native_achievement": {
+        "path": "native_source/Darktide-Source-Code-1.13.4/scripts/managers/achievements/achievement_definitions.lua",
+        "lines": [
+          719,
+          728
+        ]
+      }
+    },
+    {
+      "identity": "zealot_kills_during_movement_keystone_activated",
+      "disposition": "SOURCE_INVESTIGATION_INCOMPLETE",
+      "remaining_source_investigation": {
+        "native_stat_identities": [
+          "zealot_kills_during_movement_keystone_activated"
+        ],
+        "native_producer_index_keys": [
+          "hook_kill",
+          "zealot_kills_during_movement_keystone_activated"
+        ],
+        "production_functions": [
+          "applicability.lua:talent_node_ids_for_definition/setup_requirement_for_definition",
+          "smart_build_optimizer.lua:objectives",
+          "smart_auto_penance.lua:runtime_attempt_available/capture_attempt/process_attempts",
+          "actual module action-selection owner not yet reconciled for this objective"
+        ],
+        "reason": "Individual source-resolvable semantic audit not completed; not an external blocker."
+      },
+      "native_achievement": {
+        "path": "native_source/Darktide-Source-Code-1.13.4/scripts/managers/achievements/achievement_definitions.lua",
+        "lines": [
+          729,
+          738
+        ]
+      }
+    },
+    {
+      "identity": "zealot_elite_or_special_kills_with_blade_of_faith",
+      "disposition": "SOURCE_INVESTIGATION_INCOMPLETE",
+      "remaining_source_investigation": {
+        "native_stat_identities": [
+          "zealot_elite_or_special_kills_with_blade_of_faith"
+        ],
+        "native_producer_index_keys": [
+          "hook_kill",
+          "zealot_elite_or_special_kills_with_blade_of_faith"
+        ],
+        "production_functions": [
+          "applicability.lua:talent_node_ids_for_definition/setup_requirement_for_definition",
+          "smart_build_optimizer.lua:objectives",
+          "smart_auto_penance.lua:runtime_attempt_available/capture_attempt/process_attempts",
+          "actual module action-selection owner not yet reconciled for this objective"
+        ],
+        "reason": "Individual source-resolvable semantic audit not completed; not an external blocker."
+      },
+      "native_achievement": {
+        "path": "native_source/Darktide-Source-Code-1.13.4/scripts/managers/achievements/achievement_definitions.lua",
+        "lines": [
+          739,
+          748
+        ]
+      }
+    },
+    {
+      "identity": "zealot_aura_backstab_kills_while_alone",
+      "disposition": "SOURCE_INVESTIGATION_INCOMPLETE",
+      "remaining_source_investigation": {
+        "native_stat_identities": [
+          "zealot_aura_backstab_kills_while_alone"
+        ],
+        "native_producer_index_keys": [
+          "hook_zealot_loner_aura",
+          "zealot_aura_backstab_kills_while_alone"
+        ],
+        "production_functions": [
+          "applicability.lua:talent_node_ids_for_definition/setup_requirement_for_definition",
+          "smart_build_optimizer.lua:objectives",
+          "smart_auto_penance.lua:runtime_attempt_available/capture_attempt/process_attempts",
+          "actual module action-selection owner not yet reconciled for this objective"
+        ],
+        "reason": "Individual source-resolvable semantic audit not completed; not an external blocker."
+      },
+      "native_achievement": {
+        "path": "native_source/Darktide-Source-Code-1.13.4/scripts/managers/achievements/achievement_definitions.lua",
+        "lines": [
+          759,
+          768
+        ]
+      }
+    },
+    {
+      "identity": "zealot_aura_toughness_damage_reduced",
+      "disposition": "SOURCE_INVESTIGATION_INCOMPLETE",
+      "remaining_source_investigation": {
+        "native_stat_identities": [
+          "zealot_aura_toughness_damage_reduced"
+        ],
+        "native_producer_index_keys": [
+          "hook_toughness_reduced_aura",
+          "zealot_aura_toughness_damage_reduced"
+        ],
+        "production_functions": [
+          "applicability.lua:talent_node_ids_for_definition/setup_requirement_for_definition",
+          "smart_build_optimizer.lua:objectives",
+          "smart_auto_penance.lua:runtime_attempt_available/capture_attempt/process_attempts",
+          "actual module action-selection owner not yet reconciled for this objective"
+        ],
+        "reason": "Individual source-resolvable semantic audit not completed; not an external blocker."
+      },
+      "native_achievement": {
+        "path": "native_source/Darktide-Source-Code-1.13.4/scripts/managers/achievements/achievement_definitions.lua",
+        "lines": [
+          769,
+          778
+        ]
+      }
+    },
+    {
+      "identity": "zealot_aura_corruption_healed",
+      "disposition": "SOURCE_INVESTIGATION_INCOMPLETE",
+      "remaining_source_investigation": {
+        "native_stat_identities": [
+          "zealot_aura_corruption_healed"
+        ],
+        "native_producer_index_keys": [
+          "hook_zealot_corruption_healed_aura",
+          "zealot_aura_corruption_healed"
+        ],
+        "production_functions": [
+          "applicability.lua:talent_node_ids_for_definition/setup_requirement_for_definition",
+          "smart_build_optimizer.lua:objectives",
+          "smart_auto_penance.lua:runtime_attempt_available/capture_attempt/process_attempts",
+          "actual module action-selection owner not yet reconciled for this objective"
+        ],
+        "reason": "Individual source-resolvable semantic audit not completed; not an external blocker."
+      },
+      "native_achievement": {
+        "path": "native_source/Darktide-Source-Code-1.13.4/scripts/managers/achievements/achievement_definitions.lua",
+        "lines": [
+          779,
+          788
+        ]
+      }
+    },
+    {
+      "identity": "zealot_2_medium_1",
+      "disposition": "SOURCE_INVESTIGATION_INCOMPLETE",
+      "remaining_source_investigation": {
+        "native_stat_identities": [
+          "zealot_2_number_of_critical_hits_kills_when_stunned"
+        ],
+        "native_producer_index_keys": [
+          "hook_kill",
+          "zealot_2_medium_1"
+        ],
+        "production_functions": [
+          "applicability.lua:talent_node_ids_for_definition/setup_requirement_for_definition",
+          "smart_build_optimizer.lua:objectives",
+          "smart_auto_penance.lua:runtime_attempt_available/capture_attempt/process_attempts",
+          "actual module action-selection owner not yet reconciled for this objective"
+        ],
+        "reason": "Individual source-resolvable semantic audit not completed; not an external blocker."
+      },
+      "native_achievement": {
+        "path": "native_source/Darktide-Source-Code-1.13.4/scripts/managers/achievements/achievement_definitions.lua",
+        "lines": [
+          789,
+          798
+        ]
+      }
+    },
+    {
+      "identity": "zealot_2_medium_2",
+      "disposition": "SOURCE_INVESTIGATION_INCOMPLETE",
+      "remaining_source_investigation": {
+        "native_stat_identities": [
+          "zealot_2_kills_with_martyrdoom_stacks"
+        ],
+        "native_producer_index_keys": [
+          "hook_kill",
+          "zealot_2_medium_2"
+        ],
+        "production_functions": [
+          "applicability.lua:talent_node_ids_for_definition/setup_requirement_for_definition",
+          "smart_build_optimizer.lua:objectives",
+          "smart_auto_penance.lua:runtime_attempt_available/capture_attempt/process_attempts",
+          "actual module action-selection owner not yet reconciled for this objective"
+        ],
+        "reason": "Individual source-resolvable semantic audit not completed; not an external blocker."
+      },
+      "native_achievement": {
+        "path": "native_source/Darktide-Source-Code-1.13.4/scripts/managers/achievements/achievement_definitions.lua",
+        "lines": [
+          799,
+          811
+        ]
+      }
+    },
+    {
+      "identity": "zealot_2_hard_1",
+      "disposition": "SOURCE_INVESTIGATION_INCOMPLETE",
+      "remaining_source_investigation": {
+        "native_stat_identities": [
+          "zealot_2_killed_elites_and_specials_with_activated_attacks"
+        ],
+        "native_producer_index_keys": [
+          "hook_kill",
+          "zealot_2_hard_1"
+        ],
+        "production_functions": [
+          "applicability.lua:talent_node_ids_for_definition/setup_requirement_for_definition",
+          "smart_build_optimizer.lua:objectives",
+          "smart_auto_penance.lua:runtime_attempt_available/capture_attempt/process_attempts",
+          "actual module action-selection owner not yet reconciled for this objective"
+        ],
+        "reason": "Individual source-resolvable semantic audit not completed; not an external blocker."
+      },
+      "native_achievement": {
+        "path": "native_source/Darktide-Source-Code-1.13.4/scripts/managers/achievements/achievement_definitions.lua",
+        "lines": [
+          812,
+          821
+        ]
+      }
+    },
+    {
+      "identity": "zealot_2_hard_2",
+      "disposition": "SOURCE_INVESTIGATION_INCOMPLETE",
+      "remaining_source_investigation": {
+        "native_stat_identities": [
+          "zealot_2_charged_enemy_wielding_ranged_weapon"
+        ],
+        "native_producer_index_keys": [
+          "hook_lunge_start",
+          "zealot_2_hard_2"
+        ],
+        "production_functions": [
+          "applicability.lua:talent_node_ids_for_definition/setup_requirement_for_definition",
+          "smart_build_optimizer.lua:objectives",
+          "smart_auto_penance.lua:runtime_attempt_available/capture_attempt/process_attempts",
+          "actual module action-selection owner not yet reconciled for this objective"
+        ],
+        "reason": "Individual source-resolvable semantic audit not completed; not an external blocker."
+      },
+      "native_achievement": {
+        "path": "native_source/Darktide-Source-Code-1.13.4/scripts/managers/achievements/achievement_definitions.lua",
+        "lines": [
+          822,
+          831
+        ]
+      }
+    },
+    {
+      "identity": "psyker_2_easy_1",
+      "disposition": "SOURCE_INVESTIGATION_INCOMPLETE",
+      "remaining_source_investigation": {
+        "native_stat_identities": [
+          "psyker_2_elite_or_special_kills_with_smite"
+        ],
+        "native_producer_index_keys": [
+          "elite_or_special_kill_with_smite",
+          "psyker_2_easy_1"
+        ],
+        "production_functions": [
+          "applicability.lua:talent_node_ids_for_definition/setup_requirement_for_definition",
+          "smart_build_optimizer.lua:objectives",
+          "smart_auto_penance.lua:runtime_attempt_available/capture_attempt/process_attempts",
+          "actual module action-selection owner not yet reconciled for this objective"
+        ],
+        "reason": "Individual source-resolvable semantic audit not completed; not an external blocker."
+      },
+      "native_achievement": {
+        "path": "native_source/Darktide-Source-Code-1.13.4/scripts/managers/achievements/achievement_definitions.lua",
+        "lines": [
+          910,
+          919
+        ]
+      }
+    },
+    {
+      "identity": "psyker_2_easy_2",
+      "disposition": "SOURCE_INVESTIGATION_INCOMPLETE",
+      "remaining_source_investigation": {
+        "native_stat_identities": [
+          "psyker_2_survived_perils"
+        ],
+        "native_producer_index_keys": [
+          "hook_psyker_survived_perils",
+          "psyker_2_easy_2"
+        ],
+        "production_functions": [
+          "applicability.lua:talent_node_ids_for_definition/setup_requirement_for_definition",
+          "smart_build_optimizer.lua:objectives",
+          "smart_auto_penance.lua:runtime_attempt_available/capture_attempt/process_attempts",
+          "actual module action-selection owner not yet reconciled for this objective"
+        ],
+        "reason": "Individual source-resolvable semantic audit not completed; not an external blocker."
+      },
+      "native_achievement": {
+        "path": "native_source/Darktide-Source-Code-1.13.4/scripts/managers/achievements/achievement_definitions.lua",
+        "lines": [
+          920,
+          929
+        ]
+      }
+    },
+    {
+      "identity": "psyker_2_medium_1",
+      "disposition": "SOURCE_INVESTIGATION_INCOMPLETE",
+      "remaining_source_investigation": {
+        "native_stat_identities": [
+          "psyker_2_smite_kills_at_max_souls"
+        ],
+        "native_producer_index_keys": [
+          "elite_or_special_kill_with_smite",
+          "psyker_2_medium_1"
+        ],
+        "production_functions": [
+          "applicability.lua:talent_node_ids_for_definition/setup_requirement_for_definition",
+          "smart_build_optimizer.lua:objectives",
+          "smart_auto_penance.lua:runtime_attempt_available/capture_attempt/process_attempts",
+          "actual module action-selection owner not yet reconciled for this objective"
+        ],
+        "reason": "Individual source-resolvable semantic audit not completed; not an external blocker."
+      },
+      "native_achievement": {
+        "path": "native_source/Darktide-Source-Code-1.13.4/scripts/managers/achievements/achievement_definitions.lua",
+        "lines": [
+          930,
+          939
+        ]
+      }
+    },
+    {
+      "identity": "psyker_2_medium_2",
+      "disposition": "SOURCE_INVESTIGATION_INCOMPLETE",
+      "remaining_source_investigation": {
+        "native_stat_identities": [
+          "psyker_2_warp_kills"
+        ],
+        "native_producer_index_keys": [
+          "hook_kill",
+          "psyker_2_medium_2"
+        ],
+        "production_functions": [
+          "applicability.lua:talent_node_ids_for_definition/setup_requirement_for_definition",
+          "smart_build_optimizer.lua:objectives",
+          "smart_auto_penance.lua:runtime_attempt_available/capture_attempt/process_attempts",
+          "actual module action-selection owner not yet reconciled for this objective"
+        ],
+        "reason": "Individual source-resolvable semantic audit not completed; not an external blocker."
+      },
+      "native_achievement": {
+        "path": "native_source/Darktide-Source-Code-1.13.4/scripts/managers/achievements/achievement_definitions.lua",
+        "lines": [
+          940,
+          949
+        ]
+      }
+    },
+    {
+      "identity": "psyker_2_hard_1",
+      "disposition": "SOURCE_INVESTIGATION_INCOMPLETE",
+      "remaining_source_investigation": {
+        "native_stat_identities": [
+          "psyker_2_killed_disablers_before_disabling"
+        ],
+        "native_producer_index_keys": [
+          "psyker_2_hard_1"
+        ],
+        "production_functions": [
+          "applicability.lua:talent_node_ids_for_definition/setup_requirement_for_definition",
+          "smart_build_optimizer.lua:objectives",
+          "smart_auto_penance.lua:runtime_attempt_available/capture_attempt/process_attempts",
+          "actual module action-selection owner not yet reconciled for this objective"
+        ],
+        "reason": "Individual source-resolvable semantic audit not completed; not an external blocker."
+      },
+      "native_achievement": {
+        "path": "native_source/Darktide-Source-Code-1.13.4/scripts/managers/achievements/achievement_definitions.lua",
+        "lines": [
+          950,
+          959
+        ]
+      }
+    },
+    {
+      "identity": "psyker_2_hard_2",
+      "disposition": "SOURCE_INVESTIGATION_INCOMPLETE",
+      "remaining_source_investigation": {
+        "native_stat_identities": [
+          "psyker_2_x_missions_no_elite_melee_damage_taken"
+        ],
+        "native_producer_index_keys": [
+          "psyker_2_hard_2",
+          "whole_mission_won"
+        ],
+        "production_functions": [
+          "applicability.lua:talent_node_ids_for_definition/setup_requirement_for_definition",
+          "smart_build_optimizer.lua:objectives",
+          "smart_auto_penance.lua:runtime_attempt_available/capture_attempt/process_attempts",
+          "actual module action-selection owner not yet reconciled for this objective"
+        ],
+        "reason": "Individual source-resolvable semantic audit not completed; not an external blocker."
+      },
+      "native_achievement": {
+        "path": "native_source/Darktide-Source-Code-1.13.4/scripts/managers/achievements/achievement_definitions.lua",
+        "lines": [
+          960,
+          969
+        ]
+      }
+    },
+    {
+      "identity": "psyker_elite_or_special_kills_with_assail",
+      "disposition": "SOURCE_INVESTIGATION_INCOMPLETE",
+      "remaining_source_investigation": {
+        "native_stat_identities": [
+          "psyker_elite_or_special_kills_with_assail"
+        ],
+        "native_producer_index_keys": [
+          "elite_or_special_kill_with_assail",
+          "psyker_elite_or_special_kills_with_assail"
+        ],
+        "production_functions": [
+          "applicability.lua:talent_node_ids_for_definition/setup_requirement_for_definition",
+          "smart_build_optimizer.lua:objectives",
+          "smart_auto_penance.lua:runtime_attempt_available/capture_attempt/process_attempts",
+          "actual module action-selection owner not yet reconciled for this objective"
+        ],
+        "reason": "Individual source-resolvable semantic audit not completed; not an external blocker."
+      },
+      "native_achievement": {
+        "path": "native_source/Darktide-Source-Code-1.13.4/scripts/managers/achievements/achievement_definitions.lua",
+        "lines": [
+          970,
+          979
+        ]
+      }
+    },
+    {
+      "identity": "psyker_kills_with_empowered_abilites",
+      "disposition": "SOURCE_INVESTIGATION_INCOMPLETE",
+      "remaining_source_investigation": {
+        "native_stat_identities": [
+          "psyker_kills_with_empowered_abilites"
+        ],
+        "native_producer_index_keys": [
+          "hook_psyker_empowered_ability",
+          "psyker_kills_with_empowered_abilites"
+        ],
+        "production_functions": [
+          "applicability.lua:talent_node_ids_for_definition/setup_requirement_for_definition",
+          "smart_build_optimizer.lua:objectives",
+          "smart_auto_penance.lua:runtime_attempt_available/capture_attempt/process_attempts",
+          "actual module action-selection owner not yet reconciled for this objective"
+        ],
+        "reason": "Individual source-resolvable semantic audit not completed; not an external blocker."
+      },
+      "native_achievement": {
+        "path": "native_source/Darktide-Source-Code-1.13.4/scripts/managers/achievements/achievement_definitions.lua",
+        "lines": [
+          990,
+          999
+        ]
+      }
+    },
+    {
+      "identity": "psyker_time_at_max_unnatural",
+      "disposition": "SOURCE_INVESTIGATION_INCOMPLETE",
+      "remaining_source_investigation": {
+        "native_stat_identities": [
+          "psyker_time_at_max_unnatural"
+        ],
+        "native_producer_index_keys": [
+          "hook_psyker_spent_max_unnatural_stack",
+          "psyker_time_at_max_unnatural"
+        ],
+        "production_functions": [
+          "applicability.lua:talent_node_ids_for_definition/setup_requirement_for_definition",
+          "smart_build_optimizer.lua:objectives",
+          "smart_auto_penance.lua:runtime_attempt_available/capture_attempt/process_attempts",
+          "actual module action-selection owner not yet reconciled for this objective"
+        ],
+        "reason": "Individual source-resolvable semantic audit not completed; not an external blocker."
+      },
+      "native_achievement": {
+        "path": "native_source/Darktide-Source-Code-1.13.4/scripts/managers/achievements/achievement_definitions.lua",
+        "lines": [
+          1000,
+          1009
+        ]
+      }
+    },
+    {
+      "identity": "psyker_team_elite_aura_kills",
+      "disposition": "SOURCE_INVESTIGATION_INCOMPLETE",
+      "remaining_source_investigation": {
+        "native_stat_identities": [
+          "psyker_team_elite_aura_kills"
+        ],
+        "native_producer_index_keys": [
+          "hook_psyker_team_elite_aura_kills",
+          "psyker_team_elite_aura_kills"
+        ],
+        "production_functions": [
+          "applicability.lua:talent_node_ids_for_definition/setup_requirement_for_definition",
+          "smart_build_optimizer.lua:objectives",
+          "smart_auto_penance.lua:runtime_attempt_available/capture_attempt/process_attempts",
+          "actual module action-selection owner not yet reconciled for this objective"
+        ],
+        "reason": "Individual source-resolvable semantic audit not completed; not an external blocker."
+      },
+      "native_achievement": {
+        "path": "native_source/Darktide-Source-Code-1.13.4/scripts/managers/achievements/achievement_definitions.lua",
+        "lines": [
+          1020,
+          1029
+        ]
+      }
+    },
+    {
+      "identity": "psyker_team_cooldown_reduced",
+      "disposition": "SOURCE_INVESTIGATION_INCOMPLETE",
+      "remaining_source_investigation": {
+        "native_stat_identities": [
+          "psyker_team_cooldown_reduced"
+        ],
+        "native_producer_index_keys": [
+          "hook_psyker_team_cooldown_recovery_aura",
+          "psyker_team_cooldown_reduced"
+        ],
+        "production_functions": [
+          "applicability.lua:talent_node_ids_for_definition/setup_requirement_for_definition",
+          "smart_build_optimizer.lua:objectives",
+          "smart_auto_penance.lua:runtime_attempt_available/capture_attempt/process_attempts",
+          "actual module action-selection owner not yet reconciled for this objective"
+        ],
+        "reason": "Individual source-resolvable semantic audit not completed; not an external blocker."
+      },
+      "native_achievement": {
+        "path": "native_source/Darktide-Source-Code-1.13.4/scripts/managers/achievements/achievement_definitions.lua",
+        "lines": [
+          1030,
+          1039
+        ]
+      }
+    },
+    {
+      "identity": "psyker_team_critical_hits",
+      "disposition": "SOURCE_INVESTIGATION_INCOMPLETE",
+      "remaining_source_investigation": {
+        "native_stat_identities": [
+          "psyker_team_critical_hits"
+        ],
+        "native_producer_index_keys": [
+          "hook_psyker_team_critical_hits_aura",
+          "psyker_team_critical_hits"
+        ],
+        "production_functions": [
+          "applicability.lua:talent_node_ids_for_definition/setup_requirement_for_definition",
+          "smart_build_optimizer.lua:objectives",
+          "smart_auto_penance.lua:runtime_attempt_available/capture_attempt/process_attempts",
+          "actual module action-selection owner not yet reconciled for this objective"
+        ],
+        "reason": "Individual source-resolvable semantic audit not completed; not an external blocker."
+      },
+      "native_achievement": {
+        "path": "native_source/Darktide-Source-Code-1.13.4/scripts/managers/achievements/achievement_definitions.lua",
+        "lines": [
+          1040,
+          1049
+        ]
+      }
+    },
+    {
+      "identity": "psyker_threshold_kills_reached_with_grenade_chain",
+      "disposition": "SOURCE_INVESTIGATION_INCOMPLETE",
+      "remaining_source_investigation": {
+        "native_stat_identities": [
+          "psyker_threshold_kills_reached_with_grenade_chain"
+        ],
+        "native_producer_index_keys": [
+          "hook_chain_lightning_ability",
+          "psyker_threshold_kills_reached_with_grenade_chain"
+        ],
+        "production_functions": [
+          "applicability.lua:talent_node_ids_for_definition/setup_requirement_for_definition",
+          "smart_build_optimizer.lua:objectives",
+          "smart_auto_penance.lua:runtime_attempt_available/capture_attempt/process_attempts",
+          "actual module action-selection owner not yet reconciled for this objective"
+        ],
+        "reason": "Individual source-resolvable semantic audit not completed; not an external blocker."
+      },
+      "native_achievement": {
+        "path": "native_source/Darktide-Source-Code-1.13.4/scripts/managers/achievements/achievement_definitions.lua",
+        "lines": [
+          1050,
+          1059
+        ]
+      }
+    },
+    {
+      "identity": "ogryn_2_easy_1",
+      "disposition": "SOURCE_INVESTIGATION_INCOMPLETE",
+      "remaining_source_investigation": {
+        "native_stat_identities": [
+          "ogryn_2_number_of_revived_or_assisted_allies"
+        ],
+        "native_producer_index_keys": [
+          "hook_assist_ally",
+          "ogryn_2_easy_1"
+        ],
+        "production_functions": [
+          "applicability.lua:talent_node_ids_for_definition/setup_requirement_for_definition",
+          "smart_build_optimizer.lua:objectives",
+          "smart_auto_penance.lua:runtime_attempt_available/capture_attempt/process_attempts",
+          "actual module action-selection owner not yet reconciled for this objective"
+        ],
+        "reason": "Individual source-resolvable semantic audit not completed; not an external blocker."
+      },
+      "native_achievement": {
+        "path": "native_source/Darktide-Source-Code-1.13.4/scripts/managers/achievements/achievement_definitions.lua",
+        "lines": [
+          1138,
+          1147
+        ]
+      }
+    },
+    {
+      "identity": "ogryn_2_easy_2",
+      "disposition": "SOURCE_INVESTIGATION_INCOMPLETE",
+      "remaining_source_investigation": {
+        "native_stat_identities": [
+          "ogryn_2_number_of_knocked_down_enemies"
+        ],
+        "native_producer_index_keys": [
+          "hook_damage_dealt",
+          "ogryn_2_easy_2"
+        ],
+        "production_functions": [
+          "applicability.lua:talent_node_ids_for_definition/setup_requirement_for_definition",
+          "smart_build_optimizer.lua:objectives",
+          "smart_auto_penance.lua:runtime_attempt_available/capture_attempt/process_attempts",
+          "actual module action-selection owner not yet reconciled for this objective"
+        ],
+        "reason": "Individual source-resolvable semantic audit not completed; not an external blocker."
+      },
+      "native_achievement": {
+        "path": "native_source/Darktide-Source-Code-1.13.4/scripts/managers/achievements/achievement_definitions.lua",
+        "lines": [
+          1148,
+          1157
+        ]
+      }
+    },
+    {
+      "identity": "ogryn_2_medium_1",
+      "disposition": "SOURCE_INVESTIGATION_INCOMPLETE",
+      "remaining_source_investigation": {
+        "native_stat_identities": [
+          "ogryn_2_bullrushed_group_of_ranged_enemies"
+        ],
+        "native_producer_index_keys": [
+          "hook_lunge_stop",
+          "ogryn_2_medium_1"
+        ],
+        "production_functions": [
+          "applicability.lua:talent_node_ids_for_definition/setup_requirement_for_definition",
+          "smart_build_optimizer.lua:objectives",
+          "smart_auto_penance.lua:runtime_attempt_available/capture_attempt/process_attempts",
+          "actual module action-selection owner not yet reconciled for this objective"
+        ],
+        "reason": "Individual source-resolvable semantic audit not completed; not an external blocker."
+      },
+      "native_achievement": {
+        "path": "native_source/Darktide-Source-Code-1.13.4/scripts/managers/achievements/achievement_definitions.lua",
+        "lines": [
+          1158,
+          1170
+        ]
+      }
+    },
+    {
+      "identity": "ogryn_2_medium_2",
+      "disposition": "SOURCE_INVESTIGATION_INCOMPLETE",
+      "remaining_source_investigation": {
+        "native_stat_identities": [
+          "ogryn_2_killed_multiple_enemies_with_sweep"
+        ],
+        "native_producer_index_keys": [
+          "hook_sweep_finished",
+          "ogryn_2_medium_2"
+        ],
+        "production_functions": [
+          "applicability.lua:talent_node_ids_for_definition/setup_requirement_for_definition",
+          "smart_build_optimizer.lua:objectives",
+          "smart_auto_penance.lua:runtime_attempt_available/capture_attempt/process_attempts",
+          "actual module action-selection owner not yet reconciled for this objective"
+        ],
+        "reason": "Individual source-resolvable semantic audit not completed; not an external blocker."
+      },
+      "native_achievement": {
+        "path": "native_source/Darktide-Source-Code-1.13.4/scripts/managers/achievements/achievement_definitions.lua",
+        "lines": [
+          1171,
+          1183
+        ]
+      }
+    },
+    {
+      "identity": "ogryn_2_hard_1",
+      "disposition": "SOURCE_INVESTIGATION_INCOMPLETE",
+      "remaining_source_investigation": {
+        "native_stat_identities": [
+          "ogryn_2_number_of_missions_with_no_deaths_and_all_revives_within_x_seconds"
+        ],
+        "native_producer_index_keys": [
+          "ogryn_2_hard_1",
+          "whole_mission_won"
+        ],
+        "production_functions": [
+          "applicability.lua:talent_node_ids_for_definition/setup_requirement_for_definition",
+          "smart_build_optimizer.lua:objectives",
+          "smart_auto_penance.lua:runtime_attempt_available/capture_attempt/process_attempts",
+          "actual module action-selection owner not yet reconciled for this objective"
+        ],
+        "reason": "Individual source-resolvable semantic audit not completed; not an external blocker."
+      },
+      "native_achievement": {
+        "path": "native_source/Darktide-Source-Code-1.13.4/scripts/managers/achievements/achievement_definitions.lua",
+        "lines": [
+          1184,
+          1196
+        ]
+      }
+    },
+    {
+      "identity": "ogryn_2_hard_2",
+      "disposition": "SOURCE_INVESTIGATION_INCOMPLETE",
+      "remaining_source_investigation": {
+        "native_stat_identities": [
+          "ogryn_2_grenade_box_kills_without_missing"
+        ],
+        "native_producer_index_keys": [
+          "ogryn_2_grenade_box_kills_without_missing_counter",
+          "ogryn_2_hard_2"
+        ],
+        "production_functions": [
+          "applicability.lua:talent_node_ids_for_definition/setup_requirement_for_definition",
+          "smart_build_optimizer.lua:objectives",
+          "smart_auto_penance.lua:runtime_attempt_available/capture_attempt/process_attempts",
+          "actual module action-selection owner not yet reconciled for this objective"
+        ],
+        "reason": "Individual source-resolvable semantic audit not completed; not an external blocker."
+      },
+      "native_achievement": {
+        "path": "native_source/Darktide-Source-Code-1.13.4/scripts/managers/achievements/achievement_definitions.lua",
+        "lines": [
+          1197,
+          1209
+        ]
+      }
+    },
+    {
+      "identity": "ogryn_taunt_shout_hit",
+      "disposition": "SOURCE_INVESTIGATION_INCOMPLETE",
+      "remaining_source_investigation": {
+        "native_stat_identities": [
+          "ogryn_taunt_shout_hit"
+        ],
+        "native_producer_index_keys": [
+          "hook_shout_buff",
+          "ogryn_taunt_shout_hit"
+        ],
+        "production_functions": [
+          "applicability.lua:talent_node_ids_for_definition/setup_requirement_for_definition",
+          "smart_build_optimizer.lua:objectives",
+          "smart_auto_penance.lua:runtime_attempt_available/capture_attempt/process_attempts",
+          "actual module action-selection owner not yet reconciled for this objective"
+        ],
+        "reason": "Individual source-resolvable semantic audit not completed; not an external blocker."
+      },
+      "native_achievement": {
+        "path": "native_source/Darktide-Source-Code-1.13.4/scripts/managers/achievements/achievement_definitions.lua",
+        "lines": [
+          1210,
+          1219
+        ]
+      }
+    },
+    {
+      "identity": "ogryn_kills_during_max_stacks_heavy_hitter",
+      "disposition": "SOURCE_INVESTIGATION_INCOMPLETE",
+      "remaining_source_investigation": {
+        "native_stat_identities": [
+          "ogryn_kills_during_max_stacks_heavy_hitter"
+        ],
+        "native_producer_index_keys": [
+          "hook_kill",
+          "ogryn_kills_during_max_stacks_heavy_hitter"
+        ],
+        "production_functions": [
+          "applicability.lua:talent_node_ids_for_definition/setup_requirement_for_definition",
+          "smart_build_optimizer.lua:objectives",
+          "smart_auto_penance.lua:runtime_attempt_available/capture_attempt/process_attempts",
+          "actual module action-selection owner not yet reconciled for this objective"
+        ],
+        "reason": "Individual source-resolvable semantic audit not completed; not an external blocker."
+      },
+      "native_achievement": {
+        "path": "native_source/Darktide-Source-Code-1.13.4/scripts/managers/achievements/achievement_definitions.lua",
+        "lines": [
+          1243,
+          1252
+        ]
+      }
+    },
+    {
+      "identity": "ogryn_feel_no_pain_kills_at_max",
+      "disposition": "SOURCE_INVESTIGATION_INCOMPLETE",
+      "remaining_source_investigation": {
+        "native_stat_identities": [
+          "ogryn_feel_no_pain_kills_at_max"
+        ],
+        "native_producer_index_keys": [
+          "hook_ogryn_feel_no_pain_kills_at_max",
+          "ogryn_feel_no_pain_kills_at_max"
+        ],
+        "production_functions": [
+          "applicability.lua:talent_node_ids_for_definition/setup_requirement_for_definition",
+          "smart_build_optimizer.lua:objectives",
+          "smart_auto_penance.lua:runtime_attempt_available/capture_attempt/process_attempts",
+          "actual module action-selection owner not yet reconciled for this objective"
+        ],
+        "reason": "Individual source-resolvable semantic audit not completed; not an external blocker."
+      },
+      "native_achievement": {
+        "path": "native_source/Darktide-Source-Code-1.13.4/scripts/managers/achievements/achievement_definitions.lua",
+        "lines": [
+          1266,
+          1278
+        ]
+      }
+    },
+    {
+      "identity": "ogryn_leadbelcher_free_shot",
+      "disposition": "SOURCE_INVESTIGATION_INCOMPLETE",
+      "remaining_source_investigation": {
+        "native_stat_identities": [
+          "ogryn_leadbelcher_free_shot"
+        ],
+        "native_producer_index_keys": [
+          "hook_ogryn_leadbelcher_free_shot",
+          "ogryn_leadbelcher_free_shot"
+        ],
+        "production_functions": [
+          "applicability.lua:talent_node_ids_for_definition/setup_requirement_for_definition",
+          "smart_build_optimizer.lua:objectives",
+          "smart_auto_penance.lua:runtime_attempt_available/capture_attempt/process_attempts",
+          "actual module action-selection owner not yet reconciled for this objective"
+        ],
+        "reason": "Individual source-resolvable semantic audit not completed; not an external blocker."
+      },
+      "native_achievement": {
+        "path": "native_source/Darktide-Source-Code-1.13.4/scripts/managers/achievements/achievement_definitions.lua",
+        "lines": [
+          1279,
+          1288
+        ]
+      }
+    },
+    {
+      "identity": "ogryn_team_heavy_aura_kills",
+      "disposition": "SOURCE_INVESTIGATION_INCOMPLETE",
+      "remaining_source_investigation": {
+        "native_stat_identities": [
+          "ogryn_team_heavy_aura_kills"
+        ],
+        "native_producer_index_keys": [
+          "hook_ogryn_heavy_aura_kills",
+          "ogryn_team_heavy_aura_kills"
+        ],
+        "production_functions": [
+          "applicability.lua:talent_node_ids_for_definition/setup_requirement_for_definition",
+          "smart_build_optimizer.lua:objectives",
+          "smart_auto_penance.lua:runtime_attempt_available/capture_attempt/process_attempts",
+          "actual module action-selection owner not yet reconciled for this objective"
+        ],
+        "reason": "Individual source-resolvable semantic audit not completed; not an external blocker."
+      },
+      "native_achievement": {
+        "path": "native_source/Darktide-Source-Code-1.13.4/scripts/managers/achievements/achievement_definitions.lua",
+        "lines": [
+          1289,
+          1298
+        ]
+      }
+    },
+    {
+      "identity": "ogryn_team_suppressed_aura_kills",
+      "disposition": "SOURCE_INVESTIGATION_INCOMPLETE",
+      "remaining_source_investigation": {
+        "native_stat_identities": [
+          "ogryn_team_suppressed_aura_kills"
+        ],
+        "native_producer_index_keys": [
+          "hook_ogryn_suppressed_aura_kills",
+          "ogryn_team_suppressed_aura_kills"
+        ],
+        "production_functions": [
+          "applicability.lua:talent_node_ids_for_definition/setup_requirement_for_definition",
+          "smart_build_optimizer.lua:objectives",
+          "smart_auto_penance.lua:runtime_attempt_available/capture_attempt/process_attempts",
+          "actual module action-selection owner not yet reconciled for this objective"
+        ],
+        "reason": "Individual source-resolvable semantic audit not completed; not an external blocker."
+      },
+      "native_achievement": {
+        "path": "native_source/Darktide-Source-Code-1.13.4/scripts/managers/achievements/achievement_definitions.lua",
+        "lines": [
+          1299,
+          1308
+        ]
+      }
+    },
+    {
+      "identity": "ogryn_team_toughness_restored_aura",
+      "disposition": "SOURCE_INVESTIGATION_INCOMPLETE",
+      "remaining_source_investigation": {
+        "native_stat_identities": [
+          "ogryn_team_toughness_restored_aura"
+        ],
+        "native_producer_index_keys": [
+          "hook_ogryn_toughness_restored_aura",
+          "ogryn_team_toughness_restored_aura"
+        ],
+        "production_functions": [
+          "applicability.lua:talent_node_ids_for_definition/setup_requirement_for_definition",
+          "smart_build_optimizer.lua:objectives",
+          "smart_auto_penance.lua:runtime_attempt_available/capture_attempt/process_attempts",
+          "actual module action-selection owner not yet reconciled for this objective"
+        ],
+        "reason": "Individual source-resolvable semantic audit not completed; not an external blocker."
+      },
+      "native_achievement": {
+        "path": "native_source/Darktide-Source-Code-1.13.4/scripts/managers/achievements/achievement_definitions.lua",
+        "lines": [
+          1309,
+          1318
+        ]
+      }
+    },
+    {
+      "identity": "adamant_team_staggered_enemies_aura_kills",
+      "disposition": "SOURCE_INVESTIGATION_INCOMPLETE",
+      "remaining_source_investigation": {
+        "native_stat_identities": [
+          "adamant_team_staggered_enemies_aura_kills"
+        ],
+        "native_producer_index_keys": [
+          "adamant_team_staggered_enemies_aura_kills",
+          "hook_adamant_staggered_enemy_aura_kill"
+        ],
+        "production_functions": [
+          "applicability.lua:talent_node_ids_for_definition/setup_requirement_for_definition",
+          "smart_build_optimizer.lua:objectives",
+          "smart_auto_penance.lua:runtime_attempt_available/capture_attempt/process_attempts",
+          "actual module action-selection owner not yet reconciled for this objective"
+        ],
+        "reason": "Individual source-resolvable semantic audit not completed; not an external blocker."
+      },
+      "native_achievement": {
+        "path": "native_source/Darktide-Source-Code-1.13.4/scripts/managers/achievements/achievement_definitions.lua",
+        "lines": [
+          1422,
+          1431
+        ]
+      }
+    },
+    {
+      "identity": "adamant_team_wield_speed_aura_kills",
+      "disposition": "SOURCE_INVESTIGATION_INCOMPLETE",
+      "remaining_source_investigation": {
+        "native_stat_identities": [
+          "adamant_team_wield_speed_aura_kills"
+        ],
+        "native_producer_index_keys": [
+          "adamant_team_wield_speed_aura_kills",
+          "hook_adamant_wield_speed_aura_kill"
+        ],
+        "production_functions": [
+          "applicability.lua:talent_node_ids_for_definition/setup_requirement_for_definition",
+          "smart_build_optimizer.lua:objectives",
+          "smart_auto_penance.lua:runtime_attempt_available/capture_attempt/process_attempts",
+          "actual module action-selection owner not yet reconciled for this objective"
+        ],
+        "reason": "Individual source-resolvable semantic audit not completed; not an external blocker."
+      },
+      "native_achievement": {
+        "path": "native_source/Darktide-Source-Code-1.13.4/scripts/managers/achievements/achievement_definitions.lua",
+        "lines": [
+          1432,
+          1441
+        ]
+      }
+    },
+    {
+      "identity": "adamant_team_companion_in_coherency_kills",
+      "disposition": "SOURCE_INVESTIGATION_INCOMPLETE",
+      "remaining_source_investigation": {
+        "native_stat_identities": [
+          "adamant_team_companion_in_coherency_kills"
+        ],
+        "native_producer_index_keys": [
+          "adamant_team_companion_in_coherency_kills",
+          "hook_adamant_companion_coherency_aura_kill"
+        ],
+        "production_functions": [
+          "applicability.lua:talent_node_ids_for_definition/setup_requirement_for_definition",
+          "smart_build_optimizer.lua:objectives",
+          "smart_auto_penance.lua:runtime_attempt_available/capture_attempt/process_attempts",
+          "actual module action-selection owner not yet reconciled for this objective"
+        ],
+        "reason": "Individual source-resolvable semantic audit not completed; not an external blocker."
+      },
+      "native_achievement": {
+        "path": "native_source/Darktide-Source-Code-1.13.4/scripts/managers/achievements/achievement_definitions.lua",
+        "lines": [
+          1442,
+          1451
+        ]
+      }
+    },
+    {
+      "identity": "adamant_enemies_affected_by_buff_drone",
+      "disposition": "SOURCE_INVESTIGATION_INCOMPLETE",
+      "remaining_source_investigation": {
+        "native_stat_identities": [
+          "adamant_enemies_affected_by_buff_drone"
+        ],
+        "native_producer_index_keys": [
+          "adamant_enemies_affected_by_buff_drone",
+          "hook_adamant_enemy_affected_by_buff_drone"
+        ],
+        "production_functions": [
+          "applicability.lua:talent_node_ids_for_definition/setup_requirement_for_definition",
+          "smart_build_optimizer.lua:objectives",
+          "smart_auto_penance.lua:runtime_attempt_available/capture_attempt/process_attempts",
+          "actual module action-selection owner not yet reconciled for this objective"
+        ],
+        "reason": "Individual source-resolvable semantic audit not completed; not an external blocker."
+      },
+      "native_achievement": {
+        "path": "native_source/Darktide-Source-Code-1.13.4/scripts/managers/achievements/achievement_definitions.lua",
+        "lines": [
+          1462,
+          1471
+        ]
+      }
+    },
+    {
+      "identity": "adamant_time_allies_buffed_by_buff_drone",
+      "disposition": "SOURCE_INVESTIGATION_INCOMPLETE",
+      "remaining_source_investigation": {
+        "native_stat_identities": [
+          "adamant_time_allies_buffed_by_buff_drone"
+        ],
+        "native_producer_index_keys": [
+          "adamant_time_allies_buffed_by_buff_drone",
+          "hook_adamant_time_ally_buffed_by_buff_drone"
+        ],
+        "production_functions": [
+          "applicability.lua:talent_node_ids_for_definition/setup_requirement_for_definition",
+          "smart_build_optimizer.lua:objectives",
+          "smart_auto_penance.lua:runtime_attempt_available/capture_attempt/process_attempts",
+          "actual module action-selection owner not yet reconciled for this objective"
+        ],
+        "reason": "Individual source-resolvable semantic audit not completed; not an external blocker."
+      },
+      "native_achievement": {
+        "path": "native_source/Darktide-Source-Code-1.13.4/scripts/managers/achievements/achievement_definitions.lua",
+        "lines": [
+          1472,
+          1481
+        ]
+      }
+    },
+    {
+      "identity": "adamant_enemies_killed_during_stance",
+      "disposition": "SOURCE_INVESTIGATION_INCOMPLETE",
+      "remaining_source_investigation": {
+        "native_stat_identities": [
+          "adamant_enemies_killed_during_stance"
+        ],
+        "native_producer_index_keys": [
+          "adamant_enemies_killed_during_stance",
+          "hook_kill"
+        ],
+        "production_functions": [
+          "applicability.lua:talent_node_ids_for_definition/setup_requirement_for_definition",
+          "smart_build_optimizer.lua:objectives",
+          "smart_auto_penance.lua:runtime_attempt_available/capture_attempt/process_attempts",
+          "actual module action-selection owner not yet reconciled for this objective"
+        ],
+        "reason": "Individual source-resolvable semantic audit not completed; not an external blocker."
+      },
+      "native_achievement": {
+        "path": "native_source/Darktide-Source-Code-1.13.4/scripts/managers/achievements/achievement_definitions.lua",
+        "lines": [
+          1482,
+          1495
+        ]
+      }
+    },
+    {
+      "identity": "adamant_enemies_staggered_during_charge",
+      "disposition": "SOURCE_INVESTIGATION_INCOMPLETE",
+      "remaining_source_investigation": {
+        "native_stat_identities": [
+          "adamant_enemies_staggered_during_charge"
+        ],
+        "native_producer_index_keys": [
+          "adamant_enemies_staggered_during_charge",
+          "hook_lunge_stop"
+        ],
+        "production_functions": [
+          "applicability.lua:talent_node_ids_for_definition/setup_requirement_for_definition",
+          "smart_build_optimizer.lua:objectives",
+          "smart_auto_penance.lua:runtime_attempt_available/capture_attempt/process_attempts",
+          "actual module action-selection owner not yet reconciled for this objective"
+        ],
+        "reason": "Individual source-resolvable semantic audit not completed; not an external blocker."
+      },
+      "native_achievement": {
+        "path": "native_source/Darktide-Source-Code-1.13.4/scripts/managers/achievements/achievement_definitions.lua",
+        "lines": [
+          1496,
+          1509
+        ]
+      }
+    },
+    {
+      "identity": "adamant_monsters_staggered_by_whistle_explosion",
+      "disposition": "SOURCE_INVESTIGATION_INCOMPLETE",
+      "remaining_source_investigation": {
+        "native_stat_identities": [
+          "adamant_monsters_staggered_by_whistle_explosion"
+        ],
+        "native_producer_index_keys": [
+          "adamant_monsters_staggered_by_whistle_explosion",
+          "hook_adamant_whistle_explosion_stagger_monster"
+        ],
+        "production_functions": [
+          "applicability.lua:talent_node_ids_for_definition/setup_requirement_for_definition",
+          "smart_build_optimizer.lua:objectives",
+          "smart_auto_penance.lua:runtime_attempt_available/capture_attempt/process_attempts",
+          "actual module action-selection owner not yet reconciled for this objective"
+        ],
+        "reason": "Individual source-resolvable semantic audit not completed; not an external blocker."
+      },
+      "native_achievement": {
+        "path": "native_source/Darktide-Source-Code-1.13.4/scripts/managers/achievements/achievement_definitions.lua",
+        "lines": [
+          1510,
+          1523
+        ]
+      }
+    },
+    {
+      "identity": "adamant_companion_pounced_special_enemies",
+      "disposition": "SOURCE_INVESTIGATION_INCOMPLETE",
+      "remaining_source_investigation": {
+        "native_stat_identities": [
+          "adamant_companion_pounced_special_enemies"
+        ],
+        "native_producer_index_keys": [
+          "adamant_companion_pounced_special_enemies",
+          "hook_adamant_companion_pounce_enemy"
+        ],
+        "production_functions": [
+          "applicability.lua:talent_node_ids_for_definition/setup_requirement_for_definition",
+          "smart_build_optimizer.lua:objectives",
+          "smart_auto_penance.lua:runtime_attempt_available/capture_attempt/process_attempts",
+          "actual module action-selection owner not yet reconciled for this objective"
+        ],
+        "reason": "Individual source-resolvable semantic audit not completed; not an external blocker."
+      },
+      "native_achievement": {
+        "path": "native_source/Darktide-Source-Code-1.13.4/scripts/managers/achievements/achievement_definitions.lua",
+        "lines": [
+          1539,
+          1551
+        ]
+      }
+    },
+    {
+      "identity": "adamant_companion_knocked_away_special_enemies",
+      "disposition": "SOURCE_INVESTIGATION_INCOMPLETE",
+      "remaining_source_investigation": {
+        "native_stat_identities": [
+          "adamant_companion_knocked_away_special_enemies"
+        ],
+        "native_producer_index_keys": [
+          "adamant_companion_knocked_away_special_enemies",
+          "hook_adamant_companion_knock_enemy"
+        ],
+        "production_functions": [
+          "applicability.lua:talent_node_ids_for_definition/setup_requirement_for_definition",
+          "smart_build_optimizer.lua:objectives",
+          "smart_auto_penance.lua:runtime_attempt_available/capture_attempt/process_attempts",
+          "actual module action-selection owner not yet reconciled for this objective"
+        ],
+        "reason": "Individual source-resolvable semantic audit not completed; not an external blocker."
+      },
+      "native_achievement": {
+        "path": "native_source/Darktide-Source-Code-1.13.4/scripts/managers/achievements/achievement_definitions.lua",
+        "lines": [
+          1552,
+          1564
+        ]
+      }
+    },
+    {
+      "identity": "adamant_killed_enemies_pounced_by_companion",
+      "disposition": "SOURCE_INVESTIGATION_INCOMPLETE",
+      "remaining_source_investigation": {
+        "native_stat_identities": [
+          "adamant_killed_enemies_pounced_by_companion"
+        ],
+        "native_producer_index_keys": [
+          "adamant_killed_enemies_pounced_by_companion",
+          "hook_kill"
+        ],
+        "production_functions": [
+          "applicability.lua:talent_node_ids_for_definition/setup_requirement_for_definition",
+          "smart_build_optimizer.lua:objectives",
+          "smart_auto_penance.lua:runtime_attempt_available/capture_attempt/process_attempts",
+          "actual module action-selection owner not yet reconciled for this objective"
+        ],
+        "reason": "Individual source-resolvable semantic audit not completed; not an external blocker."
+      },
+      "native_achievement": {
+        "path": "native_source/Darktide-Source-Code-1.13.4/scripts/managers/achievements/achievement_definitions.lua",
+        "lines": [
+          1565,
+          1577
+        ]
+      }
+    },
+    {
+      "identity": "adamant_killed_electrocuted_enemies",
+      "disposition": "SOURCE_INVESTIGATION_INCOMPLETE",
+      "remaining_source_investigation": {
+        "native_stat_identities": [
+          "adamant_killed_electrocuted_enemies"
+        ],
+        "native_producer_index_keys": [
+          "adamant_killed_electrocuted_enemies",
+          "hook_kill"
+        ],
+        "production_functions": [
+          "applicability.lua:talent_node_ids_for_definition/setup_requirement_for_definition",
+          "smart_build_optimizer.lua:objectives",
+          "smart_auto_penance.lua:runtime_attempt_available/capture_attempt/process_attempts",
+          "actual module action-selection owner not yet reconciled for this objective"
+        ],
+        "reason": "Individual source-resolvable semantic audit not completed; not an external blocker."
+      },
+      "native_achievement": {
+        "path": "native_source/Darktide-Source-Code-1.13.4/scripts/managers/achievements/achievement_definitions.lua",
+        "lines": [
+          1578,
+          1590
+        ]
+      }
+    },
+    {
+      "identity": "adamant_saved_by_companion_from_disabling_hound",
+      "disposition": "SOURCE_INVESTIGATION_INCOMPLETE",
+      "remaining_source_investigation": {
+        "native_stat_identities": [],
+        "native_producer_index_keys": [
+          "adamant_saved_by_companion_from_disabling_hound"
+        ],
+        "production_functions": [
+          "applicability.lua:talent_node_ids_for_definition/setup_requirement_for_definition",
+          "smart_build_optimizer.lua:objectives",
+          "smart_auto_penance.lua:runtime_attempt_available/capture_attempt/process_attempts",
+          "actual module action-selection owner not yet reconciled for this objective"
+        ],
+        "reason": "Individual source-resolvable semantic audit not completed; not an external blocker."
+      },
+      "native_achievement": {
+        "path": "native_source/Darktide-Source-Code-1.13.4/scripts/managers/achievements/achievement_definitions.lua",
+        "lines": [
+          1591,
+          1598
+        ]
+      }
+    },
+    {
+      "identity": "adamant_pet_companion",
+      "disposition": "SOURCE_INVESTIGATION_INCOMPLETE",
+      "remaining_source_investigation": {
+        "native_stat_identities": [],
+        "native_producer_index_keys": [
+          "adamant_pet_companion"
+        ],
+        "production_functions": [
+          "applicability.lua:talent_node_ids_for_definition/setup_requirement_for_definition",
+          "smart_build_optimizer.lua:objectives",
+          "smart_auto_penance.lua:runtime_attempt_available/capture_attempt/process_attempts",
+          "actual module action-selection owner not yet reconciled for this objective"
+        ],
+        "reason": "Individual source-resolvable semantic audit not completed; not an external blocker."
+      },
+      "native_achievement": {
+        "path": "native_source/Darktide-Source-Code-1.13.4/scripts/managers/achievements/achievement_definitions.lua",
+        "lines": [
+          1599,
+          1606
+        ]
+      }
+    },
+    {
+      "identity": "adamant_blocked_attack_from_unique_enemies",
+      "disposition": "SOURCE_INVESTIGATION_INCOMPLETE",
+      "remaining_source_investigation": {
+        "native_stat_identities": [
+          "adamant_blocked_attack_from_unique_enemies"
+        ],
+        "native_producer_index_keys": [
+          "adamant_blocked_attack_from_unique_enemies",
+          "hook_blocked_damage_from_unique_enemy"
+        ],
+        "production_functions": [
+          "applicability.lua:talent_node_ids_for_definition/setup_requirement_for_definition",
+          "smart_build_optimizer.lua:objectives",
+          "smart_auto_penance.lua:runtime_attempt_available/capture_attempt/process_attempts",
+          "actual module action-selection owner not yet reconciled for this objective"
+        ],
+        "reason": "Individual source-resolvable semantic audit not completed; not an external blocker."
+      },
+      "native_achievement": {
+        "path": "native_source/Darktide-Source-Code-1.13.4/scripts/managers/achievements/achievement_definitions.lua",
+        "lines": [
+          1607,
+          1619
+        ]
+      }
+    },
+    {
+      "identity": "adamant_killed_enemies_marked_by_execution_order",
+      "disposition": "SOURCE_INVESTIGATION_INCOMPLETE",
+      "remaining_source_investigation": {
+        "native_stat_identities": [
+          "adamant_killed_enemies_marked_by_execution_order"
+        ],
+        "native_producer_index_keys": [
+          "adamant_killed_enemies_marked_by_execution_order",
+          "hook_adamant_killed_enemy_marked_by_execution_order"
+        ],
+        "production_functions": [
+          "applicability.lua:talent_node_ids_for_definition/setup_requirement_for_definition",
+          "smart_build_optimizer.lua:objectives",
+          "smart_auto_penance.lua:runtime_attempt_available/capture_attempt/process_attempts",
+          "actual module action-selection owner not yet reconciled for this objective"
+        ],
+        "reason": "Individual source-resolvable semantic audit not completed; not an external blocker."
+      },
+      "native_achievement": {
+        "path": "native_source/Darktide-Source-Code-1.13.4/scripts/managers/achievements/achievement_definitions.lua",
+        "lines": [
+          1620,
+          1633
+        ]
+      }
+    },
+    {
+      "identity": "adamant_melee_kills_with_terminus_warrant",
+      "disposition": "SOURCE_INVESTIGATION_INCOMPLETE",
+      "remaining_source_investigation": {
+        "native_stat_identities": [
+          "adamant_melee_kills_with_terminus_warrant"
+        ],
+        "native_producer_index_keys": [
+          "adamant_melee_kills_with_terminus_warrant",
+          "hook_kill"
+        ],
+        "production_functions": [
+          "applicability.lua:talent_node_ids_for_definition/setup_requirement_for_definition",
+          "smart_build_optimizer.lua:objectives",
+          "smart_auto_penance.lua:runtime_attempt_available/capture_attempt/process_attempts",
+          "actual module action-selection owner not yet reconciled for this objective"
+        ],
+        "reason": "Individual source-resolvable semantic audit not completed; not an external blocker."
+      },
+      "native_achievement": {
+        "path": "native_source/Darktide-Source-Code-1.13.4/scripts/managers/achievements/achievement_definitions.lua",
+        "lines": [
+          1634,
+          1647
+        ]
+      }
+    },
+    {
+      "identity": "adamant_ranged_kills_with_terminus_warrant",
+      "disposition": "SOURCE_INVESTIGATION_INCOMPLETE",
+      "remaining_source_investigation": {
+        "native_stat_identities": [
+          "adamant_ranged_kills_with_terminus_warrant"
+        ],
+        "native_producer_index_keys": [
+          "adamant_ranged_kills_with_terminus_warrant",
+          "hook_kill"
+        ],
+        "production_functions": [
+          "applicability.lua:talent_node_ids_for_definition/setup_requirement_for_definition",
+          "smart_build_optimizer.lua:objectives",
+          "smart_auto_penance.lua:runtime_attempt_available/capture_attempt/process_attempts",
+          "actual module action-selection owner not yet reconciled for this objective"
+        ],
+        "reason": "Individual source-resolvable semantic audit not completed; not an external blocker."
+      },
+      "native_achievement": {
+        "path": "native_source/Darktide-Source-Code-1.13.4/scripts/managers/achievements/achievement_definitions.lua",
+        "lines": [
+          1648,
+          1661
+        ]
+      }
+    },
+    {
+      "identity": "adamant_time_at_max_forceful_stacks",
+      "disposition": "SOURCE_INVESTIGATION_INCOMPLETE",
+      "remaining_source_investigation": {
+        "native_stat_identities": [
+          "adamant_time_at_max_forceful_stacks"
+        ],
+        "native_producer_index_keys": [
+          "adamant_time_at_max_forceful_stacks",
+          "hook_adamant_exited_max_forceful_stacks"
+        ],
+        "production_functions": [
+          "applicability.lua:talent_node_ids_for_definition/setup_requirement_for_definition",
+          "smart_build_optimizer.lua:objectives",
+          "smart_auto_penance.lua:runtime_attempt_available/capture_attempt/process_attempts",
+          "actual module action-selection owner not yet reconciled for this objective"
+        ],
+        "reason": "Individual source-resolvable semantic audit not completed; not an external blocker."
+      },
+      "native_achievement": {
+        "path": "native_source/Darktide-Source-Code-1.13.4/scripts/managers/achievements/achievement_definitions.lua",
+        "lines": [
+          1662,
+          1675
+        ]
+      }
+    },
+    {
+      "identity": "broker_gunslinger_aura",
+      "disposition": "SOURCE_INVESTIGATION_INCOMPLETE",
+      "remaining_source_investigation": {
+        "native_stat_identities": [
+          "broker_ammo_shared_through_aura"
+        ],
+        "native_producer_index_keys": [
+          "broker_gunslinger_aura",
+          "hook_broker_shared_ammo_through_aura"
+        ],
+        "production_functions": [
+          "applicability.lua:talent_node_ids_for_definition/setup_requirement_for_definition",
+          "smart_build_optimizer.lua:objectives",
+          "smart_auto_penance.lua:runtime_attempt_available/capture_attempt/process_attempts",
+          "actual module action-selection owner not yet reconciled for this objective"
+        ],
+        "reason": "Individual source-resolvable semantic audit not completed; not an external blocker."
+      },
+      "native_achievement": {
+        "path": "native_source/Darktide-Source-Code-1.13.4/scripts/managers/achievements/achievement_definitions.lua",
+        "lines": [
+          1738,
+          1751
+        ]
+      }
+    },
+    {
+      "identity": "broker_ruffian_aura",
+      "disposition": "SOURCE_INVESTIGATION_INCOMPLETE",
+      "remaining_source_investigation": {
+        "native_stat_identities": [
+          "broker_enemies_killed_ruffian_aura"
+        ],
+        "native_producer_index_keys": [
+          "broker_ruffian_aura",
+          "hook_broker_enemy_killed_ruffian_aura"
+        ],
+        "production_functions": [
+          "applicability.lua:talent_node_ids_for_definition/setup_requirement_for_definition",
+          "smart_build_optimizer.lua:objectives",
+          "smart_auto_penance.lua:runtime_attempt_available/capture_attempt/process_attempts",
+          "actual module action-selection owner not yet reconciled for this objective"
+        ],
+        "reason": "Individual source-resolvable semantic audit not completed; not an external blocker."
+      },
+      "native_achievement": {
+        "path": "native_source/Darktide-Source-Code-1.13.4/scripts/managers/achievements/achievement_definitions.lua",
+        "lines": [
+          1752,
+          1765
+        ]
+      }
+    },
+    {
+      "identity": "broker_anarchist_aura",
+      "disposition": "SOURCE_INVESTIGATION_INCOMPLETE",
+      "remaining_source_investigation": {
+        "native_stat_identities": [
+          "broker_critical_hits_with_anarchist_aura"
+        ],
+        "native_producer_index_keys": [
+          "broker_anarchist_aura",
+          "hook_broker_critical_hit_with_anarchist_aura"
+        ],
+        "production_functions": [
+          "applicability.lua:talent_node_ids_for_definition/setup_requirement_for_definition",
+          "smart_build_optimizer.lua:objectives",
+          "smart_auto_penance.lua:runtime_attempt_available/capture_attempt/process_attempts",
+          "actual module action-selection owner not yet reconciled for this objective"
+        ],
+        "reason": "Individual source-resolvable semantic audit not completed; not an external blocker."
+      },
+      "native_achievement": {
+        "path": "native_source/Darktide-Source-Code-1.13.4/scripts/managers/achievements/achievement_definitions.lua",
+        "lines": [
+          1766,
+          1779
+        ]
+      }
+    },
+    {
+      "identity": "broker_enemies_hit_by_flash_grenade_1",
+      "disposition": "SOURCE_INVESTIGATION_INCOMPLETE",
+      "remaining_source_investigation": {
+        "native_stat_identities": [
+          "broker_enemies_staggered_by_flash_grenade"
+        ],
+        "native_producer_index_keys": [
+          "broker_enemies_hit_by_flash_grenade_1",
+          "hook_broker_cluster_staggered_by_flash_grenade"
+        ],
+        "production_functions": [
+          "applicability.lua:talent_node_ids_for_definition/setup_requirement_for_definition",
+          "smart_build_optimizer.lua:objectives",
+          "smart_auto_penance.lua:runtime_attempt_available/capture_attempt/process_attempts",
+          "actual module action-selection owner not yet reconciled for this objective"
+        ],
+        "reason": "Individual source-resolvable semantic audit not completed; not an external blocker."
+      },
+      "native_achievement": {
+        "path": "native_source/Darktide-Source-Code-1.13.4/scripts/managers/achievements/achievement_definitions.lua",
+        "lines": [
+          1780,
+          1795
+        ]
+      }
+    },
+    {
+      "identity": "broker_enemies_hit_by_flash_grenade_2",
+      "disposition": "SOURCE_INVESTIGATION_INCOMPLETE",
+      "remaining_source_investigation": {
+        "native_stat_identities": [
+          "broker_enemies_staggered_by_flash_grenade"
+        ],
+        "native_producer_index_keys": [
+          "broker_enemies_hit_by_flash_grenade_2",
+          "hook_broker_cluster_staggered_by_flash_grenade"
+        ],
+        "production_functions": [
+          "applicability.lua:talent_node_ids_for_definition/setup_requirement_for_definition",
+          "smart_build_optimizer.lua:objectives",
+          "smart_auto_penance.lua:runtime_attempt_available/capture_attempt/process_attempts",
+          "actual module action-selection owner not yet reconciled for this objective"
+        ],
+        "reason": "Individual source-resolvable semantic audit not completed; not an external blocker."
+      },
+      "native_achievement": {
+        "path": "native_source/Darktide-Source-Code-1.13.4/scripts/managers/achievements/achievement_definitions.lua",
+        "lines": [
+          1796,
+          1811
+        ]
+      }
+    },
+    {
+      "identity": "broker_enemies_killed_by_missile_launcher_1",
+      "disposition": "SOURCE_INVESTIGATION_INCOMPLETE",
+      "remaining_source_investigation": {
+        "native_stat_identities": [
+          "broker_enemies_killed_by_missile_launcher"
+        ],
+        "native_producer_index_keys": [
+          "broker_enemies_killed_by_missile_launcher_1",
+          "hook_kill"
+        ],
+        "production_functions": [
+          "applicability.lua:talent_node_ids_for_definition/setup_requirement_for_definition",
+          "smart_build_optimizer.lua:objectives",
+          "smart_auto_penance.lua:runtime_attempt_available/capture_attempt/process_attempts",
+          "actual module action-selection owner not yet reconciled for this objective"
+        ],
+        "reason": "Individual source-resolvable semantic audit not completed; not an external blocker."
+      },
+      "native_achievement": {
+        "path": "native_source/Darktide-Source-Code-1.13.4/scripts/managers/achievements/achievement_definitions.lua",
+        "lines": [
+          1812,
+          1826
+        ]
+      }
+    },
+    {
+      "identity": "broker_enemies_killed_by_missile_launcher_2",
+      "disposition": "SOURCE_INVESTIGATION_INCOMPLETE",
+      "remaining_source_investigation": {
+        "native_stat_identities": [
+          "broker_enemies_killed_by_missile_launcher"
+        ],
+        "native_producer_index_keys": [
+          "broker_enemies_killed_by_missile_launcher_2",
+          "hook_kill"
+        ],
+        "production_functions": [
+          "applicability.lua:talent_node_ids_for_definition/setup_requirement_for_definition",
+          "smart_build_optimizer.lua:objectives",
+          "smart_auto_penance.lua:runtime_attempt_available/capture_attempt/process_attempts",
+          "actual module action-selection owner not yet reconciled for this objective"
+        ],
+        "reason": "Individual source-resolvable semantic audit not completed; not an external blocker."
+      },
+      "native_achievement": {
+        "path": "native_source/Darktide-Source-Code-1.13.4/scripts/managers/achievements/achievement_definitions.lua",
+        "lines": [
+          1827,
+          1841
+        ]
+      }
+    },
+    {
+      "identity": "broker_deploy_stimm_field",
+      "disposition": "SOURCE_INVESTIGATION_INCOMPLETE",
+      "remaining_source_investigation": {
+        "native_stat_identities": [
+          "broker_deploy_stimm_field"
+        ],
+        "native_producer_index_keys": [
+          "broker_deploy_stimm_field",
+          "hook_broker_deployed_stimm_field"
+        ],
+        "production_functions": [
+          "applicability.lua:talent_node_ids_for_definition/setup_requirement_for_definition",
+          "smart_build_optimizer.lua:objectives",
+          "smart_auto_penance.lua:runtime_attempt_available/capture_attempt/process_attempts",
+          "actual module action-selection owner not yet reconciled for this objective"
+        ],
+        "reason": "Individual source-resolvable semantic audit not completed; not an external blocker."
+      },
+      "native_achievement": {
+        "path": "native_source/Darktide-Source-Code-1.13.4/scripts/managers/achievements/achievement_definitions.lua",
+        "lines": [
+          1928,
+          1941
+        ]
+      }
+    },
+    {
+      "identity": "broker_buff_allies_chem_field",
+      "disposition": "SOURCE_INVESTIGATION_INCOMPLETE",
+      "remaining_source_investigation": {
+        "native_stat_identities": [
+          "broker_time_buff_allies_chem_field"
+        ],
+        "native_producer_index_keys": [
+          "broker_buff_allies_chem_field",
+          "hook_broker_time_ally_buffed_by_stimm_field"
+        ],
+        "production_functions": [
+          "applicability.lua:talent_node_ids_for_definition/setup_requirement_for_definition",
+          "smart_build_optimizer.lua:objectives",
+          "smart_auto_penance.lua:runtime_attempt_available/capture_attempt/process_attempts",
+          "actual module action-selection owner not yet reconciled for this objective"
+        ],
+        "reason": "Individual source-resolvable semantic audit not completed; not an external blocker."
+      },
+      "native_achievement": {
+        "path": "native_source/Darktide-Source-Code-1.13.4/scripts/managers/achievements/achievement_definitions.lua",
+        "lines": [
+          1942,
+          1955
+        ]
+      }
+    },
+    {
+      "identity": "broker_gunslinger_keystone_a",
+      "disposition": "SOURCE_INVESTIGATION_INCOMPLETE",
+      "remaining_source_investigation": {
+        "native_stat_identities": [
+          "broker_stacks_gained_of_vulture_keystone"
+        ],
+        "native_producer_index_keys": [
+          "broker_gunslinger_keystone_a",
+          "hook_broker_stack_of_vulture_keystone"
+        ],
+        "production_functions": [
+          "applicability.lua:talent_node_ids_for_definition/setup_requirement_for_definition",
+          "smart_build_optimizer.lua:objectives",
+          "smart_auto_penance.lua:runtime_attempt_available/capture_attempt/process_attempts",
+          "actual module action-selection owner not yet reconciled for this objective"
+        ],
+        "reason": "Individual source-resolvable semantic audit not completed; not an external blocker."
+      },
+      "native_achievement": {
+        "path": "native_source/Darktide-Source-Code-1.13.4/scripts/managers/achievements/achievement_definitions.lua",
+        "lines": [
+          1956,
+          1970
+        ]
+      }
+    },
+    {
+      "identity": "broker_gunslinger_keystone_b",
+      "disposition": "SOURCE_INVESTIGATION_INCOMPLETE",
+      "remaining_source_investigation": {
+        "native_stat_identities": [
+          "broker_stacks_gained_of_vulture_keystone"
+        ],
+        "native_producer_index_keys": [
+          "broker_gunslinger_keystone_b",
+          "hook_broker_stack_of_vulture_keystone"
+        ],
+        "production_functions": [
+          "applicability.lua:talent_node_ids_for_definition/setup_requirement_for_definition",
+          "smart_build_optimizer.lua:objectives",
+          "smart_auto_penance.lua:runtime_attempt_available/capture_attempt/process_attempts",
+          "actual module action-selection owner not yet reconciled for this objective"
+        ],
+        "reason": "Individual source-resolvable semantic audit not completed; not an external blocker."
+      },
+      "native_achievement": {
+        "path": "native_source/Darktide-Source-Code-1.13.4/scripts/managers/achievements/achievement_definitions.lua",
+        "lines": [
+          1971,
+          1985
+        ]
+      }
+    },
+    {
+      "identity": "broker_ruffian_keystone_a",
+      "disposition": "SOURCE_INVESTIGATION_INCOMPLETE",
+      "remaining_source_investigation": {
+        "native_stat_identities": [
+          "broker_times_activated_max_stacks_of_adrenaline_keystone"
+        ],
+        "native_producer_index_keys": [
+          "broker_ruffian_keystone_a",
+          "hook_broker_proc_max_stacks_adrenaline_keystone"
+        ],
+        "production_functions": [
+          "applicability.lua:talent_node_ids_for_definition/setup_requirement_for_definition",
+          "smart_build_optimizer.lua:objectives",
+          "smart_auto_penance.lua:runtime_attempt_available/capture_attempt/process_attempts",
+          "actual module action-selection owner not yet reconciled for this objective"
+        ],
+        "reason": "Individual source-resolvable semantic audit not completed; not an external blocker."
+      },
+      "native_achievement": {
+        "path": "native_source/Darktide-Source-Code-1.13.4/scripts/managers/achievements/achievement_definitions.lua",
+        "lines": [
+          1986,
+          2000
+        ]
+      }
+    },
+    {
+      "identity": "broker_ruffian_keystone_b",
+      "disposition": "SOURCE_INVESTIGATION_INCOMPLETE",
+      "remaining_source_investigation": {
+        "native_stat_identities": [
+          "broker_times_activated_max_stacks_of_adrenaline_keystone"
+        ],
+        "native_producer_index_keys": [
+          "broker_ruffian_keystone_b",
+          "hook_broker_proc_max_stacks_adrenaline_keystone"
+        ],
+        "production_functions": [
+          "applicability.lua:talent_node_ids_for_definition/setup_requirement_for_definition",
+          "smart_build_optimizer.lua:objectives",
+          "smart_auto_penance.lua:runtime_attempt_available/capture_attempt/process_attempts",
+          "actual module action-selection owner not yet reconciled for this objective"
+        ],
+        "reason": "Individual source-resolvable semantic audit not completed; not an external blocker."
+      },
+      "native_achievement": {
+        "path": "native_source/Darktide-Source-Code-1.13.4/scripts/managers/achievements/achievement_definitions.lua",
+        "lines": [
+          2001,
+          2015
+        ]
+      }
+    },
+    {
+      "identity": "broker_anarchist_keystone_a",
+      "disposition": "SOURCE_INVESTIGATION_INCOMPLETE",
+      "remaining_source_investigation": {
+        "native_stat_identities": [
+          "broker_time_spent_max_stacks_chemical_dependency"
+        ],
+        "native_producer_index_keys": [
+          "broker_anarchist_keystone_a",
+          "hook_broker_exited_max_stacks_of_chemical_dependency"
+        ],
+        "production_functions": [
+          "applicability.lua:talent_node_ids_for_definition/setup_requirement_for_definition",
+          "smart_build_optimizer.lua:objectives",
+          "smart_auto_penance.lua:runtime_attempt_available/capture_attempt/process_attempts",
+          "actual module action-selection owner not yet reconciled for this objective"
+        ],
+        "reason": "Individual source-resolvable semantic audit not completed; not an external blocker."
+      },
+      "native_achievement": {
+        "path": "native_source/Darktide-Source-Code-1.13.4/scripts/managers/achievements/achievement_definitions.lua",
+        "lines": [
+          2016,
+          2030
+        ]
+      }
+    },
+    {
+      "identity": "broker_anarchist_keystone_b",
+      "disposition": "SOURCE_INVESTIGATION_INCOMPLETE",
+      "remaining_source_investigation": {
+        "native_stat_identities": [
+          "broker_time_spent_max_stacks_chemical_dependency"
+        ],
+        "native_producer_index_keys": [
+          "broker_anarchist_keystone_b",
+          "hook_broker_exited_max_stacks_of_chemical_dependency"
+        ],
+        "production_functions": [
+          "applicability.lua:talent_node_ids_for_definition/setup_requirement_for_definition",
+          "smart_build_optimizer.lua:objectives",
+          "smart_auto_penance.lua:runtime_attempt_available/capture_attempt/process_attempts",
+          "actual module action-selection owner not yet reconciled for this objective"
+        ],
+        "reason": "Individual source-resolvable semantic audit not completed; not an external blocker."
+      },
+      "native_achievement": {
+        "path": "native_source/Darktide-Source-Code-1.13.4/scripts/managers/achievements/achievement_definitions.lua",
+        "lines": [
+          2031,
+          2045
+        ]
+      }
+    },
+    {
+      "identity": "broker_stimm_celerity_potency",
+      "disposition": "SOURCE_INVESTIGATION_INCOMPLETE",
+      "remaining_source_investigation": {
+        "native_stat_identities": [
+          "broker_stimm_attack_speed_gained_from_stimm"
+        ],
+        "native_producer_index_keys": [
+          "broker_stimm_celerity_potency",
+          "hook_broker_stimm_used"
+        ],
+        "production_functions": [
+          "applicability.lua:talent_node_ids_for_definition/setup_requirement_for_definition",
+          "smart_build_optimizer.lua:objectives",
+          "smart_auto_penance.lua:runtime_attempt_available/capture_attempt/process_attempts",
+          "actual module action-selection owner not yet reconciled for this objective"
+        ],
+        "reason": "Individual source-resolvable semantic audit not completed; not an external blocker."
+      },
+      "native_achievement": {
+        "path": "native_source/Darktide-Source-Code-1.13.4/scripts/managers/achievements/achievement_definitions.lua",
+        "lines": [
+          2046,
+          2061
+        ]
+      }
+    },
+    {
+      "identity": "broker_stimm_hit_weakspots",
+      "disposition": "SOURCE_INVESTIGATION_INCOMPLETE",
+      "remaining_source_investigation": {
+        "native_stat_identities": [
+          "broker_stimm_hit_weakspots"
+        ],
+        "native_producer_index_keys": [
+          "broker_stimm_hit_weakspots",
+          "hook_damage_dealt"
+        ],
+        "production_functions": [
+          "applicability.lua:talent_node_ids_for_definition/setup_requirement_for_definition",
+          "smart_build_optimizer.lua:objectives",
+          "smart_auto_penance.lua:runtime_attempt_available/capture_attempt/process_attempts",
+          "actual module action-selection owner not yet reconciled for this objective"
+        ],
+        "reason": "Individual source-resolvable semantic audit not completed; not an external blocker."
+      },
+      "native_achievement": {
+        "path": "native_source/Darktide-Source-Code-1.13.4/scripts/managers/achievements/achievement_definitions.lua",
+        "lines": [
+          2062,
+          2075
+        ]
+      }
+    },
+    {
+      "identity": "broker_stimm_combat_potency",
+      "disposition": "SOURCE_INVESTIGATION_INCOMPLETE",
+      "remaining_source_investigation": {
+        "native_stat_identities": [
+          "broker_stimm_powerl_level_gained_from_stimm"
+        ],
+        "native_producer_index_keys": [
+          "broker_stimm_combat_potency",
+          "hook_broker_stimm_used"
+        ],
+        "production_functions": [
+          "applicability.lua:talent_node_ids_for_definition/setup_requirement_for_definition",
+          "smart_build_optimizer.lua:objectives",
+          "smart_auto_penance.lua:runtime_attempt_available/capture_attempt/process_attempts",
+          "actual module action-selection owner not yet reconciled for this objective"
+        ],
+        "reason": "Individual source-resolvable semantic audit not completed; not an external blocker."
+      },
+      "native_achievement": {
+        "path": "native_source/Darktide-Source-Code-1.13.4/scripts/managers/achievements/achievement_definitions.lua",
+        "lines": [
+          2076,
+          2091
+        ]
+      }
+    },
+    {
+      "identity": "broker_stimm_heavy_attack_kills",
+      "disposition": "SOURCE_INVESTIGATION_INCOMPLETE",
+      "remaining_source_investigation": {
+        "native_stat_identities": [
+          "broker_stimm_heavy_attack_kills"
+        ],
+        "native_producer_index_keys": [
+          "broker_stimm_heavy_attack_kills",
+          "hook_kill"
+        ],
+        "production_functions": [
+          "applicability.lua:talent_node_ids_for_definition/setup_requirement_for_definition",
+          "smart_build_optimizer.lua:objectives",
+          "smart_auto_penance.lua:runtime_attempt_available/capture_attempt/process_attempts",
+          "actual module action-selection owner not yet reconciled for this objective"
+        ],
+        "reason": "Individual source-resolvable semantic audit not completed; not an external blocker."
+      },
+      "native_achievement": {
+        "path": "native_source/Darktide-Source-Code-1.13.4/scripts/managers/achievements/achievement_definitions.lua",
+        "lines": [
+          2092,
+          2105
+        ]
+      }
+    },
+    {
+      "identity": "broker_stimm_durability_potency",
+      "disposition": "SOURCE_INVESTIGATION_INCOMPLETE",
+      "remaining_source_investigation": {
+        "native_stat_identities": [
+          "broker_stimm_toughness_restored_from_stimm"
+        ],
+        "native_producer_index_keys": [
+          "broker_stimm_durability_potency",
+          "hook_broker_stimm_restored_tougness"
+        ],
+        "production_functions": [
+          "applicability.lua:talent_node_ids_for_definition/setup_requirement_for_definition",
+          "smart_build_optimizer.lua:objectives",
+          "smart_auto_penance.lua:runtime_attempt_available/capture_attempt/process_attempts",
+          "actual module action-selection owner not yet reconciled for this objective"
+        ],
+        "reason": "Individual source-resolvable semantic audit not completed; not an external blocker."
+      },
+      "native_achievement": {
+        "path": "native_source/Darktide-Source-Code-1.13.4/scripts/managers/achievements/achievement_definitions.lua",
+        "lines": [
+          2106,
+          2121
+        ]
+      }
+    },
+    {
+      "identity": "broker_stimm_apply_toxin",
+      "disposition": "SOURCE_INVESTIGATION_INCOMPLETE",
+      "remaining_source_investigation": {
+        "native_stat_identities": [
+          "broker_stimm_apply_toxin"
+        ],
+        "native_producer_index_keys": [
+          "broker_stimm_apply_toxin",
+          "hook_buff"
+        ],
+        "production_functions": [
+          "applicability.lua:talent_node_ids_for_definition/setup_requirement_for_definition",
+          "smart_build_optimizer.lua:objectives",
+          "smart_auto_penance.lua:runtime_attempt_available/capture_attempt/process_attempts",
+          "actual module action-selection owner not yet reconciled for this objective"
+        ],
+        "reason": "Individual source-resolvable semantic audit not completed; not an external blocker."
+      },
+      "native_achievement": {
+        "path": "native_source/Darktide-Source-Code-1.13.4/scripts/managers/achievements/achievement_definitions.lua",
+        "lines": [
+          2122,
+          2135
+        ]
+      }
+    },
+    {
+      "identity": "cryptic_overload_stacking",
+      "disposition": "SOURCE_INVESTIGATION_INCOMPLETE",
+      "remaining_source_investigation": {
+        "native_stat_identities": [
+          "cryptic_overload_keystone_triggers_in_session"
+        ],
+        "native_producer_index_keys": [
+          "cryptic_overload_stacking",
+          "hook_cryptic_overload_keystone_triggered"
+        ],
+        "production_functions": [
+          "applicability.lua:talent_node_ids_for_definition/setup_requirement_for_definition",
+          "smart_build_optimizer.lua:objectives",
+          "smart_auto_penance.lua:runtime_attempt_available/capture_attempt/process_attempts",
+          "actual module action-selection owner not yet reconciled for this objective"
+        ],
+        "reason": "Individual source-resolvable semantic audit not completed; not an external blocker."
+      },
+      "native_achievement": {
+        "path": "native_source/Darktide-Source-Code-1.13.4/scripts/managers/achievements/achievement_definitions.lua",
+        "lines": [
+          2271,
+          2283
+        ]
+      }
+    },
+    {
+      "identity": "cryptic_percent_mission_won_with_dissector_stacks",
+      "disposition": "SOURCE_INVESTIGATION_INCOMPLETE",
+      "remaining_source_investigation": {
+        "native_stat_identities": [
+          "cryptic_percent_mission_won_at_max_dissector_stacks"
+        ],
+        "native_producer_index_keys": [
+          "cryptic_percent_mission_won_with_dissector_stacks",
+          "whole_mission_won"
+        ],
+        "production_functions": [
+          "applicability.lua:talent_node_ids_for_definition/setup_requirement_for_definition",
+          "smart_build_optimizer.lua:objectives",
+          "smart_auto_penance.lua:runtime_attempt_available/capture_attempt/process_attempts",
+          "actual module action-selection owner not yet reconciled for this objective"
+        ],
+        "reason": "Individual source-resolvable semantic audit not completed; not an external blocker."
+      },
+      "native_achievement": {
+        "path": "native_source/Darktide-Source-Code-1.13.4/scripts/managers/achievements/achievement_definitions.lua",
+        "lines": [
+          2636,
+          2651
+        ]
+      }
+    },
+    {
+      "identity": "veteran_2_kills_with_last_round_in_mag",
+      "disposition": "SOURCE_INVESTIGATION_INCOMPLETE",
+      "remaining_source_investigation": {
+        "native_stat_identities": [
+          "max_veteran_2_kills_with_last_round_in_mag"
+        ],
+        "native_producer_index_keys": [
+          "hook_ranged_attack_concluded",
+          "veteran_2_kills_with_last_round_in_mag"
+        ],
+        "production_functions": [
+          "applicability.lua:talent_node_ids_for_definition/setup_requirement_for_definition",
+          "smart_build_optimizer.lua:objectives",
+          "smart_auto_penance.lua:runtime_attempt_available/capture_attempt/process_attempts",
+          "actual module action-selection owner not yet reconciled for this objective"
+        ],
+        "reason": "Individual source-resolvable semantic audit not completed; not an external blocker."
+      },
+      "native_achievement": {
+        "path": "native_source/Darktide-Source-Code-1.13.4/scripts/managers/achievements/achievement_definitions.lua",
+        "lines": [
+          2682,
+          2693
+        ]
+      }
+    },
+    {
+      "identity": "veteran_2_no_melee_damage_taken",
+      "disposition": "SOURCE_INVESTIGATION_INCOMPLETE",
+      "remaining_source_investigation": {
+        "native_stat_identities": [
+          "veteran_min_melee_damage_taken"
+        ],
+        "native_producer_index_keys": [
+          "veteran_2_no_melee_damage_taken",
+          "whole_mission_won"
+        ],
+        "production_functions": [
+          "applicability.lua:talent_node_ids_for_definition/setup_requirement_for_definition",
+          "smart_build_optimizer.lua:objectives",
+          "smart_auto_penance.lua:runtime_attempt_available/capture_attempt/process_attempts",
+          "actual module action-selection owner not yet reconciled for this objective"
+        ],
+        "reason": "Individual source-resolvable semantic audit not completed; not an external blocker."
+      },
+      "native_achievement": {
+        "path": "native_source/Darktide-Source-Code-1.13.4/scripts/managers/achievements/achievement_definitions.lua",
+        "lines": [
+          2694,
+          2703
+        ]
+      }
+    },
+    {
+      "identity": "zelot_2_kill_mutant_charger_with_melee_while_dashing",
+      "disposition": "SOURCE_INVESTIGATION_INCOMPLETE",
+      "remaining_source_investigation": {
+        "native_stat_identities": [
+          "zelot_2_kill_mutant_charger_with_melee_while_dashing"
+        ],
+        "native_producer_index_keys": [
+          "hook_kill",
+          "zelot_2_kill_mutant_charger_with_melee_while_dashing"
+        ],
+        "production_functions": [
+          "applicability.lua:talent_node_ids_for_definition/setup_requirement_for_definition",
+          "smart_build_optimizer.lua:objectives",
+          "smart_auto_penance.lua:runtime_attempt_available/capture_attempt/process_attempts",
+          "actual module action-selection owner not yet reconciled for this objective"
+        ],
+        "reason": "Individual source-resolvable semantic audit not completed; not an external blocker."
+      },
+      "native_achievement": {
+        "path": "native_source/Darktide-Source-Code-1.13.4/scripts/managers/achievements/achievement_definitions.lua",
+        "lines": [
+          2750,
+          2761
+        ]
+      }
+    },
+    {
+      "identity": "zealot_2_kills_of_shocked_enemies_last_15",
+      "disposition": "SOURCE_INVESTIGATION_INCOMPLETE",
+      "remaining_source_investigation": {
+        "native_stat_identities": [
+          "max_zealot_2_kills_of_shocked_enemies_last_15"
+        ],
+        "native_producer_index_keys": [
+          "zealot_2_kills_of_shocked_enemies_last_15"
+        ],
+        "production_functions": [
+          "applicability.lua:talent_node_ids_for_definition/setup_requirement_for_definition",
+          "smart_build_optimizer.lua:objectives",
+          "smart_auto_penance.lua:runtime_attempt_available/capture_attempt/process_attempts",
+          "actual module action-selection owner not yet reconciled for this objective"
+        ],
+        "reason": "Individual source-resolvable semantic audit not completed; not an external blocker."
+      },
+      "native_achievement": {
+        "path": "native_source/Darktide-Source-Code-1.13.4/scripts/managers/achievements/achievement_definitions.lua",
+        "lines": [
+          2762,
+          2776
+        ]
+      }
+    },
+    {
+      "identity": "zealot_2_not_use_ranged_attacks",
+      "disposition": "SOURCE_INVESTIGATION_INCOMPLETE",
+      "remaining_source_investigation": {
+        "native_stat_identities": [
+          "zealot_2_not_use_ranged_attacks"
+        ],
+        "native_producer_index_keys": [
+          "whole_mission_won",
+          "zealot_2_not_use_ranged_attacks"
+        ],
+        "production_functions": [
+          "applicability.lua:talent_node_ids_for_definition/setup_requirement_for_definition",
+          "smart_build_optimizer.lua:objectives",
+          "smart_auto_penance.lua:runtime_attempt_available/capture_attempt/process_attempts",
+          "actual module action-selection owner not yet reconciled for this objective"
+        ],
+        "reason": "Individual source-resolvable semantic audit not completed; not an external blocker."
+      },
+      "native_achievement": {
+        "path": "native_source/Darktide-Source-Code-1.13.4/scripts/managers/achievements/achievement_definitions.lua",
+        "lines": [
+          2777,
+          2788
+        ]
+      }
+    },
+    {
+      "identity": "zealot_2_healed_up_after_resisting_death",
+      "disposition": "SOURCE_INVESTIGATION_INCOMPLETE",
+      "remaining_source_investigation": {
+        "native_stat_identities": [
+          "max_zealot_2_health_healed_with_leech_during_resist_death"
+        ],
+        "native_producer_index_keys": [
+          "hook_zealot_health_leeched_during_resist_death",
+          "zealot_2_healed_up_after_resisting_death"
+        ],
+        "production_functions": [
+          "applicability.lua:talent_node_ids_for_definition/setup_requirement_for_definition",
+          "smart_build_optimizer.lua:objectives",
+          "smart_auto_penance.lua:runtime_attempt_available/capture_attempt/process_attempts",
+          "actual module action-selection owner not yet reconciled for this objective"
+        ],
+        "reason": "Individual source-resolvable semantic audit not completed; not an external blocker."
+      },
+      "native_achievement": {
+        "path": "native_source/Darktide-Source-Code-1.13.4/scripts/managers/achievements/achievement_definitions.lua",
+        "lines": [
+          2789,
+          2798
+        ]
+      }
+    },
+    {
+      "identity": "zealot_2_health_on_last_segment_enough_during_mission",
+      "disposition": "SOURCE_INVESTIGATION_INCOMPLETE",
+      "remaining_source_investigation": {
+        "native_stat_identities": [
+          "zealot_2_fastest_mission_with_low_health"
+        ],
+        "native_producer_index_keys": [
+          "whole_mission_won",
+          "zealot_2_health_on_last_segment_enough_during_mission"
+        ],
+        "production_functions": [
+          "applicability.lua:talent_node_ids_for_definition/setup_requirement_for_definition",
+          "smart_build_optimizer.lua:objectives",
+          "smart_auto_penance.lua:runtime_attempt_available/capture_attempt/process_attempts",
+          "actual module action-selection owner not yet reconciled for this objective"
+        ],
+        "reason": "Individual source-resolvable semantic audit not completed; not an external blocker."
+      },
+      "native_achievement": {
+        "path": "native_source/Darktide-Source-Code-1.13.4/scripts/managers/achievements/achievement_definitions.lua",
+        "lines": [
+          2799,
+          2814
+        ]
+      }
+    },
+    {
+      "identity": "psyker_2_smite_hound_mid_leap",
+      "disposition": "SOURCE_INVESTIGATION_INCOMPLETE",
+      "remaining_source_investigation": {
+        "native_stat_identities": [
+          "smite_hound_mid_leap"
+        ],
+        "native_producer_index_keys": [
+          "chaos_hound_killed",
+          "psyker_2_smite_hound_mid_leap"
+        ],
+        "production_functions": [
+          "applicability.lua:talent_node_ids_for_definition/setup_requirement_for_definition",
+          "smart_build_optimizer.lua:objectives",
+          "smart_auto_penance.lua:runtime_attempt_available/capture_attempt/process_attempts",
+          "actual module action-selection owner not yet reconciled for this objective"
+        ],
+        "reason": "Individual source-resolvable semantic audit not completed; not an external blocker."
+      },
+      "native_achievement": {
+        "path": "native_source/Darktide-Source-Code-1.13.4/scripts/managers/achievements/achievement_definitions.lua",
+        "lines": [
+          2822,
+          2833
+        ]
+      }
+    },
+    {
+      "identity": "psyker_2_edge_kills_last_2_sec",
+      "disposition": "SOURCE_INVESTIGATION_INCOMPLETE",
+      "remaining_source_investigation": {
+        "native_stat_identities": [
+          "max_psyker_2_edge_kills_last_2_sec"
+        ],
+        "native_producer_index_keys": [
+          "psyker_2_edge_kills_last_2_sec"
+        ],
+        "production_functions": [
+          "applicability.lua:talent_node_ids_for_definition/setup_requirement_for_definition",
+          "smart_build_optimizer.lua:objectives",
+          "smart_auto_penance.lua:runtime_attempt_available/capture_attempt/process_attempts",
+          "actual module action-selection owner not yet reconciled for this objective"
+        ],
+        "reason": "Individual source-resolvable semantic audit not completed; not an external blocker."
+      },
+      "native_achievement": {
+        "path": "native_source/Darktide-Source-Code-1.13.4/scripts/managers/achievements/achievement_definitions.lua",
+        "lines": [
+          2834,
+          2848
+        ]
+      }
+    },
+    {
+      "identity": "psyker_2_stay_at_max_souls_for_duration",
+      "disposition": "SOURCE_INVESTIGATION_INCOMPLETE",
+      "remaining_source_investigation": {
+        "native_stat_identities": [
+          "max_psyker_2_time_at_max_souls"
+        ],
+        "native_producer_index_keys": [
+          "hook_psyker_time_at_max_souls",
+          "psyker_2_stay_at_max_souls_for_duration"
+        ],
+        "production_functions": [
+          "applicability.lua:talent_node_ids_for_definition/setup_requirement_for_definition",
+          "smart_build_optimizer.lua:objectives",
+          "smart_auto_penance.lua:runtime_attempt_available/capture_attempt/process_attempts",
+          "actual module action-selection owner not yet reconciled for this objective"
+        ],
+        "reason": "Individual source-resolvable semantic audit not completed; not an external blocker."
+      },
+      "native_achievement": {
+        "path": "native_source/Darktide-Source-Code-1.13.4/scripts/managers/achievements/achievement_definitions.lua",
+        "lines": [
+          2849,
+          2860
+        ]
+      }
+    },
+    {
+      "identity": "psyker_2_perils_of_the_warp_elite_kills",
+      "disposition": "SOURCE_INVESTIGATION_INCOMPLETE",
+      "remaining_source_investigation": {
+        "native_stat_identities": [],
+        "native_producer_index_keys": [
+          "psyker_2_perils_of_the_warp_elite_kills"
+        ],
+        "production_functions": [
+          "applicability.lua:talent_node_ids_for_definition/setup_requirement_for_definition",
+          "smart_build_optimizer.lua:objectives",
+          "smart_auto_penance.lua:runtime_attempt_available/capture_attempt/process_attempts",
+          "actual module action-selection owner not yet reconciled for this objective"
+        ],
+        "reason": "Individual source-resolvable semantic audit not completed; not an external blocker."
+      },
+      "native_achievement": {
+        "path": "native_source/Darktide-Source-Code-1.13.4/scripts/managers/achievements/achievement_definitions.lua",
+        "lines": [
+          2861,
+          2871
+        ]
+      }
+    },
+    {
+      "identity": "psyker_2_elite_or_special_kills_with_smite_last_10_sec",
+      "disposition": "SOURCE_INVESTIGATION_INCOMPLETE",
+      "remaining_source_investigation": {
+        "native_stat_identities": [
+          "max_elite_or_special_kills_with_smite_last_12_sec"
+        ],
+        "native_producer_index_keys": [
+          "elite_or_special_kills_with_smite_last_12_sec",
+          "psyker_2_elite_or_special_kills_with_smite_last_10_sec"
+        ],
+        "production_functions": [
+          "applicability.lua:talent_node_ids_for_definition/setup_requirement_for_definition",
+          "smart_build_optimizer.lua:objectives",
+          "smart_auto_penance.lua:runtime_attempt_available/capture_attempt/process_attempts",
+          "actual module action-selection owner not yet reconciled for this objective"
+        ],
+        "reason": "Individual source-resolvable semantic audit not completed; not an external blocker."
+      },
+      "native_achievement": {
+        "path": "native_source/Darktide-Source-Code-1.13.4/scripts/managers/achievements/achievement_definitions.lua",
+        "lines": [
+          2872,
+          2886
+        ]
+      }
+    },
+    {
+      "identity": "psyker_2_kill_boss_solo_with_smite",
+      "disposition": "SOURCE_INVESTIGATION_INCOMPLETE",
+      "remaining_source_investigation": {
+        "native_stat_identities": [
+          "max_smite_damage_done_to_boss"
+        ],
+        "native_producer_index_keys": [
+          "hook_boss_died",
+          "psyker_2_kill_boss_solo_with_smite"
+        ],
+        "production_functions": [
+          "applicability.lua:talent_node_ids_for_definition/setup_requirement_for_definition",
+          "smart_build_optimizer.lua:objectives",
+          "smart_auto_penance.lua:runtime_attempt_available/capture_attempt/process_attempts",
+          "actual module action-selection owner not yet reconciled for this objective"
+        ],
+        "reason": "Individual source-resolvable semantic audit not completed; not an external blocker."
+      },
+      "native_achievement": {
+        "path": "native_source/Darktide-Source-Code-1.13.4/scripts/managers/achievements/achievement_definitions.lua",
+        "lines": [
+          2887,
+          2898
+        ]
+      }
+    },
+    {
+      "identity": "ogryn_2_bull_rushed_charging_ogryn",
+      "disposition": "SOURCE_INVESTIGATION_INCOMPLETE",
+      "remaining_source_investigation": {
+        "native_stat_identities": [],
+        "native_producer_index_keys": [
+          "ogryn_2_bull_rushed_charging_ogryn"
+        ],
+        "production_functions": [
+          "applicability.lua:talent_node_ids_for_definition/setup_requirement_for_definition",
+          "smart_build_optimizer.lua:objectives",
+          "smart_auto_penance.lua:runtime_attempt_available/capture_attempt/process_attempts",
+          "actual module action-selection owner not yet reconciled for this objective"
+        ],
+        "reason": "Individual source-resolvable semantic audit not completed; not an external blocker."
+      },
+      "native_achievement": {
+        "path": "native_source/Darktide-Source-Code-1.13.4/scripts/managers/achievements/achievement_definitions.lua",
+        "lines": [
+          2905,
+          2912
+        ]
+      }
+    },
+    {
+      "identity": "ogryn_2_win_with_coherency_all_alive_units",
+      "disposition": "SOURCE_INVESTIGATION_INCOMPLETE",
+      "remaining_source_investigation": {
+        "native_stat_identities": [
+          "ogryn_2_win_with_coherency_all_alive_units"
+        ],
+        "native_producer_index_keys": [
+          "ogryn_2_win_with_coherency_all_alive_units",
+          "whole_mission_won"
+        ],
+        "production_functions": [
+          "applicability.lua:talent_node_ids_for_definition/setup_requirement_for_definition",
+          "smart_build_optimizer.lua:objectives",
+          "smart_auto_penance.lua:runtime_attempt_available/capture_attempt/process_attempts",
+          "actual module action-selection owner not yet reconciled for this objective"
+        ],
+        "reason": "Individual source-resolvable semantic audit not completed; not an external blocker."
+      },
+      "native_achievement": {
+        "path": "native_source/Darktide-Source-Code-1.13.4/scripts/managers/achievements/achievement_definitions.lua",
+        "lines": [
+          2925,
+          2939
+        ]
+      }
+    },
+    {
+      "identity": "ogryn_2_bull_rushed_100_enemies",
+      "disposition": "SOURCE_INVESTIGATION_INCOMPLETE",
+      "remaining_source_investigation": {
+        "native_stat_identities": [
+          "max_ogryn_2_lunge_number_of_enemies_hit"
+        ],
+        "native_producer_index_keys": [
+          "hook_lunge_stop",
+          "ogryn_2_bull_rushed_100_enemies"
+        ],
+        "production_functions": [
+          "applicability.lua:talent_node_ids_for_definition/setup_requirement_for_definition",
+          "smart_build_optimizer.lua:objectives",
+          "smart_auto_penance.lua:runtime_attempt_available/capture_attempt/process_attempts",
+          "actual module action-selection owner not yet reconciled for this objective"
+        ],
+        "reason": "Individual source-resolvable semantic audit not completed; not an external blocker."
+      },
+      "native_achievement": {
+        "path": "native_source/Darktide-Source-Code-1.13.4/scripts/managers/achievements/achievement_definitions.lua",
+        "lines": [
+          2940,
+          2951
+        ]
+      }
+    },
+    {
+      "identity": "ogryn_2_bull_rushed_70_within_25_seconds",
+      "disposition": "SOURCE_INVESTIGATION_INCOMPLETE",
+      "remaining_source_investigation": {
+        "native_stat_identities": [
+          "max_ogryn_2_lunge_distance_last_x_seconds"
+        ],
+        "native_producer_index_keys": [
+          "ogryn_2_bull_rushed_70_within_25_seconds",
+          "ogryn_2_lunge_distance_last_x_seconds"
+        ],
+        "production_functions": [
+          "applicability.lua:talent_node_ids_for_definition/setup_requirement_for_definition",
+          "smart_build_optimizer.lua:objectives",
+          "smart_auto_penance.lua:runtime_attempt_available/capture_attempt/process_attempts",
+          "actual module action-selection owner not yet reconciled for this objective"
+        ],
+        "reason": "Individual source-resolvable semantic audit not completed; not an external blocker."
+      },
+      "native_achievement": {
+        "path": "native_source/Darktide-Source-Code-1.13.4/scripts/managers/achievements/achievement_definitions.lua",
+        "lines": [
+          2952,
+          2966
+        ]
+      }
+    },
+    {
+      "identity": "ogryn_2_bull_rushed_4_ogryns",
+      "disposition": "SOURCE_INVESTIGATION_INCOMPLETE",
+      "remaining_source_investigation": {
+        "native_stat_identities": [
+          "max_ogryns_bullrushed"
+        ],
+        "native_producer_index_keys": [
+          "hook_lunge_stop",
+          "ogryn_2_bull_rushed_4_ogryns"
+        ],
+        "production_functions": [
+          "applicability.lua:talent_node_ids_for_definition/setup_requirement_for_definition",
+          "smart_build_optimizer.lua:objectives",
+          "smart_auto_penance.lua:runtime_attempt_available/capture_attempt/process_attempts",
+          "actual module action-selection owner not yet reconciled for this objective"
+        ],
+        "reason": "Individual source-resolvable semantic audit not completed; not an external blocker."
+      },
+      "native_achievement": {
+        "path": "native_source/Darktide-Source-Code-1.13.4/scripts/managers/achievements/achievement_definitions.lua",
+        "lines": [
+          2967,
+          2978
+        ]
+      }
+    },
+    {
+      "identity": "ogryn_gunner_melee",
+      "disposition": "SOURCE_INVESTIGATION_INCOMPLETE",
+      "remaining_source_investigation": {
+        "native_stat_identities": [
+          "total_ogryn_gunner_melee"
+        ],
+        "native_producer_index_keys": [
+          "chaos_ogryn_gunner_killed",
+          "ogryn_gunner_melee"
+        ],
+        "production_functions": [
+          "applicability.lua:talent_node_ids_for_definition/setup_requirement_for_definition",
+          "smart_build_optimizer.lua:objectives",
+          "smart_auto_penance.lua:runtime_attempt_available/capture_attempt/process_attempts",
+          "actual module action-selection owner not yet reconciled for this objective"
+        ],
+        "reason": "Individual source-resolvable semantic audit not completed; not an external blocker."
+      },
+      "native_achievement": {
+        "path": "native_source/Darktide-Source-Code-1.13.4/scripts/managers/achievements/achievement_definitions.lua",
+        "lines": [
+          3387,
+          3396
+        ]
+      }
+    },
+    {
+      "identity": "ogryn_gunner_shot_dodged",
+      "disposition": "SOURCE_INVESTIGATION_INCOMPLETE",
+      "remaining_source_investigation": {
+        "native_stat_identities": [
+          "ogryn_gunner_shot_dodged"
+        ],
+        "native_producer_index_keys": [
+          "hook_dodged_attack",
+          "ogryn_gunner_shot_dodged"
+        ],
+        "production_functions": [
+          "applicability.lua:talent_node_ids_for_definition/setup_requirement_for_definition",
+          "smart_build_optimizer.lua:objectives",
+          "smart_auto_penance.lua:runtime_attempt_available/capture_attempt/process_attempts",
+          "actual module action-selection owner not yet reconciled for this objective"
+        ],
+        "reason": "Individual source-resolvable semantic audit not completed; not an external blocker."
+      },
+      "native_achievement": {
+        "path": "native_source/Darktide-Source-Code-1.13.4/scripts/managers/achievements/achievement_definitions.lua",
+        "lines": [
+          3532,
+          3541
+        ]
+      }
+    },
+    {
+      "identity": "consecutive_headshots",
+      "disposition": "SOURCE_INVESTIGATION_INCOMPLETE",
+      "remaining_source_investigation": {
+        "native_stat_identities": [
+          "max_head_shot_in_a_row"
+        ],
+        "native_producer_index_keys": [
+          "consecutive_headshots",
+          "head_shot_kills_in_a_row"
+        ],
+        "production_functions": [
+          "applicability.lua:talent_node_ids_for_definition/setup_requirement_for_definition",
+          "smart_build_optimizer.lua:objectives",
+          "smart_auto_penance.lua:runtime_attempt_available/capture_attempt/process_attempts",
+          "actual module action-selection owner not yet reconciled for this objective"
+        ],
+        "reason": "Individual source-resolvable semantic audit not completed; not an external blocker."
+      },
+      "native_achievement": {
+        "path": "native_source/Darktide-Source-Code-1.13.4/scripts/managers/achievements/achievement_definitions.lua",
+        "lines": [
+          5391,
+          5400
+        ]
+      }
+    },
+    {
+      "identity": "fast_headshot_1",
+      "disposition": "SOURCE_INVESTIGATION_INCOMPLETE",
+      "remaining_source_investigation": {
+        "native_stat_identities": [
+          "max_head_shot_kills_last_10_sec"
+        ],
+        "native_producer_index_keys": [
+          "fast_headshot_1",
+          "head_shot_kills_last_10_sec"
+        ],
+        "production_functions": [
+          "applicability.lua:talent_node_ids_for_definition/setup_requirement_for_definition",
+          "smart_build_optimizer.lua:objectives",
+          "smart_auto_penance.lua:runtime_attempt_available/capture_attempt/process_attempts",
+          "actual module action-selection owner not yet reconciled for this objective"
+        ],
+        "reason": "Individual source-resolvable semantic audit not completed; not an external blocker."
+      },
+      "native_achievement": {
+        "path": "native_source/Darktide-Source-Code-1.13.4/scripts/managers/achievements/achievement_definitions.lua",
+        "lines": [
+          5445,
+          5460
+        ]
+      }
+    },
+    {
+      "identity": "fast_headshot_2",
+      "disposition": "SOURCE_INVESTIGATION_INCOMPLETE",
+      "remaining_source_investigation": {
+        "native_stat_identities": [
+          "max_head_shot_kills_last_10_sec"
+        ],
+        "native_producer_index_keys": [
+          "fast_headshot_2",
+          "head_shot_kills_last_10_sec"
+        ],
+        "production_functions": [
+          "applicability.lua:talent_node_ids_for_definition/setup_requirement_for_definition",
+          "smart_build_optimizer.lua:objectives",
+          "smart_auto_penance.lua:runtime_attempt_available/capture_attempt/process_attempts",
+          "actual module action-selection owner not yet reconciled for this objective"
+        ],
+        "reason": "Individual source-resolvable semantic audit not completed; not an external blocker."
+      },
+      "native_achievement": {
+        "path": "native_source/Darktide-Source-Code-1.13.4/scripts/managers/achievements/achievement_definitions.lua",
+        "lines": [
+          5445,
+          5460
+        ]
+      }
+    },
+    {
+      "identity": "fast_headshot_3",
+      "disposition": "SOURCE_INVESTIGATION_INCOMPLETE",
+      "remaining_source_investigation": {
+        "native_stat_identities": [
+          "max_head_shot_kills_last_10_sec"
+        ],
+        "native_producer_index_keys": [
+          "fast_headshot_3",
+          "head_shot_kills_last_10_sec"
+        ],
+        "production_functions": [
+          "applicability.lua:talent_node_ids_for_definition/setup_requirement_for_definition",
+          "smart_build_optimizer.lua:objectives",
+          "smart_auto_penance.lua:runtime_attempt_available/capture_attempt/process_attempts",
+          "actual module action-selection owner not yet reconciled for this objective"
+        ],
+        "reason": "Individual source-resolvable semantic audit not completed; not an external blocker."
+      },
+      "native_achievement": {
+        "path": "native_source/Darktide-Source-Code-1.13.4/scripts/managers/achievements/achievement_definitions.lua",
+        "lines": [
+          5445,
+          5460
+        ]
+      }
+    }
+  ],
+  "general_generated_scope": [
+    {
+      "generator": "old_numeric_target_family",
+      "pattern": "kill_renegades_{index:%d}",
+      "line": 3195,
+      "status": "SCOPE_RECONCILIATION_INCOMPLETE"
+    },
+    {
+      "generator": "old_numeric_target_family",
+      "pattern": "kill_cultists_{index:%d}",
+      "line": 3289,
+      "status": "SCOPE_RECONCILIATION_INCOMPLETE"
+    },
+    {
+      "generator": "old_numeric_target_family",
+      "pattern": "kill_chaos_{index:%d}",
+      "line": 3372,
+      "status": "SCOPE_RECONCILIATION_INCOMPLETE"
+    },
+    {
+      "generator": "old_numeric_target_family",
+      "pattern": "scan_{index:%d}",
+      "line": 3840,
+      "status": "SCOPE_RECONCILIATION_INCOMPLETE"
+    },
+    {
+      "generator": "old_numeric_target_family",
+      "pattern": "hack_{index:%d}",
+      "line": 3854,
+      "status": "SCOPE_RECONCILIATION_INCOMPLETE"
+    },
+    {
+      "generator": "old_numeric_target_family",
+      "pattern": "mission_circumstace_{index:%d}",
+      "line": 3895,
+      "status": "SCOPE_RECONCILIATION_INCOMPLETE"
+    },
+    {
+      "generator": "old_numeric_target_family",
+      "pattern": "multi_class_{index:%d}",
+      "line": 5029,
+      "status": "SCOPE_RECONCILIATION_INCOMPLETE"
+    },
+    {
+      "generator": "old_numeric_target_family",
+      "pattern": "path_of_trust_{index:%d}",
+      "line": 5137,
+      "status": "SCOPE_RECONCILIATION_INCOMPLETE"
+    },
+    {
+      "generator": "old_numeric_target_family",
+      "pattern": "revive_{index:%d}",
+      "line": 5156,
+      "status": "SCOPE_RECONCILIATION_INCOMPLETE"
+    },
+    {
+      "generator": "old_numeric_target_family",
+      "pattern": "assists_{index:%d}",
+      "line": 5170,
+      "status": "SCOPE_RECONCILIATION_INCOMPLETE"
+    },
+    {
+      "generator": "old_numeric_target_family",
+      "pattern": "deployables_{index:%d}",
+      "line": 5218,
+      "status": "SCOPE_RECONCILIATION_INCOMPLETE"
+    },
+    {
+      "generator": "old_numeric_target_family",
+      "pattern": "boss_fast_{index:%d}",
+      "line": 5402,
+      "status": "SCOPE_RECONCILIATION_INCOMPLETE"
+    },
+    {
+      "generator": "old_numeric_target_family",
+      "pattern": "fast_enemies_{index:%d}",
+      "line": 5416,
+      "status": "SCOPE_RECONCILIATION_INCOMPLETE"
+    },
+    {
+      "generator": "old_numeric_target_family",
+      "pattern": "fast_headshot_{index:%d}",
+      "line": 5445,
+      "status": "ACCOUNTED_HEADSHOT_FAMILY"
+    },
+    {
+      "generator": "old_numeric_target_family",
+      "pattern": "fast_blocks_{index:%d}",
+      "line": 5485,
+      "status": "SCOPE_RECONCILIATION_INCOMPLETE"
+    },
+    {
+      "generator": "old_numeric_target_family",
+      "pattern": "consecutive_dodge_{index:%d}",
+      "line": 5502,
+      "status": "SCOPE_RECONCILIATION_INCOMPLETE"
+    },
+    {
+      "generator": "old_numeric_target_family",
+      "pattern": "flawless_mission_{index:%d}",
+      "line": 5516,
+      "status": "SCOPE_RECONCILIATION_INCOMPLETE"
+    }
+  ],
+  "accuracy_mode_records_count": 65,
+  "accuracy_scope": "Unproven selected configuration eligibility and inherited/conditional branches remain deferred. Implement source-confirmed N02 changes only. Preserve conservative exclusions.",
+  "remaining_scope": [
+    "Complete general/non-class/generated native objective scope reconciliation and individual mandatory/optional talent/effect/active-owner routes for unresolved objective records.",
+    "Complete exact selected native configurations, generated/inherited modes, weapon-specific min-hold and eligibility paths for N02; action inventory is not final eligibility proof.",
+    "Complete registered scenario/field assertions for objective records without mapping; later complete acceptance batch."
+  ]
+}

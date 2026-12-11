@@ -1,0 +1,8 @@
+{
+    "name": "MissionBrief",
+    "description": "Pokazuje najważniejsze informacje o misji na ekranie ładowania.",
+    "version": "1.12-pl-lite-1",
+    "author": "alxl (wersja PL Lite dla modpacka, za zgodą autora)",
+    "homepage": "https://www.nexusmods.com/warhammer40kdarktide/mods/387",
+    "source": "https://github.com/ItsAlxl/darktide-mods/tree/main/MissionBrief"
+}

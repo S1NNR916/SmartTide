@@ -1,0 +1,34 @@
+[
+  {
+    "id": "R01-CONTACT-OFFLINE53-1",
+    "original_ordinal": 8,
+    "area": "P3-EXACT-MARKS",
+    "requirement": "Each of M1/M2/M3 exact native action_bash_start to action_bash_heavy; two raw hold steps with duration .25 and false release window 1.5, native .35 chain gate distinct.",
+    "source_contract": "SOURCE_IMPLEMENTED_53_AWAITING_EXTERNAL_VALIDATION",
+    "executable_acceptance": "NOT_ATTEMPTED"
+  },
+  {
+    "id": "R01-CONTACT-OFFLINE53-2",
+    "original_ordinal": 8,
+    "area": "P3-REJECT-ALTERED",
+    "requirement": "One-step fallback, changed root/endpoint, mixed inputs, extra parser flags, aliases or auto-complete cannot advertise heavy route.",
+    "source_contract": "SOURCE_IMPLEMENTED_53_AWAITING_EXTERNAL_VALIDATION",
+    "executable_acceptance": "NOT_ATTEMPTED"
+  },
+  {
+    "id": "R01-CONTACT-OFFLINE53-3",
+    "original_ordinal": 8,
+    "area": "P3-CONSUMER",
+    "requirement": "Existing SmartAiming export and Defense timing consume separate parser duration, chain time, native scale and raw false; existing Core remains input owner.",
+    "source_contract": "SOURCE_IMPLEMENTED_53_AWAITING_EXTERNAL_VALIDATION",
+    "executable_acceptance": "NOT_ATTEMPTED"
+  },
+  {
+    "id": "R01-CONTACT-OFFLINE53-4",
+    "original_ordinal": 8,
+    "area": "P3-PRESERVE-OTHER",
+    "requirement": "Existing Arc unbounded light, ordinary direct Extra press and unrelated conservative raw_step semantics unchanged.",
+    "source_contract": "SOURCE_IMPLEMENTED_53_AWAITING_EXTERNAL_VALIDATION",
+    "executable_acceptance": "NOT_ATTEMPTED"
+  }
+]

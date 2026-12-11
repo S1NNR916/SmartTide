@@ -1,0 +1,532 @@
+{
+  "unit_id": "MELEE02-DIRECT-COMPARISON",
+  "canonical_class": "PRODUCTION",
+  "canonical_priority": "P2",
+  "batch_id": "DEV_29",
+  "original_requirement_ids": [
+    1,
+    2,
+    5,
+    9,
+    10,
+    12,
+    21,
+    22,
+    23,
+    24,
+    44,
+    47
+  ],
+  "dependencies_original_union": [
+    "C01-HOLD",
+    "C02-CONTEXT",
+    "MELEE01-CONTACT-FORECAST",
+    "MELEE01-ORDERED-BRANCH",
+    "S03-BUDGET"
+  ],
+  "depends_on_batches": [
+    "DEV_01",
+    "DEV_02",
+    "DEV_21",
+    "DEV_22",
+    "DEV_24"
+  ],
+  "internal_dependency_members": [],
+  "external_evidence_dependencies": [],
+  "binding_resolution_notes": [],
+  "implementation_checklist_deduplicated": [
+    "Extend existing SmartMeleeDecisionEngine eligible and root_jobs35 narrowly for source-proven direct special (edge.kind==special, actual action.kind==sweep, native_special_class146==direct and special_behavior==direct). Exclude block/parry, toggle, special-windup, projectile, utility and unknown. Check suppression, force-normal, resource/commitment and safety, not new broad admission. Label the copied edge _sms_special_behavior=direct, use source entry and actual native parser raw key. Root fairness still evaluates ordinary L/H before discretionary duplicate variants.",
+    "In SmartMeleeActionTiming.native_root_edges146 and SmartMeleeCombatPlanner.decision_plan include idle direct special only if actual current handler has no running action, action_input_is_currently_valid AND _valid_action_from_action_input resolve exact sweep for special_action. This is necessary for blade templates whose action_wield omits special but idle base action exposes it. Do not invent a wield link; while wielding, only actual running native chain is legal. Use existing native_admission146 at input boundary for exact action. For later chain use projected source key, ordered native alternatives and actual start/chain deadlines, not live validator for fictional future.",
+    "Extend existing legal_root_probe_next22/decision_plan root geometry to validate exact direct sweep for same target and native profile/envelope; do not widen ordinary reach or create a separate target selector. Use Engine.project native scalar damage and existing action_features/attack_utility/safety with direct_special_penalty constraints. Preserve weak/control-only penalty; if body damage is zero and impact uncertain, do not claim kill or guaranteed stagger. Allow demonstrated native impact/control to enter comparable bounded utility, not an unconditional HP bonus.",
+    "After selected direct sweep use Engine.choose existing path health/time update and decision_edges actual continuation. For knife jab, score jab first contact and both release alternatives at actual timing (same heavy-profile action, distinct input/timing); for P2 overhead score first hit then L special_2 or H ordinary; for each blade uppercut use its actual return. Account for final sweep overlap floor and native time scaling; avoid counting terminal utility without initial contact or counting first hit twice. Do not claim a predicted hit is confirmed. Rebuild on actual new action generation.",
+    "In build_plan keep fallback search and native_chain_tactical_candidate146 only for genuinely unrepresented routes or when exact native evidence unavailable. Do not let terminal-only heuristic override a fully compared direct sequence or issue duplicate special. _smart_melee_apply_input routes selected direct to existing special_input and note_special_injected/direct_post146. Revalidate exact action/start/context/raw and current manual/guard owner; no extra synthetic LMB or direct native call. Preserve current direct recovery and no repeated pending special.",
+    "Extend exact direct sweep alternatives to action_special_uppercut (M1 shovel), action_weapon_special and action_weapon_special_2 (three clubs), and action_special (two pickaxes). Preserve native action start/chain and same-geometry current target, armor, action-specific timing, and current normal L/H competitor. For clubs, second slap is chain-only; activation_cooldown on sweep is not a resource debit or native kind gate. Use actual ogryn_club_special profile, including super_armor no_damage and impact, no arbitrary offensive utility floor. Carry exact subsequent native node: M1 actual normal windup, M2/M3 distinct punch roots/profiles. Pickaxes: project bounded same-target subsequent benefit from native on_hit weapon_special/item-match equipped proc, +0.1 damage_taken_modifier for 5s, max1 this proc. Preserve existing other modifier and observed buffs, no multiplicative/double count or predicted server hit. Reacquire actual geometry before any follow-up, particularly pull. Do not inject a new raw input or native buff, never treat a pure push as direct sweep.",
+    "Pass bounded native direct edge and exact successor to existing decision comparator; keep same final special_input / direct_post146 / shock_direct_post137 ownership and legal admission. Use existing target/damage snapshot and shared budget."
+  ],
+  "defining_contract": {
+    "source": "validation/requirements_b18/IMPLEMENTATION_WORK_QUEUE.json",
+    "contract": {
+      "unit_id": "MELEE02-DIRECT-COMPARISON",
+      "priority": "P2",
+      "change_class": "PRODUCTION",
+      "disposition": "CONFIRMED_PRODUCTION_CHANGE_REQUIRED",
+      "original_requirement_ids": [
+        1,
+        2,
+        5,
+        9,
+        21,
+        22,
+        23,
+        24,
+        47
+      ],
+      "affected_identities": [
+        "ogryn_combatblade_p1_m1",
+        "ogryn_combatblade_p1_m2",
+        "ogryn_combatblade_p1_m3",
+        "combatknife_p1_m1",
+        "combatknife_p1_m2",
+        "combatsword_p2_m1",
+        "combatsword_p2_m2",
+        "combatsword_p2_m3"
+      ],
+      "dependencies": [
+        "C01-HOLD",
+        "C02-CONTEXT",
+        "MELEE01-ORDERED-BRANCH",
+        "S03-BUDGET"
+      ],
+      "defect": "Engine.eligible excludes kind=special even for genuine direct damaging sweep; exact root and future sequence exclude eight assigned native specials. Fallback search and chain_tactical_candidate146 are real but terminal/static utility, not exact first contact plus native continuation. Ogryn blade wield lacks special_action despite idle direct special start_input. Root adapter only restores observed windup, not direct special. The gap is comparison/admission representation, not absent native execution.",
+      "production_or_acceptance_files": [
+        {
+          "path": "install/mods/SmartMelee/scripts/mods/SmartMelee/SmartMeleeWeaponCatalog.lua",
+          "function": "legal_root_probe_next22 / profile_features",
+          "lines": "146-234,307-340"
+        },
+        {
+          "path": "install/mods/SmartMelee/scripts/mods/SmartMelee/SmartMeleeNativeActionGraph.lua",
+          "function": "decision_edges / combo_edge_time18",
+          "lines": "254-300,392-516"
+        },
+        {
+          "path": "install/mods/SmartMelee/scripts/mods/SmartMelee/SmartMeleeActionTiming.lua",
+          "function": "native_root_windup146 / native_root_edges146 / native_admission146 / native_condition146",
+          "lines": "419-556,622-628"
+        },
+        {
+          "path": "install/mods/SmartMelee/scripts/mods/SmartMelee/SmartMeleeCombatPlanner.lua",
+          "function": "decision_plan / build_plan",
+          "lines": "78-221,279-333,509-756"
+        },
+        {
+          "path": "install/mods/SmartMelee/scripts/mods/SmartMelee/SmartMeleeDecisionEngine.lua",
+          "function": "measure_target / Engine.project / eligible / root_jobs35 / Engine.choose",
+          "lines": "187-406,622-670,772-1420"
+        },
+        {
+          "path": "install/mods/SmartMelee/scripts/mods/SmartMelee/SmartMeleeSpecialSemantics.lua",
+          "function": "special_behavior / action_features / estimate_action_damage",
+          "lines": "6-125,128-180,354-470"
+        },
+        {
+          "path": "install/mods/SmartMelee/scripts/mods/SmartMelee/SmartMeleePlanLifecycle.lua",
+          "function": "update_plan",
+          "lines": "30-323"
+        },
+        {
+          "path": "install/mods/SmartMelee/scripts/mods/SmartMelee/SmartMeleeAttackExecutor.lua",
+          "function": "_smart_melee_apply_input",
+          "lines": "474-1395"
+        },
+        {
+          "path": "install/mods/SmartMelee/scripts/mods/SmartMelee/SmartMeleeTrigger.lua",
+          "function": "native guard and windup ownership",
+          "lines": "550-608"
+        },
+        {
+          "path": "install/mods/SmartMelee/scripts/mods/SmartMelee/SmartMeleeWeaponExceptions.lua",
+          "function": "native_special_class146",
+          "lines": "46-74"
+        },
+        {
+          "path": "install/mods/SmartMelee/scripts/mods/SmartMelee/SmartMeleeChainSearch.lua",
+          "function": "preferred_special_edge / search",
+          "lines": "6-125,158-360"
+        },
+        {
+          "path": "install/mods/SmartMelee/scripts/mods/SmartMelee/SmartMeleeNativeChainRouting.lua",
+          "function": "native_route_search146 / chain_tactical_candidate146",
+          "lines": "343-419,1192-1290"
+        },
+        {
+          "path": "install/mods/SmartMelee/scripts/mods/SmartMelee/SmartMeleeSpecialInputTransactions.lua",
+          "function": "special_input",
+          "lines": "274-515"
+        },
+        {
+          "path": "install/mods/SmartMelee/scripts/mods/SmartMelee/SmartMeleeSpecialPostState.lua",
+          "function": "note_special_injected / direct_post146 / special_post_policy",
+          "lines": "71-119,182-276,360-374"
+        },
+        {
+          "path": "install/mods/SmartMelee/scripts/mods/SmartMelee/SmartMeleeNativeActionGraph.lua",
+          "function": "direct_special_penalty",
+          "lines": "6-35"
+        }
+      ],
+      "native_references": [
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/combat_blades/ogryn_combatblade_p1_m1.lua",
+          "function": "action_special_uppercut",
+          "lines": "985-1064"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/combat_blades/ogryn_combatblade_p1_m2.lua",
+          "function": "action_special_uppercut",
+          "lines": "1018-1098"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/combat_blades/ogryn_combatblade_p1_m3.lua",
+          "function": "action_special_uppercut",
+          "lines": "974-1054"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/combat_knives/combatknife_p1_m1.lua",
+          "function": "action_special_jab / action_melee_start_left_jab_combo / action_left_heavy_jab_combo",
+          "lines": "881-1074"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/combat_knives/combatknife_p1_m2.lua",
+          "function": "action_special_jab / action_melee_start_left_jab_combo / action_left_heavy_jab_combo",
+          "lines": "957-1149"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/combat_swords/combatsword_p2_m1.lua",
+          "function": "action_attack_special / action_melee_start_special / action_attack_special_2",
+          "lines": "952-1176"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/combat_swords/combatsword_p2_m2.lua",
+          "function": "action_attack_special / action_melee_start_special / action_attack_special_2",
+          "lines": "948-1172"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/combat_swords/combatsword_p2_m3.lua",
+          "function": "action_attack_special / action_melee_start_special / action_attack_special_2",
+          "lines": "1023-1248"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/combat_blades/settings_templates/combat_blade_damage_profile_templates.lua",
+          "function": "special_uppercut_plus",
+          "lines": "1160-1269"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/combat_knives/settings_templates/combat_knife_damage_profile_templates.lua",
+          "function": "jab_special",
+          "lines": "542-638"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/combat_swords/settings_templates/combatsword_damage_profile_templates.lua",
+          "function": "light_combatsword_p2_special / light_combatsword_p2_special_followup",
+          "lines": "906-995,379-456"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/utilities/action/action_handler.lua",
+          "function": "_valid_action_from_action_input / _validate_chain_action",
+          "lines": "846-934"
+        }
+      ],
+      "existing_state": [
+        "Engine root_jobs35 / path / projected health and contact probabilities",
+        "decision_edges topology, chain entries, _sms_special_behavior",
+        "existing ctx.status.action_geometry22, native_reach, current target/epoch and plan budget",
+        "native exact selected branch; _smart_melee_direct_pending146 / _smart_melee_direct_recovery146"
+      ],
+      "required_edits": [
+        "Extend existing SmartMeleeDecisionEngine eligible and root_jobs35 narrowly for source-proven direct special (edge.kind==special, actual action.kind==sweep, native_special_class146==direct and special_behavior==direct). Exclude block/parry, toggle, special-windup, projectile, utility and unknown. Check suppression, force-normal, resource/commitment and safety, not new broad admission. Label the copied edge _sms_special_behavior=direct, use source entry and actual native parser raw key. Root fairness still evaluates ordinary L/H before discretionary duplicate variants.",
+        "In SmartMeleeActionTiming.native_root_edges146 and SmartMeleeCombatPlanner.decision_plan include idle direct special only if actual current handler has no running action, action_input_is_currently_valid AND _valid_action_from_action_input resolve exact sweep for special_action. This is necessary for blade templates whose action_wield omits special but idle base action exposes it. Do not invent a wield link; while wielding, only actual running native chain is legal. Use existing native_admission146 at input boundary for exact action. For later chain use projected source key, ordered native alternatives and actual start/chain deadlines, not live validator for fictional future.",
+        "Extend existing legal_root_probe_next22/decision_plan root geometry to validate exact direct sweep for same target and native profile/envelope; do not widen ordinary reach or create a separate target selector. Use Engine.project native scalar damage and existing action_features/attack_utility/safety with direct_special_penalty constraints. Preserve weak/control-only penalty; if body damage is zero and impact uncertain, do not claim kill or guaranteed stagger. Allow demonstrated native impact/control to enter comparable bounded utility, not an unconditional HP bonus.",
+        "After selected direct sweep use Engine.choose existing path health/time update and decision_edges actual continuation. For knife jab, score jab first contact and both release alternatives at actual timing (same heavy-profile action, distinct input/timing); for P2 overhead score first hit then L special_2 or H ordinary; for each blade uppercut use its actual return. Account for final sweep overlap floor and native time scaling; avoid counting terminal utility without initial contact or counting first hit twice. Do not claim a predicted hit is confirmed. Rebuild on actual new action generation.",
+        "In build_plan keep fallback search and native_chain_tactical_candidate146 only for genuinely unrepresented routes or when exact native evidence unavailable. Do not let terminal-only heuristic override a fully compared direct sequence or issue duplicate special. _smart_melee_apply_input routes selected direct to existing special_input and note_special_injected/direct_post146. Revalidate exact action/start/context/raw and current manual/guard owner; no extra synthetic LMB or direct native call. Preserve current direct recovery and no repeated pending special."
+      ],
+      "invariants": [
+        "One writer, one selected legal branch, exact native start/terminal; no independent direct-special scheduler",
+        "No guard/parry/toggle auto-off introduced; no default pressure/spam threshold",
+        "Same target, health, pose, current simulation/epoch and bounded shared budget",
+        "Native damage and impact estimates separate from hit receipt; no hit invented",
+        "No release before final overlap or admission on replaced context"
+      ],
+      "development_completion": [
+        "All eight direct specials enter exact comparable path when natively admitted; blade idle and wield distinguished; first and continuation contacts compare to ordinary routes under same budget",
+        "Existing weak direct special rejection and ordinary native paths remain",
+        "Native executor uses existing direct transaction and parser; no extra owner or duplicate special request"
+      ],
+      "future_acceptance": [
+        "Each of eight marks: low-value normal wins; useful direct high-value case and exact native parser start; occlusion, guard, manual, no premature chain, terminal; blade idle and per-mark push; knife L vs H same profile; P2 two contacts and exact next input. Future controlled and live evidence as appropriate."
+      ],
+      "latest_source_precheck": "Read latest branch, staged and unstaged work for these exact functions. Retain any newer equivalent fix. Do not reset to 0412-02. After each coherent production change update CURRENT_SCOPE_143.json and WORK_STATE.md, commit and immediately push smartfamily-143-b18 before next; preserve AGENTS.md rule. No validation; acceptance infrastructure in separate commits.",
+      "remaining_source_investigation": []
+    }
+  },
+  "additive_contracts": [
+    {
+      "source": "validation/requirements_b18/IMPLEMENTATION_WORK_QUEUE.json",
+      "contract": {
+        "existing_unit_id": "MELEE02-DIRECT-COMPARISON",
+        "additional_identities": [
+          "ogryn_club_p1_m1",
+          "ogryn_club_p2_m1",
+          "ogryn_club_p2_m2",
+          "ogryn_club_p2_m3",
+          "ogryn_pickaxe_2h_p1_m1",
+          "ogryn_pickaxe_2h_p1_m2"
+        ],
+        "precise_delta": [
+          "Extend exact direct sweep alternatives to action_special_uppercut (M1 shovel), action_weapon_special and action_weapon_special_2 (three clubs), and action_special (two pickaxes). Preserve native action start/chain and same-geometry current target, armor, action-specific timing, and current normal L/H competitor. For clubs, second slap is chain-only; activation_cooldown on sweep is not a resource debit or native kind gate. Use actual ogryn_club_special profile, including super_armor no_damage and impact, no arbitrary offensive utility floor. Carry exact subsequent native node: M1 actual normal windup, M2/M3 distinct punch roots/profiles. Pickaxes: project bounded same-target subsequent benefit from native on_hit weapon_special/item-match equipped proc, +0.1 damage_taken_modifier for 5s, max1 this proc. Preserve existing other modifier and observed buffs, no multiplicative/double count or predicted server hit. Reacquire actual geometry before any follow-up, particularly pull. Do not inject a new raw input or native buff, never treat a pure push as direct sweep."
+        ],
+        "production_or_acceptance_files": [
+          {
+            "path": "install/mods/SmartMelee/scripts/mods/SmartMelee/SmartMeleeDecisionEngine.lua",
+            "functions_and_lines": "eligible:399-405; project:304-398; choose:772+"
+          },
+          {
+            "path": "install/mods/SmartMelee/scripts/mods/SmartMelee/SmartMeleeActionTiming.lua",
+            "functions_and_lines": "native_root_edges146:446-499; native_admission146:500-556"
+          },
+          {
+            "path": "install/mods/SmartMelee/scripts/mods/SmartMelee/SmartMeleeCombatPlanner.lua",
+            "functions_and_lines": "decision_plan:173-220"
+          },
+          {
+            "path": "install/mods/SmartMelee/scripts/mods/SmartMelee/SmartMeleeSpecialSemantics.lua",
+            "functions_and_lines": "estimate_action_damage:354-492; action_features:128-208"
+          },
+          {
+            "path": "install/mods/SmartMelee/scripts/mods/SmartMelee/SmartMeleeSpecialInputTransactions.lua",
+            "functions_and_lines": "special_input:274-437"
+          }
+        ],
+        "native_references": [
+          {
+            "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/ogryn_clubs/ogryn_club_p1_m1.lua",
+            "functions_and_lines": "direct special exact actions and next nodes in individual record"
+          },
+          {
+            "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/ogryn_clubs/ogryn_club_p2_m1.lua",
+            "functions_and_lines": "direct special exact actions and next nodes in individual record"
+          },
+          {
+            "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/ogryn_clubs/ogryn_club_p2_m2.lua",
+            "functions_and_lines": "direct special exact actions and next nodes in individual record"
+          },
+          {
+            "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/ogryn_clubs/ogryn_club_p2_m3.lua",
+            "functions_and_lines": "direct special exact actions and next nodes in individual record"
+          },
+          {
+            "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/ogryn_pickaxes_2h/ogryn_pickaxe_2h_p1_m1.lua",
+            "functions_and_lines": "direct special exact actions and next nodes in individual record"
+          },
+          {
+            "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/ogryn_pickaxes_2h/ogryn_pickaxe_2h_p1_m2.lua",
+            "functions_and_lines": "direct special exact actions and next nodes in individual record"
+          },
+          {
+            "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/ogryn_pickaxes_2h/settings_templates/ogryn_pickaxe_damage_profile_templates.lua",
+            "functions_and_lines": "ogryn_pickaxe_blunt:769+; special_pull:945+"
+          },
+          {
+            "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/buff/weapon_buff_templates.lua",
+            "functions_and_lines": "increase_damage_taken:315-324; ogryn_pick_axe_weapon_special_debuff:815-830"
+          },
+          {
+            "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/buff/helper_functions/check_proc_functions.lua",
+            "functions_and_lines": "on_melee_weapon_special_hit:384+"
+          },
+          {
+            "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/buff/buff_utils.lua",
+            "functions_and_lines": "add_debuff_on_hit_proc:81-90"
+          },
+          {
+            "path": "native_source/Darktide-Source-Code-1.13.4/scripts/utilities/attack/damage_calculation.lua",
+            "functions_and_lines": "damage_taken_modifier and melee combination:591-610"
+          }
+        ],
+        "original_requirement_ids": [
+          1,
+          2,
+          5,
+          9,
+          21,
+          22,
+          23,
+          24,
+          47
+        ],
+        "caller_changes": [
+          "Extend exact direct sweep alternatives to action_special_uppercut (M1 shovel), action_weapon_special and action_weapon_special_2 (three clubs), and action_special (two pickaxes). Preserve native action start/chain and same-geometry current target, armor, action-specific timing, and current normal L/H competitor. For clubs, second slap is chain-only; activation_cooldown on sweep is not a resource debit or native kind gate. Use actual ogryn_club_special profile, including super_armor no_damage and impact, no arbitrary offensive utility floor. Carry exact subsequent native node: M1 actual normal windup, M2/M3 distinct punch roots/profiles. Pickaxes: project bounded same-target subsequent benefit from native on_hit weapon_special/item-match equipped proc, +0.1 damage_taken_modifier for 5s, max1 this proc. Preserve existing other modifier and observed buffs, no multiplicative/double count or predicted server hit. Reacquire actual geometry before any follow-up, particularly pull. Do not inject a new raw input or native buff, never treat a pure push as direct sweep."
+        ],
+        "state_transition_invariants": [
+          "Existing direct input owner and native gate only; no artificial cooldown, damage, stagger or debuff receipts; no global utility toggle expansion."
+        ],
+        "development_completion_criteria": "Latest branch implements the listed delta in the existing unit; source identity, state transitions and callers agree; no executable validation performed in development.",
+        "future_independent_acceptance": [
+          "Equal-work exact ordinary vs direct special on same targets; all native first/second special actions, no illegal chain-only idle action; real armor/impact and item-match debuff/expiry, no-hit and no double credit, exact physical priority/terminal."
+        ],
+        "latest_source_precheck": "Read the actual current branch and uncommitted changes for the cited functions before edit; preserve newer equivalent fixes."
+      }
+    },
+    {
+      "source": "validation/requirements_b18/IMPLEMENTATION_WORK_QUEUE.json",
+      "contract": {
+        "existing_unit_id": "MELEE02-DIRECT-COMPARISON",
+        "additional_identities": [
+          "ogryn_pickaxe_2h_p1_m3",
+          "powermaul_p1_m1",
+          "powermaul_p1_m2",
+          "powermaul_p2_m1",
+          "transonic_knife_p1_m1"
+        ],
+        "precise_delta": [
+          "Use existing Engine.choose/chain_tactical_candidate146 and existing direct owner to compare directly damaging special plus native legal continuation on same frontier as ordinary L/H, not special-only first-hit bonus. Admit only direct damage action classification; do not add setup/guard/utility to offensive beam.",
+          "Pickaxe M3 hook -> cool L5/H3 at native .72/.73, native single debuff application as conditional forecast. Knife jab -> same heavy_jab_combo via L/H at distinct timing, not two contacts.",
+          "Shock P1 use staged sticky damage/lock from MELEE01-CONTACT-FORECAST and existing shock_direct_post137; P2 use actual four transient sweeps and conditional primer effect, preserve existing direct_primer_special_marginal/rearm and target safety. No charge or permanent stance added."
+        ],
+        "production_or_acceptance_files": [
+          {
+            "path": "install/mods/SmartMelee/scripts/mods/SmartMelee/SmartMeleeWeaponCatalog.lua",
+            "functions_and_lines": "legal_root_probe_next22:146-234; chain_entries:268-285; profile_features:307-335"
+          },
+          {
+            "path": "install/mods/SmartMelee/scripts/mods/SmartMelee/SmartMeleeNativeActionGraph.lua",
+            "functions_and_lines": "combo_edge_time18:254-298; decision_edges:392-521; normal_moveset_entries:586-652; moveset_signature / runtime_moveset_signature:653-712"
+          },
+          {
+            "path": "install/mods/SmartMelee/scripts/mods/SmartMelee/SmartMeleeActionTiming.lua",
+            "functions_and_lines": "native_root_windup146:419-442; native_root_edges146:446-499; native_admission146:500-556; native_condition146:622-628"
+          },
+          {
+            "path": "install/mods/SmartMelee/scripts/mods/SmartMelee/SmartMeleeCombatPlanner.lua",
+            "functions_and_lines": "decision_plan:78-220; build_plan:509-756"
+          },
+          {
+            "path": "install/mods/SmartMelee/scripts/mods/SmartMelee/SmartMeleeDecisionEngine.lua",
+            "functions_and_lines": "measure_target:188-303; project:304-398; eligible:399-405; choose:772-1399"
+          },
+          {
+            "path": "install/mods/SmartMelee/scripts/mods/SmartMelee/SmartMeleeSpecialSemantics.lua",
+            "functions_and_lines": "special_behavior:51-125; action_features:128-208; estimate_action_damage:354+"
+          },
+          {
+            "path": "install/mods/SmartMelee/scripts/mods/SmartMelee/SmartMeleeChainSearch.lua",
+            "functions_and_lines": "preferred_special_edge:6-125; search:158-360"
+          },
+          {
+            "path": "install/mods/SmartMelee/scripts/mods/SmartMelee/SmartMeleeNativeChainRouting.lua",
+            "functions_and_lines": "native_route_search146:343-419; chain_tactical_candidate146:1192-1290"
+          },
+          {
+            "path": "install/mods/SmartMelee/scripts/mods/SmartMelee/SmartMeleeNativeActionGraph.lua",
+            "functions_and_lines": "direct_special_penalty:6-35"
+          },
+          {
+            "path": "install/mods/SmartMelee/scripts/mods/SmartMelee/SmartMeleeSpecialInputTransactions.lua",
+            "functions_and_lines": "special_input:274-515"
+          },
+          {
+            "path": "install/mods/SmartMelee/scripts/mods/SmartMelee/SmartMeleeSpecialPostState.lua",
+            "functions_and_lines": "note_special_injected:71-175; direct_post146:182-276; shock_direct_post137:279-338; special_post_policy:360+"
+          },
+          {
+            "path": "install/mods/SmartMelee/scripts/mods/SmartMelee/SmartMeleeWeaponExceptions.lua",
+            "functions_and_lines": "native_special_class146:46-74"
+          },
+          {
+            "path": "install/mods/SmartMelee/scripts/mods/SmartMelee/SmartMeleeSpecialResourcePolicy.lua",
+            "functions_and_lines": "direct_primer_special_marginal:52-116"
+          }
+        ],
+        "native_references": [
+          {
+            "path": "native_source/Darktide-Source-Code-1.13.4/scripts/extension_systems/weapon/actions/action_sweep.lua",
+            "functions_and_lines": "start:258-273; finish:403-430; allow_chain_actions:464-476; _start_hit_stickyness:584-640; _can_start_stickyness:666-714; _update_hit_stickyness:720-877; _exit_damage_window:932-946; _process_hit:1121-1127,1330-1397"
+          },
+          {
+            "path": "native_source/Darktide-Source-Code-1.13.4/scripts/utilities/action/sweep_stickyness.lua",
+            "functions_and_lines": "num_damage_instances_this_frame:41-77"
+          },
+          {
+            "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/buff/weapon_buff_templates.lua",
+            "functions_and_lines": "pickaxe debuff:815-830; P2 primer:649-792"
+          },
+          {
+            "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/ogryn_pickaxes_2h/ogryn_pickaxe_2h_p1_m3.lua",
+            "functions_and_lines": "mark-specific exact native actions/callbacks in inventory record"
+          },
+          {
+            "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/power_mauls/powermaul_p1_m1.lua",
+            "functions_and_lines": "mark-specific exact native actions/callbacks in inventory record"
+          },
+          {
+            "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/power_mauls/powermaul_p1_m2.lua",
+            "functions_and_lines": "mark-specific exact native actions/callbacks in inventory record"
+          },
+          {
+            "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/power_mauls/powermaul_p2_m1.lua",
+            "functions_and_lines": "mark-specific exact native actions/callbacks in inventory record"
+          },
+          {
+            "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/transonic_knife/transonic_knife_p1_m1.lua",
+            "functions_and_lines": "mark-specific exact native actions/callbacks in inventory record"
+          }
+        ],
+        "original_requirement_ids": [
+          1,
+          2,
+          5,
+          9,
+          10,
+          12,
+          21,
+          22,
+          23,
+          24,
+          44,
+          47
+        ],
+        "dependencies_to_preserve_or_add": [
+          "MELEE01-CONTACT-FORECAST",
+          "MELEE01-ORDERED-BRANCH"
+        ],
+        "caller_changes": [
+          "Pass bounded native direct edge and exact successor to existing decision comparator; keep same final special_input / direct_post146 / shock_direct_post137 ownership and legal admission. Use existing target/damage snapshot and shared budget."
+        ],
+        "state_transition_invariants": [
+          "One input writer; no speculative hit/debuff receipt; direct attack must win useful legal comparison; protection/manual always wins; no spend of absent resource."
+        ],
+        "development_completion_criteria": [
+          "All five direct marks compared with ordinary attack using same horizon and actual legal chain. Existing special policies not replaced."
+        ],
+        "future_independent_acceptance": [
+          "Lethal ordinary vs meaningful special, nonlethal/control, exact successor timing, native hit/miss/interrupt, wrong slot or target and manual input."
+        ],
+        "latest_source_precheck": "Before editing, compare the cited functions in latest actual smartfamily-143-b18 working tree and commits; retain already-correct newer work. Do not reset to 0412-02. Production edits and acceptance edits separate. No validation execution.",
+        "executable_validation_authorized": false,
+        "remaining_source_investigation": []
+      }
+    }
+  ],
+  "latest_state": "PENDING_LATEST_SOURCE_RECONCILIATION",
+  "validation_status": "NOT_ATTEMPTED",
+  "do_not_execute_validation": true,
+  "additive_runtime_feedback": [
+    {
+      "id": "B18-OFFLINE10-GAMEPLAY-FEEDBACK-20261206/C",
+      "disposition": "PARTIAL_SOURCE",
+      "contract": "Compare complete useful native legal special versus ordinary action including preparation, resource and timing cost. Modest repeatable gain can justify unmetered, cooldown-only or quickly recovered special. Distinguish persistent mode, hit/kill-earned, slowly recovering finite, passive-benefit, Peril and timed primer/conditional contact families. Never spend unknown or missing resource. Preserve Arc persistent mode, no unnecessary toggles; exact activation and commit balance. Preserve both Force Greatsword marks known-zero native low tier, evaluate single/multi-target value without highest-tier requirement. Preserve manual/defense and exact powered action/contact/settlement.",
+      "implemented": "Arc Maul exact hit-and-passive renewable native resource: positive finite useful marginal gain can use one activation unit rather than artificial two/three-unit reserve. Removed invented fallback required count; live native minimum revalidated at toggle commit. Preserved persistent mode and Force Greatsword correction.",
+      "remaining": "All other native resource families, Force Greatsword single-target and multi-target value/contact, and useful ordered continuation through existing scheduled units.",
+      "record": "validation/requirements_b18/INCIDENT_REQUIREMENTS.json",
+      "acceptance": "NOT_ATTEMPTED"
+    },
+    {
+      "id": "B18-OFFLINE10-GAMEPLAY-FEEDBACK-20261206/D",
+      "disposition": "PENDING_SOURCE",
+      "contract": "Both dual_shivs_p1_m1/m2 actual native ordered action graphs, first legal conditional branch, left/right and offhand sweep, native timing, multi-contact, armor/hit-zone, current resource, legal throw/special/push continuation and interruption. Compare complete useful bounded sequences, preserve useful existing legal chain, no fixed universal combo or unbounded search. Preserve DEV_13 throw-versus-melee. Exact native action/generation/contact learning attribution only; unmatched client reports remain unmatched. Shared 3 ms.",
+      "implemented": "Persisted scope and observed source/report boundary; no Dual Shivs planner production change in this increment.",
+      "remaining": "Native graph/contact/snapshot/ordered-branch and complete sequence comparison plus exact learning attribution; do not treat low utility or aborted/censored scope as proof of failure.",
+      "record": "validation/requirements_b18/INCIDENT_REQUIREMENTS.json",
+      "acceptance": "NOT_ATTEMPTED"
+    },
+    {
+      "id": "B18-OFFLINE18-MELEE-OFFENSIVE-FIRST-20261207/I",
+      "disposition": "PARTIAL_SOURCE",
+      "contract": "Prefer useful native-legal offensive openings and continuation, without generic RMB preparation solely for proximity or graph availability; compare complete equivalent route timelines including native guard entry/hold/release, push, special activation, windup, sticky timing and recovery. No global block ban, fixed light/heavy rule, new writer, scheduler or TTK engine. Preserve physical manual input, mandatory defense, native guard-associated offensive routes, actual current safety, current committed actions and exact receipts; retire only stale owned automatic guard. Forecast is not observed TTK. Use existing 3 ms shared optional budget.",
+      "record": "validation/requirements_b18/INCIDENT_REQUIREMENTS.json",
+      "acceptance": "NOT_ATTEMPTED",
+      "supplemental_acceptance": "validation/requirements_b18/acceptance/INCIDENT_CASES.json",
+      "remaining": "See separate requirement I remaining_source and exact canonical unit contract; no new unit or denominator."
+    }
+  ]
+}

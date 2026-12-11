@@ -1,0 +1,586 @@
+[
+  {
+    "group": "P0-B18-AUTODODGE-LEDGE-REGRESSION-15",
+    "source_status": "TARGETED_SOURCE_CORRECTED_AWAITING_EXTERNAL_RUNTIME_CONFIRMATION",
+    "remaining": "Finite physical samples, current qualified floor and native movement envelope are source-side predictions, not proof of all gaps, future geometry or user steering. Dynamic/unknown surfaces may still hold; moving-platform and legacy runtime availability remain unverified. No measured dodge rate, frame cost, complete fall prevention or precise OFFLINE57 reproduction. Exact long 17757-line log unavailable; available 8477-line copy identifies OFFLINE55 and native 1.14.0-b839638, not candidate. Later incomplete mission data user-reported only. Native horde/local-impact policy unchanged; no optional budget veto added. Need matching installed-byte and new runtime witnesses.",
+    "executable_acceptance": "NOT_ATTEMPTED"
+  },
+  {
+    "group": "P0-B18-GRENADE-LIFECYCLE-ORIENTATION-REGRESSION-14",
+    "status": "PARTIAL_SOURCE_CORRECTED_AWAITING_EXTERNAL_RUNTIME_CONFIRMATION",
+    "source_status": "PARTIAL_SOURCE_CORRECTED_AWAITING_EXTERNAL_RUNTIME_CONFIRMATION",
+    "remaining": "Holy owned sticky cleanse actual host permanent-damage delta now observed separately from predicted effects; alternate-slot cancellation/return, full recipient attribution including Condemning causal damage and full route compatibility remain incomplete. Other standard, handleless, mine, Assail, missile and pocketable routes remain partial or pending. Persistent fire and other parent contracts unchanged. No new runtime log.",
+    "executable_acceptance": "NOT_ATTEMPTED"
+  },
+  {
+    "group": "P0-B18-SMARTTAG-HUD-PLURAL-SCHEMA-REGRESSION-13",
+    "status": "SOURCE_CORRECTED_AWAITING_EXTERNAL_RUNTIME_CONFIRMATION",
+    "source_status": "SOURCE_CORRECTED_AWAITING_EXTERNAL_RUNTIME_CONFIRMATION",
+    "remaining": "Only user crash excerpt supplied, no full stack, installed-byte result, runtime source marker or exact build reference. Source defect matches number-versus-list error, actual triggering stack and candidate runtime unverified. Multi-tag, native manual companion semantics, extension absence, stale tag, location marker and other-archetype double-tag cases need external validation. Dauntless double-tag event attribution/remote causality and wider migration remain pending.",
+    "executable_acceptance": "NOT_ATTEMPTED"
+  },
+  {
+    "group": "P1-B18-MELEE-NATIVE-CONTACT-OBSERVATION-REGRESSION-11",
+    "status": "SOURCE_CORRECTED_AWAITING_EXTERNAL_RUNTIME_CONFIRMATION",
+    "source_status": "SOURCE_CORRECTED_AWAITING_EXTERNAL_RUNTIME_CONFIRMATION",
+    "remaining": "Raw OFFLINE42 log not accessible; all runtime observations are user-supplied excerpts. Exact b839638 native reference and full installed bytes pending. Need actual synchronous exact contact/report correlation, ownership and terminal evidence, sticky/special/subclass routes and asynchronous RPC boundaries; no inferred damage attribution. H40 live master/trait eligibility and approved Dauntless 2+2 still pending.",
+    "executable_acceptance": "NOT_ATTEMPTED"
+  },
+  {
+    "group": "OFFLINE43-H40-DAUNTLESS-NATIVE-PROFILES",
+    "source_status": "PARTIAL_SOURCE_PROVISIONAL_READ_ONLY",
+    "remaining": "47 native profiles recognized; no approved automation-ready 2+2, exact live backend eligibility required. Preserve destructive holds.",
+    "executable_acceptance": "NOT_ATTEMPTED"
+  },
+  {
+    "group": "P0-B18-AUTOMATIC-MELEE-BUDGET-LIVENESS-REGRESSION-10",
+    "status": "SOURCE_CORRECTED_AWAITING_EXTERNAL_RUNTIME_CONFIRMATION",
+    "source_status": "SOURCE_CORRECTED_POSITIVE_TRAINING_GROUND_EXCERPTS_FULL_CONFIRMATION_PENDING",
+    "remaining": "Original initial denial branch not established; supplied raw console log unavailable, exact b839638 native reference pending, installed-byte identity pending. Runtime callback order, actual shared ledger liveness, basic native melee execution/attribution, existing valid special lanes and cross-family coexistence need independent OFFLINE42 evidence.",
+    "executable_acceptance": "NOT_ATTEMPTED"
+  },
+  {
+    "group": "P0-B18-NATIVE-STARTUP-BACKEND-REGRESSION-09",
+    "source_status": "SOURCE_CORRECTED_POSITIVE_USER_SUPPLIED_RUNTIME_EXCERPTS_FULL_CONFIRMATION_PENDING",
+    "remaining": "Independent raw log, exact installed-byte verifier, Core/Pet and all-mod readiness, gameplay/reconnect/shutdown. User reports successful startup/login/hub; all formal 32 cases unchanged.",
+    "executable_acceptance": "NOT_ATTEMPTED"
+  },
+  {
+    "group": "OFFLINE40-AUTOLOOT-PICKUP-CHEST-NATIVE-INTERACTION-AUDIT",
+    "source_status": "READ_ONLY_AUDIT_COMPLETE_FOR_SUPPLIED_LUA_SOURCE",
+    "remaining": "Native fixed-frame retargeting/latency, server RPC without request nonce, client free-vs-store origin ambiguity and live asset overrides need independent evidence. Conservative holds in active/unknown Expedition shop and ambiguous same-object delivery. No new camera assistance. All 83 AutoLoot acceptance definitions (53 original + 30 supplementary) NOT_ATTEMPTED.",
+    "executable_acceptance": "NOT_ATTEMPTED"
+  },
+  {
+    "group": "OFFLINE41-AUTOLOOT-NATIVE-SELECTION-LIFECYCLE",
+    "status": "PARTIAL_SOURCE_CORRECTED_AWAITING_EXTERNAL_EVIDENCE",
+    "source_status": "PARTIAL_SOURCE_CORRECTED_AWAITING_EXTERNAL_EVIDENCE",
+    "remaining": "Native fixed-frame retargeting/latency, server RPC without request nonce, client free-vs-store origin ambiguity and live asset overrides need independent evidence. Conservative holds in active/unknown Expedition shop and ambiguous same-object delivery. No new camera assistance. All 83 AutoLoot acceptance definitions (53 original + 30 supplementary) NOT_ATTEMPTED.",
+    "executable_acceptance": "NOT_ATTEMPTED"
+  },
+  {
+    "group": "M114-01A",
+    "source_status": "COMPLETE_STRUCTURAL_SOURCE_REPLACEMENT",
+    "remaining": "Native normalized full tree, manifest and path/byte delta.",
+    "required_external_evidence": "Actual native hook installation, live exact owner/arguments/return and runtime effects where relevant; no claimed outcome.",
+    "executable_acceptance": "NOT_ATTEMPTED"
+  },
+  {
+    "group": "M114-01B",
+    "source_status": "IN_PROGRESS",
+    "remaining": "975 current Lua; 865 without targeted review; 12 whole literal localization data reviews; package-wide focused startup literal screen is not complete whole-file compatibility.",
+    "required_external_evidence": "Actual native hook installation, live exact owner/arguments/return and runtime effects where relevant; no claimed outcome.",
+    "executable_acceptance": "NOT_ATTEMPTED"
+  },
+  {
+    "group": "M114-01C-TALENT",
+    "source_status": "PARTIAL_SOURCE",
+    "remaining": "Native-disabled/occupied target choices, unsupported descendants and remaining specialization variants, non-passive/ambiguous restore. OFFLINE78 exact passive pre-root compensation implemented; external native additions, partial interruption and saved readback not attempted.",
+    "required_external_evidence": "Actual native hook installation, live exact owner/arguments/return and runtime effects where relevant; no claimed outcome.",
+    "executable_acceptance": "NOT_ATTEMPTED"
+  },
+  {
+    "group": "M114-01C-TALENT-UNCAPPED-ROOT",
+    "source_status": "SOURCE_IMPLEMENTED",
+    "required_external_evidence": "With custom dependent removal enabled, right click a native-available stat/iconic node at tier 2 of 3. Refund only selected one-tier descendants that would lose their sole qualifying route, then let native input take exactly one root tier. A descendant with an alternative qualifying parent must stay. If the remaining tier loses a spending gate or native admission is locked, preserve the native click without custom descendant refunds.",
+    "executable_acceptance": "NOT_ATTEMPTED"
+  },
+  {
+    "group": "M114-01C-TALENT-LIVE-CHOICE-GRID",
+    "source_status": "SOURCE_IMPLEMENTED",
+    "executable_acceptance": "NOT_ATTEMPTED",
+    "required_external_evidence": "Reopen the same choice node or switch active presets while a grid presentation is pending. A callback from an old row, replaced preset or replaced layout does not select or close the new popup. A valid enabled choice from the current mouse or gamepad grid is forwarded exactly once with the same choice. A newly occupied target slot keeps its native availability gate."
+  },
+  {
+    "group": "M114-01C-SMARTTAG",
+    "source_status": "PARTIAL_SOURCE",
+    "remaining": "Existing companion plural baseline and owner capacity finite subcontracts completed; AutoTag exact requested ID/current owner/group, decoder known empty and support/loot caller integrated. Full Dauntless double-tag native event/producer and remote causality/other consumers remain.",
+    "required_external_evidence": "Actual native hook installation, live exact owner/arguments/return and runtime effects where relevant; no claimed outcome.",
+    "executable_acceptance": "NOT_ATTEMPTED"
+  },
+  {
+    "group": "M114-01C-HOTJOIN",
+    "source_status": "SOURCE_CORRECTED_AWAITING_EXTERNAL_VALIDATION",
+    "remaining": "LoadingBar and SmartMatchmaking current flag/RPC; no observed runtime installation.",
+    "required_external_evidence": "Actual native hook installation, live exact owner/arguments/return and runtime effects where relevant; no claimed outcome.",
+    "executable_acceptance": "NOT_ATTEMPTED"
+  },
+  {
+    "group": "M114-01C-SHOT",
+    "source_status": "PARTIAL_SOURCE",
+    "remaining": "Six native signatures and pellet callback indexed and adapter reconciled; InformationOverload projectile callback repaired. Review all hook registration, beam lifecycle and native damage/payment contracts.",
+    "required_external_evidence": "Actual native hook installation, live exact owner/arguments/return and runtime effects where relevant; no claimed outcome.",
+    "executable_acceptance": "NOT_ATTEMPTED"
+  },
+  {
+    "group": "M114-01C-FLAMER",
+    "source_status": "PARTIAL_SOURCE",
+    "remaining": "PARTIAL: selected separate special gas forecast, original native resource action, matching live range tweak. Complete gas/burst/beam effect geometry, burn and receipts, all staff and plasma contracts.",
+    "required_external_evidence": "Actual native hook installation, live exact owner/arguments/return and runtime effects where relevant; no claimed outcome.",
+    "executable_acceptance": "NOT_ATTEMPTED"
+  },
+  {
+    "group": "M114-01C-RESOURCE",
+    "source_status": "PARTIAL_SOURCE",
+    "remaining": "Live native regen enable/pause/should-update/drain gating, distinct prospective slope, final selected-slot enable/shared active admission and qualified paid normal return rearm added. All-class G, toggle/drain variant terminal and all six shared Faith routes remain incomplete.",
+    "required_external_evidence": "Actual native hook installation, live exact owner/arguments/return and runtime effects where relevant; no claimed outcome.",
+    "executable_acceptance": "NOT_ATTEMPTED"
+  },
+  {
+    "group": "M114-01C-PENANCE",
+    "source_status": "PARTIAL_SOURCE",
+    "remaining": "Preserved Holy exact native observer; Prayer actual native owner protection stat observer added. Full objective producer/variant/dependency/area-only route pending.",
+    "required_external_evidence": "Actual native hook installation, live exact owner/arguments/return and runtime effects where relevant; no claimed outcome.",
+    "executable_acceptance": "NOT_ATTEMPTED"
+  },
+  {
+    "group": "M114-01C-OTHER",
+    "source_status": "PENDING_SEMANTIC_REVIEW",
+    "remaining": "Changed symbols and require sites indexed; dynamic modules, callbacks, UI, Expedition, health, enemy, prediction, effects and Decode synchronizers require semantic review.",
+    "required_external_evidence": "Actual native hook installation, live exact owner/arguments/return and runtime effects where relevant; no claimed outcome.",
+    "executable_acceptance": "NOT_ATTEMPTED"
+  },
+  {
+    "group": "M114-02A",
+    "source_status": "INITIAL_EXPLICIT_INVENTORY",
+    "remaining": "218 explicit weapon registry entries; 15 additions including nine marks; full action and transitive contracts pending.",
+    "required_external_evidence": "Actual native hook installation, live exact owner/arguments/return and runtime effects where relevant; no claimed outcome.",
+    "executable_acceptance": "NOT_ATTEMPTED"
+  },
+  {
+    "group": "M114-02B",
+    "source_status": "PENDING_CONTRACT_REVIEW",
+    "remaining": "All melee mark, shared action and special-state semantics.",
+    "required_external_evidence": "Actual native hook installation, live exact owner/arguments/return and runtime effects where relevant; no claimed outcome.",
+    "executable_acceptance": "NOT_ATTEMPTED"
+  },
+  {
+    "group": "M114-02C",
+    "source_status": "PARTIAL_SOURCE",
+    "remaining": "PARTIAL: special gas forecast and native range tweak correction only; all current ranged family contracts incl. Crossbow/Meltagun/Flamer Pistol full routes, staff/plasma pending.",
+    "required_external_evidence": "Actual native hook installation, live exact owner/arguments/return and runtime effects where relevant; no claimed outcome.",
+    "executable_acceptance": "NOT_ATTEMPTED"
+  },
+  {
+    "group": "M114-02D",
+    "source_status": "PARTIAL_SOURCE",
+    "remaining": "Exact owned Holy recipient buff instance and subsequent host native proc stack/refresh readback added. Actual protected-hit, revive and Empowering damage outcomes, variant lifecycle/refresh across both slots and remote effect authority remain incomplete. Existing qualifying fire at a hostile anchor is eligible even when group staggered; exact native liquid observer retained. Area-only no-enemy targeting, actual host projectile/effect variants, failed/cancelled lifecycle and all-slot return still require implementation/evidence. Four pending routes.",
+    "required_external_evidence": "Actual native hook installation, live exact owner/arguments/return and runtime effects where relevant; no claimed outcome.",
+    "executable_acceptance": "NOT_ATTEMPTED"
+  },
+  {
+    "group": "M114-02E",
+    "source_status": "PARTIAL_SOURCE",
+    "remaining": "15 previous targeted producer-site records retained; Prayer native observer wired, Holy unchanged; full generated IDs, dependencies and 117 historical deferred remain.",
+    "required_external_evidence": "Actual native hook installation, live exact owner/arguments/return and runtime effects where relevant; no claimed outcome.",
+    "executable_acceptance": "NOT_ATTEMPTED"
+  },
+  {
+    "group": "M114-02F",
+    "source_status": "PENDING_CONTRACT_REVIEW",
+    "remaining": "Other native gameplay/UI/Expedition, disablers, effects and minigame lifecycle.",
+    "required_external_evidence": "Actual native hook installation, live exact owner/arguments/return and runtime effects where relevant; no claimed outcome.",
+    "executable_acceptance": "NOT_ATTEMPTED"
+  },
+  {
+    "group": "M114-03",
+    "source_status": "PARTIAL_SOURCE",
+    "remaining": "Live native regen enable/pause/should-update/drain gating, distinct prospective slope, final selected-slot enable/shared active admission and qualified paid normal return rearm added. All-class G, toggle/drain variant terminal and all six shared Faith routes remain incomplete. 0/6 complete.",
+    "required_external_evidence": "Actual native hook installation, live exact owner/arguments/return and runtime effects where relevant; no claimed outcome.",
+    "executable_acceptance": "NOT_ATTEMPTED"
+  },
+  {
+    "group": "M114-04",
+    "source_status": "NOT_STARTED",
+    "remaining": "Historical DEV26 12/14, pending 12 and 14; DEV27 blocked; DEV28 historical 8/8. Reconcile current contracts before continuation.",
+    "required_external_evidence": "Actual native hook installation, live exact owner/arguments/return and runtime effects where relevant; no claimed outcome.",
+    "executable_acceptance": "NOT_ATTEMPTED"
+  },
+  {
+    "group": "M114-03-PROACTIVE-FG",
+    "source_status": "PARTIAL_SOURCE",
+    "remaining": "Live native regen enable/pause/should-update/drain gating, distinct prospective slope, final selected-slot enable/shared active admission and qualified paid normal return rearm added. All-class G, toggle/drain variant terminal and all six shared Faith routes remain incomplete.",
+    "required_external_evidence": "Complete mandatory source first, then independent native runtime and acceptance.",
+    "executable_acceptance": "NOT_ATTEMPTED"
+  },
+  {
+    "group": "M114-03-DAUNTLESS",
+    "source_status": "PARTIAL_SOURCE",
+    "remaining": "Six native ability definitions. Prayer and Holy Grenade remain partial, four routes pending and 0/6 parents complete. Location-only Holy fire placement exists. Holy return now requires the exact native timed transition from either supported ability slot. Remaining work includes pre-cast cancellation, complete effect variants, remote witness, shared Faith and the four remaining routes.",
+    "required_external_evidence": "Complete mandatory source first, then independent native runtime and acceptance.",
+    "executable_acceptance": "NOT_ATTEMPTED"
+  },
+  {
+    "group": "M114-02-BALANCE",
+    "source_status": "PARTIAL_SOURCE",
+    "remaining": "437 candidate paths and 8 targeted semantic rows (445 total). No new balance reconciliation.",
+    "required_external_evidence": "Complete mandatory source first, then independent native runtime and acceptance.",
+    "executable_acceptance": "NOT_ATTEMPTED"
+  },
+  {
+    "group": "OFFLINE34-SMM-PUBLIC",
+    "source_status": "SOURCE_CORRECTED",
+    "remaining": "No public unknown placeholders; internal uncertainty, current stage and bounded local insertion; independent runtime acceptance pending.",
+    "executable_acceptance": "NOT_ATTEMPTED"
+  },
+  {
+    "group": "OFFLINE34-SMM-CATALOG",
+    "source_status": "EXTERNAL_ROUTE_EVIDENCE_PENDING",
+    "remaining": "EXTERNAL_ROUTE_EVIDENCE_PENDING: exact compiled level-flow activation graph or complete qualified from-start native route capture absent; no invented stage order, reachability or total. 22 historical numbered, 24 phase-only objectives and 11 variant entries unresolved.",
+    "executable_acceptance": "NOT_ATTEMPTED"
+  },
+  {
+    "group": "OFFLINE34-SMM-CLOCK",
+    "source_status": "PARTIAL_SOURCE",
+    "remaining": "Existing InformationOverload timer authority now exposes current ordinary/Solo/Mortis tracker scalar snapshot. Exact native manager/session/character/current mission and available sync entry anchor; full entry no suffix, partial origin marked approximate. Unqualified or missing anchor yields stage-only after bounded existing readiness. Reconnect and actual entry evidence remain partially unresolved.",
+    "executable_acceptance": "NOT_ATTEMPTED"
+  },
+  {
+    "group": "OFFLINE34-FIRE",
+    "source_status": "PARTIAL_SOURCE",
+    "remaining": "SemiAutoHold fresh native selected pressed admission; prior automatic/burst/charge/gas owners preserved. Full mode coverage remains mandatory.",
+    "executable_acceptance": "NOT_ATTEMPTED"
+  },
+  {
+    "group": "OFFLINE34-DAEMONHOST",
+    "source_status": "PARTIAL_SOURCE",
+    "remaining": "Verified direct selected hitscan at uncommitted idle/aim only; other modes and exact dormant event exceptions unresolved.",
+    "executable_acceptance": "NOT_ATTEMPTED"
+  },
+  {
+    "group": "OFFLINE34-GEOMETRY",
+    "source_status": "PARTIAL_SOURCE",
+    "remaining": "Native current zone/actor and selected collision reviewed; valid vector correction; new-family/new-breed reconciliation pending.",
+    "executable_acceptance": "NOT_ATTEMPTED"
+  },
+  {
+    "group": "M114-01C-SMARTTAG-PLURAL_BASELINE",
+    "source_status": "IMPLEMENTED_AWAITING_EXTERNAL_VALIDATION",
+    "remaining": "Finite existing companion baseline and revalidation, full IDs/owner/template/target/reply snapshot; exact new ID, known-empty decoder route; native manual fallback preserved. Client causal acknowledgement and other Dauntless double-tag semantics not included.",
+    "executable_acceptance": "NOT_ATTEMPTED"
+  },
+  {
+    "group": "M114-01C-SMARTTAG-OWNER_GROUP",
+    "source_status": "IMPLEMENTED_AWAITING_EXTERNAL_VALIDATION",
+    "remaining": "Native current owner group capacity for existing automatic companion/AutoTag/AutoLoot/SmartSupport requests; exact remembered auto replacement only; no manual eviction. Native races and remote acknowledgement independently unvalidated.",
+    "executable_acceptance": "NOT_ATTEMPTED"
+  },
+  {
+    "group": "M114-01B-LITERAL-LOCALIZATIONS",
+    "source_status": "IMPLEMENTED_AWAITING_EXTERNAL_VALIDATION",
+    "remaining": "12 complete literal localization data-file semantic reviews (UNAFFECTED_SOURCE), not framework/mod certification. Runtime loader behavior not tested.",
+    "executable_acceptance": "NOT_ATTEMPTED"
+  },
+  {
+    "group": "OFFLINE36-GODROLL-NINE-PREFERRED",
+    "source_status": "IMPLEMENTED_AWAITING_EXTERNAL_VALIDATION",
+    "remaining": "Nine exact native mark schemas and preferred rules, native stat validation and both tactical locale consumers implemented. No accepted alternate or measured tier. Independent runtime not attempted.",
+    "executable_acceptance": "NOT_ATTEMPTED"
+  },
+  {
+    "group": "OFFLINE36-GODROLL-BETTERINVENTORY",
+    "source_status": "PARTIAL_SOURCE",
+    "remaining": "Strict first preference retained; OFFLINE37 explicit protective hold all nine new/unknown marks in reviewed destructive lanes, exact fresh Mastery offer identity guard. Full H40 profiles, backend mappings and every replacement/upgrade lane pending.",
+    "executable_acceptance": "NOT_ATTEMPTED"
+  },
+  {
+    "group": "OFFLINE36-DAUNTLESS-DESCRIPTIONS",
+    "source_status": "PARTIAL_SOURCE",
+    "remaining": "164/165 literal keys registered, remaining dummy Prayer key intentional native fallback; 161 bilingual labels; nine context fields added, faith_interval has no supported value. Full dynamic/mechanical, other-class, blessing/perk/Penance descriptions remain pending.",
+    "executable_acceptance": "NOT_ATTEMPTED"
+  },
+  {
+    "group": "OFFLINE36-INFERNO-STRATEGY",
+    "source_status": "PARTIAL_SOURCE",
+    "remaining": "Full native gas/beam/Staff/Plasma settlement and all actual per-recipient attribution, selected special/native tweak consistency, all weapon families and independent execution remain pending.",
+    "executable_acceptance": "NOT_ATTEMPTED"
+  },
+  {
+    "group": "OFFLINE37-NATIVE-ABILITY-RETURN-ARITY",
+    "source_status": "IMPLEMENTED_AWAITING_EXTERNAL_VALIDATION",
+    "remaining": "Finite original invocation and return count preserved; independent runtime not attempted.",
+    "executable_acceptance": "NOT_ATTEMPTED"
+  },
+  {
+    "group": "OFFLINE37-RESOURCE-FREE-RECEIPT",
+    "source_status": "IMPLEMENTED_AWAITING_EXTERNAL_VALIDATION",
+    "remaining": "Finite qualified preexisting native free-use receipt and current payment forecast; keyword appearing only mid-callback stays unknown. Full resource economy and variant settlement separately pending.",
+    "executable_acceptance": "NOT_ATTEMPTED"
+  },
+  {
+    "group": "OFFLINE37-PRAYER-RECIPIENT",
+    "source_status": "PARTIAL_SOURCE",
+    "remaining": "Holy recipient-owned on-hit stack attribution and actual protected-hit/revive/empowering outcome unavailable as automatic cast proof; implement ongoing owner-qualified observations; both-slot variant lifecycle and current refresh policy incomplete.",
+    "executable_acceptance": "NOT_ATTEMPTED"
+  },
+  {
+    "group": "OFFLINE37-HOLY-FIRE-OPPORTUNITY",
+    "source_status": "PARTIAL_SOURCE",
+    "remaining": "Location-only placement from a live teammate and verified hostile fire is already implemented. Exact timed native return is now qualified. Full cancellation, shared resource and variant-specific host effect settlement remain pending.",
+    "executable_acceptance": "NOT_ATTEMPTED"
+  },
+  {
+    "group": "OFFLINE37-TALENT-STALE-CHOICE",
+    "source_status": "IMPLEMENTED_AWAITING_EXTERNAL_VALIDATION",
+    "remaining": "Finite exact popup element identity and current slot eligibility; no custom automatic choice swap.",
+    "executable_acceptance": "NOT_ATTEMPTED"
+  },
+  {
+    "group": "OFFLINE37-TALENT-MULTITIER",
+    "source_status": "PARTIAL_SOURCE",
+    "remaining": "Qualified capped stat/iconic root decrement only; uncapped/multi-tier descendants and choice-dependent exclusive swap still native fallback. Full P0 not closed.",
+    "executable_acceptance": "NOT_ATTEMPTED"
+  },
+  {
+    "group": "OFFLINE37-LOADOUT-TIER-CHOICE-CODEC",
+    "source_status": "IMPLEMENTED_AWAITING_EXTERNAL_VALIDATION",
+    "remaining": "Finite codec/capture; legacy unknown choices refused by restore. Independent runtime not attempted.",
+    "executable_acceptance": "NOT_ATTEMPTED"
+  },
+  {
+    "group": "OFFLINE37-LOADOUT-RESTORE",
+    "source_status": "PARTIAL_SOURCE",
+    "remaining": "Full choice-dependent exclusives and specialization/legacy variants; no atomic gear+talent transaction claim. Unknown preflight refuses restore.",
+    "executable_acceptance": "NOT_ATTEMPTED"
+  },
+  {
+    "group": "OFFLINE37-INVENTORY-DESTRUCTIVE-HOLD",
+    "source_status": "IMPLEMENTED_AWAITING_EXTERNAL_VALIDATION",
+    "remaining": "Scoped conservative hold for all nine new/unknown marks in reviewed shared automatic cleanup, auto-discard and Mastery purchase/extract lanes. Full profile/backend and replacement lane audit separate.",
+    "executable_acceptance": "NOT_ATTEMPTED"
+  },
+  {
+    "group": "OFFLINE37-DESCRIPTION-LITERAL-GAPS",
+    "source_status": "IMPLEMENTED_AWAITING_EXTERNAL_VALIDATION",
+    "remaining": "164/165 registered; remaining Prayer dummy intentionally native; all current mechanical/dynamic text variants and other-class descriptions remain separate partial work.",
+    "executable_acceptance": "NOT_ATTEMPTED"
+  },
+  {
+    "group": "OFFLINE38-PARTIAL-DEBIT",
+    "source_status": "IMPLEMENTED_AWAITING_EXTERNAL_VALIDATION",
+    "remaining": "Exact full debit distinguished from partial debit; qualified free-use contract preserved. External runtime receipt not attempted.",
+    "executable_acceptance": "NOT_ATTEMPTED"
+  },
+  {
+    "group": "OFFLINE38-SHARED-ACTIVE-ADMISSION",
+    "source_status": "IMPLEMENTED_AWAITING_EXTERNAL_VALIDATION",
+    "remaining": "Selected-slot and shared combat active facts checked; unknown does not authorize dynamic Faith use. Other resource/active variants remain separate.",
+    "executable_acceptance": "NOT_ATTEMPTED"
+  },
+  {
+    "group": "OFFLINE38-HOLY-WRAPPED-COST",
+    "source_status": "IMPLEMENTED_AWAITING_EXTERNAL_VALIDATION",
+    "remaining": "Actual selected slot cost, original pack6/unpack6 and one original call; native G checks at generator lines 354/418 are animation end selectors, not cost/admission. No forced G readiness.",
+    "executable_acceptance": "NOT_ATTEMPTED"
+  },
+  {
+    "group": "OFFLINE38-NATIVE-RESTORE-RECEIPT",
+    "source_status": "IMPLEMENTED_AWAITING_EXTERNAL_VALIDATION",
+    "remaining": "Observed current-pool native restoration separately recorded; no causal refund assignment or phantom resource prediction.",
+    "executable_acceptance": "NOT_ATTEMPTED"
+  },
+  {
+    "group": "OFFLINE38-PRAYER-HOST-HEALING-RECEIPT",
+    "source_status": "IMPLEMENTED_AWAITING_EXTERNAL_VALIDATION",
+    "remaining": "Host-only qualified recent damage/revive window; actual native heal return and request separate; revive outcome remains unknown without separate evidence.",
+    "executable_acceptance": "NOT_ATTEMPTED"
+  },
+  {
+    "group": "OFFLINE38-PRAYER-EMPOWERING-DISPATCH",
+    "source_status": "IMPLEMENTED_AWAITING_EXTERNAL_VALIDATION",
+    "remaining": "Exact owned variant dispatch receipt; queue index/count not damage, death or effect completion.",
+    "executable_acceptance": "NOT_ATTEMPTED"
+  },
+  {
+    "group": "OFFLINE38-PRAYER-FOREIGN-REFRESH",
+    "source_status": "IMPLEMENTED_AWAITING_EXTERNAL_VALIDATION",
+    "remaining": "Foreign-owner capped refresh and remote nonauthority not counted as current local effect.",
+    "executable_acceptance": "NOT_ATTEMPTED"
+  },
+  {
+    "group": "OFFLINE38-WEAPON-RETURN-TERMINAL",
+    "source_status": "IMPLEMENTED_AWAITING_EXTERNAL_VALIDATION",
+    "remaining": "Scope existing Prayer/Holy transaction: pre-cast cancellation, lifecycle-only unsuccessful unknown-effect retirement, exact previous weapon observation, bounded passive return. Other routes still pending.",
+    "executable_acceptance": "NOT_ATTEMPTED"
+  },
+  {
+    "group": "OFFLINE38-PRAYER-PARENT",
+    "source_status": "PARTIAL_SOURCE",
+    "remaining": "Exact owned Holy recipient buff instance and subsequent host native proc stack/refresh readback added. Actual protected-hit, revive and Empowering damage outcomes, variant lifecycle/refresh across both slots and remote effect authority remain incomplete.",
+    "executable_acceptance": "NOT_ATTEMPTED"
+  },
+  {
+    "group": "OFFLINE38-HOLY-PARENT",
+    "source_status": "PARTIAL_SOURCE",
+    "remaining": "Location-only placement from a live teammate and verified hostile fire is already implemented. Exact timed native return is now qualified. Full cancellation, shared resource and variant-specific host effect settlement remain pending.",
+    "executable_acceptance": "NOT_ATTEMPTED"
+  },
+  {
+    "group": "OFFLINE38-PROACTIVE-CONTINUOUS-G",
+    "source_status": "PARTIAL_SOURCE",
+    "remaining": "Current continuous resource G admitted only in already supported useful candidates; complete drain/pause, toggles, all-class G and pending four Dauntless routes without inventing benefit.",
+    "executable_acceptance": "NOT_ATTEMPTED"
+  },
+  {
+    "group": "OFFLINE44-NATIVE-RENEWAL",
+    "source_status": "IMPLEMENTED_AWAITING_EXTERNAL_VALIDATION",
+    "remaining": "Live native regen enable/pause/should-update/drain gating, distinct prospective slope, final selected-slot enable/shared active admission and qualified paid normal return rearm added. All-class G, toggle/drain variant terminal and all six shared Faith routes remain incomplete.",
+    "executable_acceptance": "NOT_ATTEMPTED"
+  },
+  {
+    "group": "OFFLINE44-FINAL-ADMISSION",
+    "source_status": "IMPLEMENTED_AWAITING_EXTERNAL_VALIDATION",
+    "remaining": "Live native regen enable/pause/should-update/drain gating, distinct prospective slope, final selected-slot enable/shared active admission and qualified paid normal return rearm added. All-class G, toggle/drain variant terminal and all six shared Faith routes remain incomplete.",
+    "executable_acceptance": "NOT_ATTEMPTED"
+  },
+  {
+    "group": "OFFLINE44-PAID-RETURN-REARM",
+    "source_status": "IMPLEMENTED_AWAITING_EXTERNAL_VALIDATION",
+    "remaining": "Live native regen enable/pause/should-update/drain gating, distinct prospective slope, final selected-slot enable/shared active admission and qualified paid normal return rearm added. All-class G, toggle/drain variant terminal and all six shared Faith routes remain incomplete.",
+    "executable_acceptance": "NOT_ATTEMPTED"
+  },
+  {
+    "group": "OFFLINE44-HOLY-RECIPIENT-PROC",
+    "source_status": "IMPLEMENTED_AWAITING_EXTERNAL_VALIDATION",
+    "remaining": "Exact owned Holy recipient buff instance and subsequent host native proc stack/refresh readback added. Actual protected-hit, revive and Empowering damage outcomes, variant lifecycle/refresh across both slots and remote effect authority remain incomplete.",
+    "executable_acceptance": "NOT_ATTEMPTED"
+  },
+  {
+    "group": "OFFLINE44-HOLY-FIRE-ANCHOR",
+    "source_status": "IMPLEMENTED_AWAITING_EXTERNAL_VALIDATION",
+    "remaining": "Location-only placement from a live teammate and verified hostile fire is already implemented. Exact timed native return is now qualified. Full cancellation, shared resource and variant-specific host effect settlement remain pending.",
+    "executable_acceptance": "NOT_ATTEMPTED"
+  },
+  {
+    "group": "OFFLINE44-RENEWABLE-G-RESOURCE",
+    "source_status": "IMPLEMENTED_AWAITING_EXTERNAL_VALIDATION",
+    "remaining": "Live native regen enable/pause/should-update/drain gating, distinct prospective slope, final selected-slot enable/shared active admission and qualified paid normal return rearm added. All-class G, toggle/drain variant terminal and all six shared Faith routes remain incomplete.",
+    "executable_acceptance": "NOT_ATTEMPTED"
+  },
+  {
+    "group": "HOTFIX12-TYPED-SELECTION",
+    "source_status": "IMPLEMENTED_AWAITING_EXTERNAL_VALIDATION",
+    "remaining": "Exact runtime-build native source and installed-byte verifier pending. Native talent choice/layout variants, budgets, managed saves, actual native promises and readback/recovery require independent runtime acceptance. Conservative rejection of ambiguous legacy or unknown specialization data is intentional. InformationOverload build_copy legacy scalar path remains frozen under pinned exception policy; no whole-file certification.",
+    "executable_acceptance": "NOT_ATTEMPTED"
+  },
+  {
+    "group": "HOTFIX12-NATIVE-DISPATCH",
+    "source_status": "IMPLEMENTED_AWAITING_EXTERNAL_VALIDATION",
+    "remaining": "Exact runtime-build native source and installed-byte verifier pending. Native talent choice/layout variants, budgets, managed saves, actual native promises and readback/recovery require independent runtime acceptance. Conservative rejection of ambiguous legacy or unknown specialization data is intentional. InformationOverload build_copy legacy scalar path remains frozen under pinned exception policy; no whole-file certification.",
+    "executable_acceptance": "NOT_ATTEMPTED"
+  },
+  {
+    "group": "HOTFIX12-PRESET-IDENTITY",
+    "source_status": "IMPLEMENTED_AWAITING_EXTERNAL_VALIDATION",
+    "remaining": "Exact runtime-build native source and installed-byte verifier pending. Native talent choice/layout variants, budgets, managed saves, actual native promises and readback/recovery require independent runtime acceptance. Conservative rejection of ambiguous legacy or unknown specialization data is intentional. InformationOverload build_copy legacy scalar path remains frozen under pinned exception policy; no whole-file certification.",
+    "executable_acceptance": "NOT_ATTEMPTED"
+  },
+  {
+    "group": "HOTFIX12-FAILURE-LIFECYCLE",
+    "source_status": "IMPLEMENTED_AWAITING_EXTERNAL_VALIDATION",
+    "remaining": "Exact runtime-build native source and installed-byte verifier pending. Native talent choice/layout variants, budgets, managed saves, actual native promises and readback/recovery require independent runtime acceptance. Conservative rejection of ambiguous legacy or unknown specialization data is intentional. InformationOverload build_copy legacy scalar path remains frozen under pinned exception policy; no whole-file certification.",
+    "executable_acceptance": "NOT_ATTEMPTED"
+  },
+  {
+    "group": "OFFLINE45-H40-BROKER",
+    "source_status": "IMPLEMENTED_AWAITING_EXTERNAL_VALIDATION",
+    "remaining": "Live class applicability and approved paid preferences external; 47 existing Dauntless profiles retained, additional one broker provisional.",
+    "executable_acceptance": "NOT_ATTEMPTED"
+  },
+  {
+    "group": "OFFLINE45-DEV26-12",
+    "source_status": "IMPLEMENTED_AWAITING_EXTERNAL_VALIDATION",
+    "remaining": "Exact native M1 explosion/M2 gas death-primer conditional positive opportunity in chemical_value30: surviving first hit, one bounded toxin tick lethal forecast, no existing primer, exact native templates and current owner stats, bounded live recipient/geometry/cover, M1 close damage or M2 one-stack tick on qualified recipient; decision credit 0.25, not probability or server receipt. Existing Core admission, resource/transition cost, fresh commit check and native effect observer preserved. Unknown cases keep conservative behavior. Independent actual server effect and liveness pending.",
+    "executable_acceptance": "NOT_ATTEMPTED"
+  },
+  {
+    "group": "OFFLINE45-DEV26-14",
+    "source_status": "IMPLEMENTED_AWAITING_EXTERNAL_VALIDATION",
+    "remaining": "Source-only historical closure; no full 1.14 unit reconciliation or runtime proof.",
+    "executable_acceptance": "NOT_ATTEMPTED"
+  },
+  {
+    "group": "HOTFIX13-MARKER-SCALAR",
+    "source_status": "SOURCE_CORRECTED_AWAITING_EXTERNAL_RUNTIME_CONFIRMATION",
+    "remaining": "Current runtime and installed bytes independently unverified.",
+    "executable_acceptance": "NOT_ATTEMPTED"
+  },
+  {
+    "group": "HOTFIX13-MARKER-TYPED-READ",
+    "source_status": "SOURCE_CORRECTED_AWAITING_EXTERNAL_RUNTIME_CONFIRMATION",
+    "remaining": "Current runtime and installed bytes independently unverified.",
+    "executable_acceptance": "NOT_ATTEMPTED"
+  },
+  {
+    "group": "HOTFIX13-PLURAL-BOUNDARY",
+    "source_status": "SOURCE_CORRECTED_AWAITING_EXTERNAL_RUNTIME_CONFIRMATION",
+    "remaining": "Current runtime and installed bytes independently unverified.",
+    "executable_acceptance": "NOT_ATTEMPTED"
+  },
+  {
+    "group": "HOTFIX13-COMPANION-INTENT",
+    "source_status": "SOURCE_CORRECTED_AWAITING_EXTERNAL_RUNTIME_CONFIRMATION",
+    "remaining": "Current runtime and installed bytes independently unverified.",
+    "executable_acceptance": "NOT_ATTEMPTED"
+  },
+  {
+    "group": "HOTFIX14-INPUT-OWNERSHIP",
+    "source_status": "PARTIAL_SOURCE_CORRECTED_AWAITING_EXTERNAL_RUNTIME_CONFIRMATION",
+    "remaining": "Runtime confirmation, independent physical-input and native return validation pending.",
+    "executable_acceptance": "NOT_ATTEMPTED"
+  },
+  {
+    "group": "HOTFIX14-RELEASE-QUALIFICATION",
+    "source_status": "PARTIAL_SOURCE_CORRECTED_AWAITING_EXTERNAL_RUNTIME_CONFIRMATION",
+    "remaining": "No all-family closure, Holy area-only, both-slot and alternate paths not complete.",
+    "executable_acceptance": "NOT_ATTEMPTED"
+  },
+  {
+    "group": "HOTFIX14-CAMERA",
+    "source_status": "PARTIAL_SOURCE_CORRECTED_AWAITING_EXTERNAL_RUNTIME_CONFIRMATION",
+    "remaining": "Exact observed skyward movement attribution and runtime behavior pending.",
+    "executable_acceptance": "NOT_ATTEMPTED"
+  },
+  {
+    "group": "OFFLINE47-BARREL-PARTIAL",
+    "source_status": "PARTIAL_SOURCE_CORRECTED_AWAITING_EXTERNAL_RUNTIME_CONFIRMATION",
+    "remaining": "Direct ally exposure still held; limited ally-risk tradeoff, serious harm/ledge/knockback and persistent-fire policy not complete.",
+    "executable_acceptance": "NOT_ATTEMPTED"
+  },
+  {
+    "group": "M1141-DELTA-14",
+    "source_status": "DELTA_14_OF_14_DISPOSITIONED_TARGETED_SOURCE_RECONCILED",
+    "remaining": "Exact live 1.14.1 runtime build/installed bytes, all affected acceptance, general 1.14-era semantic work and original DEV27/HOTFIX14/Dauntless contracts remain open.",
+    "executable_acceptance": "NOT_ATTEMPTED"
+  },
+  {
+    "group": "M114-01C-TALENT-MULTI-TIER-DESCENDANT70",
+    "source_status": "SOURCE_IMPLEMENTED",
+    "required_external_evidence": "Refund a selected multi-tier stat/iconic descendant in deterministic leaf-first order through native one-tier decrements, then forward the original root action once. Require exact active preset/widget/selection owner and read back each decrement. A spending/connectivity gate, unknown selection, changed owner or mismatched native decrement must not authorize further custom writes. Preserve alternate-parent selections and ordinary native click when custom preflight cannot qualify.",
+    "executable_acceptance": "NOT_ATTEMPTED"
+  },
+  {
+    "group": "M114-01C-TALENT-DEFERRED-CHOICE71",
+    "source_status": "SOURCE_IMPLEMENTED",
+    "required_external_evidence": "With an exact native-enabled choice on a currently blocked target, open then cancel the native popup: selection and budget unchanged. Confirm a fresh eligible row: remove only the fully prequalified dependencies in native order and add exactly the selected choice once. Change preset, layout, mode, choice availability or native decrement: no stale addition or synthetic restore. Native-disabled choices remain disabled.",
+    "executable_acceptance": "NOT_ATTEMPTED"
+  },
+  {
+    "group": "M1142-DELTA-FX76",
+    "source_status": "SOURCE_RECONCILED",
+    "required_external_evidence": "Actual 1.14.2 global/player/local effects, owner and ID collisions, hotjoin/teardown, native charge timing, client/server Dauntless evidence, missing player/component/destroyed view/invalid chapter transitions. No synthetic network operations.",
+    "executable_acceptance": "NOT_ATTEMPTED"
+  },
+  {
+    "group": "M114-01C-TALENT-SPECIALIZATION76",
+    "source_status": "SOURCE_IMPLEMENTED",
+    "required_external_evidence": "Native Broker specialization: legal descendant refunds and cost-aware exclusive/sibling swap at exact expertise budget; native main-tree points unchanged, changed selection/preset/budget blocks stale writes, native event and saved readback, no synthetic restore. Unknown unsupported graph keeps native behavior.",
+    "executable_acceptance": "NOT_ATTEMPTED"
+  },
+  {
+    "group": "M114-01C-TALENT-MAIN-TREE77",
+    "source_status": "SOURCE_IMPLEMENTED",
+    "required_external_evidence": "Actual native main-tree root and deferred choice refunds preserve every surviving selected node, exact point budget and current owner/layout/preset; interrupted partial native result cannot commit a stale root or fabricate rollback. Separate specialization budget preserved.",
+    "executable_acceptance": "NOT_ATTEMPTED"
+  }
+]

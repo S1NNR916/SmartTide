@@ -1,0 +1,48 @@
+﻿-- chunkname: @scripts/extension_systems/interaction/interactions/servo_skull_activator_interaction.lua
+
+require("scripts/extension_systems/interaction/interactions/base_interaction")
+
+local InteractionSettings = require("scripts/settings/interaction/interaction_settings")
+local PlayerUnitVisualLoadout = require("scripts/extension_systems/visual_loadout/utilities/player_unit_visual_loadout")
+local ServoSkullActivatorInteraction = class("ServoSkullActivatorInteraction", "BaseInteraction")
+local interaction_results = InteractionSettings.results
+
+ServoSkullActivatorInteraction.start = function (self, world, interactor_unit, unit_data_component, t, interactor_is_server)
+	if interactor_is_server then
+		local target_unit = unit_data_component.target_unit
+		local interactee_extension = ScriptUnit.extension(target_unit, "interactee_system")
+		local item = interactee_extension:interactor_item_to_equip()
+
+		self:_unequip_slot(t, interactor_unit, "slot_device")
+		PlayerUnitVisualLoadout.equip_item_to_slot(interactor_unit, item, "slot_device", nil, t)
+	end
+end
+
+ServoSkullActivatorInteraction.stop = function (self, world, interactor_unit, unit_data_component, t, result, interactor_is_server)
+	if result == interaction_results.success then
+		local target_unit = unit_data_component.target_unit
+
+		if interactor_is_server then
+			local target_unit_position = Unit.local_position(target_unit, 1)
+			local target_unit_rotation = Unit.local_rotation(target_unit, 1)
+			local unit_data_extension = ScriptUnit.has_extension(interactor_unit, "unit_data_system")
+
+			if unit_data_extension then
+				local first_person_component = unit_data_extension:read_component("first_person")
+				local first_person_position = first_person_component.position
+				local first_person_rotation = first_person_component.rotation
+
+				target_unit_position = first_person_position + Vector3.up() * 0.5
+				target_unit_rotation = first_person_rotation
+			end
+
+			local servo_skull_activator_extension = ScriptUnit.extension(target_unit, "servo_skull_system")
+			local synchronizer_extension = servo_skull_activator_extension:synchronizer_extension()
+
+			synchronizer_extension:spawn_servo_skull(target_unit_position, target_unit_rotation)
+			servo_skull_activator_extension:deactivate()
+		end
+	end
+end
+
+return ServoSkullActivatorInteraction

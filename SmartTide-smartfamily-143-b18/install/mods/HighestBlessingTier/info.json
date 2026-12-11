@@ -1,0 +1,5 @@
+{
+  "name": "Najwyższy poziom błogosławieństwa",
+  "description": "Ukryty helper modpacka: przy wejściu w zmianę błogosławieństwa otwiera najwyższy odblokowany tier, bez blokowania niższych poziomów.",
+  "version": "1.0.0"
+}

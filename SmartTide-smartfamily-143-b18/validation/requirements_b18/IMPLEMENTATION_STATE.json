@@ -1,0 +1,2363 @@
+{
+  "schema": "B18_IMPLEMENTATION_STATE_V1",
+  "branch": "smartfamily-143-b18",
+  "imported_specification": "B18_CONSOLIDATED_V1",
+  "state": "DEVELOPMENT_CANDIDATE",
+  "environment": {
+    "luajit": "UNAVAILABLE_REPORTED_BY_USER",
+    "executable_validation_authorized": false,
+    "toolchain_install_authorized": false,
+    "sync_status": "OFFLINE_SNAPSHOT"
+  },
+  "units": {
+    "C01-HOLD": {
+      "state": "IMPLEMENTED_AWAITING_EXTERNAL_VALIDATION",
+      "acceptance": "NOT_ATTEMPTED",
+      "current_checkpoint": {
+        "source": "SmartAbilitiesActionCoordinator.lua:fresh_shield_action18/shield_aim_owned18/grenade_cancel25/shield_release_observed18; SmartAbilitiesInputRuntime.lua native release commit",
+        "implemented": "Bind the automatic Psyker shield to the captured weapon handler and component, its native equip and immediate normal aim, and the next matching release action. Yield to physical F and retire replaced owners. Existing ranged and Pet obligations are covered by prior checkpoints."
+      },
+      "acceptance_pending": "External exact native cancellation, single release, replacement, physical input and terminal witnesses. Arc Maul mode persistence, F/G payment and melee contact attribution remain with their linked units.",
+      "input_contract": "validation/requirements_b18/INPUT_COMPATIBILITY.md"
+    },
+    "C02-CONTEXT": {
+      "state": "IMPLEMENTED_AWAITING_EXTERNAL_VALIDATION",
+      "acceptance": "NOT_ATTEMPTED",
+      "current_checkpoint": {
+        "source": "SmartFireCycle.lua:live_fire_configuration18; SmartAimingConfigurationAndContext.lua:_weapon_aim_profile; pinned ActionShoot.init/start/fixed_update",
+        "implemented": "Tie dual-fire selection to the current native weapon action and slot object. Forecast damage with the selected configuration and preserve the resource model across the native action cycle."
+      },
+      "acceptance_pending": "Independent current-candidate cases must cover exact registration transitions and both dual configurations. Ranged fixture doubles need native owner and component registrations consistent with the production reads.",
+      "reconciled_no_change": "SmartDefenseCombatDecisions.lua:_geometry_clear already acquires the current world and discards PhysicsWorld within the callback. Missile budgeting keeps the existing exact pool owner in SmartAbilities. No new F/G effect or contact evidence is claimed.",
+      "input_contract": "validation/requirements_b18/INPUT_COMPATIBILITY.md"
+    },
+    "F04-DISCHARGE": {
+      "state": "IMPLEMENTED_AWAITING_EXTERNAL_VALIDATION",
+      "acceptance": "NOT_ATTEMPTED",
+      "current_checkpoint": {
+        "source": "SmartCombatDischargeGate.lua:capture/ack/finish/observe; Core parse_input140 and native Discharge hooks; SmartPetMeleePolicy.lua delegated fallback",
+        "implemented": "Both existing input owners share the exact emitted Discharge receipt contract. Current local registration, ability and pool, handler, clock and exact native action constrain the input, start, debit and finish. Real F or replacement retires unresolved input; charge changes never acknowledge it. Pending tickets do not retry on time alone."
+      },
+      "acceptance_pending": "Both native identities, talent-adjusted forecast and nonpayment, same-frame physical overlap, replacement, independent start/debit/end, and external server-effect witnesses."
+    },
+    "F04-DOCTRINE": {
+      "state": "IMPLEMENTED_AWAITING_EXTERNAL_VALIDATION",
+      "acceptance": "NOT_ATTEMPTED",
+      "current_checkpoint": {
+        "source": "SmartPetDoctrineAndCommands.lua:doctrine_scope/_auto_doctrine_prepare_input/_auto_doctrine_refresh and Precision Stance native callbacks; Core parser and Pet fallback actual emitters",
+        "implemented": "Attach owned stance state only to an actually emitted F, exact registered native toggle and current indexed buff. Preserve manual F, retire on replacement, and confirm the exact owned stop before subsequent action. Engine-provided start cost, pool debit, toggle terminal and buff expiry remain distinct."
+      },
+      "acceptance_pending": "External rejected requests and manual F overlap, both emitters, exact indexed buff and depletion, ranged slot change, stop and lifecycle receipts."
+    },
+    "M01-POWER": {
+      "state": "IMPLEMENTED_AWAITING_EXTERNAL_VALIDATION",
+      "acceptance": "NOT_ATTEMPTED",
+      "current_checkpoint": {
+        "source": "SmartMeleeSpecialSemantics.lua:runtime_special_state; SmartMeleeSpecialResourcePolicy.lua:project_special_balance146; SmartMeleeCombatPlanner.lua and SmartMeleeDecisionEngine.lua",
+        "implemented": "Carry a source-backed projected powered balance in each existing beam branch, independent of actual slot charges. Arc seeds it from the live slot, projects qualifying sweep and powered-shout costs separately, and does not project another powered continuation from unknown balance. The plan cache also distinguishes native mode starts."
+      },
+      "acceptance_pending": "External projected-versus-native resource and persistent mode witnesses. Native behavior of the five specialized models and the linked action-start, contact and shout work remain assigned to their original units.",
+      "input_contract": "validation/requirements_b18/INPUT_COMPATIBILITY.md"
+    },
+    "M01-SHIELD": {
+      "state": "IMPLEMENTED_AWAITING_EXTERNAL_VALIDATION",
+      "acceptance": "NOT_ATTEMPTED",
+      "current_checkpoint": {
+        "source": "SmartMeleeSpecialSemantics.lua:runtime_special_state; project_special_balance146; Engine.choose; native_chain_tactical candidate",
+        "implemented": "Both shield-maul marks seed block-charge availability from the native slot even while inactive. Project the configured activation debit at the planned native shout, including the ignore flag, and preserve the balance across ordinary sweeps. Future branches reject unaffordable shouts. Native block/passive gain and real dispatch retain their own readback."
+      },
+      "acceptance_pending": "External source-specific block/passive accumulation, shout start versus dispatch, actual payment and separate effect."
+    },
+    "M01-HEAT": {
+      "state": "IMPLEMENTED_AWAITING_EXTERNAL_VALIDATION",
+      "acceptance": "NOT_ATTEMPTED",
+      "current_checkpoint": {
+        "source": "SmartMeleeSpecialSemantics.lua:charging_projection146; project_special_balance146; Engine.choose; PlanLifecycle cache identity",
+        "implemented": "Seed the four current WeaponSpecialCharging marks from the native slot heat, active state, resolved charge template, charge level and live buffs. Forecast overtime only while active and a distinct sweep-start increment. Respect soft lockout and stop projecting powered continuations across hard lockout or unknown resource input."
+      },
+      "acceptance_pending": "External per-mark heat, template transitions, soft and hard lockout, native deactivation and actual continuation witnesses."
+    },
+    "M01-COOLDOWN": {
+      "state": "IMPLEMENTED_AWAITING_EXTERNAL_VALIDATION",
+      "acceptance": "NOT_ATTEMPTED",
+      "current_checkpoint": {
+        "source": "SmartMeleeSpecialSemantics.lua:cooldown_projection146; SmartMeleeSpecialResourcePolicy.lua:project_cooldown146; SmartMeleePowerSwordCombo.lua:choose; SmartMeleeDecisionEngine.lua:choose; SmartMeleeActivationPolicy.lua:activation_marginal",
+        "implemented": "Power Sword P3 M1 carries observed slot balance, capacity and registered native recovery deadline through the specialized and generic planners. Projected windup and sweep starts consume the native debit once for a continuous powered lane. The native transition controls active-state carry. Ogryn Power Maul and Crusher P1 M2 share the native relative recovery clock but use their own separately paid activation and ordinary L/H impacts. Only current native charges can admit a real activation."
+      },
+      "acceptance_pending": "External cooldown readback across marks, transitions and unwield, actual captured native payment, contact and exact terminal. Keep impact effects in MELEE03-IMPACT-EFFECT."
+    },
+    "M01-WAVE": {
+      "state": "IMPLEMENTED_AWAITING_EXTERNAL_VALIDATION",
+      "acceptance": "NOT_ATTEMPTED",
+      "current_checkpoint": {
+        "source": "SmartMeleeSpecialSemantics.lua:wave_projection146; SmartMeleeSpecialResourcePolicy.lua:project_wave146; SmartMeleeActivationPolicy.lua:force_greatsword_wave146; SmartMeleeSpecialInputTransactions.lua:special_input; SmartMeleeDecisionEngine.lua:choose",
+        "implemented": "Both Force Greatsword marks seed current kill charges, fixed decay, configured clear at activation and own native primer buff expiry. The beam projects sweep-trigger dispatch independently of ordinary sword damage, respects expiry, and values predicted kills without credit to its charge balance. Activation uses the observed count, tier at projected trigger, native Peril, and the same count read back before writing input."
+      },
+      "acceptance_pending": "External native distinct primer/dispatch or active expiry, mark-specific geometry, Peril and actual qualifying kill or debit receipts. No server wave effect inferred."
+    },
+    "M01-HAMMER": {
+      "state": "IMPLEMENTED_AWAITING_EXTERNAL_VALIDATION",
+      "acceptance": "NOT_ATTEMPTED",
+      "current_checkpoint": {
+        "source": "SmartMeleeActionTiming.lua:sweep_state143; SmartMeleeSpecialSemantics.lua:hammer_projection146; SmartMeleeSpecialResourcePolicy.lua:project_hammer146; SmartMeleeDecisionEngine.lua:choose; SmartMeleeChargeAndExecutionState.lua:decision_recovery",
+        "implemented": "Both Thunder Hammers seed the timed real slot state and consume the paid state on departure from a registered native sweep with qualifying hits. Copied forecasts distinguish miss, ordinary character finish and possible living nonhazard abort, preserving native per-action disorientation delay and the hit extension on natural finish. The planner cannot buy another projected powered hit from a possible miss."
+      },
+      "acceptance_pending": "External per-mark native expiry, miss, non-abort character finish, conditional penetration abort, hazard exclusion, disorientation and native end-time witnesses."
+    },
+    "M02-SHIVS": {
+      "state": "IMPLEMENTED_AWAITING_EXTERNAL_VALIDATION",
+      "acceptance": "NOT_ATTEMPTED",
+      "current_checkpoint": {
+        "source": "SmartMeleePlanLifecycle.lua:melee_contact_value146; SmartMeleeDualShivsThrow.lua:yield_to_melee; SmartMeleeDecisionEngine.lua:choose; SmartMeleeSpecialSemantics.lua:estimate_action_damage",
+        "implemented": "Both Dual Shivs marks prefer supported fresh melee value on the identical live target when physical primary is held. The selected plan supplies first contact and one supported same-target continuation within the native launch and early flight window. Existing melee lethal-before-launch stays independent. The throw comparison uses the observed direct ray zone, native single-impact profile and live charge cost. The exact same source action and native debit are rechecked through the existing throw owner."
+      },
+      "acceptance_pending": "External native nonlethal and continuation comparisons, charge and projectile receipts, LOS change, physical takeover and weapon generation. Launch receipt never credits unmatched damage reports; witness infrastructure remains A09-REPORT-WITNESSES."
+    },
+    "R01-CHEM": {
+      "state": "IMPLEMENTED_AWAITING_EXTERNAL_VALIDATION",
+      "acceptance": "NOT_ATTEMPTED",
+      "current_checkpoint": "OFFLINE-45",
+      "input_contract": "validation/requirements_b18/INPUT_COMPATIBILITY.md"
+    },
+    "R01-CONTACT": {
+      "state": "PENDING_LATEST_SOURCE_RECONCILIATION",
+      "acceptance": "NOT_ATTEMPTED",
+      "partial_source": {
+        "state": "PARTIAL_SOURCE",
+        "completed_ordinals": [
+          8,
+          9,
+          15,
+          19,
+          23
+        ],
+        "completed_ordinals_scope": "SOURCE_IMPLEMENTATION_ONLY_8_9_15_19_23; FORMAL_ACCEPTANCE_NOT_ATTEMPTED",
+        "partial_ordinals": [
+          1,
+          3,
+          4,
+          5,
+          7,
+          10,
+          11,
+          12,
+          14,
+          18,
+          20,
+          21
+        ],
+        "formal_acceptance": "NOT_ATTEMPTED",
+        "remaining": "DEV27 5/29 (8,9,15,19,23); preserve delayed native debit. Common idle-root ADS/Extra comparison advanced; equivalent direct/conditional effect value, remaining reachable contexts, per-mark integration and external acceptance remain.",
+        "acceptance": "validation/requirements_b18/acceptance/R01_CONTACT_OFFLINE56_ORDINAL15_23.json",
+        "gauntlet_delayed_debit": {
+          "status": "PARTIAL_SOURCE",
+          "ordinal": 12,
+          "source": "SmartCombatInputAndLifecycle_02.lua:gauntlet_receipt50.explode_before/explode_after/finish",
+          "implemented": "Qualify the native clamped ammo debit on the exact delayed execution slot. Separate confirmed zero-debit terminals from paid or ambiguous terminals.",
+          "remaining": "Common reachable ADS/Extra context, comparable direct and conditional effect value, broader equipment transitions and external acceptance.",
+          "acceptance": "validation/requirements_b18/acceptance/INCIDENT_CASES.json#B18-DEV27-GAUNTLET-CLAMPED-DELAYED-DEBIT"
+        },
+        "common_idle_root72": {
+          "status": "PARTIAL_SOURCE",
+          "implemented": "Gauntlet ordinary-vs-contact comparison can use the exact common native idle root when zoom and Extra are independently legal, with a freshly evaluated ordinary ADS profile for the same current target and first-surface geometry. The ordinary estimate is comparison-only; include native zoom setup time, requalify the root, and preserve the existing Defense/Core action and native debit owner. No hip shot or simulated hit/debit.",
+          "external_acceptance": "NOT_ATTEMPTED"
+        }
+      },
+      "preparatory_source": {
+        "state": "DEPENDENCY_ELIGIBLE_WITH_PREPARATORY_SOURCE",
+        "checkpoint": "OFFLINE-30",
+        "batch": "DEV_27",
+        "units": [
+          "R01-CONTACT"
+        ],
+        "formal_acceptance": "NOT_ATTEMPTED",
+        "synchronization": "OFFLINE_PENDING_CODEX_MERGE",
+        "closure_matrix": "validation/requirements_b18/IMPLEMENTATION_STATE.json",
+        "production_changes": [
+          {
+            "path": "install/mods/SmartAiming/scripts/mods/SmartAiming/SmartAimingNativeInput.lua",
+            "before_sha256": "2d6b8cce4062248f3b74630ff50b90c5610e270527d33d395b22c6c01ca77f1d",
+            "after_sha256": "c6313341643acd817dcf4b0a47c7546bea9435d7492d8ca00d15591210842260",
+            "before_bytes": 57752,
+            "after_bytes": 60138,
+            "change": "modified",
+            "category": "production",
+            "functions": [
+              "fire_route",
+              "native_special_routes25"
+            ]
+          },
+          {
+            "path": "install/mods/SmartCombatCore/scripts/mods/SmartCombatCore/SmartCombatInputAndLifecycle_02.lua",
+            "before_sha256": "234cabc26f4a94e7615e3d7972996d7a0b67002e6ade49b22afe8a01958fd192",
+            "after_sha256": "f1d51d2e7bb97e0c6b722b522e78b6519a853de121591f7225d58b3b72c75ddb",
+            "before_bytes": 108071,
+            "after_bytes": 109537,
+            "change": "modified",
+            "category": "production",
+            "functions": [
+              "existing parsed-cache special request/commit writer",
+              "existing native ranged special hold/release writer"
+            ]
+          },
+          {
+            "path": "install/mods/SmartDefense/scripts/mods/SmartDefense/SmartDefenseCombatDecisions.lua",
+            "before_sha256": "e5e01de7eaddf177ea2338b79aafd11732503657e68a5124e5d346d37ff8937c",
+            "after_sha256": "57e32676ba79c87541b6516f427cd0a17c543f1b136d6c81c1e988cb269bc918",
+            "before_bytes": 259716,
+            "after_bytes": 260729,
+            "change": "modified",
+            "category": "production",
+            "functions": [
+              "_ranged_special_timing25"
+            ]
+          }
+        ],
+        "remaining": "Original 29-item contract remains open. P3 heavy parser/timing subset of 8/9 only; Gauntlet and actual offensive comparison/admission/receipt still missing; DEV26 dependency remains."
+      },
+      "input_contract": "validation/requirements_b18/INPUT_COMPATIBILITY.md"
+    },
+    "F02-ASSAIL": {
+      "state": "IMPLEMENTED_AWAITING_EXTERNAL_VALIDATION",
+      "acceptance": "NOT_ATTEMPTED",
+      "current_checkpoint": {
+        "implemented": "Reserve-adjusted capacity now limits follow-up scoring before time-to-fire and completion are calculated. The native transaction clips the remaining burst to the feasible return value after a matched paid shard and rechecks capacity against the current snapshot before release. Rapid and aimed modes reuse a bounded geometry shortlist from the same enemy snapshot and evaluate mode-specific eligibility, damage and LOS independently. A blocked nearest candidate can yield to another visible eligible candidate within the existing LOS cap.",
+        "source": [
+          {
+            "path": "install/mods/SmartAbilities/scripts/mods/SmartAbilities/SmartAbilitiesActionCoordinator.lua",
+            "before_sha256": "1551da2b702532467bc91bf91c69c34ff489c99e57206a3e036301f74b803eb4",
+            "after_sha256": "e5fe5690b8a2601bcfff7dda794fcaa34b4a8cd343547e56c153f3efc75eef59",
+            "functions": [
+              "_sa_parse_input native Assail follow-up selection and shot budget"
+            ]
+          },
+          {
+            "path": "install/mods/SmartAbilities/scripts/mods/SmartAbilities/SmartAbilitiesPolicy.lua",
+            "before_sha256": "6f7f48f7a92aa3a296649da1eb566e7efe1e4bcdd4ccedf5ab0a751762e97f30",
+            "after_sha256": "b4bab658e38416a7371f9e8f3834c7fc9c531c7f06c61f52c1c13440b2935627",
+            "functions": [
+              "M.assail_live_target"
+            ]
+          },
+          {
+            "path": "install/mods/SmartAbilities/scripts/mods/SmartAbilities/SmartPsykerPlanner.lua",
+            "before_sha256": "58886ce12a43a62cdb3a334b1bd407d1b915e563bf7b92332e4f903edb909619",
+            "after_sha256": "bc58b5ef2a9f0cba9f3ec53af2fd2b11913bceb7bb8ed459d7455ceebdf68cc5",
+            "functions": [
+              "M.build",
+              "assail_neighbours",
+              "assail_secondary",
+              "M.assail",
+              "M.assail_followup_capacity",
+              "M.assail_followup"
+            ]
+          }
+        ],
+        "source_obligations_open": [],
+        "acceptance_pending": [
+          "Verify native held/aimed variants, blocked-nearest versus visible alternate, Peril and reserve boundaries, time-limited follow-up, and exact paid dispatch. Only the server proves actual retarget or contact."
+        ]
+      }
+    },
+    "F03-SETTLE": {
+      "state": "IMPLEMENTED_AWAITING_EXTERNAL_VALIDATION",
+      "acceptance": "NOT_ATTEMPTED",
+      "current_checkpoint": {
+        "implemented": [
+          "Chordclaw: exact paid powered action and native owner, selected sweep/sticky contact and qualifying elite kill, original baseline and synchronous native hook_elite_chordclaw_kills/component readback; use native ten-second expiry, no synthetic event or independent timer. Pinned native stat definition exists but no explicit producer of this hook was found; actual runtime payload/producer/order remains external UNKNOWN.",
+          "Veteran: exact selected paid Volley Fire master buff and active instance, serial and native alternative-fire/ranged action, native shot weakspot hit and scoped synchronous native elite weakspot death; exact native maximum-stat readback. Unattributed delayed projectile or mixed/team death is UNKNOWN.",
+          "Broker Flash: registered selected quick_flash_grenade projectile, qualified dispatch/payment and exact native stagger route; observe native persistent tracker and native reset of streak, 0.25-second/three-stagger transition with unmixed same registered child and synchronous stat readback. The two policy-linked objective IDs are still in the authoritative deferred ledger; no promotion or ledger expansion. No synthetic stat or event."
+        ],
+        "source": [
+          {
+            "path": "install/mods/SmartAbilities/scripts/mods/SmartAbilities/SmartAbilitiesNativeSettlement19.lua",
+            "before_sha256": "9949ce9f42de621dc8dd140fc45e895d3022b2e625cbe425b29a13f91ff90102",
+            "after_sha256": "9c26c3b78d748c06af106e7255b9eb518bff35aa3983b0c148764604a50149ab",
+            "before_bytes": 180218,
+            "after_bytes": 205935,
+            "change": "modified",
+            "category": "production",
+            "functions": [
+              "state.reset",
+              "state.claw_begin",
+              "state.claw_kill",
+              "state.claw_event",
+              "state.install_claw",
+              "state.veteran_started",
+              "state.veteran_live",
+              "state.veteran_retire",
+              "state.veteran_stat",
+              "state.veteran_action",
+              "state.veteran_shot_event",
+              "state.veteran_damage_before",
+              "state.veteran_kill",
+              "state.install_veteran",
+              "state.flash_spawn",
+              "state.flash_dispatch",
+              "state.flash_origin",
+              "state.flash_before",
+              "state.flash_event",
+              "state.flash_after",
+              "state.install_flash",
+              "state.projectile",
+              "state.stance_started",
+              "state.kill_event_before",
+              "state.child_stat_after",
+              "existing native action, proc, projectile and statistic hooks",
+              "M.install"
+            ]
+          },
+          {
+            "path": "install/mods/PenanceAdvisor/scripts/mods/PenanceAdvisor/modules/smart_auto_penance.lua",
+            "before_sha256": "a54ee95c7a8a7fd2cdde6d7b130e727d9388cc4c7686aeb1e99c2594980aaab4",
+            "after_sha256": "8026123a95911cfa44ed3d6518711b36f13a2d78d88355c67bfd213216e1125d",
+            "before_bytes": 57330,
+            "after_bytes": 59408,
+            "change": "modified",
+            "category": "production",
+            "functions": [
+              "effect_events13",
+              "API.note_effect_event13"
+            ]
+          }
+        ],
+        "source_obligations_open": [],
+        "acceptance_pending": [
+          "Actual host attribution and native hook ordering remain independently unconfirmed. No runtime or LuaJIT acceptance."
+        ],
+        "source_closure": [
+          {
+            "unit": "F03-SETTLE",
+            "disposition": "E",
+            "detail": "Existing exact item dispatch, payment, child, deployment, return, terminal and selected owner receipts from OFFLINE-15 and OFFLINE-16 remain; new registered Flash route uses existing owner. No competing native item owner or fabricated payment."
+          },
+          {
+            "unit": "N01-PENANCE",
+            "disposition": "B",
+            "detail": "Chordclaw: exact paid powered action and native owner, selected sweep/sticky contact and qualifying elite kill, original baseline and synchronous native hook_elite_chordclaw_kills/component readback; use native ten-second expiry, no synthetic event or independent timer. Pinned native stat definition exists but no explicit producer of this hook was found; actual runtime payload/producer/order remains external UNKNOWN."
+          },
+          {
+            "unit": "N01-PENANCE",
+            "disposition": "C",
+            "detail": "Native hook_elite_chordclaw_kills producer not visible in pinned native tree; missing, mixed, inaccessible native payload and external hook order/host attribution stay UNKNOWN."
+          },
+          {
+            "unit": "N01-PENANCE",
+            "disposition": "B",
+            "detail": "Veteran: exact selected paid Volley Fire master buff and active instance, serial and native alternative-fire/ranged action, native shot weakspot hit and scoped synchronous native elite weakspot death; exact native maximum-stat readback. Unattributed delayed projectile or mixed/team death is UNKNOWN."
+          },
+          {
+            "unit": "N01-PENANCE",
+            "disposition": "B",
+            "detail": "Broker Flash: registered selected quick_flash_grenade projectile, qualified dispatch/payment and exact native stagger route; observe native persistent tracker and native reset of streak, 0.25-second/three-stagger transition with unmixed same registered child and synchronous stat readback. The two policy-linked objective IDs are still in the authoritative deferred ledger; no promotion or ledger expansion. No synthetic stat or event."
+          },
+          {
+            "unit": "N01-PENANCE",
+            "disposition": "D",
+            "detail": "Preserve all 117 explicitly deferred objectives including ogryn_2_hard_2 and both policy-linked Broker Flash IDs. Existing route readback does not expand authorized eligibility."
+          },
+          {
+            "unit": "N01-PENANCE",
+            "disposition": "E",
+            "detail": "Prior exact native objective readbacks and Barrage observer retained; no further concrete mandatory source omission established in the specified finite continuation."
+          }
+        ]
+      },
+      "input_contract": "validation/requirements_b18/INPUT_COMPATIBILITY.md"
+    },
+    "F04-WHISTLE": {
+      "state": "IMPLEMENTED_AWAITING_EXTERNAL_VALIDATION",
+      "acceptance": "NOT_ATTEMPTED",
+      "current_checkpoint": {
+        "source": "SmartPetOrdersAndDetonation.lua:whistle_begin, _det_input146 and ActionOrderCompanion lifecycle; SmartPetViewAndTagging.lua:_order_legacy_get; SmartPetConfigAndContext.lua:_pet_clock_reset_next21",
+        "implemented": "The existing Pet owner binds synthetic G to the current registered whistle, companion, target, handler and resource pool. The exact native aim precedes the one legal release. Physical G wins, and an owned aim is cancelled without issuing a new release. The native order start, matching scoped debit at finish and terminal are distinct. A rejected or ambiguous press cannot retry from elapsed time alone. The acceptance message requires a complete native order and matching debit."
+      },
+      "acceptance_pending": "External native aim/release, rejected lease, manual G, context replacement, same-pool debit and action finish, with independent server-effect evidence."
+    },
+    "F04-BASE-SKULL": {
+      "state": "IMPLEMENTED_AWAITING_EXTERNAL_VALIDATION",
+      "acceptance": "NOT_ATTEMPTED",
+      "current_checkpoint": {
+        "implemented": "Bound the existing Pet input and SmartTag owners to registered native action, resource and decoder identities. The base one-frame G waits for native start, same-pool debit/free status, actual buff observation and action terminal. Medicae and Purgator retire aim on release and settle separate native branch, payment, companion behavior and supported host stat observations. Decoder and combat double-tag receipts distinguish exact host-issued tags, ambiguous client observations, operation and effect. The puzzle bridge carries the Commander serial through local handoff and yields to physical input.",
+        "source": [
+          {
+            "path": "install/mods/SmartPetCommander/scripts/mods/SmartPetCommander/SmartPetCompanionFeedback.lua",
+            "before_sha256": "a67ccffcb266107f842f469116234139e693a3aa9a920540667fec5d5f8f9d65",
+            "after_sha256": "93754268036b48ee1d21b505a71d5023590c171dc78e4ecb83a6dcb56daa79eb",
+            "functions": [
+              "_pet_skull_tag_before",
+              "_pet_skull_tag_after",
+              "_pet_skull_manual_tag",
+              "start_shooting_ability observer",
+              "_pet_native_order_sent",
+              "_pet_native_feedback_tick"
+            ]
+          },
+          {
+            "path": "install/mods/SmartPetCommander/scripts/mods/SmartPetCommander/SmartPetConfigAndContext.lua",
+            "before_sha256": "031451636520ead030e0f48d31540d65ea13ba02d81ca0413b7da03a64dc46ed",
+            "after_sha256": "96b4655010e031a8c332d80fe6e3d600ae580534d3f473634195cd01df12f19c",
+            "functions": [
+              "_pet_clock_reset_next21",
+              "obsolete base/decoder timer fields"
+            ]
+          },
+          {
+            "path": "install/mods/SmartPetCommander/scripts/mods/SmartPetCommander/SmartPetHoundSkullState.lua",
+            "before_sha256": "efc158e60d048c52a0fe8dd0095d158b38c80bed9c4775ecbd2be10dbec7a150",
+            "after_sha256": "d3ae25022935ac0f9af5d052bfee53708b6f37014e93c8e0e63d66901d2704e6",
+            "functions": [
+              "_reset_decoder_context",
+              "_auto_hack_find_target",
+              "hack_binding",
+              "observe_hack",
+              "_auto_hack_send",
+              "_auto_hack_tick",
+              "BtHackDecodeAction.run",
+              "request_data_interrogator_hack",
+              "prefer_servo_hack_for_data_interrogator",
+              "release_data_interrogator_hack_for_player",
+              "puzzle_handoff_status39",
+              "puzzle_decoder_observation42",
+              "release_puzzle_handoff39"
+            ]
+          },
+          {
+            "path": "install/mods/SmartPetCommander/scripts/mods/SmartPetCommander/SmartPetLifecycle.lua",
+            "before_sha256": "a45c15eb424f35c81973c1f8968a2af07c01a0630583e4edaddb68b7a1895d30",
+            "after_sha256": "50b5c0795f0796a73e6238d89caa5017a8a1cc4c3be70042c182a26028175a27",
+            "functions": [
+              "on_game_state_changed obsolete decoder log field removal"
+            ]
+          },
+          {
+            "path": "install/mods/SmartPetCommander/scripts/mods/SmartPetCommander/SmartPetMedicaeTransactions.lua",
+            "before_sha256": "3c75258943d8faf7b372b5012b6d0f6c16d213c1a5409a184d81ef685b08bd6a",
+            "after_sha256": "b6558b34762fbbea905b19c73a804c10bc27e83f3024bbfaeeef41ab531650b6",
+            "functions": [
+              "_auto_base_skill_tick",
+              "_auto_heal_tick",
+              "_heal_auto_cancel",
+              "_flame_auto_cancel"
+            ]
+          },
+          {
+            "path": "install/mods/SmartPetCommander/scripts/mods/SmartPetCommander/SmartPetOrderReliability.lua",
+            "before_sha256": "f5957fb0d5a5cf08378b0dfa3a29be25747d2d2ea9e1982b7fbfe014590d8d84",
+            "after_sha256": "370849f43c569d4d25e7cf8a8fe298ad5bec44bb2469ca88d61f03b166d402ab",
+            "functions": [
+              "install_skull_receipts",
+              "binding",
+              "current",
+              "_skull_base_emit",
+              "_skull_base_waiting",
+              "_skull_cast_press",
+              "_skull_cast_release",
+              "_skull_cast_tick",
+              "note_debit",
+              "observe_dispatch",
+              "host_behavior",
+              "host_terminal",
+              "_order_note_start18",
+              "_order_reset"
+            ]
+          },
+          {
+            "path": "install/mods/SmartPetCommander/scripts/mods/SmartPetCommander/SmartPetPhysicalInput.lua",
+            "before_sha256": "f295dbd56dd9e75495cb7d9a4fe35cebc5642ec419fbf5d368063a19ae0721d6",
+            "after_sha256": "54be81a89b2a0b08010c2a3aa7e04ec47c474814608983a38fc43d8e55c00127",
+            "functions": [
+              "_think",
+              "_order_preempt_physical18",
+              "HumanInputHandler._parse_input",
+              "HudElementSmartTagging manual tag hooks"
+            ]
+          },
+          {
+            "path": "install/mods/SmartPetCommander/scripts/mods/SmartPetCommander/SmartPetPurgatorTransactions.lua",
+            "before_sha256": "47cf3d45a3869324b033f64c80b38e18739a128eac5eaadad671b43194f31c16",
+            "after_sha256": "73769c4b0f1dc327516b08fe8d1486bb8b437315dcfab8979af6a832d7440bed",
+            "functions": [
+              "_auto_flame_tick"
+            ]
+          },
+          {
+            "path": "install/mods/SmartPetCommander/scripts/mods/SmartPetCommander/SmartPetTargetSelection.lua",
+            "before_sha256": "f1fad5aadb720b787b941712b80c8cea73dfa3e177d325e00d88e0969feaf570",
+            "after_sha256": "058b0e30d1e862a96fd5695b5fec6c1081c599d927104004564492d2acd60a41",
+            "functions": [
+              "feedback installation context dependency"
+            ]
+          },
+          {
+            "path": "install/mods/SmartPetCommander/scripts/mods/SmartPetCommander/SmartPetViewAndTagging.lua",
+            "before_sha256": "a3d9f30aa4109245d25f7589cc4fc5f5aa8985d3a3496d0e8cba36aabf973023",
+            "after_sha256": "fa1dc81d7befeef62142e475b35743709b9df71e4f07c3be69f8379e33d7a47b",
+            "functions": [
+              "_order_legacy_get",
+              "_process_own_tags"
+            ]
+          },
+          {
+            "path": "install/mods/SmartPuzzleSolver/scripts/mods/SmartPuzzleSolver/InputOwner.lua",
+            "before_sha256": "a2d165b4047a7932dd0e5c637c6adbba4f78bcc7ff3e2419a339347e31b7baa5",
+            "after_sha256": "d4b65212e59324444e21bd22a1d0820cde6de511780fbc4607890a955320c0db",
+            "functions": [
+              "fixed input path",
+              "pre-update cancel path"
+            ]
+          },
+          {
+            "path": "install/mods/SmartPuzzleSolver/scripts/mods/SmartPuzzleSolver/ServoAdapter.lua",
+            "before_sha256": "db8a2bbee92f43cf1e9d74239d7d3b8f6209b49525362818757a937e21e10104",
+            "after_sha256": "3ec450dfd22fa77d4c200e116ecfdc671834be79324f88ccccf007517584478f",
+            "functions": [
+              "new",
+              "step",
+              "stop",
+              "manual",
+              "observe_completion",
+              "cancel_ready",
+              "cancel_sent",
+              "check_cancel_timeout"
+            ]
+          },
+          {
+            "path": "install/mods/SmartPuzzleSolver/scripts/mods/SmartPuzzleSolver/SmartPuzzleSolver.lua",
+            "before_sha256": "d9470068f4dff813446deed82435b97309d3b18553ae787e48d53f338097a3c9",
+            "after_sha256": "02b81044422225abc81eaac552f50945644bd6f7fb0fb394c4d52135bce54daa",
+            "functions": [
+              "ServoAdapter native Commander bridge"
+            ]
+          }
+        ],
+        "source_obligations_open": [],
+        "acceptance_pending": [
+          "LuaJIT and DMF loading, live host/client order provenance and terminal timing, companion and context replacement, G reserve and free branches, handoff while decoder is active, and native stat evidence. Client tag replication carries no request nonce. Server causality remains UNKNOWN where unsupported."
+        ]
+      },
+      "input_contract": "validation/requirements_b18/INPUT_COMPATIBILITY.md"
+    },
+    "N01-PENANCE": {
+      "state": "IMPLEMENTED_AWAITING_EXTERNAL_VALIDATION",
+      "acceptance": "NOT_ATTEMPTED",
+      "current_checkpoint": {
+        "implemented": [
+          "Chordclaw: exact paid powered action and native owner, selected sweep/sticky contact and qualifying elite kill, original baseline and synchronous native hook_elite_chordclaw_kills/component readback; use native ten-second expiry, no synthetic event or independent timer. Pinned native stat definition exists but no explicit producer of this hook was found; actual runtime payload/producer/order remains external UNKNOWN.",
+          "Veteran: exact selected paid Volley Fire master buff and active instance, serial and native alternative-fire/ranged action, native shot weakspot hit and scoped synchronous native elite weakspot death; exact native maximum-stat readback. Unattributed delayed projectile or mixed/team death is UNKNOWN.",
+          "Broker Flash: registered selected quick_flash_grenade projectile, qualified dispatch/payment and exact native stagger route; observe native persistent tracker and native reset of streak, 0.25-second/three-stagger transition with unmixed same registered child and synchronous stat readback. The two policy-linked objective IDs are still in the authoritative deferred ledger; no promotion or ledger expansion. No synthetic stat or event."
+        ],
+        "source": [
+          {
+            "path": "install/mods/SmartAbilities/scripts/mods/SmartAbilities/SmartAbilitiesNativeSettlement19.lua",
+            "before_sha256": "9949ce9f42de621dc8dd140fc45e895d3022b2e625cbe425b29a13f91ff90102",
+            "after_sha256": "9c26c3b78d748c06af106e7255b9eb518bff35aa3983b0c148764604a50149ab",
+            "before_bytes": 180218,
+            "after_bytes": 205935,
+            "change": "modified",
+            "category": "production",
+            "functions": [
+              "state.reset",
+              "state.claw_begin",
+              "state.claw_kill",
+              "state.claw_event",
+              "state.install_claw",
+              "state.veteran_started",
+              "state.veteran_live",
+              "state.veteran_retire",
+              "state.veteran_stat",
+              "state.veteran_action",
+              "state.veteran_shot_event",
+              "state.veteran_damage_before",
+              "state.veteran_kill",
+              "state.install_veteran",
+              "state.flash_spawn",
+              "state.flash_dispatch",
+              "state.flash_origin",
+              "state.flash_before",
+              "state.flash_event",
+              "state.flash_after",
+              "state.install_flash",
+              "state.projectile",
+              "state.stance_started",
+              "state.kill_event_before",
+              "state.child_stat_after",
+              "existing native action, proc, projectile and statistic hooks",
+              "M.install"
+            ]
+          },
+          {
+            "path": "install/mods/PenanceAdvisor/scripts/mods/PenanceAdvisor/modules/smart_auto_penance.lua",
+            "before_sha256": "a54ee95c7a8a7fd2cdde6d7b130e727d9388cc4c7686aeb1e99c2594980aaab4",
+            "after_sha256": "8026123a95911cfa44ed3d6518711b36f13a2d78d88355c67bfd213216e1125d",
+            "before_bytes": 57330,
+            "after_bytes": 59408,
+            "change": "modified",
+            "category": "production",
+            "functions": [
+              "effect_events13",
+              "API.note_effect_event13"
+            ]
+          }
+        ],
+        "source_obligations_open": [],
+        "acceptance_pending": [
+          "Actual host attribution and native hook ordering remain independently unconfirmed. No runtime or LuaJIT acceptance."
+        ],
+        "source_closure": [
+          {
+            "unit": "F03-SETTLE",
+            "disposition": "E",
+            "detail": "Existing exact item dispatch, payment, child, deployment, return, terminal and selected owner receipts from OFFLINE-15 and OFFLINE-16 remain; new registered Flash route uses existing owner. No competing native item owner or fabricated payment."
+          },
+          {
+            "unit": "N01-PENANCE",
+            "disposition": "B",
+            "detail": "Chordclaw: exact paid powered action and native owner, selected sweep/sticky contact and qualifying elite kill, original baseline and synchronous native hook_elite_chordclaw_kills/component readback; use native ten-second expiry, no synthetic event or independent timer. Pinned native stat definition exists but no explicit producer of this hook was found; actual runtime payload/producer/order remains external UNKNOWN."
+          },
+          {
+            "unit": "N01-PENANCE",
+            "disposition": "C",
+            "detail": "Native hook_elite_chordclaw_kills producer not visible in pinned native tree; missing, mixed, inaccessible native payload and external hook order/host attribution stay UNKNOWN."
+          },
+          {
+            "unit": "N01-PENANCE",
+            "disposition": "B",
+            "detail": "Veteran: exact selected paid Volley Fire master buff and active instance, serial and native alternative-fire/ranged action, native shot weakspot hit and scoped synchronous native elite weakspot death; exact native maximum-stat readback. Unattributed delayed projectile or mixed/team death is UNKNOWN."
+          },
+          {
+            "unit": "N01-PENANCE",
+            "disposition": "B",
+            "detail": "Broker Flash: registered selected quick_flash_grenade projectile, qualified dispatch/payment and exact native stagger route; observe native persistent tracker and native reset of streak, 0.25-second/three-stagger transition with unmixed same registered child and synchronous stat readback. The two policy-linked objective IDs are still in the authoritative deferred ledger; no promotion or ledger expansion. No synthetic stat or event."
+          },
+          {
+            "unit": "N01-PENANCE",
+            "disposition": "D",
+            "detail": "Preserve all 117 explicitly deferred objectives including ogryn_2_hard_2 and both policy-linked Broker Flash IDs. Existing route readback does not expand authorized eligibility."
+          },
+          {
+            "unit": "N01-PENANCE",
+            "disposition": "E",
+            "detail": "Prior exact native objective readbacks and Barrage observer retained; no further concrete mandatory source omission established in the specified finite continuation."
+          }
+        ]
+      },
+      "input_contract": "validation/requirements_b18/INPUT_COMPATIBILITY.md"
+    },
+    "S02-CATALOG-IMPORT": {
+      "state": "IMPLEMENTED_AWAITING_EXTERNAL_VALIDATION",
+      "acceptance": "NOT_ATTEMPTED",
+      "current_checkpoint": {
+        "implemented": "One Games Lantern request owns the job list, catalogs, completion and backend reference. Exact identity and the shared memory guard admit each backend stage. Finish, cancel, replacement and shutdown detach the request before notifying the caller. Pending shared native promises can settle but cannot start stale reads. Optional memory deferral follows the existing import failure path.",
+        "source": [
+          {
+            "path": "install/mods/BetterInventory/scripts/mods/BetterInventory/BetterInventory_auto_crafter.lua",
+            "before_sha256": "7a7b637c7727b49d8994c49f4612b259d4e44efd12daf9a1a1756c4ff86d927f",
+            "after_sha256": "8870011eab924a973a9dfdfac4d152bc79dcec59924d6b30727f6a7697614574",
+            "functions": [
+              "detach_catalog_request",
+              "catalog_memory_admitted",
+              "games_lantern_fetch_catalogs",
+              "games_lantern_cancel_catalogs",
+              "AutoCrafter.shutdown"
+            ]
+          },
+          {
+            "path": "install/mods/BetterInventory/scripts/mods/BetterInventory/auto_crafter/darktide/backend.lua",
+            "before_sha256": "6871ea33f4399abfc9a33a8c7b39c585278d0ee7a26bb46f1cc230b60917b100",
+            "after_sha256": "5179c7ce3269b8e4d1d502f1075e687e583711a83243500db1cc58d105909782",
+            "functions": [
+              "discover_weapon_catalog"
+            ]
+          }
+        ],
+        "source_obligations_open": [],
+        "acceptance_pending": [
+          "Cancel during each stage, replace with a reused serial, shutdown, pause/resume under memory pressure and measure retained heap over equivalent long sessions. The historical 725.4 MiB sample does not identify an allocator."
+        ]
+      },
+      "input_contract": "validation/requirements_b18/INPUT_COMPATIBILITY.md"
+    },
+    "S02-MATERIAL-CACHE": {
+      "state": "IMPLEMENTED_AWAITING_EXTERNAL_VALIDATION",
+      "acceptance": "NOT_ATTEMPTED",
+      "current_checkpoint": {
+        "implemented": [
+          "S02: after existing controller/lane cancellation, invalidate material-cache serial57 and detach mod._bi_material_targets47 during runtime.shutdown. Existing valid()/account/service/cache identity fences reject retired async completions; preserve pending account mutations and reinitialization. Profiles.by_class is native-independent. Existing memory resume requires continuously low samples; no threshold or GC change."
+        ],
+        "source": [
+          {
+            "path": "install/mods/BetterInventory/scripts/mods/BetterInventory/BetterInventory_runtime.lua",
+            "before_sha256": "6edf6032ab9e29fc213fc211dc0dd82c0f0ae741f13976c7a63970ca2a405172",
+            "after_sha256": "afc902209fdef7ea70d8871773f2ec04adad08965a08247260a7f1dbff4094a0",
+            "before_bytes": 102104,
+            "after_bytes": 102522,
+            "change": "modified",
+            "category": "production",
+            "functions": [
+              "shutdown"
+            ]
+          }
+        ],
+        "source_obligations_open": [],
+        "acceptance_pending": [
+          "Long-session memory behavior, asynchronous ordering and settlement remain independently unconfirmed."
+        ]
+      },
+      "input_contract": "validation/requirements_b18/INPUT_COMPATIBILITY.md"
+    },
+    "S03-BUDGET": {
+      "state": "IMPLEMENTED_AWAITING_EXTERNAL_VALIDATION",
+      "acceptance": "NOT_ATTEMPTED",
+      "current_checkpoint": {
+        "implemented": [
+          "Aiming optional preparation: _collect_root_candidates separates direct reticle/locked/forced/stock seeds from budgeted challenger acquisition, bounded rotating roots, ranking and alternate zone preparation. _evaluate_enemy and _evaluate_forced_head use private current per-root scope, reject incomplete optional candidates, preserve existing current direct native first-hit; retire side/position scratch on normal/error. _enemy_units and _enemy_points stop inside enumeration/zone loops. Rear360 current confirmed threats use fresh bounded native validation; passive alternatives and Staff optional broadphase acquisition use the existing shared stop. Native ray and final admission not weakened.",
+          "Ability and grenade forecast: gather separates required current bounded threat/visibility and boss safety evidence from optional health/liquid/effect enrichment; ordinary candidate, proactive syringe forecast, resource/learning ranking and counterfactual work share Core token. M.urgent_candidate21 selects actual native urgent/rescue/physical-assist lanes; candidate urgent-only separates ordinary economic/Claw/group evaluation. M.cluster uses per-candidate scalar memo only for complete same-anchor/radius unfiltered group. grenade_cluster25/projectile/geometry/continue_grenade18/next_penance_aim stop optional alternate trajectory/effect searches, preserve mandatory current throw and native receipt/payment/terminal. No additional 2ms counterfactual allowance.",
+          "Penance: same synchronous ordinary/optional gather reuses private visibility, health, liquid and boss scalar readbacks only with matching owner, time/fixed/action/context, camera/feet/FOV, current target position/action and exact threat row identity. Recheck native living target and selected eligibility; no persistent shared native cache. Expired optional work discards its candidate, ordinary decision retained. Existing final merge and exact receipt observation unchanged.",
+          "Pet: SmartPetThreatTracking._pick_target now sends every ordinary fallback including ignore_blocks through the existing shared scope; rescue-only scan and current native order acknowledgement/return/cancellation remain mandatory. No independent budget for geometry-exception search.",
+          "Frame/lifetime: RuntimeServices optional_identity21 binds budget to Core main/fixed clock, mission/extension, intent epoch and simulation generation, exact currently registered owner/unit/world, equipment/slot/template/action/start/context. PerformanceBudget tick does not refill same main update; active/nested stale token invalidates same frame; finish rejects old context or expired close and clears references, root charged once. Existing bounded queue, invalid clock/inactive/unload retirement. FeatureBridge and actual Melee/Assail/Plasma/Defense callers use close verdict. No second scheduler or persistent native hit cache."
+        ],
+        "source": [
+          {
+            "path": "install/mods/SmartPetCommander/scripts/mods/SmartPetCommander/SmartPetThreatTracking.lua",
+            "before_sha256": "6a6493e1ea869f951454260d6c221b2f4667e4f46dfdcfe3ce8d513037c4c312",
+            "after_sha256": "16f48a9b9f57cadd84474c62b7d217f75db758fb5502899ccbe56c5d1e4c5139",
+            "before_bytes": 47351,
+            "after_bytes": 47395,
+            "change": "modified",
+            "category": "production",
+            "functions": [
+              "_pick_target: ordinary ignore_blocks fallback now shares existing family scope, rescue-only branch unchanged"
+            ]
+          },
+          {
+            "path": "install/mods/SmartAiming/scripts/mods/SmartAiming/SmartAimingWeaponAndVisibility.lua",
+            "before_sha256": "af340d4ba0a7f5e706988730cad2580eb9ccc86a524244ab95c0c1bf1af44bf8",
+            "after_sha256": "da91deb25d4990ebfe0bf6e2ad8a2f722b1035643378d4bcfbe3d33790f9666a",
+            "before_bytes": 56034,
+            "after_bytes": 57498,
+            "change": "modified",
+            "category": "production",
+            "functions": [
+              "_enemy_units: current-side lookup-only mandatory seed; cooperative relation/broadphase enumeration",
+              "_retire_enemy_scan21: retire native scan scratch/side lookup",
+              "_enemy_units: rotating bounded optional discovery pages (32) with same shared deadline, not a second time allowance",
+              "_nearby_enemy_units146: optional private broadphase and cooperative filter; _nearby_staff_enemy_units146: private scratch and shared stop; _enemy_units: private consumer option and no eager side scan on identity-only failure"
+            ]
+          },
+          {
+            "path": "install/mods/SmartAiming/scripts/mods/SmartAiming/SmartAimingDamageAndWeakspots.lua",
+            "before_sha256": "4104b4d4543ee1cc714b381e8171aaae27d4cd63e4d1ed3471780e4dc7a163b4",
+            "after_sha256": "7f15c32a914c55f969d6f623e6a60ba5c0852f1e92c12b97d425f5738863d269",
+            "before_bytes": 43785,
+            "after_bytes": 44300,
+            "change": "modified",
+            "category": "production",
+            "functions": [
+              "_enemy_points: cooperative optional node/zone generation; bounded basic primary points; private per-call scratch"
+            ]
+          },
+          {
+            "path": "install/mods/SmartAiming/scripts/mods/SmartAiming/SmartAimingTargetEvaluation.lua",
+            "before_sha256": "c1ae38c716aea299a1fd3272825d7aa2acf18a224e0fc7d79f458bf2d8058df9",
+            "after_sha256": "5e7120dd28e41dae1555871617bc711c7b530faddb260a07b3efb4f626032011",
+            "before_bytes": 102582,
+            "after_bytes": 107443,
+            "change": "modified",
+            "category": "production",
+            "functions": [
+              "_collect_root_candidates: mandatory seed identities; optional challenger scan; private roots and cleanup",
+              "_evaluate_forced_head: optional challenger root work under shared scope",
+              "_evaluate_enemy: primary contact versus optional root/zone work, stop in loops, restore valid direct result on expiry",
+              "_collect_root_candidates: bounded page/cursor, optional ranking inside shared scope; _evaluate_enemy: retire scratch on native error, preserve exact current reticle center"
+            ]
+          },
+          {
+            "path": "install/mods/SmartCombatCore/scripts/mods/SmartCombatCore/SmartCombatRuntimeServices.lua",
+            "before_sha256": "33ebe792d5daa176ca519050413d977121675aa62263afc7f47e2cc25ebfaeda",
+            "after_sha256": "1da38ee8ab795b342b273deaa04ca8259a72cb57b5d543ce70e9610637f3162f",
+            "before_bytes": 7717,
+            "after_bytes": 9746,
+            "change": "modified",
+            "category": "production",
+            "functions": [
+              "optional_identity21: existing Core main/fixed clock, simulation, mission/extension, intent epoch and qualified synchronous weapon/action identity",
+              "core.update wrapper: existing single budget tick retained"
+            ]
+          },
+          {
+            "path": "install/mods/SmartCombatCore/scripts/mods/SmartCombatCore/SmartCombatPerformanceBudget.lua",
+            "before_sha256": "6c61f8060d310929d07742d3661deb1b3441aca680b6a33ef47f8f3552136dd5",
+            "after_sha256": "c7e4fa744a6a328a1423f7223331b5e79d97f4ed682a39943b975740514150d9",
+            "before_bytes": 8660,
+            "after_bytes": 11884,
+            "change": "modified",
+            "category": "production",
+            "functions": [
+              "api:tick/retire_frame20: bind frame to current Core update and main/simulation/scene/intent stamp",
+              "api:begin_optional: qualify current frame and nested native context before creating token; charge scope overhead within existing allowance",
+              "api:finish_optional: reject stale/retired context, clear token identity, do not charge newer frame",
+              "api:drain_optional51/reset: retire stale deferred scopes and keep existing queue bound",
+              "api:tick/retire_frame20/reset/finish_optional: prevent duplicate main update refill; clear retired token handles; report final elapsed expiry",
+              "finish_optional: clear root references on invalid closing CPU clock"
+            ]
+          },
+          {
+            "path": "install/mods/SmartCombatCore/scripts/mods/SmartCombatCore/SmartCombatFeatureBridge.lua",
+            "before_sha256": "55d6bacedc95b35221e06fcc4bdeaa03259f0eb45cbe6e50c2aa91ea1c3a8de3",
+            "after_sha256": "3c4a400956894d83d9f3e81fe3c5aa4830f63ab6496e338bcc8032024a0256f4",
+            "before_bytes": 16570,
+            "after_bytes": 16642,
+            "change": "modified",
+            "category": "production",
+            "functions": [
+              "begin_family_optional: forward actual completion identity result",
+              "run_family_optional: reject old context result after close, existing normal/error retirement",
+              "run_family_optional: reject result expired during final native context check"
+            ]
+          },
+          {
+            "path": "install/mods/SmartCombatCore/scripts/mods/SmartCombatCore/SmartCombatInputArbitration.lua",
+            "before_sha256": "0c0aaaa25e984fbcfe725fc782e235ce966d34c143f4dc0e4ffa2f720e6da41d",
+            "after_sha256": "8dc840ffd1237c20431fcb713b5ae029621ef7c73287491bfefdd90be98a57bd",
+            "before_bytes": 50647,
+            "after_bytes": 50675,
+            "change": "modified",
+            "category": "production",
+            "functions": [
+              "optional_finish20: reject stale optional finish forecast; mandatory defense untouched"
+            ]
+          },
+          {
+            "path": "install/mods/SmartAbilities/scripts/mods/SmartAbilities/SmartPsykerPlanner.lua",
+            "before_sha256": "3d69cb180556fa0879b522ba974c6897ab2a278660daa7b1d1968d3f034cbe3d",
+            "after_sha256": "fec6c0b43238189fdf668ce83a0147fcf58ba7c551eeefa5e2b7c66ae856c8d5",
+            "before_bytes": 35228,
+            "after_bytes": 35272,
+            "change": "modified",
+            "category": "production",
+            "functions": [
+              "M.assail: reject result on retired parent token/context; existing conservative native planning retained"
+            ]
+          },
+          {
+            "path": "install/mods/SmartAiming/scripts/mods/SmartAiming/SmartPlasmaController.lua",
+            "before_sha256": "d85130decb963d39f389f9ddc68d65d12aa67f5f57e9a36c7b4723a64b3c3779",
+            "after_sha256": "8668c376e2d90376e703a2a89bce2b51332349c6ca95ae5b2014ca3c75fd74b6",
+            "before_bytes": 65810,
+            "after_bytes": 65839,
+            "change": "modified",
+            "category": "production",
+            "functions": [
+              "self:tick: idle optional Plasma plan rejected if scope context retired, active native charge handling unchanged"
+            ]
+          },
+          {
+            "path": "install/mods/SmartMelee/scripts/mods/SmartMelee/SmartMeleeCombatPlanner.lua",
+            "before_sha256": "ea1ae438dcbe0e168945a9de7ed4c7bf74e7bc9a22cf6957d66320c1d6509b57",
+            "after_sha256": "09ef622af4d93d722354785bfbd81e748fd438c56a613f8877ababa4dadf6684",
+            "before_bytes": 46637,
+            "after_bytes": 46951,
+            "change": "modified",
+            "category": "production",
+            "functions": [
+              "decision_plan/finish45: reject old-context standalone result",
+              "build_plan: reject old-context shared plan while keeping native fallback when no optional scope",
+              "build_plan: clear per-plan token/handler references before rejecting stale context",
+              "build_plan: expose exact selected phased contact descriptor through existing Engine.project API",
+              "build_plan: expose source-proven forced primary abort witness"
+            ]
+          },
+          {
+            "path": "install/mods/SmartAbilities/scripts/mods/SmartAbilities/SmartAbilitiesPolicy.lua",
+            "before_sha256": "2786c561cb18b7d4c209cf43b16b5cb8663f80884d9b11fa06b3dcad5c9bf6db",
+            "after_sha256": "f51863a64c1850408cca2bc19c081e9cb9678b38ba31b0a873da62901d1a04a4",
+            "before_bytes": 154614,
+            "after_bytes": 157046,
+            "change": "modified",
+            "category": "production",
+            "functions": [
+              "M.cluster: per-selected-candidate pure scalar memo (complete unfiltered groups only); M.rescue_pressure cooperative optional loop",
+              "candidate: selected current memo, urgent-only useful pressure, no ordinary economic forecast for urgent fallback",
+              "M.urgent_candidate21 / M.candidates: filter urgent native candidates separately from ordinary shared optional work",
+              "candidate Claw: ordinary combos cannot use emergency-only bypass"
+            ]
+          },
+          {
+            "path": "install/mods/SmartAbilities/scripts/mods/SmartAbilities/SmartAbilitiesActionCoordinator.lua",
+            "before_sha256": "6a42ae38beb3105063e6d3e969fa8acf348d31b91228ac2c11519268257d1f12",
+            "after_sha256": "e14fcf2d578dc13cbac0c4a33d0d68180c584f3d595f2059847a6ff0c5aa3948",
+            "before_bytes": 311898,
+            "after_bytes": 320206,
+            "change": "modified",
+            "category": "production",
+            "functions": [
+              "gather: private exact same-call default/Penance scalar visibility, health, effect and boss-state evidence reuse; native context/camera/position/current record identity; no persistent cache",
+              "grenade_cluster25/projectile/geometry/continue_grenade18/next_penance_aim: optional alternate probes cooperative stop; live trajectory/admission remains mandatory",
+              "base_snapshot: Assail alternative melee forecast shared optional scope",
+              "_sa_parse_input: urgent selected candidates separate, ordinary shared forecast including syringe opportunity; Penance scalar capture/reuse; counterfactual replaces independent 2ms stopwatch",
+              "gather/enrich_gather21: mandatory baseline LOS/threat and boss safety, defer optional per-target health/liquid/effect reads until actual urgent selection or parent scope; complete scalar-only reuse",
+              "_sa_parse_input: optional economy and learning rank under shared budget; preserve complete current default fallback",
+              "syringe_offense18: stop inside native selected talent iteration"
+            ]
+          },
+          {
+            "path": "install/mods/SmartAiming/scripts/mods/SmartAiming/SmartStaffController.lua",
+            "before_sha256": "1da5d9c7fe78b6e6cf2c5a66147ebd7ce294958c60dacbe5bb1d4e58aed9a484",
+            "after_sha256": "88e87159f57b3be773f39c00be4f95398da58fa8f514d6599fe8e86f19c5fa27",
+            "before_bytes": 163397,
+            "after_bytes": 163489,
+            "change": "modified",
+            "category": "production",
+            "functions": [
+              "visible_group/alternatives20: propagate existing stop into acquisition loops; private native scratch"
+            ]
+          },
+          {
+            "path": "install/mods/SmartAiming/scripts/mods/SmartAiming/SmartAimingTargetSelection.lua",
+            "before_sha256": "d47d837648a77ca1a52fd3b477c2b3b22f061fa41cd2b91ec0d801ab045f7154",
+            "after_sha256": "593724d7d54af74798f3e9674b5830562fccb75a803d730ccae6a7045ef87f1d",
+            "before_bytes": 88754,
+            "after_bytes": 90268,
+            "change": "modified",
+            "category": "production",
+            "functions": [
+              "rear360_candidate: private optional local scan; current confirmed threat lane preserves direct fresh native validation, optional passive challengers share deadline and avoid duplicate probes"
+            ]
+          }
+        ],
+        "source_obligations_open": [],
+        "acceptance_pending": [
+          "Independent native behavior, 170 direct benchmark measurements, 20 equal-work cases, 12 profiles, seven determinism variants and LuaJIT compatibility NOT_ATTEMPTED."
+        ]
+      },
+      "input_contract": "validation/requirements_b18/INPUT_COMPATIBILITY.md"
+    },
+    "S04-PROD": {
+      "state": "IMPLEMENTED_AWAITING_EXTERNAL_VALIDATION",
+      "acceptance": "NOT_ATTEMPTED"
+    },
+    "A02-FIRE": {
+      "state": "PENDING_LATEST_SOURCE_RECONCILIATION",
+      "acceptance": "NOT_ATTEMPTED"
+    },
+    "A04-JIT": {
+      "state": "PENDING_LATEST_SOURCE_RECONCILIATION",
+      "acceptance": "NOT_ATTEMPTED"
+    },
+    "A03-FG": {
+      "state": "PENDING_LATEST_SOURCE_RECONCILIATION",
+      "acceptance": "NOT_ATTEMPTED"
+    },
+    "A05-MATRIX": {
+      "state": "PENDING_LATEST_SOURCE_RECONCILIATION",
+      "acceptance": "NOT_ATTEMPTED",
+      "input_contract": "validation/requirements_b18/INPUT_COMPATIBILITY.md"
+    },
+    "S04-VALID": {
+      "state": "PENDING_LATEST_SOURCE_RECONCILIATION",
+      "acceptance": "NOT_ATTEMPTED"
+    },
+    "R02-STAFF": {
+      "state": "IMPLEMENTED_AWAITING_EXTERNAL_VALIDATION",
+      "acceptance": "NOT_ATTEMPTED",
+      "current_checkpoint": "OFFLINE-30"
+    },
+    "F01-ECONOMY": {
+      "state": "PENDING_LATEST_SOURCE_RECONCILIATION",
+      "acceptance": "NOT_ATTEMPTED",
+      "input_contract": "validation/requirements_b18/INPUT_COMPATIBILITY.md"
+    },
+    "N02-ACCURACY": {
+      "state": "PENDING_LATEST_SOURCE_RECONCILIATION",
+      "acceptance": "NOT_ATTEMPTED"
+    },
+    "S01-COMPILER": {
+      "state": "EXTERNAL_EVIDENCE_PENDING",
+      "acceptance": "NOT_ATTEMPTED"
+    },
+    "A01-IDENTITY": {
+      "state": "PENDING_LATEST_SOURCE_RECONCILIATION",
+      "acceptance": "NOT_ATTEMPTED"
+    },
+    "MELEE01-STICKY-ADMISSION": {
+      "state": "IMPLEMENTED_AWAITING_EXTERNAL_VALIDATION",
+      "acceptance": "NOT_ATTEMPTED",
+      "current_checkpoint": {
+        "source": "SmartMeleeActionTiming.lua:sweep_sample143/offensive_departure143/native_admission146; SmartMeleeAttackExecutor.lua; SmartMeleeNativeChainRouting.lua; SmartMeleeSpecialLifecycle.lua",
+        "implemented": "Read matched native sweep phase, stickiness and chain permission through the registered read/write components. Defer optional normal, route and special offense until the current action allows it. Preserve forced/native and manual paths, and observe direct shock recovery through native action or sticky retirement."
+      },
+      "acceptance_pending": "External per-mark sticky phases, native retirement, handoff, current-frame versus forecast, and exact generation witnesses.",
+      "input_contract": "validation/requirements_b18/INPUT_COMPATIBILITY.md"
+    },
+    "MELEE01-CONTACT-FORECAST": {
+      "state": "IMPLEMENTED_AWAITING_EXTERNAL_VALIDATION",
+      "acceptance": "NOT_ATTEMPTED",
+      "current_checkpoint": {
+        "implemented": [
+          "Group 1 / checklist 1,2,6: sticky_contact22 and sweep_abort23 retain selected ordinary/special/abort profile, actual type and default delayed power, and now recognize a conditional native armor-abort witness when current native Armor.aborts_attack and both crit/noncrit armor-ignore keyword gates support it. Unresolved hit-mass, ragdoll/actor/contact or future buff changes remain conditional or UNKNOWN, not observed damage. Engine.contact_timeline23 uses selected total_time/time scale and actual ActionSweep sticky action-end extension; extra_duration and minimum dead-target fraction are distinct, with conservative actor-lifetime lock, no speculative dodge-exit damage. Actual interruption boundaries use the existing native finish and chain semantics.",
+          "Group 2 / checklist 4: Engine.sticky_credit23/choose separate uninterrupted terminal scoring from the branch-local pending lockless event list. The chosen native successor input cuts pending events strictly before its first interruption boundary; earlier events survive, later/equal-boundary events are not credited, clipped by horizon and predicted death. post_sticky_edge_time22 uses source single unambiguous link, native scaled inclusive chain windows, fixed-clock simple parser hold, exact successor request and attack start, never crosses a native sticky lock. Ambiguous ordered/callback/stateful branches are UNKNOWN and belong to DEV24, not a native authorization.",
+          "Group 3 / checklist 5,7: phase_root_route23/phase_root_frontier23 project each admitted direct ordinary/special root from a common current origin through Engine.project and phase_route_value23. They use actual current selected native owner/root/first-input admission, source-supported windup parser duration/window, exact selected profile/power, bounded native damage memo and native end/initial and delayed impact offsets. Direct-primer and direct special lane comparisons consume the same ordinary frontier; search does not re-score the already compared phase-aware direct primer using initial-only static utility. Unknown alternatives remain UNKNOWN rather than zero. Other unresolved activation/entries/frontier/utility/chain comparisons retain the checklist-5 explicit UNKNOWN boundary. All optional work under existing S03 parent.",
+          "Checklist 3: prior exact per-decision action/profile/phase/target/armor/zone/charge/power cache preserved; new scalar direct route cache scoped to the current plan and retired on exit. No second damage engine, native writer, resource owner, stopwatch or scheduler."
+        ],
+        "source": [
+          {
+            "path": "install/mods/SmartMelee/scripts/mods/SmartMelee/SmartMeleeNativeActionGraph.lua",
+            "before_sha256": "b0d41bf611bca637fbeb379fa33ce2a9f7c21fd2039439cf03ffb836786530c6",
+            "after_sha256": "b6cfe31d79eeb5ac9b765b8c2563651156ecd2e55ff25f30ee716b9b9036390e",
+            "before_bytes": 46314,
+            "after_bytes": 47915,
+            "change": "modified",
+            "category": "production",
+            "functions": [
+              "post_sticky_edge_time22",
+              "frontier_snapshot",
+              "frontier_value",
+              "combo_edge_time18"
+            ]
+          },
+          {
+            "path": "install/mods/SmartMelee/scripts/mods/SmartMelee/SmartMeleeSpecialSemantics.lua",
+            "before_sha256": "7fb7dbf749b50791abc9635d65605a8b7b11437bc4fc4ddfb57cbfc877a1a4ac",
+            "after_sha256": "f57a68ca913a7ad721bc0016fb443db81e3d8281f11064387cdf70c2860ff0e2",
+            "before_bytes": 52274,
+            "after_bytes": 54550,
+            "change": "modified",
+            "category": "production",
+            "functions": [
+              "sticky_contact22",
+              "sweep_abort23",
+              "forced_primary_abort22",
+              "estimate_action_damage"
+            ]
+          },
+          {
+            "path": "install/mods/SmartMelee/scripts/mods/SmartMelee/SmartMeleeDecisionEngine.lua",
+            "before_sha256": "a193e11c8dc3bd58fd30cf46680b45e2d7c006df1d4c4bc0541b7d668f1009bf",
+            "after_sha256": "f7cd66b9e3961a4b55d79ddf21f35c946ebaa803dfe1e43d1524b4a14ba9f63b",
+            "before_bytes": 94748,
+            "after_bytes": 102609,
+            "change": "modified",
+            "category": "production",
+            "functions": [
+              "Engine.sticky_credit23",
+              "Engine.contact_timeline23",
+              "Engine.choose",
+              "Engine.phase_route_value23",
+              "Engine.project"
+            ]
+          },
+          {
+            "path": "install/mods/SmartMelee/scripts/mods/SmartMelee/SmartMeleeCombatPlanner.lua",
+            "before_sha256": "522ac4ba845b9be519b5a03cf8029e739eb15799326219fac55c0876fba95827",
+            "after_sha256": "4ce0ebe1959860a34d6fb0e371204325a0d02a9f5004f7f1559206920adb08fb",
+            "before_bytes": 47016,
+            "after_bytes": 56162,
+            "change": "modified",
+            "category": "production",
+            "functions": [
+              "phase_root_route23",
+              "phase_root_frontier23",
+              "build_plan"
+            ]
+          },
+          {
+            "path": "install/mods/SmartMelee/scripts/mods/SmartMelee/SmartMeleeSpecialResourcePolicy.lua",
+            "before_sha256": "ea6dbce131e626224d7cf7388a86a0d98850a6e83ead70e586ae0ed9ea8f6384",
+            "after_sha256": "e3b0fe32c9400dd0224664894f68730d12dfba8c039b06ef90efa305fb2b0cce",
+            "before_bytes": 28901,
+            "after_bytes": 31040,
+            "change": "modified",
+            "category": "production",
+            "functions": [
+              "direct_primer_special_marginal",
+              "preferred_special_attack_edge"
+            ]
+          },
+          {
+            "path": "install/mods/SmartMelee/scripts/mods/SmartMelee/SmartMeleeChainSearch.lua",
+            "before_sha256": "c6cf287af65d24a9fb470af2d85d5f295886a236227b5b1587a86e50030958cc",
+            "after_sha256": "b06ede2283b12fbfb8121b304750937e7a2f8f81a8aeb09676a772223fa6ff07",
+            "before_bytes": 24272,
+            "after_bytes": 25294,
+            "change": "modified",
+            "category": "production",
+            "functions": [
+              "search"
+            ]
+          }
+        ],
+        "source_obligations_open": [],
+        "acceptance_pending": [
+          "Actual native hit-mass/armor contact, sticky/dodge/finish ordering, forecast accuracy, native execution and measured TTK independently unconfirmed."
+        ]
+      },
+      "input_contract": "validation/requirements_b18/INPUT_COMPATIBILITY.md"
+    },
+    "MELEE01-SNAPSHOT": {
+      "state": "IMPLEMENTED_AWAITING_EXTERNAL_VALIDATION",
+      "acceptance": "NOT_ATTEMPTED",
+      "current_checkpoint": {
+        "implemented": [
+          "Group 1 / ordinals 1,5: SmartMeleeActionTiming.sweep_sample143 and setup_sample25 verify registered native owner, slot, template, action, read/write component, context and start; build_plan additionally binds clock and simulation. The current committed_sweep23 stores scalar captured power, selected charge, native end, observed hit count/index, abort mask, and qualified current sticky victim/zone/start. Engine.committed_forecast25 values only remaining current contact/ticks using captured power (including later live expiry), uses the actual next native target index, excludes previously hit targets and suppresses invented collateral. Engine.committed_credit25 clips at departure, horizon and prior predicted death, and never credits past hits. Engine.choose and fallback search use the same conditional current residual; future sweeps sample live power at exact native start, not impact.",
+          "Group 2 / ordinals 2,3: fixed_tick25 and contact_window25 use the actual pinned inclusive start/end, action offset, selected scale and verified fixed lattice. First strictly later tick is exit; native terminal is bounded by the selected action total. The pinned holder ordering runs character-state transitions and special fixed_update before weapon action fixed_update. Pending exit is clipped by actual/source-qualified departure or finish, never granted before a known window entry; a current immediate interruption uses observed hits and abort. Sticky exit occurs at initial sticky contact, not delayed ticks. contact_slot_hit24 refresh and exit_slot24 consume separately; unknown collision remains UNKNOWN, not a confirmed miss. Known empty/no-abort exit does not debit; positive character/abort predicates are class-specific. Repeated same-tick advance does not repeat expiry/recovery.",
+          "Group 3 / ordinal 3: contact_setup25 and contact_current_setup25 carry native activation/toggle trigger crossings, selected total/deactivation duration and supported non-sweep setup through the shared contact_slot_at24 recursion. Positive or source-qualified future zero-time triggers use fixed rounding; ambiguous current equal-tick activation is not granted. Pending setup is interrupted before trigger if the native route departs. SmartMeleeChainSearch.search carries the same scalar state, event timestamps, action scale and expanded memo identity; unsupported timing remains a conservative root-only option and does not buy future powered damage. Main Engine.choose rejects unsupported modeled future timing rather than falling back to fictitious future resource events.",
+          "Group 4 / ordinals 4,5: capture_contact_slot24/advance_slot25/activate_slot25/contact_slot_hit24/exit_slot24 use selected distinct native classes: Warp qualifying pre-hit alive breed/hazard contact retires live mode without altering captured damage; counted known base+extra-used refresh on pre-hit alive and debit once on active qualifying exit; all four native folding marks retain their custom manual_toggle/max_activations fold flag and have no invented expiry. Ogryn impact cooldown uses the existing owner-verified balance, max=1, debit, recovery and hit/extra flags in the same slot projection; activation resets hit/extra, sets recovery to trigger+cooldown+duration, hit count suppresses expiry, exit/finish retire only on selected native hit evidence. Existing ordinary impact, Arc, Crowbar, Saw, heat and Greatsword owners remain. activation_marginal uses the same Ogryn activation projection instead of independent debit. Native payment and receipt are not projected receipts."
+        ],
+        "source": [
+          {
+            "path": "install/mods/SmartMelee/scripts/mods/SmartMelee/SmartMeleeActionTiming.lua",
+            "before_sha256": "6fbbdef8a356239aae9b0dce3b21e0278b71a4822b5be2d2c90b6df158535084",
+            "after_sha256": "95ea06b0dfbeeaa98a354439c57be12f284e03b5d25030c60a9fc6125acacd8e",
+            "before_bytes": 40915,
+            "after_bytes": 43952,
+            "change": "modified",
+            "category": "production",
+            "functions": [
+              "sweep_sample143",
+              "sweep_state143",
+              "setup_sample25"
+            ]
+          },
+          {
+            "path": "install/mods/SmartMelee/scripts/mods/SmartMelee/SmartMeleeActivationPolicy.lua",
+            "before_sha256": "bd82fe83d448acb0bcc5b14a93929fef2cc35d94328abeae170ec80db878c230",
+            "after_sha256": "d6f4c2702ba747592d1a6920ab8974caaf1f5b960d15998f8b9c3366383ec534",
+            "before_bytes": 30352,
+            "after_bytes": 31484,
+            "change": "modified",
+            "category": "production",
+            "functions": [
+              "activation_marginal"
+            ]
+          },
+          {
+            "path": "install/mods/SmartMelee/scripts/mods/SmartMelee/SmartMeleeChainSearch.lua",
+            "before_sha256": "a9d8e22b6df72f748c658bac9b239403ef68704d7550874a64a93969d2532214",
+            "after_sha256": "6c2547d68342bfdaa2c61f54dabaafb1a917f895d48e1d1aa6f487023daca023",
+            "before_bytes": 27584,
+            "after_bytes": 29923,
+            "change": "modified",
+            "category": "production",
+            "functions": [
+              "search"
+            ]
+          },
+          {
+            "path": "install/mods/SmartMelee/scripts/mods/SmartMelee/SmartMeleeCombatPlanner.lua",
+            "before_sha256": "d0c0f04f7ffb078f55921034332f2a51c8b1d2d5de2eb4a2926adef34ac08080",
+            "after_sha256": "de7181edcbdcfd42a8ce5ff7fed8de5e5a98bb5655d7346b450ca80324bb7db0",
+            "before_bytes": 56699,
+            "after_bytes": 59973,
+            "change": "modified",
+            "category": "production",
+            "functions": [
+              "phase_root_route23",
+              "decision_plan",
+              "build_plan"
+            ]
+          },
+          {
+            "path": "install/mods/SmartMelee/scripts/mods/SmartMelee/SmartMeleeCombatSceneNext18.lua",
+            "before_sha256": "9d955949725b18ff87d9d38a710765b82cdc60747735a33c0b3dc8464cd5c8cb",
+            "after_sha256": "9ba34fb3d12715a3434441569532fe927cb1c41daf83c94ce4b069c0cf78927e",
+            "before_bytes": 6913,
+            "after_bytes": 6948,
+            "change": "modified",
+            "category": "production",
+            "functions": [
+              "snapshot"
+            ]
+          },
+          {
+            "path": "install/mods/SmartMelee/scripts/mods/SmartMelee/SmartMeleeDecisionEngine.lua",
+            "before_sha256": "1ab20b05b84adb58a2b61d8261f5d85272c8bb0b8e8f407917630c953e65a562",
+            "after_sha256": "b08d9a5b2f8b7dec8efbf634001ef3b2684a2544b15f6d9df90f27ff9f3333c3",
+            "before_bytes": 104214,
+            "after_bytes": 113588,
+            "change": "modified",
+            "category": "production",
+            "functions": [
+              "measure_target",
+              "Engine.project",
+              "Engine.committed_forecast25",
+              "Engine.committed_credit25",
+              "Engine.choose"
+            ]
+          },
+          {
+            "path": "install/mods/SmartMelee/scripts/mods/SmartMelee/SmartMeleeNativeActionGraph.lua",
+            "before_sha256": "ab3e0b3d07ec24145eb096b3d99922c1ae1aa751d88a04fbb9bba3695b11226e",
+            "after_sha256": "a5bd611106be4b0291f2e333956350e0de1eaaf617914b251f7477127f8ac432",
+            "before_bytes": 48674,
+            "after_bytes": 59785,
+            "change": "modified",
+            "category": "production",
+            "functions": [
+              "action_time_scale18",
+              "post_sticky_edge_time22",
+              "combo_edge_time18",
+              "contact_route_time25",
+              "projected_chain_first26 (DEV24)"
+            ]
+          },
+          {
+            "path": "install/mods/SmartMelee/scripts/mods/SmartMelee/SmartMeleeSpecialSemantics.lua",
+            "before_sha256": "7f5a7935f6f7b1b68e60cf1add8bcd32dd50939a19af476cb434186617cdf717",
+            "after_sha256": "1877e51fbe2505274f853221e1ad6ea8dc3d2be764d0ecd9d598872d177b6942",
+            "before_bytes": 65440,
+            "after_bytes": 82038,
+            "change": "modified",
+            "category": "production",
+            "functions": [
+              "fixed_tick25",
+              "contact_window25",
+              "advance_slot25",
+              "deactivate_slot25",
+              "exit_slot24",
+              "contact_slot_at24",
+              "capture_contact_slot24",
+              "contact_setup25",
+              "contact_current_setup25",
+              "contact_slot_hit24",
+              "contact_slot_key25",
+              "contact_slot_before_request26 (DEV24)"
+            ]
+          }
+        ],
+        "source_obligations_open": [],
+        "acceptance_pending": true
+      },
+      "input_contract": "validation/requirements_b18/INPUT_COMPATIBILITY.md"
+    },
+    "MELEE01-ORDERED-BRANCH": {
+      "state": "IMPLEMENTED_AWAITING_EXTERNAL_VALIDATION",
+      "acceptance": "NOT_ATTEMPTED",
+      "current_checkpoint": "OFFLINE-27"
+    },
+    "MELEE01-ACCEPTANCE": {
+      "state": "PENDING_LATEST_SOURCE_RECONCILIATION",
+      "acceptance": "NOT_ATTEMPTED"
+    },
+    "MELEE02-PARRY-PERIL": {
+      "state": "IMPLEMENTED_AWAITING_EXTERNAL_VALIDATION",
+      "acceptance": "NOT_ATTEMPTED",
+      "current_checkpoint": {
+        "source": "SmartMeleeActionTiming.lua:immediate_peril146/optional_fling_peril146; activation_marginal, special_input and follow_reachable",
+        "implemented": "Price optional paid activation and Force Sword finder entry with the same current item-resolved Peril evaluator, including the actual one-level fling cost. Unknown or unsafe optional input yields. Existing physical input, ordinary push and an already admitted engine fling retain their native behavior."
+      },
+      "acceptance_pending": "External actual class-dependent parry and defensive alternatives, resolved attack cost, manual priority, native charged-hit and fling damage-gated debit. The independent finder geometry and contact unit remains planned."
+    },
+    "MELEE02-DIRECT-COMPARISON": {
+      "state": "PENDING_LATEST_SOURCE_RECONCILIATION",
+      "acceptance": "NOT_ATTEMPTED"
+    },
+    "MELEE02-HIT-MASS": {
+      "state": "PENDING_LATEST_SOURCE_RECONCILIATION",
+      "acceptance": "NOT_ATTEMPTED"
+    },
+    "MELEE02-CROWBAR-MODE": {
+      "state": "PENDING_LATEST_SOURCE_RECONCILIATION",
+      "acceptance": "NOT_ATTEMPTED"
+    },
+    "MELEE02-ACCEPTANCE": {
+      "state": "PENDING_LATEST_SOURCE_RECONCILIATION",
+      "acceptance": "NOT_ATTEMPTED"
+    },
+    "MELEE03-FORCE-PUSH": {
+      "state": "PENDING_LATEST_SOURCE_RECONCILIATION",
+      "acceptance": "NOT_ATTEMPTED"
+    },
+    "MELEE03-IMPACT-EFFECT": {
+      "state": "PENDING_LATEST_SOURCE_RECONCILIATION",
+      "acceptance": "NOT_ATTEMPTED"
+    },
+    "MELEE03-UNMETERED-LANE": {
+      "state": "PENDING_LATEST_SOURCE_RECONCILIATION",
+      "acceptance": "NOT_ATTEMPTED"
+    },
+    "MELEE03-ACCEPTANCE": {
+      "state": "PENDING_LATEST_SOURCE_RECONCILIATION",
+      "acceptance": "NOT_ATTEMPTED"
+    },
+    "MELEE04-SHOUT-PROJECTION": {
+      "state": "PENDING_LATEST_SOURCE_RECONCILIATION",
+      "acceptance": "NOT_ATTEMPTED",
+      "input_contract": "validation/requirements_b18/INPUT_COMPATIBILITY.md"
+    },
+    "MELEE04-ACCEPTANCE": {
+      "state": "PENDING_LATEST_SOURCE_RECONCILIATION",
+      "acceptance": "NOT_ATTEMPTED"
+    },
+    "R01-NATIVE-RECEIPT": {
+      "state": "IMPLEMENTED_AWAITING_EXTERNAL_VALIDATION",
+      "acceptance": "NOT_ATTEMPTED",
+      "current_checkpoint": {
+        "implemented": "Preserved the OFFLINE-02 strict raw input admission. The existing Aiming observer now binds the ActionShoot reset to the admitted generation, recognizes the native post-dispatch fixed boundary, and pairs the selected pre-advance barrel/configuration with actual clip and reserve readback, local conclusion evidence and a separate native terminal. Fragmented pellets produce one completed shell receipt. ResponsiveTrigger and the exact legacy route consume bounded receipts. Snapshot fallback remains diagnostic. Veteran consumes exact owned terminal counts, native stat emission and observed debit. The existing charge-ammo controller now follows the exact charge root into explicit release or a native forced successor and waits for emission and terminal. Mission reports can consume the same receipts independently of their optional telemetry hooks. OFFLINE-04 connects Staff primary and charged actions, Inferno pulse/terminal, Voidstrike local release and host projectile dispatch, Voidblast local cast and distinct host explosion, and Electrokinetic channel progression and native warp payment. Plasma binds exact quick and braced charge successors, separates native stun and manual-brace assistance, and consumes exact ammo, heat, handoff and terminal receipts. SmartOverloads retains vent input ownership. Tactical vent completion joins a same-slot native vent, actual removal-clock and heat advance, heat target and action terminal. The action observer records the native ammo proc and enforces the selected action minimum-hold boundary without modifying cadence.",
+        "source": [
+          {
+            "path": "install/mods/PenanceAdvisor/scripts/mods/PenanceAdvisor/modules/veteran_accuracy_finish.lua",
+            "before_sha256": "f0ceab9daa685976d8334c0e9b0ae701d86792dbc73f12a2f5c895332ba95860",
+            "after_sha256": "d0350542a421690282cd5c7f9f7bddb7c16188c421e33b45b0daa367e726298c",
+            "functions": [
+              "settle_shot",
+              "API.primary_observed"
+            ]
+          },
+          {
+            "path": "install/mods/SmartAiming/scripts/mods/SmartAiming/ResponsiveTrigger.lua",
+            "before_sha256": "0e40e13f1f89db711f5df51054453fcb7ad90aa9c66656d4b2833961905eaa3d",
+            "after_sha256": "5cad854ffc9160cfa1205994f0f95f7451cf7edb880690f59fcc20185954186e",
+            "functions": [
+              "same_request_owner",
+              "stamp_request",
+              "requested_start143",
+              "M.new/s:tick",
+              "M.new/s:cancel"
+            ]
+          },
+          {
+            "path": "install/mods/SmartAiming/scripts/mods/SmartAiming/SmartAimingConfigurationAndContext.lua",
+            "before_sha256": "f2ce750938e0b3add151aebcda4c001de7f81ba2862a91fcef47fde426b4cf43",
+            "after_sha256": "ce371a5deacdf6b5bdd024b85da8c156118361f63f398a443d24e95cbaa30d4a",
+            "functions": [
+              "_weapon_aim_profile selected configuration resource forecast"
+            ]
+          },
+          {
+            "path": "install/mods/SmartAiming/scripts/mods/SmartAiming/SmartAimingNativeInput.lua",
+            "before_sha256": "c113ffb8d339c9ef10d7ba9e4fe7b93db6a91c630ac3ed2d0e01c46074abe2fc",
+            "after_sha256": "6f00816bba8875bf0c0caec37746fbdbcb150b4667824b3bec44af6ebac0a261",
+            "functions": [
+              "M.new_lifecycle/observe_charge",
+              "settle_charge_shot",
+              "s:drain_tick",
+              "s:tick"
+            ]
+          },
+          {
+            "path": "install/mods/SmartAiming/scripts/mods/SmartAiming/SmartAimingTrackingAndFire.lua",
+            "before_sha256": "cbbf9a590e30e8ad576273be2d7f0a8709a353ce88e889a57ddec64627a75c5b",
+            "after_sha256": "e786752231c29c2e08b76c07aae1d7b250ebdefbfd28d7e7652b43c8f8a0a9a5",
+            "functions": [
+              "_observe_shot"
+            ]
+          },
+          {
+            "path": "install/mods/SmartAiming/scripts/mods/SmartAiming/SmartAimingTriggerAndLedger.lua",
+            "before_sha256": "6d03e6998ff02ac51bd4b1025148d747576847bd271486b6ec32a17a74689603",
+            "after_sha256": "e665f6b051b138c4439bc8113c950f76c2653e5566d932b68d94d0fa564b6131",
+            "functions": [
+              "responsive_weapon_owner",
+              "responsive context",
+              "request_input_current",
+              "shot_observed",
+              "burst_observed",
+              "responsive press/hold callbacks",
+              "_native_pressed_ready55",
+              "_inject_fire"
+            ]
+          },
+          {
+            "path": "install/mods/SmartAiming/scripts/mods/SmartAiming/SmartAimingWeaponAndVisibility.lua",
+            "before_sha256": "e744255717d3043e2460ac9f28ac45195976a12581755daee49c2f7bd06862da",
+            "after_sha256": "af340d4ba0a7f5e706988730cad2580eb9ccc86a524244ab95c0c1bf1af44bf8",
+            "functions": [
+              "_native_physical_weapon_input"
+            ]
+          },
+          {
+            "path": "install/mods/SmartAiming/scripts/mods/SmartAiming/SmartFireCycle.lua",
+            "before_sha256": "0af6fa50565f16df72a2b20d77fafaf095ac3443d070bd0f1dfbb1351fcdfa8b",
+            "after_sha256": "af8260dc5d025a7bb65324fa86e6343115bace918da0f66037e89ac267df6d42",
+            "functions": [
+              "M.resources",
+              "native_ammo_cost",
+              "install_action_shoot_receipts",
+              "request_current",
+              "bound_start",
+              "bind_charge_start",
+              "charge_successor",
+              "before_fixed",
+              "finish_fixed",
+              "_spend_ammunition",
+              "_handle_shot_concluded_stats",
+              "ActionShoot.finish",
+              "ActionShootPellets._process_hits",
+              "M.specialized_request",
+              "M.specialized_owner",
+              "M.watch_specialized",
+              "M.retire_specialized",
+              "open_generation",
+              "bind_plasma_charge",
+              "plasma_successor",
+              "cast_start",
+              "record_finish",
+              "ActionSpawnProjectile dispatch/payment/release",
+              "ActionExplosion start/effect",
+              "ActionChainLightning channel/finish",
+              "ActionVentOverheat heat-removal lifecycle",
+              "BuffExtensionBase.add_proc_event scoped native ammo observation"
+            ]
+          },
+          {
+            "path": "install/mods/SmartAiming/scripts/mods/SmartAiming/SmartPlasmaController.lua",
+            "before_sha256": "98c1dae760e90f5149c83a2cf8c2f2657573314245331be277a528fa58f2ca14",
+            "after_sha256": "751a24bb43e01789d363ec9a222c8bafd8aee7e3df2d777d5be149a801831449",
+            "functions": [
+              "receipt.root",
+              "receipt.braced",
+              "receipt.in_flight",
+              "receipt.observe",
+              "receipt.handoff",
+              "receipt.vent",
+              "request_vent",
+              "cancel_vent",
+              "self:tick",
+              "self:summary",
+              "reset"
+            ]
+          },
+          {
+            "path": "install/mods/SmartAiming/scripts/mods/SmartAiming/SmartStaffController.lua",
+            "before_sha256": "ced7bc89444d92bf73f740bbadfd809a22b401db66600b80fc1e4f102173ceff",
+            "after_sha256": "82302de94e65621fa30db2675fdf9606b0fb81174ff05a43689ad8b4b347a0b4",
+            "functions": [
+              "receipt.primary",
+              "receipt.secondary",
+              "receipt.observe",
+              "receipt.handoff",
+              "secondary_observe15",
+              "self:tick",
+              "self:summary",
+              "reset"
+            ]
+          },
+          {
+            "path": "install/mods/SmartCombatCore/scripts/mods/SmartCombatCore/SmartWeaponMissionHooks.lua",
+            "before_sha256": "2398c77c30b4dd8e1756452c64bee6f3cb083c75a4c69005de0eddac98029331",
+            "after_sha256": "bedf4d0cf5f7ccaa5c513bcca6d76bbc222a797b0fde34c276f82a54bcbbb06d",
+            "functions": [
+              "api:observe_native_emission"
+            ]
+          },
+          {
+            "path": "install/mods/SmartOverloads/scripts/mods/SmartOverloads/SmartOverloads.lua",
+            "before_sha256": "bdb4fbd4e6a987b24bab4198ab255bd75cff90f4d26762d970e8598c81039658",
+            "after_sha256": "5192241cbf5335c7dcb405ea1d4b651b40648de18f8eb233725f77825c44bb49",
+            "functions": [
+              "_sc_request_plasma_vent114",
+              "_sc_cancel_plasma_vent114",
+              "arm_plasma_vent_receipt",
+              "existing HumanInputHandler vent path",
+              "clear_state"
+            ]
+          }
+        ],
+        "source_obligations_open": [],
+        "acceptance_pending": [
+          "LuaJIT and DMF loading plus native first emission before parser ACK, manual handoff and native drain, exact hand and config, pellet fragment completion, zero and clipped debit, actual native stat and independent server hit or damage. REV2's aggregate spread/range traces do not establish selected weapon mode causality or effective range.",
+          "Observe client-local projectile release versus host dispatch and impact, host Voidblast explosion, Electrokinetic start/payment/fixed/finish, native minimum holds and shortened bursts, direct/brace/manual/stun Plasma, and vent goal versus passive cooling/override/terminal. A02/A05 fixture migration, F03 interaction, and REV2 mode geometry/range remain assigned to their own batches."
+        ]
+      },
+      "input_contract": "validation/requirements_b18/INPUT_COMPATIBILITY.md"
+    },
+    "R01-HITSCAN-GEOMETRY": {
+      "state": "IMPLEMENTED_AWAITING_EXTERNAL_VALIDATION",
+      "acceptance": "NOT_ATTEMPTED",
+      "current_checkpoint": "OFFLINE-28",
+      "input_contract": "validation/requirements_b18/INPUT_COMPATIBILITY.md"
+    },
+    "R01-ARC-VALUE": {
+      "state": "PENDING_LATEST_SOURCE_RECONCILIATION",
+      "acceptance": "NOT_ATTEMPTED",
+      "input_contract": "validation/requirements_b18/INPUT_COMPATIBILITY.md"
+    },
+    "R01-BOLT-VALUE": {
+      "state": "PENDING_LATEST_SOURCE_RECONCILIATION",
+      "acceptance": "NOT_ATTEMPTED"
+    },
+    "R02-FLAME-VALUE": {
+      "state": "PENDING_LATEST_SOURCE_RECONCILIATION",
+      "acceptance": "NOT_ATTEMPTED"
+    },
+    "R03-PHOSPHOR-VALUE": {
+      "state": "PENDING_LATEST_SOURCE_RECONCILIATION",
+      "acceptance": "NOT_ATTEMPTED"
+    },
+    "R03-PLASMA-PLAN": {
+      "state": "PENDING_LATEST_SOURCE_RECONCILIATION",
+      "acceptance": "NOT_ATTEMPTED"
+    },
+    "R04-SHELL-STATE": {
+      "state": "PENDING_LATEST_SOURCE_RECONCILIATION",
+      "acceptance": "NOT_ATTEMPTED"
+    },
+    "R04-THUMPER-VALUE": {
+      "state": "PENDING_LATEST_SOURCE_RECONCILIATION",
+      "acceptance": "NOT_ATTEMPTED"
+    },
+    "FG01-SKULL-ORDER": {
+      "state": "IMPLEMENTED_AWAITING_EXTERNAL_VALIDATION",
+      "acceptance": "NOT_ATTEMPTED",
+      "current_checkpoint": {
+        "implemented": "Bound the existing Pet input and SmartTag owners to registered native action, resource and decoder identities. The base one-frame G waits for native start, same-pool debit/free status, actual buff observation and action terminal. Medicae and Purgator retire aim on release and settle separate native branch, payment, companion behavior and supported host stat observations. Decoder and combat double-tag receipts distinguish exact host-issued tags, ambiguous client observations, operation and effect. The puzzle bridge carries the Commander serial through local handoff and yields to physical input.",
+        "source": [
+          {
+            "path": "install/mods/SmartPetCommander/scripts/mods/SmartPetCommander/SmartPetCompanionFeedback.lua",
+            "before_sha256": "a67ccffcb266107f842f469116234139e693a3aa9a920540667fec5d5f8f9d65",
+            "after_sha256": "93754268036b48ee1d21b505a71d5023590c171dc78e4ecb83a6dcb56daa79eb",
+            "functions": [
+              "_pet_skull_tag_before",
+              "_pet_skull_tag_after",
+              "_pet_skull_manual_tag",
+              "start_shooting_ability observer",
+              "_pet_native_order_sent",
+              "_pet_native_feedback_tick"
+            ]
+          },
+          {
+            "path": "install/mods/SmartPetCommander/scripts/mods/SmartPetCommander/SmartPetConfigAndContext.lua",
+            "before_sha256": "031451636520ead030e0f48d31540d65ea13ba02d81ca0413b7da03a64dc46ed",
+            "after_sha256": "96b4655010e031a8c332d80fe6e3d600ae580534d3f473634195cd01df12f19c",
+            "functions": [
+              "_pet_clock_reset_next21",
+              "obsolete base/decoder timer fields"
+            ]
+          },
+          {
+            "path": "install/mods/SmartPetCommander/scripts/mods/SmartPetCommander/SmartPetHoundSkullState.lua",
+            "before_sha256": "efc158e60d048c52a0fe8dd0095d158b38c80bed9c4775ecbd2be10dbec7a150",
+            "after_sha256": "d3ae25022935ac0f9af5d052bfee53708b6f37014e93c8e0e63d66901d2704e6",
+            "functions": [
+              "_reset_decoder_context",
+              "_auto_hack_find_target",
+              "hack_binding",
+              "observe_hack",
+              "_auto_hack_send",
+              "_auto_hack_tick",
+              "BtHackDecodeAction.run",
+              "request_data_interrogator_hack",
+              "prefer_servo_hack_for_data_interrogator",
+              "release_data_interrogator_hack_for_player",
+              "puzzle_handoff_status39",
+              "puzzle_decoder_observation42",
+              "release_puzzle_handoff39"
+            ]
+          },
+          {
+            "path": "install/mods/SmartPetCommander/scripts/mods/SmartPetCommander/SmartPetLifecycle.lua",
+            "before_sha256": "a45c15eb424f35c81973c1f8968a2af07c01a0630583e4edaddb68b7a1895d30",
+            "after_sha256": "50b5c0795f0796a73e6238d89caa5017a8a1cc4c3be70042c182a26028175a27",
+            "functions": [
+              "on_game_state_changed obsolete decoder log field removal"
+            ]
+          },
+          {
+            "path": "install/mods/SmartPetCommander/scripts/mods/SmartPetCommander/SmartPetMedicaeTransactions.lua",
+            "before_sha256": "3c75258943d8faf7b372b5012b6d0f6c16d213c1a5409a184d81ef685b08bd6a",
+            "after_sha256": "b6558b34762fbbea905b19c73a804c10bc27e83f3024bbfaeeef41ab531650b6",
+            "functions": [
+              "_auto_base_skill_tick",
+              "_auto_heal_tick",
+              "_heal_auto_cancel",
+              "_flame_auto_cancel"
+            ]
+          },
+          {
+            "path": "install/mods/SmartPetCommander/scripts/mods/SmartPetCommander/SmartPetOrderReliability.lua",
+            "before_sha256": "f5957fb0d5a5cf08378b0dfa3a29be25747d2d2ea9e1982b7fbfe014590d8d84",
+            "after_sha256": "370849f43c569d4d25e7cf8a8fe298ad5bec44bb2469ca88d61f03b166d402ab",
+            "functions": [
+              "install_skull_receipts",
+              "binding",
+              "current",
+              "_skull_base_emit",
+              "_skull_base_waiting",
+              "_skull_cast_press",
+              "_skull_cast_release",
+              "_skull_cast_tick",
+              "note_debit",
+              "observe_dispatch",
+              "host_behavior",
+              "host_terminal",
+              "_order_note_start18",
+              "_order_reset"
+            ]
+          },
+          {
+            "path": "install/mods/SmartPetCommander/scripts/mods/SmartPetCommander/SmartPetPhysicalInput.lua",
+            "before_sha256": "f295dbd56dd9e75495cb7d9a4fe35cebc5642ec419fbf5d368063a19ae0721d6",
+            "after_sha256": "54be81a89b2a0b08010c2a3aa7e04ec47c474814608983a38fc43d8e55c00127",
+            "functions": [
+              "_think",
+              "_order_preempt_physical18",
+              "HumanInputHandler._parse_input",
+              "HudElementSmartTagging manual tag hooks"
+            ]
+          },
+          {
+            "path": "install/mods/SmartPetCommander/scripts/mods/SmartPetCommander/SmartPetPurgatorTransactions.lua",
+            "before_sha256": "47cf3d45a3869324b033f64c80b38e18739a128eac5eaadad671b43194f31c16",
+            "after_sha256": "73769c4b0f1dc327516b08fe8d1486bb8b437315dcfab8979af6a832d7440bed",
+            "functions": [
+              "_auto_flame_tick"
+            ]
+          },
+          {
+            "path": "install/mods/SmartPetCommander/scripts/mods/SmartPetCommander/SmartPetTargetSelection.lua",
+            "before_sha256": "f1fad5aadb720b787b941712b80c8cea73dfa3e177d325e00d88e0969feaf570",
+            "after_sha256": "058b0e30d1e862a96fd5695b5fec6c1081c599d927104004564492d2acd60a41",
+            "functions": [
+              "feedback installation context dependency"
+            ]
+          },
+          {
+            "path": "install/mods/SmartPetCommander/scripts/mods/SmartPetCommander/SmartPetViewAndTagging.lua",
+            "before_sha256": "a3d9f30aa4109245d25f7589cc4fc5f5aa8985d3a3496d0e8cba36aabf973023",
+            "after_sha256": "fa1dc81d7befeef62142e475b35743709b9df71e4f07c3be69f8379e33d7a47b",
+            "functions": [
+              "_order_legacy_get",
+              "_process_own_tags"
+            ]
+          },
+          {
+            "path": "install/mods/SmartPuzzleSolver/scripts/mods/SmartPuzzleSolver/InputOwner.lua",
+            "before_sha256": "a2d165b4047a7932dd0e5c637c6adbba4f78bcc7ff3e2419a339347e31b7baa5",
+            "after_sha256": "d4b65212e59324444e21bd22a1d0820cde6de511780fbc4607890a955320c0db",
+            "functions": [
+              "fixed input path",
+              "pre-update cancel path"
+            ]
+          },
+          {
+            "path": "install/mods/SmartPuzzleSolver/scripts/mods/SmartPuzzleSolver/ServoAdapter.lua",
+            "before_sha256": "db8a2bbee92f43cf1e9d74239d7d3b8f6209b49525362818757a937e21e10104",
+            "after_sha256": "3ec450dfd22fa77d4c200e116ecfdc671834be79324f88ccccf007517584478f",
+            "functions": [
+              "new",
+              "step",
+              "stop",
+              "manual",
+              "observe_completion",
+              "cancel_ready",
+              "cancel_sent",
+              "check_cancel_timeout"
+            ]
+          },
+          {
+            "path": "install/mods/SmartPuzzleSolver/scripts/mods/SmartPuzzleSolver/SmartPuzzleSolver.lua",
+            "before_sha256": "d9470068f4dff813446deed82435b97309d3b18553ae787e48d53f338097a3c9",
+            "after_sha256": "02b81044422225abc81eaac552f50945644bd6f7fb0fb394c4d52135bce54daa",
+            "functions": [
+              "ServoAdapter native Commander bridge"
+            ]
+          }
+        ],
+        "source_obligations_open": [],
+        "acceptance_pending": [
+          "LuaJIT and DMF loading, live host/client order provenance and terminal timing, companion and context replacement, G reserve and free branches, handoff while decoder is active, and native stat evidence. Client tag replication carries no request nonce. Server causality remains UNKNOWN where unsupported."
+        ]
+      },
+      "input_contract": "validation/requirements_b18/INPUT_COMPATIBILITY.md"
+    },
+    "A06-RECEIPTS": {
+      "state": "PENDING_LATEST_SOURCE_RECONCILIATION",
+      "acceptance": "NOT_ATTEMPTED"
+    },
+    "A07-SMM": {
+      "state": "PENDING_LATEST_SOURCE_RECONCILIATION",
+      "acceptance": "NOT_ATTEMPTED"
+    },
+    "A08-PERF": {
+      "state": "PENDING_LATEST_SOURCE_RECONCILIATION",
+      "acceptance": "NOT_ATTEMPTED",
+      "input_contract": "validation/requirements_b18/INPUT_COMPATIBILITY.md"
+    },
+    "A09-REPORT-WITNESSES": {
+      "state": "PENDING_LATEST_SOURCE_RECONCILIATION",
+      "acceptance": "NOT_ATTEMPTED",
+      "input_contract": "validation/requirements_b18/INPUT_COMPATIBILITY.md"
+    },
+    "A10-FIXTURE-RECONCILE": {
+      "state": "PENDING_LATEST_SOURCE_RECONCILIATION",
+      "acceptance": "NOT_ATTEMPTED"
+    }
+  },
+  "batches": {
+    "DEV_01": {
+      "state": "IMPLEMENTED_AWAITING_EXTERNAL_VALIDATION",
+      "members": [
+        "C02-CONTEXT"
+      ]
+    },
+    "DEV_02": {
+      "state": "IMPLEMENTED_AWAITING_EXTERNAL_VALIDATION",
+      "members": [
+        "C01-HOLD"
+      ]
+    },
+    "DEV_03": {
+      "state": "IMPLEMENTED_AWAITING_EXTERNAL_VALIDATION",
+      "members": [
+        "F04-DISCHARGE"
+      ]
+    },
+    "DEV_04": {
+      "state": "IMPLEMENTED_AWAITING_EXTERNAL_VALIDATION",
+      "members": [
+        "F04-DOCTRINE"
+      ]
+    },
+    "DEV_05": {
+      "state": "IMPLEMENTED_AWAITING_EXTERNAL_VALIDATION",
+      "members": [
+        "MELEE01-STICKY-ADMISSION"
+      ]
+    },
+    "DEV_06": {
+      "state": "IMPLEMENTED_AWAITING_EXTERNAL_VALIDATION",
+      "members": [
+        "MELEE02-PARRY-PERIL"
+      ]
+    },
+    "DEV_07": {
+      "state": "IMPLEMENTED_AWAITING_EXTERNAL_VALIDATION",
+      "members": [
+        "M01-POWER"
+      ]
+    },
+    "DEV_08": {
+      "state": "IMPLEMENTED_AWAITING_EXTERNAL_VALIDATION",
+      "members": [
+        "M01-SHIELD"
+      ]
+    },
+    "DEV_09": {
+      "state": "IMPLEMENTED_AWAITING_EXTERNAL_VALIDATION",
+      "members": [
+        "M01-HEAT"
+      ]
+    },
+    "DEV_10": {
+      "state": "IMPLEMENTED_AWAITING_EXTERNAL_VALIDATION",
+      "members": [
+        "M01-COOLDOWN"
+      ]
+    },
+    "DEV_11": {
+      "state": "IMPLEMENTED_AWAITING_EXTERNAL_VALIDATION",
+      "members": [
+        "M01-WAVE"
+      ]
+    },
+    "DEV_12": {
+      "state": "IMPLEMENTED_AWAITING_EXTERNAL_VALIDATION",
+      "members": [
+        "M01-HAMMER"
+      ]
+    },
+    "DEV_13": {
+      "state": "IMPLEMENTED_AWAITING_EXTERNAL_VALIDATION",
+      "members": [
+        "M02-SHIVS"
+      ]
+    },
+    "DEV_14": {
+      "state": "IMPLEMENTED_AWAITING_EXTERNAL_VALIDATION",
+      "members": [
+        "F04-WHISTLE"
+      ]
+    },
+    "DEV_15": {
+      "state": "IMPLEMENTED_AWAITING_EXTERNAL_VALIDATION",
+      "members": [
+        "F04-BASE-SKULL",
+        "FG01-SKULL-ORDER"
+      ],
+      "acceptance": "NOT_ATTEMPTED"
+    },
+    "DEV_16": {
+      "state": "IMPLEMENTED_AWAITING_EXTERNAL_VALIDATION",
+      "members": [
+        "S02-CATALOG-IMPORT"
+      ],
+      "acceptance": "NOT_ATTEMPTED"
+    },
+    "DEV_17": {
+      "state": "IMPLEMENTED_AWAITING_EXTERNAL_VALIDATION",
+      "members": [
+        "R01-NATIVE-RECEIPT"
+      ],
+      "acceptance": "NOT_ATTEMPTED",
+      "hotfixes": [
+        {
+          "incident_id": "P0-B18-RANGED-RECEIPT-REGRESSION-02",
+          "record": "validation/requirements_b18/INCIDENT_REQUIREMENTS.json",
+          "checkpoint": "OFFLINE-05-HOTFIX2",
+          "status": "SOURCE_CORRECTED_AWAITING_EXTERNAL_RUNTIME_CONFIRMATION",
+          "formal_executable_acceptance": "NOT_ATTEMPTED",
+          "source_sha256": "4ae98cd2aa012d44e23eb132654425e7669767f96f5593ffdd136b0d1f21049e"
+        },
+        {
+          "incident_id": "P0-B18-STAFF-RELEASE-REGRESSION-03",
+          "record": "validation/requirements_b18/INCIDENT_REQUIREMENTS.json",
+          "checkpoint": "OFFLINE-06-HOTFIX3",
+          "status": "SOURCE_CORRECTED_AWAITING_EXTERNAL_RUNTIME_CONFIRMATION",
+          "formal_executable_acceptance": "NOT_ATTEMPTED",
+          "source_sha256": "ed7d48b37791b5dd633db0aa36e6463c81c464754d3e5e27a072f7ca9c21f569",
+          "related_units": [
+            "C02-CONTEXT",
+            "R01-NATIVE-RECEIPT",
+            "R02-STAFF"
+          ]
+        }
+      ]
+    },
+    "DEV_18": {
+      "state": "IMPLEMENTED_AWAITING_EXTERNAL_VALIDATION",
+      "members": [
+        "F02-ASSAIL"
+      ],
+      "acceptance": "NOT_ATTEMPTED"
+    },
+    "DEV_19": {
+      "state": "IMPLEMENTED_AWAITING_EXTERNAL_VALIDATION",
+      "members": [
+        "F03-SETTLE",
+        "N01-PENANCE"
+      ],
+      "acceptance": "NOT_ATTEMPTED"
+    },
+    "DEV_20": {
+      "state": "IMPLEMENTED_AWAITING_EXTERNAL_VALIDATION",
+      "members": [
+        "S02-MATERIAL-CACHE"
+      ],
+      "acceptance": "NOT_ATTEMPTED"
+    },
+    "DEV_21": {
+      "state": "IMPLEMENTED_AWAITING_EXTERNAL_VALIDATION",
+      "members": [
+        "S03-BUDGET"
+      ],
+      "acceptance": "NOT_ATTEMPTED"
+    },
+    "DEV_22": {
+      "state": "IMPLEMENTED_AWAITING_EXTERNAL_VALIDATION",
+      "members": [
+        "MELEE01-CONTACT-FORECAST"
+      ],
+      "acceptance": "NOT_ATTEMPTED"
+    },
+    "DEV_23": {
+      "state": "IMPLEMENTED_AWAITING_EXTERNAL_VALIDATION",
+      "members": [
+        "MELEE01-SNAPSHOT"
+      ],
+      "acceptance": "NOT_ATTEMPTED"
+    },
+    "DEV_24": {
+      "state": "IMPLEMENTED_AWAITING_EXTERNAL_VALIDATION",
+      "members": [
+        "MELEE01-ORDERED-BRANCH"
+      ],
+      "acceptance": "NOT_ATTEMPTED"
+    },
+    "DEV_25": {
+      "state": "IMPLEMENTED_AWAITING_EXTERNAL_VALIDATION",
+      "members": [
+        "R01-HITSCAN-GEOMETRY"
+      ],
+      "acceptance": "NOT_ATTEMPTED"
+    },
+    "DEV_26": {
+      "state": "IMPLEMENTED_AWAITING_EXTERNAL_VALIDATION",
+      "members": [
+        "R01-CHEM"
+      ],
+      "acceptance": "NOT_ATTEMPTED"
+    },
+    "DEV_27": {
+      "state": "PENDING",
+      "members": [
+        "R01-CONTACT"
+      ],
+      "offline_preparatory_source": {
+        "state": "DEPENDENCY_ELIGIBLE_WITH_PREPARATORY_SOURCE",
+        "checkpoint": "OFFLINE-30",
+        "batch": "DEV_27",
+        "units": [
+          "R01-CONTACT"
+        ],
+        "formal_acceptance": "NOT_ATTEMPTED",
+        "synchronization": "OFFLINE_PENDING_CODEX_MERGE",
+        "closure_matrix": "validation/requirements_b18/IMPLEMENTATION_STATE.json",
+        "production_changes": [
+          {
+            "path": "install/mods/SmartAiming/scripts/mods/SmartAiming/SmartAimingNativeInput.lua",
+            "before_sha256": "2d6b8cce4062248f3b74630ff50b90c5610e270527d33d395b22c6c01ca77f1d",
+            "after_sha256": "c6313341643acd817dcf4b0a47c7546bea9435d7492d8ca00d15591210842260",
+            "before_bytes": 57752,
+            "after_bytes": 60138,
+            "change": "modified",
+            "category": "production",
+            "functions": [
+              "fire_route",
+              "native_special_routes25"
+            ]
+          },
+          {
+            "path": "install/mods/SmartCombatCore/scripts/mods/SmartCombatCore/SmartCombatInputAndLifecycle_02.lua",
+            "before_sha256": "234cabc26f4a94e7615e3d7972996d7a0b67002e6ade49b22afe8a01958fd192",
+            "after_sha256": "f1d51d2e7bb97e0c6b722b522e78b6519a853de121591f7225d58b3b72c75ddb",
+            "before_bytes": 108071,
+            "after_bytes": 109537,
+            "change": "modified",
+            "category": "production",
+            "functions": [
+              "existing parsed-cache special request/commit writer",
+              "existing native ranged special hold/release writer"
+            ]
+          },
+          {
+            "path": "install/mods/SmartDefense/scripts/mods/SmartDefense/SmartDefenseCombatDecisions.lua",
+            "before_sha256": "e5e01de7eaddf177ea2338b79aafd11732503657e68a5124e5d346d37ff8937c",
+            "after_sha256": "57e32676ba79c87541b6516f427cd0a17c543f1b136d6c81c1e988cb269bc918",
+            "before_bytes": 259716,
+            "after_bytes": 260729,
+            "change": "modified",
+            "category": "production",
+            "functions": [
+              "_ranged_special_timing25"
+            ]
+          }
+        ],
+        "remaining": "Original 29-item contract remains open. P3 heavy parser/timing subset of 8/9 only; Gauntlet and actual offensive comparison/admission/receipt still missing; DEV26 dependency remains."
+      },
+      "offline49_source_increment": {
+        "checkpoint": "OFFLINE-49",
+        "state": "PARTIAL_SOURCE",
+        "record": "validation/requirements_b18/IMPLEMENTATION_STATE.json",
+        "completed_ordinals": [],
+        "partial_ordinals": [
+          1,
+          3,
+          4,
+          5,
+          7,
+          9,
+          10,
+          11,
+          12,
+          14,
+          18,
+          19,
+          20,
+          21
+        ],
+        "formal_acceptance": "NOT_ATTEMPTED",
+        "remaining": "Finish exact Gauntlet conditional explosion value, actual schedule/debit/contact/terminal receipt and ordinary projectile full effect comparison, then remaining DEV27 marks in original dependency order; finish Holy current-view external and remaining area/variant/both-slot routes, Prayer and four pending parents independently. HOTFIX14 remaining standard/mine/handleless and other routes, persistent fire spread/escape and broader limited exposure remain open. No unrelated external blocker prerequisite."
+      },
+      "offline50_source_increment": {
+        "checkpoint": "OFFLINE-50",
+        "state": "PARTIAL_SOURCE",
+        "record": "validation/requirements_b18/IMPLEMENTATION_STATE.json",
+        "completed_ordinals": [
+          19
+        ],
+        "completed_ordinals_scope": "SOURCE_IMPLEMENTATION_ONLY_EXACT_OWNED_GAUNTLET; FORMAL_ACCEPTANCE_NOT_ATTEMPTED",
+        "partial_ordinals": [
+          1,
+          3,
+          4,
+          5,
+          7,
+          9,
+          10,
+          11,
+          12,
+          14,
+          18,
+          20,
+          21
+        ],
+        "formal_acceptance": "NOT_ATTEMPTED",
+        "remaining": "Complete Gauntlet ordinary-versus-contact comparison including native conditional explosion value, timing, stagger and exact payment; extend DEV27 to remaining original ordered marks. Ordinal 19 owned-action observation source implemented, not externally accepted. Holy full alternate aim, both-slot return/cancellation, explosion variant and actual recipient outcomes; remaining standard/handleless/mine, missile, Assail and pocketable routes; complete Prayer and individual remaining Dauntless parents independently. Persistent fire spread/escape still open. No unrelated external blocker prerequisite."
+      }
+    },
+    "DEV_28": {
+      "state": "IMPLEMENTED_AWAITING_EXTERNAL_VALIDATION",
+      "members": [
+        "R02-STAFF"
+      ],
+      "acceptance": "NOT_ATTEMPTED"
+    },
+    "DEV_29": {
+      "state": "PENDING",
+      "members": [
+        "MELEE02-DIRECT-COMPARISON"
+      ]
+    },
+    "DEV_30": {
+      "state": "PENDING",
+      "members": [
+        "MELEE02-CROWBAR-MODE"
+      ]
+    },
+    "DEV_31": {
+      "state": "PENDING",
+      "members": [
+        "MELEE02-HIT-MASS"
+      ]
+    },
+    "DEV_32": {
+      "state": "PENDING",
+      "members": [
+        "MELEE03-FORCE-PUSH"
+      ]
+    },
+    "DEV_33": {
+      "state": "PENDING",
+      "members": [
+        "MELEE03-IMPACT-EFFECT"
+      ]
+    },
+    "DEV_34": {
+      "state": "PENDING",
+      "members": [
+        "MELEE03-UNMETERED-LANE"
+      ]
+    },
+    "DEV_35": {
+      "state": "PENDING",
+      "members": [
+        "MELEE04-SHOUT-PROJECTION"
+      ]
+    },
+    "DEV_36": {
+      "state": "PENDING",
+      "members": [
+        "R02-FLAME-VALUE"
+      ]
+    },
+    "DEV_37": {
+      "state": "PENDING",
+      "members": [
+        "R03-PHOSPHOR-VALUE"
+      ]
+    },
+    "DEV_38": {
+      "state": "PENDING",
+      "members": [
+        "R03-PLASMA-PLAN"
+      ]
+    },
+    "DEV_39": {
+      "state": "PENDING",
+      "members": [
+        "R04-SHELL-STATE"
+      ]
+    },
+    "DEV_40": {
+      "state": "PENDING",
+      "members": [
+        "F01-ECONOMY"
+      ]
+    },
+    "DEV_41": {
+      "state": "PENDING",
+      "members": [
+        "R01-ARC-VALUE"
+      ]
+    },
+    "DEV_42": {
+      "state": "PENDING",
+      "members": [
+        "R01-BOLT-VALUE"
+      ]
+    },
+    "DEV_43": {
+      "state": "PENDING",
+      "members": [
+        "N02-ACCURACY"
+      ]
+    },
+    "DEV_44": {
+      "state": "PENDING",
+      "members": [
+        "R04-THUMPER-VALUE"
+      ]
+    },
+    "DEV_45": {
+      "state": "IMPLEMENTED_AWAITING_EXTERNAL_VALIDATION",
+      "members": [
+        "S04-PROD"
+      ]
+    },
+    "DEV_46": {
+      "state": "PENDING",
+      "members": [
+        "A06-RECEIPTS"
+      ]
+    },
+    "DEV_47": {
+      "state": "PENDING",
+      "members": [
+        "A04-JIT"
+      ]
+    },
+    "DEV_48": {
+      "state": "PENDING",
+      "members": [
+        "A02-FIRE"
+      ]
+    },
+    "DEV_49": {
+      "state": "PENDING",
+      "members": [
+        "A10-FIXTURE-RECONCILE"
+      ]
+    },
+    "DEV_50": {
+      "state": "PENDING",
+      "members": [
+        "A03-FG"
+      ]
+    },
+    "DEV_51": {
+      "state": "PENDING",
+      "members": [
+        "A05-MATRIX"
+      ]
+    },
+    "DEV_52": {
+      "state": "PENDING",
+      "members": [
+        "S04-VALID"
+      ]
+    },
+    "DEV_53": {
+      "state": "PENDING",
+      "members": [
+        "MELEE01-ACCEPTANCE"
+      ]
+    },
+    "DEV_54": {
+      "state": "PENDING",
+      "members": [
+        "A07-SMM"
+      ]
+    },
+    "DEV_55": {
+      "state": "PENDING",
+      "members": [
+        "A08-PERF"
+      ]
+    },
+    "DEV_56": {
+      "state": "PENDING",
+      "members": [
+        "MELEE02-ACCEPTANCE"
+      ]
+    },
+    "DEV_57": {
+      "state": "PENDING",
+      "members": [
+        "MELEE03-ACCEPTANCE"
+      ]
+    },
+    "DEV_58": {
+      "state": "PENDING",
+      "members": [
+        "MELEE04-ACCEPTANCE"
+      ]
+    },
+    "DEV_59": {
+      "state": "PENDING",
+      "members": [
+        "A09-REPORT-WITNESSES"
+      ]
+    },
+    "DEV_60": {
+      "state": "PENDING",
+      "members": [
+        "A01-IDENTITY"
+      ]
+    }
+  },
+  "deferred_source_work": "DEFERRED_PENANCES.json",
+  "external_evidence": "NOT_ATTEMPTED; see validation/requirements_b18/ACCEPTANCE_REQUIREMENTS.md",
+  "allowed_completion_states": [
+    "IMPLEMENTED_AWAITING_EXTERNAL_VALIDATION",
+    "ALREADY_IMPLEMENTED_SOURCE_RECONCILED",
+    "REVIEWED_NO_CHANGE_SOURCE_RECONCILED"
+  ],
+  "blocked_states": [
+    "BLOCKED_ENVIRONMENT",
+    "BLOCKED_DEPENDENCY",
+    "BLOCKED_SOURCE_CONFLICT",
+    "BLOCKED_PUSH",
+    "EXTERNAL_EVIDENCE_PENDING",
+    "DEFERRED_BY_USER"
+  ],
+  "current_work": {
+    "batch": "DEV_27",
+    "unit": "R01-CONTACT",
+    "next_step": "Complete persistent equivalent-job alternative frontier and broader missing-Mk topologies; complete remaining qualified A360/B60/B200 variants, legacy economic owners and native choice/restore contracts. Preserve explicit public priceId evidence hold. Continue independently authorized nonoffensive native lifecycle requirements; retain DEV27 current work.",
+    "replacement_reference_progress": {
+      "status": "SOURCE_IMPLEMENTED",
+      "source": "install/mods/BetterInventory/scripts/mods/BetterInventory/BetterInventory_godroll_lifecycle.lua:Lifecycle.migrate_ordinary32",
+      "implemented": "Initialize the missing canonical loadout for an exact alias-only saved weapon slot in the selected owner's menu context and require the complete planned preset and vault reference set before equipment or saved-reference writes. Read back the same owner through the existing save path before retirement.",
+      "acceptance": "validation/requirements_b18/acceptance/INVENTORY_AND_RUNTIME_CASES.json",
+      "external_acceptance": "NOT_ATTEMPTED",
+      "remaining_source": "Full generic cross-Mk A360/B60/B200 replacement and release of the old weapon into qualified claim/XP settlement across all supported combinations.",
+      "terminal_settlement79": {
+        "status": "PARTIAL_SOURCE",
+        "implemented": "Live and recovered extraction share terminal progression readback: exact durable positive native acknowledgement, gear absence, strict keeper, linked prefix, account/owner/route identity, complete applicable reference checks, native shared-track XP, claimed reward level and cap, persisted migration and purchase receipt before final release and replan. Deep journal verification and disk persistence fence failures.",
+        "remaining_source": "Generic missing-Mk/branching routes, unsupported locks/customization and any unavailable native reference or acknowledgement remain held. No full A360/B60/B200 closure or external execution is claimed.",
+        "external_acceptance": "NOT_ATTEMPTED"
+      }
+    },
+    "talent_migration_progress": {
+      "status": "PARTIAL_SOURCE",
+      "implemented": "Preserve deferred choice and uncapped/multi-tier root/descendant native preflight. Add exact Broker Stimm specialization native click/refund and cost-aware swap, separate expertise budget and per-tier/final readback.",
+      "remaining_source": "Remaining main-tree choice/descendant and native restore routes; no full original unit completion.",
+      "external_acceptance": "NOT_ATTEMPTED",
+      "main_tree77": {
+        "status": "PARTIAL_SOURCE",
+        "implemented": "Main-tree exact native budget, intermediate survivor reachability/spending gates, exact selection/choice/preset/owner readback and fresh root admission; deferred choice uses same final proof. Preserve separate Broker expertise and native return path.",
+        "remaining_source": "Native-disabled/occupied choices, unsupported descendants, remaining specialization variants and native restore semantics; do not synthesize restore.",
+        "external_acceptance": "NOT_ATTEMPTED"
+      },
+      "passive_restore78": {
+        "status": "SOURCE_IMPLEMENTED",
+        "implemented": "For main-tree confirmed positive-cost stat/iconic refunds with exact original choice zero, no choice/target slot and no root dispatch, compensate an interrupted qualified prefix through native NodeBuilderViewBase left admission and derived TalentBuilderView add/events in reverse removal order. Require same owner/profile/layout/preset/widget/selection and full point budget, original reachability/gates, current native admission and per-tier exact readback. No raw selection assignment, no synthetic success or rollback of unknown root dispatch. If any gate fails retain genuine observed partial state and suppress stale root.",
+        "remaining_source": "No automatic restore of unavailable choices, ability-slot/recursive-effect nodes, specialization or ambiguous root writes; saved/active external readback remains to be qualified. Parent migration remains PARTIAL_SOURCE.",
+        "external_acceptance": "NOT_ATTEMPTED"
+      },
+      "specialization_restore79": {
+        "status": "SOURCE_IMPLEMENTED",
+        "implemented": "Qualified Broker Stimm pre-root refund compensation uses the native base click and derived specialization event, reverse descendant order, known expertise cost, exact owner/selection and readback after every step.",
+        "remaining_source": "Uncertain or dispatched roots, choice/slot variants, unqualified specialization and saved backend restoration remain unsupported. Parent M114-01C-TALENT remains partial.",
+        "external_acceptance": "NOT_ATTEMPTED"
+      }
+    },
+    "suspended_next_step": "Use the exact remaining migration groups in validation/migration_114/MIGRATION_WORK_QUEUE.json.",
+    "progression_work": {
+      "source_status": "SOURCE_IMPLEMENTED",
+      "source": "BetterInventory_godroll_lifecycle.lua:qualified_native_marks/qualified_marks61/plan_owned_family52; BetterInventory_godroll_store.lua:projected_item36",
+      "implemented": "Qualify all relevant free-assignment families using native resolved reward identity, level and current unlock state. Distinguish known incompatible stat schemas from missing proof. Reuse the planner once with blocked edges removed when the cheapest full plan has no legal continuation. OFFLINE70: native reward qualification at actual replacement Mk mutation, known-incompatible reservation projection handling, one additional small-family single-edge alternate, and cumulative per-wallet reserve accounting for qualified free and purchase-only routes.",
+      "remaining": "Generic missing-Mk variants beyond the bounded OFFLINE78 single physical fallback path; exhaustive alternate/branching search and cross-scan frontier retention; complete A360/B60/B200 migration/XP/reward/cap proof; unsupported lock/customization and uncertain dispatch holds. No new full unit.",
+      "external_acceptance": "NOT_ATTEMPTED",
+      "receipt_ownership71": {
+        "status": "SOURCE_IMPLEMENTED",
+        "implemented": "Reserve both exact UUIDs of an unsettled scoped replacement purchase. Reject conflicting/overlapping receipts. Legacy replacement, generic Mk assignment, unrelated retirement and global candidate selection cannot take them; the existing exact prospective acquired-item Mk conversion remains available, and migrate_ordinary32 requires the same owner, old/new, pattern, target and wave/intent before native retirement.",
+        "external_acceptance": "NOT_ATTEMPTED"
+      },
+      "wallet_preflight71": {
+        "status": "SOURCE_IMPLEMENTED",
+        "implemented": "Use the same strict native account-first and target-character wallet parser for progression planning and final purchase. Validate dense rows, amounts, duplicate currency within scope, save/backend/store lifetime, and subtract the purchase from its actual reserve currency before verifying preparation. Native cross-scope account precedence and exact reserve policy are preserved.",
+        "external_acceptance": "NOT_ATTEMPTED"
+      },
+      "linked_route72": {
+        "status": "PARTIAL_SOURCE",
+        "implemented": "The existing assign46 and plan_owned_family52 plan a bounded ordered continuation after an approved strict same-Mk beneficial purchase. The exact different physical donor, purchased UUID, final keeper, source/target identities and all intermediate participants are receipt-bound. Reuse MK36 native mark dispatch/readback and H40 physical-ID rebind; require the confirmed durable prefix, current native marks, strict projected identity and continuous keeper coverage. Final migration uses the exact linked final keeper through migrate_ordinary32, existing reference/customization and native retirement/extraction/reward/cap owners. Overlap, uncertain mutations and unmatched native states hold; no substitute donor.",
+        "external_acceptance": "NOT_ATTEMPTED"
+      },
+      "selected_route72": {
+        "status": "PARTIAL_SOURCE",
+        "implemented": "Persist exact selected route, preparation costs, XP/minimum rarity, purchase price/currency and account or owner wallet scopes. Requalify the selected candidate after native offer refresh with current complete account inventory scan, wave and higher-priority owned/free work; changed selected route cannot downgrade to an unscoped purchase. Reserve participants from generic spending and competing acquisition/retirement. Preserve approved purchase exemption and separate native wallet scopes.",
+        "external_acceptance": "NOT_ATTEMPTED"
+      },
+      "linked_route77": {
+        "status": "PARTIAL_SOURCE",
+        "implemented": "Extend existing assign46/MK36 linked receipt to exact prospective acquired source and target marks (strict or qualified projected source), native target unlock and projected five-stat identity, bounded alternative edge exclusions and ordered unique participants, H40 and confirmed prefix with coverage preflight before each step. Integrate exact re-quote and final reserve eligibility; require complete account plan for unselected progression attachment. Direct qualified missing-Mk replacement and linked beneficial acquisition are separate. Existing migrate_ordinary32/native retirement and reward readback owners retained.",
+        "remaining_source": "Exhaustive alternate/branching search beyond bounded supported routes; missing-Mk with different donor without covered beneficial target; complete A360/B60/B200 migration/XP/reward/cap proof; unsupported lock/customization and uncertain dispatch holds. No new full unit.",
+        "external_acceptance": "NOT_ATTEMPTED"
+      },
+      "linked_route78": {
+        "status": "PARTIAL_SOURCE",
+        "implemented": "Bounded missing-Mk distinct-donor path through existing assign46 and plan_owned_family52: one observed non-strict physical fallback of a missing strict Mk, strict acquisition at that Mk (including existing receipt-bound prospective conversion), exact forced projected destination of the fallback, ordered dependent strict suffix, unique real participants and continuous coverage. Reject owned-only priority and unknown free assignment. Exact acquisition reason and first non-strict source persisted in the existing receipt, validated on native prefix recovery, MK36/H40 and final migration/readback. Bounded cooperative exclusion frontier (24 nodes, at most 16 processed, four exclusion depth; 24 family entries and four remaining targets), stable route tie ordering and all participant/source/target conflicts in the current economic owner. Unknown alternatives fence lower paid tiers; selected exact route is rediscovered and requalified, never silently substituted.",
+        "remaining_source": "General variants without this single non-strict fallback, protected/interfering references and pending writes, broader alternate graphs and search across separately invalidated scans, unsupported or uncertain native states; complete generic A360/B60/B200 reference and XP/reward/cap settlement remains open. Global optimum not proved beyond finite search. Existing native retirement and extraction/claim owner unchanged.",
+        "external_acceptance": "NOT_ATTEMPTED"
+      },
+      "economic_route78": {
+        "status": "PARTIAL_SOURCE",
+        "implemented": "No public writer added. Native public Offer.make_purchase priceId and StoreService returned item UUID are distinct from personal offerId. Native credits goods vendor displays a lootChoices master preview, not deterministic five-stat gear proof; existing BRUNT_DISCLOSED_PUBLIC_PRICE_ID_ROUTE_NOT_INTEGRATED77 hold preserved. New linked economic conflicts bind every source/target Mk and participant; unknown alternative search does not authorize dedicated fodder.",
+        "remaining_source": "Exact deterministic disclosed public purchase quote/result/receipt path and remaining legacy paid-lane integration not implemented. No random goods purchases or reserve changes.",
+        "external_acceptance": "NOT_ATTEMPTED"
+      },
+      "alternate79": {
+        "status": "PARTIAL_SOURCE",
+        "implemented": "Drain all admitted alternative exclusion nodes in the existing cooperative response job; no 16-node per-invocation truncation. Preserve deterministic queue, distinguish absolute frontier and exclusion bounds, release invalidated work, and requalify selected purchase routes in the existing optional continuation owner.",
+        "remaining_source": "Equivalent refresh across cancelled/replaced jobs is not persistently cached; graphs outside 24 owned entries, four remaining targets, 24 frontier nodes or four exclusions are not proved exhaustive. Additional missing-Mk topologies remain unimplemented.",
+        "external_acceptance": "NOT_ATTEMPTED"
+      },
+      "terminal_settlement79": {
+        "status": "PARTIAL_SOURCE",
+        "implemented": "Live and recovered extraction share terminal progression readback: exact durable positive native acknowledgement, gear absence, strict keeper, linked prefix, account/owner/route identity, complete applicable reference checks, native shared-track XP, claimed reward level and cap, persisted migration and purchase receipt before final release and replan. Deep journal verification and disk persistence fence failures.",
+        "remaining_source": "Generic missing-Mk/branching routes, unsupported locks/customization and any unavailable native reference or acknowledgement remain held. No full A360/B60/B200 closure or external execution is claimed.",
+        "external_acceptance": "NOT_ATTEMPTED"
+      },
+      "keeper_economy79": {
+        "status": "PARTIAL_SOURCE",
+        "implemented": "Weapon107 standard keeper power/rarity lane uses the current exact global power plan, native gear and mastery cap, fresh recipe quote, actual owner wallet, standard reserve, report priority and existing arbiter. Durable exact WEAPON107 intent and ACK; read-only recovery, exact native gear/wallet readback; H40 and AutoCrafter same-item fence.",
+        "remaining_source": "Other legacy paid lanes not fully integrated. Nonlocal character-scoped wallet debit, incomplete native ACK and uncertain dispatch remain fenced. External response shapes and native settlement still untested.",
+        "external_acceptance": "NOT_ATTEMPTED"
+      }
+    },
+    "holy_return_progress": {
+      "status": "PARTIAL_SOURCE",
+      "source": "SmartAbilitiesNativeSettlement19.lua:select_return/before_return/read",
+      "implemented": "Exact scheduled native return must begin on the selected Holy ability slot and reach the original weapon on its qualified fixed update. Manual same-slot observation is not a paid-return receipt. OFFLINE70: exact admitted Holy throw interrupted with native spawn pending and unchanged ability balances is a pre-emission cancellation, not payment or effect.",
+      "remaining": "Earlier wield and underhand cancellation, shared Faith and full native effect variants remain. Existing exact paid return preserved.",
+      "acceptance": "validation/requirements_b18/acceptance/INCIDENT_CASES.json#B18-HOLY-EXACT-NATIVE-RETURN",
+      "external_acceptance": "NOT_ATTEMPTED",
+      "aim_stop71": {
+        "status": "SOURCE_IMPLEMENTED",
+        "implemented": "Existing overhand cancel owner can observe the native ActionHandler stop of the exact owned Holy aim before a release/throw receipt exists, with unchanged native ability charges/resource. It records an unpaid pre-cast stop separately from effect, payment and return. Existing admitted-throw pre-emission cancellation now reports the correct Holy reason.",
+        "external_acceptance": "NOT_ATTEMPTED"
+      }
+    },
+    "progression_work75": {
+      "status": "PARTIAL_SOURCE",
+      "implemented": "Contract C scoped source fixes: exact native account/owner/wallet/store/catalogue coverage per enabled owner; require Armoury personal, Brunt public and both supported Melk catalogues where enabled/level-qualified, with dense native rows and explicit unknown state. An empty higher-tier GodRoll candidate set does not require an irrelevant replacement Mastery snapshot, while complete coverage, unknown GodRoll routes, account wave/owned state and fresh economic proof still fence lower tiers. Existing ledger credit/personal and Melk alias receipt normalization now matches settled selected-route recovery without changing exact pre-dispatch catalogue, scope or native transaction requirements.",
+      "remaining_source": "Brunt GodRoll purchase owner and quote route; generic prospective/missing-Mk/alternate linked assignment; other legacy paid lanes; no full original unit or batch closed.",
+      "external_acceptance": "NOT_ATTEMPTED",
+      "follow_through77": {
+        "status": "PARTIAL_SOURCE",
+        "implemented": "Fresh projected-target proof for cross-Mk strict and non-strict purchases; exact public price.id uniqueness for disclosed Brunt item_instance catalogue; incomplete global scan/partial plan cannot attach a progression scope. No change to reserve values or native purchase owner.",
+        "remaining_source": "BRUNT_DISCLOSED_PUBLIC_PRICE_ID_ROUTE_NOT_INTEGRATED77: public priceId purchase, exact result inventory and durable receipt integration still absent; random reward is not deterministic gear. Remaining legacy paid-lane wallet, full priority and settlement coverage.",
+        "external_acceptance": "NOT_ATTEMPTED"
+      }
+    },
+    "native_1142_delta": {
+      "status": "SOURCE_RECONCILED",
+      "manifest": "35193f69fe4a8f4b578e8999fae3a3e3ff35c6995f9cdabb66890ecbc5575744",
+      "changed_native_files": 17,
+      "whole_project_compatibility": "INCOMPLETE",
+      "external_acceptance": "NOT_ATTEMPTED"
+    },
+    "mourningstar_performance76": {
+      "status": "PARTIAL_SOURCE",
+      "implemented": "Native report priority and cancellation-safe optional GET wrappers, exact pre-dispatch discard lease release, lifecycle rejection of obsolete optional continuations, bounded native caller coalescing; exact equivalent raw gear reuse with bounded weak-value scope, cache-refresh vs actual mutation distinction, single-step talent legality probe without six map copies, queued global quote processing and explicit mission suspension.",
+      "remaining_source": "Actual lease holder in prior run not proven; unresolved dispatched writes remain fenced. Full account allocation attribution, expensive atomic work, all semantic frontier retirements and sustained hub/mission/report/build external evidence remain.",
+      "external_acceptance": "NOT_ATTEMPTED"
+    },
+    "native_settlement77": {
+      "status": "SOURCE_IMPLEMENTED",
+      "implemented": "Waiter coalescing binds immutable original family/minimum XP rather than mutable residual set; temporarily unavailable context retains waiter until exact context returns or native deadline; terminal/early denial diagnostics and actual arbiter lease age, native report states. Preserve existing claim owner, durable journal, timeout, serialized writes and uncertain-dispatch recovery.",
+      "external_acceptance": "NOT_ATTEMPTED"
+    }
+  },
+  "release_approved": false,
+  "progress": {
+    "completed_units": 30,
+    "completed_batches": 28,
+    "total_units": 63,
+    "total_batches": 60,
+    "DEV27": "5/29",
+    "Novitiate": "0/6"
+  }
+}

@@ -1,0 +1,156 @@
+{
+  "unit_id": "R02-FLAME-VALUE",
+  "canonical_class": "PRODUCTION",
+  "canonical_priority": "P2",
+  "batch_id": "DEV_36",
+  "original_requirement_ids": [
+    3,
+    4,
+    6,
+    7,
+    23,
+    44,
+    47,
+    50
+  ],
+  "dependencies_original_union": [
+    "C02-CONTEXT",
+    "R01-NATIVE-RECEIPT",
+    "S03-BUDGET"
+  ],
+  "depends_on_batches": [
+    "DEV_01",
+    "DEV_17",
+    "DEV_21"
+  ],
+  "internal_dependency_members": [],
+  "external_evidence_dependencies": [],
+  "binding_resolution_notes": [],
+  "implementation_checklist_deduplicated": [
+    "Extend SmartWeaponProfiles.damage_profile to use native registered gas damage template for exact gas action, without overriding _action_damage_profiles or assuming hitscan profile. Select current burst vs continuous profile.",
+    "In _estimate_noncrit_damage and current target evaluation pass native appropriate gas contact context (nil-zone, actual target-index assumptions conservatively bounded), not guaranteed headshot from aim direction. Use existing native damage helper and actual armor.",
+    "Add ordinary flamer conservative cone opportunity to existing SmartAoEValue/profile and target comparison using native current gas size and reach already read in _weapon_aim_profile. Separate direct pulse forecast from conditional burn; reuse native-supported Inferno geometry pieces only when their contract truly matches. Do not invent stacks, all-target hits or server damage.",
+    "Keep current braced pulse continuity; native shot/debit observation remains R01-NATIVE-RECEIPT, no new controller. Optional enumeration under S03-BUDGET.",
+    "SmartAimingTargetEvaluation and TargetSelection use same current native gas snapshot and bounded cone estimate; ResponsiveTrigger existing admission/continuation unchanged."
+  ],
+  "defining_contract": {
+    "source": "validation/requirements_b18/IMPLEMENTATION_WORK_QUEUE.json",
+    "contract": {
+      "unit_id": "R02-FLAME-VALUE",
+      "operation": "ADD",
+      "priority": "P2",
+      "change_class": "PRODUCTION",
+      "disposition": "CONFIRMED_PRODUCTION_CHANGE_REQUIRED",
+      "original_requirement_ids": [
+        3,
+        4,
+        6,
+        7,
+        23,
+        44,
+        47,
+        50
+      ],
+      "assigned_identities": [
+        "flamer_p1_m1"
+      ],
+      "latest_source_precheck": "Read latest branch, working tree and exact named functions; retain newer fixes. 0412-02 is evidence, not a reset target. Apply only still-missing delta. No candidate execution.",
+      "defect": "Ordinary flamer has a native hip gas burst and sustained braced gas. SmartWeaponProfiles.damage_profile excludes gas and ordinary AoE profile has no flamer cone; generic weakspot target scoring does not reproduce native nil-zone/target-index gas semantics. Existing main Action.damage_template and current stream reach are valid and must be retained.",
+      "production_or_acceptance_files": [
+        {
+          "path": "install/mods/SmartAiming/scripts/mods/SmartAiming/SmartWeaponProfiles.lua",
+          "functions_and_lines": "damage_profile 11-26; weapon scoring 84-167,210-239"
+        },
+        {
+          "path": "install/mods/SmartAiming/scripts/mods/SmartAiming/SmartAimingDamageAndWeakspots.lua",
+          "functions_and_lines": "_estimate_noncrit_damage 242-371; _staff_effect_forecast28 376-424; _staff_damage_forecast28 428-469"
+        },
+        {
+          "path": "install/mods/SmartAiming/scripts/mods/SmartAiming/SmartAimingConfigurationAndContext.lua",
+          "functions_and_lines": "_capture_smart_targeting / _direct_local_context / _stock_targeting_context 316-376; _action_damage_profiles 638-650; _weapon_aim_profile 760-1000"
+        },
+        {
+          "path": "install/mods/SmartAiming/scripts/mods/SmartAiming/SmartAimingTargetEvaluation.lua",
+          "functions_and_lines": "target/zone and ray evaluation 931,1101"
+        },
+        {
+          "path": "install/mods/SmartAiming/scripts/mods/SmartAiming/SmartAimingTargetSelection.lua",
+          "functions_and_lines": "_choose_candidate 700-794,1348+"
+        },
+        {
+          "path": "install/mods/SmartAiming/scripts/mods/SmartAiming/SmartAoEValue.lua",
+          "functions_and_lines": "profile 127-151"
+        }
+      ],
+      "native_contract_references": [
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/flamers/flamer_p1_m1.lua",
+          "lines": "1-end",
+          "contract": "Exact checkpoint template; individual action ranges and semantic analysis in this record."
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/projectile/flamer_gas_templates.lua",
+          "lines": "6-35",
+          "contract": "Burst and auto gas templates; registered gas effects, size and burn contract."
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/extension_systems/weapon/actions/action_flamer_gas_burst.lua",
+          "lines": "43-123,219-328,331+",
+          "contract": "Immediate burst emission, cone contacts and damage; native charge template may represent warp payment only."
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/extension_systems/weapon/actions/action_flamer_gas.lua",
+          "lines": "51-119,119-248,272-394,396-449",
+          "contract": "Sustained gas pulse and separate damage update, ramps, contact threshold and server effect; no hit per ammo inference."
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/extension_systems/weapon/actions/action_shoot.lua",
+          "lines": "233-354,481-565,1168-1229",
+          "contract": "Native fixed update selects config before dispatch; _prepare_shooting is not dispatch; index advances; ammo debit can be zero or modified, and valid shot_result drives stats. Grenade ability uses distinct pool."
+        }
+      ],
+      "existing_state": [
+        "Native current gas template and actual size/range, target-index and nil-zone native gas damage, existing conservative native effect forecast and optional target frontier."
+      ],
+      "required_changes": [
+        "Extend SmartWeaponProfiles.damage_profile to use native registered gas damage template for exact gas action, without overriding _action_damage_profiles or assuming hitscan profile. Select current burst vs continuous profile.",
+        "In _estimate_noncrit_damage and current target evaluation pass native appropriate gas contact context (nil-zone, actual target-index assumptions conservatively bounded), not guaranteed headshot from aim direction. Use existing native damage helper and actual armor.",
+        "Add ordinary flamer conservative cone opportunity to existing SmartAoEValue/profile and target comparison using native current gas size and reach already read in _weapon_aim_profile. Separate direct pulse forecast from conditional burn; reuse native-supported Inferno geometry pieces only when their contract truly matches. Do not invent stacks, all-target hits or server damage.",
+        "Keep current braced pulse continuity; native shot/debit observation remains R01-NATIVE-RECEIPT, no new controller. Optional enumeration under S03-BUDGET."
+      ],
+      "caller_changes": [
+        "SmartAimingTargetEvaluation and TargetSelection use same current native gas snapshot and bounded cone estimate; ResponsiveTrigger existing admission/continuation unchanged."
+      ],
+      "state_transition_invariants": [
+        "Current native gas template and range required; unknown burn/target index conservative. No geometry cache crosses world/generation. No claimed actual hit from forecast."
+      ],
+      "expected_behavior": [
+        "Ordinary flamer direct/stream target value based on current native gas geometry, armor and supported effects; no other weapon profile regressions."
+      ],
+      "existing_behavior_to_preserve": [
+        "Native hip single and braced auto, existing stream range, manual controls, specialist Inferno logic and correct native profile fallback for other weapons."
+      ],
+      "regression_risks": [
+        "Counting each pulse as multiple damage receipts, applying Inferno Peril or stack model to ammo flamer, universal weakspot bonus, excessive neighborhood scans."
+      ],
+      "development_completion_criteria": [
+        "Ordinary flamer direct/stream target value based on current native gas geometry, armor and supported effects; no other weapon profile regressions."
+      ],
+      "future_independent_acceptance": [
+        "Later exact burst and stream field proof, one vs several targets, native armor/blocked/near/far cone, pulse ammo vs separate damage, brace/unbrace manual and stop, effect evidence from actual native server."
+      ],
+      "depends_on": [
+        "C02-CONTEXT",
+        "R01-NATIVE-RECEIPT",
+        "S03-BUDGET"
+      ],
+      "preserve_parent_unit": false,
+      "executable_validation_authorized": false,
+      "remaining_source_investigation": []
+    }
+  },
+  "additive_contracts": [],
+  "latest_state": "PENDING_LATEST_SOURCE_RECONCILIATION",
+  "validation_status": "NOT_ATTEMPTED",
+  "do_not_execute_validation": true
+}

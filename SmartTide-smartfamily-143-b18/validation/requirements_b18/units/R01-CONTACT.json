@@ -1,0 +1,2313 @@
+{
+  "unit_id": "R01-CONTACT",
+  "canonical_class": "PRODUCTION",
+  "canonical_priority": "P2",
+  "batch_id": "DEV_27",
+  "original_requirement_ids": [
+    3,
+    4,
+    8,
+    21,
+    22,
+    23,
+    24,
+    26,
+    27,
+    50
+  ],
+  "dependencies_original_union": [
+    "C01-HOLD",
+    "C02-CONTEXT",
+    "R01-CHEM",
+    "R01-HITSCAN-GEOMETRY",
+    "R01-NATIVE-RECEIPT",
+    "S03-BUDGET"
+  ],
+  "depends_on_batches": [
+    "DEV_01",
+    "DEV_02",
+    "DEV_17",
+    "DEV_21",
+    "DEV_25",
+    "DEV_26"
+  ],
+  "internal_dependency_members": [],
+  "external_evidence_dependencies": [],
+  "binding_resolution_notes": [],
+  "implementation_checklist_deduplicated": [
+    "First implement source-proven Gauntlet ordinary projectile vs actual damaging special contact; use native action duration, armor/effect, reach and real payment.",
+    "Review each CSV contact candidate by action/effect. Add ordinary-vs-special scoring only for demonstrated offensive branch, including legitimate bayonet/whip/bash/damaging variants; a pure push remains defense unless native useful effect specifically supports the comparison. Flashlights and utility toggles not offensive defects.",
+    "Reuse current Core exact special request/hold/release and Defense protection admission; do not bypass native timing, unsafe close contact or hard disabler priority.",
+    "Apply the exact per-mark contact contracts in per_mark_native_contracts. Reuse M.native_special_routes25 and the existing Defense final timing/admission, not the action name. Direct extra press and native false-HOLD branches are different; use live route time scale and actual profile.",
+    "Use current ordinary estimate and contact damage/armor/control in equivalent target/geometry/recovery window. Flamer inner/outer radial profile is not interchangeable. Never auto-select flashlight or pure Laspistol pushes as offensive damage. Keep current defense-only push behavior.",
+    "Do not add an extra input owner or use the predicted result as native hit evidence. Where exact contact or ordinary value cannot be evaluated, retain previous safe behavior.",
+    "Aiming comparison obtains native route timing and geometry from existing owning helpers; Core writer remains sole input owner. No duplicate contact path.",
+    "Extend the current route descriptor only for the exact native two-step P3 heavy sequence: first true weapon_extra_hold with native duration, second false weapon_extra_hold, no auto-completion, finite native release window. Keep raw_step conservative for unrelated inputs. Describe duration and follow chain gate separately; do not conflate main time, scaled native windup time and parser duration. For Arc preserve the existing one-step unbounded light release; for direct sweeps preserve pressed Extra.",
+    "In _ranged_special_timing25/_ranged_push_timing, choose exact legal start or continuation by route, not pairs order or shared weapon family. Native handler time scale applies separately to windup/contact; duration/window must obey native parser and fixed time. For heavy, hold until actual chain admission of that specific key; for light, release only in its actual window. For P2 M2, no assumed ADS firing special chain. Recheck geometry/current owner and native parser on release, not just at initial offer.",
+    "Extend existing ordinary-vs-special scoring path alongside shell-specific special_value137, not inside shell fields. Produce a scalar contact opportunity for same live target, validated current native action/slot, reach/sweep contact, own damage profile/armor/stagger, time to first useful effect, recovery and ordinary shot availability/cost. Use native damage calculator with correct sweep damage type and scaled contact; missing exact reach or effect stays unknown. Preserve hard disabler, defensive veto, weakspot exposure and current weapon ordinary comparison. Do not give a bash an unconditional win because of zero ammo cost.",
+    "Extend the existing Defense/Core request record with an explicitly distinct offensive opportunity scope (new field in existing record, not another owner). Keep _ranged_push_attack_current25 and its TTI/burster gate unchanged for defensive requests. For an offensive request, require fresh same-target ordinary/special comparison, actual hostile unit, current geometry and current safe offense window; do not fabricate rec.committed/intersects or fake TTI. Use existing request timing, generation, input writer and exact cancellation; existing genuine defense preempts. Reevaluate the chosen lane at each commit boundary, not change a held route to a different generation/branch.",
+    "When native contact starts, observe its new exact context and actual sweep window/terminal, debit only actual resource (these sweeps do not spend a normal round). Input delivery or elapsed time does not certify damage. Reuse existing recovery/physical handoff and C01-HOLD.",
+    "Do not infer a heavy damage profile from the light profile. autogun_weapon_special_bash_heavy is a native override of autogun_weapon_special_bash: attack distribution 50-150 vs 25-75, own resistance and ragdoll overrides; preserve inherited is_push and armor coefficients. boltpistol_weapon_special has its own attack/impact and stagger override. Arc uses shotgun_weapon_special_bash_light. Evaluate actual damage/contact using current mark, armor, action time scale and native damage profile; do not copy this static distribution as final damage.",
+    "mod.smartdefense_enemy_hint supplies current scalar contact offer to existing _request_ranged_push decision owner, alongside existing shell comparator. _request_ranged_push and parse_input140 consume explicitly scoped defense vs offense records; do not weaken true defense path. Add native heavy descriptor only to existing route consumer; no additional Aiming input writer.",
+    "Extend native_special_routes25 descriptor by actual legal kind and ordered native action chains, not weapon-name heuristics. Direct dual-auto whip and Galvanic bash: exact admitted direct sweep and current attack profile, start/contact/recovery cost. Galvanic flashlight is utility, not interchangeable with bash.",
+    "Flamer: keep weak push/stamina and inner/outer effect separate; only price real positive expected damage/control under actual native admission. Never turn every defensive push into a repeatable offensive attack.",
+    "All four Staffs and P2 Lasguns: exact native held start then light/heavy legal false-hold/chain timing and current contact, preserve normal charge/vent owner, no release of a different generation.",
+    "Gauntlet: add exact melee_explosive special descriptor to existing special owner. weapon_extra_pressed -> native start, true hold -> native release with correct chain timing .5 and 2.8 window. Do not use primary LMB as special execute. Compare actual legal ADS projectile/available ordinary context against contact with conditional explosion (only qualifying contact and ammo can schedule it).",
+    "For Gauntlet preserve native valid empty sweep as manual/defensive behavior; do not score explosion when empty or contact cannot schedule. Track sweep/actual scheduled explosion/executed debit/terminal separately. No emergency effect assumption from delayed explosion.",
+    "Use exact native current route/profile/target and contact timing; call parent scalar optional comparison and existing Defense/Core writer. Do not enable all secondary hip melee in SmartMelee or create a second writer.",
+    "SmartAimingRuntimeAndLifecycle.smartdefense_enemy_hint extends existing typed scalar offer. SmartDefenseCombatDecisions._ranged_special_timing25/_ranged_push_worthwhile/_request_ranged_push select same exact contract and current protection. Core existing ranged special cancel path consumes same route metadata.",
+    "R01-NATIVE-RECEIPT provides exact emission/payment or conditional native effect; C01 holds until real interruption.",
+    "Extend native_special_routes25 descriptor discovery from legal current action ordered chain endpoints (including array/condition branches without start_input); enumerate possible endpoints as static metadata only. Defense _ranged_special_timing25 must use live native admission/resolved action, not lexical earliest or generic true, bind exact branch and actual current scale. Preserve native conditional order and follow-input raw false. For Phosphor extend to current reload action array 476-486 and current whip/whip_from_reload followup edges, callbacks using ReloadStates.calculate_next_state_transition. Do not execute native condition outside current live admission or invent reload state. Each followup is a separate legal press opportunity, not autonomous free continuation.",
+    "Extend existing ordinary-versus-special value caller from shell-only to a typed contact alternative for these exact damaging sweeps; reuse existing melee native damage/stagger/armor and Defense contact geometry/current action deadline, same target and safe available window. P2M3 uses .75 windup and .25 heavy chain plus action-end conditional; P1 M1/M2 .2667-.5, M3 .3-.5 (actual native time scale). Phosphor four actual windows and power/profile, conditional reload action cost/recovery. Compare expected damage/control and native interruption to currently verified ordinary shot; do not count a sweep as bullet or on-ranged-hit buff proc. No fake damage receipt.",
+    "Submit only existing native Defense/Core request (no new writer). Mandatory defense, user input and native busy/guard/charge/held-special ownership win. For held P2M3 C01 retains cancel hold until actual interruption, including action_end forced transition; no extra release or hold extension beyond native generation. Preserve native reload progress and exact current branch.",
+    "SmartAiming exports existing smartdefense_ranged_special_routes25 and current ordinary verified profile/value; Defense selects exact live route and commits through _request_ranged_push; Core owns native parsed cache. Add only read-only comparison/descriptor arguments.",
+    {
+      "function": "SmartAimingNativeInput.native_special_routes25 / SmartDefense._ranged_special_timing25",
+      "edit": "Retain native branch order and current legality; add typed scalar description of exact damaging action (kind, damage profile, window, recovery, resource, source generation). Ripper stab, Thumper left/right, P2 light/heavy, Shield heavy, Stub whip each get their own branch; shield light and empty push remain defensive, not ordinary damage forecasts."
+    },
+    {
+      "function": "_ranged_push_worthwhile / existing request and Core writer",
+      "edit": "Compare admitted contact damage/control and startup/recovery against same current target ordinary shot value only where native profile and contact permit. Respect is_push armor modifiers, reach and threats; do not create new offense when ordinary opportunity wins or context unknown. Existing writer rechecks current native edge and exact ownership, commits once. A predicted contact is not hit or terminal."
+    },
+    "Reuse existing SmartAiming enemy hint/current shot snapshot and existing Defense contact request. Bind to C01 exact cancellation for P2 and Shield, R01 receipt for ordinary alternative."
+  ],
+  "defining_contract": {
+    "source": "validation/requirements_b18/IMPLEMENTATION_WORK_QUEUE.json",
+    "contract": {
+      "unit_id": "R01-CONTACT",
+      "priority": "P2",
+      "change_class": "production",
+      "disposition": "CONFIRMED_PRODUCTION_CHANGE_REQUIRED",
+      "original_requirement_ids": [
+        3,
+        4,
+        8,
+        23,
+        24
+      ],
+      "latest_source_precheck": "Read actual latest committed/pushed and uncommitted source, AGENTS.md, CURRENT_SCOPE_143.json and WORK_STATE.md; inspect these exact functions and retain any newer equivalent fix. Do not reset to 0412-02. If resolved, record evidence and skip redundant edit.",
+      "defect": "Shell-only offensive comparator excludes admitted damaging native non-shell contact routes (Gauntlet retained; 27 of 29 reviewed contact candidates have damaging push/sweep, two Laspistol routes are pure control). A push name or is_push flag is not damage absence.",
+      "production_or_acceptance_files": [
+        {
+          "path": "install/mods/SmartAiming/scripts/mods/SmartAiming/SmartAimingRuntimeAndLifecycle.lua",
+          "functions_and_lines": "special_value137:1114-1184"
+        },
+        {
+          "path": "install/mods/SmartDefense/scripts/mods/SmartDefense/SmartDefenseCombatDecisions.lua",
+          "functions_and_lines": "_ranged_special_timing25:1853-1958; selection:3411-3490"
+        },
+        {
+          "path": "install/mods/SmartCombatCore/scripts/mods/SmartCombatCore/SmartCombatInputAndLifecycle_02.lua",
+          "functions_and_lines": "ranged special writer:1113-1200"
+        },
+        {
+          "path": "install/mods/SmartAiming/scripts/mods/SmartAiming/SmartFireCycle.lua",
+          "functions_and_lines": "native mode/profile:266-376,424-500"
+        },
+        {
+          "path": "install/mods/SmartAiming/scripts/mods/SmartAiming/SmartAimingTargetSelection.lua",
+          "functions_and_lines": "_choose_candidate:700-794"
+        }
+      ],
+      "native_references": [
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/grenadier_gauntlets/ogryn_gauntlet_p1_m1.lua",
+          "functions_and_lines": "native action_start_special -> action_execute_special, melee_explosive"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/shotpistol_shield/shotpistol_shield_p1_m1.lua",
+          "functions_and_lines": "native bash light/heavy"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/extension_systems/weapon/actions/action_shoot_projectile.lua",
+          "functions_and_lines": "native ordinary dispatch"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/extension_systems/weapon/actions/action_melee_explosive.lua",
+          "functions_and_lines": "native contact/effect"
+        }
+      ],
+      "existing_state": "Existing exact defensive timing and contact feasibility, ordinary ranged profile, native action/effect/impact, loaded state, selected target/time window. CSV enumerates candidate branches individually.",
+      "required_changes": [
+        "First implement source-proven Gauntlet ordinary projectile vs actual damaging special contact; use native action duration, armor/effect, reach and real payment.",
+        "Review each CSV contact candidate by action/effect. Add ordinary-vs-special scoring only for demonstrated offensive branch, including legitimate bayonet/whip/bash/damaging variants; a pure push remains defense unless native useful effect specifically supports the comparison. Flashlights and utility toggles not offensive defects.",
+        "Reuse current Core exact special request/hold/release and Defense protection admission; do not bypass native timing, unsafe close contact or hard disabler priority.",
+        "Apply the exact per-mark contact contracts in per_mark_native_contracts. Reuse M.native_special_routes25 and the existing Defense final timing/admission, not the action name. Direct extra press and native false-HOLD branches are different; use live route time scale and actual profile.",
+        "Use current ordinary estimate and contact damage/armor/control in equivalent target/geometry/recovery window. Flamer inner/outer radial profile is not interchangeable. Never auto-select flashlight or pure Laspistol pushes as offensive damage. Keep current defense-only push behavior.",
+        "Do not add an extra input owner or use the predicted result as native hit evidence. Where exact contact or ordinary value cannot be evaluated, retain previous safe behavior."
+      ],
+      "caller_changes": "Aiming comparison obtains native route timing and geometry from existing owning helpers; Core writer remains sole input owner. No duplicate contact path.",
+      "state_transition_invariants": [
+        "Actual selected legal route and target.",
+        "Contact forecast vs dispatch distinguished.",
+        "No weaker defense or synthetic release."
+      ],
+      "expected_behavior": "Exact Gauntlet comparison implemented and every candidate marked supported/no offensive gap/unresolved by actual source; do not manufacture 31 separate defects.",
+      "existing_behavior_to_preserve": "Shell loader, full-auto, ordinary profile, shield-pistol cancellation, defensive push and no unnecessary utility toggles.",
+      "regression_risks": "Treating every contact route as damage, competing writers, spending wrong ammo, overpricing stagger or explosion.",
+      "development_completion_criteria": "Exact Gauntlet comparison implemented and every candidate marked supported/no offensive gap/unresolved by actual source; do not manufacture 31 separate defects.",
+      "future_independent_acceptance": "Native ordinary vs special for actual template/config/target, admitted effect and resource, contact geometry, blockers, loaded/empty, close safety.",
+      "depends_on": [
+        "C01-HOLD",
+        "C02-CONTEXT",
+        "R01-CHEM"
+      ],
+      "executable_validation_authorized": false,
+      "order": 13,
+      "previous_disposition": "CONFIRMED_IMPLEMENTATION_GAP",
+      "per_mark_native_contracts": [
+        {
+          "identity": "arc_rifle_p1_m1",
+          "status": "CONFIRMED_PRODUCTION_CHANGE_REQUIRED",
+          "actions": [
+            {
+              "name": "action_bash",
+              "kind": "sweep",
+              "start_input": "nil",
+              "source": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/arc_rifle/arc_rifle_p1_m1.lua:684-774",
+              "fields": "689:damage_window_end = 0.3,; 690:damage_window_start = 0.13333333333333333,; 698:start_input = nil,; 700:total_time = 1.1,; 740:action_name = \"action_reload\",; 743:action_name = \"action_shoot_hip\",; 744:chain_time = 0.85,; 747:action_name = \"action_brace\",; 748:chain_time = 0.6,; 766:damage_type = damage_types.weapon_butt,; 767:damage_profile = DamageProfileTemplates.shotgun_weapon_special_bash_light,",
+              "profiles": [
+                "shotgun_weapon_special_bash_light native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/shotguns/settings_templates/shotgun_damage_profile_templates.lua:1910; 1912:is_push = true,; 1914:stagger_category = \"uppercut\",; 1916:cleave_distribution = medium_cleave,; 1918:attack = {; 1928:impact = {; 1942:attack = {; 1946:impact = {; 1958:attack = {; 1962:impact = {; 1974:attack = {; 1978:impact = {; 1990:attack = {; 1994:impact = {"
+              ]
+            }
+          ],
+          "input_evidence": [
+            "85:time_window = math.huge,",
+            "121:time_window = math.huge,",
+            "127:time_window = math.huge,",
+            "150:special_action = {",
+            "154:input = \"weapon_extra_pressed\",",
+            "163:hold_input = \"weapon_extra_hold\",",
+            "164:input = \"weapon_extra_hold\",",
+            "173:hold_input = \"weapon_extra_release\",",
+            "174:input = \"weapon_extra_release\",",
+            "184:input = \"weapon_extra_hold\","
+          ],
+          "required_change": "R01-CONTACT: same live admitted native route and contact profile (not action name); compare armor-adjusted predicted contact/control and contact+recovery time with same-target legal ordinary shot. Keep native conditions, current slot/handler/generation, geometry and physical/defense veto; no second writer. For held chain preserve C01 cancellation, validate exact false HOLD branch. Do not select if unknown or ordinary wins."
+        },
+        {
+          "identity": "autogun_p2_m1",
+          "status": "CONFIRMED_PRODUCTION_CHANGE_REQUIRED",
+          "actions": [
+            {
+              "name": "action_push",
+              "kind": "sweep",
+              "start_input": "special_action",
+              "source": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/autoguns/autogun_p2_m1.lua:481-575",
+              "fields": "486:damage_window_end = 0.3,; 487:damage_window_start = 0.13333333333333333,; 495:start_input = \"special_action\",; 497:total_time = 1.1,; 537:action_name = \"action_reload\",; 540:action_name = \"action_shoot_hip\",; 541:chain_time = 0.5,; 544:action_name = \"action_zoom\",; 545:chain_time = 0.5,; 548:action_name = \"action_push\",; 549:chain_time = 0.8,; 567:damage_type = damage_types.weapon_butt,; 568:damage_profile = DamageProfileTemplates.autogun_weapon_special_bash,",
+              "profiles": [
+                "autogun_weapon_special_bash native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/autoguns/settings_templates/autogun_damage_profile_templates.lua:891; 893:is_push = true,; 895:stagger_category = \"melee\",; 898:attack = {; 908:impact = {; 924:attack = {; 928:impact = {"
+              ]
+            }
+          ],
+          "input_evidence": [
+            "48:time_window = math.huge,",
+            "82:time_window = math.huge,",
+            "88:time_window = math.huge,",
+            "111:special_action = {",
+            "115:input = \"weapon_extra_pressed\","
+          ],
+          "required_change": "R01-CONTACT: same live admitted native route and contact profile (not action name); compare armor-adjusted predicted contact/control and contact+recovery time with same-target legal ordinary shot. Keep native conditions, current slot/handler/generation, geometry and physical/defense veto; no second writer. For held chain preserve C01 cancellation, validate exact false HOLD branch. Do not select if unknown or ordinary wins."
+        },
+        {
+          "identity": "autogun_p2_m2",
+          "status": "CONFIRMED_PRODUCTION_CHANGE_REQUIRED",
+          "actions": [
+            {
+              "name": "action_push",
+              "kind": "sweep",
+              "start_input": "special_action",
+              "source": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/autoguns/autogun_p2_m2.lua:467-561",
+              "fields": "472:damage_window_end = 0.3,; 473:damage_window_start = 0.13333333333333333,; 481:start_input = \"special_action\",; 483:total_time = 1.1,; 523:action_name = \"action_reload\",; 526:action_name = \"action_shoot_hip\",; 527:chain_time = 0.5,; 530:action_name = \"action_zoom\",; 531:chain_time = 0.5,; 534:action_name = \"action_push\",; 535:chain_time = 0.8,; 553:damage_type = damage_types.weapon_butt,; 554:damage_profile = DamageProfileTemplates.autogun_weapon_special_bash,",
+              "profiles": [
+                "autogun_weapon_special_bash native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/autoguns/settings_templates/autogun_damage_profile_templates.lua:891; 893:is_push = true,; 895:stagger_category = \"melee\",; 898:attack = {; 908:impact = {; 924:attack = {; 928:impact = {"
+              ]
+            }
+          ],
+          "input_evidence": [
+            "50:time_window = math.huge,",
+            "84:time_window = math.huge,",
+            "90:time_window = math.huge,",
+            "112:special_action = {",
+            "116:input = \"weapon_extra_pressed\","
+          ],
+          "required_change": "R01-CONTACT: same live admitted native route and contact profile (not action name); compare armor-adjusted predicted contact/control and contact+recovery time with same-target legal ordinary shot. Keep native conditions, current slot/handler/generation, geometry and physical/defense veto; no second writer. For held chain preserve C01 cancellation, validate exact false HOLD branch. Do not select if unknown or ordinary wins."
+        },
+        {
+          "identity": "autogun_p2_m3",
+          "status": "CONFIRMED_PRODUCTION_CHANGE_REQUIRED",
+          "actions": [
+            {
+              "name": "action_push",
+              "kind": "sweep",
+              "start_input": "special_action",
+              "source": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/autoguns/autogun_p2_m3.lua:481-575",
+              "fields": "486:damage_window_end = 0.3,; 487:damage_window_start = 0.13333333333333333,; 495:start_input = \"special_action\",; 497:total_time = 1.1,; 537:action_name = \"action_reload\",; 540:action_name = \"action_shoot_hip\",; 541:chain_time = 0.5,; 544:action_name = \"action_zoom\",; 545:chain_time = 0.5,; 548:action_name = \"action_push\",; 549:chain_time = 0.8,; 567:damage_type = damage_types.weapon_butt,; 568:damage_profile = DamageProfileTemplates.autogun_weapon_special_bash,",
+              "profiles": [
+                "autogun_weapon_special_bash native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/autoguns/settings_templates/autogun_damage_profile_templates.lua:891; 893:is_push = true,; 895:stagger_category = \"melee\",; 898:attack = {; 908:impact = {; 924:attack = {; 928:impact = {"
+              ]
+            }
+          ],
+          "input_evidence": [
+            "48:time_window = math.huge,",
+            "82:time_window = math.huge,",
+            "88:time_window = math.huge,",
+            "111:special_action = {",
+            "115:input = \"weapon_extra_pressed\","
+          ],
+          "required_change": "R01-CONTACT: same live admitted native route and contact profile (not action name); compare armor-adjusted predicted contact/control and contact+recovery time with same-target legal ordinary shot. Keep native conditions, current slot/handler/generation, geometry and physical/defense veto; no second writer. For held chain preserve C01 cancellation, validate exact false HOLD branch. Do not select if unknown or ordinary wins."
+        },
+        {
+          "identity": "autogun_p3_m1",
+          "status": "CONFIRMED_PRODUCTION_CHANGE_REQUIRED",
+          "actions": [
+            {
+              "name": "action_bash",
+              "kind": "sweep",
+              "start_input": "nil",
+              "source": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/autoguns/autogun_p3_m1.lua:583-676",
+              "fields": "587:damage_window_end = 0.3,; 588:damage_window_start = 0.13333333333333333,; 596:start_input = nil,; 598:total_time = 1.1,; 638:action_name = \"action_reload\",; 641:action_name = \"action_shoot_hip\",; 642:chain_time = 0.5,; 645:action_name = \"action_zoom\",; 646:chain_time = 0.5,; 649:action_name = \"action_bash_start\",; 650:chain_time = 0.8,; 668:damage_type = damage_types.weapon_butt,; 669:damage_profile = DamageProfileTemplates.autogun_weapon_special_bash,",
+              "profiles": [
+                "autogun_weapon_special_bash native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/autoguns/settings_templates/autogun_damage_profile_templates.lua:891; 893:is_push = true,; 895:stagger_category = \"melee\",; 898:attack = {; 908:impact = {; 924:attack = {; 928:impact = {"
+              ]
+            },
+            {
+              "name": "action_bash_heavy",
+              "kind": "sweep",
+              "start_input": "nil",
+              "source": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/autoguns/autogun_p3_m1.lua:677-770",
+              "fields": "681:damage_window_end = 0.3,; 682:damage_window_start = 0.2,; 690:start_input = nil,; 692:total_time = 1.1,; 732:action_name = \"action_reload\",; 735:action_name = \"action_shoot_hip\",; 736:chain_time = 0.6,; 739:action_name = \"action_zoom\",; 740:chain_time = 0.8,; 743:action_name = \"action_bash_start\",; 744:chain_time = 0.4,; 762:damage_type = damage_types.weapon_butt,; 763:damage_profile = DamageProfileTemplates.autogun_weapon_special_bash_heavy,",
+              "profiles": []
+            }
+          ],
+          "input_evidence": [
+            "51:time_window = math.huge,",
+            "86:time_window = math.huge,",
+            "92:time_window = math.huge,",
+            "114:special_action = {",
+            "118:input = \"weapon_extra_pressed\",",
+            "127:hold_input = \"weapon_extra_hold\",",
+            "128:input = \"weapon_extra_hold\",",
+            "137:hold_input = \"weapon_extra_release\",",
+            "138:input = \"weapon_extra_release\",",
+            "148:input = \"weapon_extra_hold\",",
+            "149:time_window = 0.25,",
+            "160:input = \"weapon_extra_hold\",",
+            "165:input = \"weapon_extra_hold\",",
+            "166:time_window = 1.5,"
+          ],
+          "required_change": "R01-CONTACT: same live admitted native route and contact profile (not action name); compare armor-adjusted predicted contact/control and contact+recovery time with same-target legal ordinary shot. Keep native conditions, current slot/handler/generation, geometry and physical/defense veto; no second writer. For held chain preserve C01 cancellation, validate exact false HOLD branch. Do not select if unknown or ordinary wins."
+        },
+        {
+          "identity": "autogun_p3_m2",
+          "status": "CONFIRMED_PRODUCTION_CHANGE_REQUIRED",
+          "actions": [
+            {
+              "name": "action_bash",
+              "kind": "sweep",
+              "start_input": "nil",
+              "source": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/autoguns/autogun_p3_m2.lua:647-740",
+              "fields": "651:damage_window_end = 0.3,; 652:damage_window_start = 0.13333333333333333,; 660:start_input = nil,; 662:total_time = 1.1,; 702:action_name = \"action_reload\",; 705:action_name = \"action_shoot_hip\",; 706:chain_time = 0.5,; 709:action_name = \"action_zoom\",; 710:chain_time = 0.5,; 713:action_name = \"action_bash_start\",; 714:chain_time = 0.8,; 732:damage_type = damage_types.weapon_butt,; 733:damage_profile = DamageProfileTemplates.autogun_weapon_special_bash,",
+              "profiles": [
+                "autogun_weapon_special_bash native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/autoguns/settings_templates/autogun_damage_profile_templates.lua:891; 893:is_push = true,; 895:stagger_category = \"melee\",; 898:attack = {; 908:impact = {; 924:attack = {; 928:impact = {"
+              ]
+            },
+            {
+              "name": "action_bash_heavy",
+              "kind": "sweep",
+              "start_input": "nil",
+              "source": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/autoguns/autogun_p3_m2.lua:741-834",
+              "fields": "745:damage_window_end = 0.3,; 746:damage_window_start = 0.2,; 754:start_input = nil,; 756:total_time = 1.1,; 796:action_name = \"action_reload\",; 799:action_name = \"action_shoot_hip\",; 800:chain_time = 0.6,; 803:action_name = \"action_zoom\",; 804:chain_time = 0.8,; 807:action_name = \"action_bash_start\",; 808:chain_time = 0.4,; 826:damage_type = damage_types.weapon_butt,; 827:damage_profile = DamageProfileTemplates.autogun_weapon_special_bash_heavy,",
+              "profiles": []
+            }
+          ],
+          "input_evidence": [
+            "51:time_window = math.huge,",
+            "86:time_window = math.huge,",
+            "92:time_window = math.huge,",
+            "119:input = \"weapon_extra_pressed\",",
+            "129:input = \"weapon_extra_pressed\",",
+            "134:special_action = {",
+            "138:input = \"weapon_extra_pressed\",",
+            "147:hold_input = \"weapon_extra_hold\",",
+            "148:input = \"weapon_extra_hold\",",
+            "157:hold_input = \"weapon_extra_release\",",
+            "158:input = \"weapon_extra_release\",",
+            "168:input = \"weapon_extra_hold\",",
+            "169:time_window = 0.25,",
+            "180:input = \"weapon_extra_hold\",",
+            "185:input = \"weapon_extra_hold\",",
+            "186:time_window = 1.5,"
+          ],
+          "required_change": "R01-CONTACT: same live admitted native route and contact profile (not action name); compare armor-adjusted predicted contact/control and contact+recovery time with same-target legal ordinary shot. Keep native conditions, current slot/handler/generation, geometry and physical/defense veto; no second writer. For held chain preserve C01 cancellation, validate exact false HOLD branch. Do not select if unknown or ordinary wins. Flashlight toggle is utility, not this contact comparison."
+        },
+        {
+          "identity": "autogun_p3_m3",
+          "status": "CONFIRMED_PRODUCTION_CHANGE_REQUIRED",
+          "actions": [
+            {
+              "name": "action_bash",
+              "kind": "sweep",
+              "start_input": "nil",
+              "source": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/autoguns/autogun_p3_m3.lua:592-685",
+              "fields": "596:damage_window_end = 0.3,; 597:damage_window_start = 0.13333333333333333,; 605:start_input = nil,; 607:total_time = 1.1,; 647:action_name = \"action_reload\",; 650:action_name = \"action_shoot_hip\",; 651:chain_time = 0.5,; 654:action_name = \"action_zoom\",; 655:chain_time = 0.5,; 658:action_name = \"action_bash_start\",; 659:chain_time = 0.8,; 677:damage_type = damage_types.weapon_butt,; 678:damage_profile = DamageProfileTemplates.autogun_weapon_special_bash,",
+              "profiles": [
+                "autogun_weapon_special_bash native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/autoguns/settings_templates/autogun_damage_profile_templates.lua:891; 893:is_push = true,; 895:stagger_category = \"melee\",; 898:attack = {; 908:impact = {; 924:attack = {; 928:impact = {"
+              ]
+            },
+            {
+              "name": "action_bash_heavy",
+              "kind": "sweep",
+              "start_input": "nil",
+              "source": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/autoguns/autogun_p3_m3.lua:686-779",
+              "fields": "690:damage_window_end = 0.3,; 691:damage_window_start = 0.2,; 699:start_input = nil,; 701:total_time = 1.1,; 741:action_name = \"action_reload\",; 744:action_name = \"action_shoot_hip\",; 745:chain_time = 0.6,; 748:action_name = \"action_zoom\",; 749:chain_time = 0.8,; 752:action_name = \"action_bash_start\",; 753:chain_time = 0.4,; 771:damage_type = damage_types.weapon_butt,; 772:damage_profile = DamageProfileTemplates.autogun_weapon_special_bash_heavy,",
+              "profiles": []
+            }
+          ],
+          "input_evidence": [
+            "51:time_window = math.huge,",
+            "86:time_window = math.huge,",
+            "92:time_window = math.huge,",
+            "115:special_action = {",
+            "119:input = \"weapon_extra_pressed\",",
+            "128:hold_input = \"weapon_extra_hold\",",
+            "129:input = \"weapon_extra_hold\",",
+            "138:hold_input = \"weapon_extra_release\",",
+            "139:input = \"weapon_extra_release\",",
+            "149:input = \"weapon_extra_hold\",",
+            "150:time_window = 0.25,",
+            "161:input = \"weapon_extra_hold\",",
+            "166:input = \"weapon_extra_hold\",",
+            "167:time_window = 1.5,"
+          ],
+          "required_change": "R01-CONTACT: same live admitted native route and contact profile (not action name); compare armor-adjusted predicted contact/control and contact+recovery time with same-target legal ordinary shot. Keep native conditions, current slot/handler/generation, geometry and physical/defense veto; no second writer. For held chain preserve C01 cancellation, validate exact false HOLD branch. Do not select if unknown or ordinary wins."
+        },
+        {
+          "identity": "bolter_p1_m1",
+          "status": "CONFIRMED_PRODUCTION_CHANGE_REQUIRED",
+          "actions": [
+            {
+              "name": "action_push",
+              "kind": "sweep",
+              "start_input": "special_action",
+              "source": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/bolters/bolter_p1_m1.lua:450-541",
+              "fields": "454:damage_window_end = 0.3,; 455:damage_window_start = 0.13333333333333333,; 460:start_input = \"special_action\",; 462:total_time = 1.1,; 502:action_name = \"action_shoot_hip\",; 503:chain_time = 0.4,; 506:action_name = \"action_push\",; 507:chain_time = 0.9,; 510:action_name = \"action_reload\",; 511:chain_time = 0.6,; 514:action_name = \"action_zoom\",; 515:chain_time = 0.5,; 533:damage_type = damage_types.weapon_butt,; 534:damage_profile = DamageProfileTemplates.autogun_weapon_special_bash,",
+              "profiles": [
+                "autogun_weapon_special_bash native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/autoguns/settings_templates/autogun_damage_profile_templates.lua:891; 893:is_push = true,; 895:stagger_category = \"melee\",; 898:attack = {; 908:impact = {; 924:attack = {; 928:impact = {"
+              ]
+            }
+          ],
+          "input_evidence": [
+            "49:time_window = math.huge,",
+            "84:time_window = math.huge,",
+            "90:time_window = math.huge,",
+            "114:special_action = {",
+            "118:input = \"weapon_extra_pressed\","
+          ],
+          "required_change": "R01-CONTACT: same live admitted native route and contact profile (not action name); compare armor-adjusted predicted contact/control and contact+recovery time with same-target legal ordinary shot. Keep native conditions, current slot/handler/generation, geometry and physical/defense veto; no second writer. For held chain preserve C01 cancellation, validate exact false HOLD branch. Do not select if unknown or ordinary wins."
+        },
+        {
+          "identity": "bolter_p1_m2",
+          "status": "CONFIRMED_PRODUCTION_CHANGE_REQUIRED",
+          "actions": [
+            {
+              "name": "action_push",
+              "kind": "sweep",
+              "start_input": "special_action",
+              "source": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/bolters/bolter_p1_m2.lua:447-538",
+              "fields": "451:damage_window_end = 0.3,; 452:damage_window_start = 0.13333333333333333,; 457:start_input = \"special_action\",; 459:total_time = 1.1,; 499:action_name = \"action_shoot_hip\",; 500:chain_time = 0.4,; 503:action_name = \"action_push\",; 504:chain_time = 0.9,; 507:action_name = \"action_reload\",; 508:chain_time = 0.6,; 511:action_name = \"action_zoom\",; 512:chain_time = 0.5,; 530:damage_type = damage_types.weapon_butt,; 531:damage_profile = DamageProfileTemplates.autogun_weapon_special_bash,",
+              "profiles": [
+                "autogun_weapon_special_bash native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/autoguns/settings_templates/autogun_damage_profile_templates.lua:891; 893:is_push = true,; 895:stagger_category = \"melee\",; 898:attack = {; 908:impact = {; 924:attack = {; 928:impact = {"
+              ]
+            }
+          ],
+          "input_evidence": [
+            "49:time_window = math.huge,",
+            "84:time_window = math.huge,",
+            "90:time_window = math.huge,",
+            "114:special_action = {",
+            "118:input = \"weapon_extra_pressed\","
+          ],
+          "required_change": "R01-CONTACT: same live admitted native route and contact profile (not action name); compare armor-adjusted predicted contact/control and contact+recovery time with same-target legal ordinary shot. Keep native conditions, current slot/handler/generation, geometry and physical/defense veto; no second writer. For held chain preserve C01 cancellation, validate exact false HOLD branch. Do not select if unknown or ordinary wins."
+        },
+        {
+          "identity": "boltpistol_p1_m1",
+          "status": "CONFIRMED_PRODUCTION_CHANGE_REQUIRED",
+          "actions": [
+            {
+              "name": "action_push",
+              "kind": "sweep",
+              "start_input": "special_action",
+              "source": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/bolt_pistols/boltpistol_p1_m1.lua:454-547",
+              "fields": "457:damage_window_end = 0.23333333333333334,; 458:damage_window_start = 0.2,; 465:start_input = \"special_action\",; 467:total_time = 1.1,; 506:chain_time = 0.4,; 509:action_name = \"action_shoot_hip\",; 510:chain_time = 0.4,; 513:action_name = \"action_push\",; 514:chain_time = 0.75,; 517:action_name = \"action_reload\",; 518:chain_time = 0.6,; 521:action_name = \"action_zoom\",; 522:chain_time = 0.5,; 540:damage_type = damage_types.weapon_butt,; 541:damage_profile = DamageProfileTemplates.boltpistol_weapon_special,",
+              "profiles": [
+                "boltpistol_weapon_special native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/bolt_pistols/settings_templates/boltpistol_damage_profile_templates.lua:203; 204:is_push = true,; 205:stagger_category = \"melee\",; 208:attack = 20,; 209:impact = 11,; 211:cleave_distribution = double_cleave,; 213:attack = {; 223:impact = {"
+              ]
+            }
+          ],
+          "input_evidence": [
+            "50:time_window = math.huge,",
+            "85:time_window = math.huge,",
+            "91:time_window = math.huge,",
+            "106:special_action = {",
+            "110:input = \"weapon_extra_pressed\","
+          ],
+          "required_change": "R01-CONTACT: same live admitted native route and contact profile (not action name); compare armor-adjusted predicted contact/control and contact+recovery time with same-target legal ordinary shot. Keep native conditions, current slot/handler/generation, geometry and physical/defense veto; no second writer. For held chain preserve C01 cancellation, validate exact false HOLD branch. Do not select if unknown or ordinary wins."
+        },
+        {
+          "identity": "boltpistol_p1_m2",
+          "status": "CONFIRMED_PRODUCTION_CHANGE_REQUIRED",
+          "actions": [
+            {
+              "name": "action_push",
+              "kind": "sweep",
+              "start_input": "special_action",
+              "source": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/bolt_pistols/boltpistol_p1_m2.lua:454-547",
+              "fields": "457:damage_window_end = 0.23333333333333334,; 458:damage_window_start = 0.2,; 465:start_input = \"special_action\",; 467:total_time = 1.1,; 506:chain_time = 0.4,; 509:action_name = \"action_shoot_hip\",; 510:chain_time = 0.4,; 513:action_name = \"action_push\",; 514:chain_time = 0.75,; 517:action_name = \"action_reload\",; 518:chain_time = 0.6,; 521:action_name = \"action_zoom\",; 522:chain_time = 0.5,; 540:damage_type = damage_types.weapon_butt,; 541:damage_profile = DamageProfileTemplates.boltpistol_weapon_special,",
+              "profiles": [
+                "boltpistol_weapon_special native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/bolt_pistols/settings_templates/boltpistol_damage_profile_templates.lua:203; 204:is_push = true,; 205:stagger_category = \"melee\",; 208:attack = 20,; 209:impact = 11,; 211:cleave_distribution = double_cleave,; 213:attack = {; 223:impact = {"
+              ]
+            }
+          ],
+          "input_evidence": [
+            "50:time_window = math.huge,",
+            "85:time_window = math.huge,",
+            "91:time_window = math.huge,",
+            "106:special_action = {",
+            "110:input = \"weapon_extra_pressed\","
+          ],
+          "required_change": "R01-CONTACT: same live admitted native route and contact profile (not action name); compare armor-adjusted predicted contact/control and contact+recovery time with same-target legal ordinary shot. Keep native conditions, current slot/handler/generation, geometry and physical/defense veto; no second writer. For held chain preserve C01 cancellation, validate exact false HOLD branch. Do not select if unknown or ordinary wins."
+        },
+        {
+          "identity": "flamer_p1_m1",
+          "status": "CONFIRMED_PRODUCTION_CHANGE_REQUIRED",
+          "actions": [
+            {
+              "name": "push",
+              "kind": "push",
+              "start_input": "special_action",
+              "source": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/flamers/flamer_p1_m1.lua:445-505",
+              "fields": "448:damage_time = 0.2,; 451:start_input = \"special_action\",; 452:total_time = 1,; 478:action_name = \"push\",; 479:chain_time = 0.9,; 482:action_name = \"action_brace\",; 483:chain_time = 0.6,; 486:action_name = \"action_unbrace\",; 487:chain_time = 0.4,; 490:action_name = \"action_reload\",; 491:chain_time = 0.4,; 494:action_name = \"action_shoot\",; 495:chain_time = 0.6,",
+              "profiles": [
+                "weapon_special_push native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/bolters/settings_templates/bolter_damage_profile_templates.lua:544; 545:is_push = true,; 546:stagger_category = \"melee\",; 548:attack = 30,; 549:impact = 15,; 552:attack = {; 562:impact = {",
+                "weapon_special_push_outer native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/bolters/settings_templates/bolter_damage_profile_templates.lua:579; 580:is_push = true,; 581:stagger_category = \"melee\",; 583:attack = 10,; 584:impact = 10,; 587:attack = {; 597:impact = {"
+              ]
+            }
+          ],
+          "input_evidence": [
+            "63:time_window = math.huge,",
+            "69:time_window = math.huge,",
+            "89:time_window = math.huge,",
+            "112:special_action = {",
+            "116:input = \"weapon_extra_pressed\","
+          ],
+          "required_change": "R01-CONTACT: same live admitted native route and contact profile (not action name); compare armor-adjusted predicted contact/control and contact+recovery time with same-target legal ordinary shot. Keep native conditions, current slot/handler/generation, geometry and physical/defense veto; no second writer. For held chain preserve C01 cancellation, validate exact false HOLD branch. Do not select if unknown or ordinary wins. Native inner weapon_special_push attack=30/impact=15; outer attack=10/impact=10 but ordinary armor attack modifiers zero (disgustingly_resilient=1); radial control and inner contact differ. Do not treat all targets in radius as inner damage."
+        },
+        {
+          "identity": "galvanic_rifle_p1_m1",
+          "status": "CONFIRMED_PRODUCTION_CHANGE_REQUIRED",
+          "actions": [
+            {
+              "name": "action_bash",
+              "kind": "sweep",
+              "start_input": "special_action",
+              "source": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/galvanic_rifle/galvanic_rifle_p1_m1.lua:547-640",
+              "fields": "551:damage_window_end = 0.23333333333333334,; 552:damage_window_start = 0.16666666666666666,; 560:start_input = \"special_action\",; 562:total_time = 1.1,; 602:action_name = \"action_reload\",; 605:action_name = \"action_shoot_hip\",; 606:chain_time = 0.5,; 609:action_name = \"action_zoom\",; 610:chain_time = 0.5,; 613:action_name = \"action_bash\",; 614:chain_time = 0.8,; 632:damage_type = damage_types.weapon_butt,; 633:damage_profile = DamageProfileTemplates.galvanic_rifle_weapon_special_push,",
+              "profiles": [
+                "galvanic_rifle_weapon_special_push native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/galvanic_rifle/settings_templates/galvanic_rifle_damage_profile_templates.lua:197; 199:is_push = true,; 201:stagger_category = \"melee\",; 204:attack = {; 214:impact = {; 230:attack = {; 234:impact = {"
+              ]
+            }
+          ],
+          "input_evidence": [
+            "52:time_window = math.huge,",
+            "87:time_window = math.huge,",
+            "93:time_window = math.huge,",
+            "120:input = \"weapon_extra_pressed\",",
+            "130:input = \"weapon_extra_pressed\",",
+            "135:special_action = {",
+            "139:input = \"weapon_extra_pressed\",",
+            "148:hold_input = \"weapon_extra_hold\",",
+            "149:input = \"weapon_extra_hold\",",
+            "159:input = \"weapon_extra_hold\",",
+            "160:time_window = 0.25,",
+            "171:input = \"weapon_extra_hold\",",
+            "176:input = \"weapon_extra_hold\",",
+            "177:time_window = 1.5,"
+          ],
+          "required_change": "R01-CONTACT: same live admitted native route and contact profile (not action name); compare armor-adjusted predicted contact/control and contact+recovery time with same-target legal ordinary shot. Keep native conditions, current slot/handler/generation, geometry and physical/defense veto; no second writer. For held chain preserve C01 cancellation, validate exact false HOLD branch. Do not select if unknown or ordinary wins. Flashlight toggle is utility, not this contact comparison."
+        },
+        {
+          "identity": "lasgun_p2_m1",
+          "status": "CONFIRMED_PRODUCTION_CHANGE_REQUIRED",
+          "actions": [
+            {
+              "name": "action_stab",
+              "kind": "sweep",
+              "start_input": "nil",
+              "source": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/lasguns/lasgun_p2_m1.lua:904-996",
+              "fields": "907:damage_window_end = 0.36666666666666664,; 908:damage_window_start = 0.3,; 916:start_input = nil,; 918:total_time = 1.6,; 958:action_name = \"action_reload\",; 961:action_name = \"action_shoot_hip_start\",; 962:chain_time = 0.475,; 966:action_name = \"action_zoom\",; 967:chain_time = 0.575,; 970:action_name = \"action_stab_start\",; 971:chain_time = 0.645,; 989:damage_type = damage_types.knife,; 990:damage_profile = DamageProfileTemplates.bayonette_weapon_special_stab,",
+              "profiles": [
+                "bayonette_weapon_special_stab native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/lasguns/settings_templates/lasgun_damage_profile_templates.lua:1081; 1085:stagger_category = \"melee\",; 1086:cleave_distribution = double_cleave,; 1093:attack = {; 1103:impact = {; 1118:attack = {; 1122:impact = {; 1131:attack = {; 1135:impact = {; 1144:impact = 5,; 1145:attack = {"
+              ]
+            },
+            {
+              "name": "action_stab_heavy",
+              "kind": "sweep",
+              "start_input": "nil",
+              "source": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/lasguns/lasgun_p2_m1.lua:997-1092",
+              "fields": "1001:damage_window_end = 0.23333333333333334,; 1002:damage_window_start = 0.1,; 1011:start_input = nil,; 1013:total_time = 1.1,; 1053:action_name = \"action_reload\",; 1056:action_name = \"action_shoot_hip_start\",; 1057:chain_time = 0.475,; 1061:action_name = \"action_zoom\",; 1062:chain_time = 0.575,; 1065:action_name = \"action_stab_start\",; 1066:chain_time = 0.575,; 1084:damage_type = damage_types.knife,; 1085:damage_profile = DamageProfileTemplates.bayonette_weapon_special_stab_heavy,",
+              "profiles": []
+            }
+          ],
+          "input_evidence": [
+            "50:time_window = math.huge,",
+            "71:time_window = math.huge,",
+            "96:time_window = math.huge,",
+            "102:time_window = math.huge,",
+            "126:special_action = {",
+            "130:input = \"weapon_extra_pressed\",",
+            "139:hold_input = \"weapon_extra_hold\",",
+            "140:input = \"weapon_extra_hold\",",
+            "149:hold_input = \"weapon_extra_release\",",
+            "150:input = \"weapon_extra_release\",",
+            "160:input = \"weapon_extra_hold\",",
+            "161:time_window = 0.25,",
+            "172:input = \"weapon_extra_hold\",",
+            "177:input = \"weapon_extra_hold\",",
+            "178:time_window = 1.5,"
+          ],
+          "required_change": "R01-CONTACT: same live admitted native route and contact profile (not action name); compare armor-adjusted predicted contact/control and contact+recovery time with same-target legal ordinary shot. Keep native conditions, current slot/handler/generation, geometry and physical/defense veto; no second writer. For held chain preserve C01 cancellation, validate exact false HOLD branch. Do not select if unknown or ordinary wins."
+        },
+        {
+          "identity": "lasgun_p2_m2",
+          "status": "CONFIRMED_PRODUCTION_CHANGE_REQUIRED",
+          "actions": [
+            {
+              "name": "action_stab",
+              "kind": "sweep",
+              "start_input": "nil",
+              "source": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/lasguns/lasgun_p2_m2.lua:904-996",
+              "fields": "907:damage_window_end = 0.36666666666666664,; 908:damage_window_start = 0.3,; 916:start_input = nil,; 918:total_time = 1.6,; 958:action_name = \"action_reload\",; 961:action_name = \"action_shoot_hip_start\",; 962:chain_time = 0.475,; 966:action_name = \"action_zoom\",; 967:chain_time = 0.575,; 970:action_name = \"action_stab_start\",; 971:chain_time = 0.645,; 989:damage_type = damage_types.knife,; 990:damage_profile = DamageProfileTemplates.bayonette_weapon_special_stab,",
+              "profiles": [
+                "bayonette_weapon_special_stab native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/lasguns/settings_templates/lasgun_damage_profile_templates.lua:1081; 1085:stagger_category = \"melee\",; 1086:cleave_distribution = double_cleave,; 1093:attack = {; 1103:impact = {; 1118:attack = {; 1122:impact = {; 1131:attack = {; 1135:impact = {; 1144:impact = 5,; 1145:attack = {"
+              ]
+            },
+            {
+              "name": "action_stab_heavy",
+              "kind": "sweep",
+              "start_input": "nil",
+              "source": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/lasguns/lasgun_p2_m2.lua:997-1092",
+              "fields": "1001:damage_window_end = 0.23333333333333334,; 1002:damage_window_start = 0.1,; 1011:start_input = nil,; 1013:total_time = 1.1,; 1053:action_name = \"action_reload\",; 1056:action_name = \"action_shoot_hip_start\",; 1057:chain_time = 0.475,; 1061:action_name = \"action_zoom\",; 1062:chain_time = 0.575,; 1065:action_name = \"action_stab_start\",; 1066:chain_time = 0.575,; 1084:damage_type = damage_types.knife,; 1085:damage_profile = DamageProfileTemplates.bayonette_weapon_special_stab_heavy,",
+              "profiles": []
+            }
+          ],
+          "input_evidence": [
+            "50:time_window = math.huge,",
+            "71:time_window = math.huge,",
+            "96:time_window = math.huge,",
+            "102:time_window = math.huge,",
+            "126:special_action = {",
+            "130:input = \"weapon_extra_pressed\",",
+            "139:hold_input = \"weapon_extra_hold\",",
+            "140:input = \"weapon_extra_hold\",",
+            "149:hold_input = \"weapon_extra_release\",",
+            "150:input = \"weapon_extra_release\",",
+            "160:input = \"weapon_extra_hold\",",
+            "161:time_window = 0.25,",
+            "172:input = \"weapon_extra_hold\",",
+            "177:input = \"weapon_extra_hold\",",
+            "178:time_window = 1.5,"
+          ],
+          "required_change": "R01-CONTACT: same live admitted native route and contact profile (not action name); compare armor-adjusted predicted contact/control and contact+recovery time with same-target legal ordinary shot. Keep native conditions, current slot/handler/generation, geometry and physical/defense veto; no second writer. For held chain preserve C01 cancellation, validate exact false HOLD branch. Do not select if unknown or ordinary wins."
+        },
+        {
+          "identity": "lasgun_p2_m3",
+          "status": "CONFIRMED_PRODUCTION_CHANGE_REQUIRED",
+          "actions": [
+            {
+              "name": "action_slash",
+              "kind": "sweep",
+              "start_input": "nil",
+              "source": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/lasguns/lasgun_p2_m3.lua:917-1012",
+              "fields": "921:damage_window_end = 0.26666666666666666,; 922:damage_window_start = 0.13333333333333333,; 931:start_input = nil,; 933:total_time = 1.1,; 973:action_name = \"action_reload\",; 976:action_name = \"action_shoot_hip_start\",; 977:chain_time = 0.575,; 981:action_name = \"action_zoom\",; 982:chain_time = 0.575,; 985:action_name = \"action_slash_start\",; 986:chain_time = 0.645,; 1004:damage_type = damage_types.knife,; 1005:damage_profile = DamageProfileTemplates.bayonette_weapon_special_slash,",
+              "profiles": [
+                "bayonette_weapon_special_slash native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/lasguns/settings_templates/lasgun_damage_profile_templates.lua:1180; 1184:stagger_category = \"melee\",; 1185:cleave_distribution = medium_cleave,; 1192:attack = {; 1202:impact = {; 1217:impact = 10,; 1218:attack = {; 1227:impact = 6,; 1228:attack = {; 1237:impact = 5,; 1238:attack = {"
+              ]
+            }
+          ],
+          "input_evidence": [
+            "50:time_window = math.huge,",
+            "71:time_window = math.huge,",
+            "96:time_window = math.huge,",
+            "102:time_window = math.huge,",
+            "136:special_action = {",
+            "140:input = \"weapon_extra_pressed\",",
+            "149:hold_input = \"weapon_extra_hold\",",
+            "150:input = \"weapon_extra_hold\",",
+            "159:hold_input = \"weapon_extra_release\",",
+            "160:input = \"weapon_extra_release\",",
+            "170:input = \"weapon_extra_hold\",",
+            "171:time_window = 0.25,",
+            "182:input = \"weapon_extra_hold\",",
+            "187:input = \"weapon_extra_hold\",",
+            "188:time_window = 1.5,"
+          ],
+          "required_change": "R01-CONTACT: same live admitted native route and contact profile (not action name); compare armor-adjusted predicted contact/control and contact+recovery time with same-target legal ordinary shot. Keep native conditions, current slot/handler/generation, geometry and physical/defense veto; no second writer. For held chain preserve C01 cancellation, validate exact false HOLD branch. Do not select if unknown or ordinary wins."
+        },
+        {
+          "identity": "laspistol_p1_m1",
+          "status": "REVIEWED_NO_CHANGE",
+          "actions": [
+            {
+              "name": "action_normal_push",
+              "kind": "push",
+              "start_input": "special_action_push",
+              "source": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/laspistols/laspistol_p1_m1.lua:498-569",
+              "fields": "506:damage_time = 0.1,; 510:start_input = \"special_action_push\",; 512:total_time = 1,; 539:action_name = \"action_reload\",; 542:action_name = \"action_normal_push\",; 543:chain_time = 0.8,; 546:action_name = \"action_shoot_hip\",; 547:chain_time = 0.25,; 550:action_name = \"action_shoot_zoomed\",; 551:chain_time = 0.25,; 554:action_name = \"action_unzoom\",; 555:chain_time = 0.6,; 558:action_name = \"action_zoom\",; 559:chain_time = 0.65,",
+              "profiles": []
+            },
+            {
+              "name": "action_psyker_push",
+              "kind": "push",
+              "start_input": "special_action_push",
+              "source": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/laspistols/laspistol_p1_m1.lua:570-653",
+              "fields": "579:damage_time = 0.4,; 583:start_input = \"special_action_push\",; 585:total_time = 1,; 612:action_name = \"action_reload\",; 615:action_name = \"action_psyker_push\",; 616:chain_time = 0.8,; 619:action_name = \"action_shoot_hip\",; 620:chain_time = 0.5,; 623:action_name = \"action_shoot_zoomed\",; 624:chain_time = 0.5,; 627:action_name = \"action_unzoom\",; 628:chain_time = 0.9,; 631:action_name = \"action_zoom\",; 632:chain_time = 0.65,; 645:action_condition_func = function (action_settings, condition_func_params, used_input, t, time_in_action)",
+              "profiles": []
+            }
+          ],
+          "input_evidence": [
+            "76:time_window = math.huge,",
+            "82:time_window = math.huge,",
+            "106:special_action_push = {",
+            "110:input = \"weapon_extra_pressed\","
+          ],
+          "required_change": "No offensive comparison expansion for ordinary/Psyker pushes: native default_push/light_push and push_psyker profile attack is zero; keep defensive control, archetype and Peril gate. No proactive utility toggle."
+        },
+        {
+          "identity": "laspistol_p1_m3",
+          "status": "REVIEWED_NO_CHANGE",
+          "actions": [
+            {
+              "name": "action_normal_push",
+              "kind": "push",
+              "start_input": "special_action_push",
+              "source": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/laspistols/laspistol_p1_m3.lua:503-574",
+              "fields": "511:damage_time = 0.1,; 515:start_input = \"special_action_push\",; 517:total_time = 1,; 544:action_name = \"action_reload\",; 547:action_name = \"action_normal_push\",; 548:chain_time = 0.8,; 551:action_name = \"action_shoot_hip\",; 552:chain_time = 0.25,; 555:action_name = \"action_shoot_zoomed\",; 556:chain_time = 0.25,; 559:action_name = \"action_unzoom\",; 560:chain_time = 0.6,; 563:action_name = \"action_zoom\",; 564:chain_time = 0.65,",
+              "profiles": []
+            },
+            {
+              "name": "action_psyker_push",
+              "kind": "push",
+              "start_input": "special_action_push",
+              "source": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/laspistols/laspistol_p1_m3.lua:575-658",
+              "fields": "584:damage_time = 0.4,; 588:start_input = \"special_action_push\",; 590:total_time = 1,; 617:action_name = \"action_reload\",; 620:action_name = \"action_psyker_push\",; 621:chain_time = 0.8,; 624:action_name = \"action_shoot_hip\",; 625:chain_time = 0.5,; 628:action_name = \"action_shoot_zoomed\",; 629:chain_time = 0.5,; 632:action_name = \"action_unzoom\",; 633:chain_time = 0.9,; 636:action_name = \"action_zoom\",; 637:chain_time = 0.65,; 650:action_condition_func = function (action_settings, condition_func_params, used_input, t, time_in_action)",
+              "profiles": []
+            }
+          ],
+          "input_evidence": [
+            "76:time_window = math.huge,",
+            "82:time_window = math.huge,",
+            "106:special_action_push = {",
+            "110:input = \"weapon_extra_pressed\","
+          ],
+          "required_change": "No offensive comparison expansion for ordinary/Psyker pushes: native default_push/light_push and push_psyker profile attack is zero; keep defensive control, archetype and Peril gate. No proactive utility toggle."
+        },
+        {
+          "identity": "ogryn_heavystubber_p1_m1",
+          "status": "CONFIRMED_PRODUCTION_CHANGE_REQUIRED",
+          "actions": [
+            {
+              "name": "action_stab",
+              "kind": "sweep",
+              "start_input": "stab",
+              "source": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/ogryn_heavystubbers/ogryn_heavystubber_p1_m1.lua:565-655",
+              "fields": "569:damage_window_end = 0.5,; 570:damage_window_start = 0.26666666666666666,; 577:start_input = \"stab\",; 578:total_time = 1.4,; 617:action_name = \"action_reload\",; 620:action_name = \"action_shoot_hip\",; 621:chain_time = 1.2,; 624:action_name = \"action_zoom\",; 625:chain_time = 1.3,; 628:action_name = \"action_stab\",; 629:chain_time = 1.2,; 647:damage_type = damage_types.blunt_heavy,; 648:damage_profile = DamageProfileTemplates.light_ogryn_shotgun_tank,",
+              "profiles": [
+                "light_ogryn_shotgun_tank native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/thumpers/settings_templates/thumper_damage_profile_templates.lua:24; 27:stagger_category = \"melee\",; 28:cleave_distribution = {; 29:attack = 10,; 30:impact = 10,; 33:attack = {; 43:impact = {; 62:attack = {; 72:impact = {; 84:attack = {; 88:impact = {; 97:attack = {; 101:impact = {; 110:attack = 0,; 111:impact = {"
+              ]
+            }
+          ],
+          "input_evidence": [
+            "46:time_window = math.huge,",
+            "82:time_window = math.huge,",
+            "88:time_window = math.huge,",
+            "121:stab = {",
+            "126:input = \"weapon_extra_pressed\","
+          ],
+          "required_change": "R01-CONTACT: same live admitted native route and contact profile (not action name); compare armor-adjusted predicted contact/control and contact+recovery time with same-target legal ordinary shot. Keep native conditions, current slot/handler/generation, geometry and physical/defense veto; no second writer. For held chain preserve C01 cancellation, validate exact false HOLD branch. Do not select if unknown or ordinary wins."
+        },
+        {
+          "identity": "ogryn_heavystubber_p1_m2",
+          "status": "CONFIRMED_PRODUCTION_CHANGE_REQUIRED",
+          "actions": [
+            {
+              "name": "action_stab",
+              "kind": "sweep",
+              "start_input": "stab",
+              "source": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/ogryn_heavystubbers/ogryn_heavystubber_p1_m2.lua:565-655",
+              "fields": "569:damage_window_end = 0.5,; 570:damage_window_start = 0.26666666666666666,; 577:start_input = \"stab\",; 578:total_time = 1.4,; 617:action_name = \"action_reload\",; 620:action_name = \"action_shoot_hip\",; 621:chain_time = 1.2,; 624:action_name = \"action_zoom\",; 625:chain_time = 1.3,; 628:action_name = \"action_stab\",; 629:chain_time = 1.2,; 647:damage_type = damage_types.blunt_heavy,; 648:damage_profile = DamageProfileTemplates.light_ogryn_shotgun_tank,",
+              "profiles": [
+                "light_ogryn_shotgun_tank native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/thumpers/settings_templates/thumper_damage_profile_templates.lua:24; 27:stagger_category = \"melee\",; 28:cleave_distribution = {; 29:attack = 10,; 30:impact = 10,; 33:attack = {; 43:impact = {; 62:attack = {; 72:impact = {; 84:attack = {; 88:impact = {; 97:attack = {; 101:impact = {; 110:attack = 0,; 111:impact = {"
+              ]
+            }
+          ],
+          "input_evidence": [
+            "46:time_window = math.huge,",
+            "82:time_window = math.huge,",
+            "88:time_window = math.huge,",
+            "121:stab = {",
+            "126:input = \"weapon_extra_pressed\","
+          ],
+          "required_change": "R01-CONTACT: same live admitted native route and contact profile (not action name); compare armor-adjusted predicted contact/control and contact+recovery time with same-target legal ordinary shot. Keep native conditions, current slot/handler/generation, geometry and physical/defense veto; no second writer. For held chain preserve C01 cancellation, validate exact false HOLD branch. Do not select if unknown or ordinary wins."
+        },
+        {
+          "identity": "ogryn_heavystubber_p1_m3",
+          "status": "CONFIRMED_PRODUCTION_CHANGE_REQUIRED",
+          "actions": [
+            {
+              "name": "action_stab",
+              "kind": "sweep",
+              "start_input": "stab",
+              "source": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/ogryn_heavystubbers/ogryn_heavystubber_p1_m3.lua:597-687",
+              "fields": "601:damage_window_end = 0.5,; 602:damage_window_start = 0.3,; 609:start_input = \"stab\",; 610:total_time = 1.4,; 649:action_name = \"action_reload\",; 652:action_name = \"action_shoot_hip\",; 653:chain_time = 1.35,; 656:action_name = \"action_zoom\",; 657:chain_time = 1.2,; 660:action_name = \"action_stab\",; 661:chain_time = 1.2,; 679:damage_type = damage_types.blunt_heavy,; 680:damage_profile = DamageProfileTemplates.light_ogryn_shotgun_tank,",
+              "profiles": [
+                "light_ogryn_shotgun_tank native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/thumpers/settings_templates/thumper_damage_profile_templates.lua:24; 27:stagger_category = \"melee\",; 28:cleave_distribution = {; 29:attack = 10,; 30:impact = 10,; 33:attack = {; 43:impact = {; 62:attack = {; 72:impact = {; 84:attack = {; 88:impact = {; 97:attack = {; 101:impact = {; 110:attack = 0,; 111:impact = {"
+              ]
+            }
+          ],
+          "input_evidence": [
+            "46:time_window = math.huge,",
+            "82:time_window = math.huge,",
+            "88:time_window = math.huge,",
+            "121:stab = {",
+            "126:input = \"weapon_extra_pressed\","
+          ],
+          "required_change": "R01-CONTACT: same live admitted native route and contact profile (not action name); compare armor-adjusted predicted contact/control and contact+recovery time with same-target legal ordinary shot. Keep native conditions, current slot/handler/generation, geometry and physical/defense veto; no second writer. For held chain preserve C01 cancellation, validate exact false HOLD branch. Do not select if unknown or ordinary wins."
+        },
+        {
+          "identity": "ogryn_rippergun_p1_m1",
+          "status": "CONFIRMED_PRODUCTION_CHANGE_REQUIRED",
+          "actions": [
+            {
+              "name": "action_stab",
+              "kind": "sweep",
+              "start_input": "stab",
+              "source": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/ripperguns/ogryn_rippergun_p1_m1.lua:572-669",
+              "fields": "575:damage_window_end = 0.43333333333333335,; 576:damage_window_start = 0.36666666666666664,; 585:start_input = \"stab\",; 586:total_time = 1.25,; 625:action_name = \"action_reload\",; 626:chain_time = 0.6,; 629:action_name = \"action_shoot_hip\",; 630:chain_time = 0.5,; 633:action_name = \"action_zoom\",; 634:chain_time = 0.6,; 637:action_name = \"action_stab\",; 638:chain_time = 0.85,; 661:damage_type = damage_types.combat_blade,; 662:damage_profile = DamageProfileTemplates.rippergun_weapon_special,",
+              "profiles": [
+                "rippergun_weapon_special native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/ripperguns/settings_templates/rippergun_damage_profile_templates.lua:457; 461:stagger_category = \"flamer\",; 462:cleave_distribution = double_cleave,; 469:attack = {; 479:impact = {; 494:attack = {; 504:impact = {; 516:attack = 300,; 517:impact = 30,; 533:attack = {; 543:impact = {"
+              ]
+            }
+          ],
+          "input_evidence": [
+            "45:time_window = math.huge,",
+            "81:time_window = math.huge,",
+            "87:time_window = math.huge,",
+            "120:stab = {",
+            "125:input = \"weapon_extra_pressed\","
+          ],
+          "required_change": "R01-CONTACT: same live admitted native route and contact profile (not action name); compare armor-adjusted predicted contact/control and contact+recovery time with same-target legal ordinary shot. Keep native conditions, current slot/handler/generation, geometry and physical/defense veto; no second writer. For held chain preserve C01 cancellation, validate exact false HOLD branch. Do not select if unknown or ordinary wins."
+        },
+        {
+          "identity": "ogryn_rippergun_p1_m2",
+          "status": "CONFIRMED_PRODUCTION_CHANGE_REQUIRED",
+          "actions": [
+            {
+              "name": "action_stab",
+              "kind": "sweep",
+              "start_input": "stab",
+              "source": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/ripperguns/ogryn_rippergun_p1_m2.lua:567-664",
+              "fields": "570:damage_window_end = 0.43333333333333335,; 571:damage_window_start = 0.36666666666666664,; 580:start_input = \"stab\",; 581:total_time = 1.25,; 620:action_name = \"action_reload\",; 621:chain_time = 0.6,; 624:action_name = \"action_shoot_hip\",; 625:chain_time = 0.5,; 628:action_name = \"action_zoom\",; 629:chain_time = 0.6,; 632:action_name = \"action_stab\",; 633:chain_time = 0.85,; 656:damage_type = damage_types.combat_blade,; 657:damage_profile = DamageProfileTemplates.rippergun_weapon_special,",
+              "profiles": [
+                "rippergun_weapon_special native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/ripperguns/settings_templates/rippergun_damage_profile_templates.lua:457; 461:stagger_category = \"flamer\",; 462:cleave_distribution = double_cleave,; 469:attack = {; 479:impact = {; 494:attack = {; 504:impact = {; 516:attack = 300,; 517:impact = 30,; 533:attack = {; 543:impact = {"
+              ]
+            }
+          ],
+          "input_evidence": [
+            "45:time_window = math.huge,",
+            "81:time_window = math.huge,",
+            "87:time_window = math.huge,",
+            "120:stab = {",
+            "125:input = \"weapon_extra_pressed\","
+          ],
+          "required_change": "R01-CONTACT: same live admitted native route and contact profile (not action name); compare armor-adjusted predicted contact/control and contact+recovery time with same-target legal ordinary shot. Keep native conditions, current slot/handler/generation, geometry and physical/defense veto; no second writer. For held chain preserve C01 cancellation, validate exact false HOLD branch. Do not select if unknown or ordinary wins."
+        },
+        {
+          "identity": "ogryn_rippergun_p1_m3",
+          "status": "CONFIRMED_PRODUCTION_CHANGE_REQUIRED",
+          "actions": [
+            {
+              "name": "action_stab",
+              "kind": "sweep",
+              "start_input": "stab",
+              "source": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/ripperguns/ogryn_rippergun_p1_m3.lua:550-647",
+              "fields": "553:damage_window_end = 0.43333333333333335,; 554:damage_window_start = 0.36666666666666664,; 563:start_input = \"stab\",; 564:total_time = 1.25,; 603:action_name = \"action_reload\",; 604:chain_time = 0.6,; 607:action_name = \"action_shoot_hip\",; 608:chain_time = 0.5,; 611:action_name = \"action_zoom\",; 612:chain_time = 0.6,; 615:action_name = \"action_stab\",; 616:chain_time = 0.85,; 639:damage_type = damage_types.combat_blade,; 640:damage_profile = DamageProfileTemplates.rippergun_weapon_special,",
+              "profiles": [
+                "rippergun_weapon_special native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/ripperguns/settings_templates/rippergun_damage_profile_templates.lua:457; 461:stagger_category = \"flamer\",; 462:cleave_distribution = double_cleave,; 469:attack = {; 479:impact = {; 494:attack = {; 504:impact = {; 516:attack = 300,; 517:impact = 30,; 533:attack = {; 543:impact = {"
+              ]
+            }
+          ],
+          "input_evidence": [
+            "45:time_window = math.huge,",
+            "80:time_window = math.huge,",
+            "86:time_window = math.huge,",
+            "119:stab = {",
+            "124:input = \"weapon_extra_pressed\","
+          ],
+          "required_change": "R01-CONTACT: same live admitted native route and contact profile (not action name); compare armor-adjusted predicted contact/control and contact+recovery time with same-target legal ordinary shot. Keep native conditions, current slot/handler/generation, geometry and physical/defense veto; no second writer. For held chain preserve C01 cancellation, validate exact false HOLD branch. Do not select if unknown or ordinary wins."
+        },
+        {
+          "identity": "ogryn_thumper_p1_m1",
+          "status": "CONFIRMED_PRODUCTION_CHANGE_REQUIRED",
+          "actions": [
+            {
+              "name": "action_bash",
+              "kind": "sweep",
+              "start_input": "bash",
+              "source": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/thumpers/ogryn_thumper_p1_m1.lua:437-547",
+              "fields": "442:damage_window_end = 0.7333333333333333,; 443:damage_window_start = 0.5333333333333333,; 452:start_input = \"bash\",; 454:total_time = 1.2,; 497:action_name = \"action_reload\",; 498:chain_time = 0.8,; 502:action_name = \"action_shoot_hip\",; 503:chain_time = 1.1,; 507:action_name = \"action_bash_right\",; 508:chain_time = 0.8,; 511:action_name = \"action_zoom\",; 512:chain_time = 1.2,; 539:damage_type = damage_types.blunt,; 540:damage_profile = DamageProfileTemplates.light_ogryn_shotgun_tank,",
+              "profiles": [
+                "light_ogryn_shotgun_tank native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/thumpers/settings_templates/thumper_damage_profile_templates.lua:24; 27:stagger_category = \"melee\",; 28:cleave_distribution = {; 29:attack = 10,; 30:impact = 10,; 33:attack = {; 43:impact = {; 62:attack = {; 72:impact = {; 84:attack = {; 88:impact = {; 97:attack = {; 101:impact = {; 110:attack = 0,; 111:impact = {"
+              ]
+            },
+            {
+              "name": "action_bash_right",
+              "kind": "sweep",
+              "start_input": "nil",
+              "source": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/thumpers/ogryn_thumper_p1_m1.lua:548-658",
+              "fields": "553:damage_window_end = 0.8,; 554:damage_window_start = 0.6,; 563:start_input = nil,; 564:total_time = 1.2,; 608:action_name = \"action_reload\",; 609:chain_time = 0.8,; 613:action_name = \"action_shoot_hip\",; 614:chain_time = 1.1,; 618:action_name = \"action_bash\",; 619:chain_time = 0.8,; 622:action_name = \"action_zoom\",; 623:chain_time = 1,; 650:damage_type = damage_types.ogryn_bullet_bounce,; 651:damage_profile = DamageProfileTemplates.light_ogryn_shotgun_tank,",
+              "profiles": [
+                "light_ogryn_shotgun_tank native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/thumpers/settings_templates/thumper_damage_profile_templates.lua:24; 27:stagger_category = \"melee\",; 28:cleave_distribution = {; 29:attack = 10,; 30:impact = 10,; 33:attack = {; 43:impact = {; 62:attack = {; 72:impact = {; 84:attack = {; 88:impact = {; 97:attack = {; 101:impact = {; 110:attack = 0,; 111:impact = {"
+              ]
+            }
+          ],
+          "input_evidence": [
+            "79:time_window = math.huge,",
+            "85:time_window = math.huge,",
+            "99:bash = {",
+            "103:input = \"weapon_extra_pressed\","
+          ],
+          "required_change": "R01-CONTACT: same live admitted native route and contact profile (not action name); compare armor-adjusted predicted contact/control and contact+recovery time with same-target legal ordinary shot. Keep native conditions, current slot/handler/generation, geometry and physical/defense veto; no second writer. For held chain preserve C01 cancellation, validate exact false HOLD branch. Do not select if unknown or ordinary wins."
+        },
+        {
+          "identity": "ogryn_thumper_p1_m2",
+          "status": "CONFIRMED_PRODUCTION_CHANGE_REQUIRED",
+          "actions": [
+            {
+              "name": "action_bash",
+              "kind": "sweep",
+              "start_input": "bash",
+              "source": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/thumpers/ogryn_thumper_p1_m2.lua:448-557",
+              "fields": "453:damage_window_end = 0.7333333333333333,; 454:damage_window_start = 0.5333333333333333,; 462:start_input = \"bash\",; 464:total_time = 1.2,; 507:action_name = \"action_reload\",; 508:chain_time = 0.8,; 512:action_name = \"action_shoot_hip\",; 513:chain_time = 1.1,; 517:action_name = \"action_bash_right\",; 518:chain_time = 0.75,; 521:action_name = \"action_zoom\",; 522:chain_time = 0.9,; 549:damage_type = damage_types.blunt,; 550:damage_profile = DamageProfileTemplates.light_ogryn_shotgun_tank,",
+              "profiles": [
+                "light_ogryn_shotgun_tank native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/thumpers/settings_templates/thumper_damage_profile_templates.lua:24; 27:stagger_category = \"melee\",; 28:cleave_distribution = {; 29:attack = 10,; 30:impact = 10,; 33:attack = {; 43:impact = {; 62:attack = {; 72:impact = {; 84:attack = {; 88:impact = {; 97:attack = {; 101:impact = {; 110:attack = 0,; 111:impact = {"
+              ]
+            },
+            {
+              "name": "action_bash_right",
+              "kind": "sweep",
+              "start_input": "nil",
+              "source": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/thumpers/ogryn_thumper_p1_m2.lua:558-668",
+              "fields": "563:damage_window_end = 0.8,; 564:damage_window_start = 0.6,; 573:start_input = nil,; 574:total_time = 1.2,; 626:action_name = \"action_reload\",; 627:chain_time = 0.8,; 631:action_name = \"action_shoot_hip\",; 632:chain_time = 1.1,; 636:action_name = \"action_bash\",; 637:chain_time = 0.8,; 640:action_name = \"action_zoom\",; 641:chain_time = 1,; 660:damage_type = damage_types.ogryn_bullet_bounce,; 661:damage_profile = DamageProfileTemplates.light_ogryn_shotgun_tank,",
+              "profiles": [
+                "light_ogryn_shotgun_tank native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/thumpers/settings_templates/thumper_damage_profile_templates.lua:24; 27:stagger_category = \"melee\",; 28:cleave_distribution = {; 29:attack = 10,; 30:impact = 10,; 33:attack = {; 43:impact = {; 62:attack = {; 72:impact = {; 84:attack = {; 88:impact = {; 97:attack = {; 101:impact = {; 110:attack = 0,; 111:impact = {"
+              ]
+            }
+          ],
+          "input_evidence": [
+            "80:time_window = math.huge,",
+            "86:time_window = math.huge,",
+            "100:bash = {",
+            "104:input = \"weapon_extra_pressed\","
+          ],
+          "required_change": "R01-CONTACT: same live admitted native route and contact profile (not action name); compare armor-adjusted predicted contact/control and contact+recovery time with same-target legal ordinary shot. Keep native conditions, current slot/handler/generation, geometry and physical/defense veto; no second writer. For held chain preserve C01 cancellation, validate exact false HOLD branch. Do not select if unknown or ordinary wins."
+        },
+        {
+          "identity": "ogryn_thumper_p1_m3",
+          "status": "CONFIRMED_PRODUCTION_CHANGE_REQUIRED",
+          "actions": [
+            {
+              "name": "action_bash",
+              "kind": "sweep",
+              "start_input": "bash",
+              "source": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/thumpers/ogryn_thumper_p1_m3.lua:461-558",
+              "fields": "466:damage_window_end = 0.7,; 467:damage_window_start = 0.5666666666666667,; 476:start_input = \"bash\",; 478:total_time = 1.2,; 517:action_name = \"action_reload\",; 521:action_name = \"action_shoot_hip\",; 522:chain_time = 1.1,; 526:action_name = \"action_bash_right\",; 527:chain_time = 1,; 530:action_name = \"action_zoom\",; 531:chain_time = 1.2,; 550:damage_type = damage_types.blunt,; 551:damage_profile = DamageProfileTemplates.light_ogryn_shotgun_tank,",
+              "profiles": [
+                "light_ogryn_shotgun_tank native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/thumpers/settings_templates/thumper_damage_profile_templates.lua:24; 27:stagger_category = \"melee\",; 28:cleave_distribution = {; 29:attack = 10,; 30:impact = 10,; 33:attack = {; 43:impact = {; 62:attack = {; 72:impact = {; 84:attack = {; 88:impact = {; 97:attack = {; 101:impact = {; 110:attack = 0,; 111:impact = {"
+              ]
+            },
+            {
+              "name": "action_bash_right",
+              "kind": "sweep",
+              "start_input": "nil",
+              "source": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/thumpers/ogryn_thumper_p1_m3.lua:559-655",
+              "fields": "564:damage_window_end = 0.7333333333333333,; 565:damage_window_start = 0.6333333333333333,; 574:start_input = nil,; 575:total_time = 1.2,; 614:action_name = \"action_reload\",; 618:action_name = \"action_shoot_hip\",; 619:chain_time = 1.1,; 623:action_name = \"action_bash\",; 624:chain_time = 1,; 627:action_name = \"action_zoom\",; 628:chain_time = 1,; 647:damage_type = damage_types.ogryn_bullet_bounce,; 648:damage_profile = DamageProfileTemplates.light_ogryn_shotgun_tank,",
+              "profiles": [
+                "light_ogryn_shotgun_tank native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/thumpers/settings_templates/thumper_damage_profile_templates.lua:24; 27:stagger_category = \"melee\",; 28:cleave_distribution = {; 29:attack = 10,; 30:impact = 10,; 33:attack = {; 43:impact = {; 62:attack = {; 72:impact = {; 84:attack = {; 88:impact = {; 97:attack = {; 101:impact = {; 110:attack = 0,; 111:impact = {"
+              ]
+            }
+          ],
+          "input_evidence": [
+            "80:time_window = math.huge,",
+            "86:time_window = math.huge,",
+            "100:bash = {",
+            "104:input = \"weapon_extra_pressed\","
+          ],
+          "required_change": "R01-CONTACT: same live admitted native route and contact profile (not action name); compare armor-adjusted predicted contact/control and contact+recovery time with same-target legal ordinary shot. Keep native conditions, current slot/handler/generation, geometry and physical/defense veto; no second writer. For held chain preserve C01 cancellation, validate exact false HOLD branch. Do not select if unknown or ordinary wins."
+        },
+        {
+          "identity": "shotgun_p2_m1",
+          "status": "CONFIRMED_PRODUCTION_CHANGE_REQUIRED",
+          "actions": [
+            {
+              "name": "action_bash",
+              "kind": "sweep",
+              "start_input": "nil",
+              "source": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/shotguns/shotgun_p2_m1.lua:708-798",
+              "fields": "713:damage_window_end = 0.3,; 714:damage_window_start = 0.13333333333333333,; 722:start_input = nil,; 724:total_time = 1.1,; 764:action_name = \"action_reload\",; 767:action_name = \"action_shoot_hip\",; 768:chain_time = 0.4,; 771:action_name = \"action_zoom\",; 772:chain_time = 0.5,; 790:damage_type = damage_types.weapon_butt,; 791:damage_profile = DamageProfileTemplates.shotgun_weapon_special_bash_light,",
+              "profiles": [
+                "shotgun_weapon_special_bash_light native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/shotguns/settings_templates/shotgun_damage_profile_templates.lua:1910; 1912:is_push = true,; 1914:stagger_category = \"uppercut\",; 1916:cleave_distribution = medium_cleave,; 1918:attack = {; 1928:impact = {; 1942:attack = {; 1946:impact = {; 1958:attack = {; 1962:impact = {; 1974:attack = {; 1978:impact = {; 1990:attack = {; 1994:impact = {"
+              ]
+            },
+            {
+              "name": "action_bash_heavy",
+              "kind": "sweep",
+              "start_input": "nil",
+              "source": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/shotguns/shotgun_p2_m1.lua:799-893",
+              "fields": "804:damage_window_end = 0.3,; 805:damage_window_start = 0.2,; 812:start_input = nil,; 814:total_time = 1.1,; 854:action_name = \"action_reload\",; 855:chain_time = 0.6,; 858:action_name = \"action_shoot_hip\",; 859:chain_time = 0.9,; 862:action_name = \"action_zoom\",; 863:chain_time = 0.8,; 866:action_name = \"action_bash_start\",; 867:chain_time = 0.49,; 885:damage_type = damage_types.weapon_butt,; 886:damage_profile = DamageProfileTemplates.autogun_weapon_special_bash_heavy,",
+              "profiles": []
+            }
+          ],
+          "input_evidence": [
+            "76:time_window = math.huge,",
+            "82:time_window = math.huge,",
+            "111:input = \"weapon_extra_pressed\",",
+            "121:input = \"weapon_extra_pressed\",",
+            "126:special_action = {",
+            "130:input = \"weapon_extra_pressed\",",
+            "139:hold_input = \"weapon_extra_hold\",",
+            "140:input = \"weapon_extra_hold\",",
+            "149:hold_input = \"weapon_extra_release\",",
+            "150:input = \"weapon_extra_release\",",
+            "160:input = \"weapon_extra_hold\",",
+            "161:time_window = 0.25,",
+            "172:input = \"weapon_extra_hold\",",
+            "177:input = \"weapon_extra_hold\",",
+            "178:time_window = 1.5,"
+          ],
+          "required_change": "R01-CONTACT: same live admitted native route and contact profile (not action name); compare armor-adjusted predicted contact/control and contact+recovery time with same-target legal ordinary shot. Keep native conditions, current slot/handler/generation, geometry and physical/defense veto; no second writer. For held chain preserve C01 cancellation, validate exact false HOLD branch. Do not select if unknown or ordinary wins."
+        },
+        {
+          "identity": "shotgun_p2_m3",
+          "status": "CONFIRMED_PRODUCTION_CHANGE_REQUIRED",
+          "actions": [
+            {
+              "name": "action_bash",
+              "kind": "sweep",
+              "start_input": "nil",
+              "source": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/shotguns/shotgun_p2_m3.lua:701-791",
+              "fields": "706:damage_window_end = 0.3,; 707:damage_window_start = 0.13333333333333333,; 715:start_input = nil,; 717:total_time = 1.1,; 757:action_name = \"action_reload\",; 760:action_name = \"action_shoot_hip\",; 761:chain_time = 0.4,; 764:action_name = \"action_zoom\",; 765:chain_time = 0.5,; 783:damage_type = damage_types.weapon_butt,; 784:damage_profile = DamageProfileTemplates.shotgun_weapon_special_bash_light,",
+              "profiles": [
+                "shotgun_weapon_special_bash_light native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/shotguns/settings_templates/shotgun_damage_profile_templates.lua:1910; 1912:is_push = true,; 1914:stagger_category = \"uppercut\",; 1916:cleave_distribution = medium_cleave,; 1918:attack = {; 1928:impact = {; 1942:attack = {; 1946:impact = {; 1958:attack = {; 1962:impact = {; 1974:attack = {; 1978:impact = {; 1990:attack = {; 1994:impact = {"
+              ]
+            },
+            {
+              "name": "action_bash_heavy",
+              "kind": "sweep",
+              "start_input": "nil",
+              "source": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/shotguns/shotgun_p2_m3.lua:792-886",
+              "fields": "797:damage_window_end = 0.3,; 798:damage_window_start = 0.2,; 805:start_input = nil,; 807:total_time = 1.1,; 847:action_name = \"action_reload\",; 848:chain_time = 0.6,; 851:action_name = \"action_shoot_hip\",; 852:chain_time = 0.9,; 855:action_name = \"action_zoom\",; 856:chain_time = 0.8,; 859:action_name = \"action_bash_start\",; 860:chain_time = 0.49,; 878:damage_type = damage_types.weapon_butt,; 879:damage_profile = DamageProfileTemplates.autogun_weapon_special_bash_heavy,",
+              "profiles": []
+            }
+          ],
+          "input_evidence": [
+            "76:time_window = math.huge,",
+            "82:time_window = math.huge,",
+            "111:input = \"weapon_extra_pressed\",",
+            "121:input = \"weapon_extra_pressed\",",
+            "126:special_action = {",
+            "130:input = \"weapon_extra_pressed\",",
+            "139:hold_input = \"weapon_extra_hold\",",
+            "140:input = \"weapon_extra_hold\",",
+            "149:hold_input = \"weapon_extra_release\",",
+            "150:input = \"weapon_extra_release\",",
+            "160:input = \"weapon_extra_hold\",",
+            "161:time_window = 0.25,",
+            "172:input = \"weapon_extra_hold\",",
+            "177:input = \"weapon_extra_hold\",",
+            "178:time_window = 1.5,"
+          ],
+          "required_change": "R01-CONTACT: same live admitted native route and contact profile (not action name); compare armor-adjusted predicted contact/control and contact+recovery time with same-target legal ordinary shot. Keep native conditions, current slot/handler/generation, geometry and physical/defense veto; no second writer. For held chain preserve C01 cancellation, validate exact false HOLD branch. Do not select if unknown or ordinary wins."
+        }
+      ]
+    }
+  },
+  "additive_contracts": [
+    {
+      "source": "validation/requirements_b18/IMPLEMENTATION_WORK_QUEUE.json",
+      "contract": {
+        "unit_id": "R01-CONTACT",
+        "operation": "EXTEND_EXISTING_UNIT",
+        "priority": "P2",
+        "change_class": "PRODUCTION_EXTENSION",
+        "disposition": "CONFIRMED_PRODUCTION_CHANGE_REQUIRED",
+        "original_requirement_ids": [
+          "03",
+          "04",
+          "08",
+          "21",
+          "22",
+          "23",
+          "24"
+        ],
+        "assigned_identities": [
+          "arc_rifle_p1_m1",
+          "autogun_p2_m1",
+          "autogun_p2_m2",
+          "autogun_p2_m3",
+          "autogun_p3_m1",
+          "autogun_p3_m2",
+          "autogun_p3_m3",
+          "bolter_p1_m1",
+          "bolter_p1_m2",
+          "boltpistol_p1_m1",
+          "boltpistol_p1_m2"
+        ],
+        "latest_source_precheck": "Read latest actual smartfamily-143-b18 source and working tree for the exact owning functions below. The 0412-02 archive is an evidence checkpoint, never a reset target. Preserve newer correct implementation. No executable validation.",
+        "defect": "Existing shell-only offensive special_value137 returns nil for non-shell contact; current _ranged_push_worthwhile/_request_ranged_push requires committed intersecting threat. It is an actual defense implementation, not proactive comparison with ordinary damage. native_special_routes25 accepts only one-step false raw, so P3 heavy two-step branch is not described; existing direct and light routes must not be rewritten. Arc one-lane, P2 direct, P3 two-lane, Bolter and pistol direct sweep are distinct contracts.",
+        "production_or_acceptance_files": [
+          {
+            "path": "install/mods/SmartAiming/scripts/mods/SmartAiming/SmartAimingNativeInput.lua",
+            "functions_and_lines": "raw_step, M.native_special_routes25, M.parser_allows, live_validator/native_admission146 190-309, 318-419"
+          },
+          {
+            "path": "install/mods/SmartAiming/scripts/mods/SmartAiming/SmartAimingRuntimeAndLifecycle.lua",
+            "functions_and_lines": "special_value137, mod.smartdefense_enemy_hint 1114-1212"
+          },
+          {
+            "path": "install/mods/SmartDefense/scripts/mods/SmartDefense/SmartDefenseCombatDecisions.lua",
+            "functions_and_lines": "_ranged_push_action_settings, _ranged_special_timing25, _ranged_push_timing, _ranged_push_geometry25, _ranged_push_worthwhile, _ranged_push_attack_current25, _request_ranged_push 1779-2055, 3411-3490, 3565-3620"
+          },
+          {
+            "path": "install/mods/SmartCombatCore/scripts/mods/SmartCombatCore/SmartCombatInputAndLifecycle_02.lua",
+            "functions_and_lines": "ranged_push_source_current25, ranged_push_owned25, parse_input140 40-100, 1095-1203"
+          }
+        ],
+        "native_contract_references": [
+          {
+            "path": "native_source/Darktide-Source-Code-1.13.4/scripts/utilities/action/action_handler.lua",
+            "functions_and_lines": "_check_chain_actions and _validate_chain_action 762-909"
+          },
+          {
+            "path": "native_source/Darktide-Source-Code-1.13.4/scripts/extension_systems/weapon/actions/action_sweep.lua",
+            "functions_and_lines": "native sweep window/actual effect source action damage_window_start/end and actual fixed_update"
+          },
+          {
+            "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/arc_rifle/arc_rifle_p1_m1.lua",
+            "functions_and_lines": "assigned action_push/action_bash*/input branches [[617, 683], [684, 774]]"
+          },
+          {
+            "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/autoguns/autogun_p2_m1.lua",
+            "functions_and_lines": "assigned action_push/action_bash*/input branches [[481, 575]]"
+          },
+          {
+            "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/autoguns/autogun_p2_m2.lua",
+            "functions_and_lines": "assigned action_push/action_bash*/input branches [[467, 561]]"
+          },
+          {
+            "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/autoguns/autogun_p2_m3.lua",
+            "functions_and_lines": "assigned action_push/action_bash*/input branches [[481, 575]]"
+          },
+          {
+            "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/autoguns/autogun_p3_m1.lua",
+            "functions_and_lines": "assigned action_push/action_bash*/input branches [[510, 582], [583, 676], [677, 770]]"
+          },
+          {
+            "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/autoguns/autogun_p3_m2.lua",
+            "functions_and_lines": "assigned action_push/action_bash*/input branches [[574, 646], [647, 740], [741, 834]]"
+          },
+          {
+            "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/autoguns/autogun_p3_m3.lua",
+            "functions_and_lines": "assigned action_push/action_bash*/input branches [[519, 591], [592, 685], [686, 779]]"
+          },
+          {
+            "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/bolters/bolter_p1_m1.lua",
+            "functions_and_lines": "assigned action_push/action_bash*/input branches [[450, 541]]"
+          },
+          {
+            "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/bolters/bolter_p1_m2.lua",
+            "functions_and_lines": "assigned action_push/action_bash*/input branches [[447, 538]]"
+          },
+          {
+            "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/bolt_pistols/boltpistol_p1_m1.lua",
+            "functions_and_lines": "assigned action_push/action_bash*/input branches [[454, 547]]"
+          },
+          {
+            "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/bolt_pistols/boltpistol_p1_m2.lua",
+            "functions_and_lines": "assigned action_push/action_bash*/input branches [[454, 547]]"
+          },
+          {
+            "path": "native_source/Darktide-Source-Code-1.13.4/scripts/extension_systems/weapon/actions/action_sweep.lua",
+            "functions_and_lines": "start, finish, allow_chain_actions, fixed_update, _update_sweep, _is_within_damage_window, _process_hit, _do_damage_to_unit, _damage_profile, _damage_type 207-312, 390-440, 464-550, 895-931, 1330-1505, 1730-1764"
+          },
+          {
+            "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/shotguns/settings_templates/shotgun_damage_profile_templates.lua",
+            "functions_and_lines": "damage_templates.shotgun_weapon_special_bash_light [1910, 2003]"
+          },
+          {
+            "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/autoguns/settings_templates/autogun_damage_profile_templates.lua",
+            "functions_and_lines": "damage_templates.autogun_weapon_special_bash [891, 935]"
+          },
+          {
+            "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/autoguns/settings_templates/autogun_damage_profile_templates.lua",
+            "functions_and_lines": "overrides.autogun_weapon_special_bash_heavy [936, 968]"
+          },
+          {
+            "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/bolt_pistols/settings_templates/boltpistol_damage_profile_templates.lua",
+            "functions_and_lines": "damage_templates.boltpistol_weapon_special [203, 239]"
+          }
+        ],
+        "existing_state": "Existing source route descriptor (start_action/settings, contact_action/settings, native_chain_time_s, first_contact_s, follow_*), Defense timing/geometry and Core _ranged_push_context25 transaction; existing SmartAiming target ordinary native damage/shot interval and normal context/age snapshot in smartdefense_enemy_hint.",
+        "required_changes": [
+          "Extend the current route descriptor only for the exact native two-step P3 heavy sequence: first true weapon_extra_hold with native duration, second false weapon_extra_hold, no auto-completion, finite native release window. Keep raw_step conservative for unrelated inputs. Describe duration and follow chain gate separately; do not conflate main time, scaled native windup time and parser duration. For Arc preserve the existing one-step unbounded light release; for direct sweeps preserve pressed Extra.",
+          "In _ranged_special_timing25/_ranged_push_timing, choose exact legal start or continuation by route, not pairs order or shared weapon family. Native handler time scale applies separately to windup/contact; duration/window must obey native parser and fixed time. For heavy, hold until actual chain admission of that specific key; for light, release only in its actual window. For P2 M2, no assumed ADS firing special chain. Recheck geometry/current owner and native parser on release, not just at initial offer.",
+          "Extend existing ordinary-vs-special scoring path alongside shell-specific special_value137, not inside shell fields. Produce a scalar contact opportunity for same live target, validated current native action/slot, reach/sweep contact, own damage profile/armor/stagger, time to first useful effect, recovery and ordinary shot availability/cost. Use native damage calculator with correct sweep damage type and scaled contact; missing exact reach or effect stays unknown. Preserve hard disabler, defensive veto, weakspot exposure and current weapon ordinary comparison. Do not give a bash an unconditional win because of zero ammo cost.",
+          "Extend the existing Defense/Core request record with an explicitly distinct offensive opportunity scope (new field in existing record, not another owner). Keep _ranged_push_attack_current25 and its TTI/burster gate unchanged for defensive requests. For an offensive request, require fresh same-target ordinary/special comparison, actual hostile unit, current geometry and current safe offense window; do not fabricate rec.committed/intersects or fake TTI. Use existing request timing, generation, input writer and exact cancellation; existing genuine defense preempts. Reevaluate the chosen lane at each commit boundary, not change a held route to a different generation/branch.",
+          "When native contact starts, observe its new exact context and actual sweep window/terminal, debit only actual resource (these sweeps do not spend a normal round). Input delivery or elapsed time does not certify damage. Reuse existing recovery/physical handoff and C01-HOLD.",
+          "Do not infer a heavy damage profile from the light profile. autogun_weapon_special_bash_heavy is a native override of autogun_weapon_special_bash: attack distribution 50-150 vs 25-75, own resistance and ragdoll overrides; preserve inherited is_push and armor coefficients. boltpistol_weapon_special has its own attack/impact and stagger override. Arc uses shotgun_weapon_special_bash_light. Evaluate actual damage/contact using current mark, armor, action time scale and native damage profile; do not copy this static distribution as final damage."
+        ],
+        "caller_changes": [
+          "mod.smartdefense_enemy_hint supplies current scalar contact offer to existing _request_ranged_push decision owner, alongside existing shell comparator. _request_ranged_push and parse_input140 consume explicitly scoped defense vs offense records; do not weaken true defense path. Add native heavy descriptor only to existing route consumer; no additional Aiming input writer."
+        ],
+        "state_transition_invariants": [
+          "Direct press is not HOLD. Light is not heavy. No fake committed threat or TTI. No release on a retired generation. Existing manual/defense owner wins. No synthetic fire/contact overlap; actual native recovery controls new offense."
+        ],
+        "expected_behavior": "All 11 assigned contact identities have route-specific value and exact legal native execution/settlement through one existing owner; P3 heavy and Arc one-lane proof are explicit.",
+        "existing_behavior_to_preserve": [
+          "Existing shell-specific comparator and alternate shell rules; Arc light route; P2/Bolt direct sweep; existing emergency special requests; P1/Autopistol flashlight untouched. No native source modification."
+        ],
+        "regression_risks": [
+          "Never treat pure defensive push, state-only utility or unreachable native action declaration as damaging opportunity. Optional value must not starve protection."
+        ],
+        "development_completion_criteria": [
+          "All 11 assigned contact identities have route-specific value and exact legal native execution/settlement through one existing owner; P3 heavy and Arc one-lane proof are explicit."
+        ],
+        "future_independent_acceptance": [
+          "Direct and held route native admission, armor-dependent nonlethal/lethal/interrupt value, unarmed/armed ordinary comparison, ADS interruption and recovery, P3 light/late/qualified heavy, held cancel at each phase, no ammo loss or extra input; live actual contact/damage separate."
+        ],
+        "depends_on": [
+          "C01-HOLD",
+          "C02-CONTEXT",
+          "R01-NATIVE-RECEIPT"
+        ],
+        "preserve_parent_unit": "Retain all prior requirements and findings outside this batch. This is additive guidance, not replacement.",
+        "existing_unit_id": "R01-CONTACT",
+        "additional_identities": [
+          "arc_rifle_p1_m1",
+          "autogun_p2_m1",
+          "autogun_p2_m2",
+          "autogun_p2_m3",
+          "autogun_p3_m1",
+          "autogun_p3_m2",
+          "autogun_p3_m3",
+          "bolter_p1_m1",
+          "bolter_p1_m2",
+          "boltpistol_p1_m1",
+          "boltpistol_p1_m2"
+        ],
+        "precise_delta": [
+          "Extend the current route descriptor only for the exact native two-step P3 heavy sequence: first true weapon_extra_hold with native duration, second false weapon_extra_hold, no auto-completion, finite native release window. Keep raw_step conservative for unrelated inputs. Describe duration and follow chain gate separately; do not conflate main time, scaled native windup time and parser duration. For Arc preserve the existing one-step unbounded light release; for direct sweeps preserve pressed Extra.",
+          "In _ranged_special_timing25/_ranged_push_timing, choose exact legal start or continuation by route, not pairs order or shared weapon family. Native handler time scale applies separately to windup/contact; duration/window must obey native parser and fixed time. For heavy, hold until actual chain admission of that specific key; for light, release only in its actual window. For P2 M2, no assumed ADS firing special chain. Recheck geometry/current owner and native parser on release, not just at initial offer.",
+          "Extend existing ordinary-vs-special scoring path alongside shell-specific special_value137, not inside shell fields. Produce a scalar contact opportunity for same live target, validated current native action/slot, reach/sweep contact, own damage profile/armor/stagger, time to first useful effect, recovery and ordinary shot availability/cost. Use native damage calculator with correct sweep damage type and scaled contact; missing exact reach or effect stays unknown. Preserve hard disabler, defensive veto, weakspot exposure and current weapon ordinary comparison. Do not give a bash an unconditional win because of zero ammo cost.",
+          "Extend the existing Defense/Core request record with an explicitly distinct offensive opportunity scope (new field in existing record, not another owner). Keep _ranged_push_attack_current25 and its TTI/burster gate unchanged for defensive requests. For an offensive request, require fresh same-target ordinary/special comparison, actual hostile unit, current geometry and current safe offense window; do not fabricate rec.committed/intersects or fake TTI. Use existing request timing, generation, input writer and exact cancellation; existing genuine defense preempts. Reevaluate the chosen lane at each commit boundary, not change a held route to a different generation/branch.",
+          "When native contact starts, observe its new exact context and actual sweep window/terminal, debit only actual resource (these sweeps do not spend a normal round). Input delivery or elapsed time does not certify damage. Reuse existing recovery/physical handoff and C01-HOLD.",
+          "Do not infer a heavy damage profile from the light profile. autogun_weapon_special_bash_heavy is a native override of autogun_weapon_special_bash: attack distribution 50-150 vs 25-75, own resistance and ragdoll overrides; preserve inherited is_push and armor coefficients. boltpistol_weapon_special has its own attack/impact and stagger override. Arc uses shotgun_weapon_special_bash_light. Evaluate actual damage/contact using current mark, armor, action time scale and native damage profile; do not copy this static distribution as final damage."
+        ],
+        "native_references": [
+          {
+            "path": "native_source/Darktide-Source-Code-1.13.4/scripts/utilities/action/action_handler.lua",
+            "functions_and_lines": "_check_chain_actions and _validate_chain_action 762-909"
+          },
+          {
+            "path": "native_source/Darktide-Source-Code-1.13.4/scripts/extension_systems/weapon/actions/action_sweep.lua",
+            "functions_and_lines": "native sweep window/actual effect source action damage_window_start/end and actual fixed_update"
+          },
+          {
+            "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/arc_rifle/arc_rifle_p1_m1.lua",
+            "functions_and_lines": "assigned action_push/action_bash*/input branches [[617, 683], [684, 774]]"
+          },
+          {
+            "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/autoguns/autogun_p2_m1.lua",
+            "functions_and_lines": "assigned action_push/action_bash*/input branches [[481, 575]]"
+          },
+          {
+            "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/autoguns/autogun_p2_m2.lua",
+            "functions_and_lines": "assigned action_push/action_bash*/input branches [[467, 561]]"
+          },
+          {
+            "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/autoguns/autogun_p2_m3.lua",
+            "functions_and_lines": "assigned action_push/action_bash*/input branches [[481, 575]]"
+          },
+          {
+            "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/autoguns/autogun_p3_m1.lua",
+            "functions_and_lines": "assigned action_push/action_bash*/input branches [[510, 582], [583, 676], [677, 770]]"
+          },
+          {
+            "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/autoguns/autogun_p3_m2.lua",
+            "functions_and_lines": "assigned action_push/action_bash*/input branches [[574, 646], [647, 740], [741, 834]]"
+          },
+          {
+            "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/autoguns/autogun_p3_m3.lua",
+            "functions_and_lines": "assigned action_push/action_bash*/input branches [[519, 591], [592, 685], [686, 779]]"
+          },
+          {
+            "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/bolters/bolter_p1_m1.lua",
+            "functions_and_lines": "assigned action_push/action_bash*/input branches [[450, 541]]"
+          },
+          {
+            "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/bolters/bolter_p1_m2.lua",
+            "functions_and_lines": "assigned action_push/action_bash*/input branches [[447, 538]]"
+          },
+          {
+            "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/bolt_pistols/boltpistol_p1_m1.lua",
+            "functions_and_lines": "assigned action_push/action_bash*/input branches [[454, 547]]"
+          },
+          {
+            "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/bolt_pistols/boltpistol_p1_m2.lua",
+            "functions_and_lines": "assigned action_push/action_bash*/input branches [[454, 547]]"
+          },
+          {
+            "path": "native_source/Darktide-Source-Code-1.13.4/scripts/extension_systems/weapon/actions/action_sweep.lua",
+            "functions_and_lines": "start, finish, allow_chain_actions, fixed_update, _update_sweep, _is_within_damage_window, _process_hit, _do_damage_to_unit, _damage_profile, _damage_type 207-312, 390-440, 464-550, 895-931, 1330-1505, 1730-1764"
+          },
+          {
+            "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/shotguns/settings_templates/shotgun_damage_profile_templates.lua",
+            "functions_and_lines": "damage_templates.shotgun_weapon_special_bash_light [1910, 2003]"
+          },
+          {
+            "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/autoguns/settings_templates/autogun_damage_profile_templates.lua",
+            "functions_and_lines": "damage_templates.autogun_weapon_special_bash [891, 935]"
+          },
+          {
+            "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/autoguns/settings_templates/autogun_damage_profile_templates.lua",
+            "functions_and_lines": "overrides.autogun_weapon_special_bash_heavy [936, 968]"
+          },
+          {
+            "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/bolt_pistols/settings_templates/boltpistol_damage_profile_templates.lua",
+            "functions_and_lines": "damage_templates.boltpistol_weapon_special [203, 239]"
+          }
+        ],
+        "dependencies_to_preserve_or_add": [
+          "C01-HOLD",
+          "C02-CONTEXT",
+          "R01-NATIVE-RECEIPT"
+        ],
+        "executable_validation_authorized": false,
+        "remaining_source_investigation": []
+      }
+    },
+    {
+      "source": "validation/requirements_b18/IMPLEMENTATION_WORK_QUEUE.json",
+      "contract": {
+        "unit_id": "R01-CONTACT",
+        "operation": "EXTEND_EXISTING",
+        "priority": "P2",
+        "change_class": "PRODUCTION",
+        "disposition": "CONFIRMED_PRODUCTION_CHANGE_REQUIRED",
+        "original_requirement_ids": [
+          3,
+          4,
+          8,
+          21,
+          22,
+          23,
+          24,
+          26,
+          27,
+          50
+        ],
+        "assigned_identities": [
+          "dual_autopistols_p1_m1",
+          "flamer_p1_m1",
+          "forcestaff_p1_m1",
+          "forcestaff_p2_m1",
+          "forcestaff_p3_m1",
+          "forcestaff_p4_m1",
+          "galvanic_rifle_p1_m1",
+          "ogryn_gauntlet_p1_m1",
+          "lasgun_p2_m1",
+          "lasgun_p2_m2"
+        ],
+        "latest_source_precheck": "Read latest branch, working tree and exact named functions; retain newer fixes. 0412-02 is evidence, not a reset target. Apply only still-missing delta. No candidate execution.",
+        "defect": "Existing offensive special_value137 is shell-specific, and Defense _ranged_special_timing25 accepts sweep/push only. Native direct whip, Galvanic bash, flamer push, held Staff/bayonet and Gauntlet melee_explosive are different legal contact routes; none should be promoted to offense from action name alone.",
+        "production_or_acceptance_files": [
+          {
+            "path": "install/mods/SmartAiming/scripts/mods/SmartAiming/SmartAimingRuntimeAndLifecycle.lua",
+            "functions_and_lines": "_reset_runtime 129-185; fixed update 205; orientation pre_update 471; special_value137 1114-1184; smartdefense_enemy_hint 1187-1206; update 1213; disable 1365-1387"
+          },
+          {
+            "path": "install/mods/SmartDefense/scripts/mods/SmartDefense/SmartDefenseCombatDecisions.lua",
+            "functions_and_lines": "_ranged_special_timing25 1853-1958; _ranged_push_worthwhile 3411-3490; _request_ranged_push 3576+"
+          },
+          {
+            "path": "install/mods/SmartCombatCore/scripts/mods/SmartCombatCore/SmartCombatInputAndLifecycle_02.lua",
+            "functions_and_lines": "ranged_push_owned25 / _cancel_ranged_push25 / parse_input140 40-90,439-484,1113-1200"
+          },
+          {
+            "path": "install/mods/SmartAiming/scripts/mods/SmartAiming/SmartFireCycle.lua",
+            "functions_and_lines": "native_state 126-154; resolve 156-264; active_configuration146 296-307; configuration_identity29 314-332; describe 333-375; live_description 452-581; resources 585-648; install 903-912"
+          },
+          {
+            "path": "install/mods/SmartAiming/scripts/mods/SmartAiming/SmartAimingNativeInput.lua",
+            "functions_and_lines": "native_special_routes25 241-309"
+          },
+          {
+            "path": "install/mods/SmartMelee/scripts/mods/SmartMelee/SmartMeleeTrigger.lua",
+            "functions_and_lines": "secondary exclusion 393"
+          }
+        ],
+        "native_contract_references": [
+          {
+            "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/dual_autopistols/dual_autopistols_p1_m1.lua",
+            "lines": "1-end",
+            "contract": "Exact checkpoint template; individual action ranges and semantic analysis in this record."
+          },
+          {
+            "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/flamers/flamer_p1_m1.lua",
+            "lines": "1-end",
+            "contract": "Exact checkpoint template; individual action ranges and semantic analysis in this record."
+          },
+          {
+            "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/force_staffs/forcestaff_p1_m1.lua",
+            "lines": "1-end",
+            "contract": "Exact checkpoint template; individual action ranges and semantic analysis in this record."
+          },
+          {
+            "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/force_staffs/forcestaff_p2_m1.lua",
+            "lines": "1-end",
+            "contract": "Exact checkpoint template; individual action ranges and semantic analysis in this record."
+          },
+          {
+            "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/force_staffs/forcestaff_p3_m1.lua",
+            "lines": "1-end",
+            "contract": "Exact checkpoint template; individual action ranges and semantic analysis in this record."
+          },
+          {
+            "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/force_staffs/forcestaff_p4_m1.lua",
+            "lines": "1-end",
+            "contract": "Exact checkpoint template; individual action ranges and semantic analysis in this record."
+          },
+          {
+            "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/galvanic_rifle/galvanic_rifle_p1_m1.lua",
+            "lines": "1-end",
+            "contract": "Exact checkpoint template; individual action ranges and semantic analysis in this record."
+          },
+          {
+            "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/grenadier_gauntlets/ogryn_gauntlet_p1_m1.lua",
+            "lines": "1-end",
+            "contract": "Exact checkpoint template; individual action ranges and semantic analysis in this record."
+          },
+          {
+            "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/lasguns/lasgun_p2_m1.lua",
+            "lines": "1-end",
+            "contract": "Exact checkpoint template; individual action ranges and semantic analysis in this record."
+          },
+          {
+            "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/lasguns/lasgun_p2_m2.lua",
+            "lines": "1-end",
+            "contract": "Exact checkpoint template; individual action ranges and semantic analysis in this record."
+          },
+          {
+            "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/dual_autopistols/settings_templates/dual_autopistol_damage_profile_templates.lua",
+            "lines": "240+",
+            "contract": "Native default_pistol_whip damage profile; direct sweep not a utility toggle."
+          },
+          {
+            "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/dual_autopistols/settings_templates/dual_autopistol_damage_profile_templates.lua",
+            "lines": "22-108",
+            "contract": "Base near/far armor, attack/impact and suppression profile."
+          },
+          {
+            "path": "native_source/Darktide-Source-Code-1.13.4/scripts/extension_systems/weapon/actions/action_push.lua",
+            "lines": "52-115",
+            "contract": "Native stamina/weak push and inner/outer contact; not a guaranteed damaging hit."
+          },
+          {
+            "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/galvanic_rifle/settings_templates/galvanic_rifle_damage_profile_templates.lua",
+            "lines": "197-241",
+            "contract": "Native weapon special push attack distribution and armor scaling."
+          },
+          {
+            "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/galvanic_rifle/settings_templates/galvanic_rifle_damage_profile_templates.lua",
+            "lines": "48-131",
+            "contract": "Ordinary galvanic profile sticky stagger, double cleave, near/far attack and impact; native current scaling required."
+          },
+          {
+            "path": "native_source/Darktide-Source-Code-1.13.4/scripts/extension_systems/weapon/actions/action_melee_explosive.lua",
+            "lines": "35-59,61-103",
+            "contract": "Conditional qualifying contact, delayed explosion/payment, interruption clears schedule; legal empty sweep."
+          },
+          {
+            "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/lasguns/settings_templates/lasgun_damage_profile_templates.lua",
+            "lines": "165-301,302-336,337-378,379-436,437-474,475+",
+            "contract": "P1 inherited killshot and P2 charged parent with per-mark native overrides; not a single generic damage profile."
+          },
+          {
+            "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/lasguns/settings_templates/lasgun_damage_profile_templates.lua",
+            "lines": "165-301,302-336,337-378,379-436,437-474,475+",
+            "contract": "P1 inherited killshot and P2 charged parent with per-mark native overrides; not a single generic damage profile."
+          }
+        ],
+        "existing_state": [
+          "Existing parent scalar offensive offer through smartdefense_enemy_hint, Defense _request_ranged_push, Core existing exact writer, native contact/hold/route/physical context."
+        ],
+        "required_changes": [
+          "Extend native_special_routes25 descriptor by actual legal kind and ordered native action chains, not weapon-name heuristics. Direct dual-auto whip and Galvanic bash: exact admitted direct sweep and current attack profile, start/contact/recovery cost. Galvanic flashlight is utility, not interchangeable with bash.",
+          "Flamer: keep weak push/stamina and inner/outer effect separate; only price real positive expected damage/control under actual native admission. Never turn every defensive push into a repeatable offensive attack.",
+          "All four Staffs and P2 Lasguns: exact native held start then light/heavy legal false-hold/chain timing and current contact, preserve normal charge/vent owner, no release of a different generation.",
+          "Gauntlet: add exact melee_explosive special descriptor to existing special owner. weapon_extra_pressed -> native start, true hold -> native release with correct chain timing .5 and 2.8 window. Do not use primary LMB as special execute. Compare actual legal ADS projectile/available ordinary context against contact with conditional explosion (only qualifying contact and ammo can schedule it).",
+          "For Gauntlet preserve native valid empty sweep as manual/defensive behavior; do not score explosion when empty or contact cannot schedule. Track sweep/actual scheduled explosion/executed debit/terminal separately. No emergency effect assumption from delayed explosion.",
+          "Use exact native current route/profile/target and contact timing; call parent scalar optional comparison and existing Defense/Core writer. Do not enable all secondary hip melee in SmartMelee or create a second writer."
+        ],
+        "caller_changes": [
+          "SmartAimingRuntimeAndLifecycle.smartdefense_enemy_hint extends existing typed scalar offer. SmartDefenseCombatDecisions._ranged_special_timing25/_ranged_push_worthwhile/_request_ranged_push select same exact contract and current protection. Core existing ranged special cancel path consumes same route metadata.",
+          "R01-NATIVE-RECEIPT provides exact emission/payment or conditional native effect; C01 holds until real interruption."
+        ],
+        "state_transition_invariants": [
+          "Only current legal ordered native chain, actual current resource and geometry; no physical input consumption.",
+          "Offensive opportunity never preempts real protection or user. Once native commitment exists preserve exact terminal; no false hold dropping.",
+          "No guaranteed projectile/explosion from action start or projected contact."
+        ],
+        "expected_behavior": [
+          "All listed contact types have exact legality and conservative native outcome comparison in one existing owner. Conditional Gauntlet explosion never credited without qualification and actual resource."
+        ],
+        "existing_behavior_to_preserve": [
+          "Current defensive push, light/heavy holds, manual equipment, native shield and shell handling, Staff planner and Gauntlet manual hip melee."
+        ],
+        "regression_risks": [
+          "Wrong flashlight route; weak push valued as damage; unobserved explosion or debit; held native release on cancellation; adding secondary melee automation globally."
+        ],
+        "development_completion_criteria": [
+          "All listed contact types have exact legality and conservative native outcome comparison in one existing owner. Conditional Gauntlet explosion never credited without qualification and actual resource."
+        ],
+        "future_independent_acceptance": [
+          "Later test direct whip/bash, alternative utility toggle, inner/outer flamer weak/strong push, Staff and bayonet light/heavy with real cancel/manual, Gauntlet qualifying/nonqualifying/empty/interrupted contact and matched debit. Existing gauntlet responsive_special_lifecycle is an adapter not a generic proof."
+        ],
+        "depends_on": [
+          "C01-HOLD",
+          "C02-CONTEXT",
+          "R01-CHEM",
+          "R01-NATIVE-RECEIPT",
+          "S03-BUDGET"
+        ],
+        "preserve_parent_unit": true,
+        "executable_validation_authorized": false,
+        "remaining_source_investigation": [],
+        "existing_unit_id": "R01-CONTACT",
+        "additional_identities": [
+          "dual_autopistols_p1_m1",
+          "flamer_p1_m1",
+          "forcestaff_p1_m1",
+          "forcestaff_p2_m1",
+          "forcestaff_p3_m1",
+          "forcestaff_p4_m1",
+          "galvanic_rifle_p1_m1",
+          "ogryn_gauntlet_p1_m1",
+          "lasgun_p2_m1",
+          "lasgun_p2_m2"
+        ],
+        "precise_delta": [
+          "Extend native_special_routes25 descriptor by actual legal kind and ordered native action chains, not weapon-name heuristics. Direct dual-auto whip and Galvanic bash: exact admitted direct sweep and current attack profile, start/contact/recovery cost. Galvanic flashlight is utility, not interchangeable with bash.",
+          "Flamer: keep weak push/stamina and inner/outer effect separate; only price real positive expected damage/control under actual native admission. Never turn every defensive push into a repeatable offensive attack.",
+          "All four Staffs and P2 Lasguns: exact native held start then light/heavy legal false-hold/chain timing and current contact, preserve normal charge/vent owner, no release of a different generation.",
+          "Gauntlet: add exact melee_explosive special descriptor to existing special owner. weapon_extra_pressed -> native start, true hold -> native release with correct chain timing .5 and 2.8 window. Do not use primary LMB as special execute. Compare actual legal ADS projectile/available ordinary context against contact with conditional explosion (only qualifying contact and ammo can schedule it).",
+          "For Gauntlet preserve native valid empty sweep as manual/defensive behavior; do not score explosion when empty or contact cannot schedule. Track sweep/actual scheduled explosion/executed debit/terminal separately. No emergency effect assumption from delayed explosion.",
+          "Use exact native current route/profile/target and contact timing; call parent scalar optional comparison and existing Defense/Core writer. Do not enable all secondary hip melee in SmartMelee or create a second writer."
+        ],
+        "native_references": [
+          {
+            "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/dual_autopistols/dual_autopistols_p1_m1.lua",
+            "lines": "1-end",
+            "contract": "Exact checkpoint template; individual action ranges and semantic analysis in this record."
+          },
+          {
+            "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/flamers/flamer_p1_m1.lua",
+            "lines": "1-end",
+            "contract": "Exact checkpoint template; individual action ranges and semantic analysis in this record."
+          },
+          {
+            "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/force_staffs/forcestaff_p1_m1.lua",
+            "lines": "1-end",
+            "contract": "Exact checkpoint template; individual action ranges and semantic analysis in this record."
+          },
+          {
+            "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/force_staffs/forcestaff_p2_m1.lua",
+            "lines": "1-end",
+            "contract": "Exact checkpoint template; individual action ranges and semantic analysis in this record."
+          },
+          {
+            "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/force_staffs/forcestaff_p3_m1.lua",
+            "lines": "1-end",
+            "contract": "Exact checkpoint template; individual action ranges and semantic analysis in this record."
+          },
+          {
+            "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/force_staffs/forcestaff_p4_m1.lua",
+            "lines": "1-end",
+            "contract": "Exact checkpoint template; individual action ranges and semantic analysis in this record."
+          },
+          {
+            "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/galvanic_rifle/galvanic_rifle_p1_m1.lua",
+            "lines": "1-end",
+            "contract": "Exact checkpoint template; individual action ranges and semantic analysis in this record."
+          },
+          {
+            "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/grenadier_gauntlets/ogryn_gauntlet_p1_m1.lua",
+            "lines": "1-end",
+            "contract": "Exact checkpoint template; individual action ranges and semantic analysis in this record."
+          },
+          {
+            "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/lasguns/lasgun_p2_m1.lua",
+            "lines": "1-end",
+            "contract": "Exact checkpoint template; individual action ranges and semantic analysis in this record."
+          },
+          {
+            "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/lasguns/lasgun_p2_m2.lua",
+            "lines": "1-end",
+            "contract": "Exact checkpoint template; individual action ranges and semantic analysis in this record."
+          },
+          {
+            "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/dual_autopistols/settings_templates/dual_autopistol_damage_profile_templates.lua",
+            "lines": "240+",
+            "contract": "Native default_pistol_whip damage profile; direct sweep not a utility toggle."
+          },
+          {
+            "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/dual_autopistols/settings_templates/dual_autopistol_damage_profile_templates.lua",
+            "lines": "22-108",
+            "contract": "Base near/far armor, attack/impact and suppression profile."
+          },
+          {
+            "path": "native_source/Darktide-Source-Code-1.13.4/scripts/extension_systems/weapon/actions/action_push.lua",
+            "lines": "52-115",
+            "contract": "Native stamina/weak push and inner/outer contact; not a guaranteed damaging hit."
+          },
+          {
+            "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/galvanic_rifle/settings_templates/galvanic_rifle_damage_profile_templates.lua",
+            "lines": "197-241",
+            "contract": "Native weapon special push attack distribution and armor scaling."
+          },
+          {
+            "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/galvanic_rifle/settings_templates/galvanic_rifle_damage_profile_templates.lua",
+            "lines": "48-131",
+            "contract": "Ordinary galvanic profile sticky stagger, double cleave, near/far attack and impact; native current scaling required."
+          },
+          {
+            "path": "native_source/Darktide-Source-Code-1.13.4/scripts/extension_systems/weapon/actions/action_melee_explosive.lua",
+            "lines": "35-59,61-103",
+            "contract": "Conditional qualifying contact, delayed explosion/payment, interruption clears schedule; legal empty sweep."
+          },
+          {
+            "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/lasguns/settings_templates/lasgun_damage_profile_templates.lua",
+            "lines": "165-301,302-336,337-378,379-436,437-474,475+",
+            "contract": "P1 inherited killshot and P2 charged parent with per-mark native overrides; not a single generic damage profile."
+          },
+          {
+            "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/lasguns/settings_templates/lasgun_damage_profile_templates.lua",
+            "lines": "165-301,302-336,337-378,379-436,437-474,475+",
+            "contract": "P1 inherited killshot and P2 charged parent with per-mark native overrides; not a single generic damage profile."
+          }
+        ],
+        "dependencies_to_preserve_or_add": [
+          "C01-HOLD",
+          "C02-CONTEXT",
+          "R01-CHEM",
+          "R01-NATIVE-RECEIPT",
+          "S03-BUDGET"
+        ],
+        "parent_source": "validation/requirements_b18/IMPLEMENTATION_WORK_QUEUE.json",
+        "parent_original_requirement_ids": [
+          "03",
+          "04",
+          "08",
+          "21",
+          "22",
+          "23",
+          "24"
+        ]
+      }
+    },
+    {
+      "source": "validation/requirements_b18/IMPLEMENTATION_WORK_QUEUE.json",
+      "contract": {
+        "unit_id": "R01-CONTACT",
+        "operation": "EXTEND_EXISTING",
+        "priority": "P2",
+        "priority_contract": {
+          "parent_versions": [
+            {
+              "source": "validation/requirements_b18/IMPLEMENTATION_WORK_QUEUE.json",
+              "priority": "P2",
+              "dependencies": [
+                "C01-HOLD",
+                "C02-CONTEXT",
+                "R01-CHEM"
+              ]
+            },
+            {
+              "source": "validation/requirements_b18/IMPLEMENTATION_WORK_QUEUE.json",
+              "priority": "P2",
+              "dependencies": [
+                "C01-HOLD",
+                "C02-CONTEXT",
+                "R01-NATIVE-RECEIPT"
+              ]
+            },
+            {
+              "source": "validation/requirements_b18/IMPLEMENTATION_WORK_QUEUE.json",
+              "priority": "P2",
+              "dependencies": [
+                "C01-HOLD",
+                "C02-CONTEXT",
+                "R01-CHEM",
+                "R01-NATIVE-RECEIPT",
+                "S03-BUDGET"
+              ]
+            }
+          ],
+          "change_to_parent_priority_authorized": false,
+          "batch_priority_reason": "Keep earlier and original queue priority/dependencies. This is additive scope, not a reschedule; where earlier extensions differ retain the stronger safety/prerequisite ordering. No silent override."
+        },
+        "change_class": "PRODUCTION",
+        "disposition": "CONFIRMED_PRODUCTION_CHANGE_REQUIRED",
+        "original_requirement_ids": [
+          3,
+          4,
+          8,
+          21,
+          22,
+          23,
+          24,
+          27
+        ],
+        "assigned_identities": [
+          "lasgun_p2_m3",
+          "ogryn_heavystubber_p1_m1",
+          "ogryn_heavystubber_p1_m2",
+          "ogryn_heavystubber_p1_m3",
+          "phosphor_pistol_p1_m1"
+        ],
+        "latest_source_precheck": "Read actual latest branch, working tree and all parent changes for this exact ID before editing. The cited 0412-02 source is evidence, not a reset target. If already fixed, preserve and record rather than duplicate. No executable validation.",
+        "defect": "Ordinary special_value137 only compares alternate shell. P2M3 native damaging slash and all three P1 Stubber native damaging stabs are not in ordinary-versus-contact comparison. Phosphor native_special_routes25 loops start_input roots, misses chain-only direct followups and reload-specific endpoint (no start_input); native live validator may reject an actual legal alternate branch when only the direct root is described. Pure Laspistol pushes and flashlight are explicitly excluded from offensive comparison.",
+        "production_or_acceptance_files": [
+          {
+            "path": "install/mods/SmartAiming/scripts/mods/SmartAiming/SmartAimingNativeInput.lua",
+            "functions_and_lines": "raw_step 190-221; primary_auto_stop 226-232; native_special_routes25 241-309; endpoint 318-327; parser_allows 332+; live_validator 354-401"
+          },
+          {
+            "path": "install/mods/SmartAiming/scripts/mods/SmartAiming/SmartAimingRuntimeAndLifecycle.lua",
+            "functions_and_lines": "special_value137 1114-1184; smartdefense_enemy_hint 1187-1206"
+          },
+          {
+            "path": "install/mods/SmartDefense/scripts/mods/SmartDefense/SmartDefenseCombatDecisions.lua",
+            "functions_and_lines": "_ranged_special_timing25 1853-1958; _ranged_push_worthwhile 3411-3490; _request_ranged_push 3576+"
+          },
+          {
+            "path": "install/mods/SmartCombatCore/scripts/mods/SmartCombatCore/SmartCombatInputAndLifecycle_02.lua",
+            "functions_and_lines": "ranged_push_owned25 / _cancel_ranged_push25 / parse_input140 40-90,439-484,1113-1200"
+          },
+          {
+            "path": "install/mods/SmartAiming/scripts/mods/SmartAiming/SmartAimingDamageAndWeakspots.lua",
+            "functions_and_lines": "_estimate_noncrit_damage 242-371; _staff_effect_forecast28 376-424; _staff_damage_forecast28 428-469"
+          },
+          {
+            "path": "install/mods/SmartAiming/scripts/mods/SmartAiming/SmartAimingWeaponAndVisibility.lua",
+            "functions_and_lines": "_physics_world 522-538; _shot_first_hit 664-705"
+          }
+        ],
+        "native_contract_references": [
+          {
+            "path": "native_source/Darktide-Source-Code-1.13.4/scripts/utilities/action/action_handler.lua",
+            "lines": "215-247,266-316",
+            "contract": "Native action identity, used input, start and context; terminal and input admission distinct."
+          },
+          {
+            "path": "native_source/Darktide-Source-Code-1.13.4/scripts/utilities/action/action_handler.lua",
+            "lines": "383-429,846-906,1015-1048",
+            "contract": "Buff-adjusted action scale clamped by network/gameplay limits, ordered conditional chain validation, native minimum hold."
+          },
+          {
+            "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/lasguns/settings_templates/lasgun_damage_profile_templates.lua",
+            "lines": "231-390,541-620,699-983,1180-1260",
+            "contract": "P2 M3 inherits charged profile and overrides attack/impact, charge curve and armor; P3 separate armor/finesse/falloff; native slash profile."
+          },
+          {
+            "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/thumpers/settings_templates/thumper_damage_profile_templates.lua",
+            "lines": "24-110",
+            "contract": "light_ogryn_shotgun_tank native attack and impact, not a pure zero-damage push."
+          },
+          {
+            "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/bolters/settings_templates/bolter_damage_profile_templates.lua",
+            "lines": "544-578",
+            "contract": "weapon_special_push is a real damage profile despite name."
+          },
+          {
+            "path": "native_source/Darktide-Source-Code-1.13.4/scripts/extension_systems/weapon/utilities/reload_states.lua",
+            "lines": "1-106",
+            "contract": "Native reload-state progression and calculate_next_state_transition; actual current state, not just declared duration."
+          },
+          {
+            "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/lasguns/lasgun_p2_m3.lua",
+            "lines": "1-1308",
+            "contract": "Complete assigned native template; individual action/condition/transition references below. Resolve registered templates and generated actions using native registry, not filename guessing."
+          },
+          {
+            "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/ogryn_heavystubbers/ogryn_heavystubber_p1_m1.lua",
+            "lines": "1-933",
+            "contract": "Complete assigned native template; individual action/condition/transition references below. Resolve registered templates and generated actions using native registry, not filename guessing."
+          },
+          {
+            "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/ogryn_heavystubbers/ogryn_heavystubber_p1_m2.lua",
+            "lines": "1-933",
+            "contract": "Complete assigned native template; individual action/condition/transition references below. Resolve registered templates and generated actions using native registry, not filename guessing."
+          },
+          {
+            "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/ogryn_heavystubbers/ogryn_heavystubber_p1_m3.lua",
+            "lines": "1-961",
+            "contract": "Complete assigned native template; individual action/condition/transition references below. Resolve registered templates and generated actions using native registry, not filename guessing."
+          },
+          {
+            "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/phosphor_pistol/phosphor_pistol_p1_m1.lua",
+            "lines": "1-1218",
+            "contract": "Complete assigned native template; individual action/condition/transition references below. Resolve registered templates and generated actions using native registry, not filename guessing."
+          }
+        ],
+        "existing_state": [
+          "native_special_routes25 descriptors: start/input/raw, contact action/settings, follow key/raw/chain/time; Defense _ranged_special_timing25 and _ranged_push_worthwhile, existing Core ranged_push owner."
+        ],
+        "required_changes": [
+          "Extend native_special_routes25 descriptor discovery from legal current action ordered chain endpoints (including array/condition branches without start_input); enumerate possible endpoints as static metadata only. Defense _ranged_special_timing25 must use live native admission/resolved action, not lexical earliest or generic true, bind exact branch and actual current scale. Preserve native conditional order and follow-input raw false. For Phosphor extend to current reload action array 476-486 and current whip/whip_from_reload followup edges, callbacks using ReloadStates.calculate_next_state_transition. Do not execute native condition outside current live admission or invent reload state. Each followup is a separate legal press opportunity, not autonomous free continuation.",
+          "Extend existing ordinary-versus-special value caller from shell-only to a typed contact alternative for these exact damaging sweeps; reuse existing melee native damage/stagger/armor and Defense contact geometry/current action deadline, same target and safe available window. P2M3 uses .75 windup and .25 heavy chain plus action-end conditional; P1 M1/M2 .2667-.5, M3 .3-.5 (actual native time scale). Phosphor four actual windows and power/profile, conditional reload action cost/recovery. Compare expected damage/control and native interruption to currently verified ordinary shot; do not count a sweep as bullet or on-ranged-hit buff proc. No fake damage receipt.",
+          "Submit only existing native Defense/Core request (no new writer). Mandatory defense, user input and native busy/guard/charge/held-special ownership win. For held P2M3 C01 retains cancel hold until actual interruption, including action_end forced transition; no extra release or hold extension beyond native generation. Preserve native reload progress and exact current branch."
+        ],
+        "caller_changes": [
+          "SmartAiming exports existing smartdefense_ranged_special_routes25 and current ordinary verified profile/value; Defense selects exact live route and commits through _request_ranged_push; Core owns native parsed cache. Add only read-only comparison/descriptor arguments."
+        ],
+        "state_transition_invariants": [
+          "No duplicate input owner, no forced extra release on cancel, no use of static conditional enumeration as permission; real legal native contact and target reach required; pure push remains defense; no special from utility flashlight."
+        ],
+        "expected_behavior": [
+          "Each exact marked sweep is priced against ordinary native mode; legal branch resolution handles current chain-only and conditional endpoint; same existing owner executes only admitted route."
+        ],
+        "existing_behavior_to_preserve": [
+          "Parent contact and Gauntlet/twirl scope; correct current defensive specials, exact same native parser, manual priority, emergency protection; no pure-push offense."
+        ],
+        "regression_risks": [
+          "Wrong reload branch, repeated whip with lost native state, handoff falsely fires slash, offense starves mandatory defense, generic special profile wrong armor."
+        ],
+        "development_completion_criteria": [
+          "Each exact marked sweep is priced against ordinary native mode; legal branch resolution handles current chain-only and conditional endpoint; same existing owner executes only admitted route."
+        ],
+        "future_independent_acceptance": [
+          "P2M3 held slash native forced action-end vs actual cancel; each P1 stab timing, reload and target/armor, Phosphor idle/eject_mag/non-eject_mag plus both followups, no ammo/ranged buff inferred; wrong branch/physical override/guard."
+        ],
+        "depends_on": [
+          "C01-HOLD",
+          "C02-CONTEXT",
+          "R01-CHEM",
+          "R01-NATIVE-RECEIPT",
+          "S03-BUDGET",
+          "R01-HITSCAN-GEOMETRY"
+        ],
+        "preserve_parent_unit": true,
+        "executable_validation_authorized": false,
+        "remaining_source_investigation": [],
+        "existing_unit_id": "R01-CONTACT",
+        "additional_identities": [
+          "lasgun_p2_m3",
+          "ogryn_heavystubber_p1_m1",
+          "ogryn_heavystubber_p1_m2",
+          "ogryn_heavystubber_p1_m3",
+          "phosphor_pistol_p1_m1"
+        ],
+        "precise_delta": [
+          "Extend native_special_routes25 descriptor discovery from legal current action ordered chain endpoints (including array/condition branches without start_input); enumerate possible endpoints as static metadata only. Defense _ranged_special_timing25 must use live native admission/resolved action, not lexical earliest or generic true, bind exact branch and actual current scale. Preserve native conditional order and follow-input raw false. For Phosphor extend to current reload action array 476-486 and current whip/whip_from_reload followup edges, callbacks using ReloadStates.calculate_next_state_transition. Do not execute native condition outside current live admission or invent reload state. Each followup is a separate legal press opportunity, not autonomous free continuation.",
+          "Extend existing ordinary-versus-special value caller from shell-only to a typed contact alternative for these exact damaging sweeps; reuse existing melee native damage/stagger/armor and Defense contact geometry/current action deadline, same target and safe available window. P2M3 uses .75 windup and .25 heavy chain plus action-end conditional; P1 M1/M2 .2667-.5, M3 .3-.5 (actual native time scale). Phosphor four actual windows and power/profile, conditional reload action cost/recovery. Compare expected damage/control and native interruption to currently verified ordinary shot; do not count a sweep as bullet or on-ranged-hit buff proc. No fake damage receipt.",
+          "Submit only existing native Defense/Core request (no new writer). Mandatory defense, user input and native busy/guard/charge/held-special ownership win. For held P2M3 C01 retains cancel hold until actual interruption, including action_end forced transition; no extra release or hold extension beyond native generation. Preserve native reload progress and exact current branch."
+        ],
+        "native_references": [
+          {
+            "path": "native_source/Darktide-Source-Code-1.13.4/scripts/utilities/action/action_handler.lua",
+            "lines": "215-247,266-316",
+            "contract": "Native action identity, used input, start and context; terminal and input admission distinct."
+          },
+          {
+            "path": "native_source/Darktide-Source-Code-1.13.4/scripts/utilities/action/action_handler.lua",
+            "lines": "383-429,846-906,1015-1048",
+            "contract": "Buff-adjusted action scale clamped by network/gameplay limits, ordered conditional chain validation, native minimum hold."
+          },
+          {
+            "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/lasguns/settings_templates/lasgun_damage_profile_templates.lua",
+            "lines": "231-390,541-620,699-983,1180-1260",
+            "contract": "P2 M3 inherits charged profile and overrides attack/impact, charge curve and armor; P3 separate armor/finesse/falloff; native slash profile."
+          },
+          {
+            "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/thumpers/settings_templates/thumper_damage_profile_templates.lua",
+            "lines": "24-110",
+            "contract": "light_ogryn_shotgun_tank native attack and impact, not a pure zero-damage push."
+          },
+          {
+            "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/bolters/settings_templates/bolter_damage_profile_templates.lua",
+            "lines": "544-578",
+            "contract": "weapon_special_push is a real damage profile despite name."
+          },
+          {
+            "path": "native_source/Darktide-Source-Code-1.13.4/scripts/extension_systems/weapon/utilities/reload_states.lua",
+            "lines": "1-106",
+            "contract": "Native reload-state progression and calculate_next_state_transition; actual current state, not just declared duration."
+          },
+          {
+            "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/lasguns/lasgun_p2_m3.lua",
+            "lines": "1-1308",
+            "contract": "Complete assigned native template; individual action/condition/transition references below. Resolve registered templates and generated actions using native registry, not filename guessing."
+          },
+          {
+            "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/ogryn_heavystubbers/ogryn_heavystubber_p1_m1.lua",
+            "lines": "1-933",
+            "contract": "Complete assigned native template; individual action/condition/transition references below. Resolve registered templates and generated actions using native registry, not filename guessing."
+          },
+          {
+            "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/ogryn_heavystubbers/ogryn_heavystubber_p1_m2.lua",
+            "lines": "1-933",
+            "contract": "Complete assigned native template; individual action/condition/transition references below. Resolve registered templates and generated actions using native registry, not filename guessing."
+          },
+          {
+            "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/ogryn_heavystubbers/ogryn_heavystubber_p1_m3.lua",
+            "lines": "1-961",
+            "contract": "Complete assigned native template; individual action/condition/transition references below. Resolve registered templates and generated actions using native registry, not filename guessing."
+          },
+          {
+            "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/phosphor_pistol/phosphor_pistol_p1_m1.lua",
+            "lines": "1-1218",
+            "contract": "Complete assigned native template; individual action/condition/transition references below. Resolve registered templates and generated actions using native registry, not filename guessing."
+          }
+        ],
+        "dependencies_to_preserve_or_add": [
+          "C01-HOLD",
+          "C02-CONTEXT",
+          "R01-CHEM",
+          "R01-NATIVE-RECEIPT",
+          "S03-BUDGET",
+          "R01-HITSCAN-GEOMETRY"
+        ],
+        "parent_source": [
+          {
+            "file": "validation/requirements_b18/IMPLEMENTATION_WORK_QUEUE.json",
+            "unit_id": "R01-CONTACT",
+            "priority": "P2",
+            "operation": "ORIGINAL",
+            "original_requirement_ids": [
+              3,
+              4,
+              8,
+              23,
+              24
+            ]
+          },
+          {
+            "file": "validation/requirements_b18/IMPLEMENTATION_WORK_QUEUE.json",
+            "unit_id": "R01-CONTACT",
+            "priority": "P2",
+            "operation": "EXTEND_EXISTING_UNIT",
+            "original_requirement_ids": [
+              "03",
+              "04",
+              "08",
+              "21",
+              "22",
+              "23",
+              "24"
+            ]
+          },
+          {
+            "file": "validation/requirements_b18/IMPLEMENTATION_WORK_QUEUE.json",
+            "unit_id": "R01-CONTACT",
+            "priority": "P2",
+            "operation": "EXTEND_EXISTING",
+            "original_requirement_ids": [
+              3,
+              4,
+              8,
+              21,
+              22,
+              23,
+              24,
+              26,
+              27,
+              50
+            ]
+          }
+        ],
+        "parent_original_requirement_ids": [
+          "03",
+          "04",
+          "08",
+          21,
+          "21",
+          "22",
+          22,
+          "23",
+          23,
+          24,
+          "24",
+          26,
+          27,
+          3,
+          4,
+          50,
+          8
+        ],
+        "parent_merge": "Union scopes, references, required changes, invariants, dependencies and later acceptance. Retain all parent instructions, including other marks. Do not replace parent record or priority."
+      }
+    },
+    {
+      "source": "validation/requirements_b18/IMPLEMENTATION_WORK_QUEUE.json",
+      "contract": {
+        "unit_id": "R01-CONTACT",
+        "operation": "EXTEND_EXISTING_UNIT",
+        "priority": "P2",
+        "priority_contract": {
+          "original_priority": "P2",
+          "prior_priority_history": [
+            {
+              "batch": "FINAL",
+              "priority": "P2"
+            },
+            {
+              "batch": "RANGED_01",
+              "priority": "P2"
+            },
+            {
+              "batch": "RANGED_02",
+              "priority": "P2"
+            },
+            {
+              "batch": "RANGED_03",
+              "priority": "P2"
+            }
+          ],
+          "decision": "Preserve parent priority and all additive dependencies. Do not overwrite any earlier differing priority; original priority retained here. New work ordered after actual declared dependencies; no additional priority promotion."
+        },
+        "change_class": "PRODUCTION",
+        "disposition": "CONFIRMED_PRODUCTION_CHANGE_REQUIRED",
+        "original_requirement_ids": [
+          4,
+          8,
+          21,
+          22,
+          23,
+          24,
+          27
+        ],
+        "assigned_identities": [
+          "ogryn_rippergun_p1_m1",
+          "ogryn_rippergun_p1_m2",
+          "ogryn_rippergun_p1_m3",
+          "ogryn_thumper_p1_m1",
+          "ogryn_thumper_p1_m2",
+          "ogryn_thumper_p1_m3",
+          "shotgun_p2_m1",
+          "shotgun_p2_m3",
+          "shotpistol_shield_p1_m1",
+          "stubrevolver_p1_m1",
+          "stubrevolver_p1_m2"
+        ],
+        "latest_source_precheck": "Read latest branch, committed/pushed/uncommitted state, cited functions and all parent deltas first. If already satisfied, record source evidence and do not duplicate; 0412-02 is not a reset target.",
+        "defect": "Shared shell-specific offensive valuation excludes native damaging stab/bash/sweep. Ripper stab, Thumper bash/alternate, P2 held bash, Shield heavy, Stub whip are exact native contact actions with different kinds/timings; pure push remains defense. No blanket offensive action based on label.",
+        "production_or_acceptance_files": [
+          {
+            "path": "install/mods/SmartDefense/scripts/mods/SmartDefense/SmartDefenseCombatDecisions.lua",
+            "function": "_ranged_push_action_settings, _ranged_special_timing25, _ranged_push_geometry25",
+            "lines": [
+              1779,
+              2058
+            ]
+          },
+          {
+            "path": "install/mods/SmartDefense/scripts/mods/SmartDefense/SmartDefenseCombatDecisions.lua",
+            "function": "_ranged_push_worthwhile",
+            "lines": [
+              3411,
+              3490
+            ]
+          },
+          {
+            "path": "install/mods/SmartDefense/scripts/mods/SmartDefense/SmartDefenseCombatDecisions.lua",
+            "function": "_request_ranged_push",
+            "lines": [
+              3576,
+              3630
+            ]
+          },
+          {
+            "path": "install/mods/SmartCombatCore/scripts/mods/SmartCombatCore/SmartCombatInputAndLifecycle_02.lua",
+            "function": "ranged_push_owned25 / _cancel_ranged_push25",
+            "lines": [
+              40,
+              110
+            ]
+          },
+          {
+            "path": "install/mods/SmartCombatCore/scripts/mods/SmartCombatCore/SmartCombatInputAndLifecycle_02.lua",
+            "function": "parse_input140: hard physical override and early return",
+            "lines": [
+              439,
+              486
+            ]
+          },
+          {
+            "path": "install/mods/SmartCombatCore/scripts/mods/SmartCombatCore/SmartCombatInputAndLifecycle_02.lua",
+            "function": "native ranged special writer, manual handoff and release",
+            "lines": [
+              1086,
+              1215
+            ]
+          },
+          {
+            "path": "install/mods/SmartAiming/scripts/mods/SmartAiming/SmartAimingNativeInput.lua",
+            "function": "native_special_routes25",
+            "lines": [
+              241,
+              320
+            ]
+          },
+          {
+            "path": "install/mods/SmartAiming/scripts/mods/SmartAiming/SmartAimingRuntimeAndLifecycle.lua",
+            "function": "existing special_value137",
+            "lines": [
+              1114,
+              1184
+            ]
+          }
+        ],
+        "native_contract_references": [
+          {
+            "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/ripperguns/ogryn_rippergun_p1_m1.lua",
+            "function": "exact admitted contact branches",
+            "lines": [
+              1,
+              990
+            ]
+          },
+          {
+            "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/ripperguns/ogryn_rippergun_p1_m2.lua",
+            "function": "exact admitted contact branches",
+            "lines": [
+              1,
+              977
+            ]
+          },
+          {
+            "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/ripperguns/ogryn_rippergun_p1_m3.lua",
+            "function": "exact admitted contact branches",
+            "lines": [
+              1,
+              960
+            ]
+          },
+          {
+            "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/thumpers/ogryn_thumper_p1_m1.lua",
+            "function": "exact admitted contact branches",
+            "lines": [
+              1,
+              914
+            ]
+          },
+          {
+            "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/thumpers/ogryn_thumper_p1_m2.lua",
+            "function": "exact admitted contact branches",
+            "lines": [
+              1,
+              926
+            ]
+          },
+          {
+            "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/thumpers/ogryn_thumper_p1_m3.lua",
+            "function": "exact admitted contact branches",
+            "lines": [
+              1,
+              905
+            ]
+          },
+          {
+            "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/shotguns/shotgun_p2_m1.lua",
+            "function": "exact admitted contact branches",
+            "lines": [
+              1,
+              1184
+            ]
+          },
+          {
+            "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/shotguns/shotgun_p2_m3.lua",
+            "function": "exact admitted contact branches",
+            "lines": [
+              1,
+              1177
+            ]
+          },
+          {
+            "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/shotpistol_shield/shotpistol_shield_p1_m1.lua",
+            "function": "exact admitted contact branches",
+            "lines": [
+              1,
+              1608
+            ]
+          },
+          {
+            "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/stub_pistols/stubrevolver_p1_m1.lua",
+            "function": "exact admitted contact branches",
+            "lines": [
+              1,
+              1053
+            ]
+          },
+          {
+            "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/stub_pistols/stubrevolver_p1_m2.lua",
+            "function": "exact admitted contact branches",
+            "lines": [
+              1,
+              956
+            ]
+          }
+        ],
+        "existing_state": "Retain the existing state structures in the cited functions and parent unit(s); add only the identity-scoped fields specified in required_changes.",
+        "required_changes": [
+          {
+            "function": "SmartAimingNativeInput.native_special_routes25 / SmartDefense._ranged_special_timing25",
+            "edit": "Retain native branch order and current legality; add typed scalar description of exact damaging action (kind, damage profile, window, recovery, resource, source generation). Ripper stab, Thumper left/right, P2 light/heavy, Shield heavy, Stub whip each get their own branch; shield light and empty push remain defensive, not ordinary damage forecasts."
+          },
+          {
+            "function": "_ranged_push_worthwhile / existing request and Core writer",
+            "edit": "Compare admitted contact damage/control and startup/recovery against same current target ordinary shot value only where native profile and contact permit. Respect is_push armor modifiers, reach and threats; do not create new offense when ordinary opportunity wins or context unknown. Existing writer rechecks current native edge and exact ownership, commits once. A predicted contact is not hit or terminal."
+          }
+        ],
+        "caller_changes": [
+          "Reuse existing SmartAiming enemy hint/current shot snapshot and existing Defense contact request. Bind to C01 exact cancellation for P2 and Shield, R01 receipt for ordinary alternative."
+        ],
+        "state_transition_invariants": [
+          "No contact beyond current native graph/geometry; no forced false HOLD; no weakening emergency protection; no separate input owner."
+        ],
+        "expected_behavior": [
+          "Exact per-mark native contact description and same-generation ordinary comparison integrated into existing owner."
+        ],
+        "existing_behavior_to_preserve": [
+          "Correct existing defense timings, manual control, native specials and earlier parent contracts."
+        ],
+        "regression_risks": [
+          "Treating weak push as efficient damage, wrong branch from empty shield, dropping windup, extra optional ray cost."
+        ],
+        "development_completion_criteria": [
+          "Exact per-mark native contact description and same-generation ordinary comparison integrated into existing owner."
+        ],
+        "future_independent_acceptance": [
+          "Each actual native branch, ordinary better/blocked/unavailable, armor/target movement, defensive interruption, exact terminal/cancel."
+        ],
+        "depends_on": [
+          "C01-HOLD",
+          "C02-CONTEXT",
+          "R01-CHEM",
+          "R01-NATIVE-RECEIPT",
+          "S03-BUDGET",
+          "R01-HITSCAN-GEOMETRY"
+        ],
+        "dependency_additions": [],
+        "preserve_parent_unit": true,
+        "executable_validation_authorized": false,
+        "remaining_source_investigation": [],
+        "existing_unit_id": "R01-CONTACT",
+        "parent_sources": [
+          {
+            "source": "FINAL",
+            "priority": "P2",
+            "depends_on": [
+              "C01-HOLD",
+              "C02-CONTEXT",
+              "R01-CHEM"
+            ]
+          },
+          {
+            "source": "RANGED_01",
+            "priority": "P2",
+            "depends_on": [
+              "C01-HOLD",
+              "C02-CONTEXT",
+              "R01-NATIVE-RECEIPT"
+            ]
+          },
+          {
+            "source": "RANGED_02",
+            "priority": "P2",
+            "depends_on": [
+              "C01-HOLD",
+              "C02-CONTEXT",
+              "R01-CHEM",
+              "R01-NATIVE-RECEIPT",
+              "S03-BUDGET"
+            ]
+          },
+          {
+            "source": "RANGED_03",
+            "priority": "P2",
+            "depends_on": [
+              "C01-HOLD",
+              "C02-CONTEXT",
+              "R01-CHEM",
+              "R01-NATIVE-RECEIPT",
+              "S03-BUDGET",
+              "R01-HITSCAN-GEOMETRY"
+            ]
+          }
+        ],
+        "precise_delta": [
+          {
+            "function": "SmartAimingNativeInput.native_special_routes25 / SmartDefense._ranged_special_timing25",
+            "edit": "Retain native branch order and current legality; add typed scalar description of exact damaging action (kind, damage profile, window, recovery, resource, source generation). Ripper stab, Thumper left/right, P2 light/heavy, Shield heavy, Stub whip each get their own branch; shield light and empty push remain defensive, not ordinary damage forecasts."
+          },
+          {
+            "function": "_ranged_push_worthwhile / existing request and Core writer",
+            "edit": "Compare admitted contact damage/control and startup/recovery against same current target ordinary shot value only where native profile and contact permit. Respect is_push armor modifiers, reach and threats; do not create new offense when ordinary opportunity wins or context unknown. Existing writer rechecks current native edge and exact ownership, commits once. A predicted contact is not hit or terminal."
+          }
+        ]
+      }
+    }
+  ],
+  "latest_state": "PENDING_LATEST_SOURCE_RECONCILIATION",
+  "validation_status": "NOT_ATTEMPTED",
+  "do_not_execute_validation": true,
+  "additive_runtime_feedback": [
+    {
+      "id": "B18-OFFLINE10-GAMEPLAY-FEEDBACK-20261206/E",
+      "disposition": "PENDING_SOURCE",
+      "contract": "Use actual selected native game attack eligibility and collision configuration for acquisition, planning and commit. Separate visual LOS, generic LOS, native contact, destructible/nonblocking geometry, blocking geometry, stale/unknown. Unknown and blocking remain veto; preserve range, shields, native ownership, world state. No generic through-wall override, collision mutation, door mutation or fabricated hit/damage. No confirmed reproducible door case in log.",
+      "implemented": "Persisted requirement; no generic LOS or geometry change.",
+      "remaining": "Native attack-specific collision/contact contracts in existing targeting and geometry units; reproducible live scenario required for acceptance.",
+      "record": "validation/requirements_b18/INCIDENT_REQUIREMENTS.json",
+      "acceptance": "NOT_ATTEMPTED"
+    },
+    {
+      "id": "B18-OFFLINE22-LOCAL-THREATS-ALLY-PROTECTION-TRUSTED-RESCUE-20261207/M",
+      "disposition": "PARTIAL_SOURCE",
+      "contract": "Prioritize useful prevention of actual current imminent damage to standing visible teammates below local and incapacitated ally danger. Exact victim and current native attack evidence; no prior damage requirement. Preserve selected legal weapon, FOV, geometry, manual/reload and native fire safety; no guaranteed stagger or prevention, no equipment or movement override.",
+      "implemented": [
+        "SmartCombatTeamAwareness.ally_attack22/live_ally_attack22 supports current source-qualified melee windup/sweep, sniper aim/fire, Trapper aiming, Hound leap, Mutant charge and ranged aiming/firing with actual perception target and applicable LOS. No prior damage receipt prerequisite. Recheck exact replicated victim and current native attack before ranking.",
+        "SmartAimingTargetEvaluation.ally_protection22 limits standing protective opportunity to known noncharged hitscan/pellet/single-shell mode and current resource/first-shot delay; known impact requires estimated angle/turn plus startup before impact. Unknown projectile travel or charged action not credited as timely prevention. Same ranking and incumbent owners as L."
+      ],
+      "remaining": [
+        "SmartAimingTargetEvaluation.ally_protection22: actual projectile travel/interrupt efficacy and selected legal non-hitscan response timing not yet integrated; source-qualified unknown-impact phases may establish a protective opportunity, not a confirmed prevention. Current startup/angle estimate is not a guaranteed stagger, actual intercept or kill.",
+        "SmartCombatTeamAwareness.ally_attack22 / live_ally_attack22: independent already-launched projectile-to-victim identity and remaining actual selected melee/ranged/disabler phase families require exact native evidence; inaccessible client phase remains UNKNOWN."
+      ],
+      "record": "validation/requirements_b18/INCIDENT_REQUIREMENTS.json",
+      "supplemental_acceptance": "validation/requirements_b18/acceptance/INCIDENT_CASES.json",
+      "acceptance": "NOT_ATTEMPTED",
+      "latest_source_checkpoint": "OFFLINE-22"
+    }
+  ]
+}

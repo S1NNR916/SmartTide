@@ -1,0 +1,249 @@
+{
+  "unit_id": "MELEE01-ACCEPTANCE",
+  "canonical_class": "ACCEPTANCE_INFRASTRUCTURE",
+  "canonical_priority": "P4",
+  "batch_id": "DEV_53",
+  "original_requirement_ids": [
+    1,
+    2,
+    9,
+    10,
+    12,
+    21,
+    22,
+    23,
+    24,
+    44,
+    47,
+    50
+  ],
+  "dependencies_original_union": [
+    "A04-JIT",
+    "A05-MATRIX",
+    "MELEE01-CONTACT-FORECAST",
+    "MELEE01-ORDERED-BRANCH",
+    "MELEE01-SNAPSHOT",
+    "MELEE01-STICKY-ADMISSION"
+  ],
+  "depends_on_batches": [
+    "DEV_01",
+    "DEV_02",
+    "DEV_03",
+    "DEV_04",
+    "DEV_05",
+    "DEV_06",
+    "DEV_07",
+    "DEV_08",
+    "DEV_09",
+    "DEV_10",
+    "DEV_11",
+    "DEV_12",
+    "DEV_13",
+    "DEV_14",
+    "DEV_15",
+    "DEV_16",
+    "DEV_17",
+    "DEV_18",
+    "DEV_19",
+    "DEV_20",
+    "DEV_21",
+    "DEV_22",
+    "DEV_23",
+    "DEV_24",
+    "DEV_25",
+    "DEV_26",
+    "DEV_27",
+    "DEV_28",
+    "DEV_29",
+    "DEV_30",
+    "DEV_31",
+    "DEV_32",
+    "DEV_33",
+    "DEV_34",
+    "DEV_35",
+    "DEV_36",
+    "DEV_37",
+    "DEV_38",
+    "DEV_39",
+    "DEV_40",
+    "DEV_41",
+    "DEV_42",
+    "DEV_43",
+    "DEV_44",
+    "DEV_45",
+    "DEV_47",
+    "DEV_51"
+  ],
+  "internal_dependency_members": [],
+  "external_evidence_dependencies": [],
+  "binding_resolution_notes": [],
+  "implementation_checklist_deduplicated": [
+    "Extend the existing native_axe_pipeline branch fixtures (not a second harness) with mark-specific source actions and acceptance assertions listed per inventory delta. A manual native special route can prove native admission but must not claim automatic ranking; keep low/high value planner checks distinct.",
+    "Use controlled abort/phase input to the actual bound native owner and explicit expected phase/profile/timing; no fabricated live collision, no synthetic server hit receipts. Verify initial vs delayed forecast and stale owner rejection separately from actual native tick/terminal.",
+    "For seven direct-only axes prove native absence of persistent powered_lane from template/class and reachable actions, not a missing implementation or PASS from a direct attack; authenticated absence through existing A05-MATRIX. Compare ordinary vs special, actual selected name and raw; repeated p1m3/p2/p3m1 direct continuations and native parser reset boundaries.",
+    "Keep all exact historical field IDs and 19 gates, add supplemental cases only as extra current proof; do not change denominator. Preserve existing assertions, no execution during development."
+  ],
+  "defining_contract": {
+    "source": "validation/requirements_b18/IMPLEMENTATION_WORK_QUEUE.json",
+    "contract": {
+      "unit_id": "MELEE01-ACCEPTANCE",
+      "priority": "P4",
+      "change_class": "validation",
+      "disposition": "ACCEPTANCE_INFRASTRUCTURE_CHANGE_REQUIRED",
+      "original_requirement_ids": [
+        1,
+        2,
+        9,
+        10,
+        12,
+        21,
+        22,
+        23,
+        24,
+        44,
+        47,
+        50
+      ],
+      "affected_identities": [
+        "chainsword_2h_p1_m1",
+        "chainsword_2h_p1_m2",
+        "chainsword_p1_m1",
+        "chainsword_p1_m2",
+        "chainaxe_p1_m1",
+        "chainaxe_p1_m2",
+        "combataxe_p1_m1",
+        "combataxe_p1_m2",
+        "combataxe_p1_m3",
+        "combataxe_p2_m1",
+        "combataxe_p2_m2",
+        "combataxe_p2_m3",
+        "combataxe_p3_m1",
+        "combataxe_p3_m2",
+        "combataxe_p3_m3"
+      ],
+      "dependencies": [
+        "MELEE01-STICKY-ADMISSION",
+        "MELEE01-CONTACT-FORECAST",
+        "MELEE01-SNAPSHOT",
+        "MELEE01-ORDERED-BRANCH",
+        "A05-MATRIX",
+        "A04-JIT"
+      ],
+      "defect": "All 390 original positions have mapped cases or native absence tags (383 mapped, 7 powered_lane absence). Current shared harness registers branches but controlled ordinary/activation/terminal proof does not by itself establish delayed sticky geometry/hits, projected branch correctness, native admission lock or each direct-special sequence. Add field-specific evidence to existing fixtures; retain historical denominators and direct absence proof.",
+      "production_or_acceptance_files": [
+        {
+          "path": "validation/harness/test143.lua",
+          "functions_and_lines": "bind_melee_native_actions:547+; native_axe_pipeline:972+; special cases:1930-2266; light/heavy:2839+; transitions:2884+; per-mark registrations:3104-3119"
+        },
+        {
+          "path": "validation/CURRENT_MATRIX_CASES_143.csv",
+          "functions_and_lines": "existing 26 positions per mark; preserve all 1846 melee positions"
+        },
+        {
+          "path": "validation/current_acceptance18.py",
+          "functions_and_lines": "existing report field proof 456-470,575-612; integrate with A05-MATRIX"
+        }
+      ],
+      "native_references": [
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/extension_systems/weapon/actions/action_sweep.lua",
+          "functions_and_lines": "allow_chain_actions, _can_start_stickyness, _start_hit_stickyness, _update_hit_stickyness; real collision remains external"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/utilities/action/action_handler.lua",
+          "functions_and_lines": "actual start, ordered link and terminal"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/combat_axes/settings_templates/combat_axe_damage_profile_templates.lua",
+          "functions_and_lines": "direct special and folded damage-profile definitions/overrides"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/chain_swords_2h/chainsword_2h_p1_m1.lua",
+          "functions_and_lines": "see individual mark record and action/condition/sticky source ranges in batch delta"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/chain_swords_2h/chainsword_2h_p1_m2.lua",
+          "functions_and_lines": "see individual mark record and action/condition/sticky source ranges in batch delta"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/chain_swords/chainsword_p1_m1.lua",
+          "functions_and_lines": "see individual mark record and action/condition/sticky source ranges in batch delta"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/chain_swords/chainsword_p1_m2.lua",
+          "functions_and_lines": "see individual mark record and action/condition/sticky source ranges in batch delta"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/chain_axes/chainaxe_p1_m1.lua",
+          "functions_and_lines": "see individual mark record and action/condition/sticky source ranges in batch delta"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/chain_axes/chainaxe_p1_m2.lua",
+          "functions_and_lines": "see individual mark record and action/condition/sticky source ranges in batch delta"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/combat_axes/combataxe_p1_m1.lua",
+          "functions_and_lines": "see individual mark record and action/condition/sticky source ranges in batch delta"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/combat_axes/combataxe_p1_m2.lua",
+          "functions_and_lines": "see individual mark record and action/condition/sticky source ranges in batch delta"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/combat_axes/combataxe_p1_m3.lua",
+          "functions_and_lines": "see individual mark record and action/condition/sticky source ranges in batch delta"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/combat_axes/combataxe_p2_m1.lua",
+          "functions_and_lines": "see individual mark record and action/condition/sticky source ranges in batch delta"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/combat_axes/combataxe_p2_m2.lua",
+          "functions_and_lines": "see individual mark record and action/condition/sticky source ranges in batch delta"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/combat_axes/combataxe_p2_m3.lua",
+          "functions_and_lines": "see individual mark record and action/condition/sticky source ranges in batch delta"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/combat_axes/combataxe_p3_m1.lua",
+          "functions_and_lines": "see individual mark record and action/condition/sticky source ranges in batch delta"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/combat_axes/combataxe_p3_m2.lua",
+          "functions_and_lines": "see individual mark record and action/condition/sticky source ranges in batch delta"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/combat_axes/combataxe_p3_m3.lua",
+          "functions_and_lines": "see individual mark record and action/condition/sticky source ranges in batch delta"
+        }
+      ],
+      "existing_state": "native_axe_pipeline, native_actions.starts/finishes, exact action context/start/raw, controlled engine geometry boundaries, per-mark matrix registrations, existing native special fixture family and native absence gate.",
+      "required_edits": [
+        "Extend the existing native_axe_pipeline branch fixtures (not a second harness) with mark-specific source actions and acceptance assertions listed per inventory delta. A manual native special route can prove native admission but must not claim automatic ranking; keep low/high value planner checks distinct.",
+        "Use controlled abort/phase input to the actual bound native owner and explicit expected phase/profile/timing; no fabricated live collision, no synthetic server hit receipts. Verify initial vs delayed forecast and stale owner rejection separately from actual native tick/terminal.",
+        "For seven direct-only axes prove native absence of persistent powered_lane from template/class and reachable actions, not a missing implementation or PASS from a direct attack; authenticated absence through existing A05-MATRIX. Compare ordinary vs special, actual selected name and raw; repeated p1m3/p2/p3m1 direct continuations and native parser reset boundaries.",
+        "Keep all exact historical field IDs and 19 gates, add supplemental cases only as extra current proof; do not change denominator. Preserve existing assertions, no execution during development."
+      ],
+      "invariants": [
+        "390 assigned original positions, 383 mapped, 7 native absence tags; no global denominator changes.",
+        "No generic PASS promoted to mark-specific sticky, branch, resource, effect, or powered-lane proof.",
+        "No historical result transferred to new candidate."
+      ],
+      "development_completion": [
+        "Existing harness registration and field-specific receipt mapping written for all mark-specific scenarios; no test execution.",
+        "Exact source-native absence intake and correct evidence scope."
+      ],
+      "future_acceptance": [
+        "Run later only after explicit authorization and A04-JIT prerequisites, actual LuaJIT 2.1, exact candidate receipts.",
+        "Native/live real damage, interruption, fixed phase and owner observations; measure performance separately."
+      ],
+      "latest_source_precheck": "Inspect latest actual committed/pushed and uncommitted repository state and cited functions before edit; preserve newer equivalent fix. 0412-02 is evidence, not reset target. No execution or validation. After each coherent production change update CURRENT_SCOPE_143.json and WORK_STATE.md, commit and immediately push smartfamily-143-b18. Keep acceptance infrastructure separate. Preserve AGENTS.md workflow.",
+      "remaining_source_investigation": []
+    }
+  },
+  "additive_contracts": [],
+  "latest_state": "PENDING_LATEST_SOURCE_RECONCILIATION",
+  "validation_status": "NOT_ATTEMPTED",
+  "do_not_execute_validation": true
+}

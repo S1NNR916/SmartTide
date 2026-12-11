@@ -1,0 +1,1386 @@
+local localization = {
+    automatic_curio_allow_manual_preset_migration31 = {
+        en = "Allow verified Curio replacement in manual saved presets",
+        pl = "Zezwalaj na potwierdzoną podmianę Curio w ręcznych presetach",
+    },
+    automatic_curio_allow_manual_preset_migration31_tooltip = {
+        en = "Off by default. Manual and unmarked saved presets remain protected. Enable to consent to replacing a saved Curio reference after a verified better replacement and native readback. Automated SmartPokuty Curio slots with matching provenance may follow their own verified replacement. Godroll Curios are never automatically deleted.",
+        pl = "Domyślnie wyłączone. Ręczne i nieoznaczone zapisane presety pozostają chronione. Włączenie zezwala na zmianę zapisanej referencji Curio po potwierdzeniu lepszego zastępstwa i odczycie natywnego wyniku. Automatyczne sloty SmartPokuty z potwierdzonym pochodzeniem mogą podążać za swoją podmianą. Idealne Curio nigdy nie są automatycznie usuwane.",
+    },
+    automatic_melk_buy_level30_enabled = {
+        en = "Sire Melk: automatic purchases at level 30+ (NO Wounds)",
+        pl = "Sire Melk: automatyczne zakupy od poziomu 30 (BEZ Wounds)",
+    },
+    automatic_melk_buy_level30_enabled_tooltip = {
+        en = "ON by default from modpack 4.5.48. With the main automatic buyer enabled, scans Melk only for selected characters whose native current_level is at least 30. Unknown levels and characters below 30 are skipped. Keeps existing godroll, Curio improvement, ownership and wallet checks. Never buys Wounds or mystery offers. Uses a new setting ID so the former default-OFF flag does not prevent activation. Turning this OFF stops new Melk purchases; it cannot undo a dispatched purchase. Armoury and your character exclusions remain unchanged.",
+        pl = "Domyślnie WŁĄCZONE od 4.5.48. Przy włączonym głównym automacie sprawdza Melka dla wybranych postaci z natywnym poziomem >= 30. Niższy lub nieznany poziom jest pomijany. Zachowuje filtry idealnych rolli, ulepszeń Curio, limity posiadania oraz kontrolę portfela. Bez Wounds i ofert losowych. Nowy identyfikator zastępuje dawną opcję domyślnie OFF. Wyłączenie zatrzymuje nowe zakupy, ale nie cofa już wysłanego zakupu. Armoury i wykluczenia postaci pozostają bez zmian.",
+    },
+	inventory_search_group = {
+		en = "Equipment Text Search",
+	},
+	enable_inventory_search = {
+		en = "Enable Equipment Text Search",
+	},
+	enable_inventory_search_tooltip = {
+		en = "Adds a bounded, live equipment search field to weapon and Curio inventory, Hadron, Armoury Exchange, GlobalStore, and Melk item views. Disabling this hides the field, clears its session state, and removes all search filtering and ranking. Cosmetics are not changed.",
+	},
+	enable_inventory_search_brunt = {
+		en = "Enable search in Brunt's Armoury",
+	},
+	enable_inventory_search_brunt_tooltip = {
+		en = "Off by default. Adds Equipment Text Search to Brunt's Armoury. Reopen Brunt's Armoury after changing this setting. Search reorders the existing weapon-family buttons without rebuilding them.",
+	},
+	enable_inventory_search_melk = {
+		en = "Enable search in Sire Melk's Requisitorium",
+	},
+	enable_inventory_search_melk_tooltip = {
+		en = "Adds Equipment Text Search to Limited Time Acquisitions and GlobalStore Multi-Operative Supply. Reopen the affected Melk view after changing this setting.",
+	},
+	inventory_search_non_match_behavior = {
+		en = "Unmatched item behavior",
+	},
+	inventory_search_non_match_behavior_tooltip = {
+		en = "Unchanged promotes matches while keeping unmatched cards fully visible. Dim promotes matches and fades unmatched cards. Hide removes unmatched cards. Every mode preserves Darktide's native tab and eligibility filters.",
+	},
+	inventory_search_non_match_unchanged = {
+		en = "Unchanged",
+	},
+	inventory_search_non_match_dim = {
+		en = "Dim",
+	},
+	inventory_search_non_match_hide = {
+		en = "Hide",
+	},
+	inventory_search_remember_query = {
+		en = "Remember searches during this game session",
+	},
+	inventory_search_remember_query_tooltip = {
+		en = "Off by default. When enabled, only the bounded text query is remembered for this character and view family until a character change, mod reload, game exit, or mod disable.",
+	},
+	inventory_search_focus_keybind = {
+		en = "Search focus keybind",
+	},
+	inventory_search_focus_keybind_tooltip = {
+		en = "Optional. Off avoids conflicts by default. Choose an action to focus the current view's search field; Escape defocuses it before the next Escape can close the view.",
+	},
+	inventory_search_spacing_group = {
+		en = "Search field spacing",
+	},
+	inventory_search_inventory_top_padding = {
+		en = "Inventory: top padding",
+	},
+	inventory_search_inventory_bottom_padding = {
+		en = "Inventory: bottom padding",
+	},
+	inventory_search_armoury_top_padding = {
+		en = "Armoury: top padding",
+	},
+	inventory_search_armoury_bottom_padding = {
+		en = "Armoury: bottom padding",
+	},
+	inventory_search_hadron_top_padding = {
+		en = "Hadron: top padding",
+	},
+	inventory_search_hadron_bottom_padding = {
+		en = "Hadron: bottom padding",
+	},
+	inventory_search_melk_limited_top_padding = {
+		en = "Melk Limited Time: top padding",
+	},
+	inventory_search_melk_limited_bottom_padding = {
+		en = "Melk Limited Time: bottom padding",
+	},
+	inventory_search_melk_multi_top_padding = {
+		en = "Melk Multi-Operative: top padding",
+	},
+	inventory_search_melk_multi_bottom_padding = {
+		en = "Melk Multi-Operative: bottom padding",
+	},
+	inventory_search_spacing_reopen_tooltip = {
+		en = "Pixel spacing for the Equipment Text Search field. Top padding controls header-to-field clearance; bottom padding controls the reserved field-to-card space. Reopen the affected item view after changing this value.",
+	},
+	inventory_search_placeholder = {
+		en = "Search: sword & uncanny & flak",
+	},
+	inventory_search_curio_placeholder = {
+		en = "Search: toughness & health & revive",
+	},
+	inventory_options_controller_focus_keybind = {
+		en = "Items / widget focus keybind",
+	},
+	inventory_options_controller_focus_keybind_tooltip = {
+		en = "Switches controller focus between the inventory item grid and BetterInventory's options widget. RT is unused by Darktide's native melee, ranged and Curio inventory controls.",
+	},
+	inventory_options_controller_focus_keybind_rt = {
+		en = "[D / RT]",
+	},
+	inventory_options_controller_focus_legend = {
+		en = "Items / Widget Focus",
+	},
+	item_sorting_mod_header = {
+		en = "ItemSorting mod",
+	},
+	inventory_discard_management_inventory_label = {
+		en = "Manual/Automated Item Discard Management",
+	},
+	inventory_manual_discard_management_inventory_label = {
+		en = "Manual Item Discard Management",
+	},
+	inventory_automated_discard_management_inventory_label = {
+		en = "Automated Item Discard Management",
+	},
+	experimental_quick_discard_group = {
+		en = "Manual/Automated Item Discard Management",
+	},
+	quick_discard_mode = {
+		en = "Discard mode",
+	},
+	quick_discard_mode_tooltip = {
+		en = "Manual only discards when you press the inventory button and confirm. Automated performs one protected cleanup pass after each Morningstar entry, following a five-second readiness delay. The manual button remains available in either mode.",
+	},
+	quick_discard_mode_manual = {
+		en = "Manual",
+	},
+	quick_discard_mode_automatic = {
+		en = "Automated",
+	},
+	quick_discard_skip_automatic_confirmation = {
+		en = "Skip confirmation prompts",
+	},
+	quick_discard_skip_automatic_confirmation_tooltip = {
+		en = "Automated mode only. When enabled, the once-per-Morningstar cleanup permanently discards all currently eligible items without asking first. The manual inventory button always retains its confirmation.",
+	},
+	quick_discard_rarity = {
+		en = "Discard rarity threshold",
+	},
+	quick_discard_rarity_tooltip = {
+		en = "Only items at this rarity or below are considered. The compact selector in the inventory cycles through the same saved value.",
+	},
+	quick_discard_rarity_1 = {
+		en = "Profane",
+	},
+	quick_discard_rarity_2 = {
+		en = "Redeemed",
+	},
+	quick_discard_rarity_3 = {
+		en = "Anointed",
+	},
+	quick_discard_rarity_4 = {
+		en = "Exalted",
+	},
+	quick_discard_rarity_5 = {
+		en = "Transcendent",
+	},
+	quick_discard_max_item_level = {
+		en = "Maximum item level to discard",
+	},
+	quick_discard_max_item_level_tooltip = {
+		en = "Items above this displayed item level are protected even when their rarity matches. Set this conservatively while testing the feature.",
+	},
+	quick_discard_protect_above_equipped_level = {
+		en = "Do not discard higher item level than equipped",
+	},
+	quick_discard_protect_above_equipped_level_tooltip = {
+		en = "Protects an item when its displayed item level exceeds the highest equipped item of the same category across the active and every saved loadout. Melee weapons, ranged weapons and Curios are compared separately.",
+	},
+	quick_discard_include_melee = {
+		en = "Allow melee weapons",
+	},
+	quick_discard_include_ranged = {
+		en = "Allow ranged weapons",
+	},
+	quick_discard_include_curios = {
+		en = "Allow Curios",
+	},
+	quick_discard_protect_perfect_weapons = {
+		en = "Do not discard perfect-roll weapons",
+	},
+	quick_discard_protect_perfect_weapons_tooltip = {
+		en = "Protects weapons that already have, or Darktide's maximum-expertise preview predicts will have, four displayed attributes at 80 plus one at 60 or higher. A completed raw 380 allocation can display 381 or 382 because each attribute is rounded independently.",
+	},
+	quick_discard_protect_health_roll_curios = {
+		en = "Only keep Curios of this minimum Health roll or higher",
+	},
+	quick_discard_protect_health_roll_curios_tooltip = {
+		en = "For Health Curios, this threshold takes precedence over minimum item level: rolls below it remain eligible for discard even when their item level would otherwise be protected. Disabled by default.",
+	},
+	quick_discard_curio_health_roll = {
+		en = "Minimum Health roll to keep (%%)",
+	},
+	quick_discard_curio_health_roll_tooltip = {
+		en = "Health Curios at or above this primary-roll value are protected. The comparison is inclusive. The default is 21%%.",
+	},
+	quick_discard_protect_toughness_roll_curios = {
+		en = "Only keep Curios of this minimum Toughness roll or higher",
+	},
+	quick_discard_protect_toughness_roll_curios_tooltip = {
+		en = "For Toughness Curios, this threshold takes precedence over minimum item level: rolls below it remain eligible for discard even when their item level would otherwise be protected. Disabled by default.",
+	},
+	quick_discard_curio_toughness_roll = {
+		en = "Minimum Toughness roll to keep (%%)",
+	},
+	quick_discard_curio_toughness_roll_tooltip = {
+		en = "Toughness Curios at or above this primary-roll value are protected. The comparison is inclusive. The default is 17%%.",
+	},
+	quick_discard_protect_high_level_curios = {
+		en = "Keep curios of a minimum item level",
+	},
+	quick_discard_protect_high_level_curios_tooltip = {
+		en = "Protects enabled Curio types at or above the configured minimum item level, regardless of rarity. Enabled Health and Toughness roll thresholds take precedence for their matching primary type; Wound and Stamina Curios continue to use this item-level rule.",
+	},
+	quick_discard_curio_protection_level = {
+		en = "Minimum item level to keep curios",
+	},
+	quick_discard_curio_protection_level_tooltip = {
+		en = "Curios at or above this displayed item level are protected when their primary blessing type is enabled below, except Health or Toughness Curios governed by an enabled primary-roll threshold. This setting is shown only while minimum-item-level Curio protection is enabled. The default is 410.",
+	},
+	quick_discard_keep_health_curios = {
+		en = "Keep Health Curios",
+	},
+	quick_discard_keep_toughness_curios = {
+		en = "Keep Toughness Curios",
+	},
+	quick_discard_keep_wound_curios = {
+		en = "Keep Wound Curios",
+	},
+	quick_discard_keep_stamina_curios = {
+		en = "Keep Stamina Curios",
+	},
+	quick_discard_keep_curio_type_tooltip = {
+		en = "Selects the Curio primary blessing types eligible for protection. An enabled Health or Toughness roll threshold takes precedence for its matching type; Wound and Stamina Curios use item level. All types default to enabled; unknown future types fail safe when a roll criterion is active.",
+	},
+	quick_discard_show_type_breakdown = {
+		en = "Show equipment-type counts in confirmation",
+	},
+	quick_discard_show_type_breakdown_tooltip = {
+		en = "Adds melee weapon, ranged weapon and Curio counts to each rarity line in the quick-discard confirmation. This presentation option is available only in mod options and is enabled by default.",
+	},
+	quick_discard_show_summary_notification = {
+		en = "Show automated discard notification",
+	},
+	quick_discard_show_summary_notification_tooltip = {
+		en = "Shows a native notification after the backend confirms an automated discard, with discarded item counts colored by rarity. Manual discard completion remains owned by Darktide's native inventory flow.",
+	},
+	quick_discard_disable_no_eligible_notification = {
+		en = "Disable notification when no eligible discard items are found",
+	},
+	quick_discard_disable_no_eligible_notification_tooltip = {
+		en = "Suppresses the Morningstar automatic-discard notification when no items match the current filters. Successful discard notifications are unaffected.",
+	},
+	automatic_curio_buyer_group = {
+		en = "Automatic Curio Buyer",
+	},
+	automatic_curio_scan_operative_selection = {
+		en = "Scan and purchase from Operative Selection",
+	},
+	automatic_curio_scan_operative_selection_tooltip = {
+		en = "Allows the Automatic Curio Buyer to run while the Operative Selection screen is open. Enabled by default when Automatic Curio Buyer is enabled. It still respects the store-rotation throttle and never waits for a selected Morningstar player.",
+	},
+	automatic_curio_once_per_store_rotation = {
+		en = "Scan at most once per store rotation",
+	},
+	automatic_curio_once_per_store_rotation_tooltip = {
+		en = "When enabled, Morningstar and Operative Selection share one account-scoped Armoury rotation gate. A scan at 17:06 permits the next scan after the store reset at 18:00; this is not a rolling 60-minute timer. Enabled by default.",
+	},
+	automatic_curio_rescan_on_store_refresh = {
+		en = "Rescan when store refreshes while idle",
+	},
+	automatic_curio_rescan_on_store_refresh_tooltip = {
+		en = "When enabled, performs one additional pass after the next Armoury store reset if you remain in an eligible screen. A scan just before reset can therefore be followed by another scan just after reset. Enabled by default.",
+	},
+	automatic_curio_favorite_purchased_curios = {
+		en = "Automatically favorite purchased Curios",
+	},
+	automatic_curio_favorite_purchased_curios_tooltip = {
+		en = "Favorites Curios after the Automatic Curio Buyer confirms their purchase. This is separate from manual Armoury purchases and is disabled by default.",
+	},
+	automatic_curio_godroll_group = {
+		en = "GodRoll Weapons",
+		pl = "Bronie - idealny roll",
+	},
+	automatic_curio_godroll_enabled = {
+		en = "Build and smart-upgrade the GodRoll Mk collection",
+		pl = "Kompletuj i smart-ulepszaj kolekcję idealnych rolli Mk",
+	},
+	automatic_curio_godroll_enabled_tooltip = {
+		en = "Buy only strict gold #1 GodRoll weapons approved by God Stat Checker; missing exact Mk variants have first priority. When a family already has that Mk, buy another strict #1 copy (even the same store Mk) if its Power exceeds the weakest compatible Mk keeper by at least 25. The comparison uses the BEST owned strict #1 copy per Mk, not irrelevant weak duplicates. A purchase needs only the actual Armoury gold/credit price: no Plasteel, Diamantine, crafting quote, or 20,000-credit upgrade reserve. In the hub, the new spare may automatically switch to a weaker unlocked Mk when safe. Crafting, T4 restoration and auto-equip are separate later steps: the prepared old weapon is preserved until its rarity and valuable T4 traits are reproduced. Saved loadouts and unsafe Mk changes remain protected. Curios and non-GodRoll inventory ranking keep their existing rules.",
+		pl = "Kupuje wyłącznie bronie ze ścisłym złotym idealnym rollem #1 zaakceptowanym przez God Stat Checker; brakujące dokładne warianty Mk mają pierwszy priorytet. Jeśli dany Mk jest już posiadany, kupuje kolejną kopię (także tego samego sklepowego Mk), gdy jej Power jest co najmniej o 25 wyższy niż najlepszy egzemplarz najsłabszego kompatybilnego Mk w rodzinie. Porównuje NAJLEPSZE posiadane egzemplarze każdego Mk, a nie przypadkowe słabe duplikaty. Zakup wymaga tylko rzeczywistej ceny gold/credits ze sklepu: bez Plasteelu, Diamantyny, wyceny craftingu ani rezerwy 20 000 kredytów. W hubie nowa kopia może automatycznie przejść na słabszy odblokowany Mk, jeśli jest to bezpieczne. Crafting, odtworzenie T4 i założenie broni są osobnymi późniejszymi krokami. Stara przygotowana broń pozostaje, dopóki jej rzadkość i wartościowe T4 nie zostaną zachowane. Zapisane loadouty i niepewne zmiany Mk są chronione. Zasady Curio i rankingu nieidealnych rolli pozostają bez zmian.",
+	},
+	automatic_curio_godroll_favorite = {
+		en = "Automatically favorite GodRolls",
+		pl = "Automatycznie dodawaj idealne rolle do ulubionych",
+	},
+	automatic_curio_godroll_favorite_tooltip = {
+		en = "Favorites every confirmed gold #1 GodRoll purchase on the correct operative and also marks already-owned qualifying GodRolls as favorites during the scan.",
+		pl = "Dodaje do ulubionych każdy potwierdzony zakup złotego idealnego rolla #1 na właściwej postaci oraz oznacza podczas skanu już posiadane kwalifikujące się idealne rolle.",
+	},
+    bi_material_priority46 = {en="Material priority (known trade-off)",pl="Priorytet materiałów (znany kompromis)"},
+    bi_material_priority46_tooltip = {en="For consolidation only: materials first, credits only if materials equal. Cross-material replacement purchases remain deferred.",pl="Do konsolidacji: materiały pierwsze, kredyty tylko przy równych materiałach. Zakup przy kompromisie między materiałami pozostaje odroczony."},
+    bi_diamantine_first46 = {en="Diamantine first",pl="Najpierw diamantine"},
+    bi_plasteel_first46 = {en="Plasteel first",pl="Najpierw plasteel"},
+	automatic_curio_godroll_cleanup_weaker_copies = {
+		en = "Process surplus weaker GodRoll/non-GodRoll copies",
+		pl = "Przetwarzaj nadmiarowe słabsze kopie idealnych i nieidealnych rolli",
+	},
+	automatic_curio_godroll_cleanup_weaker_copies_tooltip = {
+		en = "Verified surplus weapons use native Mastery when eligible and useful; otherwise legal sale. Power is not a global cleanup gate. No paid rarity upgrade of ordinary surplus. Curio replacement keeps max(0, 3 - verified Godrolls) ordinary copies per primary type, independent of native template. Primary bonus and perk quality rank the temporary keepers. All Godroll Curios, complete three-Tier-IV sets, favorites, locks, equipped items, saved presets, SmartPokuty reservations and uncertain transactions stay protected. Native deletion requires a fresh quota/protection check and confirmed absence.",
+		pl = "Potwierdzony nadmiar broni trafia do natywnego Mastery, gdy jest legalne i użyteczne, albo do legalnej sprzedaży. Power nie jest globalną bramką cleanup. Zwykły nadmiar nie jest płatnie podnoszony do wyższego rarity. Dla każdego typu Curio pozostaje max(0, 3 - potwierdzone Godrolle) zwykłych sztuk, niezależnie od wariantu. Pierwszeństwo mają wartość głównego bonusu i jakość perków. Chronione pozostają wszystkie Godrolle Curio, komplet trzech perków T4, ulubione, zablokowane, wyposażone, zapisane presety, rezerwacje SmartPokuty i niepewne transakcje. Usunięcie wymaga świeżego liczenia, ochrony i potwierdzenia nieobecności.",
+	},
+	automatic_curio_godroll_auto_equip_better_non_godroll = {
+		en = "Auto-equip a better owned non-GodRoll",
+		pl = "Automatycznie zakładaj lepszy posiadany nieidealny roll",
+	},
+	automatic_curio_godroll_auto_equip_better_non_godroll_tooltip = {
+		en = "Uses only drops/already-owned weapons and spends no currency. Runs only while the equipped weapon is not a GodRoll and no same-family GodRoll is owned. It prefers the same Mk; a different Mk may be used only if it can be safely switched to the equipped Mk and remains objectively better.",
+		pl = "Używa wyłącznie dropów i broni już posiadanych, bez wydawania waluty. Działa tylko wtedy, gdy założona broń nie jest idealnym rollem i nie ma posiadanego idealnego rolla tej samej rodziny. Preferuje ten sam Mk; inny Mk może zostać użyty tylko wtedy, gdy da się go bezpiecznie przełączyć na Mk aktualnie założonej broni i po zmianie nadal jest obiektywnie lepszy.",
+	},
+	automatic_curio_godroll_auto_empower = {
+		en = "Automatically Empower mature GodRolls",
+		pl = "Automatycznie dociągaj do 500 dojrzałe idealne rolle",
+	},
+	automatic_curio_godroll_auto_empower_tooltip = {
+		en = "Runs only after the Armoury scan and any smart buy/resell replacement, so a better base is chosen before materials are sunk into the current weapon. Equipped gold #1 GodRolls with all two perks and two blessings at Tier IV are Empowered from Power 400 upward, ranged first and melee second, one +10 step at a time while resources allow and while preserving at least 20,000 credits. Inventory GodRolls are considered only after both currently equipped weapons are Power 500; they require Power 440+, full Tier IV, and are processed ranged before melee. Curios are never included.",
+		pl = "Działa dopiero po skanie Armoury i ewentualnej inteligentnej podmianie buy/resell, więc lepsza baza jest wybierana zanim materiały zostaną wydane na obecną broń. Wyposażone złote idealne rolle #1 z dwoma atutami i dwoma błogosławieństwami poziomu IV są dociągane od Power 400, najpierw broń dystansowa, potem broń do walki wręcz, po jednym kroku +10 tak długo, jak pozwalają surowce i przy zachowaniu co najmniej 20 000 kredytów. Idealne rolle w inwentarzu są ruszane dopiero, gdy obie aktualnie wyposażone bronie mają Power 500; wymagają Power 440+ i pełnego poziomu IV. Curio nigdy nie są objęte tą funkcją.",
+	},
+    h40_auto_craft117_enabled = {
+        en = "H40 one-time 2+2, targeted Mastery and protected Empower",
+        pl = "H40: jednorazowe 2+2, priorytetowe Mastery i chroniony Empower",
+    },
+    h40_auto_craft117_enabled_tooltip = {
+        en = "Optional account-wide automation for H40 candidate profiles. Keeps matching Tier IV traits regardless of slot, respects manual edits and stable weapon IDs, reserves 100k credits/3k materials for traits, 150k for Mastery and 100k/5k materials for Empower. Unknown profile, mark, cost or unlock blocks writes safely. Off by default until profiles are reviewed.",
+        pl = "Opcjonalny automat H40 dla profili-kandydatow. Respektuje zgodne T4 niezaleznie od slotu, reczne zmiany i UUID broni. Minimalna rezerwa: 100k/3k/3k dla perkow/blessingow, 150k dla Mastery i 100k/5k/5k dla Empower. Brak pewnego profilu/ceny/odblokowania blokuje operacje. Domyslnie OFF: sprawdz cele przed wlaczeniem.",
+    },
+	option_requires_automatic_curio_godroll = {
+		en = "Requires GodRoll weapon buying.",
+		pl = "Wymaga włączonego kupowania broni z idealnym rollem.",
+	},
+	automatic_curio_min_item_level = {
+		en = "Minimum curio item level to acquire",
+	},
+	automatic_curio_min_item_level_tooltip = {
+		en = "Only Armoury Curios at or above this displayed item level are eligible. HOTFIX51 uses 0 by default: item level does not prevent acquiring the first three temporary Curios; later purchases must be GodRolls.",
+		pl = "Kwalifikują się Curio z Armoury o poziomie równym temu progowi lub wyższym. HOTFIX51 domyślnie używa 0: poziom przedmiotu nie blokuje pierwszych trzech tymczasowych Curio, kolejne zakupy wymagają idealnego rolla.",
+	},
+	automatic_curio_owned_target_per_stat = {
+		en = "Owned Curio target per primary stat",
+	},
+	automatic_curio_owned_target_per_stat_tooltip = {
+		en = "Operational Curio pool: three useful items per primary type. Verified Godrolls replace ordinary keepers across all templates. Collection goal: three Godrolls per primary type and native template, even when the total for that type exceeds three. Wounds purchases still require complete Health, Toughness and Stamina collections; once unlocked their target is also three per native template. No Godroll Curio is automatically deleted. Zero disables acquisition/cleanup through this setting; default is 3.",
+		pl = "Pula użytkowa Curio: trzy przydatne sztuki danego bonusu głównego. Potwierdzone Godrolle zastępują zwykłe sztuki niezależnie od wariantu. Cel kolekcji: trzy Godrolle każdego typu i natywnego template, również po przekroczeniu trzech sztuk całego typu. Zakup ran nadal wymaga ukończenia kolekcji zdrowia, odporności i staminy; po odblokowaniu cel ran także wynosi trzy na template. Automat nigdy nie usuwa Godrolli Curio. Zero wyłącza zakup/cleanup sterowany tą opcją; domyślnie 3.",
+	},
+	automatic_curio_diagnostic_logging = {
+		en = "Enable detailed diagnostic logging",
+	},
+	automatic_curio_diagnostic_logging_tooltip = {
+		en = "Writes per-character, per-Curio and revalidation details to Darktide's shared session log during the single Morningstar scan. Disabled by default to minimize disk-log growth; failures are still logged.",
+	},
+	automatic_curio_disable_no_eligible_notification = {
+		en = "Disable notification when no eligible Curios are found",
+	},
+	automatic_curio_disable_no_eligible_notification_tooltip = {
+		en = "Suppresses the Automatic Curio Buyer notification when no Curios match the current filters. Purchase, insufficient-funds and failure notifications are unaffected.",
+	},
+	automatic_curio_target_mode = {
+		en = "Curio acquisition targets",
+	},
+	automatic_curio_target_mode_tooltip = {
+		en = "Characters is the default and lets each discovered operative be enabled independently. Classes applies each class checkbox to every operative of that class. New characters are enabled automatically; a confirmed empty character scan safely falls back to Classes.",
+	},
+	automatic_curio_target_mode_classes = {
+		en = "Classes",
+	},
+	automatic_curio_target_mode_characters = {
+		en = "Characters",
+	},
+	automatic_curio_target_mode_inventory_suffix = {
+		en = "to acquire curios:",
+	},
+	automatic_curio_types_group = {
+		en = "Curio types we are looking for:",
+	},
+	automatic_curio_buy_health = {
+		en = "Health",
+	},
+	automatic_curio_min_health = {
+		en = "Minimum Health (%%)",
+	},
+	automatic_curio_min_health_tooltip = {
+		en = "Hard floor for Health Curios before progressive ranking. 0 means no primary-roll floor; v4.5.9 defaults to 0 so weaker temporary copies can be improved over time. The comparison is inclusive.",
+		pl = "Twarde minimum dla Curio ze Zdrowiem przed rankingiem progresywnym. 0 oznacza brak minimalnego rolla; v4.5.9 domyślnie używa 0, aby słabsze tymczasowe sztuki mogły być stopniowo ulepszane. Porównanie jest włączne.",
+	},
+	automatic_curio_buy_toughness = {
+		en = "Toughness",
+	},
+	automatic_curio_min_toughness = {
+		en = "Minimum Toughness (%%)",
+	},
+	automatic_curio_min_toughness_tooltip = {
+		en = "Hard floor for Toughness Curios before progressive ranking. 0 means no primary-roll floor; v4.5.9 defaults to 0 so rolls such as +13 can be kept until +17 GodRolls replace them. The comparison is inclusive.",
+		pl = "Twarde minimum dla Curio z Toughness przed rankingiem progresywnym. 0 oznacza brak minimalnego rolla; v4.5.9 domyślnie używa 0, więc np. +13 może zostać zachowane do czasu zastąpienia przez idealny roll +17. Porównanie jest włączne.",
+	},
+	automatic_curio_buy_stamina = {
+		en = "Stamina",
+	},
+	automatic_curio_min_stamina = {
+		en = "Minimum Stamina",
+	},
+	automatic_curio_min_stamina_tooltip = {
+		en = "Hard floor for Stamina Curios before progressive ranking. 0 means no primary-roll floor; v4.5.9 defaults to 0 so temporary lower rolls can be improved toward the GodRoll. The comparison is inclusive.",
+		pl = "Twarde minimum dla Curio z Wytrzymałością przed rankingiem progresywnym. 0 oznacza brak minimalnego rolla; v4.5.9 domyślnie używa 0, aby tymczasowe niższe wartości mogły być stopniowo zastępowane idealnym rollem. Porównanie jest włączne.",
+	},
+	automatic_curio_buy_wounds = {
+		en = "Wound",
+	},
+	automatic_curio_classes_group = {
+		en = "Classes to acquire curios:",
+	},
+	automatic_curio_characters_group = {
+		en = "Characters to acquire curios:",
+	},
+	automatic_curio_characters_discovering = {
+		en = "Discovering characters... Reopen mod options shortly, or use the inventory options panel.",
+	},
+	automatic_curio_characters_discovering_inventory = {
+		en = "Discovering characters...",
+	},
+	automatic_curio_character_options_placeholder = {
+		en = "Discovering characters...",
+	},
+	automatic_curio_character_slot_placeholder = {
+		en = "Character",
+	},
+	automatic_curio_character_slot_unavailable = {
+		en = "(not currently found)",
+	},
+	automatic_curio_character_slot_empty_reason = {
+		en = "No operative is currently assigned to this slot. BetterInventory refreshes the roster after entering the Morningstar and periodically while in the hub.",
+	},
+	automatic_curio_class_veteran = {
+		en = "Veteran",
+	},
+	automatic_curio_class_zealot = {
+		en = "Zealot",
+	},
+	automatic_curio_class_psyker = {
+		en = "Psyker",
+	},
+	automatic_curio_class_ogryn = {
+		en = "Ogryn",
+	},
+	automatic_curio_class_adamant = {
+		en = "Arbites",
+	},
+	automatic_curio_class_broker = {
+		en = "Hive Scum",
+	},
+	automatic_curio_class_cryptic = {
+		en = "Skitarii",
+	},
+	automatic_curio_buyer_inventory_label = {
+		en = "Automatic Curio Buyer",
+	},
+	automatic_curio_types_inventory_label = {
+		en = "Curio types we are looking for:",
+	},
+	automatic_curio_classes_inventory_label = {
+		en = "Classes to acquire curios:",
+	},
+	automatic_curio_characters_inventory_label = {
+		en = "Characters to acquire curios:",
+	},
+	automatic_curio_health = {
+		en = "Health",
+	},
+	automatic_curio_toughness = {
+		en = "Toughness",
+	},
+	automatic_curio_stamina = {
+		en = "Stamina",
+	},
+	automatic_curio_wounds = {
+		en = "Wound",
+	},
+	automatic_curio_mixed_purchased_title = {
+		en = "Automatic Armoury Buyer - Purchased:",
+		pl = "Automatyczny kupiec Zbrojowni - kupiono:",
+	},
+	automatic_curio_mixed_insufficient_title = {
+		en = "Automatic Armoury Buyer - Insufficient funds for:",
+		pl = "Automatyczny kupiec Zbrojowni - brak środków na:",
+	},
+	automatic_curio_none_mixed_title = {
+		en = "No eligible Curios or new GodRolls found",
+		pl = "Nie znaleziono Curio ani nowych idealnych rolli",
+	},
+	automatic_curio_none_mixed_description = {
+		en = "The Armoury scan found no matching Curios and no gold #1 GodRolls below the selected operatives' weapon-family copy caps.",
+		pl = "Skan Zbrojowni nie znalazł pasujących Curio ani złotych idealnych rolli #1 mieszczących się jeszcze w limitach kopii dla rodzin broni wybranych postaci.",
+	},
+	automatic_curio_godroll_cleanup_title = {
+		en = "GodRoll cleanup",
+		pl = "Sprzątanie broni po znalezieniu idealnego rolla",
+	},
+	automatic_curio_godroll_cleanup_description = {
+		en = "Removed %d non-godroll weapon copy/copies. Every god/god-alt roll, plus equipped, favorited, saved-loadout and unreadable items, was kept.",
+		pl = "Usunięto %d słabszych kopii niebędących idealnymi rollami. Każdy roll god/god-alt oraz broń wyposażona, ulubiona, używana w zapisanym loadoucie/presecie lub bez pewnego werdyktu została zachowana.",
+	},
+	automatic_curio_purchased_title = {
+		en = "Automatic Curio Buyer - Purchased Curios:",
+		pl = "Automatyczny kupiec Zbrojowni - kupiono Curio:",
+	},
+	automatic_curio_insufficient_title = {
+		en = "Automatic Curio Buyer - Insufficient Ordo Dockets for:",
+	},
+	automatic_curio_currency_spent_label = {
+		en = "Spent:",
+		pl = "Wydano:",
+	},
+	automatic_curio_none_title = {
+		en = "No eligible Curios found",
+	},
+	automatic_curio_none_description = {
+		en = "The Morningstar Armoury scan found no Curios matching the current automatic-buyer filters.",
+	},
+	automatic_curio_failed_title = {
+		en = "Automatic Curio Buyer could not finish",
+	},
+	automatic_curio_failed_description = {
+		en = "The Armoury or wallet backend could not be validated. No failed or ambiguous purchase was retried automatically.",
+	},
+	automatic_curio_partial_failure = {
+		en = "- The remaining queue stopped after a backend validation failure.",
+	},
+	quick_discard_inventory_prefix = {
+		en = "Discard all",
+	},
+	quick_discard_inventory_mode = {
+		en = "Mode",
+	},
+	quick_discard_inventory_suffix = {
+		en = "and below",
+	},
+	quick_discard_inventory_action = {
+		en = "CLICK TO DISCARD",
+	},
+	quick_discard_inventory_max_level = {
+		en = "Maximum item level to discard",
+	},
+	quick_discard_inventory_item_types_label = {
+		en = "Types of items to discard:",
+	},
+	quick_discard_inventory_melee = {
+		en = "Melee",
+	},
+	quick_discard_inventory_ranged = {
+		en = "Ranged",
+	},
+	quick_discard_inventory_curios = {
+		en = "Curios",
+	},
+	quick_discard_inventory_curio_level = {
+		en = "Minimum item level to keep curios",
+	},
+	quick_discard_inventory_protect_above_equipped_level = {
+		en = "Do not discard higher item level than equipped",
+	},
+	quick_discard_inventory_keep_curio_types_label = {
+		en = "Keep curios of this type:",
+	},
+	quick_discard_inventory_protect_weapons = {
+		en = "Do not discard perfect-roll weapons",
+	},
+	quick_discard_inventory_protect_health_roll_curios = {
+		en = "Only keep Curios of this minimum Health roll or higher",
+	},
+	quick_discard_inventory_curio_health_roll = {
+		en = "Minimum Health roll to keep",
+	},
+	quick_discard_inventory_protect_toughness_roll_curios = {
+		en = "Only keep Curios of this minimum Toughness roll or higher",
+	},
+	quick_discard_inventory_curio_toughness_roll = {
+		en = "Minimum Toughness roll to keep",
+	},
+	quick_discard_inventory_protect_curios = {
+		en = "Keep curios of a minimum item level",
+	},
+	quick_discard_inventory_keep_health_curios = {
+		en = "Health",
+	},
+	quick_discard_inventory_keep_toughness_curios = {
+		en = "Toughness",
+	},
+	quick_discard_inventory_keep_wound_curios = {
+		en = "Wounds",
+	},
+	quick_discard_inventory_keep_stamina_curios = {
+		en = "Stamina",
+	},
+	quick_discard_automatic_confirmation_title = {
+		en = "Confirm automated discard",
+	},
+	quick_discard_confirmation_title = {
+		en = "Confirm quick discard",
+	},
+	quick_discard_confirmation_description = {
+		en = "non-favorited, non-equipped item(s) from the enabled equipment types will be permanently discarded. Protected items are excluded.",
+	},
+	quick_discard_summary_melee_singular = {
+		en = "melee weapon",
+	},
+	quick_discard_summary_melee_plural = {
+		en = "melee weapons",
+	},
+	quick_discard_summary_ranged_singular = {
+		en = "ranged weapon",
+	},
+	quick_discard_summary_ranged_plural = {
+		en = "ranged weapons",
+	},
+	quick_discard_summary_curio_singular = {
+		en = "Curio",
+	},
+	quick_discard_summary_curio_plural = {
+		en = "Curios",
+	},
+	quick_discard_summary_and = {
+		en = "and",
+	},
+	quick_discard_confirmation_warning = {
+		en = "This action cannot be undone.",
+	},
+	quick_discard_confirmation_yes = {
+		en = "Yes, discard items",
+	},
+	quick_discard_confirmation_no = {
+		en = "No, keep items",
+	},
+	quick_discard_nothing_title = {
+		en = "No eligible items",
+	},
+	quick_discard_nothing_description = {
+		en = "No items in this inventory match the current quick-discard filters. Favorited, equipped and protected items are always excluded.",
+	},
+	quick_discard_automatic_nothing_description = {
+		en = "The automated Morningstar scan completed, but no items match the current discard filters. Favorited, equipped and protected items are always excluded.",
+	},
+	quick_discard_automatic_nothing_notification_title = {
+		en = "No items found to discard",
+	},
+	quick_discard_automatic_nothing_notification_description = {
+		en = "The automated Morningstar scan found no eligible items.",
+	},
+	quick_discard_notification_title = {
+		en = "Discarded items:",
+	},
+	quick_discard_notification_items = {
+		en = "items",
+	},
+	quick_discard_close = {
+		en = "Close",
+	},
+	myfavorites_integration_group = {
+		en = "Mod Integration: MyFavorites",
+	},
+	enable_lantern_inventory_section = {
+		en = "Show Lantern recommendations in the inventory panel",
+	},
+	enable_lantern_inventory_section_tooltip = {
+		en = "When Lantern of the Omnissiah is installed, places its recommendation window in the top section of BetterInventory's scalable inventory-options panel and hides Lantern's duplicate floating weapon panel. Curio recommendations remain separate by default.",
+	},
+	keep_lantern_curio_panel_separate = {
+		en = "Keep Lantern's Curio panel separate",
+	},
+	keep_lantern_curio_panel_separate_tooltip = {
+		en = "Leaves Lantern's Recommended Curios window in its native standalone placement instead of hosting it inside BetterInventory's inventory-options panel. Enabled by default because Lantern's Curio layout already fits beside BetterInventory's panel.",
+	},
+	option_requires_lantern_of_the_omnissiah = {
+		en = "Requires Lantern of the Omnissiah.",
+	},
+	myfavorites_show_favorite_letter = {
+		en = "Show F below favorite icon",
+	},
+	myfavorites_show_favorite_letter_tooltip = {
+		en = "Adds a compact F beneath the coloured MyFavorites icon. Disabled by default.",
+	},
+	custom_item_name_and_colors_group = {
+		en = "Custom Item Names and Colors",
+	},
+	enable_custom_item_name_and_colors = {
+		en = "Enable custom item names and colors",
+	},
+	enable_custom_item_name_and_colors_tooltip = {
+		en = "Enables BetterInventory's standalone per-item name, name-color and background-color editor. Does not require Name It.",
+	},
+	custom_item_name_keybind = {
+		en = "Change Name keybind",
+	},
+	custom_item_name_keybind_tooltip = {
+		en = "Opens the name editor directly. The default uses I / View / Touchpad to avoid Darktide's controller Favorite action. BetterInventory replaces Name It's duplicate inventory action while this editor is enabled.",
+	},
+	custom_item_name_color_keybind = {
+		en = "Name Color keybind",
+	},
+	custom_item_name_color_keybind_tooltip = {
+		en = "Opens the item-name RGB selector directly.",
+	},
+	custom_item_background_color_keybind = {
+		en = "Background Color keybind",
+	},
+	custom_item_background_color_keybind_tooltip = {
+		en = "Opens the item-background RGB selector directly.",
+	},
+	custom_item_editor_keybind_e = {
+		en = "[E]",
+	},
+	custom_item_editor_keybind_i_view = {
+		en = "[I / View / Touchpad]",
+	},
+	custom_item_editor_keybind_q = {
+		en = "[Q]",
+	},
+	custom_item_editor_keybind_v = {
+		en = "[V]",
+	},
+	custom_item_editor_keybind_r = {
+		en = "[R]",
+	},
+	custom_item_editor_keybind_lt = {
+		en = "[A / LT]",
+	},
+	custom_item_editor_keybind_off = {
+		en = "Off",
+	},
+	custom_item_skip_confirmation_prompts = {
+		en = "Skip confirmation prompts",
+	},
+	custom_item_skip_confirmation_prompts_tooltip = {
+		en = "Immediately applies reset actions instead of asking for confirmation. Enabled by default.",
+	},
+	custom_item_preserve_card_shading = {
+		en = "Preserve Darktide Equipment Card Shading",
+	},
+	custom_item_preserve_card_shading_tooltip = {
+		en = "Uses Darktide's dark base layer beneath custom background colors. Disable this to paint the entire card with the selected color. This is the default for newly painted backgrounds; each item retains the choice confirmed in its Background Color prompt.",
+	},
+	custom_item_override_weapon_information_color = {
+		en = "Apply custom color to weapon information",
+	},
+	custom_item_override_weapon_information_color_tooltip = {
+		en = "Uses an item's custom background color for the weapon-information header. Darktide's native dark base and gradient shading are always preserved in this panel.",
+	},
+	custom_item_override_weapon_rarity_keyword_color = {
+		en = "Apply custom color to rarity keyword",
+	},
+	custom_item_override_weapon_rarity_keyword_color_tooltip = {
+		en = "Uses an item's custom background color for its rarity keyword in the weapon-information panel.",
+	},
+	custom_item_override_weapon_information_name_color = {
+		en = "Apply custom name color to weapon information",
+	},
+	custom_item_override_weapon_information_name_color_tooltip = {
+		en = "Uses an item's custom name color for its name in the weapon-information panel.",
+	},
+	name_it_force_curio_name_in_detailed_mode = {
+		en = "Show Curio name with all four attributes",
+	},
+	name_it_force_curio_name_in_detailed_mode_tooltip = {
+		en = "Shows every Curio name in a reserved two-line title area above the primary attribute and three secondary attributes. Works with or without Name It. Reopen the current view after changing this option.",
+	},
+	curio_content_name_it_curio_name = {
+		en = "Show Curio name with all four attributes",
+	},
+	curio_content_name_it_curio_name_tooltip = {
+		en = "Shows every Curio name in a reserved two-line title area above the primary attribute and three secondary attributes. Works with or without Name It. Reopen the current view after changing this option.",
+	},
+	auto_crafter_group = {
+		en = "Auto Crafter Helper",
+	},
+	auto_crafter_enable = {
+		en = "Enable Auto Crafter Helper probe",
+	},
+	auto_crafter_enable_tooltip = {
+		en = "Enables the Brunt's Armoury Auto Crafter panel. Account changes begin only after an explicit Craft click and current authoritative validation.",
+	},
+	auto_crafter_read_only_probe = {
+		en = "Run read-only Brunt probe",
+	},
+	auto_crafter_read_only_probe_tooltip = {
+		en = "Reads current Brunt offers, wallets, and gear once after entering the Armoury view. Disabled automatically when Auto Crafter Helper is disabled.",
+	},
+	auto_crafter_show_probe_notifications = {
+		en = "Show Auto Crafter status notifications",
+	},
+	auto_crafter_show_probe_notifications_tooltip = {
+		en = "Shows important Auto Crafter planner, purchase-search, and mastery-sync notifications. Normal read-only Brunt probe start and successful completion stay silent. Notification errors cannot affect game data.",
+	},
+	auto_crafter_target_dump_stat = {
+		en = "Auto Crafter target dump stat",
+	},
+	auto_crafter_target_dump_stat_tooltip = {
+		en = "Choose the dump stat manually from the selected weapon's indexed base stats. Changing weapons resets the selector to index 0.",
+	},
+	auto_crafter_dump_stat_damage = {
+		en = "Damage",
+	},
+	auto_crafter_dump_stat_mobility = {
+		en = "Mobility",
+	},
+	auto_crafter_dump_stat_finesse = {
+		en = "Finesse",
+	},
+	auto_crafter_dump_stat_penetration = {
+		en = "Penetration",
+	},
+	auto_crafter_dump_stat_first_target = {
+		en = "First Target",
+	},
+	auto_crafter_dump_stat_defenses = {
+		en = "Defenses",
+	},
+	auto_crafter_dump_stat_target = {
+		en = "Dump stat target",
+	},
+	auto_crafter_dump_stat_target_tooltip = {
+		en = "Dump-stat percentage used by the guarded serialized purchase search. Choose an exact match or accept rolls at or below this value. Unknown stat shapes stop the run.",
+	},
+	auto_crafter_dump_stat_comparison = {
+		en = "Dump target comparison",
+	},
+	auto_crafter_dump_stat_comparison_tooltip = {
+		en = "Exactly matches preserves the original behavior. Is lower or equal to accepts the first authoritative weapon whose projected level-500 dump stat is at or below the target. Custom five-stat profiles always remain exact.",
+	},
+	auto_crafter_dump_stat_comparison_exact = {
+		en = "exactly matches",
+	},
+	auto_crafter_dump_stat_comparison_at_most = {
+		en = "is lower or equal to",
+	},
+	auto_crafter_custom_stats = {
+		en = "Custom stats",
+	},
+	auto_crafter_custom_stats_tooltip = {
+		en = "Replace the single dump-stat target with an exact five-stat allocation. Every stat is limited to 60-80 and crafting requires an exact total of 380.",
+	},
+	auto_crafter_custom_stat_1 = { en = "Custom stat 1" },
+	auto_crafter_custom_stat_2 = { en = "Custom stat 2" },
+	auto_crafter_custom_stat_3 = { en = "Custom stat 3" },
+	auto_crafter_custom_stat_4 = { en = "Custom stat 4" },
+	auto_crafter_custom_stat_5 = { en = "Custom stat 5" },
+	auto_crafter_custom_stat_value_tooltip = {
+		en = "Saved value for the corresponding selected-weapon stat. The in-game Auto Crafter panel provides the contextual stat name and guarded arrows.",
+	},
+	auto_crafter_cap_by_dockets = {
+		en = "Cap perfect-roll weapon acquisition by Ordo dockets",
+	},
+	auto_crafter_cap_by_dockets_tooltip = {
+		en = "Enable the Ordo dockets cap for the perfect-roll weapon acquisition search. The numeric cap stays saved when this option is disabled.",
+	},
+	auto_crafter_docket_cap = {
+		en = "Ordo dockets cap",
+	},
+	auto_crafter_docket_cap_tooltip = {
+		en = "Maximum dockets the serialized purchase search may spend. The controller stops before dispatching a purchase that would cross this cap.",
+	},
+	auto_crafter_cap_by_max_purchases = {
+		en = "Cap perfect-roll weapon acquisition by max purchases",
+	},
+	auto_crafter_cap_by_max_purchases_tooltip = {
+		en = "Enable a configurable maximum-purchases cap for the perfect-roll weapon search. With deferred mastery processing enabled, misses are processed in bounded fodder batches while acquisition continues to this cap.",
+	},
+	auto_crafter_max_purchases = {
+		en = "Auto Crafter maximum purchases",
+	},
+	auto_crafter_max_purchases_tooltip = {
+		en = "Configured upper bound for the serialized purchase search. No additional hidden purchase limit is applied.",
+	},
+	auto_crafter_best_candidate_fallback = {
+		en = "Use closest fallback candidate weapon if exact stat match weapon is not found",
+	},
+	auto_crafter_best_candidate_fallback_tooltip = {
+		en = "If an exact weapon is not found before the configured purchase or Ordo-docket cap, use the closest valid roll. Custom stats minimize the sum of absolute differences across all five requested stats; single dump-stat mode minimizes that selected stat's difference. Equal-distance custom rolls keep the earliest purchase.",
+	},
+	auto_crafter_request_mode = {
+		en = "Auto Crafter request mode",
+	},
+	auto_crafter_request_mode_tooltip = {
+		en = "Sequential is the default and safest mode. Parallel reads are a future opt-in experiment; parallel mutations remain blocked until backend behavior is proven.",
+	},
+	auto_crafter_request_mode_sequential = {
+		en = "Sequential (recommended)",
+	},
+	auto_crafter_request_mode_parallel_reads = {
+		en = "Parallel reads",
+	},
+	auto_crafter_request_mode_experimental = {
+		en = "Experimental parallel mutations",
+	},
+	auto_crafter_workflow_group = {
+		en = "Crafting workflow",
+	},
+	auto_crafter_myfavorites_color = {
+		en = "MyFavorites color",
+	},
+	auto_crafter_myfavorites_color_tooltip = {
+		en = "When Automatically favorite crafted weapon is enabled, assigns the favorite to one of MyFavorites' five configured color groups. Each option previews its current color.",
+	},
+	auto_crafter_myfavorites_color_1 = { en = "Color 1" },
+	auto_crafter_myfavorites_color_2 = { en = "Color 2" },
+	auto_crafter_myfavorites_color_3 = { en = "Color 3" },
+	auto_crafter_myfavorites_color_4 = { en = "Color 4" },
+	auto_crafter_myfavorites_color_5 = { en = "Color 5" },
+	auto_crafter_resuming_group = {
+		en = "Resuming item options",
+	},
+	auto_crafter_buy_until_target = {
+		en = "Base weapon acquisition",
+	},
+	auto_crafter_buy_until_target_tooltip = {
+		en = "Disable automatic acquisition, buy the first authoritative Brunt weapon and proceed, or search until the configured stat policy is met. Existing checkbox saves migrate safely: On becomes target search and Off becomes disabled.",
+	},
+	auto_crafter_acquisition_disabled = {
+		en = "Disabled",
+	},
+	auto_crafter_acquisition_first_weapon = {
+		en = "Automatically buy first weapon and proceed",
+	},
+	auto_crafter_acquisition_target_search = {
+		en = "Automatically buy until target stats weapon is found",
+	},
+	auto_crafter_level_mastery_20 = {
+		en = "Automatically level weapon mastery to 20",
+	},
+	auto_crafter_level_mastery_20_tooltip = {
+		en = "Runs the guarded serialized buy, Redeem, sacrifice, claim and synchronization loop until authoritative mastery reaches level 20. Also unlocks Rank IV perk planning.",
+	},
+	auto_crafter_allocate_mastery_points = {
+		en = "Automatically allocate mastery points",
+	},
+	auto_crafter_allocate_mastery_points_tooltip = {
+		en = "After mastery reaches level 20, allocates the mastery points required by the selected crafting targets.",
+	},
+	auto_crafter_consecrate_transcendent = {
+		en = "Automatically consecrate weapon to Transcendent",
+	},
+	auto_crafter_consecrate_transcendent_tooltip = {
+		en = "Consecrates the final candidate through only its missing rarity tiers until it reaches Transcendent.",
+	},
+	auto_crafter_upgrade_expertise_500 = {
+		en = "Automatically upgrade weapon item level to 500",
+	},
+	auto_crafter_upgrade_expertise_500_tooltip = {
+		en = "Upgrades the final candidate to weapon level 500 after the required mastery rewards are available.",
+	},
+	auto_crafter_change_perks = {
+		en = "Change perks",
+	},
+	auto_crafter_change_perks_tooltip = {
+		en = "Requires mastery level 20 so Rank IV perks are unlocked, then safely applies the selected compatible perk targets.",
+	},
+	auto_crafter_change_blessings = {
+		en = "Change blessings",
+	},
+	auto_crafter_change_blessings_tooltip = {
+		en = "Requires mastery level 20 and the necessary allocated points, then safely applies the selected compatible blessing targets.",
+	},
+	auto_crafter_trait_targets_group = {
+		en = "Perk and blessing targets",
+	},
+	auto_crafter_perk_1_target = {
+		en = "Perk target 1",
+	},
+	auto_crafter_perk_2_target = {
+		en = "Perk target 2",
+	},
+	auto_crafter_perk_target_tooltip = {
+		en = "Requires mastery-to-20 and Change perks. Choose two distinct compatible Rank IV perks from the selected weapon catalogue.",
+	},
+	auto_crafter_show_perk_grid = {
+		en = "Show perk grid",
+	},
+	auto_crafter_show_perk_grid_tooltip = {
+		en = "Shows every compatible Rank IV perk in four columns. Left click assigns target 1 (yellow); right click assigns target 2 (green). Duplicate targets are prevented.",
+	},
+	option_requires_auto_crafter_mastery_20 = {
+		en = "Enable Automatically level weapon mastery to 20 to unlock Rank IV perk selection.",
+	},
+	option_requires_auto_crafter_change_perks = {
+		en = "Enable Change perks.",
+	},
+	option_requires_auto_crafter_blessing_workflow = {
+		en = "Enable mastery allocation and Change blessings.",
+	},
+	auto_crafter_blessing_1_target = {
+		en = "Blessing target 1",
+	},
+	auto_crafter_blessing_2_target = {
+		en = "Blessing target 2",
+	},
+	auto_crafter_blessing_target_tooltip = {
+		en = "Choose two distinct compatible blessings from the selected weapon family's trait sticker-book catalogue.",
+	},
+	auto_crafter_show_blessing_grid = {
+		en = "Show blessing grid",
+	},
+	auto_crafter_show_blessing_grid_tooltip = {
+		en = "Shows compatible blessings with icons in three columns. Left click assigns target 1 (yellow); right click assigns target 2 (green). Duplicate targets are prevented.",
+	},
+	auto_crafter_target_keep = {
+		en = "Keep current",
+	},
+	auto_crafter_target_auto = {
+		en = "Auto-select",
+	},
+	auto_crafter_target_auto_discovered = {
+		en = "Auto-select",
+	},
+	auto_crafter_target_auto_pending = {
+		en = "Auto-select (waiting for discovery)",
+	},
+	auto_crafter_trait_catalog_ready = {
+		en = "Perks and blessings discovered",
+	},
+	auto_crafter_trait_catalog_pending = {
+		en = "Discovering selected weapon",
+	},
+	auto_crafter_trait_catalog_failed = {
+		en = "Discovery unavailable",
+	},
+	auto_crafter_defer_bad_weapon_processing = {
+		en = "Only process bad weapons after finding perfect-rolled weapon",
+	},
+	auto_crafter_defer_bad_weapon_processing_tooltip = {
+		en = "Keep purchased misses untouched until an exact target is confirmed. Then use them for mastery and discard any leftovers after mastery reaches level 20. Requires mastery-to-20.",
+	},
+	auto_crafter_favorite_result = {
+		en = "Automatically favorite crafted weapon",
+	},
+	auto_crafter_favorite_result_tooltip = {
+		en = "Favorite an exact matching weapon after authoritative inventory verification.",
+	},
+	auto_crafter_notification_title = {
+		en = "Auto Crafter Helper",
+	},
+	auto_crafter_probe_started = {
+		en = "Read-only Brunt probe started.",
+	},
+	auto_crafter_probe_failed = {
+		en = "Read-only Brunt probe failed",
+	},
+	auto_crafter_panel_title = {
+		en = "Auto Crafter Helper",
+	},
+	auto_crafter_panel_active_queue = {
+		en = "Active Queue",
+	},
+	auto_crafter_panel_paste_games_lantern = {
+		en = "Paste Games Lantern build (Ctrl+V)",
+	},
+	auto_crafter_panel_clear_queue = {
+		en = "Clear Queue",
+	},
+	auto_crafter_panel_stats = {
+		en = "Stats",
+	},
+	auto_crafter_panel_blessings = {
+		en = "Blessings",
+	},
+	auto_crafter_panel_queued = {
+		en = "Queued",
+	},
+	auto_crafter_panel_complete_tag = {
+		en = "complete",
+	},
+	auto_crafter_panel_current_tag = {
+		en = "current",
+	},
+	auto_crafter_panel_choose_melee = {
+		en = "Choose melee: %s",
+	},
+	auto_crafter_panel_choose_ranged = {
+		en = "Choose ranged: %s",
+	},
+	auto_crafter_panel_games_lantern_card = {
+		en = "Games Lantern card %s",
+	},
+	auto_crafter_panel_cost_authority = {
+		en = "Projected authority: %s-%s Dockets | %s-%s Plasteel | %s-%s Diamantine. Press again to confirm.",
+	},
+	auto_crafter_phase_ready = { en = "Ready" },
+	auto_crafter_phase_probe = { en = "Reading Brunt data" },
+	auto_crafter_phase_traits = { en = "Reading perks and blessings" },
+	auto_crafter_phase_search = { en = "Searching for target weapon" },
+	auto_crafter_phase_mastery = { en = "Leveling Mastery" },
+	auto_crafter_phase_crafting = { en = "Finalizing crafting" },
+	auto_crafter_phase_processing = { en = "Processing" },
+	auto_crafter_phase_stopped = { en = "Stopped" },
+	auto_crafter_phase_disabled = { en = "Disabled" },
+	auto_crafter_phase_error = { en = "Error" },
+	auto_crafter_queue_state_manual = { en = "manual" },
+	auto_crafter_queue_state_idle = { en = "idle" },
+	auto_crafter_queue_state_empty = { en = "empty" },
+	auto_crafter_queue_state_staged = { en = "staged" },
+	auto_crafter_queue_state_fetching = { en = "fetching" },
+	auto_crafter_queue_state_waiting_for_store = { en = "waiting for store" },
+	auto_crafter_queue_state_resolving_catalogues = { en = "resolving catalogues" },
+	auto_crafter_queue_state_awaiting_weapon_choice = { en = "awaiting weapon choice" },
+	auto_crafter_queue_state_starting = { en = "starting" },
+	auto_crafter_queue_state_selecting = { en = "selecting" },
+	auto_crafter_queue_state_preflighting = { en = "preflighting" },
+	auto_crafter_queue_state_dispatching = { en = "dispatching" },
+	auto_crafter_queue_state_running = { en = "running" },
+	auto_crafter_queue_state_waiting_next = { en = "waiting for next" },
+	auto_crafter_queue_state_stopping = { en = "stopping" },
+	auto_crafter_queue_state_stopped = { en = "stopped" },
+	auto_crafter_queue_state_complete = { en = "complete" },
+	auto_crafter_queue_state_cancelled = { en = "cancelled" },
+	auto_crafter_queue_state_failed = { en = "failed" },
+	auto_crafter_queue_state_blocked = { en = "blocked" },
+	auto_crafter_queue_state_quarantined = { en = "quarantined" },
+	auto_crafter_queue_state_reconciliation_required = { en = "reconciliation required" },
+	auto_crafter_panel_read_only = {
+		en = "READ-ONLY PLANNER",
+	},
+	auto_crafter_panel_status = {
+		en = "Status",
+	},
+	auto_crafter_panel_offers = {
+		en = "Offers",
+	},
+	auto_crafter_panel_wallet = {
+		en = "Resources",
+	},
+	auto_crafter_panel_gear = {
+		en = "Gear",
+	},
+	auto_crafter_panel_inventory = {
+		en = "Inventory",
+	},
+	auto_crafter_panel_target = {
+		en = "Target",
+	},
+	auto_crafter_panel_no_target = {
+		en = "no target selected",
+	},
+	auto_crafter_panel_offer_list = {
+		en = "Weapon selection",
+	},
+	auto_crafter_panel_selected_weapon = {
+		en = "Selected weapon",
+	},
+	auto_crafter_panel_select_weapon = {
+		en = "Select a weapon in Brunt's list.",
+	},
+	auto_crafter_panel_no_offers = {
+		en = "No weapon offers exposed yet.",
+	},
+	auto_crafter_panel_more = {
+		en = "More offers available",
+	},
+	auto_crafter_panel_planner = {
+		en = "Planner configuration",
+	},
+	auto_crafter_panel_marks = {
+		en = "Marks",
+	},
+	auto_crafter_panel_estimates = {
+		en = "Estimates",
+	},
+	auto_crafter_panel_planner_target = {
+		en = "Planner target",
+	},
+	auto_crafter_panel_dump_stat = {
+		en = "Dump stat",
+	},
+	auto_crafter_panel_dump_target = {
+		en = "Dump target",
+	},
+	auto_crafter_panel_custom_stat_total = {
+		en = "Total stat sum",
+	},
+	auto_crafter_panel_docket_cap = {
+		en = "Ordo dockets cap",
+	},
+	auto_crafter_panel_max_purchases = {
+		en = "Max purchases",
+	},
+	auto_crafter_panel_best_fallback = {
+		en = "Use closest fallback candidate weapon if exact stat match weapon is not found",
+	},
+	auto_crafter_panel_request_mode = {
+		en = "Request mode",
+	},
+	auto_crafter_panel_estimate = {
+		en = "Search budget",
+	},
+	auto_crafter_panel_consecrate_cost = {
+		en = "Profane to Transcendent",
+	},
+	auto_crafter_panel_mastery_cost = {
+		en = "Mastery fodder investment",
+	},
+	auto_crafter_panel_total_cost = {
+		en = "Known crafting investment",
+	},
+	auto_crafter_panel_current_resources = {
+		en = "Current resources",
+	},
+	auto_crafter_panel_generous_cost = {
+		en = "Generous cost estimate",
+	},
+	auto_crafter_panel_unlucky_cost = {
+		en = "Unlucky cost estimate",
+	},
+	auto_crafter_panel_remaining_generous = {
+		en = "Remaining (generous)",
+	},
+	auto_crafter_panel_remaining_unlucky = {
+		en = "Remaining (unlucky)",
+	},
+	auto_crafter_panel_disabled = {
+		en = "disabled",
+	},
+	auto_crafter_panel_preview = {
+		en = "> CLICK HERE TO CRAFT <",
+	},
+	auto_crafter_panel_phase_2 = {
+		en = "Redeem + sacrifice one",
+	},
+	auto_crafter_panel_phase_2_waiting = {
+		en = "No purchased candidate",
+	},
+	auto_crafter_panel_stop = {
+		en = "> CLICK HERE TO STOP / INTERRUPT <",
+	},
+	auto_crafter_panel_waiting = {
+		en = "waiting for probe",
+	},
+	auto_crafter_panel_ui_plan = {
+		en = "UI PLAN",
+	},
+	auto_crafter_panel_workflow = {
+		en = "Crafting workflow",
+	},
+	auto_crafter_panel_trait_targets = {
+		en = "Perk and blessing targets",
+	},
+	auto_crafter_panel_resuming = {
+		en = "Resuming item options",
+	},
+	auto_crafter_panel_option_unavailable = {
+		en = "Enable prerequisite options",
+	},
+	auto_crafter_panel_advanced = {
+		en = "Advanced and safety",
+	},
+	auto_crafter_value_on = {
+		en = "On",
+	},
+	auto_crafter_value_off = {
+		en = "Off",
+	},
+	auto_crafter_reuse_inventory_base = { en = "Resume matching dump stat weapon from inventory" },
+	auto_crafter_reuse_inventory_base_tooltip = { en = "Before buying, use the best matching weapon already in inventory. Favorited weapons remain protected unless explicitly included." },
+	auto_crafter_include_favorite_inventory_bases = { en = "Include favorited inventory weapons when resuming" },
+	auto_crafter_include_favorite_inventory_bases_tooltip = { en = "Allow an already-favorited matching weapon to become the final crafting base." },
+	auto_crafter_craft_duplicate_completed_queued_weapons = { en = "Craft duplicates of already completed queued weapons" },
+	auto_crafter_craft_duplicate_completed_queued_weapons_tooltip = { en = "When no incomplete weapon can be resumed, craft a new copy instead of skipping a completed family-equivalent queued weapon." },
+	auto_crafter_show_status_hud = { en = "Show top crafting HUD" },
+	auto_crafter_show_status_hud_tooltip = { en = "Show active Auto Crafter objectives at the top of Morningstar store and inventory views. Hidden during missions and mission matchmaking." },
+	custom_tier_group = { en = "Custom legendary tier" },
+	custom_tier_enabled = { en = "Enable automatic custom-tier colouring" },
+	custom_tier_enabled_tooltip = { en = "Give qualifying Transcendent melee weapons, ranged weapons, and Curios a configurable rarity colour and the native tier-6 rarity name. On first detection, compatible Red Weapons At Home settings are imported before Better Inventory takes ownership." },
+	custom_tier_god_stat_checker_background_owner = { en = "Background colour owner" },
+	god_stat_checker_integration_group = { en = "Mod integration: God Stat Checker 1.1.2" },
+	god_stat_checker_background_owner = { en = "Background colour owner" },
+	god_stat_checker_background_owner_tooltip = { en = "Choose exactly one mod to colour qualifying weapon and Curio backgrounds in both item cards and the detail panel. Custom legendary tier is the default. God Stat Checker's preferred card style is saved and restored automatically. If God Stat Checker is unavailable or disabled, Custom legendary tier safely takes over. Custom item names and colours continues to override Custom Tier; GSC-owned backgrounds follow GSC's selected card style." },
+	god_stat_checker_background_owner_custom_tier = { en = "Custom legendary tier" },
+	god_stat_checker_background_owner_god_stat_checker = { en = "God Stat Checker" },
+	god_stat_checker_vendor_action_row_compatibility = { en = "Keep Acquire below extended item details" },
+	god_stat_checker_vendor_action_row_compatibility_tooltip = { en = "Keep Acquire at Darktide's fixed vanilla height while the item-details panel is shorter. If God Stat Checker extends the panel into that slot, move Acquire just below the panel instead." },
+	custom_tier_color_group = { en = "Custom-tier colour" },
+	custom_tier_color_preset = { en = "Colour preset" },
+	custom_tier_color_preset_reference_red = { en = "Reference red" },
+	custom_tier_color_preview = { en = "Colour preview" },
+	custom_tier_color_preview_tooltip = { en = "Shows the current custom-tier colour. You can also click it to edit the colour directly; the preset and RGB sliders stay synchronized." },
+	custom_tier_color_r = { en = "Red" },
+	custom_tier_color_g = { en = "Green" },
+	custom_tier_color_b = { en = "Blue" },
+	custom_tier_melee_group = { en = "Melee weapon criteria" },
+	custom_tier_ranged_group = { en = "Ranged weapon criteria" },
+	custom_tier_melee_enabled = { en = "Classify qualifying melee weapons" },
+	custom_tier_ranged_enabled = { en = "Classify qualifying ranged weapons" },
+	custom_tier_weapon_enabled_tooltip = { en = "Apply the custom tier to this weapon category when every enabled filter below passes." },
+	custom_tier_melee_min_power = { en = "Minimum melee Power" },
+	custom_tier_ranged_min_power = { en = "Minimum ranged Power" },
+	custom_tier_weapon_min_power_tooltip = { en = "Minimum displayed weapon Power. The reference behavior uses 500." },
+	custom_tier_melee_min_base_stat_total = { en = "Minimum melee base-stat total" },
+	custom_tier_ranged_min_base_stat_total = { en = "Minimum ranged base-stat total" },
+	custom_tier_weapon_min_base_stat_total_tooltip = { en = "Require the sum of all base modifiers to reach this value. Zero disables this filter." },
+	custom_tier_melee_min_modifier = { en = "Minimum value for every melee modifier" },
+	custom_tier_ranged_min_modifier = { en = "Minimum value for every ranged modifier" },
+	custom_tier_weapon_min_modifier_tooltip = { en = "Require every base modifier to reach this value. Zero disables this filter." },
+	custom_tier_melee_required_high_stats = { en = "Required high melee modifiers" },
+	custom_tier_ranged_required_high_stats = { en = "Required high ranged modifiers" },
+	custom_tier_weapon_required_high_stats_tooltip = { en = "Number of base modifiers that must reach the high-stat threshold. Zero disables this filter." },
+	custom_tier_melee_high_stat_threshold = { en = "Melee high-stat threshold" },
+	custom_tier_ranged_high_stat_threshold = { en = "Ranged high-stat threshold" },
+	custom_tier_weapon_high_stat_threshold_tooltip = { en = "A modifier at or above this value counts as a high stat." },
+	custom_tier_curios_group = { en = "Curio criteria" },
+	custom_tier_curio_health_group = { en = "Health Curios" },
+	custom_tier_curio_toughness_group = { en = "Toughness Curios" },
+	custom_tier_curio_stamina_group = { en = "Stamina Curios" },
+	custom_tier_curio_wounds_group = { en = "Wound Curios" },
+	custom_tier_curio_health_enabled = { en = "Classify qualifying Health Curios" },
+	custom_tier_curio_toughness_enabled = { en = "Classify qualifying Toughness Curios" },
+	custom_tier_curio_stamina_enabled = { en = "Classify qualifying Stamina Curios" },
+	custom_tier_curio_wounds_enabled = { en = "Classify qualifying Wound Curios" },
+	custom_tier_curio_enabled_tooltip = { en = "Apply the custom tier to this Curio primary-stat type when its roll and Power filters both pass." },
+	custom_tier_curio_health_min_roll = { en = "Minimum Health roll (%%)" },
+	custom_tier_curio_toughness_min_roll = { en = "Minimum Toughness roll (%%)" },
+	custom_tier_curio_stamina_min_roll = { en = "Minimum Stamina roll" },
+	custom_tier_curio_wounds_min_roll = { en = "Minimum Wounds roll" },
+	custom_tier_curio_min_roll_tooltip = { en = "Minimum displayed value for this Curio's primary stat. Defaults reproduce Red Weapons At Home's maximum-roll criteria." },
+	custom_tier_curio_health_min_power = { en = "Minimum Health Curio Power" },
+	custom_tier_curio_toughness_min_power = { en = "Minimum Toughness Curio Power" },
+	custom_tier_curio_stamina_min_power = { en = "Minimum Stamina Curio Power" },
+	custom_tier_curio_wounds_min_power = { en = "Minimum Wound Curio Power" },
+	custom_tier_curio_min_power_tooltip = { en = "Minimum displayed Curio Power. Zero reproduces Red Weapons At Home's default rating threshold." },
+	option_requires_auto_crafter_inventory_reuse = { en = "Requires inventory-base reuse" },
+	option_requires_myfavorites = { en = "Requires the MyFavorites mod" },
+	option_requires_auto_crafter_myfavorites_color = { en = "Enable Automatically favorite crafted weapon" },
+	option_requires_curio_health_roll_protection = { en = "Enable minimum-Health-roll Curio protection to set its threshold." },
+	option_requires_curio_toughness_roll_protection = { en = "Enable minimum-Toughness-roll Curio protection to set its threshold." },
+	-- BetterInventory 3.7.x upstream additions retained by v4.5.59 merge.
+	automatic_curio_consecrate_failed = { en = "Curio consecration paused after a backend or persistence error. Pending work is retained for reconciliation." },
+	automatic_curio_consecrate_materials = { en = "Curio consecration paused: insufficient crafting materials. Pending Curios will be checked again automatically." },
+    automatic_curio_complete_final_t4 = { en = "Automatic Curio perk copying (disabled)", pl = "Automatyczne kopiowanie perkow Curio (wylaczone)" },
+    automatic_curio_complete_final_t4_tooltip = { en = "OFFLINE59: no automatic Curio perk or blessing changes; historical intents are readback-only.", pl = "OFFLINE59: bez automatycznych zmian perkow i blogoslawienstw Curio; stare operacje tylko do uzgodnienia." },
+    automatic_curio_consecrate_transcendent = { en = "Upgrade verified GodRoll Curios to Transcendent" },
+    automatic_curio_consecrate_transcendent_tooltip = { en = "Automatically consecrate verified owned GodRoll Curios to rarity 5, with native costs, reserves and durable readback. No automatic perk changes." },
+	automatic_curio_consecrate_uncertain = { en = "An interrupted Curio upgrade is still unconfirmed. Automatic retry is blocked until its rarity advances; check the Curio at Hadron." },
+	sort_option_base_level_asc = { en = "ItemSorting: base rating, lowest to highest", ["zh-cn"] = "ItemSorting：基础评级，从低到高" },
+	sort_option_base_level_desc = { en = "ItemSorting: base rating, highest to lowest", ["zh-cn"] = "ItemSorting：基础评级，从高到低" },
+	sort_option_category = { en = "ItemSorting: category", ["zh-cn"] = "ItemSorting：类别" },
+	sort_option_category_mark = { en = "ItemSorting: category and mark", ["zh-cn"] = "ItemSorting：类别和型号" },
+	sort_option_level_asc = { en = "Power: lowest to highest", ["zh-cn"] = "强度：从低到高" },
+	sort_option_level_desc = { en = "Power: highest to lowest", ["zh-cn"] = "强度：从高到低" },
+	sort_option_name_asc = { en = "Name: A-Z", ["zh-cn"] = "名称：A-Z" },
+	sort_option_name_desc = { en = "Name: Z-A", ["zh-cn"] = "名称：Z-A" },
+	sort_option_price_asc = { en = "Price: lowest to highest", ["zh-cn"] = "价格：从低到高" },
+	sort_option_price_desc = { en = "Price: highest to lowest", ["zh-cn"] = "价格：从高到低" },
+	sort_option_rarity_asc = { en = "Rarity: lowest to highest", ["zh-cn"] = "稀有度：从低到高" },
+	sort_option_rarity_desc = { en = "Rarity: highest to lowest", ["zh-cn"] = "稀有度：从高到低" },
+	sort_options_visibility_group = { en = "Visible sorting choices", ["zh-cn"] = "显示的排序选项" },
+	sort_options_visibility_tooltip = {
+			en = "All choices are on by default. Turn off choices to hide them from sorting panels and skip them with the equipment sort button. Reopen the item view to update the active sort. If every choice is off, Name A-Z remains available (or the first choice if absent). Unknown third-party choices remain visible. ItemSorting choices require that mod.",
+			["zh-cn"] = "????????????????????????????????????????????????????????????????? A-Z??????????????????????????ItemSorting ??????????",
+		},
+
+}
+
+localization.quick_discard_safety_mode_next28={en="Automatic cleanup safety",pl="Bezpieczeństwo automatycznego czyszczenia"}
+localization.quick_discard_dry_run_next28={en="Dry run (no deletion)",pl="Podgląd (bez usuwania)"}
+localization.quick_discard_confirm_batch_next28={en="Confirm each protected batch",pl="Potwierdzaj każdą bezpieczną partię"}
+localization.quick_discard_auto_safe_next28={en="Automatic protected batches (opt-in)",pl="Automatyczne bezpieczne partie (wymaga zgody)"}
+return localization

@@ -1,0 +1,123 @@
+{
+  "unit_id": "R01-ARC-VALUE",
+  "canonical_class": "PRODUCTION",
+  "canonical_priority": "P3",
+  "batch_id": "DEV_41",
+  "original_requirement_ids": [],
+  "dependencies_original_union": [
+    "R01-HITSCAN-GEOMETRY",
+    "R01-NATIVE-RECEIPT",
+    "S03-BUDGET"
+  ],
+  "depends_on_batches": [
+    "DEV_17",
+    "DEV_21",
+    "DEV_25"
+  ],
+  "internal_dependency_members": [],
+  "external_evidence_dependencies": [],
+  "binding_resolution_notes": [],
+  "implementation_checklist_deduplicated": [
+    "In _weapon_aim_profile expose current selected action chain template and resolved native live chain parameters only when selected action identity is verified. For non-active mode use exact selected weapon tweak; never substitute unrelated currently active chain. Base max_jumps one hip/two brace, max_targets one, radius/angle live interpolation and buff modifiers via read-only ChainLightning.targeting_parameters. Preserve same direct scan/profile on both; chain link profile from actual action.chain_damage_settings.",
+    "In existing SmartAoEValue.native_profile/profile add explicit native Arc chain opportunity (distinct from stream and Staff). Reuse bounded existing target snapshot. Forecast only plausible eligible live nodes with native current side, alive, untargetable/electrocuted target-or-source gate, radius, angle, vertical/LOS conditions; no native ChainLightning.jump/make_chain execution. Respect unique targets, max jumps and current trait modifiers. Native root may differ after actual hit or death; if root or required geometry/buff unknown, keep direct value only or conservative opportunity label, never guaranteed chain hit.",
+    "Score collateral control/damage using actual link profile and conservative known eligible targets, not direct hit damage repeated at each target. Do not use generic AoE circle as all targets hit. Keep exact direct priority and hard disabler/safety veto; no group score can create new primary admission. Reuse existing S03 budget and temporary arena; retire at callback/owner change.",
+    "Pass only current action-local scalar chain parameters into AoE profile/choose and existing _evaluate_enemy bounded candidate path. Preserve normal direct estimate and native shot receipt family chain/auto."
+  ],
+  "defining_contract": {
+    "source": "validation/requirements_b18/IMPLEMENTATION_WORK_QUEUE.json",
+    "contract": {
+      "unit_id": "R01-ARC-VALUE",
+      "operation": "ADD_COHERENT_IMPLEMENTATION_UNIT",
+      "priority": "P3",
+      "change_class": "PRODUCTION",
+      "disposition": "CONFIRMED_PRODUCTION_CHANGE_REQUIRED",
+      "original_requirement_ids": [
+        "03",
+        "04",
+        "06",
+        "08",
+        "47"
+      ],
+      "assigned_identities": [
+        "arc_rifle_p1_m1"
+      ],
+      "latest_source_precheck": "Read latest actual smartfamily-143-b18 source and working tree for the exact owning functions below. The 0412-02 archive is an evidence checkpoint, never a reset target. Preserve newer correct implementation. No executable validation.",
+      "defect": "SmartFireCycle.describe correctly labels native chain/auto and direct damage, but SmartAoEValue.native_profile and profile have no Arc hitscan-chain path. Existing Staff chain footprint is not the Arc mechanism. Target selection can rank the direct shot but ignores source-proven additional chain opportunity and its hip/braced differences.",
+      "production_or_acceptance_files": [
+        {
+          "path": "install/mods/SmartAiming/scripts/mods/SmartAiming/SmartFireCycle.lua",
+          "functions_and_lines": "M.describe, M.live_description 333-375, 452-581"
+        },
+        {
+          "path": "install/mods/SmartAiming/scripts/mods/SmartAiming/SmartAimingConfigurationAndContext.lua",
+          "functions_and_lines": "_weapon_aim_profile 760-1000"
+        },
+        {
+          "path": "install/mods/SmartAiming/scripts/mods/SmartAiming/SmartAoEValue.lua",
+          "functions_and_lines": "native_profile, M.profile, M.choose, factor_for 33-95, 127-151, 211-423"
+        },
+        {
+          "path": "install/mods/SmartAiming/scripts/mods/SmartAiming/SmartAimingTargetEvaluation.lua",
+          "functions_and_lines": "_evaluate_enemy, mod._retire_aoe_scan18 1056-1082, 1128-1155, 1409-1448, 1539-1570"
+        }
+      ],
+      "native_contract_references": [
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/arc_rifle/arc_rifle_p1_m1.lua",
+          "functions_and_lines": "action_shoot_hip / action_shoot_braced 306-460"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_handling_templates/weapon_chain_lightning_templates.lua",
+          "functions_and_lines": "arc_rifle_p1_arc / _braced 30-71"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/extension_systems/weapon/actions/action_shoot_hit_scan.lua",
+          "functions_and_lines": "init, _try_make_chain_from_shoot, _try_find_furthest_alive_minion_hit, _try_find_closest_enemy_to_furthest_dead_enemy_hit 30-135, 145-204"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/extension_systems/weapon/actions/utilities/chain_lightning_action.lua",
+          "functions_and_lines": "make_chain_from_target, _find_new_targets, _find_new_chain_targets, _deal_chain_lightning_damage 79-104, 190-284"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/utilities/action/chain_lightning.lua",
+          "functions_and_lines": "JUMP_VALIDATION, jump, is_valid_target, max_targets, targeting_parameters 139-152, 172-235, 342-407, 408-497, 538-564"
+        }
+      ],
+      "existing_state": "Exact live fire action, chain_settings and live weapon_chain_lightning_template from native weapon tweak, current stat_buffs, current bounded enemy snapshot and direct hit geometry; existing AoE arena/retire path.",
+      "required_changes": [
+        "In _weapon_aim_profile expose current selected action chain template and resolved native live chain parameters only when selected action identity is verified. For non-active mode use exact selected weapon tweak; never substitute unrelated currently active chain. Base max_jumps one hip/two brace, max_targets one, radius/angle live interpolation and buff modifiers via read-only ChainLightning.targeting_parameters. Preserve same direct scan/profile on both; chain link profile from actual action.chain_damage_settings.",
+        "In existing SmartAoEValue.native_profile/profile add explicit native Arc chain opportunity (distinct from stream and Staff). Reuse bounded existing target snapshot. Forecast only plausible eligible live nodes with native current side, alive, untargetable/electrocuted target-or-source gate, radius, angle, vertical/LOS conditions; no native ChainLightning.jump/make_chain execution. Respect unique targets, max jumps and current trait modifiers. Native root may differ after actual hit or death; if root or required geometry/buff unknown, keep direct value only or conservative opportunity label, never guaranteed chain hit.",
+        "Score collateral control/damage using actual link profile and conservative known eligible targets, not direct hit damage repeated at each target. Do not use generic AoE circle as all targets hit. Keep exact direct priority and hard disabler/safety veto; no group score can create new primary admission. Reuse existing S03 budget and temporary arena; retire at callback/owner change."
+      ],
+      "caller_changes": [
+        "Pass only current action-local scalar chain parameters into AoE profile/choose and existing _evaluate_enemy bounded candidate path. Preserve normal direct estimate and native shot receipt family chain/auto."
+      ],
+      "state_transition_invariants": [
+        "One native round may cause separate server chain effects. Estimated eligible jumps are not receipts; no guaranteed root or damage from snapshot. No universal extra jump, no invented braced direct power."
+      ],
+      "expected_behavior": "Arc direct vs eligible chain opportunity modeled from exact hip/braced native contracts with conservative unknown fallback and existing budget.",
+      "existing_behavior_to_preserve": [
+        "Native full-auto cadence, current aim/brace transition, direct armor/weakspot value, actual native stat and effect accounting, hard safety priority."
+      ],
+      "regression_risks": [
+        "Do not force side/rear target switch for speculative chain. Do not invoke server effects or mutate native chain graph."
+      ],
+      "development_completion_criteria": [
+        "Arc direct vs eligible chain opportunity modeled from exact hip/braced native contracts with conservative unknown fallback and existing budget."
+      ],
+      "future_independent_acceptance": [
+        "One vs two base jumps, talent/trait changes, source or target electrocuted, blocked nearest/visible eligible, dead root fallback, brace transition and actual native server hit results independently; 630 history positions are unchanged."
+      ],
+      "depends_on": [
+        "R01-HITSCAN-GEOMETRY",
+        "R01-NATIVE-RECEIPT",
+        "S03-BUDGET"
+      ],
+      "preserve_parent_unit": null
+    }
+  },
+  "additive_contracts": [],
+  "latest_state": "PENDING_LATEST_SOURCE_RECONCILIATION",
+  "validation_status": "NOT_ATTEMPTED",
+  "do_not_execute_validation": true
+}

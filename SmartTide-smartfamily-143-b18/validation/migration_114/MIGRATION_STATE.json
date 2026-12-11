@@ -1,0 +1,155 @@
+{
+  "target_native_version": "1.14.2",
+  "active_native_path": "native_source/Darktide-Source-Code-1.14.2",
+  "native_manifest_sha256": "35193f69fe4a8f4b578e8999fae3a3e3ff35c6995f9cdabb66890ecbc5575744",
+  "current_stage": "M1142_DELTA_SOURCE_RECONCILED_DEVELOPMENT_CONTINUES",
+  "stage_dispositions": {
+    "M114-01": "IN_PROGRESS",
+    "M114-02": "PARTIAL_SOURCE_AUDIT",
+    "M114-03": "PARTIAL_SOURCE",
+    "M114-04": "NOT_STARTED"
+  },
+  "whole_file_semantic_compatibility_complete": false,
+  "original_units_full_114_reconciled": 0,
+  "dauntless_native_source": "SUPPLIED",
+  "dauntless_status": "PARTIAL_SOURCE_6_DYNAMIC_REGISTRY_2_PARTIAL_ROUTES_0_COMPLETE",
+  "executable_acceptance": "NOT_ATTEMPTED",
+  "release_approved": false,
+  "installed_scope": {
+    "installed_lua": 975,
+    "installed_dispositions": {
+      "SEMANTIC_REVIEW_PENDING": 832,
+      "SOURCE_CORRECTED": 126,
+      "UNAFFECTED_SOURCE": 12,
+      "RECONCILED_COMPATIBLE_SOURCE_TARGETED_CONTRACT_ONLY": 4,
+      "NEW_SOURCE_IMPLEMENTED_TARGETED": 1
+    }
+  },
+  "queue": "validation/migration_114/MIGRATION_WORK_QUEUE.json",
+  "talent_refund": {
+    "group": "M114-01C-TALENT",
+    "status": "PARTIAL_SOURCE",
+    "source": "install/mods/TalentRefundBelow/scripts/mods/TalentRefundBelow/TalentRefundBelow.lua:validate_plan/preflight",
+    "implemented": "Allow a native-available uncapped stat or iconic root with multiple selected tiers to use the existing one-tier native right click after qualified descendant refunds. The retained root tier is included in connectivity and group calculations and excluded from its own global spending gate.",
+    "acceptance": "validation/migration_114/MIGRATION_ACCEPTANCE_MATRIX.json#M114-01C-TALENT-UNCAPPED-ROOT",
+    "external_acceptance": "NOT_ATTEMPTED",
+    "remaining_source": "Other unsupported main-tree descendant types/choice routes, non-passive and ambiguous restore and complete external acceptance remain. Broker Stimm specialization scoped route added in OFFLINE76; OFFLINE78 bounded native passive compensation implemented.",
+    "custom_multi_tier": "SOURCE_IMPLEMENTED: bounded descendant-first stat/iconic tier decrements, projected intermediate spending gates, exact live owner and per-tier native readback; external acceptance not attempted.",
+    "deferred_choice_swap71": {
+      "status": "SOURCE_IMPLEMENTED",
+      "implemented": "Qualified exclusive/sibling swaps with a native-enabled choice row are deferred until the actual current popup confirmation. Opening or dismissing the grid is non-mutating. Requalify exact layout, preset, selection, choice, mode and plan; each removal has exact native readback. The original native choice is forwarded once only after the remaining state and native availability qualify. Interrupted work suppresses stale addition and does not fabricate rollback.",
+      "external_acceptance": "NOT_ATTEMPTED"
+    },
+    "specialization76": {
+      "status": "SOURCE_IMPLEMENTED",
+      "implemented": "Exact native BrokerStimmBuilderView player layout and expertise budget, descendant-first native removals, cost-aware exclusive/sibling swaps, preflight and per-tier/root readback; native event/preset owner preserved. Unknown schemas fall through to ordinary native click; no fabricated rollback.",
+      "external_acceptance": "NOT_ATTEMPTED"
+    },
+    "main_tree77": {
+      "status": "PARTIAL_SOURCE",
+      "implemented": "Main-tree exact native budget, intermediate survivor reachability/spending gates, exact selection/choice/preset/owner readback and fresh root admission; deferred choice uses same final proof. Preserve separate Broker expertise and native return path.",
+      "remaining_source": "Native-disabled/occupied choices, unsupported descendants, remaining specialization variants and native restore semantics; do not synthesize restore.",
+      "external_acceptance": "NOT_ATTEMPTED"
+    },
+    "passive_restore78": {
+      "status": "SOURCE_IMPLEMENTED",
+      "implemented": "For main-tree confirmed positive-cost stat/iconic refunds with exact original choice zero, no choice/target slot and no root dispatch, compensate an interrupted qualified prefix through native NodeBuilderViewBase left admission and derived TalentBuilderView add/events in reverse removal order. Require same owner/profile/layout/preset/widget/selection and full point budget, original reachability/gates, current native admission and per-tier exact readback. No raw selection assignment, no synthetic success or rollback of unknown root dispatch. If any gate fails retain genuine observed partial state and suppress stale root.",
+      "remaining_source": "No automatic restore of unavailable choices, ability-slot/recursive-effect nodes, specialization or ambiguous root writes; saved/active external readback remains to be qualified. Parent migration remains PARTIAL_SOURCE.",
+      "external_acceptance": "NOT_ATTEMPTED"
+    },
+    "specialization_restore79": {
+      "status": "SOURCE_IMPLEMENTED",
+      "implemented": "Qualified Broker Stimm pre-root refund compensation uses the native base click and derived specialization event, reverse descendant order, known expertise cost, exact owner/selection and readback after every step.",
+      "remaining_source": "Uncertain or dispatched roots, choice/slot variants, unqualified specialization and saved backend restoration remain unsupported. Parent M114-01C-TALENT remains partial.",
+      "external_acceptance": "NOT_ATTEMPTED"
+    }
+  },
+  "native_delta": "1.14.1 prior scoped delta preserved. Exact 1.14.2 reference replacement (17 modified, zero added/removed) and targeted changed-interface reconciliation; whole-project source compatibility and runtime qualification remain incomplete.",
+  "native_1_14_2_delta": [
+    {
+      "path": "README.md",
+      "status": "UNAFFECTED",
+      "impact": "Reference version documentation only."
+    },
+    {
+      "path": "scripts/extension_systems/fx/fx_system.lua",
+      "status": "SOURCE_RECONCILED",
+      "impact": "Public player effect start signature and ID return unchanged; SmartAbilitiesNativeSettlement19 validates explicit player handler and restores observer scope on error. No RPC dispatch changes in mods."
+    },
+    {
+      "path": "scripts/extension_systems/fx/utilities/effect_templates_handler.lua",
+      "status": "SOURCE_RECONCILED",
+      "impact": "New explicit handler kind and constructor; arc observer checks player kind, buffer bounds and running native ID/owner/unit; no mod constructor or RPC caller."
+    },
+    {
+      "path": "scripts/extension_systems/proximity/side_relation_gameplay_logic/proximity_buff.lua",
+      "status": "UNAFFECTED",
+      "impact": "Native corrected player/global stop selection; no installed direct call or observer of this branch. Existing public player effect observation remains scoped."
+    },
+    {
+      "path": "scripts/extension_systems/visual_loadout/equipment_component.lua",
+      "status": "UNAFFECTED",
+      "impact": "Native component_system absence guard; no mod hook on changed visibility dispatch. Existing qualified gear/preset ownership and generation checks remain."
+    },
+    {
+      "path": "scripts/extension_systems/weapon/actions/action_smite_targeting.lua",
+      "status": "UNAFFECTED",
+      "impact": "Native time_in_action forwarded to charge module; existing action-start observation and variadic WarpChargeActionModule fixed_update forwarding do not substitute the changed charge arguments."
+    },
+    {
+      "path": "scripts/foundation/managers/backend/backend_manager_testify.lua",
+      "status": "UNAFFECTED",
+      "impact": "Testify only; not invoked."
+    },
+    {
+      "path": "scripts/foundation/utilities/parameters/default_dev_parameters.lua",
+      "status": "UNAFFECTED",
+      "impact": "Native default parameter assignments; no new gameplay override."
+    },
+    {
+      "path": "scripts/foundation/utilities/parameters/default_game_parameters.lua",
+      "status": "UNAFFECTED",
+      "impact": "Native default parameter assignments; no new gameplay override."
+    },
+    {
+      "path": "scripts/managers/narrative/narrative_manager.lua",
+      "status": "UNAFFECTED",
+      "impact": "Native invalid-chapter checks; no installed direct narrative manager consumer of changed interface."
+    },
+    {
+      "path": "scripts/managers/narrative/narrative_manager_testify.lua",
+      "status": "UNAFFECTED",
+      "impact": "Testify addition; no execution or progression bypass."
+    },
+    {
+      "path": "scripts/managers/ui/ui_manager.lua",
+      "status": "UNAFFECTED",
+      "impact": "Native nil local-player guard in loadout readiness; installed UI hooks do not replace affected method. Existing transition gates retained."
+    },
+    {
+      "path": "scripts/network_lookup/network_lookup.lua",
+      "status": "SOURCE_RECONCILED",
+      "impact": "New global/player lookup consumed natively; mod does not implement RPC schema. Player effect observer qualifies explicit native handler type."
+    },
+    {
+      "path": "scripts/settings/buff/archetype_buff_templates/dauntless_buff_templates.lua",
+      "status": "UNAFFECTED",
+      "impact": "Client initializes max_effect_stacks/current_stacks before server guard. No installed gameplay reader of this exact buff found; description text does not prove server settlement. Novitiate remains partial."
+    },
+    {
+      "path": "scripts/ui/constant_elements/elements/onboarding_handler/onboarding_templates.lua",
+      "status": "UNAFFECTED",
+      "impact": "Native HUD/view/transition guards; no direct installed consumer of changed callbacks."
+    },
+    {
+      "path": "scripts/ui/views/store_item_detail_view/store_item_detail_view.lua",
+      "status": "UNAFFECTED",
+      "impact": "Native destroyed-view guard in cb_on_aquilas_closed; REALPRICES hooks other methods. No replacement of guarded callback."
+    },
+    {
+      "path": "scripts/ui/views/store_view/store_view.lua",
+      "status": "UNAFFECTED",
+      "impact": "Native destroyed-view guard in cb_on_aquilas_closed; REALPRICES hooks grid/navigation, not this callback."
+    }
+  ]
+}

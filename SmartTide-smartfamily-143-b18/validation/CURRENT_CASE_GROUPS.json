@@ -1,0 +1,2741 @@
+{
+  "canonical": [
+    {
+      "suite": "test143.lua",
+      "scenario_id": "special_native_high_value",
+      "b17_status": "NOT_VERIFIED"
+    },
+    {
+      "suite": "test_production143.lua",
+      "scenario_id": "native_matrix_ranged_forcestaff_p1_m1_side_rear",
+      "b17_status": "NOT_VERIFIED"
+    },
+    {
+      "suite": "test_production143.lua",
+      "scenario_id": "native_matrix_ranged_forcestaff_p1_m1_target_switch",
+      "b17_status": "NOT_VERIFIED"
+    },
+    {
+      "suite": "test_production143.lua",
+      "scenario_id": "native_matrix_ranged_forcestaff_p2_m1_side_rear",
+      "b17_status": "NOT_VERIFIED"
+    },
+    {
+      "suite": "test_production143.lua",
+      "scenario_id": "native_matrix_ranged_forcestaff_p2_m1_target_switch",
+      "b17_status": "NOT_VERIFIED"
+    },
+    {
+      "suite": "test_production143.lua",
+      "scenario_id": "native_matrix_ranged_forcestaff_p3_m1_side_rear",
+      "b17_status": "NOT_VERIFIED"
+    },
+    {
+      "suite": "test_production143.lua",
+      "scenario_id": "native_matrix_ranged_forcestaff_p3_m1_target_switch",
+      "b17_status": "NOT_VERIFIED"
+    },
+    {
+      "suite": "test_production143.lua",
+      "scenario_id": "native_matrix_ranged_forcestaff_p4_m1_side_rear",
+      "b17_status": "NOT_VERIFIED"
+    },
+    {
+      "suite": "test_production143.lua",
+      "scenario_id": "native_matrix_ranged_forcestaff_p4_m1_target_switch",
+      "b17_status": "NOT_VERIFIED"
+    },
+    {
+      "suite": "test_production143.lua",
+      "scenario_id": "native_matrix_ranged_lasgun_p2_m1_side_rear",
+      "b17_status": "NOT_VERIFIED"
+    },
+    {
+      "suite": "test_production143.lua",
+      "scenario_id": "native_matrix_ranged_lasgun_p2_m1_target_switch",
+      "b17_status": "NOT_VERIFIED"
+    },
+    {
+      "suite": "test_production143.lua",
+      "scenario_id": "native_matrix_ranged_lasgun_p2_m2_side_rear",
+      "b17_status": "NOT_VERIFIED"
+    },
+    {
+      "suite": "test_production143.lua",
+      "scenario_id": "native_matrix_ranged_lasgun_p2_m2_target_switch",
+      "b17_status": "NOT_VERIFIED"
+    },
+    {
+      "suite": "test_production143.lua",
+      "scenario_id": "native_matrix_ranged_lasgun_p2_m3_side_rear",
+      "b17_status": "NOT_VERIFIED"
+    },
+    {
+      "suite": "test_production143.lua",
+      "scenario_id": "native_matrix_ranged_lasgun_p2_m3_target_switch",
+      "b17_status": "NOT_VERIFIED"
+    },
+    {
+      "suite": "test_production143.lua",
+      "scenario_id": "native_matrix_ranged_ogryn_gauntlet_p1_m1_side_rear",
+      "b17_status": "NOT_VERIFIED"
+    },
+    {
+      "suite": "test_production143.lua",
+      "scenario_id": "native_matrix_ranged_ogryn_gauntlet_p1_m1_target_switch",
+      "b17_status": "NOT_VERIFIED"
+    },
+    {
+      "suite": "test_production143.lua",
+      "scenario_id": "native_matrix_ranged_ogryn_heavystubber_p1_m1_target_switch",
+      "b17_status": "NOT_VERIFIED"
+    },
+    {
+      "suite": "test_production143.lua",
+      "scenario_id": "native_matrix_ranged_ogryn_heavystubber_p1_m2_target_switch",
+      "b17_status": "NOT_VERIFIED"
+    },
+    {
+      "suite": "test_production143.lua",
+      "scenario_id": "native_matrix_ranged_ogryn_heavystubber_p2_m1_target_switch",
+      "b17_status": "NOT_VERIFIED"
+    },
+    {
+      "suite": "test_production143.lua",
+      "scenario_id": "native_matrix_ranged_ogryn_heavystubber_p2_m2_target_switch",
+      "b17_status": "NOT_VERIFIED"
+    },
+    {
+      "suite": "test_production143.lua",
+      "scenario_id": "native_matrix_ranged_ogryn_heavystubber_p2_m3_target_switch",
+      "b17_status": "NOT_VERIFIED"
+    },
+    {
+      "suite": "test_production143.lua",
+      "scenario_id": "native_matrix_ranged_plasmagun_p1_m1_side_rear",
+      "b17_status": "NOT_VERIFIED"
+    },
+    {
+      "suite": "test_production143.lua",
+      "scenario_id": "native_matrix_ranged_plasmagun_p1_m1_target_switch",
+      "b17_status": "NOT_VERIFIED"
+    },
+    {
+      "suite": "test_production143.lua",
+      "scenario_id": "native_matrix_ranged_plasmagun_p1_m2_side_rear",
+      "b17_status": "NOT_VERIFIED"
+    },
+    {
+      "suite": "test_production143.lua",
+      "scenario_id": "native_matrix_ranged_plasmagun_p1_m2_target_switch",
+      "b17_status": "NOT_VERIFIED"
+    },
+    {
+      "suite": "test_production143.lua",
+      "scenario_id": "native_matrix_ranged_shotgun_p2_m3_target_switch",
+      "b17_status": "NOT_VERIFIED"
+    },
+    {
+      "suite": "test_native_ranged143.lua",
+      "scenario_id": "dual_autopistols_p1_m1__responsive_mode_transition",
+      "b17_status": "NOT_VERIFIED"
+    },
+    {
+      "suite": "test_native_ranged143.lua",
+      "scenario_id": "ogryn_gauntlet_p1_m1__responsive_mode_transition",
+      "b17_status": "NOT_VERIFIED"
+    },
+    {
+      "suite": "test_native_ranged143.lua",
+      "scenario_id": "shotgun_p4_m1__responsive_mode_transition",
+      "b17_status": "NOT_VERIFIED"
+    },
+    {
+      "suite": "test_native_ranged143.lua",
+      "scenario_id": "shotpistol_shield_p1_m1__responsive_mode_transition",
+      "b17_status": "NOT_VERIFIED"
+    },
+    {
+      "suite": "native_projection/specialized/test_native_ranged143.lua",
+      "scenario_id": "forcestaff_p3_m1__specialized_adaptive_partial_low",
+      "b17_status": "NOT_VERIFIED"
+    }
+  ],
+  "fg": [
+    {
+      "ability": "cryptic_chordclaw",
+      "class": "cryptic",
+      "slot": "combat_ability",
+      "mechanism": "claw"
+    },
+    {
+      "ability": "cryptic_force_field",
+      "class": "cryptic",
+      "slot": "grenade_ability",
+      "mechanism": "field"
+    },
+    {
+      "ability": "arc_grenade",
+      "class": "cryptic",
+      "slot": "grenade_ability",
+      "mechanism": "arc"
+    },
+    {
+      "ability": "adamant_shout",
+      "class": "adamant",
+      "slot": "combat_ability",
+      "mechanism": "shout"
+    },
+    {
+      "ability": "adamant_shout_improved",
+      "class": "adamant",
+      "slot": "combat_ability",
+      "mechanism": "shout"
+    },
+    {
+      "ability": "adamant_charge",
+      "class": "adamant",
+      "slot": "combat_ability",
+      "mechanism": "charge"
+    },
+    {
+      "ability": "adamant_stance",
+      "class": "adamant",
+      "slot": "combat_ability",
+      "mechanism": "stance"
+    },
+    {
+      "ability": "adamant_area_buff_drone",
+      "class": "adamant",
+      "slot": "combat_ability",
+      "mechanism": "drone"
+    },
+    {
+      "ability": "adamant_grenade",
+      "class": "adamant",
+      "slot": "grenade_ability",
+      "mechanism": "frag"
+    },
+    {
+      "ability": "adamant_grenade_improved",
+      "class": "adamant",
+      "slot": "grenade_ability",
+      "mechanism": "frag"
+    },
+    {
+      "ability": "adamant_shock_mine",
+      "class": "adamant",
+      "slot": "grenade_ability",
+      "mechanism": "mine"
+    },
+    {
+      "ability": "veteran_combat_ability_stance",
+      "class": "veteran",
+      "slot": "combat_ability",
+      "mechanism": "ranged_stance"
+    },
+    {
+      "ability": "veteran_combat_ability_stance_improved",
+      "class": "veteran",
+      "slot": "combat_ability",
+      "mechanism": "ranged_stance"
+    },
+    {
+      "ability": "veteran_combat_ability_shout",
+      "class": "veteran",
+      "slot": "combat_ability",
+      "mechanism": "team_shout"
+    },
+    {
+      "ability": "veteran_combat_ability_stealth",
+      "class": "veteran",
+      "slot": "combat_ability",
+      "mechanism": "stealth"
+    },
+    {
+      "ability": "zealot_targeted_dash",
+      "class": "zealot",
+      "slot": "combat_ability",
+      "mechanism": "target_dash"
+    },
+    {
+      "ability": "zealot_targeted_dash_improved",
+      "class": "zealot",
+      "slot": "combat_ability",
+      "mechanism": "target_dash"
+    },
+    {
+      "ability": "zealot_targeted_dash_improved_double",
+      "class": "zealot",
+      "slot": "combat_ability",
+      "mechanism": "target_dash"
+    },
+    {
+      "ability": "zealot_invisibility",
+      "class": "zealot",
+      "slot": "combat_ability",
+      "mechanism": "stealth"
+    },
+    {
+      "ability": "zealot_invisibility_improved",
+      "class": "zealot",
+      "slot": "combat_ability",
+      "mechanism": "stealth"
+    },
+    {
+      "ability": "zealot_relic",
+      "class": "zealot",
+      "slot": "combat_ability",
+      "mechanism": "item_relic"
+    },
+    {
+      "ability": "psyker_discharge_shout",
+      "class": "psyker",
+      "slot": "combat_ability",
+      "mechanism": "peril_shout"
+    },
+    {
+      "ability": "psyker_discharge_shout_improved",
+      "class": "psyker",
+      "slot": "combat_ability",
+      "mechanism": "peril_shout"
+    },
+    {
+      "ability": "psyker_overcharge_stance",
+      "class": "psyker",
+      "slot": "combat_ability",
+      "mechanism": "peril_stance"
+    },
+    {
+      "ability": "psyker_force_field",
+      "class": "psyker",
+      "slot": "combat_ability",
+      "mechanism": "item_shield"
+    },
+    {
+      "ability": "psyker_force_field_improved",
+      "class": "psyker",
+      "slot": "combat_ability",
+      "mechanism": "item_shield"
+    },
+    {
+      "ability": "psyker_force_field_dome",
+      "class": "psyker",
+      "slot": "combat_ability",
+      "mechanism": "item_shield"
+    },
+    {
+      "ability": "ogryn_charge",
+      "class": "ogryn",
+      "slot": "combat_ability",
+      "mechanism": "ogryn_charge"
+    },
+    {
+      "ability": "ogryn_charge_increased_distance",
+      "class": "ogryn",
+      "slot": "combat_ability",
+      "mechanism": "ogryn_charge"
+    },
+    {
+      "ability": "ogryn_charge_cooldown_reduction",
+      "class": "ogryn",
+      "slot": "combat_ability",
+      "mechanism": "ogryn_charge"
+    },
+    {
+      "ability": "ogryn_charge_damage",
+      "class": "ogryn",
+      "slot": "combat_ability",
+      "mechanism": "ogryn_charge"
+    },
+    {
+      "ability": "ogryn_charge_bleed",
+      "class": "ogryn",
+      "slot": "combat_ability",
+      "mechanism": "ogryn_charge"
+    },
+    {
+      "ability": "ogryn_taunt_shout",
+      "class": "ogryn",
+      "slot": "combat_ability",
+      "mechanism": "taunt"
+    },
+    {
+      "ability": "ogryn_ranged_stance",
+      "class": "ogryn",
+      "slot": "combat_ability",
+      "mechanism": "ranged_stance"
+    },
+    {
+      "ability": "broker_ability_focus",
+      "class": "broker",
+      "slot": "combat_ability",
+      "mechanism": "ranged_stance"
+    },
+    {
+      "ability": "broker_ability_focus_improved",
+      "class": "broker",
+      "slot": "combat_ability",
+      "mechanism": "ranged_stance"
+    },
+    {
+      "ability": "broker_ability_punk_rage",
+      "class": "broker",
+      "slot": "combat_ability",
+      "mechanism": "rage"
+    },
+    {
+      "ability": "broker_ability_syringe",
+      "class": "broker",
+      "slot": "pocketable_ability",
+      "mechanism": "item_inject"
+    },
+    {
+      "ability": "broker_ability_stimm_field",
+      "class": "broker",
+      "slot": "combat_ability",
+      "mechanism": "item_stimm"
+    },
+    {
+      "ability": "veteran_frag_grenade",
+      "class": "veteran",
+      "slot": "grenade_ability",
+      "mechanism": "frag"
+    },
+    {
+      "ability": "veteran_smoke_grenade",
+      "class": "veteran",
+      "slot": "grenade_ability",
+      "mechanism": "smoke"
+    },
+    {
+      "ability": "veteran_krak_grenade",
+      "class": "veteran",
+      "slot": "grenade_ability",
+      "mechanism": "krak"
+    },
+    {
+      "ability": "zealot_shock_grenade",
+      "class": "zealot",
+      "slot": "grenade_ability",
+      "mechanism": "stun"
+    },
+    {
+      "ability": "zealot_fire_grenade",
+      "class": "zealot",
+      "slot": "grenade_ability",
+      "mechanism": "fire"
+    },
+    {
+      "ability": "zealot_throwing_knives",
+      "class": "zealot",
+      "slot": "grenade_ability",
+      "mechanism": "item_quick"
+    },
+    {
+      "ability": "psyker_smite",
+      "class": "psyker",
+      "slot": "grenade_ability",
+      "mechanism": "item_brain"
+    },
+    {
+      "ability": "psyker_throwing_knives",
+      "class": "psyker",
+      "slot": "grenade_ability",
+      "mechanism": "item_assail"
+    },
+    {
+      "ability": "psyker_chain_lightning",
+      "class": "psyker",
+      "slot": "grenade_ability",
+      "mechanism": "item_chain"
+    },
+    {
+      "ability": "ogryn_grenade_box",
+      "class": "ogryn",
+      "slot": "grenade_ability",
+      "mechanism": "rock"
+    },
+    {
+      "ability": "ogryn_grenade_box_cluster",
+      "class": "ogryn",
+      "slot": "grenade_ability",
+      "mechanism": "rock"
+    },
+    {
+      "ability": "ogryn_grenade_frag",
+      "class": "ogryn",
+      "slot": "grenade_ability",
+      "mechanism": "big_frag"
+    },
+    {
+      "ability": "ogryn_grenade_friend_rock",
+      "class": "ogryn",
+      "slot": "grenade_ability",
+      "mechanism": "rock"
+    },
+    {
+      "ability": "broker_flash_grenade",
+      "class": "broker",
+      "slot": "grenade_ability",
+      "mechanism": "quick_flash"
+    },
+    {
+      "ability": "broker_flash_grenade_improved",
+      "class": "broker",
+      "slot": "grenade_ability",
+      "mechanism": "quick_flash"
+    },
+    {
+      "ability": "broker_tox_grenade",
+      "class": "broker",
+      "slot": "grenade_ability",
+      "mechanism": "tox"
+    },
+    {
+      "ability": "broker_missile_launcher",
+      "class": "broker",
+      "slot": "grenade_ability",
+      "mechanism": "item_missile"
+    }
+  ],
+  "camera": [
+    "melee_full_native_camera_defense_owner",
+    "melee_full_native_camera_native_generation",
+    "melee_full_native_camera_weapon_switch",
+    "ranged_full_native_camera_defense_owner",
+    "ranged_full_native_camera_native_generation",
+    "ranged_full_native_camera_weapon_switch"
+  ],
+  "finish": [
+    "UNEXECUTED_SCOPE_different_top_threat_identity",
+    "UNEXECUTED_SCOPE_counter_ownership",
+    "UNEXECUTED_SCOPE_burster_priority_boundary",
+    "UNEXECUTED_SCOPE_manual_takeover",
+    "UNEXECUTED_SCOPE_protected_state",
+    "UNEXECUTED_SCOPE_active_native_guard",
+    "UNEXECUTED_SCOPE_target_switch",
+    "UNEXECUTED_SCOPE_camera_ownership_change",
+    "UNEXECUTED_SCOPE_actual_terminal_after_owner_change"
+  ],
+  "dodge": [
+    "UNEXECUTED_SCOPE_different_top_threat_identity",
+    "UNEXECUTED_SCOPE_counter_ownership",
+    "UNEXECUTED_SCOPE_burster_priority_boundary",
+    "UNEXECUTED_SCOPE_manual_takeover",
+    "UNEXECUTED_SCOPE_protected_state",
+    "UNEXECUTED_SCOPE_active_native_guard",
+    "UNEXECUTED_SCOPE_target_switch",
+    "UNEXECUTED_SCOPE_camera_ownership_change",
+    "UNEXECUTED_SCOPE_actual_terminal_after_owner_change"
+  ],
+  "staff": [
+    {
+      "template": "forcestaff_p1_m1",
+      "scenario": "primary_sufficient",
+      "scenario_id": "forcestaff_p1_m1__specialized_adaptive_primary_sufficient"
+    },
+    {
+      "template": "forcestaff_p1_m1",
+      "scenario": "partial_low",
+      "scenario_id": "forcestaff_p1_m1__specialized_adaptive_partial_low"
+    },
+    {
+      "template": "forcestaff_p1_m1",
+      "scenario": "stronger_partial_charge",
+      "scenario_id": "forcestaff_p1_m1__specialized_adaptive_stronger_partial_charge"
+    },
+    {
+      "template": "forcestaff_p1_m1",
+      "scenario": "full_charge_high_value",
+      "scenario_id": "forcestaff_p1_m1__specialized_adaptive_full_charge_high_value"
+    },
+    {
+      "template": "forcestaff_p1_m1",
+      "scenario": "high_peril",
+      "scenario_id": "forcestaff_p1_m1__specialized_adaptive_high_peril"
+    },
+    {
+      "template": "forcestaff_p1_m1",
+      "scenario": "target_value_increase",
+      "scenario_id": "forcestaff_p1_m1__specialized_adaptive_target_value_increase"
+    },
+    {
+      "template": "forcestaff_p1_m1",
+      "scenario": "target_value_decrease",
+      "scenario_id": "forcestaff_p1_m1__specialized_adaptive_target_value_decrease"
+    },
+    {
+      "template": "forcestaff_p1_m1",
+      "scenario": "target_loss",
+      "scenario_id": "forcestaff_p1_m1__specialized_adaptive_target_loss"
+    },
+    {
+      "template": "forcestaff_p1_m1",
+      "scenario": "manual_override",
+      "scenario_id": "forcestaff_p1_m1__specialized_adaptive_manual_override"
+    },
+    {
+      "template": "forcestaff_p1_m1",
+      "scenario": "native_rejection",
+      "scenario_id": "forcestaff_p1_m1__specialized_adaptive_native_rejection"
+    },
+    {
+      "template": "forcestaff_p1_m1",
+      "scenario": "repeated_cycles",
+      "scenario_id": "forcestaff_p1_m1__specialized_adaptive_repeated_cycles"
+    },
+    {
+      "template": "forcestaff_p2_m1",
+      "scenario": "primary_sufficient",
+      "scenario_id": "forcestaff_p2_m1__specialized_adaptive_primary_sufficient"
+    },
+    {
+      "template": "forcestaff_p2_m1",
+      "scenario": "partial_low",
+      "scenario_id": "forcestaff_p2_m1__specialized_adaptive_partial_low"
+    },
+    {
+      "template": "forcestaff_p2_m1",
+      "scenario": "stronger_partial_charge",
+      "scenario_id": "forcestaff_p2_m1__specialized_adaptive_stronger_partial_charge"
+    },
+    {
+      "template": "forcestaff_p2_m1",
+      "scenario": "full_charge_high_value",
+      "scenario_id": "forcestaff_p2_m1__specialized_adaptive_full_charge_high_value"
+    },
+    {
+      "template": "forcestaff_p2_m1",
+      "scenario": "high_peril",
+      "scenario_id": "forcestaff_p2_m1__specialized_adaptive_high_peril"
+    },
+    {
+      "template": "forcestaff_p2_m1",
+      "scenario": "target_value_increase",
+      "scenario_id": "forcestaff_p2_m1__specialized_adaptive_target_value_increase"
+    },
+    {
+      "template": "forcestaff_p2_m1",
+      "scenario": "target_value_decrease",
+      "scenario_id": "forcestaff_p2_m1__specialized_adaptive_target_value_decrease"
+    },
+    {
+      "template": "forcestaff_p2_m1",
+      "scenario": "target_loss",
+      "scenario_id": "forcestaff_p2_m1__specialized_adaptive_target_loss"
+    },
+    {
+      "template": "forcestaff_p2_m1",
+      "scenario": "manual_override",
+      "scenario_id": "forcestaff_p2_m1__specialized_adaptive_manual_override"
+    },
+    {
+      "template": "forcestaff_p2_m1",
+      "scenario": "native_rejection",
+      "scenario_id": "forcestaff_p2_m1__specialized_adaptive_native_rejection"
+    },
+    {
+      "template": "forcestaff_p2_m1",
+      "scenario": "repeated_cycles",
+      "scenario_id": "forcestaff_p2_m1__specialized_adaptive_repeated_cycles"
+    },
+    {
+      "template": "forcestaff_p3_m1",
+      "scenario": "primary_sufficient",
+      "scenario_id": "forcestaff_p3_m1__specialized_adaptive_primary_sufficient"
+    },
+    {
+      "template": "forcestaff_p3_m1",
+      "scenario": "partial_low",
+      "scenario_id": "forcestaff_p3_m1__specialized_adaptive_partial_low"
+    },
+    {
+      "template": "forcestaff_p3_m1",
+      "scenario": "stronger_partial_charge",
+      "scenario_id": "forcestaff_p3_m1__specialized_adaptive_stronger_partial_charge"
+    },
+    {
+      "template": "forcestaff_p3_m1",
+      "scenario": "full_charge_high_value",
+      "scenario_id": "forcestaff_p3_m1__specialized_adaptive_full_charge_high_value"
+    },
+    {
+      "template": "forcestaff_p3_m1",
+      "scenario": "high_peril",
+      "scenario_id": "forcestaff_p3_m1__specialized_adaptive_high_peril"
+    },
+    {
+      "template": "forcestaff_p3_m1",
+      "scenario": "target_value_increase",
+      "scenario_id": "forcestaff_p3_m1__specialized_adaptive_target_value_increase"
+    },
+    {
+      "template": "forcestaff_p3_m1",
+      "scenario": "target_value_decrease",
+      "scenario_id": "forcestaff_p3_m1__specialized_adaptive_target_value_decrease"
+    },
+    {
+      "template": "forcestaff_p3_m1",
+      "scenario": "target_loss",
+      "scenario_id": "forcestaff_p3_m1__specialized_adaptive_target_loss"
+    },
+    {
+      "template": "forcestaff_p3_m1",
+      "scenario": "manual_override",
+      "scenario_id": "forcestaff_p3_m1__specialized_adaptive_manual_override"
+    },
+    {
+      "template": "forcestaff_p3_m1",
+      "scenario": "native_rejection",
+      "scenario_id": "forcestaff_p3_m1__specialized_adaptive_native_rejection"
+    },
+    {
+      "template": "forcestaff_p3_m1",
+      "scenario": "repeated_cycles",
+      "scenario_id": "forcestaff_p3_m1__specialized_adaptive_repeated_cycles"
+    },
+    {
+      "template": "forcestaff_p4_m1",
+      "scenario": "primary_sufficient",
+      "scenario_id": "forcestaff_p4_m1__specialized_adaptive_primary_sufficient"
+    },
+    {
+      "template": "forcestaff_p4_m1",
+      "scenario": "partial_low",
+      "scenario_id": "forcestaff_p4_m1__specialized_adaptive_partial_low"
+    },
+    {
+      "template": "forcestaff_p4_m1",
+      "scenario": "stronger_partial_charge",
+      "scenario_id": "forcestaff_p4_m1__specialized_adaptive_stronger_partial_charge"
+    },
+    {
+      "template": "forcestaff_p4_m1",
+      "scenario": "full_charge_high_value",
+      "scenario_id": "forcestaff_p4_m1__specialized_adaptive_full_charge_high_value"
+    },
+    {
+      "template": "forcestaff_p4_m1",
+      "scenario": "high_peril",
+      "scenario_id": "forcestaff_p4_m1__specialized_adaptive_high_peril"
+    },
+    {
+      "template": "forcestaff_p4_m1",
+      "scenario": "target_value_increase",
+      "scenario_id": "forcestaff_p4_m1__specialized_adaptive_target_value_increase"
+    },
+    {
+      "template": "forcestaff_p4_m1",
+      "scenario": "target_value_decrease",
+      "scenario_id": "forcestaff_p4_m1__specialized_adaptive_target_value_decrease"
+    },
+    {
+      "template": "forcestaff_p4_m1",
+      "scenario": "target_loss",
+      "scenario_id": "forcestaff_p4_m1__specialized_adaptive_target_loss"
+    },
+    {
+      "template": "forcestaff_p4_m1",
+      "scenario": "manual_override",
+      "scenario_id": "forcestaff_p4_m1__specialized_adaptive_manual_override"
+    },
+    {
+      "template": "forcestaff_p4_m1",
+      "scenario": "native_rejection",
+      "scenario_id": "forcestaff_p4_m1__specialized_adaptive_native_rejection"
+    },
+    {
+      "template": "forcestaff_p4_m1",
+      "scenario": "repeated_cycles",
+      "scenario_id": "forcestaff_p4_m1__specialized_adaptive_repeated_cycles"
+    }
+  ],
+  "ranged_fields": [
+    [
+      "autogun_p3_m2",
+      "special"
+    ],
+    [
+      "dual_autopistols_p1_m1",
+      "native_single"
+    ],
+    [
+      "dual_autopistols_p1_m1",
+      "native_burst"
+    ],
+    [
+      "dual_autopistols_p1_m1",
+      "mode_transition"
+    ],
+    [
+      "dual_stubpistols_p1_m1",
+      "native_auto"
+    ],
+    [
+      "dual_stubpistols_p1_m1",
+      "native_burst"
+    ],
+    [
+      "flamer_p1_m1",
+      "native_burst"
+    ],
+    [
+      "flamer_p1_m1",
+      "special"
+    ],
+    [
+      "forcestaff_p1_m1",
+      "native_auto"
+    ],
+    [
+      "forcestaff_p1_m1",
+      "native_single"
+    ],
+    [
+      "forcestaff_p1_m1",
+      "native_burst"
+    ],
+    [
+      "forcestaff_p1_m1",
+      "charge_release"
+    ],
+    [
+      "forcestaff_p1_m1",
+      "mode_transition"
+    ],
+    [
+      "forcestaff_p1_m1",
+      "special"
+    ],
+    [
+      "forcestaff_p1_m1",
+      "resource_depletion"
+    ],
+    [
+      "forcestaff_p1_m1",
+      "hard_override"
+    ],
+    [
+      "forcestaff_p1_m1",
+      "target_switch"
+    ],
+    [
+      "forcestaff_p1_m1",
+      "side_rear"
+    ],
+    [
+      "forcestaff_p1_m1",
+      "native_ray_lost"
+    ],
+    [
+      "forcestaff_p1_m1",
+      "native_generation"
+    ],
+    [
+      "forcestaff_p1_m1",
+      "trigger_disable"
+    ],
+    [
+      "forcestaff_p2_m1",
+      "native_auto"
+    ],
+    [
+      "forcestaff_p2_m1",
+      "native_single"
+    ],
+    [
+      "forcestaff_p2_m1",
+      "native_burst"
+    ],
+    [
+      "forcestaff_p2_m1",
+      "mode_transition"
+    ],
+    [
+      "forcestaff_p2_m1",
+      "special"
+    ],
+    [
+      "forcestaff_p2_m1",
+      "resource_depletion"
+    ],
+    [
+      "forcestaff_p2_m1",
+      "hard_override"
+    ],
+    [
+      "forcestaff_p2_m1",
+      "target_switch"
+    ],
+    [
+      "forcestaff_p2_m1",
+      "side_rear"
+    ],
+    [
+      "forcestaff_p2_m1",
+      "native_ray_lost"
+    ],
+    [
+      "forcestaff_p2_m1",
+      "native_generation"
+    ],
+    [
+      "forcestaff_p2_m1",
+      "trigger_disable"
+    ],
+    [
+      "forcestaff_p3_m1",
+      "native_auto"
+    ],
+    [
+      "forcestaff_p3_m1",
+      "native_single"
+    ],
+    [
+      "forcestaff_p3_m1",
+      "native_burst"
+    ],
+    [
+      "forcestaff_p3_m1",
+      "mode_transition"
+    ],
+    [
+      "forcestaff_p3_m1",
+      "special"
+    ],
+    [
+      "forcestaff_p3_m1",
+      "resource_depletion"
+    ],
+    [
+      "forcestaff_p3_m1",
+      "hard_override"
+    ],
+    [
+      "forcestaff_p3_m1",
+      "target_switch"
+    ],
+    [
+      "forcestaff_p3_m1",
+      "side_rear"
+    ],
+    [
+      "forcestaff_p3_m1",
+      "native_ray_lost"
+    ],
+    [
+      "forcestaff_p3_m1",
+      "native_generation"
+    ],
+    [
+      "forcestaff_p3_m1",
+      "trigger_disable"
+    ],
+    [
+      "forcestaff_p4_m1",
+      "native_auto"
+    ],
+    [
+      "forcestaff_p4_m1",
+      "native_single"
+    ],
+    [
+      "forcestaff_p4_m1",
+      "native_burst"
+    ],
+    [
+      "forcestaff_p4_m1",
+      "mode_transition"
+    ],
+    [
+      "forcestaff_p4_m1",
+      "special"
+    ],
+    [
+      "forcestaff_p4_m1",
+      "resource_depletion"
+    ],
+    [
+      "forcestaff_p4_m1",
+      "hard_override"
+    ],
+    [
+      "forcestaff_p4_m1",
+      "target_switch"
+    ],
+    [
+      "forcestaff_p4_m1",
+      "side_rear"
+    ],
+    [
+      "forcestaff_p4_m1",
+      "native_ray_lost"
+    ],
+    [
+      "forcestaff_p4_m1",
+      "native_generation"
+    ],
+    [
+      "forcestaff_p4_m1",
+      "trigger_disable"
+    ],
+    [
+      "galvanic_rifle_p1_m1",
+      "special"
+    ],
+    [
+      "ogryn_gauntlet_p1_m1",
+      "native_auto"
+    ],
+    [
+      "ogryn_gauntlet_p1_m1",
+      "native_burst"
+    ],
+    [
+      "ogryn_gauntlet_p1_m1",
+      "mode_transition"
+    ],
+    [
+      "ogryn_gauntlet_p1_m1",
+      "special"
+    ],
+    [
+      "ogryn_gauntlet_p1_m1",
+      "resource_depletion"
+    ],
+    [
+      "ogryn_gauntlet_p1_m1",
+      "reload"
+    ],
+    [
+      "ogryn_gauntlet_p1_m1",
+      "hard_override"
+    ],
+    [
+      "ogryn_gauntlet_p1_m1",
+      "target_switch"
+    ],
+    [
+      "ogryn_gauntlet_p1_m1",
+      "side_rear"
+    ],
+    [
+      "ogryn_gauntlet_p1_m1",
+      "empty_ammo"
+    ],
+    [
+      "lasgun_p2_m1",
+      "native_single"
+    ],
+    [
+      "lasgun_p2_m1",
+      "mode_transition"
+    ],
+    [
+      "lasgun_p2_m1",
+      "special"
+    ],
+    [
+      "lasgun_p2_m1",
+      "resource_depletion"
+    ],
+    [
+      "lasgun_p2_m1",
+      "reload"
+    ],
+    [
+      "lasgun_p2_m1",
+      "hard_override"
+    ],
+    [
+      "lasgun_p2_m1",
+      "target_switch"
+    ],
+    [
+      "lasgun_p2_m1",
+      "side_rear"
+    ],
+    [
+      "lasgun_p2_m1",
+      "native_ray_lost"
+    ],
+    [
+      "lasgun_p2_m1",
+      "empty_ammo"
+    ],
+    [
+      "lasgun_p2_m1",
+      "trigger_disable"
+    ],
+    [
+      "lasgun_p2_m2",
+      "native_single"
+    ],
+    [
+      "lasgun_p2_m2",
+      "mode_transition"
+    ],
+    [
+      "lasgun_p2_m2",
+      "special"
+    ],
+    [
+      "lasgun_p2_m2",
+      "resource_depletion"
+    ],
+    [
+      "lasgun_p2_m2",
+      "reload"
+    ],
+    [
+      "lasgun_p2_m2",
+      "hard_override"
+    ],
+    [
+      "lasgun_p2_m2",
+      "target_switch"
+    ],
+    [
+      "lasgun_p2_m2",
+      "side_rear"
+    ],
+    [
+      "lasgun_p2_m2",
+      "native_ray_lost"
+    ],
+    [
+      "lasgun_p2_m2",
+      "empty_ammo"
+    ],
+    [
+      "lasgun_p2_m2",
+      "trigger_disable"
+    ],
+    [
+      "lasgun_p2_m3",
+      "native_single"
+    ],
+    [
+      "lasgun_p2_m3",
+      "mode_transition"
+    ],
+    [
+      "lasgun_p2_m3",
+      "special"
+    ],
+    [
+      "lasgun_p2_m3",
+      "resource_depletion"
+    ],
+    [
+      "lasgun_p2_m3",
+      "reload"
+    ],
+    [
+      "lasgun_p2_m3",
+      "hard_override"
+    ],
+    [
+      "lasgun_p2_m3",
+      "target_switch"
+    ],
+    [
+      "lasgun_p2_m3",
+      "side_rear"
+    ],
+    [
+      "lasgun_p2_m3",
+      "native_ray_lost"
+    ],
+    [
+      "lasgun_p2_m3",
+      "empty_ammo"
+    ],
+    [
+      "lasgun_p2_m3",
+      "trigger_disable"
+    ],
+    [
+      "laspistol_p1_m1",
+      "charge_release"
+    ],
+    [
+      "laspistol_p1_m1",
+      "special"
+    ],
+    [
+      "laspistol_p1_m3",
+      "charge_release"
+    ],
+    [
+      "laspistol_p1_m3",
+      "special"
+    ],
+    [
+      "ogryn_heavystubber_p1_m1",
+      "target_switch"
+    ],
+    [
+      "ogryn_heavystubber_p1_m2",
+      "target_switch"
+    ],
+    [
+      "ogryn_heavystubber_p2_m1",
+      "target_switch"
+    ],
+    [
+      "ogryn_heavystubber_p2_m2",
+      "target_switch"
+    ],
+    [
+      "ogryn_heavystubber_p2_m3",
+      "target_switch"
+    ],
+    [
+      "plasmagun_p1_m1",
+      "native_auto"
+    ],
+    [
+      "plasmagun_p1_m1",
+      "native_single"
+    ],
+    [
+      "plasmagun_p1_m1",
+      "native_burst"
+    ],
+    [
+      "plasmagun_p1_m1",
+      "mode_transition"
+    ],
+    [
+      "plasmagun_p1_m1",
+      "special"
+    ],
+    [
+      "plasmagun_p1_m1",
+      "resource_depletion"
+    ],
+    [
+      "plasmagun_p1_m1",
+      "reload"
+    ],
+    [
+      "plasmagun_p1_m1",
+      "hard_override"
+    ],
+    [
+      "plasmagun_p1_m1",
+      "target_switch"
+    ],
+    [
+      "plasmagun_p1_m1",
+      "side_rear"
+    ],
+    [
+      "plasmagun_p1_m1",
+      "native_ray_lost"
+    ],
+    [
+      "plasmagun_p1_m1",
+      "empty_ammo"
+    ],
+    [
+      "plasmagun_p1_m1",
+      "trigger_disable"
+    ],
+    [
+      "plasmagun_p1_m2",
+      "native_auto"
+    ],
+    [
+      "plasmagun_p1_m2",
+      "native_single"
+    ],
+    [
+      "plasmagun_p1_m2",
+      "native_burst"
+    ],
+    [
+      "plasmagun_p1_m2",
+      "mode_transition"
+    ],
+    [
+      "plasmagun_p1_m2",
+      "special"
+    ],
+    [
+      "plasmagun_p1_m2",
+      "resource_depletion"
+    ],
+    [
+      "plasmagun_p1_m2",
+      "reload"
+    ],
+    [
+      "plasmagun_p1_m2",
+      "hard_override"
+    ],
+    [
+      "plasmagun_p1_m2",
+      "target_switch"
+    ],
+    [
+      "plasmagun_p1_m2",
+      "side_rear"
+    ],
+    [
+      "plasmagun_p1_m2",
+      "native_ray_lost"
+    ],
+    [
+      "plasmagun_p1_m2",
+      "empty_ammo"
+    ],
+    [
+      "plasmagun_p1_m2",
+      "trigger_disable"
+    ],
+    [
+      "shotgun_p2_m1",
+      "native_auto"
+    ],
+    [
+      "shotgun_p2_m1",
+      "native_burst"
+    ],
+    [
+      "shotgun_p2_m3",
+      "native_auto"
+    ],
+    [
+      "shotgun_p2_m3",
+      "native_burst"
+    ],
+    [
+      "shotgun_p2_m3",
+      "target_switch"
+    ],
+    [
+      "shotgun_p4_m1",
+      "mode_transition"
+    ],
+    [
+      "shotpistol_shield_p1_m1",
+      "ads"
+    ],
+    [
+      "shotpistol_shield_p1_m1",
+      "mode_transition"
+    ],
+    [
+      "shotpistol_shield_p1_m1",
+      "special"
+    ],
+    [
+      "needlepistol_p1_m1",
+      "native_auto"
+    ],
+    [
+      "needlepistol_p1_m1",
+      "native_burst"
+    ],
+    [
+      "needlepistol_p1_m2",
+      "native_auto"
+    ],
+    [
+      "needlepistol_p1_m2",
+      "native_burst"
+    ],
+    [
+      "needlepistol_p1_m3",
+      "native_auto"
+    ],
+    [
+      "needlepistol_p1_m3",
+      "native_burst"
+    ],
+    [
+      "needlepistol_p1_m3",
+      "resource_depletion"
+    ],
+    [
+      "needlepistol_p1_m3",
+      "reload"
+    ],
+    [
+      "needlepistol_p1_m3",
+      "hard_override"
+    ],
+    [
+      "needlepistol_p1_m3",
+      "empty_ammo"
+    ]
+  ],
+  "smm_cases": [
+    "bounded_idle_scan",
+    "catalog_cm_archives",
+    "catalog_cm_habs",
+    "catalog_cm_raid",
+    "catalog_core_research",
+    "catalog_dm_forge",
+    "catalog_dm_propaganda",
+    "catalog_dm_rise",
+    "catalog_dm_stockpile",
+    "catalog_fm_armoury",
+    "catalog_fm_cargo",
+    "catalog_fm_resurgence",
+    "catalog_hm_cartel",
+    "catalog_hm_complex",
+    "catalog_hm_strain",
+    "catalog_km_enforcer",
+    "catalog_km_enforcer_twins",
+    "catalog_km_station",
+    "catalog_lm_cooling",
+    "catalog_lm_rails",
+    "catalog_lm_scavenge",
+    "catalog_op_no_mans_land",
+    "catalog_op_train",
+    "dark_communion_visible_phases",
+    "dm_propaganda_conflict_and_native_reset",
+    "exit_hub_disable_reattach",
+    "expedition_counter_extraction",
+    "header_unknown_side_and_conflict",
+    "hook_manifest_native_return_identity",
+    "mortis_native_island_wave",
+    "no_chat_retry_and_native_reset",
+    "numbered_count_preserved",
+    "orthus_variant_identity",
+    "party_assignment_without_entry_vote_dedup_terminal",
+    "party_gameplay_without_sync_and_roster_unknown",
+    "party_hotjoin_reconnect_origin_and_new_stage_sync",
+    "party_identity_same_size_and_next_origin",
+    "party_snapshot_exact_and_order_invariant",
+    "party_trace_B135_2_attempt1",
+    "party_trace_B135_2_attempt2",
+    "party_trace_B135_2_attempt3",
+    "party_trace_B135_3_attempt1",
+    "party_trace_B135_4_attempt1",
+    "party_trace_B135_4_attempt2",
+    "party_trace_B135_4_attempt3",
+    "party_trace_B135_5_attempt1",
+    "party_trace_B135_5_attempt2",
+    "party_trace_B135_5_attempt3",
+    "party_trace_B135_5_attempt4",
+    "party_trace_B135_5_attempt5",
+    "party_trace_B135_5_attempt6",
+    "party_trace_B135_5_attempt7",
+    "party_trace_B135_5_attempt8",
+    "party_trace_B2_attempt1",
+    "party_trace_B2_attempt2",
+    "party_trace_B2_attempt3",
+    "spillway_visible_phases",
+    "sync_hotjoin_exact_identity",
+    "trace_B135_2_run1",
+    "trace_B135_2_run2",
+    "trace_B135_3_run1",
+    "trace_B135_4_run1",
+    "trace_B135_4_run2",
+    "trace_B135_4_run3",
+    "trace_B135_5_run1",
+    "trace_B135_5_run10",
+    "trace_B135_5_run11",
+    "trace_B135_5_run12",
+    "trace_B135_5_run13",
+    "trace_B135_5_run2",
+    "trace_B135_5_run3",
+    "trace_B135_5_run4",
+    "trace_B135_5_run5",
+    "trace_B135_5_run6",
+    "trace_B135_5_run7",
+    "trace_B135_5_run8",
+    "trace_B135_5_run9",
+    "trace_B2_run1",
+    "trace_B2_run2",
+    "trace_B2_run3",
+    "wrong_level_template_mode"
+  ],
+  "requirement_cases": {
+    "melee_local_360": [
+      [
+        "test_production143.lua",
+        "melee_azimuth_-135"
+      ],
+      [
+        "test_production143.lua",
+        "melee_azimuth_-179"
+      ],
+      [
+        "test_production143.lua",
+        "melee_azimuth_-30"
+      ],
+      [
+        "test_production143.lua",
+        "melee_azimuth_-54"
+      ],
+      [
+        "test_production143.lua",
+        "melee_azimuth_-55"
+      ],
+      [
+        "test_production143.lua",
+        "melee_azimuth_-56"
+      ],
+      [
+        "test_production143.lua",
+        "melee_azimuth_-60"
+      ],
+      [
+        "test_production143.lua",
+        "melee_azimuth_-90"
+      ],
+      [
+        "test_production143.lua",
+        "melee_azimuth_0"
+      ],
+      [
+        "test_production143.lua",
+        "melee_azimuth_135"
+      ],
+      [
+        "test_production143.lua",
+        "melee_azimuth_179"
+      ],
+      [
+        "test_production143.lua",
+        "melee_azimuth_180"
+      ],
+      [
+        "test_production143.lua",
+        "melee_azimuth_30"
+      ],
+      [
+        "test_production143.lua",
+        "melee_azimuth_54"
+      ],
+      [
+        "test_production143.lua",
+        "melee_azimuth_55"
+      ],
+      [
+        "test_production143.lua",
+        "melee_azimuth_56"
+      ],
+      [
+        "test_production143.lua",
+        "melee_azimuth_60"
+      ],
+      [
+        "test_production143.lua",
+        "melee_azimuth_90"
+      ]
+    ],
+    "ranged_local_360": [
+      [
+        "test_production143.lua",
+        "ranged_sensor_azimuth_-135"
+      ],
+      [
+        "test_production143.lua",
+        "ranged_sensor_azimuth_-179"
+      ],
+      [
+        "test_production143.lua",
+        "ranged_sensor_azimuth_-30"
+      ],
+      [
+        "test_production143.lua",
+        "ranged_sensor_azimuth_-54"
+      ],
+      [
+        "test_production143.lua",
+        "ranged_sensor_azimuth_-55"
+      ],
+      [
+        "test_production143.lua",
+        "ranged_sensor_azimuth_-56"
+      ],
+      [
+        "test_production143.lua",
+        "ranged_sensor_azimuth_-60"
+      ],
+      [
+        "test_production143.lua",
+        "ranged_sensor_azimuth_-90"
+      ],
+      [
+        "test_production143.lua",
+        "ranged_sensor_azimuth_0"
+      ],
+      [
+        "test_production143.lua",
+        "ranged_sensor_azimuth_135"
+      ],
+      [
+        "test_production143.lua",
+        "ranged_sensor_azimuth_179"
+      ],
+      [
+        "test_production143.lua",
+        "ranged_sensor_azimuth_180"
+      ],
+      [
+        "test_production143.lua",
+        "ranged_sensor_azimuth_30"
+      ],
+      [
+        "test_production143.lua",
+        "ranged_sensor_azimuth_54"
+      ],
+      [
+        "test_production143.lua",
+        "ranged_sensor_azimuth_55"
+      ],
+      [
+        "test_production143.lua",
+        "ranged_sensor_azimuth_56"
+      ],
+      [
+        "test_production143.lua",
+        "ranged_sensor_azimuth_60"
+      ],
+      [
+        "test_production143.lua",
+        "ranged_sensor_azimuth_90"
+      ]
+    ],
+    "common_target_owner": [
+      [
+        "test_production143.lua",
+        "common_target_owner_committed_retention"
+      ],
+      [
+        "test_production143.lua",
+        "common_target_owner_exact_generation"
+      ],
+      [
+        "test_production143.lua",
+        "common_target_owner_geometry_rejection"
+      ],
+      [
+        "test_production143.lua",
+        "common_target_owner_manual_yield"
+      ],
+      [
+        "test_production143.lua",
+        "common_target_owner_native_terminal"
+      ],
+      [
+        "test_production143.lua",
+        "common_target_owner_precommit_retarget"
+      ],
+      [
+        "test_production143.lua",
+        "melee_bounded_candidate_pool_keeps_exact_owner"
+      ],
+      [
+        "test_production143.lua",
+        "melee_nearer_target_during_commitment"
+      ],
+      [
+        "test_production143.lua",
+        "ranged_full_native_camera_60_135"
+      ]
+    ],
+    "cache_and_budget_full_scope": [
+      [
+        "test143.lua",
+        "real_cache_generation_clock_negative"
+      ],
+      [
+        "test143.lua",
+        "real_cache_generation_clock_positive"
+      ],
+      [
+        "test143.lua",
+        "real_cache_generation_simulation_negative"
+      ],
+      [
+        "test143.lua",
+        "real_cache_generation_simulation_positive"
+      ],
+      [
+        "test143.lua",
+        "real_cache_invalidation_commitment"
+      ],
+      [
+        "test143.lua",
+        "real_cache_invalidation_context"
+      ],
+      [
+        "test143.lua",
+        "real_cache_invalidation_defense"
+      ],
+      [
+        "test143.lua",
+        "real_cache_invalidation_defense_witness"
+      ],
+      [
+        "test143.lua",
+        "real_cache_invalidation_epoch"
+      ],
+      [
+        "test143.lua",
+        "real_cache_invalidation_geometry"
+      ],
+      [
+        "test143.lua",
+        "real_cache_invalidation_native_action"
+      ],
+      [
+        "test143.lua",
+        "real_cache_invalidation_owner"
+      ],
+      [
+        "test143.lua",
+        "real_cache_invalidation_resource"
+      ],
+      [
+        "test143.lua",
+        "real_cache_invalidation_secondary_candidate"
+      ],
+      [
+        "test143.lua",
+        "real_cache_invalidation_slot"
+      ],
+      [
+        "test143.lua",
+        "real_cache_invalidation_target"
+      ],
+      [
+        "test143.lua",
+        "real_cache_invalidation_target_death"
+      ],
+      [
+        "test143.lua",
+        "real_cache_invalidation_weapon"
+      ],
+      [
+        "test143.lua",
+        "real_planner_current_context_changed"
+      ],
+      [
+        "test143.lua",
+        "real_planner_negative_cache_invalidation"
+      ],
+      [
+        "test143.lua",
+        "real_planner_positive_cache_invalidation"
+      ],
+      [
+        "test143.lua",
+        "real_update_preparation_budget"
+      ]
+    ],
+    "camera": [
+      [
+        "test_production143.lua",
+        "melee_full_native_camera_120_-135"
+      ],
+      [
+        "test_production143.lua",
+        "melee_full_native_camera_120_-179"
+      ],
+      [
+        "test_production143.lua",
+        "melee_full_native_camera_120_-30"
+      ],
+      [
+        "test_production143.lua",
+        "melee_full_native_camera_120_-54"
+      ],
+      [
+        "test_production143.lua",
+        "melee_full_native_camera_120_-55"
+      ],
+      [
+        "test_production143.lua",
+        "melee_full_native_camera_120_-56"
+      ],
+      [
+        "test_production143.lua",
+        "melee_full_native_camera_120_-60"
+      ],
+      [
+        "test_production143.lua",
+        "melee_full_native_camera_120_-90"
+      ],
+      [
+        "test_production143.lua",
+        "melee_full_native_camera_120_0"
+      ],
+      [
+        "test_production143.lua",
+        "melee_full_native_camera_120_135"
+      ],
+      [
+        "test_production143.lua",
+        "melee_full_native_camera_120_179"
+      ],
+      [
+        "test_production143.lua",
+        "melee_full_native_camera_120_180"
+      ],
+      [
+        "test_production143.lua",
+        "melee_full_native_camera_120_30"
+      ],
+      [
+        "test_production143.lua",
+        "melee_full_native_camera_120_54"
+      ],
+      [
+        "test_production143.lua",
+        "melee_full_native_camera_120_55"
+      ],
+      [
+        "test_production143.lua",
+        "melee_full_native_camera_120_56"
+      ],
+      [
+        "test_production143.lua",
+        "melee_full_native_camera_120_60"
+      ],
+      [
+        "test_production143.lua",
+        "melee_full_native_camera_120_90"
+      ],
+      [
+        "test_production143.lua",
+        "melee_full_native_camera_144_-135"
+      ],
+      [
+        "test_production143.lua",
+        "melee_full_native_camera_144_-179"
+      ],
+      [
+        "test_production143.lua",
+        "melee_full_native_camera_144_-30"
+      ],
+      [
+        "test_production143.lua",
+        "melee_full_native_camera_144_-54"
+      ],
+      [
+        "test_production143.lua",
+        "melee_full_native_camera_144_-55"
+      ],
+      [
+        "test_production143.lua",
+        "melee_full_native_camera_144_-56"
+      ],
+      [
+        "test_production143.lua",
+        "melee_full_native_camera_144_-60"
+      ],
+      [
+        "test_production143.lua",
+        "melee_full_native_camera_144_-90"
+      ],
+      [
+        "test_production143.lua",
+        "melee_full_native_camera_144_0"
+      ],
+      [
+        "test_production143.lua",
+        "melee_full_native_camera_144_135"
+      ],
+      [
+        "test_production143.lua",
+        "melee_full_native_camera_144_179"
+      ],
+      [
+        "test_production143.lua",
+        "melee_full_native_camera_144_180"
+      ],
+      [
+        "test_production143.lua",
+        "melee_full_native_camera_144_30"
+      ],
+      [
+        "test_production143.lua",
+        "melee_full_native_camera_144_54"
+      ],
+      [
+        "test_production143.lua",
+        "melee_full_native_camera_144_55"
+      ],
+      [
+        "test_production143.lua",
+        "melee_full_native_camera_144_56"
+      ],
+      [
+        "test_production143.lua",
+        "melee_full_native_camera_144_60"
+      ],
+      [
+        "test_production143.lua",
+        "melee_full_native_camera_144_90"
+      ],
+      [
+        "test_production143.lua",
+        "melee_full_native_camera_20_-135"
+      ],
+      [
+        "test_production143.lua",
+        "melee_full_native_camera_20_-179"
+      ],
+      [
+        "test_production143.lua",
+        "melee_full_native_camera_20_-30"
+      ],
+      [
+        "test_production143.lua",
+        "melee_full_native_camera_20_-54"
+      ],
+      [
+        "test_production143.lua",
+        "melee_full_native_camera_20_-55"
+      ],
+      [
+        "test_production143.lua",
+        "melee_full_native_camera_20_-56"
+      ],
+      [
+        "test_production143.lua",
+        "melee_full_native_camera_20_-60"
+      ],
+      [
+        "test_production143.lua",
+        "melee_full_native_camera_20_-90"
+      ],
+      [
+        "test_production143.lua",
+        "melee_full_native_camera_20_0"
+      ],
+      [
+        "test_production143.lua",
+        "melee_full_native_camera_20_135"
+      ],
+      [
+        "test_production143.lua",
+        "melee_full_native_camera_20_179"
+      ],
+      [
+        "test_production143.lua",
+        "melee_full_native_camera_20_180"
+      ],
+      [
+        "test_production143.lua",
+        "melee_full_native_camera_20_30"
+      ],
+      [
+        "test_production143.lua",
+        "melee_full_native_camera_20_54"
+      ],
+      [
+        "test_production143.lua",
+        "melee_full_native_camera_20_55"
+      ],
+      [
+        "test_production143.lua",
+        "melee_full_native_camera_20_56"
+      ],
+      [
+        "test_production143.lua",
+        "melee_full_native_camera_20_60"
+      ],
+      [
+        "test_production143.lua",
+        "melee_full_native_camera_20_90"
+      ],
+      [
+        "test_production143.lua",
+        "melee_full_native_camera_240_-135"
+      ],
+      [
+        "test_production143.lua",
+        "melee_full_native_camera_240_-179"
+      ],
+      [
+        "test_production143.lua",
+        "melee_full_native_camera_240_-30"
+      ],
+      [
+        "test_production143.lua",
+        "melee_full_native_camera_240_-54"
+      ],
+      [
+        "test_production143.lua",
+        "melee_full_native_camera_240_-55"
+      ],
+      [
+        "test_production143.lua",
+        "melee_full_native_camera_240_-56"
+      ],
+      [
+        "test_production143.lua",
+        "melee_full_native_camera_240_-60"
+      ],
+      [
+        "test_production143.lua",
+        "melee_full_native_camera_240_-90"
+      ],
+      [
+        "test_production143.lua",
+        "melee_full_native_camera_240_0"
+      ],
+      [
+        "test_production143.lua",
+        "melee_full_native_camera_240_135"
+      ],
+      [
+        "test_production143.lua",
+        "melee_full_native_camera_240_179"
+      ],
+      [
+        "test_production143.lua",
+        "melee_full_native_camera_240_180"
+      ],
+      [
+        "test_production143.lua",
+        "melee_full_native_camera_240_30"
+      ],
+      [
+        "test_production143.lua",
+        "melee_full_native_camera_240_54"
+      ],
+      [
+        "test_production143.lua",
+        "melee_full_native_camera_240_55"
+      ],
+      [
+        "test_production143.lua",
+        "melee_full_native_camera_240_56"
+      ],
+      [
+        "test_production143.lua",
+        "melee_full_native_camera_240_60"
+      ],
+      [
+        "test_production143.lua",
+        "melee_full_native_camera_240_90"
+      ],
+      [
+        "test_production143.lua",
+        "melee_full_native_camera_30_-135"
+      ],
+      [
+        "test_production143.lua",
+        "melee_full_native_camera_30_-179"
+      ],
+      [
+        "test_production143.lua",
+        "melee_full_native_camera_30_-30"
+      ],
+      [
+        "test_production143.lua",
+        "melee_full_native_camera_30_-54"
+      ],
+      [
+        "test_production143.lua",
+        "melee_full_native_camera_30_-55"
+      ],
+      [
+        "test_production143.lua",
+        "melee_full_native_camera_30_-56"
+      ],
+      [
+        "test_production143.lua",
+        "melee_full_native_camera_30_-60"
+      ],
+      [
+        "test_production143.lua",
+        "melee_full_native_camera_30_-90"
+      ],
+      [
+        "test_production143.lua",
+        "melee_full_native_camera_30_0"
+      ],
+      [
+        "test_production143.lua",
+        "melee_full_native_camera_30_135"
+      ],
+      [
+        "test_production143.lua",
+        "melee_full_native_camera_30_179"
+      ],
+      [
+        "test_production143.lua",
+        "melee_full_native_camera_30_180"
+      ],
+      [
+        "test_production143.lua",
+        "melee_full_native_camera_30_30"
+      ],
+      [
+        "test_production143.lua",
+        "melee_full_native_camera_30_54"
+      ],
+      [
+        "test_production143.lua",
+        "melee_full_native_camera_30_55"
+      ],
+      [
+        "test_production143.lua",
+        "melee_full_native_camera_30_56"
+      ],
+      [
+        "test_production143.lua",
+        "melee_full_native_camera_30_60"
+      ],
+      [
+        "test_production143.lua",
+        "melee_full_native_camera_30_90"
+      ],
+      [
+        "test_production143.lua",
+        "melee_full_native_camera_60_-135"
+      ],
+      [
+        "test_production143.lua",
+        "melee_full_native_camera_60_-179"
+      ],
+      [
+        "test_production143.lua",
+        "melee_full_native_camera_60_-30"
+      ],
+      [
+        "test_production143.lua",
+        "melee_full_native_camera_60_-54"
+      ],
+      [
+        "test_production143.lua",
+        "melee_full_native_camera_60_-55"
+      ],
+      [
+        "test_production143.lua",
+        "melee_full_native_camera_60_-56"
+      ],
+      [
+        "test_production143.lua",
+        "melee_full_native_camera_60_-60"
+      ],
+      [
+        "test_production143.lua",
+        "melee_full_native_camera_60_-90"
+      ],
+      [
+        "test_production143.lua",
+        "melee_full_native_camera_60_0"
+      ],
+      [
+        "test_production143.lua",
+        "melee_full_native_camera_60_135"
+      ],
+      [
+        "test_production143.lua",
+        "melee_full_native_camera_60_179"
+      ],
+      [
+        "test_production143.lua",
+        "melee_full_native_camera_60_180"
+      ],
+      [
+        "test_production143.lua",
+        "melee_full_native_camera_60_30"
+      ],
+      [
+        "test_production143.lua",
+        "melee_full_native_camera_60_54"
+      ],
+      [
+        "test_production143.lua",
+        "melee_full_native_camera_60_55"
+      ],
+      [
+        "test_production143.lua",
+        "melee_full_native_camera_60_56"
+      ],
+      [
+        "test_production143.lua",
+        "melee_full_native_camera_60_60"
+      ],
+      [
+        "test_production143.lua",
+        "melee_full_native_camera_60_90"
+      ],
+      [
+        "test_production143.lua",
+        "melee_full_native_camera_candidate_permutation"
+      ],
+      [
+        "test_production143.lua",
+        "melee_full_native_camera_closer_rear"
+      ],
+      [
+        "test_production143.lua",
+        "melee_full_native_camera_closer_side"
+      ],
+      [
+        "test_production143.lua",
+        "melee_full_native_camera_existing_commitment"
+      ],
+      [
+        "test_production143.lua",
+        "melee_full_native_camera_manual_mouse"
+      ],
+      [
+        "test_production143.lua",
+        "melee_full_native_camera_occlusion"
+      ],
+      [
+        "test_production143.lua",
+        "melee_full_native_camera_ray_loss"
+      ],
+      [
+        "test_production143.lua",
+        "melee_full_native_camera_reach_rejection"
+      ],
+      [
+        "test_production143.lua",
+        "melee_full_native_camera_target_death"
+      ],
+      [
+        "test_production143.lua",
+        "melee_full_native_camera_ui_focus"
+      ],
+      [
+        "test_production143.lua",
+        "ranged_full_native_camera_120_-135"
+      ],
+      [
+        "test_production143.lua",
+        "ranged_full_native_camera_120_-179"
+      ],
+      [
+        "test_production143.lua",
+        "ranged_full_native_camera_120_-30"
+      ],
+      [
+        "test_production143.lua",
+        "ranged_full_native_camera_120_-54"
+      ],
+      [
+        "test_production143.lua",
+        "ranged_full_native_camera_120_-55"
+      ],
+      [
+        "test_production143.lua",
+        "ranged_full_native_camera_120_-56"
+      ],
+      [
+        "test_production143.lua",
+        "ranged_full_native_camera_120_-60"
+      ],
+      [
+        "test_production143.lua",
+        "ranged_full_native_camera_120_-90"
+      ],
+      [
+        "test_production143.lua",
+        "ranged_full_native_camera_120_0"
+      ],
+      [
+        "test_production143.lua",
+        "ranged_full_native_camera_120_135"
+      ],
+      [
+        "test_production143.lua",
+        "ranged_full_native_camera_120_179"
+      ],
+      [
+        "test_production143.lua",
+        "ranged_full_native_camera_120_180"
+      ],
+      [
+        "test_production143.lua",
+        "ranged_full_native_camera_120_30"
+      ],
+      [
+        "test_production143.lua",
+        "ranged_full_native_camera_120_54"
+      ],
+      [
+        "test_production143.lua",
+        "ranged_full_native_camera_120_55"
+      ],
+      [
+        "test_production143.lua",
+        "ranged_full_native_camera_120_56"
+      ],
+      [
+        "test_production143.lua",
+        "ranged_full_native_camera_120_60"
+      ],
+      [
+        "test_production143.lua",
+        "ranged_full_native_camera_120_90"
+      ],
+      [
+        "test_production143.lua",
+        "ranged_full_native_camera_144_-135"
+      ],
+      [
+        "test_production143.lua",
+        "ranged_full_native_camera_144_-179"
+      ],
+      [
+        "test_production143.lua",
+        "ranged_full_native_camera_144_-30"
+      ],
+      [
+        "test_production143.lua",
+        "ranged_full_native_camera_144_-54"
+      ],
+      [
+        "test_production143.lua",
+        "ranged_full_native_camera_144_-55"
+      ],
+      [
+        "test_production143.lua",
+        "ranged_full_native_camera_144_-56"
+      ],
+      [
+        "test_production143.lua",
+        "ranged_full_native_camera_144_-60"
+      ],
+      [
+        "test_production143.lua",
+        "ranged_full_native_camera_144_-90"
+      ],
+      [
+        "test_production143.lua",
+        "ranged_full_native_camera_144_0"
+      ],
+      [
+        "test_production143.lua",
+        "ranged_full_native_camera_144_135"
+      ],
+      [
+        "test_production143.lua",
+        "ranged_full_native_camera_144_179"
+      ],
+      [
+        "test_production143.lua",
+        "ranged_full_native_camera_144_180"
+      ],
+      [
+        "test_production143.lua",
+        "ranged_full_native_camera_144_30"
+      ],
+      [
+        "test_production143.lua",
+        "ranged_full_native_camera_144_54"
+      ],
+      [
+        "test_production143.lua",
+        "ranged_full_native_camera_144_55"
+      ],
+      [
+        "test_production143.lua",
+        "ranged_full_native_camera_144_56"
+      ],
+      [
+        "test_production143.lua",
+        "ranged_full_native_camera_144_60"
+      ],
+      [
+        "test_production143.lua",
+        "ranged_full_native_camera_144_90"
+      ],
+      [
+        "test_production143.lua",
+        "ranged_full_native_camera_20_-135"
+      ],
+      [
+        "test_production143.lua",
+        "ranged_full_native_camera_20_-179"
+      ],
+      [
+        "test_production143.lua",
+        "ranged_full_native_camera_20_-30"
+      ],
+      [
+        "test_production143.lua",
+        "ranged_full_native_camera_20_-54"
+      ],
+      [
+        "test_production143.lua",
+        "ranged_full_native_camera_20_-55"
+      ],
+      [
+        "test_production143.lua",
+        "ranged_full_native_camera_20_-56"
+      ],
+      [
+        "test_production143.lua",
+        "ranged_full_native_camera_20_-60"
+      ],
+      [
+        "test_production143.lua",
+        "ranged_full_native_camera_20_-90"
+      ],
+      [
+        "test_production143.lua",
+        "ranged_full_native_camera_20_0"
+      ],
+      [
+        "test_production143.lua",
+        "ranged_full_native_camera_20_135"
+      ],
+      [
+        "test_production143.lua",
+        "ranged_full_native_camera_20_179"
+      ],
+      [
+        "test_production143.lua",
+        "ranged_full_native_camera_20_180"
+      ],
+      [
+        "test_production143.lua",
+        "ranged_full_native_camera_20_30"
+      ],
+      [
+        "test_production143.lua",
+        "ranged_full_native_camera_20_54"
+      ],
+      [
+        "test_production143.lua",
+        "ranged_full_native_camera_20_55"
+      ],
+      [
+        "test_production143.lua",
+        "ranged_full_native_camera_20_56"
+      ],
+      [
+        "test_production143.lua",
+        "ranged_full_native_camera_20_60"
+      ],
+      [
+        "test_production143.lua",
+        "ranged_full_native_camera_20_90"
+      ],
+      [
+        "test_production143.lua",
+        "ranged_full_native_camera_240_-135"
+      ],
+      [
+        "test_production143.lua",
+        "ranged_full_native_camera_240_-179"
+      ],
+      [
+        "test_production143.lua",
+        "ranged_full_native_camera_240_-30"
+      ],
+      [
+        "test_production143.lua",
+        "ranged_full_native_camera_240_-54"
+      ],
+      [
+        "test_production143.lua",
+        "ranged_full_native_camera_240_-55"
+      ],
+      [
+        "test_production143.lua",
+        "ranged_full_native_camera_240_-56"
+      ],
+      [
+        "test_production143.lua",
+        "ranged_full_native_camera_240_-60"
+      ],
+      [
+        "test_production143.lua",
+        "ranged_full_native_camera_240_-90"
+      ],
+      [
+        "test_production143.lua",
+        "ranged_full_native_camera_240_0"
+      ],
+      [
+        "test_production143.lua",
+        "ranged_full_native_camera_240_135"
+      ],
+      [
+        "test_production143.lua",
+        "ranged_full_native_camera_240_179"
+      ],
+      [
+        "test_production143.lua",
+        "ranged_full_native_camera_240_180"
+      ],
+      [
+        "test_production143.lua",
+        "ranged_full_native_camera_240_30"
+      ],
+      [
+        "test_production143.lua",
+        "ranged_full_native_camera_240_54"
+      ],
+      [
+        "test_production143.lua",
+        "ranged_full_native_camera_240_55"
+      ],
+      [
+        "test_production143.lua",
+        "ranged_full_native_camera_240_56"
+      ],
+      [
+        "test_production143.lua",
+        "ranged_full_native_camera_240_60"
+      ],
+      [
+        "test_production143.lua",
+        "ranged_full_native_camera_240_90"
+      ],
+      [
+        "test_production143.lua",
+        "ranged_full_native_camera_30_-135"
+      ],
+      [
+        "test_production143.lua",
+        "ranged_full_native_camera_30_-179"
+      ],
+      [
+        "test_production143.lua",
+        "ranged_full_native_camera_30_-30"
+      ],
+      [
+        "test_production143.lua",
+        "ranged_full_native_camera_30_-54"
+      ],
+      [
+        "test_production143.lua",
+        "ranged_full_native_camera_30_-55"
+      ],
+      [
+        "test_production143.lua",
+        "ranged_full_native_camera_30_-56"
+      ],
+      [
+        "test_production143.lua",
+        "ranged_full_native_camera_30_-60"
+      ],
+      [
+        "test_production143.lua",
+        "ranged_full_native_camera_30_-90"
+      ],
+      [
+        "test_production143.lua",
+        "ranged_full_native_camera_30_0"
+      ],
+      [
+        "test_production143.lua",
+        "ranged_full_native_camera_30_135"
+      ],
+      [
+        "test_production143.lua",
+        "ranged_full_native_camera_30_179"
+      ],
+      [
+        "test_production143.lua",
+        "ranged_full_native_camera_30_180"
+      ],
+      [
+        "test_production143.lua",
+        "ranged_full_native_camera_30_30"
+      ],
+      [
+        "test_production143.lua",
+        "ranged_full_native_camera_30_54"
+      ],
+      [
+        "test_production143.lua",
+        "ranged_full_native_camera_30_55"
+      ],
+      [
+        "test_production143.lua",
+        "ranged_full_native_camera_30_56"
+      ],
+      [
+        "test_production143.lua",
+        "ranged_full_native_camera_30_60"
+      ],
+      [
+        "test_production143.lua",
+        "ranged_full_native_camera_30_90"
+      ],
+      [
+        "test_production143.lua",
+        "ranged_full_native_camera_60_-135"
+      ],
+      [
+        "test_production143.lua",
+        "ranged_full_native_camera_60_-179"
+      ],
+      [
+        "test_production143.lua",
+        "ranged_full_native_camera_60_-30"
+      ],
+      [
+        "test_production143.lua",
+        "ranged_full_native_camera_60_-54"
+      ],
+      [
+        "test_production143.lua",
+        "ranged_full_native_camera_60_-55"
+      ],
+      [
+        "test_production143.lua",
+        "ranged_full_native_camera_60_-56"
+      ],
+      [
+        "test_production143.lua",
+        "ranged_full_native_camera_60_-60"
+      ],
+      [
+        "test_production143.lua",
+        "ranged_full_native_camera_60_-90"
+      ],
+      [
+        "test_production143.lua",
+        "ranged_full_native_camera_60_0"
+      ],
+      [
+        "test_production143.lua",
+        "ranged_full_native_camera_60_135"
+      ],
+      [
+        "test_production143.lua",
+        "ranged_full_native_camera_60_179"
+      ],
+      [
+        "test_production143.lua",
+        "ranged_full_native_camera_60_180"
+      ],
+      [
+        "test_production143.lua",
+        "ranged_full_native_camera_60_30"
+      ],
+      [
+        "test_production143.lua",
+        "ranged_full_native_camera_60_54"
+      ],
+      [
+        "test_production143.lua",
+        "ranged_full_native_camera_60_55"
+      ],
+      [
+        "test_production143.lua",
+        "ranged_full_native_camera_60_56"
+      ],
+      [
+        "test_production143.lua",
+        "ranged_full_native_camera_60_60"
+      ],
+      [
+        "test_production143.lua",
+        "ranged_full_native_camera_60_90"
+      ],
+      [
+        "test_production143.lua",
+        "ranged_full_native_camera_candidate_permutation"
+      ],
+      [
+        "test_production143.lua",
+        "ranged_full_native_camera_closer_rear"
+      ],
+      [
+        "test_production143.lua",
+        "ranged_full_native_camera_closer_side"
+      ],
+      [
+        "test_production143.lua",
+        "ranged_full_native_camera_existing_commitment"
+      ],
+      [
+        "test_production143.lua",
+        "ranged_full_native_camera_manual_mouse"
+      ],
+      [
+        "test_production143.lua",
+        "ranged_full_native_camera_occlusion"
+      ],
+      [
+        "test_production143.lua",
+        "ranged_full_native_camera_ray_loss"
+      ],
+      [
+        "test_production143.lua",
+        "ranged_full_native_camera_reach_rejection"
+      ],
+      [
+        "test_production143.lua",
+        "ranged_full_native_camera_target_death"
+      ],
+      [
+        "test_production143.lua",
+        "ranged_full_native_camera_ui_focus"
+      ]
+    ],
+    "special": [
+      [
+        "test143.lua",
+        "guard_native_exit_resume"
+      ],
+      [
+        "test143.lua",
+        "guard_native_owner_terminal"
+      ],
+      [
+        "test143.lua",
+        "special_native_activation"
+      ],
+      [
+        "test143.lua",
+        "special_native_existing_commitment"
+      ],
+      [
+        "test143.lua",
+        "special_native_high_value"
+      ],
+      [
+        "test143.lua",
+        "special_native_low_value"
+      ],
+      [
+        "test143.lua",
+        "special_native_normal_sufficient"
+      ],
+      [
+        "test143.lua",
+        "special_native_powered_followup"
+      ],
+      [
+        "test143.lua",
+        "special_native_powered_windup"
+      ],
+      [
+        "test143.lua",
+        "special_native_rejection"
+      ],
+      [
+        "test143.lua",
+        "special_native_resource_missing"
+      ],
+      [
+        "test143.lua",
+        "special_native_resource_transition"
+      ],
+      [
+        "test143.lua",
+        "special_native_return_normal"
+      ],
+      [
+        "test143.lua",
+        "special_native_unknown_value"
+      ]
+    ]
+  }
+}

@@ -1,0 +1,1315 @@
+{
+  "status": "NOT_ATTEMPTED",
+  "cases": [
+    {
+      "id": "O60-WAVE_ORDER",
+      "expected": "100/200/300/400/500/20 from authoritative actual state; earliest unresolved obligation blocks higher spend.",
+      "executable_status": "NOT_ATTEMPTED"
+    },
+    {
+      "id": "O60-POWER360_MASTERY1",
+      "expected": "Purchased 360 remains 360; native current milestone and global earlier waves constrain spend.",
+      "executable_status": "NOT_ATTEMPTED"
+    },
+    {
+      "id": "O60-MELK500",
+      "expected": "Retain 500; no accelerated mastery or trait spending.",
+      "executable_status": "NOT_ATTEMPTED"
+    },
+    {
+      "id": "O60-COST_ONE_VS_TWELVE",
+      "expected": "Compare full remaining verified milestone cost, not level count or equipped status.",
+      "executable_status": "NOT_ATTEMPTED"
+    },
+    {
+      "id": "O60-ACCOUNT_SCAN",
+      "expected": "All enabled owners and applicable stores, exact inventory, references, native Mastery rewards/caps and costs.",
+      "executable_status": "NOT_ATTEMPTED"
+    },
+    {
+      "id": "O60-SHARED_TRACK",
+      "expected": "Deduplicate shared native track; never transfer physical gear.",
+      "executable_status": "NOT_ATTEMPTED"
+    },
+    {
+      "id": "O60-OWNED_FIRST",
+      "expected": "Eligible owned surplus precedes free reassignment and paid offers.",
+      "executable_status": "NOT_ATTEMPTED"
+    },
+    {
+      "id": "O60-FREE_MARK_FIRST",
+      "expected": "Free qualified Mk reassignment precedes paid GodRoll or ordinary fodder.",
+      "executable_status": "NOT_ATTEMPTED"
+    },
+    {
+      "id": "O60-BENEFICIAL_FIRST",
+      "expected": "Beneficial replacement releasing useful XP outranks cheaper ordinary fodder.",
+      "executable_status": "NOT_ATTEMPTED"
+    },
+    {
+      "id": "O60-ORDINARY_FODDER",
+      "expected": "Only after complete higher-priority scan; ordinary disclosed verified offer may be used, no GodRoll premium.",
+      "executable_status": "NOT_ATTEMPTED"
+    },
+    {
+      "id": "O60-CROSS_OWNER_60_200",
+      "expected": "A360/B60/B200 offer: qualify sub300, confirmed B migration, native min prep, same track extraction and readback.",
+      "executable_status": "NOT_ATTEMPTED"
+    },
+    {
+      "id": "O60-MISSING_MK",
+      "expected": "First verified missing Mk at any valid Power; no redundant paid replacement.",
+      "executable_status": "NOT_ATTEMPTED"
+    },
+    {
+      "id": "O60-SUB300_NARROW",
+      "expected": "Allow qualified replacement-funded XP and milestone fodder; no blanket early retirement.",
+      "executable_status": "NOT_ATTEMPTED"
+    },
+    {
+      "id": "O60-MIXED_OFFERS",
+      "expected": "Bounded distinct-offer combination honors expiry, stock, price, useful XP, costs and reserves.",
+      "executable_status": "NOT_ATTEMPTED"
+    },
+    {
+      "id": "O60-ORDINARY_RETENTION",
+      "expected": "Keep ordinary until actual assigned exact Mk keeper >=300 or confirmed scoped progression exception.",
+      "executable_status": "NOT_ATTEMPTED"
+    },
+    {
+      "id": "O60-FRONTIER_REENTRY",
+      "expected": "New lower-power keeper recomputes earliest applicable wave.",
+      "executable_status": "NOT_ATTEMPTED"
+    },
+    {
+      "id": "O60-CLAIM_FIRST",
+      "expected": "Earned unclaimed reward reconciled before paid XP; no repeat on unresolved intent.",
+      "executable_status": "NOT_ATTEMPTED"
+    },
+    {
+      "id": "O60-MINIMAL_FINAL_XP",
+      "expected": "One verified ordinary offer may finish level20 with minimal positive XP.",
+      "executable_status": "NOT_ATTEMPTED"
+    },
+    {
+      "id": "O60-ORANGE400",
+      "expected": "Canonical weapon >=400 reaches orange at wave400 even with unresolved trait targets.",
+      "executable_status": "NOT_ATTEMPTED"
+    },
+    {
+      "id": "O60-H40_HOLD_ONLY_TRAITS",
+      "expected": "Unresolved approved traits do not gate verified ownership/native progression; no invented trait target.",
+      "executable_status": "NOT_ATTEMPTED"
+    },
+    {
+      "id": "O60-FAVORITES_LOCKS_PRESETS",
+      "expected": "Confirmed supported reference/metadata migration and native unlock before retirement; unresolved hold.",
+      "executable_status": "NOT_ATTEMPTED"
+    },
+    {
+      "id": "O60-CURIO_RARITY_ONLY",
+      "expected": "All existing/new/equipped verified GodRoll curios reach orange, no extra trait or power mutations.",
+      "executable_status": "NOT_ATTEMPTED"
+    },
+    {
+      "id": "O60-STALE_SCAN",
+      "expected": "Unknown/incomplete/expired inventory/store evidence blocks dedicated fodder, not proven absence.",
+      "executable_status": "NOT_ATTEMPTED"
+    },
+    {
+      "id": "O60-RESERVE_SAFETY",
+      "expected": "Distinct reserve and unresolved native intent blockers, no blind retry or unsupported operation.",
+      "executable_status": "NOT_ATTEMPTED"
+    },
+    {
+      "id": "O60-NATIVE_MINIMUM",
+      "expected": "Ordinary500 may fund minimal positive XP; prep only native min rarity; preserve sole keeper.",
+      "executable_status": "NOT_ATTEMPTED"
+    },
+    {
+      "id": "O60-REPLAN_SETTLEMENT",
+      "expected": "Recompute priority and frontier after confirmed settlement; never stockpile or buy after milestone.",
+      "executable_status": "NOT_ATTEMPTED"
+    },
+    {
+      "id": "O60-NO_OPTIMUM_CLAIM",
+      "expected": "Incomplete catalogue or bounded search cannot certify globally optimal total cost.",
+      "executable_status": "NOT_ATTEMPTED"
+    },
+    {
+      "id": "O60-LEGACY_GATE_RECONCILIATION",
+      "expected": "No competing scheduler or final-phase/equipped-first bypass; preserve unrelated protections.",
+      "executable_status": "NOT_ATTEMPTED"
+    },
+    {
+      "id": "O61-SCOPED_RECEIPT",
+      "expected": "Purchase receipt binds owner, old gear, acquired gear, exact mark, track, wave and preparation quote; no sub300 exception on unresolved or mismatched identity.",
+      "executable_status": "NOT_ATTEMPTED"
+    },
+    {
+      "id": "O61-OWNER_RESUMPTION",
+      "expected": "Existing menu owner selection resumes the exact persisted purchase or preparation intent; no item transfer or unsupported character activation.",
+      "executable_status": "NOT_ATTEMPTED"
+    },
+    {
+      "id": "O61-MIN_RARITY_RECOVERY",
+      "expected": "Owned gray surplus uses verified native minimum rarity and durable intent; ambiguous or conflicting readback holds without a duplicate mutation.",
+      "executable_status": "NOT_ATTEMPTED"
+    },
+    {
+      "id": "O61-EXTRACT_RECOVERY",
+      "expected": "Confirmed gear absence and useful XP readback are reconciled into the existing receipt and migration ledger; never extract twice on recovery.",
+      "executable_status": "NOT_ATTEMPTED"
+    },
+    {
+      "id": "O61-SELECTED_TIER_EXECUTION",
+      "expected": "Selected qualified owned, mark or GodRoll route reaches existing mutation owner; dedicated fodder revalidates live wave and global coverage before dispatch.",
+      "executable_status": "NOT_ATTEMPTED"
+    },
+    {
+      "id": "O62-GENERALIZED_REPLACEMENT",
+      "expected": "Existing canonical keeper or ordinary weapon may be replaced by a beneficial verified GodRoll using whole-family assignment and exact receipt identity; below300 only for qualified progression.",
+      "executable_status": "NOT_ATTEMPTED"
+    },
+    {
+      "id": "O62-EXACT_OWNER_ROUTE",
+      "expected": "Persist exact selected owner, offer, store, old gear, Mk, native track and wave; on qualified owner resumption revalidate rather than substitute.",
+      "executable_status": "NOT_ATTEMPTED"
+    },
+    {
+      "id": "O62-MULTI_CURRENCY_MILESTONE",
+      "expected": "Compare bounded mixed offers under distinct owner and shared currency budgets; no invented exchange rate or unknown net cost.",
+      "executable_status": "NOT_ATTEMPTED"
+    },
+    {
+      "id": "O62-CANDIDATE_COVERAGE",
+      "expected": "An unresolved candidate does not veto an independent qualified higher-tier route; unknown coverage prohibits dedicated fodder.",
+      "executable_status": "NOT_ATTEMPTED"
+    },
+    {
+      "id": "O62-CUSTOM_REFERENCE",
+      "expected": "Migrate supported customization and saved references with readback before retirement; unresolved native locks remain individual fences.",
+      "executable_status": "NOT_ATTEMPTED"
+    },
+    {
+      "id": "O62-CURIO_RECOVERY",
+      "expected": "Reconcile confirmed historical trait intents by exact owner, item and observed trait without mutation; rarity-only discovery and upgrade preserve unresolved transaction fences.",
+      "executable_status": "NOT_ATTEMPTED"
+    },
+    {
+      "id": "O63-CLAIM_CONCURRENT",
+      "expected": "Actual outstanding native mutation defers conflicting claim; preserve exact account/family obligation without a second POST.",
+      "executable_status": "NOT_ATTEMPTED"
+    },
+    {
+      "id": "O63-CLAIM_RESUME",
+      "expected": "After conflict settles reacquire existing lease, read exact track and claim only earned rewards; never replay uncertain intent.",
+      "executable_status": "NOT_ATTEMPTED"
+    },
+    {
+      "id": "O63-CLAIM_CAP",
+      "expected": "Native failure or fallback is not settlement; verify XP, tier/reward and cap before clearing or spending XP.",
+      "executable_status": "NOT_ATTEMPTED"
+    },
+    {
+      "id": "O63-EXACT_ROUTE_RESUME",
+      "expected": "Revalidate selected owner, wave, priority, obsolete item, store offer, expiry, price, preparation and receipt before existing purchase owner executes.",
+      "executable_status": "NOT_ATTEMPTED"
+    },
+    {
+      "id": "O63-OWNED55_SCOPE",
+      "expected": "Distinguish setting, owner/context, native mutation, unresolved purchase and historical Curio intent; preserve actual safety fences.",
+      "executable_status": "NOT_ATTEMPTED"
+    },
+    {
+      "id": "O63-UNAFFORDABLE_FREE",
+      "expected": "Verified wallet-short replacement cannot block independent qualified owned preparation, mark or earned claims; unknown coverage is not absence.",
+      "executable_status": "NOT_ATTEMPTED"
+    },
+    {
+      "id": "O63-MARK_PRESERVE",
+      "expected": "Preserve switch_mark and exact target readback, including observed axe and revolver transitions.",
+      "executable_status": "NOT_ATTEMPTED"
+    },
+    {
+      "id": "O63-MISSING_MK120",
+      "expected": "First missing-Mk P120 purchase remains eligible; ordinary collection receipt is not progression replacement.",
+      "executable_status": "NOT_ATTEMPTED"
+    },
+    {
+      "id": "O63-CURIO48",
+      "expected": "Discovery alone not upgrade; verify existing all-owner queue, reserve/lease, rarity increment, durable receipt, max rarity and reference obligations.",
+      "executable_status": "NOT_ATTEMPTED"
+    },
+    {
+      "id": "O63-CURIO_NO_TRAIT_REPLAY",
+      "expected": "Historical trait intents readback only; no automatic trait/Power mutation.",
+      "executable_status": "NOT_ATTEMPTED"
+    },
+    {
+      "id": "O63-SCAN_NO_STARVE",
+      "expected": "Bound unchanged unaffordable scans; wallet, expiry, revision and context changes invalidate; allow qualified no-purchase work.",
+      "executable_status": "NOT_ATTEMPTED"
+    },
+    {
+      "id": "O63-H40_TRAIT_ONLY",
+      "expected": "Unapproved traits do not block ownership, XP/reward/cap or native rarity/Power; preserve trait configuration hold.",
+      "executable_status": "NOT_ATTEMPTED"
+    },
+    {
+      "id": "O63-DNS_RECOVERY",
+      "expected": "External DNS failures retain bounded read recovery; uncertain writes not blindly retried.",
+      "executable_status": "NOT_ATTEMPTED"
+    },
+    {
+      "id": "O64-TIER4_EXACT_OWNER",
+      "expected": "No obsolete gear ID required. Exact active hub owner only; never dispatch with menu preview or foreign wallet.",
+      "executable_status": "NOT_ATTEMPTED"
+    },
+    {
+      "id": "O64-TIER4_PRIORITY_REVALIDATE",
+      "expected": "Recompute wave, higher-tier owned/free/replacement routes and exact native offer and cost identity/expiry; changed selection requires replan before POST.",
+      "executable_status": "NOT_ATTEMPTED"
+    },
+    {
+      "id": "O64-TIER4_DURABLE_TRANSFER",
+      "expected": "Persist exact queued request and dispatched phase before POST through existing buyer; transfer to same family receipt before clearing selection. Unknown ACK held without repeat purchase.",
+      "executable_status": "NOT_ATTEMPTED"
+    },
+    {
+      "id": "O64-FODDER_EXACT_SETTLEMENT",
+      "expected": "Read exact owner raw account gear, native minimum rarity and baseline XP; acknowledged extraction requires exact gear absence, actual XP, fresh earned reward/cap and final absence before receipt settlement.",
+      "executable_status": "NOT_ATTEMPTED"
+    },
+    {
+      "id": "O64-FODDER_INTERRUPTED_PHASES",
+      "expected": "Recover acknowledged purchase, verified rarity increment and acknowledged extraction using native readbacks; missing ACK or ambiguous XP remains fenced. Never replay dispatched purchase, rarity or extract.",
+      "executable_status": "NOT_ATTEMPTED"
+    },
+    {
+      "id": "O64-CLAIM_INDEPENDENT_FAMILIES",
+      "expected": "Pre-dispatch family failure may defer while other qualified families continue; unresolved dispatched claim fences subsequent writes. Release unused lease on conflicting ownership.",
+      "executable_status": "NOT_ATTEMPTED"
+    },
+    {
+      "id": "O64-CUSTOMIZATION_MIGRATION",
+      "expected": "Exact supported BetterInventory customization moves after verified preset/equipment migration; destination conflicts and ambiguous owner/metadata block retirement. Verify saved record and old-reference absence.",
+      "executable_status": "NOT_ATTEMPTED"
+    },
+    {
+      "id": "O64-CURIO_SETTLED_SYNC",
+      "expected": "Confirmed weapon purchase propagation alone does not block eligible Curio rarity; unresolved purchase or mutation still blocks. Existing serialized lease, verified item and affordability.",
+      "executable_status": "NOT_ATTEMPTED"
+    },
+    {
+      "id": "O64-CURIO_HISTORICAL_SCOPE",
+      "expected": "Exact historical Curio trait intents readback-only; independent verified weapon lane can continue under qualified item/owner scope, but malformed/unknown and exact conflicting rarity item intents hold.",
+      "executable_status": "NOT_ATTEMPTED"
+    },
+    {
+      "id": "O65-AUTOLOOT_ADS",
+      "expected": "Ranged held action_two not independent veto; exact native E admission and terminal receipt.",
+      "executable_status": "NOT_ATTEMPTED"
+    },
+    {
+      "id": "O65-AUTOLOOT_RELOAD",
+      "expected": "Active/requested reload not independent native E veto; observe actual native consequence.",
+      "executable_status": "NOT_ATTEMPTED"
+    },
+    {
+      "id": "O65-AUTOLOOT_ADS_RELOAD",
+      "expected": "Combined ADS/reload exact object and UI ownership, manual E precedence; no duplicate E.",
+      "executable_status": "NOT_ATTEMPTED"
+    },
+    {
+      "id": "O65-SYRINGE_ADS",
+      "expected": "Exact broker_ability_syringe and inherited ranged held ADS through pocketable transition, native readiness.",
+      "executable_status": "NOT_ATTEMPTED"
+    },
+    {
+      "id": "O65-SYRINGE_RELOAD",
+      "expected": "Requested/active reload gates all Syringe equip/use/return input; no failed cast for ordinary deferral.",
+      "executable_status": "NOT_ATTEMPTED"
+    },
+    {
+      "id": "O65-SYRINGE_RESUME",
+      "expected": "Fresh qualified health, ability and owner after reload, existing native receipt and no blind retry.",
+      "executable_status": "NOT_ATTEMPTED"
+    },
+    {
+      "id": "O65-REAL_MANUAL_CONTROL",
+      "expected": "New physical attack/switch, actual melee block, defense and UI still protect ownership.",
+      "executable_status": "NOT_ATTEMPTED"
+    },
+    {
+      "id": "O65-SEARCH_NATIVE_PRESS",
+      "expected": "Exact local decode_search owner, native release and target, consumed action and native action/stage/mistake observation.",
+      "executable_status": "NOT_ATTEMPTED"
+    },
+    {
+      "id": "O65-SEARCH_SAME_REENTRY",
+      "expected": "Preserve ambiguous dispatched receipt over same native board/generation; bounded proven unconsumed/rejected input recovery only.",
+      "executable_status": "NOT_ATTEMPTED"
+    },
+    {
+      "id": "O65-SEARCH_NEW_GENERATION",
+      "expected": "Actual native stop/start owner transition and board seed/stage qualify new session.",
+      "executable_status": "NOT_ATTEMPTED"
+    },
+    {
+      "id": "O65-FOCUS_CONTINUITY",
+      "expected": "Unfocused native update continues without focus-only Smart veto or OS events.",
+      "executable_status": "NOT_ATTEMPTED"
+    },
+    {
+      "id": "O65-FOCUS_RETURN",
+      "expected": "Focus generation invalidates stale physical held cache, pending observations retained.",
+      "executable_status": "NOT_ATTEMPTED"
+    },
+    {
+      "id": "O65-FOCUS_UI",
+      "expected": "Real UI/chat/menu/overlay restrictions retained when unfocused.",
+      "executable_status": "NOT_ATTEMPTED"
+    },
+    {
+      "id": "O65-REPORT_DEFERRED_CLAIM",
+      "expected": "Native session-report caller waiting for conflicting actual owner gets bounded deferred promise, exact family/XP settlement, no immediate queued rejection.",
+      "executable_status": "NOT_ATTEMPTED"
+    },
+    {
+      "id": "O65-CLAIM_SETTLEMENT",
+      "expected": "Native earned tier/reward/cap and durable no-replay settlement; genuine errors remain.",
+      "executable_status": "NOT_ATTEMPTED"
+    },
+    {
+      "id": "O65-H40_MARK_REBIND",
+      "expected": "Authorized exact stable-ID mark switch persists source ledger/trait witness, verified target commits rebind, preserve completion evidence.",
+      "executable_status": "NOT_ATTEMPTED"
+    },
+    {
+      "id": "O65-ECONOMIC_DONOR",
+      "expected": "Rank existing qualified assignments by actual donor source, released surplus quotes and bounded native milestone cost; separate currency and sole source coverage.",
+      "executable_status": "NOT_ATTEMPTED"
+    },
+    {
+      "id": "O65-GLOBAL_WAVE_ADMISSION",
+      "expected": "Owned current-wave Power and qualified Mastery admission not blocked solely by unrelated store completion; fresh global priority and real fences.",
+      "executable_status": "NOT_ATTEMPTED"
+    },
+    {
+      "id": "O66-WALLET_FOUR",
+      "expected": "Require confirmed native account and exact-character rows for credits/marks/plasteel/diamantine; numeric zero accepted only as returned; missing, duplicate, malformed held.",
+      "executable_status": "NOT_ATTEMPTED"
+    },
+    {
+      "id": "O66-WALLET_PURCHASE",
+      "expected": "Native confirmed credit or marks change advances wallet generation; read confirms actual balances, not cached deduction.",
+      "executable_status": "NOT_ATTEMPTED"
+    },
+    {
+      "id": "O66-WALLET_CONTINUING_AUTOMATION",
+      "expected": "Read-only planning or queued work not a blanket wallet veto; actual incompatible write and native request owner defer.",
+      "executable_status": "NOT_ATTEMPTED"
+    },
+    {
+      "id": "O66-WALLET_DRAW",
+      "expected": "NATIVE_WALLET_READ_CONFIRMED then MODEL_UPDATED then native draw exact text/flags PRESENTATION_UPDATED; Promise resolution alone not settlement.",
+      "executable_status": "NOT_ATTEMPTED"
+    },
+    {
+      "id": "O66-WALLET_VIEW_TRANSITION",
+      "expected": "Dirty generation survives menu exit/entry; old request cannot update new view/owner; selected local player identity requalified.",
+      "executable_status": "NOT_ATTEMPTED"
+    },
+    {
+      "id": "O66-WALLET_RETRY",
+      "expected": "Transient failure retains same-context last verified model and bounded retry; stale result rejected; new identity never inherits old character values.",
+      "executable_status": "NOT_ATTEMPTED"
+    },
+    {
+      "id": "O66-WALLET_BOUNDED",
+      "expected": "Coalesce mutation bursts with ~2s qualified deferral; no periodic global wallet cache invalidation; shared native request semantics.",
+      "executable_status": "NOT_ATTEMPTED"
+    },
+    {
+      "id": "O66-PENANCE_SPARSE_READY",
+      "expected": "Known native definition + exact authenticated ready local record + sparse nil => OPEN; confirmed true => DONE.",
+      "executable_status": "NOT_ATTEMPTED"
+    },
+    {
+      "id": "O66-PENANCE_UNREADY",
+      "expected": "Unready/missing/wrong identity, unexpected map value or failed native read => UNKNOWN; no live plan from simulated account.",
+      "executable_status": "NOT_ATTEMPTED"
+    },
+    {
+      "id": "O66-PENANCE_UNKNOWN_BACKEND",
+      "expected": "Unknown multi_class backend ID does not invalidate known definitions; no invented definition.",
+      "executable_status": "NOT_ATTEMPTED"
+    },
+    {
+      "id": "O66-PENANCE_LATE_READY",
+      "expected": "Panel opened before data ready refreshes once native state ready; bounded shared refresh, not per-frame full catalogue.",
+      "executable_status": "NOT_ATTEMPTED"
+    },
+    {
+      "id": "O66-PENANCE_OWNER_CHANGE",
+      "expected": "Exact character profile change invalidates applicability; account-wide completion evidence does not substitute other class objectives.",
+      "executable_status": "NOT_ATTEMPTED"
+    },
+    {
+      "id": "O66-PENANCE_PROGRESS",
+      "expected": "Native progress/completion, profile/level/talent/equipment/filter generation invalidates shared state and all affected views.",
+      "executable_status": "NOT_ATTEMPTED"
+    },
+    {
+      "id": "O66-PENANCE_ARCHETYPES",
+      "expected": "All native supported archetypes retain correct applicability; no invented archetype; dauntless presentation unchanged.",
+      "executable_status": "NOT_ATTEMPTED"
+    },
+    {
+      "id": "O66-BUILD_LEVEL_BUDGET",
+      "expected": "Confirmed level or point-budget change invalidates plan and write hysteresis, even unchanged objectives; mission pending, earliest safe hub.",
+      "executable_status": "NOT_ATTEMPTED"
+    },
+    {
+      "id": "O66-BUILD_MAINTAIN_ACTIVE",
+      "expected": "AUTO_MAINTAIN updates already-selected managed preset through existing native transaction/readback; ordinary selection preserved.",
+      "executable_status": "NOT_ATTEMPTED"
+    },
+    {
+      "id": "O66-BUILD_MAINTAIN_INACTIVE",
+      "expected": "AUTO_MAINTAIN updates inactive managed saved preset without native activation; exact typed local saved readback.",
+      "executable_status": "NOT_ATTEMPTED"
+    },
+    {
+      "id": "O66-BUILD_SWITCH_EXPLICIT",
+      "expected": "AUTO_SWITCH_MANAGED/AUTO_ADAPT_ACTIVE preserve explicit activation policy; new maintain never switches ordinary preset.",
+      "executable_status": "NOT_ATTEMPTED"
+    },
+    {
+      "id": "O66-BUILD_LEGACY_PREFERENCE",
+      "expected": "Explicit MANUAL and AUTO_PREPARE preserved; absent mode defaults AUTO_MAINTAIN; ambiguous stored prepare value not overwritten.",
+      "executable_status": "NOT_ATTEMPTED"
+    },
+    {
+      "id": "O66-BUILD_FULL_MAIN_SPEC",
+      "expected": "Separate exact native main and specialization budgets; legal full allocation preferred before objective score; no overspend.",
+      "executable_status": "NOT_ATTEMPTED"
+    },
+    {
+      "id": "O66-BUILD_BOUNDED_CONTINUATION",
+      "expected": "Bounded coroutine direct legal search, alternate seeds and retry; search-limit not native impossibility; no underallocated settlement.",
+      "executable_status": "NOT_ATTEMPTED"
+    },
+    {
+      "id": "O66-BUILD_NO_PENANCE",
+      "expected": "No applicable penance still permits full legal class proposal; if no bounded full solution preserve previous and report exact blocker.",
+      "executable_status": "NOT_ATTEMPTED"
+    },
+    {
+      "id": "O66-BUILD_HYSTERESIS",
+      "expected": "New point and underallocated saved/live signature cannot be suppressed by unchanged score/signature.",
+      "executable_status": "NOT_ATTEMPTED"
+    },
+    {
+      "id": "O66-BUILD_OBSOLETE_LAYOUT",
+      "expected": "Obsolete managed layout kept as old typed witness, fresh current layout legal proposal then commit; no relabel old nodes.",
+      "executable_status": "NOT_ATTEMPTED"
+    },
+    {
+      "id": "O66-BUILD_BACKEND_MISMATCH",
+      "expected": "Actual observed exact native parser mismatch holds incompatible context, no fabricated versions or node mappings.",
+      "executable_status": "NOT_ATTEMPTED"
+    },
+    {
+      "id": "O66-BUILD_NO_DUPLICATE_WRITE",
+      "expected": "Existing native mutation owner, exact context/point budget revalidation and saved/native readback; no independent competing writer.",
+      "executable_status": "NOT_ATTEMPTED"
+    },
+    {
+      "id": "O66-GLOBAL_TYPED_COVERAGE",
+      "expected": "Separate roster, gear, identity, canonical, saved refs, pending, links, mastery, store and trait dimensions; no aggregate false complete.",
+      "executable_status": "NOT_ATTEMPTED"
+    },
+    {
+      "id": "O66-GLOBAL_OWNER_SCOPED",
+      "expected": "Single-owner MENU56 snapshot not complete account roster; independent global profile/gear read qualified against native roster.",
+      "executable_status": "NOT_ATTEMPTED"
+    },
+    {
+      "id": "O66-GLOBAL_PENDING_ISOLATION",
+      "expected": "Pending replacement not falsified unrelated gear identity; missing trait target not ordinary Power veto; unknown required coverage held.",
+      "executable_status": "NOT_ATTEMPTED"
+    },
+    {
+      "id": "O66-GLOBAL_STORE_INDEPENDENT",
+      "expected": "Store success not owned snapshot completeness; no later-wave/dedicated spending from unknown higher-tier evidence.",
+      "executable_status": "NOT_ATTEMPTED"
+    },
+    {
+      "id": "O66-GLOBAL_EARNED_RECOVERY",
+      "expected": "Qualified earned native claims continue during unknown frontier without new paid mutation; existing free reassignment and exact receipt reconciliation preserved.",
+      "executable_status": "NOT_ATTEMPTED"
+    },
+    {
+      "id": "O66-GLOBAL_CURIO_INVISIBLE",
+      "expected": "Exact native owner/gear fallback for already-attempted rarity receipt; no duplicate mutation; actual reserve hold remains.",
+      "executable_status": "NOT_ATTEMPTED"
+    },
+    {
+      "id": "O66-GLOBAL_READ_REUSE",
+      "expected": "Bounded context-qualified snapshot and readiness reuse; exact invalidation after relevant changes, no stale quote substitution.",
+      "executable_status": "NOT_ATTEMPTED"
+    },
+    {
+      "id": "O67-MODE_MIGRATE",
+      "expected": "Existing AUTO_PREPARE and absent mode migrate once to AUTO_MAINTAIN; future intentional settings preserved.",
+      "executable_status": "NOT_ATTEMPTED"
+    },
+    {
+      "id": "O67-MODE_REMOVE",
+      "expected": "Legacy mode decoding only; absent from active mode list, dropdown and EN/PL labels.",
+      "executable_status": "NOT_ATTEMPTED"
+    },
+    {
+      "id": "O67-WEAPON_DEFAULT",
+      "expected": "Normal automatic mode enables weapon maintenance once; subsequent explicit opt-out respected.",
+      "executable_status": "NOT_ATTEMPTED"
+    },
+    {
+      "id": "O67-MANUAL_SWITCH",
+      "expected": "MANUAL preserved; ordinary active preset not selected by AUTO_MAINTAIN; explicit switching modes remain.",
+      "executable_status": "NOT_ATTEMPTED"
+    },
+    {
+      "id": "O67-MASTERY_PREFERENCE",
+      "expected": "Prefer verified unfinished native family among equally compatible fully allocated plans.",
+      "executable_status": "NOT_ATTEMPTED"
+    },
+    {
+      "id": "O67-REQUIRED_WEAPON",
+      "expected": "Mastery gain cannot remove a currently achievable exact class penance.",
+      "executable_status": "NOT_ATTEMPTED"
+    },
+    {
+      "id": "O67-DUAL_SLOT",
+      "expected": "Both legal compatible slots considered; same native track deduplicated.",
+      "executable_status": "NOT_ATTEMPTED"
+    },
+    {
+      "id": "O67-SHARED_TRACK",
+      "expected": "Distinct Mk variants share native track state; no per-weapon backend query.",
+      "executable_status": "NOT_ATTEMPTED"
+    },
+    {
+      "id": "O67-LEVEL20_ROTATION",
+      "expected": "Earned level20 changes managed equipment eligibility and triggers bounded new proposal.",
+      "executable_status": "NOT_ATTEMPTED"
+    },
+    {
+      "id": "O67-COMPLETED_STABILITY",
+      "expected": "No qualified unfinished family: no forced rotation for Mastery; exact penance/repair distinct.",
+      "executable_status": "NOT_ATTEMPTED"
+    },
+    {
+      "id": "O67-UNKNOWN_TRACK",
+      "expected": "Missing or stale native track remains unknown, neither level1 nor level20.",
+      "executable_status": "NOT_ATTEMPTED"
+    },
+    {
+      "id": "O67-MANUAL_PIN",
+      "expected": "Exact manual pin preserved through planning and preflight; automated slot not mistaken for pin.",
+      "executable_status": "NOT_ATTEMPTED"
+    },
+    {
+      "id": "O67-SAVED_LIVE",
+      "expected": "Inactive managed preset saves only, active managed uses native verified update, ordinary unchanged.",
+      "executable_status": "NOT_ATTEMPTED"
+    },
+    {
+      "id": "O67-FULL_TYPED_POINTS",
+      "expected": "Legal main and specialization budgets independently full before commit.",
+      "executable_status": "NOT_ATTEMPTED"
+    },
+    {
+      "id": "O67-ALTERNATIVE_BRANCH",
+      "expected": "Cooperative retained DFS, typed choices and zero-cost prerequisites; revisit main branch when spec blocked.",
+      "executable_status": "NOT_ATTEMPTED"
+    },
+    {
+      "id": "O67-SEARCH_LIMIT",
+      "expected": "Finite exhausted search not native-unspendable, no repeated same-key search; meaningful invalidation required.",
+      "executable_status": "NOT_ATTEMPTED"
+    },
+    {
+      "id": "O67-LEVEL_UP_OWNER",
+      "expected": "Budget increase bypasses hysteresis; actual incompatible writes fenced; qualified existing owner gives fair turn.",
+      "executable_status": "NOT_ATTEMPTED"
+    },
+    {
+      "id": "O67-CURIOS_MAX",
+      "expected": "Read verified native recipe max; preserve exact identity and reserve.",
+      "executable_status": "NOT_ATTEMPTED"
+    },
+    {
+      "id": "O67-RED_UNSUPPORTED",
+      "expected": "Native standard/mechanicus maximum5; no speculative 5-to6 operation or cosmetic recolor.",
+      "executable_status": "NOT_ATTEMPTED"
+    },
+    {
+      "id": "O67-OWNED_RED",
+      "expected": "Legitimate owned higher rarity left intact; ambiguous transition not treated as settled.",
+      "executable_status": "NOT_ATTEMPTED"
+    },
+    {
+      "id": "O67-RARITY_ONLY",
+      "expected": "No separate trait, blessing, perk, copy or Power mutation; inherent native traits accepted.",
+      "executable_status": "NOT_ATTEMPTED"
+    },
+    {
+      "id": "O67-PARTIAL_FIRST_WAVE",
+      "expected": "Only exact scoped below100 keeper with qualified roster/identity/references/track and no pending related transaction may empower to100 despite unrelated saved/track gap.",
+      "executable_status": "NOT_ATTEMPTED"
+    },
+    {
+      "id": "O67-STRICT_ECONOMY",
+      "expected": "No unknown later wave, XP or dedicated fodder authority from partial scope; all previous priority and reserve requirements unchanged.",
+      "executable_status": "NOT_ATTEMPTED"
+    },
+    {
+      "id": "O68-GODROLL_ZERO",
+      "expected": "Approved GodRoll acquisition retains zero credit reserve and verified actual affordability; no transfer of exemption to ordinary fodder.",
+      "executable_status": "NOT_ATTEMPTED"
+    },
+    {
+      "id": "O68-STANDARD_CREDIT",
+      "expected": "Standard weapon crafting retains 50000 credits after the actual operation.",
+      "executable_status": "NOT_ATTEMPTED"
+    },
+    {
+      "id": "O68-CURIO_CREDIT",
+      "expected": "Native rarity-only Curio upgrade retains 50000 credits after actual quoted costs.",
+      "executable_status": "NOT_ATTEMPTED"
+    },
+    {
+      "id": "O68-MASTERY_CREDIT",
+      "expected": "Applicable Mastery/Power cap operations retain 50000 credits after actual cost.",
+      "executable_status": "NOT_ATTEMPTED"
+    },
+    {
+      "id": "O68-RESERVE_BOUNDARY",
+      "expected": "Exactly 50000 post-cost credits allowed; 49999 denied; independently verify every material.",
+      "executable_status": "NOT_ATTEMPTED"
+    },
+    {
+      "id": "O68-STANDARD_MATERIAL",
+      "expected": "Standard Plasteel and Diamantine each retain 2500.",
+      "executable_status": "NOT_ATTEMPTED"
+    },
+    {
+      "id": "O68-MASTERY_MATERIAL",
+      "expected": "Elevated Mastery Plasteel and Diamantine each retain 5000.",
+      "executable_status": "NOT_ATTEMPTED"
+    },
+    {
+      "id": "O68-POLICY_EFFECTIVE",
+      "expected": "Central native operation policy effective on existing and new installations; old credit floors superseded.",
+      "executable_status": "NOT_ATTEMPTED"
+    },
+    {
+      "id": "O68-OLD_BACKOFF",
+      "expected": "Old policy generation cannot sustain a reserve hold after activation.",
+      "executable_status": "NOT_ATTEMPTED"
+    },
+    {
+      "id": "O68-FREE_REWARD",
+      "expected": "Verified zero-cost operation and earned native claim not blocked by paid reserve deficit alone.",
+      "executable_status": "NOT_ATTEMPTED"
+    },
+    {
+      "id": "O68-CURIO_COST",
+      "expected": "Distinguish verified native insufficiency, wallet below configured floor, item-specific reserve shortfall and unknown quote.",
+      "executable_status": "NOT_ATTEMPTED"
+    },
+    {
+      "id": "O68-CURIO49",
+      "expected": "49 previously queued items and no started/confirmed/completed operation not counted as upgrades.",
+      "executable_status": "NOT_ATTEMPTED"
+    },
+    {
+      "id": "O68-RESOURCE_CHANGE",
+      "expected": "Changed verified resource/context/policy signature invalidates applicable queue backoff; bounded wallet-only recheck.",
+      "executable_status": "NOT_ATTEMPTED"
+    },
+    {
+      "id": "O68-CHEAPER_ITEM",
+      "expected": "Individual expensive recipe cannot block independent eligible cheaper rarity candidates.",
+      "executable_status": "NOT_ATTEMPTED"
+    },
+    {
+      "id": "O68-RARITY_ONLY",
+      "expected": "No separate automatic trait, copy, reroll or Power mutation; native inherent results accepted; max5 retained.",
+      "executable_status": "NOT_ATTEMPTED"
+    },
+    {
+      "id": "O68-OLD_JOURNAL",
+      "expected": "Recover attributable persisted prior purchase receipt independently of candidate discovery and rotation.",
+      "executable_status": "NOT_ATTEMPTED"
+    },
+    {
+      "id": "O68-EXPIRED_OFFER",
+      "expected": "Expired or absent old offer does not prove old purchase rejection.",
+      "executable_status": "NOT_ATTEMPTED"
+    },
+    {
+      "id": "O68-EXACT_ACK",
+      "expected": "Saved native ACK UUID, exact owner/identity and unchanged account receipt persisted before releasing dependency.",
+      "executable_status": "NOT_ATTEMPTED"
+    },
+    {
+      "id": "O68-AMBIGUOUS_ACK",
+      "expected": "Unbound/ambiguous native dispatch remains fenced; no inferred ownership or duplicate POST.",
+      "executable_status": "NOT_ATTEMPTED"
+    },
+    {
+      "id": "O68-SCOPED_CLAIM",
+      "expected": "Independent exact earned claim may settle during already acknowledged, UUID-bound purchase propagation; real in-flight/unbound operation remains protected.",
+      "executable_status": "NOT_ATTEMPTED"
+    },
+    {
+      "id": "O68-REPLACEMENT_REASON",
+      "expected": "Exact preparation/context/identity/reference failure classification; preserve exact replacement transaction and H40 trait hold.",
+      "executable_status": "NOT_ATTEMPTED"
+    },
+    {
+      "id": "O68-ALLOCATION_FRONTIER",
+      "expected": "Cooperative DFS resumes partially enumerated successors and alternatives across slices; distinct explored memo; coupled main/spec branches.",
+      "executable_status": "NOT_ATTEMPTED"
+    },
+    {
+      "id": "O68-SEARCH_HOLD",
+      "expected": "In-progress search not a failed application; no unchanged periodic restart on hard probe count; distinguish memory safety and exhausted finite legal graph.",
+      "executable_status": "NOT_ATTEMPTED"
+    },
+    {
+      "id": "O68-ADDITIONAL_PAIRS",
+      "expected": "Consider additional distinct compatible pairs beyond former 18 cap, preserving current and useful unfinished native families.",
+      "executable_status": "NOT_ATTEMPTED"
+    },
+    {
+      "id": "O68-LEVELUP_READBACK",
+      "expected": "Exact main and specialization budget and typed saved/live readback, not signature alone; no ordinary preset mutation.",
+      "executable_status": "NOT_ATTEMPTED"
+    },
+    {
+      "id": "O68-LAYOUT_REFRESH",
+      "expected": "Actual refreshed compatible layout invalidates obsolete proposal/hold; never spoof version.",
+      "executable_status": "NOT_ATTEMPTED"
+    },
+    {
+      "id": "O68-WALLET_COALESCE",
+      "expected": "Coalesce semantic wallet notifications, keep exact dispatched/read/model/presentation generation, reject stale; no speculative balance.",
+      "executable_status": "NOT_ATTEMPTED"
+    },
+    {
+      "id": "O68-PRESERVE_RUNTIME",
+      "expected": "Preserve scoped wallet and native sparse-map source; reported predecessor positives not OFFLINE68 acceptance.",
+      "executable_status": "NOT_ATTEMPTED"
+    },
+    {
+      "id": "O68-CURRENT_WAVE",
+      "expected": "Strict shared native track read and qualified exact keeper current-wave path; unknown identity/canonical/lower-wave evidence holds.",
+      "executable_status": "NOT_ATTEMPTED"
+    },
+    {
+      "id": "O68-PRIORITY",
+      "expected": "No unauthorized later-wave spending or dedicated fodder while higher-priority opportunities/coverage unknown.",
+      "executable_status": "NOT_ATTEMPTED"
+    },
+    {
+      "id": "O69-ZERO_RESERVE_COLLECTION",
+      "expected": "Approved normal GodRoll acquisition retains zero post-purchase credit floor even if later progression preparation is unaffordable; exact selected combined progression route verifies its total costs.",
+      "executable_status": "NOT_ATTEMPTED"
+    },
+    {
+      "id": "O69-COMPETING_AFFORDABILITY",
+      "expected": "At verified 100000 credits, approved 60000 purchase may settle leaving 40000; subsequent Curio5000 cost cannot meet 50000 floor. No extra reserve or fabricated funds.",
+      "executable_status": "NOT_ATTEMPTED"
+    },
+    {
+      "id": "O69-CURIO_TURN",
+      "expected": "Between acknowledged settled purchases, bounded qualified existing rarity owner turn before next optional purchase; no native mutation overlaps actual ownership.",
+      "executable_status": "NOT_ATTEMPTED"
+    },
+    {
+      "id": "O69-CURIO_REAL_CONTEXT",
+      "expected": "Read-only scan or reserved undispatched work does not erase current context or due turn; actual incompatible mutation, unbound receipt and native context fences remain.",
+      "executable_status": "NOT_ATTEMPTED"
+    },
+    {
+      "id": "O69-TURN_INFLIGHT",
+      "expected": "A turn deadline cannot expire an actual native dispatched mutation or gear readback lease; release through existing settlement path.",
+      "executable_status": "NOT_ATTEMPTED"
+    },
+    {
+      "id": "O69-ACK_COLLISION",
+      "expected": "Identical acknowledged UUID claimed by two receipt entries is not attributable; do not bypass unrelated malformed/unbound entry or replay purchase.",
+      "executable_status": "NOT_ATTEMPTED"
+    },
+    {
+      "id": "O69-ACK_STALE_LEASE",
+      "expected": "Historical recovery retains exact account, owner, receipt and current arbiter lease through authoritative readback and checked persistence; stale result cannot release dependency.",
+      "executable_status": "NOT_ATTEMPTED"
+    },
+    {
+      "id": "O69-ACK_OWNER_RESUME",
+      "expected": "After verified persisted ACK settlement, resume exact recovered owner through existing menu-owned scheduler independently of offer rotation; preserve selected higher-priority pending route.",
+      "executable_status": "NOT_ATTEMPTED"
+    },
+    {
+      "id": "O69-MEMORY_RETIRE_RECOVER",
+      "expected": "Critical heap retires unsafe coroutine/proposal; same still-valid planning key can retry only after bounded backoff and sustained recovered memory. No permanent math.huge memory failure.",
+      "executable_status": "NOT_ATTEMPTED"
+    },
+    {
+      "id": "O69-MEMORY_SOFT",
+      "expected": "Soft heap pressure retains live DFS frontier; real context change invalidates retirement/restart and stale proposal, no premature typed application.",
+      "executable_status": "NOT_ATTEMPTED"
+    },
+    {
+      "id": "O69-FAMILY_CHAIN",
+      "expected": "Existing assign46 matching may include a sole keeper only as a later step after a legal predecessor fills its source mark; each dispatch preserves initial coverage and fresh native readback before next step.",
+      "executable_status": "NOT_ATTEMPTED"
+    },
+    {
+      "id": "O69-FAMILY_CYCLE",
+      "expected": "Unexecutable sole-keeper cycle or unknown family evidence cannot justify destructive retirement or lower-tier paid acquisition; independent qualified owned/free work may proceed.",
+      "executable_status": "NOT_ATTEMPTED"
+    },
+    {
+      "id": "O69-PENANCE_LEASE",
+      "expected": "Existing managed preset owner can acquire safe window during undispatched catalogue work; actual mutation and ambiguous journal remain fenced; no ordinary preset activation.",
+      "executable_status": "NOT_ATTEMPTED"
+    },
+    {
+      "id": "B18-REPLACEMENT-MENU-ALIAS-ONLY",
+      "expected": "With migration opted in, an exact selected-owner preset holding the outgoing compatible weapon only in loadout_item_ids migrates to the replacement in both representations. An absent canonical loadout is initialized on the selected owner, and all planned references are read back before retirement. A malformed canonical value or a conflicting replacement slot holds the migration.",
+      "executable_status": "NOT_ATTEMPTED"
+    },
+    {
+      "id": "B18-REPLACEMENT-STALE-REFERENCE-SET",
+      "expected": "When another preset, preset pin or vault slot starts referring to the outgoing item after the journaled plan was selected, the next fresh reference check holds before new equip or saved-reference writes. A resumed exact partial migration without a new reference can proceed to existing save readback and acknowledged settlement.",
+      "executable_status": "NOT_ATTEMPTED"
+    },
+    {
+      "id": "B18-OWNED-MARK-REWARD-COVERAGE",
+      "expected": "An exact current-wave track declares two mark rewards and native enumeration resolves only one. Report the free-assignment frontier unknown. Do not select paid replacement or dedicated fodder on this evidence. A valid track with no mark rewards proves an empty mark route. A different fully verified family can still perform legal free work.",
+      "executable_status": "NOT_ATTEMPTED"
+    },
+    {
+      "id": "B18-OWNED-MARK-CYCLE-ALTERNATIVE",
+      "expected": "When the lowest-cost projected assignment includes unstartable sole-keeper edges, the existing owner can retry once without those edges. Execute the first verified alternate dependent step only when every required keeper remains covered. Replan from current native readback before another write. If the cycle stays unproved, preserve the lower-priority spending hold.",
+      "executable_status": "NOT_ATTEMPTED"
+    },
+    {
+      "id": "B18-OWNED-PROJECTION-EVIDENCE",
+      "expected": "A known mismatched five-stat schema is not a legal free route for that exact pair. Missing or malformed stat schema does not prove exhaustion. Check relevant enabled-owner families even when only one strict copy is present for each current Mk.",
+      "executable_status": "NOT_ATTEMPTED"
+    },
+    {
+      "id": "B18-PROGRESSION-MIXED-RESERVE70",
+      "expected": "The current highest qualified tier permits a verified zero-cost owned contribution and approved GodRoll purchase with exactly zero preparation cost even below crafting reserves. Mixed selected routes on the same wallet retain the applicable crafting reserve across total selected spending in either order. Unknown paid wallet or preparation quote is not authorization.",
+      "executable_status": "NOT_ATTEMPTED"
+    },
+    {
+      "id": "B18-REPLACEMENT-MARK-PROJECTION70",
+      "expected": "Replacement native Mk mutation requires the exact complete native reward catalogue and unlocked target. Known incompatible five-stat schema does not reserve unrelated donor gear; unknown schema continues to hold. A small-family single-edge alternate uses the existing bounded assignment and ordered legal keeper coverage with fresh pre-mutation revalidation.",
+      "executable_status": "NOT_ATTEMPTED"
+    },
+    {
+      "id": "B18-PROGRESSION-EXACT-RECEIPT-OWNER71",
+      "expected": "A confirmed scoped purchase reserves its exact acquired and obsolete UUID through restart. Generic replacement, free Mk reassignment and unrelated cleanup cannot take the pair. Existing qualified prospective mark conversion may move only its bound acquired UUID to its exact receipt target. Conflicting overlaps hold. Selected migrate_ordinary32 verifies the exact receipt and journal before native retirement and preserves native XP/reward/cap settlement.",
+      "executable_status": "NOT_ATTEMPTED"
+    },
+    {
+      "id": "B18-PROGRESSION-WALLET-SCOPE71",
+      "expected": "Native account-first order is identical in planning and fresh final purchase. Reject malformed or duplicate rows within one wallet scope or changed save/backend/store context; preserve legitimate separate scopes and native precedence. Exact zero-preparation approved GodRoll purchase remains exempt; subtract actual purchase currency before nonzero preparation reserve qualification.",
+      "executable_status": "NOT_ATTEMPTED"
+    },
+    {
+      "id": "B18-HOLY-OWNED-AIM-STOP71",
+      "expected": "On an owned Holy overhand aim with a committed existing cancel edge, observe the exact native stop, unchanged action generation and ability balances. Record unpaid pre-cast stop separately from emission, payment, effect and selected-slot return. Manual handoff, different action/owner or changed balance is not this proof.",
+      "executable_status": "NOT_ATTEMPTED"
+    },
+    {
+      "id": "B18-PROGRESSION-LINKED-ORDERED-ROUTE72",
+      "expected": "An approved strict direct Mk acquisition displaces an inferior different-Mk physical donor through a qualified ordered chain of owned strict keepers. Exact acquired, intermediate, final keeper and obsolete UUIDs remain distinct; each step preserves existing coverage, native mark unlock/strict projection and stable H40 identity. Existing migration must not release donor until complete durable assignment, exact final keeper, supported references/customization and retirement admission qualify. Exact native extraction/sale, XP/reward/cap settlement and replan remain authoritative.",
+      "executable_status": "NOT_ATTEMPTED"
+    },
+    {
+      "id": "B18-PROGRESSION-LINKED-INTERRUPTION72",
+      "expected": "Interrupt before purchase acknowledgement, after acknowledgement, or at each mark dispatch/readback. Recover the exact bound receipt and contiguous durable native mark prefix; do not replay uncertain mutations, substitute donors or allow unrelated acquisition, cleanup, mark or crafting lanes to consume any participant. Missing prefix, changed owner/mark/identity or unmatched journal holds; terminal settlement releases only the exact route.",
+      "executable_status": "NOT_ATTEMPTED"
+    },
+    {
+      "id": "B18-PROGRESSION-SELECTED-REQUOTE72",
+      "expected": "A selected progression offer is freshly qualified after native storefront refresh against exact owner, current global wave, higher-tier owned/free work, participant route, price/currency, minimum rarity/XP, preparation costs and native wallet scopes. Changed or unavailable evidence rejects selected dispatch, never converts it to unscoped paid progression. Ordinary independently qualified acquisition remains separate; authorized reserve floors unchanged.",
+      "executable_status": "NOT_ATTEMPTED"
+    },
+    {
+      "id": "B18-DEV27-GAUNTLET-COMMON-ROOT72",
+      "expected": "At the exact native Gauntlet idle root with independently legal zoom and Extra, compare fresh ordinary ADS value for the same current target and actual native first-surface profile with contact opportunity, including native zoom setup and time scale. Do not issue hip fire, fabricate native admission, reuse stale targets or treat estimates as contact/payment. Preserve manual/defensive priority, existing action owner and delayed actual debit.",
+      "executable_status": "NOT_ATTEMPTED"
+    },
+    {
+      "id": "B18-PERF73-IDLE-RUNTIME",
+      "expected": "After qualified initial publication, unchanged native hub data across repeated fallback reconciliations reuses the same runtime and definition/dependency structures; no periodic full achievement rebuild, no repeated rationale generation, and no new planner start merely because of a scan. UNKNOWN is not OPEN; exact owner/readiness loss fences the result. Simulation never publishes live state.",
+      "executable_status": "NOT_ATTEMPTED"
+    },
+    {
+      "id": "B18-PERF73-IDLE-LEGALITY",
+      "expected": "Unchanged verified managed saved equipment never enumerates/sorts the complete candidate inventory each frame. Successful exact owner/generation/level/archetype/saved-slot proofs are reused. Unknown slots remain unverified; actual invalid replacement searches retain native legality and synchronous final preflight.",
+      "executable_status": "NOT_ATTEMPTED"
+    },
+    {
+      "id": "B18-PERF73-LEVEL",
+      "expected": "A real level, main or expertise budget change invalidates obsolete proposal/legality context and triggers fresh complete legal maintenance; locked slots and native typed selection remain qualified.",
+      "executable_status": "NOT_ATTEMPTED"
+    },
+    {
+      "id": "B18-PERF73-GEAR",
+      "expected": "Native create/update/delete, cache or master metadata generation change, owner switch or saved slot change invalidates the appropriate legality proof and stale materialization/plan. Do not publish a stale partial fetch; native settlement continues; final activation and writes remain synchronous and qualified.",
+      "executable_status": "NOT_ATTEMPTED"
+    },
+    {
+      "id": "B18-PERF73-ACHIEVEMENT",
+      "expected": "Local native completion or progress update and an unobserved scalar change discovered by reconciliation publish a consistent new runtime, refresh affected priorities/dependencies and objective selection; no fake completion, no stale authoritative mutation admission. Unknown native state stays fenced.",
+      "executable_status": "NOT_ATTEMPTED"
+    },
+    {
+      "id": "B18-PERF73-MASTERY",
+      "expected": "Confirmed compatible family Mastery20 or unfinished transition changes the shared qualified mastery stamp, prompting maintenance and preserving exact owner, current compatible penances and manual pins; no forced extra rotation.",
+      "executable_status": "NOT_ATTEMPTED"
+    },
+    {
+      "id": "B18-PERF73-SLICES",
+      "expected": "Large inventory and initial/changed achievement reconciliation, equipment pair enumeration, path and objective scoring advance over bounded cooperative slices. Preserve exact coroutine cursor across yields; no overlapping heavy cooperative jobs in one PenanceAdvisor update; obsolete contexts release retained stacks; measure actual slice maxima and atomic native exceptions externally.",
+      "executable_status": "NOT_ATTEMPTED"
+    },
+    {
+      "id": "B18-PERF73-MANUAL",
+      "expected": "Preserve existing AUTO_MAINTAIN, MANUAL, ordinary presets, genuine pins, activation policy, complete allocation, native saved/active readback and transaction recovery while PenanceAdvisor is idle or reconciling; no inventory automation is disabled.",
+      "executable_status": "NOT_ATTEMPTED"
+    },
+    {
+      "id": "B18-PERF73-HUB-EXTERNAL",
+      "expected": "Externally compare repeated matched-duration Mourningstar walking and mission intervals against verified source identities; record full-GC/main-thread stalls, median/max duration, heap occupancy, PERF73 full/incremental/cache/sort/materialization/planner counters and slice duration. Distinguish startup cost and other mods; no inferred per-module GC attribution or guaranteed FPS gain.",
+      "executable_status": "NOT_ATTEMPTED"
+    },
+    {
+      "id": "B18-PERF74-CLOCK",
+      "expected": "Native Application.query_performance_counter/time_since_query reports nonzero qualified elapsed milliseconds for measurable work. Invalid/frozen/nonmonotonic/insufficient resolution falls back to OS-work or operation-count-only with NA and unmeasured counters; never zero-cost certification. Report per-category slice and atomic times. 3ms and 128 probes are cooperative targets, not atomic bounds.",
+      "executable_status": "NOT_ATTEMPTED"
+    },
+    {
+      "id": "B18-PERF74-FAIR",
+      "expected": "With all seven optional categories continuously eligible and requesting on each native main-timer frame, round-robin grant gives every category a turn within seven subsequent eligible frames (allow one transition frame). At >=30 updates/s propose observed eligible scheduler denial <=1s; measure denial maxima separately from native read/write conflicts. Never gate native receipt settlement.",
+      "executable_status": "NOT_ATTEMPTED"
+    },
+    {
+      "id": "B18-PERF74-PENDING",
+      "expected": "Temporarily deny native readiness, inventory, mastery, reconciliation, read/write lease or scheduler admission. Demand remains pending; after qualified conditions and required debounce recover automatic service without a lost two-second timer or unexplained retirement. Propose first eligible planner slice within 2s after native qualification and configured debounce, excluding actual native blocks; record latency and reason.",
+      "executable_status": "NOT_ATTEMPTED"
+    },
+    {
+      "id": "B18-PERF74-ROUTINE",
+      "expected": "A pending routine reconciliation of previously qualified unchanged record does not starve read-only planning. Actual revision/profile/owner loss fences the result. Final proposal write uses fully qualified current record, strict native layout/gear/points/lease and readback.",
+      "executable_status": "NOT_ATTEMPTED"
+    },
+    {
+      "id": "B18-PERF74-STAT-SCALAR",
+      "expected": "Unchanged native scalar/map observation does not regenerate progress/compound routes, ranking or rationale. Observe actual stat/child/completion changes, including fallback-only changes; publish only a consistent completed scan, propagate affected priorities, preserve READY sparse and UNKNOWN semantics, isolate simulation.",
+      "executable_status": "NOT_ATTEMPTED"
+    },
+    {
+      "id": "B18-PERF74-EQUIVALENT",
+      "expected": "Replace profile/preset tables with equivalent typed node/slot data and refresh equivalent raw native gear snapshots. Preserve valid exact frontier, avoid repeated normalization and new materialization where exact native generation/identity qualifies. Actual level, budget, gear, layout or owner change invalidates applicable proofs.",
+      "executable_status": "NOT_ATTEMPTED"
+    },
+    {
+      "id": "B18-PERF74-VALID-IDLE",
+      "expected": "Legal unchanged managed preset and unchanged native data remain idle; no recurring full equipment sort or repeated full achievement/gear generation. Missing/incomplete managed build and available points remain pending until serviced or explicitly blocked; retain exact allocation and quality.",
+      "executable_status": "NOT_ATTEMPTED"
+    },
+    {
+      "id": "B18-PERF74-MASTERY",
+      "expected": "Confirmed relevant Mastery20 or unfinished transition and penance completion trigger eligible maintenance promptly after qualified snapshot. Retain manual pins and ordinary presets, native final readback, compatible family preference and no forced rotation.",
+      "executable_status": "NOT_ATTEMPTED"
+    },
+    {
+      "id": "B18-PERF74-BI-READ",
+      "expected": "Read-only Auto Crafter probe/catalogue may coexist with read-only managed planning when exact native state is available. Actual mutation, uncertain/quarantined controller or wallet operation and foreign account lease continue fencing writes; no unsafe parallel mutation.",
+      "executable_status": "NOT_ATTEMPTED"
+    },
+    {
+      "id": "B18-PERF74-BI-SHARED",
+      "expected": "Optional new hub owned/store/discard pass starts share one grant with penance heavy work; denied start does not consume rotation, lease, retry demand or pending cleanup. Existing asynchronous acknowledgements, active native operations and receipt reconciliation remain immediate and independently owned.",
+      "executable_status": "NOT_ATTEMPTED"
+    },
+    {
+      "id": "B18-PERF74-BI-CACHE",
+      "expected": "Curio/GodRoll/Penance item views reuse exact same raw native gear/ID within qualified owner, service, master and mutation generation only. Gear events, owner/version changes and unknown data invalidate; bounded weak cache never confers inventory completeness. Catalogue reuse is exact native master/version-bound.",
+      "executable_status": "NOT_ATTEMPTED"
+    },
+    {
+      "id": "B18-PERF74-SHORTFALL",
+      "expected": "After fresh offer identity/policy validation, ordinary exact local-owner offers with price exceeding verified same-pass native wallet balance may reuse a negative proof for <=5s only while cache row, owner, currency, transaction and mutation generation match. Wallet change, missing evidence, selected progression or another owner uses existing full read. Never use negative cache to authorize POST; preserve reserves, receipt and global precedence.",
+      "executable_status": "NOT_ATTEMPTED"
+    },
+    {
+      "id": "B18-PERF74-AUTOMAINTAIN",
+      "expected": "AUTO_MAINTAIN builds missing/incomplete managed preset, allocates every legally spendable main/expertise point, reconsiders relevant objectives/equipment, respects manual controls and confirms saved/active native readback. MANUAL proposal remains available without repeated automatic apply. Measure time to first slice, proposal, dispatch and native settlement separately.",
+      "executable_status": "NOT_ATTEMPTED"
+    },
+    {
+      "id": "B18-PERF74-HUB-MATCHED",
+      "expected": "When executable validation is authorized, repeat >=5 min ordinary hub walking (separate startup from steady state) and matched mission intervals on exact source identities with actual initial/missing build, level/budget/penance/Mastery demand. Compare full GC/main stalls per minute, median/max and consecutive frames, sampled heap, PERF74 work/reuse/denial/settlement. Propose materially reduced sustained GC frequency/duration and no mission degradation; no success until measured, no attribution from temporal correlation.",
+      "executable_status": "NOT_ATTEMPTED"
+    },
+    {
+      "id": "B18-PERF74-POSTMATCH",
+      "expected": "During a native mission-to-hub transition, do not start optional Penance managed planning, new Morningstar acquisition/store/owned passes, profile discovery or automatic-discard scans before GameplayStateRun and completion/failure of a fetching native session report. Keep native receipt settlement, explicit operative-menu routes and normal mission presentation intact. Resume pending qualified hub work without arbitrary cooldown. Separately measure native loading, reward report and mod work interval from match end to playable hub on exact source, including repeated transitions; no claim of reduced loading until externally measured.",
+      "executable_status": "NOT_ATTEMPTED"
+    },
+    {
+      "id": "B18-PERF75-FRAME-OWNER",
+      "expected": "A qualified native main frame grants at most one independent optional work claimant, including repeated calls from the same category; nested planner resume uses its already admitted operation. Do not reset the frame on a duplicate Penance update. An unused prior-demand turn does not repeat without current demand. Seven continuously requesting eligible categories receive service within seven subsequent eligible frames plus one transition frame; at >=30 updates/s propose <=1s eligible denial and first qualified planner slice <=2s after debounce, not measured.",
+      "executable_status": "NOT_ATTEMPTED"
+    },
+    {
+      "id": "B18-PERF75-STANDALONE",
+      "expected": "Disable PA or BI independently. BI opens one bounded standalone native frame or explicit update fallback, no unlimited admission on shared error; PA remains independent. If the main frame is unavailable only the PA update opens a shared fallback epoch. Unqualified elapsed observations are not zero-cost certifications. Native receipt settlement remains immediate.",
+      "executable_status": "NOT_ATTEMPTED"
+    },
+    {
+      "id": "B18-PERF75-STORE-CONTINUATION",
+      "expected": "Deliver a large native Armoury/Melk/Brunt response. Promise callback queues processing; one shared shop grant per slice, target 16 probes or 3ms, atomic operations tracked separately. Preserve all rows, order, errors, exact owner/rotation/catalogue and final native re-quote; do not publish partial coverage. Invalidate queued or late responses on owner/scan/gear/master/transition changes and release references; no duplicate equivalent in-flight scan.",
+      "executable_status": "NOT_ATTEMPTED"
+    },
+    {
+      "id": "B18-PERF75-H40-CONTINUATION",
+      "expected": "Large H40 catalogue group preparation and native metadata summary run in bounded queued slices; exact configured trait/family/Mk/master/native Mastery identity, complete group publication and scoped metadata reuse. Change config, owner, native master or generation mid-slice; reject obsolete result, never qualify unknown target. Do not claim individual native calls or sorts meet the cooperative target.",
+      "executable_status": "NOT_ATTEMPTED"
+    },
+    {
+      "id": "B18-PERF75-DISCARD-CONTINUATION",
+      "expected": "Classify large native unfiltered gear set cooperatively with exact native ownership, favorites and all preset/pending protections. Keep bounded candidate buffer and preserve policy order. Change owner/settings/protection/generation while queued: cancel obsolete authorization. Every destructive dispatch still requires fresh native inventory/protection/receipt/lease checks and existing readback; partial scan cannot delete.",
+      "executable_status": "NOT_ATTEMPTED"
+    },
+    {
+      "id": "B18-PERF75-TRANSITION",
+      "expected": "On mission end or operative transition, optional hub starts and queued processing are gated by actual GameplayStateRun, hub mode and known native session-report readiness. Unknown manager is not completed readiness; actual qualified operative-menu route remains available. Stale callbacks cannot publish or launch optional work in new context; settled or uncertain mutations retain native owner. Repeated post-match reward and playable hub timings measured externally.",
+      "executable_status": "NOT_ATTEMPTED"
+    },
+    {
+      "id": "B18-PERF75-TELEMETRY",
+      "expected": "PERF75 reports shared grants, queue arrivals/resumes/completions/invalidations/rows, active/peak generation count, eligible wait maxima, measured/unmeasured slice and atomic observations, fallback and hub readiness milestones. No account IDs or gear UUID payloads. Validate retained response bounds and report 3ms/16 probes as cooperative targets, not measured frame caps.",
+      "executable_status": "NOT_ATTEMPTED"
+    },
+    {
+      "id": "B18-PERF75-BUILD-DEMAND",
+      "expected": "With heavy queued shop/H40/discard work and a missing/incomplete managed build or real objective/point/Mastery change, preserve demand and valid frontier across equivalent snapshots; eligible planner receives recurring grants. Preserve AUTO_MAINTAIN, native final validation, saved/active readback, legal allocation and ordinary presets/manual pins. Valid unchanged build remains idle.",
+      "executable_status": "NOT_ATTEMPTED"
+    },
+    {
+      "id": "B18-PERF75-COVERAGE",
+      "expected": "Require every enabled native owner and every eligible Armoury personal, Brunt public and Melk personal/public_filtered catalogue. Missing, malformed, sparse, duplicate, foreign or mismatched native route is unknown; complete empty arrays are valid. No lower-tier paid route unless full coverage, actual wave and higher-priority exclusion, native wallet/currency scope and fresh quote all qualify.",
+      "executable_status": "NOT_ATTEMPTED"
+    },
+    {
+      "id": "B18-PERF75-EMPTY-TIER",
+      "expected": "A complete scan with no eligible GodRoll candidates does not need a replacement-only Mastery snapshot. It may proceed to the existing global earlier-wave/higher-tier economic gate; unknown disclosed Brunt GodRoll or other incomplete evidence still blocks lower tier. Never synthesize Mastery/Power state or reserve permission.",
+      "executable_status": "NOT_ATTEMPTED"
+    },
+    {
+      "id": "B18-PERF75-RECEIPT-ROUTE",
+      "expected": "Confirmed selected Armoury receipt uses credit/personal; confirmed Melk receipt uses the existing mark_aliases ledger namespace and exact owner/offer/wave/rotation/linked scope/native transaction. Before dispatch require exact selected actual catalogue and native transaction quote; never use alias to authorize new purchase, substitute route or retry ambiguity.",
+      "executable_status": "NOT_ATTEMPTED"
+    },
+    {
+      "id": "B18-PERF75-MATCHED-RUNTIME",
+      "expected": "When authorized repeat exact-source runs with >=5min ordinary hub walking, separate startup from steady state, actual managed build demand and repeated post-match transitions; compare main/full-GC stalls/min, median/max/consecutive frames, sampled heap, proposal and application, native reward readiness and matched mission performance. Targets are unmeasured; correlation is not GC attribution.",
+      "executable_status": "NOT_ATTEMPTED"
+    },
+    {
+      "id": "B18-OFF76-NATIVE-1142-DELTA",
+      "expected": "Exact native 1.14.2 reference and actual runtime version separately; exercise changed FX handler ownership, Smite, UI/equipment teardown and client/server Dauntless behavior.",
+      "executable_status": "NOT_ATTEMPTED"
+    },
+    {
+      "id": "B18-OFF76-REPORT-GET-CANCELLATION",
+      "expected": "Cancel optional native GET during context change or native cancellation; consumer rejects, read-only owner settles and releases only its exact lease. Existing dispatched mutation must retain ownership until native settlement.",
+      "executable_status": "NOT_ATTEMPTED"
+    },
+    {
+      "id": "B18-OFF76-REPORT-CLAIM-PRIORITY",
+      "expected": "At mission completion defer new optional writes, preserve actual existing mutation settlement, native claim callers run outside hub readiness. Equivalent same-context requests receive authoritative result or rejection; no report-success or XP fabrication.",
+      "executable_status": "NOT_ATTEMPTED"
+    },
+    {
+      "id": "B18-OFF76-REPORT-DISCARD-LEASE",
+      "expected": "Exit during final pre-dispatch discard GET releases exact automatic token; exit after destructive chain handed off does not release early or repeat delete.",
+      "executable_status": "NOT_ATTEMPTED"
+    },
+    {
+      "id": "B18-OFF76-ITEM-EQUIVALENCE",
+      "expected": "Exact account/save/gear/master/generation and recursively equal native raw gear copies reuse live read-only item instance; changed nested fields or actual native mutation force fresh read; bounded weak values, no stale write evidence.",
+      "executable_status": "NOT_ATTEMPTED"
+    },
+    {
+      "id": "B18-OFF76-PLANNER-LIFECYCLE",
+      "expected": "Refresh-only gear cache invalidation triggers fresh qualified materialization without falsely treating it as mutation; equivalent inventory may retain frontier; actual changes retire it. Mission suspension is not eligible scheduler denial. Resume qualified demand after hub readiness.",
+      "executable_status": "NOT_ATTEMPTED"
+    },
+    {
+      "id": "B18-OFF76-PLANNER-SINGLE-STEP",
+      "expected": "Single-node and empty route probe produce identical legality/cost to original projected copy; longer routes, all legal allocations and manual pins preserved.",
+      "executable_status": "NOT_ATTEMPTED"
+    },
+    {
+      "id": "B18-OFF76-QUOTE-CONTINUATION",
+      "expected": "Global quote option/group processing uses existing owned continuation with exact context/serial; no partial result publication on cancellation; final purchase revalidation, priority, reserves and durable receipt unchanged.",
+      "executable_status": "NOT_ATTEMPTED"
+    },
+    {
+      "id": "B18-OFF76-RMB-MANUAL",
+      "expected": "RMB press/hold suppresses rear360 auto turn and release permits requalification; native manual yaw and pitch, ADS, block, manual movement, interrupted ownership, weapon switches, UI focus and mission transitions remain native.",
+      "executable_status": "NOT_ATTEMPTED"
+    },
+    {
+      "id": "B18-OFF76-SPECIALIZATION",
+      "expected": "Native Broker Stimm view maintains separate expertise budget and exact native descendant refund/swap/readback, preserves main-tree and preset ownership; partial failures do not forward stale root or fake restore.",
+      "executable_status": "NOT_ATTEMPTED"
+    },
+    {
+      "id": "B18-OFF76-MATCHED-RUNTIME",
+      "expected": "Repeat >=5 min ordinary hub walking (startup separated), matched missions and repeated end-screen/report/transition scenarios; record main/full-GC stalls/min, median/max/consecutive frames, heap/reuse, qualified planner demand/service/proposal/application, actual report payload/completion and native lease/claim settlement. Seven eligible categories served within seven eligible frames + one transition; at >=30 updates/s proposed denial <=1 s and first eligible planner slice <=2 s after qualification/debounce. Targets not measured.",
+      "executable_status": "NOT_ATTEMPTED"
+    },
+    {
+      "id": "B18-OFF77-LINKED-PROSPECTIVE",
+      "expected": "Qualify exact initial acquired source and native target reward/mark, five-stat projection and distinct physical UUID; confirm acquired target with native MK36 readback and H40, then verify every linked participant and prefix before retirement.",
+      "executable_status": "NOT_ATTEMPTED"
+    },
+    {
+      "id": "B18-OFF77-MISSING-MK",
+      "expected": "Qualified missing-Mk direct replacement preserves all other required keepers, exact source and target proof and native re-quote; unavailable or incompatible projection remains hold.",
+      "executable_status": "NOT_ATTEMPTED"
+    },
+    {
+      "id": "B18-OFF77-ALTERNATE-LINKED",
+      "expected": "Bounded legal alternate edge and branching order keep unique physical participants and continuous coverage; no theoretical or ambiguous mutation can advance confirmed prefix.",
+      "executable_status": "NOT_ATTEMPTED"
+    },
+    {
+      "id": "B18-OFF77-LINKED-STALE",
+      "expected": "Changed native coverage, owner, lock, mark or suffix holds before dispatch; confirmed prefix not replayed; stale or unsupported references do not permit retirement.",
+      "executable_status": "NOT_ATTEMPTED"
+    },
+    {
+      "id": "B18-OFF77-PUBLIC-PRICE-ID",
+      "expected": "Require unique actual Brunt public price IDs for disclosed item instances; unsupported purchase/receipt route and random offers cannot be treated as deterministic acquired gear or authorize lower paid priority.",
+      "executable_status": "NOT_ATTEMPTED"
+    },
+    {
+      "id": "B18-OFF77-PROJECTION-RESERVE",
+      "expected": "Cross-Mk strict or projected source requires fresh native target re-quote; exact approved GodRoll exemption stays zero, other policy floors unchanged; incomplete global scan cannot attach progression scope.",
+      "executable_status": "NOT_ATTEMPTED"
+    },
+    {
+      "id": "B18-OFF77-WAITER-REQUEST",
+      "expected": "Native caller requests with different original family/minimum-XP sets do not coalesce even when residual sets become equal; equivalent independent consumers share genuine terminal result; temporary absent context does not clear durable intent.",
+      "executable_status": "NOT_ATTEMPTED"
+    },
+    {
+      "id": "B18-OFF77-SETTLEMENT-BLOCKER",
+      "expected": "Capture actual lease category/age, caller age, active claim/retry/missing context/ports/dispatch/uncertain or recovery blockers and report terminal state without private IDs; deadline is observational and never erases durable claim state.",
+      "executable_status": "NOT_ATTEMPTED"
+    },
+    {
+      "id": "B18-OFF77-MAIN-TREE-READBACK",
+      "expected": "Exact active owner/layout/preset and point budget across each supported main-tree refund; all surviving nodes remain reachable, native root eligibility freshly checked, interrupted result suppresses stale addition. Expertise budget unchanged.",
+      "executable_status": "NOT_ATTEMPTED"
+    },
+    {
+      "id": "B18-OFF78-MISSING-MK-BRIDGE",
+      "expected": "Missing strict Mk M with one qualified physical non-strict fallback M; no legal higher owned route. Native strict purchase M (or qualified prospective source conversion) confirmed exact UUID before fallback is moved to unlocked projected strict Mk B. Preserve every pre-existing strict keeper, exact participant, actual H40/MK36 readback and native prefix; distinct inferior B retirement only via complete existing migration/extraction/claim readback. Do not equate admission with settlement.",
+      "executable_status": "NOT_ATTEMPTED"
+    },
+    {
+      "id": "B18-OFF78-MISSING-MK-HOLDS",
+      "expected": "Missing or changed fallback, unknown free assignment, occupied protected reference, wrong acquired UUID/master/rarity/Power, uncertain mutation or overlapping receipt cannot grant dependent conversion or retirement. Preserve original fallback before purchase and genuine exact current state after interruption.",
+      "executable_status": "NOT_ATTEMPTED"
+    },
+    {
+      "id": "B18-OFF78-LINKED-RECEIPT",
+      "expected": "Direct missing-Mk and prospective missing-Mk keep exact acquisition reason in the durable receipt and first non-strict source identity; validate branch dependencies and exact ordered source/target master/gear. Confirmed prefix not replayed; no stale/replaced donor; previous receipt schemas preserved.",
+      "executable_status": "NOT_ATTEMPTED"
+    },
+    {
+      "id": "B18-OFF78-ALTERNATE-ECONOMY",
+      "expected": "Bounded cooperative exclusion frontier processes deterministic alternatives; stale generation rejects queued work, incomplete search is not proof of absence. Exact selected scope re-quote; source/target Mk and physical participant conflicts prevent overlapping combined quotes. Unresolved higher tier fences paid lower tier even if known routes are unaffordable. Reserve policy unchanged.",
+      "executable_status": "NOT_ATTEMPTED"
+    },
+    {
+      "id": "B18-OFF78-PASSIVE-NATIVE-RESTORE",
+      "expected": "After confirmed descendant-first main-tree passive refunds, before root dispatch, same exact qualified owner/selection and native available stat/iconic restoration can re-add each tier in reverse order using native base admission/derived events, with exact budget and per-tier/final readback. No root action after restoration. Verify saved/active state externally.",
+      "executable_status": "NOT_ATTEMPTED"
+    },
+    {
+      "id": "B18-OFF78-PASSIVE-RESTORE-HOLDS",
+      "expected": "Choice popup, non-passive/slot/unknown original choice, specialization, changed context, failed native gate, uncertain write or readback mismatch leaves genuine observed partial state; no fabricated atomic restore or stale root action. Normal native clicks remain unchanged.",
+      "executable_status": "NOT_ATTEMPTED"
+    },
+    {
+      "id": "B18-OFF79-ALTERNATE-DRAIN",
+      "expected": "With a qualified admitted frontier containing more than sixteen nodes, existing owned-response coroutine resumes after cooperative yields and processes every admitted node up to the twenty-four-node bound; no repeated initial sixteen-node truncation. No hard 3 ms guarantee for indivisible evaluation.",
+      "executable_status": "NOT_ATTEMPTED"
+    },
+    {
+      "id": "B18-OFF79-ALTERNATE-BOUND-HOLDS",
+      "expected": "Absolute frontier or four-exclusion bound remains an incomplete/unsupported search, not proof of no route. Context cancellation rejects obsolete work. Selected route is freshly requalified before native mutation; no stale authorization. Cross-cancelled-job persistence is not claimed.",
+      "executable_status": "NOT_ATTEMPTED"
+    },
+    {
+      "id": "B18-OFF79-TERMINAL-EXTRACTION-DURABILITY",
+      "expected": "Exact native positive single-item extraction acknowledgement, absence, XP and native rewards/cap evidence persist through the existing nested journal with disk readback. Missing/mismatched proof, failed persistence or uncertain dispatch retains exact fences; no blind resend.",
+      "executable_status": "NOT_ATTEMPTED"
+    },
+    {
+      "id": "B18-OFF79-TERMINAL-REFERENCE-RECOVERY",
+      "expected": "For the qualified existing A/B linked or direct route, live and restart terminal processing recheck exact route/owner/keeper, confirmed prefix, active and persisted saved references, reservation/customization, no obsolete raw gear or reference, native shared-track XP, claimed rewards and cap. Settle exact durable purchase link and clear migration only after proof; replan. Delayed evidence retains obligation.",
+      "executable_status": "NOT_ATTEMPTED"
+    },
+    {
+      "id": "B18-OFF79-KEEPER-OWNER-QUOTE",
+      "expected": "Weapon107 exact current global keeper power/rarity route reads current native item/cap/recipe, exact owner wallet and report/arbiter state. Standard reserve 50000/2500/2500 including exact equality and genuinely free costs; reject unresolved scope or nonlocal character-wallet debit. No cached negative result authorizes mutation.",
+      "executable_status": "NOT_ATTEMPTED"
+    },
+    {
+      "id": "B18-OFF79-KEEPER-INTENT-RECOVERY",
+      "expected": "Weapon107 exact durable pre-dispatch intent and native acknowledgement are read back; cancellation before dispatch clears only that exact intent. Uncertain dispatch remains fenced and is not retried. ACK recovery only reads fresh native gear and wallet before clearing. H40 and AutoCrafter cannot write the reserved same item; essential native report settlement remains independent.",
+      "executable_status": "NOT_ATTEMPTED"
+    },
+    {
+      "id": "B18-OFF79-BROKER-RESTORE",
+      "expected": "Qualified Broker Stimm interruption before root dispatch compensates only confirmed supported refunds by reverse native click/derived specialization events, exact expertise cost and exact per-step selection readback. Separate main-tree budget remains unchanged.",
+      "executable_status": "NOT_ATTEMPTED"
+    },
+    {
+      "id": "B18-OFF79-BROKER-RESTORE-HOLDS",
+      "expected": "Unqualified specialization, unsupported choice/slot, changed context, failed admission/readback or root dispatch with uncertain result leaves observed partial state and holds; no synthetic rollback, root replay or saved backend success.",
+      "executable_status": "NOT_ATTEMPTED"
+    }
+  ]
+}

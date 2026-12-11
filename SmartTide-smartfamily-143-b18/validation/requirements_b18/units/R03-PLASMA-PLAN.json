@@ -1,0 +1,229 @@
+{
+  "unit_id": "R03-PLASMA-PLAN",
+  "canonical_class": "PRODUCTION",
+  "canonical_priority": "P2",
+  "batch_id": "DEV_38",
+  "original_requirement_ids": [
+    3,
+    4,
+    6,
+    8,
+    23,
+    24,
+    26,
+    27,
+    44,
+    47
+  ],
+  "dependencies_original_union": [
+    "C01-HOLD",
+    "C02-CONTEXT",
+    "R01-HITSCAN-GEOMETRY",
+    "R01-NATIVE-RECEIPT",
+    "S03-BUDGET"
+  ],
+  "depends_on_batches": [
+    "DEV_01",
+    "DEV_02",
+    "DEV_17",
+    "DEV_21",
+    "DEV_25"
+  ],
+  "internal_dependency_members": [],
+  "external_evidence_dependencies": [],
+  "binding_resolution_notes": [],
+  "implementation_checklist_deduplicated": [
+    "Refactor existing native_plan28 add helper, not new planner. Resolve actual quick/brace action names and actual template_charge(ext,action) (both use M1 names). Compute positive finite action scale using ActionHandler._calculate_time_scale native additive buffs, network/gameplay clamps; accept valid scale<1 instead of unconditional rejection. Use current action.start_t and native chain_time .75 scaled as native handler validates, actual charge duration/up stat/min/max. Candidate at earliest legal release fraction (native floor) in existing bounded set, deduplicate alongside existing partial/full. Preserve native direct fully_charged cap and use actual selected charge fraction, no universal fixed %. Reject unavailable inputs.",
+    "Extend existing SmartHeatPolicy.plan_native28 with per-option bounded native geometry/effect value from actual quick/charged fire_configuration. Reuse shared validated frontier/native profile and _plasma_damage_forecast28; do not compare a charged candidate using current quick group proxy. Remove categorical M1 group exclusion only when exact native M1 demolition/exit profile supports it; M2 uses exact armor-conditional tables and distinct light/charged effects. Moving targets require fresh first-hit and bounded actual timing, otherwise existing fallback. Keep single-target 1/2-action TTK and native continuation checks, not a new global scheduler. Preserve conservative armor/occlusion/hitmass forecast and urgent/disabler quick priority.",
+    "In tick branch action_charge 596-638, after exact root admission and current heat/geometry, compare legal release now at actual fraction vs bounded next candidate/continued hold with remaining native heat and ammo, using existing native_plan28/Policy.cost/plan_native28; reuse current frozen snapshots only while valid. If ready earlier and equal/better expected outcome, update self.goal to legal current value; if safety/target loss, retire exact owned brace, never write false LMB as shot. Manual RMB assist must remain physical priority; no automated ownership of manual RMB. When native plan unavailable retain conservative existing fallback, not claim full adaptive proof.",
+    "Before synthetic commit revalidate actual action/slot/template/context, live native input, current charge fraction and actual ammo resource. Cost uses native elapsed charge and immediate shot, actual resolved buff values; if crit multiplier uncertain, retain conservative upper bound (do not assume free/reduced cost). Include existing guard_attack and SmartOverloads health/heat gates, do not weaken safety margins or native thresholds. Native reload/passive cooling/vent owner stays unchanged; R01-NATIVE-RECEIPT tracks actual heat/debit/vent outcome, not predicted cost.",
+    "Existing _weapon_aim_profile and damage forecast accept explicit actual current/candidate selected action; native_plan28 callers at idle and active brace share Policy.plan_native28 and current optional budget; no alternative writer or controller. Parent exact input/geometry/resource/terminal units are prerequisites."
+  ],
+  "defining_contract": {
+    "source": "validation/requirements_b18/IMPLEMENTATION_WORK_QUEUE.json",
+    "contract": {
+      "unit_id": "R03-PLASMA-PLAN",
+      "operation": "ADD",
+      "priority": "P2",
+      "priority_contract": {
+        "parent_versions": [],
+        "change_to_parent_priority_authorized": false,
+        "batch_priority_reason": "Keep earlier and original queue priority/dependencies. This is additive scope, not a reschedule; where earlier extensions differ retain the stronger safety/prerequisite ordering. No silent override."
+      },
+      "change_class": "PRODUCTION",
+      "disposition": "CONFIRMED_PRODUCTION_CHANGE_REQUIRED",
+      "original_requirement_ids": [
+        3,
+        4,
+        6,
+        8,
+        23,
+        24,
+        26,
+        27,
+        44,
+        47
+      ],
+      "assigned_identities": [
+        "plasmagun_p1_m1",
+        "plasmagun_p1_m2"
+      ],
+      "latest_source_precheck": "Read actual latest branch, working tree and all parent changes for this exact ID before editing. The cited 0412-02 source is evidence, not a reset target. If already fixed, preserve and record rather than duplicate. No executable validation.",
+      "defect": "Existing native quick/charged single-target forecast is useful but native_plan28 209-211 rejects cluster/moving, plasma_m2_group 145 excludes M1, choose 175-187 uses M2-only group proxy from current action, and active brace 596-638 only compares earlier goal rather than legal current release versus continued heat/TTK. native_plan28 243 rejects valid positive native action scale below1 before native clamp. Current .87 fallback and conservative thresholds are not universal native rules. Actual native M1 and M2 share charge template names but have distinct effect profiles.",
+      "production_or_acceptance_files": [
+        {
+          "path": "install/mods/SmartAiming/scripts/mods/SmartAiming/SmartPlasmaController.lua",
+          "functions_and_lines": "reset/cancel_vent 50-70; native_valid/template_charge/costs 84-117; current_heat/ammo_available/guard_attack 118-143; plasma_m2_group/target_context 144-205; native_plan28 207-278; new_action_observed 358-370; tick 371-699 (secondary ACK 417-429, manual/defense gates 438-505, primary ACK 526-550, vent 560-584, brace 596-638, admission 655-699)"
+        },
+        {
+          "path": "install/mods/SmartAiming/scripts/mods/SmartAiming/SmartHeatPolicy.lua",
+          "functions_and_lines": "cost 28-78; manual_secondary 84-89; plan_native28 92-134; choose 135-225"
+        },
+        {
+          "path": "install/mods/SmartOverloads/scripts/mods/SmartOverloads/SmartOverloads.lua",
+          "functions_and_lines": "plasma_vent_health_safe67 522-546; _sc_auto_attack_allowed67 548-602; _sc_request_plasma_vent114 / _sc_cancel_plasma_vent114 632-657; update_vent and tactical_plasma_band 1162-1185; physical interruption 1818-1828; existing input writer 1992-2004"
+        },
+        {
+          "path": "install/mods/SmartAiming/scripts/mods/SmartAiming/SmartAoEValue.lua",
+          "functions_and_lines": "native_profile 33-93; profile 127-151; factor_for 211-272; choose 273-405"
+        },
+        {
+          "path": "install/mods/SmartAiming/scripts/mods/SmartAiming/SmartAimingTargetEvaluation.lua",
+          "functions_and_lines": "native AoE profile 1128-1137; pooled first-surface entries 1405-1444; damage forecasts and choose 1530-1559"
+        },
+        {
+          "path": "install/mods/SmartAiming/scripts/mods/SmartAiming/SmartAimingDamageAndWeakspots.lua",
+          "functions_and_lines": "_plasma_damage_forecast28 473-491; _estimate_noncrit_damage 242-371"
+        },
+        {
+          "path": "install/mods/SmartAiming/scripts/mods/SmartAiming/SmartAimingConfigurationAndContext.lua",
+          "functions_and_lines": "_capture_smart_targeting / _direct_local_context / _stock_targeting_context 316-376; _action_damage_profiles 638-650; _weapon_aim_profile 760-1000"
+        },
+        {
+          "path": "install/mods/SmartDefense/scripts/mods/SmartDefense/SmartDefenseCombatDecisions.lua",
+          "functions_and_lines": "_ranged_special_timing25 1853-1958; _ranged_push_worthwhile 3411-3490; _request_ranged_push 3576+"
+        },
+        {
+          "path": "install/mods/SmartAiming/scripts/mods/SmartAiming/SmartFireCycle.lua",
+          "functions_and_lines": "native_state 126-154; resolve 156-264; active_configuration146 296-307; configuration_identity29 314-332; describe 333-375; live_description 452-581; resources 585-649; native_dot_snapshot146 709-776; observe 778-813; decision 814-861; install shared_report 862-902 and native preparation 903-912"
+        }
+      ],
+      "native_contract_references": [
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_handling_templates/weapon_charge_templates.lua",
+          "lines": "24-91,133-135",
+          "contract": "P2 M3 clip-limited charge; both plasma marks reference M1 charge names; handgun push Peril template."
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/extension_systems/weapon/actions/action_charge.lua",
+          "lines": "26-88",
+          "contract": "Actual charge component cap, current charge template, keep_charge, reset at native finish, ready state."
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/extension_systems/weapon/actions/modules/charge_action_module.lua",
+          "lines": "20-68,90-127",
+          "contract": "Elapsed native charge, stat-adjusted duration, cap and native finish/reset contract."
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/utilities/overheat.lua",
+          "lines": "31-61,82-172,191-219",
+          "contract": "Shot and elapsed-charge heat, critical multiplier, passive/reload cooling and distinct timed vent mutations."
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/utilities/shared_overheat_and_warp_charge_functions.lua",
+          "lines": "1-74",
+          "contract": "Native elapsed heat integration and vent timing; apply the actual scalar resolved templates."
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/extension_systems/weapon/actions/modules/overheat_action_module.lua",
+          "lines": "18-61",
+          "contract": "Charge heat starts, increases and retires; overheating at native .99, fully charged threshold from component."
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/extension_systems/weapon/actions/action_overload_charge.lua",
+          "lines": "8-35",
+          "contract": "Inherits ActionCharge, delegates heat state; not ActionChargeAmmo."
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/plasma_rifles/settings_templates/plasma_rifle_hitscan_templates.lua",
+          "lines": "77-212",
+          "contract": "M1 light superarmor and exit effect versus demolition direct/exit; M2 light/charged armor tables and respective radii, 1.25/2 penetration, step 2."
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/plasma_rifles/settings_templates/plasma_rifle_damage_profile_templates.lua",
+          "lines": "117-320,518-997",
+          "contract": "M1 quick and heavy versus M2 distinct native direct/charge and explosion profiles."
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/plasma_rifles/settings_templates/plasma_rifle_explosion_templates.lua",
+          "lines": "1-170",
+          "contract": "Actual plasma impact and exit explosion variants; native radius, armor, damage and charge-dependent effects."
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/utilities/action/action_handler.lua",
+          "lines": "383-429,846-906,1015-1048",
+          "contract": "Buff-adjusted action scale clamped by network/gameplay limits, ordered conditional chain validation, native minimum hold."
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/extension_systems/weapon/actions/utilities/action_utility.lua",
+          "lines": "9-23",
+          "contract": "Native required-ammo admission, partial-clip exception, missing fixed usage is not proof of unit cost."
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/plasma_rifles/plasmagun_p1_m1.lua",
+          "lines": "1-999",
+          "contract": "Complete assigned native template; individual action/condition/transition references below. Resolve registered templates and generated actions using native registry, not filename guessing."
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/plasma_rifles/plasmagun_p1_m2.lua",
+          "lines": "1-999",
+          "contract": "Complete assigned native template; individual action/condition/transition references below. Resolve registered templates and generated actions using native registry, not filename guessing."
+        }
+      ],
+      "existing_state": [
+        "Existing SmartPlasmaController.native_plan28/current target_context, self.goal, owns_brace, started, current charge component, current slot/heat; SmartHeatPolicy.cost, plan_native28/choose, current guard_attack and SmartOverloads vent."
+      ],
+      "required_changes": [
+        "Refactor existing native_plan28 add helper, not new planner. Resolve actual quick/brace action names and actual template_charge(ext,action) (both use M1 names). Compute positive finite action scale using ActionHandler._calculate_time_scale native additive buffs, network/gameplay clamps; accept valid scale<1 instead of unconditional rejection. Use current action.start_t and native chain_time .75 scaled as native handler validates, actual charge duration/up stat/min/max. Candidate at earliest legal release fraction (native floor) in existing bounded set, deduplicate alongside existing partial/full. Preserve native direct fully_charged cap and use actual selected charge fraction, no universal fixed %. Reject unavailable inputs.",
+        "Extend existing SmartHeatPolicy.plan_native28 with per-option bounded native geometry/effect value from actual quick/charged fire_configuration. Reuse shared validated frontier/native profile and _plasma_damage_forecast28; do not compare a charged candidate using current quick group proxy. Remove categorical M1 group exclusion only when exact native M1 demolition/exit profile supports it; M2 uses exact armor-conditional tables and distinct light/charged effects. Moving targets require fresh first-hit and bounded actual timing, otherwise existing fallback. Keep single-target 1/2-action TTK and native continuation checks, not a new global scheduler. Preserve conservative armor/occlusion/hitmass forecast and urgent/disabler quick priority.",
+        "In tick branch action_charge 596-638, after exact root admission and current heat/geometry, compare legal release now at actual fraction vs bounded next candidate/continued hold with remaining native heat and ammo, using existing native_plan28/Policy.cost/plan_native28; reuse current frozen snapshots only while valid. If ready earlier and equal/better expected outcome, update self.goal to legal current value; if safety/target loss, retire exact owned brace, never write false LMB as shot. Manual RMB assist must remain physical priority; no automated ownership of manual RMB. When native plan unavailable retain conservative existing fallback, not claim full adaptive proof.",
+        "Before synthetic commit revalidate actual action/slot/template/context, live native input, current charge fraction and actual ammo resource. Cost uses native elapsed charge and immediate shot, actual resolved buff values; if crit multiplier uncertain, retain conservative upper bound (do not assume free/reduced cost). Include existing guard_attack and SmartOverloads health/heat gates, do not weaken safety margins or native thresholds. Native reload/passive cooling/vent owner stays unchanged; R01-NATIVE-RECEIPT tracks actual heat/debit/vent outcome, not predicted cost."
+      ],
+      "caller_changes": [
+        "Existing _weapon_aim_profile and damage forecast accept explicit actual current/candidate selected action; native_plan28 callers at idle and active brace share Policy.plan_native28 and current optional budget; no alternative writer or controller. Parent exact input/geometry/resource/terminal units are prerequisites."
+      ],
+      "state_transition_invariants": [
+        "Native quick auto-release and brace LMB release remain distinct; physical RMB release is cancel, not fire; exact current action generation, native legal timing and actual resources; urgency/manual/protection veto; no universal charge/heat target. Predicted multi-target effects not observed hits."
+      ],
+      "expected_behavior": [
+        "Both native marks use actual per-action timing/effect and bounded eligible partial/current/continued candidate comparison, including M1 charged group when native supports it. Native safety, manual and single writer retained; exact observed release/payment/terminal in parent."
+      ],
+      "existing_behavior_to_preserve": [
+        "Current useful native single-target forecast, actual live charge tweak and cost, manual assist, native root/continuation, existing heat margins/health guard, native vent writer, correct existing plasma AoE and safety."
+      ],
+      "regression_risks": [
+        "Replanning while brace stale, delayed emergency shot, undervaluing heat or buff cost, using M2 template names not referenced, overestimating group/penetration, holding through physical cancel, excessive optional work."
+      ],
+      "development_completion_criteria": [
+        "Both native marks use actual per-action timing/effect and bounded eligible partial/current/continued candidate comparison, including M1 charged group when native supports it. Native safety, manual and single writer retained; exact observed release/payment/terminal in parent."
+      ],
+      "future_independent_acceptance": [
+        "Both marks actual direct .525 native cap, braced early legal and fuller native charge, partial/low clip and crit modifiers, positive scale<1, moving/occluded target, M1 conditional quick vs demolition and M2 armor-conditional quick/charged groups, manual RMB and LMB, defense/forced stun/vent/reload/equipment and no fake dispatch. No runtime claims."
+      ],
+      "depends_on": [
+        "R01-NATIVE-RECEIPT",
+        "C01-HOLD",
+        "C02-CONTEXT",
+        "R01-HITSCAN-GEOMETRY",
+        "S03-BUDGET"
+      ],
+      "preserve_parent_unit": false,
+      "executable_validation_authorized": false,
+      "remaining_source_investigation": []
+    }
+  },
+  "additive_contracts": [],
+  "latest_state": "PENDING_LATEST_SOURCE_RECONCILIATION",
+  "validation_status": "NOT_ATTEMPTED",
+  "do_not_execute_validation": true
+}

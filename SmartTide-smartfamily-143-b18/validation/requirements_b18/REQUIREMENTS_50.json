@@ -1,0 +1,1966 @@
+{
+  "schema": "B18_REQUIREMENTS_50_V1",
+  "original_count": 50,
+  "requirements": [
+    {
+      "id": 1,
+      "requirement": "Complete native melee profiles",
+      "original_checkpoint_record": {
+        "id": 1,
+        "requirement": "Complete native melee profiles",
+        "checkpoint_ledger_implementation": "PARTIAL",
+        "closure_status": "CONFIRMED_PRODUCTION_CHANGE_REQUIRED",
+        "linked_units": [
+          "M01-POWER",
+          "M01-SHIELD",
+          "M01-HEAT",
+          "M01-COOLDOWN",
+          "M01-WAVE",
+          "M01-HAMMER"
+        ],
+        "acceptance": "NOT_ATTEMPTED",
+        "retained_source_basis": "SmartMeleeWeaponCatalog.lua and the pinned weapons registry",
+        "original_ledger_remaining": "71 player item and registry identities match. Reconcile all specialized per-action profiles and live slot evidence.",
+        "source_investigation_omission": "See exact remaining melee native paths in inventory; existing class-specific supported route is not full generated graph proof."
+      },
+      "consolidated_disposition": "CONFIRMED_PRODUCTION_CHANGE_REQUIRED",
+      "production_units": [
+        "M01-COOLDOWN",
+        "M01-HAMMER",
+        "M01-HEAT",
+        "M01-POWER",
+        "M01-SHIELD",
+        "M01-WAVE",
+        "MELEE01-CONTACT-FORECAST",
+        "MELEE01-ORDERED-BRANCH",
+        "MELEE01-SNAPSHOT",
+        "MELEE01-STICKY-ADMISSION",
+        "MELEE02-CROWBAR-MODE",
+        "MELEE02-DIRECT-COMPARISON",
+        "MELEE02-HIT-MASS",
+        "MELEE03-FORCE-PUSH",
+        "MELEE03-IMPACT-EFFECT",
+        "MELEE03-UNMETERED-LANE",
+        "MELEE04-SHOUT-PROJECTION"
+      ],
+      "acceptance_units": [
+        "A05-MATRIX",
+        "A09-REPORT-WITNESSES",
+        "MELEE01-ACCEPTANCE",
+        "MELEE02-ACCEPTANCE",
+        "MELEE03-ACCEPTANCE",
+        "MELEE04-ACCEPTANCE"
+      ],
+      "external_units": [],
+      "packaging_units": [],
+      "initial_latest_source_state": "PENDING_RECONCILIATION",
+      "acceptance_status": "NOT_ATTEMPTED",
+      "deferred_source_scope": false,
+      "cannot_claim_complete_from_known_work_only": false
+    },
+    {
+      "id": 2,
+      "requirement": "Complete melee combo quality",
+      "original_checkpoint_record": {
+        "id": 2,
+        "requirement": "Complete melee combo quality",
+        "checkpoint_ledger_implementation": "PARTIAL",
+        "closure_status": "CONFIRMED_PRODUCTION_CHANGE_REQUIRED",
+        "linked_units": [
+          "M01-POWER",
+          "M01-SHIELD",
+          "M01-HEAT",
+          "M01-COOLDOWN",
+          "M01-WAVE",
+          "M01-HAMMER",
+          "M02-SHIVS",
+          "S03-BUDGET"
+        ],
+        "acceptance": "NOT_ATTEMPTED",
+        "retained_source_basis": "SmartMeleeChainSearch.lua and SmartMeleeCombatPlanner.lua:build_plan",
+        "original_ledger_remaining": "Retain the native bounded search and contact-limited state. Complete action-family comparisons for all 71 marks.",
+        "source_investigation_omission": "See exact remaining melee native paths in inventory; existing class-specific supported route is not full generated graph proof."
+      },
+      "consolidated_disposition": "CONFIRMED_PRODUCTION_CHANGE_REQUIRED",
+      "production_units": [
+        "M01-COOLDOWN",
+        "M01-HAMMER",
+        "M01-HEAT",
+        "M01-POWER",
+        "M01-SHIELD",
+        "M01-WAVE",
+        "M02-SHIVS",
+        "MELEE01-CONTACT-FORECAST",
+        "MELEE01-ORDERED-BRANCH",
+        "MELEE01-SNAPSHOT",
+        "MELEE01-STICKY-ADMISSION",
+        "MELEE02-CROWBAR-MODE",
+        "MELEE02-DIRECT-COMPARISON",
+        "MELEE02-HIT-MASS",
+        "MELEE03-FORCE-PUSH",
+        "MELEE03-IMPACT-EFFECT",
+        "MELEE03-UNMETERED-LANE",
+        "MELEE04-SHOUT-PROJECTION",
+        "S03-BUDGET"
+      ],
+      "acceptance_units": [
+        "A09-REPORT-WITNESSES",
+        "MELEE01-ACCEPTANCE",
+        "MELEE02-ACCEPTANCE",
+        "MELEE03-ACCEPTANCE",
+        "MELEE04-ACCEPTANCE"
+      ],
+      "external_units": [],
+      "packaging_units": [],
+      "initial_latest_source_state": "PENDING_RECONCILIATION",
+      "acceptance_status": "NOT_ATTEMPTED",
+      "deferred_source_scope": false,
+      "cannot_claim_complete_from_known_work_only": false
+    },
+    {
+      "id": 3,
+      "requirement": "Complete native ranged profiles",
+      "original_checkpoint_record": {
+        "id": 3,
+        "requirement": "Complete native ranged profiles",
+        "checkpoint_ledger_implementation": "PARTIAL",
+        "closure_status": "CONFIRMED_PRODUCTION_CHANGE_REQUIRED",
+        "linked_units": [
+          "R01-CHEM",
+          "R01-CONTACT",
+          "A02-FIRE",
+          "A05-MATRIX"
+        ],
+        "acceptance": "NOT_ATTEMPTED",
+        "retained_source_basis": "SmartFireCycle.lua and validation/CURRENT_MATRIX_CASES_143.csv",
+        "original_ledger_remaining": "65 registry marks accounted for. Resolve Needle Pistol M3, the Laspistol P1 M2 UI alias and the remaining native mode fields."
+      },
+      "consolidated_disposition": "CONFIRMED_PRODUCTION_CHANGE_REQUIRED",
+      "production_units": [
+        "R01-CHEM",
+        "R01-CONTACT",
+        "R01-HITSCAN-GEOMETRY",
+        "R01-NATIVE-RECEIPT",
+        "R02-FLAME-VALUE",
+        "R02-STAFF",
+        "R03-PHOSPHOR-VALUE",
+        "R03-PLASMA-PLAN",
+        "R04-SHELL-STATE",
+        "R04-THUMPER-VALUE",
+        "S03-BUDGET"
+      ],
+      "acceptance_units": [
+        "A02-FIRE",
+        "A05-MATRIX",
+        "A09-REPORT-WITNESSES"
+      ],
+      "external_units": [],
+      "packaging_units": [],
+      "initial_latest_source_state": "PENDING_RECONCILIATION",
+      "acceptance_status": "NOT_ATTEMPTED",
+      "deferred_source_scope": false,
+      "cannot_claim_complete_from_known_work_only": false
+    },
+    {
+      "id": 4,
+      "requirement": "Smart weapon-aware target priorities",
+      "original_checkpoint_record": {
+        "id": 4,
+        "requirement": "Smart weapon-aware target priorities",
+        "checkpoint_ledger_implementation": "PARTIAL",
+        "closure_status": "CONFIRMED_PRODUCTION_CHANGE_REQUIRED",
+        "linked_units": [
+          "R01-CHEM",
+          "R01-CONTACT",
+          "S03-BUDGET"
+        ],
+        "acceptance": "NOT_ATTEMPTED",
+        "retained_source_basis": "SmartWeaponProfiles.lua and SmartAimingTargetEvaluation.lua",
+        "original_ledger_remaining": "Bounded challengers use native armor and falloff when available. Immediate-contact precedence needs a native next-shot observation and available ammunition. Complete specialized mode suitability."
+      },
+      "consolidated_disposition": "CONFIRMED_PRODUCTION_CHANGE_REQUIRED",
+      "production_units": [
+        "R01-CHEM",
+        "R01-CONTACT",
+        "R01-HITSCAN-GEOMETRY",
+        "R02-FLAME-VALUE",
+        "R02-STAFF",
+        "R03-PHOSPHOR-VALUE",
+        "R03-PLASMA-PLAN",
+        "R04-SHELL-STATE",
+        "R04-THUMPER-VALUE",
+        "S03-BUDGET"
+      ],
+      "acceptance_units": [
+        "A09-REPORT-WITNESSES"
+      ],
+      "external_units": [],
+      "packaging_units": [],
+      "initial_latest_source_state": "PENDING_RECONCILIATION",
+      "acceptance_status": "NOT_ATTEMPTED",
+      "deferred_source_scope": false,
+      "cannot_claim_complete_from_known_work_only": false
+    },
+    {
+      "id": 5,
+      "requirement": "Better melee target acquisition",
+      "original_checkpoint_record": {
+        "id": 5,
+        "requirement": "Better melee target acquisition",
+        "checkpoint_ledger_implementation": "PARTIAL",
+        "closure_status": "IMPLEMENTED_AWAITING_VALIDATION",
+        "linked_units": [],
+        "acceptance": "NOT_ATTEMPTED",
+        "retained_source_basis": "SmartMeleeWeaponCatalog.lua:legal_root_probe_next22 and SmartMeleeTargetGeometry.lua:primary_target_next22",
+        "original_ledger_remaining": "The bounded frontier preserves distinct native sweeps when multiple legal inputs lead to the same action and attack family. Committed turns retain the matching target. Complete remaining route coverage."
+      },
+      "consolidated_disposition": "CONFIRMED_PRODUCTION_CHANGE_REQUIRED",
+      "production_units": [
+        "M01-COOLDOWN",
+        "M01-POWER",
+        "MELEE01-CONTACT-FORECAST",
+        "MELEE01-ORDERED-BRANCH",
+        "MELEE01-SNAPSHOT",
+        "MELEE02-DIRECT-COMPARISON",
+        "MELEE02-HIT-MASS",
+        "MELEE03-FORCE-PUSH",
+        "MELEE03-IMPACT-EFFECT",
+        "MELEE03-UNMETERED-LANE",
+        "MELEE04-SHOUT-PROJECTION"
+      ],
+      "acceptance_units": [
+        "A09-REPORT-WITNESSES",
+        "MELEE03-ACCEPTANCE",
+        "MELEE04-ACCEPTANCE"
+      ],
+      "external_units": [],
+      "packaging_units": [],
+      "initial_latest_source_state": "PENDING_RECONCILIATION",
+      "acceptance_status": "NOT_ATTEMPTED",
+      "deferred_source_scope": false,
+      "cannot_claim_complete_from_known_work_only": false
+    },
+    {
+      "id": 6,
+      "requirement": "Weakspot and spread-aware aiming",
+      "original_checkpoint_record": {
+        "id": 6,
+        "requirement": "Weakspot and spread-aware aiming",
+        "checkpoint_ledger_implementation": "IMPLEMENTED_AWAITING_VALIDATION",
+        "closure_status": "IMPLEMENTED_AWAITING_VALIDATION",
+        "linked_units": [],
+        "acceptance": "NOT_ATTEMPTED",
+        "retained_source_basis": "SmartAimingDamageAndWeakspots.lua and SmartAimingZonePolicy.lua",
+        "original_ledger_remaining": "Observe live zone, first-shot, sustained spread and cadence comparisons."
+      },
+      "consolidated_disposition": "CONFIRMED_PRODUCTION_CHANGE_REQUIRED",
+      "production_units": [
+        "R01-CHEM",
+        "R01-HITSCAN-GEOMETRY",
+        "R02-FLAME-VALUE",
+        "R03-PHOSPHOR-VALUE",
+        "R03-PLASMA-PLAN",
+        "R04-THUMPER-VALUE"
+      ],
+      "acceptance_units": [
+        "A09-REPORT-WITNESSES"
+      ],
+      "external_units": [],
+      "packaging_units": [],
+      "initial_latest_source_state": "PENDING_RECONCILIATION",
+      "acceptance_status": "NOT_ATTEMPTED",
+      "deferred_source_scope": false,
+      "cannot_claim_complete_from_known_work_only": false
+    },
+    {
+      "id": 7,
+      "requirement": "Native full-auto continuity",
+      "original_checkpoint_record": {
+        "id": 7,
+        "requirement": "Native full-auto continuity",
+        "checkpoint_ledger_implementation": "IMPLEMENTED_AWAITING_VALIDATION",
+        "closure_status": "IMPLEMENTED_AWAITING_VALIDATION",
+        "linked_units": [
+          "A02-FIRE"
+        ],
+        "acceptance": "NOT_ATTEMPTED",
+        "retained_source_basis": "ResponsiveTrigger.lua:requested_start143 and SmartAimingTriggerAndLedger.lua:observed_hold",
+        "original_ledger_remaining": "Source-shaped action start now binds native context and raw input in the six ranged fixtures. Same-tick ownership check added; native continuation and live receipt evidence remain external."
+      },
+      "consolidated_disposition": "CONFIRMED_PRODUCTION_CHANGE_REQUIRED",
+      "production_units": [
+        "R01-CHEM",
+        "R01-HITSCAN-GEOMETRY",
+        "R01-NATIVE-RECEIPT",
+        "R02-FLAME-VALUE",
+        "R02-STAFF",
+        "R04-SHELL-STATE"
+      ],
+      "acceptance_units": [
+        "A02-FIRE",
+        "A05-MATRIX",
+        "A09-REPORT-WITNESSES"
+      ],
+      "external_units": [],
+      "packaging_units": [],
+      "initial_latest_source_state": "PENDING_RECONCILIATION",
+      "acceptance_status": "NOT_ATTEMPTED",
+      "deferred_source_scope": false,
+      "cannot_claim_complete_from_known_work_only": false
+    },
+    {
+      "id": 8,
+      "requirement": "Ranged special quality",
+      "original_checkpoint_record": {
+        "id": 8,
+        "requirement": "Ranged special quality",
+        "checkpoint_ledger_implementation": "PARTIAL",
+        "closure_status": "CONFIRMED_PRODUCTION_CHANGE_REQUIRED",
+        "linked_units": [
+          "R01-CHEM",
+          "R01-CONTACT",
+          "A05-MATRIX"
+        ],
+        "acceptance": "NOT_ATTEMPTED",
+        "retained_source_basis": "SmartAimingRuntimeAndLifecycle.lua:special_value137 and SmartDefenseCombatDecisions.lua:_ranged_special_timing25",
+        "original_ledger_remaining": "Existing shell comparisons include one conditional burn tick. Defensive specials now filter for exact contact and deadline using native time scale. Remaining offensive non-shotgun comparisons and stagger projections are open."
+      },
+      "consolidated_disposition": "CONFIRMED_PRODUCTION_CHANGE_REQUIRED",
+      "production_units": [
+        "R01-CHEM",
+        "R01-CONTACT",
+        "R01-HITSCAN-GEOMETRY",
+        "R02-STAFF",
+        "R03-PHOSPHOR-VALUE",
+        "R03-PLASMA-PLAN",
+        "R04-SHELL-STATE",
+        "R04-THUMPER-VALUE",
+        "S03-BUDGET"
+      ],
+      "acceptance_units": [
+        "A02-FIRE",
+        "A05-MATRIX",
+        "A09-REPORT-WITNESSES"
+      ],
+      "external_units": [],
+      "packaging_units": [],
+      "initial_latest_source_state": "PENDING_RECONCILIATION",
+      "acceptance_status": "NOT_ATTEMPTED",
+      "deferred_source_scope": false,
+      "cannot_claim_complete_from_known_work_only": false
+    },
+    {
+      "id": 9,
+      "requirement": "Melee special quality",
+      "original_checkpoint_record": {
+        "id": 9,
+        "requirement": "Melee special quality",
+        "checkpoint_ledger_implementation": "PARTIAL",
+        "closure_status": "CONFIRMED_PRODUCTION_CHANGE_REQUIRED",
+        "linked_units": [
+          "M01-POWER",
+          "M01-SHIELD",
+          "M01-HEAT",
+          "M01-COOLDOWN",
+          "M01-WAVE",
+          "M01-HAMMER",
+          "M02-SHIVS"
+        ],
+        "acceptance": "NOT_ATTEMPTED",
+        "retained_source_basis": "SmartMeleeSpecialSemantics.lua and SmartMeleeCombatPlanner.lua:build_plan",
+        "original_ledger_remaining": "Current activation, direct special and paid mode policies remain. Complete supported marks and situational comparison.",
+        "source_investigation_omission": "See exact remaining melee native paths in inventory; existing class-specific supported route is not full generated graph proof."
+      },
+      "consolidated_disposition": "CONFIRMED_PRODUCTION_CHANGE_REQUIRED",
+      "production_units": [
+        "M01-COOLDOWN",
+        "M01-HAMMER",
+        "M01-HEAT",
+        "M01-POWER",
+        "M01-SHIELD",
+        "M01-WAVE",
+        "M02-SHIVS",
+        "MELEE01-CONTACT-FORECAST",
+        "MELEE01-ORDERED-BRANCH",
+        "MELEE01-SNAPSHOT",
+        "MELEE01-STICKY-ADMISSION",
+        "MELEE02-CROWBAR-MODE",
+        "MELEE02-DIRECT-COMPARISON",
+        "MELEE02-HIT-MASS",
+        "MELEE02-PARRY-PERIL",
+        "MELEE03-FORCE-PUSH",
+        "MELEE03-IMPACT-EFFECT",
+        "MELEE03-UNMETERED-LANE",
+        "MELEE04-SHOUT-PROJECTION"
+      ],
+      "acceptance_units": [
+        "A05-MATRIX",
+        "A09-REPORT-WITNESSES",
+        "MELEE01-ACCEPTANCE",
+        "MELEE02-ACCEPTANCE",
+        "MELEE03-ACCEPTANCE",
+        "MELEE04-ACCEPTANCE"
+      ],
+      "external_units": [],
+      "packaging_units": [],
+      "initial_latest_source_state": "PENDING_RECONCILIATION",
+      "acceptance_status": "NOT_ATTEMPTED",
+      "deferred_source_scope": false,
+      "cannot_claim_complete_from_known_work_only": false
+    },
+    {
+      "id": 10,
+      "requirement": "Persistent special and stance state",
+      "original_checkpoint_record": {
+        "id": 10,
+        "requirement": "Persistent special and stance state",
+        "checkpoint_ledger_implementation": "PARTIAL",
+        "closure_status": "CONFIRMED_PRODUCTION_CHANGE_REQUIRED",
+        "linked_units": [
+          "M01-POWER",
+          "M01-SHIELD",
+          "M01-HEAT",
+          "M01-COOLDOWN",
+          "M01-WAVE",
+          "M01-HAMMER"
+        ],
+        "acceptance": "NOT_ATTEMPTED",
+        "retained_source_basis": "SmartMeleeSpecialSemantics.lua:native_contact_activations and SmartMeleeDecisionEngine.lua:choose",
+        "original_ledger_remaining": "Contact-limited counters supplement existing persistent modes. Arc Maul projects its observed balance and native sweep or powered shout costs. The two warp-charged Force Swords and five explosive Power Mauls use one qualifying sweep and the current native expiry. Review remaining charging, proc and state transitions.",
+        "source_investigation_omission": "See exact remaining melee native paths in inventory; existing class-specific supported route is not full generated graph proof."
+      },
+      "consolidated_disposition": "CONFIRMED_PRODUCTION_CHANGE_REQUIRED",
+      "production_units": [
+        "M01-COOLDOWN",
+        "M01-HAMMER",
+        "M01-HEAT",
+        "M01-POWER",
+        "M01-SHIELD",
+        "M01-WAVE",
+        "MELEE01-CONTACT-FORECAST",
+        "MELEE01-ORDERED-BRANCH",
+        "MELEE01-SNAPSHOT",
+        "MELEE02-CROWBAR-MODE",
+        "MELEE02-DIRECT-COMPARISON",
+        "MELEE02-HIT-MASS",
+        "MELEE03-IMPACT-EFFECT",
+        "MELEE03-UNMETERED-LANE",
+        "MELEE04-SHOUT-PROJECTION",
+        "R01-CHEM"
+      ],
+      "acceptance_units": [
+        "A05-MATRIX",
+        "A09-REPORT-WITNESSES",
+        "MELEE01-ACCEPTANCE",
+        "MELEE02-ACCEPTANCE",
+        "MELEE03-ACCEPTANCE",
+        "MELEE04-ACCEPTANCE"
+      ],
+      "external_units": [],
+      "packaging_units": [],
+      "initial_latest_source_state": "PENDING_RECONCILIATION",
+      "acceptance_status": "NOT_ATTEMPTED",
+      "deferred_source_scope": false,
+      "cannot_claim_complete_from_known_work_only": false
+    },
+    {
+      "id": 11,
+      "requirement": "Transonic Blades",
+      "original_checkpoint_record": {
+        "id": 11,
+        "requirement": "Transonic Blades",
+        "checkpoint_ledger_implementation": "IMPLEMENTED_AWAITING_VALIDATION",
+        "closure_status": "IMPLEMENTED_AWAITING_VALIDATION",
+        "linked_units": [
+          "M01-POWER"
+        ],
+        "acceptance": "NOT_ATTEMPTED",
+        "retained_source_basis": "SmartMeleeSpecialSemantics.lua and SmartMeleeSpecialResourcePolicy.lua",
+        "original_ledger_remaining": "Observe the existing transition/return economics and retained native graph.",
+        "source_investigation_omission": "See exact remaining melee native paths in inventory; existing class-specific supported route is not full generated graph proof."
+      },
+      "consolidated_disposition": "CONFIRMED_PRODUCTION_CHANGE_REQUIRED",
+      "production_units": [
+        "M01-POWER",
+        "MELEE02-CROWBAR-MODE"
+      ],
+      "acceptance_units": [
+        "A09-REPORT-WITNESSES",
+        "MELEE04-ACCEPTANCE"
+      ],
+      "external_units": [],
+      "packaging_units": [],
+      "initial_latest_source_state": "PENDING_RECONCILIATION",
+      "acceptance_status": "NOT_ATTEMPTED",
+      "deferred_source_scope": false,
+      "cannot_claim_complete_from_known_work_only": false
+    },
+    {
+      "id": 12,
+      "requirement": "Arc Maul and other powered families",
+      "original_checkpoint_record": {
+        "id": 12,
+        "requirement": "Arc Maul and other powered families",
+        "checkpoint_ledger_implementation": "PARTIAL",
+        "closure_status": "CONFIRMED_PRODUCTION_CHANGE_REQUIRED",
+        "linked_units": [
+          "M01-POWER",
+          "M01-SHIELD",
+          "M01-HEAT",
+          "M01-COOLDOWN",
+          "M01-WAVE",
+          "M01-HAMMER",
+          "A05-MATRIX"
+        ],
+        "acceptance": "NOT_ATTEMPTED",
+        "retained_source_basis": "SmartMeleeSpecialSemantics.lua:native_contact_activations and SmartMeleeDecisionEngine.lua:choose",
+        "original_ledger_remaining": "Arc Maul retains projected powered contacts until the actual per-sweep or equal-cost powered-shout balance runs out. Both explosive classes consume the active state on the first qualifying sweep. Cooldown charges remain available for the next legal activation. Other native resource classes still require reconciliation.",
+        "source_investigation_omission": "See exact remaining melee native paths in inventory; existing class-specific supported route is not full generated graph proof."
+      },
+      "consolidated_disposition": "CONFIRMED_PRODUCTION_CHANGE_REQUIRED",
+      "production_units": [
+        "M01-COOLDOWN",
+        "M01-HAMMER",
+        "M01-HEAT",
+        "M01-POWER",
+        "M01-SHIELD",
+        "M01-WAVE",
+        "MELEE01-CONTACT-FORECAST",
+        "MELEE01-ORDERED-BRANCH",
+        "MELEE01-SNAPSHOT",
+        "MELEE02-CROWBAR-MODE",
+        "MELEE02-DIRECT-COMPARISON",
+        "MELEE02-HIT-MASS",
+        "MELEE03-IMPACT-EFFECT",
+        "MELEE03-UNMETERED-LANE",
+        "MELEE04-SHOUT-PROJECTION"
+      ],
+      "acceptance_units": [
+        "A05-MATRIX",
+        "A09-REPORT-WITNESSES",
+        "MELEE01-ACCEPTANCE",
+        "MELEE03-ACCEPTANCE",
+        "MELEE04-ACCEPTANCE"
+      ],
+      "external_units": [],
+      "packaging_units": [],
+      "initial_latest_source_state": "PENDING_RECONCILIATION",
+      "acceptance_status": "NOT_ATTEMPTED",
+      "deferred_source_scope": false,
+      "cannot_claim_complete_from_known_work_only": false
+    },
+    {
+      "id": 13,
+      "requirement": "Dual Shivs",
+      "original_checkpoint_record": {
+        "id": 13,
+        "requirement": "Dual Shivs",
+        "checkpoint_ledger_implementation": "PARTIAL",
+        "closure_status": "CONFIRMED_PRODUCTION_CHANGE_REQUIRED",
+        "linked_units": [
+          "M02-SHIVS"
+        ],
+        "acceptance": "NOT_ATTEMPTED",
+        "retained_source_basis": "SmartMeleeDualShivsThrow.lua:yield_to_melee and SmartDamageEvidence44.lua:install_hooks",
+        "original_ledger_remaining": "Both marks yield the charged throw to a fresh in-reach Light or Heavy finish expected before native launch. The matching context and first-contact input recheck remain in place. Comparisons including nonlethal attacks and actual throw damage remain open. Unmatched client reports lack native action identity."
+      },
+      "consolidated_disposition": "CONFIRMED_PRODUCTION_CHANGE_REQUIRED",
+      "production_units": [
+        "M02-SHIVS"
+      ],
+      "acceptance_units": [
+        "A09-REPORT-WITNESSES"
+      ],
+      "external_units": [],
+      "packaging_units": [],
+      "initial_latest_source_state": "PENDING_RECONCILIATION",
+      "acceptance_status": "NOT_ATTEMPTED",
+      "deferred_source_scope": false,
+      "cannot_claim_complete_from_known_work_only": false
+    },
+    {
+      "id": 14,
+      "requirement": "All F/G activation policies",
+      "original_checkpoint_record": {
+        "id": 14,
+        "requirement": "All F/G activation policies",
+        "checkpoint_ledger_implementation": "PARTIAL",
+        "closure_status": "CONFIRMED_PRODUCTION_CHANGE_REQUIRED",
+        "linked_units": [
+          "F04-DISCHARGE",
+          "F04-DOCTRINE",
+          "F03-SETTLE",
+          "F04-WHISTLE",
+          "F04-BASE-SKULL",
+          "A03-FG",
+          "F01-ECONOMY"
+        ],
+        "acceptance": "NOT_ATTEMPTED",
+        "retained_source_basis": "SmartAbilitiesPolicy.lua registry and SmartAbilitiesActionCoordinator.lua",
+        "original_ledger_remaining": "Corrected six F/G fixture dependency errors. Complete production per-ability opportunity, continuation and terminal reconciliation remains open.",
+        "source_investigation_omission": "See incomplete per-route F/G variant/talent traces and F01-ECONOMY; concrete settlement defects remain actionable."
+      },
+      "consolidated_disposition": "CONFIRMED_PRODUCTION_CHANGE_REQUIRED",
+      "production_units": [
+        "F01-ECONOMY",
+        "F03-SETTLE",
+        "F04-BASE-SKULL",
+        "F04-DISCHARGE",
+        "F04-DOCTRINE",
+        "F04-WHISTLE",
+        "FG01-SKULL-ORDER",
+        "R01-NATIVE-RECEIPT"
+      ],
+      "acceptance_units": [
+        "A03-FG",
+        "A05-MATRIX",
+        "A09-REPORT-WITNESSES"
+      ],
+      "external_units": [],
+      "packaging_units": [],
+      "initial_latest_source_state": "PENDING_RECONCILIATION",
+      "acceptance_status": "NOT_ATTEMPTED",
+      "deferred_source_scope": false,
+      "cannot_claim_complete_from_known_work_only": false
+    },
+    {
+      "id": 15,
+      "requirement": "Excessively restrictive F/G conditions",
+      "original_checkpoint_record": {
+        "id": 15,
+        "requirement": "Excessively restrictive F/G conditions",
+        "checkpoint_ledger_implementation": "PARTIAL",
+        "closure_status": "CONFIRMED_PRODUCTION_CHANGE_REQUIRED",
+        "linked_units": [
+          "F02-ASSAIL",
+          "F01-ECONOMY"
+        ],
+        "acceptance": "NOT_ATTEMPTED",
+        "retained_source_basis": "SmartAbilitiesPolicy.lua:assail_live_target and native item admission",
+        "original_ledger_remaining": "Assail reserve checks the effective post-spend recovery against native cooldown. Other families and complete legal admission remain open.",
+        "source_investigation_omission": "See incomplete per-route F/G variant/talent traces and F01-ECONOMY; concrete settlement defects remain actionable."
+      },
+      "consolidated_disposition": "CONFIRMED_PRODUCTION_CHANGE_REQUIRED",
+      "production_units": [
+        "F01-ECONOMY",
+        "F02-ASSAIL"
+      ],
+      "acceptance_units": [
+        "A09-REPORT-WITNESSES"
+      ],
+      "external_units": [],
+      "packaging_units": [],
+      "initial_latest_source_state": "PENDING_RECONCILIATION",
+      "acceptance_status": "NOT_ATTEMPTED",
+      "deferred_source_scope": false,
+      "cannot_claim_complete_from_known_work_only": false
+    },
+    {
+      "id": 16,
+      "requirement": "Proactive regenerating-F economy",
+      "original_checkpoint_record": {
+        "id": 16,
+        "requirement": "Proactive regenerating-F economy",
+        "checkpoint_ledger_implementation": "PARTIAL",
+        "closure_status": "CONFIRMED_PRODUCTION_CHANGE_REQUIRED",
+        "linked_units": [
+          "F04-DISCHARGE",
+          "F04-DOCTRINE",
+          "F01-ECONOMY"
+        ],
+        "acceptance": "NOT_ATTEMPTED",
+        "retained_source_basis": "SmartAbilitiesResource.lua:observe/priority_bonus and SmartAbilitiesActionCoordinator.lua:syringe_offense18",
+        "original_ledger_remaining": "Combat-ready credit carries between fights and pauses while blocked. A verified full resource pool can receive the bounded cap bonus when the charge count is unavailable. Scrier's Gaze and Broker Syringe retain their native talent gates. Remaining family-specific opportunities are open.",
+        "source_investigation_omission": "See incomplete per-route F/G variant/talent traces and F01-ECONOMY; concrete settlement defects remain actionable."
+      },
+      "consolidated_disposition": "CONFIRMED_PRODUCTION_CHANGE_REQUIRED",
+      "production_units": [
+        "F01-ECONOMY",
+        "F04-DISCHARGE",
+        "F04-DOCTRINE"
+      ],
+      "acceptance_units": [
+        "A09-REPORT-WITNESSES"
+      ],
+      "external_units": [],
+      "packaging_units": [],
+      "initial_latest_source_state": "PENDING_RECONCILIATION",
+      "acceptance_status": "NOT_ATTEMPTED",
+      "deferred_source_scope": false,
+      "cannot_claim_complete_from_known_work_only": false
+    },
+    {
+      "id": 17,
+      "requirement": "Conservative G economy",
+      "original_checkpoint_record": {
+        "id": 17,
+        "requirement": "Conservative G economy",
+        "checkpoint_ledger_implementation": "PARTIAL",
+        "closure_status": "CONFIRMED_PRODUCTION_CHANGE_REQUIRED",
+        "linked_units": [
+          "F04-DISCHARGE",
+          "F02-ASSAIL",
+          "F04-WHISTLE",
+          "F04-BASE-SKULL",
+          "S03-BUDGET",
+          "F01-ECONOMY"
+        ],
+        "acceptance": "NOT_ATTEMPTED",
+        "retained_source_basis": "SmartPsykerPlanner.lua:assail, SmartAbilitiesPolicy.lua:assail_renewable_last and SmartAbilitiesResource.lua:renewable_throw_payment",
+        "original_ledger_remaining": "Assail prices a bounded second contact and rechecks effective replenishment and Peril. Assail and Friend Rock use their actual pool consumption modifiers in the one-charge recovery forecast. Broader finite and renewable G family reconciliation remains open.",
+        "source_investigation_omission": "See incomplete per-route F/G variant/talent traces and F01-ECONOMY; concrete settlement defects remain actionable."
+      },
+      "consolidated_disposition": "CONFIRMED_PRODUCTION_CHANGE_REQUIRED",
+      "production_units": [
+        "F01-ECONOMY",
+        "F02-ASSAIL",
+        "F04-BASE-SKULL",
+        "F04-DISCHARGE",
+        "F04-WHISTLE",
+        "FG01-SKULL-ORDER",
+        "S03-BUDGET"
+      ],
+      "acceptance_units": [
+        "A09-REPORT-WITNESSES"
+      ],
+      "external_units": [],
+      "packaging_units": [],
+      "initial_latest_source_state": "PENDING_RECONCILIATION",
+      "acceptance_status": "NOT_ATTEMPTED",
+      "deferred_source_scope": false,
+      "cannot_claim_complete_from_known_work_only": false
+    },
+    {
+      "id": 18,
+      "requirement": "Ability-effect synergy",
+      "original_checkpoint_record": {
+        "id": 18,
+        "requirement": "Ability-effect synergy",
+        "checkpoint_ledger_implementation": "PARTIAL",
+        "closure_status": "CONFIRMED_PRODUCTION_CHANGE_REQUIRED",
+        "linked_units": [
+          "F02-ASSAIL",
+          "F01-ECONOMY"
+        ],
+        "acceptance": "NOT_ATTEMPTED",
+        "retained_source_basis": "SmartPsykerPlanner.lua:assail, SmartMeleePlanLifecycle.lua:reachable_melee_finish, SmartAbilitiesPolicy.lua:wall_opportunity",
+        "original_ledger_remaining": "Assail compares live projectile, cost and cleave modifiers to loaded ranged and reachable same-target melee alternatives. Telekine Wall checks forward ranged pressure and its native preview plane. Dome keeps area pressure. Broader cross-planner buff duration and equipped-weapon synergy remain open.",
+        "source_investigation_omission": "See incomplete per-route F/G variant/talent traces and F01-ECONOMY; concrete settlement defects remain actionable."
+      },
+      "consolidated_disposition": "CONFIRMED_PRODUCTION_CHANGE_REQUIRED",
+      "production_units": [
+        "F01-ECONOMY",
+        "F02-ASSAIL"
+      ],
+      "acceptance_units": [
+        "A09-REPORT-WITNESSES"
+      ],
+      "external_units": [],
+      "packaging_units": [],
+      "initial_latest_source_state": "PENDING_RECONCILIATION",
+      "acceptance_status": "NOT_ATTEMPTED",
+      "deferred_source_scope": false,
+      "cannot_claim_complete_from_known_work_only": false
+    },
+    {
+      "id": 19,
+      "requirement": "Grenade release reliability",
+      "original_checkpoint_record": {
+        "id": 19,
+        "requirement": "Grenade release reliability",
+        "checkpoint_ledger_implementation": "PARTIAL",
+        "closure_status": "CONFIRMED_PRODUCTION_CHANGE_REQUIRED",
+        "linked_units": [
+          "F02-ASSAIL",
+          "F03-SETTLE",
+          "F04-WHISTLE",
+          "A03-FG"
+        ],
+        "acceptance": "NOT_ATTEMPTED",
+        "retained_source_basis": "SmartAbilitiesActionCoordinator.lua:grenade_aim_owned18, grenade_cancel25 and Assail geometry",
+        "original_ledger_remaining": "Assail gets fresh magic-projectile first contact and exact aimed target; original grenade closure included in fixtures. Other release and terminal routes remain open.",
+        "source_investigation_omission": "See incomplete per-route F/G variant/talent traces and F01-ECONOMY; concrete settlement defects remain actionable."
+      },
+      "consolidated_disposition": "CONFIRMED_PRODUCTION_CHANGE_REQUIRED",
+      "production_units": [
+        "F02-ASSAIL",
+        "F03-SETTLE",
+        "F04-WHISTLE",
+        "FG01-SKULL-ORDER",
+        "R04-SHELL-STATE"
+      ],
+      "acceptance_units": [
+        "A03-FG",
+        "A09-REPORT-WITNESSES"
+      ],
+      "external_units": [],
+      "packaging_units": [],
+      "initial_latest_source_state": "PENDING_RECONCILIATION",
+      "acceptance_status": "NOT_ATTEMPTED",
+      "deferred_source_scope": false,
+      "cannot_claim_complete_from_known_work_only": false
+    },
+    {
+      "id": 20,
+      "requirement": "F/G transaction settlement",
+      "original_checkpoint_record": {
+        "id": 20,
+        "requirement": "F/G transaction settlement",
+        "checkpoint_ledger_implementation": "PARTIAL",
+        "closure_status": "CONFIRMED_PRODUCTION_CHANGE_REQUIRED",
+        "linked_units": [
+          "F04-DISCHARGE",
+          "F04-DOCTRINE",
+          "F02-ASSAIL",
+          "F03-SETTLE",
+          "F04-WHISTLE",
+          "F04-BASE-SKULL",
+          "A03-FG"
+        ],
+        "acceptance": "NOT_ATTEMPTED",
+        "retained_source_basis": "SmartAbilitiesInputRuntime.lua:bind and SmartAbilitiesActionCoordinator.lua:resource_spent18/deployment_observed18",
+        "original_ledger_remaining": "A committed F/G edge records the current matching pool before input. Exact native releases and a debit settle Broker Syringe, Nuncio and Stimm Field. Assail retargets after a paid shard. Full action outcomes for other F/G families and external dispatch witnesses remain open.",
+        "source_investigation_omission": "See incomplete per-route F/G variant/talent traces and F01-ECONOMY; concrete settlement defects remain actionable."
+      },
+      "consolidated_disposition": "CONFIRMED_PRODUCTION_CHANGE_REQUIRED",
+      "production_units": [
+        "F02-ASSAIL",
+        "F03-SETTLE",
+        "F04-BASE-SKULL",
+        "F04-DISCHARGE",
+        "F04-DOCTRINE",
+        "F04-WHISTLE",
+        "FG01-SKULL-ORDER",
+        "R01-NATIVE-RECEIPT",
+        "R04-SHELL-STATE"
+      ],
+      "acceptance_units": [
+        "A03-FG",
+        "A09-REPORT-WITNESSES"
+      ],
+      "external_units": [],
+      "packaging_units": [],
+      "initial_latest_source_state": "PENDING_RECONCILIATION",
+      "acceptance_status": "NOT_ATTEMPTED",
+      "deferred_source_scope": false,
+      "cannot_claim_complete_from_known_work_only": false
+    },
+    {
+      "id": 21,
+      "requirement": "SmartDefense",
+      "original_checkpoint_record": {
+        "id": 21,
+        "requirement": "SmartDefense",
+        "checkpoint_ledger_implementation": "PARTIAL",
+        "closure_status": "CONFIRMED_PRODUCTION_CHANGE_REQUIRED",
+        "linked_units": [
+          "C01-HOLD",
+          "F04-DISCHARGE"
+        ],
+        "acceptance": "NOT_ATTEMPTED",
+        "retained_source_basis": "SmartDefenseCombatDecisions.lua:_sd_dodge_acknowledged18, SmartDefenseBursterWindow27.lua:_sd_burster_tick27 and SmartCombatInputArbitration.lua:_sms_defense_native_started146",
+        "original_ledger_remaining": "Ranged specials and dodge retries bind the selected attack episode. Guard failover and Burster escape use their own dodge acknowledgement. Guard itself requires the corresponding native hold input, handler and fixed-clock context. Remaining defense lifecycle witnesses are open."
+      },
+      "consolidated_disposition": "CONFIRMED_PRODUCTION_CHANGE_REQUIRED",
+      "production_units": [
+        "C01-HOLD",
+        "F04-DISCHARGE",
+        "M01-COOLDOWN",
+        "M01-POWER",
+        "MELEE01-CONTACT-FORECAST",
+        "MELEE01-ORDERED-BRANCH",
+        "MELEE01-SNAPSHOT",
+        "MELEE01-STICKY-ADMISSION",
+        "MELEE02-CROWBAR-MODE",
+        "MELEE02-DIRECT-COMPARISON",
+        "MELEE02-HIT-MASS",
+        "MELEE02-PARRY-PERIL",
+        "MELEE03-FORCE-PUSH",
+        "MELEE03-IMPACT-EFFECT",
+        "MELEE03-UNMETERED-LANE",
+        "MELEE04-SHOUT-PROJECTION",
+        "R01-CONTACT"
+      ],
+      "acceptance_units": [
+        "A09-REPORT-WITNESSES",
+        "A10-FIXTURE-RECONCILE",
+        "MELEE01-ACCEPTANCE",
+        "MELEE02-ACCEPTANCE",
+        "MELEE03-ACCEPTANCE",
+        "MELEE04-ACCEPTANCE"
+      ],
+      "external_units": [],
+      "packaging_units": [],
+      "initial_latest_source_state": "PENDING_RECONCILIATION",
+      "acceptance_status": "NOT_ATTEMPTED",
+      "deferred_source_scope": false,
+      "cannot_claim_complete_from_known_work_only": false
+    },
+    {
+      "id": 22,
+      "requirement": "Attack over Defense",
+      "original_checkpoint_record": {
+        "id": 22,
+        "requirement": "Attack over Defense",
+        "checkpoint_ledger_implementation": "PARTIAL",
+        "closure_status": "CONFIRMED_PRODUCTION_CHANGE_REQUIRED",
+        "linked_units": [
+          "C01-HOLD"
+        ],
+        "acceptance": "NOT_ATTEMPTED",
+        "retained_source_basis": "SmartDefenseCombatDecisions.lua:_melee49_finish and SmartCombatInputAndLifecycle_02.lua:_ranged_push_input_due25/_cancel_ranged_push25",
+        "original_ledger_remaining": "Obsolete ranged-special preflight releases promptly. An owned windup keeps its hold during native cancellation and yields movement to an admitted dodge. Melee finish protects existing defense ownership and budgets the final native overlap frame before guard. Comparative protection and offense handoff witnesses remain open."
+      },
+      "consolidated_disposition": "CONFIRMED_PRODUCTION_CHANGE_REQUIRED",
+      "production_units": [
+        "C01-HOLD",
+        "M01-COOLDOWN",
+        "M01-POWER",
+        "MELEE01-CONTACT-FORECAST",
+        "MELEE01-ORDERED-BRANCH",
+        "MELEE01-SNAPSHOT",
+        "MELEE01-STICKY-ADMISSION",
+        "MELEE02-CROWBAR-MODE",
+        "MELEE02-DIRECT-COMPARISON",
+        "MELEE02-HIT-MASS",
+        "MELEE02-PARRY-PERIL",
+        "MELEE03-FORCE-PUSH",
+        "MELEE03-IMPACT-EFFECT",
+        "MELEE03-UNMETERED-LANE",
+        "MELEE04-SHOUT-PROJECTION",
+        "R01-CONTACT"
+      ],
+      "acceptance_units": [
+        "A09-REPORT-WITNESSES",
+        "MELEE01-ACCEPTANCE",
+        "MELEE02-ACCEPTANCE",
+        "MELEE03-ACCEPTANCE",
+        "MELEE04-ACCEPTANCE"
+      ],
+      "external_units": [],
+      "packaging_units": [],
+      "initial_latest_source_state": "PENDING_RECONCILIATION",
+      "acceptance_status": "NOT_ATTEMPTED",
+      "deferred_source_scope": false,
+      "cannot_claim_complete_from_known_work_only": false
+    },
+    {
+      "id": 23,
+      "requirement": "Useful offensive availability",
+      "original_checkpoint_record": {
+        "id": 23,
+        "requirement": "Useful offensive availability",
+        "checkpoint_ledger_implementation": "PARTIAL",
+        "closure_status": "CONFIRMED_PRODUCTION_CHANGE_REQUIRED",
+        "linked_units": [
+          "C01-HOLD",
+          "R01-CONTACT",
+          "R02-STAFF"
+        ],
+        "acceptance": "NOT_ATTEMPTED",
+        "retained_source_basis": "SmartMeleeChargeAndExecutionState.lua, SmartStaffController.lua and SmartDefenseCombatDecisions.lua:_sd_settle_dodge_cooldown141",
+        "original_ledger_remaining": "Retain committed melee intent and recover Staff primary after an unacknowledged secondary. Slides, lunges and vaults no longer keep the provisional auto-dodge cooldown by being misattributed as an acknowledged dodge. Remaining finish and dodge transitions stay open."
+      },
+      "consolidated_disposition": "CONFIRMED_PRODUCTION_CHANGE_REQUIRED",
+      "production_units": [
+        "C01-HOLD",
+        "M01-COOLDOWN",
+        "M01-POWER",
+        "MELEE01-CONTACT-FORECAST",
+        "MELEE01-ORDERED-BRANCH",
+        "MELEE01-SNAPSHOT",
+        "MELEE01-STICKY-ADMISSION",
+        "MELEE02-CROWBAR-MODE",
+        "MELEE02-DIRECT-COMPARISON",
+        "MELEE02-HIT-MASS",
+        "MELEE02-PARRY-PERIL",
+        "MELEE03-FORCE-PUSH",
+        "MELEE03-IMPACT-EFFECT",
+        "MELEE04-SHOUT-PROJECTION",
+        "R01-CHEM",
+        "R01-CONTACT",
+        "R01-NATIVE-RECEIPT",
+        "R02-FLAME-VALUE",
+        "R02-STAFF",
+        "R03-PLASMA-PLAN",
+        "R04-SHELL-STATE"
+      ],
+      "acceptance_units": [
+        "A09-REPORT-WITNESSES",
+        "MELEE01-ACCEPTANCE",
+        "MELEE03-ACCEPTANCE",
+        "MELEE04-ACCEPTANCE"
+      ],
+      "external_units": [],
+      "packaging_units": [],
+      "initial_latest_source_state": "PENDING_RECONCILIATION",
+      "acceptance_status": "NOT_ATTEMPTED",
+      "deferred_source_scope": false,
+      "cannot_claim_complete_from_known_work_only": false
+    },
+    {
+      "id": 24,
+      "requirement": "Melee and ranged input arbitration",
+      "original_checkpoint_record": {
+        "id": 24,
+        "requirement": "Melee and ranged input arbitration",
+        "checkpoint_ledger_implementation": "PARTIAL",
+        "closure_status": "CONFIRMED_PRODUCTION_CHANGE_REQUIRED",
+        "linked_units": [
+          "C01-HOLD",
+          "F04-DISCHARGE",
+          "F04-DOCTRINE",
+          "R01-CONTACT",
+          "F04-WHISTLE",
+          "R02-STAFF"
+        ],
+        "acceptance": "NOT_ATTEMPTED",
+        "retained_source_basis": "SmartAimingTriggerAndLedger.lua:_manual_weapon_switch85/_legacy_release_owned18 and SmartCombatInputAndLifecycle_02.lua:_cancel_ranged_push25",
+        "original_ledger_remaining": "Fire release and ranged-special continuation require exact native input ownership. UI and threat-loss cleanup retain only the observed windup's hold. Physical selection or a live native weapon transition retires fire owners before their callbacks can write. Other specialized paths and integrated defense witnesses remain open."
+      },
+      "consolidated_disposition": "CONFIRMED_PRODUCTION_CHANGE_REQUIRED",
+      "production_units": [
+        "C01-HOLD",
+        "F03-SETTLE",
+        "F04-DISCHARGE",
+        "F04-DOCTRINE",
+        "F04-WHISTLE",
+        "M01-COOLDOWN",
+        "M01-POWER",
+        "MELEE01-CONTACT-FORECAST",
+        "MELEE01-ORDERED-BRANCH",
+        "MELEE01-SNAPSHOT",
+        "MELEE01-STICKY-ADMISSION",
+        "MELEE02-CROWBAR-MODE",
+        "MELEE02-DIRECT-COMPARISON",
+        "MELEE02-HIT-MASS",
+        "MELEE02-PARRY-PERIL",
+        "MELEE03-FORCE-PUSH",
+        "MELEE03-IMPACT-EFFECT",
+        "MELEE03-UNMETERED-LANE",
+        "MELEE04-SHOUT-PROJECTION",
+        "R01-CHEM",
+        "R01-CONTACT",
+        "R01-NATIVE-RECEIPT",
+        "R02-STAFF",
+        "R03-PLASMA-PLAN",
+        "R04-SHELL-STATE"
+      ],
+      "acceptance_units": [
+        "A05-MATRIX",
+        "A09-REPORT-WITNESSES",
+        "A10-FIXTURE-RECONCILE",
+        "MELEE01-ACCEPTANCE",
+        "MELEE02-ACCEPTANCE",
+        "MELEE03-ACCEPTANCE",
+        "MELEE04-ACCEPTANCE"
+      ],
+      "external_units": [],
+      "packaging_units": [],
+      "initial_latest_source_state": "PENDING_RECONCILIATION",
+      "acceptance_status": "NOT_ATTEMPTED",
+      "deferred_source_scope": false,
+      "cannot_claim_complete_from_known_work_only": false
+    },
+    {
+      "id": 25,
+      "requirement": "Manual mission-object attacks",
+      "original_checkpoint_record": {
+        "id": 25,
+        "requirement": "Manual mission-object attacks",
+        "checkpoint_ledger_implementation": "IMPLEMENTED_AWAITING_VALIDATION",
+        "closure_status": "IMPLEMENTED_AWAITING_VALIDATION",
+        "linked_units": [],
+        "acceptance": "NOT_ATTEMPTED",
+        "retained_source_basis": "SmartMeleeTrigger.lua and SmartAimingMeleeTrigger.lua",
+        "original_ledger_remaining": "Observe the twelve existing manual-object scenarios and return to normal ownership."
+      },
+      "consolidated_disposition": "IMPLEMENTED_AWAITING_VALIDATION",
+      "production_units": [],
+      "acceptance_units": [
+        "A09-REPORT-WITNESSES"
+      ],
+      "external_units": [],
+      "packaging_units": [],
+      "initial_latest_source_state": "PENDING_RECONCILIATION",
+      "acceptance_status": "NOT_ATTEMPTED",
+      "deferred_source_scope": false,
+      "cannot_claim_complete_from_known_work_only": false
+    },
+    {
+      "id": 26,
+      "requirement": "Adaptive Staff behavior",
+      "original_checkpoint_record": {
+        "id": 26,
+        "requirement": "Adaptive Staff behavior",
+        "checkpoint_ledger_implementation": "PARTIAL",
+        "closure_status": "IMPLEMENTED_AWAITING_VALIDATION",
+        "linked_units": [
+          "S03-BUDGET",
+          "R02-STAFF"
+        ],
+        "acceptance": "NOT_ATTEMPTED",
+        "retained_source_basis": "SmartStaffController.lua:reset_runtime/tick, SmartStaffPolicy.lua and staff_equipment18.lua",
+        "original_ledger_remaining": "Staff cancels its pending quell when the local holder changes and clears charge, primary and target references during lifecycle cleanup. The four equipment fixtures use shallow native conditions. Other adaptive decisions and defensive handoff coverage remain open."
+      },
+      "consolidated_disposition": "CONFIRMED_PRODUCTION_CHANGE_REQUIRED",
+      "production_units": [
+        "C01-HOLD",
+        "R01-CONTACT",
+        "R01-NATIVE-RECEIPT",
+        "R02-STAFF",
+        "R03-PLASMA-PLAN",
+        "S03-BUDGET"
+      ],
+      "acceptance_units": [
+        "A05-MATRIX",
+        "A09-REPORT-WITNESSES",
+        "A10-FIXTURE-RECONCILE"
+      ],
+      "external_units": [],
+      "packaging_units": [],
+      "initial_latest_source_state": "PENDING_RECONCILIATION",
+      "acceptance_status": "NOT_ATTEMPTED",
+      "deferred_source_scope": false,
+      "cannot_claim_complete_from_known_work_only": false
+    },
+    {
+      "id": 27,
+      "requirement": "Equipment and camera ownership",
+      "original_checkpoint_record": {
+        "id": 27,
+        "requirement": "Equipment and camera ownership",
+        "checkpoint_ledger_implementation": "PARTIAL",
+        "closure_status": "CONFIRMED_PRODUCTION_CHANGE_REQUIRED",
+        "linked_units": [
+          "C01-HOLD",
+          "C02-CONTEXT",
+          "F04-DOCTRINE",
+          "R02-STAFF"
+        ],
+        "acceptance": "NOT_ATTEMPTED",
+        "retained_source_basis": "SmartAimingWeaponSwitch.lua:observe/active and SmartCombatInputAndLifecycle_02.lua:_ranged_push_input_due25",
+        "original_ledger_remaining": "Physical equipment and independent native wield or unwield both preempt aim and fire. The camera reads the active transition between input frames. Ranged-special defense uses the exact live request or owned windup. The ranged camera defense-owner and ability return paths still need exact acceptance witnesses."
+      },
+      "consolidated_disposition": "CONFIRMED_PRODUCTION_CHANGE_REQUIRED",
+      "production_units": [
+        "C01-HOLD",
+        "C02-CONTEXT",
+        "F03-SETTLE",
+        "F04-DOCTRINE",
+        "MELEE02-CROWBAR-MODE",
+        "R01-CHEM",
+        "R01-CONTACT",
+        "R01-HITSCAN-GEOMETRY",
+        "R01-NATIVE-RECEIPT",
+        "R02-STAFF",
+        "R03-PLASMA-PLAN",
+        "R04-SHELL-STATE"
+      ],
+      "acceptance_units": [
+        "A05-MATRIX",
+        "A09-REPORT-WITNESSES",
+        "A10-FIXTURE-RECONCILE"
+      ],
+      "external_units": [],
+      "packaging_units": [],
+      "initial_latest_source_state": "PENDING_RECONCILIATION",
+      "acceptance_status": "NOT_ATTEMPTED",
+      "deferred_source_scope": false,
+      "cannot_claim_complete_from_known_work_only": false
+    },
+    {
+      "id": 28,
+      "requirement": "Smart Penances talent-tree quality",
+      "original_checkpoint_record": {
+        "id": 28,
+        "requirement": "Smart Penances talent-tree quality",
+        "checkpoint_ledger_implementation": "PARTIAL",
+        "closure_status": "CONFIRMED_PRODUCTION_CHANGE_REQUIRED",
+        "linked_units": [
+          "N01-PENANCE"
+        ],
+        "acceptance": "NOT_ATTEMPTED",
+        "retained_source_basis": "PenanceAdvisor modules/applicability.lua:cryptic_mission_routes/shield_damage_talents and modules/smart_build_optimizer.lua:search_tree",
+        "original_ledger_remaining": "Cryptic mission goals use the live unfinished native component flags. The bounded tree search scores each achievement once. Shield-damage applicability follows the native base Wall and Dome. Fanatic Rage ranks the critical-hit stack talent. Other objective and dependency coverage remains open.",
+        "source_investigation_omission": "Broader native objective/active owner mapping remains incomplete; N01-PENANCE contains source-proven changes only."
+      },
+      "consolidated_disposition": "CONFIRMED_PRODUCTION_CHANGE_REQUIRED",
+      "production_units": [
+        "N01-PENANCE"
+      ],
+      "acceptance_units": [
+        "A05-MATRIX",
+        "A09-REPORT-WITNESSES"
+      ],
+      "external_units": [],
+      "packaging_units": [],
+      "initial_latest_source_state": "PENDING_RECONCILIATION",
+      "acceptance_status": "NOT_ATTEMPTED",
+      "deferred_source_scope": true,
+      "cannot_claim_complete_from_known_work_only": true
+    },
+    {
+      "id": 29,
+      "requirement": "Active F/G penance progression",
+      "original_checkpoint_record": {
+        "id": 29,
+        "requirement": "Active F/G penance progression",
+        "checkpoint_ledger_implementation": "PARTIAL",
+        "closure_status": "CONFIRMED_PRODUCTION_CHANGE_REQUIRED",
+        "linked_units": [
+          "F04-DISCHARGE",
+          "F04-DOCTRINE",
+          "F03-SETTLE",
+          "F04-WHISTLE",
+          "F04-BASE-SKULL",
+          "N01-PENANCE",
+          "A03-FG",
+          "F01-ECONOMY"
+        ],
+        "acceptance": "NOT_ATTEMPTED",
+        "retained_source_basis": "PenanceAdvisor modules/smart_auto_penance.lua:attempt_effect_active/shield_damage_pending and SmartAbilitiesPolicy.lua:penance_links",
+        "original_ledger_remaining": "Native stance, owned Telekine shield and Stimm Field windows defer retry while their progress settles. Unavailable counters do not increase retry backoff. The Fanatic Rage keystone no longer influences dash selection. Extend exact contracts to the remaining F/G objectives.",
+        "source_investigation_omission": "Broader native objective/active owner mapping remains incomplete; N01-PENANCE contains source-proven changes only."
+      },
+      "consolidated_disposition": "CONFIRMED_PRODUCTION_CHANGE_REQUIRED",
+      "production_units": [
+        "C01-HOLD",
+        "F01-ECONOMY",
+        "F03-SETTLE",
+        "F04-BASE-SKULL",
+        "F04-DISCHARGE",
+        "F04-DOCTRINE",
+        "F04-WHISTLE",
+        "FG01-SKULL-ORDER",
+        "N01-PENANCE",
+        "R01-NATIVE-RECEIPT"
+      ],
+      "acceptance_units": [
+        "A03-FG",
+        "A05-MATRIX",
+        "A09-REPORT-WITNESSES"
+      ],
+      "external_units": [],
+      "packaging_units": [],
+      "initial_latest_source_state": "PENDING_RECONCILIATION",
+      "acceptance_status": "NOT_ATTEMPTED",
+      "deferred_source_scope": true,
+      "cannot_claim_complete_from_known_work_only": true
+    },
+    {
+      "id": 30,
+      "requirement": "Other active penance progression",
+      "original_checkpoint_record": {
+        "id": 30,
+        "requirement": "Other active penance progression",
+        "checkpoint_ledger_implementation": "PARTIAL",
+        "closure_status": "CONFIRMED_PRODUCTION_CHANGE_REQUIRED",
+        "linked_units": [
+          "N01-PENANCE"
+        ],
+        "acceptance": "NOT_ATTEMPTED",
+        "retained_source_basis": "PenanceAdvisor modules/applicability.lua and modules/smart_penance_dynamic_build28.lua",
+        "original_ledger_remaining": "Supported Volley Fire preferences are in place. Complete other melee, ranged, pet and mission interaction objective contracts.",
+        "source_investigation_omission": "Broader native objective/active owner mapping remains incomplete; N01-PENANCE contains source-proven changes only."
+      },
+      "consolidated_disposition": "CONFIRMED_PRODUCTION_CHANGE_REQUIRED",
+      "production_units": [
+        "C01-HOLD",
+        "F03-SETTLE",
+        "F04-BASE-SKULL",
+        "FG01-SKULL-ORDER",
+        "N01-PENANCE",
+        "S03-BUDGET"
+      ],
+      "acceptance_units": [
+        "A03-FG",
+        "A05-MATRIX",
+        "A09-REPORT-WITNESSES"
+      ],
+      "external_units": [],
+      "packaging_units": [],
+      "initial_latest_source_state": "PENDING_RECONCILIATION",
+      "acceptance_status": "NOT_ATTEMPTED",
+      "deferred_source_scope": true,
+      "cannot_claim_complete_from_known_work_only": true
+    },
+    {
+      "id": 31,
+      "requirement": "Veteran Make Every Shot Count",
+      "original_checkpoint_record": {
+        "id": 31,
+        "requirement": "Veteran Make Every Shot Count",
+        "checkpoint_ledger_implementation": "PARTIAL",
+        "closure_status": "SOURCE_INVESTIGATION_INCOMPLETE",
+        "linked_units": [
+          "R01-CHEM",
+          "N02-ACCURACY"
+        ],
+        "acceptance": "NOT_ATTEMPTED",
+        "retained_source_basis": "PenanceAdvisor modules/veteran_accuracy_finish.lua:primary_offer/settle_shot and ResponsiveTrigger.lua:tick",
+        "original_ledger_remaining": "One-round hitscan and one-shell routes now share exact settlement with finite single-configuration hitscan bursts and one-round automatic hitscan with a proven native stop route. Additional pellet burst and multi-configuration receipts need separately supported accounting. Projectile paths without an exact accuracy receipt remain unavailable.",
+        "source_investigation_omission": "N02-ACCURACY: exact excluded-mode ammo/hit correlation not fully traced; preserve supported opt-in modes."
+      },
+      "consolidated_disposition": "CONFIRMED_PRODUCTION_CHANGE_REQUIRED",
+      "production_units": [
+        "N02-ACCURACY",
+        "R01-CHEM",
+        "R01-NATIVE-RECEIPT",
+        "S03-BUDGET"
+      ],
+      "acceptance_units": [
+        "A02-FIRE",
+        "A05-MATRIX",
+        "A09-REPORT-WITNESSES"
+      ],
+      "external_units": [],
+      "packaging_units": [],
+      "initial_latest_source_state": "PENDING_RECONCILIATION",
+      "acceptance_status": "NOT_ATTEMPTED",
+      "deferred_source_scope": true,
+      "cannot_claim_complete_from_known_work_only": true
+    },
+    {
+      "id": 32,
+      "requirement": "SmartMatchmaking complete mission inventory",
+      "original_checkpoint_record": {
+        "id": 32,
+        "requirement": "SmartMatchmaking complete mission inventory",
+        "checkpoint_ledger_implementation": "IMPLEMENTED_AWAITING_VALIDATION",
+        "closure_status": "IMPLEMENTED_AWAITING_VALIDATION",
+        "linked_units": [],
+        "acceptance": "NOT_ATTEMPTED",
+        "retained_source_basis": "SmartMatchmaking.lua stage_catalog and b18_mission_route_inventory",
+        "original_ledger_remaining": "The 22 numbered routes, two incomplete routes, two variable counters and six excluded templates are distinguished in the pinned inventory."
+      },
+      "consolidated_disposition": "IMPLEMENTED_AWAITING_VALIDATION",
+      "production_units": [],
+      "acceptance_units": [
+        "A07-SMM",
+        "A09-REPORT-WITNESSES"
+      ],
+      "external_units": [],
+      "packaging_units": [],
+      "initial_latest_source_state": "PENDING_RECONCILIATION",
+      "acceptance_status": "NOT_ATTEMPTED",
+      "deferred_source_scope": false,
+      "cannot_claim_complete_from_known_work_only": false
+    },
+    {
+      "id": 33,
+      "requirement": "Verified numbered mission routes",
+      "original_checkpoint_record": {
+        "id": 33,
+        "requirement": "Verified numbered mission routes",
+        "checkpoint_ledger_implementation": "IMPLEMENTED_AWAITING_VALIDATION",
+        "closure_status": "IMPLEMENTED_AWAITING_VALIDATION",
+        "linked_units": [],
+        "acceptance": "NOT_ATTEMPTED",
+        "retained_source_basis": "SmartMatchmaking.lua:stage_resolve and immutable smm_trace143.lua expectations",
+        "original_ledger_remaining": "Three replay oracles now retain the known ordinal through one exact tower/demolition overlap. Six reviewed-route oracles assert the current unknown ordinal formatting. All historical snapshot bytes remain intact."
+      },
+      "consolidated_disposition": "IMPLEMENTED_AWAITING_VALIDATION",
+      "production_units": [],
+      "acceptance_units": [
+        "A07-SMM",
+        "A09-REPORT-WITNESSES"
+      ],
+      "external_units": [],
+      "packaging_units": [],
+      "initial_latest_source_state": "PENDING_RECONCILIATION",
+      "acceptance_status": "NOT_ATTEMPTED",
+      "deferred_source_scope": false,
+      "cannot_claim_complete_from_known_work_only": false
+    },
+    {
+      "id": 34,
+      "requirement": "Dark Communion",
+      "original_checkpoint_record": {
+        "id": 34,
+        "requirement": "Dark Communion",
+        "checkpoint_ledger_implementation": "EXTERNALLY_BLOCKED",
+        "closure_status": "EXTERNALLY_BLOCKED",
+        "linked_units": [],
+        "acceptance": "NOT_ATTEMPTED",
+        "retained_source_basis": "SmartMatchmaking.lua stage_catalog km_heresy reviewed variants",
+        "original_ledger_remaining": "Missing continuous initial encounter, summoner, ritual, carry and terminal transition order for the pinned level."
+      },
+      "consolidated_disposition": "EXTERNAL_EVIDENCE_PENDING",
+      "production_units": [],
+      "acceptance_units": [
+        "A07-SMM",
+        "A09-REPORT-WITNESSES"
+      ],
+      "external_units": [],
+      "packaging_units": [],
+      "initial_latest_source_state": "PENDING_RECONCILIATION",
+      "acceptance_status": "NOT_ATTEMPTED",
+      "deferred_source_scope": false,
+      "cannot_claim_complete_from_known_work_only": true
+    },
+    {
+      "id": 35,
+      "requirement": "Spillway",
+      "original_checkpoint_record": {
+        "id": 35,
+        "requirement": "Spillway",
+        "checkpoint_ledger_implementation": "EXTERNALLY_BLOCKED",
+        "closure_status": "EXTERNALLY_BLOCKED",
+        "linked_units": [],
+        "acceptance": "NOT_ATTEMPTED",
+        "retained_source_basis": "SmartMatchmaking.lua stage_catalog spillway reviewed variants",
+        "original_ledger_remaining": "Missing complete decoder and demolition branch ordering and the final boss-to-extraction transition."
+      },
+      "consolidated_disposition": "EXTERNAL_EVIDENCE_PENDING",
+      "production_units": [],
+      "acceptance_units": [
+        "A07-SMM",
+        "A09-REPORT-WITNESSES"
+      ],
+      "external_units": [],
+      "packaging_units": [],
+      "initial_latest_source_state": "PENDING_RECONCILIATION",
+      "acceptance_status": "NOT_ATTEMPTED",
+      "deferred_source_scope": false,
+      "cannot_claim_complete_from_known_work_only": true
+    },
+    {
+      "id": 36,
+      "requirement": "Lost-stage handling",
+      "original_checkpoint_record": {
+        "id": 36,
+        "requirement": "Lost-stage handling",
+        "checkpoint_ledger_implementation": "IMPLEMENTED_AWAITING_VALIDATION",
+        "closure_status": "IMPLEMENTED_AWAITING_VALIDATION",
+        "linked_units": [],
+        "acceptance": "NOT_ATTEMPTED",
+        "retained_source_basis": "SmartMatchmaking.lua:stage_trace_after/stage_resolve and test_smm143.lua",
+        "original_ledger_remaining": "Reset fixture follows the native global objective storage group and keeps the original reset assertions. Observe the native reset and publication paths externally."
+      },
+      "consolidated_disposition": "IMPLEMENTED_AWAITING_VALIDATION",
+      "production_units": [],
+      "acceptance_units": [
+        "A07-SMM",
+        "A09-REPORT-WITNESSES"
+      ],
+      "external_units": [],
+      "packaging_units": [],
+      "initial_latest_source_state": "PENDING_RECONCILIATION",
+      "acceptance_status": "NOT_ATTEMPTED",
+      "deferred_source_scope": false,
+      "cannot_claim_complete_from_known_work_only": false
+    },
+    {
+      "id": 37,
+      "requirement": "Hotjoin and reconnect",
+      "original_checkpoint_record": {
+        "id": 37,
+        "requirement": "Hotjoin and reconnect",
+        "checkpoint_ledger_implementation": "IMPLEMENTED_AWAITING_VALIDATION",
+        "closure_status": "IMPLEMENTED_AWAITING_VALIDATION",
+        "linked_units": [],
+        "acceptance": "NOT_ATTEMPTED",
+        "retained_source_basis": "SmartMatchmaking.lua:stage_prepare/stage_reattach",
+        "original_ledger_remaining": "Observe native sync and replacement manager identity before publishing the current stage."
+      },
+      "consolidated_disposition": "IMPLEMENTED_AWAITING_VALIDATION",
+      "production_units": [],
+      "acceptance_units": [
+        "A07-SMM",
+        "A09-REPORT-WITNESSES"
+      ],
+      "external_units": [],
+      "packaging_units": [],
+      "initial_latest_source_state": "PENDING_RECONCILIATION",
+      "acceptance_status": "NOT_ATTEMPTED",
+      "deferred_source_scope": false,
+      "cannot_claim_complete_from_known_work_only": false
+    },
+    {
+      "id": 38,
+      "requirement": "SmartRecoil",
+      "original_checkpoint_record": {
+        "id": 38,
+        "requirement": "SmartRecoil",
+        "checkpoint_ledger_implementation": "REVIEWED_NO_CHANGE",
+        "closure_status": "REVIEWED_NO_CHANGE",
+        "linked_units": [],
+        "acceptance": "NOT_ATTEMPTED",
+        "retained_source_basis": "SmartRecoil.lua:is_rcs_owner_active and module installers",
+        "original_ledger_remaining": "Retain existing presentation and native ownership checks."
+      },
+      "consolidated_disposition": "REVIEWED_NO_CHANGE",
+      "production_units": [],
+      "acceptance_units": [
+        "A09-REPORT-WITNESSES"
+      ],
+      "external_units": [],
+      "packaging_units": [],
+      "initial_latest_source_state": "PENDING_RECONCILIATION",
+      "acceptance_status": "NOT_ATTEMPTED",
+      "deferred_source_scope": false,
+      "cannot_claim_complete_from_known_work_only": false
+    },
+    {
+      "id": 39,
+      "requirement": "SmartMelee settings",
+      "original_checkpoint_record": {
+        "id": 39,
+        "requirement": "SmartMelee settings",
+        "checkpoint_ledger_implementation": "IMPLEMENTED_AWAITING_VALIDATION",
+        "closure_status": "IMPLEMENTED_AWAITING_VALIDATION",
+        "linked_units": [],
+        "acceptance": "NOT_ATTEMPTED",
+        "retained_source_basis": "SmartMelee_data.lua and SmartMelee local profile consumers",
+        "original_ledger_remaining": "Observe profile selection, Custom persistence, the 0.1-degree boundary and independent controls."
+      },
+      "consolidated_disposition": "IMPLEMENTED_AWAITING_VALIDATION",
+      "production_units": [],
+      "acceptance_units": [
+        "A09-REPORT-WITNESSES"
+      ],
+      "external_units": [],
+      "packaging_units": [],
+      "initial_latest_source_state": "PENDING_RECONCILIATION",
+      "acceptance_status": "NOT_ATTEMPTED",
+      "deferred_source_scope": false,
+      "cannot_claim_complete_from_known_work_only": false
+    },
+    {
+      "id": 40,
+      "requirement": "Project-owned localization",
+      "original_checkpoint_record": {
+        "id": 40,
+        "requirement": "Project-owned localization",
+        "checkpoint_ledger_implementation": "IMPLEMENTED_AWAITING_VALIDATION",
+        "closure_status": "IMPLEMENTED_AWAITING_VALIDATION",
+        "linked_units": [],
+        "acceptance": "NOT_ATTEMPTED",
+        "retained_source_basis": "SmartMelee_localization.lua and Information Overload locale_pl.lua",
+        "original_ledger_remaining": "Observe registered English and Polish option keys, defaults and tooltips."
+      },
+      "consolidated_disposition": "IMPLEMENTED_AWAITING_VALIDATION",
+      "production_units": [],
+      "acceptance_units": [
+        "A09-REPORT-WITNESSES"
+      ],
+      "external_units": [],
+      "packaging_units": [],
+      "initial_latest_source_state": "PENDING_RECONCILIATION",
+      "acceptance_status": "NOT_ATTEMPTED",
+      "deferred_source_scope": false,
+      "cannot_claim_complete_from_known_work_only": false
+    },
+    {
+      "id": 41,
+      "requirement": "ASCII formatting",
+      "original_checkpoint_record": {
+        "id": 41,
+        "requirement": "ASCII formatting",
+        "checkpoint_ledger_implementation": "IMPLEMENTED_AWAITING_VALIDATION",
+        "closure_status": "IMPLEMENTED_AWAITING_VALIDATION",
+        "linked_units": [],
+        "acceptance": "NOT_ATTEMPTED",
+        "retained_source_basis": "Project-owned localization and existing SmartMatchmaking stage_publish text",
+        "original_ledger_remaining": "Preserve project-owned hyphen-minus and the original source/history exceptions."
+      },
+      "consolidated_disposition": "IMPLEMENTED_AWAITING_VALIDATION",
+      "production_units": [],
+      "acceptance_units": [
+        "A09-REPORT-WITNESSES"
+      ],
+      "external_units": [],
+      "packaging_units": [],
+      "initial_latest_source_state": "PENDING_RECONCILIATION",
+      "acceptance_status": "NOT_ATTEMPTED",
+      "deferred_source_scope": false,
+      "cannot_claim_complete_from_known_work_only": false
+    },
+    {
+      "id": 42,
+      "requirement": "LuaJIT compatibility",
+      "original_checkpoint_record": {
+        "id": 42,
+        "requirement": "LuaJIT compatibility",
+        "checkpoint_ledger_implementation": "PARTIAL",
+        "closure_status": "EXTERNALLY_BLOCKED",
+        "linked_units": [
+          "A04-JIT",
+          "A05-MATRIX",
+          "S01-COMPILER"
+        ],
+        "acceptance": "NOT_ATTEMPTED",
+        "retained_source_basis": "SmartAbilitiesActionCoordinator.lua loader partitions and final_acceptance18.py:compile_luajit",
+        "original_ledger_remaining": "Current-only external runner registers actual LuaJIT 2.1 compile-only prerequisite and 55-upvalue ceiling. End-to-end static audit still open.",
+        "boundary": "Actual LuaJIT 2.1 compile headroom cannot be established statically; A04 remains separate infrastructure change."
+      },
+      "consolidated_disposition": "EXTERNAL_EVIDENCE_PENDING",
+      "production_units": [],
+      "acceptance_units": [
+        "A04-JIT",
+        "A05-MATRIX",
+        "A06-RECEIPTS",
+        "A09-REPORT-WITNESSES",
+        "A10-FIXTURE-RECONCILE",
+        "MELEE02-ACCEPTANCE",
+        "MELEE03-ACCEPTANCE",
+        "MELEE04-ACCEPTANCE"
+      ],
+      "external_units": [
+        "S01-COMPILER"
+      ],
+      "packaging_units": [],
+      "initial_latest_source_state": "PENDING_RECONCILIATION",
+      "acceptance_status": "NOT_ATTEMPTED",
+      "deferred_source_scope": false,
+      "cannot_claim_complete_from_known_work_only": true
+    },
+    {
+      "id": 43,
+      "requirement": "DMF loader safety",
+      "original_checkpoint_record": {
+        "id": 43,
+        "requirement": "DMF loader safety",
+        "checkpoint_ledger_implementation": "IMPLEMENTED_AWAITING_VALIDATION",
+        "closure_status": "IMPLEMENTED_AWAITING_VALIDATION",
+        "linked_units": [
+          "A04-JIT",
+          "S01-COMPILER"
+        ],
+        "acceptance": "NOT_ATTEMPTED",
+        "retained_source_basis": "DMF loader RuntimeFix1 and pinned runtimefix_reference",
+        "original_ledger_remaining": "Observe the existing loader error, BOM, argument, return and safe/unsafe contracts."
+      },
+      "consolidated_disposition": "IMPLEMENTED_AWAITING_VALIDATION",
+      "production_units": [],
+      "acceptance_units": [
+        "A04-JIT",
+        "A09-REPORT-WITNESSES"
+      ],
+      "external_units": [
+        "S01-COMPILER"
+      ],
+      "packaging_units": [],
+      "initial_latest_source_state": "PENDING_RECONCILIATION",
+      "acceptance_status": "NOT_ATTEMPTED",
+      "deferred_source_scope": false,
+      "cannot_claim_complete_from_known_work_only": false
+    },
+    {
+      "id": 44,
+      "requirement": "Native engine safety",
+      "original_checkpoint_record": {
+        "id": 44,
+        "requirement": "Native engine safety",
+        "checkpoint_ledger_implementation": "PARTIAL",
+        "closure_status": "CONFIRMED_PRODUCTION_CHANGE_REQUIRED",
+        "linked_units": [
+          "C01-HOLD",
+          "C02-CONTEXT",
+          "S02-CATALOG-IMPORT",
+          "A05-MATRIX"
+        ],
+        "acceptance": "NOT_ATTEMPTED",
+        "retained_source_basis": "SmartPuzzleSolver RuntimeFix2, SmartProjectileIntercept.lua, SmartMeleeTargetGeometry.lua:_melee_native_neighbours146 and SmartAimingTriggerAndLedger.lua:_trigger49_stop",
+        "original_ledger_remaining": "The closest-hit Actor tuple correction is retained. Projectile forecasts reject malformed contacts before Actor lookup and require a resolved unit. Melee scratch arrays release scene units and ranged lifecycle stop checks exact live action ownership before input writes. Broader lifetime review remains open."
+      },
+      "consolidated_disposition": "CONFIRMED_PRODUCTION_CHANGE_REQUIRED",
+      "production_units": [
+        "C01-HOLD",
+        "C02-CONTEXT",
+        "FG01-SKULL-ORDER",
+        "M01-COOLDOWN",
+        "M01-POWER",
+        "MELEE01-CONTACT-FORECAST",
+        "MELEE01-ORDERED-BRANCH",
+        "MELEE01-SNAPSHOT",
+        "MELEE01-STICKY-ADMISSION",
+        "MELEE02-CROWBAR-MODE",
+        "MELEE02-DIRECT-COMPARISON",
+        "MELEE02-HIT-MASS",
+        "MELEE02-PARRY-PERIL",
+        "MELEE03-FORCE-PUSH",
+        "MELEE03-IMPACT-EFFECT",
+        "MELEE04-SHOUT-PROJECTION",
+        "R01-HITSCAN-GEOMETRY",
+        "R01-NATIVE-RECEIPT",
+        "R02-FLAME-VALUE",
+        "R02-STAFF",
+        "R03-PHOSPHOR-VALUE",
+        "R03-PLASMA-PLAN",
+        "S02-CATALOG-IMPORT",
+        "S03-BUDGET"
+      ],
+      "acceptance_units": [
+        "A05-MATRIX",
+        "A09-REPORT-WITNESSES",
+        "MELEE01-ACCEPTANCE",
+        "MELEE02-ACCEPTANCE",
+        "MELEE03-ACCEPTANCE",
+        "MELEE04-ACCEPTANCE"
+      ],
+      "external_units": [],
+      "packaging_units": [],
+      "initial_latest_source_state": "PENDING_RECONCILIATION",
+      "acceptance_status": "NOT_ATTEMPTED",
+      "deferred_source_scope": false,
+      "cannot_claim_complete_from_known_work_only": true
+    },
+    {
+      "id": 45,
+      "requirement": "Callback lifecycle",
+      "original_checkpoint_record": {
+        "id": 45,
+        "requirement": "Callback lifecycle",
+        "checkpoint_ledger_implementation": "IMPLEMENTED_AWAITING_VALIDATION",
+        "closure_status": "CONFIRMED_PRODUCTION_CHANGE_REQUIRED",
+        "linked_units": [
+          "C01-HOLD",
+          "C02-CONTEXT",
+          "F04-DISCHARGE",
+          "F04-DOCTRINE",
+          "S02-CATALOG-IMPORT",
+          "S02-MATERIAL-CACHE",
+          "S01-COMPILER"
+        ],
+        "acceptance": "NOT_ATTEMPTED",
+        "retained_source_basis": "AutoTitleContinue.lua and SmartCombatInputAndLifecycle_03.lua",
+        "original_ledger_remaining": "Observe existing splash and title ownership plus enable, disable, reload, focus and context transitions."
+      },
+      "consolidated_disposition": "CONFIRMED_PRODUCTION_CHANGE_REQUIRED",
+      "production_units": [
+        "C01-HOLD",
+        "C02-CONTEXT",
+        "F04-DISCHARGE",
+        "F04-DOCTRINE",
+        "FG01-SKULL-ORDER",
+        "S02-CATALOG-IMPORT",
+        "S02-MATERIAL-CACHE"
+      ],
+      "acceptance_units": [
+        "A04-JIT",
+        "A09-REPORT-WITNESSES"
+      ],
+      "external_units": [
+        "S01-COMPILER"
+      ],
+      "packaging_units": [],
+      "initial_latest_source_state": "PENDING_RECONCILIATION",
+      "acceptance_status": "NOT_ATTEMPTED",
+      "deferred_source_scope": false,
+      "cannot_claim_complete_from_known_work_only": true
+    },
+    {
+      "id": 46,
+      "requirement": "Lua heap and memory stability",
+      "original_checkpoint_record": {
+        "id": 46,
+        "requirement": "Lua heap and memory stability",
+        "checkpoint_ledger_implementation": "PARTIAL",
+        "closure_status": "CONFIRMED_PRODUCTION_CHANGE_REQUIRED",
+        "linked_units": [
+          "C02-CONTEXT",
+          "S02-CATALOG-IMPORT",
+          "S02-MATERIAL-CACHE",
+          "A05-MATRIX"
+        ],
+        "acceptance": "NOT_ATTEMPTED",
+        "retained_source_basis": "SmartMeleeThreatContext.lua:scene_snapshot and SmartAimingRuntimeAndLifecycle.lua:_reset_runtime",
+        "original_ledger_remaining": "Dense-scene melee scratch and retired Staff/Plasma controllers release their unit, handler and target references on lifecycle boundaries. Exact allocator owner and other retention review remain open. The extended current build run remains external."
+      },
+      "consolidated_disposition": "CONFIRMED_PRODUCTION_CHANGE_REQUIRED",
+      "production_units": [
+        "C02-CONTEXT",
+        "S02-CATALOG-IMPORT",
+        "S02-MATERIAL-CACHE",
+        "S03-BUDGET"
+      ],
+      "acceptance_units": [
+        "A05-MATRIX",
+        "A08-PERF",
+        "A09-REPORT-WITNESSES"
+      ],
+      "external_units": [],
+      "packaging_units": [],
+      "initial_latest_source_state": "PENDING_RECONCILIATION",
+      "acceptance_status": "NOT_ATTEMPTED",
+      "deferred_source_scope": false,
+      "cannot_claim_complete_from_known_work_only": true
+    },
+    {
+      "id": 47,
+      "requirement": "Performance preservation",
+      "original_checkpoint_record": {
+        "id": 47,
+        "requirement": "Performance preservation",
+        "checkpoint_ledger_implementation": "PARTIAL",
+        "closure_status": "CONFIRMED_PRODUCTION_CHANGE_REQUIRED",
+        "linked_units": [
+          "F02-ASSAIL",
+          "S02-CATALOG-IMPORT",
+          "S03-BUDGET",
+          "A05-MATRIX"
+        ],
+        "acceptance": "NOT_ATTEMPTED",
+        "retained_source_basis": "SmartCombatPerformanceBudget.lua:begin_optional/finish_optional and bounded Assail splash pricing",
+        "original_ledger_remaining": "Keep existing bounded searches and quotas. Complete exact candidate performance and the shared 3 ms audit."
+      },
+      "consolidated_disposition": "CONFIRMED_PRODUCTION_CHANGE_REQUIRED",
+      "production_units": [
+        "F02-ASSAIL",
+        "M01-COOLDOWN",
+        "M01-POWER",
+        "MELEE01-CONTACT-FORECAST",
+        "MELEE01-ORDERED-BRANCH",
+        "MELEE01-SNAPSHOT",
+        "MELEE02-CROWBAR-MODE",
+        "MELEE02-DIRECT-COMPARISON",
+        "MELEE02-HIT-MASS",
+        "MELEE03-FORCE-PUSH",
+        "MELEE03-IMPACT-EFFECT",
+        "MELEE03-UNMETERED-LANE",
+        "MELEE04-SHOUT-PROJECTION",
+        "R01-CHEM",
+        "R01-HITSCAN-GEOMETRY",
+        "R01-NATIVE-RECEIPT",
+        "R02-FLAME-VALUE",
+        "R02-STAFF",
+        "R03-PHOSPHOR-VALUE",
+        "R03-PLASMA-PLAN",
+        "R04-SHELL-STATE",
+        "R04-THUMPER-VALUE",
+        "S02-CATALOG-IMPORT",
+        "S03-BUDGET"
+      ],
+      "acceptance_units": [
+        "A05-MATRIX",
+        "A08-PERF",
+        "A09-REPORT-WITNESSES",
+        "MELEE01-ACCEPTANCE",
+        "MELEE02-ACCEPTANCE",
+        "MELEE03-ACCEPTANCE",
+        "MELEE04-ACCEPTANCE"
+      ],
+      "external_units": [],
+      "packaging_units": [],
+      "initial_latest_source_state": "PENDING_RECONCILIATION",
+      "acceptance_status": "NOT_ATTEMPTED",
+      "deferred_source_scope": false,
+      "cannot_claim_complete_from_known_work_only": true
+    },
+    {
+      "id": 48,
+      "requirement": "Actual production dead-code removal",
+      "original_checkpoint_record": {
+        "id": 48,
+        "requirement": "Actual production dead-code removal",
+        "checkpoint_ledger_implementation": "PARTIAL",
+        "closure_status": "CONFIRMED_PRODUCTION_CHANGE_REQUIRED",
+        "linked_units": [
+          "S04-PROD"
+        ],
+        "acceptance": "NOT_ATTEMPTED",
+        "retained_source_basis": "SmartAbilitiesPolicy.lua:assail_soft and SmartMeleeShivsThrowRules.lua",
+        "original_ledger_remaining": "Removed the unused Assail soft-target export, unused charge-cost metadata and obsolete guessed Shivs release helper. Remaining confirmed-unused audit follows functional completion."
+      },
+      "consolidated_disposition": "CONFIRMED_PRODUCTION_CHANGE_REQUIRED",
+      "production_units": [
+        "S04-PROD"
+      ],
+      "acceptance_units": [
+        "A09-REPORT-WITNESSES"
+      ],
+      "external_units": [],
+      "packaging_units": [],
+      "initial_latest_source_state": "PENDING_RECONCILIATION",
+      "acceptance_status": "NOT_ATTEMPTED",
+      "deferred_source_scope": false,
+      "cannot_claim_complete_from_known_work_only": false
+    },
+    {
+      "id": 49,
+      "requirement": "Actual validation dead-code removal",
+      "original_checkpoint_record": {
+        "id": 49,
+        "requirement": "Actual validation dead-code removal",
+        "checkpoint_ledger_implementation": "PARTIAL",
+        "closure_status": "ACCEPTANCE_INFRASTRUCTURE_CHANGE_REQUIRED",
+        "linked_units": [
+          "S04-VALID"
+        ],
+        "acceptance": "NOT_ATTEMPTED",
+        "retained_source_basis": "validation/harness/test_production143.lua:camera_adverse and retained fixture inventory",
+        "original_ledger_remaining": "Removed an unreachable simulated ranged-camera defense branch. The current native equipment fixture and all historical assertions remain registered. Further confirmed obsolete helpers require dependency review."
+      },
+      "consolidated_disposition": "ACCEPTANCE_INFRASTRUCTURE_CHANGE_REQUIRED",
+      "production_units": [],
+      "acceptance_units": [
+        "A06-RECEIPTS",
+        "A09-REPORT-WITNESSES",
+        "A10-FIXTURE-RECONCILE",
+        "S04-VALID"
+      ],
+      "external_units": [],
+      "packaging_units": [],
+      "initial_latest_source_state": "PENDING_RECONCILIATION",
+      "acceptance_status": "NOT_ATTEMPTED",
+      "deferred_source_scope": false,
+      "cannot_claim_complete_from_known_work_only": false
+    },
+    {
+      "id": 50,
+      "requirement": "Complete final acceptance readiness",
+      "original_checkpoint_record": {
+        "id": 50,
+        "requirement": "Complete final acceptance readiness",
+        "checkpoint_ledger_implementation": "PARTIAL",
+        "closure_status": "ACCEPTANCE_INFRASTRUCTURE_CHANGE_REQUIRED",
+        "linked_units": [
+          "A02-FIRE",
+          "A04-JIT",
+          "A03-FG",
+          "A05-MATRIX",
+          "A01-IDENTITY"
+        ],
+        "acceptance": "NOT_ATTEMPTED",
+        "retained_source_basis": "current_acceptance18.py:current_ranged_executor, CURRENT_MATRIX_CASES_143.csv and package_current18.py",
+        "original_ledger_remaining": "Private GitHub archive contains the complete install and exact manifests. The Gauntlet special and ADS depletion rows have exact mappings. The ranged stage checkpoints each case and reuses verified direct results for the same execution identity. Rows with no corresponding fixture and remaining native/F/G routes still need coverage.",
+        "source_investigation_omission": "Exact native absence determinations for some previously unmapped matrix fields are not yet established."
+      },
+      "consolidated_disposition": "CONFIRMED_PRODUCTION_CHANGE_REQUIRED",
+      "production_units": [
+        "F03-SETTLE",
+        "R01-CONTACT",
+        "R01-NATIVE-RECEIPT",
+        "R02-FLAME-VALUE",
+        "R02-STAFF"
+      ],
+      "acceptance_units": [
+        "A02-FIRE",
+        "A03-FG",
+        "A04-JIT",
+        "A05-MATRIX",
+        "A06-RECEIPTS",
+        "A07-SMM",
+        "A08-PERF",
+        "A09-REPORT-WITNESSES",
+        "A10-FIXTURE-RECONCILE",
+        "MELEE01-ACCEPTANCE",
+        "MELEE02-ACCEPTANCE",
+        "MELEE03-ACCEPTANCE",
+        "MELEE04-ACCEPTANCE",
+        "S04-VALID"
+      ],
+      "external_units": [],
+      "packaging_units": [
+        "A01-IDENTITY"
+      ],
+      "initial_latest_source_state": "PENDING_RECONCILIATION",
+      "acceptance_status": "NOT_ATTEMPTED",
+      "deferred_source_scope": false,
+      "cannot_claim_complete_from_known_work_only": true
+    }
+  ],
+  "rule": "Keep original requirement text, preserve all original denominator and external/deferred state. Update mutable implementation state and CURRENT_SCOPE_143.json; never delete or rewrite scope to force complete."
+}

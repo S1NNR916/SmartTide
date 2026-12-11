@@ -1,0 +1,318 @@
+{
+  "unit_id": "MELEE01-STICKY-ADMISSION",
+  "canonical_class": "PRODUCTION",
+  "canonical_priority": "P0",
+  "batch_id": "DEV_05",
+  "original_requirement_ids": [
+    1,
+    2,
+    9,
+    21,
+    22,
+    23,
+    24,
+    44
+  ],
+  "dependencies_original_union": [
+    "C01-HOLD",
+    "C02-CONTEXT"
+  ],
+  "depends_on_batches": [
+    "DEV_01",
+    "DEV_02"
+  ],
+  "internal_dependency_members": [],
+  "external_evidence_dependencies": [],
+  "binding_resolution_notes": [],
+  "implementation_checklist_deduplicated": [
+    "Extend the existing observation in sweep_state143 (or its existing lane identity acquisition shared with native_admission146) to read is_sticky and running:allow_chain_actions() ONLY for matching current lane/component/template/name/start/context. Return UNKNOWN on mismatch, do not store the running action or native extension in a cross-frame cache. Keep sweep_state143 first return compatible with existing callers.",
+    "At actual emission of an expected synthetic chain action from a running sweep, require native allow_chain_actions as well as native_admission146 ordered action identity. For current-frame expected sweep links, make native_admission146 distinguish chain lock from missing condition; keep future-time probes such as ActionTiming:238 as forecasts, not assertions about future live lock. Do not equate after_damage_window with sticky exit. An explicit false must defer optional offense. UNKNOWN must not grant fresh optional chain; retain current committed ownership and normal retirement path.",
+    "Apply the same current check at AttackExecutor ordinary L/H departure and optional/native-chain start, NativeChainRouting actual step, and SpecialInputTransactions actual expected chained start; use existing admission/settlement return path and re-evaluate after native sticky retirement. Do not suppress raw manual inputs, existing hold release/rollback, stop_input cancellation, guard/dodge, equipment or F/G. Never force exit sticky or synthesize a physical release.",
+    "Extend existing live ActionSweep.allow_chain_actions gate to both Force Sword sticky settings. The slot may be false after the initial live hit, but the committed action snapshot and is_sticky still govern chain admission. Native allow_chain_actions owns readiness; exact native block/dodge and manual interruption remain possible only where native permits. Do not equate slot false, nominal last overlap or expired clock with sticky terminal.",
+    "Use same live guard at root, continuation and final executor; retain shock direct transaction through native sticky retirement. Replan only from fresh native action/generation."
+  ],
+  "defining_contract": {
+    "source": "validation/requirements_b18/IMPLEMENTATION_WORK_QUEUE.json",
+    "contract": {
+      "unit_id": "MELEE01-STICKY-ADMISSION",
+      "priority": "P0",
+      "change_class": "production",
+      "disposition": "CONFIRMED_PRODUCTION_CHANGE_REQUIRED",
+      "original_requirement_ids": [
+        2,
+        9,
+        21,
+        22,
+        23,
+        24,
+        44
+      ],
+      "affected_identities": [
+        "chainsword_2h_p1_m1",
+        "chainsword_2h_p1_m2",
+        "chainsword_p1_m1",
+        "chainsword_p1_m2",
+        "chainaxe_p1_m1",
+        "chainaxe_p1_m2",
+        "combataxe_p3_m2",
+        "combataxe_p3_m3"
+      ],
+      "dependencies": [
+        "C01-HOLD",
+        "C02-CONTEXT"
+      ],
+      "defect": "ActionHandler.action_input_is_currently_valid validates chain link and action condition, but not running_action:allow_chain_actions. SmartMelee native_admission146 repeats the same validation, and departure_ready accepts after_damage_window. Native ActionSweep ends damage window at sticky start and refuses chain actions while is_sticky and disallow_chain_actions. All referenced sticky tables of the eight assigned marks set that flag. Thus a source-admissible optional synthetic attack can be ranked/emitted while actual native chain start is blocked; this is a missing admission witness, not evidence of an actual unintended attack or guard failure.",
+      "production_or_acceptance_files": [
+        {
+          "path": "install/mods/SmartMelee/scripts/mods/SmartMelee/SmartMeleeActionTiming.lua",
+          "functions_and_lines": "departure_ready:263-289; sweep_state143:397-414; native_admission146:500-555"
+        },
+        {
+          "path": "install/mods/SmartMelee/scripts/mods/SmartMelee/SmartMeleeAttackExecutor.lua",
+          "functions_and_lines": "_sms_attack_admitted_next3:404-438; optional departure and route begin:813-855; final native departure:963+"
+        },
+        {
+          "path": "install/mods/SmartMelee/scripts/mods/SmartMelee/SmartMeleeNativeChainRouting.lua",
+          "functions_and_lines": "native_route_search146:343-430; native step live admission:1027-1028"
+        },
+        {
+          "path": "install/mods/SmartMelee/scripts/mods/SmartMelee/SmartMeleeSpecialInputTransactions.lua",
+          "functions_and_lines": "special_native_admission146:165-242; follow-up native admission:531-535"
+        }
+      ],
+      "native_references": [
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/utilities/action/action_handler.lua",
+          "functions_and_lines": "_check_new_actions:979-1003; _update_stop_input:1005+; action_input_is_currently_valid:1105-1139"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/extension_systems/weapon/actions/action_sweep.lua",
+          "functions_and_lines": "allow_chain_actions:464-476; _start_hit_stickyness:584-644; _update_hit_stickyness:720-870"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/chain_swords_2h/chainsword_2h_p1_m1.lua",
+          "functions_and_lines": "see individual mark record and action/condition/sticky source ranges in batch delta"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/chain_swords_2h/chainsword_2h_p1_m2.lua",
+          "functions_and_lines": "see individual mark record and action/condition/sticky source ranges in batch delta"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/chain_swords/chainsword_p1_m1.lua",
+          "functions_and_lines": "see individual mark record and action/condition/sticky source ranges in batch delta"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/chain_swords/chainsword_p1_m2.lua",
+          "functions_and_lines": "see individual mark record and action/condition/sticky source ranges in batch delta"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/chain_axes/chainaxe_p1_m1.lua",
+          "functions_and_lines": "see individual mark record and action/condition/sticky source ranges in batch delta"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/chain_axes/chainaxe_p1_m2.lua",
+          "functions_and_lines": "see individual mark record and action/condition/sticky source ranges in batch delta"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/combat_axes/combataxe_p3_m2.lua",
+          "functions_and_lines": "see individual mark record and action/condition/sticky source ranges in batch delta"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/combat_axes/combataxe_p3_m3.lua",
+          "functions_and_lines": "see individual mark record and action/condition/sticky source ranges in batch delta"
+        }
+      ],
+      "existing_state": "Existing ws.action, ws.action_name, ws.action_start_t, ws.action_context_id146, ws.template; ActionHandler registered weapon_action lane/running_action; action_sweep component sweep_state and is_sticky; existing owned input, charge lock, native-chain transaction and shared writer.",
+      "required_edits": [
+        "Extend the existing observation in sweep_state143 (or its existing lane identity acquisition shared with native_admission146) to read is_sticky and running:allow_chain_actions() ONLY for matching current lane/component/template/name/start/context. Return UNKNOWN on mismatch, do not store the running action or native extension in a cross-frame cache. Keep sweep_state143 first return compatible with existing callers.",
+        "At actual emission of an expected synthetic chain action from a running sweep, require native allow_chain_actions as well as native_admission146 ordered action identity. For current-frame expected sweep links, make native_admission146 distinguish chain lock from missing condition; keep future-time probes such as ActionTiming:238 as forecasts, not assertions about future live lock. Do not equate after_damage_window with sticky exit. An explicit false must defer optional offense. UNKNOWN must not grant fresh optional chain; retain current committed ownership and normal retirement path.",
+        "Apply the same current check at AttackExecutor ordinary L/H departure and optional/native-chain start, NativeChainRouting actual step, and SpecialInputTransactions actual expected chained start; use existing admission/settlement return path and re-evaluate after native sticky retirement. Do not suppress raw manual inputs, existing hold release/rollback, stop_input cancellation, guard/dodge, equipment or F/G. Never force exit sticky or synthesize a physical release."
+      ],
+      "invariants": [
+        "Native phase and chain permission are separate from final overlap and defense safety.",
+        "No synthetic expected offensive chain is credited as admitted while native lock is false.",
+        "Do not retain a stale action component or native actor.",
+        "Actual native interruption and ownership release remain authoritative."
+      ],
+      "development_completion": [
+        "Every actual synthetic chain writer cited uses matching native current permission in addition to original branch and input gates.",
+        "Existing ordinary nonsticky paths have no new wait beyond existing checks; no changes to native tables.",
+        "No new independent parser or input owner."
+      ],
+      "future_acceptance": [
+        "Each affected mark: sticky after_damage_window with false native chain permission, no fresh synthetic start; same-generation actual sticky end enables legal chain; terminal, physical input and emergency defense unchanged.",
+        "Early target death, dodge/jump/stealth where native permits, weapon/equipment generation change, stale owner, missing context; distinguish no-hit from actual abort.",
+        "Controlled native ActionSweep allow_chain_actions and real live contact witnesses."
+      ],
+      "latest_source_precheck": "Inspect latest actual committed/pushed and uncommitted repository state and cited functions before edit; preserve newer equivalent fix. 0412-02 is evidence, not reset target. No execution or validation. After each coherent production change update CURRENT_SCOPE_143.json and WORK_STATE.md, commit and immediately push smartfamily-143-b18. Keep acceptance infrastructure separate. Preserve AGENTS.md workflow.",
+      "remaining_source_investigation": []
+    }
+  },
+  "additive_contracts": [
+    {
+      "source": "validation/requirements_b18/IMPLEMENTATION_WORK_QUEUE.json",
+      "contract": {
+        "existing_unit_id": "MELEE01-STICKY-ADMISSION",
+        "additional_identities": [
+          "crowbar_p1_m1"
+        ],
+        "precise_delta": "Crowbar 95-176 sets disallow_chain_actions=true in both sticky profiles; apply same native allow_chain_actions/is_sticky check. Native dodge remains allowed, so do not forbid emergency dodge."
+      }
+    },
+    {
+      "source": "validation/requirements_b18/IMPLEMENTATION_WORK_QUEUE.json",
+      "contract": {
+        "existing_unit_id": "MELEE01-STICKY-ADMISSION",
+        "additional_identities": [
+          "forcesword_p1_m1",
+          "forcesword_p1_m2"
+        ],
+        "precise_delta": [
+          "Extend existing live ActionSweep.allow_chain_actions gate to both Force Sword sticky settings. The slot may be false after the initial live hit, but the committed action snapshot and is_sticky still govern chain admission. Native allow_chain_actions owns readiness; exact native block/dodge and manual interruption remain possible only where native permits. Do not equate slot false, nominal last overlap or expired clock with sticky terminal."
+        ],
+        "production_or_acceptance_files": [
+          {
+            "path": "install/mods/SmartMelee/scripts/mods/SmartMelee/SmartMeleeActionTiming.lua",
+            "functions_and_lines": "native_admission146:500-556; departure_ready:263-286"
+          },
+          {
+            "path": "install/mods/SmartMelee/scripts/mods/SmartMelee/SmartMeleeAttackExecutor.lua",
+            "functions_and_lines": "_smart_melee_apply_input:474+; special and normal continuation writers"
+          }
+        ],
+        "native_references": [
+          {
+            "path": "native_source/Darktide-Source-Code-1.13.4/scripts/extension_systems/weapon/actions/action_sweep.lua",
+            "functions_and_lines": "_can_start_stickyness:666-719; _update_hit_stickyness:720-870"
+          },
+          {
+            "path": "native_source/Darktide-Source-Code-1.13.4/scripts/extension_systems/weapon/actions/action_sweep.lua",
+            "functions_and_lines": "start:207-274; finish:403-432; allow_chain_actions:464-475; _process_hit:1330-1443; damage-window exit:932-940"
+          }
+        ],
+        "original_requirement_ids": [
+          2,
+          9,
+          21,
+          22,
+          23,
+          24,
+          44
+        ],
+        "caller_changes": [
+          "Extend existing live ActionSweep.allow_chain_actions gate to both Force Sword sticky settings. The slot may be false after the initial live hit, but the committed action snapshot and is_sticky still govern chain admission. Native allow_chain_actions owns readiness; exact native block/dodge and manual interruption remain possible only where native permits. Do not equate slot false, nominal last overlap or expired clock with sticky terminal."
+        ],
+        "state_transition_invariants": [
+          "No new input writer; current exact action and native running object only; preserve defense and physical input."
+        ],
+        "development_completion_criteria": "Latest branch implements the listed delta in the existing unit; source identity, state transitions and callers agree; no executable validation performed in development.",
+        "future_independent_acceptance": [
+          "Actual sticky state after active slot retires, action context and native allow_chain_actions false/true, same-frame release and legal dodge, actor death and interruption; no unintended normal or special chain."
+        ],
+        "latest_source_precheck": "Read the actual current branch and uncommitted changes for the cited functions before edit; preserve newer equivalent fixes."
+      }
+    },
+    {
+      "source": "validation/requirements_b18/IMPLEMENTATION_WORK_QUEUE.json",
+      "contract": {
+        "existing_unit_id": "MELEE01-STICKY-ADMISSION",
+        "additional_identities": [
+          "powermaul_p1_m1",
+          "powermaul_p1_m2",
+          "saw_p1_m1"
+        ],
+        "precise_delta": [
+          "Use current native action_sweep_component.is_sticky and snapshotted special variant to select correct hit_stickyness_settings. Both P1 shock specials always_sticky for 1 s; Saw normal/AP heavy and heavy push combo always_sticky .425. Native ActionHandler._check_new_actions calls running_action:allow_chain_actions before _check_chain_actions; generic chain_time test alone is insufficient. Sticky start exits damage window before actual attachment ends.",
+          "Extend the existing shared live admission check, not the native table. Deny only automated offensive continuation while native disallow_chain_actions is true; preserve lawful native emergency/manual dodge/block/unwield and actual action finish. Saw explicitly allows dodging with .35 stamina drain, not an automation veto or extra drain. Unknown native state is not a positive offensive admission."
+        ],
+        "production_or_acceptance_files": [
+          {
+            "path": "install/mods/SmartMelee/scripts/mods/SmartMelee/SmartMeleeActionTiming.lua",
+            "functions_and_lines": "native_admission146:500-556"
+          },
+          {
+            "path": "install/mods/SmartMelee/scripts/mods/SmartMelee/SmartMeleeNativeChainRouting.lua",
+            "functions_and_lines": "native_route_search146:343-419"
+          },
+          {
+            "path": "install/mods/SmartMelee/scripts/mods/SmartMelee/SmartMeleeAttackExecutor.lua",
+            "functions_and_lines": "live native admission:415-461"
+          },
+          {
+            "path": "install/mods/SmartMelee/scripts/mods/SmartMelee/SmartMeleeSpecialPostState.lua",
+            "functions_and_lines": "shock_direct_post137:279-338"
+          },
+          {
+            "path": "install/mods/SmartMelee/scripts/mods/SmartMelee/SmartMeleePlanLifecycle.lua",
+            "functions_and_lines": "update_plan:30-323"
+          }
+        ],
+        "native_references": [
+          {
+            "path": "native_source/Darktide-Source-Code-1.13.4/scripts/extension_systems/weapon/actions/action_sweep.lua",
+            "functions_and_lines": "start:258-273; finish:403-430; allow_chain_actions:464-476; _start_hit_stickyness:584-640; _can_start_stickyness:666-714; _update_hit_stickyness:720-877; _exit_damage_window:932-946; _process_hit:1121-1127,1330-1397"
+          },
+          {
+            "path": "native_source/Darktide-Source-Code-1.13.4/scripts/utilities/action/sweep_stickyness.lua",
+            "functions_and_lines": "num_damage_instances_this_frame:41-77"
+          },
+          {
+            "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/power_mauls/powermaul_p1_m1.lua",
+            "functions_and_lines": "mark-specific exact native actions/callbacks in inventory record"
+          },
+          {
+            "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/power_mauls/powermaul_p1_m2.lua",
+            "functions_and_lines": "mark-specific exact native actions/callbacks in inventory record"
+          },
+          {
+            "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/saws/saw_p1_m1.lua",
+            "functions_and_lines": "mark-specific exact native actions/callbacks in inventory record"
+          }
+        ],
+        "original_requirement_ids": [
+          1,
+          2,
+          9,
+          21,
+          22,
+          23,
+          24,
+          44
+        ],
+        "dependencies_to_preserve_or_add": [
+          "C01-HOLD",
+          "C02-CONTEXT"
+        ],
+        "caller_changes": [
+          "Use same live guard at root, continuation and final executor; retain shock direct transaction through native sticky retirement. Replan only from fresh native action/generation."
+        ],
+        "state_transition_invariants": [
+          "No synthetic input stealing manual/defense; no chained attack before actual native unlock; no fake terminal at damage-window exit."
+        ],
+        "development_completion_criteria": [
+          "Both P1 marks and both Saw heavy lanes share exact native live predicate; no independent timer or second owner."
+        ],
+        "future_independent_acceptance": [
+          "Native sticky start/end, early death/abort, dodge and guard, physical takeover; missing or replaced action component fails closed."
+        ],
+        "latest_source_precheck": "Before editing, compare the cited functions in latest actual smartfamily-143-b18 working tree and commits; retain already-correct newer work. Do not reset to 0412-02. Production edits and acceptance edits separate. No validation execution.",
+        "executable_validation_authorized": false,
+        "remaining_source_investigation": []
+      }
+    }
+  ],
+  "latest_state": "PENDING_LATEST_SOURCE_RECONCILIATION",
+  "validation_status": "NOT_ATTEMPTED",
+  "do_not_execute_validation": true,
+  "additive_runtime_feedback": [
+    {
+      "id": "B18-OFFLINE18-MELEE-OFFENSIVE-FIRST-20261207/I",
+      "disposition": "PARTIAL_SOURCE",
+      "contract": "Prefer useful native-legal offensive openings and continuation, without generic RMB preparation solely for proximity or graph availability; compare complete equivalent route timelines including native guard entry/hold/release, push, special activation, windup, sticky timing and recovery. No global block ban, fixed light/heavy rule, new writer, scheduler or TTK engine. Preserve physical manual input, mandatory defense, native guard-associated offensive routes, actual current safety, current committed actions and exact receipts; retire only stale owned automatic guard. Forecast is not observed TTK. Use existing 3 ms shared optional budget.",
+      "record": "validation/requirements_b18/INCIDENT_REQUIREMENTS.json",
+      "acceptance": "NOT_ATTEMPTED",
+      "supplemental_acceptance": "validation/requirements_b18/acceptance/INCIDENT_CASES.json",
+      "remaining": "See separate requirement I remaining_source and exact canonical unit contract; no new unit or denominator."
+    }
+  ]
+}

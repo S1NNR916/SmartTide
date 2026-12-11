@@ -1,0 +1,141 @@
+{
+  "unit_id": "R01-BOLT-VALUE",
+  "canonical_class": "PRODUCTION",
+  "canonical_priority": "P3",
+  "batch_id": "DEV_42",
+  "original_requirement_ids": [],
+  "dependencies_original_union": [
+    "R01-HITSCAN-GEOMETRY",
+    "R01-NATIVE-RECEIPT",
+    "S03-BUDGET"
+  ],
+  "depends_on_batches": [
+    "DEV_17",
+    "DEV_21",
+    "DEV_25"
+  ],
+  "internal_dependency_members": [],
+  "external_evidence_dependencies": [],
+  "binding_resolution_notes": [],
+  "implementation_checklist_deduplicated": [
+    "Extend _damage_type_for caller contract with current actual candidate hit distance and validated live attacker stat_buffs (already read in _estimate_noncrit_damage); for active shoot_hit_scan with native arming configuration follow _fetch_damage_type noncrit branch and scaled threshold exactly. At boundary select native armed type; if distance/buff/type unavailable, do not substitute a guaranteed armed effect. Preserve charged/profile selection and native noncrit behavior. Compare direct damage using actual direct profile, not explosion profile.",
+    "Represent explicit conditional hitscan effect metadata in current mode separately from cadence/family/prediction; bind to exact config. Use native hitmass_consumed_explosion kill/stop templates and penetration.stop_explosion_template, hitmass/armor/attack-result and scaled arming gates. Do not simply mark all armed shots as unconditional circle damage. Mode.explosive and N02 eligibility must distinguish conditional effects; preserve intentional exclusion until exact native accuracy accounting shown.",
+    "Extend existing SmartAoEValue native conditional line/effect valuation with exact Bolt source data. For credible first contact, use native noncrit hitmass budget and consume/stop read-only contract; no native attacks. Only forecast kill vs stop when known noncrit outcome/health and depleted budget justify that branch, with actual explosion profile and radius/LOS; otherwise no guaranteed collateral. World penetration stop depends actual surface and penetration; no wall bypass, no fabricated second hit. M1 vs M2 use exact depth, range, scaled arming, target_index increase and own profiles. Do not blindly reuse Plasma armor-specific unconditional approximation.",
+    "Evaluate direct and conditional opportunity on same current bounded snapshot and shared S03 deadline, preserving first-hit safety and direct weakspot/torso comparison. Carry exact actual shot identity for native receipt separately from damage forecast.",
+    "Update _estimate_noncrit_damage call to _damage_type_for with already-read distance/stat buffs; keep other callers compatible. _weapon_aim_profile/M.describe expose exact selected effect metadata; SmartAoEValue.profile and _evaluate_enemy consume it only in supported modes. N02-ACCURACY extension below controls any eligibility change, no extra trigger."
+  ],
+  "defining_contract": {
+    "source": "validation/requirements_b18/IMPLEMENTATION_WORK_QUEUE.json",
+    "contract": {
+      "unit_id": "R01-BOLT-VALUE",
+      "operation": "ADD_COHERENT_IMPLEMENTATION_UNIT",
+      "priority": "P3",
+      "change_class": "PRODUCTION",
+      "disposition": "CONFIRMED_PRODUCTION_CHANGE_REQUIRED",
+      "original_requirement_ids": [
+        "03",
+        "04",
+        "06",
+        "08",
+        "31",
+        "47"
+      ],
+      "assigned_identities": [
+        "bolter_p1_m1",
+        "bolter_p1_m2",
+        "boltpistol_p1_m1",
+        "boltpistol_p1_m2"
+      ],
+      "latest_source_precheck": "Read latest actual smartfamily-143-b18 source and working tree for the exact owning functions below. The 0412-02 archive is an evidence checkpoint, never a reset target. Preserve newer correct implementation. No executable validation.",
+      "defect": "Native HitScan.process_hits selects damage_type_explode vs damage_type at actual distance with explosion_arming_distance_multiplier (104-108,377-400). _damage_type_for always prioritizes fc.damage_type and ignores distance/armed variant. Additionally SmartFireCycle.describe.explosive considers shell/projectile only and SmartAoEValue.native_profile has no Bolt conditional hitmass/penetration contract. Therefore armed direct type and conditional group effect opportunity are not represented. Native single/auto cadence is correct; do not convert hitscan to projectile/shell.",
+      "production_or_acceptance_files": [
+        {
+          "path": "install/mods/SmartAiming/scripts/mods/SmartAiming/SmartAimingDamageAndWeakspots.lua",
+          "functions_and_lines": "_damage_type_for, _estimate_noncrit_damage 137-174, 242-371"
+        },
+        {
+          "path": "install/mods/SmartAiming/scripts/mods/SmartAiming/SmartFireCycle.lua",
+          "functions_and_lines": "M.describe, M.live_description 333-375, 452-581"
+        },
+        {
+          "path": "install/mods/SmartAiming/scripts/mods/SmartAiming/SmartAoEValue.lua",
+          "functions_and_lines": "native_profile, M.profile, factor_for, M.choose 33-95, 127-151, 211-423"
+        },
+        {
+          "path": "install/mods/SmartAiming/scripts/mods/SmartAiming/SmartAimingTargetEvaluation.lua",
+          "functions_and_lines": "_evaluate_enemy 1128-1155, 1409-1448, 1539-1570"
+        },
+        {
+          "path": "install/mods/PenanceAdvisor/scripts/mods/PenanceAdvisor/modules/veteran_accuracy_finish.lua",
+          "functions_and_lines": "API.primary_offer 324-370"
+        }
+      ],
+      "native_contract_references": [
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/utilities/attack/hit_scan.lua",
+          "functions_and_lines": "process_hits, _fetch_damage_type 53-112, 217-326, 377-400"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/utilities/action/ranged_action.lua",
+          "functions_and_lines": "target_index, explosion_arming_distance, armor_explosion, hitmass_explosion 12-139"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/utilities/attack/hit_mass.lua",
+          "functions_and_lines": "target_hit_mass, consume_hit_mass, hit_mass_limit_reached, stopped_attack 12-112"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/bolters/settings_templates/bolter_hitscan_templates.lua",
+          "functions_and_lines": "hitscan_templates.default_bolter_boltshell [11, 41]"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/bolters/settings_templates/bolter_hitscan_templates.lua",
+          "functions_and_lines": "hitscan_templates.bolter_m2_boltshell [42, 72]"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/bolt_pistols/settings_templates/boltpistol_hitscan_templates.lua",
+          "functions_and_lines": "hitscan_templates.default_boltpistol_hitscan [11, 41]"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/bolt_pistols/settings_templates/boltpistol_hitscan_templates.lua",
+          "functions_and_lines": "hitscan_templates.boltpistol_m2_hitscan [42, 72]"
+        }
+      ],
+      "existing_state": "Current configuration.damage_type, damage_type_explode and hit_scan_template.damage; target actual hit distance/zone/armor and live attacker stat_buffs; existing native damage estimate and AoE shortlist, penetration/conditional explosion templates, existing Veteran opt-in filter.",
+      "required_changes": [
+        "Extend _damage_type_for caller contract with current actual candidate hit distance and validated live attacker stat_buffs (already read in _estimate_noncrit_damage); for active shoot_hit_scan with native arming configuration follow _fetch_damage_type noncrit branch and scaled threshold exactly. At boundary select native armed type; if distance/buff/type unavailable, do not substitute a guaranteed armed effect. Preserve charged/profile selection and native noncrit behavior. Compare direct damage using actual direct profile, not explosion profile.",
+        "Represent explicit conditional hitscan effect metadata in current mode separately from cadence/family/prediction; bind to exact config. Use native hitmass_consumed_explosion kill/stop templates and penetration.stop_explosion_template, hitmass/armor/attack-result and scaled arming gates. Do not simply mark all armed shots as unconditional circle damage. Mode.explosive and N02 eligibility must distinguish conditional effects; preserve intentional exclusion until exact native accuracy accounting shown.",
+        "Extend existing SmartAoEValue native conditional line/effect valuation with exact Bolt source data. For credible first contact, use native noncrit hitmass budget and consume/stop read-only contract; no native attacks. Only forecast kill vs stop when known noncrit outcome/health and depleted budget justify that branch, with actual explosion profile and radius/LOS; otherwise no guaranteed collateral. World penetration stop depends actual surface and penetration; no wall bypass, no fabricated second hit. M1 vs M2 use exact depth, range, scaled arming, target_index increase and own profiles. Do not blindly reuse Plasma armor-specific unconditional approximation.",
+        "Evaluate direct and conditional opportunity on same current bounded snapshot and shared S03 deadline, preserving first-hit safety and direct weakspot/torso comparison. Carry exact actual shot identity for native receipt separately from damage forecast."
+      ],
+      "caller_changes": [
+        "Update _estimate_noncrit_damage call to _damage_type_for with already-read distance/stat buffs; keep other callers compatible. _weapon_aim_profile/M.describe expose exact selected effect metadata; SmartAoEValue.profile and _evaluate_enemy consume it only in supported modes. N02-ACCURACY extension below controls any eligibility change, no extra trigger."
+      ],
+      "state_transition_invariants": [
+        "Armed type requires exact native distance/buff. Explosion depends native result, hitmass and stop, not every hit. No guaranteed penetration or hit receipt. Single-config native cadence and one-round base resource are unchanged."
+      ],
+      "expected_behavior": "All four assigned Bolt marks compare direct native armed/nonarmed type and source-proven conditional effect with unknown fallback; no unconditional explosion credit.",
+      "existing_behavior_to_preserve": [
+        "Actual Bolt hip auto/ADS single and pistol single, native aim/camera, existing Plasma/pellet handling, manual controls, noncrit direct damage and native safety."
+      ],
+      "regression_risks": [
+        "No new native damage calls. Do not regress direct lethal comparisons or count explosion as multiple ranged attacks."
+      ],
+      "development_completion_criteria": [
+        "All four assigned Bolt marks compare direct native armed/nonarmed type and source-proven conditional effect with unknown fallback; no unconditional explosion credit."
+      ],
+      "future_independent_acceptance": [
+        "Below/at/above scaled arming, M1 vs M2, current armor/head/torso, kill vs stop vs dodge, insufficient hitmass depletion, world-stop versus no penetration, native actual hit and explosion outcomes separately; mode/cadence and manual recovery unchanged."
+      ],
+      "depends_on": [
+        "R01-HITSCAN-GEOMETRY",
+        "R01-NATIVE-RECEIPT",
+        "S03-BUDGET"
+      ],
+      "preserve_parent_unit": null
+    }
+  },
+  "additive_contracts": [],
+  "latest_state": "PENDING_LATEST_SOURCE_RECONCILIATION",
+  "validation_status": "NOT_ATTEMPTED",
+  "do_not_execute_validation": true
+}

@@ -1,0 +1,627 @@
+{
+  "unit_id": "R01-CHEM",
+  "canonical_class": "PRODUCTION",
+  "canonical_priority": "P2",
+  "batch_id": "DEV_26",
+  "original_requirement_ids": [
+    3,
+    4,
+    6,
+    7,
+    8,
+    10,
+    23,
+    24,
+    27,
+    31,
+    47
+  ],
+  "dependencies_original_union": [
+    "C01-HOLD",
+    "C02-CONTEXT",
+    "R01-HITSCAN-GEOMETRY",
+    "R01-NATIVE-RECEIPT",
+    "S03-BUDGET"
+  ],
+  "depends_on_batches": [
+    "DEV_01",
+    "DEV_02",
+    "DEV_17",
+    "DEV_21",
+    "DEV_25"
+  ],
+  "internal_dependency_members": [],
+  "external_evidence_dependencies": [],
+  "binding_resolution_notes": [],
+  "implementation_checklist_deduplicated": [
+    "Retain the shell comparison unchanged for verified shell loaders. Add a distinct chemical-mode comparison only from native selected damage/effect, timing and live current mode; do not model as an extra shell pool. Compare with current normal round and honor exact action generation and switch.",
+    "For Dual Stubpistol single-selected arrays, inspect actual selected index and ammo debit from native action. Resolve resources only when exact selected configuration and usage are established. Do not turn unknown multiple arrays into a guessed sum or allow automatic Veteran spend without exact proof.",
+    "Preserve known ordinary and active alternative mode paths. Needle M3 and UI Laspistol P1 M2 remain externally unresolved for backend assignment; no invented mapping.",
+    "Use existing Aiming decision and Core admitted special writer; no second special owner; update SmartFireCycle resource/profile consumers when native selected config is exact.",
+    "Extend existing alternate native-special comparison with distinct twirl route type; do not reuse chemical effect or shell load fields. Use actual native state/ordered hierarchy, twirl .75 -> exact right/left special shot, re-entry and reload/aim chain.",
+    "In SmartFireCycle.resources 585-648 allow known current same-pool native configuration when exact action/index and resource fields prove it; ambiguous or differing pools remain fail-closed. Do not collapse distinct indices.",
+    "Compare admitted current special route versus normal immediate shot using native startup, profile/damage/crit/geometry and actual ammo opportunity cost. Preserve native conditional route and actual selected hand.",
+    "In current fire_route and ResponsiveTrigger keep one existing primary writer; a twirl is not an implicit shot, wait exact native special action; manual twirl remains valid.",
+    "special_value137 calls existing expanded native mode comparator, not shell-only fallback. NativeInput.fire_route / ResponsiveTrigger use exact legal action from same owner and emit no extra trigger. Geometry and receipt adapters use selected special config.",
+    {
+      "function": "SmartFireCycle.effective_action / existing R01-CHEM descriptor",
+      "edit": "Preserve observed active flag and native fire_special_configuration. Add exact per-template typed chemical descriptors based on active item proc buff and selected scan: M1 6/2 +2/+2 buff3 + conditional primer_explosion; M2 6/2 +1/+1 buff3 + conditional primer_gas; M3 6/3 +3/+3 buff2, no death proc. Do not turn unselected alternate/flame/stun definitions into routes."
+    },
+    {
+      "function": "SmartFireCycle.native_dot_snapshot146 and existing SmartDamageEvidence44 report consumers",
+      "edit": "Extend existing typed snapshot validation, only for exact observed buff name, current owner and target, valid native clock, actual interval/duration/count/cap and live source. Toxin stack multiplier and profile come from actual buff; do not use phosphor max1 or warpfire max31 checks for toxin max30. Missing or unmatched native hit/stack owner remains unknown, no synthetic stack or guessed server damage."
+    },
+    {
+      "function": "SmartAimingRuntimeAndLifecycle.special_value137 / existing R01-CHEM ordinary-special decision",
+      "edit": "Add separate typed comparison for actual persistent toggle route (not ranged_load_special). Use current direct native scan estimate, exact ordinary vs special toxin contract and bounded conditional hitmass/death effect opportunity; discount unknown server outcome and use actual effect readback when available. Charge native transition time and keep current mode when advantage not source-supported. Manual Extra priority and native persistent mode across target changes; no auto reset/re-toggle on target change."
+    },
+    {
+      "function": "Existing Core special input and native receipt consumer",
+      "edit": "Use same admitted action_cycle_chem route and exact native state transition acknowledgment; no competing input writer. Do not treat action start as successful toggle or server effect. Retire request on actual cancellation/equipment generation; re-read actual native flag, never write it. M3 template-level fixtures allowed only; do not assign player item by string similarity."
+    },
+    "Existing SmartFireCycle selected mode, native DamageEvidence44 and Aiming target valuation; existing Core special writer and exact native transition owner."
+  ],
+  "defining_contract": {
+    "source": "validation/requirements_b18/IMPLEMENTATION_WORK_QUEUE.json",
+    "contract": {
+      "unit_id": "R01-CHEM",
+      "priority": "P2",
+      "change_class": "production",
+      "disposition": "CONFIRMED_PRODUCTION_CHANGE_REQUIRED",
+      "original_requirement_ids": [
+        3,
+        4,
+        8,
+        31
+      ],
+      "latest_source_precheck": "Read actual latest committed/pushed and uncommitted source, AGENTS.md, CURRENT_SCOPE_143.json and WORK_STATE.md; inspect these exact functions and retain any newer equivalent fix. Do not reset to 0412-02. If resolved, record evidence and skip redundant edit.",
+      "defect": "special_value137 requires shell-specific fields and ranged_load_special; Needle chemical switching has distinct fire_special_configuration. Existing effective_action reads active configuration, but there is no corresponding proactive ordinary vs chemical-mode comparison. Dual Stubpistol single-selected multi-config resource is another exact profile boundary.",
+      "production_or_acceptance_files": [
+        {
+          "path": "install/mods/SmartAiming/scripts/mods/SmartAiming/SmartAimingRuntimeAndLifecycle.lua",
+          "functions_and_lines": "special_value137:1114-1184"
+        },
+        {
+          "path": "install/mods/SmartAiming/scripts/mods/SmartAiming/SmartFireCycle.lua",
+          "functions_and_lines": "effective_action:266-292; fire-family/cadence:266-376,424-500; resources:583-605"
+        },
+        {
+          "path": "install/mods/SmartAiming/scripts/mods/SmartAiming/SmartWeaponProfiles.lua",
+          "functions_and_lines": "native profile:84-167,210-239"
+        },
+        {
+          "path": "install/mods/SmartAiming/scripts/mods/SmartAiming/SmartAimingTargetSelection.lua",
+          "functions_and_lines": "_choose_candidate:700-794; challengers:1348+"
+        },
+        {
+          "path": "install/mods/SmartAiming/scripts/mods/SmartAiming/SmartAimingTriggerAndLedger.lua",
+          "functions_and_lines": "native start/receipt:69-84"
+        }
+      ],
+      "native_references": [
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/needlepistols/needlepistol_p1_m1.lua",
+          "functions_and_lines": "271-283,357-369,519-550,862: cycle chem, actual selected profile"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/needlepistols/needlepistol_p1_m2.lua",
+          "functions_and_lines": "native action_cycle_chem and fire_special_configuration"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/needlepistols/needlepistol_p1_m3.lua",
+          "functions_and_lines": "native template only; item assignment unresolved"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/dual_stub_pistols/dual_stubpistols_p1_m1.lua",
+          "functions_and_lines": "645-898: twirl and native special hitscan, single-selected multi-fire"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/extension_systems/weapon/actions/action_shoot_hit_scan.lua",
+          "functions_and_lines": "native selected fire configuration"
+        },
+        {
+          "path": "native_source/Darktide-Source-Code-1.13.4/scripts/extension_systems/weapon/actions/action_shoot.lua",
+          "functions_and_lines": "native shot and resource"
+        }
+      ],
+      "existing_state": "Existing shell estimator, effective action/config, target/profile, live same weapon/action receipt, ammo resources, native toggle state; current fire_configuration arrays.",
+      "required_changes": [
+        "Retain the shell comparison unchanged for verified shell loaders. Add a distinct chemical-mode comparison only from native selected damage/effect, timing and live current mode; do not model as an extra shell pool. Compare with current normal round and honor exact action generation and switch.",
+        "For Dual Stubpistol single-selected arrays, inspect actual selected index and ammo debit from native action. Resolve resources only when exact selected configuration and usage are established. Do not turn unknown multiple arrays into a guessed sum or allow automatic Veteran spend without exact proof.",
+        "Preserve known ordinary and active alternative mode paths. Needle M3 and UI Laspistol P1 M2 remain externally unresolved for backend assignment; no invented mapping."
+      ],
+      "caller_changes": "Use existing Aiming decision and Core admitted special writer; no second special owner; update SmartFireCycle resource/profile consumers when native selected config is exact.",
+      "state_transition_invariants": [
+        "Same template/config/action and actual pool.",
+        "Utility toggle never treated as attack.",
+        "No assumed poison ticks or backend item identities."
+      ],
+      "expected_behavior": "Supported chem modes and exact selected multi-config resource get explicit current profile/decision; ambiguous configurations remain excluded.",
+      "existing_behavior_to_preserve": "Five alternate-shell mark paths and their actual pools, weakspot/spread/falloff, native cadence and full-auto.",
+      "regression_risks": "False damage credit, unnecessary mode toggle, wrong pool, breaking native automatic continuity.",
+      "development_completion_criteria": "Supported chem modes and exact selected multi-config resource get explicit current profile/decision; ambiguous configurations remain excluded.",
+      "future_independent_acceptance": "M1/M2 current mode, current target effect and actual native config switch, exact ammo/receipt, Dual Stubpistol selected and alternate profiles; independent backend evidence for unresolved M3/UI alias.",
+      "depends_on": [
+        "C01-HOLD",
+        "C02-CONTEXT"
+      ],
+      "executable_validation_authorized": false,
+      "order": 12,
+      "previous_disposition": "CONFIRMED_IMPLEMENTATION_GAP"
+    }
+  },
+  "additive_contracts": [
+    {
+      "source": "validation/requirements_b18/IMPLEMENTATION_WORK_QUEUE.json",
+      "contract": {
+        "unit_id": "R01-CHEM",
+        "operation": "EXTEND_EXISTING",
+        "priority": "P2",
+        "change_class": "PRODUCTION",
+        "disposition": "CONFIRMED_PRODUCTION_CHANGE_REQUIRED",
+        "original_requirement_ids": [
+          3,
+          4,
+          7,
+          8,
+          24,
+          27
+        ],
+        "assigned_identities": [
+          "dual_stubpistols_p1_m1"
+        ],
+        "latest_source_precheck": "Read latest branch, working tree and exact named functions; retain newer fixes. 0412-02 is evidence, not a reset target. Apply only still-missing delta. No candidate execution.",
+        "defect": "Dual Stubpistol twirl is not chemical toggling: shell-only valuation and SmartFireCycle.resources non-alternating multi-entry fallback omit a usable exact ordinary-versus-twirl comparison. Two same-hand fire configs under MultiFireModes.single do not authorize fabricating alternation.",
+        "production_or_acceptance_files": [
+          {
+            "path": "install/mods/SmartAiming/scripts/mods/SmartAiming/SmartFireCycle.lua",
+            "functions_and_lines": "native_state 126-154; resolve 156-264; active_configuration146 296-307; configuration_identity29 314-332; describe 333-375; live_description 452-581; resources 585-648; install 903-912"
+          },
+          {
+            "path": "install/mods/SmartAiming/scripts/mods/SmartAiming/SmartAimingRuntimeAndLifecycle.lua",
+            "functions_and_lines": "_reset_runtime 129-185; fixed update 205; orientation pre_update 471; special_value137 1114-1184; smartdefense_enemy_hint 1187-1206; update 1213; disable 1365-1387"
+          },
+          {
+            "path": "install/mods/SmartAiming/scripts/mods/SmartAiming/SmartAimingNativeInput.lua",
+            "functions_and_lines": "live_validator 354-401; fire_route 402-419; reload_route 420-445; charge_route 446-510; new_lifecycle 522-969"
+          },
+          {
+            "path": "install/mods/SmartAiming/scripts/mods/SmartAiming/ResponsiveTrigger.lua",
+            "functions_and_lines": "native lifecycle 221-312"
+          }
+        ],
+        "native_contract_references": [
+          {
+            "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/dual_stub_pistols/dual_stubpistols_p1_m1.lua",
+            "lines": "1-end",
+            "contract": "Exact checkpoint template; individual action ranges and semantic analysis in this record."
+          },
+          {
+            "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/dual_stub_pistols/settings_templates/dual_stub_pistols_hitscan_templates.lua",
+            "lines": "8-59",
+            "contract": "Ordinary .055 and special .1 native radius; exact selected configuration matters."
+          },
+          {
+            "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/dual_stub_pistols/settings_templates/dual_stub_pistols_damage_profile_templates.lua",
+            "lines": "194+",
+            "contract": "Distinct native special damage profile and ordinary values; do not replace with shell valuation."
+          },
+          {
+            "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_handling_templates/weapon_handling_templates.lua",
+            "lines": "291-344,345-401,686-722,1025-1031",
+            "contract": "Native actual handling definitions for gas burst/stream, dual auto/single/spin, Electrokinetic and Galvanic; effective weapon stats modify applicable parameters."
+          },
+          {
+            "path": "native_source/Darktide-Source-Code-1.13.4/scripts/extension_systems/weapon/actions/action_shoot.lua",
+            "lines": "233-354,481-565,1168-1229",
+            "contract": "Native fixed update selects config before dispatch; _prepare_shooting is not dispatch; index advances; ammo debit can be zero or modified, and valid shot_result drives stats. Grenade ability uses distinct pool."
+          }
+        ],
+        "existing_state": [
+          "Parent native alternate-mode valuation, exact selected config, native twirl right/left actions, native special and ordinary single routes, one shared ammo pool."
+        ],
+        "required_changes": [
+          "Extend existing alternate native-special comparison with distinct twirl route type; do not reuse chemical effect or shell load fields. Use actual native state/ordered hierarchy, twirl .75 -> exact right/left special shot, re-entry and reload/aim chain.",
+          "In SmartFireCycle.resources 585-648 allow known current same-pool native configuration when exact action/index and resource fields prove it; ambiguous or differing pools remain fail-closed. Do not collapse distinct indices.",
+          "Compare admitted current special route versus normal immediate shot using native startup, profile/damage/crit/geometry and actual ammo opportunity cost. Preserve native conditional route and actual selected hand.",
+          "In current fire_route and ResponsiveTrigger keep one existing primary writer; a twirl is not an implicit shot, wait exact native special action; manual twirl remains valid."
+        ],
+        "caller_changes": [
+          "special_value137 calls existing expanded native mode comparator, not shell-only fallback. NativeInput.fire_route / ResponsiveTrigger use exact legal action from same owner and emit no extra trigger. Geometry and receipt adapters use selected special config."
+        ],
+        "state_transition_invariants": [
+          "Native twirl/action/hand identity exact; no generic inferred alternating special; no arbitrary set of native action variables; no forced special on manual conflict."
+        ],
+        "expected_behavior": [
+          "Exact current twirl route compared and admitted by existing native owner, resources selected only with current validated config."
+        ],
+        "existing_behavior_to_preserve": [
+          "Needle chemical unit unchanged, existing ordinary/special native manual route, normal alternating dual single cadence and reload."
+        ],
+        "regression_risks": [
+          "Chemical/twirl conflation, assuming second config from first, repeatedly twirling with no real shooting opportunity, stealing physical extra."
+        ],
+        "development_completion_criteria": [
+          "Exact current twirl route compared and admitted by existing native owner, resources selected only with current validated config."
+        ],
+        "future_independent_acceptance": [
+          "Later native right/left twirl action, normal vs special comparison, reload/aim/physical interruption, actual selected config/debit and terminal; historical special index 1/2 proof distinct, no invented observation."
+        ],
+        "depends_on": [
+          "C01-HOLD",
+          "C02-CONTEXT",
+          "R01-NATIVE-RECEIPT",
+          "R01-HITSCAN-GEOMETRY"
+        ],
+        "preserve_parent_unit": true,
+        "executable_validation_authorized": false,
+        "remaining_source_investigation": [],
+        "existing_unit_id": "R01-CHEM",
+        "additional_identities": [
+          "dual_stubpistols_p1_m1"
+        ],
+        "precise_delta": [
+          "Extend existing alternate native-special comparison with distinct twirl route type; do not reuse chemical effect or shell load fields. Use actual native state/ordered hierarchy, twirl .75 -> exact right/left special shot, re-entry and reload/aim chain.",
+          "In SmartFireCycle.resources 585-648 allow known current same-pool native configuration when exact action/index and resource fields prove it; ambiguous or differing pools remain fail-closed. Do not collapse distinct indices.",
+          "Compare admitted current special route versus normal immediate shot using native startup, profile/damage/crit/geometry and actual ammo opportunity cost. Preserve native conditional route and actual selected hand.",
+          "In current fire_route and ResponsiveTrigger keep one existing primary writer; a twirl is not an implicit shot, wait exact native special action; manual twirl remains valid."
+        ],
+        "native_references": [
+          {
+            "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/dual_stub_pistols/dual_stubpistols_p1_m1.lua",
+            "lines": "1-end",
+            "contract": "Exact checkpoint template; individual action ranges and semantic analysis in this record."
+          },
+          {
+            "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/dual_stub_pistols/settings_templates/dual_stub_pistols_hitscan_templates.lua",
+            "lines": "8-59",
+            "contract": "Ordinary .055 and special .1 native radius; exact selected configuration matters."
+          },
+          {
+            "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/dual_stub_pistols/settings_templates/dual_stub_pistols_damage_profile_templates.lua",
+            "lines": "194+",
+            "contract": "Distinct native special damage profile and ordinary values; do not replace with shell valuation."
+          },
+          {
+            "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_handling_templates/weapon_handling_templates.lua",
+            "lines": "291-344,345-401,686-722,1025-1031",
+            "contract": "Native actual handling definitions for gas burst/stream, dual auto/single/spin, Electrokinetic and Galvanic; effective weapon stats modify applicable parameters."
+          },
+          {
+            "path": "native_source/Darktide-Source-Code-1.13.4/scripts/extension_systems/weapon/actions/action_shoot.lua",
+            "lines": "233-354,481-565,1168-1229",
+            "contract": "Native fixed update selects config before dispatch; _prepare_shooting is not dispatch; index advances; ammo debit can be zero or modified, and valid shot_result drives stats. Grenade ability uses distinct pool."
+          }
+        ],
+        "dependencies_to_preserve_or_add": [
+          "C01-HOLD",
+          "C02-CONTEXT",
+          "R01-NATIVE-RECEIPT",
+          "R01-HITSCAN-GEOMETRY"
+        ],
+        "parent_source": "validation/requirements_b18/IMPLEMENTATION_WORK_QUEUE.json",
+        "parent_original_requirement_ids": [
+          3,
+          4,
+          8,
+          31
+        ]
+      }
+    },
+    {
+      "source": "validation/requirements_b18/IMPLEMENTATION_WORK_QUEUE.json",
+      "contract": {
+        "unit_id": "R01-CHEM",
+        "operation": "EXTEND_EXISTING_UNIT",
+        "priority": "P2",
+        "priority_contract": {
+          "original_priority": "P2",
+          "prior_priority_history": [
+            {
+              "batch": "FINAL",
+              "priority": "P2"
+            },
+            {
+              "batch": "RANGED_02",
+              "priority": "P2"
+            },
+            {
+              "batch": "RANGED_03",
+              "priority": "P2"
+            }
+          ],
+          "decision": "Preserve parent priority and all additive dependencies. Do not overwrite any earlier differing priority; original priority retained here. New work ordered after actual declared dependencies; no additional priority promotion."
+        },
+        "change_class": "PRODUCTION",
+        "disposition": "CONFIRMED_PRODUCTION_CHANGE_REQUIRED",
+        "original_requirement_ids": [
+          3,
+          4,
+          6,
+          8,
+          10,
+          23,
+          24,
+          27,
+          47
+        ],
+        "assigned_identities": [
+          "needlepistol_p1_m1",
+          "needlepistol_p1_m2",
+          "needlepistol_p1_m3"
+        ],
+        "latest_source_precheck": "Read latest branch, committed/pushed/uncommitted state, cited functions and all parent deltas first. If already satisfied, record source evidence and do not duplicate; 0412-02 is not a reset target.",
+        "defect": "Native Needle persistent alternate mode selected already by effective_action, but shell-only special_value137 cannot compare chemical modes; existing DOT snapshot recognizes only warp_fire/phosphor, not source-owned toxin profiles. Exact M3 template differs and item assignment is unavailable. Extend earlier chemical unit without new writer or report hook.",
+        "production_or_acceptance_files": [
+          {
+            "path": "install/mods/SmartAiming/scripts/mods/SmartAiming/SmartFireCycle.lua",
+            "function": "effective_action and native_dot_snapshot146",
+            "lines": [
+              266,
+              293
+            ]
+          },
+          {
+            "path": "install/mods/SmartAiming/scripts/mods/SmartAiming/SmartFireCycle.lua",
+            "function": "native_dot_snapshot146",
+            "lines": [
+              709,
+              768
+            ]
+          },
+          {
+            "path": "install/mods/SmartAiming/scripts/mods/SmartAiming/SmartFireCycle.lua",
+            "function": "install shared observation",
+            "lines": [
+              862,
+              930
+            ]
+          },
+          {
+            "path": "install/mods/SmartAiming/scripts/mods/SmartAiming/SmartAimingRuntimeAndLifecycle.lua",
+            "function": "special_value137/smartdefense_enemy_hint",
+            "lines": [
+              1114,
+              1212
+            ]
+          },
+          {
+            "path": "install/mods/SmartAiming/scripts/mods/SmartAiming/SmartAimingNativeInput.lua",
+            "function": "native special routes",
+            "lines": [
+              241,
+              320
+            ]
+          },
+          {
+            "path": "install/mods/SmartCombatCore/scripts/mods/SmartCombatCore/SmartDamageEvidence44.lua",
+            "function": "install_hooks",
+            "lines": [
+              229,
+              287
+            ]
+          },
+          {
+            "path": "install/mods/SmartCombatCore/scripts/mods/SmartCombatCore/SmartCombatInputAndLifecycle_02.lua",
+            "function": "existing native special ownership",
+            "lines": [
+              1086,
+              1215
+            ]
+          }
+        ],
+        "native_contract_references": [
+          {
+            "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/needlepistols/settings_templates/needlepistol_hitscan_templates.lua",
+            "function": "actual and unselected native scan definitions",
+            "lines": [
+              11,
+              59
+            ]
+          },
+          {
+            "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/needlepistols/settings_templates/needlepistol_damage_profile_templates.lua",
+            "function": "native dart, toxin and effect profiles",
+            "lines": [
+              1,
+              250
+            ]
+          },
+          {
+            "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/buff/weapon_buff_templates.lua",
+            "function": "native proc_buff and cloned mark-specific toxin definitions",
+            "lines": [
+              1333,
+              1435
+            ]
+          },
+          {
+            "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/buff/weapon_buff_templates.lua",
+            "function": "buff2 and buff3 interval contracts",
+            "lines": [
+              1462,
+              1523
+            ]
+          },
+          {
+            "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/buff/weapon_buff_templates.lua",
+            "function": "server death explosion and gas clone",
+            "lines": [
+              1598,
+              1637
+            ]
+          },
+          {
+            "path": "native_source/Darktide-Source-Code-1.13.4/scripts/extension_systems/weapon/actions/action_toggle_weapon_special.lua",
+            "function": "native toggle action",
+            "lines": [
+              1,
+              64
+            ]
+          },
+          {
+            "path": "native_source/Darktide-Source-Code-1.13.4/scripts/extension_systems/weapon/special_classes/weapon_special_activate_toggle.lua",
+            "function": "native persistent special class",
+            "lines": [
+              1,
+              117
+            ]
+          },
+          {
+            "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_handling_templates/weapon_handling_templates.lua",
+            "function": "needlepistol_burst (max1)",
+            "lines": [
+              1018,
+              1024
+            ]
+          },
+          {
+            "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/equipment/weapon_templates/weapon_templates.lua",
+            "function": "registered Needle templates M1/M2/M3",
+            "lines": [
+              341,
+              343
+            ]
+          },
+          {
+            "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/ui/ui_weapon_pattern_settings.lua",
+            "function": "Needle UI patterns: only M1/M2 item mappings",
+            "lines": [
+              962,
+              979
+            ]
+          },
+          {
+            "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/archetype/archetypes/broker_archetype.lua",
+            "function": "Broker family item",
+            "lines": [
+              133,
+              134
+            ]
+          },
+          {
+            "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/weapon_unlock/weapon_unlock_settings_broker.lua",
+            "function": "Broker unlock item",
+            "lines": [
+              108,
+              108
+            ]
+          },
+          {
+            "path": "native_source/Darktide-Source-Code-1.13.4/scripts/settings/buff/broker_buff_utils.lua",
+            "function": "Broker item allowlist M1/M2",
+            "lines": [
+              134,
+              135
+            ]
+          }
+        ],
+        "existing_state": "Retain the existing state structures in the cited functions and parent unit(s); add only the identity-scoped fields specified in required_changes.",
+        "required_changes": [
+          {
+            "function": "SmartFireCycle.effective_action / existing R01-CHEM descriptor",
+            "edit": "Preserve observed active flag and native fire_special_configuration. Add exact per-template typed chemical descriptors based on active item proc buff and selected scan: M1 6/2 +2/+2 buff3 + conditional primer_explosion; M2 6/2 +1/+1 buff3 + conditional primer_gas; M3 6/3 +3/+3 buff2, no death proc. Do not turn unselected alternate/flame/stun definitions into routes."
+          },
+          {
+            "function": "SmartFireCycle.native_dot_snapshot146 and existing SmartDamageEvidence44 report consumers",
+            "edit": "Extend existing typed snapshot validation, only for exact observed buff name, current owner and target, valid native clock, actual interval/duration/count/cap and live source. Toxin stack multiplier and profile come from actual buff; do not use phosphor max1 or warpfire max31 checks for toxin max30. Missing or unmatched native hit/stack owner remains unknown, no synthetic stack or guessed server damage."
+          },
+          {
+            "function": "SmartAimingRuntimeAndLifecycle.special_value137 / existing R01-CHEM ordinary-special decision",
+            "edit": "Add separate typed comparison for actual persistent toggle route (not ranged_load_special). Use current direct native scan estimate, exact ordinary vs special toxin contract and bounded conditional hitmass/death effect opportunity; discount unknown server outcome and use actual effect readback when available. Charge native transition time and keep current mode when advantage not source-supported. Manual Extra priority and native persistent mode across target changes; no auto reset/re-toggle on target change."
+          },
+          {
+            "function": "Existing Core special input and native receipt consumer",
+            "edit": "Use same admitted action_cycle_chem route and exact native state transition acknowledgment; no competing input writer. Do not treat action start as successful toggle or server effect. Retire request on actual cancellation/equipment generation; re-read actual native flag, never write it. M3 template-level fixtures allowed only; do not assign player item by string similarity."
+          }
+        ],
+        "caller_changes": [
+          "Existing SmartFireCycle selected mode, native DamageEvidence44 and Aiming target valuation; existing Core special writer and exact native transition owner."
+        ],
+        "state_transition_invariants": [
+          "One native mode owner, persistent until real manual_toggle or native transition; actual server effects not fabricated; one distinct hit report per actual native identity; no guessed backend."
+        ],
+        "expected_behavior": [
+          "Actual per-mark mode and observed effect contract integrated; no new hook; M3 item remains externally blocked until minimum evidence."
+        ],
+        "existing_behavior_to_preserve": [
+          "Existing correct selected active fire configuration, ordinary single cadence, manual and defense; all earlier R01-CHEM contracts."
+        ],
+        "regression_risks": [
+          "Assuming toxin tick or death effect without hit, repeating toggle, resetting persistent mode, conflating M1/M2/M3, stale buff refs."
+        ],
+        "development_completion_criteria": [
+          "Actual per-mark mode and observed effect contract integrated; no new hook; M3 item remains externally blocked until minimum evidence."
+        ],
+        "future_independent_acceptance": [
+          "Both modes, actual toggle, actual hit/stack owner, critical/weakspot additions, shield/foreign item rejection, server death proc M1/M2 only, actual M3 item.weapon_template witness or explicit blocked; zero fake effect receipts."
+        ],
+        "depends_on": [
+          "C01-HOLD",
+          "C02-CONTEXT",
+          "R01-NATIVE-RECEIPT",
+          "R01-HITSCAN-GEOMETRY",
+          "S03-BUDGET"
+        ],
+        "dependency_additions": [
+          "S03-BUDGET"
+        ],
+        "preserve_parent_unit": true,
+        "executable_validation_authorized": false,
+        "remaining_source_investigation": [],
+        "existing_unit_id": "R01-CHEM",
+        "parent_sources": [
+          {
+            "source": "FINAL",
+            "priority": "P2",
+            "depends_on": [
+              "C01-HOLD",
+              "C02-CONTEXT"
+            ]
+          },
+          {
+            "source": "RANGED_02",
+            "priority": "P2",
+            "depends_on": [
+              "C01-HOLD",
+              "C02-CONTEXT",
+              "R01-NATIVE-RECEIPT",
+              "R01-HITSCAN-GEOMETRY"
+            ]
+          },
+          {
+            "source": "RANGED_03",
+            "priority": "P2",
+            "depends_on": [
+              "C01-HOLD",
+              "C02-CONTEXT",
+              "R01-NATIVE-RECEIPT",
+              "R01-HITSCAN-GEOMETRY"
+            ]
+          }
+        ],
+        "precise_delta": [
+          {
+            "function": "SmartFireCycle.effective_action / existing R01-CHEM descriptor",
+            "edit": "Preserve observed active flag and native fire_special_configuration. Add exact per-template typed chemical descriptors based on active item proc buff and selected scan: M1 6/2 +2/+2 buff3 + conditional primer_explosion; M2 6/2 +1/+1 buff3 + conditional primer_gas; M3 6/3 +3/+3 buff2, no death proc. Do not turn unselected alternate/flame/stun definitions into routes."
+          },
+          {
+            "function": "SmartFireCycle.native_dot_snapshot146 and existing SmartDamageEvidence44 report consumers",
+            "edit": "Extend existing typed snapshot validation, only for exact observed buff name, current owner and target, valid native clock, actual interval/duration/count/cap and live source. Toxin stack multiplier and profile come from actual buff; do not use phosphor max1 or warpfire max31 checks for toxin max30. Missing or unmatched native hit/stack owner remains unknown, no synthetic stack or guessed server damage."
+          },
+          {
+            "function": "SmartAimingRuntimeAndLifecycle.special_value137 / existing R01-CHEM ordinary-special decision",
+            "edit": "Add separate typed comparison for actual persistent toggle route (not ranged_load_special). Use current direct native scan estimate, exact ordinary vs special toxin contract and bounded conditional hitmass/death effect opportunity; discount unknown server outcome and use actual effect readback when available. Charge native transition time and keep current mode when advantage not source-supported. Manual Extra priority and native persistent mode across target changes; no auto reset/re-toggle on target change."
+          },
+          {
+            "function": "Existing Core special input and native receipt consumer",
+            "edit": "Use same admitted action_cycle_chem route and exact native state transition acknowledgment; no competing input writer. Do not treat action start as successful toggle or server effect. Retire request on actual cancellation/equipment generation; re-read actual native flag, never write it. M3 template-level fixtures allowed only; do not assign player item by string similarity."
+          }
+        ]
+      }
+    }
+  ],
+  "latest_state": "PENDING_LATEST_SOURCE_RECONCILIATION",
+  "validation_status": "NOT_ATTEMPTED",
+  "do_not_execute_validation": true
+}

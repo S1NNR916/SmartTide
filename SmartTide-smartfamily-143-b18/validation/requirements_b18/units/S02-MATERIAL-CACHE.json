@@ -1,0 +1,87 @@
+{
+  "unit_id": "S02-MATERIAL-CACHE",
+  "canonical_class": "PRODUCTION",
+  "canonical_priority": "P2",
+  "batch_id": "DEV_20",
+  "original_requirement_ids": [
+    45,
+    46
+  ],
+  "dependencies_original_union": [
+    "S02-CATALOG-IMPORT"
+  ],
+  "depends_on_batches": [
+    "DEV_16"
+  ],
+  "internal_dependency_members": [],
+  "external_evidence_dependencies": [],
+  "binding_resolution_notes": [],
+  "implementation_checklist_deduplicated": [
+    "After existing lane/controller cancellation at disable/unload, invalidate old material cache serial and detach mod._bi_material_targets47. Existing async current()/account/cache identity fence then rejects old completions. Preserve account mutation settlement and do not clear active mutation state.",
+    "Keep static Profiles.by_class root only if it does not retain account/native service; no need to clear immutable native-independent profile definitions. Do not change cap/TTL without evidence.",
+    "Use current runtime.shutdown and existing cache serial guard; no global GC."
+  ],
+  "defining_contract": {
+    "source": "validation/requirements_b18/IMPLEMENTATION_WORK_QUEUE.json",
+    "contract": {
+      "unit_id": "S02-MATERIAL-CACHE",
+      "priority": "P2",
+      "change_class": "production",
+      "disposition": "CONFIRMED_PRODUCTION_CHANGE_REQUIRED",
+      "original_requirement_ids": [
+        45,
+        46
+      ],
+      "latest_source_precheck": "Read actual latest committed/pushed and uncommitted source, AGENTS.md, CURRENT_SCOPE_143.json and WORK_STATE.md; inspect these exact functions and retain any newer equivalent fix. Do not reset to 0412-02. If resolved, record evidence and skip redundant edit.",
+      "defect": "Bounded _bi_material_targets47 stores exact service/account identities and compact target rows across disable; runtime shutdown clears view/item caches but no explicit reset of this root. Even bounded retention of service graph after disable is unnecessary; no evidence it causes historical 1 GiB exhaustion.",
+      "production_or_acceptance_files": [
+        {
+          "path": "install/mods/BetterInventory/scripts/mods/BetterInventory/BetterInventory_h40_crafting117.lua",
+          "functions_and_lines": "material cache:175-220; prepare_material_targets47:247-349+; current serial check:259"
+        },
+        {
+          "path": "install/mods/BetterInventory/scripts/mods/BetterInventory/BetterInventory_runtime.lua",
+          "functions_and_lines": "release_transient_item_caches:103-113; shutdown:1497-1542"
+        },
+        {
+          "path": "install/mods/BetterInventory/scripts/mods/BetterInventory/BetterInventory_account_mutation_guard.lua",
+          "functions_and_lines": "invalidate_economic53:185-209"
+        }
+      ],
+      "native_references": [],
+      "existing_state": "mod._bi_material_targets47 with schema/account/service identity, serial57, targets/shared57; bounds 4096+1024, TTL; static _bi_material_profiles46.",
+      "required_changes": [
+        "After existing lane/controller cancellation at disable/unload, invalidate old material cache serial and detach mod._bi_material_targets47. Existing async current()/account/cache identity fence then rejects old completions. Preserve account mutation settlement and do not clear active mutation state.",
+        "Keep static Profiles.by_class root only if it does not retain account/native service; no need to clear immutable native-independent profile definitions. Do not change cap/TTL without evidence."
+      ],
+      "caller_changes": "Use current runtime.shutdown and existing cache serial guard; no global GC.",
+      "state_transition_invariants": [
+        "Old cache cannot become current after disable.",
+        "Do not alter native/backend mutation state."
+      ],
+      "expected_behavior": "No material-target cache/service root remains owned by disabled module; new active identity reconstructs only through existing read path.",
+      "existing_behavior_to_preserve": "Bounded account/manager identity, native economy and catalog invalidation.",
+      "regression_risks": "Invalidating before existing mutation bookkeeping, over-clearing static profiles.",
+      "development_completion_criteria": "No material-target cache/service root remains owned by disabled module; new active identity reconstructs only through existing read path.",
+      "future_independent_acceptance": "Disable during pending material read, re-enable/new account, no old cache publication; later long-session memory measurements.",
+      "depends_on": [
+        "S02-CATALOG-IMPORT"
+      ],
+      "executable_validation_authorized": false,
+      "order": 20
+    }
+  },
+  "additive_contracts": [],
+  "latest_state": "PENDING_LATEST_SOURCE_RECONCILIATION",
+  "validation_status": "NOT_ATTEMPTED",
+  "do_not_execute_validation": true,
+  "additive_runtime_feedback": [
+    {
+      "id": "B18-OFFLINE10-GAMEPLAY-FEEDBACK-20261206/RUNTIME",
+      "disposition": "PENDING_RECONCILIATION",
+      "contract": "New 713.2 MiB sampled max and 590.8 PAUSED at displayed 640 resume threshold: reconcile transition/publication order without assuming a defect; bounded resource ownership and active operations.",
+      "record": "validation/requirements_b18/INCIDENT_REQUIREMENTS.json",
+      "acceptance": "NOT_ATTEMPTED"
+    }
+  ]
+}
