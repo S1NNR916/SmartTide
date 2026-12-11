@@ -2,6 +2,16 @@
   "status": "NOT_ATTEMPTED",
   "cases": [
     {
+      "id": "B18-MISSING-MK-NO-PHYSICAL-FALLBACK",
+      "expected": "Complete native owner coverage with an absent Mk permits the existing exact collection purchase. No pre-existing physical bridge or retirement XP is inferred. A partial inventory keeps the linked dependency unresolved.",
+      "executable_status": "NOT_ATTEMPTED"
+    },
+    {
+      "id": "B18-EXTRACTION-PREPARATION-NATIVE-ACK",
+      "expected": "Check the exact owner wallet, combined remaining rarity cost, current quote and reserve equality. Persist intent before native dispatch. Missing ACK or an ACK for another item leaves the attempt fenced. Exact persisted ACK and same-item native readback settle the rarity step on recovery without replay.",
+      "executable_status": "NOT_ATTEMPTED"
+    },
+    {
       "id": "B18-LINKED-FRONTIER-EQUIVALENT-REFRESH",
       "expected": "Suspend a linked acquisition search with unexplored exclusions. Reenter with equivalent native copies and the same exact owner, marks, offer, rotation and policy. Replay ordered physical alternatives with fresh quotes and continue the unprocessed nodes in the original order.",
       "executable_status": "NOT_ATTEMPTED"

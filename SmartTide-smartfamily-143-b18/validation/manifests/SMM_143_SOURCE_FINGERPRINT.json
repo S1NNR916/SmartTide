@@ -1,11 +1,11 @@
 {
   "build": "R9_SMM_143_FIX_B18",
   "sync_status": "GIT_DEVELOPMENT",
-  "source_sha256": "3312497edae42b71f8deef64c20c4f885ea0798b77218a3afd1d99bbbc7da576",
+  "source_sha256": "bdaf03f82b96175f432fd70537fea58c0825ed151052057625d30f017d72b18e",
   "files": 1243,
   "scope": "Canonical install/mods bytes with BetterInventory marker line 2 excluded.",
-  "betterinventory_actual_sha256": "404561092aa9371291c5d5b93d1465b6269bab8038be9f20b72b77acc2cbaab2",
-  "betterinventory_marker_sha256": "fddcb15da58cb69528f2e99ca467eb8d7c960ed30a322013063d5ac4d66a93c8",
+  "betterinventory_actual_sha256": "d62108e5891c151e9e1e460881d8f79a1e2ea59ce55f4a0f52b60bd206f943e0",
+  "betterinventory_marker_sha256": "6227212b220b6e6ba5d3034eb51896c2c9fa0b6d5d99a336aed17c1adcff90db",
   "simple_assets": {
     "version": "2.0.1",
     "archive_sha256": "c8187626c421737d30575786220b7e0874fafd7e0052bfdeb91ed6827279dae2",

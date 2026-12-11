@@ -2283,7 +2283,11 @@ function Lifecycle.linked_options72(mod,state,c,curio_store,marks,row,rules,weap
     if #entries>24 then return out,'LINKED_ASSIGNMENT_BOUND72' end
     if missing then
         if counts[target] then return out,'LINKED_MISSING_ALREADY_COVERED78' end
-        if #entries==0 then return out,'LINKED_NOT_REQUIRED72' end
+        if physical_target==0 then
+            -- A verified absent Mk can be bought for collection coverage.
+            -- It creates no pre-existing physical source for a linked XP route.
+            return out,state.scan_complete60==true and 'LINKED_NOT_REQUIRED72' or 'LINKED_OWNER_EVIDENCE_UNKNOWN72'
+        end
         if physical_target~=1 or not fallback or fallback.verdict.status~='not_god' then return out,'LINKED_MISSING_VARIANT_UNPROVEN78' end
         -- Keep the native free assignment owner authoritative. A qualified
         -- owned-only step, or unknown owned coverage, cannot be bypassed by BUY.
@@ -6516,6 +6520,7 @@ function Lifecycle.migrate_ordinary32(mod, token, curio_store, audit_only, plann
                 local entry=entries[plan.old]
                 local _,route=pair_ok(entry,entries[plan.new],weapon,curio,plan)
                 if route=="REPLACED_KEEP_NEEDED" then
+                    if plan.preparation61 then return 'PREPARATION_SETTLEMENT_PENDING82' end
                     local p=local_profile()
                     if not protection(plan,entries,weapon,curio,p,character_data()) then return "MIGRATION_REFERENCES_CHANGED" end
                     if not write_intent(plan.old,nil) then return "MIGRATION_JOURNAL_UNVERIFIED" end
@@ -6561,12 +6566,23 @@ function Lifecycle.migrate_ordinary32(mod, token, curio_store, audit_only, plann
                                 local p=plan.preparation61
                                 if p.pattern~=old61.parent_pattern or p.owner~=owner or p.gear~=plan.old or p.target~=p.before+1
                                     or p.power~=old61.item_level or rarity~=p.target then return 'PREPARATION_READBACK_PENDING_NO_RESEND61' end
+                                if p.acknowledged82~=true then return 'PREPARATION_NATIVE_ACK_PENDING82' end
+                                if p.master~=(old61.item.name or old61.item.id) or p.template~=old61.weapon_template then
+                                    return 'PREPARATION_READBACK_IDENTITY_CHANGED82'
+                                end
+                                local disk_ok,disk=pcall(Application.user_setting,'mods_settings',mod:get_name(),setting)
+                                local persisted=disk_ok and type(disk)=='table' and disk[plan.old]
+                                if type(persisted)~='table' or type(persisted.preparation61)~='table'
+                                    or not table.equals(persisted.preparation61,p) then return 'PREPARATION_ACK_NOT_DURABLE82' end
                                 plan.preparation61=nil
                                 if not write_intent(plan.old,plan) then return 'PREPARATION_SETTLEMENT_PERSIST_FAILED61' end
                             end
                             if rarity>=minimum then
                                 disposition34='MASTERY'
                                 return settle('MASTERY',sacrifice(mod,old61,bundle.tracks[old61.parent_pattern],native_preflight,plan,token,curio_store))
+                            end
+                            if plan.progression61 and plan.progression61.wave~=bundle.plan.current_stage then
+                                return 'PREPARATION_PROGRESSION_WAVE_CHANGED82'
                             end
                             -- Use only the exact native next rarity quote. No empty/unknown quote is free.
                             local costs=rarity_step_cost(old61.item)
@@ -6575,25 +6591,71 @@ function Lifecycle.migrate_ordinary32(mod, token, curio_store, audit_only, plann
                             if not cost then return 'PREPARATION_NATIVE_QUOTE_UNAVAILABLE61' end
                             local crafting=Managers and Managers.data_service and Managers.data_service.crafting
                             if not crafting or type(crafting.upgrade_weapon_rarity)~='function' then return 'PREPARATION_NATIVE_API_UNAVAILABLE61' end
+                            local guard=callback('mutation_guard63')
+                            local inventory_generation=mod.penance_inventory_generation67()
+                            local gear_mutation=mod.background_gear_mutation75()
+                            local wallet_generation=guard and type(guard.wallet_generation66)=='function' and guard.wallet_generation66() or nil
+                            if inventory_generation==nil or gear_mutation==nil or wallet_generation==nil then return 'PREPARATION_NATIVE_GENERATION_UNKNOWN82' end
                             return Lifecycle.owner_wallet61(owner):next(function(wallet)
-                                if not wallet or not current() then return 'PREPARATION_OWNER_WALLET_UNKNOWN61' end
+                                if not wallet or type(wallet.scope62)~='table' or not wallet.scope62.credits
+                                    or not wallet.scope62.plasteel or not wallet.scope62.diamantine or not current() then
+                                    return 'PREPARATION_OWNER_WALLET_UNKNOWN61'
+                                end
+                                local links=bundle.state.progression_links61
+                                local link=links and links[plan.old]
+                                if link and link.wallet_scope72 and not table.equals(link.wallet_scope72,wallet.scope62) then
+                                    return 'PREPARATION_WALLET_SCOPE_CHANGED82'
+                                end
                                 return fresh():next(function(observed)
                                 local now,nw,nc=get_entries(observed)
                                 local check_old=now and now[plan.old]
                                 if not check_old or check_old.rarity~=rarity or check_old.item_level~=old61.item_level
                                     or not protection(plan,now,nw,nc,local_profile(),character_data()) then return 'PREPARATION_CONTEXT_CHANGED61' end
+                                local master=check_old.item.name or check_old.item.id
+                                if type(master)~='string' or type(check_old.weapon_template)~='string' then return 'PREPARATION_ITEM_IDENTITY_UNKNOWN82' end
                                 local live=rarity_step_cost(check_old.item)
                                 local check=type(live)=='table' and #live>0 and Economy.normalize_cost_lines(live)
                                 if not check or check.credits~=cost.credits or check.plasteel~=cost.plasteel or check.diamantine~=cost.diamantine
                                     or Lifecycle.mastery_native_minimum()~=minimum then return 'PREPARATION_QUOTE_CHANGED61' end
-                                local allowed,why=Reserve124.can_spend_for(wallet,cost,step.policy)
+                                if Managers.data_service.crafting~=crafting or inventory_generation~=mod.penance_inventory_generation67()
+                                    or gear_mutation~=mod.background_gear_mutation75() or wallet_generation~=guard.wallet_generation66()
+                                    or guard.has_pending() then return 'PREPARATION_NATIVE_GENERATION_CHANGED82' end
+                                local native_crafting=Managers.backend and Managers.backend.interfaces and Managers.backend.interfaces.crafting
+                                local all_costs=native_crafting and type(native_crafting.crafting_costs)=='function' and native_crafting:crafting_costs()
+                                local weapon_costs=type(all_costs)=='table' and all_costs.weapon
+                                local base=tonumber(check_old.item.baseItemLevel)
+                                local combined=base and Economy.rarity_path_cost(weapon_costs,rarity,minimum,base)
+                                local first=base and Economy.rarity_path_cost(weapon_costs,rarity,rarity+1,base)
+                                if not combined or not first or not table.equals(first,check) then return 'PREPARATION_COMBINED_NATIVE_QUOTE_UNKNOWN82' end
+                                local allowed,why=Reserve124.can_spend_for(wallet,combined,step.policy)
                                 if not allowed then return 'PREPARATION_RESERVE61:'..tostring(why) end
-                                plan.preparation61={owner=owner,gear=plan.old,pattern=old61.parent_pattern,before=rarity,target=rarity+1,power=old61.item_level}
+                                local preparation={owner=owner,gear=plan.old,pattern=old61.parent_pattern,before=rarity,target=rarity+1,
+                                    power=old61.item_level,master=master,template=check_old.weapon_template,
+                                    cost=check,remaining_cost=combined,policy=step.policy,wallet_scope=table.clone(wallet.scope62)}
+                                plan.preparation61=preparation
                                 if not write_intent(plan.old,plan) then return 'PREPARATION_INTENT_PERSIST_FAILED61' end
-                                log_info(mod,'ACTIVE_WAVE='..bundle.plan.current_stage..' MASTERY_FAMILY='..step.pattern..' ACQUISITION_PRIORITY=1 SELECTED_ECONOMIC_ROUTE=OWNED_MINIMUM_PREPARATION61 gear='..plan.old..' rarity='..rarity..' target='..(rarity+1))
+                                log_info(mod,'ACTIVE_WAVE='..bundle.plan.current_stage..' MASTERY_FAMILY='..step.pattern..' ACQUISITION_PRIORITY=1 SELECTED_ECONOMIC_ROUTE=OWNED_MINIMUM_PREPARATION61 rarity='..rarity..' target='..(rarity+1))
                                 local function dispatch()return crafting:upgrade_weapon_rarity(plan.old,live)end
-                                local native=Lifecycle.menu56 and Lifecycle.menu56.dispatch(dispatch) or call_method(crafting,crafting.upgrade_weapon_rarity,plan.old,live)
-                                return native:next(function()
+                                local dispatched=Lifecycle.menu56 and Lifecycle.menu56.dispatch(dispatch) or call_method(crafting,crafting.upgrade_weapon_rarity,plan.old,live)
+                                return dispatched:next(function(result)
+                                    local items=type(result)=='table' and result.items
+                                    local item=type(items)=='table' and #items==1 and items[1]
+                                    local raw=type(item)=='table' and item.gear
+                                    local item_id=gear_id_of(item)
+                                    if type(raw)~='table' or (gear_id_of(raw) or item_id)~=plan.old
+                                        or item_id and item_id~=plan.old or tostring(raw.characterId or raw.character_id or '')~=owner then
+                                        return 'PREPARATION_NATIVE_ACK_PENDING82'
+                                    end
+                                    for k in pairs(items) do if k~=1 then return 'PREPARATION_NATIVE_ACK_PENDING82' end end
+                                    local intents=read_intents()
+                                    local record=intents and intents[plan.old]
+                                    if not current() or type(record)~='table' or not table.equals(record,plan)
+                                        or type(record.preparation61)~='table' or not table.equals(record.preparation61,preparation) then
+                                        return 'PREPARATION_ACK_CONTEXT_CHANGED82'
+                                    end
+                                    plan=table.clone(plan)
+                                    plan.preparation61.acknowledged82=true
+                                    if not write_intent(plan.old,plan) then return 'PREPARATION_ACK_NOT_DURABLE82' end
                                     local store=Managers and Managers.data_service and Managers.data_service.store
                                     if store and type(store.invalidate_wallets_cache)=='function' then store:invalidate_wallets_cache() end
                                     refresh_after_mutation()
