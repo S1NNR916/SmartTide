@@ -6657,15 +6657,9 @@ function Lifecycle.migrate_ordinary32(mod, token, curio_store, audit_only, plann
                                 local function dispatch()return crafting:upgrade_weapon_rarity(plan.old,live)end
                                 local dispatched=Lifecycle.menu56 and Lifecycle.menu56.dispatch(dispatch) or call_method(crafting,crafting.upgrade_weapon_rarity,plan.old,live)
                                 return dispatched:next(function(result)
-                                    local items=type(result)=='table' and result.items
-                                    local item=type(items)=='table' and #items==1 and items[1]
-                                    local raw=type(item)=='table' and item.gear
-                                    local item_id=gear_id_of(item)
-                                    if type(raw)~='table' or (gear_id_of(raw) or item_id)~=plan.old
-                                        or item_id and item_id~=plan.old or tostring(raw.characterId or raw.character_id or '')~=owner then
+                                    if not Lifecycle.cleanup_safety28.crafting_item_ack_owner83(result,plan.old,owner) then
                                         return 'PREPARATION_NATIVE_ACK_PENDING82'
                                     end
-                                    for k in pairs(items) do if k~=1 then return 'PREPARATION_NATIVE_ACK_PENDING82' end end
                                     local intents=read_intents()
                                     local record=intents and intents[plan.old]
                                     if not current() or type(record)~='table' or not table.equals(record,plan)

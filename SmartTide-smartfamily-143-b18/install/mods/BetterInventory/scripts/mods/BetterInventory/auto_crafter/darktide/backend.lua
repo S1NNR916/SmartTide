@@ -2217,7 +2217,7 @@ function Backend.new(dependencies)
 		return raw_cost
 	end
 
-	function backend:upgrade_weapon_rarity(gear_id)
+	function backend:upgrade_weapon_rarity(gear_id, expected_cost)
 		if not nonempty_string(gear_id) then
 			return rejected("gear id unavailable for rarity upgrade")
 		end
@@ -2249,6 +2249,9 @@ function Backend.new(dependencies)
 
 		if not costs_ok or type(costs) ~= "table" then
 			return rejected("rarity upgrade costs unavailable for gear: " .. tostring(gear_id))
+		end
+		if expected_cost ~= nil and not table.equals(costs, expected_cost) then
+			return rejected("rarity upgrade native quote changed")
 		end
 
 		return self:_mutate("crafting", "upgrade_weapon_rarity", gear_id, costs):catch(function (error_value)

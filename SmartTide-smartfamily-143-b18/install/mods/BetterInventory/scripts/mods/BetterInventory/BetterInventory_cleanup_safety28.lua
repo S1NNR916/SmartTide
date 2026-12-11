@@ -139,6 +139,18 @@ function Safety.flush_setting72(mod,key,expected)
     end)
     return ok and verified==true
 end
+
+function Safety.crafting_item_ack_owner83(result,gear_id,owner)
+    local items=type(result)=='table' and result.items
+    local item=type(items)=='table' and #items==1 and items[1]
+    local raw=type(item)=='table' and item.gear
+    if type(raw)~='table' or tostring(raw.characterId or raw.character_id or '')~=owner then return false end
+    local item_id=item.gear_id or item.gearId or item.uuid
+    local raw_id=raw.gear_id or raw.gearId or raw.uuid
+    if (raw_id or item_id)~=gear_id or item_id and item_id~=gear_id then return false end
+    for key in pairs(items) do if key~=1 then return false end end
+    return true
+end
 -- Preserve the exact paid quote and its native wallet scopes alongside
 -- the physical route, rather than relying on a transient selected offer.
 local function progression_quote_valid72(r)

@@ -648,6 +648,12 @@ function Farm.run(mod,token,deps)
             return Promise.resolved(hold('FODDER_PHASE_UNKNOWN_NO_REPLAY64'))
         end
         local function continue64()
+            if r.status=='upgrade_awaited' then
+                local ack=r.upgrade_ack83
+                if type(ack)~='table' or ack.owner~=owner or ack.gear~=id or ack.before~=r.rarity_before then
+                    return Promise.resolved(hold('FODDER_PREPARATION_ACK_PENDING83'))
+                end
+            end
             return snapshot():next(function(state)
                 return read_gear():next(function(raw)
                     local item,rarity,exp=actual_item(raw[id])
@@ -657,9 +663,14 @@ function Farm.run(mod,token,deps)
                         r.purchase_rarity=rarity;r.purchase_expertise=exp
                         if not durable('purchase_confirmed') then return hold('PURCHASE_READBACK_PERSIST_FAILED64') end
                     elseif r.status=='upgrade_awaited' then
-                        if rarity~=r.rarity_before+1 or exp~=r.purchase_expertise then return hold('RARITY_DISPATCH_UNCERTAIN_NO_REPLAY64') end
+                        if type(r.rarity_before)~='number' or rarity~=r.rarity_before+1 or exp~=r.purchase_expertise then
+                            return hold('FODDER_PREPARATION_READBACK_PENDING83')
+                        end
                         r.rarity_after=rarity
-                        if not durable('rarity_verified') then return hold('RARITY_READBACK_PERSIST_FAILED64') end
+                        if not durable('rarity_verified') then
+                            r.status='upgrade_awaited';r.rarity_after=nil
+                            return hold('RARITY_READBACK_PERSIST_FAILED64')
+                        end
                     elseif exp~=r.purchase_expertise or (r.rarity_after or r.purchase_rarity)~=rarity then
                         return hold('FODDER_IDENTITY_CHANGED64')
                     end
@@ -695,15 +706,39 @@ function Farm.run(mod,token,deps)
                             if not floor or not deps.progression_current60() then return hold('FODDER_MUTATION_CONTEXT_DEFERRED64') end
                             if rarity<rules.min_rarity then
                                 if remaining<2 then return hold('FODDER_PREPARATION_BUDGET64') end
-                                local cost=deps.backend:mastery_rarity_path_quote(id,rules.min_rarity)
-                                if not cost then return hold('FODDER_NATIVE_PREPARATION_QUOTE_UNKNOWN64') end
+                                local generation=type(mod.background_gear_mutation75)=='function' and mod.background_gear_mutation75()
+                                if type(generation)~='number' then return hold('FODDER_PREPARATION_GENERATION_UNKNOWN83') end
                                 return deps.owner_wallets62(state):next(function(wallets)
                                     local wallet=wallets and wallets[owner]
+                                    if not current() or not deps.progression_current60() or generation~=mod.background_gear_mutation75() then
+                                        return hold('FODDER_PREPARATION_CONTEXT_CHANGED64')
+                                    end
+                                    if type(wallet)~='table' or type(wallet.scope62)~='table' then
+                                        return hold('FODDER_PREPARATION_WALLET_SCOPE_UNKNOWN83')
+                                    end
+                                    local cost=deps.backend:mastery_rarity_path_quote(id,rules.min_rarity)
+                                    local first=deps.backend:mastery_rarity_path_quote(id,rarity+1)
+                                    local recipe=deps.backend:rarity_upgrade_quote(id)
+                                    local step_cost=Economy.normalize_cost_lines(recipe)
+                                    if not cost or not first or not step_cost or not table.equals(first,step_cost) then
+                                        return hold('FODDER_NATIVE_PREPARATION_QUOTE_UNKNOWN64')
+                                    end
                                     if not deps.policy.reserve(wallet,cost,floor) then return hold('FODDER_PREPARATION_RESERVE64') end
-                                    if not current() or not deps.progression_current60() then return hold('FODDER_PREPARATION_CONTEXT_CHANGED64') end
                                     r.rarity_before=rarity;r.rarity_after=nil
+                                    r.upgrade_ack83=nil
+                                    r.rarity_quote83={next_cost=step_cost,remaining_cost=cost,policy=row.policy,
+                                        wallet_scope=table.clone(wallet.scope62),wave=live.current_stage}
                                     if not durable('upgrade_awaited') then return hold('FODDER_PREPARATION_INTENT_PERSIST_FAILED64') end
-                                    return deps.backend:upgrade_weapon_rarity(id):next(function()
+                                    return deps.backend:upgrade_weapon_rarity(id,recipe):next(function(response)
+                                        if not current() or mstate.fodder_intent~=r or r.status~='upgrade_awaited'
+                                            or not Safety37.crafting_item_ack_owner83(response,id,owner) then
+                                            return hold('FODDER_PREPARATION_ACK_PENDING83')
+                                        end
+                                        r.upgrade_ack83={owner=owner,gear=id,before=rarity}
+                                        if not deps.persist() then
+                                            r.upgrade_ack83=nil
+                                            return hold('FODDER_PREPARATION_ACK_NOT_DURABLE83')
+                                        end
                                         remaining=remaining-1;result.writes=result.writes+1
                                         deps.refresh_after_mutation()
                                         return continue64()

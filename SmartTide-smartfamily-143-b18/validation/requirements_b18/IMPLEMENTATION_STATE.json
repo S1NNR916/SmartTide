@@ -2325,6 +2325,11 @@
         "implemented": "Weapon107 standard keeper power/rarity lane uses the current exact global power plan, native gear and mastery cap, fresh recipe quote, actual owner wallet, standard reserve, report priority and existing arbiter. Durable exact WEAPON107 intent and ACK; read-only recovery, exact native gear/wallet readback; H40 and AutoCrafter same-item fence.",
         "remaining_source": "Other legacy paid lanes not fully integrated. Nonlocal character-scoped wallet debit, incomplete native ACK and uncertain dispatch remain fenced. External response shapes and native settlement still untested.",
         "external_acceptance": "NOT_ATTEMPTED"
+      },
+      "h40_fodder_preparation": {
+        "status": "SOURCE_IMPLEMENTED",
+        "implemented": "The active H40 acquired-fodder preparation owner binds the current wave, exact-owner wallet scopes, native next-step recipe and affordable combined rarity path to a durable intent. Recover a preparation step only with exact native item acknowledgement and fresh rarity and expertise readback.",
+        "external_acceptance": "NOT_ATTEMPTED"
       }
     },
     "holy_return_progress": {

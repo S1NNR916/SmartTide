@@ -2,6 +2,11 @@
   "status": "NOT_ATTEMPTED",
   "cases": [
     {
+      "id": "B18-H40-FODDER-PREPARATION-ACK",
+      "expected": "Read the selected owner's wallet and reject changed inventory generation. Bind native next-step costs to the combined remaining rarity path and current wave policy. Verify reserve equality and genuine free costs. Missing, mixed-item or wrong-owner ACK and previously awaited rows without ACK cannot settle even after observed rarity growth. Durable exact ACK resumes same-item rarity and expertise readback without replay.",
+      "executable_status": "NOT_ATTEMPTED"
+    },
+    {
       "id": "B18-PROGRESSION-DUAL-JOURNAL-RECOVERY",
       "expected": "Interrupted durable migration removal after a settled purchase keeps the exact obsolete, keeper, acquired and linked conversion roles reserved. The purchase receipt survives expired offer pruning and account history reduction. Resume through the existing terminal readback with no replay of purchase, extraction or reward mutations. Durable migration removal releases roles and permits normal receipt retention.",
       "executable_status": "NOT_ATTEMPTED"
