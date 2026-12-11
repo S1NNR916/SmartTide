@@ -1,15 +1,15 @@
 # Smart Family 1.4.3 B18
 
-Use the verified complete B18 snapshot against exact native 1.14.2. No Git or remote synchronization. Preserve the input ZIP. See [`WORK_STATE.md`](../validation/WORK_STATE.md) for the next eligible work and blockers and [`candidate_identity.json`](../validation/candidate_identity.json) for the current identity.
+Continue from the latest verified `smartfamily-development` commit against exact native 1.14.2. The original OFFLINE-79 archive is retained in the repository's `inputs/` directory and the immutable import is on `offline79-base`. See [`WORK_STATE.md`](../validation/WORK_STATE.md) for the next eligible work and blockers and [`candidate_identity.json`](../validation/candidate_identity.json) for the current source identity.
 
 - Replacement and global progression follow [`INVENTORY_POLICY.md`](../validation/requirements_b18/INVENTORY_POLICY.md). Use the existing assignment, reference migration, acknowledged retirement and account arbiter owners.
 - Advance eligible original and migration work independently. Read the selected [`unit contract`](../validation/requirements_b18/units/), [`implementation state`](../validation/requirements_b18/IMPLEMENTATION_STATE.json), [`batch dependencies`](../validation/requirements_b18/IMPLEMENTATION_BATCHES.json), [`work queue`](../validation/requirements_b18/IMPLEMENTATION_WORK_QUEUE.json), and [`migration queue`](../validation/migration_114/MIGRATION_WORK_QUEUE.json).
 - [`Current scope`](../validation/CURRENT_SCOPE_143.json) and [`acceptance requirements`](../validation/requirements_b18/ACCEPTANCE_REQUIREMENTS.md) define proof obligations. [`AGENTS.md`](../AGENTS.md) governs development and the external validation boundary.
 
-Package statically from the isolated worktree (Python 3.11+):
+When an installation package is requested, package statically from the isolated worktree (Python 3.11+):
 
 ```sh
-python validation/package_current18.py --baseline /path/to/input.zip --baseline-sha256 <VERIFIED_INPUT_SHA256> --checkpoint OFFLINE-79 --checkpoint-date YYYY-MM-DD --out /path/to/SmartTide-smartfamily-143-b18-OFFLINE-79.zip
+python validation/package_current18.py --baseline /path/to/input.zip --baseline-sha256 <VERIFIED_INPUT_SHA256> --checkpoint <NEXT_CHECKPOINT> --checkpoint-date YYYY-MM-DD --out /path/to/output.zip
 ```
 
 Use the actual next checkpoint and date. The command refreshes current identities and verifies every archived file. It does not execute acceptance.

@@ -4,10 +4,10 @@ Use [docs/START_HERE.md](docs/START_HERE.md) for the current snapshot, next work
 
 ## Workflow and verification
 
-- Use only the supplied complete ZIP. Verify its exact SHA-256 before extraction and preserve the original archive. Extract once in an isolated worktree. No Git, remote synchronization or historical reconstruction.
+- Preserve the verified OFFLINE-79 archive and its exact import on `offline79-base`. Continue from the latest verified `smartfamily-development` commit in the existing private repository. Use incremental commits and verify published refs.
 - Read targeted fields and relevant source only. Use existing dependency and acceptance inventories. Review coupled interfaces and original requirement denominators. Update affected current state and concise scope after coherent changes.
 - Work in DEVELOPMENT. Source reading and edits, hashing, structural checks and current snapshot packaging are authorized. Do not execute Lua, the game, compilers, harnesses, benchmarks, profilers, backend/account mutations, or install toolchains. External acceptance and release are separately authorized. Use current-candidate evidence only. Keep controlled, native runtime and memory acceptance distinct.
-- Keep B18, the pinned native tree and authorized component policy. Preserve line endings, native identifiers and third-party bytes except explicitly authorized scoped repairs. Preserve SimpleAssets ordering and frozen component scope. Keep private raw logs and temporary diffs outside the snapshot. Regenerate the current identities with `validation/package_current18.py` from the exact supplied predecessor; exclude BetterInventory marker line 2 from canonical hashing. Retain the clean layout and no historical evidence.
+- Keep B18, the pinned native tree and authorized component policy. Preserve line endings, native identifiers and third-party bytes except explicitly authorized scoped repairs. Preserve SimpleAssets ordering and frozen component scope. Keep private raw logs and temporary diffs outside Git. Exclude BetterInventory marker line 2 from canonical hashing. Use `validation/package_current18.py` with the exact verified predecessor only when an installation package is requested.
 
 ## Production invariants
 

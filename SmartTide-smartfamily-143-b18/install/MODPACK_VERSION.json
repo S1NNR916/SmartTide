@@ -49,8 +49,7 @@
     }
   },
   "modified_modules": [
-    "BetterInventory",
-    "TalentRefundBelow"
+    "BetterInventory"
   ],
   "validation_execution_owner": "EXTERNAL",
   "validation_status": "NOT_ATTEMPTED",
@@ -59,21 +58,21 @@
   "physical_mod_folders": 56,
   "lua_source_files": 975,
   "live_verified": false,
-  "verification_scope": "Current offline development snapshot, static structural verification only; native reference preserved.",
+  "verification_scope": "Git development, static byte and source structure verification only; native reference preserved.",
   "release_gate": "OFFLINE_DEVELOPMENT",
   "release_pass": false,
-  "source_sha256": "fbd85baed734dee5d759a79ba1b5a26f7ba75e7cc4111bd6dc77d8eaa78dbdd5",
+  "source_sha256": "9cdab9e88b7b8eda71837fa7a7bc01137b46755a5f085465658757c78fd88bb9",
   "source_identity_scope": "Canonical install/mods bytes with BetterInventory marker line 2 excluded.",
   "metadata_only_modules": [],
   "component_version_scope": "Historical component versions. Current offline changes are identified by source SHA-256.",
   "revision": 18,
   "parent_revision": 17,
   "parent_build": "R9_SMM_143_FIX_B17",
-  "functional_lua_files_changed": 7,
-  "functional_lines_added": 448,
-  "functional_lines_removed": 163,
-  "functional_diff_scope": "Exact supplied predecessor vs current canonical Lua; generated marker line excluded.",
-  "parent_source_sha256": "ffd15cb7885909b5f26dbb4ee62192fcf0b001fb17854f989760c690c9369de1",
+  "functional_lua_files_changed": 1,
+  "functional_lines_added": 29,
+  "functional_lines_removed": 2,
+  "functional_diff_scope": "Verified OFFLINE-79 baseline vs current canonical Lua; generated marker line excluded.",
+  "parent_source_sha256": "fbd85baed734dee5d759a79ba1b5a26f7ba75e7cc4111bd6dc77d8eaa78dbdd5",
   "comparison_scope": "CURRENT_CANDIDATE_ONLY",
   "harness_sha256": "c0485e349157f44fd9b0ed6264b9c07944fdf8dc07a11caeda9dadbf434f98e6",
   "native_tree_manifest_sha256": "35193f69fe4a8f4b578e8999fae3a3e3ff35c6995f9cdabb66890ecbc5575744",
@@ -106,11 +105,9 @@
     }
   ],
   "canonical_source_files": 1243,
-  "checkpoint_date": "2026-12-11",
-  "sync_status": "OFFLINE_SNAPSHOT",
-  "functional_hunks": 51,
-  "offline_checkpoint": "OFFLINE-79",
-  "offline_checkpoint_archive": "SmartTide-smartfamily-143-b18-OFFLINE-79.zip",
-  "offline_predecessor_archive": "SmartTide-smartfamily-143-b18-OFFLINE-78.zip",
-  "offline_predecessor_sha256": "f75aba2855cfcb153da54754fa9e647fc56e291284909d8233bcf0f09ee26b48"
+  "sync_status": "GIT_DEVELOPMENT",
+  "functional_hunks": 4,
+  "baseline_checkpoint": "OFFLINE-79",
+  "baseline_archive": "SmartTide-smartfamily-143-b18-OFFLINE-79.zip",
+  "baseline_archive_sha256": "c58f633d6fa11d6fad9eda6d5f93bf21cd5f18f781f7a7bc7580f6f42b315adf"
 }

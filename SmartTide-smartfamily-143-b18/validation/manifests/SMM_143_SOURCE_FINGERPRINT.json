@@ -1,11 +1,11 @@
 {
   "build": "R9_SMM_143_FIX_B18",
-  "sync_status": "OFFLINE_SNAPSHOT",
-  "source_sha256": "fbd85baed734dee5d759a79ba1b5a26f7ba75e7cc4111bd6dc77d8eaa78dbdd5",
+  "sync_status": "GIT_DEVELOPMENT",
+  "source_sha256": "9cdab9e88b7b8eda71837fa7a7bc01137b46755a5f085465658757c78fd88bb9",
   "files": 1243,
   "scope": "Canonical install/mods bytes with BetterInventory marker line 2 excluded.",
-  "betterinventory_actual_sha256": "ba75d1bad3fa0b62f1b386e3339a1d577ef8771e0cdd5558ce41efe0250f3158",
-  "betterinventory_marker_sha256": "6ed94dad617774497804d0d88d5b36134151a47b62977c5fb038997a7cf59630",
+  "betterinventory_actual_sha256": "6cf686d706a2b22c8dd12096cb4e93073300669e81c787e08a8ae4ee652701c8",
+  "betterinventory_marker_sha256": "87f7f32e37ec44dd2685baa2e244034f1bd9665dda5db4a7ca90dd97d7f01ebb",
   "simple_assets": {
     "version": "2.0.1",
     "archive_sha256": "c8187626c421737d30575786220b7e0874fafd7e0052bfdeb91ed6827279dae2",
@@ -13,5 +13,8 @@
     "lua_files": 19,
     "installed": true,
     "files_sha256": "74fd8635f4ace822782bdbdc4fc17420d0c986b46a4942065eb24573258681af"
-  }
+  },
+  "baseline_checkpoint": "OFFLINE-79",
+  "baseline_archive": "SmartTide-smartfamily-143-b18-OFFLINE-79.zip",
+  "baseline_archive_sha256": "c58f633d6fa11d6fad9eda6d5f93bf21cd5f18f781f7a7bc7580f6f42b315adf"
 }

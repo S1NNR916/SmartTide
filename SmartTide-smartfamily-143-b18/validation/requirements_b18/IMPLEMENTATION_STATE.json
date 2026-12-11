@@ -1,13 +1,13 @@
 {
   "schema": "B18_IMPLEMENTATION_STATE_V1",
-  "branch": "smartfamily-143-b18",
+  "branch": "smartfamily-development",
   "imported_specification": "B18_CONSOLIDATED_V1",
   "state": "DEVELOPMENT_CANDIDATE",
   "environment": {
     "luajit": "UNAVAILABLE_REPORTED_BY_USER",
     "executable_validation_authorized": false,
     "toolchain_install_authorized": false,
-    "sync_status": "OFFLINE_SNAPSHOT"
+    "sync_status": "GIT_DEVELOPMENT"
   },
   "units": {
     "C01-HOLD": {
@@ -2204,7 +2204,7 @@
   "current_work": {
     "batch": "DEV_27",
     "unit": "R01-CONTACT",
-    "next_step": "Complete persistent equivalent-job alternative frontier and broader missing-Mk topologies; complete remaining qualified A360/B60/B200 variants, legacy economic owners and native choice/restore contracts. Preserve explicit public priceId evidence hold. Continue independently authorized nonoffensive native lifecycle requirements; retain DEV27 current work.",
+    "next_step": "Priority group 1: reduce repeated equivalent native gear and profile allocation, then complete persistent assignment continuation, broader missing-Mk, A360/B60/B200, legacy economy and supported storefront settlement. Retain original DEV27 work for its later priority group.",
     "replacement_reference_progress": {
       "status": "SOURCE_IMPLEMENTED",
       "source": "install/mods/BetterInventory/scripts/mods/BetterInventory/BetterInventory_godroll_lifecycle.lua:Lifecycle.migrate_ordinary32",
@@ -2341,6 +2341,11 @@
     },
     "mourningstar_performance76": {
       "status": "PARTIAL_SOURCE",
+      "curio_ownership_materialization": {
+        "status": "SOURCE_IMPLEMENTED",
+        "implemented": "Skip native item instance creation for exact non-Curio definitions with no item type override. Keep native resolution for unknown or eligible rows and reject cooperative continuation on master definition table replacement.",
+        "external_acceptance": "NOT_ATTEMPTED"
+      },
       "implemented": "Native report priority and cancellation-safe optional GET wrappers, exact pre-dispatch discard lease release, lifecycle rejection of obsolete optional continuations, bounded native caller coalescing; exact equivalent raw gear reuse with bounded weak-value scope, cache-refresh vs actual mutation distinction, single-step talent legality probe without six map copies, queued global quote processing and explicit mission suspension.",
       "remaining_source": "Actual lease holder in prior run not proven; unresolved dispatched writes remain fenced. Full account allocation attribution, expensive atomic work, all semantic frontier retirements and sustained hub/mission/report/build external evidence remain.",
       "external_acceptance": "NOT_ATTEMPTED"

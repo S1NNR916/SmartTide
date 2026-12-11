@@ -10,6 +10,8 @@ Retired historical evidence gates are original baseline production diff, no-new-
 
 Only an independently authorized external environment may execute the workflow described in `../RUN_OFFLINE.md`. The active scoped case definitions live under `acceptance/` and `../migration_114/`.
 
+For matched Mourningstar inventory scans, verify that Curio counts and purchase eligibility match native resolution for eligible, missing-definition and item-type override rows. Known non-Curio rows must increment `bi_curio_non_target_rows` without creating native item instances in the Curio ownership pass. Verify that a master definition table change invalidates an in-progress storefront scan. External acceptance remains `NOT_ATTEMPTED`.
+
 ## Desperado acceptance
 
 Both `broker_ability_focus` and `broker_ability_focus_improved`. These supplemental cases do not replace, reduce or mark complete any historical denominator.

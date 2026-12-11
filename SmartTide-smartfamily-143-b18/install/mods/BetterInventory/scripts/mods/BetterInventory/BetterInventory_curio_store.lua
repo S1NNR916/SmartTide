@@ -281,6 +281,23 @@ local function profile_map(profiles)
 	return out
 end
 
+local function known_non_curio(raw_gear, definitions)
+	if getmetatable(raw_gear) ~= nil then return false end
+	local instance = rawget(raw_gear, "masterDataInstance")
+	if type(instance) ~= "table" or getmetatable(instance) ~= nil then return false end
+	local master_id = rawget(instance, "id")
+	if type(master_id) ~= "string" then return false end
+	local master = rawget(definitions, master_id)
+	local item_type = type(master) == "table" and rawget(master, "item_type")
+	local overrides = rawget(instance, "overrides")
+
+	-- Native materialization uses this definition, then merges the gear overrides.
+	-- Missing definitions can fall back by slot and still need native resolution.
+	return type(item_type) == "string" and item_type ~= "GADGET"
+		and (not overrides or type(overrides) == "table" and getmetatable(overrides) == nil
+			and rawget(overrides, "item_type") == nil)
+end
+
 local function owned_curio_policy(mod, gear, profiles, filters,tick75)
 	local target = owned_target_count(mod)
 	local policy = {
@@ -301,6 +318,9 @@ local function owned_curio_policy(mod, gear, profiles, filters,tick75)
 	-- otherwise a single completed variant would unlock Wounds prematurely.
 	policy.catalogue = CurioStore.native_curio_catalogue51() or {}
 	filters = filters or curio_filter_snapshot(mod)
+	local definitions_ok, definitions = pcall(MasterItems.get_cached)
+	local can_classify = definitions_ok and type(definitions) == "table"
+	local performance = mod._bi_performance74
 
 	for gear_id, raw_gear in pairs(gear) do
         if tick75 then tick75() end
@@ -310,7 +330,12 @@ local function owned_curio_policy(mod, gear, profiles, filters,tick75)
 		local physical_id=type(raw_gear)=='table' and tostring(raw_gear.uuid or raw_gear.gear_id or raw_gear.gearId or gear_id)
 		if profile and profile_is_enabled(mod, profile) and physical_id and not seen_gear31[physical_id] then
 			seen_gear31[physical_id]=true
-			local resolved, item = pcall(mod.penance_resolve_item74 or MasterItems.get_item_instance, raw_gear, raw_gear.uuid or raw_gear.gear_id or gear_id)
+			local resolved, item
+			if can_classify and known_non_curio(raw_gear, definitions) then
+				if performance then performance.curio_non_target_rows = (performance.curio_non_target_rows or 0) + 1 end
+			else
+				resolved, item = pcall(mod.penance_resolve_item74 or MasterItems.get_item_instance, raw_gear, raw_gear.uuid or raw_gear.gear_id or gear_id)
+			end
 			if resolved and item and item.item_type == "GADGET" then
 				local trait_name, trait_value = primary_trait(item)
 				if trait_name and trait_value ~= nil then
@@ -727,12 +752,14 @@ local function scan_candidates(mod, token, minimum_rotation_boundary_ms, process
     local generation75=mod.penance_inventory_generation67()
     local serial75=mod.background_gear_serial75()
     local master75=MasterItems.get_cached_version()
+    local definitions75=MasterItems.get_cached()
     local function current75()
         local m=Managers
         return context_is_current(mod,token) and m and m.backend==backend75
             and m.data_service and m.data_service.profiles==profiles_service and m.data_service.gear==gear75
             and mod.penance_inventory_generation67()==generation75 and mod.background_gear_serial75()==serial75
-            and MasterItems.get_cached_version()==master75 and mod.background_ready75(true)
+            and MasterItems.get_cached_version()==master75 and MasterItems.get_cached()==definitions75
+            and mod.background_ready75(true)
     end
     local function process75(work)
         return mod.background_process75("shop",current75,work,true)
