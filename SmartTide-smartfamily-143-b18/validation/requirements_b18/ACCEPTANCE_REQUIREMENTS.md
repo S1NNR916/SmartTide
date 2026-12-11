@@ -14,6 +14,8 @@ For matched Mourningstar inventory scans, verify that Curio counts and purchase 
 
 For managed Pokuty inventory, refresh with changed and exact unchanged raw rows in both iteration orders. Verify equivalent row reuse in either order, invalidation of the mixed inventory as a whole, and no reuse of prior temporary overrides. Replace the GearService cache and verify the external cache witness is rejected while independently qualified planner inventory refresh and saved build readback still work.
 
+For purchase propagation, compare matching on exact purchased IDs with whole-owner matching for expectations without IDs. Include wrong-owner gear, an unrelated same-Mk item, a visible conversion target and a still-absent receipt item. During a Curio rarity hold, verify that new candidates stay blocked and a due uncertain rarity receipt still gets native readback.
+
 ## Desperado acceptance
 
 Both `broker_ability_focus` and `broker_ability_focus_improved`. These supplemental cases do not replace, reduce or mark complete any historical denominator.

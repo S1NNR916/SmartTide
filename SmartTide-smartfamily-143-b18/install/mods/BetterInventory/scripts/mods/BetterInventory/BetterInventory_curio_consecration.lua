@@ -264,9 +264,12 @@ function Consecration.update(mod, dt, blocked, readback_only62)
     if not journal_ok or (existing[account]~=nil and type(existing[account])~="table") then
         trace27(mod,"journal-schema-hold59"); return
     end
+    local entries=existing[account]
     local recovery_due64=false
-    for id,row in pairs(existing[account] or {}) do
+    local held_count=0
+    for id,row in pairs(entries or {}) do
         if type(row)=='table' and row.attempted_rarity~=nil and valid_id(id) and available36(account,id) then recovery_due64=true;break end
+        if readback_only62 and valid_id(id) and type(row)=="table" and valid_id(row.character) then held_count=held_count+1 end
     end
     if not discovery59 or discovery59.context ~= context or discovery59.account ~= account
         or (time36 >= discovery59.due and not recovery_due64) then
@@ -327,9 +330,18 @@ function Consecration.update(mod, dt, blocked, readback_only62)
         end)
         return
     end
-    if readback_only62 then trace27(mod,"awaiting-godroll-sync62","existing_rarity_and_historical_readback_only=true") end
-	local data = journal(mod)
-	local entries = data[account]
+	-- A stable readback hold can only service uncertain writes. Skip allocation
+	-- and sorting of the full candidate list when no such receipt is due.
+	if readback_only62 and not recovery_due64 then
+		if held_count==0 then
+			trace27(mod,"queue-empty","scope=verified-owned-godroll59")
+		else
+			poll_interval=3
+			local reason=reserve_wait63[account] and "account-reserve-wait63" or "awaiting-godroll-sync62"
+			trace27(mod,reason,"queued="..held_count.." blocked="..held_count.." started="..counts63.started.." confirmed="..counts63.confirmed.." completed="..counts63.completed.." existing_rarity_and_historical_readback_only=true")
+		end
+		return
+	end
 	if type(entries) ~= "table" then trace27(mod, "queue-empty", "scope=verified-owned-godroll59"); return end
 	local ids = {}
 	for id, entry in pairs(entries) do

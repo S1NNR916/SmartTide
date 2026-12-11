@@ -589,7 +589,7 @@ local function better_strict_entry(left,right)
     return ReplacementPolicy.better_entry46(left,right)
 end
 
-local function build_inventory(curio_store, result, character_id)
+local function build_inventory(curio_store, result, character_id, exact_ids)
 	local profile = find_profile(result and result.profiles, character_id)
 	local gear = result and result.gear
 	local inventory = { all = {}, by_id = {}, by_family = {}, profile = profile, gear = gear }
@@ -597,7 +597,8 @@ local function build_inventory(curio_store, result, character_id)
 	local archetype = archetype_name(profile)
 	for key, raw in pairs(gear) do
 		local owner = raw and (raw.characterId or raw.character_id)
-		if owner ~= nil and tostring(owner) == tostring(character_id) then
+		if owner ~= nil and tostring(owner) == tostring(character_id)
+			and (not exact_ids or exact_ids[gear_id_of(raw, key)]) then
 			local item, id = resolve_item(curio_store, raw, key)
 			if item and id and (item.item_type == "WEAPON_MELEE" or item.item_type == "WEAPON_RANGED") then
 				id = tostring(id)
@@ -638,7 +639,22 @@ local function expected_purchases_visible(curio_store, result, character_id, exp
 		return true, 0, {}
 	end
 
-	local inventory = build_inventory(curio_store, result, character_id)
+	local ids_by_expectation, exact_scope = {}, {}
+	for index = 1, #expected_purchases do
+		local expected = expected_purchases[index]
+		local expected_ids = {}
+		for _, gear_id in ipairs(expected and type(expected.gear_ids) == "table" and expected.gear_ids or {}) do
+			if gear_id ~= nil and tostring(gear_id) ~= "" then
+				local id = tostring(gear_id)
+				expected_ids[id] = true
+				if exact_scope then exact_scope[id] = true end
+			end
+		end
+		if next(expected_ids) then ids_by_expectation[index] = expected_ids
+		else exact_scope = nil end
+	end
+	-- A receipt with no exact ID still requires the existing whole-owner matching path.
+	local inventory = build_inventory(curio_store, result, character_id, exact_scope)
 	local missing = {}
 	local visible = 0
 
@@ -647,13 +663,8 @@ local function expected_purchases_visible(curio_store, result, character_id, exp
 		local expected_character = expected and expected.character_id and tostring(expected.character_id) or nil
 		local expected_template = expected and expected.weapon_template
 		local expected_family = expected and expected.weapon_family
-		local expected_ids = {}
-		for _, gear_id in ipairs(expected and type(expected.gear_ids) == "table" and expected.gear_ids or {}) do
-			if gear_id ~= nil and tostring(gear_id) ~= "" then
-				expected_ids[tostring(gear_id)] = true
-			end
-		end
-		local require_exact_id = next(expected_ids) ~= nil
+		local expected_ids = ids_by_expectation[index]
+		local require_exact_id = expected_ids ~= nil
 		local matched = false
 
 		if expected_character == tostring(character_id) and type(expected_template) == "string" and expected_template ~= "" then
@@ -7511,7 +7522,7 @@ function Lifecycle.run(mod, token, curio_store, expected_purchases, purchase_pha
 		if character_id and type(expected_purchases) == "table" and expected_purchases[1] ~= nil then
 			local ready, visible, missing = expected_purchases_visible(curio_store, result, character_id, expected_purchases)
 			if not ready then
-				log_diagnostic(mod, "Authoritative GodRoll ownership is still pending for: " .. table.concat(missing, ", "))
+				log_diagnostic(mod, string.format("Authoritative GodRoll ownership is still pending (%d/%d visible).", visible, #expected_purchases))
 				return {
 					destructive_cleanup_skipped = true,
 					expected_total = #expected_purchases,
