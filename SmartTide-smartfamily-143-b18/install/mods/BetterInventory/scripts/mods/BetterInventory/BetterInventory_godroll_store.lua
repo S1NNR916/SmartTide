@@ -332,7 +332,7 @@ local function owned_policy(mod, gear, profiles, tick75)
 	end
 
 	local profile_by_character, enabled_characters = profile_maps(mod, profiles)
-    policy.profiles36, policy.gear36, policy.mod36 = profile_by_character, gear, mod
+    policy.profiles36, policy.mod36 = profile_by_character, mod
     policy.gear_by_owner37 = {}
 
 	for gear_id, raw_gear in pairs(gear) do
@@ -569,22 +569,23 @@ local function gap_target36(candidate, policy, covered)
         if not keepers[mk] then return nil,"OWNED_CANONICAL_UNKNOWN" end
     end
     local loadout_only, raw_by_id
-    if policy.gear36 and policy.profiles36 and type(GodrollStore.character_protection)=='function' then
-        local known={}
+    if policy.profiles36 and type(GodrollStore.character_protection)=='function' then
         raw_by_id=policy.gear_by_owner37 and policy.gear_by_owner37[owner]
-        if raw_by_id then
-            for id in pairs(raw_by_id) do known[id]=true end
-        else
-        raw_by_id={}
-        for key,raw in pairs(policy.gear36) do
-            if type(raw)=='table' and tostring(raw.characterId or raw.character_id or '')==owner then
-                local id=tostring(raw.uuid or raw.gear_id or raw.gearId or key)
-                known[id]=true; raw_by_id[id]=raw
+        if not raw_by_id and policy.gear36 then
+            raw_by_id={}
+            for key,raw in pairs(policy.gear36) do
+                if type(raw)=='table' and tostring(raw.characterId or raw.character_id or '')==owner then
+                    local id=tostring(raw.uuid or raw.gear_id or raw.gearId or key)
+                    raw_by_id[id]=raw
+                end
             end
         end
+        if raw_by_id then
+            -- Reference collection only needs ID membership. Read live saved
+            -- references for this candidate using the existing owner index.
+            local ok,_,_,_,refs=pcall(GodrollStore.character_protection,policy.profiles36[owner],owner,raw_by_id)
+            if ok and type(refs)=='table' then loadout_only=refs end
         end
-        local ok,_,_,_,refs=pcall(GodrollStore.character_protection,policy.profiles36[owner],owner,known)
-        if ok and type(refs)=='table' then loadout_only=refs end
     end
     if #all>0 and not loadout_only then return nil,"OWNED_REFERENCES_UNKNOWN" end
     local seen={}
@@ -757,10 +758,9 @@ local function smart_replacement_target(candidate, policy, progression62)
     all=all and all[family] or entries
     local targets,required={},{}
     for mk in pairs(best_per_mk) do targets[#targets+1]=mk;required[mk]=true end
-    local known,raw_by_id={},policy.gear_by_owner37 and policy.gear_by_owner37[character_key]
+    local raw_by_id=policy.gear_by_owner37 and policy.gear_by_owner37[character_key]
     if not raw_by_id or not policy.profiles36 then return nil,nil,'OWNED_REFERENCES_UNKNOWN' end
-    for id in pairs(raw_by_id) do known[id]=true end
-    local protected,_,_,refs=GodrollStore.character_protection(policy.profiles36[character_key],character_key,known)
+    local protected,_,_,refs=GodrollStore.character_protection(policy.profiles36[character_key],character_key,raw_by_id)
     if not protected or type(refs)~='table' then return nil,nil,'OWNED_REFERENCES_UNKNOWN' end
     local reserved=CleanupSafety28.pending_gear(character_key)
     if not reserved then return nil,nil,'OWNED_RESERVATIONS_UNKNOWN' end

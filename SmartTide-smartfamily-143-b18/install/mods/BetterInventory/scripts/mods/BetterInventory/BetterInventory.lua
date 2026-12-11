@@ -1,5 +1,5 @@
 local mod = get_mod("BetterInventory")
-if type(mod.info)=="function" then mod:info("NEXT68.1_SOURCE_ID release=SMARTFAMILY_NEXT68.1 source_sha256=962d7372f15cd14fb39b520928e7e2e26a19b92d63997ac80a407db6bcf44ec6 revision=18 build=R9_SMM_143_FIX_B18") end
+if type(mod.info)=="function" then mod:info("NEXT68.1_SOURCE_ID release=SMARTFAMILY_NEXT68.1 source_sha256=f49f31fd87f9ffb83470b13328817081d09fe80b05add3697091060be5b6d176 revision=18 build=R9_SMM_143_FIX_B18") end
 -- Favorite provenance is trusted only during this observed runtime. Favorites
 -- may have been edited while the mod was absent; old certificates are not proof
 -- of user consent. This clears metadata only, never an item's Favorite flag.

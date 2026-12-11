@@ -1337,12 +1337,17 @@ CurioStore.native_curio_catalogue51 = function()
     if not ok or not version_ok or version==nil or type(cached)~="table" then CurioStore.catalogue74=nil;return nil end
     local old=CurioStore.catalogue74
     local host=get_mod("BetterInventory");local perf=host and host._bi_performance74
-    if old and old.backend==backend and old.master==cached and old.version==version then
+    if old and old.backend==backend and old.definitions[cached] and old.version==version then
         if perf then perf.catalogue_reuse=(perf.catalogue_reuse or 0)+1 end
         return old.catalogue
     end
     local catalogue=CurioCollection51.catalogue(cached)
-    if next(catalogue) then CurioStore.catalogue74={backend=backend,master=cached,version=version,catalogue=catalogue} else CurioStore.catalogue74=nil end
+    if next(catalogue) then
+        -- The catalogue contains only template names. The native cache owns
+        -- the definition graph and can release it when a new version arrives.
+        CurioStore.catalogue74={backend=backend,definitions=setmetatable({[cached]=true},{__mode="k"}),
+            version=version,catalogue=catalogue}
+    else CurioStore.catalogue74=nil end
     if perf then perf.catalogue_materializations=(perf.catalogue_materializations or 0)+1 end
     return catalogue
 end

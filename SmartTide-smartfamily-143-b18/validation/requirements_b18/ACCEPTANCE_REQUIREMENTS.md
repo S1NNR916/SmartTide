@@ -18,6 +18,8 @@ For purchase propagation, compare matching on exact purchased IDs with whole-own
 
 Resolve and reject earlier profile requests after the acquisition context changes. Verify that obsolete responses release their in-flight state without writing favorites or clearing current propagation expectations. Lose the active operative during a confirmed purchase, then restore it and verify native readback resumes.
 
+For missing-Mk and replacement quotes, verify that saved and pending protection remains current across repeated candidates using the same owner gear index. Replace the native item definitions while reusing the Curio catalogue and verify the prior catalogue is discarded.
+
 ## Desperado acceptance
 
 Both `broker_ability_focus` and `broker_ability_focus_improved`. These supplemental cases do not replace, reduce or mark complete any historical denominator.

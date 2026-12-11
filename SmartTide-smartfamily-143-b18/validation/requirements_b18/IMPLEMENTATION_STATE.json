@@ -2361,6 +2361,11 @@
         "implemented": "Recheck the acquisition token after asynchronous profile reads before automatic favorite writes. Ignore obsolete settlements after releasing their in-flight bookkeeping. Hold current propagation while the active operative is unavailable.",
         "external_acceptance": "NOT_ATTEMPTED"
       },
+      "storefront_reference_materialization": {
+        "status": "SOURCE_IMPLEMENTED",
+        "implemented": "Use the existing per-owner gear index as reference membership input without copying its IDs or retaining the whole account map in the policy. Keep live protection and pending journal reads. Retain the derived Curio catalogue with a weak definition table identity.",
+        "external_acceptance": "NOT_ATTEMPTED"
+      },
       "implemented": "Native report priority and cancellation-safe optional GET wrappers, exact pre-dispatch discard lease release, lifecycle rejection of obsolete optional continuations, bounded native caller coalescing; exact equivalent raw gear reuse with bounded weak-value scope, cache-refresh vs actual mutation distinction, single-step talent legality probe without six map copies, queued global quote processing and explicit mission suspension.",
       "remaining_source": "Actual lease holder in prior run not proven; unresolved dispatched writes remain fenced. Full account allocation attribution, expensive atomic work, all semantic frontier retirements and sustained hub/mission/report/build external evidence remain.",
       "external_acceptance": "NOT_ATTEMPTED"
