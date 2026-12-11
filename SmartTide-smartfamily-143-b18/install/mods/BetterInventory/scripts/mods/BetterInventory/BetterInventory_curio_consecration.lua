@@ -132,29 +132,42 @@ function Consecration.mutation_inflight()
 	return request ~= nil and request.writing == true
 end
 
-function Consecration.enqueue(mod, account, character, items)
+local function enqueue_groups(mod, account, groups)
     -- OFFLINE59: persistent rarity-only queue; validate owned item before POST.
     if not ManualRarity60.allow_automatic_rarity() then return end
-	if not valid_id(account) or account == "default" or not valid_id(character) then return end
+	if not valid_id(account) or account == "default" then return end
 	local data = journal(mod)
 	assert(data[account]==nil or type(data[account])=="table", "Curio account journal schema unknown")
 	local entries = data[account] or {}
-	data[account] = entries
-	local changed = false
 	local sequence = 0
 	for _, entry in pairs(entries) do
 		sequence = math.max(sequence, type(entry) == "table" and tonumber(entry.sequence) or 0)
 	end
-	for _, receipt in ipairs(type(items) == "table" and items or {}) do
-		local nested = type(receipt) == "table" and (receipt.item or receipt.gear)
-		local id = type(receipt) == "string" and receipt or type(receipt) == "table" and (receipt.uuid or receipt.gear_id or receipt.gearId or type(nested) == "table" and (nested.uuid or nested.gear_id or nested.gearId))
-		if valid_id(id) and entries[id] == nil then
-			sequence = sequence + 1
-			entries[id] = { character = character, sequence = sequence }
-			changed = true
+	local added = {}
+	for character, items in pairs(groups) do
+		if valid_id(character) and type(items) == "table" then
+			for _, receipt in ipairs(items) do
+				local nested = type(receipt) == "table" and (receipt.item or receipt.gear)
+				local id = type(receipt) == "string" and receipt or type(receipt) == "table"
+					and (receipt.uuid or receipt.gear_id or receipt.gearId or type(nested) == "table" and (nested.uuid or nested.gear_id or nested.gearId))
+				if valid_id(id) and entries[id] == nil and added[id] == nil then
+					sequence = sequence+1
+					added[id] = {character=character, sequence=sequence}
+				end
+			end
 		end
 	end
-	if changed then persist(mod, data) end
+	if next(added) == nil then return end
+	for id, entry in pairs(entries) do added[id] = entry end
+	local updated = {}
+	for key, queue in pairs(data) do updated[key] = queue end
+	updated[account] = added
+	persist(mod, updated)
+end
+
+function Consecration.enqueue(mod, account, character, items)
+	if not valid_id(character) then return end
+	enqueue_groups(mod, account, {[character]=items})
 end
 
 local function wallet_values68(wallets)
@@ -273,7 +286,7 @@ local function discover(mod, context, account, maximum, guard)
 			if not current_snapshot() or ManualRarity60.maximum_rarity67() ~= maximum then return end
 			current.lease = dependencies.acquire(OWNER)
 			if not is_current(mod, current) or not current_snapshot() then return end
-			for owner, ids in pairs(result.grouped) do Consecration.enqueue(mod, account, owner, ids) end
+			enqueue_groups(mod, account, result.grouped)
 			discovery59 = {context=context, account=account, due=time36+60, profiles=profiles}
 			trace27(mod, "verified-owned-discovery62", "queued_candidates="..result.count.." mode=rarity_only")
 		end)
@@ -292,7 +305,12 @@ local function discover(mod, context, account, maximum, guard)
 			local profiles = {}
 			for _, profile in ipairs(result.profiles) do
 				local owner = profile.character_id or profile.characterId
-				if owner ~= nil then profiles[tostring(owner)] = profile end
+				if owner ~= nil then
+					-- The Curio verdict needs only the archetype name. Keep a
+					-- profile-shaped witness without its loadouts and talents.
+					local archetype = type(profile.archetype) == "table" and profile.archetype.name
+					profiles[tostring(owner)] = type(archetype) == "string" and {archetype={name=archetype}} or {}
+				end
 			end
 			current.read = native_gear:fetch()
 			return current.read:next(function(gear)

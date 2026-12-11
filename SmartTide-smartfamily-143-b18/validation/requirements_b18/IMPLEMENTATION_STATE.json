@@ -2358,7 +2358,7 @@
       "status": "PARTIAL_SOURCE",
       "curio_rarity_discovery": {
         "status": "SOURCE_IMPLEMENTED",
-        "implemented": "Share the qualified raw definition filter with ownership scans. Read historical trait receipts before scheduling the optional discovery pass. Release its read lease during cooperative scanning and requalify exact context before durable queue publication.",
+        "implemented": "Share the qualified raw definition filter with ownership scans. Read historical trait receipts before scheduling the optional discovery pass. Release its read lease during cooperative scanning and requalify exact context before batched durable queue publication. Retain only the owner and archetype evidence used by Curio verification.",
         "external_acceptance": "NOT_ATTEMPTED"
       },
       "curio_ownership_materialization": {

@@ -2,6 +2,11 @@
   "status": "NOT_ATTEMPTED",
   "cases": [
     {
+      "id": "B18-CURIO-DISCOVERY-QUEUE-PUBLISH",
+      "expected": "Discovery for multiple qualified owners persists one batch with exact ID and owner, preserves existing receipt identity and sequence, and retains only the profile data used for Curio verification. Duplicate discovery produces no durable write.",
+      "executable_status": "NOT_ATTEMPTED"
+    },
+    {
       "id": "B18-MISSING-MK-NO-PHYSICAL-FALLBACK",
       "expected": "Complete native owner coverage with an absent Mk permits the existing exact collection purchase. No pre-existing physical bridge or retirement XP is inferred. A partial inventory keeps the linked dependency unresolved.",
       "executable_status": "NOT_ATTEMPTED"
