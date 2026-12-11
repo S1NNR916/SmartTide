@@ -2245,6 +2245,11 @@
     },
     "suspended_next_step": "Use the exact remaining migration groups in validation/migration_114/MIGRATION_WORK_QUEUE.json.",
     "progression_work": {
+      "selected_assignment_requalification": {
+        "status": "SOURCE_IMPLEMENTED",
+        "implemented": "Validate the exact stored linked route, requalify its single missing-Mk bridge destination and skip branches that would prohibit its saved physical moves. Recheck inventory mutation generation and native master version before binding a wallet-qualified route.",
+        "external_acceptance": "NOT_ATTEMPTED"
+      },
       "source_status": "SOURCE_IMPLEMENTED",
       "source": "BetterInventory_godroll_lifecycle.lua:qualified_native_marks/qualified_marks61/plan_owned_family52; BetterInventory_godroll_store.lua:projected_item36",
       "implemented": "Qualify all relevant free-assignment families using native resolved reward identity, level and current unlock state. Distinguish known incompatible stat schemas from missing proof. Reuse the planner once with blocked edges removed when the cheapest full plan has no legal continuation. OFFLINE70: native reward qualification at actual replacement Mk mutation, known-incompatible reservation projection handling, one additional small-family single-edge alternate, and cumulative per-wallet reserve accounting for qualified free and purchase-only routes.",

@@ -20,6 +20,8 @@ Resolve and reject earlier profile requests after the acquisition context change
 
 For missing-Mk and replacement quotes, verify that saved and pending protection remains current across repeated candidates using the same owner gear index. Replace the native item definitions while reusing the Curio catalogue and verify the prior catalogue is discarded.
 
+Requalify a stored linked route and verify that a different bridge destination or an excluded receipt-bound move cannot replace it. Change the inventory mutation generation or native master version before wallet readback and verify that the previously selected purchase remains unbound.
+
 ## Desperado acceptance
 
 Both `broker_ability_focus` and `broker_ability_focus_improved`. These supplemental cases do not replace, reduce or mark complete any historical denominator.

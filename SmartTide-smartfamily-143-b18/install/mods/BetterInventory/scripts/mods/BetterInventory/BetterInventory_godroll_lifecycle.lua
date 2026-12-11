@@ -2139,6 +2139,16 @@ function Lifecycle.linked_options72(mod,state,c,curio_store,marks,row,rules,weap
     local missing=c.acquisition_reason=='missing_mk'
     if (missing and exact_keeper) or (not missing and (c.acquisition_reason~='smart_replacement' or not exact_keeper)) then return out,'LINKED_NOT_REQUIRED72' end
     if not curio_store or type(marks)~='table' or type(c.source_strict37)~='boolean' then return out,'LINKED_NATIVE_MARKS_UNKNOWN72' end
+    local selected,required_edges
+    if expected78 then
+        selected=expected78.progression_link72
+        if not Lifecycle.cleanup_safety28.linked_plan_valid72(selected,expected78.progression_old61,expected78.progression_template61)
+            or selected.acquire_template~=target or selected.family~=c.weapon_family or (selected.missing78==true)~=missing then
+            return out,'LINKED_ROUTE_IDENTITY_UNKNOWN72'
+        end
+        required_edges={}
+        for _,step in ipairs(selected.steps) do required_edges[step.id]=step.target end
+    end
     local prospective=c.weapon_template~=target
     local acquired_master=c.offer and c.offer.description and c.offer.description.id
     if type(acquired_master)~='string' or (c.store_item.name or c.store_item.id)~=acquired_master then return out,'LINKED_OFFER_MASTER_UNKNOWN72' end
@@ -2257,8 +2267,14 @@ function Lifecycle.linked_options72(mod,state,c,curio_store,marks,row,rules,weap
     local seeds={}
     if missing then
         for mk in pairs(marks) do if mk~=target then seeds[#seeds+1]=mk end end
-        table.sort(seeds)
         if #seeds>4 then return out,'LINKED_ASSIGNMENT_BOUND72' end
+        if selected then
+            local bridge_target=selected.steps[1].target
+            if not marks[bridge_target] then return out,'LINKED_BRIDGE_TARGET_UNKNOWN78' end
+            seeds={bridge_target}
+        else
+            table.sort(seeds)
+        end
     else seeds[1]=false end
     local frontier,seen={},{}
     local bound79
@@ -2282,7 +2298,13 @@ function Lifecycle.linked_options72(mod,state,c,curio_store,marks,row,rules,weap
             if collect(assignment,ordered) and expected78 then return out,'LINKED_OPTIONS_QUALIFIED78' end
             if gap then unknown=unknown or gap end
             local edges={}
-            for mk,e in pairs(assignment) do edges[#edges+1]={mk=mk,id=e.gear_id} end
+            for mk,e in pairs(assignment) do
+                -- A branch excluding an exact stored move cannot requalify
+                -- that route. Generic discovery still explores every edge.
+                if not required_edges or required_edges[e.gear_id]~=mk then
+                    edges[#edges+1]={mk=mk,id=e.gear_id}
+                end
+            end
             table.sort(edges,function(a,b)return a.mk<b.mk end)
             for _,edge in ipairs(edges) do
                 if not (missing and edge.mk==node.forced) and #node.keys<4 then
@@ -2434,23 +2456,27 @@ function Lifecycle.qualify_purchase61(mod,token,curio_store,c,expected_scope62)
                 expected_scope62 and expected_scope62.progression_old61,curio_store,bundle.tracks,expected_scope62,tick)
             return {scope=scope,quote=quote}
         end
-        local read
+        local read,valid_selected
         if expected_scope62 and expected_scope62.progression_link72 then
             local serial=mod.background_gear_serial75 and mod.background_gear_serial75()
+            local generation=mod.penance_inventory_generation67 and mod.penance_inventory_generation67()
+            local master_version=MasterItems.get_cached_version()
             local owner=current_character_id()
             local backend_owner=Managers and Managers.backend
             local account=Lifecycle.mark_account36()
-            local function valid79()
+            valid_selected=function()
                 return owner~=nil and owner==current_character_id() and account~=nil and account==Lifecycle.mark_account36()
-                    and Managers.backend==backend_owner and context_is_current(mod,token)
+                    and Managers and Managers.backend==backend_owner and context_is_current(mod,token)
+                    and generation~=nil and generation==mod.penance_inventory_generation67()
+                    and master_version~=nil and master_version==MasterItems.get_cached_version()
                     and serial~=nil and serial==mod.background_gear_serial75()
             end
-            if not valid79() or type(mod.background_process75)~='function' then return c end
-            read=mod.background_process75('owned',valid79,candidate79,Lifecycle.menu56~=nil)
+            if not valid_selected() or type(mod.background_process75)~='function' then return c end
+            read=mod.background_process75('owned',valid_selected,candidate79,Lifecycle.menu56~=nil)
         else read=Promise.resolved(candidate79()) end
         return read:next(function(result79)
         local scope,quote=result79.scope,result79.quote
-        if not scope or not quote then return c end
+        if not scope or not quote or valid_selected and not valid_selected() then return c end
         local function bind()
             for k,v in pairs(scope) do c[k]=v end
             c.progression_preparation61=quote.cost
@@ -2465,7 +2491,8 @@ function Lifecycle.qualify_purchase61(mod,token,curio_store,c,expected_scope62)
             local marks=Lifecycle.qualified_marks61(mod,curio_store,bundle.plan,bundle.state,bundle.tracks)
             return Lifecycle.owner_wallets62(bundle.state):next(function(wallets)
                 local wallet=wallets[tostring(c.character_id)]
-                if not context_is_current(mod,token) or not Lifecycle.quote_scope72(scope,quote,c,wallet)
+                if not context_is_current(mod,token) or valid_selected and not valid_selected()
+                    or not Lifecycle.quote_scope72(scope,quote,c,wallet)
                     or not table.equals(scope,expected_scope62) then return c end
                 local function owned_quote(e,keeper,row,rr,xp)
                     return Lifecycle.minimum_quote61(mod,e,row,rr,xp,costs.weapon,keeper)
