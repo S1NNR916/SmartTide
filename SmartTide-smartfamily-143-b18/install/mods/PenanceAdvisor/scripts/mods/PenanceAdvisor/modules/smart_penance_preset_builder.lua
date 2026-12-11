@@ -711,8 +711,9 @@ Dynamic.configure({
         local profile = player_profile(local_player())
         if not profile or tostring(transient.character_id) ~= tostring(character_id(profile)) then return nil end
         local revision=inventory_revision67()
+        local cache_witness=transient.inventory_native_cache73
         if not gear73.master_valid or revision~=transient.inventory_revision67
-            or transient.inventory_native_cache73 and transient.inventory_service73._cached_gear_list~=transient.inventory_native_cache73 then return nil end
+            or cache_witness and not cache_witness[transient.inventory_service73._cached_gear_list] then return nil end
         return transient.inventory_ready and transient.inventory or nil
     end,
     set_busy = function(value) transient.active_apply_inflight = value end,
@@ -1379,7 +1380,7 @@ local function pump_inventory73()
     transient.inventory_revision67=job.revision;transient.inventory_complete67=result.complete
     -- GearService owns the native account-wide raw list. The settled planner
     -- needs an identity witness, while its own filtered items stay retained.
-    transient.inventory_native_cache73=job.native_cache and setmetatable({list=job.native_cache},{__mode="v"})
+    transient.inventory_native_cache73=job.native_cache and setmetatable({[job.native_cache]=true},{__mode="k"})
     transient.inventory_service73=job.service
     transient.inventory=result.inventory;inventory_snapshot=result.inventory
     transient.inventory_ready=true;transient.inventory_snapshot_at=now()
@@ -1395,11 +1396,11 @@ end
 -- complete native raw list. No planner-filtered inventory is exposed.
 function API.inventory_witness75(cid,service)
     local account,backend=native_account67()
-    local native_cache=transient.inventory_native_cache73 and transient.inventory_native_cache73.list
+    local cache_witness=transient.inventory_native_cache73
     return account~=nil and transient.inventory_ready and transient.inventory_complete67==true
         and transient.character_id==cid and transient.inventory_account67==account and transient.inventory_backend67==backend
-        and transient.inventory_service73==service and service~=nil and native_cache~=nil
-        and native_cache==service._cached_gear_list and transient.inventory_revision67==inventory_revision67()
+        and transient.inventory_service73==service and service~=nil and cache_witness~=nil
+        and cache_witness[service._cached_gear_list]==true and transient.inventory_revision67==inventory_revision67()
         and gear73.master_valid==true
 end
 local function start_async_inventory(profile)
@@ -1414,10 +1415,10 @@ local function start_async_inventory(profile)
     if not gear73.master_valid then transient.inventory_next_retry=t+5;return false end
     -- Native GearService owns the shared cache. Only reuse a previously
     -- materialized complete result from this exact service/cache/owner/revision.
-    local native_cache=transient.inventory_native_cache73 and transient.inventory_native_cache73.list
+    local cache_witness=transient.inventory_native_cache73
     if transient.inventory and transient.inventory_complete67 and transient.inventory_account67==account
         and transient.inventory_backend67==backend and transient.character_id==cid and transient.inventory_service73==service
-        and transient.inventory_revision67==revision and native_cache~=nil and native_cache==service._cached_gear_list then
+        and transient.inventory_revision67==revision and cache_witness and cache_witness[service._cached_gear_list] then
         transient.inventory_ready=true;transient.inventory_snapshot_at=t;transient.inventory_last_attempt=t;Perf73.add("inventory_reuse");return true
     end
     if not Perf73.claim("inventory") then return false end
@@ -1738,8 +1739,9 @@ local function apply_proposal(profile, managed_id, preset, proposal)
     if not proposal or not preset or not is_social_hub() or not Perf73.hub_ready74() or inventory_open() or
         write_conflict67() or transient.inventory_fetching then return false end
     if not mod.cache_builder.qualified73(local_player(),state.last_runtime) then return false,"proposal_context_changed67" end
+    local cache_witness=transient.inventory_native_cache73
     if not transient.inventory_ready or not transient.inventory_complete67 or transient.inventory_revision67~=inventory_revision67() or not gear73.master_valid
-        or transient.inventory_native_cache73 and transient.inventory_service73._cached_gear_list~=transient.inventory_native_cache73 then return false,"inventory_generation_changed67" end
+        or cache_witness and not cache_witness[transient.inventory_service73._cached_gear_list] then return false,"inventory_generation_changed67" end
     if proposal.inventory_revision67~=transient.inventory_revision67 then return false,"proposal_inventory_generation_changed67" end
     local account,backend=native_account67()
     if account~=transient.inventory_account67 or backend~=transient.inventory_backend67 then return false,"proposal_account_changed67" end
@@ -2625,7 +2627,8 @@ API.update = function(dt)
     -- keep a suspended frontier until the exact complete snapshot is verified.
     if transient.inventory_ready then
         local changed_revision=transient.inventory_revision67~=inventory_revision67() or not gear73.master_valid
-        local changed_cache=transient.inventory_native_cache73 and transient.inventory_service73._cached_gear_list~=transient.inventory_native_cache73
+        local cache_witness=transient.inventory_native_cache73
+        local changed_cache=cache_witness and not cache_witness[transient.inventory_service73._cached_gear_list]
         if changed_revision or changed_cache then
             transient.inventory_ready=false;transient.legality73=nil;transient.repair_index73=nil;transient.inventory_next_retry=0
             transient.inventory_last_attempt=-100000;transient.housekeeping_at73=nil;state.prepare_elapsed=PREPARE_INTERVAL
