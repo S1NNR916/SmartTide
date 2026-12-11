@@ -18,7 +18,7 @@
     },
     {
       "id": "B18-LINKED-FRONTIER-INVALIDATION",
-      "expected": "Gear mutation, changed master definition, reservation, price or rotation rejects obsolete frontier evidence. Unsupported proof uses the bounded per-job search. Preserve the 24-node and four-exclusion holds and require fresh native purchase and settlement requalification.",
+      "expected": "Gear mutation, changed master definition, reservation, offer price, native crafting quote or rotation rejects obsolete frontier evidence. Unsupported proof uses the bounded per-job search. At cache capacity, restart a long storefront prefix and retain unfinished demand ahead of completed records. Preserve the 24-node and four-exclusion holds and fresh native requalification.",
       "executable_status": "NOT_ATTEMPTED"
     },
     {

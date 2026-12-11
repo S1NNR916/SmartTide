@@ -2247,7 +2247,7 @@
     "progression_work": {
       "bounded_linked_frontier": {
         "status": "SOURCE_IMPLEMENTED",
-        "implemented": "Retain bounded unprocessed exclusions and explored ordered physical alternatives across equivalent cooperative jobs. Check exact inventory, service, owner, offer, rotation, reservations, native marks and economic policy evidence. Replay choices with current quotes and preserve final native requalification.",
+        "implemented": "Retain bounded unprocessed exclusions and explored ordered physical alternatives across equivalent cooperative jobs. Fence exact inventory, service, owner, offer, rotation, reservations, native marks and live crafting policy. Replay choices with current quotes, preserve final native requalification and retain unfinished nodes before completed records at capacity.",
         "external_acceptance": "NOT_ATTEMPTED"
       },
       "extraction_preparation_economy": {

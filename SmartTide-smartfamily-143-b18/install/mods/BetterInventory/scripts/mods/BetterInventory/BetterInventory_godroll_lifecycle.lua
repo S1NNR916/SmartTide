@@ -2159,6 +2159,17 @@ function Lifecycle.linked_frontier_identity81(mod,state,c,curio_store,family_row
     if type(account)~="string" or account=="" or account=="default" or not operative
         or type(definitions)~="table" or master_version==nil or generation==nil or mutation==nil
         or Lifecycle.mark_account36()~=tostring(save_id) then return end
+    local pricing=backend.interfaces and backend.interfaces.crafting
+    local native_costs=pricing and type(pricing.crafting_costs)=="function" and pricing:crafting_costs()
+    local live_costs=type(native_costs)=="table" and native_costs.weapon
+    local rarity_recipe=CraftingSettings.recipes and CraftingSettings.recipes.upgrade_item
+    if type(live_costs)~="table" or not rarity_recipe or type(rarity_recipe.get_costs)~="function" then return end
+    local function cost_inputs(costs)
+        return {addExpertise=costs.addExpertise,rarityUpgrade=costs.rarityUpgrade,
+            baseItemLevelSpan=costs.baseItemLevelSpan,costScalingSpan=costs.costScalingSpan}
+    end
+    local crafting_evidence=cost_inputs(weapon_costs)
+    if live_costs~=weapon_costs and not table.equals(crafting_evidence,cost_inputs(live_costs)) then return end
     local safety=Lifecycle.cleanup_safety28
     local owner=tostring(c.character_id)
     local reservations=safety.pending_gear(owner)
@@ -2194,13 +2205,12 @@ function Lifecycle.linked_frontier_identity81(mod,state,c,curio_store,family_row
         candidate_target=c.replacement_target_template,candidate_keeper=c.replacement_target_gear_id,
         reason=c.acquisition_reason,source_strict=c.source_strict37,marks=marks,items=rows,
         wave=row.stage,pattern=row.pattern,xp=row.missing_xp,policy=row.policy,reserve=Reserve124.version,
-        rules=rules,crafting={addExpertise=weapon_costs.addExpertise,rarityUpgrade=weapon_costs.rarityUpgrade,
-            baseItemLevelSpan=weapon_costs.baseItemLevelSpan,costScalingSpan=weapon_costs.costScalingSpan},
+        rules=rules,crafting=crafting_evidence,
         material_priority=mod:get("bi_material_priority46"),grader_settings=checker.settings,
     })
     if not key then return end
     return key,{backend,services.gear,services.profiles,services.mastery,services.crafting,save,definitions,
-        checker,checker.get_verdict_for_archetype,generation=generation,mutation=mutation}
+        checker,checker.get_verdict_for_archetype,pricing,rarity_recipe.get_costs,generation=generation,mutation=mutation}
 end
 
 function Lifecycle.linked_frontier81(key, scope, rotation, candidate)
@@ -2223,7 +2233,16 @@ function Lifecycle.linked_frontier81(key, scope, rotation, candidate)
             break
         end
     end
-    if #cache>=4 then table.remove(cache,1) end
+    if #cache>=4 then
+        -- Completed alternatives can be recomputed. Keep an interrupted
+        -- search through a long storefront prefix on the next job.
+        local completed
+        for i,record in ipairs(cache) do
+            if record.index>#record.frontier then completed=i;break end
+        end
+        if not completed then return end
+        table.remove(cache,completed)
+    end
     local record={key=key,scope=setmetatable(scope,{__mode="v"}),frontier={},seen={},explored={},index=1,
         rotation=rotation,owner=candidate.character_id,offer=candidate.offer_id,store=candidate.store_kind,
         catalogue=candidate.store_catalogue,target=candidate.replacement_target_template}
