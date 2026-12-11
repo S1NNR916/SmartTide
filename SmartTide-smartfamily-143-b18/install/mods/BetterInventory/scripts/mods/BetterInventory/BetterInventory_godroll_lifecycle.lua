@@ -7545,6 +7545,8 @@ end
 
 function Lifecycle.run(mod, token, curio_store, expected_purchases, purchase_phase_complete)
 	if type(curio_store) ~= "table" or not context_is_current(mod, token) then return Promise.resolved({}) end
+	local awaiting = type(expected_purchases) == "table" and expected_purchases[1] ~= nil
+	local verified = false
 	return fetch_all_profiles():next(function(result)
 		if not context_is_current(mod, token) then return {cancelled=true} end
 		local character_id = current_character_id()
@@ -7552,10 +7554,15 @@ function Lifecycle.run(mod, token, curio_store, expected_purchases, purchase_pha
 		-- Ownership barrier for freshly purchased weapon GodRolls.  Curio purchases
 		-- are handled from the authoritative inventory snapshot below and never allow
 		-- destructive fallback when the new item is not visible yet.
-		if type(expected_purchases) == "table" and expected_purchases[1] ~= nil then
+		if awaiting then
 			local ready, visible, missing
-			if character_id then
+			local reason = "OWNER_UNAVAILABLE"
+			if character_id and type(result) == "table" and type(result.gear) == "table"
+				and type(result.profiles) == "table" and find_profile(result.profiles, character_id) then
 				ready, visible, missing = expected_purchases_visible(curio_store, result, character_id, expected_purchases)
+				reason = "GEAR_READBACK_PENDING"
+			elseif character_id then
+				reason = "PROFILE_WITNESS_MISSING"
 			end
 			if not ready then
 				log_diagnostic(mod, string.format("Authoritative GodRoll ownership is still pending (%d/%d visible).", visible or 0, #expected_purchases))
@@ -7565,18 +7572,26 @@ function Lifecycle.run(mod, token, curio_store, expected_purchases, purchase_pha
 					expected_visible = visible or 0,
 					missing_expected = missing,
 					propagation_pending = true,
+					propagation_reason = reason,
 				}
 			end
+			verified = true
 		end
 
 		if type(curio_store.favorite_owned_godrolls) == "function" then
 			pcall(curio_store.favorite_owned_godrolls, mod, result and result.gear, result and result.profiles)
 		end
 		if not character_id then return {} end
-		return run_inventory_maintenance(mod, token, curio_store, expected_purchases, purchase_phase_complete == true, nil, true, result)
-	end):catch(function(error_value)
-		log_info(mod, "Lifecycle stopped safely without destructive fallback: " .. tostring(error_value))
-		return {failed=true}
+		local maintenance = run_inventory_maintenance(mod, token, curio_store, expected_purchases, purchase_phase_complete == true, nil, true, result)
+		if not awaiting then return maintenance end
+		return maintenance:next(function(outcome)
+			outcome = type(outcome) == "table" and outcome or {}
+			outcome.propagation_verified = true
+			return outcome
+		end)
+	end):catch(function()
+		log_info(mod, "Lifecycle stopped safely without destructive fallback; ownership_verified=" .. tostring(verified))
+		return {failed=true, propagation_verified=verified, propagation_reason=awaiting and not verified and "NATIVE_READ_FAILURE" or nil}
 	end)
 end
 

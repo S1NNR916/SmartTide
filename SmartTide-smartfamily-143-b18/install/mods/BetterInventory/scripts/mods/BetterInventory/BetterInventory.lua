@@ -1,5 +1,5 @@
 local mod = get_mod("BetterInventory")
-if type(mod.info)=="function" then mod:info("NEXT68.1_SOURCE_ID release=SMARTFAMILY_NEXT68.1 source_sha256=a3ce4e8e69fd8d22fbb149a4441da679740d32b0f3e38db7677366cfcd675135 revision=18 build=R9_SMM_143_FIX_B18") end
+if type(mod.info)=="function" then mod:info("NEXT68.1_SOURCE_ID release=SMARTFAMILY_NEXT68.1 source_sha256=99e59bf5cbeae144b9c17be701d239b1dfca4e926e3357291010c4deb42903bf revision=18 build=R9_SMM_143_FIX_B18") end
 -- Favorite provenance is trusted only during this observed runtime. Favorites
 -- may have been edited while the mod was absent; old certificates are not proof
 -- of user consent. This clears metadata only, never an item's Favorite flag.
@@ -874,6 +874,7 @@ do
     local scope,serial,data_serial
     serial=0;data_serial=0
     mod.background_gear_serial75=function() return serial end
+    mod.background_gear_mutation75=function() return data_serial end
     local stats={item_requests=0,item_reuse=0,item_materializations=0}
     mod._bi_performance74=stats
     for _,method in ipairs({"on_gear_created","on_gear_updated","on_gear_deleted","on_character_deleted","invalidate_gear_cache","reset"}) do

@@ -2,6 +2,11 @@
   "status": "NOT_ATTEMPTED",
   "cases": [
     {
+      "id": "B18-GODROLL-BOUND-PROPAGATION-RECOVERY",
+      "expected": "Start failure, rejected native read, missing profile, missing gear and fast attempt exhaustion preserve pending ownership without admitting destructive cleanup or a new POST. Routine refresh does not wake the slow probe. Actual mutation or the bounded interval permits readback for the original owner. Only positive owner and gear readback clears the matching observation.",
+      "executable_status": "NOT_ATTEMPTED"
+    },
+    {
       "id": "B18-GODROLL-LIFECYCLE-OWNERSHIP",
       "expected": "Across cancellation, character or account transition and duplicate success/error callbacks, release only the captured lease and settle only the matching menu, hub or post-purchase operation. Preserve a new operation and pending native writes.",
       "executable_status": "NOT_ATTEMPTED"

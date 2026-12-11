@@ -2371,6 +2371,11 @@
         "implemented": "Recheck the acquisition token after asynchronous profile reads before automatic favorite writes. Settle only a matching lifecycle operation and release the exact captured account lease. Hold current propagation while the active operative is unavailable.",
         "external_acceptance": "NOT_ATTEMPTED"
       },
+      "purchase_propagation_recovery": {
+        "status": "SOURCE_IMPLEMENTED",
+        "implemented": "Require positive native owner and gear readback to clear temporary ownership expectations. Distinguish missing owner/profile/item and native failures. Preserve expectations beyond bounded fast attempts, wake on actual gear changes, and keep the independent durable ledger and read-only receipt recovery.",
+        "external_acceptance": "NOT_ATTEMPTED"
+      },
       "storefront_reference_materialization": {
         "status": "SOURCE_IMPLEMENTED",
         "implemented": "Use the existing per-owner gear index as reference membership input without copying its IDs or retaining the whole account map in the policy. Keep live protection and pending journal reads. Retain the derived Curio catalogue with a weak definition table identity.",

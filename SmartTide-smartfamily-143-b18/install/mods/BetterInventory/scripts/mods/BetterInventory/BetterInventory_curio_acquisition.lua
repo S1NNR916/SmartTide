@@ -676,6 +676,7 @@ CurioLedger.configure({
 		state.godroll_sync_expectations = nil
 		state.godroll_sync_attempts = 0
 		state.godroll_sync_account_key = nil
+		state.godroll_sync_retry_witness = nil
 		state.weapon108_purchase_pass_complete = false
 		state.weapon108_purchase_account_key = nil
 	end,
@@ -1232,6 +1233,7 @@ local function clear_godroll_sync_pending()
 	state.godroll_sync_expectations = nil
 	state.godroll_sync_attempts = 0
 	state.godroll_sync_account_key = nil
+	state.godroll_sync_retry_witness = nil
 end
 
 local function pending_godroll_sync_expectations()
@@ -1449,6 +1451,16 @@ local function funds_wait_is_pending()
 	return not now or now < boundary + STORE_ROTATION_GRACE_MS
 end
 
+local function godroll_sync_delay(mod)
+	local witness = state.godroll_sync_retry_witness
+	if state.godroll_sync_attempts >= GODROLL_SYNC_MAX_ATTEMPTS and witness
+		and witness.mutation == mod.background_gear_mutation75()
+		and witness.generation == mod.penance_inventory_generation67() then
+		return PARTIAL_SCAN_BACKOFF_SECONDS
+	end
+	return GODROLL_SYNC_RETRY_DELAY
+end
+
 local function schedule_godroll_sync_wait(mod, reason)
 	state.completed = false
 	state.scheduled = true
@@ -1457,11 +1469,15 @@ local function schedule_godroll_sync_wait(mod, reason)
 	state.elapsed = 0
 	state.scan_attempts = 0
 	state.operation_snapshot = state.operation_snapshot or CurioDomains.context.snapshot(state)
+	state.godroll_sync_retry_witness = {
+		mutation=mod.background_gear_mutation75(),
+		generation=mod.penance_inventory_generation67(),
+	}
 	log_diagnostic(mod, string.format(
 		"GodRoll ownership is not authoritative yet (attempt %d/%d). Waiting %.1f s before a lifecycle-only retry%s.",
 		tonumber(state.godroll_sync_attempts) or 0,
 		GODROLL_SYNC_MAX_ATTEMPTS,
-		GODROLL_SYNC_RETRY_DELAY,
+		godroll_sync_delay(mod),
 		reason and (": " .. tostring(reason)) or ""
 	))
 end
@@ -1594,7 +1610,13 @@ local function cleanup_weaker_godroll_copies(mod, token, purchased, cleanup_only
 		return Promise.resolved({})
 	end
 
-	if not context_is_current(mod, token) then
+	local operation_account = state.account_key
+	local operation_backend = Managers and Managers.backend
+	local function operation_context_current()
+		return context_is_current(mod, token) and state.account_key == operation_account
+			and operation_account == current_account_key() and Managers and Managers.backend == operation_backend
+	end
+	if not operation_context_current() then
 		return Promise.resolved({ cancelled = true })
 	end
 	if state.godroll_lifecycle_inflight then return Promise.resolved({ failed = true }) end
@@ -1608,7 +1630,8 @@ local function cleanup_weaker_godroll_copies(mod, token, purchased, cleanup_only
 
 	local expectations = pending_godroll_sync_expectations()
 	if expectations then
-		state.godroll_sync_attempts = (tonumber(state.godroll_sync_attempts) or 0) + 1
+		if cleanup_only then return Promise.resolved({propagation_pending=true, propagation_reason="WAITING_FOR_RECEIPT_READ"}) end
+		state.godroll_sync_attempts = math.min(GODROLL_SYNC_MAX_ATTEMPTS, state.godroll_sync_attempts+1)
 	end
 
 	local operation = begin_lifecycle_operation()
@@ -1649,7 +1672,7 @@ local function cleanup_weaker_godroll_copies(mod, token, purchased, cleanup_only
 	-- HOTFIX131: recheck the consumed rotation and exclusive account lane
 	-- before every resumed weapon batch, not just on first entry.
 	local function owned_resume_authorized()
-		return context_is_current(mod, token)
+		return operation_context_current()
 			and state.started == true
 			and state.active_context == "morningstar" and is_morningstar()
 			and state.funds_wait_boundary_ms == nil
@@ -1677,16 +1700,17 @@ local function cleanup_weaker_godroll_copies(mod, token, purchased, cleanup_only
 
 	if not ok or not chain or type(chain.next) ~= "function" or type(chain.catch) ~= "function" then
 		settle_lifecycle_operation(operation)
-		clear_godroll_sync_pending()
-		log_info(mod, "GodRoll lifecycle skipped safely because it could not be started: " .. error_text(chain))
-		return Promise.resolved({ failed = true })
+		log_info(mod, "GodRoll lifecycle could not be started")
+		return Promise.resolved({failed=true, propagation_pending=expectations~=nil, propagation_reason="LIFECYCLE_START_FAILED"})
 	end
 
 	return chain:next(function(result)
-		if not settle_lifecycle_operation(operation) or not context_is_current(mod, token) then return {cancelled=true} end
-		result = result or {}
+		if not settle_lifecycle_operation(operation) or not operation_context_current() then return {cancelled=true} end
+		result = type(result) == "table" and result or {}
 
-		if result.propagation_pending == true then
+		if expectations and result.propagation_verified ~= true then
+			result.propagation_pending = true
+			result.propagation_reason = result.propagation_reason or "AUTHORITATIVE_PROOF_MISSING"
 			log_diagnostic(mod, string.format(
 				"GodRoll lifecycle is waiting for authoritative ownership (%d/%d expected Mk visible; attempt %d/%d).",
 				tonumber(result.expected_visible) or 0,
@@ -1694,17 +1718,16 @@ local function cleanup_weaker_godroll_copies(mod, token, purchased, cleanup_only
 				tonumber(state.godroll_sync_attempts) or 0,
 				GODROLL_SYNC_MAX_ATTEMPTS
 			))
-		else
+		elseif expectations and state.godroll_sync_expectations == expectations then
 			clear_godroll_sync_pending()
 		end
 
-		refresh_after_purchase()
+		if not result.propagation_pending then refresh_after_purchase() end
 		return result
-	end):catch(function(error_value)
-		if not settle_lifecycle_operation(operation) or not context_is_current(mod, token) then return {cancelled=true} end
-		clear_godroll_sync_pending()
-		log_info(mod, "GodRoll lifecycle stopped safely without destructive fallback: " .. error_text(error_value))
-		return { failed = true }
+	end):catch(function()
+		if not settle_lifecycle_operation(operation) or not operation_context_current() then return {cancelled=true} end
+		log_info(mod, "GodRoll lifecycle stopped safely without destructive fallback")
+		return {failed=true, propagation_pending=expectations~=nil, propagation_reason="NATIVE_READ_FAILURE"}
 	end)
 end
 
@@ -2047,16 +2070,7 @@ local function purchase_candidates(mod, token, candidates, boundary_ms, owned_po
 		end
 
 		if type(cleanup_result) == "table" and cleanup_result.propagation_pending == true then
-			if (tonumber(state.godroll_sync_attempts) or 0) < GODROLL_SYNC_MAX_ATTEMPTS then
-				schedule_godroll_sync_wait(mod, "post-purchase gear propagation")
-			else
-				log_info(mod, string.format(
-					"GodRoll ownership did not become authoritative after %d bounded attempts. Destructive cleanup remains skipped; the purchased GodRoll is kept and the next normal lifecycle pass may finish cleanup.",
-					GODROLL_SYNC_MAX_ATTEMPTS
-				))
-				clear_godroll_sync_pending()
-				resume_after_godroll_sync(mod)
-			end
+			schedule_godroll_sync_wait(mod, cleanup_result.propagation_reason or "GEAR_READBACK_PENDING")
 			return
 		end
 
@@ -2145,7 +2159,7 @@ local function start_godroll_sync_retry(mod)
 	state.elapsed = 0
 	log_diagnostic(mod, string.format(
 		"Starting GodRoll lifecycle-only propagation retry %d/%d.",
-		(tonumber(state.godroll_sync_attempts) or 0) + 1,
+		math.min(GODROLL_SYNC_MAX_ATTEMPTS, state.godroll_sync_attempts+1),
 		GODROLL_SYNC_MAX_ATTEMPTS
 	))
 
@@ -2158,30 +2172,23 @@ local function start_godroll_sync_retry(mod)
 		result = result or {}
 
 		if result.propagation_pending == true then
-			if (tonumber(state.godroll_sync_attempts) or 0) < GODROLL_SYNC_MAX_ATTEMPTS then
-				schedule_godroll_sync_wait(mod, "authoritative gear still stale")
-			else
-				log_info(mod, string.format(
-					"GodRoll ownership did not become authoritative after %d bounded attempts. Destructive cleanup remains skipped; no item was sold or sacrificed from the uncertain family.",
-					GODROLL_SYNC_MAX_ATTEMPTS
-				))
-				clear_godroll_sync_pending()
-				resume_after_godroll_sync(mod)
-			end
+			schedule_godroll_sync_wait(mod, result.propagation_reason or "GEAR_READBACK_PENDING")
 			return
 		end
 
 		resume_after_godroll_sync(mod)
-		log_diagnostic(mod, "GodRoll ownership became authoritative; lifecycle-only retry completed.")
-	end):catch(function(error_value)
+		if result.propagation_verified == true then
+			log_diagnostic(mod, "GodRoll purchase ownership verified by native readback.")
+		end
+	end):catch(function()
 		if not context_is_current(mod, token) then
 			return
 		end
 
 		state.started = false
-		clear_godroll_sync_pending()
-		resume_after_godroll_sync(mod)
-		log_info(mod, "GodRoll lifecycle-only retry failed safely: " .. error_text(error_value))
+		if pending_godroll_sync_expectations() then schedule_godroll_sync_wait(mod, "NATIVE_READ_FAILURE")
+		else resume_after_godroll_sync(mod) end
+		log_info(mod, "GodRoll lifecycle-only retry failed safely")
 	end)
 end
 
@@ -2196,6 +2203,10 @@ local function start_godroll_entry_cleanup(mod, allow_owned_weapon_pass)
 	cleanup_weaker_godroll_copies(mod, token, {}, true, allow_owned_weapon_pass):next(function(result)
 		if not context_is_current(mod, token) then return end
 		state.started = false
+		if result and result.propagation_pending then
+			schedule_godroll_sync_wait(mod, result.propagation_reason)
+			return
+		end
 		finish_pass()
 		result = result or {}
 		log_diagnostic(mod, string.format(
@@ -2378,7 +2389,6 @@ local function initialize_context(mod, context)
 	if pending_sync then
 		-- Leaving/re-entering the hub must not turn a confirmed purchase into a
 		-- store-rotation dead end. Resume only the lifecycle barrier; never re-buy.
-		state.godroll_sync_attempts = 0
 		state.scheduled_reason = "godroll_sync_wait"
 	elseif same_account_wait and pending_boundary and (not now or now < pending_boundary + STORE_ROTATION_GRACE_MS) then
 		state.scheduled_reason = "funds_wait"
@@ -3038,7 +3048,11 @@ CurioAcquisition.update = function(mod, dt, automatic_discard_busy)
     if admission57 and CurioAcquisition.try_menu_owned56(mod,automatic_discard_busy) then return end
     -- An abandoned context may still have an original native write settling.
     if state.godroll_lifecycle_inflight or state.purchase_requests_inflight>0 then return end
-    if not admission57 and not pending_godroll_sync_expectations() then return end
+    local pending_sync=pending_godroll_sync_expectations()
+    if not state.started and pending_sync and state.scheduled_reason~="godroll_sync_wait" then
+        schedule_godroll_sync_wait(mod,"RESUME_PENDING_OWNERSHIP")
+    end
+    if not admission57 then return end
 
     -- Independent lane: can run while the shop is unsettled, but never in
     -- parallel with purchase/propagation or native account writes. The menu
@@ -3147,7 +3161,7 @@ CurioAcquisition.update = function(mod, dt, automatic_discard_busy)
 	state.elapsed = state.elapsed + update_dt
 	local delay = state.scheduled_reason == "funds_wait" and INSUFFICIENT_FUNDS_RETRY_DELAY
         or state.scheduled_reason == "partial_retry_backoff" and (state.partial_backoff55 or PARTIAL_SCAN_BACKOFF_SECONDS)
-		or state.scheduled_reason == "godroll_sync_wait" and GODROLL_SYNC_RETRY_DELAY
+		or state.scheduled_reason == "godroll_sync_wait" and godroll_sync_delay(mod)
 		or state.scheduled_reason == "external_cleanup" and EXTERNAL_CLEANUP_DELAY
 		or state.active_context == "operative_selection" and OPERATIVE_SELECTION_DELAY
 		or MORNINGSTAR_DELAY
@@ -3164,7 +3178,8 @@ CurioAcquisition.update = function(mod, dt, automatic_discard_busy)
 	end
 
 	if state.scheduled_reason == "godroll_sync_wait" then
-		if pending_godroll_sync_expectations() and not current_character_id() then return end
+		if pending_sync and mod:get("automatic_curio_godroll_enabled") == true
+			and tostring(current_character_id() or "") ~= pending_sync[1].character_id then return end
 		start_godroll_sync_retry(mod)
 		return
 	end
