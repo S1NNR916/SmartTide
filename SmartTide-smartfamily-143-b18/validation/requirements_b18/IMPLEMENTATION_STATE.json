@@ -2346,6 +2346,11 @@
         "implemented": "Skip native item instance creation for exact non-Curio definitions with no item type override. Keep native resolution for unknown or eligible rows and reject cooperative continuation on master definition table replacement.",
         "external_acceptance": "NOT_ATTEMPTED"
       },
+      "managed_inventory_materialization": {
+        "status": "SOURCE_IMPLEMENTED",
+        "implemented": "Reuse still-qualified native rows after the refreshed inventory diverges. Verify exact gear ID and absence of temporary overrides. Keep the settled native cache witness weak while preserving planner-owned items and exact service/revision checks.",
+        "external_acceptance": "NOT_ATTEMPTED"
+      },
       "implemented": "Native report priority and cancellation-safe optional GET wrappers, exact pre-dispatch discard lease release, lifecycle rejection of obsolete optional continuations, bounded native caller coalescing; exact equivalent raw gear reuse with bounded weak-value scope, cache-refresh vs actual mutation distinction, single-step talent legality probe without six map copies, queued global quote processing and explicit mission suspension.",
       "remaining_source": "Actual lease holder in prior run not proven; unresolved dispatched writes remain fenced. Full account allocation attribution, expensive atomic work, all semantic frontier retirements and sustained hub/mission/report/build external evidence remain.",
       "external_acceptance": "NOT_ATTEMPTED"

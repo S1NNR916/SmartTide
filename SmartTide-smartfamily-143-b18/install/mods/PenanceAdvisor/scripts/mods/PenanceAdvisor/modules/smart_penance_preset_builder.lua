@@ -1299,10 +1299,12 @@ local function inventory_job_current73(job)
         and (not job.native_cache or job.service._cached_gear_list==job.native_cache)
 end
 local function materialize73(items)
-    local result,complete,words={},true,{}
+    local result,complete={},true
     local previous=transient.inventory
-    local equivalent=previous~=nil and transient.inventory_complete67 and transient.inventory_revision67==inventory_revision67()
+    local reuse_previous=previous~=nil and transient.inventory_complete67 and transient.inventory_revision67==inventory_revision67()
         and transient.inventory_account67==transient.owner_account67 and transient.inventory_backend67==transient.owner_backend67
+        and transient.inventory_service73==(Managers and Managers.data_service and Managers.data_service.gear)
+    local equivalent=reuse_previous
     local bi=type(get_mod)=="function" and get_mod("BetterInventory") or nil
     local resolve=bi and bi.penance_resolve_item74 or MasterItems.get_item_instance
     for key,raw in pairs(items) do
@@ -1313,8 +1315,15 @@ local function materialize73(items)
             else
                 local prior=previous and previous[id]
                 local ok,item
-                if equivalent and prior and rawget(prior,"__gear")==raw then ok,item=true,prior;Perf73.add("item_reuse")
-                else ok,item=pcall(resolve,raw,id) end
+                -- A changed row affects snapshot equivalence, while unchanged
+                -- rows in the same qualified revision can still be reused.
+                if reuse_previous and prior and rawget(prior,"__gear")==raw
+                    and rawget(prior,"__gear_id")==id and rawget(prior,"__temp_overrides")==nil then
+                    ok,item=true,prior
+                    Perf73.add("item_reuse")
+                else
+                    ok,item=pcall(resolve,raw,id)
+                end
                 if not ok or type(item)~="table" then complete=false
                 elseif slot_from_item(item) then
                     if item.item_type=="GADGET" or tostring(raw.characterId)==tostring(transient.character_id) then
@@ -1335,6 +1344,7 @@ local function materialize73(items)
         end
         if equivalent then return {inventory=previous,complete=true,signature=transient.inventory_signature,equivalent=true} end
     end
+    local words={}
     for id,item in pairs(result) do
         Perf73.tick()
         words[#words+1]=id..":"..tostring(item.parent_pattern or "")..":"..tostring(item.weapon_template or "")
@@ -1367,7 +1377,10 @@ local function pump_inventory73()
     transient.inventory_signature=result.signature
     transient.inventory_account67=job.account;transient.inventory_backend67=job.backend
     transient.inventory_revision67=job.revision;transient.inventory_complete67=result.complete
-    transient.inventory_native_cache73=job.native_cache;transient.inventory_service73=job.service
+    -- GearService owns the native account-wide raw list. The settled planner
+    -- needs an identity witness, while its own filtered items stay retained.
+    transient.inventory_native_cache73=job.native_cache and setmetatable({list=job.native_cache},{__mode="v"})
+    transient.inventory_service73=job.service
     transient.inventory=result.inventory;inventory_snapshot=result.inventory
     transient.inventory_ready=true;transient.inventory_snapshot_at=now()
     if changed then
@@ -1382,10 +1395,11 @@ end
 -- complete native raw list. No planner-filtered inventory is exposed.
 function API.inventory_witness75(cid,service)
     local account,backend=native_account67()
+    local native_cache=transient.inventory_native_cache73 and transient.inventory_native_cache73.list
     return account~=nil and transient.inventory_ready and transient.inventory_complete67==true
         and transient.character_id==cid and transient.inventory_account67==account and transient.inventory_backend67==backend
-        and transient.inventory_service73==service and service~=nil and transient.inventory_native_cache73~=nil
-        and transient.inventory_native_cache73==service._cached_gear_list and transient.inventory_revision67==inventory_revision67()
+        and transient.inventory_service73==service and service~=nil and native_cache~=nil
+        and native_cache==service._cached_gear_list and transient.inventory_revision67==inventory_revision67()
         and gear73.master_valid==true
 end
 local function start_async_inventory(profile)
@@ -1400,10 +1414,10 @@ local function start_async_inventory(profile)
     if not gear73.master_valid then transient.inventory_next_retry=t+5;return false end
     -- Native GearService owns the shared cache. Only reuse a previously
     -- materialized complete result from this exact service/cache/owner/revision.
+    local native_cache=transient.inventory_native_cache73 and transient.inventory_native_cache73.list
     if transient.inventory and transient.inventory_complete67 and transient.inventory_account67==account
         and transient.inventory_backend67==backend and transient.character_id==cid and transient.inventory_service73==service
-        and transient.inventory_revision67==revision and transient.inventory_native_cache73~=nil
-        and transient.inventory_native_cache73==service._cached_gear_list then
+        and transient.inventory_revision67==revision and native_cache~=nil and native_cache==service._cached_gear_list then
         transient.inventory_ready=true;transient.inventory_snapshot_at=t;transient.inventory_last_attempt=t;Perf73.add("inventory_reuse");return true
     end
     if not Perf73.claim("inventory") then return false end

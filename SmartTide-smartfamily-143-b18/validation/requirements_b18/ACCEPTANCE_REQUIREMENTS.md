@@ -12,6 +12,8 @@ Only an independently authorized external environment may execute the workflow d
 
 For matched Mourningstar inventory scans, verify that Curio counts and purchase eligibility match native resolution for eligible, missing-definition and item-type override rows. Known non-Curio rows must increment `bi_curio_non_target_rows` without creating native item instances in the Curio ownership pass. Verify that a master definition table change invalidates an in-progress storefront scan. External acceptance remains `NOT_ATTEMPTED`.
 
+For managed Pokuty inventory, refresh with changed and exact unchanged raw rows in both iteration orders. Verify equivalent row reuse in either order, invalidation of the mixed inventory as a whole, and no reuse of prior temporary overrides. Replace the GearService cache and verify the external cache witness is rejected while independently qualified planner inventory refresh and saved build readback still work.
+
 ## Desperado acceptance
 
 Both `broker_ability_focus` and `broker_ability_focus_improved`. These supplemental cases do not replace, reduce or mark complete any historical denominator.
