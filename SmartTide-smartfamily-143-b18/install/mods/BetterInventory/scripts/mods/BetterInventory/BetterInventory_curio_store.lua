@@ -1356,6 +1356,9 @@ end
 CurioStore.item_level = item_level
 CurioStore.offer_is_active = offer_is_active
 CurioStore.observed_rotation_boundary = observed_rotation_boundary
+CurioStore.linked_planning_identity = function(candidate, evidence)
+    return callback("linked_planning_identity", candidate, evidence)
+end
 CurioStore.rotation_boundary_compatible = rotation_boundary_compatible
 CurioStore.candidate_key = candidate_key
 CurioStore.candidate_improves_owned = candidate_improves_owned

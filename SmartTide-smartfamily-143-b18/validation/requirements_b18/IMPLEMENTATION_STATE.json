@@ -2245,6 +2245,11 @@
     },
     "suspended_next_step": "Use the exact remaining migration groups in validation/migration_114/MIGRATION_WORK_QUEUE.json.",
     "progression_work": {
+      "bounded_linked_frontier": {
+        "status": "SOURCE_IMPLEMENTED",
+        "implemented": "Retain bounded unprocessed exclusions and explored ordered physical alternatives across equivalent cooperative jobs. Check exact inventory, service, owner, offer, rotation, reservations, native marks and economic policy evidence. Replay choices with current quotes and preserve final native requalification.",
+        "external_acceptance": "NOT_ATTEMPTED"
+      },
       "selected_assignment_requalification": {
         "status": "SOURCE_IMPLEMENTED",
         "implemented": "Validate the exact stored linked route, requalify its single missing-Mk bridge destination and skip branches that would prohibit its saved physical moves. Hold a single exact native context, inventory generation and master version witness from before the profile read through Mastery, cooperative qualification and wallet readback.",

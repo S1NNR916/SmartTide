@@ -2141,6 +2141,95 @@ function Lifecycle.qualified_marks61(mod,curio_store,plan,state,tracks)
     state.mark_catalog72=mark_catalog
     return jobs
 end
+
+function Lifecycle.linked_frontier_identity81(mod,state,c,curio_store,family_rows,marks,row,rules,weapon_costs,save_id,rotation,tick)
+    if type(rotation)~="number" or rotation<=0 or type(weapon_costs)~="table"
+        or type(curio_store.linked_planning_identity)~="function" then return end
+    local managers=Managers
+    local backend=managers and managers.backend
+    local services=managers and managers.data_service
+    local save=managers and managers.save
+    local checker=get_mod("god_stat_checker")
+    if not backend or not services or not services.gear or not services.profiles or not services.mastery
+        or not services.crafting or not save or not checker or type(checker.settings)~="table"
+        or type(checker.get_verdict_for_archetype)~="function" or not backend:authenticated() then return end
+    local account,operative=backend:account_id(),current_character_id()
+    local definitions,master_version=MasterItems.get_cached(),MasterItems.get_cached_version()
+    local generation,mutation=mod.penance_inventory_generation67(),mod.background_gear_mutation75()
+    if type(account)~="string" or account=="" or account=="default" or not operative
+        or type(definitions)~="table" or master_version==nil or generation==nil or mutation==nil
+        or Lifecycle.mark_account36()~=tostring(save_id) then return end
+    local safety=Lifecycle.cleanup_safety28
+    local owner=tostring(c.character_id)
+    local reservations=safety.pending_gear(owner)
+    local links=safety.progression_links61(mod)
+    local customization=mod:get("custom_item_name_and_colors")
+    if not reservations or not links or type(state.progression_links61)~="table"
+        or customization~=nil and type(customization)~="table" then return end
+    for _,link in pairs(links) do
+        if link.linked72 and link.owner==owner and link.pattern==row.pattern then return end
+    end
+    local rows={}
+    for _,e in ipairs(family_rows) do
+        tick()
+        local item,entry,id=e.item,e.native_item61,e.gear_id
+        local raw=rawget(item,"__gear")
+        if type(id)~="string" or rows[id] or type(raw)~="table" or rawget(item,"__gear_id")~=id
+            or rawget(item,"__temp_overrides")~=nil then return end
+        local intent,known=safety.mk_intent36(mod,id)
+        if not known then return end
+        rows[id]={gear=raw,archetype=entry.archetype,power=e.power,rarity=e.rarity,template=e.template,
+            strict=e.strict_godroll,alternate=e.alternative_godroll,ordinary=e.ordinary60,
+            donor=e.donor,projected=e.projected_godroll,replacing=e.pending_replacement,
+            verdict=entry.verdict.status,rank=entry.verdict.matched_index,
+            saved=e.saved_loadout,favorite=e.favorite,locked=e.locked,
+            reserved=reservations[id],intent=intent,mark_hold=safety.mark_pending_reason36(mod,owner,id),
+            crafting_hold=safety.h40_pending_reason34(mod,owner,id),
+            role=safety.progression_role71(links,owner,id),snapshot_role=safety.progression_role71(state.progression_links61,owner,id),
+            customization=customization and customization[id]}
+    end
+    local key=curio_store.linked_planning_identity(c,{
+        account=account,operative=operative,menu=Lifecycle.menu56~=nil,save=save_id,
+        mutation=mutation,generation=generation,master=master_version,rotation=rotation,
+        candidate_target=c.replacement_target_template,candidate_keeper=c.replacement_target_gear_id,
+        reason=c.acquisition_reason,source_strict=c.source_strict37,marks=marks,items=rows,
+        wave=row.stage,pattern=row.pattern,xp=row.missing_xp,policy=row.policy,reserve=Reserve124.version,
+        rules=rules,crafting={addExpertise=weapon_costs.addExpertise,rarityUpgrade=weapon_costs.rarityUpgrade,
+            baseItemLevelSpan=weapon_costs.baseItemLevelSpan,costScalingSpan=weapon_costs.costScalingSpan},
+        material_priority=mod:get("bi_material_priority46"),grader_settings=checker.settings,
+    })
+    if not key then return end
+    return key,{backend,services.gear,services.profiles,services.mastery,services.crafting,save,definitions,
+        checker,checker.get_verdict_for_archetype,generation=generation,mutation=mutation}
+end
+
+function Lifecycle.linked_frontier81(key, scope, rotation, candidate)
+    local cache=Lifecycle.linked_frontiers81 or {}
+    Lifecycle.linked_frontiers81=cache
+    for i=#cache,1,-1 do
+        local record=cache[i]
+        if record.rotation~=rotation or record.scope[1]~=scope[1] or record.scope[7]~=scope[7]
+            or record.scope.generation~=scope.generation or record.scope.mutation~=scope.mutation then
+            table.remove(cache,i)
+        elseif record.owner==candidate.character_id and record.offer==candidate.offer_id and record.store==candidate.store_kind
+            and record.catalogue==candidate.store_catalogue and record.target==candidate.replacement_target_template then
+            table.remove(cache,i)
+            local same=record.key==key
+            for index,identity in ipairs(scope) do if record.scope[index]~=identity then same=false;break end end
+            if same then
+                cache[#cache+1]=record
+                return record
+            end
+            break
+        end
+    end
+    if #cache>=4 then table.remove(cache,1) end
+    local record={key=key,scope=setmetatable(scope,{__mode="v"}),frontier={},seen={},explored={},index=1,
+        rotation=rotation,owner=candidate.character_id,offer=candidate.offer_id,store=candidate.store_kind,
+        catalogue=candidate.store_catalogue,target=candidate.replacement_target_template}
+    cache[#cache+1]=record
+    return record
+end
 -- Existing GodRoll family planner has already proved a missing or improved
 -- target. This phase binds that target to a specific useful retired weapon;
 -- it cannot authorize a redundant duplicate or bypass native mark eligibility.
@@ -2148,7 +2237,7 @@ end
 -- existing family optimizer allocates real owned gear with the offer's target
 -- reserved. A linear keeper-safe continuation is supported; unrelated free
 -- work, cycles, and missing evidence never become retirement permission.
-function Lifecycle.linked_options72(mod,state,c,curio_store,marks,row,rules,weapon_costs,exact_keeper,save_id,tick78,expected78)
+function Lifecycle.linked_options72(mod,state,c,curio_store,marks,row,rules,weapon_costs,exact_keeper,save_id,tick78,expected78,rotation81)
     local out={}
     local target=c.replacement_target_template or c.weapon_template
     local owner=tostring(c.character_id or '')
@@ -2174,7 +2263,7 @@ function Lifecycle.linked_options72(mod,state,c,curio_store,marks,row,rules,weap
     local inv={all={},by_id={},by_family={},profile=exact_keeper and exact_keeper.profile}
     local fallback,physical_target= nil,0
     local refs,favs={},{}
-    local entries,counts={},{}
+    local entries,counts,family_rows={},{},{}
     for _,e in ipairs(state.all or {}) do
         if e.character_id==owner and e.item.parent_pattern==pattern then
             local owned=e.native_item61
@@ -2183,6 +2272,7 @@ function Lifecycle.linked_options72(mod,state,c,curio_store,marks,row,rules,weap
             if profile_character_id(e.profile)~=owner or (inv.profile and inv.profile~=e.profile and not table.equals(inv.profile,e.profile)) then return out,'LINKED_OWNER_PROFILE_CHANGED78' end
             inv.profile=inv.profile or e.profile
             entries[#entries+1]=owned;inv.all[#inv.all+1]=owned;inv.by_id[e.gear_id]=owned
+            family_rows[#family_rows+1]=e
             if e.template==target then physical_target=physical_target+1;fallback=owned end
             if e.saved_loadout then refs[e.gear_id]=true end
             if e.favorite then favs[e.gear_id]=true end
@@ -2247,8 +2337,8 @@ function Lifecycle.linked_options72(mod,state,c,curio_store,marks,row,rules,weap
             end
             local canonical=ReplacementPolicy.canonical43(group,refs)
             if canonical and canonical.gear_id==final.gear_id then
-                for _,e in ipairs(state.all or {}) do
-                    if e.character_id==owner and e.item.parent_pattern==pattern and e.template==source and not retained[e.gear_id]
+                for _,e in ipairs(family_rows) do
+                    if e.template==source and not retained[e.gear_id]
                         and not moved[e.gear_id] and not e.donor and not e.projected_godroll and (e.ordinary60 or e.strict_godroll or e.alternative_godroll)
                         and e.power<final.item_level and (not expected78 or e.gear_id==expected78.progression_old61)
                         and Lifecycle.cleanup_safety28.progression_role71(state.progression_links61,owner,e.gear_id)=='UNBOUND' then
@@ -2293,61 +2383,102 @@ function Lifecycle.linked_options72(mod,state,c,curio_store,marks,row,rules,weap
             table.sort(seeds)
         end
     else seeds[1]=false end
-    local frontier,seen={},{}
-    local bound79
+    local function planning_identity()
+        return Lifecycle.linked_frontier_identity81(mod,state,c,curio_store,family_rows,marks,row,rules,weapon_costs,save_id,rotation81,tick78)
+    end
+    local key,scope
+    if not expected78 and tick78 and rotation81 then key,scope=planning_identity() end
+    local memo=key and Lifecycle.linked_frontier81(key,scope,rotation81,c)
+    local search=memo or {frontier={},seen={},explored={},index=1}
+    local frontier,seen=search.frontier,search.seen
     local function enqueue(forced,excluded,keys)
-        local key=tostring(forced or '')..'|'..table.concat(keys,'|')
-        if seen[key] then return end
-        if #frontier>=24 then bound79='LINKED_ALTERNATE_FRONTIER_BOUND79';return end
-        seen[key]=true
+        local node_key=tostring(forced or '')..'|'..table.concat(keys,'|')
+        if seen[node_key] then return end
+        if #frontier>=24 then search.bound='LINKED_ALTERNATE_FRONTIER_BOUND79';return end
+        seen[node_key]=true
         frontier[#frontier+1]={forced=forced,excluded=excluded,keys=keys}
     end
-    for _,forced in ipairs(seeds) do enqueue(forced,{}, {}) end
-    local index=1
-    -- The optional response coroutine owns the cursor across frame grants.
-    -- Drain all admitted nodes, not just the first 16. The absolute graph
-    -- bounds below remain separate from the scheduler's per-slice budget.
-    while index<=#frontier do
+    if #frontier==0 then for _,forced in ipairs(seeds) do enqueue(forced,{}, {}) end end
+    local replay=1
+    local performance=mod._bi_performance74
+    -- Keep only physical IDs and marks between jobs. Re-read each replayed
+    -- assignment through the current inventory and price/protection checks.
+    while replay<=#search.explored or search.index<=#frontier do
         if tick78 then tick78() end
-        local node=frontier[index];frontier[index]=false;index=index+1
-        local assignment,why,_,ordered,gap=Lifecycle.plan_owned_family52(curio_store,inv,c.weapon_family,marks,refs,favs,mod,owner,target,node.excluded,missing,node.forced)
+        local assignment,why,_,ordered,gap,node
+        local saved=search.explored[replay]
+        if saved then
+            if performance then performance.linked_frontier_reused_nodes=(performance.linked_frontier_reused_nodes or 0)+1 end
+            why,gap=saved.why,saved.gap
+            if saved.assigned then
+                assignment,ordered={},{}
+                for mk,id in pairs(saved.assigned) do assignment[mk]=inv.by_id[id] end
+                for i,move in ipairs(saved.moves) do ordered[i]={mk=move.mk,entry=inv.by_id[move.id]} end
+            end
+        else
+            node=frontier[search.index]
+            assignment,why,_,ordered,gap=Lifecycle.plan_owned_family52(curio_store,inv,c.weapon_family,marks,refs,favs,mod,owner,target,node.excluded,missing,node.forced)
+        end
         if assignment and ordered then
             if collect(assignment,ordered) and expected78 then return out,'LINKED_OPTIONS_QUALIFIED78' end
             if gap then unknown=unknown or gap end
-            local edges={}
-            for mk,e in pairs(assignment) do
-                -- A branch excluding an exact stored move cannot requalify
-                -- that route. Generic discovery still explores every edge.
-                if not required_edges or required_edges[e.gear_id]~=mk then
-                    edges[#edges+1]={mk=mk,id=e.gear_id}
+        elseif why~='SOURCE_COVERAGE_NOT_PRESERVED' then
+            -- A failed ordered continuation is not evidence that no other
+            -- branch of the bounded assignment graph can work.
+            unknown=unknown or why or 'LINKED_ALTERNATIVE_UNPROVEN77'
+        end
+        if node then
+            if assignment and ordered then
+                local edges={}
+                for mk,e in pairs(assignment) do
+                    if not required_edges or required_edges[e.gear_id]~=mk then edges[#edges+1]={mk=mk,id=e.gear_id} end
                 end
-            end
-            table.sort(edges,function(a,b)return a.mk<b.mk end)
-            for _,edge in ipairs(edges) do
-                if not (missing and edge.mk==node.forced) and #node.keys<4 then
-                    local excluded={}
-                    for id,targets in pairs(node.excluded) do excluded[id]=table.clone(targets) end
-                    local by_id=excluded[edge.id] or {};excluded[edge.id]=by_id
-                    if not by_id[edge.mk] then
-                        by_id[edge.mk]=true
-                        local keys={};for i,k in ipairs(node.keys) do keys[i]=k end
-                        keys[#keys+1]=edge.id..'='..edge.mk;table.sort(keys)
-                        enqueue(node.forced,excluded,keys)
+                table.sort(edges,function(a,b)return a.mk<b.mk end)
+                for _,edge in ipairs(edges) do
+                    if not (missing and edge.mk==node.forced) and #node.keys<4 then
+                        local excluded={}
+                        for id,targets in pairs(node.excluded) do excluded[id]=table.clone(targets) end
+                        local by_id=excluded[edge.id] or {};excluded[edge.id]=by_id
+                        if not by_id[edge.mk] then
+                            by_id[edge.mk]=true
+                            local keys={};for i,k in ipairs(node.keys) do keys[i]=k end
+                            keys[#keys+1]=edge.id..'='..edge.mk;table.sort(keys)
+                            enqueue(node.forced,excluded,keys)
+                        end
+                    elseif not (missing and edge.mk==node.forced) then
+                        search.bound=search.bound or 'LINKED_ALTERNATE_EXCLUSION_BOUND79'
                     end
-                elseif not (missing and edge.mk==node.forced) then
-                    bound79=bound79 or 'LINKED_ALTERNATE_EXCLUSION_BOUND79'
                 end
             end
-        else
-            -- assign46 may fail to supply an ordered continuation even when
-            -- an unsearched alternative exists. Never call that impossibility.
-            if why~='SOURCE_COVERAGE_NOT_PRESERVED' then unknown=unknown or why or 'LINKED_ALTERNATIVE_UNPROVEN77' end
+            if memo then
+                local result={why=why,gap=gap}
+                if assignment and ordered then
+                    result.assigned={};for mk,e in pairs(assignment) do result.assigned[mk]=e.gear_id end
+                    result.moves={};for i,job in ipairs(ordered) do result.moves[i]={id=job.entry.gear_id,mk=job.mk} end
+                end
+                search.explored[#search.explored+1]=result
+            end
+            frontier[search.index]=false
+            search.index=search.index+1
+        end
+        replay=replay+1
+    end
+    if memo then
+        local current_key,current_scope=planning_identity()
+        local same=current_key==key and current_scope~=nil
+        if same then for index,identity in ipairs(current_scope) do if memo.scope[index]~=identity then same=false;break end end end
+        if not same then
+            for i,record in ipairs(Lifecycle.linked_frontiers81) do
+                if record==memo then table.remove(Lifecycle.linked_frontiers81,i);break end
+            end
+            if performance then performance.linked_frontier_retired=(performance.linked_frontier_retired or 0)+1 end
+            return {},'LINKED_PLANNING_EVIDENCE_CHANGED81'
         end
     end
     -- An exhausted admitted queue is not proof beyond the finite graph bounds.
-    return out,bound79 or unknown or (#out==0 and 'LINKED_ALTERNATIVE_UNPROVEN78' or 'LINKED_OPTIONS_QUALIFIED78')
+    return out,search.bound or unknown or (#out==0 and 'LINKED_ALTERNATIVE_UNPROVEN78' or 'LINKED_OPTIONS_QUALIFIED78')
 end
-function Lifecycle.progression_options62(mod,plan,state,c,weapon_costs,curio_store,tracks,allow_linked72,tick78,expected78)
+function Lifecycle.progression_options62(mod,plan,state,c,weapon_costs,curio_store,tracks,allow_linked72,tick78,expected78,rotation81)
     local out={}
     if not plan or #plan.claims>0 or not c or c.kind~='godroll' then return out,'NO_CURRENT_XP_ROUTE62' end
     local reason=c.acquisition_reason
@@ -2418,7 +2549,7 @@ function Lifecycle.progression_options62(mod,plan,state,c,weapon_costs,curio_sto
     end
     if allow_linked72 and (reason=='missing_mk' and not exact_keeper or reason=='smart_replacement' and exact_keeper) then
         local marks=tracks and Lifecycle.qualified_native_marks(tracks[pattern],pattern) or state.mark_catalog72 and state.mark_catalog72[pattern]
-        local linked,why=Lifecycle.linked_options72(mod,state,c,curio_store,marks,row,rules,weapon_costs,exact_keeper,save_id,tick78,expected78)
+        local linked,why=Lifecycle.linked_options72(mod,state,c,curio_store,marks,row,rules,weapon_costs,exact_keeper,save_id,tick78,expected78,rotation81)
         for _,option in ipairs(linked) do option.scope.progression_wave61=plan.current_stage;out[#out+1]=option end
         if why~='LINKED_OPTIONS_QUALIFIED78' and why~='LINKED_NO_USEFUL_RETIREMENT72' and why~='LINKED_NO_CONTINUATION72' and why~='LINKED_NOT_REQUIRED72' then unknown=unknown or why end
     end
@@ -6749,6 +6880,8 @@ function Lifecycle.next_owner61(mod,menu_scope64)
 end
 function Lifecycle.global_scan60(mod,token,curio_store,plan,state,backend,wallets62)
     local serial=mod.background_gear_serial75 and mod.background_gear_serial75()
+    local generation=mod.penance_inventory_generation67()
+    local mutation=mod.background_gear_mutation75()
     return curio_store.progression_scan60(mod,token,backend):next(function(scan)
         if type(scan)~='table' or type(scan.candidates)~='table' or not scan.owned_policy then
             return {complete=false,reason='GLOBAL_SCAN_COVERAGE_INCOMPLETE'}
@@ -6772,10 +6905,16 @@ function Lifecycle.global_scan60(mod,token,curio_store,plan,state,backend,wallet
         local Economy=Lifecycle.economy_rules74 or mod:io_dofile('BetterInventory/scripts/mods/BetterInventory/auto_crafter/core/mastery_economy123');Lifecycle.economy_rules74=Economy
         local Global=Lifecycle.global_rules74 or mod:io_dofile('BetterInventory/scripts/mods/BetterInventory/BetterInventory_mastery_global146');Lifecycle.global_rules74=Global
         local wallets=wallets62 and Promise.resolved(wallets62) or Lifecycle.owner_wallets62(state)
+        local master_version=MasterItems.get_cached_version()
+        local definitions=MasterItems.get_cached()
+        local backend_owner=Managers and Managers.backend
         return wallets:next(function(owner_wallets)
             local owner=current_character_id()
             local function valid76()
                 return owner~=nil and owner==current_character_id() and context_is_current(mod,token)
+                    and Managers and Managers.backend==backend_owner and master_version~=nil
+                    and MasterItems.get_cached_version()==master_version and MasterItems.get_cached()==definitions
+                    and mod.penance_inventory_generation67()==generation and mod.background_gear_mutation75()==mutation
                     and serial~=nil and mod.background_gear_serial75()==serial
             end
             local function evaluate76(tick)
@@ -6785,7 +6924,7 @@ function Lifecycle.global_scan60(mod,token,curio_store,plan,state,backend,wallet
                 if c.kind=='godroll' and targets[pattern] then
                     local admit=curio_store.candidate_improves_owned(c,scan.owned_policy,true)
                     if admit then
-                        local options,why=Lifecycle.progression_options62(mod,plan,state,c,costs and costs.weapon,curio_store,nil,true,tick)
+                        local options,why=Lifecycle.progression_options62(mod,plan,state,c,costs and costs.weapon,curio_store,nil,true,tick,nil,scan.rotation_boundary63)
                         -- A qualified positive route may still be considered at its
                         -- own tier. Unknown alternatives must fence paid lower tiers
                         -- even when the discovered routes are all unaffordable.

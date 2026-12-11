@@ -2,6 +2,16 @@
   "status": "NOT_ATTEMPTED",
   "cases": [
     {
+      "id": "B18-LINKED-FRONTIER-EQUIVALENT-REFRESH",
+      "expected": "Suspend a linked acquisition search with unexplored exclusions. Reenter with equivalent native copies and the same exact owner, marks, offer, rotation and policy. Replay ordered physical alternatives with fresh quotes and continue the unprocessed nodes in the original order.",
+      "executable_status": "NOT_ATTEMPTED"
+    },
+    {
+      "id": "B18-LINKED-FRONTIER-INVALIDATION",
+      "expected": "Gear mutation, changed master definition, reservation, price or rotation rejects obsolete frontier evidence. Unsupported proof uses the bounded per-job search. Preserve the 24-node and four-exclusion holds and require fresh native purchase and settlement requalification.",
+      "executable_status": "NOT_ATTEMPTED"
+    },
+    {
       "id": "B18-GODROLL-BOUND-PROPAGATION-RECOVERY",
       "expected": "Start failure, rejected native read, missing profile, missing gear and fast attempt exhaustion preserve pending ownership without admitting destructive cleanup or a new POST. Routine refresh does not wake the slow probe. Actual mutation or the bounded interval permits readback for the original owner. Only positive owner and gear readback clears the matching observation.",
       "executable_status": "NOT_ATTEMPTED"

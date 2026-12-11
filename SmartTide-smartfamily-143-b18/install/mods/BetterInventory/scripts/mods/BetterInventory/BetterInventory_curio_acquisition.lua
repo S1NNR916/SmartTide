@@ -745,6 +745,7 @@ local function revalidate_and_purchase(mod, token, captured, on_purchase_dispatc
 end
 
 CurioStore.configure({
+    linked_planning_identity = CurioLedger.linked_planning_identity,
 	admit_optional_read = function(mod)
 		return CurioAcquisition.memory57 and CurioAcquisition.memory57.admit(mod)
 	end,

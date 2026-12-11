@@ -80,12 +80,16 @@ end
 -- NEXT26: native price.amount is a table, never an identity-bearing scalar.
 -- Canonicalize the native item overrides (the data consumed by MasterItems),
 -- not the whole storefront with callbacks, caches and transient metadata.
-local function fingerprint_text(value)
+local function fingerprint_text(value, byte_budget)
     local parts, active, entries = {}, {}, 0
     local function append(v, depth)
         entries = entries + 1
         if entries > 4096 or depth > 12 then error("fingerprint_content_limit") end
         local kind = type(v)
+        if byte_budget then
+            byte_budget = byte_budget - 32 - (kind == "string" and #v or 0)
+            if byte_budget < 0 then error("planning_evidence_size_limit") end
+        end
         if kind == "nil" then parts[#parts + 1] = "z;"
         elseif kind == "boolean" then parts[#parts + 1] = v and "b1;" or "b0;"
         elseif kind == "number" then
@@ -95,12 +99,14 @@ local function fingerprint_text(value)
             if #v > 4096 then error("fingerprint_string_limit") end
             parts[#parts + 1] = "s" .. tostring(#v) .. ":" .. v
         elseif kind == "table" then
+            if byte_budget and getmetatable(v) ~= nil then error("planning_evidence_not_plain") end
             if active[v] then error("fingerprint_content_cycle") end
             active[v] = true
             local keys = {}
             for key in pairs(v) do
                 local key_kind = type(key)
                 if key_kind ~= "string" and key_kind ~= "number" then error("fingerprint_key_invalid") end
+                if byte_budget and #keys >= 4096-entries then error("planning_evidence_field_limit") end
                 keys[#keys + 1] = key
             end
             table.sort(keys, function(a, b)
@@ -1266,6 +1272,12 @@ function CurioLedger.recover_acknowledged68(mod,state,selected,current)
     end,function() return {reason='ACK_NATIVE_READ_FAILED68'} end)
 end
 CurioLedger.offer_receipt_key = offer_receipt_key
+function CurioLedger.linked_planning_identity(candidate, evidence)
+    -- Continuation needs exact equality. Do not retain native responses or
+    -- substitute the collision-prone receipt diagnostic digest.
+    local ok, text = pcall(fingerprint_text, {offer=fingerprint_payload(candidate), evidence=evidence}, 65536)
+    return ok and text or nil
+end
 CurioLedger.offer_fingerprint = offer_fingerprint
 CurioLedger.offer_transaction_fingerprint = offer_transaction_fingerprint
 CurioLedger.receipt_for = receipt_for
