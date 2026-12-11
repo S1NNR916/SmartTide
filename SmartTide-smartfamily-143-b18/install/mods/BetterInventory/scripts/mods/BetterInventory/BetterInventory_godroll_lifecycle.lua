@@ -1970,16 +1970,33 @@ function Lifecycle.progression_state61(mod,token,curio_store)
     local services=Managers and Managers.data_service or {}
     local owner=current_character_id()
     if not owner or not context_is_current(mod,token) or not services.profiles or not services.mastery then return Promise.resolved(nil) end
+    local profiles_service,mastery_service,gear_service=services.profiles,services.mastery,services.gear
+    local backend=Managers and Managers.backend
+    local account=Lifecycle.mark_account36()
+    if not backend or not gear_service or not account or account=='default' or account=='' then return Promise.resolved(nil) end
     invalidate_gear_cache()
-    return call_method(services.profiles,services.profiles.fetch_all_profiles):next(function(profiles)
-        if not context_is_current(mod,token) or owner~=current_character_id() then return nil end
+    local serial=mod.background_gear_serial75()
+    local generation=mod.penance_inventory_generation67()
+    local version_ok,master_version=pcall(MasterItems.get_cached_version)
+    if not version_ok or master_version==nil or serial==nil or generation==nil then return Promise.resolved(nil) end
+    local function current()
+        return Managers and Managers.backend==backend and Managers.data_service==services
+            and profiles_service==services.profiles and mastery_service==services.mastery
+            and gear_service==services.gear and Lifecycle.mark_account36()==account
+            and context_is_current(mod,token) and owner==current_character_id()
+            and mod.background_gear_serial75()==serial and mod.penance_inventory_generation67()==generation
+            and MasterItems.get_cached_version()==master_version
+    end
+    if not current() then return Promise.resolved(nil) end
+    return call_method(profiles_service,profiles_service.fetch_all_profiles):next(function(profiles)
+        if not current() then return nil end
         local state=Lifecycle.weapon107.mastery_snapshot(curio_store,profiles,build_inventory,pending_weapon_targets,mod)
         return mod.progression_mastery_tracks68():next(function(tracks)
-            if not context_is_current(mod,token) or owner~=current_character_id() then return nil end
+            if not current() then return nil end
             local Global=Lifecycle.global_rules74 or mod:io_dofile('BetterInventory/scripts/mods/BetterInventory/BetterInventory_mastery_global146');Lifecycle.global_rules74=Global
             local plan,why=Global.plan(tracks,nil,nil,state,owner)
             if not plan then return {reason=why,state=state} end
-            return {state=state,tracks=tracks,plan=plan,global=Global}
+            return {state=state,tracks=tracks,plan=plan,global=Global,current=current}
         end)
     end):catch(function()return nil end)
 end
@@ -2447,7 +2464,7 @@ function Lifecycle.qualify_purchase61(mod,token,curio_store,c,expected_scope62)
     for _,field in ipairs({'progression_old61','progression_pattern61','progression_template61','progression_wave61','progression_save61','progression_preparation61','progression_selected69','progression_link72','progression_quote72','progression_wallet_scope72'}) do c[field]=nil end
     if c.kind~='godroll' or (c.acquisition_reason~='missing_mk' and (c.acquisition_reason~='smart_replacement' or not expected_scope62)) or mod:get('h40_auto_craft117_enabled')~=true then return Promise.resolved(c) end
     return Lifecycle.progression_state61(mod,token,curio_store):next(function(bundle)
-        if not bundle or not bundle.plan then return c end
+        if not bundle or not bundle.plan or not bundle.current() then return c end
         if bundle.state.scan_complete60~=true or bundle.plan.partial67 then return c end
         local backend=Managers and Managers.backend and Managers.backend.interfaces and Managers.backend.interfaces.crafting
         local costs=backend and type(backend.crafting_costs)=='function' and backend:crafting_costs()
@@ -2456,27 +2473,14 @@ function Lifecycle.qualify_purchase61(mod,token,curio_store,c,expected_scope62)
                 expected_scope62 and expected_scope62.progression_old61,curio_store,bundle.tracks,expected_scope62,tick)
             return {scope=scope,quote=quote}
         end
-        local read,valid_selected
+        local read
         if expected_scope62 and expected_scope62.progression_link72 then
-            local serial=mod.background_gear_serial75 and mod.background_gear_serial75()
-            local generation=mod.penance_inventory_generation67 and mod.penance_inventory_generation67()
-            local master_version=MasterItems.get_cached_version()
-            local owner=current_character_id()
-            local backend_owner=Managers and Managers.backend
-            local account=Lifecycle.mark_account36()
-            valid_selected=function()
-                return owner~=nil and owner==current_character_id() and account~=nil and account==Lifecycle.mark_account36()
-                    and Managers and Managers.backend==backend_owner and context_is_current(mod,token)
-                    and generation~=nil and generation==mod.penance_inventory_generation67()
-                    and master_version~=nil and master_version==MasterItems.get_cached_version()
-                    and serial~=nil and serial==mod.background_gear_serial75()
-            end
-            if not valid_selected() or type(mod.background_process75)~='function' then return c end
-            read=mod.background_process75('owned',valid_selected,candidate79,Lifecycle.menu56~=nil)
+            if type(mod.background_process75)~='function' then return c end
+            read=mod.background_process75('owned',bundle.current,candidate79,Lifecycle.menu56~=nil)
         else read=Promise.resolved(candidate79()) end
         return read:next(function(result79)
         local scope,quote=result79.scope,result79.quote
-        if not scope or not quote or valid_selected and not valid_selected() then return c end
+        if not scope or not quote or not bundle.current() then return c end
         local function bind()
             for k,v in pairs(scope) do c[k]=v end
             c.progression_preparation61=quote.cost
@@ -2491,8 +2495,7 @@ function Lifecycle.qualify_purchase61(mod,token,curio_store,c,expected_scope62)
             local marks=Lifecycle.qualified_marks61(mod,curio_store,bundle.plan,bundle.state,bundle.tracks)
             return Lifecycle.owner_wallets62(bundle.state):next(function(wallets)
                 local wallet=wallets[tostring(c.character_id)]
-                if not context_is_current(mod,token) or valid_selected and not valid_selected()
-                    or not Lifecycle.quote_scope72(scope,quote,c,wallet)
+                if not bundle.current() or not Lifecycle.quote_scope72(scope,quote,c,wallet)
                     or not table.equals(scope,expected_scope62) then return c end
                 local function owned_quote(e,keeper,row,rr,xp)
                     return Lifecycle.minimum_quote61(mod,e,row,rr,xp,costs.weapon,keeper)
@@ -2528,6 +2531,7 @@ local function sacrifice(mod, candidate, mastery_data, owner_revalidate, migrati
     return Lifecycle.progression_state61(mod,token,curio_store):next(function(bundle)
             if not context_is_current(mod,token) or current_character_id()~=owner then return defer60('owner_changed') end
             if not bundle or not bundle.plan then return defer60(bundle and tostring(bundle.reason) or 'global_snapshot_unavailable61') end
+            if not bundle.current() then return defer60('global_snapshot_changed61') end
             local state,tracks,plan=bundle.state,bundle.tracks,bundle.plan
             local entry=state.by_id[tostring(candidate.gear_id)]
             if not entry or entry.character_id~=tostring(owner) or state.canonical_ids60[entry.gear_id]
@@ -6407,7 +6411,7 @@ function Lifecycle.migrate_ordinary32(mod, token, curio_store, audit_only, plann
                 end
                 local function prepare61()
                     return Lifecycle.progression_state61(mod,token,curio_store):next(function(bundle)
-                        if not current() or not bundle or not bundle.plan then return 'GLOBAL_WAVE_UNVERIFIED61' end
+                        if not current() or not bundle or not bundle.plan or not bundle.current() then return 'GLOBAL_WAVE_UNVERIFIED61' end
                         local step
                         for _,candidate in ipairs(bundle.plan.candidates) do if candidate.pattern==entry.parent_pattern then step=candidate;break end end
                         if not step or #bundle.plan.claims>0 then return 'NOT_CURRENT_WAVE_XP_OBLIGATION61' end

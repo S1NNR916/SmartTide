@@ -2247,7 +2247,7 @@
     "progression_work": {
       "selected_assignment_requalification": {
         "status": "SOURCE_IMPLEMENTED",
-        "implemented": "Validate the exact stored linked route, requalify its single missing-Mk bridge destination and skip branches that would prohibit its saved physical moves. Recheck inventory mutation generation and native master version before binding a wallet-qualified route.",
+        "implemented": "Validate the exact stored linked route, requalify its single missing-Mk bridge destination and skip branches that would prohibit its saved physical moves. Hold a single exact native context, inventory generation and master version witness from before the profile read through Mastery, cooperative qualification and wallet readback.",
         "external_acceptance": "NOT_ATTEMPTED"
       },
       "source_status": "SOURCE_IMPLEMENTED",
