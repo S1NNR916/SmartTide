@@ -2368,7 +2368,7 @@
       },
       "purchase_propagation_context": {
         "status": "SOURCE_IMPLEMENTED",
-        "implemented": "Recheck the acquisition token after asynchronous profile reads before automatic favorite writes. Ignore obsolete settlements after releasing their in-flight bookkeeping. Hold current propagation while the active operative is unavailable.",
+        "implemented": "Recheck the acquisition token after asynchronous profile reads before automatic favorite writes. Settle only a matching lifecycle operation and release the exact captured account lease. Hold current propagation while the active operative is unavailable.",
         "external_acceptance": "NOT_ATTEMPTED"
       },
       "storefront_reference_materialization": {

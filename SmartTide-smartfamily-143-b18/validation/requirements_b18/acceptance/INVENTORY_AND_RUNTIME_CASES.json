@@ -2,6 +2,11 @@
   "status": "NOT_ATTEMPTED",
   "cases": [
     {
+      "id": "B18-GODROLL-LIFECYCLE-OWNERSHIP",
+      "expected": "Across cancellation, character or account transition and duplicate success/error callbacks, release only the captured lease and settle only the matching menu, hub or post-purchase operation. Preserve a new operation and pending native writes.",
+      "executable_status": "NOT_ATTEMPTED"
+    },
+    {
       "id": "B18-CURIO-DISCOVERY-MATERIALIZATION",
       "expected": "Discovery skips proven non-Curio rows before materialization and retains native resolution for fallback, type overrides and eligible Curios. Exact owner, rarity and GodRoll checks govern every queued item.",
       "executable_status": "NOT_ATTEMPTED"

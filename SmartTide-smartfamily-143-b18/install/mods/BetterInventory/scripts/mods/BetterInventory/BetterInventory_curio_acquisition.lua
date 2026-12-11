@@ -102,9 +102,10 @@ local state = {
 	operation_snapshot = nil,
 	purchase_requests_inflight = 0,
 	-- Explicitly track the post-purchase GodRoll lifecycle as account mutation.
-	-- This is intentionally redundant with purchase_requests_inflight so other
+	-- The lifecycle operation provides exact settlement identity alongside
+	-- purchase_requests_inflight so other
 	-- workers can never miss the replacement/Mk/consecrate/Mastery/discard phase.
-	godroll_lifecycle_inflight = false,
+	godroll_lifecycle_inflight = nil,
 	-- V4.4.37: a confirmed GodRoll purchase is not allowed to unlock destructive
 	-- cleanup until the authoritative profile/gear snapshot can see that exact Mk.
 	-- Keep only normalized identifiers here so the retry survives a hub/menu
@@ -1565,6 +1566,21 @@ GodrollLifecycle.configure({
 	refresh_after_purchase = refresh_after_purchase,
 })
 
+local function begin_lifecycle_operation()
+	if state.godroll_lifecycle_inflight then return end
+	local operation = {}
+	state.godroll_lifecycle_inflight = operation
+	state.purchase_requests_inflight = state.purchase_requests_inflight+1
+	return operation
+end
+
+local function settle_lifecycle_operation(operation)
+	if not operation or state.godroll_lifecycle_inflight ~= operation then return false end
+	state.godroll_lifecycle_inflight = nil
+	state.purchase_requests_inflight = math.max(0, state.purchase_requests_inflight-1)
+	return true
+end
+
 -- HOTFIX130: a consumed store rotation is not a failed purchase queue.
 -- Explicitly distinguish the consumed-rotation HUB pass from external
 -- reward/Curio maintenance.  Only the former may optimize owned weapons.
@@ -1581,6 +1597,7 @@ local function cleanup_weaker_godroll_copies(mod, token, purchased, cleanup_only
 	if not context_is_current(mod, token) then
 		return Promise.resolved({ cancelled = true })
 	end
+	if state.godroll_lifecycle_inflight then return Promise.resolved({ failed = true }) end
 
 	local new_expectations = godroll_sync_expectations_from_purchased(purchased)
 	if new_expectations[1] ~= nil then
@@ -1594,19 +1611,7 @@ local function cleanup_weaker_godroll_copies(mod, token, purchased, cleanup_only
 		state.godroll_sync_attempts = (tonumber(state.godroll_sync_attempts) or 0) + 1
 	end
 
-	state.purchase_requests_inflight = state.purchase_requests_inflight + 1
-	state.godroll_lifecycle_inflight = true
-	local settled = false
-
-	local function settle()
-		if settled then
-			return
-		end
-
-		settled = true
-		state.godroll_lifecycle_inflight = false
-		state.purchase_requests_inflight = math.max(0, state.purchase_requests_inflight - 1)
-	end
+	local operation = begin_lifecycle_operation()
 
 	-- Force the next profile read to rebuild gear ownership after a real purchase.
 	-- A lifecycle-only retry performs the same invalidation, so the barrier never
@@ -1639,7 +1644,7 @@ local function cleanup_weaker_godroll_copies(mod, token, purchased, cleanup_only
 		and rotation_gate_status(mod) == false
 		and pending_godroll_sync_expectations() == nil
 		and state.purchase_requests_inflight == 1
-		and state.godroll_lifecycle_inflight == true
+		and state.godroll_lifecycle_inflight == operation
 		and mod:get("automatic_curio_godroll_auto_empower") == true
 	-- HOTFIX131: recheck the consumed rotation and exclusive account lane
 	-- before every resumed weapon batch, not just on first entry.
@@ -1652,7 +1657,7 @@ local function cleanup_weaker_godroll_copies(mod, token, purchased, cleanup_only
 			and rotation_gate_status(mod) == false
 			and pending_godroll_sync_expectations() == nil
 			and state.purchase_requests_inflight == 1
-			and state.godroll_lifecycle_inflight == true
+			and state.godroll_lifecycle_inflight == operation
 			and mod:get("automatic_curio_godroll_enabled") == true
 			and mod:get("automatic_curio_godroll_auto_empower") == true
 	end
@@ -1671,15 +1676,14 @@ local function cleanup_weaker_godroll_copies(mod, token, purchased, cleanup_only
 	end
 
 	if not ok or not chain or type(chain.next) ~= "function" or type(chain.catch) ~= "function" then
-		settle()
+		settle_lifecycle_operation(operation)
 		clear_godroll_sync_pending()
 		log_info(mod, "GodRoll lifecycle skipped safely because it could not be started: " .. error_text(chain))
 		return Promise.resolved({ failed = true })
 	end
 
 	return chain:next(function(result)
-		settle()
-		if not context_is_current(mod, token) then return {cancelled=true} end
+		if not settle_lifecycle_operation(operation) or not context_is_current(mod, token) then return {cancelled=true} end
 		result = result or {}
 
 		if result.propagation_pending == true then
@@ -1697,8 +1701,7 @@ local function cleanup_weaker_godroll_copies(mod, token, purchased, cleanup_only
 		refresh_after_purchase()
 		return result
 	end):catch(function(error_value)
-		settle()
-		if not context_is_current(mod, token) then return {cancelled=true} end
+		if not settle_lifecycle_operation(operation) or not context_is_current(mod, token) then return {cancelled=true} end
 		clear_godroll_sync_pending()
 		log_info(mod, "GodRoll lifecycle stopped safely without destructive fallback: " .. error_text(error_value))
 		return { failed = true }
@@ -2829,17 +2832,17 @@ function CurioAcquisition.try_menu_owned56(mod,automatic_discard_busy)
     end
     local scope=M.scope(view,owner,context,lifecycle_account_guard146)
     if not scope then CurioAcquisition.menu56_release('owned_menu56',lease);state.menu56_due[owner]=now+30;return false end
+    local operation=begin_lifecycle_operation()
+    if not operation then CurioAcquisition.menu56_release('owned_menu56',lease);return false end
     state.menu56_last=owner
     if recovered and recovered.owner==owner then state.recovered_owner69=nil end
-    state.started=true;state.godroll_lifecycle_inflight=true
-    state.purchase_requests_inflight=state.purchase_requests_inflight+1
+    state.started=true
     log_info(mod,'MENU56 owner='..owner..' state=START roster='..#rows..' native_scope=EXPLICIT')
     local done=false
     local function settled(result)
         if done then return end;done=true
         CurioAcquisition.menu56_release('owned_menu56',lease)
-        state.godroll_lifecycle_inflight=false;state.purchase_requests_inflight=math.max(0,state.purchase_requests_inflight-1)
-        if state.token==token and state.active_context=='operative_selection' then
+        if settle_lifecycle_operation(operation) and state.token==token and state.active_context=='operative_selection' then
             state.started=false
             local reason=result and result.reason or 'UNKNOWN'
             local progress=CurioAcquisition.memory57 and CurioAcquisition.memory57.progress(result) or reason=='SELL' or reason=='MASTERY' or reason=='REPLACED_KEEP_NEEDED' or (result and (tonumber(result.marks_changed56) or 0)>0)
@@ -3024,7 +3027,7 @@ CurioAcquisition.update = function(mod, dt, automatic_discard_busy)
         or (state.active_context=="morningstar" and type(mod.hub_work_ready74)=="function" and not mod.hub_work_ready74() and not Consecration.busy())
 		or state.started
 		or state.purchase_requests_inflight > 0
-		or state.godroll_lifecycle_inflight == true,
+		or state.godroll_lifecycle_inflight ~= nil,
         CurioAcquisition.rarity_write_blocker69(mod)~=nil)
     if Consecration.busy() then return end
     if lifecycle_account_guard146 and type(lifecycle_account_guard146.claim_busy63)=="function" and lifecycle_account_guard146.claim_busy63() then return end
@@ -3065,18 +3068,17 @@ CurioAcquisition.update = function(mod, dt, automatic_discard_busy)
         if not CurioAcquisition.background_claim74(mod,"owned") then return end
         local lease=CurioAcquisition.menu56_acquire and CurioAcquisition.menu56_acquire('owned_hub64',nil)
         if not lease then return end
+        local operation=begin_lifecycle_operation()
+        if not operation then CurioAcquisition.menu56_release('owned_hub64',lease);return end
         local token=state.token
         state.owned55_token=token;state.owned55_revision=owned_revision;state.owned55_retry_at=nil
         state.external_cleanup_pending=false;state.external_cleanup_reason=nil
-        state.started=true;state.godroll_lifecycle_inflight=true
-        state.purchase_requests_inflight=state.purchase_requests_inflight+1
+        state.started=true
         local done=false
         local function settled(result)
             if done then return end;done=true
             CurioAcquisition.menu56_release('owned_hub64',lease)
-            state.godroll_lifecycle_inflight=false
-            state.purchase_requests_inflight=math.max(0,state.purchase_requests_inflight-1)
-            if context_is_current(mod,token) then
+            if settle_lifecycle_operation(operation) and context_is_current(mod,token) then
                 state.started=false
                 local reason=result and result.reason
                 local progress=CurioAcquisition.memory57 and CurioAcquisition.memory57.progress(result)
@@ -3273,7 +3275,7 @@ CurioAcquisition.is_busy = function()
 	-- AutoCrafter could mutate the stale family during the one-second sync window.
 	return state.started == true
 		or state.purchase_requests_inflight > 0
-		or state.godroll_lifecycle_inflight == true
+		or state.godroll_lifecycle_inflight ~= nil
 		or pending_godroll_sync_expectations() ~= nil
 		or Consecration.busy()
 end
@@ -3289,7 +3291,7 @@ end
 
 CurioAcquisition.account_mutation_inflight = function()
 	return state.purchase_requests_inflight > 0
-		or state.godroll_lifecycle_inflight == true
+		or state.godroll_lifecycle_inflight ~= nil
 		or CurioAcquisition.sync_write_blocker64(get_mod('BetterInventory'))~=nil
 		or Consecration.mutation_inflight()
 end
@@ -3319,7 +3321,7 @@ function CurioAcquisition.claim_recovery_ready63()
 end
 
 CurioAcquisition.godroll_lifecycle_inflight = function()
-	return state.godroll_lifecycle_inflight == true
+	return state.godroll_lifecycle_inflight ~= nil
 end
 
 -- HOTFIX124: a scheduled/acquiring Curio pass must finish BEFORE Auto Crafter
@@ -3328,7 +3330,7 @@ end
 CurioAcquisition.priority_pending = function(mod)
     if not state.active_context or not enabled(mod) then return false end
     if state.started or state.purchase_requests_inflight > 0
-        or state.godroll_lifecycle_inflight == true
+        or state.godroll_lifecycle_inflight ~= nil
         or pending_godroll_sync_expectations() ~= nil
         or Consecration.busy() then return true end
     if not state.scheduled then return false end
