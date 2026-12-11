@@ -2,6 +2,16 @@
   "status": "NOT_ATTEMPTED",
   "cases": [
     {
+      "id": "B18-CURIO-DISCOVERY-MATERIALIZATION",
+      "expected": "Discovery skips proven non-Curio rows before materialization and retains native resolution for fallback, type overrides and eligible Curios. Exact owner, rarity and GodRoll checks govern every queued item.",
+      "executable_status": "NOT_ATTEMPTED"
+    },
+    {
+      "id": "B18-CURIO-DISCOVERY-LEASE",
+      "expected": "Historical trait readback and due uncertain rarity receipts retain their native recovery path. Optional discovery yields through the shared scheduler without a read lease. Native report priority, stale account or service, changed master definitions and changed gear generation prevent stale publication.",
+      "executable_status": "NOT_ATTEMPTED"
+    },
+    {
       "id": "O60-WAVE_ORDER",
       "expected": "100/200/300/400/500/20 from authoritative actual state; earliest unresolved obligation blocks higher spend.",
       "executable_status": "NOT_ATTEMPTED"

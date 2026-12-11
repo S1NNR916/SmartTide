@@ -2616,6 +2616,7 @@ CurioAcquisition.set_consecration_dependencies = function(mod, guard, acquire, r
     CurioAcquisition.lease_current69=lease_current
 	Consecration.configure({
 		guard = guard, acquire = acquire, release = release, lease_current69 = lease_current,
+        known_non_curio = CurioStore.known_non_curio,
         write_blocker64 = function(m,id) return CurioAcquisition.rarity_write_blocker69(m,id) end,
 		account = function() return current_account_key() end,
         verify_godroll59 = function(_,item,profile)

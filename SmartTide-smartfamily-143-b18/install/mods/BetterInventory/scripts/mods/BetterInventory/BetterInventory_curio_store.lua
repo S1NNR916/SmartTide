@@ -298,6 +298,8 @@ local function known_non_curio(raw_gear, definitions)
 			and rawget(overrides, "item_type") == nil)
 end
 
+CurioStore.known_non_curio = known_non_curio
+
 local function owned_curio_policy(mod, gear, profiles, filters,tick75)
 	local target = owned_target_count(mod)
 	local policy = {

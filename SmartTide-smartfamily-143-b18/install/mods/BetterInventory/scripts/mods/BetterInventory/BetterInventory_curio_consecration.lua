@@ -91,11 +91,18 @@ local function notice(mod, key, text)
 end
 
 local turn_serial69=0
+local function release(current)
+	local lease = current.lease
+	if not lease then return end
+	current.lease = nil
+	pcall(dependencies.release, OWNER, lease)
+end
+
 local function finish(current)
 	if current.finished then return end
 	current.finished = true
     if current.id~="discovery" and current.id~="resource68" then turn_serial69=turn_serial69+1 end
-	pcall(dependencies.release, OWNER, current.lease)
+	release(current)
 	if request == current then request = nil end
 end
 
@@ -187,10 +194,116 @@ local function current_context(mod)
 	end
 end
 
-local function is_current(mod, current)
+local function request_current(mod, current)
 	local context, account = current_context(mod)
 	return request == current and not current.cancelled and context == current.context and account == current.account
+end
+
+local function is_current(mod, current)
+	return request_current(mod, current) and current.lease ~= nil
         and type(dependencies.lease_current69)=="function" and dependencies.lease_current69(OWNER,current.lease)
+end
+
+local function discover(mod, context, account, maximum, guard)
+	local backend = Managers and Managers.backend
+	local services = Managers and Managers.data_service
+	local service = services and services.profiles
+	local native_gear = backend and backend.interfaces and backend.interfaces.gear
+	if not service or type(service.fetch_all_profiles) ~= "function" or not native_gear or type(native_gear.fetch) ~= "function"
+		or type(dependencies.verify_godroll59) ~= "function" or type(mod.background_process75) ~= "function" then return end
+	local definitions_ok, definitions = pcall(MasterItems.get_cached)
+	local version_ok, version = pcall(MasterItems.get_cached_version)
+	local generation = mod.penance_inventory_generation67()
+	local serial = mod.background_gear_serial75()
+	if not definitions_ok or type(definitions) ~= "table" or not version_ok or version == nil
+		or generation == nil or serial == nil then return end
+	local lease = dependencies.acquire and dependencies.acquire(OWNER)
+	if not lease then return end
+	local current = { context=context, account=account, id="discovery", age=0, lease=lease }
+	request = current
+	discovery59 = { context=context, account=account, due=time36+30, profiles={} }
+
+	local function current_snapshot()
+		return request_current(mod, current) and not guard.has_pending() and not mod.native_claim_priority76()
+			and Managers and Managers.backend == backend and Managers.data_service == services
+			and services.profiles == service and backend.interfaces.gear == native_gear
+			and mod.penance_inventory_generation67() == generation and mod.background_gear_serial75() == serial
+			and MasterItems.get_cached_version() == version and MasterItems.get_cached() == definitions
+	end
+
+	local function process(profiles, gear)
+		-- Historical intent readback stays on the native response and keeps
+		-- its exact lease. The optional scan can wait without holding it.
+		if type(dependencies.reconcile_traits62) == "function" then
+			local reconciled, count = dependencies.reconcile_traits62(mod, profiles, gear)
+			if reconciled ~= true then error("Curio historical trait readback not durable") end
+			if count and count > 0 then trace27(mod, "legacy-trait-readback62", "confirmed="..count.." trait_POST=false") end
+		end
+		current.read = nil
+		release(current)
+		return mod.background_process75("shop", current_snapshot, function(tick)
+			local grouped, count = {}, 0
+			local resolve = mod.penance_resolve_item74 or MasterItems.get_item_instance
+			local performance = mod._bi_performance74
+			for id, raw in pairs(gear) do
+				tick()
+				if valid_id(id) and type(raw) == "table" then
+					local owner = tostring(raw.characterId or raw.character_id or "")
+					local profile = profiles[owner]
+					local physical = raw.uuid or raw.gear_id or raw.gearId or id
+					if profile and tostring(physical) == id then
+						if dependencies.known_non_curio and dependencies.known_non_curio(raw, definitions) then
+							if performance then performance.curio_discovery_non_target_rows = (performance.curio_discovery_non_target_rows or 0) + 1 end
+						else
+							local valid, item = pcall(resolve, raw, id)
+							local rarity = valid and item and tonumber(item.rarity)
+							if ManualRarity60.valid_rarity67(rarity) and rarity < maximum and item.item_type == "GADGET"
+								and dependencies.verify_godroll59(mod, item, profile) == true then
+								local ids = grouped[owner] or {}
+								grouped[owner] = ids
+								ids[#ids+1] = id
+								count = count+1
+							end
+						end
+					end
+				end
+			end
+			return {grouped=grouped, count=count}
+		end, true):next(function(result)
+			if not current_snapshot() or ManualRarity60.maximum_rarity67() ~= maximum then return end
+			current.lease = dependencies.acquire(OWNER)
+			if not is_current(mod, current) or not current_snapshot() then return end
+			for owner, ids in pairs(result.grouped) do Consecration.enqueue(mod, account, owner, ids) end
+			discovery59 = {context=context, account=account, due=time36+60, profiles=profiles}
+			trace27(mod, "verified-owned-discovery62", "queued_candidates="..result.count.." mode=rarity_only")
+		end)
+	end
+
+	local function failed()
+		if request == current then trace27(mod, "discovery-hold59") end
+		finish(current)
+	end
+
+	local ok, chain = pcall(function()
+		current.read = service:fetch_all_profiles()
+		return current.read:next(function(result)
+			if not is_current(mod, current) or not current_snapshot() then return end
+			assert(type(result) == "table" and type(result.profiles) == "table" and type(result.gear) == "table", "Curio discovery unavailable")
+			local profiles = {}
+			for _, profile in ipairs(result.profiles) do
+				local owner = profile.character_id or profile.characterId
+				if owner ~= nil then profiles[tostring(owner)] = profile end
+			end
+			current.read = native_gear:fetch()
+			return current.read:next(function(gear)
+				if not is_current(mod, current) or not current_snapshot() then return end
+				assert(type(gear) == "table", "Curio authoritative inventory unavailable")
+				return process(profiles, gear)
+			end)
+		end)
+	end)
+	if not ok or not chain or type(chain.next) ~= "function" then failed(); return end
+	chain:next(function() finish(current) end, failed)
 end
 
 -- Existing queue/owner only. A settled purchase can offer one bounded turn;
@@ -271,63 +384,9 @@ function Consecration.update(mod, dt, blocked, readback_only62)
         if type(row)=='table' and row.attempted_rarity~=nil and valid_id(id) and available36(account,id) then recovery_due64=true;break end
         if readback_only62 and valid_id(id) and type(row)=="table" and valid_id(row.character) then held_count=held_count+1 end
     end
-    if not discovery59 or discovery59.context ~= context or discovery59.account ~= account
-        or (time36 >= discovery59.due and not recovery_due64) then
-        local service = Managers and Managers.data_service and Managers.data_service.profiles
-        if not service or type(service.fetch_all_profiles) ~= "function" or type(dependencies.verify_godroll59) ~= "function" then return end
-        local lease = dependencies.acquire and dependencies.acquire(OWNER)
-        if not lease then return end
-        local current = { context=context, account=account, id="discovery", age=0, lease=lease }
-        request=current
-        discovery59={context=context,account=account,due=time36+30,profiles={}}
-        local ok, chain=pcall(function()
-            current.read=service:fetch_all_profiles()
-            return current.read:next(function(result)
-                if not is_current(mod,current) then return end
-                assert(type(result)=="table" and type(result.profiles)=="table" and type(result.gear)=="table", "Curio discovery unavailable")
-                local profiles, grouped = {}, {}
-                for _,profile in ipairs(result.profiles) do
-                    local owner=profile.character_id or profile.characterId
-                    if owner~=nil then profiles[tostring(owner)]=profile end
-                end
-                local native=Managers and Managers.backend and Managers.backend.interfaces
-                if not native or not native.gear or type(native.gear.fetch)~='function' then error('Curio authoritative gear read unavailable') end
-                current.read=native.gear:fetch()
-                return current.read:next(function(gear)
-                if not is_current(mod,current) then return end
-                assert(type(gear)=='table','Curio authoritative inventory unavailable')
-                if type(dependencies.reconcile_traits62)=='function' then
-                    local reconciled,count=dependencies.reconcile_traits62(mod,profiles,gear)
-                    if reconciled~=true then error('Curio historical trait readback not durable') end
-                    if count and count>0 then trace27(mod,'legacy-trait-readback62','confirmed='..count..' trait_POST=false') end
-                end
-                for id,raw in pairs(gear) do
-                    if valid_id(id) and type(raw)=="table" then
-                        local owner=tostring(raw.characterId or raw.character_id or "")
-                        local profile=profiles[owner]
-                        local physical=raw.uuid or raw.gear_id or raw.gearId or id
-                        if profile and tostring(physical)==id then
-                            local valid,item=pcall(MasterItems.get_item_instance,raw,id)
-                            local rarity=valid and item and tonumber(item.rarity)
-                            if ManualRarity60.valid_rarity67(rarity) and rarity<maximum67 and item.item_type=="GADGET"
-                                and dependencies.verify_godroll59(mod,item,profile)==true then
-                                grouped[owner]=grouped[owner] or {}
-                                grouped[owner][#grouped[owner]+1]=id
-                            end
-                        end
-                    end
-                end
-                for owner,ids in pairs(grouped) do Consecration.enqueue(mod,account,owner,ids) end
-                discovery59={context=context,account=account,due=time36+60,profiles=profiles}
-                local count=0;for _,ids in pairs(grouped) do count=count+#ids end
-                trace27(mod,"verified-owned-discovery62","queued_candidates="..count.." mode=rarity_only")
-                end)
-            end)
-        end)
-        if not ok or not chain or type(chain.next)~="function" then finish(current); return end
-        chain:next(function() finish(current) end,function(err)
-            trace27(mod,"discovery-hold59",tostring(err):sub(1,240)); finish(current)
-        end)
+    if not recovery_due64 and (not discovery59 or discovery59.context ~= context or discovery59.account ~= account
+        or time36 >= discovery59.due) then
+        discover(mod, context, account, maximum67, guard)
         return
     end
 	-- A stable readback hold can only service uncertain writes. Skip allocation
