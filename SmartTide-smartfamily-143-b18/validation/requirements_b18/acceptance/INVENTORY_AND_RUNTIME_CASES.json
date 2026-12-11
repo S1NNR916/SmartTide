@@ -2,6 +2,11 @@
   "status": "NOT_ATTEMPTED",
   "cases": [
     {
+      "id": "B18-PROGRESSION-DUAL-JOURNAL-RECOVERY",
+      "expected": "Interrupted durable migration removal after a settled purchase keeps the exact obsolete, keeper, acquired and linked conversion roles reserved. The purchase receipt survives expired offer pruning and account history reduction. Resume through the existing terminal readback with no replay of purchase, extraction or reward mutations. Durable migration removal releases roles and permits normal receipt retention.",
+      "executable_status": "NOT_ATTEMPTED"
+    },
+    {
       "id": "B18-CURIO-DISCOVERY-QUEUE-PUBLISH",
       "expected": "Discovery for multiple qualified owners persists one batch with exact ID and owner, preserves existing receipt identity and sequence, and retains only the profile data used for Curio verification. Duplicate discovery produces no durable write.",
       "executable_status": "NOT_ATTEMPTED"

@@ -253,14 +253,26 @@ function Safety.journal_status42(mod)
     if entry.offer_receipts==nil and not (schema and schema<4) then return nil,false,'RECEIPT_MAP_MISSING' end
     return entry,true,'KNOWN_VALID',save_account,account,history
 end
+function Safety.progression_receipt_pending61(receipt,migrations)
+    local id=receipt.progression_old61
+    if not id then return false end
+    if receipt.progression_settled61~=true then return true end
+    -- The purchase journal is committed first. Keep the receipt and its
+    -- participants fenced until the migration journal has cleared as well.
+    return migrations~=nil and (type(migrations)~='table' or migrations[id]~=nil)
+end
+
 -- Only a settled native purchase bound to the exact obsolete item can grant
 -- the narrow sub300 exception. Live canonical Mk and XP are checked by Lifecycle.
 function Safety.progression_links61(mod,terminal_old79)
     local entry,known,reason,save_account=Safety.journal_status42(mod)
     if known~=true then return nil,reason end
+    local migrations=mod:get('_betterinventory_migration32')
+    if migrations~=nil and type(migrations)~='table' then return nil,'PROGRESSION_MIGRATION_JOURNAL_INVALID61' end
     local out,participants={},{}
     for _,r in pairs(entry.offer_receipts or {}) do
-        if r.progression_old61 and (not r.progression_settled61 or r.progression_old61==terminal_old79) and r.status=='PURCHASE_SETTLED' then
+        if r.status=='PURCHASE_SETTLED' and r.progression_old61
+            and (Safety.progression_receipt_pending61(r,migrations) or r.progression_old61==terminal_old79) then
             if r.progression_save61~=save_account then return nil,'PROGRESSION_RECEIPT_OWNER_UNKNOWN61' end
             local old,acquired=r.progression_old61,r.gear_ids[1]
             local linked=r.progression_link72

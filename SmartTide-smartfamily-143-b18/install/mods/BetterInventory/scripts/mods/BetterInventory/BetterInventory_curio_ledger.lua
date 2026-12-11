@@ -373,10 +373,11 @@ CurioLedger.write_admitted42=write_admitted42
 CurioLedger.persist_checked42=persist_checked42
 local function bounded_receipts(receipts,now,mod)
     local intents=mod and mod:get('_betterinventory_mk36_intents')
+    local migrations=mod and mod:get('_betterinventory_migration32')
+    local safety=safety_module42(mod)
     local function settled_conversion(r)
         local id=r.gear_ids and #r.gear_ids==1 and r.gear_ids[1]
         local record=type(intents)=='table' and id and intents[id]
-        local safety=safety_module42(mod)
         if not safety then return false end
         local plan={character_id=r.character_id,save_account38=r.save_account37,weapon_template=r.source_template37,
             replacement_target_template=r.target_template37,weapon_family=r.family37,replacement_target_gear_id=r.old_keeper38,
@@ -392,7 +393,8 @@ local function bounded_receipts(receipts,now,mod)
         -- An authoritative native validTo is positive evidence that a settled
         -- availability period can no longer be purchased. There is NO TTL
         -- eviction for unknown/native-ambiguous receipts.
-        if receipt.status=="PURCHASE_SETTLED" and (not receipt.progression_old61 or receipt.progression_settled61==true)
+        local progression_pending=receipt.progression_old61 and (not safety or safety.progression_receipt_pending61(receipt,migrations))
+        if receipt.status=="PURCHASE_SETTLED" and not progression_pending
             and (not receipt.prospective37 or settled_conversion(receipt)) and receipt.native_valid_to_ms
             and now and now>receipt.native_valid_to_ms+STORE_ROTATION_GRACE_MS then
             receipts[key]=nil
@@ -771,6 +773,8 @@ local function persist_rotation_boundary(mod, state, boundary_ms, context)
 	state.next_rotation_at_ms = entry.next_refresh_at_ms
 
 	local accounts = state.rotation_history.accounts
+	local migrations = mod:get('_betterinventory_migration32')
+	local safety = safety_module42(mod)
 	local account_count = 0
 
 	for _ in pairs(accounts) do
@@ -787,7 +791,11 @@ local function persist_rotation_boundary(mod, state, boundary_ms, context)
 
                 local unresolved=false
                 for _,receipt in pairs(value.offer_receipts or {}) do
-                    if receipt_protected(receipt) or receipt.prospective37 then unresolved=true;break end
+                    if receipt_protected(receipt) or receipt.prospective37
+                        or receipt.progression_old61 and (not safety or safety.progression_receipt_pending61(receipt,migrations)) then
+                        unresolved=true
+                        break
+                    end
                 end
                 if not unresolved and used_at<oldest_time then
                     oldest_key=key

@@ -2315,6 +2315,11 @@
         "remaining_source": "Generic missing-Mk/branching routes, unsupported locks/customization and any unavailable native reference or acknowledgement remain held. No full A360/B60/B200 closure or external execution is claimed.",
         "external_acceptance": "NOT_ATTEMPTED"
       },
+      "terminal_dual_journal_recovery": {
+        "status": "SOURCE_IMPLEMENTED",
+        "implemented": "Keep progression roles and exact purchase receipts until both journals settle. A pending durable migration retains the receipt across offer expiry and account-history reduction. Native terminal recovery can resume from its existing evidence without redispatch.",
+        "external_acceptance": "NOT_ATTEMPTED"
+      },
       "keeper_economy79": {
         "status": "PARTIAL_SOURCE",
         "implemented": "Weapon107 standard keeper power/rarity lane uses the current exact global power plan, native gear and mastery cap, fresh recipe quote, actual owner wallet, standard reserve, report priority and existing arbiter. Durable exact WEAPON107 intent and ACK; read-only recovery, exact native gear/wallet readback; H40 and AutoCrafter same-item fence.",
