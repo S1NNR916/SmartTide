@@ -192,9 +192,8 @@ ItemCustomization.on_disabled = function(mod)
 	-- DMF disables every hook before calling on_disabled. Keep only storage
 	-- cleanup alive so discarded gear cannot become orphaned while the visual
 	-- mod is toggled off.
-	if type(mod.hook_enable) == "function" then
-		mod:hook_enable("GearService", "on_gear_deleted")
-		mod:hook_enable("GearService", "on_character_deleted")
+	if type(mod.background_gear_deletion_enable82) == "function" then
+		mod.background_gear_deletion_enable82()
 	end
 end
 
@@ -292,59 +291,49 @@ ItemCustomization.persistence_status = function()
 end
 
 
-local function install_storage_hooks(mod)
-	if storage_hooks_installed then
-		return
-	end
+-- GearService event registration is owned by BetterInventory's generation
+-- observer. Storage remains a subscriber, including while the mod is disabled.
+ItemCustomization.storage_gear_deleted82 = function(mod, gear_id)
+    if not storage_hooks_installed or gear_id == nil then return end
+    if type(mod.is_enabled) == "function" and not mod:is_enabled() then
+        remove_records(mod, { [gear_id] = true })
+        flush_persistence()
+    else
+        Store.queue_deleted_gear(gear_id)
+    end
+end
 
-	storage_hooks_installed = true
+ItemCustomization.storage_character_before82 = function(mod, gear_service, character_id)
+    if not storage_hooks_installed or character_id == nil then return nil end
+    local gear_ids = {}
+    local records = customization_records(mod)
+    for gear_id, record in pairs(records) do
+        if type(record) == "table" and record.character_id == character_id then
+            gear_ids[gear_id] = true
+        end
+    end
+    -- Observe the old cache before native deletion removes its entries.
+    for gear_id, gear in pairs(gear_service._cached_gear_list or {}) do
+        if gear and (gear.characterId == character_id or gear.character_id == character_id) then
+            gear_ids[gear_id] = true
+        end
+    end
+    return gear_ids
+end
 
-	mod:hook_safe("GearService", "on_gear_deleted", function(_, gear_id)
-        mod._bi_economic_revision53=(mod._bi_economic_revision53 or 0)+1
-		if type(mod.is_enabled) == "function" and not mod:is_enabled() then
-			remove_records(mod, { [gear_id] = true })
-			flush_persistence()
-		else
-			Store.queue_deleted_gear(gear_id)
-		end
-	end)
-
-	mod:hook("GearService", "on_character_deleted", function(func, gear_service, character_id, ...)
-		local gear_ids = {}
-		local records = customization_records(mod)
-
-		for gear_id, record in pairs(records) do
-			if type(record) == "table" and record.character_id == character_id then
-				gear_ids[gear_id] = true
-			end
-		end
-
-		-- Backfill coverage for records created before character ownership was
-		-- stored, whenever Darktide still has the deleted character's gear cached.
-		for gear_id, gear in pairs(gear_service._cached_gear_list or {}) do
-			if gear and (gear.characterId == character_id or gear.character_id == character_id) then
-				gear_ids[gear_id] = true
-			end
-		end
-
-		local result = func(gear_service, character_id, ...)
-
-		remove_records(mod, gear_ids)
-
-		if type(mod.is_enabled) == "function" and not mod:is_enabled() then
-			flush_persistence()
-		end
-
-		return result
-	end)
-
+ItemCustomization.storage_character_after82 = function(mod, gear_ids)
+    if type(gear_ids) ~= "table" then return end
+    remove_records(mod, gear_ids)
+    if type(mod.is_enabled) == "function" and not mod:is_enabled() then
+        flush_persistence()
+    end
 end
 
 ItemCustomization.install = function(mod, InventoryWeaponsView, layout)
 	local installed = Editor.install(mod, InventoryWeaponsView, layout)
 
 	if installed then
-		install_storage_hooks(mod)
+		storage_hooks_installed = true
 	end
 
 	return installed

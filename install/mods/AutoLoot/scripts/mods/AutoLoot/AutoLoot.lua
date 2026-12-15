@@ -106,11 +106,57 @@ local function same41(tx,c,component)
         and tx.node==component.target_actor_node_index and tx.kind==component.type
         and witness51(tx.unit)==tx.ext
 end
-local function fenced41(unit,ext,c)
+-- A missed local edge is not a successful pickup, nor proof of a server
+-- rejection. Keep the fence and its history; only a fresh native selection
+-- can qualify a limited retry of a still available single-use object.
+local function fenced41(unit,ext,c,candidate)
     local f=S.fences[unit]
     if not f then return false end
     if f.ext~=ext or f.ctx.owner~=c.owner then S.fences[unit]=nil;return false end
-    return true
+    if not candidate or f.ctx~=c or f.node~=candidate.node or f.kind~=candidate.kind
+        or not f.automatic or (f.attempts95 or 1)>=3 or not f.retry_at95
+        or not candidate.fixed95 or candidate.fixed95<=f.frame then return true end
+    local now=main_time()
+    if not now or now<f.retry_at95 or ext:used()~=false or ext:active()~=true
+        or ext._is_being_used~=false or ext._spawn_cooldown~=nil then return true end
+    local ptype=Unit.has_data(unit,"pickup_type") and Unit.get_data(unit,"pickup_type") or nil
+    -- Deployed ammo, other reusable objects and unknown contracts stay fenced.
+    if ptype=="ammo_cache_deployable" then return true end
+    local interaction=c.interactor:interaction(candidate.kind)
+    local single=interaction and interaction.only_once and interaction:only_once()==true
+    local override=ext._override_contexts and ext._override_contexts[candidate.kind]
+    if override and override.only_once==true then single=true end
+    if not single and (candidate.kind=="ammunition" or candidate.kind=="grenade") then
+        -- Native charged pickup contract: only retry an actual single charge.
+        local gid=c.session and c.spawner:game_object_id(unit)
+        local ok,charges
+        if gid~=nil then ok,charges=pcall(GameSession.game_object_field,c.session,gid,"charges") end
+        single=ok==true and charges==1
+    end
+    if not single then
+        local class=interaction and interaction._template and interaction._template.interaction_class_name
+        local animation=ScriptUnit.has_extension(unit,"pickup_animation_system")
+        -- Native Pickup/Pocketable stop consumes the actual physical object;
+        -- the animation marks it used. On a client without that witness, keep
+        -- an ambiguous attempt fenced until authoritative evidence arrives.
+        if class=="pickup" or class=="pocketable" then
+            single=animation and animation.pickup_animation_started
+                and animation:pickup_animation_started()==false
+                or not animation and c.gs:is_server()==true
+        elseif class=="chest" then
+            local chest=ScriptUnit.has_extension(unit,"chest_system")
+            single=chest and chest.is_open and chest:is_open()==false
+        end
+    end
+    if not single then return true end
+    -- Never clear a success, manual takeover, observed server start or an
+    -- unknown started operation. Correlated host cancellations are explicit.
+    if f.authority_observed and not (f.host_correlated and
+        (f.native_result=="stopped_holding" or f.native_result=="interaction_cancelled")) then return true end
+    if not f.no_local_start95 and not f.host_correlated then return true end
+    if f.start_seen95 and not f.host_correlated then return true end
+    candidate.retry95=f
+    return false
 end
 local function fresh_deployed_ammo_forced(unit,core,c)
     local h=unit and S.handoff[unit]
@@ -579,20 +625,27 @@ end
 local function arm_proximity_candidate(unit,node,ext,c)
     if not c or not unit or not native_node41(node) or not ext or witness51(unit)~=ext
         or not proximity_candidate_enabled(unit,ext,c.owner) then return end
-    S.selection={ctx=c,unit=unit,node=node,ext=ext,kind=ext:interaction_type()}
+    local token=S.fixed
+    S.selection={ctx=c,unit=unit,node=node,ext=ext,kind=ext:interaction_type(),
+        fixed95=token and token.ctx==c and not token.resim and token.frame or nil}
 end
 local function eligible51(tx,c,component)
     if not same41(tx,c,component) or component.state~="waiting_to_interact"
-        or fenced41(tx.unit,tx.ext,c) or not proximity_candidate_enabled(tx.unit,tx.ext,c.owner) then return false end
+        or not proximity_candidate_enabled(tx.unit,tx.ext,c.owner) then return false end
+    tx.retry95=nil
     local e=tx.ext
     if e:is_electrified()~=false or e:ui_interaction() or e:infinite_interaction() then return false end
+    local origin=Unit.has_data(tx.unit,"pickup_spawner_unit") and Unit.get_data(tx.unit,"pickup_spawner_unit")
+    local chest=origin and ALIVE[origin] and ScriptUnit.has_extension(origin,"chest_system")
+    if chest and (e:active()~=true or e._spawn_cooldown~=nil
+        or type(chest._locked_pickups)=="table" and chest._locked_pickups[e]~=nil) then return false end
     local i=c.interactor
     if i:can_interact(tx.unit,tx.kind)~=true then return false end
     local interaction=i:interaction(tx.kind)
     -- Native class input, not translated HUD description or a guessed override.
     if not interaction or interaction:interaction_input()~="interact_pressed" or e:interaction_input()~="interact_pressed" then return false end
     local hold=e:hold_required()
-    if type(hold)~="boolean" then return false end
+    if type(hold)~="boolean" or fenced41(tx.unit,tx.ext,c,tx) then return false end
     tx.hold=hold
     return true
 end
@@ -605,7 +658,8 @@ local function queue_interaction_request(candidate,c,handler,frame)
     if S.pending or S.active then return nil end
     S.next_id=S.next_id+1
     local tx={id=S.next_id,ctx=c,unit=candidate.unit,node=candidate.node,ext=candidate.ext,
-        kind=candidate.kind,hold=candidate.hold,handler=handler,frame=frame,automatic=true}
+        kind=candidate.kind,hold=candidate.hold,handler=handler,frame=frame,automatic=true,
+        attempts95=candidate.retry95 and (candidate.retry95.attempts95 or 1)+1 or 1}
     S.pending=tx
     return tx
 end
@@ -615,14 +669,8 @@ local function observe_selection41(func,self,unit,...)
     if unit==local_unit51() then
         local c=context41()
         if c and c.interactor==self then
-            local previous=S.selection
-            if previous and previous.unit~=target then
-                local f=S.fences[previous.unit]
-                if f and f.ctx==c and f.host_correlated and f.automatic and f.started
-                    and (f.native_result=="stopped_holding" or f.native_result=="interaction_cancelled") then
-                    S.fences[previous.unit]=nil
-                end
-            end
+            -- Departure alone neither proves a failed attempt nor resets its
+            -- budget. Native requalification below works without aim-away.
             S.selection=nil
             if target then arm_proximity_candidate(target,node,witness51(target),c) end
         end
@@ -736,13 +784,21 @@ mod:hook("InteractorExtension","fixed_update",function(func,self,unit,dt,t,frame
     local c=unit==local_unit51() and context41() or nil
     if not c or c.interactor~=self then return func(self,unit,dt,t,frame,context) end
     local resim=self._unit_data_extension and self._unit_data_extension.is_resimulating
-    local token={ctx=c,frame=frame,resim=resim~=false}
+    local token={ctx=c,frame=frame,resim=resim~=false,timer_seen95=false}
     S.fixed=token
     local result=pack41(func(self,unit,dt,t,frame,context))
     if S.fixed==token then S.fixed=nil end
     if S.ctx==c and not token.resim then
         local pending=S.pending
         if pending and pending.ctx==c and finite41(frame) and frame>=pending.frame then
+            local now=main_time()
+            -- Only an actually consumed exact fixed frame with no native
+            -- timer/start observation can qualify a missed local edge.
+            if frame==pending.frame and not token.timer_seen95 and not pending.start_seen95
+                and not pending.authority_observed and now then
+                pending.no_local_start95=true
+                pending.retry_at95=now+0.5*(pending.attempts95 or 1)
+            end
             fence51(pending,"DELIVERED_NO_QUALIFIED_START");S.pending=nil
         end
         local active=S.active
@@ -756,6 +812,7 @@ end)
 mod:hook_safe("InteractorExtension","_start_interaction_timer",function(self,t)
     local tx,token=S.pending,S.fixed
     local c=S.ctx
+    if token and c and self==c.interactor and token.ctx==c then token.timer_seen95=true end
     local component=self._interaction_component
     local human=self._input_extension and self._input_extension._human_unit_input
     if not tx or not token or not c or token.resim or token.ctx~=c or self~=c.interactor
@@ -766,6 +823,18 @@ mod:hook_safe("InteractorExtension","_start_interaction_timer",function(self,t)
     S.pending=nil;S.active=tx;tx.started=true
     mod:info("AutoLoot41 LOCAL_START id=%s frame=%s unit=%s node=%s",tostring(tx.id),tostring(tx.frame),tostring(tx.unit),tostring(tx.node))
 end)
+-- Observe starts even when the stricter local timer attribution failed.
+-- Client RPC starts carry no request nonce; they veto retry, not prove ownership.
+mod:hook_safe("InteracteeExtension","started",function(self,owner)
+    local c=S.ctx
+    local unit=self and self._unit
+    if not c or owner~=c.owner or not unit then return end
+    for _,tx in pairs({S.pending,S.active,S.fences[unit]}) do
+        if tx.ctx==c and tx.ext==self and tx.unit==unit then
+            tx.start_seen95=true;tx.retry_at95=nil
+        end
+    end
+end)
 local function observe_terminal41(ext,owner,result,origin)
     local c=S.ctx
     local unit=ext and ext._unit
@@ -773,7 +842,10 @@ local function observe_terminal41(ext,owner,result,origin)
     local tx=S.active
     if not tx or tx.unit~=unit or tx.ext~=ext or tx.ctx~=c then
         tx=S.fences[unit]
-        if not tx or tx.ext~=ext or tx.ctx~=c then return end
+        if not tx or tx.ext~=ext or tx.ctx~=c then
+            tx=S.pending
+            if not tx or tx.unit~=unit or tx.ext~=ext or tx.ctx~=c then return end
+        end
     end
     -- Native RPC contains no AutoLoot nonce. Record exact owner/object result,
     -- not guaranteed attribution after manual takeover or ambiguous prediction.
@@ -784,7 +856,21 @@ local function observe_terminal41(ext,owner,result,origin)
         tx.authority_observed=true
         tx.native_result=result
         tx.host_correlated=origin=="HOST_NATIVE_STOP" and S.active==tx and S.fixed~=nil and S.fixed.ctx==c
-        fence51(tx,result=="success" and "NATIVE_SUCCESS" or "NATIVE_TERMINAL")
+        tx.retry_at95=nil
+        if tx.host_correlated and tx.automatic and tx.started
+            and (result=="stopped_holding" or result=="interaction_cancelled") then
+            local now=main_time()
+            if now then tx.retry_at95=now+0.5*(tx.attempts95 or 1) end
+        end
+        -- A late result for the earlier fence may race a newly delivered edge.
+        -- It must not be reinterpreted as a second automatic success.
+        local pending=S.pending
+        if pending and pending~=tx and pending.unit==unit and pending.ext==ext and pending.ctx==c then
+            pending.authority_observed=true;pending.automatic=false;pending.retry_at95=nil
+            pending.native_result=result;fence51(pending,"NATIVE_TERMINAL_OVERLAP95");S.pending=nil
+        else
+            fence51(tx,result=="success" and "NATIVE_SUCCESS" or "NATIVE_TERMINAL")
+        end
         if tx.started and tx.automatic and result=="success" and ALIVE[unit]
             and Unit.has_data(unit,"pickup_type") and Unit.get_data(unit,"pickup_type")=="ammo_cache_deployable" then
             S.used[unit]=true;S.handoff[unit]=nil
@@ -793,8 +879,7 @@ local function observe_terminal41(ext,owner,result,origin)
     end
     if S.active==tx then S.active=nil end
     if S.pending==tx then S.pending=nil end
-    -- Only a correlated host negative plus native departure permits another edge
-    -- on this same extension. A client RPC has no request nonce; retain its fence.
+    -- Client RPCs never authorize retry of a started unknown transaction.
     -- A different eligible object is never delayed by this fence.
 end
 mod:hook_safe("InteracteeExtension","stopped",function(self,result,owner)

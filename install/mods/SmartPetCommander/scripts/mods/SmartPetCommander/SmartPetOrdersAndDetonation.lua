@@ -690,6 +690,16 @@ return function(shared)
         return type(value)=="number" and value>=0 and value<math.huge
     end
 
+    function mod._whistle_pool103(ae,pool)
+        if not ae or ae:get_target_ability_resource_pool(whistle_slot)~=pool
+            or ae:uses_ability_charges(whistle_slot)~=true
+            or ae:ability_enabled(pool)~=true or ae:can_use_ability(whistle_slot)~=true then return end
+        local charges,maximum=ae:remaining_ability_charges(pool),ae:max_ability_charges(pool)
+        if whistle_number(charges) and whistle_number(maximum) and maximum>0 and charges<=maximum then
+            return charges,maximum
+        end
+    end
+
     local function whistle_native(unit)
         local core=get_mod("SmartCombatCore")
         if not unit or not core or not core._registered_targeting_context18 then return end
@@ -784,7 +794,7 @@ return function(shared)
         local aim,order=template.actions.action_aim,template.actions.action_order_companion
         local press,release=template.action_inputs.aim_pressed,template.action_inputs.aim_released
         local chain=aim and aim.allowed_chain_actions and aim.allowed_chain_actions.aim_released
-        local charges=ae:remaining_ability_charges(whistle_slot)
+        local charges,max_charges=mod._whistle_pool103(ae,pool)
         local balance=ae:remaining_ability_resource(pool)
         local maximum=NetworkConstants and NetworkConstants.action_context_id and NetworkConstants.action_context_id.max
         if not (aim and aim.kind=="shout_aim" and whistle_number(aim.minimum_hold_time)
@@ -793,14 +803,14 @@ return function(shared)
             and whistle_number(maximum) and maximum>0 and whistle_number(component.action_context_id)
             and whistle_number(balance) and whistle_number(charges) and charges>=1
             and (tx.reason=="rescue" or tx.reason=="boss" or charges>(_opt("dog_det_keep_charges",0) or 0))
-            and ((tx.reason~="generic" and tx.reason~="high") or charges>=ae:max_ability_charges(whistle_slot))
+            and ((tx.reason~="generic" and tx.reason~="high") or charges==max_charges)
             and ae:action_input_is_currently_valid(whistle_lane,"aim_pressed",whistle_press,fixed)==true
             and whistle_opportunity(tx,t)) then return false end
         tx.extension,tx.handler,tx.component,tx.ability=ae,handler,component,ability
         tx.pool,tx.template,tx.session,tx.aim,tx.order=pool,template,session,aim,order
         tx.pool_component=ae._ability_components[pool]
         tx.generation,tx.simulation=clock:generation(),clock:simulation_generation()
-        tx.press_fixed,tx.balance,tx.charges=fixed,balance,charges
+        tx.press_fixed,tx.balance,tx.charges,tx.max_charges=fixed,balance,charges,max_charges
         tx.initial_context=component.action_context_id
         tx.aim_context=math.index_wrapper(tx.initial_context+1,maximum)
         tx.order_context=math.index_wrapper(tx.aim_context+1,maximum)
@@ -856,11 +866,15 @@ return function(shared)
             return
         end
         if tx.phase=="AIM" and whistle_aim(tx,lane) then
+            local charges,max_charges=mod._whistle_pool103(tx.extension,tx.pool)
             if real~=false or other_real~=false or not whistle_opportunity(tx,t)
-                or tx.extension:remaining_ability_charges(whistle_slot)~=tx.charges then
+                or not charges or max_charges~=tx.max_charges or charges<tx.charges then
                 tx.phase="CANCEL"
                 return true
             end
+            -- Only fresh native credit can raise the baseline. Payment and
+            -- effect still require the existing exact order/finish receipts.
+            tx.charges=charges
             if fixed>=lane.component.start_t+tx.aim.minimum_hold_time
                 and tx.extension:action_input_is_currently_valid(whistle_lane,"aim_released",whistle_hold,fixed)==true then
                 tx.phase,tx.release_fixed="RELEASE",fixed
@@ -990,9 +1004,9 @@ return function(shared)
     		return
     	end
     	local ae = ScriptUnit.has_extension(ctx.unit, "ability_system")
-    	local charges = ae and ae:remaining_ability_charges("grenade_ability") or 0
-    	local max_charges = ae and ae:max_ability_charges("grenade_ability") or charges
-    	if charges <= 0 then return end
+        local pool=ae and ae:get_target_ability_resource_pool(whistle_slot)
+        local charges,max_charges=mod._whistle_pool103(ae,pool)
+        if not charges or charges<=0 then return end
     	-- Never fight the player's own blitz press.
     	local ok_ws, wielded_slot = pcall(_wielded_slot_body, ctx.unit)
     	if ok_ws and wielded_slot == "slot_grenade_ability" then

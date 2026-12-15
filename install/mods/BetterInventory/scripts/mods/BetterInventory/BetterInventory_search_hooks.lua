@@ -122,8 +122,6 @@ SearchHooks.install = function(dependencies)
 	-- This removes the search-owned ItemGridViewBase.update wrapper from every
 	-- settled inventory frame while retaining hot-reload query reconciliation.
 	install_view_update_hook(CraftingMechanicusModifyView)
-	install_view_update_hook(CreditsGoodsVendorView)
-	install_view_update_hook(MarksVendorView)
 
 	local function install_view_input_hook(view_class)
 		if not method_available(view_class, "_handle_input") then
@@ -140,17 +138,6 @@ SearchHooks.install = function(dependencies)
 	end
 
 	install_view_input_hook(CraftingMechanicusModifyView)
-	install_view_input_hook(VendorViewBase)
-
-	-- Darktide's class() copies superclass functions into child tables. Melk's
-	-- class therefore retains its own VendorViewBase._handle_input reference;
-	-- hooking VendorViewBase later does not affect it. Own and hook the exact
-	-- MarksVendorView seam so ESC and outside-click focus release run in-game and
-	-- after Ctrl+Shift+R.
-	if ensure_class_method(MarksVendorView, "_handle_input") then
-		install_view_input_hook(MarksVendorView)
-	end
-
 	-- Melk retains copied lifecycle methods too, so base-class cleanup hooks do
 	-- not reach either the native or GlobalStore Marks view.
 	if type(release_item_grid_view_runtime) == "function" then

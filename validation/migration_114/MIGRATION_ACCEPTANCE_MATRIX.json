@@ -75,7 +75,7 @@
   {
     "group": "M114-01C-TALENT",
     "source_status": "PARTIAL_SOURCE",
-    "remaining": "Exact current popup grid callbacks and qualified uncapped stat/iconic root decrement are source implemented. Choice-dependent exclusive swap, unsupported descendant selection, specialization/restore and independent external witnesses remain pending.",
+    "remaining": "Native-disabled/occupied target choices, unsupported descendants and remaining specialization variants, non-passive/ambiguous restore. OFFLINE78 exact passive pre-root compensation implemented; external native additions, partial interruption and saved readback not attempted.",
     "required_external_evidence": "Actual native hook installation, live exact owner/arguments/return and runtime effects where relevant; no claimed outcome.",
     "executable_acceptance": "NOT_ATTEMPTED"
   },
@@ -551,6 +551,36 @@
     "group": "M1141-DELTA-14",
     "source_status": "DELTA_14_OF_14_DISPOSITIONED_TARGETED_SOURCE_RECONCILED",
     "remaining": "Exact live 1.14.1 runtime build/installed bytes, all affected acceptance, general 1.14-era semantic work and original DEV27/HOTFIX14/Dauntless contracts remain open.",
+    "executable_acceptance": "NOT_ATTEMPTED"
+  },
+  {
+    "group": "M114-01C-TALENT-MULTI-TIER-DESCENDANT70",
+    "source_status": "SOURCE_IMPLEMENTED",
+    "required_external_evidence": "Refund a selected multi-tier stat/iconic descendant in deterministic leaf-first order through native one-tier decrements, then forward the original root action once. Require exact active preset/widget/selection owner and read back each decrement. A spending/connectivity gate, unknown selection, changed owner or mismatched native decrement must not authorize further custom writes. Preserve alternate-parent selections and ordinary native click when custom preflight cannot qualify.",
+    "executable_acceptance": "NOT_ATTEMPTED"
+  },
+  {
+    "group": "M114-01C-TALENT-DEFERRED-CHOICE71",
+    "source_status": "SOURCE_IMPLEMENTED",
+    "required_external_evidence": "With an exact native-enabled choice on a currently blocked target, open then cancel the native popup: selection and budget unchanged. Confirm a fresh eligible row: remove only the fully prequalified dependencies in native order and add exactly the selected choice once. Change preset, layout, mode, choice availability or native decrement: no stale addition or synthetic restore. Native-disabled choices remain disabled.",
+    "executable_acceptance": "NOT_ATTEMPTED"
+  },
+  {
+    "group": "M1142-DELTA-FX76",
+    "source_status": "SOURCE_RECONCILED",
+    "required_external_evidence": "Actual 1.14.2 global/player/local effects, owner and ID collisions, hotjoin/teardown, native charge timing, client/server Dauntless evidence, missing player/component/destroyed view/invalid chapter transitions. No synthetic network operations.",
+    "executable_acceptance": "NOT_ATTEMPTED"
+  },
+  {
+    "group": "M114-01C-TALENT-SPECIALIZATION76",
+    "source_status": "SOURCE_IMPLEMENTED",
+    "required_external_evidence": "Native Broker specialization: legal descendant refunds and cost-aware exclusive/sibling swap at exact expertise budget; native main-tree points unchanged, changed selection/preset/budget blocks stale writes, native event and saved readback, no synthetic restore. Unknown unsupported graph keeps native behavior.",
+    "executable_acceptance": "NOT_ATTEMPTED"
+  },
+  {
+    "group": "M114-01C-TALENT-MAIN-TREE77",
+    "source_status": "SOURCE_IMPLEMENTED",
+    "required_external_evidence": "Actual native main-tree root and deferred choice refunds preserve every surviving selected node, exact point budget and current owner/layout/preset; interrupted partial native result cannot commit a stale root or fabricate rollback. Separate specialization budget preserved.",
     "executable_acceptance": "NOT_ATTEMPTED"
   }
 ]

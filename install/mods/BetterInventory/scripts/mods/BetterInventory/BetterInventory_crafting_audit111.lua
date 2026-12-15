@@ -3,10 +3,38 @@
 -- It observes the native CraftingService promise without returning the child.
 -- All native purchase/Curio/GodRoll/AutoCrafter policies remain authoritative.
 local Audit = {}
+Audit.native85 = get_mod("BetterInventory"):io_dofile("BetterInventory/scripts/mods/BetterInventory/BetterInventory_contracts")
 local installed = false
 local counter = 0
 local owner_mod = nil
-local cached = {}
+-- A per-transaction audit does not own an account-wide materialized index.
+-- In uncached native mode only, observe the last exact response weakly;
+-- never retain its raw graph or scan it. Real mutations invalidate that witness.
+local weak_response81=setmetatable({},{__mode="v"})
+local scope81=nil
+local epoch81,read_sequence81=0,0
+local function count81(key)
+    local stats=owner_mod and owner_mod._bi_performance74
+    if stats then stats[key]=(stats[key] or 0)+1 end
+end
+local function invalidate81()
+    epoch81=epoch81+1;weak_response81[1]=nil;scope81=nil
+    count81("craft_audit_invalidations81")
+end
+local function current_scope81(service)
+    local m=Managers;local backend=m and m.backend;local save=m and m.save
+    if not service or service~=(m and m.data_service and m.data_service.gear) or not backend or not save then return end
+    local saved,account,_,_,auth=Audit.native85.account_scope85()
+    if not account then return end
+    local ok,version=pcall(require("scripts/backend/master_items").get_cached_version)
+    if not ok or version==nil then return end
+    return setmetatable({service,backend,save,account,saved,version,rawget(_G,"BACKEND_ENV"),auth,epoch=epoch81},{__mode="v"})
+end
+local function scope_matches81(a,b)
+    if not a or not b or a.epoch~=b.epoch then return false end
+    for i=1,8 do if a[i]~=b[i] then return false end end
+    return a[1]~=nil and a[2]~=nil and a[3]~=nil
+end
 local totals = {
     acknowledged = 0, rejected = 0, unconfirmed = 0,
     cost_known = 0, cost_unknown = 0,
@@ -95,6 +123,8 @@ local function merged_item_from_raw(raw)
 end
 
 local function snapshot(raw)
+    if type(raw)~="table" then return nil end
+    count81("craft_audit_snapshots81")
     local item = merged_item_from_raw(raw)
     if not item then return nil end
     local power = nil
@@ -126,19 +156,23 @@ local function snapshot(raw)
     }
 end
 
-local function remember(gear_id, raw)
-    if type(gear_id) == "string" and type(raw) == "table" then
-        local data = snapshot(raw)
-        if data then cached[gear_id] = data end
-    end
-end
-
 local function snapshot_before(gear_id)
     local managers = rawget(_G, "Managers")
     local gear_service = managers and managers.data_service and managers.data_service.gear
-    local server_cache = gear_service and gear_service._cached_gear_list
-    local raw = type(server_cache) == "table" and server_cache[gear_id] or nil
-    return snapshot(raw) or cached[gear_id]
+    local live_scope=current_scope81(gear_service)
+    local server_cache = live_scope and GameParameters and GameParameters.enable_backend_gear_cache and gear_service._cached_gear_list
+    local raw = type(server_cache) == "table" and rawget(server_cache,gear_id) or nil
+    if not raw and live_scope and not (GameParameters and GameParameters.enable_backend_gear_cache)
+        and scope_matches81(scope81,live_scope) then
+        local list=weak_response81[1]
+        raw=type(list)=="table" and rawget(list,gear_id) or nil
+    end
+    if type(raw)=="table" and (raw.uuid==nil or raw.uuid==gear_id) then
+        local result=snapshot(raw)
+        if result then count81("craft_audit_exact_lookup81");return result end
+    end
+    -- Historical snapshots from another generation are not current metadata.
+    count81("craft_audit_unknown81")
 end
 
 local function snapshot_after(gear_id, response)
@@ -218,9 +252,9 @@ local function known_owner_label(owner_id)
     if owner_id==nil then return nil end
     local managers=rawget(_G,'Managers')
     local pm=managers and managers.player
-    if not pm or type(pm.local_player)~='function' then return nil end
-    local ok, player=pcall(pm.local_player,pm,1)
-    if not ok or not player then return nil end
+    if not pm then return nil end
+    local player=Audit.native85.local_player85(pm)
+    if not player then return nil end
     local profile=player.profile
     if type(profile)=='function' then
         local good, current=pcall(profile,player)
@@ -266,7 +300,6 @@ local function observe(config, args, result, sequence, before, quote, wallet_bef
     local ok = pcall(result.next, result, function(response)
         local handled, reason = pcall(function()
             local after = snapshot_after(args[1], response)
-            if after then cached[tostring(args[1])] = after end
             local wallet_after = wallet_snapshot()
             local delta = wallet_delta(wallet_before, wallet_after)
             if config.name == "EXTRACT_MASTERY" then
@@ -355,6 +388,7 @@ function Audit.install(mod)
     local ok, cls = pcall(require, "scripts/managers/data_service/services/crafting_service")
     if not ok or type(cls) ~= "table" then return false end
     owner_mod = mod
+    mod.craft_audit_invalidate81=invalidate81
     local count = 0
     for method, config in pairs(OPERATIONS) do
         if type(cls[method]) == "function" then
@@ -372,26 +406,31 @@ function Audit.install(mod)
     -- created. No extra fetch, and it cannot change any user's equipment.
     local gear_ok, gear_cls = pcall(require, "scripts/managers/data_service/services/gear_service")
     if gear_ok and type(gear_cls) == "table" and type(mod.hook_safe) == "function" then
-        for _, method in ipairs({ "on_gear_created", "on_gear_updated" }) do
-            if type(gear_cls[method]) == "function" then
-                pcall(mod.hook_safe, mod, gear_cls, method, function(_, id, raw)
-                    pcall(remember, tostring(id), raw)
-                end)
-            end
-        end
         if type(gear_cls.fetch_gear) == "function" then
             pcall(mod.hook, mod, gear_cls, "fetch_gear", function(original, service, ...)
                 local response = original(service, ...)
-                if type(response) == "table" and type(response.next) == "function" then
-                    pcall(response.next, response, function(gear_list)
-                        pcall(function()
-                            if type(gear_list) == "table" then
-                                for id, gear in pairs(gear_list) do
-                                    remember(tostring(id), gear)
-                                end
+                if GameParameters and GameParameters.enable_backend_gear_cache then
+                    -- GearService already owns the exact cache. No extra
+                    -- Promise consumer and no per-response item projection.
+                    count81("craft_audit_cached_fetches81")
+                    return response
+                end
+                local valid,witness=pcall(current_scope81,service)
+                if valid and witness and type(response)=="table" and type(response.next)=="function" then
+                    read_sequence81=read_sequence81+1
+                    local sequence=read_sequence81
+                    weak_response81[1]=nil;scope81=nil
+                    count81("craft_audit_cacheless_reads81")
+                    pcall(response.next,response,function(gear_list)
+                        local ok=pcall(function()
+                            if sequence==read_sequence81 and type(gear_list)=="table"
+                                and scope_matches81(witness,current_scope81(service)) then
+                                weak_response81[1]=gear_list;scope81=witness
+                                count81("craft_audit_weak_publications81")
                             end
                         end)
-                    end, function() return nil end)
+                        if not ok then count81("craft_audit_observer_errors81") end
+                    end,function() return nil end)
                 end
                 return response
             end)

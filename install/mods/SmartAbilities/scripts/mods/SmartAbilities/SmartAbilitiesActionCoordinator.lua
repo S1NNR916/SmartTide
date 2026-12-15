@@ -643,6 +643,27 @@ function M.install(mod, h)
                     payment=resource_cost -- native usage payment ignores pool consumption modifiers
                 end
                 if free_use==true and payment~=nil and payment~=false then payment=0 end
+                local pool_enabled103=type(pool)=="string" and call(ae,"ability_enabled",pool)
+                local charges,max_charges
+                local charge_missing103,charge_cost103,charge_fractional103
+                if pool_enabled103==true then
+                    if resource_kind38=="charges" then
+                        -- Periodic talents can credit a charge independently of the continuous pool forecast.
+                        charges=call(ae,"remaining_ability_charges",pool)
+                        max_charges=call(ae,"max_ability_charges",pool)
+                        charge_fractional103,charge_cost103=call(ae,"get_num_ability_charges_to_use",slot)
+                        if renewal44 and renewal44.updating and finite(charges) and finite(max_charges)
+                            and charges<max_charges and not native.only_uses_charges then
+                            charge_missing103=call(ae,"missing_ability_resource_until_next_charge",slot)
+                            if not finite(charge_missing103) or charge_missing103<0 then charge_missing103=nil end
+                        end
+                    else
+                        charges=resource52("remaining_ability_charges",pool)
+                        max_charges=resource52("max_ability_charges",pool)
+                    end
+                    if not finite(charges) or not finite(max_charges) or charges<0
+                        or max_charges<0 or charges>max_charges then charges,max_charges=nil,nil end
+                end
                 result[id] = {
                     slot = slot, active = active, native_item_ok = native_item_ok,
                     resolved_definition33=d.dynamic_slot and d or nil,
@@ -670,8 +691,12 @@ function M.install(mod, h)
                     cast_buff18 = cast_buff,
                     cast_buff_started18 = buff_started,
                     ready = type(pool)=="string" and call(ae, "can_use_ability", slot) == true,
-                    charges = resource52("remaining_ability_charges", pool),
-                    max_charges = resource52("max_ability_charges", pool),
+                    charges = charges,
+                    max_charges = max_charges,
+                    native_pool_enabled103 = pool_enabled103,
+                    native_charge_cost103 = finite(charge_cost103) and charge_cost103 or nil,
+                    native_charge_fractional103 = charge_fractional103,
+                    native_resource_to_next_charge103 = charge_missing103,
                     -- Continuous pools use live native balance, never a speculative
                     -- forecast (including ordinary non-Dauntless resource G).
                     resource = resource_kind38=="resource" and call(ae,"remaining_ability_resource",pool)
@@ -4258,7 +4283,12 @@ function M.install(mod, h)
                     local native_throw=action=="action_throw_grenade" and old==action_name
                         and finite(ws.action_start_t) and ws.action_start_t>pending.native_start16
                         and ws.action_start_t<=fixed and ws.action_context_id146~=pending.native_context16
-                    result.why=native_throw and "native-grenade-throw-during-cancel25" or "native-grenade-owner-ended25"
+                    local holy=tx._sa_holy_precast71
+                    local stopped=tx.id=="dauntless_holy_grenade" and holy
+                        and holy.status=="NATIVE_AIM_STOP_UNPAID71" and holy.context==pending.native_context16
+                        and holy.start==pending.native_start16 and finite(holy.ended) and holy.ended<=fixed
+                    result.why=native_throw and "native-grenade-throw-during-cancel25"
+                        or stopped and "native-holy-aim-stop-unpaid71" or "native-grenade-owner-ended25"
                 end
             else
                 result.why="grenade-cancel-handoff25"

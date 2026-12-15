@@ -649,6 +649,130 @@ return function(shared)
             lmb_only=get('smart_melee_aim_lmb_only20',false)==true}
     end
     shared._melee_aim_settings19=settings
+    -- Keep only a previously eligible same-target point and exact planned
+    -- native identity. No target acquisition, movement, or attack dispatch.
+    function shared._melee_follow_seed98(core,unit,point,plan,reach,fov,config,now,volume98)
+        local clock=core and core.smart_time
+        local telemetry=core and core._sms and core._sms.swing_telemetry
+        local template=plan and plan.context and plan.context.weapon_template
+        local name=plan and plan.aim_action_name
+        if not clock or type(clock.now)~='function' or type(clock.generation)~='function'
+            or type(clock.simulation_generation)~='function' or not telemetry or not telemetry.current_sweep98
+            or type(template)~='table' or type(template.actions)~='table' or template.actions[name]~=plan.aim_action
+            or not point or not point.unit or not point.smart_melee and not volume98 or not finite(reach) or reach<=0 then return end
+        local fixed=clock:now('fixed')
+        if not finite(fixed) then return end
+        local epoch=core._intent_epoch or 0
+        local slot=telemetry.current_sweep98(unit,template,name,point.unit,epoch,clock)
+        local generation,simulation=clock:generation(),clock:simulation_generation()
+        if generation==nil or simulation==nil then return end
+        mod._melee_follow98={owner=unit,point=point,template=template,name=name,action=plan.aim_action,
+            reach=reach,fov=fov,lmb_only=config.lmb_only,at=now,fixed=fixed,epoch=epoch,volume98=volume98,
+            generation=generation,simulation=simulation,
+            native_start=slot and slot.native_start,native_id=slot and slot.id}
+    end
+    -- Use the same native-volume yaw application for the original correction
+    -- and its already-committed continuation. Native constraints and manual
+    -- override remain authoritative; no movement or attack input is emitted.
+    function shared._melee_volume_yaw98(orientation,dy,dt,now,config,constraints)
+        if not finite(dy) or not finite(dt) or dt<=0 then return nil,'correction-invalid' end
+        if shared._manual_override and shared._manual_override(orientation,dy,0,now,dt) then return nil,'manual-view-yield' end
+        local fraction=shared._melee_turn_fraction_next21(config.strength/100,dt,math.abs(dy),config.speed*RAD)
+        local step=dy*fraction
+        if type(constraints)=='table' and finite(constraints.yaw) and constraints.yaw>=0 then
+            step=math.max(-constraints.yaw*dt,math.min(constraints.yaw*dt,step))
+        end
+        if not finite(step) or step==0 then return nil,'correction-zero-step' end
+        orientation._orientation.yaw=math.mod_two_pi(orientation._orientation.yaw+step)
+        return step
+    end
+    function shared._melee_follow_through98(orientation,unit,position,forward,dt,now,constraints)
+        local w=mod._melee_follow98
+        if not w then return false end
+        local function retire() mod._melee_follow98=nil;mod._melee_aim_point19=nil;return false end
+        local config=settings()
+        local core=get_mod('SmartCombatCore')
+        local clock=core and core.smart_time
+        local telemetry=core and core._sms and core._sms.swing_telemetry
+        if not config or config.lmb_only~=w.lmb_only or not core or w.owner~=unit
+            or not clock or type(clock.generation)~='function' or type(clock.simulation_generation)~='function'
+            or not telemetry or not telemetry.current_sweep98
+            or (core._intent_epoch or 0)~=w.epoch or clock:generation()~=w.generation
+            or clock:simulation_generation()~=w.simulation
+            or now<w.at or not w.native_start and now-w.at>.25
+            or not position or not forward or not finite(dt) or dt<=0
+            or not w.template.actions or w.template.actions[w.name]~=w.action then return retire() end
+        -- Immediate native/manual ownership wins, even after the initial
+        -- attack input was consumed. Unknown physical RMB is not permission.
+        local source=core._smart_melee_aim_source33
+        if shared._melee_manual_move14627(orientation) or now<(mod._release_until or 0)
+            or core._physical_rmb_held~=false or not finite(core._physical_rmb_t)
+            or now<core._physical_rmb_t or now-core._physical_rmb_t>.20
+            or source and source.unit==unit and source.manual_primary==true
+            or core._smart_melee_manual_guard_latch or core._auto_block_required or core._auto_block_active
+            or core._dodge_request or core._parry_request or core._auto_push_request
+            or shared._smartdefense_busy(now) or shared._companion_owns_view() then
+            retire();return true
+        end
+        local survival=core.smart_survival14608
+        if survival and survival.current_melee36014615(core._smart_melee_360_threat14614,now,core._threat_ranked) then
+            retire();return true
+        end
+        local slot,sweep_phase=telemetry.current_sweep98(unit,w.template,w.name,w.point.unit,w.epoch,clock,true)
+        if not slot then
+            if w.native_start then return retire() end
+            return false -- still only an inert, short pre-start witness
+        end
+        if w.native_start then
+            if slot.native_start~=w.native_start or slot.id~=w.native_id then return retire() end
+        elseif slot.native_start<w.fixed then return retire()
+        else w.native_start,w.native_id=slot.native_start,slot.id end
+        if sweep_phase=='after_damage_window' then
+            mod._melee_aim_point19=nil
+            return true
+        end
+        local phase=shared._melee_native_phase_next21(unit,w.template)
+        if phase~='sweep_prepare' and phase~='impact' then return retire() end
+        local reach=core._sms.reach20 and core._sms.reach20:action(w.action,w.template)
+        if not finite(reach) or reach<=0 then return retire() end
+        reach=math.min(reach,w.reach)
+        local fov=math.min(config.fov,w.fov)
+        local point=w.point
+        local breed,name=shared._breed(point.unit)
+        if not breed or not shared._health_alive(point.unit) or not shared._is_enemy_unit146(unit,point.unit)
+            or not core.daemonhost_policy or not core.daemonhost_policy.target_allowed(point.unit,breed)
+            or shared.CLOSE_BURSTER_NAMES and shared.CLOSE_BURSTER_NAMES[name] then return retire() end
+        if w.volume98 then
+            local live=shared._melee_point_next22 and shared._melee_point_next22(point)
+            if not live then return retire() end
+            local diff=live-position
+            local distance=Vector3.length(diff)
+            local angle=shared._angle and shared._angle(forward,diff)
+            if not finite(distance) or distance>reach or not finite(angle) or angle>fov*RAD then return retire() end
+            local hit,_,surface,zone=shared._ray_first_hit(position,live,point.unit,false)
+            if not hit or not zone or zone~=point.hit_zone or shared._is_blocking_shield_zone(zone,point.unit) then return retire() end
+            local proof={unit=point.unit,first_surface22=true,point_box=Vector3Box(live),surface_box22=surface and Vector3Box(surface)}
+            if type(mod.smartmelee_geometry_next22)~='function' then return retire() end
+            local category,_,dy=mod.smartmelee_geometry_next22(unit,proof,w.action,w.template,position,forward,true)
+            if category=='A' then return true end
+            if category~='B' or not finite(dy) or math.abs(dy)>fov*RAD then return retire() end
+            local step,why=shared._melee_volume_yaw98(orientation,dy,dt,now,config,constraints)
+            if not step and why=='manual-view-yield' then retire() end
+            return true
+        end
+        point.melee_fov19=fov;point.melee_speed19=config.speed;point.melee_strength19=config.strength
+        point.melee_learning19=config.learn
+        local fresh=shared._refresh_locked_candidate(position,forward,point)
+        if not fresh or fresh.unit~=point.unit or fresh~=point or not finite(fresh.distance) or fresh.distance>reach
+            or not finite(fresh.error) or fresh.error>fov*RAD
+            or shared._is_blocking_shield_zone(fresh.hit_zone,fresh.unit) then return retire() end
+        if shared._melee_no_turn_next22 and shared._melee_no_turn_next22(unit,fresh,w.action,w.template,position,forward) then
+            return true -- native sweep already covers the same visible surface
+        end
+        mod._melee_aim_point19=fresh
+        shared._apply_aim(orientation,fresh,dt,now,position,forward)
+        return true
+    end
     function shared._melee_aim19(orientation,sensor,wp,unit,position,forward,dt,now,hint,constraints)
         local config=settings()
         local diag=mod._melee_aim_diag33
@@ -661,6 +785,7 @@ return function(shared)
             diag.rejected[reason]=(diag.rejected[reason] or 0)+1
             diag.last_reason=reason
             mod._melee_aim_point19=nil
+            mod._melee_follow98=nil
             mod._melee_aim_next19=nil
             if mod._tracking_runtime_services then mod._tracking_runtime_services:reset() end
             mod._melee_gate20={reason=reason,range=range,lmb_only=config and config.lmb_only,t=now}
@@ -759,16 +884,13 @@ return function(shared)
             if category~='B' or not finite(dy) or not finite(dt) or dt<=0 then
                 return stop(why or 'correction-no-native-benefit',reach)
             end
-            if shared._manual_override and shared._manual_override(orientation,dy,0,now) then
-                return stop('manual-view-yield',reach)
+            local step,why98=shared._melee_volume_yaw98(orientation,dy,dt,now,config,constraints)
+            if not step then return stop(why98,reach) end
+            -- Re-observe the same actual native node/zone, never a new point.
+            if type(sensor.node_name)=='string' then
+                shared._melee_follow_seed98(core,unit,{unit=sensor.unit,node_name=sensor.node_name,hit_zone=zone},
+                    plan,reach,config.fov,config,now,true)
             end
-            local fraction=shared._melee_turn_fraction_next21(config.strength/100,dt,math.abs(dy),config.speed*RAD)
-            local step=dy*fraction
-            if type(constraints)=='table' and finite(constraints.yaw) and constraints.yaw>=0 then
-                step=math.max(-constraints.yaw*dt,math.min(constraints.yaw*dt,step))
-            end
-            if not finite(step) or step==0 then return stop('correction-zero-step',reach) end
-            orientation._orientation.yaw=math.mod_two_pi(orientation._orientation.yaw+step)
             diag.applied=diag.applied+1;diag.last_reason='small-native-volume-yaw'
             mod._melee_gate20={reason='small-native-volume-yaw',range=reach,t=now,actual_yaw22=step}
             if core._sms.target_event_next22 then
@@ -916,6 +1038,7 @@ return function(shared)
         mod._melee_aim_point19=fresh
         local applied=shared._apply_aim(orientation,fresh,dt,now,position,forward)
         if applied then
+            shared._melee_follow_seed98(core,unit,fresh,plan,reach,adaptive_fov,config,now)
             diag.applied=diag.applied+1
             diag.last_reason='applied'
             mod._melee_gate20.reason='applied'

@@ -1,6 +1,7 @@
 -- Curio purchase transaction domain. Revalidates stable fields and resolves the
 -- authoritative StoreService wallet immediately before the serialized POST.
 local CurioPurchase = {}
+CurioPurchase.native85 = get_mod("BetterInventory"):io_dofile("BetterInventory/scripts/mods/BetterInventory/BetterInventory_contracts")
 local dependencies = {}
 local fingerprint_diagnostics={seen={},count=0,summary_seen={},summary_count=0}
 local Promise = require("scripts/foundation/utilities/promise")
@@ -170,12 +171,14 @@ local VOLATILE_REVALIDATION_FIELDS = {
 }
 
 local ACQUISITION_METADATA_FIELDS = {
+    "frontier109","owner109","collection110","scope111","plan_mode112","shared113","shared_bounds117","component119","component_scope121",
 	"acquisition_reason",
 	"replacement_target_gear_id",
 	"replacement_target_template",
     "replacement_evaluation",
     "progression_old61", "progression_pattern61", "progression_template61",
     "progression_wave61", "progression_save61", "progression_preparation61", "progression_selected69",
+    "progression_link72", "progression_quote72", "progression_wallet_scope72",
     "_purchase_ledger_boundary_ms",
     "_purchase_ledger_account_key",
 }
@@ -314,17 +317,37 @@ local function fetch_target_wallet(candidate)
 	-- exact returned wallet object is then passed to purchase_item_with_wallet, so
 	-- its balance and transaction id remain paired.
     local promise
-    if candidate.progression_old61 and use_combined then
-        local backend=Managers and Managers.backend and Managers.backend.interfaces and Managers.backend.interfaces.wallet
+    local scope109
+    if (candidate.progression_old61 or candidate.frontier109) and use_combined then
+        if candidate.frontier109 and type(store_service.invalidate_wallets_cache)~='function' then return rejected('NO_FRESH_WALLET109') end
+        local manager=Managers and Managers.backend
+        local backend=manager and manager.interfaces and manager.interfaces.wallet
+        local save=Managers and Managers.save
         local owner=tostring(candidate.character_id or '')
-        if owner=='' or not backend or type(backend.character_wallets)~='function' or type(store_service._decorate_wallets)~='function' then return rejected('PROGRESSION_OWNER_WALLET_UNAVAILABLE61') end
+        local function account_id()
+            if not save or type(save.save_data_account_id)~='function' then return nil end
+            local ok,id=pcall(save.save_data_account_id,save)
+            if ok and id~=nil then return tostring(id) end
+        end
+        local account=account_id()
+        local function current()
+            return account~=nil and Managers.save==save and account_id()==account and Managers.backend==manager
+                and manager.interfaces.wallet==backend and Managers.data_service.store==store_service
+        end
+        if owner=='' or not backend or type(backend.character_wallets)~='function' or type(store_service._decorate_wallets)~='function'
+            or not current() then return rejected('PROGRESSION_OWNER_WALLET_UNAVAILABLE61') end
         if type(store_service.invalidate_wallets_cache)=='function' then store_service:invalidate_wallets_cache() end
         source='EXACT_ACCOUNT_AND_TARGET_CHARACTER_WALLETS61'
         promise=track_read_promise(call_promise(store_service,store_service.account_wallets,true)):next(function(account)
+            if not current() then return rejected('PROGRESSION_WALLET_CONTEXT_CHANGED71') end
             return track_read_promise(call_promise(backend,backend.character_wallets,owner)):next(function(character)
-                if type(account)~='table' or type(character)~='table' then return rejected('PROGRESSION_OWNER_WALLET_UNKNOWN61') end
-                local rows={};for _,w in ipairs(account) do rows[#rows+1]=w end
-                for _,w in ipairs(character) do rows[#rows+1]=w end
+                if not current() then return rejected('PROGRESSION_WALLET_CONTEXT_CHANGED71') end
+                local qualified,rows=Reserve124.owner_wallet_rows71(account,character,owner)
+                if not qualified then return rejected('PROGRESSION_OWNER_WALLET_UNKNOWN61') end
+                if candidate.progression_wallet_scope72 and not table.equals(candidate.progression_wallet_scope72,qualified.scope62) then
+                    return rejected('PROGRESSION_WALLET_SCOPE_CHANGED72')
+                end
+                scope109=qualified.scope62[candidate.currency]
                 return store_service:_decorate_wallets(rows)
             end)
         end)
@@ -335,6 +358,13 @@ local function fetch_target_wallet(candidate)
 			return rejected("matching purchase wallet was unavailable from " .. source)
 		end
 
+        if candidate.frontier109 then
+            local front=candidate.offer and candidate.offer._store_front
+            if not front or not wallet.balance or not scope109 then return rejected('WALLET_IDENTITY109') end
+            candidate.funds109={scope=scope109,store=store_service,backend=Managers.backend.interfaces.wallet,
+                owner=wallet.owner or front.wallet_owner,wallet=wallet,sequence=wallet.lastTransactionId,
+                amount=wallet.balance.amount,transaction=callback('offer_transaction_fingerprint',candidate)}
+        end
 		return {
 			source = source,
 			wallet = wallet,
@@ -401,13 +431,16 @@ end
 local function purchased_gear_ids(result)
     local items=type(result)=="table" and result.items
     if type(items)~="table" or #items==0 then return nil end
-    local ids={}
-    for _,item in ipairs(items) do
-        if type(item)~="table" then return nil end
+    local ids,seen,count={},{},0
+    if #items>12 then return nil end
+    for k,item in pairs(items) do
+        if type(k)~='number' or k<1 or k>#items or k~=math.floor(k) or type(item)~='table' then return nil end
         local id=item.uuid or item.gear_id or item.gearId
-        if id==nil or tostring(id)=="" then return nil end
-        ids[#ids+1]=tostring(id)
+        if type(id)~='string' or id=='' or seen[id] or item.uuid and item.uuid~=id
+            or item.gear_id and item.gear_id~=id or item.gearId and item.gearId~=id then return nil end
+        seen[id]=true;ids[k]=id;count=count+1
     end
+    if count~=#items then return nil end
     return ids
 end
 -- Native Promise on 1.13.4 propagates ONE result value. Never return
@@ -441,11 +474,121 @@ local function verify_gear_ids(ids)
         return {confirmed=false,reason="GEAR_READBACK_ERROR:"..error_text(err)}
     end)
 end
+-- Only the exact native ACK IDs need readback. Do not fetch/clone the entire
+-- account. Verify the same owner, service, save scope and durable intent
+-- before the existing receipt writer can publish terminal settlement.
+function CurioPurchase.verify_purchase84(result,mod,token,candidate)
+    local ids=purchased_gear_ids(result)
+    local w=candidate._receipt_witness84
+    local m=Managers;local backend=m and m.backend;local save=m and m.save
+    local gear=m and m.data_service and m.data_service.gear
+    local api=backend and backend.interfaces and backend.interfaces.gear
+    local description=type(candidate.offer)=='table' and candidate.offer.description
+    local master=type(description)=='table' and description.id
+    if not ids or not w or type(master)~='string' or not api or type(api.fetch_by_id)~='function' then
+        return Promise.resolved({confirmed=false,reason='ACK_EXACT_READBACK_UNAVAILABLE84'})
+    end
+    local function current()
+        local d,a,b,s,g=CurioPurchase.native85.account_scope85()
+        return a==w.account and d==w.save and b==backend and b==w.backend and s==save and s==w.save_manager
+            and g==w.auth85 and rawget(_G,'BACKEND_ENV')==w.env85
+            and Managers.data_service and Managers.data_service.gear==gear
+            and backend.interfaces and backend.interfaces.gear==api
+            and (not candidate.funds109 or Managers.data_service.store==candidate.funds109.store
+                and backend.interfaces.wallet==candidate.funds109.backend)
+    end
+    if not current() then return Promise.resolved({confirmed=false,reason='ACK_CONTEXT_CHANGED84'}) end
+    local chain=Promise.resolved(true)
+    for _,id in ipairs(ids) do
+        local gear_id=id
+        chain=chain:next(function(valid)
+            if not valid or not current() then return false end
+            return api:fetch_by_id(w.account,gear_id):next(function(raw)
+                return current() and type(raw)=='table' and raw.uuid==gear_id
+                    and (raw.gear_id==nil or raw.gear_id==gear_id)
+                    and (raw.gearId==nil or raw.gearId==gear_id)
+                    and (raw.characterId==nil or raw.character_id==nil or raw.characterId==raw.character_id)
+                    and tostring(raw.characterId or raw.character_id or '')==w.owner
+                    and type(raw.masterDataInstance)=='table' and raw.masterDataInstance.id==master
+            end)
+        end)
+    end
+    return chain:next(function(valid)
+        if valid~=true or not current() then return {confirmed=false,reason='ACK_EXACT_OWNER_GEAR_PENDING84'} end
+        local ledger=mod:io_dofile('BetterInventory/scripts/mods/BetterInventory/BetterInventory_curio_ledger')
+        local prepared=w.prepared
+        if not prepared or candidate.frontier109 and not prepared.wallet112 then
+            return {confirmed=false,reason='ACK_TYPED_WALLET_WITNESS_MISSING118'}
+        end
+        return ledger.read_purchase_wallet118(mod,prepared,current):next(function(wallet_result)
+            if not current() then return {confirmed=false,reason='PURCHASE_WALLET_CONTEXT_CHANGED118'} end
+            local confirmed=wallet_result and wallet_result.ok==true
+            return {confirmed=confirmed==true,
+                reason=confirmed and (prepared.wallet112 and 'ACK_EXACT_GEAR_WALLET_READBACK118' or 'ACK_EXACT_OWNER_GEAR_READBACK84')
+                    or wallet_result and wallet_result.reason or 'ACK_WALLET_PENDING118'}
+        end)
+    end):catch(function() return {confirmed=false,reason='ACK_NATIVE_READBACK_FAILED84'} end)
+end
 local function verified_native_readback(result)
     return verify_gear_ids(purchased_gear_ids(result))
 end
 
-local function revalidate_and_purchase(mod, token, captured, on_purchase_dispatch, on_purchase_settle, processed_offer_keys)
+-- Negative-only proof for an ordinary, exact local-owner offer after the
+-- existing fresh native offer revalidation. Same native cache object, wallet
+-- row, balance/transaction, mutation generation and account are required.
+-- Never supplies a wallet for a POST or bypasses selected progression.
+function CurioPurchase.wallet_witness74(mod,candidate)
+    if candidate.progression_old61 or candidate.progression_selected69==true
+        or (candidate.currency~="credits" and candidate.currency~="marks")
+        or type(mod.penance_wallet_generation74)~="function" then return nil end
+    local m=Managers;local backend=m and m.backend;local pm=m and m.player
+    local store=m and m.data_service and m.data_service.store
+    if not backend or not pm or not store or not store._wallets_cache
+        or type(store._find_cached_wallet_by_type)~="function" then return nil end
+    local _,account=CurioPurchase.native85.account_scope85()
+    if not account then return nil end
+    local player=CurioPurchase.native85.local_player85(pm)
+    local owner=player and player:character_id()
+    if not owner or tostring(owner)~=tostring(candidate.character_id) or not account or account=="" then return nil end
+    local generation=mod.penance_wallet_generation74()
+    if generation==nil then return nil end
+    local wallet=store:_find_cached_wallet_by_type(candidate.currency)
+    local balance=wallet and wallet.balance
+    local value=balance and balance.amount
+    local tx=wallet and wallet.lastTransactionId
+    if not balance or balance.type~=candidate.currency or type(value)~="number" or value<0 or value~=value or value==math.huge
+        or (type(tx)~="number" and type(tx)~="string") then return nil end
+    return wallet,store,store._wallets_cache,backend,account,owner,generation,value,tx
+end
+function CurioPurchase.remember_shortfall74(mod,candidate,pass,resolution)
+    if not pass or not resolution or resolution.source~="StoreService.combined_wallets" then return end
+    local ok,wallet,store,cache,backend,account,owner,generation,value,tx=pcall(CurioPurchase.wallet_witness74,mod,candidate)
+    if not ok or not wallet or wallet~=resolution.wallet then return end
+    pass[candidate.currency]={wallet=wallet,store=store,cache=cache,backend=backend,account=account,owner=owner,
+        generation=generation,value=value,tx=tx,revision=mod._bi_economic_revision53 or 0,
+        at=Application.time_since_launch()}
+end
+function CurioPurchase.reuse_shortfall74(mod,candidate,pass)
+    local old=pass and pass[candidate.currency]
+    local price=candidate.price
+    if not old or type(price)~="number" or price~=price or price<=old.value or price==math.huge
+        or (mod._bi_economic_revision53 or 0)~=old.revision then return nil end
+    local age=Application.time_since_launch()-old.at
+    if age<0 or age>5 then return nil end
+    local ok,wallet,store,cache,backend,account,owner,generation,value,tx=pcall(CurioPurchase.wallet_witness74,mod,candidate)
+    if not ok or wallet~=old.wallet or store~=old.store or cache~=old.cache or backend~=old.backend
+        or account~=old.account or owner~=old.owner or generation~=old.generation or value~=old.value or tx~=old.tx then return nil end
+    local reserve=credit_reserve_for(candidate)
+    if type(reserve)~="number" or reserve<0 then return nil end
+    local perf=mod._bi_performance74
+    if perf then perf.shortfall_reuse=(perf.shortfall_reuse or 0)+1 end
+    return {available=value,candidate=candidate,reserve=reserve,status="insufficient_funds",
+        wallet_source="QUALIFIED_NATIVE_CACHE_SHORTFALL74",reason="PURCHASE_PRICE_EXCEEDS_VERIFIED_BALANCE74",
+        funds_wait58={currency=candidate.currency,minimum=price+reserve}}
+end
+local function revalidate_and_purchase(mod, token, captured, on_purchase_dispatch, on_purchase_settle, processed_offer_keys,shortfalls74)
+    local storage_blocker=callback('purchase_storage_blocker105',mod,captured)
+    if storage_blocker then return Promise.resolved({status='deferred',reason=storage_blocker,candidate=captured}) end
     if curio_native_intent_pending(mod) then
         log_info(mod, "HOTFIX65 SHOP-FENCE native Curio write unresolved: all auto-purchases paused (READBACK ONLY)")
         return Promise.resolved({status="deferred",reason="PENDING_CURIO_NATIVE_INTENT",candidate=captured})
@@ -462,23 +605,8 @@ local function revalidate_and_purchase(mod, token, captured, on_purchase_dispatc
         if prior.status=="PURCHASE_SETTLED" then
             return Promise.resolved({status="already_settled",reason="PERSISTED_PURCHASE_READBACK_CONFIRMED",candidate=captured})
         end
-        if prior.status=="PURCHASE_ACK_UNCONFIRMED" and type(prior.gear_ids)=="table"
-            and #prior.gear_ids>0 then
-            -- Read-only reconciliation on re-entry; even a confirmed gear
-            -- receipt must NEVER issue another StoreService POST.
-            return verify_gear_ids(prior.gear_ids):next(function(outcome)
-                if outcome and outcome.confirmed==true then
-                    local saved=callback("purchase_receipt_status",captured,"PURCHASE_SETTLED",
-                        "RECONCILED_FROM_NATIVE_GEAR",prior.gear_ids)
-                    if saved==true then
-                        return {status="already_settled",reason="RECONCILED_FROM_NATIVE_GEAR",candidate=captured}
-                    end
-                    return {status="pending_receipt",reason="RECONCILIATION_PERSIST_FAILED",candidate=captured}
-                end
-                return {status="pending_receipt",
-                    reason=outcome and outcome.reason or "RECONCILIATION_UNAVAILABLE",candidate=captured}
-            end)
-        end
+        -- Every historical receipt is reconciled by the exact owner-scoped
+        -- evidence lane; never materialize the whole account on an offer retry.
         if prior.status=="PURCHASE_PENDING" or prior.status=="PURCHASE_ACK_UNCONFIRMED"
             or prior.status=="PURCHASE_UNCONFIRMED" then
             return Promise.resolved({status="pending_receipt",reason="PREVIOUS_INTENT_RECONCILIATION_REQUIRED",candidate=captured})
@@ -550,7 +678,7 @@ local function revalidate_and_purchase(mod, token, captured, on_purchase_dispatc
         preserve_acquisition_metadata(current, captured)
         -- A qualified shop purchase is governed only by the native target wallet.
         current.native_buy_qualified36 = current.kind=="curio"
-        if current.kind=='godroll' and current.source_strict37==false and current.projected_target37~=true then
+        if current.kind=='godroll' and (current.source_strict37==false or (type(current.replacement_target_template)=='string' and current.replacement_target_template~=current.weapon_template)) and current.projected_target37~=true then
             return {status='rejected',reason='PROJECTED_TARGET_REQUOTE_UNVERIFIED',candidate=current}
         end
         -- This marker means the existing acquisition policy selected this
@@ -579,6 +707,18 @@ local function revalidate_and_purchase(mod, token, captured, on_purchase_dispatc
                 reason="SAME_SESSION_RECEIPT:"..tostring(status),candidate=current}
         end
 
+        local selected_check
+        if current.frontier109 then
+            selected_check=callback('revalidate_collection110',mod,token,current)
+        elseif current.progression_selected69==true then selected_check=callback('qualify_progression72',mod,token,current)
+        else selected_check=Promise.resolved(true) end
+        if not selected_check or type(selected_check.next)~='function' then return {status='deferred',reason='SELECTED_ROUTE_REVALIDATION_UNAVAILABLE72',candidate=current} end
+        return selected_check:next(function(qualified)
+            if qualified~=true or not context_is_current(mod,token) then return {status='deferred',reason='SELECTED_ROUTE_REVALIDATION_CHANGED72',candidate=current} end
+            if not curio_native_intent_pending(mod) and (current.store_kind~="mark" or StoreRoutes.allowed(mod,current.profile)) then
+                local shortfall=CurioPurchase.reuse_shortfall74(mod,current,shortfalls74)
+                if shortfall then return shortfall end
+            end
 		return fetch_target_wallet(current):next(function(resolution)
             if current.store_kind=='mark' and not StoreRoutes.allowed(mod,current.profile) then
                 return {status="rejected",reason="MELK_CHARACTER_LEVEL_OR_SETTING",candidate=current}
@@ -616,8 +756,8 @@ local function revalidate_and_purchase(mod, token, captured, on_purchase_dispatc
                 local prep=current.progression_preparation61
                 if not full or type(prep)~='table' then funds_ok=false;finance_reason='PROGRESSION_PREPARATION_COST_UNKNOWN61'
                 else
-                    if current.currency=='credits' then full.credits=full.credits-current.price end
-                    local policy=current.progression_wave61=='MASTERY_LEVEL_20' and 'RESERVE_STANDARD' or 'RESERVE_MASTERY_POWER_CAP'
+                    if full[current.currency]~=nil then full[current.currency]=full[current.currency]-current.price end
+                    local policy=current.progression_quote72 and current.progression_quote72.policy
                     funds_ok,finance_reason=Reserve124.can_spend_for(full,prep,policy)
                 end
             end
@@ -634,6 +774,9 @@ local function revalidate_and_purchase(mod, token, captured, on_purchase_dispatc
 				available, tonumber(current.price) or 0, reserve, after_purchase
 			))
             if funds_ok ~= true then
+                if type(current.price)=="number" and available>=0 and available<current.price then
+                    CurioPurchase.remember_shortfall74(mod,current,shortfalls74,resolution)
+                end
 				log_info(mod, string.format(
 					"Offer %s is waiting for funds: %s available=%d, price=%d, purchase reserve=%d, wallet=%s.",
 					tostring(current.offer_id), tostring(current.currency), available, tonumber(current.price) or 0, reserve, tostring(wallet_source)
@@ -711,10 +854,12 @@ local function revalidate_and_purchase(mod, token, captured, on_purchase_dispatc
                 if type(on_purchase_dispatch)~='function' then
                     return {status="deferred",reason="PURCHASE_INTENT_WRITER_MISSING",candidate=current}
                 end
+                captured.final_revalidated111=true
                 local audit_tx=PurchaseAudit146.begin(mod,current,finance_policy,
                     current.store_kind or current.kind,available)
                 local okay,why,dispatch_scope=on_purchase_dispatch(current)
                 if okay~=true then
+                    PurchaseAudit146.local_result105(mod,audit_tx,'PREPARE_NOT_DISPATCHED',why)
                     return {status="deferred",reason="PURCHASE_INTENT_NOT_PERSISTED:"..tostring(why),candidate=current}
                 end
                 processed_offer_keys[key]="in_flight"
@@ -729,7 +874,14 @@ local function revalidate_and_purchase(mod, token, captured, on_purchase_dispatc
 						end
 					end
 				end
+                local entry_failure105='OWNED_SCOPE_NOT_ENTERED105'
                 local function dispatch_native()
+                    local ok,why=callback('purchase_enter105',mod,token,current)
+                    if ok~=true then entry_failure105=why or 'PURCHASE_ENTERED_UNVERIFIED105';return rejected(entry_failure105) end
+                    if callback('purchase_native_entry105',mod,current)~=true then
+                        entry_failure105='PURCHASE_NATIVE_AUTHORITY_CHANGED105';return rejected(entry_failure105)
+                    end
+                    if type(dispatch_scope)=='table' and type(dispatch_scope.on_native_entry105)=='function' then dispatch_scope.on_native_entry105() end
                     return call_promise(store_service,store_service.purchase_item_with_wallet,current.offer,wallet)
                 end
                 local call_ok,purchase_promise=pcall(function()
@@ -741,6 +893,21 @@ local function revalidate_and_purchase(mod, token, captured, on_purchase_dispatc
                     return rejected('PURCHASE_OWNED_SCOPE_UNAVAILABLE69')
                 end)
                 if not call_ok then purchase_promise=rejected(purchase_promise) end
+                local witness=current._receipt_witness84
+                if not witness or witness.native_called105~=true then
+                    -- Guard refusal, local persistence failure or a local
+                    -- exception before the native method: positively no entry.
+                    local abort_ok,abort_result=pcall(callback,'purchase_abort105',mod,current,entry_failure105)
+                    local settled_local=abort_ok and abort_result==true
+                    if type(dispatch_scope)=='table' and type(dispatch_scope.on_local_failure105)=='function' then dispatch_scope.on_local_failure105() end
+                    PurchaseAudit146.local_result105(mod,audit_tx,settled_local and 'NOT_DISPATCHED_SETTLED' or 'NOT_DISPATCHED_HELD',entry_failure105)
+                    settle_purchase();processed_offer_keys[key]=nil
+                    local outcome={status='deferred',reason='PURCHASE_NOT_DISPATCHED105:'..tostring(entry_failure105),candidate=current}
+                    if purchase_promise and type(purchase_promise.next)=='function' then
+                        return purchase_promise:next(function()return outcome end,function()return outcome end)
+                    end
+                    return outcome
+                end
 
 				if not purchase_promise or type(purchase_promise.next) ~= "function" or type(purchase_promise.catch) ~= "function" then
                     PurchaseAudit146.finish(mod,audit_tx,nil,nil,'NO_COMPATIBLE_PROMISE_AMBIGUOUS')
@@ -753,6 +920,7 @@ local function revalidate_and_purchase(mod, token, captured, on_purchase_dispatc
 
                 return purchase_promise:next(function(purchase_result)
                     ack_seen34=true
+                    captured.native_ack111=true
                     -- Keep the shared lane occupied until the native gear
                     -- readback is settled, not merely until ACK arrives.
                     local balance_after=safe_member(safe_member(wallet,'balance'),'amount')
@@ -765,9 +933,13 @@ local function revalidate_and_purchase(mod, token, captured, on_purchase_dispatc
                     -- independently for restart-safe readback recovery.
                     local native_tx=type(purchase_result)=="table"
                         and (purchase_result.transaction_id or purchase_result.transactionId)
-                    callback("purchase_receipt_status",current,"PURCHASE_ACK_UNCONFIRMED",
+                    local saved_ack=callback("purchase_receipt_status",current,"PURCHASE_ACK_UNCONFIRMED",
                         "BACKEND_ACK_AWAITING_GEAR",ids,native_tx)
-                    return verified_native_readback(purchase_result):next(function(outcome)
+                    if saved_ack~=true then
+                        processed_offer_keys[key]="unknown";settle_purchase()
+                        return {status="unconfirmed",reason="ACK_DURABILITY_UNVERIFIED84",candidate=current}
+                    end
+                    return CurioPurchase.verify_purchase84(purchase_result,mod,token,current):next(function(outcome)
                         local confirmed=type(outcome)=="table" and outcome.confirmed==true
                         local reason=type(outcome)=="table" and outcome.reason or "READBACK_RESULT_UNKNOWN"
                         if not confirmed then
@@ -778,8 +950,9 @@ local function revalidate_and_purchase(mod, token, captured, on_purchase_dispatc
                             return {status="unconfirmed",reason=reason,candidate=current,
                                 purchased_items=type(purchase_result)=="table" and purchase_result.items or nil}
                         end
+                        captured.gear_readback111=true
                         local receipt_ok=callback("purchase_receipt_status",current,"PURCHASE_SETTLED",
-                            "GEAR_READBACK_CONFIRMED",ids)
+                            reason,ids)
                         PurchaseAudit146.readback(mod,audit_tx,purchase_result,true,reason)
                         settle_purchase()
                         if receipt_ok~=true and on_purchase_dispatch then
@@ -789,6 +962,7 @@ local function revalidate_and_purchase(mod, token, captured, on_purchase_dispatc
                         processed_offer_keys[key]="complete"
                         return {candidate=current,
                             purchased_items=type(purchase_result)=="table" and purchase_result.items or nil,
+                            purchased_gear_ids=ids,
                             status="purchased",reason="ACK_AND_GEAR_READBACK_CONFIRMED"}
                     end)
                 end):catch(function(error_value)
@@ -814,10 +988,11 @@ local function revalidate_and_purchase(mod, token, captured, on_purchase_dispatc
 				end)
 			end)
 		end)
+        end)
 	end)
 end
-CurioPurchase.revalidate_and_purchase = function(mod, token, captured, on_purchase_dispatch, on_purchase_settle, processed_offer_keys)
-	return revalidate_and_purchase(mod, token, captured, on_purchase_dispatch, on_purchase_settle, processed_offer_keys)
+CurioPurchase.revalidate_and_purchase = function(mod, token, captured, on_purchase_dispatch, on_purchase_settle, processed_offer_keys,shortfalls74)
+	return revalidate_and_purchase(mod, token, captured, on_purchase_dispatch, on_purchase_settle, processed_offer_keys,shortfalls74)
 end
 
 -- Cheap admission hint only. The final native offer, policy, receipt and

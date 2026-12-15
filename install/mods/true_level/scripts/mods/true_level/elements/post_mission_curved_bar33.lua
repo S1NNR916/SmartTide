@@ -24,14 +24,17 @@ return function(mod, ref)
         end
         if not player then
             local manager = Managers and Managers.player
-            if manager and type(manager.local_player) == "function" then
-                local ok, resolved = pcall(manager.local_player, manager, 1)
+            local connection=Managers and Managers.connection
+            if manager and not manager.__deleted and type(manager._num_players)=="number" and manager._num_players>0
+                and connection and not connection.__deleted and type(connection.is_initialized)=="function"
+                and connection:is_initialized() and type(manager.local_player_safe)=="function" then
+                local ok, resolved = pcall(manager.local_player_safe, manager, 1)
                 if ok then
                     player = resolved
                 end
             end
         end
-        if not player then
+        if not player or player.__deleted or player.remote then
             return nil, nil
         end
         local character_id = nil

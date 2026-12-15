@@ -1,7 +1,7 @@
 -- Production module tests; engine boundaries are controlled spatial fixtures.
 local root,hroot,native=arg[1],arg[2],arg[3]
 local function loadmod(module,name) return assert(loadfile(root..'/mods/'..module..'/scripts/mods/'..module..'/'..name..'.lua'))() end
-local harness=assert(loadfile(hroot..'/native_bootstrap.lua'))(native)
+assert(loadfile(hroot..'/native_bootstrap.lua'))(native)
 local function run(name,fn,allow_unverified)
  if arg[4]=='__list__' then print('CASE|'..name..'|TEST');return end
  if arg[4] and arg[4]~=name then return end

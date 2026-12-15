@@ -8,8 +8,8 @@
 -- There is no official Very Low preset. Texture writes remain forbidden.
 -- HOTFIX17: opt-in reversible AUTO trials in Hub; mission evidence remains observational.
 -- Frame samples are measured in missions. The TSV journal and its A/B model
--- snapshots stay together inside the game's APPDATA\Fatshark\Darktide\console_logs.
--- This is a dedicated file, never appended to the game console_log itself.
+-- checkpoints share the existing game data directory. No import from
+-- disposable diagnostics. The optional console output has no state role.
 return function(mod)
     local M = {}
     M.pending17={marks={},samples={}}
@@ -249,12 +249,12 @@ return function(mod)
         end
         local ok,appdata=pcall(report_os.getenv,"APPDATA")
         if not ok or type(appdata)~="string" or appdata=="" then
-            io_error="APPDATA unavailable; cannot write to Darktide console_logs"
+            io_error="APPDATA unavailable for SmartGraphics state"
             return
         end
-        -- Darktide creates console_logs when it starts. Never silently fall back
-        -- to another directory: the journal and learning model must share one path.
-        report_path=appdata .. "\\Fatshark\\Darktide\\console_logs\\" .. FILE_NAME
+        -- Use the existing settings parent, also provisioned on a cold model.
+        -- Learning and integration derive their private siblings from this path.
+        report_path=appdata .. "\\Fatshark\\Darktide\\" .. FILE_NAME
     end
     -- Configuration dictionary per bounded journal epoch: one full signature
     -- per DISTINCT map/texture/renderer, then tiny mission references.
@@ -336,7 +336,7 @@ return function(mod)
         for i=rt.head,rt.head+n-1 do lines[#lines+1]=rt.journal[i].line end
         local ok,file=pcall(report_io.open,report_path,"a")
         if not ok or not file then
-            rt.failed=true;io_error="Cannot append FPS journal to console_logs"
+            rt.failed=true;io_error="Cannot append SmartGraphics training journal"
             return false
         end
         local committed_offset17

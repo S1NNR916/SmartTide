@@ -641,6 +641,7 @@ local function cryptic_mission_routes(definition, player, assumed_incomplete, ac
 end
 
 mod.applicability.unfinished_compound_talent_routes = cryptic_mission_routes
+mod.applicability.has_compound_routes74 = has_cryptic_mission_routes
 
 local CRYPTIC_MULTI_STAT_GATING_NODE_ID_BY_DEFINITION_ID = {
 	cryptic_medicae_saves = "cryptic_servo_skull_improved",

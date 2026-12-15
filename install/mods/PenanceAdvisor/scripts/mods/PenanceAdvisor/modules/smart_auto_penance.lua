@@ -101,7 +101,7 @@ local function refresh(player, t)
     end
     local ok, runtime = pcall(mod.cache_builder.rebuild, player)
     if not ok or type(runtime) ~= "table" or type(runtime.definitions) ~= "table"
-        or next(runtime.definitions) == nil or type(runtime.completed_by_id) ~= "table"
+        or next(runtime.definitions) == nil or not runtime.live_ready66 or type(runtime.completed_by_id) ~= "table"
         or type(runtime.is_blocked_by_id) ~= "table" then
         data.runtime = nil
         data.live_targets = 0
@@ -110,18 +110,19 @@ local function refresh(player, t)
         data.force_refresh = false
         return false
     end
+    local changed=data.runtime~=runtime
     data.runtime = runtime
     data.last_scan_t = t
     data.force_refresh = false
     data.last_error = nil
-    local count = 0
-    for id, finished in pairs(runtime.completed_by_id) do
-        if finished == false and runtime.is_blocked_by_id[id] ~= true then count = count + 1 end
-    end
-    data.live_targets = count
-    local builder = mod.smart_penance_preset_builder
-    if builder and type(builder.observe_objectives) == "function" then
-        builder.observe_objectives(runtime)
+    if changed then
+        local count=0
+        for id,finished in pairs(runtime.completed_by_id) do
+            if finished==false and runtime.is_blocked_by_id[id]~=true then count=count+1 end
+        end
+        data.live_targets=count
+        local builder=mod.smart_penance_preset_builder
+        if builder and type(builder.observe_objectives)=="function" then builder.observe_objectives(runtime) end
     end
     if refresh_mortis31 then refresh_mortis31(player,t) end
     return true
@@ -135,7 +136,7 @@ local function current_context()
     if not player or not cid or not class_name(profile)
         or cid ~= data.character_id or mission_key()~=data.mission_key
         or not native_achievements_ready(player)
-        or not data.runtime or data.force_refresh then return nil end
+        or not data.runtime or data.force_refresh or mod.cache_builder.published73(player)~=data.runtime then return nil end
     local current_t=now()
     if current_t < data.last_scan_t or current_t - data.last_scan_t > SCAN_INTERVAL + 1.5 then return nil end
     return player, profile, data.runtime
@@ -615,7 +616,7 @@ end
 
 local function process_attempts(t)
     local r = data.runtime
-    if not r then return end
+    if not r or mod.cache_builder.published73(local_player())~=r then return end
     for id, attempt in pairs(data.pending_attempts) do
         if t - (attempt.at or t) >= ATTEMPT_VERIFY_DELAY and data.last_scan_t~=(attempt.checked_at or -10000) then
             attempt.checked_at=data.last_scan_t
@@ -1017,7 +1018,8 @@ API.update = function(dt)
     local t = now()
     if data.last_time31 and t<data.last_time31 then clear_runtime() end
     data.last_time31=t
-    if data.force_refresh or t - data.last_scan_t >= SCAN_INTERVAL then
+    local published=mod.cache_builder.published73(player)
+    if data.force_refresh or t - data.last_scan_t >= SCAN_INTERVAL or published and published~=data.runtime then
         refresh(player, t)
     end
     process_attempts(t)

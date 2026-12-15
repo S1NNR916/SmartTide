@@ -815,7 +815,7 @@ return function(shared)
     function mod.smartdefense_ranged_special_routes25(template,current_action)
         return mod._native_input146.native_special_routes25(template,current_action)
     end
-    function _weapon_aim_profile(unit)
+    function _weapon_aim_profile(unit,contact_only72)
         local out={known=false,pellet=false,no_finesse=false,template_name="-",damage_types={},attack_type="ranged"}
         local player, current, targeting, world = _direct_local_context()
         if not unit or unit ~= current then return out end
@@ -881,7 +881,25 @@ return function(shared)
             if not raw then return false end
             return validator146(key,raw,expected)
         end,native)
+        -- Gauntlet has no simultaneous ADS-fire/Extra edge. Compare from
+        -- the exact common idle root, using a private read-only projectile
+        -- profile. Never return this prospective profile to the fire writer.
         local native_input146=mod._native_input146
+        if contact_only72 then
+            if wt.name~='ogryn_gauntlet_p1_m1' or wa.current_action_name~='none' or native.alternate_active~=false or not we then return out end
+            local registered,_,registered_slot,equipped,_,lane=mod._fire_cycle.native_weapon_owner(mod,unit,wa,we,nil,player,targeting,world)
+            local zoom,shot,special=wt.actions.action_zoom,wt.actions.action_shoot_zoomed,wt.actions.action_start_special
+            local edge=zoom and zoom.allowed_chain_actions and zoom.allowed_chain_actions.zoom_shoot
+            if not registered or registered_slot~='slot_secondary' or not equipped or equipped.weapon_template~=wt
+                or not lane or lane.running_action~=nil or not zoom or zoom.kind~='aim' or zoom.start_input~='zoom'
+                or not shot or shot.kind~='shoot_projectile' or shot.start_input~='zoom_shoot'
+                or not special or special.start_input~='special_action_start' or not edge or edge.action_name~='action_shoot_zoomed' then return out end
+            local zoom_ok,zoom_name=validator146('zoom','action_two_hold','action_zoom')
+            local extra_ok,extra_name=validator146('special_action_start','weapon_extra_pressed','action_start_special')
+            if zoom_ok~=true or zoom_name~='action_zoom' or extra_ok~=true or extra_name~='action_start_special' then return out end
+            action,name,reason=shot,'action_shoot_zoomed','comparison-only-common-root72'
+            out.contact_root72=true
+        end
         local charge_route146=native_input146 and native_input146.charge_route(wt,wa.current_action_name,native.alternate_active,validator146)
         if charge_route146 then
             action=charge_route146.shot;name=charge_route146.shot_name;reason='native-charge-release-graph'
@@ -940,7 +958,7 @@ return function(shared)
             and out.template_name:find('^shotgun_')~=nil
         out.contact_normal49=wt.name=='ogryn_gauntlet_p1_m1' and name=='action_shoot_zoomed'
             and action==wt.actions.action_shoot_zoomed and action.kind=='shoot_projectile'
-            and native.alternate_active==true
+            and (native.alternate_active==true or out.contact_root72==true)
         if out.contact_normal49 then
             out.contact_context49=wa.action_context_id;out.contact_start49=wa.start_t
             out.contact_template49=wt;out.contact_action49=action

@@ -239,19 +239,26 @@ local function force_dmf_settings_flush(reason)
     return true
 end
 
-local function hash_string(data)
-    if data == nil then
-        return nil
+-- DJB2 modulo 2^32, exactly the existing byte recurrence. Four bytes
+-- per iteration stay below 2^53 (33^4 * 2^32 plus the byte terms), so
+-- Lua's double arithmetic is exact. No change to snapshot signatures.
+function mod._hash_bytes82(hash, data)
+    local i, limit = 1, #data
+    while i + 3 <= limit do
+        local a, b, c, d = string.byte(data, i, i + 3)
+        hash = (hash * 1185921 + a * 35937 + b * 1089 + c * 33 + d) % HASH_MODULUS
+        i = i + 4
     end
-
-    local hash = 5381
-    data = tostring(data)
-
-    for i = 1, #data do
+    while i <= limit do
         hash = (hash * 33 + string.byte(data, i)) % HASH_MODULUS
+        i = i + 1
     end
+    return hash
+end
 
-    return string.format("%08x", hash)
+local function hash_string(data)
+    if data == nil then return nil end
+    return string.format("%08x", mod._hash_bytes82(5381, tostring(data)))
 end
 
 local function file_size(path)
@@ -715,87 +722,47 @@ local function parse_key(text, i)
     return nil, n + 1
 end
 
+-- Skip literal byte runs in native string.find rather than creating a
+-- one-character substring and executing Lua branches for every config byte.
+-- Escaped bytes and both nested delimiter depths retain the original grammar.
+function mod._quoted_end84(text,j,n)
+    while j<=n do
+        local at=text:find('["\\]',j)
+        if not at then return n+1 end
+        if text:byte(at)==34 then return at end
+        j=at+2
+    end
+    return n+1
+end
 local function parse_value_end(text, i)
-    local n = #text
-
-    while i <= n and text:sub(i, i):match("%s") do
-        i = i + 1
-    end
-
-    if i > n then
-        return n
-    end
-
-    local first = text:sub(i, i)
-
-    if first == "{" or first == "[" then
-        local brace_depth = 0
-        local bracket_depth = 0
-        local in_string = false
-        local escaped = false
-        local j = i
-
-        while j <= n do
-            local c = text:sub(j, j)
-
-            if in_string then
-                if escaped then
-                    escaped = false
-                elseif c == "\\" then
-                    escaped = true
-                elseif c == '"' then
-                    in_string = false
-                end
+    local n=#text
+    while i<=n and text:sub(i,i):match("%s") do i=i+1 end
+    if i>n then return n end
+    local first=text:byte(i)
+    local j=i
+    if first==123 or first==91 then
+        local braces,brackets=0,0
+        while j<=n do
+            local at=text:find('[{}%[%]"]',j)
+            if not at then return n end
+            local c=text:byte(at)
+            if c==34 then
+                j=mod._quoted_end84(text,at+1,n)+1
             else
-                if c == '"' then
-                    in_string = true
-                elseif c == "{" then
-                    brace_depth = brace_depth + 1
-                elseif c == "}" then
-                    brace_depth = brace_depth - 1
-                elseif c == "[" then
-                    bracket_depth = bracket_depth + 1
-                elseif c == "]" then
-                    bracket_depth = bracket_depth - 1
-                end
-
-                if brace_depth == 0 and bracket_depth == 0 then
-                    return j
-                end
+                if c==123 then braces=braces+1 elseif c==125 then braces=braces-1
+                elseif c==91 then brackets=brackets+1 else brackets=brackets-1 end
+                if braces==0 and brackets==0 then return at end
+                j=at+1
             end
-
-            j = j + 1
         end
-
         return n
     end
-
-    local in_string = false
-    local escaped = false
-    local j = i
-
-    while j <= n do
-        local c = text:sub(j, j)
-
-        if in_string then
-            if escaped then
-                escaped = false
-            elseif c == "\\" then
-                escaped = true
-            elseif c == '"' then
-                in_string = false
-            end
-        else
-            if c == '"' then
-                in_string = true
-            elseif c == "\n" or c == "\r" then
-                return j - 1
-            end
-        end
-
-        j = j + 1
+    while j<=n do
+        local at=text:find('["\r\n]',j)
+        if not at then return n end
+        if text:byte(at)~=34 then return at-1 end
+        j=mod._quoted_end84(text,at+1,n)+1
     end
-
     return n
 end
 
@@ -949,41 +916,115 @@ local function analyze_config_text(text)
 end
 
 
+-- Only the current source file is memoized. The key is its exact fresh bytes,
+-- not a settings hash or mtime; archived/restore validation stays independent.
+function mod._live_disk_analysis81(text, preferred)
+    if preferred and preferred.text == text and preferred.analysis then
+        return preferred.analysis
+    end
+    local now = wall_now()
+    local memo = mod._live_disk_memo81
+    if memo and memo.text == text and now <= memo.expires then
+        return memo.analysis
+    end
+    mod._live_disk_memo81 = nil
+    local analysis = analyze_config_text(text)
+    if #text <= 2 * 1024 * 1024 then
+        mod._live_disk_memo81 = {text = text, analysis = analysis, expires = now + 8}
+    end
+    return analysis
+end
+
+-- Exact modulo-2^32 multiplication using 16-bit limbs. All intermediate
+-- integers fit exactly in a Lua double; do not hash a hash's printed text.
+function mod._mul_hash84(a,b)
+    local al,ah=a%65536,math.floor(a/65536)
+    local bl,bh=b%65536,math.floor(b/65536)
+    return (al*bl+((ah*bl+al*bh)%65536)*65536)%HASH_MODULUS
+end
+mod._private_hash84=setmetatable({},{__mode="k"})
+function mod._hash_live_value84(hash,record,value)
+    if type(value)~="table" or record.mod_name~="BetterInventory" or
+        (record.id~="_automatic_curio_rotation_history" and record.id~="_betterinventory_earned_claim63") then
+        return mod._hash_bytes82(hash,stable_setting_value(value))
+    end
+    local memo=mod._private_hash84[value]
+    if not memo then
+        local text=stable_setting_value(value)
+        local n,factor,power=#text,1,33
+        while n>0 do
+            if n%2==1 then factor=mod._mul_hash84(factor,power) end
+            n=math.floor(n/2)
+            if n>0 then power=mod._mul_hash84(power,power) end
+        end
+        memo={factor=factor,zero=mod._hash_bytes82(0,text)}
+        mod._private_hash84[value]=memo
+    end
+    return (mod._mul_hash84(hash,memo.factor)+memo.zero)%HASH_MODULUS
+end
 local function live_dmf_settings_hash(analysis)
     if not dmf or type(dmf._get_setting_value) ~= "function" or not analysis then
         return nil, 0
     end
 
+    -- With ordinary ASCII setting identifiers, distinct prefixes including
+    -- '=' cannot be prefixes of one another. Their lexical order is therefore
+    -- exactly the order of the old complete records, regardless of values.
+    -- Unusual/ambiguous identifiers use the complete-record fallback below.
+    local order=analysis.live_order83
+    if order==nil then
+        order={}
+        local seen={}
+        for mod_key,block in pairs(analysis.blocks or {}) do
+            for setting_id in pairs(block.setting_hashes or {}) do
+                if not (mod_key=="dmf" and DMF_NOISE_KEYS[setting_id]) then
+                    local prefix=mod_key.."."..setting_id.."="
+                    if seen[prefix] or not mod_key:match("^[A-Za-z0-9_%.%-]+$") or not setting_id:match("^[A-Za-z0-9_%.%-]+$") then order=false;break end
+                    seen[prefix]=true;order[#order+1]={prefix=prefix,mod_name=block.name,id=setting_id}
+                end
+            end
+            if not order then break end
+        end
+        if order then table.sort(order,function(a,b)return a.prefix<b.prefix end) end
+        analysis.live_order83=order
+    end
+    if order then
+        local hash=5381
+        for i,record in ipairs(order) do
+            local ok,value=pcall(dmf._get_setting_value,record.mod_name,record.id)
+            if not ok then return nil,i-1 end
+            if i>1 then hash=(hash*33+10)%HASH_MODULUS end
+            hash=mod._hash_bytes82(hash,record.prefix)
+            hash=mod._hash_live_value84(hash,record,value)
+        end
+        return string.format("%08x",hash),#order
+    end
     local parts = {}
     local count = 0
 
     for mod_key, block in pairs(analysis.blocks or {}) do
-        local setting_ids = {}
-
+        -- The final global lexical sort already orders every complete record.
+        -- No per-mod key array/sort or partial successful fingerprint is needed.
         for setting_id in pairs(block.setting_hashes or {}) do
             if not (mod_key == "dmf" and DMF_NOISE_KEYS[setting_id]) then
-                setting_ids[#setting_ids + 1] = setting_id
-            end
-        end
-
-        table.sort(setting_ids, function(a, b)
-            return lower(a) < lower(b)
-        end)
-
-        for _, setting_id in ipairs(setting_ids) do
-            local ok, value = pcall(dmf._get_setting_value, block.name, setting_id)
-
-            if ok then
-                parts[#parts + 1] =
-                    mod_key .. "." .. setting_id .. "=" ..
-                    stable_setting_value(value)
+                local ok, value = pcall(dmf._get_setting_value, block.name, setting_id)
+                if not ok then return nil, count end
+                parts[#parts + 1] = mod_key .. "." .. setting_id .. "=" .. stable_setting_value(value)
                 count = count + 1
             end
         end
     end
 
     table.sort(parts)
-    return hash_string(table.concat(parts, "\n")), count
+    -- Hash the same sorted complete records without allocating one more
+    -- concatenated copy of all live serialized values. Still read each
+    -- setting and validate every live snapshot independently.
+    local hash = 5381
+    for i, record in ipairs(parts) do
+        if i > 1 then hash = (hash * 33 + 10) % HASH_MODULUS end
+        hash = mod._hash_bytes82(hash, record)
+    end
+    return string.format("%08x", hash), count
 end
 
 local function probe_live_dmf_settings(reason)
@@ -995,7 +1036,7 @@ local function probe_live_dmf_settings(reason)
         return nil, false
     end
 
-    local analysis = analyze_config_text(text)
+    local analysis = mod._live_disk_analysis81(text)
     local live_hash, count = live_dmf_settings_hash(analysis)
 
     if not live_hash then
@@ -1036,20 +1077,25 @@ local function probe_live_dmf_settings(reason)
     return live_hash, changed, analysis.hash
 end
 
-local function refresh_live_settings_baseline(reason)
+local function refresh_live_settings_baseline(reason, state, require_unchanged_live)
     local started = perf_now()
     local source = source_path()
     local text = source and read_all(source) or nil
 
-    if not text then
-        return false
+    if not text then return false, "source_unavailable" end
+    if state and (source ~= state.source or text ~= state.text) then
+        return false, "disk_changed"
     end
 
-    local analysis = analyze_config_text(text)
+    local analysis = mod._live_disk_analysis81(text, state)
     local live_hash, count = live_dmf_settings_hash(analysis)
 
-    if not live_hash then
-        return false
+    if not live_hash then return false, "live_unavailable" end
+    if require_unchanged_live and last_live_settings_hash and live_hash ~= last_live_settings_hash then
+        pending_live_settings_hash = live_hash
+        pending_live_change_since = wall_now()
+        if mod._clear_restore_preview_unlock then mod._clear_restore_preview_unlock("live_settings_changed") end
+        return false, "live_changed"
     end
 
     last_live_settings_hash = live_hash
@@ -1998,7 +2044,7 @@ local function build_current_state()
         return nil, "source_read_failed"
     end
 
-    local analysis = analyze_config_text(text)
+    local analysis = mod._live_disk_analysis81(text)
     local roster = build_roster()
     local retired = read_name_map(retired_mods_path())
     local seen_before = seed_seen_map(roster, analysis)
@@ -2465,10 +2511,14 @@ end
 
 local function create_snapshot(requested_kind, reason, allow_duplicate, provided_state)
     if requested_kind == "auto" then
-        if snapshot_job and snapshot_job.requested_kind == "auto" then
-            mod:info("[ModShrine] Automatic snapshot request coalesced into active staged job.")
+        if snapshot_job and snapshot_job.requested_kind == "auto" and not snapshot_job.state
+            and not snapshot_job.provided_state and (snapshot_job.phase=="flush" or snapshot_job.phase=="prepare") then
+            mod:info("[ModShrine] Automatic snapshot request coalesced before immutable capture.")
             return true, "coalesced"
         end
+        -- A job already holding captured bytes cannot cover a newer change.
+        -- Keep at most one queued automatic successor, preserving all writes
+        -- and the independent final disk/roster verification.
 
         for _, queued_job in ipairs(snapshot_queue) do
             if queued_job.requested_kind == "auto" then
@@ -2528,6 +2578,45 @@ local function process_snapshot_job(now)
         job.phase = "prepare"
         perf_track(job, "snapshot_dmf_flush", phase_started, tostring(job.reason))
         snapshot_next_at = now + SNAPSHOT_STEP_SECONDS
+        return
+
+    elseif job.phase == "duplicate_baseline" then
+        local state = job.state
+        local roster_now = mod._current_roster_hash_for_fastpath()
+        local latest = latest_info()
+        local ok, why
+        if pending_live_settings_hash then
+            why = "live_changed"
+        elseif not roster_now or roster_now ~= state.roster_hash or not latest or not state.latest
+            or latest.Snapshot ~= state.latest.Snapshot or latest.Signature ~= state.signature
+            or latest.RosterHash ~= state.roster_hash then
+            why = "roster_or_latest_changed"
+        else
+            ok, why = refresh_live_settings_baseline("duplicate_confirmed", state, true)
+            if ok and not mod._arm_no_change_fastpath(state, "duplicate_confirmed") then
+                ok, why = false, "roster_or_latest_changed"
+            end
+        end
+        if ok then
+            mod:info("[ModShrine] Snapshot skipped: meaningful settings and roster are unchanged.")
+            if job.requested_kind == "manual" then
+                notify("ModShrine: no meaningful settings or roster changes since the latest backup.")
+            end
+            perf_track(job, "snapshot_duplicate_readback", phase_started, "verified")
+            finish_snapshot_job(false, "duplicate")
+        else
+            mod._clear_no_change_fastpath("duplicate_baseline_" .. tostring(why))
+            job.state = nil
+            job.baseline_retry81 = (job.baseline_retry81 or 0) + 1
+            perf_track(job, "snapshot_duplicate_readback", phase_started, why)
+            if (why == "disk_changed" or why == "live_changed" or why == "roster_or_latest_changed") and job.baseline_retry81 <= 3 then
+                job.phase = "flush"
+                snapshot_next_at = now + SNAPSHOT_STEP_SECONDS
+            else
+                mod:warning("[ModShrine] Duplicate could not be verified against current settings; backup not classified as unchanged.")
+                finish_snapshot_job(false, "duplicate_readback_unverified")
+            end
+        end
         return
 
     elseif job.phase == "prepare" then
@@ -2592,17 +2681,13 @@ local function process_snapshot_job(now)
                 return
             end
 
-            mod:info("[ModShrine] Snapshot skipped: meaningful settings and roster are unchanged.")
-            perf_track(job, "snapshot_prepare", phase_started, "duplicate")
-            if job.requested_kind == "manual" then
-                notify("ModShrine: no meaningful settings or roster changes since the latest backup.")
-            end
-            if refresh_live_settings_baseline("duplicate_confirmed") then
-                mod._arm_no_change_fastpath(state, "duplicate_confirmed")
-            else
-                mod._clear_no_change_fastpath("duplicate_baseline_refresh_failed")
-            end
-            finish_snapshot_job(false, "duplicate")
+            -- Do not serialize all live settings again in the expensive prepare
+            -- frame. Retain the exact already analyzed candidate for readback.
+            job.state = state
+            job.provided_state = nil
+            job.phase = "duplicate_baseline"
+            snapshot_next_at = now + SNAPSHOT_STEP_SECONDS
+            perf_track(job, "snapshot_prepare", phase_started, "duplicate_candidate")
             return
         end
 
@@ -2752,10 +2837,14 @@ local function process_snapshot_job(now)
             notify("ModShrine: manual backup secured with roster + per-mod archives.")
         end
 
-        if refresh_live_settings_baseline("snapshot_created") then
+        local baseline_ok, baseline_why = refresh_live_settings_baseline("snapshot_created", state)
+        if baseline_ok then
             mod._arm_no_change_fastpath(state, "snapshot_created")
         else
             mod._clear_no_change_fastpath("snapshot_baseline_refresh_failed")
+            if baseline_why == "disk_changed" and mod:get("auto_backup_enabled") == true then
+                pending_auto_backup_at = wall_now() + AUTO_DELAY_SECONDS
+            end
         end
         perf_track(job, "snapshot_finalize", phase_started, job.actual_kind)
         mod:info(
@@ -4483,6 +4572,10 @@ end
 
 function mod.update(dt)
     local now = wall_now()
+    local memo = mod._live_disk_memo81
+    if memo and (not archive_processing_allowed or now > memo.expires) then
+        mod._live_disk_memo81 = nil
+    end
 
     if mod._hub_processing_pending
         and current_mission_name == "hub_ship"

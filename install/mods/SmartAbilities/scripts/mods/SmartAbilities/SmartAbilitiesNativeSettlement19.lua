@@ -402,16 +402,79 @@ local function terminal_before(mod,action)
     if r and r.kind=="place_force_field" and action._placed_unit==true then
         r.placement=true
     end
-    return r,tx
+    local pending
+    if r and r.ability_id=="dauntless_holy_grenade" and r.kind=="throw_grenade"
+        and finite(action._spawn_at_time) and action._spawn_at_time>=r.started
+        and r.throw_dispatch~=true and r.ability_paid~=true and r.payment=="UNKNOWN" then
+        local ability=r.refs.ability
+        local ok,charges,resource=pcall(function()
+            return ability:remaining_ability_charges(tx.pool),ability:remaining_ability_resource(tx.pool)
+        end)
+        if ok and finite(charges) and finite(resource) then
+            pending={action=action,spawn=action._spawn_at_time,charges=charges,resource=resource}
+        end
+    end
+    return r,tx,pending
 end
-local function terminal_after(mod,r,tx,reason,t)
+local function terminal_after(mod,r,tx,reason,t,pending)
     if not current(mod,r,tx) or r.terminal or not finite(t) or t<r.started then return end
     r.terminal=true;r.terminal_reason=tostring(reason);r.terminal_fixed=t
+    if pending and pending.action==r.refs.action and pending.action._spawn_at_time==pending.spawn
+        and type(reason)=="string" and reason~="action_complete" and r.throw_dispatch~=true and r.ability_paid~=true
+        and r.payment=="UNKNOWN" and extension(tx.unit,"ability_system")==r.refs.ability
+        and r.refs.ability:equipped_ability_name(tx.def.slot)==tx.id
+        and r.refs.ability:get_target_ability_resource_pool(tx.def.slot)==tx.pool
+        and r.refs.ability:remaining_ability_charges(tx.pool)==pending.charges
+        and r.refs.ability:remaining_ability_resource(tx.pool)==pending.resource then
+        -- Native ActionThrowGrenade.finish distinguishes the still-pending
+        -- spawn from use. This is not a paid cast, effect, or return proof.
+        r.precast_cancel38=true
+        r.holy_dispatch38="NATIVE_PRE_EMISSION_CANCELLED"
+    end
 end
 
 -- Native non-item ability actions live on PlayerUnitAbilityExtension's own
 -- handler. Relic and Claw instead follow the weapon handler's wield chain.
 -- No additional execution owner: these witnesses observe the admitted edge only.
+-- The existing cancel writer owns an overhand aim hold before a throw
+-- receipt exists. Observe the actual native stop boundary; do not create a
+-- throw receipt, resource debit, effect or previous-slot return from it.
+function M.holy_aim_stop_before71(mod,handler,lane,reason,t,next_params)
+    local tx=mod._sa_tx
+    local pending=tx and tx._sa_cancel25
+    if not tx or tx.id~="dauntless_holy_grenade" or tx.throw_mode~="overhand"
+        or tx._sa_settlement19 or tx.throw_release_fixed25~=nil or tx._sa_holy_precast71
+        or not pending or pending.manual_handoff or pending.handler~=handler
+        or reason~="hold_input_released" or next_params~=nil or not finite(t)
+        or not finite(pending.last_edge) or pending.last_edge<pending.started then return end
+    local o=owner(mod,tx)
+    local action=lane and lane.running_action
+    local c=o and o.read
+    local settings=o and o.template.actions.action_aim
+    if not o or o.handler~=handler or o.lane~=lane or o.template~=pending.template
+        or not c or c.current_action_name~="action_aim" or c.start_t~=pending.native_start16
+        or c.action_context_id~=pending.native_context16 or t<c.start_t
+        or not settings or settings.kind~="aim_projectile" or settings.stop_input~="block_cancel"
+        or not action or o.equipped.actions.action_aim~=action or action._action_settings~=settings then return end
+    local charges=o.ability:remaining_ability_charges(tx.pool)
+    local resource=o.ability:remaining_ability_resource(tx.pool)
+    if not finite(charges) or not finite(resource) then return end
+    return {tx=tx,pending=pending,refs=o,start=c.start_t,context=c.action_context_id,
+        time=t,charges=charges,resource=resource}
+end
+function M.holy_aim_stop_after71(mod,proof)
+    if not proof then return end
+    local tx,o=proof.tx,proof.refs
+    if mod._sa_tx~=tx or tx._sa_cancel25~=proof.pending or tx._sa_settlement19
+        or tx.throw_release_fixed25~=nil or not owner(mod,tx,o) then return end
+    local c=o.read
+    if o.lane.running_action~=nil or c.current_action_name~="none" or c.previous_action_name~="action_aim"
+        or c.action_context_id~=proof.context or c.start_t~=proof.start or c.end_t~=proof.time
+        or o.ability:remaining_ability_charges(tx.pool)~=proof.charges
+        or o.ability:remaining_ability_resource(tx.pool)~=proof.resource then return end
+    tx._sa_holy_precast71={context=proof.context,start=proof.start,ended=proof.time,
+        status="NATIVE_AIM_STOP_UNPAID71"}
+end
 local function activation_kind(tx)
     local k=tx.def.kind
     if k=="item_relic" then return "zealot_channel" end
@@ -2891,6 +2954,9 @@ local function child_observer12(mod)
     function state.arc_effect_after(fx,scope,id,template,owner,target)
         if scope.invalid or not finite(id) then return end
         local handler=fx._player_effect_templates_handler
+        if type(handler)~="table" or handler._effect_template_handler_id~="player"
+            or type(handler._template_effects)~="table" or not finite(handler._max_num_template_effects)
+            or handler._max_num_template_effects<=0 then return end
         local effect=handler._template_effects[id%handler._max_num_template_effects+1]
         if effect and effect.is_running and effect.global_effect_id==id and effect.template==template
             and effect.optional_player_owner_unit==owner and effect.optional_unit==target then
@@ -4370,7 +4436,9 @@ function M.install(mod)
     end)
     mod:hook("ActionHandler","_finish_action",function(func,handler,lane,reason,data,t,next_params,...)
         local r,tx=guarded(activation_finish_before,mod,handler,lane,reason,t,next_params)
+        local holy=guarded(M.holy_aim_stop_before71,mod,handler,lane,reason,t,next_params)
         func(handler,lane,reason,data,t,next_params,...)
+        guarded(M.holy_aim_stop_after71,mod,holy)
         if r then
             guarded(activation_finish_after,mod,r,tx,reason,t)
             if r.kind=="ordinary" and r.terminal_reason=="action_complete" then
@@ -4837,10 +4905,11 @@ function M.install(mod)
         local rec=guarded(children12.arc_effect_before,fx,template,owner,target)
         local scope=rec and {rec=rec}
         children12.arc_effect=scope
-        local id=func(fx,template,owner,target,...)
+        local result=pack6(pcall(func,fx,template,owner,target,...))
         children12.arc_effect=previous
-        if scope then guarded(children12.arc_effect_after,fx,scope,id,template,owner,target) end
-        return id
+        if not result[1] then error(result[2],0) end
+        if scope then guarded(children12.arc_effect_after,fx,scope,result[2],template,owner,target) end
+        return unpack6(result,2,result.n)
     end)
     mod:hook_safe("PlayerUnitBuffExtension","add_proc_event",function(buff,event,params)
         if children12.wants_queued_proc6(buff,event,params) then
@@ -5138,9 +5207,9 @@ function M.install(mod)
     end)
     for _,class_name in ipairs({"ActionDamageTarget","ActionChainLightning","ActionThrowGrenade","ActionPlaceForceField","ActionShootProjectile"}) do
         mod:hook(class_name,"finish",function(func,action,reason,data,t,...)
-            local r,tx=guarded(terminal_before,mod,action)
+            local r,tx,pending=guarded(terminal_before,mod,action)
             local result=func(action,reason,data,t,...)
-            guarded(terminal_after,mod,r,tx,reason,t)
+            guarded(terminal_after,mod,r,tx,reason,t,pending)
             return result
         end)
     end

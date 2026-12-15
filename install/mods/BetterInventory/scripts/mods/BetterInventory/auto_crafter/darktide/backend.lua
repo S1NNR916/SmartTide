@@ -1,5 +1,6 @@
 local Promise = require("scripts/foundation/utilities/promise")
-local pack_values = table.pack or function(...)
+-- Native Darktide returns its count separately. Keep our tuple self-contained.
+local function pack_values(...)
 	return { n = select("#", ...), ... }
 end
 local unpack_values = table.unpack or unpack
@@ -12,6 +13,7 @@ local RankSettings = require("scripts/settings/item/rank_settings")
 local WeaponTemplate = require("scripts/utilities/weapon/weapon_template")
 
 local Backend = {}
+Backend.native85 = get_mod("BetterInventory"):io_dofile("BetterInventory/scripts/mods/BetterInventory/BetterInventory_contracts")
 
 -- One shared audit instance per backend module, not a fresh counter per POST.
 local PurchaseAudit146 = get_mod("BetterInventory"):io_dofile(
@@ -220,9 +222,9 @@ local function discard_protection_snapshot()
 	local managers = rawget(_G, "Managers")
 	local player_manager = managers and managers.player
 	local save_manager = managers and managers.save
-	local player_ok, player = pcall(player_manager and player_manager.local_player or function () end, player_manager, 1)
+	local player=Backend.native85.local_player85(player_manager)
 
-	if not player_ok or not player or player.__deleted or type(player.profile) ~= "function" or type(player.character_id) ~= "function" then
+	if not player or player.__deleted or type(player.profile) ~= "function" or type(player.character_id) ~= "function" then
 		return nil, "current player is unavailable"
 	end
 
@@ -267,15 +269,7 @@ local function discard_protection_snapshot()
 end
 
 local function current_player()
-	local managers = rawget(_G, "Managers")
-	local player_manager = managers and managers.player
-	local ok, player = pcall(player_manager and player_manager.local_player or function () end, player_manager, 1)
-
-	if not ok or not player or safe_member(player, "__deleted") then
-		return
-	end
-
-	return player
+    return Backend.native85.local_player85()
 end
 
 local function current_character_id(player)
@@ -522,7 +516,7 @@ local function offer_identity64(offer)
         owned_skus=table.clone({value=safe_member(offer,'owned_skus')}).value}
 end
 
-local function summarize_store(store, source_kind, classify60)
+local function summarize_store(store, source_kind, classify60, tick75)
 	local offers = safe_member(store, "offers")
 	local summary = {
 		available = type(offers) == "table",
@@ -537,9 +531,10 @@ local function summarize_store(store, source_kind, classify60)
 	end
 
 	for index, offer in ipairs(offers) do
+        if tick75 then tick75() end
 		summary.offer_count = summary.offer_count + 1
 
-		if index <= 128 then
+		if tick75 or index <= 128 then
 			local price = safe_member(offer, "price")
 			local amount = safe_member(price, "amount")
 			local master_id = offer_master_id(offer)
@@ -1061,7 +1056,7 @@ local function trait_display_name_key(trait_id, source)
 	return nil
 end
 
-local function summarize_perk_catalog(metadata)
+local function summarize_perk_catalog(metadata,tick75)
 	local ranks = safe_member(metadata, "perks") or {}
 	local catalog = {}
 	local catalog_by_id = {}
@@ -1072,6 +1067,7 @@ local function summarize_perk_catalog(metadata)
 	end
 
 	for rank, rank_data in pairs(ranks) do
+        if tick75 then tick75() end
 		local tier = tonumber(safe_member(rank_data, "rarity") or safe_member(rank_data, "rank") or rank)
 
 		if tier ~= nil then
@@ -1080,6 +1076,7 @@ local function summarize_perk_catalog(metadata)
 	end
 
 	for rank, rank_data in pairs(ranks) do
+        if tick75 then tick75() end
 		local tier = tonumber(safe_member(rank_data, "rarity") or safe_member(rank_data, "rank") or rank)
 		local perks = safe_member(rank_data, "perks") or rank_data
 
@@ -1088,6 +1085,7 @@ local function summarize_perk_catalog(metadata)
 		-- them here creates accidental Tier I plans that nobody wants to keep.
 		if type(perks) == "table" and (maximum_tier == nil or tier == maximum_tier) then
 			for _, perk in pairs(perks) do
+                if tick75 then tick75() end
 				local name = canonical_master_item_name(perk)
 
 				if name ~= nil then
@@ -1146,7 +1144,7 @@ local function summarize_perk_catalog(metadata)
 	return catalog
 end
 
-local function summarize_blessing_catalog(sticker_book)
+local function summarize_blessing_catalog(sticker_book,tick75)
 	local catalog = {}
 
 	if type(sticker_book) ~= "table" then
@@ -1154,6 +1152,7 @@ local function summarize_blessing_catalog(sticker_book)
 	end
 
 	for trait_name, statuses in pairs(sticker_book) do
+        if tick75 then tick75() end
 		local valid_master_item = false
 		local trait_item
 
@@ -1529,6 +1528,8 @@ local function summarize_extraction(result)
 	}
 end
 
+-- Only the existing multi-tier workflow can use this private batch tag.
+local batch109={}
 function Backend.new(dependencies)
 	dependencies = dependencies or {}
 
@@ -1579,23 +1580,27 @@ function Backend.new(dependencies)
         if not host or type(host.io_dofile)~='function' then return false end
         local ok,provider=pcall(host.io_dofile,host,'SmartCombatCore/scripts/mods/SmartCombatCore/SmartCombatCatalogReadScope53')
         if not ok or type(provider)~='table' or type(provider.new)~='function' then return false end
-        local account=bm and type(bm.account_id)=='function' and bm:account_id()
+        local saved,account,backend_manager,save,auth_generation=Backend.native85.account_scope85()
+        if not account or backend_manager~=bm then return false end
         local auth=bm and type(bm.get_auth_method)=='function' and bm:get_auth_method()
         local env=rawget(_G,'BACKEND_ENV')
         local crafting,mastery=services and services.crafting,services and services.mastery
         if not account or not crafting or not mastery then return false end
         local function valid()
-            local m=rawget(_G,'Managers')
-            return current() and m and m.backend==bm and bm:account_id()==account
+            if not current() then return false end
+            local d,a,b,s,g=Backend.native85.account_scope85()
+            return a==account and d==saved and b==bm and s==save and g==auth_generation
                 and (not bm.get_auth_method or bm:get_auth_method()==auth) and rawget(_G,'BACKEND_ENV')==env
                 and self:_services_now()==services and services.crafting==crafting and services.mastery==mastery
         end
+        self._catalog_summary75={perks=setmetatable({},{__mode="k"}),blessings=setmetatable({},{__mode="k"})}
         self._catalog_scope53=provider.new(Promise,services,valid,function(s,svc,method,key)
             return call_service(s[svc],method,key)
         end,masteries,admit)
         return true
     end
     function backend:end_catalog_read53()
+        self._catalog_summary75=nil
         local scope=self._catalog_scope53
         if not scope then return nil end
         self._catalog_scope53=nil
@@ -1611,19 +1616,64 @@ function Backend.new(dependencies)
 		local services = self:_services_now()
 		local service = services and services[service_name]
 		local arguments = pack_values(...)
-		local function invoke()
-			return call_service(service, method_name, unpack_values(arguments, 1, arguments.n))
-		end
-		local with_owned_call = self._mutation_guard and self._mutation_guard.with_owned_call
-
-		if type(with_owned_call) == "function" then
-			local ok, result = pcall(with_owned_call, invoke)
-
-			return ok and promise_or_resolved(result) or rejected(result)
-		end
-
-		return invoke()
-	end
+        -- The existing keeper owner has a durable, exact physical intent.
+        -- Do not let a legacy AutoCrafter lane take that gear while unresolved.
+        local mod79=get_mod('BetterInventory')
+        if mod79 and (service_name=='crafting' or service_name=='mastery' and method_name=='switch_mark') then
+            local safety79=mod79:io_dofile('BetterInventory/scripts/mods/BetterInventory/BetterInventory_cleanup_safety28')
+            if method_name=='extract_weapon_mastery' and type(arguments[2])=='table' then
+                for _,id in ipairs(arguments[2]) do if safety79.weapon107_hold79(mod79,id) then return rejected('WEAPON107_NATIVE_INTENT_PENDING79') end end
+            elseif type(arguments[1])=='string' and safety79.weapon107_hold79(mod79,arguments[1]) then
+                return rejected('WEAPON107_NATIVE_INTENT_PENDING79')
+            end
+        end
+        local tiers=service_name=='mastery' and method_name=='purchase_traits'
+        local port,claimed
+        if tiers then
+            if arguments.n~=3 or type(arguments[2])~='table' then return rejected('TIER_ARITY109') end
+            port=arguments[3]
+            if port~=batch109 and (type(port)~='table' or port.schema~=109 or port.phase~='READY'
+                or type(port.enter)~='function' or type(port.charge)~='function'
+                or #arguments[2]~=1) then return rejected('TIER_CONTRACT109') end
+            arguments.n=2;arguments[3]=nil
+        end
+        local function invoke()
+            if tiers and port~=batch109 then
+                if claimed or port.phase~='READY' then return rejected('TIER_ALREADY_USED109') end
+                claimed=true
+                local method=service and safe_member(service,method_name)
+                if type(method)~='function' or self:_services_now().mastery~=service
+                    or port.enter(service,arguments[1],arguments[2])~=true then
+                    -- Positive synchronous return from inside the only dispatch port.
+                    -- No exception, owner refusal or Promise outcome can produce this.
+                    port.phase='ZERO_CALLS'
+                    return rejected('TIER_GATE_REFUSED109')
+                end
+                port.phase='POSSIBLE_ENTRY'
+                port.charge()
+                local ok,native=pcall(method,service,arguments[1],arguments[2])
+                if not ok then return rejected(native) end
+                if type(native)~='table' or type(native.next)~='function' or type(native.catch)~='function' then
+                    return rejected('TIER_SOURCE_UNKNOWN109')
+                end
+                port.source=native
+                port.phase='SOURCE_OBSERVED'
+                return native
+            end
+            return call_service(service, method_name, unpack_values(arguments, 1, arguments.n))
+        end
+        local with_owned_call=self._mutation_guard and self._mutation_guard.with_owned_call
+        if type(with_owned_call)=='function' then
+            local ok,result=pcall(with_owned_call,invoke)
+            if not ok then return rejected(result) end
+            if tiers and port~=batch109 and port.source and result~=port.source then
+                return rejected('TIER_SOURCE_CHANGED109')
+            end
+            return promise_or_resolved(result)
+        end
+        if tiers then return rejected('TIER_OWNER_REQUIRED109') end
+        return invoke()
+    end
 
     -- Source native backend clock (milliseconds). UNKNOWN is not treated as
     -- an unexpired hourly offer. On this branch currentRotationEnd is ms.
@@ -2199,7 +2249,7 @@ function Backend.new(dependencies)
 		return raw_cost
 	end
 
-	function backend:upgrade_weapon_rarity(gear_id)
+	function backend:upgrade_weapon_rarity(gear_id, expected_cost)
 		if not nonempty_string(gear_id) then
 			return rejected("gear id unavailable for rarity upgrade")
 		end
@@ -2231,6 +2281,9 @@ function Backend.new(dependencies)
 
 		if not costs_ok or type(costs) ~= "table" then
 			return rejected("rarity upgrade costs unavailable for gear: " .. tostring(gear_id))
+		end
+		if expected_cost ~= nil and not table.equals(costs, expected_cost) then
+			return rejected("rarity upgrade native quote changed")
 		end
 
 		return self:_mutate("crafting", "upgrade_weapon_rarity", gear_id, costs):catch(function (error_value)
@@ -2331,7 +2384,7 @@ function Backend.new(dependencies)
 			:next(confirmed_trait_mutation("blessing", operation))
 	end
 
-	function backend:purchase_mastery_trait(pattern_id, trait_id, tier)
+	function backend:purchase_mastery_trait(pattern_id, trait_id, tier, port109)
 		local operation, validation_error = normalized_mastery_trait(trait_id, tier)
 		if not nonempty_string(pattern_id) or not operation then
 			return rejected(validation_error or "mastery pattern id is invalid")
@@ -2340,7 +2393,10 @@ function Backend.new(dependencies)
 		-- Follow vanilla MasteryView. purchase_trait() swallows a rejected PUT into
 		-- a resolved error value; purchase_traits() returns explicit failed entries
 		-- and resets/warms the sticker-book cache after its serialized batch.
-		return self:_mutate("mastery", "purchase_traits", pattern_id, { operation }):next(function (failed_traits)
+		return self:_mutate("mastery", "purchase_traits", pattern_id, { operation }, port109):next(function (failed_traits)
+            if type(port109)~='table' or port109.phase~='SOURCE_OBSERVED' or not port109.source then
+                return rejected('TIER_DISPATCH_UNPROVEN109')
+            end
 			if type(failed_traits) ~= "table" then
 				return rejected("mastery blessing allocation returned an invalid result")
 			end
@@ -2380,7 +2436,7 @@ function Backend.new(dependencies)
 
 		-- MasteryService.purchase_traits performs these operations recursively and
 		-- serially at backend-response speed, then resets the sticker-book cache once.
-		return self:_mutate("mastery", "purchase_traits", pattern_id, operations):next(function (failed_traits)
+		return self:_mutate("mastery", "purchase_traits", pattern_id, operations, batch109):next(function (failed_traits)
 			if type(failed_traits) ~= "table" then
 				return rejected("mastery blessing batch returned an invalid result")
 			end
@@ -2412,16 +2468,42 @@ function Backend.new(dependencies)
 		end)
 	end
 
-	function backend:get_trait_sticker_book(trait_category, force_refresh)
+	function backend:get_trait_sticker_book(trait_category, force_refresh, strict104)
 		if trait_category == nil then
 			return rejected("trait category unavailable")
 		end
 
-		local function read_sticker_book()
-			return self:_read("crafting", "trait_sticker_book", trait_category):next(function (sticker_book)
-				return summarize_blessing_catalog(sticker_book)
-			end)
-		end
+        local function read_sticker_book()
+            local method=strict104 and 'get_trait_sticker_book_by_id' or 'trait_sticker_book'
+            return self:_read('crafting',method,trait_category):next(function(sticker_book)
+                if strict104 then
+                    local maximum=tonumber(RankSettings.max_trait_rank)
+                    if type(sticker_book)~='table' or not maximum then return rejected('STICKER_SHAPE_UNKNOWN104') end
+                    local count=0
+                    for id,statuses in pairs(sticker_book) do
+                        if type(id)~='string' or type(statuses)~='table' then return rejected('STICKER_SHAPE_UNKNOWN104') end
+                        count=count+1
+                        local ranks={}
+                        for k,status in pairs(statuses) do
+                            local rank=tonumber(k)
+                            if not rank or rank<1 or rank>maximum or rank~=math.floor(rank) or ranks[rank]
+                                or (status~='seen' and status~='unseen' and status~='invalid') then
+                                return rejected('STICKER_RANK_UNKNOWN104')
+                            end
+                            ranks[rank]=true
+                        end
+                        for rank=1,maximum do
+                            if not ranks[rank] then return rejected('STICKER_RANK_ABSENT104') end
+                        end
+                    end
+                    local summary=summarize_blessing_catalog(sticker_book)
+                    if count==0 or #summary~=count then return rejected('STICKER_IDENTITY_UNKNOWN104') end
+                    return summary
+                end
+                return summarize_blessing_catalog(sticker_book)
+            end)
+        end
+        if strict104 then return read_sticker_book() end
 
 		if force_refresh == true then
 			return self:_mutate("crafting", "reset_sticker_book"):next(read_sticker_book)
@@ -2481,8 +2563,8 @@ function Backend.new(dependencies)
 		return self:_read("mastery", "get_mastery_by_pattern", pattern_id)
 	end
 
-    function backend:summarize_store60(store,kind,classifier)
-        return summarize_store(store,kind,classifier)
+    function backend:summarize_store60(store,kind,classifier,tick75)
+        return summarize_store(store,kind,classifier,tick75)
     end
 
     function backend:offer_identity64(offer)
@@ -2496,21 +2578,30 @@ function Backend.new(dependencies)
     -- Backend gear:fetch is the unfiltered, paginated account inventory.
     -- Do not use the UI summary, cached gear, or an empty fallback as absence.
     function backend:read_fodder_gear64(owner)
-        local bm=Managers and Managers.backend
+        local saved,account,bm,save,auth=Backend.native85.account_scope85()
         local gear=bm and bm.interfaces and bm.interfaces.gear
-        local account=bm and bm:account_id()
-        if not account or not gear or type(gear.fetch)~='function' or current_character_id(current_player())~=owner then
+        local service=Managers and Managers.data_service and Managers.data_service.gear
+        local player=current_player()
+        local env=rawget(_G,'BACKEND_ENV')
+        if not account or not gear or type(gear.fetch)~='function' or current_character_id(player)~=owner then
             return rejected('fodder_authoritative_gear_context_unknown64')
         end
         return gear:fetch():next(function(raw)
-            if Managers.backend~=bm or bm:account_id()~=account or current_character_id(current_player())~=owner or type(raw)~='table' then
+            local d,a,b,s,g=Backend.native85.account_scope85()
+            if a~=account or d~=saved or b~=bm or s~=save or g~=auth or rawget(_G,'BACKEND_ENV')~=env
+                or not bm.interfaces or bm.interfaces.gear~=gear or not Managers.data_service or Managers.data_service.gear~=service
+                or current_player()~=player or current_character_id(player)~=owner or type(raw)~='table' then
                 return rejected('fodder_authoritative_gear_context_changed64')
             end
             local indexed={}
             for key,row in pairs(raw) do
-                local id=type(row)=='table' and (row.uuid or row.gear_id or row.gearId or key)
-                if type(id)~='string' or id=='' or indexed[id] then return rejected('fodder_gear_shape_unknown64') end
-                indexed[id]=row
+                -- Pinned Gear.fetch indexes every account row by its native UUID.
+                -- Conflicting aliases must not turn a present physical item into absence.
+                if type(key)~='string' or key=='' or type(row)~='table' or row.uuid~=key
+                    or row.gear_id~=nil and row.gear_id~=key or row.gearId~=nil and row.gearId~=key then
+                    return rejected('fodder_gear_shape_unknown64')
+                end
+                indexed[key]=row
             end
             self._raw_gear=indexed
             return indexed
@@ -2540,7 +2631,7 @@ function Backend.new(dependencies)
 		return self:_mutate("mastery", "claim_levels_by_new_exp", mastery_data, added_xp)
 	end
 
-    function backend:discover_weapon_identity57(offer)
+    function backend:discover_weapon_identity57(offer,process75)
         if type(offer)~='table' or type(offer.master_id)~='string' or type(offer.parent_pattern)~='string' then
             return rejected('exact native catalogue identity unavailable')
         end
@@ -2552,11 +2643,30 @@ function Backend.new(dependencies)
         if not cat_ok or type(category)~='string' or category=='' then return rejected('native category unavailable') end
         return self:_catalog_read53('crafting','get_item_crafting_metadata',name):next(function(metadata)
             if type(metadata)~='table' then return rejected('native crafting metadata unavailable') end
-            local perks=summarize_perk_catalog(metadata)
-            return self:_catalog_read53('crafting','trait_sticker_book',category):next(function(book)
-                if type(book)~='table' then return rejected('native sticker book unavailable') end
-                return {available=true,item_name=name,parent_pattern=pattern,perks=perks,
-                    blessings=summarize_blessing_catalog(book),trait_category=category}
+            local function summary(kind,raw,fn)
+                local scope=self._catalog_summary75
+                local map=scope and scope[kind]
+                local prior=map and map[raw]
+                if prior then return Promise.resolved(prior) end
+                if process75 then
+                    return process75(function(tick)
+                        local value=fn(raw,tick)
+                        if self._catalog_summary75==scope and map then map[raw]=value end
+                        return value
+                    end)
+                end
+                local value=fn(raw)
+                if map then map[raw]=value end
+                return Promise.resolved(value)
+            end
+            return summary('perks',metadata,summarize_perk_catalog):next(function(perks)
+                return self:_catalog_read53('crafting','trait_sticker_book',category):next(function(book)
+                    if type(book)~='table' then return rejected('native sticker book unavailable') end
+                    return summary('blessings',book,summarize_blessing_catalog):next(function(blessings)
+                        return {available=true,item_name=name,parent_pattern=pattern,perks=perks,
+                            blessings=blessings,trait_category=category}
+                    end)
+                end)
             end)
         end)
     end

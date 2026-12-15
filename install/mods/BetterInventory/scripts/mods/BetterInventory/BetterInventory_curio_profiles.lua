@@ -1,6 +1,7 @@
 -- Curio profile/discovery domain. Owns roster cache, slot reconciliation, and
 -- generated Mod Options bindings. Live acquisition state stays in its caller.
 local CurioProfiles = {}
+CurioProfiles.native85 = get_mod("BetterInventory"):io_dofile("BetterInventory/scripts/mods/BetterInventory/BetterInventory_contracts")
 local dependencies = {}
 
 local DEFAULT_OPERATIVE_SLOT_CAPACITY = 10
@@ -76,9 +77,9 @@ local function track_read_promise(promise)
 	local callback = dependencies.track_read_promise
 
 	if type(callback) == "function" then
-		-- The native service already started its component reads. Let the
-		-- request settle so resetting a view cannot start an overlapping one.
-		return callback(promise, true)
+		-- Native GETs may settle independently. This consumer is generation-
+		-- bound and must not block a successor when the native read is canceled.
+		return callback(promise, false)
 	end
 
 	return promise
@@ -120,7 +121,16 @@ CurioProfiles.set_character_options_refresh_callback = function(callback)
 	character_options_refresh_callback = type(callback) == "function" and callback or nil
 end
 
+function CurioProfiles.retire_discovery87()
+    local request=profile_state.profile_discovery_request
+    profile_state.profile_discovery_request=nil;profile_state.profile_discovery_witness86=nil
+    -- track_read_promise creates a separate consumer in this lane. Clear
+    -- identity before rejection so a retired callback cannot settle a successor.
+    if request and type(request.is_pending)=='function' and request:is_pending() then request:reject('PROFILE_READ_CONTEXT_RETIRED87') end
+end
+
 CurioProfiles.reset_context = function()
+    CurioProfiles.retire_discovery87()
     native_roster53.profiles=nil
 	profile_state.profile_discovery_elapsed = 0
 	profile_state.profile_discovery_pending = true
@@ -129,6 +139,7 @@ CurioProfiles.reset_context = function()
 end
 
 CurioProfiles.cancel = function()
+    CurioProfiles.retire_discovery87()
     native_roster53.profiles=nil
 	profile_state.profile_discovery_pending = false
 	profile_state.profile_discovery_elapsed = 0
@@ -138,10 +149,13 @@ end
 
 CurioProfiles.discovery_inflight = function()
 	local request = profile_state.profile_discovery_request
-	if request and type(request.is_canceled) == "function" and request:is_canceled() then
-		profile_state.profile_discovery_request = nil
-		return false
-	end
+    if request and (type(request.is_canceled)=='function' and request:is_canceled()
+        or profile_state.profile_discovery_witness86 and not profile_state.profile_discovery_witness86()) then
+        profile_state.profile_discovery_request=nil;profile_state.profile_discovery_witness86=nil
+        profile_state.profile_discovery_elapsed=PROFILE_DISCOVERY_DELAY-PROFILE_DISCOVERY_RETRY_DELAY
+        if type(request.is_pending)=='function' and request:is_pending() then request:reject('PROFILE_READ_RETIRED86') end
+        return false
+    end
 	return request ~= nil
 end
 
@@ -696,20 +710,20 @@ end
 -- transaction snapshot. The native StateMainMenu already fetched these profiles.
 function CurioProfiles.observe_native_profiles53(mod,profiles)
     if not is_operative_selection() or type(profiles)~='table' or #profiles==0 then return false end
-    local bm=Managers and Managers.backend
-    if not bm or type(bm.account_id)~='function' or type(bm.authenticated)~='function' then return false end
-    local ok,account=pcall(bm.account_id,bm)
-    local auth_ok,authenticated=pcall(bm.authenticated,bm)
-    if not ok or not account or not auth_ok or authenticated~=true then return false end
+    local saved,account,bm,save,auth=CurioProfiles.native85.account_scope85()
+    if not account then return false end
     local seen={}
     for _,profile in ipairs(profiles) do
         local id=profile and profile.character_id
         if type(id)~='string' or id=='' or seen[id] or not archetype_name(profile) then return false end
         seen[id]=true
     end
-    if native_roster53.profiles~=profiles or profile_state.native_account53~=account then
+    if native_roster53.profiles~=profiles or profile_state.native_account53~=account
+        or profile_state.native_saved85~=saved or native_roster53.backend85~=bm
+        or native_roster53.save85~=save or native_roster53.auth85~=auth then
         cache_profiles(mod,profiles)
-        native_roster53.profiles=profiles;profile_state.native_account53=account
+        native_roster53.profiles=profiles;profile_state.native_account53=account;profile_state.native_saved85=saved
+        native_roster53.backend85=bm;native_roster53.save85=save;native_roster53.auth85=auth
     end
     -- Discard the callback of any older presentation-only discovery. Never
     -- cancel the native producer or overwrite the economic scan's readback.
@@ -720,6 +734,8 @@ function CurioProfiles.observe_native_profiles53(mod,profiles)
 end
 
 local function update_profile_discovery(mod, dt, account_scan)
+    local saved,account,backend,save,auth=CurioProfiles.native85.account_scope85()
+    if not account then return end
 	if not is_morningstar() and not (is_operative_selection() and mod:get("automatic_curio_scan_operative_selection") == true) then
 		return
 	end
@@ -744,7 +760,7 @@ local function update_profile_discovery(mod, dt, account_scan)
 	if profile_state.profile_discovery_elapsed < PROFILE_DISCOVERY_DELAY then
 		return
 	end
-	if account_scan or dependencies.admit_optional_read and not dependencies.admit_optional_read(mod) then
+	if account_scan or mod.penance_window_requested67 and mod.penance_window_requested67() or dependencies.admit_optional_read and not dependencies.admit_optional_read(mod) then
 		return
 	end
 
@@ -755,12 +771,24 @@ local function update_profile_discovery(mod, dt, account_scan)
 	end
 
 	local discovery_token = profile_state.profile_discovery_token
+    local env=rawget(_G,'BACKEND_ENV')
 	local request = track_read_promise(call_promise(service, service.fetch_all_profiles))
+    if not request or type(request.next)~='function' or type(request.catch)~='function' then return end
 	profile_state.profile_discovery_request = request
+    local function current()
+        local d,a,b,s,g=CurioProfiles.native85.account_scope85()
+        return a==account and d==saved and b==backend and s==save and g==auth and env==rawget(_G,'BACKEND_ENV')
+            and profiles_service()==service and discovery_token==profile_state.profile_discovery_token
+            and (is_morningstar() or is_operative_selection())
+    end
+    local started86=Application.time_since_launch()
+    profile_state.profile_discovery_witness86=function()
+        return current() and Application.time_since_launch()-started86<45
+    end
 	local function settle()
 		if profile_state.profile_discovery_request ~= request then return false end
-		profile_state.profile_discovery_request = nil
-		return discovery_token == profile_state.profile_discovery_token
+		profile_state.profile_discovery_request = nil;profile_state.profile_discovery_witness86=nil
+		return current()
 	end
 
 	request:next(function(result)
@@ -776,11 +804,7 @@ local function update_profile_discovery(mod, dt, account_scan)
 			profile_state.profile_discovery_elapsed = PROFILE_DISCOVERY_DELAY - PROFILE_DISCOVERY_RETRY_DELAY
 		end
 	end):catch(function(error_value)
-		if profile_state.profile_discovery_request == request then
-			if not settle() then return end
-		elseif profile_state.profile_discovery_request ~= nil or discovery_token ~= profile_state.profile_discovery_token then
-			return
-		end
+		if profile_state.profile_discovery_request ~= request or not settle() then return end
 		profile_state.profile_discovery_elapsed = PROFILE_DISCOVERY_DELAY - PROFILE_DISCOVERY_RETRY_DELAY
 		log_diagnostic(mod, "Character discovery failed and will retry later: " .. error_text(error_value))
 	end)

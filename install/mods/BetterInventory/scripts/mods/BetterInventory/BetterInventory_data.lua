@@ -925,6 +925,7 @@ return {
 				setting_id = "automatic_curio_buyer_group",
 				type = "group",
 				sub_widgets = {
+                    { setting_id = "automatic_earned_mastery99", tooltip = "automatic_earned_mastery99_tooltip", type = "checkbox", default_value = true },
 					{
 						setting_id = "enable_automatic_curio_acquisition",
 						tooltip = "enable_automatic_curio_acquisition_tooltip",

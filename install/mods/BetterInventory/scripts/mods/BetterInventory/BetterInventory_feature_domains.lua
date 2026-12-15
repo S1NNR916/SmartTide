@@ -7,9 +7,9 @@ local OWNED_GRID_VIEW_CLASSES = {
 	CraftingMechanicusModifyView = true,
 	CreditsGoodsVendorView = true,
 	CreditsVendorView = true,
-	InventoryWeaponsView = true,
 	MarksGoodsVendorView = true,
 	MarksVendorView = true,
+	InventoryWeaponsView = true,
 }
 
 Domains.grid_scope.supported = function(view)
@@ -26,7 +26,9 @@ Domains.grid_scope.resolve = function(item_grid, configured_view, configured_con
 
 	local parent = item_grid and item_grid._parent
 
-	if Domains.grid_scope.supported(parent) then
+	local shop = parent and (parent.__class_name == 'CreditsGoodsVendorView' or parent.__class_name == 'CreditsVendorView'
+        or parent.__class_name == 'MarksGoodsVendorView' or parent.__class_name == 'MarksVendorView')
+    if Domains.grid_scope.supported(parent) and (not shop or parent._item_grid == item_grid) then
 		return parent, nil
 	end
 

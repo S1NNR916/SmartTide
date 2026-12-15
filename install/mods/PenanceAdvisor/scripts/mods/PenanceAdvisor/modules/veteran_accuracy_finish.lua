@@ -21,7 +21,7 @@ local memory = mod:persistent_table("veteran_accuracy_finish_v473", {})
 memory.completed_characters = memory.completed_characters or {}
 local run = {
     character_id = nil, session = nil, mission_serial = 0,
-    in_mission = false, notified = false, manual_arm = false,
+    in_mission = false, notified = false,
     waiting = nil, last_action_at = -100, next_read_at = 0,
     stopped = false, last = nil, offer = nil,
 }
@@ -49,12 +49,9 @@ local function safe_call(object, method, ...)
     return nil
 end
 local function own_player()
-    local pm = Managers and Managers.player
-    if not pm or (type(pm._num_players) == "number" and pm._num_players <= 0) then
-        return nil
-    end
-    -- Native local_player(1) is unsafe before a local peer exists.
-    local player = safe_call(pm, "local_player_safe", 1)
+    local cache=mod.cache_builder
+    -- Use the OFFLINE85 native lifecycle contract, never a peer fallback.
+    local player=cache and type(cache.local_player85)=='function' and cache.local_player85()
     if not player or player.remote then return nil end
     if type(player.is_human_controlled) == "function" and safe_call(player, "is_human_controlled") ~= true then
         return nil
@@ -237,7 +234,6 @@ local function reset_mission_state(cid, session)
     run.mission_serial = run.mission_serial + 1
     run.in_mission = true
     run.notified = false
-    run.manual_arm = false
     run.waiting = nil
     run.offer = nil
     run.stopped = false
@@ -258,21 +254,6 @@ local function private_notice(projection, remaining)
     -- mod:echo is only local client chat; NEVER send through the player chat API.
     mod:echo(msg)
 end
-function API.arm_finale()
-    local player, cid = ready_context()
-    if not player then return end
-    local session=mission_session()
-    if not session then return end
-    if run.character_id ~= cid or not run.in_mission or run.session ~= session then
-        reset_mission_state(cid, session)
-    end
-    local _, _, escape_active = near_final_extraction(player)
-    if not escape_active then return end -- never arm at mission start
-    run.manual_arm = true
-    -- A keybind arms the finalisation only during this mission. Mathematical
-    -- and gameplay safety gates still apply; it cannot force a shot by itself.
-end
-
 local function stop_assistance(reason)
     run.waiting=nil
     run.offer=nil
@@ -408,7 +389,6 @@ function API.update(dt)
     if game_is_hub() then
         run.in_mission = false
         run.waiting = nil
-        run.manual_arm = false
         run.offer = nil
         return
     end
@@ -445,7 +425,7 @@ function API.update(dt)
     run.last = {stats = stats, ammo = ammo, projection = prediction, at = t}
     if not prediction then return end
     local near_exit, _, escape_active = near_final_extraction(player)
-    if (near_exit or run.manual_arm and escape_active) and (remaining==0 or prediction.safe) then
+    if (near_exit or escape_active) and (remaining==0 or prediction.safe) then
         if remaining>0 or stats.native_accuracy and stats.native_accuracy>=REQUIRED_ACCURACY then
             private_notice(prediction, remaining)
         end
@@ -457,7 +437,7 @@ function API.update(dt)
     -- a miss would suppress legitimate progression during ordinary combat.
     local next_shot=API.projection(stats.fired,stats.missed,1)
     run.last.next_shot=next_shot
-    if option("veteran_accuracy_active_assist",false) and (not escape_active or run.manual_arm)
+    if option("veteran_accuracy_active_assist",false) and not escape_active
         and not run.waiting and not run.stopped and t-run.last_action_at>=MIN_SHOT_GAP
         and ammo.wielded and ammo.clip>0 and next_shot and next_shot.safe then
         run.offer=run.last
@@ -471,7 +451,7 @@ end
 function API.status()
     return {in_mission = run.in_mission, character_id = run.character_id,
         mission_serial = run.mission_serial, notified = run.notified,
-        manual_arm = run.manual_arm, stopped = run.stopped,
+        stopped = run.stopped,
         waiting = run.waiting and run.waiting.kind or nil,
         snapshot = run.last}
 end

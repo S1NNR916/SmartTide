@@ -3,6 +3,7 @@ local ItemSlotSettings = require("scripts/settings/item/item_slot_settings")
 local Promise = require("scripts/foundation/utilities/promise")
 
 local EquipmentPersistence = {}
+EquipmentPersistence.native85 = get_mod("BetterInventory"):io_dofile("BetterInventory/scripts/mods/BetterInventory/BetterInventory_contracts")
 
 local RETRY_DELAY = 1.5
 local MAX_RETRIES = 2
@@ -88,45 +89,10 @@ local function view_character_id(view)
 end
 
 local function current_character_id()
-	local player_manager = Managers and Managers.player
-
-	if not player_manager then
-		return
-	end
-
-	local player
-
-	if type(player_manager.local_player_safe) == "function" then
-		local success, value = pcall(player_manager.local_player_safe, player_manager, 1)
-
-		player = success and value or nil
-	elseif type(player_manager.local_player) == "function" then
-		local success, value = pcall(player_manager.local_player, player_manager, 1)
-
-		player = success and value or nil
-	end
-
-	if player and not player.__deleted and type(player.character_id) == "function" then
-		local success, character_id = pcall(player.character_id, player)
-
-		if success and character_id ~= nil then
-			return tostring(character_id)
-		end
-	end
-end
-
-local function current_account_key()
-	local backend = Managers and Managers.backend
-
-	if backend and type(backend.account_id) == "function" then
-		local success, account_id = pcall(backend.account_id, backend)
-
-		if success and account_id ~= nil then
-			return tostring(account_id)
-		end
-	end
-
-	return "default"
+    local player=EquipmentPersistence.native85.local_player85()
+    if not player or type(player.character_id)~="function" then return end
+    local ok,id=pcall(player.character_id,player)
+    return ok and id~=nil and tostring(id) or nil,player
 end
 
 local function capture_intent(view)
@@ -145,12 +111,16 @@ local function capture_intent(view)
 
 	-- Character-switch mods can repoint the shared local-player object while an
 	-- old InventoryBackgroundView is still alive. Never capture that mixed view.
-	if character_id == nil or character_id ~= current_character_id() then
+	local live_id,player=current_character_id()
+    local saved,account,backend,save,auth=EquipmentPersistence.native85.account_scope85()
+	if character_id == nil or character_id ~= live_id or not account then
 		return
 	end
 
 	local intent = {
-		account_key = current_account_key(),
+		account_key = account,
+        saved85=saved,backend85=backend,save85=save,auth85=auth,player85=player,
+        env85=rawget(_G,'BACKEND_ENV'),
 		character_id = character_id,
 		gear_items = {},
 		local_items = {},
@@ -233,10 +203,14 @@ local function log_failure(mod, message)
 end
 
 local function context_is_current(operation)
-	return operation
-		and operation.account_key == current_account_key()
-		and operation.character_id ~= nil
-		and operation.character_id == current_character_id()
+    if not operation or not operation.intent then return false end
+    local saved,account,backend,save,auth=EquipmentPersistence.native85.account_scope85()
+    local intent=operation.intent
+    local id,player=current_character_id()
+    return account~=nil and operation.account_key==account and intent.saved85==saved
+        and intent.backend85==backend and intent.save85==save and intent.auth85==auth
+        and intent.env85==rawget(_G,'BACKEND_ENV') and intent.player85==player
+        and operation.character_id~=nil and operation.character_id==id
 end
 
 local observe_promise
@@ -481,17 +455,17 @@ EquipmentPersistence.refresh_from_authoritative_profile = function(view, peer_id
 		return false
 	end
 
-	if peer_id ~= nil and Network and type(Network.peer_id) == "function" then
-		local peer_ok, own_peer_id = pcall(Network.peer_id)
-
-		if peer_ok and own_peer_id ~= nil and peer_id ~= own_peer_id then
-			return false
-		end
-	end
-
+	local current_id,local_player=current_character_id()
+    local _,account=EquipmentPersistence.native85.account_scope85()
+    if not account or not local_player then return false end
+    if peer_id~=nil then
+        -- HumanPlayer:peer_id reads its stored identity; no global C peer lookup.
+        if type(local_player.peer_id)~="function" then return false end
+        local ok,own_peer_id=pcall(local_player.peer_id,local_player)
+        if not ok or own_peer_id==nil or peer_id~=own_peer_id then return false end
+    end
 	local operation = state.active
 	local character_id = view_character_id(view)
-	local current_id = current_character_id()
 
 	if character_id == nil or current_id == nil or character_id ~= current_id then
 		return false

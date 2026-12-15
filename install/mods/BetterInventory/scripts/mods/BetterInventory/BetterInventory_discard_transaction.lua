@@ -57,6 +57,10 @@ function Transaction.new(operation_arbiter, callbacks)
 		return self._arbiter:active_owner()
 	end
 
+	function transaction:active_age77()
+		return self._arbiter:active_age77()
+	end
+
 	function transaction:active_view()
 		return self._arbiter:active_view()
 	end

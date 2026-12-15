@@ -116,9 +116,15 @@ local function node_survival(node, archetype, points_so_far)
     end
     if has(id, "damage_reduction") or has(id, "block_cost") then value = value + 12 end
     if has(id, "toughness_regen") or has(id, "replenish_toughness") then value = value + 10 end
-    local bias = CLASS_BIAS[archetype] or {}
-    for _, key in ipairs({"toughness", "dodge", "health", "stamina", "shield", "block"}) do
-        if bias[key] and has(id, key) then value = value + bias[key] * 7 end
+    local bias = CLASS_BIAS[archetype]
+    if bias then
+        -- Same fixed evaluation order and weights without per-probe arrays.
+        if bias.toughness and has(id,"toughness") then value=value+bias.toughness*7 end
+        if bias.dodge and has(id,"dodge") then value=value+bias.dodge*7 end
+        if bias.health and has(id,"health") then value=value+bias.health*7 end
+        if bias.stamina and has(id,"stamina") then value=value+bias.stamina*7 end
+        if bias.shield and has(id,"shield") then value=value+bias.shield*7 end
+        if bias.block and has(id,"block") then value=value+bias.block*7 end
     end
     return value
 end
@@ -145,7 +151,7 @@ local function is_voidstrike(item)
     return has(name, "forcestaff_p4") or has(name, "voidstrike")
 end
 
-function API.objectives(runtime, archetype, app, weapon_items, available_items)
+function API.objectives(runtime, archetype, app, weapon_items, available_items,tick73)
     local list, stats = {}, { class_penances = 0, mapped = 0, unmapped = 0,
         weapon_penances = 0, generic_setup_penances = 0, unknown_setup_penances = 0 }
     if type(runtime) ~= "table" or not app then return list, stats end
@@ -158,6 +164,7 @@ function API.objectives(runtime, archetype, app, weapon_items, available_items)
         },
     }
     for id, definition in pairs(runtime.definitions or {}) do
+        if tick73 then tick73() end
         if type(definition) == "table" and runtime.completed_by_id[id] == false
             and runtime.is_blocked_by_id[id] ~= true then
             local own = app.archetype_for_definition and app.archetype_for_definition(definition) == archetype
@@ -280,15 +287,16 @@ API.selection_tier45 = tier_of
 local function has_choices(node)
     return type(node.choices) == "table" and #node.choices > 0
 end
-local function selection_data(node, value)
+local function selection_data(node, value, forced_choice82)
+    local explicit82=forced_choice82~=nil
     local tier = tier_of(value)
     if not integer(tier, 1) or node.type == "start" or not integer(node.cost, 0)
         or not integer(node.max_points, 1) or tier > max_tier(node)
         or tier * node.cost > node.max_points then
         return nil, "invalid_tier_or_cost"
     end
-    local choice
-    if type(value) == "table" then choice = value.choice end
+    local choice=forced_choice82
+    if not explicit82 and type(value) == "table" then choice = value.choice end
     if node.choices ~= nil and type(node.choices) ~= "table" then return nil, "unsupported_layout_choices" end
     if type(value) == "table" then
         for key in pairs(value) do
@@ -303,7 +311,7 @@ local function selection_data(node, value)
         if choice == 0 then
             -- Native parser falls back to target_slot for persisted choice 0.
             -- Retain it ONLY when that exact slot maps uniquely to a choice.
-            if type(value) ~= "table" or type(node.target_slot) ~= "string" then return nil, "unknown_choice" end
+            if (not explicit82 and type(value) ~= "table") or type(node.target_slot) ~= "string" then return nil, "unknown_choice" end
             local count = 0
             for _, candidate in ipairs(node.choices) do
                 if candidate.target_slot == node.target_slot then count = count + 1 end
@@ -314,6 +322,8 @@ local function selection_data(node, value)
         if choice == nil then choice = 0 end
         if choice ~= 0 then return nil, "invalid_choice" end
     end
+    -- Forced internal choice validation needs no temporary selection record.
+    if explicit82 then return choice end
     return {tier = tier, choice = choice}
 end
 local function target_slot(node, choice)
@@ -335,7 +345,7 @@ local function load_layouts(profile)
     return main, spec
 end
 API.selection_layouts45 = load_layouts
-function API.normalize_selection45(profile, selected, layout, specialization)
+function API.normalize_selection45(profile, selected, layout, specialization,tick73)
     if type(selected) ~= "table" then return nil, "selection_missing" end
     if not layout then
         local reason
@@ -349,6 +359,7 @@ function API.normalize_selection45(profile, selected, layout, specialization)
     for _, tree in ipairs({layout, specialization}) do
         if type(tree.nodes) ~= "table" then return nil, "layout_nodes_missing" end
         for _, node in ipairs(tree.nodes) do
+            if tick73 then tick73() end
             local name = node.widget_name
             if type(name) ~= "string" or index[name] then return nil, "ambiguous_layout_node" end
             index[name] = node
@@ -356,6 +367,7 @@ function API.normalize_selection45(profile, selected, layout, specialization)
     end
     local out, slots = {}, {}
     for name, value in pairs(selected) do
+        if tick73 then tick73() end
         local node = index[name]
         if not node then return nil, "unknown_selection_node" end
         local data, reason = selection_data(node, value)
@@ -408,6 +420,127 @@ local function exact_budget(profile, index)
     if not integer(value, 0) then return nil end
     return value
 end
+-- OFFLINE92: native primary ability choices are not base resource pools.
+-- Qualify the current direct-root, one-point contract from native settings,
+-- not from a fixed widget UUID or a talent-to-key mapping.
+function API.dauntless_index92(profile,layout,tick73)
+    if class_name(profile)~='dauntless' then return nil,'NOT_APPLICABLE92' end
+    if not layout then layout=load_layouts(profile) end
+    local definitions=type(profile.archetype)=='table' and profile.archetype.talents
+    if type(layout)~='table' or layout.archetype_name~='dauntless' or type(layout.nodes)~='table'
+        or type(definitions)~='table' then return nil,'DAUNTLESS_LAYOUT_UNKNOWN92' end
+    local cached=API.dauntless_native_index92
+    if cached and cached.layout==layout and cached.version==layout.version and cached.definitions==definitions then return cached.index end
+    local index={nodes=layout.nodes,entries={},by_widget={},by_talent={},by_ability={}}
+    local nodes={}
+    for _,node in ipairs(layout.nodes) do
+        if tick73 then tick73() end
+        if type(node.widget_name)~='string' or nodes[node.widget_name] then return nil,'DAUNTLESS_AMBIGUOUS_LAYOUT92' end
+        nodes[node.widget_name]=node
+    end
+    for _,node in ipairs(layout.nodes) do
+        if tick73 then tick73() end
+        if node.type=='ability_choice' then
+            local definition=definitions[node.talent]
+            local ability=type(definition)=='table' and type(definition.player_ability)=='table' and definition.player_ability.ability
+            if type(node.talent)~='string' or type(ability)~='table' or definition.is_dummy_ability==true
+                or ability.show_empty_in_ability_hud==true or type(ability.name)~='string' or ability.name==''
+                or type(ability.inventory_item_name)~='string' then return nil,'DAUNTLESS_PRIMARY_IDENTITY_UNKNOWN92' end
+            if index.by_talent[node.talent] or index.by_ability[ability.name] then return nil,'DAUNTLESS_AMBIGUOUS_PRIMARY92' end
+            local req=node.requirements
+            -- Exact bounded direct-root qualification. Future gated/costly
+            -- layouts are unknown, not proof of native infeasibility.
+            if node.cost~=1 or node.max_points~=1 or type(req)~='table' or req.min_points_spent~=0
+                or req.exclusive_group~=nil and req.exclusive_group~='' or req.incompatible_talent~=nil
+                or req.min_points_spent_in_group~=nil
+                or type(node.parents)~='table' or #node.parents~=1
+                or not nodes[node.parents[1]] or nodes[node.parents[1]].type~='start'
+                or type(node.choices)~='table' or #node.choices~=2 then return nil,'DAUNTLESS_ROOT_CONTRACT_UNKNOWN92' end
+            local entry={node=node,talent=node.talent,ability=ability.name,choices={}}
+            for choice,data in ipairs(node.choices) do
+                local slot=type(data)=='table' and data.target_slot
+                if (slot~='slot_combat_ability' and slot~='slot_grenade_ability') or entry.choices[slot] then
+                    return nil,'DAUNTLESS_CHOICE_CONTRACT_UNKNOWN92'
+                end
+                entry.choices[slot]=choice
+            end
+            if not entry.choices.slot_combat_ability or not entry.choices.slot_grenade_ability then return nil,'DAUNTLESS_CHOICE_CONTRACT_UNKNOWN92' end
+            index.entries[#index.entries+1]=entry;index.by_widget[node.widget_name]=entry
+            index.by_talent[node.talent]=entry;index.by_ability[ability.name]=entry
+        end
+    end
+    -- Keep enumeration bounded. The pinned six primaries have 30 ordered
+    -- pairs. An unrecognized expansion needs its own native qualification.
+    if #index.entries~=6 then return nil,'DAUNTLESS_PRIMARY_CATALOG_UNKNOWN92' end
+    table.sort(index.entries,function(a,b) return a.node.widget_name<b.node.widget_name end)
+    API.dauntless_native_index92={layout=layout,version=layout.version,definitions=definitions,index=index}
+    return index
+end
+
+-- Pure managed policy, deliberately separate from verify_saved_selection.
+-- It permits the best achievable 0/1-point allocation, but never describes
+-- that allocation as dual-ready. A budget change forces requalification.
+function API.managed_ability92(profile,selected,layout,spec,effective,tick73,index)
+    if class_name(profile)~='dauntless' then return true,'NOT_APPLICABLE92' end
+    if not layout then layout,spec=load_layouts(profile) end
+    local budget=exact_budget(profile,1)
+    if budget==nil then return false,'DAUNTLESS_BUDGET_UNKNOWN92' end
+    local why
+    if not index then index,why=API.dauntless_index92(profile,layout,tick73) end
+    if not index then return false,why end
+    local normalized,reason=API.normalize_selection45(profile,selected,layout,spec,tick73)
+    if not normalized then return false,'DAUNTLESS_SELECTION_INVALID92:'..tostring(reason) end
+    local slots,count={},0
+    for name,value in pairs(normalized) do
+        local entry=index.by_widget[name]
+        if entry then
+            local slot=target_slot(entry.node,value.choice)
+            if value.tier~=1 or not entry.choices[slot] or (value.choice~=0 and value.choice~=entry.choices[slot]) or slots[slot] then return false,'DAUNTLESS_PRIMARY_CHOICE_INVALID92' end
+            -- selection_data already proved the unique legacy choice 0 map.
+            slots[slot]={node=name,talent=entry.talent,ability=entry.ability,choice=value.choice}
+            count=count+1
+        end
+    end
+    local f,g=slots.slot_combat_ability,slots.slot_grenade_ability
+    if f and g and (f.talent==g.talent or f.ability==g.ability) then return false,'DAUNTLESS_DUPLICATE_ABILITY92' end
+    local result={count=count,required=math.min(2,budget),slots=slots,dual_ready=f~=nil and g~=nil}
+    if count>result.required then return false,'DAUNTLESS_PRIMARY_BUDGET_INVALID92',result end
+    if effective then
+        -- Actual synchronized ProfileUtils projection, never simulated input.
+        -- The native base dummy may exist only in the unoccupied slot.
+        if type(profile.talents)~='table' then return false,'DAUNTLESS_EFFECTIVE_UNKNOWN92',result end
+        for slot,witness in pairs(slots) do
+            local actual=profile.talents[witness.talent]
+            if type(actual)~='table' or actual.tier~=1 or actual.target_slot~=slot or actual.node_name~=witness.node then
+                return false,'DAUNTLESS_EFFECTIVE_MISMATCH92',result
+            end
+        end
+        for name,actual in pairs(profile.talents) do
+            local slot=type(actual)=='table' and actual.target_slot
+            if slots[slot] and name~=slots[slot].talent then return false,'DAUNTLESS_EFFECTIVE_SLOT_CONFLICT92',result end
+            local entry=index.by_talent[name]
+            if entry and (not slots[slot] or slots[slot].talent~=name) then return false,'DAUNTLESS_EFFECTIVE_MISMATCH92',result end
+        end
+    end
+    if count<result.required then
+        return false,f and 'DAUNTLESS_G_MISSING92' or g and 'DAUNTLESS_F_MISSING92' or 'DAUNTLESS_BOTH_MISSING92',result
+    end
+    return true,result.dual_ready and 'DAUNTLESS_DUAL_READY92' or 'DAUNTLESS_BUDGET_LIMITED92',result
+end
+
+function API.managed_codec92(profile,selected,layout,spec,parser)
+    if class_name(profile)~='dauntless' then return true end
+    local valid,why=API.managed_ability92(profile,selected,layout,spec)
+    if not valid then return false,why end
+    if not parser or type(parser.pack_backend_data)~='function' or type(parser.unpack_backend_data)~='function' then return false,'DAUNTLESS_CODEC_UNKNOWN92' end
+    local packed,wire=pcall(parser.pack_backend_data,layout,selected)
+    if not packed or type(wire)~='string' or tonumber(wire:match('^(%d+);'))~=layout.version then return false,'DAUNTLESS_CODEC_PACK92' end
+    local decoded={}
+    local read=pcall(parser.unpack_backend_data,layout,wire,decoded)
+    if not read or not API.selection_equal45(profile,selected,decoded) then return false,'DAUNTLESS_CODEC_ROUNDTRIP92' end
+    return API.managed_ability92(profile,decoded,layout,spec)
+end
+
 local function solver_selection(state)
     local out = {}
     for name, tier in pairs(state.selected) do out[name] = {tier = tier, choice = state.choices[name]} end
@@ -416,29 +549,29 @@ end
 -- Explicit planner choice: preserve a legal live choice first, then consider
 -- the native ordered choices subject to exact selected target-slot occupancy.
 -- Strict replay may only use the choice already recorded in the proposal.
+local function slot_available82(node,state,choice)
+    local slot=target_slot(node,choice)
+    return not slot or not state.slots[slot] or state.slots[slot]==node.widget_name
+end
 local function solver_choice(node, state, forced67)
     local name = node.widget_name
-    local function available(choice)
-        local slot = target_slot(node, choice)
-        return not slot or not state.slots[slot] or state.slots[slot] == name
-    end
     local prior = state.choices[name]
     if forced67~=nil then
-        local legal=selection_data(node,{tier=1,choice=forced67})
-        if not legal or (prior~=nil and prior~=forced67) or not available(forced67) then return nil end
+        local legal=selection_data(node,1,forced67)
+        if not legal or (prior~=nil and prior~=forced67) or not slot_available82(node,state,forced67) then return nil end
         if state.strict_choices and state.preferred[name] and state.preferred[name].choice~=forced67 then return nil end
         return forced67
     end
-    if prior ~= nil then return available(prior) and prior or nil end
+    if prior ~= nil then return slot_available82(node,state,prior) and prior or nil end
     local preferred = state.preferred[name]
     if preferred then
         local data = selection_data(node, preferred)
-        if data and available(data.choice) then return data.choice end
+        if data and slot_available82(node,state,data.choice) then return data.choice end
         if state.strict_choices then return nil end
     elseif state.strict_choices then return nil end
-    if not has_choices(node) then return available(0) and 0 or nil end
+    if not has_choices(node) then return slot_available82(node,state,0) and 0 or nil end
     for i, choice in ipairs(node.choices) do
-        if type(choice) == "table" and available(i) then return i end
+        if type(choice) == "table" and slot_available82(node,state,i) then return i end
     end
     return nil
 end
@@ -481,6 +614,18 @@ local function state_clone(state)
         preferred = state.preferred, strict_choices = state.strict_choices}
 end
 
+local scratch_fields82={"selected","groups","talents","group_points","choices","slots"}
+local function scratch_copy82(out,state)
+    for _,field in ipairs(scratch_fields82) do
+        local dst=out[field]
+        for k in pairs(dst) do dst[k]=nil end
+        for k,v in pairs(state[field]) do dst[k]=v end
+    end
+    out.spent=state.spent;out.combat=state.combat;out.survival=state.survival or 0
+    out.preferred=state.preferred;out.strict_choices=state.strict_choices
+    out.rating=nil;out._hotfix31_fingerprint=nil
+    return out
+end
 local function is_available(node, state, indexes, categories, budget, forced67)
     if not node or node.type == "start" then return false, "start" end
     local cost = node_cost(node)
@@ -502,13 +647,23 @@ local function is_available(node, state, indexes, categories, budget, forced67)
     end
     -- Check inverse incompatibility, too: the selected node may forbid THIS
     -- node even though the current node does not mention it.
-    for prev_id in pairs(state.selected) do
-        if prev_id ~= id then
-            local other = indexes[prev_id]
-            local other_req = other and other.requirements
-            if other_req and other_req.incompatible_talent == node.talent and
-                node.talent ~= nil then
-                return false, "inverse_incompatible_talent"
+    local inverse83=indexes[false]
+    if inverse83 then
+        local incompatible_nodes=node.talent and inverse83[node.talent]
+        if incompatible_nodes then
+            for _,prev_id in ipairs(incompatible_nodes) do
+                if prev_id~=id and state.selected[prev_id]~=nil then return false,"inverse_incompatible_talent" end
+            end
+        end
+    else
+        for prev_id in pairs(state.selected) do
+            if prev_id ~= id then
+                local other = indexes[prev_id]
+                local other_req = other and other.requirements
+                if other_req and other_req.incompatible_talent == node.talent and
+                    node.talent ~= nil then
+                    return false, "inverse_incompatible_talent"
+                end
             end
         end
     end
@@ -545,8 +700,8 @@ local function is_available(node, state, indexes, categories, budget, forced67)
     return any_parent, any_parent and nil or "parent_locked"
 end
 
-local function apply_path(state, path, archetype, traits, categories, budget, indexes, forced67)
-    local out = state_clone(state)
+local function apply_path(state, path, archetype, traits, categories, budget, indexes, forced67, scratch82, node_scores83)
+    local out = scratch82 and scratch_copy82(scratch82,state) or state_clone(state)
     for _, node in ipairs(path) do
         local legal = is_available(node, out, indexes, categories, budget, forced67)
         if not legal then return nil end -- Never silently save a partial path.
@@ -557,9 +712,21 @@ local function apply_path(state, path, archetype, traits, categories, budget, in
         record_choice(node, out, choice)
         out.selected[name] = (tonumber(out.selected[name]) or 0) + 1
         out.spent = out.spent + cost
-        out.combat = out.combat + node_base(node, archetype, traits, out.spent)
-        out.survival = (out.survival or 0) + node_survival(node, archetype, out.spent)
-        out.history[#out.history + 1] = {points = out.spent, node = name, talent = node.talent, choice = choice}
+        if node_scores83 then
+            local score=node_scores83[node]
+            if not score then
+                -- node_base is independent of spending; survival has only the
+                -- native planner's existing <12 point heuristic boundary.
+                score={node_base(node,archetype,traits,0),node_survival(node,archetype,0),node_survival(node,archetype,12)}
+                node_scores83[node]=score
+            end
+            out.combat=out.combat+score[1]
+            out.survival=(out.survival or 0)+score[out.spent<12 and 2 or 3]
+        else
+            out.combat = out.combat + node_base(node, archetype, traits, out.spent)
+            out.survival = (out.survival or 0) + node_survival(node, archetype, out.spent)
+        end
+        if not scratch82 then out.history[#out.history + 1] = {points = out.spent, node = name, talent = node.talent, choice = choice} end
         local group = group_of(node, categories)
         if group then out.groups[group] = name end
         if node.talent and node.talent ~= "not_selected" then out.talents[node.talent] = name end
@@ -572,12 +739,20 @@ end
 
 -- Cheap route probe for the bounded search: no combat scoring or history
 -- copying. Keeping this separate from apply_path limits Lua heap pressure.
-local function legal_path_cost(state, path, categories, budget, indexes)
-    local probe = {selected = shallow_copy(state.selected), groups = shallow_copy(state.groups),
-        talents = shallow_copy(state.talents), group_points = shallow_copy(state.group_points),
-        choices = shallow_copy(state.choices), slots = shallow_copy(state.slots),
-        preferred = state.preferred, strict_choices = state.strict_choices, spent = state.spent}
+local function legal_path_cost(state, path, categories, budget, indexes,tick73,scratch82)
+    -- A single successor needs no simulated intermediate state. Availability
+    -- and choice checks are read-only and identical to the first loop step.
+    if #path==0 then return 0 end
+    if #path==1 then
+        if tick73 then tick73() end
+        local node=path[1]
+        if not is_available(node,state,indexes,categories,budget) or solver_choice(node,state)==nil then return nil end
+        return node_cost(node)
+    end
+    if mod.performance73 then mod.performance73.add("planner_route_probe82") end
+    local probe=scratch_copy82(scratch82,state)
     for _, node in ipairs(path) do
+        if tick73 then tick73() end
         if not is_available(node, probe, indexes, categories, budget) then return nil end
         local id, cost = node.widget_name, node_cost(node)
         local choice = solver_choice(node, probe)
@@ -601,9 +776,10 @@ end
 -- Ignore dangling references in decompiled children; traverse existing parents.
 local MAX_ROUTE_VISITS = 160
 local MAX_ROUTE_DEPTH = 42
-local function cheapest_path(goal, indexes, state, categories, budget)
+local function cheapest_path(goal, indexes, state, categories, budget,tick73,scratch82)
     local visits = 0
     local function seek(node, need, busy, depth)
+        if tick73 then tick73() end
         visits = visits + 1
         if visits > MAX_ROUTE_VISITS or not node or depth > MAX_ROUTE_DEPTH then return nil end
         local id = node.widget_name
@@ -636,7 +812,7 @@ local function cheapest_path(goal, indexes, state, categories, budget)
                     local path = {}
                     for i = 1, #prefix do path[#path + 1] = prefix[i] end
                     for _ = existing + 1, need do path[#path + 1] = node end
-                    local cost = legal_path_cost(state, path, categories, budget, indexes)
+                    local cost = legal_path_cost(state, path, categories, budget, indexes,tick73,scratch82)
                     if cost then
                         if not best_cost or cost < best_cost then
                             best, best_cost = path, cost
@@ -691,9 +867,11 @@ function API.validate_selection(nodes, selection, progression, budget, categorie
     return true, state.spent
 end
 
-local function selected_talents(selected, nodes)
-    local result = {}
+local function selected_talents(selected, nodes,tick73,scratch82)
+    local result = scratch82 or {}
+    if scratch82 then for k in pairs(result) do result[k]=nil end end
     for _, node in ipairs(nodes or {}) do
+        if tick73 then tick73() end
         if selected[node.widget_name] and node.talent then result[node.talent] = true end
     end
     return result
@@ -711,15 +889,37 @@ local function matched_components(objective, talents)
     return matched
 end
 
-function API.score_objectives(objectives, talents, weapon_items, include_fulfilled)
+local function equipment_facts83(objectives,items,tick73)
+    local facts={match={}}
+    local ranged=items and items.slot_secondary
+    facts.ranged=ranged and ranged.item_type=="WEAPON_RANGED" or false
+    facts.voidstrike=false
+    for _,item in pairs(items or {}) do if is_voidstrike(item) then facts.voidstrike=true;break end end
+    for _,objective in ipairs(objectives or {}) do
+        if tick73 then tick73() end
+        if objective.weapon_pattern then
+            local matched=false
+            for _,item in pairs(items or {}) do if weapon_matches(item,objective.weapon_pattern) then matched=true;break end end
+            facts.match[objective]=matched
+        end
+    end
+    return facts
+end
+
+function API.score_objectives(objectives, talents, weapon_items, include_fulfilled,tick73,scratch82,facts83)
     -- One achievement may have several legal routes. Score its strongest
     -- applicable route once, using the current unfinished progress.
-    local hits = {}
+    local hits = scratch82 or {}
+    if scratch82 then for k in pairs(hits) do hits[k]=nil end end
     for _, objective in ipairs(objectives or {}) do
+        if tick73 then tick73() end
         local matched = false
         if objective.kind == "weapon" then
-            for _, item in pairs(weapon_items or {}) do
-                if weapon_matches(item, objective.weapon_pattern) then matched = true; break end
+            if facts83 then matched=facts83.match[objective]==true
+            else
+                for _, item in pairs(weapon_items or {}) do
+                    if weapon_matches(item, objective.weapon_pattern) then matched = true; break end
+                end
             end
         elseif objective.kind == "default_blitz" then
             matched = true
@@ -728,13 +928,17 @@ function API.score_objectives(objectives, talents, weapon_items, include_fulfill
             end
         elseif objective.kind == "accuracy_empty" then
             local ranged = weapon_items and weapon_items.slot_secondary
-            local valid = ranged and ranged.item_type == "WEAPON_RANGED"
+            local valid
+            if facts83 then valid=facts83.ranged else valid=ranged and ranged.item_type=="WEAPON_RANGED" end
             local no_regen = not talents.veteran_aura_gain_ammo_on_elite_kill_improved and
                 not talents.veteran_aura_gain_ammo_on_elite_kill
             matched = valid and no_regen and true or false
         elseif objective.kind == "headshot_fast" then
-            for _, item in pairs(weapon_items or {}) do
-                if is_voidstrike(item) then matched = true; break end
+            if facts83 then matched=facts83.voidstrike
+            else
+                for _, item in pairs(weapon_items or {}) do
+                    if is_voidstrike(item) then matched = true; break end
+                end
             end
             matched = matched or talents.psyker_grenade_throwing_knives == true
         elseif objective.kind == "headshot_serial" then
@@ -749,9 +953,12 @@ function API.score_objectives(objectives, talents, weapon_items, include_fulfill
                 if talents[name] == true then matched = true; break end
             end
             if matched and objective.weapon_pattern then
-                matched=false
-                for _,item in pairs(weapon_items or {}) do
-                    if weapon_matches(item,objective.weapon_pattern) then matched=true;break end
+                if facts83 then matched=facts83.match[objective]==true
+                else
+                    matched=false
+                    for _,item in pairs(weapon_items or {}) do
+                        if weapon_matches(item,objective.weapon_pattern) then matched=true;break end
+                    end
                 end
             end
         end
@@ -760,10 +967,13 @@ function API.score_objectives(objectives, talents, weapon_items, include_fulfill
             local existing = hits[id]
             local class=objective.is_class~=false
             local priority,effort=objective.priority or 0,objective.effort or 1
-            if not existing or (existing.is_class==false and class)
-                or existing.is_class==class and (effort<existing.effort
-                    or effort==existing.effort and priority>existing.priority) then
-                hits[id]={is_class=class,priority=priority,effort=effort}
+            local old_class=existing and existing.is_class~=false
+            local old_effort=existing and (existing.effort or 1)
+            local old_priority=existing and (existing.priority or 0)
+            if not existing or (not old_class and class)
+                or old_class==class and (effort<old_effort
+                    or effort==old_effort and priority>old_priority) then
+                hits[id]=objective
             end
         end
     end
@@ -771,12 +981,14 @@ function API.score_objectives(objectives, talents, weapon_items, include_fulfill
     local fulfilled,class_fulfilled
     if include_fulfilled~=false then fulfilled={};class_fulfilled={} end
     for id, item in pairs(hits) do
-        if item.is_class then
+        if tick73 then tick73() end
+        if item.is_class~=false then
             count = count + 1
             if class_fulfilled then class_fulfilled[#class_fulfilled+1]=id end
-            time_proxy = time_proxy + item.effort
-            reward = reward + item.priority
-            practical=practical+100+math.floor(125*(1-math.min(1,math.max(0,item.effort)))+.5)
+            local effort=item.effort or 1
+            time_proxy = time_proxy + effort
+            reward = reward + (item.priority or 0)
+            practical=practical+100+math.floor(125*(1-math.min(1,math.max(0,effort)))+.5)
         else
             other_count = other_count + 1
         end
@@ -784,6 +996,7 @@ function API.score_objectives(objectives, talents, weapon_items, include_fulfill
     end
     if fulfilled then table.sort(fulfilled);for i=#fulfilled,51,-1 do fulfilled[i]=nil end end
     if class_fulfilled then table.sort(class_fulfilled) end
+    if scratch82 then for k in pairs(hits) do hits[k]=nil end end
     return count + other_count, time_proxy, reward, fulfilled, other_count, count, practical, class_fulfilled
 end
 
@@ -830,13 +1043,40 @@ local function penance_support(objectives,talents)
     return support
 end
 
-local function score_state(state, objectives, nodes, equipment, inherited)
-    local talents = selected_talents(state.selected, nodes)
+local function score_state(state, objectives, by_widget, equipment, inherited,tick73,scratch82,facts83)
+    local talents=scratch82.talents
+    for name in pairs(talents) do talents[name]=nil end
+    -- normalize_selection45 has already established unique widget names.
+    -- Enumerate actual selected nodes rather than all nodes in the native tree.
+    for id in pairs(state.selected) do
+        if tick73 then tick73() end
+        local node=by_widget[id]
+        if node and node.talent then talents[node.talent]=true end
+    end
     for name,enabled in pairs(inherited or {}) do if enabled then talents[name]=true end end
-    local _, time_proxy, reward, _, extra, class_count, practical = API.score_objectives(objectives, talents, equipment, false)
-    return {count = class_count, practical = practical, time = time_proxy, reward = reward,
-        combat = state.combat, survival = state.survival or 0, extra_count = extra,
-        penance_support = penance_support(objectives, talents)}
+    local parts,encoded=scratch82.parts,scratch82.encoded
+    local n=0
+    for name in pairs(talents) do
+        local part=encoded[name]
+        if not part then part=type(name)..":"..#tostring(name)..":"..tostring(name);encoded[name]=part end
+        n=n+1;parts[n]=part
+    end
+    for i=#parts,n+1,-1 do parts[i]=nil end
+    table.sort(parts)
+    local key=table.concat(parts)
+    local value=scratch82.memo[key]
+    if not value then
+        local _,time_proxy,reward,_,extra,class_count,practical=API.score_objectives(objectives,talents,equipment,false,tick73,scratch82.hits,facts83)
+        value={count=class_count,practical=practical,time=time_proxy,reward=reward,extra_count=extra,penance_support=penance_support(objectives,talents)}
+        local slot=scratch82.next
+        local old=scratch82.ring[slot]
+        if old then scratch82.memo[old]=nil end
+        scratch82.ring[slot]=key;scratch82.memo[key]=value;scratch82.next=slot%512+1
+    end
+    -- Combat/survival can depend on the actual path and are never memoized
+    -- by talent presence. Keep the candidate's exact path-dependent scores.
+    return {count=value.count,practical=value.practical,time=value.time,reward=value.reward,
+        combat=state.combat,survival=state.survival or 0,extra_count=value.extra_count,penance_support=value.penance_support}
 end
 
 local function is_better(a, b)
@@ -850,6 +1090,9 @@ local function is_better(a, b)
     if (a.penance_support or 0) ~= (b.penance_support or 0) then
         return (a.penance_support or 0) > (b.penance_support or 0)
     end
+    if (a.retained_ability92 or 0)~=(b.retained_ability92 or 0) then
+        return (a.retained_ability92 or 0)>(b.retained_ability92 or 0)
+    end
     -- Next: damage proxy, off-tank survival, then progress/reward tie-breaks.
     if (a.combat or 0) ~= (b.combat or 0) then return (a.combat or 0) > (b.combat or 0) end
     if (a.survival or 0) ~= (b.survival or 0) then return (a.survival or 0) > (b.survival or 0) end
@@ -861,11 +1104,17 @@ local function is_better(a, b)
 end
 API.better_score = is_better
 
-local function node_index(nodes)
-    local by_widget, by_talent = {}, {}
+local function node_index(nodes,tick73)
+    local by_widget, by_talent = {[false]={}}, {}
+    local inverse=by_widget[false]
     for _, node in ipairs(nodes or {}) do
+        if tick73 then tick73() end
         if type(node) == "table" and type(node.widget_name) == "string" then
             by_widget[node.widget_name] = node
+            local incompatible=type(node.requirements)=="table" and node.requirements.incompatible_talent or nil
+            if incompatible~=nil then
+                local list=inverse[incompatible] or {};list[#list+1]=node.widget_name;inverse[incompatible]=list
+            end
             if node.talent and node.talent ~= "not_selected" then
                 local entries = by_talent[node.talent] or {}
                 entries[#entries + 1] = node
@@ -876,13 +1125,59 @@ local function node_index(nodes)
     return by_widget, by_talent
 end
 
-local function fingerprint(state)
+local function fingerprint(state,workspace)
     if state._hotfix31_fingerprint then return state._hotfix31_fingerprint end
-    local names = {}
-    for id, tier in pairs(state.selected) do names[#names + 1] = id .. ":" .. tostring(tier) .. ":" .. tostring(state.choices[id]) end
+    local names,fragments=workspace.parts,workspace.fragments
+    local n=0
+    for id,tier in pairs(state.selected) do
+        local by_tier=fragments[id]
+        if not by_tier then by_tier={};fragments[id]=by_tier end
+        local by_choice=by_tier[tier]
+        if not by_choice then by_choice={};by_tier[tier]=by_choice end
+        local choice=tostring(state.choices[id])
+        local part=by_choice[choice]
+        if not part then part=id..":"..tostring(tier)..":"..choice;by_choice[choice]=part end
+        n=n+1;names[n]=part
+    end
+    for i=#names,n+1,-1 do names[i]=nil end
     table.sort(names)
-    state._hotfix31_fingerprint = table.concat(names, "|")
+    state._hotfix31_fingerprint=table.concat(names,"|")
     return state._hotfix31_fingerprint
+end
+
+-- A compact exact DFS feasibility key. Each selected node contributes its
+-- ordinal/tier/choice (six bytes); no hash or truncated identity is used.
+-- Duplicate native talent names can make the last selected owner relevant
+-- to incompatibility. Include those exact owners, not path-dependent scores.
+local function feasibility_key83(state,workspace)
+    local parts=workspace.memo_parts
+    local n=0
+    for id,tier in pairs(state.selected) do
+        local ordinal=workspace.ordinal[id]
+        local choice=state.choices[id]
+        if not ordinal or ordinal>65535 or not integer(tier,1) or tier>65535 or not integer(choice,0) or choice>65535 then
+            return "F"..raw_signature({selected=state.selected,choices=state.choices,talents=state.talents},0,{})
+        end
+        local node_parts=workspace.memo_fragments[id]
+        if not node_parts then node_parts={};workspace.memo_fragments[id]=node_parts end
+        local fragment_key=tier*65536+choice
+        local fragment=node_parts[fragment_key]
+        if not fragment then
+            fragment=string.char(math.floor(ordinal/256),ordinal%256,math.floor(tier/256),tier%256,math.floor(choice/256),choice%256)
+            node_parts[fragment_key]=fragment
+        end
+        n=n+1;parts[n]=fragment
+    end
+    for i=#parts,n+1,-1 do parts[i]=nil end
+    table.sort(parts)
+    local key=table.concat(parts)
+    if #workspace.duplicates==0 then return "C"..key end
+    local owners=workspace.owners
+    for i,name in ipairs(workspace.duplicates) do
+        local id=state.talents[name] or ""
+        owners[i]=#id..":"..id
+    end
+    return "C"..key.."\000\000"..table.concat(owners)
 end
 
 local MAX_GOAL_SEARCH_STATES = 12
@@ -891,11 +1186,91 @@ local MAX_FILL_CHOICES = 12
 local MAX_ROUTE_CALLS_PER_TREE = 3200
 local MAX_NEW_STATES_PER_ROUND = 280
 
+-- Only a qualified direct-root primary pair is reserved before optional
+-- nodes. The same solver and cooperative owner explore all legal continuations.
+function API.ability_count92(state,index)
+    local f=index.by_widget[state.slots.slot_combat_ability]
+    local g=index.by_widget[state.slots.slot_grenade_ability]
+    if f and g and f.talent~=g.talent and f.ability~=g.ability then return 2 end
+    return (f or g) and 1 or 0
+end
+function API.ability_seeds92(index,budget,root,apply,rating,tick73)
+    local seeds={}
+    if budget==0 then root.rating=rating(root);return {root} end
+    for _,f in ipairs(index.entries) do
+        if tick73 then tick73() end
+        local first=apply(root,{f.node},f.choices.slot_combat_ability)
+        if budget==1 then
+            if first then first.rating=rating(first);seeds[#seeds+1]=first end
+            local single=apply(root,{f.node},f.choices.slot_grenade_ability)
+            if single then single.rating=rating(single);seeds[#seeds+1]=single end
+        elseif first then
+            for _,g in ipairs(index.entries) do
+                if tick73 then tick73() end
+                if g~=f then
+                    local pair=apply(first,{g.node},g.choices.slot_grenade_ability)
+                    if pair and API.ability_count92(pair,index)==2 then pair.rating=rating(pair);seeds[#seeds+1]=pair end
+                end
+            end
+        end
+    end
+    return seeds
+end
+
 local function search_tree(nodes, objectives, archetype, traits, categories, budget, equipment, options, inherited, preferred, inherited_slots67, accept67)
-    local function rating(state) return score_state(state,objectives,nodes,equipment,inherited) end
-    local by_widget, by_talent = node_index(nodes)
+    local tick73=options and options.tick73
+    local dual92=options and options.dual92
+    if dual92 and dual92.nodes~=nodes then dual92=nil end
+    -- Per-search scoring workspaces never escape into returned ratings.
+    local score_scratch82={talents={},hits={},parts={},encoded={},memo={},ring={},next=1}
+    local graph_cache=options and options.layout_cache83
+    local graph=graph_cache and graph_cache[nodes]
+    if not graph then
+        local by_widget,by_talent=node_index(nodes,tick73)
+        local ordered,ordinal,duplicates={},{},{}
+        for _,node in ipairs(nodes) do ordered[#ordered+1]=node end
+        table.sort(ordered,function(a,b)return a.widget_name<b.widget_name end)
+        for i,node in ipairs(ordered) do ordinal[node.widget_name]=i end
+        for name,list in pairs(by_talent) do if #list>1 then duplicates[#duplicates+1]=name end end
+        table.sort(duplicates)
+        graph={by_widget=by_widget,by_talent=by_talent,ordered=ordered,ordinal=ordinal,duplicates=duplicates}
+        if graph_cache then graph_cache[nodes]=graph end
+    end
+    local by_widget,by_talent=graph.by_widget,graph.by_talent
+    local workspace83={parts={},fragments={},memo_parts={},memo_fragments={},ordinal=graph.ordinal,duplicates=graph.duplicates,owners={}}
+    local node_scores83={}
+    local facts83=options and options.equipment_facts83 or equipment_facts83(objectives,equipment,tick73)
+    local prior_abilities92
+    if dual92 then
+        prior_abilities92={}
+        local prior=options.seed_selection68 or preferred or {}
+        for _,entry in ipairs(dual92.entries) do
+            local name=entry.node.widget_name
+            local data=prior[name] and selection_data(entry.node,prior[name])
+            if data then prior_abilities92[name]=target_slot(entry.node,data.choice) end
+        end
+    end
+    local function rating(state)
+        if not state.rating then
+            state.rating=score_state(state,objectives,by_widget,equipment,inherited,tick73,score_scratch82,facts83)
+            if dual92 then
+                local retained=0
+                for name,slot in pairs(prior_abilities92) do
+                    if state.selected[name] and state.slots[slot]==name then retained=retained+1 end
+                end
+                state.rating.retained_ability92=retained
+            end
+        end
+        return state.rating
+    end
+    local function state_key83(state) return fingerprint(state,workspace83) end
+    local function memo_key83(state) return feasibility_key83(state,workspace83) end
+    local function apply83(state,path,choice,scratch)
+        return apply_path(state,path,archetype,traits,categories,budget,by_widget,choice,scratch,node_scores83)
+    end
     local goals, compound_goals = {}, {}
     for _, objective in ipairs(objectives) do
+        if tick73 then tick73() end
         for _, name in ipairs(objective.any_of or {}) do
             for _, node in ipairs(by_talent[name] or {}) do
                 goals[node.widget_name] = node
@@ -930,13 +1305,43 @@ local function search_tree(nodes, objectives, archetype, traits, categories, bud
     for _, node in pairs(goals) do ordered_goals[#ordered_goals + 1] = node end
     table.sort(ordered_goals, function(a,b) return a.widget_name < b.widget_name end)
     local states, best, best_score = {state_new(preferred,nil,inherited_slots67)}, state_new(preferred,nil,inherited_slots67), nil
+    local ability_seeds92
+    if dual92 then
+        ability_seeds92=API.ability_seeds92(dual92,budget,states[1],apply83,rating,tick73)
+        if #ability_seeds92==0 then
+            best.allocation_status66='LOCAL_SEARCH_EXHAUSTED68'
+            best.allocation_blocker66='DAUNTLESS_ROOT_PAIR_UNQUALIFIED92'
+            return best
+        end
+        table.sort(ability_seeds92,function(a,b)
+            if is_better(a.rating,b.rating) then return true end
+            if is_better(b.rating,a.rating) then return false end
+            return state_key83(a)<state_key83(b)
+        end)
+        states={};for i=1,math.min(MAX_GOAL_SEARCH_STATES,#ability_seeds92) do states[i]=ability_seeds92[i] end
+        best=states[1];best_score=rating(best)
+    end
+    local route_scratch82=state_new()
+    local route_cache83=setmetatable({},{__mode="k"})
+    local route_cached83=0
+    local function route83(node,state)
+        local by_goal=route_cache83[state]
+        local entry=by_goal and by_goal[node]
+        if entry then return entry.path,entry.cost end
+        local path,cost=cheapest_path(node,by_widget,state,categories,budget,tick73,route_scratch82)
+        if route_cached83>=128 then route_cache83=setmetatable({},{__mode="k"});route_cached83=0;by_goal=nil end
+        if not by_goal then by_goal={};route_cache83[state]=by_goal end
+        by_goal[node]={path=path,cost=cost};route_cached83=route_cached83+1
+        return path,cost
+    end
     local route_calls = 0
     local shared=options and options.allocation_work67
     local route_limit=shared and math.max(0,math.min(inherited_slots67 and 480 or MAX_ROUTE_CALLS_PER_TREE,6400-(shared.route_calls or 0))) or MAX_ROUTE_CALLS_PER_TREE
     local function route_tick()
+        if mod.performance73 then mod.performance73.add("planner_beam_routes82") end
         route_calls=route_calls+1
         if shared then shared.route_calls=(shared.route_calls or 0)+1 end
-        if options and options.yield_per_point and route_calls%24==0 then coroutine.yield() end
+        if tick73 then tick73() elseif options and options.yield_per_point and route_calls%24==0 then coroutine.yield() end
     end
     local function compound_build(state, route)
         for _, talent in ipairs(route.talents) do
@@ -945,11 +1350,11 @@ local function search_tree(nodes, objectives, archetype, traits, categories, bud
                 for _, node in ipairs(by_talent[talent] or {}) do
                     if route_calls >= route_limit then break end
                     route_tick()
-                    local path, cost = cheapest_path(node, by_widget, state, categories, budget)
+                    local path, cost = route83(node,state)
                     if path and (not best_cost or cost < best_cost) then best_path, best_cost = path, cost end
                 end
                 if not best_path then return nil end
-                state = apply_path(state, best_path, archetype, traits, categories, budget, by_widget)
+                state = apply83(state,best_path)
                 if not state then return nil end
             end
         end
@@ -965,7 +1370,7 @@ local function search_tree(nodes, objectives, archetype, traits, categories, bud
             end
             local function consider(next_state)
                 if next_state and next_state.spent > state.spent then
-                    local key = fingerprint(next_state)
+                    local key = state_key83(next_state)
                     if not unique[key] then
                         unique[key] = true
                         next_state.rating = rating(next_state)
@@ -976,16 +1381,18 @@ local function search_tree(nodes, objectives, archetype, traits, categories, bud
             -- Compare a complete legal compound route before the beam can
             -- discard the first half for making no immediate progress.
             for _, route in ipairs(compound_goals) do
+                if tick73 then tick73() end
                 if route_calls >= route_limit or #candidates >= MAX_NEW_STATES_PER_ROUND then break end
                 consider(compound_build(state, route))
             end
             for _, node in ipairs(ordered_goals) do
+                if tick73 then tick73() end
                 if route_calls >= route_limit or #candidates >= MAX_NEW_STATES_PER_ROUND then break end
                 if not state.selected[node.widget_name] then
                     route_tick()
-                    local path, cost = cheapest_path(node, by_widget, state, categories, budget)
+                    local path, cost = route83(node,state)
                     if path and cost and state.spent + cost <= budget then
-                        consider(apply_path(state, path, archetype, traits, categories, budget, by_widget))
+                        consider(apply83(state,path))
                     end
                 end
             end
@@ -995,13 +1402,14 @@ local function search_tree(nodes, objectives, archetype, traits, categories, bud
             if is_better(a.rating,b.rating) then return true end
             if is_better(b.rating,a.rating) then return false end
             if a.spent ~= b.spent then return a.spent < b.spent end
-            return fingerprint(a) < fingerprint(b)
+            return state_key83(a) < state_key83(b)
         end)
         states = {}
         -- Diversity: keep contenders with different selected primary talents.
         local diverse, keep = {}, {}
         for _, item in ipairs(candidates) do
-            local signature = fingerprint(item)
+            if tick73 then tick73() end
+            local signature = state_key83(item)
             local branches={}
             for _,selected in pairs(item.groups) do branches[#branches+1]=selected end
             table.sort(branches)
@@ -1016,7 +1424,7 @@ local function search_tree(nodes, objectives, archetype, traits, categories, bud
             end
             if #states >= MAX_GOAL_SEARCH_STATES then break end
         end
-        if options and options.yield_per_point then coroutine.yield() end
+        if tick73 then tick73() elseif options and options.yield_per_point then coroutine.yield() end
     end
     for _, state in ipairs(states) do
         local value = rating(state)
@@ -1029,13 +1437,13 @@ local function search_tree(nodes, objectives, archetype, traits, categories, bud
         for _, node in ipairs(ordered_goals) do
             if route_calls >= route_limit then break end
             route_tick()
-            local path, cost = cheapest_path(node, by_widget, best, categories, budget)
+            local path, cost = route83(node,best)
             if path and cost and (not best_cost or cost < best_cost) then
                 promising, best_cost = path, cost
             end
         end
         if promising then
-            local next_state = apply_path(best, promising, archetype, traits, categories, budget, by_widget)
+            local next_state = apply83(best,promising)
             if next_state then best = next_state end
         end
     end
@@ -1047,17 +1455,17 @@ local function search_tree(nodes, objectives, archetype, traits, categories, bud
         if a.spent~=b.spent then return a.spent>b.spent end
         if is_better(a.rating,b.rating) then return true end
         if is_better(b.rating,a.rating) then return false end
-        return fingerprint(a)<fingerprint(b)
+        return state_key83(a)<state_key83(b)
     end
     local work=options and options.allocation_work67 or {probes=0,states=0}
     local function probe()
         work.probes=work.probes+1
-        if options and options.yield_per_point and work.probes%24==0 then
+        if tick73 then tick73() elseif options and options.yield_per_point and work.probes%24==0 then
             coroutine.yield("SEARCH_INCOMPLETE68")
         end
     end
-    local ordered={};for _,node in ipairs(nodes) do ordered[#ordered+1]=node end
-    table.sort(ordered,function(a,b)return a.widget_name<b.widget_name end)
+    route_cache83=nil;route_scratch82=nil
+    local ordered=graph.ordered
     local seeds={best}
     for i=1,math.min(3,#states) do seeds[#seeds+1]=states[i] end
     -- Reconstruct a legal saved/live seed using real choices and prerequisites.
@@ -1067,6 +1475,7 @@ local function search_tree(nodes, objectives, archetype, traits, categories, bud
         local seed=state_new(selection,nil,inherited_slots67)
         local wanted,total={},0
         for _,node in ipairs(ordered) do
+            if tick73 then tick73() end
             if selection[node.widget_name] then
                 local data=selection_data(node,selection[node.widget_name])
                 if not data then return nil end
@@ -1081,7 +1490,7 @@ local function search_tree(nodes, objectives, archetype, traits, categories, bud
                 local data=wanted[node.widget_name]
                 if data and (seed.selected[node.widget_name] or 0)<data.tier
                     and is_available(node,seed,by_widget,categories,budget,data.choice) then
-                    local child=apply_path(seed,{node},archetype,traits,categories,budget,by_widget,data.choice)
+                    local child=apply83(seed,{node},data.choice)
                     if child then seed=child;remaining=remaining-1;moved=true end
                 end
             end
@@ -1090,26 +1499,44 @@ local function search_tree(nodes, objectives, archetype, traits, categories, bud
         return seed
     end
     local replayed=replay_seed68(options and options.seed_selection68 or preferred)
-    if replayed then table.insert(seeds,2,replayed) end
-    -- The empty legal root ensures alternatives discarded by the heuristic
-    -- beam are still reachable, including zero-cost native prerequisites.
-    seeds[#seeds+1]=state_new(preferred,nil,inherited_slots67)
+    if replayed and (not dual92 or API.ability_count92(replayed,dual92)==math.min(2,budget)) then
+        table.insert(seeds,2,replayed)
+    end
+    -- All qualified pairs survive beam pruning as bounded legal DFS roots.
+    -- For other classes preserve the original empty-root alternative.
+    if dual92 then
+        for _,seed in ipairs(ability_seeds92) do seeds[#seeds+1]=seed end
+    else seeds[#seeds+1]=state_new(preferred,nil,inherited_slots67) end
     best.rating=rating(best)
     local best_fill,accepted=best,nil
     local active,expanded,ring={}, {}, {}
-    local memo_limit,memo_index=2048,1
-    local function remember68(key)
+    local scratch82=state_new(preferred,nil,inherited_slots67)
+    local path82={}
+    local perf82=mod.performance73
+    -- Keep the same total 2048 exact terminal witnesses. A separate bounded
+    -- ring for expensive exhausted subtrees prevents a burst of cheap leaves
+    -- from immediately evicting their much more costly ancestors.
+    local memo_limit,memo_index=1792,1
+    local expensive83,expensive_index83={},1
+    local function remember68(key,descendants)
         active[key]=nil
         if expanded[key] then return end
-        local old=ring[memo_index]
-        if old then expanded[old]=nil end
-        ring[memo_index]=key;expanded[key]=true
-        memo_index=memo_index%memo_limit+1
+        if descendants>=32 then
+            local old=expensive83[expensive_index83]
+            if old then expanded[old]=nil end
+            expensive83[expensive_index83]=key;expensive_index83=expensive_index83%256+1
+        else
+            local old=ring[memo_index]
+            if old then expanded[old]=nil end
+            ring[memo_index]=key;memo_index=memo_index%memo_limit+1
+        end
+        expanded[key]=true
     end
     local function enter(state)
-        local key=fingerprint(state)
+        local key=memo_key83(state)
         if active[key] or expanded[key] then return nil end
         active[key]='DISCOVERED';work.states=work.states+1
+        if perf82 then perf82.add("planner_dfs_states82") end
         state.rating=rating(state)
         if fill_better(state,best_fill) then best_fill=state end
         if state.spent==budget then
@@ -1118,7 +1545,7 @@ local function search_tree(nodes, objectives, archetype, traits, categories, bud
             -- completes; only then may a different main branch be tried.
             if not accept67 or accept67(state) then accepted=state;return nil end
         end
-        return {state=state,key=key,edges={},node_index=1,choice_index=1,next=1,phase='ENUMERATE'}
+        return {state=state,key=key,entered83=work.states,edges={},choices={},choices_ready82=false,node_index=1,choice_index=1,next=1,phase='ENUMERATE'}
     end
     local function expand68(frame)
         local state=frame.state
@@ -1126,8 +1553,8 @@ local function search_tree(nodes, objectives, archetype, traits, categories, bud
         while frame.node_index<=#ordered do
             local node=ordered[frame.node_index]
             local choices=frame.choices
-            if not choices then
-                choices={}
+            if not frame.choices_ready82 then
+                for i=#choices,1,-1 do choices[i]=nil end
                 if node.type~='start' and (state.selected[node.widget_name] or 0)<max_tier(node) then
                     local old=state.choices[node.widget_name]
                     if old~=nil then choices[1]=old
@@ -1136,32 +1563,42 @@ local function search_tree(nodes, objectives, archetype, traits, categories, bud
                         if has_choices(node) then for i=1,#node.choices do choices[#choices+1]=i end end
                     end
                 end
-                frame.choices=choices
+                frame.choices_ready82=true
                 probe()
             end
             local choice=choices[frame.choice_index]
             if choice==nil then
-                frame.node_index=frame.node_index+1;frame.choice_index=1;frame.choices=nil
+                frame.node_index=frame.node_index+1;frame.choice_index=1;frame.choices_ready82=false
             else
                 -- Save the enumeration position before yielding. On resume
                 -- this exact native choice is consumed once, not restarted.
                 probe()
                 if is_available(node,state,by_widget,categories,budget,choice) then
-                    local child=apply_path(state,{node},archetype,traits,categories,budget,by_widget,choice)
-                    local key=child and fingerprint(child)
+                    path82[1]=node
+                    local child=apply83(state,path82,choice,scratch82)
+                    if perf82 then perf82.add("planner_dfs_scratch82") end
+                    local key=child and memo_key83(child)
                     if key and not active[key] and not expanded[key] then
-                        frame.edges[#frame.edges+1]={node=node,choice=choice,spent=child.spent,rating=rating(child),key=key}
+                        -- The rating contains scalars only. Never retain the
+                        -- scratch selection, history, maps or temporary node.
+                        frame.edges[#frame.edges+1]={node=node,choice=choice,spent=child.spent,rating=rating(child),key=key,order=state_key83(child)}
+                        if perf82 then perf82.add("planner_dfs_edges82") end
                     end
                 end
                 frame.choice_index=frame.choice_index+1
             end
         end
+        -- Release the last scratch projection before nested specialization or
+        -- another frame; the reusable maps are owned by this search only.
+        for _,field in ipairs(scratch_fields82) do for k in pairs(scratch82[field]) do scratch82[field][k]=nil end end
+        scratch82.rating=nil;scratch82._hotfix31_fingerprint=nil;path82[1]=nil
         table.sort(frame.edges,function(a,b)
             if a.spent~=b.spent then return a.spent>b.spent end
             if is_better(a.rating,b.rating) then return true end
             if is_better(b.rating,a.rating) then return false end
-            return a.key<b.key
+            return a.order<b.order
         end)
+        for _,edge in ipairs(frame.edges) do edge.order=nil end
         frame.phase='EXPLORE'
     end
     for _,seed in ipairs(seeds) do
@@ -1173,12 +1610,24 @@ local function search_tree(nodes, objectives, archetype, traits, categories, bud
             if frame.phase=='ENUMERATE' then expand68(frame) end
             local edge=frame.edges[frame.next]
             if not edge then
-                remember68(frame.key);stack[#stack]=nil
+                remember68(frame.key,work.states-frame.entered83);stack[#stack]=nil
             else
                 frame.next=frame.next+1;probe()
                 if not active[edge.key] and not expanded[edge.key] then
-                    local child=apply_path(frame.state,{edge.node},archetype,traits,categories,budget,by_widget,edge.choice)
-                    if child then local next_frame=enter(child);if next_frame then stack[#stack+1]=next_frame end end
+                    path82[1]=edge.node
+                    local child=apply83(frame.state,path82,edge.choice)
+                    path82[1]=nil
+                    if child then
+                        -- Both paths use the same immutable parent, native
+                        -- node and explicit choice. Reuse only the exact
+                        -- selection and scalar path-score witness.
+                        if memo_key83(child)==edge.key and child.spent==edge.spent
+                            and child.combat==edge.rating.combat and child.survival==edge.rating.survival then
+                            child.rating=edge.rating
+                            if perf82 then perf82.add("planner_dfs_rating_reuse82") end
+                        end
+                        local next_frame=enter(child);if next_frame then stack[#stack+1]=next_frame end
+                    end
                 end
             end
         end
@@ -1192,21 +1641,8 @@ local function search_tree(nodes, objectives, archetype, traits, categories, bud
     return best
 end
 
-function API.plan(profile, runtime, weapon_items, layout, specialization, app, parser, options)
-    if not profile or type(layout) ~= "table" or type(layout.nodes) ~= "table" then
-        return nil, {error = "main_layout_missing"}
-    end
-    local archetype = class_name(profile)
-    local budget = exact_budget(profile, 1)
-    local expertise_budget = exact_budget(profile, 2)
-    if not specialization and expertise_budget~=0 then return nil,{error="SPECIALIZATION_UNVERIFIED"} end
-    if budget == nil or (specialization and exact_budget(profile, 2) == nil) then
-        return nil, {error = "unknown_native_point_budget"}
-    end
-    local preferred, selection_reason = API.normalize_selection45(profile, profile.selected_nodes, layout, specialization)
-    if not preferred then return nil, {error = selection_reason} end
-    local available = options and options.available_items or weapon_items
-    local objectives, mapping = API.objectives(runtime, archetype, app, weapon_items, available)
+local function planning_traits83(profile,runtime,weapon_items)
+    local archetype=class_name(profile)
     local traits = {}
     if archetype == "veteran" and runtime and runtime.definitions and
         runtime.definitions.veteran_2_no_missed_shots_empty_ammo and
@@ -1217,18 +1653,86 @@ function API.plan(profile, runtime, weapon_items, layout, specialization, app, p
     for _, item in pairs(weapon_items or {}) do
         for trait in pairs(tokens_for_weapon(item, archetype)) do traits[trait] = true end
     end
+    return traits
+end
+
+-- This is a pure signature of the actual talent-search dependencies, not of
+-- item quality, gear UUID, Mastery or the final physical proposal. All other
+-- inputs (layout, native profile/budgets, runtime/objectives, seed) are held
+-- by the one managed proposal owner. No reuse across proposal generations.
+function API.search_equivalence83(profile,runtime,items,objectives,tick73)
+    local traits=planning_traits83(profile,runtime,items)
+    local facts=equipment_facts83(objectives,items,tick73)
+    local bits={facts.ranged and "1" or "0",facts.voidstrike and "1" or "0"}
+    for _,objective in ipairs(objectives or {}) do bits[#bits+1]=facts.match[objective] and "1" or "0" end
+    return raw_signature(traits,0,{}).."|"..table.concat(bits)
+end
+
+function API.plan(profile, runtime, weapon_items, layout, specialization, app, parser, options)
+    if not profile or type(layout) ~= "table" or type(layout.nodes) ~= "table" then
+        return nil, {error = "main_layout_missing"}
+    end
+    local tick73=options and options.tick73
+    local archetype = class_name(profile)
+    local budget = exact_budget(profile, 1)
+    local expertise_budget = exact_budget(profile, 2)
+    if not specialization and expertise_budget~=0 then return nil,{error="SPECIALIZATION_UNVERIFIED"} end
+    if budget == nil or (specialization and exact_budget(profile, 2) == nil) then
+        return nil, {error = "unknown_native_point_budget"}
+    end
+    local preferred, selection_reason = API.normalize_selection45(profile, profile.selected_nodes, layout, specialization,tick73)
+    if not preferred then return nil, {error = selection_reason} end
+    local available = options and options.available_items or weapon_items
+    local objectives,mapping
+    if options and options.objectives73 and options.mapping73 then objectives,mapping=options.objectives73,options.mapping73
+    else objectives,mapping=API.objectives(runtime,archetype,app,weapon_items,available,tick73) end
+    local traits=planning_traits83(profile,runtime,weapon_items)
     local categories = classify_categories(app, archetype)
     options=options or {}
     options.allocation_work67={probes=0,states=0,route_calls=0}
+    options.layout_cache83=options.layout_cache83 or {}
+    options.equipment_facts83=equipment_facts83(objectives,weapon_items,tick73)
+    options.dual92=nil
+    if archetype=='dauntless' and options.managed_ability_policy92~=false then
+        local reason
+        options.dual92,reason=API.dauntless_index92(profile,layout,tick73)
+        if not options.dual92 then return nil,{error=reason} end
+    end
+    local failed_spec83,failed_ring83,failed_next83={},{},1
     local paired_spec67
     local function accept_main67(candidate)
+        if options.dual92 and API.ability_count92(candidate,options.dual92)~=math.min(2,budget) then return false end
         if not specialization or expertise_budget==0 then return true end
+        local inherited=selected_talents(candidate.selected,layout.nodes,tick73)
+        -- Exhaustion of the exact local specialization feasibility problem
+        -- is independent of the order in which the beam/DFS explored it.
+        -- Cache only that terminal local exhaustion, not interruption, a
+        -- partial result or failure of merged native validation.
+        local calls=options.allocation_work67.route_calls or 0
+        local route_limit=math.max(0,math.min(480,6400-calls))
+        local key=raw_signature(inherited,0,{}).."|"..raw_signature(candidate.slots,0,{}).."|"..route_limit
+        local exhausted=failed_spec83[key]
+        if exhausted then
+            -- Preserve the original shared heuristic route budget accounting
+            -- even when the exact terminal feasibility result is reused.
+            options.allocation_work67.route_calls=calls+exhausted
+            options._hotfix31_route_calls=(options._hotfix31_route_calls or 0)+exhausted
+            return false
+        end
         local result=search_tree(specialization.nodes,objectives,archetype,traits,categories,
-            expertise_budget,weapon_items,options,selected_talents(candidate.selected,layout.nodes),preferred,candidate.slots)
-        if result.allocation_status66~="FULL" or result.spent~=expertise_budget then return false end
+            expertise_budget,weapon_items,options,inherited,preferred,candidate.slots)
+        if result.allocation_status66~="FULL" or result.spent~=expertise_budget then
+            if result.allocation_status66=="LOCAL_SEARCH_EXHAUSTED68" then
+                local old=failed_ring83[failed_next83]
+                if old then failed_spec83[old]=nil end
+                failed_ring83[failed_next83]=key;failed_spec83[key]=(options.allocation_work67.route_calls or 0)-calls
+                failed_next83=failed_next83%128+1
+            end
+            return false
+        end
         local merged=solver_selection(candidate)
         for name,data in pairs(solver_selection(result)) do merged[name]=data end
-        if not API.normalize_selection45(profile,merged,layout,specialization) then return false end
+        if not API.normalize_selection45(profile,merged,layout,specialization,tick73) then return false end
         paired_spec67=result;return true
     end
     local main = search_tree(layout.nodes, objectives, archetype, traits, categories,
@@ -1263,7 +1767,7 @@ function API.plan(profile, runtime, weapon_items, layout, specialization, app, p
             end
         end
     end
-    local snapshot, schema_reason = API.normalize_selection45(profile, selected, layout, specialization)
+    local snapshot, schema_reason = API.normalize_selection45(profile, selected, layout, specialization,tick73)
     if not snapshot then return nil, {error = schema_reason} end
     if not parser or type(parser.validate_talent_layouts) ~= "function" then return nil, {error = "native_validation_unavailable"} end
     local layouts = {layout}
@@ -1273,6 +1777,7 @@ function API.plan(profile, runtime, weapon_items, layout, specialization, app, p
     for _, tree in ipairs(layouts) do
         local part, before = {}, {}
         for _, node in ipairs(tree.nodes) do
+            if tick73 then tick73() end
             local data = snapshot[node.widget_name]
             if data then
                 part[node.widget_name] = {tier = data.tier, choice = data.choice}
@@ -1290,18 +1795,27 @@ function API.plan(profile, runtime, weapon_items, layout, specialization, app, p
         for name in pairs(part) do if not before[name] then return nil, {error = "native_validation_added_node"} end end
     end
     selected = snapshot
+    local ability_status92,ability_witness92
+    if options.dual92 then
+        local qualified
+        qualified,ability_status92,ability_witness92=API.managed_ability92(profile,selected,layout,specialization,false,tick73,options.dual92)
+        if not qualified then return nil,{error=ability_status92} end
+    end
     local combined = {}
     for _, node in ipairs(layout.nodes) do combined[#combined + 1] = node end
     if specialization then
         for _, node in ipairs(specialization.nodes or {}) do combined[#combined + 1] = node end
     end
-    local chosen_talents = selected_talents(selected, combined)
+    local chosen_talents = selected_talents(selected, combined,tick73)
     local total_count, time_proxy, reward, fulfilled, extra_count, class_count, practical, class_fulfilled = API.score_objectives(objectives,
-        chosen_talents, weapon_items)
+        chosen_talents, weapon_items,nil,tick73)
     local chordclaw_charges = chordclaw_penance_charges(objectives, chosen_talents)
     local combat = main.combat
     return selected, {
         point_budget = budget, point_spent = spent,
+        managed_ability_policy92=options.managed_ability_policy92~=false,
+        managed_ability_status92=ability_status92,managed_ability_witness92=ability_witness92,
+        retained_ability92=main.rating and main.rating.retained_ability92,
         expertise_budget = expertise_budget, expertise_spent = spec_spent,
         points_unspent=budget-spent, expertise_unspent=expertise_budget-spec_spent,
         allocation_status66=(spent==budget and spec_spent==expertise_budget) and "FULL" or "SEARCH_INCOMPLETE",
@@ -1355,6 +1869,10 @@ function API.verify_proposal(profile, selected, diagnostics, layout, specializat
             diagnostics.expertise_progression, spec_budget, {})
         if not spec_ok then return false, spec_err end
     end
+    if class_name(profile)=='dauntless' and diagnostics.managed_ability_policy92~=false then
+        local valid,why=API.managed_ability92(profile,selected,layout,specialization)
+        if not valid then return false,why end
+    end
     return true
 end
 
@@ -1406,9 +1924,9 @@ end
 -- HOTFIX42: score an already-saved preset using CURRENT class objectives.
 -- This is a pure read-only function; used to prevent cloning a familiar
 -- Skitarius build or a stale previous plan from winning by hysteresis alone.
-function API.evaluate_selection(profile, runtime, equipment, layout, specialization, app, selection, available_items)
+function API.evaluate_selection(profile, runtime, equipment, layout, specialization, app, selection, available_items,tick73,objectives73)
     local archetype = class_name(profile)
-    local objectives = API.objectives(runtime, archetype, app, equipment, available_items or equipment)
+    local objectives = objectives73 or API.objectives(runtime, archetype, app, equipment, available_items or equipment,tick73)
     local combined, traits = {}, {}
     for _, node in ipairs(layout and layout.nodes or {}) do combined[#combined + 1] = node end
     for _, node in ipairs(specialization and specialization.nodes or {}) do
@@ -1418,9 +1936,9 @@ function API.evaluate_selection(profile, runtime, equipment, layout, specializat
         for tag in pairs(tokens_for_weapon(item, archetype)) do traits[tag] = true end
     end
     local selected = type(selection) == "table" and selection or {}
-    local talent_set = selected_talents(selected, combined)
+    local talent_set = selected_talents(selected, combined,tick73)
     local _, time_proxy, reward, _, extra, class_count, practical, class_fulfilled = API.score_objectives(
-        objectives, talent_set, equipment)
+        objectives, talent_set, equipment,nil,tick73)
     local combat, survival = 0, 0
     for _, node in ipairs(layout and layout.nodes or {}) do
         local tiers = math.max(0, math.floor(tonumber(tier_of(selected[node.widget_name])) or 0))

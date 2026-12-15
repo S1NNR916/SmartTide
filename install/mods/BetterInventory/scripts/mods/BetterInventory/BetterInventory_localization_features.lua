@@ -1,4 +1,6 @@
 local localization = {
+    automatic_earned_mastery99 = { en = "Collect earned Mastery rewards", pl = "Odbieraj zdobyte nagrody Mastery" },
+    automatic_earned_mastery99_tooltip = { en = "Claim verified earned rewards independently of paid crafting and inventory purchases. Does not spend crafting materials or enable weapon sacrifice. Turning off stops new automatic reward work, not the native game report.", pl = "Odbiera potwierdzone zdobyte nagrody niezaleznie od platnego craftingu i zakupow. Nie wydaje materialow ani nie wlacza poswiecania broni. Wylaczenie zatrzymuje nowe automatyczne odbieranie nagrod, nie natywny raport gry." },
     automatic_curio_allow_manual_preset_migration31 = {
         en = "Allow verified Curio replacement in manual saved presets",
         pl = "Zezwalaj na potwierdzoną podmianę Curio w ręcznych presetach",

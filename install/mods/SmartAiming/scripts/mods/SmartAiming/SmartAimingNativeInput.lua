@@ -562,6 +562,73 @@ function M.live_validator(wt,wa,weapon,unit,clock)
         return name~=nil and (not crossbow or name==expected),name
     end
 end
+-- Native shell resource classification only; this does not request special
+-- loading or grant primary fire. Preserve the actual cost and charge pools.
+function M.native_shell_mode95(wt,current_name,slot,validate)
+    if not wt or not wt.actions or not wt.weapon_special_tweak_data or not slot then return nil end
+    local current=wt.actions[current_name]
+    local loader,name
+    for n,a in pairs(wt.actions) do
+        if type(a)=='table' and a.kind=='ranged_load_special' then
+            if loader then return nil end
+            loader,name=a,n
+        end
+    end
+    if not loader or not loader.reload_settings or loader.reload_settings.refill_amount~=1 then return nil end
+    if current==loader then return 'LOADING' end
+    local special=native_field146(slot,'special_active')
+    if special==true then return 'LOADED' end
+    if special~=false then return nil end
+    local tweak=wt.weapon_special_tweak_data
+    local max=tweak and tweak.max_num_charges
+    local cost=loader.reload_settings.cost
+    if max~=nil and not valid_resource(max) then return nil end
+    if max and max>0 then
+        local charges=native_field146(slot,'num_special_charges')
+        if not valid_resource(charges) or charges>max then return nil end
+        if charges<=0 then return 'UNAVAILABLE' end
+    elseif cost~=nil then
+        if not valid_resource(cost) or not valid_resource(slot.current_ammunition_reserve) then return nil end
+        if slot.current_ammunition_reserve<cost then return 'UNAVAILABLE' end
+    else
+        -- No proven independent resource contract: leave manual native input.
+        return nil
+    end
+    local key=loader.start_input
+    local raw=raw_step(wt,key,{weapon_extra_pressed=true},true)
+    if not raw or not validate then return 'RESOURCE_ONLY' end
+    if current then
+        local link=current.allowed_chain_actions and current.allowed_chain_actions[key]
+        if link and endpoint(link,name,validate,key,raw) then return 'AVAILABLE' end
+    elseif current_name=='none' and admitted(validate,key,raw,name) then return 'AVAILABLE' end
+    return 'RESOURCE_ONLY'
+end
+-- Exact native held hitscan lane, not weapon name, RPM or display profile.
+-- No stream/charge/burst conversion. A running non-hold fire mode stays native.
+function M.native_continuous_primary95(wt,current_name,validate)
+    local actions=wt and wt.actions
+    if not actions then return false end
+    local function continuous(name)
+        local a=actions[name]
+        return a and a.kind=='shoot_hit_scan' and not a.use_charge and not a.charge_template
+            and not a.burst and not a.burst_settings and a.total_time==math.huge
+            and raw_step(wt,a.stop_input,primary_false,false)=='action_one_hold'
+            and M.primary_raw(wt,a.start_input)=='action_one_hold'
+    end
+    local current=actions[current_name]
+    if current and is_shoot_action(current) then return continuous(current_name)==true end
+    if current and current.kind~='aim' or not current and current_name~='none' then return false end
+    if not validate then return false end
+    for n,a in pairs(actions) do
+        if continuous(n) then
+            local key=a.start_input
+            local link=current and current.allowed_chain_actions and current.allowed_chain_actions[key]
+            if current and link and endpoint(link,n,validate,key,'action_one_hold')
+                or not current and admitted(validate,key,'action_one_hold',n) then return true end
+        end
+    end
+    return false
+end
 function M.fire_route(wt,current_name,selected_name,validate)
     local actions=wt and wt.actions
     local selected=actions and actions[selected_name]
@@ -1012,6 +1079,16 @@ function M.new_lifecycle(shared,cache_value)
         local walking=state and (state.state_name=='walking' or state.state_name=='sprinting'
             or state.state_name=='dodging' or state.state_name=='sliding')
         active=active and walking and shared._health_alive(unit) and not (mod._wield_guard85 and mod._wield_guard85:active(t,unit))
+        -- Never start an ordinary synthetic reload over the legitimate native
+        -- shell mode. In particular P4's charged special is not ordinary ammo.
+        local empty95=ok and type(clip)=='number' and clip<=0
+        local shell95=(empty95 or current and current.kind=='ranged_load_special')
+            and M.native_shell_mode95(wt,wa.current_action_name,slot,valid)
+        if not pending and (shell95=='LOADING'
+            or empty95 and (shell95=='LOADED' or shell95=='AVAILABLE')) then
+            self.reload=nil
+            return true
+        end
         if self.reload then
             if self.reload.unit~=unit or self.reload.weapon~=wa.template_name or self.reload.ext~=ext or not active then
                 self.reload=nil;return owned

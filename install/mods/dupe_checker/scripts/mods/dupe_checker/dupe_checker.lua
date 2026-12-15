@@ -3,6 +3,9 @@ local mod = get_mod("dupe_checker")
 local Items = require("scripts/utilities/items")
 local WeaponTemplates = require("scripts/settings/equipment/weapon_templates/weapon_templates")
 local GearService = require("scripts/managers/data_service/services/gear_service")
+local MasterItems = require("scripts/backend/master_items")
+local perf81 = {requests=0,responses=0,stale=0,cancelled=0,materializations=0,filtered=0,rebuilds=0,errors=0}
+mod._inventory_perf81 = perf81
 
 -- Seconds to wait before retrying a failed inventory request, so a backend
 -- that is down is asked once in a while instead of once a frame.
@@ -421,7 +424,9 @@ local key_by_gear_id = {}
 -- Refetching is driven by these flags rather than by view transitions: the
 -- backend call is only worth making when something actually changed.
 local snapshot_stale = true
-local fetch_in_flight = false
+local fetch_in_flight = nil
+local snapshot_service = nil
+local snapshot_master_version = nil
 
 -- Set once the first fetch has answered. Until then the tally is empty, which
 -- is indistinguishable from "you own none of this" -- so every card, including
@@ -479,6 +484,26 @@ local function current_character_id()
 	return found and character_id or nil
 end
 
+-- The duplicate index needs only three native types. Unknown definitions or
+-- possible item_type overrides take the ordinary native materialization path.
+local function known_irrelevant81(raw, definitions)
+    if type(raw) ~= "table" or getmetatable(raw) ~= nil or type(definitions) ~= "table" then return false end
+    local instance = rawget(raw,"masterDataInstance")
+    if type(instance) ~= "table" or getmetatable(instance) ~= nil then return false end
+    local id = rawget(instance,"id")
+    if type(id) ~= "string" then return false end
+    local master = rawget(definitions,id)
+    local kind = type(master) == "table" and rawget(master,"item_type")
+    local overrides = rawget(instance,"overrides")
+    return type(kind) == "string" and kind ~= MELEE_ITEM_TYPE and kind ~= RANGED_ITEM_TYPE and kind ~= CURIO_ITEM_TYPE
+        and (not overrides or type(overrides) == "table" and getmetatable(overrides) == nil and rawget(overrides,"item_type") == nil)
+end
+
+local function item_key_from_raw81(raw,id)
+    local item = MasterItems.get_item_instance(raw,id)
+    return item_key(item)
+end
+
 local function refresh_snapshot()
 	local character_id = current_character_id()
 
@@ -504,60 +529,93 @@ local function refresh_snapshot()
 		invalidate_snapshot()
 	end
 
-	if fetch_in_flight or not snapshot_stale then
-		return
-	end
-
 	local gear = Managers.data_service and Managers.data_service.gear
-
-	if not gear then
-		return
-	end
-
-	local requested_at = invalidation_count
-
-	fetch_in_flight = true
-
-	gear:fetch_inventory(character_id):next(function(items)
-		fetch_in_flight = false
-
-		-- Switched characters while this was in the air, so this is an answer
-		-- about somebody else. Dropped whole: the switch already marked the
-		-- tally stale, so the next tick asks again for the character now in
-		-- front of the player.
-		if character_id ~= snapshot_character_id then
-			return
-		end
-
+	if not gear then return end
+	local version_ok, version = pcall(MasterItems.get_cached_version)
+	if not version_ok or version == nil then return end
+	if snapshot_service ~= gear or snapshot_master_version ~= version then
+		snapshot_service = gear
+		snapshot_master_version = version
+		snapshot_ready = false
 		table.clear(owned_by_key)
 		table.clear(key_by_gear_id)
+		generation = generation + 1
+		invalidate_snapshot()
+	end
+	local inflight = fetch_in_flight
+	if inflight and (inflight.service ~= gear or inflight.promise:is_canceled()) then
+		perf81.cancelled = perf81.cancelled + 1
+		fetch_in_flight = nil
+	end
+	if fetch_in_flight or not snapshot_stale then return end
+	-- A cache miss would cancel/restart the service-owned backend request.
+	if GameParameters and GameParameters.enable_backend_gear_cache==true
+		and not gear._cached_gear_list and gear._backend_gear_promise then return end
 
-		for gear_id, item in pairs(items) do
-			-- Per item, so one malformed entry costs its own count rather than
-			-- the whole snapshot.
-			local ok, key = pcall(item_key, item)
-
-			if ok and key then
-				owned_by_key[key] = (owned_by_key[key] or 0) + 1
-				key_by_gear_id[item.gear_id or gear_id] = key
+	-- Use the native consumer-owned fetch_gear promise itself. In the native
+	-- implementation cancel clears its queue without rejecting chained promises.
+	-- Holding only a fetch_inventory child could otherwise strand this latch.
+	local read_ok, promise = pcall(gear.fetch_gear,gear)
+	if not read_ok or not promise then
+		perf81.errors = perf81.errors + 1
+		retry_delay = RETRY_SECONDS
+		return
+	end
+	local token = {service=gear,character=character_id,version=version,serial=invalidation_count,promise=promise}
+	fetch_in_flight = token
+	perf81.requests = perf81.requests + 1
+	promise:next(function(raw_items)
+		perf81.responses = perf81.responses + 1
+		if fetch_in_flight ~= token then perf81.stale = perf81.stale + 1;return end
+		local current_ok, current_version = pcall(MasterItems.get_cached_version)
+		if token.character ~= current_character_id() or token.character ~= snapshot_character_id
+			or token.service ~= (Managers.data_service and Managers.data_service.gear)
+			or token.serial ~= invalidation_count or not current_ok or current_version ~= token.version then
+			fetch_in_flight = nil
+			perf81.stale = perf81.stale + 1
+			return
+		end
+		if type(raw_items) ~= "table" then fetch_in_flight=nil;perf81.errors=perf81.errors+1;retry_delay=RETRY_SECONDS;return end
+		local clock_ok, started = pcall(Application.query_performance_counter)
+		local definitions_ok, definitions = pcall(MasterItems.get_cached)
+		if not definitions_ok then definitions = nil end
+		-- The native inventory map is keyed by UUID, with the last eligible raw
+		-- row winning. Preserve that behavior, including a non-target duplicate.
+		local next_owned, next_keys = {}, {}
+		for gear_id, raw in pairs(raw_items) do
+			if type(raw)=="table" and (not raw.characterId or raw.characterId==token.character) then
+				local id = raw.uuid or gear_id
+				local old = next_keys[id]
+				if old then next_owned[old]=next_owned[old]-1;if next_owned[old]==0 then next_owned[old]=nil end end
+				next_keys[id]=nil
+				if known_irrelevant81(raw,definitions) then perf81.filtered=perf81.filtered+1
+				else
+					perf81.materializations=perf81.materializations+1
+					local ok,key=pcall(item_key_from_raw81,raw,id)
+					if not ok then
+						fetch_in_flight=nil;retry_delay=RETRY_SECONDS;perf81.errors=perf81.errors+1;return
+					end
+					if key then next_keys[id]=key;next_owned[key]=(next_owned[key] or 0)+1 end
+				end
 			end
 		end
-
-		snapshot_ready = true
-		generation = generation + 1
-
-		if invalidation_count == requested_at then
-			snapshot_stale = false
-		else
-			-- Gear moved while this was in the air, so the tally just built is
-			-- already behind. Go again rather than waiting for a redraw.
-			refresh_snapshot()
+		fetch_in_flight=nil
+		owned_by_key=next_owned;key_by_gear_id=next_keys
+		snapshot_ready=true;snapshot_stale=false;generation=generation+1
+		perf81.rebuilds=perf81.rebuilds+1
+		if clock_ok then
+			local ok,ms=pcall(Application.time_since_query,started)
+			if ok and type(ms)=="number" and ms>=0 and ms<math.huge then
+				perf81.rebuild_us=(perf81.rebuild_us or 0)+math.floor(ms*1000+0.5)
+			end
 		end
+	end,function()
+		if fetch_in_flight==token then fetch_in_flight=nil;retry_delay=RETRY_SECONDS;perf81.errors=perf81.errors+1 end
 	end):catch(function()
-		-- Left stale on purpose: better to retry than to show counts built from
-		-- a half-read inventory.
-		fetch_in_flight = false
-		retry_delay = RETRY_SECONDS
+		-- Errors inside our callback cannot clear a newer request's latch.
+		if fetch_in_flight==token then
+			fetch_in_flight=nil;snapshot_stale=true;retry_delay=RETRY_SECONDS;perf81.errors=perf81.errors+1
+		end
 	end)
 end
 
@@ -769,8 +827,17 @@ end)
 -- goes through one path with one set of guards -- notably, so a hook firing
 -- during an invalidation cannot start a request that races the one the game
 -- just cancelled.
-for _, event in ipairs({ "on_gear_created", "on_gear_deleted", "on_gear_updated", "invalidate_gear_cache" }) do
+for _, event in ipairs({ "on_gear_created", "on_gear_deleted", "on_gear_updated", "on_character_deleted", "invalidate_gear_cache", "reset" }) do
 	if GearService[event] then
-		mod:hook_safe(GearService, event, invalidate_snapshot)
+		local reset = event == "reset"
+		mod:hook_safe(GearService, event, function(service)
+			if service ~= (Managers.data_service and Managers.data_service.gear) then return end
+			invalidate_snapshot()
+			if reset then
+				if fetch_in_flight then perf81.cancelled=perf81.cancelled+1 end
+				fetch_in_flight=nil;snapshot_ready=false;snapshot_service=nil;snapshot_master_version=nil
+				table.clear(owned_by_key);table.clear(key_by_gear_id);generation=generation+1
+			end
+		end)
 	end
 end

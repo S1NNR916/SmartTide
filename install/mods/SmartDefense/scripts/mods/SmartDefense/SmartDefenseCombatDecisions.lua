@@ -2268,7 +2268,8 @@ parts[4] = function(shared)
         if not aim or not api or not api.run_family_optional or not mod._sms or not mod._sms.reach20 then return nil end
         return api:run_family_optional("Core.GauntletContact49",.0015,function(stop)
             if stop() then return nil end
-            local hint=aim.smartdefense_enemy_hint(ctx,ws,nil,now)
+            local pos,fwd=_camera(ctx)
+            local hint=aim.smartdefense_enemy_hint(ctx,ws,nil,now,{pos=pos,fwd=fwd,stop=stop})
             if not hint or not hint.unit or not HEALTH_ALIVE[hint.unit] or hint.disabler
                 or request and request.contact_unit49~=hint.unit then return nil end
             local native=mod._sms.action_timing
@@ -2279,7 +2280,13 @@ parts[4] = function(shared)
             if not request or request.stage~="hold" then
                 if normal.context~=ws.action_context_id146 or normal.start~=ws.action_start_t
                     or type(normal.at)~="number" or now<normal.at or now-normal.at>CFG.MOVE_CAPTURE_TTL
-                    or native.native_admission146(ws,ctx,"zoom_shoot","action_shoot_zoomed",native.fixed_time(ws),"action_one_pressed")~=true then return nil end
+                    then return nil end
+                if normal.root72 then
+                    local fixed=native.fixed_time(ws)
+                    if ws.action_name~='none' or not ranged_root54(ctx,ws,'zoom',fixed,'action_two_hold')
+                        or native.native_admission146(ws,ctx,'zoom','action_zoom',fixed,'action_two_hold')~=true
+                        or native.native_admission146(ws,ctx,'special_action_start','action_start_special',fixed,'weapon_extra_pressed')~=true then return nil end
+                elseif native.native_admission146(ws,ctx,"zoom_shoot","action_shoot_zoomed",native.fixed_time(ws),"action_one_pressed")~=true then return nil end
             end
             local clip=ws.slot_component and Ammo49.current_ammo_in_clips(ws.slot_component)
             if not positive49(clip) or not shot or not positive49(shot.ammunition_usage)
@@ -2288,7 +2295,6 @@ parts[4] = function(shared)
             timing=timing or _ranged_special_timing25(ctx,ws,probe)
             if not timing or not timing.route.offense_only49 or not positive49(timing.recovery49) or stop() then return nil end
             local reach=mod._sms.reach20:action(timing.settings,ws.template)
-            local pos,fwd=_camera(ctx)
             if not positive49(reach) or not pos or not fwd then return nil end
             local status=aim.smartmelee_trigger_target23(ctx.unit,{unit=hint.unit},pos,fwd,reach,PI,now,false,timing.settings,ws.template)
             if not status or status.geometry22~="A" or status.first_surface22~=true or not status.hit_zone or stop() then return nil end
@@ -2324,8 +2330,12 @@ parts[4] = function(shared)
             if ordinary_hits*shot.ammunition_usage>clip
                 or ammo_upper+contact_follow*shot.ammunition_usage>clip then return nil end
             local contact_start=timing.start_wait or 0
-            local ordinary_ready=ordinary_hits*interval
-            local ordinary_hit=(ordinary_hits-1)*interval+shot.spawn_at_time/scale
+            -- Both alternatives start at the same admitted root. The ADS
+            -- alternative pays its native zoom-to-shot setup; the special
+            -- alternative pays the native windup and return to ADS below.
+            local setup=normal.root72 and math.max(zoom.total_time or 0,fire_time)/zoom_scale or 0
+            local ordinary_ready=setup+ordinary_hits*interval
+            local ordinary_hit=setup+(ordinary_hits-1)*interval+shot.spawn_at_time/scale
             local return_zoom=math.max(timing.recovery49,zoom_time/contact_scale)
                 +math.max(zoom.total_time or 0,fire_time)/zoom_scale
             local contact_ready=contact_start+return_zoom+contact_follow*interval
@@ -4552,6 +4562,7 @@ parts[14] = function(shared)
             pre_context_id146 = ws and ws.action_context_id146 or nil,
             rec = rec, identity141 = reservation_identity139(rec),
             reason = rec and rec.name or "unknown",
+            refresh_deadline99 = now + dynamic + 0.20,
             -- Store the ORIGINAL forecast as a scalar. rec.tti is mutated by each live scan.
             impact_due_t = rec and rec.timing_confidence == "exact" and type(impact_tti) == "number"
                 and now + math.max(0, impact_tti) or nil,
@@ -4914,6 +4925,8 @@ parts[14] = function(shared)
                 -- Minimum-hold time starts with the actual block, not with the earlier request.
                 local held = math.max(_block_minimum_hold(ws), 0.08) + 0.035
                 mod._block_hold_until = math.max(mod._block_hold_until or 0, t + held)
+                -- One positively correlated native start may extend the floor.
+                watch.refresh_deadline99=math.max(watch.refresh_deadline99 or t,t+held)
                 mod._block_rearm_after=mod._block_hold_until+math.max(CFG.BLOCK_REARM_GAP,_fixed_step()*0.75)
                 _arm_input_veto(t,mod._block_hold_until-t,watch.rec,"block")
             end
@@ -5009,7 +5022,9 @@ parts[14] = function(shared)
         rec=owner and mod._threat_cache and mod._threat_cache[owner]
         remaining=_remaining_defense_tti14617(rec,t)
         if not remaining or remaining<=0 or remaining>CFG.BLOCK_CHAIN_THREAT_TTI then return end
-        local requested=t+math.min(0.68,remaining+CFG.BLOCK_CHAIN_AFTER_HIT)
+        local deadline=watch.refresh_deadline99
+        if type(deadline)~='number' or t>=deadline then return end
+        local requested=math.min(deadline,t+math.min(0.68,remaining+CFG.BLOCK_CHAIN_AFTER_HIT))
         local extends=requested>(mod._block_hold_until or 0)+0.02
         local impact=rec.timing_confidence=="exact" and t+remaining or nil
         if not extends and (not impact or impact==watch.impact_due_t) then return end

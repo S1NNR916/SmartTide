@@ -409,13 +409,14 @@ local function eligible_for_quick_discard(mod, item, is_equipped, maximum_equipp
 	return true
 end
 
-local function collect_quick_discard_candidates(mod, source_items, is_equipped, allowed_gear_ids, maximum_equipped_levels, favorite_gear_ids)
+local function collect_quick_discard_candidates(mod, source_items, is_equipped, allowed_gear_ids, maximum_equipped_levels, favorite_gear_ids, tick75, accept75)
 	local candidates = {}
 	local excluded_errors = 0
 	local first_error
 	local seen = {}
 
 	for _, entry in pairs(source_items or {}) do
+        if tick75 then tick75() end
 		local item = entry and (entry.real_item or entry.item or entry)
 		local gear_id = item and item.gear_id
 
@@ -424,7 +425,7 @@ local function collect_quick_discard_candidates(mod, source_items, is_equipped, 
 
 			if success and eligible then
 				seen[gear_id] = true
-				candidates[#candidates + 1] = item
+				if not accept75 or accept75(item) then candidates[#candidates + 1] = item end
 			elseif not success then
 				-- Account inventories can contain legacy or partially materialized gear
 				-- that current item utilities cannot evaluate. Automatic discard must
@@ -469,11 +470,12 @@ local function equipped_gear_ids(profile, profile_presets, active_gear)
 	return equipped
 end
 
-local function maximum_equipped_levels(source_items, protected_gear_ids)
+local function maximum_equipped_levels(source_items, protected_gear_ids, tick75)
 	local maximums = {}
 	local unreadable_level = -1
 
 	for _, entry in pairs(source_items or {}) do
+        if tick75 then tick75() end
 		local item = entry and (entry.real_item or entry.item or entry)
 		local gear_id = item and item.gear_id
 		local item_type = item and item.item_type
@@ -498,13 +500,13 @@ local function maximum_equipped_levels(source_items, protected_gear_ids)
 	return maximums
 end
 
-local function quick_discard_candidates_from_items_detailed(mod, source_items, equipped_gear_ids, allowed_gear_ids, favorite_gear_ids)
-	local equipped_levels = maximum_equipped_levels(source_items, equipped_gear_ids or {})
+local function quick_discard_candidates_from_items_detailed(mod, source_items, equipped_gear_ids, allowed_gear_ids, favorite_gear_ids, tick75, accept75)
+	local equipped_levels = maximum_equipped_levels(source_items, equipped_gear_ids or {}, tick75)
 	local function is_equipped(item)
 		return equipped_gear_ids and equipped_gear_ids[item.gear_id] == true
 	end
 
-	return collect_quick_discard_candidates(mod, source_items, is_equipped, allowed_gear_ids, equipped_levels, favorite_gear_ids)
+	return collect_quick_discard_candidates(mod, source_items, is_equipped, allowed_gear_ids, equipped_levels, favorite_gear_ids, tick75, accept75)
 end
 
 Policy.quick_discard_candidates_from_items = function(mod, source_items, equipped_gear_ids, allowed_gear_ids, favorite_gear_ids)

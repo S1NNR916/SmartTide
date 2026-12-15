@@ -189,7 +189,7 @@ function API.sort(options)
     return options
 end
 
-function API.select(inventory, profile, slots, pinned, current)
+function API.select(inventory, profile, slots, pinned, current,tick73)
     local selected, used, options, open_slots = {}, {}, {}, {}
     for _, slot in ipairs(slots or {}) do
         local id = pinned and pinned[slot] and tostring(pinned[slot])
@@ -201,6 +201,7 @@ function API.select(inventory, profile, slots, pinned, current)
         end
     end
     for id, item in pairs(inventory or {}) do
+        if tick73 then tick73() end
         local descriptor = API.describe(item, profile, id)
         if descriptor and not used[descriptor.gear_id] then
             options[#options + 1] = descriptor

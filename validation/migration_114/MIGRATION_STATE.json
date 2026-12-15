@@ -1,8 +1,8 @@
 {
-  "target_native_version": "1.14.1",
-  "active_native_path": "native_source/Darktide-Source-Code-1.14.1",
-  "native_manifest_sha256": "059fd5a8be45b555e49feb153ad93e51482216ba23d37c56884f6a9971c101e0",
-  "current_stage": "M1141_DELTA_SOURCE_RECONCILED_DEVELOPMENT_CONTINUES",
+  "target_native_version": "1.14.2",
+  "active_native_path": "native_source/Darktide-Source-Code-1.14.2",
+  "native_manifest_sha256": "35193f69fe4a8f4b578e8999fae3a3e3ff35c6995f9cdabb66890ecbc5575744",
+  "current_stage": "M1142_DELTA_SOURCE_RECONCILED_DEVELOPMENT_CONTINUES",
   "stage_dispositions": {
     "M114-01": "IN_PROGRESS",
     "M114-02": "PARTIAL_SOURCE_AUDIT",
@@ -12,7 +12,7 @@
   "whole_file_semantic_compatibility_complete": false,
   "original_units_full_114_reconciled": 0,
   "dauntless_native_source": "SUPPLIED",
-  "dauntless_status": "PARTIAL_SOURCE_6_DYNAMIC_REGISTRY_2_PARTIAL_ROUTES_0_COMPLETE",
+  "dauntless_status": "PARTIAL_SOURCE_MANAGED_DUAL_POLICY_PRESERVED_NATIVE_PASSIVE_RESOURCE_AND_CATALOG_WITNESS_0_COMPLETE_ORIGINAL",
   "executable_acceptance": "NOT_ATTEMPTED",
   "release_approved": false,
   "installed_scope": {
@@ -28,12 +28,267 @@
   "queue": "validation/migration_114/MIGRATION_WORK_QUEUE.json",
   "talent_refund": {
     "group": "M114-01C-TALENT",
-    "status": "SOURCE_IMPLEMENTED",
+    "status": "PARTIAL_SOURCE",
     "source": "install/mods/TalentRefundBelow/scripts/mods/TalentRefundBelow/TalentRefundBelow.lua:validate_plan/preflight",
     "implemented": "Allow a native-available uncapped stat or iconic root with multiple selected tiers to use the existing one-tier native right click after qualified descendant refunds. The retained root tier is included in connectivity and group calculations and excluded from its own global spending gate.",
     "acceptance": "validation/migration_114/MIGRATION_ACCEPTANCE_MATRIX.json#M114-01C-TALENT-UNCAPPED-ROOT",
     "external_acceptance": "NOT_ATTEMPTED",
-    "remaining_source": "Custom multi-tier descendants, choice-dependent exclusive swaps, specialization and restore."
+    "remaining_source": "Other unsupported main-tree descendant types/choice routes, non-passive and ambiguous restore and complete external acceptance remain. Broker Stimm specialization scoped route added in OFFLINE76; OFFLINE78 bounded native passive compensation implemented.",
+    "custom_multi_tier": "SOURCE_IMPLEMENTED: bounded descendant-first stat/iconic tier decrements, projected intermediate spending gates, exact live owner and per-tier native readback; external acceptance not attempted.",
+    "deferred_choice_swap71": {
+      "status": "SOURCE_IMPLEMENTED",
+      "implemented": "Qualified exclusive/sibling swaps with a native-enabled choice row are deferred until the actual current popup confirmation. Opening or dismissing the grid is non-mutating. Requalify exact layout, preset, selection, choice, mode and plan; each removal has exact native readback. The original native choice is forwarded once only after the remaining state and native availability qualify. Interrupted work suppresses stale addition and does not fabricate rollback.",
+      "external_acceptance": "NOT_ATTEMPTED"
+    },
+    "specialization76": {
+      "status": "SOURCE_IMPLEMENTED",
+      "implemented": "Exact native BrokerStimmBuilderView player layout and expertise budget, descendant-first native removals, cost-aware exclusive/sibling swaps, preflight and per-tier/root readback; native event/preset owner preserved. Unknown schemas fall through to ordinary native click; no fabricated rollback.",
+      "external_acceptance": "NOT_ATTEMPTED"
+    },
+    "main_tree77": {
+      "status": "PARTIAL_SOURCE",
+      "implemented": "Main-tree exact native budget, intermediate survivor reachability/spending gates, exact selection/choice/preset/owner readback and fresh root admission; deferred choice uses same final proof. Preserve separate Broker expertise and native return path.",
+      "remaining_source": "Native-disabled/occupied choices, unsupported descendants, remaining specialization variants and native restore semantics; do not synthesize restore.",
+      "external_acceptance": "NOT_ATTEMPTED"
+    },
+    "passive_restore78": {
+      "status": "SOURCE_IMPLEMENTED",
+      "implemented": "For main-tree confirmed positive-cost stat/iconic refunds with exact original choice zero, no choice/target slot and no root dispatch, compensate an interrupted qualified prefix through native NodeBuilderViewBase left admission and derived TalentBuilderView add/events in reverse removal order. Require same owner/profile/layout/preset/widget/selection and full point budget, original reachability/gates, current native admission and per-tier exact readback. No raw selection assignment, no synthetic success or rollback of unknown root dispatch. If any gate fails retain genuine observed partial state and suppress stale root.",
+      "remaining_source": "No automatic restore of unavailable choices, ability-slot/recursive-effect nodes, specialization or ambiguous root writes; saved/active external readback remains to be qualified. Parent migration remains PARTIAL_SOURCE.",
+      "external_acceptance": "NOT_ATTEMPTED"
+    },
+    "specialization_restore79": {
+      "status": "SOURCE_IMPLEMENTED",
+      "implemented": "Qualified Broker Stimm pre-root refund compensation uses the native base click and derived specialization event, reverse descendant order, known expertise cost, exact owner/selection and readback after every step.",
+      "remaining_source": "Uncertain or dispatched roots, choice/slot variants, unqualified specialization and saved backend restoration remain unsupported. Parent M114-01C-TALENT remains partial.",
+      "external_acceptance": "NOT_ATTEMPTED"
+    }
   },
-  "native_delta": "1.14.1 source replacement and scoped delta reconciliation complete; remaining consumer review stays in the queue."
+  "native_delta": "1.14.1 prior scoped delta preserved. Exact 1.14.2 reference replacement (17 modified, zero added/removed) and targeted changed-interface reconciliation; whole-project source compatibility and runtime qualification remain incomplete.",
+  "native_1_14_2_delta": [
+    {
+      "path": "README.md",
+      "status": "UNAFFECTED",
+      "impact": "Reference version documentation only."
+    },
+    {
+      "path": "scripts/extension_systems/fx/fx_system.lua",
+      "status": "SOURCE_RECONCILED",
+      "impact": "Public player effect start signature and ID return unchanged; SmartAbilitiesNativeSettlement19 validates explicit player handler and restores observer scope on error. No RPC dispatch changes in mods."
+    },
+    {
+      "path": "scripts/extension_systems/fx/utilities/effect_templates_handler.lua",
+      "status": "SOURCE_RECONCILED",
+      "impact": "New explicit handler kind and constructor; arc observer checks player kind, buffer bounds and running native ID/owner/unit; no mod constructor or RPC caller."
+    },
+    {
+      "path": "scripts/extension_systems/proximity/side_relation_gameplay_logic/proximity_buff.lua",
+      "status": "UNAFFECTED",
+      "impact": "Native corrected player/global stop selection; no installed direct call or observer of this branch. Existing public player effect observation remains scoped."
+    },
+    {
+      "path": "scripts/extension_systems/visual_loadout/equipment_component.lua",
+      "status": "UNAFFECTED",
+      "impact": "Native component_system absence guard; no mod hook on changed visibility dispatch. Existing qualified gear/preset ownership and generation checks remain."
+    },
+    {
+      "path": "scripts/extension_systems/weapon/actions/action_smite_targeting.lua",
+      "status": "UNAFFECTED",
+      "impact": "Native time_in_action forwarded to charge module; existing action-start observation and variadic WarpChargeActionModule fixed_update forwarding do not substitute the changed charge arguments."
+    },
+    {
+      "path": "scripts/foundation/managers/backend/backend_manager_testify.lua",
+      "status": "UNAFFECTED",
+      "impact": "Testify only; not invoked."
+    },
+    {
+      "path": "scripts/foundation/utilities/parameters/default_dev_parameters.lua",
+      "status": "UNAFFECTED",
+      "impact": "Native default parameter assignments; no new gameplay override."
+    },
+    {
+      "path": "scripts/foundation/utilities/parameters/default_game_parameters.lua",
+      "status": "UNAFFECTED",
+      "impact": "Native default parameter assignments; no new gameplay override."
+    },
+    {
+      "path": "scripts/managers/narrative/narrative_manager.lua",
+      "status": "UNAFFECTED",
+      "impact": "Native invalid-chapter checks; no installed direct narrative manager consumer of changed interface."
+    },
+    {
+      "path": "scripts/managers/narrative/narrative_manager_testify.lua",
+      "status": "UNAFFECTED",
+      "impact": "Testify addition; no execution or progression bypass."
+    },
+    {
+      "path": "scripts/managers/ui/ui_manager.lua",
+      "status": "UNAFFECTED",
+      "impact": "Native nil local-player guard in loadout readiness; installed UI hooks do not replace affected method. Existing transition gates retained."
+    },
+    {
+      "path": "scripts/network_lookup/network_lookup.lua",
+      "status": "SOURCE_RECONCILED",
+      "impact": "New global/player lookup consumed natively; mod does not implement RPC schema. Player effect observer qualifies explicit native handler type."
+    },
+    {
+      "path": "scripts/settings/buff/archetype_buff_templates/dauntless_buff_templates.lua",
+      "status": "UNAFFECTED",
+      "impact": "Client initializes max_effect_stacks/current_stacks before server guard. No installed gameplay reader of this exact buff found; description text does not prove server settlement. Novitiate remains partial."
+    },
+    {
+      "path": "scripts/ui/constant_elements/elements/onboarding_handler/onboarding_templates.lua",
+      "status": "UNAFFECTED",
+      "impact": "Native HUD/view/transition guards; no direct installed consumer of changed callbacks."
+    },
+    {
+      "path": "scripts/ui/views/store_item_detail_view/store_item_detail_view.lua",
+      "status": "UNAFFECTED",
+      "impact": "Native destroyed-view guard in cb_on_aquilas_closed; REALPRICES hooks other methods. No replacement of guarded callback."
+    },
+    {
+      "path": "scripts/ui/views/store_view/store_view.lua",
+      "status": "UNAFFECTED",
+      "impact": "Native destroyed-view guard in cb_on_aquilas_closed; REALPRICES hooks grid/navigation, not this callback."
+    }
+  ],
+  "offline92_managed_fg": {
+    "status": "SOURCE_IMPLEMENTED_QUALIFIED_MANAGED_LAYOUT",
+    "original_unit_completion": 0,
+    "external_acceptance": "NOT_ATTEMPTED",
+    "scope": "Managed selection and native slot readback only; independent passive HUD timer ownership. No new automatic input or action routes."
+  },
+  "offline93": {
+    "latest_matching_runtime": {
+      "checkpoint": "OFFLINE-91",
+      "status": "OBSERVED_PARTIAL",
+      "log": "console-2026-12-12-08.00.01-6f4d1d95-3430-4ce3-8a10-1481a7d1ab9d.log",
+      "sha256": "0b99756e574a500c21f0c815560599e3e2454f4ba4298a3641153cb485aac6d1",
+      "bytes": 1575290,
+      "lines": 9572,
+      "source_sha256": "6f0fe94413832177ea8c8808502181cf1587b9e37ef2aaa86aebb51b73e58cfc",
+      "marker_line": 1203,
+      "runtime_executable": "1.14.0-b840071",
+      "reference_native": "1.14.2",
+      "observed_class": "dauntless",
+      "normal_shutdown_observed": true,
+      "startup": "SUCCESS_OBSERVED",
+      "managed_saved_application": "10_OF_10_OBSERVED_UPDATED_2_WEAPON_CHANGES",
+      "actual_active_fg": "NOT_ESTABLISHED",
+      "planner_updates": 1,
+      "unmapped": 12,
+      "report_successful": 1,
+      "report_seconds": 6.597,
+      "native_waiter_timeouts": 0,
+      "mastery_claim_readbacks": [
+        {
+          "family": "autopistol_p1",
+          "tier": 10,
+          "cap": 300
+        },
+        {
+          "family": "autopistol_p1",
+          "tier": 11,
+          "cap": 300
+        },
+        {
+          "family": "chainsword_2h_p2",
+          "tier": 7,
+          "cap": 200
+        },
+        {
+          "family": "chainsword_2h_p2",
+          "tier": 8,
+          "cap": 200
+        }
+      ],
+      "hub_seconds": 386.058,
+      "hub_reported_full_gc": 0,
+      "hub_other_main_stalls": 6,
+      "hub_max_other_stall_ms": 294,
+      "startup_full_gc_reports": 2
+    },
+    "scope": "Passive resource and exact HUD lifecycle, native catalog identity in optional Mastery ranking, managed native/saved separation. Full manual effect routes and paid compatibility partial.",
+    "original_unit_completion": 0,
+    "external_acceptance": "NOT_ATTEMPTED"
+  },
+  "offline94": {
+    "mandatory_policy": "PRESERVED_OFFLINE92",
+    "status": "PARTIAL_SOURCE_EXACT_NATIVE_HUD_AND_INSTANCE_QUALIFICATION",
+    "latest_matching_runtime": "OFFLINE91_DAUNTLESS_10_OF_10_SAVED_UPDATE_FG_NOT_PROVEN",
+    "source": "NumericUI/PlayerAbility.lua; PenanceAdvisor/modules/penance_equipment_rules60.lua and smart_penance_preset_builder.lua",
+    "external_acceptance": "NOT_ATTEMPTED",
+    "original_class_units_complete": 0,
+    "remaining": "Full native effect lifecycle and weapon/paid economic routes not complete. No new gameplay input."
+  },
+  "offline95": {
+    "status": "MANDATORY_FG_POLICY_PRESERVED_PARTIAL_SOURCE",
+    "latest_runtime": "OFFLINE93_ADAMANT_NOT_DAUNTLESS",
+    "latest_dauntless_runtime": "OFFLINE91_SAVED_10_OF_10_FG_NOT_PROVEN",
+    "original_class_units_complete": 0,
+    "external_acceptance": "NOT_ATTEMPTED",
+    "remaining": "Full native effect, weapon and inventory/Mastery coverage remain incomplete. No automatic ability activation or new offensive execution."
+  },
+  "offline96": {
+    "status": "MANDATORY_FG_POLICY_PRESERVED_NARROW_GEAR_SOURCE_PATH",
+    "latest_runtime": "OFFLINE95_ADAMANT_NOT_DAUNTLESS",
+    "latest_dauntless_runtime": "OFFLINE91_SAVED_10_OF_10_FG_NOT_PROVEN",
+    "original_class_units_complete": 0,
+    "external_acceptance": "NOT_ATTEMPTED",
+    "remaining": "Native class effect, active F/G, all equipment and Mastery coverage not fully verified. No new ability activation."
+  },
+  "offline97": {
+    "status": "MANDATORY_FG_POLICY_AND_NATIVE_SAVED_TERMINAL_PROTECTION_PRESERVED",
+    "latest_runtime": "OFFLINE95_ADAMANT_NOT_DAUNTLESS",
+    "latest_dauntless_runtime": "OFFLINE91_SAVED_10_OF_10_FG_NOT_PROVEN",
+    "original_class_units_complete": 0,
+    "external_acceptance": "NOT_ATTEMPTED",
+    "remaining": "Native class effect, active F/G, all equipment and Mastery coverage not fully verified. No new ability activation."
+  },
+  "offline98": {
+    "status": "MANDATORY_FG_POLICY_AND_NATIVE_SAVED_TERMINAL_PROTECTION_PRESERVED",
+    "latest_runtime": "OFFLINE97_MENU_ONLY",
+    "latest_completed_mission": "OFFLINE96_ADAMANT_NOT_DAUNTLESS",
+    "latest_dauntless_runtime": "OFFLINE91_SAVED_10_OF_10_FG_NOT_PROVEN",
+    "original_class_units_complete": 0,
+    "external_acceptance": "NOT_ATTEMPTED",
+    "remaining": "Native class effect, active F/G, all equipment and Mastery coverage not fully verified. No new ability activation."
+  },
+  "offline99": {
+    "checkpoint": "OFFLINE-99",
+    "baseline": "OFFLINE-98",
+    "latest_runtime": "OFFLINE98_FULL_ADAMANT",
+    "manual_store": "SOURCE_ADVANCED_EXACT_READ_YIELD_NATIVE_LEASE",
+    "native_ally": "SOURCE_ADVANCED_SELECTED_NATIVE_HITSCAN_PASS_ONLY",
+    "manual_guard": "SOURCE_ADVANCED_PHYSICAL_PRIORITY_AND_REFRESH_BOUND",
+    "earned_mastery": "SOURCE_ADVANCED_INDEPENDENT_OPTION_AND_READ_YIELD",
+    "canonical_tracks": "SOURCE_ADVANCED_REQUIRED_FAMILY_MAPPING_UNKNOWNS_RETAINED",
+    "sale": "SOURCE_ADVANCED_OPTIONAL_QUOTE_DECOUPLING",
+    "godroll_acquisition": "EXISTING_PIPELINE_MANUAL_OWNER_COORDINATION_ADVANCED_NO_ACTUAL_ACQUISITION_PROOF",
+    "remaining": "FULL_ECONOMIC_LIVENESS_AND_RUNTIME_NOT_ESTABLISHED",
+    "original_units_newly_completed": 0,
+    "production_batches_newly_completed": 0,
+    "acceptance_definitions": 744,
+    "executable_acceptance": "NOT_ATTEMPTED",
+    "release_approved": false
+  },
+  "offline100": {
+    "checkpoint": "OFFLINE-100",
+    "baseline": "OFFLINE-99",
+    "latest_runtime": "OFFLINE99_MENU_HUB_ADAMANT",
+    "manual_store": "SOURCE_ADVANCED_REVOCABLE_HUB_QUALIFICATION_PRESERVE_NATIVE_PROMISE",
+    "earned_mastery": "SOURCE_ADVANCED_BOTH_CONTEXTS_EXISTING_INDEPENDENT_CLAIM_HANDOFF",
+    "canonical_tracks": "SOURCE_ADVANCED_EXACT_REQUEST_BINDING_SHARED_OBSERVATION_AND_SPECIFIC_REASONS",
+    "sale": "SOURCE_ADVANCED_PHYSICAL_SCOPE_BEFORE_OPTIONAL_QUOTES_AND_TERMINAL_RECOVERY",
+    "godroll_acquisition": "SOURCE_ADVANCED_BOUNDED_SCHEDULED_SHOP_TURN_STRICT_OFFER_FAMILY_MASTERY_AND_REVISION",
+    "grade": "SOURCE_ADVANCED_SEPARATE_PHYSICAL_AND_GRADE_QUALIFICATION_UNKNOWN_RETAINED",
+    "curio": "SOURCE_ADVANCED_BOUNDED_OPTIONAL_RECEIPT_TURN_PRIORITY_403_PROTECTED",
+    "remaining": "SIX_TRACKS_THIRTEEN_GEAR_ISSUES_RUNTIME_OUTCOME_AND_FULL_ECONOMIC_COMPLETION_UNESTABLISHED",
+    "gameplay": "BYTE_IDENTICAL_TO_OFFLINE99",
+    "original_units_newly_completed": 0,
+    "production_batches_newly_completed": 0,
+    "executable_acceptance": "NOT_ATTEMPTED",
+    "release_approved": false,
+    "acceptance_definitions": 755
+  }
 }

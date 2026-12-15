@@ -178,6 +178,16 @@ return function(shared)
         if not (aim_finite47(o.yaw) and aim_finite47(o.pitch) and aim_finite47(dt) and dt>=0) then
             return aim_invalid47("orientation-or-dt",t)
         end
+        -- Yield a fast manual turn before expensive target/lead work, even
+        -- when the old target bearing could not be calculated this frame.
+        if _manual_override(self,0,0,t,dt) or t<(mod._release_until or 0) then
+            target.aim_satisfied=false
+            mod._sticky_unit,mod._sticky_age=nil,0
+            mod._aim_observation13=nil
+            if mod._tracking_runtime_services then mod._tracking_runtime_services:reset() end
+            if mod._recoil73 then mod._recoil73:reset() end
+            return false
+        end
         local projectile_forecast
         local player=mod._cached_player and mod._cached_player.player_unit
         local profile=not target.smart_melee and not target.objective and player
@@ -270,7 +280,7 @@ return function(shared)
         local dy = _angle_delta(aim_yaw or o.yaw, desired_yaw)
         local dp = _angle_delta(aim_pitch or o.pitch, desired_pitch)
         local err = math.sqrt(dy * dy + dp * dp)
-        if _manual_override(self, dy, dp, t) or t < (mod._release_until or 0) then
+        if _manual_override(self, dy, dp, t, dt) or t < (mod._release_until or 0) then
             mod._sticky_unit, mod._sticky_age = nil, 0
             mod._aim_observation13=nil
             if follow then follow:reset() end

@@ -36,7 +36,9 @@ local function verified_levels(mastery)
         for _,reward in pairs(type(milestone.rewards)=='table' and milestone.rewards or {}) do
             if type(reward)=='table' and reward.type=='expertise_point' then
                 local value=nonnegative(reward.presentation_data and reward.presentation_data.value)
-                if value==nil then return nil,'native_expertise_reward_unverified' end
+                local native=type(reward.data)=='table' and reward.data.expertise_cap
+                if type(native)~='number' or not nonnegative(native) or native<=0
+                    or value==nil or value~=native*multiplier then return nil,'native_expertise_reward_unverified' end
                 rewards[#rewards+1]={cap=value,level=lvl,xp=threshold}
                 if mastery.claimed_level+1>=lvl then cap=math.max(cap,value) end
             end
@@ -127,7 +129,15 @@ function M.coverage_summary66(state)
     for _,row in ipairs(state and state.coverage_details66 or {}) do
         detail[#detail+1]=row.kind..':'..row.reason..':owner='..tostring(row.owner or '?')..':family='..tostring(row.family or '?')
     end
-    return #out>0 and table.concat(out,',')..' details='..table.concat(detail,'|') or 'SNAPSHOT_UNAVAILABLE'
+    local reasons={}
+    for key,count in pairs(state and state.mastery_reasons96 or {}) do
+        reasons[#reasons+1]=tostring(key)..':'..tostring(count)
+    end
+    table.sort(reasons)
+    local families=state and state.mastery_missing100 or {}
+    return #out>0 and table.concat(out,',')..' details='..table.concat(detail,'|')
+        ..(#reasons>0 and ' mastery_reasons97='..table.concat(reasons,',') or '')
+        ..(#families>0 and ' mastery_families100='..table.concat(families,',') or '') or 'SNAPSHOT_UNAVAILABLE'
 end
 -- Earned rewards do not spend XP, Dockets or material and cannot advance
 -- the paid frontier. Qualify through exact native track rules, then the
@@ -143,65 +153,135 @@ function M.earned_claims66(tracks)
     table.sort(out,function(a,b)return a.pattern<b.pattern end)
     return out
 end
--- This is NOT a complete global plan and cannot authorize XP, purchases,
--- destructive retirement, later waves or H40 traits. An exact owned keeper
--- below the first milestone proves that no paid later wave can be active.
+-- Incomplete account coverage is not a paid keeper veto. Reuse the native
+-- milestone order inside each known family and service the earliest actionable
+-- power wave. This projection does not declare any global wave complete or
+-- authorize a joint migration/fodder plan. The native port rechecks the exact
+-- current Mk, competing capacity, participants and actual wallet debit.
 function M.power100_scope67(tracks,state,current_character)
-    local c=state and state.coverage66
-    if type(tracks)~='table' or type(c)~='table' or type(state.canonical_ids60)~='table' then return nil end
-    for _,key in ipairs({'ROSTER','GEAR_PAGINATION','GEAR_IDENTITY','CANONICAL_ASSIGNMENTS','PROGRESSION_LINKS'}) do
-        if c[key]~=0 then return nil end
-    end
-    local power={}
+    if type(tracks)~='table' or type(state)~='table' or type(state.canonical_ids60)~='table'
+        or type(state.coverage66)~='table' or state.coverage66.PROGRESSION_LINKS~=0 then return nil end
+    local groups={}
     for _,e in ipairs(state.all or {}) do
         local pattern=e.item and e.item.parent_pattern
-        if state.canonical_ids60[e.gear_id] and e.strict_godroll==true and e.presets_verified==true
-            and tostring(e.character_id)==tostring(current_character) and not e.pending_replacement and not e.locked
-            and type(pattern)=='string' and nonnegative(e.power) and e.power<100 then
-            local safe=true
-            for _,other in ipairs(state.all or {}) do
-                if other.pending_replacement and (other.character_id==e.character_id or other.item and other.item.parent_pattern==pattern) then safe=false;break end
-            end
-            for _,link in pairs(state.progression_links61 or {}) do
-                if type(link)~='table' or link.pattern==pattern or tostring(link.owner)==tostring(e.character_id)
-                    or link.old==e.gear_id or link.new==e.gear_id then safe=false;break end
-            end
-            local step=M.analyze(tracks[pattern],100)
-            if safe and step and step.status=='CAP_READY' then power[#power+1]=e end
+        if state.canonical_ids60[e.gear_id] and type(pattern)=='string' then
+            groups[pattern]=groups[pattern] or {};groups[pattern][#groups[pattern]+1]=e
         end
     end
-    if #power==0 then return nil end
-    return {current_stage='POWER_100',target=100,power=power,candidates={},claims={},deferred={},
-        total=#power,complete=0,partial67=true,coverage='PARTIAL_EXACT_POWER100_ONLY67'}
+    local target,power,waves=nil,{},{}
+    for pattern,entries in pairs(groups) do
+        for _,wave in ipairs(POWER_CAPS) do
+            local step=M.analyze(tracks[pattern],wave)
+            if not step or step.status~='CAP_READY' then break end
+            local pending=false
+            local qualified={}
+            for _,e in ipairs(entries) do
+                if not nonnegative(e.power) or not nonnegative(e.rarity) then pending=true
+                elseif e.power<wave or wave>=400 and e.rarity<5 then
+                    pending=true
+                    local safe=e.strict_godroll==true and e.presets_verified==true
+                        and tostring(e.character_id)==tostring(current_character) and not e.pending_replacement
+                        and not e.locked and not e.linked_reserved72 and e.native_item61 and e.native_item61.raw98
+                    for _,other in ipairs(entries) do
+                        if other.pending_replacement and other.character_id==e.character_id and other.template==e.template then safe=false;break end
+                    end
+                    for _,link in pairs(state.progression_links61 or {}) do
+                        if type(link)~='table' or link.old==e.gear_id or link.new==e.gear_id
+                            or link.pattern==pattern and tostring(link.owner)==tostring(e.character_id) then safe=false;break end
+                    end
+                    if safe then qualified[#qualified+1]=e end
+                end
+            end
+            if pending then
+                if #qualified>0 then
+                    target=not target and wave or math.min(target,wave)
+                    for _,e in ipairs(qualified) do power[#power+1]=e;waves[e.gear_id]=wave end
+                end
+                break -- never advance this family's unfinished native wave
+            end
+        end
+    end
+    if not target then return nil end
+    table.sort(power,function(a,b)
+        if waves[a.gear_id]~=waves[b.gear_id] then return waves[a.gear_id]<waves[b.gear_id] end
+        if a.power~=b.power then return a.power<b.power end
+        return a.gear_id<b.gear_id
+    end)
+    return {current_stage='POWER_'..target,target=target,power=power,waves=waves,candidates={},claims={},deferred={},
+        total=#power,complete=0,partial67=true,coverage='COMPONENT_ACTIONABLE_POWER'}
 end
-function M.plan(tracks,entries,needed,state,current_character,scope67)
+function M.required_families96(state)
+    local required={}
+    if type(state)~='table' or type(state.canonical_ids60)~='table' then return required end
+    -- Identical canonical family universe to plan(). This is a read-only
+    -- lookup, not an economic identity override. Exact track mapping and
+    -- full physical qualification remain required before any mutation.
+    for _,entry in ipairs(state.all or {}) do
+        if state.canonical_ids60[entry.gear_id] then
+            local pattern=entry.item and entry.item.parent_pattern
+            if type(pattern)=='string' and pattern~='' then required[pattern]=true end
+        end
+    end
+    return required
+end
+function M.plan(tracks,entries,needed,state,current_character,scope67,reasons100)
+    local pair=type(scope67)=='table' and scope67 or nil
+    if pair then
+        local old=state and state.by_id and state.by_id[pair.old]
+        local new=state and state.by_id and state.by_id[pair.new]
+        if not old or not new or pair.old==pair.new or pair.owner~=current_character
+            or old.character_id~=pair.owner or new.character_id~=pair.owner
+            or not old.item or not new.item or old.item.parent_pattern~=pair.pattern
+            or new.item.parent_pattern~=pair.pattern or old.template~=new.template
+            or not new.strict_godroll or not state.canonical_ids60 or not state.canonical_ids60[pair.new]
+            or state.canonical_ids60[pair.old] then return nil,'SELECTED_MIGRATION_PAIR_CHANGED' end
+    end
     local function incomplete(why)
         if scope67=='POWER_ONLY67' then
             local partial=M.power100_scope67(tracks,state,current_character)
-            if partial then return partial,'qualified_first_wave_only67' end
+            if partial then return partial,'qualified_component_power' end
         end
         return nil,why
     end
     if type(state)=='table' and type(state.coverage66)=='table' then
-        local missing,seen=0,{}
+        local missing,seen,reasons,families=0,{},{},{}
         for _,entry in ipairs(state.all or {}) do
-            if state.canonical_ids60 and state.canonical_ids60[entry.gear_id] then
+            if state.canonical_ids60 and state.canonical_ids60[entry.gear_id] and (not pair or entry.item and entry.item.parent_pattern==pair.pattern) then
                 local pattern=entry.item and entry.item.parent_pattern
                 if type(pattern)~='string' then missing=missing+1
                 elseif not seen[pattern] then
                     seen[pattern]=true
-                    if type(tracks)~='table' or not M.analyze(tracks[pattern],100) then missing=missing+1 end
+                    local qualified,reason
+                    if type(tracks)=='table' and tracks[pattern] then qualified,reason=M.analyze(tracks[pattern],100) end
+                    if not qualified then
+                        missing=missing+1
+                        local key=reason or type(reasons100)=='table' and reasons100[pattern] or 'TRACK_NOT_OBSERVED96'
+                        reasons[key]=(reasons[key] or 0)+1
+                        if #families<12 then families[#families+1]=pattern..':'..key end
+                    end
                 end
             end
         end
         state.coverage66.NATIVE_MASTERY_TRACKS=missing
+        state.mastery_reasons96=reasons
+        table.sort(families);state.mastery_missing100=families
         if missing>0 then return incomplete('CANONICAL_MASTERY_TRACK_UNVERIFIED') end
     end
     if type(tracks)~='table' or type(state)~='table' or type(state.canonical_ids60)~='table' then
         return incomplete('GLOBAL_SCAN_COVERAGE_INCOMPLETE')
     end
+    local proof=state.proof119
+    if proof then
+        if proof.hold or proof.owner~=current_character then return incomplete(proof.hold or 'ASSIGNMENT_OWNER119') end
+        for id,who in pairs(proof.weapons) do
+            local e=state.by_id[id]
+            if not e or not e.shared119 or e.character_id~=who or not e.strict_godroll or not state.canonical_ids60[id] then
+                return incomplete('SHARED_KEEPER_AMBIGUOUS119')
+            end
+        end
+    end
     local partial68=state.scan_complete60~=true
-    if partial68 then
+    if partial68 and not pair then
         local c=state.coverage66
         if scope67~='POWER_ONLY67' or type(c)~='table' then return incomplete('GLOBAL_SCAN_COVERAGE_INCOMPLETE') end
         for _,kind in ipairs({'ROSTER','GEAR_PAGINATION','GEAR_IDENTITY','CANONICAL_ASSIGNMENTS','PROGRESSION_LINKS','PENDING_MUTATIONS','NATIVE_MASTERY_TRACKS'}) do
@@ -220,7 +300,7 @@ function M.plan(tracks,entries,needed,state,current_character,scope67)
     end
     local groups={}
     for _,entry in ipairs(state.all or {}) do
-        if state.canonical_ids60[entry.gear_id] then
+        if state.canonical_ids60[entry.gear_id] and (not pair or entry.item and entry.item.parent_pattern==pair.pattern) then
             local pattern=entry.item and entry.item.parent_pattern
             if type(pattern)~='string' or not nonnegative(entry.power) or not nonnegative(entry.rarity)
                 or type(tracks[pattern])~='table' then return nil,'CANONICAL_MASTERY_TRACK_UNVERIFIED' end
@@ -233,8 +313,8 @@ function M.plan(tracks,entries,needed,state,current_character,scope67)
     for _ in pairs(groups) do total=total+1 end
     if total==0 then return nil,'NO_VERIFIED_CANONICAL_WEAPONS' end
     local function wave(target)
-        local plan={current_stage=type(target)=='number' and 'POWER_'..target or target,
-            target=target,candidates={},deferred={},power={},claims={},complete=0,total=total,coverage='OWNED_CANONICAL_VERIFIED'}
+        local plan={proof119=proof,current_stage=type(target)=='number' and 'POWER_'..target or target,
+            target=target,candidates={},deferred={},power={},claims={},complete=0,total=total,coverage=pair and 'SELECTED_FAMILY_COMPONENT' or 'OWNED_CANONICAL_VERIFIED'}
         for pattern,g in pairs(groups) do
             local step,why=M.analyze(tracks[pattern],target)
             if not step then return nil,why end
@@ -257,6 +337,12 @@ function M.plan(tracks,entries,needed,state,current_character,scope67)
         table.sort(plan.candidates,by_pattern);table.sort(plan.claims,by_pattern);table.sort(plan.deferred,by_pattern)
         return plan
     end
+    if proof and proof.scoped_family121 then
+        -- Only free owned XP is selected from this component by select_free119.
+        -- Do not advance or report a global paid wave from a partial inventory.
+        for pattern in pairs(groups) do if pattern~=proof.scoped_family121 then return nil,'COMPONENT_SCOPE_CHANGED119' end end
+        return wave('MASTERY_LEVEL_20')
+    end
     for _,target in ipairs(POWER_CAPS) do
         local plan,why=wave(target)
         if not plan then return nil,why end
@@ -269,8 +355,8 @@ function M.plan(tracks,entries,needed,state,current_character,scope67)
                 local safe=e.strict_godroll and e.presets_verified and not e.locked and not e.pending_replacement
                     and tostring(e.character_id)==tostring(current_character) and step and step.status=='CAP_READY'
                 for _,link in pairs(state.progression_links61 or {}) do
-                    if type(link)~='table' or link.pattern==pattern or tostring(link.owner)==tostring(e.character_id)
-                        or link.old==e.gear_id or link.new==e.gear_id then safe=false;break end
+                    if type(link)~='table' or link.old==e.gear_id or link.new==e.gear_id
+                        or link.pattern==pattern and tostring(link.owner)==tostring(e.character_id) then safe=false;break end
                 end
                 if safe then qualified[#qualified+1]=e end
             end
@@ -281,21 +367,39 @@ function M.plan(tracks,entries,needed,state,current_character,scope67)
     end
     if scope67=='POWER_ONLY67' then return incomplete('PARTIAL_SCOPE_NO_MASTERY_SPEND68') end
     local plan,why=wave('MASTERY_LEVEL_20')
-    if plan and plan.complete==total then plan.current_stage='COMPLETE' end
+    if plan and plan.complete==total then
+        if pair then return nil,'SELECTED_FAMILY_MASTERY_COMPLETE' end
+        plan.current_stage='COMPLETE'
+    end
     return plan,why or 'verified'
 end
 function M.owned_priority60(plan,state,rules,estimate_xp,qualify,Economy,wallet,reserve,mark_jobs,owner_wallets62)
+    if state.proof119 and (plan.proof119~=state.proof119 or plan.proof119.hold) then
+        return nil,nil,'ASSIGNMENT_CHANGED119'
+    end
     local targets,keepers,by_pattern,donors={},{},{},{}
     local unknown=mark_jobs~=nil and mark_jobs._coverage_unknown69==true
     local all_by_id={}
     for _,entry in ipairs(state.all or {}) do all_by_id[entry.gear_id]=entry end
     for _,row in ipairs(plan.candidates) do targets[row.pattern]=row end
+    local reserved71={}
+    for old,link in pairs(state.progression_links61 or {}) do
+        reserved71[old]=link;reserved71[link.new]=link
+        if link.acquired then reserved71[link.acquired]=link end
+        if link.linked72 then
+            for _,step in ipairs(link.linked72.steps) do reserved71[step.id]=link end
+            for _,w in ipairs(link.linked72.fallbacks80 or {}) do reserved71[w.id]=link end
+        end
+    end
     for _,e in ipairs(state.all or {}) do
         if state.canonical_ids60[e.gear_id] then keepers[e.character_id.."\0"..tostring(e.template)]=e end
     end
     for _,e in ipairs(state.all or {}) do
         local row=targets[e.item and e.item.parent_pattern]
-        if row and mark_jobs and mark_jobs[e.gear_id] and not e.locked and not e.pending_replacement then
+        if row and reserved71[e.gear_id] and reserved71[e.gear_id].old~=e.gear_id then
+            -- Purchased keepers are never independent surplus or generic Mk work.
+            if not state.canonical_ids60[e.gear_id] and not reserved71[e.gear_id].linked72 then unknown=true end
+        elseif row and mark_jobs and mark_jobs[e.gear_id] and not reserved71[e.gear_id] and not e.locked and not e.pending_replacement then
             e.mark_job61=mark_jobs[e.gear_id];donors[#donors+1]=e
         elseif row and not state.canonical_ids60[e.gear_id] then
             local keeper=keepers[e.character_id.."\0"..tostring(e.template)]
@@ -303,7 +407,12 @@ function M.owned_priority60(plan,state,rules,estimate_xp,qualify,Economy,wallet,
             local link=state.progression_links61 and state.progression_links61[e.gear_id]
             local scoped=keeper and link and link.new==keeper.gear_id and link.owner==e.character_id
                 and link.pattern==row.pattern and link.template==e.template and e.ordinary60 and keeper.power>e.power
-            if e.locked or e.pending_replacement then
+            if link and (not keeper or keeper.gear_id~=link.new or link.owner~=e.character_id
+                or link.pattern~=row.pattern or link.template~=e.template) then
+                unknown=true
+            elseif keeper and reserved71[keeper.gear_id] and reserved71[keeper.gear_id]~=link then
+                unknown=true
+            elseif e.locked or e.pending_replacement then
                 -- Locked or pending gear is not an executable owned candidate.
                 if e.pending_replacement then unknown=true end
             elseif xp and xp>0 then
@@ -333,6 +442,9 @@ function M.owned_priority60(plan,state,rules,estimate_xp,qualify,Economy,wallet,
         end
         for _,step in ipairs(M.sort_economic(plan.candidates,quotes)) do
             local q=quotes[step.pattern]
+            if q and state.proof119 and (unknown or q.entry61.shared119 or q.keeper61.shared119) then
+                return nil,nil,'PRIORITY_OR_PARTICIPANT_UNPROVEN119'
+            end
             if q then return q.entry61,1,'owned_useful_surplus_selected61',q end
         end
     end

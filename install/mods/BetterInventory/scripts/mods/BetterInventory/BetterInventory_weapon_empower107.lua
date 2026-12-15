@@ -5,6 +5,7 @@
 local Promise = require("scripts/foundation/utilities/promise")
 local Items = require("scripts/utilities/items")
 local Mastery = require("scripts/utilities/mastery")
+local MasterItems = require("scripts/backend/master_items")
 local CraftingSettings = require("scripts/settings/item/crafting_settings")
 local MechanicusSettings = require("scripts/settings/item/crafting_mechanicus_settings")
 
@@ -153,11 +154,20 @@ end
 
 -- A snapshot covers every backend profile AND that character's own saved presets.
 -- Unlike ProfileUtils.get_profile_presets(), this works for inactive operatives.
-local function snapshot(result, curio_store, build_inventory, provider, pending, mod)
+local function snapshot(result, curio_store, build_inventory, provider, pending, mod, proof)
     if type(result) ~= "table" or type(result.profiles) ~= "table" or type(result.gear) ~= "table" then
         return nil, "incomplete_account_snapshot"
     end
+    if proof and proof.scoped_family121 then
+        -- This is a read-only component snapshot. Exact native rows are
+        -- revalidated by projection_current119 before any selected mutation.
+        local scoped={};for k,v in pairs(result) do scoped[k]=v end
+        scoped.gear={}
+        for id in pairs(proof.rows) do scoped.gear[id]=result.gear[id] end
+        result=scoped
+    end
     local all, by_id, equipped_by_mk = {}, {}, {}
+    local resolved98={} -- exact identity is distinct from economic qualification
     local no_preset_data,unknown,enabled_count = 0,0,0
     local seen_owners,owner_archetypes,all_owners={},{},{}
     local coverage={ROSTER=0,GEAR_PAGINATION=0,GEAR_IDENTITY=0,NATIVE_MASTERY_TRACKS=0,
@@ -169,6 +179,17 @@ local function snapshot(result, curio_store, build_inventory, provider, pending,
         if #details<24 then details[#details+1]={kind=kind,reason=reason,owner=owner,family=family} end
     end
     if result.owner_scoped66 then gap('ROSTER','OWNER_ONLY_SNAPSHOT') end
+    -- Index only exact raw owner aliases once. Ownerless/unknown rows are
+    -- still independently audited in the account-wide coverage pass below.
+    local rows96={}
+    for key,raw in pairs(result.gear) do
+        if type(raw)=='table' then
+            local first,second=raw.characterId,raw.character_id
+            if proof and not first and not second then first=proof.weapons[key] end
+            if first then local id=tostring(first);rows96[id]=rows96[id] or {};rows96[id][key]=raw end
+            if second and second~=first then local id=tostring(second);rows96[id]=rows96[id] or {};rows96[id][key]=raw end
+        end
+    end
     for ordinal, profile in ipairs(result.profiles) do
         local character_id = profile and (profile.character_id or profile.characterId)
         if not character_id then gap('ROSTER','OWNER_IDENTITY_UNKNOWN',ordinal)
@@ -181,22 +202,32 @@ local function snapshot(result, curio_store, build_inventory, provider, pending,
             seen_owners[character_id]=true
             local equipped, presets_ok, favorites = read_equipped_ids(profile)
             if not presets_ok then no_preset_data=no_preset_data+1;gap('SAVED_REFERENCES','PRESET_OR_FAVORITE_READ_UNVERIFIED',ordinal) end
-            local inventory = build_inventory(curio_store, result, character_id)
+            local inventory = build_inventory(curio_store, result, character_id,nil,rows96[character_id] or {},proof)
             local archetype = profile.archetype
             archetype = type(archetype) == "table" and archetype.name or archetype
             owner_archetypes[character_id]=archetype
             if type(archetype)~="string" then gap('ROSTER','ARCHETYPE_UNVERIFIED',ordinal) end
             if type(inventory)~='table' or not inventory.profile or type(inventory.all)~='table' then
                 gap('GEAR_IDENTITY','OWNER_INVENTORY_UNVERIFIED',ordinal)
+            elseif inventory.physical_complete100==false
+                or inventory.physical_complete100==nil and inventory.complete80==false then
+                gap('GEAR_IDENTITY','OWNER_INVENTORY_INCOMPLETE80',ordinal)
             end
             for _, entry in ipairs(inventory and inventory.all or {}) do
                 local item = entry.item
                 local id = tostring(entry.gear_id)
-                local power = displayed_power(item)
+                local power
+                if entry.power_verified98~=nil then
+                    if entry.power_verified98==true then power=finite(entry.item_level) end
+                else power=displayed_power(item) end
                 if weapon(item) then
                     local family=type(item.parent_pattern)=='string' and item.parent_pattern or 'UNKNOWN'
+                    if type(entry.gear_id)=='string' and entry.raw98 and rawget(item,'__gear_id')==id then
+                        if resolved98[id]~=nil then resolved98[id]=false
+                        else resolved98[id]={entry=entry,owner=character_id} end
+                    end
                     if not power or type(entry.verdict)~='table' or not entry.gear_id then
-                        gap('GEAR_IDENTITY','POWER_OR_FIVE_STAT_VERDICT_UNVERIFIED',ordinal,family)
+                        gap('GEAR_IDENTITY',entry.grade_reason98 or 'POWER_OR_FIVE_STAT_VERDICT_UNVERIFIED',ordinal,family)
                     end
                     if pending and pending[id] then gap('PENDING_MUTATIONS','PENDING_REPLACEMENT',ordinal,family) end
                 end
@@ -208,7 +239,8 @@ local function snapshot(result, curio_store, build_inventory, provider, pending,
                         equipped = equipped[id] == true, presets_verified = presets_ok,
                         favorite_verified = type(favorites)=='table',
                         favorite = type(favorites)=='table' and favorites[id]==true or false,
-                        locked = entry.locked==true,
+                        shared119=proof and proof.weapons[id]~=nil or false,
+                        locked = entry.locked==true or proof and proof.weapons[id]~=nil or false,
                         quality61 = entry.quality,
                         native_item61 = entry,
                         -- A nil verdict is NOT a negative GodRoll verdict.
@@ -240,24 +272,55 @@ local function snapshot(result, curio_store, build_inventory, provider, pending,
     -- Native gear includes account-owned cosmetics and other non-weapons.
     -- A resolved non-weapon is not a missing weapon owner. Unresolved data
     -- still holds the paid frontier; never infer type from an opaque ID.
+    local definitions_ok,definitions=pcall(MasterItems.get_cached)
+    local classify=definitions_ok and type(definitions)=='table' and curio_store.known_non_weapon80
     for key,raw in pairs(result.gear) do
         local owner=type(raw)=='table' and (raw.characterId or raw.character_id)
+        if proof and not owner then owner=proof.weapons[key] end
         local ordinal=owner and all_owners[tostring(owner)]
-        if not owner or seen_owners[tostring(owner)] or not ordinal then
-            local ok,item,id=pcall(curio_store.godroll_resolve_gear_item,raw,key)
-            if not ok or not item or not id or type(item.item_type)~='string' then
-                gap('GEAR_IDENTITY','NATIVE_MASTER_ITEM_UNRESOLVED',ordinal)
-            elseif weapon(item) then
-                if not owner or not ordinal then gap('ROSTER','WEAPON_OWNER_NOT_IN_ROSTER',ordinal,item.parent_pattern)
-                elseif not by_id[tostring(id)] then gap('GEAR_IDENTITY','WEAPON_MISSING_FROM_OWNER_VIEW',ordinal,item.parent_pattern) end
+        local alias=type(raw)=='table' and raw.character_id
+        local conflict=type(raw)=='table' and raw.characterId and alias and raw.characterId~=alias
+        if not owner or seen_owners[tostring(owner)] or not ordinal or conflict and (seen_owners[tostring(alias)] or not all_owners[tostring(alias)]) then
+            local id=type(raw)=='table' and (raw.uuid or raw.gear_id or raw.gearId or key)
+            local existing=type(id)=='string' and by_id[id]
+            local witnessed=existing and rawget(existing.item,'__gear')
+            local identity=type(id)=='string' and resolved98[id]
+            local exact_identity=identity and not conflict and identity.owner==tostring(owner)
+                and identity.entry.raw98==raw and rawget(identity.entry.item,'__gear_id')==id
+                and rawget(identity.entry.item,'__temp_overrides')==nil
+            local exact=exact_identity or existing and not conflict and existing.character_id==tostring(owner)
+                and (witnessed==raw or mod and type(mod.penance_same_gear97)=='function' and mod.penance_same_gear97(witnessed,raw))
+                and rawget(existing.item,'__gear_id')==id and rawget(existing.item,'__temp_overrides')==nil
+            local nonweapon=classify and classify(raw,definitions)
+            if conflict and not nonweapon then
+                gap('GEAR_IDENTITY','CONFLICTING_OWNER_FIELDS96',ordinal)
+            elseif not exact and not nonweapon then
+                local ok,item,resolved=pcall(curio_store.godroll_resolve_gear_item,raw,key)
+                if not ok or not item or not resolved or type(item.item_type)~='string' then
+                    gap('GEAR_IDENTITY','NATIVE_MASTER_ITEM_UNRESOLVED',ordinal)
+                elseif weapon(item) then
+                    if conflict then gap('GEAR_IDENTITY','CONFLICTING_OWNER_FIELDS96',ordinal,item.parent_pattern)
+                    elseif not owner or not ordinal then gap('ROSTER','WEAPON_OWNER_NOT_IN_ROSTER',ordinal,item.parent_pattern)
+                    elseif not by_id[tostring(resolved)] or by_id[tostring(resolved)].character_id~=tostring(owner) then
+                        gap('GEAR_IDENTITY','WEAPON_MISSING_FROM_OWNER_VIEW',ordinal,item.parent_pattern)
+                    end
+                end
             end
         end
     end
-    local state={all=all,by_id=by_id,equipped_by_mk=equipped_by_mk,preset_gaps=no_preset_data,
+    local state={proof119=proof,all=all,by_id=by_id,equipped_by_mk=equipped_by_mk,preset_gaps=no_preset_data,
         enabled_owners60=seen_owners,enabled_count60=enabled_count,owner_archetypes60=owner_archetypes}
     local links,link_reason=Safety59.progression_links61(mod)
     state.progression_links61=links or {};state.link_reason61=link_reason
     if mod and not links then gap('PROGRESSION_LINKS',tostring(link_reason or 'LINK_READ_UNAVAILABLE')) end
+    local craft_pending,craft_known
+    if mod then craft_pending,craft_known=Safety59.weapon107_pending79(mod) end
+    if mod and (not craft_known or craft_pending) then gap('PENDING_MUTATIONS','KEEPER_CRAFT_RECEIPT_PENDING79') end
+    for _,e in ipairs(all) do
+        local role,link=Safety59.progression_role71(links,e.character_id,e.gear_id)
+        e.linked_reserved72=link~=nil and link.linked72~=nil or role=='OWNER_CONFLICT' or role=='TERMINAL'
+        if craft_pending and e.gear_id==craft_pending.gear_id then e.pending_replacement=true end
+    end
     state.canonical_ids60=canonical_ids46(state)
     -- An unresolved canonical choice is not evidence that the Mk is complete.
     local covered={}
@@ -281,7 +344,7 @@ local function eligible(snapshot_data, target)
     local out={}
     if type(target)~='number' then return out end
     for _,e in ipairs(snapshot_data.all) do
-        if snapshot_data.canonical_ids60[e.gear_id] and e.presets_verified and not e.pending_replacement
+        if snapshot_data.canonical_ids60[e.gear_id] and e.presets_verified and not e.pending_replacement and not e.linked_reserved72
             and (e.power<target or target>=400 and e.rarity<5) then out[#out+1]=e end
     end
     table.sort(out,function(a,b)
@@ -292,24 +355,24 @@ local function eligible(snapshot_data, target)
 end
 
 local function validate_costs(raw)
-    if type(raw) ~= "table" or #raw == 0 then return nil end
-    local sum = { credits = 0, plasteel = 0, diamantine = 0 }
-    for _, c in ipairs(raw) do
-        if type(c) ~= "table" or sum[c.type] == nil then return nil end
-        local value = finite(c.amount)
-        if not value or value < 0 then return nil end
-        sum[c.type] = sum[c.type] + value
+    if type(raw)~='table' or #raw==0 or #raw>32 then return nil end
+    local sum={credits=0,plasteel=0,diamantine=0}
+    local count=0
+    for k,c in pairs(raw) do
+        if type(k)~='number' or k<1 or k>#raw or k~=math.floor(k)
+            or type(c)~='table' or sum[c.type]==nil then return nil end
+        local value=finite(c.amount)
+        if not value or value<0 or value~=math.floor(value) then return nil end
+        sum[c.type]=sum[c.type]+value
+        if sum[c.type]>9007199254740991 then return nil end
+        count=count+1
     end
+    if count~=#raw then return nil end
     return sum
 end
 
-local function can_spend(wallet, total)
-    if type(wallet) ~= "table" or type(total) ~= "table" then return false end
-    for kind, minimum in pairs(FLOOR) do
-        local balance, cost = finite(wallet[kind]), finite(total[kind])
-        if not balance or not cost or cost < 0 or balance - cost < minimum then return false end
-    end
-    return true
+local function can_spend(wallet,total)
+    return Reserve124.can_spend_for(wallet,total,'RESERVE_STANDARD')
 end
 
 local function max_available_power(mastery_data)
@@ -389,6 +452,7 @@ local function run_batch(mod, token, curio_store, deps)
     if starting_character == "" then return Promise.resolved({ steps = 0, missing_character = true }) end
     local provider = tier_source()
     local budget = 0
+    local max_steps=deps.owned_wave65 and 1 or MAX_OPERATIONS_PER_PASS
     local failures = {}
     local halt_reason = nil
     local summary = { steps = 0, equipped = 0, checkpoint = 0, inventory = 0,
@@ -404,44 +468,93 @@ local function run_batch(mod, token, curio_store, deps)
         if not check_context(mod, token, deps, starting_character) then
             return Promise.resolved(nil, "context_changed")
         end
+        local epoch=deps.partial_power67 and mod.physical_epoch109()
+        if deps.partial_power67 and not epoch then return Promise.resolved(nil,'CRAFT_EPOCH_UNKNOWN109') end
         return deps.fetch_all_profiles():next(function(result)
             if not check_context(mod, token, deps, starting_character) then return nil, "context_changed" end
-            return snapshot(result, curio_store, deps.build_inventory, provider, deps.pending_weapon_targets(),mod)
+            if not deps.partial_power67 then return snapshot(result,curio_store,deps.build_inventory,provider,deps.pending_weapon_targets(),mod) end
+            if not mod.physical_live110(epoch) then return nil,'CRAFT_EPOCH_CHANGED109' end
+            return mod.physical_roster_read111(epoch,result,deps.menu_scope and function(p) return deps.menu_scope.read88(p,'keeper_roster111') end or nil):next(function(raw)
+                local roster=mod.physical_roster109(epoch,raw)
+                if not roster then return nil,'CRAFT_ROSTER_UNKNOWN109' end
+                local state=snapshot(raw,curio_store,deps.build_inventory,provider,deps.pending_weapon_targets(),mod)
+                if state then state.raw109=raw.gear;state.roster109=roster;state.epoch109=epoch end
+                return state
+            end)
         end)
     end
     local mastery_cache = {}
-    local function mastery_for(pattern)
-        if type(pattern) ~= "string" or pattern == "" then return Promise.resolved(nil) end
-        if mastery_cache[pattern] ~= nil then return Promise.resolved(mastery_cache[pattern]) end
-        return deps.get_mastery(pattern):next(function(data)
-            if type(data) ~= "table" or not next(data) then return nil end
-            mastery_cache[pattern] = data
-            return data
-        end):catch(function() return nil end)
-    end
+    local mastery_reasons100
     local active_plan
     local function frontier(state)
         local plan,why=Global60.plan(mastery_cache,state and state.all,nil,state,starting_character,
-            deps.partial_power67 and 'POWER_ONLY67' or nil)
+            deps.partial_power67 and 'POWER_ONLY67' or nil,mastery_reasons100)
         if deps.partial_power67 and plan and type(plan.target)~='number' then return nil,'POWER_SCOPE_REPLAN_REQUIRED68' end
         return plan,why
     end
-    local function admitted67(plan,id)
-        if not plan then return false end
-        if not plan.partial67 and not deps.partial_power67 then return true end
+    local function admitted67(plan,id,owner)
+        if not plan or type(plan.power)~='table' then return false end
+        if (plan.partial67 or deps.partial_power67) and owner~=starting_character then return false end
         for _,entry in ipairs(plan.power) do
-            if entry.gear_id==id and tostring(entry.character_id)==tostring(starting_character)
-                and entry.presets_verified and not entry.locked and not entry.pending_replacement then return true end
+            if entry.gear_id==id and entry.character_id==owner and entry.strict_godroll==true
+                and entry.presets_verified and not entry.locked and not entry.pending_replacement and not entry.linked_reserved72 then return true end
         end
         return false
     end
+    local function owner_wallet79(owner,cost)
+        if type(deps.owner_wallet79)~='function' then return Promise.resolved(nil) end
+        return deps.owner_wallet79(owner):next(function(wallet)
+            if type(wallet)~='table' or type(wallet.scope62)~='table' then return nil end
+            for kind in pairs(FLOOR) do
+                local scope=wallet.scope62[kind]
+                if scope~='account' and scope~=owner then return nil end
+                -- Native StoreService.on_crafting_done updates the active
+                -- wallet cache. Nonlocal character currency is not safe here.
+                if cost[kind]>0 and scope~='account' and (deps.menu_scope or owner~=starting_character) then return nil end
+            end
+            return wallet
+        end)
+    end
+    local function exact_keeper79(entry,r)
+        return entry and entry.character_id==r.character_id and entry.gear_id==r.gear_id
+            and entry.strict_godroll==true and entry.template==r.template and entry.item.parent_pattern==r.pattern
+            and (entry.item.name or entry.item.id)==r.master
+            and entry.power==r.target_power and entry.rarity==r.target_rarity
+    end
+    local function native_snapshot79()
+        local gear=Managers and Managers.data_service and Managers.data_service.gear
+        if not gear or type(gear.invalidate_gear_cache)~='function' then return Promise.resolved(nil) end
+        gear:invalidate_gear_cache()
+        return fresh_snapshot()
+    end
+    local function settle_keeper79(r)
+        if type(r)~='table' or r.status~='CRAFT_ACKNOWLEDGED79' or type(r.cost)~='table'
+            or type(r.scope)~='table' or not check_context(mod,token,deps,starting_character) then return Promise.resolved(nil) end
+        return native_snapshot79():next(function(after)
+            local checked=after and after.by_id[r.gear_id]
+            if not exact_keeper79(checked,r) then return nil end
+            local serial=type(mod.penance_inventory_generation67)=='function' and mod.penance_inventory_generation67()
+            return owner_wallet79(r.character_id,r.cost):next(function(wallet)
+                if not wallet or not table.equals(wallet.scope62,r.scope) or not check_context(mod,token,deps,starting_character)
+                    or serial==nil or serial~=mod.penance_inventory_generation67() then return nil end
+                if r.before_wallet then
+                    for kind,amount in pairs(r.cost) do
+                        if amount>0 and wallet[kind]~=r.before_wallet[kind]-amount then return nil end
+                    end
+                end
+                if not Safety59.weapon107_transition79(mod,r,nil) then return nil end
+                status130(mod,'KEEPER_CRAFT79 state=ACK_TARGET_WALLET_READBACK_SETTLED')
+                return checked
+            end)
+        end)
+    end
     local function step_on_item(candidate, phase)
         local id, character_id = candidate.gear_id, candidate.character_id
-        local wave=active_plan and active_plan.target
+        local wave=active_plan and (active_plan.waves and active_plan.waves[id] or active_plan.target)
         if type(wave)~='number' then return Promise.resolved('no_power_wave') end
         local function next_step()
             if halt_reason then return Promise.resolved(halt_reason) end
-            if budget >= MAX_OPERATIONS_PER_PASS then return Promise.resolved("pass_limit") end
+            if budget >= max_steps then return Promise.resolved("pass_limit") end
             return fresh_snapshot():next(function(state, failure)
                 if not state then return failure or "snapshot_missing" end
                 local item = state.by_id[id]
@@ -450,28 +563,22 @@ local function run_batch(mod, token, curio_store, deps)
                 if item.strict_godroll ~= true then return "not_strict_godroll" end
                 if not canonical_ids46(state)[id] then return "surplus_canonical46" end
                 local latest=frontier(state)
-                if not latest or latest.target~=wave or not admitted67(latest,id) or item.pending_replacement or not item.presets_verified then
+                if not latest or (latest.waves and latest.waves[id] or latest.target)~=wave or not admitted67(latest,id,character_id) or item.pending_replacement or item.linked_reserved72 or not item.presets_verified then
                     return 'wave_or_ownership_changed'
                 end
                 if Safety59.h40_pending_reason34(mod,character_id,id)~=nil then return 'native_mutation_pending' end
-                local native_read
-                if deps.partial_power67 then
-                    if type(mod.progression_mastery_read67)~='function' then return 'STRICT_MASTERY_READ_UNKNOWN67' end
-                    native_read=mod.progression_mastery_read67(item.item.parent_pattern)
-                else native_read=mastery_for(item.item.parent_pattern) end
-                return native_read:next(function(data)
-                    if deps.partial_power67 then
-                        local check=Global60.analyze(data,wave)
-                        if not check or check.status~='CAP_READY' then return 'STRICT_CURRENT_WAVE_CAP_UNVERIFIED68' end
-                        mastery_cache[item.item.parent_pattern]=data
-                    end
+                if type(mod.progression_mastery_read67)~='function' then return 'STRICT_MASTERY_READ_UNKNOWN67' end
+                return mod.progression_mastery_read67(item.item.parent_pattern):next(function(data)
+                    local track=Global60.analyze(data,wave)
+                    if not track or track.status~='CAP_READY' then return 'STRICT_CURRENT_WAVE_CAP_UNVERIFIED68' end
+                    mastery_cache[item.item.parent_pattern]=data
                     local mastery_cap, ultimate = max_available_power(data)
                     if not mastery_cap or not ultimate then return "mastery_unavailable" end
                     local stage_target=math.min(wave,ultimate)
-                    local costs,method,args,before
+                    local costs,method,args
                     if wave>=400 and item.power>=stage_target and item.rarity<5 then
                         costs=rarity_costs(item.item)
-                        method="upgrade_weapon_rarity";before=item.rarity;args={id,costs}
+                        method="upgrade_weapon_rarity";args={id,costs}
                     elseif item.power<stage_target then
                         local multiplier_ok,multiplier=pcall(Items.get_expertise_multiplier)
                         multiplier=multiplier_ok and finite(multiplier) or nil
@@ -480,70 +587,105 @@ local function run_batch(mod, token, curio_store, deps)
                         if target<=item.power then return 'mastery_cap' end
                         if target%multiplier~=0 then return 'native_expertise_target_unverified' end
                         costs=empowerment_costs(item.item,item.power,target,mastery_cap,ultimate)
-                        method="add_weapon_expertise";before=item.power;args={id,target/multiplier,costs}
+                        method="add_weapon_expertise";args={id,target/multiplier,costs}
                     else return 'done' end
                     local amounts = validate_costs(costs)
                     if not amounts then return "cost_unavailable" end
-                    return deps.combined_wallets():next(function(wallet)
-                        if not check_context(mod, token, deps, starting_character) then return "context_changed" end
-                        if not can_spend(wallet, amounts) then
-                            summary.reserve_observations=summary.reserve_observations or {}
-                            local observation={gear_id=id,character=character_id,phase=phase,
-                                operation=method,category='CURRENCY_SPENDING_OPERATION',wallet={},cost={},floor={}}
-                            for kind,minimum in pairs(FLOOR) do
-                                observation.wallet[kind]=finite(wallet and wallet[kind])
-                                observation.cost[kind]=amounts[kind]
-                                observation.floor[kind]=minimum
-                                log(string.format('RESERVE31 gear_id=%s phase=%s currency=%s wallet=%s cost=%s floor=%s',
-                                    id,phase,kind,tostring(observation.wallet[kind]),tostring(amounts[kind]),tostring(minimum)))
-                            end
-                            summary.reserve_observations[#summary.reserve_observations+1]=observation
-                            return "reserve"
+                    -- Re-fetch gear, re-quote the exact native next step, then
+                    -- read the correct owner wallet last under the same lease.
+                    return native_snapshot79():next(function(confirm)
+                        local check=confirm and confirm.by_id[id]
+                        if not check or check.character_id~=character_id or not check.strict_godroll
+                            or not canonical_ids46(confirm)[id] or check.power~=item.power or check.rarity~=item.rarity
+                            or check.template~=item.template or check.item.parent_pattern~=item.item.parent_pattern
+                            or (check.item.name or check.item.id)~=(item.item.name or item.item.id)
+                            or check.locked or not check.presets_verified or check.pending_replacement or check.linked_reserved72 then return 'changed_before_post' end
+                        local latest=frontier(confirm)
+                        if not latest or (latest.waves and latest.waves[id] or latest.target)~=wave or not admitted67(latest,id,character_id)
+                            or Safety59.h40_pending_reason34(mod,character_id,id)~=nil then return 'wave_or_mutation_changed_before_post' end
+                        local generation=type(mod.penance_inventory_generation67)=='function' and mod.penance_inventory_generation67()
+                        local economic=mod._bi_economic_revision53
+                        if generation==nil then return 'native_generation_unknown79' end
+                        local function qualified79()
+                            return check_context(mod,token,deps,starting_character) and generation==mod.penance_inventory_generation67()
+                                and economic==mod._bi_economic_revision53
+                                and not (mod.native_claim_priority76 and mod.native_claim_priority76())
                         end
-                        local crafting = Managers and Managers.data_service and Managers.data_service.crafting
-                        if not crafting or type(crafting[method]) ~= "function" then return "crafting_api_missing" end
-                        -- Verify the same gear owner, rarity/Power and role before POST.
-                        return fresh_snapshot():next(function(confirm)
-                            local check = confirm and confirm.by_id[id]
-                            if not check or check.character_id ~= character_id
-                                or check.strict_godroll ~= true
-                                or not canonical_ids46(confirm)[id]
-                                or check.power ~= item.power or check.rarity ~= item.rarity
-                                or not check.presets_verified or check.pending_replacement then
-                                return "changed_before_post"
-                            end
-                            local latest=frontier(confirm)
-                            if not latest or latest.target~=wave or not admitted67(latest,id) or Safety59.h40_pending_reason34(mod,character_id,id)~=nil then
-                                return 'wave_or_mutation_changed_before_post'
-                            end
-                            if not check_context(mod, token, deps, starting_character) then return "context_changed" end
-                            return deps.call_method(crafting, crafting[method], unpack_args(args)):next(function()
-                                deps.refresh_after_mutation()
-                                return fresh_snapshot():next(function(after)
-                                    local checked = after and after.by_id[id]
-                                    local confirmed = checked and checked.character_id == character_id and
-                                        (method == "upgrade_weapon_rarity" and checked.rarity==before+1
-                                            or method == "add_weapon_expertise" and checked.power==args[2]*Items.get_expertise_multiplier())
-                                    if not confirmed then
-                                        halt_reason = "readback_unconfirmed"
-                                        return halt_reason
+                        return mod.progression_mastery_read67(check.item.parent_pattern):next(function(actual)
+                            local track=Global60.analyze(actual,wave)
+                            local cap,max=max_available_power(actual)
+                            if not qualified79() or not track or track.status~='CAP_READY' or cap~=mastery_cap or max~=ultimate then return 'native_cap_changed79' end
+                            local target_power=method=='add_weapon_expertise' and args[2]*Items.get_expertise_multiplier() or check.power
+                            local target_rarity=method=='upgrade_weapon_rarity' and check.rarity+1 or check.rarity
+                            local live=method=='upgrade_weapon_rarity' and rarity_costs(check.item)
+                                or method=='add_weapon_expertise' and empowerment_costs(check.item,check.power,target_power,cap,max)
+                            local quote=validate_costs(live)
+                            if not quote or not table.equals(quote,amounts) then return 'native_quote_changed79' end
+                            return owner_wallet79(character_id,quote):next(function(wallet)
+                                if not qualified79() or not wallet then return 'owner_wallet_unknown79' end
+                                if not can_spend(wallet,quote) then
+                                    summary.reserve_observations=summary.reserve_observations or {}
+                                    local observation={gear_id=id,character=character_id,phase=phase,operation=method,
+                                        category='CURRENCY_SPENDING_OPERATION',wallet={},cost={},floor={}}
+                                    for kind,minimum in pairs(FLOOR) do
+                                        observation.wallet[kind]=finite(wallet[kind]);observation.cost[kind]=quote[kind];observation.floor[kind]=minimum
                                     end
-                                    budget = budget + 1
-                                    summary.steps = budget
-                                    if phase == "equipped" or phase == "equipped_high" then summary.equipped = summary.equipped + 1
-                                    elseif phase == "checkpoint" then summary.checkpoint = summary.checkpoint + 1
-                                    else summary.inventory = summary.inventory + 1 end
-                                    log(string.format("%s char=%s Mk=%s power=%d->%d rarity=%d->%d cost=%d/%d/%d floor=50000/2500/2500",
-                                        phase, character_id, tostring(item.template), item.power, checked.power,
-                                        item.rarity, checked.rarity, amounts.credits, amounts.plasteel, amounts.diamantine))
-                                    return next_step()
+                                    summary.reserve_observations[#summary.reserve_observations+1]=observation
+                                    return 'reserve'
+                                end
+                                local scope109
+                                if deps.partial_power67 then
+                                    scope109={epoch=confirm.epoch109,roster=confirm.roster109,profile=check.profile,
+                                        id=id,owner=character_id,totals=quote,wallet_scope=wallet.scope62,pattern=check.item.parent_pattern}
+                                    local conflict=mod.paid_keeper109(check,scope109,confirm.raw109)
+                                    if conflict then return conflict end
+                                end
+                                local crafting=Managers and Managers.data_service and Managers.data_service.crafting
+                                if not crafting or type(crafting[method])~='function' then return 'crafting_api_missing' end
+                                local prior,known,save_account,account=Safety59.weapon107_pending79(mod)
+                                local master=check.item.name or check.item.id
+                                if not known or prior or type(master)~='string' or type(check.template)~='string' then return 'keeper_journal_unknown79' end
+                                local r={operation='WEAPON107',status='CRAFT_PENDING79',account=account,save_account=save_account,
+                                    gear_id=id,character_id=character_id,pattern=check.item.parent_pattern,template=check.template,master=master,
+                                    before_power=check.power,before_rarity=check.rarity,target_power=target_power,target_rarity=target_rarity,
+                                    wave=wave,method=method,cost=quote,scope=table.clone(wallet.scope62),
+                                    before_wallet={credits=wallet.credits,plasteel=wallet.plasteel,diamantine=wallet.diamantine}}
+                                if deps.begin_owned and not deps.begin_owned('OWNED_KEEPER_POWER') then return 'owner_retired_before_intent' end
+                                if not Safety59.weapon107_transition79(mod,nil,r) then halt_reason='keeper_intent_unverified79';return halt_reason end
+                                local held=scope109 and mod.paid_keeper109(check,scope109,confirm.raw109)
+                                if not qualified79() or Managers.data_service.crafting~=crafting or held then
+                                    if not Safety59.weapon107_transition79(mod,r,nil,true) then halt_reason='keeper_undispatched_fence79';return halt_reason end
+                                    return held or 'context_changed_before_dispatch79'
+                                end
+                                args[#args]=live
+                                local function dispatch() return deps.call_method(crafting,crafting[method],unpack_args(args)) end
+                                local native
+                                if deps.menu_scope then native=deps.menu_scope.dispatch(dispatch)
+                                elseif scope109 then native=mod.dispatch_disposal109(dispatch)
+                                else native=dispatch() end
+                                return native:next(function(result)
+                                    local items=type(result)=='table' and result.items
+                                    local response=type(items)=='table' and #items==1 and items[1]
+                                    local raw=type(response)=='table' and response.gear
+                                    local ack=type(raw)=='table' and (gear_id(raw) or gear_id(response))==id
+                                        and (not gear_id(response) or gear_id(response)==id)
+                                        and tostring(raw.characterId or raw.character_id or '')==character_id
+                                    if ack then for k in pairs(items) do if k~=1 then ack=false;break end end end
+                                    if not ack then halt_reason='backend_result_uncertain';return halt_reason end
+                                    local confirmed=table.clone(r);confirmed.status='CRAFT_ACKNOWLEDGED79'
+                                    if not Safety59.weapon107_transition79(mod,r,confirmed) then halt_reason='keeper_ack_unverified79';return halt_reason end
+                                    deps.refresh_after_mutation()
+                                    return settle_keeper79(confirmed):next(function(checked)
+                                        if not checked then halt_reason='readback_unconfirmed';return halt_reason end
+                                        budget=budget+1;summary.steps=budget
+                                        if phase=='equipped' or phase=='equipped_high' then summary.equipped=summary.equipped+1
+                                        elseif phase=='checkpoint' then summary.checkpoint=summary.checkpoint+1
+                                        else summary.inventory=summary.inventory+1 end
+                                        return next_step()
+                                    end)
+                                end):catch(function()
+                                    halt_reason='backend_result_uncertain';return halt_reason
                                 end)
-                            end):catch(function(error)
-                                -- A rejected promise can mean the POST reached the backend.
-                                -- Do not dispatch another account mutation in this batch.
-                                halt_reason = "backend_result_uncertain"
-                                log("crafting stopped " .. tostring(id) .. " " .. tostring(error))
-                                return halt_reason
                             end)
                         end)
                     end)
@@ -551,8 +693,11 @@ local function run_batch(mod, token, curio_store, deps)
             end)
         end
         return next_step():next(function(reason)
-            if reason == "reserve" then summary.reserve_deferred = summary.reserve_deferred + 1 end
-            if reason == "mastery_cap" or reason == "mastery_unavailable" then
+            if reason == 'reserve' then summary.reserve_deferred=summary.reserve_deferred+1 end
+            if reason~='done' and reason~='pass_limit' and reason~='reserve' and reason~='surplus_canonical46' then
+                summary.pending_evidence79=(summary.pending_evidence79 or 0)+1
+            end
+            if reason == "mastery_cap" or reason == "mastery_unavailable" or reason=='STRICT_CURRENT_WAVE_CAP_UNVERIFIED68' or reason=='native_cap_changed79' then
                 summary.mastery_deferred = summary.mastery_deferred + 1
             end
             if reason == "h40_2plus2_pending" or reason == "h40_2plus2_changed"
@@ -564,8 +709,8 @@ local function run_batch(mod, token, curio_store, deps)
                 summary.deferred_gear_ids34[id]=true
                 if not failures[id .. ":" .. phase] then
                     failures[id .. ":" .. phase] = true
-                    log(string.format("deferred gear_id=%s phase=%s Mk=%s char=%s Power=%d rarity=%s reason=%s",
-                        id,phase,tostring(candidate.template),character_id,candidate.power,tostring(candidate.rarity),tostring(reason)))
+                    status130(mod,string.format("KEEPER_DEFERRED phase=%s Mk=%s Power=%d rarity=%s reason=%s",
+                        tostring(wave),tostring(candidate.template),candidate.power,tostring(candidate.rarity),tostring(reason)))
                 end
             end
             return reason
@@ -578,6 +723,15 @@ local function run_batch(mod, token, curio_store, deps)
         end)
     end
     local function run_wave()
+        local prior,known=Safety59.weapon107_pending79(mod)
+        if not known then halt_reason='keeper_journal_unknown79';return Promise.resolved() end
+        if prior then
+            if prior.status~='CRAFT_ACKNOWLEDGED79' then halt_reason='backend_result_uncertain';return Promise.resolved() end
+            return settle_keeper79(table.clone(prior)):next(function(checked)
+                if not checked then halt_reason='readback_unconfirmed';return end
+                return run_wave()
+            end)
+        end
         return fresh_snapshot():next(function(state,reason)
             if not state or state.scan_complete60~=true and not deps.partial_power67 then
                 summary.inventory_deferred=true;summary.mastery_deferred=summary.mastery_deferred+1
@@ -588,13 +742,27 @@ local function run_batch(mod, token, curio_store, deps)
             if not service or type(service.get_all_masteries)~='function' then
                 summary.mastery_deferred=summary.mastery_deferred+1;return
             end
-            return mod.progression_mastery_tracks68():next(function(tracks)
-                if type(tracks)~='table' then summary.mastery_deferred=summary.mastery_deferred+1;return end
+            return mod.progression_mastery_tracks68(Global60.required_families96(state)):next(function(tracks)
+                if not check_context(mod,token,deps,starting_character) or type(tracks)~='table' then summary.mastery_deferred=summary.mastery_deferred+1;return end
+                -- A missing fresh record cannot inherit the prior pass's cap.
+                mastery_cache={}
+                mastery_reasons100=(type(mod.progression_track_reasons100)=='function' and mod.progression_track_reasons100(tracks) or nil)
                 for pattern,data in pairs(tracks) do mastery_cache[pattern]=data end
                 local plan,why=frontier(state)
                 if not plan then
                     summary.mastery_deferred=summary.mastery_deferred+1
-                    status130(mod,'GLOBAL_SCAN_COVERAGE=INCOMPLETE REMAINING_BLOCKER='..tostring(why));return
+                    -- Report the current native reason for each relevant family;
+                    -- an absent cap record and a verified XP/claim obligation
+                    -- must not be interpreted as the same terminal condition.
+                    local families={}
+                    for pattern in pairs(Global60.required_families96(state)) do
+                        local step,reason=Global60.analyze(mastery_cache[pattern])
+                        families[#families+1]=pattern..':'..(step and (step.status..':cap='..tostring(step.current_cap)
+                            ..':next='..tostring(step.required_cap or step.stage)..':xp='..tostring(step.missing_xp))
+                            or tostring(mastery_reasons100 and mastery_reasons100[pattern] or reason or 'TRACK_NOT_OBSERVED'))
+                    end
+                    table.sort(families)
+                    status130(mod,'GLOBAL_SCAN_COVERAGE=INCOMPLETE REMAINING_BLOCKER='..tostring(why)..' NATIVE_FAMILY_STATE='..table.concat(families,','));return
                 end
                 active_plan=plan;summary.active_wave60=plan.current_stage;summary.total_items=#state.all
                 status130(mod,string.format('ACTIVE_WAVE=%s GLOBAL_SCAN_COVERAGE=%s families=%d power=%d xp=%d claims=%d deferred=%d',
@@ -604,16 +772,16 @@ local function run_batch(mod, token, curio_store, deps)
                 for _,candidate in ipairs(plan.partial67 and plan.power or eligible(state,plan.target)) do
                     local entry=candidate
                     chain=chain:next(function()
-                        if halt_reason or budget>=MAX_OPERATIONS_PER_PASS or not check_context(mod,token,deps,starting_character) then return end
+                        if halt_reason or budget>=max_steps or not check_context(mod,token,deps,starting_character) then return end
                         return step_on_item(entry,plan.current_stage)
                     end)
                 end
                 -- Traits never authorize early Power or block unresolved trait-only profiles.
                 -- Run the existing owner only after all Power400/orange obligations settle.
-                if (plan.target==500 or plan.target=='MASTERY_LEVEL_20' or plan.current_stage=='COMPLETE')
+                if not deps.partial_power67 and (plan.target==500 or plan.target=='MASTERY_LEVEL_20' or plan.current_stage=='COMPLETE')
                     and mod:get('h40_auto_craft117_enabled')==true then
                     chain=chain:next(function()
-                        if halt_reason or budget>=MAX_OPERATIONS_PER_PASS or not check_context(mod,token,deps,starting_character) then return end
+                        if halt_reason or (summary.pending_evidence79 or 0)>0 or budget>=max_steps or not check_context(mod,token,deps,starting_character) then return end
                         local H40=mod:io_dofile('BetterInventory/scripts/mods/BetterInventory/BetterInventory_h40_crafting117')
                         return H40.run(mod,token,{fresh_snapshot=fresh_snapshot,get_mastery=deps.get_mastery,
                             current_character_id=deps.current_character_id,context_is_current=deps.context_is_current,
@@ -755,6 +923,7 @@ function Weapon107.run(mod, token, curio_store, deps)
                 local reason=context_invalid_reason(mod,token,deps,original_character)
                 return stop(reason or "NORMAL_PHASE_INTERRUPTED")
             end
+            if progress > 0 and deps.owned_wave65 then return stop('owned_turn_complete') end
             if progress > 0 then
                 idle_batches = 0
                 sweep_blocking31=0
@@ -779,6 +948,7 @@ function Weapon107.run(mod, token, curio_store, deps)
             if (tonumber(batch.reserve_deferred) or 0) > 0 then
                 return stop("reserve_reached_or_next_native_cost_unaffordable")
             end
+            if (tonumber(batch.pending_evidence79) or 0)>0 then return stop('keeper_evidence_pending79') end
             if (tonumber(batch.h40_deferred) or 0) > 0
                 or sweep_blocking31 > 0 then
                 return stop("h40_2plus2_or_mastery_pending")
@@ -798,8 +968,8 @@ end
 
 -- HOTFIX126: read-only account snapshot reusable by the early Mastery
 -- stage after Curio maintenance. Does not require Auto-Empower to be ON.
-function Weapon107.mastery_snapshot(curio_store, profiles_result, build_inventory, pending, mod)
-    return snapshot(profiles_result,curio_store,build_inventory,nil,pending,mod)
+function Weapon107.mastery_snapshot(curio_store, profiles_result, build_inventory, pending, mod, proof)
+    return snapshot(profiles_result,curio_store,build_inventory,nil,pending,mod,proof)
 end
 
 Weapon107._test = {

@@ -1,4 +1,5 @@
 local Context = {}
+Context.native85 = get_mod("BetterInventory"):io_dofile("BetterInventory/scripts/mods/BetterInventory/BetterInventory_contracts")
 
 local BRUNT_GAME_MODES = {
 	hub = true,
@@ -21,17 +22,7 @@ local function safe_member(value, key)
 end
 
 local function live_player()
-	local managers = rawget(_G, "Managers")
-	local player_manager = managers and managers.player
-	local local_player = player_manager and player_manager.local_player
-
-	if type(local_player) ~= "function" then
-		return nil
-	end
-
-	local ok, player = pcall(local_player, player_manager, 1)
-
-	return ok and player and not safe_member(player, "__deleted") and player or nil
+    return Context.native85.local_player85()
 end
 
 local function is_brunt_view_class(view)

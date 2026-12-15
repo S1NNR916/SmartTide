@@ -2246,6 +2246,11 @@
         "id": "B18-HOLY-EXACT-NATIVE-RETURN",
         "expected": "With Holy Grenade selected in either legal ability slot, qualify the exact native return action instance, origin slot and time-scaled switch tick. Only that fixed update reaching the original weapon qualifies return. A manual switch to the same previous weapon or an interrupted return does not release the paid-return cooldown. A route without an attributed cast or payment cannot settle paid return.",
         "executable_status": "NOT_ATTEMPTED"
+      },
+      {
+        "id": "B18-HOLY-PRE-EMISSION-CANCEL70",
+        "expected": "An admitted Holy native throw interrupted before its pending spawn is emitted is classified as cancellation only with exact action generation, pending spawn marker and unchanged native charges/resource before and after finish. Unknown payment or completed emission must not qualify. Cancellation cannot confirm paid return, Penance progress or effect. Earlier aim/wield cancellation remains separate.",
+        "executable_status": "NOT_ATTEMPTED"
       }
     ],
     "P0-B18-NATIVE-STARTUP-BACKEND-REGRESSION-09": [

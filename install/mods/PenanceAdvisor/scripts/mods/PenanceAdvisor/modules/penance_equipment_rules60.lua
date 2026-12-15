@@ -103,6 +103,33 @@ function R.item_required_level(item)
     return required, "verified"
 end
 
+-- Read-only native catalog identity. Never derive a mark from display text,
+-- or grant a paid route from this observation. MasterItems may be unavailable.
+function R.dauntless_weapon_identity93(profile,item,slot)
+    if type(profile)~='table' or not profile.archetype or profile.archetype.name~='dauntless'
+        or type(item)~='table' or (slot~='slot_primary' and slot~='slot_secondary')
+        or item.item_type~=TYPES[slot] or not MasterItems then return nil end
+    -- Native instance wrappers expose the raw Gear masterDataInstance.id;
+    -- that identity, not a localized name or a fallback item, is authoritative.
+    if rawget(item,'__is_preview_item') or rawget(item,'__original_gear_id') or rawget(item,'__temp_overrides')~=nil then return nil end
+    local raw=rawget(item,'__gear') or item.gear
+    local native_id=type(raw)=='table' and type(raw.masterDataInstance)=='table' and raw.masterDataInstance.id
+    local name=native_id or item.name or item.id
+    if type(raw)=='table' and (not native_id or item.name and item.name~=native_id) then return nil end
+    local physical=R.gear_id(item)
+    if native_id and (not physical or raw.uuid~=nil and tostring(raw.uuid)~=physical
+        or rawget(item,'__gear_id') and rawget(item,'__gear_id')~=physical) then return nil end
+    if type(name)~='string' or type(item.parent_pattern)~='string' or item.parent_pattern==''
+        or type(item.weapon_template)~='string' or item.weapon_template=='' then return nil end
+    local exists,present=pcall(MasterItems.item_exists,name)
+    if not exists or present~=true then return nil end
+    local ok,base=pcall(MasterItems.get_item,name)
+    if not ok or type(base)~='table' or base.item_type~=item.item_type
+        or base.parent_pattern~=item.parent_pattern or base.weapon_template~=item.weapon_template
+        or not contains(base.archetypes,'dauntless') or not contains(base.slots,slot) then return nil end
+    return {master=name,pattern=base.parent_pattern,mark=base.weapon_template,slot=slot,gear_id=physical,instance_verified=type(native_id)=='string' and physical~=nil}
+end
+
 function R.item_allowed(profile, item, slot)
     local unlocked, reason = R.slot_unlocked(profile, slot)
     if not unlocked then return false, reason end
@@ -126,7 +153,81 @@ function R.item_allowed(profile, item, slot)
     if item.breeds ~= nil and not contains(item.breeds, breed) then
         return false, "breed_mismatch"
     end
+    if name=='dauntless' and (slot=='slot_primary' or slot=='slot_secondary')
+        and not R.dauntless_weapon_identity93(profile,item,slot) then return false,'native_weapon_identity_unknown94' end
     return true, "allowed"
+
+end
+
+-- A locked gadget slot is not an empty slot. Native character.inventory
+-- preserves its ID even if MasterItems cannot materialize the item. The pinned
+-- fallback catalogue has no gadget-slot fallback. Never infer absence from a
+-- failed lookup, or equate a master-data fallback with the original physical ID.
+function R.slot_state90(profile,loadout,inventory,slot)
+    if type(loadout)~='table' or type(inventory)~='table' or not TYPES[slot]
+        or not R.current_level(profile) then return nil,'slot_context_unknown90' end
+    local unlocked,why=R.slot_unlocked(profile,slot)
+    local locked=not unlocked and TYPES[slot]=='GADGET' and why:match('^slot_locked_%d+$')~=nil
+    if not unlocked and not locked then return nil,why end
+    local raw=loadout[slot]
+    if raw==nil then return locked and 'LOCKED_ABSENT' or 'ABSENT' end
+    -- These two native maps are ID maps, not materialized item maps. Reject
+    -- malformed representations instead of silently stringifying them.
+    if type(raw)~='string' or raw=='' then return nil,'slot_id_unknown90' end
+    local item=inventory[raw]
+    if not item then return locked and 'LOCKED_UNKNOWN_REFERENCE' or 'UNKNOWN_REFERENCE',raw end
+    if type(item)~='table' or item.item_type~=TYPES[slot] then return 'CONFLICTING_REFERENCE',raw end
+    local physical=R.gear_id(item)
+    if physical~=raw then
+        -- Native always-owned master items are not physical UUIDs. No gadget
+        -- placeholder is supplied by the pinned fallback_items catalogue.
+        if physical==nil and item.always_owned==true and item.name==raw then
+            if locked then return 'LOCKED_MASTER_REFERENCE',raw end
+            if R.item_allowed(profile,item,slot) then return 'LEGAL_MASTER_REFERENCE',raw end
+        end
+        return 'CONFLICTING_REFERENCE',raw
+    end
+    if locked then return 'LOCKED_OWNED_REFERENCE',raw end
+    if R.item_allowed(profile,item,slot) then return 'LEGAL_OWNED_REFERENCE',raw end
+    return 'ILLEGAL_REFERENCE',raw
+end
+
+-- A witness authorizes no equipment operation. Saved and live maps are kept
+-- separately; even a locked unknown ID remains reserved as its exact ID.
+function R.talent_equipment90(profile,loadout,inventory)
+    local ids,states,seen={},{},{}
+    for _,slot in ipairs(SLOTS) do
+        local state,gear=R.slot_state90(profile,loadout,inventory,slot)
+        if state==nil or state=='CONFLICTING_REFERENCE' or state=='UNKNOWN_REFERENCE' or state=='ILLEGAL_REFERENCE' then return nil end
+        if TYPES[slot]~='GADGET' and state~='LEGAL_OWNED_REFERENCE' and state~='LEGAL_MASTER_REFERENCE' then return nil end
+        if gear then
+            if seen[gear] then return nil end
+            seen[gear]=true;ids[slot]=gear
+        end
+        states[slot]=state
+    end
+    return {gear=ids,states=states}
+end
+-- Representation refresh only: the caller must separately compare the
+-- complete physical gear maps, and both fresh witnesses must be legal.
+function R.slot_states_equivalent95(a,b)
+    if type(a)~='table' or type(b)~='table' then return false end
+    for _,slot in ipairs(SLOTS) do
+        local x,y=a[slot],b[slot]
+        if x~=y and not ((x=='LOCKED_UNKNOWN_REFERENCE' and y=='LOCKED_OWNED_REFERENCE')
+            or (y=='LOCKED_UNKNOWN_REFERENCE' and x=='LOCKED_OWNED_REFERENCE')) then return false end
+    end
+    return true
+end
+function R.talent_pair90(profile,saved,live,inventory)
+    local a,b=R.talent_equipment90(profile,saved,inventory),R.talent_equipment90(profile,live,inventory)
+    if not a or not b then return nil end
+    for _,slot in ipairs(SLOTS) do
+        -- Plan against the same verified weapons. Curios can have independent
+        -- valid saved/live representations; preserve both, do not equate IDs.
+        if TYPES[slot]~='GADGET' and a.gear[slot]~=b.gear[slot] then return nil end
+    end
+    return a,b
 end
 
 function R.must_clear_saved(profile, item, slot)
@@ -136,9 +237,41 @@ function R.must_clear_saved(profile, item, slot)
     return R.item_allowed(profile, item, slot) ~= true
 end
 
+-- Only saved IDs are inspected on the idle path. A proof is scoped to the
+-- caller's authenticated owner, inventory revision and native master version.
+-- Unknown item/level evidence is never stored as a successful proof.
+function R.saved_legal73(profile,loadout,inventory,preserve_locked90)
+    if not R.current_level(profile) or type(loadout)~="table" or type(inventory)~="table" then return false end
+    for i,slot in ipairs(SLOTS) do
+        local id=R.gear_id(loadout[slot])
+        if loadout[slot]~=nil and not id then return false end
+        if id then
+            local state=preserve_locked90 and R.slot_state90(profile,loadout,inventory,slot)
+            if not (state and state:match('^LOCKED_') and state~='LOCKED_ABSENT')
+                and not R.item_allowed(profile,inventory[id],slot) then return false end
+            for j=1,i-1 do if R.gear_id(loadout[SLOTS[j]])==id then return false end end
+        end
+    end
+    for slot,value in pairs(loadout) do
+        if not TYPES[slot] then
+            local id=R.gear_id(value)
+            if value~=nil and not id then return false end
+            if id then
+                local item=inventory[id]
+                local required=R.item_required_level(item)
+                if required==nil or required>R.current_level(profile) then return false end
+            end
+        end
+    end
+    return true
+end
+
+-- A cached sorted index belongs to this exact materialized inventory only.
+-- The synchronous activation caller can omit it and always gets a fresh index
+-- if it actually needs a replacement.
 -- Dry-run only. The caller must verify all changes before saving the MANAGED
 -- Pokuty preset. Ordinary presets and the live backend are never changed here.
-function R.plan_managed_repair(profile, loadout, inventory, live, ordinary, require_weapons, preserve_unknown)
+function R.plan_managed_repair(profile, loadout, inventory, live, ordinary, require_weapons, preserve_unknown, index73)
     if not R.current_level(profile) then return nil, "character_level_unknown" end
     if type(inventory) ~= "table" or next(inventory) == nil then
         return nil, "inventory_unavailable"
@@ -147,9 +280,30 @@ function R.plan_managed_repair(profile, loadout, inventory, live, ordinary, requ
     live = type(live) == "table" and live or {}
     ordinary = type(ordinary) == "table" and ordinary or {}
     local changes, used = {}, {}
-    local sorted = {}
-    for id in pairs(inventory) do sorted[#sorted + 1] = tostring(id) end
-    table.sort(sorted)
+    -- Passive maintenance never clears a locked reference. Reserve it before
+    -- choosing any other slot, rather than assigning the same physical item.
+    if preserve_unknown==true then
+        for _,slot in ipairs(SLOTS) do
+            local unlocked,reason=R.slot_unlocked(profile,slot)
+            local gear=R.gear_id(loadout[slot])
+            if not unlocked and reason:match('^slot_locked_%d+$') then
+                if gear then used[gear]=true end
+                local active_gear=R.gear_id(live[slot])
+                if active_gear then used[active_gear]=true end
+            end
+        end
+    end
+    local sorted
+    local function candidates73()
+        if sorted then return sorted end
+        if index73 and index73.inventory==inventory and index73.sorted then sorted=index73.sorted;return sorted end
+        sorted={}
+        for id in pairs(inventory) do sorted[#sorted+1]=tostring(id) end
+        table.sort(sorted)
+        if mod.performance73 then mod.performance73.add("candidate_sorts") end
+        if index73 then index73.inventory=inventory;index73.sorted=sorted end
+        return sorted
+    end
 
     local function pick(slot)
         local candidates = { R.gear_id(live[slot]), R.gear_id(ordinary[slot]) }
@@ -159,7 +313,7 @@ function R.plan_managed_repair(profile, loadout, inventory, live, ordinary, requ
                 return id, "owned_live_or_ordinary"
             end
         end
-        for _, id in ipairs(sorted) do
+        for _, id in ipairs(candidates73()) do
             if not used[id] and R.item_allowed(profile, inventory[id], slot) then
                 return id, "owned_inventory"
             end
@@ -183,7 +337,7 @@ function R.plan_managed_repair(profile, loadout, inventory, live, ordinary, requ
         if legal then
             used[old] = true
         elseif not unlocked then
-            if old then changes[#changes + 1] = {
+            if old and preserve_unknown~=true then changes[#changes + 1] = {
                 slot = slot, clear = true, reason = unlock_reason, previous = old,
             } end
         elseif old or (require_weapons and TYPES[slot] ~= "GADGET") then

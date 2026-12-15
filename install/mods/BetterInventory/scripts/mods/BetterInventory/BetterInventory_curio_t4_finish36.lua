@@ -183,7 +183,7 @@ end
 
 -- Recover historical native perk receipts for every exact known owner using
 -- the consecration owner's fresh backend GET. Never send a trait operation.
-function Fin37.reconcile_snapshot62(mod,profiles,gear)
+function Fin37.reconcile_snapshot62(mod,profiles,gear,before_write89)
     local records=mod:get(JOURNAL)
     if records==nil then return true,0 end
     if type(records)~='table' or type(profiles)~='table' or type(gear)~='table' then return false,0 end
@@ -198,7 +198,7 @@ function Fin37.reconcile_snapshot62(mod,profiles,gear)
             local tier=tonumber(row.to_tier) or 4
             if profiles[owner] and type(raw)=='table' and tostring(raw.characterId or raw.character_id or '')==owner
                 and tostring(raw.uuid or raw.gear_id or raw.gearId or id)==id and idx and idx==math.floor(idx) and idx>=1 and idx<=3 then
-                local ok,item=pcall(MasterItems.get_item_instance,raw,id)
+                local ok,item=pcall(MasterItems.get_item_instance,table.clone(raw),id)
                 local perk=ok and item and item.item_type=='GADGET' and clean_trait(type(item.perks)=='table' and item.perks[idx])
                 local wanted=row.target_id or row.perk_id
                 if perk and type(wanted)=='string' and perk.id==wanted and perk.rarity==tier then
@@ -208,6 +208,7 @@ function Fin37.reconcile_snapshot62(mod,profiles,gear)
         end
     end
     if recovered>0 then
+        if before_write89 and not before_write89('CURIO_RECEIPT_LOCAL_SETTLEMENT89') then return false,0 end
         local ok=pcall(persist,mod,clean)
         if not ok then return false,0 end
         info(mod,'legacy_trait_readback62 confirmed='..recovered..' trait_POST=false')
@@ -230,17 +231,12 @@ function Fin37.weapon_scope64(mod,owner,gear)
     local records=mod:get(JOURNAL)
     if records==nil then return true end
     if type(records)~='table' or type(gear)~='table' then return false end
-    local MasterItems=require('scripts/backend/master_items')
     for key,row in pairs(records) do
         if type(key)~='string' or type(row)~='table' or type(row.character)~='string'
             or row.character=='' or type(row.gear_id)~='string' or row.gear_id=='' then return false end
-        local raw=gear[row.gear_id]
-        if row.character==owner then
-            if type(raw)~='table' or tostring(raw.characterId or raw.character_id or '')~=owner
-                or tostring(raw.uuid or raw.gear_id or raw.gearId or row.gear_id)~=row.gear_id then return false end
-            local ok,item=pcall(MasterItems.get_item_instance,raw,row.gear_id)
-            if not ok or not item or item.item_type~='GADGET' then return false end
-        end
+        -- This journal is written only by the historical Curio perk lane.
+        -- Missing current gear cannot make that old exact UUID a weapon
+        -- mutation on a different item. Its own record is still protected.
     end
     return true
 end

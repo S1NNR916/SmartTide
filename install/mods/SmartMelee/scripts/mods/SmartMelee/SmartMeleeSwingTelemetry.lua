@@ -312,6 +312,36 @@ function M.owns_active_sweep_r8(ctx,ws,epoch,clock)
     end
     return false,reason
 end
+-- Read-only identity of an already committed, still-live existing swing.
+-- No claim of damage, no action/target selection, no manufactured time window.
+function M.current_sweep98(unit,template,name,target,epoch,clock,include_finished_window103)
+    if not unit or not target or type(template)~='table' or type(template.actions)~='table'
+        or type(name)~='string' or not template.actions[name]
+        or not clock or type(clock.generation)~='function' or type(clock.simulation_generation)~='function' then return nil end
+    local generation,simulation=clock:generation(),clock:simulation_generation()
+    if generation==nil or simulation==nil then return nil end
+    local match,phase
+    for action,slot in pairs(active) do
+        local intent=slot.intent
+        local component=rawget(action,'_weapon_action_component')
+        local sweep=rawget(action,'_action_sweep_component')
+        if slot.owner_r8==unit and M.owner(action)==unit and not replaying(action)
+            and intent and intent.input_source23=='melee_trigger' and intent.epoch146==epoch
+            and intent.target==target and intent.template_ref==template
+            and intent.correlation21=='EXACT_CONFIRMED_INPUT_NATIVE_IDENTITY'
+            and slot.generation_r8==generation and slot.simulation_r8==simulation
+            and rawget(action,'_weapon_template')==template and slot.action==name
+            and component and component.current_action_name==name
+            and finite21(component.start_t) and context_id21(component.action_context_id)
+            and component.start_t==slot.native_start and component.action_context_id==slot.id
+            and sweep and (sweep.sweep_state=='before_damage_window' or sweep.sweep_state=='during_damage_window'
+                or include_finished_window103 and sweep.sweep_state=='after_damage_window') then
+            if match then return nil end
+            match,phase=slot,sweep.sweep_state
+        end
+    end
+    return match,phase
+end
 function M.install(core, local_unit, current_intent, enabled, detailed_enabled)
     if M.installed then return true end
     if type(core) ~= 'table' or type(core.hook_safe) ~= 'function' then return false, 'no-hook-api' end

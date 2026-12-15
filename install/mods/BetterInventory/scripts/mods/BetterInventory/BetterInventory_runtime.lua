@@ -1301,6 +1301,10 @@ local function lantern_recommendations_active()
 end
 
 function mod.on_setting_changed(setting_id)
+    if type(setting_id)=="string" and (setting_id:sub(1,14)=="quick_discard_" or setting_id=="enable_experimental_quick_discard"
+        or setting_id:sub(1,16)=="automatic_curio_" or setting_id=="automatic_non_godroll_migration32") then
+        mod._bi_discard_generation75=(mod._bi_discard_generation75 or 0)+1
+    end
 	local color_change = color_target_by_setting_id[setting_id]
 	local automatic_curio_setting = type(setting_id) == "string" and string.sub(setting_id, 1, 16) == "automatic_curio_"
 
@@ -1378,6 +1382,7 @@ function mod.on_setting_changed(setting_id)
 end
 
 function mod.on_settings_reset()
+    mod._bi_discard_generation75=(mod._bi_discard_generation75 or 0)+1
 	Features.sync_sort_option_visibility()
 	highlight_animation_enabled = mod:get("highlight_equipped_items") == "pulsing_dashes" or mod:get("new_item_highlight_mode") == "pulsing_dashes"
 	invalidate_item_customization_tracking()
@@ -1457,8 +1462,15 @@ mod:hook_safe(MainMenuView, "on_exit", function()
 end)
 
 function mod.update(dt)
+    if mod.background_begin75 then mod.background_begin75() end
+    local report_priority88=mod.native_claim_priority76 and mod.native_claim_priority76()
+    if report_priority88 then mod._bi_penance_window_until67=nil end
+    if CurioAcquisition.pump_owned88 then
+        CurioAcquisition.pump_owned88(mod,report_priority88)
+    end
     if AccountMutationGuard and type(AccountMutationGuard.update_claims63)=="function" then AccountMutationGuard.update_claims63(dt) end
     local claim_busy63=AccountMutationGuard and type(AccountMutationGuard.claim_busy63)=="function" and AccountMutationGuard.claim_busy63()
+    local native_priority76=mod.native_claim_priority76 and mod.native_claim_priority76()
 	local overview_highlights_active = type(CharacterOverviewUI.needs_update) == "function" and CharacterOverviewUI.needs_update()
 
 	if highlight_animation_enabled and (next(active_highlight_views) ~= nil or overview_highlights_active) and Layout and type(Layout.update_highlight_animation) == "function" then
@@ -1467,9 +1479,14 @@ function mod.update(dt)
 
 	local auto_crafter_needs_update = AutoCrafter and type(AutoCrafter.update) == "function" and (type(AutoCrafter.needs_update) ~= "function" or AutoCrafter.needs_update())
 
-	if auto_crafter_needs_update then
-		AutoCrafter.update(dt)
-	end
+    if auto_crafter_needs_update then
+        -- Stop only a nondispatched run. The controller rejects interruption
+        -- while a write, quarantine or auxiliary operation owns settlement.
+        if native_priority76 and AutoCrafter.is_busy() and type(AutoCrafter.interrupt_for_external_mutation)=="function" then
+            AutoCrafter.interrupt_for_external_mutation("native_report_priority76")
+        end
+        AutoCrafter.update(dt)
+    end
 	local auto_crafter_busy = auto_crafter_needs_update and type(AutoCrafter.is_busy) == "function" and AutoCrafter.is_busy() or false
 
 	if type(CharacterOverviewUI.update_registered_views) == "function" and (type(CharacterOverviewUI.needs_update) ~= "function" or overview_highlights_active) then
@@ -1487,11 +1504,19 @@ function mod.update(dt)
 	if Features.discard_owner() then
 		Features.reconcile_discard_transaction()
 	end
+    -- The evidence dependency must not inherit native priority (the waiter
+    -- depends on it), memory admission, or a requested managed write window.
+    if CurioAcquisition.recover_purchase68 then
+        CurioAcquisition.recover_purchase68(mod,auto_crafter_busy or claim_busy63 or Features.morningstar_auto_discard_actual_busy84())
+    end
+    if mod.background_pump75 then mod.background_pump75() end
 	if Features.morningstar_auto_discard_needs_update(mod) then
-		Features.update_morningstar_auto_discard(mod, dt, auto_crafter_busy or claim_busy63)
+		Features.update_morningstar_auto_discard(mod, dt, auto_crafter_busy or claim_busy63 or native_priority76
+            or (mod.penance_window_requested67 and mod.penance_window_requested67())
+            or not CurioAcquisition.account_scope_ready85() or CurioAcquisition.sync_write_blocker64(mod)~=nil)
 	end
 	if CurioAcquisition.needs_update(mod) then
-		CurioAcquisition.update(mod, dt, Features.morningstar_auto_discard_is_busy(mod) or auto_crafter_busy or claim_busy63)
+		CurioAcquisition.update(mod, dt, Features.morningstar_auto_discard_is_busy(mod) or auto_crafter_busy or claim_busy63 or native_priority76)
 	end
 	if type(Diagnostics.update) == "function" and type(Diagnostics.enabled) == "function" and Diagnostics.enabled() then
 		Diagnostics.update(mod, dt, CurioAcquisition, Features)
@@ -1524,7 +1549,7 @@ local function shutdown(unloading)
 	end
 	cleanup("automatic discard", Features.cancel_morningstar_auto_discard)
 	cleanup("manual discard", Features.cancel_manual_discard)
-	cleanup("curio buyer", CurioAcquisition.cancel, unloading)
+	cleanup("curio buyer", CurioAcquisition.cancel, unloading, true)
 	if RuntimeLifecycle and type(RuntimeLifecycle.release_all) == "function" then
 		cleanup("view lifecycle", RuntimeLifecycle.release_all, reason)
 	end
@@ -1638,20 +1663,6 @@ if ensure_class_method(InventoryWeaponsView, "_setup_sort_options") then
 
 		Features.preserve_item_sorting_native_options(view, selected_display_name)
 		RuntimeLifecycle.adopt_inventory(view, true)
-
-		return result
-	end)
-end
-
-if ensure_class_method(CreditsVendorView, "_setup_sort_options") then
-	mod:hook(CreditsVendorView, "_setup_sort_options", function(func, view, ...)
-		local selected_option = view._selected_sort_option or view._sort_options and view._sort_options[view._selected_sort_option_index or 1]
-		local selected_display_name = selected_option and selected_option.display_name
-		local result = func(view, ...)
-
-		Features.preserve_item_sorting_native_options(view, selected_display_name)
-		local family = is_armoury_requisition_view(view) and "armoury" or is_global_store_view(view) and "global_store"
-		RuntimeLifecycle.adopt_armoury(view, family, true)
 
 		return result
 	end)
@@ -1816,31 +1827,12 @@ if ensure_class_method(ItemGridViewBase, "destroy") then
 	mod:hook_safe(ItemGridViewBase, "destroy", release_item_grid_view_runtime)
 end
 
+-- Keep the existing release path for views surviving a DMF reload. No
+-- custom store panel or native input interception is installed.
 if ensure_class_method(CreditsVendorView, "update") then
-	mod:hook_safe(CreditsVendorView, "update", function(view, dt, t, input_service)
-		if is_armoury_sort_view(view) then
-			RuntimeLifecycle.adopt_armoury(view, is_armoury_requisition_view(view) and "armoury" or "global_store")
-			Features.update_armoury_native_sort_panel(view)
-			align_quick_level_mastery_buttons(view)
-			Features.flush_inventory_resort(mod, Layout, view)
-		end
-		update_search_view(view, t, input_service)
-	end)
-end
-
-if ensure_class_method(CreditsVendorView, "_handle_input") then
-	mod:hook(CreditsVendorView, "_handle_input", function(func, view, input_service, ...)
-		if is_armoury_sort_view(view) then
-			Features.capture_armoury_sort_panel_controller_focus(mod, view, input_service)
-		end
-
-		if Features.armoury_sort_panel_controller_focused(view) then
-			-- The panel's ViewElementGrid already processed navigation this frame.
-			-- Skip VendorViewBase's A-to-purchase path while widget focus is active.
-			return ItemGridViewBase._handle_input(view, input_service, ...)
-		end
-
-		return func(view, input_service, ...)
+	mod:hook_safe(CreditsVendorView, "update", function(view)
+		RuntimeLifecycle.adopt_armoury(view)
+		if is_armoury_sort_view(view) then RuntimeLifecycle.adopt_managed_grid(view) end
 	end)
 end
 
@@ -2169,22 +2161,13 @@ mod:hook(ViewElementGrid, "present_grid_layout", function(func, item_grid, layou
 		configuration = melk_grid_configuration(mod, view, layout, Layout, ARMOURY_GRID_CONFIGURATION, GLOBAL_STORE_GRID_CONFIGURATION)
 	end
 
-	-- Preserve the opt-in detailed single-column Hadron/Requisition mirrors.
-	if not configuration and mod:get("enable_grid_layout") == false then
-		if is_hadron_view(view) and mod:get("enable_hadron_single_column_mirror") ~= false then
-			configuration = {
-				blueprint_key = "item",
-				image_layout_context = "inventory",
-				native_single_column = true,
-			}
-		elseif is_armoury_requisition_view(view) and mod:get("enable_armoury_single_column_mirror") ~= false then
-			configuration = {
-				blueprint_key = "store_item",
-				image_layout_context = "armoury",
-				native_single_column = true,
-				store_item = true,
-			}
-		end
+	if not configuration and mod:get("enable_grid_layout") == false
+		and is_hadron_view(view) and mod:get("enable_hadron_single_column_mirror") ~= false then
+		configuration = {
+			blueprint_key = "item",
+			image_layout_context = "inventory",
+			native_single_column = true,
+		}
 	end
 
 	local definitions = view and view._definitions

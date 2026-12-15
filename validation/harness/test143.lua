@@ -1097,7 +1097,7 @@ local function native_axe_pipeline(use_executor,weapon,mode)
  local timing=loadmod('SmartMelee','SmartMeleeActionTiming');e.sms.action_timing.native_attack_protocol146=timing.native_attack_protocol146
  e.s._chain_wait=function(w,k,t,a) local cur=w.template.actions[w.action_name];local en=cur and cur.allowed_chain_actions and cur.allowed_chain_actions[k];if en and en.action_name==a then return math.max(0,(en.chain_time or 0)-(t-w.action_start_t)),en end end
  local cache,lookup=e:cache();local current_cache=cache;local current_lookup=lookup
- local old_script=ScriptUnit;ScriptUnit.extension=function(_,kind)if kind=='input_system' then return {get=function(_,k) local j=current_lookup[k];return j and current_cache[j][1]==true or false end} elseif kind=='unit_data_system' then return {read_component=function()return {cooldown=-100}end} end end
+ ScriptUnit.extension=function(_,kind)if kind=='input_system' then return {get=function(_,k) local j=current_lookup[k];return j and current_cache[j][1]==true or false end} elseif kind=='unit_data_system' then return {read_component=function()return {cooldown=-100}end} end end
  Managers.state={game_session={fixed_time_step=1/60},player_unit_spawn={owner=function()return {is_human_controlled=function()return true end}end}}
  reg['scripts/extension_systems/character_state_machine/character_states/utilities/sprint'].is_sprinting=function()return false end
  local parser_class=nreq('scripts/extension_systems/action_input/action_input_parser');local parser=setmetatable({}, {__index=parser_class})

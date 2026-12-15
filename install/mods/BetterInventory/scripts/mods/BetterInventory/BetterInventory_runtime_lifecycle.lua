@@ -257,41 +257,16 @@ Lifecycle.adopt_inventory = function(view, force)
 	return true
 end
 
-Lifecycle.adopt_armoury = function(view, family, force)
-	local grid_adopted = Lifecycle.adopt_managed_grid(view)
-
-	if not view or view._destroyed or not force and view._better_inventory_runtime_generation == generation then
-		return grid_adopted
-	end
-
+Lifecycle.adopt_armoury = function(view)
+	if not view or view._destroyed then return false end
 	local Features = dependencies.Features
-	local mod = dependencies.mod
-
-	if type(Features) ~= "table" or (family ~= "armoury" and family ~= "global_store") then
-		return false
+	if Features and (view._better_inventory_armoury_native_sort_panel
+		or view._better_inventory_armoury_controller_focused
+		or adopted_views[view] == "armoury") then
+		Features.unregister_armoury_view(view)
+		adopted_views[view] = nil
 	end
-	if family == "global_store" and mod:get("enable_global_store_integration") == false then
-		return false
-	end
-
-	view._better_inventory_runtime_generation = generation
-	adopted_views[view] = "armoury"
-
-	if family == "armoury" then
-		Features.configure_armoury_sort_options(mod, view)
-
-		if mod:get("enable_armoury_requisition_grid") ~= false and mod:get("enable_armoury_requisition_sorting_panel") ~= false then
-			Features.setup_armoury_native_sort_panel(mod, dependencies.Layout, view, dependencies.ViewElementGrid)
-		end
-	else
-		Features.configure_global_store_sort_options(mod, view)
-
-		if mod:get("enable_global_store_grid") ~= false and mod:get("enable_global_store_sorting_panel") ~= false then
-			Features.setup_armoury_native_sort_panel(mod, dependencies.Layout, view, dependencies.ViewElementGrid)
-		end
-	end
-
-	return true
+	return false
 end
 
 Lifecycle.release_all = function(reason)

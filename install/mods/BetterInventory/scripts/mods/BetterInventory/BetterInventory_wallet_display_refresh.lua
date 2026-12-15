@@ -2,6 +2,7 @@
 -- No economic wallet cache writes or global invalidation. The native widget
 -- still owns text formatting, layout and drawing; missing data is not zero.
 local WalletDisplayRefresh = {}
+WalletDisplayRefresh.native85 = get_mod("BetterInventory"):io_dofile("BetterInventory/scripts/mods/BetterInventory/BetterInventory_contracts")
 local Promise = require("scripts/foundation/utilities/promise")
 local Text = require("scripts/utilities/ui/text")
 local currencies = {"credits", "marks", "plasteel", "diamantine"}
@@ -30,13 +31,12 @@ local function context(wallet)
     local pm=Managers and Managers.player
     local store=current_store()
     if not backend or not store or not pm or type(pm.local_player_safe)~="function" then return nil end
+    local saved,account_scope,_,save,auth=WalletDisplayRefresh.native85.account_scope85()
+    if not account_scope then return nil end
     local ok,account,character,player=pcall(function()
-        if not backend:authenticated() then return nil end
-        local player=pm:local_player_safe(1)
-        if not player or player.remote then return nil end
-        local account=backend:account_id()
-        if account~=player:account_id() then return nil end
-        return account,player:character_id(),player
+        local player=WalletDisplayRefresh.native85.local_player85(pm)
+        if not player or account_scope~=player:account_id() then return nil end
+        return account_scope,player:character_id(),player
     end)
     if not ok or type(account)~="string" or account=="" or type(character)~="string" or character=="" then return nil end
     local parent=view._parent
@@ -46,11 +46,13 @@ local function context(wallet)
     if type(selected)~="table" or selected.character_id~=character then return nil end
     local api=store._backend_interface and store._backend_interface.wallet
     if not api or type(api.account_wallets)~="function" or type(api.character_wallets)~="function" then return nil end
-    return {account=account,character=character,player=player,backend=backend,store=store,api=api,view=view,wallet=wallet}
+    return {account=account,character=character,player=player,backend=backend,store=store,api=api,view=view,wallet=wallet,
+        save85=save,saved85=saved,auth85=auth,env85=rawget(_G,'BACKEND_ENV')}
 end
 local function same(a,b)
     return a and b and a.account==b.account and a.character==b.character and a.player==b.player
         and a.backend==b.backend and a.store==b.store and a.api==b.api and a.view==b.view and a.wallet==b.wallet
+        and a.save85==b.save85 and a.saved85==b.saved85 and a.auth85==b.auth85 and a.env85==b.env85
 end
 local function note_change(confirmed,force)
     local t=clock()

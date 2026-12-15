@@ -349,7 +349,7 @@ function Economy.decide_patience(verified,previous,policy)
     local currencies={'credits','marks','plasteel','diamantine'}
     local limit=2048
     local function zero()return {credits=0,marks=0,plasteel=0,diamantine=0} end
-    local function fresh()return {xp=0,cost=zero(),count=0,key='',spends={},conflicts={}} end
+    local function fresh()return {xp=0,cost=zero(),count=0,key='',spends={},floors={},conflicts={}} end
     local function copy(value)local out={};for k,v in pairs(value) do out[k]=v end;return out end
     local states={fresh()}
     local groups,keys,truncated={},{},false
@@ -361,8 +361,7 @@ function Economy.decide_patience(verified,previous,policy)
                 local floor=k=='marks' and 0 or policy.reserve and integer(policy.reserve[k],0)
                 if v and floor and type(scope)=='string' then
                     local key=scope..':'..k
-                    local available=v-floor
-                    budgets[key]=budgets[key] and math.min(budgets[key],available) or available
+                    budgets[key]=budgets[key] and math.min(budgets[key],v) or v
                 end
             end
         end
@@ -398,31 +397,56 @@ function Economy.decide_patience(verified,previous,policy)
             if conflicts[id] then return nil end
             conflicts[id]=true
         end
-        local cost,spends=zero(),copy(row.spends)
-        local wallet=policy.owner_wallets62 and policy.owner_wallets62[q.owner60] or policy.wallet
-        if policy.owner_wallets62 and type(wallet)~='table' then return nil end
+        local cost,spends,floors=zero(),copy(row.spends),copy(row.floors)
+        local wallet=policy.wallet
+        if policy.owner_wallets62 then wallet=policy.owner_wallets62[q.owner60] end
+        local amounts,free={},true
         for _,k in ipairs(currencies) do
             local amount=integer(q.cost[k]==nil and k=='marks' and 0 or q.cost[k],0)
             if not amount then return nil end
-            cost[k]=row.cost[k]+amount
+            amounts[k]=amount;cost[k]=row.cost[k]+amount
+            if amount~=0 then free=false end
+        end
+        -- An approved tier-three purchase with an exact zero preparation
+        -- quote has no crafting reserve. The global scan and purchase owner
+        -- have already qualified the native offer and its separate wallet.
+        if policy.owner_wallets62 and not free and type(wallet)~='table' then return nil end
+        local prep=type(q.quote)=='table' and q.quote.cost
+        local purchase_only=q.source_kind=='godroll62' and type(prep)=='table'
+            and prep.credits==0 and prep.plasteel==0 and prep.diamantine==0
+            and (q.currency=='credits' or q.currency=='marks')
+            and integer(q.price,0)==amounts[q.currency]
+            and amounts.plasteel==0 and amounts.diamantine==0
+            and amounts[q.currency=='credits' and 'marks' or 'credits']==0
+        local reserve_required=not free and not purchase_only
+        for _,k in ipairs(currencies) do
+            local floor=k=='marks' and 0 or policy.reserve and integer(policy.reserve[k],0)
+            local amount=amounts[k]
             if policy.owner_wallets62 then
-                local scope=wallet.scope62 and wallet.scope62[k]
-                if k~='marks' or amount>0 then
+                local scope=type(wallet)=='table' and type(wallet.scope62)=='table' and wallet.scope62[k]
+                -- Zero-cost routes need no budget and cannot reduce any
+                -- reserve already bound by another selected operation.
+                if amount>0 or reserve_required and k~='marks' then
                     local budget_key=type(scope)=='string' and (scope..':'..k) or nil
                     local available=budget_key and budgets[budget_key]
-                    if available==nil then return nil end
+                    if available==nil or floor==nil then return nil end
                     local used=(spends[budget_key] or 0)+amount
-                    if used>available then return nil end
-                    spends[budget_key]=used
+                    local required=math.max(floors[budget_key] or 0,reserve_required and floor or 0)
+                    if used>available-required then return nil end
+                    spends[budget_key]=used;floors[budget_key]=required
                 end
             elseif policy.wallet then
-                local floor=k=='marks' and 0 or policy.reserve and integer(policy.reserve[k],0)
-                local balance=integer(policy.wallet[k],0)
-                if (k~='marks' or cost[k]>0) and (not balance or not floor or cost[k]>balance-floor) then return nil end
+                local required=math.max(floors[k] or 0,reserve_required and (floor or math.huge) or 0)
+                if amount>0 or reserve_required and k~='marks' then
+                    local balance=integer(policy.wallet[k],0)
+                    if not balance or cost[k]>balance-required then return nil end
+                    floors[k]=required
+                end
             end
         end
         return {xp=row.xp+xp,cost=cost,count=row.count+1,first=row.first or q,
-            key=row.key..'|'..key..':'..tostring(q.ordinary or ''),spends=spends,conflicts=conflicts}
+            key=row.key..'|'..key..':'..tostring(q.ordinary or '')..':'..(type(q.route_key78)=='string' and q.route_key78 or ''),
+            spends=spends,floors=floors,conflicts=conflicts}
     end
     for _,key in ipairs(keys) do
         local n=#states

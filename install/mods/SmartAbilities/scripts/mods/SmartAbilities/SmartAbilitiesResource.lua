@@ -207,9 +207,13 @@ function M.observe(state, snapshot, now, engaged)
             and (not snapshot.weapon_busy or snapshot.ability_parallel and snapshot.ability_parallel[id]==true)
         local in_combat=engaged and admitted
         local renewing=regenerates(a)
+        local known_charges=finite(a.charges) and finite(a.max_charges) and a.max_charges>0
+        local same_capacity=known_charges and r.max_charges==a.max_charges
+        local refill=same_capacity and finite(r.charges) and a.charges>r.charges
+        local capacity_changed=known_charges and r.max_charges~=a.max_charges
         local spent=r.charges and finite(a.charges) and a.charges<r.charges
             or r.resource and finite(a.resource) and a.resource<r.resource-.000001
-        if not ready or spent then
+        if not ready or spent or capacity_changed then
             r.combat_ready_s=0
         elseif r.ready and r.engaged and in_combat then
             -- Carry unused opportunities between encounters. Charge only the
@@ -220,7 +224,10 @@ function M.observe(state, snapshot, now, engaged)
         r.ready=ready
         r.engaged=in_combat
         r.renewing=renewing
+        a.native_charge_refill103=refill and a.charges-r.charges or nil
+        if known_charges then a.native_full_charges103=a.charges>=a.max_charges end
         r.charges=a and finite(a.charges) and a.charges or nil
+        r.max_charges=known_charges and a.max_charges or nil
         r.resource=a and finite(a.resource) and a.resource or nil
         snapshot.ready_in_combat[id]=r.combat_ready_s
     end

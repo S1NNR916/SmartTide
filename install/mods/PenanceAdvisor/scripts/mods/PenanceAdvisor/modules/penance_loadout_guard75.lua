@@ -26,6 +26,7 @@ local function is_owned_managed(profile, preset)
 end
 
 local function last_ordinary_loadout()
+    if not mod.cache_builder.local_player85() or not mod.cache_builder.account_scope85() then return nil end
     if type(ProfileUtils.get_profile_presets) ~= "function" then return nil end
     local ok, all = pcall(ProfileUtils.get_profile_presets)
     if not ok or type(all) ~= "table" then return nil end
@@ -93,6 +94,8 @@ end
 
 function Guard.preflight(parent, profile, preset)
     if not is_owned_managed(profile, preset) then return false, "character_or_owner_mismatch" end
+    local dynamic=mod.smart_penance_dynamic_build28
+    if dynamic and dynamic.saved_recovery_pending87(profile,preset.id) then return false,'managed_saved_recovery_pending87' end
     local inventory = native_inventory(parent)
     if not inventory then return false, "native_inventory_not_ready" end
     -- Master-items that are genuinely always-owned need not appear in the
@@ -135,6 +138,7 @@ if type(mod.hook) == "function" then
             if selected_id == nil then
                 return original(self, index, ignore_activation, on_preset_deleted, ignore_sound)
             end
+            if not mod.cache_builder.local_player85() or not mod.cache_builder.account_scope85() then return nil end
             local preset = type(ProfileUtils.get_profile_preset) == "function" and
                 ProfileUtils.get_profile_preset(selected_id) or nil
             if not preset or preset.penance_advisor_managed ~= true then
@@ -167,6 +171,7 @@ if type(mod.hook) == "function" then
     -- can be called through paths other than a preset button. Fail closed for
     -- an owned Pokuty preset if any preview weapon violates the level gate.
     mod:hook(CLASS.InventoryBackgroundView, "_equip_local_changes", function(original, self, ...)
+        if not mod.cache_builder.local_player85() or not mod.cache_builder.account_scope85() then return nil end
         local active_id = type(ProfileUtils.get_active_profile_preset_id) == "function" and
             ProfileUtils.get_active_profile_preset_id() or nil
         local preset = active_id and type(ProfileUtils.get_profile_preset) == "function" and
@@ -179,6 +184,8 @@ if type(mod.hook) == "function" then
             warn("active_managed_character_unknown")
             return nil
         end
+        local dynamic=mod.smart_penance_dynamic_build28
+        if dynamic and dynamic.saved_recovery_pending87(profile,preset.id) then warn('managed_saved_recovery_pending87');return nil end
         local level = Rules.current_level(profile)
         if not level then
             warn("commit_character_level_unknown")

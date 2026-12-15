@@ -101,7 +101,7 @@ local function keeper_priority31(a,b)
 end
 M.keeper_priority31=keeper_priority31
 
-function M.evaluate31(inventory,target,wounds_unlocked,loadout_only,favorites,include_report,ordinary_t4_allowed32)
+function M.evaluate31(inventory,target,wounds_unlocked,loadout_only,favorites,include_report,ordinary_t4_allowed32,excluded111,cursor111)
     local report={rows={},collection={},candidate=nil}
     local detailed=include_report~=false
     if type(inventory)~='table' or type(inventory.all)~='table' or type(target)~='number' or target<1 then return report end
@@ -151,7 +151,7 @@ function M.evaluate31(inventory,target,wounds_unlocked,loadout_only,favorites,in
             end
         end
     end
-    local best
+    local best,after111
     for _,group in pairs(groups)do
         -- Operational replacement is by TYPE; collection is by TYPE+TEMPLATE.
         local limit=math.max(0,3-group.godrolls)
@@ -200,7 +200,10 @@ function M.evaluate31(inventory,target,wounds_unlocked,loadout_only,favorites,in
                 surplus_status=surplus and (safe and 'SURPLUS' or 'PROTECTED_OVER_QUOTA') or 'KEEPER',
                 delete_eligibility=allowed,native_result='NOT_DISPATCHED',readback='NOT_APPLICABLE'}
             end
-            if allowed and (not best or keeper_priority31(best,entry))then best=entry end
+            if allowed and not (excluded111 and excluded111[id]) then
+                if not best or keeper_priority31(best,entry) then best=entry end
+                if cursor111 and id>cursor111 and (not after111 or id<tostring(after111.gear_id)) then after111=entry end
+            end
         end
         local catalogue=detailed and (type(inventory.catalogue)=='table' and inventory.catalogue or group.variants) or {}
         for variant in pairs(catalogue)do
@@ -212,11 +215,11 @@ function M.evaluate31(inventory,target,wounds_unlocked,loadout_only,favorites,in
     end
     table.sort(report.rows,function(a,b)return a.gear_id<b.gear_id end)
     table.sort(report.collection,function(a,b)return a.owner..a.type..a.variant<b.owner..b.type..b.variant end)
-    report.candidate=best
+    report.candidate=after111 or best
     return report
 end
 
-function M.cleanup_candidate(inventory, target, wounds_unlocked, loadout_only, favorites, ordinary_t4_allowed32)
-    return M.evaluate31(inventory,target,wounds_unlocked,loadout_only,favorites,false,ordinary_t4_allowed32).candidate
+function M.cleanup_candidate(inventory, target, wounds_unlocked, loadout_only, favorites, ordinary_t4_allowed32,excluded111,cursor111)
+    return M.evaluate31(inventory,target,wounds_unlocked,loadout_only,favorites,false,ordinary_t4_allowed32,excluded111,cursor111).candidate
 end
 return M

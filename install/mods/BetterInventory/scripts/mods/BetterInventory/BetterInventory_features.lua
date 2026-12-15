@@ -21,6 +21,7 @@ if type(CurioValues) ~= "table" then
 end
 
 local Features = {}
+Features.native85=get_mod("BetterInventory"):io_dofile("BetterInventory/scripts/mods/BetterInventory/BetterInventory_contracts")
 Features.sort_option_is_visible = SortOptions.is_visible
 Features.has_visible_sort_options = SortOptions.any_visible
 Features.next_visible_sort_index = SortOptions.next_index
@@ -1582,7 +1583,9 @@ Features.quick_discard_candidates = function(mod, layout, view, allowed_gear_ids
 
 	local parent_inventory = view._parent and view._parent._inventory_items
 	local source_items = type(parent_inventory) == "table" and next(parent_inventory) and parent_inventory or view._offer_items_layout or {}
+	if not Features.native85.account_scope85() or not Features.native85.local_player85() then return {} end
 	local presets_ok, profile_presets = pcall(ProfileUtils.get_profile_presets)
+	if not presets_ok or type(profile_presets)~="table" then return {} end
 	local protected_gear_ids = DiscardPolicy.equipped_gear_ids(preview_profile_for_discard(view), presets_ok and profile_presets or nil)
 	local function is_equipped(item)
 		if item.gear_id and protected_gear_ids[item.gear_id] then
@@ -1696,6 +1699,10 @@ Features.discard_owner = function()
 	return discard_transaction:active_owner()
 end
 
+Features.account_operation_age77 = function()
+	return discard_transaction:active_age77()
+end
+
 Features.discard_view = function()
 	return discard_transaction:active_view()
 end
@@ -1709,6 +1716,12 @@ local function acquire_discard_transaction(owner, view)
 end
 
 Features.acquire_account_operation = function(owner, view)
+    local host=get_mod("BetterInventory")
+    if owner~='native_store_manual99' and host and host.manual_store_priority108 and host.manual_store_priority108() then return nil end
+    -- Only this evidence-only lease can service a dependency of the native
+    -- waiter. It cannot call a purchase, craft, extraction or delete port.
+    if owner~="native_store_manual99" and owner~="mastery_claim63" and owner~="purchase_receipt_recovery68" and host and type(host.native_claim_priority76)=="function"
+        and host.native_claim_priority76() then return nil end
 	return acquire_discard_transaction(owner, view)
 end
 
@@ -1766,8 +1779,8 @@ local automatic_discard = AutomaticDiscard.new(discard_transaction, {
 	candidates_from_items = function(mod, items, equipped_gear_ids, allowed_gear_ids, favorite_gear_ids)
 		return Features.quick_discard_candidates_from_items(mod, items, equipped_gear_ids, allowed_gear_ids, favorite_gear_ids)
 	end,
-	candidates_from_items_detailed = function(mod, items, equipped_gear_ids, allowed_gear_ids, favorite_gear_ids)
-		return quick_discard_candidates_from_items_detailed(mod, items, equipped_gear_ids, allowed_gear_ids, favorite_gear_ids)
+	candidates_from_items_detailed = function(mod, items, equipped_gear_ids, allowed_gear_ids, favorite_gear_ids, tick75, accept75)
+		return quick_discard_candidates_from_items_detailed(mod, items, equipped_gear_ids, allowed_gear_ids, favorite_gear_ids, tick75, accept75)
 	end,
 	policy = DiscardPolicy,
 	rarity_summary = rarity_summary,
@@ -1792,6 +1805,10 @@ Features.morningstar_auto_discard_is_busy = function(mod)
 	return automatic_discard:morningstar_auto_discard_is_busy(mod)
 end
 
+-- A scheduled read-only discard pass is not an active native mutation.
+Features.morningstar_auto_discard_actual_busy84 = function()
+    return automatic_discard:account_mutation_inflight()
+end
 Features.morningstar_auto_discard_has_started = function()
 	return automatic_discard:morningstar_auto_discard_has_started()
 end

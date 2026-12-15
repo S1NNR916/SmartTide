@@ -167,6 +167,9 @@ return function(shared)
         mod._melee_candidates_next22 = nil
         mod._melee_cached_context_next22 = nil
         mod._release_until = 0
+        mod._manual_turn103=nil
+        mod._aim_manual_paused103=nil
+        mod._aim_melee_paused103=nil
         mod._manual_fire_release_lane146=nil
         mod._manual_fire_trace_count146=0
         mod._manual_fire_trace_next146=0
@@ -412,6 +415,7 @@ return function(shared)
     end
 
     function _suspend_aim(o)
+        mod._melee_follow98=nil;mod._melee_aim_point19=nil
         if mod._recoil73 then mod._recoil73:reset() end
         mod._ranged_point_memory25=nil;mod._ranged_point_signature25=nil
         mod._shotgun_scene18=nil
@@ -430,6 +434,29 @@ return function(shared)
         _stop_fire_simulation()
         mod._last_final_yaw = o and o.yaw or nil
         mod._last_final_pitch = o and o.pitch or nil
+    end
+
+    function shared._manual_turn_yield103(self,unit,t,dt)
+        local o=self._orientation
+        local prior=mod._last_final_yaw
+        local consecutive=mod._manual_turn103
+        if type(prior)~='number' or type(o.yaw)~='number' then
+            mod._manual_turn103=nil
+            return false
+        end
+        local step=shared._angle_delta(prior,o.yaw)
+        if math.abs(step)<.00001 then
+            mod._manual_turn103=nil
+        elseif consecutive and consecutive.unit==unit and t>consecutive.t
+            and t-consecutive.t<=.08 and step*consecutive.arc>0 then
+            consecutive.t=t
+            consecutive.arc=consecutive.arc+step
+        else
+            consecutive={unit=unit,t=t,arc=step}
+            mod._manual_turn103=consecutive
+        end
+        local turning=mod._manual_turn103 and math.abs(mod._manual_turn103.arc)>=math.rad(.60)
+        return shared._manual_override(self,0,0,t,dt,turning) or t<(mod._release_until or 0)
     end
 
     local function _pause_aim_for_defense146(o,t)
@@ -511,6 +538,8 @@ return function(shared)
         local ui_ok, using_ui = pcall(function() return ui and ui:using_input() end)
         if (null_ok and is_null) or (ui_ok and using_ui) then
             stats.input_pauses = stats.input_pauses + 1
+            mod._manual_turn103=nil
+            mod._aim_manual_paused103=nil
             _suspend_aim(o); return
         end
         local player, unit, context_source, targeting_ext = _hook_context(self)
@@ -539,6 +568,19 @@ return function(shared)
         end
         mod._aim_wield_paused18=nil
         local core=get_mod("SmartCombatCore")
+        if shared._manual_turn_yield103(self,unit,t,main_dt) then
+            if not mod._aim_manual_paused103 then
+                mod._rear360_resume_identity146=nil
+                mod._melee_close360_identity14624=nil
+                mod._melee_candidates_next22=nil
+                _suspend_aim(o)
+                mod._aim_manual_paused103=true
+            else
+                mod._last_final_yaw,mod._last_final_pitch=o.yaw,o.pitch
+            end
+            return
+        end
+        mod._aim_manual_paused103=nil
         -- Native dodge direction follows live first-person rotation. Do not
         -- rotate the path we just approved; human look input remains untouched.
         if core and core._sd_automatic_dodge_view57 and core._sd_automatic_dodge_view57(unit) then
@@ -554,13 +596,33 @@ return function(shared)
             return
         end
         local manual_primary=core and core._smart_melee_aim_source33
-        if manual_primary and manual_primary.unit==unit and manual_primary.manual_primary==true
+        local native_manual=core and core._manual_melee103
+        local live
+        if native_manual and native_manual.active and native_manual.unit==unit and core.smart_time
+            and native_manual.epoch==(core._intent_epoch or 0)
+            and native_manual.clock==core.smart_time:generation()
+            and native_manual.simulation==core.smart_time:simulation_generation()
+            and core._physical_rmb_held==false and type(core._physical_rmb_t)=='number'
+            and t>=core._physical_rmb_t and t-core._physical_rmb_t<=.20 then
+            local action=_read_component(unit,'weapon_action')
+            local inventory=_read_component(unit,'inventory')
+            live=inventory and inventory.wielded_slot==native_manual.slot and action
+                and action.current_action_name==native_manual.name and action.start_t==native_manual.started
+                and action.action_context_id==native_manual.id
+        end
+        if live or manual_primary and manual_primary.unit==unit and manual_primary.manual_primary==true
             and type(manual_primary.t)=='number' and t>=manual_primary.t and t-manual_primary.t<=.20 then
-            mod._melee_candidates_next22=nil
-            mod._melee_close360_identity14624=nil
-            _suspend_aim(o)
+            if not mod._aim_melee_paused103 then
+                mod._melee_candidates_next22=nil
+                mod._melee_close360_identity14624=nil
+                _suspend_aim(o)
+                mod._aim_melee_paused103=true
+            else
+                mod._last_final_yaw,mod._last_final_pitch=o.yaw,o.pitch
+            end
             return
         end
+        mod._aim_melee_paused103=nil
         if not mod._config_logged then
             _log_config()
             mod._config_logged = true
@@ -578,6 +640,16 @@ return function(shared)
         -- SmartAiming re-evaluates a target every frame inside native action reach +2m; after a push
         -- it may switch away from the knocked-back unit instead of stabbing empty space. This lane
         -- never synthesizes LMB/RMB and physical mouse movement keeps precedence.
+        -- Continue only a previously eligible point on the exact current
+        -- observed native sweep, before any new rear/close/target scan.
+        if mod._melee_follow98 and shared._melee_follow_through98 then
+            local position,forward=_hook_camera(self,player,unit,targeting_ext)
+            if shared._melee_follow_through98(self,unit,position,forward,main_dt or .016,t,rotation_constraints) then
+                _stop_fire_simulation()
+                mod._last_final_yaw,mod._last_final_pitch=o.yaw,o.pitch
+                return
+            end
+        end
         local rear_hint,turning
         if shared._melee_rear_counter14616 then
             rear_hint,turning=shared._melee_rear_counter14616(self,player,unit,targeting_ext,input,t,main_dt,rotation_constraints)
@@ -1640,13 +1712,17 @@ return function(shared)
         target.special_value137=value
         return value
     end
-    function mod.smartdefense_enemy_hint(ctx,ws,loader,now)
+    function mod.smartdefense_enemy_hint(ctx,ws,loader,now,contact_probe72)
         local _,unit=_direct_local_context()
         if not unit or not ctx or ctx.unit~=unit then return nil end
         local target = mod._target
         if not target or target.objective or not target.unit or not _health_alive(target.unit) then return nil end
         local breed, name, tags = _breed(target.unit)
         if not Breed.is_minion(breed) then return nil end
+        local contact=target.contact_normal49
+        if contact_probe72 and ws and ws.template_name=='ogryn_gauntlet_p1_m1' and ws.action_name=='none' then
+            contact=shared._contact_ordinary72(unit,target,breed,name,contact_probe72.pos,contact_probe72.fwd,contact_probe72.stop,now)
+        end
         return {
             unit = target.unit,
             name = name,
@@ -1661,8 +1737,8 @@ return function(shared)
             normal_start137=target.normal_start137,normal_fire_action137=target.normal_fire_action137,
             normal_shot_interval137=target.normal_shot_interval137,native_damage22=target.native_damage22,
             special_value137=special_value137(target,breed,ctx,ws,loader,now),
-            contact_normal49=target.contact_normal49,
-            target_health = tonumber(target.target_health),
+            contact_normal49=contact,
+            target_health = contact and contact.root72 and contact.health or tonumber(target.target_health),
             damage_estimate = tonumber(target.damage_estimate),
             breakpoint_shots = tonumber(target.breakpoint_shots),
             armor_type = target.armor_type,

@@ -185,25 +185,15 @@ local function notify_error(key, ...)
 end
 
 local function local_player()
-	local manager = Managers.player
-
-	if not manager then
-		return nil
-	end
-
-	local ok, player = pcall(manager.local_player_safe, manager, 1)
-
-	if ok and player then
-		return player
-	end
-
-	ok, player = pcall(manager.local_player, manager, 1)
-
-	if ok and player then
-		return player
-	end
-
-	return nil
+    local manager=Managers and Managers.player
+    local connection=Managers and Managers.connection
+    if not manager or manager.__deleted or type(manager._num_players)~="number" or manager._num_players<=0
+        or not connection or connection.__deleted or type(connection.is_initialized)~="function"
+        or type(manager.local_player_safe)~="function" then return nil end
+    local ready,initialized=pcall(connection.is_initialized,connection)
+    if not ready or initialized~=true then return nil end
+    local ok,player=pcall(manager.local_player_safe,manager,1)
+    return ok and player and not player.__deleted and not player.remote and player or nil
 end
 
 local function player_profile(player)

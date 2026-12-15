@@ -1152,6 +1152,27 @@ return function(shared)
             if mod._trigger49 and mod._trigger49.pending then mod._trigger49_stop() end
             return
         end
+        -- A proven physical hold in the selected native continuous mode must
+        -- not be converted into a synthetic release/repress sequence. This
+        -- is a yield, not a new fire owner. Earlier safety/wield owners win.
+        if type(_physical_hold)=='function' and _fire_input_allowed(service) then
+            local held,known=_physical_hold(service,'action_one_hold')
+            local filtered=_cache_value(self,cache,index,'action_one_hold')
+            if known and held==true and filtered==true then
+                local wa=_read_component(unit,'weapon_action')
+                local ext=wa and responsive_weapon_owner(self,unit,wa)
+                local wt=ext and ext.weapon_template and ext:weapon_template()
+                if wt and NativeInput56.native_continuous_primary95(wt,wa.current_action_name,
+                    NativeInput56.live_validator(wt,wa,ext,unit,FixedFrame.get_latest_fixed_time())) then
+                    _observe_shot(_now(),service)
+                    mod._semi55:reset()
+                    if mod._trigger49 and mod._trigger49.pending then mod._trigger49:cancel('native_manual_hold95') end
+                    NativeLifecycle146:cancel()
+                    mod._fire_ticket=nil;mod._fire_release_pending=nil;mod._shot_auto_authorization13=nil
+                    return
+                end
+            end
+        end
         -- Plasma and staff each own their native conditional charge/shot
         -- sequence. Neither can race the generic legacy trigger.
         if _staff69_tick(self,cache,service,index) then return end

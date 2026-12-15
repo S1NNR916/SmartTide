@@ -8,6 +8,7 @@ local ProfileUtils = require("scripts/utilities/profile_utils")
 local RaritySettings = require("scripts/settings/item/rarity_settings")
 
 local Integration = {}
+Integration.native85=get_mod("BetterInventory"):io_dofile("BetterInventory/scripts/mods/BetterInventory/BetterInventory_contracts")
 local warned_legacy_searcher = false
 
 Integration.warn_legacy_searcher = function(mod, resolver)
@@ -338,7 +339,8 @@ Integration.new = function(mod, dependencies)
 			gear = api:forecast_player_equipment(player)
 		end
 		local profile = not gear and read_profile(player) or nil
-		local presets_ok, profile_presets = pcall(ProfileUtils.get_profile_presets)
+		local presets_ok, profile_presets=false,nil
+		if Integration.native85.local_player85() then presets_ok,profile_presets=pcall(ProfileUtils.get_profile_presets) end
 		local loadout_gear_ids = DiscardPolicy.equipped_gear_ids(profile, presets_ok and profile_presets or nil, gear)
 
 		return SearchIndex.new({

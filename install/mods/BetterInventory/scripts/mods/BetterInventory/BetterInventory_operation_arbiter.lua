@@ -18,6 +18,8 @@ function OperationArbiter.new()
 
 		state.token = state.token + 1
 		state.owner = owner
+		local ok,stamp=pcall(function() return Application.time_since_launch() end)
+		state.acquired_at77 = ok and type(stamp)=="number" and stamp or nil
 		state.view = view
 		state.popup_id = nil
 
@@ -33,6 +35,7 @@ function OperationArbiter.new()
 		local popup_id = state.popup_id
 
 		state.owner = nil
+		state.acquired_at77 = nil
 		state.view = nil
 		state.popup_id = nil
 		state.manual_delete_inflight = false
@@ -47,6 +50,11 @@ function OperationArbiter.new()
 
 	function arbiter:active_owner()
 		return state.owner
+	end
+
+	function arbiter:active_age77()
+		local ok,now=pcall(function() return Application.time_since_launch() end)
+		if ok and state.owner and type(now)=="number" and type(state.acquired_at77)=="number" and now>=state.acquired_at77 then return now-state.acquired_at77 end
 	end
 
 	function arbiter:active_view()

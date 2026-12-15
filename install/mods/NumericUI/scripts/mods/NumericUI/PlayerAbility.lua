@@ -106,11 +106,11 @@ local function _recharging_charge_progress(self)
 end
 
 -- per ability name: the set of buff template names that carry its active effect, or false when it has none
-local active_buff_names_by_ability = {}
+local active_buff_names_by_ability = setmetatable({}, { __mode = "k" })
 
 local function _active_buff_names(ability)
 	local ability_name = ability.name
-	local buff_names = active_buff_names_by_ability[ability_name]
+	local buff_names = active_buff_names_by_ability[ability]
 
 	if buff_names ~= nil then
 		return buff_names
@@ -149,7 +149,7 @@ local function _active_buff_names(ability)
 		buff_names = false
 	end
 
-	active_buff_names_by_ability[ability_name] = buff_names
+	active_buff_names_by_ability[ability] = buff_names
 
 	return buff_names
 end
@@ -347,18 +347,22 @@ local ACTIVE_TIME_FUNCS = {
 -- How the equipped ability's active time is read. It is cached on the element, which the ability handler recreates
 -- when the ability changes. Nil until the ability extension is ready, false for abilities without a timed effect.
 local function _active_time_func(self)
-	local time_func = self._numericui_active_time_func
-
-	if time_func ~= nil then
-		return time_func
-	end
-
 	local ability_extension = _player_extension(self, "ability_system")
 	local ability = ability_extension and ability_extension:ability_is_equipped(self._ability_type)
-
-	if not ability then
-		return
+	local player = self._data and self._data.player
+	local ability_name = ability and ability.name
+	if self._numericui_ability_identity93 ~= ability or self._numericui_ability_extension93 ~= ability_extension
+		or self._numericui_ability_player93 ~= player or self._numericui_ability_name94 ~= ability_name then
+		self._numericui_active_time_func = nil
+		self._numericui_active_buff_names = nil
+		self._numericui_ability_identity93 = ability
+		self._numericui_ability_extension93 = ability_extension
+		self._numericui_ability_player93 = player
+		self._numericui_ability_name94 = ability_name
 	end
+	if not ability or self._is_empty or self._data and self._data.ability_name and self._data.ability_name~=ability_name then return end
+	local time_func = self._numericui_active_time_func
+	if time_func ~= nil then return time_func end
 
 	time_func = ACTIVE_TIME_FUNCS[ability.name]
 
@@ -425,7 +429,16 @@ local function _update_cooldown_text(self)
 			needs_update_tick = time_func and time_func ~= _buff_time_remaining and _is_regen_paused(self)
 		end
 
-		if needs_update_tick then
+		local slot = self._ability_type
+		if slot == "combat_ability" or slot == "grenade_ability" then
+			local timers = mod._ability_active_timer_slots92
+			if needs_update_tick then
+				if not timers then timers = {}; mod._ability_active_timer_slots92 = timers end
+				timers[slot] = self
+			elseif timers and timers[slot] == self then
+				timers[slot] = nil
+			end
+		elseif needs_update_tick then
 			mod._ability_active_timer_element = self
 		elseif mod._ability_active_timer_element == self then
 			mod._ability_active_timer_element = nil
@@ -505,15 +518,33 @@ end
 
 -- Called from mod.update while _update_cooldown_text has registered an element whose progress stands still
 mod.update_ability_active_timer = function()
-	local element = mod._ability_active_timer_element
-
-	if rawget(element, "destroyed") or not mod.setting("show_ability_active_timer") then
+	local timers = mod._ability_active_timer_slots92
+	local enabled = mod.setting("show_ability_active_timer")
+	if not enabled then
+		mod._ability_active_timer_slots92 = nil
 		mod._ability_active_timer_element = nil
-
 		return
 	end
-
-	_update_cooldown_text(element)
+	-- Two independent passive native HUD consumers. Retire only the exact
+	-- obsolete element; a recreated F element cannot remove the G consumer.
+	if timers then
+		for slot, element in pairs(timers) do
+			if rawget(element, "destroyed") or element._ability_type ~= slot or not element._parent
+				or not element._data or not element._data.player then
+				if timers[slot] == element then timers[slot] = nil end
+			else
+				_update_cooldown_text(element)
+			end
+		end
+	end
+	local element = mod._ability_active_timer_element
+	if element then
+		if rawget(element, "destroyed") or not element._parent then
+			mod._ability_active_timer_element = nil
+		else
+			_update_cooldown_text(element)
+		end
+	end
 end
 
 -- While regen is paused vanilla draws the ability as empty, even when a charge is ready again, as when Practiced
@@ -552,4 +583,135 @@ end)
 mod:hook_safe("HudElementPlayerAbility", "_set_widget_state_colors", function(self)
 	_update_paused_ready_progress(self)
 	_update_cooldown_text(self)
+end)
+
+-- OFFLINE93: observe the exact native resource presentation. Both slots can
+-- consume the same pool; a current cost and native readiness are per ability.
+-- No input, charge estimate, resource mutation or native widget replacement.
+mod:hook_safe("HudElementPlayerAbility", "_update_ability_resource_cost", function(self, extension)
+    local slot=self._ability_type
+    if slot~="combat_ability" and slot~="grenade_ability" then return end
+    local registry=mod._ability_resource_slots93
+    local ability=extension and extension:ability_is_equipped(slot)
+    local player=self._data and self._data.player
+    local name=ability and ability.name
+    local native_slot=extension and extension:get_slot_name(slot)
+    if self._numericui_resource93 and (self._numericui_resource93.name~=name or self._numericui_resource93.ability~=ability
+        or self._numericui_resource93.extension~=extension or self._numericui_resource93.player~=player) then
+        _update_cooldown_text(self)
+    end
+    local dauntless=false
+    if ability and type(ability.archetypes)=="table" then
+        for i=1,#ability.archetypes do if ability.archetypes[i]=="dauntless" then dauntless=true;break end end
+    end
+    if not player or not dauntless or self._is_empty or ability.show_empty_in_ability_hud or not ability.show_ability_resource_bar
+        or ability.usage_cost_type~="resource" or type(name)~='string' or self._data.ability_name~=name
+        or self._data.ability_id~=slot or self._data.slot_id~=native_slot or self._slot_id~=native_slot
+        or native_slot~='slot_'..slot or extension:equipped_ability_name(slot)~=name then
+        if registry and registry[slot]==self then registry[slot]=nil end
+        self._numericui_resource93=nil
+        return
+    end
+    local old=self._numericui_resource93
+    local t=FixedFrame.get_latest_fixed_time()
+    if old and old.player==player and old.extension==extension and old.ability==ability and old.name==name and old.native_slot==native_slot
+        and registry and registry[slot]==self and t>=old.t and t-old.t<ACTIVE_BUFF_SCAN_INTERVAL then return end
+    local ok,pool,remaining,maximum,cost,paused,available=pcall(function()
+        local target=extension:get_target_ability_resource_pool(slot)
+        if target~="combat_ability" or extension:uses_ability_charges(slot) then return end
+        return target,extension:remaining_ability_resource(target),extension:max_ability_resource(target),
+            extension:get_ability_resource_cost_per_use(slot),extension:is_ability_resource_regen_paused(target),extension:can_use_ability(slot)
+    end)
+    if not ok or not pool or type(remaining)~="number" or type(maximum)~="number" or type(cost)~="number"
+        or remaining~=remaining or maximum~=maximum or cost~=cost or remaining<0 or maximum<=0 or cost<0
+        or maximum==math.huge or remaining==math.huge or cost==math.huge or type(paused)~="boolean" or type(available)~="boolean" then
+        if registry and registry[slot]==self then registry[slot]=nil end
+        self._numericui_resource93=nil;return
+    end
+    local row=old or {}
+    row.player,row.extension,row.ability,row.t=player,extension,ability,t
+    row.name,row.native_slot=name,native_slot
+    row.pool,row.remaining,row.maximum,row.cost,row.paused,row.available=pool,remaining,maximum,cost,paused,available
+    self._numericui_resource93=row
+    if not registry then registry={};mod._ability_resource_slots93=registry end
+    registry[slot]=self
+end)
+
+mod.ability_resource_observation93=function(slot)
+    local element=mod._ability_resource_slots93 and mod._ability_resource_slots93[slot]
+    local row=element and element._numericui_resource93
+    if not row or rawget(element,"destroyed") or not element._parent or element._ability_type~=slot
+        or not element._data or element._data.player~=row.player then return nil end
+    local ext=_player_extension(element,"ability_system")
+    if not ext or ext~=row.extension or ext:ability_is_equipped(slot)~=row.ability
+        or element._is_empty or element._data.ability_id~=slot or element._data.ability_name~=row.name
+        or ext:equipped_ability_name(slot)~=row.name or row.ability.name~=row.name
+        or ext:get_slot_name(slot)~=row.native_slot or element._slot_id~=row.native_slot
+        or ext:get_target_ability_resource_pool(slot)~=row.pool then return nil end
+    local t=FixedFrame.get_latest_fixed_time()
+    if t<row.t or t-row.t>0.5 then return nil end
+    return {slot=slot,native_slot=row.native_slot,ability=row.name,pool=row.pool,remaining=row.remaining,maximum=row.maximum,
+        cost=row.cost,paused=row.paused,native_available=row.available}
+end
+
+-- Qualify both native logical slots together without fabricating independent
+-- resources or inferring activation from resource consumption. On-demand only.
+mod.dauntless_resource_observation94=function()
+    local registry=mod._ability_resource_slots93
+    local f=registry and registry.combat_ability
+    local g=registry and registry.grenade_ability
+    local fr=f and f._numericui_resource93
+    local gr=g and g._numericui_resource93
+    if not fr or not gr or fr.player~=gr.player or fr.extension~=gr.extension or fr.pool~=gr.pool then return nil end
+    local first=mod.ability_resource_observation93('combat_ability')
+    local second=mod.ability_resource_observation93('grenade_ability')
+    if not first or not second or first.ability==second.ability then return nil end
+    local ok,remaining,maximum,paused,cost_f,cost_g,available_f,available_g=pcall(function()
+        local ext=fr.extension
+        return ext:remaining_ability_resource(fr.pool),ext:max_ability_resource(fr.pool),ext:is_ability_resource_regen_paused(fr.pool),
+            ext:get_ability_resource_cost_per_use('combat_ability'),ext:get_ability_resource_cost_per_use('grenade_ability'),
+            ext:can_use_ability('combat_ability'),ext:can_use_ability('grenade_ability')
+    end)
+    local function finite(v)return type(v)=='number' and v==v and v>=0 and v<math.huge end
+    if not ok or not finite(remaining) or not finite(maximum) or maximum<=0 or not finite(cost_f) or not finite(cost_g)
+        or type(paused)~='boolean' or type(available_f)~='boolean' or type(available_g)~='boolean' then return nil end
+    return {pool=fr.pool,remaining=remaining,maximum=maximum,paused=paused,
+        F={slot=first.native_slot,ability=first.ability,cost=cost_f,native_available=available_f},
+        G={slot=second.native_slot,ability=second.ability,cost=cost_g,native_available=available_g}}
+end
+-- Native handler owns creation and destruction. Retire only our exact stale
+-- references after its normal scan; no native slot/input replacement.
+mod:hook_safe('HudElementPlayerAbilityHandler','_player_scan',function(self)
+    local instances=self._instance_data_tables
+    if type(instances)~='table' then return end
+    local resources=mod._ability_resource_slots93
+    local timers=mod._ability_active_timer_slots92
+    for _,slot in ipairs({'combat_ability','grenade_ability'}) do
+        local data=instances[slot]
+        local live=data and data.instance
+        local old=resources and resources[slot]
+        if old and old~=live and old._parent==self._parent then
+            old._numericui_resource93=nil;resources[slot]=nil
+        end
+        old=timers and timers[slot]
+        if old and old~=live and old._parent==self._parent then timers[slot]=nil end
+    end
+end)
+
+mod:hook_safe("HudElementPlayerAbility", "destroy", function(self)
+    local slot=self._ability_type
+    local resources=mod._ability_resource_slots93
+    local timers=mod._ability_active_timer_slots92
+    for _,key in ipairs({"combat_ability","grenade_ability"}) do
+        if resources and resources[key]==self then resources[key]=nil end
+        if timers and timers[key]==self then timers[key]=nil end
+    end
+    if mod._ability_active_timer_element==self then mod._ability_active_timer_element=nil end
+    self._numericui_resource93=nil
+    self._numericui_ability_identity93=nil
+    self._numericui_ability_extension93=nil
+    self._numericui_ability_player93=nil
+    self._numericui_ability_name94=nil
+    self._numericui_active_time_func=nil
+    self._numericui_active_buff_names=nil
 end)

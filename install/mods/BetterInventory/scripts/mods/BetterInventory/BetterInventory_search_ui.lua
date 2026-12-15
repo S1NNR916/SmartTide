@@ -32,9 +32,6 @@ local function supported(view)
 
 	return class_name == "InventoryWeaponsView"
 		or class_name == "CraftingMechanicusModifyView"
-		or class_name == "CreditsVendorView"
-		or class_name == "CreditsGoodsVendorView"
-		or class_name == "MarksVendorView"
 end
 
 SearchUI.supported = supported

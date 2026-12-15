@@ -137,13 +137,13 @@
     "reconciled_starting_head": "f4d835a691fd1af0cab84dc1f881fe127236c8c5",
     "acceptance": "NOT_ATTEMPTED",
     "offline": {
-      "checkpoint": "OFFLINE-47",
+      "checkpoint": "OFFLINE-99",
       "base_commit": "d3735ed6e2f81ebae0a294d9c8e1455c772a3431",
-      "base_archive_sha256": "dbacf5b19fa8e696b6fc30d5c6f6277ec198dcc8b345c59162ea689a12f6460d",
-      "synchronization": "OFFLINE_PENDING_CODEX_MERGE",
+      "base_archive_sha256": "9f02e60d8d5b5b0655dba3b2bad8cd0d9eed24fa460b5c8749260995729ca664",
+      "synchronization": "OFFLINE_SNAPSHOT",
       "executable_acceptance": "NOT_ATTEMPTED",
-      "completed_units": 29,
-      "completed_batches": 27,
+      "completed_units": 31,
+      "completed_batches": 29,
       "historical_dev14_push_receipt": "NOT_RECORDED_IN_INPUT",
       "next": "Obtain exact installed candidate marker and runtime evidence; complete native throwable routes including alternate slots, quick variants and actual terminal/return receipts, contextual limited ally-exposure barrel policy and persistent fire/ledge risk, then DEV27 Gauntlet comparator and all remaining obligations, Dauntless parents/shared Faith and eligible M114 work. Preserve independent progress and prior fixes.",
       "changes": [
@@ -574,9 +574,9 @@
       "latest_runtime_followup": "Obtain exact installed candidate marker and runtime evidence; complete native throwable routes including alternate slots, quick variants and actual terminal/return receipts, contextual limited ally-exposure barrel policy and persistent fire/ledge risk, then DEV27 Gauntlet comparator and all remaining obligations, Dauntless parents/shared Faith and eligible M114 work. Preserve independent progress and prior fixes.",
       "latest_runtime_feedback": "OFFLINE45_KM_STATION_LOG",
       "interrupted_batch": "DEV_27",
-      "runtime_evidence_checkpoint": "OFFLINE-45",
-      "runtime_evidence_source_sha256": "8396bb11c3c5e9d412a70a246e35dc1fbc82680f1a5a75210e0a4aaaf4e8bc46",
-      "latest_source_work": "HOTFIX14_SHARED_GRENADE_CAMERA_PARTIAL_BARREL",
+      "runtime_evidence_checkpoint": "OFFLINE-97",
+      "runtime_evidence_source_sha256": "78fc94bd8666d9d66c636df2386a1dafe30926fdc982a3feed68979a7c58140a",
+      "latest_source_work": "Exact physical five-stat and native display Power qualification separated from strict GodRoll verdict and presentation rarity policy; owner-view resolved identity separated from grade failure. Existing independently qualified ordinary-sale lane with bounded cursor and exact native ACK/absence. Bounded exact-family Mastery recovery of present unusable state, shared observation budget and strict raw cap proof. Curio forbidden receipt idle discovery avoidance and exact returned native identity. Existing correlated same-target native swing continuity until native phase end with manual override; physical release takeover preserves user defense. No new independent writer, attack initiation, movement, native reach or damage.",
       "additive_gameplay_dispositions": {
         "A": "PARTIAL_SOURCE",
         "B": "PARTIAL_SOURCE",
@@ -673,7 +673,7 @@
         "DEV_44",
         "DEV_45"
       ],
-      "runtime_reported_marker_match_predecessor": false,
+      "runtime_reported_marker_match_predecessor": true,
       "runtime_installed_full_bytes": "UNVERIFIED",
       "offline45_incident": {
         "group": "P0-B18-PENANCE-TALENT-SELECTION-SCHEMA-REGRESSION-12",
@@ -720,6 +720,700 @@
         "remaining": "No OFFLINE47 runtime or executable validation. Shared throwable corrections only: all-family lifecycle not certified, Holy area-only and both-slot completion unresolved. Barrel actual ally exposure remains conservatively held; no completed health/toughness/knockback/ledge tradeoff or full persistent fire model. Camera root cause supported by source but not causally verified in runtime. DEV27 and pending Dauntless parent closures not advanced. Other runtime findings remain evidence-only.",
         "executable_acceptance": "NOT_ATTEMPTED"
       }
+    },
+    "offline94": {
+      "checkpoint": "OFFLINE-94",
+      "source_units": 31,
+      "source_batches": 29,
+      "production_batches": 28,
+      "original_unit_completed": "S04-VALID",
+      "source_batch_completed": "DEV_52",
+      "dependency_closure": "PENDING",
+      "external_acceptance": "NOT_ATTEMPTED"
+    },
+    "offline95": {
+      "checkpoint": "OFFLINE-95",
+      "predecessor_archive_sha256": "c26436cabd9b5996f3e2bac1d837d6a6e7e0c65302c6ee718de5dcdf53bc0809",
+      "latest_runtime": {
+        "checkpoint": "OFFLINE-93",
+        "status": "OBSERVED_PARTIAL",
+        "log": "console-2026-12-12-10.50.13-a10993e8-161a-4c16-a870-a0f3cb53ade6.log",
+        "sha256": "3bf25895c080d8e6ab605ba22ec85274cdcf074da76a3fdfcef00cfbfd555d49",
+        "bytes": 1656450,
+        "lines": 8998,
+        "source_sha256": "64cc6bb4718ed32825e2cc3ba41b65166874f78fc9504c2bbe9a8aaea1a5ee8a",
+        "marker_line": 1212,
+        "runtime_executable": "1.14.0-b840071",
+        "reference_native": "1.14.2",
+        "observed_class": "adamant",
+        "normal_shutdown_observed": true,
+        "managed_points": "25_OF_25",
+        "managed_updates": 2,
+        "first_post_hub_update_seconds": 123.355,
+        "talent_preflight_blocker": "talent_equipment_witness_changed90",
+        "report_seconds": 5.948,
+        "native_waiter_timeouts": 0,
+        "mastery_claim_readbacks": [
+          {
+            "family": "autopistol_p1",
+            "tier": 12,
+            "cap": 300
+          },
+          {
+            "family": "autopistol_p1",
+            "tier": 13,
+            "cap": 300
+          },
+          {
+            "family": "combataxe_p1",
+            "tier": 19,
+            "cap": 500
+          }
+        ],
+        "hub_seconds": 447.29,
+        "hub_reported_full_gc": 0,
+        "hub_other_main_stalls": 15,
+        "hub_max_other_stall_ms": 433,
+        "heap_peak_sample_kib": 512889,
+        "http403_receipt_reads": 12,
+        "receipt_not_visible": 12,
+        "gear_identity_issues": 23,
+        "mastery_track_issues": 6,
+        "progression_unknown_reports": 11,
+        "autoloot_delivered": 60,
+        "autoloot_local_start": 58,
+        "autoloot_reported_success": 60,
+        "autoloot_success_without_qualified_local_start": 2,
+        "shotgun_special_requests": 0,
+        "evidence_source": "RAW_LOG_REOPENED_AND_HASH_VERIFIED"
+      },
+      "source_subcontracts": "Bounded AutoLoot missed-start retry after fresh exact native selection; no nonce inference or repeated successful use. Native shell resource/route classification and ordinary reload yield; indefinite native held hitscan manual yield; early manual camera yield and exact barrel lifecycle retirement. Exact same physical locked-slot representation requalification and transient initial inventory read hold. Typed receipt 403/401/404/unknown backoff, both named owner-alias conflicts fenced. Existing journals, Dauntless F/G, native report, economic policy and memory architecture preserved. Full original units and paid routes not completed.",
+      "limitations": [
+        "No matching OFF95 or OFF94 runtime; executable/harness/compiler NOT_ATTEMPTED. Latest supplied runtime is OFF93 adamant, not Dauntless.",
+        "Native client terminal RPC has no nonce; unsupported single-use proof, started unknown transactions and exhausted retry budget remain held.",
+        "Special shell classification and manual yield do not extend automatic special-only offensive decisions. Existing SmartShotgunValue model still incomplete for all-special sequences. Native manual mode only, no ammo fabrication.",
+        "Indefinite native hitscan manual hold improved; automatic firing continuity and all other native mode families not established. Manual camera duration and actual barrel destruction unmeasured.",
+        "Semantic locked Curio witness refresh is narrow; complete solver starvation/preflight liveness and all equipment cases not proven.",
+        "Conflicting owner alias now affects both owners; ownerless possibly weapon data and six canonical Mastery track issues remain unknown. No new paid routes; original A360/B60/B200, H40 and historical combatsword_p3 remain partial.",
+        "No complete original unit or batch newly counted. No executable, benchmark, live account, or release operation."
+      ],
+      "acceptance_definitions": 678,
+      "new_definitions": 50,
+      "original_units_newly_completed": [],
+      "original_source_batches_newly_completed": [],
+      "source_units": "31/63",
+      "source_batches": "29/60",
+      "production_batches": "28/45",
+      "external_acceptance": "NOT_ATTEMPTED",
+      "runtime_acceptance": "NOT_ATTEMPTED",
+      "release_approved": false
+    },
+    "offline96": {
+      "checkpoint": "OFFLINE-96",
+      "predecessor_archive_sha256": "3f856385b2d309968df9bb3a03de91c821fd919deeb29489f32f582ad24b3844",
+      "latest_runtime": {
+        "checkpoint": "OFFLINE-95",
+        "status": "OBSERVED_PARTIAL",
+        "log": "console-2026-12-12-11.55.56-36708f3b-eb2a-40a2-88ac-062c5e7470e5 — kopia.log",
+        "sha256": "a368a6a7bf7adcbd004f40b7ae6d7c5792ad251e3f157d5337d3a8da6587b7a7",
+        "bytes": 592535,
+        "lines": 4949,
+        "source_sha256": "61b4e12d41648fa974901a4c71b5aa441e93a0d7a82880b9b7511dba5d02cf54",
+        "marker_line": 1183,
+        "runtime_executable": "1.14.0-b840071",
+        "reference_native": "1.14.2",
+        "observed_class": "adamant",
+        "normal_shutdown_observed": false,
+        "full_proposals": 2,
+        "proposal_budget": 26,
+        "managed_updates_observed": 0,
+        "native_report": "NOT_OBSERVED_IN_PARTIAL_LOG",
+        "mastery_track_issues": 6,
+        "gear_identity_issues": 23,
+        "progression_unknown_reports": 5,
+        "evidence_source": "RAW_LOG_REOPENED_AND_HASH_VERIFIED"
+      },
+      "previous_runtime": {
+        "checkpoint": "OFFLINE-94",
+        "status": "OBSERVED_PARTIAL",
+        "sha256": "b9b53bbedfa7aafde6fa39acc40955be61da36bbba92013a3197850dd4596194",
+        "bytes": 1348789,
+        "lines": 7832,
+        "source_sha256": "a51019be44e5a1fb95e34fffb0e8146769dd1ddf0c061a87dd63cb249956bf06",
+        "marker_line": 1197,
+        "observed_class": "adamant",
+        "normal_shutdown_observed": true,
+        "native_report_seconds": 6.166,
+        "native_waiter_timeouts": 0,
+        "mastery_claim_readbacks": 3,
+        "autoloot_delivered": 60,
+        "autoloot_local_start": 60,
+        "autoloot_native_terminal": 60,
+        "progression_unknown_reports": 4
+      },
+      "source_subcontracts": "Exact current saved/live gear qualification for existing managed mandatory talent-only allocation, independent of optional full inventory materialization where native scoped positive rows suffice. Bounded missing native Mastery family read qualification with original per-family port. Global owner row partition and retained account-wide unknown coverage. Curio exact affected-row preimage/successor transitions and session-bounded unresolved removal protection. OFF95 gameplay-control and OFF94 journal protections retained unchanged; no new offensive automation, paid route, or full original unit claim.",
+      "limitations": [
+        "No OFF96 runtime or executable acceptance; OFF94 and OFF95 are observed partial, not formal passes. OFF95 log ends during mission; two 26/26 proposals without completed update.",
+        "Current-equipment path needs native positive current row, master and physical owner proof or exact complete fallback; unavailable rows and initial unmanaged preset creation can still wait. No measured latency bound.",
+        "Missing-family fallback only for absent records from successful bulk read with unique native definition; invalid/denied/contradictory records remain held. Six historical issues not resolved by runtime evidence.",
+        "Curio local and persisted equality is not OS fsync or cloud replication; attempted transitions retained within DMF session only. Unknown successor/contradictory rows and historical uncertain native operations remain protected.",
+        "No new gameplay-control source edits in this checkpoint; inherited AutoLoot, native shell, barrel, manual camera and full-auto contracts remain partial. Dauntless active dual F/G runtime unproved.",
+        "Original A360/B60/B200, H40 and historical combatsword_p3 obligations remain open. No full unit or batch newly counted."
+      ],
+      "acceptance_definitions": 703,
+      "new_definitions": 25,
+      "original_units_newly_completed": [],
+      "original_source_batches_newly_completed": [],
+      "source_units": "31/63",
+      "source_batches": "29/60",
+      "production_batches": "28/45",
+      "external_acceptance": "NOT_ATTEMPTED",
+      "runtime_acceptance": "NOT_ATTEMPTED",
+      "release_approved": false
+    },
+    "offline97": {
+      "checkpoint": "OFFLINE-97",
+      "predecessor_archive_sha256": "79119294dfbb1abe7d52f0accab39325f6951ca900bcccb561cb90451415e1b1",
+      "latest_runtime": {
+        "checkpoint": "OFFLINE-95",
+        "status": "OBSERVED_COMPLETED_MISSION_FORMAL_ACCEPTANCE_NOT_ATTEMPTED",
+        "log": "console-2026-12-12-11.55.56-36708f3b-eb2a-40a2-88ac-062c5e7470e5.log",
+        "sha256": "fed56f8119cd47f337a53d582ce3015b79a915514efa5e5a6c66a6a2147e5198",
+        "bytes": 1752615,
+        "lines": 9625,
+        "source_sha256": "61b4e12d41648fa974901a4c71b5aa441e93a0d7a82880b9b7511dba5d02cf54",
+        "marker_line": 1183,
+        "runtime_executable": "1.14.0-b840071",
+        "reference_native": "1.14.2",
+        "observed_class": "adamant",
+        "normal_shutdown_observed": true,
+        "completed_missions": 1,
+        "full_proposals_26": 2,
+        "post_hub_proposal_budget": 27,
+        "post_hub_proposal_seconds": 11.559,
+        "managed_native_put_observed": true,
+        "managed_final_settlement_observed": false,
+        "managed_activation_blocker": "managed_saved_recovery_pending87",
+        "native_report_seconds": 6.738,
+        "native_report_success": true,
+        "mastery_claim_readbacks": 4,
+        "native_waiter_timeouts": 0,
+        "confirmed_surplus_sacrifices_observed": 0,
+        "confirmed_surplus_sales_observed": 0,
+        "mastery_track_issues": 6,
+        "gear_identity_issues": 23,
+        "progression_unknown_reports": 6,
+        "hub_seconds": 190.321,
+        "hub_long_gc": 0,
+        "hub_other_main_stalls": 10,
+        "hub_max_stall_ms": 471,
+        "heap_peak_kib": 462435,
+        "autoloot_delivered": 47,
+        "autoloot_local_start": 46,
+        "autoloot_native_terminal": 47,
+        "evidence_source": "FULL_RAW_LOG_REOPENED_AND_HASH_VERIFIED_SUPERSEDES_PARTIAL_COPY"
+      },
+      "source_subcontracts": "Exact native Mastery state conversion with fresh reward flags and bidirectional mapping; bounded missing/malformed record and independent earned discovery. Exact native gear master/UUID materialization, detached row equality and positive nonweapon classification. New ordinary migration disposition preflight and fair candidate rotation, exact complete-Mastery sale qualification, strict direct weapon sale ACK and affected-row persistence/recovery. Exact entered native/saved target transition to existing managed terminal protocol. Physical primary/special takeover of obsolete mod-owned melee defense. No new writer or offensive automation; global unknown economic and participant protection remain.",
+      "limitations": [
+        "Full OFF95 raw log supersedes the earlier truncated copy. Four earned claims, no observed completed surplus sale or sacrifice, native PUT for27/27 but final settlement not observed. OFF96 and OFF97 matching runtime NOT_ATTEMPTED.",
+        "Unknown native catalogue, five-stat verdicts, real Power and global keeper/coverage obligations still block economic authority; no proof that the six tracks or23 gear issues all resolved. Provisional H40 rules stay provisional.",
+        "Preflight does not create unqualified ordinary migration intent. Existing exact sale/extraction native ports and global waves remain authoritative. Uncertain receipt outcomes retained, never replayed; no full linked A360/B60/B200 completion.",
+        "Sale affected-row exact persistence/readback does not establish OS fsync or remote replication. An unconfirmed ACK or removal can still conservatively hold; historical combatsword_p3 remains unresolved.",
+        "Native/saved target transition requires exact independent evidence. Metadata, actual changed budget/layout, manual changes and uncertain native results retain prior protections. No observed OFF97 settlement.",
+        "Manual input yield does not change game-native attack timing/effects or add automated offensive decisions. AutoLoot, native shell, barrel, camera, full-auto and Dauntless other gameplay source retained; no new runtime proof.",
+        "No whole original unit or production batch newly completed; retain exact denominators and original states. No new loading/ItemPackage cause proven."
+      ],
+      "acceptance_definitions": 720,
+      "new_definitions": 17,
+      "original_units_newly_completed": [],
+      "original_source_batches_newly_completed": [],
+      "source_units": "31/63",
+      "source_batches": "29/60",
+      "production_batches": "28/45",
+      "external_acceptance": "NOT_ATTEMPTED",
+      "runtime_acceptance": "NOT_ATTEMPTED",
+      "release_approved": false
+    },
+    "offline98": {
+      "checkpoint": "OFFLINE-98",
+      "predecessor_archive_sha256": "54cfb97948e0820977f51496cf6ec8a30ba35f15405ada9639bccae7fe7c6694",
+      "latest_runtime": {
+        "checkpoint": "OFFLINE-97",
+        "status": "OBSERVED_SHORT_MENU_ONLY_FORMAL_ACCEPTANCE_NOT_ATTEMPTED",
+        "log": "console-2026-12-12-13.09.58-eff74138-2532-4874-a59a-27ace9cc7ceb.log",
+        "sha256": "1a4fbfb4bff97a1897fa3a1a99e255e98dc77cd57f930f7e9a9da105d2e9203a",
+        "bytes": 276159,
+        "lines": 2387,
+        "source_sha256": "78fc94bd8666d9d66c636df2386a1dafe30926fdc982a3feed68979a7c58140a",
+        "marker_line": 1196,
+        "runtime_executable": "1.14.0-b840071",
+        "reference_native": "1.14.2",
+        "normal_shutdown_observed": true,
+        "completed_missions": 0,
+        "hub_observed": false,
+        "mastery_claim_readbacks": 0,
+        "confirmed_surplus_sacrifices_observed": 0,
+        "confirmed_surplus_sales_observed": 0,
+        "mastery_track_issues": 6,
+        "gear_identity_issues": 20,
+        "progression_unknown_reports": 1,
+        "itempackage_errors": 6
+      },
+      "latest_completed_mission": {
+        "checkpoint": "OFFLINE-96",
+        "status": "OBSERVED_COMPLETED_MISSION_FORMAL_ACCEPTANCE_NOT_ATTEMPTED",
+        "sha256": "298b957df991dad800235d38cd7477007dce8f501938f0e4f0f28f945814429d",
+        "bytes": 1837293,
+        "lines": 10129,
+        "source_sha256": "ceefa3b61d8ab514f710f5b35ea87eb00ea5fc1124e54075d2f7dd08e7f5a446",
+        "marker_line": 1192,
+        "observed_class": "adamant",
+        "completed_missions": 1,
+        "normal_shutdown_observed": true,
+        "managed_saved_budget": 28,
+        "managed_active_proven": false,
+        "managed_weapon_changes": 0,
+        "post_hub_saved_update_seconds": 19.233,
+        "mastery_claim_readbacks": 3,
+        "native_report_seconds": 6.121,
+        "gear_identity_issues": 20,
+        "mastery_track_issues": 6,
+        "progression_unknown_reports": 9,
+        "confirmed_surplus_sacrifices_observed": 0,
+        "confirmed_surplus_sales_observed": 0,
+        "forbidden_receipts": 7,
+        "itempackage_errors": 23,
+        "hub_seconds": 369.04,
+        "hub_long_gc": 0,
+        "heap_peak_kib": 445288
+      },
+      "source_subcontracts": "Exact physical five-stat and native display Power qualification separated from strict GodRoll verdict and presentation rarity policy; owner-view resolved identity separated from grade failure. Existing independently qualified ordinary-sale lane with bounded cursor and exact native ACK/absence. Bounded exact-family Mastery recovery of present unusable state, shared observation budget and strict raw cap proof. Curio forbidden receipt idle discovery avoidance and exact returned native identity. Existing correlated same-target native swing continuity until native phase end with manual override; physical release takeover preserves user defense. No new independent writer, attack initiation, movement, native reach or damage.",
+      "limitations": [
+        "Latest matching OFF97 is a short menu session with no completed mission; latest completed mission is OFF96 adamant. OFF98 runtime NOT_ATTEMPTED.",
+        "Unknown native catalogue, unresolved physical stat or GodRoll evidence and six unnamed tracks remain protected. No account-wide coverage or actual economic completion proof; existing global-wave sacrifice and keeper policy preserved.",
+        "The owner sale-only path requires exact complete owner and reference/keeper evidence; no new acquisition, no lower-wave sacrifice, no sale of unresolved gear, no replay of unknown outcomes. Full A360/B60/B200 and H40 remain partial.",
+        "Exact correlated existing swing only; cannot establish all manual or slow attacks, actual hit rate or special effect. No new attack scheduler, target acquisition or movement. Existing opt-out and manual override preserved.",
+        "No independent ItemPackage producer proved. Managed native/saved handoff, AutoLoot retry, native special resource, full-auto, barrel and Dauntless mandatory F/G remain inherited; no new runtime acceptance.",
+        "No whole original unit or production batch newly completed. No mandatory diagnostics, live writes, game, Lua, compiler or harness execution."
+      ],
+      "acceptance_definitions": 733,
+      "new_definitions": 13,
+      "original_units_newly_completed": [],
+      "original_source_batches_newly_completed": [],
+      "source_units": "31/63",
+      "source_batches": "29/60",
+      "production_batches": "28/45",
+      "external_acceptance": "NOT_ATTEMPTED",
+      "runtime_acceptance": "NOT_ATTEMPTED",
+      "release_approved": false
+    },
+    "offline99": {
+      "checkpoint": "OFFLINE-99",
+      "baseline": "OFFLINE-98",
+      "latest_runtime": "OFFLINE98_FULL_ADAMANT",
+      "manual_store": "SOURCE_ADVANCED_EXACT_READ_YIELD_NATIVE_LEASE",
+      "native_ally": "SOURCE_ADVANCED_SELECTED_NATIVE_HITSCAN_PASS_ONLY",
+      "manual_guard": "SOURCE_ADVANCED_PHYSICAL_PRIORITY_AND_REFRESH_BOUND",
+      "earned_mastery": "SOURCE_ADVANCED_INDEPENDENT_OPTION_AND_READ_YIELD",
+      "canonical_tracks": "SOURCE_ADVANCED_REQUIRED_FAMILY_MAPPING_UNKNOWNS_RETAINED",
+      "sale": "SOURCE_ADVANCED_OPTIONAL_QUOTE_DECOUPLING",
+      "godroll_acquisition": "EXISTING_PIPELINE_MANUAL_OWNER_COORDINATION_ADVANCED_NO_ACTUAL_ACQUISITION_PROOF",
+      "remaining": "FULL_ECONOMIC_LIVENESS_AND_RUNTIME_NOT_ESTABLISHED",
+      "original_units_newly_completed": 0,
+      "production_batches_newly_completed": 0,
+      "acceptance_definitions": 744,
+      "executable_acceptance": "NOT_ATTEMPTED",
+      "release_approved": false
+    },
+    "offline100": {
+      "checkpoint": "OFFLINE-100",
+      "baseline": "OFFLINE-99",
+      "latest_runtime": "OFFLINE99_MENU_HUB_ADAMANT",
+      "manual_store": "SOURCE_ADVANCED_REVOCABLE_HUB_QUALIFICATION_PRESERVE_NATIVE_PROMISE",
+      "earned_mastery": "SOURCE_ADVANCED_BOTH_CONTEXTS_EXISTING_INDEPENDENT_CLAIM_HANDOFF",
+      "canonical_tracks": "SOURCE_ADVANCED_EXACT_REQUEST_BINDING_SHARED_OBSERVATION_AND_SPECIFIC_REASONS",
+      "sale": "SOURCE_ADVANCED_PHYSICAL_SCOPE_BEFORE_OPTIONAL_QUOTES_AND_TERMINAL_RECOVERY",
+      "godroll_acquisition": "SOURCE_ADVANCED_BOUNDED_SCHEDULED_SHOP_TURN_STRICT_OFFER_FAMILY_MASTERY_AND_REVISION",
+      "grade": "SOURCE_ADVANCED_SEPARATE_PHYSICAL_AND_GRADE_QUALIFICATION_UNKNOWN_RETAINED",
+      "curio": "SOURCE_ADVANCED_BOUNDED_OPTIONAL_RECEIPT_TURN_PRIORITY_403_PROTECTED",
+      "remaining": "SIX_TRACKS_THIRTEEN_GEAR_ISSUES_RUNTIME_OUTCOME_AND_FULL_ECONOMIC_COMPLETION_UNESTABLISHED",
+      "gameplay": "BYTE_IDENTICAL_TO_OFFLINE99",
+      "original_units_newly_completed": 0,
+      "production_batches_newly_completed": 0,
+      "executable_acceptance": "NOT_ATTEMPTED",
+      "release_approved": false,
+      "acceptance_definitions": 755
+    },
+    "offline101": {
+      "checkpoint": "OFFLINE-101",
+      "baseline": "OFFLINE-100",
+      "latest_runtime": {
+        "checkpoint": "OFFLINE-100",
+        "status": "OBSERVED_PARTIAL",
+        "log_sha256": "ad288211211c8ce4a946de4dc69cc2d2bddfc5c7a70c6be604a7f98bfaff10ca",
+        "lines": 3399,
+        "duration_seconds": 175.284,
+        "normal_log_end": true,
+        "marker_line": 1179,
+        "runtime_executable": "1.14.0-b840071",
+        "reference_native": "1.14.2",
+        "observed_class": "adamant",
+        "completed_missions": 0,
+        "weapon_purchase_posts": 0,
+        "automatic_economy_confirmed": 0,
+        "menu_seconds": 33.496,
+        "menu_roster": 8,
+        "menu_retirement_after_start_seconds": 5.036,
+        "hub_seconds": 59.784,
+        "hub_retirement_after_presence_seconds": 3.612,
+        "unresolved_canonical_mastery_families": [
+          "forcestaff_p4",
+          "lasgun_p2",
+          "ogryn_gauntlet_p1",
+          "ogryn_thumper_p3",
+          "plasmagun_p1",
+          "powersword_2h_p1"
+        ],
+        "hub_absent_track_responses": 6,
+        "exact_track_gets": 31,
+        "distinct_exact_track_ids": 29,
+        "bulk_track_gets": 6,
+        "gear_issue_reports": 13,
+        "itempackage_errors": 6,
+        "http403_receipt_reads_observed": 0,
+        "smart_pokuty_class_local_mastery": "7_INCOMPLETE_6_COMPLETE_0_UNKNOWN",
+        "hub_reported_full_gc_stalls": 0,
+        "hub_other_main_stalls": 1,
+        "hub_max_other_stall_ms": 120,
+        "sampled_heap_peak_kib": 273733
+      },
+      "changes": [
+        "Native no-op bulk does not preempt. External single-family no-work uses strict exact readback.",
+        "Menu requalifies its live view and hub resumes via existing bounded work; timed shop entry competes with new optional owners.",
+        "Earned check classifies account dependencies before optional retirement; detached and current Mastery evidence.",
+        "Final sale validates same item, Power, rarity, keeper and disposition; exact verified disjoint owner scope only.",
+        "Extraction invalidates movement in native XP baseline. Purchase completion carries exact ACK UUIDs through propagation."
+      ],
+      "remaining": "Six track rows unresolved, five grade cases and five missing master identities not newly resolved, full A360/B60/B200, H40 and historical combatsword_p3 open. No runtime completion proof.",
+      "gameplay": "BYTE_IDENTICAL_TO_OFFLINE100",
+      "original_units_newly_completed": 0,
+      "production_batches_newly_completed": 0,
+      "executable_acceptance": "NOT_ATTEMPTED",
+      "runtime_acceptance": "NOT_ATTEMPTED",
+      "release_approved": false,
+      "acceptance_definitions": 767
+    },
+    "offline102": {
+      "checkpoint": "OFFLINE-102",
+      "baseline": "OFFLINE-101",
+      "latest_runtime": {
+        "checkpoint": "OFFLINE-101",
+        "status": "OBSERVED_PARTIAL",
+        "log_sha256": "883a31943457733e3f2eda5a5a725c1f277010db47d742dc78a03f6321b6b546",
+        "lines": 3393,
+        "duration_seconds": 112.961,
+        "normal_log_end": true,
+        "observed_class": "adamant",
+        "observed_level": 29,
+        "runtime_executable": "1.14.0-b840071",
+        "reference_native": "1.14.2",
+        "menu_seconds": 18.878,
+        "menu_start_to_terminal_seconds": 2.253,
+        "menu_terminal_reason": "OWNED55_OWNER_CONTEXT_CHANGED63",
+        "menu_restarted": false,
+        "hub_seconds_to_quit": 41.52,
+        "hub_owner_terminal_progress": false,
+        "hub_retirement": "CONTEXT_LOST88_AT_SHUTDOWN",
+        "exact_track_gets": 31,
+        "distinct_exact_track_ids": 29,
+        "bulk_track_gets": 5,
+        "unresolved_canonical_mastery_families": [
+          "forcestaff_p4",
+          "lasgun_p2",
+          "ogryn_gauntlet_p1",
+          "ogryn_thumper_p3",
+          "plasmagun_p1",
+          "powersword_2h_p1"
+        ],
+        "gear_issues": 10,
+        "itempackage_errors": 4,
+        "automatic_economy_confirmed": 0,
+        "weapon_purchase_posts": 0,
+        "completed_missions": 0
+      },
+      "changes": [
+        "Unified revocable menu/hub context loss, fresh view and roster, current native mutation admission.",
+        "Original shop scheduler can preempt revocable owned reads and rearm an ungranted opportunity; initial storefront discovery precedes optional Mk preflight.",
+        "Independent earned rows progress during optional family coverage; independent direct sale precedes optional global reads and reuses exact current family state.",
+        "Global HOLD with no independent qualified route terminates without an unqualified composite; exact acknowledged settlement remains protected."
+      ],
+      "remaining": "Six native Mastery tracks, five Grade and five master records, unknown historical references and full terminal economy validation remain open.",
+      "gameplay": "BYTE_IDENTICAL_TO_OFFLINE101",
+      "original_units_newly_completed": 0,
+      "production_batches_newly_completed": 0,
+      "executable_acceptance": "NOT_ATTEMPTED",
+      "runtime_acceptance": "NOT_ATTEMPTED",
+      "release_approved": false,
+      "acceptance_definitions": 777
+    },
+    "offline103": {
+      "checkpoint": "OFFLINE-103",
+      "baseline": "OFFLINE-102",
+      "baseline_sha256": "2f7011bfe9c18c3552ff4627d0d16c3976075d9b00bfc4bbd9fada90e659c09b",
+      "latest_runtime": {
+        "checkpoint": "OFFLINE-102",
+        "status": "OBSERVED_PARTIAL",
+        "log_sha256": "5f7ec8ff05328695372608b28b1529d9865c4bea95b4da7ff8dfc8b0d0deecec",
+        "lines": 3439,
+        "completed_missions": 0,
+        "automatic_economy_confirmed": 0,
+        "native_mastery_track_issues": 6,
+        "gear_issues": 10
+      },
+      "latest_completed_mission": {
+        "checkpoint": "OFFLINE-101",
+        "log_sha256": "9edca568f4047189578bd50a06ad8981c70323770be10c86c889b2b01ff7b798",
+        "lines": 8427,
+        "completed_missions": 1,
+        "earned_mastery_readbacks": 3,
+        "native_report_seconds": 6.149
+      },
+      "changes": [
+        "Acquire the existing scheduler grant before revoking optional ownership. Consume the entry on supported storefront invocation, preserve bounded retries and keep verified empty discovery independent of mutation.",
+        "Keep absent owner policy fail-closed and isolate failed weapon preparation from Curio and verified first-family candidates. Preserve native requote, exact receipts and approved reserves.",
+        "Keep qualified earned rewards and strict independent Curio sale on the existing owned lane, with current native availability, owner and protected transaction checks.",
+        "Preserve physical melee ownership during a verified native action and yield camera control before target selection. Stop existing correlated follow-through at native damage-window completion.",
+        "Observe live native charge capacity, cost and recharge boundaries. Revalidate Whistle through a verified native credit and hold chest-child pickup until native unlock."
+      ],
+      "remaining": "Six absent native tracks, five unqualified grades, five unresolved master items, complete global-wave paid progression and OFFLINE-103 native settlement/runtime acceptance remain open.",
+      "original_units_newly_completed": 0,
+      "production_batches_newly_completed": 0,
+      "executable_acceptance": "NOT_ATTEMPTED",
+      "runtime_acceptance": "NOT_ATTEMPTED",
+      "release_approved": false,
+      "acceptance_definitions": 791
+    },
+    "offline104": {
+      "checkpoint": "OFFLINE-104",
+      "baseline": "OFFLINE-103",
+      "baseline_sha256": "5985fa731bfc7ba7d23e0046391f14c2273d36dfff4431442a797081add78c58",
+      "latest_runtime": {
+        "checkpoint": "OFFLINE-103",
+        "status": "OBSERVED_PARTIAL",
+        "log_sha256": "62eaea39889f6ac2a8a29be190c45eb040d277920f16e0dfe37b2710933841c0",
+        "bytes": 398251,
+        "lines": 3421,
+        "seconds": 233.938,
+        "normal_log_end": false,
+        "completed_missions_observed": 0,
+        "curio_sales_confirmed": 2,
+        "curio_credits_confirmed": 1810,
+        "weapon_sales_confirmed": 0,
+        "weapon_sacrifices_confirmed": 0,
+        "godroll_purchases_confirmed": 0,
+        "personal_weapon_storefront_gets_observed": 0,
+        "earned_mastery_readbacks_observed": 0,
+        "blessing_tier_purchases_observed": 0,
+        "shop_grants": 2,
+        "shared_response_arrivals": 3,
+        "response_enrollment_counter_observed": false
+      },
+      "changes": [
+        "Native explicit-self Promise callback and bounded shared queue settlement",
+        "Propagate storefront callback and recover local pre-discovery failures",
+        "Existing owned-cycle independent points admission and alternating post-Curio work",
+        "Native point cap/cost/sticker readback, exact per-family intent persistence, no uncertain replay",
+        "Fresh earned rediscovery after economic revision invalidation"
+      ],
+      "remaining": [
+        "No OFF104 executable/runtime acceptance",
+        "Six historical absent family tracks, ten grade/identity issues, missing ItemPackage producer unresolved",
+        "Complete global-wave sacrifice, acquisition and reference integration not established",
+        "Source/runtime coverage for all consumers, late nested cancellation and actual operations remains to be validated"
+      ],
+      "original_units_newly_completed": 0,
+      "production_batches_newly_completed": 0,
+      "executable_acceptance": "NOT_ATTEMPTED",
+      "runtime_acceptance": "NOT_ATTEMPTED",
+      "release_approved": false,
+      "acceptance_definitions": 824
+    },
+    "offline105": {
+      "checkpoint": "OFFLINE-105",
+      "baseline": "OFFLINE-104",
+      "baseline_sha256": "1fcc621410d9c8625fe36992ca7ffb907c0a1acce0883421a879bc264d52722d",
+      "latest_runtime": {
+        "checkpoint": "OFFLINE-104",
+        "evidence": "USER_SUPPLIED_DETAILED_SUMMARY_RAW_LOG_NOT_AVAILABLE",
+        "reported_log_sha256": "910628c48f79ef960ec2de70486ca4730297f8cbf83320bd5af160021176cac3",
+        "reported_lines": 4516,
+        "reported_seconds": 174.443,
+        "reported_blessing_confirmations": 41,
+        "reported_storefront_gets": 24,
+        "reported_offers": 265,
+        "reported_final_candidates": 39,
+        "reported_policy_rejections": 28,
+        "reported_pre_dispatch_failures": 11,
+        "reported_native_purchase_posts": 0,
+        "reported_unbound_receipts": 11,
+        "reported_curio_queue_blocked": 53
+      },
+      "changes": [
+        "Versioned typed journal transport, exact roundtrip and verified settings boundary",
+        "Verified PREPARED and ENTERED lifecycle with positive live no-entry witness",
+        "Exact affected-row non-dispatch recovery and scan stop on local failure",
+        "Existing cleanup and shop rearm after verified recovery; independent points interruption rearm"
+      ],
+      "remaining": [
+        "Exact OFF104 native storage mismatch subtype unknown; OFF105 serialization and native persistence untested",
+        "11 historical unphased rows cannot be uniquely bound with supplied inputs; retain uncertain protection",
+        "Six family tracks, ten grade/identity issues, ItemPackage producer, global-wave progression remain unresolved",
+        "No OFF105 executable or runtime acceptance; qualified purchases/sales/sacrifice remain unverified"
+      ],
+      "original_units_newly_completed": 0,
+      "production_batches_newly_completed": 0,
+      "executable_acceptance": "NOT_ATTEMPTED",
+      "runtime_acceptance": "NOT_ATTEMPTED",
+      "release_approved": false,
+      "acceptance_definitions": 852
+    },
+    "offline106": {
+      "checkpoint": "OFFLINE-106",
+      "baseline": "OFFLINE-105",
+      "baseline_sha256": "a79da6cc1c73391998052214aa5c4e8c848d05109a93a8b909f075193f21a3c5",
+      "latest_runtime": {
+        "checkpoint": "OFFLINE-105",
+        "log_sha256": "c0eccb5ca712387381731dc40263866bcf691f8be0ae100034081baa17d28ec9",
+        "lines": 3412,
+        "seconds": 156.405,
+        "pending": 11,
+        "unbound": 11,
+        "blocked_curio_queue": 53,
+        "new_purchases": 0,
+        "new_blessing_allocations": 0
+      },
+      "changes": [
+        "Bounded exact historical log reader and event/current-row comparison; incomplete proof cannot retire legacy rows",
+        "Separate existing menu/hub points-only discovery from physical purchase holds; exact durable resource and claim conflicts gate each write",
+        "Provisional physical profile decoupling with explicit unresolved priority protection and native all-pattern discovery",
+        "Existing recovery rearm and Mastery generation/interrupt continuation"
+      ],
+      "remaining": [
+        "Exact OFF104 08.40.02 raw file not present; 08.44.01 is a separate OFF104 session. Current persisted account journal unavailable; zero legacy rows proven or retired.",
+        "Legacy fingerprint, intent, server-time and later-entry evidence remain required; safe holds may still block physical economy.",
+        "Six historical Mastery tracks, ten grade/identity issues, ItemPackage producer and global-wave completion remain unresolved."
+      ],
+      "original_units_newly_completed": 0,
+      "production_batches_newly_completed": 0,
+      "acceptance_definitions": 890,
+      "executable_acceptance": "NOT_ATTEMPTED",
+      "runtime_acceptance": "NOT_ATTEMPTED",
+      "release_approved": false
+    },
+    "offline107": {
+      "checkpoint": "OFFLINE-107",
+      "baseline": "OFFLINE-106",
+      "baseline_sha256": "9dbe34a684b45628f699ea1915fdb7caeab7f5ae5c82b4d95f81cb7ea9f5cafe",
+      "latest_runtime": {
+        "checkpoint": "OFFLINE-106",
+        "log_sha256": "1e08cf2cddff9a17dfa8a4ec5258ff416f2b95840d149099d265da312f56947a",
+        "lines": 2621,
+        "seconds": 113.423,
+        "menu_seconds": 46.279,
+        "pending": 11,
+        "unbound": 11,
+        "blocked_curio_queue": 53,
+        "interrupted": 2,
+        "specific_category_gets": 87,
+        "distinct_categories": 44,
+        "confirmed_blessings": 0,
+        "confirmed_physical_transactions": 0
+      },
+      "changes": [
+        "Read-only discovery on the shop grant while spending is held. Scope-bound historical review, typed identity matching and exact non-entry readback.",
+        "Account-level family cursor, live discovery cookies, positive balance classification, qualified exact writes and strict ACK readback.",
+        "Native priority resolution, phase-specific H40 preflight and acknowledged donor recovery under a single owner."
+      ],
+      "remaining": [
+        "No exact OFF104 raw log or current private journal supplied. No unphased receipt retired. Physical account holds remain possible.",
+        "Six historical tracks, ten grade/identity issues, ItemPackage producer and global completion remain unverified."
+      ],
+      "original_units_newly_completed": 0,
+      "production_batches_newly_completed": 0,
+      "acceptance_definitions": 937,
+      "executable_acceptance": "NOT_ATTEMPTED",
+      "runtime_acceptance": "NOT_ATTEMPTED",
+      "release_approved": false
+    },
+    "offline108": {
+      "checkpoint": "OFFLINE-108",
+      "baseline": "OFFLINE-107",
+      "baseline_sha256": "23acf83b3fd6d77883fa637ac84785ed122c8d2248ff4ee178b1895d669fe28d",
+      "latest_runtime": {
+        "checkpoint": "OFFLINE-107",
+        "log_sha256": "20ba79398f4ba74760aaf5626c9fd2a61c229578b53cf155359e70dc6fa6d03f",
+        "bytes": 424613,
+        "lines": 3580,
+        "seconds": 156.426,
+        "menu_seconds": 22.214,
+        "hub_seconds": 42.722,
+        "pending": 11,
+        "unbound": 11,
+        "retired": 0,
+        "held_discovery": 2,
+        "curio_blocked": 53,
+        "manual_guard_rejection": 1,
+        "mastery_cycles": 9,
+        "interrupted": 2,
+        "positive_pre_intent_retry": 2,
+        "confirmed_blessings": 0,
+        "physical_confirmations": 0,
+        "missing_item_errors": 7
+      },
+      "changes": [
+        "Remove historical reader and scheduler. Keep SmartGraphics state beside game settings with no migration or diagnostic dependency.",
+        "Native manual priority, exact personal offer isolation, Promise settlement witness, owner-scoped receipt and sale readback.",
+        "Family eligibility, actionable scheduling and exact typed local non-entry. Preserve fresh native ACK and cost reconciliation.",
+        "Copy-on-change package input mapping from gear to actual master. No physical mutation from presentation data."
+      ],
+      "remaining": [
+        "No attributable legacy outcome for 11 unphased receipts. Unknown wallet, linked participants and ownership still hold dependent actions.",
+        "Exact source of seven ItemPackage errors unresolved. No runtime or executable acceptance. Six track, five master, three Grade and two shotgun cases remain open."
+      ],
+      "original_units_newly_completed": 0,
+      "production_batches_newly_completed": 0,
+      "acceptance_definitions": 1009,
+      "executable_acceptance": "NOT_ATTEMPTED",
+      "runtime_acceptance": "NOT_ATTEMPTED",
+      "release_approved": false
+    },
+    "offline109": {
+      "checkpoint": "OFFLINE-109",
+      "baseline": "OFFLINE-108",
+      "baseline_sha256": "cac0fed50602cbe9fe700735a98b073afc22697509c26d843c6c57d0ca1b67fb",
+      "latest_runtime": {
+        "checkpoint": "OFFLINE-108",
+        "manual_purchase": "USER_CONFIRMED_SUCCESS",
+        "automatic_purchase": "USER_CONFIRMED_NOT_WORKING",
+        "pending": 11,
+        "unbound": 11,
+        "plans": 2,
+        "puts": 2,
+        "confirmed": 0
+      },
+      "changes": [
+        "Local vararg ABI, durable Mastery entry and generation-specific readback.",
+        "Scoped direct acquisition, sale and useful XP eligibility. Unbounded currency and unresolved participant holds remain."
+      ],
+      "remaining": [
+        "No private journal or new runtime result. ItemPackage producer open. Final independent validation omitted on request."
+      ],
+      "original_units_newly_completed": 0,
+      "production_batches_newly_completed": 0,
+      "acceptance_definitions": 1103,
+      "executable_acceptance": "NOT_ATTEMPTED",
+      "runtime_acceptance": "NOT_ATTEMPTED",
+      "release_approved": false
     }
   },
   "b18_information_overload": {
@@ -1931,7 +2625,7 @@
     "paired_existing_benchmarks",
     "all_requested_benchmarks"
   ],
-  "evidence_basis": "Current external acceptance and source dispositions. No fresh executable acceptance.",
+  "evidence_basis": "Full OFF96 and short OFF97 raw logs verified. Latest completed mission OFF96; latest matching menu observation OFF97. Formal executable/runtime acceptance and OFF98 runtime NOT_ATTEMPTED.",
   "development": {
     "mode": "DEVELOPMENT",
     "status": "DEVELOPMENT_CANDIDATE",
@@ -1976,6 +2670,143 @@
     "holy_return": {
       "source_status": "PARTIAL_SOURCE",
       "scope": "Exact native Holy Grenade return in either supported slot. Manual return does not count as settlement.",
+      "external_acceptance": "NOT_ATTEMPTED"
+    },
+    "sync_status": "OFFLINE_SNAPSHOT",
+    "progression_reserve70": {
+      "source_status": "SOURCE_IMPLEMENTED",
+      "scope": "Qualified free and exact purchase-only quotes, cumulative mixed-route wallet floors; no wave or tier precedence change.",
+      "acceptance": "B18-PROGRESSION-MIXED-RESERVE70",
+      "external_acceptance": "NOT_ATTEMPTED"
+    },
+    "replacement_mark70": {
+      "source_status": "SOURCE_IMPLEMENTED",
+      "scope": "Native reward qualification at replacement Mk write, incompatible projection evidence and bounded small-family alternate.",
+      "acceptance": "B18-REPLACEMENT-MARK-PROJECTION70",
+      "external_acceptance": "NOT_ATTEMPTED"
+    },
+    "talent_multi_tier70": {
+      "source_status": "SOURCE_IMPLEMENTED",
+      "scope": "Qualified stat/iconic descendant native tier refunds; choice swap and specialization/restore remain.",
+      "acceptance": "M114-01C-TALENT-MULTI-TIER-DESCENDANT70",
+      "external_acceptance": "NOT_ATTEMPTED"
+    },
+    "holy_pre_emission70": {
+      "source_status": "SOURCE_IMPLEMENTED",
+      "scope": "Exact admitted throw cancellation before native emission; earlier pre-cast phases remain.",
+      "acceptance": "B18-HOLY-PRE-EMISSION-CANCEL70",
+      "external_acceptance": "NOT_ATTEMPTED"
+    },
+    "replacement_receipt_owner71": {
+      "status": "SOURCE_IMPLEMENTED",
+      "implemented": "Reserve both exact UUIDs of an unsettled scoped replacement purchase. Reject conflicting/overlapping receipts. Legacy replacement, generic Mk assignment, unrelated retirement and global candidate selection cannot take them; the existing exact prospective acquired-item Mk conversion remains available, and migrate_ordinary32 requires the same owner, old/new, pattern, target and wave/intent before native retirement.",
+      "external_acceptance": "NOT_ATTEMPTED"
+    },
+    "progression_wallet71": {
+      "status": "SOURCE_IMPLEMENTED",
+      "implemented": "Use the same strict native account-first and target-character wallet parser for progression planning and final purchase. Validate dense rows, amounts, duplicate currency within scope, save/backend/store lifetime, and subtract the purchase from its actual reserve currency before verifying preparation. Native cross-scope account precedence and exact reserve policy are preserved.",
+      "external_acceptance": "NOT_ATTEMPTED"
+    },
+    "talent_deferred_choice71": {
+      "status": "SOURCE_IMPLEMENTED",
+      "implemented": "Qualified exclusive/sibling swaps with a native-enabled choice row are deferred until the actual current popup confirmation. Opening or dismissing the grid is non-mutating. Requalify exact layout, preset, selection, choice, mode and plan; each removal has exact native readback. The original native choice is forwarded once only after the remaining state and native availability qualify. Interrupted work suppresses stale addition and does not fabricate rollback.",
+      "external_acceptance": "NOT_ATTEMPTED"
+    },
+    "holy_aim_stop71": {
+      "status": "SOURCE_IMPLEMENTED",
+      "implemented": "Existing overhand cancel owner can observe the native ActionHandler stop of the exact owned Holy aim before a release/throw receipt exists, with unchanged native ability charges/resource. It records an unpaid pre-cast stop separately from effect, payment and return. Existing admitted-throw pre-emission cancellation now reports the correct Holy reason.",
+      "external_acceptance": "NOT_ATTEMPTED"
+    },
+    "linked_route72": {
+      "status": "PARTIAL_SOURCE",
+      "implemented": "The existing assign46 and plan_owned_family52 plan a bounded ordered continuation after an approved strict same-Mk beneficial purchase. The exact different physical donor, purchased UUID, final keeper, source/target identities and all intermediate participants are receipt-bound. Reuse MK36 native mark dispatch/readback and H40 physical-ID rebind; require the confirmed durable prefix, current native marks, strict projected identity and continuous keeper coverage. Final migration uses the exact linked final keeper through migrate_ordinary32, existing reference/customization and native retirement/extraction/reward/cap owners. Overlap, uncertain mutations and unmatched native states hold; no substitute donor.",
+      "external_acceptance": "NOT_ATTEMPTED"
+    },
+    "selected_route72": {
+      "status": "PARTIAL_SOURCE",
+      "implemented": "Persist exact selected route, preparation costs, XP/minimum rarity, purchase price/currency and account or owner wallet scopes. Requalify the selected candidate after native offer refresh with current complete account inventory scan, wave and higher-priority owned/free work; changed selected route cannot downgrade to an unscoped purchase. Reserve participants from generic spending and competing acquisition/retirement. Preserve approved purchase exemption and separate native wallet scopes.",
+      "external_acceptance": "NOT_ATTEMPTED"
+    },
+    "gauntlet_common_root72": {
+      "status": "PARTIAL_SOURCE",
+      "implemented": "Gauntlet ordinary-vs-contact comparison can use the exact common native idle root when zoom and Extra are independently legal, with a freshly evaluated ordinary ADS profile for the same current target and first-surface geometry. The ordinary estimate is comparison-only; include native zoom setup time, requalify the root, and preserve the existing Defense/Core action and native debit owner. No hip shot or simulated hit/debit.",
+      "external_acceptance": "NOT_ATTEMPTED"
+    },
+    "mourningstar_performance75": {
+      "status": "PARTIAL_SOURCE",
+      "implemented": "PERF75: native storefront/profile, H40 catalogue and automatic discard callbacks queue qualified Lua response continuations under the existing seven-category optional scheduler. One independent grant per qualified native frame; standalone bounded update fallback; no yielding inside native Promise callbacks. Bounded queue, 16 row/work probes or 3ms cooperative target, current token/owner/service/inventory/master/settings guards, exact completed result publication, stage-specific atomic timings and counters; native settlement remains independently owned. Strict hub and session-report readiness; actual operative selection remains a separate supported route. Preserves PERF74 pending managed demand, equivalent snapshot/frontier reuse, strict native final preflight and manual pins.",
+      "remaining_source": "PARTIAL_SOURCE: native response parsing and many atomic calls/sorts, per-target H40 work, final destructive protection/readback, native Mastery reads, owned lifecycle and global economic evaluation still include indivisible or ungated work. Count limit is not a wall-clock bound; standalone fallback cannot prove intra-frame elapsed time when work clock is unqualified. Stale grants can consume one idle turn. Conservative invalidation may require new scans. Sustained performance, managed build latency and post-match recovery unmeasured; no qualified newer runtime log available in this checkpoint.",
+      "external_acceptance": "NOT_ATTEMPTED",
+      "acceptance": "validation/requirements_b18/acceptance/INVENTORY_AND_RUNTIME_CASES.json#B18-PERF75"
+    },
+    "store_coverage75": {
+      "status": "PARTIAL_SOURCE",
+      "implemented": "Contract C scoped source fixes: exact native account/owner/wallet/store/catalogue coverage per enabled owner; require Armoury personal, Brunt public and both supported Melk catalogues where enabled/level-qualified, with dense native rows and explicit unknown state. An empty higher-tier GodRoll candidate set does not require an irrelevant replacement Mastery snapshot, while complete coverage, unknown GodRoll routes, account wave/owned state and fresh economic proof still fence lower tiers. Existing ledger credit/personal and Melk alias receipt normalization now matches settled selected-route recovery without changing exact pre-dispatch catalogue, scope or native transaction requirements.",
+      "external_acceptance": "NOT_ATTEMPTED"
+    },
+    "linked_route77": {
+      "status": "PARTIAL_SOURCE",
+      "implemented": "Extend existing assign46/MK36 linked receipt to exact prospective acquired source and target marks (strict or qualified projected source), native target unlock and projected five-stat identity, bounded alternative edge exclusions and ordered unique participants, H40 and confirmed prefix with coverage preflight before each step. Integrate exact re-quote and final reserve eligibility; require complete account plan for unselected progression attachment. Direct qualified missing-Mk replacement and linked beneficial acquisition are separate. Existing migrate_ordinary32/native retirement and reward readback owners retained.",
+      "remaining_source": "Exhaustive alternate/branching search beyond bounded supported routes; missing-Mk with different donor without covered beneficial target; complete A360/B60/B200 migration/XP/reward/cap proof; unsupported lock/customization and uncertain dispatch holds. No new full unit.",
+      "external_acceptance": "NOT_ATTEMPTED"
+    },
+    "store_follow_through77": {
+      "status": "PARTIAL_SOURCE",
+      "implemented": "Fresh projected-target proof for cross-Mk strict and non-strict purchases; exact public price.id uniqueness for disclosed Brunt item_instance catalogue; incomplete global scan/partial plan cannot attach a progression scope. No change to reserve values or native purchase owner.",
+      "remaining_source": "BRUNT_DISCLOSED_PUBLIC_PRICE_ID_ROUTE_NOT_INTEGRATED77: public priceId purchase, exact result inventory and durable receipt integration still absent; random reward is not deterministic gear. Remaining legacy paid-lane wallet, full priority and settlement coverage.",
+      "external_acceptance": "NOT_ATTEMPTED"
+    },
+    "talent_main_tree77": {
+      "status": "PARTIAL_SOURCE",
+      "implemented": "Main-tree exact native budget, intermediate survivor reachability/spending gates, exact selection/choice/preset/owner readback and fresh root admission; deferred choice uses same final proof. Preserve separate Broker expertise and native return path.",
+      "remaining_source": "Native-disabled/occupied choices, unsupported descendants, remaining specialization variants and native restore semantics; do not synthesize restore.",
+      "external_acceptance": "NOT_ATTEMPTED"
+    },
+    "native_settlement77": {
+      "status": "SOURCE_IMPLEMENTED",
+      "implemented": "Waiter coalescing binds immutable original family/minimum XP rather than mutable residual set; temporarily unavailable context retains waiter until exact context returns or native deadline; terminal/early denial diagnostics and actual arbiter lease age, native report states. Preserve existing claim owner, durable journal, timeout, serialized writes and uncertain-dispatch recovery.",
+      "external_acceptance": "NOT_ATTEMPTED"
+    },
+    "linked_route78": {
+      "status": "PARTIAL_SOURCE",
+      "implemented": "Bounded missing-Mk distinct-donor path through existing assign46 and plan_owned_family52: one observed non-strict physical fallback of a missing strict Mk, strict acquisition at that Mk (including existing receipt-bound prospective conversion), exact forced projected destination of the fallback, ordered dependent strict suffix, unique real participants and continuous coverage. Reject owned-only priority and unknown free assignment. Exact acquisition reason and first non-strict source persisted in the existing receipt, validated on native prefix recovery, MK36/H40 and final migration/readback. Bounded cooperative exclusion frontier (24 nodes, at most 16 processed, four exclusion depth; 24 family entries and four remaining targets), stable route tie ordering and all participant/source/target conflicts in the current economic owner. Unknown alternatives fence lower paid tiers; selected exact route is rediscovered and requalified, never silently substituted.",
+      "remaining_source": "General variants without this single non-strict fallback, protected/interfering references and pending writes, broader alternate graphs and search across separately invalidated scans, unsupported or uncertain native states; complete generic A360/B60/B200 reference and XP/reward/cap settlement remains open. Global optimum not proved beyond finite search. Existing native retirement and extraction/claim owner unchanged.",
+      "external_acceptance": "NOT_ATTEMPTED"
+    },
+    "talent_passive_restore78": {
+      "status": "SOURCE_IMPLEMENTED",
+      "implemented": "For main-tree confirmed positive-cost stat/iconic refunds with exact original choice zero, no choice/target slot and no root dispatch, compensate an interrupted qualified prefix through native NodeBuilderViewBase left admission and derived TalentBuilderView add/events in reverse removal order. Require same owner/profile/layout/preset/widget/selection and full point budget, original reachability/gates, current native admission and per-tier exact readback. No raw selection assignment, no synthetic success or rollback of unknown root dispatch. If any gate fails retain genuine observed partial state and suppress stale root.",
+      "remaining_source": "No automatic restore of unavailable choices, ability-slot/recursive-effect nodes, specialization or ambiguous root writes; saved/active external readback remains to be qualified. Parent migration remains PARTIAL_SOURCE.",
+      "external_acceptance": "NOT_ATTEMPTED"
+    },
+    "economic_route78": {
+      "status": "PARTIAL_SOURCE",
+      "implemented": "No public writer added. Native public Offer.make_purchase priceId and StoreService returned item UUID are distinct from personal offerId. Native credits goods vendor displays a lootChoices master preview, not deterministic five-stat gear proof; existing BRUNT_DISCLOSED_PUBLIC_PRICE_ID_ROUTE_NOT_INTEGRATED77 hold preserved. New linked economic conflicts bind every source/target Mk and participant; unknown alternative search does not authorize dedicated fodder.",
+      "remaining_source": "Exact deterministic disclosed public purchase quote/result/receipt path and remaining legacy paid-lane integration not implemented. No random goods purchases or reserve changes.",
+      "external_acceptance": "NOT_ATTEMPTED"
+    },
+    "alternate79": {
+      "status": "PARTIAL_SOURCE",
+      "implemented": "Drain all admitted alternative exclusion nodes in the existing cooperative response job; no 16-node per-invocation truncation. Preserve deterministic queue, distinguish absolute frontier and exclusion bounds, release invalidated work, and requalify selected purchase routes in the existing optional continuation owner.",
+      "remaining_source": "Equivalent refresh across cancelled/replaced jobs is not persistently cached; graphs outside 24 owned entries, four remaining targets, 24 frontier nodes or four exclusions are not proved exhaustive. Additional missing-Mk topologies remain unimplemented.",
+      "external_acceptance": "NOT_ATTEMPTED"
+    },
+    "terminal_settlement79": {
+      "status": "PARTIAL_SOURCE",
+      "implemented": "Live and recovered extraction share terminal progression readback: exact durable positive native acknowledgement, gear absence, strict keeper, linked prefix, account/owner/route identity, complete applicable reference checks, native shared-track XP, claimed reward level and cap, persisted migration and purchase receipt before final release and replan. Deep journal verification and disk persistence fence failures.",
+      "remaining_source": "Generic missing-Mk/branching routes, unsupported locks/customization and any unavailable native reference or acknowledgement remain held. No full A360/B60/B200 closure or external execution is claimed.",
+      "external_acceptance": "NOT_ATTEMPTED"
+    },
+    "keeper_economy79": {
+      "status": "PARTIAL_SOURCE",
+      "implemented": "Weapon107 standard keeper power/rarity lane uses the current exact global power plan, native gear and mastery cap, fresh recipe quote, actual owner wallet, standard reserve, report priority and existing arbiter. Durable exact WEAPON107 intent and ACK; read-only recovery, exact native gear/wallet readback; H40 and AutoCrafter same-item fence.",
+      "remaining_source": "Other legacy paid lanes not fully integrated. Nonlocal character-scoped wallet debit, incomplete native ACK and uncertain dispatch remain fenced. External response shapes and native settlement still untested.",
+      "external_acceptance": "NOT_ATTEMPTED"
+    },
+    "specialization_restore79": {
+      "status": "SOURCE_IMPLEMENTED",
+      "implemented": "Qualified Broker Stimm pre-root refund compensation uses the native base click and derived specialization event, reverse descendant order, known expertise cost, exact owner/selection and readback after every step.",
+      "remaining_source": "Uncertain or dispatched roots, choice/slot variants, unqualified specialization and saved backend restoration remain unsupported. Parent M114-01C-TALENT remains partial.",
       "external_acceptance": "NOT_ATTEMPTED"
     }
   },
@@ -2097,6 +2928,11 @@
       "requirement": "P0-B18-NATIVE-STARTUP-BACKEND-REGRESSION-09",
       "implementation": "SOURCE_CORRECTED_AWAITING_EXTERNAL_RUNTIME_CONFIRMATION",
       "acceptance": "NOT_ATTEMPTED"
+    },
+    {
+      "requirement": "post_mission_native_report_claim_lease_settlement76",
+      "implementation": "PARTIAL_SOURCE_READ_CANCELLATION_AND_NATIVE_PRIORITY_REPAIR",
+      "acceptance": "NOT_ATTEMPTED"
     }
   ],
   "memory": [
@@ -2144,6 +2980,32 @@
       "requirement": "extended_live_over_55_minutes_manual_controls_and_no_heap_assertion",
       "implementation": "PENDING_LIVE_ACCEPTANCE",
       "acceptance": "PENDING_VALIDATION"
+    },
+    {
+      "requirement": "mourningstar_idle_allocation_and_cooperative_reconciliation",
+      "implementation": "PARTIAL_SOURCE_IDLE_SORT_REMOVAL_SEMANTIC_CACHE_AND_SCOPED_BUDGET",
+      "acceptance": "NOT_ATTEMPTED"
+    },
+    {
+      "requirement": "mourningstar_perf74_planner_liveness_and_cross_module_allocation",
+      "implementation": "PARTIAL_SOURCE_FAIR_OPTIONAL_GRANTS_NATIVE_WORK_CLOCK_SCALAR_RECONCILIATION_SHARED_REUSE",
+      "acceptance": "NOT_ATTEMPTED"
+    },
+    {
+      "requirement": "mourningstar_perf75_async_continuation_and_lifecycle",
+      "implementation": "PARTIAL_SOURCE_BOUNDED_QUEUED_OPTIONAL_RESPONSES_STRICT_FRAME_GRANTS",
+      "acceptance": "NOT_ATTEMPTED"
+    },
+    {
+      "requirement": "mourningstar_perf76_semantic_items_planner_quote_and_native_claims",
+      "implementation": "PARTIAL_SOURCE_EQUIVALENT_GEAR_REUSE_SINGLE_STEP_PROBES_QUEUED_QUOTES_NATIVE_REPORT_PRIORITY",
+      "acceptance": "NOT_ATTEMPTED"
     }
-  ]
+  ],
+  "offline110_source_scope": {
+    "baseline": "OFFLINE-109",
+    "implementation": "PARTIAL_SOURCE_CORRECTION",
+    "acceptance": "NOT_ATTEMPTED",
+    "scope": "BetterInventory only; independent planning, per-operation historical conflict, direct same-Mk revalidation and scoped physical protection. No terminal history inferred, no native or account execution."
+  }
 }

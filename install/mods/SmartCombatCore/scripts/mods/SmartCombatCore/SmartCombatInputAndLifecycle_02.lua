@@ -344,6 +344,66 @@ return function(shared)
         mod._physical_rmb_held=nil; mod._physical_rmb_t=-100
         mod._physical_lmb_held=nil; mod._smart_melee_aim_source33=nil
         mod._smart_melee_rmb_mode=false; mod._smart_melee_manual_guard_latch=false
+        mod._manual_melee103=nil
+    end
+    local function manual_melee103(now,ctx,ws,primary,special,blocked)
+        local m=mod._manual_melee103
+        if blocked or not ws.melee or not ws.template or not ws.template.actions
+            or ws.clock_generation==nil or ws.action_simulation_generation==nil then
+            mod._manual_melee103=nil
+            return false
+        end
+        if m and (m.unit~=ctx.unit or m.template~=ws.template or m.slot~=ws.slot
+            or m.clock~=ws.clock_generation or m.simulation~=ws.action_simulation_generation
+            or m.epoch~=(mod._intent_epoch or 0) or now<m.sample) then m=nil end
+        local kind=ws.reload_kind19
+        local raw=ws.action_used_input146
+        local raw_primary=type(raw)=='string' and raw:match('^action_one_')~=nil
+        local raw_special=type(raw)=='string' and raw:match('^weapon_extra_')~=nil
+        local primary_action=kind=='windup' or kind=='sweep'
+        if m and m.active and (m.name~=ws.action_name or m.id~=ws.action_context_id146 or m.started~=ws.action_start_t) then
+            local previous=m.template.actions[m.name]
+            local branches=previous and previous.allowed_chain_actions
+            local linked=false
+            if ws.action and ws.action.previous_action_name==m.name and type(branches)=='table'
+                and primary_action and (raw_primary or raw=='NO_RAW_INPUT') then
+                for _, branch in pairs(branches) do
+                    if type(branch)=='table' and branch.action_name==ws.action_name then
+                        linked=true
+                        break
+                    end
+                end
+            end
+            if linked and type(ws.action_context_id146)=='number'
+                and type(ws.action_start_t)=='number' and ws.action_start_t>=m.started then
+                m.name,m.id,m.started=ws.action_name,ws.action_context_id146,ws.action_start_t
+            else
+                m=nil
+            end
+        end
+        if not m and (primary or special) then
+            m={unit=ctx.unit,template=ws.template,slot=ws.slot,clock=ws.clock_generation,
+                simulation=ws.action_simulation_generation,epoch=mod._intent_epoch or 0,
+                previous=ws.action_context_id146,sample=now}
+        end
+        if m and not m.active then
+            if primary or special then
+                m.primary=m.primary or primary
+                m.special=m.special or special
+                m.sample=now
+            end
+            if now-m.sample>.35 then
+                m=nil
+            elseif type(ws.action_context_id146)=='number' and ws.action_context_id146~=m.previous
+                and type(ws.action_start_t)=='number'
+                and (m.primary and raw_primary and primary_action
+                    or m.special and raw_special and type(kind)=='string') then
+                m.active=true
+                m.name,m.id,m.started=ws.action_name,ws.action_context_id146,ws.action_start_t
+            end
+        end
+        mod._manual_melee103=m
+        return m~=nil and m.active==true
     end
     local function parse_input140(self, input_cache, input_service, index, settlement)
         if not mod._active then return end
@@ -558,6 +618,39 @@ return function(shared)
         if mod._sd_block_watch then
             _sd_block_runtime_tick(now,ctx,ws,true)
             _sd_guard_release_tick(now,ctx,ws)
+        end
+        local native_manual103=manual_melee103(now,ctx,ws,
+            physical_lmb or physical_lmb_hold or raw_lmb_release138==true,
+            physical_special or physical_special_hold or raw_special_release138==true,
+            not physical_known133 or raw_rmb135~=false or raw_rmb_pressed138~=false
+                or mod._med_tx or ws.melee and _is_hard_user_override(input_cache,lookup,index))
+        -- Physical primary/special takeover of this mod's defensive owner.
+        -- Native RMB remains untouched, and native action restrictions still
+        -- decide when a slow weapon can actually attack. No synthetic attack.
+        if ws.melee and physical_known133 and raw_rmb135==false and raw_rmb_pressed138==false
+            and (native_manual103 or physical_lmb or physical_lmb_hold or physical_special or physical_special_hold
+                or raw_lmb_release138==true or raw_special_release138==true)
+            and (native_manual103 or mod._auto_block_required or mod._auto_block_active or mod._sd_block_watch
+                or mod._pending_block_unit or now<(mod._block_hold_until or 0)
+                or _is_block_action_name(ws.action_name) or mod._auto_push_request or mod._pending_push
+                or mod._parry_request or now<(mod._v47_block_veto134 or 0)
+                or now<(mod._v47_pending_veto134 or 0)
+                or (now<(mod._input_veto_until or 0) and now>=(mod._v47_hard_veto_until or 0)))
+            and not mod._med_tx then
+            -- Native guard may still be active after the synthetic flags
+            -- expired. Do not reacquire defense on the next held manual frame.
+            _sd_cancel_watch146(now,'physical-melee-or-special-takeover99')
+            _clear_block_reservation()
+            _clear_auto_push()
+            _cancel_pending('physical-defense-takeover99')
+            mod._parry_request=false
+            mod._parry_target146=nil;mod._parry_template146=nil;mod._parry_source146=nil
+            mod._smart_melee_rmb_mode=false;mod._smart_melee_manual_guard_latch=false
+            mod._smart_melee_aim_source33=nil
+            if trigger23 and (trigger23.active or trigger23.previous or trigger23.offensive_scope16) then
+                trigger23:reset('physical-defense-takeover97')
+            end
+            return
         end
         -- V4.3.44 fixed-frame block reservation. If a rapid LMB chain temporarily prevents block
         -- but the live chain says block will become legal before a proven impact, the arbiter
@@ -894,7 +987,8 @@ return function(shared)
             _cancel_pending("manual-weapon-special")
         end
 
-        if physical_lmb and not physical_rmb and ws.melee then
+        if physical_lmb and not physical_rmb and ws.melee
+            and not (physical_known133 and raw_rmb135==false and raw_rmb_pressed138==false and not mod._med_tx) then
             local rec = mod._summary and mod._summary.melee
             if _manual_attack_would_break_defense(ctx, ws, rec, now) then
                 _cache_set(input_cache, lookup, "action_one_pressed", index, false)
@@ -1641,6 +1735,14 @@ return function(shared)
         -- AUTO_BLOCK ownership: never stack onto the user's manual RMB and never release their
         -- block. If they release at the worst instant, effective action_two_hold remains true with
         -- no one-frame release/re-block gap. Explicit swaps/gadgets already returned above.
+        if ws.melee and mod._auto_block_required and physical_known133
+            and raw_rmb135==false and raw_rmb_pressed138==false and not mod._med_tx
+            and (raw_lmb135==true or raw_lmb_hold135==true or raw_special138==true or raw_special_hold138==true
+                or raw_lmb_release138==true or raw_special_release138==true) then
+            _sd_cancel_watch146(now,'late-physical-defense-takeover99')
+            _clear_block_reservation()
+            return
+        end
         if ws.melee and mod._auto_block_required then
             -- Verified swing telemetry is a coordination hint, NOT a block prerequisite.
             -- Existing last-moment block and native chain safety remain authoritative.

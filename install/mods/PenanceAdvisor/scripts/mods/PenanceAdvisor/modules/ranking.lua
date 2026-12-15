@@ -140,11 +140,12 @@ mod.ranking.priority_score = function (definition, player)
 	return score, reward_group, progress_fraction, has_reward, progress_value, progress_target
 end
 
-mod.ranking.propagate_scores = function (base_score_by_id, reverse_dependents_by_id)
+mod.ranking.propagate_scores = function (base_score_by_id, reverse_dependents_by_id,tick)
 	local final_score_by_id = {}
 	local state_by_id = {}
 
 	local function resolve(id)
+        if tick then tick() end
 		local base = base_score_by_id[id]
 
 		if base == nil then

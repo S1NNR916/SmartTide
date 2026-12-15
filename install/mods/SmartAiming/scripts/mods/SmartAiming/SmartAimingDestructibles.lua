@@ -98,6 +98,9 @@ function M.install(shared)
                 local name=hazard_name47(he)
                 if name then
                     if not self.units[unit] or self.units[unit].name~=name then self:register(unit,name) end
+                    if self.units[unit] then self.units[unit].hazard95=he end
+                elseif self.units[unit] and self.units[unit].hazard95==he then
+                    self.units[unit]=nil
                 end
             end
             self.hazard_cursor47=hc
@@ -125,11 +128,23 @@ function M.install(shared)
         local data=self.units[unit]
         local allowed=data and (manual or self:enabled(data.name) or
             (staff_totem==true and data.name=='nurgle_totem'))
-        if not allowed or not live(unit) then return false end
+        if not data then return false end
+        if not live(unit) then self.units[unit]=nil;return false end
         local hazard=extension(unit,'hazard_prop_system')
-        if hazard then
-            return hazard_name47(hazard)==data.name
+        if data.hazard95 and hazard~=data.hazard95 then
+            self.units[unit]=nil;return false
         end
+        if hazard then
+            if hazard_name47(hazard)~=data.name then
+                if data.name=='explosive_barrel' or data.name=='fire_barrel' then self.units[unit]=nil end
+                return false
+            end
+            data.hazard95=hazard
+            return allowed==true
+        end
+        -- A registered native hazard must not fall through to a generic
+        -- health/destructible contract after its native extension disappears.
+        if data.hazard95 or not allowed then return false end
         local health=extension(unit,'health_system')
         local destructible=extension(unit,'destructible_system')
         if not health and not destructible then return false end

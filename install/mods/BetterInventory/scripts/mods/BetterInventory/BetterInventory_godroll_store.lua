@@ -153,7 +153,7 @@ local function weapon_family_capacity(item_or_template)
 	return count
 end
 
-local function verdict_for_archetype(item, archetype)
+local function verdict_for_archetype(item, archetype,strict_inventory98)
 	if not item or not WEAPON_ITEM_TYPES[item.item_type] or not item.weapon_template then
 		return
 	end
@@ -164,16 +164,15 @@ local function verdict_for_archetype(item, archetype)
 		return
 	end
 
-	local success, verdict = pcall(checker.get_verdict_for_archetype, item, archetype)
+	local success, verdict = pcall(checker.get_verdict_for_archetype, item, archetype,strict_inventory98)
 
-	if not success or type(verdict) ~= "table" then
-		return
-	end
+	if not success then return nil,'GRADER_EXCEPTION100' end
+    if type(verdict) ~= 'table' then return nil,'NATIVE_GRADE_RULE_OR_PREVIEW_UNKNOWN100' end
 	-- New source-qualified preferences are not a destructive grading policy.
 	-- Only the exact nominal first preference is admitted to automation;
 	-- alternates, anomalies, near misses and unknown previews remain keepers.
 	if verdict.source_rule36 == true and (verdict.strict_native_shape36 ~= true
-		or verdict.status ~= "god" or verdict.matched_index ~= 1) then return nil end
+		or verdict.status ~= "god" or verdict.matched_index ~= 1) then return nil,'PROVISIONAL_GRADE_NOT_DISPOSABLE100' end
 
 	return verdict
 end
@@ -186,21 +185,26 @@ local function prepare_replacement_masteries(candidates)
     mark_generation36 = mark_generation36 + 1
     local generation, account = mark_generation36, account36()
     mark_snapshot36 = nil
-    local has_weapon = false
+    local required={}
     for _, candidate in ipairs(candidates or {}) do
-        if candidate.kind == "godroll" then has_weapon = true break end
+        local item=candidate.kind=='godroll' and candidate.store_item
+        if item and type(item.parent_pattern)=='string' then required[item.parent_pattern]=true end
     end
-    if not has_weapon then return nil end
-    local service = Managers and Managers.data_service and Managers.data_service.mastery
-    if not service or type(service.get_all_masteries) ~= "function" then return nil end
-    local ok, promise = pcall(service.get_all_masteries, service)
+    if not next(required) then return nil end
+    local service=Managers and Managers.data_service and Managers.data_service.mastery
+    local host=get_mod('BetterInventory')
+    if not service or not host or type(host.progression_mastery_tracks68)~='function' then return nil end
+    local revision=host._bi_economic_revision53 or 0
+    local ok,promise=pcall(host.progression_mastery_tracks68,required)
     if not ok or not promise or type(promise.next) ~= "function" then return nil end
     return promise:next(function(data)
         if generation ~= mark_generation36 or account ~= account36()
-            or not Managers or not Managers.data_service or Managers.data_service.mastery ~= service then return false end
-        ReplacementPolicy.set_masteries_by_pattern(data)
+            or not Managers or not Managers.data_service or Managers.data_service.mastery ~= service
+            or (host._bi_economic_revision53 or 0)~=revision
+            or type(host.progression_mastery_current101)~='function' or not host.progression_mastery_current101(data) then return false end
+        ReplacementPolicy.set_masteries_by_pattern(data,host.progression_mastery_current101)
         if type(data) == 'table' then
-            mark_snapshot36 = {account=account, service=service, tracks=data, marks={}}
+            mark_snapshot36 = {account=account, service=service, tracks=data, marks={},host=host,revision100=revision}
         end
         return true
     end):catch(function()
@@ -293,12 +297,34 @@ local function resolve_gear_item(raw_gear, fallback_id)
 		return
 	end
 
+	if raw_gear.characterId~=nil and raw_gear.character_id~=nil and raw_gear.characterId~=raw_gear.character_id then return end
 	local gear_id = raw_gear.uuid or raw_gear.gear_id or raw_gear.gearId or fallback_id
-	local success, item = pcall(MasterItems.get_item_instance, raw_gear, gear_id)
-
-	if not success or type(item) ~= "table" then
-		return
-	end
+	if type(gear_id)~='string' or gear_id=='' or raw_gear.uuid~=nil and raw_gear.uuid~=gear_id
+        or raw_gear.gear_id~=nil and raw_gear.gear_id~=gear_id or raw_gear.gearId~=nil and raw_gear.gearId~=gear_id
+        or type(fallback_id)=='string' and fallback_id~=gear_id then return end
+    local name=type(raw_gear.masterDataInstance)=='table' and raw_gear.masterDataInstance.id
+    if type(name)~='string' or name=='' then return end
+    local exists,present=pcall(MasterItems.item_exists,name)
+    if not exists or present~=true then return end
+    local found,master=pcall(MasterItems.get_item,name)
+    if not found or type(master)~='table' or type(master.item_type)~='string' then return end
+	local host=get_mod("BetterInventory")
+    -- Materialize detached backend rows: the native constructor removes unknown
+    -- perk/trait overrides in place. Never mutate the authoritative snapshot.
+    local success,item
+    if host and type(host.penance_resolve_item74)=='function' then
+        success,item=pcall(host.penance_resolve_item74,raw_gear,gear_id,true)
+    else
+        success,item=pcall(MasterItems.get_item_instance,table.clone(raw_gear),gear_id)
+    end
+	if not success or type(item) ~= "table" or rawget(item,'__gear_id')~=gear_id
+        or rawget(item,'__temp_overrides')~=nil or item.name~=name then return end
+    local overrides=raw_gear.masterDataInstance.overrides
+    if overrides~=nil and type(overrides)~='table' then return end
+    overrides=overrides or {}
+    if item.item_type~=(overrides.item_type or master.item_type)
+        or WEAPON_ITEM_TYPES[item.item_type] and (item.parent_pattern~=(overrides.parent_pattern or master.parent_pattern)
+            or item.weapon_template~=(overrides.weapon_template or master.weapon_template)) then return end
 
 	-- MasterItems inventory instances are read-only/protected. Keep the authoritative
 	-- gear id out-of-band instead of trying to attach it to the returned item.
@@ -306,7 +332,7 @@ local function resolve_gear_item(raw_gear, fallback_id)
 end
 
 local CleanupSafety28
-local function owned_policy(mod, gear, profiles)
+local function owned_policy(mod, gear, profiles, tick75)
 	local policy = {
 		-- 4.3.9: purchase dedup is Mk-coverage based. We keep every GodRoll, but
 		-- new purchases are useful only when their exact Mk is not represented yet.
@@ -331,20 +357,44 @@ local function owned_policy(mod, gear, profiles)
 	end
 
 	local profile_by_character, enabled_characters = profile_maps(mod, profiles)
-    policy.profiles36, policy.gear36, policy.mod36 = profile_by_character, gear, mod
+    policy.profiles36, policy.mod36 = profile_by_character, mod
     policy.gear_by_owner37 = {}
+    policy.owner_unknown103={}
+    local function unknown(owner,domain,evidence)
+        local by=policy.owner_unknown103[owner] or {};policy.owner_unknown103[owner]=by
+        local pattern=domain=='WEAPON' and evidence and evidence.pattern
+        by[type(pattern)=='string' and pattern or '*']=true
+    end
 
 	for gear_id, raw_gear in pairs(gear) do
-		local character_id = type(raw_gear) == "table" and (raw_gear.characterId or raw_gear.character_id)
+        if tick75 then tick75() end
+		local character_id = type(raw_gear) == "table" and raw_gear.characterId
 		local character_key = character_id and tostring(character_id)
 		local profile = character_key and profile_by_character[character_key]
+        local domain,kind,reason,evidence
+        if type(mod.physical_domain113)=='function' then domain,kind,reason,evidence=mod.physical_domain113(raw_gear,MasterItems.get_cached()) end
+        local non_weapon=domain=='NON_ECONOMIC' or domain=='CURIO'
+        if not character_key then
+            if not non_weapon then
+                local item=resolve_gear_item(raw_gear,gear_id)
+                if not item or not item.item_type or WEAPON_ITEM_TYPES[item.item_type] then policy.unbound_gear103=true end
+            end
+        elseif not non_weapon and type(raw_gear)=='table' and raw_gear.characterId and raw_gear.character_id
+            and raw_gear.characterId~=raw_gear.character_id then
+            unknown(tostring(raw_gear.characterId),domain,evidence)
+            unknown(tostring(raw_gear.character_id),domain,evidence)
+        end
         if character_key and type(raw_gear)=='table' then
             local idx=policy.gear_by_owner37[character_key] or {};policy.gear_by_owner37[character_key]=idx
             idx[tostring(raw_gear.uuid or raw_gear.gear_id or raw_gear.gearId or gear_id)]=raw_gear
         end
-		if character_key and profile and enabled_characters[character_key] then
+		if character_key and profile and enabled_characters[character_key] and not non_weapon
+            and (raw_gear.character_id==nil or raw_gear.character_id==character_id) then
 			local item, resolved_gear_id = resolve_gear_item(raw_gear, gear_id)
 			local family = item and weapon_family(item)
+            if not item or not item.item_type or WEAPON_ITEM_TYPES[item.item_type] and (not family or not resolved_gear_id) then
+                unknown(character_key,domain,evidence)
+            end
 
 			-- V4.4.38 exact-Mk ownership is deliberately strict: a cross-mark
 			-- `better_mark` suggestion is useful for reconciliation, but it is NOT a
@@ -400,12 +450,26 @@ local function owned_policy(mod, gear, profiles)
 		end
 	end
 
-    for id,plan in pairs(CleanupSafety28 and CleanupSafety28.prospective_plans37(mod) or {}) do
+    local purchases,known=CleanupSafety28.prospective_plans41(mod)
+    policy.purchase_scope103=known==true
+    for id,plan in pairs(purchases or {}) do
+        if tick75 then tick75() end
         local journal,known=CleanupSafety28.mk_intent36(mod,id)
+        if plan.conflict or not known then policy.purchase_scope103=false end
         if not plan.conflict and (not known or not CleanupSafety28.plan_settled38(journal,plan)) then
             local by_owner=policy.coverage_reservations36[plan.character_id] or {};policy.coverage_reservations36[plan.character_id]=by_owner
             local by_family=by_owner[plan.weapon_family] or {};by_owner[plan.weapon_family]=by_family
             by_family[plan.replacement_target_template]=plan.offer_id or id
+        end
+    end
+    policy.linked_families72={}
+    local links=CleanupSafety28 and CleanupSafety28.progression_links61(mod)
+    policy.links_known103=type(links)=='table'
+    for _,link in pairs(links or {}) do
+        if link.linked72 then
+            local by_owner=policy.linked_families72[link.owner] or {}
+            policy.linked_families72[link.owner]=by_owner
+            by_owner[link.pattern]=true
         end
     end
 	return policy
@@ -441,6 +505,42 @@ local function stat_schema36(template)
         by_name[display]=key;count=count+1
     end
     return count==5 and by_name or nil
+end
+function GodrollStore.exact_instance_stats98(item)
+    if type(item)~='table' or not WEAPON_ITEM_TYPES[item.item_type]
+        or rawget(item,'__temp_overrides')~=nil or rawget(item,'__is_preview_item')==true then return nil end
+    local gear=rawget(item,'__gear')
+    local instance=type(gear)=='table' and gear.masterDataInstance
+    local overrides=type(instance)=='table' and instance.overrides
+    local stats=type(overrides)=='table' and overrides.base_stats
+    local actual=item.base_stats
+    local schema=stat_schema36(item.weapon_template)
+    if not schema or type(stats)~='table' or #stats~=5 or type(actual)~='table' or #actual~=5 then return nil end
+    local keys={};for _,key in pairs(schema) do keys[key]=true end
+    local values,count={},0
+    for index,row in pairs(stats) do
+        local name=type(row)=='table' and row.name
+        local value=type(row)=='table' and row.value
+        if type(index)~='number' or index%1~=0 or index<1 or index>5 or not keys[name]
+            or values[name]~=nil or type(value)~='number' or not (value>=0 and value<=1) then return nil end
+        values[name]=value;count=count+1
+    end
+    if count~=5 then return nil end
+    count=0
+    for index,row in pairs(actual) do
+        local name=type(row)=='table' and row.name
+        if type(index)~='number' or index%1~=0 or index<1 or index>5 or values[name]==nil
+            or row.value~=values[name] then return nil end
+        values[name]=nil;count=count+1
+    end
+    return count==5 and next(values)==nil
+end
+function GodrollStore.exact_power98(item)
+    if not GodrollStore.exact_instance_stats98(item) then return nil end
+    local ok,power=pcall(Items.expertise_level,item,true,false)
+    power=ok and tonumber(power) or nil
+    if not power or not (power>=0 and power<math.huge) or power%1~=0 then return nil end
+    return power
 end
 local function compatible_stats36(source,target)
     local a,b=stat_schema36(source),stat_schema36(target)
@@ -482,7 +582,9 @@ local function unlocked_targets36(candidate)
     local item=candidate and candidate.store_item
     local pattern=item and item.parent_pattern
     if not snapshot or snapshot.account==nil or snapshot.account~=account36() or not Managers or not Managers.data_service
-        or snapshot.service~=Managers.data_service.mastery or type(pattern)~='string'
+        or snapshot.service~=Managers.data_service.mastery or (snapshot.host._bi_economic_revision53 or 0)~=snapshot.revision100
+        or not snapshot.host.progression_mastery_current101(snapshot.tracks)
+        or type(pattern)~='string'
         or type(Mastery.get_all_mastery_marks)~='function' then return {} end
     if snapshot.marks[pattern] == nil then
         local data=snapshot.tracks[pattern]
@@ -524,6 +626,43 @@ local function reserved_target36(policy, owner, family, target)
     return reservations and reservations[owner] and reservations[owner][family] and reservations[owner][family][target]
 end
 
+-- An exact first copy of a brand-new family has no owned donor or
+-- replacement cost to compare. Require a fully witnessed physical owner.
+local function owner_unknown103(candidate,policy,owner)
+    local unknown=policy.owner_unknown103 and policy.owner_unknown103[owner]
+    if type(unknown)~='table' then return unknown==true end
+    local pattern=candidate.store_item and candidate.store_item.parent_pattern
+    return unknown['*']==true or type(pattern)~='string' or unknown[pattern]==true
+end
+function GodrollStore.direct_missing_mk103(candidate,policy)
+    if not policy or not policy.purchase_scope103 or not policy.links_known103
+        or policy.unbound_gear103 and not (candidate and candidate.scope111==true) or type(policy.owner_unknown103)~='table'
+        or not candidate or candidate.kind~='godroll' or candidate.source_strict37~=true then return false end
+    local owner,family,template=candidate.character_id,candidate.weapon_family,candidate.weapon_template
+    if type(owner)~='string' or not policy.profiles36[owner] or owner_unknown103(candidate,policy,owner)
+        or type(family)~='string' or type(template)~='string' or template==''
+        or type(candidate.price)~='number' or not (candidate.price>=0 and candidate.price<math.huge)
+        or type(candidate.item_level)~='number' or not (candidate.item_level>=0 and candidate.item_level<math.huge) then return false end
+    local by_family=policy.all_family_entries46[owner]
+    local links=policy.linked_families72[owner]
+    if links and candidate.store_item and links[candidate.store_item.parent_pattern]
+        or reserved_target36(policy,owner,family,template) then return false end
+    local rows=by_family and by_family[family]
+    if not rows then return true end
+    local reserved=policy.coverage_reservations36[owner]
+    if reserved and reserved[family] and next(reserved[family]) then return false end
+    local seen={}
+    for _,entry in ipairs(rows) do
+        -- Each known existing strict Mk is its sole keeper. Any spare, unknown
+        -- quality or exact candidate Mk must go through full gap_target36.
+        local mark=entry.weapon_template
+        if type(mark)~='string' or mark==template or seen[mark] or entry.strict~=true
+            or type(entry.gear_id)~='string' then return false end
+        seen[mark]=true
+    end
+    return #rows>0
+end
+
 -- Existing free duplicates can cover at most one missing target per physical
 -- gear ID. Do not buy again merely because reconciliation has not run for a
 -- different operative. Unknown protection is not evidence of a free donor.
@@ -557,22 +696,23 @@ local function gap_target36(candidate, policy, covered)
         if not keepers[mk] then return nil,"OWNED_CANONICAL_UNKNOWN" end
     end
     local loadout_only, raw_by_id
-    if policy.gear36 and policy.profiles36 and type(GodrollStore.character_protection)=='function' then
-        local known={}
+    if policy.profiles36 and type(GodrollStore.character_protection)=='function' then
         raw_by_id=policy.gear_by_owner37 and policy.gear_by_owner37[owner]
-        if raw_by_id then
-            for id in pairs(raw_by_id) do known[id]=true end
-        else
-        raw_by_id={}
-        for key,raw in pairs(policy.gear36) do
-            if type(raw)=='table' and tostring(raw.characterId or raw.character_id or '')==owner then
-                local id=tostring(raw.uuid or raw.gear_id or raw.gearId or key)
-                known[id]=true; raw_by_id[id]=raw
+        if not raw_by_id and policy.gear36 then
+            raw_by_id={}
+            for key,raw in pairs(policy.gear36) do
+                if type(raw)=='table' and tostring(raw.characterId or raw.character_id or '')==owner then
+                    local id=tostring(raw.uuid or raw.gear_id or raw.gearId or key)
+                    raw_by_id[id]=raw
+                end
             end
         end
+        if raw_by_id then
+            -- Reference collection only needs ID membership. Read live saved
+            -- references for this candidate using the existing owner index.
+            local ok,_,_,_,refs=pcall(GodrollStore.character_protection,policy.profiles36[owner],owner,raw_by_id)
+            if ok and type(refs)=='table' then loadout_only=refs end
         end
-        local ok,_,_,_,refs=pcall(GodrollStore.character_protection,policy.profiles36[owner],owner,known)
-        if ok and type(refs)=='table' then loadout_only=refs end
     end
     if #all>0 and not loadout_only then return nil,"OWNED_REFERENCES_UNKNOWN" end
     local seen={}
@@ -592,7 +732,7 @@ local function gap_target36(candidate, policy, covered)
                 or (not keepers[e.weapon_template] and (present[e.weapon_template] or 0)>1 and e.strict==false and fallback[e.weapon_template]~=e))
                 and not e.locked and not seen[id] and not loadout_only[id] and raw_by_id[id]
                 and not CleanupSafety28.h40_pending_reason34(policy.mod36,owner,id)
-                and not CleanupSafety28.mark_pending_reason36(policy.mod36,owner,id) then
+                and not CleanupSafety28.mark_pending_reason36(policy.mod36,owner,id,e.item) then
                 seen[id]=true;spares[#spares+1]=e
             end
         end
@@ -635,12 +775,14 @@ end
 function GodrollStore.mastery_snapshot53()
     local s=mark_snapshot36
     if s and s.account==account36() and Managers and Managers.data_service
-        and s.service==Managers.data_service.mastery then return s.tracks end
+        and s.service==Managers.data_service.mastery and (s.host._bi_economic_revision53 or 0)==s.revision100
+        and s.host.progression_mastery_current101(s.tracks) then return s.tracks end
 end
 
-function GodrollStore.material_quote_entries47(policy,candidates,offer_families_only)
+function GodrollStore.material_quote_entries47(policy,candidates,offer_families_only,tick75)
     local entries, relevant, seen={},{},{}
     for _,c in ipairs(candidates or {}) do
+            if tick75 then tick75() end
         if c.kind=='godroll' and c.character_id and c.weapon_family then
             local k=tostring(c.character_id);local families=relevant[k] or {};relevant[k]=families
             families[c.weapon_family]=true
@@ -658,7 +800,7 @@ function GodrollStore.material_quote_entries47(policy,candidates,offer_families_
     local function quote_item(item,target)
         local projected=projected_item36(item,target)
         if not projected or target==item.weapon_template then return projected end
-        local marks=mark_snapshot36 and mark_snapshot36.marks[item.parent_pattern]
+        local marks=GodrollStore.mastery_snapshot53() and mark_snapshot36.marks[item.parent_pattern]
         local destination=marks and marks[target]
         if not destination or type(destination.id)~='string' then return nil end
         return setmetatable({name=destination.id},{__index=projected})
@@ -667,12 +809,14 @@ function GodrollStore.material_quote_entries47(policy,candidates,offer_families_
         for family,group in pairs(families) do
           if not offer_families_only or relevant[tostring(owner)] and relevant[tostring(owner)][family] then
             for _,entry in ipairs(group) do
+            if tick75 then tick75() end
                 append(entry)
                 if entry.item and entry.archetype and entry.character_id and entry.weapon_template then
                     local targets=unlocked_targets36({store_item=entry.item,archetype=entry.archetype,
                         character_id=entry.character_id,weapon_template=entry.weapon_template,
                         weapon_family=weapon_family(entry.weapon_template)})
                     for _,target in ipairs(targets) do
+            if tick75 then tick75() end
                         local item=quote_item(entry.item,target)
                         if item then append({item=item,weapon_template=target,
                             archetype=entry.archetype,character_id=entry.character_id}) end
@@ -683,10 +827,12 @@ function GodrollStore.material_quote_entries47(policy,candidates,offer_families_
         end
     end
     for _,candidate in ipairs(candidates or {}) do
+            if tick75 then tick75() end
         if candidate.kind=='godroll' and candidate.store_item then
             local targets=unlocked_targets36(candidate)
             targets[#targets+1]=candidate.weapon_template
             for _,target in ipairs(targets) do
+            if tick75 then tick75() end
                 local item=quote_item(candidate.store_item,target)
                 if item then append({item=item,weapon_template=target,archetype=candidate.archetype,character_id=candidate.character_id}) end
             end
@@ -740,10 +886,9 @@ local function smart_replacement_target(candidate, policy, progression62)
     all=all and all[family] or entries
     local targets,required={},{}
     for mk in pairs(best_per_mk) do targets[#targets+1]=mk;required[mk]=true end
-    local known,raw_by_id={},policy.gear_by_owner37 and policy.gear_by_owner37[character_key]
+    local raw_by_id=policy.gear_by_owner37 and policy.gear_by_owner37[character_key]
     if not raw_by_id or not policy.profiles36 then return nil,nil,'OWNED_REFERENCES_UNKNOWN' end
-    for id in pairs(raw_by_id) do known[id]=true end
-    local protected,_,_,refs=GodrollStore.character_protection(policy.profiles36[character_key],character_key,known)
+    local protected,_,_,refs=GodrollStore.character_protection(policy.profiles36[character_key],character_key,raw_by_id)
     if not protected or type(refs)~='table' then return nil,nil,'OWNED_REFERENCES_UNKNOWN' end
     local reserved=CleanupSafety28.pending_gear(character_key)
     if not reserved then return nil,nil,'OWNED_RESERVATIONS_UNKNOWN' end
@@ -755,7 +900,7 @@ local function smart_replacement_target(candidate, policy, progression62)
         end
         if entry.locked or refs[id] or reserved[id]
             or CleanupSafety28.h40_pending_reason34(policy.mod36,character_key,id)
-            or CleanupSafety28.mark_pending_reason36(policy.mod36,character_key,id) then return nil end
+            or CleanupSafety28.mark_pending_reason36(policy.mod36,character_key,id,entry.item) then return nil end
         if entry.strict and #(groups[entry.weapon_template] or {})<2 then return nil end
         local legal=false
         for _,target in ipairs(unlocked_targets36({store_item=entry.item,weapon_template=entry.weapon_template,
@@ -803,6 +948,10 @@ local function smart_replacement_target(candidate, policy, progression62)
                         return {gear_id=offer_id,item=projected,weapon_template=mk,archetype=candidate.archetype,
                             character_id=character_key,purchase_price59=price,purchase_currency59=candidate.currency}
                     end
+                    -- The scoped progression owner will qualify its ordered linked suffix
+                    -- separately. Do not lose a proven direct improvement just because
+                    -- a cheaper unconstrained graph would move other keepers first.
+                    if progression62==true and (mk==entry.weapon_template or donor~=baseline[mk]) then return nil end
                     return project_owned(donor,mk)
                 end,required)
                 if not assigned then return nil,nil,reason end
@@ -841,12 +990,27 @@ local function candidate_improves_owned(candidate, policy, progression62)
 	candidate.replacement_evaluation = nil
 	candidate.acquisition_block_reason = nil
     candidate.projected_target37 = nil
+    candidate.direct_missing_mk103 = nil
 
 	local character_key = candidate.character_id and tostring(candidate.character_id)
-	local family = candidate.weapon_family
-	local template = candidate.weapon_template
-	local variants = policy and policy.variants and character_key and policy.variants[character_key]
+    if candidate.scope111 and (not policy or not policy.purchase_scope103 or not policy.links_known103
+        or not policy.profiles36[character_key] or owner_unknown103(candidate,policy,character_key)) then
+        candidate.acquisition_block_reason='WEAPON_OWNER_COLLECTION_UNKNOWN111';return false
+    end
+    local family = candidate.weapon_family
+    local template = candidate.weapon_template
+    local variants = policy and policy.variants and character_key and policy.variants[character_key]
 	local family_variants = variants and family and variants[family]
+    local linked=policy and policy.linked_families72 and policy.linked_families72[character_key]
+    if linked and candidate.store_item and linked[candidate.store_item.parent_pattern] then
+        candidate.acquisition_block_reason='LINKED_FAMILY_RESERVED72';return false
+    end
+    if progression62~=true and GodrollStore.direct_missing_mk103(candidate,policy) then
+        candidate.acquisition_reason='missing_mk'
+        candidate.replacement_target_template=template
+        candidate.direct_missing_mk103=true
+        return true
+    end
 
     -- Exact source Mk is included in the shared owner-scoped assignment.
     local gap,why,quote = nil,nil,nil
@@ -859,6 +1023,7 @@ local function candidate_improves_owned(candidate, policy, progression62)
         candidate.acquisition_reason = 'missing_mk'
         candidate.replacement_target_template = gap
         candidate.projected_target37 = gap~=template or candidate.source_strict37==false
+        if candidate.scope111 and gap==template and candidate.source_strict37==true then candidate.direct_missing_mk103=true end
         return true
     end
 
@@ -877,11 +1042,174 @@ local function candidate_improves_owned(candidate, policy, progression62)
 		candidate.replacement_target_gear_id = tostring(target.gear_id)
 		candidate.replacement_target_template = target.weapon_template
 		candidate.replacement_evaluation = evaluation
-        if candidate.source_strict37==false then candidate.projected_target37=true end
+        if candidate.source_strict37==false or candidate.weapon_template~=target.weapon_template then candidate.projected_target37=true end
 		return true
 	end
 
 	return false
+end
+
+-- Shared collection is a capacity question for this exact target, not a
+-- requirement that every other Mk be strict and unique.  Keep unqualified
+-- participants possible, and never turn a shared row into an owned donor.
+function GodrollStore.shared_target113(candidate,policy,tick)
+    local owner,family,target=candidate.character_id,candidate.weapon_family,candidate.replacement_target_template
+    local context=candidate.collection110
+    local mod=policy and policy.mod36
+    local roster=context and context.roster
+    local epoch=candidate.frontier109
+    if type(target)~='string' or not mod or not roster or not roster.owners[owner] or roster.holds[owner] or not epoch then return false end
+    local index=mod.physical_index112(epoch,roster,context.gear,tick)
+    if not index or index.invalid then return false end
+    local assignments=mod.physical_assignment113(epoch,roster,context.gear,tick) or {}
+    local function step() if tick then tick() end end
+    local pattern=candidate.store_item.parent_pattern
+    local replacing=candidate.acquisition_reason=='smart_replacement'
+    local demand,targets,edges={},{},{}
+    local function key(who,mk) return who..'\0'..mk end
+    local selected=key(owner,target)
+    demand[selected]=replacing and 0 or 1
+    targets[selected]={owner=owner,mk=target}
+    local function need(who,mk)
+        local profile=roster.owners[who]
+        if not profile or not profile_is_enabled(mod,profile) or roster.holds[who] or owner_unknown103(candidate,policy,who) then return end
+        local v=policy.variants[who];v=v and v[family]
+        if v and v[mk] or reserved_target36(policy,who,family,mk) then return end
+        local k=key(who,mk);demand[k]=1;targets[k]={owner=who,mk=mk}
+    end
+    -- A demand is a real eligible native target, not one target for every
+    -- roster entry merely because a shared item might fit its archetype.
+    for _,offer in ipairs(context.weapon_offers and context.weapon_offers[family] or {}) do
+        step()
+        local p=roster.owners[offer.character_id]
+        if p and archetype_name(p)==offer.archetype and offer.store_item and offer.store_item.parent_pattern==pattern then
+            if offer.source_strict37==true then need(offer.character_id,offer.weapon_template) end
+            for _,mk in ipairs(unlocked_targets36(offer)) do
+                if projected_bestdump(offer.store_item,offer.archetype,mk) then need(offer.character_id,mk) end
+            end
+        end
+    end
+    -- A known exact keeper is not a second candidate for its own slot. Local
+    -- spare projection uses the same canonical and protection rules as the
+    -- ordinary Mk assignment. Never move a saved/favourite/locked item here.
+    for who,families in pairs(policy.all_family_entries46 or {}) do
+        local rows=families[family]
+        if rows and roster.owners[who] then
+            local groups={}
+            for _,e in ipairs(rows) do
+                step();local group=groups[e.weapon_template] or {};groups[e.weapon_template]=group;group[#group+1]=e
+            end
+            local raw=policy.gear_by_owner37[who]
+            local protected,_,_,refs=GodrollStore.character_protection(roster.owners[who],who,raw)
+            local reserved=CleanupSafety28.pending_gear(who)
+            if protected and refs and reserved then
+            for mk,group in pairs(groups) do
+                local strict={};for _,e in ipairs(group) do if e.strict then strict[#strict+1]=e end end
+                local keeper
+                if #strict>0 then keeper=ReplacementPolicy.canonical43(strict)
+                else table.sort(group,function(a,b)return a.gear_id<b.gear_id end);keeper=group[1] end
+                for _,e in ipairs(group) do
+                    step();local id=e.gear_id
+                    if keeper and e~=keeper and not e.locked and not protected[id] and not refs[id] and not reserved[id]
+                        and not CleanupSafety28.h40_pending_reason34(mod,who,id)
+                        and not CleanupSafety28.mark_pending_reason36(mod,who,id,e.item) then
+                        local allowed={}
+                        for _,dest in ipairs(unlocked_targets36({store_item=e.item,weapon_template=mk,weapon_family=family,archetype=e.archetype})) do allowed[dest]=true end
+                        for k,t in pairs(targets) do
+                            step()
+                            if demand[k]>0 and who==t.owner and allowed[t.mk] and projected_bestdump(e.item,e.archetype,t.mk) then
+                                edges[id]=edges[id] or {};edges[id][k]='confirmed'
+                            end
+                        end
+                    end
+                end
+            end
+            end
+        end
+    end
+    local function reference_allows(id,who)
+        local refs=roster.ref_owners113[id] or {}
+        local saved=index.saved_refs119 and index.saved_refs119[id] or {}
+        local has_refs=next(refs)~=nil or next(saved)~=nil
+        return not has_refs or refs[who] or saved[who],has_refs
+    end
+    local function projection(entry,who,mk)
+        local allowed,referenced=reference_allows(entry.id,who)
+        if not allowed then return nil end
+        local fixed=assignments[entry.id]
+        if fixed and fixed.fixed118 and fixed.owner~=who then return nil end
+        local available=mod.physical_available117(epoch,roster,entry,who)
+        if available==false then return nil end
+        local item=entry.item or entry.capacity_item113
+        if not item then return 'possible' end
+        if item.parent_pattern and item.parent_pattern~=pattern then return nil end
+        local arch=archetype_name(roster.owners[who])
+        if item.weapon_template==mk then
+            local v=verdict_for_archetype(item,arch,true)
+            if v and (v.status~='god' or v.matched_index~=1) then return nil end
+            return v and entry.known and entry.item and available==true and index.assignment_ready113 and 'confirmed' or 'possible'
+        end
+        if referenced or entry.row.locked==true or entry.row.is_locked==true then return nil end
+        local projected,compatible=projected_item36(item,mk)
+        if compatible==false then return nil end
+        if not projected then return 'possible' end
+        local v=verdict_for_archetype(projected,arch,true)
+        if v and (v.status~='god' or v.matched_index~=1) then return nil end
+        local legal=false
+        for _,dest in ipairs(unlocked_targets36({store_item=item,weapon_template=item.weapon_template,weapon_family=family,archetype=arch})) do
+            if dest==mk then legal=true;break end
+        end
+        local snap=mark_snapshot36
+        if not legal and snap and snap.account==account36() and snap.host.progression_mastery_current101(snap.tracks)
+            and snap.revision100==(snap.host._bi_economic_revision53 or 0) and snap.tracks[pattern] then return nil end
+        -- Shared projection is planning capacity only. It never grants a
+        -- mark switch or destructive ownership of that physical item.
+        return 'possible'
+    end
+    for id,entry in pairs(index.shared) do
+        step()
+        if entry.domain113=='UNKNOWN' or entry.weapon and (not entry.pattern or entry.pattern==pattern) then
+            for k,t in pairs(targets) do
+                step()
+                if demand[k]>0 then
+                    local q=projection(entry,t.owner,t.mk)
+                    if q then edges[id]=edges[id] or {};edges[id][k]=q end
+                end
+            end
+        end
+    end
+    local match=mod.physical_match_quota117(demand,edges,selected,tick)
+    if not match then return false end
+    if not replacing then
+        -- A target left empty by a maximum possible matching is a real
+        -- shortage: one additional exact item increases coverage. A fresh
+        -- collection is required after each native purchase.
+        return match.target_min_at_max<match.target_need and match.possible_max<match.slots
+    end
+    -- Existing local replacement economics are authoritative. Only a shared
+    -- alternative that is not already needed by another target competes.
+    local arch=candidate.archetype or archetype_name(candidate.profile)
+    for id,shared in pairs(candidate.shared113 or {}) do
+        step()
+        local entry=shared.entry
+        if entry and shared.reserved_elsewhere118~=true then
+            local assigned=match.confirmed_allocation[id]
+            local needed=assigned and edges[id] and edges[id][assigned]=='confirmed'
+            if not needed then
+                local q=projection(entry,owner,target)
+                if q then
+                    local item=entry.item or entry.capacity_item113
+                    if not item then return false end
+                    local projected=projected_item36(item,target)
+                    local offer=projected_item36(candidate.store_item,target)
+                    local evaluation=projected and offer and ReplacementPolicy.evaluate_acquisition(projected,offer,candidate.price,candidate.currency,
+                        {archetype=arch,character_id=owner,template=target})
+                    if not evaluation or not evaluation.ok then return false end
+                end
+            end
+        end
+    end
+    return true
 end
 
 local function record_owned_candidate(candidate, policy)
@@ -1137,7 +1465,7 @@ local function character_protection(profile, character_id, known_ids)
 	return protected, character_data, save_manager, loadout_protected
 end
 
-local function favorite_owned(mod, gear, profiles)
+local function favorite_owned(mod, gear, profiles,tick75)
 	if mod:get("automatic_curio_godroll_enabled") ~= true or type(gear) ~= "table" then
 		return 0
 	end
@@ -1146,6 +1474,7 @@ local function favorite_owned(mod, gear, profiles)
 	local by_character = {}
 
 	for gear_id, raw_gear in pairs(gear) do
+        if tick75 then tick75() end
 		local character_id = type(raw_gear) == "table" and (raw_gear.characterId or raw_gear.character_id)
 		local character_key = character_id and tostring(character_id)
 		local profile = character_key and profile_by_character[character_key]
@@ -1201,10 +1530,11 @@ local function favorite_owned(mod, gear, profiles)
 	return changed
 end
 
-local function non_godroll_quality(item, archetype)
-	local verdict = verdict_for_archetype(item, archetype)
-
-	if not verdict or cleanup_godroll_verdict(item, archetype) then
+local function non_godroll_quality(item, archetype,qualified98)
+    local verdict
+    if qualified98~=nil then verdict=type(qualified98)=='table' and qualified98 or nil
+    else verdict=verdict_for_archetype(item,archetype) end
+    if not verdict or verdict.status=='god' or verdict.status=='god_alt' or verdict.better_mark~=nil then
 		return nil
 	end
 
@@ -1255,6 +1585,22 @@ local function cleanup_preserves_t4_28(keeper, old)
 	return true
 end
 
+-- Separate a valid native stat/Power observation from the user's grading
+-- opt-out. A display/grade setting must not masquerade as missing Power, nor
+-- may a read-only observation authorize disposal of an explicitly excluded item.
+function GodrollStore.inventory_grade98(item,archetype)
+    local power=GodrollStore.exact_power98(item)
+    if power==nil then return nil,nil,'NATIVE_INSTANCE_FIVE_STATS_UNKNOWN98' end
+    local checker=god_stat_checker()
+    if not checker then return nil,power,'GRADER_UNAVAILABLE98' end
+    local v,reason=verdict_for_archetype(item,archetype,true)
+    if v then return v,power end
+    local minimum=checker.settings and tonumber(checker.settings.min_rarity)
+    if minimum and type(item.rarity)=='number' and item.rarity<minimum then
+        return nil,power,'EXPLICIT_GRADE_RARITY_FILTER98'
+    end
+    return nil,power,reason or 'NATIVE_GRADE_POLICY_UNVERIFIED98'
+end
 local function cleanup_candidates(mod, gear, profiles, extra_owned_families)
 	if mod:get("automatic_curio_godroll_enabled") ~= true or mod:get("automatic_curio_godroll_cleanup_weaker_copies") ~= true then
 		return {}
@@ -1269,11 +1615,12 @@ local function cleanup_candidates(mod, gear, profiles, extra_owned_families)
 	local known_ids_by_character = {}
 
 	for gear_id, raw_gear in pairs(gear) do
-		local character_id = type(raw_gear) == "table" and (raw_gear.characterId or raw_gear.character_id)
+		local character_id = type(raw_gear) == "table" and raw_gear.characterId
 		local character_key = character_id and tostring(character_id)
 		local profile = character_key and profile_by_character[character_key]
 
-		if character_key and profile and enabled_characters[character_key] then
+		if character_key and profile and enabled_characters[character_key]
+            and (raw_gear.character_id==nil or raw_gear.character_id==character_id) then
 			local item, resolved_gear_id = resolve_gear_item(raw_gear, gear_id)
 
 			if item and resolved_gear_id and WEAPON_ITEM_TYPES[item.item_type] and item.weapon_template then
@@ -1286,7 +1633,8 @@ local function cleanup_candidates(mod, gear, profiles, extra_owned_families)
 				known_ids[id] = true
 				local family = weapon_family(item)
 				local archetype = archetype_name(profile)
-				local verdict = family and verdict_for_archetype(item, archetype) or nil
+                local verdict,power=GodrollStore.inventory_grade98(item,archetype)
+                if not family or power==nil then verdict=nil end
 				local exact_godroll = verdict and (verdict.status == "god" or verdict.status == "god_alt") or false
 				local strict_godroll = verdict and verdict.status == "god" and tonumber(verdict.matched_index) == 1 or false
 				local better_mark_template = verdict and verdict.better_mark and verdict.better_mark.template or nil
@@ -1300,10 +1648,11 @@ local function cleanup_candidates(mod, gear, profiles, extra_owned_families)
 					is_exact_godroll = exact_godroll,
 					is_strict_godroll = strict_godroll,
 					better_mark_template = better_mark_template,
-					item_level = item_level(item),
+					item_level = power,
+                    power_verified98 = power~=nil,
 					item = item,
 					parent_pattern = item.parent_pattern,
-					quality = not is_godroll and non_godroll_quality(item, archetype) or nil,
+					quality = not is_godroll and non_godroll_quality(item, archetype,verdict or false) or nil,
 					rarity = tonumber(item.rarity),
 					weapon_template = item.weapon_template,
 				}
@@ -1372,7 +1721,9 @@ local function cleanup_candidates(mod, gear, profiles, extra_owned_families)
 						character_id = character_id,
 						gear_id = entry.gear_id,
 						item = entry.item, -- native Expertise/family for the existing Mastery economy
-						item_level = item_level(entry.item),
+						item_level = entry.item_level,
+                        power_verified98 = entry.power_verified98,
+                        keeper_gear_id101 = family.best_strict.gear_id,
 						parent_pattern = entry.parent_pattern,
 						rarity = entry.rarity,
 						weapon_family = entry.family,
@@ -1423,6 +1774,7 @@ end
 GodrollStore.normalized_offer = normalized_offer
 GodrollStore.owned_policy = owned_policy
 GodrollStore.family_ownership = family_ownership
+GodrollStore.strict_shared113=function(item,archetype) return bestdump_verdict(item,archetype)~=nil end
 GodrollStore.candidate_improves_owned = candidate_improves_owned
 GodrollStore.record_owned_candidate = record_owned_candidate
 GodrollStore.favorite_owned = favorite_owned

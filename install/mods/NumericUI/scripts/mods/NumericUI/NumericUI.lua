@@ -137,7 +137,7 @@ local RECREATE_HUD_DELAY = 0.25
 local initialized = false
 local recreate_hud_delay = 0
 mod.update = function(dt)
-	if mod._ability_active_timer_element then
+	if mod._ability_active_timer_element or mod._ability_active_timer_slots92 and next(mod._ability_active_timer_slots92) then
 		mod.update_ability_active_timer()
 	end
 

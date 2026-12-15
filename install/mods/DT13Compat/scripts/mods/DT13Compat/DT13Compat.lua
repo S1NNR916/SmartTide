@@ -463,13 +463,21 @@ if items_ok and source_ok and type(items)=="table" and type(sources)=="table"
     and type(items.obtained_display_name)=="function" and ok_helper and type(helper)=="table" then
     mod:hook(items,"obtained_display_name",function(func,item,...)
         local source=type(item)=="table" and sources[item.source]
-        if not source or not source.is_achievement or source.display_name~="loc_item_source_achievement"
-            or not item.slots or not item.slots[1] or type(helper.get_achievement_by_reward_item)~="function"
-            or not Managers or not Managers.player or not Managers.achievements then return func(item,...) end
+        if not source or not source.is_achievement or not item.slots or not item.slots[1] then return func(item,...) end
+        -- The native fallback also calls PlayerManager.local_player here.
+        -- No reward description/completion is available before a live peer.
+        local pm=Managers and Managers.player
+        local connection=Managers and Managers.connection
+        if not pm or pm.__deleted or type(pm._num_players)~="number" or pm._num_players<=0
+            or not connection or connection.__deleted or type(connection.is_initialized)~="function"
+            or type(pm.local_player_safe)~="function" or not Managers.achievements then return nil,nil end
+        local ready,initialized=pcall(connection.is_initialized,connection)
+        if not ready or initialized~=true then return nil,nil end
+        local ok,player=pcall(pm.local_player_safe,pm,1)
+        if not ok or not player or player.__deleted or player.remote then return nil,nil end
+        if source.display_name~="loc_item_source_achievement" or type(helper.get_achievement_by_reward_item)~="function" then return func(item,...) end
         local achievement=helper.get_achievement_by_reward_item(item)
         if not achievement or not achievement.id then return func(item,...) end
-        local player=Managers.player:local_player(1)
-        if not player then return func(item,...) end
         local label=helper.localized_title(achievement)
         if type(label)~="string" or label=="" then return func(item,...) end
         local optional_description

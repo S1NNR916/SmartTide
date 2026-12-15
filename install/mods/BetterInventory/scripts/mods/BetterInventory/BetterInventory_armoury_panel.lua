@@ -543,87 +543,10 @@ local function update_armoury_native_sort_panel(view)
 	return true
 end
 
-local function setup_armoury_native_sort_panel(mod, layout, view, ViewElementGrid)
-	if not is_armoury_sort_view(view) or view._better_inventory_armoury_native_sort_panel then
-		return false
-	end
-
-	local sort_options = view._sort_options
-
-	if type(sort_options) ~= "table" or (#sort_options == 0 and not item_sorting_is_enabled()) or type(ViewElementGrid) ~= "table" or type(view._add_element) ~= "function" then
-		return false
-	end
-
-	local menu_settings = {
-		bottom_chin = ARMOURY_NATIVE_SORT_PANEL_PADDING,
-		edge_padding = 0,
-		enable_gamepad_scrolling = true,
-		grid_size = {
-			ARMOURY_NATIVE_SORT_PANEL_WIDTH,
-			ARMOURY_NATIVE_SORT_PANEL_HEIGHT,
-		},
-		grid_spacing = {
-			0,
-			ARMOURY_NATIVE_SORT_PANEL_ROW_SPACING,
-		},
-		ignore_blur = true,
-		mask_size = {
-			ARMOURY_NATIVE_SORT_PANEL_WIDTH,
-			ARMOURY_NATIVE_SORT_PANEL_HEIGHT,
-		},
-		reset_selection_on_navigation_change = false,
-		scrollbar_width = 7,
-		title_height = 0,
-		top_padding = ARMOURY_NATIVE_SORT_PANEL_PADDING,
-		use_is_focused_for_navigation = false,
-		use_select_on_focused = true,
-		use_terminal_background = true,
-	}
-	local success, panel = pcall(view._add_element, view, ViewElementGrid, ARMOURY_NATIVE_SORT_PANEL_REFERENCE, 25, menu_settings)
-
-	if not success or not panel then
-		if type(mod.error) == "function" then
-			mod:error("BetterInventory Armoury native-sort panel could not initialize: " .. tostring(panel))
-		end
-
-		if type(view._remove_element) == "function" then
-			pcall(view._remove_element, view, ARMOURY_NATIVE_SORT_PANEL_REFERENCE)
-		end
-
-		return false
-	end
-
-	view._better_inventory_armoury_native_sort_panel = panel
-	view._better_inventory_armoury_native_sort_widgets = {}
-	view._better_inventory_armoury_native_sort_collapsed = {
-		item_sorting = false,
-		native_sorting = false,
-		sorting = false,
-	}
-	view._better_inventory_item_sorting_active = item_sorting_is_enabled()
-	view._better_inventory_item_sorting_signature = item_sorting_options_signature(view)
-	view._better_inventory_armoury_native_sort_rebuild_pending = false
-	view._better_inventory_armoury_sort_layout = layout
-	view._better_inventory_armoury_sort_mod = mod
-	view._better_inventory_composition_dirty = true
-	view._better_inventory_composition_probe_count = 0
-	view._better_inventory_armoury_native_sort_visible = true
-	registered_armoury_views[view] = true
-	if type(panel.disable_input) == "function" then
-		panel:disable_input(false)
-	end
-
-	if type(panel.set_visibility) == "function" then
-		panel:set_visibility(true)
-	end
-
-	local entries = armoury_native_sort_entries(mod, layout, view)
-
-	panel:update_grid_height(ARMOURY_NATIVE_SORT_PANEL_HEIGHT, ARMOURY_NATIVE_SORT_PANEL_HEIGHT)
-	panel:present_grid_layout(entries, ARMOURY_NATIVE_SORT_BLUEPRINTS)
-	features.update_armoury_native_sort_panel(view)
-
-	return true
+-- Retained for compatibility with the feature facade; never create a new
+-- shop widget, even when old saved panel options are enabled.
+local function setup_armoury_native_sort_panel()
+	return false
 end
 
 local function release_armoury_native_sort_panel(view)

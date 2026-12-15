@@ -89,4 +89,41 @@ Contracts.registry_refresh_required = function(object, method_name, ...)
 	return value ~= false, status, value
 end
 
+-- Native 1.14.2 lifecycle. pcall handles Lua errors, not a C access violation.
+-- BackendManager initializes its C interface before authenticated_sub is valid.
+local function native_identity85(value)
+    if type(value)=="number" and value>=0 and value<math.huge and value==math.floor(value) then value=tostring(value) end
+    if type(value)=="string" and value~="" and value~="default" and not value:find("[%c]") then return value end
+end
+function Contracts.account_scope85()
+    local m=Managers
+    local backend,save=m and m.backend,m and m.save
+    if not backend or backend.__deleted or backend._initialized~=true or not save or save.__deleted
+        or type(backend.authenticated)~="function" or type(backend.account_id)~="function"
+        or type(save.save_data_account_id)~="function" then return nil,nil end
+    local saved_ok,saved=pcall(save.save_data_account_id,save)
+    saved=saved_ok and native_identity85(saved)
+    if not saved then return nil,nil end
+    local auth_ok,authenticated=pcall(backend.authenticated,backend)
+    if not auth_ok or authenticated~=true then return nil,nil end
+    local ok,account=pcall(backend.account_id,backend)
+    account=ok and native_identity85(account)
+    if not account then return nil,nil end
+    -- Keep save and backend identities distinct. The initialization Promise
+    -- changes on native logout/re-authentication even on the same manager.
+    return saved,account,backend,save,backend._initialize_promise
+end
+function Contracts.local_player85(expected_manager)
+    local m=Managers
+    local pm,connection=m and m.player,m and m.connection
+    if not pm or pm.__deleted or expected_manager and pm~=expected_manager
+        or type(pm._num_players)~="number" or pm._num_players<=0
+        or not connection or connection.__deleted or type(connection.is_initialized)~="function"
+        or type(pm.local_player_safe)~="function" then return nil end
+    local ready,initialized=pcall(connection.is_initialized,connection)
+    if not ready or initialized~=true then return nil end
+    local ok,player=pcall(pm.local_player_safe,pm,1)
+    return ok and player and not player.__deleted and not player.remote and player or nil
+end
+
 return Contracts

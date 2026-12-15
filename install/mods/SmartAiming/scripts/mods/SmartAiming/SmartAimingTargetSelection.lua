@@ -1445,7 +1445,7 @@ return function(shared)
         return target
     end
 
-    function _manual_override(self, desired_yaw_delta, desired_pitch_delta, t)
+    function _manual_override(self, desired_yaw_delta, desired_pitch_delta, t, dt, continuous_turn103)
         local o = self and self._orientation
         if not o then return false end
         if mod._last_final_yaw == nil or mod._last_final_pitch == nil then return false end
@@ -1455,16 +1455,21 @@ return function(shared)
         local manual_mag = math.sqrt(manual_yaw * manual_yaw + manual_pitch * manual_pitch)
         if manual_mag <= 0.00001 then return false end
 
-        local hard_manual = manual_mag >= CFG.RECENT_MANUAL_HARD_DEG * RAD
+        -- A hard manual movement represents angular speed, not a fixed
+        -- per-frame step. At high FPS yield at the equivalent 60Hz threshold;
+        -- never raise the preexisting threshold at lower FPS.
+        local scale=type(dt)=='number' and dt==dt and dt>0 and math.min(1,math.max(.25,dt*60)) or 1
+        local hard_manual = manual_mag >= CFG.RECENT_MANUAL_HARD_DEG * RAD * scale
         local desired_mag = math.sqrt(desired_yaw_delta * desired_yaw_delta + desired_pitch_delta * desired_pitch_delta)
-        if desired_mag <= 0.00001 and not hard_manual then return false end
+        if desired_mag <= 0.00001 and not hard_manual and not continuous_turn103 then return false end
 
         local dot = manual_yaw * desired_yaw_delta + manual_pitch * desired_pitch_delta
         local threshold = math.max(0.01, tonumber(_safe_setting("user_override_threshold", 0.15)) or 0.15) * RAD
         local opposite = dot < 0 and manual_mag >= threshold
-        if opposite or hard_manual then
-            if mod._growth15 then mod._growth15:release("manual-override") end
+        if opposite or hard_manual or continuous_turn103 then
             mod._release_until = t + (tonumber(_safe_setting("user_release_ms", 180)) or 180) / 1000
+            if mod._aim_manual_paused103 then return true end
+            if mod._growth15 then mod._growth15:release("manual-override") end
             mod._target = nil
             mod._ranged_point_memory25=nil;mod._ranged_point_signature25=nil
             mod._target_sticky_until = 0

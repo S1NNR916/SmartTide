@@ -114,6 +114,13 @@ function Audit.begin(mod,candidate,policy,source,before)
     log(mod,fields('SPEND_PREFLIGHT',candidate,policy,source,before,nil,'PREFLIGHT_CHECKED',nil,correlation))
     return {id=correlation,candidate=candidate,policy=policy,source=source,before=before}
 end
+-- Local preparation is not a backend response or a native rejection.
+function Audit.local_result105(mod,tx,status,reason)
+    if type(tx)~='table' then return end
+    log(mod,{{'EVENT','LOCAL_PURCHASE_RESULT'},{'LOCAL_CORRELATION',tx.id},
+        {'OFFER_ID',tx.candidate and tx.candidate.offer_id},{'NATIVE_ENTRY','NO'},
+        {'LOCAL_STATUS',status},{'REASON',reason}})
+end
 function Audit.finish(mod,tx,result,after,status)
     if type(tx)~='table' then return end
     log(mod,fields('BACKEND_RESPONSE',tx.candidate,tx.policy,tx.source,

@@ -17,9 +17,10 @@ return function(shared)
     function mod._sd_ranged_reload_mode(ws)
         if not ws or not ws.ranged then return "none" end
         local action_name = tostring(ws.action_name or "")
-        if not action_name:find("reload", 1, true) then return "none" end
         local current = _current_action_settings(ws)
         local kind = tostring(current and current.kind or "")
+        if kind == "ranged_load_special" then return "special" end
+        if not action_name:find("reload", 1, true) then return "none" end
         if kind == "reload_shotgun" then return "incremental" end
         return "full"
     end
@@ -257,6 +258,20 @@ return function(shared)
         if not entry then return nil end
         local settings = entry.action_name and actions[entry.action_name] or nil
         if not settings or settings.kind ~= "ranged_load_special" then return nil end
+        -- Existing value model may choose a special only when its native
+        -- resource is actually known. P1 spends reserve; P4 has charges.
+        local tweak=wt.weapon_special_tweak_data
+        local max=tweak and tweak.max_num_charges
+        local reload=settings.reload_settings
+        local cost=reload and reload.cost
+        if max and max>0 then
+            local charges=ws.slot_component.num_special_charges
+            if type(charges)~='number' or charges~=charges or charges<=0 or charges>max then return nil end
+        elseif cost~=nil then
+            local reserve=ws.slot_component.current_ammunition_reserve
+            if type(cost)~='number' or cost~=cost or cost<0 or type(reserve)~='number'
+                or reserve~=reserve or reserve<cost then return nil end
+        else return nil end
         return settings, entry.action_name
     end
 

@@ -62,13 +62,18 @@ mod:io_dofile("PenanceAdvisor/scripts/mods/PenanceAdvisor/modules/hud_tactical_o
 mod.favorites_cap.apply()
 
 local Achievements66=require("scripts/managers/achievements/achievements_manager")
-for _,method in ipairs({"_unlock_achievement","_backend_achievement_progress"}) do
-    if type(Achievements66[method])=="function" then
-        mod:hook_safe(Achievements66,method,function(manager)
-            if Managers and manager==Managers.achievements then mod.cache_builder.note_change66() end
-        end)
-    end
-end
+mod:hook_safe(Achievements66,"_unlock_achievement",function(manager,player_id)
+    if Managers and manager==Managers.achievements and player_id==1 then mod.cache_builder.note_change66() end
+end)
+mod:hook_safe(Achievements66,"_backend_achievement_progress",function(manager,stat_name,value)
+    if Managers and manager==Managers.achievements then mod.cache_builder.note_stat74(stat_name,value) end
+end)
+
+local HumanPlayer73=require("scripts/managers/player/human_player")
+mod:hook_safe(HumanPlayer73,"set_profile",function(player)
+    local pm=Managers and Managers.player
+    if pm and mod.cache_builder.local_player85(pm)==player then mod.cache_builder.note_profile74(player) end
+end)
 
 function mod.on_all_mods_loaded()
     -- OFFLINE67 explicitly supersedes the inherited prepare-only/weapon-freeze
@@ -91,22 +96,27 @@ function mod.on_all_mods_loaded()
 end
 
 function mod.update(dt)
+    mod.performance73.begin_update()
 	if mod.penance_audit and mod.penance_audit.update then
 		mod.penance_audit.update()
 	end
 	if mod.smart_auto_penance and mod.smart_auto_penance.update then
 		mod.smart_auto_penance.update(dt)
 	end
+    mod.cache_builder.pump73()
     if mod.smart_penance_preset_builder and mod.smart_penance_preset_builder.update then
         mod.smart_penance_preset_builder.update(dt)
     end
 	if mod.veteran_accuracy_finish and mod.veteran_accuracy_finish.update then
 		mod.veteran_accuracy_finish.update(dt)
 	end
+    mod.performance73.report()
 end
 
 function mod.on_setting_changed(setting_id)
-    mod.cache_builder.note_change66()
+    if setting_id:find("^near_complete_") then
+        mod.cache_builder.note_change66("settings")
+    end
 	if setting_id == "smart_auto_penance_mode" or setting_id == "penance_build_mode"
         or setting_id == "penance_allow_weapon_changes" then
 		if mod.smart_auto_penance and mod.smart_auto_penance.on_option_changed then
@@ -152,6 +162,7 @@ mod:hook(CLASS.PenanceOverviewView, "_get_tooltip_layout", function (func, self,
 	local layout = func(self, achievement_id)
 
 	if mod:get("enable_penance_overview_tooltip") then
+        if self._penance_advisor then self._penance_advisor.runtime=mod.cache_builder.rebuild(self:_player()) end
 		mod:pcall(mod.tooltip_rows.append_rows, self, achievement_id, layout)
 	end
 
@@ -165,11 +176,8 @@ end)
 -- Veteran accuracy guidance is advisory unless active assistance is enabled.
 -- SmartAiming owns any optional native single-shot input.
 
-function mod.veteran_accuracy_arm_finale()
-    if mod.veteran_accuracy_finish then
-        mod.veteran_accuracy_finish.arm_finale()
-    end
-end
+-- Compatibility only for a legacy persisted binding; no arming state or action.
+function mod.veteran_accuracy_arm_finale() return end
 
 function mod.penance_apply_prepared()
     if mod.smart_penance_preset_builder then

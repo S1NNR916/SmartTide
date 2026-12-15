@@ -2101,7 +2101,8 @@ function M.settle_native_activation18(tx,o)
         local r=o.native_receipt19
         if not r then return end
         if r.completed~=true then
-            if r.precast_cancel38==true then return done(tx,"native-prayer-precast-cancel38",false) end
+            if r.precast_cancel38==true then return done(tx,tx.id=="dauntless_holy_grenade"
+                and "native-holy-pre-emission-cancel38" or "native-prayer-precast-cancel38",false) end
             if r.lifecycle_settled38==true then
                 -- Native action and return are witnessed. A missing effect or
                 -- unqualified debit is not a successful activation/attempt.

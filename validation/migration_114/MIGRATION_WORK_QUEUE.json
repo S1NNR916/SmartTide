@@ -76,7 +76,7 @@
   {
     "group": "M114-01C-TALENT",
     "status": "PARTIAL_SOURCE",
-    "remaining": "Exact current popup grid callbacks and qualified uncapped stat/iconic root decrement are source implemented. Choice-dependent exclusive swap, unsupported descendant selection, specialization/restore and independent external witnesses remain pending."
+    "remaining": "Native-disabled/occupied target choices, unsupported descendants and remaining specialization variants, non-passive/ambiguous restore. OFFLINE78 exact passive pre-root compensation implemented; external native additions, partial interruption and saved readback not attempted."
   },
   {
     "group": "M114-01C-SMARTTAG",
@@ -383,5 +383,20 @@
     "group": "OFFLINE45-DEV26-CLOSURE",
     "status": "IMPLEMENTED_AWAITING_EXTERNAL_VALIDATION",
     "remaining": "Source-only historical closure; no full 1.14 unit reconciliation or runtime proof."
+  },
+  {
+    "group": "M1142-DELTA",
+    "status": "SOURCE_RECONCILED",
+    "remaining": "Changed-interface delta reconciled against exact supplied 1.14.2; whole-project source migration and external acceptance incomplete."
+  },
+  {
+    "group": "M114-01C-TALENT-SPECIALIZATION76",
+    "status": "IMPLEMENTED_AWAITING_EXTERNAL_VALIDATION",
+    "remaining": "Scoped native Broker Stimm selection and exact expertise budget; remaining parent choice/descendant/restore routes not completed."
+  },
+  {
+    "group": "M114-01C-TALENT-MAIN-TREE77",
+    "status": "IMPLEMENTED_AWAITING_EXTERNAL_VALIDATION",
+    "remaining": "Scoped exact native main-tree budgets and final readback only; parent remains partial."
   }
 ]

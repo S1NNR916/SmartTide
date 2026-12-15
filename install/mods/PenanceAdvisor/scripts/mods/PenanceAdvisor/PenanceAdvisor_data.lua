@@ -50,15 +50,6 @@ return {
                         default_value = false,
                         tooltip = "veteran_accuracy_active_assist_description",
                     },
-                    {
-                        setting_id = "veteran_accuracy_arm_finale",
-                        type = "keybind",
-                        default_value = {},
-                        keybind_trigger = "pressed",
-                        keybind_type = "function_call",
-                        function_name = "veteran_accuracy_arm_finale",
-                        tooltip = "veteran_accuracy_arm_finale_description",
-                    },
                 },
             },
 			{

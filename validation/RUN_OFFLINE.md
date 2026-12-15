@@ -1,6 +1,6 @@
 # External current-only acceptance
 
-The independent reviewer runs this workflow after explicit user authorization. The ZIP for the exact private B18 GitHub commit contains the installed dependency, the clean payload under `install/`, pinned native source, case mappings and fixture code. `validation/candidate_identity.json` records the exact current hashes. `validation/manifests/INSTALLATION_FILES_SHA256.txt` inventories the payload. The current commit's canonical hash identifies its source even when the commit hash was unavailable while preparing its metadata. The reviewer needs only the downloaded archive.
+The independent reviewer runs this workflow after explicit user authorization. The verified complete offline B18 ZIP contains the installed dependency, the clean payload under `install/`, pinned native source, case mappings and fixture code. `validation/candidate_identity.json` records the exact current hashes. `validation/manifests/INSTALLATION_FILES_SHA256.txt` inventories the payload. Exact archive, canonical source, installation, native and harness hashes identify the current candidate. No commit is required. The reviewer needs only the downloaded archive.
 
 Use Linux or WSL with Python 3.11 or newer, `cc` and `liblua5.4.so.0`, and an actual LuaJIT 2.1 executable. Lua 5.4 supplies the controlled C fixture launcher. LuaJIT 2.1 separately compiles the installed production Lua sources and inspects every prototype for the 55-upvalue limit. The current-only runner invokes neither the game nor the installed DLL.
 

@@ -2,7 +2,7 @@ local mod = get_mod("PenanceAdvisor")
 
 mod.dependency_graph = mod.dependency_graph or {}
 
-mod.dependency_graph.build_reverse_meta_index = function (definitions)
+mod.dependency_graph.build_reverse_meta_index = function (definitions,tick)
 	local reverse_meta_by_child_id = {}
 
 	if not definitions then
@@ -10,8 +10,10 @@ mod.dependency_graph.build_reverse_meta_index = function (definitions)
 	end
 
 	for meta_id, definition in pairs(definitions) do
+        if tick then tick() end
 		if definition.type == "meta" and definition.achievements then
 			for child_id in pairs(definition.achievements) do
+                if tick then tick() end
 				local list = reverse_meta_by_child_id[child_id]
 
 				if not list then
@@ -103,7 +105,7 @@ local function transient_prereq_ids(root_id, direct_ids, definitions)
 	return transient_ids
 end
 
-mod.dependency_graph.build_propagation_index = function (definitions, completed_by_id, reverse_meta_by_child_id)
+mod.dependency_graph.build_propagation_index = function (definitions, completed_by_id, reverse_meta_by_child_id,tick)
 	local is_blocked_by_id = {}
 	local reverse_dependents_by_id = {}
 
@@ -112,6 +114,7 @@ mod.dependency_graph.build_propagation_index = function (definitions, completed_
 	end
 
 	for id, definition in pairs(definitions) do
+        if tick then tick() end
 		local blocked = false
 
 		if definition.type == "meta" then

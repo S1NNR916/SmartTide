@@ -43,7 +43,7 @@ function Lane.classify_status31(status, entry)
     if status=='manual_change_frozen' or status=='target_changed_protect_old_item' then return 'PROTECTED' end
     if status=='write_unconfirmed' or status=='ambiguous_post_result' or status=='record_blocked' or status=='uncertain_native_intent'
         or status=='physical_identity_changed' or status=='mark_changed_reverse_pending'
-        or status=='ledger_not_persisted' or status=='unexpected_record_state' then
+        or status=='ledger_not_persisted' or status=='unexpected_record_state' or status=='keeper_intent_pending79' then
         return 'UNCERTAIN_TRANSACTION'
     end
     if status=='context_changed' then return 'FAILED' end
@@ -241,21 +241,30 @@ end
 -- Deterministic bounded storage; no live item, promise, or arbitrary callback.
 -- Eviction only produces UNKNOWN, never permission to retire a weapon.
 local function put57(cache,ownerkey,sharedkey,row)
-    local function bounded(map,key,value,cap)
+    -- All inserts pass here; external invalidations only remove rows. A
+    -- conservative cached count avoids walking the entire map on every insert.
+    -- Recount before eviction so removals never evict a still-needed entry.
+    cache.counts75=cache.counts75 or {}
+    local function bounded(name,map,key,value,cap)
         if map[key]==nil then
-            local count,oldest,at=0,nil,nil
-            for k,r in pairs(map) do
-                count=count+1
-                local stamp=type(r)=='table' and r.read_at48 or 0
-                stamp=type(stamp)=='number' and stamp or 0
-                if not at or stamp<at or stamp==at and k<oldest then oldest,at=k,stamp end
+            local count=cache.counts75[name]
+            if not count or count>=cap then
+                local oldest,at
+                count=0
+                for k,r in pairs(map) do
+                    count=count+1
+                    local stamp=type(r)=='table' and r.read_at48 or 0
+                    stamp=type(stamp)=='number' and stamp or 0
+                    if not at or stamp<at or stamp==at and k<oldest then oldest,at=k,stamp end
+                end
+                if count>=cap and oldest then map[oldest]=nil;count=count-1 end
             end
-            if count>=cap and oldest then map[oldest]=nil end
+            cache.counts75[name]=count+1
         end
         map[key]=value
     end
-    bounded(cache.shared57,sharedkey,row,1024)
-    if ownerkey then bounded(cache.targets,ownerkey,row,4096) end
+    bounded('shared',cache.shared57,sharedkey,row,1024)
+    if ownerkey then bounded('owner',cache.targets,ownerkey,row,4096) end
 end
 local function compact_targets57(targets)
     local result={perks={},traits={}}
@@ -283,24 +292,58 @@ function Lane.store_material_targets55(mod,entry,catalog,current,witness,stamp,s
     put57(cache,tostring(entry.character_id)..'@'..class..'@'..pattern..'@'..mk,shared_key57(class,pattern,mk,entry.item.name),row)
     return true
 end
+function Lane.retire_material_read89(mod)
+    local batch=Lane.active_material89
+    if not batch or batch.mod~=mod or not batch.retire89 then return false end
+    local ok,valid=pcall(batch.valid89)
+    if ok and valid then return false end
+    batch.retire89()
+    return true
+end
 function Lane.prepare_material_targets47(mod, entries, current, masteries, finish_offer_batch)
     local account=account_id()
     if not account or type(entries)~='table' or not current() then return Promise.resolved(false) end
     local cache,version,costs,manager,crafting,mastery,epoch=material_cache55(mod,account)
     local read_clock48=read_clock55
     local serial57=cache.serial57
-    if cache.inflight48 then return Promise.resolved(false) end
+    Lane.retire_material_read89(mod)
+    if cache.inflight48 or Lane.active_material89 then return Promise.resolved(false) end
     if not Memory57.admit(mod) then
         mod._bi_material_discovery53={pressure_paused57=true}
         return Promise.resolved(false)
     end
+    local batch75={mod=mod}
     local function valid()
-        if not current() or account_id()~=account or mod._bi_material_targets47~=cache or cache.serial57~=serial57 then return false end
+        if cache.inflight48~=batch75 or Lane.active_material89~=batch75 or not current()
+            or not mod.background_ready75(true) or account_id()~=account or mod._bi_material_targets47~=cache or cache.serial57~=serial57 then return false end
         local v,c,m,cs,ms,e=catalogue_identity53(mod)
         return v==version and c==costs and m==manager and cs==crafting and ms==mastery and e==epoch
     end
+    local cleanup75
+    cache.inflight48=batch75;Lane.active_material89=batch75
+    local function clear75()
+        if cache.inflight48==batch75 then cache.inflight48=nil end
+        if Lane.active_material89==batch75 then Lane.active_material89=nil end
+        batch75.retire89=nil;batch75.valid89=nil;batch75.mod=nil
+    end
+    batch75.valid89=valid
+    batch75.retire89=function()
+        if cleanup75 then cleanup75(false) else clear75() end
+    end
+    local kind75=finish_offer_batch and "shop" or "owned"
+    local function process75(work)
+        return mod.background_process75(kind75,valid,work,true)
+    end
+    return process75(function(tick75)
+    if not valid() then clear75();return false end
     local now48=read_clock48()
     local seen,work,conflicts={},{},{}
+    local signatures75={}
+    local function signature75(plan)
+        local value=signatures75[plan]
+        if not value then value=table.concat(plan.perks or {},"\0").."|"..table.concat(plan.blessings or {},"\0");signatures75[plan]=value end
+        return value
+    end
     local stats={requested=0,unknown=0,failed=0,cache_hits=0,shared_hits57=0,reason_counts={},retries58=0,details58={},dauntless43={},hive_scum45={}}
     mod._bi_material_discovery53=stats
     local function unknown(reason)
@@ -315,6 +358,7 @@ function Lane.prepare_material_targets47(mod, entries, current, masteries, finis
         stats.details58[#stats.details58+1]=row;log(mod,row)
     end
     for _,entry in ipairs(entries) do
+        tick75()
         local item=entry.item
         local a=canonical(entry.archetype);local mk=entry.template or entry.weapon_template or item and item.weapon_template
         local owner=entry.character_id and tostring(entry.character_id)
@@ -337,7 +381,7 @@ function Lane.prepare_material_targets47(mod, entries, current, masteries, finis
             local key=owner..'@'..a..'@'..item.parent_pattern..'@'..mk
             if not seen[key] then
                 seen[key]=item.name
-                local signature=table.concat(profile.perks or {},"\0").."|"..table.concat(profile.blessings or {},"\0")
+                local signature=signature75(profile)
                 local prior=cache.targets[key]
                 local sharedkey=shared_key57(a,item.parent_pattern,mk,item.name)
                 local ttl=manager~=nil and 300 or 60
@@ -362,9 +406,10 @@ function Lane.prepare_material_targets47(mod, entries, current, masteries, finis
             unknown(why);detail58(why,owner,a,mk,item)
         end
     end
-    table.sort(work,function(a,b)return a.key<b.key end)
+    mod.background_atomic75(kind75,table.sort,work,function(a,b)return a.key<b.key end)
     local grouped,groups={},{}
     for _,row in ipairs(work) do
+        tick75()
         if not conflicts[row.key] then
         local item=row.entry.item
         local key=item.name..'\0'..item.parent_pattern
@@ -374,18 +419,17 @@ function Lane.prepare_material_targets47(mod, entries, current, masteries, finis
         end
     end
     local count=#groups
-    if count==0 then stats.remaining=0;return Promise.resolved(stats.unknown==0 and valid()) end
+    if count==0 then local qualified=valid();stats.remaining=0;clear75();return stats.unknown==0 and qualified end
     local backend=Backend.new({})
     local release=Memory57.begin_catalog(mod)
-    if not release then stats.remaining=count;return Promise.resolved(false) end
-    cache.inflight48=true
+    if not release then stats.remaining=count;clear75();return false end
     local seed=masteries
     if backend.discover_weapon_identity57 then seed=nil end
     local ok,opened=pcall(backend.begin_catalog_read53,backend,valid,seed,function()
         return valid() and Memory57.admit(mod)
     end)
     if not ok or opened~=true then
-        cache.inflight48=nil
+        clear75()
         release()
         stats.failed=stats.failed+1
         return Promise.resolved(false)
@@ -403,7 +447,8 @@ function Lane.prepare_material_targets47(mod, entries, current, masteries, finis
     local function finish(ok)
         if settled then return false end
         settled=true
-        cache.inflight48=nil
+        local qualified=ok and valid()
+        clear75()
         if backend.end_catalog_read53 then
             local closed,summary=pcall(backend.end_catalog_read53,backend)
             if closed then stats.native_reads=summary else ok=false end
@@ -416,15 +461,17 @@ function Lane.prepare_material_targets47(mod, entries, current, masteries, finis
         log(mod,string.format('CATALOG57 groups=%d requested=%d hits=%d shared=%d unknown=%d failed=%d remaining=%d native_reads=%s reasons=%s',
             count,stats.requested,stats.cache_hits,stats.shared_hits57,stats.unknown,stats.failed,stats.remaining,tostring(stats.native_reads and stats.native_reads.native or '?'),table.concat(reasons,',')))
         if stats.retries58>0 then log(mod,'CATALOG58 state=READ_RETRY_SUMMARY retries='..stats.retries58..' failed='..stats.failed) end
-        return ok and stats.remaining==0 and stats.unknown==0 and stats.failed==0 and valid()
+        return ok and qualified and stats.remaining==0 and stats.unknown==0 and stats.failed==0
     end
+    cleanup75=finish
     local function step(offset)
         if offset>=limit or not valid() then return Promise.resolved(finish(offset>=limit)) end
         if not Memory57.admit(mod) then stats.pressure_paused57=true;return Promise.resolved(finish(false)) end
         local group=groups[(start+offset-1)%count+1]
         stats.requested=stats.requested+1
         local function request58()
-            local ok,request=pcall(backend.discover_weapon_identity57 or backend.discover_weapon_catalog,backend,{master_id=group.master,parent_pattern=group.pattern})
+            local ok,request=pcall(backend.discover_weapon_identity57 or backend.discover_weapon_catalog,backend,{master_id=group.master,parent_pattern=group.pattern},
+                backend.discover_weapon_identity57 and process75 or nil)
             if not ok or not request or type(request.next)~='function' then return Promise.rejected('CATALOG_REQUEST_START_FAILED') end
             return request
         end
@@ -437,38 +484,58 @@ function Lane.prepare_material_targets47(mod, entries, current, masteries, finis
             stats.retries58=stats.retries58+1
             return request58()
         end):next(function(catalog)
-            if not valid() then return false end
-            local available=catalog and catalog.available==true and catalog.parent_pattern==group.pattern and catalog.item_name==group.master
-            local stamp=read_clock48()
-            for _,row in ipairs(group.rows) do
-                local targets,reason
-                if available then targets,reason=resolve_targets(row.entry,catalog) end
-                if targets and stamp then put57(cache,row.key,row.sharedkey,{signature=row.signature,targets=compact_targets57(targets),read_at48=stamp,master52=group.master,pattern57=group.pattern})
-                else
-                    cache.targets[row.key]=nil;cache.shared57[row.sharedkey]=nil
-                    local why=reason or (not stamp and 'CLOCK_UNKNOWN' or 'NATIVE_CATALOG_UNKNOWN')
-                    unknown(why)
-                    detail58(why,row.entry.character_id,row.entry.archetype,row.entry.template,row.entry.item)
+            return process75(function(tick)
+                if not valid() then return false end
+                local available=catalog and catalog.available==true and catalog.parent_pattern==group.pattern and catalog.item_name==group.master
+                local stamp=read_clock48()
+                local resolved75,pending75={},{}
+                local function resolved(entry,key,signature)
+                    local prior=resolved75[key]
+                    if prior and prior.signature==signature then return prior.record,prior.reason end
+                    local targets,reason
+                    if available then targets,reason=resolve_targets(entry,catalog) end
+                    local record=targets and stamp and {signature=signature,targets=compact_targets57(targets),read_at48=stamp,
+                        master52=group.master,pattern57=group.pattern} or nil
+                    resolved75[key]={signature=signature,record=record,reason=reason}
+                    return record,reason
                 end
-            end
-            -- Native metadata is account-wide, independent of class. Resolve
-            -- other configured class targets now, keeping only four trait IDs.
-            -- No owner alias is created until its physical Mk is observed.
-            if available and stamp and group.rows[1] then
-                local e=group.rows[1].entry
-                for class,plans in pairs(Profiles.by_class) do
-                    local plan=plans[e.template]
-                    if plan and not plan.read_only43 and type(plan.perks)=='table' and type(plan.blessings)=='table' then
-                        local key=shared_key57(class,group.pattern,e.template,group.master)
-                        local sig=table.concat(plan.perks,'\0')..'|'..table.concat(plan.blessings,'\0')
-                        if not fresh57(cache.shared57[key],stamp,group.master,sig,300) then
-                            local targets=resolve_targets({archetype=class,template=e.template,item=e.item},catalog)
-                            if targets then put57(cache,nil,key,{signature=sig,targets=compact_targets57(targets),read_at48=stamp,master52=group.master,pattern57=group.pattern}) end
+                for _,row in ipairs(group.rows) do
+                    tick()
+                    local record,reason=resolved(row.entry,row.sharedkey,row.signature)
+                    pending75[#pending75+1]={owner=row.key,shared=row.sharedkey,record=record}
+                    if not record then
+                        local why=reason or (not stamp and 'CLOCK_UNKNOWN' or 'NATIVE_CATALOG_UNKNOWN')
+                        unknown(why);detail58(why,row.entry.character_id,row.entry.archetype,row.entry.template,row.entry.item)
+                    end
+                end
+                -- The catalogue metadata is shared; owner binding is still
+                -- derived only from an exact observed physical item.
+                if available and stamp and group.rows[1] then
+                    local e=group.rows[1].entry
+                    for class,plans in pairs(Profiles.by_class) do
+                        tick()
+                        local plan=plans[e.template]
+                        if plan and not plan.read_only43 and type(plan.perks)=='table' and type(plan.blessings)=='table' then
+                            local key=shared_key57(class,group.pattern,e.template,group.master)
+                            local sig=signature75(plan)
+                            if not fresh57(cache.shared57[key],stamp,group.master,sig,300) then
+                                local record=resolved({archetype=class,template=e.template,item=e.item},key,sig)
+                                if record then pending75[#pending75+1]={shared=key,record=record} end
+                            end
                         end
                     end
                 end
-            end
-            return available==true
+                -- Publish only a fully processed, still-current native group.
+                -- The group contains one master/pattern, one row per owner/Mk.
+                if not valid() then return false end
+                mod.background_atomic75(kind75,function()
+                    for _,row in ipairs(pending75) do
+                        if row.record then put57(cache,row.owner,row.shared,row.record)
+                        else cache.targets[row.owner]=nil;cache.shared57[row.shared]=nil end
+                    end
+                end)
+                return available==true
+            end)
         end):catch(function(err)
             local native_error=type(err)=='table' and (err.description or err.message or err.code) or err
             if native_error=='catalog_optional_pressure57' then
@@ -492,6 +559,10 @@ function Lane.prepare_material_targets47(mod, entries, current, masteries, finis
         end)
     end
     return step(0):catch(function() finish(false);return false end)
+    end):catch(function()
+        if cleanup75 then cleanup75(false) else clear75() end
+        return false
+    end)
 end
 
 -- HOTFIX125: Mastery allocation must not depend on perk resolution,
@@ -533,6 +604,47 @@ local function has_blessing_profile(entry)
     local by_class=Profiles.by_class and Profiles.by_class[canonical(entry and entry.archetype)]
     local profile=by_class and by_class[entry and entry.template]
     return profile and not profile.read_only43 and type(profile.blessings)=="table" and #profile.blessings==2 or false
+end
+
+-- A provisional physical profile with no configured blessing preferences
+-- has no priority to reserve. Explicit but unverified preferences remain held.
+local function priority_unverified106(entry)
+    local by_class=Profiles.by_class and Profiles.by_class[canonical(entry and entry.archetype)]
+    local profile=by_class and by_class[entry and entry.template]
+    if not profile or profile.blessings==nil then return false end
+    if type(profile.blessings)=='table' and next(profile.blessings)==nil then return false end
+    return not has_blessing_profile(entry)
+end
+
+-- Only explicit preferences bind points. Native template inventories
+-- (including provisional profiles) describe applicability, not preferences.
+function Lane.needs_priority107(id)
+    local key=type(id)=='string' and id:match('([^/]+)$')
+    if not key then return true end
+    for _,profiles in pairs(Profiles.by_class or {}) do
+        local p=profiles[key]
+        if p and p.blessings~=nil and (type(p.blessings)~='table' or next(p.blessings)) then return true end
+    end
+    return false
+end
+function Lane.priority107(entry,catalog)
+    if entry.priority_unverified106 then return nil,entry.hold107 or 'required_profile_unknown' end
+    local result,seen={},{}
+    for _,source in ipairs(entry.priorities107 or {}) do
+        local profile=Profiles.by_class[canonical(source.archetype)][source.template]
+        if not profile or type(profile.blessings)~='table' or #profile.blessings~=2 then
+            return nil,'required_pair_invalid'
+        end
+        local traits,why=BlessingKeys128.resolve(profile.blessings,catalog.blessings)
+        if why or not traits or #traits~=2 then return nil,why or 'required_identity_incomplete' end
+        for _,target in ipairs(traits) do
+            if seen[target.id] and seen[target.id]~=target.rarity then return nil,'family_rank_conflict' end
+            if not seen[target.id] then
+                seen[target.id]=target.rarity;result[#result+1]=target
+            end
+        end
+    end
+    return {traits=result}
 end
 
 local function full_target_key(targets)
@@ -592,7 +704,7 @@ local function mark_persist65(mod,state,book,id,rec)
     end)
     return ok and saved==true
 end
-function Lane.prepare_mark65(mod,owner,id,item,source,target,pattern,generation)
+function Lane.prepare_mark65(mod,owner,id,item,source,target,pattern,generation,before_write89)
     local rec,known,state,book=mark_record65(mod,id)
     if not known then return false end
     if not rec then return true,nil end
@@ -611,6 +723,7 @@ function Lane.prepare_mark65(mod,owner,id,item,source,target,pattern,generation)
         end
     end
     if changed then
+        if before_write89 and not before_write89('H40_PRIOR_READBACK_LOCAL_WRITE89') then return false end
         if not mark_persist65(mod,state,book,id,candidate) then return false end
         rec=candidate
     end
@@ -626,7 +739,7 @@ function Lane.mark_authorized65(mod,record,id,target)
         and w.gear==tostring(id) and w.family==record.pattern and w.source==record.source
         and w.target==target and w.generation==record.generation38 and table.equals(rec,w.before)
 end
-function Lane.commit_mark65(mod,record,id,item)
+function Lane.commit_mark65(mod,record,id,item,before_write89)
     local w=record.h40_rebind65
     if w==nil then return true end
     local rec,known,state,book=mark_record65(mod,id)
@@ -652,11 +765,69 @@ function Lane.commit_mark65(mod,record,id,item)
             updated[kind]=table.clone(rec[kind]);updated[kind].done=false
         end
     end
+    if before_write89 and not before_write89('H40_MARK_READBACK_LOCAL_WRITE89') then return false end
     if not mark_persist65(mod,state,book,id,updated) then return false end
     log(mod,'MK_REBIND65 state=TARGET_READBACK_PERSISTED source='..w.source..' target='..w.target)
     return true
 end
 
+-- Inspect only the current authenticated owner's independent terminal proofs.
+-- Unknown prior receipts still fence all new economic routes.
+function Lane.terminal_pending91(mod,character)
+    local account=account_id()
+    if not account or type(character)~='string' or character=='' then return false end
+    local dmf=get_mod('DMF')
+    if not dmf or type(dmf._get_setting_value)~='function' then return false end
+    local ok,raw=pcall(dmf._get_setting_value,mod:get_name(),LEDGER_KEY)
+    local book=ok and type(raw)=='table' and raw[account]
+    if type(book)~='table' or book.version~=1 or type(book.mastery_h40)~='table' then return false end
+    local Farm=host:io_dofile(root .. 'BetterInventory_h40_mastery117')
+    for pattern,row in pairs(book.mastery_h40) do
+        local proof=Farm.terminal_witness90(account,pattern,row)
+        if proof and proof.owner==character then return true end
+    end
+    return false
+end
+-- A disposable local GET consumer. The upstream native producer is never
+-- canceled by an optional owner, and late responses cannot reach its journal.
+function Lane.retire_fodder_read91(mod,force)
+    local work=Lane.terminal_read91
+    if not work or work.mod~=mod then return false end
+    local canceled=work.native and type(work.native.is_canceled)=='function' and work.native:is_canceled()
+    local t=read_clock55()
+    if not force and not canceled and t and t>=work.started and t<work.deadline then
+        if t<(work.next_scope_check92 or 0) then return false end
+        work.next_scope_check92=t+1
+        -- No journal reads in a frame poll. The complete exact receipt
+        -- preimage is still required by the callback and terminal writer.
+        if not work.scope_valid92 then return false end
+        local checked,qualified=pcall(work.scope_valid92)
+        if checked and qualified then return false end
+    end
+    Lane.terminal_read91=nil
+    if work.consumer:is_pending() then work.consumer:reject('FODDER_TERMINAL_READ_RETIRED91') end
+    return true
+end
+function Lane.wrap_fodder_read91(mod,valid,producer,scope_valid92)
+    local t=read_clock55()
+    if not t or Lane.terminal_read91 or not valid() then return Promise.rejected('FODDER_TERMINAL_READ_SCOPE91') end
+    local work={mod=mod,valid=valid,scope_valid92=scope_valid92,started=t,deadline=t+45,next_scope_check92=t+1,consumer=Promise.new()}
+    Lane.terminal_read91=work
+    local function settle(ok,value)
+        if Lane.terminal_read91~=work then return end
+        Lane.terminal_read91=nil
+        local checked,qualified=pcall(valid)
+        if not work.consumer:is_pending() then return end
+        if ok and checked and qualified then work.consumer:resolve(value)
+        else work.consumer:reject('FODDER_TERMINAL_READ_UNKNOWN91') end
+    end
+    local ok,native=pcall(producer)
+    if not ok or not native or type(native.next)~='function' then settle(false);return work.consumer end
+    work.native=native
+    local bound=pcall(native.next,native,function(value)settle(true,value)end,function()settle(false)end)
+    if not bound then settle(false) end
+    return work.consumer
+end
 function Lane.next_owner61(mod,menu_scope64)
     local owner=account_id()
     local root=mod:get(LEDGER_KEY)
@@ -717,6 +888,7 @@ function Lane.clear_selected_route63(mod,hint,why)
 end
 function Lane.run(mod,token,deps,options)
     local points_only=type(options)=='table' and options.points_only==true
+    local independent_points104=points_only and options.independent_points104==true
     local fodder_only=type(options)=='table' and options.fodder_only==true
     if fodder_only and (type(options)~='table' or options.progression_authorized60~=true) then
         return Promise.resolved({blocked=true,reason='final_mastery_phase_not_authorized'})
@@ -725,15 +897,22 @@ function Lane.run(mod,token,deps,options)
         return Promise.resolved({disabled=true})
     end
     local owner=account_id()
+    if independent_points104 and (not deps.point_turn107 or owner~=deps.point_turn107.saved) then
+        return Promise.resolved({blocked=true,reason='point_account_changed107'})
+    end
     if not owner then return Promise.resolved({blocked=true,reason='account_identity_unavailable'}) end
     local root_book=mod:get(LEDGER_KEY)
     if root_book~=nil and type(root_book)~='table' then
         return Promise.resolved({blocked=true,reason='invalid_persistent_ledger'})
     end
-    root_book=root_book or {}
+    root_book=table.clone_instance(root_book or {})
     local book=root_book[owner] or {version=1,items={}}
     if book.version~=1 or type(book.items)~='table' then
         return Promise.resolved({blocked=true,reason='unsupported_persistent_ledger'})
+    end
+    if independent_points104 and (book.mastery_h40~=nil and type(book.mastery_h40)~='table'
+        or book.mastery_wait146~=nil and type(book.mastery_wait146)~='table') then
+        return Promise.resolved({blocked=true,reason='mastery_journal_shape_unknown107'})
     end
     root_book[owner]=book
     local counts={items=0,skipped=0,matched=0,trait_posts=0,mastery_posts=0,deferred=0,
@@ -779,10 +958,106 @@ function Lane.run(mod,token,deps,options)
         end)
         return ok and saved==true and current()
     end
+    local function fodder_receipt_current90(pattern,intent,last,blocked)
+        if not current() then return false end
+        local ok,match=pcall(function()
+            local actual=Application.user_setting('mods_settings',mod:get_name(),LEDGER_KEY)
+            local account=type(actual)=='table' and actual[owner]
+            local rows=type(account)=='table' and account.version==1 and account.mastery_h40
+            local row=type(rows)=='table' and rows[pattern]
+            return type(row)=='table' and type(row.fodder_intent)=='table' and table.equals(row.fodder_intent,intent) and row.fodder_blocked==blocked
+                and (last==nil and row.fodder_last64==nil or type(last)=='table' and type(row.fodder_last64)=='table' and table.equals(row.fodder_last64,last))
+        end)
+        return ok and match==true and current()
+    end
+    local function equal91(a,b)
+        return a==b or type(a)=='table' and type(b)=='table' and table.equals(a,b)
+    end
+    local function persist_allocation104(pattern,expected,replacement)
+        if not current() then return false end
+        local ok,saved=pcall(function()
+            local latest=mod:get(LEDGER_KEY)
+            local actual=Application.user_setting('mods_settings',mod:get_name(),LEDGER_KEY)
+            if not equal91(latest,actual) and not (latest==nil and actual==nil) then return false end
+            if latest~=nil and type(latest)~='table' then return false end
+            local updated=table.clone_instance(latest or {})
+            local fresh=updated[owner] or {version=1,items={}}
+            if type(fresh)~='table' or fresh.version~=1 or type(fresh.items)~='table'
+                or (fresh.mastery_h40~=nil and type(fresh.mastery_h40)~='table') then return false end
+            fresh.mastery_h40=fresh.mastery_h40 or {}
+            if not equal91(fresh.mastery_h40[pattern],expected) then return false end
+            if independent_points104 and (fresh.mastery_wait146~=nil and type(fresh.mastery_wait146)~='table'
+                or not equal91(fresh.mastery_wait146 and fresh.mastery_wait146[pattern],
+                    book.mastery_wait146 and book.mastery_wait146[pattern])) then return false end
+            fresh.mastery_h40[pattern]=table.clone_instance(replacement)
+            updated[owner]=fresh
+            local dmf=get_mod('DMF')
+            if not dmf or type(dmf.save_unsaved_settings_to_file)~='function' then return false end
+            if mod:set(LEDGER_KEY,updated,false)==false then return false end
+            dmf.save_unsaved_settings_to_file()
+            if not equal91(updated,Application.user_setting('mods_settings',mod:get_name(),LEDGER_KEY))
+                or not equal91(updated,mod:get(LEDGER_KEY)) then return false end
+            root_book=table.clone_instance(updated)
+            for k in pairs(book) do book[k]=nil end
+            for k,v in pairs(root_book[owner]) do book[k]=v end
+            book.mastery_wait146=book.mastery_wait146 or {}
+            root_book[owner]=book
+            return true
+        end)
+        return ok and saved==true and current()
+    end
+    local function terminal_scope91(pattern,row,economic)
+        if not current() then return nil end
+        local latest=mod:get(LEDGER_KEY)
+        local actual=Application.user_setting('mods_settings',mod:get_name(),LEDGER_KEY)
+        local fresh=type(latest)=='table' and latest[owner]
+        if not equal91(latest,actual) or type(fresh)~='table' or fresh.version~=1
+            or type(fresh.mastery_h40)~='table' or not equal91(fresh.mastery_h40[pattern],row)
+            or not equal91(type(fresh.mastery_wait146)=='table' and fresh.mastery_wait146[pattern] or nil,economic) then return nil end
+        return latest,fresh
+    end
+    local function terminal_current91(pattern,row,economic)
+        if not current() then return false end
+        local ok,matched=pcall(function()
+            local dmf=get_mod('DMF')
+            if not dmf or type(dmf._get_setting_value)~='function' then return false end
+            local raw=dmf._get_setting_value(mod:get_name(),LEDGER_KEY)
+            local actual=Application.user_setting('mods_settings',mod:get_name(),LEDGER_KEY)
+            for _,root91 in ipairs({raw,actual}) do
+                local fresh=type(root91)=='table' and root91[owner]
+                if type(fresh)~='table' or fresh.version~=1
+                    or fresh.mastery_h40~=nil and type(fresh.mastery_h40)~='table'
+                    or not equal91(fresh.mastery_h40 and fresh.mastery_h40[pattern],row)
+                    or not equal91(type(fresh.mastery_wait146)=='table' and fresh.mastery_wait146[pattern] or nil,economic) then return false end
+            end
+            return type(raw)=='table' and type(actual)=='table'
+        end)
+        return ok and matched==true and current()
+    end
+    local function terminal_persist91(pattern,row,economic,settled,next_economic)
+        local ok,saved=pcall(function()
+            local latest,fresh=terminal_scope91(pattern,row,economic)
+            if not latest or not current() then return false end
+            local dmf=get_mod('DMF')
+            if not dmf or type(dmf.save_unsaved_settings_to_file)~='function' then return false end
+            local replacement=table.clone(row)
+            replacement.fodder_last64=table.clone(settled);replacement.fodder_intent=nil;replacement.fodder_blocked=nil
+            fresh.mastery_h40[pattern]=replacement
+            fresh.mastery_wait146=fresh.mastery_wait146 or {}
+            fresh.mastery_wait146[pattern]=table.clone(next_economic)
+            if mod:set(LEDGER_KEY,latest,false)==false then return false end
+            dmf.save_unsaved_settings_to_file()
+            return equal91(latest,Application.user_setting('mods_settings',mod:get_name(),LEDGER_KEY))
+                and equal91(latest,mod:get(LEDGER_KEY))
+        end)
+        return ok and saved==true and current()
+    end
     local function snapshot()
         return deps.fresh_snapshot()
     end
+    local safety79=mod:io_dofile(root .. 'BetterInventory_cleanup_safety28')
     local function find_fresh(entry)
+        if safety79.weapon107_hold79(mod,entry.gear_id) then return Promise.resolved(nil) end
         return snapshot():next(function(state)
             local found=state and state.by_id and state.by_id[entry.gear_id]
             if not found or found.character_id~=entry.character_id
@@ -840,30 +1115,17 @@ function Lane.run(mod,token,deps,options)
         -- MasteryService.purchase_traits. No physical weapon is required.
         local ok_native,native_category=pcall(Mastery.get_pattern_id_to_category_id,pattern)
         if ok_native and type(native_category)=='string' and native_category~='' then
-            return backend:get_trait_sticker_book(native_category,false):next(function(blessings)
+            if independent_points104 and not current() then return Promise.resolved(nil) end
+            local p=backend:get_trait_sticker_book(native_category,false,true)
+            if independent_points104 then p=deps.point_read107(p,'point_stickers107') end
+            return p:next(function(blessings)
                 if type(blessings)~='table' or #blessings==0 then return nil end
                 local catalog={available=true,trait_category=native_category,blessings=blessings}
-                mastery_catalog_cache[pattern]=catalog
+                if not independent_points104 then mastery_catalog_cache[pattern]=catalog end
                 return catalog
             end):catch(function() return nil end)
         end
-        if type(name)~='string' then return Promise.resolved(nil) end
-        if mastery_catalog_cache[pattern] then
-            return Promise.resolved(mastery_catalog_cache[pattern])
-        end
-        local ok,master_item=pcall(MasterItems.get_item,name)
-        if not ok or type(master_item)~='table' then return Promise.resolved(nil) end
-        local ok_items,Items=pcall(require,'scripts/utilities/items')
-        if not ok_items or type(Items)~='table'
-           or type(Items.trait_category)~='function' then return Promise.resolved(nil) end
-        local ok_category,category=pcall(Items.trait_category,master_item)
-        if not ok_category or category==nil then return Promise.resolved(nil) end
-        return backend:get_trait_sticker_book(category,false):next(function(blessings)
-            if type(blessings)~='table' or #blessings==0 then return nil end
-            local catalog={available=true,trait_category=category,blessings=blessings}
-            mastery_catalog_cache[pattern]=catalog
-            return catalog
-        end):catch(function() return nil end)
+        return Promise.resolved(nil)
     end
     local function mastery_for(entry)
         local family=entry.item.parent_pattern
@@ -923,7 +1185,7 @@ function Lane.run(mod,token,deps,options)
             return snapshot():next(function(state46)
                 local fresh=state46 and state46.by_id and state46.by_id[entry.gear_id]
                 if not fresh or fresh.character_id~=entry.character_id or (state46.preset_gaps or 0)>0
-                    or not canonical_in_state46(fresh,state46) then return 'changed_before_post' end
+                    or fresh.linked_reserved72 or not canonical_in_state46(fresh,state46) then return 'changed_before_post' end
                 if not fresh or fresh.template~=entry.template or fresh.power~=entry.power
                   or fresh.rarity~=entry.rarity or Policy.signature(fresh.item[kind])~=Policy.signature(old)
                   or not current() then return 'changed_before_post' end
@@ -973,6 +1235,7 @@ function Lane.run(mod,token,deps,options)
         return keeper and keeper.gear_id==entry.gear_id or false
     end
     local function process_entry(entry,state)
+        if safety79.weapon107_hold79(mod,entry.gear_id) then return Promise.resolved('keeper_intent_pending79') end
         if not current() then return Promise.resolved('context_changed') end
         local mark_intents=mod:get('_betterinventory_mk36_intents')
         if mark_intents~=nil then
@@ -1022,6 +1285,7 @@ function Lane.run(mod,token,deps,options)
             rec.perks=nil;rec.traits=nil;rec.target_signature=nil
             if not persist() then return Promise.resolved('ledger_not_persisted') end
         end
+        if entry.linked_reserved72 then return Promise.resolved('linked_replacement_reserved72') end
         if not canonical_in_state46(entry,state) then return Promise.resolved('surplus_canonical46') end
         if entry.power<400 then return Promise.resolved('below_400') end
         if type(entry.item.perks)~='table' or #entry.item.perks<2
@@ -1175,9 +1439,9 @@ function Lane.run(mod,token,deps,options)
             local chain=Promise.resolved(true)
             for _,entry in ipairs(state and state.all or {}) do
                 local rec=book.items[entry.gear_id]
-                if rec and (rec.ever_written or rec.completed_once) and entry.template~=rec.mark and not rec.blocked then
+                if rec and (rec.ever_written or rec.completed_once) and entry.template~=rec.mark and not rec.blocked and not entry.linked_reserved72 then
                     chain=chain:next(function(ok)
-                        if not ok or not current() then return false end
+                        if not ok or not current() or safety79.weapon107_hold79(mod,entry.gear_id) then return false end
                         local intents=mod:get('_betterinventory_mk36_intents')
                         -- Never reverse a dispatched or confirmed authorized
                         -- change merely because ledger readback is incomplete.
@@ -1199,6 +1463,10 @@ function Lane.run(mod,token,deps,options)
                             end
                             local service=Managers and Managers.data_service and Managers.data_service.mastery
                             if not mark_id or not service or type(service.switch_mark)~='function' then return false end
+                            local safety=mod:io_dofile(root .. 'BetterInventory_cleanup_safety28')
+                            local links=safety.progression_links61(mod)
+                            local role=safety.progression_role71(links,entry.character_id,entry.gear_id)
+                            if role~='UNBOUND' then return false end
                             return deps.call_method(service,service.switch_mark,entry.gear_id,mark_id):next(function()
                                 deps.refresh_after_mutation()
                                 return find_fresh(entry):next(function(fresh)
@@ -1223,7 +1491,19 @@ function Lane.run(mod,token,deps,options)
         local Farm=host:io_dofile(root .. 'BetterInventory_h40_mastery117')
         return Farm.run(mod,token,{owner=owner,book=book,backend=backend,
             fresh_snapshot=snapshot,context_is_current=current,persist=persist,
+            independent_points104=independent_points104,point_tracks104=deps.point_tracks104,
+            point_turn107=deps.point_turn107,point_read107=deps.point_read107,
+            begin_terminal107=deps.begin_terminal107,
+            cookie107=deps.cookie107,reason107=deps.reason107,priority107=Lane.priority107,
+            needs_priority107=Lane.needs_priority107,
+            post_stamp109=deps.post_stamp109,
+            allocation_current104=deps.allocation_current104,begin_allocation104=deps.begin_allocation104,
+            persist_allocation104=persist_allocation104,
             combined_wallets=deps.combined_wallets,call_method=deps.call_method,
+            fodder_receipt_current90=fodder_receipt_current90,offer_earned90=deps.offer_earned90,
+            terminal_current91=terminal_current91,terminal_persist91=terminal_persist91,
+            terminal_only91=type(options)=='table' and options.terminal_only91==true,
+            terminal_read91=function(valid,producer,scope_valid92)return Lane.wrap_fodder_read91(mod,valid,producer,scope_valid92)end,
             refresh_after_mutation=deps.refresh_after_mutation,
             get_mastery=deps.get_mastery,
             current_character_id=deps.current_character_id,
@@ -1231,9 +1511,9 @@ function Lane.run(mod,token,deps,options)
             resolve_targets=resolve_targets,
             resolve_blessing_targets=resolve_blessing_targets,
             has_blessing_profile=has_blessing_profile,
-            provisional_profile43=provisional_profile43,
+            provisional_profile43=provisional_profile43,priority_unverified106=priority_unverified106,
             policy=Policy, mastery_policy=MasteryPolicy, economy=economy,
-            reserve_floor=FLOOR_MASTERY,max_operations=MAX_MASTERY_WRITES,
+            reserve_floor=FLOOR_MASTERY,max_operations=independent_points104 and 4 or MAX_MASTERY_WRITES,
             allocation_only=not fodder_only, fodder_only=fodder_only,
             progression_current60=type(options)=='table' and options.progression_current60 or nil,
             global_scan60=deps.global_scan60,ordinary_offer60=deps.ordinary_offer60,owner_wallets62=deps.owner_wallets62,
@@ -1265,7 +1545,13 @@ function Lane.run(mod,token,deps,options)
         return mastery_lane():next(function(mastery)
             return {writes=mastery and mastery.writes or 0,
                 unlocks=mastery and mastery.unlocks or 0,
+                dispatches109=mastery and mastery.dispatches109 or 0,
+                reconciled109=mastery and mastery.reconciled109 or 0,
+                observed109=mastery and mastery.observed109 or 0,
                 interrupted=mastery and mastery.interrupted or false,
+                action_due108=mastery and mastery.action_due108,
+                tail124=mastery and mastery.tail124,
+                more_work=mastery and mastery.more_work==true,
                 blocked=mastery and mastery.blocked or false,
                 reason=mastery and mastery.reason or nil,
                 points_only=true}

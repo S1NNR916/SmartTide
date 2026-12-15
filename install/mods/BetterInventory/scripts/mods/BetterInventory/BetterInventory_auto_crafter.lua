@@ -1431,7 +1431,7 @@ function AutoCrafter.on_brunt_view_ready(view)
 	end
 
 	if panel then
-		panel:attach(view)
+		panel:detach()
 	end
 	if games_lantern_selection and games_lantern_queue then
 		local queue = games_lantern_queue:snapshot()
@@ -1636,6 +1636,14 @@ end
 
 function AutoCrafter.hud_presentation()
 	return hud_text, hud_line_count, hud_revision
+end
+
+-- Scalar observation, not a workflow/presentation snapshot or write lease.
+function AutoCrafter.penance_conflict74(write)
+    if controller_faulted then return true end
+    if not controller then return false end
+    local ok,busy=pcall(controller.penance_conflict74,controller,write==true)
+    return not ok or busy~=false
 end
 
 function AutoCrafter.snapshot()

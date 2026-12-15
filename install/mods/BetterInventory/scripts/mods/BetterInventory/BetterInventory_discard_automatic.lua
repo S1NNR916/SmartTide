@@ -1,6 +1,9 @@
 local ProfileUtils = require("scripts/utilities/profile_utils")
+local MasterItems75 = require("scripts/backend/master_items")
+local Promise75 = require("scripts/foundation/utilities/promise")
 
 local AutomaticDiscard = {}
+AutomaticDiscard.native85 = get_mod("BetterInventory"):io_dofile("BetterInventory/scripts/mods/BetterInventory/BetterInventory_contracts")
 local CleanupSafety28 = get_mod("BetterInventory"):io_dofile("BetterInventory/scripts/mods/BetterInventory/BetterInventory_cleanup_safety28")
 local Memory57 = get_mod("BetterInventory"):io_dofile("BetterInventory/scripts/mods/BetterInventory/BetterInventory_memory_budget57")
 
@@ -29,15 +32,8 @@ local function is_morningstar()
 end
 
 local function current_player_and_character()
-	local player_manager = Managers and Managers.player
-	local player
+	local player=AutomaticDiscard.native85.local_player85()
 	local character_id
-
-	if player_manager and type(player_manager.local_player) == "function" then
-		local success, value = pcall(player_manager.local_player, player_manager, 1)
-
-		player = success and value or nil
-	end
 
 	if player and not player.__deleted and type(player.character_id) == "function" then
 		local success, value = pcall(player.character_id, player)
@@ -181,7 +177,7 @@ function AutomaticDiscard.new(transaction, dependencies)
 	end
 
 	local function context_is_current(mod, token, character_id)
-		if state.token ~= token or not enabled(mod) or not is_morningstar() then
+		if state.token ~= token or not enabled(mod) or not is_morningstar() or not mod.hub_work_ready74() then
 			return false
 		end
 
@@ -190,23 +186,62 @@ function AutomaticDiscard.new(transaction, dependencies)
 		return current_character_id == character_id
 	end
 
-	local function fetch_inventory_promise(gear_service, character_id)
-		if not gear_service or type(gear_service.fetch_inventory) ~= "function" then
-			return nil, "GearService.fetch_inventory is unavailable"
-		end
-
-		local success, promise = pcall(gear_service.fetch_inventory, gear_service, character_id)
-
-		if not success then
-			return nil, promise
-		end
-
-		if not promise or type(promise.next) ~= "function" or type(promise.catch) ~= "function" then
-			return nil, "GearService.fetch_inventory returned no compatible promise"
-		end
-
-		return automatic:track_read_promise(promise)
-	end
+    -- Match native unfiltered fetch_inventory ownership and UUID semantics.
+    -- Raw native acquisition remains owned by GearService; expensive Lua item
+    -- construction and policy passes run only in optional continuation slices.
+    local function fetch_inventory_promise(gear_service, character_id, mod, token)
+        local m=Managers;local backend=m and m.backend;local save=m and m.save
+        if not gear_service or type(gear_service.fetch_gear)~="function" or not backend or not save then
+            return nil,"NATIVE_INVENTORY_UNAVAILABLE75"
+        end
+        local function identity()
+            local saved,account,b,s,auth=AutomaticDiscard.native85.account_scope85()
+            if account and b==backend and s==save then return account,saved,MasterItems75.get_cached_version(),auth end
+        end
+        local ok,account,saved,master,auth=pcall(identity)
+        local generation=mod.penance_inventory_generation67()
+        local serial=mod.background_gear_serial75()
+        local setting=mod._bi_discard_generation75 or 0
+        if not ok or not account or not saved or account=="default" or saved=="default" or account=="" or saved==""
+            or master==nil or generation==nil then return nil,"NATIVE_INVENTORY_IDENTITY_UNKNOWN75" end
+        local function owner_current()
+            local managers=Managers
+            if not context_is_current(mod,token,character_id) or not managers or managers.backend~=backend or managers.save~=save
+                or not managers.data_service or managers.data_service.gear~=gear_service or (mod._bi_discard_generation75 or 0)~=setting then return false end
+            local checked,a,d,v,g=pcall(identity)
+            return checked and a==account and d==saved and v==master and g==auth
+        end
+        local function valid()
+            return owner_current() and mod.penance_inventory_generation67()==generation and mod.background_gear_serial75()==serial
+        end
+        local success,promise=pcall(gear_service.fetch_gear,gear_service)
+        if not success or not promise or type(promise.next)~="function" or type(promise.catch)~="function" then
+            return nil,success and "NATIVE_INVENTORY_PROMISE_UNKNOWN75" or promise
+        end
+        return automatic:track_read_promise(promise):next(function(raw_items)
+            if type(raw_items)~="table" or not valid() then return Promise75.rejected("NATIVE_INVENTORY_STALE75") end
+            return mod.background_process75("discard",valid,function(tick)
+                local items={}
+                local ok,definitions=pcall(MasterItems75.get_cached)
+                local classify=ok and mod.penance_raw_item_type81
+                for key,raw in pairs(raw_items) do
+                    tick()
+                    if type(raw)~="table" then error("NATIVE_GEAR_ROW_UNKNOWN75") end
+                    if not raw.characterId or raw.characterId==character_id then
+                        local kind=classify and classify(raw,definitions)
+                        -- Generic discard can only select weapons. Keep unknown
+                        -- rows on the native path and all eligible type levels.
+                        if type(kind)~="string" or kind=="WEAPON_MELEE" or kind=="WEAPON_RANGED" then
+                            local id=raw.uuid or key
+                            local item=mod.penance_resolve_item74(raw,id)
+                            if item then items[id]=item end
+                        end
+                    end
+                end
+                return items
+            end)
+        end),nil,valid,owner_current
+    end
 
 	local function notify_result(mod, candidates, result)
 		local total_rewards = {}
@@ -280,12 +315,12 @@ function AutomaticDiscard.new(transaction, dependencies)
 
 		local gear_service = Managers and Managers.data_service and Managers.data_service.gear
 
-		if not gear_service or type(gear_service.fetch_inventory) ~= "function" or type(gear_service.delete_gear_batch) ~= "function" then
+		if not gear_service or type(gear_service.fetch_gear) ~= "function" or type(gear_service.delete_gear_batch) ~= "function" then
 			release_mutation_pipeline(transaction_token)
 			return
 		end
 
-		local fetch_promise, fetch_error = fetch_inventory_promise(gear_service, character_id)
+		local fetch_promise, fetch_error, valid75, owner75 = fetch_inventory_promise(gear_service, character_id, mod, token)
 
 		if not fetch_promise then
 			info(mod, "Final revalidation could not start: " .. error_text(fetch_error))
@@ -293,36 +328,30 @@ function AutomaticDiscard.new(transaction, dependencies)
 			return
 		end
 
-		local continuation = fetch_promise:next(function(items)
-			if not context_is_current(mod, token, character_id) or type(items) ~= "table" then
-				release_mutation_pipeline(transaction_token)
-				return
-			end
-
-			local protection, protection_error = protection_snapshot(character_id)
-
-			if not protection then
-				info(mod, "Final revalidation stopped safely because " .. error_text(protection_error) .. ".")
-				release_mutation_pipeline(transaction_token)
-
-				return
-			end
-
-			local candidates = type(dependencies.candidates_from_items) == "function" and dependencies.candidates_from_items(mod, items, protection.equipped_gear_ids, captured_ids, protection.favorite_gear_ids) or {}
-			local gear_ids = {}
-			local notification_candidates = {}
-
-			for index = 1, #candidates do
-				local candidate = candidates[index]
-                if allow_generic_auto_discard146(mod,candidate) and #gear_ids<CleanupSafety28.max_batch then
-                    gear_ids[#gear_ids+1]=candidate.gear_id
-                    -- No full item retained across the native DELETE promise.
-                    notification_candidates[#notification_candidates+1]={
-                        gear_id=candidate.gear_id,rarity=candidate.rarity}
+        local continuation = fetch_promise:next(function(items)
+            return mod.background_process75("discard",function()
+                return valid75() and automatic._transaction:is_current("automatic",transaction_token)
+            end,function(tick)
+                local protection,why=protection_snapshot(character_id)
+                if not protection then error(why) end
+                local gear_ids,notification_candidates={},{}
+                local accept=function(candidate)
+                    if #gear_ids<CleanupSafety28.max_batch and allow_generic_auto_discard146(mod,candidate) then
+                        gear_ids[#gear_ids+1]=candidate.gear_id
+                        notification_candidates[#notification_candidates+1]={gear_id=candidate.gear_id,rarity=candidate.rarity}
+                    end
+                    -- No duplicate full candidate table in the final pass.
+                    return false
                 end
-			end
-			candidates = nil
-			items = nil
+                if type(dependencies.candidates_from_items_detailed)~="function" then error("DISCARD_POLICY_UNKNOWN75") end
+                dependencies.candidates_from_items_detailed(mod,items,protection.equipped_gear_ids,captured_ids,protection.favorite_gear_ids,tick,accept)
+                return {ids=gear_ids,notifications=notification_candidates,protected=protection.equipped_gear_ids}
+            end)
+        end):next(function(batch)
+            if not valid75() or not automatic._transaction:is_current("automatic",transaction_token) then
+                release_mutation_pipeline(transaction_token);return
+            end
+            local gear_ids,notification_candidates=batch.ids,batch.notifications
 
 			info(mod, string.format("Revalidated %d candidate(s) immediately before deletion.", #gear_ids))
 
@@ -337,12 +366,16 @@ function AutomaticDiscard.new(transaction, dependencies)
                 return
             end
             local delete_ok, delete_promise = pcall(CleanupSafety28.delete_verified, mod, gear_service, tostring(character_id), gear_ids, function(ids)
-                if not context_is_current(mod,token,character_id) or cleanup_mode28(mod)=="DRY_RUN"
+                if not owner75() or cleanup_mode28(mod)=="DRY_RUN"
                     or not automatic._transaction:is_current("automatic",transaction_token) then
                     return false,"DELETE_AUTOMATIC_CONTEXT_CHANGED"
                 end
                 local current,why=protection_snapshot(character_id)
                 if not current then return false,why end
+                -- Equipped maxima are part of policy. Do not dispatch a
+                -- classification made against a different protected loadout.
+                for id in pairs(batch.protected) do if not current.equipped_gear_ids[id] then return false,"DELETE_PROTECTED_LOADOUT_CHANGED75" end end
+                for id in pairs(current.equipped_gear_ids) do if not batch.protected[id] then return false,"DELETE_PROTECTED_LOADOUT_CHANGED75" end end
                 for _,id in ipairs(ids) do
                     if current.equipped_gear_ids[id] or current.favorite_gear_ids[id] then
                         return false,"DELETE_EQUIPPED_FAVORITE_OR_PRESET_CHANGED"
@@ -591,9 +624,13 @@ function AutomaticDiscard.new(transaction, dependencies)
 		self:cancel_read_promise()
 		state.token = state.token + 1
 
-		if not state.mutation_pipeline_inflight then
-			self._transaction:release("automatic")
-		end
+        if state.mutation_pipeline_inflight and not state.delete_inflight then
+            -- Cancelled native reads do not invoke catches. No destructive
+            -- chain has been handed off: retire only this pre-dispatch lease.
+            release_mutation_pipeline(state.mutation_transaction_token)
+        elseif not state.mutation_pipeline_inflight then
+            self._transaction:release("automatic")
+        end
 
 		state.elapsed = 0
 		state.fetch_attempts = 0
@@ -611,7 +648,7 @@ function AutomaticDiscard.new(transaction, dependencies)
 			if state.read_elapsed >= AUTOMATIC_DISCARD_READ_TIMEOUT then
 				self:cancel_read_promise()
 
-				if state.mutation_pipeline_inflight then
+				if state.mutation_pipeline_inflight and not state.delete_inflight then
 					local transaction_token = state.mutation_transaction_token
 					info(mod, "Final revalidation timed out safely; no delete request was dispatched.")
 					release_mutation_pipeline(transaction_token)
@@ -711,22 +748,36 @@ function AutomaticDiscard.new(transaction, dependencies)
 
 		local gear_service = Managers and Managers.data_service and Managers.data_service.gear
 
-		if not gear_service or type(gear_service.fetch_inventory) ~= "function" then
+		if not gear_service or type(gear_service.fetch_gear) ~= "function" then
 			return
 		end
+		-- Do not invalidate an in-flight native inventory read for an optional scan.
+        if GameParameters and GameParameters.enable_backend_gear_cache==true
+            and gear_service._backend_gear_promise then return end
 		if not Memory57.admit(mod) then return end
+        if type(mod.hub_work_ready74)=="function" and not mod.hub_work_ready74() then return end
+        if type(mod.penance_background_claim74)=="function" and not mod.penance_background_claim74("discard") then return end
 
 		local token = state.token
+        local perf74,started74,mode74
+        if type(mod.penance_background_start74)=="function" then perf74,started74,mode74=mod.penance_background_start74() end
 
 		state.started = true
 		state.fetch_attempts = state.fetch_attempts + 1
 
-		if type(gear_service.invalidate_gear_cache) == "function" then
-			gear_service:invalidate_gear_cache()
-		end
+		local pa=type(get_mod)=="function" and get_mod("PenanceAdvisor") or nil
+        local builder=pa and pa:is_enabled() and pa.smart_penance_preset_builder
+        local reused=false
+        if builder and type(builder.inventory_witness75)=="function" then
+            local ok,qualified=pcall(builder.inventory_witness75,character_id,gear_service)
+            reused=ok and qualified==true
+        end
+        if not reused and type(gear_service.invalidate_gear_cache)=="function" then gear_service:invalidate_gear_cache()
+        elseif reused and mod._bi_performance74 then mod._bi_performance74.discard_native_cache_reuse75=(mod._bi_performance74.discard_native_cache_reuse75 or 0)+1 end
 
 		info(mod, string.format("Starting inventory scan attempt %d.", state.fetch_attempts))
-		local fetch_promise, fetch_error = fetch_inventory_promise(gear_service, character_id)
+		local fetch_promise, fetch_error, valid75, owner75 = fetch_inventory_promise(gear_service, character_id, mod, token)
+        if type(mod.penance_background_end74)=="function" then mod.penance_background_end74(perf74,"discard",started74,mode74) end
 
 		if not fetch_promise then
 			state.started = false
@@ -736,48 +787,22 @@ function AutomaticDiscard.new(transaction, dependencies)
 			return
 		end
 
-		local continuation = fetch_promise:next(function(items)
-			if not context_is_current(mod, token, character_id) then
-				return
-			end
-
-			if type(items) ~= "table" then
-				info(mod, "Inventory scan returned no item table; scheduling a bounded retry.")
-				state.started = false
-				state.elapsed = 0
-				state.scheduled = state.fetch_attempts < AUTOMATIC_DISCARD_MAX_FETCH_ATTEMPTS
-
-				return
-			end
-
-			state.scheduled = false
-			local protection, protection_error = protection_snapshot(character_id)
-
-			if not protection then
-				info(mod, "Inventory scan stopped safely because " .. error_text(protection_error) .. "; scheduling a bounded retry.")
-				state.started = false
-				state.elapsed = 0
-				state.scheduled = state.fetch_attempts < AUTOMATIC_DISCARD_MAX_FETCH_ATTEMPTS
-
-				return
-			end
-
-			local candidates, excluded_errors, first_error = {}, 0, nil
-
-			if type(dependencies.candidates_from_items_detailed) == "function" then
-				candidates, excluded_errors, first_error = dependencies.candidates_from_items_detailed(mod, items, protection.equipped_gear_ids, nil, protection.favorite_gear_ids)
-			end
-
-            if mod:get("automatic_curio_godroll_enabled")==true
-              and mod:get("automatic_curio_godroll_cleanup_weaker_copies")==true then
-                local protected={}
-                for _,candidate in ipairs(candidates) do
-                    if allow_generic_auto_discard146(mod,candidate) then
-                        protected[#protected+1]=candidate
-                    end
+        local continuation = fetch_promise:next(function(items)
+            return mod.background_process75("discard",valid75,function(tick)
+                local protection,why=protection_snapshot(character_id)
+                if not protection then error(why) end
+                local accept
+                if mod:get("automatic_curio_godroll_enabled")==true and mod:get("automatic_curio_godroll_cleanup_weaker_copies")==true then
+                    accept=function(item) return allow_generic_auto_discard146(mod,item) end
                 end
-                candidates=protected
-            end
+                if type(dependencies.candidates_from_items_detailed)~="function" then error("DISCARD_POLICY_UNKNOWN75") end
+                local candidates,errors,first=dependencies.candidates_from_items_detailed(mod,items,protection.equipped_gear_ids,nil,protection.favorite_gear_ids,tick,accept)
+                return {candidates=candidates,errors=errors,first=first}
+            end)
+        end):next(function(result)
+            if not valid75() then error("DISCARD_CLASSIFICATION_STALE75") end
+            state.scheduled=false
+            local candidates,excluded_errors,first_error=result.candidates,result.errors,result.first
 
 			if excluded_errors > 0 then
 				info(mod, string.format("Safety-excluded %d unreadable item(s). First error: %s", excluded_errors, error_text(first_error)))

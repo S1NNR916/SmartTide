@@ -303,6 +303,28 @@ return function(shared)
         return out
     end
 
+    -- Called only by the already-budgeted Defense comparison, for its exact
+    -- existing target. Do not select, fire, inject, or modify the aim target.
+    function shared._contact_ordinary72(unit,target,breed,name,pos,fwd,stop,now)
+        if not target or not target.unit or not pos or not fwd or not stop or stop() then return nil end
+        local wp=_weapon_aim_profile(unit,true)
+        if not wp or not wp.known or not wp.contact_root72 or not wp.contact_normal49 then return nil end
+        local maximum=wp.safe_max_native_range63
+        if type(maximum)~='number' or maximum<=0 then return nil end
+        local hp=_current_health(target.unit)
+        if type(now)~='number' or type(hp)~='number' or hp<=0 or hp>=math.huge then return nil end
+        local points=_final_damage_candidates(pos,fwd,maximum,target.unit,name,breed,wp,nil,nil,stop)
+        local best
+        for _,c in ipairs(points or {}) do
+            if stop() then return nil end
+            local dmg=_damage_cache_estimate(unit,target.unit,breed,c,wp)
+            if type(dmg)=='number' and dmg>0 and dmg<math.huge and (not best or dmg>best.damage) then
+                best={owner=unit,unit=target.unit,template=wp.contact_template49,context=wp.contact_context49,start=wp.contact_start49,
+                    action=wp.contact_action49,at=now,damage=dmg,health=hp,zone=c.hit_zone,armor=c.armor_type,root72=true}
+            end
+        end
+        return not stop() and best or nil
+    end
     function _damage_switch_threshold(saved, wp, disabler, movement_deg, holding)
         local pellet = wp and wp.pellet == true
         local threshold

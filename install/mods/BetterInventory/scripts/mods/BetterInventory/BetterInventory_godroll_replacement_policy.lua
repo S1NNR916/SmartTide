@@ -20,7 +20,7 @@ end
 -- HOTFIX107. Mastery belongs to the weapon pattern, not the displayed Mk.
 -- The scan sets a fresh snapshot from the native, read-only get_all_masteries API.
 -- Unknown state deliberately blocks replacement purchases but not first-Mk buys.
-local function set_masteries_by_pattern(all_masteries)
+local function set_masteries_by_pattern(all_masteries,current)
     mastery_complete_by_pattern = {}
     for _, data in pairs(type(all_masteries) == "table" and all_masteries or {}) do
         if type(data) == "table" and type(data.mastery_id) == "string" then
@@ -31,7 +31,16 @@ local function set_masteries_by_pattern(all_masteries)
             maximum = max_ok and tonumber(maximum) or 0
             local level = tonumber(data.mastery_level)
             if level and maximum and maximum > 0 then
-                mastery_complete_by_pattern[data.mastery_id] = level >= maximum
+                if level<maximum then
+                    mastery_complete_by_pattern[data.mastery_id]=false
+                else
+                    local cap_ok,cap=pcall(Mastery.get_current_expertise_cap,data)
+                    local rewards_ok,rewards=pcall(Mastery.get_unclaimed_rewards,data)
+                    if data.claimed_level==maximum-1 and cap_ok and cap==MAX_POWER
+                        and rewards_ok and type(rewards)=='table' and next(rewards)==nil then
+                        mastery_complete_by_pattern[data.mastery_id]=true
+                    end
+                end
             end
         end
     end
@@ -46,7 +55,8 @@ local function set_masteries_by_pattern(all_masteries)
             account_id = account_ok and value ~= nil and tostring(value) or nil
         end
         mod._hf107_weapon_masteries = { account_id = account_id,
-            by_pattern = mastery_complete_by_pattern }
+            revision100=mod._bi_economic_revision53 or 0, by_pattern = mastery_complete_by_pattern,
+            witness101=all_masteries,current101=current }
     end
 end
 
@@ -65,7 +75,11 @@ local function mastery_complete_for_item(item)
     local shared = nil
     if type(get_mod) == "function" then
         local ok, mod = pcall(get_mod, "BetterInventory")
-        if ok and type(mod) == "table" then shared = mod._hf107_weapon_masteries end
+        if ok and type(mod) == "table" then
+            shared = mod._hf107_weapon_masteries
+            if type(shared)=='table' and (shared.revision100~=(mod._bi_economic_revision53 or 0)
+                or type(shared.current101)~='function' or not shared.current101(shared.witness101)) then return nil end
+        end
     end
     if type(shared) == "table" then
         local save = Managers and Managers.save
@@ -717,7 +731,7 @@ end
 local function evaluate_acquisition(old_item,new_item,price,currency,context)
     local progression=context and context.progression62==true
     if price~=nil and item_level(new_item)<300 and not progression then return {ok=false,reason="REPLACEMENT_POWER_BELOW_300"} end
-    local separate_marks=progression and currency=='marks' and finite_nonnegative43(price)
+    local separate_marks=currency=='marks' and finite_nonnegative43(price) and price>0
     if price~=nil and currency~="credits" and not separate_marks then return {ok=false,reason="PURCHASE_QUOTE_UNKNOWN"} end
     if type(context)=="table" and context.template and
         (not old_item or not new_item or old_item.weapon_template~=context.template or new_item.weapon_template~=context.template) then

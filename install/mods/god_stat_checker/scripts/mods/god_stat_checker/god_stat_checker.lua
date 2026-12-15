@@ -1326,8 +1326,8 @@ local function highest_potential(item, stat_name, raw, previewed, expertise)
 end
 
 -- display_name -> whole percent, rounded the same way the item card rounds it.
-local function get_stat_percentages(item)
-	local strict_schema = WeaponData.source_rules36 and WeaponData.source_rules36[item.weapon_template]
+local function get_stat_percentages(item,strict_inventory98)
+	local strict_schema = strict_inventory98==true or WeaponData.source_rules36 and WeaponData.source_rules36[item.weapon_template]
 	local stats = get_comparing_stats(item)
 
 	if not stats then
@@ -1672,7 +1672,7 @@ local function sibling_stats_match(sibling_template, percentages)
 	return count == 5
 end
 
-local function evaluate_item(item, archetype_name)
+local function evaluate_item(item, archetype_name,strict_inventory98)
 	local options = dump_options_for(item.weapon_template, archetype_name)
 
 	-- Unknown weapon: stay out of the way entirely rather than guess.
@@ -1680,7 +1680,7 @@ local function evaluate_item(item, archetype_name)
 		return nil
 	end
 
-	local percentages, rating = get_stat_percentages(item)
+	local percentages, rating = get_stat_percentages(item,strict_inventory98)
 
 	if not percentages then
 		return nil
@@ -2314,7 +2314,7 @@ end
 -- operative who owns that storefront, not whichever operative happens to be
 -- logged in locally. Keeping the normal get_verdict wrapper below preserves
 -- the existing DMF/public API while making that ownership context explicit.
-mod.get_verdict_for_archetype = function (item, archetype_name)
+mod.get_verdict_for_archetype = function (item, archetype_name,strict_inventory98)
 	if not item then
 		return nil
 	end
@@ -2361,6 +2361,7 @@ mod.get_verdict_for_archetype = function (item, archetype_name)
 	if not new_mark_schema36(item, archetype_name) then return nil end
 
 	local cache_key = cache_key_for(item, archetype_name)
+    if cache_key and strict_inventory98==true then cache_key=cache_key.."|inventory98" end
 
 	if cache_key then
 		local cached = verdict_cache[cache_key]
@@ -2370,7 +2371,7 @@ mod.get_verdict_for_archetype = function (item, archetype_name)
 		end
 	end
 
-	local verdict = evaluate_item(item, archetype_name)
+	local verdict = evaluate_item(item, archetype_name,strict_inventory98)
 
 	if cache_key then
 		if verdict_cache_count >= VERDICT_CACHE_LIMIT then

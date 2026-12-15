@@ -1,5 +1,5 @@
 local mod = get_mod("BetterInventory")
-if type(mod.info)=="function" then mod:info("NEXT68.1_SOURCE_ID release=SMARTFAMILY_NEXT68.1 source_sha256=9f116fdb451fb24d5feece7e433c0cc15e1ba60fefaf7be055b4d6e8843426cd revision=18 build=R9_SMM_143_FIX_B18") end
+if type(mod.info)=="function" then mod:info("NEXT68.1_SOURCE_ID release=SMARTFAMILY_NEXT68.1 source_sha256=28dac841fb7b269269b7b9eae756df99efcf186d99424fbf00e08bbd46c9fd7e revision=18 build=R9_SMM_143_FIX_B18") end
 -- Favorite provenance is trusted only during this observed runtime. Favorites
 -- may have been edited while the mod was absent; old certificates are not proof
 -- of user consent. This clears metadata only, never an item's Favorite flag.
@@ -652,15 +652,439 @@ mod.auto_crafter_is_busy = function()
 	return ok and busy == true
 end
 
-mod.penance_read_conflict66 = function()
-    local s=AutoCrafter.snapshot()
-    return AccountMutationGuard.has_pending() or type(s)~="table" or s.operation_inflight==true
-        or s.operation_quarantined==true or (tonumber(s.auxiliary_inflight_count) or 0)>0
+mod.penance_read_conflict66 = function(write)
+    return AccountMutationGuard.has_pending() or AutoCrafter.penance_conflict74(write==true)
         or (type(AccountMutationGuard.wallet_pending66)=="function" and AccountMutationGuard.wallet_pending66())
 end
 
-mod.progression_mastery_tracks68=function()
-    return AccountMutationGuard.read_progression68(Managers and Managers.data_service and Managers.data_service.mastery)
+-- Shared optional starts only. Existing requests, receipts and native writes
+-- never depend on this cooperative admission port.
+mod.hub_work_ready74=function()
+    local ui=Managers and Managers.ui
+    if not ui or type(ui.get_current_sub_state_name)~="function" then return false end
+    if ui:get_current_sub_state_name()~="GameplayStateRun" then return false end
+    local gm=Managers and Managers.state and Managers.state.game_mode
+    if not gm or type(gm.game_mode_name)~="function" then return false end
+    local mode=gm:game_mode_name()
+    if mode~="hub" and mode~="hub_singleplay" then return false end
+    local progression=Managers and Managers.progression
+    if not progression or type(progression.is_fetching_session_report)~="function" then return false end
+    local ok,fetching=pcall(progression.is_fetching_session_report,progression)
+    return ok and fetching==false
+end
+do
+    local Promise75=require("scripts/foundation/utilities/promise")
+    local Memory75=mod:io_dofile("BetterInventory/scripts/mods/BetterInventory/BetterInventory_memory_budget57")
+    local queue,standalone,waiting104={},{},{}
+    local cursor=0
+    local function count(key,n)
+        local stats=mod._bi_performance74
+        if stats then stats[key]=(stats[key] or 0)+(n or 1) end
+    end
+    local function shared()
+        local pa=type(get_mod)=="function" and get_mod("PenanceAdvisor") or nil
+        return pa and pa:is_enabled() and pa.performance73 or nil
+    end
+    local function frame()
+        local tm=Managers and Managers.time
+        if tm and type(tm.time)=="function" then
+            local ok,t=pcall(tm.time,tm,"main")
+            if ok and type(t)=="number" and t==t and math.abs(t)<math.huge then return t,tm end
+        end
+    end
+    local function menu_ready()
+        local ui=Managers and Managers.ui
+        return mod:get("automatic_curio_scan_operative_selection")==true and ui
+            and type(ui.view_active)=="function" and ui:view_active("main_menu_view")==true
+    end
+    local function ready(menu)
+        return mod.hub_work_ready74() or menu==true and menu_ready()
+    end
+    mod.background_ready75=ready
+    local function schedule_time()
+        local ok,v=pcall(function() return Application.time_since_launch() end)
+        if ok and type(v)=="number" and v==v and v>=0 and v<math.huge then return v end
+    end
+    local function work_clock()
+        if Application and type(Application.query_performance_counter)=="function"
+            and type(Application.time_since_query)=="function" then
+            local ok,h=pcall(Application.query_performance_counter)
+            if ok and h~=nil then return h,"QPC" end
+        end
+        if os and type(os.clock)=="function" then
+            local ok,t=pcall(os.clock);if ok and type(t)=="number" then return t,"OS_WORK" end
+        end
+        return nil,"COUNT_ONLY"
+    end
+    local function elapsed(handle,mode)
+        local ok,v
+        if mode=="QPC" then ok,v=pcall(Application.time_since_query,handle)
+        elseif mode=="OS_WORK" then ok,v=pcall(os.clock);if ok and type(v)=="number" then v=(v-handle)*1000 end end
+        if ok and type(v)=="number" and v==v and v>=0 and v<math.huge then return v end
+    end
+    mod.background_begin75=function()
+        local t,tm=frame()
+        -- In standalone mode only this update opens the fallback epoch.
+        if t==nil or t~=standalone.frame or tm~=standalone.timer then
+            standalone.frame=t;standalone.timer=tm;standalone.used=false
+        end
+        local now=mod.hub_work_ready74()
+        if standalone.hub_ready~=now then standalone.hub_ready=now;count(now and "hub_ready75" or "hub_not_ready75") end
+        local t=schedule_time()
+        if not shared() and t and (not standalone.next_report or t>=standalone.next_report) then
+            standalone.next_report=t+30
+            local words={}
+            for k,v in pairs(mod._bi_performance74 or {}) do if type(v)=="number" then words[#words+1]=k.."="..tostring(v) end end
+            table.sort(words)
+            mod:info("BETTERINVENTORY PERF75 scheduler=STANDALONE frame=%s count_limit=16 work_target_ms=3 %s",tostring(tm~=nil and "NATIVE_MAIN" or "UPDATE_FALLBACK"),table.concat(words," "))
+        end
+    end
+    mod.penance_background_claim74=function(kind,menu)
+        if not ready(menu) then return false end
+        local perf=shared()
+        if perf and type(perf.claim_external74)=="function" then
+            local ok,allowed=pcall(perf.claim_external74,kind)
+            if not ok then count("scheduler_error_denial75");return false end
+            return allowed==true
+        end
+        if standalone.used~=false then return false end
+        standalone.used=true;count("scheduler_standalone75");return true
+    end
+    mod.penance_background_start74=function()
+        local perf=shared()
+        if perf and perf.claimed and type(perf.atomic_start74)=="function" then
+            local started,mode=perf.atomic_start74();return perf,started,mode
+        end
+    end
+    mod.penance_background_end74=function(perf,kind,started,mode)
+        if perf and perf.claimed==kind then perf.atomic_end74(kind,started,mode) end
+    end
+    local function finish(job,ok,value)
+        local resolve,reject,promise=job.resolve,job.reject,job.promise
+        if not resolve or not reject then return end
+        local valid,menu=job.valid,job.menu
+        job.thread=nil;job.valid=nil;job.run=nil;job.promise=nil
+        job.resolve=nil;job.reject=nil
+        -- Native cancellation is not rejection. Never run or settle a retired
+        -- consumer, and do not cancel the shared upstream native request.
+        if promise and not promise:is_pending() then count("response_invalidated75");return end
+        if ok and type(value)=="table" and rawget(value,"is_promise") then
+            if value:is_canceled() then
+                ok=false;value="OPTIONAL_RESPONSE_NESTED_CANCELLED104"
+            elseif value:is_pending() and promise then
+                -- Native cancel clears callbacks without rejecting an assimilating
+                -- parent. Observe this detached read in the SAME bounded pump.
+                waiting104[#waiting104+1]={promise=promise,native=value,reject=reject,valid=valid,menu=menu}
+                resolve(value)
+                return
+            end
+        end
+        count(ok and "response_completed75" or "response_invalidated75")
+        -- Executor resolve assimilates nested native Promises, unlike :resolve.
+        if ok then resolve(value) else reject(value) end
+    end
+    -- Promise callbacks only enqueue. Lua work runs in a separate coroutine
+    -- resumed by the update owner, never across native Promise xpcall.
+    mod.background_process75=function(kind,valid,run,menu)
+        count("response_arrived75")
+        if not ready(menu) then count("response_transition_rejected76");return Promise75.rejected("OPTIONAL_RESPONSE_NOT_READY76") end
+        if #queue+#waiting104>=12 then count("response_queue_full75");return Promise75.rejected("OPTIONAL_RESPONSE_QUEUE_FULL75") end
+        if not Memory75.admit(mod) then count("response_memory_hold75");return Promise75.rejected("OPTIONAL_RESPONSE_MEMORY_HOLD75") end
+        if type(valid)~="function" or type(run)~="function" then return Promise75.rejected("OPTIONAL_RESPONSE_CONTRACT_UNKNOWN104") end
+        local ok,current=pcall(valid)
+        if not ok or not current then return Promise75.rejected("OPTIONAL_RESPONSE_CONTEXT_CHANGED75") end
+        local job
+        -- Native class.new(self, ...) forwards only ... to Promise.init.
+        local promise=Promise75:new(function(resolve,reject)
+            job={kind=kind,valid=valid,resolve=resolve,reject=reject,menu=menu==true,ops=0}
+            job.thread=coroutine.create(function()
+                return run(function()
+                    job.ops=job.ops+1;count("response_rows75");count("response_rows_"..job.kind)
+                    local ms=elapsed(job.clock,job.clock_mode)
+                    -- Bound even when QPC is unavailable or frame-stable.
+                    if job.ops>=16 or ms and ms>=3 then coroutine.yield() end
+                end)
+            end)
+            queue[#queue+1]=job;count("response_queued75");count("response_queued_"..kind)
+            local stats=mod._bi_performance74
+            if stats then stats.response_active75=#queue;stats.response_peak75=math.max(stats.response_peak75 or 0,#queue) end
+        end)
+        if job then job.promise=promise end
+        return promise
+    end
+    local function retire_waiting104(reason)
+        for i=#waiting104,1,-1 do
+            local w=table.remove(waiting104,i)
+            if w.promise:is_pending() then w.reject(reason) end
+            count("response_invalidated75")
+        end
+    end
+    mod.background_pump75=function()
+        if #queue==0 and #waiting104==0 then return end
+        if not Memory75.admit(mod) then
+            retire_waiting104("OPTIONAL_RESPONSE_MEMORY_HOLD75")
+            for i=#queue,1,-1 do local job=table.remove(queue,i);finish(job,false,"OPTIONAL_RESPONSE_MEMORY_HOLD75") end
+            cursor=0;count("response_memory_hold75")
+            if mod._bi_performance74 then mod._bi_performance74.response_active75=0 end
+            return
+        end
+        for i=#waiting104,1,-1 do
+            local w=waiting104[i]
+            local ok,valid=pcall(w.valid)
+            if not w.promise:is_pending() then
+                table.remove(waiting104,i)
+                count(w.promise:is_fulfilled() and "response_completed75" or "response_invalidated75")
+            elseif not ok or not valid or not ready(w.menu) or w.native:is_canceled() then
+                table.remove(waiting104,i)
+                w.reject(w.native:is_canceled() and "OPTIONAL_RESPONSE_NESTED_CANCELLED104" or "OPTIONAL_RESPONSE_CONTEXT_CHANGED75")
+                count("response_invalidated75")
+            end
+        end
+        -- Invalidate without a work grant. No obsolete response may pin an
+        -- inventory/catalogue after its native owner or scan token disappears.
+        for i=#queue,1,-1 do
+            local job=queue[i];local ok,valid=pcall(job.valid)
+            if not ok or not valid or not ready(job.menu) or not job.promise:is_pending() then
+                table.remove(queue,i);finish(job,false,"OPTIONAL_RESPONSE_CONTEXT_CHANGED75")
+            end
+        end
+        local stats=mod._bi_performance74
+        if stats then stats.response_active75=#queue end
+        local n=#queue
+        if n==0 then cursor=0;return end
+        local t=schedule_time()
+        for i=1,n do
+            local job=queue[i]
+            if ready(job.menu) then
+                if t and (not job.eligible_since or job.eligible_since>t) then job.eligible_since=t end
+            else job.eligible_since=nil end
+        end
+        for offset=1,n do
+            local i=(cursor+offset-1)%n+1;local job=queue[i]
+            if ready(job.menu) and mod.penance_background_claim74(job.kind,job.menu) then
+                local perf=shared();job.ops=0;job.clock,job.clock_mode=work_clock()
+                count("response_resume75");count("response_resume_"..job.kind)
+                if stats and t and job.eligible_since then
+                    stats.response_wait_max_s75=math.max(stats.response_wait_max_s75 or 0,t-job.eligible_since)
+                    local key="response_wait_max_"..job.kind
+                    stats[key]=math.max(stats[key] or 0,t-job.eligible_since)
+                end
+                job.eligible_since=nil
+                local ok,value
+                if perf and perf.claimed==job.kind then ok,value=perf.resume(job.thread,job.kind)
+                else
+                    ok,value=coroutine.resume(job.thread)
+                    local ms=elapsed(job.clock,job.clock_mode)
+                    if ms and ms>0 then
+                        count("standalone_measured75");count("standalone_sum_ms75",ms);count("standalone_measured_"..job.kind);count("standalone_sum_ms_"..job.kind,ms)
+                        if stats then stats.standalone_max_ms75=math.max(stats.standalone_max_ms75 or 0,ms) end
+                    else count("standalone_unmeasured75");count("standalone_unmeasured_"..job.kind) end
+                end
+                job.clock=nil
+                if not ok or coroutine.status(job.thread)=="dead" then
+                    table.remove(queue,i);cursor=i-1
+                    local v_ok,valid=pcall(job.valid)
+                    if not v_ok or not valid then finish(job,false,"OPTIONAL_RESPONSE_CONTEXT_CHANGED75")
+                    else finish(job,ok,value) end
+                    if stats then stats.response_active75=#queue end
+                else cursor=i end
+                return
+            end
+        end
+        count("response_denied75")
+    end
+    mod.background_atomic75=function(kind,fn,...)
+        local perf=shared()
+        if perf and perf.claimed==kind then
+            local start,mode=perf.atomic_start74()
+            fn(...)
+            perf.atomic_end74(kind,start,mode)
+        else
+            local h,mode=work_clock();fn(...)
+            local ms=elapsed(h,mode)
+            if ms and ms>0 then count("standalone_atomic_ms75",ms) else count("standalone_atomic_unmeasured75") end
+        end
+    end
+    mod.background_cancel75=function()
+        retire_waiting104("OPTIONAL_RESPONSE_CANCELLED75")
+        for i=#queue,1,-1 do local job=table.remove(queue,i);finish(job,false,"OPTIONAL_RESPONSE_CANCELLED75") end
+        cursor=0
+        local stats=mod._bi_performance74;if stats then stats.response_active75=0 end
+    end
+end
+
+-- Read-only native item views, shared across qualified consumers. Never a
+-- completeness or ownership proof. Exact raw-row comparison permits reuse
+-- across equivalent native deep copies; weak values never pin full item graphs.
+do
+    local MasterItems74=require("scripts/backend/master_items")
+    local scope,serial,data_serial
+    serial=0;data_serial=0
+    mod.background_gear_serial75=function() return serial end
+    mod.background_gear_mutation75=function() return data_serial end
+    local stats={item_requests=0,item_reuse=0,item_materializations=0,
+        item_miss_scope=0,item_miss_new=0,item_miss_weak=0,item_miss_override=0,item_miss_row=0,item_miss_bound=0,
+        item_scope_context=0,item_scope_master=0,item_scope_generation=0,item_scope_mutation=0,item_cache_evictions=0,
+        gear_refresh_events81=0,gear_mutation_events81=0}
+    mod._bi_performance74=stats
+    local function gear_event82(service,refresh_only,character_delete)
+        if service~=(Managers and Managers.data_service and Managers.data_service.gear) then return end
+        serial=serial+1
+        if mod.craft_audit_invalidate81 then pcall(mod.craft_audit_invalidate81) end
+        if refresh_only then stats.gear_refresh_events81=stats.gear_refresh_events81+1
+        else
+            data_serial=data_serial+1
+            if scope then stats.item_scope_mutation=stats.item_scope_mutation+1 end
+            scope=nil
+            stats.gear_mutation_events81=stats.gear_mutation_events81+1
+            if character_delete then stats.gear_character_delete82=(stats.gear_character_delete82 or 0)+1 end
+        end
+    end
+    for _,method in ipairs({"on_gear_created","on_gear_updated","invalidate_gear_cache","reset"}) do
+        if type(GearService[method])=="function" then
+            local refresh_only=method=="invalidate_gear_cache"
+            mod:hook_safe(GearService,method,function(service) gear_event82(service,refresh_only,false) end)
+        end
+    end
+    -- A single owner for each native deletion event. The character path must
+    -- capture legacy customization records before the native cache is changed.
+    if type(GearService.on_gear_deleted)=="function" then
+        mod:hook_safe(GearService,"on_gear_deleted",function(service,gear_id)
+            gear_event82(service,false,false)
+            mod._bi_economic_revision53=(mod._bi_economic_revision53 or 0)+1
+            local subscriber=rawget(ItemCustomization,"storage_gear_deleted82")
+            if type(subscriber)=="function" and not pcall(subscriber,mod,gear_id) then
+                mod:warning("BI82 gear deletion storage subscriber failed")
+            end
+        end)
+    end
+    if type(GearService.on_character_deleted)=="function" then
+        mod:hook(GearService,"on_character_deleted",function(func,service,character_id,...)
+            local before=rawget(ItemCustomization,"storage_character_before82")
+            local after=rawget(ItemCustomization,"storage_character_after82")
+            local ok,ids=false,nil
+            if type(before)=="function" then ok,ids=pcall(before,mod,service,character_id) end
+            func(service,character_id,...)
+            gear_event82(service,false,true)
+            if ok and type(after)=="function" then
+                if not pcall(after,mod,ids) then mod:warning("BI82 character deletion storage subscriber failed") end
+            elseif type(before)=="function" then mod:warning("BI82 character deletion storage observation failed") end
+            -- Native 1.14.2 returns no values.
+        end)
+    end
+    mod.background_gear_deletion_enable82=function()
+        if type(mod.hook_enable)~="function" then return end
+        if type(GearService.on_gear_deleted)=="function" then mod:hook_enable(GearService,"on_gear_deleted") end
+        if type(GearService.on_character_deleted)=="function" then mod:hook_enable(GearService,"on_character_deleted") end
+    end
+    local function identity74(backend,save)
+        local saved,account,b,s,auth=Capabilities.account_scope85()
+        if account and b==backend and s==save then return account,saved,MasterItems74.get_cached_version(),auth end
+    end
+    -- Backend gear rows are plain JSON-like values. No signatures, clones or
+    -- metamethods; unknown/deep/oversized rows simply use fresh materialization.
+    local function equal_row76(a,b,depth,left)
+        if a==b then return true,left end
+        if depth>16 or left<1 then return false,-1 end
+        if type(a)~="table" or type(b)~="table" or getmetatable(a)~=nil or getmetatable(b)~=nil then return false,left end
+        for k,v in pairs(a) do
+            left=left-1
+            if left<0 or type(k)=="table" then return false,left end
+            local same; same,left=equal_row76(v,rawget(b,k),depth+1,left)
+            if not same then return false,left end
+        end
+        for k in pairs(b) do
+            left=left-1
+            if left<0 or rawget(a,k)==nil then return false,left end
+        end
+        return true,left
+    end
+    mod.penance_same_gear97=function(a,b)
+        return equal_row76(a,b,0,4096)==true
+    end
+    mod.penance_resolve_item74=function(raw,id,copy_raw83)
+        stats.item_requests=stats.item_requests+1
+        local m=Managers;local backend=m and m.backend;local save=m and m.save
+        local gear=m and m.data_service and m.data_service.gear
+        local generation=mod.penance_inventory_generation67()
+        local ok,account,saved,version,auth=false,nil,nil,nil,nil
+        if backend and save and gear and generation~=nil then ok,account,saved,version,auth=pcall(identity74,backend,save) end
+        if not ok or not account or not saved or account=="" or saved=="" or account=="default" or saved=="default" or version==nil
+            or type(raw)~="table" or id==nil then
+            scope=nil;stats.item_miss_scope=stats.item_miss_scope+1
+            stats.item_materializations=stats.item_materializations+1
+            if copy_raw83 and type(raw)=="table" then raw=table.clone(raw) end
+            return MasterItems74.get_item_instance(raw,id)
+        end
+        if not scope or scope.backend~=backend or scope.save~=save or scope.auth~=auth or scope.env~=rawget(_G,"BACKEND_ENV") or scope.account~=account or scope.saved~=saved or scope.gear~=gear
+            or scope.version~=version or scope.generation~=generation or scope.serial~=data_serial then
+            if scope then
+                if scope.backend~=backend or scope.save~=save or scope.auth~=auth or scope.env~=rawget(_G,"BACKEND_ENV") or scope.account~=account or scope.saved~=saved or scope.gear~=gear then
+                    stats.item_scope_context=stats.item_scope_context+1
+                elseif scope.version~=version then stats.item_scope_master=stats.item_scope_master+1
+                elseif scope.serial~=data_serial then stats.item_scope_mutation=stats.item_scope_mutation+1
+                else stats.item_scope_generation=stats.item_scope_generation+1 end
+            end
+            scope={backend=backend,save=save,auth=auth,env=rawget(_G,"BACKEND_ENV"),account=account,saved=saved,gear=gear,version=version,generation=generation,serial=data_serial,
+                size=0,items=setmetatable({},{__mode="v"}),slots={},keys={},cursor=0}
+        end
+        local item=scope.items[id]
+        if item and rawget(item,"__gear_id")==id and rawget(item,"__temp_overrides")==nil then
+            local old=rawget(item,"__gear")
+            local equal,left=equal_row76(old,raw,0,4096)
+            if equal and (not copy_raw83 or old~=raw) then
+                stats.item_reuse=stats.item_reuse+1
+                if old~=raw then stats.item_equivalent76=(stats.item_equivalent76 or 0)+1 end
+                return item
+            end
+            if left<0 then stats.item_miss_bound=stats.item_miss_bound+1
+            else stats.item_miss_row=stats.item_miss_row+1 end
+        elseif item then stats.item_miss_override=stats.item_miss_override+1
+        elseif scope.slots[id] then stats.item_miss_weak=stats.item_miss_weak+1
+        else stats.item_miss_new=stats.item_miss_new+1 end
+        -- A borrowed native row is classification evidence only. Native
+        -- MasterItems normalizes overrides in place; isolate every new item.
+        if copy_raw83 then raw=table.clone(raw) end
+        item=MasterItems74.get_item_instance(raw,id);stats.item_materializations=stats.item_materializations+1
+        if type(item)=="table" and rawget(item,"__gear")==raw and rawget(item,"__gear_id")==id then
+            -- Do not accumulate unbounded account inventory generations. At
+            -- capacity evict the oldest bounded index; weak values can be collected.
+            if not scope.slots[id] then
+                local index
+                if scope.size<1536 then
+                    scope.size=scope.size+1;index=scope.size
+                else
+                    index=scope.cursor%1536+1;scope.cursor=index
+                    local expired=scope.keys[index]
+                    scope.items[expired]=nil;scope.slots[expired]=nil
+                    stats.item_cache_evictions=stats.item_cache_evictions+1
+                end
+                scope.keys[index]=id;scope.slots[id]=index
+            end
+            scope.items[id]=item
+        end
+        return item
+    end
+end
+
+mod.penance_wallet_generation74=function()
+    if AccountMutationGuard.has_pending() or type(AccountMutationGuard.wallet_generation66)~="function"
+        or (type(AccountMutationGuard.wallet_pending66)=="function" and AccountMutationGuard.wallet_pending66()) then return nil end
+    return AccountMutationGuard.wallet_generation66()
+end
+mod.progression_mastery_tracks68=function(required)
+    local service=Managers and Managers.data_service and Managers.data_service.mastery
+    if type(required)=='table' then return AccountMutationGuard.read_required_progression96(service,required) end
+    return AccountMutationGuard.read_progression68(service)
+end
+mod.progression_requalify_tracks96=function(tracks,required)
+    return AccountMutationGuard.qualify_required96(Managers and Managers.data_service and Managers.data_service.mastery,tracks,required)
+end
+mod.progression_track_reasons100=function(tracks)
+    return AccountMutationGuard.progression_reasons100(tracks)
+end
+mod.progression_mastery_current101=function(tracks)
+    return AccountMutationGuard.progression_current101(tracks)
 end
 mod.progression_mastery_read67=function(pattern)
     return AccountMutationGuard.read_claim63(Managers and Managers.data_service and Managers.data_service.mastery,pattern)
@@ -837,26 +1261,81 @@ AccountMutationGuard.configure({
 	additional_busy = CurioAcquisition.consecration_busy,
     claim_ports63 = {
         acquire=Features.acquire_account_operation,release=Features.release_account_operation,
+        owner=Features.discard_owner,owner_age77=Features.account_operation_age77,
         is_current=Features.account_operation_is_current,
         context=CurioAcquisition.claim_recovery_ready63,
+        manual_ready99=function(offer)
+            if not CurioAcquisition.yield_native_reads99(mod,'native_manual_store99') then return false,'protected_owner_or_read' end
+            if AutoCrafter.is_busy() then
+                local state=AutoCrafter.snapshot()
+                if type(state)~='table' or state.operation_inflight or state.operation_quarantined
+                    or (tonumber(state.auxiliary_inflight_count) or 0)>0 then return false,'crafter_operation' end
+                AutoCrafter.interrupt_for_external_mutation('native_manual_store99')
+            end
+            if AutoCrafter.is_busy() or Features.discard_owner()~=nil then return false,'unretired_owner' end
+            return CurioAcquisition.manual_live_ready115()
+        end,
+        manual_settled108=function() CurioAcquisition.manual_settled108(mod) end,
+        yield_optional108=function() return CurioAcquisition.yield_native_reads99(mod,'native_manual_action108') end,
         native_ready65=function()
             -- Native report/view settlement does not depend on shop availability,
             -- the HUB, or unrelated read-only scans. The existing arbiter and
             -- actual native write fences remain authoritative.
-            if CurioAcquisition.claim_write_conflict68() then return false end
+            CurioAcquisition.yield_native_reads99(mod,'native_report_ready88')
+            local conflict,reason=CurioAcquisition.claim_write_conflict68(true)
+            if conflict then return false,reason end
             if AutoCrafter.is_busy() then
                 local state=AutoCrafter.snapshot()
                 if type(state)~="table" or state.operation_inflight or state.operation_quarantined
-                    or (tonumber(state.auxiliary_inflight_count) or 0)>0 then return false end
+                    or (tonumber(state.auxiliary_inflight_count) or 0)>0 then return false,"AUTOCRAFTER_WRITE_OR_QUARANTINE" end
                 if type(AutoCrafter.interrupt_for_external_mutation)=="function" then
                     AutoCrafter.interrupt_for_external_mutation("mastery.native_report_claim65")
                 end
             end
-            return Features.discard_owner()==nil and not AutoCrafter.is_busy()
-                and not CurioAcquisition.claim_write_conflict68()
+            if Features.discard_owner()~=nil then return false,"ACCOUNT_OPERATION_OWNER" end
+            if AutoCrafter.is_busy() then return false,"AUTOCRAFTER_READ_OR_UI_OWNER" end
+            conflict,reason=CurioAcquisition.claim_write_conflict68(true)
+            return not conflict,reason
         end,
-        external_busy=function()
-            return Features.discard_owner()~=nil or CurioAcquisition.claim_write_conflict68()
+        native_receipt_ready84=function(pattern)
+            local conflict,reason=CurioAcquisition.claim_write_conflict68(true,true,pattern)
+            return not conflict,reason
+        end,
+        earned_context86=function()
+            return mod:get('automatic_earned_mastery99')~=false and CurioAcquisition.earned_context86()
+        end,
+        earned_continue87=function()
+            return not mod.native_claim_priority76() and mod:get('automatic_earned_mastery99')~=false
+        end,
+        earned_dependency101=function()
+            return not CurioAcquisition.claim_dependency101(true)
+        end,
+        earned_receipt_ready123=function(pattern)
+            -- Read-only preflight: do not confuse an optional owner with a
+            -- durable dependency. The existing final port still rechecks
+            -- actual active owners, receipt and current native authority.
+            local conflict,reason=CurioAcquisition.claim_dependency101(true,true,pattern)
+            return not conflict,reason
+        end,
+        earned_discover86=function()
+            return mod:get('automatic_earned_mastery99')~=false and CurioAcquisition.earned_context86()
+                and not mod.native_claim_priority76() and not mod.penance_window_requested67()
+                and CurioAcquisition.memory57 and CurioAcquisition.memory57.admit(mod)
+        end,
+        earned_ready86=function()
+            if not CurioAcquisition.earned_context86() or mod.native_claim_priority76()
+                or AccountMutationGuard.has_pending() or AccountMutationGuard.wallet_pending66() then return false end
+            -- Establish journal independence before interrupting optional
+            -- owners. Actual owners are checked separately after the yield.
+            if CurioAcquisition.claim_dependency101(true,true) then return false end
+            if AutoCrafter.is_busy() then
+                local state=AutoCrafter.snapshot()
+                if type(state)~='table' or state.operation_inflight or state.operation_quarantined
+                    or (tonumber(state.auxiliary_inflight_count) or 0)>0 then return false end
+                AutoCrafter.interrupt_for_external_mutation('earned_track_ready100')
+            end
+            if AutoCrafter.is_busy() or not CurioAcquisition.yield_native_reads99(mod,'earned_track_ready88') then return false end
+            return Features.discard_owner()==nil and not CurioAcquisition.claim_write_conflict68(true)
         end,
         ready=function()
             return CurioAcquisition.claim_recovery_ready63() and not AutoCrafter.is_busy()
@@ -864,6 +1343,19 @@ AccountMutationGuard.configure({
         end,
     },
 })
+
+-- Native report claims take priority over new optional account leases.
+-- This is admission only, not a bypass of existing dispatched operations.
+mod.manual_store_priority108=function()
+    return AccountMutationGuard.manual_start108==true or Features.discard_owner()=='native_store_manual99'
+end
+mod.native_claim_priority76=function()
+    if AccountMutationGuard.manual_start108 then return true end
+    if type(AccountMutationGuard.native_waiting76)~="function" or AccountMutationGuard.native_waiting76() then return true end
+    local progression=Managers and Managers.progression
+    return progression and type(progression.is_fetching_session_report)=="function"
+        and progression:is_fetching_session_report()==true or false
+end
 
 -- Read-only bridge for PenanceAdvisor's existing mutation owner. The
 -- arbiter and unresolved inventory transactions remain authoritative.
@@ -875,15 +1367,33 @@ end
 mod.penance_write_conflict66=function(lease)
     local owner=Features.discard_owner()
     if lease~=nil and not mod.penance_lease_current67(lease) then return true end
-    return mod.penance_read_conflict66() or (owner~=nil and not mod.penance_lease_current67(lease))
+    if CurioAcquisition.sync_write_blocker64(mod) then return true end
+    return mod.penance_read_conflict66(true) or (owner~=nil and not mod.penance_lease_current67(lease))
         or CurioAcquisition.account_mutation_inflight()
 end
 -- Give an actually prepared managed proposal the next free scheduler turn.
 -- No token is taken during talent planning, and no existing write is cancelled.
+-- External preset builder asks before it even reads inventory. Only
+-- planning can ignore receipt count. The proposal window, write conflict
+-- and account lease still require a completely qualified managed write.
+mod.penance_receipt_hold84=function()
+    return CurioAcquisition.sync_write_blocker64(mod,true)
+end
 mod.penance_request_window67=function()
+    if CurioAcquisition.sync_write_blocker64(mod) then
+        mod._bi_penance_window_until67=nil;return false
+    end
+    if not mod.hub_work_ready74() or mod.native_claim_priority76() or mod.penance_read_conflict66(true) then return false end
+    CurioAcquisition.yield_owned_read86(mod,'managed_proposal_ready88')
+    if Features.discard_owner()~=nil or CurioAcquisition.account_mutation_inflight() then return false end
     if Application and type(Application.time_since_launch)=="function" then
         mod._bi_penance_window_until67=Application.time_since_launch()+2
+        return true
     end
+    return false
+end
+mod.penance_withdraw_window87=function()
+    mod._bi_penance_window_until67=nil
 end
 mod.penance_window_requested67=function()
     if Features.discard_owner()=="penance_managed67" then return true end
@@ -891,7 +1401,9 @@ mod.penance_window_requested67=function()
         and (mod._bi_penance_window_until67 or 0)>Application.time_since_launch() or false
 end
 mod.penance_acquire67=function()
-    if mod.penance_read_conflict66() or Features.discard_owner()~=nil or CurioAcquisition.account_mutation_inflight() then return nil end
+    if CurioAcquisition.sync_write_blocker64(mod) or not mod.hub_work_ready74() or mod.native_claim_priority76() then return nil end
+    CurioAcquisition.yield_owned_read86(mod,'managed_acquire88')
+    if mod.penance_read_conflict66(true) or Features.discard_owner()~=nil or CurioAcquisition.account_mutation_inflight() then return nil end
     if type(CurioAcquisition.defer_for_account_operation)=="function" then
         local ok,allowed=pcall(CurioAcquisition.defer_for_account_operation,mod,true)
         if not ok or allowed~=true then return nil end
@@ -923,6 +1435,8 @@ AutoCrafter.configure({
 			if AccountMutationGuard.has_pending and AccountMutationGuard.has_pending() then
 				return "a previous native account request is still settling"
 			end
+            local unscoped109=CurioAcquisition.sync_write_blocker64(mod)
+            if unscoped109 then return 'crafting wallet and participants not isolated: '..unscoped109 end
 			-- Only already-dispatched mutations are hard conflicts. Read-only scans,
 			-- scheduled passes, and unanswered discard prompts are safely deferred so
 			-- stale automation state cannot permanently lock Auto Crafter.
@@ -987,6 +1501,7 @@ AutoCrafter.configure({
 	ViewElementGrid = ViewElementGrid,
 })
 AccountMutationGuard.install_hooks(mod)
+
 
 local Runtime = no_op_module(mod:io_dofile("BetterInventory/scripts/mods/BetterInventory/BetterInventory_runtime"), "BetterInventory_runtime.lua", {
 	configure = function()
@@ -1121,6 +1636,7 @@ extend_runtime_callback("on_settings_reset", function()
 	return GodStatCheckerIntegration.on_settings_reset(mod)
 end)
 extend_runtime_callback("on_disabled", function()
+    if mod.background_cancel75 then mod.background_cancel75() end
 	if AccountMutationGuard.set_active then AccountMutationGuard.set_active(false) end
 	return CustomTier.on_disabled()
 end)
@@ -1128,6 +1644,7 @@ extend_runtime_callback("on_disabled", function()
 	return GodStatCheckerIntegration.on_disabled()
 end)
 extend_runtime_callback("on_unload", function()
+    if mod.background_cancel75 then mod.background_cancel75() end
 	if AccountMutationGuard.set_active then AccountMutationGuard.set_active(false) end
 	return CustomTier.on_disabled()
 end)

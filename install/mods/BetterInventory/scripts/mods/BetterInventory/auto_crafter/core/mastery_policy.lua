@@ -196,7 +196,37 @@ end
 -- The old complete-book planner is deliberately not used for account-wide
 -- allocation: it can fail to plan a future tier and misreport an entire family
 -- as complete. This function never assumes that future points are available.
-function MasteryPolicy.next_allocation(catalog, targets, costs, unlocked_points, mode)
+function MasteryPolicy.point_balance104(catalog,costs,unlocked_points,max_rank)
+    if type(catalog)~='table' or #catalog==0 or type(costs)~='table'
+        or type(max_rank)~='number' or max_rank<1 or max_rank~=math.floor(max_rank)
+        or type(unlocked_points)~='number' or unlocked_points<0
+        or unlocked_points~=math.floor(unlocked_points) then return nil end
+    local per_trait,spent=0,0
+    for rank=1,max_rank do
+        local cost=mastery_cost(costs,'tier_costs',rank)
+        local threshold=mastery_cost(costs,'tier_thresholds',rank)
+        if not cost or cost<=0 or cost~=math.floor(cost) or not threshold or threshold<0 then return nil end
+        per_trait=per_trait+cost
+    end
+    local ids={}
+    for _,blessing in ipairs(catalog) do
+        if type(blessing.id)~='string' or ids[blessing.id] or type(blessing.tiers)~='table' then return nil end
+        ids[blessing.id]=true
+        local ranks={}
+        for _,entry in ipairs(blessing.tiers) do
+            local rank=tonumber(entry.tier)
+            if not rank or rank<1 or rank>max_rank or rank~=math.floor(rank) or ranks[rank]
+                or (entry.status~='seen' and entry.status~='unseen') then return nil end
+            ranks[rank]=true
+            if entry.status=='seen' then spent=spent+mastery_cost(costs,'tier_costs',rank) end
+        end
+    end
+    local cap=math.min(unlocked_points,#catalog*per_trait)
+    if spent>cap then return nil end
+    return cap-spent,spent,cap
+end
+
+function MasteryPolicy.next_allocation(catalog, targets, costs, unlocked_points, mode, native_max_rank)
     if type(catalog) ~= "table" or type(costs) ~= "table"
         or type(costs.tier_costs) ~= "table" or next(costs.tier_costs) == nil
         or type(costs.tier_thresholds) ~= "table" or next(costs.tier_thresholds) == nil then
@@ -237,6 +267,12 @@ function MasteryPolicy.next_allocation(catalog, targets, costs, unlocked_points,
     end
     if #entries == 0 then return nil,"catalog_empty" end
     local budget = total-spent
+    if native_max_rank then
+        local available=MasteryPolicy.point_balance104(catalog,costs,total,native_max_rank)
+        if available==nil then return nil,'native_point_balance_unverified' end
+        budget=available
+        max_threshold=math.min(max_threshold,native_max_rank)
+    end
     if budget < 0 then return nil,"points_spent_exceed_claimed" end
     if budget == 0 then return nil,"no_available_points" end
 

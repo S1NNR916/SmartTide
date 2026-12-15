@@ -785,6 +785,47 @@ return function(shared)
         table.sort(all,function(a,b) return (a.distance or a[2])<(b.distance or b[2]) end)
         return all,nil,distance
     end
+    -- OFF99: apply the stock game hit-scan pass-through contract, not a
+    -- blanket player/collision filter. No change to native attack execution.
+    local ally_native99={
+        mass=require("scripts/utilities/attack/hit_mass"),
+        friendly=require("scripts/utilities/attack/friendly_fire"),
+        scan=require("scripts/utilities/attack/hit_scan"),
+        power=require("scripts/settings/damage/power_level_settings"),
+    }
+    function ally_native99.qualifies(owner,unit,zone,distance,config)
+        if not owner or not unit or not zone or zone:find('shield',1,true) or not HEALTH_ALIVE[unit]
+            or not Breed.is_player(Breed.unit_breed_or_nil(unit))
+            or Managers.state.extension:system("side_system"):is_ally(owner,unit)~=true
+            or Health.is_damagable(unit)~=true or Health.is_ragdolled(unit)~=false
+            or ally_native99.friendly.is_enabled(owner,unit,"ranged")~=false then return false end
+        if ally_native99.scan.inside_faded_player(Breed.unit_breed_or_nil(unit),distance)==true then return true end
+        local template=config and config.hit_scan_template
+        local damage=template and template.damage
+        local impact=damage and damage.impact
+        local dp=impact and impact.damage_profile
+        if not dp or config.use_charge or impact.destroy_on_impact
+            or impact.explosion_template or impact.armor_explosion or impact.hitmass_consumed_explosion
+            or impact.explode_on_minion_hit or impact.explode_once then return false end
+        local power=template.power_level or ally_native99.power.default_power_level
+        if not collision_finite28(power) then return false end
+        local lerp=DamageProfile.lerp_values(dp,owner)
+        -- Both native critical states and possible weakspot states must
+        -- agree: no consumed mass and no native armor/impact stop.
+        for crit=0,1 do
+            for weak=0,1 do
+                if ally_native99.mass.target_hit_mass(owner,unit,weak==1,crit==1,"ranged")~=0 then return false end
+            end
+            local attack,imp=DamageProfile.max_hit_mass(dp,power,1,lerp,crit==1,owner,"ranged")
+            if type(attack)~="number" or type(imp)~="number" or attack~=attack or imp~=imp
+                or attack<0 or imp<0 or ally_native99.mass.stopped_attack(unit,zone,attack,imp,impact)~=false then return false end
+        end
+        return true
+    end
+    function ally_native99.transparent(owner,unit,zone,distance,config)
+        local ok,value=pcall(ally_native99.qualifies,owner,unit,zone,distance,config)
+        return ok and value==true
+    end
     local function shot_first_hit30(from, direction, distance, preferred_target, profile, contacts29, forecast_config)
         local pw = _physics_world()
         if not pw then _ray_note("no_world"); return nil,nil,nil,nil,nil,nil,'no_world' end
@@ -911,6 +952,9 @@ return function(shared)
                 end
                 if not collides then
                     _ray_note("skip_noncolliding")
+                elseif kind=='SELECTED' and not contacts29 and not forecast_config and exact_zone29
+                    and ally_native99.transparent(local_unit,hit_unit,exact_zone29,hit_distance,config) then
+                    _ray_note("native_ally_pass99")
                 else
                     if contacts29 then
                         local x,y,z=Vector3.x(position),Vector3.y(position),Vector3.z(position)

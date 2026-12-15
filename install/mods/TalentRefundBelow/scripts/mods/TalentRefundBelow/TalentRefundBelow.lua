@@ -60,7 +60,7 @@ local function _node_has_points(tree, node, widget)
     return tier > 0 and "KNOWN_SELECTED" or "KNOWN_EMPTY", tier, maximum
 end
 
-local function snapshot(tree, widget)
+local function snapshot(tree, widget, specialization)
     if type(tree) ~= "table" or tree._is_own_player ~= true or tree._is_readonly
         or not tree._preview_player or type(tree._player) ~= "function" or tree:_player() ~= tree._preview_player
         or type(tree.get_active_layout) ~= "function" or type(tree._widgets_by_name) ~= "table"
@@ -71,12 +71,25 @@ local function snapshot(tree, widget)
         or #layout.nodes == 0 or #layout.nodes > 512 then return nil, "INVALID_NODE_CONTEXT" end
     local profile = type(tree._preview_player.profile) == "function" and tree._preview_player:profile()
     if not profile then return nil, "INVALID_NODE_CONTEXT" end
+    if specialization then
+        local archetype=profile.archetype
+        if tree._player_mode~=true or layout.name~="broker_stimm_tree" or layout.archetype_name~="broker"
+            or type(archetype)~="table" or archetype.name~="broker" or not finite_integer(profile.expertise_points)
+            or type(tree._max_layout_points)~="function" or tree:_max_layout_points()~=profile.expertise_points
+            or type(tree._node_points_spent)~="function" then return nil,"INVALID_SPECIALIZATION_CONTEXT76" end
+    elseif tree._player_mode~=true or type(tree._has_conflicting_abilities)~="function"
+        or not finite_integer(profile.talent_points) or type(tree._max_layout_points)~="function"
+        or tree:_max_layout_points()~=profile.talent_points or type(tree._node_points_spent)~="function" then
+        return nil,"MAIN_BUDGET_UNKNOWN77"
+    end
     for _, method in ipairs({"_points_available", "_can_remove_point_in_node", "_has_points_spent_in_parents",
-        "_node_availability_status", "_remove_node_point_on_widget", "_add_node_point_on_widget", "_has_conflicting_abilities"}) do
+        "_node_availability_status", "_remove_node_point_on_widget", "_add_node_point_on_widget"}) do
         if type(tree[method]) ~= "function" then return nil, "INVALID_NODE_CONTEXT" end
     end
     local a = {layout = layout, profile = profile, player = tree._preview_player, selection = tree._node_widget_tiers,
-        nodes = {}, tiers = {}, maximum = {}, widgets = {}, ordered = layout.nodes}
+        nodes = {}, tiers = {}, choices = {}, maximum = {}, widgets = {}, ordered = layout.nodes,
+        preset=tree._active_profile_preset_id,specialization=specialization==true,
+        budget=specialization and profile.expertise_points or profile.talent_points}
     -- Native point sums and removal/ability callbacks can inspect the whole layout.
     -- Validate every stored entry and every graph edge before ANY custom removal.
     for i = 1, #layout.nodes do
@@ -86,10 +99,17 @@ local function snapshot(tree, widget)
             or type(n.children) ~= "table" or not finite_integer(n.cost) or not finite_integer(n.max_points or 0) then
             return nil, "INVALID_NODE_CONTEXT"
         end
+        if specialization and ((n.type~="broker_stimm" and n.type~="start")
+            or n.target_slot~=nil or type(n.choices)=="table" and next(n.choices)~=nil
+            or n.type=="broker_stimm" and (n.cost<1 or n.max_points~=n.cost)) then
+            return nil,"UNKNOWN_SPECIALIZATION_SCHEMA76"
+        end
         local w = tree._widgets_by_name[n.widget_name]
         local state, tier, maximum = _node_has_points(tree, n, w)
         if state ~= "KNOWN_EMPTY" and state ~= "KNOWN_SELECTED" then return nil, state end
         a.nodes[n.widget_name], a.widgets[n.widget_name], a.tiers[n.widget_name], a.maximum[n.widget_name] = n, w, tier, maximum
+        local selected=a.selection[n.widget_name]
+        a.choices[n.widget_name]=selected and selected.choice
     end
     for k in pairs(a.selection) do if not a.nodes[k] then return nil, "UNKNOWN_SELECTION_SCHEMA" end end
     for _, n in ipairs(a.ordered) do
@@ -111,6 +131,9 @@ local function snapshot(tree, widget)
     end
     local available = tree:_points_available()
     if not finite_integer(available) then return nil, "UNKNOWN_SELECTION_SCHEMA" end
+    local total=0
+    for k,n in pairs(a.nodes) do total=total+a.tiers[k]*n.cost end
+    if tree:_node_points_spent()~=total or available+total~=a.budget then return nil,"NATIVE_POINT_BUDGET_UNKNOWN77" end
     a.available = available
     return a, node
 end
@@ -219,7 +242,9 @@ local function validate_plan(tree, a, root, removed, added, root_native)
         local k, r = n.widget_name, n.requirements
         if removed[k] then
             local multi_root=root_native and n==root and type(removed[k])=="number" and removed[k]>0
-            if n.type=="start" or (not multi_root and a.tiers[k]~=1)
+            local multi_descendant=n~=root and (n.type=="stat" or n.type=="iconic")
+                and removed[k]==true and a.tiers[k]>0
+            if n.type=="start" or (not multi_root and not multi_descendant and a.tiers[k]~=1)
                 or (multi_root and removed[k]~=a.tiers[k]-1)
                 or tree:_can_remove_point_in_node(n)~=true then return nil end
             local status=tree:_node_availability_status(n,true)
@@ -241,13 +266,14 @@ local function validate_plan(tree, a, root, removed, added, root_native)
                 if (ar.exclusive_group and ar.exclusive_group ~= "" and ar.exclusive_group == r.exclusive_group)
                     or (ar.incompatible_talent and ar.incompatible_talent ~= "" and ar.incompatible_talent == n.talent)
                     or (r.incompatible_talent and r.incompatible_talent ~= "" and r.incompatible_talent == added.talent)
-                    or tree:_has_conflicting_abilities(a.widgets[added.widget_name], a.widgets[k]) ~= false then return nil end
+                    or (not a.specialization and tree:_has_conflicting_abilities(a.widgets[added.widget_name], a.widgets[k]) ~= false) then return nil end
             end
         end
     end
     if count == 0 then return nil end
-    if added and (a.maximum[added.widget_name] < 1 or a.tiers[added.widget_name] ~= 0 or added.cost ~= 1
-        or not reachable[added.widget_name] or old_total - total + a.available + added.cost < 1) then return nil end
+    if added and (a.maximum[added.widget_name] < 1 or a.tiers[added.widget_name] ~= 0
+        or (not a.specialization and added.cost~=1) or (a.specialization and added.cost<1)
+        or not reachable[added.widget_name] or old_total - total + a.available + added.cost < added.cost) then return nil end
     -- A custom right click leaves its root to the ordinary native click, so
     -- make sure removal of its children cannot lock that final native operation.
     if root_native then
@@ -277,11 +303,41 @@ local function validate_plan(tree, a, root, removed, added, root_native)
         if not found then return nil end
         done[found.widget_name] = true; plan[#plan + 1] = found
     end
-    -- Custom descendant removals remain fully selected one-tier nodes. An
-    -- uncapped stat/iconic root still uses the native right-click path. Its
-    -- retained tier is reachable and meets the projected spending gates above.
+    -- Only stat/iconic descendants have the supported independent tier
+    -- decrement. Check each projected intermediate before ANY native write.
+    -- The root stays selected until its original native right-click.
+    local partial,steps={},0
     for _, n in ipairs(plan) do
-        if a.maximum[n.widget_name]~=1 and not (root_native and n==root and type(removed[n.widget_name])=="number" and removed[n.widget_name]>0) then return nil end
+        local k,r=n.widget_name,n.requirements
+        local native_root=root_native and n==root
+        if a.maximum[k]~=1 and not (native_root and type(removed[k])=="number" and removed[k]>0)
+            and not (n~=root and (n.type=="stat" or n.type=="iconic")) then return nil end
+        local target=native_root and tiers[k] or 0
+        steps=steps+a.tiers[k]-target
+        if steps>64 then return nil end
+        for before=a.tiers[k],target+1,-1 do
+            -- Only an uncapped decrement needs these native spending and
+            -- connectivity gates; capped steps bypass them in 1.14.1.
+            if before<a.maximum[k] then
+                local live,connected,spent,by_group=projected(a,partial)
+                if live[k]~=before or not connected[k] then return nil end
+                local group=r.min_points_spent_in_group
+                local points=group and group~="" and (by_group[group] or 0) or spent-before*n.cost
+                if r.min_points_spent and points<r.min_points_spent then return nil end
+            end
+            partial[k]=before-1
+            local live,connected,spent,by_group=projected(a,partial)
+            for _,survivor in ipairs(a.ordered) do
+                local key=survivor.widget_name
+                if live[key]>0 and survivor.type~="start" then
+                    if not connected[key] then return nil end
+                    local requirement=survivor.requirements
+                    local group=requirement.min_points_spent_in_group
+                    local points=group and group~="" and (by_group[group] or 0) or spent-live[key]*survivor.cost
+                    if requirement.min_points_spent and points<requirement.min_points_spent then return nil end
+                end
+            end
+        end
     end
     if root_native then plan[#plan] = nil end
     return plan
@@ -309,20 +365,26 @@ local function _find_swappable_sibling(a, node)
     end
 end
 
-local function preflight(tree, widget, left)
-    local a, node = snapshot(tree, widget)
+local function preflight(tree, widget, left, confirmed_choice, mode_confirmed, specialization)
+    local a, node = snapshot(tree, widget, specialization)
     if not a then return nil, node end
     local tier = a.tiers[node.widget_name]
     local root, added, full, root_remaining
     if left then
-        if tier ~= 0 or type(node.choices)=="table" and #node.choices>0
-            or not _click_mode_passes("swap_exclusives", tree, widget, a) then return nil end
+        local has_choices=type(node.choices)=="table" and #node.choices>0
+        if tier ~= 0 or has_choices~=(confirmed_choice~=nil)
+            or not mode_confirmed and not _click_mode_passes("swap_exclusives", tree, widget, a) then return nil end
+        if confirmed_choice then
+            if not finite_integer(confirmed_choice) or confirmed_choice<1 or type(node.choices[confirmed_choice])~="table"
+                or type(tree._is_choice_available)~="function" or type(tree._target_slot_by_widget)~="function"
+                or tree:_is_choice_available(node,node.choices[confirmed_choice])~=true then return nil end
+        end
         local has, count = tree:_has_points_spent_in_parents(node)
         if has ~= true or not finite_integer(count) or count == 0 then return nil end
         local ambiguous
         root, ambiguous = _get_node_exclusive_blocker(a, node)
         if ambiguous then return nil end
-        if not root and a.available == 0 and mod:get("swap_siblings") then root = _find_swappable_sibling(a, node) end
+        if not root and a.available < node.cost and mod:get("swap_siblings") then root = _find_swappable_sibling(a, node) end
         if not root then return nil end
         added = node
     else
@@ -340,7 +402,178 @@ local function preflight(tree, widget, left)
     end
     local removed = _remove_dependents(a, root, full, added, root_remaining)
     local plan = validate_plan(tree, a, root, removed, added, not left)
-    if plan then return {snapshot = a, plan = plan} end
+    if plan and confirmed_choice then
+        -- Native choice admission tests the explicit choice slot; the native
+        -- add may also use the node fallback slot. Do not let it implicitly
+        -- remove any survivor, even when it would accept another choice.
+        local slot=node.choices[confirmed_choice].target_slot or node.target_slot
+        if slot then
+            for _,other in ipairs(a.ordered) do
+                local k=other.widget_name
+                if other~=node and a.tiers[k]>0 and not removed[k]
+                    and tree:_target_slot_by_widget(a.widgets[k])==slot then return nil end
+            end
+        end
+    end
+    if plan then return {snapshot = a, plan = plan, root=root, choice=confirmed_choice} end
+end
+
+local function same_snapshot(a,b)
+    if not a or not b or a.layout~=b.layout or a.player~=b.player or a.profile~=b.profile
+        or a.selection~=b.selection or a.preset~=b.preset or a.available~=b.available
+        or a.budget~=b.budget or a.specialization~=b.specialization
+        or #a.ordered~=#b.ordered then return false end
+    for k,node in pairs(a.nodes) do
+        if b.nodes[k]~=node or a.widgets[k]~=b.widgets[k] or a.tiers[k]~=b.tiers[k]
+            or a.choices[k]~=b.choices[k] or a.maximum[k]~=b.maximum[k] then return false end
+    end
+    return true
+end
+
+local function same_plan(a,b)
+    if not a or not b or a.root~=b.root or a.choice~=b.choice or #a.plan~=#b.plan then return false end
+    for i,n in ipairs(a.plan) do if b.plan[i]~=n then return false end end
+    return true
+end
+
+local function exact_selection77(tree,a,expected,choices)
+    if tree._active_layout~=a.layout or tree._preview_player~=a.player or tree._node_widget_tiers~=a.selection
+        or tree._active_profile_preset_id~=a.preset or tree._is_own_player~=true or tree._is_readonly
+        or type(tree._widgets_by_name)~="table" or type(a.player.profile)~="function"
+        or a.player:profile()~=a.profile or (a.specialization and a.profile.expertise_points or a.profile.talent_points)~=a.budget
+        or tree:_max_layout_points()~=a.budget then return false end
+    local spent=0
+    for k,tier in pairs(expected) do
+        local row=a.selection[k];spent=spent+tier*a.nodes[k].cost
+        if tree._widgets_by_name[k]~=a.widgets[k] or tier>0 and (type(row)~="table" or row.tier~=tier or row.choice~=choices[k])
+            or tier==0 and row then return false end
+    end
+    for k in pairs(a.selection) do if expected[k]==nil then return false end end
+    return tree:_node_points_spent()==spent and tree:_points_available()==a.budget-spent
+end
+-- Compensate only independently read-back passive refunds, before the
+-- root click has been dispatched. Native base admission and the derived
+-- TalentBuilderView add/event path perform each restoration. This is not
+-- an atomic rollback or a write of a saved preset/selection table.
+local function restore_refunds78(tree,tx,expected,choices)
+    local a=tx.snapshot
+    if tx.choice or tree._pending_choice_widget or tree._choice_grid
+        or tree._player_mode~=true or type(tree._player)~="function" or tree:_player()~=a.player
+        or not a.specialization and type(tree._target_slot_by_widget)~="function"
+        or not exact_selection77(tree,a,expected,choices) then return false end
+    local native=CLASS.NodeBuilderViewBase
+    if not native or type(native._on_node_widget_left_pressed)~="function" then return false end
+    local known,steps={},0
+    for _,n in ipairs(tx.plan) do
+        local k=n.widget_name
+        local remaining=expected[k]
+        if remaining<a.tiers[k] then
+            local native_domain=a.specialization and n.type=="broker_stimm" and finite_integer(n.cost) and n.cost>=1 and n.max_points==n.cost
+                or not a.specialization and (n.type=="stat" or n.type=="iconic") and n.cost==1
+            if not native_domain or n.target_slot~=nil
+                or type(n.choices)=="table" and next(n.choices)~=nil or a.choices[k]~=0
+                or not finite_integer(remaining) or remaining<0 or a.maximum[k]<a.tiers[k]
+                or not a.specialization and tree:_target_slot_by_widget(a.widgets[k])~=nil then return false end
+            known[k]=true;steps=steps+a.tiers[k]-remaining
+        end
+    end
+    if steps<1 or steps>64 then return false end
+    for k,tier in pairs(a.tiers) do
+        if not known[k] and (expected[k]~=tier or choices[k]~=a.choices[k]) then return false end
+    end
+    local _,reachable,total,groups=projected(a,{})
+    if total>a.budget then return false end
+    for _,n in ipairs(a.ordered) do
+        local k,r=n.widget_name,n.requirements
+        if a.tiers[k]>0 and n.type~="start" then
+            local group=r.min_points_spent_in_group
+            local spent=group and group~="" and (groups[group] or 0) or total-a.tiers[k]*n.cost
+            if not reachable[k] or r.min_points_spent and spent<r.min_points_spent then return false end
+        end
+    end
+    local ns=native.NODE_STATUS
+    -- Reverse the proven descendant-first order. Every addition must still
+    -- pass the exact native current gate; stop at genuine partial state.
+    for i=#tx.plan,1,-1 do
+        local n=tx.plan[i];local k=n.widget_name
+        if known[k] then
+            while expected[k]<a.tiers[k] do
+                if tree._pending_choice_widget or tree._choice_grid or tree:_player()~=a.player
+                    or not exact_selection77(tree,a,expected,choices) then return false end
+                local state,tier,maximum=_node_has_points(tree,n,a.widgets[k])
+                if (state~="KNOWN_EMPTY" and state~="KNOWN_SELECTED") or tier~=expected[k] or tier>=maximum
+                    or tree:_node_availability_status(n)~=ns.available or tree:_points_available()<n.cost then return false end
+                local ok,accepted=pcall(native._on_node_widget_left_pressed,tree,a.widgets[k])
+                if not ok or accepted~=true then return false end
+                expected[k]=tier+1;choices[k]=0
+                if not exact_selection77(tree,a,expected,choices) then return false end
+            end
+        end
+    end
+    return exact_selection77(tree,a,a.tiers,a.choices)
+end
+local function apply_plan(tree,widget,tx)
+    local a = tx.snapshot
+    local expected,choices={},{}
+    for k,v in pairs(a.tiers) do expected[k]=v;choices[k]=a.choices[k] end
+    local function same_owner(k)
+        return tree._active_layout==a.layout and tree._preview_player==a.player and tree._node_widget_tiers==a.selection
+            and tree._active_profile_preset_id==a.preset and tree._is_own_player==true and not tree._is_readonly
+            and type(tree._widgets_by_name)=="table" and tree._widgets_by_name[k]==a.widgets[k]
+            and a.player:profile()==a.profile
+            and (a.specialization and a.profile.expertise_points or a.profile.talent_points)==a.budget
+            and tree:_max_layout_points()==a.budget
+    end
+    local function exact_selection() return exact_selection77(tree,a,expected,choices) end
+    local changed=false
+    local function interrupted()
+        if changed then
+            local restored=restore_refunds78(tree,tx,expected,choices)
+            mod:warning(restored and "TalentRefundBelow: native qualified refund restoration verified; root action suppressed"
+                or "TalentRefundBelow: native partial refund retained; stale root action suppressed")
+        end
+        return false
+    end
+    local ns=CLASS.NodeBuilderViewBase.NODE_STATUS
+    for _, n in ipairs(tx.plan) do
+        local k=n.widget_name
+        for before=a.tiers[k],1,-1 do
+            if not same_owner(k) or not exact_selection() then return interrupted() end
+            local state,tier=_node_has_points(tree,n,a.widgets[k])
+            local status=tree:_node_availability_status(n,true)
+            if state~="KNOWN_SELECTED" or tier~=before or status==nil or status==ns.locked
+                or tree:_can_remove_point_in_node(n)~=true then return interrupted() end
+            tree:_remove_node_point_on_widget(a.widgets[k])
+            changed=true;expected[k]=before-1
+            if before==1 then choices[k]=nil end
+            if not same_owner(k) or not exact_selection() then return interrupted() end
+            local after,remaining=_node_has_points(tree,n,a.widgets[k])
+            if remaining~=before-1 or (remaining==0 and after~="KNOWN_EMPTY")
+                or (remaining>0 and after~="KNOWN_SELECTED") then return interrupted() end
+        end
+    end
+    if not same_owner(widget.name) or not exact_selection() then return interrupted() end
+    return true,expected,choices
+end
+
+-- Only open a native choice window for an explicitly requested, currently
+-- blocked swap with at least one independently qualified, native-enabled row.
+-- The preview has no talent mutations. Occupied native choice rows stay disabled.
+local function begin_choice_swap(tree,widget)
+    if tree._pending_choice_widget or tree._choice_grid then return false end
+    local a,node=snapshot(tree,widget)
+    if not a or a.tiers[node.widget_name]~=0 or type(node.choices)~="table" or #node.choices<1 or #node.choices>16
+        or tree:_node_availability_status(node)~=CLASS.NodeBuilderViewBase.NODE_STATUS.locked
+        or not _click_mode_passes("swap_exclusives",tree,widget,a) then return false end
+    local allowed={}
+    for i=1,#node.choices do
+        local tx=preflight(tree,widget,true,i,true)
+        if tx and same_snapshot(a,tx.snapshot) then
+            allowed[i]={root=tx.root,choice=i,plan=tx.plan}
+        end
+    end
+    if not next(allowed) then return false end
+    return {snapshot=a,allowed=allowed,mode=mod:get("swap_exclusives")}
 end
 
 local function custom(tree, widget, left, optional_choice)
@@ -360,29 +593,60 @@ local function custom(tree, widget, left, optional_choice)
         end
         return
     end
-    local a = tx.snapshot
-    for _, n in ipairs(tx.plan) do
-        local k = n.widget_name
-        if tree._active_layout ~= a.layout or tree._preview_player ~= a.player or tree._node_widget_tiers ~= a.selection
-            or tree._is_own_player ~= true or tree._is_readonly or type(tree._widgets_by_name) ~= "table"
-            or tree._widgets_by_name[k] ~= a.widgets[k] then return end
-        local state, tier = _node_has_points(tree, n, a.widgets[k])
-        if state == "KNOWN_SELECTED" and tier == 1 and tree:_can_remove_point_in_node(n) == true then
-            tree:_remove_node_point_on_widget(a.widgets[k])
-        elseif state ~= "KNOWN_EMPTY" then return end
+    local applied,expected,choices=apply_plan(tree,widget,tx)
+    return applied,tx,expected,choices
+end
+local function finish_main_click77(func,tree,widget,left,applied,tx,expected,choices,...)
+    if applied==nil then return func(tree,widget,...) end
+    if not applied then retire(tree);return end
+    local a=tx.snapshot
+    local node=a.nodes[widget.name]
+    local ns=CLASS.NodeBuilderViewBase.NODE_STATUS
+    local exact=exact_selection77(tree,a,expected,choices)
+    local status=exact and tree:_node_availability_status(node,not left)
+    if not exact or not status
+        or left and (status~=ns.available or tree:_points_available()<node.cost)
+        or not left and (status==ns.locked or tree:_can_remove_point_in_node(node)~=true) then
+        local restored=exact and restore_refunds78(tree,tx,expected,choices)
+        retire(tree);mod:warning(restored and "TalentRefundBelow: native qualified refund restoration verified; root action suppressed"
+            or "TalentRefundBelow: native root no longer qualified; partial refund retained");return
     end
+    local k=widget.name
+    expected[k]=expected[k]+(left and 1 or -1)
+    if left then choices[k]=0 elseif expected[k]==0 then choices[k]=nil end
+    local function observed(...)
+        if not exact_selection77(tree,a,expected,choices) then
+            mod:warning("TalentRefundBelow: main-tree root readback incomplete; no synthetic restore")
+        end
+        retire(tree);return ...
+    end
+    return observed(func(tree,widget,...))
 end
 
 -- No unconditional _can_remove_point_in_node override. The actual native
 -- method decides normal and custom removal legality. Forward every argument
 -- (including optional_choice) and the original complete return sequence once.
 mod:hook(CLASS.TalentBuilderView, "_on_node_widget_right_pressed", function(func, self, widget, ...)
-    custom(self, widget, false)
-    return func(self, widget, ...)
+    local applied,tx,expected,choices=custom(self,widget,false)
+    return finish_main_click77(func,self,widget,false,applied,tx,expected,choices,...)
 end)
 mod:hook(CLASS.TalentBuilderView, "_on_node_widget_left_pressed", function(func, self, widget, ...)
-    custom(self, widget, true, ...)
-    return func(self, widget, ...)
+    local node=type(widget)=="table" and widget.content and widget.content.node_data
+    if type(node)=="table" and type(node.choices)=="table" and #node.choices>0 then
+        if select(1,...)==nil then
+            local ok,swap=pcall(begin_choice_swap,self,widget)
+            if ok and swap then
+                self:_show_node_choice_popup(widget)
+                local popup=choice_popup[self]
+                if popup and popup.node==widget and popup.grid==self._choice_grid then popup.swap71=swap
+                else self._close_choice_grid_next_frame=true end
+                return false
+            end
+        end
+        return func(self,widget,...)
+    end
+    local applied,tx,expected,choices=custom(self,widget,true,...)
+    return finish_main_click77(func,self,widget,true,applied,tx,expected,choices,...)
 end)
 -- The popup's disabled field is a presentation-time snapshot. Native left
 -- admission accepts any available choice, not necessarily this choice.
@@ -415,13 +679,84 @@ mod:hook(CLASS.TalentBuilderView, "_on_node_choice_confirmed", function(func,sel
             and self._is_own_player==true and not self._is_readonly
             and self:_is_choice_available(node,element.choice)==true
         if not valid then self._close_choice_grid_next_frame=true;retire(self);return end
+        if popup.swap71 then
+            local swap=popup.swap71
+            local mode=mod:get("swap_exclusives")
+            local ok,tx=pcall(preflight,self,pending,true,index,true)
+            if mode~=swap.mode or not ok or not tx or not same_snapshot(swap.snapshot,tx.snapshot)
+                or not same_plan(swap.allowed[index],tx) then
+                self._close_choice_grid_next_frame=true;retire(self);return
+            end
+            -- Consume the deferred intent before native callbacks. A partial
+            -- refund cannot be replayed as a new confirmation or a stale add.
+            popup.swap71=nil;choice_popup[self]=nil
+            local applied,expected,choices=apply_plan(self,pending,tx)
+            if not applied or self._pending_choice_widget~=pending or self._choice_grid~=grid
+                or self:_node_availability_status(node)~=CLASS.NodeBuilderViewBase.NODE_STATUS.available
+                or self:_is_choice_available(node,element.choice)~=true then
+                self._close_choice_grid_next_frame=true;retire(self);return
+            end
+            local function observed(...)
+                local a=tx.snapshot
+                expected[node.widget_name]=1;choices[node.widget_name]=index
+                local exact=exact_selection77(self,a,expected,choices)
+                if not exact then mod:warning("TalentRefundBelow: native choice swap readback incomplete; no synthetic restore") end
+                retire(self)
+                return ...
+            end
+            return observed(func(self,widget,element,...))
+        end
     end
     return func(self,widget,element,...)
 end)
+-- Native specialization view owns its separate expertise budget and emits
+-- specialization events. Reuse the qualified graph transaction; do not call
+-- main-tree add/remove or synthesize any saved preset restoration.
+local function specialization_click76(func,tree,widget,left,...)
+    local ok,tx=pcall(preflight,tree,widget,left,nil,nil,true)
+    if not ok or not tx then return func(tree,widget,...) end
+    local applied,expected,choices=apply_plan(tree,widget,tx)
+    if not applied then retire(tree);return end
+    local a=tx.snapshot
+    local node=a.nodes[widget.name]
+    local status=tree:_node_availability_status(node,not left)
+    local ns=CLASS.NodeBuilderViewBase.NODE_STATUS
+    if not status or (left and status~=ns.available) or (not left and (status==ns.locked or tree:_can_remove_point_in_node(node)~=true)) then
+        local restored=restore_refunds78(tree,tx,expected,choices)
+        retire(tree);mod:warning(restored and "TalentRefundBelow: native specialization restoration verified; root action suppressed"
+            or "TalentRefundBelow: specialization partial refund; native root no longer eligible");return
+    end
+    expected[widget.name]=left and 1 or 0
+    choices[widget.name]=left and 0 or nil
+    local function observe(...)
+        local exact=tree._active_layout==a.layout and tree._preview_player==a.player and tree._node_widget_tiers==a.selection
+            and tree._active_profile_preset_id==a.preset and a.player:profile()==a.profile and a.profile.expertise_points==a.budget
+        local spent=0
+        if exact then
+            for k,tier in pairs(expected) do
+                local row=a.selection[k];spent=spent+tier*a.nodes[k].cost
+                if tier>0 and (not row or row.tier~=tier or row.choice~=choices[k]) or tier==0 and row then exact=false;break end
+            end
+            for k in pairs(a.selection) do if expected[k]==nil then exact=false;break end end
+            exact=exact and tree:_node_points_spent()==spent and tree:_points_available()==a.budget-spent
+        end
+        if not exact then mod:warning("TalentRefundBelow: specialization readback incomplete; no synthetic restore") end
+        retire(tree);return ...
+    end
+    return observe(func(tree,widget,...))
+end
+mod:hook("BrokerStimmBuilderView","_on_node_widget_right_pressed",function(func,self,widget,...)
+    return specialization_click76(func,self,widget,false,...)
+end)
+mod:hook("BrokerStimmBuilderView","_on_node_widget_left_pressed",function(func,self,widget,...)
+    return specialization_click76(func,self,widget,true,...)
+end)
+mod:hook_safe("BrokerStimmBuilderView","on_exit",retire)
+mod:hook_safe("BrokerStimmBuilderView","event_on_profile_preset_changed",retire)
 mod:hook_safe(CLASS.TalentBuilderView, "on_exit", retire)
 mod:hook_safe(CLASS.TalentBuilderView, "event_on_profile_preset_changed", retire)
 mod:hook_safe(CLASS.TalentBuilderView, "_close_choice_window", function(self) choice_popup[self]=nil end)
 mod:hook_safe("NodeBuilderViewBase", "_destroy_node_widget", retire)
 mod:hook_safe("NodeBuilderViewBase", "_activate_layout_by_name", retire)
-mod.on_disabled = function() click_checks = setmetatable({}, {__mode = "k"}); warned = setmetatable({}, {__mode = "k"}) end
+mod.on_disabled = function() click_checks = setmetatable({}, {__mode = "k"}); warned = setmetatable({}, {__mode = "k"}); choice_popup = setmetatable({}, {__mode = "k"}) end
 mod.on_unload = mod.on_disabled
