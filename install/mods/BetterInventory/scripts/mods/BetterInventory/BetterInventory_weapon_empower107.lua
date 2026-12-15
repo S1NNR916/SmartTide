@@ -315,11 +315,11 @@ local function snapshot(result, curio_store, build_inventory, provider, pending,
     if mod and not links then gap('PROGRESSION_LINKS',tostring(link_reason or 'LINK_READ_UNAVAILABLE')) end
     local craft_pending,craft_known
     if mod then craft_pending,craft_known=Safety59.weapon107_pending79(mod) end
-    if mod and (not craft_known or craft_pending) then gap('PENDING_MUTATIONS','KEEPER_CRAFT_RECEIPT_PENDING79') end
+    if mod and (not craft_known or craft_pending and next(craft_pending)) then gap('PENDING_MUTATIONS','KEEPER_CRAFT_RECEIPT_PENDING79') end
     for _,e in ipairs(all) do
         local role,link=Safety59.progression_role71(links,e.character_id,e.gear_id)
         e.linked_reserved72=link~=nil and link.linked72~=nil or role=='OWNER_CONFLICT' or role=='TERMINAL'
-        if craft_pending and e.gear_id==craft_pending.gear_id then e.pending_replacement=true end
+        if craft_pending and craft_pending[e.gear_id] then e.pending_replacement=true end
     end
     state.canonical_ids60=canonical_ids46(state)
     -- An unresolved canonical choice is not evidence that the Mk is complete.
@@ -335,7 +335,6 @@ local function snapshot(result, curio_store, build_inventory, provider, pending,
     if enabled_count==0 then gap('ROSTER','NO_ENABLED_OWNERS') end
     for kind,count in pairs(coverage) do if type(count)=='number' then unknown=unknown+count end end
     state.coverage66,state.coverage_details66=coverage,details
-    state.scan_complete60=enabled_count>0 and unknown==0
     state.unknown60=unknown
     return state
 end
@@ -636,13 +635,13 @@ local function run_batch(mod, token, curio_store, deps)
                                 local scope109
                                 if deps.partial_power67 then
                                     scope109={epoch=confirm.epoch109,roster=confirm.roster109,profile=check.profile,
-                                        id=id,owner=character_id,totals=quote,wallet_scope=wallet.scope62,pattern=check.item.parent_pattern}
+                                        id=id,owner=character_id,totals=quote,wallet=wallet,wallet_scope=wallet.scope62,wallet_sequence=wallet.sequence109,pattern=check.item.parent_pattern}
                                     local conflict=mod.paid_keeper109(check,scope109,confirm.raw109)
                                     if conflict then return conflict end
                                 end
                                 local crafting=Managers and Managers.data_service and Managers.data_service.crafting
                                 if not crafting or type(crafting[method])~='function' then return 'crafting_api_missing' end
-                                local prior,known,save_account,account=Safety59.weapon107_pending79(mod)
+                                local prior,known,save_account,account=Safety59.weapon107_pending79(mod,id)
                                 local master=check.item.name or check.item.id
                                 if not known or prior or type(master)~='string' or type(check.template)~='string' then return 'keeper_journal_unknown79' end
                                 local r={operation='WEAPON107',status='CRAFT_PENDING79',account=account,save_account=save_account,
@@ -722,18 +721,18 @@ local function run_batch(mod, token, curio_store, deps)
             return "error"
         end)
     end
+    local visited={}
     local function run_wave()
-        local prior,known=Safety59.weapon107_pending79(mod)
+        local pending,known=Safety59.weapon107_pending79(mod)
         if not known then halt_reason='keeper_journal_unknown79';return Promise.resolved() end
-        if prior then
-            if prior.status~='CRAFT_ACKNOWLEDGED79' then halt_reason='backend_result_uncertain';return Promise.resolved() end
-            return settle_keeper79(table.clone(prior)):next(function(checked)
-                if not checked then halt_reason='readback_unconfirmed';return end
-                return run_wave()
-            end)
+        for id,prior in pairs(pending) do
+            if not visited[id] and prior.character_id==starting_character and prior.status=='CRAFT_ACKNOWLEDGED79' then
+                visited[id]=true
+                return settle_keeper79(table.clone(prior)):next(run_wave)
+            end
         end
         return fresh_snapshot():next(function(state,reason)
-            if not state or state.scan_complete60~=true and not deps.partial_power67 then
+            if not state then
                 summary.inventory_deferred=true;summary.mastery_deferred=summary.mastery_deferred+1
                 status130(mod,'GLOBAL_SCAN_COVERAGE=INCOMPLETE REMAINING_BLOCKER='..tostring(reason or 'inventory_or_presets_unknown'))
                 return
@@ -769,11 +768,11 @@ local function run_batch(mod, token, curio_store, deps)
                     plan.current_stage,plan.coverage,plan.total,#plan.power,#plan.candidates,#plan.claims,#plan.deferred))
                 if #plan.candidates+#plan.claims+#plan.deferred>0 then summary.mastery_deferred=summary.mastery_deferred+1 end
                 local chain=Promise.resolved()
-                for _,candidate in ipairs(plan.partial67 and plan.power or eligible(state,plan.target)) do
+                for _,candidate in ipairs(plan.power) do
                     local entry=candidate
                     chain=chain:next(function()
                         if halt_reason or budget>=max_steps or not check_context(mod,token,deps,starting_character) then return end
-                        return step_on_item(entry,plan.current_stage)
+                        return step_on_item(entry,'POWER_'..plan.waves[entry.gear_id])
                     end)
                 end
                 -- Traits never authorize early Power or block unresolved trait-only profiles.
@@ -781,7 +780,7 @@ local function run_batch(mod, token, curio_store, deps)
                 if not deps.partial_power67 and (plan.target==500 or plan.target=='MASTERY_LEVEL_20' or plan.current_stage=='COMPLETE')
                     and mod:get('h40_auto_craft117_enabled')==true then
                     chain=chain:next(function()
-                        if halt_reason or (summary.pending_evidence79 or 0)>0 or budget>=max_steps or not check_context(mod,token,deps,starting_character) then return end
+                        if halt_reason or budget>=max_steps or not check_context(mod,token,deps,starting_character) then return end
                         local H40=mod:io_dofile('BetterInventory/scripts/mods/BetterInventory/BetterInventory_h40_crafting117')
                         return H40.run(mod,token,{fresh_snapshot=fresh_snapshot,get_mastery=deps.get_mastery,
                             current_character_id=deps.current_character_id,context_is_current=deps.context_is_current,

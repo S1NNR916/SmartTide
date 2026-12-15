@@ -374,7 +374,9 @@ local function owned_curio_policy(mod, gear, profiles, filters,tick75)
 				local verdict = curio_verdict(item, archetype_name(profile))
                 local is_godroll = curio_is_godroll(verdict)
                 if not trait_name or trait_value==nil or is_godroll==nil or type(item_level(item))~='number' then
-                    policy.unknown111[character_key]=true
+                    local unknown=policy.unknown111[character_key] or {}
+                    policy.unknown111[character_key]=unknown
+                    if trait_name then unknown[trait_name]=true end
                 end
                 if trait_name and trait_value ~= nil then
                     local level = item_level(item) or 0
@@ -395,8 +397,6 @@ local function owned_curio_policy(mod, gear, profiles, filters,tick75)
 						insert_progressive_roll(entries, trait_value, level, target)
 					end
 				end
-            elseif not (can_classify and known_non_curio(raw_gear,definitions)) then
-                policy.unknown111[character_key]=true
 			end
 		end
 	end
@@ -426,7 +426,8 @@ local function curio_policy_bucket(candidate, policy)
 end
 
 local function curio_candidate_improves_owned(candidate, policy)
-	if not policy or candidate and candidate.scope111 and policy.unknown111 and policy.unknown111[candidate.character_id] then
+	local unknown=policy and candidate and candidate.scope111 and policy.unknown111 and policy.unknown111[candidate.character_id]
+    if not policy or unknown and (unknown['*'] or unknown[candidate.primary_trait]) then
         if candidate then candidate.acquisition_block_reason='CURIO_OWNER_COLLECTION_UNKNOWN111' end
         return false
     end
@@ -506,10 +507,8 @@ function CurioStore.graph119(mod,epoch,roster,gear,tick,target_family121,weapon_
         return nil,'COMPONENT_FAMILY_UNKNOWN121'
     end
     local function relevant121(e)
-        if e.presentation_only then return false end
+        if e.presentation_only or e.domain113=='UNKNOWN' then return false end
         if not target_family121 then return true end
-        -- Keep universal uncertainty; exclude only positively bounded other
-        -- domains/families. Never use this graph as the full account wave.
         if e.domain113=='CURIO' then return false end
         if e.domain113=='WEAPON' and e.pattern and e.pattern~=target_family121 then return false end
         return true
@@ -536,7 +535,7 @@ function CurioStore.graph119(mod,epoch,roster,gear,tick,target_family121,weapon_
         end
     end
     table.sort(owners)
-    if #owners==0 or #owners>16 then return nil,'PROFILE_BUDGET119' end
+    if #owners==0 then return nil,'PROFILE_BUDGET119' end
     for id,e in pairs(index.physical) do
         tick()
         if weapon_wave124 and e.domain113=='CURIO' then
@@ -552,7 +551,6 @@ function CurioStore.graph119(mod,epoch,roster,gear,tick,target_family121,weapon_
                 g.hold=g.hold or 'ECONOMIC_DOMAIN_UNKNOWN119'
             else
                 ids[#ids+1]=id
-                if #ids>48000 then return nil,'GRAPH_WORK_BUDGET119' end
             end
         end
     end
@@ -560,7 +558,6 @@ function CurioStore.graph119(mod,epoch,roster,gear,tick,target_family121,weapon_
     local groups,order={},{}
     local function step() g.work=g.work+1;tick() end
     for _,id in ipairs(ids) do
-        if g.work+#owners+1>48000 then return nil,'GRAPH_WORK_BUDGET119' end
         step()
         local e=index.physical[id]
         local a=fixed[id]
@@ -757,7 +754,8 @@ function CurioStore.shared_quota117(mod,epoch,roster,gear,candidate,policy,tick)
         if tick then tick() end
         if profile_is_enabled(mod,profile) then
             local b=curio_policy_bucket({character_id=id,primary_trait=candidate.primary_trait},policy)
-            if not roster.holds[id] and not policy.unknown111[id] and b
+            local missing=policy.unknown111[id]
+            if not roster.holds[id] and not (missing and (missing['*'] or missing[candidate.primary_trait])) and b
                 and (candidate.primary_trait~=CurioCollection51.WOUNDS or b.wounds_unlocked) then
                 local have=strict and (b.godroll_variants[variant] or 0) or b.owned_total
                 local goal=strict and CurioCollection51.COLLECTION_TARGET or policy.target
@@ -767,11 +765,9 @@ function CurioStore.shared_quota117(mod,epoch,roster,gear,candidate,policy,tick)
     end
     local target=candidate.character_id
     if demand[target]==nil then return nil end
-    local seen=0
     for id,entry in pairs(index.shared_curio120 or index.shared) do
         if tick then tick() end
-        if entry.curio or entry.domain113=='UNKNOWN' then
-            seen=seen+1;if seen>128 then return nil end
+        if entry.curio then
             local counted=policy.shared_counted113 and policy.shared_counted113[id]
             if counted then
                 local a=assignments[id]
@@ -1199,17 +1195,22 @@ local function scan_candidates(mod, token, minimum_rotation_boundary_ms, process
     local saved85,account85,backend75,save85,auth85=CurioStore.native85.account_scope85()
     local env85=rawget(_G,"BACKEND_ENV")
     local gear75=Managers and Managers.data_service and Managers.data_service.gear
-    local mode112=not read_only107 and not progression60 and mod.physical_plan109()
+    local mode112=not read_only107 and mod.physical_plan109()
     local scoped109=mode112=='SCOPED' or mode112=='CLEAR'
     local epoch109
     if scoped109 then
-        if not gear75 or gear75._backend_gear_promise or not pcall(gear75.invalidate_gear_cache,gear75) then
+        if gear75 and gear75._backend_gear_promise then
+            return gear75._backend_gear_promise:next(function()
+                if not context_is_current(mod,token) then return rejected('STORE_CONTEXT_CHANGED') end
+                return scan_candidates(mod,token,minimum_rotation_boundary_ms,processed_offer_keys,progression60,on_storefront,read_only107)
+            end)
+        end
+        if not gear75 or not pcall(gear75.invalidate_gear_cache,gear75) then
             return rejected('FULL_GEAR_REQUIRED109') end
         epoch109=mod.physical_epoch109()
         if not epoch109 then return rejected('EPOCH_CONTEXT_UNAVAILABLE111') end
     end
     local generation75=mod.penance_inventory_generation67()
-    local serial75=mod.background_gear_serial75()
     local mutation103=mod.background_gear_mutation75()
     local master75=MasterItems.get_cached_version()
     local definitions75=MasterItems.get_cached()
@@ -1220,8 +1221,7 @@ local function scan_candidates(mod, token, minimum_rotation_boundary_ms, process
             and rawget(_G,"BACKEND_ENV")==env85 and context_is_current(mod,token) and m and m.backend==backend75
             and m.data_service and m.data_service.profiles==profiles_service and m.data_service.gear==gear75
             and mod.penance_inventory_generation67()==generation75
-            and (progression60 and mod.background_gear_serial75()==serial75
-                or not progression60 and mod.background_gear_mutation75()==mutation103)
+            and mod.background_gear_mutation75()==mutation103
             and MasterItems.get_cached_version()==master75 and MasterItems.get_cached()==definitions75
             and mod.background_ready75(true)
     end
@@ -1251,10 +1251,6 @@ local function scan_candidates(mod, token, minimum_rotation_boundary_ms, process
 
 		local filters = curio_filter_snapshot(mod)
 		local curio_policy, policy_error = owned_curio_policy(mod, result and result.gear, profiles, filters,tick75)
-
-		if progression60 and not curio_policy then
-			return rejected(policy_error)
-		end
 
 		local godroll_policy, godroll_policy_error = GodrollStore.owned_policy(mod, result and result.gear, profiles,tick75)
 
@@ -1295,12 +1291,14 @@ local function scan_candidates(mod, token, minimum_rotation_boundary_ms, process
 			local archetype = profile and profile.archetype
 			if profile and type(profile.character_id)=="string" and profile.character_id~="" and type(archetype) == "table" and not seen_owners75[profile.character_id] then
                 seen_owners75[profile.character_id]=true
+                if not progression60 or not progression60.owner or progression60.owner==profile.character_id then
 				storefront_profiles[#storefront_profiles + 1] = {
 					character_id = profile.character_id,
 					name = character_name(profile),
 					current_level = tonumber(profile.current_level),
 					archetype = { name = archetype_name(profile), archetype_name = archetype.archetype_name },
                 }
+                end
             elseif progression60 then progression60.unknown=progression60.unknown+1
             end
 		end
@@ -1324,35 +1322,28 @@ local function scan_candidates(mod, token, minimum_rotation_boundary_ms, process
                 or type(catalog)~="table" or type(catalog.id)~="string" or catalog.id=="" then
                 progression60.unknown=progression60.unknown+1;return
             end
-            local count,ids=0,{}
-            local prices77=kind=="brunt" and {} or nil
-            for i,offer in pairs(offers) do
-                tick();count=count+1
-                if type(i)~="number" or i<1 or i>#offers or i~=math.floor(i)
-                    or type(offer)~="table" or offer._store_front~=front
-                    or offer._is_personal~=(catalogue=="personal") or type(offer.sku)~="table"
-                    or type(offer.sku.category)~="string" or type(offer.price)~="table"
-                    or type(offer.is_valid_at)~="function" then
-                    progression60.unknown=progression60.unknown+1;return
-                end
-                if offer.sku.category=="item_instance" then
-                    if type(offer.offerId)~="string" or offer.offerId=="" or ids[offer.offerId] then
-                        progression60.unknown=progression60.unknown+1;return
-                    end
-                    ids[offer.offerId]=true
-                    -- Brunt public native dispatch is keyed by priceId, not
-                    -- offerId. Observe both identities; do not authorize a new
-                    -- public purchase route without a bound settlement owner.
-                    if prices77 then
-                        local price_id=offer.price.id
-                        if type(price_id)~="string" or price_id=="" or prices77[price_id] then
-                            progression60.unknown=progression60.unknown+1;return
-                        end
-                        prices77[price_id]=true
-                    end
+            -- Retain the native objects. Ambiguous identities affect only
+            -- offers using that offer ID or public dispatch price ID.
+            local ids,prices,eligible={}, {}, {}
+            for _,offer in pairs(offers) do
+                tick()
+                if type(offer)=='table' then
+                    local id=offer.offerId
+                    local price=type(offer.price)=='table' and offer.price.id
+                    if type(id)=='string' then ids[id]=(ids[id] or 0)+1 end
+                    if type(price)=='string' then prices[price]=(prices[price] or 0)+1 end
                 end
             end
-            if count~=#offers then progression60.unknown=progression60.unknown+1;return end
+            for _,offer in pairs(offers) do
+                tick()
+                if type(offer)=='table' and offer._store_front==front and offer._is_personal==(catalogue=='personal')
+                    and type(offer.sku)=='table' and offer.sku.category=='item_instance'
+                    and type(offer.price)=='table' and type(offer.is_valid_at)=='function'
+                    and offer.offerId~='' and ids[offer.offerId]==1
+                    and (kind~='brunt' or offer.price.id~='' and prices[offer.price.id]==1) then
+                    eligible[#eligible+1]=offer
+                end
+            end
             local boundary=sane_rotation_boundary(expiry,server_time())
             if kind~="brunt" and not boundary then progression60.unknown=progression60.unknown+1 end
             if boundary then progression60.valid_until60=math.min(progression60.valid_until60 or boundary,boundary) end
@@ -1377,7 +1368,7 @@ local function scan_candidates(mod, token, minimum_rotation_boundary_ms, process
             end
             -- This caller is a queued Lua coroutine, not a Promise callback.
             local summary=progression60.backend:summarize_store60(
-                {offers=offers,current_rotation_end=expiry},kind,classify,tick)
+                {offers=eligible,current_rotation_end=expiry},kind,classify,tick)
             if type(summary)~="table" or summary.available~=true or summary.offer_count~=#summary.offers then
                 progression60.unknown=progression60.unknown+1;return
             end
@@ -1716,11 +1707,11 @@ local function scan_candidates(mod, token, minimum_rotation_boundary_ms, process
                         tick()
                         local pattern=candidate.store_item and candidate.store_item.parent_pattern
                         local hold,shared_matches=mod.physical_coverage111(epoch109,roster,result.gear,candidate.character_id,candidate.kind,pattern,tick,candidate.primary_trait,'BUY')
+                        candidate.frontier109=epoch109
                         if hold then
                             candidate.collection_hold111=hold
                             scan_result.complete=false
                         else
-                            candidate.frontier109=epoch109
                             candidate.shared113=shared_matches
                             if candidate.kind=='curio' and shared_matches and next(shared_matches) then
                                 candidate.shared_bounds117=CurioStore.shared_quota117(mod,epoch109,roster,result.gear,candidate,curio_policy,tick)
@@ -1781,7 +1772,7 @@ local function scan_candidates(mod, token, minimum_rotation_boundary_ms, process
                     scan_result.catalog_discovery53=mod._bi_material_discovery53
                     return scan_result
                 end):catch(function(err)
-                    if progression60 or not current() then return rejected(err) end
+                    if not current() then return rejected(err) end
                     scan_result.mastery_prepared53=true
                     scan_result.weapon_prep_error103=error_text(err)
                     return scan_result
@@ -1795,102 +1786,72 @@ local function scan_candidates(mod, token, minimum_rotation_boundary_ms, process
 end
 function CurioStore.revalidate_collection110(mod,token,candidate)
     local baseline=candidate.collection110
-    local epoch=candidate.frontier109
     local owner=candidate.character_id
+    local mode=mod.physical_plan109()
+    local epoch=mod.physical_epoch109()
     local function current()
-        return context_is_current(mod,token) and candidate.plan_mode112==mod.physical_plan109()
-            and (candidate.plan_mode112=='SCOPED' or candidate.plan_mode112=='CLEAR') and mod.physical_live110(epoch)
+        return context_is_current(mod,token) and mod.physical_live110(epoch) and mode==mod.physical_plan109()
     end
-    if type(baseline)~='table' or type(baseline.roster)~='table' or type(baseline.gear)~='table'
-        or type(baseline.profiles)~='table' or not current() or not baseline.roster.owners[owner]
-        or not epoch.gear or epoch.gear._backend_gear_promise
-        or type(epoch.gear.invalidate_gear_cache)~='function'
-        or not pcall(epoch.gear.invalidate_gear_cache,epoch.gear) then return Promise.resolved(false) end
-    return track_read_promise(call_promise(epoch.profiles,epoch.profiles.fetch_all_profiles)):next(function(fresh)
-        return mod.physical_roster_read111(epoch,fresh,track_read_promise)
+    if not epoch or not mode or not baseline or not baseline.roster.owners[owner] or not current()
+        or candidate._purchase_ledger_account_key~=epoch.account then return Promise.resolved(false) end
+    -- fetch_gear is the native paginated inventory. Reuse the profiles from
+    -- discovery and re-read actual equipment references without restarting
+    -- progression, selected-character and every storefront request.
+    local gear=epoch.gear
+    if gear._backend_gear_promise then
+        return gear._backend_gear_promise:next(function()
+            if not current() then return false end
+            return CurioStore.revalidate_collection110(mod,token,candidate)
+        end)
+    end
+    if not pcall(gear.invalidate_gear_cache,gear) then return Promise.resolved(false) end
+    return track_read_promise(call_promise(gear,gear.fetch_gear)):next(function(raw)
+        return mod.physical_roster_read111(epoch,{profiles=baseline.profiles,gear=raw},track_read_promise)
     end):next(function(fresh)
         if not current() then return false end
         local roster=mod.physical_roster109(epoch,fresh)
         local pattern=candidate.store_item and candidate.store_item.parent_pattern
-        if not roster then return false end
+        if not roster or not roster.owners[owner] or roster.holds[owner] then return false end
         return mod.background_process75('shop',current,function(tick)
             local hold,shared=mod.physical_coverage111(epoch,roster,fresh.gear,owner,candidate.kind,pattern,tick,candidate.primary_trait,'BUY')
-            if hold then return false end
-            if candidate.component119 then
-                local scoped=candidate.component_scope121
-                if scoped and (candidate.kind~='godroll' or scoped~=pattern) then return false end
-                local graph=CurioStore.graph119(mod,epoch,roster,fresh.gear,tick,scoped)
-                if not graph or graph.scoped_family121~=scoped
-                    or not table.equals(candidate.component119,CurioStore.component119(graph,candidate,tick)) then return false end
+            if hold then candidate.acquisition_block_reason=hold;return false end
+            candidate.frontier109=epoch;candidate.plan_mode112=mode;candidate.owner109=owner
+            candidate.scope111=true;candidate.shared113=shared;candidate.shared_bounds117=nil
+            candidate.collection110={roster=roster,gear=fresh.gear,profiles=fresh.profiles,weapon_offers=baseline.weapon_offers}
+            local policy={}
+            if candidate.kind=='godroll' then
+                policy.godroll=GodrollStore.owned_policy(mod,fresh.gear,fresh.profiles,tick)
+                if not policy.godroll then return false end
+            else
+                policy.curio=owned_curio_policy(mod,fresh.gear,fresh.profiles,curio_filter_snapshot(mod),tick)
+                if not policy.curio then return false end
+                CurioStore.add_shared_curios113(policy.curio,mod.physical_assignment113(epoch,roster,fresh.gear,tick),roster,tick)
+                if shared and next(shared) then
+                    candidate.shared_bounds117=CurioStore.shared_quota117(mod,epoch,roster,fresh.gear,candidate,policy.curio,tick)
+                end
             end
-            local previous=candidate.shared113
-            if type(previous)~='table' or type(shared)~='table' then return false end
-            if candidate.kind=='godroll' and (next(previous) or next(shared)) then
-                local policy=GodrollStore.owned_policy(mod,fresh.gear,fresh.profiles,tick)
-                if not policy then return false end
-                local c={};for k,v in pairs(candidate) do c[k]=v end
-                c.shared113=shared;c.collection110={roster=roster,gear=fresh.gear,profiles=fresh.profiles,weapon_offers=baseline.weapon_offers}
-                if next(shared) and not GodrollStore.shared_target113(c,policy,tick) then return false end
-            elseif candidate.kind=='curio' and (next(previous) or next(shared)) then
-                local policy=owned_curio_policy(mod,fresh.gear,fresh.profiles,curio_filter_snapshot(mod),tick)
-                if not policy then return false end
-                local assignments=mod.physical_assignment113(epoch,roster,fresh.gear,tick)
-                CurioStore.add_shared_curios113(policy,assignments,roster,tick)
-                local c={};for k,v in pairs(candidate) do c[k]=v end
-                c.shared113=shared
-                c.shared_bounds117=next(shared) and CurioStore.shared_quota117(mod,epoch,roster,fresh.gear,c,policy,tick) or nil
-                if not curio_candidate_improves_owned(c,policy) or not CurioStore.curio_shared_gate113(c,policy) then return false end
+            candidate.acquisition_block_reason=nil
+            local selected=candidate.progression_selected69==true
+            local old_target,old_keeper=candidate.replacement_target_template,candidate.replacement_target_gear_id
+            if not candidate_improves_owned(candidate,policy,selected,tick) then
+                if current() and not candidate.acquisition_block_reason then candidate.no_gain=true end
+                return false
             end
-            local function owned(row)
-                return row.characterId==owner and (row.character_id==nil or row.character_id==owner)
-            end
-            local function relevant(row)
-                if not owned(row) then return false end
-                local domain,_,_,evidence=mod.physical_domain113(row,epoch.registry)
-                if domain=='WEAPON' and candidate.kind=='godroll' and type(pattern)=='string'
-                    and evidence and evidence.pattern and evidence.pattern~=pattern then return false end
-                return domain=='UNKNOWN' or candidate.kind=='curio' and domain=='CURIO'
-                    or candidate.kind=='godroll' and domain=='WEAPON' 
-            end
-            local function same_row(a,b)
-                return a and b and table.equals(a,b)
-            end
-            -- A changed physical collection invalidates this exact candidate.
-            -- Other owners' scoped decisions are not mutated by a denial.
-            for id,row in pairs(baseline.gear) do
-                tick()
-                if relevant(row) and not same_row(row,fresh.gear[id]) then return false end
-            end
-            for id,row in pairs(fresh.gear) do
-                tick()
-                if relevant(row) and not same_row(row,baseline.gear[id]) then return false end
-            end
-            local before,after
-            for _,profile in ipairs(baseline.profiles) do if profile.character_id==owner then before=profile;break end end
-            for _,profile in ipairs(fresh.profiles) do if profile.character_id==owner then after=profile;break end end
-            if not before or not after or type(before.loadout_item_ids)~='table' or type(after.loadout_item_ids)~='table'
-                or before.current_level~=after.current_level or archetype_name(before)~=archetype_name(after)
-                or type(before.archetype)~='table' or type(after.archetype)~='table'
-                or before.archetype.breed~=after.archetype.breed
-                or not table.equals(before.loadout_item_ids,after.loadout_item_ids) then return false end
             local keeper=candidate.replacement_target_gear_id
+            if selected and (old_target~=candidate.replacement_target_template or old_keeper~=keeper) then return false end
             if keeper then
                 local raw=fresh.gear[keeper]
-                local master=raw and type(raw.masterDataInstance)=='table' and raw.masterDataInstance.id
-                local registry=MasterItems.get_cached()
-                local item=type(registry)=='table' and type(master)=='string' and registry[master]
-                if not raw or raw.uuid~=keeper or not owned(raw) or not item or item.name~=master
-                    or item.weapon_template~=(candidate.replacement_target_template or candidate.weapon_template)
-                    or item.parent_pattern~=candidate.store_item.parent_pattern then return false end
+                local master=raw and raw.masterDataInstance and raw.masterDataInstance.id
+                local item=master and epoch.registry[master]
+                if not raw or raw.uuid~=keeper or raw.characterId~=owner or raw.character_id and raw.character_id~=owner
+                    or not item or item.name~=master or item.weapon_template~=candidate.replacement_target_template
+                    or item.parent_pattern~=pattern then return false end
                 candidate.keeper_verified110=keeper
             end
             if not current() then return false end
-            local sealed=mod.physical_seal111(epoch)
-            if not sealed then return false end
-            candidate.frontier109=sealed
-            candidate.collection110={roster=roster,gear=fresh.gear,profiles=fresh.profiles,weapon_offers=baseline.weapon_offers}
-            candidate.collection_verified110=true
-            return true
+            candidate.frontier109=mod.physical_seal111(epoch)
+            candidate.collection_verified110=candidate.frontier109~=nil
+            return candidate.collection_verified110
         end,true)
     end):catch(function() return false end)
 end
@@ -1901,7 +1862,7 @@ local function normalized_offer_for_candidate(mod, profile, offer, captured)
     local candidate
 	if captured and captured.kind == "godroll" then
         candidate=GodrollStore.normalized_offer(mod,profile,offer)
-        if candidate and (candidate.source_strict37==false or (type(captured.replacement_target_template)=='string' and captured.replacement_target_template~=candidate.weapon_template)) then
+        if candidate and not captured.frontier109 and (candidate.source_strict37==false or (type(captured.replacement_target_template)=='string' and captured.replacement_target_template~=candidate.weapon_template)) then
             local target=captured.replacement_target_template
             if (captured.acquisition_reason~='missing_mk' and captured.acquisition_reason~='smart_replacement') or not GodrollStore.prospective_target37(candidate,target) then return nil end
             candidate.projected_target37=true
@@ -1932,20 +1893,34 @@ function CurioStore.ordinary_offer60(mod,profile,offer)
     local n=0;for _,value in pairs(v.percentages or {}) do if type(value)~='number' then return false end;n=n+1 end
     return n==5
 end
-function CurioStore.progression_scan60(mod,token,backend)
+function CurioStore.fodder_store(profile,kind)
+    local interface,method=store_method_for_profile(profile)
+    if kind=='brunt' then
+        local names=StoreNames.by_archetype.credit_goods
+        method=interface and names and interface[names[archetype_name(profile)]]
+    end
+    if not method then return Promise.resolved(nil) end
+    return track_read_promise(call_promise(interface,method,application_time(),profile.character_id)):next(function(front)
+        local data=front and front.data
+        if data and front.character_id==profile.character_id and front.wallet_owner==profile.character_id then
+            local field=kind=='brunt' and 'public' or 'personal'
+            return {offers=data[field],current_rotation_end=data.currentRotationEnd}
+        end
+    end)
+end
+function CurioStore.progression_scan60(mod,token,backend,owner)
     if not backend or type(backend.summarize_store60)~="function" then
         return Promise.resolved({complete=false,reason="summary_unavailable60"})
     end
-    local coverage={backend=backend,sources={},owners={},expected={},observed={},unknown=0,goods_godroll=0}
+    local coverage={backend=backend,owner=owner,sources={},owners={},expected={},observed={},unknown=0,goods_godroll=0}
     return scan_candidates(mod,token,nil,nil,coverage):next(function(scan)
-        if type(scan)~="table" or not scan.owned_policy
-            or (scan.no_godroll_candidates75~=true and (scan.mastery_prepared53~=true or scan.mastery_known53~=true)) then
+        if type(scan)~="table" or not scan.owned_policy then
             return {complete=false,reason="catalogue_or_assignment_unknown60"}
         end
         coverage.backend=nil
         local now=server_time()
         coverage.complete=scan.complete==true and coverage.unknown==0 and type(now)=="number" and type(coverage.valid_until60)=="number"
-            and coverage.valid_until60>now+5000 and scan.diagnostics.storefronts==scan.diagnostics.enabled_profiles
+            and coverage.valid_until60>now and scan.diagnostics.storefronts==scan.diagnostics.enabled_profiles
         local owners=0
         for owner in pairs(coverage.expected) do
             if coverage.owners[owner]~=true then coverage.complete=false end

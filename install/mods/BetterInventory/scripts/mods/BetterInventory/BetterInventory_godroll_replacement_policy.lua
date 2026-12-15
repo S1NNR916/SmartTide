@@ -787,8 +787,7 @@ function Policy.assign46(donors,targets,project,required_targets54)
         if not seen[name] then seen[name]=true;ordered[#ordered+1]=name end
     end
     table.sort(ordered)
-    if #ordered>12 then return nil,'TARGET_CATALOG_BOUND' end
-    local required_bits54={}
+    local required_indexes54={}
     if required_targets54~=nil then
         if type(required_targets54)~='table' then return nil,'REQUIRED_TARGETS_UNKNOWN' end
         local indexes={};for i,name in ipairs(ordered) do indexes[name]=i end
@@ -796,7 +795,7 @@ function Policy.assign46(donors,targets,project,required_targets54)
             if not indexes[name] or (required~=true and (type(required)~='number' or required<1 or required~=math.floor(required) or required==math.huge)) then
                 return nil,'REQUIRED_TARGETS_UNKNOWN'
             end
-            required_bits54[#required_bits54+1]=2^(indexes[name]-1)
+            required_indexes54[#required_indexes54+1]=indexes[name]
         end
     end
     local sorted,ids={},{}
@@ -821,7 +820,7 @@ function Policy.assign46(donors,targets,project,required_targets54)
                     if type(k)~='string' or k=='' or not finite_nonnegative43(v) then return nil,'DONOR_TARGET_COST_UNKNOWN' end
                     all_keys[k]=0
                 end
-                edges[#edges+1]={index=i,target=target,bit=2^(i-1),cost=cost,
+                edges[#edges+1]={index=i,target=target,cost=cost,
                     retained=donor.weapon_template==target and 1 or 0}
             end
         end
@@ -865,7 +864,7 @@ function Policy.assign46(donors,targets,project,required_targets54)
         return signature(st,edge,donor)<signature(prior)
     end
     local zero={};for i=1,#order do zero[i]=0 end
-    local states={[0]={count=0,vector=zero,retained=0}}
+    local states={[string.rep('0',#ordered)]={count=0,vector=zero,retained=0}}
     for di,donor in ipairs(sorted) do
         local edges=graph[di]
         if #edges>0 then
@@ -873,8 +872,8 @@ function Policy.assign46(donors,targets,project,required_targets54)
             for mask,st in pairs(states) do next_states[mask]=st end
             for mask,st in pairs(states) do
                 for _,edge in ipairs(edges) do
-                    if math.floor(mask/edge.bit)%2==0 then
-                        local key=mask+edge.bit
+                    if mask:byte(edge.index)==48 then
+                        local key=mask:sub(1,edge.index-1)..'1'..mask:sub(edge.index+1)
                         if better_sum(st,edge,donor,next_states[key]) then
                             local vector={}
                             for i=1,#order do
@@ -900,7 +899,7 @@ function Policy.assign46(donors,targets,project,required_targets54)
     local best
     for mask,st in pairs(states) do
         local covers=true
-        for _,bit in ipairs(required_bits54) do if math.floor(mask/bit)%2==0 then covers=false;break end end
+        for _,index in ipairs(required_indexes54) do if mask:byte(index)==48 then covers=false;break end end
         if covers and better(st,best) then best=st end
     end
     if not best then return nil,'SOURCE_COVERAGE_NOT_PRESERVED' end

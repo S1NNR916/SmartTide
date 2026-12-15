@@ -160,12 +160,12 @@ function Fin37.run(mod, token, store, d)
         local unresolved, row = pending(records, character)
         if unresolved then
             info(mod, "unreconciled-native-intent item=" .. tostring(row.gear_id):sub(-8)
-                .. " (all inventory mutations blocked; never replay POST)")
+                .. " (retaining this gear request without replay)")
             return { steps = verified, uncertain = true, reason = "pending-unverified-intent" }
         end
         return { steps = verified, reason = "reconciled-template-required" }
     end):catch(function(err)
-        info(mod, "readback-unavailable (mutations fenced) " .. tostring(err):sub(1, 100))
+        info(mod, "readback-unavailable (request retained) " .. tostring(err):sub(1, 100))
         return { steps = 0, uncertain = true, reason = "readback-unavailable" }
     end)
 end

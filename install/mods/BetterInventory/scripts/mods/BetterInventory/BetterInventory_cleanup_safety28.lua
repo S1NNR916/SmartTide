@@ -86,22 +86,22 @@ function Safety.linked_plan_valid72(p,old,retire)
     if type(p)~='table' or not identity(old) or not identity(retire) then return false end
     local function text(v) return identity(v) and #v<=240 end
     local function positive(v) return type(v)=='number' and v==v and v>0 and v<math.huge and v==math.floor(v) end
-    local function dense(t,n)
-        if type(t)~='table' or #t<1 or #t>n then return false end
+    local function dense(t)
+        if type(t)~='table' or #t<1 then return false end
         local count=0;for k in pairs(t) do if type(k)~='number' or k<1 or k>#t or k~=math.floor(k) then return false end;count=count+1 end
         return count==#t
     end
     if not text(p.family) or not text(p.acquire_template) or p.acquire_template==retire or not text(p.acquire_master)
         or not positive(p.acquire_power) or not positive(p.acquire_rarity) or p.acquire_rarity>5
         or not text(p.old_master) or not positive(p.old_power) or not positive(p.old_rarity) or p.old_rarity>5
-        or not text(p.keeper) or not dense(p.steps,4) or not dense(p.coverage,5) then return false end
+        or not text(p.keeper) or not dense(p.steps) or not dense(p.coverage) then return false end
     local allowed={family=true,acquire_template=true,acquire_master=true,acquire_power=true,acquire_rarity=true,
         old_master=true,old_power=true,old_rarity=true,keeper=true,steps=true,coverage=true,
         route77=true,source_template77=true,source_master77=true,source_strict77=true,missing78=true,fallbacks80=true}
     for k in pairs(p) do if not allowed[k] then return false end end
     if p.route77~=nil and p.route77~=true then return false end
     if p.missing78~=nil and (p.missing78~=true or p.route77~=true) then return false end
-    if p.fallbacks80~=nil and (not p.missing78 or not dense(p.fallbacks80,24) or #p.fallbacks80<2) then return false end
+    if p.fallbacks80~=nil and (not p.missing78 or not dense(p.fallbacks80) or #p.fallbacks80<2) then return false end
     local prospective=p.source_template77~=nil or p.source_master77~=nil or p.source_strict77~=nil
     if prospective and (p.route77~=true or not text(p.source_template77) or p.source_template77==p.acquire_template
         or not text(p.source_master77) or type(p.source_strict77)~='boolean') then return false end
@@ -691,32 +691,15 @@ function Safety.prospective_plans41(mod,target_id,target_item)
             and (a.acquisition_reason38 or 'missing_mk')==(b.acquisition_reason38 or 'missing_mk')
     end
     for _,receipt in pairs(entry.offer_receipts or {}) do
-        local unrelated=false
-        -- An exact physical target can exclude a known disjoint prospective
-        -- Mk plan. Whole-plan callers still require complete plan identity.
-        if target_id and type(target_item)=='table' and receipt.prospective37==true then
-            local involved=receipt.old_keeper38==target_id or receipt.progression_old61==target_id
-                or receipt.progression_link72 and receipt.progression_link72.keeper==target_id
-                or Safety.linked_contains72(receipt.progression_link72,target_id)
-            for _,id in ipairs(receipt.gear_ids or {}) do if id==target_id then involved=true end end
-            if not involved then
-                local family=receipt.family37
-                local source,target=receipt.source_template37,receipt.target_template37
-                local known=type(family)=='string' and type(source)=='string' and type(target)=='string'
-                    and source:gsub('_m%d+$','')==family and target:gsub('_m%d+$','')==family
-                if known then
-                    if target_item.item_type=='GADGET' then unrelated=true
-                    elseif (target_item.item_type=='WEAPON_MELEE' or target_item.item_type=='WEAPON_RANGED')
-                        and type(target_item.weapon_template)=='string' then
-                        unrelated=target_item.weapon_template:gsub('_m%d+$','')~=family
-                    end
-                end
-            end
-        end
+        local unrelated=target_id~=nil and receipt.old_keeper38~=target_id and receipt.progression_old61~=target_id
+            and not Safety.linked_contains72(receipt.progression_link72,target_id)
+            and not (receipt.progression_link72 and receipt.progression_link72.keeper==target_id)
+        for _,uuid in ipairs(receipt.gear_ids or {}) do if uuid==target_id then unrelated=false end end
         if not unrelated then
-        if receipt.prospective37==true and (receipt.status=='PURCHASE_PENDING' or receipt.status=='PURCHASE_UNCONFIRMED') then
-            -- No exact acquired UUID: cannot prove that a cleanup target is unrelated.
-            return {},false,'PROSPECTIVE_PURCHASE_PENDING_UNBOUND'
+        -- A pre-ACK acquisition has no authority to run an Mk conversion.
+        -- Reserve named participants without invalidating the plan index.
+        if target_id and receipt.prospective37 and (receipt.status=='PURCHASE_PENDING' or receipt.status=='PURCHASE_UNCONFIRMED') then
+            return {},false,'MK_PROSPECTIVE_TARGET_PENDING'
         end
         if type(receipt)=='table' and receipt.prospective37==true
             and (receipt.status=='PURCHASE_SETTLED' or receipt.status=='PURCHASE_ACK_UNCONFIRMED')
@@ -772,7 +755,7 @@ function Safety.mk_intent36(mod, id)
         or record.linked_transaction72~=nil or record.linked_step72~=nil) then return nil,false end
     if record.linked_intent72~=nil or record.linked_transaction72~=nil or record.linked_step72~=nil then
         if not identity(record.linked_intent72) or not identity(record.linked_transaction72)
-            or type(record.linked_step72)~='number' or record.linked_step72<1 or record.linked_step72>4
+            or type(record.linked_step72)~='number' or record.linked_step72<1 or record.linked_step72==math.huge
             or record.linked_step72~=math.floor(record.linked_step72) then return nil,false end
     end
     return record,true
@@ -892,28 +875,29 @@ function Safety.clear_auto_favorite(mod, gear_id)
     return persist(mod, AUTO_FAVORITES, current)
 end
 
--- OFFLINE79: a single account-scoped keeper-crafting intent uses the existing
+-- Each keeper has its own intent in the existing
 -- physical gear journal. Only exact acknowledged target readback can clear it.
-function Safety.weapon107_pending79(mod)
+function Safety.weapon107_pending79(mod,gear_id)
     local _,known,_,save_account,account=Safety.journal_status42(mod)
     if known~=true then return nil,false end
     local ok,root=pcall(mod.get,mod,RECEIPTS)
     if not ok or root~=nil and type(root)~='table' then return nil,false end
-    local found
+    local found={}
     for id,r in pairs(root or {}) do
         if type(r)~='table' then return nil,false end
         if r.operation=='WEAPON107' then
             if type(r.account)~='string' or type(r.save_account)~='string' or r.gear_id~=id then return nil,false end
             if r.account==account then
-                if found or r.save_account~=save_account then return nil,false end
-                found=r
+                if r.save_account~=save_account then return nil,false end
+                found[id]=r
             end
         end
     end
+    if gear_id then return found[gear_id],true,save_account,account end
     return found,true,save_account,account
 end
 function Safety.weapon107_transition79(mod,expected,replacement,undispatched)
-    local prior,known,save_account,account=Safety.weapon107_pending79(mod)
+    local prior,known,save_account,account=Safety.weapon107_pending79(mod,(replacement or expected).gear_id)
     if not known or (prior~=nil)~=(expected~=nil) or prior and not table.equals(prior,expected) then return false end
     local r=replacement or expected
     if type(r)~='table' or r.account~=account or r.save_account~=save_account or not identity(r.gear_id)
@@ -993,13 +977,12 @@ function Safety.disposal_mastery_scope110(mod,id,keeper,pattern)
         return ok and type(value)=='string' and value~='' and value or nil
     end
     local target=category(pattern)
-    if not target then return false end
     for family,row in pairs(book.mastery_h40 or {}) do
         if type(row)~='table' then return false end
         local intent=row.fodder_intent
         if intent or row.fodder_blocked then
             local actual=category(family)
-            if not actual or actual==target or family==pattern then return false end
+            if (family==pattern or actual and actual==target) and intent and type(intent)=='table' and (intent.status=='extract_awaited' or intent.status=='extract_acknowledged' or intent.status=='gear_absence_confirmed') then return false end
             if intent then
                 if type(intent)~='table' or intent.family and intent.family~=family
                     or intent.save_account and intent.save_account~=saved or collision(intent.id) then return false end
@@ -1011,8 +994,7 @@ function Safety.disposal_mastery_scope110(mod,id,keeper,pattern)
         local route,selected=row.selected_route62,row.selected_route64
         if row.pending_transaction or row.next_gear60 or route or selected then
             local actual=category(family)
-            if not actual or actual==target or family==pattern or row.account_id~=saved
-                or collision(row.next_gear60) then return false end
+            if collision(row.next_gear60) then return false end
             if route then
                 if type(route)~='table' or type(route.scope)~='table'
                     or route.scope.progression_pattern61~=family or route.scope.progression_save61~=saved
@@ -1025,7 +1007,7 @@ function Safety.disposal_mastery_scope110(mod,id,keeper,pattern)
             end
             if selected and (type(selected)~='table' or selected.family~=family
                 or selected.save_account~=saved or collision(selected.id)) then return false end
-            if row.pending_transaction then return false end
+            if row.pending_transaction and (family==pattern or actual and actual==target) then return false end
         end
     end
     return true
@@ -1495,16 +1477,6 @@ function Safety.delete_verified(mod, service, character_id, ids, owner_revalidat
             return true
         end
         local migrations = setting(mod, "_betterinventory_migration32")
-        -- Settle absent historical receipts using this authoritative GET only.
-        -- A receipt recording collateral loss is deliberately retained.
-        for id,receipt in pairs(receipts) do
-            if type(receipt)=="table" and receipt.character_id==character_id and not before[id]
-                and receipt.operation~="MASTERY" and receipt.operation~="SELL" and receipt.operation~="WEAPON107"
-                and receipt.reason~="UNRELATED_GEAR_MISSING" and not requested[id]
-                and not (type(migrations)=="table" and migrations[id]) then receipts[id]=nil end
-        end
-        local count = 0
-        for _ in pairs(receipts) do count = count + 1 end
         local already_absent = true
         for _, id in ipairs(ids) do
             local prior, raw = receipts[id], before[id]
@@ -1538,7 +1510,6 @@ function Safety.delete_verified(mod, service, character_id, ids, owner_revalidat
         if not ok or not current97() then return reject('DISPOSAL_NATIVE_REFERENCE_CHANGED111') end
         local conflict109=mod.disposal_block109('SELL',character_id,ids,before,migration32,retained114==true and type(owner_revalidate)=='function')
         if conflict109 then return reject(conflict109) end
-        if count + #ids > 128 then return reject("DELETE_RECEIPT_CAPACITY_REQUIRES_RECONCILIATION") end
         for _, id in ipairs(ids) do
             receipts[id] = { character_id = character_id, status = "DELETE_PENDING",
                 operation = require_ack97 and "SELL" or nil,
@@ -1833,21 +1804,18 @@ function Safety.extract_verified(mod, gear, crafting, mastery, character_id, can
             end
             return verify(prior,nil)
         end
-        local count=0
         local target_ok,target_category=pcall(Mastery63.get_pattern_id_to_category_id,pattern)
         for receipt_id,receipt in pairs(receipts) do
-            count=count+1
             if type(receipt)=="table" and receipt.operation=="MASTERY" then
                 -- The previous extraction changes one gear UUID and its
                 -- native track. A separate verified track cannot reconcile it.
                 local ok,category=pcall(Mastery63.get_pattern_id_to_category_id,receipt.pattern)
-                if receipt_id==id or not target_ok or type(target_category)~='string' or target_category==''
-                    or not ok or type(category)~='string' or category=='' or category==target_category then
+                if receipt_id==id or receipt.pattern==pattern or target_ok and ok and type(target_category)=='string'
+                    and target_category~='' and category==target_category then
                     return reject("MASTERY_ACCOUNT_RECONCILIATION_REQUIRED")
                 end
             end
         end
-        if count>=128 then return reject("MASTERY_RECEIPT_CAPACITY") end
         local raw=before[id]
         if not raw or raw.characterId~=character_id then
             return reject("MASTERY_GEAR_OWNER_UNVERIFIED")
@@ -1929,16 +1897,14 @@ function Safety.reconcile_mastery(mod,gear,crafting,mastery,character_id,menu_sc
     local receipts=setting(mod,RECEIPTS)
     local rows={}
     for id,receipt in pairs(type(receipts)=="table" and receipts or {}) do
-        if type(receipt)=="table" and receipt.operation=="MASTERY" then
+        if type(receipt)=="table" and receipt.operation=="MASTERY" and receipt.character_id==character_id then
             rows[#rows+1]={id=id,receipt=receipt}
         end
     end
     table.sort(rows,function(a,b)return tostring(a.id)<tostring(b.id)end)
     local result={settled=0,pending=0}
     local chain=Promise.resolved()
-    for index,row in ipairs(rows) do
-        if index>Safety.max_batch then result.pending=result.pending+1
-        else
+    for _,row in ipairs(rows) do
             chain=chain:next(function()
                 local r=row.receipt
                 if r.character_id~=character_id or r.status~="EXTRACT_ACKNOWLEDGED"
@@ -1952,7 +1918,6 @@ function Safety.reconcile_mastery(mod,gear,crafting,mastery,character_id,menu_sc
                         else result.pending=result.pending+1 end
                     end):catch(function()result.pending=result.pending+1 end)
             end)
-        end
     end
     return chain:next(function()return result end)
 end

@@ -363,7 +363,7 @@ local function owned_policy(mod, gear, profiles, tick75)
     local function unknown(owner,domain,evidence)
         local by=policy.owner_unknown103[owner] or {};policy.owner_unknown103[owner]=by
         local pattern=domain=='WEAPON' and evidence and evidence.pattern
-        by[type(pattern)=='string' and pattern or '*']=true
+        if type(pattern)=='string' then by[pattern]=true end
     end
 
 	for gear_id, raw_gear in pairs(gear) do
@@ -455,21 +455,23 @@ local function owned_policy(mod, gear, profiles, tick75)
     for id,plan in pairs(purchases or {}) do
         if tick75 then tick75() end
         local journal,known=CleanupSafety28.mk_intent36(mod,id)
-        if plan.conflict or not known then policy.purchase_scope103=false end
+
         if not plan.conflict and (not known or not CleanupSafety28.plan_settled38(journal,plan)) then
             local by_owner=policy.coverage_reservations36[plan.character_id] or {};policy.coverage_reservations36[plan.character_id]=by_owner
             local by_family=by_owner[plan.weapon_family] or {};by_owner[plan.weapon_family]=by_family
             by_family[plan.replacement_target_template]=plan.offer_id or id
         end
     end
-    policy.linked_families72={}
     local links=CleanupSafety28 and CleanupSafety28.progression_links61(mod)
     policy.links_known103=type(links)=='table'
     for _,link in pairs(links or {}) do
-        if link.linked72 then
-            local by_owner=policy.linked_families72[link.owner] or {}
-            policy.linked_families72[link.owner]=by_owner
-            by_owner[link.pattern]=true
+        local route=link.linked72
+        if route then
+            local by_owner=policy.coverage_reservations36[link.owner] or {}
+            policy.coverage_reservations36[link.owner]=by_owner
+            local targets=by_owner[route.family] or {};by_owner[route.family]=targets
+            targets[route.acquire_template]=link.acquired
+            for _,step in ipairs(route.steps) do targets[step.target]=step.id end
         end
     end
 	return policy
@@ -632,7 +634,7 @@ local function owner_unknown103(candidate,policy,owner)
     local unknown=policy.owner_unknown103 and policy.owner_unknown103[owner]
     if type(unknown)~='table' then return unknown==true end
     local pattern=candidate.store_item and candidate.store_item.parent_pattern
-    return unknown['*']==true or type(pattern)~='string' or unknown[pattern]==true
+    return type(pattern)~='string' or unknown[pattern]==true
 end
 function GodrollStore.direct_missing_mk103(candidate,policy)
     if not policy or not policy.purchase_scope103 or not policy.links_known103
@@ -644,9 +646,7 @@ function GodrollStore.direct_missing_mk103(candidate,policy)
         or type(candidate.price)~='number' or not (candidate.price>=0 and candidate.price<math.huge)
         or type(candidate.item_level)~='number' or not (candidate.item_level>=0 and candidate.item_level<math.huge) then return false end
     local by_family=policy.all_family_entries46[owner]
-    local links=policy.linked_families72[owner]
-    if links and candidate.store_item and links[candidate.store_item.parent_pattern]
-        or reserved_target36(policy,owner,family,template) then return false end
+    if reserved_target36(policy,owner,family,template) then return false end
     local rows=by_family and by_family[family]
     if not rows then return true end
     local reserved=policy.coverage_reservations36[owner]
@@ -1001,10 +1001,6 @@ local function candidate_improves_owned(candidate, policy, progression62)
     local template = candidate.weapon_template
     local variants = policy and policy.variants and character_key and policy.variants[character_key]
 	local family_variants = variants and family and variants[family]
-    local linked=policy and policy.linked_families72 and policy.linked_families72[character_key]
-    if linked and candidate.store_item and linked[candidate.store_item.parent_pattern] then
-        candidate.acquisition_block_reason='LINKED_FAMILY_RESERVED72';return false
-    end
     if progression62~=true and GodrollStore.direct_missing_mk103(candidate,policy) then
         candidate.acquisition_reason='missing_mk'
         candidate.replacement_target_template=template

@@ -380,8 +380,7 @@ function CurioLedger.prepare_receipt_transition94(mod,account,key,target)
         or prior.offer_fingerprint~=target.offer_fingerprint then return nil end
     local attempts=s.terminal_attempts94(mod)
     local k='receipt:'..account..':'..key
-    local count=0;for _ in pairs(attempts) do count=count+1 end
-    if count>=64 or attempts[k] then return nil end
+    if attempts[k] then return nil end
     attempts[k]={kind='RECEIPT',account=account,saved=saved,env=rawget(_G,'BACKEND_ENV') or false,
         key=key,prior=table.clone(prior),target=table.clone(target),entered=true}
     return k
@@ -1576,11 +1575,6 @@ function CurioLedger.settle_progression61(mod,owner,old_id,new_id)
     end
     -- Keep the exact, already verified migration plan in its own purchase
     -- receipt before removing the migration. The flag alone is not terminal.
-    local pending_count=0
-    for _,row in pairs(raw_entry.offer_receipts) do
-        if row.progression_terminal94 and row.progression_terminal94.state~='COMPLETE' then pending_count=pending_count+1 end
-    end
-    if pending_count>=64 then return false end
     local function copy(t)local v={};for k,x in pairs(t) do v[k]=x end;return v end
     local root=copy(raw);root.accounts=copy(raw.accounts);local next_entry=copy(raw_entry)
     root.accounts[account]=next_entry;next_entry.offer_receipts=copy(raw_entry.offer_receipts)
@@ -1589,8 +1583,7 @@ function CurioLedger.settle_progression61(mod,owner,old_id,new_id)
         env=rawget(_G,'BACKEND_ENV') or false,plan=table.clone(p)}
     next_entry.offer_receipts[matched]=r
     local attempts=safety.terminal_attempts94(mod)
-    local count=0;for _ in pairs(attempts) do count=count+1 end
-    if count>=64 or attempts[old_id] or not safety.terminal_plan_valid94(r) then return false end
+    if attempts[old_id] or not safety.terminal_plan_valid94(r) then return false end
     attempts[old_id]={kind='PREPARE',account=account,saved=save_account,env=rawget(_G,'BACKEND_ENV') or false,
         key=matched,prior=table.clone(raw_receipt),target=table.clone(r),plan=table.clone(p),entered=true}
     if not persist_checked42(mod,root) then return false end
@@ -1637,7 +1630,7 @@ function CurioLedger.pending_terminal94(mod,owner)
         local w=r.progression_terminal94
         if w and w.state=='REMOVE_PENDING' and r.character_id==owner then
             if w.account~=account or w.save_account~=saved or w.env~=(rawget(_G,'BACKEND_ENV') or false)
-                or not safety.terminal_plan_valid94(r) or #result>=64 then return nil end
+                or not safety.terminal_plan_valid94(r) then return nil end
             if type(migrations)~='table' then return nil end
             if migrations[r.progression_old61]==nil then
                 local witness={account=account,save_account=saved,key=key,receipt=table.clone(r)}
@@ -1658,8 +1651,6 @@ function CurioLedger.finish_progression94(mod,witness,old)
         or not safety.setting_persisted89(mod,ROTATION_HISTORY_SETTING_ID,root) then return false end
     local attempts=safety.terminal_attempts94(mod)
     if attempts[old] then return false end
-    local count=0;for _ in pairs(attempts) do count=count+1 end
-    if count>=64 then return false end
     local r=entry.offer_receipts[witness.key]
     if r.progression_terminal94.state~='REMOVE_PENDING' then return false end
     local prior=table.clone(r)
@@ -1835,7 +1826,6 @@ function CurioLedger.independent108(mod,resource,id)
         mastery=api
         local mapped,value=pcall(api.get_pattern_id_to_category_id,id)
         if mapped and type(value)=='string' and value~='' then category=value end
-        if not category then return false,'category_unknown' end
     end
     local n=0
     for key,r in pairs(entry.offer_receipts) do
@@ -1866,33 +1856,23 @@ function CurioLedger.blessing_isolated106(mod,pattern)
     return CurioLedger.independent108(mod,'points',pattern)
 end
 
--- Even an acknowledged extraction can clear only its own H40 records.
--- Unbound store rows must be ordinary purchases with no progression
--- participant, no UUID and no collision with the donor or its source.
+-- Exact extraction readback never writes a purchase receipt.
 function CurioLedger.donor_isolated107(mod,pattern,r)
     local observed=CurioLedger.receipt_observation84(mod)
     if not observed or type(r)~='table' or r.family~=pattern or r.save_account~=observed.save then return false end
     if observed.count==0 then return true end
-    if not observed.quarantine or observed.unbound~=observed.count
-        or type(r.offer)~='string' or r.offer=='' or type(r.route)~='table'
-        or type(r.route.master)~='string' or type(r.route.mark)~='string'
-        or not CurioLedger.current_durable_observation85(mod,observed) then return false end
-    local entry,known,_,save,account=safety_module42(mod).journal_status42(mod)
-    if not known or save~=observed.save or account~=observed.account then return false end
-    local count=0
-    for key,p in pairs(entry.offer_receipts) do
-        if p.progression_old61==r.id or p.old_keeper38==r.id
-            or p.progression_link72 and safety_module42(mod).linked_contains72(p.progression_link72,r.id) then return false end
-        for _,uuid in ipairs(p.gear_ids or {}) do if uuid==r.id then return false end end
-        if receipt_protected(p) then
-            if not CurioLedger.row_key107(key,p) or p.progression_old61 or p.prospective37 or p.family37
-                or p.offer_id==r.offer or p.source_master68==r.route.master
-                or p.purchase_kind68=='godroll' and (not p.source_template68 or p.source_template68==r.route.mark
-                    or p.target_template68==r.route.mark) then return false end
-            count=count+1
+    local safety=safety_module42(mod)
+    local entry,known,_,save,account,root=safety.journal_status42(mod)
+    if not known or save~=observed.save or account~=observed.account or not safety.rotation_persisted105(mod,root) then return false end
+    for _,p in pairs(entry.offer_receipts) do
+        if receipt_protected(p) or p.progression_old61 and not p.progression_settled61 then
+            if p.progression_old61==r.id or p.old_keeper38==r.id or p.progression_link72
+                and safety.linked_contains72(p.progression_link72,r.id) then return false end
+            for _,uuid in ipairs(p.gear_ids or {}) do if uuid==r.id then return false end end
+            if p.character_id==r.owner and p.offer_id==r.offer and p.store==(r.store=='hourly' and 'credit' or r.store) then return false end
         end
     end
-    return count==observed.count
+    return true
 end
 
 function CurioLedger.row_key107(key,row)
@@ -1944,7 +1924,7 @@ function CurioLedger.epoch_reason111(mod,epoch)
     if type(epoch)~='table' then return 'EPOCH_MISSING111' end
     local now=CurioLedger.epoch109(mod)
     if not now then return 'EPOCH_CONTEXT_UNAVAILABLE111' end
-    if now.at<epoch.at or now.at-epoch.at>=45 then return 'EPOCH_EXPIRED111' end
+    if now.at<epoch.at then return 'EPOCH_EXPIRED111' end
     for k,v in pairs(now) do if k~='at' and epoch[k]~=v then return 'EPOCH_CHANGED111:'..k end end
     for k in pairs(epoch) do if k~='at' and now[k]==nil then return 'EPOCH_FIELD_LOST111:'..k end end
 end
@@ -1975,15 +1955,16 @@ function CurioLedger.roster109(mod,epoch,snapshot)
     if why then return nil,why end
     if type(snapshot)~='table' or type(snapshot.profiles)~='table' or type(snapshot.gear)~='table' then
         return nil,'ROSTER_TRANSPORT111' end
-    local owners,n={},0
+    local owners,n,holds={},0,{}
     for k,p in pairs(snapshot.profiles) do
         local id=type(p)=='table' and p.character_id
-        if type(k)~='number' or k<1 or k>#snapshot.profiles or k%1~=0
-            or type(id)~='string' or id=='' or owners[id] then return nil,'PROFILE_IDENTITY111' end
-        owners[id]=p;n=n+1
+        if type(id)=='string' and id~='' then
+            if owners[id] then holds[id]='PROFILE_IDENTITY111'
+            else owners[id]=p;n=n+1 end
+        end
     end
-    if n==0 or n~=#snapshot.profiles then return nil,'PROFILE_LIST_INCOMPLETE111' end
-    local native,refs,holds={},{},{}
+    if n==0 then return nil,'PROFILE_LIST_INCOMPLETE111' end
+    local native,refs={},{}
     local ref_owners113={}
     local refs_complete=true
     local rows=snapshot.characters111
@@ -2236,9 +2217,7 @@ function CurioLedger.scope_index111(mod,epoch,scope,gear,tick)
         index.physical[id]=entry
         if ownership=='ACCOUNT_OWNED' then
             index.shared[id]=entry
-            -- Exact subset for quota matching. Unknown domain must remain a
-            -- possible Curio; only positively irrelevant rows are excluded.
-            if entry.curio or entry.domain113=='UNKNOWN' then index.shared_curio120[id]=entry end
+            if entry.curio then index.shared_curio120[id]=entry end
         end
         if not known or weapon or curio then
             if not known or ownership~='CHARACTER_OWNED' and ownership~='ACCOUNT_OWNED' then index.unqualified112=true end
@@ -2425,19 +2404,17 @@ function CurioLedger.match_quota117(demand,edges,target,tick,remaining119)
         if type(owner)~='string' or type(n)~='number' or n<0 or n>3 or n%1~=0 then return nil end
         if n>0 then owners[#owners+1]=owner;slots=slots+n end
     end
-    if not demand[target] or slots>48 or #owners>48 then return nil end
+    if not demand[target] then return nil end
     for id,row in pairs(edges) do
         if type(id)~='string' or type(row)~='table' then return nil end
-        ids[#ids+1]=id;if #ids>128 then return nil end
+        ids[#ids+1]=id
         for who,quality in pairs(row) do
             if not demand[who] or (quality~='confirmed' and quality~='possible') then return nil end
         end
     end
     table.sort(owners);table.sort(ids)
-    local remaining=math.min(48000,remaining119 or 48000)
     local function step()
-        if remaining<=0 then return false end
-        remaining=remaining-1;if tick then tick() end
+        if tick then tick() end
         return true
     end
     local function solve(confirmed,first)
@@ -2504,7 +2481,7 @@ function CurioLedger.coverage111(mod,epoch,scope,gear,owner,kind,pattern,tick,tr
     local matches={}
     for _,issue in ipairs(index.issues) do
         if tick then tick() end
-        local relevant=issue.domain113=='UNKNOWN' or kind=='curio' and issue.curio or kind=='godroll' and issue.weapon
+        local relevant=kind=='curio' and issue.curio or kind=='godroll' and issue.weapon and issue.pattern~=nil
         if relevant and issue.weapon and kind=='godroll' and type(pattern)=='string' and issue.pattern and issue.pattern~=pattern then relevant=false end
         if relevant and issue.known and issue.curio and kind=='curio' and not disposal and type(trait)=='string'
             and trait~='gadget_innate_max_wounds_increase' then
@@ -2582,7 +2559,6 @@ function CurioLedger.cross_refs111(epoch,scope,owner,ids,known_target_refs)
     end
     for id,row in pairs(chars) do
         if id~=owner then
-            if type(row)~='table' then return false end
             if contains(row,{},0) then return false end
         end
     end
@@ -2636,11 +2612,10 @@ function CurioLedger.effect124(entry,key,r,save,registry,touched)
         -- Linked work may change Mk. Do not infer the final target from its source.
     end
     local acquired=type(r.gear_ids)=='table' and next(r.gear_ids)~=nil
-    local pre_acquisition=(r.status=='PURCHASE_PENDING' or r.status=='PURCHASE_UNCONFIRMED')
-        and not acquired and not r.native_transaction_id and not r.progression_terminal94 and r.progression_settled61~=true
-    scope.purchase_only124=not progression or pre_acquisition
-    scope.track_linked=progression and not pre_acquisition
-    scope.followup_cost=progression and not pre_acquisition and (r.progression_preparation61~=nil or r.prospective37==true)
+    -- An offer POST can only create gear and debit its wallet. The separate
+    -- Mk / extraction owners cannot enter until the purchase is settled.
+    scope.track_linked=r.progression_terminal94~=nil and r.progression_settled61~=true
+    scope.purchase_only124=not scope.track_linked
     if progression and type(r.progression_pattern61)=='string' then
         if scope.family_known and not scope.families[r.progression_pattern61] then
             scope.family_known=false;scope.track_conflicting=true
@@ -2675,11 +2650,10 @@ function CurioLedger.track_dependency122(entry,key,r,save,registry,touched,patte
     if not scope then return {allowed=false,reason=reason,provenance122='UNQUALIFIED',outcome122='UNKNOWN',intersection122='UNKNOWN'} end
     local conflict=false
     if scope.track_linked then
-        if scope.track_conflicting or not scope.track_family or not category then conflict=true
-        elseif scope.track_family==pattern then conflict=true
-        else
+        if scope.track_family==pattern then conflict=true
+        elseif scope.track_family and category then
             local ok,mapped=pcall(mastery.get_pattern_id_to_category_id,scope.track_family)
-            conflict=not ok or type(mapped)~='string' or mapped=='' or mapped==category
+            conflict=ok and mapped==category
         end
     end
     return {allowed=not conflict,reason=conflict and 'linked_progression110' or nil,
@@ -2735,14 +2709,19 @@ function CurioLedger.resource109(mod,op,c,epoch,own,final)
     end
     local registry=MasterItems.get_cached()
     local owner,item,kind,id,keeper
+    local participants={}
     if op=='BUY' then
         owner=c.character_id
         item,kind=CurioLedger.item109(registry,c.offer and c.offer.description and c.offer.description.id)
         if not item or kind~=c.kind or c.owner109~=owner then return 'NATIVE_OFFER_IDENTITY109' end
-        if c.progression_old61 or c.progression_link72 or c.progression_preparation61 then
-            -- Paid linked acquisitions still require their existing selected
-            -- continuation and quote; never disguise one as a direct purchase.
-            return 'LINKED_PURCHASE_PLAN_REQUIRED109'
+        if c.progression_old61 then
+            participants[c.progression_old61]=true
+            local link=c.progression_link72
+            if link then
+                participants[link.keeper]=true
+                for _,step in ipairs(link.steps) do participants[step.id]=true end
+                for _,fallback in ipairs(link.fallbacks80 or {}) do participants[fallback.id]=true end
+            end
         end
         if c.currency~=(store_kind(c)=='mark' and 'marks' or 'credits') then return 'NATIVE_OFFER_CURRENCY109' end
         if not offer_transaction_fingerprint(c) then return 'NATIVE_OFFER_TRANSACTION_UNKNOWN109' end
@@ -2757,6 +2736,7 @@ function CurioLedger.resource109(mod,op,c,epoch,own,final)
             end
         end
         keeper=c.replacement_target_gear_id
+        if keeper then participants[keeper]=true end
         if final and (not c.collection_verified110 or not CurioLedger.funded109(c,epoch)) then
             return 'NATIVE_WALLET_OR_COLLECTION110'
         end
@@ -2777,67 +2757,31 @@ function CurioLedger.resource109(mod,op,c,epoch,own,final)
             local session=session_receipts84(mod)
             local scope,why=CurioLedger.effect124(entry,key,r,save,registry,session and session[account])
             if not scope then return why end
+            if id and scope.ids[id] then return 'EXACT_PARTICIPANT110' end
             if op=='BUY' then
-                if c.offer_id==scope.offer or offer_fingerprint(c)==scope.fp then return 'REPLAY_TARGET109' end
-                -- Native BackendManager retries requests and the native ACK
-                -- carries the actual debit. A quote/sequence cannot bound an
-                -- old ambiguous debit. Exact typed wallet identity can, however,
-                -- establish disjoint wallet resources after fresh qualification.
-                if not scope.ack and (not scope.store or scope.store==store_kind(c)) then
-                    local w=scope.wallet112
-                    local exact=w and w.currency==c.currency and (w.scope=='account' and w.owner==account
-                        or w.scope==scope.owner and w.owner==scope.owner)
-                    if not exact then return 'PAID_PURCHASE_ACCOUNT_SCOPE_UNRESOLVED112' end
-                    if final then
-                        local f=c.funds109
-                        if not f or f.owner==w.owner then return 'PAID_WALLET_EXPOSURE_UNBOUNDED112' end
+                if same_native_offer(r,c) or r.character_id==owner and scope.fp and offer_fingerprint(c)==scope.fp then
+                    return 'REPLAY_TARGET109'
+                end
+                for uuid in pairs(participants) do
+                    if scope.ids[uuid] then return 'EXACT_PARTICIPANT110' end
+                end
+                -- An outstanding projected Mk can reserve its destination.
+                -- A purchase with no UUID cannot be an arbitrary owned item.
+                if r.character_id==owner and r.prospective37 and r.target_template37
+                    and r.target_template37==(c.replacement_target_template or c.weapon_template) then
+                    return 'MK_PROSPECTIVE_TARGET_PENDING'
+                end
+                if final and not scope.ack and r.dispatch105~='PREPARED' and scope.debit124==c.currency then
+                    local w,f=scope.wallet112,c.funds109
+                    -- The server receives the actual wallet and latestTransactionId.
+                    -- An older generation is not evidence that the old order settled.
+                    if w and f and w.owner==f.owner and w.currency==c.currency and f.sequence<=w.sequence
+                        or not w and not scope.history124 and (not f or f.scope=='account' or r.character_id==owner) then
+                        return 'PAID_WALLET_EXPOSURE_UNBOUNDED112'
                     end
                 end
-            end
-            if (id and scope.ids[id]) or (keeper and scope.ids[keeper]) then return 'EXACT_PARTICIPANT110' end
-            local possible_kind=not scope.kind or scope.kind==kind
-            local possible_owner=not scope.owner or scope.owner==owner
-            local possible_family=kind=='curio' or not scope.family_known or scope.families[item.parent_pattern]
-            if op=='BUY' then
-                -- A store receipt records a creation/debit, not a reservation
-                -- of every Mk in its family. Exact offer replay, debit exposure
-                -- and known participant UUIDs were checked above. A linked
-                -- continuation can reserve a target; an ordinary old purchase
-                -- can only compete for its identified native target. Current
-                -- collection revalidation, not receipt age, proves new demand.
-                if possible_kind and possible_owner and possible_family then
-                    local target=c.replacement_target_template or item.weapon_template
-                    local exact_target=kind=='godroll' and scope.target_template~=nil and scope.target_template==target
-                        or kind=='curio' and scope.master~=nil and scope.master==item.name
-                    local visible=scope.owner and scope.acquired_ids and c.collection110 and type(c.collection110.gear)=='table'
-                    if visible then
-                        for _,uuid in ipairs(r.gear_ids) do
-                            local row=c.collection110.gear[uuid]
-                            local master_id=row and type(row.masterDataInstance)=='table' and row.masterDataInstance.id
-                            if not row or row.uuid~=uuid or row.characterId~=scope.owner or master_id~=scope.master then visible=false;break end
-                        end
-                    end
-                    if scope.linked and (not scope.target_template or kind=='curio' or exact_target)
-                        or not scope.master or exact_target and not visible then return 'POSSIBLE_KEEPER_OR_PARTICIPANT109' end
-                end
-            elseif possible_kind and possible_owner and possible_family then
-                -- The actual store call creates gear; it does not delete or
-                -- modify a different existing UUID. Known acquired IDs and
-                -- actual plan participants were checked above. If the new UUID
-                -- is unknown, the original master can bound possible identity.
-                local possible_acquired=not scope.acquired_ids and (not scope.master or scope.master==item.name)
-                if possible_acquired or scope.track_linked then return 'POSSIBLE_KEEPER_OR_PARTICIPANT109' end
-            end
-            if op=='XP' and scope.track_linked then
-                local ok,api=pcall(require,'scripts/utilities/mastery')
-                local a,category,b,other
-                if ok and api and scope.track_family and not scope.track_conflicting then
-                    a,category=pcall(api.get_pattern_id_to_category_id,item.parent_pattern)
-                    b,other=pcall(api.get_pattern_id_to_category_id,scope.track_family)
-                end
-                if not a or not b or type(category)~='string' or type(other)~='string' or category==other then
-                    return 'POSSIBLE_TRACK_EFFECT'
-                end
+            elseif op=='XP' and scope.track_linked and scope.track_family==item.parent_pattern then
+                return 'PROGRESSION_TRACK_IN_USE'
             end
         end
     end
@@ -2861,25 +2805,15 @@ function CurioLedger.rarity_dependency124(mod,id,proof)
             local e,why=CurioLedger.effect124(entry,key,r,save,epoch.registry,session[account])
             if not e then return why end
             if e.ids[id] then return 'CRAFT_PARTICIPANT124' end
-            if proof.pattern and e.track_linked and (e.track_conflicting or not e.track_family
-                or e.track_family==proof.pattern) then return 'CRAFT_LINKED_TRACK124' end
-            if not e.ack then
+            local currency=e.debit124
+            if currency and (proof.totals[currency] or 0)>0 and not e.ack and r.dispatch105~='PREPARED' then
                 local w=e.wallet112
-                -- This journal's native store writers spend credits or marks,
-                -- not crafting materials. Unknown store => both possible.
-                -- Keep an actual common wallet exposure, not a global hold.
-                local overlap=e.debit124 and (proof.totals[e.debit124] or 0)>0
-                    or not e.debit124 and ((proof.totals.credits or 0)>0 or (proof.totals.marks or 0)>0)
-                if overlap and not (w and w.currency==e.debit124
-                    and w.scope==e.owner and w.owner==e.owner and w.owner~=account
-                    and proof.wallet_scope and type(proof.wallet_scope[e.debit124])=='string'
-                    and proof.wallet_scope[e.debit124]~=''
-                    and proof.wallet_scope[e.debit124]~=w.owner) then
-                    return 'RARITY_WALLET_EXPOSURE124:'..tostring(e.debit124 or 'STORE_CURRENCY_UNKNOWN')
+                local scope=proof.wallet_scope and proof.wallet_scope[currency]
+                local sequence=proof.wallet_sequence and proof.wallet_sequence[currency]
+                if w and (not scope or scope==w.scope) and (not sequence or sequence<=w.sequence) or not w and not e.history124
+                    and (not scope or scope=='account' or scope==r.character_id) then
+                    return 'RARITY_WALLET_EXPOSURE124:'..currency
                 end
-            end
-            if e.followup_cost and ((proof.totals.credits or 0)>0 or (proof.totals.plasteel or 0)>0 or (proof.totals.diamantine or 0)>0) then
-                return 'RARITY_FOLLOWUP_COST_UNKNOWN124'
             end
         end
     end
@@ -2890,9 +2824,10 @@ function CurioLedger.spend_blocker105(mod,candidate,final)
     if CurioLedger.storage_blocked105(mod) then return 'PURCHASE_LOCAL_STORAGE_HELD105' end
     local observation=CurioLedger.receipt_observation84(mod)
     if not observation then return 'PURCHASE_JOURNAL_UNKNOWN105' end
-    if candidate then
-        if candidate.frontier109 and not CurioLedger.live109(mod,candidate.frontier109) then return 'STALE_QUOTE109' end
-        if observation.count>0 then return CurioLedger.resource109(mod,'BUY',candidate,candidate.frontier109,nil,final) end
+    -- Discovery may carry an earlier wallet generation. The native offer,
+    -- inventory and wallet are re-read by the purchase owner before prepare.
+    if final and candidate then
+        return CurioLedger.resource109(mod,'BUY',candidate,candidate.frontier109,nil,true)
     end
 end
 function CurioLedger.native_claim_quarantine84(mod,observation,fresh85)
@@ -2942,7 +2877,7 @@ function CurioLedger.read_sale108(mod,observed,sale,current)
     local revision=mod._bi_economic_revision53 or 0
     local function separate()
         if not current() or Managers.backend~=backend or backend.interfaces.gear~=api
-            or (mod._bi_economic_revision53 or 0)~=revision or not observed.quarantine
+            or (mod._bi_economic_revision53 or 0)~=revision
             or not CurioLedger.current_durable_observation85(mod,observed) then return false end
         local entry,known,_,saved,account=safety.journal_status42(mod)
         if not known or saved~=observed.save or account~=observed.account then return false end
@@ -2950,8 +2885,6 @@ function CurioLedger.read_sale108(mod,observed,sale,current)
             if r.progression_old61==sale.id or r.old_keeper38==sale.id or r.progression_link72
                 and safety.linked_contains72(r.progression_link72,sale.id) then return false end
             for _,id in ipairs(r.gear_ids or {}) do if id==sale.id then return false end end
-            if receipt_protected(r) and (r.dispatch105 or r.progression_old61 or r.prospective37
-                or not r.source_master68 or r.source_master68==sale.row.master58) then return false end
         end
         return true
     end
@@ -3027,7 +2960,7 @@ function CurioLedger.read_purchase_wallet118(mod,receipt,current)
             if not good then return outcome(false,'PURCHASE_WALLET_CHARACTER_UNQUALIFIED118') end
             -- Fresh financial authority must be unambiguous in the same
             -- currency across scopes, just as in the owner-wallet preflight.
-            if ar and cr then return outcome(false,'PURCHASE_WALLET_SCOPE_OR_SEQUENCE_CHANGED118') end
+            -- Use StoreService account-first precedence, as at dispatch.
             local scope=ar and 'account' or cr and owner
             local row=ar or cr
             if scope~=f.scope or not row or row.lastTransactionId<f.sequence then

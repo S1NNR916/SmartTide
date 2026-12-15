@@ -93,8 +93,8 @@ local function raw_offer_matching(raw, summary, now_ms, expected_expiry_ms, is_g
     if now_ms~=nil or expected_expiry_ms~=nil then
         if not now then return nil end
         if is_goods_brunt==true and expected_expiry_ms==nil then
-            if expiry and expiry<=now+5000 then return nil end
-        elseif not expiry or expiry<=now+5000
+            if expiry and expiry<=now then return nil end
+        elseif not expiry or expiry<=now
             or expected_expiry_ms~=nil and expiry~=tonumber(expected_expiry_ms) then return nil end
     end
     local found
@@ -1116,7 +1116,7 @@ function Farm.run(mod,token,deps)
         if type(identity)~='table' or identity.owner~=q.owner60 or identity.currency~='credits'
             or identity.offer~=o.offer_id or identity.price~=o.price_amount then return nil end
         return {schema64=1,phase='SELECTED',save_account=deps.owner,owner=q.owner60,family=row.pattern,
-            wave=plan.current_stage,target=plan.target,required_xp=row.missing_xp,store=q.source_kind,
+            wave=row.stage,target=row.target,required_xp=row.missing_xp,store=q.source_kind,
             offer=o.offer_id,currency=o.price_type,price=o.price_amount,identity=table.clone(identity),
             expiry=q.source_expiry_ms or false,global_expiry=q.global_valid_until60,master=o.master_id,
             mark=o.weapon_template,rarity=o.rarity,expertise=o.expertise_level,base_level=o.base_item_level,
@@ -1137,7 +1137,8 @@ function Farm.run(mod,token,deps)
     local function selected64()
         local keys={}
         for pattern,row in pairs(book.mastery_wait146) do
-            if type(row)=='table' and row.account_id==deps.owner and type(row.selected_route64)=='table' then
+            if type(row)=='table' and row.account_id==deps.owner and type(row.selected_route64)=='table'
+                and row.selected_route64.owner==deps.current_character_id() then
                 keys[#keys+1]=pattern
             end
         end
@@ -1299,7 +1300,7 @@ function Farm.run(mod,token,deps)
                 and f.favorite_verified==true and f.favorite==false and f.verdict_verified==true
                 and f.donor==false and f.pending_replacement==false and f.strict_godroll==false
                 and f.alternative_godroll==false and f.projected_godroll==false and f.locked~=true
-                and f.ordinary60==true and (state.preset_gaps or 0)==0
+                and f.ordinary60==true
                 and type(state.canonical_ids60)=='table' and not state.canonical_ids60[id]
         end
         local function finish_claim64()
@@ -1355,17 +1356,14 @@ function Farm.run(mod,token,deps)
                             tracks[pattern]=actual
                             local live=Global.plan(tracks,nil,nil,state,owner,nil,(type(mod.progression_track_reasons100)=='function' and mod.progression_track_reasons100(tracks) or nil))
                             if not live then return hold('FODDER_GLOBAL_WAVE_UNKNOWN64') end
-                            if #live.claims>0 then
-                                local earned=live.claims[1]
-                                if type(deps.offer_earned90)=='function' and deps.offer_earned90(service,{[earned.pattern]=tracks[earned.pattern]})==true then
-                                    return hold('FODDER_PREPARATION_EARNED_HANDOFF90')
-                                end
+                            local row=live.by_pattern[pattern]
+                            if not row then return hold('FODDER_KEEPER_UNKNOWN64') end
+                            if row.status=='AWAIT_NATIVE_CLAIM' then
+                                if type(deps.offer_earned90)=='function' then deps.offer_earned90(service,{[pattern]=actual}) end
                                 return hold('FODDER_PREPARATION_EARNED_PENDING90')
                             end
-                            local row
-                            for _,candidate in ipairs(live.candidates) do if candidate.pattern==pattern then row=candidate;break end end
-                            if not row then
-                                if live.coverage~='OWNED_CANONICAL_VERIFIED' then return hold('FODDER_GLOBAL_COVERAGE_UNKNOWN64') end
+                            if row.status~='NEEDS_XP' then
+                                if row.status~='COMPLETE' then return hold('FODDER_TRACK_READ_UNKNOWN64') end
                                 -- Exact item remains owned; no uncertain write and no useful XP obligation.
                                 -- Do not classify it as sacrificed or purchase it again on this selection.
                                 local retained=table.clone(r);retained.status='retained_no_current_xp'
@@ -1373,11 +1371,10 @@ function Farm.run(mod,token,deps)
                                 if not deps.persist() then mstate.fodder_intent=r;return hold('FODDER_RETENTION_PERSIST_FAILED64') end
                                 return 'FODDER_RETAINED_NO_CURRENT_XP64'
                             end
-                            r.target=live.target;r.wave=live.current_stage;r.required_xp=row.missing_xp
+                            r.target=row.target;r.wave=row.stage;r.required_xp=row.missing_xp
                             local floor=Reserve146.floor(row.policy)
                             if not floor or not deps.progression_current60() then return hold('FODDER_MUTATION_CONTEXT_DEFERRED64') end
                             if rarity<rules.min_rarity then
-                                if remaining<2 then return hold('FODDER_PREPARATION_BUDGET64') end
                                 local generation=type(mod.background_gear_mutation75)=='function' and mod.background_gear_mutation75()
                                 if type(generation)~='number' then return hold('FODDER_PREPARATION_GENERATION_UNKNOWN83') end
                                 return deps.owner_wallets62(state):next(function(wallets)
@@ -1399,7 +1396,7 @@ function Farm.run(mod,token,deps)
                                     r.rarity_before=rarity;r.rarity_after=nil
                                     r.upgrade_ack83=nil
                                     r.rarity_quote83={next_cost=step_cost,remaining_cost=cost,policy=row.policy,
-                                        wallet_scope=table.clone(wallet.scope62),wave=live.current_stage}
+                                        wallet_scope=table.clone(wallet.scope62),wave=row.stage}
                                     if not durable('upgrade_awaited') then return hold('FODDER_PREPARATION_INTENT_PERSIST_FAILED64') end
                                     return deps.backend:upgrade_weapon_rarity(id,recipe):next(function(response)
                                         if not current() or mstate.fodder_intent~=r or r.status~='upgrade_awaited'
@@ -1442,7 +1439,7 @@ function Farm.run(mod,token,deps)
         return continue64()
     end
     local function purchase_one_fodder(entry,mastery,accepted_quote,selected)
-        -- Paid XP is authorized only by the global wave/priority owner.
+        -- Only this purchase route can create an XP fodder intent.
         if deps.fodder_only~=true then return Promise.resolved('global_progression_authority_required60') end
         -- Mastery XP is independent of unapproved perk/blessing targets.
         local pattern=entry.item.parent_pattern
@@ -1461,9 +1458,8 @@ function Farm.run(mod,token,deps)
         local mstate=book.mastery_h40[pattern] or {}
         book.mastery_h40[pattern]=mstate
         if mstate.fodder_intent or mstate.fodder_blocked then return Promise.resolved('previous_fodder_needs_reconciliation') end
-        return deps.backend:probe_snapshot():next(function(probe)
-            if not probe or probe.character_id~=current_char or not probe.crafting_access
-               or probe.crafting_access.unlocked~=true then return 'crafting_unavailable' end
+        local weapon_costs=deps.backend:fodder_costs()
+        return Promise.resolved():next(function()
             local rules, rules_error=deps.backend:mastery_sacrifice_rules()
             if not rules then return 'native_mastery_rules_'..tostring(rules_error) end
             local step,step_status=Global.analyze(mastery,accepted_quote and accepted_quote.wave_target60)
@@ -1482,36 +1478,10 @@ function Farm.run(mod,token,deps)
             if missing_xp==nil then return 'mastery_xp_curve_unverified' end
             if missing_xp<=0 then return 'mastery_xp_at_threshold_claim_required' end
             return deps.combined_wallets():next(function(wallet)
-                -- Requote BOTH native catalogues. The final spend uses the
-                -- same verified source+offer+price+expiry selected by the
-                -- account-wide economic planner, not a stale Brunt fallback.
-                local now=deps.backend:server_now_ms()
-                local plans=Economy.quote_sources({
-                    {kind='hourly',store=probe.periodic_store},
-                    {kind='brunt',store=probe.store},
-                },pattern,rules,wallet,reserve_floor,
-                    probe.crafting_costs and probe.crafting_costs.weapon,missing_xp,now)
-                local plan=nil
-                for _,candidate in ipairs(plans) do
-                    if accepted_quote and candidate.source_kind==accepted_quote.source_kind
-                        and tostring(candidate.offer.offer_id)==tostring(accepted_quote.offer.offer_id)
-                        and candidate.offer.price_amount==accepted_quote.offer.price_amount
-                        and type(candidate.offer.native_identity64)=='table'
-                        and table.equals(candidate.offer.native_identity64,selected.identity)
-                        and candidate.source_expiry_ms==accepted_quote.source_expiry_ms
-                        and candidate.expected_xp==accepted_quote.expected_xp
-                        and candidate.cost.credits==accepted_quote.cost.credits
-                        and candidate.cost.plasteel==accepted_quote.cost.plasteel
-                        and candidate.cost.diamantine==accepted_quote.cost.diamantine then
-                        plan=candidate;break
-                    end
-                end
-                if not plan then return 'selected_economic_quote_changed' end
+                local plan=accepted_quote
+                if not Reserve146.can_spend_for(wallet,plan.cost,finance_policy) then return 'mastery_reserve_unavailable' end
                 local desired=plan.offer
                 if Safety37.protected_mark37(desired.weapon_template) then return 'new_or_unknown_mark_fodder_hold37' end
-                local predicted_rarity=tonumber(desired.rarity) or 1
-                local predicted_upgrades=math.max(0,rules.min_rarity-predicted_rarity)
-                if remaining < predicted_upgrades+3 then return 'mastery_budget_for_verified_upgrades' end
                 log125(string.format('event=POWER_CAP_PLAN pattern=%s stage=%s native_cap=%s xp_need=%.1f policy=%s floor=%d/%d/%d offer=%s',
                     tostring(pattern),tostring(step and step.stage or 'LEGACY'),
                     tostring(step and step.current_cap or 'UNKNOWN'),missing_xp,
@@ -1525,10 +1495,7 @@ function Farm.run(mod,token,deps)
                     tostring(plan.source_kind),tostring(plan.source_confidence),
                     plan.cost_per_1000.credits,plan.cost_per_1000.plasteel,
                     plan.cost_per_1000.diamantine,tostring(plan.source_expiry_ms)))
-                local store=Managers and Managers.data_service and Managers.data_service.store
-                local store_method=plan.source_kind=='hourly' and 'get_credits_store' or 'get_credits_goods_store'
-                if not store or type(store[store_method])~='function' then return 'selected_store_unavailable' end
-                return deps.call_method(store,store[store_method],true):next(function(raw)
+                return deps.fodder_store(plan.source_kind):next(function(raw)
                     local offer=raw_offer_matching(raw,desired,deps.backend:server_now_ms(),plan.source_expiry_ms,
                         plan.source_kind=="brunt")
                     if not offer or not current() or not table.equals(deps.backend:offer_identity64(offer) or {},selected.identity)
@@ -1540,7 +1507,7 @@ function Farm.run(mod,token,deps)
                     if choices~=nil and (type(choices)~='table' or #choices~=1) then return 'fodder_identity_unknown37' end
                     local choice=choices and choices[1]
                     local master_id=type(choice)=='table' and (choice.masterId or choice.master_id or choice.id or choice.name) or choice
-                    master_id=master_id or (type(description)=='table' and (description.masterId or description.master_id))
+                    master_id=master_id or (type(description)=='table' and (description.masterId or description.master_id or description.id))
                     if type(master_id)~='string' or master_id~=desired.master_id then return 'fodder_identity_unknown37' end
                     local resolved,item=pcall(MasterItems.get_item,master_id)
                     local mark=resolved and item and (item.weapon_progression_template or item.weapon_template)
@@ -1554,7 +1521,7 @@ function Farm.run(mod,token,deps)
                         or deps.progression_current60()~=true or not accepted_quote
                         or type(accepted_quote.global_valid_until60)~='number'
                         or type(deps.backend:server_now_ms())~='number'
-                        or accepted_quote.global_valid_until60<=deps.backend:server_now_ms()+5000) then
+                        or accepted_quote.global_valid_until60<=deps.backend:server_now_ms()) then
                         return 'normal_work_or_global_scan_expired_before_mastery_post60'
                     end
                     local function dispatch61(exact_offer,scan)
@@ -1570,13 +1537,23 @@ function Farm.run(mod,token,deps)
                         return deps.backend:purchase_offer(exact_offer,{
                             operation='MASTERY_FODDER_PURCHASE',stage=step.stage,reserve_policy=finance_policy,
                             character_id=current_char,parent_pattern=pattern,source_kind=plan.source_kind,
-                            purchase_reason=step.stage,identity64=selected.identity,
+                            purchase_reason=step.stage,identity64=selected.identity,preparation=selected.preparation,
                             admit64=function(identity,wallet_sequence)
                                 local now=deps.backend:server_now_ms()
                                 if not current() or not deps.progression_current60() or type(now)~='number'
-                                    or scan.valid_until60<=now+5000 or (selected.expiry and selected.expiry<=now+5000)
-                                    or (identity.valid_to and identity.valid_to<=now+5000)
+                                    or scan.valid_until60<=now or (selected.expiry and selected.expiry<=now)
+                                    or (identity.valid_to and identity.valid_to<=now)
                                     or not table.equals(identity,selected.identity) then return false end
+                                local journal,known=Safety37.journal_status42(mod)
+                                if not known then return false end
+                                for _,receipt in pairs(journal.offer_receipts or {}) do
+                                    if receipt.status=='PURCHASE_PENDING' or receipt.status=='PURCHASE_UNCONFIRMED' or receipt.status=='PURCHASE_ACK_UNCONFIRMED' then
+                                        if receipt.character_id==current_char and receipt.offer_id==identity.offer and receipt.store==(plan.source_kind=='hourly' and 'credit' or plan.source_kind) then return false end
+                                        local w=receipt.wallet112
+                                        if w and w.currency=='credits' and w.scope==wallet.scope62.credits and receipt.dispatch105=='ENTERED'
+                                            and (not wallet_sequence or wallet_sequence<=w.sequence) then return false end
+                                    end
+                                end
                                 intent.status='purchase_awaited';intent.wallet_sequence=wallet_sequence or false
                                 -- Atomic ledger transfer: no second autonomous purchaser.
                                 current_row.selected_route64=false;current_row.next_context60=false
@@ -1600,37 +1577,25 @@ function Farm.run(mod,token,deps)
                     end
                     local service=Managers and Managers.data_service and Managers.data_service.mastery
                     return snapshot():next(function(fresh_state)
-                        return mod.progression_mastery_tracks68(Global.required_families96(fresh_state)):next(function(tracks)
+                        return mod.progression_mastery_tracks68({[pattern]=true}):next(function(tracks)
                             local fresh_plan=Global.plan(tracks,nil,nil,fresh_state,current_char,nil,(type(mod.progression_track_reasons100)=='function' and mod.progression_track_reasons100(tracks) or nil))
-                            if not fresh_plan or fresh_plan.target~=accepted_quote.wave_target60 or #fresh_plan.claims>0 then return 'GLOBAL_WAVE_CHANGED61' end
+                            if not fresh_plan then return 'FAMILY_STATE_UNKNOWN61' end
                             local row
                             for _,r in ipairs(fresh_plan.candidates) do if r.pattern==pattern then row=r;break end end
-                            if not row or row.missing_xp~=missing_xp then return 'GLOBAL_MASTERY_XP_CHANGED61' end
+                            if not row or row.target~=accepted_quote.wave_target60 or row.missing_xp~=missing_xp then return 'GLOBAL_MASTERY_XP_CHANGED61' end
                             local marks,mark_reason
                             if type(deps.qualified_marks61)=='function' then marks,mark_reason=deps.qualified_marks61(fresh_plan,fresh_state,tracks) end
                             local function owned_quote(e,k,r,n,x)
                                 if type(deps.owned_quote61)~='function' then return nil,'OWNED_QUOTE_UNKNOWN61' end
-                                return deps.owned_quote61(e,k,r,n,x,probe.crafting_costs and probe.crafting_costs.weapon)
+                                return deps.owned_quote61(e,k,r,n,x,weapon_costs)
                             end
                             if type(deps.owner_wallets62)~='function' then return 'OWNER_WALLETS_UNVERIFIED62' end
                             return deps.owner_wallets62(fresh_state):next(function(owner_wallets)
-                            local owned,tier,why=Global.owned_priority60(fresh_plan,fresh_state,rules,Economy.estimate_xp,owned_quote,Economy,nil,reserve_floor,marks,owner_wallets)
-                            if owned or why or not marks then return why or mark_reason or 'HIGHER_OWNED_PRIORITY_ARRIVED61' end
-                            return deps.global_scan60(fresh_plan,fresh_state,deps.backend,owner_wallets):next(function(scan)
-                                if not scan or scan.complete~=true or scan.replacement_available60 or not current()
-                                    or not deps.progression_current60() or scan.valid_until60<=deps.backend:server_now_ms()+5000 then return 'HIGHER_TIER_OR_SCAN_CHANGED61' end
-                                -- The exact offer was freshly read before this final account scan; never use it beyond its native expiry.
-                                local now=deps.backend:server_now_ms()
-                                if not now or plan.source_expiry_ms and plan.source_expiry_ms<=now+5000 then return 'OFFER_EXPIRED61' end
-                                -- Re-read the exact native offer after the global priority scan.
-                                return deps.call_method(store,store[store_method],true):next(function(latest)
-                                    local live=raw_offer_matching(latest,desired,deps.backend:server_now_ms(),plan.source_expiry_ms,plan.source_kind=='brunt')
-                                    if not live or not current() or not table.equals(deps.backend:offer_identity64(live) or {},selected.identity)
-                                        or type(live.is_valid_at)~='function' or not live:is_valid_at(deps.backend:server_now_ms())
-                                        or deps.ordinary_offer60(entry,live)~=true then return 'SELECTED_NATIVE_OFFER_CHANGED64' end
-                                    return dispatch61(live,scan)
-                                end)
-                            end)
+                            local owned=Global.owned_priority60(fresh_plan,fresh_state,rules,Economy.estimate_xp,owned_quote,Economy,nil,reserve_floor,marks,owner_wallets,pattern)
+                            if owned then return 'HIGHER_OWNED_PRIORITY_ARRIVED61' end
+                            local now=deps.backend:server_now_ms()
+                            if not now or not offer:is_valid_at(now) or plan.source_expiry_ms and plan.source_expiry_ms<=now then return 'OFFER_EXPIRED61' end
+                            return dispatch61(offer,{valid_until60=accepted_quote.global_valid_until60})
                             end)
                         end)
                     end)
@@ -1639,7 +1604,12 @@ function Farm.run(mod,token,deps)
         end):catch(function() return 'probe_unavailable' end)
     end
     local function global_fodder_cycle()
+        local cursor
         local function defer(reason,plan,pattern,priority,replacement,coverage)
+            if cursor and pattern and plan and plan.by_pattern and plan.by_pattern[pattern] then
+                cursor.tried=cursor.tried or {}
+                cursor.tried[pattern]=true
+            end
             result.deferred=result.deferred+1;result.reason=reason
             result.next_stage=plan and plan.current_stage or 'UNKNOWN'
             log125(string.format('ACTIVE_WAVE=%s MASTERY_FAMILY=%s GLOBAL_SCAN_COVERAGE=%s REMAINING_USEFUL_XP=UNKNOWN ACQUISITION_PRIORITY=%s GODROLL_REPLACEMENT_AVAILABLE=%s SELECTED_ECONOMIC_ROUTE=DEFERRED ESTIMATED_TOTAL_COST=UNKNOWN ACTUAL_SETTLEMENT=NONE REMAINING_BLOCKER=%s',
@@ -1654,26 +1624,25 @@ function Farm.run(mod,token,deps)
         local current_char=tostring(deps.current_character_id() or '')
         local pending={}
         for pattern,mstate in pairs(book.mastery_h40) do
-            if type(mstate)=='table' and (mstate.fodder_intent or mstate.fodder_blocked) then pending[#pending+1]=pattern end
+            local r=type(mstate)=='table' and mstate.fodder_intent
+            if type(r)=='table' and r.owner==current_char and r.save_account==deps.owner and r.family==pattern then
+                local proof=Farm.terminal_witness90(deps.owner,pattern,mstate)
+                if proof or not deps.terminal_only91 and (r.status=='purchase_preflight' or r.id and
+                    (r.status=='purchased' or r.status=='purchase_confirmed' or r.status=='rarity_verified'
+                    or r.status=='upgrade_awaited' and r.upgrade_ack83)) then pending[#pending+1]=pattern end
+            end
         end
         table.sort(pending)
-        if #pending>0 then
-            local cursor=mod._bi_fodder_cursor91
-            if not cursor or cursor.account~=deps.owner or cursor.owner~=current_char then
-                cursor={account=deps.owner,owner=current_char};mod._bi_fodder_cursor91=cursor
-            end
-            local first,after
-            for _,pattern in ipairs(pending) do
-                local proof=Farm.terminal_witness90(deps.owner,pattern,book.mastery_h40[pattern])
-                if proof and proof.owner==current_char then
-                    first=first or pattern
-                    if not cursor.pattern or pattern>cursor.pattern then after=after or pattern end
-                end
-            end
-            local eligible=after or first
-            if deps.terminal_only91 and not eligible then return Promise.resolved(defer('FODDER_INDEPENDENT_PROOF_UNKNOWN91')) end
-            local pattern=eligible or pending[1]
-            if eligible then cursor.pattern=eligible end
+        local cursors=mod._bi_fodder_cursor91 or {}
+        mod._bi_fodder_cursor91=cursors
+        cursor=cursors[current_char]
+        if not cursor or cursor.account~=deps.owner then
+            cursor={account=deps.owner};cursors[current_char]=cursor
+        end
+        if #pending>0 and (deps.terminal_only91 or not cursor.plan_turn) then
+            local pattern=pending[1]
+            for _,key in ipairs(pending) do if not cursor.pattern or key>cursor.pattern then pattern=key;break end end
+            cursor.pattern=pattern;cursor.plan_turn=true
             local mstate=book.mastery_h40[pattern]
             return settle_fodder64(pattern,mstate):next(function(status)
                 if status=='mastery_xp_confirmed' or status=='FODDER_EARNED_REWARD_SETTLED_REPLAN64' or status=='FODDER_RETAINED_NO_CURRENT_XP64' then
@@ -1682,52 +1651,52 @@ function Farm.run(mod,token,deps)
                 return defer(status,nil,pattern,4)
             end)
         end
+        cursor.plan_turn=nil
         if deps.terminal_only91 then return Promise.resolved(defer('NO_TERMINAL_RECEIPT91')) end
         local selected_pattern,prior_selection=selected64()
         if deps.selected_only64 and not prior_selection then return Promise.resolved(defer('NO_SELECTED_FODDER_ROUTE64')) end
         return snapshot():next(function(state)
             return mod.progression_mastery_tracks68(Global.required_families96(state)):next(function(tracks)
                 local plan,reason=Global.plan(tracks,nil,nil,state,current_char,nil,(type(mod.progression_track_reasons100)=='function' and mod.progression_track_reasons100(tracks) or nil))
-                if not plan then
-                    local no_pending=not prior_selection and not deps.selected_only64
-                    for _,s in pairs(book.mastery_h40) do
-                        if type(s)~='table' or s.claim_intent60 or s.fodder_intent or s.fodder_blocked
-                            or s.allocation_intent or s.allocation_blocked then no_pending=false;break end
-                    end
-                    for _,s in pairs(book.mastery_wait146) do
-                        if type(s)~='table' or type(s.selected_route62)=='table' or type(s.selected_route64)=='table' then no_pending=false;break end
-                    end
-                    local fallback=no_pending and Global.plan(tracks,nil,nil,state,current_char,'POWER_ONLY67',(type(mod.progression_track_reasons100)=='function' and mod.progression_track_reasons100(tracks) or nil))
-                    result.partial_power_admission67=fallback~=nil and fallback~=false and current() and deps.progression_current60()
-                    return defer(reason)
-                end
+                if not plan then return defer(reason) end
                 account_masteries=tracks
                 result.next_stage=plan.current_stage
-                if prior_selection and prior_selection.wave~=plan.current_stage then
+                local selected_step=prior_selection and plan.by_pattern[selected_pattern]
+                if selected_step and selected_step.status~='DEFERRED' and prior_selection.wave~=selected_step.stage then
                     if not clear_selection64(selected_pattern,'SELECTED_FODDER_WAVE_CHANGED64') then return defer('SELECTED_FODDER_PERSIST_FAILED64',plan) end
-                    return defer('SELECTED_FODDER_WAVE_CHANGED_REPLAN64',plan,selected_pattern,4)
+                    prior_selection=nil
                 end
-                -- A pending reward intent is reconciled from live claimed_level only.
+                local pending_tracks={}
                 for pattern,mstate in pairs(book.mastery_h40) do
-                    if type(mstate)~='table' then return defer('mastery_ledger_unknown60',plan,pattern) end
-                    if mstate.claim_intent60 then
-                        if type(mstate.claim_intent60)~='table' or type(mstate.claim_intent60.index)~='number' then return defer('claim_intent_unknown60',plan,pattern) end
-                        return deps.backend:read_mastery_claim63(pattern):next(function(actual)
-                            local post=actual and Global.analyze(actual,plan.target)
-                            if not current() or not Global.claim_confirmed63(actual,mstate.claim_intent60) or not post or post.status=='AWAIT_NATIVE_CLAIM' then
-                                return defer('claim_intent_unresolved60',plan,pattern)
-                            end
+                    if type(mstate)=='table' then
+                        local claim=mstate.claim_intent60
+                        if claim and current() and Global.claim_confirmed63(tracks[pattern],claim) then
                             mstate.claim_intent60=nil
-                            if not deps.persist() then return defer('claim_ledger_unavailable60',plan,pattern) end
-                            result.more_work=true
-                            return defer('claim_intent_reconciled_replan63',plan,pattern)
-                        end):catch(function() return defer('claim_intent_read_unavailable63',plan,pattern) end)
-                    end
-                    if mstate.fodder_intent or mstate.fodder_blocked or mstate.allocation_intent or mstate.allocation_blocked then
-                        return defer('account_mastery_intent_unresolved60',plan,pattern)
+                            if not deps.persist() then mstate.claim_intent60=claim;return defer('claim_ledger_unavailable60',plan,pattern) end
+                        end
+                        pending_tracks[pattern]=mstate.claim_intent60 or mstate.fodder_intent or mstate.fodder_blocked
+                            or mstate.allocation_intent or mstate.allocation_blocked
+                    else pending_tracks[pattern]=true end
+                end
+                for _,rows in ipairs({plan.candidates,plan.claims}) do
+                    for i=#rows,1,-1 do
+                        local row=rows[i]
+                        if pending_tracks[row.pattern] or not row.entry or row.entry.character_id~=current_char then table.remove(rows,i) end
                     end
                 end
-                if #plan.claims>0 then
+                -- Rotate unsuccessful selections across families on this owner.
+                -- Once every current family had a turn, all are eligible again.
+                if cursor.tried then
+                    local rows=#plan.candidates>0 and plan.candidates or plan.claims
+                    local waiting={}
+                    for _,row in ipairs(rows) do
+                        if not cursor.tried[row.pattern] then waiting[#waiting+1]=row end
+                    end
+                    if #waiting==0 then cursor.tried=nil
+                    elseif rows==plan.candidates then plan.candidates=waiting
+                    else plan.claims=waiting end
+                end
+                if #plan.candidates==0 and #plan.claims>0 and mod:get('automatic_earned_mastery99')~=false then
                     local row=plan.claims[1];local mastery=tracks[row.pattern]
                     local claim=row.claim63
                     if type(claim)~='table' or type(claim.index)~='number' then
@@ -1735,11 +1704,11 @@ function Farm.run(mod,token,deps)
                     end
                     local mstate=book.mastery_h40[row.pattern] or {};book.mastery_h40[row.pattern]=mstate
                     if mstate.fodder_intent or mstate.fodder_blocked or not deps.progression_current60() then return defer('pending_native_intent60',plan,row.pattern) end
-                    mstate.claim_intent60={index=claim.index,kind=claim.kind,reward=claim.reward,stage=plan.current_stage,owner=current_char}
+                    mstate.claim_intent60={index=claim.index,kind=claim.kind,reward=claim.reward,stage=row.stage,owner=current_char}
                     if not deps.persist() then return defer('claim_ledger_unavailable60',plan,row.pattern) end
                     return deps.backend:claim_mastery_reward60(mastery,claim.index):next(function()
                         return deps.backend:read_mastery_claim63(row.pattern):next(function(actual)
-                            local post=actual and Global.analyze(actual,plan.target)
+                            local post=actual and Global.analyze(actual,row.target)
                             if not Global.claim_confirmed63(actual,claim) or not post or post.status=='AWAIT_NATIVE_CLAIM' then
                                 return defer('claim_readback_unconfirmed60',plan,row.pattern)
                             end
@@ -1758,8 +1727,8 @@ function Farm.run(mod,token,deps)
                     return defer(plan.current_stage=='COMPLETE' and 'all_owned_wave_obligations_complete60' or 'power_or_native_wave_obligations_deferred60',plan,nil,nil,nil,plan.coverage)
                 end
                 if type(deps.global_scan60)~='function' then return defer('global_store_scan_unavailable60',plan) end
-                return deps.backend:probe_snapshot():next(function(probe)
-                    if not probe or tostring(probe.character_id)~=current_char then return defer('economic_probe_unavailable60',plan) end
+                local weapon_costs=deps.backend:fodder_costs()
+                return Promise.resolved():next(function()
                     local rules=deps.backend:mastery_sacrifice_rules()
                     if type(rules)~='table' then return defer('native_sacrifice_rules_unavailable60',plan) end
                     local wallet_scan=type(deps.owner_wallets62)=='function' and deps.owner_wallets62(state) or Promise.resolved(nil)
@@ -1767,17 +1736,16 @@ function Farm.run(mod,token,deps)
                     if type(owner_wallets62)~='table' then return defer('OWNER_WALLETS_UNVERIFIED62',plan) end
                     local function quote(e,keeper,row,native,xp)
                         if type(deps.owned_quote61)~='function' then return nil,'OWNED_QUOTE_UNAVAILABLE61' end
-                        return deps.owned_quote61(e,keeper,row,native,xp,probe.crafting_costs and probe.crafting_costs.weapon)
+                        return deps.owned_quote61(e,keeper,row,native,xp,weapon_costs)
                     end
                     local marks,mark_reason
                     if type(deps.qualified_marks61)=='function' then marks,mark_reason=deps.qualified_marks61(plan,state,tracks) end
-                    local reserve=Reserve146.floor(plan.target=='MASTERY_LEVEL_20' and 'RESERVE_STANDARD' or 'RESERVE_MASTERY_POWER_CAP')
+                    local reserve=Reserve146.floor
                     local owned,tier,why=Global.owned_priority60(plan,state,rules,Economy.estimate_xp,quote,Economy,nil,reserve,marks,owner_wallets62)
-                    if not owned and not marks then why=mark_reason or 'MARK_ASSIGNMENT_COVERAGE_UNKNOWN61' end
                     if owned then
                         if prior_selection and not clear_selection64(selected_pattern,'HIGHER_OWNED_PRIORITY_REPLAN64') then return defer('SELECTED_FODDER_PERSIST_FAILED64',plan) end
                         local pattern=owned.item.parent_pattern
-                        if not record_economic(pattern,{stage=plan.current_stage,next_context60=owned.character_id,
+                        if not record_economic(pattern,{stage=plan.by_pattern[pattern].stage,next_context60=owned.character_id,
                             next_gear60=owned.gear_id,acquisition_priority60=tier,deferred_reason=why}) then return defer('progression_ledger_unavailable60',plan) end
                         if type(deps.execute_owned61)~='function' then return defer('OWNED_EXECUTION_UNAVAILABLE61',plan,pattern,tier) end
                         return deps.execute_owned61(owned,tier):next(function(execution)
@@ -1788,17 +1756,17 @@ function Farm.run(mod,token,deps)
                             end
                             return defer(execution and execution.reason or why,plan,pattern,tier,'UNKNOWN',plan.coverage)
                         end)
-                    elseif why then return defer(why,plan,nil,1,'UNKNOWN',plan.coverage) end
+                    end
                     return deps.global_scan60(plan,state,deps.backend,owner_wallets62):next(function(scan)
                         if type(scan)~='table' then return defer('global_store_coverage_incomplete60',plan) end
                         if scan.replacement_available60==true then
                             if prior_selection and not clear_selection64(selected_pattern,'HIGHER_GODROLL_REPLACEMENT_REPLAN64') then return defer('SELECTED_FODDER_PERSIST_FAILED64',plan) end
                             local r=scan.replacement60
                             if not r or not r.pattern or type(deps.execute_replacement61)~='function' then return defer('GODROLL_EXECUTION_UNAVAILABLE61',plan,nil,3,'YES','VERIFIED') end
-                            if not record_economic(r.pattern,{stage=plan.current_stage,next_context60=r.character_id,
+                            if not record_economic(r.pattern,{stage=r.scope.progression_wave61,next_context60=r.character_id,
                                 next_offer60=r.offer_id,next_gear60=r.ordinary,acquisition_priority60=3,
                                 selected_route62={owner=r.character_id,offer=r.offer_id,store=r.candidate.store_kind,catalogue=r.candidate.store_catalogue,
-                                    obsolete=r.ordinary,scope=r.scope,wave=plan.current_stage,preparation=r.quote.cost,phase='SELECTED',expiry=r.boundary,
+                                    obsolete=r.ordinary,scope=r.scope,wave=r.scope.progression_wave61,preparation=r.quote.cost,phase='SELECTED',expiry=r.boundary,
                                     price=r.price,currency=r.currency,transaction=r.candidate._native_transaction_fingerprint,rotation=r.rotation_boundary63},
                                 deferred_reason='godroll_replacement_priority60'}) then return defer('progression_ledger_unavailable60',plan) end
                             return deps.execute_replacement61(r):next(function(execution)
@@ -1810,28 +1778,28 @@ function Farm.run(mod,token,deps)
                                 return defer(execution and execution.reason or 'GODROLL_EXECUTION_UNVERIFIED61',plan,r.pattern,3,'YES','VERIFIED')
                             end)
                         end
-                        if scan.complete~=true then return defer(scan.reason or 'global_store_coverage_incomplete60',plan) end
                         local quotes={}
                         for _,row in ipairs(plan.candidates) do
                             local floor=row.policy and Reserve146.floor(row.policy)
                             if floor then
                                 local verified,reasons={},{}
                                 for _,source in ipairs(scan.sources or {}) do
-                                    local wallet=owner_wallets62[source.owner60]
+                                    local wallet=source.owner60==current_char and owner_wallets62[source.owner60]
                                     if type(wallet)=='table' then
                                         local offers,why=Economy.quote_sources({source},row.pattern,rules,wallet,floor,
-                                            probe.crafting_costs and probe.crafting_costs.weapon,row.missing_xp,deps.backend:server_now_ms())
+                                            weapon_costs,row.missing_xp,deps.backend:server_now_ms())
                                         for _,q in ipairs(offers) do verified[#verified+1]=q end
                                         for _,reason in ipairs(why) do reasons[#reasons+1]=reason end
                                     else reasons[#reasons+1]='owner_wallet_unverified64' end
                                 end
                                 local q,why=Economy.decide_patience(verified,nil,{required_xp=row.missing_xp,owner_wallets62=owner_wallets62,reserve=floor})
-                                if q then q.wave_target60=plan.target;q.global_valid_until60=scan.valid_until60;quotes[row.pattern]=q end
-                                local previous=book.mastery_wait146[row.pattern]
-                                if previous and type(previous.selected_route62)=='table' then
-                                    return defer('SELECTED_TIER3_REPLAN_REQUIRED64',plan,row.pattern,3,'UNKNOWN','VERIFIED')
+                                if q then
+                                    q.wave_target60=row.target
+                                    q.global_valid_until60=q.source_expiry_ms or q.offer.native_identity64 and q.offer.native_identity64.valid_to
+                                        or scan.valid_until60 or deps.backend:server_now_ms()+60000
+                                    quotes[row.pattern]=q
                                 end
-                                if not record_economic(row.pattern,{stage=row.stage,required_xp=row.missing_xp,last_confirmed_xp=row.current_xp,
+                                if not record_economic(row.pattern,{stage=row.stage,required_xp=row.missing_xp,last_confirmed_xp=row.current_xp,selected_route62=false,
                                     acquisition_priority60=4,deferred_reason=q and false or table.concat(reasons,';'),last_offer_evaluation=why}) then
                                     return defer('progression_ledger_unavailable60',plan,row.pattern)
                                 end
@@ -1848,9 +1816,9 @@ function Farm.run(mod,token,deps)
                         if not route then return defer('NATIVE_SELECTED_FODDER_IDENTITY_UNKNOWN64',plan,chosen.pattern,4) end
                         if prior_selection and (selected_pattern~=chosen.pattern or not same_route64(prior_selection,route)) then
                             if not clear_selection64(selected_pattern,'SELECTED_FODDER_WINNER_CHANGED64') then return defer('SELECTED_FODDER_PERSIST_FAILED64',plan) end
-                            return defer('SELECTED_FODDER_WINNER_CHANGED_REPLAN64',plan,selected_pattern,4)
+                            prior_selection=nil
                         end
-                        if not record_economic(chosen.pattern,{stage=plan.current_stage,next_context60=route.owner,next_offer60=route.offer,
+                        if not record_economic(chosen.pattern,{stage=chosen.stage,next_context60=route.owner,next_offer60=route.offer,
                             next_gear60=false,acquisition_priority60=4,selected_route64=route,deferred_reason='exact_selected_fodder64'}) then
                             return defer('progression_ledger_unavailable60',plan,chosen.pattern)
                         end

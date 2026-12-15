@@ -15,13 +15,13 @@ do
 end
 local favorite_integration
 
-local MORNINGSTAR_DELAY = 6
+local MORNINGSTAR_DELAY = 1
 local OPERATIVE_SELECTION_DELAY = 1
 local MAX_SCAN_ATTEMPTS = 3
 -- Incomplete shops never become ROTATION_COMPLETE merely by exhausting 3
 -- attempts. Thereafter retry at a bounded non-frame cadence for as long as
 -- this context exists; unresolved purchase receipts remain durable.
-local PARTIAL_SCAN_BACKOFF_SECONDS = 90
+local PARTIAL_SCAN_BACKOFF_SECONDS = 5
 local RETRY_DELAY = 5
 local INSUFFICIENT_FUNDS_RETRY_DELAY = 30
 local SCHEDULER_POLL_INTERVAL = 1
@@ -750,6 +750,9 @@ CurioPurchase.configure({
     end,
     offer_fingerprint = CurioLedger.offer_fingerprint,
     qualify_progression72 = function(mod,token,c)
+        if not c.progression_selected69 then
+            return GodrollLifecycle.qualify_purchase61(mod,token,CurioStore,c):next(function()return true end)
+        end
         local expected={}
         for _,key in ipairs({'progression_old61','progression_pattern61','progression_template61','progression_wave61','progression_save61','progression_link72','progression_preparation61','progression_quote72','progression_wallet_scope72'}) do expected[key]=c[key] end
         if not expected.progression_old61 or not expected.progression_quote72 then return Promise.resolved(false) end
@@ -1547,11 +1550,12 @@ GodrollLifecycle.configure({
         local now=server_time()
         local rotation=tonumber(rotation63 or state.rotation_boundary_ms)
         if not context_is_current(mod,token) or type(candidate)~='table' or type(scope)~='table'
-            or not now or not sane_rotation_boundary(rotation,now) or rotation<=now+5000 or current_account_key()~=state.account_key
-            or type(boundary)~='number' or boundary<=now+5000 then
+            or not now or not sane_rotation_boundary(rotation,now) or rotation<=now or current_account_key()~=state.account_key
+            or type(boundary)~='number' or boundary<=now then
             return Promise.resolved({reason='PROGRESSION_PURCHASE_CONTEXT_UNVERIFIED61'})
         end
         for k,v in pairs(scope) do candidate[k]=v end
+        candidate.progression_selected69=true
         candidate._purchase_ledger_boundary_ms=rotation
         candidate._purchase_ledger_account_key=state.account_key
         local operation88=state.godroll_lifecycle_inflight
@@ -1560,6 +1564,8 @@ GodrollLifecycle.configure({
         local function dispatch(c)
             local guard=lifecycle_account_guard146
             if not guard or guard.has_pending() or not context_is_current(mod,token) then return false,'ACCOUNT_MUTATION_CONFLICT69' end
+            local conflict=CurioLedger.spend_blocker105(mod,c,true)
+            if conflict then return false,conflict end
             if counted88 or (menu88 and not menu88.begin_mutation88('PURCHASE_LOCAL_PREPARE105')) then return false,'PURCHASE_OWNER_CHANGED88' end
             local called,ok,why=pcall(record_receipt,mod,c,'PURCHASE_PENDING','LOCAL_PREPARED105')
             if not called or not ok then
@@ -1573,15 +1579,9 @@ GodrollLifecycle.configure({
             if not counted88 then return end
             counted88=false;state.purchase_requests_inflight=math.max(0,state.purchase_requests_inflight-1)
         end
-        local qualified=GodrollLifecycle.qualify_purchase61(mod,token,CurioStore,candidate,scope)
-        if menu88 then qualified=menu88.read88(qualified,'purchase_qualification') end
-        return qualified:next(function(c)
-            if not context_is_current(mod,token) or menu88 and not menu88.valid() then return {reason='PROGRESSION_SCOPE_CHANGED88'} end
-            for k,v in pairs(scope) do
-                if type(v)=='table' and (type(c[k])~='table' or not table.equals(c[k],v))
-                    or type(v)~='table' and c[k]~=v then return {reason='PROGRESSION_SCOPE_CHANGED61'} end
-            end
-            if c.progression_selected69~=true then return {reason='PROGRESSION_SCOPE_CHANGED61'} end
+        -- CurioPurchase requalifies the selected route after refreshing the
+        -- offer and collection. Do not fetch the entire catalogue again.
+        return Promise.resolved(candidate):next(function(c)
             return revalidate_and_purchase(mod,token,c,dispatch,settle):next(function(r)
                 if r and (r.status=='purchased' or r.status=='already_settled') then
                     local links=GodrollLifecycle.cleanup_safety28.progression_links61(mod)
@@ -1593,21 +1593,20 @@ GodrollLifecycle.configure({
                         or link.offer_id~=candidate.offer_id
                         or not CurioStore.receipt_route_matches75(link,candidate.store_kind,candidate.store_catalogue) or link.rotation~=rotation
                         or type(link.native_transaction_id)~='string' or link.native_transaction_id=='' then
-                        return {reason='PROGRESSION_PURCHASE_LINK_UNVERIFIED63'}
+                        return {reason='PROGRESSION_PURCHASE_LINK_UNVERIFIED63',attempted=true}
                     end
                     refresh_after_purchase()
                     return {reason='GODROLL_PURCHASE_SETTLED61',progress=true,gear_id=link.acquired}
                 end
-                return {reason=r and (r.reason or r.status) or 'PROGRESSION_PURCHASE_UNKNOWN61'}
+                return {reason=r and (r.reason or r.status) or 'PROGRESSION_PURCHASE_UNKNOWN61',attempted=r and r.candidate and r.candidate._receipt_witness84~=nil}
             end)
         end)
     end,
     migration_reschedule32=function(mod,owner,reason)
         if state.character32~=owner then return end
-        local retries=state.migration_retries32 or 0
-        local bound=reason=="remaining" and 128 or 3
-        if retries>=bound then return end
-        state.migration_retries32=retries+1
+        -- Progress can immediately expose another migration. Unacknowledged
+        -- work is read back by ordinary owner turns without a retry burst.
+        if reason~='remaining' then return end
         state.external_cleanup_pending=true
         state.external_cleanup_reason="verified_migration32_"..reason
     end,
@@ -1810,9 +1809,8 @@ function CurioAcquisition.read_shop107(mod,now,blocked,observation)
     return true
 end
 function CurioAcquisition.advance_shop_turn102(mod,now,blocked)
-    local held=CurioAcquisition.sync_write_blocker64(mod,true)
     local discovery=state.read_shop107
-    if held=='PURCHASE_RECEIPT_UNRESOLVED64' or discovery and discovery.running and discovery.token==state.token then
+    if discovery and discovery.running and discovery.token==state.token then
         state.shop_turn100=nil
         return CurioAcquisition.read_shop107(mod,now,blocked,CurioLedger.receipt_observation84(mod))
     end
@@ -1846,7 +1844,7 @@ function CurioAcquisition.advance_shop_turn102(mod,now,blocked)
     -- Check at a bounded cadence while the turn is still ungranted.
     -- A denied scheduler grant does not consume the rotation or the retry.
     if not offered then wait.due=now+1 end
-    if held~=nil or pending_godroll_sync_expectations()
+    if CurioAcquisition.sync_write_blocker64(mod,true)~=nil
         or not lifecycle_account_guard146 or lifecycle_account_guard146.has_pending()~=false
         or lifecycle_account_guard146.wallet_pending66() or rotation_gate_status(mod)~=true then return end
     if not op and not state.started and not wait.rarity_turn69 and Consecration.turn_due69(mod) then
@@ -1876,7 +1874,8 @@ local function cleanup_weaker_godroll_copies(mod, token, purchased, cleanup_only
     if CurioAcquisition.sync_write_blocker64(mod) then
         -- A newly acknowledged item has its own UUID readback. Never grant
         -- migration, paid preparation or replacement from a direct buy lease.
-        if #(purchased or {})>0 then refresh_after_purchase();state.owned57_next=0;state.owned55_retry_at=0 end
+        if #(purchased or {})>0 then refresh_after_purchase() end
+        state.owned57_next=0;state.owned55_retry_at=0;state.menu56_next=0
         return Promise.resolved({})
     end
 	-- V4.4.37: the lifecycle is serialized behind an authoritative ownership
@@ -2089,9 +2088,8 @@ local function purchase_candidates(mod, token, candidates, boundary_ms, owned_po
         candidate._purchase_ledger_boundary_ms=boundary_ms
         candidate._purchase_ledger_account_key=report_account_key
     end
-    -- A full rescan is necessary after each wallet-changing settlement.
-    -- Keep default Curio priority, but service one independent weapon offer
-    -- on the next fresh pass after a Curio settled, if one is legal.
+    -- Keep the queue across debits. Each dispatch refreshes its native offer,
+    -- target inventory and owner wallet under the existing purchase lease.
     if state.last_purchase_kind133=='curio' and state.last_purchase_account133==report_account_key then
         local ordered={}
         for _,c in ipairs(candidates) do if c.kind=='godroll' then ordered[#ordered+1]=c end end
@@ -2111,7 +2109,7 @@ local function purchase_candidates(mod, token, candidates, boundary_ms, owned_po
         if not lease then return false,'ACCOUNT_LEASE_BUSY69' end
         local ok,okay,reason=pcall(record_receipt,mod,candidate,"PURCHASE_PENDING","LOCAL_PREPARED105")
         if not ok or not okay then
-            stop_spending105=true
+            stop_spending105=CurioLedger.storage_blocked105(mod)==true
             if candidate._receipt_witness84 then pcall(CurioLedger.abort_purchase105,mod,state,candidate,'LOCAL_PREPARE_FAILED105') end
             CurioAcquisition.menu56_release('catalogue_purchase69',lease)
             return false,ok and reason or 'PURCHASE_INTENT_PERSIST_FAILED69'
@@ -2120,7 +2118,7 @@ local function purchase_candidates(mod, token, candidates, boundary_ms, owned_po
         state.purchase_requests_inflight=state.purchase_requests_inflight+1
         local scope=guard.scope()
         scope.on_native_entry105=function() request_count=request_count+1 end
-        scope.on_local_failure105=function() stop_spending105=true end
+        scope.on_local_failure105=function() stop_spending105=CurioLedger.storage_blocked105(mod)==true end
         return true,"PURCHASE_PREPARED_VERIFIED105",scope
     end
 
@@ -2143,10 +2141,7 @@ local function purchase_candidates(mod, token, candidates, boundary_ms, owned_po
             if not context_is_current(mod, token) then
                 deferred[#deferred+1]={candidate=candidate,reason="CHARACTER_CONTEXT_CHANGED"}
                 return
-            elseif #purchased>0 and candidate.frontier109 and not CurioLedger.live109(mod,candidate.frontier109) then
-                deferred[#deferred+1]={candidate=candidate,reason='STALE_QUOTE109',stage='resource111'}
-                return
-            elseif candidate.collection_hold111 or scan_result and scan_result.ownership_unknown103 then
+            elseif candidate.collection_hold111 and (not candidate.frontier109 or CurioLedger.live109(mod,candidate.frontier109)) or scan_result and scan_result.ownership_unknown103 then
                 -- The scoped collection must supply the actual target capacity.
                 -- Do not clone the candidate, run a trial policy, or turn a
                 -- hypothetical shortage into another artificial approval/hold.
@@ -2156,17 +2151,20 @@ local function purchase_candidates(mod, token, candidates, boundary_ms, owned_po
             end
             stages111.evaluated=stages111.evaluated+1
             local function current_policy()
-                return context_is_current(mod,token) and (not candidate.frontier109 or CurioLedger.live109(mod,candidate.frontier109))
+                return context_is_current(mod,token)
             end
             local decision
-            if candidate.kind=='godroll' and candidate.shared113 and next(candidate.shared113) then
+            if candidate.frontier109 and not CurioLedger.live109(mod,candidate.frontier109) then
+                -- The old policy is no longer authoritative, even for rejection.
+                decision=Promise.resolved(true)
+            elseif candidate.kind=='godroll' and candidate.shared113 and next(candidate.shared113) then
                 decision=mod.background_process75('shop',current_policy,function(tick)
                     return CurioStore.candidate_improves_owned(candidate,owned_policy,nil,tick)
                 end,state.active_context=='operative_selection')
             else decision=Promise.resolved(CurioStore.candidate_improves_owned(candidate,owned_policy)) end
             return decision:next(function(qualified_policy)
-            if not current_policy() then deferred[#deferred+1]={candidate=candidate,reason='STALE_QUOTE109',stage='resource111'};return end
-            if not qualified_policy then
+            if not current_policy() then return end
+            if not qualified_policy and (not candidate.frontier109 or CurioLedger.live109(mod,candidate.frontier109)) then
                 if candidate.acquisition_block_reason then
                     deferred[#deferred+1]={candidate=candidate,reason=candidate.acquisition_block_reason,stage="collection_policy"}
                     log_info(mod,string.format('PURCHASE_DECISION owner=%s store=%s offer=%s status=deferred stage=collection_policy reason=%s',
@@ -2245,7 +2243,7 @@ local function purchase_candidates(mod, token, candidates, boundary_ms, owned_po
                     (candidate.weapon_template and 'N/A_WEAPON_EXACT_MK' or 'NATIVE_VARIANT_UNAVAILABLE'))))
             if candidate.frontier109 then
                 candidate.collection110=scan_result and scan_result.collection110
-                if not candidate.collection110 or candidate.scope111~=true then
+                if not candidate.collection110 then
                     deferred[#deferred+1]={candidate=candidate,reason='COLLECTION_UNKNOWN110',stage='resource110'}
                     return
                 end
@@ -2255,11 +2253,7 @@ local function purchase_candidates(mod, token, candidates, boundary_ms, owned_po
                 deferred[#deferred+1]={candidate=candidate,reason=conflict,stage='resource111'}
                 return
             end
-            local qualification=(candidate.frontier109 or candidate.direct_missing_mk103) and Promise.resolved(candidate)
-                or GodrollLifecycle.qualify_purchase61(mod,token,CurioStore,candidate)
-            return qualification:next(function(qualified)
-                return revalidate_and_purchase(mod,token,qualified,purchase_dispatched,purchase_settled,shortfalls74)
-            end):next(function(result)
+            return revalidate_and_purchase(mod,token,candidate,purchase_dispatched,purchase_settled,shortfalls74):next(function(result)
                 local status=type(result)=="table" and result.status or "unconfirmed"
                 local reason=type(result)=="table" and result.reason or "NO_PURCHASE_RESULT"
                 local relevant=type(result)=="table" and result.candidate or candidate
@@ -2310,11 +2304,12 @@ local function purchase_candidates(mod, token, candidates, boundary_ms, owned_po
                     state.last_purchase_kind133=result.candidate.kind=='godroll' and 'godroll' or 'curio'
                     state.last_purchase_account133=report_account_key
 					CurioStore.record_owned_candidate(result.candidate, owned_policy)
+                    shortfalls74={}
                     if index<#candidates and context_is_current(mod,token) and not state.purchase_turn69
                         and state.purchase_requests_inflight==0 and Consecration.turn_due69(mod) then
                         local gate=Promise:new()
                         state.purchase_turn69={promise=gate,token=token,account=report_account_key,backend=Managers.backend,
-                            deadline=application_time()+12,serial=Consecration.turn_serial69()}
+                            deadline=application_time()+2,serial=Consecration.turn_serial69()}
                         return gate
                     end
                 elseif result and result.status == "insufficient_funds" and result.candidate then
@@ -2337,27 +2332,14 @@ local function purchase_candidates(mod, token, candidates, boundary_ms, owned_po
 
 	chain = chain:next(function()
 		if context_is_current(mod, token) then
-			-- All candidate purchases have been attempted. Do not consume crafting
-			-- materials while an offer still awaits funds.
-            -- Definitive, quoted lack of funds is not an unresolved purchase.
-            -- Allow the existing global progression owner to plan independent
-            -- work; the live global scan still fences dedicated fodder.
-            local unavailable63=true
-            for _,c in ipairs(insufficient) do
-                local q=c._funds58
-                if type(q)~="table" or (q.currency~="credits" and q.currency~="marks") or type(q.minimum)~="number"
-                    or q.minimum<0 or q.minimum>=math.huge or q.minimum~=q.minimum then unavailable63=false;break end
+            -- Completed UUID readbacks already belong to this purchase.
+            -- Wake the corresponding owners without starting a second lifecycle.
+            if #purchased>0 then
+                state.menu56_due=state.menu56_due or {}
+                for _,item in ipairs(purchased) do state.menu56_due[item.character_id]=0 end
+                state.owned57_next=0;state.owned55_retry_at=0;state.menu56_next=0
             end
-            state.weapon108_purchase_pass_complete = unavailable63 and #deferred==0 and scan_complete==true
-            if #insufficient>0 and state.weapon108_purchase_pass_complete then log_info(mod,"PROGRESSION63 store=QUALIFIED_UNAFFORDABLE independent_work=true") end
-			state.weapon108_purchase_account_key = state.account_key
-            -- A verified empty catalogue is terminal by itself. Existing
-            -- owned cycles still handle inventory policy independently.
-            if #candidates==0 and not pending_godroll_sync_expectations() then return {} end
-            if #purchased==0 and request_count==0 and not current_character_id()
-                and not pending_godroll_sync_expectations() then return {} end
-			if CurioLedger.storage_blocked105(mod) then return {} end
-			return cleanup_weaker_godroll_copies(mod, token, purchased)
+            return {}
 		end
 	end)
 
@@ -2638,7 +2620,7 @@ schedule_scan_retry = function(mod, token, error_value)
         -- No unbounded tight retry and no automatic second purchase POST.
         state.scheduled = true
         state.scheduled_reason = "partial_retry_backoff"
-        state.partial_backoff55=math.min(180,math.max(PARTIAL_SCAN_BACKOFF_SECONDS,(state.partial_backoff55 or 45)*2))
+        state.partial_backoff55=math.min(30,math.max(PARTIAL_SCAN_BACKOFF_SECONDS,(state.partial_backoff55 or 0)*2))
         state.elapsed = 0
         state.scan_attempts = 0
         log_info(mod,string.format('Scan remains incomplete; next safe rescan after %ds: %s',
@@ -2667,7 +2649,7 @@ local function start_scan(mod)
         if storefront_entered or not context_is_current(mod,token) then return end
         storefront_entered=true
         state.entry_consumed=true
-        state.shop57_earliest=application_time()+90
+        state.shop57_earliest=application_time()+PARTIAL_SCAN_BACKOFF_SECONDS
     end
 	log_diagnostic(mod, string.format("Starting all-character Armoury scan attempt %d.", state.scan_attempts))
 
@@ -2755,7 +2737,7 @@ local function initialize_context(mod, context)
     state.shop_turn100=nil
     state.shop_wait101=nil
     state.waiting53=nil
-    state.menu56_due={};state.menu56_last=nil;state.menu56_counts={};state.menu_limit124={};state.menu56_next=0;state.menu57_failures={};state.owned57_next=0;state.owned57_failures=0;state.shop57_earliest=0
+    state.menu56_due={};state.menu56_last=nil;state.menu_limit124={};state.menu56_next=0;state.menu57_failures={};state.owned57_next=0;state.owned57_failures=0;state.shop57_earliest=0
     state.owned55_token=nil;state.owned55_retry_at=nil;state.owned55_revision=nil;state.partial_backoff55=nil
 	reset_read_requests()
 	state.token = state.token + 1
@@ -2770,7 +2752,6 @@ local function initialize_context(mod, context)
     state.character32 = nil
     state.character_candidate32 = nil
     state.character_stable32 = 0
-    state.migration_retries32 = 0
 	state.scan_attempts = 0
 	state.scheduled = enabled(mod)
 	state.scheduled_reason = "entry"
@@ -2895,7 +2876,6 @@ CurioAcquisition.cancel = function(unloading,shutdown88)
     state.character32 = nil
     state.character_candidate32 = nil
     state.character_stable32 = 0
-    state.migration_retries32 = 0
 	state.scan_attempts = 0
 	state.scheduled = false
 	state.scheduled_reason = nil
@@ -3002,7 +2982,7 @@ function CurioAcquisition.account_scope_ready85()
 end
 function CurioAcquisition.sync_write_blocker64(mod,planning109)
     if CurioLedger.storage_blocked105(mod) then return 'PURCHASE_LOCAL_STORAGE_HELD105' end
-    if Consecration.transition_hold96(mod) then return 'CURIO_RARITY_TRANSITION_UNRESOLVED96' end
+    if not planning109 and Consecration.transition_hold96(mod) then return 'CURIO_RARITY_TRANSITION_UNRESOLVED96' end
     local observation,why=CurioLedger.receipt_observation84(mod)
     if not observation then
         if not pending_godroll_sync_expectations() and (why=='ABSENT_UNINITIALIZED_OR_LOST' or why=='ACCOUNT_ENTRY_ABSENT') then return nil end
@@ -3018,8 +2998,7 @@ end
 -- The separate family-scoped write check below still requires durable,
 -- isolated evidence and the existing owner lease.
 function CurioAcquisition.points_read106(mod)
-    local hold=CurioAcquisition.sync_write_blocker64(mod)
-    return hold==nil or hold=='PURCHASE_RECEIPT_UNRESOLVED64'
+    return CurioAcquisition.sync_write_blocker64(mod,true)==nil
 end
 function CurioAcquisition.blessing_write106(mod,pattern)
     local op=state.godroll_lifecycle_inflight
@@ -3030,12 +3009,10 @@ function CurioAcquisition.blessing_write106(mod,pattern)
     if state.purchase_requests_inflight>0 or state.purchase_recovery68 then return false,'store_owner' end
     if Consecration.mutation_inflight() then return false,'rarity_owner' end
     if not guard or guard.has_pending()~=false or guard.manual_start108 then return false,'native_writer' end
-    if guard.wallet_pending66() then return false,'wallet' end
     if guard.claim_busy63() then return false,'claim_owner' end
     if not guard.blessing_family_clear106(pattern) then return false,'claim_journal' end
-    local hold=CurioAcquisition.sync_write_blocker64(mod)
-    if hold==nil then return true end
-    if hold~='PURCHASE_RECEIPT_UNRESOLVED64' then return false,hold end
+    local hold=CurioAcquisition.sync_write_blocker64(mod,true)
+    if hold then return false,hold end
     return CurioLedger.blessing_isolated106(mod,pattern)
 end
 
@@ -3097,7 +3074,7 @@ CurioAcquisition.set_consecration_dependencies = function(mod, guard, acquire, r
         if type(gear)~='table' or type(profiles)~='table' then return false end
         local function relevant(row)
             local domain,_,_,evidence=CurioLedger.domain113(row,proof.epoch.registry)
-            if domain=='NON_ECONOMIC' then return false end
+            if domain=='NON_ECONOMIC' or domain=='UNKNOWN' then return false end
             if (proof.scoped_family121 or proof.weapon_wave124) and domain=='CURIO' then return false end
             if proof.scoped_family121 and domain=='WEAPON' and evidence and evidence.pattern
                 and evidence.pattern~=proof.scoped_family121 then return false end
@@ -3179,7 +3156,7 @@ CurioAcquisition.set_consecration_dependencies = function(mod, guard, acquire, r
         local epoch,roster=op.disposal109,op.roster111
         local owner=plan.owner
         if not CurioLedger.live109(mod,epoch) or not roster or not roster.owners[owner]
-            or roster.holds[owner] or not roster.refs_complete
+            or roster.holds[owner]
             or plan.save_account38 and plan.save_account38~=epoch.saved then return 'MIGRATION_REFERENCE_CONTEXT112' end
         -- Before the replacement, the old item can have references on its
         -- actual owner. Foreign native and persisted references never move.
@@ -3209,17 +3186,17 @@ CurioAcquisition.set_consecration_dependencies = function(mod, guard, acquire, r
         local intents=mod:get('_betterinventory_migration32')
         local ok,disk=pcall(Application.user_setting,'mods_settings',mod:get_name(),'_betterinventory_migration32')
         if not ok or not table.equals(intents or {},disk or {}) then return 'MIGRATION_STORAGE112' end
+        local required=cost and table.clone(cost)
         for key,row in pairs(intents or {}) do
             if type(row)~='table' then return 'MIGRATION_STORAGE112' end
             if key~=plan.old or row.new~=plan.new or row.owner~=owner then
                 if key==plan.old or key==plan.new or row.old==plan.old or row.old==plan.new
                     or row.new==plan.old or row.new==plan.new then return 'MIGRATION_PARTICIPANT112' end
-                if cost and row.preparation61 then
-                    local prior=row.preparation61.cost
-                    for currency,amount in pairs(cost) do
-                        if amount>0 and (type(prior)~='table' or (prior[currency] or 0)>0) then
-                            return 'MIGRATION_COST_OVERLAP112'
-                        end
+                local p=row.preparation61
+                if cost and p and not p.acknowledged82 and type(p.cost)=='table' then
+                    for currency,n in pairs(p.cost) do
+                        if required[currency] and type(n)=='number' and n>0 and (not p.wallet_scope
+                            or p.wallet_scope[currency]=='account' or p.owner==owner) then required[currency]=required[currency]+n end
                     end
                 end
             end
@@ -3227,7 +3204,7 @@ CurioAcquisition.set_consecration_dependencies = function(mod, guard, acquire, r
         if cost then
             if not wallet or type(wallet.scope62)~='table' then return 'MIGRATION_WALLET_SCOPE112' end
             local proof={epoch=epoch,id=plan.old,owner=owner,profile=roster.owners[owner],pattern=old.parent_pattern,
-                totals=cost,wallet_scope=wallet.scope62}
+                totals=cost,wallet_scope=wallet.scope62,wallet_sequence=wallet.sequence109}
             local conflict=CurioLedger.rarity_dependency124(mod,plan.old,proof)
             if conflict then return conflict end
             local lane=mod:io_dofile('BetterInventory/scripts/mods/BetterInventory/BetterInventory_curio_t4_finish36')
@@ -3237,13 +3214,15 @@ CurioAcquisition.set_consecration_dependencies = function(mod, guard, acquire, r
             for id,row in pairs(root[epoch.account] or {}) do
                 if type(row)=='table' and row.attempted_rarity~=nil then
                     if id==plan.old or id==plan.new then return 'MIGRATION_CRAFT_CONFLICT112' end
-                    for currency,amount in pairs(cost) do
-                        if amount>0 and (type(row.attempted_cost_types125)~='table' or row.attempted_cost_types125[currency]~=false) then
-                            return 'MIGRATION_COST_OVERLAP112'
+                    for currency,n in pairs(row.attempted_cost or {}) do
+                        if required[currency] and type(n)=='number' and n>0 and wallet.scope62[currency]=='account' then
+                            required[currency]=required[currency]+n
                         end
                     end
                 end
             end
+            local reserve=mod:io_dofile('BetterInventory/scripts/mods/BetterInventory/BetterInventory_resource_reserve124')
+            if not reserve.can_spend_for(wallet,required,wallet.policy or 'RESERVE_STANDARD') then return 'MIGRATION_RESERVE' end
         end
     end
     mod.disposal_scoped112=function()
@@ -3287,7 +3266,7 @@ CurioAcquisition.set_consecration_dependencies = function(mod, guard, acquire, r
                 or not lease_current(op.owner86,op.lease86) then return false end
             if not result then return false end
             local roster=CurioLedger.roster109(mod,epoch,result)
-            if not roster or roster.refs_complete~=true or roster.holds[owner] then return false end
+            if not roster or roster.holds[owner] then return false end
             local proof=op.proof119
             if proof then
                 local function current()
@@ -3337,7 +3316,7 @@ CurioAcquisition.set_consecration_dependencies = function(mod, guard, acquire, r
             if kind~='XP' or #ids~=1 or ids[1]~=proof.selection.id or not mod.projection_current119(proof,raw,op.roster111.profiles)
                 or not mod.proof_live119(proof) then return 'COMPOSITE_DISPATCH_CHANGED119' end
         end
-        if not CurioLedger.cross_refs111(op.disposal109,op.roster111,owner,ids) then return 'CROSS_OWNER_REFERENCE111' end
+        if not CurioLedger.cross_refs111(op.disposal109,op.roster111,owner,ids,true) then return 'CROSS_OWNER_REFERENCE111' end
         for _,id in ipairs(ids) do
             local row=raw and raw[id]
             if type(row)~='table' or row.uuid~=id or row.characterId~=owner
@@ -3413,16 +3392,19 @@ CurioAcquisition.set_consecration_dependencies = function(mod, guard, acquire, r
         if lane.rarity_conflict64(mod,owner,id) then return 'CRAFT_TARGET_INTENT109' end
         local root=Consecration.qualified_root96(mod)
         if not root then return 'CRAFT_RARITY_STORAGE109' end
+        local required=table.clone(proof.totals)
         for other,row in pairs(root[epoch.account] or {}) do
             if type(row)=='table' and row.attempted_rarity~=nil then
                 if other==id then return 'CRAFT_TARGET_INTENT109' end
-                for currency,amount in pairs(proof.totals) do
-                    if amount>0 and (type(row.attempted_cost_types125)~='table' or row.attempted_cost_types125[currency]~=false) then
-                        return 'CRAFT_RARITY_COST_OVERLAP109'
+                for currency,n in pairs(row.attempted_cost or {}) do
+                    if required[currency] and type(n)=='number' and n>0 and proof.wallet_scope[currency]=='account' then
+                        required[currency]=required[currency]+n
                     end
                 end
             end
         end
+        local reserve=mod:io_dofile('BetterInventory/scripts/mods/BetterInventory/BetterInventory_resource_reserve124')
+        if not reserve.can_spend(proof.wallet,required) then return 'CRAFT_RESERVE' end
         return CurioLedger.rarity_dependency124(mod,id,proof)
     end
     mod.dispatch_disposal109=function(fn) return guard.with_owned_call(fn) end
@@ -3675,12 +3657,11 @@ end
 function CurioAcquisition.try_menu_owned56(mod,automatic_discard_busy)
     local M=CurioAcquisition.menu56
     if state.active_context~='operative_selection' then return false end
-    local propagation=pending_godroll_sync_expectations()
     local points_turn=GodrollLifecycle.points_due104(mod)
     if not state.menu56_view or not M or type(M.ready)~='function'
         or state.started or state.godroll_lifecycle_inflight or state.purchase_requests_inflight>0
         or state.active_read_requests>0 or automatic_discard_busy or Consecration.busy()
-        or propagation and not points_turn or CurioProfiles.discovery_inflight()
+        or CurioProfiles.discovery_inflight()
         or not lifecycle_account_guard146 or lifecycle_account_guard146.has_pending()~=false
         or type(CurioAcquisition.menu56_acquire)~='function' or type(CurioAcquisition.menu56_release)~='function'
         or not GodrollLifecycle.owned_enabled104(mod)
@@ -3694,10 +3675,10 @@ function CurioAcquisition.try_menu_owned56(mod,automatic_discard_busy)
     end
     local rows=M.roster(view,function(profile)return profile_is_enabled(mod,profile) and CurioProfiles.character_is_enabled(mod,profile.character_id) end)
     if not rows then state.menu56_next=now+10;return false end
-    state.menu56_due=state.menu56_due or {};state.menu56_counts=state.menu56_counts or {}
+    state.menu56_due=state.menu56_due or {}
     local owner
     local resume=GodrollLifecycle.next_owner61(mod,true)
-    if resume then
+    if resume and not state.menu56_last then
         for _,id in ipairs(rows) do if id==resume.owner and (state.menu56_due[id] or 0)<=now then owner=id;break end end
     end
     local recovered=state.recovered_owner69
@@ -3723,8 +3704,7 @@ function CurioAcquisition.try_menu_owned56(mod,automatic_discard_busy)
         return state.menu56_view==view and state.active_context=='operative_selection' and state.token==token
             and state.account_key==account and current_account_key()==account and context_is_current(mod,token)
             and mod:get('automatic_curio_godroll_enabled')==true
-            and (points_turn and mod:get('h40_auto_craft117_enabled')==true
-                or mod:get('automatic_curio_godroll_cleanup_weaker_copies')==true and mod:get('automatic_non_godroll_migration32')==true)
+            and GodrollLifecycle.owned_enabled104(mod)
             and CurioProfiles.character_is_enabled(mod,owner)
     end
     local operation=begin_lifecycle_operation()
@@ -3775,25 +3755,18 @@ function CurioAcquisition.try_menu_owned56(mod,automatic_discard_busy)
         if settled_owner and state.token==token and state.active_context=='operative_selection' then
             state.started=false
             local progress=CurioAcquisition.memory57 and CurioAcquisition.memory57.progress(result) or reason=='SELL' or reason=='MASTERY' or reason=='REPLACED_KEEP_NEEDED' or (result and (tonumber(result.marks_changed56) or 0)>0)
-            local count=(state.menu56_counts[owner] or 0)+(progress and 1 or 0)
-            state.menu56_counts[owner]=count
             state.menu57_failures=state.menu57_failures or {}
             local delay,failures=120,0
             if reason=='OWNED104_POINTS_TURN' then
-                delay,failures=5,0
+                delay,failures=1,0
             elseif reason=='MENU56_EARNED_HANDOFF88' or reason=='MENU56_EARNED_DEFERRED88' then
-                delay,failures=15,state.menu57_failures[owner] or 0
+                delay,failures=1,state.menu57_failures[owner] or 0
             elseif CurioAcquisition.memory57 then delay,failures=CurioAcquisition.memory57.retry_delay(progress,state.menu57_failures[owner]) end
             if not points_only124 then
                 state.menu57_failures[owner]=failures
-                state.menu56_due[owner]=application_time()+(count<128 and delay or 120)
+                state.menu56_due[owner]=application_time()+delay
             end
-            if count>=128 then
-                state.menu56_counts[owner]=0
-                state.menu_limit124[owner]=application_time()+120
-                state.menu56_due[owner]=state.menu_limit124[owner]
-            end
-            state.menu56_next=application_time()+5
+            state.menu56_next=application_time()+0.5
             if progress and state.scheduled_reason=='partial_retry_backoff' and reason~='OWNED104_POINTS_TURN' then
                 state.partial_backoff55=nil;state.scan_attempts=0;state.elapsed=0;state.scheduled_reason='retry'
                 state.shop57_earliest=application_time()+8
@@ -3922,8 +3895,7 @@ CurioAcquisition.update = function(mod, dt, automatic_discard_busy)
     -- operative. Account-wide discovery remains read-only until the local ID
     -- is stable, and pending backend writes finish under their original lease.
     -- A menu selection is not the owner of account-wide maintenance.
-    if state.active_context=='morningstar' and (mod:get("automatic_non_godroll_migration32")==true or state.character32
-        or GodrollLifecycle.points_due104(mod)) then
+    if state.active_context=='morningstar' and (GodrollLifecycle.owned_enabled104(mod) or state.character32) then
         local character=current_character_id()
         character=character and tostring(character) or nil
         if not character or state.character32~=character then
@@ -4013,7 +3985,7 @@ CurioAcquisition.update = function(mod, dt, automatic_discard_busy)
     -- An abandoned context may still have an original native write settling.
     if state.godroll_lifecycle_inflight or state.purchase_requests_inflight>0 then return end
     local pending_sync=pending_godroll_sync_expectations()
-    if not state.started and pending_sync and state.scheduled_reason~="godroll_sync_wait" then
+    if not state.started and pending_sync and not CurioAcquisition.shop_reason102() and state.scheduled_reason~="godroll_sync_wait" then
         schedule_godroll_sync_wait(mod,"RESUME_PENDING_OWNERSHIP")
     end
     if not admission57 then return end
@@ -4028,16 +4000,16 @@ CurioAcquisition.update = function(mod, dt, automatic_discard_busy)
     local auth_ok,owned_auth=false,false
     if owned_backend and type(owned_backend.authenticated)=='function' then auth_ok,owned_auth=pcall(owned_backend.authenticated,owned_backend) end
     local points_only124=state.active_context=='morningstar' and GodrollLifecycle.points_due104(mod)
-        and (pending_sync~=nil or owned_clock<(state.owned57_next or 0))
+        and owned_clock<(state.owned57_next or 0)
     if admission57 and (held106 or not CurioAcquisition.shop_due100(owned_clock))
         and (points_only124 or owned_clock>=(state.owned57_next or 0)) and not state.started and not automatic_discard_busy
         and not CurioProfiles.discovery_inflight() and state.active_context=='morningstar'
         and state.character32 and state.character32==tostring(current_character_id() or "")
         and (GodrollLifecycle.points_due104(mod) or state.owned55_token~=state.token or state.external_cleanup_pending
             or state.owned55_revision~=owned_revision or (state.owned55_retry_at and owned_clock>=state.owned55_retry_at))
-        and (not pending_sync or points_only124) and state.purchase_requests_inflight==0
+        and state.purchase_requests_inflight==0
         and not state.godroll_lifecycle_inflight and auth_ok and owned_auth==true
-        and owned_ds and owned_ds.gear and owned_ds.profiles and owned_ds.mastery and owned_ds.crafting
+        and owned_ds and owned_ds.gear and owned_ds.profiles
         and GodrollLifecycle.owned_enabled104(mod)
         and type(GodrollLifecycle.cleanup_owned55)=='function'
         and lifecycle_account_guard146 and type(lifecycle_account_guard146.has_pending)=='function'
@@ -4078,7 +4050,7 @@ CurioAcquisition.update = function(mod, dt, automatic_discard_busy)
                 if not context_is_current(mod,token) then return end
                 local progress=CurioAcquisition.memory57 and CurioAcquisition.memory57.progress(result)
                 local delay,failures=120,0
-                if reason=='OWNED104_POINTS_TURN' then delay,failures=5,0
+                if reason=='OWNED104_POINTS_TURN' then delay,failures=1,0
                 elseif CurioAcquisition.memory57 then delay,failures=CurioAcquisition.memory57.retry_delay(progress,state.owned57_failures) end
                 if points_only124 then
                     -- An early no-work/refusal may not have reached free_points104
@@ -4094,7 +4066,7 @@ CurioAcquisition.update = function(mod, dt, automatic_discard_busy)
                 state.owned57_failures=failures
                 state.owned55_revision=mod._bi_economic_revision53 or 0
                 state.owned55_retry_at=application_time()+delay
-                state.owned57_next=application_time()+(progress and 5 or math.min(delay,30))
+                state.owned57_next=state.owned55_retry_at
                 if progress and state.scheduled_reason=='partial_retry_backoff' and reason~='OWNED104_POINTS_TURN' then
                     state.partial_backoff55=nil;state.scan_attempts=0;state.elapsed=0;state.scheduled_reason='retry'
                     state.shop57_earliest=application_time()+8
@@ -4332,23 +4304,13 @@ end
 
 function CurioAcquisition.claim_dependency101(native_track84,fresh85,pattern)
     local mod=get_mod('BetterInventory')
-    local blocker=CurioAcquisition.sync_write_blocker64(mod)
-    if not blocker then return false end
-    if blocker~='PURCHASE_RECEIPT_UNRESOLVED64' then return true,blocker end
-    local observation=CurioLedger.receipt_observation84(mod)
+    local blocker=CurioAcquisition.sync_write_blocker64(mod,true)
+    if blocker then return true,blocker end
     if native_track84 and fresh85 and pattern then
         local independent,reason=CurioLedger.independent108(mod,'reward',pattern)
         return not independent,reason
     end
-    if observation and observation.count>0 and observation.unbound==0
-        and (not fresh85 or CurioLedger.current_durable_observation85(mod,observation)) then return false end
-    -- Native Mastery tier/reward POSTs address their earned account track,
-    -- not gear UUIDs or the store wallet transaction. Never clear a receipt
-    -- or allow another economic mutation from this exception. Unqualified
-    -- save/account, a session-local uncertainty, or nondurable data holds.
-    if native_track84==true and observation and observation.count>0
-        and (not fresh85 or CurioLedger.current_durable_observation85(mod,observation)) then return false end
-    return true,'PURCHASE_RECEIPT_UNRESOLVED64'
+    return false
 end
 
 -- Account-track discovery does not require the global gear frontier. Phase

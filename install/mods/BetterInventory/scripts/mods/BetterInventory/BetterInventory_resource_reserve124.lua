@@ -18,7 +18,7 @@ end
 -- within one scope or accept a sparse/malformed native wallet snapshot.
 function Policy.owner_wallet_rows71(account,character,owner)
     if type(owner)~='string' or owner=='' then return nil end
-    local out,combined={scope62={} },{}
+    local out,combined={scope62={},sequence109={} },{}
     for scope_index,rows in ipairs({account or false,character or false}) do
         if type(rows)~='table' then return nil end
         local seen,count={},0
@@ -33,6 +33,7 @@ function Policy.owner_wallet_rows71(account,character,owner)
                 seen[kind]=true
                 if out[kind]==nil then
                     out[kind]=v;out.scope62[kind]=scope_index==1 and 'account' or owner
+                    out.sequence109[kind]=tonumber(row.lastTransactionId)
                 end
             end
             count=count+1

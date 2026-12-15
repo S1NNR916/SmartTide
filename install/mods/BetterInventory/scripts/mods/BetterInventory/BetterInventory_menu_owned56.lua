@@ -37,17 +37,16 @@ function Menu.ready(view)
         or call(Managers.ui,'active_top_view')~='main_menu_view' then return false end
     local save_account,account=Menu.native85.account_scope85()
     return account~=nil and save_account~=nil
-        and type(parent._profiles)=='table' and type(parent._set_profiles)=='function'
-        and type(parent._set_selected_profile)=='function'
+        and type(parent._profiles)=='table'
 end
 function Menu.roster(view,enabled)
     if not Menu.ready(view,true) then return nil end
     local rows,seen={},{}
     for _,p in ipairs(view._parent._profiles) do
         local owner=id(p)
-        if not owner or seen[owner] then return nil end
-        seen[owner]=true
-        if enabled(p) then rows[#rows+1]=owner end
+        if owner and not seen[owner] and unique(view._parent._profiles,owner) and enabled(p) then
+            rows[#rows+1]=owner;seen[owner]=true
+        end
     end
     table.sort(rows)
     return rows
@@ -233,15 +232,7 @@ function Menu.scope(view,owner,context,guard,operation)
         return s.read88(p,'roster'):next(function(result)
             if not s.read_current102() or type(result)~='table' or type(result.profiles)~='table'
                 or type(result.gear)~='table' then return reject('GLOBAL_ROSTER_READ_UNAVAILABLE66') end
-            local seen={}
-            for _,profile in ipairs(result.profiles) do
-                local cid=id(profile)
-                if not cid or seen[cid] or not unique(parent._profiles,cid) then return reject('GLOBAL_ROSTER_CHANGED66') end
-                seen[cid]=true
-            end
-            for _,profile in ipairs(parent._profiles) do
-                if not seen[id(profile)] then return reject('GLOBAL_ROSTER_CHANGED66') end
-            end
+            if not unique(result.profiles,owner) then return reject('MENU56_OWNER_PROFILE_CHANGED') end
             return result
         end)
     end
@@ -295,9 +286,10 @@ function Menu.scope(view,owner,context,guard,operation)
     -- Before retirement of an equipped item, update the menu's actual owner profile.
     function s.sync_profile(profile)
         if not s.valid() or id(profile)~=owner or profile~=observed then return false end
-        if not s.begin_mutation88('LOCAL_PROFILE_UPDATE') then return false end
         local selected=id(parent._selected_profile)
-        if not selected then return false end
+        if not selected or type(parent._set_profiles)~='function'
+            or selected==owner and type(parent._set_selected_profile)~='function' then return false end
+        if not s.begin_mutation88('LOCAL_PROFILE_UPDATE') then return false end
         local rows={}
         for i,p in ipairs(parent._profiles) do rows[i]=id(p)==owner and profile or p end
         local ok=pcall(parent._set_profiles,parent,rows)

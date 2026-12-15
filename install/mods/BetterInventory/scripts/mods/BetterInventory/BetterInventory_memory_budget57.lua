@@ -10,10 +10,11 @@ function M.new(sample,log)
         local ok,kb=pcall(sample)
         local mb=ok and type(kb)=='number' and kb==kb and kb>=0 and kb<math.huge and kb/1024 or nil
         local previous=paused
-        if not mb or mb>=704 then paused=true;below=nil
+        if not mb then paused=false;below=nil
+        elseif mb>=704 then paused=true;below=nil
         elseif paused and mb<=640 then
             below=below or now
-            if now-below>=30 then paused=false;below=nil end
+            if now-below>=1 then paused=false;below=nil end
         elseif paused then below=nil end
         if previous~=paused or now>=next_log then
             next_log=now+60
@@ -49,8 +50,6 @@ function M.begin_catalog(mod)
     local state=shared(mod)
     local t=now()
     if state.catalog or not state.admit(t) then return nil end
-    local last=state.catalog_settled
-    if last and t>=last and t-last<1 then return nil end
     local owner={}
     state.catalog=owner
     return function()
@@ -65,8 +64,8 @@ function M.progress(result)
     return r.progress==true or r.reason=='SELL' or r.reason=='MASTERY' or r.reason=='REPLACED_KEEP_NEEDED' or r.reason=='OWNED57_CATALOG_BATCH_PENDING' or (tonumber(r.marks_changed56) or 0)>0
 end
 function M.retry_delay(progress,failures)
-    if progress then return 5,0 end
+    if progress then return 1,0 end
     failures=math.min((tonumber(failures) or 0)+1,4)
-    return math.min(120*2^(failures-1),600),failures
+    return math.min(5*2^(failures-1),30),failures
 end
 return M

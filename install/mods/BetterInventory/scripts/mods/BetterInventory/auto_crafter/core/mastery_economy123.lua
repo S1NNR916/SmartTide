@@ -278,8 +278,8 @@ function Economy.quote_sources(sources,pattern,rules,wallet,reserve,weapon_costs
                 -- not the hourly `get_credits_store`. A missing rotation clock
                 -- is valid for Brunt ONLY; the native offer must be requoted
                 -- immediately before purchase. Never invent a clock.
-                local valid_expiry=now and (kind=='brunt' and (not expiry or expiry>now+5000)
-                    or kind=='hourly' and expiry and expiry>now+5000)
+                local valid_expiry=now and (kind=='brunt' and (not expiry or expiry>now)
+                    or kind=='hourly' and expiry and expiry>now)
                 if not valid_expiry then
                     reasons[#reasons+1]=kind..'_native_rotation_expiry_unknown_or_near'
                 else
@@ -290,7 +290,7 @@ function Economy.quote_sources(sources,pattern,rules,wallet,reserve,weapon_costs
                             and (source.progression60~=true or offer.ordinary_verified60==true and type(offer.native_identity64)=='table'
                                 and offer.native_identity64.owner==source.owner60
                                 and (not offer.native_identity64.valid_from or now>offer.native_identity64.valid_from)
-                                and (not offer.native_identity64.valid_to or offer.native_identity64.valid_to>now+5000)) then
+                                and (not offer.native_identity64.valid_to or offer.native_identity64.valid_to>now)) then
                             local price=integer(offer.price_amount,1)
                             local rarity=integer(offer.rarity,1)
                             local power=number(offer.expertise_level,0)

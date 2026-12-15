@@ -1,3 +1,18 @@
+# OFFLINE-135 · Smart Family 1.4.3 B18 · 2026-12-15
+
+This development package builds on the four-part OFFLINE-134 import at `05b3ff4a32ff7e915454b447e867f1b25d46870c`. The installation is in `install/`. The installation manifest lists SHA-256 values relative to that directory.
+
+Economic automation now selects Mastery steps by family and character, tracks pending equipment by item ID, and refreshes the selected offer, inventory and wallet before purchase. Character selection and the hub use the existing native services and transaction records. An unresolved transaction still needs native evidence for settlement.
+
+```text
+VALIDATION_STATUS=NOT_ATTEMPTED
+LIVE_GAME_RUNTIME_ACCEPTANCE=NOT_ATTEMPTED
+EXTERNAL_VALIDATION_REQUIRED=YES
+RELEASE_APPROVED=NO
+```
+
+The following notes describe earlier checkpoints. Their results do not apply to OFFLINE-135.
+
 # OFFLINE-132 - 2026-12-15 - PARTIAL_DEVELOPMENT
 
 Exact predecessor: complete OFFLINE-131 (`92439fd912d2e813951929b29dfa50bbbe6a13ad27c266e138c0cc6e5653c782`). Replace joint_plan112 and its whole-account admission callers with the selected migration pair, exact native owner and lease, protected reference preimage/readback, native family wave, typed preparation cost and wallet exposure. Preserve independent paid keepers and free XP, native claims, Curio rarity, purchase pacing, receipt no-replay and the user-approved shop UI. Direct store admission uses native offer identity and transaction fingerprint with typed credits/marks; replacement evaluation does not convert marks to credits. Exact projected Mk requires existing native projection evidence. Explicit linked store purchase preparation still requires its legacy continuation qualification; no blind admission of unresolved exposure. Fresh native family status distinguishes cap/claim/XP obligations and absent tracks. Full migration success and live acceptance are not established. External local synthetic evidence is reported separately. No log dependency, live operations, user state changes, or new runtime coordinator/acceptance gate. RELEASE_APPROVED=NO.

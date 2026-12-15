@@ -1892,7 +1892,9 @@ function Backend.new(dependencies)
 		local function fresh_purchase(retried)
 			local wallet_method = (wallet_type == "credits" or wallet_type == "marks") and "combined_wallets" or "account_wallets"
 			local cached = self._purchase_wallets[wallet_type]
-			local wallet_promise = cached and Promise.resolved(cached) or call_service(store_service, wallet_method):next(function (wallets)
+			local explicit = purchase_context and purchase_context.admit64 and dependencies.fodder_wallets
+            local wallet_promise = not explicit and cached and Promise.resolved(cached) or
+                (explicit and explicit(purchase_context.character_id) or call_service(store_service, wallet_method)):next(function (wallets)
 				local by_type = safe_member(wallets, "by_type")
 				local wallet
 
@@ -1921,7 +1923,7 @@ function Backend.new(dependencies)
 			return wallet_promise:next(function (entry)
                 -- HOTFIX124: Brunt fodder/Auto Crafter purchases are not GodRoll
                 -- acquisitions. Respect the universal reserve at dispatch time.
-                local quote = tonumber(safe_member(amount, "amount"))
+                local quote = tonumber(safe_member(amount, "discounted_price") or safe_member(amount, "amount"))
                 local live_balance = tonumber(safe_member(safe_member(entry.wallet, "balance"), "amount"))
                 local Resource124 = get_mod("BetterInventory"):io_dofile(
                     "BetterInventory/scripts/mods/BetterInventory/BetterInventory_resource_reserve124")
@@ -1938,7 +1940,8 @@ function Backend.new(dependencies)
                         end
                     end
                     local cost={credits=0,plasteel=0,diamantine=0}
-                    if cost[wallet_type]~=nil then cost[wallet_type]=quote end
+                    if purchase_context and purchase_context.preparation then cost=table.clone(purchase_context.preparation) end
+                    if cost[wallet_type]~=nil then cost[wallet_type]=cost[wallet_type]+quote end
                     approved,reason=Resource124.can_spend_for(all,cost,finance_policy)
                 end
                 if approved ~= true then
@@ -1970,7 +1973,7 @@ function Backend.new(dependencies)
                 if purchase_context and purchase_context.admit64 then
                     local identity=offer_identity64(offer)
                     if not identity or not table.equals(identity,purchase_context.identity64)
-                        or current_character_id(current_player())~=purchase_context.character_id
+                        or not self:active_fodder_context64(purchase_context.character_id)
                         or purchase_context.admit64(identity,entry.wallet.lastTransactionId)~=true then
                         return rejected('dedicated_purchase_dispatch_context_changed64')
                     end
@@ -2570,7 +2573,15 @@ function Backend.new(dependencies)
     function backend:offer_identity64(offer)
         return offer_identity64(offer)
     end
+    function backend:fodder_costs()
+        return local_weapon_crafting_costs()
+    end
     function backend:active_fodder_context64(owner)
+        local menu=dependencies.menu_scope
+        if menu then
+            local profile=menu.owner==owner and menu.valid() and menu.profile()
+            return profile and profile.character_id==owner and (tonumber(profile.current_level) or 0)>=MIN_CRAFTING_CHARACTER_LEVEL
+        end
         local player=current_player()
         local access=current_crafting_access(player)
         return current_character_id(player)==owner and access and access.unlocked==true
@@ -2583,14 +2594,14 @@ function Backend.new(dependencies)
         local service=Managers and Managers.data_service and Managers.data_service.gear
         local player=current_player()
         local env=rawget(_G,'BACKEND_ENV')
-        if not account or not gear or type(gear.fetch)~='function' or current_character_id(player)~=owner then
+        if not account or not gear or type(gear.fetch)~='function' or not self:active_fodder_context64(owner) then
             return rejected('fodder_authoritative_gear_context_unknown64')
         end
         return gear:fetch():next(function(raw)
             local d,a,b,s,g=Backend.native85.account_scope85()
             if a~=account or d~=saved or b~=bm or s~=save or g~=auth or rawget(_G,'BACKEND_ENV')~=env
                 or not bm.interfaces or bm.interfaces.gear~=gear or not Managers.data_service or Managers.data_service.gear~=service
-                or current_player()~=player or current_character_id(player)~=owner or type(raw)~='table' then
+                or not self:active_fodder_context64(owner) or type(raw)~='table' then
                 return rejected('fodder_authoritative_gear_context_changed64')
             end
             local indexed={}

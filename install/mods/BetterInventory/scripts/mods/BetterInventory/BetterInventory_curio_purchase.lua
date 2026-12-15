@@ -410,21 +410,6 @@ local function replacement_material_preflight(candidate)
 	return Promise.resolved(true, replacement_preparation_cost(candidate), "queued_if_needed")
 end
 
--- HOTFIX65: a pending native perk-write journal fences ALL storefront POSTs,
--- including purchases scheduled by a different asynchronous queue.
-local function curio_native_intent_pending(mod)
-    local read,plans=pcall(mod.get,mod,'_betterinventory_migration32')
-    if not read or plans~=nil and type(plans)~='table' then return true end
-    for _,p in pairs(plans or {}) do if type(p)=='table' and p.preparation61 then return true end end
-    local ok, entries = pcall(mod.get, mod, "_automatic_curio_t4_finish36_pending")
-    if not ok then return true end -- fail closed when the ledger is unreadable
-    if type(entries) ~= "table" then return false end
-    for _, record in pairs(entries) do
-        if type(record) == "table" then return true end
-    end
-    return false
-end
-
 -- A native resolved purchase promise is only an ACK, not proof that GearService
 -- has the item. Verify the new UUID against a fresh native gear read before
 -- treating the offer as settled; never send a second POST after UNKNOWN.
@@ -589,10 +574,6 @@ end
 local function revalidate_and_purchase(mod, token, captured, on_purchase_dispatch, on_purchase_settle, processed_offer_keys,shortfalls74)
     local storage_blocker=callback('purchase_storage_blocker105',mod,captured)
     if storage_blocker then return Promise.resolved({status='deferred',reason=storage_blocker,candidate=captured}) end
-    if curio_native_intent_pending(mod) then
-        log_info(mod, "HOTFIX65 SHOP-FENCE native Curio write unresolved: all auto-purchases paused (READBACK ONLY)")
-        return Promise.resolved({status="deferred",reason="PENDING_CURIO_NATIVE_INTENT",candidate=captured})
-    end
 	if not context_is_current(mod, token) or not profile_is_enabled(mod, captured.profile)
         or (captured.store_kind == "mark" and not StoreRoutes.allowed(mod,captured.profile)) then
         return Promise.resolved({status="deferred",reason="CHARACTER_CONTEXT_INVALID",candidate=captured})
@@ -636,7 +617,11 @@ local function revalidate_and_purchase(mod, token, captured, on_purchase_dispatc
             return {status="rejected",reason="FINAL_POLICY_FILTER_REJECTED",candidate=captured}
         end
 
-        if not same_candidate(captured, current) then
+        local requote=captured.frontier109 and not captured.progression_selected69
+            and current.character_id==captured.character_id and current.offer_id==captured.offer_id
+            and current.kind==captured.kind and current.store_kind==captured.store_kind
+            and current.store_catalogue==captured.store_catalogue and current.currency==captured.currency
+        if not requote and not same_candidate(captured, current) then
 			local differences = candidate_differences(captured, current, STABLE_REVALIDATION_FIELDS)
 
 			log_info(mod, string.format(
@@ -666,19 +651,19 @@ local function revalidate_and_purchase(mod, token, captured, on_purchase_dispatc
         if tx_required and (type(tx_before)~="string" or type(tx_now)~="string") then
             return {status="deferred",reason="OFFER_TRANSACTION_IDENTITY_UNREADABLE",candidate=captured}
         end
-        if (tx_required and tx_before~=tx_now) or (not tx_required and fp_before~=fp_now) then
+        if not requote and ((tx_required and tx_before~=tx_now) or (not tx_required and fp_before~=fp_now)) then
             log_fingerprint_difference(mod,"requote",fp_before,fp_now,
                 captured._native_offer_components,fp_verbose_now and fp_components_now or nil,
                 captured._native_offer_summary,fp_summary_now)
             return {status="deferred",reason="OFFER_NATIVE_FINGERPRINT_CHANGED",candidate=captured}
         end
-        if fp_before~=fp_now then
+        if fp_before~=fp_now and tx_before==tx_now then
             log_diagnostic(mod,"OFFER_INSTANCE_REFRESH_VERIFIED stage=requote native_transaction=IDENTICAL")
         end
         preserve_acquisition_metadata(current, captured)
         -- A qualified shop purchase is governed only by the native target wallet.
         current.native_buy_qualified36 = current.kind=="curio"
-        if current.kind=='godroll' and (current.source_strict37==false or (type(current.replacement_target_template)=='string' and current.replacement_target_template~=current.weapon_template)) and current.projected_target37~=true then
+        if not current.frontier109 and current.kind=='godroll' and (current.source_strict37==false or (type(current.replacement_target_template)=='string' and current.replacement_target_template~=current.weapon_template)) and current.projected_target37~=true then
             return {status='rejected',reason='PROJECTED_TARGET_REQUOTE_UNVERIFIED',candidate=current}
         end
         -- This marker means the existing acquisition policy selected this
@@ -707,15 +692,22 @@ local function revalidate_and_purchase(mod, token, captured, on_purchase_dispatc
                 reason="SAME_SESSION_RECEIPT:"..tostring(status),candidate=current}
         end
 
-        local selected_check
-        if current.frontier109 then
-            selected_check=callback('revalidate_collection110',mod,token,current)
-        elseif current.progression_selected69==true then selected_check=callback('qualify_progression72',mod,token,current)
-        else selected_check=Promise.resolved(true) end
-        if not selected_check or type(selected_check.next)~='function' then return {status='deferred',reason='SELECTED_ROUTE_REVALIDATION_UNAVAILABLE72',candidate=current} end
+        local selected_check=current.frontier109 and callback('revalidate_collection110',mod,token,current) or Promise.resolved(true)
         return selected_check:next(function(qualified)
-            if qualified~=true or not context_is_current(mod,token) then return {status='deferred',reason='SELECTED_ROUTE_REVALIDATION_CHANGED72',candidate=current} end
-            if not curio_native_intent_pending(mod) and (current.store_kind~="mark" or StoreRoutes.allowed(mod,current.profile)) then
+            if qualified==true and (current.progression_selected69 or current.kind=='godroll' and current.frontier109
+                and mod:get('h40_auto_craft117_enabled')==true and mod:get('automatic_non_godroll_migration32')==true
+                and mod:get('automatic_curio_godroll_cleanup_weaker_copies')==true) then
+                return callback('qualify_progression72',mod,token,current)
+            end
+            return qualified
+        end):next(function(qualified)
+            if qualified~=true or not context_is_current(mod,token) then
+                if current.no_gain and not current.progression_selected69 then
+                    return {status='rejected',reason='NO_COLLECTION_GAP_OR_REPLACEMENT_GAIN',candidate=current}
+                end
+                return {status='deferred',reason=current.acquisition_block_reason or 'SELECTED_ROUTE_REVALIDATION_CHANGED72',candidate=current}
+            end
+            if not current.frontier109 and (current.store_kind~="mark" or StoreRoutes.allowed(mod,current.profile)) then
                 local shortfall=CurioPurchase.reuse_shortfall74(mod,current,shortfalls74)
                 if shortfall then return shortfall end
             end
@@ -817,21 +809,12 @@ local function revalidate_and_purchase(mod, token, captured, on_purchase_dispatc
                 if current.store_kind=='mark' and not StoreRoutes.allowed(mod,current.profile) then
                     return {status="rejected",reason="MELK_CHARACTER_LEVEL_OR_SETTING",candidate=current}
                 end
-                if curio_native_intent_pending(mod) then
-                    log_info(mod,"HOTFIX65 SHOP-FENCE write journal appeared before purchase POST")
-                    return {status="deferred",reason="PENDING_CURIO_NATIVE_INTENT",candidate=current}
-                end
 				local store_service = Managers and Managers.data_service and Managers.data_service.store
 
 				if not store_service or type(store_service.purchase_item_with_wallet) ~= "function" then
 					return rejected("StoreService.purchase_item_with_wallet is unavailable")
 				end
 
-                -- The last possible gate, immediately before the native wallet POST.
-                if curio_native_intent_pending(mod) then
-                    log_info(mod,"HOTFIX65 SHOP-FENCE purchase dispatch cancelled")
-                    return {status="deferred",reason="PENDING_CURIO_NATIVE_INTENT",candidate=current}
-                end
                 -- The wallet Promise can settle after native offer tables have
                 -- changed. Keep the verified quote bound until the actual POST.
                 local fp_verbose_dispatch=fingerprint_diagnostic_enabled(mod)
@@ -992,7 +975,18 @@ local function revalidate_and_purchase(mod, token, captured, on_purchase_dispatc
 	end)
 end
 CurioPurchase.revalidate_and_purchase = function(mod, token, captured, on_purchase_dispatch, on_purchase_settle, processed_offer_keys,shortfalls74)
-	return revalidate_and_purchase(mod, token, captured, on_purchase_dispatch, on_purchase_settle, processed_offer_keys,shortfalls74)
+    local function attempt()
+        return revalidate_and_purchase(mod,token,captured,on_purchase_dispatch,on_purchase_settle,processed_offer_keys,shortfalls74)
+    end
+    return attempt():next(function(result)
+        local c=type(result)=='table' and result.candidate
+        if c and result.status=='deferred' and c.frontier109 and not c._receipt_witness84
+            and not processed_offer_keys[candidate_key(c)] and context_is_current(mod,token)
+            and (not mod.physical_live110(c.frontier109) or result.reason=='OFFER_NATIVE_FINGERPRINT_CHANGED') then
+            return attempt()
+        end
+        return result
+    end)
 end
 
 -- Cheap admission hint only. The final native offer, policy, receipt and

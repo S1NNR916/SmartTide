@@ -501,13 +501,11 @@ function Consecration.update(mod, dt, blocked)
         trace27(mod,"journal-schema-hold59"); return
     end
     local entries=existing[account]
-    local recovery_due64=false
+    local ready
     for id,row in pairs(entries or {}) do
-        if type(row)=='table' and row.attempted_rarity~=nil and valid_id(id) and available36(account,id) then
-            recovery_due64=true;break
-        end
+        if type(row)=='table' and valid_id(id) and valid_id(row.character) and available36(account,id) then ready=true;break end
     end
-    if not recovery_due64 and (not discovery59 or discovery59.context ~= context or discovery59.account ~= account
+    if not ready and (not discovery59 or discovery59.context ~= context or discovery59.account ~= account
         or time36 >= discovery59.due) then
         discover(mod, context, account, maximum67, guard)
         return
@@ -542,7 +540,7 @@ function Consecration.update(mod, dt, blocked)
         or wallet_state.context~=context or wallet_state.revision~=revision or time36>=wallet_state.due)
     -- An unresolved rarity POST has priority over balance polling. A paid
     -- candidate is never admitted on an old affordability witness.
-    if resource_dirty and not recovery_due64 then
+    if resource_dirty and not ready then
         local interfaces=Managers and Managers.backend and Managers.backend.interfaces
         if not interfaces or not interfaces.wallet or type(interfaces.wallet.account_wallets)~="function" then return end
         local lease=dependencies.acquire and dependencies.acquire(OWNER)
@@ -562,21 +560,17 @@ function Consecration.update(mod, dt, blocked)
         local function failed68()
             if request~=current or current.cancelled then return end
             if wallet_state then wallet_state.due=time36+RESOURCE_RECHECK68;wallet_state.revision=revision end
-            poll_interval=RESOURCE_RECHECK68
+            poll_interval=1
             finish(current)
         end
         if not ok or not chain or type(chain.next)~="function" then failed68();return end
         chain:next(function() finish(current) end,failed68)
         return
     end
-    -- Recovery is always preferred over another paid rarity increment.
-    for pass=1,2 do
-        for offset=1,#ids do
-            local candidate=ids[(previous_index+offset-1)%#ids+1]
-            local uncertain=entries[candidate].attempted_rarity~=nil
-            if available36(account,candidate) and (pass==1 and uncertain or pass==2 and not uncertain) then id=candidate;break end
-        end
-        if id then break end
+    -- The same physical queue rotates through recovery and fresh increments.
+    for offset=1,#ids do
+        local candidate=ids[(previous_index+offset-1)%#ids+1]
+        if available36(account,candidate) then id=candidate;break end
     end
     if not id then
         poll_interval = 3
@@ -615,8 +609,7 @@ function Consecration.update(mod, dt, blocked)
         end
         local attempts=Consecration.attempts96(mod)
         local key=scope96.saved..'\0'..account..'\0'..tostring(scope96.env)..'\0'..id
-        local count=0;for _ in pairs(attempts) do count=count+1 end
-        if attempts[key] or count>=64 then return false end
+        if attempts[key] then return false end
         local target=value and table.clone(value)
         local witness={saved=scope96.saved,account=account,env=scope96.env,id=id,
             prior=table.clone(current.prior96),target=target and table.clone(target)}
@@ -731,7 +724,7 @@ function Consecration.update(mod, dt, blocked)
 				trace27(mod, "verified-step", "before=" .. entry.attempted_rarity .. " after=" .. rarity .. " item=" .. id:sub(-8))
 				entry.attempted_rarity = nil
                 entry.attempted_master64=nil
-                entry.attempted_cost_types125=nil
+                entry.attempted_cost_types125=nil;entry.attempted_cost=nil
 				if not save_entry(entry) then return end
                 counts63.confirmed=counts63.confirmed+1
             end
@@ -771,7 +764,7 @@ function Consecration.update(mod, dt, blocked)
                             actual=p
                         end
                         for _,ref in pairs(type(p.loadout_item_ids)=='table' and p.loadout_item_ids or {}) do
-                            if ref==id then refs[id]=true end
+                            if ref==id and p.character_id~=entry.character then refs[id]=true end
                         end
                     end
                 end
@@ -789,6 +782,8 @@ function Consecration.update(mod, dt, blocked)
                 local balances=wallet_values68(wallets,account)
                 if not balances then return hold124("resource-unverified68",15) end
                 observe_wallet68(account,context,balances,revision68)
+                proof.wallet_sequence={}
+                for _,w in ipairs(wallets) do proof.wallet_sequence[w.balance.type]=tonumber(w.lastTransactionId) end
                 -- Native Curio crafting is NOT exempt from the common reserve.
                 local cost = { credits = totals.credits or 0, plasteel = totals.plasteel or 0,
                     diamantine = totals.diamantine or 0 }
@@ -820,16 +815,15 @@ function Consecration.update(mod, dt, blocked)
                     local root=Consecration.qualified_root96(mod)
                     local rows=root and root[account]
                     if not rows or not Consecration.same96(rows[id],current.prior96) then return 'RARITY_ROW_CHANGED124' end
+                    local required=table.clone(cost)
                     for other,row in pairs(rows) do
-                        if other~=id and type(row)=='table' and row.attempted_rarity~=nil then
-                            local types=row.attempted_cost_types125
-                            for currency,amount in pairs(cost) do
-                                if amount>0 and (type(types)~='table' or types[currency]~=false) then
-                                    return 'RARITY_OUTSTANDING_COST124'
-                                end
+                        if other~=id and type(row)=='table' and row.attempted_rarity~=nil and row.attempted_cost then
+                            for currency,n in pairs(row.attempted_cost) do
+                                if required[currency] and type(n)=='number' and n>0 then required[currency]=required[currency]+n end
                             end
                         end
                     end
+                    if not Reserve124.can_spend(balances,required) then return 'RARITY_RESERVE' end
                     local fresh,amounts=rarity_quote83(recipe,item)
                     if not fresh or not table.equals(fresh,costs) or not table.equals(amounts,totals) then
                         return 'RARITY_QUOTE_CHANGED124'
@@ -844,6 +838,7 @@ function Consecration.update(mod, dt, blocked)
                 counts63.eligible=counts63.eligible+1
                 local prior=table.clone(entry)
                 entry.attempted_master64=item.name
+                entry.attempted_cost=table.clone(cost)
                 entry.attempted_cost_types125={credits=cost.credits>0,plasteel=cost.plasteel>0,diamantine=cost.diamantine>0}
                 entry.attempted_rarity = rarity
 				if not save_entry(entry) or not is_current(mod,current) then return end

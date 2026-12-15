@@ -385,11 +385,10 @@ function Lane.prepare_material_targets47(mod, entries, current, masteries, finis
                 local prior=cache.targets[key]
                 local sharedkey=shared_key57(a,item.parent_pattern,mk,item.name)
                 local ttl=manager~=nil and 300 or 60
-                -- Offer batches still require fresh native evidence. For owned
-                -- planning, an exact identity already observed for this account
-                -- and class can be bound to another observed physical owner.
-                if not finish_offer_batch and fresh57(prior,now48,item.name,signature,ttl) then stats.cache_hits=stats.cache_hits+1
-                elseif not finish_offer_batch and fresh57(cache.shared57[sharedkey],now48,item.name,signature,ttl) then
+                -- This cache contains native material identities. Prices,
+                -- wallets and purchase authorization are read independently.
+                if fresh57(prior,now48,item.name,signature,ttl) then stats.cache_hits=stats.cache_hits+1
+                elseif fresh57(cache.shared57[sharedkey],now48,item.name,signature,ttl) then
                     put57(cache,key,sharedkey,cache.shared57[sharedkey]);stats.cache_hits=stats.cache_hits+1;stats.shared_hits57=stats.shared_hits57+1
                 else
                     local identity={name=item.name,parent_pattern=item.parent_pattern,item_type=item.item_type}
@@ -438,7 +437,7 @@ function Lane.prepare_material_targets47(mod, entries, current, masteries, finis
     -- Finish that finite serial work list instead of repeatedly rescanning the shop.
     -- Owned maintenance keeps bounded batches; rotate by stable key, not the
     -- index of a list whose preceding entries disappear as they become fresh.
-    local limit=math.min(count,finish_offer_batch and 192 or 8)
+    local limit=finish_offer_batch and count or math.min(count,8)
     local start=1
     if count>limit and cache.cursor_key53 then
         for i=1,count do if groups[i].key>cache.cursor_key53 then start=i;break end end
@@ -828,7 +827,7 @@ function Lane.wrap_fodder_read91(mod,valid,producer,scope_valid92)
     if not bound then settle(false) end
     return work.consumer
 end
-function Lane.next_owner61(mod,menu_scope64)
+function Lane.next_owner61(mod,menu_scope64,active_owner)
     local owner=account_id()
     local root=mod:get(LEDGER_KEY)
     local book=owner and type(root)=='table' and root[owner]
@@ -861,7 +860,7 @@ function Lane.next_owner61(mod,menu_scope64)
             end
         end
     end
-    if menu_scope64 then for i=#choices,1,-1 do if choices[i].tier==4 then table.remove(choices,i) end end end
+    if active_owner then for i=#choices,1,-1 do if choices[i].owner~=active_owner then table.remove(choices,i) end end end
     table.sort(choices,function(a,b) if a.rank~=b.rank then return a.rank<b.rank end;if a.tier~=b.tier then return a.tier<b.tier end return a.pattern<b.pattern end)
     return choices[1]
 end
@@ -927,7 +926,8 @@ function Lane.run(mod,token,deps,options)
     if type(economy)~='table' or type(economy.rules)~='function' then
         return Promise.resolved({blocked=true,reason='mastery_economy123_unavailable'})
     end
-    local backend=Backend.new({mastery_economy=economy,mutation_guard=deps.mutation_guard63})
+    local backend=Backend.new({mastery_economy=economy,mutation_guard=deps.mutation_guard63,
+        menu_scope=deps.menu_scope,fodder_wallets=deps.fodder_wallets})
     local blocked=false
     local function current()
         return deps.context_is_current(mod,token)==true
@@ -1516,7 +1516,7 @@ function Lane.run(mod,token,deps,options)
             reserve_floor=FLOOR_MASTERY,max_operations=independent_points104 and 4 or MAX_MASTERY_WRITES,
             allocation_only=not fodder_only, fodder_only=fodder_only,
             progression_current60=type(options)=='table' and options.progression_current60 or nil,
-            global_scan60=deps.global_scan60,ordinary_offer60=deps.ordinary_offer60,owner_wallets62=deps.owner_wallets62,
+            global_scan60=deps.global_scan60,fodder_store=deps.fodder_store,ordinary_offer60=deps.ordinary_offer60,owner_wallets62=deps.owner_wallets62,
             owned_quote61=deps.owned_quote61,qualified_marks61=deps.qualified_marks61,
             execute_owned61=deps.execute_owned61,execute_replacement61=deps.execute_replacement61,
             normal_cycle_id=type(options)=='table' and options.normal_cycle_id or nil,

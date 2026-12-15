@@ -1,5 +1,5 @@
 local mod = get_mod("BetterInventory")
-if type(mod.info)=="function" then mod:info("NEXT68.1_SOURCE_ID release=SMARTFAMILY_NEXT68.1 source_sha256=28dac841fb7b269269b7b9eae756df99efcf186d99424fbf00e08bbd46c9fd7e revision=18 build=R9_SMM_143_FIX_B18") end
+if type(mod.info)=="function" then mod:info("NEXT68.1_SOURCE_ID release=SMARTFAMILY_NEXT68.1 source_sha256=fd364e3f99f9ea2dabb3bca70c15507a7336b52f322bc7ff04d21b9d59ff9754 revision=18 build=R9_SMM_143_FIX_B18") end
 -- Favorite provenance is trusted only during this observed runtime. Favorites
 -- may have been edited while the mod was absent; old certificates are not proof
 -- of user consent. This clears metadata only, never an item's Favorite flag.
@@ -788,7 +788,6 @@ do
     mod.background_process75=function(kind,valid,run,menu)
         count("response_arrived75")
         if not ready(menu) then count("response_transition_rejected76");return Promise75.rejected("OPTIONAL_RESPONSE_NOT_READY76") end
-        if #queue+#waiting104>=12 then count("response_queue_full75");return Promise75.rejected("OPTIONAL_RESPONSE_QUEUE_FULL75") end
         if not Memory75.admit(mod) then count("response_memory_hold75");return Promise75.rejected("OPTIONAL_RESPONSE_MEMORY_HOLD75") end
         if type(valid)~="function" or type(run)~="function" then return Promise75.rejected("OPTIONAL_RESPONSE_CONTRACT_UNKNOWN104") end
         local ok,current=pcall(valid)

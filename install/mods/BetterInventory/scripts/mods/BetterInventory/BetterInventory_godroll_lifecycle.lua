@@ -122,7 +122,7 @@ end
 
 -- HOTFIX31: keep the backend-rejection helpers as fields of the existing
 -- Lifecycle table. Lua 5.1 limits local variables per top-level chunk to 200.
-Lifecycle.hf31_trait_retry = {blocked_until = {}, seconds = 1800}
+Lifecycle.hf31_trait_retry = {blocked_until = {}, seconds = 30}
 function Lifecycle.hf31_trait_retry.clock()
     local tm = Managers and Managers.time
     if tm and type(tm.time) == "function" then
@@ -1235,6 +1235,7 @@ function Lifecycle.plan_owned_family52(curio_store, inventory, family, marks, re
     local entries=inventory.by_family[family] or {}
     local targets,available,strict_counts,physical_counts={},{},{},{}
     local pattern
+    local pending_mk={}
     for _,e in ipairs(entries) do
         if tostring(e.character_id)~=tostring(owner) or type(e.parent_pattern)~='string' or type(e.gear_id)~='string' or type(e.item)~='table' or not e.verdict then return nil,'OWNER_OR_GEAR_UNKNOWN' end
         pattern=pattern or e.parent_pattern
@@ -1242,16 +1243,16 @@ function Lifecycle.plan_owned_family52(curio_store, inventory, family, marks, re
         local intent,known=Lifecycle.cleanup_safety28.mk_intent36(mod,e.gear_id)
         if known~=true or (intent and (intent.owner~=owner or intent.account~=Lifecycle.mark_account36()
             or (intent.status~='REJECTED_NATIVE' and intent.status~='TARGET_CONFIRMED' and intent.status~='SUPERSEDED_BY_VERIFIED_KEEPER'))) then
-            return nil,'FAMILY_NATIVE_MK_WRITE_UNRESOLVED'
+            pending_mk[e.gear_id]=true
         end
         if type(e.weapon_template)~='string' or e.weapon_template=='' then return nil,'FAMILY_MARK_UNKNOWN78' end
         physical_counts[e.weapon_template]=(physical_counts[e.weapon_template] or 0)+1
-        if e.verdict.status=='god' and tonumber(e.verdict.matched_index)==1 then
+        if not pending_mk[e.gear_id] and e.verdict.status=='god' and tonumber(e.verdict.matched_index)==1 then
             strict_counts[e.weapon_template]=(strict_counts[e.weapon_template] or 0)+1
         end
     end
     if missing78 and (not linked_target72 or strict_counts[linked_target72] or not physical_counts[linked_target72]
-        or (physical_counts[linked_target72]~=1 and (not fallback80 or inventory.complete80~=true))) then
+        or (physical_counts[linked_target72]~=1 and not fallback80)) then
         return nil,'LINKED_MISSING_FALLBACK_UNQUALIFIED78'
     end
     for mk in pairs(marks) do available[mk]=true end
@@ -1261,7 +1262,6 @@ function Lifecycle.plan_owned_family52(curio_store, inventory, family, marks, re
     if linked_target72 then
         -- The offer is not an owned item. Reserve its future exact Mk in the
         -- assignment graph without inventing a physical gear identifier.
-        if #entries>24 then return nil,'LINKED_ASSIGNMENT_BOUND72' end
         available[linked_target72]=nil
         required={};for mk,n in pairs(strict_counts) do if mk~=linked_target72 then required[mk]=n end end
     end
@@ -1270,14 +1270,17 @@ function Lifecycle.plan_owned_family52(curio_store, inventory, family, marks, re
         required[forced78]=true
     end
     for mk in pairs(available) do targets[#targets+1]=mk end
-    if linked_target72 and #targets>4 then return nil,'LINKED_ASSIGNMENT_BOUND72' end
     local reserved=Lifecycle.cleanup_safety28.pending_gear(owner)
     if not reserved then return nil,'RESERVATIONS_UNKNOWN' end
     local eligible={}
     local links=Lifecycle.cleanup_safety28.progression_links61(mod)
     if not links then return nil,'PROGRESSION_RECEIPTS_UNKNOWN71' end
+    local reserved_mk={}
     for _,link in pairs(links) do
-        if link.linked72 and link.owner==owner and link.pattern==pattern then return nil,'LINKED_FAMILY_RESERVED72' end
+        if link.linked72 and link.owner==owner and link.pattern==pattern then
+            reserved_mk[link.linked72.acquire_template]=true
+            for _,move in ipairs(link.linked72.steps) do reserved_mk[move.target]=true end
+        end
     end
     for _,e in ipairs(entries) do
         eligible[e.gear_id]=Lifecycle.cleanup_safety28.progression_role71(links,owner,e.gear_id)=='UNBOUND' and not e.locked and not e.item.locked and not e.item.is_locked
@@ -1297,6 +1300,7 @@ function Lifecycle.plan_owned_family52(curio_store, inventory, family, marks, re
     end
     local function assign(allow_dependent, blocked_edges)
         return ReplacementPolicy.assign46(entries,targets,function(e,mk)
+            if pending_mk[e.gear_id] or reserved_mk[mk] and mk~=e.weapon_template then return nil end
             local excluded=excluded77 and excluded77[e.gear_id]
             if excluded==mk or type(excluded)=='table' and excluded[mk] then return nil end
             if forced78 and (mk==forced78)~=(bridge(e)==true) then return nil end
@@ -1379,7 +1383,7 @@ function Lifecycle.plan_owned_family52(curio_store, inventory, family, marks, re
         -- Removing every blocked edge can also remove a useful dependent
         -- edge. For a small family, try one deterministic exclusion instead.
         -- The same coverage/order checks and fresh native revalidation apply.
-        if #blocked>1 and #targets<=4 and #entries<=24 then
+        if #blocked>1 then
             for i=1,linked_target72 and math.min(#blocked,4) or 1 do
                 local first=blocked[i]
                 plan,why,cost=assign(true,{[first.entry.gear_id]=first.mk})
@@ -1400,7 +1404,6 @@ end
 -- terminal marks is legal; a manual lookalike or unresolved write is not a
 -- completed step. Coverage is checked against physical strict items each time.
 function Lifecycle.fallback_witness80(inventory,family,target,owner,pattern,acquired)
-    if inventory.complete80~=true then return end
     local rows,seen={},{}
     for _,e in ipairs(inventory.by_family[family] or {}) do
         if e.weapon_template==target and e.gear_id~=acquired then
@@ -1419,7 +1422,7 @@ end
 function Lifecycle.linked_state72(mod,inventory,link,allow_absent72)
     local p=link and link.linked72
     if not p or not inventory or not inventory.profile or profile_character_id(inventory.profile)~=link.owner
-        or p.fallbacks80 and inventory.complete80~=true then return nil,'LINKED_OWNER_UNKNOWN72' end
+        then return nil,'LINKED_OWNER_UNKNOWN72' end
     local function exact(e,mk,master,power,rarity,strict)
         if not e or e.character_id~=link.owner or e.family~=p.family or e.parent_pattern~=link.pattern
             or e.weapon_template~=mk or (e.item.name or e.item.id)~=master or e.item_level~=power
@@ -1586,17 +1589,18 @@ function Lifecycle.reconcile_linked72(mod,token,curio_store)
     if not owner or not context_is_current(mod,token) then return Promise.resolved({active=true,reason='LINKED_CONTEXT_UNKNOWN72'}) end
     local links=Lifecycle.cleanup_safety28.progression_links61(mod)
     if not links then return Promise.resolved({active=true,reason='LINKED_RECEIPTS_UNKNOWN72'}) end
-    local link
+    local ordered={}
     for _,candidate in pairs(links) do
-        if candidate.owner==owner and candidate.terminal94 then
-            -- The exact terminal receipt now belongs to the existing
-            -- terminal reconciliation lane, not another mark writer.
-            return Promise.resolved({active=true,reason='LINKED_TERMINAL_READBACK_PENDING94',progress=false})
+        if candidate.owner==owner and candidate.linked72 and not candidate.terminal94 then
+            ordered[#ordered+1]=candidate
         end
-        if candidate.owner==owner and candidate.linked72 and (not link or candidate.old<link.old) then link=candidate end
     end
+    table.sort(ordered,function(a,b)return a.old<b.old end)
+    local function visit(i,snapshot)
+    local link=ordered[i]
     if not link then return Promise.resolved({active=false}) end
-    local function result(why,progress) return {active=true,reason=why,progress=progress==true} end
+    local attempted=false
+    local function result(why,progress) return {active=true,reason=why,progress=progress==true,attempted=attempted} end
     local function same()
         local live=Lifecycle.cleanup_safety28.progression_links61(mod)
         return context_is_current(mod,token) and current_character_id()==owner and live and live[link.old] and table.equals(live[link.old],link)
@@ -1605,8 +1609,10 @@ function Lifecycle.reconcile_linked72(mod,token,curio_store)
     if known~=true or not Lifecycle.cleanup_safety28.flush_setting72(mod,'_automatic_curio_rotation_history',history,Lifecycle.menu56) or not same() then
         return Promise.resolved(result('LINKED_RECEIPT_DURABILITY_UNKNOWN72'))
     end
-    invalidate_gear_cache()
-    return fetch_all_profiles():next(function(snapshot)
+    if not snapshot then invalidate_gear_cache() end
+    local read=snapshot and Promise.resolved(snapshot) or fetch_all_profiles()
+    return read:next(function(fresh_snapshot)
+        snapshot=fresh_snapshot
         if not same() then return result('LINKED_CONTEXT_CHANGED72') end
         local inv=build_inventory(curio_store,snapshot,owner)
         if not inv or not inv.profile or type(inv.by_id)~='table' then return result('LINKED_INVENTORY_UNKNOWN72') end
@@ -1628,9 +1634,10 @@ function Lifecycle.reconcile_linked72(mod,token,curio_store)
                 local function revalidate(fresh,live_refs,_,marks)
                     return same() and Lifecycle.linked_acquisition_ready77(mod,fresh,link,curio_store,live_refs,marks)
                 end
-                return current_mark_switch(mod,token,curio_store,acquired,inv.profile,p.acquire_template,refs,favs,true,false,revalidate):next(function(switched)
+                attempted=true
+        return current_mark_switch(mod,token,curio_store,acquired,inv.profile,p.acquire_template,refs,favs,true,false,revalidate):next(function(switched)
                     if switched then callback('migration_reschedule32',mod,owner,'remaining') end
-                    return result(switched and 'LINKED_ACQUISITION_MARK_CONFIRMED77' or 'LINKED_ACQUISITION_MARK_PENDING77',switched~=nil)
+                    return result(switched and 'LINKED_ACQUISITION_MARK_CONFIRMED77' or 'LINKED_ACQUISITION_MARK_PENDING77',switched==true)
                 end)
             end
         end
@@ -1666,12 +1673,18 @@ function Lifecycle.reconcile_linked72(mod,token,curio_store)
             return Lifecycle.customization64(mod,owner,link.old,link.new)==true
         end
         local witness={old=link.old,intent=link.intent,transaction=link.native_transaction_id,index=index}
+        attempted=true
         return current_mark_switch(mod,token,curio_store,inv.by_id[step.id],inv.profile,step.target,refs,favs,true,false,revalidate,witness):next(function(switched)
             if not switched then return result('LINKED_MARK_READBACK_PENDING72') end
             callback('migration_reschedule32',mod,owner,'remaining')
             return result('LINKED_MARK_CONFIRMED72',true)
         end)
-    end):catch(function()return result('LINKED_READ_OR_WRITE_UNRESOLVED72') end)
+    end):catch(function()return result('LINKED_READ_OR_WRITE_UNRESOLVED72') end):next(function(out)
+        if attempted or out.progress or not context_is_current(mod,token) then return out end
+        return visit(i+1,snapshot)
+    end)
+    end
+    return visit(1)
 end
 
 local function reconcile_one_mark(mod, token, curio_store, planning57)
@@ -1867,7 +1880,7 @@ function Lifecycle.reconcile_receipt_marks36(mod,token,curio_store,expected)
         end):catch(function()return false end)
     end
     return Lifecycle.reconcile_linked72(mod,token,curio_store):next(function(linked)
-        if linked.active then return linked.progress end
+        if linked.attempted or linked.progress then return linked.progress end
         return step(1)
     end)
 end
@@ -1884,6 +1897,7 @@ local function reconcile_marks(mod, token, curio_store, planning57)
     if planning57 and planning57.offer_families102 then return step() end
     return Lifecycle.reconcile_linked72(mod,token,curio_store):next(function(linked)
         if linked.progress then return 1 end
+        if linked.attempted then return 0 end
         return step()
     end)
 end
@@ -2144,7 +2158,7 @@ function Lifecycle.progression_state61(mod,token,curio_store,proof119,pair)
         end)
     end):catch(function()return nil end)
 end
-function Lifecycle.owner_wallet61(owner)
+function Lifecycle.owner_wallet61(owner,decorate)
     local scope=Lifecycle.menu56
     local ds=Managers and Managers.data_service
     local store=ds and ds.store
@@ -2166,7 +2180,8 @@ function Lifecycle.owner_wallet61(owner)
         if scope then character_read=scope.read88(character_read,"owner_wallet") end
         return character_read:next(function(character)
             if not current() then return nil end
-            local out=Reserve124.owner_wallet_rows71(account,character,owner)
+            local out,rows=Reserve124.owner_wallet_rows71(account,character,owner)
+            if decorate==true and rows then return store:_decorate_wallets(rows) end
             if not out or out.credits==nil or out.plasteel==nil or out.diamantine==nil then return nil end
             return out
         end)
@@ -2177,7 +2192,8 @@ end
 function Lifecycle.owner_wallets62(state)
     local scope=Lifecycle.menu56
     local wallets,owners={},{}
-    for id in pairs(state and state.enabled_owners60 or {}) do owners[#owners+1]=id end
+    local owner=current_character_id()
+    if owner and state and state.enabled_owners60[owner] then owners[1]=owner end
     table.sort(owners)
     local chain=Promise.resolved(true)
     for _,id in ipairs(owners) do
@@ -2220,6 +2236,7 @@ function Lifecycle.customization64(mod,owner,old,new)
     return true,table.clone(record)
 end
 function Lifecycle.minimum_quote61(mod,e,row,rules,xp,weapon_costs,keeper)
+    if not mod:get('automatic_non_godroll_migration32') or not mod:get('automatic_curio_godroll_cleanup_weaker_copies') then return nil,'INELIGIBLE' end
     local entry=e and e.native_item61
     if not entry or not e.presets_verified or not e.favorite_verified or not e.verdict_verified
         or not e.item or not e.template then return nil,'OWNED_EVIDENCE_UNKNOWN62' end
@@ -2434,7 +2451,7 @@ function Lifecycle.linked_options72(mod,state,c,curio_store,marks,row,rules,weap
     if type(acquired_master)~='string' or (c.store_item.name or c.store_item.id)~=acquired_master then return out,'LINKED_OFFER_MASTER_UNKNOWN72' end
     local target_master=prospective and marks[target] or acquired_master
     if type(target_master)~='string' then return out,'LINKED_ACQUISITION_PROJECTION_UNKNOWN77' end
-    local inv={all={},by_id={},by_family={},profile=exact_keeper and exact_keeper.profile,complete80=state.scan_complete60==true}
+    local inv={all={},by_id={},by_family={},profile=exact_keeper and exact_keeper.profile}
     local fallback_rows,fallback_ids={},{}
     local refs,favs={},{}
     local entries,counts,family_rows={},{},{}
@@ -2442,7 +2459,8 @@ function Lifecycle.linked_options72(mod,state,c,curio_store,marks,row,rules,weap
         if e.character_id==owner and e.item.parent_pattern==pattern then
             local owned=e.native_item61
             if not owned or not e.presets_verified or not e.favorite_verified or not e.verdict_verified
-                or owned.family~=c.weapon_family or e.pending_replacement then return out,'LINKED_OWNER_EVIDENCE_UNKNOWN72' end
+                or owned.family~=c.weapon_family then return out,'LINKED_OWNER_EVIDENCE_UNKNOWN72' end
+            if e.pending_replacement then refs[e.gear_id]=true end
             if profile_character_id(e.profile)~=owner or (inv.profile and inv.profile~=e.profile and not table.equals(inv.profile,e.profile)) then return out,'LINKED_OWNER_PROFILE_CHANGED78' end
             inv.profile=inv.profile or e.profile
             if inv.by_id[e.gear_id] or owned.gear_id~=e.gear_id or owned.weapon_template~=e.template then return out,'LINKED_OWNER_EVIDENCE_UNKNOWN72' end
@@ -2455,18 +2473,16 @@ function Lifecycle.linked_options72(mod,state,c,curio_store,marks,row,rules,weap
         end
     end
     inv.by_family[c.weapon_family]=entries
-    if #entries>24 then return out,'LINKED_ASSIGNMENT_BOUND72' end
     if missing then
         if counts[target] then return out,'LINKED_MISSING_ALREADY_COVERED78' end
         if #fallback_rows==0 then
             -- A verified absent Mk can be bought for collection coverage.
             -- It creates no pre-existing physical source for a linked XP route.
-            return out,state.scan_complete60==true and 'LINKED_NOT_REQUIRED72' or 'LINKED_OWNER_EVIDENCE_UNKNOWN72'
+            return out,'LINKED_NOT_REQUIRED72'
         end
         for _,fallback in ipairs(fallback_rows) do
             if not fallback.verdict or fallback.verdict.status~='not_god' then return out,'LINKED_MISSING_VARIANT_UNPROVEN78' end
         end
-        if #fallback_rows>1 and not inv.complete80 then return out,'LINKED_OWNER_EVIDENCE_UNKNOWN72' end
         -- Keep the native free assignment owner authoritative. A qualified
         -- owned-only step, or unknown owned coverage, cannot be bypassed by BUY.
         local owned,reason,_,free,gap=Lifecycle.plan_owned_family52(curio_store,inv,c.weapon_family,marks,refs,favs,mod,owner)
@@ -2497,7 +2513,7 @@ function Lifecycle.linked_options72(mod,state,c,curio_store,marks,row,rules,weap
     table.sort(coverage)
     local unknown
     local function collect(plan,jobs)
-        if not plan or not jobs or #jobs==0 or #jobs>4 then return end
+        if not plan or not jobs or #jobs==0 then return end
         local retained,moved,steps,live_counts={},{},{},{}
         for mk,n in pairs(counts) do live_counts[mk]=n end
         live_counts[target]=(live_counts[target] or 0)+1
@@ -2515,7 +2531,7 @@ function Lifecycle.linked_options72(mod,state,c,curio_store,marks,row,rules,weap
             if missing and (i==1 and not bridge or i>1 and counts[source]~=1) then return end
             if bridge or source==target and live_counts[source]==2 and counts[source]==1 then dependent=true end
             local prior,known=Lifecycle.cleanup_safety28.mk_intent36(mod,e.gear_id)
-            if not known or prior and prior.target==job.mk then unknown='LINKED_MARK_HISTORY_HOLD72';return end
+            if not known or Lifecycle.cleanup_safety28.mark_pending_reason36(mod,owner,e.gear_id,e.item) then unknown='LINKED_MARK_HISTORY_HOLD72';return end
             local master=e.item.name or e.item.id
             if type(master)~='string' or type(marks[job.mk])~='string' then unknown='LINKED_MASTER_IDENTITY_UNKNOWN72';return end
             steps[i]={id=e.gear_id,source=source,target=job.mk,source_master=master,target_master=marks[job.mk],power=e.item_level,rarity=e.rarity}
@@ -2537,7 +2553,7 @@ function Lifecycle.linked_options72(mod,state,c,curio_store,marks,row,rules,weap
             local canonical=ReplacementPolicy.canonical43(group,refs)
             if canonical and canonical.gear_id==final.gear_id then
                 for _,e in ipairs(family_rows) do
-                    if e.template==source and not retained[e.gear_id]
+                    if e.template==source and not e.pending_replacement and not retained[e.gear_id]
                         and not moved[e.gear_id] and not e.donor and not e.projected_godroll and (e.ordinary60 or e.strict_godroll or e.alternative_godroll)
                         and e.power<final.item_level and (not expected78 or e.gear_id==expected78.progression_old61)
                         and Lifecycle.cleanup_safety28.progression_role71(state.progression_links61,owner,e.gear_id)=='UNBOUND' then
@@ -2582,7 +2598,6 @@ function Lifecycle.linked_options72(mod,state,c,curio_store,marks,row,rules,weap
     local function enqueue(forced,fallback,excluded,keys)
         local node_key=tostring(forced or '')..'|'..tostring(fallback or '')..'|'..table.concat(keys,'|')
         if seen[node_key] then return end
-        if #frontier>=24 then search.bound='LINKED_ALTERNATE_FRONTIER_BOUND79';return end
         seen[node_key]=true
         frontier[#frontier+1]={forced=forced,fallback=fallback,excluded=excluded,keys=keys}
     end
@@ -2595,7 +2610,6 @@ function Lifecycle.linked_options72(mod,state,c,curio_store,marks,row,rules,weap
         else
             local destinations={}
             for mk in pairs(marks) do if mk~=target then destinations[#destinations+1]=mk end end
-            if #destinations>4 then return out,'LINKED_ASSIGNMENT_BOUND72' end
             table.sort(destinations)
             table.sort(fallback_rows,function(a,b)return a.gear_id<b.gear_id end)
             local reserved=Lifecycle.cleanup_safety28.pending_gear(owner)
@@ -2604,9 +2618,6 @@ function Lifecycle.linked_options72(mod,state,c,curio_store,marks,row,rules,weap
                 if not fallback.locked and not fallback.item.locked and not fallback.item.is_locked and not refs[fallback.gear_id]
                     and not reserved[fallback.gear_id] then
                     for _,mk in ipairs(destinations) do
-                        -- Do not allocate unadmitted nodes or rebuild seeds on
-                        -- a qualified resumed search. Preserve the explicit bound.
-                        if #frontier>=24 then search.bound='LINKED_ALTERNATE_FRONTIER_BOUND79';break end
                         enqueue(mk,fallback.gear_id,{}, {})
                     end
                 end
@@ -2632,6 +2643,7 @@ function Lifecycle.linked_options72(mod,state,c,curio_store,marks,row,rules,weap
             node=frontier[search.index]
             assignment,why,_,ordered,gap=Lifecycle.plan_owned_family52(curio_store,inv,c.weapon_family,marks,refs,favs,mod,owner,target,node.excluded,missing,node.forced,node.fallback)
         end
+        local found_before=#out
         if assignment and ordered then
             if collect(assignment,ordered) and expected78 then return out,'LINKED_OPTIONS_QUALIFIED78' end
             if gap then unknown=unknown or gap end
@@ -2641,14 +2653,16 @@ function Lifecycle.linked_options72(mod,state,c,curio_store,marks,row,rules,weap
             unknown=unknown or why or 'LINKED_ALTERNATIVE_UNPROVEN77'
         end
         if node then
-            if assignment and ordered then
+            if assignment and ordered and found_before==#out then
+                -- Only branch on moves in a failed assignment. Unchanged
+                -- keepers need no alternate placement in this search.
                 local edges={}
                 for mk,e in pairs(assignment) do
-                    if not required_edges or required_edges[e.gear_id]~=mk then edges[#edges+1]={mk=mk,id=e.gear_id} end
+                    if e.weapon_template~=mk and (not required_edges or required_edges[e.gear_id]~=mk) then edges[#edges+1]={mk=mk,id=e.gear_id} end
                 end
                 table.sort(edges,function(a,b)return a.mk<b.mk end)
                 for _,edge in ipairs(edges) do
-                    if not (missing and edge.mk==node.forced) and #node.keys<4 then
+                    if not (missing and edge.mk==node.forced) then
                         local excluded={}
                         for id,targets in pairs(node.excluded) do excluded[id]=table.clone(targets) end
                         local by_id=excluded[edge.id] or {};excluded[edge.id]=by_id
@@ -2658,8 +2672,6 @@ function Lifecycle.linked_options72(mod,state,c,curio_store,marks,row,rules,weap
                             keys[#keys+1]=edge.id..'='..edge.mk;table.sort(keys)
                             enqueue(node.forced,node.fallback,excluded,keys)
                         end
-                    elseif not (missing and edge.mk==node.forced) then
-                        search.bound=search.bound or 'LINKED_ALTERNATE_EXCLUSION_BOUND79'
                     end
                 end
             end
@@ -2688,12 +2700,11 @@ function Lifecycle.linked_options72(mod,state,c,curio_store,marks,row,rules,weap
             return {},'LINKED_PLANNING_EVIDENCE_CHANGED81'
         end
     end
-    -- An exhausted admitted queue is not proof beyond the finite graph bounds.
-    return out,search.bound or unknown or (#out==0 and 'LINKED_ALTERNATIVE_UNPROVEN78' or 'LINKED_OPTIONS_QUALIFIED78')
+    return out,unknown or (#out==0 and 'LINKED_ALTERNATIVE_UNPROVEN78' or 'LINKED_OPTIONS_QUALIFIED78')
 end
 function Lifecycle.progression_options62(mod,plan,state,c,weapon_costs,curio_store,tracks,allow_linked72,tick78,expected78,rotation81)
     local out={}
-    if not plan or #plan.claims>0 or not c or c.kind~='godroll' then return out,'NO_CURRENT_XP_ROUTE62' end
+    if not plan or not c or c.kind~='godroll' then return out,'NO_CURRENT_XP_ROUTE62' end
     local reason=c.acquisition_reason
     if reason~='missing_mk' and reason~='smart_replacement' then return out,'NO_BENEFICIAL_TARGET62' end
     local target=c.replacement_target_template or c.weapon_template
@@ -2755,7 +2766,7 @@ function Lifecycle.progression_options62(mod,plan,state,c,weapon_costs,curio_sto
                 local q,why=Lifecycle.minimum_quote61(mod,e,row,rules,nil,weapon_costs)
                 if q and not ((e.strict_godroll or e.alternative_godroll) and e.power>=500 and q.expected_xp>row.missing_xp) then
                     out[#out+1]={scope={progression_old61=e.gear_id,progression_pattern61=pattern,progression_template61=target,
-                        progression_wave61=plan.current_stage,progression_save61=tostring(save_id)},quote=q,row=row}
+                        progression_wave61=row.stage,progression_save61=tostring(save_id)},quote=q,row=row}
                 elseif why and why~='INELIGIBLE' then unknown=why end
             end
         end
@@ -2763,7 +2774,7 @@ function Lifecycle.progression_options62(mod,plan,state,c,weapon_costs,curio_sto
     if allow_linked72 and (reason=='missing_mk' and not exact_keeper or reason=='smart_replacement' and exact_keeper) then
         local marks=tracks and Lifecycle.qualified_native_marks(tracks[pattern],pattern) or state.mark_catalog72 and state.mark_catalog72[pattern]
         local linked,why=Lifecycle.linked_options72(mod,state,c,curio_store,marks,row,rules,weapon_costs,exact_keeper,save_id,tick78,expected78,rotation81)
-        for _,option in ipairs(linked) do option.scope.progression_wave61=plan.current_stage;out[#out+1]=option end
+        for _,option in ipairs(linked) do option.scope.progression_wave61=row.stage;out[#out+1]=option end
         if why~='LINKED_OPTIONS_QUALIFIED78' and why~='LINKED_NO_USEFUL_RETIREMENT72' and why~='LINKED_NO_CONTINUATION72' and why~='LINKED_NOT_REQUIRED72' then unknown=unknown or why end
     end
     return out,unknown or 'NO_USEFUL_RETIREMENT62'
@@ -2776,7 +2787,7 @@ function Lifecycle.route_key78(scope)
     return table.concat(parts,'|')
 end
 function Lifecycle.progression_candidate61(mod,plan,state,c,weapon_costs,selected_old62,curio_store,tracks,expected_scope72,tick79)
-    local rows,why=Lifecycle.progression_options62(mod,plan,state,c,weapon_costs,curio_store,tracks,expected_scope72 and expected_scope72.progression_link72~=nil,tick79,expected_scope72)
+    local rows,why=Lifecycle.progression_options62(mod,plan,state,c,weapon_costs,curio_store,tracks,not expected_scope72 or expected_scope72.progression_link72~=nil,tick79,expected_scope72)
     table.sort(rows,function(a,b)
         local ax,bx=math.min(a.quote.expected_xp,a.row.missing_xp),math.min(b.quote.expected_xp,b.row.missing_xp)
         if (ax>=a.row.missing_xp)~=(bx>=b.row.missing_xp) then return ax>=a.row.missing_xp end
@@ -2806,21 +2817,36 @@ function Lifecycle.quote_scope72(scope,quote,c,wallet)
 end
 function Lifecycle.qualify_purchase61(mod,token,curio_store,c,expected_scope62)
     for _,field in ipairs({'progression_old61','progression_pattern61','progression_template61','progression_wave61','progression_save61','progression_preparation61','progression_selected69','progression_link72','progression_quote72','progression_wallet_scope72'}) do c[field]=nil end
-    if c.kind~='godroll' or (c.acquisition_reason~='missing_mk' and (c.acquisition_reason~='smart_replacement' or not expected_scope62)) or mod:get('h40_auto_craft117_enabled')~=true then return Promise.resolved(c) end
-    return Lifecycle.progression_state61(mod,token,curio_store):next(function(bundle)
-        if not bundle or not bundle.plan or not bundle.current() then return c end
-        if bundle.state.scan_complete60~=true or bundle.plan.partial67 then return c end
+    local owner,pattern=c.character_id,c.store_item and c.store_item.parent_pattern
+    local snapshot,epoch=c.collection110,c.frontier109
+    if c.kind~='godroll' or not pattern or not snapshot or not epoch or not owner
+        or (c.acquisition_reason~='missing_mk' and c.acquisition_reason~='smart_replacement')
+        or mod:get('h40_auto_craft117_enabled')~=true then return Promise.resolved(c) end
+    -- The store just refreshed this roster, equipment and gear. A store owner
+    -- is explicit even when there is no local player in character selection.
+    return mod.progression_mastery_tracks68({[pattern]=true}):next(function(tracks)
+        local function current()
+            return context_is_current(mod,token) and mod.physical_live110(epoch)
+                and tracks and mod.progression_mastery_current101(tracks)
+        end
+        if not current() then return c end
+        local state=Lifecycle.weapon107.mastery_snapshot(curio_store,snapshot,build_inventory,pending_weapon_targets,mod)
+        local Global=Lifecycle.global_rules74 or mod:io_dofile('BetterInventory/scripts/mods/BetterInventory/BetterInventory_mastery_global146')
+        Lifecycle.global_rules74=Global
+        local plan=Global.plan(tracks,nil,nil,state,owner)
+        if not plan or not plan.by_pattern[pattern] then return c end
+        local bundle={current=current,plan=plan,state=state,tracks=tracks,global=Global}
         local backend=Managers and Managers.backend and Managers.backend.interfaces and Managers.backend.interfaces.crafting
         local costs=backend and type(backend.crafting_costs)=='function' and backend:crafting_costs()
         local function candidate79(tick)
-            local scope,quote=Lifecycle.progression_candidate61(mod,bundle.plan,bundle.state,c,costs and costs.weapon,
+            local scope,quote,row=Lifecycle.progression_candidate61(mod,bundle.plan,bundle.state,c,costs and costs.weapon,
                 expected_scope62 and expected_scope62.progression_old61,curio_store,bundle.tracks,expected_scope62,tick)
-            return {scope=scope,quote=quote}
+            return {scope=scope,quote=quote,row=row}
         end
         local read
-        if expected_scope62 and expected_scope62.progression_link72 then
+        if not expected_scope62 or expected_scope62.progression_link72 then
             if type(mod.background_process75)~='function' then return c end
-            read=mod.background_process75('owned',bundle.current,candidate79,Lifecycle.menu56~=nil)
+            read=mod.background_process75('shop',bundle.current,candidate79,true)
         else read=Promise.resolved(candidate79()) end
         return read:next(function(result79)
         local scope,quote=result79.scope,result79.quote
@@ -2828,7 +2854,7 @@ function Lifecycle.qualify_purchase61(mod,token,curio_store,c,expected_scope62)
         local function bind()
             for k,v in pairs(scope) do c[k]=v end
             c.progression_preparation61=quote.cost
-            c.progression_selected69=expected_scope62~=nil
+            c.progression_selected69=true
             return c
         end
         if expected_scope62 then
@@ -2837,20 +2863,27 @@ function Lifecycle.qualify_purchase61(mod,token,curio_store,c,expected_scope62)
             local rules=service and type(service.get_sacrifice_mastery_costs)=='function' and Economy.rules(service:get_sacrifice_mastery_costs(),Items.get_expertise_multiplier())
             if not rules or not costs or not costs.weapon then return c end
             local marks=Lifecycle.qualified_marks61(mod,curio_store,bundle.plan,bundle.state,bundle.tracks)
-            return Lifecycle.owner_wallets62(bundle.state):next(function(wallets)
-                local wallet=wallets[tostring(c.character_id)]
+            return Lifecycle.owner_wallet61(c.character_id):next(function(wallet)
+                local wallets={[c.character_id]=wallet}
                 if not bundle.current() or not Lifecycle.quote_scope72(scope,quote,c,wallet)
                     or not table.equals(scope,expected_scope62) then return c end
                 local function owned_quote(e,keeper,row,rr,xp)
                     return Lifecycle.minimum_quote61(mod,e,row,rr,xp,costs.weapon,keeper)
                 end
                 local owned,_,why=bundle.global.owned_priority60(bundle.plan,bundle.state,rules,Economy.estimate_xp,owned_quote,Economy,nil,
-                    Reserve124.floor(quote.policy61),marks,wallets)
-                if owned or why or not marks then return c end
+                    Reserve124.floor,marks,wallets,scope.progression_pattern61)
+                if owned then return c end
                 return bind()
             end)
         end
-        return bind()
+        return Lifecycle.owner_wallet61(owner):next(function(wallet)
+            if not current() or not wallet or type(wallet[c.currency])~='number' or not result79.row
+                or not Lifecycle.quote_scope72(scope,quote,c,wallet) then return c end
+            local remaining=table.clone(wallet)
+            remaining[c.currency]=remaining[c.currency]-c.price
+            if remaining[c.currency]<0 or not Reserve124.can_spend_for(remaining,quote.cost,result79.row.policy) then return c end
+            return bind()
+        end)
         end)
     end):catch(function()return c end)
 end
@@ -2896,7 +2929,7 @@ local function sacrifice(mod, candidate, mastery_data, owner_revalidate, migrati
                 or entry.item.parent_pattern~=candidate.parent_pattern then return defer60('ownership_or_keeper_changed') end
             local step
             for _,row in ipairs(plan.candidates) do if row.pattern==candidate.parent_pattern then step=row;break end end
-            if not step or #plan.claims>0 then return defer60('not_current_wave_xp_obligation') end
+            if not step then return defer60('not_current_wave_xp_obligation') end
             if proof then
                 local chosen,why=Lifecycle.select_free119(mod,curio_store,state,tracks,plan,bundle.global,owner)
                 if not chosen or not table.equals(proof.selection,chosen) or not bundle.current() then
@@ -4100,7 +4133,7 @@ end
 local function curio_cleanup_candidate(mod, curio_store, inventory,include_report31,excluded111,cursor111)
     Lifecycle.last_curio_report31=nil
     local target = curio_target_count(mod)
-    if target <= 0 or inventory.complete111==false then return nil end
+    if target <= 0 or not inventory.profile then return nil end
     local _, loadout_only, favorites = curio_protection_sets(curio_store, inventory)
     if not loadout_only or not favorites then return nil end
     -- Query master catalogue rather than treating the owned variants as ALL
@@ -4141,7 +4174,6 @@ local function cleanup_curio_progression(mod, token, curio_store, snapshot, befo
     local function current()
         return owner~=nil and owner==current_character_id() and context_is_current(mod,token)
             and mod:get('automatic_curio_godroll_cleanup_weaker_copies')==true
-            and not CurioT436.outstanding(mod,owner)
     end
 	local function step()
 		if operations >= (before_write and 1 or MAX_CURIO_CLEANUP_OPERATIONS_PER_PASS) or not current() then return Promise.resolved(operations) end
@@ -4156,10 +4188,11 @@ local function cleanup_curio_progression(mod, token, curio_store, snapshot, befo
             local cursor111=cursor and cursor.owner==owner and cursor.account==account and cursor.saved==saved
                 and cursor.token==token and cursor.id or nil
             local candidate,reason
-            for i=1,8 do
+            for i=1,#inventory.all do
                 candidate,reason=curio_cleanup_candidate(mod,curio_store,inventory,false,excluded111,cursor111)
                 if not candidate then return operations end
-                if not before_write or not raw109 or not mod.disposal_block109('SELL',owner,{candidate.gear_id},raw109,nil,true) then break end
+                if not CurioT436.rarity_conflict64(mod,owner,candidate.gear_id)
+                    and (not before_write or not raw109 or not mod.disposal_block109('SELL',owner,{candidate.gear_id},raw109,nil,true)) then break end
                 cursor111=tostring(candidate.gear_id)
                 Lifecycle.curio_cursor111={owner=owner,account=account,saved=saved,token=token,id=cursor111}
                 excluded111[candidate.gear_id]=true;candidate=nil
@@ -4169,7 +4202,7 @@ local function cleanup_curio_progression(mod, token, curio_store, snapshot, befo
                     if not current() then return operations end
 					local confirmed = fresh.by_id[tostring(candidate.gear_id)]
 					local _, loadout_only = curio_protection_sets(curio_store, fresh)
-					if not confirmed or confirmed.slot or not loadout_only or loadout_only[confirmed.gear_id] then return operations end
+					if not confirmed or CurioT436.rarity_conflict64(mod,owner,confirmed.gear_id) or confirmed.slot or not loadout_only or loadout_only[confirmed.gear_id] then return operations end
 					local still, still_reason = curio_cleanup_candidate(mod, curio_store, fresh,false,excluded111,cursor111)
 					if not still or tostring(still.gear_id) ~= tostring(confirmed.gear_id) then return operations end
 					local function preflight_curio31(ids,raw_gear)
@@ -5513,7 +5546,6 @@ end
 
 local function cleanup_surplus(mod, token, curio_store, owned_mastery_current, sale_current98, sale_snapshot100, sale_stage100)
     local blocked = {}
-    local sale_checks98=0
 	local operations = 0
 	local character_id = current_character_id()
 	if not character_id then return Promise.resolved({mastery=0, sold=0, waiting=0}) end
@@ -5523,7 +5555,7 @@ local function cleanup_surplus(mod, token, curio_store, owned_mastery_current, s
 
 	local function next_candidate()
         local limit=sale_current98 and 1 or type(owned_mastery_current)=="function" and Lifecycle.cleanup_safety28.max_batch or MAX_CLEANUP_OPERATIONS_PER_PASS
-        if sale_current98 and (sale_current98()~=true or sale_checks98>=8) then return Promise.resolved(totals) end
+        if sale_current98 and sale_current98()~=true then return Promise.resolved(totals) end
         if operations >= limit then
             totals.batch_exhausted=true
             return Promise.resolved(totals)
@@ -5560,7 +5592,6 @@ local function cleanup_surplus(mod, token, curio_store, owned_mastery_current, s
                 end
             end
             if not candidate then return totals end
-            sale_checks98=sale_checks98+1
             if sale_current98 and sale_current98()~=true then return totals end
 			if not candidate.parent_pattern then blocked[candidate.gear_id]=true; return next_candidate() end
 
@@ -6118,21 +6149,6 @@ local function consolidate_owned_duplicates28(mod,token,curio_store,replacement_
 end
 
 
--- HOTFIX146 MASTERY-LAST. Pure fail-closed entry verdict; no second scheduler.
--- Call only AFTER the final cleanup Promise has settled, never from run_batch.
-function Lifecycle.mastery_final_barrier146(state)
-    if type(state)~='table' then return false,'normal_phase_unknown' end
-    if state.context_current~=true then return false,'context_changed' end
-    if state.progression_safe60~=true then return false,'progression_transaction_state_unsettled60' end
-    if state.normal_cleanup_settled~=true then return false,'normal_cleanup_unsettled' end
-    if state.replacement_unconfirmed==true then return false,'replacement_unconfirmed' end
-    if state.curio_pending==true then return false,'pending_curio_transaction' end
-    if state.account_guard_pending~=false then return false,'account_mutation_guard_unknown_or_pending' end
-    if state.wallet_fresh~=true then return false,'post_normal_wallet_unverified' end
-    if state.owner_current~=true then return false,'owner_unknown_or_changed' end
-    return true,'ALL_NORMAL_OPERATIONS_SETTLED'
-end
-
 -- The existing Lifecycle owns this lane and its native cleanup routes.
 -- The persisted intent protects both physical items across reloads.
 function Lifecycle.migrate_ordinary32(mod, token, curio_store, audit_only, planning57)
@@ -6290,7 +6306,6 @@ function Lifecycle.migrate_ordinary32(mod, token, curio_store, audit_only, plann
         local target_role=Lifecycle.cleanup_safety28.progression_role71(links,owner,new.gear_id)
         if not role or not target_role then return false,'PROGRESSION_RECEIPTS_UNKNOWN71' end
         if role=='OBSOLETE' then
-            if weapon.complete80~=true then return false,'PROGRESSION_OWNER_INVENTORY_UNKNOWN80' end
             if link.new~=new.gear_id or target_role~='KEEPER' or link.pattern~=old.parent_pattern
                 or link.template~=old.weapon_template then return false,'PROGRESSION_EXACT_PAIR_REQUIRED71' end
             if link.linked72 and not Lifecycle.linked_ready72(mod,weapon,link) then return false,'LINKED_ASSIGNMENT_NOT_SETTLED72' end
@@ -6670,7 +6685,7 @@ function Lifecycle.migrate_ordinary32(mod, token, curio_store, audit_only, plann
         if not terminal_context81() then return Promise.resolved('PROGRESSION_TERMINAL_CONTEXT_CHANGED81') end
         local native_profile=find_profile(snapshot and snapshot.profiles,owner)
         local keeper=entries and entries[p.new]
-        if not weapon or weapon.complete80~=true or not keeper or entries[p.old] or keeper.parent_pattern~=proof.pattern
+        if not weapon or not keeper or entries[p.old] or keeper.parent_pattern~=proof.pattern
             or keeper.weapon_template~=p.progression61.template
             or not strict_godroll_for_template(curio_store,keeper.item,weapon.profile,keeper.weapon_template)
             or type(snapshot.gear)~='table' then return Promise.resolved('PROGRESSION_TERMINAL_GEAR_UNKNOWN79') end
@@ -7031,7 +7046,7 @@ function Lifecycle.migrate_ordinary32(mod, token, curio_store, audit_only, plann
                         if not current() or not bundle or not bundle.plan or not bundle.current() then return 'GLOBAL_WAVE_UNVERIFIED61' end
                         local step
                         for _,candidate in ipairs(bundle.plan.candidates) do if candidate.pattern==entry.parent_pattern then step=candidate;break end end
-                        if not step or #bundle.plan.claims>0 then return 'NOT_CURRENT_WAVE_XP_OBLIGATION61' end
+                        if not step then return 'NOT_CURRENT_WAVE_XP_OBLIGATION61' end
                         local snapshot=bundle.state.by_id[plan.old]
                         if not snapshot or snapshot.character_id~=owner or bundle.state.canonical_ids60[plan.old] then return 'OWNERSHIP_OR_KEEPER_CHANGED61' end
                         return fresh():next(function(result)
@@ -7064,9 +7079,6 @@ function Lifecycle.migrate_ordinary32(mod, token, curio_store, audit_only, plann
                                 return settle('MASTERY',sacrifice(mod,old61,bundle.tracks[old61.parent_pattern],native_preflight,plan,token,curio_store))
                             end
                             if proof then return 'COMPOSITE_NOT_PAID119' end
-                            if plan.progression61 and plan.progression61.wave~=bundle.plan.current_stage then
-                                return 'PREPARATION_PROGRESSION_WAVE_CHANGED82'
-                            end
                             -- Use only the exact native next rarity quote. No empty/unknown quote is free.
                             local costs=rarity_step_cost(old61.item)
                             local Economy=Lifecycle.economy_rules74 or mod:io_dofile('BetterInventory/scripts/mods/BetterInventory/auto_crafter/core/mastery_economy123');Lifecycle.economy_rules74=Economy
@@ -7116,6 +7128,7 @@ function Lifecycle.migrate_ordinary32(mod, token, curio_store, audit_only, plann
                                 if not scope_ok or not current() or inventory_generation~=mod.penance_inventory_generation67()
                                     or gear_mutation~=mod.background_gear_mutation75() or wallet_generation~=guard.wallet_generation66() then
                                     return 'PREPARATION_CONTEXT_CHANGED61' end
+                                wallet.policy=step.policy
                                 local dependency=mod.migration_scope112(plan,observed.gear,'XP',combined,wallet)
                                 if dependency then return dependency end
                                 local preparation={owner=owner,gear=plan.old,pattern=old61.parent_pattern,before=rarity,target=rarity+1,
@@ -7179,7 +7192,6 @@ function Lifecycle.migrate_ordinary32(mod, token, curio_store, audit_only, plann
     local recovery=not audit_only and Lifecycle.cleanup_safety28.reconcile_mastery(mod,services.gear,services.crafting,services.mastery,owner,Lifecycle.menu56,claim_mastery_if_needed,Lifecycle.strict_mastery_read64)
         or Promise.resolved({pending=0})
     return recovery:next(function(recovered)
-        if recovered and (recovered.pending or 0)>0 then return rejected('MASTERY_RECEIPT_RECOVERY_PENDING61') end
         if recovered and (recovered.settled or 0)>0 then initial=nil end
         return initial and Promise.resolved(initial) or fresh()
     end):next(function(result)
@@ -7198,27 +7210,39 @@ function Lifecycle.migrate_ordinary32(mod, token, curio_store, audit_only, plann
         end
         local intents=read_intents()
         if not intents then return {reason="MIGRATION_JOURNAL_INVALID"} end
-        if not proof and not audit_only and current() then
+        local queues=Lifecycle.migration_turns or {}
+        Lifecycle.migration_turns=queues
+        local turn=queues[owner]
+        if not turn or turn.account~=account38 then turn={account=account38};queues[owner]=turn end
+        local function recover_terminal()
             local terminal94=callback('progression_pending_terminal94',mod,owner)
-            if type(terminal94)~='table' then return {reason='PROGRESSION_TERMINAL_TRANSITION_UNKNOWN94',interrupted=true} end
-            if #terminal94>0 then
-                local witness=terminal94[1]
+            local choices={}
+            for _,witness in ipairs(type(terminal94)=='table' and terminal94 or {}) do
                 local plan=witness.receipt.progression_terminal94.plan
-                return terminal_progression79(plan,result,witness):next(function(status)
-                    return {reason=status,recovered61=status=='MASTERY',interrupted=status~='MASTERY'}
-                end)
+                if plan.extraction61 and not entries[plan.old] and entries[plan.new] then
+                    choices[plan.old]={plan=plan,witness=witness}
+                end
             end
             for id,p in pairs(intents) do
-                local proof=type(p)=='table' and p.extraction61
-                if type(p)=='table' and p.progression61 and p.owner==owner and p.save_account38==account38 and p.old==id and not entries[id] then
+                if type(p)=='table' and p.extraction61 and p.owner==owner and p.save_account38==account38
+                    and p.old==id and not entries[id] and entries[p.new] then choices[id]={plan=p} end
+            end
+            local ids={}
+            for id in pairs(choices) do ids[#ids+1]=id end
+            table.sort(ids)
+            for _,id in ipairs(ids) do
+                if not turn.read or id>turn.read then
+                local p=choices[id].plan
+                local proof=p.extraction61
+                turn.read=id
+                if proof and p.progression61 and p.owner==owner and p.save_account38==account38 and p.old==id and not entries[id] and entries[p.new] then
                     -- An absent donor is not a sale/retry authorization. If
                     -- the extraction proof is still incomplete, retain the link.
-                    if not proof then return {reason='PROGRESSION_TERMINAL_PROOF_PENDING79',interrupted=true} end
-                    return terminal_progression79(p,result):next(function(status)
+                    return terminal_progression79(p,result,choices[id].witness):next(function(status)
                         return {reason=status,recovered61=status=='MASTERY',interrupted=status~='MASTERY'}
                     end)
                 end
-                if proof and p.owner==owner and p.save_account38==account38 and p.old==id and not entries[id]
+                if proof and not p.progression61 and p.owner==owner and p.save_account38==account38 and p.old==id and not entries[id]
                     and entries[p.new] and proof.gear==id and proof.owner==owner and proof.pattern==entries[p.new].parent_pattern
                     and type(proof.before)=='number' and type(proof.amount)=='number' and proof.amount>0
                     and type(proof.after)=='number' and proof.after>=proof.before+proof.amount then
@@ -7245,9 +7269,16 @@ function Lifecycle.migrate_ordinary32(mod, token, curio_store, audit_only, plann
                         return {reason='MASTERY',recovered61=true}
                     end):catch(function()return {reason='LEGACY_EXTRACTION_TERMINAL_READBACK_UNKNOWN89',interrupted=true}end)
                 end
+                end
             end
+            turn.read=nil
         end
         if not proof and not audit_only and current() then
+            if not turn.pairs_due then
+                local readback=recover_terminal()
+                if readback then turn.pairs_due=true;return readback end
+            end
+            turn.pairs_due=nil
             for id,plan in pairs(intents) do
                 if type(plan)=="table" and plan.owner==owner and not entries[id] then
                     -- An old sale ACK is not evidence that the linked keeper
@@ -7293,7 +7324,7 @@ function Lifecycle.migrate_ordinary32(mod, token, curio_store, audit_only, plann
         local ids={}
         for id in pairs(entries) do ids[#ids+1]=id end
         table.sort(ids)
-        local report,chosen,by_kind={},nil,{}
+        local report,chosen,by_kind,plans={},nil,{},{}
         memo57={}
         local function bucket_key(entry)
             return entry.primary_trait or entry.weapon_template
@@ -7318,21 +7349,15 @@ function Lifecycle.migrate_ordinary32(mod, token, curio_store, audit_only, plann
         end
         local selected=planning57 and planning57.progression61 and planning57.progression61.gear_id
         local links=Lifecycle.cleanup_safety28.progression_links61(mod)
-        -- Rotate only new, not-yet-entered ordinary plans. Existing durable
-        -- participants and explicit global selections always retain priority.
-        local cursor97=Lifecycle.migration_cursor97
-        local after97=not audit_only and cursor97 and cursor97.account==account38 and cursor97.owner==owner and cursor97.id
+        -- Advance past a stalled intent as well as an unentered pair.
         table.sort(ids,function(a,b)
-            local function rank(id)
-                local p=intents[id]
-                if p and p.owner==owner then return 0 end
-                if links and links[id] and links[id].owner==owner then return 1 end
-                return 2
-            end
-            local x,y=rank(a),rank(b);if x~=y then return x<y end
-            if x==2 and after97 then
-                local aa,bb=a>after97,b>after97
+            if selected and selected~=turn.pair and (a==selected or b==selected) then return a==selected and b~=selected end
+            if turn.pair then
+                local aa,bb=a>turn.pair,b>turn.pair
                 if aa~=bb then return aa end
+            else
+                local aa,bb=intents[a]~=nil or links and links[a]~=nil,intents[b]~=nil or links and links[b]~=nil
+                if (not not aa)~=(not not bb) then return not not aa end
             end
             return a<b
         end)
@@ -7346,13 +7371,11 @@ function Lifecycle.migrate_ordinary32(mod, token, curio_store, audit_only, plann
             local intent=intents[id]
             if proof and id~=proof.selection.id then
                 row.reason='NOT_SELECTED_GLOBAL_CANDIDATE61'
-            elseif planning57 and planning57.weapon_only64 and old.primary_trait then
-                row.reason='CURIO_HISTORICAL_INTENT_SCOPED_HOLD64'
-            elseif selected and id~=selected and not (type(intent)=='table' and intent.owner==owner) then
-                row.reason='NOT_SELECTED_GLOBAL_CANDIDATE61'
+            elseif old.primary_trait and CurioT436.rarity_conflict64(mod,owner,id) then
+                row.reason='CURIO_PERK_INTENT_PENDING'
             elseif type(intent)=="table" and intent.owner==owner then
                 row.plan=intent;row.reason="PENDING_TRANSACTION"
-                if not chosen and pair_ok(old,entries[intent.new],weapon,curio,intent) and (audit_only or not mod.migration_scope112(intent,result.gear,"SELL")) then chosen=intent end
+                if pair_ok(old,entries[intent.new],weapon,curio,intent) and (audit_only or not mod.migration_scope112(intent,result.gear,"SELL")) then plans[#plans+1]=intent end
             elseif old.primary_trait and old.is_godroll then row.reason="GODROLL_CURIO_PROTECTED"
             elseif pending_weapon_targets[id] then row.reason="PENDING_TRANSACTION"
             elseif not old.verdict then row.reason="NATIVE_NOT_READY"
@@ -7377,7 +7400,7 @@ function Lifecycle.migrate_ordinary32(mod, token, curio_store, audit_only, plann
                         (old.primary_trait or mod:get("h40_auto_craft117_enabled")~=true) and "MIGRATE_THEN_SELL"
                         or "MIGRATE_THEN_NATIVE_MASTERY_OR_SELL"
                     local dependency=not audit_only and mod.migration_scope112(row.plan,result.gear,"SELL")
-                    if not dependency then chosen=chosen or row.plan else row.reason=dependency end
+                    if not dependency then plans[#plans+1]=row.plan else row.reason=dependency end
                 end
             end
             if not audit_only and row.plan and row.reason~='MIGRATION_REQUIRED' then
@@ -7386,18 +7409,21 @@ function Lifecycle.migrate_ordinary32(mod, token, curio_store, audit_only, plann
         end
         memo57=nil
         if audit_only then return {rows=report,reason=enabled32() and "READ_ONLY" or "SETTINGS_DISABLED"} end
-        if not chosen or not current() then return {reason="NO_ACTIONABLE_WORK"} end
+        if not plans[1] or not current() then return {reason="NO_ACTIONABLE_WORK"} end
         -- Prequalify the selected pair before moving references or persisting
         -- a new intent. The actual family's native frontier is sufficient.
         local function admit97()
             local old=entries[chosen.old]
             local valid,disposition=pair_ok(old,entries[chosen.new],weapon,curio,chosen)
+            if old.primary_trait and (CurioT436.rarity_conflict64(mod,owner,chosen.old)
+                or CurioT436.rarity_conflict64(mod,owner,chosen.new)) then return Promise.resolved(false) end
             if proof and (not Lifecycle.plain_pair119(chosen,owner,proof.selection.id,proof.selection.keeper)
                 or not mod.physical_live110(proof.epoch)) then return Promise.resolved(false) end
             if not valid or mod.migration_scope112(chosen,result.gear,"SELL") then return Promise.resolved(false) end
+            if chosen.preparation61 and chosen.preparation61.acknowledged82~=true then return Promise.resolved(false) end
+            if chosen.extraction61 then return Promise.resolved(false) end
             if intents[chosen.old] or chosen.progression61 or chosen.preparation61 or old.primary_trait
                 or disposition=='REPLACED_KEEP_NEEDED' or mod:get('h40_auto_craft117_enabled')~=true then return Promise.resolved(true) end
-            Lifecycle.migration_cursor97={account=account38,owner=owner,id=chosen.old}
             local service=Managers and Managers.data_service and Managers.data_service.mastery
             if not old.parent_pattern or not service then return Promise.resolved(false) end
             return Lifecycle.refresh_mastery_native_minimum34(mod,token,owner):next(function()
@@ -7410,7 +7436,7 @@ function Lifecycle.migrate_ordinary32(mod, token, curio_store, audit_only, plann
                 if sell~=false then return false end
                 return Lifecycle.progression_state61(mod,token,curio_store,proof,not proof and {owner=owner,old=chosen.old,new=chosen.new,pattern=old.parent_pattern} or nil):next(function(bundle)
                     if not current() or not bundle or not bundle.plan or not bundle.current()
-                        or #bundle.plan.claims>0 or bundle.state.canonical_ids60[chosen.old] then
+                        or bundle.state.canonical_ids60[chosen.old] then
                         log_diagnostic(mod,'MIGRATION32 pair preflight gear='..chosen.old..' reason='..tostring(bundle and (bundle.reason or bundle.plan and bundle.plan.current_stage) or 'PAIR_CONTEXT_UNKNOWN'))
                         return false
                     end
@@ -7423,7 +7449,11 @@ function Lifecycle.migrate_ordinary32(mod, token, curio_store, audit_only, plann
                 end)
             end):catch(function()return false end)
         end
-        return admit97():next(function(ready)
+        local function try_pair(i)
+            chosen=plans[i]
+            turn.pair=chosen.old
+            return admit97():next(function(ready)
+            if ready~=true and current() and plans[i+1] then return try_pair(i+1) end
             if ready~=true or not current() then return 'ORDINARY_ROUTE_PREFLIGHT_PENDING97' end
             if intents[chosen.old] or chosen.progression61 or chosen.preparation61 or entries[chosen.old].primary_trait then
                 return execute(chosen,entries[chosen.old],entries[chosen.new],result.gear)
@@ -7441,14 +7471,16 @@ function Lifecycle.migrate_ordinary32(mod, token, curio_store, audit_only, plann
                     return execute(chosen,latest[chosen.old],latest[chosen.new],observed.gear)
                 end)
             end)
-        end):next(function(reason)
+        end)
+        end
+        return try_pair(1):next(function(reason)
             log_info(mod,"MIGRATION32 owner=CHARACTER gear="..chosen.old.." replacement="..chosen.new.." result="..tostring(reason))
             local working=reason=="SELL" or reason=="MASTERY" or reason=="REPLACED_KEEP_NEEDED"
             local remaining=read_intents()
             local pending=remaining==nil or remaining[chosen.old]~=nil
             if working then callback("migration_reschedule32",mod,owner,"remaining")
             elseif pending then callback("migration_reschedule32",mod,owner,"pending") end
-            return {reason=reason,interrupted=pending}
+            return {reason=reason,interrupted=pending and reason~="ORDINARY_ROUTE_PREFLIGHT_PENDING97"}
         end)
     end):catch(function(error)
         log_diagnostic(mod,"MIGRATION32 reason=NATIVE_NOT_READY detail="..tostring(type(error)=="table" and (error.description or error.message or error.code) or error))
@@ -7555,7 +7587,7 @@ end
 -- No offer reads, purchases or paid preparation in this independent lane.
 -- The existing migration journal, current owner, all-reference readback and
 -- native final retirement ports remain the only mutation authorities.
-function Lifecycle.next_owner61(mod,menu_scope64)
+function Lifecycle.next_owner61(mod,menu_scope64,owner)
     local save=Managers and Managers.save
     local account=save and type(save.save_data_account_id)=='function' and save:save_data_account_id()
     if account==nil then return nil end
@@ -7568,14 +7600,14 @@ function Lifecycle.next_owner61(mod,menu_scope64)
     end
     local links=Lifecycle.cleanup_safety28.progression_links61(mod)
     for id,p in pairs(links or {}) do rows[#rows+1]={owner=p.owner,gear_id=id,rank=2} end
-    local hint=Lifecycle.h40_117.next_owner61 and Lifecycle.h40_117.next_owner61(mod,menu_scope64)
+    local hint=Lifecycle.h40_117.next_owner61 and Lifecycle.h40_117.next_owner61(mod,menu_scope64,owner)
     if hint then rows[#rows+1]=hint end
     table.sort(rows,function(a,b)
         if a.rank~=b.rank then return a.rank<b.rank end
         if a.tier~=b.tier then return (a.tier or 0)<(b.tier or 0) end
         return tostring(a.owner)..':'..tostring(a.gear_id)<tostring(b.owner)..':'..tostring(b.gear_id)
     end)
-    return rows[1]
+    for _,row in ipairs(rows) do if not owner or row.owner==owner then return row end end
 end
 -- A known migration on another operative is independent only when both
 -- participants still resolve to that exact owner and save account.
@@ -7609,20 +7641,13 @@ function Lifecycle.direct_sale_scope101(mod,owner,gear,keeper,id,pattern,migrati
         and not safety.h40_pending_reason34(mod,owner,keeper)
 end
 function Lifecycle.global_scan60(mod,token,curio_store,plan,state,backend,wallets62)
-    local serial=mod.background_gear_serial75 and mod.background_gear_serial75()
     local generation=mod.penance_inventory_generation67()
     local mutation=mod.background_gear_mutation75()
-    return curio_store.progression_scan60(mod,token,backend):next(function(scan)
+    return curio_store.progression_scan60(mod,token,backend,current_character_id()):next(function(scan)
         if type(scan)~='table' or type(scan.candidates)~='table' or not scan.owned_policy then
             return {complete=false,reason='GLOBAL_SCAN_COVERAGE_INCOMPLETE'}
         end
-        local complete=scan.complete==true and scan.enabled_count==state.enabled_count60
-        for owner in pairs(state.enabled_owners60 or {}) do
-            if not scan.owners[owner] then complete=false end
-        end
-        for owner in pairs(scan.owners) do
-            if not state.enabled_owners60 or not state.enabled_owners60[owner] then complete=false end
-        end
+        local complete=scan.complete==true and scan.owners[current_character_id()]==true
         local targets={};for _,row in ipairs(plan.candidates) do targets[row.pattern]=row end
         local choices,blockers,unavailable63={},{},{}
         local function unavailable(why) unavailable63[why]=(unavailable63[why] or 0)+1 end
@@ -7645,19 +7670,15 @@ function Lifecycle.global_scan60(mod,token,curio_store,plan,state,backend,wallet
                     and Managers and Managers.backend==backend_owner and master_version~=nil
                     and MasterItems.get_cached_version()==master_version and MasterItems.get_cached()==definitions
                     and mod.penance_inventory_generation67()==generation and mod.background_gear_mutation75()==mutation
-                    and serial~=nil and mod.background_gear_serial75()==serial
             end
             local function evaluate76(tick)
             for _,c in ipairs(scan.candidates) do
                 tick()
                 local pattern=c.store_item and c.store_item.parent_pattern
-                if c.kind=='godroll' and targets[pattern] then
-                    local admit=curio_store.candidate_improves_owned(c,scan.owned_policy,true)
+                if c.kind=='godroll' and targets[pattern] and c.character_id==owner and c.frontier109 and not c.collection_hold111 then
+                    local admit=curio_store.candidate_improves_owned(c,scan.owned_policy,true,tick)
                     if admit then
                         local options,why=Lifecycle.progression_options62(mod,plan,state,c,costs and costs.weapon,curio_store,nil,true,tick,nil,scan.rotation_boundary63)
-                        -- A qualified positive route may still be considered at its
-                        -- own tier. Unknown alternatives must fence paid lower tiers
-                        -- even when the discovered routes are all unaffordable.
                         if why~='NO_USEFUL_RETIREMENT62' and why~='NO_CURRENT_XP_ROUTE62' then blocked(why) end
                         for _,r in ipairs(options) do
                             tick()
@@ -7678,7 +7699,9 @@ function Lifecycle.global_scan60(mod,token,curio_store,plan,state,backend,wallet
                                     cost[c.currency]=cost[c.currency]+price
                                     local entry={pattern=pattern,character_id=owner,owner60=owner,offer_id=c.offer_id,
                                         price=price,currency=c.currency,ordinary=r.scope.progression_old61,candidate=c,scope=r.scope,
-                                        quote=q,missing=row.missing_xp,boundary=scan.valid_until60,rotation_boundary63=scan.rotation_boundary63,
+                                        quote=q,missing=row.missing_xp,boundary=tonumber(c.offer and c.offer.price and c.offer.price.validTo)
+                                            or tonumber(c.offer and c.offer._store_front and c.offer._store_front.data and c.offer._store_front.data.currentRotationEnd)
+                                            or scan.rotation_boundary63,rotation_boundary63=scan.rotation_boundary63,
                                         expected_xp=q.expected_xp,economic_verified=true,cost=cost,source_kind='godroll62',
                                         offer={offer_id=tostring(c.store_kind)..':'..tostring(c.store_catalogue)..':'..tostring(c.offer_id)},
                                         conflicts62={owner..':old:'..r.scope.progression_old61,owner..':mk:'..r.scope.progression_template61},net_cost_known62=false}
@@ -7705,7 +7728,6 @@ function Lifecycle.global_scan60(mod,token,curio_store,plan,state,backend,wallet
                     elseif c.acquisition_block_reason then blocked(c.acquisition_block_reason) end
                 end
             end
-            if (scan.goods_godroll or 0)>0 then blocked('BRUNT_DISCLOSED_PUBLIC_PRICE_ID_ROUTE_NOT_INTEGRATED77') end
             local quotes={}
             for pattern,rows in pairs(choices) do
                 tick()
@@ -7722,6 +7744,7 @@ function Lifecycle.global_scan60(mod,token,curio_store,plan,state,backend,wallet
             for _,row in ipairs(Global.sort_economic(plan.candidates,quotes)) do
                 if quotes[row.pattern] then scan.replacement60=quotes[row.pattern];break end
             end
+            scan.replacements=quotes
             scan.replacement_available60=scan.replacement60~=nil
             scan.complete=complete and next(blockers)==nil
             scan.blockers62=blockers
@@ -7772,7 +7795,9 @@ function Lifecycle.resume_selected_replacement63(mod,token,curio_store,bundle,hi
         end
         return Promise.resolved({reason='SELECTED_ROUTE_RECEIPT_CONFLICT63'})
     end
-    if plan.current_stage~=route.wave then return Promise.resolved(clear('SELECTED_ROUTE_WAVE_CHANGED_REPLAN63')) end
+    local step=plan.by_pattern[hint.pattern]
+    if not step or step.status=='DEFERRED' then return Promise.resolved({reason='SELECTED_TRACK_UNAVAILABLE'}) end
+    if step.stage~=route.wave or step.status~='NEEDS_XP' then return Promise.resolved(clear('SELECTED_ROUTE_WAVE_CHANGED_REPLAN63')) end
     local crafting=Managers and Managers.data_service and Managers.data_service.crafting
     local native=Managers and Managers.backend and Managers.backend.interfaces and Managers.backend.interfaces.crafting
     local Economy=Lifecycle.economy_rules74 or mod:io_dofile('BetterInventory/scripts/mods/BetterInventory/auto_crafter/core/mastery_economy123');Lifecycle.economy_rules74=Economy
@@ -7783,22 +7808,21 @@ function Lifecycle.resume_selected_replacement63(mod,token,curio_store,bundle,hi
     return Lifecycle.owner_wallets62(state):next(function(wallets)
         if not context_is_current(mod,token) or current_character_id()~=owner then return {reason='SELECTED_ROUTE_CONTEXT_CHANGED63'} end
         local marks,mark_reason=Lifecycle.qualified_marks61(mod,curio_store,plan,state,tracks)
-        local reserve=Reserve124.floor(plan.target=='MASTERY_LEVEL_20' and 'RESERVE_STANDARD' or 'RESERVE_MASTERY_POWER_CAP')
+        local reserve=Reserve124.floor
         local function quote(e,keeper,row,rules_value,xp)
             return Lifecycle.minimum_quote61(mod,e,row,rules_value,xp,costs.weapon,keeper)
         end
-        local owned,tier,why=Global.owned_priority60(plan,state,rules,Economy.estimate_xp,quote,Economy,nil,reserve,marks,wallets)
+        local owned,tier,why=Global.owned_priority60(plan,state,rules,Economy.estimate_xp,quote,Economy,nil,reserve,marks,wallets,hint.pattern)
         if owned then return clear('SELECTED_ROUTE_HIGHER_TIER_REPLAN63:'..tostring(tier)) end
-        if why or not marks then return {reason=why or mark_reason or 'SELECTED_ROUTE_OWNED_COVERAGE_UNKNOWN63'} end
         local backend=Backend.new({mastery_economy=Economy})
         local scan_read=Lifecycle.global_scan60(mod,token,curio_store,plan,state,backend,wallets)
         local scope=Lifecycle.menu56
         if scope then scan_read=scope.read88(scan_read,"selected_route_scan") end
         return scan_read:next(function(scan)
             if not context_is_current(mod,token) or current_character_id()~=owner or callback('account_mutation_pending')~=false then return {reason='SELECTED_ROUTE_CONTEXT_CHANGED63'} end
-            local r=scan and scan.replacement60
+            local r=scan and scan.replacements and scan.replacements[hint.pattern]
             if not r then
-                if scan and scan.complete==true then return clear('SELECTED_ROUTE_NO_LONGER_ACTIONABLE_REPLAN63') end
+                if scan and scan.replacements then return clear('SELECTED_ROUTE_NO_LONGER_ACTIONABLE_REPLAN63') end
                 return {reason=scan and scan.reason or 'SELECTED_ROUTE_SCAN_UNKNOWN63'}
             end
             local candidate=r.candidate
@@ -7808,7 +7832,7 @@ function Lifecycle.resume_selected_replacement63(mod,token,curio_store,bundle,hi
                 return clear('SELECTED_ROUTE_FRESH_WINNER_CHANGED_REPLAN63')
             end
             local clock=Managers and Managers.backend and Managers.backend:get_server_time()
-            if type(clock)~='number' or type(route.expiry)~='number' or route.expiry<=clock+5000
+            if type(clock)~='number' or type(route.expiry)~='number' or route.expiry<=clock
                 or type(route.transaction)~='string' or route.transaction~=candidate._native_transaction_fingerprint
                 or route.price~=r.price or route.currency~=r.currency or not table.equals(route.preparation,r.quote.cost) then
                 return clear('SELECTED_ROUTE_QUOTE_OR_IDENTITY_CHANGED_REPLAN63')
@@ -7817,7 +7841,9 @@ function Lifecycle.resume_selected_replacement63(mod,token,curio_store,bundle,hi
             if not compatible_promise(result) then return {reason='SELECTED_ROUTE_PURCHASE_OWNER_UNKNOWN63'} end
             return result:next(function(actual)
                 if actual and actual.progress then return clear('SELECTED_ROUTE_PURCHASE_RECEIPT_CONFIRMED63',true) end
-                return actual or {reason='SELECTED_ROUTE_PURCHASE_UNRESOLVED63'}
+                actual=actual or {reason='SELECTED_ROUTE_PURCHASE_UNRESOLVED63'}
+                if actual.attempted then return actual end
+                return clear(actual.reason or 'SELECTED_ROUTE_REPLAN63')
             end)
         end)
     end):catch(function()return {reason='SELECTED_ROUTE_READ_OR_PURCHASE_UNRESOLVED63'}end)
@@ -7852,7 +7878,15 @@ function Lifecycle.run_mastery_route64(mod,token,curio_store,owner,allowed,selec
                             end)
                         end,
                         get_mastery=get_mastery,current_character_id=current_character_id,
-                        context_is_current=context_is_current,combined_wallets=combined_wallets,
+                        context_is_current=context_is_current,combined_wallets=function()return Lifecycle.owner_wallet61(owner)end,
+                        menu_scope=scope,fodder_wallets=function(id)return Lifecycle.owner_wallet61(id,true)end,
+                        fodder_store=function(kind)
+                            local player=not scope and Lifecycle.native85.local_player85()
+                            local profile=scope and scope.profile() or player and player:profile()
+                            if not profile or profile.character_id~=owner or not allowed() then return Promise.resolved(nil) end
+                            local read=curio_store.fodder_store(profile,kind)
+                            return scope and scope.read88(read,'mastery_store') or read
+                        end,
                         call_method=call_method,refresh_after_mutation=refresh_after_mutation,
                         ordinary_offer60=function(entry,offer)
                             local player=not scope and Lifecycle.native85.local_player85()
@@ -7927,7 +7961,8 @@ end
 function Lifecycle.owned_enabled104(mod)
     return mod:get('automatic_curio_godroll_enabled')==true and
         (mod:get('automatic_curio_godroll_cleanup_weaker_copies')==true
-        and mod:get('automatic_non_godroll_migration32')==true or Lifecycle.points_due104(mod))
+        or mod:get('automatic_curio_godroll_auto_empower')==true
+        or mod:get('h40_auto_craft117_enabled')==true or mod:get('automatic_earned_mastery99')~=false)
 end
 -- Only logical work belongs to the account turn. Detach the retired
 -- consumer even when a native cancellation drops its entire callback chain.
@@ -8059,7 +8094,7 @@ function Lifecycle.pair_intent119(mod,owner,id,k)
         if old==id then
             if not Lifecycle.plain_pair119(p,owner,id,k) or p.save_account38~=Lifecycle.mark_account36() then return false end
             intent=p
-        elseif old==k or p.new==id or p.new==k or p.owner==owner then return false end
+        elseif old==k or p.new==id or p.new==k then return false end
     end
     return intent
 end
@@ -8069,60 +8104,57 @@ function Lifecycle.plain_pair119(p,owner,id,k)
         and not p.preparation61 and not p.extraction61 and not p.menu_equip_pending56
         and type(p.presets)=='table' and not next(p.presets) and type(p.vault)=='table' and not next(p.vault)
 end
--- Only a free, currently useful, non-canonical surplus selected by the
--- account-wide first wave can use this route. Only the exact empty-reference
--- migration journal is eligible. No store, paid preparation or Mk change.
+-- Filter before ranking. A protected or paid pair cannot hide another
+-- owner's free, useful duplicate. The selected pair is read again at dispatch.
 function Lifecycle.select_free119(mod,store,state,tracks,plan,Global,owner)
     local proof=state.proof119
-    if not proof or proof~=plan.proof119 or #plan.claims>0 or #plan.candidates==0
-        or #plan.deferred>0 or not state.scan_complete60 then return nil,'WAVE_NOT_READY119' end
+    if not proof or proof~=plan.proof119 then return nil,'ASSIGNMENT_CHANGED119' end
     local crafting=Managers.data_service.crafting
     local backend=Managers.backend.interfaces.crafting
     local Economy=Lifecycle.economy_rules74 or mod:io_dofile('BetterInventory/scripts/mods/BetterInventory/auto_crafter/core/mastery_economy123')
     local rules=crafting and Economy.rules(crafting:get_sacrifice_mastery_costs(),Items.get_expertise_multiplier())
     local costs=backend and backend:crafting_costs()
-    if not rules or not costs or not costs.weapon then return nil,'QUOTE_UNKNOWN119' end
+    if not rules then return nil,'QUOTE_UNKNOWN119' end
     local marks=Lifecycle.qualified_marks61(mod,store,plan,state,tracks)
-    if not marks or marks._coverage_unknown69 then return nil,'MARK_COVERAGE_UNKNOWN119' end
-    local function quote(e,k,row,r,xp)
-        return Lifecycle.minimum_quote61(mod,e,row,r,xp,costs.weapon,k)
-    end
-    local reserve=Reserve124.floor(plan.target=='MASTERY_LEVEL_20' and 'RESERVE_STANDARD' or 'RESERVE_MASTERY_POWER_CAP')
-    local e,tier,why,q=Global.owned_priority60(plan,state,rules,Economy.estimate_xp,quote,Economy,nil,reserve,marks)
-    local keeper=q and q.keeper61
-    if not e or tier~=1 or not keeper then return nil,why or 'NO_FREE_SURPLUS119' end
-    for _,amount in pairs(q.cost) do if amount~=0 then return nil,'PREPARATION_REQUIRED119' end end
-    local id,k,pattern=e.gear_id,keeper.gear_id,e.item.parent_pattern
-    local migration=Lifecycle.pair_intent119(mod,owner,id,k)
-    if migration==false then return nil,'MIGRATION_SCOPE119' end
-    if e.character_id~=owner or keeper.character_id~=owner or e.shared119 or keeper.shared119 or e.template~=keeper.template
-        or not state.canonical_ids60[k] or state.canonical_ids60[id] or keeper.power<300 or keeper.power<e.power
-        or keeper.rarity<e.rarity or not keeper.strict_godroll or e.equipped or e.favorite or e.locked
-        or e.donor or e.projected_godroll or e.pending_replacement or keeper.pending_replacement
-        or e.linked_reserved72 or keeper.linked_reserved72 or e.rarity<rules.min_rarity
-        or not Lifecycle.direct_sale_scope101(mod,owner,proof.rows,k,id,pattern,migration)
-        or Lifecycle.cleanup_safety28.protected_reason(mod,owner,id,proof.rows[id],false,migration)
-        or Lifecycle.cleanup_safety28.progression_role71(state.progression_links61,owner,id)~='UNBOUND'
-        then return nil,'PROTECTED_PAIR119' end
-    -- Do not retire a valuable donor if it could still fill an unlocked
-    -- missing target. Native unlock enumeration must be complete.
-    for mk in pairs(state.mark_catalog72[pattern]) do
-        local found=false
-        for _,v in ipairs(state.all) do
-            if v.character_id==owner and v.template==mk and v.item.parent_pattern==pattern and state.canonical_ids60[v.gear_id] then
-                found=true;break
+    local function quote(e,keeper,row,r,xp)
+        local id,k=e.gear_id,keeper.gear_id
+        if e.character_id~=owner or keeper.character_id~=owner or e.template~=keeper.template
+            or keeper.power<300 or keeper.power<e.power or keeper.rarity<e.rarity or not keeper.strict_godroll
+            or e.equipped or e.favorite or e.saved_loadout or e.donor or e.projected_godroll
+            or keeper.linked_reserved72 or e.rarity<r.min_rarity then return nil,'INELIGIBLE' end
+        local migration=Lifecycle.pair_intent119(mod,owner,id,k)
+        if migration==false or not Lifecycle.direct_sale_scope101(mod,owner,proof.rows,k,id,row.pattern,migration)
+            or Lifecycle.cleanup_safety28.protected_reason(mod,owner,id,proof.rows[id],false,migration)
+            or Lifecycle.cleanup_safety28.progression_role71(state.progression_links61,owner,id)~='UNBOUND' then
+            return nil,'INELIGIBLE'
+        end
+        -- Only an actual useful Mk projection can displace an XP route.
+        if not e.ordinary60 then
+            local catalog=state.mark_catalog72[row.pattern]
+            if not catalog then return nil,'INELIGIBLE' end
+            for mk in pairs(catalog) do
+                local covered=false
+                for _,v in ipairs(row.entries) do
+                    if v.character_id==owner and v.template==mk then covered=true;break end
+                end
+                if not covered then
+                    local projected,compatible=store.godroll_projected_item36(e.item,mk)
+                    local grade=projected and store.godroll_verdict_for_archetype(projected,e.archetype)
+                    if compatible~=false and (not grade or grade.status=='god' and tonumber(grade.matched_index)==1) then
+                        return nil,'INELIGIBLE'
+                    end
+                end
             end
         end
-        if not found then return nil,'UNFILLED_MARK119' end
+        return Lifecycle.minimum_quote61(mod,e,row,r,xp,costs and costs.weapon,keeper)
     end
-    for _,r in ipairs(plan.candidates) do
-        if r.pattern==pattern and r.missing_xp>0 then
-            return {id=id,keeper=k,pattern=pattern,template=e.template,wave=plan.current_stage,
-                xp=r.current_xp,cap=r.current_cap,missing=r.missing_xp,expected=q.expected_xp,level=r.claimed_level,
-                power=e.power,rarity=e.rarity,keeper_power=keeper.power,canonical=table.clone(state.canonical_ids60)}
-        end
-    end
-    return nil,'USEFUL_XP_UNKNOWN119'
+    local e,tier,why,q=Global.owned_priority60(plan,state,rules,Economy.estimate_xp,quote,Economy,nil,Reserve124.floor,marks)
+    local keeper=q and q.keeper61
+    if not e or tier~=1 or not keeper then return nil,why or 'NO_FREE_SURPLUS119' end
+    local r=plan.by_pattern[e.item.parent_pattern]
+    return {id=e.gear_id,keeper=keeper.gear_id,pattern=r.pattern,template=e.template,wave=r.stage,
+        xp=r.current_xp,cap=r.current_cap,missing=r.missing_xp,expected=q.expected_xp,level=r.claimed_level,
+        power=e.power,rarity=e.rarity,keeper_power=keeper.power,canonical={[keeper.gear_id]=true}}
 end
 
 function Lifecycle.composite119(mod,token,store,work,tracks,owner,current,begin)
@@ -8157,13 +8189,10 @@ function Lifecycle.composite119(mod,token,store,work,tracks,owner,current,begin)
             end
         end
         local order={};for pattern in pairs(families) do order[#order+1]=pattern end;table.sort(order)
-        local visited=0
         for _,pattern in ipairs(order) do
             local row=Global.analyze(tracks and tracks[pattern],'MASTERY_LEVEL_20')
             if row and row.status=='NEEDS_XP' then
-                visited=visited+1
                 append(store.graph119(mod,epoch,roster,result.gear,tick,pattern))
-                if visited>=12 then break end
             end
         end
         return {graphs=graphs,hold=why or proof and proof.hold}
@@ -8225,8 +8254,7 @@ function Lifecycle.cleanup_owned55(mod,token,curio_store,stage86,points_only124)
         elseif owner~=current_character_id() or not context_is_current(mod,token) then return 'OWNED55_OWNER_CONTEXT_CHANGED63' end
         if mod:get('automatic_curio_godroll_enabled')~=true
             or (points_only and mod:get('h40_auto_craft117_enabled')~=true)
-            or (not points_only and (mod:get('automatic_curio_godroll_cleanup_weaker_copies')~=true
-                or mod:get('automatic_non_godroll_migration32')~=true)) then return 'OWNED55_SETTING_DISABLED63' end
+            or (not points_only and not Lifecycle.owned_enabled104(mod)) then return 'OWNED55_SETTING_DISABLED63' end
         local pending=callback('account_mutation_pending')
         if pending~=false then return pending==true and 'OWNED55_ACCOUNT_MUTATION_PENDING63' or 'OWNED55_ACCOUNT_GUARD_UNKNOWN63' end
         local journal,known=Lifecycle.cleanup_safety28.journal_status42(mod)
@@ -8276,12 +8304,6 @@ function Lifecycle.cleanup_owned55(mod,token,curio_store,stage86,points_only124)
             return {reason=r.reason or 'MASTERY_ROUTE_RETURNED64',global_progress=r.global_progress or 0,
                 progress=(tonumber(r.global_progress) or 0)>0,mastery_route64=r}
         end)
-    end
-    if not points_due and not menu88 and stage86 and not blocker63() and Lifecycle.h40_117.terminal_pending91(mod,owner) then
-        -- Terminal ACK readback has its own bounded consumers. Shop handoff
-        -- must not retire an already acknowledged extraction settlement.
-        stage86(false)
-        return exact_mastery64(true,true)
     end
     if points_due then
         local turn=Lifecycle.point_turn104(mod)
@@ -8348,12 +8370,6 @@ function Lifecycle.cleanup_owned55(mod,token,curio_store,stage86,points_only124)
         local paid=mod:get('h40_auto_craft117_enabled')==true
         local power_enabled=mod:get('automatic_curio_godroll_auto_empower')==true
         if not paid and not power_enabled and mod:get('automatic_earned_mastery99')==false then return probe_sale102() end
-        local recovery=Lifecycle.next_owner61(mod,Lifecycle.menu56~=nil)
-        if paid and recovery and recovery.tier==4 and recovery.recovery64 and not Lifecycle.menu56
-            and recovery.owner==owner then
-            if stage86 then stage86(false) end
-            return exact_mastery64(true)
-        end
         return optional_read88(mod.progression_mastery_tracks68(),'earned_discovery'):next(function(tracks)
             local hold=blocker63(true)
             if hold then return {reason=hold} end
@@ -8366,32 +8382,20 @@ function Lifecycle.cleanup_owned55(mod,token,curio_store,stage86,points_only124)
             if sale_result then return sale_result end
             return owned_mark_turn(tracks):next(function(mark_result)
             if mark_result then return mark_result end
-            if not paid then return paid_keeper_turn() end
-            -- The independent reward/ordinary surplus work above has no
-            -- global qualification requirement. Only enter the legacy paid
-            -- joint planning path when its own broader scope is available.
-            if not current() then return {reason=blocker63() or 'OWNED55_CONTEXT_CHANGED'} end
-            if planning57.qualified_scope112 and (planning57.scoped109 or planning57.shared_scope112) then
-                -- Free XP and paid keeper work share the existing owner.
-                -- A held component is not a terminal result for the other.
-                local free=planning57.roster119 and Lifecycle.composite119(mod,token,curio_store,planning57,tracks,owner,current,begin_local100)
-                    or Promise.resolved(nil)
-                return free:next(function(r)
-                    if r and r.progress or planning57.local_write100 or not current() then return r end
-                    return paid_keeper_turn():next(function(power)
-                        if power and power.progress or planning57.local_write100 or not current() then return power or r end
-                        planning57.wave_hold102=power and power.reason or r and r.reason or "NO_CURRENT_KEEPER_STEP"
-                        return nil
-                    end)
+            if not paid then
+                return paid_keeper_turn():next(function(power)
+                    if power and (power.progress or planning57.local_write100) then return power end
                 end)
             end
-            local global_read=Lifecycle.menu56 and Lifecycle.menu56.global_snapshot66() or Promise.resolved(snapshot)
-            return global_read:catch(function()return nil end):next(function(account_snapshot)
-            if not current() then return {reason=blocker63()} end
+            if not current() then return {reason=blocker63() or 'OWNED55_CONTEXT_CHANGED'} end
+            local free=planning57.roster119 and planning57.shared_scope112 and
+                Lifecycle.composite119(mod,token,curio_store,planning57,tracks,owner,current,begin_local100) or Promise.resolved(nil)
+            return free:next(function(r)
+            if r and r.progress or planning57.local_write100 or not current() then return r end
+            local account_snapshot=snapshot
             local state=Lifecycle.weapon107.mastery_snapshot(curio_store,account_snapshot,build_inventory,pending_weapon_targets,mod)
             local Global=Lifecycle.global_rules74 or mod:io_dofile('BetterInventory/scripts/mods/BetterInventory/BetterInventory_mastery_global146');Lifecycle.global_rules74=Global
-            local required_read96=#Global.earned_claims66(tracks)>0 and Promise.resolved(tracks)
-                or optional_read88(mod.progression_requalify_tracks96(tracks,Global.required_families96(state)),'required_tracks96')
+            local required_read96=optional_read88(mod.progression_requalify_tracks96(tracks,Global.required_families96(state)),'required_tracks96')
             return required_read96:next(function(tracks)
             if not current() then return {reason=blocker63()} end
             planning57.tracks102=tracks
@@ -8399,38 +8403,19 @@ function Lifecycle.cleanup_owned55(mod,token,curio_store,stage86,points_only124)
                 return {reason=menu88 and 'MENU56_EARNED_HANDOFF88' or 'OWNED100_EARNED_HANDOFF'}
             end
             local plan,why=Global.plan(tracks,nil,nil,state,owner,nil,type(mod.progression_track_reasons100)=='function' and mod.progression_track_reasons100(tracks) or nil)
-            if not plan then
-                log_info(mod,'PROGRESSION66 ACTIVE_WAVE=UNKNOWN REMAINING_BLOCKER='..tostring(why)..' COVERAGE='..Global.coverage_summary66(state))
-                -- An unqualified global frontier does not grant another writer.
-                -- The independent claim port has already received all strict observations.
-                planning57.wave_hold102=why or 'GLOBAL_SCAN_COVERAGE_INCOMPLETE'
-                return paid_keeper_turn():next(function(power)
-                    if power and (power.progress or planning57.local_write100) then return power end
+            local hint=Lifecycle.next_owner61(mod,menu88~=nil,owner)
+            if plan and hint and hint.rank==3 and hint.tier==3 and plan.by_pattern[hint.pattern] then
+                if stage86 then stage86(false) end
+                return Lifecycle.resume_selected_replacement63(mod,token,curio_store,{plan=plan,state=state,tracks=tracks,global=Global},hint):next(function(resumed)
+                    if resumed and (resumed.progress or resumed.attempted) or not current() then return resumed end
+                    return paid_keeper_turn():next(function(power)
+                        if power and (power.progress or planning57.local_write100) then return power end
+                    end)
                 end)
             end
-            local row=plan.claims[1] or plan.candidates[1] or plan.deferred[1]
-            log_info(mod,'PROGRESSION63 ACTIVE_WAVE='..tostring(plan.current_stage)..' MASTERY_FAMILY='..tostring(row and row.pattern or 'NONE')
-                ..' CURRENT_CAP='..tostring(row and row.current_cap or 'UNKNOWN')..' REMAINING_USEFUL_XP='..tostring(row and row.missing_xp or 'UNKNOWN')
-                ..' ACQUISITION_PRIORITY='..(#plan.claims>0 and 'CLAIM_EARNED' or 'OWNED_RECONCILIATION')..' GLOBAL_SCAN_COVERAGE='..tostring(plan.coverage)
-                ..' REMAINING_BLOCKER='..tostring(row and row.reason or 'NO_CURRENT_XP_ACTION'))
-            if #plan.claims==0 then
-                local hint=Lifecycle.next_owner61(mod,Lifecycle.menu56~=nil)
-                if hint and hint.tier==4 and not Lifecycle.menu56 then
-                    if hint.owner~=owner then return {reason='EXACT_FODDER_OWNER_CONTEXT_REQUIRED64'} end
-                    if stage86 then stage86(false) end
-                    return exact_mastery64(true)
-                end
-                if hint and hint.rank==3 and hint.tier==3 and hint.owner==owner then
-                    if stage86 then stage86(false) end
-                    return Lifecycle.resume_selected_replacement63(mod,token,curio_store,{plan=plan,state=state,tracks=tracks,global=Global},hint)
-                end
-                return paid_keeper_turn():next(function(power)
-                    if power and (power.progress or planning57.local_write100) then return power end
-                end)
-            end
-            -- A known pending earned reward remains a prerequisite of paid work.
-            -- Respect opt-out/cooldown and never dispatch a competing claim here.
-            return {reason=menu88 and 'MENU56_EARNED_DEFERRED88' or 'OWNED100_EARNED_DEFERRED'}
+            return paid_keeper_turn():next(function(power)
+                if power and (power.progress or planning57.local_write100) then return power end
+            end)
             end)
             end)
             end)
@@ -8443,7 +8428,13 @@ function Lifecycle.cleanup_owned55(mod,token,curio_store,stage86,points_only124)
     -- this cycle, or let it substitute for the final native readbacks.
     if planning57.qualified_scope112 then
         local gear=Managers and Managers.data_service and Managers.data_service.gear
-        if not gear or gear._backend_gear_promise or not pcall(gear.invalidate_gear_cache,gear) then
+        if gear and gear._backend_gear_promise then
+            return optional_read88(gear._backend_gear_promise,'gear_refresh'):next(function()
+                if blocker63(true) then return {reason='OWNED55_CONTEXT_CHANGED'} end
+                return Lifecycle.cleanup_owned55(mod,token,curio_store,stage86,points_only124)
+            end)
+        end
+        if not gear or not pcall(gear.invalidate_gear_cache,gear) then
             return Promise.resolved({reason='FRESH_GEAR_REQUIRED109'})
         end
         planning57.epoch109=mod.physical_epoch109()
@@ -8508,15 +8499,14 @@ function Lifecycle.cleanup_owned55(mod,token,curio_store,stage86,points_only124)
         if (tonumber(recovered) or 0)>0 then
             planning57.claim_result63={reason='CURIO_LOCAL_RECEIPT_SETTLED100',progress=true};return false
         end
-        -- A known, unresolved same-owner Curio intent fences Curio mutations.
-        -- It does not prevent independent weapon-only routes with exact scope.
+        -- Individual Curio requests retain their own UUIDs during readback.
         local scoped=CurioT436.weapon_scope64(mod,owner,result.gear)
         if scoped~=true then
             planning57.scoped109=true -- physical scope is held; allow only independent earned work
             return settle_earned63(result,function() return Promise.resolved({reason='OWNED55_HISTORICAL_CURIO_SCOPE_UNKNOWN64'}) end)
                 :next(function(terminal) planning57.claim_result63=terminal;return false end)
         end
-        planning57.weapon_only64=CurioT436.outstanding(mod,owner)==true
+        planning57.weapon_only64=false
         scoped_gear64=result.gear
         -- Reconcile only an already acknowledged direct sale against this
         -- fresh exact native snapshot. No deletion request is replayed.
@@ -8528,6 +8518,7 @@ function Lifecycle.cleanup_owned55(mod,token,curio_store,stage86,points_only124)
             planning57.claim_result63={reason='DIRECT_SALE_TERMINAL_UNSETTLED100'};return false
         end
         local function weapon_sale103()
+            if mod:get("automatic_curio_godroll_cleanup_weaker_copies")~=true then return Promise.resolved(nil) end
             if not current() or not (inventory.physical_complete100==true or planning57.qualified_scope112) then
                 return Promise.resolved(nil)
             end
@@ -8596,49 +8587,6 @@ function Lifecycle.cleanup_owned55(mod,token,curio_store,stage86,points_only124)
         return settle_earned63(result,probe_sale102):next(function(claim_result)
             if claim_result then planning57.claim_result63=claim_result;return false end
             if not current() then return false end
-            if planning57.wave_hold102 and not Lifecycle.next_owner61(mod,menu88~=nil) then
-                -- With no paid frontier, prepare only families that could
-                -- supply an independent Mk donor or same-Mk replacement.
-                local families={}
-                for family,entries in pairs(inventory.by_family) do
-                    local known=0
-                    for _,entry in ipairs(entries) do
-                        if entry.verdict and entry.power_verified98 then known=known+1 end
-                    end
-                    if known>1 then families[family]=true end
-                end
-                planning57.quote_families102=families
-                if not next(families) then
-                    local recover=false
-                    for _,key in ipairs({'_betterinventory_migration32','_betterinventory_mk36_intents','_betterinventory_cleanup_receipts_next28'}) do
-                        local rows=mod:get(key)
-                        if rows~=nil and (type(rows)~='table' or next(rows)~=nil) then recover=true;break end
-                    end
-                    if not recover then
-                        local safety=Lifecycle.cleanup_safety28
-                        local prospects,known=safety.prospective_plans41(mod)
-                        local terminal=callback('progression_pending_terminal94',mod,owner)
-                        recover=known~=true or next(prospects)~=nil or type(terminal)~='table' or #terminal>0
-                            or next(safety.migration_attempts94(mod))~=nil
-                    end
-                    local curio_work=false
-                    if not recover and not planning57.weapon_only64 then
-                        local curio=build_curio_inventory(curio_store,result,owner)
-                        for _,entries in pairs(curio.by_primary) do
-                            local keeper,ordinary=false,false
-                            for _,entry in ipairs(entries) do
-                                keeper=keeper or entry.is_godroll==true
-                                ordinary=ordinary or entry.is_godroll==false and entry.perks_readable==true and not entry.locked
-                            end
-                            if keeper and ordinary then curio_work=true;break end
-                        end
-                    end
-                    if not recover and not curio_work then
-                        planning57.claim_result63={reason=planning57.wave_hold102}
-                        return false
-                    end
-                end
-            end
             return optional_read88(Lifecycle.prepare_owned_quotes55(mod,token,curio_store,inventory,planning57),'material_quotes')
         end)
         end)
@@ -8650,14 +8598,14 @@ function Lifecycle.cleanup_owned55(mod,token,curio_store,stage86,points_only124)
         -- per-family canonical and donor guards admit only proved candidates.
         log_info(mod,'OWNED55 catalogue_complete='..tostring(prepared==true)..' store_gate=INDEPENDENT')
         local service=Managers and Managers.data_service and Managers.data_service.mastery
-        local next61=Lifecycle.next_owner61(mod,Lifecycle.menu56~=nil)
+        local next61=Lifecycle.next_owner61(mod,Lifecycle.menu56~=nil,owner)
         if next61 and next61.tier~=4 and next61.owner==owner and next61.gear_id and next61.rank<=2 then planning57.progression61={gear_id=next61.gear_id} end
         local conversion
         if planning57.progression61 then
             -- Reconcile the existing exact purchase receipt's projected Mk
             -- before admitting the old gear's migration. Refresh after this read/write lane.
             conversion=Lifecycle.reconcile_receipt_marks36(mod,token,curio_store,{}):next(function(changed)
-                planning57.switch_attempted=true
+                planning57.switch_attempted=changed==true
                 return changed==true and 1 or 0
             end)
         else
@@ -8687,7 +8635,7 @@ function Lifecycle.cleanup_owned55(mod,token,curio_store,stage86,points_only124)
             -- Migration includes legacy crafting, local preset changes and
             -- extraction. It is not a disposable composite GET.
             if stage86 then stage86(false) end
-            planning57.sale_scope98=planning57.inventory and planning57.inventory.complete80==true
+            planning57.sale_scope98=mod:get('automatic_curio_godroll_cleanup_weaker_copies')==true and planning57.inventory
                 and changed_count56==0 and not planning57.switch_attempted and not planning57.progression61
             local migration=Lifecycle.migrate_ordinary32(mod,token,curio_store,false,planning57)
             planning57.snapshot,planning57.inventory,planning57.mark_catalog=nil,nil,nil
@@ -8704,20 +8652,17 @@ function Lifecycle.cleanup_owned55(mod,token,curio_store,stage86,points_only124)
                     end
                     if sale and sale.attempted100 then return {reason='OWNED100_SALE_UNSETTLED'} end
                     if not current() then return {reason='OWNED55_CONTEXT_CHANGED'} end
-                    if not planning57.wave_hold102
-                        and mod:get('h40_auto_craft117_enabled')==true then return exact_mastery64(false) end
+                    if mod:get('h40_auto_craft117_enabled')==true then return exact_mastery64(false) end
                     return result
                 end)
             end
             if result and not result.interrupted and (result.reason=='NO_ACTIONABLE_WORK' or result.reason=='GLOBAL_WAVE_UNVERIFIED61'
-                or result.reason=='ORDINARY_ROUTE_PREFLIGHT_PENDING97' or result.reason=='ORDINARY_ROUTE_PAIR_CHANGED97') and changed_count56==0
-                and not planning57.wave_hold102 and not planning57.switch_attempted and current()
+                or result.reason=='SETTINGS_DISABLED' or result.reason=='ORDINARY_ROUTE_PREFLIGHT_PENDING97' or result.reason=='ORDINARY_ROUTE_PAIR_CHANGED97') and changed_count56==0
+                and not planning57.switch_attempted and current()
                 and mod:get('h40_auto_craft117_enabled')==true then
                 return exact_mastery64(false)
             end
-            if result and result.reason=='NO_ACTIONABLE_WORK' and planning57.wave_hold102 then
-                result.reason=planning57.wave_hold102
-            elseif result and result.reason=='NO_ACTIONABLE_WORK' and prepared~=true then
+            if result and result.reason=='NO_ACTIONABLE_WORK' and prepared~=true then
                 local stats=mod._bi_material_discovery53
                 result.reason=type(stats)=='table' and (stats.remaining or 0)>0 and (stats.requested or 0)>0
                     and stats.unknown==0 and stats.failed==0 and 'OWNED57_CATALOG_BATCH_PENDING' or 'OWNED55_QUOTES_INCOMPLETE'
@@ -8740,22 +8685,6 @@ local function run_inventory_maintenance(mod, token, curio_store, expected_purch
         log_info(mod,'SETTINGS31 '..runtime31)
         Lifecycle.runtime_settings_signature31=runtime31
     end
-    -- Check the durable T4 intent BEFORE any other inventory mutation.
-    -- A previous backend POST might still settle asynchronously: do not
-    -- equip, replace, sacrifice or delete gear until authority is restored.
-    if CurioT436.outstanding(mod, current_character_id()) then
-        log_info(mod, "HOTFIX37 unresolved native Curio perk intent: reconcile before inventory mutations")
-        return CurioT436.run(mod, token, curio_store, {
-            Promise=Promise, current_character_id=current_character_id,
-            context_is_current=context_is_current,
-            refresh_curio_inventory=refresh_curio_inventory,
-            trait_at=trait_at, replace_curio_perk=replace_curio_perk,
-        }):next(function(result)
-            return { destructive_cleanup_skipped=true,
-                curio_t4_reconciliation_only=true,
-                perk_write_unverified=result and result.uncertain == true }
-        end)
-    end
 	pending_weapon_targets = {}
 	for _, expected in ipairs(replacement_expected_entries(expected_purchases)) do
 		if expected and not expected.progression_old61 and expected.replacement_target_gear_id then pending_weapon_targets[tostring(expected.replacement_target_gear_id)] = true end
@@ -8776,7 +8705,6 @@ local function run_inventory_maintenance(mod, token, curio_store, expected_purch
         if not context_is_current(mod,token) then return {interrupted=true} end
         return Lifecycle.migrate_ordinary32(mod,token,curio_store)
     end):next(function(migration)
-        if migration and migration.interrupted then replacement_guard.abort_cleanup=true;return false end
         if not context_is_current(mod,token) then replacement_guard.abort_cleanup=true; return false end
         -- Canonical migration32 above owns safe reference migration; legacy
         -- copy-based Curio replacement is no longer an automatic trait route.
@@ -8813,8 +8741,7 @@ local function run_inventory_maintenance(mod, token, curio_store, expected_purch
             safe_equipped_clone_candidate=Lifecycle.equipped_curio_clone_guard37,
         }):next(function(result)
             if result and (result.uncertain or result.blocked) then
-                replacement_guard.abort_cleanup=true
-                log_info(mod, "HOTFIX37 Curio perk write unconfirmed: destructive cleanup suppressed")
+                log_diagnostic(mod, "Curio perk readback outstanding for the recorded gear")
             end
             return result
         end)
@@ -8825,10 +8752,6 @@ local function run_inventory_maintenance(mod, token, curio_store, expected_purch
         -- HOTFIX126: Curio maintenance has finished. Spend already-earned
         -- Mastery points before long weapon work, independently of the
         -- Auto-Empower toggle. Never mutate during a cleanup-only pass.
-        if replacement_guard.abort_cleanup then
-            log_diagnostic(mod,'SMARTMASTERY127 event=EARLY_STAGE_SKIP reason=curio_unconfirmed')
-            return false
-        end
         if not context_is_current(mod,token) then
             log_diagnostic(mod,'SMARTMASTERY127 event=EARLY_STAGE_SKIP reason=context_changed')
             return false
@@ -8889,7 +8812,6 @@ local function run_inventory_maintenance(mod, token, curio_store, expected_purch
 			-- Retire exact duplicate strict GodRolls and redundant better_mark copies
 			-- before spending any crafting resources on the remaining collection.
 			return Lifecycle.migrate_ordinary32(mod,token,curio_store):next(function(result)
-                if result and result.interrupted then replacement_guard.abort_cleanup=true end
                 return result
             end)
 		end):next(function()
@@ -8917,8 +8839,7 @@ local function run_inventory_maintenance(mod, token, curio_store, expected_purch
             if replacement_guard.abort_cleanup then
                 return {waiting=1,skipped=true,reason='replacement_unconfirmed'}
             end
-            -- Cleanup also has a per-batch limit. Drain it serially before
-            -- admitting paid Mastery; no premature 'finished' after 64 actions.
+            -- Continue productive cleanup batches while the same owner is active.
             local cleanup_batches=0
             local totals={mastery=0,sold=0,waiting=0}
             local function next_cleanup()
@@ -8945,12 +8866,8 @@ local function run_inventory_maintenance(mod, token, curio_store, expected_purch
                     and context_is_current(mod,token)
                     and mod:get("h40_auto_craft117_enabled")==true
                     and mod:get("automatic_curio_godroll_cleanup_weaker_copies")==true
-                    and replacement_guard.abort_cleanup~=true
                     and callback("account_mutation_pending")==false
-                    and not CurioT436.outstanding(mod,current_character_id())
-                    and type(cleanup_result)=="table" and cleanup_result.skipped~=true
-                    and cleanup_result.interrupted~=true and cleanup_result.batch_exhausted~=true
-                    and (tonumber(cleanup_result.waiting) or 0)==0
+                    and type(cleanup_result)=='table'
             end
             if not owned_current() then return cleanup_result end
             return cleanup_surplus(mod,token,curio_store,owned_current):next(function(owned)
@@ -8964,80 +8881,19 @@ local function run_inventory_maintenance(mod, token, curio_store, expected_purch
             end)
         end):next(function(cleanup_result)
             normal_146.cleanup=cleanup_result
-            -- Mastery is a final EXPENDITURE phase, not a weapon batch epilogue.
-            -- Free point allocation remains earlier in the normal phase.
-            local char=tostring(current_character_id() or '')
-            local function deferred(why)
-                log_diagnostic(mod,'MASTERY_FINAL_PHASE_DEFERRED reason='..tostring(why))
-                return {final_mastery_deferred=true,reason=why,normal=normal_146}
+            local char=current_character_id()
+            local function available()
+                return char and context_is_current(mod,token) and current_character_id()==char
+                    and callback('account_mutation_pending')==false
             end
-            if allow_final_mastery~=true then return deferred('not_authorized_full_normal_cycle') end
-            if mod:get('h40_auto_craft117_enabled')~=true then return deferred('mastery_setting_disabled') end
-            if replacement_guard.abort_cleanup then return deferred('replacement_unconfirmed') end
-            local account_guard_pending=callback('account_mutation_pending')
-            if account_guard_pending~=false then return deferred('account_guard_pending_or_unavailable') end
-            if CurioT436.outstanding(mod,char) then return deferred('curio_perk_intent_pending') end
-            local weapon_state=normal_146.weapon
-            local normal_drain=type(weapon_state)=='table' and weapon_state.failed~=true and weapon_state.interrupted~=true
-                and (weapon_state.stop_code=='STOP_NO_ACTIONABLE_WORK' or weapon_state.stop_reason=='mastery_cap_or_mastery_data_unavailable'
-                    or weapon_state.stop_code=='STOP_CURRENCY_RESERVE')
-            local cleanup_ok=type(cleanup_result)=='table' and cleanup_result.skipped~=true
-                and cleanup_result.batch_exhausted~=true
-                and cleanup_result.interrupted~=true
-                and (tonumber(cleanup_result.waiting) or 0)==0
-            if char=='' then return deferred('character_unavailable') end
-            if not normal_drain or not cleanup_ok then
-                return deferred('normal_batches_or_cleanup_not_settled')
+            if allow_final_mastery~=true or mod:get('h40_auto_craft117_enabled')~=true or not available() then
+                return {final_mastery_deferred=true,normal=normal_146}
             end
-            -- Wallet read is deliberately after every normal crafting/cleanup
-            -- mutation; never reuse the earlier purchase/Empower wallet quote.
-            return combined_wallets():next(function(wallet)
-                local fresh=type(wallet)=='table' and tonumber(wallet.credits)~=nil
-                    and tonumber(wallet.plasteel)~=nil and tonumber(wallet.diamantine)~=nil
-                local allowed,reason=Lifecycle.mastery_final_barrier146({
-                    context_current=context_is_current(mod,token),
-                    purchase_complete=purchase_phase_complete==true,
-                    progression_safe60=normal_drain,
-                    normal_cleanup_settled=cleanup_ok,
-                    replacement_unconfirmed=replacement_guard.abort_cleanup,
-                    curio_pending=CurioT436.outstanding(mod,char),
-                    account_guard_pending=callback('account_mutation_pending'),
-                    wallet_fresh=fresh,
-                    owner_current=tostring(current_character_id() or '')==char,
-                })
-                if not allowed then return deferred(reason) end
-                log_diagnostic(mod,'MASTERY_FINAL_PHASE_START phase=FINAL_MASTERY policy=post_normal_wallet')
-                local batches=0
-                local function final_batch()
-                    if not context_is_current(mod,token)
-                       or tostring(current_character_id() or '')~=char
-                       or callback('account_mutation_pending')~=false
-                       or CurioT436.outstanding(mod,char) then
-                        return Promise.resolved(deferred('normal_priority_or_native_intent_arrived'))
-                    end
-                    batches=batches+1
-                    return Lifecycle.run_mastery_route64(mod,token,curio_store,char,function()
-                        return context_is_current(mod,token)
-                            and callback('account_mutation_pending')==false
-                            and not CurioT436.outstanding(mod,char)
-                    end,false):next(function(r)
-                        log_diagnostic(mod,string.format('MASTERY_FINAL_BATCH index=%d writes=%d fodder=%d next_stage=%s reason=%s',
-                            batches,tonumber(r and r.writes) or 0,tonumber(r and r.fodder) or 0,
-                            tostring(r and r.next_stage),tostring(r and r.reason)))
-                        if r and r.blocked~=true and r.more_work==true and (tonumber(r.writes) or 0)>0 and batches<16 then
-                            return Lifecycle.auto_empower_weapons107(mod,token,curio_store,purchase_phase_complete,continue_authorized):next(function(next_power)
-                                if not next_power or next_power.failed or next_power.interrupted or next_power.stop_code=='STOP_UNCERTAIN_TRANSACTION' then
-                                    return {final_mastery=r,normal=normal_146,batches=batches,reason='power_reconciliation_pending60'}
-                                end
-                                normal_146.weapon=next_power
-                                return final_batch()
-                            end)
-                        end
-                        return {final_mastery=r,normal=normal_146,batches=batches}
-                    end)
-                end
-                return final_batch()
-            end):catch(function() return deferred('post_normal_wallet_or_mastery_error') end)
+            -- The same per-item route as owned maintenance obtains the owner
+            -- wallet and tests its actual debit immediately before dispatch.
+            return Lifecycle.run_mastery_route64(mod,token,curio_store,char,available,false):next(function(r)
+                return {final_mastery=r,normal=normal_146,batches=1}
+            end)
         end)
     end)
 end
