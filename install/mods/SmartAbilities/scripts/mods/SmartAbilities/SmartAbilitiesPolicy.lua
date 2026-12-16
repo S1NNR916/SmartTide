@@ -146,7 +146,7 @@ M.registry = {
     dauntless_whip = {class="dauntless",dynamic_slot=true,kind="dauntless_whip",setting="smart_dauntless_whip",gap=.75,budget=.55,faith_action="dauntless_whip",weapon="dauntless_whip",native_item="content/items/weapons/player/dauntless_whip"},
     dauntless_banner = {class="dauntless",dynamic_slot=true,kind="dauntless_banner",setting="smart_dauntless_banner",gap=2,budget=1.4,faith_action="place_predicted_unit",weapon="dauntless_banner",native_item="content/items/weapons/player/dauntless_banner"},
     dauntless_buff_drone = {class="dauntless",dynamic_slot=true,kind="dauntless_buff_drone",setting="smart_dauntless_buff_drone",gap=2,budget=.9,faith_action="place_predicted_unit",weapon="dauntless_area_buff_drone",native_item="content/items/weapons/player/dauntless_drone_area_buff"},
-    dauntless_syringe = {class="dauntless",dynamic_slot=true,kind="dauntless_syringe",setting="smart_dauntless_syringe",pending_route=true,weapon="dauntless_syringe",native_item="content/items/weapons/player/dauntless_syringe_p1_m1"},
+    dauntless_syringe = {class="dauntless",dynamic_slot=true,kind="dauntless_syringe",setting="smart_dauntless_syringe",gap=2,budget=.8,faith_action="use_syringe",weapon="dauntless_syringe",native_item="content/items/weapons/player/dauntless_syringe_p1_m1"},
     cryptic_chordclaw = { class = "cryptic", slot = "combat_ability", kind = "claw", setting = "smart_chordclaw", gap = 2.0, budget = 0.65 },
     cryptic_force_field = { class = "cryptic", slot = "grenade_ability", kind = "field", setting = "smart_force_field", gap = 6.0, budget = 0.38 },
     arc_grenade = { class = "cryptic", slot = "grenade_ability", kind = "arc", setting = "smart_arc_grenade", gap = 5.0, budget = 1.4, throwable = true, weapon = "arc_grenade" },
@@ -222,7 +222,7 @@ M.legacy = {
 
 -- Resolve the equipped slot without modifying the shared registry. The
 -- coordinator supplies the actual native identity and pool; fixed slots retain
--- their original qualification. A pending action contract is not permission.
+-- their original qualification.
 function M.resolve_definition33(id, class, slot)
     local d=M.registry[id]
     if not d or d.class~=class then return nil end
@@ -863,6 +863,30 @@ function M.faith_graph143(def,w)
     local start=ending and ending.action_end and ending.action_end.input_name
     local link=start and wield.allowed_chain_actions and wield.allowed_chain_actions[start]
     if not link or not i or not a[link.action_name] then return false end
+    if def.faith_action=="use_syringe" then
+        local function leads(name,key,dest)
+            local action=a[name]
+            local route=action and action.allowed_chain_actions and action.allowed_chain_actions[key]
+            return route and (route.action_name==dest or route[1] and route[1].action_name==dest)
+        end
+        local choose="action_select_lunge_or_use"
+        local use=a.action_use_syringe
+        local select=i.select_lunge_or_use
+        local first=select and select.input_sequence and select.input_sequence[1]
+        return start=="select_aim" and link.action_name=="action_select_aim"
+            and leads(link.action_name,"aim_start_close","action_aim_close")
+            and leads(link.action_name,"aim_start_lunge","action_aim_lunge")
+            and leads("action_aim_close","select_lunge_or_use",choose)
+            and leads("action_aim_lunge","select_lunge_or_use",choose)
+            and a.action_aim_close.kind=="target_ally" and a.action_aim_lunge.kind=="target_ally"
+            and first and first.input=="action_one_pressed" and first.value==true
+            and leads(choose,"lunge_start","action_lunge_start")
+            and leads(choose,"use_close","action_use_syringe")
+            and leads("action_lunge_start","use_close","action_use_syringe")
+            and use and use.kind=="use_syringe" and use.consume_ability_usage_cost==true
+            and use.use_lunge_target==true and use.self_use_if_no_target==false
+            and use.exit_without_target==true or false
+    end
     if def.faith_action=="dauntless_whip" then
         local aim=a.action_aim_left
         local auto=aim and aim.conditional_state_to_action_input and aim.conditional_state_to_action_input.auto_chain
@@ -893,7 +917,14 @@ function M.faith_opportunity143(s,def,a,near,mid)
     if not a or not finite(a.resource_payment) or not finite(a.resource)
         or a.resource<a.resource_payment then return end
     local allies=s.allies_near or 0
-    if def.kind=="dauntless_whip" then
+    if def.kind=="dauntless_syringe" then
+        local ally=s.syringe_ally143
+        if not ally or not ally.unit or ally.unit==s.unit then return end
+        if ally.down then return "syringe-revive",135,ally end
+        if finite(ally.hp) and ally.hp<.65 and (ally.hp<=.3 or mid.high>0 or near.unstaggered>=2) then
+            return "syringe-support",86+(1-ally.hp)*10,ally
+        end
+    elseif def.kind=="dauntless_whip" then
         if not finite(a.whip_range143) or not finite(a.whip_dot143) then return end
         local arc=count(s,a.whip_range143,a.whip_dot143)
         if arc.high>0 or arc.unstaggered>=2 then
@@ -915,7 +946,6 @@ end
 
 local function candidate(s, id, a, def, opts, stop20, urgent_only21)
     local memo21={}
-    if def.pending_route then return nil,"UNKNOWN_NATIVE_EVIDENCE:pending-route33" end
     if def.dynamic_slot then
         if a.resource_kind33~="resource" or a.pool~="combat_ability"
             or not finite(a.resource) or not finite(a.max_resource) or a.max_resource<=0
@@ -2299,7 +2329,7 @@ local function step(tx, o)
         out.owns = true
         -- Native quick Flash and Zealot knives fire from the CURRENT weapon
         -- on a single G edge. They never equip a grenade-slot weapon.
-        tx.phase = tx.def.throwable and "wield" or
+        tx.phase = tx.def.kind=="dauntless_syringe" and "item-wield" or tx.def.throwable and "wield" or
             ((tx.def.quick and tx.def.kind ~= "quick_flash") or tx.def.kind == "item_inject") and "item-wield" or
             tx.def.kind == "item_shield" and "item-wield" or
             (tx.def.kind == "item_assail" or tx.def.kind == "item_brain"
@@ -2310,6 +2340,19 @@ local function step(tx, o)
     end
     -- Item abilities are actual weapon actions. Only the checked source-game
     -- item templates are allowed. No camera turn and no unverified action graph.
+    if tx.phase=="item-wield" and tx.def.kind=="dauntless_syringe" then
+        local r=o.native_receipt19
+        if o.now-tx.phase_t>1.2 then return done(tx,"ally-aim-timeout",o.own_weapon==true) end
+        if not o.own_weapon or not r or not r.native_running
+            or (r.last_name~="action_aim_close" and r.last_name~="action_aim_lunge") then return out end
+        if not o.syringe_target143 then return out end
+        if not o.ready or not tx.target or o.syringe_target143~=tx.target then
+            return done(tx,"ally-no-longer-eligible",true)
+        end
+        tx.phase="observe";tx.phase_t=o.now
+        out.inputs.action_one_pressed=true;out.owns=true
+        return out
+    end
     if tx.phase == "item-wield" then
         if not o.own_weapon then
             if o.now - tx.phase_t > 1.2 then return done(tx, "item-equip-unconfirmed", false) end
@@ -2673,7 +2716,7 @@ local function step(tx, o)
         -- success or artificial 2.8s channel cancellation.
         if tx.def.kind~="item_relic" and not native_terminal_wait
             and o.now - tx.phase_t > 2.8 and (not tx.action_observed or needs_receipt) then
-            return done(tx, "unconfirmed", o.own_weapon and ((tx.def.quick and tx.def.kind~="quick_flash")
+            return done(tx, "unconfirmed", o.own_weapon and (tx.def.kind=="dauntless_syringe" or (tx.def.quick and tx.def.kind~="quick_flash")
                 or tx.def.kind == "item_inject" or tx.def.kind == "item_assail"
                 or tx.def.kind == "item_brain" or tx.def.kind == "item_chain"))
         end

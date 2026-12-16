@@ -1202,6 +1202,7 @@ function M.install(mod, h)
         return original
     end
     local function gather(ctx, s, pw, selected_options, stop19, reuse21, capture21, defer21)
+        s.syringe_ally143=nil
         s.holy_area49=nil -- never retain a stale liquid witness
         s._grenade_motion25=nil -- refresh only with this bounded sensor snapshot
         local open = selected_options and selected_options.penance_ids or {}
@@ -1236,6 +1237,22 @@ function M.install(mod, h)
         local gs = call(state and state.game_session, "game_session")
         local friendly_ids = {}
         local players = call(Managers.player, "players") or {}
+        local syringe=s.abilities and s.abilities.dauntless_syringe
+        local sighted
+        if syringe and syringe.ready and WT then
+            local dash=call(ext(ctx.unit,"talent_system"),"has_special_rule","allow_dash")
+            local actions=WT.dauntless_syringe and WT.dauntless_syringe.actions
+            local aim=actions and (dash and actions.action_aim_lunge or actions.action_aim_close)
+            local template=aim and aim.smart_targeting_template
+            local precision=template and template.precision_target
+            if precision and finite(precision.max_range) and finite(precision.min_range) then
+                local ok,hit,point,distance,_,actor=pcall(PhysicsWorld.raycast,pw,eye,facing,precision.max_range,
+                    "closest","types","both","collision_filter",precision.collision_filter)
+                if ok and hit and actor and finite(distance) and distance>=precision.min_range and los(pw,eye,point) then
+                    sighted=Actor.unit(actor)
+                end
+            end
+        end
         local holy49=s.abilities and s.abilities.dauntless_holy_grenade
         local prayer=s.abilities and s.abilities.dauntless_prayer
         local prayer_rules=prayer and prayer.ready==true and prayer.active==false and TalentSettings26 and TalentSettings26.dauntless
@@ -1284,6 +1301,11 @@ function M.install(mod, h)
                         and qualifying_holy_fire33(v,stop19)==true then
                         s.holy_area49={x=v.x,y=v.y,z=v.z,distance=distance,recipient=u}
                     end
+                end
+                if u==sighted and u~=ctx.unit and HEALTH_ALIVE and HEALTH_ALIVE[u] and native_alive(u) then
+                    local state_name=native_component_field(comp(u,"character_state"),"state_name")
+                    s.syringe_ally143={unit=u,down=state_name=="knocked_down",
+                        hp=call(ext(u,"health_system"),"current_health_percent")}
                 end
                 if u ~= ctx.unit and Vector3.length(v - feet) <= 12 then
                     s.allies_near = s.allies_near + 1
@@ -2102,7 +2124,7 @@ function M.install(mod, h)
             snapshot.grenade_manual_dot=o.grenade_manual_dot
             snapshot.grenade_auto_dot=o.grenade_auto_dot
         end
-        for _, d in pairs(P.registry) do if not d.pending_route then o[d.setting] = option(d.setting, true) end end
+        for _, d in pairs(P.registry) do o[d.setting] = option(d.setting, true) end
         if not option("smart_penance_ability_focus", true) or not snapshot then return o end
         local advisor = module("PenanceAdvisor")
         local penance = advisor and advisor.smart_auto_penance
@@ -2409,6 +2431,7 @@ function M.install(mod, h)
         local activation24 = P.activation_input24(def,a)
         if not activation24 then return false end
         local keys = { activation24 }
+        if def.kind=="dauntless_syringe" then keys[#keys+1]="action_one_pressed" end
         if def.throwable then
             if throw_mode == "overhand" then
                 keys[#keys + 1] = "action_one_pressed"
@@ -5478,6 +5501,8 @@ function M.install(mod, h)
             structural_manual18=s.structural_manual or s.block_hold,
             schema_ok = schema(cache, lookup, index, tx.def, a, tx.throw_mode, ws,tx.strategy), ready = a and a.ready == true,
             resource_spent = resource_spent, action_observed = action_observed,
+            syringe_target143=own and tx.def.kind=="dauntless_syringe"
+                and native_component_field(comp(ctx.unit,"action_module_target_finder"),"target_unit_1") or nil,
             native_receipt19=mod._sa_settlement19.read(tx),
             owned_native_action24=ordinary_observed24==true,
             owned_native_terminal18=ordinary_terminal18==true,

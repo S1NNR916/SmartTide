@@ -5,7 +5,7 @@ end
 local P=ability_module("Policy")
 P.set_resource142(ability_module("Resource"))
 local dummy={}
-setmetatable(dummy,{__index=function()return dummy end,__call=function()return {}end})
+setmetatable(dummy,{__index=function()return dummy end,__call=function()return {allowed_chain_actions={}}end})
 local env={table={add_missing=function()end},require=function()return dummy end,math=math,
     Vector3Box=function()return {}end,Vector3=function()return {}end}
 local function weapon(name)
@@ -75,3 +75,34 @@ for _,slot in ipairs({"grenade_ability","combat_ability"}) do
     s.enemies[1].visible=true;s.enemies[1].distance=6;assert(#P.candidates(s,{})==0)
 end
 print("PASS native Whip automatic left chain, focused cone, distance and no repeated hold")
+for _,slot in ipairs({"grenade_ability","combat_ability"}) do
+    local s,a,d=sample("dauntless_syringe",slot,75)
+    local w=weapon(d.weapon)
+    assert(P.faith_graph143(d,w))
+    w.actions.action_use_syringe.self_use_if_no_target=true
+    assert(not P.faith_graph143(d,w))
+    assert(#P.candidates(s,{})==0)
+    local ally={unit={},hp=1}
+    s.syringe_ally143=ally
+    assert(#P.candidates(s,{})==0)
+    ally.down=true
+    for _,aim in ipairs({"action_aim_close","action_aim_lunge"}) do
+        local tx,o,keys=start(s,a,d)
+        assert(tx.target==ally.unit and not keys.action_one_pressed)
+        o.now=2.2;o.own_weapon=true;o.native_receipt19={native_running=true,last_name=aim}
+        assert(not next(P.step(tx,o).inputs))
+        o.syringe_target143={}
+        local changed=P.step(tx,o)
+        assert(changed.done and changed.restore and not changed.completed)
+        ally.down=false;ally.hp=.2
+        tx,o=start(s,a,d)
+        o.now=2.3;o.own_weapon=true;o.native_receipt19={native_running=true,last_name=aim}
+        o.syringe_target143=ally.unit
+        assert(P.step(tx,o).inputs.action_one_pressed)
+        assert(not next(P.step(tx,o).inputs))
+        o.resource_spent=true;assert(not P.step(tx,o).done)
+        o.native_receipt19={completed=true,ability_paid=true}
+        assert(P.step(tx,o).completed)
+    end
+end
+print("PASS ally Syringe close/lunge, both slots, invalid recipient, exactly one selection and receipt")

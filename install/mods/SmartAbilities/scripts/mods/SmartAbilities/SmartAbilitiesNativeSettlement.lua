@@ -731,6 +731,9 @@ local function activation_select(mod,handler,id,objects,name,settings,raw,t,tran
         elseif c.current_action_name==r.last_name and transition=="chain" and o.lane.running_action then
             if type(automatic)=="string" and not raw then
                 allowed=chains and chain_name(chains[automatic],name)
+            elseif tx.id=="dauntless_syringe" and r.syringe_press143==tx.target and tx.target
+                and raw=="action_one_pressed" and name=="action_select_lunge_or_use" then
+                allowed=chains and chain_name(chains.select_lunge_or_use,name)
             elseif r.release_owned and raw==tx.def.slot.."_hold" and chains and not tx.passive19 then
                 for input,entry in pairs(chains) do
                     local config=o.template.action_inputs and o.template.action_inputs[input]
@@ -768,7 +771,14 @@ local function activation_select(mod,handler,id,objects,name,settings,raw,t,tran
         final=name=="action_place" and settings.unit_template_name==tx.id and r.release_owned and consume==true
     end
     if r.kind=="place_deployable" and final then final=name=="action_release" end
-    if r.kind=="use_syringe" and final then final=name=="action_use_self" and settings.self_use==true end
+    if r.kind=="use_syringe" and final then
+        if tx.id=="dauntless_syringe" then
+            final=name=="action_use_syringe" and r.syringe_press143==tx.target and tx.target~=nil
+                and settings.use_lunge_target==true and settings.self_use_if_no_target==false and consume==true
+        else
+            final=name=="action_use_self" and settings.self_use==true
+        end
+    end
     r.pending_name=name;r.pending_context=next_context(c.action_context_id)
     r.pending_start=t;r.pending_final=final==true
     if final and r.kind=="dauntless_prayer" then M.prayer_effect_snapshot35(r,o,settings,tx.unit,true) end
@@ -790,7 +800,12 @@ local function activation_action(mod,r,tx,action,pending)
     if r.quick and action._ability_type~=tx.def.slot then return end
     -- ActionZealotChannel inherits ActionAbilityBase, not ActionWeaponBase.
     if r.kind=="ordinary" and (action._ability~=o.selected or action._weapon_extension~=o.weapon) then return end
-    if r.kind=="dauntless_prayer" and name=="action_pray"
+    -- ActionTargetAlly inherits ActionBase and has no weapon or weapon template fields.
+    if tx.id=="dauntless_syringe" and (name=="action_aim_close" or name=="action_aim_lunge") then
+        if action._action_settings.kind~="target_ally" or action._ability_type~=tx.def.slot
+            or (action._weapon_action_component~=o.read and action._weapon_action_component~=o.write)
+            or action._action_module_target_finder_component~=o.data:write_component("action_module_target_finder") then return end
+    elseif r.kind=="dauntless_prayer" and name=="action_pray"
         or r.kind=="dauntless_whip" and name=="action_whip_left" then
         if action._weapon_extension~=o.weapon or action._weapon_action_component~=o.read
             or action._ability_type~=tx.def.slot then return end
@@ -4726,6 +4741,7 @@ function M.install(mod)
         local r,tx=guarded(special_action,action,"use_syringe")
         if not r then return func(action,dt,t,time_in_action,...) end
         local before=action._did_use
+        local ally=tx.id=="dauntless_syringe" and guarded(action._target_unit,action)
         local inventory=r.refs.data:read_component("inventory")
         local previous_slot=inventory.previously_wielded_weapon_slot
         local settings=action._action_settings
@@ -4733,7 +4749,9 @@ function M.install(mod)
         r.cost_scope=true
         local result=func(action,dt,t,time_in_action,...)
         r.cost_scope=nil
-        if current(mod,r,tx) and action._did_use==true and settings.self_use==true then
+        if current(mod,r,tx) and before==false and action._did_use==true and ally and ally==tx.target then
+            r.syringe_used=true
+        elseif current(mod,r,tx) and action._did_use==true and settings.self_use==true then
             if before==false then r.syringe_used=true end
             if r.syringe_used and finite(remove_at) and finite(time_in_action) and time_in_action>=remove_at
                 and (previous_slot=="slot_primary" or previous_slot=="slot_secondary")

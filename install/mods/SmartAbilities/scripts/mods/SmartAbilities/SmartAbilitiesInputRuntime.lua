@@ -230,7 +230,9 @@ function M.bind(d)
         local shield_release18=input_phase25=="item-wield" and tx.def.kind=="item_shield"
             and staged.combat_ability_hold==false
         if input_phase25=="item-wield" then
-            if shield_release18 then
+            if tx.def.kind=="dauntless_syringe" and staged.action_one_pressed==true then
+                item_input25,item_raw25="select_lunge_or_use","action_one_pressed"
+            elseif shield_release18 then
                 item_input25,item_raw25="place_force_field","combat_ability_hold"
             elseif tx.def.kind=="item_missile" and staged.action_one_pressed==true then
                 item_input25,item_raw25="shoot_charge","action_one_pressed"
@@ -255,7 +257,27 @@ function M.bind(d)
             local current_template25=native_component_field(component25,"template_name")
             local weapon25=ext(ctx.unit,"weapon_system")
             local exact=true
-            if shield_release18 then
+            if tx.def.kind=="dauntless_syringe" then
+                local r=mod._sa_settlement19.read(tx)
+                local ae=ext(ctx.unit,"ability_system")
+                local pool=call(ae,"get_target_ability_resource_pool",tx.def.slot)
+                local cost=call(ae,"get_ability_resource_cost_per_use",tx.def.slot)
+                local balance=pool=="combat_ability" and call(ae,"remaining_ability_resource",pool)
+                local free=call(ext(ctx.unit,"buff_system"),"has_keyword","free_ability_use")
+                local hp=call(ext(tx.target,"health_system"),"current_health_percent")
+                local down=native_component_field(comp(tx.target,"character_state"),"state_name")=="knocked_down"
+                exact=own and not attack and not block and tx.target and tx.target~=ctx.unit
+                    and HEALTH_ALIVE and HEALTH_ALIVE[tx.target] and (down or finite(hp) and hp<.65)
+                    and r and r.native_running and not r.syringe_press143
+                    and (r.last_name=="action_aim_close" or r.last_name=="action_aim_lunge")
+                    and native_component_field(component25,"current_action_name")==r.last_name
+                    and native_component_field(component25,"action_context_id")==r.last_context
+                    and native_component_field(component25,"slot_name")=="slot_"..tx.def.slot
+                    and native_component_field(comp(ctx.unit,"action_module_target_finder"),"target_unit_1")==tx.target
+                    and call(ae,"equipped_ability_name",tx.def.slot)==tx.id
+                    and call(ae,"can_use_ability",tx.def.slot)==true and pool==tx.pool
+                    and finite(balance) and balance>=0 and (free==true or finite(cost) and cost>=0 and balance>=cost)
+            elseif shield_release18 then
                 local aim=tx._sa_shield_aim18
                 local placement=comp(ctx.unit,"action_place")
                 exact=aim~=nil and weapon25 and weapon25._action_handler==aim.handler
@@ -283,7 +305,7 @@ function M.bind(d)
                 tx._sa_admission24=admitted25==false and "DENIED" or "UNKNOWN"
                 tx._sa_admission_reason24="native-item-stage-not-admitted25"
                 if bridge_detail24 then bridge_emit146("INPUT_REJECTED",tx,now) end
-                local rejected={why="native-item-stage-not-admitted25",restore=false,completed=false}
+                local rejected={why="native-item-stage-not-admitted25",restore=own and tx.def.kind=="dauntless_syringe",completed=false}
                 if shield_release18 then
                     local cancelled=grenade_cancel25(tx,rejected,s,ctx,ws,cache,lookup,index,now,attack,block)
                     if cancelled~=nil then return cancelled end
@@ -352,7 +374,9 @@ function M.bind(d)
         end
         -- Passive receipt request is stamped only on the already admitted edge.
         -- No new input writer or synthetic resource consumption.
-        if mod._sa_settlement19 and (item_input25 or grenade_release25) then
+        if item_input25=="select_lunge_or_use" then
+            tx._sa_settlement19.syringe_press143=tx.target
+        elseif mod._sa_settlement19 and (item_input25 or grenade_release25) then
             local input19,raw19=item_input25,item_raw25
             if grenade_release25 then input19,raw19=grenade_input25,grenade_raw25 end
             mod._sa_settlement19.capture(tx,input19,raw19,commit_fixed24)
