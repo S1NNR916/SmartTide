@@ -56,3 +56,26 @@ do
     assert(admit("high",1,1,1) and not admit("high",1,2,2) and admit("high",1,2,3))
     print("PASS mastiff capacity, cluster, reserve and rescue")
 end
+do
+    local tempo=module("SmartMelee","SmartMeleeTempo")
+    local a={enabled=true,melee=true,exact=true,soft=true,geometry=true,blockable=true,
+        finish=.36,chain_wait=.4,lead=.08,tti=.6}
+    assert(tempo.finish_window(a))
+    a.tti=.50
+    assert(not tempo.finish_window(a))
+    a.tti=.6
+    a.other_threat=true
+    assert(not tempo.finish_window(a))
+    local rec={family="melee",target_me=true,committed=true,intersects=true,is_horde=true,timing_confidence="exact"}
+    local plan={wait=.08,lead=.06}
+    for _,kind in ipairs({"windup","sweep"}) do
+        assert(not tempo.guard_due(rec,kind,plan,.45,.18))
+        assert(tempo.guard_due(rec,kind,plan,.22,.18))
+        rec.hard_disabler=true
+        assert(tempo.guard_due(rec,kind,plan,.45,.18))
+        rec.hard_disabler=false
+    end
+    plan.too_late=true
+    assert(tempo.guard_due(rec,"windup",plan,.45,.18))
+    print("PASS finish, native guard budget and emergency priority")
+end

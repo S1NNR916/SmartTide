@@ -1636,7 +1636,6 @@ parts[4] = function(shared)
         if not finish_finite(step) or step<=0 then return finish_reject("damage_window_unknown") end
         local finish=(window_end-elapsed-offset)/scale+step
         if finish<=0 then return finish_reject("window_ended") end
-        if finish>0.16 then return finish_reject("window_too_long") end
         if rec.hard_disabler then return finish_reject("hard_threat") end
         if rec.timing_confidence~="exact" then return finish_reject("timing_unknown") end
         if rec.is_horde~=true then return finish_reject("not_soft") end
@@ -4330,7 +4329,7 @@ parts[14] = function(shared)
             -- intersect us, must not consume multi-threat defense ownership or
             -- suppress a legal first melee contact. Do not confuse nearby
             -- horde proximity with native targeted attack commitment.
-            if left and rec.alive~=false and rec.committed==true
+            if left and mod._sd_live_local_attack146(rec,now) and rec.committed==true
                 and rec.target_me==true and rec.intersects==true
                 and left>0 and left<=CFG.MELEE_MULTI_TTI
                 and not mod._sd_protected_ordinary_r7(ctx,rec) then

@@ -16,13 +16,25 @@ function M.finish_window_values(enabled,manual_block,melee,exact,soft,geometry,h
     if other_threat then return false,"other_threat" end
     if not blockable then return false,"blockability" end
     if not finite(finish) or finish<0 then return false,"damage_window_unknown" end
-    if finish>0.16 then return false,"window_too_long" end
     if not finite(wait) or wait<0 then return false,"chain_wait_unknown" end
     if not finite(lead) or lead<0 or not finite(tti) or tti<=0 then return false,"timing_unknown" end
     -- Both intervals are measured from the current native observation. The
     -- block transition must be legal; do not treat a future guess as admission.
     if math.max(finish,wait)+lead+0.05<tti then return true,"accepted" end
     return false,"timing_budget"
+end
+-- Leave an ongoing windup/sweep in control until the next reachable guard
+-- transition plus the measured reaction window would consume the budget.
+function M.guard_due(rec,kind,plan,tti,window)
+    if kind~="windup" and kind~="sweep" then return true end
+    if not rec or rec.family~="melee" or rec.is_horde~=true or rec.hard_disabler
+        or rec.timing_confidence~="exact" or rec.target_me~=true or rec.intersects~=true
+        or rec.committed~=true or not plan or plan.too_late then return true end
+    local tags=rec.tags or {}
+    if tags.elite or tags.special or tags.monster or tags.witch or tags.captain or tags.cultist_captain then return true end
+    if not finite(tti) or not finite(window) or window<=0 or not finite(plan.wait)
+        or plan.wait<0 or not finite(plan.lead) or plan.lead<0 then return true end
+    return tti<=plan.wait+math.max(window,plan.lead)
 end
 function M.finish_window(a)
     return M.finish_window_values(a.enabled,a.manual_block,a.melee,a.exact,a.soft,a.geometry,a.hard,a.other_threat,

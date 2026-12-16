@@ -188,6 +188,21 @@ return function(shared)
         return ok and not expired and valid==true and value==true
     end
 
+    local function guard_due(t,ws,rec,plan,tti,multi)
+        local policy=mod._melee49_policy
+        if not policy or not policy.guard_due or not plan or not ws.melee
+            or not _opt("smart_melee_aggressive_v49",true) or mod._physical_rmb_held
+            or mod._pending_block_unit or not _current_action_settings then return true end
+        local action=_current_action_settings(ws)
+        if not action then return true end
+        local window=_melee_engage_window(rec,plan,multi)
+        if policy.guard_due(rec,action.kind,plan,tti,window) then return true end
+        -- Never give away the last legal guard edge. The native projection
+        -- checks the next fixed sample, branch expiry and action end.
+        local next_wait=_chain_wait(ws,"block",t,"action_block",0)
+        return not witness_time146(next_wait) or next_wait<0 or next_wait+window>=tti
+    end
+
     function _arbiter(t, ctx)
         -- A previous selected witness may survive just long enough for the
         -- real input parser and ActionHandler to observe its action generation.
@@ -421,7 +436,8 @@ return function(shared)
                     response=mod.smart_global_threat146.response146(top,t,{
                         defense_admitted=legal,defense_start_s=defense_start})
                 end
-                if legal and response=='DEFEND_CANDIDATE' and not block_hold_active
+                local due=guard_due(t,ws,top,native_plan,top_tti,(mod._summary.melee_count or 0)>1)
+                if legal and due and response=='DEFEND_CANDIDATE' and not block_hold_active
                     and (mod._summary.melee_count or 0)==1 and not (top.tags and top.tags.witch)
                     and _can_parry then
                     local parry,plan,alternative=_can_parry(ctx,ws,top)
@@ -432,7 +448,7 @@ return function(shared)
                         return
                     end
                 end
-                if legal and response=='DEFEND_CANDIDATE' then
+                if legal and due and response=='DEFEND_CANDIDATE' and mod._sd_heuristic_block_gate_open(top,t) then
                     mod._auto_block_required=true
                     mod._block_reason=top
                     _arm_block_hold(t,top,(mod._summary.melee_count or 0)>1,top_tti)
@@ -684,6 +700,10 @@ return function(shared)
 
         local melee = mod._summary.melee
         local melee_tti=threat_time(melee,t)
+        if melee_tti and (melee.target_me~=true or melee.intersects~=true or melee.committed~=true
+            or mod._sd_live_local_attack146 and not mod._sd_live_local_attack146(melee,t)) then
+            melee_tti=nil
+        end
         if melee_tti and melee~=finish_checked and type(mod._melee49_finish)=="function"
             and optional_finish20(ctx,ws,melee,t) then return end
         if melee_tti and type(CFG.MELEE_MONITOR_TTI)=="number"
@@ -697,6 +717,10 @@ return function(shared)
             if count >= 2 then
                 local cause = earliest or melee
                 local cause_tti=earliest and threat_time(earliest,t) or melee_tti
+                if blockable==count and not guard_due(t,ws,cause,block_plan,cause_tti,true) then
+                    mod._sd_bump("melee_guard_wait_native_window")
+                    return
+                end
                 if _melee_horde_push_possible(ctx, ws, cause, count, t) then
                     _arm_input_veto(t, math.min(0.26, math.max(0.16, cause_tti + 0.04)))
                     _arm_auto_push(cause, "melee", t)
@@ -756,6 +780,12 @@ return function(shared)
             -- Single, well-measured non-horde swing: use a real weapon parry when the CURRENT
             -- template exposes it and timing is provably ready. Veto LMB for the tiny critical
             -- window so the parry edge cannot lose to a queued attack.
+            local single_plan = _opt("auto_block", true) and mod._sd_high_confidence_auto_block(ctx, ws, melee)
+                and _block_plan(ctx, ws, melee, t) or nil
+            if count<=1 and not guard_due(t,ws,melee,single_plan,melee_tti,false) then
+                mod._sd_bump("melee_guard_wait_native_window")
+                return
+            end
             if count <= 1 and not (melee.tags and melee.tags.witch) then
                 local parry,plan,alternative=_can_parry(ctx,ws,melee)
                 if alternative then return end
@@ -769,8 +799,6 @@ return function(shared)
             mod._sd_bump("melee_windows")
             if not ws.melee then mod._sd_bump("melee_while_ranged") end
             mod._sd_bump("block_considered")
-            local single_plan = _opt("auto_block", true) and mod._sd_high_confidence_auto_block(ctx, ws, melee)
-                and _block_plan(ctx, ws, melee, t) or nil
             if not single_plan then
                 mod._sd_bump("block_no_plan")
                 if not ws.melee then mod._sd_bump("block_no_plan_ranged")
