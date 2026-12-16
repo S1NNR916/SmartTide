@@ -357,22 +357,20 @@ function Operations.configure(mod,state,store,guard,acquire,release,current)
         end
         local lease=acquire("inventory_policy")
         if not lease then return false end
-        state.policy_lease=lease
-        local function finish(success)
-            if state.policy_lease==lease then
-                if success==true and a.kind=="build" and state.account_key==s.account then
-                    state.builds[a.id]=a.record
-                end
+        -- One arbiter token for the native write only. Never hold it while
+        -- fetching the updated inventory, profile or sticker book.
+        local function settled()
+            if lease then
                 release("inventory_policy",lease)
-                state.policy_lease=nil
+                lease=nil
             end
-            return success==true
         end
         local ok,work=pcall(function()
             if a.kind=="favorite" then
                 local favorites=mod:io_dofile(root.."BetterInventory_favorite_integration")
                 local n=favorites.favorite_purchase_items(mod,{{uuid=a.id}},"automatic_curio_godroll_favorite",a.owner)
                 if n>0 then guard.changed() end
+                settled()
                 return Promise.resolved(n>0)
             end
             local dispatched,promise=Controller.dispatch_selected(b,a,{preset=preset,protection=function()
@@ -382,17 +380,28 @@ function Operations.configure(mod,state,store,guard,acquire,release,current)
             if not dispatched then return false end
             guard.changed()
             return promise:next(function(result)
+                settled()
                 if state.account_key~=s.account then return false end
                 if Managers.data_service.gear and Managers.data_service.gear.invalidate_gear_cache then
                     Managers.data_service.gear:invalidate_gear_cache()
                 end
-                return readback(b,inv,s,a,result)
+                local result_read=readback(b,inv,s,a,result)
+                if type(result_read)=="table" and result_read.next then return store.read_optional(result_read) end
+                return result_read
             end)
         end)
-        if not ok or not work then return finish(false) end
-        return work:next(finish):catch(function(err)
-            if mod.warning then mod:warning("%s",tostring(err)) end
-            return finish(false)
+        if not ok or not work then settled() return false end
+        return work:next(function(success)
+            settled()
+            if success==true and a.kind=="build" and state.account_key==s.account then
+                state.builds[a.id]=a.record
+            end
+            return success==true
+        end):catch(function(err)
+            settled()
+            local code=type(err)=="table" and (err.code or err.status)
+            if mod.warning then mod:warning("Automatic %s failed (%s)",a.kind,tostring(code or "native error")) end
+            return false
         end)
     end
     function runtime.dispatch(s,a)

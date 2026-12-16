@@ -629,7 +629,6 @@ end
 AccountMutationGuard.configure({
 	mod = mod,
 	auto_crafter = AutoCrafter,
-	additional_busy = CurioAcquisition.consecration_busy,
 	-- Promise callbacks release these; a backend logout cancels them all.
 	logout_resets = {
 		curio = CurioAcquisition.on_backend_logout,
@@ -698,7 +697,7 @@ do
 end
 
 if type(CurioAcquisition.set_consecration_dependencies) == "function" then
-	CurioAcquisition.set_consecration_dependencies(mod, AccountMutationGuard, Features.acquire_account_operation, Features.release_account_operation)
+	CurioAcquisition.set_consecration_dependencies(mod, AccountMutationGuard, Features.acquire_account_operation, Features.release_account_operation, Features.discard_owner)
 end
 
 AutoCrafter.configure({

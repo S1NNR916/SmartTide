@@ -17,7 +17,7 @@ end
 local Consecration = get_mod("BetterInventory"):io_dofile("BetterInventory/scripts/mods/BetterInventory/BetterInventory_curio_consecration")
 local CurioAcquisition = {}
 local Operations=get_mod("BetterInventory"):io_dofile("BetterInventory/scripts/mods/BetterInventory/BetterInventory_operations")
-local runtime={}
+local runtime={writing=function() return false end}
 local ports={}
 local approval={}
 
@@ -1470,9 +1470,8 @@ CurioAcquisition.on_backend_logout = function()
 	local pass = state.purchase_pass
 	if pass then pcall(pass.abandon) end
 	state.purchase_requests_inflight = 0
-    if state.policy_lease then runtime.release("inventory_policy",state.policy_lease) end
     state.optional={} state.work=nil state.coverage=nil
-    state.policy_lease=nil state.rotation_history=nil state.builds={} state.purchases={} state.last_tracks=nil approval={}
+    state.rotation_history=nil state.builds={} state.purchases={} state.last_tracks=nil approval={}
 	pcall(Consecration.on_backend_logout)
 	CurioAcquisition.cancel()
 end
@@ -1517,7 +1516,8 @@ CurioAcquisition.set_character_options_refresh_callback = function(callback)
 	return CurioProfiles.set_character_options_refresh_callback(callback)
 end
 
-CurioAcquisition.set_consecration_dependencies = function(mod, guard, acquire, release)
+CurioAcquisition.set_consecration_dependencies = function(mod, guard, acquire, release, owner)
+    runtime.writing=function() return owner and owner()=="inventory_policy" end
     ports.revision=guard.revision
     runtime.changed=guard.changed
     local operations=Operations.configure(mod,state,CurioStore,guard,acquire,release,context_is_current)
@@ -1544,9 +1544,6 @@ CurioAcquisition.set_consecration_dependencies = function(mod, guard, acquire, r
         if state.last_tracks and state.mastery_revision==guard.revision() then return state.last_tracks end
         return nil,"MASTERY_READ_PENDING"
     end
-    mod.penance_receipt_hold84=function()
-        if state.policy_lease or state.purchase_requests_inflight>0 then return "inventory_write_in_progress" end
-    end
     mod.approve_automatic_discard=function(item)
         local id=item and item.gear_id
         local row=item and rawget(item,"__gear")
@@ -1568,7 +1565,7 @@ CurioAcquisition.set_consecration_dependencies = function(mod, guard, acquire, r
         end,
 		guard = guard, acquire = acquire, release = release,
 		context = function()
-			if not backend_ready() or state.started or state.policy_lease or state.purchase_requests_inflight > 0 then return end
+			if not backend_ready() or state.started or runtime.writing() or state.purchase_requests_inflight > 0 then return end
             if Managers.progression and Managers.progression.is_fetching_session_report and Managers.progression:is_fetching_session_report() then return end
 			local party = Managers and Managers.party_immaterium
 			if party and type(party.is_in_matchmaking) == "function" and party:is_in_matchmaking() then return end
@@ -1646,7 +1643,7 @@ CurioAcquisition.update = function(mod, dt, automatic_discard_busy)
     CurioStore.step(state)
     if state.started then
         state.scan_clock=(state.scan_clock or 0)+update_dt
-        if state.scan_clock>45 and not state.policy_lease and state.purchase_requests_inflight==0 then
+        if state.scan_clock>45 and not runtime.writing() and state.purchase_requests_inflight==0 then
             state.token=state.token+1
             reset_read_requests()
             finish_pass(5)
@@ -1743,7 +1740,7 @@ CurioAcquisition.update = function(mod, dt, automatic_discard_busy)
 	end
 
 	Consecration.update(mod, update_dt, automatic_discard_busy or state.started or state.purchase_requests_inflight > 0)
-	if Consecration.busy() or state.policy_lease then return end
+	if Consecration.busy() or runtime.writing() then return end
 
     if state.completed then
         state.wait=(state.wait or 2)-update_dt
@@ -1856,12 +1853,12 @@ end
 CurioAcquisition.consecration_busy = Consecration.busy
 
 CurioAcquisition.account_mutation_inflight = function()
-	return state.policy_lease~=nil or state.purchase_requests_inflight > 0 or Consecration.mutation_inflight()
+	return not not (runtime.writing() or state.purchase_requests_inflight > 0 or Consecration.mutation_inflight())
 end
 
 CurioAcquisition.defer_for_account_operation = function(mod)
-	if state.policy_lease or state.purchase_requests_inflight > 0 or Consecration.mutation_inflight() then
-		return false, "automatic Curio acquisition has a purchase request in flight"
+	if CurioAcquisition.account_mutation_inflight() then
+		return false, "automatic inventory mutation in flight"
 	end
 
 	Consecration.cancel()
