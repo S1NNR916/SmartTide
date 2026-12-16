@@ -754,7 +754,7 @@ local function scan_candidates(mod,token,minimum_rotation_boundary_ms,processed_
         if not p or not s.target then return s end
         local now=server_time()
         state.catalogue_rest=state.catalogue_rest or {}
-        local rest=state.catalogue_rest[p.character_id]
+        local rest=state.catalogue_rest[p.character_id] or state.catalogue_until
         if rest and now and now<rest and mod:get("automatic_curio_once_per_store_rotation")~=false
             and not s.frontier.paid and state.catalogue_revision==revision then return s end
         if now and state.catalogue_until and now>=state.catalogue_until and mod:get("automatic_curio_rescan_on_store_refresh")==false then return s end
@@ -781,7 +781,7 @@ local function scan_candidates(mod,token,minimum_rotation_boundary_ms,processed_
                             for _,offer in ipairs(front.data[name] or {}) do
                                 tick()
                                 local ok,c=pcall(normalized_offer,mod,p,offer,s.diagnostics,route,s)
-                                if not ok then s.diagnostics.offer_errors=s.diagnostics.offer_errors+1 end
+                                if not ok then complete=false s.diagnostics.offer_errors=s.diagnostics.offer_errors+1 end
                                 if not ok and s.diagnostics.offer_errors_logged<MAX_OFFER_ERROR_LOGS_PER_SCAN then
                                     s.diagnostics.offer_errors_logged=s.diagnostics.offer_errors_logged+1
                                     log_info(mod,"Unreadable offer: "..error_text(c))
@@ -790,6 +790,7 @@ local function scan_candidates(mod,token,minimum_rotation_boundary_ms,processed_
                                     local k=candidate_key(c)
                                     local reserve=Reserve.policy_for_purchase(c)
                                     local blocked=processed_offer_keys[k]
+                                    if not blocked then complete=false end
                                     if not seen[k] and not blocked and (not wallet or wallet[c.currency]==nil
                                         or Reserve.can_spend_single_for(c.currency,wallet[c.currency],c.price,reserve,c)) then
                                         seen[k]=true
@@ -804,11 +805,20 @@ local function scan_candidates(mod,token,minimum_rotation_boundary_ms,processed_
                     end
                 end
                 if now and complete and #s.candidates==0 and s.rotation_boundary_ms then
-                    if state.catalogue_revision~=revision then state.catalogue_rest={} end
+                    if state.catalogue_revision~=revision then
+                        state.catalogue_rest={}
+                        state.catalogue_until=nil
+                    end
                     state.catalogue_revision=revision
                     state.catalogue_rest[p.character_id]=s.rotation_boundary_ms
+                    local boundary=s.rotation_boundary_ms
+                    for _,profile in ipairs(s.eligible) do
+                        local last=state.catalogue_rest[profile.character_id]
+                        if not last or last<=now then boundary=nil break end
+                        boundary=math.min(boundary,last)
+                    end
+                    s.finished_rotation=boundary
                 end
-                state.catalogue_until=state.catalogue_until or s.rotation_boundary_ms
                 -- Use the same order for every comparison in this sort.
                 local pressure={plasteel=0,diamantine=0}
                 if wallet and s.priority~="plasteel_first" and s.priority~="diamantine_first" then

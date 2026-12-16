@@ -33,7 +33,7 @@ local STORE_ROTATION_GRACE_MS = 5000
 local MAX_PENDING_REPORT_ITEMS = 8
 local MAX_PENDING_REPORTS = 8
 local MAX_ERROR_TEXT_LENGTH = 1000
-local ROTATION_HISTORY_SETTING_ID = "_automatic_curio_rotation_history"
+local ROTATION_HISTORY_SETTING_ID = CurioLedger.setting_id
 
 local state = {
     builds={}, lane=0, cursors={}, retry={}, purchases={},
@@ -822,7 +822,7 @@ local function persist_pending_report(mod, account_key, report)
 	entry.pending_reports = pending_reports
 	history.accounts[account_key] = entry
 
-	local success = CurioLedger.save(mod,state)
+	local success = pcall(mod.set, mod, ROTATION_HISTORY_SETTING_ID, CurioLedger.persistable_rotation_history(history), false)
 
 	if not success then
 		log_info(mod, "Could not persist the pending Automatic Curio Buyer report; the confirmed result remains in the current session log.")
@@ -921,7 +921,7 @@ local function deliver_pending_report(mod)
 	end
 
 	entry.pending_reports = remaining_reports
-	local success = CurioLedger.save(mod,state)
+	local success = pcall(mod.set, mod, ROTATION_HISTORY_SETTING_ID, CurioLedger.persistable_rotation_history(history), false)
 
 	if not success then
 		table.insert(remaining_reports, 1, report)
@@ -1333,6 +1333,10 @@ local function start_scan(mod)
         state.curio_keepers=s.curio_keepers
         state.curio_revision=s.revision
         state.mastery_revision=s.revision
+        if s.finished_rotation and state.catalogue_until~=s.finished_rotation then
+            state.catalogue_until=s.finished_rotation
+            commit_rotation_boundary(mod,s.finished_rotation,state.active_context)
+        end
         local selected=choose(s)
         state.profile_cursor=(state.profile_cursor or 0)+1
         if not selected then
@@ -1389,6 +1393,8 @@ local function initialize_context(mod, context)
 	state.operation_snapshot = nil
 	ensure_rotation_history(mod)
 	state.rotation_boundary_ms = state.next_rotation_at_ms
+    state.catalogue_revision=ports.revision and ports.revision()
+    state.catalogue_until=rotation_gate_status(mod)==false and state.next_rotation_at_ms or nil
 
 	if mod:get("automatic_curio_once_per_store_rotation") == false then
 		clear_processed_offer_keys(true)
@@ -1466,7 +1472,7 @@ CurioAcquisition.on_backend_logout = function()
 	state.purchase_requests_inflight = 0
     if state.policy_lease then runtime.release("inventory_policy",state.policy_lease) end
     state.optional={} state.work=nil state.coverage=nil
-    state.policy_lease=nil state.storage=nil state.reader=nil state.storage_error=nil state.rotation_history=nil state.builds={} state.purchases={} state.last_tracks=nil approval={}
+    state.policy_lease=nil state.rotation_history=nil state.builds={} state.purchases={} state.last_tracks=nil approval={}
 	pcall(Consecration.on_backend_logout)
 	CurioAcquisition.cancel()
 end
@@ -1637,7 +1643,6 @@ end
 
 CurioAcquisition.update = function(mod, dt, automatic_discard_busy)
 	local update_dt = math.max(tonumber(dt) or 0, 0)
-	CurioLedger.step(mod,state)
     CurioStore.step(state)
     if state.started then
         state.scan_clock=(state.scan_clock or 0)+update_dt
@@ -1651,7 +1656,7 @@ CurioAcquisition.update = function(mod, dt, automatic_discard_busy)
     -- Outside any context only the fallback pass start and profile discovery timers run, and both
 	-- tolerate 1 Hz (dt is accumulated); pending discovery in a menu must not keep this per-frame.
 	local no_context = state.active_context == nil
-	local completed_idle = not state.reader and not state.work and (state.completed or no_context)
+	local completed_idle = not state.work and (state.completed or no_context)
 		and not Consecration.busy()
 		and not state.scheduled
 		and not state.started
