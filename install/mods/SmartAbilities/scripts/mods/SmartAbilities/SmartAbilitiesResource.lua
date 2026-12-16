@@ -8,9 +8,32 @@ local function num(x,default) return finite(x) and x or default end
 local function regenerates(ability)
     return ability and finite(ability.regen_per_second) and ability.regen_per_second>0
 end
+-- These buffs start a timer only after a charge is missing. A timer is
+-- evidence of opportunity cost, never credit towards native affordability.
+local periodic={
+    veteran_frag_grenade="frag_time",veteran_krak_grenade="krak_time",veteran_smoke_grenade="smoke_time",
+    adamant_grenade="grenade_blitz_replenish_time",adamant_grenade_improved="grenade_blitz_replenish_time",
+    adamant_shock_mine="mine_blitz_replenish_time",
+}
+function M.periodic_source(id,settings)
+    local key=periodic[id]
+    if not key or not settings then return end
+    local veteran=id:sub(1,8)=="veteran_"
+    local group
+    if veteran then group=settings.veteran_2 and settings.veteran_2.offensive_1_3
+    else group=settings.adamant and settings.adamant.disable_companion end
+    local period=group and group[key]
+    if finite(period) and period>0 then
+        return veteran and "veteran_grenade_replenishment" or "adamant_grenade_replenishment",period
+    end
+end
+local function renewable(a)
+    return regenerates(a) or a and a.native_pool_enabled103==true and a.pool=="grenade_ability"
+        and finite(a.periodic_seconds) and a.periodic_seconds>0
+end
 local function full_regenerating(ability)
-    if not regenerates(ability) then return false end
-    if finite(ability.max_resource) then
+    if not renewable(ability) then return false end
+    if regenerates(ability) and finite(ability.max_resource) then
         return ability.max_resource>0 and finite(ability.resource)
             and ability.resource>=ability.max_resource-.000001
     end
@@ -206,7 +229,7 @@ function M.observe(state, snapshot, now, engaged)
         local admitted=not (snapshot.native_start_allowed and snapshot.native_start_allowed[id]==false)
             and (not snapshot.weapon_busy or snapshot.ability_parallel and snapshot.ability_parallel[id]==true)
         local in_combat=engaged and admitted
-        local renewing=regenerates(a)
+        local renewing=renewable(a)
         local known_charges=finite(a.charges) and finite(a.max_charges) and a.max_charges>0
         local same_capacity=known_charges and r.max_charges==a.max_charges
         local refill=same_capacity and finite(r.charges) and a.charges>r.charges
@@ -297,7 +320,9 @@ function M.assess(def, ability, s, near, mid, id)
     local cooldown=seconds_per_use(ability)
     local renewable=regenerates(ability)
     local wait_cost=renewable and finite(cooldown) and cooldown>0 and math.min(14,age*20/cooldown) or 0
-    local cap_cost=full_regenerating(ability) and 5 or 0
+    -- If a full bar buys a useful action, let that action compete now.
+    -- Target-dependent actions still need their own positive selector.
+    local cap_cost=full_regenerating(ability) and (target_bound and 5 or 8) or 0
     local threshold=16
     local safe=num(s.tti,999)>num(def.budget,1)+.25
     local protected=s.reloading==true or s.reload_protected19==true
@@ -360,11 +385,18 @@ function M.priority_bonus(plan,s)
         return full_regenerating(a) and 8 or 0
     end
     if def.slot=="combat_ability" then
-        local waiting=regenerates(a) and math.min(22,age*.4) or 0
+        local cycle=seconds_per_use(a)
+        local waiting=regenerates(a) and cycle and math.min(22,22*age/cycle) or 0
         if full_regenerating(a) then
             waiting=waiting+(max_charges and max_charges>1 and 18 or 8)
         end
         return waiting+M.mortis_priority31(plan,s)
+    end
+    if (def.slot=="grenade_ability" or def.slot=="pocketable_ability") and a
+        and a.ready==true and a.active==false and full_regenerating(a) then
+        local cycle=a.periodic_seconds or seconds_per_use(a)
+        local urgency=cycle and math.min(22,22*age/cycle) or 0
+        return 8+urgency+M.mortis_priority31(plan,s)
     end
     if def.slot=="grenade_ability" and a and a.resource_kind38=="resource" then
         -- This is a ranking adjustment only. No targetless use, no future credit.

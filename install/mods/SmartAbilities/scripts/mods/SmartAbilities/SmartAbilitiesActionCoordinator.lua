@@ -664,7 +664,16 @@ function M.install(mod, h)
                     if not finite(charges) or not finite(max_charges) or charges<0
                         or max_charges<0 or charges>max_charges then charges,max_charges=nil,nil end
                 end
+                local periodic_seconds
+                if slot=="grenade_ability" and pool==slot and pool_enabled103==true
+                    and native and native.only_uses_charges and resource_kind38=="charges" then
+                    local source,period=Resource142.periodic_source(id,TalentSettings26)
+                    if source and call(ext(ctx.unit,"buff_system"),"has_buff_using_buff_template",source)==true then
+                        periodic_seconds=period
+                    end
+                end
                 result[id] = {
+                    periodic_seconds=periodic_seconds,
                     slot = slot, active = active, native_item_ok = native_item_ok,
                     resolved_definition33=d.dynamic_slot and d or nil,
                     resource_kind33=d.dynamic_slot and resource_kind38 or nil,
@@ -1902,7 +1911,10 @@ function M.install(mod, h)
                         -- current target, first-contact and safety gates stand.
                         return true -- forecast, NOT a liquid-clear receipt
                     end
-                else valuable = valuable or P.impact_worthy54(tx.def, s, group) end
+                else
+                    valuable = valuable or P.impact_worthy54(tx.def, s, group)
+                        or (tx.strategy=="renewable_group" and P.renewable_group(tx.def,group))
+                end
                 -- HOTFIX58: emergency only after the SAME native ground-contact sweep,
                 -- surface normal, forbidden-enemy and target-validity checks.
                 valuable = valuable or emergency_close

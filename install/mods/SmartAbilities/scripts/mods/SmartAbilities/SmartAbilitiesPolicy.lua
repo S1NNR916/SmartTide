@@ -17,6 +17,13 @@ end
 -- Shared value judgement BEFORE aiming and AFTER the genuine first-contact
 -- projectile forecast. Pure: no spells, simulated hits, or game-state writes.
 -- The LAST grenade remains protected by the separate native crisis gate.
+function M.renewable_group(def,group)
+    if not group or group.incomplete20 or (group.unstaggered or 0)<1 then return false end
+    if def.kind=="frag" then return group.unstaggered>=3 end
+    if def.kind=="mine" then return group.unstaggered>=2 and (group.high or 0)>=1 end
+    if def.kind=="smoke" then return (group.shooters or 0)>=3 end
+    return false
+end
 function M.impact_worthy54(def, s, group)
     if not opportunity54(def) or type(group)~="table" then return false end
     local k=def.kind
@@ -1610,7 +1617,10 @@ local function candidate(s, id, a, def, opts, stop20, urgent_only21)
                 local last=not def.dynamic_slot and num(a.charges,0)<=1
                 local replaceable_rock=last and opts.smart_ability_reserve_last~=false
                     and M.replenishing_rock_target(def,e,a)
-                worthy=worthy or emergency_worthy or replaceable_rock
+                local renewal=not worthy and not emergency_worthy and not last and not manual_g65
+                    and not urgent_only21 and opts.smart_ability_proactive142~=false
+                    and Resource142 and Resource142.cap_pressure(a) and M.renewable_group(def,group)
+                worthy=worthy or emergency_worthy or replaceable_rock or renewal
                 local tox_fresh=def.kind=="tox" and M.tox_fresh_opportunity11(group,s)
                 -- Exact native liquid coverage on every recipient is a
                 -- redundancy veto for ordinary use, not proof of damage.
@@ -1660,7 +1670,7 @@ local function candidate(s, id, a, def, opts, stop20, urgent_only21)
                                 emergency58=emergency_worthy==true,
                                 strategy = holy_fire33 and "holy_fire33" or long_bomb and "airburst" or long_sniper and "sniper_40m"
                                     or replaceable_rock and not crisis and not penance_opportunity and "replenishing_rock"
-                                    or emergency_worthy and "emergency_near" or nil}
+                                    or emergency_worthy and "emergency_near" or renewal and "renewable_group" or nil}
                         end
                     end
                 end
