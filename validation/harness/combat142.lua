@@ -42,3 +42,17 @@ do
     assert(not R.proactive(def,f,s,{high=1,unstaggered=1},{},"stance"))
     print("PASS resource policy, native talent intervals, selector and vetoes")
 end
+do
+    local mod={hook=function()end,hook_safe=function()end}
+    local config={}
+    local env=setmetatable({mod=mod,_opt=function(k,d) if config[k]~=nil then return config[k] end return d end},{__index=_G})
+    module("SmartPetCommander","SmartPetOrdersAndDetonation")(env)
+    local admit=mod._det_value142
+    assert(admit("high",2,2,1) and admit("generic",2,2,2))
+    assert(not admit("generic",2,2,1) and not admit("high",1,2,7))
+    assert(admit("boss",1,2,1) and admit("rescue",1,2,1))
+    assert(not admit("captain",2,2,5) and not admit("high",0,2,2))
+    config.dog_det_keep_charges=0
+    assert(admit("high",1,1,1) and not admit("high",1,2,2) and admit("high",1,2,3))
+    print("PASS mastiff capacity, cluster, reserve and rescue")
+end

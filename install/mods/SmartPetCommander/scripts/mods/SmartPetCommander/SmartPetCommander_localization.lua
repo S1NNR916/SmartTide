@@ -489,10 +489,10 @@ local localization = {
 		en = "On by default, two effects. First: while YOUR mastiff has an enemy pinned to the ground, the mod will not re-order it onto a merely higher-priority target (a pin holds until the victim dies - re-ordering releases it); only a teammate rescue - or the bleed hand-off below - may pull it off the pin. Second: enemies already pinned by ANOTHER player's mastiff are skipped - only one dog can pin a given enemy, so such an order would be wasted.",
 	},
 	dog_det_enabled = {
-		en = "Auto-Detonation on bosses (needs the Detonation blitz)",
+		en = "Auto-Detonation on the mastiff target (Detonation Blitz)",
 	},
 	dog_det_enabled_desc = {
-		en = "Off by default. With the Detonation blitz and an available charge, requests normal Blitz input after the dog remains close to its replicated target. Bosses and exact teammate-rescue targets may use the last charge; routine targets and opted-in captains preserve the reserve below. Sleeping Daemonhost protection, manual Blitz priority and a 3 s automatic-input cooldown remain active. A close target is not proof of a latch, native activation or server damage.",
+		en = "Enabled for new settings. Requests Blitz near the current dog target. At full charges a priority threat alone or an elite in a group qualifies. Manual Blitz and sleeping Daemonhost protection still take priority. Server damage is unconfirmed.",
 	},
 	dog_det_captains = {
 		en = "- also detonate on captains / Twins",
@@ -504,7 +504,7 @@ local localization = {
 		en = "- keep blitz charges in reserve",
 	},
 	dog_det_keep_charges_desc = {
-		en = "Reserve for ordinary targets and opted-in captains. Default 1. Confirmed boss targets and exact teammate-rescue targets may use the last available charge. Ordinary specials/elites also require full native charges and a worthwhile nearby cluster. 0 permits ordinary use without a reserve. Auto-Detonation remains off by default.",
+		en = "Reserve for ordinary targets and opted-in captains. Below capacity, priority threats need three nearby enemies including the target, other elites need five. Bosses and exact teammate rescues can use the last charge.",
 	},
 	dog_det_notify = {
 		en = "- local message for a confirmed whistle order",
@@ -1112,10 +1112,10 @@ local _jpl_pl = {
 	["dog_cone_angle_desc"] = "Ustawia kąt działania opcji „Kąt widzenia dla nowych celów (stopnie)”. 360° oznacza pełny zakres wokół gracza.",
 	["dog_det_captains"] = "- detonuj także na kapitanach / Twins",
 	["dog_det_captains_desc"] = "Konfiguruje opcję „- detonuj także na kapitanach / Twins”.",
-	["dog_det_enabled"] = "Auto-Detonation na bossach (wymaga Blitz Detonation)",
-	["dog_det_enabled_desc"] = "Domyślnie wyłączone. Po włączeniu prosi o Detonation przy właściwym Blitz, dostępnym ładunku i utrzymanym bliskim celu psa. Boss oraz dokładny cel ratowania sojusznika mogą zużyć ostatni ładunek; zwykłe cele i kapitanowie zachowują ustawioną rezerwę. Wysłanie klawisza nie potwierdza efektu na serwerze.",
+	["dog_det_enabled"] = "Automatyczna detonacja przy celu Cybermastiffa (Blitz Detonation)",
+	["dog_det_enabled_desc"] = "Domyślnie włączona dla nowych ustawień. Przy pełnym zapasie wystarczy jeden priorytetowy przeciwnik lub elita w grupie przy psie. Ręczne G i ochrona uśpionego Daemonhosta mają pierwszeństwo. Obrażenia wymagają potwierdzenia na serwerze.",
 	["dog_det_keep_charges"] = "- zachowaj ładunki Blitz w rezerwie",
-	["dog_det_keep_charges_desc"] = "Rezerwa dla zwykłych celów i osobno włączonych kapitanów. Domyślnie 1. Boss oraz dokładny cel ratowania sojusznika mogą użyć ostatniego ładunku. Zwykłe cele wymagają także pełnej liczby natywnych ładunków i odpowiedniej grupy wrogów. 0 znosi rezerwę dla zwykłych celów; nie włącza automatycznego G.",
+	["dog_det_keep_charges_desc"] = "Rezerwa dla zwykłych celów i włączonych kapitanów. Poniżej maksimum przy celu priorytetowym potrzeba trzech wrogów łącznie z celem, przy innych elitach pięciu. Boss i ratowanie sojusznika mogą zużyć ostatni ładunek.",
 	["dog_det_notify"] = "- lokalny komunikat po potwierdzonym rozkazie gwizdka",
 	["dog_det_notify_desc"] = "Powiadamia, gdy gra zakończy rozkaz gwizdka i potwierdzi zużycie ładunku umiejętności.",
 	["dog_dist_bomber"] = "- zasięg polowania na Bombera (m)",

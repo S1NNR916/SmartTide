@@ -995,7 +995,7 @@ return {
 					{
 						setting_id = "dog_det_enabled",
 						type = "checkbox",
-						default_value = false,
+						default_value = true,
 						tooltip = "dog_det_enabled_desc",
 					},
 					{

@@ -610,11 +610,20 @@ return function(shared)
     DET_HIGH_VALUE_CLUSTER = 3
     DET_GENERIC_CLUSTER = 5
 
-    -- Full-auto Detonation policy for the mastiff. Bosses and exact teammate-rescue
-    -- disablers are emergency targets and may spend the last charge. On ordinary
-    -- specials/elites the mod is deliberately economical: it only spends while the
-    -- Blitz is FULL and the dog is physically inside a worthwhile enemy cluster.
-    -- This makes "never press F/G manually" viable without dumping charges into lone trash.
+    -- At capacity, delay costs regeneration. Keep the configured reserve
+    -- and require a more valuable group for spending below capacity.
+    function mod._det_value142(reason,charges,maximum,nearby)
+        if not charges or not maximum or charges<1 or charges>maximum then return false end
+        if reason=="rescue" or reason=="boss" then return true end
+        if charges<=_opt("dog_det_keep_charges",1) then return false end
+        if reason=="captain" then return _opt("dog_det_captains",false) end
+        if reason~="high" and reason~="generic" then return false end
+        if charges==maximum then
+            return reason=="high" or nearby>=2
+        end
+        return nearby>=(reason=="high" and DET_HIGH_VALUE_CLUSTER or DET_GENERIC_CLUSTER)
+    end
+
     function _det_target_info(unit, rescue)
     	if not unit or not HEALTH_ALIVE[unit] then
     		return nil
@@ -632,7 +641,8 @@ return function(shared)
     	if tags.monster or (tags.witch and _dh_awake(unit)) then
     		return "boss", tags, name
     	end
-    	if (tags.captain or tags.cultist_captain) and _opt("dog_det_captains", false) then
+        if tags.captain or tags.cultist_captain then
+            if not _opt("dog_det_captains", false) then return nil end
     		return "captain", tags, name
     	end
     	if TRAPPERS[name] or FLAMERS[name] or BOMBERS[name] or SNIPERS[name]
@@ -769,7 +779,7 @@ return function(shared)
     end
 
     local function whistle_opportunity(tx,t)
-        if not _opt("dog_det_enabled",false) or not ALIVE[tx.dog] or not HEALTH_ALIVE[tx.target] then return false end
+        if not _opt("dog_det_enabled",true) or not ALIVE[tx.dog] or not HEALTH_ALIVE[tx.target] then return false end
         local spawner=ScriptUnit.has_extension(tx.unit,"companion_spawner_system")
         local dogs=spawner and spawner:companion_units()
         local target_id=_skull_go_field(tx.dog,"target_unit_id")
@@ -802,8 +812,8 @@ return function(shared)
             and press and whistle_number(press.buffer_time) and release and whistle_number(release.buffer_time)
             and whistle_number(maximum) and maximum>0 and whistle_number(component.action_context_id)
             and whistle_number(balance) and whistle_number(charges) and charges>=1
-            and (tx.reason=="rescue" or tx.reason=="boss" or charges>(_opt("dog_det_keep_charges",0) or 0))
-            and ((tx.reason~="generic" and tx.reason~="high") or charges==max_charges)
+            and mod._det_value142(tx.reason,charges,max_charges,
+                (tx.reason=="generic" or tx.reason=="high") and _det_cluster_count(t,tx.dog) or 0)
             and ae:action_input_is_currently_valid(whistle_lane,"aim_pressed",whistle_press,fixed)==true
             and whistle_opportunity(tx,t)) then return false end
         tx.extension,tx.handler,tx.component,tx.ability=ae,handler,component,ability
@@ -841,7 +851,9 @@ return function(shared)
         if tx.phase=="REQUEST" or tx.phase=="ARMED" then
             if real==false and other_real==false and whistle_begin(tx,t) then
                 tx.service=service
-                if action==whistle_press then tx.emitted=true
+                if action==whistle_press then
+                    tx.emitted=true
+                    _dbg(t,"adamant_whistle input G charges=%d/%d target=%s",tx.charges,tx.max_charges,tx.reason)
                 else tx.phase="ARMED" end
                 return true
             end
@@ -868,7 +880,9 @@ return function(shared)
         if tx.phase=="AIM" and whistle_aim(tx,lane) then
             local charges,max_charges=mod._whistle_pool103(tx.extension,tx.pool)
             if real~=false or other_real~=false or not whistle_opportunity(tx,t)
-                or not charges or max_charges~=tx.max_charges or charges<tx.charges then
+                or not charges or max_charges~=tx.max_charges or charges<tx.charges
+                or not mod._det_value142(tx.reason,charges,max_charges,
+                    (tx.reason=="generic" or tx.reason=="high") and _det_cluster_count(t,tx.dog) or 0) then
                 tx.phase="CANCEL"
                 return true
             end
@@ -896,6 +910,7 @@ return function(shared)
             and params and params.used_input==whistle_hold and lane.component.used_input==whistle_hold
             and t>=tx.release_fixed and t<=tx.release_deadline) then return end
         tx.phase,tx.order_start="ORDER",t
+        _dbg(mod._pet_clock_main_next21 or 0,"adamant_whistle native order started, effect unverified")
     end)
 
     mod:hook("ActionOrderCompanion","finish",function(func,action,reason,data,t,elapsed,settings,...)
@@ -990,7 +1005,7 @@ return function(shared)
             end
             return
         end
-        if not ctx or ctx.kind~=KIND_DOG or not _opt("dog_det_enabled", false) or whistle_reload20(ctx) then return end
+        if not ctx or ctx.kind~=KIND_DOG or not _opt("dog_det_enabled", true) or whistle_reload20(ctx) then return end
     	if t - mod._det_last_t < DET_COOLDOWN then
     		return
     	end
@@ -1023,18 +1038,7 @@ return function(shared)
     		mod._det_close_unit = nil
     		return
     	end
-        -- NEXT26: evaluate the configured reserve after the native target
-        -- class is known. Bosses and exact teammate-rescue targets retain
-        -- the existing emergency last-charge policy; routine/captain uses
-        -- still preserve the user's reserve. This never enables auto G.
-        if reason~='boss' and reason~='rescue'
-            and charges<=(mod:get('dog_det_keep_charges') or 0) then
-            mod._det_close_unit=nil
-            _dbg_slow(t,'auto-detonate held: reserve=%d target_policy=%s',
-                mod:get('dog_det_keep_charges') or 0,reason)
-            return
-        end
-    	local dpos = mod._unit_root_position(dog)
+        local dpos = mod._unit_root_position(dog)
         local core=get_mod("SmartCombatCore")
         local dh=core and core.daemonhost_policy
         if not dh or dh.sleeping_near(dog,DET_RADIUS+3.0) then
@@ -1047,21 +1051,13 @@ return function(shared)
     		return
     	end
 
-    	-- Boss / rescue = fire whenever a charge exists. Captains follow the user's
-    	-- explicit opt-in. Everything else is an overflow/crowd use: only at full charges,
-    	-- so the mod never burns the last emergency charge on a lone special or elite.
-    	if reason == "high" or reason == "generic" then
-    		if charges < math.max(1, max_charges) then
-    			mod._det_close_unit = nil
-    			return
-    		end
-    		local cluster = _det_cluster_count(t, dog)
-    		local needed = reason == "high" and DET_HIGH_VALUE_CLUSTER or DET_GENERIC_CLUSTER
-    		if cluster < needed then
-    			mod._det_close_unit = nil
-    			return
-    		end
-    	end
+        local nearby=(reason=="high" or reason=="generic") and _det_cluster_count(t,dog) or 0
+        if not mod._det_value142(reason,charges,max_charges,nearby) then
+            mod._det_close_unit=nil
+            _dbg_slow(t,"whistle held: reserve or low value target=%s charges=%d/%d nearby=%d",
+                reason,charges,max_charges,nearby)
+            return
+        end
     	if mod._det_close_unit ~= tgt then
     		mod._det_close_unit = tgt
     		mod._det_close_since = t
